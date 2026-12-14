@@ -311,6 +311,26 @@ const atlas = {
   station: ["station", "lamp", "behind-station"],
 };
 
+async function checkFloor(page, item) {
+  const prop = page.locator('#floor-items [data-ink-floor][data-item="' + item + '"]');
+  await prop.waitFor({ state: "visible" });
+  const result = await page.locator("#stage > [data-ink-place]").evaluate(async (stage, id) => {
+    const { project } = await import("/card-game/black-pond/ink/pond-camera.mjs");
+    const position = JSON.parse(stage.dataset.floorModels).find(([name]) => name === id)?.[1];
+    if (!position) return null;
+    const camera = stage.dataset.camera.split(",").map(Number);
+    const [x, y] = project(position, camera, stage.width / stage.height);
+    const pixels = stage.getContext("2d").getImageData(
+      Math.floor(x * stage.width) - 8, Math.floor(y * stage.height) - 18, 16, 18,
+    ).data;
+    return {x, y, painted: pixels.some((v, i) => i % 4 !== 3 && v > 0)};
+  }, item);
+  assert(result?.painted && result.x > 0 && result.x < 1 && result.y > .58 && result.y < .92,
+    "Missing projected floor mesh for " + item);
+  assert.equal(await prop.locator("canvas").count(), 0, "Duplicate floor preview");
+  assert.equal(await prop.locator("img").first().evaluate(el => getComputedStyle(el).opacity), "0");
+}
+
 async function run(page, origin, mode) {
   const gate = mode === "gate",
     ship = "greek-shipmaster",
@@ -481,8 +501,11 @@ async function run(page, origin, mode) {
     const container = mode === "carry" || mode === "lamplight" ? '#cast [data-avatar="vale"]'
       : mode === "gift" ? ".stage-figures[data-ink-home]" : "#floor-items";
     const prop = page.locator(container + ' [data-item="' + item + '"]');
-    await prop.locator("[data-ink-prop]").waitFor({ state: "visible" });
-    assert.equal(await prop.locator("img").first().evaluate(el => getComputedStyle(el).opacity), "0");
+    if (container === "#floor-items") await checkFloor(page, item);
+    else {
+      await prop.locator("[data-ink-prop]").waitFor({ state: "visible" });
+      assert.equal(await prop.locator("img").first().evaluate(el => getComputedStyle(el).opacity), "0");
+    }
     if (mode === "temple" || mode === "gift") {
       await page.waitForFunction(() => document.querySelector(".stage-figures[data-ink-home] .stage-figure")?.naturalWidth > 0);
       assert.equal(await page.locator(".stage-figures[data-ink-home] .stage-figure").isVisible(), true);
@@ -494,11 +517,7 @@ async function run(page, origin, mode) {
     assert(Number(plate?.data.scenePaths) > 100, "missing ink landscape at " + place);
     if (!target) return;
     assert(legalActions(world).some(a => a.kind === "move" && a.target === target), target);
-    if (mode === "void") {
-      const stone = page.locator('#floor-items [data-item="elysium-ring-outer"]');
-      await stone.locator("canvas[data-ink-prop]").waitFor({ state: "visible" });
-      assert.equal(await stone.locator("img").first().evaluate(el => getComputedStyle(el).opacity), "0");
-    }
+    if (mode === "void") await checkFloor(page, "elysium-ring-outer");
     await page.evaluate((target) => {
       const cameras = new Set();
       const tracker = new MutationObserver(() => {
@@ -544,10 +563,9 @@ async function run(page, origin, mode) {
     assert.equal(next.turn, world.turn + 1);
     assert.equal(next.place, target);
     assert(next.actors.some((a) => a.id === "greek-baker"));
-    for (const [item, holder] of [["greek-household-token", "greek-baker"], ["greek-wine-skin", undefined], ["greek-oil-flask", undefined]]) {
-      const prop = next.canvases.find(c => c.data.inkProp?.startsWith(item));
-      assert(prop && prop.avatar === holder, "missing or misplaced " + item);
-    }
+    const token = next.canvases.find(c => c.data.inkProp?.startsWith("greek-household-token"));
+    assert.equal(token?.avatar, "greek-baker");
+    for (const item of ["greek-wine-skin", "greek-oil-flask"]) await checkFloor(page, item);
     assert(
       next.actors
         .find((a) => a.id === "greek-baker")

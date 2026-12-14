@@ -7,6 +7,7 @@ import {
   stillLife,
 } from "./pond-camera.mjs";
 import { geometry, landscape, objectMesh } from "./pond-world.mjs";
+import { floorMesh, floorSupport } from "./stage-floor.mjs";
 import { painter } from "./pond-paint.mjs";
 
 export function pondRoom(
@@ -18,7 +19,7 @@ export function pondRoom(
   if (!gl) throw new Error("Pond needs WebGL 2");
   surface.addEventListener("webglcontextlost", lost, { once: true });
   const paint = painter(gl);
-  let shore, locationKey;
+  let shore, locationKey, support, floor, floorKey;
   const plate = display ? document.createElement("canvas") : null;
   let lastFrame;
   const models = new Map(),
@@ -36,19 +37,39 @@ export function pondRoom(
     }
     return models.get(key);
   }
-  function draw(ctx, camera, { mirror = true, inspect, set, key, build, ...style }) {
+  function draw(ctx, camera, { mirror = true, inspect, set, key, build, marks = [], targetCamera = camera, aspect, ...style }) {
     if (!shore || locationKey !== key) {
       shore?.dispose();
+      let scene;
       if (build) {
         const mesh = geometry();
         build(mesh, set);
-        shore = paint.mount(mesh.pack());
+        scene = mesh.pack();
       } else {
-        shore = paint.mount(landscape(set?.seed ?? seed, set?.station ?? station, display, set?.back ?? back));
+        scene = landscape(set?.seed ?? seed, set?.station ?? station, display, set?.back ?? back);
       }
+      shore = paint.mount(scene);
+      support = set ? floorSupport(scene.vertices, set.id) : null;
+      floorKey = null;
       locationKey = key;
     }
     const parts = [shore];
+    style.scenery = Boolean(set);
+    const next = marks.length ? JSON.stringify([marks, targetCamera, aspect]) : "";
+    if (next !== floorKey) {
+      floor?.dispose();
+      floor = null;
+      if (marks.length) {
+        const mesh = floorMesh(marks, targetCamera, aspect ?? ctx.canvas.width / ctx.canvas.height, set.id, support);
+        floor = { ...paint.mount(mesh), contacts: mesh.contacts, centers: mesh.centers, wick: mesh.wick };
+      }
+      floorKey = next;
+    }
+    if (floor) {
+      parts.push(floor);
+      style.contacts = floor.contacts;
+      if (floor.wick) style.wick = floor.wick;
+    }
     if (mirror) parts.push(part("glass"));
     if (display) parts.push(part("cloth"), part("oil"));
     if (inspect === "lamp") parts.push(part("lamp"));
@@ -82,6 +103,8 @@ export function pondRoom(
     ctx.resetTransform();
     ctx.drawImage(target, 0, 0);
     ctx.restore();
+    if (floor) ctx.canvas.dataset.floorModels = JSON.stringify(floor.centers);
+    else delete ctx.canvas.dataset.floorModels;
     ctx.canvas.dataset.scenePaths = parts.reduce((n, p) => n + p.count, 0);
   }
   function item(id, { glow, variant = "", finish = "trace", pencil = false, weight = 1 }) {
@@ -116,6 +139,7 @@ export function pondRoom(
       surface.removeEventListener("webglcontextlost", lost);
       for (const m of models.values()) m.dispose();
       shore?.dispose();
+      floor?.dispose();
       paint.dispose();
     },
   };

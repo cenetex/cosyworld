@@ -1,4 +1,5 @@
 import { fixedCamera, dolly, stillLife } from "./pond-camera.mjs";
+import { floorMarks } from "./stage-floor.mjs";
 import { pondRoom } from "./pond-scene.mjs";
 import { realmCamera, realmDolly } from "./realm-camera.mjs";
 import { greekWorld } from "./greek-world.mjs";
@@ -50,6 +51,7 @@ export function inkStage(stage, reduced) {
     });
   function clean() {
     canvas.remove();
+    stage.querySelectorAll("[data-ink-floor]").forEach((el) => el.removeAttribute("data-ink-floor"));
     observer.disconnect();
     stage.querySelectorAll("[data-ink-prop]").forEach((el) => el.remove());
     cancelAnimationFrame(frame);
@@ -63,17 +65,21 @@ export function inkStage(stage, reduced) {
     room = null;
     failed = true;
   }
-  function props() {
+  function props(fixed) {
+    const floor = [];
     for (const el of stage.querySelectorAll(
       "#floor-items .floor-item, #cast .portrait-held-item, .stage-figures .portrait-held-item",
     )) {
       const id = el.dataset.item;
       let icon = el.querySelector("[data-ink-prop]");
-      if (
+      const skip =
         el.querySelector("img")?.src.includes("/card-game/art/") ||
         (!Object.hasOwn(stillLife, id) && id !== "bell" && !hasRelic(id) && !hasKeepsake(id)) ||
-        el.dataset.covered !== "false"
-      ) {
+        el.dataset.covered !== "false";
+      const place = fixed && !skip && el.classList.contains("floor-item");
+      el.toggleAttribute("data-ink-floor", place);
+      if (place) floor.push(el);
+      if (skip || place) {
         icon?.remove();
         continue;
       }
@@ -95,6 +101,7 @@ export function inkStage(stage, reduced) {
       el.style.setProperty("--ink-grip", `${-100 * x}%, ${-100 * y}%`);
       ink.drawImage(preview, 0, 0);
     }
+    return floor;
   }
   function draw(now) {
     frame = 0;
@@ -106,8 +113,9 @@ export function inkStage(stage, reduced) {
       const { id, night, painting, seed, scenery } = state;
       const build = sceneBuilder(id);
       room ??= pondRoom({}, lost);
-      props();
-      if (state.itemsOnly || stage.hasAttribute("data-shore")) {
+      const fixed = !state.itemsOnly && !stage.hasAttribute("data-shore");
+      const floor = props(fixed);
+      if (!fixed) {
         canvas.remove();
         start = last = previous.width = 0;
         shot = null;
@@ -143,7 +151,14 @@ export function inkStage(stage, reduced) {
       const camera = move("stage", target, (now - last) * 0.001, !reduced.matches);
       last = now;
       const realm = skyFor(build, night || (id === "attic" && !state.lit));
+      canvas.toggleAttribute("data-ink-pond", !build);
+      canvas.toggleAttribute("data-ink-world", realm >= 4);
+      canvas.dataset.inkPlace = id;
+      if (!canvas.isConnected) stage.querySelector("#backdrop").after(canvas);
       room.draw(ctx, camera, {
+        marks: floorMarks(stage, floor),
+        targetCamera: target,
+        aspect,
         set: state,
         key,
         build,
@@ -161,11 +176,7 @@ export function inkStage(stage, reduced) {
           ctx.globalAlpha = 1;
         } else previous.width = 0;
       }
-      canvas.toggleAttribute("data-ink-pond", !build);
-      canvas.toggleAttribute("data-ink-world", realm >= 4);
-      canvas.dataset.inkPlace = id;
       canvas.dataset.camera = camera.map((n) => n.toFixed(4)).join(",");
-      if (!canvas.isConnected) stage.querySelector("#backdrop").after(canvas);
       if (camera !== target && !reduced.matches) schedule();
     } catch (error) {
       lost();

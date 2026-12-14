@@ -71,6 +71,10 @@ export function geometry() {
   };
 }
 
+export function objectModel(id, variant = "") {
+  return relicModel(id) ?? keepsakeModel(id, variant) ?? itemModel(id);
+}
+
 export function objectMesh(id, solo = false, variant = "") {
   const g = geometry();
   let grip;
@@ -79,7 +83,7 @@ export function objectMesh(id, solo = false, variant = "") {
     const size = { cloth: 0.345, oil: 0.257, lamp: 0.368 }[id];
     const origin = solo ? [0, 0, 0] : stillLife[id];
     grip = g.model(
-      relicModel(id) ?? keepsakeModel(id, variant) ?? itemModel(id),
+      objectModel(id, variant),
       origin,
       solo ? 1 : size,
       id === "cloth" ? -0.37 : 0.14,

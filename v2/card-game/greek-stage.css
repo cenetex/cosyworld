@@ -11,6 +11,9 @@
   pointer-events: none;
 }
 #stage:not([data-combat="true"], [data-sleep], [data-blind], [data-place-covered="true"]) {
+  &:not([data-shore]):has(> [data-ink-place]) .floor-item[data-ink-floor] {
+    & > img, &::before { opacity: 0; }
+  }
   &:not([data-shore]) > [data-ink-place] {
     display: block;
     z-index: -2;

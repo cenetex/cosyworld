@@ -1,0 +1,98 @@
+import { link } from "./tracing.mjs";
+
+const projectLight = `
+uniform float lightCenter;
+vec3 toLight(vec3 p) {
+  vec2 base=p.xz-p.y*vec2(.52,-.47);
+  return vec3((base-vec2(0.,lightCenter))/7.5,-p.y*.1);
+}`;
+
+export const shade =
+  projectLight +
+  `
+uniform highp sampler2DShadow sunDepth;
+uniform bool castShadows;
+uniform int propCount;
+uniform vec4 contacts[6];
+
+float shadowAt(vec3 p, vec3 n, float grain){
+  vec3 sun=toLight(p+.012*n)*.5+.5;
+  vec2 edge=smoothstep(vec2(.4),vec2(.499),abs(sun.xy-.5));
+  float bias=.00067+.0011*(1.-abs(dot(n,normalize(vec3(.52,1.,-.47)))));
+  sun.z-=bias;
+  float lit=texture(sunDepth,sun);
+  return (1.-max(edge.x,edge.y))*smoothstep(.09,.82,1.-lit+.13*(grain-.5));
+}
+
+float contact(vec3 p){
+  float occlusion=0.;
+  for(int i=0;i<6;i++){
+    if(i>=propCount)break;
+    vec4 foot=contacts[i];
+    vec3 d=(p-foot.xyz)/foot.w;
+    float v=length(d*vec3(1.,3.2,1.24));
+    occlusion=max(occlusion,1.-smoothstep(.066,.58,v));
+  }
+  return occlusion;
+}
+`;
+
+const vertex = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 position;
+${projectLight}
+void main(){gl_Position=vec4(toLight(position),1.);}`;
+const fragment = `#version 300 es
+precision highp float;
+void main(){}`;
+
+export function sunMap(gl) {
+  const program = link(gl, vertex, fragment);
+  const center = gl.getUniformLocation(program, "lightCenter");
+  const depth = gl.createTexture(),
+    target = gl.createFramebuffer();
+  const side = 1024;
+  gl.activeTexture(gl.TEXTURE7);
+  gl.bindTexture(gl.TEXTURE_2D, depth);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT16, side, side);
+  for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+    gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR);
+  for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+    gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
+  gl.drawBuffers([gl.NONE]);
+  gl.readBuffer(gl.NONE);
+  const ready = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  let last = [],
+    previous;
+  return {
+    render(parts, offset) {
+      if (!ready) return false;
+      if (previous === offset && parts.length === last.length && parts.every((p, i) => p === last[i]))
+        return true;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+      gl.enable(gl.DEPTH_TEST);
+      gl.viewport(0, 0, side, side);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(program);
+      gl.uniform1f(center, offset);
+      for (const { faces } of parts) {
+        gl.bindVertexArray(faces.vao);
+        gl.drawArrays(gl.TRIANGLES, 0, faces.count);
+      }
+      gl.bindVertexArray(null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      last = parts;
+      previous = offset;
+      return true;
+    },
+    dispose() {
+      gl.deleteFramebuffer(target);
+      gl.deleteTexture(depth);
+      gl.deleteProgram(program);
+    },
+  };
+}
