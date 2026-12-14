@@ -342,5 +342,5 @@ export function buildShore(kit, state) {
   if (state.mirror) lookingGlass(kit);
   if (state.station) platform(kit);
   if (state.back) courtyard(kit);
-  for (const light of state.lights) lampPost(kit, light);
+  for (const light of state.lights.slice(0, 7)) lampPost(kit, light);
 }
