@@ -181,14 +181,9 @@ export { rootHolder, itemPlace, shining };
 export const carried = (s, actor) => carriedItems(s, actor, ids);
 import { reflectionOpen, senses, sensesFor } from "./world/senses.mjs";
 export { reflectionOpen, senses, sensesFor };
-import { arriveByRoad } from "./world/geography.mjs";
-import { placeText, exits, sealedWays, visibleExits } from "./world/geography.mjs";
+import { arriveByRoad, placeText, exits, sealedWays, visibleExits } from "./world/geography.mjs";
 export { placeText, exits, sealedWays };
-import {
-  atticInterior,
-  movesTo,
-  reachable,
-} from "./world/routing.mjs";
+import { atticInterior, movesTo, reachable } from "./world/routing.mjs";
 export { atticInterior, movesTo };
 import { boxIdOpen, creditOpened } from "./world/boxes.mjs";
 import {
