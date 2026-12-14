@@ -283,8 +283,15 @@ def compile_cast(directory, export):
             if key in models:
                 raise ValueError(f"Duplicate actor {key}")
             models[key] = export / (key + ".glb")
-            compile_model(POND / "vale.glb", models[key], name, recipe_for(row), embellish=costume)
-            actors[key] = {"model": key, "name": name}
+            recipe = recipe_for(row)
+            compile_model(POND / "vale.glb", models[key], name, recipe, embellish=costume)
+            actors[key] = {
+                "model": key,
+                "name": name,
+                "appearance": {
+                    k: recipe[k] for k in ("hair", "face", "cut", "details")
+                },
+            }
     build_pack(directory, models, actors)
 
 
