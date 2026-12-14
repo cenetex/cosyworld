@@ -14,7 +14,8 @@ import { hasRelic } from "./relics.mjs";
 
 export function sceneBuilder(id) {
   if (id === "pond") return null;
-  if (id === "greek-underworld" || id === "greek-aether-bank") return riverWorld;
+  if (id === "greek-underworld" || id === "greek-aether" || id === "greek-aether-bank" ||
+      id === "greek-aether-asphodel" || id === "greek-aether-reeds") return riverWorld;
   if (id.startsWith("greek-")) return greekWorld;
   if (id.startsWith("elysium-")) return voidWorld;
   if (/^(hoppycat-|solar-|clearing$)/.test(id)) return archiveWorld;
