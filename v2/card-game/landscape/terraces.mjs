@@ -3,9 +3,9 @@ import { smoothStep } from "./surfaces.mjs";
 
 const rooms = {
   "ratiradio-staff-kitchen": [0, 0, 0],
-  "ratiradio-dispatch-window": [17.4, 0, -1],
-  "ratiradio-listening-room": [-3.8, 3.36, 8.4],
-  "ratiradio-broadcast-booth": [14.9, 5.4, 8.4],
+  "ratiradio-dispatch-window": [11.6, 0, 0],
+  "ratiradio-listening-room": [23.2, 0, 0],
+  "ratiradio-broadcast-booth": [41.9, 2.04, 0],
   "ruby-high-courtyard": [0, 0, 0],
   "ruby-high-cafeteria": [-12.6, 0, 0],
   "ruby-high-greenhouse": [12.6, 0, 0],
@@ -22,9 +22,9 @@ const links = new Map();
 function span(left, right, form, overlook) {
   links.set(left + "/" + right, { form, overlook });
 }
-span("ratiradio-staff-kitchen", "ratiradio-dispatch-window", "alley");
-span("ratiradio-listening-room", "ratiradio-dispatch-window", "bend", "ratiradio-staff-kitchen");
-span("ratiradio-listening-room", "ratiradio-broadcast-booth", "spiral", "ratiradio-dispatch-window");
+span("ratiradio-staff-kitchen", "ratiradio-dispatch-window", "threshold");
+span("ratiradio-dispatch-window", "ratiradio-listening-room", "threshold");
+span("ratiradio-listening-room", "ratiradio-broadcast-booth", "spiral");
 span("ruby-high-cafeteria", "ruby-high-courtyard", "arch");
 span("ruby-high-courtyard", "ruby-high-greenhouse", "garden");
 span("ruby-high-cafeteria", "ruby-high-homeroom", "west");
@@ -94,13 +94,8 @@ export function flights(link, center, y, z) {
     add(...orbit(0));
     curve(14, orbit, true);
     add(r, rise, depth);
-  } else if (form === "bend") {
-    curve(32, t => {
-      const wave = Math.sin(2 * Math.PI * t);
-      const turn = t - wave / (2 * Math.PI);
-      const grade = smoothStep(t);
-      return [r * (2 * t - 1) + .36 * wave, rise * grade, depth * turn + .78 * Math.sin(Math.PI * t) ** 2];
-    });
+  } else if (form === "threshold") {
+    line(2, [r, 0, 0]);
   } else if (form === "stair") {
     add(-r + .91, 0, 0);
     const flank = t => 3.43 * smoothStep(t / .82);
@@ -117,7 +112,7 @@ export function flights(link, center, y, z) {
     line(12, [r - 0.62, rise, 0], true);
     add(r, rise, 0);
   } else {
-    const bow = { alley: .68, ramp: 0.92 }[form] ?? 0;
+    const bow = form === "ramp" ? .92 : 0;
     curve(form === "arch" || form === "garden" ? 4 : 22, t => {
       const along = smoothStep(t);
       return [r * (2 * t - 1), rise * smoothStep(t), depth * along + bow * Math.sin(Math.PI * t) ** 2];
@@ -137,7 +132,7 @@ export function onLadder(link, point) {
 
 function framing(form, t) {
   switch (form) {
-    case "bend": return [-.03, 1.12, 1.22];
+    case "threshold": return [0, -.36, .04];
     case "spiral": return [-.51 * Math.cos(Math.PI * t), 1.12, .59];
     case "pergola": return [-.29, 1.81, .73];
     case "stair": return [.34, 3.86, -.36];
