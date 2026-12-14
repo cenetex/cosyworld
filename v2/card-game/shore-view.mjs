@@ -13,6 +13,7 @@ import {
   shoreCamera,
   travelMs,
 } from "./shore-route.mjs";
+import { stageLight } from "./stage-light-view.mjs";
 import { weakDevice } from "./depth-parallax.mjs";
 import { renderDepth } from "./depth-parallax-view.mjs";
 import { imageUrl } from "./images.mjs";
@@ -89,9 +90,10 @@ export function createShoreView({
     time = 0,
     start = 0,
     walk = false;
-  const data = new Float32Array(132);
+  const getPalette = () => stageLight(stage).outside;
+  const data = new Float32Array(136);
   const shadows = data.subarray(16, 56);
-  const crowd = data.subarray(96);
+  const crowd = data.subarray(96, 132);
   let posed;
   let opening;
   function revealOpening() {
@@ -262,6 +264,7 @@ export function createShoreView({
       })),
       place: state.id,
       night: state.night,
+      getPalette,
       reduced: reducedMotion.matches,
     });
   }
@@ -392,6 +395,7 @@ export function createShoreView({
       state.height = height;
     }
     try {
+      const palette = getPalette();
       models?.step(now, { lights: style.lights, shadows });
       castLights(shadows, state, !state.company && stage.hasAttribute("data-combat"), crowd);
       data.set([
@@ -402,16 +406,19 @@ export function createShoreView({
         ...camera.slice(0, 4),
         ...floorMark.projection,
         1,
-        +state.night,
+        palette.sky,
         +state.lamp,
         Number(stage.dataset.hour || 0),
         +!!region.signal?.(state.id, cardIsClosed),
       ]);
       data.fill(0, 56, 96);
-      data.set(style.water, 56);
-      data.set(style.air, 60);
+      data.set(style.water ?? palette.water, 56);
+      data.set(style.air ?? palette.air, 60);
+      // The reflected shore and the Theban night skyline are already painted.
+      data.set(region.pack === "hub" ? [1, 1, 1] : palette.shade, 132);
+      data[135] = Number(state.company && state.night);
       style.lights.forEach((l, i) => data.set(l, 64 + 4 * i));
-      if (!gpu._frame(w, h, data[3], +!!style.water[3])) return fail();
+      if (!gpu._frame(w, h, data[3], +!!data[59])) return fail();
       if (canvas.dataset.terrain !== region.id)
         canvas.dataset.terrain = region.id;
     } catch {

@@ -25,7 +25,7 @@ vec3 ridge(vec2 q){
   vec3 near=mix(vec3(.155,.291,.206),vec3(.627,.668,.276),brush);
   vec3 land=mix(near,mid,smoothstep(grove-.1,grove,q.y));
   land=mix(land,far,smoothstep(hill-.08,hill,q.y));
-  land*=mix(vec3(1.),vec3(.246,.33,.522),night);
+  land*=sunlight;
   return mix(land,sky,smoothstep(crest-.08,crest,q.y));
 }
 vec3 blocks(vec2 q,vec3 color,float grit,float weather,float aa){
@@ -136,6 +136,6 @@ vec3 thebanSurface(int mat,vec3 n,vec3 dye){
     float mottled=smoothstep(.53,.74,canopy+.095*weather);
     c*=mix(vec3(1.),vec3(.64,.733,.858),mottled*(1.-night));
   }
-  c*=mix(vec3(key),vec3(.32,.392,.549)*(.83+.28*key),night);
+  c*=sunlight*mix(key,.83+.28*key,night);
   return c;
 }

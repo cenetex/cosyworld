@@ -163,9 +163,6 @@
     #07071891
   );
 }
-.stage[data-shore]:not([data-combat]) > .weather-layer[data-shader] {
-  opacity: 0.4;
-}
 .stage[data-shore]:is([data-shore-company], :not([data-combat])):not([data-sleep]:not([data-sleep="dim"], [data-sleep="lift"]))
   #cast
   .portrait[data-grounded] {

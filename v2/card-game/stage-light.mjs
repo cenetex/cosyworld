@@ -1,3 +1,4 @@
+import { INTERIOR_GRADE, skyPalette } from "./stage-palette.mjs";
 import { DAYLIGHT_TURNS } from "./rules.mjs";
 import authored from "./stage-light.json" with { type: "json" };
 
@@ -73,6 +74,7 @@ export function lightAt(hour, strength = 1, ambient = false) {
     hour: h,
     // Windows, rain, and lamps follow the sky even in a brightly lit room.
     dark: (1 - mix(from.light, to.light, t)) / (1 - KEYS[0].light),
+    sunlight: from.shade.map((v, i) => mix(v, to.shade[i], t)),
     period: (t < 0.5 ? from : to).period,
     shade: [0, 1, 2].map((i) => value("shade", i)),
     desat: value("desat"),
@@ -83,13 +85,25 @@ export function lightAt(hour, strength = 1, ambient = false) {
   };
 }
 
+// Painted backdrops already contain some of the hour's light. The 3D sets
+// start from local pigments instead, so use the full sky before that adjustment.
+export function scenePalette(light, { place = "", interior, underground, lamp } = {}) {
+  const coast = place.startsWith("greek-");
+  const attic = place === "attic";
+  const moonlit = underground || place === "pond" || (attic && !lamp);
+  const sky = moonlit ? 1 : light.dark;
+  const sun = moonlit ? KEYS[0].shade : light.sunlight;
+  const indoors = interior || (attic && lamp);
+  return skyPalette(sun, sky, coast, indoors);
+}
+
 // Whether a grade reads as night: the stars are out and the figures dim.
 export const gradedNight = (light) => light.stars > 0.5 && light.light < 0.8;
 
 // An unlit place without night art takes the full cool grade.
 export const UNPAINTED_NIGHT_TINT = [0.8, 0.88, 1];
 export function gradeStrength({ grade, painted = false, night = false, source }) {
-  if (source?.interior) return grade ?? 0.16;
+  if (source?.interior) return grade ?? INTERIOR_GRADE;
   if (source) return Math.min(grade ?? 1, painted ? GENTLE : 0.35);
   if (night && painted) return grade ?? GENTLE;
   if (night) return Math.max(grade ?? 1, 1);

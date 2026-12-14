@@ -7,18 +7,20 @@ import {
   lightAt,
   lightPath,
   lightStyle,
+  scenePalette,
   tintShade,
 } from "./stage-light.mjs";
 
 // Eases the stage's time of day between committed turns. The grade is CSS
 // custom properties on the stage (style.css "Time of day").
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const reducedMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
 const states = new WeakMap();
 const noWindows = [];
 // The stage shader (weather-view.mjs) follows the eased light each frame.
 const listeners = new Set();
 export const onStageLight = (listener) => listeners.add(listener);
 export const stageLight = (stage) => states.get(stage)?.light;
+export const stagePalette = (stage) => stageLight(stage)?.palette ?? scenePalette(lightAt(12));
 
 const propPools = (stage, { lamp }) =>
   lamp ? [portableLampPool(stage)].filter(Boolean) : [];
@@ -103,6 +105,9 @@ export function renderStageLight(
   stage,
   {
     turn,
+    place = "",
+    interior = false,
+    underground = false,
     strength = 1,
     pools = [],
     sky = {},
@@ -200,11 +205,11 @@ export function renderStageLight(
   if (!lamp && !state.keyLight && (state.options?.lamp || stage.hasAttribute("data-key-light")))
     lightCast(stage, null);
   stage.toggleAttribute("data-key-light", Boolean(state.keyLight));
-  state.options = { turn, strength, pools, sky, windows, ease, tint, ambient, lamp, trailDarkness };
+  state.options = { turn, place, interior, underground, strength, pools, sky, windows, ease, tint, ambient, lamp, trailDarkness };
   stage.style.setProperty("--trail-darkness", String(trailDarkness));
   state.followLayout();
   const lit = pools.map((pool) => Number(Boolean(pool.on)));
-  const key = JSON.stringify([pools, sky, windows, tint, ambient, lamp, trailDarkness]);
+  const key = JSON.stringify([place, interior, underground, pools, sky, windows, tint, ambient, lamp, trailDarkness]);
   if (state.turn === turn && state.strength === strength && state.key === key)
     return;
   const shown = state.shown ?? { turn, strength, lit };
@@ -242,11 +247,19 @@ export function renderStageLight(
     const hour = hourOf(now.turn);
     const light = tintShade(lightAt(hour, now.strength, ambient), tint, hour);
     light.sky = sky;
+    light.palette = scenePalette(light, state.options);
+    // The valley walk reaches the cottage door before the camera goes inside.
+    light.outside = interior ? scenePalette(light, { place }) : light.palette;
+    stage.style.setProperty("--ink-figure", light.palette.figure);
     state.ambientPools = pools.map((pool, i) => ({
       ...pool,
       on: now.lit[i] * light.dark,
     }));
+    const prior = state.light?.palette;
     apply(stage, light);
+    const { sky: darkness, warmth, night } = light.palette;
+    if (prior && (prior.sky !== darkness || prior.warmth !== warmth || prior.night !== night))
+      stage.dispatchEvent?.(new Event("palettechange"));
     if (progress < 1) state.frame = requestAnimationFrame(step);
   };
   step();

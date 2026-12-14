@@ -81,6 +81,7 @@ function performanceFor(previous, actor, state, place, now) {
     place,
     action,
     night: state.night,
+    getPalette: state.getPalette,
     reduced: state.reduced,
     start: same ? previous.start : now,
   };

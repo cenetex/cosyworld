@@ -33,6 +33,7 @@ void main(){
   if(swatch.a<.38 || p.y<-.002)discard;
   vec3 c=swatch.rgb*pigment.rgb;
   if(mat>=8)c=thebanSurface(mat,n,c);
+  else if(mat!=5 || paintedSky<.5)c*=sunlight;
   float d=distance(p,camera.xyz);
   if(pigment.w==7.){
     float needles=noise(p.xy*vec2(35.,22.)+p.z*19.);

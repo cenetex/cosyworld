@@ -1,4 +1,6 @@
-uniform vec4 world[33];
+uniform vec4 world[34];
+#define sunlight world[33].rgb
+#define paintedSky world[33].w
 #define params world[0]
 #define camera world[1]
 #define lens world[2]
@@ -7,7 +9,7 @@ uniform vec4 world[33];
 #define water world[14]
 #define air world[15]
 #define tm params.z
-const vec3 amber=vec3(1.,.59,.24);
+const vec3 amber=LAMP_COLOR;
 float sat(float x){return clamp(x,0.,1.);}
 float hash(vec2 p) {
   vec3 p3=fract(p.xyx*.1031);
