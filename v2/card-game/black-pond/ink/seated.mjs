@@ -8,6 +8,7 @@ export function point(skin, joint, [x, y, z]) {
       skin[m + 12 + i],
   );
 }
+export const portraitCenter = skin => point(skin, 7, [-0.0790465064, 1.639825943, 0.0022925112]);
 const add = (a, b, t = 1) => a.map((v, i) => v + t * b[i]);
 const diff = (a, b) => add(a, b, -1);
 const dot = (a, b) => a.reduce((v, x, i) => v + x * b[i], 0);

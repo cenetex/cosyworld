@@ -6,7 +6,7 @@ import { greekModels } from "../../greek-models.mjs";
 import { voidModels } from "../../void-models.mjs";
 import { study } from "./spirit-study.mjs";
 import { groundCue } from "./pose.mjs";
-import { point, seatedReach } from "./seated.mjs";
+import { portraitCenter, seatedReach } from "./seated.mjs";
 import { characterPaths } from "./portrait-paths.mjs";
 import { lampPaths } from "./lamp-paths.mjs";
 import { pen } from "./surface-ink.mjs";
@@ -122,7 +122,7 @@ function draw(device, actor, ctx, w, h, s, hits) {
   const lamp = world(socket),
     grip = project(lamp);
   const head = project(
-    world(point(model.skin, 7, [-0.0790465064, 1.639825943, 0.0022925112])),
+    world(portraitCenter(model.skin)),
   );
   const tall = s.actor.details.some((d) =>
     ["straw", "helm", "crest", "horns", "crown", "serpents"].includes(d),
