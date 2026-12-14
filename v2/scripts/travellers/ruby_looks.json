@@ -1,0 +1,92 @@
+{
+  "ruby-high-lyra": {
+    "headFamily": "heart", "jawShape": "short", "age": "young",
+    "eyeShape": "open", "eyeSpacing": 0.07, "browShape": "soft",
+    "noseShape": "upturned", "mouthShape": "small", "freckles": true,
+    "face": [1.02, 0.95, 0.90, 0.88, -0.08], "lid": 1.05, "build": 0.93,
+    "palette": "mist", "hair": "queue", "locks": "wisps",
+    "hairColor": "ff8192", "skin": "ffc5a4", "eyes": "754452",
+    "cut": "short", "cloth": "cdd1df", "lining": "8288a2", "trousers": "343c63",
+    "shirt": "e4e6f2", "shoes": "f8f6ff", "details": ["spectacles"]
+  },
+  "ruby-high-sami": {
+    "headFamily": "diamond", "jawShape": "soft", "age": "young",
+    "eyeShape": "hooded", "eyeSpacing": -0.12, "browShape": "low",
+    "noseShape": "long", "mouthShape": "small", "freckles": false,
+    "face": [0.98, 1.04, 1.02, 0.95, 0.07], "lid": 0.70, "build": 0.97,
+    "palette": "rust", "hair": "tousled", "locks": "wisps", "hairVariant": 1,
+    "hairColor": "442924", "skin": "eca97a", "eyes": "734021",
+    "cut": "short", "cloth": "b74737", "lining": "562325", "trousers": "3d4c60",
+    "shirt": "343239", "shoes": "403b3d", "details": ["studs"]
+  },
+  "ruby-high-ravi": {
+    "headFamily": "round", "jawShape": "strong", "age": "young",
+    "eyeShape": "open", "eyeSpacing": 0.16, "browShape": "lifted",
+    "noseShape": "low", "mouthShape": "wide", "freckles": false,
+    "face": [1.09, 0.97, 1.10, 1.29, 0.05], "lid": 1.12, "build": 1.10,
+    "palette": "crimson", "hair": "coils", "locks": "ringlets",
+    "hairColor": "251921", "skin": "914329", "eyes": "48271f",
+    "cut": "short", "cloth": "951332", "lining": "4e1428", "trousers": "d5ab72",
+    "shirt": "fff9ef", "shoes": "f6f5ef", "details": []
+  },
+  "ruby-high-indra": {
+    "headFamily": "heart", "jawShape": "pointed", "age": "young",
+    "eyeShape": "almond", "eyeSpacing": 0.04, "browShape": "arched",
+    "noseShape": "straight", "mouthShape": "bow", "freckles": false,
+    "face": [0.97, 1.04, 0.94, 0.87, 0.12], "lid": 0.91, "build": 0.93,
+    "palette": "cedar", "hair": "plait", "locks": "wisps",
+    "hairColor": "231e30", "skin": "ce8860", "eyes": "553429",
+    "cut": "short", "cloth": "315940", "lining": "1b3d2c", "trousers": "393642",
+    "shirt": "fffaf6", "shoes": "282333", "details": ["spectacles"]
+  },
+  "ruby-high-mika": {
+    "headFamily": "square", "jawShape": "short", "age": "young",
+    "eyeShape": "open", "eyeSpacing": 0.19, "browShape": "lifted",
+    "noseShape": "upturned", "mouthShape": "full", "freckles": true,
+    "face": [1.04, 0.93, 0.98, 1.18, 0.17], "lid": 1.06, "build": 0.95,
+    "palette": "lagoon", "hair": "tousled", "locks": "ringlets", "hairVariant": 2,
+    "hairColor": "ffdf81", "skin": "df8a4f", "eyes": "995022",
+    "cut": "short", "cloth": "15c9c0", "lining": "117880", "trousers": "bba780",
+    "shirt": "fffdf5", "shoes": "e4f2ef", "details": []
+  },
+  "ruby-high-noor": {
+    "headFamily": "diamond", "jawShape": "pointed", "age": "young",
+    "eyeShape": "winged", "eyeSpacing": -0.15, "browShape": "arched",
+    "noseShape": "straight", "mouthShape": "small", "freckles": false,
+    "face": [0.94, 1.04, 0.91, 0.90, 0.26], "lid": 0.72, "build": 0.91,
+    "palette": "plum", "hair": "bob", "locks": "twists", "hairVariant": 1,
+    "hairColor": "352239", "skin": "bc7751", "eyes": "462126",
+    "cut": "vest", "cloth": "703550", "lining": "3b1a31", "trousers": "24212c",
+    "shirt": "26202b", "shoes": "241d29", "details": ["studs"]
+  },
+  "ruby-high-ruby": {
+    "headFamily": "round", "jawShape": "soft", "age": "adult",
+    "eyeShape": "almond", "eyeSpacing": 0.07, "browShape": "arched",
+    "noseShape": "upturned", "mouthShape": "bow", "freckles": false,
+    "face": [1.04, 0.99, 1.00, 0.99, 0.12], "lid": 0.92, "build": 0.95,
+    "palette": "ivory", "hair": "bob", "locks": "wisps",
+    "hairColor": "fc7891", "skin": "f9b690", "eyes": "754134",
+    "cut": "tails", "cloth": "fffaff", "lining": "cbc5d9", "trousers": "2a2028",
+    "shirt": "2a2028", "shoes": "d85970", "details": ["spectacles"]
+  },
+  "ruby-high-sally-science": {
+    "headFamily": "heart", "jawShape": "soft", "age": "adult",
+    "eyeShape": "open", "eyeSpacing": 0.13, "browShape": "lifted",
+    "noseShape": "low", "mouthShape": "full", "freckles": true,
+    "face": [1.03, 0.98, 0.94, 1.15, 0.11], "lid": 1.10, "build": 1.02,
+    "palette": "sea", "hair": "ringlets", "locks": "ringlets", "hairVariant": 1,
+    "hairColor": "a44421", "skin": "f3a578", "eyes": "188786",
+    "cut": "tails", "cloth": "eafffa", "lining": "8ec8c4", "trousers": "163b40",
+    "shirt": "118781", "shoes": "266e72", "details": []
+  },
+  "ruby-high-professor-edward": {
+    "headFamily": "square", "jawShape": "strong", "age": "old",
+    "eyeShape": "hooded", "eyeSpacing": -0.08, "browShape": "soft",
+    "noseShape": "long", "mouthShape": "wide", "freckles": false,
+    "face": [1.08, 1.07, 1.12, 1.15, -0.10], "lid": 0.70, "build": 1.05,
+    "palette": "umber", "hair": "crop", "locks": "wisps",
+    "hairColor": "d3c1ad", "skin": "e8aa7c", "eyes": "685340",
+    "cut": "vest", "cloth": "855434", "lining": "4c3026", "trousers": "805637",
+    "shirt": "fff0cb", "shoes": "793e22", "details": ["spectacles", "beard"]
+  }
+}
