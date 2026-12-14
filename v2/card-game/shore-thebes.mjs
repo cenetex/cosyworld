@@ -21,9 +21,8 @@ export function buildThebes(kit, state) {
     // Close the exposed underside of the city gate above the inlet.
     const top = (x, z) => [x,roadHeight(x),z];
     quad(m.masonry,[top(-2,-9.6),top(-2,-4.86),[-2,-.12,-4.86],[-2,-.12,-9.6]],undefined,.74);
-    for(const [a,b] of [[-2,2],[2,6]]) {
+    for(const [a,b] of [[-2,2],[2,6]])
       quad(m.masonry,[top(a,-4.86),top(b,-4.86),[b,-.12,-4.86],[a,-.12,-4.86]],undefined,.81);
-    }
     box(m.masonry, [0, 0.12, 4.31], [32, 0.42, 0.22]);
     for (let i = 0; i < 5; i++) {
       const z = 4.2 - 3.1 * i;
@@ -65,8 +64,7 @@ export function buildThebes(kit, state) {
   function upperCity() {
     const x = -3.7, z = -20.7;
     const relief = samples(state.seed, "thebes")("upper city");
-    for (let i = -3; i <= 3; i++) {
-      if (Math.abs(i) < 2) continue;
+    for (const i of [-3,-2,2,3]) {
       const px = x + 3.73 * i;
       const h = 4.65 + relief(i) * 1.88;
       const pz = z - 1.24 - relief(i,1);

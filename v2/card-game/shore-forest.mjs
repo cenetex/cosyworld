@@ -70,10 +70,7 @@ function foundation(
 function stationClock({quad, box}) {
   const bronze = "#b76c36", brass = "#edb668", iron = "#393343";
   const x = -5.29, y = 2.86, z = -3.84;
-  const ray = (i, r) => {
-    const a = i * Math.PI / 6;
-    return [r * Math.sin(a), r * Math.cos(a)];
-  };
+  const ray = (i, r, a = i * Math.PI / 6) => [r * Math.sin(a), r * Math.cos(a)];
   const point = (i, r, d = 0) => {
     const [u, v] = ray(i,r);
     return [x + u, y + v, z + d];
