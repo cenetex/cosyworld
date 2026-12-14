@@ -100,7 +100,8 @@ function civic({ block, turn, tree, cypress, stone }, name, vessel) {
     vessel(0,.96,-2.48,1.25);
   } else {
     for(let i=-2;i<6;i++) stone(i*1.32,.35,-4.48,1.52,1.85+.34*Math.sin(i),1.4,ashlar,0,true);
-    for(let i=0;i<8;i++) block(-3.16,.55,-2.54-i*.46,1.62,.3+i*.24,.49,ashlar[0],linen);
+    stone(-3.21,.33,-3.87,2.7,1.42,1.95,ashlar,0,true);
+    seat(-2.02,-2.77);
     block(.46,.65,-2.57,1.66,1.01,.91,umber,teal);
     turn(.46,1.66,-2.57,[[0,.23],[.09,.23],[.32,.58],[.36,.58,honey],[.36,.52,linen],[.07,.23,umber]],[oak]);
   }
@@ -174,9 +175,10 @@ function highway({block, tree, cypress, stone, temple, turn, quad, roll}, name, 
   const pass = /oeta|cithaeron|scythia/.test(name);
   const grove = /colonus|grove|argolid/.test(name);
   const coast = /harbor|coast|saronic|thebes|piraeus-eleusis|black-sea/.test(name);
-  const walls = /athens-piraeus|athens-eleusis|royal|avenue/.test(name);
   const fork = /fork|argolid/.test(name);
-  const rise = pass ? 1.82 : walls ? .14 : .64;
+  const city = /^(road-athens-(piraeus|eleusis)|civic-avenue|city-road-fork)$/.test(name);
+  const walls = (city && !fork) || name === "road-royal";
+  const rise = city ? 0 : pass ? 1.82 : walls ? .14 : .64;
   const bend = /thebes|colonus-eleusis|saronic|oeta/.test(name) ? -1 : 1;
   const road = (s,t,d,h=0) => [s*(fork ? 5*t : walls ? 0 : Math.sin(t*6)*1.62)+d,
     .656+rise*t*t+h,-1.67-10*t];
@@ -188,8 +190,11 @@ function highway({block, tree, cypress, stone, temple, turn, quad, roll}, name, 
       const foot = j => [bank(j,2.81)[0], .31, bank(j,2.81)[2]];
       quad(bank(i,1.23),bank(i+1,1.23),foot(i+1),foot(i),ashlar[i%4]);
       band(.64*d,.69*d,"#ae754c",.004);
-      const [x,y,z]=road(s,i/34,1.42*d);
-      if(i%2===1) block(x,.34,z,.32,y-.12,.73,ashlar[i%3],linen);
+      if (city) band(1.16*d,1.23*d,linen,.006);
+      else if(i%2===1) {
+        const [x,y,z]=road(s,i/34,1.42*d);
+        block(x,.34,z,.32,y-.12,.73,ashlar[i%3],linen);
+      }
     }
   }
   for (const s of sides) {
@@ -201,12 +206,19 @@ function highway({block, tree, cypress, stone, temple, turn, quad, roll}, name, 
       if(!walls) tree(s*4.8,.61,-2.81,1.33);
     }
     if(walls) {
-      const royal = name==="road-royal";
-      for(let i=0;i<(royal?1:8);i++) {
-        const x=s*(2.14+.17*i), h=royal?3.82:2.86;
-        const z = -3.57 + i * (royal ? .47 : .36);
-        block(x,.4,z,1.86,h,.68,royal?"#c47245":ashlar[i%3],linen,ashlar[0]);
-        for(let j=-1;j<=1;j++) block(x+.65*j,h+.4,z,.41,.37,.55,ashlar[1],linen);
+      if (city) {
+        const p=(u,h,d)=>[s*(1.21+u+1.18*d),h,-3.91+3.2*d];
+        for (const [h,k,color] of [[.4,2.91,ashlar[1]],[2.91,3.18,umber],[3.18,3.32,linen]]) {
+          quad(p(0,h,0),p(0,h,1),p(0,k,1),p(0,k,0),color);
+          quad(p(0,h,1),p(1.86,h,1),p(1.86,k,1),p(0,k,1),color);
+          quad(p(1.86,h,1),p(1.86,h,0),p(1.86,k,0),p(1.86,k,1),ashlar[0]);
+          quad(p(1.86,h,0),p(0,h,0),p(0,k,0),p(1.86,k,0),color);
+        }
+        quad(p(0,3.32,0),p(0,3.32,1),p(1.86,3.32,1),p(1.86,3.32,0),linen);
+        block(s*1.04,3.1,-3.55,2.08,.28,.8,brick,linen);
+      } else {
+        block(s*2.14,.4,-3.57,1.86,3.82,.68,"#c47245",linen,ashlar[0]);
+        for(let j=-1;j<=1;j++) block(s*2.14+.65*j,4.22,-3.57,.41,.37,.55,ashlar[1],linen);
       }
       if(painting.includes("closed")) for(let j=0;j<7;j++)
         block(s*(.089+j*.18),.65,-3.54,.175,2.61,.21,j%2?oak:umber);

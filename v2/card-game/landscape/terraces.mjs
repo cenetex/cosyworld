@@ -95,11 +95,12 @@ export function flights(link, center, y, z) {
     curve(14, orbit, true);
     add(r, rise, depth);
   } else if (form === "bend") {
-    add(-r + 1.7, 0, 0);
-    line(9, [-0.54, rise / 2, -1.81], true);
-    line(4, [0.5, rise / 2, -5.75]);
-    line(10, [r - 1.13, rise, depth], true);
-    add(r, rise, depth);
+    curve(32, t => {
+      const wave = Math.sin(2 * Math.PI * t);
+      const turn = t - wave / (2 * Math.PI);
+      const grade = smoothStep(t);
+      return [r * (2 * t - 1) + .36 * wave, rise * grade, depth * turn + .78 * Math.sin(Math.PI * t) ** 2];
+    });
   } else if (form === "stair") {
     add(-r + .91, 0, 0);
     const flank = t => 3.43 * smoothStep(t / .82);
@@ -116,7 +117,7 @@ export function flights(link, center, y, z) {
     line(12, [r - 0.62, rise, 0], true);
     add(r, rise, 0);
   } else {
-    const bow = { alley: 1.12, ramp: 0.92 }[form] ?? 0;
+    const bow = { alley: .68, ramp: 0.92 }[form] ?? 0;
     curve(form === "arch" || form === "garden" ? 4 : 22, t => {
       const along = smoothStep(t);
       return [r * (2 * t - 1), rise * smoothStep(t), depth * along + bow * Math.sin(Math.PI * t) ** 2];
@@ -134,6 +135,18 @@ export function onLadder(link, point) {
   point.heading += (Math.PI / 2 - point.heading) * weight;
 }
 
+function framing(form, t) {
+  switch (form) {
+    case "bend": return [-.03, 1.12, 1.22];
+    case "spiral": return [-.51 * Math.cos(Math.PI * t), 1.12, .59];
+    case "pergola": return [-.29, 1.81, .73];
+    case "stair": return [.34, 3.86, -.36];
+    case "mirror": return [.08, .09, .06];
+    case "ladder": return [.58, .09, .06];
+    default: return [.08, 1.12, .3];
+  }
+}
+
 export function crossingCamera(link, lens, route, u, point) {
   const { form, sign } = link;
   const reveal = Math.sin(Math.PI * u) ** 2;
@@ -142,15 +155,12 @@ export function crossingCamera(link, lens, route, u, point) {
   const right = route.mark("vale", 0, u + 0.045);
   const ease = k => (left[k] + right[k] - 2 * point[k]) * reveal * 0.27;
   const curve = sign * (right.z - left.z) / Math.max(0.01, right.length * 0.09);
-  const tower = form === "spiral";
   const intimate = form === "mirror" || form === "ladder";
-  const panorama = form === "stair" || form === "bend" || form === "pergola";
-  const library = form === "stair";
-  const turn = library ? .34 : form === "ladder" ? 0.58 : tower ? -0.51 * Math.cos(Math.PI * t) : panorama ? -0.29 : 0.08;
+  const [turn, distance, lift] = framing(form, t);
   const yaw = link.wing ? -link.wing * 1.43 * reveal : (turn + curve * 0.28) * reveal;
-  const reach = lens[2] - point.z + (library ? 3.86 : intimate ? 0.09 : panorama ? 1.81 : 1.12) * reveal;
+  const reach = lens[2] - point.z + distance * reveal;
   lens[0] += reveal * (point.x - lens[0]) + ease("x") - reach * Math.sin(yaw);
-  lens[1] += ease("y") + (library ? -.36 : panorama ? 0.73 : tower ? 0.59 : intimate ? 0.06 : 0.3) * reveal;
+  lens[1] += ease("y") + lift * reveal;
   lens[2] = point.z + ease("z") + reach * Math.cos(yaw);
   lens[3] += yaw;
   if (form === "mirror") {

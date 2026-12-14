@@ -88,7 +88,7 @@ function market({ box, beam, cylinder, quad }, { center: x, y, z, form }, night)
     beam(brass, [a, b, c], [a, b - .23, c], .025);
   };
   for (const side of [-1, 1]) {
-    const u = bend ? side * 3.3 : side * 2.74, d = bend ? -5.96 : -2.43;
+    const u = bend ? side * 3.3 : side * 2.39, d = bend ? -6.74 : -3.3;
     const h = bend ? 2.72 - side * 1.11 : 3.74 + side * .39;
     const block = (c, a, b, k, w, height, depth) => box(c, at(u + a, h + b, d + k), [w, height, depth]);
     block(side < 0 ? brick : teal, 0, -5.5, -1, 3.47, 11, 2);
@@ -118,15 +118,7 @@ function market({ box, beam, cylinder, quad }, { center: x, y, z, form }, night)
       for (let j = -4; j <= 4; j++) cylinder(j % 2 ? stone : "#c16948", at(u + .29 * j, .94, d + .59), .16, .08, .15);
     }
   }
-  if (bend) {
-    const u = -2.56;
-    for (const k of [0, .64]) {
-      beam(teal, at(u + k, -7, -.6), at(u + k, 3.51, -.6), .12);
-      lantern(at(u + k, 2.56 - k, -.36), .19);
-      beam(wood, at(u + k, 3.52, -.6), at(u + k, 3.52, -.29), .09);
-      beam(iron, at(u + k, 3.52, -.36), at(u + k, 2.67 - k, -.36), .025);
-    }
-  } else {
+  if (!bend) {
     for (const d of [-1.46, .05]) {
       const line = i => at(i * .42, 3.04 + i * i * .014, d);
       for (let i = -8; i < 8; i++) {
