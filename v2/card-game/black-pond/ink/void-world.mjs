@@ -35,9 +35,7 @@ function masonry({ triangle, stroke }) {
   return { strip, drum, glint };
 }
 
-// Two rails of cut stones record the room number, tens on the left and
-// units on the right. A single amber sun marks a prime companion room.
-function diadem(g, number) {
+function numberedDiadem(g, number) {
   const { strip, glint } = masonry(g);
   const prime = socketNumber(number);
   for (const side of [-1, 1]) {
@@ -71,11 +69,11 @@ function inlay(g, number, type) {
     21: ["#225359", "#307670", "#60b696"],
   };
   const [shade, body, edge] = colors[type];
-  // Keep the inlay below the one millimetre floor-support tolerance.
+  const flushHeight = .6508;
   const petals = 8 + (number % 10);
   const { strip } = masonry(g);
   for (let j = 0; j < petals; j++) {
-    const path = (side) => along(9, (t) => ring(0, .6508, 0, 2.23 + 1.45 * t,
+    const path = (side) => along(9, (t) => ring(0, flushHeight, 0, 2.23 + 1.45 * t,
       (j + side * .41 * Math.sin(Math.PI * t) + (t - .5) * .13) * tau / petals));
     const ridge = path(0);
     strip(path(-1), ridge, shade);
@@ -92,8 +90,6 @@ function frontierLandmark(g, number, type) {
   const sides = [-1, 1];
   const jade = "#50c9ab", violet = "#6a589e", pearl = "#b0daee";
   const thread = (path, tone, width) => stroke(along(32, path), tone, width);
-  // Floating structures are open underneath. Draw both bevels, the deep
-  // outer wall and the inside of the opening in the same depth buffer.
   function hoop(path, radius, width, paint) {
     const curve = (r, z) => along(48, (t) => path(radius + r, z, t * tau));
     const front = curve(0, 0), lip = curve(-width, 0);
@@ -104,8 +100,7 @@ function frontierLandmark(g, number, type) {
     stroke(lip, sun, 1.35);
   }
 
-  if (type === 8) {
-    // Gold warp splits around a shuttle carrying a strand of green silk.
+  function goldLoom() {
     const angle = .39 * Math.sin(number);
     const height = 2.17 + .19 * tens;
     const shuttle = (u, v, z) => [u, height + v + u * angle, -5.45 + z];
@@ -148,8 +143,9 @@ function frontierLandmark(g, number, type) {
       stroke([at(-1), at(0), at(1)], i % 3 ? jade : frost, 3.4);
     }
     thread((t) => shuttle(t * 2.19, -.17 - .94 * Math.sin(Math.PI * t), .24 - .79 * t), jade, 3);
-  } else if (type === 13) {
-    // The star repeats in receding, tilted silver mirrors.
+  }
+
+  function starMirrors() {
     const count = 2 + tens % 3;
     for (const s of sides) for (let i = 0; i < count; i++) {
       const x = s * (1.49 + i * 1.32), y = 3.18 - .38 * i, z = -5.78 - i * 1.68;
@@ -176,8 +172,9 @@ function frontierLandmark(g, number, type) {
     }
     for (let j = 0; j < 9; j++) drum(0, .36 + j * .20, -4.47 - j * .48, .88, .24, violet, 6);
     glint([0, 3.18, -5.7], .55, frost);
-  } else if (type === 19) {
-    // A spiral stair and hanging lanterns surround an open shaft.
+  }
+
+  function spiralWell() {
     const turns = 24 + units;
     const mouth = (r, d, a) => ring(0, 1.92 + d, -7, r, a);
     hoop(mouth, 1.77, .42, violet);
@@ -205,8 +202,9 @@ function frontierLandmark(g, number, type) {
       glint(drop(y), .23);
     }
     glint([0, 4.69, -7], .27);
-  } else {
-    // Opposing flights of jade steps hang from a gilded suspension bridge.
+  }
+
+  function jadeStairs() {
     const steps = 10 + tens;
     for (const s of sides) {
       const stair = (t) => [s * (3.32 * (1 - t) + .44 * Math.sin(tau * t)),
@@ -233,6 +231,11 @@ function frontierLandmark(g, number, type) {
     }
     glint([0, 4.65, -8.21 - .29 * units], .41);
   }
+
+  if (type === 8) goldLoom();
+  else if (type === 13) starMirrors();
+  else if (type === 19) spiralWell();
+  else jadeStairs();
 }
 
 export function voidWorld(g, { id, seed, painting, scenery }) {
@@ -240,8 +243,6 @@ export function voidWorld(g, { id, seed, painting, scenery }) {
   const number = voidNumber(id);
   const deep = painting?.match(/void-(\d+)\./u)?.[1];
   const type = Number(deep) || number;
-  // Generated rooms reuse one of four older paintings. The original
-  // numbered encounters retain their exact landmarks and puzzle counts.
   const frontier = number >= 10 && number !== type && [8, 13, 19, 21].includes(type);
   const random = samples(seed, id)("basalt");
   const phase = random(1) * tau;
@@ -370,7 +371,7 @@ export function voidWorld(g, { id, seed, painting, scenery }) {
       stroke([[s * 2.77, 4.9, -5.9], point(1, 1)], gold, 2.1);
     }
   } else if (frontier) {
-    diadem(g, number);
+    numberedDiadem(g, number);
     inlay(g, number, type);
     frontierLandmark(g, number, type);
   } else if (type === 3 || type === 13) {
