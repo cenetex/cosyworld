@@ -109,6 +109,10 @@ export function traceImage({ width, height, data }, { detail = 0.5, simplify } =
     power[i] = 850;
   }
   const steps = [-1, 1, -w, w, -w - 1, -w + 1, w - 1, w + 1];
+  const gaps = [];
+  for (let x = -2; x <= 2; x++)
+    for (let y = -2; y <= 2; y++)
+      if (Math.max(Math.abs(x), Math.abs(y)) === 2) gaps.push(x + y * w);
   function walk(i) {
     const line = [];
     let incoming = 0;
@@ -125,15 +129,15 @@ export function traceImage({ width, height, data }, { detail = 0.5, simplify } =
         }
       }
       if (!next && incoming) {
-        const gap = i + incoming;
-        for (const step of steps) {
-          const j = gap + step;
+        for (const step of gaps) {
+          const j = i + step;
           if (!peak[j]) continue;
           const x = j % w - i % w, y = Math.round((j - i) / w);
           const dx = i % w - (i - incoming) % w, dy = Math.round(incoming / w);
-          if (Math.abs(x) > 2 || x * dx + y * dy < 2 || Math.abs(x * dy - y * dx) > 1) continue;
+          const score = (x * dx + y * dy) / Math.hypot(x, y);
+          if (Math.abs(x) > 2 || score < 0.44 || score <= best) continue;
           next = j;
-          break;
+          best = score;
         }
       }
       if (!next) break;
@@ -263,6 +267,8 @@ export function drawTrace(ctx, trace, options = {}) {
 
 export function traceSvg(trace, options = {}) {
   const { width, height } = trace;
+  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1)
+    throw RangeError("Supply positive integer dimensions.");
   const color = options.color ?? ink;
   if (!/^[a-zA-Z0-9#(),. %/+-]+$/.test(color) || /url\s*\(/i.test(color))
     throw TypeError("Supply a solid ink color.");
