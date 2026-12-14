@@ -103,6 +103,11 @@ export function pondRoom(
     ctx.resetTransform();
     ctx.drawImage(target, 0, 0);
     ctx.restore();
+    if (floor?.wick) {
+      const [x, y] = project(floor.wick, camera, width / height);
+      const wick = x.toFixed(6) + "," + y.toFixed(6);
+      if (ctx.canvas.dataset.inkWick !== wick) ctx.canvas.dataset.inkWick = wick;
+    } else delete ctx.canvas.dataset.inkWick;
     if (floor) ctx.canvas.dataset.floorModels = JSON.stringify(floor.centers);
     else delete ctx.canvas.dataset.floorModels;
     ctx.canvas.dataset.scenePaths = parts.reduce((n, p) => n + p.count, 0);

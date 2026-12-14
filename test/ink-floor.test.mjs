@@ -106,3 +106,24 @@ it("fits the six wide marks on top of the train benches during the camera move",
     }
   }
 });
+
+it.each([
+  [1440 / 900, [0.69, 0.2, 0.41]],
+  [390 / 844, [5 / 6, 1 / 6, 0.5]],
+])("finds space for the pond lamp between the wings and cloak at aspect %s", (aspect, lanes) => {
+  const camera = fixedCamera("stage", aspect);
+  const lamp = { ...prop("lamp", 0.22, true), lanes };
+  const oil = prop("oil", 0.72);
+  const support = floorSupport(new Float32Array(), "pond");
+  const draw = marks => floorMesh(marks, camera, aspect, "pond", support);
+  const lit = draw([oil, lamp]);
+  const [x, y] = project(lit.centers[1][1], camera, aspect);
+  expect(x).toBeGreaterThan(0.27);
+  expect(x).toBeLessThan(0.34);
+  expect(y).toBeGreaterThan(0.63);
+  expect(y).toBeLessThan(0.74);
+  expect(lit.centers[0]).toEqual(draw([oil]).centers[0]);
+  const dark = draw([oil, { ...lamp, lit: false }]);
+  expect(dark.contacts).toEqual(lit.contacts);
+  expect(dark.wick).toBeNull();
+});

@@ -11,8 +11,11 @@
   pointer-events: none;
 }
 #stage:not([data-combat="true"], [data-sleep], [data-blind], [data-place-covered="true"]) {
-  &:not([data-shore]):has(> [data-ink-place]) .floor-item[data-ink-floor] {
-    & > img, &::before { opacity: 0; }
+  &:not([data-shore]):has(> [data-ink-place]) {
+    & > canvas[data-depth] { visibility: hidden; }
+    & .floor-item[data-ink-floor] {
+      & > img, &::before { opacity: 0; }
+    }
   }
   &:not([data-shore]) > [data-ink-place] {
     display: block;
@@ -50,7 +53,6 @@
         bottom: calc(max(25.5cqh, var(--cast-bottom)) - var(--cast-bottom)) !important;
       }
     }
-    & > canvas[data-depth] { visibility: hidden; }
     & > .stage-grade, & > .weather-layer[data-shader] { opacity: .32; }
     & > .scene-shade {
       background: linear-gradient(#09092177, transparent 20%, transparent 74%, #08091db0);
@@ -96,6 +98,10 @@
 #stage:not([data-combat="true"])
   .portrait:not([data-combat-art], [data-shore-model])
   .portrait-body {
+  &:has(> .greek-model)::before,
+  &:has(> .greek-model)::after {
+    content: none;
+  }
   &:has(> .greek-model) > .portrait-held-item {
     z-index: 1;
     left: var(--ink-x, var(--hand-x));
