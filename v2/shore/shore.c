@@ -1,4 +1,6 @@
 #include <stdlib.h>
+#include <math.h>
+#include <string.h>
 #include <emscripten/emscripten.h>
 #include <emscripten/html5.h>
 #define SOKOL_IMPL
@@ -33,10 +35,18 @@ EM_JS(int, draw_cast, (int mirror), {
 
 #define MAX_BATCHES 16
 
+#define GRID 32
+#define CELLS (GRID * GRID)
+typedef struct {
+  float x0, x1, y0, y1, z0, z1;
+  int end;
+} plot;
+
 typedef struct {
   sg_image image;
   sg_view view;
-  sg_buffer vertices;
+  sg_buffer vertices, indices;
+  plot *plots;
   int count;
 } terrain_batch;
 static terrain_batch terrain[MAX_BATCHES];
@@ -72,24 +82,92 @@ EMSCRIPTEN_KEEPALIVE void clear_terrain(void) {
   while (batch_count) {
     terrain_batch *b = &terrain[--batch_count];
     sg_destroy_buffer(b->vertices);
+    sg_destroy_buffer(b->indices);
+    free(b->plots);
     sg_destroy_view(b->view);
     sg_destroy_image(b->image);
     *b = (terrain_batch){0};
   }
 }
 
+static int cell(float x) {
+  return (int)fminf(GRID - 1, fmaxf(0, GRID / 2 + x / 5.f));
+}
+
+static int plot_id(const float *q) {
+  return cell(-q[2]) * GRID + cell(q[0]);
+}
+
+static void include_point(plot *p, const float *v) {
+  if (!p->end) *p = (plot){v[0],v[0],v[1],v[1],v[2],v[2],0};
+  p->x0 = fminf(p->x0,v[0]); p->x1 = fmaxf(p->x1,v[0]);
+  p->y0 = fminf(p->y0,v[1]); p->y1 = fmaxf(p->y1,v[1]);
+  p->z0 = fminf(p->z0,v[2]); p->z1 = fmaxf(p->z1,v[2]);
+  p->end++;
+}
+
+static bool upload_plots(terrain_batch *b, float *data, int count) {
+  plot *bins = calloc(CELLS, sizeof(plot));
+  uint32_t *indices = malloc(count * sizeof(uint32_t));
+  if (!bins || !indices) {
+    free(bins);
+    free(indices);
+    return false;
+  }
+  int corners = 0;
+  for (int i = 0; i < count; i += 6) {
+    float *q = data + i * 9;
+    plot *p = &bins[plot_id(q)];
+    for (int j = 0; j < 4; j++) {
+      float *v = q + (j == 3 ? 5 : j) * 9;
+      include_point(p, v);
+      if (data + corners * 9 != v) memcpy(data + corners * 9, v, 9 * sizeof(float));
+      corners++;
+    }
+  }
+  int offset = 0;
+  for (int i = 0; i < CELLS; i++) {
+    int n = bins[i].end;
+    if (!n) continue;
+    b->count++;
+    bins[i].end = offset;
+    offset += n / 4 * 6;
+  }
+  for (int i = 0; i < corners; i += 4) {
+    plot *p = &bins[plot_id(data + i * 9)];
+    uint32_t *q = indices + p->end;
+    q[0] = q[3] = i;
+    q[1] = i+1;
+    q[2] = q[4] = i+2;
+    q[5] = i+3;
+    p->end += 6;
+  }
+  b->plots = malloc(b->count * sizeof(plot));
+  if (b->plots) {
+    int n = 0;
+    for (int i = 0; i < CELLS; i++)
+      if (bins[i].end) b->plots[n++] = bins[i];
+    b->vertices = sg_make_buffer(&(sg_buffer_desc){
+        .data = {data, corners * 9 * sizeof(float)}});
+    b->indices = sg_make_buffer(&(sg_buffer_desc){
+        .usage.index_buffer = true, .data = {indices, count * sizeof(uint32_t)}});
+  }
+  free(indices);
+  free(bins);
+  return b->plots && sg_query_buffer_state(b->vertices) == SG_RESOURCESTATE_VALID &&
+         sg_query_buffer_state(b->indices) == SG_RESOURCESTATE_VALID;
+}
+
 EMSCRIPTEN_KEEPALIVE int add_batch(int count, int w, int h) {
-  if (batch_count >= MAX_BATCHES || count <= 0 || count > 200000 || count % 3)
+  if (batch_count >= MAX_BATCHES || count <= 0 || count > 200000 || count % 6)
     return 0;
-  size_t size = count * 9 * sizeof(float);
-  float *data = malloc(size);
+  float *data = malloc(count * 9 * sizeof(float));
   if (!data) return 0;
   read_vertices(data);
   terrain_batch *b = &terrain[batch_count++];
-  b->count = count;
-  b->vertices = sg_make_buffer(&(sg_buffer_desc){.data = {data, size}});
+  bool ready = upload_plots(b, data, count);
   free(data);
-  if (sg_query_buffer_state(b->vertices) != SG_RESOURCESTATE_VALID) return 0;
+  if (!ready) return 0;
   if (w && h) {
     int levels = 1;
     for (int n = w > h ? w : h; n > 1; n >>= 1) levels++;
@@ -141,6 +219,7 @@ static bool prepare_terrain(void) {
   if (sg_query_shader_state(shader) != SG_RESOURCESTATE_VALID) return false;
   terrain_pipeline = sg_make_pipeline(&(sg_pipeline_desc){
       .shader = shader,
+      .index_type = SG_INDEXTYPE_UINT32,
       .layout.attrs = {{.format = SG_VERTEXFORMAT_FLOAT3},
                        {.format = SG_VERTEXFORMAT_FLOAT2},
                        {.format = SG_VERTEXFORMAT_FLOAT4}},
@@ -154,16 +233,41 @@ static bool prepare_terrain(void) {
          sg_query_sampler_state(brush) == SG_RESOURCESTATE_VALID;
 }
 
+static bool visible(const plot *p, float c, float s, int mirror) {
+  float x = (p->x1 + p->x0) * .5f - uniforms[4];
+  float z = (p->z1 + p->z0) * .5f - uniforms[6];
+  float dx = (p->x1 - p->x0) * .5f + .06f;
+  float dz = (p->z1 - p->z0) * .5f + .01f;
+  float far = s*x - c*z + fabsf(s)*dx + fabsf(c)*dz;
+  float side = fabsf(c*x + s*z) - fabsf(c)*dx - fabsf(s)*dz;
+  if (far < .09f || 2.f * uniforms[8] * side > far) return false;
+  float low = (mirror ? -p->y1 : p->y0) - uniforms[5] - .04f;
+  float high = (mirror ? -p->y0 : p->y1) - uniforms[5] + .04f;
+  float horizon = uniforms[10];
+  return horizon < 0 || horizon > 1 ||
+      (high * uniforms[9] >= -horizon * far && low * uniforms[9] <= (1-horizon) * far);
+}
+
 static void draw_terrain(int mirror) {
   uniforms[11] = mirror ? -1.f : 1.f;
   sg_apply_pipeline(terrain_pipeline);
   sg_apply_uniforms(0, &SG_RANGE(uniforms));
   sg_apply_uniforms(1, &(sg_range){uniforms, 12 * sizeof(float)});
+  float c = cosf(uniforms[7]), s = sinf(uniforms[7]);
   for (int i = 0; i < batch_count; i++) {
     terrain_batch *b = &terrain[i];
     sg_apply_bindings(&(sg_bindings){.vertex_buffers[0] = b->vertices,
-        .views[0] = b->view, .samplers[0] = brush});
-    sg_draw(0, b->count, 1);
+        .index_buffer = b->indices, .views[0] = b->view, .samplers[0] = brush});
+    int first = 0, end = 0;
+    for (int j = 0; j < b->count; j++) {
+      plot *p = &b->plots[j];
+      if (!visible(p, c, s, mirror)) {
+        if (end > first) sg_draw(first, end - first, 1);
+        first = p->end;
+      }
+      end = p->end;
+    }
+    if (end > first) sg_draw(first, end - first, 1);
   }
 }
 
