@@ -7,7 +7,7 @@ void main(){
 }`;
 
 export const paperContours = 4;
-const paintedScene = 5;
+const paintedScene = 5, harborScene = 6;
 
 const header = `#version 300 es
 precision highp float;
@@ -27,7 +27,7 @@ vec3 sampleAt(vec2 delta){
   vec2 q=uv+delta*stepUV;
   vec4 c=texture(paint,q);
   float z=texture(zmap,q).r;
-  if(finish==${paintedScene}) return vec3(dot(c.rgb,vec3(.28,.58,.14)),
+  if(finish>=${paintedScene}) return vec3(dot(c.rgb,vec3(.28,.58,.14)),
     -.35*log(max(1.-z,.0001)),step(.6,c.a));
   return vec3(dot(c.rgb,vec3(.28,.58,.14)),z,c.a);
 }
@@ -69,7 +69,7 @@ void main(){
   if(finish==0){pixel=base;return;}
   if(finish==3){pixel=vec4(vec3(.99,.94,.83)*base.a,base.a);return;}
   vec4 e=texture(edges,uv);
-  if(finish==${paintedScene} && base.a<.6){
+  if(finish>=${paintedScene} && base.a<.6){
     vec3 wash=base.rgb;
     float tone=dot(wash,vec3(.28,.58,.14));
     float band=(floor(tone*9.)+smoothstep(.18,.82,fract(tone*9.)))/9.;
@@ -99,6 +99,17 @@ void main(){
   float stepTone=(floor(luma*7.)+smoothstep(.22,.78,fract(luma*7.)))/7.;
   wash+=vec3(.68*(stepTone-luma))+.027*vec3(.65,.46,.50);
   wash=mix(wash,sqrt(max(vec3(0.),wash)),.105);
+  if(finish==${harborScene}){
+    vec2 inward=vec2(tangent(e).y,-tangent(e).x);
+    float warm=smoothstep(.18,.97,dot(inward,vec2(.8,-.6)));
+    float moon=smoothstep(.38,.98,dot(inward,vec2(-.74,-.67)));
+    float rim=max(warm,moon)*e.w;
+    vec3 glint=mix(vec3(1.,.61,.29),vec3(.69,.67,1.),moon);
+    line*=.76+.24*abs(side);
+    dark=mix(vec3(.056,.028,.117),dark,.58);
+    dark=mix(dark,glint,.82*rim);
+    wash=mix(wash,pigment,.29);
+  }
   if(finish==2){
     float hatch=smoothstep(.79,.88,fract((gl_FragCoord.x-.47*gl_FragCoord.y)/6.));
     wash=vec3(.969,.917,.813)-vec3(.19,.22,.20)*(1.-luma)*(.56+.85*hatch);
@@ -271,7 +282,8 @@ export function sceneTracer(gl) {
       throw Error("Cannot prepare the ink surface");
   }
   return {
-    draw(marks) {
+    draw(marks, harbor = false) {
+      const mode = harbor ? harborScene : paintedScene;
       const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
       const target = gl.getParameter(gl.FRAMEBUFFER_BINDING);
       try {
@@ -291,10 +303,10 @@ export function sceneTracer(gl) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, lines);
         bind(4, paint, nearest);
         bind(5, depth, nearest);
-        field(w, h, paintedScene);
+        field(w, h, mode);
         gl.bindFramebuffer(gl.FRAMEBUFFER, painted);
         bind(6, edges);
-        brush(w, h, paintedScene, .85);
+        brush(w, h, mode, .85);
         gl.colorMask(true, true, true, false);
         marks();
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, target);

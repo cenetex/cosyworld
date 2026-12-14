@@ -1,10 +1,12 @@
 import { link } from "./tracing.mjs";
 
+const hairKnot = 4;
 const vertex = `#version 300 es
 precision highp float;
 uniform highp sampler2D poses;
 uniform vec2 viewport;
 uniform float pressure;
+uniform bool harbor;
 layout(location=0) in vec3 anchors;
 layout(location=1) in vec4 tip;
 layout(location=2) in vec4 ink;
@@ -20,16 +22,35 @@ void main(){
   vec2 left=direction((b.xy-a.xy)*viewport);
   vec2 right=direction((c.xy-b.xy)*viewport);
   vec2 tangent=direction(left+right);
-  if(tip.w<0.){b=mix(b,a,.21);tangent=left;}
-  if(tip.w==1.)b+=.0525*(a+c-2.*b);
-  if(tip.w==2.){b=mix(b,c,.21);tangent=right;}
+  bool hair=tip.w>=${hairKnot - 1}.;
+  float knot=hair?tip.w-${hairKnot}.:tip.w;
+  pigment=ink;
   float radius=.5*tip.y*pressure;
+  if(harbor && knot!=0.){
+    float u=knot<0. ? .09 : knot==1. ? .5 : .91;
+    float reach=hair ? .48 : .36;
+    vec4 v=(a-b)*(1.-u), w=(c-b)*u;
+    b+=reach*mix(v,w,u);
+    tangent=direction((w.xy-v.xy)*viewport);
+  }else{
+    if(knot<0.){b=mix(b,a,.21);tangent=left;}
+    if(knot==1.)b+=.0525*(a+c-2.*b);
+    if(knot==2.){b=mix(b,c,.21);tangent=right;}
+  }
+  if(harbor){
+    bool light=ink.r>.55;
+    radius*=hair ? (light ? .76 : 1.63) : 1.16;
+    if(hair && light){
+      float warm=smoothstep(.45,.97,abs(tangent.y));
+      pigment.rgb=mix(ink.rgb,vec3(1.,.69,.32),.60*warm);
+      pigment.a=min(1.,ink.a*1.15);
+    }
+  }
   float edge=radius+1.;
   vec2 normal=vec2(-tangent.y,tangent.x);
   vec2 offset=normal*(tip.x*edge)/max(.72,max(dot(tangent,left),dot(tangent,right)));
   gl_Position=b+vec4(2.*offset/viewport,0.,0.);
   stroke=vec3(edge*tip.x,radius,tip.z);
-  pigment=ink;
 }`;
 
 const fragment = `#version 300 es
@@ -40,6 +61,7 @@ uniform bool perspective;
 uniform bool study;
 uniform bool pencil;
 uniform float glow;
+uniform bool harbor;
 in vec4 pigment;
 in vec3 stroke;
 out vec4 pixel;
@@ -57,6 +79,7 @@ void main(){
   float d=abs(stroke.x);
   float tooth=sin(stroke.z*2.41+stroke.x*7.)*sin(stroke.z*.67+stroke.x*3.8);
   float mark=clamp(r+.5-d,0.,1.)*min(1.,2.*r);
+  if(harbor)mark=min(2.*r,clamp(r+.5-d,0.,1.));
   float alpha=mark*cover*(study?1.:pigment.a)*(1.-(pencil?.39:.105)*abs(tooth));
   vec3 color=pigment.rgb*mix(vec3(.59,.67,.84),vec3(1.),glow);
   if(study||pencil)color=mix(vec3(.16,.095,.21),vec3(.54,.33,.26),dot(pigment.rgb,vec3(.24,.62,.14)));
@@ -105,7 +128,7 @@ export function ribbons(paths) {
             side,
             width * taper,
             grain + (i + shift) * 17,
-            knot,
+            kind === "hair" ? knot + hairKnot : knot,
             (rgb >> 16) / 255,
             ((rgb >> 8) & 255) / 255,
             (rgb & 255) / 255,
@@ -128,7 +151,7 @@ export function pen(gl) {
   const loc = (key) => gl.getUniformLocation(pipeline, key);
   gl.uniform1i(loc("zmap"), 5);
   gl.uniform1i(loc("scenePaint"), 4);
-  const perspective = loc("perspective");
+  const perspective = loc("perspective"), harbor = loc("harbor");
   gl.uniform1i(loc("poses"), 7);
   const viewport = loc("viewport"),
     pressure = loc("pressure"),
@@ -237,6 +260,7 @@ export function pen(gl) {
         );
         gl.uniform1i(study, s.finish === "paths");
         gl.uniform1i(perspective, !!s.perspective);
+        gl.uniform1i(harbor, !!s.harbor);
         gl.uniform1i(pencil, s.pencil);
         gl.uniform1f(glow, s.glow);
         gl.enable(gl.BLEND);
