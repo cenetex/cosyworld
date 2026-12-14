@@ -33,7 +33,7 @@ const out = resolve(env.OUTPUT || "output/greek-stage-" + width);
 const key = "cosyworld.reflected-shore.v1.greekstage";
 const cases = (
   env.CASES ||
-  "pond,dark,porch,void,harbor,gate,sleep,blind,nowebgl,missing,toggle"
+  "pond,dark,porch,void,harbor,gate,sleep,blind,nowebgl,missing,toggle,framing"
 ).split(",");
 
 function voidEncounter() {
@@ -312,6 +312,44 @@ const atlas = {
 };
 
 async function run(page, origin, mode) {
+  if (mode === "framing") {
+    await page.route("**/card-game/framing.html", r => r.fulfill({ contentType: "text/html", body: "<main></main>" }));
+    await page.goto(new URL("/card-game/framing.html", origin).href);
+    return page.evaluate(async () => {
+      const { createGreekRenderer } = await import("./greek-render.mjs");
+      const { pond } = await import("./black-pond/ink/cast.mjs");
+      const stage = document.querySelector("main");
+      const cast = createGreekRenderer(stage, Object.assign(new EventTarget(), { matches: true }));
+      const entries = pond.map(({ id }) => {
+        const figure = document.createElement("figure"), image = new Image();
+        stage.append(figure);
+        figure.append(image);
+        image.dataset.source = figure.dataset.avatar = id;
+        return { figure, image, actor: { id, pose: "listen", cutout: id } };
+      });
+      for (const facing of ["left", "right"]) for (const prop of [null, "lamp"]) {
+        cast.show(entries.map(e => ({ ...e, actor: { ...e.actor, facing }, state: { prop, lit: !!prop } })));
+        const end = performance.now() + 12000;
+        while (stage.querySelectorAll("canvas.greek-model").length < pond.length && performance.now() < end)
+          await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+        for (const { figure, actor } of entries) {
+          const canvas = figure.querySelector("canvas.greek-model");
+          if (canvas?.hasAttribute("data-lamp") !== !!prop) throw Error("Missing pose for " + actor.id);
+          const { width: w, height: h } = canvas;
+          const pixels = canvas.getContext("2d").getImageData(0, 0, w, h).data;
+          let visible = false;
+          for (let i = 0; i < w * h; i++) if (pixels[i * 4 + 3] >= 100) {
+            if (i < w || i >= w * (h - 1) || i % w === 0 || i % w === w - 1)
+              throw Error([actor.id, facing, prop, "touches frame"].join(" "));
+            visible = true;
+          }
+          if (!visible) throw Error("Empty pose for " + actor.id);
+        }
+      }
+      cast.show([]);
+    });
+  }
   const gate = mode === "gate",
     ship = "greek-shipmaster",
     place =
