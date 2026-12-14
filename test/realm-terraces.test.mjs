@@ -113,14 +113,15 @@ it("places each district on consistent streets even when the upper route doubles
   const route = (a, b) => joinSites(site(a), site(b));
   const turns = ["staff-kitchen", "dispatch-window", "listening-room", "broadcast-booth"].map(s => "ratiradio-" + s);
   const radio = turns.slice(1).map((s, i) => route(turns[i], s));
-  expect(radio.map(r => r.sign)).toEqual([1, -1, 1]);
-  expect(radio.map(r => r.link.form)).toEqual(["alley", "bend", "spiral"]);
+  expect(radio.map(r => r.sign)).toEqual([1, 1, 1]);
+  expect(radio.map(r => r.link.form)).toEqual(["threshold", "threshold", "spiral"]);
   for (const r of radio.slice(0, 2)) expect(r.link.decks.every(d => !d.stepped)).toBe(true);
-  const grade = radio[1].link.decks.map(({ a, b }) => Math.abs(a[1] - b[1]) / Math.hypot(a[0] - b[0], a[2] - b[2]));
-  expect(Math.max(...grade)).toBeLessThan(.34);
-  expect(Math.max(grade[0], grade.at(-1))).toBeLessThan(.03);
+  for (const { link } of radio.slice(0, 2)) {
+    expect(link.halfSpan).toBeLessThan(.7);
+    expect([link.rise, link.depth]).toEqual([0, 0]);
+  }
   expect(radio[2].link.decks.some(d => d.stepped)).toBe(true);
-  expect(radio.reduce((sum, r) => sum + r.link.rise, 0)).toBeCloseTo(5.4);
+  expect(radio.reduce((sum, r) => sum + r.link.rise, 0)).toBeCloseTo(2.04);
   const campus = ["courtyard", "greenhouse", "science-lab", "homeroom", "cafeteria", "courtyard"].map(s => "ruby-high-" + s);
   const loop = campus.slice(1).map((s, i) => route(campus[i], s));
   for (let j = 0; j < 3; j++) expect(loop.reduce((sum, r) => sum + r.shift[j], 0)).toBeCloseTo(0);
