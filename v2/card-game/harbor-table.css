@@ -41,17 +41,16 @@ body[data-harbor] :where(#stage:not([data-shore-meeting], [data-combat], [data-s
   content: "";
   position: absolute;
   inset: 90% 17% -2%;
-  border-radius: 100%;
-  border: 2px dashed #ffdf82;
-  background: radial-gradient(ellipse, transparent 38%, #ffd76b26);
-  box-shadow: 0 0 7px #ffad43, inset 0 0 6px #ffad4380;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http%3A//www.w3.org/2000/svg%22 viewBox=%220 0 230 60%22 preserveAspectRatio=%22none%22%3E%3Cellipse cx=%22115%22 cy=%2230%22 rx=%22113%22 ry=%2228%22 fill=%22none%22 stroke=%22%23ffe48d%22 stroke-linecap=%22round%22 stroke-width=%222%22 stroke-dasharray=%2218 9%22/%3E%3C/svg%3E") center / 100% 100%;
+  filter: drop-shadow(0 0 3px #ffad43);
+  mask-image: radial-gradient(ellipse 38% 64% at top, transparent 68%, black);
   pointer-events: none;
 }
 body[data-harbor] #cast [data-grounded][data-harbor-focus]::before {
   inset-block: 82% 6%;
 }
 body[data-harbor] #cast [data-grounded][data-harbor-focus][data-pose="sleep"]::before {
-  inset: 84% 14% 4%;
+  inset: 85% 14% 2%;
 }
 body[data-harbor] #cast [data-avatar="greek-rhapsode"] .portrait-held-item[data-covered="true"] {
   visibility: hidden;
@@ -70,6 +69,18 @@ body[data-harbor] #cast [data-avatar="greek-rhapsode"] .portrait-held-item[data-
   box-shadow: inset 0 0 0 4px #121b32, inset 0 0 0 5px #ba96586e, 0 6px 16px #03091980;
   background: linear-gradient(140deg, #1b2842f5, #0d172bf5);
 }
+[data-harbor-story] { position: relative; }
+[data-harbor-story]::before, [data-harbor-story]::after {
+  content: "";
+  position: absolute;
+  top: 29%;
+  width: 9%;
+  height: 55%;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http%3A//www.w3.org/2000/svg%22 viewBox=%220 0 44 100%22 preserveAspectRatio=%22none%22%3E%3Cg fill=%22%23be9659%22%3E%3Cpath fill=%22none%22 stroke=%22%23be9659%22 d=%22M35 94Q-8 58 25 7%22/%3E%3Cpath d=%22M21 14Q22 4 35 1Q30 11 21 14M16 24Q21 14 33 15Q26 23 16 24M11 36Q16 26 27 26Q20 35 11 36M9 49Q11 40 23 37Q18 46 9 49M10 64Q10 54 20 47Q19 57 10 64M15 76Q12 65 20 59Q21 68 15 76M25 85Q18 77 23 69Q28 77 25 85M17 24Q10 20 14 9Q19 18 17 24M12 36Q4 30 7 20Q13 26 12 36M9 49Q1 44 1 34Q9 39 9 49M10 63Q0 57 0 50Q8 53 10 63M15 76Q4 73 2 65Q12 67 15 76M25 85Q15 87 8 80Q19 78 25 85%22/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+[data-harbor-story]::before { left: 3%; }
+[data-harbor-story]::after { right: 3%; transform: scaleX(-1); }
 [data-harbor-story] button {
   line-height: 1.2;
   font-family: Georgia, serif;
@@ -82,20 +93,16 @@ body[data-harbor] #cast [data-avatar="greek-rhapsode"] .portrait-held-item[data-
 [data-harbor-story] button:first-child:disabled { opacity: 1; cursor: default; }
 [data-harbor-story] button:first-child:enabled:hover { text-decoration: underline; }
 [data-harbor-story] button:last-child {
-  border: 1px solid #f4c25d;
-  border-radius: 7px;
+  filter: drop-shadow(0 0 6px #f599385e);
   font-style: italic;
   font-weight: 400;
   font-size: clamp(17px, 1.5vw, 32px);
   color: #ffd98b;
-  width: 64%;
+  width: 70%;
   min-height: 44px;
-  box-shadow: 0 0 12px #f5993845, inset 0 0 0 3px #231c19, inset 0 0 0 4px #ddae61;
-  background: linear-gradient(#30241ecc, #503623a6);
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http%3A//www.w3.org/2000/svg%22 viewBox=%220 0 300 56%22 preserveAspectRatio=%22none%22%3E%3Cg stroke=%22%23ffd37a%22 fill=%22none%22 stroke-width=%221.5%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2 28L25 2H275L298 28L275 54H25Z%22 fill=%22%2349311c%22 fill-opacity=%22.84%22/%3E%3Cpath d=%22M8 28L27 6H273L292 28L273 50H27ZM15 36V23H26V33H20V28H23M285 36V23H274V33H280V28H277%22/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
-[data-harbor-story] button:last-child:hover { background: #654629; color: #fff6cf; }
-[data-harbor-story] button:last-child::before { content: "◇" / ""; float: left; }
-[data-harbor-story] button:last-child::after { content: "◇" / ""; float: right; }
+[data-harbor-story] button:last-child:hover { filter: brightness(1.25); color: #fff6cf; }
 @media (min-width: 1100px) and (min-aspect-ratio: 3/2) {
   :root body[data-harbor-rest][data-hand-expanded="false"] .dialogue {
     left: var(--harbor-gap);
@@ -107,7 +114,7 @@ body[data-harbor] #cast [data-avatar="greek-rhapsode"] .portrait-held-item[data-
   }
   [data-harbor-story] button:last-child { min-height: max(44px, var(--harbor-card-height) * .28); }
 }
-:root body[data-harbor] #hand .card.avatar[data-locked="false"][data-unrevealed="false"] .art:not(:has([data-shade]))::before {
+:root body[data-harbor] #hand .card.avatar[style*="--harbor-portrait"][data-locked="false"][data-unrevealed="false"] .art:not(:has([data-shade]))::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -120,6 +127,7 @@ body[data-harbor] #cast [data-avatar="greek-rhapsode"] .portrait-held-item[data-
   [data-harbor-story] button:first-child { min-height: 30px; }
 }
 @media (max-height: 640px) {
+  [data-harbor-story]::before, [data-harbor-story]::after { display: none; }
   [data-harbor-story]:not([hidden]) { display: flex; align-items: center; justify-content: center; min-height: 58px; }
   [data-harbor-story] button:last-child { width: 45%; }
 }
