@@ -43,7 +43,9 @@ export function buildThebes(kit, state) {
         [left, top, -34], [right, top, -34], [right, bottom, -34], [left, bottom, -34],
       ];
       const flip = i % 2;
-      quad("skyline", panel(18, -.01), flip ? [.97, .01, .41, .43] : [.41, .01, .97, .43], 1, 5);
+      const lo = night && i > 0 ? .91 : .41;
+      const hi = night && i < 0 ? .77 : .97;
+      quad("skyline", panel(18, -.01), flip ? [hi, .01, lo, .43] : [lo, .01, hi, .43], 1, 5);
       quad(night ? "#011a50" : "#1861be", panel(52, 18), undefined,
         flip ? [.56, .5, 1, 1.14] : [.5, .56, 1.14, 1], 5);
     }

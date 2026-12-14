@@ -46,6 +46,22 @@ describe("Registered 3D places", () => {
     expect(sceneLights(day, quay, 0)).toEqual([]);
     expect(JSON.stringify(night)).toEqual(key);
   });
+  it("centers the harbor cast under one moon on a wide phone", async () => {
+    const floor = shoreFloor(390);
+    const camera = coast.camera(scenes.get(harbor), 844, 390, floor);
+    const first = coast.mark("vale", 0, 0);
+    const last = { ...first, x: first.x + 3 * 1.29, z: first.z - .16 };
+    const screen = point => projectFoot(point, camera, 844, 390, floor).left;
+    expect(Math.abs(screen(first) + screen(last) - 844)).toBeLessThan(10);
+    const night = coast.describe({ id: harbor, world, night: true }, known);
+    const batches = buildTerrain(await coast.load(), night);
+    const sky = batches.find(batch => batch.material === "skyline").vertices;
+    let moons = 0;
+    for (let i = 3; i < sky.length; i += 6 * 9) {
+      if ((sky[i] - .85) * (sky[i + 9] - .85) < 0) moons++;
+    }
+    expect(moons).toBe(1);
+  });
   it("reserves only rigs the shared stage can draw", () => {
     for (const company of [true, false]) {
       for (const { id } of cast.avatars) expect(sceneRig(id, company)).toBe(id);

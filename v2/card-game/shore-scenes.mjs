@@ -151,6 +151,7 @@ const coast = {
     camera[2] = point.z + wide;
     const pixel = foot.pixels * depth / wide;
     camera[0] = Math.max(camera[0], point.x + 3 * span - .347 * w / pixel);
+    if (shot.leg === 0) camera[0] = Math.min(camera[0], point.x + 1.96);
     return camera;
   },
   mark(id, leg, u, close) {
