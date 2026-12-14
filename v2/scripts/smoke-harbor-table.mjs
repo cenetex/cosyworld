@@ -37,32 +37,30 @@ try {
       localStorage.setItem("cosyworld.dialogue.sound", "off");
     }, { key, save: encodeSave(arrival), seen: [...availableCards(arrival), "greek-courtyard"] });
     await page.goto("http://127.0.0.1:" + server.address().port + "/?table=harbor");
-    const sit = page.getByRole("button", { name: "Sit beside them" });
-    await sit.waitFor();
+    const look = page.getByRole("button", { name: "Look around" });
+    await look.waitFor();
     await settleHand(page);
     const target = page.locator('#cast [data-avatar="greek-shipmaster"]');
     await page.locator('[data-shore-model="greek-shipmaster"]').waitFor();
-    assert.equal(await page.locator("#hand [data-harbor-focus]").getAttribute("data-card"), shipmaster);
+    assert.equal(await page.locator("[data-harbor-focus]").count(), 0);
     if (width > 1000) {
       await page.locator('#hand [data-card="greek-rhapsode"]').focus();
       assert.equal(await page.locator("#cast [data-harbor-focus]").getAttribute("data-avatar"), "greek-rhapsode");
       const box = await target.boundingBox();
       await page.mouse.click(box.x + box.width / 2, box.y + box.height * .7);
-      await page.locator("#card-actions [data-harbor-sit]").waitFor();
       await page.locator("#card-actions").getByRole("button", { name: /talk/i }).waitFor();
-      const talk = await page.locator("#card-actions button:not([data-harbor-sit])").first().boundingBox();
-      const beside = await sit.boundingBox();
-      assert(talk.x + talk.width <= beside.x + 1 || talk.y + talk.height <= beside.y + 1);
+      assert.equal(await page.locator("#hand [data-harbor-focus]").getAttribute("data-card"), shipmaster);
+    } else {
+      await look.click();
+      await page.locator('#hand [data-card="greek-harbor"][aria-pressed="true"]').waitFor();
     }
-    await sit.click();
-    await page.waitForFunction(({ key, turn }) => JSON.parse(localStorage.getItem(key)).turn > turn,
-      { key, turn: arrival.turn });
     await settleHand(page);
-    assert.equal(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).turn, key), arrival.turn + 1);
+    assert.equal(await page.getByRole("button", { name: "Sit beside them" }).count(), 0);
+    assert.equal(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).turn, key), arrival.turn);
     await page.close();
   }
   assert.deepEqual(errors, []);
-  console.log("Harbor arrival, linked focus and one turn beside Myrto passed.");
+  console.log("Harbor arrival, linked focus and turn-free card selection passed.");
 } finally {
   await browser?.close();
   server.close();

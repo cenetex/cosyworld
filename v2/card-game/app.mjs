@@ -2,7 +2,7 @@ import { solarForm } from "./solar-forms.mjs";
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder } from "./mystery-view.mjs";
 import { resolveEscape, transitionFoldHand, transitionHandTap } from "./hand-state.mjs";
-import { harborOrder, harborTable } from "./harbor-table.mjs";
+import { harborTable } from "./harbor-table.mjs";
 import { createHandDock, followQuests, setStyle, sideQuest } from "./hand-dock.mjs";
 import { createPackTable } from "./pack-table.mjs";
 import { createStageView } from "./stage-view.mjs";
@@ -1997,7 +1997,7 @@ function renderLog(open = $("history-dialog").open) {
 const harborView = harborTable($, {
   getWorld: () => world, known: id => !cardIsClosed(id) && !sightKind(id),
   canPlay: () => !selectionBlocked() && !playQueue.pending && !reviewing && !cardsCooling,
-  commitAction, foldHand, syncLayering, reveal: id => revealHandCard(id),
+  syncLayering, reveal: id => revealHandCard(id),
 });
 function render() {
   return withCardLocks(world, renderTable);
@@ -2114,7 +2114,7 @@ function renderTable() {
   });
   if (questShown(foldQuest())) questFresh = false;
   const handCards = dreaming ? dreamHand : besideOwners(
-    packHand(chosenFirst(handWithQuest(harbor ? harborOrder(roomCards, currentActor(world)) : roomCards, world, quests))), tableHand(),
+    packHand(chosenFirst(handWithQuest(roomCards, world, quests))), tableHand(),
   );
   const handState = JSON.stringify([
     handCards, sightKey(),
@@ -2261,7 +2261,7 @@ function renderTable() {
           .querySelector(part)
           .animate({ opacity: [0, 1] }, { duration: LAYOUT_MS });
     if (!sameWorld) playLevelUps();
-    if (arriving && !harbor) revealHandCard(renderedHandPlace, { instant: true });
+    if (arriving) revealHandCard(renderedHandPlace, { instant: true });
     // A scene change's new cards rise after the old ones fall and a beat.
     const entering = (count) => {
       const timing = swapTiming(swap.left, count, swap.fallen);
