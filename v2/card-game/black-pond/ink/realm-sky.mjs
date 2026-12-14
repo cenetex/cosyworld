@@ -1,4 +1,23 @@
 export const realmSky = `
+float skyBrush(vec2 p){
+  vec2 q=vec2(p.x,p.y+.019*sin(p.x*17.+p.y*21.));
+  float cloudlet=texture(brushMap,q*vec2(.24,.57)).r;
+  return .61*cloudlet+.39*texture(brushMap,q*vec2(.65,2.7)+.04*cloudlet).r;
+}
+vec3 foothills(vec3 base,float fall,float layer,vec2 stone){
+  float relief=stone.x+.43*(stone.y-.5);
+  float sunward=smoothstep(.43,.63,relief);
+  vec3 slope=mix(vec3(.69,.77,.94),vec3(1.26,1.16,1.),sunward);
+  vec3 c=base*mix(vec3(1.),slope,.3+.13*layer);
+  float ledge=1.-smoothstep(.0,.029,fall+.019*(stone.y-.5));
+  return c+vec3(.117,.102,.084)*ledge+vec3(.037,.058,.061)*smoothstep(.02,.097,fall);
+}
+vec2 slopes(vec2 p){
+  vec2 q=vec2(p.x+.55*p.y,p.y-.13*p.x);
+  float rock=texture(brushMap,q*vec2(.16,.074)).r;
+  float scrub=texture(brushMap,p*vec2(1.28,.63)+.03*rock).r;
+  return vec2(rock,scrub);
+}
 float cloud(vec2 p) {
   mat2 spin=mat2(1.6,1.2,-1.2,1.6);
   return .52*noise(p)+.26*noise(spin*p)+.14*noise(spin*spin*p)+.08*noise(p*11.);
@@ -23,18 +42,20 @@ vec3 heavens(vec2 p) {
 vec3 highlands(vec2 p,bool night){
   float h=smoothstep(-.075,.38,p.y);
   vec3 c=mix(vec3(1.,.817,.603),vec3(.174,.561,.731),h);
-  float fog=cloud(p*vec2(4.5,12.7)+.44*cloud(p*11.));
+  float fog=cloud(p*vec2(4.5,12.7)+.44*cloud(p*11.))+.19*(skyBrush(p)-.5);
   c=mix(c,mix(vec3(.94,.75,.657),vec3(1.,.977,.86),smoothstep(.51,.593,fog)),
     smoothstep(.47,.495,fog)*(.92-.55*h));
   if(night)c=c*vec3(.18,.22,.396)+stars(p,59.);
   float d=length(p-vec2(-.154,.204));
   c+=vec3(.99,.804,.533)*(.52*exp(-d*10.)+1.-smoothstep(.046,.047,d));
+  vec2 stone=slopes(p);
   for(int i=0;i<4;i++){
     float f=float(i);
     float ridge=.115-.052*f+.25*(cloud(vec2(p.x*5.+f*13.,8.))-.45);
+    ridge+=.013*(stone.y-.5);
     if(p.y<ridge) {
       vec3 tree=mix(vec3(.455,.61,.693),vec3(.06,.295,.288),f/3.);
-      c=(tree+vec3(.2,.181,.145)*smoothstep(.0,.059,ridge-p.y))*(night?.39:1.);
+      c=foothills(tree,ridge-p.y,f,stone)*(night?.39:1.);
     }
   }
   return c;
@@ -45,24 +66,28 @@ vec3 aegean(vec2 p,bool night) {
   float veil=cloud(q);
   vec3 c=mix(vec3(1.,.823,.59),vec3(.315,.72,.85),smoothstep(.0,.205,h));
   c=mix(c,vec3(.102,.37,.67),smoothstep(.12,.45,h));
-  float w=cloud(q+vec2(.21,.06)+veil*.73);
+  float w=cloud(q+vec2(.21,.06)+veil*.73)+.19*(skyBrush(p)-.5);
   c=mix(c,mix(vec3(.82,.78,.78),vec3(1.,.96,.842),smoothstep(.48,.59,w)),
       smoothstep(.486,.522,w)*(.85-.54*smoothstep(.18,.35,h)));
   if(night) c=c*vec3(.21,.23,.45)+stars(p,79.)*.88;
   vec2 sun=p-vec2(.192,.17);
   float d=length(sun);
   c+=vec3(1.,.815,.5)*((night?.16:.49)*exp(-d*8.)+1.-smoothstep(.031,.033,d));
+  vec2 stone=slopes(p);
   for(int i=0;i<3;i++){
     float f=float(i);
     float ridge=.098-.047*f+.18*(cloud(vec2(p.x*6.+f*4.,f+21.))-.41);
     vec3 coast=mix(vec3(.51,.619,.736),vec3(.176,.39,.47),f*.46);
-    if(p.y<ridge) c=coast*(night?.39:1.)+vec3(.055,.052,.064)*(1.-smoothstep(.001,.04,ridge-p.y));
+    ridge+=.009*(stone.y-.5);
+    if(p.y<ridge) c=foothills(coast,ridge-p.y,f,stone)*(night?.39:1.);
   }
+  float foam=texture(brushMap,p*vec2(.42,3.8)).r;
   if(p.y<-.068) {
     float sunpath=exp(-6.*abs(p.x-.19));
     float waves=noise(p*vec2(36.,460.));
     c=mix(vec3(.167,.51,.68),vec3(.185,.775,.756),smoothstep(.069,.22,-p.y));
-    c+=vec3(.9,.72,.46)*(sunpath*.48+.45*step(.72,waves));
+    c+=vec3(.9,.72,.46)*(sunpath*(.23+.55*foam)+.35*smoothstep(.66,.84,.62*waves+.38*foam));
+    c*=.8+.4*foam;
     if(night)c*=vec3(.2,.27,.48);
   }
   return c;

@@ -1,7 +1,8 @@
 import { scatter } from "./relief.mjs";
 import { clearance, trailDistance } from "./valley.mjs";
 
-const bark = "#594134";
+const bark = { color: "#594134", effect: 25 };
+const foliage = color => ({ color, effect: 26 });
 const green = ["#325836", "#528039", "#86a442"];
 const pink = ["#ac5267", "#e77c8c", "#ffbbbc"];
 const willow = ["#547036", "#719437", "#9fbb4f"];
@@ -12,13 +13,22 @@ function crown(kit, x, y, z, size, colors) {
       r = k === 5 ? 0 : size * 0.46;
     const w = size * (k === 5 ? 1.55 : 1.32);
     kit.rock(
-      colors[Math.floor(k / 2)],
+      foliage(colors[Math.floor(k / 2)]),
       [x + r * Math.sin(a), y + k * size * 0.11, z + r * Math.cos(a)],
       [w, w * 0.79, w],
       undefined,
       1,
       a,
     );
+    for (let j = 0; j < 15; j++) {
+      const theta = a + j * 2.4;
+      const u = x + r * Math.sin(a) + w * 0.49 * Math.sin(theta);
+      const v = y + k * size * 0.11 - w * (0.31 + 0.13 * Math.sin(j * 7));
+      const d = z + r * Math.cos(a) + w * 0.49 * Math.cos(theta);
+      const s = w * (0.062 + 0.026 * Math.cos(13 * theta));
+      const point = (i, h) => [u + s * (i + h * Math.sin(theta)), v + s * h, d - s * h * 0.67];
+      kit.quad(foliage(colors[j % 2]), [point(-0.7,0),point(0,2),point(0.7,0),point(0.42,-1.3)]);
+    }
   }
 }
 
@@ -33,6 +43,7 @@ function oak(kit, { x, y, z }, s, colors = green) {
     1,
     7,
   );
+  const reach = Math.min(1.23 * s, trailDistance(x, z) - 1.77);
   for (const sign of [-1, 1]) {
     kit.beam(
       bark,
@@ -40,7 +51,6 @@ function oak(kit, { x, y, z }, s, colors = green) {
       [x + sign * s, y + 3.14 * s, z - 0.18],
       0.31 * s,
     );
-    const reach = Math.min(1.23 * s, trailDistance(x, z) - 1.77);
     if (reach > 0.26)
       kit.beam(
         bark,
@@ -50,13 +60,20 @@ function oak(kit, { x, y, z }, s, colors = green) {
       );
   }
   crown(kit, x, y + 3.46 * s, z, 2.24 * s, colors);
+  for (let i = 0; i < 7 && reach > 0.53 * s; i++) {
+    const a = i * 2.4 + x;
+    const foot = (r, h) => [x + r * Math.cos(a), y + s * h, z + r * Math.sin(a)];
+    const knee = foot(0.48 * s, 0.11);
+    kit.beam(bark, foot(0.29 * s, 0.61), knee, 0.17 * s);
+    kit.beam(bark, knee, foot(Math.min(reach, 0.85 * s), -0.08), 0.13 * s);
+  }
   if (colors === willow) {
     for (let k = 0; k < 52; k++) {
       const u = Math.sin(2.4 * k),
         v = Math.cos(2.4 * k);
       const p = (a, h, d) => [x + u * d + a, y + h, z + v * d];
       const bottom = p(0, 0.4 + (k % 7) * 0.19, 1.94);
-      kit.quad(willow[k % 3], [
+      kit.quad(foliage(willow[k % 3]), [
         p(-0.21, 3.88, 1.47),
         p(0.21, 3.88, 1.47),
         bottom,
@@ -95,7 +112,7 @@ function conifer(kit, { x, y, z }, h, snow) {
       const tone =
         0.68 + 0.055 * tier + 0.18 * Math.cos((j * Math.PI) / 7 + x + tier);
       kit.quad(
-        "#275c4e",
+        foliage("#275c4e"),
         [tip, tip, rim(j, false), rim(j + 1, false)],
         undefined,
         tone,
