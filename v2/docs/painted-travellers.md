@@ -2,6 +2,14 @@
 
 Open `/card-game/black-pond/travellers.html` to see the eight existing travellers. The studio starts with a painted portrait. Choose **Compare** to see the same performance under both treatments. Drag horizontally to turn or vertically to tilt. The arrow keys also work after focusing the canvas. Home resets the view. **Direct** controls expression, moonlight, motion and cloth. The Black Pond game scene keeps its previous lighting.
 
+## Reviewing the playable cast
+
+The seven visitors use authored face slots in `v2/scripts/travellers/recipes.json`. Vale supplies the pattern. The resident generator inherits only the original outfit fields so edits to the visitors’ new facial features leave guest identities intact. Rebuild the visitors with `python3 -B v2/scripts/travellers/build.py`, then refresh the ink catalogue with `python3 -B v2/scripts/travellers/ink_cast.py`. Changes to Greek headwear use `python3 -B v2/scripts/travellers/greek_pack.py`.
+
+Check Ash’s smile under the moustache, Cass’s profile behind the lenses and Iris’s nose shadow in both directions. The two spare skin bytes in `portrait-ink.mjs` encode the rest heights of the nose tip and lower lip over a ten-centimetre range. On Shore the camera ray is measured at the animated head. Moving the camera updates the expression mesh and normals without changing the grip.
+
+Run `CASES=framing node v2/scripts/smoke-greek-stage.mjs` to check both directions with and without the Lamp. The fixed view leaves space below the foot joint for toes and wheels and extra space to the left of a trailing hood. Positive pitch raises the chin. Sage looks up from the chair.
+
 ## Making a turn read
 
 The portrait in the rest mesh already has pitch and yaw relative to the Head bone. The axes in `face-view.mjs` match `v2/scripts/travellers/geometry.py`. We transform the viewing direction through the stage turn, projection shear and posed head. This works during a blink or a head turn even when the camera holds still.

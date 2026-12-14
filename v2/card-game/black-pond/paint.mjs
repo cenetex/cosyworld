@@ -139,10 +139,12 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     float temple=bare ? 0. : smoothstep(2.45,2.78,q.y+.157*q.x-.31*sin(1.14*paper.x+1.3)+.13*fleck.y);
     float plane=smoothstep(.38,.52,side+.66*slope-.2*cheek);
     float jaw=smoothstep(8.25,8.65,-q.y+.44*q.x-.32*paper.z);
-    float nose=spot((q-vec2(.31,-3.225))/vec2(1.19,.295));
-    float lip=spot((q-vec2(0.,-6.69))/vec2(.7,.107));
+    vec2 anchor=-10.*mark;
+    float baseY=q.y-anchor.x+.78-.13*q.x*q.x;
+    float nose=spot(vec2(q.x/1.19,baseY/.29));
+    float lip=spot(vec2(q.x/.82,(q.y-anchor.y+.48)/.14));
     float contour=max(max(.46*plane,.43*temple),.64*jaw);
-    contour=max(contour,.8*smoothstep(.17,.38,max(nose,lip)));
+    if(panel==1) contour=max(contour,.68*smoothstep(.11,.64,max(nose,.81*lip)));
     vec3 warmth=mix(vec3(1.,.911,.822),vec3(.854,.82,.924),dusk);
     c=albedo*mix(warmth,shade,contour);
     if(bare){
@@ -150,10 +152,10 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
       c=mix(c,scalp,smoothstep(2.3,5.8,q.y));
     }
     float cheekWash=spot((q-vec2(4.7,-2.25))/vec2(2.33,1.46))*cheek;
-    c+=vec3(.041,-.034,-.036)*cheekWash;
+    c+=vec3(.032,-.019,-.022)*cheekWash;
     float hatch=fract((q.x-.49*q.y+.35*sin(.8*q.y))*2.05);
-    c-=vec3(.012,.052,.041)*cheekWash*smoothstep(.55,1.35,view.x)*smoothstep(.27,.82,albedo.r)*smoothstep(.53,.7,hatch)*(1.-smoothstep(.73,.92,hatch));
-    float noseLight=spot((q-vec2(.17,-2.575))/vec2(.38,.168));
+    c-=vec3(.009,.035,.032)*cheekWash*smoothstep(.55,1.35,view.x)*smoothstep(.27,.82,albedo.r)*smoothstep(.53,.7,hatch)*(1.-smoothstep(.73,.92,hatch));
+    float noseLight=panel==1 ? spot(vec2((paper.x+.12)/.36,(q.y-anchor.x+.11)/.16)) : 0.;
     float cheekLight=spot((q-vec2(4.14,-1.45))/vec2(.61,.091));
     c+=vec3(.16,.13,.101)*cheek*smoothstep(.25,.46,max(noseLight,cheekLight));
     float outline=(1.-smoothstep(.04,.2,facing))*smoothstep(2.88,4.1,-q.y+.12*q.x);

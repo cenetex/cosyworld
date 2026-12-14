@@ -22,7 +22,8 @@ ORNAMENTS = (None, "studs", "hoops")
 HEADPIECES = (None, None, "rosette", "straw")
 
 
-FINISHES = ("palette", "locks", "weave", "jewel")
+# Only inherit the original outfit fields. Visitors have hand-picked faces.
+BASE_FIELDS = ("hair", "skin", "eyes", "hairColor", "face", "lid", "build", "cut", *DYES, "details")
 NEW_DYES = {
     "brown": ("754937", "382132", "ffde9f", "523c3a"),
     "sea": ("197067", "203c50", "fff0c9", "253047"),
@@ -92,7 +93,7 @@ def resident(recipes, pack, actor, version=2):
     outfit = outfits[pick("coat", OUTFITS)]
     style = pick("hair", STYLES)
     palette = pick("dye", choices)
-    recipe = {k: v for k, v in outfit.items() if k not in FINISHES}
+    recipe = {k: v for k, v in outfit.items() if k in BASE_FIELDS}
     recipe.update({key: palette[key] for key in DYES})
     recipe["hair"] = style
     for key in ["skin", "eyes", "hairColor"]:

@@ -9,6 +9,8 @@ from build import GAME, POND
 from geometry import Trim, local
 from glb import Pattern
 from greek_cast import IDENTITIES, greek_cast
+from greek_headwear import drape
+from lock_finish import finish
 from portrait import accessories, hair, sculpt
 
 PACKS = json.loads((GAME / "packs.json").read_text())["packs"]
@@ -65,6 +67,8 @@ class GreekDrama(unittest.TestCase):
                     self.assertLess(locks[:, 1].max(), 9.8 * recipe["face"][1])
                     self.assertLess(locks[:, 0].min(), -8 * recipe["face"][0])
                     self.assertGreater(locks[:, 0].max(), 8 * recipe["face"][0])
+                if "veil" in recipe["details"]:
+                    self.check_veil(body, trim, recipe)
                 accessories(trim, recipe)
                 self.assertTrue(np.isfinite(body.p).all())
                 first, end = body.sections["hair"]
@@ -81,6 +85,36 @@ class GreekDrama(unittest.TestCase):
                     self.assertTrue(np.isfinite(colors).all())
                     self.assertGreater(np.linalg.norm(normal, axis=1).min(), 0.99)
                     self.assertLess(faces.max(), len(points))
+
+    def check_veil(self, body, trim, recipe):
+        finish(trim, recipe)
+        head = [p for p, *_, bone in trim.parts if bone == "Head"]
+        locks = local(np.vstack([body.p[body.section("nape")], *head]))
+        cloth = Trim()
+        drape(cloth, recipe, *recipe["face"][:2])
+        if recipe["hair"] == "plait":
+            braid = np.vstack([p for p, *_, bone in trim.parts if bone == "Chest"])
+            veil = np.vstack([p for p, *_ in cloth.parts])
+            self.assertGreater(np.linalg.norm(braid[:, None] - veil, axis=2).min(), 0.01)
+        p, normals, _, faces, _ = cloth.parts[0]
+        a, b, c = p[faces].transpose(1, 0, 2)
+        area = np.cross(b - a, c - a)
+        self.assertTrue(((area * normals[faces].mean(axis=1)).sum(1) > 1e-10).all())
+
+        # Cast a ray behind every head-bound hair vertex in local centimetres.
+        # The outer cloth must cover it even at the seam and the nape.
+        a, b, c = local(p)[faces].transpose(1, 0, 2)
+        dx, dy, dz = (b - a).T
+        ex, ey, ez = (c - a).T
+        det = dx * ey - dy * ex
+        for batch in np.array_split(locks, 12):
+            x, y, z = (batch[:, None] - a).transpose(2, 0, 1)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                u = (x * ey - y * ex) / det
+                v = (y * dx - x * dy) / det
+                behind = z - u * dz - v * ez > 0.25
+            hit = (u >= 0) & (v >= 0) & (u + v <= 1) & behind
+            self.assertTrue(hit.any(axis=1).all())
 
     def test_cyclops(self):
         body = Pattern(POND / "vale.glb").panel(0)

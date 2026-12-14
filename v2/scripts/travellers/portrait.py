@@ -62,12 +62,20 @@ def face_warp(recipe):
                     - 0.46 * bell(abs(x) - 4.6, 1.45) * bell(y + 3.65, 1.68)
                 )
             )
+        if ids is None:
+            ids = np.arange(len(q))
+        if recipe.get("freckles") is False:
+            # Recess the two freckle panels without renumbering lid and lip anchors.
+            spots = ((ids >= 2055) & (ids < 2180)) | ((ids >= 2313) & (ids < 2438))
+            result[spots, 2] -= 1.2
+        if "beard" in recipe.get("details", ()) and not recipe.get("greek"):
+            # Broader brows on the explorer.
+            brows = ((ids >= 3303) & (ids < 3384)) | ((ids >= 3906) & (ids < 3987))
+            result[brows, 1] += 0.42 * (y[brows] - 2.64)
         if cyclops:
             # The pattern has one complete eye island per side and four lid
             # strips. Keep one animated eye at the centre and tuck the other
             # below the intact skin. Transform its blink and gaze as well.
-            if ids is None:
-                ids = np.arange(len(q))
             right = ((ids >= 2784) & (ids < 3384)) | ((ids >= 3987) & (ids < 4239))
             left = ((ids >= 3384) & (ids < 3987)) | (ids >= 4239)
             result[left, 2] -= 5
@@ -286,31 +294,27 @@ def accessories(trim, recipe):
                 gold,
             )
         if "beard" in details and not recipe.get("greek"):
-            for i in range(11):
-                f = i / 10
-                trim.bead(
-                    [sign * (0.6 + f * 7.5), -9.3 + f * f * 5.9, 7.11 - 4.85 * f**3],
-                    [2.23, 3.77 - 1.6 * f, 2.24],
-                    ["796557", "907f74", "897564"][i % 3],
-                )
+            # Swept, salt-and-pepper curls leave the lip seam visible.
+            f = np.linspace(0, 1, 6)
+            for i in range(13):
+                u = (i + 0.5) / 13
+                x = 8.24 * w * np.sin(1.39 * u)
+                lock = np.column_stack([
+                    sign * (x * (1 - 0.24 * f**2) + 0.33 * np.sin(7 * f + i)),
+                    (-7.25 + 4.5 * u**2) * h - (5.25 - 0.8 * u + 0.45 * cos(4 * i)) * f,
+                    7.62 - 4.97 * u**3 + 1.44 * np.sin(3.5 * f) - 1.72 * f**3,
+                ])
+                trim.cord(lock, [0.44, 1.32, 1.51, 1.39, 0.97, 0.13],
+                          ["796557", "a08d82", "67534a", "88756b"][i % 4])
             trim.cord(
                 [
-                    [0, -4.98, 10.12],
-                    [sign * 1.76, -4.99, 10.15],
-                    [sign * 3.58, -5.87, 9.3],
-                    [sign * 4.8, -6.62, 8.1],
+                    [0, -4.82, 9.82],
+                    [sign * 1.76, -4.78, 10.02],
+                    [sign * 3.67, -5.56, 9.16],
+                    [sign * 4.99, -6.27, 7.87],
                 ],
-                [0.7, 1.06, 0.91, 0.22],
-                "62443a",
-            )
-    if "beard" in details and not recipe.get("greek"):
-        for i in range(24):
-            t = i * 2.39996
-            trim.bead(
-                [6.8 * cos(t), -8.75 + 2.23 * sin(t), 8.66 - 2.67 * cos(t) ** 2],
-                [1.24, 1.54, 1.33],
-                ["796557", "ad9785", "6b5952"][i % 3],
-                n=6,
+                [0.41, 0.82, 0.72, 0.13],
+                "5a4034",
             )
     if "spectacles" in details:
         trim.cord(
