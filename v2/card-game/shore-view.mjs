@@ -589,7 +589,8 @@ export function createShoreView({
         });
     }
     updateModels();
-    if (reducedMotion.matches || !last || moved || !walk) {
+    if (reducedMotion.matches) return schedule();
+    if (!last || moved || !walk) {
       cancelAnimationFrame(frame);
       last = 0;
       draw(performance.now());
