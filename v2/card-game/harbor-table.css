@@ -109,7 +109,7 @@ body[data-harbor] #cast [data-avatar="greek-rhapsode"] .portrait-held-item[data-
     bottom: var(--harbor-gap);
     width: var(--harbor-panel-width);
   }
-  [data-harbor-story]:not([hidden]) {
+  .dialogue [data-harbor-story]:not([hidden]) {
     min-height: max(106px, var(--harbor-card-height) * .94);
   }
   [data-harbor-story] button:last-child { min-height: max(44px, var(--harbor-card-height) * .28); }
