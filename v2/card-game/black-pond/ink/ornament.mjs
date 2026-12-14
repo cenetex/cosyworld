@@ -69,5 +69,34 @@ export function ornament() {
     }
     mark(points, tint, 4.5);
   }
-  return { ...b, box, bead, seal, star, loop, ribbon };
+  // The two faces, hem and ink share one surface, so the drawing follows every fold.
+  function sheet(point, paint, thickness = 0.023, cols = 16, rows = 4) {
+    const { triangles } = b;
+    function panel(a, b, c, d, color) {
+      triangles.push([a, b, c, color], [a, c, d, color]);
+    }
+    const face = series(rows + 1, j => series(cols + 1, i => point(i / cols, j / rows)));
+    const back = face.map(line => line.map(([x, y, z]) => [x, y, z - thickness]));
+    for (let j = 0; j < rows; j++) {
+      const a = face[j], c = face[j + 1], d = back[j], e = back[j + 1];
+      for (let i = 0; i < cols; i++) {
+        const k = i + 1;
+        const tint = typeof paint === "function" ? paint(i, j) : paint;
+        panel(a[i], a[k], c[k], c[i], tint);
+        panel(d[k], d[i], e[i], e[k], tint);
+        if (!j) panel(a[k], a[i], d[i], d[k], ink);
+        if (j === rows - 1) panel(c[i], c[k], e[k], e[i], gleam);
+      }
+      panel(a[0], c[0], e[0], d[0], ink);
+      panel(c[cols], a[cols], d[cols], e[cols], ink);
+    }
+    mark(face[0], ink, 3.2);
+    mark(face[rows], gleam, 3.6);
+    for (const end of [0, cols]) mark(face.map(line => line[end]), ink, 2.1);
+    return (u, v, lift = 0.008) => {
+      const [x, y, z] = point(u, v);
+      return [x, y, z + lift];
+    };
+  }
+  return { ...b, sheet, box, bead, seal, star, loop, ribbon };
 }
