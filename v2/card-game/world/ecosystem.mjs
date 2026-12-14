@@ -6,6 +6,7 @@ import { usedUp } from "../item-use.mjs";
 import { shieldRecord } from "../guard-shields.mjs";
 import { arcanaLevel } from "./arcana-record.mjs";
 import { itemPlace, rootHolder } from "./items.mjs";
+import { DESIRE_ROLES, actorRoleKey, getDesireRanker, itemRoleKey, placeRoleKey, rankDesire } from "./desire-ranker.mjs";
 
 const DONE_LIMIT = 12;
 const TREASURE_LIMIT = 512;
@@ -37,10 +38,10 @@ const stateCache = new WeakMap();
 
 function getCache(s) {
   let c = stateCache.get(s);
-  const eco = s?.ecosystem;
-  const stamp = `${s?.turn ?? 0}:${s?.eventSeq ?? 0}:${Object.keys(eco?.itemDone ?? {}).length}:${Object.keys(eco?.placeDone ?? {}).length}:${Object.values(eco?.itemLevel ?? {}).reduce((a, b) => a + b, 0)}:${Object.values(eco?.placeLevel ?? {}).reduce((a, b) => a + b, 0)}`;
-  if (!c || c.stamp !== stamp) {
-    c = { stamp, item: new Map(), place: new Map() };
+  const eco = s?.ecosystem, hook = getDesireRanker();
+  const stamp = `${s?.turn ?? 0}:${s?.eventSeq ?? 0}:${Object.keys(eco?.itemDone ?? {}).length}:${Object.keys(eco?.placeDone ?? {}).length}:${Object.keys(eco?.itemDesire ?? {}).length}:${Object.keys(eco?.placeDesire ?? {}).length}:${Boolean(hook)}:${Object.values(eco?.itemLevel ?? {}).reduce((a, b) => a + b, 0)}:${Object.values(eco?.placeLevel ?? {}).reduce((a, b) => a + b, 0)}`;
+  if (!c || c.stamp !== stamp || c.hook !== hook) {
+    c = { stamp, hook, item: new Map(), place: new Map() };
     stateCache.set(s, c);
   }
   return c;
@@ -246,6 +247,19 @@ export function isPortableActiveItem(s, id) {
   return true;
 }
 
+function readLatched(s, map, id, done, role, okTarget) {
+  const l = map?.[id];
+  return l && !done.includes(l.target) && (!l.role || l.role === role) && okTarget(l)
+    ? { kind: l.kind, target: l.target, tier: entityTierOf(s, l.target) } : null;
+}
+function latchDesire(s, field, id, desire, role, clear = false) {
+  const eco = ensureEco(s);
+  if (clear && eco[field]) delete eco[field][id];
+  if (clear) stateCache.delete(s);
+  if (desire && !desire.classic && (clear || !eco[field]?.[id] || eco[field][id].role !== role))
+    (eco[field] ??= {})[id] = { kind: desire.kind, target: desire.target, role };
+}
+
 export function itemDesireOf(s, id) {
   if (!isPortableActiveItem(s, id)) return null;
   if (shieldRecord(id)) return null;
@@ -257,6 +271,10 @@ export function itemDesireOf(s, id) {
   const lv = itemLevelOf(s, id);
   const tier = levelTier(lv).rank;
   const done = s.ecosystem?.itemDone?.[id] ?? [];
+  const hook = getDesireRanker();
+  const latched = hook && readLatched(s, s.ecosystem?.itemDesire, id, done, itemRoleKey(s, id), (l) =>
+    l.kind === "visit" ? places[l.target] && entityActive(s, l.target) : l.kind === "holder" && s.actors?.[l.target] && !s.actors[l.target].fate && entityActive(s, l.target));
+  if (latched) { cache.item.set(id, latched); return latched; }
   const startHolder = things[id]?.holder ?? null;
   const originPlace =
     places[startHolder]
@@ -322,7 +340,9 @@ export function itemDesireOf(s, id) {
   }
 
   const seed = s.run?.seed ?? 0;
-  const chosen = pickWeightedCandidate(s, candidates, tier, `${seed}:item:${id}:${lv}:${done.length}`);
+  const atTier = candidates.filter((c) => c.tier >= tier);
+  const chosen = (hook && rankDesire(s, "item", id, atTier.length ? atTier : candidates, hook)) ||
+    pickWeightedCandidate(s, candidates, tier, `${seed}:item:${id}:${lv}:${done.length}`);
   const result = chosen ? { kind: chosen.kind, target: chosen.target, tier: chosen.tier } : null;
   cache.item.set(id, result);
   return result;
@@ -344,6 +364,10 @@ export function placeDesireOf(s, id) {
   const lv = placeLevelOf(s, id);
   const tier = levelTier(lv).rank;
   const done = s.ecosystem?.placeDone?.[id] ?? [];
+  const hook = getDesireRanker();
+  const latched = hook && readLatched(s, s.ecosystem?.placeDesire, id, done, placeRoleKey(s, id), (l) =>
+    l.kind === "item" ? isPortableActiveItem(s, l.target) && !shieldRecord(l.target) : l.kind === "visitor" && s.actors?.[l.target] && !s.actors[l.target].fate && entityActive(s, l.target));
+  if (latched) { cache.place.set(id, latched); return latched; }
   const pack = packIdOfEntity(id);
   const candidates = [];
   const seenTargets = new Set();
@@ -412,7 +436,9 @@ export function placeDesireOf(s, id) {
   }
 
   const seed = s.run?.seed ?? 0;
-  const chosen = pickWeightedCandidate(s, candidates, tier, `${seed}:place:${id}:${lv}:${done.length}`);
+  const atTier = candidates.filter((c) => c.tier >= tier);
+  const chosen = (hook && rankDesire(s, "place", id, atTier.length ? atTier : candidates, hook)) ||
+    pickWeightedCandidate(s, candidates, tier, `${seed}:place:${id}:${lv}:${done.length}`);
   const result = chosen ? { kind: chosen.kind, target: chosen.target, tier: chosen.tier } : null;
   cache.place.set(id, result);
   return result;
@@ -440,6 +466,9 @@ export function pickWeightedWant(s, actor, pool, roll) {
     const nearTierUp = lv === 5 || lv === 10 || lv === 14 || lv === 18;
     return { entry, kind, target, lv, tier, selfNovel, worldNovel, nearTierUp };
   });
+
+  const hook = getDesireRanker();
+  if (hook) { const chosen = rankDesire(s, "avatar", actor, parsed, hook); if (chosen) return chosen.entry; }
 
   const atTier = parsed.filter((c) => c.tier >= actorTier);
   const active = atTier.length ? atTier : parsed;
@@ -490,6 +519,7 @@ export function settleEcosystem(s, action, from) {
     }
   }
 
+  const hook = getDesireRanker();
   if (here && places[here]) {
     const pDesire = placeDesireOf(s, here);
     if (pDesire && !pDesire.classic) {
@@ -515,23 +545,36 @@ export function settleEcosystem(s, action, from) {
           }
         }
         grantTieredLevels(s, actor, Math.max(curTier, targetTier));
-      }
+        latchDesire(s, "placeDesire", here, null, null, true);
+        if (hook) latchDesire(s, "placeDesire", here, placeDesireOf(s, here), placeRoleKey(s, here));
+      } else if (hook) latchDesire(s, "placeDesire", here, pDesire, placeRoleKey(s, here));
     }
   }
 
   const checkItems = new Set();
   if (action.item && s.items?.[action.item]) checkItems.add(action.item);
+  if (action.receive && s.items?.[action.receive]) checkItems.add(action.receive);
   if (here !== from) {
     for (const [iid, item] of Object.entries(s.items)) {
       if (item.holder === actor) checkItems.add(iid);
     }
   }
   for (const iid of checkItems) {
+    const holder = rootHolder(s, iid);
+    const lastActor = s.actors?.[holder] ? holder : action.kind === "drop" && action.item === iid ? actor : null;
+    if (hook && Object.hasOwn(things, iid) && lastActor) {
+      const eco = ensureEco(s), prev = eco.itemLastHolder?.[iid];
+      if (prev !== lastActor) {
+        const prevRole = eco.itemDesire?.[iid]?.role ?? (prev && s.actors?.[prev] ? actorRoleKey(s, prev) : null);
+        (eco.itemLastHolder ??= {})[iid] = lastActor;
+        if (prevRole && prevRole !== itemRoleKey(s, iid)) latchDesire(s, "itemDesire", iid, null, null, true);
+      }
+    }
     const iDesire = itemDesireOf(s, iid);
     if (!iDesire) continue;
     const metVisit = iDesire.kind === "visit" && itemPlace(s, iid) === iDesire.target;
     const metHolder = iDesire.kind === "holder" && rootHolder(s, iid) === iDesire.target;
-    if (!metVisit && !metHolder) continue;
+    if (!metVisit && !metHolder) { if (hook) latchDesire(s, "itemDesire", iid, iDesire, itemRoleKey(s, iid)); continue; }
     const curLv = itemLevelOf(s, iid);
     const curTier = levelTier(curLv).rank;
     const targetTier = entityTierOf(s, iDesire.target);
@@ -554,6 +597,8 @@ export function settleEcosystem(s, action, from) {
       }
     }
     grantTieredLevels(s, actor, Math.max(curTier, targetTier));
+    latchDesire(s, "itemDesire", iid, null, null, true);
+    if (hook) latchDesire(s, "itemDesire", iid, itemDesireOf(s, iid), itemRoleKey(s, iid));
   }
 }
 
@@ -592,12 +637,23 @@ export function validEcosystem(s) {
     "placeDone",
     "treasures",
     "finders",
+    "itemLastHolder",
+    "itemDesire",
+    "placeDesire",
   ]);
   if (keys.some((k) => !allowed.has(k))) return false;
   if (!validLevelMap(eco.itemLevel, (k) => Object.hasOwn(things, k))) return false;
   if (!validLevelMap(eco.placeLevel, (k) => Object.hasOwn(places, k))) return false;
   if (!validDoneMap(eco.itemDone, (k) => Object.hasOwn(things, k))) return false;
   if (!validDoneMap(eco.placeDone, (k) => Object.hasOwn(places, k))) return false;
+  const validDesire = (map, okK, okE) => map === undefined || (map && typeof map === "object" && !Array.isArray(map) &&
+    Object.entries(map).every(([k, v]) => okK(k) && v && typeof v === "object" && !Array.isArray(v) &&
+      Object.keys(v).every((x) => x === "kind" || x === "target" || x === "role") &&
+      (v.role === undefined || DESIRE_ROLES.includes(v.role)) && okE(v.kind, v.target)));
+  if (eco.itemLastHolder !== undefined && (!eco.itemLastHolder || typeof eco.itemLastHolder !== "object" || Array.isArray(eco.itemLastHolder) ||
+      Object.entries(eco.itemLastHolder).some(([k, v]) => !Object.hasOwn(things, k) || typeof v !== "string" || !Object.hasOwn(s.actors, v)))) return false;
+  if (!validDesire(eco.itemDesire, (k) => Object.hasOwn(things, k), (kind, t) => (kind === "visit" && Object.hasOwn(places, t)) || (kind === "holder" && Object.hasOwn(s.actors, t)))) return false;
+  if (!validDesire(eco.placeDesire, (k) => Object.hasOwn(places, k), (kind, t) => (kind === "item" && Object.hasOwn(things, t)) || (kind === "visitor" && Object.hasOwn(s.actors, t)))) return false;
   if (
     eco.treasures !== undefined &&
     (!Array.isArray(eco.treasures) ||

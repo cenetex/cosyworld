@@ -127,6 +127,7 @@ const RULES = [
   "world/legal-actions.mjs",
   "world/plan.mjs",
   "world/ranker.mjs",
+  "world/desire-ranker.mjs",
   "world/live-neural.mjs",
   "world/ecosystem.mjs",
   "world/history.mjs",

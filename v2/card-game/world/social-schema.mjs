@@ -22,3 +22,7 @@ export const defaultRankerSlot = { factory: null };
 export function registerDefaultPlanRanker(factory) {
   defaultRankerSlot.factory = factory || null;
 }
+export const defaultDesireRankerSlot = { factory: null };
+export function registerDefaultDesireRanker(factory) {
+  defaultDesireRankerSlot.factory = factory || null;
+}
