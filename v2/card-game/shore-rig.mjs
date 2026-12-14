@@ -1,3 +1,4 @@
+import { sculptDrapery } from "./black-pond/drapery.mjs";
 import { bendJoint } from "./shore-combat.mjs";
 import { foldSkirt, restPose } from "./shore-rest.mjs";
 import { portraitEnd, portraitView, shapePortrait } from "./black-pond/face-view.mjs";
@@ -244,6 +245,10 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         }
       });
     }
+    if (fibers) sculptDrapery({
+      positions, normals: floats(a.NORMAL), colors: floats(a.COLOR_0), fibers, appearance,
+      indices: new Uint16Array(buffer, offset(accessors[part.indices]), accessors[part.indices].count),
+    });
     if (fibers) {
       const bind = (slot, data, size, type, normalized = false) => {
         gl.bindBuffer(gl.ARRAY_BUFFER, allocate());

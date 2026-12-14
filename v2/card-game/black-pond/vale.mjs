@@ -1,3 +1,4 @@
+import { sculptDrapery } from "./drapery.mjs";
 import { portraitInk } from "./portrait-ink.mjs";
 import { portraitEnd, portraitView, shapePortrait } from "./face-view.mjs";
 import { secondaryMotion } from "./secondary.mjs";
@@ -67,6 +68,14 @@ export function valeModel(gl, buffer, inspect) {
     }
     return false;
   }
+  if (face.attributes._FIBER !== undefined) sculptDrapery({
+    positions: floats(face.attributes.POSITION, 3),
+    normals: floats(face.attributes.NORMAL, 3),
+    colors: floats(face.attributes.COLOR_0, 3),
+    fibers: new Int8Array(buffer, offset(face.attributes._FIBER), accessors[face.attributes._FIBER].count * 4),
+    indices: new Uint16Array(buffer, offset(face.indices), accessors[face.indices].count),
+    appearance: body.extras?.appearance,
+  });
   const clips = motionLibrary(doc, floats, body, bind);
   function sample(name, time) {
     const clip = clips.get(name);

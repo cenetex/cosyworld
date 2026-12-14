@@ -1,4 +1,4 @@
-function panels({ indices, fibers, positions }) {
+export function panels({ indices, fibers, positions }) {
   const count = positions.length / 3;
   const spans = new Int32Array(count),
     width = new Uint16Array(count);
