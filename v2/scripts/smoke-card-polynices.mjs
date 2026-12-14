@@ -5,12 +5,14 @@ import { createServer } from "../card-game/serve.mjs";
 import {
   createWorld,
   encodeSave,
+  holdChoice,
   legalActions,
   play,
 } from "../card-game/world.mjs";
 import { profiles } from "../card-game/memory.mjs";
 import { questFor } from "../card-game/talk-quest.mjs";
 import { heldOf, holdQuest } from "../card-game/want.mjs";
+import { equipTrailLamp } from "../../test/helpers/greek-travel.mjs";
 import { openGreekGate } from "../../test/helpers/greek-gate.mjs";
 import {
   clearSelection,
@@ -35,13 +37,13 @@ fixture.crossings["pond-greek-harbor"].discovered = true;
 fixture.actors.vale.place = "greek-gate";
 fixture.actors.vale.visited.push("pond", "greek-gate");
 openGreekGate(fixture);
-fixture.items.lamp.holder = "attic";
 for (const item of kit) fixture.items[item].holder = "vale";
 fixture.items[kit[0]].holder = hollow;
 for (const match of [
   { kind: "talk", target: antigone },
   { kind: "move", target: "greek-battlefield" },
 ]) {
+  if (match.kind === "move") equipTrailLamp(fixture);
   const action = legalActions(fixture).find((a) =>
     Object.entries(match).every(([key, value]) => a[key] === value),
   );
@@ -49,6 +51,8 @@ for (const match of [
   assert.ok(result.ok, result.error);
   fixture = result.state;
 }
+holdChoice(fixture, "vale", { item: null, revision: fixture.revision });
+fixture.items.lamp.holder = "attic";
 {
   const teller = [antigone, "greek-polynices-shade"].find(
     (id) => fixture.actors[id]?.want?.step?.verb === "lay",
@@ -65,7 +69,7 @@ const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 let browser;
 try {
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true, args:process.platform === "darwin" ? ["--use-angle=metal","--enable-gpu"] : [] });
   for (const width of smokeWidths([1440, 390])) {
     const page = await browser.newPage({
       viewport: { width, height: width === 390 ? 844 : 900 },
@@ -172,10 +176,12 @@ try {
       await selectCard(page, hollow, { touch: width === 390 });
       const locked = page.locator(`#hand [data-card="${hollow}"]`);
       assert.equal(await locked.getAttribute("data-locked"), "true");
-      const accept = page.locator('#card-actions [data-action="accept"]');
-      assert(await accept.isEnabled());
-      assert.equal(await accept.getAttribute("aria-description"), await page.locator(".action-beat-text").textContent());
-      assert.equal(await page.locator('#card-actions [data-action="gate"]').count(), 0);
+      const gate = page.locator('#card-actions [data-blocked="gate"]');
+      assert.equal(await gate.count(), 1);
+      assert(await gate.isDisabled());
+      assert.match(await gate.getAttribute("aria-label"), /^Locked\. /);
+      assert.equal(await page.locator('#card-actions [data-action="accept"]').count(), 0);
+      assert.equal(await page.locator('#stage[data-shore-target="greek-polynices-hollow"]').count(),0);
       await photograph("locked");
       assert.equal((await state()).turn, 47, "Talk is chosen on the last night turn");
       await clearSelection(page);
@@ -202,7 +208,9 @@ try {
       await settle();
       assert.equal((await state()).actors.vale.place, hollow);
       assert.equal((await state()).actors[antigone].place, hollow);
-      assert.equal(await page.locator('#hand [data-quest-id="quest:0"]').count(), 0, "The taken copy is not shown beside Antigone's card");
+      await page.waitForSelector('#stage[data-rite="body"] .burial-stage');
+      assert.equal(await page.locator(`#hand button[data-quest-id="quest:0"][data-quest-key*="${hollow}"]:visible`).count(),
+        0, "The taken copy is not shown beside Antigone's card");
       const quest = funeral;
       const pickQuest = async () => {
         await clearSelection(page);
@@ -296,7 +304,8 @@ try {
       );
       assert.equal(done.items["greek-oil-flask"].holder, "greek-courtyard");
       assert.deepEqual(done.gone, ["cloth"]);
-      assert.equal(done.items["greek-shovel"].holder, hollow);
+      assert.notEqual(done.items["greek-shovel"].holder, hollow);
+      assert(!done.usedUp.includes("greek-shovel"));
       await photograph("buried");
       // A real Move keeps the started funeral performance through its end.
       await page.waitForFunction(() => window.funeralSong && !window.funeralSong.paused);

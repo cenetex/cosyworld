@@ -62,6 +62,7 @@ function hills({ quad, cylinder, rock }, state, basin) {
       6,
     );
   function pine(x, z, h, wide, root) {
+    if (state.back && x < -5.5 && z < -8.4) return;
     const bark = [0.252, 0.097, 0.26, 0.232];
     cylinder(
       "pond",

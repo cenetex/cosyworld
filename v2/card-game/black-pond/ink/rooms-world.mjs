@@ -163,7 +163,7 @@ function workshop(g, id, seed, night) {
       }
     }
   }
-  function room(k) {
+  function room(k, passage = false) {
     block(0, 0.65, -3.3, 24, 6, 0.2, k);
     block(0, 0.65, -3.13, 24, 1.05, 0.14, walnut, maple);
     for (let x = -9; x <= 9; x += 0.56)
@@ -171,9 +171,18 @@ function workshop(g, id, seed, night) {
     for (const y of [0.67, 1.68, 4.78, 5.16])
       block(0, y, -3.03, 22, 0.11, 0.22, oak, maple, ink);
     for (const d of sides) {
-      block(d * 5.15, 0.65, 0.3, 0.29, 6, 7, k, walnut, k);
+      if (passage) {
+        const x = d * 5.15;
+        for (const side of sides) {
+          block(x, 0.65, side * 2.2, 0.29, 4.8, 2.2, k, walnut, k);
+          block(x, 0.65, side * 1.1, 0.46, 3, 0.16, oak, maple, walnut);
+          block(x, 0.65, side * 1.1, 0.52, 0.21, 0.22, brass);
+        }
+        block(x, 3.6, 0, 0.29, 1.85, 2.2, k);
+        block(x, 3.5, 0, 0.46, 0.24, 2.47, oak, maple, walnut);
+      } else block(d * 5.15, 0.65, 0.3, 0.29, 6, 7, k, walnut, k);
       for (let z = -3; z < 2; z += 1.6)
-        block(d * 4.96, 0.65, z, 0.18, 5.1, 0.21, walnut, maple, oak);
+        if (!passage || Math.abs(z) > 1) block(d * 4.96, 0.65, z, 0.18, 5.1, 0.21, walnut, maple, oak);
     }
     block(0, 5.42, 0, 11, 0.16, 7, walnut);
     for (let z = -3; z < 2; z += 1.6)
@@ -350,6 +359,7 @@ function workshop(g, id, seed, night) {
   }
   return {
     ...art,
+    light: g.light,
     pin,
     room,
     planks,
@@ -370,10 +380,12 @@ function academy(a, id) {
   const {
     room,
     planks,
-    window,
+    night,
+    light,
+    pin,
+    triangle,
     dial,
     badge,
-    plant,
     table,
     shade,
     shelf,
@@ -388,38 +400,167 @@ function academy(a, id) {
   } = a;
   const lab = id.endsWith("lab"),
     lunch = id.endsWith("cafeteria");
+  function glazing(x, y, w, h, z = -3) {
+    const outside = z < -5,
+      trim = outside ? cream : teal;
+    panel(x, y, z, w, h, night ? twilight : "#80c6d4", 6);
+    panel(x, y, z + 0.01, w, h * 0.56, night ? "#49537a" : "#fbe7bd", 6);
+    for (let i = 0; i < 7; i++) {
+      const u = x + w * ((i + 0.5) / 7 - 0.5);
+      const rise = h * (0.12 + 0.2 * roll());
+      panel(u, y, z + 0.02, w / 7, rise, night ? ink : "#578782");
+      triangle(
+        [u - w / 14, y + rise, z + 0.02],
+        [u, y + rise + 0.14, z + 0.02],
+        [u + w / 14, y + rise, z + 0.02],
+        night ? ink : "#578782",
+      );
+      if (night && i % 2) panel(u, y + 0.09, z + 0.03, 0.045, 0.09, cream, 4);
+    }
+    for (const u of [-0.42, -0.3, 0.11]) {
+      const p = (v, t) => [x + w * v, y + h * t, z + 0.035];
+      const s = u === -0.3 ? 0.025 : 0.085;
+      quad(p(u, 0.45), p(u + s, 0.45), p(u + s + 0.25, 0.99), p(u + 0.25, 0.99), night ? "#56668c" : "#c2e3db", 6);
+    }
+    frame(x, y, z + 0.06, w, h, trim);
+    block(x, y - 0.1, z + 0.1, w + 0.17, 0.12, 0.38, trim, cream, walnut);
+    block(x, y, z + 0.08, 0.047, h, 0.09, trim);
+    for (const t of [0.42, 0.79]) block(x, y + h * t, z + 0.08, w, 0.043, 0.085, trim);
+  }
+
+  function arch(x, y, z, r, h) {
+    const point = (i, edge, depth) => {
+      const t = (Math.PI * i) / 13;
+      return [x + (r + edge) * Math.cos(t), y + (h + edge) * Math.sin(t), z + depth];
+    };
+    for (let i = 0; i < 13; i++) {
+      const w = i === 6 ? 0.22 : 0.145;
+      const p = (j, e = 0, d = 0.12) => point(i + j, e, d);
+      triangle([x, y, z], p(0, 0, 0), p(1, 0, 0), teal);
+      quad(p(0), p(1), p(1, w), p(0, w), i % 2 ? "#f5c892" : cream);
+      quad(p(0, 0, 0), p(1, 0, 0), p(1), p(0), oak);
+      if (i % 2) pin([x, y, z + 0.02], p(0.5, 0, 0.02), 0.019, brass);
+    }
+  }
+
+  function plant(x, y, z, r) {
+    const flower = roll() > 0.38,
+      tall = 0.55 + roll();
+    const color = [ruby, "#ec7d69", cream, "#be77b9"][Math.floor(roll() * 4)];
+    turn(x, y, z, [[0, 0.65 * r], [r, r], [r * 1.12, 1.1 * r, brass], [r * 1.18, 0.01, walnut]], [oak, "#cd6046", "#bb513a"], 9);
+    for (let i = 0; i < 14; i++) {
+      const theta = i * 2.4,
+        dx = r * Math.cos(theta),
+        dz = r * Math.sin(theta);
+      const length = 1 + roll(),
+        height = ((i % 3) + 0.6) * tall;
+      const p = (u, h, t = 0) => [x + dx * u + dz * t, y + r * (1.15 + h), z + dz * u - dx * t];
+      const tip = p(length, height * 0.67),
+        mid = p(length * 0.56, height);
+      for (const d of sides)
+        quad(p(0, 0), p(length * 0.45, height * 0.7, d * 0.39), tip, mid, d > 0 ? "#6aa342" : i % 2 ? "#368061" : "#aec75e", 2);
+      if (flower && i % 3 === 2) {
+        const [u, v, w] = mid;
+        pin(p(0, 0), mid, r * 0.042, "#437048", 2);
+        for (const d of sides)
+          quad(
+            mid,
+            [u + d * r * 0.34, v + r * 0.16, w],
+            [u + d * r * 0.23, v + r * 0.49, w - r * 0.17],
+            [u, v + r * 0.28, w],
+            color,
+            2,
+          );
+        panel(u, v + r * 0.08, w + 0.02, r * 0.17, r * 0.23, brass);
+      }
+    }
+  }
+
+  function desk(x, z, w, height = 0.86) {
+    table(x, z, w, height, 0.84, lab ? twilight : maple);
+    const y = 0.65 + height;
+    block(x, y - 0.27, z, w - 0.18, 0.17, 0.6, walnut);
+    for (const side of sides) {
+      const leg = x + side * (w / 2 - 0.108);
+      const pull = x + side * (w / 4 - 0.05);
+      block(leg, 0.68, z, 0.09, 0.068, 0.7, oak, maple);
+      block(leg, 0.65, z + 0.312, 0.092, 0.078, 0.092, brass);
+      block(pull, y - 0.254, z + 0.31, w / 2 - 0.14, 0.139, 0.04, oak, maple);
+      block(pull, y - 0.205, z + 0.345, 0.162, 0.042, 0.041, brass);
+    }
+  }
+  function books(x, y, z, count) {
+    for (let i = 0; i < count; i++) {
+      const u = x + roll() * 0.054;
+      const h = y + i * 0.074,
+        k = [teal, ruby, walnut, oak][i % 4];
+      block(u, h, z, 0.46, 0.074, 0.32, k);
+      block(u, h + 0.011, z + 0.014, 0.444, 0.05, 0.31, paper);
+      block(u - 0.172, h + 0.006, z + 0.172, 0.043, 0.06, 0.018, k);
+      block(u + 0.172, h + 0.006, z + 0.172, 0.043, 0.06, 0.018, k);
+    }
+  }
+
   if (id.endsWith("courtyard")) {
     planks(true, true);
     block(0, 0.65, -6.7, 22, 4.67, 0.44, "#b85845");
     block(0, 0.65, -5.85, 2.54, 5.33, 1.47, "#b45439");
-    for (let i = 0; i < 23; i++)
-      stroke(
-        [
-          [-9, 0.8 + i * 0.2, -6.47],
-          [9, 0.8 + i * 0.2, -6.47],
-        ],
-        "#dc885b",
-        1.24,
-      );
+    for (const y of [0.68, 2.9, 5.21]) {
+      block(0, y, -6.4, 18, 0.16, 0.42, cream, maple, oak);
+      block(0, y - 0.06, -6.38, 18, 0.06, 0.36, walnut);
+    }
     for (const d of sides) {
-      for (let i = 0; i < 6; i++)
-        for (const y of [1.22, 3.52])
-          window(d * (2.17 + i * 1.35), y, 0.92, 1.38, a.night, -6.41);
-      tree(d * 5.8, 0.65, -3, 1.66);
+      for (let i = 0; i < 5; i++) {
+        const x = d * (2.17 + i * 1.35);
+        for (const y of [1.22, 3.52]) {
+          glazing(x, y, 0.86, 1.16, -6.41);
+          arch(x, y + 1.17, -6.35, 0.44, 0.22);
+        }
+        block(x + d * 0.68, 0.65, -6.37, 0.18, 4.61, 0.26, oak);
+        for (let j = 0; j < 12; j++) block(x + d * 0.68, 0.8 + j * 0.385, -6.21, 0.24, 0.32, 0.12, j % 2 ? "#c4674e" : "#b24d3f");
+      }
+      for (let i = 0; i < 19; i++)
+        block(d * 1.16, 0.69 + i * 0.272, -5.07, i % 2 ? 0.24 : 0.39, 0.24, 0.21, "#d68a58", cream, oak);
+      const u = d * 1.24;
+      block(u, 0.65, -4.83, 0.43, 2.74, 0.56, oak, maple, walnut);
+      block(u, 0.65, -4.82, 0.54, 0.52, 0.67, cream, maple, walnut);
+      block(u, 3.21, -4.82, 0.58, 0.14, 0.7, cream);
+      block(u, 2.33, -4.43, 0.18, 0.39, 0.22, cream, cream, brass, 4);
+      for (const y of [2.26, 2.71]) block(u, y, -4.45, 0.29, 0.08, 0.36, teal, brass, walnut);
+      light(u, 2.48, -4.17, night ? 1.2 : 0.65);
+      tree(d * 4.95, 0.65, -3.35, 1.46);
       block(d * 2.6, 0.65, -2.3, 0.078, 3.93, 0.078, ink);
       badge(d * 2.6, 3.61, -2.21, 1.22);
-      table(d * 3, -1.25, 2, 0.47, 0.54);
-      block(d * 3, 1.11, -1.48, 2, 0.42, 0.09, oak);
-      for (let i = 0; i < 6; i++)
-        plant(d * (3.44 + i * 0.5), 0.65, -0.25, 0.18 + roll() * 0.13);
+      table(d * 3, -1.68, 2, 0.47, 0.54);
+      for (const side of sides) {
+        const x = d * 3 + side * 0.83;
+        block(x, 0.65, -1.92, 0.067, 1, 0.069, teal);
+        block(x, 1.26, -1.7, 0.061, 0.05, 0.5, teal);
+        block(x, 1.12, -1.48, 0.061, 0.19, 0.061, teal);
+      }
+      for (let i = 0; i < 3; i++) block(d * 3, 1.16 + i * 0.16, -1.94, 2, 0.124, 0.07, oak, maple, walnut);
+      for (const z of [-1.75, 1.83])
+        for (let i = 0; i < 3; i++) plant(d * ((z < 0 ? 4.24 : 2.91) + i * 0.42), 0.65, z, 0.22 + roll() * 0.13);
     }
-    for (const y of [3.54, 5.67]) block(0, y, -5.82, 2.76, 0.16, 1.72, cream);
+    block(0, 0.65, -4.72, 2.01, 0.075, 1.1, "#d59a6c", cream);
+    block(0, 3.34, -5.21, 3.13, 0.18, 1.74, walnut, oak);
+    block(0, 3.5, -5.21, 3.34, 0.12, 1.88, cream, maple);
+    block(0, 5.67, -5.82, 2.76, 0.16, 1.72, cream);
+    triangle([-1.39, 5.81, -5], [0, 6.56, -5], [1.39, 5.81, -5], ruby);
+    for (const d of sides) quad([0, 6.6, -4.97], [0, 6.6, -6.7], [d * 1.53, 5.8, -6.7], [d * 1.53, 5.8, -4.97], teal);
+    for (let i = 0; i < 24; i++) {
+      const t = (tau * i) / 24,
+        u = (tau * (i + 1)) / 24;
+      const p = (a, r) => [Math.sin(a) * r, 4.56 + Math.cos(a) * r, -5.04];
+      quad(p(t, 0.73), p(t, 0.88), p(u, 0.88), p(u, 0.73), i % 2 ? brass : maple);
+    }
+    arch(0, 2.91, -4.94, 0.87, 0.36);
     dial(0, 4.56, -5.06, 0.74);
-    panel(0, 0.65, -5, 1.75, 2.57, walnut);
-    frame(0, 0.65, -4.94, 1.75, 2.57, cream, 0.14);
+    panel(0, 0.65, -5, 1.75, 2.27, walnut);
+    frame(0, 0.65, -4.94, 1.75, 2.27, cream, 0.14);
     for (const d of sides) {
-      panel(d * 0.395, 1.7, -4.967, 0.65, 1.36, teal);
-      frame(d * 0.395, 1.7, -4.917, 0.65, 1.36, oak, 0.042);
+      panel(d * 0.395, 1.7, -4.967, 0.65, 1.1, teal);
+      frame(d * 0.395, 1.7, -4.917, 0.65, 1.1, oak, 0.042);
       frame(d * 0.395, 0.86, -4.917, 0.65, 0.58, oak, 0.042);
       block(d * 0.12, 1.51, -4.866, 0.079, 0.19, 0.068, brass);
     }
@@ -427,11 +568,17 @@ function academy(a, id) {
   }
   if (id.endsWith("greenhouse")) {
     planks(true, true);
-    for (let i = -3; i <= 3; i++)
-      window(i * 1.43, 0.7, 1.43, 3.5, a.night, -4.3);
+    for (let i = -3; i <= 3; i++) glazing(i * 1.43, 0.79, 1.43, 3.4, -4.3);
     for (const d of sides) {
       tree(d * 4.2, 0.65, -6.4, 1.6);
-      for (let z = -4; z < 2; z += 1.3) {
+      for (const x of [0, 1.3, 2.6, 3.86]) block(d * x, 5.34 - x * 0.34, -0.84, 0.088, 0.12, 6.85, teal, brass);
+      shade(d * 1.04, 3.72, -2.56, 0.29, brass, false);
+      block(d * 1.04, 3.93, -2.56, 0.033, 1.18, 0.033, teal);
+      light(d * 1.04, 3.55, -2.56, 0.82);
+      block(d * 0.6, 0.65, -4.06, 1.16, 0.65, 0.13, teal);
+      frame(d * 0.6, 0.68, -3.97, 1.18, 2.64, teal);
+      block(d * 0.13, 1.56, -3.88, 0.055, 0.32, 0.078, brass);
+      for (const z of [-4, -2.56, -1.12, 1.12, 2.56]) {
         block(d * 3.86, 0.65, z, 0.11, 3.52, 0.12, teal);
         quad(
           [0, 5.51, z],
@@ -451,50 +598,37 @@ function academy(a, id) {
       }
       for (let i = 0; i < 4; i++) {
         const x = d * (1.41 + 0.63 * i),
-          y = 3.14 + roll() * 0.74,
-          z = -2.66 + i * 0.42;
-        plant(x, y, z, 0.24);
-        for (const f of sides)
-          stroke(
-            [
-              [x + f * 0.21, y + 0.13, z],
-              [x, 4.89, z],
-            ],
-            ink,
-            2,
-          );
+          y = 3.01 + roll() * 0.38,
+          z = i % 2 ? -1.12 : -2.56;
+        plant(x, y, z, 0.22);
+        for (const f of sides) pin([x + f * 0.21, y + 0.21, z], [x, 5.43 - Math.abs(x) * 0.34, z], 0.011, ink);
       }
-      for (let i = 0; i < 6; i++) {
-        const z = -3 + i * 0.8;
+      for (const z of [-3.55, -2.65, -1.75, 1.64, 2.54]) {
         table(d * 2.98, z, 1.58);
         for (let j = 0; j < 3; j++)
           plant(d * (2.47 + j * 0.51), 1.52, z, 0.17 + roll() * 0.13);
-        plant(d * 2, 0.65, z, 0.18 + roll() * 0.12);
+        plant(d * 2.15, 0.65, z, 0.14 + roll() * 0.06);
       }
     }
     badge(0, 3.92, -3.9, 1.02);
     return;
   }
-  room(lab ? "#6e8890" : lunch ? "#b96a4b" : "#e5b887");
+  room(lab ? "#6e8890" : lunch ? "#b96a4b" : "#e5b887", true);
   if (id.endsWith("library")) {
     planks();
-    window(0, 1.35, 2.54, 3.45);
+    glazing(0, 1.35, 2.54, 2.66);
+    arch(0, 4.04, -2.95, 1.24, 0.59);
     for (const d of sides) {
       for (const x of [2.3, 4.28]) shelf(d * x);
-      table(d * 2.21, -1.22, 2.34);
-      block(d * 2.3, 1.52, -1.22, 0.04, 0.55, 0.04, brass);
-      shade(d * 2.3, 2.02, -1.22, 0.31, "#298c64", false);
-      for (let i = 0; i < 4; i++)
-        block(
-          d * 1.62 + i * 0.018,
-          1.52 + i * 0.085,
-          -1.18,
-          0.45,
-          0.083,
-          0.32,
-          [ruby, teal, walnut, paper][i],
-          paper,
-        );
+      desk(d * 2.76, -1.62, 2.04, 0.87);
+      desk(d * 2.67, 1.61, 1.89, 0.87);
+      books(d * 2.18, 1.52, -1.58, 4);
+      books(d * 2.1, 1.52, 1.64, d < 0 ? 3 : 2);
+      plant(d * 2.71, 1.52, 1.52, 0.18);
+      turn(d * 2.97, 1.52, -1.62, [[0, 0.16], [0.046, 0.16, teal], [0.09, 0.032, brass]], [], 12);
+      light(d * 2.97, 1.89, -1.62, 0.74);
+      block(d * 2.97, 1.52, -1.62, 0.04, 0.55, 0.04, brass);
+      shade(d * 2.97, 2.02, -1.62, 0.31, "#298c64", false);
     }
     for (const x of [-3.68, -3.03])
       block(x, 0.65, -2.1, 0.074, 3.86, 0.1, maple);
@@ -505,16 +639,24 @@ function academy(a, id) {
   }
   planks(lab || lunch);
   for (const d of sides) {
-    window(d * 3.8, 1.65, 2.11, 3);
-    shade(d * 2.26, 4, -1, 0.39, teal);
-    plant(d * 3.75, 0.65, -1.98, 0.41);
-    for (let i = 0; i < 3; i++) {
-      const z = -2.23 + i * 1.36,
-        x = d * ((lunch ? 2.72 : 2.07) + i * 0.32);
-      table(x, z, lunch ? 3 : 1.84, 0.86, 0.84, lab ? twilight : maple);
+    glazing(d * 3.8, 1.73, 2.11, 2.92);
+    shade(d * 2.26, 3.84, -1, .39, teal);
+    light(d * 2.26, 3.65, -1, 1.05);
+    plant(d * 4.47, 0.65, -2.52, 0.24);
+    for (const z of [lunch ? -1.92 : -2.14, 1.52]) {
+      const x = d * (lunch ? 3.27 : 2.68);
+      desk(x, z, lunch ? 3 : 1.84);
       for (const b of sides) {
         block(x + b * 0.52, 1.51, z, 0.43, 0.028, 0.36, lunch ? ruby : paper);
-        if (lab) {
+        const u = x + b * 0.52;
+        if (lab && b === (z > 0 ? -1 : 1)) {
+          for (const y of [1.54, 1.74]) block(u, y, z, 0.47, 0.043, 0.13, oak, maple, walnut);
+          for (const side of sides) block(u + side * 0.213, 1.56, z, 0.043, 0.21, 0.1, brass);
+          for (let i = -1; i <= 1; i++) {
+            const k = ["#dd5979", "#f8b43c", "#50c8be"][i + 1];
+            turn(u + i * 0.122, 1.582, z, [[0, 0.046], [0.21 + roll() * 0.134, 0.047, k], [0.373, 0.046, "#addce0"], [0.403, 0.059, paper]], [], 8);
+          }
+        } else if (lab) {
           const k = b === 1 ? "#42dbec" : "#cd80ed";
           turn(
             x + b * 0.52,
@@ -540,18 +682,25 @@ function academy(a, id) {
             2,
           );
         } else if (lunch) {
+          turn(u + b * .31, 1.51, z, [[0, .077], [.235, .105, ruby], [.26, .113, paper], [.28, .059, cream]], [], 9);
+          pin([u + b * .31, 1.77, z], [u + b * .37, 1.93, z], .014, cream);
           turn(
             x + b * 0.52,
             1.54,
             z,
             [
-              [0, 0.16],
-              [0.096, 0.13, brass],
-              [0.113, 0.016, cream],
+              [0, .155], [.059, .164, maple], [.08, .181, "#7ab147"],
+              [.102, .166, ruby], [.146, .156, brass], [.18, .014, cream],
             ],
             [],
             10,
           );
+        } else if (b === 1) {
+          books(u - 0.04, 1.54, z, z > 0 ? 2 : 3);
+        } else {
+          turn(u, 1.54, z, [[0, 0.097], [0.24, 0.109, teal], [0.26, 0.112, brass]], [], 10);
+          for (let i = -1; i <= 1; i++)
+            pin([u, 1.67, z], [u + i * 0.114, 1.93 + roll() * 0.08, z], 0.017, [ruby, brass, teal][i + 1]);
         }
       }
       block(x, 1.08, z + 0.54, lunch ? 2.48 : 0.7, 0.09, 0.31, ruby);
@@ -571,7 +720,16 @@ function academy(a, id) {
   panel(0, 2.02, -3, 4.72, 1.93, lab ? "#205056" : lunch ? walnut : paper);
   frame(0, 2.02, -2.94, 4.72, 1.93);
   if (lunch) {
-    block(0, 1.24, -2.66, 5, 0.72, 0.56, oak, maple);
+    block(0, 0.65, -2.66, 5, 1.31, 0.56, oak, maple);
+    block(0, 1.88, -2.66, 5.09, 0.1, 0.625, brass, cream);
+    for (const d of sides) {
+      for (let i = 0; i < 4; i++) {
+        const u = d * (0.9 + i * 0.394);
+        block(u, 3.12, -2.92, 0.349, 0.552, 0.128, i % 2 ? teal : ruby);
+        for (let j = 0; j < 3; j++) panel(u, 3.26 + j * 0.09, -2.84, 0.158 + roll() * 0.098, 0.018, cream);
+      }
+      for (let i = 0; i < 5; i++) block(d * (0.2 + i * 0.509), 0.72, -2.36, 0.45, 1.1, 0.071, walnut);
+    }
     for (let i = -4; i <= 4; i++) {
       block(i * 0.5, 2, -2.84, 0.44, 0.52, 0.17, teal);
       for (let j = 0; j < 4; j++)
@@ -587,32 +745,30 @@ function academy(a, id) {
     block(0, 2.62, -2.71, 4.92, 0.19, 0.73, brass);
     badge(0, 3.54, -2.61, 1.24);
   } else {
-    for (let i = 0; i < 5; i++)
-      stroke(
-        steps(44, (t) => [
-          -2 + t * 1.81,
-          3.52 - i * 0.253 + roll() * 0.078,
-          -2.988,
-        ]),
-        lab ? paper : teal,
-        2,
-      );
+    block(0, 1.95, -2.86, 4.9, 0.071, 0.28, oak, maple);
+    for (let i = 0; i < 6; i++) {
+      const x = -1.92 + (i % 3) * 0.64,
+        y = 2.28 + Math.floor(i / 3) * 0.8;
+      if (!lab) {
+        panel(x, y, -2.948, 0.55, 0.685, ["#ecb253", "#86c1b9", "#de8a73"][i % 3]);
+        panel(x, y + 0.59, -2.925, 0.039, 0.04, ruby);
+        for (let j = 0; j < 4; j++) panel(x - 0.03, y + 0.18 + j * 0.092, -2.926, 0.17 + roll() * 0.226, 0.022, teal);
+      } else {
+        for (let j = 0; j < 6; j++) {
+          const p = (v) => [x + 0.28 * Math.cos((v * tau) / 6), y + 0.34 + 0.26 * Math.sin((v * tau) / 6), -2.98];
+          pin(p(j), p(j + 1), 0.011, i % 2 ? cream : paper);
+        }
+      }
+    }
     if (lab) {
       for (let i = 0; i < 3; i++) {
-        stroke(
-          steps(36, (t) => {
-            const theta = (i * Math.PI) / 3,
-              x = 0.96 * Math.sin(t * tau),
-              y = 0.32 * Math.cos(t * tau);
-            return [
-              1.01 + x * Math.cos(theta) - y * Math.sin(theta),
-              2.97 + x * Math.sin(theta) + y * Math.cos(theta),
-              -2.986,
-            ];
-          }),
-          paper,
-          2,
-        );
+        const orbit = steps(36, (t) => {
+          const theta = (i * Math.PI) / 3,
+            x = 0.96 * Math.sin(t * tau),
+            y = 0.32 * Math.cos(t * tau);
+          return [1.01 + x * Math.cos(theta) - y * Math.sin(theta), 2.97 + x * Math.sin(theta) + y * Math.cos(theta), -2.986];
+        });
+        for (let j = 1; j < orbit.length; j++) pin(orbit[j - 1], orbit[j], 0.012, paper);
       }
     } else badge(0.95, 3.62, -2.88, 1.18);
     dial(0, 4.43, -2.98, 0.353);

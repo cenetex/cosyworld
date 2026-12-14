@@ -153,7 +153,7 @@ export function inkStage(stage, reduced, getPalette) {
       }
       const aspect = w / h;
       const key = build
-        ? [id, seed, painting, night, scenery, state.oak].join("/")
+        ? [id, seed, painting, night, scenery, state.oak, state.doors?.kitchen, state.doors?.parlour].join("/")
         : [seed, state.station, state.back].join("/");
       const view = (arrival) =>
         build ? realmCamera(id, aspect, arrival) : fixedCamera(arrival ? "vista" : "stage", aspect);

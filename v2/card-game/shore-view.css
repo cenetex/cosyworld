@@ -77,7 +77,11 @@
     height: calc(5px / var(--foot-scale));
   }
 }
+.stage[data-shore]:not([data-combat]) [data-realm-floor] {
+  opacity: 0;
+}
 .stage[data-shore-walking] .portrait:not([data-grounded]),
+.stage[data-shore-walking] .portrait-held-item,
 .stage[data-shore-walking] .floor-items,
 .stage[data-shore-shot] .floor-items,
 .stage[data-shore]:is([data-card-shot="face"], [data-card-shot="pair"], [data-card-shot="hands"], [data-card-shot="reaction"]) .floor-items {

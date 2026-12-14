@@ -69,10 +69,17 @@ export function sunMap(gl) {
   let last = [],
     previous;
   return {
+    bind() {
+      gl.activeTexture(gl.TEXTURE8);
+      gl.bindSampler(8, null);
+      gl.bindTexture(gl.TEXTURE_2D, depth);
+    },
     render(parts, offset) {
       if (!ready) return false;
       if (previous === offset && parts.length === last.length && parts.every((p, i) => p === last[i]))
         return true;
+      const framebuffer = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING);
+      const viewport = gl.getParameter(gl.VIEWPORT);
       gl.bindFramebuffer(gl.FRAMEBUFFER, target);
       gl.enable(gl.DEPTH_TEST);
       gl.viewport(0, 0, side, side);
@@ -84,7 +91,8 @@ export function sunMap(gl) {
         gl.drawArrays(gl.TRIANGLES, 0, faces.count);
       }
       gl.bindVertexArray(null);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+      gl.viewport(...viewport);
       last = parts;
       previous = offset;
       return true;

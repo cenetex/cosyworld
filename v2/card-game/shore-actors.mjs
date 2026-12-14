@@ -1,12 +1,15 @@
+import { modelFamily } from "./stage-cast.mjs";
+import { voidModels, voidSeed } from "./void-models.mjs";
 import { shareModel } from "./cast-portraits.mjs";
 import { combatCue, combatJoints, sampleJoints } from "./shore-combat.mjs";
 import { placement, playable, sceneRig, companyRig } from "./shore-route.mjs";
 import { sceneTracer } from "./black-pond/ink/tracing.mjs";
 
 const traveller = id => playable(id) || companyRig(id);
-let residents;
+let residents, voidCast;
 async function fetchModel(name, signal) {
-  if (name.startsWith("fate-")) {
+  if (voidSeed(name) != null) return (voidCast ??= voidModels())(name,signal);
+  if (modelFamily(name)) {
     const { loadCast } = await import("./stage-cast.mjs");
     return loadCast(name, signal);
   }

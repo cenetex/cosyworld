@@ -1,11 +1,20 @@
 import { valleySites, valleyPaths } from "./landscape/valley.mjs";
-import { expeditionLocksExits } from "./rules.mjs";
+import { currentActor, exits, expeditionLocksExits } from "./rules.mjs";
 import { quayHeight } from "./landscape/surfaces.mjs";
 import { frameCamera, groupClose, mark, projectFoot, shoreCamera, trailRoutes } from "./shore-route.mjs";
 import { paths as inland, sites, roadHeight } from "./shore-escort.mjs";
 import { backdrop } from "./scene.mjs";
 
-function shoreLights(station, back) {
+export function stationDoors(world, closed) {
+  const routes = world?.actors && world.items && world.packs
+    ? exits(world, "behind-station", currentActor(world)) : [];
+  return {
+    parlour: routes.includes("boardyai-parlour") && !closed?.("boardyai-parlour"),
+    kitchen: routes.includes("ratiradio-staff-kitchen") && !closed?.("ratiradio-staff-kitchen"),
+  };
+}
+
+function shoreLights(station, back, doors) {
   if (!station) return [];
   const lights = [
     [-4.85, 1.89, 4.46, 0.87],
@@ -14,13 +23,17 @@ function shoreLights(station, back) {
     [-7.23, 2.81, -3.41, 0.96],
     [-2.69, 2.84, -3.88, 0.83],
   ];
-  if (back) lights.push([-9.46, 2.78, -7.08, 1], [-12.65, 2.19, -6.14, 0.89]);
+  if (back) {
+    lights.push([-9.46, 2.78, -7.08, doors.kitchen ? 1.55 : 1], [-12.65, 2.19, -6.14, .89]);
+    if (doors.parlour) lights.push([-10.94, 1.38, -7.58, 1.14]);
+  }
   return lights;
 }
 
 const pond = "./assets/pond.png";
 const station = "./assets/station.png";
 const yard = "./assets/shared/places/behind-station.webp";
+const staff = "./assets/ratiradio/behind-station-staff-open.webp";
 const ship = "./assets/greek-drama/pond-ship-overlay.png";
 
 export function sceneRegistry(regions) {
@@ -58,7 +71,7 @@ export function sceneRegistry(regions) {
 const forest = {
   id: "reflected-shore",
   pack: "hub",
-  sites: { pond: [pond], station: [station], "behind-station": [yard] },
+  sites: { pond: [pond], station: [station], "behind-station": [yard, staff] },
   overlays: { pond: [ship] },
   paths: [
     { from: "pond", to: "station" },
@@ -70,24 +83,28 @@ const forest = {
   },
   load: async () => (await import("./shore-forest.mjs")).buildShore,
   signal: (id, closed) => id === "pond" && !closed("attic"),
-  describe({ id, overlay, world }, covered) {
+  describe({ id, overlay, world }, covered, closed = covered) {
     const stationKnown = id !== "pond" || !covered("station");
     const behind = id === "behind-station" || !covered("behind-station");
     const mirror = !covered("attic");
+    const doors = stationDoors(behind ? world : null, closed);
     return {
       seed: world?.run?.seed ?? 143,
       station: stationKnown,
       back: behind,
+      doors,
       mirror,
       ship: !!overlay,
       materials: {
         pond,
         station,
         yard,
+        parlour: "./assets/boardyai/parlour.png",
+        kitchen: "./assets/ratiradio/staff-kitchen.webp",
         ship,
         reeds: "./assets/staging/pond-reeds.webp",
       },
-      lights: shoreLights(stationKnown, behind),
+      lights: shoreLights(stationKnown, behind, doors),
       water: [0.032, 0.081, 0.139, 0.59],
       air: [0.21, 0.284, 0.41, 0.16],
     };

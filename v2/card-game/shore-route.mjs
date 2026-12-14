@@ -1,3 +1,5 @@
+import { modelFamily } from "./stage-cast.mjs";
+import { voidSeed } from "./void-models.mjs";
 import cast from "./shared-cast.json" with { type: "json" };
 import { forestHeight, smoothStep as smooth } from "./landscape/surfaces.mjs";
 
@@ -5,12 +7,16 @@ const playableIds = new Set(cast.avatars.map(a => a.id));
 export const playable = id => playableIds.has(id);
 
 const fateIds = new Set(cast.fates.map(a => a.id));
-export const companyRig = id => id.startsWith("greek-") || fateIds.has(id);
+export const companyRig = id => id.startsWith("greek-") || fateIds.has(id) || !!modelFamily(id) || voidSeed(id) != null;
+
+export function pondRig(id) {
+  if (playable(id) || id === "keeper") return id;
+  return id === "moth" ? "pip" : null;
+}
 
 export function sceneRig(id, company) {
-  if (playable(id) || id === "keeper") return id;
-  if (id === "moth") return "pip";
-  return company && companyRig(id) ? id : null;
+  const visitor = company || id === "boardyai";
+  return pondRig(id) ?? (visitor && companyRig(id) ? id : null);
 }
 
 const mix = (a, b, t) => a + (b - a) * t;
@@ -372,7 +378,7 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
       );
     }
   }
-  const lanes = ["moth", "keeper"].filter(lane => !state.actors.some(a => a.id === lane));
+  const lanes = ["moth", "keeper"].filter(lane => !state.actors.some(a => a.id === lane || (lane === "keeper" && a.id === "boardyai")));
   const traveler = state.traveler ?? "vale";
   const close = groupClose(width, height, floor);
   let next = 0, extra;
@@ -381,7 +387,7 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
     const lead = id === traveler;
     const guest = playable(id) && !lead;
     const seat = guest ? next++ : -1;
-    const lane = lead ? "vale" : guest ? lanes[seat] ?? "vale" : id;
+    const lane = lead ? "vale" : id === "boardyai" ? "keeper" : guest ? lanes[seat] ?? "vale" : id;
     if (figure.hasAttribute("data-shore-extra")) delete figure.dataset.shoreExtra;
     const walking =
       moving &&
