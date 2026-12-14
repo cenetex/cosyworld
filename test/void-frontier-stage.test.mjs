@@ -1,0 +1,67 @@
+import { expect, it } from "vitest";
+import { packDefinition } from "../v2/card-game/pack-registry.mjs";
+import { frontierLayout, voidRoom } from "../v2/card-game/world/elysium-frontier.mjs";
+import { voidWorld } from "../v2/card-game/black-pond/ink/void-world.mjs";
+import { realmCamera } from "../v2/card-game/black-pond/ink/realm-camera.mjs";
+import { project } from "../v2/card-game/black-pond/ink/pond-camera.mjs";
+
+const { places } = packDefinition("elysium");
+function measure(id, seed, scenery) {
+  const tens = [], units = [];
+  let triangles = 0, segments = 0;
+  const palette = new Set();
+  voidWorld({
+    triangle(a, b, c, pigment) {
+      if (pigment === "#ffe391") tens.push([a, b, c]);
+      if (pigment === "#97efff") units.push([a, b, c]);
+      palette.add(pigment);
+      triangles++;
+    },
+    stroke(points) {
+      segments += points.length - 1;
+    },
+  }, { id, seed, scenery, painting: "./" + places[id].backdrop });
+  return { tens, units, triangles, segments, palette };
+}
+
+it("leaves the introductory puzzles and original coordinate landmarks alone", () => {
+  for (const number of [1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 19, 21]) {
+    const { tens, units } = measure(voidRoom(number), 11);
+    expect([...tens, ...units]).toHaveLength(0);
+  }
+});
+
+it("keeps the gold and blue stones legible in every generated room during arrival", () => {
+  const rooms = [...frontierLayout.numbers]
+    .filter((number) => ![13, 19, 21].includes(number))
+    .map(voidRoom);
+  expect(rooms.length).toBeGreaterThan(60);
+  for (const id of rooms) {
+    const { tens, units, triangles, segments } = measure(id, 31, 1);
+    const number = Number(id.slice(-3));
+    expect(tens.length, id).toBe(Math.floor(number / 10));
+    expect(units.length, id).toBe(number % 10);
+    expect(tens.flat().every(([x]) => x < 0), id).toBe(true);
+    expect(units.flat().every(([x]) => x > 0), id).toBe(true);
+    expect(triangles, id).toBeLessThan(8000);
+    expect(segments, id).toBeLessThan(5000);
+    for (const aspect of [0.46, 1.6, 2.3]) for (const arrival of [true, false]) {
+      const camera = realmCamera(id, aspect, arrival);
+      expect([...tens, ...units].flat().every((point) => {
+        const [x, y] = project(point, camera, aspect);
+        return x > .02 && x < .98 && y > .03 && y < .4;
+      }), id).toBe(true);
+    }
+  }
+});
+
+it("keeps each chamber's family and number when the sky changes", () => {
+  for (const [number, pigment] of [[25, "#c46a4e"], [26, "#4789af"], [20, "#735194"], [17, "#307670"]]) {
+    const id = voidRoom(number);
+    const a = measure(id, 0, 1), b = measure(id, 121, 0);
+    expect(a.palette.has(pigment), id).toBe(true);
+    expect(a.tens).toEqual(b.tens);
+    expect(a.units).toEqual(b.units);
+    expect(a.triangles).toBeGreaterThan(b.triangles);
+  }
+});
