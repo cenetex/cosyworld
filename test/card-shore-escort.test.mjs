@@ -353,3 +353,11 @@ it("shares the courtyard camera and keeps both walkers framed in both directions
     from = to;
   }
 });
+
+it("releases the former lead's slot on a player change in Thebes", () => {
+  const { state } = castAt("greek-cadmea-street", ["vale", "ada", maiden]);
+  const next = companyCast(state, state.actors, state.site, "ada", false, false);
+  expect(next[1].slot).toBe(0);
+  expect(new Set(next.map(actor => actor.slot)).size).toBe(3);
+  expect(next[2].slot).toBe(state.actors[2].slot);
+});
