@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 from fate_pack import OUTPUT, compile_cast
 from glb import Pattern
+import solar_pack
 
 
 class WingedCast(unittest.TestCase):
@@ -48,6 +49,11 @@ class WingedCast(unittest.TestCase):
                             np.testing.assert_allclose(track[0], track[-1], atol=1e-6)
                             self.assertGreater(np.ptp(track[:, 1]), 0.07)
                             np.testing.assert_allclose(np.linalg.norm(track, axis=1), 1, atol=1e-6)
+
+    def test_solar(self):
+        divine = {"solar-" + k for k in ("samael", "chamuel", "jophiel", "flit")}
+        mortal = {"solar-" + k for k in ("hermia", "demetrius", "lysander", "helen")}
+        self.check_cast(solar_pack.OUTPUT, solar_pack.compile_cast, divine | mortal, divine)
 
     def test_fates(self):
         expected = {"fate-" + k for k in ("blind", "death", "exile", "mute", "mad", "raving")}
