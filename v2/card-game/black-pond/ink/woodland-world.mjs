@@ -611,7 +611,8 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
     const s = i % 2 ? 1 : -1,
       z = rim * 0.31 + roll() * (2.37 - rim * 0.31);
     const x = s * (1.68 + roll() * 4.26 - 0.55 * z),
-      h = (0.19 + roll() * 0.54) * (id.endsWith("hollow") ? 1.72 : 1);
+      verge = Math.min(1, .16 + Math.max(0, Math.abs(z) - .49) * .62 + Math.max(0,Math.abs(x)-3.47)),
+      h = (0.19 + roll() * 0.54) * (id.endsWith("hollow") ? 1.72 : 1) * verge;
     if ((snow && i%2) || i % 11 === 0) stone(x, 0.42, z, 0.51, 0.39, 0.39, rock);
     if (snow) {
       stroke(
@@ -628,14 +629,14 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
     for (let j = 0; j < 6; j++) {
       const a = x + (roll() - 0.5) * 0.52,
         b = z + roll() * 0.29;
-      const end = [a + (roll()-.45)*.64, .67+h*(.35+.65*roll()), b-.12];
+      const end = [a + (roll()-.45)*.64*Math.sqrt(verge), .67+h*(.35+.65*roll()), b-.12];
       const mid = [a+(end[0]-a)*.34,.67+(end[1]-.65)*.7,b-.046];
       const offset = ([u,v,w])=>[u+.033,v,w+.02];
       const bottom=[a,.65,b];
       if(j%3===0)for(let k=0;k<6;k++){
         const t=.12*k+.12, dir=k%2 ? -1 : 1;
         const p=[a+t*(mid[0]-a),.65+t*(mid[1]-.65),b];
-        const q=[p[0]+dir*(.193-t*.11),p[1]+.109,p[2]-.018];
+        const q=[p[0]+dir*(.193-t*.11),p[1]+.109*verge,p[2]-.018];
         triangle(p,[q[0],q[1]-.041,q[2]+.043],q,j%2 ? "#82a14f" : "#61833d",2);
         stroke([p,q],alpine? "#c1a552":"#ced061",.82);
       }

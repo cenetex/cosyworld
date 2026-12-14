@@ -176,7 +176,7 @@ export function floorSupport(vertices, place) {
       p[1] -= firstHit(p, 0, -rise, 0, true) * rise;
       best ??= p;
       const [u, v, scale] = project(p, camera, aspect);
-      const inset = (0.5 * height) / aspect;
+      const inset = (0.48 * height) / aspect;
       if (u < inset || u > 1 - inset || v > (pond ? 0.845 : 0.83)) continue;
       const size = height / scale;
       let clear = 0;
@@ -196,7 +196,7 @@ export function floorSupport(vertices, place) {
         )
           clear++;
       }
-      if (avoid.some((x) => Math.abs(u - x) * aspect < 0.12)) clear -= 3;
+      if (avoid.some((x) => Math.abs(u - x) * aspect < 0.16)) clear -= 3;
       if (
         centers.some(([, point]) => {
           const [a, b] = project(point, camera, aspect);
