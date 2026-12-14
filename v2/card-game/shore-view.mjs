@@ -105,9 +105,9 @@ export function createShoreView({
 
   function settings() {
     button.setAttribute("aria-pressed", String(enabled));
-    button.textContent = "3D travel: " + (button.disabled ? "unavailable" : enabled ? "on" : "off");
+    button.textContent = "3D travel: " + (enabled ? "on" : "off");
     status.textContent = button.disabled
-      ? "3D travel is unavailable on this display."
+      ? ""
       : failed
         ? "The painted view is active. Turn 3D on again to retry."
         : "Walk with the cast on the shore, in Thebes and in the wilds. Turn travel off to use fixed cameras everywhere in Painted + Ink.";
