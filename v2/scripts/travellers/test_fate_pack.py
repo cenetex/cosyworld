@@ -6,9 +6,9 @@ import unittest
 from pathlib import Path
 
 import numpy as np
+import solar_pack
 from fate_pack import OUTPUT, compile_cast
 from glb import Pattern
-import solar_pack
 
 
 class WingedCast(unittest.TestCase):
@@ -25,7 +25,9 @@ class WingedCast(unittest.TestCase):
                     model = Pattern(folder / (key + ".glb"))
                     self.assertLessEqual(len(model.joints), 36)
                     self.assertIn("LampSocket", model.joints)
-                    self.assertEqual(model.mesh["extras"]["appearance"], catalog["actors"][key]["appearance"])
+                    self.assertEqual(
+                        model.mesh["extras"]["appearance"], catalog["actors"][key]["appearance"]
+                    )
                     attrs = model.mesh["primitives"][0]["attributes"]
                     bones = model.array(model.access[attrs["JOINTS_0"]], "B", 4)
                     self.assertLess(bones.max(), len(model.joints))
@@ -35,7 +37,9 @@ class WingedCast(unittest.TestCase):
                     self.assertTrue(np.isfinite(points).all())
                     self.assertEqual(len(points), model.access[attrs["_FIBER"]]["count"])
                     clips = {c["name"]: c for c in model.doc["animations"]}
-                    self.assertTrue({"Ground Idle", "Walk Empty", "Walk", "Pond Idle"} <= clips.keys())
+                    self.assertTrue(
+                        {"Ground Idle", "Walk Empty", "Walk", "Pond Idle"} <= clips.keys()
+                    )
                     for side in ("Wing.L", "Wing.R"):
                         self.assertEqual(side in model.joints, key in winged)
                         if key not in winged:
@@ -44,7 +48,11 @@ class WingedCast(unittest.TestCase):
                         self.assertGreater(np.ptp(wing[:, 0]), 0.27)
                         node = model.doc["skins"][0]["joints"][model.joints.index(side)]
                         for clip in clips.values():
-                            i = next(c["sampler"] for c in clip["channels"] if c["target"]["node"] == node)
+                            i = next(
+                                c["sampler"]
+                                for c in clip["channels"]
+                                if c["target"]["node"] == node
+                            )
                             track = model.array(model.access[clip["samplers"][i]["output"]], "f", 4)
                             np.testing.assert_allclose(track[0], track[-1], atol=1e-6)
                             self.assertGreater(np.ptp(track[:, 1]), 0.07)
