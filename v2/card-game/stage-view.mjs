@@ -87,6 +87,8 @@ export function createStageView({
     shot = null;
     if (!id || cardIsClosed(id)) return;
     const focus = cardShot(world, viewer, id, tableHolder(world, id), play);
+    // Keep the whole quay and the selected figure in view until a play begins.
+    if (focus.kind === "face" && placeHere() === "greek-harbor") return;
     if (focus.subject && cardIsClosed(focus.subject)) return;
     shot = { ...focus, viewer, place: placeHere(), seed: world.run.seed };
   }
