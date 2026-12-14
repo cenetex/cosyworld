@@ -73,14 +73,6 @@ function marble(mesh, rand) {
   mesh.box([0,-.12,0],[18,.21,14],0x241d37);
 }
 
-// The renderer batches the entire set once, independently of animated props.
-export function buildSet(mesh, court) {
-  let seed = 7283;
-  const rand = () => ((seed = (Math.imul(1664525,seed)+1013904223) >>> 0) / 4294967296);
-  valley(mesh,rand);
-  if (court) marble(mesh,rand);
-  else { clearing(mesh,rand); wilds(mesh,rand); }
-}
 function cypress(mesh, x, y, z, h) {
   const p = f => [x+.034*f*h,y+h*f,z];
   mesh.rod(p(0),p(.32),.045*h,.023*h,0x442c32,6);
@@ -146,7 +138,7 @@ function wilds(mesh, rand) {
     mesh.ball([x,height(x,z)-.09*k,z],[k,k*(.32+.65*rand()),k*.8],
       tone(i%2 ? 0x725446 : 0x644d45,.75+.61*rand()),6,3);
   }
-  for (let j=0; j<950; j++) {
+  for (let j=0; j<742; j++) {
     const radius = 2.16+rand()*3.9;
     const [x,,z] = polar(j*2.4,radius,0);
     if ((z>1.5 && abs(x)<1.65) || path(x,z)>.54) continue;
@@ -167,4 +159,135 @@ function wilds(mesh, rand) {
       mesh.tri(bloom,petal(a-.78),petal(a+.78),j%3 ? 0xdf552e : 0xffdda0);
     }
   }
+}
+
+const gold = 0xefbb59, bronze = 0xa76933, lapis = 0x263564, indigo = 0x151937;
+const stone = 0xc5bac3, dusk = 0x797695;
+
+// The floor is broken into separate concentric courses of stone tesserae.
+function mosaic(mesh, rand) {
+  function band(radius, width, ink, count=140) {
+    for (let i=0; i<count; i++) {
+      const lo = (i+.008)*tau/count, hi = (i+.992)*tau/count;
+      const cell = (a,u) => polar(a,radius+u*width,.004);
+      mesh.quad(cell(lo,0),cell(hi,0),cell(hi,1),cell(lo,1),tone(ink,.91+.14*rand()));
+    }
+  }
+  for (const row of [[.01,.37,bronze],[.38,.05,gold],[.43,1.21,lapis],[1.64,.044,gold],
+    [1.684,.13,0xad6658],[1.814,.055,gold],[1.869,.38,indigo],[2.249,.05,gold],
+    [2.299,.16,lapis],[2.459,.052,bronze],[2.511,.071,stone]]) band(...row);
+  for (let i=0; i<16; i++) {
+    const p = (a,r) => polar((i+a)*tau/16,r,.007);
+    const tip = p(0,i%2 ? 1.1 : 1.59);
+    mesh.tri(p(0,.418),p(-.42,.84),tip,gold);
+    mesh.tri(p(0,.418),p(.42,.84),tip,bronze);
+    mesh.quad(p(.5,1.14),p(.66,1.35),p(.5,1.53),p(.34,1.35),0x6ab8b4);
+    mesh.tri(p(0,.372),p(.5,.177),[0,.007,0],0xffdb87);
+    mesh.tri(p(0,.372),p(-.5,.177),[0,.007,0],0xffe8b6);
+  }
+  for (let i=0; i<28; i++) {
+    const p = (u,v) => polar((i+u)*tau/28,1.888+v*.34,.008);
+    for (const [l,t,r,b] of [[0,.85,.85,1],[.85,0,1,1],[.19,0,.85,.15],[.19,.15,.34,.68],[.34,.53,.66,.68],[.51,.31,.66,.53]])
+      mesh.quad(p(l,t),p(r,t),p(r,b),p(l,b),gold);
+  }
+}
+
+function column(mesh,x,y,z,h) {
+  const point = dy => [x,y+dy,z];
+  mesh.box(point(.085),[.89,.17,.89],dusk);
+  mesh.box(point(h-.11),[.91,.22,.91],stone);
+  for (const [lift,a,b,r,s,ink] of [[0,.16,.22,.417,.401,bronze],[0,.22,.345,.38,.33,stone],
+    [0,.345,.4,.344,.344,gold],[0,.4,.57,.31,.31,lapis],[0,.57,.603,.316,.316,gold],
+    [h,-.74,-.69,.268,.268,gold],[h,-.69,-.48,.278,.278,lapis],
+    [h,-.48,-.428,.29,.305,gold],[h,-.428,-.22,.3,.426,stone]])
+    mesh.rod(point(lift+a),point(lift+b),r,s,ink,16);
+  const flute = (a,u) => [x+cos(a)*(.303-.042*u),y+.603+(h-1.343)*u,z+sin(a)*(.303-.042*u)];
+  for (let i=0; i<40; i++) {
+    const p = (u,v) => flute(tau*(i+u)/40,v);
+    mesh.quad(p(0,0),p(1,0),p(1,1),p(0,1),i%2 ? stone : 0xa499a9);
+  }
+}
+
+function banner(mesh,x,z,ink) {
+  const cloth = (u,v) => [x+.682*u,4.27-2.91*v+.39*abs(u)*v,z+.064*cos(10*u)+.045*sin(6*v+u)];
+  for(let i=-21;i<21;i++) {
+    const edge = abs(i+.5);
+    const color = edge>17 && edge<20 ? gold : ink;
+    const p = (u,v) => cloth((i+u)/21,v);
+    for (const [a,b,c] of [[0,.905,color],[.905,.92,gold],[.92,.966,color],[.966,1,bronze]])
+      mesh.quad(p(0,a),p(1,a),p(1,b),p(0,b),c);
+  }
+  const seal = (i,r) => [x+cos(tau*i/14)*r,2.81+sin(tau*i/14)*r,z+.15];
+  for(let i=0;i<14;i++) {
+    mesh.tri(seal(i,.24),seal(i+1,.24),seal(i+.5,.47),gold);
+    mesh.tri(seal(i,.204),seal(i+1,.204),seal(i,0),0xffdf93);
+  }
+  mesh.rod([x-.82,4.27,z+.09],[x+.82,4.27,z+.09],.058,.058,gold);
+}
+
+function brazier(mesh,x,z) {
+  const p = y => [x,y,z];
+  mesh.box(p(.081),[.68,.162,.68],dusk);
+  for (const [a,b,r,s,c] of [[.15,.24,.32,.24,bronze],[.24,.33,.22,.175,gold],
+    [.33,.94,.175,.12,0x422d34],[.94,1.015,.204,.216,gold],[1.015,1.22,.158,.34,bronze],
+    [1.22,1.27,.34,.34,gold],[1.27,1.3,.326,.326,indigo],[1.3,1.385,.29,.15,[2.3,.72,.14]]])
+    mesh.rod(p(a),p(b),r,s,c,14);
+  for (let i=0; i<11; i++) {
+    const u = cos(i*2.4)*.146, v = sin(i*2.4)*.146;
+    const y = 1.45 + .19*cos(4*i)**2;
+    mesh.rod([x+u,1.31,z+v],[x+.066+u*.7,y,z+v*.79],.102,0,[2.45,.85,.19],6);
+  }
+  mesh.rod(p(1.34),[x+.047,1.86,z],.17,0,[3.2,1.82,.51],8);
+}
+
+function palace(mesh, rand) {
+  marble(mesh,rand);
+  mosaic(mesh,rand);
+  for (let i=0;i<4;i++) {
+    const y = (i+1)*.162, z = -2.98-.41*i, width=9.12-.26*i;
+    mesh.box([0,y*.5,z-.24],[width,y,.48],tone(dusk,.82+rand()*.25));
+    mesh.box([0,y-.035,z-.183],[width,.07,.43],stone);
+    mesh.box([0,y-.076,z-.036],[width,.021,.112],bronze);
+  }
+  mesh.box([0,.316,-5.875],[9.46,.664,2.52],dusk);
+  mesh.box([0,2.75,-7.54],[20,5.72,.61],0x57485c);
+  for (const [y,h,width,color] of [[.47,.37,.64,dusk],[.78,.14,.78,bronze],[1.34,.96,.78,lapis],[1.88,.12,.81,gold],
+    [4.89,.26,.93,indigo],[5.08,.1,1.04,gold],[5.27,.28,1.23,stone]]) mesh.box([0,y,-7.4],[20,h,width],color);
+  // A deep lintel keeps the carved doors in shade behind the transformation.
+  mesh.box([0,2.67,-6.99],[3.58,4.18,.28],indigo);
+  mesh.box([0,4.63,-6.76],[3.96,.23,.68],gold);
+  mesh.box([0,4.84,-6.8],[4.22,.2,.85],stone);
+  for (const side of [-1,1]) {
+    const d = side*.758;
+    for (let i=0;i<8;i++) mesh.box([side*(.116+.186*i),2.58,-6.784],[.176,3.84,.12],tone(0x613638,.82+.23*rand()));
+    for (const y of [.86,2.36,4.26]) {
+      mesh.box([d,y,-6.68],[1.44,.15,.12],bronze);
+      for (let i=-2;i<=2;i++) mesh.ball([d+.26*i,y,-6.61],[.047,.05,.044],gold,5,3);
+    }
+    mesh.box([1.686*side,2.575,-6.72],[.36,3.94,.64],stone);
+    mesh.rod([d*.59,2.36,-6.61],[d*.59,2.36,-6.52],.209,.162,gold,16);
+    banner(mesh,side*2.87,-6.763,0x20356e);
+    banner(mesh,side*5.61,-6.763,0x862d46);
+    brazier(mesh,2.52*side,-2.55);
+    for (const x of [2.13,3.96]) column(mesh,x*side,.648,-5.17,3.9);
+    for (let i=-1;i<4;i++) column(mesh,4.94*side,0,-2.92+2.75*i,4.55);
+    mesh.box([side*4.94,4.68,.1],[1.22,.29,13.86],lapis);
+    mesh.box([side*4.94,4.89,.1],[1.42,.138,14.48],gold);
+    mesh.box([side*4.94,5.04,.1],[1.52,.22,14.61],stone);
+    mesh.box([side*7.14,.66,.1],[.5,1.36,14.44],dusk);
+    mesh.box([side*7.14,1.38,.1],[.62,.13,14.54],stone);
+    for (let j=0;j<14;j++) cypress(mesh,side*(8.47+2.5*rand()),0,-7+j+rand(),2.92+3.45*rand());
+  }
+  mesh.box([0,4.68,-5.17],[9.52,.29,1.14],lapis);
+  mesh.box([0,4.89,-5.17],[9.64,.138,1.31],gold);
+  mesh.box([0,5.04,-5.17],[9.82,.22,1.51],stone);
+  for (let j=-16;j<=16;j++) mesh.box([j*.279,4.68,-4.59],[.123,.128,.063],bronze);
+}
+// The renderer batches the entire set once, independently of animated props.
+export function buildSet(mesh, court) {
+  let seed = 7283;
+  const rand = () => ((seed = (Math.imul(1664525,seed)+1013904223) >>> 0) / 4294967296);
+  valley(mesh,rand);
+  if (court) palace(mesh,rand);
+  else { clearing(mesh,rand); wilds(mesh,rand); }
 }
