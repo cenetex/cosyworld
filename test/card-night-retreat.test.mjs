@@ -3,7 +3,9 @@ import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
 import { settleGuards } from "../v2/card-game/resident-guard.mjs";
 import { cardActions } from "../v2/card-game/cards.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
-import { createWorld, exits, holdChoice } from "../v2/card-game/world.mjs";
+import { createWorld, exits, holdChoice, shutBoxesAt } from "../v2/card-game/world.mjs";
+import { lampNeeded } from "../v2/card-game/world/trail-light.mjs";
+import { restPlace } from "../v2/card-game/world/wild-sanctuaries.mjs";
 import { clearGreekGates } from "./helpers/greek-gate.mjs";
 import { act, legal, reload } from "./helpers/play.mjs";
 
@@ -32,22 +34,24 @@ function leave(from, turn = 35) {
 }
 
 describe("retracing the road at night", () => {
-  it("uses three oil from the Theban gate and turns back before the Seventh Gate", () => {
+  it("uses two oil from the Theban gate and turns back before the hillside shrine", () => {
     let s = leave(gate);
-    for (const [to, fuel] of [[field, 2], [road, 1], [shrine, 0]]) {
+    Object.assign(s.items.lamp, { fuelRooms: 2, fuel: 8 });
+    holdChoice(s, "vale", { item: "lamp", revision: s.revision });
+    for (const [to, fuel] of [[field, 1], [road, 0]]) {
       s = walk(s, to);
       expect(s.items.lamp.fuelRooms).toBe(fuel);
     }
-    expect(ways(s)).toEqual([road]);
-    expect(cardActions(s, [seventh]).hint).toBe("carry a lamp");
+    expect(ways(s)).toEqual([field]);
+    expect(cardActions(s, [shrine]).hint).toBe("carry a lamp");
     const illuminated = structuredClone(s);
     Object.assign(illuminated.items.lamp, { fuelRooms: 1, fuel: 4 });
     holdChoice(illuminated, "vale", { item: "lamp", revision: s.revision });
-    const forward = legal(illuminated, { kind: "move", target: seventh });
+    const forward = legal(illuminated, { kind: "move", target: shrine });
     const denied = sharedMove(s, forward);
     expect(denied.ok).toBe(false);
     expect(denied.world.revision).toBe(s.revision);
-    for (const to of [road, field, gate]) {
+    for (const to of [field, gate]) {
       const back = legal(s, { kind: "move", target: to });
       const walked = sharedMove(s, back);
       expect(walked.ok, walked.error).toBe(true);
@@ -55,6 +59,20 @@ describe("retracing the road at night", () => {
       expect(s.items.lamp.fuelRooms).toBe(0);
     }
     expect(s.actors.vale.place).toBe(gate);
+  });
+
+  it("lights the hillside shrine once reached, so the last oil carries on to the Seventh Gate", () => {
+    let s = leave(gate);
+    expect(lampNeeded(s, shrine)).toBe(true);
+    expect(restPlace(s, "vale", shrine)).toBe(false);
+    for (const to of [field, road, shrine]) s = walk(s, to);
+    expect(s.items.lamp.fuelRooms).toBe(0);
+    expect(s.wilderness.foundSanctuaries).toContain(shrine);
+    expect(lampNeeded(s, shrine)).toBe(false);
+    expect(restPlace(s, "vale", shrine)).toBe(true);
+    expect(shutBoxesAt(s, shrine, "vale").find(box => box.id === "oil")).toMatchObject({ kind: "dawn" });
+    expect(ways(s)).toEqual([seventh]);
+    expect(walk(s, seventh).actors.vale.place).toBe(seventh);
   });
 
   it("follows the other approach when the traveler started at the Seventh Gate", () => {
@@ -85,6 +103,8 @@ describe("retracing the road at night", () => {
     let s = leave(gate);
     for (const to of [field, road, shrine]) s = walk(s, to);
     delete s.actors.vale.returnTrail;
+    // A save from before the hillside shrine could be found.
+    delete s.wilderness.foundSanctuaries;
     s.log = [];
     s.actors.vale.visited = [gate, field, road, shrine];
     expect(ways(reload(s))).toEqual([road]);
