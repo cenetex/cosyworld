@@ -122,6 +122,12 @@ export function harborTable($, { getWorld, known, canPlay, commitAction, foldHan
     if (!resting) {
       if (sitting && selected.length === 1 && picked === lead && !$("action-beat").hidden) {
         $("action-beat").removeAttribute("data-card-tap");
+        const primary = $("card-actions").querySelector("button[data-tap-name]");
+        if (primary) {
+          primary.textContent = primary.dataset.tapName;
+          primary.removeAttribute("aria-label");
+          delete primary.dataset.revealing;
+        }
         $("card-actions").append(action);
         action.hidden = false;
       }

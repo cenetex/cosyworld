@@ -49,6 +49,7 @@ try {
       const box = await target.boundingBox();
       await page.mouse.click(box.x + box.width / 2, box.y + box.height * .7);
       await page.locator("#card-actions [data-harbor-sit]").waitFor();
+      await page.locator("#card-actions").getByRole("button", { name: /talk/i }).waitFor();
       const talk = await page.locator("#card-actions button:not([data-harbor-sit])").first().boundingBox();
       const beside = await sit.boundingBox();
       assert(talk.x + talk.width <= beside.x + 1 || talk.y + talk.height <= beside.y + 1);
