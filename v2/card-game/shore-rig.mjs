@@ -1,5 +1,5 @@
 import { bendJoint } from "./shore-combat.mjs";
-import { restPose } from "./shore-rest.mjs";
+import { foldSkirt, restPose } from "./shore-rest.mjs";
 import { portraitEnd, portraitView, shapePortrait } from "./black-pond/face-view.mjs";
 import { portraitInk } from "./black-pond/portrait-ink.mjs";
 
@@ -218,6 +218,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     lastView = view;
   }
 
+  const skirts = [];
   const parts = meshes[0].primitives.map(part => {
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
@@ -226,6 +227,21 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     const fibre = accessors[a._FIBER];
     const fibers = fibre && new Int8Array(buffer, offset(fibre), 4 * fibre.count);
     const positions = floats(a.POSITION);
+    const slots = [];
+    if (appearance?.cut === "apron" || appearance?.cut === "peplos") {
+      const ids = bytes(accessors[a.JOINTS_0]);
+      const names = joints.map(i => nodes[i].name);
+      let folded = false, ranges;
+      skirts.push(asleep => {
+        if (asleep === folded) return;
+        folded = asleep;
+        ranges ??= foldSkirt(appearance.cut, names, positions, ids) ?? [];
+        for (const [location, offset, seated, standing] of ranges) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, slots[location]);
+          gl.bufferSubData(gl.ARRAY_BUFFER, offset, asleep ? seated : standing);
+        }
+      });
+    }
     if (fibers) {
       const bind = (slot, data, size, type, normalized = false) => {
         gl.bindBuffer(gl.ARRAY_BUFFER, allocate());
@@ -241,6 +257,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       const index = part.attributes[name];
       if (index === undefined) return;
       const acc = accessors[index], gpu = allocate();
+      slots[location] = gpu;
       const morph = part.targets && location < 2;
       gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
       gl.bufferData(gl.ARRAY_BUFFER, bytes(acc), morph ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
@@ -297,6 +314,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     const current = rest ? sample(rest.clip, 0) : sample(name, seconds);
     const previous = !rest && prior && mix < 1 ? sample(prior.name, prior.time) : null;
     const jointsPose = rest?.angles ?? combat;
+    for (const fit of skirts) fit(name === "Sleep");
     function value(i, path, fallback) {
       if (rest && nodes[i].name?.startsWith("Eye.")) {
         if (path === "scale") return rest.pip ? [1, .095, 1] : [1, 1, .07];
@@ -329,9 +347,9 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       arm(right, reach?.receive, palm, -1);
     }
     if (rest?.recline) {
-      const floor = transform(identity, [0, .16 * scale, 0], unit);
+      const floor = transform(identity, [0, rest.height * scale, 0], unit);
       bendJoint(floor, [-90, -67, 0]);
-      const center = (.89 * scale);
+      const center = .89 * scale;
       for (const j of joints) {
         world[j][13] -= center;
         product(floor, world[j].slice(), world[j]);
