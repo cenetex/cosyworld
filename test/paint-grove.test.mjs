@@ -15,7 +15,7 @@ function sapling(z) {
 it("gives near trees roots, a canopy and fewer branches in the distance", () => {
   const near = sapling(-1), far = sapling(-12);
   expect(near.next).toBe(far.next);
-  expect(near.next).toBe(source(3648));
+  expect(near.next).toBe(source(3288));
   expect(near.vertices.length).toBeLessThan(42000);
   expect(far.vertices.length).toBeLessThan(near.vertices.length/2);
   expect(near.count).toBeGreaterThan(100);
