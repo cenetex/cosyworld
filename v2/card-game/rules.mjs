@@ -144,6 +144,7 @@ export {
 export { ITEM_IDENTITY_FIELDS, itemTypeProblem } from "./pack-items-schema.mjs";
 export { recitalContext, recitalFacts } from "./pack-recital.mjs";
 export {
+  canonicalPlace,
   conditionsMet,
   consumable,
   crossings,

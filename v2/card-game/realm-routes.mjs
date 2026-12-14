@@ -1,5 +1,4 @@
-import { places, crossings, transports } from "./rules.mjs";
-import { canonicalPlace } from "./pack-registry.mjs";
+import { canonicalPlace, crossings, places, transports } from "./rules.mjs";
 import { trailRoutes, groupClose, projectFoot } from "./shore-route.mjs";
 import { smoothStep } from "./landscape/surfaces.mjs";
 
