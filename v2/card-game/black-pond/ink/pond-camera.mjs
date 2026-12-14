@@ -23,6 +23,15 @@ export function project([x, y, z], camera, aspect) {
   ];
 }
 
+export function unprojectFloor([x, y], camera, aspect, ground) {
+  const [ex, ey, ez, yaw, lens, horizon, center] = camera;
+  if (y <= horizon || ground >= ey) return null;
+  const depth = (ey - ground) * lens / (y - horizon);
+  const across = (x - center) * depth * aspect / lens;
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  return [ex + across * c + depth * s, ground, ez + across * s - depth * c];
+}
+
 function aim([x, y, z], distance, yaw, lens, horizon, center, level) {
   return [
     x - distance * Math.sin(yaw),
