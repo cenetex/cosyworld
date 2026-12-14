@@ -34,7 +34,7 @@ function court({ block, turn, frieze, column, stroke, quad, triangle }, painting
     const x = (j-11.5)*.11, z = -3.31+.025*Math.sin(j*1.7);
     block(x,edge,z,.111,3.6-edge,.055,j%3 ? linen : "#f8ce93");
     block(x,edge+.08,z+.033,.11,.11,.018,brick);
-    stroke([[x,edge,z],[x,1.8,z+.05],[x,1.21,z]],linen,1.64);
+    block(x,1.21,z,.017,edge-1.21,.018,linen);
     turn(x,1.07,z,[[0,.025],[.086,.052],[.18,.012]],ashlar,6);
   }
   if (lost) for (const s of sides) {
@@ -65,9 +65,189 @@ function court({ block, turn, frieze, column, stroke, quad, triangle }, painting
   }
 }
 
-export function aegeanLandmarks(art, name, painting, vessel) {
-  if (name === "jocasta-rooms") {
-    court(art, painting, vessel);
-    return true;
+function civic({ block, turn, tree, cypress, stone }, name, vessel) {
+  tree(-3.46,.65,-2.31,1.32);
+  const seat = (x,z) => {
+    for (const s of sides) block(x+s*.86,.65,z,.17,.4,.41,ashlar[0]);
+    block(x,1.05,z,2.27,.14,.49,ashlar[1],linen);
+  };
+  if (name === "jury-house") {
+    block(0,.65,-3.4,14,4,.45,"#dc9664");
+    block(0,.65,-3.15,14,.92,.06,brick);
+    for (let i=-5;i<=5;i++) block(i*.197,.65,-3.06,.19,2.61,.12,i%2?oak:"#8c5136");
+    for (const s of sides) block(1.21*s,.65,-3,.23,2.64,.33,ashlar[2]);
+    for (const y of [1.18,2.66]) block(0,y,-2.98,2.1,.16,.12,umber,honey);
+    block(0,3.25,-3,3,.23,.48,ashlar[1],linen);
+    seat(2.64,-2.7);
+    vessel(-2.06,.65,-2.36,1.06);
+  } else if (name === "argive-jury") {
+    block(-2.59,.65,-5.45,9,1.23,.36,ashlar[1],linen);
+    block(5.63,.65,-5.45,4,1.23,.36,ashlar[1],linen);
+    for (const s of sides) {
+      cypress(s*2.74,.65,-5.98,s>0?3.8:2.44);
+      seat(s*2.68,-4.64);
+    }
+    block(0,.65,-2.61,2.22,.81,.94,ashlar[1]);
+    block(0,1.46,-2.61,2.46,.14,1.13,oak,linen);
+    vessel(-.48,1.6,-2.61,.94,[umber,"#25304a"]);
+    vessel(.48,1.6,-2.61,.94);
+  } else if (name === "assembly") {
+    for (let j=0;j<5;j++) for (let i=-10;i<=10;i++) {
+      const r=3.01+j*.84, a=i*.138;
+      block(r*Math.sin(a),.41,-1.42-r*Math.cos(a),1,.59+j*.29,1,ashlar[(j+1)%3],linen);
+    }
+    turn(0,.65,-2.48,[[0,1.55],[.15,1.55],[.15,1.37],[.31,1.37],[.31,0,linen]],ashlar,32);
+    vessel(0,.96,-2.48,1.25);
+  } else {
+    for(let i=-2;i<6;i++) stone(i*1.32,.35,-4.48,1.52,1.85+.34*Math.sin(i),1.4,ashlar,0,true);
+    for(let i=0;i<8;i++) block(-3.16,.55,-2.54-i*.46,1.62,.3+i*.24,.49,ashlar[0],linen);
+    block(.46,.65,-2.57,1.66,1.01,.91,umber,teal);
+    turn(.46,1.66,-2.57,[[0,.23],[.09,.23],[.32,.58],[.36,.58,honey],[.36,.52,linen],[.07,.23,umber]],[oak]);
   }
+}
+
+function coast({ block, stone, temple, column, cypress, tree, turn, stroke, quad, triangle }, name, sail, vessel) {
+  const west = name === "harbor" || name === "ajax-landing" || name === "thrace";
+  const hill = west ? -1 : 1;
+  for (let i=0; i<16; i++) {
+    const x = 1.7+i*.7, y = Math.min(x*.48,3.64);
+    stone(x*hill,0,-9.4,1.32,y,2.5,ashlar,0,true);
+    if (/harbor|piraeus/.test(name)) {
+      block(x*hill,.02,-9.42,1,y+.31,1.43,ashlar[(i+1)%3]);
+      block(x*hill,y+.33,-9.42,1.15,.16,1.52,brick);
+      if (i%3 === 1) cypress(x*hill,.1,-7.58,y+1.16);
+    }
+  }
+  if (/^(athens-harbor|harbor)$/.test(name)) block(5.54*hill,0,-10.22,5.08,3.84,2.28,ashlar[0],linen);
+  if (name === "athens-harbor") {
+    temple(5.5,3.8,-10,4.27,1.35,6);
+    for(let i=0;i<16;i++) column(-2+i*.73,.32,-7,1.4,.095);
+    block(3.46,1.72,-7,11.87,.24,.81,brick,linen);
+  } else if (name === "harbor" || name === "ajax-landing") {
+    const wall = name === "ajax-landing";
+    if(wall) {
+      block(-4.64,1.78,-9,5.86,1.32,2,ashlar[1]);
+      for (const x of [-7.32,-2.03]) block(x,0,-8.4,1.55,3.52,2.17,ashlar[0],linen);
+    } else {
+      temple(-5.62,3.84,-10,4.46,1.49,6);
+      for (let j=0;j<9;j++) block(-3.18,.65,-1.91-.39*j,1.63,.18+j*.16,.48,ashlar[0],linen);
+    }
+    tree(-4.46,.65,-1.63,1.1);
+  } else if (name==="aulis") {
+    for (const x of [-5.88,-3.21]) {
+      block(x,.65,-2.48,2.55,1.54,1.91,linen);
+      block(x,.65,-1.49,.86,1.52,.1,umber);
+      block(x,2.16,-2.48,.072,1.94,.072,oak);
+      triangle([x,4.1,-2.48],[x,3.63,-2.48],[x+.92,3.82,-2.48],brick);
+      for (let i=-5;i<5;i++) {
+        const edge = (j,z) => [x+j*.29,3.14-.187*Math.abs(j),z];
+        const a=edge(i,-1.32), b=edge(i+1,-1.32);
+        quad(a,b,edge(i+1,-3.61),edge(i,-3.61),i%2?brick:linen);
+        triangle(a,b,[x,2.18,-1.41],i%2?brick:honey);
+      }
+      vessel(x-.89,.65,-1.22,.86);
+    }
+  } else if (/piraeus|thrace/.test(name)) {
+    const x=name==="piraeus"?3.15:-3.55;
+    sail(x,.65,-2.21,1.18,true);
+    block(x,.65,-2.38,3.16,2.06,.12,name==="piraeus"?oak:linen);
+    for (let i=0;i<5;i++) vessel(x+i*.51-1.16,.65,-1.62,.68+.22*Math.sin(i*2));
+    if (name==="thrace") for(let i=0;i<4;i++) stone(-3-i,0,-5,1.52,3+i*.8,1.51,ashlar,0,true);
+  } else if (name==="pagasae") {
+    block(4.12,0,-5.66,4.72,.79,3.61,ashlar[0],linen);
+    temple(4, .79, -5.73, 3.8, 1.98, 4);
+    for(let i=0;i<3;i++) cypress(2.27+i*.52,.68,-6.37,2.63+i*.37);
+  } else if (name==="troy-beach") {
+    for(let i=-16;i<=16;i++) {
+      const t=i/17;
+      block(3.21+t*1.88,.65,-1.91,.115,.31+.32*t*t,1.21*(1-t*t),oak,honey);
+    }
+  }
+  if (!/thrace|troy-beach|ajax-landing/.test(name)) for(const s of sides) {
+    turn(s*2.18,.65,-1.94,[[0,.27],[.17,.25],[.2,.2],[.49,.18],[.54,.23],[.63,.23],[.63,0,linen]],ashlar);
+    for(let i=0;i<3;i++) stroke(Array.from({length:20},(_,j)=>[2.18*s+.213*Math.sin(tau*j/19),
+      .92+.051*i,-1.94+.213*Math.cos(tau*j/19)]),honey,3.41);
+  }
+}
+
+function highway({block, tree, cypress, stone, temple, turn, quad, roll}, name, painting, sail) {
+  const pass = /oeta|cithaeron|scythia/.test(name);
+  const grove = /colonus|grove|argolid/.test(name);
+  const coast = /harbor|coast|saronic|thebes|piraeus-eleusis|black-sea/.test(name);
+  const walls = /athens-piraeus|athens-eleusis|royal|avenue/.test(name);
+  const fork = /fork|argolid/.test(name);
+  const rise = pass ? 1.82 : walls ? .14 : .64;
+  const bend = /thebes|colonus-eleusis|saronic|oeta/.test(name) ? -1 : 1;
+  const road = (s,t,d,h=0) => [s*(fork ? 5*t : walls ? 0 : Math.sin(t*6)*1.62)+d,
+    .656+rise*t*t+h,-1.67-10*t];
+  for(const s of fork?sides:[bend]) for(let i=0;i<34;i++){
+    const band = (a,b,k,h) => quad(road(s,i/34,a,h),road(s,i/34,b,h),road(s,(i+1)/34,b,h),road(s,(i+1)/34,a,h),k);
+    band(-1.23,1.23,"#d9a46b");
+    for(const d of sides) {
+      const bank = (j,x) => road(s,j/34,d*x);
+      const foot = j => [bank(j,2.81)[0], .31, bank(j,2.81)[2]];
+      quad(bank(i,1.23),bank(i+1,1.23),foot(i+1),foot(i),ashlar[i%4]);
+      band(.64*d,.69*d,"#ae754c",.004);
+      const [x,y,z]=road(s,i/34,1.42*d);
+      if(i%2===1) block(x,.34,z,.32,y-.12,.73,ashlar[i%3],linen);
+    }
+  }
+  for (const s of sides) {
+    if(!pass && (!coast || s===bend)){
+      for(let j=0;j<13;j++){
+        const d = roll()*2;
+        stone(s*(4.13+d),.27,-12.8+j*.86,2.1,1.26+roll(),1.32,["#35574e","#728548","#abb156"],2);
+      }
+      if(!walls) tree(s*4.8,.61,-2.81,1.33);
+    }
+    if(walls) {
+      const royal = name==="road-royal";
+      for(let i=0;i<(royal?1:8);i++) {
+        const x=s*(2.14+.17*i), h=royal?3.82:2.86;
+        block(x,.4,-3.57+i*.47,1.86,h,.68,royal?"#c47245":ashlar[i%3],linen,ashlar[0]);
+        for(let j=-1;j<=1;j++) block(x+.65*j,h+.4,-3.57+i*.47,.41,.37,.55,ashlar[1],linen);
+      }
+      if(painting.includes("closed")) for(let j=0;j<7;j++)
+        block(s*(.089+j*.18),.65,-3.54,.175,2.61,.21,j%2?oak:umber);
+    } else if(!coast || s===bend) {
+      for(let j=0;j<9;j++){
+        const x=s*(3.94+.39*roll()), z=-2.28-j*1.3;
+        const h=pass?1.7+roll()*2.74:.41+roll()*.82;
+        stone(x,.28,z,1.64,h,1.78,ashlar,0,true);
+        if(!pass && j%2===0) cypress(x,.6,z,1.91+roll()*2.2);
+      }
+    }
+  }
+  if(coast) sail(-bend*4,.26,-11.98,1.18,false);
+  if(name==="road-north") temple(-3.17,.65,-6.14,4.31,1.92,4);
+  if(name==="road-royal") for(const s of sides) {
+    block(2.14*s,1.13,-3.17,.93,2.91,.16,brick);
+    block(2.14*s,3.08,-3.04,.66,.61,.13,honey);
+    cypress(3.53*s,.54,-4.31,3.71);
+  }
+  if (/athens-harbor|thebes/.test(name)) temple(4.22*bend,.67,-7.31,5.15,2.57,6);
+  if (/eleusis$|sacred-way/.test(name) && !pass) {
+    const x=name==="road-piraeus-eleusis"?2.41:-1.97;
+    turn(x,.65,-2.76,[[0,.54],[.18,.54],[.31,.23],[1.53,.18],[1.61,.52],[1.77,.55],[1.77,0,linen]],ashlar);
+    for (let i=0;i<11;i++) stone(x+roll()*.58-.29,2.39,-2.76,.15,.15+.56*roll(),.18,[honey,linen,honey],4);
+  }
+  if(pass || fork || /marathon/.test(name)){
+    for(let j=0;j<6;j++) stone(-2.1,.5+j*.26,-2.41,.79-j*.11,.47,.62-j*.08,ashlar);
+  }
+  if(grove||fork||name==="road-thebes") {
+    const flower = /athens-colonus|grove/.test(name);
+    tree(bend*3.32,.65,-1.29,1.23,flower);
+    if(flower) for(let j=0;j<4;j++) tree(-4.15,.65,-3.26-j*2.1,1.17);
+    if(name==="road-athens-colonus") block(-2.06,.65,-2.56,1.85,.47,.66,ashlar[0],linen);
+  }
+}
+
+export function aegeanLandmarks(art, name, painting, vessel, sail, road) {
+  if (road) highway(art,name,painting,sail);
+  else if (name === "jocasta-rooms") court(art, painting, vessel);
+  else if (/^(argive-jury|jury-house|areopagus|assembly)$/.test(name)) civic(art,name,vessel);
+  else if (/^(athens-harbor|harbor|piraeus|aulis|pagasae|ajax-landing|thrace|troy-beach)$/.test(name))
+    coast(art,name,sail,vessel);
+  else return false;
+  return true;
 }
