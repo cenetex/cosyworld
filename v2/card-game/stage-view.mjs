@@ -2,7 +2,7 @@ import coreLocations from "./assets/staging/core.json" with { type: "json" };
 import greekLocations from "./assets/staging/greek.json" with { type: "json" };
 import worldLocations from "./assets/staging/worlds.json" with { type: "json" };
 import { inkRegion } from "./greek-stage-policy.mjs";
-import { greekStage, storyPortrait } from "./greek-stage.mjs";
+import { greekStage, stageRole, storyPortrait } from "./greek-stage.mjs";
 import { transformPortrait } from "./card-level-up.mjs";
 import { renderStandingResolve } from "./combat-view.mjs";
 import { renderCoordinateReadout } from "./coordinate-view.mjs";
@@ -297,7 +297,7 @@ export function createStageView({
     });
     const resident = staging.paintedResident;
     const home = id.startsWith("solar-") && resident && !cardIsCovered(resident) ? resident : null;
-    renderResident(view, id, home);
+    const anchored = renderResident(view, id, home);
     renderFloorItems(staging.floorItems);
     cast.dataset.layout = staging.layout;
     cast.dataset.count = String(staging.actors.length);
@@ -340,7 +340,12 @@ export function createStageView({
     const models = [];
     const pack = packOf(scene.locationId)?.id;
     const region = inkRegion(scene.locationId, pack);
-    staging.actors.forEach((actor, index) => {
+    if (anchored && region) {
+      anchored.actor = stageRole(anchored.actor, view, id);
+      models.push(anchored);
+    }
+    const roles = staging.actors.map(actor => stageRole(actor, view, scene.locationId));
+    roles.forEach((actor, index) => {
       const { id } = actor;
       const sleeping = actor.pose === "sleep";
       const figure = cast.children[index];
@@ -425,7 +430,7 @@ export function createStageView({
           actor, image, figure,
           state: {
             drawn: Boolean(drawn), mood,
-            held,
+            held: sleeping ? null : held,
             prop: preview?.dataset.item,
             lit: preview?.dataset.lit === "true",
             shade: Boolean(image.dataset.shade),
@@ -556,12 +561,12 @@ export function createStageView({
       blocked: blind || paintedReview || dreamReader || sleepLight.hold || cardIsCovered(id) ||
         stage.matches('[data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'),
       lamp: stage.dataset.portableLight === "true",
-      actors: () => staging.actors.flatMap((actor, index) => {
+      actors: () => roles.flatMap((actor, index) => {
         const { id, pose, facing } = actor;
         if (drawnPortrait(id, pose === "sleep") || cardIsCovered(id)) return [];
         const figure = cast.children[index];
         const lamp = figure.querySelector('.portrait-held-item[data-item="lamp"]');
-        return { id, pose, facing, figure, illustrated: storyPortrait(actor),
+        return { id, pose, facing, figure, rest: actor.rest, illustrated: storyPortrait(actor),
           lamp: !!lamp && lamp.dataset.covered !== "true",
           lit: lamp?.dataset.lit === "true" };
       }),
@@ -572,6 +577,8 @@ export function createStageView({
       landscape: region ? {
         id, painting, night, frame, seed: view.run?.seed ?? 143,
         scenery: view.elysiumCoordinates?.[id]?.scenery,
+        oak: id === "forest-oak" && !cardIsCovered("oak") && !drawnPortrait("oak") &&
+          view.actors.oak?.place === id && (view.actors.oak.sleeping ? "Sleep" : "Idle"),
         itemsOnly: Boolean(upgrade || (travel && id !== "forest-cottage") ||
           (resident && !home) || /jocasta-rooms-(buried|shrouded|hanging)|polynices-hollow/.test(painting)),
         station: !cardIsCovered("station"),

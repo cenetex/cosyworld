@@ -33,7 +33,7 @@ const out = resolve(env.OUTPUT || "output/greek-stage-" + width);
 const key = "cosyworld.reflected-shore.v1.greekstage";
 const cases = (
   env.CASES ||
-  "pond,dark,porch,void,harbor,gate,sleep,blind,nowebgl,missing,toggle,framing"
+  "pond,dark,porch,void,harbor,gate,sleep,fates,school,temple,clearing,oak,blind,nowebgl,missing,toggle,framing"
 ).split(",");
 
 function voidEncounter() {
@@ -71,6 +71,8 @@ function fixture(
   world.turn = world.revision = 4;
   world.crossings["pond-greek-harbor"].discovered = true;
   world.actors.vale.place = place;
+  if (place === "clearing") world.crossings["pond-clearing"].discovered = true;
+  if (place === "forest-oak") world.crossings["attic-forest-cottage"].discovered = true;
   if (place === "pond" && !dark) {
     world.actors.keeper.place = place;
     Object.assign(world.items.lamp, {
@@ -81,6 +83,12 @@ function fixture(
     holdChoice(world, "vale", { item: "lamp", revision: world.revision });
   }
   world.actors.vale.visited.push("pond", place);
+  if (place === "greek-fates-terrace") {
+    world.packs["shared-homes"].met = { "fate-blind": 0, "fate-death": 0 };
+    world.actors["fate-death"].sleeping = { since: 4, place, until: 16 };
+  }
+  if (place === "ruby-high-library")
+    world.crossings["station-ruby-high-courtyard"].discovered = true;
   if (sleep)
     world.actors["greek-shipmaster"].sleeping = { since: 4, place, until: 16 };
   if (blind) {
@@ -160,6 +168,8 @@ async function seed(
   await settle(page);
 }
 async function inspect(page, name) {
+  const anchor = { clearing: "badger", temple: "solar-chamuel", gift: "solar-chamuel" }[name];
+  if (anchor) await page.locator('.stage-figures .greek-model[data-anchored="' + anchor + '"]').waitFor({state: "visible"});
   if (Object.hasOwn(atlas, name)) {
     const place = atlas[name][0];
     await page.locator(`#stage > canvas[data-ink-place="${place}"][data-scene-paths]`).waitFor({ state: "visible" });
@@ -171,7 +181,9 @@ async function inspect(page, name) {
     void: ["elysium-claude", "vale"],
     "harbor-covered": ["greek-rhapsode"],
     harbor: ["greek-shipmaster", "greek-rhapsode"],
-    sleep: ["greek-rhapsode"],
+    sleep: ["greek-shipmaster", "greek-rhapsode"],
+    fates: ["fate-blind", "fate-death"],
+    school: ["ruby-high-indra", "ruby-high-professor-edward"],
     gate: ["greek-antigone"],
     courtyard: ["greek-baker"],
     blind: [],
@@ -246,6 +258,11 @@ async function inspect(page, name) {
   const models = result.canvases.filter(
     (c) => c.cls.split(" ").includes("greek-model") && c.visible,
   );
+  if (anchor) assert(models.some(c => c.data.anchored === anchor && c.ink > 100), "missing resident " + anchor);
+  if (name === "sleep" || name === "fates") {
+    const sleeper = name === "fates" ? "fate-death" : "greek-shipmaster";
+    assert(models.some(c => c.avatar === sleeper && c.data.rest === "Sleep"), "missing sleep pose for " + sleeper);
+  }
   if (expected) {
     for (const id of expected)
       assert(
@@ -309,6 +326,7 @@ const atlas = {
   radio: ["ratiradio-listening-room", "ratiradio-thermos", "ratiradio-dispatch-window"],
   temple: ["solar-ledger-arcade", "bell", "solar-bell-court"],
   clearing: ["clearing", "bell"],
+  oak: ["forest-oak", "bell"],
   cottage: ["forest-cottage", "forest-wolfprint-charm", "forest-garden"],
   brook: ["wilderness-snow-brook", "wilderness-earth-orb", "wilderness-frostpine-ridge"],
   attic: ["attic", "lamp"],
@@ -407,6 +425,7 @@ async function run(page, origin, mode) {
     ship = "greek-shipmaster",
     place =
       {
+        fates: "greek-fates-terrace",
         gate: "greek-gate",
         porch: "greek-academy-porch",
         void: "elysium-void-002",

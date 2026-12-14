@@ -4,10 +4,13 @@ import { forestHeight, smoothStep as smooth } from "./landscape/surfaces.mjs";
 const playableIds = new Set(cast.avatars.map(a => a.id));
 export const playable = id => playableIds.has(id);
 
+const fateIds = new Set(cast.fates.map(a => a.id));
+export const companyRig = id => id.startsWith("greek-") || fateIds.has(id);
+
 export function sceneRig(id, company) {
   if (playable(id) || id === "keeper") return id;
   if (id === "moth") return "pip";
-  return company && id.startsWith("greek-") ? id : null;
+  return company && companyRig(id) ? id : null;
 }
 
 const mix = (a, b, t) => a + (b - a) * t;

@@ -1,8 +1,10 @@
+import { sculpted, mountFigure } from "./black-pond/ink/stage-figures.mjs";
 import { stagePalette } from "./stage-light-view.mjs";
 import { inkStage } from "./black-pond/ink/pond-stage.mjs";
 import { player } from "./black-pond/studio-stage.mjs";
 import { setupInk, bindInk } from "./black-pond/ink/rig.mjs";
 import { collections, guest } from "./black-pond/ink/cast.mjs";
+import { loadCast, modelFamily, stageRecipe } from "./stage-cast.mjs";
 import { voidModels, voidSeed } from "./void-models.mjs";
 import { greekModels, greekCast } from "./greek-models.mjs";
 const recipes = new Map(
@@ -79,11 +81,12 @@ function createCast(stage, reduced) {
     return (
       figure.isConnected &&
       image.dataset.source === actor.cutout &&
-      figure.dataset.avatar === actor.id &&
+      (actor.anchored ? image.dataset.resident : figure.dataset.avatar) === actor.id &&
       !figure.dataset.combatArt &&
       figure.getAttribute("aria-hidden") !== "true" &&
       !image.dataset.shade &&
-      !stage.matches('[data-sleep]:not([data-shore][data-sleep="dim"], [data-shore][data-sleep="lift"])') &&
+      (!stage.hasAttribute("data-sleep") || (actor.rest && figure.hasAttribute("data-dreamer")) ||
+        stage.matches('[data-shore]:is([data-sleep="dim"], [data-sleep="lift"])')) &&
       !stage.hasAttribute("data-blind") &&
       stage.dataset.placeCovered !== "true" &&
       stage.dataset.combat !== "true"
@@ -114,6 +117,11 @@ function createCast(stage, reduced) {
         continue;
       try {
         const { actor3d, actor, canvas, ctx } = slot;
+        if (canvas.height !== height) {
+          canvas.width = Math.round(width * slot.aspect);
+          canvas.height = height;
+          ctx.globalCompositeOperation = "copy";
+        }
         const speaking = actor.pose === "speak";
         slot.time += dt;
         const moving =
@@ -122,7 +130,7 @@ function createCast(stage, reduced) {
         const spirit = canvas.dataset.kind === "spirit";
         const lamp =
           prop === "lamp" &&
-          !spirit &&
+          !spirit && canvas.dataset.kind !== "sculpture" &&
           (canvas.hasAttribute("data-lamp") ||
             !figure.querySelector(".portrait-held-item")?.getAnimations()
               .some((a) => a.id === "stage-give"));
@@ -141,7 +149,7 @@ function createCast(stage, reduced) {
           prop,
           lit,
           lamp,
-          width,
+          width: canvas.width,
           height,
           weight: 1.12,
           finish: "trace",
@@ -150,15 +158,10 @@ function createCast(stage, reduced) {
         });
         canvas.toggleAttribute("data-lamp", lamp);
         if (grip && (prop || spirit)) {
-          figure.style.setProperty("--ink-x", grip[0] * 100 + "%");
+          figure.style.setProperty("--ink-x", (50 + (grip[0] - .5) * 100 * canvas.width / width) + "%");
           figure.style.setProperty("--ink-y", grip[1] * 100 + "%");
         }
         if (gl.isContextLost()) return;
-        if (canvas.height !== height) {
-          canvas.width = width;
-          canvas.height = height;
-          ctx.globalCompositeOperation = "copy";
-        }
         ctx.drawImage(scratch, 0, 0);
         if (!canvas.isConnected) slot.image.parentElement.append(canvas);
       } catch {
@@ -179,6 +182,7 @@ function createCast(stage, reduced) {
         rig.model.dispose();
       },
       draw(s) {
+        const width = s.width;
         const angle = s.facing === "right" ? 0.16 : -1.14;
         const { offset, model, light } = rig.pose({
           ...s,
@@ -227,13 +231,24 @@ function createCast(stage, reduced) {
     try {
       const { id } = actor;
       const seed = voidSeed(id);
-      const recipe = recipes.get(id);
+      const role = actor.role ?? id;
+      const family = modelFamily(role);
+      const recipe = recipes.get(id) ?? stageRecipe(role);
       const special = recipe?.spirit;
+      if (sculpted(role)) {
+        if (!valid(slot)) return remove(figure);
+        slot.actor3d = mountFigure(device, actor);
+        slot.canvas.dataset.kind = "sculpture";
+        slot.canvas.dataset.paths = String(slot.actor3d.count);
+        if (actor.rest) slot.canvas.dataset.rest = actor.rest;
+        tick();
+        return;
+      }
       if (!recipe && seed == null) {
         remove(figure);
         return;
       }
-      const kind = special
+      const kind = family ? family.toLowerCase() : special
         ? "spirit"
         : seed != null
           ? "void"
@@ -241,7 +256,7 @@ function createCast(stage, reduced) {
             ? "greek"
             : "traveller";
       const data =
-        kind === "void"
+        family ? await loadCast(role, request.signal) : kind === "void"
           ? await loadVoid(id, request.signal)
           : kind === "greek"
             ? await load(id, request.signal)
@@ -252,7 +267,21 @@ function createCast(stage, reduced) {
         return;
       }
       let drawable;
-      if (special) {
+      if (actor.rest) {
+        const { createPortrait } = await import("./shore-actor-render.mjs");
+        if (request.signal.aborted) return;
+        const render = await createPortrait(gl, role, data);
+        drawable = {
+          count: render.count, dispose: render.dispose,
+          draw({ time, motion, facing, palette, width }) {
+            const angle = actor.rest === "Repose" ? .15 : .4;
+            if (scratch.width !== width) scratch.width = width;
+            if (scratch.height !== height) scratch.height = height;
+            render({ name: actor.rest, time, now: time * 1000, reduced: !motion,
+              turn: facing === "left" ? -angle : angle, getPalette: () => palette, lamp: false, lit: false });
+          },
+        };
+      } else if (special) {
         const { spirit } = await import("./black-pond/ink/spirits.mjs");
         if (request.signal.aborted) return;
         drawable = await spirit(gl, id, data, device.bind);
@@ -264,6 +293,7 @@ function createCast(stage, reduced) {
       }
       slot.actor3d = drawable;
       slot.canvas.dataset.kind = kind;
+      if (actor.rest) slot.canvas.dataset.rest = actor.rest;
       slot.canvas.dataset.paths = String(drawable.count);
       tick();
     } catch {
@@ -292,6 +322,7 @@ function createCast(stage, reduced) {
       if (
         slot &&
         slot.actor.id === entry.actor.id &&
+        slot.actor.role === entry.actor.role && slot.actor.rest === entry.actor.rest &&
         slot.image === entry.image
       ) {
         if (slot.actor.pose !== entry.actor.pose && entry.actor.pose === "walk")
@@ -304,7 +335,19 @@ function createCast(stage, reduced) {
       if (slot) remove(entry.figure);
       const canvas = document.createElement("canvas");
       canvas.className = "greek-model";
-      canvas.width = width;
+      const { id, rest, role } = entry.actor;
+      const wide = rest || sculpted(id) || id === "hoppycat-penny-vellum" ||
+        ["Fate", "Solar"].includes(modelFamily(role ?? id));
+      const aspect = wide ? 1.6 : 1;
+      canvas.width = Math.round(width * aspect);
+      if (entry.actor.anchored) {
+        canvas.dataset.anchored = entry.actor.id;
+        canvas.style.setProperty("--sprite-left",entry.image.style.getPropertyValue("--sprite-left"));
+        canvas.style.setProperty("--sprite-top",entry.image.style.getPropertyValue("--sprite-top"));
+      } else if (canvas.width !== width) {
+        canvas.style.width = (canvas.width / width * 100) + "%";
+        canvas.style.left = (50 - canvas.width / width * 50) + "%";
+      }
       canvas.height = height;
       canvas.setAttribute("aria-hidden", "true");
       const ctx = canvas.getContext("2d");
@@ -312,6 +355,7 @@ function createCast(stage, reduced) {
       ctx.globalCompositeOperation = "copy";
       const next = {
         ...entry,
+        aspect,
         request: new AbortController(),
         time: 0,
         canvas,

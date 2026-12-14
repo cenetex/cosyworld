@@ -1,12 +1,15 @@
 import { combatCue, combatJoints, sampleJoints } from "./shore-combat.mjs";
-import { placement, playable, sceneRig } from "./shore-route.mjs";
+import { placement, playable, sceneRig, companyRig } from "./shore-route.mjs";
 import { sceneTracer } from "./black-pond/ink/tracing.mjs";
 
-const greek = id => id.startsWith("greek-");
-const traveller = id => playable(id) || greek(id);
+const traveller = id => playable(id) || companyRig(id);
 let residents;
 async function fetchModel(name, signal) {
-  if (greek(name)) {
+  if (name.startsWith("fate-")) {
+    const { loadCast } = await import("./stage-cast.mjs");
+    return loadCast(name, signal);
+  }
+  if (name.startsWith("greek-")) {
     const { greekModels } = await import("./greek-models.mjs");
     return (residents ??= greekModels())(name, signal);
   }
@@ -25,9 +28,8 @@ function visibleActor(stage, state, id) {
     !actor || actor.illustrated ||
     !stage.contains(actor.figure) ||
     stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])') ||
-    !["listen", "speak", "walk", "threaten", "attack", "guard"].includes(
-      actor.pose,
-    )
+    !(actor.pose === "sleep" && actor.rest) &&
+      !["listen", "speak", "walk", "threaten", "attack", "guard"].includes(actor.pose)
   )
     return null;
   const figure = actor.figure;
@@ -48,9 +50,9 @@ function visibleActor(stage, state, id) {
 
 function performanceFor(previous, actor, state, place, now) {
   const { id, lamp, lit, walking, facing, selected, carrying = lamp } = actor;
-  const same = previous && previous.place === place && previous.lamp === lamp;
+  const same = previous && previous.place === place && previous.lamp === lamp && previous.rest === actor.rest;
   let action = same && !state.reduced ? previous.action : null;
-  if (state.reduced) action = null;
+  if (state.reduced || actor.rest) action = null;
   else if (walking && (!same || !previous.walking))
     action = {
       name: traveller(id) && !carrying ? "Walk Empty" : "Walk",
@@ -72,6 +74,7 @@ function performanceFor(previous, actor, state, place, now) {
   return {
     id,
     selected,
+    rest: actor.rest,
     preview: actor.preview,
     carrying,
     lamp,
@@ -90,6 +93,11 @@ function performanceFor(previous, actor, state, place, now) {
 function sample(current, now, combat, toward) {
   const { facing, action, reduced, start } = current;
   const direction = facing === "left" ? -1 : 1;
+  if (current.rest) return {
+    ...current, name: current.rest, lamp: false, lit: false, carrying: false,
+    turn: direction * (current.rest === "Repose" ? .15 : .4),
+    time: reduced ? 0 : (now - start) / 1000,
+  };
   const idle = {
     name: traveller(current.id) && !current.carrying ? "Ground Idle" : "Idle",
     time: reduced ? 0 : (now - start) / 1000,
@@ -479,7 +487,7 @@ export function createShoreActors(stage, ready, gl) {
         if (!layers.has(id)) layers.set(id, portrait(stage, id, prop, ready, gl, rigReady));
       }
       for (const [id, layer] of layers) {
-        if ((greek(id) || (playable(id) && id !== "vale")) && !active.has(id)) {
+        if ((companyRig(id) || (playable(id) && id !== "vale")) && !active.has(id)) {
           layer.dispose();
           layers.delete(id);
         } else layer.update(state);
