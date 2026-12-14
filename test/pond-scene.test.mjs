@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { station as platform, yard } from "../v2/card-game/landscape/surfaces.mjs";
 import { samples } from "../v2/card-game/landscape/relief.mjs";
 import {
   dolly,
@@ -71,9 +72,25 @@ it("seeds the shore without exposing the hidden station or yard", () => {
   expect(shore.strokes.every((v, i) => v === repeat.strokes[i])).toBe(true);
   const station = landscape(31, true, false, false);
   expect(station.vertices.length).toBeGreaterThan(shore.vertices.length);
-  expect(landscape(31, true, false, true).vertices.length).toBeGreaterThan(
-    station.vertices.length,
-  );
+  const courtyard = landscape(31, true, false, true);
+  // Revealing the yard also clears pines. Check the four corners of each floor directly.
+  function checkFloor({ vertices }, { left, right, front, back, floor }, visible) {
+    for (const x of [left, right]) {
+      for (const z of [front, back]) {
+        const found = vertices.some((u, i) =>
+          i % 7 === 0 && Math.abs(u - x) < 1e-5 &&
+          Math.abs(vertices[i + 1] - floor) < 1e-5 && Math.abs(vertices[i + 2] - z) < 1e-5,
+        );
+        expect(found, `floor at ${x}, ${floor}, ${z}`).toBe(visible);
+      }
+    }
+  }
+  checkFloor(shore, platform, false);
+  checkFloor(shore, yard, false);
+  checkFloor(station, platform, true);
+  checkFloor(station, yard, false);
+  checkFloor(courtyard, platform, true);
+  checkFloor(courtyard, yard, true);
 });
 
 it("lights one dial on the station clock and draws both hands at its hub", () => {
