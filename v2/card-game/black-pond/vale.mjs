@@ -193,13 +193,13 @@ export function valeModel(gl, buffer, inspect) {
   );
   const gpu = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
-  gl.bufferData(
-    gl.ARRAY_BUFFER,
-    new Uint8Array(buffer, 28 + length, vertexBytes),
-    gl.STATIC_DRAW,
-  );
-  if (embroidery)
-    gl.bufferSubData(gl.ARRAY_BUFFER, offset(face.attributes.POSITION) - 28 - length, embroidery);
+  const base = 28 + length;
+  let vertices = new Uint8Array(buffer, base, vertexBytes);
+  if (embroidery) {
+    vertices = vertices.slice();
+    vertices.set(new Uint8Array(embroidery.buffer), offset(face.attributes.POSITION) - base);
+  }
+  gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
   const ink = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, ink);
   gl.bufferData(
