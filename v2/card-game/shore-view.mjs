@@ -25,7 +25,7 @@ import { buildTerrain } from "./shore-terrain.mjs";
 import { sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
 import { cameraMove, cardCamera, followCamera } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
-import { advanceCompany, companyCast, meeting } from "./shore-company.mjs";
+import { advanceCompany, companyCast, meeting, sitBeside } from "./shore-company.mjs";
 const key = "cosyworld.shore3d";
 export { shorePlace };
 export { shoreCamera };
@@ -127,11 +127,12 @@ export function createShoreView({
     if (cue) {
       if (stage.dataset.shoreMeeting !== cue.kind) {
         stage.dataset.shoreMeeting = cue.kind;
-        body.handAway = "true";
+        if (cue.kind !== "sit") body.handAway = "true";
       }
     } else if (stage.dataset.shoreMeeting) {
+      if (stage.dataset.shoreMeeting !== "sit" && !stage.hasAttribute("data-combat") && !walk)
+        delete body.handAway;
       delete stage.dataset.shoreMeeting;
-      if (!stage.hasAttribute("data-combat") && !walk) delete body.handAway;
     }
   }
   function stop() {
@@ -280,7 +281,7 @@ export function createShoreView({
   const presence = new WeakMap();
   const move = cameraMove();
   function compose(base, now, w, h, floor) {
-    const frame = state.frame ?? state.line;
+    const frame = state.meeting?.kind === "sit" ? null : state.frame ?? state.line;
     if (!frame) framing = null;
     else if (frame !== framing?.frame || framing.w !== w || framing.h !== h) {
       const head = id => {
@@ -567,7 +568,15 @@ export function createShoreView({
       ? companyCast(state, actors(), site, traveler, walk, reducedMotion.matches)
       : actors();
     let encounter;
-    if (!walk && !reducedMotion.matches && state?.seed === world.run.seed && !moved) {
+    const staying = !walk && state?.seed === world.run.seed && !moved;
+    if (staying && state.meeting?.kind === "sit") {
+      const cue = state.meeting;
+      const waiting = world.turn === state.turn || (world.turn === cue.turn &&
+        world.log.some(e => e.turn === cue.turn && e.verb === "wait" && e.actorId === traveler));
+      if (waiting && state.traveler === traveler && state.reduced === reducedMotion.matches &&
+          !stage.hasAttribute("data-combat") && visible.some(a => a.id === traveler && a.pose !== "sleep"))
+        encounter = cue;
+    } else if (staying && !reducedMotion.matches) {
       const partner = conversationTarget(state, world, id, traveler);
       if (company && partner) encounter = meeting(visible, traveler, partner, "talk", performance.now());
       else if (state.turn === world.turn || state.meeting?.turn === world.turn ||
@@ -579,7 +588,7 @@ export function createShoreView({
       seed: world.run.seed,
       company,
       meeting: encounter,
-      frame: input.frame, continuous: !!state && !moved,
+      frame: encounter?.kind === "sit" ? null : input.frame, continuous: !!state && !moved,
       line: !walk && !encounter && input.speaker && visible.some(a => a.id === input.speaker)
         ? state?.line?.subject === input.speaker && !moved ? state.line
           : { kind: "line", subject: input.speaker }
@@ -624,6 +633,21 @@ export function createShoreView({
     } else schedule();
   }
   let modelLoading = false;
+  stage.addEventListener("shore-sit", ({ detail }) => {
+    if (walk || !gpu?.ready || stage.hasAttribute("data-combat")) return;
+    const cue = sitBeside(state, detail.targetId, performance.now());
+    if (!cue) return;
+    state.meeting = cue;
+    detail.started = true;
+    detail.cancel = () => {
+      if (state?.meeting !== cue) return;
+      state.meeting = null;
+      posed = null;
+      schedule();
+    };
+    if (state.reduced) setTimeout(detail.cancel, cue.back - cue.start);
+    schedule();
+  });
   stage.addEventListener("shore-approach", ({ detail }) => {
     if (!state?.company || walk || reducedMotion.matches) return;
     const { beat, scale } = detail;

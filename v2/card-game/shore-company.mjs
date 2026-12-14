@@ -102,6 +102,31 @@ export function meeting(actors, first, second, kind, start, speed = 1) {
   };
 }
 
+export function sitBeside(state, targetId, now) {
+  if (state?.id !== "greek-harbor" || state.meeting || targetId === state.traveler) return;
+  const present = id => state.actors.find(a => a.id === id && !a.leaving && a.figure.dataset.shoreModel === id);
+  const actor = present(state.traveler), resident = present(targetId);
+  if (!actor || actor.pose === "sleep" || resident?.rest !== "Sleep") return;
+  return {
+    kind: "sit", first: actor.id, second: resident.id, turn: state.turn + 1,
+    start: now, duration: state.reduced ? 0 : 600,
+    back: now + (state.reduced ? 2400 : 4040),
+  };
+}
+
+function sitNear(a, b, cue, now) {
+  // Leave room for the lantern on the post behind the pair.
+  const seat = { x: b.x - .93, y: b.y, z: b.z + .24 };
+  if (!cue.duration) return { point: seat, sit: 1, restTurn: .28 };
+  const back = now >= cue.back;
+  const elapsed = now - (back ? cue.back : cue.start);
+  const u = Math.max(0, Math.min(1, elapsed / cue.duration));
+  const pose = walk(a, seat, u, back);
+  pose.sit = smooth(Math.min(now - cue.start - cue.duration, cue.back - now) / 720);
+  pose.restTurn = mix(.79, .28, pose.sit);
+  return pose;
+}
+
 function walk(from, to, u, returning = false) {
   const weight = smooth(u / 0.19) * smooth((1 - u) / 0.19);
   const t = returning ? 1 - smooth(u) : smooth(u);
@@ -166,6 +191,8 @@ function gather(actors, homes, cue, now, close) {
   const a = homes.get(cue.first),
     b = homes.get(cue.second);
   if (!a || !b || now >= cue.back + cue.duration) return;
+  if (cue.kind === "sit")
+    return new Map([[cue.first, sitNear(a, b, cue, now)]]);
   const combat = cue.kind === "fight";
   const back = now >= cue.back;
   const u = Math.max(
@@ -289,7 +316,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
         stride: smooth(t / 0.115) * smooth((1 - t) / 0.1),
         pivot: smooth(t / 0.088) * smooth((1 - t) / 0.091),
       };
-    } else if (gathering) {
+    } else if (gathering?.has(id)) {
       actor.arrival = null;
     } else if (!trip && actor.arrival) {
       pose = sideWalk(actor, home, camera, rect, floor, now);
@@ -307,6 +334,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       yaw: foot.yaw,
       projection: foot.projection,
       reach: pose?.reach,
+      sit: pose?.sit,
       trading: state.meeting?.kind === "trade" &&
         (id === state.meeting.first || id === state.meeting.second),
       transfer: pose?.transfer,

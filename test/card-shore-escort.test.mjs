@@ -3,7 +3,7 @@ import { ismeneOpening } from "../v2/shore/ismene.mjs";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { conversationTarget } from "../v2/card-game/shore-escort.mjs";
-import { advanceCompany, companyCast, meeting } from "../v2/card-game/shore-company.mjs";
+import { advanceCompany, companyCast, meeting, sitBeside } from "../v2/card-game/shore-company.mjs";
 import { cardActions } from "../v2/card-game/cards.mjs";
 import { visibleGift, visibleTrade } from "../v2/card-game/stage-gestures.mjs";
 import { decodeSave, encodeSave, play } from "../v2/card-game/world.mjs";
@@ -108,6 +108,32 @@ it("moves both participants, holds the exchange and walks them back", () => {
   expect(close[3].restTurn).toBeLessThan(0);
   expect(frame(cue.back + cue.duration / 2)[3].walking).toBe(true);
   expect(frame(cue.back + cue.duration).map(a => a.point)).toEqual(initial.map(a => a.point));
+});
+
+it.each([false, true])("sits on the quay without moving the sleeper (reduced %s)", reduced => {
+  const shipmaster = "greek-shipmaster";
+  const { state, frame } = castAt("greek-harbor", ["vale", shipmaster, "greek-rhapsode"]);
+  Object.assign(state, { id: state.site.id, turn: 3, reduced });
+  const resident = state.actors[1];
+  const start = frame(0);
+  expect(sitBeside(state, shipmaster, 0)).toBeUndefined();
+  Object.assign(resident, { pose: "sleep", rest: "Repose" });
+  expect(sitBeside(state, shipmaster, 0)).toBeUndefined();
+  resident.rest = "Sleep";
+  expect(sitBeside({ ...state, id: "greek-gate" }, shipmaster, 0)).toBeUndefined();
+  const cue = state.meeting = sitBeside(state, shipmaster, 0);
+  expect(cue.turn).toBe(4);
+  expect(sitBeside(state, shipmaster, 0)).toBeUndefined();
+  expect(frame(300)[0].walking).toBe(!reduced);
+  if (!reduced) expect(frame(960)[0].sit).toBeCloseTo(.5);
+  const [vale, sleeper, bard] = frame(1700);
+  expect(vale).toMatchObject({ sit: 1, walking: false });
+  expect(sleeper.point.x - vale.point.x).toBeCloseTo(.93);
+  expect(sleeper.point).toEqual(start[1].point);
+  expect(bard.point).toEqual(start[2].point);
+  expect(resident.pose).toBe("sleep");
+  expect(frame(cue.back + cue.duration)[0].point).toEqual(start[0].point);
+  expect(state.meeting).toBeNull();
 });
 
 it("hands the Wine over at contact, then releases the grip before walking back", () => {
