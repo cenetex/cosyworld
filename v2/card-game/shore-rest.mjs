@@ -24,7 +24,6 @@ function seated(breath, scale, tucked, wheels, robe) {
   };
 }
 
-// A visitor can share a quiet moment without closing their eyes or falling asleep.
 export function sitPose(mesh, time, scale, wheels, robe, amount) {
   const breath = .82 * Math.sin(time * Math.PI / 2.5);
   const tucked = ["Vale", "Ash", "Tavi"].includes(mesh.name);

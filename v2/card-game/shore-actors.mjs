@@ -442,7 +442,7 @@ export function createShoreActors(stage, ready, gl) {
   }));
   const layers = new Map();
   const rigReady = id => layers.get(id)?.ready() ?? false;
-  let company = false;
+  let company = false, harbor = false;
   const changes = new MutationObserver(() => {
     for (const layer of layers.values()) layer.refresh();
     ready?.();
@@ -473,7 +473,7 @@ export function createShoreActors(stage, ready, gl) {
         if (!mirror) {
           trace.draw(() => {
             for (const draw of draws) draw.strokes();
-          });
+          }, harbor);
         }
       } finally {
         gl.bindVertexArray(null);
@@ -483,6 +483,7 @@ export function createShoreActors(stage, ready, gl) {
     },
     update(state) {
       company = !!state?.company;
+      harbor = state?.place === "greek-harbor";
       const active = new Set();
       for (const { id } of state?.actors ?? []) {
         if (!sceneRig(id, company)) continue;

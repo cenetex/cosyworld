@@ -115,7 +115,6 @@ export function sitBeside(state, targetId, now) {
 }
 
 function sitNear(a, b, cue, now) {
-  // Leave room for the lantern on the post behind the pair.
   const seat = { x: b.x - .93, y: b.y, z: b.z + .24 };
   if (!cue.duration) return { point: seat, sit: 1, restTurn: .28 };
   const back = now >= cue.back;
