@@ -48,6 +48,24 @@ export function woodland(kit, { field, layer }, pine, reeds) {
       const stand = noise(cover, x / 4, z / 5);
       if (r < 0.32 - 0.3 * stand) return;
       const w = 0.52 + r * 0.6;
+      if (z < -13 || x > 6 || x < -15) {
+        const edge = (i) => [
+          x + w * 0.83 * Math.cos(i),
+          y - 0.29,
+          z + w * 0.71 * Math.sin(i),
+        ];
+        const tip = [x + 0.31 * w * (r - 0.5), y + 0.59 * w, z];
+        for (let i = 0; i < 3; i++) {
+          const a = (i * Math.PI * 2) / 3;
+          kit.quad(
+            "pond",
+            [tip, edge(a), edge(a + Math.PI / 3), edge(a + (2 * Math.PI) / 3)],
+            [0.384, 0.075, 0.436, 0.222],
+            [1.42 + stand, 1.07, 0.99, 0.77],
+          );
+        }
+        return;
+      }
       kit.rock(
         "pond",
         [x, y + 0.08, z],

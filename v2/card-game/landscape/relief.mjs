@@ -77,14 +77,17 @@ export function heightField({ left, right, back, front, step }, elevation) {
   function draw({ quad }, { material, uv, light = 1, pigment }) {
     const vertex = (i, j) => [i * step, y(i, j), j * step];
     const swatches = pigment && [];
+    const tones = new Float64Array(heights.length);
     const color = (i, j) =>
       (swatches[at(i, j)] ??= pigment(i * step, j * step, y(i, j)));
     const tone = (i, j) => {
+      const cell = at(i, j);
+      if (tones[cell]) return tones[cell];
       const dx = (y(i + 1, j) - y(i - 1, j)) / (2 * step);
       const dz = (y(i, j + 1) - y(i, j - 1)) / (2 * step);
       const sun = (0.72 + 0.49 * dx - 0.42 * dz) / Math.hypot(1, dx, dz);
       const wet = 0.68 + 0.32 * smoothStep(y(i, j) / 0.36);
-      return light * (0.56 + 0.57 * sun) * wet;
+      return (tones[cell] = light * (0.56 + 0.57 * sun) * wet);
     };
     const corners = (f, i, j) => [
       f(i, j),

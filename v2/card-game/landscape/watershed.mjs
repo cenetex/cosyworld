@@ -9,8 +9,8 @@ import {
 } from "./valley.mjs";
 
 const palette = {
-  woodland: [0.34, 0.51, 0.21],
-  meadow: [0.64, 0.77, 0.27],
+  woodland: [0.28, 0.51, 0.29],
+  meadow: [0.61, 0.73, 0.31],
   tarn: [0.37, 0.62, 0.46],
   ruin: [0.38, 0.53, 0.31],
   tundra: [0.68, 0.45, 0.28],
@@ -32,7 +32,8 @@ function climate(layer) {
         nearest = d;
         biome = site.biome;
       }
-      const w = 1 / (14 + d) ** 2.5;
+      const span = 14 + d;
+      const w = 1 / (span * span * Math.sqrt(span));
       weight += w;
       for (let k = 0; k < 3; k++) color[k] += palette[site.biome][k] * w;
     }
@@ -111,14 +112,17 @@ export function watershed(seed) {
     for (const h of homes) {
       const v = z - h.z,
         reach = h.cottage ? 4.5 : 3.3;
-      d = Math.min(d, Math.hypot(x - h.x, Math.max(-v, v - reach, 0)));
+      d = Math.min(d, (x - h.x) ** 2 + Math.max(-v, v - reach, 0) ** 2);
     }
-    return d;
+    return Math.sqrt(d);
   }
   function lotDistance(x, z) {
     let d = Infinity;
     for (const h of homes)
-      d = Math.min(d, Math.hypot(x - h.x, z - h.z) - 3.3 * h.size);
+      d = Math.min(
+        d,
+        Math.sqrt((x - h.x) ** 2 + (z - h.z) ** 2) - 3.3 * h.size,
+      );
     return d;
   }
   function elevation(x, z) {
@@ -132,8 +136,14 @@ export function watershed(seed) {
       amplitude *
       (0.8 * hills * hills + 0.22 * rough) *
       smoothStep(Math.min(road - 2, lot) / 3.2);
-    const safeRise = 0.46 + amplitude * smoothStep((clearance(x, z) - 1.9) / 2);
-    const ground = grade(z) + Math.min(rise, safeRise);
+    const ground =
+      grade(z) +
+      (rise <= 0.46
+        ? rise
+        : Math.min(
+            rise,
+            0.46 + amplitude * smoothStep((clearance(x, z) - 1.9) / 2),
+          ));
     const shore = bank(x, z);
     return Math.min(ground, shore * (0.94 + 0.42 * rough));
   }
@@ -147,14 +157,16 @@ export function watershed(seed) {
     const verge = noise(ruts, x / 2, z / 2);
     const trail = Math.min(trailDistance(x, z), doorDistance(x, z) * 1.5);
     const path = smoothStep((1.35 + 0.62 * (verge - 0.5) - trail) / 0.82);
-    const gravel = biome === "alpine" ? [0.66, 0.72, 0.79] : [0.81, 0.65, 0.43];
+    const gravel = biome === "alpine" ? [0.66, 0.72, 0.79] : [0.78, 0.59, 0.4];
+    const rut =
+      1 - 0.17 * smoothStep(1 - 3.2 * Math.abs(trail - 0.47 - 0.25 * verge));
     const wet = smoothStep((0.32 - y) / 0.29);
     const stone = [0.61, 0.6, 0.47];
     const light =
       (0.74 + grain * 0.31 + verge * 0.18) *
       (1 - 0.25 * smoothStep((1 - lotDistance(x, z)) / 2));
     return color.map(
-      (c, k) => mix(mix(c, gravel[k], path), stone[k], wet) * light,
+      (c, k) => mix(mix(c, gravel[k] * rut, path), stone[k], wet) * light,
     );
   }
   return {
