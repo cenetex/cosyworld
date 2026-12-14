@@ -51,6 +51,7 @@ export {
   placeDesireOf,
   placeLevelOf,
 } from "./world/ecosystem.mjs";
+export { itemRoleKey, placeRoleKey } from "./world/desire-ranker.mjs";
 export { pondLampLoanOpen } from "./pond-lamp-loan.mjs";
 export { alwaysDaylit, mistLightVisible, nightTrailDarkness, placeLightSource, unlitPath } from "./world/trail-light.mjs";
 export { lampLockedWays } from "./world/legal-actions.mjs";
