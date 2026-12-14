@@ -6,10 +6,17 @@ function dot(axis, x, y, z) {
   return axis[0] * x + axis[1] * y + axis[2] * z;
 }
 
-export function portraitView(skin, turn) {
-  const x = -Math.sin(turn),
-    z = Math.cos(turn);
-  const along = (k) => skin[k] * x + skin[k + 1] * 0.058 + skin[k + 2] * z;
+export function portraitView(skin, turn, [rx, ry, inverseDepth] = [0, -0.058, 0]) {
+  // Invert the stage turn, then measure the camera ray at the posed head, not the feet.
+  const sin = Math.sin(turn), cos = Math.cos(turn);
+  const head = (k) => {
+    const i = 7 * 16 + k;
+    return skin[i + 12] - .0790465 * skin[i] + 1.6398259 * skin[i + 4] + .0022925 * skin[i + 8];
+  };
+  const x = -sin - rx * cos - inverseDepth * head(0),
+    y = -ry - inverseDepth * head(1),
+    z = cos - rx * sin - inverseDepth * head(2);
+  const along = (k) => skin[k] * x + skin[k + 1] * y + skin[k + 2] * z;
   const a = along(7 * 16),
     b = along(7 * 16 + 4),
     c = along(7 * 16 + 8);

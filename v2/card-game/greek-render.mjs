@@ -133,12 +133,9 @@ function createCast(stage, reduced) {
           walk: moving ? slot.time : null,
           motion: !reduced.matches,
           facing: actor.facing,
-          pitch:
-            slot.state.mood === "happy"
-              ? -0.15
-              : slot.state.mood === "sad"
-                ? 0.25
-                : 0,
+          // A positive pitch lifts the chin. Leave seated actors looking up at the speaker.
+          pitch: (slot.state.mood === "happy" ? 0.08 : slot.state.mood === "sad" ? -0.15 : 0)
+            - (actor.id === "ada" ? 0 : 0.11),
           prop,
           lit,
           lamp,

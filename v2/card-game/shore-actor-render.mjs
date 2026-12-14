@@ -359,7 +359,7 @@ export async function createPortrait(gl, id, bytes) {
       }
       if (!transfer && figure.dataset.offering) lamp = false;
     }
-    const grip = model.pose(time, name, prior, mix, acting, reach);
+    const grip = model.pose(time, name, prior, mix, acting, reach, { turn, ray: route?.ray });
     const c = Math.cos(turn),
       s = Math.sin(turn);
     const ratio = route ? 1 : gl.drawingBufferWidth / gl.drawingBufferHeight;

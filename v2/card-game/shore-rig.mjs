@@ -1,4 +1,5 @@
 import { bendJoint } from "./shore-combat.mjs";
+import { portraitEnd, portraitView, shapePortrait } from "./black-pond/face-view.mjs";
 import { portraitInk } from "./black-pond/portrait-ink.mjs";
 
 const attributes = ["POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0", "TEXCOORD_0"];
@@ -150,7 +151,8 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const rootScale = scale === 1 ? null : transform(identity, zero, [scale, scale, scale]);
   const mesh = nodes.findIndex(node => node.mesh === 0);
   const world = nodes.map(() => new Float32Array(16));
-  const morphs = [];
+  const morphs = [], portrait = {};
+  let lastWeights, lastView;
   const buffers = [];
   function allocate() {
     const buffer = gl.createBuffer();
@@ -158,7 +160,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     return buffer;
   }
 
-  function animateBuffer(gpu, index, name, targets) {
+  function animateBuffer(gpu, index, name, targets, painted) {
     const base = floats(index);
     const deltas = targets.flatMap((target, key) => {
       const sparse = accessors[target[name]]?.sparse;
@@ -169,12 +171,16 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       const delta = new Float32Array(buffer, offset(values), count * 3);
       return delta.some(value => value !== 0) ? [{ ids, delta, key }] : [];
     });
-    for (const group of [deltas.slice(0, -1), deltas.slice(-1)]) {
+    const grip = targets.length - 1;
+    for (const hand of [false, true]) {
+      const group = deltas.filter(t => (t.key === grip) === hand);
       if (!group.length) continue;
-      const lo = 3 * Math.min(...group.map(t => t.ids[0]));
-      const hi = 3 * (1 + Math.max(...group.map(t => t.ids.at(-1))));
+      const face = painted && !hand;
+      const lo = face ? 0 : 3 * Math.min(...group.map(t => t.ids[0]));
+      const hi = face ? 3 * portraitEnd : 3 * (1 + Math.max(...group.map(t => t.ids.at(-1))));
       const rest = base.subarray(lo, hi), points = new Float32Array(rest.length);
-      morphs.push(weights => {
+      if (face) portrait[name] = points;
+      function blendRegion(weights) {
         points.set(rest);
         for (const { ids, delta, key } of group) {
           const w = weights[key];
@@ -184,10 +190,29 @@ export async function shoreRig(gl, buffer, visitPart, height) {
             for (let j = 0; j < 3; j++) points[k+j] += w * delta[3*i+j];
           }
         }
+      }
+      function upload() {
         gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
         gl.bufferSubData(gl.ARRAY_BUFFER, lo * 4, points);
-      });
+      }
+      morphs.push({ hand, blendRegion, upload });
     }
+  }
+
+  function morph(weights, camera) {
+    const view = camera && portrait.POSITION && portraitView(skin, camera.turn, camera.ray);
+    const grip = weights.length - 1;
+    const sameHand = lastWeights && lastWeights[grip] === weights[grip];
+    const sameFace = lastWeights && view?.yaw === lastView?.yaw && view?.pitch === lastView?.pitch &&
+      weights.every((w, i) => i === grip || w === lastWeights[i]);
+    for (const region of morphs)
+      if (!(region.hand ? sameHand : sameFace)) region.blendRegion(weights);
+    if (view && !sameFace)
+      shapePortrait(portrait.POSITION, portrait.NORMAL, view, meshes[0].extras.appearance?.face);
+    for (const region of morphs)
+      if (!(region.hand ? sameHand : sameFace)) region.upload();
+    lastWeights = weights;
+    lastView = view;
   }
 
   const parts = meshes[0].primitives.map(part => {
@@ -218,7 +243,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       gl.bufferData(gl.ARRAY_BUFFER, bytes(acc), morph ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
       gl.enableVertexAttribArray(location);
       gl.vertexAttribPointer(location, +acc.type.at(-1), acc.componentType, !!acc.normalized, 0, 0);
-      if (morph) animateBuffer(gpu, index, name, part.targets);
+      if (morph) animateBuffer(gpu, index, name, part.targets, !!fibers);
     });
     const indices = accessors[part.indices];
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, allocate());
@@ -261,17 +286,13 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     return m;
   }
 
-  function pose(seconds, name = "Idle", prior = null, mix = 1, combat, reach) {
+  function pose(seconds, name = "Idle", prior = null, mix = 1, combat, reach, camera) {
     if (!joints.length) return null;
     const current = sample(name, seconds);
     const previous = prior && mix < 1 ? sample(prior.name, prior.time) : null;
     function value(i, path, fallback) {
       const v = current(i, path, fallback);
       return previous ? blend(previous(i, path, fallback), v, mix, path === "rotation") : v;
-    }
-    if (morphs.length) {
-      const weights = value(mesh, "weights", meshes[0].weights);
-      for (const morph of morphs) morph(weights);
     }
     function visit(i, parent) {
       const local = transform(value(i, "rotation", identity), value(i, "translation", zero),
@@ -294,6 +315,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     arm(left, reach, socket, 1);
     arm(right, reach?.receive, palm, -1);
     joints.forEach((id, i) => product(world[id], bind.subarray(i*16, i*16+16), skin, i*16));
+    if (morphs.length) morph(value(mesh, "weights", meshes[0].weights), camera);
     const held = socket();
     if (reach?.inRight && right[2] >= 0) held.set(position(palm()), 12);
     return held;

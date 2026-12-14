@@ -106,3 +106,32 @@ it("grounds Ismene's packed walk and keeps the shared Lamp at her hand", async (
   expect(gl.drawElements).toHaveBeenCalledTimes(2);
   rig.dispose();
 });
+
+it("refits only the painted face when the camera crosses a stationary actor", async () => {
+  const load = greekModels(path =>
+    new Response(readFileSync(new URL("../v2/card-game/" + path, import.meta.url))));
+  const uploads = [];
+  const gl = new Proxy({
+    bufferSubData: (_, offset, values) => uploads.push({ offset, points: values.slice() }),
+  }, { get: (obj, key) => obj[key] ?? (() => {}) });
+  const model = await shoreRig(gl, await load("greek-ismene"), null, 1.7);
+  const face = (x) => {
+    uploads.length = 0;
+    const hand = model.pose(.45, "Idle", null, 1, null, null, { turn: .51, ray: [x, -.54, .36] });
+    return { hand, writes: uploads.slice() };
+  };
+  const first = face(.25);
+  expect(face(.25).writes).toHaveLength(0);
+  const profile = face(-.25);
+  expect(profile.hand).toEqual(first.hand);
+  expect(profile.writes).toHaveLength(2);
+  const restored = face(.25);
+  for (const [i, { offset, points }] of profile.writes.entries()) {
+    expect(offset).toBe(0);
+    expect(points).toHaveLength(4491 * 3);
+    expect(points.every(Number.isFinite)).toBe(true);
+    expect(restored.writes[i].points.every((v, k) => v === first.writes[i].points[k])).toBe(true);
+    expect(points.some((v, k) => Math.abs(v - restored.writes[i].points[k]) > .001)).toBe(true);
+  }
+  model.dispose();
+});
