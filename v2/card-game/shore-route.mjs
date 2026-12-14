@@ -9,10 +9,14 @@ export const playable = id => playableIds.has(id);
 const fateIds = new Set(cast.fates.map(a => a.id));
 export const companyRig = id => id.startsWith("greek-") || fateIds.has(id) || !!modelFamily(id) || voidSeed(id) != null;
 
+export function pondRig(id) {
+  if (playable(id) || id === "keeper") return id;
+  return id === "moth" ? "pip" : null;
+}
+
 export function sceneRig(id, company) {
-  if (playable(id) || id === "keeper" || id === "boardyai") return id;
-  if (id === "moth") return "pip";
-  return company && companyRig(id) ? id : null;
+  const visitor = company || id === "boardyai";
+  return pondRig(id) ?? (visitor && companyRig(id) ? id : null);
 }
 
 const mix = (a, b, t) => a + (b - a) * t;

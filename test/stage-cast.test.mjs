@@ -6,7 +6,7 @@ import { createWorld } from "../v2/card-game/world.mjs";
 import { portrait } from "../v2/card-game/scene.mjs";
 import { greekCast } from "../v2/card-game/greek-models.mjs";
 import { voidSeed } from "../v2/card-game/void-models.mjs";
-import { sceneRig } from "../v2/card-game/shore-route.mjs";
+import { pondRig, sceneRig } from "../v2/card-game/shore-route.mjs";
 import { modelFamily, stageFiles, stageRecipe } from "../v2/card-game/stage-cast.mjs";
 import { sculpted, sculpture } from "../v2/card-game/black-pond/ink/stage-figures.mjs";
 import { stageRole, storyPortrait } from "../v2/card-game/greek-stage.mjs";
@@ -27,10 +27,15 @@ it("assigns each named role exactly one base model and publishes its assets", ()
     expect(existsSync(new URL("../v2/card-game/" + file, import.meta.url)), file).toBe(true);
   }
   for (const id of ids) {
-    const options = [sceneRig(id, false), greekCast[id], voidSeed(id) != null, modelFamily(id), sculpted(id)];
+    const options = [pondRig(id), greekCast[id], voidSeed(id) != null, modelFamily(id), sculpted(id)];
     expect(options.filter(Boolean), id).toHaveLength(1);
     if (modelFamily(id)) expect(stageRecipe(id).id).toBe(id);
   }
+});
+it("uses Boardy’s single visitor model at the station and in the Parlour", () => {
+  expect(pondRig("boardyai")).toBeNull();
+  expect(modelFamily("boardyai")).toBe("Visitors");
+  for (const company of [false, true]) expect(sceneRig("boardyai", company)).toBe("boardyai");
 });
 it("can put every default role to sleep, including the gate guard", () => {
   const world = baseWorld();
