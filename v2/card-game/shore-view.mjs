@@ -362,10 +362,12 @@ export function createShoreView({
     const rect = stage.getBoundingClientRect();
     const { width, height } = rect;
     if (!width || !height) return;
-    const pixels = !weak && state.id === "greek-harbor" ? 1750000 : 1250000;
-    const density =
-      scale *
-      Math.min(devicePixelRatio, 1.5, Math.sqrt(pixels / (width * height)));
+    // Resolve fine linework above CSS resolution while the harbor is keeping
+    // pace. Release the extra samples with the existing adaptive quality steps.
+    const boost = !weak && state.id === "greek-harbor" ? 2 * scale - 1 : 0;
+    const pixels = 1250000 + 1950000 * boost;
+    const ratio = Math.max(devicePixelRatio, 1.43 * boost);
+    const density = scale * Math.min(ratio, 1.5, Math.sqrt(pixels / (width * height)));
     const w = Math.round(width * density),
       h = Math.round(height * density);
     if (canvas.width !== w || canvas.height !== h) {
