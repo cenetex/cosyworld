@@ -1,9 +1,20 @@
 import { describe, expect, it, vi } from "vitest";
-import { shoreResolution } from "../v2/card-game/shore-view.mjs";
+import { shoreDensity, shoreResolution } from "../v2/card-game/shore-view.mjs";
 
 vi.mock("../v2/card-game/depth-parallax-view.mjs", () => ({ renderDepth() {} }));
 
 describe("Shore rendering resolution", () => {
+  it("supersamples fine linework until the quality steps release the extra pixels", () => {
+    const desktop = (scale, boost) => shoreDensity(1672, 941, 1, scale, boost);
+    const full = desktop(1, true);
+    expect(full).toBeGreaterThan(1.4);
+    expect(full * full * 1672 * 941).toBeLessThanOrEqual(3200001);
+    expect(desktop(.8, true)).toBeLessThan(full);
+    expect(desktop(.5, true)).toBe(desktop(.5, false));
+    expect(desktop(1, false)).toBeCloseTo(Math.sqrt(1250000 / (1672 * 941)));
+    expect(shoreDensity(390, 844, 3, .62, false)).toBe(.62 * 1.5);
+  });
+
   it("restores detail one step at a time after a slowdown", () => {
     const sample = shoreResolution(false);
     const frames = (count, ms, walking = false) => {

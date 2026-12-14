@@ -91,7 +91,7 @@ out vec4 pixel;
 const vec3 amber=${amber};
 const vec3 honey=amber;
 const int quality=2;
-uniform bool human;
+uniform bool human, harbor;
 in vec4 fibers;
 float spot(vec2 v){return exp(-dot(v,v));}
 ${paintFragment}
@@ -104,6 +104,28 @@ vec3 spill(vec4 location,vec3 N,vec3 albedo,float rim){
   return amber*location.w*(albedo*(.12+.61*smoothstep(-.24,1.,face))+
            rim*.14*smoothstep(-.52,.4,face))/(.54+d2);
 }
+vec3 quayPaint(vec3 c,vec3 dye,vec3 N,float rim){
+  if(panel==2 || panel==3) return c;
+  vec2 grain=dryBrush();
+  float dry=grain.x*.074+grain.y*.133;
+  float key=smoothstep(-.6,.87,dot(N,normalize(vec3(-.56,.72,.54)))+dry);
+  float linen=smoothstep(.58,.86,dye.g)*smoothstep(.5,.77,dye.b);
+  float skin=(panel==1 || panel==4) ? 1. :
+    (part==0 && fibers.w==0. ? smoothstep(.12,.29,dye.r-dye.b)*(1.-linen) : 0.);
+  float blue=smoothstep(.04,.21,dye.b-dye.r);
+  vec3 light=mix(vec3(.39,.41,.64),vec3(1.,.94,.84),key);
+  vec3 wash=dye*light;
+  float blend=fibers.w>0. ? .18 : mix(.45+.21*linen,.39,skin);
+  c=mix(c,wash,blend);
+  c*=mix(vec3(.92,.93,.98),vec3(1.02,1.,.95),skin);
+  c+=vec3(.036,.035,.078)*(1.-key);
+  c+=vec3(-.038,.054,.082)*blue;
+  float edge=(1.-smoothstep(.08,.47,abs(N.z)))*smoothstep(-.2,.82,-N.x);
+  c+=vec3(.69,.373,.109)*edge*(.83+dry);
+  c+=vec3(.19,.17,.36)*rim*max(N.x,0.);
+  return c+dry*(.4+.7*c);
+}
+
 float sole(vec2 world,vec3 foot) {
   vec2 contact = (vec2(foot.x,0.)+ray.xy*foot.z)/max(.42,1.-ray.z*foot.z);
   return glow((world-contact)/vec2(.123,.029+abs(ray.y)*.076))*exp(-14.*foot.y);
@@ -141,19 +163,24 @@ void main(){
     face+=amber*warm*albedo*(.14+.59*smoothstep(-.34,1.,facing));
     rgb=mix(rgb,face,portrait*skin);
   }
-  rgb+=rim*(vec3(.19,.28,.40)*max(0.,-N.x)+vec3(.48,.27,.13)*max(0.,N.x))
-       *(.55+.47*max(0.,N.y));
-  rgb+=vec3(.072,.13,.19)*rim*max(0.,sun+.28);
+  bool quay=harbor && human && !isLamp;
+  if(quay) rgb=quayPaint(rgb,albedo,N,rim);
+  else {
+    rgb+=rim*(vec3(.19,.28,.40)*max(0.,-N.x)+vec3(.48,.27,.13)*max(0.,N.x))
+         *(.55+.47*max(0.,N.y));
+    rgb+=vec3(.072,.13,.19)*rim*max(0.,sun+.28);
+  }
   rgb+=edgeLight.rgb*edgeLight.w*rim*.61;
   if(part==1||isLamp) rgb+=amber*(.081+pow(max(0.,N.y),5.)*.42);
   if(isLamp&&base.r>.88) rgb=mix(vec3(.16,.19,.23),albedo*1.32,lit);
   if(presence>=0.){
     float skyEdge=max(0.,dot(moonlight,N));
-    rgb*=mix(vec3(.97,.97,1.02),vec3(.87,.92,1.06),night);
-    rgb+=vec3(.33,.57,.88)*skyEdge*(.29*rim+.145*albedo);
-    rgb+=spill(source,N,albedo,rim)+spill(fillLamp,N,albedo,rim);
+    rgb*=mix(vec3(.97,.97,1.02),quay ? vec3(.94,.94,1.) : vec3(.87,.92,1.06),night);
+    rgb+=vec3(.33,.57,.88)*skyEdge*(.29*rim+.145*albedo)*(quay ? .55 : 1.);
+    vec3 warmSpill=spill(source,N,albedo,rim)+spill(fillLamp,N,albedo,rim);
+    rgb+=warmSpill*(quay ? .61 : 1.);
     if(lit==0. && carried.w>0.) rgb+=spill(carried,N,albedo,rim);
-    rgb+=vec3(.094,.152,.214)*max(0.,-N.y)*albedo;
+    rgb+=vec3(.094,.152,.214)*max(0.,-N.y)*albedo*(quay ? .40 : 1.);
     rgb*=.69+.31*smoothstep(.0,.25,p.y);
   }
   rgb+=lit*amber*glow(light/.079)*.24*step(p.z,wick.z+.14);
@@ -204,7 +231,7 @@ function uniforms(gl) {
       "night",
       "isLamp",
       "brushMap",
-      "human",
+      "human", "harbor",
       "dusk",
     ].map((name) => [name, gl.getUniformLocation(program, name)]),
   );
@@ -307,10 +334,12 @@ export async function createPortrait(gl, id, bytes) {
       facing,
       preview,
       framing = 0.88,
+      place,
       now,
     },
     figure,
   ) {
+    const harbor = place === "greek-harbor";
     const palette = getPalette?.() ?? castPalette(Number(!!night));
     const route = placement.get(figure);
     if (figure && (!route || route.presence === 0)) return null;
@@ -437,6 +466,7 @@ export async function createPortrait(gl, id, bytes) {
     }
     function prepare(mirror) {
       gl.useProgram(u.program);
+      gl.uniform1i(u.harbor, harbor);
       gl.activeTexture(gl.TEXTURE3);
       gl.bindSampler(3, null);
       gl.bindTexture(gl.TEXTURE_2D, u.tile);
@@ -487,7 +517,7 @@ export async function createPortrait(gl, id, bytes) {
     render.strokes = () => {
       const h = gl.drawingBufferHeight;
       const size = route ? h * route.projection[1] * rayZ : scale * h;
-      const style = { weight: 1.15, glow: palette.glow, perspective: !!route, here: true };
+      const style = { weight: 1.15, glow: palette.glow, perspective: !!route, here: true, harbor };
       prepare(false);
       ink.capture(u.part);
       ink.draw(style, size, h);

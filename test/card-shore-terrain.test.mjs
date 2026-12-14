@@ -3,6 +3,7 @@ import { buildTerrain, rgb } from "../v2/card-game/shore-terrain.mjs";
 import * as theban from "../v2/card-game/shore-materials.mjs";
 
 import {
+  sceneLights,
   sceneLink,
   sceneRegistry,
   scenes,
@@ -29,6 +30,38 @@ const world = {
 };
 
 describe("Registered 3D places", () => {
+  it("lights the mooring after dark without evicting the inland lanterns or rebuilding the coast", () => {
+    const style = night => coast.describe({ id: harbor, world, night }, known);
+    const day = style(false);
+    const night = style(true);
+    const key = JSON.stringify(night);
+    const quay = coast.camera(scenes.get(harbor), 1672, 941, shoreFloor(941));
+    const court = coast.camera(scenes.get("greek-courtyard"), 1672, 941, shoreFloor(941));
+    const light = sceneLights(night, quay, 0);
+    expect(light).toHaveLength(8);
+    expect(light.at(-1).slice(0, 3)).toEqual(night.quayLamp);
+    expect(sceneLights(night, quay, 0)).toEqual(light);
+    expect(sceneLights(night, quay, .4).at(-1)[3]).not.toBe(light.at(-1)[3]);
+    expect(sceneLights(night, court, .4)).toBe(night.lights);
+    expect(sceneLights(day, quay, 0)).toEqual([]);
+    expect(JSON.stringify(night)).toEqual(key);
+  });
+  it("centers the harbor cast under one moon on a wide phone", async () => {
+    const floor = shoreFloor(390);
+    const camera = coast.camera(scenes.get(harbor), 844, 390, floor);
+    const first = coast.mark("vale", 0, 0);
+    const last = { ...first, x: first.x + 3 * 1.29, z: first.z - .16 };
+    const screen = point => projectFoot(point, camera, 844, 390, floor).left;
+    expect(Math.abs(screen(first) + screen(last) - 844)).toBeLessThan(10);
+    const night = coast.describe({ id: harbor, world, night: true }, known);
+    const batches = buildTerrain(await coast.load(), night);
+    const sky = batches.find(batch => batch.material === "skyline").vertices;
+    let moons = 0;
+    for (let i = 3; i < sky.length; i += 6 * 9) {
+      if ((sky[i] - .85) * (sky[i + 9] - .85) < 0) moons++;
+    }
+    expect(moons).toBe(1);
+  });
   it("reserves only rigs the shared stage can draw", () => {
     for (const company of [true, false]) {
       for (const { id } of cast.avatars) expect(sceneRig(id, company)).toBe(id);

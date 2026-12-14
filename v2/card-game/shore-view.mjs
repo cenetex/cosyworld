@@ -22,7 +22,7 @@ import { imageUrl } from "./images.mjs";
 import { cardActions } from "./cards.mjs";
 
 import { buildTerrain } from "./shore-terrain.mjs";
-import { sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
+import { sceneLights, sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
 import { cameraMove, cardCamera, followCamera } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
 import { advanceCompany, companyCast, meeting } from "./shore-company.mjs";
@@ -47,6 +47,13 @@ export function shoreResolution(weak) {
     }
     return levels[level];
   };
+}
+
+export function shoreDensity(width, height, ratio, scale, supersample) {
+  const boost = supersample ? 2 * scale - 1 : 0;
+  const pixels = 1250000 + 1950000 * boost;
+  const target = Math.max(ratio, 1.43 * boost);
+  return scale * Math.min(target, 1.5, Math.sqrt(pixels / (width * height)));
 }
 
 function initialChoice() {
@@ -288,7 +295,8 @@ export function createShoreView({
         const pose = actor && placement.get(actor.figure);
         if (!pose?.point) return;
         const p = pose.home ?? pose.point;
-        return { ...p, y: p.y + pose.metres };
+        const seated = frame.kind === "face" && state.site.id === "greek-harbor" && actor.rest === "Sleep";
+        return { ...p, y: p.y + pose.metres * (seated ? .48 : 1) };
       };
       const a = head(frame.subject), b = head(frame.partner);
       const pending = (frame.subject && !a) || (frame.partner && !b);
@@ -362,9 +370,8 @@ export function createShoreView({
     const rect = stage.getBoundingClientRect();
     const { width, height } = rect;
     if (!width || !height) return;
-    const density =
-      scale *
-      Math.min(devicePixelRatio, 1.5, Math.sqrt(1250000 / (width * height)));
+    const density = shoreDensity(width, height, devicePixelRatio, scale,
+      !weak && state.id === "greek-harbor");
     const w = Math.round(width * density),
       h = Math.round(height * density);
     if (canvas.width !== w || canvas.height !== h) {
@@ -459,7 +466,8 @@ export function createShoreView({
     }
     try {
       const palette = getPalette();
-      models?.step(now, { lights: style.lights, shadows });
+      const lights = sceneLights(style, camera, time);
+      models?.step(now, { lights, shadows });
       castLights(shadows, state, !state.company && stage.hasAttribute("data-combat"), crowd);
       data.set([
         w,
@@ -479,7 +487,7 @@ export function createShoreView({
       data.set(style.air ?? palette.air, 60);
       data.set(region.pack === "hub" ? [1, 1, 1] : palette.shade, 132);
       data[135] = Number(state.company && state.night);
-      style.lights.forEach((l, i) => data.set(l, 64 + 4 * i));
+      lights.forEach((l, i) => data.set(l, 64 + 4 * i));
       if (!gpu._frame(w, h, data[3], +!!data[59])) return fail();
       if (!stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'))
         gpu.ink(w, h, input.trailDarkness);

@@ -151,6 +151,7 @@ const coast = {
     camera[2] = point.z + wide;
     const pixel = foot.pixels * depth / wide;
     camera[0] = Math.max(camera[0], point.x + 3 * span - .347 * w / pixel);
+    if (shot.leg === 0) camera[0] = Math.min(camera[0], point.x + 1.96);
     return camera;
   },
   mark(id, leg, u, close) {
@@ -173,6 +174,7 @@ const coast = {
     };
     return {
       docked,
+      quayLamp: [0.685, 0.815, 6.51],
       cityOpen: gate("greek-gate"),
       seventhOpen: gate("greek-seven-gates"),
       night,
@@ -190,6 +192,13 @@ const coast = {
     };
   },
 };
+
+export function sceneLights(style, camera, time) {
+  const { lights, quayLamp } = style;
+  if (!quayLamp || !style.night || camera[2] < -5) return lights;
+  const flame = 1.16 + 0.045 * Math.sin(3.1 * time) + 0.03 * Math.sin(7.3 * time);
+  return [...lights.slice(0, 7), [...quayLamp, flame]];
+}
 
 const valley = {
   id: "wilderness-valley",
