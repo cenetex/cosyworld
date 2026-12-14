@@ -59,6 +59,29 @@ describe("portable lamp pool", () => {
     });
     expect(portableLampPool(shown)).toMatchObject({ x: 51.25, y: 30 });
   });
+  it("follows the floor wick through a cropped painting and releases it on pickup", () => {
+    const shown = stage();
+    const lamp = shown.querySelectorAll()[0];
+    const query = shown.querySelector;
+    const canvas = {
+      dataset: { inkWick: "0.2,0.7" },
+      getBoundingClientRect: () => rect(30, 40, 300, 100),
+    };
+    shown.querySelectorAll = () => [lamp];
+    shown.querySelector = s => s.includes("data-ink-wick") ? canvas : query(s);
+    lamp.dataset.inkFloor = "";
+    expect(portableLampPool(shown)).toMatchObject({ x: 20, y: 45 });
+    canvas.dataset.inkWick = "0.6,0.5";
+    expect(portableLampPool(shown)).toMatchObject({ x: 50, y: 35 });
+    lamp.dataset.covered = "true";
+    expect(portableLampPool(shown)).toBeNull();
+    lamp.dataset.covered = "false";
+    delete lamp.dataset.inkFloor;
+    expect(portableLampPool(shown)).toMatchObject({ x: 50, y: 50 });
+    lamp.dataset.inkFloor = "";
+    canvas.getBoundingClientRect = () => rect(0, 0, 0, 0);
+    expect(portableLampPool(shown)).toMatchObject({ x: 50, y: 50 });
+  });
   it.each([
     { lit: "false" },
     { covered: "true" },

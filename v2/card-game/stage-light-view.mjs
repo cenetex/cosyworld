@@ -74,9 +74,20 @@ export function portableLampPool(stage) {
   const art = stage.querySelector(".stage-figures")?.getBoundingClientRect();
   const box = lamp?.getBoundingClientRect();
   if (!art?.width || !art.height || !box?.width || !box.height) return null;
+  let x = box.left + box.width / 2;
+  let y = box.top + box.height / 2;
+  if (lamp.dataset.inkFloor !== undefined) {
+    const canvas = stage.querySelector(":scope > canvas[data-ink-place][data-ink-wick]");
+    const frame = canvas?.getBoundingClientRect();
+    if (frame?.width && frame.height) {
+      const [u, v] = canvas.dataset.inkWick.split(",").map(Number);
+      x = frame.left + u * frame.width;
+      y = frame.top + v * frame.height;
+    }
+  }
   return {
-    x: (100 * (box.left + box.width / 2 - art.left)) / art.width,
-    y: (100 * (box.top + box.height / 2 - art.top)) / art.height,
+    x: (100 * (x - art.left)) / art.width,
+    y: (100 * (y - art.top)) / art.height,
     r: 0.38,
     tint: "lamp",
     on: true,
@@ -114,19 +125,22 @@ export function renderStageLight(
     state.resize.observe(stage);
     const figures = stage.querySelector(".stage-figures");
     if (figures) state.resize.observe(figures);
+    const syncPool = () => {
+      const props = propPools(stage, state.options);
+      const hidden = stage.hasAttribute("data-blind") || stage.dataset.placeCovered === "true";
+      lightCast(stage, hidden ? null : props[0] || state.keyLight);
+      const geometry = JSON.stringify(props);
+      if (geometry !== state.geometry && state.light)
+        // Move only the pool. Do not cut an in-flight time-of-day ease.
+        apply(stage, { ...state.light });
+    };
     // Hand/dialogue height and figure visibility can change without resizing
     // the stage. Watch layout changes, never run a permanent polling loop.
     const followLayout = () => {
       if (state.layoutFrame || !(state.options?.lamp || state.keyLight)) return;
       state.layoutFrame = requestAnimationFrame(() => {
         state.layoutFrame = 0;
-        const props = propPools(stage, state.options);
-        const hidden = stage.hasAttribute("data-blind") || stage.dataset.placeCovered === "true";
-        lightCast(stage, hidden ? null : props[0] || state.keyLight);
-        const geometry = JSON.stringify(props);
-        if (geometry !== state.geometry && state.light)
-          // Move only the pool. Do not cut an in-flight time-of-day ease.
-          apply(stage, { ...state.light });
+        syncPool();
         // CSS/WAAPI transforms do not mutate attributes on every frame.
         // Follow finite stage motions only; idle and repeating effects stop.
         if (
@@ -144,7 +158,11 @@ export function renderStageLight(
     };
     state.followLayout = followLayout;
     stage.addEventListener?.("load", followLayout, true);
-    state.layout = new MutationObserver(followLayout);
+    state.layout = new MutationObserver((changes) => {
+      if (state.options?.lamp && changes?.some(c => c.attributeName === "data-ink-wick"))
+        syncPool();
+      else followLayout();
+    });
     state.layout.observe(stage, {
       subtree: true,
       childList: true,
@@ -154,6 +172,8 @@ export function renderStageLight(
         "class",
         "aria-hidden",
         "data-lit",
+        "data-ink-floor",
+        "data-ink-wick",
         "data-covered",
         "data-combat-art",
         "data-pose",
