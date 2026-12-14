@@ -49,28 +49,40 @@ function ends(site, style, walk) {
     from.side = r.sign;
     to.side = -r.sign;
   }
+  if (r.link?.wing) {
+    from.side = to.side = r.link.wing;
+    from.edge = to.edge = r.link.ends[0][0];
+  }
   if (r.link?.form === "mirror") (r.a.id === "pond" ? from : to).side = 0;
-  if (r.link?.form === "garden") {
-    const id = "ruby-high-courtyard", { center, y, z } = r.link;
-    return [from, to, {
+  const cells = [from, to];
+  if (r.link?.overlook && r.link.campus) {
+    const id = "ruby-high-courtyard", [x, y, z] = r.link.garden;
+    cells.push({
       site: { id, region: { streamed: true } },
       style: { id, seed: style.seed, night: style.night, garden: true },
       preview: true,
-      offset: [center, y - .65, z],
-    }];
+      offset: [x, y - .65, z],
+    });
+    if (r.link.form === "stair") cells.push({
+      site: { id, region: { streamed: true } },
+      style: { id, seed: style.seed, night: style.night },
+      preview: true, facade: true,
+      offset: [x, y - .65, z - 5.8],
+    });
   }
   if (r.link?.overlook) {
     const { overlook: id, below } = r.link;
     const left = r.sign > 0 ? from : to;
-    return [from, to, {
+    cells.push({
       site: { id, region: { streamed: true } },
-      style: { id, seed: style.seed, night: style.night },
+      style: { id, seed: style.seed, night: style.night, exitSide: r.link.form === "stair" ? -1 : 0 },
       preview: true,
       facade: true,
+      underLibrary: r.link.form === "stair",
       offset: below.map((n, i) => n + left.offset[i]),
-    }];
+    });
   }
-  return [from, to];
+  return cells;
 }
 
 function translate(data, stride, cell) {
@@ -93,6 +105,7 @@ function translate(data, stride, cell) {
         const back = cell.site.id === "ruby-high-courtyard" ? -6.97 : cell.site.id === "ruby-high-greenhouse" ? -4.56 : -3.39;
         if (data[j + 1] <= .66) data[j + 2] = Math.max(back, data[j + 2]);
       }
+      if (cell.underLibrary) data[j + 1] = Math.min(5.53, data[j + 1]);
       if (cell.facade) {
         data[j] = Math.max(-5.14, Math.min(5.14, data[j]));
         data[j + 2] = Math.min(3.7, data[j + 2]);

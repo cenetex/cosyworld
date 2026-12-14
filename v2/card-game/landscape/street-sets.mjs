@@ -170,82 +170,154 @@ function transmitter({ cylinder, box, beam }, { center: x, y, z }) {
   }
 }
 
-function school({ beam, box, quad, cylinder, rock }, link, night) {
-  const { center: x, y, z, form, ends } = link;
-  const point = (u, h, d) => [x + u, y + h, z + d];
-  const [l, , back] = ends[0];
-  function arch(u, v, d, radius) {
-    const arc = (i, r) => [u + r * Math.cos(i * Math.PI / 18), v + r * Math.sin(i * Math.PI / 18), d];
-    for (let i = 0; i < 18; i++) {
-      const outer = radius + (i === 8 || i === 9 ? .27 : .21);
-      quad(i % 2 ? "#f0c290" : stone, [arc(i, radius), arc(i + 1, radius), arc(i + 1, outer), arc(i, outer)]);
-      beam(brick, arc(i, radius - .05), arc(i + 1, radius - .05), .12);
-    }
-    for (const s of [-1, 1]) {
-      box(brick, [u + s * radius, v - 3, d - .1], [.25, 6, .38]);
-      for (const h of [0, -.21, -1.51]) box(stone, [u + s * radius, v + h, d], [.38, .119, .54]);
+function quadGarden({ box, rock, cylinder }, [x, y, z], night) {
+  const at = (u, h, d) => [x + u, y + h, z + d];
+  box("#72854d", at(0, -.64, 0), [44, 1.13, 24]);
+  for (const s of [-1, 1]) {
+    box("#cca06c", at(0, -.08, s * 2.27), [10.4, .1, .8]);
+    box("#c79363", at(s * 3.82, -.08, 0), [.8, .1, 4.1]);
+    for (let i = -5; i <= 5; i++) {
+      rock(i % 2 ? "#426d43" : "#628648", at(s * 4.38, .14, i * .36), [.59, .43, .55]);
+      rock(i % 3 ? "#eb7355" : "#ffd565", at(s * 4.38, .315, i * .36), [.12, .1, .12]);
     }
   }
-  if (form === "garden") {
-    box("#48684c", point(0, -3.17, -.3), [8.4, 6, 9.36]);
-    cylinder("#846247", point(0, -.17, -1.65), .3, 1.91, 2.18, undefined, 1, 42);
-    cylinder("#3e8a8a", point(0, .132, -1.65), .018, 1.96, 1.96, undefined, 1, 42);
-    for (let i = 0; i < 19; i++) {
-      const u = 1.76 * Math.cos(i * 2.47), d = -1.65 + 1.53 * Math.sin(i * 3.37);
-      cylinder(i % 2 ? "#5c954e" : "#94af51", point(u, .16 + .001 * i, d), .012, .21, .2);
-      if (i % 3) rock("#fcafaa", point(u, .21, d), [.093, .081, .106]);
-    }
-    return;
+  const pool = (color, h, depth, r, r2 = r) => cylinder(color, at(0, h, 0), depth, r, r2, undefined, 1, 36);
+  pool(wood, -.11, .37, 1.76, 1.86);
+  pool(stone, .26, .09, 1.93);
+  pool(night ? "#305772" : "#449c9c", .35, .013, 1.8);
+  pool(stone, .35, .29, .42, .27);
+  pool("#c58456", .64, .15, .28, .66);
+  pool(brass, .79, .05, .69);
+  for (let i = 0; i < 19; i++) {
+    const u = Math.cos(i * 2.47), v = Math.sin(i * 2.47), r = 1 + (i % 3) * .24;
+    cylinder(i % 2 ? "#82a950" : "#5f8745", at(r * u, .37, r * v), .014, .2, .22);
+    if (i % 3) rock("#f59b8f", at(r * u, .41, r * v), [.097, .09, .104]);
   }
-  if (form === "arch") {
-    box(brick, point(0, -3, 0), [4.2, 5.96, 6.3]);
-    arch(x, y + 2.28, z - 1.54, 1.21);
-    box(wood, point(0, 3.78, -1.5), [3.4, .27, 1.43]);
-    for (const s of [-1, 1]) {
-      beam(iron, point(s * 1.2, 3.7, -1.53), point(s * 1.2, 2.15, -1.53), .04);
-      cylinder("#ffcd67", point(s * 1.2, 1.81, -1.5), .39, .16, .19, undefined, night ? 2.1 : 1.4);
-    }
-    return;
-  }
-  if (form === "viaduct") {
-    for (let i = 0; i + 1 < ends.length; i++) {
-      const a = ends[i], b = ends[i + 1];
-      const under = (p, h) => [p[0], p[1] - h, p[2] + .53];
-      beam(iron, under(a, 1.26), under(b, 1.26), .13);
-      beam("#9b3942", under(a, i % 2 ? .34 : 1.26), under(b, i % 2 ? 1.26 : .34), .129);
-      if (i % 5 === 0) {
-        beam(teal, under(a, 1.2), under(a, 10), .28);
-        box(brass, under(a, 1.36), [.52, .24, .52]);
-      }
-    }
-  } else if (form === "arcade") {
-    for (const i of [1, 7, 11, 17, 23]) {
-      const [u, v, d] = ends[i];
-      box(brick, [u, v - 4.76, d], [.68, 8.83, 1.83]);
-      box(stone, [u, v - .5, d], [.92, .3, 2.13]);
-    }
-    for (let i = 0; i < 3; i++) arch(l + 7.28 + i * 2.42, y - 1, back + 8.78, 1.19);
-  } else {
-    const span = form === "ramp" ? 1.59 : 1.26;
-    const high = form === "ramp" ? 3.25 : 3.86;
-    const prev = [];
-    for (const [i, [u, v, d]] of ends.entries()) {
-      const roof = (side, h) => [u, v + h, d + span * side];
-      if (i % 3 === 0 || i === ends.length - 1) {
-        beam(teal, roof(-1, -5.22), roof(-1, high), .099);
-        beam(teal, roof(-1, high), roof(0, high + .69), .11);
-        beam(teal, roof(0, high + .69), roof(1, high), .11);
-        beam(brass, roof(-1, high - .64), roof(-.51, high + .22), .059);
-        if (i % 6 === 0) {
-          beam(iron, roof(-.81, high), roof(-.81, high - .44), .027);
-          cylinder("#ffcf6c", roof(-.81, high - .76), .36, .14, .22, undefined, night ? 1.91 : 1.24);
+}
+
+function school(kit, link, night) {
+  const { box, beam, cylinder, quad } = kit;
+  const { center, wing, form, ends, halfSpan, z } = link;
+  quadGarden(kit, link.garden, night);
+  if (link.overlook) {
+    const [x, h, d] = link.garden;
+    for (const side of [-1, 1]) {
+      const at = (u, v, w) => [x + side * u, h + v, d + w];
+      box(brick, at(10.4, 2.32, -6.7), [11, 4.84, .51]);
+      box(teal, at(10.4, 4.72, -6.7), [11.3, .24, .94]);
+      for (const v of [.14, 2.27, 4.49]) box(stone, at(10.4, v, -6.44), [11.11, .13, .32]);
+      for (let i = 0; i < 7; i++) {
+        const u = 5.8 + i * 1.48;
+        for (const v of [1.27, 3.43]) {
+          box(wood, at(u, v, -6.37), [1.15, 1.59, .16]);
+          box(night ? "#ffaf63" : "#739caa", at(u, v, -6.26), [.97, 1.44, .1]);
+          box(wood, at(u, v, -6.19), [.06, 1.44, .072]);
+          box(wood, at(u, v + .23, -6.19), [1, .06, .072]);
+          box(stone, at(u, v - .84, -6.26), [1.24, .12, .36]);
         }
+        beam(teal, at(7.4, 0, -5.9 + i * 1.48), at(7.4, 3.48, -5.9 + i * 1.48), .15);
       }
-      for (const j of [-1, 0, 1]) {
-        const p = roof(j, high + (j ? 0 : .69));
-        if (i) beam(teal, prev[j + 1], p, .115);
-        prev[j + 1] = p;
+      box(teal, at(6.31, 3.51, -.9), [2.89, .21, 11.02]);
+      box(brass, at(4.86, 3.46, -.9), [.05, .07, 11.02]);
+    }
+  }
+  if (form === "stair") {
+    for (const { a, b } of link.decks) {
+      for (const s of [-1, 1]) {
+        const under = p => [p[0], p[1] - .29, p[2] + s * 1.09];
+        beam(wood, under(a), under(b), .2);
       }
+    }
+    for (const [x, y, d] of [ends[9], ends[15], ends[19], ends[26]]) {
+      const h = ends[0][1] - .21;
+      box(wood, [x, (h + y) / 2 - .13, d + 1.06], [.22, y - h, .23]);
+      box(brass, [x, y - .43, d + 1.06], [.3, .09, .3]);
+    }
+    return;
+  }
+
+  // Run the portico along the two inner faces of the U. Keep its garden side open.
+  const conservatory = form === "east" || form === "garden";
+  const trim = conservatory ? teal : "#8d283c";
+  const span = wing ? 5.8 : halfSpan;
+  const bays = wing ? 4 : form === "pergola" ? 5 : 1;
+  const at = (u, h, d) => wing
+    ? [center + wing * (7.1 + d), ends[0][1] + h, z + u]
+    : [center + u, ends[0][1] + h, z + d];
+  const course = (color, h, d, depth, height) => {
+    const w = 2 * span + .13;
+    box(color, at(0, h, d), wing ? [depth, height, w] : [w, height, depth]);
+  };
+  course(iron, 3.36, .06, 3.4, .16);
+  course(trim, 3.47, .06, 3.62, .14);
+  course(brass, 3.34, 1.75, .04, .055);
+  const width = 2 * span / bays;
+  for (let j = 0; j <= bays; j++) {
+    const u = -span + j * width;
+    if (!wing || j === 2) {
+      const stonework = wing ? -1.48 : -1.56;
+      cylinder(trim, at(u, -.1, stonework), 3.42, .152, .124);
+      for (const h of [0, .19, 2.21, 2.43, 3.15])
+        cylinder(h === 2.21 ? brass : stone, at(u, h, stonework), .126, .234, .21);
+    }
+    if (j === bays) break;
+    if (wing && (j === 0 || j === bays - 1)) continue;
+    const arc = (i, edge) => {
+      const a = i * Math.PI / 12;
+      return at(u + width * (.5 + .5 * Math.cos(a)), 2.34 + .72 * Math.sin(a) + edge, -1.49);
+    };
+    for (let i = 0; i < 12; i++) {
+      quad(i % 2 ? "#efc797" : stone, [arc(i, 0), arc(i + 1, 0), arc(i + 1, .19), arc(i, .19)]);
+      beam(trim, arc(i, 0), arc(i + 1, 0), .08);
+    }
+    const mid = u + width / 2;
+    beam(trim, at(mid, 3.24, -1.54), at(mid, 3.24, 1.65), .12);
+    beam(iron, at(mid, 3.27, -.75), at(mid, 2.87, -.75), .032);
+    cylinder("#ffd78a", at(mid, 2.58, -.75), .3, .18, .09, undefined, night ? 2 : 1.2);
+    cylinder(brass, at(mid, 2.55, -.75), .045, .19, .19);
+  }
+  if (wing) {
+    course(brick, 2.2, -14.14, .31, 4.58);
+    course(teal, 4.45, -14.14, .71, .23);
+    for (let j = -3; j <= 3; j++) {
+      const u = 1.43 * j;
+      box(wood, at(u, 2.12, -13.89), [.16, 2.71, 1.22]);
+      box(night ? "#f39858" : "#6899a3", at(u, 2.12, -13.78), [.1, 2.55, 1.07]);
+      box(wood, at(u, 2.55, -13.69), [.1, .076, 1.19]);
+      box(stone, at(u, .73, -13.80), [.53, .13, 1.34]);
+    }
+    for (const h of [.07, .24, .81]) {
+      beam(stone, at(-2.5, h, -1.84), at(2.5, h, -1.84), .17);
+    }
+    for (let j = -5; j <= 5; j++) {
+      const u = j * .44;
+      box(night ? "#674a61" : "#7bb3b9", at(u, .46, -1.95), [.13, .88, .43]);
+      beam(wood, at(u, .13, -1.8), at(u, .9, -1.8), .063);
+    }
+    for (const h of [.39, .85]) beam(wood, at(-2.45, h, -1.8), at(2.45, h, -1.8), .079);
+  }
+}
+
+function ramp({ beam, cylinder }, { ends }, night) {
+  const span = 1.59;
+  const high = 3.25;
+  const prev = [];
+  for (const [i, [u, v, d]] of ends.entries()) {
+    const roof = (side, h) => [u, v + h, d + span * side];
+    if (i % 3 === 0 || i === ends.length - 1) {
+      beam(teal, roof(-1, -5.22), roof(-1, high), .099);
+      beam(teal, roof(-1, high), roof(0, high + .69), .11);
+      beam(teal, roof(0, high + .69), roof(1, high), .11);
+      beam(brass, roof(-1, high - .64), roof(-.51, high + .22), .059);
+      if (i % 6 === 0) {
+        beam(iron, roof(-.81, high), roof(-.81, high - .44), .027);
+        cylinder("#ffcf6c", roof(-.81, high - .76), .36, .14, .22, undefined, night ? 1.91 : 1.24);
+      }
+    }
+    for (const j of [-1, 0, 1]) {
+      const p = roof(j, high + (j ? 0 : .69));
+      if (i) beam(teal, prev[j + 1], p, .115);
+      prev[j + 1] = p;
     }
   }
 }
@@ -274,9 +346,10 @@ function sail({ beam, quad, box }, { ends, center: x, y, z, form }) {
 }
 
 export function wings(kit, link, night) {
+  if (link.campus) return school(kit, link, night);
   foundations(kit, link, night);
   lowerStreet(kit, link);
-  if (link.campus || link.form === "ramp") school(kit, link, night);
+  if (link.form === "ramp") ramp(kit, link, night);
   else if (link.form === "spiral") transmitter(kit, link);
   else if (link.form === "alley" || link.form === "bend") market(kit, link, night);
   else if (link.form === "ladder" || link.form === "garret") sail(kit, link);
