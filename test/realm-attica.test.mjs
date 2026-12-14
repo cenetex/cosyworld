@@ -64,4 +64,18 @@ it.each([
   const { ends } = cliffWalk(pass, 0, 2, 0);
   expect(pass.halfSpan * 2).toBeLessThan(5);
   expect(ends.every(p => p[1] === 2)).toBe(true);
+  const tiles = [];
+  buildTerrain(kit => buildAttica({
+    ...kit,
+    box(color, center, size) {
+      expect(size.every(n => n > 0)).toBe(true);
+      if (size[1] === .036) tiles.push({ center, size });
+      kit.box(color, center, size);
+    },
+  }, { ...pass, ...cliffWalk(pass, 0, 2, 0) }, true));
+  for (const row of [0, .6]) {
+    const paving = tiles.filter(t => t.center[2] === row);
+    const span = paving.reduce((n, t) => n + t.size[0] + .012, 0);
+    expect(span).toBeCloseTo(2 * pass.halfSpan);
+  }
 });

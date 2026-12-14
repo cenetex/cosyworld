@@ -207,7 +207,6 @@ function highway({block, tree, cypress, stone, temple, turn, quad, roll}, name, 
     }
     if(walls) {
       if (city) {
-        // Splay each gate pier out toward the street in one continuous face.
         const p=(u,h,d)=>[s*(1.21+u+1.18*d),h,-3.91+3.2*d];
         for (const [h,k,color] of [[.4,2.91,ashlar[1]],[2.91,3.18,umber],[3.18,3.32,linen]]) {
           quad(p(0,h,0),p(0,h,1),p(0,k,1),p(0,k,0),color);

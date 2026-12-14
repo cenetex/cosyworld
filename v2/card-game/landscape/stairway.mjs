@@ -53,6 +53,15 @@ function lane({ quad, beam, cylinder, box, rock }, { ends, form }, night) {
         const [x, y, z] = a(1.18, -1.14);
         rock(i % 2 ? "#546459" : "#716661", [x, y - .07 * (i % 5), z], [1.18, 1.32, 1.27], undefined, 1, i);
       }
+      if (i % 8 === 2 || i % 8 === 3) {
+        const [x, y, z] = a(1.19, -.34);
+        for (let j = 0; j < 8; j++) {
+          const u = j * 2.4, w = .11 * Math.cos(u), h = .076 * j;
+          const leaf = [x + w, y - h, z + .28 * h];
+          quad(j % 2 ? "#859448" : "#496849", [leaf, [x - w, y - h - .09, z + .04 + .28 * h],
+            [x + w, y - h - .24, z + .14 + .28 * h], [x + 2 * w, y - h - .09, z + .09 + .28 * h]]);
+        }
+      }
       join("#6b4544", -.94, -.94, 0, .35);
       join("#eda46a", -1.04, -.93, .35, .35);
       join("#554653", -1.04, -1.04, .35, 0);
@@ -68,6 +77,7 @@ function lane({ quad, beam, cylinder, box, rock }, { ends, form }, night) {
     const at = (u, v, d) => [x + s * u, y + v, z + d];
     const timber = "#754036";
     box(timber, at(.14, 1.36, -1), [.24, 2.72, .22]);
+    beam(timber, at(.14, 2.05, -1), at(.14, 2.67, -.42), .11);
     box(timber, at(.14, 2.72, .03), [.25, .18, 2.42]);
     box(brass, at(.14, 2.62, .03), [.26, .035, 2.3]);
     beam(brass, at(.04, .014, -1.01), at(.04, .014, 1.05), .032);

@@ -12,8 +12,6 @@ function ridge(...places) {
   }
 }
 
-// The city walls and the streets through them share a datum. Reserve the
-// longer grades for the Acropolis, the passes and the way up from the sea.
 const athens = ["athens", 0.86, -2.3], gate = ["north-gate", 0.86, -2.6];
 const acropolis = ["acropolis", 2.27, -3.6], eleusis = ["eleusis", 1.43, -2.5];
 const farm = ["attic-farm", 0.71, 0.25], port = ["piraeus", 0, 0];
@@ -117,8 +115,6 @@ function scrub({ quad }, x, y, z, roll, n) {
   }
 }
 
-// A covered stoa at the assembly, a gate at the Long Walls, and two
-// sheltered lanes. Keep the near edge open so the camera can follow the bend.
 function street({ box, cylinder, quad }, { center: x, y, z, halfSpan: r, key }) {
   const stoa = key.includes("assembly"), gateway = key.includes("city-road-fork");
   const vineyard = key.includes("wine-press");
@@ -134,13 +130,12 @@ function street({ box, cylinder, quad }, { center: x, y, z, halfSpan: r, key }) 
     for (let i = 0; i * stride - shift < width; i++) {
       const a = Math.max(-r, -r + i * stride - shift);
       const b = Math.min(r, -r + (i + 1) * stride - shift);
-      block(tile[(i + 2 * row + 12) % 4], (a + b) / 2, -0.036, 0.6 * row, b - 0.012, 0.036, 0.589);
+      block(tile[(i + 2 * row + 12) % 4], (a + b) / 2, -0.036, 0.6 * row, b - a - 0.012, 0.036, 0.589);
     }
   }
 
   const top = gateway ? 5.24 : 3.72;
   for (const side of [-1, 1]) {
-    // Recess the door deep enough to see the side walls as the camera turns.
     const u = side * (r + 0.88) / 2;
     block(plaster, u, 0, -2.51, r - 0.88, top, 1.92);
     block(trim, u, 0, -1.55, r - 0.88, 0.69, 0.1);

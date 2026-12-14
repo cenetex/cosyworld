@@ -54,6 +54,17 @@ function collisionProbe({ rooms, batches }, minZ = -20) {
 }
 
 const routes = [...realmPaths.values(), { from: "attic", to: "pond" }].filter(r => terrace(r.from, r.to));
+it("only builds stair treads for rooms on distinct floors", () => {
+  const stairs = [];
+  for (const { from, to } of routes) {
+    const { link } = joinSites(site(from), site(to));
+    if (!link.decks.some(d => d.stepped)) continue;
+    expect(Math.abs(link.rise)).toBeGreaterThan(2);
+    stairs.push(link.form);
+  }
+  expect(stairs.sort()).toEqual(["garret", "spiral", "stair"]);
+});
+
 it.each(routes)("keeps the walk between $from and $to visible and supported", async ({ from, to }) => {
   for (const [a, b] of [[site(from), site(to)], [site(to), site(from)]]) {
     const route = joinSites(a, b);
