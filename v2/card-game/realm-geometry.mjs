@@ -1,3 +1,4 @@
+import { stairway } from "./landscape/stairway.mjs";
 import { buildTerrain } from "./shore-terrain.mjs";
 import { geometry, objectModel } from "./black-pond/ink/pond-world.mjs";
 import { sceneBuilder, skyFor } from "./black-pond/ink/pond-stage.mjs";
@@ -37,8 +38,9 @@ function ends(site, style, walk) {
   const to = { site: r.b, style, offset: origin };
   if (r.kind !== "door") {
     const mid = (centered(r.a) + r.shift[0] + centered(r.b)) / 2;
-    from.edge = mid - r.sign * 1.14;
-    to.edge = mid + r.sign * 1.14;
+    const reach = r.link?.halfSpan ?? 1.14;
+    from.edge = mid - r.sign * reach;
+    to.edge = mid + r.sign * reach;
     from.side = r.sign;
     to.side = -r.sign;
   }
@@ -115,7 +117,8 @@ function footpath({ box, cylinder, rock }, x, y, z, sites) {
   }
 }
 
-function bridge(kit, [a, b], kind) {
+function bridge(kit, [a, b], { kind, link }) {
+  if (link) return stairway(kit, link, b.style.night);
   const { box, beam, cylinder } = kit;
   if (kind === "door") {
     const yard = a.site.id === "behind-station" ? a : b;
@@ -192,7 +195,7 @@ export async function prepareRealm(site, style, walk) {
         lamps.push([x + cell.offset[0], y + cell.offset[1], z + cell.offset[2], p]);
     }
   }
-  if (walk?.route) batches.push(...buildTerrain((kit) => bridge(kit, cells, walk.route.kind)));
+  if (walk?.route) batches.push(...buildTerrain((kit) => bridge(kit, cells, walk.route)));
   if (!batches.length)
     batches.push(...buildTerrain(({ box }) => box("#292439", [0, 0.25, 0], [6.6, 0.48, 3.8])));
   return { batches, rooms, lights: lamps.slice(0, 8) };

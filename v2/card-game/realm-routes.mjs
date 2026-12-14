@@ -1,5 +1,6 @@
 import { canonicalPlace, crossings, places, transports } from "./rules.mjs";
 import { trailRoutes, groupClose, projectFoot } from "./shore-route.mjs";
+import { terrace, flights } from "./landscape/terraces.mjs";
 import { smoothStep } from "./landscape/surfaces.mjs";
 
 export const realmPlaces = new Set(Object.keys(places).filter((id) => canonicalPlace(id) === id));
@@ -24,6 +25,7 @@ export function passage(a, b) {
 function terrain(a, b) {
   const gate = a === "behind-station" ? b : b === "behind-station" ? a : "";
   if (gate === "boardyai-parlour" || gate === "ratiradio-staff-kitchen") return "door";
+  if (terrace(a, b)) return "stairs";
   if (ships.has(a) || ships.has(b)) return "gangway";
   if ([a, b].some((id) => id.startsWith("elysium-"))) return "stars";
   if ([a, b].every((id) => id.startsWith("ruby-high-"))) return "campus";
@@ -49,11 +51,16 @@ export function joinSites(a, b) {
   // Translate the departing scene into the destination frame so arrival has no camera cut.
   const start = mark(a),
     end = mark(b);
-  const sign = a.id < b.id ? 1 : -1;
+  const link = terrace(a.id, b.id);
+  const sign = link ? Math.sign(link.rise) : a.id < b.id ? 1 : -1;
   const door = kind === "door";
   const entering = a.id === "behind-station";
-  const width = kind === "campus" ? 12.6 : 13.2;
+  const width = link?.width ?? (kind === "campus" ? 12.6 : 13.2);
   const shift = [end.x - start.x - sign * width, end.y - start.y, end.z - start.z];
+  if (link) {
+    shift[1] -= link.rise;
+    shift[2] -= link.depth;
+  }
   const x = [a.id, b.id].includes("boardyai-parlour") ? -10.94 : -9.35;
   if (door) {
     const room = entering ? end : start;
@@ -65,7 +72,11 @@ export function joinSites(a, b) {
   const p = plus(start, shift),
     q = plus(end, zero);
   let points;
-  if (door) {
+  if (link) {
+    Object.assign(link, flights(link, shift[0] / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2));
+    const ends = sign > 0 ? link.ends : [...link.ends].reverse();
+    points = [p, ...ends, q];
+  } else if (door) {
     const [dx, dy, dz] = entering ? shift : zero;
     const sill = [-6.76, -7.04, -7.7, -8.8].map((z, i) => [x + dx, (i ? 0.452 : 0.322) + dy, z + dz]);
     points = [p, ...(entering ? sill : sill.reverse()), q];
@@ -79,9 +90,20 @@ export function joinSites(a, b) {
     b,
     kind,
     sign,
+    link,
     shift,
     paths,
-    mark: route.mark,
+    mark(id, leg, u, close) {
+      if (!link || id === "vale") return route.mark(id, leg, u, close);
+      const lead = route.mark("vale", leg, u);
+      const blend = smoothStep(u / 0.20) * smoothStep((1 - u) / 0.20);
+      const offset = (id === "keeper" ? 1 : -1) * (1.13 - 0.44 * close);
+      const point = route.mark("vale", leg, u - 0.064 * blend);
+      point.x += offset * (1 - blend);
+      point.z += 0.28 * blend;
+      point.length = lead.length;
+      return point;
+    },
     camera({ u }, w, h, floor) {
       const left = a.region.camera(a, w, h, floor).map((v, i) => v + (shift[i] ?? 0));
       const right = b.region.camera(b, w, h, floor);
@@ -92,6 +114,16 @@ export function joinSites(a, b) {
       lens[0] += point.x - mix(p[0], q[0], blend);
       lens[1] += point.y - mix(p[1], q[1], blend) + 0.23 * arc;
       lens[2] += point.z - mix(p[2], q[2], blend) + (door ? -1.28 : 0.36) * arc;
+      if (link) {
+        const reveal = arc ** 2;
+        const yaw = 0.11 * reveal;
+        const reach = lens[2] - point.z + 1.05 * reveal;
+        lens[0] = point.x + 0.9 * (1 - reveal) - reach * Math.sin(yaw);
+        lens[1] = point.y + 1.51 + 0.45 * reveal;
+        lens[2] = point.z + reach * Math.cos(yaw);
+        lens[3] = yaw;
+        if (u > 0 && u < 1) lens[4] = 1 - 0.12 * reveal;
+      }
       if (door) {
         const s = entering ? u : 1 - u;
         const middle = smoothStep(s / 0.34) * smoothStep((1 - s) / 0.105);

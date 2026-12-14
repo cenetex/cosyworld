@@ -346,7 +346,7 @@ export function createShoreView({
   function frameScene(base, now, w, h, floor, t) {
     if (walk || (!state.company && stage.hasAttribute("data-combat"))) {
       framing = focus = null;
-      if (walk && !state.reduced && walk.route?.kind !== "door") {
+      if (walk && !state.reduced && walk.route?.kind !== "door" && !walk.route?.link) {
         const pivot = (walk.route ?? state.region).mark("vale", walk.leg, walk.u, groupClose(w, h, floor));
         base = followCamera(base, pivot, t, walk.reverse);
       }

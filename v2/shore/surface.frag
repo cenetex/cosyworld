@@ -60,7 +60,7 @@ void main(){
   vec3 axis=abs(n);
   vec2 q=axis.y>.62?p.xz:(axis.x>axis.z?p.zy:p.xy);
   float size=length(fwidth(q));
-  if(swatch.a<.38 || p.y<-.002)discard;
+  if(swatch.a<.38 || (water.w>=0. && p.y<-.002))discard;
   vec3 c=swatch.rgb*pigment.rgb;
   if(mat>=8 && mat<=24)c=thebanSurface(mat,n,c,q,max(.0001,size));
   else if(mat!=5 || paintedSky<.5)c*=sunlight;
