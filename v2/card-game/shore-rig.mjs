@@ -315,7 +315,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       ? restPose(name, seconds, clips, meshes[0], scale, apron || robe) : null;
     const current = rest ? sample(rest.clip, 0) : sample(name, seconds);
     const previous = !rest && prior && mix < 1 ? sample(prior.name, prior.time) : null;
-    const jointsPose = rest?.angles ?? combat;
+    const jointsPose = rest?.recline && combat ? { ...rest.angles, ...combat } : rest?.angles ?? combat;
     for (const fit of skirts) fit(name === "Sleep");
     function value(i, path, fallback) {
       if (rest && nodes[i].name?.startsWith("Eye.")) {
