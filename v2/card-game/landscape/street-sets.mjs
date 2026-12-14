@@ -1,23 +1,8 @@
 const iron = "#283448", brass = "#d59151", teal = "#316268", wood = "#623634";
 const brick = "#a65943", stone = "#ddad79", ink = "#281f31";
 
-function lowerStreet({ box, beam }, link) {
+function lowerStreet({ box }, link) {
   const { ends, form, center, y, z, below, width } = link;
-  if (form === "alley") {
-    box(wood, [center, y - 2.7, z - 2.81], [7.7, 5.36, 5.2]);
-    for (let i = -3; i <= 3; i++) {
-      const x = center + i;
-      box(iron, [x, y - 2.1, z - .12], [.84, 2.8, .22]);
-      box(i % 3 ? "#db8549" : "#548593", [x, y - 1.52, z + .03], [.71, 1.33, .11]);
-      box(wood, [x, y - 1.51, z + .11], [.86, .07, .07]);
-      box(brass, [x, y - .63, z + .08], [.9, .075, .23]);
-    }
-    for (const s of [-1, 1]) {
-      box(iron, [center + s * 2.05, y - 4.38, z + .77], [.36, 8.26, .52]);
-      beam(wood, [center + s * 2.05, y - 2.32, z + 1], [center + s * .24, y - .39, z + 1.97], .23);
-      box(brass, [center + s * 2.05, y - 2.42, z + .77], [.4, .15, .56]);
-    }
-  }
   if (!below && form !== "ramp") return;
   const x = below ? center - width / 2 + below[0] : center;
   const h = below ? ends[0][1] + below[1] : y - 3.56;
@@ -74,61 +59,6 @@ function foundations({ box, beam }, link, night) {
     }
     for (const d of [-3.28, -1.02, 1.24, 3.54])
       beam(campus ? brick : teal, [x, y - .19, z + d], [x, y - 9, z + d], .17);
-  }
-}
-
-function market({ box, beam, cylinder, quad }, { center: x, y, z, form }, night) {
-  const bend = form === "bend";
-  const base = bend ? y - .12 : y;
-  const at = (u, v, d) => [x + u, base + v, z + d];
-  const lantern = (p, size) => {
-    const [a, b, c] = p;
-    cylinder("#f97336", p, size * 2.2, size, size, undefined, night ? 2.6 : 1.48);
-    for (const i of [0, 2.1]) cylinder(iron, [a, b + size * i, c], size * .21, size, size);
-    beam(brass, [a, b, c], [a, b - .23, c], .025);
-  };
-  for (const side of [-1, 1]) {
-    const u = bend ? side * 3.3 : side * 2.39, d = bend ? -6.74 : -3.3;
-    const h = bend ? 2.72 - side * 1.11 : 3.74 + side * .39;
-    const block = (c, a, b, k, w, height, depth) => box(c, at(u + a, h + b, d + k), [w, height, depth]);
-    block(side < 0 ? brick : teal, 0, -5.5, -1, 3.47, 11, 2);
-    for (let row = 0; row < 4; row++) {
-      const v = -row * 2.48;
-      block(iron, 0, v - 1.25, .05, 2.98, 1.46, .17);
-      for (let j = -2; j <= 2; j++) {
-        block((j + row) % 3 ? "#fdad5c" : "#92523e", j * .55, v - 1.23, .15, .49, 1.24, .055);
-        block(wood, j * .55, v - 1.07, .19, .56, .064, .07);
-      }
-      block(wood, 0, v - 2.11, .23, 3.49, .15, .65);
-      for (const s of [-1, 1]) block(wood, s * 1.6, v - 1.18, .12, .12, 2.5, .33);
-      block(iron, 0, v, .23, 3.78, .18, 1.37);
-      for (let j = -7; j <= 7; j++)
-        beam(j % 2 ? teal : iron, at(u + j * .25, h + v + .32, d - .41), at(u + j * .25, h + v - .12, d + .98), .217);
-    }
-    lantern(at(u - side * 1.36, h - .96, d + .79), .21);
-    if (!bend) {
-      for (let j = 0; j < 4; j++) {
-        const a = u - 1.6 + j * .8;
-        const P = (t, f) => at(a + .8 * t, 2.69 - .52 * f, d + .21 + 1.16 * f);
-        quad(j % 2 ? "#cb523c" : "#f9c480", [P(0, 0), P(1, 0), P(1, 1), P(0, 1)]);
-        box(j % 2 ? "#aa3335" : stone, at(a + .4, 2.08, d + 1.37), [.8, .18, .06]);
-      }
-      block(wood, 0, .41 - h, .49, 2.95, .86, .8);
-      block(brass, 0, .89 - h, .49, 3.05, .12, .93);
-      for (let j = -4; j <= 4; j++) cylinder(j % 2 ? stone : "#c16948", at(u + .29 * j, .94, d + .59), .16, .08, .15);
-    }
-  }
-  if (!bend) {
-    for (const d of [-1.46, .05]) {
-      const line = i => at(i * .42, 3.04 + i * i * .014, d);
-      for (let i = -8; i < 8; i++) {
-        beam(iron, line(i), line(i + 1), .023);
-        if (i % 3 === 0) {
-          const [a, b, c] = line(i);
-          lantern([a, b - .42, c], .17);
-        }
-      }
-    }
   }
 }
 
@@ -347,7 +277,6 @@ export function wings(kit, link, night) {
   lowerStreet(kit, link);
   if (link.form === "ramp") ramp(kit, link, night);
   else if (link.form === "spiral") transmitter(kit, link);
-  else if (link.form === "alley" || link.form === "bend") market(kit, link, night);
   else if (link.form === "ladder" || link.form === "garret") sail(kit, link);
   else if (link.form === "mirror") {
     const [x, y, z] = link.ends[0];

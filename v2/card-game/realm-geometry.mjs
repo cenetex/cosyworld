@@ -76,7 +76,7 @@ function ends(site, style, walk) {
     const left = r.sign > 0 ? from : to;
     cells.push({
       site: { id, region: { streamed: true } },
-      style: { id, seed: style.seed, night: style.night, exitSide: r.link.form === "stair" ? -1 : r.link.form === "bend" ? 1 : 0 },
+      style: { id, seed: style.seed, night: style.night, exitSide: r.link.form === "stair" ? -1 : 0 },
       preview: true,
       facade: true,
       underLibrary: r.link.form === "stair",

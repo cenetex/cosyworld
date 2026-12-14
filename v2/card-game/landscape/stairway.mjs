@@ -18,76 +18,18 @@ function ladder({ beam, box }, a, b) {
   }
 }
 
-function lane({ quad, beam, cylinder, box, rock }, { ends, form }, night) {
-  const slope = form === "bend";
-  const last = ends.length - 1;
-  const sections = ends.map(([x, y, z], i) => {
-    const a = ends[i - 1], b = ends[i + 1];
-    const angle = !a || !b ? 0 : Math.atan2(b[2] - a[2], b[0] - a[0]);
-    const width = slope ? 1.07 + .14 * Math.cos(i * .34) : 1.32;
-    return (side, h = 0) => [x - width * side * Math.sin(angle), y + h, z + width * side * Math.cos(angle)];
-  });
-  const stone = slope ? "#b68f70" : "#c09c82";
-  for (let i = 0; i < last; i++) {
-    const a = sections[i], b = sections[i + 1];
-    const join = (color, u, v, h, k, light = 1) =>
-      quad(color, [a(u, h), b(u, h), b(v, k), a(v, k)], undefined, light);
-    const shade = slope ? .95 : [.96, 1, .94, .91, .98][Math.floor(i / 2) % 5];
-    for (const [u, v, tone] of [[-.84, -.43, .83], [-.43, .42, 1], [.42, .82, .93]])
-      join(stone, u, v, 0, 0, tone * shade);
-    for (const side of [-1, 1]) {
-      const edge = side < 0 ? -.84 : .82;
-      join("#886b60", edge, side, 0, 0);
-      join("#554d52", side, side, 0, slope ? -3.6 : -.35, [1, 1, .55, .55]);
-      join("#c58961", side * .95, side * 1.04, .011, .011);
-      join("#995b48", side * 1.04, side * 1.04, .011, -.14);
-      join("#433948", side, side, -.14, -.25);
-    }
-    if (slope) {
-      for (const [row, color] of ["#87695d", "#786664", "#5f595e", "#665863"].entries()) {
-        const h = -.24 - row * .29;
-        const side = 1.03 + .04 * row;
-        join(color, side, side + .02, h, h - .28, .87 + .12 * Math.sin(i * 2.25 + row));
-      }
-      if (i % 3 !== 0) {
-        const [x, y, z] = a(1.18, -1.14);
-        rock(i % 2 ? "#546459" : "#716661", [x, y - .07 * (i % 5), z], [1.18, 1.32, 1.27], undefined, 1, i);
-      }
-      if (i % 8 === 2 || i % 8 === 3) {
-        const [x, y, z] = a(1.19, -.34);
-        for (let j = 0; j < 8; j++) {
-          const u = j * 2.4, w = .11 * Math.cos(u), h = .076 * j;
-          const leaf = [x + w, y - h, z + .28 * h];
-          quad(j % 2 ? "#859448" : "#496849", [leaf, [x - w, y - h - .09, z + .04 + .28 * h],
-            [x + w, y - h - .24, z + .14 + .28 * h], [x + 2 * w, y - h - .09, z + .09 + .28 * h]]);
-        }
-      }
-      join("#6b4544", -.94, -.94, 0, .35);
-      join("#eda46a", -1.04, -.93, .35, .35);
-      join("#554653", -1.04, -1.04, .35, 0);
-      if (i % 8 === 5) {
-        cylinder(teal, a(-.98, .34), .13, .12, .094);
-        cylinder("#ffbd6a", a(-.98, .47), .19, .069, .069, undefined, night ? 2.4 : 1.35);
-        cylinder(iron, a(-.98, .66), .07, .103, .064);
-      }
-    }
-  }
-  for (const s of [-1, 1]) {
-    const [x, y, z] = s > 0 ? ends[0] : ends.at(-1);
-    const at = (u, v, d) => [x + s * u, y + v, z + d];
-    const timber = "#754036";
-    box(timber, at(.14, 1.36, -1), [.24, 2.72, .22]);
-    beam(timber, at(.14, 2.05, -1), at(.14, 2.67, -.42), .11);
-    box(timber, at(.14, 2.72, .03), [.25, .18, 2.42]);
-    box(brass, at(.14, 2.62, .03), [.26, .035, 2.3]);
-    beam(brass, at(.04, .014, -1.01), at(.04, .014, 1.05), .032);
-    box(teal, at(.73, 1.26, -.98), [1.15, 2.52, .113]);
-    for (const h of [.13, 1.05, 2.39]) box(timber, at(.73, h, -.91), [1.15, .1, .085]);
-    for (const d of [.28, 1.18]) box(timber, at(d, 1.26, -.91), [.09, 2.52, .08]);
-    box("#597e85", at(.73, 1.73, -.91), [.79, 1.23, .04]);
-    for (const h of [1.52, 1.95]) box(iron, at(.73, h, -.87), [.87, .039, .041]);
-    box(brass, at(1.16, 1.15, -.81), [.082, .24, .09]);
-  }
+function threshold({ box }, { center: x, y, z }, night) {
+  const block = (color, v, d, w, h, depth) => box(color, [x, y + v, z + d], [w, h, depth]);
+  block(iron, -4.12, 0, 1.32, 8, 7.16);
+  block(oak, -.065, 0, 1.32, .13, 7.16);
+  block(brass, .006, 0, .12, .012, 2.18);
+  block(teal, 2.4, -2.12, 1.32, 4.8, 2.36);
+  block(oak, 3.79, .31, 1.32, 2.06, 2.72);
+  block(oak, 1.4, -.94, 1.31, 2.8, .14);
+  block(brass, 2.76, .3, 1.32, .06, 2.6);
+  block(night ? "#ecac62" : "#63879a", 1.81, -.855, .99, 1.17, .04);
+  for (const h of [1.45, 1.84, 2.23]) block(iron, h, -.82, 1, .043, .04);
+  box(brass, [x + .47, y + 1, z - .8], [.12, .19, .14]);
 }
 
 function floorboards(kit, link) {
@@ -163,10 +105,9 @@ function floorboards(kit, link) {
 
 export function stairway(kit, link, night) {
   const { center: x, y, z, form } = link;
-  const skyline = ["alley", "bend", "spiral"].indexOf(form);
-  if (skyline !== -1) hillside(kit, { x, y, z: z - Math.abs(link.depth) / 2, night, index: skyline });
+  if (form === "threshold") return threshold(kit, link, night);
+  if (form === "spiral") hillside(kit, { x, y, z: z - Math.abs(link.depth) / 2, night, index: 2 });
   if (form === "mirror") lookingGlass(kit, { x, y, z: z + 1.68, night, open: true });
-  if (form === "alley" || form === "bend") lane(kit, link, night);
-  else floorboards(kit, link);
+  floorboards(kit, link);
   wings(kit, link, night);
 }
