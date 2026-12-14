@@ -106,6 +106,7 @@ export function createShoreView({
   const shadows = data.subarray(16, 56);
   const crowd = data.subarray(96, 132);
   let posed;
+  let raised;
   let opening;
   function revealOpening() {
     clearTimeout(opening);
@@ -317,7 +318,7 @@ export function createShoreView({
   function compose(base, now, w, h, floor) {
     const frame = state.frame ?? state.line;
     if (!frame) framing = null;
-    else if (frame !== framing?.frame || framing.w !== w || framing.h !== h) {
+    else if (frame !== framing?.frame || framing.w !== w || framing.h !== h || Math.abs(framing.floor - floor) > .001) {
       const head = id => {
         const actor = state.actors.find(a => a.id === id && !a.leaving);
         const pose = actor && placement.get(actor.figure);
@@ -336,7 +337,7 @@ export function createShoreView({
       }
       const side = frame.subject === state.traveler ? -1 : 1;
       posed = null;
-      framing = { frame, w, h, subject: pending ? null : frame.subject,
+      framing = { frame, w, h, floor, subject: pending ? null : frame.subject,
         target: cardCamera(base, {...frame, side}, a, b, w, h, floor) };
     }
     const target = framing?.target ?? base;
@@ -410,7 +411,12 @@ export function createShoreView({
     if (walk) walk.u = progress(t, walk.reverse);
     const { region, style, site } = state;
     const view = walk || site;
-    const level = shoreFloor(height);
+    const dock = document.querySelector(".play-dock");
+    const clear = dock && document.body.dataset.handAway !== "true" && dock.dataset.covered !== "true"
+      ? (dock.getBoundingClientRect().top - rect.top) / height - 0.03 : 1;
+    const goal = Math.max(0.5, Math.min(shoreFloor(height), clear));
+    raised = raised === undefined || reduced ? goal : raised + (goal - raised) * Math.min(1, elapsed / 260);
+    const level = raised;
     const path = walk?.route ?? region;
     const shot = { leg: view.leg, u: path.streamed || path.paths[view.leg].follow ? view.u : cameraBeat(view.leg, view.u) };
     const base = path.camera(shot, width, height, level);
@@ -439,6 +445,7 @@ export function createShoreView({
     if (
       walk || focus || state.movingLens || state.meeting || state.actors.some(a => a.arrival || a.exit) ||
       posed !== state ||
+      Math.abs(level - (state.level ?? level)) > 0.001 ||
       width !== state.width ||
       height !== state.height
     ) {
@@ -492,6 +499,7 @@ export function createShoreView({
       posed = state;
       state.width = width;
       state.height = height;
+      state.level = level;
     }
     try {
       const palette = getPalette();
