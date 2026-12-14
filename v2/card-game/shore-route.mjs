@@ -1,7 +1,11 @@
+import cast from "./shared-cast.json" with { type: "json" };
 import { forestHeight, smoothStep as smooth } from "./landscape/surfaces.mjs";
 
+const playableIds = new Set(cast.avatars.map(a => a.id));
+export const playable = id => playableIds.has(id);
+
 export function sceneRig(id, company) {
-  if (id === "vale" || id === "keeper") return id;
+  if (playable(id) || id === "keeper") return id;
   if (id === "moth") return "pip";
   return company && id.startsWith("greek-") ? id : null;
 }
@@ -59,6 +63,7 @@ function survey(leg, id) {
 const heights = { vale: 1.78, moth: 1.69, keeper: 1.97 };
 const maiden = "greek-ismene";
 export function actorHeight(id) {
+  if (playable(id)) return id === "ada" ? 1.43 : heights.vale;
   if (Object.hasOwn(heights, id)) return heights[id];
   if (id === maiden) return 1.7;
   if (id === "greek-antigone") return 1.66;
@@ -95,10 +100,19 @@ export function groupClose(w, h, floor) {
   return smooth((1.29 - w / (h * floor * 1.16)) / 0.67);
 }
 
-export function mark(id, leg, u, close = 0) {
+export function mark(id, leg, u, close = 0, escort = false) {
   const track = legs[leg][id];
   function lane(t) {
-    const [x, z] = path(track, t);
+    let [x, z] = path(track, t);
+    if (escort) {
+      const bend = (a, b) => Math.sin(Math.PI * Math.max(0, Math.min(1, (t - a) / (b - a))));
+      if (!leg && id === "keeper") {
+        x += .67 * bend(0, .8);
+        z -= .92 * bend(0, .8);
+      }
+      if (leg && id === "keeper") x += .89 * bend(.32, 1);
+      if (leg && id === "moth") z -= 1.06 * bend(.66, 1);
+    }
     const platform = leg ? 1 - smooth(t / 0.18) : smooth((t - 0.73) / 0.25);
     const pond = leg ? 0 : 1 - smooth(t / 0.22);
     const offset = id === "moth" ? 0.19 : id === "keeper" ? -0.19 : 0;
@@ -287,6 +301,27 @@ export function clearRoute(stage) {
   }
 }
 
+function backRow(region, at, rect, floor, close) {
+  const { width, height } = rect;
+  const camera = region.camera(at, width, height, floor);
+  const front = ["vale", "keeper", "moth"].map(id => region.mark(id, at.leg, at.u, close));
+  const project = p => projectFoot(p, camera, width, height, floor);
+  const xs = front.map(p => project(p).left).sort((a,b) => a - b);
+  const depth = .96, c = Math.cos(camera[3]), s = Math.sin(camera[3]);
+  const base = project({ ...front[0], x: front[0].x + depth*s, z: front[0].z - depth*c });
+  xs.unshift(Math.max(0, xs[0] - 1.8 * base.pixels));
+  xs.push(Math.min(width, xs.at(-1) + 1.8 * base.pixels));
+  return () => {
+    let gap = 1;
+    for (let i = 2; i < xs.length; i++)
+      if (xs[i] - xs[i-1] > xs[gap] - xs[gap-1]) gap = i;
+    const mid = (xs[gap] + xs[gap-1]) / 2;
+    xs.splice(gap, 0, mid);
+    const shift = (mid - base.left) / base.pixels;
+    return [depth*s + shift*c, -depth*c + shift*s];
+  };
+}
+
 export function advance(state, trip, camera, floor, t, rect, cast) {
   const { width, height, left, top } = rect;
   const area = cast.getBoundingClientRect();
@@ -295,7 +330,7 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
   const at = state.site;
   const moving = trip && t < 1;
   const guests = [...cast.children].filter(
-    el => el.dataset.avatar && !Object.hasOwn(heights, el.dataset.avatar),
+    el => el.dataset.avatar && !sceneRig(el.dataset.avatar, false),
   );
   if (guests.length) {
     const rest = state.region.camera(at, width, height, floor);
@@ -334,37 +369,48 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
       );
     }
   }
+  const lanes = ["moth", "keeper"].filter(lane => !state.actors.some(a => a.id === lane));
+  const traveler = state.traveler ?? "vale";
+  const close = groupClose(width, height, floor);
+  let next = 0, extra;
   for (const { figure, id, pose } of state.actors) {
-    if (!Object.hasOwn(heights, id)) continue;
+    if (!sceneRig(id, false)) continue;
+    const lead = id === traveler;
+    const guest = playable(id) && !lead;
+    const seat = guest ? next++ : -1;
+    const lane = lead ? "vale" : guest ? lanes[seat] ?? "vale" : id;
     if (figure.hasAttribute("data-shore-extra")) delete figure.dataset.shoreExtra;
     const walking =
       moving &&
-      (id === state.traveler || (trip.from.has(id) && pose === "walk"));
+      (lead || id === trip.companion || (trip.from.has(id) && pose === "walk"));
     const leg = walking ? trip.leg : at.leg;
     const beat =
-      walking && id !== state.traveler ? Math.max(0, (t - 0.028) / 0.972) : t;
+      walking && !lead ? Math.max(0, (t - 0.028) / 0.972) : t;
     const u = walking
       ? progress(state.region.paths[leg].follow ? t : beat, trip.reverse)
       : at.u;
-    const point = state.region.mark(
-      id,
-      leg,
-      u,
-      groupClose(width, height, floor),
-    );
+    const point = state.region.mark(lane, leg, u, close, walking && !lead);
+    if (seat >= lanes.length) {
+      extra ??= backRow(state.region, at, rect, floor, close);
+      const [dx, dz] = extra();
+      point.x += dx;
+      point.z += dz;
+      if (state.region.id === "reflected-shore") point.y = forestHeight(point.x, point.z);
+    }
     const target = projectFoot(point, camera, width, height, floor);
-    const metres = heights[id];
+    const metres = actorHeight(id);
     const scale = (target.pixels * metres) / (height * 0.52 * 0.815);
     const stride = walking
       ? smooth(beat / 0.115) * smooth((1 - beat) / 0.1)
       : 0;
     const reverse = walking && trip.reverse;
     const distance = point.length * (reverse ? 1 - u : u);
-    const duration = id === "vale" ? 28 / 24 : 1;
-    const step = id === "moth" ? 0.76 : id === "vale" ? 0.9 : 0.86;
+    const duration = playable(id) ? 28 / 24 : 1;
+    const step = id === "moth" ? 0.76 : playable(id) ? 0.9 : 0.86;
     const presence = moving && !walking ? smooth((t - 0.69) / 0.18) : 1;
     placement.set(figure, {
       presence,
+      distance,
       time: (duration * distance) / (step * 1.26),
       turn: point.heading + target.yaw + (reverse ? Math.PI : 0),
       ray: target.ray,
@@ -398,7 +444,7 @@ export function castLights(values, state, combat, crowd) {
   crowd?.fill(0);
   if (combat) return values;
   let index = 0;
-  for (const { figure, id, lamp, lit, leaving } of state.actors) {
+  for (const { figure, lamp, lit, leaving } of state.actors) {
     const pose = placement.get(figure);
     if (
       !pose ||
@@ -409,7 +455,7 @@ export function castLights(values, state, combat, crowd) {
     )
       continue;
     const { point, metres, wick, feet } = pose;
-    const slot = state.company ? index++ : id === "vale" ? 0 : id === "moth" ? 1 : 2;
+    const slot = index++;
     const body = [point.x, point.y, point.z, metres];
     if (slot < 3) {
       values.set(body, slot * 4);
