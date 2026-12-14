@@ -1,8 +1,31 @@
 import { hillside } from "./hillside.mjs";
 
+function abutment({ box }, [x, y, z], side, night) {
+  const wall = "#263945", iron = "#243343", trim = "#467073";
+  const face = (color, u, v, d, w, h, depth) =>
+    box(color, [x + side * u, y + v, z + d], [w, h, depth]);
+  face(wall, 5.2, -4.02, 0.15, 10.38, 8, 7.1);
+  face(iron, 5.15, -0.14, 0.15, 10.34, 0.26, 7.22);
+  for (let i = 0; i < 3; i++) {
+    const h = -0.39 - i * 2.46;
+    face(trim, 0, h, 0.15, 0.2, 0.2, 7.21);
+    face("#af7442", -0.1, h + 0.04, 0.15, 0.04, 0.055, 7.22);
+    for (const d of [-2.21, 0.13, 2.47]) {
+      face(iron, 0, h - 1.05, d, 0.06, 1.35, 1.98);
+      for (const j of [-1, 0, 1])
+        face(i === 1 || j === 0 ? "#426376" : night ? "#ffab55" : "#d59561",
+          -0.05, h - 1.05, d + j * 0.59, 0.055, 1.13, 0.53);
+      face(trim, -0.08, h - 1.72, d, 0.3, 0.12, 2.09);
+    }
+  }
+  for (const d of [-3.16, -1.04, 1.3, 3.56]) face(trim, 0, -4.06, d, 0.23, 7.8, 0.19);
+}
+
 export function stairway(kit, link, night) {
   const { box, beam, cylinder } = kit;
   const { center: x, y, z, decks, steps, ends } = link;
+  abutment(kit, ends[0], -1, night);
+  abutment(kit, ends.at(-1), 1, night);
   hillside(kit, { x, y, z, night, index: link.index });
   const iron = "#324050", jade = "#356467", bronze = "#db9050";
   for (const [i, { p: [u, h, d], pitch }] of steps.entries()) {

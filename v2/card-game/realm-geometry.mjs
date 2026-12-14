@@ -41,6 +41,7 @@ function ends(site, style, walk) {
     const reach = r.link?.halfSpan ?? 1.14;
     from.edge = mid - r.sign * reach;
     to.edge = mid + r.sign * reach;
+    if (r.link) from.passage = to.passage = true;
     from.side = r.sign;
     to.side = -r.sign;
   }
@@ -57,7 +58,7 @@ function translate(data, stride, cell) {
   let end = 0;
   for (let i = 0; i < data.length; i += size) {
     let outside = !!side,
-      front = !!side && !!p,
+      front = !!side && !!p && !cell.passage,
       high = false;
     for (let k = 0; k < points; k++) {
       const j = i + k * step;

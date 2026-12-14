@@ -93,15 +93,13 @@ export function joinSites(a, b) {
     link,
     shift,
     paths,
-    mark(id, leg, u, close) {
-      if (!link || id === "vale") return route.mark(id, leg, u, close);
-      const lead = route.mark("vale", leg, u);
+    mark(id, leg, u, close = 0) {
+      if ((!link && !door) || id === "vale") return route.mark(id, leg, u, close);
       const blend = smoothStep(u / 0.20) * smoothStep((1 - u) / 0.20);
       const offset = (id === "keeper" ? 1 : -1) * (1.13 - 0.44 * close);
-      const point = route.mark("vale", leg, u - 0.064 * blend);
+      const point = route.mark("vale", leg, u - (door ? 0.135 : 0.064) * blend);
       point.x += offset * (1 - blend);
-      point.z += 0.28 * blend;
-      point.length = lead.length;
+      if (link) point.z += 0.28 * blend;
       return point;
     },
     camera({ u }, w, h, floor) {
