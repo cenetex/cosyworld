@@ -210,15 +210,6 @@ function trace(device, active, ctx, width, h, s) {
     pool(ctx, lx, ly, scale * 0.08, scale * 0.09, "#ffdf7a", 0.85);
 }
 
-export async function actorModel(id, signal) {
-  const path = "assets/black-pond/" + id + ".glb";
-  const response = globalThis.inkModels?.[path]
-    ? await resource(path, signal)
-    : await fetch(new URL("../../" + path, import.meta.url), { signal });
-  if (!response.ok) throw Error("Missing actor " + id);
-  return response.arrayBuffer();
-}
-
 export function createCast() {
   const controller = new AbortController();
   const loaded = new Map(),
@@ -228,7 +219,12 @@ export function createCast() {
   async function load(id) {
     if (!device) return;
     try {
-      const bytes = await actorModel(id, signal);
+      const response = await resource(
+        "assets/black-pond/" + id + ".glb",
+        signal,
+      );
+      if (!response.ok) throw Error("Missing traveller " + id);
+      const bytes = await response.arrayBuffer();
       if (signal.aborted || device.gl.isContextLost()) return;
       const bound = bindInk(device, actors.get(id), (inspect) =>
         valeModel(device.gl, bytes, inspect),
