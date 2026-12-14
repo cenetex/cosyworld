@@ -466,11 +466,11 @@ export async function createPortrait(gl, id, bytes) {
     }
     function prepare(mirror) {
       gl.useProgram(u.program);
+      gl.uniform1i(u.harbor, harbor);
       gl.activeTexture(gl.TEXTURE3);
       gl.bindSampler(3, null);
       gl.bindTexture(gl.TEXTURE_2D, u.tile);
       gl.uniform1i(u.human, human);
-      gl.uniform1i(u.harbor, harbor);
       gl.uniform1i(u.resting, resting);
       gl.uniform1f(u.dusk, palette.dusk);
       gl.uniform1f(u.stride, roll ? 0 : strength);
