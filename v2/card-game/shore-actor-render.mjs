@@ -15,7 +15,8 @@ layout(location=2) in vec3 color;
 layout(location=3) in vec4 joints;
 layout(location=4) in vec4 weights;
 layout(location=5) in vec2 texcoord;
-uniform mat4 bones[36], grip;
+uniform mat4 bones[48], grip;
+uniform bool resting;
 uniform int part;
 uniform bool isLamp;
 layout(location=8) in vec4 fibre;
@@ -39,6 +40,7 @@ void main(){
   mat4 skin=isLamp ? grip :
     bones[j.x]*weights.x+bones[j.y]*weights.y+bones[j.z]*weights.z+bones[j.w]*weights.w;
   p=(skin*vec4(position,1.)).xyz;
+  if(resting) p.y=max(p.y,.002);
   n=mat3(skin)*normal;
   mat2 spin=mat2(cos(turn),-sin(turn),sin(turn),cos(turn));
   paintCoordinates();
@@ -176,6 +178,7 @@ function uniforms(gl) {
       "presence",
       "shade",
       "bones",
+      "resting",
       "view",
       "grip",
       "wick",
@@ -246,14 +249,14 @@ function illuminate(gl, u, route, { lights, shadows }) {
 }
 
 export function shoreStrokes(id, material, mesh) {
-  if (!playable(id) && !id.startsWith("greek-")) return spiritPaths(id, material, mesh);
+  if (id === "moth" || id === "keeper") return spiritPaths(id, material, mesh);
   if (material !== 0) return [];
   return characterPaths(mesh, { ...mesh.appearance, id });
 }
 
 export async function createPortrait(gl, id, bytes) {
   const height = actorHeight(id);
-  const human = playable(id) || id.startsWith("greek-");
+  const human = id !== "moth" && id !== "keeper";
   const parts = [];
   const model = await shoreRig(gl, bytes, (material, vao, mesh) => {
     const paths = shoreStrokes(id, material, mesh);
@@ -294,8 +297,9 @@ export async function createPortrait(gl, id, bytes) {
   ) {
     const route = placement.get(figure);
     if (figure && (!route || route.presence === 0)) return null;
-    const transfer = route?.transfer;
-    if (route?.trading) {
+    const resting = name === "Sleep" || name === "Repose";
+    const transfer = !resting && route?.transfer;
+    if (!resting && route?.trading) {
       carrying = true;
       name = "Idle";
     }
@@ -305,8 +309,8 @@ export async function createPortrait(gl, id, bytes) {
       lit = lamp && transfer.to.querySelector(".portrait-held-item")?.dataset.lit === "true";
       name = carrying ? "Idle" : "Ground Idle";
     }
-    if (Number.isFinite(route?.restTurn)) turn = route.restTurn;
-    const strength = route?.stride ?? 0;
+    if (!resting && Number.isFinite(route?.restTurn)) turn = route.restTurn;
+    const strength = resting ? 0 : route?.stride ?? 0;
     const seconds = Math.min(0.12, Math.max(0, (now - lastTime) / 1000));
     const ease = reduced || lastTime == null ? 1 : 1 - Math.exp(-11 * seconds);
     lastTime = now;
@@ -328,7 +332,7 @@ export async function createPortrait(gl, id, bytes) {
           }
         : null);
     const near = (a, b) => b + Math.atan2(Math.sin(a - b), Math.cos(a - b));
-    if (route?.walking) {
+    if (!resting && route?.walking) {
       const empty = !carrying && model.clips.has("Walk Empty");
       name = empty ? "Walk Empty" : "Walk";
       prior = { name: empty ? "Ground Idle" : "Idle", time };
@@ -337,7 +341,7 @@ export async function createPortrait(gl, id, bytes) {
       const facing = near(route.turn, lastTurn ?? turn);
       const rest = near(turn, lastTurn ?? turn);
       turn = rest + (facing - rest) * route.pivot;
-    } else if (route && !combat && lastTurn != null) {
+    } else if (!resting && route && !combat && lastTurn != null) {
       turn = lastTurn + (near(turn, lastTurn) - lastTurn) * ease;
     }
     lastTurn = turn;
@@ -345,7 +349,7 @@ export async function createPortrait(gl, id, bytes) {
     const [rayX, rayY, rayZ] = route?.ray ?? [0, -0.058, 0];
 
     let reach;
-    if (route?.reach) {
+    if (!resting && route?.reach) {
       const { receive, inRight, hold } = route.reach;
       const angle = turn - route.yaw, c = Math.cos(angle), s = Math.sin(angle);
       const local = ({ x, y, z, weight }) => {
@@ -360,15 +364,15 @@ export async function createPortrait(gl, id, bytes) {
       }
       if (!transfer && figure.dataset.offering) lamp = false;
     }
-    const grip = model.pose(time, name, prior, mix, acting, reach, { turn, ray: route?.ray });
+    const grip = model.pose(time, name, prior, mix, resting ? null : acting, reach, { turn, ray: route?.ray });
     const c = Math.cos(turn),
       s = Math.sin(turn);
     const ratio = route ? 1 : gl.drawingBufferWidth / gl.drawingBufferHeight;
-    const soles = route ? 0.88 : 0.908;
+    const soles = route ? 0.88 : resting ? 0.94 : 0.908;
     const scale = Math.min((route ? 0.815 : 0.88) / height, 0.81 * ratio);
     const left = model.soles[0](),
       right = model.soles[1]();
-    const ground = Math.min(left[1], right[1]);
+    const ground = resting ? 0 : Math.min(left[1], right[1]);
     for (let k = 13; k < model.skin.length; k += 16) model.skin[k] -= ground;
     grip[13] -= ground;
     function contact(location, [x, y, z]) {
@@ -414,6 +418,7 @@ export async function createPortrait(gl, id, bytes) {
       gl.bindSampler(3, null);
       gl.bindTexture(gl.TEXTURE_2D, u.tile);
       gl.uniform1i(u.human, human);
+      gl.uniform1i(u.resting, resting);
       gl.uniform1f(u.dusk, night ? .83 : .18);
       gl.uniform1f(u.stride, roll ? 0 : strength);
       gl.uniform3f(u.ray, rayX, rayY, rayZ);
@@ -473,6 +478,7 @@ export async function createPortrait(gl, id, bytes) {
     const factor = scale / Math.max(0.42, 1 - rayZ * z);
     return [factor * (x + rayX * z), soles - factor * (y + rayY * z), render];
   }
+  renderActor.count = ink.count;
   renderActor.attachLamp = async (bytes) => {
     if (disposed) return;
     const lampParts = [];

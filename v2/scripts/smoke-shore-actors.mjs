@@ -99,6 +99,9 @@ try {
   assert(idle.equals(await page.screenshot()), "clearing selection restores it");
   await show({ facing: "left", walking: true, reduced: false });
   await page.waitForFunction((n) => window.draws >= n + 12, still + 9);
+  await show({ pose: "sleep", rest: "Sleep", lamp: false });
+  assert.equal(await visible.count(), 1);
+  assert(!idle.equals(await page.screenshot()), "a sleeping actor leaves the idle stance");
   await show({ pose: "sleep" });
   assert.equal(await visible.count(), 0);
   await show({ company: true, illustrated: true });

@@ -20,9 +20,8 @@ export function stageModelAllowed(actor, portrait, state) {
       !state.shade &&
       !state.combat &&
       actor.presence === "present" &&
-      ["listen", "speak", "walk"].includes(actor.pose) &&
+      (actor.rest || ["listen", "speak", "walk"].includes(actor.pose)) &&
       actor.movement?.kind !== "leave" &&
-      portrait &&
-      actor.cutout === "./" + portrait,
+      (actor.rest || (portrait && actor.cutout === "./" + portrait)),
   );
 }

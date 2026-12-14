@@ -43,7 +43,7 @@ export function companyCast(
     return {
       ...actor,
       slot,
-      arrival: same && !reduced && !crossing ? (was ? was.arrival : {}) : null,
+      arrival: actor.pose !== "sleep" && same && !reduced && !crossing ? (was ? was.arrival : {}) : null,
     };
   });
   for (const actor of cast
@@ -80,7 +80,7 @@ export function meeting(actors, first, second, kind, start, speed = 1) {
   if (
     !first ||
     first === second ||
-    pair.some((a) => !a?.figure.dataset.shoreModel)
+    pair.some((a) => !a?.figure.dataset.shoreModel || a.pose === "sleep")
   )
     return;
   const points = pair.map((a) => placement.get(a.figure)?.point);

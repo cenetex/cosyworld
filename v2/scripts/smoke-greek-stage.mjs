@@ -167,7 +167,8 @@ async function inspect(page, name) {
     void: ["elysium-claude", "vale"],
     "harbor-covered": ["greek-rhapsode"],
     harbor: ["greek-shipmaster", "greek-rhapsode"],
-    sleep: ["greek-rhapsode"],
+    sleep: ["greek-shipmaster", "greek-rhapsode"],
+    fates: ["fate-blind"],
     gate: ["greek-antigone"],
     courtyard: ["greek-baker"],
     blind: [],
@@ -374,6 +375,7 @@ async function run(page, origin, mode) {
     ship = "greek-shipmaster",
     place =
       {
+        fates: "greek-fates-terrace",
         gate: "greek-gate",
         porch: "greek-academy-porch",
         void: "elysium-void-002",

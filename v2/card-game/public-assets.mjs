@@ -26,10 +26,13 @@ import { bowPortraitAssets } from "./bow-art.mjs";
 import { pipFrameAssets } from "./pip-paperdoll.mjs";
 import { CHIME_FILES } from "./card-sfx.mjs";
 
+import { stageFiles } from "./stage-cast.mjs";
 import voidCast from "./assets/void-stage/cast.json" with { type: "json" };
 import greekCast from "./assets/greek-stage/cast.json" with { type: "json" };
 
 const files = [
+  "stage-cast.mjs", ...stageFiles,
+  "black-pond/ink/figure-mesh.mjs", "black-pond/ink/brass-figures.mjs",
   "assets/black-pond/ink-cast.json", "black-pond/ink/cast.mjs",
   "black-pond/ink/pond-scene.mjs",
   "black-pond/ink/pond-stage.mjs",
@@ -614,7 +617,7 @@ const files = [
   "shore-actors.mjs",
   "shore-route.mjs",
   "shore-combat.mjs",
-  "shore-rig.mjs",
+  "shore-rig.mjs", "shore-rest.mjs",
   "shore-actor-render.mjs",
   "depth-parallax.mjs",
   "depth-parallax-view.mjs",
