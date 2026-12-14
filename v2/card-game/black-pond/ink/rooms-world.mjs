@@ -163,7 +163,7 @@ function workshop(g, id, seed, night) {
       }
     }
   }
-  function room(k) {
+  function room(k, passage = false) {
     block(0, 0.65, -3.3, 24, 6, 0.2, k);
     block(0, 0.65, -3.13, 24, 1.05, 0.14, walnut, maple);
     for (let x = -9; x <= 9; x += 0.56)
@@ -171,9 +171,19 @@ function workshop(g, id, seed, night) {
     for (const y of [0.67, 1.68, 4.78, 5.16])
       block(0, y, -3.03, 22, 0.11, 0.22, oak, maple, ink);
     for (const d of sides) {
-      block(d * 5.15, 0.65, 0.3, 0.29, 6, 7, k, walnut, k);
+      if (passage) {
+        const x = d * 5.15;
+        for (const side of sides) {
+          block(x, .65, side * 2.2, .29, 4.8, 2.2, k, walnut, k);
+          block(x, .65, side * 1.1, .46, 3, .16, oak, maple, walnut);
+          block(x, .65, side * 1.1, .52, .21, .22, brass);
+        }
+        block(x, 3.6, 0, .29, 1.85, 2.2, k);
+        block(x, 3.5, 0, .46, .24, 2.47, oak, maple, walnut);
+      } else block(d * 5.15, 0.65, 0.3, 0.29, 6, 7, k, walnut, k);
       for (let z = -3; z < 2; z += 1.6)
-        block(d * 4.96, 0.65, z, 0.18, 5.1, 0.21, walnut, maple, oak);
+        if (!passage || Math.abs(z) > 1)
+          block(d * 4.96, 0.65, z, 0.18, 5.1, 0.21, walnut, maple, oak);
     }
     block(0, 5.42, 0, 11, 0.16, 7, walnut);
     for (let z = -3; z < 2; z += 1.6)
@@ -408,10 +418,10 @@ function academy(a, id) {
       tree(d * 5.8, 0.65, -3, 1.66);
       block(d * 2.6, 0.65, -2.3, 0.078, 3.93, 0.078, ink);
       badge(d * 2.6, 3.61, -2.21, 1.22);
-      table(d * 3, -1.25, 2, 0.47, 0.54);
-      block(d * 3, 1.11, -1.48, 2, 0.42, 0.09, oak);
+      table(d * 3, -1.68, 2, 0.47, 0.54);
+      block(d * 3, 1.11, -1.91, 2, 0.42, 0.09, oak);
       for (let i = 0; i < 6; i++)
-        plant(d * (3.44 + i * 0.5), 0.65, -0.25, 0.18 + roll() * 0.13);
+        plant(d * (4.28 + i * 0.38), 0.65, -1.8, 0.18 + roll() * 0.13);
     }
     for (const y of [3.54, 5.67]) block(0, y, -5.82, 2.76, 0.16, 1.72, cream);
     dial(0, 4.56, -5.06, 0.74);
@@ -431,7 +441,7 @@ function academy(a, id) {
       window(i * 1.43, 0.7, 1.43, 3.5, a.night, -4.3);
     for (const d of sides) {
       tree(d * 4.2, 0.65, -6.4, 1.6);
-      for (let z = -4; z < 2; z += 1.3) {
+      for (const z of [-4, -2.56, -1.12, 1.12, 2.56]) {
         block(d * 3.86, 0.65, z, 0.11, 3.52, 0.12, teal);
         quad(
           [0, 5.51, z],
@@ -464,31 +474,30 @@ function academy(a, id) {
             2,
           );
       }
-      for (let i = 0; i < 6; i++) {
-        const z = -3 + i * 0.8;
+      for (const z of [-3.55, -2.65, -1.75, 1.64, 2.54]) {
         table(d * 2.98, z, 1.58);
         for (let j = 0; j < 3; j++)
           plant(d * (2.47 + j * 0.51), 1.52, z, 0.17 + roll() * 0.13);
-        plant(d * 2, 0.65, z, 0.18 + roll() * 0.12);
+        plant(d * 2.15, 0.65, z, 0.14 + roll() * 0.06);
       }
     }
     badge(0, 3.92, -3.9, 1.02);
     return;
   }
-  room(lab ? "#6e8890" : lunch ? "#b96a4b" : "#e5b887");
+  room(lab ? "#6e8890" : lunch ? "#b96a4b" : "#e5b887", true);
   if (id.endsWith("library")) {
     planks();
     window(0, 1.35, 2.54, 3.45);
     for (const d of sides) {
       for (const x of [2.3, 4.28]) shelf(d * x);
-      table(d * 2.21, -1.22, 2.34);
-      block(d * 2.3, 1.52, -1.22, 0.04, 0.55, 0.04, brass);
-      shade(d * 2.3, 2.02, -1.22, 0.31, "#298c64", false);
+      table(d * 2.76, -1.62, 2.04);
+      block(d * 2.97, 1.52, -1.62, 0.04, 0.55, 0.04, brass);
+      shade(d * 2.97, 2.02, -1.62, 0.31, "#298c64", false);
       for (let i = 0; i < 4; i++)
         block(
-          d * 1.62 + i * 0.018,
+          d * 2.18 + i * 0.018,
           1.52 + i * 0.085,
-          -1.18,
+          -1.58,
           0.45,
           0.083,
           0.32,
@@ -507,10 +516,9 @@ function academy(a, id) {
   for (const d of sides) {
     window(d * 3.8, 1.65, 2.11, 3);
     shade(d * 2.26, 4, -1, 0.39, teal);
-    plant(d * 3.75, 0.65, -1.98, 0.41);
-    for (let i = 0; i < 3; i++) {
-      const z = -2.23 + i * 1.36,
-        x = d * ((lunch ? 2.72 : 2.07) + i * 0.32);
+    plant(d * 4.47, 0.65, -2.52, 0.24);
+    for (const z of [-2.14, 1.52]) {
+      const x = d * (lunch ? 3.27 : 2.68);
       table(x, z, lunch ? 3 : 1.84, 0.86, 0.84, lab ? twilight : maple);
       for (const b of sides) {
         block(x + b * 0.52, 1.51, z, 0.43, 0.028, 0.36, lunch ? ruby : paper);
