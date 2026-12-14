@@ -1,4 +1,5 @@
-[data-portrait-missing] > img { visibility: hidden; }
+:is([data-portrait-missing], [data-portrait-ready]) > img { visibility: hidden; }
+#hand .card.avatar:has(.art[data-portrait-missing]) .name { opacity: 1; }
 [data-portrait-ready] > canvas[data-cast-bust] {
   position: absolute;
   inset: 0;

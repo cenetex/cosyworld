@@ -93,11 +93,11 @@ function schedule() {
   if (busy || document.hidden) return;
   for (const [host, subject] of active) {
     const source = sources.get(subject.figure);
-    if (source?.role !== subject.role || !host.hasAttribute("data-portrait-missing") || tiles.has(subject.key)) continue;
+    if (gl?.isContextLost() || source?.role !== subject.role || !host.hasAttribute("data-portrait-missing") || tiles.has(subject.key)) continue;
     busy = true;
     requestAnimationFrame(async () => {
       try {
-        if (document.hidden || ![...active.values()].includes(subject)) return;
+        if (document.hidden || active.get(host)?.key !== subject.key) return;
         const tile = await render(subject, source.bytes);
         tiles.set(subject.key, tile);
         for (const [target, current] of active)
@@ -117,18 +117,19 @@ function schedule() {
 
 async function render({ role, asleep, place }, bytes) {
   const { createPortrait } = await import("./shore-actor-render.mjs");
-  if (!gl || gl.isContextLost()) {
+  if (!gl) {
     const scratch = document.createElement("canvas");
     scratch.width = 540;
     scratch.height = 810;
     gl = scratch.getContext("webgl2", { alpha: true, antialias: false });
     if (!gl) throw Error("Portrait rendering requires WebGL 2");
+    scratch.addEventListener("webglcontextlost", event => event.preventDefault());
     scratch.addEventListener("webglcontextrestored", () => {
-      gl = null;
       for (const [key, tile] of tiles) if (!tile) tiles.delete(key);
       refresh();
     });
   }
+  if (gl.isContextLost()) throw Error("Portrait context lost");
   const draw = await createPortrait(gl, role, bytes);
   try {
     draw({ ...portraitPose(role, asleep), place });
