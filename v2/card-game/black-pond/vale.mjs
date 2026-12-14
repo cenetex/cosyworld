@@ -49,8 +49,6 @@ export function valeModel(gl, buffer, inspect) {
   const offset = (index) => startOf(accessors[index]);
   const floats = (index, n) =>
     new Float32Array(buffer, offset(index), accessors[index].count * n);
-  const { joints, inverseBindMatrices } = skins[0],
-    bind = floats(inverseBindMatrices, 16);
   const motion = skins[0].extras?.motion;
   const socket = nodes.findIndex(
     (n) => n.name === (motion?.grip?.socket ?? "LampSocket"),
@@ -65,6 +63,8 @@ export function valeModel(gl, buffer, inspect) {
       new Uint16Array(buffer, offset(face.indices), accessors[face.indices].count),
       body.extras?.appearance);
   }
+  const { joints, inverseBindMatrices } = skins[0],
+    bind = floats(inverseBindMatrices, 16);
   function hasHem(index) {
     if (index === undefined) return false;
     const count = accessors[index].count;
