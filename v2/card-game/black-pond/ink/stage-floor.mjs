@@ -5,10 +5,21 @@ import { geometry, objectModel } from "./pond-world.mjs";
 export function floorMarks(stage, elements) {
   const w = stage.clientWidth,
     h = stage.clientHeight;
+  const cast = stage.querySelector("#cast");
+  const avoid = [];
+  if (elements.length && cast && w > 700) {
+    const rect = cast.getBoundingClientRect();
+    const left = rect.left - stage.getBoundingClientRect().left;
+    for (const el of cast.querySelectorAll(".portrait:not([data-removing])")) {
+      const mark = Number.parseFloat(el.style.getPropertyValue("--stage-x"));
+      if (Number.isFinite(mark)) avoid.push((left + (rect.width * mark) / 100) / w);
+    }
+  }
   return elements
     .filter((el) => el.offsetWidth > 0)
     .map((el) => ({
       id: el.dataset.item,
+      avoid,
       variant: el.dataset.variant,
       lit: el.dataset.lit === "true",
       x: el.offsetLeft / w,
@@ -55,7 +66,7 @@ export function floorMesh(marks, target, aspect, place, support) {
     contacts = [],
     centers = [];
   let wick = null;
-  for (const { id, variant, x, lift, span, lit } of marks) {
+  for (const { id, variant, x, lift, span, lit, avoid } of marks) {
     const model = objectModel(id, variant);
     if (!model) continue;
     const height = Math.min(0.123, aspect * 0.166, span * 1.24);
@@ -66,7 +77,7 @@ export function floorMesh(marks, target, aspect, place, support) {
       aspect,
       place,
     );
-    const at = support ? support(desired, target, aspect, height) : desired;
+    const at = support ? support(desired, target, aspect, height, avoid, centers) : desired;
     const size = height / project(at, target, aspect)[2];
     const facing = Math.atan2(target[0] - at[0], target[2] - at[2]);
     const paper = /map|pass|card|sketch|notebook|writ|routes|tag|weaving/.test(id);
@@ -145,9 +156,9 @@ export function floorSupport(vertices, place) {
     return nearest;
   }
 
-  return ([x, y, z], camera, aspect, height) => {
+  return ([x, y, z], camera, aspect, height, avoid = [], centers = []) => {
     let best,
-      score = -1;
+      score = -Infinity;
     for (const [across, forward] of [
       [0, 0],
       [0, 0.36],
@@ -165,7 +176,7 @@ export function floorSupport(vertices, place) {
       p[1] -= firstHit(p, 0, -rise, 0, true) * rise;
       best ??= p;
       const [u, v, scale] = project(p, camera, aspect);
-      const inset = (0.38 * height) / aspect;
+      const inset = (0.5 * height) / aspect;
       if (u < inset || u > 1 - inset || v > (pond ? 0.845 : 0.83)) continue;
       const size = height / scale;
       let clear = 0;
@@ -185,6 +196,14 @@ export function floorSupport(vertices, place) {
         )
           clear++;
       }
+      if (avoid.some((x) => Math.abs(u - x) * aspect < 0.12)) clear -= 3;
+      if (
+        centers.some(([, point]) => {
+          const [a, b] = project(point, camera, aspect);
+          return Math.hypot((u - a) * aspect, v - b) < height * 0.68;
+        })
+      )
+        clear -= 3;
       if (clear === 4) return p;
       if (clear > score) {
         score = clear;

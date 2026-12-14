@@ -76,6 +76,15 @@ it("finds the raised ground, keeping props clear of an obscuring wall", () => {
   expect(Math.abs(point[0])).toBeGreaterThan(0.11);
 });
 
+it("uses a nearby clear mark when the original is hidden by a foreground figure", () => {
+  const camera = realmCamera("station", 1.6);
+  const support = floorSupport(new Float32Array(), "station");
+  const item = { ...prop("oil", 0.24), avoid: [0.24] };
+  const { centers } = floorMesh([item], camera, 1.6, "station", support);
+  const [x] = project(centers[0][1], camera, 1.6);
+  expect(Math.abs(x - 0.24) * 1.6).toBeGreaterThan(0.119);
+});
+
 it("fits the six wide marks on top of the train benches during the camera move", () => {
   const g = geometry();
   roomsWorld(g, { id: "train", seed: 31, painting: "" });

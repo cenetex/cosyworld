@@ -234,9 +234,9 @@ export function atelier({ triangle, stroke }, random) {
     }
   }
   function tree(x, y, z, s = 1, bloom = false) {
-    // Keep later scenery and encounters on their existing seeded sequence.
     const start = index;
-    index += 8 * (1 + 5 * (3 + 28 + 51));
+    const originalTreeSamples = 3288;
+    index += originalTreeSamples;
     let k = 0;
     const draw = () => random(start, ++k);
     const near = z > -7;
