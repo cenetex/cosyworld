@@ -1,7 +1,11 @@
+import cast from "./shared-cast.json" with { type: "json" };
 import { forestHeight, smoothStep as smooth } from "./landscape/surfaces.mjs";
 
+const seats = new Set(cast.avatars.map(a => a.id));
+export const playable = id => seats.has(id);
+
 export function sceneRig(id, company) {
-  if (id === "vale" || id === "keeper") return id;
+  if (playable(id) || id === "keeper") return id;
   if (id === "moth") return "pip";
   return company && id.startsWith("greek-") ? id : null;
 }
@@ -59,6 +63,7 @@ function survey(leg, id) {
 const heights = { vale: 1.78, moth: 1.69, keeper: 1.97 };
 const maiden = "greek-ismene";
 export function actorHeight(id) {
+  if (playable(id)) return id === "ada" ? 1.43 : heights.vale;
   if (Object.hasOwn(heights, id)) return heights[id];
   if (id === maiden) return 1.7;
   if (id === "greek-antigone") return 1.66;
@@ -295,7 +300,7 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
   const at = state.site;
   const moving = trip && t < 1;
   const guests = [...cast.children].filter(
-    el => el.dataset.avatar && !Object.hasOwn(heights, el.dataset.avatar),
+    el => el.dataset.avatar && !sceneRig(el.dataset.avatar, false),
   );
   if (guests.length) {
     const rest = state.region.camera(at, width, height, floor);
@@ -334,37 +339,51 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
       );
     }
   }
+  const lanes = ["moth", "keeper"].filter(lane => !state.actors.some(a => a.id === lane));
+  const traveler = state.traveler ?? "vale";
+  let next = 0;
   for (const { figure, id, pose } of state.actors) {
-    if (!Object.hasOwn(heights, id)) continue;
+    if (!sceneRig(id, false)) continue;
+    const lead = id === traveler;
+    const guest = playable(id) && !lead;
+    const seat = guest ? next++ : -1;
+    const lane = lead ? "vale" : guest ? lanes[seat] ?? "vale" : id;
     if (figure.hasAttribute("data-shore-extra")) delete figure.dataset.shoreExtra;
     const walking =
       moving &&
-      (id === state.traveler || (trip.from.has(id) && pose === "walk"));
+      (lead || id === trip.companion || (trip.from.has(id) && pose === "walk"));
     const leg = walking ? trip.leg : at.leg;
     const beat =
-      walking && id !== state.traveler ? Math.max(0, (t - 0.028) / 0.972) : t;
+      walking && !lead ? Math.max(0, (t - 0.028) / 0.972) : t;
     const u = walking
       ? progress(state.region.paths[leg].follow ? t : beat, trip.reverse)
       : at.u;
     const point = state.region.mark(
-      id,
+      lane,
       leg,
       u,
       groupClose(width, height, floor),
     );
+    if (seat >= lanes.length) {
+      const row = seat - lanes.length;
+      point.x += (row - 1) * .84;
+      point.z -= .96;
+      if (state.region.id === "reflected-shore") point.y = forestHeight(point.x, point.z);
+    }
     const target = projectFoot(point, camera, width, height, floor);
-    const metres = heights[id];
+    const metres = actorHeight(id);
     const scale = (target.pixels * metres) / (height * 0.52 * 0.815);
     const stride = walking
       ? smooth(beat / 0.115) * smooth((1 - beat) / 0.1)
       : 0;
     const reverse = walking && trip.reverse;
     const distance = point.length * (reverse ? 1 - u : u);
-    const duration = id === "vale" ? 28 / 24 : 1;
-    const step = id === "moth" ? 0.76 : id === "vale" ? 0.9 : 0.86;
+    const duration = playable(id) ? 28 / 24 : 1;
+    const step = id === "moth" ? 0.76 : playable(id) ? 0.9 : 0.86;
     const presence = moving && !walking ? smooth((t - 0.69) / 0.18) : 1;
     placement.set(figure, {
       presence,
+      distance,
       time: (duration * distance) / (step * 1.26),
       turn: point.heading + target.yaw + (reverse ? Math.PI : 0),
       ray: target.ray,
@@ -398,7 +417,7 @@ export function castLights(values, state, combat, crowd) {
   crowd?.fill(0);
   if (combat) return values;
   let index = 0;
-  for (const { figure, id, lamp, lit, leaving } of state.actors) {
+  for (const { figure, lamp, lit, leaving } of state.actors) {
     const pose = placement.get(figure);
     if (
       !pose ||
@@ -409,7 +428,7 @@ export function castLights(values, state, combat, crowd) {
     )
       continue;
     const { point, metres, wick, feet } = pose;
-    const slot = state.company ? index++ : id === "vale" ? 0 : id === "moth" ? 1 : 2;
+    const slot = index++;
     const body = [point.x, point.y, point.z, metres];
     if (slot < 3) {
       values.set(body, slot * 4);

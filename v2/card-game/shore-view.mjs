@@ -2,6 +2,7 @@ import {
   advance,
   exchangeCamera,
   placement,
+  playable,
   cameraBeat,
   castLights,
   clearRoute,
@@ -378,7 +379,7 @@ export function createShoreView({
           if (!pose || pose.walking) return;
           const face = (i ? -side : side) * (focus.fight ? 1.66 : width < height ? .27 : .8)
             - (focus.fight || id === "moth" ? 0 : .37);
-          const rest = pose.restTurn ?? (id === "vale" ? -.72 : .37);
+          const rest = pose.restTurn ?? (playable(id) ? -.72 : .37);
           pose.restTurn = rest + (face + camera[3] - rest) * focus.blend;
         });
       }

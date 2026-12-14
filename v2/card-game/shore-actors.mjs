@@ -1,9 +1,9 @@
 import { combatCue, combatJoints, sampleJoints } from "./shore-combat.mjs";
-import { placement, sceneRig } from "./shore-route.mjs";
+import { placement, playable, sceneRig } from "./shore-route.mjs";
 import { sceneTracer } from "./black-pond/ink/tracing.mjs";
 
 const greek = id => id.startsWith("greek-");
-const traveller = id => id === "vale" || greek(id);
+const traveller = id => playable(id) || greek(id);
 let residents;
 async function fetchModel(name, signal) {
   if (greek(name)) {
@@ -11,7 +11,7 @@ async function fetchModel(name, signal) {
     return (residents ??= greekModels())(name, signal);
   }
   const url = new URL(
-    "./assets/black-pond/" + (name === "vale" ? "" : "cast/") + name + ".glb",
+    "./assets/black-pond/" + (playable(name) ? "" : "cast/") + name + ".glb",
     import.meta.url,
   );
   const response = await fetch(url, { signal });
@@ -43,7 +43,7 @@ function visibleActor(stage, state, id) {
       (item.dataset.item === "lamp" && !actor.lamp))
   )
     return null;
-  return state.company ? { ...actor, carrying: !!item } : actor;
+  return state.company || playable(id) && !actor.lamp ? { ...actor, carrying: !!item } : actor;
 }
 
 function performanceFor(previous, actor, state, place, now) {
@@ -101,7 +101,7 @@ function sample(current, now, combat, toward) {
       turn: toward === "left" ? -1.12 : 1.12,
     };
   const turn =
-    current.id === "vale" ? (direction > 0 ? 0.19 : -0.72) : direction * 0.37;
+    playable(current.id) ? (direction > 0 ? 0.19 : -0.72) : direction * 0.37;
   const time = action ? (now - action.start) / 1000 : 0;
   if (!action || time >= action.duration) return { ...current, ...idle, turn };
   const u = Math.min(1, time / 0.2, (action.duration - time) / 0.2);
@@ -478,7 +478,7 @@ export function createShoreActors(stage, ready, gl) {
         if (!layers.has(id)) layers.set(id, portrait(stage, id, prop, ready, gl, rigReady));
       }
       for (const [id, layer] of layers) {
-        if (greek(id) && !active.has(id)) {
+        if ((greek(id) || (playable(id) && id !== "vale")) && !active.has(id)) {
           layer.dispose();
           layers.delete(id);
         } else layer.update(state);

@@ -1,4 +1,4 @@
-import { actorHeight, placement } from "./shore-route.mjs";
+import { actorHeight, placement, playable } from "./shore-route.mjs";
 import { shoreRig } from "./shore-rig.mjs";
 import { brush, paintVertex, paintFragment } from "./black-pond/paint.mjs";
 import { pen } from "./black-pond/ink/surface-ink.mjs";
@@ -246,14 +246,14 @@ function illuminate(gl, u, route, { lights, shadows }) {
 }
 
 export function shoreStrokes(id, material, mesh) {
-  if (id !== "vale" && !id.startsWith("greek-")) return spiritPaths(id, material, mesh);
+  if (!playable(id) && !id.startsWith("greek-")) return spiritPaths(id, material, mesh);
   if (material !== 0) return [];
   return characterPaths(mesh, { ...mesh.appearance, id });
 }
 
 export async function createPortrait(gl, id, bytes) {
   const height = actorHeight(id);
-  const human = id === "vale" || id.startsWith("greek-");
+  const human = playable(id) || id.startsWith("greek-");
   const parts = [];
   const model = await shoreRig(gl, bytes, (material, vao, mesh) => {
     const paths = shoreStrokes(id, material, mesh);
@@ -262,6 +262,7 @@ export async function createPortrait(gl, id, bytes) {
   if (!shaders.has(gl) || !gl.isProgram(shaders.get(gl).program))
     shaders.set(gl, uniforms(gl));
   const u = shaders.get(gl);
+  const roll = model.clips.get("Roll");
   const ink = u.bind(parts);
   let closeup, lantern, lampInk, disposed;
   const accent = {
@@ -312,8 +313,8 @@ export async function createPortrait(gl, id, bytes) {
     const aim = !combat && !route?.walking && !reduced ? preview || 0 : 0;
     glance += (aim - glance) * ease;
     const settled = route ? 1 - Math.max(strength, Math.abs(glance)) : 0;
-    const pitch = id === "vale" ? 11 : id === "moth" ? 5 : 2;
-    const look = id === "moth" ? 19 : id === "vale" && turn < 0 ? -10 : 0;
+    const pitch = playable(id) && !roll ? 11 : id === "moth" ? 5 : 2;
+    const look = id === "moth" ? 19 : playable(id) && turn < 0 ? -10 : 0;
     const acting =
       combat ||
       (settled > 0 || Math.abs(glance) > 0.005
@@ -332,7 +333,7 @@ export async function createPortrait(gl, id, bytes) {
       name = empty ? "Walk Empty" : "Walk";
       prior = { name: empty ? "Ground Idle" : "Idle", time };
       mix = strength;
-      time = route.time;
+      time = roll && route.distance != null ? route.distance * roll.duration / model.stride : route.time;
       const facing = near(route.turn, lastTurn ?? turn);
       const rest = near(turn, lastTurn ?? turn);
       turn = rest + (facing - rest) * route.pivot;
@@ -371,7 +372,7 @@ export async function createPortrait(gl, id, bytes) {
     for (let k = 13; k < model.skin.length; k += 16) model.skin[k] -= ground;
     grip[13] -= ground;
     function contact(location, [x, y, z]) {
-      z *= 1 + 0.26 * strength;
+      if (!roll) z *= 1 + 0.26 * strength;
       gl.uniform3f(location, c * x + s * z, y - ground, c * z - s * x);
     }
 
@@ -390,7 +391,7 @@ export async function createPortrait(gl, id, bytes) {
         sine = Math.sin(heading);
       const feet = (route.feet ??= new Float32Array(8));
       const write = (i, [x, y, z]) => {
-        z *= 1 + 0.26 * strength;
+        if (!roll) z *= 1 + 0.26 * strength;
         feet[i] = route.point.x + cosine * x + sine * z;
         feet[i + 1] = route.point.z + cosine * z - sine * x;
         feet[i + 2] = y - ground;
@@ -414,7 +415,7 @@ export async function createPortrait(gl, id, bytes) {
       gl.bindTexture(gl.TEXTURE_2D, u.tile);
       gl.uniform1i(u.human, human);
       gl.uniform1f(u.dusk, night ? .83 : .18);
-      gl.uniform1f(u.stride, strength);
+      gl.uniform1f(u.stride, roll ? 0 : strength);
       gl.uniform3f(u.ray, rayX, rayY, rayZ);
       gl.uniform4f(u.view, scale, ratio, 0.5, soles);
       gl.uniform4f(u.edgeLight, ...accent, Number(!!selected));

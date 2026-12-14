@@ -15,6 +15,7 @@ import {
   projectFoot,
 } from "../v2/card-game/shore-route.mjs";
 import { publicAssets } from "../v2/card-game/public-assets.mjs";
+import cast from "../v2/card-game/shared-cast.json" with { type: "json" };
 import packs from "../v2/card-game/packs.json" with { type: "json" };
 
 const files = new Set(publicAssets.map((a) => "./" + a.file));
@@ -30,10 +31,10 @@ const world = {
 describe("Registered 3D places", () => {
   it("reserves only rigs the shared stage can draw", () => {
     for (const company of [true, false]) {
-      expect(sceneRig("vale", company)).toBe("vale");
+      for (const { id } of cast.avatars) expect(sceneRig(id, company)).toBe(id);
       expect(sceneRig("keeper", company)).toBe("keeper");
       expect(sceneRig("moth", company)).toBe("pip");
-      expect(sceneRig("mara", company)).toBeNull();
+      expect(sceneRig("listener", company)).toBeNull();
       expect(sceneRig("greek-ismene", company)).toBe(company ? "greek-ismene" : null);
     }
   });
