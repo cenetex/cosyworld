@@ -164,6 +164,10 @@ export function station(p) {
     box(grove, x, 146 - x * 0.22, r(0.4, 1.7), r(1, 6));
   }
   path(ink + "88", [-112, 607, 211, 615, 396, 733, -112, 733]);
+  for (let i = 0; i < 90; i++) {
+    const x = r(-117, 198), y = r(189, 566);
+    box((i % 2 ? edge : ink) + "27", x, y, r(0.3, 1.9), r(2, 41));
+  }
 }
 
 function house(p, x, y, w, h) {
@@ -173,6 +177,11 @@ function house(p, x, y, w, h) {
   const tiles = night ? hill : roof === "#b05249" ? "#ef9770" : "#6d95ab";
   const top = y - h;
   const e = w * 0.06, peak = top - 2.6 * e;
+  if (w > 34 && y < 475) {
+    const base = Math.min(478, y + 58);
+    path(grove, [x, y - 1, x + w, y - 1, x + w - 5, Math.min(base, y + 32), x + w * 0.42, base, x, base]);
+    box(hill, x - 2, y, w + 4, 4);
+  }
   box(front, x, top, w, h);
   box(far, x, top, w * 0.3, h);
   box(grove + "88", x, top, w, e * 0.76);
@@ -187,7 +196,7 @@ function house(p, x, y, w, h) {
   }
   path(edge, [x + 2 * e, peak, x + w - 2 * e, peak], 0.19 * e);
   box(ink, x - e, top, w + 2 * e, e * 0.28);
-  for (let row = top + e * 1.36; row + e < y; row += w * 0.23) {
+  for (let row = top + e * 1.36; row + e * 2.16 <= y; row += w * 0.23) {
     for (const u of [0.105, 0.38, 0.59, 0.8]) {
       const dx = x + u * w;
       const tile = night && r() > 0.46 ? lamp : hill;
@@ -226,12 +235,12 @@ export function port(p) {
   glow(0, -105, 42, "#fff284a6", "#ffc85300");
   ctx.restore();
   for (let i = 0; i < 14; i++) house(p, 1070 + i * 27, 452, r(17, 35), r(13, 45));
-  path(wash(282, 514, hill, grove, ink), [-120, 306, 112, 315, 277, 341, 367, 325,
-    435, 351, 489, 427, 528, 467, 494, 492, 372, 507, 372, 521, -120, 583]);
+  path(wash(282, 514, hill, grove, ink), [-120, 403, 112, 353, 277, 341, 367, 325,
+    429, 334, 441, 361, 491, 382, 504, 441, 528, 467, 494, 492, 372, 507, 372, 521, -120, 583]);
   for (let i = 0; i < 490; i++) {
     const x = r(348, 498), y = 348 + (x - 370) * 0.86 + r(1, 48);
     oval(grove, x, y, r(6, 14), r(8, 23));
-    oval(hill, x - 3, y - 9, 6, 6);
+    oval(hill, x - 3, y - 9, r(2, 12), r(1, 4), r(-0.3, 0.8));
   }
   for (let row = 0; row < 4; row++) {
     for (let x = -122; x < 397 - row * 50; ) {
@@ -241,7 +250,7 @@ export function port(p) {
       x += w + r(-3, 11);
     }
   }
-  for (let i = 0; i < 19; i++) house(p, 246 + i * 14, 504 - i * 1.9, r(11, 35), r(17, 53));
+  for (let i = 0; i < 19; i++) house(p, 246 + i * 14, 504 - i * 1.9, r(16, 35), r(17, 48));
   path(wash(485, 559, hill, ink), [-120, 531, 524, 471, 485, 495, -120, 587]);
   path(edge, [-120, 531, 524, 471], 3);
   for (let i = 0; i < 114; i++) {
@@ -269,15 +278,16 @@ export function harbor(p) {
     box(hill, x, 473, 2, 101);
     oval(ink, x, 474, 15, 7);
     oval(lamp, x, 470, 13, 6);
+    if (night) p.glow(x, 470, 54, "#ffa65294", "#ffab3400");
   }
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 140; i++) {
     const x = r() < 0.5 ? r(-120, 198) : r(1119, 1400);
-    const y = r(603, 742), dy = r(15, 109);
+    const y = r(693, 772), dy = r(23, 128);
     path(grove, [x - 16, y, x - 9, y - dy * 0.61, x, y - dy, x, y]);
     path(hill, [x - 14, y, x - 6, y - dy * 0.65, x + 17, y - dy * 0.75, x - 7, y - 8]);
     if (r() < 0.36) {
       path(ink, [x, y, x - 1, y - dy], 2);
-      for (let j = 0; j < 6; j++) oval(edge, x + 6 * Math.sin(j), y - dy + 6 * Math.cos(j), 3.5, 4.8, -j);
+      for (let j = 0; j < 6; j++) oval(i % 4 ? edge : "#f0856c", x + 6 * Math.sin(j), y - dy + 6 * Math.cos(j), 3.5, 4.8, -j);
       oval("#f4ac43", x, y - dy, 3.8);
     }
   }

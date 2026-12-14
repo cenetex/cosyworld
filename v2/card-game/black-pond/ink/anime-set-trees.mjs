@@ -40,6 +40,23 @@ function gate(p, x, y, s, far) {
   band(-484, 7, 521, 48, grove);
   band(-486, 3, 521, 48, hill);
   band(-458, 4, 484, 40, edge + "8a");
+  if (!far) {
+    const rope = (x) => -324 + 58 * (1 - (x / 348) ** 2);
+    const points = [];
+    for (let x = -348; x <= 348; x += 3) points.push(x, rope(x));
+    path(ink, points, 9);
+    path(night ? hill : "#bc7746", points, 6);
+    for (let x = -348; x < 348; x += 8) {
+      const h = rope(x);
+      path(night ? "#b78f6a" : "#ffd484", [x, h - 2, x - 2, h + 3], 2);
+    }
+    for (let x = -270; x <= 270; x += 90) {
+      const h = rope(x);
+      path(night ? "#dfd8cc" : "#fff9df", [x - 5, h, x + 5, h, x + 7, h + 14,
+        x + 3, h + 12, x + 6, h + 28, x, h + 27, x + 5, h + 44,
+        x - 7, h + 41, x - 10, h + 24, x - 5, h + 25, x - 8, h + 11, x - 3, h + 12]);
+    }
+  }
   ctx.restore();
 }
 
@@ -106,10 +123,10 @@ export function forest(p) {
   const { box, path, oval, wash, random: r, hill, far, grove, ink, edge, rim } = p;
   box(wash(369, 681, far + "00", hill, grove), -120, 369, 1520, 380);
   for (let i = 0; i < 104; i++) {
-    const x = r(-120, 1400), y = r(289, 466);
+    const x = r(-120, 1400), y = r(348, 466);
     const h = r(109, 299) * (0.45 + Math.abs(x - 692) / 652);
     const c = i < 43 ? hill : grove;
-    box(c, x, y - h, 4, h + 58);
+    box(c, x, y - h, 4, h + 98);
     for (let k = 0; k < 21; k++) {
       const a = y - h + k * h / 24, w = (4 + k) * h * r(0.004, 0.011);
       path(c, [x, a - 25, x - w, a + 13, x + w, a + 6]);
@@ -119,6 +136,12 @@ export function forest(p) {
   for (let i = 0; i < 660; i++) {
     const x = r(-120, 1400), y = r(414, 580);
     oval(i % 5 ? grove : hill, x, y, r(8, 58), r(6, 23));
+  }
+  for (let i = 0; i < 650; i++) {
+    const x = r(-120, 1400), y = r(402, 567);
+    const c = i % 6 ? grove : hill;
+    for (let j = 0; j < 7; j++)
+      oval(c, x + r(-17, 17), y + r(-6, 6), r(3, 12), r(1.4, 5.4), r(-1, 0.3));
   }
   gate(p, 664, 443, 0.22, true);
   for (let i = 0; i < 18; i++) {
@@ -151,5 +174,8 @@ export function shrine(p) {
     if (Math.abs(x - 640) / 535 > r(0, 1.8))
       oval(c, x, y, r(2, 8), r(0.6, 2.5), r(-0.9, 0.4));
   }
-  for (const x of [160, 1130]) lantern(p, x, 602, 1.04);
+  for (const x of [158, 1135]) {
+    lantern(p, x, 602, 1.04);
+    p.glow(x, 586, 160, "#ffa74422", "#ff962400");
+  }
 }
