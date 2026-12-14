@@ -73,8 +73,7 @@ it("seeds the shore without exposing the hidden station or yard", () => {
   const station = landscape(31, true, false, false);
   expect(station.vertices.length).toBeGreaterThan(shore.vertices.length);
   const courtyard = landscape(31, true, false, true);
-  // Revealing the yard also clears pines. Check the four corners of each floor directly.
-  function checkFloor({ vertices }, { left, right, front, back, floor }, visible) {
+  function checkFloorCorners({ vertices }, { left, right, front, back, floor }, visible) {
     for (const x of [left, right]) {
       for (const z of [front, back]) {
         const found = vertices.some((u, i) =>
@@ -85,12 +84,12 @@ it("seeds the shore without exposing the hidden station or yard", () => {
       }
     }
   }
-  checkFloor(shore, platform, false);
-  checkFloor(shore, yard, false);
-  checkFloor(station, platform, true);
-  checkFloor(station, yard, false);
-  checkFloor(courtyard, platform, true);
-  checkFloor(courtyard, yard, true);
+  checkFloorCorners(shore, platform, false);
+  checkFloorCorners(shore, yard, false);
+  checkFloorCorners(station, platform, true);
+  checkFloorCorners(station, yard, false);
+  checkFloorCorners(courtyard, platform, true);
+  checkFloorCorners(courtyard, yard, true);
 });
 
 it("lights one dial on the station clock and draws both hands at its hub", () => {
