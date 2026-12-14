@@ -1997,7 +1997,7 @@ function renderLog(open = $("history-dialog").open) {
 const harborView = harborTable($, {
   getWorld: () => world, known: id => !cardIsClosed(id) && !sightKind(id),
   canPlay: () => !selectionBlocked() && !playQueue.pending && !reviewing && !cardsCooling,
-  commitAction, syncLayering, reveal: id => revealHandCard(id),
+  commitAction, foldHand, syncLayering, reveal: id => revealHandCard(id),
 });
 function render() {
   return withCardLocks(world, renderTable);

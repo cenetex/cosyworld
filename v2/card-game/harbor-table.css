@@ -1,4 +1,4 @@
-body[data-harbor] {
+:root body[data-harbor] {
   --harbor-panel-width: 26vw;
   --harbor-gap: 1.4vw;
   --harbor-card-height: min(20.8dvh, 11.7vw);
@@ -6,7 +6,8 @@ body[data-harbor] {
 body[data-harbor] .topbar { padding: max(10px, 1vw) var(--harbor-gap); }
 body[data-harbor] .topbar .brand span {
   color: #eee1c5;
-  font-size: clamp(18px, 1.65vw, 34px);
+  display: inline;
+  font-size: clamp(15px, 1.65vw, 34px);
   text-shadow: 0 2px 6px #070912;
 }
 body[data-harbor] .topbar .brand .brand-logo {
@@ -35,7 +36,7 @@ body[data-harbor] #cast [data-harbor-person]::after {
 body[data-harbor] #cast [data-harbor-person][data-pose="sleep"]::after {
   inset: 47% 23% 4%;
 }
-body[data-harbor] #stage:not([data-shore-meeting], [data-combat], [data-shore-walking])
+body[data-harbor] :where(#stage:not([data-shore-meeting], [data-combat], [data-shore-walking]))
   #cast [data-harbor-focus]::before {
   content: "";
   position: absolute;
@@ -50,12 +51,12 @@ body[data-harbor] #cast [data-grounded][data-harbor-focus]::before {
   inset-block: 82% 6%;
 }
 body[data-harbor] #cast [data-grounded][data-harbor-focus][data-pose="sleep"]::before {
-  inset: 85% 14% 3%;
+  inset: 84% 14% 4%;
 }
 body[data-harbor] #cast [data-avatar="greek-rhapsode"] .portrait-held-item[data-covered="true"] {
   visibility: hidden;
 }
-body[data-harbor] .dialogue:has([data-harbor-story]:not([hidden])) > :is(#speech-row, #beat-behind) {
+:root body[data-harbor] .dialogue:has([data-harbor-story]:not([hidden])) > :is(#speech-row, #beat-behind) {
   display: none;
 }
 [data-harbor-story]:not([hidden]) {
@@ -84,7 +85,8 @@ body[data-harbor] .dialogue:has([data-harbor-story]:not([hidden])) > :is(#speech
   border: 1px solid #f4c25d;
   border-radius: 7px;
   font-style: italic;
-  font-weight: 600;
+  font-weight: 400;
+  font-size: clamp(17px, 1.5vw, 32px);
   color: #ffd98b;
   width: 64%;
   min-height: 44px;
@@ -95,7 +97,7 @@ body[data-harbor] .dialogue:has([data-harbor-story]:not([hidden])) > :is(#speech
 [data-harbor-story] button:last-child::before { content: "◇" / ""; float: left; }
 [data-harbor-story] button:last-child::after { content: "◇" / ""; float: right; }
 @media (min-width: 1100px) and (min-aspect-ratio: 3/2) {
-  body[data-harbor-rest][data-hand-expanded="false"] .dialogue {
+  :root body[data-harbor-rest][data-hand-expanded="false"] .dialogue {
     left: var(--harbor-gap);
     bottom: var(--harbor-gap);
     width: var(--harbor-panel-width);
@@ -104,6 +106,18 @@ body[data-harbor] .dialogue:has([data-harbor-story]:not([hidden])) > :is(#speech
     min-height: max(106px, var(--harbor-card-height) * .94);
   }
   [data-harbor-story] button:last-child { min-height: max(44px, var(--harbor-card-height) * .28); }
+}
+:root body[data-harbor] #hand .card.avatar[data-locked="false"][data-unrevealed="false"] .art:not(:has([data-shade]))::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--harbor-portrait, none) center / cover no-repeat;
+  pointer-events: none;
+}
+@media (max-width: 700px) {
+  [data-harbor-story]:not([hidden]) { gap: 4px; padding: 8px; min-height: 96px; }
+  [data-harbor-story] button:first-child { min-height: 30px; }
 }
 @media (max-height: 640px) {
   [data-harbor-story]:not([hidden]) { display: flex; align-items: center; justify-content: center; min-height: 58px; }

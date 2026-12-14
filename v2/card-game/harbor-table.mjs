@@ -11,7 +11,7 @@ export function harborOrder(cards, traveler) {
   return cards.toSorted((a, b) => rank(a) - rank(b));
 }
 
-export function harborTable($, { getWorld, known, canPlay, commitAction, syncLayering, reveal }) {
+export function harborTable($, { getWorld, known, canPlay, commitAction, foldHand, syncLayering, reveal }) {
   const stage = $("stage"), hand = $("hand"), figures = $("cast");
   const dialogue = document.querySelector(".dialogue");
   const panel = dialogue.querySelector("[data-harbor-story]");
@@ -64,11 +64,12 @@ export function harborTable($, { getWorld, known, canPlay, commitAction, syncLay
   };
   action.onclick = () => {
     if (!canPlay() || stage.matches("[data-shore-meeting], [data-shore-walking], [data-combat]")) return;
-    if (action.dataset.look) return hand.querySelector('[data-card="greek-harbor"]')?.click();
+    if (action.hasAttribute("data-harbor-look")) return hand.querySelector('[data-card="greek-harbor"]')?.click();
     const world = getWorld();
     const wait = legalActions(world).find(a => a.kind === "wait" && !a.sleep);
     if (!wait || !world.actors[lead]?.sleeping || !pairs.has(lead)) return;
     const detail = { targetId: lead };
+    if (picked) foldHand();
     stage.dispatchEvent(new CustomEvent("shore-sit", { detail }));
     commitAction(wait, world.revision);
   };
@@ -114,12 +115,13 @@ export function harborTable($, { getWorld, known, canPlay, commitAction, syncLay
     const arrival = $("speech-row").hasAttribute("data-harbor-arrival");
     const empty = $("speech-row").hidden;
     const sitting = lead && legalActions(world).some(a => a.kind === "wait" && !a.sleep);
-    action.dataset.look = sitting ? "" : "true";
+    action.toggleAttribute("data-harbor-look", !sitting);
     action.textContent = sitting ? "Sit beside them" : "Look around";
     action.title = sitting ? "Wait one turn beside " + pairs.get(lead)[1].ariaLabel : "Explore the harbor card";
     action.setAttribute("aria-description", action.title);
     if (!resting) {
       if (sitting && selected.length === 1 && picked === lead && !$("action-beat").hidden) {
+        $("action-beat").removeAttribute("data-card-tap");
         $("card-actions").append(action);
         action.hidden = false;
       }
