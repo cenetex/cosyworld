@@ -77,15 +77,19 @@ export function hills(p, place) {
     }
     path(wash(188 + i * 54, 460, c, c, i === 2 ? hill : far), [...ridge, 1400, 580, -120, 580]);
     for (let k = 0; k < ridge.length - 2; k += 2) {
-      const x = ridge[k], y = ridge[k + 1], length = r(5, 56);
-      if (ridge[k + 3] > y)
-        path(edge + "19", [x, y + 1, x + 4, y + 4, x + length, y + 1.4 * length, x + 14, y + 23]);
+      const x = ridge[k], y = ridge[k + 1], length = r(8, 70);
+      const lean = (x < 745 ? 1 : -1) * length * (0.83 + 0.39 * Math.sin(x * 0.02));
+      if (ridge[k + 3] > y) {
+        const bright = (k % 6 ? "0b" : "16");
+        path(edge + bright, [x, y + 1, x + 6, y + 4, x + lean * 0.7, y + length * 0.51,
+          x + lean * 0.8, y + length * 0.61, x + lean, y + 1.25 * length, x + lean * 0.2, y + 16]);
+      }
       if (i === 2) {
         const h = r(1, 13);
         path(grove, [x - 3, y + 4, x, y - h, x + 4, y + 5]);
         if (x < 660 || x > 827) {
           const v = y + r(12, 50);
-          box(i % 2 ? far : hill, x, v, r(3, 18), 6);
+          box(k % 4 ? far : hill, x, v, r(3, 18), 6);
           if (r() < 0.6) box(night ? lamp : rim, x, v, r(1, 5), 1.8);
         }
       }

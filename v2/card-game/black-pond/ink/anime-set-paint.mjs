@@ -1,7 +1,9 @@
 export const tau = Math.PI * 2;
 
 export function dice(seed) {
-  let n = seed >>> 0;
+  let n = Math.imul(seed ^ (seed >>> 16), 0x21f0aaad);
+  n = Math.imul(n ^ (n >>> 15), 0x735a2d97);
+  n ^= n >>> 15;
   return (a = 0, b = 1) => {
     n = (Math.imul(1664525, n) + 1013904223) >>> 0;
     return a + ((b - a) * n) / 4294967296;

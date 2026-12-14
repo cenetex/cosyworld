@@ -1,3 +1,5 @@
+import { forest, shrine } from "./anime-set-trees.mjs";
+import { station, port, harbor } from "./anime-set-places.mjs";
 import { dice, paint, palette } from "./anime-set-paint.mjs";
 import { sky, hills } from "./anime-set-sky.mjs";
 
@@ -34,10 +36,14 @@ function build(ctx, scale, seed, place, light) {
     sky: layer(ctx, scale, seed, colors, (p) => sky(p, sun, place)),
     far: layer(ctx, scale, seed ^ 773, colors, (p) => {
       hills(p, place);
+      if (place === "shrine") return forest(p);
       water(p, sun, place);
+      if (place === "harbor") port(p);
     }),
     front: layer(ctx, scale, seed ^ 841, colors, (p) => {
-      p.box(p.wash(578, 720, p.grove, p.ink), -120, 578, 1520, 158);
+      if (place === "harbor") return harbor(p);
+      if (place === "station") return station(p);
+      shrine(p);
     }),
   };
 }
@@ -63,7 +69,7 @@ export function createSets() {
     drawLayer(set.sky, -pan * 9);
     drawLayer(set.far, -pan * 26);
     const p = paint(ctx, seed ^ 3527, set.colors);
-    for (let i = 0; i < 96; i++) {
+    if (place !== "shrine") for (let i = 0; i < 96; i++) {
       const s = i * 3.1 + time * (1.8 + wind), x = set.sun[0] + p.random(-95, 95) + 11 * Math.sin(s * 0.29);
       const y = p.random(449, 579);
       p.oval(p.edge + "be", x - pan * 9, y, (1.01 + Math.sin(s)) * p.random(1, 12), p.random(0.4, 1.1));
