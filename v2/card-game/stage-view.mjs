@@ -39,6 +39,7 @@ import {
 import { cardShot } from "./card-camera.mjs";
 import { tableHolder } from "./mystery-view.mjs";
 import { createBurial } from "./rites-view.mjs";
+import { stationDoors } from "./shore-scenes.mjs";
 import { createShoreView } from "./shore-view.mjs";
 import { renderWeather } from "./weather-view.mjs";
 
@@ -559,6 +560,9 @@ export function createStageView({
       prop.toggleAttribute("data-card-detail", !!frame?.item && prop.dataset.item === frame.item);
     shore.render({
       id, painting, world, night, trailDarkness, traveler: currentActor(world),
+      upgrade, resident: resident && !home,
+      rites: id === "greek-polynices-hollow",
+      oak: id === "forest-oak" && !cardIsCovered("oak") && view.actors.oak?.place === id,
       frame,
       speaker: !frame && !resolvedBeat && !reviewing && !blind && !dreamReader && !sleepLight.hold &&
         !reducedMotion.matches && !stage.hasAttribute("data-combat") && !trailDarkness &&
@@ -593,8 +597,9 @@ export function createStageView({
         scenery: view.elysiumCoordinates?.[id]?.scenery,
         oak: id === "forest-oak" && !cardIsCovered("oak") && !drawnPortrait("oak") &&
           view.actors.oak?.place === id && (view.actors.oak.sleeping ? "Sleep" : "Idle"),
-        itemsOnly: Boolean(upgrade || (travel && id !== "forest-cottage") ||
-          (resident && !home) || /jocasta-rooms-(buried|shrouded|hanging)|polynices-hollow/.test(painting)),
+        doors: id === "behind-station" ? stationDoors(world) : undefined,
+        itemsOnly: Boolean(upgrade || travel ||
+          (resident && !home) || /polynices-hollow/.test(painting)),
         station: !cardIsCovered("station"),
         back: !cardIsCovered("behind-station"),
         mirror: !cardIsCovered("attic"),

@@ -66,7 +66,8 @@ export function companyCast(
       cast.push({
         ...actor,
         leaving: true,
-        origin,
+        origin: {...origin},
+        localOrigin: actor.localOrigin ?? origin,
         arrival: null,
         exit: crossing ? null : (actor.exit ?? {}),
       });
@@ -267,7 +268,11 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
         p.z -= .48;
       }
     }
-    if (p.z < -9) p.y = roadHeight(p.x);
+    if (region.streamed) {
+      const space = 1.13 - .44 * close;
+      p.x = -.9 + (actor.slot % 4) * space;
+      p.z = row ? -.72 : actor.slot === 1 ? .31 : 0;
+    } else if (p.z < -9 && region.pack === "greek-drama") p.y = roadHeight(p.x);
     homes.set(actor.id, p);
   }
   const resting = site.id === "greek-harbor" && !trip && !state.frame &&
@@ -290,7 +295,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
         : { point };
     } else if (moving && traveler) {
       const u = progress(t, trip.reverse);
-      const point = region.mark(id === state.traveler ? "vale" : "keeper", trip.leg, u, close);
+      const point = (trip.route ?? region).mark(id === state.traveler ? "vale" : "keeper", trip.leg, u, close);
       pose = {
         point,
         walking: true,
@@ -305,6 +310,12 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       pose = sideWalk(actor, home, camera, rect, floor, now);
     }
     const point = pose?.point ?? home;
+    if (trip?.route && actor.leaving && actor.origin) {
+      const [x,y,z] = trip.route.shift;
+      point.x = actor.localOrigin.x + x;
+      point.y = actor.localOrigin.y + y;
+      point.z = actor.localOrigin.z + z;
+    }
     const foot = projectFoot(point, camera, width, height, floor);
     const metres = actorHeight(id);
     const walking = !!pose?.walking;
@@ -315,7 +326,8 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     placement.set(figure, {
       point, home,
       metres,
-      presence: 1,
+      presence: trip?.route && !traveler ?
+        (actor.leaving ? 1-smooth(t/.38) : smooth((t-.57)/.32)) : 1,
       ray: foot.ray,
       yaw: foot.yaw,
       projection: foot.projection,

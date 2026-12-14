@@ -1,3 +1,5 @@
+import { modelFamily } from "./stage-cast.mjs";
+import { voidSeed } from "./void-models.mjs";
 import cast from "./shared-cast.json" with { type: "json" };
 import { forestHeight, smoothStep as smooth } from "./landscape/surfaces.mjs";
 
@@ -5,7 +7,7 @@ const playableIds = new Set(cast.avatars.map(a => a.id));
 export const playable = id => playableIds.has(id);
 
 const fateIds = new Set(cast.fates.map(a => a.id));
-export const companyRig = id => id.startsWith("greek-") || fateIds.has(id);
+export const companyRig = id => id.startsWith("greek-") || fateIds.has(id) || !!modelFamily(id) || voidSeed(id) != null;
 
 export function sceneRig(id, company) {
   if (playable(id) || id === "keeper") return id;

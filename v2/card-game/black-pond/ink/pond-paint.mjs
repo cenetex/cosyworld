@@ -9,6 +9,7 @@ precision highp float;
 uniform vec4 eye,frame;
 uniform float clock,glow,mirror,haze,breath;
 uniform int realm;
+uniform bool sharedDepth;
 uniform float darkness,warmth;
 uniform vec3 sunlight,air,water;
 uniform vec4 wick;
@@ -18,7 +19,7 @@ vec4 clip(vec3 p){
   float c=cos(eye.w),s=sin(eye.w);
   float d=a.x*s-a.z*c;
   return vec4((2.*frame.z-1.)*d+2.*frame.x*(a.x*c+a.z*s)/frame.w,
-    (1.-2.*frame.y)*d+2.*frame.x*a.y, 1.001*d-.083,d);
+    (1.-2.*frame.y)*d+2.*frame.x*a.y, sharedDepth?d-.2:1.001*d-.083,d);
 }
 float rand(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 float noise(vec2 p){
@@ -159,14 +160,14 @@ void main(){
    if(noise(vec2(gl_FragCoord.x*.034,t*.49-clock*.76))>.737)discard;
    c=mix(vec3(.034,.082,.162),c*vec3(.83,.98,1.15),.47+.094*glint);
  }
- pixel=vec4(c,1.);
+ pixel=vec4(c,sharedDepth?.5:1.);
 }`;
 
 const screen = `#version 300 es
 out vec2 uv;
 void main(){
  uv=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);
- gl_Position=vec4(uv*2.-1.,.999999,1.);
+ gl_Position=vec4(uv*2.-1.,.9995,1.);
 }`;
 const sky =
   `#version 300 es
@@ -230,6 +231,7 @@ void main(){
   vec4 anchor=start?p:q;
   float off=signY*(halfWidth+.73);
   anchor.xy+=(vec2(-v.y,v.x)*off+(start?-.44:.44)*v)*2.*anchor.w/size;
+  if(sharedDepth)anchor.z-=.00017*anchor.w+.00092;
   gl_Position=anchor;
   edge=vec2(off,halfWidth);
   col=pigment*mix(vec3(1.),sunlight,.55);
@@ -238,12 +240,15 @@ const penFragment = `#version 300 es
 precision highp float;
 uniform highp sampler2D depthMap;
 uniform float pencil,haze;
+uniform bool sharedDepth;
 in vec3 col;
 in vec2 edge;
 out vec4 pixel;
 void main(){
- float z=texelFetch(depthMap,ivec2(gl_FragCoord.xy),0).r;
- if(gl_FragCoord.z>z+.00007+min(.003,.00046*gl_FragCoord.w))discard;
+ if(!sharedDepth){
+   float z=texelFetch(depthMap,ivec2(gl_FragCoord.xy),0).r;
+   if(gl_FragCoord.z>z+.00007+min(.003,.00046*gl_FragCoord.w))discard;
+ }
  float a=1.-smoothstep(edge.y-.64,edge.y+.64,abs(edge.x));
  a*=1.-.66*haze*smoothstep(5.8,11.5,1./gl_FragCoord.w);
  pixel=vec4(mix(col,vec3(.176,.12,.23),pencil),a);
@@ -273,19 +278,19 @@ function upload(gl, data, layout, instanced = false) {
   };
 }
 
-export function painter(gl) {
+export function painter(gl, sharedDepth = false) {
   const skyPass = link(gl, screen, sky),
     lines = link(gl, penVertex, penFragment),
     solid = link(gl, model, paint);
   const tile = loadBrush(gl, { brushMap: gl.getUniformLocation(solid, "brushMap") });
-  const brush = tracer(gl);
+  const brush = sharedDepth ? null : tracer(gl);
   const shadows = sunMap(gl);
   const uniforms = new Map(
     [skyPass, lines, solid].map((p) => [
       p,
       Object.fromEntries(
         [
-          "realm", "darkness", "warmth", "sunlight", "air", "water",
+          "sharedDepth", "realm", "darkness", "warmth", "sunlight", "air", "water",
           "brushMap",
           "haze",
           "preview",
@@ -351,6 +356,7 @@ export function painter(gl) {
       gl.useProgram(program);
       const u = uniforms.get(program);
       gl.uniform1i(u.realm, realm);
+      gl.uniform1i(u.sharedDepth, +sharedDepth);
       gl.uniform1f(u.darkness, palette.sky);
       gl.uniform1f(u.warmth, palette.warmth);
       gl.uniform3fv(u.sunlight, !realm || realm === 3 ? [1, 1, 1] : palette.shade);
@@ -372,7 +378,15 @@ export function painter(gl) {
     gl.depthMask(true);
     const offset = realm ? -1.5 : 4.2;
     const castShadows = scenery && shadows.render(parts, offset);
-    brush.begin(w, h);
+    if (sharedDepth) {
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindTexture(gl.TEXTURE_2D, tile);
+      gl.bindSampler(3, null);
+      shadows.bind();
+      gl.activeTexture(gl.TEXTURE0);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LESS);
+    } else brush.begin(w, h);
     gl.bindVertexArray(null);
     if (location) {
       gl.uniform1i(use(skyPass).brushMap, 3);
@@ -397,14 +411,18 @@ export function painter(gl) {
     }
     gl.bindVertexArray(null);
     const study = finish === "paths";
-    brush.finish(
+    brush?.finish(
       study ? paperContours : pencil ? 2 : finish === "paint" ? 0 : 1,
       weight,
     );
     if (finish !== "paint") {
       const pen = use(lines);
       gl.uniform1f(pen.pressure, weight * Math.max(0.76, h / 780));
-      gl.uniform1i(pen.depthMap, 5);
+      gl.uniform1i(pen.depthMap, sharedDepth ? 3 : 5);
+      if (sharedDepth) {
+        gl.depthMask(false);
+        gl.colorMask(true, true, true, false);
+      }
       gl.uniform1f(pen.pencil, Number(pencil || study));
       gl.uniform2f(pen.size, w, h);
       gl.enable(gl.BLEND);
@@ -420,6 +438,10 @@ export function painter(gl) {
       }
       gl.bindVertexArray(null);
       gl.disable(gl.BLEND);
+      if (sharedDepth) {
+        gl.depthMask(true);
+        gl.colorMask(true, true, true, true);
+      }
     }
     return gl.canvas;
   }
@@ -429,7 +451,7 @@ export function painter(gl) {
     dispose() {
       gl.deleteTexture(tile);
       shadows.dispose();
-      brush.dispose();
+      brush?.dispose();
       for (const p of uniforms.keys()) gl.deleteProgram(p);
     },
   };
