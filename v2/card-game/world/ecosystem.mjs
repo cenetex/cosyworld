@@ -1,7 +1,8 @@
 import forest from "../forest.json" with { type: "json" };
 import { LEVEL_CAP, cappedRank, levelTier, maddened, rankOf, trackLevel } from "../level-tiers.mjs";
 import { fateAvatars, humanAvatarIds } from "../human-cast.mjs";
-import { entityActive, packOf, packPeople, packPlaces, packThings } from "../pack-registry.mjs";
+import { anchored, crossings, entityActive, packDefinitions, packOf, packPeople, packPlaces, packThings, transports } from "../pack-registry.mjs";
+import { lanesFrom, transportPlace } from "../pack-transport.mjs";
 import { usedUp } from "../item-use.mjs";
 import { shieldRecord } from "../guard-shields.mjs";
 import { arcanaLevel } from "./arcana-record.mjs";
@@ -10,6 +11,7 @@ import { DESIRE_ROLES, actorRoleKey, getDesireRanker, itemRoleKey, placeRoleKey,
 
 const DONE_LIMIT = 12;
 const TREASURE_LIMIT = 512;
+export const DESIRE_STALE_TURNS = 48;
 
 const fnv1a = (text) => {
   let h = 2166136261;
@@ -32,6 +34,8 @@ const placesByPack = new Map();
 const actorsByPack = new Map();
 const itemsByPack = new Map();
 const neighbors2 = new Map();
+const crossLinks = new Map();
+const packHarbors = new Map();
 const highBaseItems = [];
 const highBaseActors = [];
 const stateCache = new WeakMap();
@@ -40,8 +44,8 @@ function getCache(s) {
   let c = stateCache.get(s);
   const eco = s?.ecosystem, hook = getDesireRanker();
   const stamp = `${s?.turn ?? 0}:${s?.eventSeq ?? 0}:${Object.keys(eco?.itemDone ?? {}).length}:${Object.keys(eco?.placeDone ?? {}).length}:${Object.keys(eco?.itemDesire ?? {}).length}:${Object.keys(eco?.placeDesire ?? {}).length}:${Boolean(hook)}:${Object.values(eco?.itemLevel ?? {}).reduce((a, b) => a + b, 0)}:${Object.values(eco?.placeLevel ?? {}).reduce((a, b) => a + b, 0)}`;
-  if (!c || c.stamp !== stamp || c.hook !== hook) {
-    c = { stamp, hook, item: new Map(), place: new Map() };
+  if (!c || c.stamp !== stamp || c.hook !== hook || c.eco !== eco) {
+    c = { stamp, hook, eco, item: new Map(), place: new Map() };
     stateCache.set(s, c);
   }
   return c;
@@ -53,6 +57,28 @@ function ensureIndex() {
   places = { ...forest.places, ...packPlaces };
   things = { ...packThings, ...forest.things };
   const adj = new Map();
+  const linkAdj = (a, b) => {
+    if (!places[a] || !places[b] || a === b || transportPlace(a) || transportPlace(b)) return;
+    if (!adj.has(a)) adj.set(a, new Set());
+    if (!adj.has(b)) adj.set(b, new Set());
+    adj.get(a).add(b);
+    adj.get(b).add(a);
+  };
+  const linkCross = (a, b, harbor = false) => {
+    if (!places[a] || !places[b] || a === b || transportPlace(a) || transportPlace(b)) return;
+    const pa = packIdOfEntity(a), pb = packIdOfEntity(b);
+    if (pa === pb) return;
+    if (!crossLinks.has(a)) crossLinks.set(a, new Set());
+    if (!crossLinks.has(b)) crossLinks.set(b, new Set());
+    crossLinks.get(a).add(b);
+    crossLinks.get(b).add(a);
+    if (harbor) {
+      if (!packHarbors.has(pa)) packHarbors.set(pa, new Set());
+      if (!packHarbors.has(pb)) packHarbors.set(pb, new Set());
+      packHarbors.get(pa).add(b);
+      packHarbors.get(pb).add(a);
+    }
+  };
   for (const [id, def] of Object.entries(places).sort(([a], [b]) => a.localeCompare(b))) {
     const p = packIdOfEntity(id);
     if (!placesByPack.has(p)) placesByPack.set(p, []);
@@ -66,6 +92,24 @@ function ensureIndex() {
       adj.get(ex).add(id);
     }
   }
+  for (const pack of packDefinitions) {
+    for (const r of pack.routes || []) {
+      linkAdj(r.from, r.to);
+      linkCross(r.from, r.to);
+    }
+  }
+  for (const c of crossings) {
+    if (c.transport) continue;
+    linkAdj(c.from, c.to);
+    linkCross(c.from, c.to);
+  }
+  for (const t of Object.values(transports)) {
+    for (const dock of t.docks || []) {
+      for (const to of lanesFrom(t, dock)) linkCross(dock, to, true);
+    }
+  }
+  for (const [k, v] of crossLinks) crossLinks.set(k, [...v].sort());
+  for (const [k, v] of packHarbors) packHarbors.set(k, [...v].sort());
   for (const id of Object.keys(places)) {
     const hop1 = adj.get(id) ?? new Set();
     const near = new Set(hop1);
@@ -247,17 +291,33 @@ export function isPortableActiveItem(s, id) {
   return true;
 }
 
+const isStaleDesire = (s, l) =>
+  Boolean(l) && typeof l.since === "number" && (s?.turn ?? 0) - l.since >= DESIRE_STALE_TURNS;
 function readLatched(s, map, id, done, role, okTarget) {
   const l = map?.[id];
-  return l && !done.includes(l.target) && (!l.role || l.role === role) && okTarget(l)
+  if (!l || isStaleDesire(s, l)) return null;
+  return !done.includes(l.target) && (!l.role || l.role === role) && okTarget(l)
     ? { kind: l.kind, target: l.target, tier: entityTierOf(s, l.target) } : null;
 }
 function latchDesire(s, field, id, desire, role, clear = false) {
   const eco = ensureEco(s);
   if (clear && eco[field]) delete eco[field][id];
   if (clear) stateCache.delete(s);
-  if (desire && !desire.classic && (clear || !eco[field]?.[id] || eco[field][id].role !== role))
-    (eco[field] ??= {})[id] = { kind: desire.kind, target: desire.target, role };
+  const cur = eco[field]?.[id], turn = s.turn ?? 0;
+  if (desire && !desire.classic && (clear || !cur || cur.role !== role || isStaleDesire(s, cur) || cur.target !== desire.target)) {
+    (eco[field] ??= {})[id] = { kind: desire.kind, target: desire.target, role, since: turn };
+    stateCache.delete(s);
+  }
+}
+function crossHubsFor(s, placeId, pack) {
+  const hubs = new Set();
+  for (const pid of crossLinks.get(placeId) ?? []) {
+    if (!transportPlace(pid) && entityActive(s, pid)) hubs.add(pid);
+  }
+  for (const pid of packHarbors.get(placeId ? packIdOfEntity(placeId) : pack) ?? []) {
+    if (!transportPlace(pid) && entityActive(s, pid)) hubs.add(pid);
+  }
+  return hubs;
 }
 
 export function itemDesireOf(s, id) {
@@ -272,8 +332,10 @@ export function itemDesireOf(s, id) {
   const tier = levelTier(lv).rank;
   const done = s.ecosystem?.itemDone?.[id] ?? [];
   const hook = getDesireRanker();
+  const rawLatched = s.ecosystem?.itemDesire?.[id];
+  const expiredTarget = hook && isStaleDesire(s, rawLatched) ? rawLatched.target : null;
   const latched = hook && readLatched(s, s.ecosystem?.itemDesire, id, done, itemRoleKey(s, id), (l) =>
-    l.kind === "visit" ? places[l.target] && entityActive(s, l.target) : l.kind === "holder" && s.actors?.[l.target] && !s.actors[l.target].fate && entityActive(s, l.target));
+    l.kind === "visit" ? places[l.target] && !transportPlace(l.target) && entityActive(s, l.target) : l.kind === "holder" && s.actors?.[l.target] && !s.actors[l.target].fate && entityActive(s, l.target));
   if (latched) { cache.item.set(id, latched); return latched; }
   const startHolder = things[id]?.holder ?? null;
   const originPlace =
@@ -287,7 +349,7 @@ export function itemDesireOf(s, id) {
   const addPlace = (pid, local = false) => {
     if (seenTargets.has(`p:${pid}`) || done.includes(pid)) return;
     if (done.length === 0 && pid === originPlace) return;
-    if (!places[pid] || !entityActive(s, pid)) return;
+    if (!places[pid] || transportPlace(pid) || !entityActive(s, pid)) return;
     seenTargets.add(`p:${pid}`);
     const plv = placeLevelOf(s, pid);
     candidates.push({
@@ -328,6 +390,13 @@ export function itemDesireOf(s, id) {
       if (nearSet.has(startAt)) addActor(aid, true);
     }
   }
+  const crossHubs = crossHubsFor(s, originPlace, pack);
+  if (crossHubs.size) {
+    for (const pid of crossHubs) addPlace(pid, false);
+    for (const [aid, a] of Object.entries(s.actors)) {
+      if (crossHubs.has(a.place) && !anchored(aid, s)) addActor(aid, false);
+    }
+  }
   if (!candidates.some((c) => c.tier >= tier) || tier >= 1) {
     for (const pid of placesByPack.get(pack) ?? []) addPlace(pid, false);
     for (const aid of actorsByPack.get(pack) ?? []) addActor(aid, false);
@@ -340,9 +409,11 @@ export function itemDesireOf(s, id) {
   }
 
   const seed = s.run?.seed ?? 0;
-  const atTier = candidates.filter((c) => c.tier >= tier);
-  const chosen = (hook && rankDesire(s, "item", id, atTier.length ? atTier : candidates, hook)) ||
-    pickWeightedCandidate(s, candidates, tier, `${seed}:item:${id}:${lv}:${done.length}`);
+  const filtered = expiredTarget && candidates.some((c) => c.target !== expiredTarget)
+    ? candidates.filter((c) => c.target !== expiredTarget) : candidates;
+  const atTier = filtered.filter((c) => c.tier >= tier);
+  const chosen = (hook && rankDesire(s, "item", id, atTier.length ? atTier : filtered, hook)) ||
+    pickWeightedCandidate(s, filtered, tier, `${seed}:item:${id}:${lv}:${done.length}`);
   const result = chosen ? { kind: chosen.kind, target: chosen.target, tier: chosen.tier } : null;
   cache.item.set(id, result);
   return result;
@@ -365,6 +436,8 @@ export function placeDesireOf(s, id) {
   const tier = levelTier(lv).rank;
   const done = s.ecosystem?.placeDone?.[id] ?? [];
   const hook = getDesireRanker();
+  const rawLatched = s.ecosystem?.placeDesire?.[id];
+  const expiredTarget = hook && isStaleDesire(s, rawLatched) ? rawLatched.target : null;
   const latched = hook && readLatched(s, s.ecosystem?.placeDesire, id, done, placeRoleKey(s, id), (l) =>
     l.kind === "item" ? isPortableActiveItem(s, l.target) && !shieldRecord(l.target) : l.kind === "visitor" && s.actors?.[l.target] && !s.actors[l.target].fate && entityActive(s, l.target));
   if (latched) { cache.place.set(id, latched); return latched; }
@@ -423,6 +496,15 @@ export function placeDesireOf(s, id) {
       if (nearSet.has(startAt)) addItem(iid, true);
     }
   }
+  const crossHubs = crossHubsFor(s, id, pack);
+  if (crossHubs.size) {
+    for (const [aid, a] of Object.entries(s.actors)) {
+      if (crossHubs.has(a.place) && !anchored(aid, s)) addVisitor(aid, false);
+    }
+    for (const iid of Object.keys(s.items)) {
+      if (crossHubs.has(itemPlace(s, iid))) addItem(iid, false);
+    }
+  }
   if (!candidates.some((c) => c.tier >= tier) || tier >= 1) {
     for (const iid of itemsByPack.get(pack) ?? []) addItem(iid, false);
     for (const aid of actorsByPack.get(pack) ?? []) addVisitor(aid, false);
@@ -436,9 +518,11 @@ export function placeDesireOf(s, id) {
   }
 
   const seed = s.run?.seed ?? 0;
-  const atTier = candidates.filter((c) => c.tier >= tier);
-  const chosen = (hook && rankDesire(s, "place", id, atTier.length ? atTier : candidates, hook)) ||
-    pickWeightedCandidate(s, candidates, tier, `${seed}:place:${id}:${lv}:${done.length}`);
+  const filtered = expiredTarget && candidates.some((c) => c.target !== expiredTarget)
+    ? candidates.filter((c) => c.target !== expiredTarget) : candidates;
+  const atTier = filtered.filter((c) => c.tier >= tier);
+  const chosen = (hook && rankDesire(s, "place", id, atTier.length ? atTier : filtered, hook)) ||
+    pickWeightedCandidate(s, filtered, tier, `${seed}:place:${id}:${lv}:${done.length}`);
   const result = chosen ? { kind: chosen.kind, target: chosen.target, tier: chosen.tier } : null;
   cache.place.set(id, result);
   return result;
@@ -550,6 +634,22 @@ export function settleEcosystem(s, action, from) {
       } else if (hook) latchDesire(s, "placeDesire", here, pDesire, placeRoleKey(s, here));
     }
   }
+  if (hook) {
+    const pMap = s.ecosystem?.placeDesire;
+    const refreshPlace = (pid) => {
+      stateCache.delete(s);
+      const role = placeRoleKey(s, pid);
+      latchDesire(s, "placeDesire", pid, placeDesireOf(s, pid), role, true);
+    };
+    if (from && from !== here && places[from] && pMap?.[from]) {
+      const cur = pMap[from];
+      if (cur.role !== placeRoleKey(s, from) || isStaleDesire(s, cur)) refreshPlace(from);
+    }
+    for (const [pid, entry] of Object.entries(pMap ?? {})) {
+      if (!places[pid] || !entry) continue;
+      if ((entry.role && entry.role !== placeRoleKey(s, pid)) || isStaleDesire(s, entry)) refreshPlace(pid);
+    }
+  }
 
   const checkItems = new Set();
   if (action.item && s.items?.[action.item]) checkItems.add(action.item);
@@ -648,8 +748,10 @@ export function validEcosystem(s) {
   if (!validDoneMap(eco.placeDone, (k) => Object.hasOwn(places, k))) return false;
   const validDesire = (map, okK, okE) => map === undefined || (map && typeof map === "object" && !Array.isArray(map) &&
     Object.entries(map).every(([k, v]) => okK(k) && v && typeof v === "object" && !Array.isArray(v) &&
-      Object.keys(v).every((x) => x === "kind" || x === "target" || x === "role") &&
-      (v.role === undefined || DESIRE_ROLES.includes(v.role)) && okE(v.kind, v.target)));
+      Object.keys(v).every((x) => x === "kind" || x === "target" || x === "role" || x === "since") &&
+      (v.role === undefined || DESIRE_ROLES.includes(v.role)) &&
+      (v.since === undefined || (Number.isInteger(v.since) && v.since >= 0 && v.since <= (s.turn ?? 0))) &&
+      okE(v.kind, v.target)));
   if (eco.itemLastHolder !== undefined && (!eco.itemLastHolder || typeof eco.itemLastHolder !== "object" || Array.isArray(eco.itemLastHolder) ||
       Object.entries(eco.itemLastHolder).some(([k, v]) => !Object.hasOwn(things, k) || typeof v !== "string" || !Object.hasOwn(s.actors, v)))) return false;
   if (!validDesire(eco.itemDesire, (k) => Object.hasOwn(things, k), (kind, t) => (kind === "visit" && Object.hasOwn(places, t)) || (kind === "holder" && Object.hasOwn(s.actors, t)))) return false;

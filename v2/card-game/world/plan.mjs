@@ -92,6 +92,8 @@ import {
   planningReadsFor,
   withPlanningReads,
 } from "./legal-actions.mjs";
+import { getDesireRanker } from "./desire-ranker.mjs";
+import { itemDesireOf, placeDesireOf } from "./ecosystem.mjs";
 import {
   getPlanRanker,
   idleRankerFor,
@@ -311,10 +313,14 @@ function readPlan(s, actor, canExecute) {
     officeWant?.step?.verb === "give" && matchesWantedItem(officeWant, selected.action.item) &&
     selected.action.target === officeWant.step.to;
   if (delivering && !hook.shadow) return selected;
-  const idleWeights = !officeWant && selected.action.kind === "wait" && !selected.action.sleep &&
+  const canIdle = !officeWant && selected.action.kind === "wait" && !selected.action.sleep &&
     !controlledByHuman(s, actor) && !awayAvatar(s, actor) && !standoffFor(s, actor) &&
-    !(s.peaceUntil[actor] > s.turn) && !dwelling(s, actor) && !resting(s, actor) && !walksHome(s, actor)
-    ? idleRankerFor(s, actor) : null;
+    !(s.peaceUntil[actor] > s.turn) && !dwelling(s, actor) && !resting(s, actor) && !walksHome(s, actor);
+  if (canIdle && getDesireRanker()) {
+    const ecoPick = opportunisticDesireAction(s, actor, actions, canExecute);
+    if (ecoPick) return { action: ecoPick };
+  }
+  const idleWeights = canIdle ? idleRankerFor(s, actor) : null;
   if (idleWeights) {
     const idlePick = rankIdleAction(s, actor, actions, idleWeights, canExecute);
     if (idlePick) return { action: idlePick };
@@ -346,6 +352,45 @@ function readPlan(s, actor, canExecute) {
     } : null,
     canExecute,
   );
+}
+function opportunisticDesireAction(s, actor, actions, canExecute) {
+  const here = s.actors[actor].place;
+  if (Object.keys(s.actors).some((id) => humanPresent(s, id) && s.actors[id].place === here)) return null;
+  const ok = (a) => !canExecute || canExecute(a);
+  const safeItem = (iid) =>
+    s.items[iid]?.holder === actor && entityActive(s, iid) && !isProtectedItem(s, iid) &&
+    !needed(s, actor, iid) && !keepReason(s, actor, iid) && !heldCrown(s, actor, iid) &&
+    !crownCarried(s, actor, iid) && !things[iid]?.office && !things[iid]?.requires?.length;
+  const pDesire = placeDesireOf(s, here);
+  if (pDesire?.kind === "item" && !pDesire.classic && safeItem(pDesire.target)) {
+    const drop = actions.find((a) => a.kind === "drop" && a.item === pDesire.target && ok(a));
+    if (drop) return drop;
+  }
+  const carried = ids.filter(safeItem);
+  if (!carried.length) return null;
+  for (const iid of carried) {
+    const iDesire = itemDesireOf(s, iid);
+    if (iDesire?.kind !== "holder") continue;
+    const give = actions.find((a) => a.kind === "give" && a.item === iid && a.target === iDesire.target &&
+      !controlledByHuman(s, a.target) && expects(s, a) && !hostile(s, actor, a.target) &&
+      !resentment(s, actor, a.target) && !priorRefusal(s, actor, a) && ok(a));
+    if (give) return give;
+  }
+  if (!held(s, actor) && !keepsHome(s, actor) && (travels(actor, s) || wanders(s, actor))) {
+    for (const iid of carried) {
+      const iDesire = itemDesireOf(s, iid);
+      if (iDesire?.kind !== "visit") continue;
+      if (transportPlace(here)) {
+        const course = stepToward(s, actor, iDesire.target).action;
+        if (course?.kind === "course" && actions.some((a) => a.key === course.key) && ok(course)) return course;
+      }
+      const move = actions.find((a) => a.kind === "move" && !a.item && a.target === iDesire.target &&
+        !transportPlace(a.target) && inRange(s, actor, a.target) && !escortBlocksMove(s, actor, a.target) &&
+        (!wanders(s, actor) || Boolean(wayHome(s, actor, a, homeRoute))) && ok(a));
+      if (move) return move;
+    }
+  }
+  return null;
 }
 function rankIdleAction(s, actor, actions, weights, canExecute) {
   const here = s.actors[actor].place;
