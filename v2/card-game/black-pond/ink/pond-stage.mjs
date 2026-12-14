@@ -182,8 +182,8 @@ export function inkStage(stage, reduced) {
       canvas.dataset.inkPlace = id;
       if (!canvas.isConnected) stage.querySelector("#backdrop").after(canvas);
       room.draw(ctx, camera, {
-        marks: floorMarks(stage, floor),
-        targetCamera: target,
+        marks: focus?.subject ? [] : floorMarks(stage, floor),
+        targetCamera: focus ? view(false) : target,
         aspect,
         set: state,
         key,

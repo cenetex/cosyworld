@@ -283,7 +283,15 @@ export function createShoreView({
         return { ...p, y: p.y + pose.metres };
       };
       const a = head(frame.subject), b = head(frame.partner);
+      const pending = (frame.subject && !a) || (frame.partner && !b);
+      if (pending && state.retryFrame !== frame) {
+        state.retryFrame = frame;
+        framing = null;
+        schedule();
+        return base;
+      }
       const side = frame.subject === state.traveler ? -1 : 1;
+      posed = null;
       framing = { frame, w, h, target: cardCamera(base, {...frame, side}, a, b, w, h, floor) };
     }
     const target = framing?.target ?? base;
@@ -377,7 +385,7 @@ export function createShoreView({
       level,
     );
     if (
-      walk || focus || framing || state.movingLens || state.meeting || state.actors.some(a => a.arrival || a.exit) ||
+      walk || focus || state.movingLens || state.meeting || state.actors.some(a => a.arrival || a.exit) ||
       posed !== state ||
       width !== state.width ||
       height !== state.height

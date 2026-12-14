@@ -21,7 +21,7 @@ it.each([[390,844], [1280,800], [844,390]])("composes the well at %i x %i", (w,h
   for (const play of [false,true]) {
     const frame = cardCamera(base, {...shot("elder", null, play),side:1},elder,vale,w,h,floor);
     const head = projectFoot(elder,frame,w,h,floor);
-    expect(head.top).toBeGreaterThan(50);
+    expect(head.top).toBeGreaterThan(h < 480 ? 26 : 50);
     expect(head.left/w).toBeGreaterThan(.5);
     expect(head.left/w).toBeLessThan(.76);
     if (play) expect(projectFoot(vale,frame,w,h,floor).left/w).toBeGreaterThan(.24);

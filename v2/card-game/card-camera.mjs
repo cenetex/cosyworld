@@ -25,9 +25,9 @@ export function cardCamera(base, shot, a, b, w, h, floor) {
   const mark = pair ? { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2,
     y: Math.max(a.y, b.y) } : a;
   const pixels = pair ? Math.min(h * .64, w * .46 / Math.max(.72, span))
-    : Math.min(h * (hands ? .46 : shot.kind === "reaction" ? .78 : 1.06), w * (hands ? .91 : 1.35));
+    : Math.min(h * (hands ? .46 : shot.kind === "reaction" ? .78 : h < 480 ? .82 : 1.06), w * (hands ? .91 : 1.35));
   const x = pair ? .5 : .5 + side * (hands ? .14 : w < h ? .075 : .125);
-  const top = Math.max(62, h * (pair ? .135 : w < h ? .135 : .094));
+  const top = h < 480 && !pair ? 30 : Math.max(62, h * (pair || w < h ? .135 : .094));
   const yaw = base[3] + (pair ? 0 : .08 * side);
   const range = pair ? 3.45 : 2.75;
   const offset = (x - .5) * w / pixels;

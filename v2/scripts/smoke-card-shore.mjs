@@ -640,7 +640,8 @@ try {
     const actors = [...document.querySelectorAll("#cast [data-shore-model]")];
     const pair = ["vale", guard].map(id => actors.find(el => el.dataset.avatar === id));
     const center = el => { const r = el.getBoundingClientRect(); return r.x + r.width/2; };
-    const apart = Math.abs(center(pair[1]) - center(pair[0]));
+    const separation = () => Math.abs(center(pair[1]) - center(pair[0])) / pair[0].getBoundingClientRect().height;
+    const apart = separation();
     const results = window.tradeTest = { gaps: 0, phases: [] };
     const stage = document.querySelector("#stage");
     function sample() {
@@ -651,7 +652,7 @@ try {
             items.some(p => p.length !== 1 || !p[0].checkVisibility({ visibilityProperty: true, opacityProperty: true })))
           results.gaps++;
         else {
-          const [a,b] = pair.map(center), gap = Math.abs(a-b);
+          const [a,b] = pair.map(center), gap = separation();
           const [x,y] = items.map(([item]) => (center(item)-a)/(b-a));
           const walking = pair.every(el => el.dataset.traversing);
           const phase = walking && gap < apart*.9 && gap > apart*.55
