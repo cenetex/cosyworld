@@ -386,7 +386,7 @@ export async function createPortrait(gl, id, bytes) {
       if (!transfer && figure.dataset.offering) lamp = false;
     }
     const grip = model.pose(time, name, prior, mix, resting ? null : acting, reach, {
-      turn, ray: route?.ray, portraitWeights: face?.weights,
+      turn, ray: route?.ray, portraitWeights: face?.weights, sit: !combat && route?.sit,
     });
     const c = Math.cos(turn),
       s = Math.sin(turn);
@@ -441,7 +441,7 @@ export async function createPortrait(gl, id, bytes) {
       gl.bindSampler(3, null);
       gl.bindTexture(gl.TEXTURE_2D, u.tile);
       gl.uniform1i(u.human, human);
-      gl.uniform1i(u.resting, resting);
+      gl.uniform1i(u.resting, resting || !!route?.sit);
       gl.uniform1f(u.dusk, palette.dusk);
       gl.uniform1f(u.stride, roll ? 0 : strength);
       gl.uniform3f(u.ray, rayX, rayY, rayZ);

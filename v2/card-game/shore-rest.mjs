@@ -24,6 +24,18 @@ function seated(breath, scale, tucked, wheels, robe) {
   };
 }
 
+// A visitor can share a quiet moment without closing their eyes or falling asleep.
+export function sitPose(mesh, time, scale, wheels, robe, amount) {
+  const breath = .82 * Math.sin(time * Math.PI / 2.5);
+  const tucked = ["Vale", "Ash", "Tavi"].includes(mesh.name);
+  const angles = seated(breath, scale, tucked, wheels, robe);
+  angles.Head = [-9, 15, -4];
+  angles.Neck = [0, 4, 0];
+  for (const joint of Object.values(angles))
+    for (let i = 0; i < joint.length; i++) joint[i] *= amount;
+  return angles;
+}
+
 function spirit(breath, pip) {
   return {
     Hips: [0, 0, 0, pip ? -.656 : -.95, -.19],
