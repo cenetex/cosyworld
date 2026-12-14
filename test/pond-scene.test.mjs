@@ -76,6 +76,25 @@ it("seeds the shore without exposing the hidden station or yard", () => {
   );
 });
 
+it("lights one dial on the station clock and draws both hands at its hub", () => {
+  const { vertices, strokes } = landscape();
+  const hubs = new Map();
+  for (let i = 0; i < vertices.length; i += 7) {
+    if (vertices[i + 6] !== 4 || vertices[i + 1] < 2.5) continue;
+    const key = vertices.slice(i, i + 3).join();
+    hubs.set(key, (hubs.get(key) ?? 0) + 1);
+  }
+  const dials = [...hubs].filter(([, n]) => n >= 12);
+  expect(dials).toHaveLength(1);
+  const [x, y, z] = dials[0][0].split(",").map(Number);
+  let hands = 0;
+  for (let i = 0; i < strokes.length; i += 11)
+    for (const j of [i, i + 3])
+      if (strokes[j] === x && strokes[j + 1] === y && strokes[j + 2] > z)
+        hands++;
+  expect(hands).toBe(2);
+});
+
 it.each([...Object.keys(stillLife), "glass"])(
   "uploads finite triangles and tapered paths for %s",
   (id) => {

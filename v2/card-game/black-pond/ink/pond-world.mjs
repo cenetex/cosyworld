@@ -199,6 +199,7 @@ export function landscape(
       if (j % 6 === 1) g.stroke([blade(0.85), tip, blade(1.12)], "#c78951", 4);
     }
   }
+  let dial;
   for (const { material, vertices: v } of forest) {
     for (let i = 0; i < v.length; i += 54) {
       const effect = v[i + 8];
@@ -208,6 +209,11 @@ export function landscape(
         b = p(1),
         c = p(2),
         d = p(5);
+      if (effect === 4) {
+        dial = c;
+        g.triangle(a, b, c, "#edb578", 4);
+        continue;
+      }
       if (material === "reeds") {
         reeds((a[0] + b[0]) * 0.5, d[1], d[2], Math.abs(a[1] - d[1]), i / 54);
         continue;
@@ -294,7 +300,12 @@ export function landscape(
         d = [x, y + h, z];
       g.triangle(a, b, c, tone);
       g.triangle(a, d, c, tone);
-      g.stroke([a, b, c], "#191b32", 1.45);
+      const dy = dial ? Math.abs(y - dial[1]) : Infinity;
+      if (dy < 0.37 && x < dial[0] && x + w > dial[0]) {
+        const r = Math.sqrt(0.37 ** 2 - dy ** 2);
+        g.stroke([a, [dial[0] - r, y, z]], "#191b32", 1.45);
+        g.stroke([[dial[0] + r, y, z], b, c], "#191b32", 1.45);
+      } else g.stroke([a, b, c], "#191b32", 1.45);
     }
     for (let i = 0; i < 19; i++)
       board(
@@ -309,33 +320,15 @@ export function landscape(
       board(-6.25 + i * 0.934, 0.61, 0.08, 2.83, -3.97, "#352737");
     for (const y of [1.125, 2.42, 3.28])
       board(-6.33, y, 3.98, 0.077, -3.85, "#6a4540");
-    const center = [-4.35, 2.905, -3.88];
-    const dial = (i, r, z) => [
-      center[0] + r * Math.sin((i * Math.PI) / 24),
-      center[1] + r * Math.cos((i * Math.PI) / 24),
-      z,
-    ];
-    for (let i = 0; i < 48; i++) {
-      g.triangle(
-        center,
-        dial(i, 0.305, -3.88),
-        dial(i + 1, 0.305, -3.88),
-        "#edb578",
-        4,
-      );
+    if (dial) {
+      const [x, y, z] = dial;
+      const pin = [x, y, z + 0.024];
       g.stroke(
-        [dial(i, 0.305, -3.87), dial(i + 1, 0.305, -3.87)],
-        "#362239",
-        3,
+        [[x - 0.147, y + 0.113, pin[2]], pin, [x + 0.265, y, pin[2]]],
+        "#381e38",
+        3.5,
       );
-      if (i % 4 === 0)
-        g.stroke([dial(i, 0.212, -3.86), dial(i, 0.27, -3.86)], "#412738", 1.5);
     }
-    g.stroke(
-      [dial(41, 0.185, -3.85), center, dial(12, 0.265, -3.85)],
-      "#381e38",
-      3.5,
-    );
     for (let i = 0; i < 15; i++) {
       const x = -6.17 + i * 0.247,
         z = -3.94;
