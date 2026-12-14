@@ -46,6 +46,7 @@ export function terrace(a, b) {
   const below = plan.overlook && rooms[plan.overlook].map((n, i) => n - left[i]);
   return {
     ...plan, below, sign, width, wing, halfSpan: wing ? 0 : width / 2 - 5.15,
+    midpoint: start.map((n, i) => (n + end[i]) / 2),
     rise: end[1] - start[1], depth: end[2] - start[2],
     campus: a.startsWith("ruby-high-"),
   };
@@ -55,6 +56,10 @@ export function flights(link, center, y, z) {
   const { halfSpan: r, form, sign } = link;
   const rise = sign * link.rise, depth = sign * link.depth;
   const nodes = [], decks = [];
+  if (link.campus) {
+    const [u, h, d] = link.midpoint;
+    link.garden = [center - u, y - h, z - d + rooms["ruby-high-homeroom"][2] / 2];
+  }
   const add = (x, h, d, stepped = false) => {
     const p = [center + x, y + h - rise / 2, z + d - depth / 2];
     if (nodes.length) decks.push({ a: nodes.at(-1), b: p, stepped });
@@ -137,11 +142,12 @@ export function crossingCamera(link, lens, route, u, point) {
   const tower = form === "spiral";
   const intimate = form === "mirror" || form === "ladder";
   const panorama = form === "stair" || form === "bend" || form === "pergola";
-  const turn = form === "ladder" ? 0.58 : tower ? -0.51 * Math.cos(Math.PI * t) : panorama ? -0.29 : 0.08;
+  const library = form === "stair";
+  const turn = library ? .34 : form === "ladder" ? 0.58 : tower ? -0.51 * Math.cos(Math.PI * t) : panorama ? -0.29 : 0.08;
   const yaw = link.wing ? -link.wing * 1.43 * reveal : (turn + curve * 0.28) * reveal;
-  const reach = lens[2] - point.z + (intimate ? 0.09 : panorama ? 1.81 : 1.12) * reveal;
+  const reach = lens[2] - point.z + (library ? 3.86 : intimate ? 0.09 : panorama ? 1.81 : 1.12) * reveal;
   lens[0] += reveal * (point.x - lens[0]) + ease("x") - reach * Math.sin(yaw);
-  lens[1] += ease("y") + (panorama ? 0.73 : tower ? 0.59 : intimate ? 0.06 : 0.3) * reveal;
+  lens[1] += ease("y") + (library ? -.36 : panorama ? 0.73 : tower ? 0.59 : intimate ? 0.06 : 0.3) * reveal;
   lens[2] = point.z + ease("z") + reach * Math.cos(yaw);
   lens[3] += yaw;
   if (form === "mirror") {
