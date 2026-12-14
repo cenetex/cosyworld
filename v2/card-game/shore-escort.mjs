@@ -36,7 +36,7 @@ export function roadHeight(x) {
 
 export function conversationTarget(previous, world, place, viewer) {
   if (previous?.traveler !== viewer ||
-      previous.id !== place || previous.seed !== world.run.seed) return;
+      previous.id !== place || previous.seed !== world.run?.seed) return;
   if (world.turn !== previous.turn + 1) return;
   return world.log.findLast(e => e.turn === world.turn && e.kind === "action" &&
     e.verb === "talk" && e.locationId === place && e.actorId === viewer &&

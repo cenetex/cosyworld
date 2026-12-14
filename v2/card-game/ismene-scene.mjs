@@ -92,21 +92,26 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
   const dialog = document.createElement("dialog");
   dialog.className = "ismene-scene";
   dialog.setAttribute("aria-label", "Ismene becomes Tiresias");
-  const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
+  const canvas = document.createElement("canvas");
+  let ctx, theatre;
   const heading = document.createElement("h2"), line = document.createElement("p");
   const caption = document.createElement("div"), skip = document.createElement("button");
   const ground = new Image();
   ground.alt = "";
-  ground.src = scene.court ? "./assets/greek-drama/repertoire-greek-oedipus-court.webp" : backdrop.currentSrc;
   caption.setAttribute("aria-live", "polite");
   caption.append(heading, line);
   dialog.append(ground, canvas, caption, skip);
   document.body.append(dialog);
   const loading = new AbortController();
-  let frame, timeout, render, last, began;
+  let frame, timeout, began;
   const stills = [...scene.paintings];
   if (scene.gift) stills.push("./assets/greek-drama/household-token.png");
-  const art = stills.map(src => { const img = new Image(); img.src = src; return img; });
+  let art;
+  function illustrations() {
+    if (art) return art;
+    ground.src = scene.court ? "./assets/greek-drama/repertoire-greek-oedipus-court.webp" : backdrop.currentSrc;
+    return art = stills.map(src => { const img = new Image(); img.src = src; return img; });
+  }
   const title = phase => {
     if (dialog.dataset.phase === phase) return;
     dialog.dataset.phase = phase;
@@ -121,8 +126,23 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
   const paint = now => {
     began ??= now;
     const t = reduced.matches ? 7 : (now - began) / 1000;
-    const dt = Math.min(.08, (now - (last ?? now)) / 1000);
-    last = now;
+    if (theatre) {
+      const progress = reduced.matches ? 1 : t / 8.2;
+      if (progress > 1) return dialog.close();
+      try {
+        theatre.draw(progress);
+        title(progress < .36 ? "maiden" : progress < .74 ? "thread" : "seer");
+        if (!reduced.matches) frame = requestAnimationFrame(paint);
+        return;
+      } catch {
+        theatre.dispose();
+        theatre = null;
+        canvas.hidden = false;
+        dialog.dataset.renderer = "painted";
+      }
+    }
+    illustrations();
+    ctx ??= canvas.getContext("2d");
     const w = canvas.clientWidth, h = canvas.clientHeight;
     const size = Math.min(h * .91, w * 1.3), density = Math.min(2, 1620 / Math.max(w, h));
     if (!size || t > 8.2) return dialog.close();
@@ -141,16 +161,8 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
     ctx.globalAlpha = 1 - veil;
     const zoom = 1 + .08 * (end ? ease((t - 4) / 3.5) : ease(t / 3));
     ctx.scale(zoom, zoom);
-    if (render && veil < 1) {
-      ctx.save();
-      ctx.translate(-300, -265);
-      try {
-        render(ctx, 600, index, t, dt, end ? .18 + .34 * ease((t - 4) / 2.6) : .92 - .5 * ease(t / 3), veil);
-      } catch { render = null; }
-      ctx.restore();
-    }
     const picture = art[index];
-    if (!render && picture.naturalWidth) {
+    if (picture.naturalWidth) {
       const width = 880 * picture.naturalWidth / picture.naturalHeight;
       ctx.drawImage(picture, -width / 2, -235, width, 880);
     }
@@ -166,6 +178,7 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
     else if (!picture.complete) picture.onload = () => { if (dialog.open) paint(now); };
   };
   const finish = () => dialog.close();
+  if (signal.aborted) { dialog.remove(); return; }
   try {
     const done = new Promise(resolve => { dialog.onclose = resolve; });
     skip.onclick = finish;
@@ -173,15 +186,31 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
     dialog.showModal();
     signal.addEventListener("abort", finish, { once: true });
     timeout = setTimeout(finish, 12000);
-    const cast = !reduced.matches
-      ? import("./black-pond/ink/rig.mjs").then(mod => mod.changeCast([maiden, seer], loading.signal)).catch(() => null)
-      : null;
-    await Promise.race([done, Promise.allSettled([cast, ...art.map(img => img.decode())]),
-      new Promise(resolve => setTimeout(resolve, 1800))]);
+    const prepare = async () => {
+      const [{ createStage }, { court }] = await Promise.all([
+        import("./rites-stage.mjs"), import("./rites-court.mjs"),
+      ]);
+      const layer = document.createElement("canvas");
+      const ids = [maiden, seer];
+      if (scene.gift) ids.push("greek-colonus-keeper");
+      const stage = await createStage(layer, scene.court ? "court" : "vision", ids, loading.signal);
+      if (loading.signal.aborted || !dialog.open) return stage.dispose();
+      canvas.after(layer);
+      canvas.hidden = true;
+      theatre = {
+        draw: t => stage.render(g => court(g, scene.gift, t), .64 + .36 * ease((t - .55) / .34)),
+        dispose() { layer.remove(); stage.dispose(); },
+      };
+    };
+    let deadline;
+    await Promise.race([done, prepare().catch(error => {
+      if (!loading.signal.aborted) console.warn("Using illustrated transformation", error);
+    }),
+      new Promise(resolve => { deadline = setTimeout(resolve, 2600); })]);
+    clearTimeout(deadline);
     if (!dialog.open) return;
-    if (cast) render = await Promise.race([cast, Promise.resolve(null)]);
-    if (!render) loading.abort();
-    dialog.dataset.renderer = render ? "ink" : "painted";
+    if (!theatre) loading.abort();
+    dialog.dataset.renderer = theatre ? "3d" : "painted";
     paint(performance.now());
     await done;
   } finally {
@@ -189,6 +218,7 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
     signal.removeEventListener("abort", finish);
     cancelAnimationFrame(frame);
     loading.abort();
+    theatre?.dispose();
     dialog.remove();
   }
 }

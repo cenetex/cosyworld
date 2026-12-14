@@ -568,7 +568,7 @@ export function createShoreView({
       ? companyCast(state, actors(), site, traveler, walk, reducedMotion.matches)
       : actors();
     let encounter;
-    if (!walk && !reducedMotion.matches && state?.seed === world.run.seed && !moved) {
+    if (!walk && !reducedMotion.matches && state && state.seed === world.run?.seed && !moved) {
       const partner = conversationTarget(state, world, id, traveler);
       if (company && partner) encounter = meeting(visible, traveler, partner, "talk", performance.now());
       else if (state.turn === world.turn || state.meeting?.turn === world.turn ||
@@ -577,7 +577,7 @@ export function createShoreView({
     state = {
       id,
       turn: world.turn,
-      seed: world.run.seed,
+      seed: world.run?.seed,
       company,
       meeting: encounter,
       frame: input.frame, continuous: !!state && !moved,

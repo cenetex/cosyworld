@@ -173,6 +173,7 @@ export function createCombatTravel({
         if (mine !== getTrip()) return;
       }
       stage.setAttribute("data-transforming", "");
+      if (change.gift) uncover("greek-colonus-keeper", { batch: true, fade: false });
       uncover(change.seer, { batch: true, fade: false });
       await showChange(change, backdrop, reducedMotion, sfx, changing.signal);
     } catch (error) {

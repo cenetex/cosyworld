@@ -166,8 +166,9 @@ describe("accompany card requests", () => {
     ).toHaveLength(0);
     expect(encodeSave(start)).toBe(before);
   });
-  it("answers an unrelated trip with its current want and resumes that want next turn", () => {
+  it("declines an unrelated trip and asks a trusted friend for the wanted item next turn", () => {
     const start = wantsCloth(together());
+    start.actors.moth.trust.keeper = start.actors.keeper.trust.moth = 1;
     start.actors.vale.place = start.actors.moth.place = "pond";
     start.items.lamp.lit = true;
     const world = request(start, "moth", "attic");
@@ -185,6 +186,7 @@ describe("accompany card requests", () => {
           e.itemId === "cloth",
       ),
     ).toBe(true);
+    expect(next.items.cloth.holder).toBe("moth");
   });
   it("asks to collect a wanted item here before leaving it behind", () => {
     const start = wantsLamp(together());

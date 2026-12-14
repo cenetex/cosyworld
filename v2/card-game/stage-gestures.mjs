@@ -1,6 +1,6 @@
 function visibleTransfer(world, previous, place, viewer, closed, verb) {
   if (!previous || previous.place !== place || previous.viewer !== viewer ||
-      previous.seed !== world.run.seed || previous.turn + 1 !== world.turn) return;
+      previous.seed !== world.run?.seed || previous.turn + 1 !== world.turn) return;
   return world.log.findLast(e => {
     if (e.seq <= previous.seq || e.turn !== world.turn || e.locationId !== place ||
         e.kind !== "action" || e.generated || e.verb !== verb || e.accepted !== true ||
@@ -142,7 +142,7 @@ export function createStageGestures(cast, reducedMotion, closed) {
     const allowed = !blocked && !document.hidden && !reducedMotion.matches && !closed(place);
     const line = !resolvedBeat && scene.activeSpeaker ? scene.line?.seq : null;
     last = allowed
-      ? { place, viewer, turn: world.turn, seq: world.eventSeq, seed: world.run.seed, line }
+      ? { place, viewer, turn: world.turn, seq: world.eventSeq, seed: world.run?.seed, line }
       : null;
     if (!last || !previous || previous.place !== place || previous.viewer !== viewer ||
         previous.seed !== last.seed) return stop();

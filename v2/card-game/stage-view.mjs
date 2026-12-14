@@ -37,6 +37,7 @@ import {
 } from "./transitions.mjs";
 import { cardShot } from "./card-camera.mjs";
 import { tableHolder } from "./mystery-view.mjs";
+import { createBurial } from "./rites-view.mjs";
 import { createShoreView } from "./shore-view.mjs";
 import { renderWeather } from "./weather-view.mjs";
 
@@ -79,6 +80,7 @@ export function createStageView({
     renderScene,
     stage, cast, backdrop, reducedMotion, cardIsCovered, cardIsClosed, getSelected, dropFigure,
   });
+  const burial = createBurial(stage, reducedMotion, renderScene);
   const gestures = createStageGestures(cast, reducedMotion, cardIsClosed);
   const showGreekCast = greekStage(stage, reducedMotion, shore.inkUnavailable);
   let shot;
@@ -88,7 +90,7 @@ export function createStageView({
     if (!id || cardIsClosed(id)) return;
     const focus = cardShot(world, viewer, id, tableHolder(world, id), play);
     if (focus.subject && cardIsClosed(focus.subject)) return;
-    shot = { ...focus, viewer, place: placeHere(), seed: world.run.seed };
+    shot = { ...focus, viewer, place: placeHere(), seed: world.run?.seed };
   }
   let renderedCast = "";
   const shownStageLevels = new Map();
@@ -537,7 +539,7 @@ export function createStageView({
       ease: stayed && !sleepLight.cut,
     });
 
-    if (shot && (shot.place !== id || shot.seed !== world.run.seed || shot.viewer !== currentActor(world) ||
+    if (shot && (shot.place !== id || shot.seed !== world.run?.seed || shot.viewer !== currentActor(world) ||
         paintedReview || blind || dreamReader || sleepLight.hold || cardIsCovered(id) ||
         (shot.subject && (cardIsClosed(shot.subject) || world.actors[shot.subject]?.place !== id)))) shot = null;
     const frame = region && !stage.hasAttribute("data-combat") ? shot : null;
@@ -575,9 +577,14 @@ export function createStageView({
       }),
     });
     const travel = shore.active();
-    showGreekCast(models.filter(({ actor }) => !shore.owns(actor.id)), {
+    const rite = burial(painting, currentActor(world), world.run?.seed, roles,
+      id !== "greek-polynices-hollow" || reviewing || blind || dreamReader || sleepLight.hold ||
+      cardIsCovered(id) || cardIsCovered(currentActor(world)) || trailDarkness >= 1 ||
+      stage.matches('[data-combat="true"], [data-sleep]') ||
+      roles.some(a => cardIsCovered(a.id) || a.pose === "sleep" || drawnPortrait(a.id, false)), night);
+    showGreekCast(rite ? [] : models.filter(({ actor }) => !shore.owns(actor.id)), {
       locationId: scene.locationId, pack,
-      landscape: region ? {
+      landscape: region && !rite ? {
         id, painting, night, trailDarkness, frame, seed: view.run?.seed ?? 143,
         scenery: view.elysiumCoordinates?.[id]?.scenery,
         oak: id === "forest-oak" && !cardIsCovered("oak") && !drawnPortrait("oak") &&
