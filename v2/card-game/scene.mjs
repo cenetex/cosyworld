@@ -1,6 +1,6 @@
 import { aetherShade, wildernessDoorOpen } from "./rules.mjs";
 import { solarForm } from "./solar-forms.mjs";
-import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, shining, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, nativeDisclosure, LISTENER, sceneChanges, corpseAt, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine, isForm, packOf, artBack, artShape } from "./rules.mjs";
+import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, nativeDisclosure, LISTENER, sceneChanges, corpseAt, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine, isForm, packOf, artBack, artShape } from "./rules.mjs";
 
 import { daylightBackdrop, locationDaylight } from "./daylight.mjs";
 import { avatarImage } from "./scarves.mjs";
@@ -24,7 +24,7 @@ export { sceneChanges };
 // place or put down in it (#1422). This is display only; the mirror's path
 // rule stays in reflectionOpen.
 export const lampLitHere = (world, place) =>
-  shining(world) && itemPlace(world, "lamp") === place;
+  conditionMet(world, { kind: "light", item: "lamp", at: [place], uncovered: true }, null);
 // Pack art lives in the pack's own asset folder and is named by its data.
 // A place's state backdrops name saved conditions; the first that holds wins
 // (#1600, #1620). Pack places test them in their own pack, hub places such as

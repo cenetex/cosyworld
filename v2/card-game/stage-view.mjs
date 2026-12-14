@@ -497,7 +497,7 @@ export function createStageView({
       staging.paintedResident,
     );
     finishGesture?.(event => shore.handoff(event, tradePreview));
-    const painted = Boolean(scene.daylight) && !upgrade;
+    const painted = !upgrade && (Boolean(scene.daylight) || scene.weather?.exposure === "underground");
     renderStageLight(stage, {
       turn: sceneLightTurn(scene.locationId, sleepLight.turn),
       trailDarkness,

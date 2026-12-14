@@ -74,6 +74,7 @@ describe("stage time of day", () => {
   it("lets fixtures soften the painting while the sky follows the hour", () => {
     for (const hour of [12, 17.5, 18, 0, 5.5]) {
       const ambient = lightAt(hour, 0.35, true);
+      expect(ambient.dark).toBe(lightAt(hour).dark);
       expect(ambient.vignette).toBe(0);
       expect(ambient.stars).toBe(lightAt(hour).stars);
       expect(ambient.shade).toEqual(lightAt(hour, 0.35).shade);

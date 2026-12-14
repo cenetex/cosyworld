@@ -23,6 +23,7 @@ describe("attic backdrop follows the lamp in the attic", () => {
     expect(backdrop("attic", world)).toBe(DOUSED);
     const covered = attic({ lit: true, holder: "vale" });
     covered.items.cloth.holder = "lamp";
+    expect(lampLitHere(covered, "attic")).toBe(false);
     expect(backdrop("attic", covered)).toBe(DOUSED);
   });
   it("is lit while Vale holds the lit lamp in the attic", () => {

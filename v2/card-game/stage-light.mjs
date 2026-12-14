@@ -1,10 +1,11 @@
+import { DAYLIGHT_TURNS } from "./rules.mjs";
 import authored from "./stage-light.json" with { type: "json" };
 
 // Presentation-only time of day. The rules keep two light settings, each
 // DAYLIGHT_TURNS plays long; the stage reads the same committed turn as a
 // continuous game hour, so every viewer of a world sees the same sky. Nothing
 // here is read by the rules, saves, the journal or the shared engine.
-const DAY_TURNS = 48;
+const DAY_TURNS = 2 * DAYLIGHT_TURNS;
 const HOURS_PER_TURN = 24 / DAY_TURNS;
 
 // Turn 0 is 06:00 and the painted night starts at turn 24, 18:00.
@@ -70,6 +71,8 @@ export function lightAt(hour, strength = 1, ambient = false) {
   };
   return {
     hour: h,
+    // Windows, rain, and lamps follow the sky even in a brightly lit room.
+    dark: (1 - mix(from.light, to.light, t)) / (1 - KEYS[0].light),
     period: (t < 0.5 ? from : to).period,
     shade: [0, 1, 2].map((i) => value("shade", i)),
     desat: value("desat"),
@@ -95,7 +98,7 @@ export function gradeStrength({ grade, painted = false, night = false, source })
 // The tint multiplied into the shade as the hour darkens.
 export function tintShade(light, tint, hour) {
   if (!tint) return light;
-  const n = nightness(hour);
+  const n = light.hour === hour ? light.dark : nightness(hour);
   return {
     ...light,
     shade: light.shade.map((v, i) => v * mix(1, tint[i], n)),
@@ -129,8 +132,7 @@ export function lightPath(fromTurn, toTurn) {
 
 // How dark the hour itself is, whatever share the painting takes: 0 by day,
 // 1 at midnight. Weather tones and light pools follow it.
-export const nightness = (hour) =>
-  Math.min(1, Math.max(0, (1 - lightAt(hour).light) / 0.44));
+export const nightness = (hour) => lightAt(hour).dark;
 
 // A place's authored stage light (stage-light.json); places without an entry
 // are open to the sky and take the full grade.

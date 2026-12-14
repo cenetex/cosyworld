@@ -7,7 +7,6 @@ import {
   lightAt,
   lightPath,
   lightStyle,
-  nightness,
   tintShade,
 } from "./stage-light.mjs";
 
@@ -40,18 +39,18 @@ function apply(stage, light) {
   const state = states.get(stage);
   const props = propPools(stage, state.options);
   state.geometry = JSON.stringify(props);
-  stage.style.setProperty("--moonlight", nightness(light.hour).toFixed(3));
+  stage.style.setProperty("--moonlight", light.dark.toFixed(3));
   light.pools = [
     ...props.map((pool) => ({
       ...pool,
-      on: Math.max(0.15, nightness(light.hour)),
+      on: Math.max(0.15, light.dark),
     })),
     ...(state.ambientPools || []),
   ].slice(0, 4);
   for (const [name, value] of Object.entries(lightStyle(light)))
     stage.style.setProperty(name, value);
   if (state.options.windows.length)
-    stage.style.setProperty("--outside-night", String(nightness(light.hour)));
+    stage.style.setProperty("--outside-night", String(light.dark));
   stage.dataset.hour = String(Math.floor(light.hour));
   stage.dataset.period = light.period;
   stage.dataset.portableLight = String(props.length > 0);
@@ -245,7 +244,7 @@ export function renderStageLight(
     light.sky = sky;
     state.ambientPools = pools.map((pool, i) => ({
       ...pool,
-      on: now.lit[i] * nightness(hour),
+      on: now.lit[i] * light.dark,
     }));
     apply(stage, light);
     if (progress < 1) state.frame = requestAnimationFrame(step);

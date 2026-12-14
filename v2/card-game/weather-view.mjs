@@ -5,7 +5,7 @@ import {
 } from "./weather-shader.mjs";
 import { blendUniforms, scaresEnabled, SCARES_CHANGE, WEATHER_EASE_MS } from "./transitions.mjs";
 import { onStageLight, stageLight } from "./stage-light-view.mjs";
-import { isNeutral, LIGHT_TINTS, nightness } from "./stage-light.mjs";
+import { isNeutral, LIGHT_TINTS } from "./stage-light.mjs";
 import { imageUrl } from "./images.mjs";
 
 const live = new Map();
@@ -185,7 +185,7 @@ function animate(layer, weather, ease) {
         : (now - state.since) / WEATHER_EASE_MS;
       const uniforms = {
         ...blendUniforms(state.from, state.uniforms, progress),
-        dark: light ? nightness(light.hour) : 0,
+        dark: light?.dark ?? 0,
         ...onPainting(stage, light),
         shade: light?.shade ?? [1, 1, 1],
         vignette: light?.vignette ?? 0,
