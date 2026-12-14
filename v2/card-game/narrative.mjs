@@ -1,5 +1,5 @@
 import { solarForm } from "./solar-forms.mjs";
-import { firstLoafFacts, AJAX, firstTrust, aetherShade, ajaxOfferingReceipts, dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, questFactId, placeFactId, questText, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, helpingFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight, humanAvatarIds, ownerWant, recalled } from "./rules.mjs";
+import { firstLoafFacts, AJAX, firstTrust, aetherShade, ajaxOfferingReceipts, dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, questFactId, placeFactId, questText, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, helpingFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight, humanAvatarIds, ownerWant, recalled, itemDesireOf, placeDesireOf, itemRoleKey, placeRoleKey } from "./rules.mjs";
 import { locationDaylight, nightLightDescription } from "./daylight.mjs";
 import { waySaid } from "./branch-ways.mjs";
 import {
@@ -356,6 +356,38 @@ export function ownFacts(world, id) {
     hasTemperament(id) ? moodNote(world, id) : null,
   ].filter(Boolean);
 }
+const roleCap = (role) =>
+  role && role !== "natural" ? `${role[0].toUpperCase()}${role.slice(1)}` : "";
+const actorSeen = (world, viewer, location, target) =>
+  target === viewer || world.actors[target]?.place === location ||
+  (world.actors[viewer]?.talked ?? []).includes(target);
+
+function itemDesireFact(world, id, viewer, location, isCovered) {
+  const d = itemDesireOf(world, id);
+  if (!d?.target || isCovered?.(d.target)) return "";
+  const visited = world.actors[viewer]?.visited ?? [];
+  const seen = d.kind === "holder"
+    ? actorSeen(world, viewer, location, d.target)
+    : d.kind === "visit" && visited.includes(d.target);
+  if (!seen) return "";
+  const role = roleCap(itemRoleKey(world, id));
+  return `Pulls toward ${nameOf(d.target)}${role ? ` (${role})` : ""}.`;
+}
+
+function placeDesireFact(world, id, viewer, location, isCovered) {
+  const d = placeDesireOf(world, id);
+  const role = roleCap(placeRoleKey(world, id));
+  const visited = world.actors[viewer]?.visited ?? [];
+  if (d && !d.classic && d.target && !isCovered?.(d.target)) {
+    const at = d.kind === "item" ? itemPlace(world, d.target) : null;
+    const seen = d.kind === "visitor"
+      ? actorSeen(world, viewer, location, d.target)
+      : d.kind === "item" && Boolean(at) && (at === location || visited.includes(at));
+    if (seen) return `Longs for ${nameOf(d.target)}${role ? ` (${role})` : ""}.`;
+  }
+  return role ? `${role} ground.` : "";
+}
+
 const LISTENER_READING = "The Listener gives a short reading and offers a face-down card. Its face stays hidden.";
 
 export function narrativeContext(world, action = null, isCovered = null, remaining = false) {
@@ -662,6 +694,8 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
             `Full. Held with an empty ${nameOf(things[id].refuels)}, it fills it and ${!packThings[id] && things[id].home ? `goes back to ${nameOf(things[id].home)}` : "is used up"}.`,
           );
         if (id === "cloth") facts.push(`Touches: ${nameOf(item.holder)}.`);
+        const pull = !isCovered?.(id) && itemDesireFact(world, id, currentActor(world), location, isCovered);
+        if (pull) facts.push(pull);
       } else {
         if (places[id] && placeText(world, id))
           facts.push(placeText(world, id));
@@ -682,6 +716,8 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
           facts.push("An open passage is visible in the reflection.");
         if (id === "pond" && world.locations.pond.answer === "hush")
           facts.push("The wrapped bell rests beside the quiet water.");
+        const longing = placeDesireFact(world, id, currentActor(world), location, isCovered);
+        if (longing) facts.push(longing);
       }
       facts.push(
         `At the dialogue scene: ${present.map(nameOf).join(", ")}. Items here: ${localItems.filter((item) => visibleItem(world, id, item, location)).map(nameOf).join(", ") || "none"}.`,

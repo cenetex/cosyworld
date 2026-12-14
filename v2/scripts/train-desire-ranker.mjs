@@ -4,8 +4,10 @@ import { cpus } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { createWorld, currentActor, itemPlace, places, plan, play, things, validateWorld } from "../card-game/world.mjs";
+import { dispatchShared } from "../card-game/shared-world.mjs";
 import { packOf } from "../card-game/pack-registry.mjs";
 import { actorEffectiveLevel, itemLevelOf, placeLevelOf } from "../card-game/world/ecosystem.mjs";
+import { withOutcomeTelemetry } from "../card-game/world/outcome-telemetry.mjs";
 import {
   DESIRE_BRAIN_KEYS, DESIRE_BUNDLE_FORMAT, DESIRE_PARAM_COUNT,
   actorRoleKey, createDesireRankerHook, desireBundleChecksum, deserializeDesireWeights,
@@ -18,36 +20,47 @@ const mapObj = (keys, fn) => Object.fromEntries(keys.map((k) => [k, fn(k)]));
 const packIdOf = (id) => packOf(id)?.id ?? places[id]?.packId ?? things[id]?.packId ?? "core";
 const roleOf = (k) => (k?.includes(":") ? k.split(":")[1] : k);
 const defaultOut = fileURLToPath(new URL("../card-game/world/desire-ranker-weights.json", import.meta.url));
-const METRICS = ["fitness", "avatarLevels", "itemLevels", "placeLevels", "wantsMet", "treasures", "itemDoneUnique", "placeDoneUnique", "itemCrossPack"];
+const METRICS = ["fitness", "avatarLevels", "itemLevels", "placeLevels", "wantsMet", "treasures", "itemDoneUnique", "placeDoneUnique", "itemCrossPack", "playerNear", "refusals"];
 const buildBundle = (paramMap) => {
   const brains = mapObj(DESIRE_BRAIN_KEYS, (k) => snapDesireParams(paramMap[k]));
   return { format: DESIRE_BUNDLE_FORMAT, brains, default: brains["avatar:natural"] };
 };
 
-function resolveHook(spec) {
+function resolveHook(spec, overrideBrain, overrideParams) {
   if (!spec || spec.kind === "baseline") return null;
   if (spec.kind === "shared") return createDesireRankerHook(buildBundle(mapObj(DESIRE_BRAIN_KEYS, (k) => spec.params[k.split(":")[0]])));
-  const opts = spec.overrideBrain ? { overrideBrain: spec.overrideBrain, overrideWeights: snapDesireParams(spec.overrideParams) } : {};
-  return createDesireRankerHook(deserializeDesireWeights(spec.bundle), opts);
+  const b = spec.kind === "bundle" ? spec.bundle : spec, ob = spec.overrideBrain ?? overrideBrain, op = spec.overrideParams ?? overrideParams;
+  return createDesireRankerHook(deserializeDesireWeights(b), ob ? { overrideBrain: ob, overrideWeights: snapDesireParams(op) } : {});
 }
 
 function scoreTarget(targetBrain, m) {
-  if (m.failedCheck) return -1e6;
-  const eco = 80 * m.itemLevels + 80 * m.placeLevels + 20 * m.itemDoneUnique + 20 * m.placeDoneUnique + 35 * m.itemCrossPack;
-  if (targetBrain === "all") return 40 * m.avatarLevels + eco + 30 * m.wantsMet + 50 * m.treasures;
+  if (m.failedCheck || (m.human && (!m.harbor || !m.caller))) return -1e6;
+  const eco = 80 * m.itemLevels + 80 * m.placeLevels + 20 * m.itemDoneUnique + 20 * m.placeDoneUnique + 60 * m.itemCrossPack;
+  const hAdj = m.human ? 25 * (m.playerNear || 0) - 15 * (m.refusals || 0) : 0;
+  if (targetBrain === "all") return 40 * m.avatarLevels + eco + 30 * m.wantsMet + 50 * m.treasures + hAdj;
   const [kind, role] = targetBrain.split(":"), rLv = m.roleLevels[role] || 0;
-  if (kind === "avatar") return 120 * rLv + 30 * m.avatarLevels + 45 * m.wantsMet + 50 * m.treasures + 0.5 * eco;
-  if (kind === "item") return 110 * m.itemLevels + 35 * m.itemDoneUnique + 50 * m.itemCrossPack + 50 * m.treasures + 30 * rLv + 25 * m.placeLevels;
-  return 110 * m.placeLevels + 35 * m.placeDoneUnique + 50 * m.treasures + 50 * rLv + 25 * m.itemLevels;
+  if (kind === "avatar") return 120 * rLv + 30 * m.avatarLevels + 45 * m.wantsMet + 50 * m.treasures + 0.5 * eco + hAdj;
+  if (kind === "item") return 110 * m.itemLevels + 35 * m.itemDoneUnique + 90 * m.itemCrossPack + 50 * m.treasures + 30 * rLv + 25 * m.placeLevels + hAdj;
+  return 110 * m.placeLevels + 35 * m.placeDoneUnique + 50 * m.treasures + 50 * rLv + 25 * m.itemLevels + hAdj;
+}
+
+const snapInit = (s, skip, actorIds = Object.keys(s.actors).filter((id) => id !== skip)) =>
+  ({ actorIds, actorLv: mapObj(actorIds, (id) => actorEffectiveLevel(s, id)), itemLv: mapObj(itemIds, (id) => itemLevelOf(s, id)), placeLv: mapObj(placeIds, (id) => placeLevelOf(s, id)), itemPack: mapObj(itemIds, (id) => packIdOf(itemPlace(s, id) ?? id)) });
+
+function scoreRollout(s, init, targetBrain, extra) {
+  let avatarLevels = 0, itemLevels = 0, itemCrossPack = 0, placeLevels = 0, nearLv = 0;
+  const roleLevels = { natural: 0, crowned: 0, uncrowned: 0 }, { visits, nearWants = 0, wantsMet = 0, refusals = 0, harbor = true, caller = true, human = false, failedCheck = null } = extra;
+  for (const id of init.actorIds) { const dl = Math.max(0, actorEffectiveLevel(s, id) - init.actorLv[id]); if (dl > 0) { avatarLevels += dl; const r = roleOf(actorRoleKey(s, id)); if (Object.hasOwn(roleLevels, r)) roleLevels[r] += dl; } }
+  for (const id of itemIds) { const dl = Math.max(0, itemLevelOf(s, id) - init.itemLv[id]), cur = itemPlace(s, id); itemLevels += dl; if (cur && packIdOf(cur) !== init.itemPack[id]) itemCrossPack++; if (dl > 0 && visits?.[cur]) nearLv += dl; }
+  for (const id of placeIds) { const dl = Math.max(0, placeLevelOf(s, id) - init.placeLv[id]); placeLevels += dl; if (dl > 0 && visits?.[id]) nearLv += dl; }
+  const itemDoneUnique = new Set(Object.values(s.ecosystem?.itemDone || {}).flat()).size, placeDoneUnique = new Set(Object.values(s.ecosystem?.placeDone || {}).flat()).size;
+  const m = { avatarLevels, itemLevels, placeLevels, wantsMet, treasures: s.ecosystem?.treasures?.length ?? 0, itemDoneUnique, placeDoneUnique, itemCrossPack, roleLevels, playerNear: nearWants + nearLv, refusals, harbor, caller, human, failedCheck };
+  return { ...m, fitness: scoreTarget(targetBrain, m) };
 }
 
 function evalRollout({ spec, seed, turns, targetBrain = "all" }) {
   let s = createWorld({ seed, packScopes: { "greek-drama": "full" } });
-  const actorIds = Object.keys(s.actors).filter((id) => id !== currentActor(s));
-  const initActorLv = mapObj(actorIds, (id) => actorEffectiveLevel(s, id));
-  const initItemLv = mapObj(itemIds, (id) => itemLevelOf(s, id));
-  const initPlaceLv = mapObj(placeIds, (id) => placeLevelOf(s, id));
-  const initItemPack = mapObj(itemIds, (id) => packIdOf(itemPlace(s, id) ?? id));
+  const init = snapInit(s, currentActor(s));
   let wantsMet = 0, lastSeq = s.eventSeq ?? 0, failedCheck = null, steps = 0;
   withDesireRanker(resolveHook(spec), () => {
     while (s.turn < turns && steps++ < turns * 2) {
@@ -64,22 +77,48 @@ function evalRollout({ spec, seed, turns, targetBrain = "all" }) {
   });
   if (!failedCheck) { try { validateWorld(s); } catch (err) { failedCheck = err?.message || "validate failed"; } }
   if (s.turn !== turns) failedCheck ??= `incomplete:${s.turn}/${turns}`;
-  let avatarLevels = 0, itemLevels = 0, itemCrossPack = 0, placeLevels = 0;
-  const roleLevels = { natural: 0, crowned: 0, uncrowned: 0 };
-  for (const id of actorIds) {
-    const dl = Math.max(0, actorEffectiveLevel(s, id) - initActorLv[id]);
-    if (dl > 0) { avatarLevels += dl; const r = roleOf(actorRoleKey(s, id)); if (Object.hasOwn(roleLevels, r)) roleLevels[r] += dl; }
-  }
-  for (const id of itemIds) {
-    itemLevels += Math.max(0, itemLevelOf(s, id) - initItemLv[id]);
-    const cur = itemPlace(s, id);
-    if (cur && packIdOf(cur) !== initItemPack[id]) itemCrossPack++;
-  }
-  for (const id of placeIds) placeLevels += Math.max(0, placeLevelOf(s, id) - initPlaceLv[id]);
-  const itemDoneUnique = new Set(Object.values(s.ecosystem?.itemDone || {}).flat()).size;
-  const placeDoneUnique = new Set(Object.values(s.ecosystem?.placeDone || {}).flat()).size;
-  const m = { avatarLevels, itemLevels, placeLevels, wantsMet, treasures: s.ecosystem?.treasures?.length ?? 0, itemDoneUnique, placeDoneUnique, itemCrossPack, roleLevels, failedCheck };
-  return { ...m, fitness: scoreTarget(targetBrain, m) };
+  return scoreRollout(s, init, targetBrain, { wantsMet, failedCheck });
+}
+
+function runHumanEpisode(seed, turns = 96, bundle = null, overrideBrain = null, overrideParams = null, targetBrain = "all") {
+  let r, init = null, failedCheck = null, wantsMet = 0, refusals = 0, lastSeq = 0;
+  const seat = { actor: "vale", claimed: ["vale"], present: ["vale"] }, seen = new Set(), visits = {}, wantPlaces = [];
+  const send = (op, args = {}) => { const next = dispatchShared({ ...seat, world: r.world, op, ...args }); if (!next.ok) throw new Error(`${seed} ${op} ${next.error}`); if (op === "view") r.actions = next.actions; else if (op !== "validate") r = next; };
+  const hold = (item) => { send("hold", { choice: { item, revision: r.world.revision } }); send("view"); };
+  const observe = (ev) => { if (ev.actor && ev.actor !== "vale" && ev.accepted === false) refusals++; };
+  withDesireRanker(resolveHook(bundle, overrideBrain, overrideParams), () => {
+    try {
+      r = dispatchShared({ op: "create", history: true, seed }); if (!r.ok) throw new Error(r.error || "create failed");
+      init = snapInit(r.world, "vale"); lastSeq = r.world.eventSeq ?? 0; const start = r.world.turn; hold(null);
+      for (let i = 0; i < turns; i++) {
+        const here = r.world.actors.vale.place, find = (k) => r.actions.find((a) => a.key === k);
+        visits[here] = (visits[here] || 0) + 1;
+        let action = r.actions.find((a) => a.kind === "talk" && !seen.has(a.target)) || r.actions.filter((a) => a.kind === "move" && !a.item).sort((a, b) => (visits[a.target] || 0) - (visits[b.target] || 0))[0] || r.actions.find((a) => a.kind === "wait" && !a.sleep && !a.guards);
+        if (i === 0) action = find("move:vale::pond");
+        else if (i === 1) action = find("talk:vale::moth");
+        else if (i === 2 && find("ask:vale:cloth:moth")) action = find("ask:vale:cloth:moth");
+        else if (i <= 3 && here === "pond" && r.world.items.lamp.holder === "vale") { hold("lamp"); action = find("drop:vale:lamp:pond"); }
+        else if (i <= 10 && here === "pond") action = find("move:vale::greek-ship") || action;
+        else if (i <= 10 && here === "greek-ship") action = find("move:vale::greek-harbor") || find("course:vale::greek-harbor") || find("wait:vale::");
+        if (!action) throw new Error(`missing action ${seed}/${i}`);
+        if (action.kind === "talk") seen.add(action.target);
+        withOutcomeTelemetry(observe, () => send("play", { action }));
+        if (r.world.turn !== start + i + 1) throw new Error(`incomplete:${r.world.turn - start}/${turns}`);
+        for (const e of r.world.log || []) if (e.seq > lastSeq && e.verb === "want_met") { wantsMet++; if (e.locationId) wantPlaces.push(e.locationId); }
+        lastSeq = r.world.eventSeq ?? lastSeq;
+        if (i === 1) {
+          const p = r.world.knowledge.pending.find((x) => x.speaker === "moth" && x.listener === "vale" && x.factId === "quest:keeper:pond");
+          if (!p) throw new Error("missing moth disclosure");
+          send("speech", { lines: [{ actorId: p.speaker, text: r.world.knowledge.facts[p.factId].text, disclosed: { speaker: p.speaker, listener: p.listener, factId: p.factId, eventSeq: p.eventSeq } }] }); send("view");
+        }
+      }
+      send("validate");
+    } catch (err) { failedCheck = err?.check || err?.message || "human error"; }
+  });
+  if (r?.world?.actors?.vale?.place) visits[r.world.actors.vale.place] = (visits[r.world.actors.vale.place] || 0) + 1;
+  const harbor = Boolean(visits["greek-harbor"]), caller = r?.world?.actors?.keeper?.completedQuest?.by ?? null;
+  if (!harbor) failedCheck ??= "no harbor"; if (!caller) failedCheck ??= "no caller";
+  return init ? scoreRollout(r.world, init, targetBrain, { wantsMet, failedCheck, visits, nearWants: wantPlaces.filter((p) => visits[p]).length, refusals, harbor, caller, human: true }) : { ...mapObj(METRICS, () => 0), roleLevels: { natural: 0, crowned: 0, uncrowned: 0 }, harbor: false, caller: null, human: true, failedCheck, fitness: -1e6 };
 }
 
 function createPool(count) {
@@ -137,17 +176,19 @@ function applyEsStep(theta, adam, fits, noises, pop, stepSigma, stepLr) {
 }
 
 const fmtRow = (label, r) =>
-  `${label.padEnd(9)} fit=${r.fitness.toFixed(1).padStart(7)} avLv=${r.avatarLevels.toFixed(2)} itLv=${r.itemLevels.toFixed(2)} plLv=${r.placeLevels.toFixed(2)} want=${r.wantsMet.toFixed(2)} treas=${r.treasures.toFixed(2)} itUniq=${r.itemDoneUnique.toFixed(1)} plUniq=${r.placeDoneUnique.toFixed(1)} xPack=${r.itemCrossPack.toFixed(2)}`;
+  `${label.padEnd(9)} fit=${r.fitness.toFixed(1).padStart(7)} avLv=${r.avatarLevels.toFixed(2)} itLv=${r.itemLevels.toFixed(2)} plLv=${r.placeLevels.toFixed(2)} want=${r.wantsMet.toFixed(2)} treas=${r.treasures.toFixed(2)} itUniq=${r.itemDoneUnique.toFixed(1)} plUniq=${r.placeDoneUnique.toFixed(1)} xPack=${r.itemCrossPack.toFixed(2)}${r.playerNear || r.refusals ? ` near=${r.playerNear.toFixed(1)} ref=${r.refusals.toFixed(1)}` : ""}`;
 
 async function main() {
   const args = process.argv.slice(2), arg = (f, d) => (args.includes(f) ? args[args.indexOf(f) + 1] : d);
-  const gens = Number(arg("--gens", 6)), rounds = Number(arg("--rounds", 2)), pop = Number(arg("--pop", 10));
+  const gens = Number(arg("--gens", 8)), rounds = Number(arg("--rounds", 3)), pop = Number(arg("--pop", 10));
   const turns = Number(arg("--turns", 96)), sigma = Number(arg("--sigma", 0.3)), lr = Number(arg("--lr", 0.16));
+  const human = !args.includes("--no-human") && arg("--human", "true") !== "false", asH = (seed) => ({ human: true, seed });
   const workers = Math.max(1, Number(arg("--workers", Math.min(14, cpus().length)))), outPath = arg("--out", defaultOut);
   const trainSeeds = [101, 202, 303, 404, 505, 606, 707, 808], valSeeds = [1001, 1002, 1003, 1004, 1005, 1006], holdoutSeeds = [41011, 41012, 41013, 41014, 41015, 41016];
-  const pairSeeds = (i) => [trainSeeds[(i * 2 - 2) % trainSeeds.length], trainSeeds[(i * 2 - 1) % trainSeeds.length]];
+  const humanTrainSeeds = [32010, 32011, 32012, 32013, 32014, 32015, 32016, 32017], humanValSeeds = [32004, 32005, 32006, 32007], humanHoldoutSeeds = [32000, 32001, 32002, 32003];
+  const pairSeeds = (i) => human ? [trainSeeds[(i - 1) % trainSeeds.length], asH(humanTrainSeeds[(i - 1) % humanTrainSeeds.length])] : [trainSeeds[(i * 2 - 2) % trainSeeds.length], trainSeeds[(i * 2 - 1) % trainSeeds.length]];
   const started = Date.now(), rng = makeRng(20261214), pool = createPool(workers);
-  console.log(`[desire-train] format=${DESIRE_BUNDLE_FORMAT} params=${DESIRE_PARAM_COUNT} brains=${DESIRE_BRAIN_KEYS.length} gens=${gens} rounds=${rounds} pop=${pop} turns=${turns} workers=${workers}`);
+  console.log(`[desire-train] format=${DESIRE_BUNDLE_FORMAT} params=${DESIRE_PARAM_COUNT} brains=${DESIRE_BRAIN_KEYS.length} gens=${gens} rounds=${rounds} pop=${pop} turns=${turns} human=${human} workers=${workers}`);
   try {
     const base = mapObj(KINDS, () => rng.vec(0.08)), baseAdam = mapObj(KINDS, makeAdam);
     let bestBase = mapObj(KINDS, (k) => new Float64Array(base[k])), bestBaseFit = -Infinity;
@@ -160,9 +201,10 @@ async function main() {
       }
       const res = await pool.runBatch(jobs), fits = res.map((r) => r.fitness);
       const mean = KINDS.reduce((_, kind) => applyEsStep(base[kind], baseAdam[kind], fits, noises[kind], pop, sigma, lr), 0);
-      console.log(`[stage-1 ${gen}/${gens}] mean=${mean.toFixed(1)} ${fmtRow("best", res[fits.indexOf(Math.max(...fits))])}`);
+      const fails = res.filter((r) => r.failedCheck).map((r) => r.failedCheck);
+      console.log(`[stage-1 ${gen}/${gens}] mean=${mean.toFixed(1)} ${fmtRow("best", res[fits.indexOf(Math.max(...fits))])}${fails.length ? ` fails=${fails.length}(${fails[0]})` : ""}`);
       if (gen % 2 === 0 || gen === gens) {
-        const [val] = await pool.runBatch([{ spec: { kind: "shared", params: base }, seeds: valSeeds, turns, targetBrain: "all" }]);
+        const [val] = await pool.runBatch([{ spec: { kind: "shared", params: base }, seeds: human ? [...valSeeds, ...humanValSeeds.map(asH)] : valSeeds, turns, targetBrain: "all" }]);
         console.log(`  [val] ${fmtRow("base", val)}${val.failedCheck ? ` FAIL=${val.failedCheck}` : ""}`);
         if (!val.failedCheck && val.fitness > bestBaseFit) { bestBaseFit = val.fitness; bestBase = mapObj(KINDS, (k) => new Float64Array(base[k])); }
       }
@@ -187,22 +229,24 @@ async function main() {
       }
     }
     const finalBundle = buildBundle(paramMap), preview = serializeDesireBundle(finalBundle);
-    const [baseVal, trainedVal] = await pool.runBatch([
+    const holdoutRes = await pool.runBatch([
       { spec: { kind: "baseline" }, seeds: holdoutSeeds, turns, targetBrain: "all" },
       { spec: { kind: "bundle", bundle: preview }, seeds: holdoutSeeds, turns, targetBrain: "all" },
+      ...(human ? [{ spec: { kind: "baseline" }, seeds: humanHoldoutSeeds.map(asH), turns, targetBrain: "all" }, { spec: { kind: "bundle", bundle: preview }, seeds: humanHoldoutSeeds.map(asH), turns, targetBrain: "all" }] : []),
     ]);
-    for (const r of [baseVal, trainedVal]) if (r.failedCheck || !Number.isFinite(r.fitness)) throw new Error(r.failedCheck || "Invalid holdout");
+    const [baseVal, trainedVal, baseHuman, trainedHuman] = holdoutRes;
+    for (const r of holdoutRes) if (r.failedCheck || !Number.isFinite(r.fitness)) throw new Error(r.failedCheck || "Invalid holdout");
     const elapsedSec = Number(((Date.now() - started) / 1000).toFixed(1));
-    const artifact = serializeDesireBundle(finalBundle, { trainedAt: new Date().toISOString(), elapsedSec, gens, rounds, pop, turns, trainSeeds, valSeeds, holdoutSeeds, validation: { baseline: baseVal, trained: trainedVal } });
+    const artifact = serializeDesireBundle(finalBundle, { trainedAt: new Date().toISOString(), elapsedSec, gens, rounds, pop, turns, human, trainSeeds, valSeeds, holdoutSeeds, ...(human ? { humanTrainSeeds, humanValSeeds, humanHoldoutSeeds } : {}), validation: { baseline: baseVal, trained: trainedVal, ...(human ? { humanBaseline: baseHuman, humanTrained: trainedHuman } : {}) } });
     writeFileSync(outPath, `${JSON.stringify(artifact)}\n`);
-    console.log(`\n=== Holdout Summary (${holdoutSeeds.length} seeds, ${turns} turns) ===\n${fmtRow("baseline", baseVal)}\n${fmtRow("trained", trainedVal)}`);
+    console.log(`\n=== Holdout Summary (${holdoutSeeds.length} full-world${human ? ` + ${humanHoldoutSeeds.length} human` : ""} seeds, ${turns} turns) ===\n${fmtRow("baseline", baseVal)}\n${fmtRow("trained", trainedVal)}${human ? `\n${fmtRow("base-hum", baseHuman)}\n${fmtRow("trn-hum", trainedHuman)}` : ""}`);
     console.log(`[done] saved ${DESIRE_BRAIN_KEYS.length}-brain desire bundle to ${outPath} (checksum=${desireBundleChecksum(finalBundle)}) in ${elapsedSec}s`);
   } finally { await pool.close(); }
 }
 
 if (!isMainThread && workerData?.desireWorker) {
   parentPort.on("message", (msg) => {
-    const results = msg.seeds.map((seed) => evalRollout({ ...msg, seed })), n = results.length || 1;
+    const results = msg.seeds.map((x) => (x?.human ? runHumanEpisode(x.seed, msg.turns, msg.spec, null, null, msg.targetBrain) : evalRollout({ ...msg, seed: x }))), n = results.length || 1;
     const summary = mapObj(METRICS, (k) => results.reduce((sum, r) => sum + r[k], 0) / n);
     summary.failedCheck = results.find((r) => r.failedCheck)?.failedCheck || null;
     parentPort.postMessage({ id: msg.id, summary });

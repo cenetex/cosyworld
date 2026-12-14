@@ -44,9 +44,13 @@ import { cardLevel, levelTier } from "./rarity.mjs";
 import {
   currentActor,
   fateTraits,
+  itemDesireOf,
+  itemRoleKey,
   legalActions,
   nameOf,
   playMinor,
+  placeDesireOf,
+  placeRoleKey,
   talkContext,
   people,
   places,
@@ -56,6 +60,30 @@ import {
   talkRewardTier,
   things,
 } from "./rules.mjs";
+
+const roleLabel = (role) =>
+  role && role !== "natural" ? `${role[0].toUpperCase()}${role.slice(1)}` : "";
+
+export function desireNote(world, id, visible) {
+  if (places[id]) {
+    const d = placeDesireOf(world, id);
+    const role = roleLabel(placeRoleKey(world, id));
+    if (d && !d.classic && d.target && visible(d.target)) {
+      const line = `Longs for ${nameOf(d.target)}${role ? ` (${role})` : ""}.`;
+      return line.length <= 56 ? line : `Longs for ${nameOf(d.target)}.`;
+    }
+    return role ? `${role} ground.` : "";
+  }
+  if (things[id]) {
+    const d = itemDesireOf(world, id);
+    const role = roleLabel(itemRoleKey(world, id));
+    if (d?.target && visible(d.target)) {
+      const line = `Pulls toward ${nameOf(d.target)}${role ? ` (${role})` : ""}.`;
+      return line.length <= 56 ? line : `Pulls toward ${nameOf(d.target)}.`;
+    }
+  }
+  return "";
+}
 
 const anonymousName = {
   path: "Unknown path",
@@ -847,6 +875,11 @@ export function createActionPanel({
       panel.style.setProperty("--tier-color", "var(--danger)");
       noteText = `${shownQuestCaption(picked, false)}.`;
     }
+    let desireText = "";
+    if (!rested && !closed && !packAsk && !questShown && viewed && !noteText && !masked(viewed) && !cardIsCovered(viewed)) {
+      desireText = desireNote(world, viewed, visible);
+      noteText = desireText;
+    }
     showActionBeatNote(note, {
       note: shownText(noteText),
       profileFor: !rested && !closed && !masked(viewed) && viewed,
@@ -870,7 +903,7 @@ export function createActionPanel({
       ? [
           selectionName,
           minor?.title,
-          travel ?? context?.note,
+          travel ?? context?.note ?? (desireText ? shownText(desireText) : ""),
           shownText(lockShown?.text) || readout || shownText(hint),
         ]
           .filter(Boolean)
