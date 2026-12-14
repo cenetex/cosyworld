@@ -4,7 +4,6 @@ import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { stageModelAllowed } from "./greek-stage-policy.mjs";
 
-const key = "cosyworld.greek-stage";
 const originals = new Map(travellers.avatars.map((a) => [a.id, a.image]));
 originals.set("moth", "assets/moth.png");
 export function stageRole(actor, world, place) {
@@ -45,39 +44,33 @@ export function storyPortrait(actor) {
   return actor.cutout !== "./" + portraitFor(actor);
 }
 
-export function greekStage(stage, reduced, setInk) {
-  const button = document.getElementById("greek-stage-toggle");
-  let enabled = true,
-    renderer,
+export function greekStage(stage, reduced, inkUnavailable) {
+  try {
+    localStorage.removeItem("cosyworld.greek-stage");
+  } catch {}
+  let renderer,
     loading,
     place,
+    failed = false,
     current = [];
-  try {
-    enabled =
-      new URLSearchParams(location.search).get("shore") === "3d" ||
-      localStorage.getItem(key) !== "illustrated";
-  } catch {}
   function unavailable() {
-    if (!enabled) return;
-    enabled = false;
-    button.setAttribute("aria-pressed", "false");
-    button.textContent = "Stage: 3D unavailable";
-    setInk(false);
+    failed = true;
+    try {
+      renderer?.show([], null);
+    } catch {}
+    inkUnavailable();
   }
   function sync() {
-    button.setAttribute("aria-pressed", String(enabled));
-    button.textContent = "Stage: " + (enabled ? "Painted + Ink" : "illustrated");
-    const visible = enabled ? current : [];
     if (renderer) {
       try {
-        renderer.show(visible, enabled ? place : null);
+        renderer.show(current, place);
       } catch {
         unavailable();
       }
-    } else if ((visible.length || (enabled && place)) && !loading) {
+    } else if ((current.length || place) && !loading) {
       loading = import("./greek-render.mjs")
         .then(({ createGreekRenderer }) => {
-          if (enabled && (current.length || place)) {
+          if (current.length || place) {
             renderer = createGreekRenderer(stage, reduced);
             renderer.show(current, place);
           }
@@ -88,17 +81,8 @@ export function greekStage(stage, reduced, setInk) {
         });
     }
   }
-  button.onclick = () => {
-    enabled = !enabled;
-    button.setAttribute("aria-pressed", String(enabled));
-    try {
-      localStorage.setItem(key, enabled ? "3d" : "illustrated");
-    } catch {}
-    setInk(enabled);
-  };
-  setInk(enabled);
-  sync();
   return (entries, scene) => {
+    if (failed) return;
     place = scene.obscured || scene.reviewing ? null : scene.landscape;
     current = entries
       .filter(({ actor, state }) => {

@@ -85,8 +85,7 @@ export function createBurial(stage, reduced, refresh) {
     const step = !blocked && burialStep(painting);
     const here = id => roles.some(a => a.id === id && a.presence === "present" && a.pose !== "sleep");
     if (!step || !playable(viewer) || !here(viewer) ||
-        roles.some(a => a.presence === "present" && a.id !== viewer && a.id !== sister) ||
-        document.getElementById("greek-stage-toggle")?.getAttribute("aria-pressed") !== "true") {
+        roles.some(a => a.presence === "present" && a.id !== viewer && a.id !== sister)) {
       stop();
       return false;
     }

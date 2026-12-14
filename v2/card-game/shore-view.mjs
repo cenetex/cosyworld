@@ -85,8 +85,7 @@ export function createShoreView({
     hardwareConcurrency: navigator.hardwareConcurrency,
     saveData: navigator.connection?.saveData,
   });
-  let travel = initialChoice(),
-    enabled = travel,
+  let enabled = initialChoice(),
     failed = false,
     pending = false,
     lost = false,
@@ -113,10 +112,12 @@ export function createShoreView({
 
   function settings() {
     button.setAttribute("aria-pressed", String(enabled));
-    button.textContent = "3D travel: " + (button.disabled ? "requires Painted + Ink" : enabled ? "on" : "off");
-    status.textContent = failed
-      ? "The painted view is active. Turn 3D on again to retry."
-      : "Walk with the cast on the shore, in Thebes and in the wilds. Turn travel off to use fixed cameras everywhere in Painted + Ink.";
+    button.textContent = "3D travel: " + (enabled ? "on" : "off");
+    status.textContent = button.disabled
+      ? ""
+      : failed
+        ? "The painted view is active. Turn 3D on again to retry."
+        : "Walk with the cast on the shore, in Thebes and in the wilds. Turn travel off to use fixed cameras everywhere in Painted + Ink.";
   }
   function releaseResidents() {
     for (const figure of cast.querySelectorAll("[data-shore-leaving]"))
@@ -686,7 +687,7 @@ export function createShoreView({
     };
   });
   button.onclick = () => {
-    travel = enabled = !enabled;
+    enabled = !enabled;
     failed = false;
     try {
       localStorage.setItem(key, enabled ? "on" : "off");
@@ -707,9 +708,9 @@ export function createShoreView({
     } else schedule();
   });
   return {
-    setInk(ink) {
-      button.disabled = !ink;
-      enabled = ink && travel && !failed;
+    inkUnavailable() {
+      button.disabled = true;
+      enabled = false;
       settings();
       if (input) renderScene();
     },

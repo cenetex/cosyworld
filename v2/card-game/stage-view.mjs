@@ -83,7 +83,7 @@ export function createStageView({
   });
   const burial = createBurial(stage, reducedMotion, renderScene);
   const gestures = createStageGestures(cast, reducedMotion, cardIsClosed);
-  const showGreekCast = greekStage(stage, reducedMotion, shore.setInk);
+  const showGreekCast = greekStage(stage, reducedMotion, shore.inkUnavailable);
   let shot;
   function frameCard(id, play = false) {
     const world = getWorld(), viewer = currentActor(world);

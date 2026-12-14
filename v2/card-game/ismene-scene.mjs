@@ -186,7 +186,6 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
     dialog.showModal();
     signal.addEventListener("abort", finish, { once: true });
     timeout = setTimeout(finish, 12000);
-    const enabled = document.querySelector("#greek-stage-toggle")?.getAttribute("aria-pressed") === "true";
     const prepare = async () => {
       const [{ createStage }, { court }] = await Promise.all([
         import("./rites-stage.mjs"), import("./rites-court.mjs"),
@@ -204,9 +203,9 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
       };
     };
     let deadline;
-    await Promise.race([done, enabled ? prepare().catch(error => {
+    await Promise.race([done, prepare().catch(error => {
       if (!loading.signal.aborted) console.warn("Using illustrated transformation", error);
-    }) : Promise.allSettled(illustrations().map(img => img.decode())),
+    }),
       new Promise(resolve => { deadline = setTimeout(resolve, 2600); })]);
     clearTimeout(deadline);
     if (!dialog.open) return;

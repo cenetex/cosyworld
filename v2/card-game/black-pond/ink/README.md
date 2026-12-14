@@ -24,7 +24,7 @@ The five shots are **Place**, **Wide**, **Mid**, **Face** and **Hand**. **Auto**
 
 ## The rest of the map
 
-Choose **Settings → Play → Stage → Painted + Ink**. A fixed camera frames each room. Arrival eases from a wider view into the cast mark. Reduced motion cuts directly to the mark. **3D travel** keeps the continuous walks on connected routes. Turn it off to see the fixed views along those routes too.
+In **Painted + Ink**, a fixed camera frames each room. Arrival eases from a wider view into the cast mark. Reduced motion cuts directly to the mark. **3D travel** keeps the continuous walks on connected routes. Turn it off to see the fixed views along those routes too.
 
 Each place uses a procedural set, depth contours and brush paths. The painted cards, custom drawings, earned scenes, special story art and covered objects retain their original artwork. **pond-stage.mjs** selects the set and its sky. **pond-world.mjs** mounts the same item meshes for the floor and hands. **test/atlas-ink.test.mjs** checks the live catalog against both builders.
 
@@ -52,7 +52,7 @@ Select Vale's name or open [Mara in the cast panel](http://127.0.0.1:4177/card-g
 
 - `?actor=ada&shot=wide` shows Sage's seated movement. Use `?actor=greek-antigone&shot=face` for a veiled portrait or `?resident=242&shot=hand` for a seeded resident's grip. Append `&studio=1` for the controls. The plain URL opens the traced Vale rig. Use `?classic=1` for the original drawings.
 
-The game defaults to **Settings → Play → Stage → Painted + Ink**. On [connected routes](../../../shore/README.md), Shore draws the cast and landscape together. The Ink brush and pen follow each pose through walking, conversation, gifts and combat. Every location has a fixed camera for use off those routes. An arrival moves toward the actors’ mark while the last view fades. Reduced motion cuts straight to that mark. Turn off **3D travel** to keep the fixed stage even on the Theban coast. Choosing illustrated art pauses 3D travel. The game remembers both preferences. Covered actors, custom drawings and special story portraits keep their authored artwork.
+On [connected routes](../../../shore/README.md), Shore draws the cast and landscape together. The Ink brush and pen follow each pose through walking, conversation, gifts and combat. Every location has a fixed camera for use off those routes. An arrival moves toward the actors’ mark while the last view fades. Reduced motion cuts straight to that mark. Turn off **Settings → Play → 3D travel** to keep the fixed stage even on the Theban coast. The game remembers this camera preference. Covered actors, custom drawings and special story portraits keep their authored artwork.
 
 ### Cast and sleep poses
 

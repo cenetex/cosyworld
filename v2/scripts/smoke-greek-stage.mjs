@@ -17,8 +17,7 @@ import { availableCards } from "../card-game/cards.mjs";
 import { sceneCast, sceneStaging, portrait } from "../card-game/scene.mjs";
 import {
   openSettings,
-  pressSetting,
-  actionLabel,
+  withoutWebGL,
   closeSettings,
   revealCard,
   selectCard,
@@ -33,7 +32,7 @@ const out = resolve(env.OUTPUT || "output/greek-stage-" + width);
 const key = "cosyworld.reflected-shore.v1.greekstage";
 const cases = (
   env.CASES ||
-  "pond,dark,porch,void,harbor,gate,sleep,fates,school,temple,clearing,oak,blind,nowebgl,missing,toggle,framing"
+  "pond,dark,porch,void,harbor,gate,sleep,fates,school,temple,clearing,oak,blind,nowebgl,missing,legacy,framing"
 ).split(",");
 
 function voidEncounter() {
@@ -113,16 +112,16 @@ async function seed(
   page,
   origin,
   world,
-  { hidden = [], noWebGL = false, enabled = true, travel = false } = {},
+  { hidden = [], noWebGL = false, legacy = false, travel = false } = {},
 ) {
   const seen = [
     ...new Set([...Object.keys(profiles), ...availableCards(world)]),
   ].filter((id) => !hidden.includes(id));
+  if (noWebGL) await page.addInitScript(withoutWebGL);
   await page.addInitScript(
-    ({ key, save, seen, hidden, noWebGL, storage }) => {
+    ({ key, save, seen, hidden, legacy }) => {
       if (!localStorage.getItem(key)) {
-        for (const [k, v] of Object.entries(storage))
-          localStorage.setItem(k, String(v));
+        if (legacy) localStorage.setItem("cosyworld.greek-stage", "illustrated");
         localStorage.setItem(key, save);
         localStorage.setItem(key + ".seen", JSON.stringify(seen));
         localStorage.setItem(key + ".seen.covered", JSON.stringify(hidden));
@@ -132,23 +131,13 @@ async function seed(
         "cosyworld.room-music",
         JSON.stringify({ enabled: false }),
       );
-
-      if (noWebGL) {
-        const original = HTMLCanvasElement.prototype.getContext;
-        HTMLCanvasElement.prototype.getContext = function (name, ...args) {
-          return String(name).startsWith("webgl")
-            ? null
-            : original.call(this, name, ...args);
-        };
-      }
     },
     {
       key,
       save: encodeSave(world),
       seen,
       hidden,
-      noWebGL,
-      storage: enabled ? {} : { "cosyworld.greek-stage": "illustrated" },
+      legacy,
     },
   );
   await page.route("**/card-game/text", (route) => {
@@ -189,9 +178,7 @@ async function inspect(page, name) {
     blind: [],
     nowebgl: [],
     missing: [],
-    off: [],
-    toggle: [],
-    on: ["greek-shipmaster", "greek-rhapsode"],
+    legacy: ["greek-shipmaster", "greek-rhapsode"],
     reloaded: ["greek-shipmaster", "greek-rhapsode"],
   }[name];
   if (expected)
@@ -278,7 +265,7 @@ async function inspect(page, name) {
     for (const c of models)
       if (c.avatar?.startsWith("greek-"))
         assert(expected.includes(c.avatar), name + " leaked 3D " + c.avatar);
-    if (["off", "toggle", "blind", "dark", "nowebgl"].includes(name)) {
+    if (["blind", "dark", "nowebgl"].includes(name)) {
       assert.equal(models.length, 0);
       assert(!result.canvases.some(c => c.data.inkProp || c.data.inkPlace));
     }
@@ -457,7 +444,7 @@ async function run(page, origin, mode) {
     hidden: seen,
     noWebGL: mode === "nowebgl",
     travel: mode === "lamplight",
-    enabled: mode !== "toggle" && mode !== "off",
+    legacy: mode === "legacy",
   });
   const actor = (id) =>
     page.locator('#cast .portrait[data-avatar="' + id + '"]');
@@ -579,32 +566,15 @@ async function run(page, origin, mode) {
     assert.equal(who.cutout, portrait(id, who.attributes.facing, world));
     assert(who.decoded, "Undecoded image for " + id);
   }
-  if (mode === "toggle") {
-    for (const on of [true, false]) {
-      await openSettings(page);
-      const button = page.locator("#greek-stage-toggle");
-      assert.equal(await button.getAttribute("aria-pressed"), String(!on));
-      await pressSetting(page, "greek-stage", 0);
-      const action = page.locator("#setting-greek-stage");
-      assert.equal(
-        await actionLabel(action),
-        on ? "Use Painted + Ink" : "Use illustrated cast",
-      );
-      await action.click();
-      await page.waitForFunction(
-        (on) => (localStorage.getItem("cosyworld.greek-stage") === "3d") === on,
-        on,
-      );
-      await closeSettings(page);
-      await settle(page);
-      const updated = await inspect(page, on ? "on" : "off");
-      assert.equal(updated.turn, at.turn);
-      if (on) {
-        await page.reload();
-        await settle(page);
-        await inspect(page, "reloaded");
-      }
-    }
+  if (mode === "legacy") {
+    assert.equal(await page.evaluate(() => localStorage.getItem("cosyworld.greek-stage")), null);
+    await openSettings(page);
+    assert.equal(await page.locator("#greek-stage-toggle").count(), 0);
+    assert.equal(await page.locator("#shore-toggle").isEnabled(), true);
+    await closeSettings(page);
+    await page.reload();
+    await settle(page);
+    assert.equal((await inspect(page, "reloaded")).turn, at.turn);
   }
   if (atlas[mode]) {
     const [, item] = atlas[mode];
@@ -734,7 +704,7 @@ async function main() {
         assert.deepEqual(errors, []);
         if (mode === "blind" || mode === "dark" || mode === "nowebgl")
           assert.deepEqual(requests, []);
-        if (mode === "toggle") assert(requests.length > 0);
+        if (mode === "legacy") assert(requests.length > 0);
       } catch (e) {
         console.error(
           mode,

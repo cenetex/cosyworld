@@ -3,6 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import sharp from "sharp";
 import { chromium } from "playwright";
+import { withoutWebGL } from "./card-browser-helpers.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { profiles } from "../card-game/memory.mjs";
@@ -123,7 +124,9 @@ try {
     await page.waitForSelector('#stage[data-portable-light="false"]', { state: "attached" });
     await page.locator("#stage").evaluate(stage => stage.removeAttribute("data-blind"));
     await page.waitForSelector('#stage[data-portable-light="true"]', { state: "attached" });
-    await page.locator("#greek-stage-toggle").evaluate(button => button.click());
+    await page.addInitScript(withoutWebGL);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.locator("#stage .floor-item[data-item=lamp]").waitFor();
     await page.locator("#stage > canvas[data-ink-place]").waitFor({ state: "detached" });
     await page.waitForFunction(async () => {
       const { stageLight } = await import("/card-game/stage-light-view.mjs");

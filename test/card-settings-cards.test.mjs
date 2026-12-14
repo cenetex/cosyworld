@@ -15,7 +15,6 @@ const table = (more = {}) => ({
     scares: toggle(true),
     shore3d: toggle(false),
     fight: toggle(false, "1×"),
-    "greek-stage": toggle(false, "illustrated"),
     counts: toggle(true),
   },
   ...{ tip: 0, volume: 30, hosted: false, signedIn: false, shared: false },
@@ -45,8 +44,8 @@ describe("settings as a hand of cards", () => {
     expect(held("you")).toEqual(["privacy", "counts"]);
     expect(labels(cards, "privacy")).toEqual(["Open privacy"]);
     expect(held("sound")).toEqual(["music", "voices", "volume"]);
-    expect(held("play")).toEqual(["fight", "scares", "shore3d", "greek-stage", "controls"]);
-    expect(labels(cards, "greek-stage")).toEqual(["Use Painted + Ink"]);
+    expect(held("play")).toEqual(["fight", "scares", "shore3d", "controls"]);
+    expect(labels(cards, "shore3d")).toEqual(["Turn 3D travel on"]);
     expect(held("world").slice(0, PACKS.length)).toEqual(
       PACKS.map(([id]) => `pack-${id}`),
     );

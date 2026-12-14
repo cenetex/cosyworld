@@ -68,12 +68,10 @@ to their posts. Select the two items again to trade back.
 
 ## Existing games
 
-**Settings → Play → Stage** defaults to **Painted + Ink**. On a registered
-route, the camera follows the cast through the landscape. Turn off **3D
-travel** to keep the Ink cast on a still painting. Choosing the illustrated
-cast pauses 3D travel and remembers the travel preference for next time.
-The game honors existing choices on this device. For previews, `shore=3d`
-enables both features on load and `shore=painted` keeps the camera still.
+The game uses **Painted + Ink**. On a registered route, the camera follows
+the cast through the landscape. Turn off **Settings → Play → 3D travel**
+to keep the camera fixed. The game remembers that choice on this device.
+For previews, `shore=3d` follows the cast and `shore=painted` keeps the camera still.
 A normal game still starts in the attic.
 
 The view follows the existing stage, legal card choices and committed moves.
