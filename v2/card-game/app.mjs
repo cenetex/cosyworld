@@ -2,6 +2,7 @@ import { solarForm } from "./solar-forms.mjs";
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder } from "./mystery-view.mjs";
 import { resolveEscape, transitionFoldHand, transitionHandTap } from "./hand-state.mjs";
+import { harborOrder, tableHover } from "./harbor-table.mjs";
 import { createHandDock, followQuests, setStyle, sideQuest } from "./hand-dock.mjs";
 import { createPackTable } from "./pack-table.mjs";
 import { createStageView } from "./stage-view.mjs";
@@ -1992,19 +1993,7 @@ function renderLog(open = $("history-dialog").open) {
     memories: selected => memoriesSection(inner, paragraphs, { selected, art: placeArt, retry: () => { memoryProse.close(); renderLog(); } }),
   });
 }
-let hoveredCard = null;
-const clearHover = () => { if (hoveredCard) { delete hoveredCard.dataset.hovered; hoveredCard = null; } };
-const hoverCard = (event) => {
-  if (event.pointerType !== "mouse") return;
-  const card = event.target.closest(".card");
-  if (card === hoveredCard) return;
-  clearHover();
-  if (card) (hoveredCard = card).dataset.hovered = "true";
-};
-for (const id of ["hand", "settings-hand"]) {
-  $(id)?.addEventListener("pointermove", hoverCard);
-  $(id)?.addEventListener("pointerleave", clearHover);
-}
+const clearHover = tableHover($);
 function render() {
   return withCardLocks(world, renderTable);
 }
@@ -2109,6 +2098,9 @@ function renderTable() {
   if (packPlace !== placeHere() && packPrompt()?.kind === "reveal") restedChoice = null;
   packPlace = placeHere();
   featuredRoomItem = roomItemLead(world, dealt, [pickedQuest(), ...liveQuests.filter((quest) => questVisible(world, quest))], plays, cardIsClosed, featuredRoomItem);
+  const harbor = placeHere() === "greek-harbor" && !cardIsClosed(placeHere()) && !sightKind(placeHere()) && !dreaming;
+  document.body.toggleAttribute("data-harbor", harbor);
+  document.body.toggleAttribute("data-harbor-rest", harbor && rowCollapsed);
   const roomCards = pipPrelude() ? ["moth"] : roomCardOrder(dealt, cameFrom(), featuredRoomItem, atHere, stackedPlace, (id) => curseOffer(world, currentActor(world), id));
   const quests = questEntries().map((entry) => entry.id).filter((id) => !isResidentOffer(id));
   questStack = questPile({
@@ -2117,7 +2109,7 @@ function renderTable() {
   });
   if (questShown(foldQuest())) questFresh = false;
   const handCards = dreaming ? dreamHand : besideOwners(
-    packHand(chosenFirst(handWithQuest(roomCards, world, quests))), tableHand(),
+    packHand(chosenFirst(handWithQuest(harbor ? harborOrder(roomCards, currentActor(world)) : roomCards, world, quests))), tableHand(),
   );
   const handState = JSON.stringify([
     handCards, sightKey(),

@@ -1,0 +1,14 @@
+body[data-harbor] {
+  --harbor-panel-width: 26vw;
+  --harbor-gap: 1.4vw;
+  --harbor-card-height: min(20.8dvh, 11.7vw);
+}
+body[data-harbor] .topbar .brand span {
+  color: #eee1c5;
+  text-shadow: 0 2px 6px #070912;
+}
+body[data-harbor] #toolbar-menu-button {
+  background: #0c1727c9;
+  border-color: #d5ac6080;
+  color: #f1d59f;
+}
