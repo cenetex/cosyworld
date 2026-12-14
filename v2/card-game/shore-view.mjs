@@ -295,7 +295,8 @@ export function createShoreView({
         const pose = actor && placement.get(actor.figure);
         if (!pose?.point) return;
         const p = pose.home ?? pose.point;
-        return { ...p, y: p.y + pose.metres };
+        const seated = frame.kind === "face" && state.site.id === "greek-harbor" && actor.rest === "Sleep";
+        return { ...p, y: p.y + pose.metres * (seated ? .48 : 1) };
       };
       const a = head(frame.subject), b = head(frame.partner);
       const pending = (frame.subject && !a) || (frame.partner && !b);
