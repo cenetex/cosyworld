@@ -48,15 +48,24 @@ function ends(site, style, walk) {
     from.side = r.sign;
     to.side = -r.sign;
   }
+  if (r.link?.wing) {
+    from.side = to.side = r.link.wing;
+    from.edge = to.edge = r.link.ends[0][0];
+  }
   if (r.link?.form === "mirror") (r.a.id === "pond" ? from : to).side = 0;
-  if (r.link?.form === "garden") {
-    const id = "ruby-high-courtyard", { center, y, z } = r.link;
+  if (r.link?.wing || r.link?.form === "pergola") {
+    const id = "ruby-high-courtyard", { center, y, z, wing } = r.link;
     return [from, to, {
       site: { id, region: { streamed: true } },
       style: { id, seed: style.seed, night: style.night, garden: true },
       preview: true,
-      offset: [center, y - .65, z],
-    }];
+      offset: [center + wing * 12.6, y - .65, z - (wing ? 0 : 5.8)],
+    }, ...(wing ? [] : [{
+      site: { id, region: { streamed: true } },
+      style: { id, seed: style.seed, night: style.night },
+      preview: true, facade: true,
+      offset: [center, y - .65, z - 11.6],
+    }])];
   }
   if (r.link?.overlook) {
     const { overlook: id, below } = r.link;

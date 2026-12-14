@@ -108,8 +108,21 @@ it("places each district on consistent streets even when the upper route doubles
   const campus = ["courtyard", "greenhouse", "science-lab", "homeroom", "cafeteria", "courtyard"].map(s => "ruby-high-" + s);
   const loop = campus.slice(1).map((s, i) => route(campus[i], s));
   for (let j = 0; j < 3; j++) expect(loop.reduce((sum, r) => sum + r.shift[j], 0)).toBeCloseTo(0);
-  expect(loop[2].link.overlook).toBe(campus[1]);
-  expect(loop[3].link.overlook).toBe(campus[0]);
+  for (const leg of loop) {
+    expect(leg.link.rise).toBe(0);
+    expect(leg.link.decks.every(d => !d.stepped)).toBe(true);
+  }
+  expect(loop[1].shift[0]).toBe(0);
+  expect(loop[1].shift[2]).toBeLessThan(-10);
+  expect(loop[3].shift[0]).toBe(0);
+  expect(loop[3].shift[2]).toBeCloseTo(-loop[1].shift[2]);
+  expect(loop[2].link.overlook).toBe(campus[0]);
+  const library = route(campus[3], "ruby-high-library");
+  expect(library.link.overlook).toBe(campus[2]);
+  expect(library.shift[0]).toBeCloseTo(-loop[2].shift[0]);
+  expect(library.shift[2]).toBe(0);
+  expect(library.link.decks.filter(d => d.stepped)).toHaveLength(28);
+  expect(library.link.rise).toBeCloseTo(5.04);
   expect(new Set(loop.map(r => r.link.form)).size).toBe(loop.length);
 });
 

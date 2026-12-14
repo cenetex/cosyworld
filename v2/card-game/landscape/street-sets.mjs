@@ -186,6 +186,13 @@ function school({ beam, box, quad, cylinder, rock }, link, night) {
       for (const h of [0, -.21, -1.51]) box(stone, [u + s * radius, v + h, d], [.38, .119, .54]);
     }
   }
+  if (link.campus) {
+    const u = x + link.wing * 12.6;
+    const h = ends[0][1];
+    const d = z + (link.wing ? 0 : form === "arch" || form === "garden" ? 5.8 : -5.8);
+    box("#608451", [u, h - .55, d], [26, .95, 19.12]);
+    return;
+  }
   if (form === "garden") {
     box("#48684c", point(0, -3.17, -.3), [8.4, 6, 9.36]);
     cylinder("#846247", point(0, -.17, -1.65), .3, 1.91, 2.18, undefined, 1, 42);
@@ -274,6 +281,7 @@ function sail({ beam, quad, box }, { ends, center: x, y, z, form }) {
 }
 
 export function wings(kit, link, night) {
+  if (link.campus) return school(kit, link, night);
   foundations(kit, link, night);
   lowerStreet(kit, link);
   if (link.campus || link.form === "ramp") school(kit, link, night);

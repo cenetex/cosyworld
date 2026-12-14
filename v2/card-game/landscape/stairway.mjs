@@ -21,16 +21,17 @@ function ladder({ beam, box }, a, b) {
 function floorboards(kit, link) {
   const { quad, beam, cylinder } = kit;
   const { ends, decks, form } = link;
-  const helix = form === "spiral", timber = ["ladder", "garret", "cloister"].includes(form);
-  const stone = ["alley", "garden", "arch", "arcade"].includes(form);
+  const helix = form === "spiral", timber = ["ladder", "garret", "stair"].includes(form);
+  const stone = form === "alley" || (link.campus && !timber);
   const width = helix ? 0.92 : stone ? 1.45 : timber ? 1.32 : 1.11;
-  const rail = !["garden", "alley", "arch", "mirror", "ladder"].includes(form);
+  const rail = !stone && !["garden", "alley", "arch", "mirror", "ladder"].includes(form);
   const tint = stone ? ["#bc967d", "#d0b295", "#ac8574"] : timber ?
     ["#ba754a", "#9e583b", "#b36a4b"] : ["#557076", "#486670", "#5e7e7e"];
   const edges = ends.map(([x, y, z], i) => {
     const a = ends[i - 1], b = ends[i + 1];
     let angle = !a || !b ? 0 : Math.atan2(b[2] - a[2], b[0] - a[0]);
     if (helix && a && b) angle = (0.43 - (i - 1) * 0.86 / 14) * Math.PI;
+    if (link.wing && (!a || !b)) angle = (a ? 1 : -1) * link.wing > 0 ? Math.PI : 0;
     const dx = -Math.sin(angle), dz = Math.cos(angle);
     return (lane, v = 0) => [x + dx * width * lane, y + v, z + dz * width * lane];
   });
@@ -56,7 +57,7 @@ function floorboards(kit, link) {
       beam(stepped || timber ? brass : iron, A(side, -0.05), B(side, -0.05), 0.05);
       if (rail) beam(timber ? oak : iron, start(side * .88, -.35), end(side * .88, -.35), .13);
     }
-    if (stepped || form === "viaduct") beam(brass, A(-1), A(1), 0.028);
+    if (stepped) beam(brass, A(-1), A(1), 0.028);
     if (!rail) continue;
     const back = (p, h) => p(-.93, h);
     for (const h of [.23, .72, .91]) beam(h > .8 ? brass : iron, back(start, h), back(end, h), h > .8 ? .064 : .03);
