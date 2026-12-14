@@ -575,7 +575,7 @@ export function createStageView({
     showGreekCast(models.filter(({ actor }) => !shore.owns(actor.id)), {
       locationId: scene.locationId, pack,
       landscape: region ? {
-        id, painting, night, frame, seed: view.run?.seed ?? 143,
+        id, painting, night, trailDarkness, frame, seed: view.run?.seed ?? 143,
         scenery: view.elysiumCoordinates?.[id]?.scenery,
         oak: id === "forest-oak" && !cardIsCovered("oak") && !drawnPortrait("oak") &&
           view.actors.oak?.place === id && (view.actors.oak.sleeping ? "Sleep" : "Idle"),
