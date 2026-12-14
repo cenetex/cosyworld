@@ -42,26 +42,6 @@ it.each([
   rig.dispose();
 });
 
-it.each(["vale", "ada"])("lets %s sit awake and recover the standing pose", async id => {
-  const bytes = Uint8Array.from(asset("assets/black-pond/" + id + ".glb")).buffer;
-  const gl = new Proxy({}, { get: () => () => ({}) });
-  vi.stubGlobal("createImageBitmap", async () => ({ close() {} }));
-  const rig = await shoreRig(gl, bytes);
-  const sample = (sit) => {
-    rig.pose(0, "Ground Idle", null, 1, null, null, { turn: 0, ray: [0,0,0], sit });
-    expect(rig.skin.every(Number.isFinite)).toBe(true);
-    return rig.skin.slice();
-  };
-  const initial = sample(0), mid = sample(.5), seated = sample(1);
-  expect(mid).not.toEqual(initial);
-  expect(seated).not.toEqual(mid);
-  for (const foot of rig.soles) expect(Math.abs(foot()[1])).toBeLessThan(.016);
-  rig.pose(0, "Sleep");
-  expect(rig.skin).not.toEqual(seated);
-  expect(sample(0)).toEqual(initial);
-  rig.dispose();
-});
-
 it("gives each sleeping Fate a different head tilt and wing fold", () => {
   const poses = Object.values(fates.actors).map(({ appearance }) => {
     const mesh = { extras: { appearance } };

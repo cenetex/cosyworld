@@ -1,5 +1,5 @@
 import { bendJoint } from "./shore-combat.mjs";
-import { foldSkirt, restPose, sitPose } from "./shore-rest.mjs";
+import { foldSkirt, restPose } from "./shore-rest.mjs";
 import { portraitEnd, portraitView, shapePortrait } from "./black-pond/face-view.mjs";
 import { portraitInk } from "./black-pond/portrait-ink.mjs";
 
@@ -315,11 +315,8 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       ? restPose(name, seconds, clips, meshes[0], scale, apron || robe) : null;
     const current = rest ? sample(rest.clip, 0) : sample(name, seconds);
     const previous = !rest && prior && mix < 1 ? sample(prior.name, prior.time) : null;
-    const sit = camera?.sit;
-    const jointsPose = rest?.angles ?? (sit
-      ? sitPose(meshes[0], seconds, scale, wheels, apron || robe, sit)
-      : combat);
-    for (const fit of skirts) fit(name === "Sleep" || sit > .8);
+    const jointsPose = rest?.angles ?? combat;
+    for (const fit of skirts) fit(name === "Sleep");
     function value(i, path, fallback) {
       if (rest && nodes[i].name?.startsWith("Eye.")) {
         if (path === "scale") return rest.pip ? [1, .095, 1] : [1, 1, .07];
