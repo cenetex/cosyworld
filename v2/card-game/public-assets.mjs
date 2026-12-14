@@ -552,6 +552,7 @@ const files = [
   "world/outcome-telemetry.mjs",
   "world/ranker.mjs",
   "world/desire-ranker.mjs",
+  "world/desire-ranker-weights.json",
   "world/ranker-weights.json",
   "world/live-neural.mjs",
   "world/ecosystem.mjs",
