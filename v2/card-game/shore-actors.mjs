@@ -1,3 +1,4 @@
+import { shareModel } from "./cast-portraits.mjs";
 import { combatCue, combatJoints, sampleJoints } from "./shore-combat.mjs";
 import { placement, playable, sceneRig, companyRig } from "./shore-route.mjs";
 import { sceneTracer } from "./black-pond/ink/tracing.mjs";
@@ -345,7 +346,10 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady) {
       fetchModel(sceneRig(id, company), signal),
     ]);
     const [module, bytes] = await resources;
-    if (!signal.aborted) return module.createPortrait(context, id, bytes);
+    if (!signal.aborted) {
+      shareModel(figure, id, bytes);
+      return module.createPortrait(context, id, bytes);
+    }
   }
 
   function setupPortrait() {
@@ -371,6 +375,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady) {
     if (actor.figure !== figure) {
       hide();
       figure = actor.figure;
+      resources?.then(([, bytes]) => shareModel(figure, id, bytes), () => {});
       visibility?.observe(figure, {
         attributes: true,
         attributeFilter: ["class", "aria-hidden"],

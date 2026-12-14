@@ -1,0 +1,153 @@
+import { playable } from "./shore-route.mjs";
+import { greekCast } from "./greek-models.mjs";
+import { modelFamily } from "./stage-cast.mjs";
+import { voidSeed } from "./void-models.mjs";
+import { storyPortrait } from "./greek-stage.mjs";
+
+const sources = new WeakMap();
+const tiles = new Map();
+let subjects = [], active = new Map(), scheduled = false, busy = false, gl;
+
+export function shareModel(figure, role, bytes) {
+  if (figure && sources.get(figure)?.bytes !== bytes) {
+    sources.set(figure, { role, bytes });
+    refresh();
+  }
+}
+
+export function portraitPose(role, asleep) {
+  const turn = asleep ? -.12 : playable(role) ? .51 :
+    role === "fate-death" ? -1.49 : role === "greek-rhapsode" ? -1.21 :
+    role === "fate-blind" ? -.94 : -.09;
+  return {
+    name: asleep ? "Sleep" : "Ground Idle", time: 0, now: 0, reduced: true,
+    framing: "portrait", turn, lamp: false, lit: false, night: false,
+  };
+}
+
+export function castPortraits(models, hidden, place) {
+  subjects = [];
+  if (!hidden) for (const { actor, figure, state } of models) {
+    const { id, role = id, rest } = actor;
+    if (state.drawn || state.shade || state.combat || actor.anchored || rest === "Repose" ||
+        actor.presence !== "present" || actor.movement?.kind === "leave" || storyPortrait(actor)) continue;
+    if (!playable(role) && !Object.hasOwn(greekCast, role) && !modelFamily(role) && voidSeed(role) == null) continue;
+    const asleep = rest === "Sleep";
+    const key = role + (asleep ? "/rest" : "") + (place === "greek-harbor" ? "/quay" : "");
+    subjects.push({ figure, key, id, role, asleep, place });
+  }
+  refresh();
+}
+
+function refresh() {
+  if (scheduled) return;
+  scheduled = true;
+  queueMicrotask(() => {
+    scheduled = false;
+    const hand = document.getElementById("hand");
+    if (!hand) return;
+    const speaker = document.getElementById("speaker-portrait");
+    const next = new Map();
+    for (const subject of subjects) {
+      const { id, figure, asleep } = subject;
+      if (!figure.isConnected || figure.getAttribute("aria-hidden") === "true") continue;
+      const card = hand.querySelector('.card.avatar[data-card="' + id + '"][data-unrevealed="false"][data-locked="false"]:not([data-sight])');
+      if (!card || card.hidden || card.dataset.sleeping !== String(asleep)) continue;
+      const art = card.querySelector(".art");
+      if (!art || art.querySelector("[data-shade]")) continue;
+      next.set(art, subject);
+      if (speaker?.dataset.entity === id && speaker.dataset.kind === "avatar" && !speaker.querySelector("[data-shade]"))
+        next.set(speaker, subject);
+    }
+    for (const [host, old] of active) if (next.get(host)?.key !== old.key) {
+      host.querySelector("canvas[data-cast-bust]")?.remove();
+      host.removeAttribute("data-portrait-missing");
+      host.removeAttribute("data-portrait-ready");
+    }
+    active = next;
+    for (const [host, subject] of active) {
+      if (host.querySelector("canvas[data-cast-bust]")) continue;
+      const tile = tiles.get(subject.key);
+      if (tile) display(host, subject, tile);
+      else host.setAttribute("data-portrait-missing", "");
+    }
+    schedule();
+  });
+}
+
+function display(host, subject, tile) {
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.dataset.castBust = subject.role;
+  canvas.width = tile.width;
+  canvas.height = tile.height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.drawImage(tile, 0, 0);
+  host.append(canvas);
+  host.removeAttribute("data-portrait-missing");
+  host.setAttribute("data-portrait-ready", "");
+}
+
+function schedule() {
+  if (busy || document.hidden) return;
+  for (const [host, subject] of active) {
+    const source = sources.get(subject.figure);
+    if (source?.role !== subject.role || !host.hasAttribute("data-portrait-missing") || tiles.has(subject.key)) continue;
+    busy = true;
+    requestAnimationFrame(async () => {
+      try {
+        if (document.hidden || ![...active.values()].includes(subject)) return;
+        const tile = await render(subject, source.bytes);
+        tiles.set(subject.key, tile);
+        for (const [target, current] of active)
+          if (current.key === subject.key && target.isConnected && target.hasAttribute("data-portrait-missing"))
+            display(target, current, tile);
+      } catch {
+        tiles.set(subject.key, null);
+      } finally {
+        busy = false;
+        if (tiles.size > 16) tiles.delete(tiles.keys().next().value);
+        schedule();
+      }
+    });
+    return;
+  }
+}
+
+async function render({ role, asleep, place }, bytes) {
+  const { createPortrait } = await import("./shore-actor-render.mjs");
+  if (!gl || gl.isContextLost()) {
+    const scratch = document.createElement("canvas");
+    scratch.width = 540;
+    scratch.height = 810;
+    gl = scratch.getContext("webgl2", { alpha: true, antialias: false });
+    if (!gl) throw Error("Portrait rendering requires WebGL 2");
+    scratch.addEventListener("webglcontextrestored", () => {
+      gl = null;
+      for (const [key, tile] of tiles) if (!tile) tiles.delete(key);
+      refresh();
+    });
+  }
+  const draw = await createPortrait(gl, role, bytes);
+  try {
+    draw({ ...portraitPose(role, asleep), place });
+    if (gl.isContextLost() || gl.getError()) throw Error("Portrait unavailable");
+    const tile = document.createElement("canvas");
+    tile.width = 320;
+    tile.height = 480;
+    const ctx = tile.getContext("2d");
+    const wash = ctx.createRadialGradient(140, 230, 24, 145, 240, 300);
+    wash.addColorStop(0, "#26365d");
+    wash.addColorStop(1, "#08112b");
+    ctx.fillStyle = wash;
+    ctx.fillRect(0, 0, tile.width, tile.height);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(gl.canvas, 0, 0, tile.width, tile.height);
+    return tile;
+  } finally {
+    draw.dispose();
+  }
+}
+
+if (typeof document !== "undefined") document.addEventListener("visibilitychange", schedule);

@@ -1,3 +1,4 @@
+import { castPortraits } from "./cast-portraits.mjs";
 import coreLocations from "./assets/staging/core.json" with { type: "json" };
 import greekLocations from "./assets/staging/greek.json" with { type: "json" };
 import worldLocations from "./assets/staging/worlds.json" with { type: "json" };
@@ -575,6 +576,8 @@ export function createStageView({
       }),
     });
     const travel = shore.active();
+    castPortraits(models, blind || reviewing || dreamReader || sleepLight.hold ||
+      cardIsCovered(id) || trailDarkness >= 1 || stage.dataset.combat === "true", id);
     showGreekCast(models.filter(({ actor }) => !shore.owns(actor.id)), {
       locationId: scene.locationId, pack,
       landscape: region ? {
