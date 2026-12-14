@@ -1,4 +1,4 @@
-import { frontierLayout } from "../../world/elysium-frontier.mjs";
+import { frontierLayout } from "../../rules.mjs";
 import { ornament } from "./ornament.mjs";
 import { ink, gold, gleam, tau, polar, series } from "./relic-relief.mjs";
 

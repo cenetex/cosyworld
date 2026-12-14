@@ -864,7 +864,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       else if (roused) text += ` ${nameOf(a.target)} wakes.`;
       hearShades(s, a.actor, a.target);
       runPackTalkHooks(s, a.actor, a.target);
-      acquaintOnTalk(s, a.actor, a.target); s.actors[a.actor].lastTalk = s.turn;
+      if (!a.grievance) acquaintOnTalk(s, a.actor, a.target); s.actors[a.actor].lastTalk = s.turn;
       break;
     }
     case "ask": {
