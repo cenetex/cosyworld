@@ -36,6 +36,7 @@ v8 extends v7's 44 features to 48 with private/disclosed interactions (`tradeKno
 - **Shared-host player openings (`audit-v8-gate.mjs`, seeds 32000–32015, 104 turns):**
   - `rules` & v7 `gated` (`disabled: 94`): `441` goals, `24` refusals, `0` reversals, `16/16` harbors, `16/16` ship callers.
   - `v8Gated`: **`443` goals (`+2`, `3–12–1`)**, **`0` refusals (`24 → 0`, `16–0–0`)**, `0` reversals, `70/70` executed proposals (`32` changes), `16/16` harbors, `16/16` ship callers.
+  - `v8Hybrid` (`createHybridRankerHook` combining `v8Gated` + solo/friendly `idleOnlyV4`): **`450` goals (`+9`, `5–11–0`)**, **`0` refusals (`24 → 0`, `16–0–0`)**, `0` reversals, `16/16` harbors, `16/16` ship callers. On 20 × 96-turn ordinary worlds (`30000–30019`): `552` goals (`+23` vs rules `529`), `47.80` avg levels (`+3.95`), `0` refusals (`28 → 0`), `0` reversals, `0` KOs. On 6 × 96-turn holdout (`41011–41016`): `167` wants (`+10` vs `157`), `57.00` avg levels (`+13.33` vs `43.67`), `0` refusals (`8 → 0`), `0` reversals, `0` KOs.
 - **First-choice held-out replays:** On the 28 regression cases, `v8Neural` scored `4` wins, `22` ties, `2` losses (`0` goals lost, `t1` `15 → 19`, `t32 = 27`, `+2.67` delta, `0` reversals). On allocation cases (`rules` / `v5` / `v6` opponents), the `allocation` head is safely disabled (`threshold: 24`), tying `v5` (`0` wins, `12` ties, `0` losses) with zero regressions.
 
 | Policy (held-out markets, 36 goals, post-#4543) | T1 | T8 | T32 | Refusals | Useful deals | Reversals | Trust | Strain |
