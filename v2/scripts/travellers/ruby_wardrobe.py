@@ -95,16 +95,22 @@ def school_legs(body, trim, recipe, tags):
             colors[:] = rgb(recipe["shoes"])
     if role != "mika":
         school_skirt(trim, recipe, tags)
+    # Keep a continuous fitted lining below the pleats as the leg bends.
+    trim.lathe([(88, 8, 6, 0), (94, 15, 10, 0), (106, 15, 11, 0),
+                (112, 12, 10, 0)], trousers, "Hips", 20, [-2, 0, 0])
     for side, x, z, knee, hip in FEET:
         shin, thigh = "Shin." + side, "Thigh." + side
         skin = recipe["skin"]
         middle = np.array([x, 11, z]) * .34 + np.array(knee) * .66
         trim.cord([[x, 6, z], [x, 14, z], middle, knee], [3.9, 3.8, 5.35, 4.9], skin, shin, 12)
         trim.bead(knee, [5.05] * 3, skin, thigh, 12)
-        trim.cord([knee, np.array(knee)+[0, 8, 0], hip], [5, 6.1, 8.2], skin, thigh, 12)
+        hem = {"lyra": 73, "indra": 60, "ruby": 67, "mika": 60}[role]
+        lining = np.array(knee) + (np.array(hip)-knee)*(hem-59)/39
+        trim.cord([knee, lining], [5, 5.9], skin, thigh, 12)
+        trim.cord([lining, hip], [6.1, 8.6], trousers, thigh, 12)
         if role == "mika":
             leg = np.array(knee)
-            trim.cord([leg, leg+[0, 3, 0], hip, np.array(hip)+[0, 15, 0]],
+            trim.cord([leg, leg+[0, 3, 0], hip, np.array(hip)+[0, 2, 0]],
                       [9.7, 9.96, 9.05, 7.5], trousers, thigh, 16)
             trim.cord([leg+[0, 2, 0], leg+[0, 2.65, 0]], 10, "866c51", thigh, 16)
             sign = 1 if side == "L" else -1
