@@ -141,6 +141,7 @@ it("moves a pool without cutting an active time-of-day ease", () => {
   renderStageLight(shown, { turn: 24, lamp: true, ease: true });
   tick();
   const before = stageLight(shown).hour;
+  const first = stageLight(shown).palette;
   x += 2;
   let running = true;
   shown.getAnimations = () =>
@@ -161,7 +162,11 @@ it("moves a pool without cutting an active time-of-day ease", () => {
   expect(stageLight(shown).hour).toBeGreaterThanOrEqual(before);
   expect(stageLight(shown).hour).toBeLessThan(18);
   expect(stageLight(shown).pools[0].x).toBe(portableLampPool(shown).x);
-  for (let i = 0; i < 260; i++) tick();
+  for (let i = 0; i < 120; i++) tick();
+  const fading = stageLight(shown).palette;
+  expect(fading.dusk).toBeGreaterThan(first.dusk);
+  for (let i = 0; i < 140; i++) tick();
+  expect(fading.dusk).toBeLessThan(stageLight(shown).palette.dusk);
   expect(stageLight(shown).hour).toBe(18);
   expect(frames.size).toBe(0);
   x = 200;
@@ -209,5 +214,12 @@ it("moves a pool without cutting an active time-of-day ease", () => {
   expect(style.get("--outside-night")).toBe("0");
   renderStageLight(shown, { turn: 12, strength: 0, ease: false });
   expect(style.get("--outside-glass")).toBe("none");
+  renderStageLight(shown, { turn: 36, place: "forest-cottage", interior: true, ease: false });
+  const room = stageLight(shown);
+  expect(room.palette.sky).toBe(room.outside.sky);
+  expect(room.palette.night).toBeLessThan(room.outside.night);
+  expect(style.get("--ink-figure")).toBe(room.palette.figure);
+  renderStageLight(shown, { turn: 36, place: "forest-garden", ease: false });
+  expect(stageLight(shown).palette).toEqual(room.outside);
   vi.restoreAllMocks();
 });
