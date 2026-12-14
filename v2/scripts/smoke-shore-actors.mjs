@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
+import { publicAssets } from "../card-game/public-assets.mjs";
+
+const files = new Set(publicAssets.map(({file}) => file));
 const game = new URL("../card-game/", import.meta.url);
 const html = `<style>
   body { background:#476470 }
@@ -24,7 +27,7 @@ try {
     if (!file) return route.fulfill({ contentType: "text/html", body: html });
     const glb =
       file.startsWith("assets/black-pond/") && file.endsWith(".glb");
-    const json = file === "shared-cast.json";
+    const json = file.endsWith(".json") && files.has(file);
     if (!glb && !json && !file.endsWith(".mjs")) return route.abort();
     if (glb) requests++;
     const body = await readFile(new URL(file, game));

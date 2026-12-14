@@ -7,52 +7,61 @@ import { offeredRoute, realmSite, crossing } from "../v2/card-game/realm-scenes.
 import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { shoreFloor, sceneRig } from "../v2/card-game/shore-route.mjs";
 
-const input = id => ({ id, painting:"./" + places[id].backdrop });
-const site = id => realmSite(input(id));
-const xyz = p => [p.x, p.y, p.z];
-const mark = s => xyz(s.region.mark("vale", s.leg, s.u));
+import { backdrop } from "../v2/card-game/scene.mjs";
+import { createWorld } from "../v2/card-game/world.mjs";
+
+const world = createWorld({ seed: 31, packScopes: { "greek-drama": "full" } });
+const input = (id) => ({ id, world, painting: backdrop(id, world) });
+const site = (id) => realmSite(input(id));
+const xyz = (p) => [p.x, p.y, p.z];
+const mark = (s) => xyz(s.region.mark("vale", s.leg, s.u));
 
 it("maps active locations, exits, crossings and berths without reviving retired roads", () => {
   expect(realmPlaces.size).toBe(233);
-  const known = id => canonicalPlace(id) === id && Object.hasOwn(places, id);
+  const known = (id) => canonicalPlace(id) === id && Object.hasOwn(places, id);
   for (const id of Object.keys(places)) expect(realmPlaces.has(id)).toBe(known(id));
-  const check = (a,b) => {
+  const check = (a, b) => {
     if (!known(a) || !known(b) || a === b) return;
-    expect(realmPaths.has([a,b].sort().join("/"))).toBe(true);
-    expect(passage(a,b)).toBe(passage(b,a));
+    expect(realmPaths.has([a, b].sort().join("/"))).toBe(true);
+    expect(passage(a, b)).toBe(passage(b, a));
   };
   for (const [id, place] of Object.entries(places)) for (const to of place.exits) check(id, to);
-  for (const gate of crossings) if (!gate.retired) check(gate.from,gate.to);
-  for (const {place,docks} of Object.values(transports)) for (const to of docks) check(place,to);
-  expect(passage("pond","pond")).toBeNull();
-  expect(passage("pond","missing")).toBeNull();
-  expect(passage("behind-station","boardyai-parlour")).toBe("door");
+  for (const gate of crossings) if (!gate.retired) check(gate.from, gate.to);
+  for (const { place, docks } of Object.values(transports)) for (const to of docks) check(place, to);
+  expect(passage("pond", "pond")).toBeNull();
+  expect(passage("pond", "missing")).toBeNull();
+  expect(passage("behind-station", "boardyai-parlour")).toBe("door");
 });
 
 it("has a camera and reversible metre-scale joins for every mapped pair", () => {
   for (const id of realmPlaces) {
     expect(site(id)?.id).toBe(id);
-    expect(realmSite({...input(id), blocked:true})).toBeNull();
+    expect(realmSite({ ...input(id), blocked: true })).toBeNull();
   }
-  for (const {from,to} of realmPaths.values()) {
-    const a = site(from), b = site(to);
-    const path = joinSites(a,b), back = joinSites(b,a);
-    const start = mark(a).map((x,i)=>x+path.shift[i]);
+  for (const { from, to } of realmPaths.values()) {
+    const a = site(from),
+      b = site(to);
+    const path = joinSites(a, b),
+      back = joinSites(b, a);
+    const start = mark(a).map((x, i) => x + path.shift[i]);
     const end = mark(b);
-    for (const u of [0, .25, .5, .75, 1]) {
-      const here = xyz(path.mark("vale",0,u));
-      const there = xyz(back.mark("vale",0,1-u));
-      for (const i of [0,1,2]) {
-        expect(there[i]+path.shift[i]).toBeCloseTo(here[i],5);
+    for (const u of [0, 0.25, 0.5, 0.75, 1]) {
+      const here = xyz(path.mark("vale", 0, u));
+      const there = xyz(back.mark("vale", 0, 1 - u));
+      for (const i of [0, 1, 2]) {
+        expect(there[i] + path.shift[i]).toBeCloseTo(here[i], 5);
         if (u === 0 || u === 1) expect(here[i]).toBeCloseTo((u ? end : start)[i]);
       }
-      for (const [w,h] of [[390,844],[1440,900]]) {
-        const lens = path.camera({u},w,h,shoreFloor(h));
+      for (const [w, h] of [
+        [390, 844],
+        [1440, 900],
+      ]) {
+        const lens = path.camera({ u }, w, h, shoreFloor(h));
         expect(lens.every(Number.isFinite)).toBe(true);
         if (u === 0 || u === 1) {
           const s = u ? b : a;
-          const rest = s.region.camera(s,w,h,shoreFloor(h));
-          lens.forEach((x,i)=>expect(x).toBeCloseTo(rest[i]+(u ? 0 : path.shift[i] ?? 0)));
+          const rest = s.region.camera(s, w, h, shoreFloor(h));
+          lens.forEach((x, i) => expect(x).toBeCloseTo(rest[i] + (u ? 0 : (path.shift[i] ?? 0))));
         }
       }
     }
@@ -60,32 +69,58 @@ it("has a camera and reversible metre-scale joins for every mapped pair", () => 
 });
 
 it("only previews visible card choices and skips motion on restores and reduced motion", () => {
-  const id = "ruby-high-homeroom", target = "ruby-high-library";
-  const resolve = () => ({actions:[{kind:"move",target}]});
-  expect(offeredRoute(id,[],()=>false,resolve)).toBeNull();
-  expect(offeredRoute(id,[target],x=>x===target,resolve)).toBeNull();
-  expect(offeredRoute(id,[target],()=>false,()=>({actions:[]}))).toBeNull();
-  expect(offeredRoute(id,[target],()=>false,resolve)).toBe(target);
-  const prev = {site:site(id), id, actors:[], local:{}};
-  expect(crossing(prev,site(target),null,false)).toBe(false);
-  expect(crossing(prev,site(target),{verb:"move"},true)).toBe(false);
-  expect(crossing(prev,site(target),{verb:"move"},false).route.kind).toBe("campus");
+  const id = "ruby-high-homeroom",
+    target = "ruby-high-library";
+  const resolve = () => ({ actions: [{ kind: "move", target }] });
+  expect(offeredRoute(id, [], () => false, resolve)).toBeNull();
+  expect(offeredRoute(id, [target], (x) => x === target, resolve)).toBeNull();
+  expect(
+    offeredRoute(
+      id,
+      [target],
+      () => false,
+      () => ({ actions: [] }),
+    ),
+  ).toBeNull();
+  expect(offeredRoute(id, [target], () => false, resolve)).toBe(target);
+  const prev = { site: site(id), id, actors: [], local: {} };
+  expect(crossing(prev, site(target), null, false)).toBe(false);
+  expect(crossing(prev, site(target), { verb: "move" }, true)).toBe(false);
+  expect(crossing(prev, site(target), { verb: "move" }, false).route.kind).toBe("campus");
 });
 
-it("opens real rooms beyond both doorways and keeps Boardy on the shared stage",async () => {
+it("opens real rooms beyond both doorways and keeps Boardy on the shared stage", async () => {
   const yard = site("behind-station");
-  expect(sceneRig("boardyai",false)).toBe("boardyai");
-  const local = yard.region.describe(input(yard.id),()=>false);
-  local.doors = {parlour:true,kitchen:true};
-  const both = await prepareRealm(yard,local,null);
+  expect(sceneRig("boardyai", false)).toBe("boardyai");
+  const local = yard.region.describe(input(yard.id), () => false);
+  local.doors = { parlour: true, kitchen: true };
+  const both = await prepareRealm(yard, local, null);
   expect(both.rooms.length).toBe(2);
-  expect(both.rooms.every(r=>r.part.vertices.length>1000)).toBe(true);
-  expect(both.batches.some(b=>["parlour","kitchen"].includes(b.material))).toBe(false);
-  for (const id of ["boardyai-parlour","ratiradio-staff-kitchen"]) {
-    const room = site(id), route = joinSites(yard,room);
+  expect(both.rooms.every((r) => r.part.vertices.length > 1000)).toBe(true);
+  expect(both.batches.some((b) => ["parlour", "kitchen"].includes(b.material))).toBe(false);
+  for (const id of ["boardyai-parlour", "ratiradio-staff-kitchen"]) {
+    const room = site(id),
+      route = joinSites(yard, room);
     const style = room.region.describe(input(id));
-    const trip = await prepareRealm(room,style,{source:local,route});
+    const trip = await prepareRealm(room, style, { source: local, route });
     expect(trip.rooms).toHaveLength(1);
-    expect(trip.batches.some(b=>b.material===(id==="boardyai-parlour"?"parlour":"kitchen"))).toBe(false);
+    expect(trip.batches.some((b) => b.material === (id === "boardyai-parlour" ? "parlour" : "kitchen"))).toBe(
+      false,
+    );
+  }
+});
+
+it("retains complete terrain quads at the boundary between a room and the coast", async () => {
+  const a = site("greek-polynices-hollow"),
+    b = site("greek-battlefield");
+  const describe = (s) => s.region.describe(input(s.id), () => false);
+  for (const [from, to] of [
+    [a, b],
+    [b, a],
+  ]) {
+    const route = joinSites(from, to);
+    const { batches, rooms } = await prepareRealm(to, describe(to), { route, source: describe(from) });
+    expect(rooms).toHaveLength(1);
+    expect(batches.every((x) => x.vertices.length > 0 && x.vertices.length % 54 === 0)).toBe(true);
   }
 });

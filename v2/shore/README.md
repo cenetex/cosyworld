@@ -268,6 +268,7 @@ need no C toolchain. For shader or C changes, put Emscripten on PATH and run
 npm run v2:card:shore:build
 npm run v2:card:shore:build -- --check
 npm run v2:card:shore:smoke
+node v2/scripts/smoke-card-realm.mjs
 npm run v2:card:assets:check
 ```
 

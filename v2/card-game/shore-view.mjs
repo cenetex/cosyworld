@@ -210,6 +210,21 @@ export function createShoreView({
         fail();
       });
   }
+  async function prepareItems(device) {
+    if (device.rooms || device.pendingItems || !stage.querySelector('#floor-items .floor-item[data-covered="false"]')) return;
+    device.pendingItems = true;
+    try {
+      const {sharedRooms} = await import("./realm-geometry.mjs");
+      if (device === gpu && state && !device.rooms) {
+        device.rooms = sharedRooms(canvas.getContext("webgl2"));
+        schedule();
+      }
+    } catch (error) {
+      console.warn("Could not prepare 3D props", error);
+    } finally {
+      device.pendingItems = false;
+    }
+  }
   async function prepareLandscape(device, site, local, trip) {
     const { region } = site;
     const key = region.id + JSON.stringify([local, trip?.source, trip?.route?.a.id, trip?.route?.b.id]);
@@ -244,7 +259,7 @@ export function createShoreView({
         }),
       );
       if (device !== gpu || device.request !== request) return;
-      device.rooms?.mount(rooms ?? [], !trip && region.streamed ? site.id : null);
+      device.rooms?.mount(rooms ?? []);
       device.lights = lights;
       device._clear_terrain();
       for (let i = 0; i < batches.length; i++) {
@@ -369,7 +384,7 @@ export function createShoreView({
   function draw(now) {
     frame = 0;
     if (!state || document.hidden) return;
-    if (!gpu.ready || (!walk && stage.hasAttribute("data-rite"))) return;
+    if (!gpu.ready || (!walk && stage.dataset.shore === state.id && stage.hasAttribute("data-rite"))) return;
     if (walk && !start) start = now;
     const reduced = reducedMotion.matches;
     const elapsed = last ? now - last : 0;
@@ -496,11 +511,12 @@ export function createShoreView({
       ]);
       data.fill(0, 56, 96);
       data.set(style.water ?? palette.water, 56);
+      if (region.streamed && (!walk || walk.route?.a.region.streamed)) data[59] = -1;
       data.set(style.air ?? palette.air, 60);
       data.set(region.pack === "hub" ? [1, 1, 1] : palette.shade, 132);
       data[135] = Number(state.company && state.night);
       lights.forEach((l, i) => data.set(l, 64 + 4 * i));
-      if (!gpu._frame(w, h, data[3], +!!data[59])) return fail();
+      if (!gpu._frame(w, h, data[3], +(data[59]>0))) return fail();
       if (!stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'))
         gpu.ink(w, h, input.trailDarkness);
       if (canvas.dataset.terrain !== region.id)
@@ -614,6 +630,7 @@ export function createShoreView({
     };
     stage.toggleAttribute("data-shore-walking", !!walk);
     prepareLandscape(gpu, site, style, walk);
+    if (!region.streamed && !walk?.route) prepareItems(gpu);
     if (!models && !modelLoading) {
       modelLoading = true;
       import("./shore-actors.mjs")
