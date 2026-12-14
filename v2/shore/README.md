@@ -74,12 +74,17 @@ to keep the camera fixed. The game remembers that choice on this device.
 For previews, `shore=3d` follows the cast and `shore=painted` keeps the camera still.
 A normal game still starts in the attic.
 
-The view follows the existing stage, legal card choices and committed moves.
-The pond has three connected places. Thebes has thirteen. The valley joins
-16 places across two packs. Other locations, special
-paintings, hidden scenes and dreams use the existing artwork. The existing
-combat beats drive the 3D rigs. The cards, resolve pips, visibility, Lamp
-and turn rules work as before.
+Only a committed move or accepted invitation starts a walk. Registered
+trails keep the same terrain under both endpoints. Other routes load the
+origin and destination together and release the first set at arrival.
+The camera follows the traveler across the join in either direction.
+The hand returns when the crossing ends. Reduced motion skips the walk.
+
+The stage uses the same projection and depth buffer for room meshes,
+residents and props. Room builders use metres, with the floor at Y = 0.65.
+The rear landing lines the lens up with the open door until it clears the
+jamb. Covered rooms stay hidden. The Hollow uses its own camera during
+the rites. Dream sequences and concealed places keep their own artwork.
 
 ## How a region works
 
@@ -92,6 +97,9 @@ about movement, company, visibility and time.
 
 | Part | Responsibility |
 | --- | --- |
+| `realm-routes.mjs` | Indexes active exits, crossings and berths. Joins endpoint coordinates with reversible paths and continuous camera positions. |
+| `realm-scenes.mjs` | Selects the authored region or individual room and checks card previews. |
+| `realm-geometry.mjs` | Places the two sets, cuts away near walls, adds thresholds and uploads visible room meshes and props. |
 | `shore-scenes.mjs` | Maps a place and its resolved artwork to a region. Describes the materials, light sources, water and current story props. |
 | `shore-terrain.mjs` | Builds quads, grids, rocks, boxes, cylinders and beams. Batches triangles by material. |
 | `landscape/` | Generates relief, shoreline, planting and paving. Shares grades with the routes. |

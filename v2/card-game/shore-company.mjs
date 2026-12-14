@@ -270,8 +270,10 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     }
     if (region.streamed) {
       const space = 1.13 - .44 * close;
-      p.x = -.9 + (actor.slot % 4) * space;
+      p.x = -.9 + (actor.slot % 4 + row * .48) * space;
       p.z = row ? -.72 : actor.slot === 1 ? .31 : 0;
+    } else if (site.id === "behind-station" && actor.id === "boardyai") {
+      Object.assign(p, region.mark("keeper", site.leg, site.u, close));
     } else if (p.z < -9 && region.pack === "greek-drama") p.y = roadHeight(p.x);
     homes.set(actor.id, p);
   }

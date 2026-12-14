@@ -561,7 +561,6 @@ export function createStageView({
     shore.render({
       id, painting, world, night, trailDarkness, traveler: currentActor(world),
       upgrade, resident: resident && !home,
-      rites: id === "greek-polynices-hollow",
       oak: id === "forest-oak" && !cardIsCovered("oak") && view.actors.oak?.place === id,
       frame,
       speaker: !frame && !resolvedBeat && !reviewing && !blind && !dreamReader && !sleepLight.hold &&
@@ -583,7 +582,7 @@ export function createStageView({
     });
     const travel = shore.active();
     const rite = burial(painting, currentActor(world), world.run?.seed, roles,
-      id !== "greek-polynices-hollow" || reviewing || blind || dreamReader || sleepLight.hold ||
+      id !== "greek-polynices-hollow" || stage.hasAttribute("data-shore-walking") || reviewing || blind || dreamReader || sleepLight.hold ||
       cardIsCovered(id) || cardIsCovered(currentActor(world)) || trailDarkness >= 1 ||
       stage.matches('[data-combat="true"], [data-sleep]') ||
       roles.some(a => cardIsCovered(a.id) || a.pose === "sleep" || drawnPortrait(a.id, false)), night);
@@ -597,7 +596,7 @@ export function createStageView({
         scenery: view.elysiumCoordinates?.[id]?.scenery,
         oak: id === "forest-oak" && !cardIsCovered("oak") && !drawnPortrait("oak") &&
           view.actors.oak?.place === id && (view.actors.oak.sleeping ? "Sleep" : "Idle"),
-        doors: id === "behind-station" ? stationDoors(world) : undefined,
+        doors: id === "behind-station" ? stationDoors(world, cardIsClosed) : undefined,
         itemsOnly: Boolean(upgrade || travel ||
           (resident && !home) || /polynices-hollow/.test(painting)),
         station: !cardIsCovered("station"),

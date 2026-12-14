@@ -130,10 +130,6 @@ export function createCombatTravel({
     travelVeil.classList.remove("fainting");
   }
 
-  // Moving between places dips the scene to dark with the destination's name,
-  // so a change of place is always seen, whatever caused it. The new place is
-  // drawn only once the veil is fully down, and the veil lifts only once the new
-  // backdrop and portraits have loaded, so the swap is never seen.
   const TRAVEL_HOLD = 700,
     TRAVEL_WAIT = 4000;
   let travelShown = Promise.resolve(),
@@ -260,19 +256,25 @@ export function createCombatTravel({
     if (mine !== getTrip()) return;
     setCovering(false);
     arrive();
-    const crossing = stage.hasAttribute("data-shore-walking") ? travelMs : 0;
-    const images = [
-      backdrop,
-      ...stage.querySelectorAll(".stage-figure, #cast img"),
-    ];
+    const walking = () => stage.hasAttribute("data-shore-walking");
+    const crossing = walking();
+    let timer, observer;
+    const hold = new Promise(resolve => {
+      if (!crossing) return setTimeout(resolve, TRAVEL_HOLD);
+      observer = new MutationObserver(() => {
+        if (!walking()) resolve();
+      });
+      observer.observe(stage, { attributeFilter: ["data-shore-walking"] });
+    });
+    const images = [backdrop, ...stage.querySelectorAll(".stage-figure, #cast img")];
     await Promise.race([
-      Promise.all([
-        new Promise((done) => setTimeout(done, crossing || TRAVEL_HOLD)),
-        ...images.map((img) => img.decode().catch(() => {})),
-      ]),
-      new Promise((done) => setTimeout(done, Math.max(TRAVEL_WAIT, crossing + 250))),
+      Promise.all([hold, ...images.map(img => img.decode().catch(() => {}))]),
+      new Promise(resolve => { timer = setTimeout(resolve, TRAVEL_WAIT + (crossing ? travelMs : 0)); }),
     ]);
+    clearTimeout(timer);
+    observer?.disconnect();
     if (mine !== getTrip()) return;
+    if (crossing && walking()) stage.dispatchEvent(new Event("shore-land"));
     if (crossingShore) delete document.body.dataset.handAway;
     travelVeil.classList.remove("travelling");
     await Promise.allSettled(travelVeil.getAnimations().map((a) => a.finished));

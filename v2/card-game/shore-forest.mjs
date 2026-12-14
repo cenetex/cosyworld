@@ -274,7 +274,7 @@ function rearEntrance({ quad, box, cylinder }, doors) {
       box("station", [jamb,1.45,z-.402], [.044,2,.819], oak, 1.8);
       box("#d59548", [jamb,1.22,z-.09], [.047,1.54,.039]);
     }
-    wall(quad, room, left, right, z-.81, sill, 2.56,
+    if (doors.through !== room && doors.through !== "both") wall(quad, room, left, right, z-.81, sill, 2.56,
       parlour ? [.284,.124,.54,.79] : [.29,.132,.598,.85], parlour ? 1.27 : 1.48);
     box("station", [x,.425,z-.39], [radius*2,.059,.88], plank, 1.6);
     quad("yard", [[left,.455,z],[right,.455,z],[right+.14,.455,-6.914],[left-.14,.455,-6.914]],

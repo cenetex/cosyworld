@@ -5,12 +5,12 @@ import { frameCamera, groupClose, mark, projectFoot, shoreCamera, trailRoutes } 
 import { paths as inland, sites, roadHeight } from "./shore-escort.mjs";
 import { backdrop } from "./scene.mjs";
 
-export function stationDoors(world) {
+export function stationDoors(world, closed) {
   const routes = world?.actors && world.items && world.packs
     ? exits(world, "behind-station", currentActor(world)) : [];
   return {
-    parlour: routes.includes("boardyai-parlour"),
-    kitchen: routes.includes("ratiradio-staff-kitchen"),
+    parlour: routes.includes("boardyai-parlour") && !closed?.("boardyai-parlour"),
+    kitchen: routes.includes("ratiradio-staff-kitchen") && !closed?.("ratiradio-staff-kitchen"),
   };
 }
 
@@ -83,11 +83,11 @@ const forest = {
   },
   load: async () => (await import("./shore-forest.mjs")).buildShore,
   signal: (id, closed) => id === "pond" && !closed("attic"),
-  describe({ id, overlay, world }, covered) {
+  describe({ id, overlay, world }, covered, closed = covered) {
     const stationKnown = id !== "pond" || !covered("station");
     const behind = id === "behind-station" || !covered("behind-station");
     const mirror = !covered("attic");
-    const doors = stationDoors(behind ? world : null);
+    const doors = stationDoors(behind ? world : null, closed);
     return {
       seed: world?.run?.seed ?? 143,
       station: stationKnown,

@@ -44,6 +44,14 @@ describe("Behind the Station", () => {
     expect(lamps.some(x => x > 1)).toBe(kitchen);
   });
 
+  it("keeps covered rooms hidden even when both moves are legal", () => {
+    const {world} = yard("vale","vale");
+    const scene = {id,world,painting:backdrop(id,world)};
+    const hidden = target => target === "boardyai-parlour" || target === "ratiradio-staff-kitchen";
+    expect(region.describe(scene,hidden).doors).toEqual({parlour:false,kitchen:false});
+    expect(stationDoors(world,x=>x==="boardyai-parlour")).toEqual({parlour:false,kitchen:true});
+  });
+
   it("closes the Parlour when the last other player leaves", () => {
     expect(stationDoors(yard(id, "pond", ["vale"]).world).parlour).toBe(false);
   });

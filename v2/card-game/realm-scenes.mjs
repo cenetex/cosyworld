@@ -3,8 +3,6 @@ import { scenes, sceneLink, shorePlace } from "./shore-scenes.mjs";
 import { backdrop } from "./scene.mjs";
 import { places } from "./rules.mjs";
 
-// A room is a local coordinate frame. Resident placement and the walking
-// camera use the same grade as the room builder, in metres.
 const rooms = {
   id: "realm",
   streamed: true,
@@ -28,9 +26,8 @@ export function realmSite(input) {
   const { id, painting, world, blocked, overlay } = input;
   if (blocked || !realmPlaces.has(id)) return null;
   if (id !== "forest-cottage" && shorePlace(input)) return scenes.get(id);
-  if (overlay || input.upgrade || input.resident || input.rites) return null;
-  if (scenes.has(id) && id !== "forest-cottage" &&
-    !scenes.get(id).region.available?.(input) && scenes.get(id).region.available) return null;
+  if (overlay || input.upgrade || input.resident) return null;
+  if (id !== "forest-cottage" && scenes.get(id)?.region.available?.(input) === false) return null;
   if (painting !== "./" + places[id].backdrop && painting !== backdrop(id, world)) return null;
   return cells.get(id);
 }
@@ -49,7 +46,7 @@ export function crossing(previous, site, move, reduced) {
 }
 
 export function offeredRoute(id, selected, closed, actions) {
-  if (selected.some(closed)) return null;
+  if (!selected.length || selected.some(closed)) return null;
   const action = actions().actions[0];
   const target = action?.kind === "move" ? action.target :
     action?.kind === "accompany" && action.accepted !== false ? action.destination : null;

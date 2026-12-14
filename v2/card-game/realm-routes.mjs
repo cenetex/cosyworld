@@ -3,27 +3,27 @@ import { canonicalPlace } from "./pack-registry.mjs";
 import { trailRoutes, groupClose, projectFoot } from "./shore-route.mjs";
 import { smoothStep } from "./landscape/surfaces.mjs";
 
-// Only geometry lives here. The card resolver and the committed log still decide
-// whether a crossing can be taken. Never add destinations to a player's hand.
 export const realmPlaces = new Set(Object.keys(places).filter(id => canonicalPlace(id) === id));
 export const realmPaths = new Map();
-const ships = new Set();
+const ships = new Set(Object.values(transports).map(ship => ship.place));
 function connect(a, b) {
   if (a === b || !realmPlaces.has(a) || !realmPlaces.has(b)) return;
   const [from, to] = [a, b].sort();
   const key = from + "/" + to;
-  if (!realmPaths.has(key)) realmPaths.set(key, { from, to });
+  if (!realmPaths.has(key)) realmPaths.set(key, { from, to, kind: terrain(from, to) });
 }
 for (const id of realmPlaces)
   for (const dest of places[id].exits ?? []) connect(id, dest);
 for (const gate of crossings) if (!gate.retired) connect(gate.from, gate.to);
 for (const { place, docks } of Object.values(transports)) {
-  ships.add(place);
   for (const dock of docks) connect(place, dock);
 }
 
 export function passage(a, b) {
   if (!realmPlaces.has(a) || !realmPlaces.has(b) || a === b) return null;
+  return realmPaths.get([a, b].sort().join("/"))?.kind ?? terrain(a, b);
+}
+function terrain(a, b) {
   const gate = a === "behind-station" ? b : b === "behind-station" ? a : "";
   if (gate === "boardyai-parlour" || gate === "ratiradio-staff-kitchen") return "door";
   if (ships.has(a) || ships.has(b)) return "gangway";
@@ -34,10 +34,10 @@ export function passage(a, b) {
 
 export function roomCamera(point, w, h, floor) {
   const narrow = groupClose(w, h, floor);
-  const depth = 4.65 - narrow * .72;
+  const depth = 4.19 - narrow * .55;
   const probe = projectFoot(point, [point.x, point.y + 1, point.z + depth, 0], w, h, floor);
   const reach = Math.max(depth, 3.52 * probe.pixels * depth / w);
-  return [point.x + .9, point.y + 1.28, point.z + reach, 0];
+  return [point.x + .9, point.y + 1.51, point.z + reach, 0];
 }
 
 const plus = (p, [x, y, z]) => [p.x + x, p.y + y, p.z + z];
@@ -45,8 +45,6 @@ const mark = site => site.region.mark("vale", site.leg, site.u);
 const zero = [0, 0, 0];
 const mix = (a, b, u) => a * (1 - u) + b * u;
 
-// Stream a pair of locations in the destination's coordinate system. Walking
-// back takes the same corridor in reverse. The endpoints keep their own lens.
 export function joinSites(a, b) {
   const kind = passage(a.id, b.id);
   if (!kind) return null;
@@ -88,6 +86,14 @@ export function joinSites(a, b) {
       lens[0] += point.x - mix(p[0],q[0],blend);
       lens[1] += point.y - mix(p[1],q[1],blend) + .23*arc;
       lens[2] += point.z - mix(p[2],q[2],blend) + (door ? -1.28 : .36)*arc;
+      if (door) {
+        const s = entering ? u : 1-u;
+        const middle = smoothStep(s/.34) * smoothStep((1-s)/.105);
+        lens[0] = mix(lens[0], x + (entering ? shift[0] : 0), middle);
+        lens[1] = mix(lens[1], point.y + 1.18, middle);
+        lens[2] = mix(lens[2], point.z + 2.87, middle);
+        lens[3] *= 1-middle;
+      }
       return lens;
     },
   };

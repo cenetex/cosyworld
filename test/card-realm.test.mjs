@@ -1,7 +1,16 @@
 import { it, expect } from "vitest";
 import { places, crossings, transports } from "../v2/card-game/rules.mjs";
 import { canonicalPlace } from "../v2/card-game/pack-registry.mjs";
-import { realmPlaces, realmPaths, passage } from "../v2/card-game/realm-routes.mjs";
+import { realmPlaces, realmPaths, passage, joinSites } from "../v2/card-game/realm-routes.mjs";
+
+import { offeredRoute, realmSite, crossing } from "../v2/card-game/realm-scenes.mjs";
+import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
+import { shoreFloor, sceneRig } from "../v2/card-game/shore-route.mjs";
+
+const input = id => ({ id, painting:"./" + places[id].backdrop });
+const site = id => realmSite(input(id));
+const xyz = p => [p.x, p.y, p.z];
+const mark = s => xyz(s.region.mark("vale", s.leg, s.u));
 
 it("maps active locations, exits, crossings and berths without reviving retired roads", () => {
   expect(realmPlaces.size).toBe(233);
@@ -18,4 +27,65 @@ it("maps active locations, exits, crossings and berths without reviving retired 
   expect(passage("pond","pond")).toBeNull();
   expect(passage("pond","missing")).toBeNull();
   expect(passage("behind-station","boardyai-parlour")).toBe("door");
+});
+
+it("has a camera and reversible metre-scale joins for every mapped pair", () => {
+  for (const id of realmPlaces) {
+    expect(site(id)?.id).toBe(id);
+    expect(realmSite({...input(id), blocked:true})).toBeNull();
+  }
+  for (const {from,to} of realmPaths.values()) {
+    const a = site(from), b = site(to);
+    const path = joinSites(a,b), back = joinSites(b,a);
+    const start = mark(a).map((x,i)=>x+path.shift[i]);
+    const end = mark(b);
+    for (const u of [0, .25, .5, .75, 1]) {
+      const here = xyz(path.mark("vale",0,u));
+      const there = xyz(back.mark("vale",0,1-u));
+      for (const i of [0,1,2]) {
+        expect(there[i]+path.shift[i]).toBeCloseTo(here[i],5);
+        if (u === 0 || u === 1) expect(here[i]).toBeCloseTo((u ? end : start)[i]);
+      }
+      for (const [w,h] of [[390,844],[1440,900]]) {
+        const lens = path.camera({u},w,h,shoreFloor(h));
+        expect(lens.every(Number.isFinite)).toBe(true);
+        if (u === 0 || u === 1) {
+          const s = u ? b : a;
+          const rest = s.region.camera(s,w,h,shoreFloor(h));
+          lens.forEach((x,i)=>expect(x).toBeCloseTo(rest[i]+(u ? 0 : path.shift[i] ?? 0)));
+        }
+      }
+    }
+  }
+});
+
+it("only previews visible card choices and skips motion on restores and reduced motion", () => {
+  const id = "ruby-high-homeroom", target = "ruby-high-library";
+  const resolve = () => ({actions:[{kind:"move",target}]});
+  expect(offeredRoute(id,[],()=>false,resolve)).toBeNull();
+  expect(offeredRoute(id,[target],x=>x===target,resolve)).toBeNull();
+  expect(offeredRoute(id,[target],()=>false,()=>({actions:[]}))).toBeNull();
+  expect(offeredRoute(id,[target],()=>false,resolve)).toBe(target);
+  const prev = {site:site(id), id, actors:[], local:{}};
+  expect(crossing(prev,site(target),null,false)).toBe(false);
+  expect(crossing(prev,site(target),{verb:"move"},true)).toBe(false);
+  expect(crossing(prev,site(target),{verb:"move"},false).route.kind).toBe("campus");
+});
+
+it("opens real rooms beyond both doorways and keeps Boardy on the shared stage",async () => {
+  const yard = site("behind-station");
+  expect(sceneRig("boardyai",false)).toBe("boardyai");
+  const local = yard.region.describe(input(yard.id),()=>false);
+  local.doors = {parlour:true,kitchen:true};
+  const both = await prepareRealm(yard,local,null);
+  expect(both.rooms.length).toBe(2);
+  expect(both.rooms.every(r=>r.part.vertices.length>1000)).toBe(true);
+  expect(both.batches.some(b=>["parlour","kitchen"].includes(b.material))).toBe(false);
+  for (const id of ["boardyai-parlour","ratiradio-staff-kitchen"]) {
+    const room = site(id), route = joinSites(yard,room);
+    const style = room.region.describe(input(id));
+    const trip = await prepareRealm(room,style,{source:local,route});
+    expect(trip.rooms).toHaveLength(1);
+    expect(trip.batches.some(b=>b.material===(id==="boardyai-parlour"?"parlour":"kitchen"))).toBe(false);
+  }
 });

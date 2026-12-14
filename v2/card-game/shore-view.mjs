@@ -182,6 +182,7 @@ export function createShoreView({
     event.preventDefault();
     lost = true;
     models?.dispose();
+    gpu?.rooms?.dispose();
     models = gpu = null;
     modelLoading = false;
     fail();
@@ -211,13 +212,14 @@ export function createShoreView({
   }
   async function prepareLandscape(device, site, local, trip) {
     const { region } = site;
-    const key = region.id + JSON.stringify([local, trip?.source]);
+    const key = region.id + JSON.stringify([local, trip?.source, trip?.route?.a.id, trip?.route?.b.id]);
     if (device.region === key) return;
     const request = (device.request = {});
     device.region = key;
     device.ready = false;
     try {
-      const streamed = region.streamed || trip?.route;
+      const streamed = region.streamed || trip?.route ||
+        (site.id === "behind-station" && (local.doors.parlour || local.doors.kitchen));
       let batches, rooms, lights;
       if (streamed) {
         const realm = await import("./realm-geometry.mjs");
@@ -242,7 +244,7 @@ export function createShoreView({
         }),
       );
       if (device !== gpu || device.request !== request) return;
-      device.rooms?.mount(rooms ?? []);
+      device.rooms?.mount(rooms ?? [], !trip && region.streamed ? site.id : null);
       device.lights = lights;
       device._clear_terrain();
       for (let i = 0; i < batches.length; i++) {
@@ -329,7 +331,7 @@ export function createShoreView({
   function frameScene(base, now, w, h, floor, t) {
     if (walk || (!state.company && stage.hasAttribute("data-combat"))) {
       framing = focus = null;
-      if (walk && !state.reduced) {
+      if (walk && !state.reduced && walk.route?.kind !== "door") {
         const pivot = (walk.route ?? state.region).mark("vale", walk.leg, walk.u, groupClose(w, h, floor));
         base = followCamera(base, pivot, t, walk.reverse);
       }
@@ -367,7 +369,7 @@ export function createShoreView({
   function draw(now) {
     frame = 0;
     if (!state || document.hidden) return;
-    if (!gpu.ready) return;
+    if (!gpu.ready || (!walk && stage.hasAttribute("data-rite"))) return;
     if (walk && !start) start = now;
     const reduced = reducedMotion.matches;
     const elapsed = last ? now - last : 0;
@@ -503,7 +505,8 @@ export function createShoreView({
         gpu.ink(w, h, input.trailDarkness);
       if (canvas.dataset.terrain !== region.id)
         canvas.dataset.terrain = region.id;
-    } catch {
+    } catch (error) {
+      console.warn("Could not draw 3D scenery", error);
       fail();
       return;
     }
@@ -512,23 +515,30 @@ export function createShoreView({
     if (stage.hasAttribute("data-shore-preparing") && models &&
         state.actors.every(({figure}) => !figure.hasAttribute("data-shore-pending")))
       revealOpening();
-    if (walk && t >= 1) {
-      releaseResidents();
-      if (state.company) state.actors = state.actors.filter(a => !a.leaving);
-      walk.finish?.();
-      const streamed = !!walk.route;
-      walk = false;
-      if (streamed) {
-        state.company = isCompany(state.site);
-        stage.toggleAttribute("data-shore-company", state.company);
-        posed = null;
-        prepareLandscape(gpu, state.site, state.local, null);
-      }
-      updateModels();
-    }
-    stage.toggleAttribute("data-shore-walking", walk);
+    if (walk && t >= 1) land();
     if (!reduced) schedule();
   }
+  function land() {
+    releaseResidents();
+    if (state.company) state.actors = state.actors.filter(a => !a.leaving);
+    walk.finish?.();
+    const streamed = !!walk.route;
+    walk = false;
+    if (streamed) {
+      state.company = isCompany(state.site);
+      stage.toggleAttribute("data-shore-company", state.company);
+      posed = null;
+      prepareLandscape(gpu, state.site, state.local, null);
+    }
+    updateModels();
+    stage.removeAttribute("data-shore-walking");
+    if (state.id === "greek-polynices-hollow") queueMicrotask(renderScene);
+  }
+  stage.addEventListener("shore-land", () => {
+    if (!walk || walk.finish) return;
+    land();
+    schedule();
+  });
   const active = () => enabled && !!realmSite(input);
   function refresh() {
     if (!input) return;
