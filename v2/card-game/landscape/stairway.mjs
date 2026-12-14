@@ -11,6 +11,7 @@ function ladder({ beam, box }, a, b) {
     beam(oak, rung(-0.11, side), rung(top + 0.7, side), 0.1);
     for (const v of [0, top, top + 0.58]) box(brass, rung(v, side), [0.13, 0.075, 0.13]);
   }
+  box(oak, [a[0] + .17, a[1] - .15, a[2]], [.36, .29, 2.64]);
   for (let i = 1; i <= 8; i++) {
     const h = top * i / 8;
     beam("#cd8b56", rung(h, -1), rung(h, 1), 0.067);
@@ -45,7 +46,7 @@ function floorboards(kit, link) {
     for (let j = 0; j < w; j++) {
       const l = -1 + 2 * j / w, r = -1 + 2 * (j + 1) / w;
       quad(tint[(i + j * 2) % 3], [A(l), B(l), B(r), A(r)]);
-      quad(stone ? "#674c4f" : iron, [A(l, .003), B(l, .003), B(l + .01, .003), A(l + .01, .003)]);
+      if (j) beam(stone ? "#86624e" : iron, A(l), B(l), .011);
     }
     const fascia = timber ? oak : stone ? "#8a5140" : teal;
     quad(fascia, [A(-1), A(1), A(1, -0.31), A(-1, -0.31)]);
@@ -78,7 +79,7 @@ export function stairway(kit, link, night) {
   const { center: x, y, z, form } = link;
   const skyline = ["alley", "bend", "spiral"].indexOf(form);
   if (skyline !== -1) hillside(kit, { x, y, z: z - Math.abs(link.depth) / 2, night, index: skyline });
-  if (form === "mirror") lookingGlass(kit, { x, y, z, night });
+  if (form === "mirror") lookingGlass(kit, { x, y, z: z + 1.68, night, open: true });
   floorboards(kit, link);
   wings(kit, link, night);
 }

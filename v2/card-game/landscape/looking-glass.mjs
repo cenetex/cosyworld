@@ -2,10 +2,13 @@ const brass = "#be8551", glint = "#ffda8e", walnut = "#50343c", shadow = "#281f3
 const mint = "#95fff4", silver = "#75bfbf", tarnish = "#2b4a56";
 const { sin, cos, PI } = Math;
 
-export function lookingGlass(kit, { x, y, z, night }) {
+export function lookingGlass(kit, { x, y, z, night, open = false }) {
   const at = (u, v, d) => [x + u, y + v, z - d];
   const glow = night ? 1.94 : 1;
-  const rim = (a, r, d) => at((1.29 + r) * sin(a), 1.84 + (1.56 + r) * cos(a), d);
+  const oval = (a, r, d) => {
+    const drop = open ? .94 * Math.max(0, -Math.cos(a)) ** 2 : 0;
+    return at((1.29 + r) * sin(a), 1.84 + (1.56 + r + drop) * cos(a), d);
+  };
   const count = 80;
   for (let i = 0; i < count; i++) {
     const a = i * 2 * PI / count, b = (i + 1) * 2 * PI / count;
@@ -15,27 +18,31 @@ export function lookingGlass(kit, { x, y, z, night }) {
       const sheen = .08 + .52 * r ** 7 + .11 * streak * r + .14 * (1 - v) ** 2;
       return [sheen * .53, sheen, .15 + sheen * .95];
     };
-    const lens = (t, r) => at(1.3 * r * sin(t), 1.84 + 1.57 * r * cos(t), 1.68 + .11 * r * r);
-    for (let j = 0; j < 14; j++) {
+    const lens = (t, r) => {
+      if (open) return oval(t, (r - 1) * Math.min(1.28, Math.max(0, 4 * (cos(t) + .38))), 1.68 + .11 * r * r);
+      return at(1.3 * r * sin(t), 1.84 + 1.57 * r * cos(t), 1.68 + .11 * r * r);
+    };
+    for (let j = open ? 12 : 0; j < 14; j++) {
+      if (open && cos(a) < -.38) continue;
       const r = j / 14, s = (j + 1) / 14;
       const points = [[a, r], [b, r], [b, s], [a, s]];
       kit.quad("#cbefff", points.map(([t, k]) => lens(t, k)), undefined, night ? 1.46 : 1, 0,
         points.map(([t, k]) => tint(t, k)));
     }
-    let prior = rim(a, 0, 1.82), next = rim(b, 0, 1.82);
+    let prior = oval(a, 0, 1.82), next = oval(b, 0, 1.82);
     for (const [r, d, color, light] of [
       [.022, 1.64, mint, glow], [.05, 1.62, tarnish], [.074, 1.59, glint],
       [.096, 1.67, brass], [.17, 1.63, walnut], [.19, 1.55, brass],
       [.22, 1.53, glint], [.26, 1.56, brass], [.32, 1.72, shadow], [.32, 1.98, walnut],
     ]) {
-      const p = rim(a, r, d), q = rim(b, r, d);
+      const p = oval(a, r, d), q = oval(b, r, d);
       kit.quad(color, [prior, next, q, p], undefined, light ?? .87 + .25 * cos(a + 1.26));
       prior = p;
       next = q;
     }
     if (i % 2 === 0) {
-      kit.quad(glint, [rim(a, .135, 1.6), rim(a + .048, .165, 1.6),
-        rim(a + .093, .135, 1.6), rim(a + .048, .105, 1.6)], undefined, .85 + .17 * sin(a * 4));
+      kit.quad(glint, [oval(a, .135, 1.6), oval(a + .048, .165, 1.6),
+        oval(a + .093, .135, 1.6), oval(a + .048, .105, 1.6)], undefined, .85 + .17 * sin(a * 4));
     }
   }
 
@@ -102,10 +109,10 @@ export function lookingGlass(kit, { x, y, z, night }) {
       jewel("#fff4a1", u, h + .129, 1.03, .028, .072, glow);
     }
     const veil = "#285965";
-    curl(veil, s, 1.676, .114, [[0, 2.81], [.72, 2.85], [.37, 1.68], [1.08, 1.04 + s * .28]]);
-    curl("#346574", s, 1.672, .078, [[.13, 2.58], [.24, 1.72], [.99, 2.05], [.77, .77 - s * .18]]);
-    curl(veil, s, 1.657, .025, [[.1, 2.27], [.28, 2.36], [.48, 2.13], [1.08, 1.48]]);
-    curl("#347380", s, 1.658, .015, [[0, 2.86], [.96, 2.67], [.42, 2.18], [.98, 1.81]]);
+    if (!open) curl(veil, s, 1.676, .114, [[0, 2.81], [.72, 2.85], [.37, 1.68], [1.08, 1.04 + s * .28]]);
+    if (!open) curl("#346574", s, 1.672, .078, [[.13, 2.58], [.24, 1.72], [.99, 2.05], [.77, .77 - s * .18]]);
+    if (!open) curl(veil, s, 1.657, .025, [[.1, 2.27], [.28, 2.36], [.48, 2.13], [1.08, 1.48]]);
+    if (!open) curl("#347380", s, 1.658, .015, [[0, 2.86], [.96, 2.67], [.42, 2.18], [.98, 1.81]]);
     curl("#3c7b85", s, 1.656, .04, [[.08, 2.65], [.17, 2.62], [.18, 2.69], [.31, 2.71]]);
     jewel("#a1eddb", s * .146, 2.65, 1.61, .026, .052, glow);
     curl("#518993", s, 1.663, .011, [[.147, 2.64], [.11, 2.48], [.19, 2.4], [.1, 2.26 - .055 * s]]);
@@ -115,6 +122,7 @@ export function lookingGlass(kit, { x, y, z, night }) {
   jewel(mint, 0, 3.72, 1.09, .088, .25, glow);
   for (let i = 0; i < 43; i++) {
     const r = .48 + .46 * sin(i * 45) ** 2, a = i * 2.4, w = .008 + .016 * cos(i) ** 6;
+    if (open && r < .87 && cos(a) < .56) continue;
     jewel(silver, 1.23 * r * sin(a), 1.84 + 1.55 * r * cos(a), 1.59, w, w * 2, glow);
   }
 }

@@ -386,7 +386,7 @@ function workshop(g, id, seed, night) {
   };
 }
 
-function academy(a, id, exit) {
+function academy(a, id, exit, garden) {
   const {
     room,
     planks,
@@ -511,6 +511,23 @@ function academy(a, id, exit) {
     }
   }
 
+  if (garden) {
+    for (const side of sides) {
+      tree(side * 2.56, 0.52, -3.12, 1.57, side > 0);
+      for (let i = 0; i < 5; i++) plant(side * (1.37 + i * .36), .58, -2.2 + i * .37, .23 + roll() * .22);
+      for (let i = 0; i < 4; i++) {
+        const u = side * (1.72 + i * .37);
+        block(u, .5, -1.32, .18, .8, .19, walnut, maple);
+        for (const y of [.78, 1.12]) block(u, y, -1.32, .48, .08, .1, oak, maple);
+      }
+    }
+    for (let i = -10; i <= 10; i++) {
+      const t = i / 10, u = 3 * t, d = 2.41 + .67 * Math.cos(t * Math.PI);
+      plant(u, .46, d + roll() * .27, .122 + roll() * .14);
+      if (i > -10) pin([u - .3, .62, 2.51 + .67 * Math.cos((t - .1) * Math.PI)], [u, .62, d + .1], .06, oak);
+    }
+    return;
+  }
   if (id.endsWith("courtyard")) {
     planks(true, true);
     block(0, 0.65, -6.7, 22, 4.67, 0.44, "#b85845");
@@ -1433,14 +1450,14 @@ function lakeside(a, id, exit) {
   }
 }
 
-export function roomsWorld(g, { id, seed, night, painting = "", exitSide }) {
+export function roomsWorld(g, { id, seed, night, painting = "", exitSide, garden }) {
   const art = workshop(
     g,
     id,
     seed,
     night || Boolean(painting?.includes("-night.")),
   );
-  if (id.startsWith("ruby-high-")) academy(art, id, exitSide);
+  if (id.startsWith("ruby-high-")) academy(art, id, exitSide, garden);
   else if (id.startsWith("ratiradio-") || id === "boardyai-parlour")
     station(art, id, painting?.includes("listening-room-booth-open"), exitSide);
   else if (["theatre", "train", "loft", "pavilion"].includes(id))

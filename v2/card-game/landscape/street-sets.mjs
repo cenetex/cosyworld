@@ -1,15 +1,66 @@
 const iron = "#283448", brass = "#d59151", teal = "#316268", wood = "#623634";
 const brick = "#a65943", stone = "#ddad79", ink = "#281f31";
 
+function lowerStreet({ box, beam }, link) {
+  const { ends, form, center, y, z, below, width } = link;
+  if (form === "alley") {
+    box(wood, [center, y - 2.7, z - 2.81], [7.7, 5.36, 5.2]);
+    for (let i = -3; i <= 3; i++) {
+      const x = center + i;
+      box(iron, [x, y - 2.1, z - .12], [.84, 2.8, .22]);
+      box(i % 3 ? "#db8549" : "#548593", [x, y - 1.52, z + .03], [.71, 1.33, .11]);
+      box(wood, [x, y - 1.51, z + .11], [.86, .07, .07]);
+      box(brass, [x, y - .63, z + .08], [.9, .075, .23]);
+    }
+    for (const s of [-1, 1]) {
+      box(iron, [center + s * 2.05, y - 4.38, z + .77], [.36, 8.26, .52]);
+      beam(wood, [center + s * 2.05, y - 2.32, z + 1], [center + s * .24, y - .39, z + 1.97], .23);
+      box(brass, [center + s * 2.05, y - 2.42, z + .77], [.4, .15, .56]);
+    }
+  }
+  if (!below && form !== "ramp") return;
+  const x = below ? center - width / 2 + below[0] : center;
+  const h = below ? ends[0][1] + below[1] : y - 3.56;
+  const d = below ? ends[0][2] + below[2] + 3.69 : z - 4.26;
+  const wall = link.campus ? "#904939" : "#31555a";
+  box(wall, [x, h - 5.15, d - 5.49], [10.3, 10.27, 11]);
+  for (let j = 0; j < 3; j++) {
+    const level = h - j * 2.64;
+    box(link.campus ? stone : teal, [x, level - .13, d], [10.46, .22, .5]);
+    box(iron, [x, level - .33, d], [10.42, .166, .43]);
+    for (let i = -3; i <= 3; i++) {
+      const u = x + i * 1.43;
+      box(iron, [u, level - 1.45, d], [1.19, 1.64, .24]);
+      for (const s of [-1, 1])
+        box(i % 3 ? "#538693" : "#d8894c", [u + s * .25, level - 1.45, d + .15], [.46, 1.36, .1]);
+      box(iron, [u, level - 1.22, d + .21], [1.14, .08, .1]);
+      box(stone, [u, level - 2.28, d + .1], [1.28, .1, .37]);
+    }
+  }
+  for (let j = -13; j <= 13; j++) {
+    box(iron, [x + j * .39, h + .36, d - .07], [.049, .8, .052]);
+  }
+  for (const a of [.72, .8]) box(iron, [x, h + a, d - .07], [10.21, .049, .08]);
+}
+
 function foundations({ box, beam }, link, night) {
   const { form, campus, ends } = link;
-  const wall = campus ? "#813f3d" : "#284556";
+  const timber = ["mirror", "garret", "ladder"].includes(form);
+  const wall = timber ? wood : campus ? "#813f3d" : "#284556";
   for (const side of [-1, 1]) {
     const [x, y, z] = side < 0 ? ends[0] : ends.at(-1);
     if (form === "mirror" && side < 0) continue;
     const block = (c, u, v, d, w, h, depth) => box(c, [x + u * side, y + v, z + d], [w, h, depth]);
     block(wall, 5.2, -5, .14, 10.38, 9.95, 7.15);
     block(campus ? stone : iron, 5.2, -.13, .14, 10.43, .24, 7.18);
+    if (timber) {
+      for (let i = 0; i < 22; i++) block(i % 2 ? "#975336" : "#854530", 0, -.4 - i * .32, .14, .16, .307, 7.14);
+      for (const d of [-3, -1.52, .05, 1.72, 3.44]) {
+        block(wood, -.07, -3.65, d, .23, 7.28, .21);
+        block(brass, -.08, -1.71, d, .255, .089, .24);
+      }
+      continue;
+    }
     for (const h of [-.38, -3.21, -6.04]) {
       block(campus ? brick : teal, -.04, h, .12, .29, .25, 7.28);
       block(brass, -.18, h + .05, .12, .036, .05, 7.28);
@@ -68,10 +119,12 @@ function market({ box, beam, cylinder, quad }, { center: x, y, z, form }, night)
     }
   }
   if (bend) {
-    for (let i = -6; i <= 6; i++) {
-      const p = at(-1.74, 1.44 - i * .22, i * .6 - 1.6);
-      box(wood, [p[0], p[1] - 4.3, p[2]], [1.63, 7.95, .64]);
-      box("#b86540", [p[0], p[1] - .29, p[2]], [1.86, .17, .6]);
+    const u = -2.56;
+    for (const k of [0, .64]) {
+      beam(teal, at(u + k, -7, -.6), at(u + k, 3.51, -.6), .12);
+      lantern(at(u + k, 2.56 - k, -.36), .19);
+      beam(wood, at(u + k, 3.52, -.6), at(u + k, 3.52, -.29), .09);
+      beam(iron, at(u + k, 3.52, -.36), at(u + k, 2.67 - k, -.36), .025);
     }
   } else {
     for (const d of [-1.46, .05]) {
@@ -141,21 +194,6 @@ function school({ beam, box, quad, cylinder, rock }, link, night) {
       const u = 1.76 * Math.cos(i * 2.47), d = -1.65 + 1.53 * Math.sin(i * 3.37);
       cylinder(i % 2 ? "#5c954e" : "#94af51", point(u, .16 + .001 * i, d), .012, .21, .2);
       if (i % 3) rock("#fcafaa", point(u, .21, d), [.093, .081, .106]);
-    }
-    for (const s of [-1, 1]) {
-      const u = 2.23 * s;
-      beam(wood, point(u, 0, -3), point(u, 3.04, -3.2), .32);
-      for (let j = 0; j < 11; j++) {
-        const dx = 1.72 * Math.sin(j * 1.72), h = 3.4 + .71 * Math.cos(j * 1.39);
-        beam(wood, point(u, 1.48, -3.1), point(u + dx, h, -3.2 + .5 * Math.sin(j)), .098);
-        rock(["#658445", "#407550", "#a1a343"][j % 3], point(u + dx, h, -3.2 + .5 * Math.sin(j)), [.92, .6, .89], undefined, 1, j);
-      }
-    }
-    for (let i = -13; i <= 13; i++) {
-      const t = i / 13, u = 3.22 * t, d = 2.43 + .61 * Math.cos(t * Math.PI);
-      rock(i % 2 ? "#487451" : "#9ca74c", point(u, .036, d), [.43, .26, .35]);
-      for (let k = 0; k < 3; k++)
-        rock(["#ee987a", "#e5bd51", "#edb7d1"][k], point(u + k * .092, .21 + k * .07, d - .13 * k), [.091, .084, .083]);
     }
     return;
   }
@@ -237,12 +275,14 @@ function sail({ beam, quad, box }, { ends, center: x, y, z, form }) {
 
 export function wings(kit, link, night) {
   foundations(kit, link, night);
+  lowerStreet(kit, link);
   if (link.campus || link.form === "ramp") school(kit, link, night);
   else if (link.form === "spiral") transmitter(kit, link);
   else if (link.form === "alley" || link.form === "bend") market(kit, link, night);
   else if (link.form === "ladder" || link.form === "garret") sail(kit, link);
   else if (link.form === "mirror") {
     const [x, y, z] = link.ends[0];
+    kit.box(iron, [link.center, y - .164, link.z], [6.41, .31, 1.99]);
     for (let i = 0; i < 16; i++)
       kit.box(i % 2 ? "#465965" : "#404e61", [x - .2 - i * .38, y - .052, z], [.386, .1, 2.19]);
   }

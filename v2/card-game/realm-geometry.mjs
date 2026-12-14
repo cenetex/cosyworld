@@ -48,6 +48,16 @@ function ends(site, style, walk) {
     from.side = r.sign;
     to.side = -r.sign;
   }
+  if (r.link?.form === "mirror") (r.a.id === "pond" ? from : to).side = 0;
+  if (r.link?.form === "garden") {
+    const id = "ruby-high-courtyard", { center, y, z } = r.link;
+    return [from, to, {
+      site: { id, region: { streamed: true } },
+      style: { id, seed: style.seed, night: style.night, garden: true },
+      preview: true,
+      offset: [center, y - .65, z],
+    }];
+  }
   if (r.link?.overlook) {
     const { overlook: id, below } = r.link;
     const left = r.sign > 0 ? from : to;
@@ -78,6 +88,10 @@ function translate(data, stride, cell) {
       const j = i + k * step;
       front &&= (data[j] - p.x) * side > 3.35 && data[j + 2] > p.z - 1.02;
       high ||= front && data[j + 1] > p.y + 0.12;
+      if ((cell.passage || cell.facade) && cell.site.region.streamed) {
+        const back = cell.site.id === "ruby-high-courtyard" ? -6.97 : cell.site.id === "ruby-high-greenhouse" ? -4.56 : -3.39;
+        if (data[j + 1] <= .66) data[j + 2] = Math.max(back, data[j + 2]);
+      }
       if (cell.facade) {
         data[j] = Math.max(-5.14, Math.min(5.14, data[j]));
         data[j + 2] = Math.min(3.7, data[j + 2]);

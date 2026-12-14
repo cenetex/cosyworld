@@ -14,7 +14,7 @@ const rooms = {
   "forest-cottage": [0, 0, 0],
   loft: [14.6, 2.04, 0],
   attic: [-15.6, 2.04, 0],
-  pond: [-33, 2.04, 0],
+  pond: [-33, 2.04, -12.4],
 };
 
 const links = new Map();
@@ -68,7 +68,9 @@ export function flights(link, center, y, z) {
     curve(n, t => a.map((k, j) => k + (end[j] - k) * t), stepped);
   };
   add(-r, 0, 0);
-  if (form === "spiral") {
+  if (form === "mirror") {
+    curve(36, t => [r * (2 * t - 1) ** 3, 0, depth * (1 - Math.cos(t * Math.PI)) / 2]);
+  } else if (form === "spiral") {
     const orbit = t => {
       const angle = (0.93 - 0.86 * t) * Math.PI;
       return [2.22 * Math.cos(angle), rise * t, 2.22 * Math.sin(angle) - 0.74];
@@ -97,7 +99,7 @@ export function flights(link, center, y, z) {
     line(12, [r - 0.62, rise, 0], true);
     add(r, rise, 0);
   } else {
-    const bow = { garden: 1.52, alley: 1.12, ramp: 0.92, mirror: -0.37, viaduct: 0.83 }[form] ?? 0;
+    const bow = { garden: 1.52, alley: 1.12, ramp: 0.92, viaduct: 0.83 }[form] ?? 0;
     curve(form === "arch" ? 4 : 22, t => {
       const along = form === "viaduct" ? smoothStep((t - 0.36) / 0.6) : smoothStep(t);
       return [r * (2 * t - 1), rise * smoothStep(t), depth * along + bow * Math.sin(Math.PI * t) ** 2];
@@ -133,5 +135,10 @@ export function crossingCamera(link, lens, route, u, point) {
   lens[1] += ease("y") + (panorama ? 0.73 : tower ? 0.59 : intimate ? 0.06 : 0.3) * reveal;
   lens[2] = point.z + ease("z") + reach * Math.cos(yaw);
   lens[3] += yaw;
+  if (form === "mirror") {
+    const through = smoothStep((5.6 - Math.abs(point.z - link.z + 1.5)) / 2.3);
+    lens[0] += (link.center - lens[0]) * through;
+    lens[3] *= 1 - through;
+  }
   if (u > 0 && u < 1) lens[4] = 1 - (intimate ? 0.03 : 0.12) * reveal;
 }
