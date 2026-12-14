@@ -314,8 +314,8 @@ export function painter(gl) {
       gl.uniform1f(u.warmth, palette?.warmth ?? 0);
       gl.uniform3fv(u.sunlight, !realm || realm === 3 ? [1, 1, 1] : palette.shade);
       if (palette) {
-        gl.uniform3f(u.air, ...palette.air.slice(0, 3));
-        gl.uniform3f(u.water, ...palette.water.slice(0, 3));
+        gl.uniform3fv(u.air, palette.air, 0, 3);
+        gl.uniform3fv(u.water, palette.water, 0, 3);
       }
       gl.uniform1f(u.haze, haze);
       gl.uniform4f(u.eye, ex, ey, ez, yaw);

@@ -4,6 +4,8 @@ export const amber = "vec3(1.,.59,.24)";
 export const INTERIOR_GRADE = 0.16;
 const css = (n) => Number(n.toFixed(3));
 
+// sky goes from daylight (0) to midnight (1). The fourth components of air
+// and water control travel fog density and wave speed, respectively.
 export function skyPalette(sun, sky, coast, indoors) {
   const night = indoors ? sky * INTERIOR_GRADE : sky;
   const warmth = Math.max(0, sun[0] - sun[2]);

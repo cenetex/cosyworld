@@ -15,7 +15,6 @@ export const hourOf = (turn) => (((6 + HOURS_PER_TURN * turn) % 24) + 24) % 24;
 // shade multiplies the painting, desat greys it, vignette darkens its edges,
 // light and saturate grade the figures, stars fill an open sky.
 const neutral = {
-  shade: [1, 1, 1],
   desat: 0,
   vignette: 0,
   light: 1,
@@ -64,19 +63,15 @@ export function lightAt(hour, strength = 1, ambient = false) {
   const to = KEYS[(at + 1) % KEYS.length];
   const span = (to.hour - from.hour + 24) % 24 || 24;
   const t = smooth(((h - from.hour + 24) % 24) / span);
-  const value = (name, i) => {
-    const a = i === undefined ? from[name] : from[name][i];
-    const b = i === undefined ? to[name] : to[name][i];
-    const base = i === undefined ? neutral[name] : neutral[name][i];
-    return mix(base, mix(a, b, t), strength);
-  };
+  const value = (name) => mix(neutral[name], mix(from[name], to[name], t), strength);
+  const sunlight = from.shade.map((v, i) => mix(v, to.shade[i], t));
   return {
     hour: h,
     // Windows, rain, and lamps follow the sky even in a brightly lit room.
     dark: (1 - mix(from.light, to.light, t)) / (1 - KEYS[0].light),
-    sunlight: from.shade.map((v, i) => mix(v, to.shade[i], t)),
+    sunlight,
     period: (t < 0.5 ? from : to).period,
-    shade: [0, 1, 2].map((i) => value("shade", i)),
+    shade: sunlight.map((v) => mix(1, v, strength)),
     desat: value("desat"),
     vignette: ambient ? 0 : value("vignette"),
     light: value("light"),

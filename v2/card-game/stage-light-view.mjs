@@ -214,7 +214,7 @@ export function renderStageLight(
     return;
   const shown = state.shown ?? { turn, strength, lit };
   if (!ease || shown.lit.length !== lit.length) shown.lit = lit;
-  const motion = ease && !reducedMotion.matches;
+  const motion = ease && !reducedMotion?.matches;
   const path = motion
     ? lightPath(shown.turn, turn)
     : { from: turn, to: turn, duration: 0 };
