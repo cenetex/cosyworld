@@ -7,6 +7,32 @@ in vec2 st;
 in vec4 pigment;
 out vec4 frag;
 #include "hellas.glsl"
+vec3 brushwork(vec3 color,vec3 n,vec2 q,float size,int mat){
+  bool bark=mat==25;
+  bool foliage=mat==26;
+  vec2 stroke=bark?q.yx:mat2(.93,-.37,.37,.93)*q;
+  float wash=noise(q*vec2(2.7,4.8));
+  if(foliage)stroke=vec2(q.x+.3*q.y,q.y-.46*q.x+wash*.12);
+  stroke.y+=.066*wash+.022*sin(stroke.x*6.+stroke.y*2.);
+  float tooth=noise(stroke*(foliage?vec2(16.,29.):vec2(7.,39.)));
+  float grain=mix(tooth,.5,smoothstep(.009,.04,size));
+  float daub=.58*wash+.42*grain;
+  float strength=smoothstep(.54,.78,daub)-smoothstep(.54,.78,1.-daub);
+  vec3 c=color;
+  if(foliage){
+    float leaf=smoothstep(.32,.7,daub+.16*n.y);
+    c*=mix(vec3(.56,.69,.98),vec3(1.38,1.27,1.04),leaf);
+    c+=vec3(.97,.79,.29)*smoothstep(.64,.82,daub)*(.038+.23*c);
+  }else if(bark){
+    float groove=noise(stroke*vec2(2.,13.));
+    c*=.52+.89*groove+.13*grain;
+    c+=vec3(.52,.27,.073)*smoothstep(.61,.8,.6*groove+.4*grain)*(.12+.58*c);
+  }
+  float opacity=(mat==0||bark||foliage)?.84:.54;
+  float fade=1.-smoothstep(.024,.11,size);
+  c+=(.043+.23*color)*vec3(1.,.83,.6)*(.62*strength+.7*(grain-.5));
+  return mix(color,c,opacity*fade);
+}
 float footprint(vec2 pos,vec4 shoe){
   float c=cos(shoe.w),s=sin(shoe.w);
   vec2 d=mat2(c,s,-s,c)*(pos-shoe.xy)/(vec2(.092,.165)+.38*shoe.z);
@@ -30,10 +56,14 @@ void main(){
   int mat=int(pigment.w+.5);
   vec4 swatch=mat>=8 ? vec4(1.) : texture(paint,st);
   vec3 n=normalize(cross(dFdx(p),dFdy(p)));
+  vec3 axis=abs(n);
+  vec2 q=axis.y>.62?p.xz:(axis.x>axis.z?p.zy:p.xy);
+  float size=length(fwidth(q));
   if(swatch.a<.38 || p.y<-.002)discard;
   vec3 c=swatch.rgb*pigment.rgb;
-  if(mat>=8)c=thebanSurface(mat,n,c);
+  if(mat>=8 && mat<=24)c=thebanSurface(mat,n,c,q,max(.0001,size));
   else if(mat!=5 || paintedSky<.5)c*=sunlight;
+  if(size<.11 && (mat==0 || (mat>=8 && mat!=20)))c=brushwork(c,n,q,size,mat);
   float d=distance(p,camera.xyz);
   if(pigment.w==7.){
     float needles=noise(p.xy*vec2(35.,22.)+p.z*19.);
@@ -93,9 +123,12 @@ void main(){
     }
   }
   if(pigment.w==0. && abs(n.y)>.57){
-    float grain=noise(p.xz*vec2(3.8,14.));
+    float grain=noise(p.xz*vec2(7.8,14.));
     float cloud=noise(p.xz*1.4)+.63*noise(p.xz*3.5);
-    c*=.77+.17*grain+.17*cloud;
+    float sun=smoothstep(.62,1.,cloud+.29*(grain-.5));
+    c*=mix(vec3(.78,.81,.91),vec3(1.13,1.08,1.),sun);
+    float grit=(1.-smoothstep(.013,.044,size))*smoothstep(.73,.88,grain);
+    c+=grit*(.044+.093*c)*vec3(1.,.83,.54);
   }
   if(pigment.w==5.) c=mix(c,air.rgb,.095+.075*noise(p.xy*.55+vec2(tm*.016,0.)));
   c=mix(c,air.rgb,air.w*smoothstep(7.,44.,d));

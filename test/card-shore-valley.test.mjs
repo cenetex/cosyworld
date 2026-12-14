@@ -137,6 +137,11 @@ it("reproduces a valley mesh and stays inside the WebGL upload limits", async ()
     const hash = createHash("sha256");
     const batches = buildTerrain(build, style);
     expect(batches.length).toBeLessThanOrEqual(16);
+    const trees = batches.find(({ material }) => !material).vertices;
+    const surfaces = new Set();
+    for (let i = 8; i < trees.length; i += 9) surfaces.add(trees[i]);
+    expect(surfaces.has(25), "tree bark").toBe(true);
+    expect(surfaces.has(26), "canopy").toBe(true);
     for (const { material, vertices } of batches) {
       if (material) expect(style.materials[material]).toBeTruthy();
       expect(vertices.length / 9).toBeLessThanOrEqual(200000);

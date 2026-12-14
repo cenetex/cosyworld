@@ -52,10 +52,8 @@ float keyPattern(vec2 uv){
   if(cell.x==7. && cell.y==2.) line=1.;
   return max(rail,line);
 }
-vec3 thebanSurface(int mat,vec3 n,vec3 dye){
+vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
   vec3 axis=abs(n);
-  vec2 q=axis.y>.62?p.xz:(axis.x>axis.z?p.zy:p.xy);
-  float size=max(.0001,length(fwidth(q)));
   float aa=clamp(size,.005,.045);
   float grit=mix(noise(q*63.),.5,smoothstep(.015,.05,size));
   float weather=patina(q*2.7);

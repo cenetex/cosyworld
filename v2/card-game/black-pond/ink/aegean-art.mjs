@@ -9,6 +9,7 @@ export function atelier({ triangle, stroke }, random) {
     triangle(a, c, d, k, tag);
   }
   function block(x, y, z, w, h, depth, k, top = k, side = k, tag = 0) {
+    if (tag === 1 && h > w && h > depth) tag = 8;
     const l = x - w / 2,
       r = l + w,
       f = z + depth / 2,
@@ -24,6 +25,12 @@ export function atelier({ triangle, stroke }, random) {
     quad([r, y, b], [l, y, b], d, e, k, tag);
     quad(a, c, e, d, top, tag);
     quad([l, y, b], [r, y, b], [r, y, f], [l, y, f], side, tag);
+    if (z > -6 && Math.abs(x) < 7 && w > 0.11 && w < 6 && h > 0.085 && depth > 0.08 && tag !== 4) {
+      const rim = (u, v) => [l + w * u, y + h * v, f + 0.002];
+      stroke([rim(0, 0.08), rim(0, 1), rim(0.62, 1), rim(1, 1)], "#342439", 1.67);
+      stroke([rim(0.07, 1), [x, t - 0.009, f + 0.003], rim(0.89, 1)], "#cf996f", 1.07);
+      if (h > 0.52) stroke([rim(1, 0.05), [r - 0.009, y + h * 0.42, f], rim(1, 0.97)], "#b27b64", 1.32);
+    }
   }
   function turn(x, y, z, profile, paint, n = 16) {
     let prev;
