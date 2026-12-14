@@ -22,6 +22,7 @@ import { imageUrl } from "./images.mjs";
 import { cardActions } from "./cards.mjs";
 
 import { buildTerrain } from "./shore-terrain.mjs";
+import { realmSite, crossing, offeredRoute, isCompany } from "./realm-scenes.mjs";
 import { sceneLights, sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
 import { cameraMove, cardCamera, followCamera } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
@@ -156,6 +157,10 @@ export function createShoreView({
     delete stage.dataset.shoreShot;
     state = posed = framing = null;
     canvas.hidden = true;
+    if (gpu?.rooms) {
+      gpu.rooms.dispose();
+      gpu.rooms = gpu.region = null;
+    }
     if (!enabled) gpu?.ink.dispose();
     delete stage.dataset.shore;
     delete stage.dataset.shoreCompany;
@@ -177,6 +182,7 @@ export function createShoreView({
     event.preventDefault();
     lost = true;
     models?.dispose();
+    gpu?.rooms?.dispose();
     models = gpu = null;
     modelLoading = false;
     fail();
@@ -204,20 +210,47 @@ export function createShoreView({
         fail();
       });
   }
-  async function prepareLandscape(device, region, style) {
-    const key = region.id + JSON.stringify(style);
+  async function prepareItems(device) {
+    if (device.rooms || device.pendingItems || !stage.querySelector('#floor-items .floor-item[data-covered="false"]')) return;
+    device.pendingItems = true;
+    try {
+      const {sharedRooms} = await import("./realm-geometry.mjs");
+      if (device === gpu && state && !device.rooms) {
+        device.rooms = sharedRooms(canvas.getContext("webgl2"));
+        schedule();
+      }
+    } catch (error) {
+      console.warn("Could not prepare 3D props", error);
+    } finally {
+      device.pendingItems = false;
+    }
+  }
+  async function prepareLandscape(device, site, local, trip) {
+    const { region } = site;
+    const key = region.id + JSON.stringify([local, trip?.source, trip?.route?.a.id, trip?.route?.b.id]);
     if (device.region === key) return;
     const request = (device.request = {});
     device.region = key;
     device.ready = false;
     try {
-      const build = await region.load();
-      if (device !== gpu || device.request !== request) return;
-      const batches = buildTerrain(build, style);
+      const streamed = region.streamed || trip?.route ||
+        (site.id === "behind-station" && (local.doors.parlour || local.doors.kitchen));
+      let batches, rooms, lights;
+      if (streamed) {
+        const realm = await import("./realm-geometry.mjs");
+        if (device !== gpu || device.request !== request) return;
+        ({batches, rooms, lights} = await realm.prepareRealm(site, local, trip));
+        if (device !== gpu || device.request !== request) return;
+        device.rooms ??= realm.sharedRooms(canvas.getContext("webgl2"));
+      } else {
+        const build = await region.load();
+        if (device !== gpu || device.request !== request) return;
+        batches = buildTerrain(build, local);
+      }
       const layers = await Promise.all(
-        batches.map(async ({ material }) => {
+        batches.map(async ({ material, source: texture }) => {
           if (!material) return null;
-          const source = style.materials[material];
+          const source = texture ?? local.materials[material];
           if (!source) throw Error("Missing material " + material);
           const img = new Image();
           img.src = imageUrl(source);
@@ -226,6 +259,8 @@ export function createShoreView({
         }),
       );
       if (device !== gpu || device.request !== request) return;
+      device.rooms?.mount(rooms ?? []);
+      device.lights = lights;
       device._clear_terrain();
       for (let i = 0; i < batches.length; i++) {
         const { vertices } = batches[i],
@@ -253,18 +288,8 @@ export function createShoreView({
       device.vertices = device.landscape = null;
     }
   }
-  const indoors = () => state?.id === "forest-cottage" && !walk;
   function updateModels() {
-    if (!state) return;
-    if (indoors() && !canvas.hidden) {
-      clearRoute(stage);
-      models?.update(null);
-      posed = null;
-      canvas.hidden = true;
-      delete stage.dataset.shore;
-      stage.style.removeProperty("--shore-ground");
-    }
-    if (!models) return;
+    if (!state || !models) return;
     models.update({
       company: state.company,
       traveler: state.traveler,
@@ -281,7 +306,7 @@ export function createShoreView({
     });
   }
   function schedule() {
-    if (!frame && state && !indoors() && !document.hidden)
+    if (!frame && state && !document.hidden)
       frame = requestAnimationFrame(draw);
   }
   let focus, framing;
@@ -321,12 +346,12 @@ export function createShoreView({
   function frameScene(base, now, w, h, floor, t) {
     if (walk || (!state.company && stage.hasAttribute("data-combat"))) {
       framing = focus = null;
-      if (walk && !state.reduced) {
-        const pivot = state.region.mark("vale", walk.leg, walk.u, groupClose(w, h, floor));
+      if (walk && !state.reduced && walk.route?.kind !== "door") {
+        const pivot = (walk.route ?? state.region).mark("vale", walk.leg, walk.u, groupClose(w, h, floor));
         base = followCamera(base, pivot, t, walk.reverse);
       }
       base[4] ??= 1;
-      return move(walk || null, base, now, !walk || state.reduced);
+      return move(walk || null, base, now, !walk || state.reduced || !!walk.route);
     }
     const cue = state.meeting;
     const fight = cue?.kind === "fight";
@@ -358,8 +383,8 @@ export function createShoreView({
   }
   function draw(now) {
     frame = 0;
-    if (!state || indoors() || document.hidden) return;
-    if (!gpu.ready) return;
+    if (!state || document.hidden) return;
+    if (!gpu.ready || (!walk && stage.dataset.shore === state.id && stage.hasAttribute("data-rite"))) return;
     if (walk && !start) start = now;
     const reduced = reducedMotion.matches;
     const elapsed = last ? now - last : 0;
@@ -384,8 +409,9 @@ export function createShoreView({
     const { region, style, site } = state;
     const view = walk || site;
     const level = shoreFloor(height);
-    const shot = { leg: view.leg, u: region.paths[view.leg].follow ? view.u : cameraBeat(view.leg, view.u) };
-    const base = region.camera(shot, width, height, level);
+    const path = walk?.route ?? region;
+    const shot = { leg: view.leg, u: path.streamed || path.paths[view.leg].follow ? view.u : cameraBeat(view.leg, view.u) };
+    const base = path.camera(shot, width, height, level);
     if (!walk && framing?.subject && (framing.w !== width || framing.h !== height)) {
       if (state.company) advanceCompany(state, null, base, level, t, rect, cast, now);
       else advance(state, null, base, level, t, rect, cast);
@@ -402,7 +428,7 @@ export function createShoreView({
       posed = null;
     }
     const floorMark = projectFoot(
-      region.mark("vale", shot.leg, shot.u),
+      path.mark("vale", shot.leg, shot.u),
       camera,
       width,
       height,
@@ -467,7 +493,7 @@ export function createShoreView({
     }
     try {
       const palette = getPalette();
-      const lights = sceneLights(style, camera, time);
+      const lights = gpu.lights ?? sceneLights(style, camera, time);
       models?.step(now, { lights, shadows });
       castLights(shadows, state, !state.company && stage.hasAttribute("data-combat"), crowd);
       data.set([
@@ -485,16 +511,18 @@ export function createShoreView({
       ]);
       data.fill(0, 56, 96);
       data.set(style.water ?? palette.water, 56);
+      if (region.streamed && (!walk || walk.route?.a.region.streamed)) data[59] = -1;
       data.set(style.air ?? palette.air, 60);
       data.set(region.pack === "hub" ? [1, 1, 1] : palette.shade, 132);
       data[135] = Number(state.company && state.night);
       lights.forEach((l, i) => data.set(l, 64 + 4 * i));
-      if (!gpu._frame(w, h, data[3], +!!data[59])) return fail();
+      if (!gpu._frame(w, h, data[3], +(data[59]>0))) return fail();
       if (!stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'))
         gpu.ink(w, h, input.trailDarkness);
       if (canvas.dataset.terrain !== region.id)
         canvas.dataset.terrain = region.id;
-    } catch {
+    } catch (error) {
+      console.warn("Could not draw 3D scenery", error);
       fail();
       return;
     }
@@ -503,17 +531,31 @@ export function createShoreView({
     if (stage.hasAttribute("data-shore-preparing") && models &&
         state.actors.every(({figure}) => !figure.hasAttribute("data-shore-pending")))
       revealOpening();
-    if (walk && t >= 1) {
-      releaseResidents();
-      if (state.company) state.actors = state.actors.filter(a => !a.leaving);
-      walk.finish?.();
-      walk = false;
-      updateModels();
-    }
-    stage.toggleAttribute("data-shore-walking", walk);
+    if (walk && t >= 1) land();
     if (!reduced) schedule();
   }
-  const active = () => enabled && shorePlace(input);
+  function land() {
+    releaseResidents();
+    if (state.company) state.actors = state.actors.filter(a => !a.leaving);
+    walk.finish?.();
+    const streamed = !!walk.route;
+    walk = false;
+    if (streamed) {
+      state.company = isCompany(state.site);
+      stage.toggleAttribute("data-shore-company", state.company);
+      posed = null;
+      prepareLandscape(gpu, state.site, state.local, null);
+    }
+    updateModels();
+    stage.removeAttribute("data-shore-walking");
+    if (state.id === "greek-polynices-hollow") queueMicrotask(renderScene);
+  }
+  stage.addEventListener("shore-land", () => {
+    if (!walk || walk.finish) return;
+    land();
+    schedule();
+  });
+  const active = () => enabled && !!realmSite(input);
   function refresh() {
     if (!input) return;
     const { id, painting, depth, world, actors, traveler, night, lamp } = input;
@@ -522,9 +564,8 @@ export function createShoreView({
       renderDepth(stage, backdrop, depth, painting);
       return;
     }
-    const site = scenes.get(id);
+    const site = realmSite(input);
     const { region } = site;
-    if (state && region !== state.region) stop();
     renderDepth(stage, backdrop, null, painting);
     if (!gpu) {
       if (!pending && !lost && region.pack === "greek-drama" && !reducedMotion.matches) {
@@ -535,22 +576,11 @@ export function createShoreView({
       return;
     }
     const selected = getSelected();
-    const action =
-      selected.some((k) => sceneLink(id, k)) && !selected.some(cardIsClosed)
-        ? cardActions(world, selected).actions[0]
-        : null;
-    const target =
-      action?.kind === "move"
-        ? action.target
-        : action?.kind === "accompany"
-          ? action.destination
-          : null;
-    const canWalk = indoors()
-      ? gpu.ready && models?.hasModel(traveler)
-      : state?.actors.some(
+    const target = offeredRoute(id, selected, cardIsClosed, () => cardActions(world, selected));
+    const canWalk = state?.actors.some(
           actor => actor.id === traveler && actor.figure.dataset.shoreModel === traveler,
         );
-    const outgoing = canWalk && sceneLink(id, target);
+    const outgoing = canWalk && target && (sceneLink(id, target) || {reverse: id > target});
     if (outgoing) stage.dataset.shoreTarget = target;
     else delete stage.dataset.shoreTarget;
     const preview = outgoing ? (outgoing.reverse ? -1 : 1) : 0;
@@ -558,17 +588,12 @@ export function createShoreView({
     if (!state || moved || state.reduced !== reducedMotion.matches) {
       start = 0;
       walk?.finish?.();
-      const link = moved && canWalk && state.traveler === traveler && sceneLink(state.id, id);
-      const move = link && world.turn === state.turn + 1 && world.log.findLast(e =>
+      const move = moved && canWalk && state.traveler === traveler && world.turn === state.turn + 1 && world.log.findLast(e =>
         e.turn === world.turn && e.fromLocationId === state.id && e.locationId === id &&
         (e.verb === "move" || (e.verb === "accompany" && e.accepted)) && e.actorId === traveler);
-      walk =
-        link && (move || !region.paths[link.leg].follow) &&
-        !reducedMotion.matches && !stage.hasAttribute("data-combat")
-          ? { ...link, companion: move?.targetId, from: new Set(state.actors.map(({ id }) => id)) }
-          : false;
+      walk = crossing(state, site, move, reducedMotion.matches || stage.hasAttribute("data-combat"));
     }
-    const company = region.pack === "greek-drama";
+    const company = isCompany(site) || !!walk?.route;
     if (!walk && (!company || moved || reducedMotion.matches)) releaseResidents();
     stage.toggleAttribute("data-shore-company", company);
     const style = region.describe(input, cardIsCovered, cardIsClosed);
@@ -595,7 +620,7 @@ export function createShoreView({
         : null,
       region,
       site,
-      style,
+      style, local: style,
       preview,
       actors: visible,
       traveler,
@@ -604,7 +629,8 @@ export function createShoreView({
       reduced: reducedMotion.matches,
     };
     stage.toggleAttribute("data-shore-walking", !!walk);
-    prepareLandscape(gpu, region, style);
+    prepareLandscape(gpu, site, style, walk);
+    if (!region.streamed && !walk?.route) prepareItems(gpu);
     if (!models && !modelLoading) {
       modelLoading = true;
       import("./shore-actors.mjs")
@@ -615,7 +641,10 @@ export function createShoreView({
             schedule,
             canvas.getContext("webgl2"),
           );
-          gpu.drawCast = models.render;
+          gpu.drawCast = mirror => {
+            if (!mirror) gpu.rooms?.draw(state, stage, data, canvas.width, canvas.height, time);
+            models.render(mirror);
+          };
           updateModels();
         })
         .catch(() => {
@@ -717,7 +746,7 @@ export function createShoreView({
     active,
     owns(id) {
       return active() &&
-        !!sceneRig(id, scenes.get(input.id).region.pack === "greek-drama");
+        !!sceneRig(id, isCompany(realmSite(input)));
     },
     wide: (id, painting, overlay) => enabled && scenes.get(id)?.region.pack === "greek-drama" &&
       shorePlace({ id, painting, overlay }),

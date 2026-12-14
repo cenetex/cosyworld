@@ -1,0 +1,107 @@
+import { places, crossings, transports } from "./rules.mjs";
+import { canonicalPlace } from "./pack-registry.mjs";
+import { trailRoutes, groupClose, projectFoot } from "./shore-route.mjs";
+import { smoothStep } from "./landscape/surfaces.mjs";
+
+export const realmPlaces = new Set(Object.keys(places).filter((id) => canonicalPlace(id) === id));
+export const realmPaths = new Map();
+const ships = new Set(Object.values(transports).map((ship) => ship.place));
+function connect(a, b) {
+  if (a === b || !realmPlaces.has(a) || !realmPlaces.has(b)) return;
+  const [from, to] = [a, b].sort();
+  const key = from + "/" + to;
+  if (!realmPaths.has(key)) realmPaths.set(key, { from, to, kind: terrain(from, to) });
+}
+for (const id of realmPlaces) for (const dest of places[id].exits ?? []) connect(id, dest);
+for (const gate of crossings) if (!gate.retired) connect(gate.from, gate.to);
+for (const { place, docks } of Object.values(transports)) {
+  for (const dock of docks) connect(place, dock);
+}
+
+export function passage(a, b) {
+  if (!realmPlaces.has(a) || !realmPlaces.has(b) || a === b) return null;
+  return realmPaths.get([a, b].sort().join("/"))?.kind ?? terrain(a, b);
+}
+function terrain(a, b) {
+  const gate = a === "behind-station" ? b : b === "behind-station" ? a : "";
+  if (gate === "boardyai-parlour" || gate === "ratiradio-staff-kitchen") return "door";
+  if (ships.has(a) || ships.has(b)) return "gangway";
+  if ([a, b].some((id) => id.startsWith("elysium-"))) return "stars";
+  if ([a, b].every((id) => id.startsWith("ruby-high-"))) return "campus";
+  return "path";
+}
+
+export function roomCamera(point, w, h, floor) {
+  const narrow = groupClose(w, h, floor);
+  const depth = 4.19 - narrow * 0.55;
+  const probe = projectFoot(point, [point.x, point.y + 1, point.z + depth, 0], w, h, floor);
+  const reach = Math.max(depth, (3.52 * probe.pixels * depth) / w);
+  return [point.x + 0.9, point.y + 1.51, point.z + reach, 0];
+}
+
+const plus = (p, [x, y, z]) => [p.x + x, p.y + y, p.z + z];
+const mark = (site) => site.region.mark("vale", site.leg, site.u);
+const zero = [0, 0, 0];
+const mix = (a, b, u) => a * (1 - u) + b * u;
+
+export function joinSites(a, b) {
+  const kind = passage(a.id, b.id);
+  if (!kind) return null;
+  // Translate the departing scene into the destination frame so arrival has no camera cut.
+  const start = mark(a),
+    end = mark(b);
+  const sign = a.id < b.id ? 1 : -1;
+  const door = kind === "door";
+  const entering = a.id === "behind-station";
+  const width = kind === "campus" ? 12.6 : 13.2;
+  const shift = [end.x - start.x - sign * width, end.y - start.y, end.z - start.z];
+  const x = [a.id, b.id].includes("boardyai-parlour") ? -10.94 : -9.35;
+  if (door) {
+    const room = entering ? end : start;
+    const scale = entering ? 1 : -1;
+    shift[0] = (room.x - x) * scale;
+    shift[1] = (room.y - 0.452) * scale;
+    shift[2] = (room.z + 12.4) * scale;
+  }
+  const p = plus(start, shift),
+    q = plus(end, zero);
+  let points;
+  if (door) {
+    const [dx, dy, dz] = entering ? shift : zero;
+    const sill = [-6.76, -7.04, -7.7, -8.8].map((z, i) => [x + dx, (i ? 0.452 : 0.322) + dy, z + dz]);
+    points = [p, ...(entering ? sill : sill.reverse()), q];
+  } else {
+    points = [p, q];
+  }
+  const paths = [{ from: a.id, to: b.id, points, follow: true }];
+  const route = trailRoutes(paths);
+  return {
+    a,
+    b,
+    kind,
+    sign,
+    shift,
+    paths,
+    mark: route.mark,
+    camera({ u }, w, h, floor) {
+      const left = a.region.camera(a, w, h, floor).map((v, i) => v + (shift[i] ?? 0));
+      const right = b.region.camera(b, w, h, floor);
+      const point = route.mark("vale", 0, u);
+      const blend = smoothStep(u);
+      const arc = Math.sin(Math.PI * u);
+      const lens = left.map((v, i) => mix(v, right[i], blend));
+      lens[0] += point.x - mix(p[0], q[0], blend);
+      lens[1] += point.y - mix(p[1], q[1], blend) + 0.23 * arc;
+      lens[2] += point.z - mix(p[2], q[2], blend) + (door ? -1.28 : 0.36) * arc;
+      if (door) {
+        const s = entering ? u : 1 - u;
+        const middle = smoothStep(s / 0.34) * smoothStep((1 - s) / 0.105);
+        lens[0] = mix(lens[0], x + (entering ? shift[0] : 0), middle);
+        lens[1] = mix(lens[1], point.y + 1.18, middle);
+        lens[2] = mix(lens[2], point.z + 2.87, middle);
+        lens[3] *= 1 - middle;
+      }
+      return lens;
+    },
+  };
+}

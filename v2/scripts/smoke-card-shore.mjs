@@ -333,7 +333,7 @@ try {
   const cottage = await scene(forest, availableCards(forest));
   await cottage.emulateMedia({reducedMotion:"no-preference"});
   await cottage.goto(url + "&shore=3d");
-  const room = cottage.locator('#stage:not([data-shore]) #backdrop[data-place="forest-cottage"]');
+  const room = cottage.locator('#stage[data-shore="forest-cottage"] #shore-canvas[data-terrain="realm"]');
   await room.waitFor();
   for (const id of ["forest-garden", "forest-cottage"]) {
     await revealOpening(cottage);
@@ -347,7 +347,7 @@ try {
     if (id === "forest-garden") await cottage.waitForSelector('#stage[data-shore="forest-garden"]');
     else await room.waitFor();
   }
-  assert.equal(await cottage.locator("#shore-canvas").isVisible(), false);
+  assert.equal(await room.evaluate(canvas=>canvas.getContext("webgl2").getError()),0);
   await cottage.close();
   const wild = createLandingWorld(packDefinition("wilderness"), 23);
   const valley = await scene(wild, availableCards(wild));

@@ -1,5 +1,6 @@
 import { samples } from "../../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
+import { aegeanLandmarks } from "./aegean-landmarks.mjs";
 import { academyWorld } from "./academy-world.mjs";
 
 const marble = ["#e1ae88", "#edc391", "#e9bd9a", "#db9d75", "#edbb8b"];
@@ -12,8 +13,8 @@ const red = "#a23537",
 
 export function greekWorld(g, { id, seed, painting = "", night }) {
   if (id === "greek-academy" || id.startsWith("greek-academy-")) return academyWorld(g, { id, seed, night });
-  const { block, triangle, quad, stroke, column, frieze, turn, roll, stone, cypress, tree, temple } =
-    atelier(g, samples(seed, id)("stage"));
+  const art = atelier(g, samples(seed, id)("stage"));
+  const { block, triangle, quad, stroke, column, frieze, turn, roll, stone, cypress, tree, temple } = art;
   const name = id.slice(6);
   const moored = /ship-at-berth|open-door-piraeus|\/athens-harbor\.webp|sicily-ship/.test(painting);
   const sea =
@@ -34,7 +35,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
   const accent = roll() < 0.5 ? red : blue;
   const side = roll() < 0.5 ? -1 : 1;
 
-  function vessel(x, y, z, s) {
+  function vessel(x, y, z, s, colors = clay) {
     turn(
       x,
       y,
@@ -52,7 +53,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
         [s, 0.21 * s, gold],
         [s, 0, ink],
       ],
-      clay,
+      colors,
     );
     for (const a of [-1, 1])
       stroke(
@@ -120,7 +121,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
       );
     }
   }
-  if (!rural || road || grove || (name === "ship" && !painting.includes("at-sea"))) {
+  if (!rural || (!road && grove) || (name === "ship" && !painting.includes("at-sea"))) {
     for (let i = 0; i < 64; i++) {
       const x = roll() * 27 - 13.5,
         z = -15 + roll() * 7;
@@ -131,7 +132,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
     }
     if (!house) temple(side * (1 + roll() * 3.6), 3, -13, 4.4, 1.74, 6);
   }
-  if (sea || hereafter) {
+  if (!road && (sea || hereafter)) {
     for (let i = 0; i < 125; i++) {
       const x = roll() * 22 - 11,
         z = -4 - roll() * 15;
@@ -156,7 +157,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
   const slab = deck ? 0.34 : rural ? 0.91 : 0.72;
   for (let j = 0; j < 14; j++) {
     const z = 3 - j * slab;
-    if ((sea || hereafter || deck) && z < -2.5) break;
+    if (!road && (sea || hereafter || deck) && z < -2.5) break;
     for (let i = -7; i <= 7; i++) {
       const x = (i + (j % 2) * 0.5) * (deck ? 2.12 : 1.19);
       const c = deck ? clay[j % 4] : hereafter ? "#6a5975" : floor[Math.floor(roll() * 5)];
@@ -172,6 +173,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
       );
     }
   }
+  if (aegeanLandmarks(art, name, painting, vessel, sail, road)) return;
   if (!rural || hereafter || sea) {
     for (const a of [-1, 1]) {
       block(a * 4.24, 0.65, -2.32, 5.42, 0.31, 0.4, deck ? ink : "#ac735e", "#fbd8aa");
@@ -347,7 +349,12 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
     }
   }
   if (deck) {
-    sail(-2.79, 0.66, -1.85, 1.54, false);
+    if (name === "scylla") {
+      block(-1.72,.65,-2.18,.22,4.44,.22,ink,gold);
+      block(-1.72,3.83,-2.18,5.7,.25,.34,red,clay[1]);
+      for(let j=-5;j<=5;j++) block(-1.72+j*.5,3.79,-2.18,.055,.34,.38,gold);
+      for(const s of [-1,1]) block(4.24*s,.65,-2.12,5.42,.43,.13,blue,gold);
+    } else sail(-2.79, 0.66, -1.85, 1.54, false);
     for (let i = 0; i < 6; i++)
       stroke(
         [

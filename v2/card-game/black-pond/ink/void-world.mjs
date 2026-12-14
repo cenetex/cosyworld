@@ -88,6 +88,8 @@ function frontierLandmark(g, number, type) {
   const { drum, strip, glint } = masonry(g);
   const tens = Math.floor(number / 10), units = number % 10;
   const sides = [-1, 1];
+  const phase = number * 2.39996;
+  const bend = Math.sin(phase), slope = Math.cos(phase);
   const jade = "#50c9ab", violet = "#6a589e", pearl = "#b0daee";
   const thread = (path, tone, width) => stroke(along(32, path), tone, width);
   function hoop(path, radius, width, paint) {
@@ -125,10 +127,16 @@ function frontierLandmark(g, number, type) {
         stroke([shuttle(0, v * .32, 0), tip], gold, 2);
       }
     }
+    for (let j=0; j<4; j++) {
+      const point = (t,v) => [4.32*(t-.5),4.42+v-.18*j-
+        (.36+.24*slope)*Math.sin(Math.PI*t)*(.6+.45*Math.cos((2+tens%3)*tau*t+phase)), -5.56+.1*j];
+      strip(along(30,t=>point(t,0)),along(30,t=>point(t,-.172)),j%2 ? "#954648" : "#e18044");
+      thread(t=>point(t,-.17),sun,1.63);
+    }
     const count = 12 + units;
     for (let i = 0; i < count; i++) {
       const f = (i + .5) / count - .5;
-      const line = (t) => [f * (3.86 - .92 * Math.sin(Math.PI * t)), 4.46 - t * 3.34,
+      const line = (t) => [f * (3.86 - (1.23 + 1.04*bend) * Math.sin(Math.PI * t)) + .47*slope*Math.sin(tau*t), 4.46 - t * 3.34,
         -5.96 + (i % 2 ? .17 : -.17) * Math.sin(t * Math.PI)];
       strip(along(24, line), along(24, (t) => {
         const [x, y, z] = line(t);
@@ -148,15 +156,21 @@ function frontierLandmark(g, number, type) {
   function starMirrors() {
     const count = 2 + tens % 3;
     for (const s of sides) for (let i = 0; i < count; i++) {
-      const x = s * (1.49 + i * 1.32), y = 3.18 - .38 * i, z = -5.78 - i * 1.68;
+      const x = s * (1.49 + i * 1.32), y = 3.18 - .25 * i + .43*s*bend, z = -5.78 - i * 1.68;
+      const lean = (.32*slope + .22*s)*s;
       const yaw = s * (.46 + units * .038 - .11 * i);
       const mirror = (r, d, a) => {
-        const u = r * Math.cos(a);
+        const u = r * (Math.cos(a) + lean * Math.sin(a));
         return [x + u * Math.cos(yaw) - d * Math.sin(yaw),
           y + r * 1.42 * Math.sin(a), z + d * Math.cos(yaw) + u * Math.sin(yaw)];
       };
       const radius = 1.23 - i * .15;
       hoop(mirror, radius, .13, pearl);
+      for(let j=0;j<6;j++){
+        const a = tau*j/6 + phase;
+        triangle(mirror(radius, .01, a-.14), mirror(radius+.16+.12*slope,.08,a),
+          mirror(radius,.01,a+.14), j%2?gold:pearl,6);
+      }
       for (let j = 0; j < 24; j++)
         triangle(mirror(0, -.16, 0), mirror(radius - .12, -.16, j * tau / 24),
           mirror(radius - .12, -.16, (j + 1) * tau / 24),
@@ -193,7 +207,10 @@ function frontierLandmark(g, number, type) {
       }
     }
     for (let i = 0; i < 3; i++) {
-      hoop((r, depth, a) => ring(0, 3.28 + depth + i * .51, -7, r, a), 1.72 - i * .37, .18, violet);
+      const angle = phase + i * 1.15;
+      hoop((r, depth, a) => ring(.39*Math.sin(angle),
+        3.28 + depth + i*.51 + .34*r*Math.sin(a+angle), -7, r, a),
+        1.72 - i * (.27+.14*bend), .18, violet);
     }
     for (let i = 0; i < 12; i++) {
       const drop = (h) => ring(0, h, -7, 1.6, i * tau / 12);
@@ -207,8 +224,9 @@ function frontierLandmark(g, number, type) {
   function jadeStairs() {
     const steps = 10 + tens;
     for (const s of sides) {
-      const stair = (t) => [s * (3.32 * (1 - t) + .44 * Math.sin(tau * t)),
-        .64 + 3.18 * t, -4.84 - t * (3.37 + .29 * units)];
+      const stair = (t) => [s * (3.32 * (1-t) + (.68+.62*bend)*Math.sin(Math.PI*t))
+        + slope*Math.sin(tau*t), .64 + 3.18*t + s*.67*slope*Math.sin(Math.PI*t),
+        -4.84-t*(3.37+.29*units)];
       for (let i = 0; i <= steps; i++) {
         const [x, y, z] = stair(i / steps);
         if (s > 0 && i === steps) continue;
@@ -217,7 +235,7 @@ function frontierLandmark(g, number, type) {
         strip(edge, along(6, (t) => ring(x, y - .045, z, .837, tau * t)), ["#21515b", "#287c75", "#309582"]);
         stroke(edge, jade, 1.54);
       }
-      const cable = (t) => [s * 3.32 * (1 - t), 4.65 - 1.46 * Math.sin(t * Math.PI), stair(t)[2]];
+      const cable = (t) => [s * 3.32 * (1 - t), 4.65 - (1.05+.95*bend) * Math.sin(t * Math.PI), stair(t)[2]];
       const pier = (y, r) => along(6, (t) => ring(s * 3.32, y, -4.84, r, tau * t));
       strip(pier(.64, .29), pier(4.65, .096), [jade, "#34897e", ink]);
       drum(s * 3.32, 4.51, -4.84, .21, .15, gold, 8);

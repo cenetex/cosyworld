@@ -58,7 +58,7 @@ void main(){
   vec4 sampleColor=texture(castPaint,uv);
   vec3 c=sampleColor.rgb;
   bool actor=sampleColor.a>.6;
-  if(plane<z && plane<180.){
+  if(water.w>=0. && plane<z && plane<180.){
     c=reflection(uv,camera.xyz+rd*plane,plane);
     z=plane;
     actor=false;

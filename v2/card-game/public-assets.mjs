@@ -642,6 +642,8 @@ const files = [
   "shore-valley.mjs",
   "shore-terrain.mjs",
   "shore-scenes.mjs",
+  "realm-scenes.mjs", "realm-geometry.mjs", "realm-routes.mjs",
+  "black-pond/ink/aegean-landmarks.mjs",
   "shore-forest.mjs",
   "shore-thebes.mjs",
   "shore-materials.mjs",

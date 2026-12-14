@@ -72,3 +72,24 @@ describe("CosyWorld interior and urban sets", () => {
     );
   });
 });
+describe("Ruby High campus", () => {
+  it.each(places.filter((id) => id.startsWith("ruby-high-")))(
+    "keeps both approaches and the cast clear in %s",
+    (id) => {
+      const { vertices, lights } = draw(id);
+      expect(lights).toHaveLength(8);
+      for (let i = 0; i < vertices.length; i += 21) {
+        const overlaps = (axis, low, high) => {
+          const j = i + axis;
+          const a = vertices[j], b = vertices[j + 7], c = vertices[j + 14];
+          return Math.min(a, b, c) < high && Math.max(a, b, c) > low;
+        };
+        if (!overlaps(1, 0.66, 2.85)) continue;
+        const approach = overlaps(0, -5.4, 5.4) && overlaps(2, -0.9, 0.9);
+        const cast = overlaps(0, -1.65, 1.65) && overlaps(2, -1.6, 2.4);
+        if (approach || cast)
+          throw Error("Obstruction at " + vertices.subarray(i, i + 3));
+      }
+    },
+  );
+});
