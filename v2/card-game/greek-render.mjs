@@ -189,12 +189,15 @@ function createCast(stage, reduced) {
           detail: true,
         });
         const scale = 0.957 / Math.max(model.framing.height, 1.9);
+        // The hood trails left of the body. Leave room below the foot joint for toes and wheels.
+        const center = s.facing === "right" && recipe.details.includes("hood") ? 0.55 : 0.5;
+        const floor = 0.982;
         brush.begin(width, height);
         gl.uniform1f(u.time, s.time);
         gl.uniform1i(u.quality, 2);
         gl.uniform1f(u.dusk, s.night ? 0.83 : 0.18);
-        gl.uniform4f(u.view, scale, width / height, 0.5, 0.995);
-        gl.uniform4f(u.propView, scale, angle, 0.5, 0.995);
+        gl.uniform4f(u.view, scale, width / height, center, floor);
+        gl.uniform4f(u.propView, scale, angle, center, floor);
         gl.uniform1f(u.turn, angle);
         gl.uniform3fv(u.lamp, light);
         gl.uniform1f(u.lit, s.lamp && s.lit ? 1 : 0);
@@ -209,8 +212,8 @@ function createCast(stage, reduced) {
           height,
         );
         return [
-          0.5 + (light[0] * scale * height) / width,
-          0.995 -
+          center + (light[0] * scale * height) / width,
+          floor -
             (light[1] + (s.lamp ? 0.082 : 0.273) - 0.058 * light[2]) * scale,
         ];
       },
