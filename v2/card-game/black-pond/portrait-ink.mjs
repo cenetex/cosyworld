@@ -33,7 +33,6 @@ export const scalpInk = names.length + 1;
 
 export function portraitInk(positions, hair) {
   const bytes = new Uint8Array(positions.length);
-  // Skin has no UV motif. Store the nose tip and lower lip heights in its two free bytes.
   function height(index) {
     const i = 3 * index;
     const y = -0.099947 * (positions[i] * 100 + 7.90465)

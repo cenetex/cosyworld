@@ -7,7 +7,6 @@ function dot(axis, x, y, z) {
 }
 
 export function portraitView(skin, turn, [rx, ry, inverseDepth] = [0, -0.058, 0]) {
-  // Invert the stage turn, then measure the camera ray at the posed head, not the feet.
   const sin = Math.sin(turn), cos = Math.cos(turn);
   const head = (k) => {
     const i = 7 * 16 + k;

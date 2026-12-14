@@ -133,7 +133,6 @@ function createCast(stage, reduced) {
           walk: moving ? slot.time : null,
           motion: !reduced.matches,
           facing: actor.facing,
-          // A positive pitch lifts the chin. Leave seated actors looking up at the speaker.
           pitch: (slot.state.mood === "happy" ? 0.08 : slot.state.mood === "sad" ? -0.15 : 0)
             - (actor.id === "ada" ? 0 : 0.11),
           prop,
@@ -186,7 +185,6 @@ function createCast(stage, reduced) {
           detail: true,
         });
         const scale = 0.957 / Math.max(model.framing.height, 1.9);
-        // The hood trails left of the body. Leave room below the foot joint for toes and wheels.
         const center = s.facing === "right" && recipe.details.includes("hood") ? 0.55 : 0.5;
         const floor = 0.982;
         brush.begin(width, height);

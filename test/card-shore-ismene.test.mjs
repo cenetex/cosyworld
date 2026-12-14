@@ -121,6 +121,8 @@ it("refits only the painted face when the camera crosses a stationary actor", as
     return { hand, writes: uploads.slice() };
   };
   const first = face(.25);
+  const original = first.writes.filter(write => !write.offset);
+  expect(original).toHaveLength(2);
   expect(face(.25).writes).toHaveLength(0);
   const profile = face(-.25);
   expect(profile.hand).toEqual(first.hand);
@@ -130,7 +132,7 @@ it("refits only the painted face when the camera crosses a stationary actor", as
     expect(offset).toBe(0);
     expect(points).toHaveLength(4491 * 3);
     expect(points.every(Number.isFinite)).toBe(true);
-    expect(restored.writes[i].points.every((v, k) => v === first.writes[i].points[k])).toBe(true);
+    expect(restored.writes[i].points.every((v, k) => v === original[i].points[k])).toBe(true);
     expect(points.some((v, k) => Math.abs(v - restored.writes[i].points[k]) > .001)).toBe(true);
   }
   model.dispose();

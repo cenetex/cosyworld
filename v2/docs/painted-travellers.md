@@ -8,6 +8,8 @@ The seven visitors use authored face slots in `v2/scripts/travellers/recipes.jso
 
 Check Ash’s smile under the moustache, Cass’s profile behind the lenses and Iris’s nose shadow in both directions. The two spare skin bytes in `portrait-ink.mjs` encode the rest heights of the nose tip and lower lip over a ten-centimetre range. On Shore the camera ray is measured at the animated head. Moving the camera updates the expression mesh and normals without changing the grip.
 
+Run `CASES=framing node v2/scripts/smoke-greek-stage.mjs` to check both directions with and without the Lamp. The fixed view leaves space below the foot joint for toes and wheels and extra space to the left of a trailing hood. Positive pitch raises the chin. Sage looks up from the chair.
+
 ## Making a turn read
 
 The portrait in the rest mesh already has pitch and yaw relative to the Head bone. The axes in `face-view.mjs` match `v2/scripts/travellers/geometry.py`. We transform the viewing direction through the stage turn, projection shear and posed head. This works during a blink or a head turn even when the camera holds still.
