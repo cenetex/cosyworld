@@ -22,8 +22,7 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
   const open = painting.includes("staff-open"),
     lit = painting.includes("attic-lit");
   const indoor = cottage || attic;
-  const plank = (x, y, z, w, h, d) =>
-    block(x, y, z, w, h, d, board[Math.floor(5 * roll())], brass, edge, 1);
+  const plank = (x, y, z, w, h, d) => block(x, y, z, w, h, d, board[Math.floor(5 * roll())], brass, edge, 1);
   const bright = (x, y, z, w, h, d, c) => block(x, y, z, w, h, d, c, c, c, 4);
   const rearWall = station ? -4.26 : -3.14;
   function post(x, z) {
@@ -69,8 +68,101 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
       8,
     );
   }
+  function rib(a, b, radius, color, tag = 0) {
+    const [x, y, z] = a,
+      [u, v, w] = b;
+    const scale = radius / Math.hypot(u - x, v - y);
+    const dx = (v - y) * scale,
+      dy = (x - u) * scale;
+    quad([x - dx, y - dy, z], [x + dx, y + dy, z], [u + dx, v + dy, w], [u - dx, v - dy, w], color, tag);
+  }
+  function fan(x, y, z, w, h) {
+    const at = (t, r = 1, d = 0) => [
+      x + w * r * Math.cos(Math.PI * t),
+      y + h * r * Math.sin(Math.PI * t),
+      z + d,
+    ];
+    for (let i = 0; i < 36; i++) {
+      const a = i / 36,
+        b = (i + 1) / 36;
+      quad(at(a), at(b), at(b, 1.13), at(a, 1.13), edge);
+      quad(at(a), at(b), at(b, 1, -0.24), at(a, 1, -0.24), brass);
+      if (i % 4 === 0) rib(at(a, 0.07), at(a), 0.026, edge);
+    }
+    for (const r of [0.39, 1.07])
+      stroke(
+        arc(36, (t) => at(t, r, 0.01)),
+        gold,
+        2.1,
+      );
+    plank(x, y - 0.072, z, 2.16 * w, 0.114, 0.26);
+  }
+  function platformClock() {
+    const x = 0.71,
+      y = 3.57,
+      z = -3.21;
+    const tick = (a, r, d = 0) => [x + Math.sin(a) * r, y + Math.cos(a) * r, z + d];
+    fan(1.41, 4.16, -3.42, 1.91, 1.24);
+    block(x, 4, z - 0.09, 0.079, 0.42, 0.083, ink);
+    for (let i = 0; i < 60; i++) {
+      const a = (i * Math.PI) / 30,
+        b = ((i + 1) * Math.PI) / 30;
+      quad(tick(a, 0.48), tick(b, 0.48), tick(b, 0.48, -0.26), tick(a, 0.48, -0.26), bronze[i % 6]);
+      quad(tick(a, 0.48), tick(b, 0.48), tick(b, 0.412), tick(a, 0.412), edge);
+      triangle([x, y, z - 0.012], tick(a, 0.415, -0.012), tick(b, 0.415, -0.012), gold, 6);
+      if (i % 5 === 0) rib(tick(a, 0.326), tick(a, 0.397), 0.014, ink, 6);
+      else stroke([tick(a, 0.372), tick(a, 0.398)], edge, 1.28);
+    }
+    rib(tick(0, 0, 0.02), tick(-1.14, 0.213, 0.02), 0.021, ink, 6);
+    rib(tick(0, 0, 0.022), tick(0.34, 0.31, 0.022), 0.013, ink, 6);
+    stroke(
+      arc(48, (t) => tick(2 * Math.PI * t, 0.456, 0.01)),
+      brass,
+      2.4,
+    );
+  }
   function window(x, y, z, w, h) {
-    block(x, y, z, w, h, 0.11, "#456b80");
+    const dusk = night || attic;
+    const center = x * 1.36;
+    block(center, 0.1, -7.68, 8, 7, 0.19, dusk ? "#243963" : "#7cc6dc");
+    for (let j = 0; j < 3; j++) {
+      const depth = -6.84 + j * 0.85;
+      for (let i = 0; i < 15; i++) {
+        const px = center + (i - 7) * 0.48;
+        const top = 2.89 + roll() * 0.91 - 0.48 * j;
+        const tint = (dusk ? ["#635377", "#3e4761", "#183753"] : ["#e2c9a0", "#76a69e", "#456051"])[j];
+        triangle([px - 1.17, 0.34, depth], [px, top, depth], [px + 1.17, 0.34, depth], tint, 6);
+        if (j === 2) bright(px, 1.76 + roll() * 0.44, depth + 0.02, 0.062, 0.117, 0.013, gold);
+      }
+    }
+    for (const d of [-1, 1]) {
+      plank(x + d * w * 0.5, y, z - 0.19, 0.132, h, 0.99);
+      plank(x, y + (h * (d + 1)) / 2 - 0.036, z - 0.22, w, 0.155, 0.94);
+      for (let j = 0; j < 3; j++) {
+        const px = x + d * (w * 0.5 - 0.067 * j);
+        const fold = (t, s) => [
+          px + s + d * 0.183 * Math.sin(t * Math.PI),
+          y - 0.08 + t * (h + 0.24),
+          z + 0.34 + 0.08 * Math.cos(j * 2 + t * 4),
+        ];
+        for (let i = 0; i < 10; i++) {
+          const a = i / 10,
+            b = (i + 1) / 10;
+          quad(
+            fold(a, -0.057),
+            fold(a, 0.057),
+            fold(b, 0.057),
+            fold(b, -0.057),
+            cottage ? ["#c35a35", "#8b3936", "#da8548"][j] : steel[j],
+          );
+        }
+        stroke(
+          arc(20, (t) => fold(t, 0.05)),
+          j === 2 ? gold : ink,
+          1.71,
+        );
+      }
+    }
     for (let j = 0; j <= 4; j++) plank(x + w * (j / 4 - 0.5), y, z + 0.12, 0.082, h, 0.18);
     for (let j = 0; j < 4; j++) plank(x, y + (h * j) / 3, z + 0.13, w + 0.29, 0.092, 0.18);
     plank(x, y - 0.082, z + 0.32, w + 0.33, 0.137, 0.61);
@@ -87,8 +179,8 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
       );
     }
   }
-  for (let i = 0; i < 21; i++) {
-    const z = 2.82 - i * 0.38;
+  for (let i = 0; i < 24; i++) {
+    const z = 3.81 - i * 0.38;
     block(0, 0.47, z, 20, 0.18, 0.371, edge, belfry || rear ? steel[i % 3] : board[i % 5], ink);
     for (let j = 0; j < 19; j++) {
       const x = roll() * 10 - 5,
@@ -106,20 +198,38 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
   }
   if (indoor || station || rear) {
     const x = station ? -5.33 : 0;
-    for (let i = 0; i < 24; i++)
-      block(
-        x,
-        0.61 + i * 0.247,
-        rearWall,
-        station ? 9 : 23,
-        0.243,
-        0.28,
-        cottage ? ["#496773", "#456173", "#385368"][i % 3] : board[i % 5],
-        edge,
-        ink,
-        1,
-      );
-    for (let i = -3; i <= 3; i++) if (!station || i < 0) post(i * 2.55, rearWall + 0.29);
+    const jamb = attic ? [0.73, 2.37] : [-2.71, -0.57];
+    for (let i = 0; i < 24; i++) {
+      const y = 0.61 + i * 0.247;
+      const split = indoor && y > (attic ? 1.56 : 1.82) && y < (attic ? 3.56 : 3.81);
+      const spans = split
+        ? [
+            [-11, jamb[0]],
+            [jamb[1], 11],
+          ]
+        : [[x - (station ? 4.5 : 11), x + (station ? 4.5 : 11)]];
+      for (const [l, r] of spans)
+        block(
+          (l + r) * 0.5,
+          y,
+          rearWall,
+          r - l,
+          0.243,
+          0.28,
+          cottage ? ["#496773", "#456173", "#385368"][i % 3] : board[i % 5],
+          edge,
+          ink,
+          1,
+        );
+    }
+    if (indoor) {
+      for (const side of [-1, 1]) {
+        quad([0, 6.2, -3.26], [side * 4.9, 3.82, -3.26], [side * 4.9, 3.82, 2], [0, 6.2, 2], edge);
+        block(side * 4.76, 0.65, -0.42, 0.28, 3.25, 6.3, edge, edge, board[2]);
+      }
+    }
+    for (let i = -3; i <= 3; i++)
+      if ((!station || i < 0) && !(cottage && i === -1)) post(i * 2.55, rearWall + 0.29);
     for (let j = 0; j < 4; j++) {
       const z = rearWall + j * 1.43;
       if (station && j > 1) break;
@@ -132,6 +242,45 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
     }
   }
   if (station) {
+    platformClock();
+    for (const d of [-1, 1]) {
+      const x = 1.38 + d * 1.28;
+      for (let i = 0; i < 12; i++) {
+        const z = -5.8 - i * 1.45;
+        block(x, 0.36, z, 0.076, 0.42, 0.076, steel[1]);
+        if (i % 3 === 0) {
+          block(x + d * 0.39, 0.36, z, 0.11, 3.84, 0.11, ink);
+          block(x + d * 0.39, 3.72, z, 0.93, 0.088, 0.1, steel[0]);
+          stroke(
+            arc(16, (t) => [x + d * 0.53, 3.83 - 0.45 * Math.sin(Math.PI * t), z - 4.35 * t]),
+            ink,
+            2.05,
+          );
+          bright(x + d * 0.39, 3.48, z, 0.16, 0.24, 0.16, gold);
+        }
+      }
+    }
+    for (let i = 0; i < 11; i++) {
+      const x = -3.28 - 0.28 * i,
+        y = 0.65 + 0.297 * i;
+      plank(x, y, -2.98, 0.35, 0.17, 1.41);
+      block(x, y + 0.13, -2.32, 0.052, 1.07, 0.052, edge);
+    }
+    rib([-3.28, 1.84, -2.32], [-6.1, 4.83, -2.32], 0.062, edge);
+    for (let j = 0; j < 4; j++) plank(-2.86, 1.16 + j * 0.134, -2.17, 3.15, 0.115, 0.081);
+    for (const x of [-4, -1.72]) plank(x, 0.8, -2.21, 0.14, 0.91, 0.13);
+    for (let j = 0; j < 12; j++) {
+      const x = -3.38 + j * 0.246;
+      stroke(
+        [
+          [x, 1.08, -2.13],
+          [x, 1.096, -1.57],
+        ],
+        gold,
+        1.1,
+      );
+    }
+    for (let i = 0; i < 28; i++) block(1.41 + (i - 14) * 0.364, 0.652, -4.14, 0.281, 0.015, 0.077, brass);
     plank(-2.86, 0.91, -1.86, 3.17, 0.17, 0.77);
     for (const x of [-4, -1.72]) plank(x, 0.65, -1.86, 0.17, 0.37, 0.47);
     block(-2.45, 1.48, -3.74, 2.69, 2.25, 0.21, ink);
@@ -174,17 +323,58 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
     const x = 0.52;
     for (let j = 0; j < 4; j++)
       for (let i = -12; i < 12; i++)
-        block(
-          i * 0.66 + (j % 2) * 0.33,
-          0.65 + j * 0.31,
-          -2.91,
-          0.64,
-          0.295,
+        block(i * 0.66 + (j % 2) * 0.33, 0.65 + j * 0.31, -2.91, 0.64, 0.295, 0.27, steel[(i + 12 + j) % 4]);
+    for (const d of [-1, 1]) {
+      const a = x + d * 3.09;
+      block(a, 2.19, -2.82, 1.4, 1.29, 0.12, ink);
+      for (let j = -2; j <= 2; j++)
+        for (let i = 0; i < 4; i++)
+          bright(a + j * 0.244, 2.29 + i * 0.26, -2.73, 0.211, 0.229, 0.083, i === 3 ? "#ffcb67" : "#cd773c");
+      plank(a, 2.08, -2.61, 1.66, 0.143, 0.53);
+      fan(a, 3.48, -2.71, 0.75, 0.52);
+      for (let j = 0; j < 6; j++) {
+        const px = a + roll() * 1.38 - 0.69;
+        stone(
+          px,
+          0.66,
+          -2.23 + roll() * 0.74,
+          0.32,
+          0.27 + roll() * 0.42,
           0.27,
-          steel[(i + 12 + j) % 4],
+          ["#244737", "#5e772e", "#44704a"],
+          2,
         );
-    const door = open ? "#ffd275" : "#226480";
+      }
+    }
+    const door = open ? "#c57f41" : "#226480";
     block(x, 0.64, -2.54, 2.14, 1.99, 0.32, door, door, door, open ? 4 : 0);
+    if (open) {
+      quad(
+        [x - 1, 0.661, -2.37],
+        [x + 0.87, 0.661, -2.37],
+        [x + 0.18, 0.661, 0.8],
+        [x - 2.29, 0.661, 0.8],
+        "#f3ad55",
+        6,
+      );
+      for (let i = 0; i < 4; i++) {
+        const a = -1 + i * 0.16;
+        quad(
+          [x + a, 0.65, -2.31 + i * 0.19],
+          [x + a + 0.16, 0.65, -2.12 + i * 0.19],
+          [x + a + 0.16, 2.66, -2.12 + i * 0.19],
+          [x + a, 2.66, -2.31 + i * 0.19],
+          steel[0],
+        );
+      }
+      block(x - 0.42, 1.48, -1.56, 0.118, 0.131, 0.15, brass, gold);
+    } else {
+      for (const d of [-1, 1]) {
+        block(x + d * 0.88, 0.84, -2.342, 0.069, 1.52, 0.047, steel[0]);
+        for (const y of [1.04, 1.85]) block(x + d * 0.86, y, -2.316, 0.38, 0.078, 0.064, brass);
+      }
+      block(x + 0.67, 1.56, -2.292, 0.129, 0.136, 0.152, brass, gold);
+    }
     const rim = (t, r) => [x + Math.cos(Math.PI * t) * r, 2.63 + Math.sin(Math.PI * t) * r, -2.38];
     for (let j = 0; j < 24; j++) {
       triangle([x, 2.62, -2.38], rim(j / 24, 1.07), rim((j + 1) / 24, 1.07), door, open ? 4 : 0);
@@ -224,6 +414,50 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
   if (attic) {
     g.model(lookingGlass(), [-5.23, 0.41, -1.86], 1.08);
     window(1.55, 1.62, -2.69, 1.65, 1.94);
+    for (const d of [-1, 1]) {
+      for (let j = 0; j < 4; j++) {
+        const a = d * (2.18 + 0.23 * j);
+        const t = 2.37 + 0.32 * Math.sin(j);
+        plank(a, 0.65, -2.42, 0.174, t - 0.65, 0.22);
+        rib([a, t, -2.42], [a + d * 0.39, t + 0.68, -2.44], 0.1, edge);
+      }
+    }
+    for (let k = 0; k < 4; k++) {
+      const a = 2.54 + k * 0.43;
+      turn(
+        a,
+        0.65,
+        -1.62,
+        [
+          [0, 0.288],
+          [0.13, 0.3],
+          [0.24, 0.32, ink],
+          [1.03, 0.29],
+          [1.12, 0.31, ink],
+          [1.16, 0.02],
+        ],
+        board,
+        12,
+      );
+    }
+    for (let i = 0; i < 7; i++) {
+      const a = -3.48 + 0.21 * i;
+      plank(a, 0.65, -0.49, 0.11, 0.72, 0.115);
+      block(a, 1.42, -0.49, 0.14, 0.13, 0.14, brass);
+    }
+    plank(-2.85, 1.35, -0.49, 1.51, 0.096, 0.14);
+    if (lit) {
+      lantern(-2.19, 2.52, -1.91);
+      for (let j = 0; j < 6; j++) {
+        const width = 1.35 - 0.137 * j;
+        const at = (t) => [
+          -2.22 + width * Math.cos(t * 2 * Math.PI),
+          0.66 + 0.001 * j,
+          -0.49 + width * 0.69 * Math.sin(t * 2 * Math.PI),
+        ];
+        stroke(arc(40, at), brass, 1.21);
+      }
+    }
     if (painting.includes("doused")) {
       for (let i = 0; i < 14; i++)
         stroke(
@@ -242,8 +476,18 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
       for (const d of [-0.28, 0.28]) block(x + d, 0.65, -1.33, 0.073, h + 0.02, 0.91, ink, brass);
     }
     if (painting.includes("cottage")) {
-      bright(1.5, 1.76, -2.53, 0.79, 0.43, 0.06, "#ffc772");
-      triangle([0.91, 2.21, -2.49], [1.5, 2.71, -2.49], [2.1, 2.21, -2.49], "#963d29");
+      block(1.91, 1.25, -4.42, 1.33, 1.15, 1.11, steel[1]);
+      triangle([1.14, 2.39, -3.82], [1.91, 2.99, -3.82], [2.68, 2.39, -3.82], edge);
+      for (const d of [-1, 1]) {
+        quad(
+          [1.91, 3.04, -3.71],
+          [1.91, 3.04, -5],
+          [1.91 + d * 0.82, 2.32, -5],
+          [1.91 + d * 0.82, 2.32, -3.71],
+          "#963d29",
+        );
+        bright(1.91 + d * 0.37, 1.84, -3.842, 0.27, 0.39, 0.064, gold);
+      }
     }
     for (let i = 0; i < 104; i++) {
       const x = roll() * 7 - 3.5,
@@ -261,6 +505,53 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
   }
   if (cottage) {
     window(-1.64, 1.96, -2.68, 2.15, 1.85);
+    for (let j = 0; j < 12; j++) {
+      const w = 1.71 - 0.35 * Math.min(j / 4, 1);
+      for (let i = 0; i < 4; i++) {
+        const l = 1.54 + (i - 1.5) * w * 0.25;
+        block(
+          l,
+          2.81 + j * 0.206,
+          -2.55,
+          w * 0.25 - 0.011,
+          0.199,
+          0.83,
+          ["#ab684c", "#844435", "#b77552"][(i + j) % 3],
+          brass,
+          edge,
+        );
+      }
+    }
+    for (const d of [-1, 1]) {
+      for (let j = 0; j < 7; j++)
+        block(1.54 + d * 0.97, 0.65 + j * 0.278, -1.98, 0.38, 0.258, 0.24, board[j % 5], brass);
+      turn(
+        1.54 + d * 0.9,
+        2.81,
+        -1.96,
+        [
+          [0, 0.087],
+          [0.18, 0.123, brass],
+          [0.22, 0.07, edge],
+          [0.56, 0.06, gold],
+        ],
+        [],
+        10,
+      );
+      bright(1.54 + d * 0.9, 3.37, -1.96, 0.051, 0.126, 0.048, gold);
+    }
+    for (let j = 0; j < 6; j++) {
+      const x = 1.05 + 0.18 * j;
+      block(x, 0.68, -1.73, 0.12, 0.16, 0.49, edge);
+      stroke(
+        [
+          [x, 0.7, -1.47],
+          [x, 0.82, -1.47],
+        ],
+        brass,
+        1.6,
+      );
+    }
     block(1.54, 0.65, -2.47, 2.3, 2, 0.89, edge);
     block(1.54, 0.66, -1.98, 1.6, 1.64, 0.12, ink);
     for (let j = 0; j < 6; j++) {
@@ -320,19 +611,38 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
     );
     for (let j = 0; j < 7; j++)
       stone(0.16 + 0.53 * (roll() - 0.5), 1.06, -0.98 + roll() * 0.2, 0.23, 0.23, 0.22, steel);
+    for (let j = 0; j < 6; j++) {
+      const x = -0.04 + j * 0.063;
+      quad(
+        [x, 1.29, -1.15],
+        [x + 0.063, 1.29, -1.15],
+        [x + 0.063, 1.23, -0.56],
+        [x, 1.23, -0.56],
+        j % 2 ? "#a32939" : "#d74439",
+      );
+      quad(
+        [x, 1.23, -0.56],
+        [x + 0.063, 1.23, -0.56],
+        [x + 0.063, 0.82, -0.49],
+        [x, 0.82, -0.49],
+        j % 2 ? "#a32939" : "#d74439",
+      );
+      stroke(
+        [
+          [x, 0.87, -0.48],
+          [x, 0.76, -0.46],
+        ],
+        gold,
+        2,
+      );
+    }
     lantern(-0.26, 3.11, -1.71);
   }
   if (glass || belfry) {
     for (let i = -6; i <= 6; i++) {
       const x = i * 1.61;
       block(x, 0.64, -3.27, 0.12, 5.4, 0.12, steel[0], brass, ink);
-      quad(
-        [x, 3.7, -3.24],
-        [x + 0.08, 3.7, -3.24],
-        [x * 0.86 + 0.08, 5.8, -0.34],
-        [x * 0.86, 5.8, -0.34],
-        ink,
-      );
+      quad([x, 3.7, -3.24], [x + 0.08, 3.7, -3.24], [x * 0.86 + 0.08, 5.8, -0.34], [x * 0.86, 5.8, -0.34], ink);
       for (const y of [1.1, 3.73, 4.18]) block(x, y, -3.27, 1.64, 0.081, 0.14, steel[1], brass);
       for (let j = 0; j < 3; j++) {
         const a = x + roll(),
@@ -348,7 +658,59 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
         );
       }
     }
+    for (let i = -4; i < 4; i++) {
+      const x = i * 1.61 + 0.805;
+      fan(x, 3.73, -3.11, 0.783, glass ? 0.59 : 1.16);
+      if (!glass) {
+        for (const d of [-1, 1]) block(x + d * 0.756, 0.65, -3.09, 0.132, 3.19, 0.28, steel[0], brass, ink);
+        stroke(
+          arc(32, (t) => [x + 0.8 * (2 * t - 1), 1.32 - 0.32 * Math.sin(t * Math.PI), -2.99]),
+          brass,
+          3.23,
+        );
+      }
+    }
     if (glass) {
+      for (const s of [-1, 1]) {
+        for (let i = 0; i < 3; i++) {
+          const x = s * (2.34 + i * 0.67),
+            y = 2.65 + i * 0.24,
+            z = -1.67;
+          turn(
+            x,
+            y,
+            z,
+            [
+              [0, 0.17],
+              [0.31, 0.29, board[0]],
+              [0.39, 0.31, brass],
+              [0.41, 0.04, edge],
+            ],
+            [],
+            9,
+          );
+          for (let j = 0; j < 10; j++) {
+            const a = 2.4 * j,
+              t = x + 0.51 * Math.sin(a);
+            triangle(
+              [x, y + 0.42, z],
+              [x + 0.29 * Math.sin(a), y + 0.73, z + 0.16],
+              [t, y + 0.29 + roll() * 0.39, z + 0.48 * Math.cos(a)],
+              ["#6a933b", "#356451", "#46704b"][j % 3],
+              2,
+            );
+          }
+          for (const side of [-1, 1])
+            stroke(
+              [
+                [x + 0.23 * side, y + 0.31, z],
+                [x, 4.56, z],
+              ],
+              edge,
+              2.6,
+            );
+        }
+      }
       for (let j = 0; j < 8; j++) tree(2.19 * j - 9, 0.4, -7.56, 1.39);
       tree(-1.22, 0.71, -2.04, 1.2);
       for (let j = 0; j < 9; j++)
@@ -386,9 +748,9 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
         const x = roll() * 15 - 7.5,
           y = 1 + roll() * 4.32,
           z = -4 - roll() * 3;
-        const k = i % 6 ? "#142e49" : "#eb9c48";
-        stone(x, y, z, 0.29, 0.2, 0.12, [k, k, k]);
-        triangle([x - 0.123, y + 0.11, z], [x - 0.41, y + 0.23, z], [x - 0.41, y - 0.018, z], k);
+        const k = i % 4 ? "#0e1731" : "#ef9f48";
+        stone(x, y, z, 0.29, 0.2, 0.12, [k, k, k], 6);
+        triangle([x - 0.123, y + 0.11, z], [x - 0.41, y + 0.23, z], [x - 0.41, y - 0.018, z], k, 6);
         stroke(
           [
             [x + 0.069, y + 0.13, z + 0.11],
