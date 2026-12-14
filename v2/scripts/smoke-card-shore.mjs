@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { checkTerrainBatches } from "./smoke-shore-batches.mjs";
 import { measureCast } from "./shore-pixels.mjs";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
@@ -104,6 +105,7 @@ try {
         ? ["--use-angle=metal", "--enable-gpu"]
         : ["--enable-unsafe-swiftshader"],
   });
+  await checkTerrainBatches(browser, url);
   const page = await scene();
   let loads = 0;
   page.on("request", (req) => {

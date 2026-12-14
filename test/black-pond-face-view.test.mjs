@@ -149,3 +149,46 @@ it("smooths a raised bow lip without reversing the middle of the smile", () => {
   expect(normals.every(Number.isFinite)).toBe(true);
   model.dispose();
 });
+
+it.each(humanAvatarIds)(
+  "exposes %s's iris colour while keeping both pupils centred during gaze",
+  (id) => {
+    const { model, pose } = rig(id);
+    for (const gaze of [-0.45, 0, 0.45]) {
+      const [rest, normals] = pose(-0.55, { anime: false, eye: gaze });
+      const [ink, adjusted] = pose(-0.55, { eye: gaze });
+      for (const [start, end, stop] of [
+        [2917, 3029, 3106],
+        [3517, 3629, 3709],
+      ]) {
+        const ratio = (points) =>
+          span(points, end, stop, across) / span(points, start, end, across);
+        expect(ratio(ink) / ratio(rest)).toBeCloseTo(0.81, 1);
+        const centre = (a, b) => {
+          const values = Array.from({ length: b - a }, (_, i) =>
+            local(ink, a + i, across),
+          );
+          return (Math.min(...values) + Math.max(...values)) / 2;
+        };
+        expect(Math.abs(centre(start, end) - centre(end, stop))).toBeLessThan(
+          0.002,
+        );
+        expect(distance(normals, adjusted, [start, stop])).toBe(0);
+      }
+    }
+    model.dispose();
+  },
+);
+
+it("models the cheekbone and eye socket without changing the rear of the skull", () => {
+  const { model, pose } = rig("vale");
+  const [base, normals] = pose(0, { anime: false });
+  const shaped = base.slice();
+  shapePortrait(shaped, normals, { yaw: 0, pitch: 0 });
+  const forward = [0.51376706, 0.13947167, 0.84651702];
+  const depth = (i) => local(shaped, i, forward) - local(base, i, forward);
+  expect(depth(2845)).toBeLessThan(-0.0015);
+  expect(depth(528)).toBeGreaterThan(0.0015);
+  expect(depth(624)).toBe(0);
+  model.dispose();
+});

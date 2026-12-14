@@ -109,6 +109,32 @@ The current runtime draws one bounded region at a time and uses a single
 water level. It does not stream an unlimited world or simulate water flow.
 A generator revision can change old scenery because saves only carry a seed.
 
+## Travel meshes and lighting
+
+Each material has one vertex buffer and one index buffer. The builders emit six
+vertices per quad in the order 0, 1, 2, 0, 2, 3. The upload keeps four corners
+and drops triangles with coincident points unless their UVs can separate them
+in the wind. Keep the six-vertex format for the CPU surface queries and the
+fixed Pond set.
+
+The first corner assigns each quad to a five-metre cell. All four corners
+extend its bounds, even on a wall that crosses several cells. The camera and
+water reflection test those bounds separately. A little extra space covers
+the movement of leaves and reeds. The renderer groups adjacent visible cells
+and small gaps into runs to limit draw calls.
+
+A depth pass draws the landscape from the sun once per terrain upload.
+The light direction and projection in `shore.c` and `surface.frag` must agree.
+Transparent cards, the distant skyline and swaying reeds stay out of that map.
+Local lights occupy consecutive slots from the first light onward. The first
+zero intensity ends the list. The clock at Empty Station uses the stage hour
+without rebuilding the roof or tracks.
+
+Seeded roofs and garden boxes give each village a distinct silhouette.
+Window frames and leaded glass sit on the wall as shallow panels. The upper
+city behind the Theban gate moves against the painted hills as the camera
+moves. The stair, crossing and courtyard heights stay on their original grades.
+
 ## Check a region
 
 Run `npm run play:shore` for the [pond](http://127.0.0.1:4186/shore.html)

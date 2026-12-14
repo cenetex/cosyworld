@@ -36,7 +36,7 @@ const shades = [1, 0.83, 0.91, 0.74, 1.08, 0.58];
 const triangles = [0, 1, 2, 0, 2, 3];
 
 export function buildTerrain(build, state = {}) {
-  const batches = new Map();
+  const batches = new Map(), palette = new Map();
   function quad(
     material,
     points,
@@ -51,36 +51,43 @@ export function buildTerrain(build, state = {}) {
     }
     const solid = material.startsWith("#");
     const key = solid ? "" : material;
-    const color = solid ? rgb(material) : white;
+    if (solid && !palette.has(material)) palette.set(material, rgb(material));
+    const color = solid ? palette.get(material) : white;
     const tint = state.tint ?? white;
-    if (!batches.has(key)) batches.set(key, []);
-    const data = batches.get(key);
-    const [u, v, s, t] = rect;
-    const coords = Array.isArray(u)
-      ? rect
-      : [
-          [u, v],
-          [s, v],
-          [s, t],
-          [u, t],
-        ];
+    let batch = batches.get(key);
+    if (!batch) {
+      batch = { data: new Float32Array(54 * 64), used: 0 };
+      batches.set(key, batch);
+    }
+    let { data, used } = batch;
+    if (used === data.length) {
+      data = new Float32Array(data.length * 2);
+      data.set(batch.data);
+      batch.data = data;
+    }
+    const cornersUV = Array.isArray(rect[0]);
     for (const i of triangles) {
       const k = Array.isArray(brightness) ? brightness[i] : brightness;
       const dye = pigments?.[i] ?? white;
-      data.push(
-        ...points[i],
-        ...coords[i],
-        color[0] * k * dye[0] * tint[0],
-        color[1] * k * dye[1] * tint[1],
-        color[2] * k * dye[2] * tint[2],
-        effect,
-      );
+      const point = points[i];
+      data[used++] = point[0];
+      data[used++] = point[1];
+      data[used++] = point[2];
+      data[used++] = cornersUV ? rect[i][0] : rect[i === 1 || i === 2 ? 2 : 0];
+      data[used++] = cornersUV ? rect[i][1] : rect[i < 2 ? 1 : 3];
+      data[used++] = color[0] * k * dye[0] * tint[0];
+      data[used++] = color[1] * k * dye[1] * tint[1];
+      data[used++] = color[2] * k * dye[2] * tint[2];
+      data[used++] = effect;
     }
+    batch.used = used;
   }
   function prism(material, p, x, y, z, uv, light) {
-    const verts = corners.map(([i, j, k]) =>
-      add(add(add(p, scale(x, i)), scale(y, j)), scale(z, k)),
-    );
+    const verts = corners.map(([i, j, k]) => [
+      p[0] + i * x[0] + j * y[0] + k * z[0],
+      p[1] + i * x[1] + j * y[1] + k * z[1],
+      p[2] + i * x[2] + j * y[2] + k * z[2],
+    ]);
     faces.forEach((face, index) =>
       quad(
         material,
@@ -184,10 +191,10 @@ export function buildTerrain(build, state = {}) {
     }
   }
   build({ quad, box, beam, cylinder, grid, rock }, state);
-  return Array.from(batches, ([material, data]) => {
-    const vertices = new Float32Array(data);
-    if (vertices.length % 54 || !vertices.every(Number.isFinite))
-      throw Error("Invalid terrain batch " + material);
+  return Array.from(batches, ([material, { data, used }]) => {
+    const vertices = data.subarray(0, used);
+    for (let i = 0; i < used; i++)
+      if (!Number.isFinite(vertices[i])) throw Error("Invalid terrain batch " + material);
     return { material, vertices };
   });
 }
