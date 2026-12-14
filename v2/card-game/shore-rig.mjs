@@ -245,7 +245,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         }
       });
     }
-    if (fibers) sculptDrapery({
+    const embroidery = fibers && sculptDrapery({
       positions, normals: floats(a.NORMAL), colors: floats(a.COLOR_0), fibers, appearance,
       indices: new Uint16Array(buffer, offset(accessors[part.indices]), accessors[part.indices].count),
     });
@@ -256,7 +256,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         gl.enableVertexAttribArray(slot);
         gl.vertexAttribPointer(slot, size, type, normalized, 0, 0);
       };
-      bind(6, positions, 3, gl.FLOAT);
+      bind(6, embroidery ?? positions, 3, gl.FLOAT);
       bind(7, portraitInk(positions, appearance?.hair), 3, gl.UNSIGNED_BYTE);
       bind(8, fibers, 4, gl.BYTE, true);
     }

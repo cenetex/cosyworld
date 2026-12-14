@@ -68,7 +68,7 @@ export function valeModel(gl, buffer, inspect) {
     }
     return false;
   }
-  if (face.attributes._FIBER !== undefined) sculptDrapery({
+  const embroidery = face.attributes._FIBER !== undefined && sculptDrapery({
     positions: floats(face.attributes.POSITION, 3),
     normals: floats(face.attributes.NORMAL, 3),
     colors: floats(face.attributes.COLOR_0, 3),
@@ -198,6 +198,8 @@ export function valeModel(gl, buffer, inspect) {
     new Uint8Array(buffer, 28 + length, vertexBytes),
     gl.STATIC_DRAW,
   );
+  if (embroidery)
+    gl.bufferSubData(gl.ARRAY_BUFFER, offset(face.attributes.POSITION) - 28 - length, embroidery);
   const ink = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, ink);
   gl.bufferData(

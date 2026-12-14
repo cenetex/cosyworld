@@ -1,6 +1,6 @@
 import { panels } from "./ink/fiber-paths.mjs";
 
-const prepared = new WeakSet();
+const prepared = new WeakMap();
 const { sin, cos, PI } = Math;
 const clamp = x => Math.max(0, Math.min(1, x));
 
@@ -61,15 +61,96 @@ function tunic(mesh, panel) {
   surface(mesh, panel, true);
 }
 
+function mantle(mesh, panel) {
+  const { positions: p, colors } = mesh;
+  const { start, stride: w, rings, size } = panel;
+  for (let i = 0; i < size; i++) {
+    const k = (start + i) * 3;
+    const u = (i % w) / (w - 1);
+    const row = Math.floor(i / w), v = row / (rings - 1);
+    const drape = sin(PI * u);
+    let fold;
+    if (w === 37) {
+      const loose = clamp((1.43 - p[k+1]) / (mesh.appearance.cut === "chlamys" ? .58 : 1.07));
+      fold = sin(33*u + 2.7*loose + sin(11*u));
+      p[k] += (.047 - .094*u) * loose ** 2 + .038 * sin(5.4*loose) * loose;
+      p[k+1] += .026 * loose ** 2 * (sin(17*u) - .52*fold);
+      p[k+2] -= .029 * loose * (.46 + fold);
+    } else if (w === 25) {
+      fold = cos(4*PI*v + 2.6*u + 1.5*drape);
+      p[k+1] -= drape * (.025 - .015*v + .005*fold);
+      p[k+2] += .012 * drape * (.9 + fold);
+    } else {
+      fold = cos(32*u - 16 + 2*v + .74*sin(PI*v));
+      p[k] += .012 * drape * sin(5*v);
+      p[k+1] += (.005 * fold - .014*drape) * (1-v);
+      p[k+2] += .008 * (1-v) * (.75 + fold);
+    }
+    if (row > (w === 37 ? 3 : 1)) shade(colors, k, fold);
+  }
+  surface(mesh, panel, false);
+}
+
+function tails(x, y, z) {
+  const loose = clamp((.94-y)/.525) ** 1.65 * clamp((.188-z)/.095);
+  const a = Math.atan2(x+.014, z);
+  const phase = 12*a + 1.2*sin(7*y+.7) + .84*sin(3*a);
+  const trough = cos(phase) - .22*cos(2*phase);
+  const relief = .027 * loose * (trough + .36);
+  return [
+    x + sin(a)*relief + .026*loose*sin(9*y),
+    y + .03 * loose ** 2 * (sin(5*a)-.62*trough),
+    z + cos(a)*relief - .011*loose,
+    trough * Math.sqrt(loose),
+  ];
+}
+
+function coat({ positions: p, normals: n, colors }, { start, size }) {
+  for (let i = start; i < start + size; i++) {
+    const k = i*3;
+    const x = p[k], y = p[k+1], z = p[k+2];
+    if (y >= .94 || z >= .188) continue;
+    const [a,b,c,fold] = tails(x,y,z);
+    const nx = n[k], ny = n[k+1], nz = n[k+2];
+    const tx = Math.abs(nx) > .8 ? -ny : 0;
+    const ty = Math.abs(nx) > .8 ? nx : -nz;
+    const tz = Math.abs(nx) > .8 ? 0 : ny;
+    const d = .0001;
+    const [ax,ay,az] = tails(x+d*tx,y+d*ty,z+d*tz);
+    const [bx,by,bz] = tails(x+d*(ny*tz-nz*ty),y+d*(nz*tx-nx*tz),z+d*(nx*ty-ny*tx));
+    const u = (ay-b)*(bz-c) - (az-c)*(by-b);
+    const v = (az-c)*(bx-a) - (ax-a)*(bz-c);
+    const w = (ax-a)*(by-b) - (ay-b)*(bx-a);
+    const length = Math.hypot(u,v,w);
+    if (length > 1e-11) {
+      n[k] = u/length;
+      n[k+1] = v/length;
+      n[k+2] = w/length;
+    }
+    p[k] = a;
+    p[k+1] = b;
+    p[k+2] = c;
+    shade(colors, k, fold);
+  }
+}
+
 export function sculptDrapery(mesh) {
   const { positions, fibers, appearance } = mesh;
-  if (!fibers || prepared.has(positions.buffer)) return;
-  prepared.add(positions.buffer);
+  if (!fibers || prepared.has(positions.buffer)) return prepared.get(positions.buffer);
+  let embroidery;
   for (const panel of panels(mesh)) {
     if (panel.material >= 0) continue;
     const { stride, rings } = panel;
-    if (appearance?.greek &&
-        ((stride === 64 && [9, 11, 13].includes(rings)) || (stride === 48 && rings === 17)))
-      tunic(mesh, panel);
+    if (appearance?.greek) {
+      if ((stride === 64 && [9, 11, 13].includes(rings)) || (stride === 48 && rings === 17))
+        tunic(mesh, panel);
+      else if ((stride === 37 && rings === 11) || (stride === 25 && rings === 19) ||
+               (stride === 35 && rings === 14)) mantle(mesh, panel);
+    } else if (!rings && panel.size > 1000 && fibers[panel.start * 4 + 2] === 127) {
+      embroidery ??= positions.slice();
+      coat(mesh, panel);
+    }
   }
+  prepared.set(positions.buffer, embroidery);
+  return embroidery;
 }
