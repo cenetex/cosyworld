@@ -8,38 +8,42 @@ const gold = 0xeab260;
 const bronze = 0x996238;
 
 // The Repose clip points the crown 67° left of -Z. Align the bier with X.
-const repose = { clip: "Repose", yaw: 157 * Math.PI / 180, at: [0, .012, 0] };
-const witness = { at: [1.39, 0, -.94], yaw: -.92, clip: "Ground Idle" };
+const repose = { clip: "Repose", yaw: 157 * Math.PI / 180, at: [0, .009, 0],
+  joints: {
+    Head: [8, -36, 3], "Thigh.L": [-7, 0, 2], "Shin.L": [17, 0, 0],
+    "Thigh.R": [0, 0, -3], "Shin.R": [8, 0, 0],
+  } };
+const witness = { at: [1.88, 0, -1.27], yaw: -1.12, clip: "Ground Idle" };
 
 function vigil(stage, t) {
-  stage.shadow(1.39, -.94, .38, .24);
+  stage.shadow(1.88, -1.27, .38, .24);
   stage.actor("vale", {
     ...witness,
     seconds: 3 * t,
-    joints: { Head: [22 + 6 * Math.sin(t * Math.PI), -11, 4], Chest: [6, -5, 0] },
-    face: [-.1, -.1, .83, 0, .3, .38, .24, .2, .2],
+    joints: { Head: [28 + 4 * Math.sin(t * Math.PI), -14, 4], Neck: [19, -9, 2], Chest: [9, -5, 0] },
+    face: [-.5, -.5, .86, 0, .46, .42, .35, .61, .61],
   });
 }
 
 function camera(stage, step, t) {
   const shot = (a, b, focus, fov, p = t) => stage.camera(between(a, b, p), focus, fov);
   if (step === "body")
-    return shot([-2.15, 1.68, 3.7], [-.51, 1.08, 3.08], [.06, .68, -.24], 37, ease(0, 1, t));
+    return shot([-1.39, 1.49, 3.69], [-.06, 1.07, 3.21], [.14, .66, -.24], 37, ease(0, 1, t));
   if (step === "oil") {
     if (t < .31) return shot([.91, 1.25, 2.64], [.44, .93, 2.05], [-.24, .79, -.24], 34, t / .31);
-    if (t < .78) return shot([-.99, .74, 1.37], [-.21, .64, 1.27], [-.38, .59, -.17], 39, (t - .31) / .47);
-    return shot([-1.49, 1.38, 2.12], [-1.29, 1.21, 2.2], [-.02, .57, -.15], 36, ease(.78, 1, t));
+    if (t < .78) return shot([-.61, .91, 1.66], [.08, .71, 1.57], [-.41, .542, -.12], 40, (t - .31) / .47);
+    return shot([.48, 1.45, 1.67], [.26, 1.34, 1.83], [-.46, .5, -.12], 36, ease(.78, 1, t));
   }
   if (step === "cloth") {
-    if (t < .68) return shot([1.78, 1.44, 1.18], [.09, 1.78, 1.77], [-.08, .53, -.1], 38, t / .68);
-    return shot([-.41, .62, 1.99], [-.74, .75, 2.28], [-.06, .54, -.12], 35, ease(.68, 1, t));
+    if (t < .68) return shot([1.59, 1.58, 1.53], [.46, 1.66, 2.02], [-.08, .47, -.12], 40, t / .68);
+    return shot([.79, .91, 2.46], [.84, 1.16, 2.76], [-.03, .493, -.12], 35, ease(.68, 1, t));
   }
-  if (t < .59) return shot([-1.93, 1.71, 1.48], [-.92, 1.39, 1.98], [-.11, .7, -.18], 41, t / .59);
-  return shot([.96, .87, 2.14], [1.56, 1.46, 3.87], [.07, .6, -.15], 33, ease(.59, 1, t));
+  if (t < .59) return shot([1.66, 1.62, 2.29], [.93, 1.42, 2.21], [-.11, .68, -.18], 42, t / .59);
+  return shot([.37, 1.17, 2.44], [-1.06, 1.49, 3.81], [.07, .65, -.15], 33, ease(.59, 1, t));
 }
 
 function mourner(stage, t, kneel, lean, left, right, eyes) {
-  const blink = Math.max(eyes, 1 - ease(.01, .056, Math.abs(t - .22)));
+  const blink = Math.max(.39, .65 * (1 - kneel), eyes, 1 - ease(.01, .056, Math.abs(t - .22)));
   const knee = Math.sqrt(kneel);
   stage.shadow(-.21, -.67, .39, .29 + .24 * kneel);
   return stage.actor("greek-antigone", {
@@ -49,10 +53,10 @@ function mourner(stage, t, kneel, lean, left, right, eyes) {
       "Thigh.L": [-48 * knee, 0, 0], "Shin.L": [132 * knee, 0, 0],
       "Thigh.R": [-53 * knee, 0, 0], "Shin.R": [136 * knee, 0, 0],
       Spine: [lean * .54, 0, 0], Chest: [lean * .46, -3, 0],
-      Neck: [5, -6, 0], Head: [19 - .33 * lean + 8 * eyes, -12, -3 - 4 * eyes],
+      Neck: [13, -10, 0], Head: [30 - .69 * lean + 6 * eyes, -15 - 3 * kneel, -3 - 4 * eyes],
     },
     reach: { target: left, weight: 1, receive: { target: right, weight: 1 } },
-    face: [-.35, -.31, .84, 0, .61, .7, .3, blink, blink],
+    face: [-.54, -.49, .84, 0, .61, .7, .3, blink, blink],
   });
 }
 
@@ -65,7 +69,10 @@ function bier(mesh) {
       mesh.tri([x - .016, .022, z], [x + .016, .022, z], [x, .022, z - .022 * Math.sign(z)], bronze);
     }
   }
-  mesh.ball([-.739, .04, .076], [.224, .049, .186], 0x932d2d);
+  for (const [x, z, w, d] of [[0, .07, .76, .281], [.784, .172, .148, .082], [.784, -.22, .149, .086]]) {
+    mesh.ball([x, .019, z], [w, .009, d], 0x321526, 14, 4);
+  }
+  mesh.ball([-.739, .026, .076], [.184, .022, .137], 0x932d2d);
 }
 
 // The lekythos follows the animated grip, including when the IK is at full extension.
@@ -93,9 +100,9 @@ function oil(mesh, grip, turn, flow) {
   mesh.rod(point(.02, .057), point(-.057, .043), .008, .009, bronze);
   if (flow <= 0) return;
   const [x, y, z] = point(.062, -.024);
-  const stream = v => [x - .06 * v, y - (y - .313) * v * v, z + .07 * v];
+  const stream = v => [x - .06 * v, y - (y - .287) * v * v, z + .07 * v];
   for (let i = 0; i < 8; i++)
-    mesh.rod(stream(i / 8), stream((i+1) / 8), .006 * flow, .006 * flow, [1.65, .92, .24], 5);
+    mesh.rod(stream(i / 8), stream((i+1) / 8), .005 * flow, .005 * flow, [1.52, .8, .19], 5);
   mesh.ball(stream(1), [.033 * flow, .007, .026 * flow], [1.5, .84, .2], 8, 4);
 }
 
@@ -104,7 +111,7 @@ function anoint(stage, t) {
   const turn = ease(.25, .44, t) * (1 - ease(.61, .76, t));
   const flow = ease(.38, .45, t) * (1 - ease(.61, .68, t));
   const hand = mourner(stage, t, 1, 18 + lift * 24,
-    between([.22, .58, .25], [-.09 + .1 * ease(.35, .65, t), .66, .64], lift),
+    between([.22, .58, .25], [-.096 + .09 * ease(.35, .65, t), .669, .684], lift),
     [-.29, .48, .37], ease(.7, .79, t) * (1 - ease(.84, .98, t)));
   if (t < .78) oil(stage.mesh, hand, turn, flow);
 }
@@ -127,14 +134,16 @@ function shroud(mesh, t) {
       const bend = .027 * Math.sin(17*x + 4*side) + .014 * Math.cos(35*x - 2*side);
       const z = mix(-.29 + .12 * v, .018 + .55 * side + bend, across);
       const fold = .021 * Math.sin(16*x - 6*v) + .013 * Math.cos(27*x + 9*v);
-      const loft = .55 + .27 * Math.sin(Math.PI * across) + .1 * v + .04 * Math.cos(x * 11);
-      const drape = .039 + crown * (1 - ease(.43, .989, Math.abs(side))) + fold * (.56 + .44 * edge);
-      const p = [x + bend * .44, mix(loft, drape, drop), z];
+      const loft = .54 + .163 * Math.sin(Math.PI * across) + .048 * v + .04 * Math.cos(x * 11);
+      const drape = .024 + crown * (1 - ease(.46, .976, Math.abs(side))) + fold * (.56 + .44 * edge);
+      const grip = (Math.exp(-75 * (x + .55)**2) + Math.exp(-75 * (x - .19)**2)) * (1 - ease(.1, .66, v));
+      const gather = grip * Math.sin(Math.PI * across);
+      const p = [x + bend * .44, mix(loft, drape, drop) + (x < 0 ? .1 : .067)*gather, z];
       row.push(p);
       if (i && j) {
         const band = i === 2 || i === 39 || j === 2 || j === 23;
         const braid = (i === 3 || i === 38) && j % 2 === 0 || (j === 3 || j === 22) && i % 2 === 0;
-        const color = band ? bronze : braid ? gold : (j % 7 === 0 ? 0x252335 : 0x191927);
+        const color = band ? 0xb28c5d : braid ? 0x56412f : (j % 7 === 0 ? 0x252335 : 0x191927);
         mesh.quad(previous[j-1], previous[j], p, row[j-1], color);
       }
     }
@@ -144,9 +153,9 @@ function shroud(mesh, t) {
 
 function veil(stage, t) {
   const lay = ease(.17, .73, t), release = ease(.7, .95, t);
-  const grip = (x, y) => between([x, y + .2 * Math.sin(lay * Math.PI) - .24 * lay, .38 + .16 * lay],
+  const grip = (x, y) => between([x, y + .21 * Math.sin(lay * Math.PI) - .19 * lay, .38 + .14 * lay],
     [x * .55, .53, .26], release);
-  mourner(stage, t, 1, 19 + 22 * (lay - release), grip(.4, .62), grip(-.34, .61), .08);
+  mourner(stage, t, 1, 19 + 22 * (lay - release), grip(.4, .62), grip(-.34, .555), .08);
   shroud(stage.mesh, t);
 }
 
@@ -154,24 +163,45 @@ function shovel(mesh, hand, axis, t) {
   const along = (d, x = 0, z = 0) => [
     hand[0] + axis[0]*d + x, hand[1] + axis[1]*d, hand[2] + axis[2]*d + z,
   ];
-  mesh.rod(along(-.56), along(.43), .018, .022, 0x89502f);
+  mesh.rod(along(-.56), along(.346), .018, .022, 0x89502f);
   mesh.rod(along(-.59), along(-.51), .025, .023, bronze);
-  mesh.rod(along(.37), along(.44), .024, .027, gold);
-  mesh.rod(along(.44, -.101), along(.44, .101), .021, .021, 0x6a3820);
+  mesh.rod(along(.29), along(.35), .024, .027, gold);
+  mesh.rod(along(.35, -.101), along(.35, .101), .021, .021, 0x6a3820);
   const blade = along(-.48);
-  const far = along(-.64, 0, .134);
-  const near = along(-.64, 0, -.134);
-  const tip = along(-.79);
+  const far = along(-.67, -.053, .082);
+  const near = along(-.67, .053, -.082);
+  const tip = along(-.78, .025, 0);
   mesh.quad(blade, far, tip, near, 0x586276);
   mesh.tri(blade, far, along(-.7, 0, .015), 0x98a1ae);
   mesh.rod(near, tip, .007, .007, bronze, 5);
   mesh.rod(far, tip, .007, .007, bronze, 5);
-  for (let i = 0; i < 31; i++) {
-    const fall = Math.max(0, (t - .29 - i * .004) / .27);
-    const x = tip[0] + .132 * Math.sin(i * 43) - .127 * fall;
-    const y = tip[1] + .037 + .08 * Math.sin(i * 72) - .93 * fall**2;
-    const z = tip[2] + (.067 + .084 * fall) * Math.cos(i * 27);
-    if (y > .29) mesh.ball([x, y, z], [.042, .03, .033], i % 2 ? 0x793f27 : 0xb16b39, 5, 3);
+  for (let i = 0; i < 39; i++) {
+    const fall = Math.max(0, (t - .31 - i * .003) / .23);
+    const x = far[0] + .043 + .076 * Math.sin(i * 43) - .28 * fall;
+    const y = far[1] + .032 + .036 * Math.sin(i * 72) - .62 * fall**2;
+    const z = far[2] - .08 + (.07 + .084 * fall) * Math.cos(i * 27);
+    const r = .011 + .006 * (i % 4);
+    if (y > .31) mesh.ball([x, y, z], [r, .81 * r, r], i % 2 ? 0x71371f : 0xa66a39, 5, 3);
+  }
+}
+
+function blossom(mesh, x, y, z, color) {
+  for (let i = 0; i < 5; i++) {
+    const a = i * 1.257;
+    const point = (r, b, h) => [x + r * Math.cos(b), y + h, z + r * Math.sin(b)];
+    mesh.quad([x, y, z], point(.029, a - .56, .01), point(.04, a, .02), point(.029, a + .56, .018), color);
+  }
+  mesh.ball([x, y+.008, z], [.012, .008, .012], gold, 5, 3);
+}
+
+function scatter(mesh) {
+  for (let i = 0; i < 36; i++) {
+    const a = 2.4 * i;
+    const r = .148 + .13 * Math.sin(3 * i);
+    const x = r * Math.sin(a) + (i % 3 ? -1.02 : .81);
+    const z = .72 + r * Math.cos(a);
+    mesh.tri([x, .006, z], [x+.036, .011, z+.021], [x+.03, .016, z-.015], i % 3 ? 0x941e24 : 0xf4b669);
+    if (i % 7 === 0) blossom(mesh, x, .009, z, i % 2 ? 0xffedc0 : 0xc82d22);
   }
 }
 
@@ -185,7 +215,7 @@ function mound(mesh, t) {
       const r = u * (1 + .026 * Math.sin(5*a) + .022 * Math.cos(11*a));
       const x = r * 1.342 * Math.cos(a), z = r * .722 * Math.sin(a);
       const noise = .013 * (Math.sin(i * 37 + 13*a) + Math.sin(i * 29 - 7*a));
-      const y = t * (.619 - .625 * u**2 + noise * u) - .016;
+      const y = t * (.462 - .489 * u**2 + noise * u) - .016;
       const p = [x, y, z];
       row.push(p);
       if (i && j) {
@@ -196,8 +226,11 @@ function mound(mesh, t) {
     }
     previous = row;
   }
-  if (t < .97) return;
-  const stem = f => [-.47 + .6*f, .549 + .061 * Math.sin(2 * f), .026 + .073*f];
+  if (t < .95) return;
+  blossom(mesh, -.412, .411, .047, 0xc53424);
+  blossom(mesh, -.343, .428, .127, 0xffe2a5);
+  blossom(mesh, -.314, .433, .06, 0xdd4c2b);
+  const stem = f => [-.42 + .54*f, .406 + .046 * Math.sin(2 * f), .012 + .056*f];
   for (let i = 0; i < 9; i++) {
     const a = i / 9;
     const [x, y, z] = stem(a);
@@ -213,11 +246,11 @@ function mound(mesh, t) {
 function bury(stage, t) {
   const lift = ease(.02, .29, t), tip = ease(.21, .49, t);
   const dig = 1 - ease(.55, .82, t), settle = ease(.62, .98, t);
-  const axis = between([-.751, .523, -.41], [.3, .806, -.51], tip);
-  const left = between([.29, .73 + .43*lift, .31], [.1, .57, .23], settle);
-  const right = left.map((v, i) => v + axis[i] * .32);
-  const hand = mourner(stage, t, 1 - dig * (.37 + lift * .43),
-    24 + dig * (14 - lift * 13), left, between(right, [-.25, .56, .22], settle), settle);
+  const axis = between([-.775, .375, -.502], [-.678, .274, -.676], tip);
+  const left = between([.174 - .146*tip, .728 + .152*lift, .465 + .036*tip], [.1, .57, .23], settle);
+  const right = left.map((v, i) => v + axis[i] * .36);
+  const hand = mourner(stage, t, 1 - dig * (.37 + lift * .24),
+    24 + dig * (14 - lift * 14), left, between(right, [-.25, .56, .22], settle), settle);
   if (t < .59) shovel(stage.mesh, hand, axis, t);
   mound(stage.mesh, ease(.34, .67, t));
 }
@@ -227,6 +260,7 @@ export function hollow(stage, step, t) {
   vigil(stage, t);
   stage.shadow(0, 0, 1.39, .68, .78);
   const mesh = stage.mesh;
+  scatter(mesh);
   if (step !== "buried" || t < .59) {
     stage.actor("greek-polynices-shade", repose);
     bier(mesh);
