@@ -453,7 +453,6 @@ async function run(page, origin, mode) {
   }
   const at = await inspect(page, mode);
   if (mode === "harbor" && !development) {
-    // A stationary camera must repaint as the clock advances, even with reduced motion.
     const [noon, dusk, midnight] = await page.locator("#stage > [data-ink-place]").evaluate(async canvas => {
       const { renderStageLight } = await import("/card-game/stage-light-view.mjs");
       const samples = [];

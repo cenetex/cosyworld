@@ -187,7 +187,6 @@ function animate(layer, weather, ease) {
         ...blendUniforms(state.from, state.uniforms, progress),
         dark: light?.dark ?? 0,
         ...onPainting(stage, light),
-        // 3D cameras have their own sky and light the surfaces before the fog.
         ...(state.mode === "fixed" ? { stars: 0 } : {}),
         shade: state.mode ? [1, 1, 1] : light?.shade ?? [1, 1, 1],
         vignette: light?.vignette ?? 0,

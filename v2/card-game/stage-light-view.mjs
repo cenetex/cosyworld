@@ -248,7 +248,6 @@ export function renderStageLight(
     const light = tintShade(lightAt(hour, now.strength, ambient), tint, hour);
     light.sky = sky;
     light.palette = scenePalette(light, state.options);
-    // The valley walk reaches the cottage door before the camera goes inside.
     light.outside = interior ? scenePalette(light, { place }) : light.palette;
     stage.style.setProperty("--ink-figure", light.palette.figure);
     state.ambientPools = pools.map((pool, i) => ({

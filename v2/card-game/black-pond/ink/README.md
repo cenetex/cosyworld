@@ -30,6 +30,10 @@ Each place uses a procedural set, depth contours and brush paths. The painted ca
 
 The illustrated stage, fixed sets and travel use the same clock in **stage-light.mjs**. Edit its hourly keys to change daylight across all views. **stage-palette.mjs** converts that light to colors for the landscape, air, water and cast. Keep local materials in the set builders. The weather layer adds rain, mist and light pools over shaded geometry. The fixed sky supplies its own moon and stars.
 
+Keep **stage-palette.mjs** independent of the world so standalone previews can share it. Sky darkness ranges from zero in daylight to one at midnight. The fourth components of the air and water vectors set fog density and wave speed during travel.
+
+Windows, rain and lamps follow the outdoor sky even in a warm room. The walk to the cottage uses outdoor light up to the door. The reflected shore and the Theban night skyline already have their lighting painted in. Apply the time of day once, before fog, to the remaining surfaces.
+
 Run `CASES=harbor node v2/scripts/smoke-greek-stage.mjs` to check the fixed camera at noon, dusk and midnight. Rebuild the travel shader with `node v2/scripts/build-card-shore.mjs` after changing its GLSL or the shared lamp color.
 
 **stage-floor.mjs** casts the existing floor marks through the final fixed camera. It checks the nearby triangles for ground height and tests sightlines past leaves and railings. On the train, side props can rest on the benches. The objects keep those world coordinates during arrival. Their faces and tapered paths share the landscape depth buffer. **stage-shadows.mjs** caches a light-space depth map for the set and props. A lit floor lamp illuminates nearby surfaces.
