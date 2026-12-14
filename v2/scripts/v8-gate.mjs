@@ -1,7 +1,10 @@
 // Offline only. When v7 abstains, retain only a winning executable v5 trade.
 import { heldByHuman } from "../card-game/human-cast.mjs";
 import { v7Context } from "../card-game/world/social-v7.mjs";
+import { createGatedV8Hook } from "../card-game/world/social-v8.mjs";
+import v5Models from "../card-game/world/social-prior-weights.json" with {type:"json"};
 import models from "../card-game/world/social-v7-weights.json" with {type:"json"};
+import v8Models from "../card-game/world/social-v8-weights.json" with {type:"json"};
 import { policies } from "./v7-policies.mjs";
 
 const supported = () => true;
@@ -20,4 +23,8 @@ export function gatedPolicy(observe) {
       return reason === "tradeOnly" ? trade : null;
     },
   };
+}
+
+export function gatedV8Policy(observe, overrides = {}) {
+  return createGatedV8Hook(v8Models.neural, v5Models.neural, { observe, ...overrides });
 }

@@ -1,10 +1,11 @@
+import { heldByHuman } from "../human-cast.mjs";
 import { keepReason } from "../life.mjs";
 import { valueOf } from "../motives.mjs";
 import { toldWant } from "../talk-quest.mjs";
 import { matchesWantedItem } from "../want.mjs";
 import { needed } from "./social.mjs";
-import { SOCIAL_HIDDEN, socialChecksum } from "./social-prior.mjs";
-import { encodeV7, FEATURES as V7_FEATURES, HORIZONS, TASKS } from "./social-v7.mjs";
+import { makeSocialPrior, SOCIAL_HIDDEN, socialChecksum } from "./social-prior.mjs";
+import { encodeV7, FEATURES as V7_FEATURES, HORIZONS, TASKS, v7Context } from "./social-v7.mjs";
 
 export const FORMAT_V8 = "cw-social-prior-v8";
 export { HORIZONS, TASKS };
@@ -56,4 +57,25 @@ export function makeV8(artifact, baseline, baseChecksum) {
         Number.isInteger(model.thresholds?.[t]) && model.thresholds[t] >= 0 && model.thresholds[t] <= 24))
     throw Error("Incompatible v8 social model");
   return (input) => baseline(input) + correctionV8(model, encodeV8(input));
+}
+
+const allowAll = () => true;
+const allowTrade = (action) => action.kind === "trade";
+
+export function createGatedV8Hook(v8Artifact, v5Artifact, options = {}) {
+  const { observe, ...overrides } = options;
+  const socialPrior = makeV8(v8Artifact, makeSocialPrior(v5Artifact), v5Artifact.checksum);
+  return {
+    socialTravel: true, executableOnly: true, socialPrior,
+    socialGate(world, actor, goal, candidates) {
+      const { task } = v7Context(world, actor, goal);
+      const reason = heldByHuman(world, goal.target) ? "player" :
+        v8Artifact.thresholds[task] < 24 ? "supported" :
+          candidates.some(allowTrade) ? "tradeOnly" : "disabled";
+      observe?.({ actor, task, reason });
+      if (reason === "supported") return allowAll;
+      return reason === "tradeOnly" ? allowTrade : null;
+    },
+    ...overrides,
+  };
 }
