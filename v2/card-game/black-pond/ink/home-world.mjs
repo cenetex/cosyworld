@@ -224,6 +224,18 @@ export function homeWorld(g, { id, seed, painting = "", night }) {
   if (attic) {
     g.model(lookingGlass(), [-5.23, 0.41, -1.86], 1.08);
     window(1.55, 1.62, -2.69, 1.65, 1.94);
+    if (painting.includes("doused")) {
+      for (let i = 0; i < 14; i++)
+        stroke(
+          arc(12, (t) => [
+            1.07 + 0.11 * Math.sin(8 * t + i * 0.12) + 0.21 * t,
+            1.18 + t * 0.91,
+            -0.36 + 0.16 * t,
+          ]),
+          "#8d8496",
+          1.25,
+        );
+    }
     for (const x of [-3.49, -2.8, 3.64, 4.33]) {
       const h = 0.46 + roll() * 0.76;
       plank(x, 0.65, -1.34, 0.78, h, 0.87);

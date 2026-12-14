@@ -391,6 +391,82 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
     );
   }
   if (tarn || id === "willows-landing") {
+    if (painting.includes("boatman")) {
+      const x = 1.12,
+        z = -3.83;
+      turn(
+        x,
+        0.68,
+        z,
+        [
+          [0, 0.35],
+          [0.37, 0.27],
+          [0.83, 0.21],
+          [0.89, 0.08],
+        ],
+        ["#474052", "#332d3e", "#445369"],
+      );
+      stone(x, 1.51, z, 0.15, 0.35, 0.16, bark);
+      turn(
+        x,
+        1.76,
+        z,
+        [
+          [0, 0.33],
+          [0.04, 0.33],
+          [0.17, 0.14],
+          [0.19, 0],
+        ],
+        bark,
+      );
+      stroke(
+        [
+          [x + 0.67, 0.38, z + 0.86],
+          [x + 0.18, 1.31, z + 0.26],
+          [x - 0.21, 2.13, z - 0.23],
+        ],
+        shade,
+        5,
+      );
+      stroke(
+        [
+          [x - 0.17, 1.48, z + 0.09],
+          [x - 0.21, 1.22, z + 0.24],
+          [x + 0.26, 1.32, z + 0.35],
+        ],
+        "#272139",
+        11,
+      );
+    }
+    if (painting.includes("otter")) {
+      const x = 1.34,
+        z = -2.35;
+      stone(x, 0.63, z, 0.21, 0.55, 0.19, bark);
+      stone(x, 0.99, z, 0.23, 0.32, 0.21, bark);
+      stone(x, 1.026, z + 0.17, 0.135, 0.145, 0.094, ["#ffd995", "#bc9155", "#fde7bc"]);
+      for (const s of [-1, 1]) {
+        stone(x + s * 0.136, 1.213, z, 0.064, 0.109, 0.083, bark);
+        stone(x + s * 0.077, 1.149, z + 0.185, 0.03, 0.055, 0.029, [shade, shade, shade]);
+        for (let i = 0; i < 3; i++)
+          stroke(
+            [
+              [x, 1.109, z + 0.251],
+              [x + s * 0.31, 1.06 + i * 0.052, z + 0.297],
+            ],
+            gold,
+            1,
+          );
+      }
+      stroke(
+        [
+          [x, 0.73, z],
+          [x + 0.29, 0.681, z + 0.21],
+          [x + 0.63, 0.673, z + 0.14],
+        ],
+        timber,
+        12,
+      );
+    }
     const mended = painting.includes("mended");
     const keel = (t, s, r) => [
       t * 4.8 - 2.58,
@@ -472,7 +548,15 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
       h = (0.19 + roll() * 0.54) * (id.endsWith("hollow") ? 1.72 : 1);
     if (snow || i % 11 === 0) stone(x, 0.56, z, 0.46, 0.45, 0.32, rock);
     if (snow) {
-      stroke([[x-.53,.656,z],[x-.31,.658,z+.17],[x+.25,.657,z+.27]], "#788db3", 1.62);
+      stroke(
+        [
+          [x - 0.53, 0.656, z],
+          [x - 0.31, 0.658, z + 0.17],
+          [x + 0.25, 0.657, z + 0.27],
+        ],
+        "#788db3",
+        1.62,
+      );
       continue;
     }
     for (let j = 0; j < 6; j++) {

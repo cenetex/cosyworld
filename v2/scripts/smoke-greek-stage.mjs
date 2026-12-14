@@ -105,7 +105,7 @@ async function seed(
   page,
   origin,
   world,
-  { hidden = [], noWebGL = false, enabled = true } = {},
+  { hidden = [], noWebGL = false, enabled = true, travel = false } = {},
 ) {
   const seen = [
     ...new Set([...Object.keys(profiles), ...availableCards(world)]),
@@ -156,7 +156,7 @@ async function seed(
       },
     });
   });
-  await page.goto(origin + "/?table=greekstage&shore=painted");
+  await page.goto(origin + "/?table=greekstage&shore=" + (travel ? "3d" : "painted"));
   await settle(page);
 }
 async function inspect(page, name) {
@@ -296,6 +296,9 @@ async function inspect(page, name) {
 }
 
 const atlas = {
+  lamplight: ["forest-cottage", "lamp"],
+  gift: ["solar-ledger-arcade", "bell"],
+  carry: ["willows-landing", "willows-map"],
   river: ["willows-landing", "willows-map", "willows-camp"],
   school: ["ruby-high-library", "ruby-high-library-card", "ruby-high-homeroom"],
   archive: ["hoppycat-signal-jetty", "hoppycat-context-seed", "hoppycat-goldfish-tank"],
@@ -326,8 +329,10 @@ async function run(page, origin, mode) {
   });
   if (atlas[mode]) {
     const item = atlas[mode][1];
-    world.items[item].holder = place;
-    if (mode === "temple") world.packs["solar-temple"].met["solar-chamuel"] = 0;
+    const holder = mode === "carry" || mode === "lamplight" ? "vale" : mode === "gift" ? "solar-chamuel" : place;
+    world.items[item].holder = holder;
+    if (holder !== place) holdChoice(world, holder, { item, revision: world.revision });
+    if (mode === "temple" || mode === "gift") world.packs["solar-temple"].met["solar-chamuel"] = 0;
     decodeSave(encodeSave(world));
   }
   if (mode === "dark") assert.equal(nightTrailDarkness(world), 1);
@@ -341,6 +346,7 @@ async function run(page, origin, mode) {
   await seed(page, origin, world, {
     hidden: seen,
     noWebGL: mode === "nowebgl",
+    travel: mode === "lamplight",
     enabled: mode !== "toggle" && mode !== "off",
   });
   const actor = (id) =>
@@ -472,10 +478,14 @@ async function run(page, origin, mode) {
   }
   if (atlas[mode]) {
     const [, item] = atlas[mode];
-    await page.locator('#floor-items [data-item="' + item + '"] [data-ink-prop]').waitFor({ state: "visible" });
-    if (mode === "temple") {
-      await page.waitForFunction(() => document.querySelector(".ink-resident")?.naturalWidth > 0);
-      assert.equal(await page.locator(".ink-resident").isVisible(), true);
+    const container = mode === "carry" || mode === "lamplight" ? '#cast [data-avatar="vale"]'
+      : mode === "gift" ? ".stage-figures[data-ink-home]" : "#floor-items";
+    const prop = page.locator(container + ' [data-item="' + item + '"]');
+    await prop.locator("[data-ink-prop]").waitFor({ state: "visible" });
+    assert.equal(await prop.locator("img").first().evaluate(el => getComputedStyle(el).opacity), "0");
+    if (mode === "temple" || mode === "gift") {
+      await page.waitForFunction(() => document.querySelector(".stage-figures[data-ink-home] .stage-figure")?.naturalWidth > 0);
+      assert.equal(await page.locator(".stage-figures[data-ink-home] .stage-figure").isVisible(), true);
     }
   }
   if (mode === "porch" || mode === "void" || atlas[mode]) {

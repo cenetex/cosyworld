@@ -104,7 +104,7 @@ export function createShoreView({
     button.textContent = "3D travel: " + (button.disabled ? "requires Painted + Ink" : enabled ? "on" : "off");
     status.textContent = failed
       ? "The painted view is active. Turn 3D on again to retry."
-      : "Walk through painted landscapes with the Ink cast on the shore, in Thebes and in the wilds. Other places keep their paintings.";
+      : "Walk with the cast on the shore, in Thebes and in the wilds. Turn travel off to use fixed cameras everywhere in Painted + Ink.";
   }
   function releaseResidents() {
     for (const figure of cast.querySelectorAll("[data-shore-leaving]"))

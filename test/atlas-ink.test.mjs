@@ -67,6 +67,17 @@ it("paints the forest crossing and staff entrance only in their open states", ()
   }
 });
 
+it("shows the river encounters and holds the same layout between visits", () => {
+  const landing = "willows-landing";
+  const empty = build(landing);
+  for (const variant of ["boatman", "otter"]) {
+    const visit = build(landing, "landing-" + variant + ".webp");
+    expect(visit.count).toBeGreaterThan(empty.count);
+    expect(visit.vertices.length).toBeGreaterThan(empty.vertices.length);
+  }
+  expect(build(landing).vertices.every((x, i) => x === empty.vertices[i])).toBe(true);
+});
+
 it("keeps the last tip finite when the sampled angle rounds past pi", () => {
   const g = geometry();
   g.stroke(

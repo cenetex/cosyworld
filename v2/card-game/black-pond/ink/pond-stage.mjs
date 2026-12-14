@@ -31,8 +31,6 @@ export function skyFor(build, night) {
 
 export function inkStage(stage, reduced) {
   const canvas = document.createElement("canvas");
-  const resident = document.createElement("img");
-  resident.className = "ink-resident";
   const previous = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   const ctx = canvas.getContext("2d", { alpha: false });
@@ -52,7 +50,6 @@ export function inkStage(stage, reduced) {
     });
   function clean() {
     canvas.remove();
-    resident.remove();
     observer.disconnect();
     stage.querySelectorAll("[data-ink-prop]").forEach((el) => el.remove());
     cancelAnimationFrame(frame);
@@ -72,9 +69,7 @@ export function inkStage(stage, reduced) {
     )) {
       const id = el.dataset.item;
       let icon = el.querySelector("[data-ink-prop]");
-      const integrated = state.travel && id === "lamp" && el.closest("#cast");
       if (
-        integrated ||
         el.querySelector("img")?.src.includes("/card-game/art/") ||
         (!Object.hasOwn(stillLife, id) && id !== "bell" && !hasRelic(id) && !hasKeepsake(id)) ||
         el.dataset.covered !== "false"
@@ -108,13 +103,12 @@ export function inkStage(stage, reduced) {
       h = stage.clientHeight;
     if (!w || !h) return;
     try {
-      const { id, home, night, painting, seed, scenery } = state;
+      const { id, night, painting, seed, scenery } = state;
       const build = sceneBuilder(id);
       room ??= pondRoom({}, lost);
       props();
       if (state.itemsOnly || stage.hasAttribute("data-shore")) {
         canvas.remove();
-        resident.remove();
         start = last = previous.width = 0;
         shot = null;
         return;
@@ -148,11 +142,12 @@ export function inkStage(stage, reduced) {
       const target = view(false);
       const camera = move("stage", target, (now - last) * 0.001, !reduced.matches);
       last = now;
+      const realm = skyFor(build, night || (id === "attic" && !state.lit));
       room.draw(ctx, camera, {
         set: state,
         key,
         build,
-        realm: skyFor(build, night || (id === "attic" && !state.lit)),
+        realm,
         mirror: !build && state.mirror,
         glow: build ? 1 : Number(state.lit),
         wick: null,
@@ -167,16 +162,10 @@ export function inkStage(stage, reduced) {
         } else previous.width = 0;
       }
       canvas.toggleAttribute("data-ink-pond", !build);
-      canvas.toggleAttribute("data-ink-world", skyFor(build, night) >= 4);
+      canvas.toggleAttribute("data-ink-world", realm >= 4);
       canvas.dataset.inkPlace = id;
       canvas.dataset.camera = camera.map((n) => n.toFixed(4)).join(",");
       if (!canvas.isConnected) stage.querySelector("#backdrop").after(canvas);
-      if (home) {
-        if (resident.getAttribute("src") !== home.src) resident.src = home.src;
-        resident.alt = home.name;
-        resident.style.left = home.left + "%";
-        if (!resident.isConnected) canvas.after(resident);
-      } else resident.remove();
       if (camera !== target && !reduced.matches) schedule();
     } catch (error) {
       lost();

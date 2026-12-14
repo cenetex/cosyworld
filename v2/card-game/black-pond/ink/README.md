@@ -28,7 +28,7 @@ Choose **Settings → Play → Stage → Painted + Ink**. A fixed camera frames 
 
 Each place uses a procedural set, depth contours and brush paths. The painted cards, custom drawings, earned scenes, special story art and covered objects retain their original artwork. **pond-stage.mjs** selects the set and its sky. **pond-world.mjs** mounts the same item meshes for the floor and hands. **test/atlas-ink.test.mjs** checks the live catalog against both builders.
 
-Run `CASES=river,school,temple,archive,radio,cottage,brook,clearing,station,attic MOTION=1 node v2/scripts/smoke-greek-stage.mjs` for the fixed views and moves. Replace `MOTION=1` with `WIDTH=390 HEIGHT=844` to check touch with reduced motion.
+Run `CASES=lamplight,gift,carry,river,school,temple,archive,radio,cottage,brook,clearing,station,attic MOTION=1 node v2/scripts/smoke-greek-stage.mjs` for the fixed views and moves. Replace `MOTION=1` with `WIDTH=390 HEIGHT=844` to check touch with reduced motion.
 
 ## Cast
 
@@ -36,7 +36,7 @@ Select Vale's name or open [Mara in the cast panel](http://127.0.0.1:4177/card-g
 
 - `?actor=ada&shot=wide` shows Sage's seated movement. Use `?actor=greek-antigone&shot=face` for a veiled portrait or `?resident=242&shot=hand` for a seeded resident's grip. Append `&studio=1` for the controls. The plain URL opens the traced Vale rig. Use `?classic=1` for the original drawings.
 
-The game defaults to **Settings → Play → Stage → Painted + Ink**. On [connected routes](../../../shore/README.md), Shore draws the cast and landscape together. The Ink brush and pen follow each pose through walking, conversation, gifts and combat. Away from those routes, Greek and Elysium locations use a fixed camera. An arrival moves toward the actors’ mark while the last view fades. Reduced motion cuts straight to that mark. Turn off **3D travel** to keep the fixed stage even on the Theban coast. Choosing illustrated art pauses 3D travel. The game remembers both preferences. Covered actors, special story portraits and sleeping poses keep their authored artwork.
+The game defaults to **Settings → Play → Stage → Painted + Ink**. On [connected routes](../../../shore/README.md), Shore draws the cast and landscape together. The Ink brush and pen follow each pose through walking, conversation, gifts and combat. Every location has a fixed camera for use off those routes. An arrival moves toward the actors’ mark while the last view fades. Reduced motion cuts straight to that mark. Turn off **3D travel** to keep the fixed stage even on the Theban coast. Choosing illustrated art pauses 3D travel. The game remembers both preferences. Covered actors, special story portraits and sleeping poses keep their authored artwork.
 
 The game builds Greek scenery from the location, saved seed, light and berth or gate state. Void terraces also use the saved coordinate scenery. The same WebGL painter traces faces and strokes for both landscapes and renders the item models at their grips or floor positions. Covered objects, custom art and story paintings with an embedded character retain their existing presentation. These choices do not change discoveries or game rules.
 

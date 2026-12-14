@@ -60,17 +60,25 @@ export function createStageScenery({
     ])
       if (sprite) view.style.setProperty(name, fraction(value, 0));
       else view.style.removeProperty(name);
+  }
+  function renderResident(world, locationId, home) {
+    const stage = stageOf(world, locationId);
+    const resident = home || stage.resident;
+    const sprite = home
+      ? { left: stage.mark < 50 ? 72 : 26, top: 70, width: 25 }
+      : stage.sprite;
+    figures.toggleAttribute("data-ink-home", !!home);
     let figure = figures.querySelector(".stage-figure");
     let figureHeld = figures.querySelector(".portrait-held-item");
-    if (!stage.resident || cardIsCovered(stage.resident)) {
+    if (!resident || cardIsCovered(resident)) {
       figure?.remove();
       figureHeld?.remove();
       return;
     }
-    if (figure?.dataset.resident !== stage.resident) {
+    if (figure?.dataset.resident !== resident) {
       figure?.remove();
       figure = node("img", undefined, "stage-figure");
-      figure.dataset.resident = stage.resident;
+      figure.dataset.resident = resident;
       figure.decoding = "async";
       figure.fetchPriority = "high";
       figures.append(figure);
@@ -78,18 +86,18 @@ export function createStageScenery({
     figure.style.setProperty("--sprite-left", `${sprite.left}%`);
     figure.style.setProperty("--sprite-top", `${sprite.top}%`);
     figure.style.setProperty("--sprite-width", `${sprite.width}%`);
-    const mood = variantOf(world, stage.resident);
-    const source = imageUrl(drawnPortrait(stage.resident) || portrait(stage.resident, null, world));
+    const mood = variantOf(world, resident);
+    const source = imageUrl(drawnPortrait(resident) || portrait(resident, null, world));
     if (isBrokenImage(figure)) retryBrokenImage(figure, source);
     else if (!sameImageSource(figure.getAttribute("src"), source))
       figure.src = source;
-    showShade(figure, world, stage.resident);
+    showShade(figure, world, resident);
     figure.dataset.state = mood?.name || "present";
-    figure.alt = coveredCards.has(stage.resident)
+    figure.alt = coveredCards.has(resident)
       ? "Someone"
-      : elysiumPortrait.text(mood?.alt) || displayName(stage.resident);
-    const residentItem = heldItem(world, stage.resident);
-    const shownItem = residentItem && !cardIsCovered(residentItem) && !embeddedProp(world, stage.resident, residentItem, portrait(stage.resident, null, world))
+      : elysiumPortrait.text(mood?.alt) || displayName(resident);
+    const residentItem = heldItem(world, resident);
+    const shownItem = residentItem && !cardIsCovered(residentItem) && !embeddedProp(world, resident, residentItem, portrait(resident, null, world))
       ? residentItem
       : null;
     if (!shownItem) {
@@ -202,5 +210,5 @@ export function createStageScenery({
       }),
     );
   }
-  return { renderStage, renderHeldItem, renderFloorItems, tradePreview };
+  return { renderStage, renderResident, renderHeldItem, renderFloorItems, tradePreview };
 }

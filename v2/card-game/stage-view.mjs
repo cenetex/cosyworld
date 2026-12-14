@@ -17,7 +17,7 @@ import { createPreferredLocationsView } from "./preferred-locations-view.mjs";
 import { crossedPortraitTier } from "./rarity-portraits.mjs";
 import { cardLevel } from "./rarity.mjs";
 import { LISTENER, currentActor, fateTraits, heldItem, nameOf, nightTrailDarkness, packOf, placeLightSource, placeText } from "./rules.mjs";
-import { lampLitHere, listenerInDream, placeTierPainting, portrait, sceneStaging, stageOf, visibleStageCast } from "./scene.mjs";
+import { lampLitHere, listenerInDream, placeTierPainting, sceneStaging, stageOf, visibleStageCast } from "./scene.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { createStageGestures } from "./stage-gestures.mjs";
 import { renderStageLight } from "./stage-light-view.mjs";
@@ -86,7 +86,7 @@ export function createStageView({
     figures,
     cast,
   );
-  const { renderStage, renderHeldItem, renderFloorItems, tradePreview } = createStageScenery({
+  const { renderStage, renderResident, renderHeldItem, renderFloorItems, tradePreview } = createStageScenery({
     stage,
     backdrop,
     figures,
@@ -284,6 +284,9 @@ export function createStageView({
         ...worldLocations.places,
       },
     });
+    const resident = staging.paintedResident;
+    const home = id.startsWith("solar-") && resident && !cardIsCovered(resident) ? resident : null;
+    renderResident(view, id, home);
     renderFloorItems(staging.floorItems);
     cast.dataset.layout = staging.layout;
     cast.dataset.count = String(staging.actors.length);
@@ -530,19 +533,11 @@ export function createStageView({
           lit: lamp?.dataset.lit === "true" };
       }),
     });
-    const resident = staging.paintedResident;
-    const home = id.startsWith("solar-") && resident && !cardIsCovered(resident)
-      ? {
-          src: imageUrl(drawnPortrait(resident) || portrait(resident, null, view)),
-          name: displayName(resident),
-          left: stageOf(view, id).mark < 50 ? 72 : 26,
-        }
-      : null;
     const travel = shore.active();
     showGreekCast(models.filter(({ actor }) => !shore.owns(actor.id)), {
       locationId: scene.locationId, pack,
       landscape: region ? {
-        id, painting, night, home, travel, seed: view.run?.seed ?? 143,
+        id, painting, night, seed: view.run?.seed ?? 143,
         scenery: view.elysiumCoordinates?.[id]?.scenery,
         itemsOnly: Boolean(upgrade || (travel && id !== "forest-cottage") ||
           (resident && !home) || /jocasta-rooms-(buried|shrouded|hanging)|polynices-hollow/.test(painting)),

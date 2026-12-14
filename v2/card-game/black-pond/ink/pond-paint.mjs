@@ -94,8 +94,7 @@ void main(){
    if(realm>=4){
      vec3 air=realm==5?vec3(.148,.198,.328):vec3(.693,.814,.804);
      c=mix(c,air,.82*smoothstep(6.,24.,d));
-   } else
-   c=mix(c,realm==2?vec3(.126,.147,.332):vec3(.78,.78,.81),.82*mist);
+   } else c=mix(c,realm==2?vec3(.126,.147,.332):vec3(.78,.78,.81),.82*mist);
  } else c=mix(c,vec3(.245,.36,.51),.77*mist);
  c+=vec3(.1,.135,.155)*veil*(.68+.55*noise(world.xz*.62+clock*.018));
  if(mirror<0.){
