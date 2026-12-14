@@ -170,6 +170,10 @@ async function seed(
 async function inspect(page, name) {
   const anchor = { clearing: "badger", temple: "solar-chamuel", gift: "solar-chamuel" }[name];
   if (anchor) await page.locator('.stage-figures .greek-model[data-anchored="' + anchor + '"]').waitFor({state: "visible"});
+  if (Object.hasOwn(atlas, name)) {
+    const place = atlas[name][0];
+    await page.locator(`#stage > canvas[data-ink-place="${place}"][data-scene-paths]`).waitFor({ state: "visible" });
+  }
   const expected = {
     porch: ["greek-academy-socrates", "vale"],
     pond: ["moth", "keeper", "vale"],
@@ -349,6 +353,35 @@ async function checkFloor(page, item) {
   assert.equal(await prop.locator("img").first().evaluate(el => getComputedStyle(el).opacity), "0");
 }
 
+async function checkFixtureLight(page) {
+  const [before, lit, after] = await page.evaluate(async () => {
+    const { geometry } = await import("/card-game/black-pond/ink/pond-world.mjs");
+    const { painter } = await import("/card-game/black-pond/ink/pond-paint.mjs");
+    const gl = document.createElement("canvas").getContext("webgl2");
+    const paint = painter(gl);
+    const wall = geometry();
+    wall.triangle([-2, 0, 0], [2, 0, 0], [0, 3, 0], "#704732");
+    const unlit = paint.mount(wall.pack());
+    wall.light(0, 1, 0.55, 0.83);
+    const bright = paint.mount(wall.pack());
+    try {
+      return [unlit, bright, unlit].map(part => {
+        paint.render([part], [0, 1, 2, 0, 1, 0.5, 0.5], 96, 96, { realm: 4, wick: null });
+        const rgb = new Uint8Array(4);
+        gl.readPixels(48, 48, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, rgb);
+        if (gl.getError() !== gl.NO_ERROR) throw Error("Stage WebGL error");
+        return [...rgb];
+      });
+    } finally {
+      unlit.dispose();
+      bright.dispose();
+      paint.dispose();
+    }
+  });
+  assert(lit[0] > before[0] + 20 && lit[0] - before[0] > lit[2] - before[2], "warm fixture spill");
+  assert.deepEqual(after, before, "fixture light must clear when changing sets");
+}
+
 async function run(page, origin, mode) {
   if (mode === "framing") {
     await page.route("**/card-game/framing.html", r => r.fulfill({ contentType: "text/html", body: "<main></main>" }));
@@ -438,6 +471,7 @@ async function run(page, origin, mode) {
     await settle(page);
   }
   const at = await inspect(page, mode);
+  if (mode === "cottage") await checkFixtureLight(page);
   if (mode === "dark")
     assert.equal(
       await page.locator("[data-ink-pond], [data-ink-prop]").count(),

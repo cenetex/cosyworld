@@ -14,7 +14,10 @@ function build(id, painting = places[id].backdrop || "") {
   return g.pack();
 }
 
-function checkMesh(id, { vertices, strokes, count }) {
+function checkMesh(id, { vertices, strokes, count, lights }) {
+  expect(lights.length % 4, id).toBe(0);
+  expect(lights.length, id).toBeLessThanOrEqual(16);
+  expect(lights.every(Number.isFinite), id).toBe(true);
   expect(vertices.length, id).toBeGreaterThan(0);
   expect(vertices.length % 21, id).toBe(0);
   expect(vertices.every(Number.isFinite), id).toBe(true);
@@ -49,6 +52,26 @@ it("mounts every hub and pack item as a solid with a finite grip and tapered str
     expect(model.grip.length, id).toBe(3);
     expect(model.grip.every(Number.isFinite), id).toBe(true);
   }
+});
+
+it("keeps hearth, lantern and window light with the fixtures in their own rooms", () => {
+  for (const [id, count] of [["forest-cottage", 2], ["forest-garden", 3], ["station", 2]]) {
+    const { vertices, lights } = build(id);
+    expect(lights, id).toHaveLength(4 * count);
+    expect(build(id).lights).toEqual(lights);
+    for (let i = 0; i < lights.length; i += 4) {
+      const [x, y, z, power] = lights.subarray(i, i + 4);
+      expect(power).toBeGreaterThan(0);
+      let nearest = Infinity;
+      for (let j = 0; j < vertices.length; j += 7) {
+        if (vertices[j + 6] !== 4) continue;
+        nearest = Math.min(nearest, Math.hypot(vertices[j] - x, vertices[j + 1] - y, vertices[j + 2] - z));
+      }
+      expect(nearest, id).toBeLessThan(0.92);
+    }
+  }
+  expect(build("pond").lights).toHaveLength(0);
+  expect(objectMesh("lamp", true).lights).toHaveLength(0);
 });
 
 it("paints the forest crossing and staff entrance only in their open states", () => {
