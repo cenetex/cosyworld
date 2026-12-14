@@ -161,7 +161,7 @@ export function atelier({ triangle, stroke }, random) {
       );
     }
   }
-  function stone(x, y, z, w, h, d, colors, tag = 0) {
+  function stone(x, y, z, w, h, d, colors, tag = 0, anchored = false) {
     const n = 9;
     const ring = steps(n - 1, (t) => [
       x + w * Math.cos(tau * t) * (0.68 + 0.25 * roll()),
@@ -179,7 +179,25 @@ export function atelier({ triangle, stroke }, random) {
     for (let i = 0; i < n - 1; i++) {
       quad(ring[i], ring[i + 1], upper[i + 1], upper[i], colors[i % colors.length], tag);
       triangle(top, upper[i], upper[i + 1], colors[2], tag);
-      triangle([x, y, z], ring[i + 1], ring[i], tag === 2 ? "#527043" : colors.at(-1), tag);
+      if (anchored) {
+        const base = ([a,,b]) => [x+1.17*(a-x),y,z+1.12*(b-z)];
+        const edge = ring[i], next = ring[i+1];
+        quad(base(edge),base(next),next,edge,colors.at(-1),tag);
+        if(i%2===0) stroke([base(edge),edge,upper[i],top],colors[0],1.27);
+        const mix = (a,b,t)=>a.map((q,k)=>q+(b[k]-q)*t);
+        for(let j=0;j<7 && z > -9;j++){
+          const low = j < 3, t = low ? j/3 : (j-3)/4;
+          const p = low ? mix(base(edge),edge,t) : mix(edge,upper[i],t);
+          const q = low ? mix(base(next),next,t+.095) : mix(next,upper[i+1],t+.056);
+          const stratum = f => {
+            const [a,b,c]=mix(p,q,f);
+            return [a+(a-x)*.044,b+h*.018*Math.sin(7*f+j),c+(c-z)*.044];
+          };
+          const mid=stratum(.52);
+          triangle(p,mid,q,colors[(i+j)%colors.length]);
+          stroke([p,stratum(.31),mid,stratum(.81),q],j%3===0?colors[2]:colors.at(-1),1.23);
+        }
+      } else triangle([x, y, z], ring[i + 1], ring[i], tag === 2 ? "#527043" : colors.at(-1), tag);
     }
   }
   function cypress(x, y, z, h) {
@@ -275,11 +293,11 @@ export function atelier({ triangle, stroke }, random) {
         }
       }
     }
-    const branches = near ? 9 : 6;
+    const branches = near ? 8 : 6;
     for(let i=0;i<branches;i++){
       const a=i*2.4, dx=Math.cos(a), dz=Math.sin(a);
       const r=(1-i/branches)*1.36 + draw()*.29, v=1.78+i*.94/branches+draw()*.24;
-      limb([[lean-.05,1.08+i*.096,-.034,.091],
+      limb([[lean*.9-.06,1.08+i*.08,-.034,.091],
         [lean+dx*r*.42,1.52+i*.07,dz*.26,.058],
         [dx*r*.82,v-.31,dz*.56,.044],[dx*r,v,dz*.63,.014]]);
       spray(dx*r,v,dz*.63,.93+draw()*.29);
