@@ -1,5 +1,6 @@
 import { samples } from "../../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
+import { aegeanLandmarks } from "./aegean-landmarks.mjs";
 import { academyWorld } from "./academy-world.mjs";
 
 const marble = ["#e1ae88", "#edc391", "#e9bd9a", "#db9d75", "#edbb8b"];
@@ -12,8 +13,8 @@ const red = "#a23537",
 
 export function greekWorld(g, { id, seed, painting = "", night }) {
   if (id === "greek-academy" || id.startsWith("greek-academy-")) return academyWorld(g, { id, seed, night });
-  const { block, triangle, quad, stroke, column, frieze, turn, roll, stone, cypress, tree, temple } =
-    atelier(g, samples(seed, id)("stage"));
+  const art = atelier(g, samples(seed, id)("stage"));
+  const { block, triangle, quad, stroke, column, frieze, turn, roll, stone, cypress, tree, temple } = art;
   const name = id.slice(6);
   const moored = /ship-at-berth|open-door-piraeus|\/athens-harbor\.webp|sicily-ship/.test(painting);
   const sea =
@@ -172,6 +173,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
       );
     }
   }
+  if (aegeanLandmarks(art, name, painting, vessel)) return;
   if (!rural || hereafter || sea) {
     for (const a of [-1, 1]) {
       block(a * 4.24, 0.65, -2.32, 5.42, 0.31, 0.4, deck ? ink : "#ac735e", "#fbd8aa");
