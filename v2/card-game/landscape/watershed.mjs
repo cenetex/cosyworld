@@ -157,13 +157,14 @@ export function watershed(seed) {
     const verge = noise(ruts, x / 2, z / 2);
     const trail = Math.min(trailDistance(x, z), doorDistance(x, z) * 1.5);
     const path = smoothStep((1.35 + 0.62 * (verge - 0.5) - trail) / 0.82);
-    const gravel = biome === "alpine" ? [0.66, 0.72, 0.79] : [0.78, 0.59, 0.4];
+    const snowy = biome === "alpine";
+    const gravel = snowy ? [0.5, 0.47, 0.46] : [0.78, 0.59, 0.4];
     const rut =
       1 - 0.17 * smoothStep(1 - 3.2 * Math.abs(trail - 0.47 - 0.25 * verge));
     const wet = smoothStep((0.32 - y) / 0.29);
     const stone = [0.61, 0.6, 0.47];
     const light =
-      (0.74 + grain * 0.31 + verge * 0.18) *
+      (snowy ? 0.9 + grain * 0.1 + verge * 0.06 : 0.74 + grain * 0.31 + verge * 0.18) *
       (1 - 0.25 * smoothStep((1 - lotDistance(x, z)) / 2));
     return color.map(
       (c, k) => mix(mix(c, gravel[k] * rut, path), stone[k], wet) * light,
