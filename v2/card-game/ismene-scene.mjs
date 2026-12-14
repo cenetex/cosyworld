@@ -173,8 +173,7 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
     dialog.showModal();
     signal.addEventListener("abort", finish, { once: true });
     timeout = setTimeout(finish, 12000);
-    const anime = document.querySelector("#greek-stage-toggle")?.getAttribute("aria-pressed") === "true";
-    const cast = anime && !reduced.matches
+    const cast = !reduced.matches
       ? import("./black-pond/ink/rig.mjs").then(mod => mod.changeCast([maiden, seer], loading.signal)).catch(() => null)
       : null;
     await Promise.race([done, Promise.allSettled([cast, ...art.map(img => img.decode())]),

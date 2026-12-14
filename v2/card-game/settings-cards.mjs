@@ -53,15 +53,6 @@ export const TOGGLES = [
     "Fight at 2×",
   ],
   [
-    "greek-stage",
-    "greek-stage-toggle",
-    "Stage",
-    bench("armillary"),
-    "",
-    "Use illustrated cast",
-    "Use Painted + Ink",
-  ],
-  [
     "counts",
     "metrics-toggle",
     "Play counts",
@@ -104,7 +95,7 @@ export const PACKS = [
 export const GROUPS = [
   ["you", "You", "you", ["privacy", "account", "passkey", "counts"]],
   ["sound", "Sound", "candle", ["music", "voices", "volume"]],
-  ["play", "Play", "play", ["fight", "scares", "shore3d", "greek-stage", "controls"]],
+  ["play", "Play", "play", ["fight", "scares", "shore3d", "controls"]],
   [
     "world",
     "World",
