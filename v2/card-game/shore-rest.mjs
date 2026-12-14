@@ -109,6 +109,15 @@ function still(pip, keeper) {
   };
 }
 
+const fates = {
+  blind:  { head: [ 3, -30,  12], wings: [-15, 41,  -8] },
+  death:  { head: [26, -14,   1], wings: [-16, 35, -23] },
+  mute:   { head: [15,   7, -22], wings: [ -8, 16,   6] },
+  exile:  { head: [ 8, -44,  -6], wings: [-12, 31,  -5] },
+  raving: { head: [19, -29,  25], wings: [-12, 14, -13] },
+  mad:    { head: [21,  21, -15], wings: [-12, 36, -11] },
+};
+
 export function restPose(name, time, clips, mesh, scale, robe) {
   const pip = clips.has("Offer"), keeper = clips.has("Hush"), wheels = clips.has("Roll");
   const asleep = name === "Sleep";
@@ -120,6 +129,13 @@ export function restPose(name, time, clips, mesh, scale, robe) {
   if (!asleep && wheels) {
     angles.Head = [29, 5, -18];
     angles.Chest = [11, 2, -6];
+  }
+  const fate = fates[mesh.extras?.appearance?.fate];
+  if (asleep && fate) {
+    const [pitch, yaw, roll] = fate.wings;
+    angles.Head = fate.head;
+    angles["Wing.L"] = [pitch, yaw, roll];
+    angles["Wing.R"] = [pitch, -yaw, -roll];
   }
   if (asleep && mesh.extras?.appearance?.solar) {
     angles["Wing.L"] = [-12, 24, 21];

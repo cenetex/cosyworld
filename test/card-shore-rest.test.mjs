@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
+import fates from "../v2/card-game/assets/fate-stage/cast.json" with { type: "json" };
 import { greekModels } from "../v2/card-game/greek-models.mjs";
 import { voidModels } from "../v2/card-game/void-models.mjs";
 import { shoreRig } from "../v2/card-game/shore-rig.mjs";
@@ -39,6 +40,15 @@ it.each([
   expect(sample(2.9, "Repose")).toEqual(still);
   expect(sample(.28, "Idle")).toEqual(awake);
   rig.dispose();
+});
+
+it("gives each sleeping Fate a different head tilt and wing fold", () => {
+  const poses = Object.values(fates.actors).map(({ appearance }) => {
+    const mesh = { extras: { appearance } };
+    return restPose("Sleep", 0, new Map(), mesh, 1, true).angles;
+  });
+  for (const part of ["Head", "Wing.L", "Wing.R"])
+    expect(new Set(poses.map(pose => pose[part].join(","))).size).toBe(poses.length);
 });
 
 it("holds both eyelids closed and relaxes the lamp grip", () => {
