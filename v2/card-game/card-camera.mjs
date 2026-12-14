@@ -27,10 +27,10 @@ function twoShot(base, a, b, w, h, floor) {
   const camera = [mid.x - s * range - c * shift, mid.y, mid.z + c * range - s * shift, yaw];
   const lens = projectFoot(mid, camera, w, h, floor);
   const top = h < 480 ? 32 : Math.max(64, h * .119);
-  const pixels = Math.min(h * .7, w * .45 / Math.max(.68, Math.abs(span)),
+  const pixels = Math.min(h * .7, w * (w < h ? .495 : .45) / Math.max(.68, Math.abs(span)),
     (h * .54 - top) / (.36 + Math.abs(a.y - b.y)));
   const headroom = (top - lens.top) / pixels;
-  camera[1] = Math.max(a.y + headroom * (1 - depth / (2 * range)),
+  camera[1] = Math.max(mid.y - 1.03, a.y + headroom * (1 - depth / (2 * range)),
     b.y + headroom * (1 + depth / (2 * range)));
   camera[4] = pixels / lens.pixels;
   return camera;
@@ -67,6 +67,7 @@ export function cardCamera(base, shot, a, b, w, h, floor) {
 }
 
 export function followCamera(base, point, t, reverse) {
+  if (t <= 0 || t >= 1) return base;
   const weight = Math.sin(Math.PI * t) ** 2;
   const angle = (reverse ? -.069 : .069) * weight;
   const c = Math.cos(angle), s = Math.sin(angle);

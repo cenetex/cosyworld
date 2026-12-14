@@ -300,7 +300,8 @@ export function createShoreView({
       }
       const side = frame.subject === state.traveler ? -1 : 1;
       posed = null;
-      framing = { frame, w, h, target: cardCamera(base, {...frame, side}, a, b, w, h, floor) };
+      framing = { frame, w, h, subject: pending ? null : frame.subject,
+        target: cardCamera(base, {...frame, side}, a, b, w, h, floor) };
     }
     const target = framing?.target ?? base;
     target[4] ??= 1;
@@ -377,6 +378,10 @@ export function createShoreView({
     const level = shoreFloor(height);
     const shot = { leg: view.leg, u: region.paths[view.leg].follow ? view.u : cameraBeat(view.leg, view.u) };
     const base = region.camera(shot, width, height, level);
+    if (!walk && framing?.subject && (framing.w !== width || framing.h !== height)) {
+      if (state.company) advanceCompany(state, null, base, level, t, rect, cast, now);
+      else advance(state, null, base, level, t, rect, cast);
+    }
     const moving = state.movingLens;
     const camera = frameScene(base, now, width, height, level, t);
     if (moving && !state.movingLens) posed = null;
@@ -426,7 +431,7 @@ export function createShoreView({
         });
       }
       if (!walk && !focus) {
-        const subject = framing?.frame.subject;
+        const subject = framing?.subject;
         const line = framing?.frame.kind === "line";
         for (const {id, figure} of state.actors) {
           const pose = placement.get(figure);
