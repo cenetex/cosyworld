@@ -22,7 +22,26 @@ export function promontory(seed) {
   return { field, layer };
 }
 
-export function coastline(kit, { seed, night }, cypress) {
+// A warm bounce on the slabs nearest the lantern. Refine only those slabs,
+// leaving gaps, shadows and light from the moving cast in the surface pass.
+function lanternPool(kit, slab, a, b, z, end, lamp, sheen) {
+  const bounce = ([x, , depth]) => {
+    const dx = (x - lamp[0] - .49) / 1.19;
+    const dz = (depth - lamp[2] - .32) / .81;
+    const k = smoothStep(1 - dx * dx - dz * dz);
+    return [1 + .78 * k, 1 + .31 * k, 1 - .32 * k];
+  };
+  const step = (x, y, i, n) => x + (y - x) * i / n;
+  for (let i = 0; i < 7; i++) {
+    for (let j = 0; j < 4; j++) {
+      const corners = slab(step(a, b, i, 7), step(a, b, i+1, 7),
+        step(z, end, j, 4), step(z, end, j+1, 4), 0);
+      kit.quad(paving, corners, undefined, sheen, 0, corners.map(bounce));
+    }
+  }
+}
+
+export function coastline(kit, { seed, night, quayLamp }, cypress) {
   const { field, layer } = promontory(seed);
   field.draw(kit, { material: crag, uv: [0, 0, 1, 1], light: 0.92 });
   scatter(
@@ -84,13 +103,11 @@ export function coastline(kit, { seed, night }, cypress) {
         const a = Math.max(x, left),
           b = Math.min(x + width, right);
         if (b - a < 0.025) continue;
-        const sheen = patina(i + 1, row);
-        kit.quad(
-          paving,
-          slab(a, b - 0.009, z, end - 0.009, 0),
-          undefined,
-          0.86 + 0.22 * sheen,
-        );
+        const sheen = 0.86 + 0.22 * patina(i + 1, row);
+        if (night && quayLamp && b > quayLamp[0] - 1 && a < quayLamp[0] + 1.7 &&
+            end > quayLamp[2] - .6 && z < quayLamp[2] + 1.3)
+          lanternPool(kit, slab, a, b - .009, z, end - .009, quayLamp, sheen);
+        else kit.quad(paving, slab(a, b - .009, z, end - .009, 0), undefined, sheen);
       }
     }
   }

@@ -46,9 +46,10 @@ export function companyCast(
       arrival: actor.pose !== "sleep" && same && !reduced && !crossing ? (was ? was.arrival : {}) : null,
     };
   });
+  const priority = site.id === "greek-harbor" ? id => id === "greek-shipmaster" : role;
   for (const actor of cast
     .slice()
-    .sort((a, b) => Number(role(b.id)) - Number(role(a.id)))) {
+    .sort((a, b) => Number(priority(b.id)) - Number(priority(a.id)))) {
     if (actor.slot != null) continue;
     let slot = 1;
     while (occupied.has(slot)) slot++;
@@ -259,9 +260,19 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     const row = Math.floor(actor.slot / 4);
     p.x += ((actor.slot % 4) + 0.48 * row) * (1.29 - 0.43 * close);
     p.z -= 0.16 * (actor.slot > 1) + 0.95 * row;
+    if (site.id === "greek-harbor") {
+      // Keep the front row clear of the fixed lantern, even on a narrow screen.
+      if (actor.slot === 1) p.x += .23 * close;
+      if (actor.slot === 4) {
+        p.x -= .64 - .49 * close;
+        p.z -= .48;
+      }
+    }
     if (p.z < -9) p.y = roadHeight(p.x);
     homes.set(actor.id, p);
   }
+  const resting = site.id === "greek-harbor" && !trip && !state.frame &&
+    actors.some(a => !a.leaving && a.slot === 1 && a.rest === "Sleep");
   const gathering =
     !trip && state.meeting
       ? gather(actors, homes, state.meeting, now, close)
@@ -299,6 +310,9 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     const metres = actorHeight(id);
     const walking = !!pose?.walking;
     const stride = playable(id) ? 0.9 : 0.85;
+    const watching = resting && !gathering && !walking &&
+      (actor.slot === 0 || actor.slot === 2);
+    const direction = actor.slot === 0 ? .79 : -.97;
     placement.set(figure, {
       point, home,
       metres,
@@ -319,8 +333,9 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       distance: pose?.distance,
       time: ((pose?.distance ?? 0) * (28 / 24)) / (stride * 1.26),
       turn: (pose?.turn ?? 0) + foot.yaw,
-      nod: pose?.nod ?? 0,
-      restTurn: pose?.restTurn ?? (actor.slot === 0 ? 0.79 : -0.97),
+      nod: pose?.nod ?? (watching ? 1.95 : 0),
+      keyLight: resting && actor.slot !== 1 ? (actor.slot < 3 ? -.45 : -.85) : 0,
+      restTurn: pose?.restTurn ?? direction * (watching ? 1.24 : 1),
       feet: prior?.feet,
     });
     if (walking) figure.dataset.traversing = id;

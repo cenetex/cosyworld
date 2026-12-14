@@ -173,6 +173,7 @@ const coast = {
     };
     return {
       docked,
+      quayLamp: [0.685, 0.815, 6.51],
       cityOpen: gate("greek-gate"),
       seventhOpen: gate("greek-seven-gates"),
       night,
@@ -190,6 +191,16 @@ const coast = {
     };
   },
 };
+
+// The GPU has eight light slots. On the approach to the harbour the far
+// palace is behind the headland, so use its slot for the mooring lantern.
+// Keep this out of the terrain key so moving light never rebuilds the coast.
+export function sceneLights(style, camera, time) {
+  const { lights, quayLamp } = style;
+  if (!quayLamp || !style.night || camera[2] < -5) return lights;
+  const flame = 1.16 + 0.045 * Math.sin(3.1 * time) + 0.03 * Math.sin(7.3 * time);
+  return [...lights.slice(0, 7), [...quayLamp, flame]];
+}
 
 const valley = {
   id: "wilderness-valley",

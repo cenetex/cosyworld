@@ -121,7 +121,37 @@ export function buildThebes(kit, state) {
       beam(m.clay, handle, [x + s * h * 0.27, y + h * 0.53, z], h * 0.05);
     }
   }
+  // Position the wick, glass and shadows around a single world-space source.
+  function quayLantern([x, y, z]) {
+    const at = (dx, dy, dz = 0) => [x + dx, y + dy, z + dz];
+    const ring = (material, dy, h, r, top = r, light = 1) =>
+      cylinder(material, at(0, dy), h, r, top, undefined, light, 10);
+    ring(m.oak, -.475, .35, .18, .166, .67);
+    ring(m.oak, -.131, .017, .17, .165, 1.5);
+    ring(iron, -.466, .024, .182);
+    ring(rope, -.319, .024, .184, .188, .78);
+    ring(rope, -.285, .025, .187, .182, 1.05);
+    line(at(-.04, -.305, .177), at(-.28, -.456, .281), .02, .035);
+    line(at(-.28, -.456, .281), at(-.38, -.456, .15), 0, .035);
+    ring(iron, -.114, .03, .11, .102);
+    ring(m.bronze, -.084, .013, .089);
+    ring(night ? "#ffb736" : "#ad7643", -.071, .145, .068, .068, night ? 2.78 : 1);
+    ring(m.bronze, .074, .015, .092);
+    ring(iron, .089, .058, .118, .027);
+    ring(m.bronze, .147, .021, .026, .017);
+    for (const sign of [-1, 1]) {
+      for (const side of [-1, 1])
+        beam(iron, at(sign * .062, -.085, side * .066), at(sign * .062, .09, side * .066), .011);
+      const mid = at(sign * .058, .005, .074);
+      for (const edge of [-.07, .08])
+        beam(iron, mid, at(0, edge, .074), .006);
+    }
+    const handle = a => at(.073 * Math.cos(a), .09 + .144 * Math.sin(a));
+    for (let i = 0; i < 10; i++)
+      beam(iron, handle(i * Math.PI / 10), handle((i + 1) * Math.PI / 10), .009);
+  }
   function moorings() {
+    if (state.quayLamp) quayLantern(state.quayLamp);
     for (const x of [-3.14, -1.77, 3.39, 5.78]) {
       cylinder(m.oak, [x, 0.34, 4.61], 0.43, 0.236, 0.196, undefined, 1, 8);
       for (let i = 0; i < 3; i++) {
