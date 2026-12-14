@@ -285,7 +285,6 @@
     ":is(body,:where(.title-intro)) .card:is([data-unrevealed=\"true\"],[data-locked=\"true\"]) .card-back { display: block }",
     ":is(body,:where(.title-intro)) .card:is([data-unrevealed=\"true\"],[data-locked=\"true\"])>:not(.card-back) { visibility: hidden }",
     ":is(body,:where(.title-intro)) .card[data-locked=\"true\"]>.name { visibility: visible; z-index: 5 }",
-    ":root body[data-harbor] #hand .card.avatar[style*=\"--harbor-portrait\"][data-locked=\"false\"][data-unrevealed=\"false\"] .art:not(:has([data-shade]))::before { background: var(--harbor-portrait,none) center / cover no-repeat; content: \"\"; inset: 0; pointer-events: none; position: absolute; z-index: 1 }",
     ":root body[data-harbor] .dialogue:has([data-harbor-story]:not([hidden]))>:is(#speech-row,#beat-behind) { display: none }",
     ":root body[data-harbor] { --harbor-card-height: min(20.8dvh,11.7vw); --harbor-gap: 1.4vw; --harbor-panel-width: 26vw }",
     ":root { --action-font: clamp(1rem,1.25vw,1.125rem)/1.4 Georgia,serif; --danger: #ff8f84; --focus: #e8cf97; --gold: #dfc38d; --muted: #b9b6bc }",

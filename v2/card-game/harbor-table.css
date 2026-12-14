@@ -114,14 +114,6 @@ body[data-harbor] #cast [data-avatar="greek-rhapsode"] .portrait-held-item[data-
   }
   [data-harbor-story] button:last-child { min-height: max(44px, var(--harbor-card-height) * .28); }
 }
-:root body[data-harbor] #hand .card.avatar[style*="--harbor-portrait"][data-locked="false"][data-unrevealed="false"] .art:not(:has([data-shade]))::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: var(--harbor-portrait, none) center / cover no-repeat;
-  pointer-events: none;
-}
 @media (max-width: 700px) {
   [data-harbor-story]:not([hidden]) { gap: 4px; padding: 8px; min-height: 96px; }
   [data-harbor-story] button:first-child { min-height: 30px; }

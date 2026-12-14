@@ -1,5 +1,4 @@
 import { corpseAt, currentActor, legalActions, people } from "./rules.mjs";
-import { imageUrl } from "./images.mjs";
 import { shadeAppearance } from "./player-fate-art.mjs";
 
 const shipmaster = "greek-shipmaster";
@@ -85,9 +84,8 @@ export function harborTable($, { getWorld, known, canPlay, commitAction, foldHan
       expanded = harbor;
     }
     if (!harbor && !pairs.size && panel.hidden) return;
-    for (const [card, figure] of pairs.values()) {
+    for (const [, figure] of pairs.values()) {
       figure.removeAttribute("data-harbor-person");
-      card.style.removeProperty("--harbor-portrait");
     }
     pairs = new Map();
     panel.hidden = action.hidden = true;
@@ -103,10 +101,6 @@ export function harborTable($, { getWorld, known, canPlay, commitAction, foldHan
       figure.setAttribute("data-harbor-person", "");
       const asleep = figure.dataset.pose === "sleep";
       if (id === shipmaster && asleep && world.actors[id].sleeping && id !== actor) lead = id;
-      if (cast.includes(id) && (!asleep || lead === id)) {
-        const art = imageUrl("./assets/harbor/" + id + (asleep ? "-rest" : "") + ".webp");
-        card.style.setProperty("--harbor-portrait", `url("${art}")`);
-      }
     }
     const resting = document.body.hasAttribute("data-harbor-rest");
     picked = resting ? null : selected.at(-1);
