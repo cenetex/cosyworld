@@ -32,7 +32,7 @@ export function expressionTrack(id) {
     weights[3] = 0.63 * smile;
     weights[4] = brow;
     weights[5] = brow * (0.89 + 0.11 * direction);
-    weights[6] = gaze;
+    weights[6] = -gaze;
     weights[7] = weights[8] = blink;
     face.nod = speaking ? 4.2 * beat * pause : 2.8 * Math.pow(stress, 4);
     face.tilt = direction * (speaking ? 2.8 * Math.sin(2.13 * t) : -1.6);

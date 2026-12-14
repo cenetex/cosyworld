@@ -205,11 +205,6 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   function morph(weights, camera) {
     const view = camera && portrait.POSITION && portraitView(skin, camera.turn, camera.ray);
     const grip = weights.length - 1;
-    const face = camera?.portraitWeights;
-    if (face && face.length === 9 && grip === 9) {
-      weights = weights.slice();
-      for (let i = 0; i < grip; i++) weights[i] = face[i];
-    }
     const sameHand = lastWeights && lastWeights[grip] === weights[grip];
     const sameFace = lastWeights && view?.yaw === lastView?.yaw && view?.pitch === lastView?.pitch &&
       weights.every((w, i) => i === grip || w === lastWeights[i]);
@@ -363,7 +358,15 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       }
     }
     joints.forEach((id, i) => product(world[id], bind.subarray(i*16, i*16+16), skin, i*16));
-    if (morphs.length) morph(rest?.weights ?? value(mesh, "weights", meshes[0].weights), camera);
+    if (morphs.length) {
+      let weights = rest?.weights ?? value(mesh, "weights", meshes[0].weights);
+      const face = camera?.portraitWeights;
+      if (!rest && face?.length === 9 && weights.length === 10) {
+        if (weights === meshes[0].weights) weights = weights.slice();
+        for (let i = 0; i < 9; i++) weights[i] = face[i];
+      }
+      morph(weights, camera);
+    }
     const held = socket();
     if (!rest && reach?.inRight && right[2] >= 0) held.set(position(palm()), 12);
     return held;
