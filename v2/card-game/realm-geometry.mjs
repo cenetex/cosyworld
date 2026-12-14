@@ -169,7 +169,7 @@ export async function prepareRealm(site, style, walk) {
     if (region.streamed) {
       const build = sceneBuilder(set.id),
         mesh = geometry();
-      build(mesh, set);
+      build(mesh, cell.side && !cell.preview ? { ...set, exitSide: cell.side } : set);
       const part = mesh.pack();
       part.vertices = translate(part.vertices, 7, cell);
       part.strokes = translate(part.strokes, 11, cell);

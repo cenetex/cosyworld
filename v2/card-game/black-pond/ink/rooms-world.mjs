@@ -163,7 +163,7 @@ function workshop(g, id, seed, night) {
       }
     }
   }
-  function room(k, passage = false) {
+  function room(k, passage = false, exit = 0) {
     block(0, 0.65, -3.3, 24, 6, 0.2, k);
     block(0, 0.65, -3.13, 24, 1.05, 0.14, walnut, maple);
     for (let x = -9; x <= 9; x += 0.56)
@@ -171,6 +171,16 @@ function workshop(g, id, seed, night) {
     for (const y of [0.67, 1.68, 4.78, 5.16])
       block(0, y, -3.03, 22, 0.11, 0.22, oak, maple, ink);
     for (const d of sides) {
+      if (d === exit) {
+        const x = d * 5.15;
+        block(x, 0.65, -2.16, 0.3, 4.83, 2.26, k, walnut, k);
+        block(x, 3.48, 0.34, 0.3, 2, 2.78, k);
+        block(x, 0.65, -1.07, 0.46, 2.91, 0.21, walnut, maple, oak);
+        block(x, 3.44, 0.31, 0.5, 0.21, 3.02, oak, maple, walnut);
+        for (const y of [0.69, 0.92, 3.25, 3.37])
+          block(x, y, -1.06, 0.5, 0.065, 0.25, brass, cream);
+        continue;
+      }
       if (passage) {
         const x = d * 5.15;
         for (const side of sides) {
@@ -775,7 +785,7 @@ function academy(a, id) {
   }
 }
 
-function station(a, id, open) {
+function station(a, id, open, exit) {
   const {
     room,
     planks,
@@ -862,7 +872,7 @@ function station(a, id, open) {
       block(x - 0.74, 2, -2.8, 0.14, 0.12, 0.14, brass);
     }
   };
-  room(parlour ? "#c7844d" : teal);
+  room(parlour ? "#c7844d" : teal, false, exit);
   planks(kitchen || dispatch || booth);
   if (kitchen) {
     for (let i = 0; i < 5; i++) {
@@ -999,7 +1009,7 @@ function station(a, id, open) {
     for (const d of sides)
       panel(0.53 + d * 0.46, 2.04, -2.32, 0.77, 0.25, brass, 4);
     panel(-1.87, 3.94, -2.82, 0.74, 0.3, "#fe301e", 4);
-    chair(-2.06, -0.75, teal);
+    chair(-3.36, -1.53, teal);
     const boom = [
       [-2.31, 1.58, -1.89],
       [-1.75, 3.34, -1.89],
@@ -1418,7 +1428,7 @@ function lakeside(a, id) {
   }
 }
 
-export function roomsWorld(g, { id, seed, night, painting = "" }) {
+export function roomsWorld(g, { id, seed, night, painting = "", exitSide }) {
   const art = workshop(
     g,
     id,
@@ -1427,7 +1437,7 @@ export function roomsWorld(g, { id, seed, night, painting = "" }) {
   );
   if (id.startsWith("ruby-high-")) academy(art, id);
   else if (id.startsWith("ratiradio-") || id === "boardyai-parlour")
-    station(art, id, painting?.includes("listening-room-booth-open"));
+    station(art, id, painting?.includes("listening-room-booth-open"), exitSide);
   else if (["theatre", "train", "loft", "pavilion"].includes(id))
     lakeside(art, id);
 }
