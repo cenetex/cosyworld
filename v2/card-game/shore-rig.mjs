@@ -219,6 +219,8 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   }
 
   const skirts = [];
+  const apron = nodes.some(node => node.name === "Apron.Thigh.L");
+  const robe = meshes[0].extras?.appearance?.cut === "peplos";
   const parts = meshes[0].primitives.map(part => {
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
@@ -228,14 +230,14 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     const fibers = fibre && new Int8Array(buffer, offset(fibre), 4 * fibre.count);
     const positions = floats(a.POSITION);
     const slots = [];
-    if (appearance?.cut === "apron" || appearance?.cut === "peplos") {
+    if (apron || robe) {
       const ids = bytes(accessors[a.JOINTS_0]);
       const names = joints.map(i => nodes[i].name);
       let folded = false, ranges;
       skirts.push(asleep => {
         if (asleep === folded) return;
         folded = asleep;
-        ranges ??= foldSkirt(appearance.cut, names, positions, ids) ?? [];
+        ranges ??= foldSkirt(apron, names, positions, ids) ?? [];
         for (const [location, offset, seated, standing] of ranges) {
           gl.bindBuffer(gl.ARRAY_BUFFER, slots[location]);
           gl.bufferSubData(gl.ARRAY_BUFFER, offset, asleep ? seated : standing);
@@ -310,7 +312,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   function pose(seconds, name = "Idle", prior = null, mix = 1, combat, reach, camera) {
     if (!joints.length) return null;
     const rest = name === "Sleep" || name === "Repose"
-      ? restPose(name, seconds, clips, meshes[0], scale) : null;
+      ? restPose(name, seconds, clips, meshes[0], scale, apron || robe) : null;
     const current = rest ? sample(rest.clip, 0) : sample(name, seconds);
     const previous = !rest && prior && mix < 1 ? sample(prior.name, prior.time) : null;
     const jointsPose = rest?.angles ?? combat;

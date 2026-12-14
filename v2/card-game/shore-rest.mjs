@@ -55,8 +55,7 @@ function spirit(breath, pip) {
 // A long skirt has no solid thighs underneath. Its walking weights follow
 // both thighs and would swing the hem past the face in a deep fold. Fit the
 // panels to a seated profile from the floor to the knees and back to the belt.
-export function foldSkirt(cut, names, positions, joints) {
-  const apron = cut === "apron";
+export function foldSkirt(apron, names, positions, joints) {
   const bone = apron ? "Apron.Thigh." : "Thigh.";
   const left = names.indexOf(bone + "L"), right = names.indexOf(bone + "R");
   const root = names.indexOf("Root");
@@ -65,18 +64,31 @@ export function foldSkirt(cut, names, positions, joints) {
     if (joints[4*i] === left || joints[4*i+1] === right) rows.push(i);
   }
   if (!rows.length) return;
+  const hem = rows.reduce((min, i) => Math.min(min, positions[3*i+1]), 1);
   const lo = rows[0], hi = rows.at(-1) + 1;
   const folded = positions.slice(3 * lo, 3 * hi);
   const anchors = joints.slice(4 * lo, 4 * hi);
   for (const i of rows) {
     const k = (i - lo) * 3;
-    const y = folded[k+1], z = folded[k+2];
+    const z = folded[k+2];
+    const y = folded[k+1];
     const edge = Math.max(0, (.56 - y) / .41);
     const top = Math.max(0, Math.min(1, (y - .56) / .505));
     const front = Math.max(0, Math.min(1, .5 + z * 2.35));
     const lift = (1 - top) * (.022 + front * (.46 - edge * .42));
     folded[k+1] = lift + top * Math.max(.02, y - .9);
     folded[k+2] = (1-top) * (z * .69 + edge * .37 + .017) + top * (z - .26);
+    if (apron) {
+      // The shorter panels wrap the thighs. Extend longer aprons around
+      // the bent knee while keeping the original opening at the belt.
+      const knee = Math.max(.58, hem);
+      const t = Math.min(1, (1.065 - y) / (1.065 - knee));
+      const shin = Math.max(0, knee-y) / .26;
+      folded[k] *= 1 + .06*t;
+      const waist = Math.max(0, 1 - 4*t);
+      folded[k+1] = .08 + .289*t + .70*z + (.085 - .70*z)*waist - .184*shin;
+      folded[k+2] = -.26 + .26*t - .70*z + 1.7*z*waist + (.232 + 1.28*z)*shin;
+    }
     anchors.fill(root, 4*(i-lo), 4*(i-lo+1));
   }
   return [
@@ -104,12 +116,11 @@ function still(pip, keeper) {
   };
 }
 
-export function restPose(name, time, clips, mesh, scale) {
+export function restPose(name, time, clips, mesh, scale, robe) {
   const pip = clips.has("Offer"), keeper = clips.has("Hush"), wheels = clips.has("Roll");
   const asleep = name === "Sleep";
   const breath = asleep ? .82 * Math.sin(time * Math.PI / 2.5) : 0;
   const tucked = ["Vale", "Ash", "Tavi"].includes(mesh.name);
-  const robe = ["apron", "peplos"].includes(mesh.extras?.appearance?.cut);
   const angles = !asleep && !wheels ? still(pip, keeper)
     : pip || keeper ? spirit(breath, pip)
     : seated(breath, scale, tucked, wheels, robe);
@@ -118,8 +129,8 @@ export function restPose(name, time, clips, mesh, scale) {
     angles.Chest = [11, 2, -6];
   }
   if (asleep && mesh.extras?.appearance?.solar) {
-    angles["Wing.L"] = [-12, 18, 32];
-    angles["Wing.R"] = [-12, -18, -32];
+    angles["Wing.L"] = [-12, 24, 21];
+    angles["Wing.R"] = [-12, -24, -21];
   }
   return {
     angles, pip, recline: !asleep && !wheels,
