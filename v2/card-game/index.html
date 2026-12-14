@@ -49,12 +49,12 @@
     <link rel="stylesheet" href="./greek-stage.css" />
     <link rel="stylesheet" href="./pip-paperdoll.css" />
     <link rel="stylesheet" href="./card-tiers.css" />
+    <link rel="stylesheet" href="./harbor-table.css" />
     <link rel="stylesheet" href="./sleep.css" />
     <link rel="stylesheet" href="./listener-reading-table.css" />
     <link rel="stylesheet" href="./wilderness-spread.css" />
     <link rel="stylesheet" href="./character-sheet.css" />
     <link rel="stylesheet" href="./coordinate-view.css" />
-    <link rel="stylesheet" href="./harbor-table.css" />
     <!-- card-image-preload:start -->
     <!-- card-image-preload:end -->
     <script type="module" src="./entry.mjs"></script>
@@ -132,6 +132,10 @@
           <span class="beat-live-dot" aria-hidden="true">●</span>
           <span>live</span><span class="beat-live-count"></span>
         </button>
+        <section data-harbor-story hidden aria-label="On the quay">
+          <button type="button"></button>
+          <button data-harbor-sit type="button"></button>
+        </section>
         <div id="speech-row" class="speech-row beat-card beat-front" hidden>
           <span
             id="speaker-portrait"

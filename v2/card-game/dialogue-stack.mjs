@@ -401,6 +401,8 @@ export function createDialogueStack({
           entry.kind === "action" &&
           entry.actorId === front.speakerId,
       );
+    speechRow.toggleAttribute("data-harbor-arrival", ownAction?.verb === "move" &&
+      ownAction.actorId === viewer && ownAction.fromLocationId === "greek-ship" && scene.locationId === "greek-harbor");
     const hiddenActor = ownAction && hiddenFor(world, viewer)?.id;
     const actionView =
       ownAction && !sightKey() &&

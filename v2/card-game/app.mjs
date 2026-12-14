@@ -2,7 +2,7 @@ import { solarForm } from "./solar-forms.mjs";
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder } from "./mystery-view.mjs";
 import { resolveEscape, transitionFoldHand, transitionHandTap } from "./hand-state.mjs";
-import { harborOrder, tableHover } from "./harbor-table.mjs";
+import { harborOrder, harborTable } from "./harbor-table.mjs";
 import { createHandDock, followQuests, setStyle, sideQuest } from "./hand-dock.mjs";
 import { createPackTable } from "./pack-table.mjs";
 import { createStageView } from "./stage-view.mjs";
@@ -1971,6 +1971,7 @@ function renderScene() {
   shownSceneLine = scene.line;
   stageView.renderStageScene({ view, scene, resolvedBeat, reviewing });
   dialogueStack.renderBeatStack({ view, scene, visibleText });
+  harborView.render(selected, reviewing);
 }
 const memoryProse = createMemoryProse(renderLog);
 function renderLog(open = $("history-dialog").open) {
@@ -1993,14 +1994,18 @@ function renderLog(open = $("history-dialog").open) {
     memories: selected => memoriesSection(inner, paragraphs, { selected, art: placeArt, retry: () => { memoryProse.close(); renderLog(); } }),
   });
 }
-const clearHover = tableHover($);
+const harborView = harborTable($, {
+  getWorld: () => world, known: id => !cardIsClosed(id) && !sightKind(id),
+  canPlay: () => !selectionBlocked() && !playQueue.pending && !reviewing && !cardsCooling,
+  commitAction, syncLayering, reveal: id => revealHandCard(id),
+});
 function render() {
   return withCardLocks(world, renderTable);
 }
 function renderTable() {
   elysiumPortrait.sync(world);
   if (questOpen && !questEntry(questOpen)) questOpen = false;
-  clearHover();
+  harborView.clearHover();
   showWorldTier(world, worldLogoKey(location.href));
   renderPlayers();
   music.setStarted(musicHasStarted());
@@ -2098,7 +2103,7 @@ function renderTable() {
   if (packPlace !== placeHere() && packPrompt()?.kind === "reveal") restedChoice = null;
   packPlace = placeHere();
   featuredRoomItem = roomItemLead(world, dealt, [pickedQuest(), ...liveQuests.filter((quest) => questVisible(world, quest))], plays, cardIsClosed, featuredRoomItem);
-  const harbor = placeHere() === "greek-harbor" && !cardIsClosed(placeHere()) && !sightKind(placeHere()) && !dreaming;
+  const harbor = placeHere() === "greek-harbor" && !cardIsClosed(placeHere()) && !sightKey() && !dreaming && !world.standoffs.some(s => s.location === placeHere());
   document.body.toggleAttribute("data-harbor", harbor);
   document.body.toggleAttribute("data-harbor-rest", harbor && rowCollapsed);
   const roomCards = pipPrelude() ? ["moth"] : roomCardOrder(dealt, cameFrom(), featuredRoomItem, atHere, stackedPlace, (id) => curseOffer(world, currentActor(world), id));
@@ -2256,7 +2261,7 @@ function renderTable() {
           .querySelector(part)
           .animate({ opacity: [0, 1] }, { duration: LAYOUT_MS });
     if (!sameWorld) playLevelUps();
-    if (arriving) revealHandCard(renderedHandPlace, { instant: true });
+    if (arriving && !harbor) revealHandCard(renderedHandPlace, { instant: true });
     // A scene change's new cards rise after the old ones fall and a beat.
     const entering = (count) => {
       const timing = swapTiming(swap.left, count, swap.fallen);

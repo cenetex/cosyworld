@@ -43,7 +43,7 @@ export function createStageScenery({
       ? null
       : pack?.name || "The reflected shore";
     const brandName = document.querySelector(".brand span");
-    brandName.textContent = worldName && locationId === "greek-harbor" ? knownName(locationId) : worldName || "…";
+    brandName.textContent = worldName && locationId === "greek-harbor" ? knownName(locationId).replace(/^The /, "") : worldName || "…";
     brandName.toggleAttribute("data-covered", !worldName);
     const site = startingPip || document.querySelector(".brand [data-logo]");
     const brand = site ? "Lonely Forest" : "CosyWorld"; // the toolbar's name

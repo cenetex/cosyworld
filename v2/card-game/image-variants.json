@@ -8765,6 +8765,60 @@
       "phone": "assets/optimized/phone/webp/greek-drama/wool.webp",
       "phoneHash": "8d059faaeda1feef3397a33503276de9f4633f5aa22ded8bc84d7a6aab4c4cb1"
     },
+    "assets/harbor/fate-blind.webp": {
+      "sourceHash": "d129f251507b5ab9ff1c349e6f4dd32abb56bba26a6c8e7e89f4e22b8b49face",
+      "stage": "assets/harbor/fate-blind.webp",
+      "stageHash": "d129f251507b5ab9ff1c349e6f4dd32abb56bba26a6c8e7e89f4e22b8b49face",
+      "card": "assets/harbor/fate-blind.webp",
+      "cardHash": "d129f251507b5ab9ff1c349e6f4dd32abb56bba26a6c8e7e89f4e22b8b49face",
+      "phone": "assets/harbor/fate-blind.webp",
+      "phoneHash": "d129f251507b5ab9ff1c349e6f4dd32abb56bba26a6c8e7e89f4e22b8b49face"
+    },
+    "assets/harbor/fate-death.webp": {
+      "sourceHash": "415aa97246398f8061cbf255095643dadf3db297e177f93690b4a5196b3dc93f",
+      "stage": "assets/harbor/fate-death.webp",
+      "stageHash": "415aa97246398f8061cbf255095643dadf3db297e177f93690b4a5196b3dc93f",
+      "card": "assets/harbor/fate-death.webp",
+      "cardHash": "415aa97246398f8061cbf255095643dadf3db297e177f93690b4a5196b3dc93f",
+      "phone": "assets/harbor/fate-death.webp",
+      "phoneHash": "415aa97246398f8061cbf255095643dadf3db297e177f93690b4a5196b3dc93f"
+    },
+    "assets/harbor/greek-rhapsode.webp": {
+      "sourceHash": "8992aa2d1b3dd2629f9246293fdcb4421a497921e0949454c49c20a7d2d0fa5e",
+      "stage": "assets/harbor/greek-rhapsode.webp",
+      "stageHash": "8992aa2d1b3dd2629f9246293fdcb4421a497921e0949454c49c20a7d2d0fa5e",
+      "card": "assets/harbor/greek-rhapsode.webp",
+      "cardHash": "8992aa2d1b3dd2629f9246293fdcb4421a497921e0949454c49c20a7d2d0fa5e",
+      "phone": "assets/harbor/greek-rhapsode.webp",
+      "phoneHash": "8992aa2d1b3dd2629f9246293fdcb4421a497921e0949454c49c20a7d2d0fa5e"
+    },
+    "assets/harbor/greek-shipmaster-rest.webp": {
+      "sourceHash": "e7f4b4413b95e1f20aa44db4c65d3f557f0f9d7a54f2799075ef5e2a3a8a8b6d",
+      "stage": "assets/harbor/greek-shipmaster-rest.webp",
+      "stageHash": "e7f4b4413b95e1f20aa44db4c65d3f557f0f9d7a54f2799075ef5e2a3a8a8b6d",
+      "card": "assets/harbor/greek-shipmaster-rest.webp",
+      "cardHash": "e7f4b4413b95e1f20aa44db4c65d3f557f0f9d7a54f2799075ef5e2a3a8a8b6d",
+      "phone": "assets/harbor/greek-shipmaster-rest.webp",
+      "phoneHash": "e7f4b4413b95e1f20aa44db4c65d3f557f0f9d7a54f2799075ef5e2a3a8a8b6d"
+    },
+    "assets/harbor/greek-shipmaster.webp": {
+      "sourceHash": "89a624bbaf3b609bff926c2425f8162ea05b6feb95e5f3f55e4afb3e7ecc0a25",
+      "stage": "assets/harbor/greek-shipmaster.webp",
+      "stageHash": "89a624bbaf3b609bff926c2425f8162ea05b6feb95e5f3f55e4afb3e7ecc0a25",
+      "card": "assets/harbor/greek-shipmaster.webp",
+      "cardHash": "89a624bbaf3b609bff926c2425f8162ea05b6feb95e5f3f55e4afb3e7ecc0a25",
+      "phone": "assets/harbor/greek-shipmaster.webp",
+      "phoneHash": "89a624bbaf3b609bff926c2425f8162ea05b6feb95e5f3f55e4afb3e7ecc0a25"
+    },
+    "assets/harbor/vale.webp": {
+      "sourceHash": "15f2737cf07b6dd8b59a457f720b894fed948906f33436a435a13d18a1121620",
+      "stage": "assets/harbor/vale.webp",
+      "stageHash": "15f2737cf07b6dd8b59a457f720b894fed948906f33436a435a13d18a1121620",
+      "card": "assets/harbor/vale.webp",
+      "cardHash": "15f2737cf07b6dd8b59a457f720b894fed948906f33436a435a13d18a1121620",
+      "phone": "assets/harbor/vale.webp",
+      "phoneHash": "15f2737cf07b6dd8b59a457f720b894fed948906f33436a435a13d18a1121620"
+    },
     "assets/hoppycat-archive/hoppycat-arc-cutout.png": {
       "sourceHash": "921b74b9477e89e2458ac560de0b47bafc8b9ab12f250957fc256e31b16d3ce3",
       "stage": "assets/optimized/stage/png/hoppycat-archive/hoppycat-arc-cutout.webp",

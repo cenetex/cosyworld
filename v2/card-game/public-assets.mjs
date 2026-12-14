@@ -102,6 +102,8 @@ const files = [
     (id) => `assets/black-pond/${id}.glb`,
   ),
   "harbor-table.mjs", "harbor-table.css",
+  ...["vale", "greek-shipmaster", "greek-shipmaster-rest", "greek-rhapsode", "fate-blind", "fate-death"]
+    .map(id => `assets/harbor/${id}.webp`),
   "blind-view.mjs",
   "bow-art.mjs",
   "pip-paperdoll.mjs",
