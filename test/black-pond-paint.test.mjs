@@ -95,6 +95,11 @@ it("fits separate mouth and eye paint to each traveller's rest shape", () => {
     const uv = portraitInk(points);
     expect(uv.length).toBe(points.length);
     const plate = (index) => uv[index * 3 + 2];
+    for (const [channel, anchor] of [665, 2759].entries()) {
+      const [x, y, z] = points.slice(3 * anchor, 3 * anchor + 3);
+      const height = (x + .0790465) * -.099947 + (y - 1.6398259) * .989709 - (z - .0022925) * .102404;
+      expect(Math.abs(-uv[channel] / 2550 - height)).toBeLessThan(.0002);
+    }
     expect(plate(panelEnds.skin - 1)).toBe(0);
     expect(plate(panelEnds.eyes)).toBe(0);
     expect(

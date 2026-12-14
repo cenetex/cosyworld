@@ -33,8 +33,19 @@ export const scalpInk = names.length + 1;
 
 export function portraitInk(positions, hair) {
   const bytes = new Uint8Array(positions.length);
-  if (hair === "tonsure") {
-    for (let i = 0; i < lips[0][1]; i++) bytes[3 * i + 2] = scalpInk;
+  // Skin has no UV motif. Store the nose tip and lower lip heights in its two free bytes.
+  function height(index) {
+    const i = 3 * index;
+    const y = -0.099947 * (positions[i] * 100 + 7.90465)
+      + 0.989709 * (positions[i + 1] * 100 - 163.98259)
+      - 0.102404 * (positions[i + 2] * 100 - 0.22925);
+    return Math.round(Math.min(255, Math.max(0, -25.5 * y)));
+  }
+  const nose = height(665), lip = height(2759);
+  for (let i = 0; i < lips[0][1]; i++) {
+    bytes[3 * i] = nose;
+    bytes[3 * i + 1] = lip;
+    if (hair === "tonsure") bytes[3 * i + 2] = scalpInk;
   }
   for (const [name, start, end] of fields) {
     let left = Infinity,

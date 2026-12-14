@@ -26,6 +26,16 @@ def guest(i, version=3):
 
 
 class Faces(unittest.TestCase):
+    def test_named_faces(self):
+        points = landmarks(BODY)
+        vale = {"face": [1, 1, 1, 1, 0], "lid": 1}
+        rows = np.array([portrait(points, r) for r in [vale, *RECIPES.values()]])
+        # Compare at 96 px head height without hair, colour or clothing.
+        self.assertEqual(compare(rows, 1.5)[0], 0)
+        for name, recipe in RECIPES.items():
+            with self.subTest(visitor=name):
+                self.check_head(Pattern(POND / (name + ".glb")), recipe)
+
     def test_v3_slots(self):
         rows = [guest(i) for i in range(1000)]
         self.assertEqual(
@@ -85,7 +95,7 @@ class Faces(unittest.TestCase):
         extras = model.mesh["extras"]
         self.assertEqual(extras["appearance"], recipe)
         self.assertEqual(extras["targetNames"], MASTER.mesh["extras"]["targetNames"])
-        self.assertEqual(len(model.doc["animations"]), 10)
+        self.assertEqual(len(model.doc["animations"]), 2 if recipe["cut"] == "seated" else 10)
         mesh = model.mesh["primitives"][0]
         warp = face_warp(recipe)
         rest = model.array(model.access[mesh["attributes"]["POSITION"]])
@@ -110,7 +120,7 @@ class Faces(unittest.TestCase):
                     indices, MASTER.array(old["indices"], "<H", 1).ravel()
                 )
                 if attr == "POSITION":
-                    expected = world(warp(local(BODY.p[indices] + original)))
+                    expected = world(warp(local(BODY.p[indices] + original), indices))
                     np.testing.assert_allclose(
                         rest[indices] + delta, expected, atol=2e-7
                     )
