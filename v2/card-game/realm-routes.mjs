@@ -57,6 +57,7 @@ export function joinSites(a, b, wheeled = false) {
   const sign = link?.sign ?? (a.id < b.id ? 1 : -1);
   const door = kind === "door";
   const entering = a.id === "behind-station";
+  const leaving = kind === "path" && a.id === "forest-cottage";
   const width = link?.width ?? (kind === "campus" ? 12.6 : 13.2);
   const shift = [end.x - start.x - sign * width, end.y - start.y, end.z - start.z];
   if (link) {
@@ -121,6 +122,13 @@ export function joinSites(a, b, wheeled = false) {
       lens[1] += point.y - mix(p[1], q[1], blend) + 0.23 * arc;
       lens[2] += point.z - mix(p[2], q[2], blend) + (door ? -1.28 : 0.36) * arc;
       if (link) crossingCamera(link, lens, route, u, point);
+      if (leaving) {
+        // Watch Vale leave from inside, then follow out behind them, so the room never shows as an open box.
+        const look = smoothStep(u / 0.32) * smoothStep((1 - u) / 0.3);
+        const yaw = sign * 0.8;
+        const follow = [point.x - 3.4 * Math.sin(yaw), point.y + 1.5, point.z + 3.4 * Math.cos(yaw), yaw];
+        for (let i = 0; i < 4; i++) lens[i] = mix(lens[i], follow[i], look);
+      }
       if (door) {
         const s = entering ? u : 1 - u;
         const middle = smoothStep(s / 0.275) * smoothStep((1 - s) / 0.105);
