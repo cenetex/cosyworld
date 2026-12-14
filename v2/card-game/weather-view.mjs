@@ -5,7 +5,7 @@ import {
 } from "./weather-shader.mjs";
 import { blendUniforms, scaresEnabled, SCARES_CHANGE, WEATHER_EASE_MS } from "./transitions.mjs";
 import { onStageLight, stageLight } from "./stage-light-view.mjs";
-import { isNeutral, LIGHT_TINTS, nightness } from "./stage-light.mjs";
+import { isNeutral, LIGHT_TINTS } from "./stage-light.mjs";
 import { imageUrl } from "./images.mjs";
 
 const live = new Map();
@@ -185,9 +185,11 @@ function animate(layer, weather, ease) {
         : (now - state.since) / WEATHER_EASE_MS;
       const uniforms = {
         ...blendUniforms(state.from, state.uniforms, progress),
-        dark: light ? nightness(light.hour) : 0,
+        dark: light?.dark ?? 0,
         ...onPainting(stage, light),
-        shade: light?.shade ?? [1, 1, 1],
+        // 3D cameras have their own sky and light the surfaces before the fog.
+        ...(state.mode === "fixed" ? { stars: 0 } : {}),
+        shade: state.mode ? [1, 1, 1] : light?.shade ?? [1, 1, 1],
         vignette: light?.vignette ?? 0,
         // A hit's flash rises fast and fades.
         flash:
@@ -206,6 +208,16 @@ function animate(layer, weather, ease) {
         state.frame = requestAnimationFrame(draw);
     };
     state.draw = draw;
+    const mode = () => stage.hasAttribute("data-shore") ? "shore"
+      : stage.querySelector(":scope > [data-ink-place]") ? "fixed" : null;
+    state.mode = mode();
+    state.camera = new MutationObserver(() => {
+      const next = mode();
+      if (state.mode === next) return;
+      state.mode = next;
+      if (!state.frame) draw();
+    });
+    state.camera.observe(stage, { childList: true, attributeFilter: ["data-shore"] });
     state.resize = new ResizeObserver(() => {
       forgetFrame(stage);
       resize();
@@ -217,6 +229,7 @@ function animate(layer, weather, ease) {
       cancelAnimationFrame(state.frame);
       state.frame = 0;
       state.resize?.disconnect();
+      state.camera.disconnect();
       live.delete(layer);
       canvas.remove();
       delete layer.dataset.shader;

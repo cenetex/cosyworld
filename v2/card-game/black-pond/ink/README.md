@@ -28,6 +28,10 @@ Choose **Settings → Play → Stage → Painted + Ink**. A fixed camera frames 
 
 Each place uses a procedural set, depth contours and brush paths. The painted cards, custom drawings, earned scenes, special story art and covered objects retain their original artwork. **pond-stage.mjs** selects the set and its sky. **pond-world.mjs** mounts the same item meshes for the floor and hands. **test/atlas-ink.test.mjs** checks the live catalog against both builders.
 
+The illustrated stage, fixed sets and travel use the same clock in **stage-light.mjs**. Edit its hourly keys to change daylight across all views. **stage-palette.mjs** converts that light to colors for the landscape, air, water and cast. Keep local materials in the set builders. The weather layer adds rain, mist and light pools over shaded geometry. The fixed sky supplies its own moon and stars.
+
+Run `CASES=harbor node v2/scripts/smoke-greek-stage.mjs` to check the fixed camera at noon, dusk and midnight. Rebuild the travel shader with `node v2/scripts/build-card-shore.mjs` after changing its GLSL or the shared lamp color.
+
 **stage-floor.mjs** casts the existing floor marks through the final fixed camera. It checks the nearby triangles for ground height and tests sightlines past leaves and railings. On the train, side props can rest on the benches. The objects keep those world coordinates during arrival. Their faces and tapered paths share the landscape depth buffer. **stage-shadows.mjs** caches a light-space depth map for the set and props. A lit floor lamp illuminates nearby surfaces.
 
 The game keeps the original item cards and the existing limits of six floor items on desktop and three on narrow screens. Held items and continuous walks use the separate item previews. Hiding the fixed scene restores the illustrated fallback.

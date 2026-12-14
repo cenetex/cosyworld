@@ -53,7 +53,6 @@
         bottom: calc(max(25.5cqh, var(--cast-bottom)) - var(--cast-bottom)) !important;
       }
     }
-    & > .stage-grade, & > .weather-layer[data-shader] { opacity: .32; }
     & > .scene-shade {
       background: linear-gradient(#09092177, transparent 20%, transparent 74%, #08091db0);
     }
@@ -76,9 +75,13 @@
         --x: 50%;
       }
     }
-    & .greek-model, & [data-ink-prop] {
-      --tod-figure: brightness(.95) saturate(.99);
-    }
+  }
+  &:is([data-shore], :has(> [data-ink-place])) {
+    & :is(#cast, .stage-figures, #floor-items) { --tod-figure: var(--ink-figure); }
+    & > .stage-grade::after { --tod-shade: #808080; }
+    & > .stage-grade::before { opacity: .25; }
+    & > .stage-grade::after, & > .weather-layer[data-shader] { opacity: .5; }
+    & > .stage-figures::before { display: none; }
   }
   & [data-covered="false"]:has(> [data-ink-prop]) {
     & > img { opacity: 0; }
@@ -221,7 +224,7 @@ dialog.ismene-scene {
       opacity: 1;
       &[data-card-left] { left: calc(50% - var(--offset)) !important; }
       &[data-card-subject] .greek-model {
-        --tod-figure: brightness(1.14) saturate(1.08) drop-shadow(2px -1px 2px #a0ccff8c);
+        --tod-figure: var(--ink-figure,) brightness(1.14) saturate(1.08) drop-shadow(2px -1px 2px #a0ccff8c);
       }
     }
     &[data-card-shot="pair"] #cast .portrait:has(.greek-model) {

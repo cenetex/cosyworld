@@ -1,3 +1,4 @@
+import { amber } from "../stage-palette.mjs";
 import { brush, paintVertex, paintFragment } from "./paint.mjs";
 import { weave } from "./weave.mjs";
 
@@ -109,7 +110,7 @@ uniform int company;
 uniform vec2 marks[4];
 uniform vec2 ripple;
 uniform float age;
-const vec3 honey=vec3(1.,.57,.22);
+const vec3 honey=${amber};
 float spot(vec2 v){return exp(-dot(v,v));}
 float noise(vec2 v){return fract(sin(dot(v,vec2(45.521,91.487)))*1847.63);}
 vec2 plane(vec2 a){return a*vec2(view.y,1.);}

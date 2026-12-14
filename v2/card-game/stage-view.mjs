@@ -508,9 +508,14 @@ export function createStageView({
       staging.paintedResident,
     );
     finishGesture?.(event => shore.handoff(event, tradePreview));
-    const painted = Boolean(scene.daylight) && !upgrade;
+    const underground = scene.weather?.exposure === "underground";
+    const painted = !upgrade && (Boolean(scene.daylight) || underground);
+    const lamp = !cardIsCovered("lamp") && lampLitHere(view, id);
     renderStageLight(stage, {
-      turn: sceneLightTurn(scene.locationId, sleepLight.turn),
+      turn: sceneLightTurn(id, sleepLight.turn),
+      place: id,
+      interior: Boolean(source?.interior),
+      underground,
       trailDarkness,
       strength: gradeStrength({
         grade: authored.grade,
@@ -519,7 +524,7 @@ export function createStageView({
       tint: painted || source ? null : UNPAINTED_NIGHT_TINT,
       ambient: Boolean(source),
       windows: source?.interior && !upgrade ? authored.windows : undefined,
-      lamp: lampLitHere(view, scene.locationId),
+      lamp,
       pools: source ? (authored.lights || [])
         .filter((pool) => !pool.item)
         .map((pool) => ({ ...pool, on: true })) : [],
@@ -572,7 +577,7 @@ export function createStageView({
         station: !cardIsCovered("station"),
         back: !cardIsCovered("behind-station"),
         mirror: !cardIsCovered("attic"),
-        lit: !cardIsCovered("lamp") && lampLitHere(view, id),
+        lit: lamp,
       } : null,
       obscured: blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
         trailDarkness >= 1 || stage.dataset.combat === "true",

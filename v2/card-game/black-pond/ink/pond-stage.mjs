@@ -52,7 +52,7 @@ export function distanceHaze(id, { exposure, weather }) {
   return weather === "cloud" ? 0.89 : 0.78;
 }
 
-export function inkStage(stage, reduced) {
+export function inkStage(stage, reduced, getPalette) {
   const canvas = document.createElement("canvas");
   const previous = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
@@ -189,6 +189,7 @@ export function inkStage(stage, reduced) {
         key,
         build,
         realm,
+        palette: getPalette(),
         haze: distanceHaze(id, stage.dataset),
         mirror: !build && state.mirror,
         glow: build ? 1 : Number(state.lit),
@@ -213,6 +214,9 @@ export function inkStage(stage, reduced) {
   function schedule() {
     if (state && !frame) frame = requestAnimationFrame(draw);
   }
+  stage.addEventListener("palettechange", () => {
+    if (state && !state.itemsOnly && !stage.hasAttribute("data-shore")) schedule();
+  });
   reduced.addEventListener("change", schedule);
   document.addEventListener("visibilitychange", schedule);
   new MutationObserver(schedule).observe(stage, {

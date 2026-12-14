@@ -452,6 +452,26 @@ async function run(page, origin, mode) {
     await settle(page);
   }
   const at = await inspect(page, mode);
+  if (mode === "harbor" && !development) {
+    // A stationary camera must repaint as the clock advances, even with reduced motion.
+    const [noon, dusk, midnight] = await page.locator("#stage > [data-ink-place]").evaluate(async canvas => {
+      const { renderStageLight } = await import("/card-game/stage-light-view.mjs");
+      const samples = [];
+      for (const turn of [12, 23, 36]) {
+        renderStageLight(canvas.parentElement, { turn, place: canvas.dataset.inkPlace, ease: false });
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+        const { width, height } = canvas;
+        const pixels = canvas.getContext("2d").getImageData(0, 0, width, height).data;
+        let sum = 0;
+        for (let i = 0; i < pixels.length; i += 4 * 97)
+          sum += pixels[i] + pixels[i + 1] + pixels[i + 2];
+        samples.push(sum / pixels.length);
+      }
+      return samples;
+    });
+    assert(noon > dusk && dusk > midnight, "The harbor should fade through dusk");
+  }
   if (mode === "cottage") await checkFixtureLight(page);
   if (mode === "dark")
     assert.equal(

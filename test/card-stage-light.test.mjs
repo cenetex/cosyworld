@@ -9,6 +9,7 @@ import {
   LIGHT_TINTS,
   nightness,
   placeLight,
+  scenePalette,
 } from "../v2/card-game/stage-light.mjs";
 import { DAYLIGHT_TURNS, isNight } from "../v2/card-game/daylight.mjs";
 
@@ -74,6 +75,7 @@ describe("stage time of day", () => {
   it("lets fixtures soften the painting while the sky follows the hour", () => {
     for (const hour of [12, 17.5, 18, 0, 5.5]) {
       const ambient = lightAt(hour, 0.35, true);
+      expect(ambient.dark).toBe(lightAt(hour).dark);
       expect(ambient.vignette).toBe(0);
       expect(ambient.stars).toBe(lightAt(hour).stars);
       expect(ambient.shade).toEqual(lightAt(hour, 0.35).shade);
@@ -103,6 +105,39 @@ describe("stage time of day", () => {
       "--light-r": "0.3",
       "--light-on": "0",
     });
+  });
+});
+
+describe("lighting the same place from fixed and travelling cameras", () => {
+  it("keeps the full sky independent of the grade on the illustration", () => {
+    for (const place of ["greek-harbor", "wilderness-mossy-crossroads"]) {
+      const at = (h) => scenePalette(lightAt(h), { place });
+      const day = at(12), gold = at(16.25), dusk = at(17.5), night = at(0);
+      expect(day.shade).toEqual([1, 1, 1]);
+      expect(gold.shade[0]).toBeGreaterThan(gold.shade[2]);
+      expect(gold.dusk).toBeLessThan(day.dusk);
+      expect(night.shade[2]).toBeGreaterThan(night.shade[0]);
+      for (const channel of ["shade", "air", "water"]) {
+        expect(dusk[channel][1]).toBeGreaterThan(night[channel][1]);
+        expect(dusk[channel][1]).toBeLessThan(day[channel][1]);
+      }
+      expect(dusk.dusk).toBeGreaterThan(day.dusk);
+      expect(dusk.dusk).toBeLessThan(night.dusk);
+      expect(dusk.glow).toBeGreaterThan(night.glow);
+      expect(scenePalette(lightAt(0, GENTLE), { place })).toEqual(night);
+      expect(at(24)).toEqual(night);
+    }
+  });
+
+  it("keeps moonlit sets cool at noon and gives the attic its visible lamp", () => {
+    const noon = lightAt(12);
+    for (const options of [{ place: "pond" }, { underground: true }, { place: "attic" }])
+      expect(scenePalette(noon, options).sky).toBe(1);
+    expect(scenePalette(noon, { place: "attic", lamp: true }).night).toBe(0);
+    const library = scenePalette(lightAt(0), { interior: true });
+    expect(library.sky).toBe(1);
+    expect(library.shade[0]).toBeGreaterThan(library.shade[2]);
+    expect(library.night).toBeLessThan(0.2);
   });
 });
 
