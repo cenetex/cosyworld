@@ -32,7 +32,8 @@ function climate(layer) {
         nearest = d;
         biome = site.biome;
       }
-      const w = 1 / (14 + d) ** 2.5;
+      const span = 14 + d;
+      const w = 1 / (span * span * Math.sqrt(span));
       weight += w;
       for (let k = 0; k < 3; k++) color[k] += palette[site.biome][k] * w;
     }
@@ -111,14 +112,17 @@ export function watershed(seed) {
     for (const h of homes) {
       const v = z - h.z,
         reach = h.cottage ? 4.5 : 3.3;
-      d = Math.min(d, Math.hypot(x - h.x, Math.max(-v, v - reach, 0)));
+      d = Math.min(d, (x - h.x) ** 2 + Math.max(-v, v - reach, 0) ** 2);
     }
-    return d;
+    return Math.sqrt(d);
   }
   function lotDistance(x, z) {
     let d = Infinity;
     for (const h of homes)
-      d = Math.min(d, Math.hypot(x - h.x, z - h.z) - 3.3 * h.size);
+      d = Math.min(
+        d,
+        Math.sqrt((x - h.x) ** 2 + (z - h.z) ** 2) - 3.3 * h.size,
+      );
     return d;
   }
   function elevation(x, z) {
@@ -132,8 +136,16 @@ export function watershed(seed) {
       amplitude *
       (0.8 * hills * hills + 0.22 * rough) *
       smoothStep(Math.min(road - 2, lot) / 3.2);
-    const safeRise = 0.46 + amplitude * smoothStep((clearance(x, z) - 1.9) / 2);
-    const ground = grade(z) + Math.min(rise, safeRise);
+    // Only high ground can enter the camera corridor. Low hills can
+    // skip the four extra trail queries at each height-field sample.
+    const ground =
+      grade(z) +
+      (rise <= 0.46
+        ? rise
+        : Math.min(
+            rise,
+            0.46 + amplitude * smoothStep((clearance(x, z) - 1.9) / 2),
+          ));
     const shore = bank(x, z);
     return Math.min(ground, shore * (0.94 + 0.42 * rough));
   }
