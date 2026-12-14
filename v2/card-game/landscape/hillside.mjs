@@ -1,8 +1,10 @@
+import { flights, terrace } from "./terraces.mjs";
 import { samples } from "./relief.mjs";
 
 const iron = "#253248", tile = "#254858", jade = "#438389", gold = "#d49454", red = "#bd5035";
 
 export function hillside(kit, { x, y, z, night, index = 0 }) {
+  mountainside(kit, { x, y, z, index });
   const roll = samples(index, "ratiradio")("foundry");
   const at = (u, v, d) => [x + u, y + v, z - d];
   const block = (color, u, v, d, width, h, depth) =>
@@ -225,5 +227,107 @@ export function hillside(kit, { x, y, z, night, index = 0 }) {
     const [u, v, d] = line(i, .68);
     beam(iron, [u, v, d], [u, v - .22, d], .024);
     lantern(u, v - .519, d, .112);
+  }
+}
+
+const streets = [
+  ["staff-kitchen", "dispatch-window"],
+  ["listening-room", "dispatch-window"],
+  ["listening-room", "broadcast-booth"],
+];
+
+function mountainside(kit, { x, y, z, index }) {
+  const link = terrace(...streets[index].map(id => "ratiradio-" + id));
+  const { ends } = flights(link, 0, 0, Math.abs(link.depth) / 2);
+  const rock = samples(index, "ratiradio")("bedrock");
+  const edge = (p, s) => [p[0] + s * 11, p[1], p[2]];
+  const cuts = [edge(ends[0], -1), ...ends, edge(ends.at(-1), 1)];
+  const columns = [cuts[0]];
+  for (let i = 1; i < cuts.length; i++) {
+    const a = cuts[i - 1], b = cuts[i];
+    const n = Math.ceil((b[0] - a[0]) / (i === 1 || i === cuts.length - 1 ? 1.85 : .54));
+    for (let k = 1; k <= n; k++) columns.push(a.map((v, j) => v + (b[j] - v) * k / n));
+  }
+
+  const cap = "#6c7961", slate = "#525465", shale = "#706667", seam = "#393a4a";
+  const profile = [
+    [0, -.76, cap], [.09, .02, "#93916b"], [.18, .08, shale],
+    [.33, .06, seam], [.41, .02, slate], [.82, .24, shale], [.89, .21, seam],
+    [1.12, .29, "#6e8264"], [1.21, .89, cap], [1.32, .97, shale],
+    [1.48, .88, seam], [1.54, .96, slate], [2.48, 1.24, "#63565a"],
+    [2.66, 1.37, shale], [2.81, 1.39, seam], [3.12, 1.48, slate],
+    [3.58, 1.71, cap], [3.68, 2.59, shale], [3.97, 2.62, seam],
+    [4.11, 2.54, slate], [6.45, 2.8, seam], [7.3, 3.11, slate], [14, 3.8, seam],
+  ];
+  const slices = columns.map(([u, h, d], i) => {
+    const flank = Math.min(1, Math.abs(u) / link.halfSpan);
+    const lip = d + [.71, .43, .16][index] + .41 * rock(i);
+    const ledge = h - [1.39, 1.08, 1.64][index] - .29 * rock(i, 2) - .59 * (1 - flank);
+    const point = (v, depth) => [x + u, y + v, z + depth];
+    const wall = profile.map(([drop, reach], k) => point(
+      ledge - drop + .054 * (rock(i, k) - .5),
+      lip + reach + .19 * rock(i, 20 + Math.floor(k / 4)),
+    ));
+    return [point(-8.5, -32), point(-7, -11.5), point(-5.3, -4.4),
+      point(ledge - .35, d - 1.83), ...wall, point(-19, lip + 4), point(-19, -32)];
+  });
+  const plants = ["#48835d", "#808d4c", "#27635a", "#9fa657"];
+  function fern([u, h, d], scale, seed) {
+    const bud = [u, h - .07, d];
+    for (let i = 0; i < 8; i++) {
+      const t = i * 2.4 + seed, a = Math.sin(t), b = Math.cos(t);
+      const length = (.18 + rock(seed, i) * .26) * scale;
+      const joint = s => [u + a * length * .53 + s * b, h + length * (.48 + .35 * b), d + b * length * .43 - s * a];
+      const tip = [u + a * length, h + length * (.25 + .5 * b), d + b * length];
+      kit.quad({ color: plants[i % 4], effect: 26 }, [bud, joint(-.05), tip, joint(.05)],
+        undefined, [.55, .89, 1.19, 1]);
+    }
+  }
+  function ivy([u, h, d], seed) {
+    const leaf = (i, side) => [u + .075 * Math.sin(i * .82 + seed) + side, h - i * .077, d + .04 * i];
+    for (let i = 0; i < 6 + 7 * rock(seed, 81); i++) {
+      const w = ((i % 2 ? 1 : -1) * .17) * (1 - .04 * i);
+      kit.quad({ color: plants[(seed + i) % 3], effect: 26 },
+        [leaf(i, 0), leaf(i + .32, w * .65), leaf(i + 1.8, w), leaf(i + 1.2, -.015)],
+        undefined, [1, 1.2, .58, .63]);
+    }
+  }
+
+  const strata = [slate, shale, cap, "#476452", ...profile.map(row => row[2]), seam, seam];
+  for (let i = 1; i < slices.length; i++) {
+    const a = slices[i - 1], b = slices[i];
+    for (let k = 0; k < a.length; k++) {
+      const j = (k + 1) % a.length;
+      const light = .77 + .28 * rock(i, 7) + .11 * rock(i, k + 10);
+      kit.quad({ color: strata[k], effect: 10 }, [a[k], b[k], b[j], a[j]],
+        undefined, [light, light, .84 * light, .84 * light]);
+    }
+    const [u] = columns[i];
+    if (Math.abs(u) <= link.halfSpan + .3) {
+      if (rock(i, 6) < .57) fern(b[5], 1, i);
+      if (rock(i, 73) > .34) fern(b[12], 1.35, i + 17);
+      if (rock(i, 53) > .41) ivy(b[6], i);
+      if (rock(i, 96) > .52) ivy(b[13], i + 41);
+    }
+    if (i === 1 || i === slices.length - 1) {
+      const side = i === 1 ? a : b;
+      for (let k = 1; k < side.length - 1; k++)
+        kit.quad(seam, [side.at(-1), side.at(-1), side[k - 1], side[k]]);
+    }
+  }
+
+  for (const [u, h, d] of [ends[0], ends.at(-1)]) {
+    const offset = Math.sign(u);
+    for (let j = 0; j < 4; j++) {
+      const center = x + u + offset * (.21 - .09 * j);
+      kit.box(j % 2 ? shale : slate, [center, y + h - 2.53 - .28 * j, z + d + .14],
+        [.82 + .12 * j, .281, 7.39]);
+    }
+  }
+  if (link.form === "spiral") {
+    kit.cylinder(gold, [x, y - 2.07, z - .74], .057, 1.36, 1.33, undefined, 1, 18);
+    for (const [v, r, color] of [[-3.11, 1.69, slate], [-2.76, 1.54, seam], [-2.41, 1.45, tile]]) {
+      kit.cylinder(color, [x, y + v, z - .74], .36, r, r - .12, undefined, 1, 18);
+    }
   }
 }
