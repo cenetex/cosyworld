@@ -1,3 +1,5 @@
+export const panelEnds = { skin: 2438, lips: 2784, eyes: 3987, lids: 4491 };
+
 const lips = [
   ["mouth", 2438, 2519],
   ["teeth", 2519, 2600],

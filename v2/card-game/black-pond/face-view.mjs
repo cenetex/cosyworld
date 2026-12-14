@@ -1,4 +1,4 @@
-import { panelEnds } from "./paint.mjs";
+import { fields, panelEnds } from "./portrait-ink.mjs";
 
 const right = [0.85208807, 0.03199454, -0.52241964];
 const up = [-0.09994666, 0.98970905, -0.10240441];
@@ -8,21 +8,11 @@ function dot(axis, x, y, z) {
   return axis[0] * x + axis[1] * y + axis[2] * z;
 }
 
-export function portraitView(
-  skin,
-  turn,
-  [rx, ry, inverseDepth] = [0, -0.058, 0],
-) {
-  const sin = Math.sin(turn),
-    cos = Math.cos(turn);
+export function portraitView(skin, turn, [rx, ry, inverseDepth] = [0, -0.058, 0]) {
+  const sin = Math.sin(turn), cos = Math.cos(turn);
   const head = (k) => {
     const i = 7 * 16 + k;
-    return (
-      skin[i + 12] -
-      0.0790465 * skin[i] +
-      1.6398259 * skin[i + 4] +
-      0.0022925 * skin[i + 8]
-    );
+    return skin[i + 12] - .0790465 * skin[i] + 1.6398259 * skin[i + 4] + .0022925 * skin[i + 8];
   };
   const x = -sin - rx * cos - inverseDepth * head(0),
     y = -ry - inverseDepth * head(1),
@@ -50,6 +40,7 @@ function bell(u) {
 }
 
 export const portraitEnd = panelEnds.lids;
+const pupils = fields.filter(([name]) => name === "pupil");
 
 function lipCurve(position) {
   const seam = 3 * 2504;
@@ -82,7 +73,7 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
   const low = visible * Math.max(-1, Math.min(1, -pitch / 0.48));
   const [width, height, jawWidth = 1, , tilt = 0] = face;
   // Let the fitted jaw survive the turn. Keep the under-chin taper local
-  // so broad faces have a flatter chin and stronger mandibular angles.
+  // so broad faces have a flatter chin and a more defined jawline.
   const square = smooth(0.87, 1.17, jawWidth);
   const jawTaper = 0.225 - 0.06 * square;
   const cheekDepth = 0.16 + 0.18 * smooth(1.16, 0.89, height);
@@ -206,5 +197,16 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
     if (length > 1e-12)
       for (let k = 0; k < 3; k++)
         normal[i + k] = (right[k] * dx + up[k] * dy + forward[k] * dz) / length;
+  }
+
+  // Draw in the pupils about their animated centres to expose more of each
+  // iris colour. Contract in 3D so sloping eyes stay on the iris in profile.
+  const pinch = visible * 0.19;
+  for (const [, first, end] of pupils) {
+    for (let axis = 0; axis < 3; axis++) {
+      const origin = position[3 * first + axis];
+      for (let i = 3 * first + axis; i < 3 * end; i += 3)
+        position[i] += pinch * (origin - position[i]);
+    }
   }
 }

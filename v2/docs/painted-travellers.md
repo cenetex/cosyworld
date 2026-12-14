@@ -14,7 +14,7 @@ Run `CASES=framing node v2/scripts/smoke-greek-stage.mjs` to check both directio
 
 The portrait in the rest mesh already has pitch and yaw relative to the Head bone. The axes in `face-view.mjs` match `v2/scripts/travellers/geometry.py`. We transform the viewing direction through the stage turn, projection shear and posed head. This works during a blink or a head turn even when the camera holds still.
 
-Every traveller keeps the first 4,491 vertices of the body for the portrait. This includes the chin, face paint and lids outside the sparse expression targets. The same continuous field moves the face, lash and lip vertices after expression blending. In portrait centimetres, positive local x in the reflected field points to the near cheek. The mouth moves toward that cheek as the nose hides the far side. The far eye recedes while the near aperture remains readable. Two deformed surface tangents give a corrected normal. At the back the correction fades away. A change to the source topology needs new panel boundaries, axes and rig tests.
+Every traveller keeps the first 4,491 vertices of the body for the portrait. This includes the chin, face paint and lids outside the sparse expression targets. The same continuous field moves the face, lash and lip vertices after expression blending. In portrait centimetres, positive local x in the reflected field points to the near cheek. The mouth moves toward that cheek as the nose hides the far side. The far eye recedes while the near aperture remains readable. The socket dips behind the cheekbone. The fitted jaw width controls the taper under the chin. Skin, lips and lids use two deformed tangents to correct the surface normal. The eye paint keeps its animated normals because the pigment follows local ink coordinates. Each pupil contracts around its first vertex after the gaze and blink poses, exposing a wider ring of iris colour. At the back the correction fades away. A change to the source topology needs new panel boundaries, axes and rig tests.
 
 In the close view the frame compensates for the rest head's lean so the face stays centered as the stage turns. The greeting samples its arm and head accents at 12 Hz when holds are enabled. Walking, the camera, planted feet and Lamp contacts continue to use continuous time. Compare mode uses one clock and advances cloth and springs once. The second pass has zero elapsed time.
 
@@ -22,7 +22,9 @@ In the close view the frame compensates for the rest head's lean so the face sta
 
 `paint.mjs` assigns portrait panel IDs only on the skinned body. A shared noise tile supplies a broad wash and finer strokes with mip filtering. The strokes use rest coordinates recorded before animation. The shader samples these coordinates before material branches so a smile or a changing silhouette keeps stable texture derivatives.
 
-The skin uses the baked blush, a curved fringe shadow, a warm profile edge and small shapes beneath the nose and lower lip. Eyes and lips preserve their authored value gradients. A broken ribbon crosses several locks and follows the groom. A dark mass unifies the tips. Cool coat shadows separate the fabric from its warm lining. A sloping shadow joins the neck and jaw.
+The skin picks up warm light on the cheekbones and a cool reflection along the jaw. The lower iris reflects the eye colour while the upper pupil reflects the sky. Two broken bands follow the groom across the crown and temples.
+
+The cloth shader uses the same two brush samples as the hair. Fabric with a fibre weight below −0.95 gets a stitched border. The two mark coordinates below the face carry the pattern phase and distance from the shoulder or hem. The screen footprint fades the diamond stitches as the camera moves away. To check the border at game scale, compare Vale, Mara and Rue in the wide shot. Turn them both ways to check that the thread stays attached to the fabric.
 
 ## Generating a cast locally
 
