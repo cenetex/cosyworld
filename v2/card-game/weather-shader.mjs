@@ -73,7 +73,7 @@ float rainSheet(vec2 q, float density, float stretch, float speed, float seed) {
   float x = fract(p.x) - 0.5 + (r2 - 0.5) * 0.7;
   float width = 0.035 + 0.025 * r;
   float soft = max(width, pixel * 0.9);
-  float body = smoothstep(soft, 0.0, abs(x)) * (width / soft);
+  float body = (1.0 - smoothstep(0.0, soft, abs(x))) * (width / soft);
   float tail = smoothstep(0.0, 0.04, f) * pow(1.0 - f, 2.5);
   return body * tail * step(r2, 0.42);
 }
@@ -88,13 +88,13 @@ void main() {
   // Stars and moon sit behind the weather; cloud hides them.
   if (u_stars > 0.0) {
     vec2 inBox = smoothstep(u_starBox.xy, u_starBox.xy + 0.03, uv) *
-      smoothstep(u_starBox.zw, u_starBox.zw - 0.03, uv);
+      (1.0 - smoothstep(u_starBox.zw - 0.03, u_starBox.zw, uv));
     vec2 g = gl_FragCoord.xy / 3.0;
     vec2 id = floor(g);
     float star = step(0.986, hash2(id)) * (0.35 + 0.65 * hash2(id + 1.3)) *
-      smoothstep(0.5, 0.1, length(fract(g) - 0.5));
+      (1.0 - smoothstep(0.1, 0.5, length(fract(g) - 0.5)));
     float d = length((uv - u_moon.xy) * vec2(aspect, 1.0));
-    float moon = u_moon.z > 0.0 ? smoothstep(u_moon.z, u_moon.z * 0.7, d) * (0.5 + 0.12 * smoothstep(0.0, u_moon.z, d)) +
+    float moon = u_moon.z > 0.0 ? (1.0 - smoothstep(u_moon.z * 0.7, u_moon.z, d)) * (0.5 + 0.12 * smoothstep(0.0, u_moon.z, d)) +
       0.22 * exp(-d / (u_moon.z * 2.0)) : 0.0;
     float sky = u_stars * (1.0 - 0.8 * u_cloud);
     float lit = clamp(sky * (star * inBox.x * inBox.y + moon), 0.0, 1.0);
@@ -135,8 +135,8 @@ void main() {
     float life = fract(u_time * (1.1 + phase) + phase * 7.0);
     vec2 centre = vec2(0.2 + 0.6 * hash2(id + 3.7), 0.5);
     vec2 d = (fract(g) - centre) * vec2(1.0, 2.6);
-    float ring = smoothstep(0.07, 0.0, abs(length(d) - life * 0.42)) * (1.0 - life);
-    streaks += ring * step(0.86, phase) * smoothstep(0.32, 0.04, uv.y) * 1.4;
+    float ring = (1.0 - smoothstep(0.0, 0.07, abs(length(d) - life * 0.42))) * (1.0 - life);
+    streaks += ring * step(0.86, phase) * (1.0 - smoothstep(0.04, 0.32, uv.y)) * 1.4;
     vec3 dropTone = mix(vec3(0.86, 0.91, 0.96), vec3(0.74, 0.81, 0.92), u_dark);
     float drop = clamp(streaks * mix(0.75, 0.62, u_dark), 0.0, 0.9);
     color = dropTone * drop + color * (1.0 - drop);
@@ -172,8 +172,9 @@ void main() {
   vec3 grade = u_shade * mix(vec3(1.0), vec3(0.04, 0.05, 0.13), u_vignette * edge);
   for (int i = 0; i < 4; i++) {
     vec4 l = u_lights[i];
+    if (l.z <= 0.0 || l.w <= 0.0) continue;
     float d = length((uv - l.xy) * vec2(aspect, 1.0));
-    float pool = l.w * smoothstep(l.z, 0.0, d);
+    float pool = l.w * (1.0 - smoothstep(0.0, l.z, d));
     grade = mix(grade, u_lightTint[i], pool * pool * (3.0 - 2.0 * pool));
   }
   const float mid = 0.42;
