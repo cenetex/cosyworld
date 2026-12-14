@@ -1,91 +1,84 @@
 import { hillside } from "./hillside.mjs";
+import { lookingGlass } from "./looking-glass.mjs";
+import { wings } from "./street-sets.mjs";
 
-function campusView({ box, beam }, { center: x, y, z }) {
-  const brick = "#9a4e42", cream = "#ecc48c", iron = "#344556";
-  box(brick, [x, y - 6.63, z - 9], [18, 8.7, 7]);
-  for (const h of [-2.38, -4.74, -7.1]) {
-    box(cream, [x, y + h, z - 5.49], [18, 0.21, 0.37]);
-    box(iron, [x, y + h - 0.16, z - 5.49], [18, 0.13, 0.41]);
-    for (let i = -5; i <= 5; i++) {
-      const u = x + 1.55 * i;
-      box(iron, [u, y + h - 1.21, z - 5.49], [1.18, 1.51, 0.11]);
-      for (const side of [-1, 1]) {
-        box(i % 3 ? "#c58757" : "#517282", [u + side * 0.26, y + h - 1.16, z - 5.4],
-          [0.48, 1.27, 0.08]);
-      }
-      box(cream, [u, y + h - 1.99, z - 5.39], [1.29, 0.14, 0.38]);
-      box(iron, [u, y + h - 0.94, z - 5.34], [1.12, 0.066, 0.09]);
-    }
+const teal = "#2b5058", iron = "#283342", brass = "#ca8444", oak = "#613a32";
+
+function ladder({ beam, box }, a, b) {
+  const top = b[1] - a[1];
+  const rung = (v, side) => [a[0] + 0.22 + v * 0.32, a[1] + v, a[2] + side * 0.46];
+  for (const side of [-1, 1]) {
+    beam(oak, rung(-0.11, side), rung(top + 0.7, side), 0.1);
+    for (const v of [0, top, top + 0.58]) box(brass, rung(v, side), [0.13, 0.075, 0.13]);
   }
-  for (const h of [-2.21, -1.55, -1.46]) beam(iron, [x - 8, y + h, z - 5.59], [x + 8, y + h, z - 5.59], 0.06);
-  for (let i = -20; i <= 20; i++) box(iron, [x + 0.39 * i, y - 1.84, z - 5.59], [0.04, 0.86, 0.04]);
+  for (let i = 1; i <= 8; i++) {
+    const h = top * i / 8;
+    beam("#cd8b56", rung(h, -1), rung(h, 1), 0.067);
+  }
 }
 
-function abutment({ box }, [x, y, z], side, night) {
-  const wall = "#263945", iron = "#243343", trim = "#467073";
-  const face = (color, u, v, d, w, h, depth) =>
-    box(color, [x + side * u, y + v, z + d], [w, h, depth]);
-  face(wall, 5.2, -4.02, 0.15, 10.38, 8, 7.1);
-  face(iron, 5.15, -0.14, 0.15, 10.34, 0.26, 7.22);
-  for (let i = 0; i < 3; i++) {
-    const h = -0.39 - i * 2.46;
-    face(trim, 0, h, 0.15, 0.2, 0.2, 7.21);
-    face("#af7442", -0.1, h + 0.04, 0.15, 0.04, 0.055, 7.22);
-    for (const d of [-2.21, 0.13, 2.47]) {
-      face(iron, 0, h - 1.05, d, 0.06, 1.35, 1.98);
-      for (const j of [-1, 0, 1])
-        face(i === 1 || j === 0 ? "#426376" : night ? "#ffab55" : "#d59561",
-          -0.05, h - 1.05, d + j * 0.59, 0.055, 1.13, 0.53);
-      face(trim, -0.08, h - 1.72, d, 0.3, 0.12, 2.09);
+function floorboards(kit, link) {
+  const { quad, beam, cylinder } = kit;
+  const { ends, decks, form } = link;
+  const helix = form === "spiral", timber = ["ladder", "garret", "cloister"].includes(form);
+  const stone = ["alley", "garden", "arch", "arcade"].includes(form);
+  const width = helix ? 0.92 : stone ? 1.45 : timber ? 1.32 : 1.11;
+  const rail = !["garden", "alley", "arch", "mirror", "ladder"].includes(form);
+  const tint = stone ? ["#bc967d", "#d0b295", "#ac8574"] : timber ?
+    ["#ba754a", "#9e583b", "#b36a4b"] : ["#557076", "#486670", "#5e7e7e"];
+  const edges = ends.map(([x, y, z], i) => {
+    const a = ends[i - 1], b = ends[i + 1];
+    let angle = !a || !b ? 0 : Math.atan2(b[2] - a[2], b[0] - a[0]);
+    if (helix && a && b) angle = (0.43 - (i - 1) * 0.86 / 14) * Math.PI;
+    const dx = -Math.sin(angle), dz = Math.cos(angle);
+    return (lane, v = 0) => [x + dx * width * lane, y + v, z + dz * width * lane];
+  });
+  for (const [i, { a, b, stepped }] of decks.entries()) {
+    if (form === "ladder" && i === 1) {
+      ladder(kit, a, b);
+      continue;
+    }
+    const start = edges[i], end = edges[i + 1];
+    const dy = stepped ? (b[1] - a[1]) * 0.5 : 0;
+    const A = (t, v = 0) => start(t, dy + v), B = (t, v = 0) => end(t, -dy + v);
+    const w = stone ? 5 : helix ? 2 : 4;
+    for (let j = 0; j < w; j++) {
+      const l = -1 + 2 * j / w, r = -1 + 2 * (j + 1) / w;
+      quad(tint[(i + j * 2) % 3], [A(l), B(l), B(r), A(r)]);
+      quad(stone ? "#674c4f" : iron, [A(l, .003), B(l, .003), B(l + .01, .003), A(l + .01, .003)]);
+    }
+    const fascia = timber ? oak : stone ? "#8a5140" : teal;
+    quad(fascia, [A(-1), A(1), A(1, -0.31), A(-1, -0.31)]);
+    quad(fascia, [B(-1), B(1), B(1, -0.31), B(-1, -0.31)]);
+    for (const side of [-1, 1]) {
+      quad(fascia, [A(side), B(side), B(side, -0.31), A(side, -0.31)]);
+      beam(stepped || timber ? brass : iron, A(side, -0.05), B(side, -0.05), 0.05);
+      if (rail) beam(timber ? oak : iron, start(side * .88, -.35), end(side * .88, -.35), .13);
+    }
+    if (stepped || form === "viaduct") beam(brass, A(-1), A(1), 0.028);
+    if (!rail) continue;
+    const back = (p, h) => p(-.93, h);
+    for (const h of [.23, .72, .91]) beam(h > .8 ? brass : iron, back(start, h), back(end, h), h > .8 ? .064 : .03);
+    const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / .51));
+    const p = back(start, 0), q = back(end, 0);
+    for (let j = 0; j < n; j++) {
+      const base = p.map((v, k) => v + (q[k] - v) * j / n);
+      cylinder(timber ? oak : iron, base, .94, .033, .027, undefined, 1, 6);
+    }
+    if (!helix && !timber && (i % 5 === 2 || i === decks.length - 1)) {
+      for (const t of [-.8, .71]) {
+        beam(iron, start(t, -.33), start(t, -9), .21);
+        beam(teal, start(t, -1.34), end(t, -.37), .14);
+      }
     }
   }
-  for (const d of [-3.16, -1.04, 1.3, 3.56]) face(trim, 0, -4.06, d, 0.23, 7.8, 0.19);
 }
 
 export function stairway(kit, link, night) {
-  const { box, beam, cylinder } = kit;
-  const { center: x, y, z, decks, steps, ends } = link;
-  abutment(kit, ends[0], -1, night);
-  abutment(kit, ends.at(-1), 1, night);
-  const campus = link.district === "campus";
-  if (campus) campusView(kit, link);
-  else hillside(kit, { x, y, z, night, index: link.index });
-  const iron = "#324050", jade = campus ? "#82263e" : "#356467", bronze = "#db9050";
-  const wood = campus ? ["#dda678", "#d3936c"] : ["#c0855c", "#af7655"];
-  for (const [i, { p: [u, h, d], pitch }] of steps.entries()) {
-    box(iron, [u, h - 0.225, d], [pitch + 0.003, 0.34, 2.48]);
-    box(wood[i % 2], [u, h - 0.04, d], [pitch, 0.08, 2.56]);
-    box(bronze, [u - pitch / 2 + 0.026, h + 0.003, d], [0.044, 0.008, 2.55]);
-    box("#93543b", [u, h - 0.075, d + 1.28], [pitch - 0.008, 0.11, 0.045]);
-  }
-  for (const [a, b] of decks) {
-    for (const side of [-1, 1]) {
-      const at = ([u, h, d], v) => [u, h + v, d + side * 1.16];
-      beam(jade, at(a, -0.39), at(b, -0.39), 0.22);
-      if (side > 0) continue;
-      beam(iron, at(a, 0.95), at(b, 0.95), 0.087);
-      for (const h of [0.24, 0.48, 0.89]) beam(bronze, at(a, h), at(b, h), 0.026);
-      const n = Math.ceil((b[0] - a[0]) / 0.48);
-      for (let i = 0; i < n; i++) {
-        const p = a.map((v, j) => v + (i * (b[j] - v)) / n);
-        beam(iron, at(p, 0), at(p, 0.95), i ? 0.034 : 0.078);
-      }
-    }
-  }
-  for (const [i, [u, h, d]] of ends.entries()) {
-    if (i === 0 || i === 5) continue;
-    const side = i < 3 ? -1 : 1;
-    const lamp = i === 1 || i === 4;
-    const top = h + (lamp ? 2.22 : 1.05);
-    cylinder(jade, [u, h - 0.09, d - 1.16], top - h + 0.1, 0.075, 0.056);
-    cylinder(bronze, [u, top - 0.11, d - 1.16], 0.13, 0.09, 0.084);
-    if (lamp) {
-      cylinder("#ffbb54", [u, top, d - 1.16], .38, .164, .148, undefined, night ? 2.9 : 1.7);
-      cylinder(iron, [u, top + .38, d - 1.16], .18, .234, .045);
-    } else {
-      box(jade, [u, h - 3.32, d + 0.8], [.19, 5.86, .25]);
-      beam(iron, [u, h - 2.26, d + .8], [u + side * 2.03, h - .43 + side * .79, d + .8], .14);
-      for (const v of [.64, 1.93, 4.53]) box(bronze, [u, h - v, d + .8], [.23, .096, .3]);
-    }
-  }
+  const { center: x, y, z, form } = link;
+  const skyline = ["alley", "bend", "spiral"].indexOf(form);
+  if (skyline !== -1) hillside(kit, { x, y, z: z - Math.abs(link.depth) / 2, night, index: skyline });
+  if (form === "mirror") lookingGlass(kit, { x, y, z, night });
+  floorboards(kit, link);
+  wings(kit, link, night);
 }

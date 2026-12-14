@@ -331,6 +331,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       : door ? smooth((t - 0.78) / 0.2) : smooth((t - 0.57) / 0.32);
     placement.set(figure, {
       point, home,
+      climb: point.climb,
       metres,
       presence,
       ray: foot.ray,

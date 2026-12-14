@@ -44,7 +44,7 @@ export const isCompany = (site) => site?.region.streamed || site?.region.pack ==
 export function crossing(previous, site, move, reduced) {
   if (!previous || reduced || !move) return false;
   const local = previous.region === site.region && !site.region.streamed && sceneLink(previous.id, site.id);
-  const route = !local && joinSites(previous.site, site);
+  const route = !local && joinSites(previous.site, site, move.actorId === "ada" || move.targetId === "ada");
   if (!local && !route) return false;
   return {
     ...(local || { leg: 0, reverse: false, route, source: previous.local }),

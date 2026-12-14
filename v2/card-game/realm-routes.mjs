@@ -1,6 +1,6 @@
 import { canonicalPlace, crossings, places, transports } from "./rules.mjs";
 import { trailRoutes, groupClose, projectFoot } from "./shore-route.mjs";
-import { terrace, flights } from "./landscape/terraces.mjs";
+import { terrace, flights, onLadder, crossingCamera } from "./landscape/terraces.mjs";
 import { smoothStep } from "./landscape/surfaces.mjs";
 
 export const realmPlaces = new Set(Object.keys(places).filter((id) => canonicalPlace(id) === id));
@@ -25,7 +25,8 @@ export function passage(a, b) {
 function terrain(a, b) {
   const gate = a === "behind-station" ? b : b === "behind-station" ? a : "";
   if (gate === "boardyai-parlour" || gate === "ratiradio-staff-kitchen") return "door";
-  if (terrace(a, b)) return "stairs";
+  const link = terrace(a, b);
+  if (link) return link.campus ? "campus" : link.form;
   if (ships.has(a) || ships.has(b)) return "gangway";
   if ([a, b].some((id) => id.startsWith("elysium-"))) return "stars";
   if ([a, b].every((id) => id.startsWith("ruby-high-"))) return "campus";
@@ -45,14 +46,15 @@ const mark = (site) => site.region.mark("vale", site.leg, site.u);
 const zero = [0, 0, 0];
 const mix = (a, b, u) => a * (1 - u) + b * u;
 
-export function joinSites(a, b) {
+export function joinSites(a, b, wheeled = false) {
   const kind = passage(a.id, b.id);
   if (!kind) return null;
   // Translate the departing scene into the destination frame so arrival has no camera cut.
   const start = mark(a),
     end = mark(b);
   const link = terrace(a.id, b.id);
-  const sign = link ? Math.sign(link.rise) : a.id < b.id ? 1 : -1;
+  if (wheeled && link?.form === "ladder") link.form = "ramp";
+  const sign = link?.sign ?? (a.id < b.id ? 1 : -1);
   const door = kind === "door";
   const entering = a.id === "behind-station";
   const width = link?.width ?? (kind === "campus" ? 12.6 : 13.2);
@@ -73,7 +75,7 @@ export function joinSites(a, b) {
     q = plus(end, zero);
   let points;
   if (link) {
-    Object.assign(link, flights(link, shift[0] / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2));
+    Object.assign(link, flights(link, (p[0] + q[0]) / 2 + 0.9, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2));
     const ends = sign > 0 ? link.ends : [...link.ends].reverse();
     points = [p, ...ends, q];
   } else if (door) {
@@ -94,12 +96,18 @@ export function joinSites(a, b) {
     shift,
     paths,
     mark(id, leg, u, close = 0) {
-      if ((!link && !door) || id === "vale") return route.mark(id, leg, u, close);
+      if (!link && !door) return route.mark(id, leg, u, close);
+      if (id === "vale") {
+        const point = route.mark(id, leg, u, close);
+        if (link?.form === "ladder") onLadder(link, point);
+        return point;
+      }
       const blend = smoothStep(u / 0.20) * smoothStep((1 - u) / 0.20);
       const offset = (id === "keeper" ? 1 : -1) * (1.13 - 0.44 * close);
-      const point = route.mark("vale", leg, u - (door ? 0.135 : 0.064) * blend);
+      const point = route.mark("vale", leg, u - (door || link?.form === "ladder" ? 0.135 : 0.064) * blend);
       point.x += offset * (1 - blend);
-      if (link) point.z += 0.28 * blend;
+      if (link?.form === "ladder") onLadder(link, point);
+      else if (link) point.z += 0.28 * blend;
       return point;
     },
     camera({ u }, w, h, floor) {
@@ -112,16 +120,7 @@ export function joinSites(a, b) {
       lens[0] += point.x - mix(p[0], q[0], blend);
       lens[1] += point.y - mix(p[1], q[1], blend) + 0.23 * arc;
       lens[2] += point.z - mix(p[2], q[2], blend) + (door ? -1.28 : 0.36) * arc;
-      if (link) {
-        const reveal = arc ** 2;
-        const yaw = 0.11 * reveal;
-        const reach = lens[2] - point.z + 1.05 * reveal;
-        lens[0] = point.x + 0.9 * (1 - reveal) - reach * Math.sin(yaw);
-        lens[1] = point.y + 1.51 + 0.45 * reveal;
-        lens[2] = point.z + reach * Math.cos(yaw);
-        lens[3] = yaw;
-        if (u > 0 && u < 1) lens[4] = 1 - 0.12 * reveal;
-      }
+      if (link) crossingCamera(link, lens, route, u, point);
       if (door) {
         const s = entering ? u : 1 - u;
         const middle = smoothStep(s / 0.275) * smoothStep((1 - s) / 0.105);

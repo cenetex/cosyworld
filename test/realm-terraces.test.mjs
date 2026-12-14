@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { terrace } from "../v2/card-game/landscape/terraces.mjs";
 import { joinSites, realmPaths } from "../v2/card-game/realm-routes.mjs";
 import { realmSite } from "../v2/card-game/realm-scenes.mjs";
 import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
@@ -19,7 +20,7 @@ const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = ([x, y, z], [u, v, w]) => [y * w - z * v, z * u - x * w, x * v - y * u];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-function collisionProbe({ rooms, batches }, minZ = -2) {
+function collisionProbe({ rooms, batches }, minZ = -20) {
   const faces = [];
   function load({ vertices: data }, stride) {
     const vertex = (i) => [data[i], data[i + 1], data[i + 2]];
@@ -52,17 +53,21 @@ function collisionProbe({ rooms, batches }, minZ = -2) {
   };
 }
 
-const routes = [...realmPaths.values()].filter((r) => r.kind === "stairs");
+const routes = [...realmPaths.values(), { from: "attic", to: "pond" }].filter(r => terrace(r.from, r.to));
 it.each(routes)("keeps the walk between $from and $to visible and supported", async ({ from, to }) => {
   for (const [a, b] of [[site(from), site(to)], [site(to), site(from)]]) {
     const route = joinSites(a, b);
     const hit = collisionProbe(await prepareRealm(b, style(b), { route, source: style(a) }));
-    expect(route.link.steps).toHaveLength(15);
+    expect(route.link.decks.length).toBeGreaterThan(1);
     for (let i = 0; i <= 60; i++) {
       const u = i / 60;
-      const { x, y, z } = route.mark("vale", 0, u);
+      const { x, y, z, climb } = route.mark("vale", 0, u);
       const label = a.id + " at " + u;
-      expect(hit([x, y + 0.11, z], [x, y - 0.11, z]), label).toBeDefined();
+      if (climb?.weight === 1) {
+        const rung = y - climb.height + climb.pitch * Math.round(climb.height / climb.pitch);
+        if (climb.height > 0.14)
+          expect(hit([x - 0.1, rung, z], [x + 0.4, rung, z]), label).toBeDefined();
+      } else expect(hit([x, y + 0.11, z], [x, y - 0.11, z]), label).toBeDefined();
       expect(hit([x, y + 0.16, z], [x, y + 1.86, z]), label).toBeUndefined();
       for (const [w, h] of [[390, 844], [1080, 684]]) {
         const eye = route.camera({ u }, w, h, shoreFloor(h));
@@ -93,16 +98,19 @@ it.each(["boardyai-parlour", "ratiradio-staff-kitchen"])("files companions throu
   }
 });
 
-it("connects the radio rooms and closes the Ruby High loop at the same elevation", () => {
-  const profile = (prefix, suffixes) => suffixes.slice(1).map((id, i) => {
-    const route = joinSites(site(prefix + suffixes[i]), site(prefix + id));
-    return route.link?.rise ?? 0;
-  });
-  const radio = profile("ratiradio-", ["staff-kitchen", "dispatch-window", "listening-room", "broadcast-booth"]);
-  expect(radio.every((n) => n > 0)).toBe(true);
-  expect(radio.reduce((a, b) => a + b)).toBeCloseTo(5.4);
-  const campus = profile("ruby-high-", ["courtyard", "greenhouse", "science-lab", "homeroom", "cafeteria", "courtyard"]);
-  expect(campus).toEqual([1.8, 1.8, -1.8, -1.8, 0]);
+it("places each district on consistent streets even when the upper route doubles back", () => {
+  const route = (a, b) => joinSites(site(a), site(b));
+  const turns = ["staff-kitchen", "dispatch-window", "listening-room", "broadcast-booth"].map(s => "ratiradio-" + s);
+  const radio = turns.slice(1).map((s, i) => route(turns[i], s));
+  expect(radio.map(r => r.sign)).toEqual([1, -1, 1]);
+  expect(radio.map(r => r.link.form)).toEqual(["alley", "bend", "spiral"]);
+  expect(radio.reduce((sum, r) => sum + r.link.rise, 0)).toBeCloseTo(5.4);
+  const campus = ["courtyard", "greenhouse", "science-lab", "homeroom", "cafeteria", "courtyard"].map(s => "ruby-high-" + s);
+  const loop = campus.slice(1).map((s, i) => route(campus[i], s));
+  for (let j = 0; j < 3; j++) expect(loop.reduce((sum, r) => sum + r.shift[j], 0)).toBeCloseTo(0);
+  expect(loop[2].link.overlook).toBe(campus[1]);
+  expect(loop[3].link.overlook).toBe(campus[0]);
+  expect(new Set(loop.map(r => r.link.form)).size).toBe(loop.length);
 });
 
 it.each(["boardyai-parlour", "ratiradio-staff-kitchen"])("keeps the yard outside %s and Vale in frame", async (id) => {

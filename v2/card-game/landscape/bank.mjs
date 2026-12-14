@@ -146,7 +146,7 @@ function hills({ quad, cylinder, rock }, state, basin) {
   );
 }
 
-function bank({ quad, box, grid, rock }, layer) {
+function bank({ quad, box, grid, rock }, layer, mirrorWalk) {
   const right = (z) =>
     -2.4 +
     3.46 * Math.pow(Math.max(0, Math.min(1, (z - 2.48) / 4.89)), 1.45) +
@@ -288,6 +288,7 @@ function bank({ quad, box, grid, rock }, layer) {
     [0.41, 6.81, 0.45],
     [-12.78, -6.05, 1.12],
   ]) {
+    if (mirrorWalk && x > 0 && z > 6.6) continue;
     wall(
       quad,
       "reeds",
@@ -312,5 +313,5 @@ function bank({ quad, box, grid, rock }, layer) {
 export function buildBank(kit, state) {
   const basin = pondBasin(state.seed);
   hills(kit, state, basin);
-  bank(kit, basin.layer);
+  bank(kit, basin.layer, state.mirrorWalk);
 }

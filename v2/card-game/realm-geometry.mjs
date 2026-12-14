@@ -40,7 +40,7 @@ function ends(site, style, walk) {
     const yard = r.a.id === "behind-station" ? from : to;
     yard.back = -8.5 + yard.offset[2];
   } else {
-    const mid = (centered(r.a) + r.shift[0] + centered(r.b)) / 2;
+    const mid = r.link?.center ?? (centered(r.a) + r.shift[0] + centered(r.b)) / 2;
     const reach = r.link?.halfSpan ?? 1.14;
     from.edge = mid - r.sign * reach;
     to.edge = mid + r.sign * reach;
@@ -48,14 +48,15 @@ function ends(site, style, walk) {
     from.side = r.sign;
     to.side = -r.sign;
   }
-  if (r.link?.district === "campus") {
-    const { center, y, z, index } = r.link;
-    const id = "ruby-high-courtyard";
+  if (r.link?.overlook) {
+    const { overlook: id, below } = r.link;
+    const left = r.sign > 0 ? from : to;
     return [from, to, {
       site: { id, region: { streamed: true } },
-      style: { id, seed: style.seed, night: style.night, garden: r.a.id === id || r.b.id === id },
+      style: { id, seed: style.seed, night: style.night },
       preview: true,
-      offset: [center + (index % 2 ? 1.64 : -1.63), y - 2.9, z - 9.21],
+      facade: true,
+      offset: below.map((n, i) => n + left.offset[i]),
     }];
   }
   return [from, to];
@@ -77,6 +78,10 @@ function translate(data, stride, cell) {
       const j = i + k * step;
       front &&= (data[j] - p.x) * side > 3.35 && data[j + 2] > p.z - 1.02;
       high ||= front && data[j + 1] > p.y + 0.12;
+      if (cell.facade) {
+        data[j] = Math.max(-5.14, Math.min(5.14, data[j]));
+        data[j + 2] = Math.min(3.7, data[j + 2]);
+      }
       data[j] += offset[0];
       data[j + 1] += offset[1];
       data[j + 2] += offset[2];
@@ -198,7 +203,7 @@ export async function prepareRealm(site, style, walk) {
       const door = walk?.route?.kind === "door";
       const through = cells.some((c) => c.site.id === "boardyai-parlour") ? "parlour" : "kitchen";
       const preview = cells.some((c) => c.preview);
-      const terrain =
+      const terrain = walk?.route?.link?.form === "mirror" ? { ...set, mirrorWalk: true, mirror: false } :
         door || preview ? { ...set, doors: { ...set.doors, through: preview ? "both" : through } } : set;
       for (const batch of buildTerrain(await region.load(), terrain)) {
         batch.vertices = translate(batch.vertices, 9, cell);

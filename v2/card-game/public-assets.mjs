@@ -644,6 +644,7 @@ const files = [
   "shore-terrain.mjs",
   "shore-scenes.mjs",
   "landscape/terraces.mjs", "landscape/stairway.mjs", "landscape/hillside.mjs",
+  "landscape/looking-glass.mjs", "landscape/street-sets.mjs",
   "realm-scenes.mjs", "realm-geometry.mjs", "realm-routes.mjs",
   "black-pond/ink/aegean-landmarks.mjs",
   "shore-forest.mjs",
