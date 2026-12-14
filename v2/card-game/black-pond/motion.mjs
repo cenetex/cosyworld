@@ -171,6 +171,8 @@ export function performanceLayer(face, controls, rolling) {
   }
   face[7] = Math.max(face[7], clamp(controls.wink));
   face[6] = clamp(face[6] + 0.45 * clamp(controls.eye ?? gaze));
+  if (controls.anime && controls.portraitWeights?.length === 9)
+    for (let i = 0; i < 9; i++) face[i] = clamp(controls.portraitWeights[i]);
   face[9] *= controls.handsFree ? 0 : 1 - perform;
   return ({ name: bone, rotation: rest }, q) => {
     if (bone === "Head")
