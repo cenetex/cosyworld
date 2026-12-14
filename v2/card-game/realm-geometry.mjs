@@ -60,7 +60,7 @@ function ends(site, style, walk) {
     const id = "ruby-high-courtyard", [x, y, z] = r.link.garden;
     cells.push({
       site: { id, region: { streamed: true } },
-      style: { id, seed: style.seed, night: style.night, garden: r.link.wing ? "border" : "full" },
+      style: { id, seed: style.seed, night: style.night, garden: r.link.wing ? "border" : r.link.form === "stair" ? "library" : "full" },
       preview: true,
       offset: [x, y - .65, z],
     });

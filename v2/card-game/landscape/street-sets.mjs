@@ -172,7 +172,7 @@ function transmitter({ cylinder, box, beam }, { center: x, y, z }) {
 
 function quadGarden({ box, rock, cylinder }, [x, y, z], night) {
   const at = (u, h, d) => [x + u, y + h, z + d];
-  box("#72854d", at(0, -.64, 0), [44, 1.13, 24]);
+  box("#72854d", at(0, -.64, 0), [60, 1.13, 45]);
   for (const s of [-1, 1]) {
     box("#cca06c", at(0, -.08, s * 2.27), [10.4, .1, .8]);
     box("#c79363", at(s * 3.82, -.08, 0), [.8, .1, 4.1]);
@@ -222,16 +222,10 @@ function school(kit, link, night) {
     }
   }
   if (form === "stair") {
-    for (const { a, b } of link.decks) {
-      for (const s of [-1, 1]) {
-        const under = p => [p[0], p[1] - .29, p[2] + s * 1.09];
-        beam(wood, under(a), under(b), .2);
-      }
-    }
-    for (const [x, y, d] of [ends[9], ends[15], ends[19], ends[26]]) {
-      const h = ends[0][1] - .21;
-      box(wood, [x, (h + y) / 2 - .13, d + 1.06], [.22, y - h, .23]);
-      box(brass, [x, y - .43, d + 1.06], [.3, .09, .3]);
+    for (const s of [-1, 1]) {
+      const x = center + s * (halfSpan + 5.15);
+      box(brick, [x, ends[0][1] - .32, z], [10.33, .62, 7.42]);
+      box(stone, [x, ends[0][1] - .1, z + 3.68], [10.33, .135, .24]);
     }
     box(stone, [center, ends[0][1] - .12, z], [halfSpan * 2, .22, 2.9]);
   }

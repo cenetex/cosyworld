@@ -30,6 +30,7 @@ function floorboards(kit, link) {
   const edges = ends.map(([x, y, z], i) => {
     const a = ends[i - 1], b = ends[i + 1];
     let angle = !a || !b ? 0 : Math.atan2(b[2] - a[2], b[0] - a[0]);
+    if (form === "stair") angle *= .71;
     if (helix && a && b) angle = (0.43 - (i - 1) * 0.86 / 14) * Math.PI;
     if (link.wing && (!a || !b)) angle = (a ? 1 : -1) * link.wing > 0 ? Math.PI : 0;
     const dx = -Math.sin(angle), dz = Math.cos(angle);
@@ -60,7 +61,14 @@ function floorboards(kit, link) {
     for (const side of [-1, 1]) {
       quad(fascia, [A(side), B(side), B(side, -0.31), A(side, -0.31)]);
       beam(stepped || timber ? brass : iron, A(side, -0.05), B(side, -0.05), 0.05);
-      if (rail) beam(timber ? oak : iron, start(side * .88, -.35), end(side * .88, -.35), .13);
+      if (rail) beam(timber ? oak : iron, start(side * .88, -.35), end(side * .88, -.35), form === "stair" ? .22 : .13);
+      if (form === "stair" && [9, 15, 19, 26].includes(i)) {
+        const [x, y, z] = start(side * .88, -.35), foot = ends[0][1] - .12;
+        beam(oak, [x, foot, z], [x, y, z], .23);
+        cylinder("#a55a47", [x, foot, z], .36, .31, .26, undefined, 1, 8);
+        cylinder("#ebbc80", [x, foot + .34, z], .09, .275, .275, undefined, 1, 8);
+        cylinder(brass, [x, y - .17, z], .11, .181, .181, undefined, 1, 8);
+      }
     }
     if (stepped) beam(brass, A(-1), A(1), 0.028);
     if (!rail) continue;

@@ -516,6 +516,10 @@ function academy(a, id, exit, garden) {
       for (let i = -9; i <= 9; i++) plant(side * (4.12 + .18 * Math.sin(i * 4)), .68, i * .213, .071 + roll() * .066);
     }
     if (garden === "border") return;
+    if (garden === "library") {
+      for (let j = -21; j <= 21; j++)
+        plant(j * .33, .57, 10.72 + .54 * Math.cos(j * .23), .12 + .21 * roll());
+    }
     for (const side of sides) {
       tree(side * 1.57, 0.52, -3.58, 1.14, side > 0);
       for (let i = 0; i < 5; i++) plant(side * (1.37 + i * .36), .58, -2.2 + i * .37, .23 + roll() * .22);
