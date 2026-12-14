@@ -65,6 +65,7 @@ function portrait({oval, line, tube, ring}, [kind, fur, muzzle, , iris], h, asle
       }
     }
     if (hare || otter) {
+      if(s===1) lock([[-.037,.157,.123],[0,.181,.113],[.037,.157,.123]],.012,saddle);
       const lens = at([s*.085,.157,.111]);
       ring(lens,[.062,.054],.013,brass,[tilt-.45,0,roll]);
       shape([s*.085,.157,.111],[.054,.046,.024],"#226485");
@@ -131,6 +132,10 @@ function dress({face, line},h,asleep,k,mouse) {
       face(band[i+1],previous[i+1],previous[i],tint);
     }
     if(j===3) line(band,mouse?saddle:brass,2);
+    if(!asleep && j===3) for(const i of [3,6,30,33]) {
+      const [x,y,z]=band[i];
+      line([[x,y,z],[x*.847,y+.114,z*.86],[x*.756,y+.2,z*.78]],mouse?saddle:brass,1.4);
+    }
     previous=band;
   }
 }
@@ -261,7 +266,7 @@ export function archiveFigure(id, tools, asleep) {
   const {oval,tube,ring,line}=tools;
   const mouse=kind==="mouse", fox=kind==="fox", hare=kind==="hare";
   const cat=kind==="cat", otter=kind==="otter", bat=kind==="bat";
-  const h=asleep?.152:otter?.6:.649;
+  const h=asleep?.152:.649;
   const cuffs=fox || hare ? silk : cloth;
   const paw=mouse ? "#f7c396" : otter ? "#51302c" : bat ? "#665870" : muzzle;
   if (bat) wings(tools,h,asleep);
@@ -271,23 +276,46 @@ export function archiveFigure(id, tools, asleep) {
   oval([0,h+.211,0],[otter?.217:.192,.29,.158],cloth,[],20);
   if(hare || mouse || fox) dress(tools,h,asleep,cloth,mouse);
   if(cat || mouse) oval([0,h+.217,.068],[.102,.268,.111],mouse ? paper : muzzle);
-  if(!mouse) ring([0,h+.073,0],[.189,.144],.025,saddle,[Math.PI/2,0,0]);
-  if (!mouse) satchel(tools,h,asleep,kind);
+  if (!mouse) {
+    ring([0,h+.125,0],[.199,.17],.021,saddle,[Math.PI/2,0,0]);
+    ring([0,h+.129,.192],[.026,.021],.005,brass);
+    satchel(tools,h,asleep,kind);
+  }
+  oval([0,h+.473,.002],[.114,.11,.101],fur);
+  if (fox) for (const s of sides) {
+    tube([[s*.106,h+.45,.105],[s*.099,h+.38,.15],[s*.028,h+.349,.159]],
+      [.052,.046,.013],silk);
+    tube([[s*.147,h+.441,.092],[s*.125,h+.381,.151],[s*.11,h+.29,.135]],.021,saddle);
+    oval([s*.116,h+.347,.153],[.014,.014,.009],brass,[],8);
+  }
   for (const s of sides) {
     const knee=asleep ? [s*.116,cat||bat?.313:otter?.242:.221,.242] : [s*.119,.351,s*.038];
-    const ankle=asleep ? [s*.139,.114,.318] : [s*.147,.109,s*.051];
+    const ankle=asleep ? [s*.127,.103,.314] : [s*.147,.109,s*.051];
     const foot=[ankle[0],asleep?.087:.073,ankle[2]+(asleep?.037:.047)];
     const boots=mouse || hare || fox;
     const trouser=bat||fox?"#493e4b":cat&&s>0?ink:fur;
     tube([[s*.088,h,hip],knee,ankle],[.101,.083,.061],trouser,12);
     oval(knee,[.082,.086,.089],trouser);
+    if (cat && !asleep) {
+      for (const j of [0,1]) {
+        const a=.23+j*.05;
+        oval([s*.136,a,s*.047],[.077,.024,.079],s>0 ? fur : ink,[.21,0,.23*s],10);
+      }
+    }
     if (boots) {
-      tube([ankle,[s*.135,asleep?.166:.235,asleep?.291:ankle[2]]],[.069,.081],saddle);
-      oval([s*.132,asleep?.17:.235,asleep?.291:ankle[2]],[.082,.027,.079],copper);
+      tube([ankle,[s*.135,asleep?.128:.235,asleep?.291:ankle[2]]],[.069,.081],saddle);
+      oval([s*.132,asleep?.118:.235,asleep?.291:ankle[2]],[.082,.027,.079],copper);
+      if (!asleep) for(const j of [0,1,2]) {
+        const y=.16+j*.022;
+        const x=s*.14, z=ankle[2]+.079;
+        tube([[x-.032,y,z-.011],[x,y+.004,z],[x+.032,y+.014,z-.01]],.005,brass,6);
+      }
     }
     oval(foot,[.083,asleep?.085:.073,asleep?.096:.13],boots ? "#684036" : paw,
       [asleep?.335:0,.139*s,0]);
-    if (!boots) for(let j=-1;j<=1;j++) {
+    if (boots) {
+      oval([foot[0],.033,foot[2]],[.083,.032,asleep?.091:.128],plum,[0,.139*s,0]);
+    } else for(let j=-1;j<=1;j++) {
       const x=foot[0]+j*.038;
       oval([x,foot[1]+.015,foot[2]+.081],[.026,.034,.041],paw,[],10);
       if(asleep && cat) oval([x,.103,foot[2]+.119],[.012,.014,.007],"#de8c76",[],8);
@@ -322,6 +350,10 @@ export function archiveFigure(id, tools, asleep) {
     for(let j=0;j<2;j++)
       ring([0,h+.443+.032*j,.017],[.169,.154],.037,scarf,[1.34,.02,.075*j]);
     if(!bat) oval([-.076,h+.401,.176],[.028,.034,.013],brass);
+    if(cat || otter) for(const j of [-1,1]) {
+      oval([-.137,h+.428+.032*j,.148],[.058,.024,.017],moss,[0,0,-.39*j],10);
+      line([[-.17,h+.427+.046*j,.17],[-.104,h+.419,.176]],"#b0ce5e",1.7);
+    }
     if(mouse || hare) {
       const end=asleep?.17:h-.114;
       tube([[.152,h+.46,.009],[.253,h+.296,-.106],[.326,end+.133,-.129],[.42,end,-.073]],
