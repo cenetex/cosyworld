@@ -1,4 +1,5 @@
 import { portraitInk } from "./portrait-ink.mjs";
+import { sculptLocks } from "./sculpt-locks.mjs";
 import { portraitEnd, portraitView, shapePortrait } from "./face-view.mjs";
 import { secondaryMotion } from "./secondary.mjs";
 import { blendTrack, motionLibrary, performanceLayer } from "./motion.mjs";
@@ -56,6 +57,14 @@ export function valeModel(gl, buffer, inspect) {
   );
   const body = meshes[nodes.find((n) => n.skin === 0).mesh];
   const face = body.primitives[0];
+  const fiber = face.attributes._FIBER;
+  if (fiber !== undefined) {
+    buffer = buffer.slice(0);
+    sculptLocks(floats(face.attributes.POSITION, 3), floats(face.attributes.NORMAL, 3),
+      new Int8Array(buffer, offset(fiber), accessors[fiber].count * 4),
+      new Uint16Array(buffer, offset(face.indices), accessors[face.indices].count),
+      body.extras?.appearance);
+  }
   function hasHem(index) {
     if (index === undefined) return false;
     const count = accessors[index].count;
