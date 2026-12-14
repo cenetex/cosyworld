@@ -61,26 +61,26 @@ import {
   things,
 } from "./rules.mjs";
 
-const roleLabel = (role) =>
-  role && role !== "natural" ? `${role[0].toUpperCase()}${role.slice(1)}` : "";
+export const FACTION_SYMBOL = { crowned: "👑", uncrowned: "🔥" };
 
 export function desireNote(world, id, visible) {
   if (places[id]) {
     const d = placeDesireOf(world, id);
-    const role = roleLabel(placeRoleKey(world, id));
+    const sym = FACTION_SYMBOL[placeRoleKey(world, id)] ?? "";
     if (d && !d.classic && d.target && visible(d.target)) {
-      const line = `Longs for ${nameOf(d.target)}${role ? ` (${role})` : ""}.`;
+      const line = `${sym ? `${sym} ` : ""}Longs for ${nameOf(d.target)}.`;
       return line.length <= 56 ? line : `Longs for ${nameOf(d.target)}.`;
     }
-    return role ? `${role} ground.` : "";
+    return sym;
   }
   if (things[id]) {
     const d = itemDesireOf(world, id);
-    const role = roleLabel(itemRoleKey(world, id));
+    const sym = FACTION_SYMBOL[itemRoleKey(world, id)] ?? "";
     if (d?.target && visible(d.target)) {
-      const line = `Pulls toward ${nameOf(d.target)}${role ? ` (${role})` : ""}.`;
+      const line = `${sym ? `${sym} ` : ""}Pulls toward ${nameOf(d.target)}.`;
       return line.length <= 56 ? line : `Pulls toward ${nameOf(d.target)}.`;
     }
+    return sym;
   }
   return "";
 }

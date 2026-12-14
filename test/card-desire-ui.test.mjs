@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { desireNote } from "../v2/card-game/action-panel.mjs";
+import { desireNote, FACTION_SYMBOL } from "../v2/card-game/action-panel.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import {
   createWorld,
@@ -29,14 +29,17 @@ describe("emergent desire and faction alignment UI/narrator surfacing", () => {
       itemDesire: { bell: { kind: "holder", target: "moth", role: itemRoleKey(world, "bell") } },
     };
     const palaceNote = desireNote(world, "greek-palace", () => true);
-    expect(palaceNote).toContain(nameOf("vale"));
+    expect(palaceNote).toBe(`${FACTION_SYMBOL.crowned} Longs for ${nameOf("vale")}.`);
     expect(palaceNote.length).toBeLessThanOrEqual(56);
-    expect(desireNote(world, "greek-palace", () => false)).toMatch(/^(Crowned|Uncrowned) ground\.$/u);
+    expect(desireNote(world, "greek-palace", () => false)).toBe(FACTION_SYMBOL.crowned);
+    expect(desireNote(world, "greek-courtyard", () => false)).toBe(FACTION_SYMBOL.uncrowned);
 
     const bellNote = desireNote(world, "bell", (id) => id === "moth");
     expect(bellNote).toBe(`Pulls toward ${nameOf("moth")}.`);
     expect(bellNote.length).toBeLessThanOrEqual(56);
     expect(desireNote(world, "bell", () => false)).toBe("");
+    expect(desireNote(world, "greek-creon-writ", () => false)).toBe(FACTION_SYMBOL.crowned);
+    expect(desireNote(world, "greek-household-token", () => false)).toBe(FACTION_SYMBOL.uncrowned);
   });
 
   it("surfaces known desires and faction ground in narrativeContext without leaking unseen targets", () => {
