@@ -97,6 +97,7 @@ export function createShoreView({
     state,
     frame,
     last = 0,
+    cost = 0,
     time = 0,
     start = 0,
     walk = false;
@@ -389,7 +390,7 @@ export function createShoreView({
     if (walk && !start) start = now;
     const reduced = reducedMotion.matches;
     const elapsed = last ? now - last : 0;
-    if (!reduced && elapsed && elapsed < (walk ? 14 : weak ? 64 : 31))
+    if (!reduced && elapsed && elapsed < Math.max(walk ? 14 : weak ? 64 : 31, cost > 100 ? 2 * cost : 0))
       return schedule();
     const scale = resolution(reduced ? 0 : elapsed, walk);
     if (!reduced) time += Math.min(elapsed, 100) / 1000;
@@ -538,6 +539,7 @@ export function createShoreView({
         state.actors.every(({figure}) => !figure.hasAttribute("data-shore-pending")))
       revealOpening();
     if (walk && t >= 1) land();
+    setTimeout(() => cost = performance.now() - now);
     if (!reduced) schedule();
   }
   function land() {
