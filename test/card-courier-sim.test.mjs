@@ -47,7 +47,8 @@ describe("a simulated player who carries story items", () => {
       until: (w) => Boolean(w.actors[OEDIPUS].primed) || w.actors[JOCASTA].doom?.remaining < 2,
     });
     if (!s.actors[OEDIPUS].primed && s.actors[JOCASTA].doom?.remaining === 1) {
-      s.actors[JOCASTA].want = { kind: "place", target: s.actors[JOCASTA].place, since: s.turn, refusals: 0 };
+      const target = s.actors[JOCASTA].place === "greek-jocasta-rooms" ? "greek-seven-gates" : "greek-jocasta-rooms";
+      s.actors[JOCASTA].want = { kind: "place", target, since: s.turn, refusals: 0 };
       s = await courier(s, { turns: 48, errands: [], until: (w) => w.actors[OEDIPUS].primed });
     }
     expect(s.actors[JOCASTA].fate?.state).toBe("shade");

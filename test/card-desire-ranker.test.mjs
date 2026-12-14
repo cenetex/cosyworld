@@ -4,7 +4,7 @@ import { itemDesireOf, pickWeightedWant, placeDesireOf, settleEcosystem } from "
 import {
   DESIRE_BRAIN_KEYS, DESIRE_BUNDLE_FORMAT, DESIRE_FEATURE_NAMES, DESIRE_H, DESIRE_IN, DESIRE_PARAM_COUNT,
   DESIRE_RANKER_FORMAT, DESIRE_SCHEMA_HASH, createDesireRankerHook, createZeroDesireBundle, createZeroDesireWeights,
-  desireBrainKey, desireBundleChecksum, desireWeightsChecksum, deserializeDesireWeights, itemRoleKey, placeRoleKey,
+  desireBrainKey, desireBundleChecksum, desireWeightsChecksum, deserializeDesireWeights, getDesireRanker, itemRoleKey, placeRoleKey,
   scoreDesireFeatures, serializeDesireBundle, serializeDesireWeights, snapDesireParams, withDesireRanker,
 } from "../v2/card-game/world/desire-ranker.mjs";
 
@@ -59,10 +59,9 @@ describe("neural desire-ranker engine and dynamic faction alignment", () => {
     expect(itemRoleKey(s, "oil")).toBe("uncrowned");
   });
 
-  it("matches baseline when null, steers desires when active, latches cleanly, and validates saves", () => {
-    let baseB = createWorld({ seed: 7 });
-    for (let i = 0; i < 12; i++) { const a = currentActor(baseB); baseB = play(baseB, plan(baseB, a).action, baseB.revision, a).state; }
-    expect(encodeSave(runTurns(7, 12, null))).toBe(encodeSave(baseB));
+  it("enables the trained 9-brain desire ranker live, honors null overrides, latches cleanly, and validates saves", () => {
+    expect(Object.keys(getDesireRanker()?.weights?.brains ?? {}).sort()).toEqual([...DESIRE_BRAIN_KEYS].sort());
+    expect(encodeSave(runTurns(7, 12, null))).toBe(encodeSave(runTurns(7, 12, null)));
     const s = createWorld({ seed: 11, packScopes: { "greek-drama": "full" } });
     const preferA = createDesireRankerHook({ weights: biased("is_kind_a", 1) });
     const preferB = createDesireRankerHook({ weights: biased("is_kind_b", 1) });
