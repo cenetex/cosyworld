@@ -35,6 +35,8 @@ import {
   fadeLayer,
   hauntScene,
 } from "./transitions.mjs";
+import { cardShot } from "./card-camera.mjs";
+import { tableHolder } from "./mystery-view.mjs";
 import { createShoreView } from "./shore-view.mjs";
 import { renderWeather } from "./weather-view.mjs";
 
@@ -79,6 +81,15 @@ export function createStageView({
   });
   const gestures = createStageGestures(cast, reducedMotion, cardIsClosed);
   const showGreekCast = greekStage(stage, reducedMotion, shore.setInk);
+  let shot;
+  function frameCard(id, play = false) {
+    const world = getWorld(), viewer = currentActor(world);
+    shot = null;
+    if (!id || cardIsClosed(id)) return;
+    const focus = cardShot(world, viewer, id, tableHolder(world, id), play);
+    if (focus.subject && cardIsClosed(focus.subject)) return;
+    shot = { ...focus, viewer, place: placeHere(), seed: world.run.seed };
+  }
   let renderedCast = "";
   const shownStageLevels = new Map();
   const showPreferredLocations = createPreferredLocationsView(
@@ -164,7 +175,7 @@ export function createStageView({
     exits.set(figure, task);
   }
 
-  function renderStageScene({ view, scene, resolvedBeat, reviewing, liveSeq }) {
+  function renderStageScene({ view, scene, resolvedBeat, reviewing }) {
     const world = getWorld();
     const trip = getTrip();
     renderStage(scene.locationId);
@@ -521,9 +532,26 @@ export function createStageView({
       ease: stayed && !sleepLight.cut,
     });
 
+    if (shot && (shot.place !== id || shot.seed !== world.run.seed || shot.viewer !== currentActor(world) ||
+        paintedReview || blind || dreamReader || sleepLight.hold || cardIsCovered(id) ||
+        (shot.subject && (cardIsClosed(shot.subject) || world.actors[shot.subject]?.place !== id)))) shot = null;
+    const frame = region && !stage.hasAttribute("data-combat") ? shot : null;
+    if (frame) stage.dataset.cardShot = frame.kind;
+    else delete stage.dataset.cardShot;
+    if (frame?.subject) frame.left ??= [...cast.children].find(el =>
+      el.dataset.avatar === frame.subject)?.dataset.facing === "right";
+    for (const figure of cast.children) {
+      const lead = !!frame?.subject && figure.dataset.avatar === frame.subject;
+      const other = !!frame?.partner && figure.dataset.avatar === frame.partner;
+      figure.toggleAttribute("data-card-subject", lead);
+      figure.toggleAttribute("data-card-partner", other);
+      figure.toggleAttribute("data-card-left", lead ? frame.left : other && !frame.left);
+    }
+    for (const prop of floor.children)
+      prop.toggleAttribute("data-card-detail", !!frame?.item && prop.dataset.item === frame.item);
     shore.render({
       id, painting, world, night, traveler: currentActor(world),
-      line: !reviewing && !resolvedBeat && liveSeq === scene.line?.seq ? scene.line : null,
+      frame,
       depth: upgrade ? null : authored.depth, overlay: scene.overlay,
       blocked: blind || paintedReview || dreamReader || sleepLight.hold || cardIsCovered(id) ||
         stage.matches('[data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'),
@@ -542,7 +570,7 @@ export function createStageView({
     showGreekCast(models.filter(({ actor }) => !shore.owns(actor.id)), {
       locationId: scene.locationId, pack,
       landscape: region ? {
-        id, painting, night, seed: view.run?.seed ?? 143,
+        id, painting, night, frame, seed: view.run?.seed ?? 143,
         scenery: view.elysiumCoordinates?.[id]?.scenery,
         oak: id === "forest-oak" && !cardIsCovered("oak") && !drawnPortrait("oak") &&
           view.actors.oak?.place === id && (view.actors.oak.sleeping ? "Sleep" : "Idle"),
@@ -567,10 +595,11 @@ export function createStageView({
   }
 
   return {
-    prepareStage,
+    prepareStage, frameCard,
     dropFigure,
     renderStageScene,
     clearRenderedCast() {
+      shot = null;
       renderedCast = "";
     },
     clearShownStageLevels() {

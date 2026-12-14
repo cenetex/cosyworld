@@ -300,7 +300,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     const walking = !!pose?.walking;
     const stride = playable(id) ? 0.9 : 0.85;
     placement.set(figure, {
-      point,
+      point, home,
       metres,
       presence: 1,
       ray: foot.ray,

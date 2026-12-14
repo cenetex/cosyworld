@@ -26,8 +26,7 @@ export function createGreekRenderer(stage, reduced) {
 
 function createCast(stage, reduced) {
   const scratch = document.createElement("canvas");
-  const height = 600,
-    width = 400;
+  let height = 600, width = 400;
   let device = setupInk(scratch);
   const { gl } = device;
   let frame = 0,
@@ -103,6 +102,8 @@ function createCast(stage, reduced) {
       last && now - last < 300 && !reduced.matches ? (now - last) / 1000 : 0;
     last = now;
     const night = stage.dataset.timeOfDay === "night";
+    height = stage.matches('[data-card-shot]:not([data-shore]):has([data-card-subject])') ? 1020 : 600;
+    width = height * 2 / 3;
     for (const [figure, slot] of active) {
       if (!valid(slot)) {
         remove(figure);
@@ -115,6 +116,11 @@ function createCast(stage, reduced) {
         continue;
       try {
         const { actor3d, actor, canvas, ctx } = slot;
+        if (canvas.height !== height) {
+          canvas.width = Math.round(width * slot.aspect);
+          canvas.height = height;
+          ctx.globalCompositeOperation = "copy";
+        }
         const speaking = actor.pose === "speak";
         slot.time += dt;
         const moving =
@@ -327,8 +333,11 @@ function createCast(stage, reduced) {
       if (slot) remove(entry.figure);
       const canvas = document.createElement("canvas");
       canvas.className = "greek-model";
-      canvas.width = entry.actor.rest || sculpted(entry.actor.id) || entry.actor.id === "hoppycat-penny-vellum" || ["Fate", "Solar"].includes(modelFamily(entry.actor.role ?? entry.actor.id))
-        ? 640 : width;
+      const { id, rest, role } = entry.actor;
+      const wide = rest || sculpted(id) || id === "hoppycat-penny-vellum" ||
+        ["Fate", "Solar"].includes(modelFamily(role ?? id));
+      const aspect = wide ? 1.6 : 1;
+      canvas.width = Math.round(width * aspect);
       if (entry.actor.anchored) {
         canvas.dataset.anchored = entry.actor.id;
         canvas.style.setProperty("--sprite-left",entry.image.style.getPropertyValue("--sprite-left"));
@@ -344,6 +353,7 @@ function createCast(stage, reduced) {
       ctx.globalCompositeOperation = "copy";
       const next = {
         ...entry,
+        aspect,
         request: new AbortController(),
         time: 0,
         canvas,
