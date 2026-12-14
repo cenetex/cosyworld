@@ -203,6 +203,7 @@
   left: -40%;
   width: 180%;
 }
+.stage[data-shore-company][data-shore-walking] #cast .portrait[data-grounded]:not([data-traversing]),
 .stage[data-shore] #cast .portrait[data-shore-extra]:not(.departed) {
   opacity: var(--foot-presence, 1);
 }

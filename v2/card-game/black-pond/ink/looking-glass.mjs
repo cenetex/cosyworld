@@ -298,7 +298,9 @@ function attic({ triangle, quad, stroke }) {
     }
 }
 
-export function lookingGlass() {
+export const atticFrame = { origin: [-5.23, 0.41, -1.86], scale: 1.08 };
+
+export function lookingGlass(withWindow = true) {
   const triangles = [],
     paths = [];
   const triangle = (a, b, c, color) => triangles.push([a, b, c, color]);
@@ -309,7 +311,7 @@ export function lookingGlass() {
   const stroke = (points, color, width) => paths.push({ points, color, width });
   const kit = { triangle, quad, stroke };
   frame(kit);
-  attic(kit);
+  if (withWindow) attic(kit);
   filigree(kit);
   return { triangles, paths };
 }

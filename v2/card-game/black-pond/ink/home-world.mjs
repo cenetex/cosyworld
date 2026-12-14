@@ -1,6 +1,6 @@
 import { samples } from "../../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
-import { lookingGlass } from "./looking-glass.mjs";
+import { lookingGlass, atticFrame } from "./looking-glass.mjs";
 
 const ink = "#291c2b",
   edge = "#48242e",
@@ -11,7 +11,7 @@ const bronze = ["#865034", "#ca7839", "#e29543", "#eeae60", "#ae5829", "#623739"
 const steel = ["#314257", "#455676", "#788492", "#263245"];
 const arc = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
 
-export function homeWorld(g, { id, seed, painting = "", night, doors }) {
+export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, waterGlass }) {
   const { block, stroke, quad, triangle, turn, roll, stone, tree } = atelier(g, samples(seed, id)("home"));
   const attic = id === "attic",
     cottage = id === "forest-cottage",
@@ -230,7 +230,10 @@ export function homeWorld(g, { id, seed, painting = "", night, doors }) {
     if (indoor) {
       for (const side of [-1, 1]) {
         quad([0, 6.2, -3.26], [side * 4.9, 3.82, -3.26], [side * 4.9, 3.82, 2], [0, 6.2, 2], edge);
-        block(side * 4.76, 0.65, -0.42, 0.28, 3.25, 6.3, edge, edge, board[2]);
+        if (side === exitSide) {
+          block(side * 4.76, 0.65, -2.31, 0.28, 3.25, 2.52, edge, edge, board[2]);
+          block(side * 4.76, 3.58, 0, 0.38, 0.36, 3.1, edge, board[1]);
+        } else block(side * 4.76, 0.65, -0.42, 0.28, 3.25, 6.3, edge, edge, board[2]);
       }
     }
     for (let i = -3; i <= 3; i++)
@@ -241,7 +244,7 @@ export function homeWorld(g, { id, seed, painting = "", night, doors }) {
       plank(0, 4.35, z, 20, 0.32, 0.36);
       for (const s of [-1, 1]) {
         const p = s * 3.52;
-        post(p, z);
+        if (s !== exitSide || z < -0.5) post(p, z);
         quad([0, 5.8, z], [p, 3.8, z], [p, 4.09, z], [0, 6.16, z], edge);
       }
     }
@@ -404,7 +407,7 @@ export function homeWorld(g, { id, seed, painting = "", night, doors }) {
     lantern(x, 2.65, -2.21);
   }
   if (attic) {
-    g.model(lookingGlass(), [-5.23, 0.41, -1.86], 1.08);
+    g.model(lookingGlass(!waterGlass), atticFrame.origin, atticFrame.scale);
     window(1.55, 1.62, -2.69, 1.65, 1.94);
     for (const d of [-1, 1]) {
       for (let j = 0; j < 4; j++) {

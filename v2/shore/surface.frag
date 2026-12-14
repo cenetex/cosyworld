@@ -53,14 +53,51 @@ float shadowAt(vec4 actor,int i,vec3 key){
   float base=.32*soft+.28*exp(-dot(d,d)*9.);
   return (base+(.88-base)*plant)*(1.-smoothstep(.04,.24,abs(p.y-actor.y)));
 }
+vec3 blackWater(vec2 uv, bool glass){
+  float t=tm*.59;
+  vec2 p=uv*vec2(1.6,glass?1.:4.);
+  float d=glass?length(uv):abs(uv.x);
+  vec2 q=p*vec2(1.85,10.);
+  vec3 crests=pondWaves(q,t);
+  float swell=crests.x,chop=crests.y,lace=crests.z;
+  float wave=.57*swell+.28*chop+.22*lace;
+  float edge=pow(sat(d),8.);
+  vec3 base=vec3(.032,.081,.139)*(.68+.49*swell+.16*chop);
+  float shaft=abs(uv.x+.21*sin(uv.y*3.)-.26+.21*(wave-.48));
+  float moon=exp(-shaft*6.)*smoothstep(.41,.83,wave);
+  float ring=length(uv*vec2(1.,glass?1.95:6.));
+  float lines=sin(ring*32.-2.5*tm+2.*wave);
+  float thread=smoothstep(.85,1.,lines)*smoothstep(.45,.77,wave);
+  vec3 silver=vec3(.49,.91,.92);
+  vec3 c=base+vec3(.04,.105,.18)*(.53+.82*wave);
+  c+=silver*(.65*moon+.32*thread+.71*smoothstep(.75,.98,wave));
+  c+=mix(silver,vec3(1.,.61,.26),smoothstep(.6,.87,swell))*edge*(.15+.51*wave);
+  if(glass){
+    float sheen=abs(uv.y-.28-.14*sin(uv.x*3.+1.)+.042*wave);
+    c+=silver*.28*exp(-sheen*26.);
+    c+=vec3(.91,.79,.52)*(.14+.82*smoothstep(.63,.82,wave))*exp(-7.*abs(uv.x+.41));
+  }
+  return c;
+}
 void main(){
   int mat=int(pigment.w+.5);
+  if(mat==28){
+    if(lens.w>0.)discard;
+    frag=vec4(pigment.rgb*(mirrorDepth>.5?1.28:1.),.35);
+    return;
+  }
+  if(mat==29||mat==30){
+    if(mat==30&&lens.w<0.)discard;
+    float blend=1.-smoothstep(.64+.079*sin(17.*st.y+tm),1.,abs(st.x));
+    frag=vec4(blackWater(st,mat==29),mat==29?.25:.27+.10*blend);
+    return;
+  }
   vec4 swatch=mat>=8 ? vec4(1.) : texture(paint,st);
   vec3 n=normalize(cross(dFdx(p),dFdy(p)));
   vec3 axis=abs(n);
   vec2 q=axis.y>.62?p.xz:(axis.x>axis.z?p.zy:p.xy);
   float size=length(fwidth(q));
-  if(swatch.a<.38 || p.y<-.002)discard;
+  if(swatch.a<.38 || (water.w>=0. && p.y<-.002))discard;
   vec3 c=swatch.rgb*pigment.rgb;
   if(mat>=8 && mat<=24)c=thebanSurface(mat,n,c,q,max(.0001,size));
   else if(mat!=5 || paintedSky<.5)c*=sunlight;
@@ -87,10 +124,6 @@ void main(){
     float edge=length((st-vec2(.628,.217))/vec2(.074,.1305));
     if(edge>1.)discard;
     c=mix(c,vec3(.078,.109,.168),smoothstep(.81,1.,edge));
-  }
-  if(pigment.w==3. && world[3].w>.5){
-    float current=noise(st*vec2(28.,48.)+tm*.1);
-    c+=vec3(.07,.18,.23)*(.3+current);
   }
   if(pigment.w==4.){
     vec2 coord=st*2.-1.;

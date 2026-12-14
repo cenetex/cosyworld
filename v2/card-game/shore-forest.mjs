@@ -1,54 +1,28 @@
 import { station, yard } from "./landscape/surfaces.mjs";
 import { buildBank, wall } from "./landscape/bank.mjs";
+import { lookingGlass } from "./black-pond/ink/looking-glass.mjs";
 import { tile } from "./landscape/relief.mjs";
 
 const plank = [0.146, 0.664, 0.89, 0.966];
 const oak = [0.091, 0.238, 0.112, 0.509];
 const cedar = [0.712, 0.171, 0.753, 0.533];
 const slate = [0.13, 0.749, 0.86, 0.973];
-const rubble = [0.207, 0.756, 0.299, 0.845];
-
-function lookingGlass({ quad, rock }) {
-  const x = 4.04,
-    y = 1.97,
-    z = 0.18;
-  const slice = (i, r, d = 0) => {
-    const a = (i * Math.PI) / 36;
-    return [
-      [x + 0.873 * r * Math.sin(a), y + 1.82 * r * Math.cos(a), z + d],
-      [0.722 + 0.0368 * r * Math.sin(a), 0.182 - 0.134 * r * Math.cos(a)],
-    ];
-  };
-  for (let i = 0; i < 72; i++) {
-    const [p, uv] = slice(i, 1),
-      [q, v] = slice(i + 1, 1);
-    const [r, w] = slice(i, 1.105),
-      [s, t] = slice(i + 1, 1.105);
-    const [a, u] = slice(i, 1.105, -0.129),
-      [b, j] = slice(i + 1, 1.105, -0.129);
-    quad(
-      "pond",
-      [p, q, [x, y, z], [x, y, z]],
-      [uv, v, [0.722, 0.182], [0.722, 0.182]],
-      1.05,
-      3,
-    );
-    quad("pond", [r, s, q, p], [w, t, v, uv], 1.69);
-    quad("pond", [a, b, s, r], [u, j, t, w], 0.86);
+function reflection({ quad }) {
+  const lower = ([x, y, z]) => [4.26 + (x - 4.04) * 1.49, .02 + .402 * (y + .15), z];
+  const edge = (i, r) => lower([4.04 + .873 * r * Math.sin(i * Math.PI / 48),
+    1.97 + 1.82 * r * Math.cos(i * Math.PI / 48), .35]);
+  for (let i = 0; i < 96; i++) {
+    for (const [r, w, color] of [[1.015, .033, "#74dfef"], [1.1, .042, "#ffe197"], [1.24, .018, "#87bcb1"]]) {
+      if (r > 1.2 && i % 12 < 3) continue;
+      quad(color, [edge(i, r), edge(i + 1, r), edge(i + 1, r + w), edge(i, r + w)], undefined, 1, 28);
+    }
   }
-  for (let i = 0; i < 31; i++) {
-    const d = Math.sin(i * 4.587) * 1.56,
-      r = 0.13 + 0.2 * (1 + Math.cos(i * 8.71));
-    rock(
-      "pond",
-      [x + d, 0.04, z + 0.51 * Math.sin(2 * i)],
-      [r, 0.73 * r, r],
-      rubble,
-      0.63 + 0.44 * Math.sin(i) ** 2,
-      i * 2,
-    );
+  for (const [a, b, c, color] of lookingGlass().triangles) {
+    const p = lower(a);
+    quad(color, [p, lower(b), lower(c), p], undefined, 1.36, 28);
   }
 }
+
 function foundation(
   grid,
   material,
@@ -243,7 +217,7 @@ function rearEntrance({ quad, box, cylinder }, doors) {
     const open = doors?.[room];
     const left = x - radius, right = x + radius;
     const hinge = x + side * radius;
-    const angle = open ? side * 1.28 : 0;
+    const angle = open ? side * 1.68 : 0;
     const leaf = (u,y) => [
       hinge + (u-hinge) * Math.cos(angle), y, z + .018 - (u-hinge) * Math.sin(angle),
     ];
@@ -392,7 +366,7 @@ export function buildShore(kit, state) {
       1.27,
       2,
     );
-  if (state.mirror) lookingGlass(kit);
+  if (state.mirror) reflection(kit);
   if (state.station) platform(kit);
   if (state.back) courtyard(kit, state.doors);
   for (const light of state.lights.slice(0, 7)) lampPost(kit, light);

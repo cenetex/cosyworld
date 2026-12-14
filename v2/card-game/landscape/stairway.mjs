@@ -1,0 +1,99 @@
+import { hillside } from "./hillside.mjs";
+import { lookingGlass } from "./looking-glass.mjs";
+import { wings } from "./street-sets.mjs";
+
+const teal = "#2b5058", iron = "#283342", brass = "#ca8444", oak = "#613a32";
+
+function ladder({ beam, box }, a, b) {
+  const top = b[1] - a[1];
+  const rung = (v, side) => [a[0] + 0.22 + v * 0.32, a[1] + v, a[2] + side * 0.46];
+  for (const side of [-1, 1]) {
+    beam(oak, rung(-0.11, side), rung(top + 0.7, side), 0.1);
+    for (const v of [0, top, top + 0.58]) box(brass, rung(v, side), [0.13, 0.075, 0.13]);
+  }
+  box(oak, [a[0] + .17, a[1] - .15, a[2]], [.36, .29, 2.64]);
+  for (let i = 1; i <= 8; i++) {
+    const h = top * i / 8;
+    beam("#cd8b56", rung(h, -1), rung(h, 1), 0.067);
+  }
+}
+
+function floorboards(kit, link) {
+  const { quad, beam, cylinder } = kit;
+  const { ends, decks, form } = link;
+  const helix = form === "spiral", timber = ["ladder", "garret", "stair"].includes(form);
+  const stone = form === "alley" || (link.campus && !timber);
+  const width = helix ? 0.92 : stone ? 1.45 : timber ? 1.32 : 1.11;
+  const rail = !stone && !["garden", "alley", "arch", "mirror", "ladder"].includes(form);
+  const tint = stone ? ["#bc967d", "#d0b295", "#ac8574"] : timber ?
+    ["#ba754a", "#9e583b", "#b36a4b"] : ["#557076", "#486670", "#5e7e7e"];
+  const edges = ends.map(([x, y, z], i) => {
+    const a = ends[i - 1], b = ends[i + 1];
+    let angle = !a || !b ? 0 : Math.atan2(b[2] - a[2], b[0] - a[0]);
+    if (form === "stair") angle *= .71;
+    if (helix && a && b) angle = (0.43 - (i - 1) * 0.86 / 14) * Math.PI;
+    if (link.wing && (!a || !b)) angle = (a ? 1 : -1) * link.wing > 0 ? Math.PI : 0;
+    const dx = -Math.sin(angle), dz = Math.cos(angle);
+    return (lane, v = 0) => [x + dx * width * lane, y + v, z + dz * width * lane];
+  });
+  for (const [i, { a, b, stepped }] of decks.entries()) {
+    if (form === "ladder" && i === 1) {
+      ladder(kit, a, b);
+      continue;
+    }
+    const start = edges[i], end = edges[i + 1];
+    const dy = stepped ? (b[1] - a[1]) * 0.5 : 0;
+    const A = (t, v = 0) => start(t, dy + v), B = (t, v = 0) => end(t, -dy + v);
+    if (form === "mirror") {
+      const u = (i / decks.length - .5) * 2, v = ((i + 1) / decks.length - .5) * 2;
+      quad("#ffffff", [A(-1), B(-1), B(1), A(1)], [[-1, u], [-1, v], [1, v], [1, u]], 1, 30);
+      continue;
+    }
+    const w = stone ? 5 : helix ? 2 : 4;
+    for (let j = 0; j < w; j++) {
+      const l = -1 + 2 * j / w, r = -1 + 2 * (j + 1) / w;
+      quad(tint[(i + j * 2) % 3], [A(l), B(l), B(r), A(r)]);
+      if (j) beam(stone ? "#86624e" : iron, A(l), B(l), .011);
+    }
+    const fascia = timber ? oak : stone ? "#8a5140" : teal;
+    quad(fascia, [A(-1), A(1), A(1, -0.31), A(-1, -0.31)]);
+    quad(fascia, [B(-1), B(1), B(1, -0.31), B(-1, -0.31)]);
+    for (const side of [-1, 1]) {
+      quad(fascia, [A(side), B(side), B(side, -0.31), A(side, -0.31)]);
+      beam(stepped || timber ? brass : iron, A(side, -0.05), B(side, -0.05), 0.05);
+      if (rail) beam(timber ? oak : iron, start(side * .88, -.35), end(side * .88, -.35), form === "stair" ? .22 : .13);
+      if (form === "stair" && [9, 15, 19, 26].includes(i)) {
+        const [x, y, z] = start(side * .88, -.35), foot = ends[0][1] - .12;
+        beam(oak, [x, foot, z], [x, y, z], .23);
+        cylinder("#a55a47", [x, foot, z], .36, .31, .26, undefined, 1, 8);
+        cylinder("#ebbc80", [x, foot + .34, z], .09, .275, .275, undefined, 1, 8);
+        cylinder(brass, [x, y - .17, z], .11, .181, .181, undefined, 1, 8);
+      }
+    }
+    if (stepped) beam(brass, A(-1), A(1), 0.028);
+    if (!rail) continue;
+    const back = (p, h) => p(-.93, h);
+    for (const h of [.23, .72, .91]) beam(h > .8 ? brass : iron, back(start, h), back(end, h), h > .8 ? .064 : .03);
+    const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / .51));
+    const p = back(start, 0), q = back(end, 0);
+    for (let j = 0; j < n; j++) {
+      const base = p.map((v, k) => v + (q[k] - v) * j / n);
+      cylinder(timber ? oak : iron, base, .94, .033, .027, undefined, 1, 6);
+    }
+    if (!helix && !timber && (i % 5 === 2 || i === decks.length - 1)) {
+      for (const t of [-.8, .71]) {
+        beam(iron, start(t, -.33), start(t, -9), .21);
+        beam(teal, start(t, -1.34), end(t, -.37), .14);
+      }
+    }
+  }
+}
+
+export function stairway(kit, link, night) {
+  const { center: x, y, z, form } = link;
+  const skyline = ["alley", "bend", "spiral"].indexOf(form);
+  if (skyline !== -1) hillside(kit, { x, y, z: z - Math.abs(link.depth) / 2, night, index: skyline });
+  if (form === "mirror") lookingGlass(kit, { x, y, z: z + 1.68, night, open: true });
+  floorboards(kit, link);
+  wings(kit, link, night);
+}
