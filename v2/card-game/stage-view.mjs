@@ -555,7 +555,7 @@ export function createStageView({
     for (const prop of floor.children)
       prop.toggleAttribute("data-card-detail", !!frame?.item && prop.dataset.item === frame.item);
     shore.render({
-      id, painting, world, night, traveler: currentActor(world),
+      id, painting, world, night, trailDarkness, traveler: currentActor(world),
       frame,
       depth: upgrade ? null : authored.depth, overlay: scene.overlay,
       blocked: blind || paintedReview || dreamReader || sleepLight.hold || cardIsCovered(id) ||
