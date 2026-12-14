@@ -16,6 +16,7 @@ export function cardShot(world, viewer, id, holder, play) {
 export function cardCamera(base, shot, a, b, w, h, floor) {
   if (!shot) return base;
   if (shot.kind === "vista") return [...base.slice(0, 4), .89];
+  if (shot.kind === "detail") return [...base.slice(0, 4), .96];
   if (!a) return base;
   const pair = shot.kind === "pair" && b;
   const hands = shot.kind === "hands";
@@ -23,10 +24,10 @@ export function cardCamera(base, shot, a, b, w, h, floor) {
   const span = pair ? Math.hypot(b.x - a.x, b.z - a.z) : 0;
   const mark = pair ? { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2,
     y: Math.max(a.y, b.y) } : a;
-  const pixels = pair ? Math.min(h * .64, w * .49 / Math.max(.72, span))
-    : Math.min(h * (hands ? .53 : shot.kind === "reaction" ? .78 : 1.06), w * (hands ? .91 : 1.35));
-  const x = pair ? .5 : .5 + side * (w < h ? .045 : .095);
-  const top = Math.max(62, h * (pair ? .135 : .094));
+  const pixels = pair ? Math.min(h * .64, w * .46 / Math.max(.72, span))
+    : Math.min(h * (hands ? .46 : shot.kind === "reaction" ? .78 : 1.06), w * (hands ? .91 : 1.35));
+  const x = pair ? .5 : .5 + side * (hands ? .14 : w < h ? .075 : .125);
+  const top = Math.max(62, h * (pair ? .135 : w < h ? .135 : .094));
   const yaw = base[3] + (pair ? 0 : .08 * side);
   const range = pair ? 3.45 : 2.75;
   const offset = (x - .5) * w / pixels;

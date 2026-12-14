@@ -20,7 +20,7 @@ import { cardActions } from "./cards.mjs";
 
 import { buildTerrain } from "./shore-terrain.mjs";
 import { sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
-import { dialoguePairForLine } from "./dialogue-pair.mjs";
+import { cameraMove, cardCamera } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
 import { advanceCompany, companyCast, meeting } from "./shore-company.mjs";
 const key = "cosyworld.shore3d";
@@ -142,7 +142,7 @@ export function createShoreView({
     walk = false;
     focus = null;
     delete stage.dataset.shoreShot;
-    state = posed = null;
+    state = posed = framing = null;
     canvas.hidden = true;
     delete stage.dataset.shore;
     delete stage.dataset.shoreCompany;
@@ -269,21 +269,41 @@ export function createShoreView({
     if (!frame && state && !indoors() && !document.hidden)
       frame = requestAnimationFrame(draw);
   }
-  let focus;
+  let focus, framing;
+  const move = cameraMove();
+  function compose(base, now, w, h, floor) {
+    const frame = state.frame;
+    if (!frame) framing = null;
+    else if (frame !== framing?.frame || framing.w !== w || framing.h !== h) {
+      const head = id => {
+        const actor = state.actors.find(a => a.id === id && !a.leaving);
+        const pose = actor && placement.get(actor.figure);
+        if (!pose?.point) return;
+        const p = pose.home ?? pose.point;
+        return { ...p, y: p.y + pose.metres };
+      };
+      const a = head(frame.subject), b = head(frame.partner);
+      const side = frame.subject === state.traveler ? -1 : 1;
+      framing = { frame, w, h, target: cardCamera(base, {...frame, side}, a, b, w, h, floor) };
+    }
+    const target = framing?.target ?? base;
+    target[4] ??= 1;
+    const camera = move(frame, target, now, state.reduced || !state.continuous);
+    state.movingLens = camera !== target;
+    return camera;
+  }
   function frameScene(base, now, w, h, floor, t) {
-    if (walk || state.reduced || (!state.company && stage.hasAttribute("data-combat"))) {
-      focus = null;
+    if (walk || (!state.company && stage.hasAttribute("data-combat"))) {
+      framing = focus = null;
       if (walk && !state.reduced) base[4] = 1 - .14 * Math.sin(Math.PI * t) ** 2;
-      return base;
+      base[4] ??= 1;
+      return move(walk || null, base, now, !walk || state.reduced);
     }
     const cue = state.meeting;
     const fight = cue?.kind === "fight";
-    let pair = state.conversation;
-    if (cue) {
-      const approaching = now < cue.start + cue.duration * .65;
-      pair = (fight || cue.kind === "talk") && !approaching && now < cue.back
-        ? [cue.first, cue.second] : null;
-    } else if ((state.until && now > state.until) || state.preview) pair = null;
+    if (!fight && !focus) return compose(base, now, w, h, floor);
+    let pair = fight && now >= cue.start + cue.duration * .65 && now < cue.back
+      ? [cue.first, cue.second] : null;
     if (pair && pair[1] === state.traveler) pair = [pair[1], pair[0]];
     const actors = pair?.map(id => state.actors.find(a => a.id === id && !a.leaving));
     const poses = actors?.map(a => a?.figure.dataset.shoreModel && placement.get(a.figure));
@@ -338,9 +358,12 @@ export function createShoreView({
     const level = shoreFloor(height);
     const shot = { leg: view.leg, u: region.paths[view.leg].follow ? view.u : cameraBeat(view.leg, view.u) };
     const base = region.camera(shot, width, height, level);
+    const moving = state.movingLens;
     const camera = frameScene(base, now, width, height, level, t);
-    if (focus) {
-      const name = focus.fight ? "shoulder" : "talk";
+    if (moving && !state.movingLens) posed = null;
+    const talking = state.meeting?.kind === "talk" && state.frame?.kind === "pair";
+    if (focus || talking) {
+      const name = focus ? "shoulder" : "talk";
       if (stage.dataset.shoreShot !== name) stage.dataset.shoreShot = name;
     } else if (stage.dataset.shoreShot) {
       delete stage.dataset.shoreShot;
@@ -354,7 +377,7 @@ export function createShoreView({
       level,
     );
     if (
-      walk || focus || state.meeting || state.actors.some(a => a.arrival || a.exit) ||
+      walk || focus || framing || state.movingLens || state.meeting || state.actors.some(a => a.arrival || a.exit) ||
       posed !== state ||
       width !== state.width ||
       height !== state.height
@@ -382,6 +405,17 @@ export function createShoreView({
           const rest = pose.restTurn ?? (playable(id) ? -.72 : .37);
           pose.restTurn = rest + (face + camera[3] - rest) * focus.blend;
         });
+      }
+      if (framing && !walk && !focus) {
+        for (const {id, figure} of state.actors) {
+          const pose = placement.get(figure);
+          if (!pose || pose.walking) continue;
+          const lead = id === framing.frame.subject;
+          const pair = framing.frame.kind === "pair";
+          if (framing.frame.subject) pose.keyLight = lead ? 1 : pair && id === state.traveler ? .52 : -.7;
+          if (lead && !pair && !state.meeting)
+            pose.restTurn = (id === state.traveler ? .17 : -.68) + camera[3];
+        }
       }
       if (!walk || t >= 1) {
         const top = floorMark.top;
@@ -495,20 +529,12 @@ export function createShoreView({
     const visible = company
       ? companyCast(state, actors(), site, traveler, walk, reducedMotion.matches)
       : actors();
-    let encounter, conversation, until;
+    let encounter;
     if (!walk && !reducedMotion.matches && state?.seed === world.run.seed && !moved) {
       const partner = conversationTarget(state, world, id, traveler);
       if (company && partner) encounter = meeting(visible, traveler, partner, "talk", performance.now());
       else if (state.turn === world.turn || state.meeting?.turn === world.turn ||
           state.meeting?.kind === "fight") encounter = state.meeting;
-      const line = dialoguePairForLine(world, input.line);
-      if (line) conversation = line.actors;
-      else if (partner && !company) {
-        conversation = [traveler, partner];
-        until = performance.now() + 3150;
-      } else if (state.turn === world.turn && state.until) {
-        ({conversation, until} = state);
-      }
     } else focus = null;
     state = {
       id,
@@ -516,7 +542,7 @@ export function createShoreView({
       seed: world.run.seed,
       company,
       meeting: encounter,
-      conversation, until,
+      frame: input.frame, continuous: !!state && !moved,
       region,
       site,
       style,

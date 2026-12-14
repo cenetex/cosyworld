@@ -292,8 +292,21 @@ try {
     await selectCard(walk,"station");
     await readyActionButton(walk,"move").waitFor();
     await settleHand(walk);
-    assert.deepEqual(await marks(walk),before,"Selecting a route must keep the cast planted");
-    if (width===1280) await clearSelection(walk);
+    await walk.waitForSelector('#stage[data-card-shot="vista"]');
+    await walk.waitForTimeout(650);
+    const wide = await marks(walk);
+    for (const [i, [id,x,,size,h]] of wide.entries()) {
+      const [prior, left,,original, height] = before[i];
+      assert.equal(id, prior);
+      assert(Math.abs(h / height - .89) < .015, "The route widens the lens");
+      assert(Math.abs(x+size/2 - (width/2 + .89*(left+original/2-width/2))) < 3);
+    }
+    assert.equal(await walk.locator("[data-traversing]").count(), 0);
+    if (width===1280) {
+      await clearSelection(walk);
+      await walk.waitForTimeout(650);
+      assert.deepEqual(await marks(walk),before,"Folding the hand restores the original marks");
+    }
   }
   await readyActionButton(walk,"move").click();
   await walk.locator('[data-traversing="moth"]').waitFor();
@@ -571,6 +584,14 @@ try {
     await clearSelection(gate);
     for (const id of cards) await selectCard(gate, id);
     await readyActionButton(gate, kind).waitFor();
+    if (kind === "talk") {
+      await gate.waitForSelector('#stage[data-card-shot="face"] [data-card-subject][data-avatar="greek-guard"]');
+      await gate.waitForTimeout(650);
+      const portrait = await marks(gate);
+      assert(portrait.find(([id]) => id === guard)[4] > 1.3 * gate.viewportSize().height);
+      await gate.waitForTimeout(250);
+      assert.deepEqual(await marks(gate), portrait, "Idle animation holds the shot");
+    }
     assert.equal(await gate.locator("[data-shore-meeting]").count(), 0);
     await readyActionButton(gate, kind).click();
     if (["talk","give","threaten","attack"].includes(kind)) {
@@ -580,13 +601,24 @@ try {
         await gate.waitForSelector(`#stage[data-shore-shot="${shot}"]`);
         await gate.waitForFunction(() => {
           const height = id => document.querySelector(`[data-shore-model="${id}"]`).getBoundingClientRect().height;
-          return height("vale") > (document.querySelector("#stage").dataset.shoreShot === "talk"
-            ? innerHeight : height("greek-guard") * 1.3);
+          if (document.querySelector("#stage").dataset.shoreShot !== "talk")
+            return height("vale") > height("greek-guard") * 1.3;
+          const [a,b] = ["vale", "greek-guard"].map(id =>
+            document.querySelector(`[data-shore-model="${id}"]`).getBoundingClientRect());
+          return !document.querySelector("[data-traversing]") &&
+            a.x+a.width/2 > innerWidth*.12 && b.x+b.width/2 < innerWidth*.88 &&
+            a.x+a.width/2 < innerWidth*.48 && b.x+b.width/2 > innerWidth*.52;
         });
       }
       await gate.waitForSelector("[data-shore-meeting]", { state: "detached" });
     }
     await revealOpening(gate);
+    if (kind === "talk") {
+      assert.equal(await gate.locator("#stage").getAttribute("data-card-shot"), "pair");
+      const pair = await marks(gate);
+      await gate.waitForTimeout(650);
+      assert.deepEqual(await marks(gate), pair, "The two-shot survives the end of the line");
+    }
     if (kind === "give")
       assert.equal(await gate.locator('[data-shore-model="greek-guard"] .portrait-held-item').getAttribute("data-item"), wine);
   }

@@ -167,10 +167,14 @@ export function inkStage(stage, reduced) {
         shot = id;
         start = last = now;
         move = build ? realmDolly() : dolly();
-        move("vista", view(true), 0);
+        if (previous.width) move("vista", view(true), 0);
       }
       const target = view(false);
-      const camera = move("stage", target, (now - last) * 0.001, !reduced.matches);
+      const focus = state.frame;
+      const zoom = { face: 1.38, hands: 1.18, pair: 1.2, reaction: 1.28, vista: .9, detail: 1.08 }[focus?.kind] ?? 1;
+      target[4] *= zoom;
+      if (build) target[1] = .65 + (target[1] - .65) / zoom;
+      const camera = move(focus ?? "stage", target, Math.min(.08, (now - last) * .001), !reduced.matches);
       last = now;
       const realm = skyFor(build, night || (id === "attic" && !state.lit));
       canvas.toggleAttribute("data-ink-pond", !build);
