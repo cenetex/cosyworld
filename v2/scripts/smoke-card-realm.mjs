@@ -43,6 +43,18 @@ async function journey(start, stops, width = 1080) {
       localStorage.setItem(key + ".seen", JSON.stringify(seen));
       localStorage.setItem("cosyworld.dialogue.sound", "off");
       localStorage.setItem("cosyworld.room-music", JSON.stringify({ enabled: false }));
+      window.walksSeen = [];
+      new MutationObserver(() => {
+        const stage = document.querySelector("#stage[data-shore-walking]");
+        if (!stage?.querySelector('[data-traversing="vale"][data-shore-model="vale"]')) return;
+        if (window.walksSeen.some((walk) => walk.place === stage.dataset.shore)) return;
+        window.walksSeen.push({
+          place: stage.dataset.shore,
+          veils: document.querySelectorAll(".travel.travelling[data-shore-walk]").length,
+          handAway: document.body.hasAttribute("data-hand-away"),
+          canvas: !!stage.querySelector("#shore-canvas")?.checkVisibility(),
+        });
+      }).observe(document, { subtree: true, attributeFilter: ["data-traversing", "data-shore-model"] });
     },
     {
       key,
@@ -56,9 +68,10 @@ async function journey(start, stops, width = 1080) {
       await page.screenshot({ path: output + "/" + start + "-" + width + "-" + name + ".jpg", quality: 92 });
   };
   await page.goto(origin + "/?table=realmtest&shore=3d");
-  await page.waitForSelector('#stage[data-shore="' + start + '"] [data-shore-model="vale"]', {
-    state: "attached",
-  });
+  await page.waitForSelector(
+    '#stage[data-shore="' + start + '"]:is([data-rite], :has([data-shore-model="vale"]))',
+    { state: "attached" },
+  );
   await settleHand(page);
   await capture("start");
   for (const target of stops) {
@@ -72,11 +85,12 @@ async function journey(start, stops, width = 1080) {
     await page.waitForSelector('#stage[data-shore-target="' + target + '"]');
     await readyActionButton(page, "move").click();
     const walking = page.locator('#stage[data-shore-walking][data-shore="' + target + '"]');
-    await walking.locator('[data-traversing="vale"][data-shore-model="vale"]').waitFor();
-    assert.equal(await page.locator(".travel.travelling[data-shore-walk]").count(), 1);
+    await page.waitForFunction((place) => window.walksSeen.some((walk) => walk.place === place), target);
+    assert.deepEqual(
+      await page.evaluate((place) => window.walksSeen.find((walk) => walk.place === place), target),
+      { place: target, veils: 1, handAway: true, canvas: true },
+    );
     await page.waitForTimeout(2480);
-    assert.equal(await page.locator("body[data-hand-away]").count(), 1);
-    assert.equal(await walking.locator("#shore-canvas").isVisible(), true);
     await capture("cross-" + target);
     await walking.waitFor({ state: "detached" });
     await page.waitForSelector("body[data-hand-away]", { state: "detached" });

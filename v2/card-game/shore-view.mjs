@@ -584,7 +584,8 @@ export function createShoreView({
     const selected = getSelected();
     const target = offeredRoute(id, selected, cardIsClosed, () => cardActions(world, selected));
     const canWalk = state?.actors.some(
-          actor => actor.id === traveler && actor.figure.dataset.shoreModel === traveler,
+          actor => actor.id === traveler && (actor.figure.dataset.shoreModel === traveler ||
+            !!models?.hasModel(traveler)),
         );
     const outgoing = canWalk && target;
     const localLink = outgoing && sceneLink(id, target);

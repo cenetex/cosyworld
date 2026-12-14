@@ -109,19 +109,65 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
         stroke([point(i,t),point(i+0.5,t+0.012),point(i+1,t)], t === 0.96 ? ink : "#e9af70", 1.36);
       stroke([point(i, 1), point(i + 0.5, 1.04), point(i + 1, 1)], gold, 2.4);
     }
-    if (!awning) {
-      block(x, y, z, s * 3.41, 0.34 * s, 0.58 * s, "#873d3b", gold, ink);
-      stroke(
-        [
-          [x - s * 2, y + s * 0.64, z],
-          [x - 1.6 * s, y + s * 0.13, z + 0.31 * s],
-          [x + 1.6 * s, y + s * 0.13, z + 0.31 * s],
-          [x + 2 * s, y + 0.81 * s, z],
-        ],
-        gold,
-        3,
+    if (awning) return;
+    if (!deck) return hull(x, y, z, s);
+    block(x, y, z, s * 3.41, 0.34 * s, 0.58 * s, "#873d3b", gold, ink);
+    stroke(
+      [
+        [x - s * 2, y + s * 0.64, z],
+        [x - 1.6 * s, y + s * 0.13, z + 0.31 * s],
+        [x + 1.6 * s, y + s * 0.13, z + 0.31 * s],
+        [x + 2 * s, y + 0.81 * s, z],
+      ],
+      gold,
+      3,
+    );
+  }
+  function hull(x, y, z, s) {
+    const at = (t, lift, w) => [x + s * 1.72 * (2 * t - 1), y + s * lift, z + s * w];
+    const sheer = t => 0.28 + 0.5 * Math.pow(2 * t - 1, 4) + 0.5 * Math.pow(Math.max(0, 2 * t - 1), 6);
+    const beam = t => 0.3 * Math.pow(Math.sin(Math.PI * t), 0.62);
+    const rim = (t, side, dy = 0) => at(t, sheer(t) + dy, side * beam(t));
+    const bilge = (t, side) => at(t, 0.03, side * 0.6 * beam(t));
+    const keel = t => at(t, -0.13, 0);
+    const n = 14;
+    for (let i = 0; i < n; i++) {
+      const a = i / n,
+        b = (i + 1) / n;
+      quad(rim(a, 1, -0.05), rim(b, 1, -0.05), rim(b, -1, -0.05), rim(a, -1, -0.05), "#5a2c3b");
+      for (const side of [-1, 1]) {
+        quad(rim(a, side), rim(b, side), bilge(b, side), bilge(a, side), i % 2 ? "#6c3035" : "#632c34");
+        quad(bilge(a, side), bilge(b, side), keel(b), keel(a), ink);
+      }
+    }
+    const line = (dy, side = 1) => Array.from({ length: n + 1 }, (_, i) => rim(i / n, side, dy));
+    stroke(line(0), gold, 2.6);
+    stroke(line(-0.07), ink, 1.6);
+    stroke(Array.from({ length: n + 1 }, (_, i) => bilge(i / n, 1)), blue, 2.2);
+    for (let k = 1; k < 10; k++) {
+      const t = 0.2 + k * 0.06;
+      stroke([rim(t, 1, -0.06), at(t - 0.05, -0.02, 0.62)], ink, 1.2);
+    }
+    const nose = at(-0.07, 0.07, 0);
+    for (const side of [-1, 1]) {
+      triangle(nose, at(0.05, 0.2, side * 0.08), at(0.05, -0.04, side * 0.05), "#c6884a");
+      triangle(at(0.06, 0.52, side * 0.13), at(0.1, 0.58, side * 0.17), at(0.1, 0.47, side * 0.17), "#fff0c3");
+    }
+    const curl = Array.from({ length: 9 }, (_, k) => {
+      const turn = (k / 8) * Math.PI * 1.15;
+      return at(1 - 0.06 * Math.sin(turn), sheer(1) + 0.42 * (1 - Math.cos(turn)), 0);
+    });
+    for (let k = 0; k < 8; k++) {
+      const thick = 0.07 * (1 - k / 10);
+      quad(
+        [curl[k][0], curl[k][1], curl[k][2] - thick * s],
+        [curl[k + 1][0], curl[k + 1][1], curl[k + 1][2] - thick * s],
+        [curl[k + 1][0], curl[k + 1][1], curl[k + 1][2] + thick * s],
+        [curl[k][0], curl[k][1], curl[k][2] + thick * s],
+        "#6c3035",
       );
     }
+    stroke(curl, gold, 2.2);
   }
   if (!rural || (!road && grove) || (name === "ship" && !painting.includes("at-sea"))) {
     for (let i = 0; i < 64; i++) {
