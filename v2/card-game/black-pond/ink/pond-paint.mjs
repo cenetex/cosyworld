@@ -51,12 +51,16 @@ in float mat;
 out vec4 pixel;
 void main(){
  vec3 n=normalize(cross(dFdx(world),dFdy(world)));
- if(world.y<-.003)discard;
  vec2 uv=world.xz+world.xy*vec2(.25,1.5);
  float d=1./gl_FragCoord.w;
  float sun=dot(n,normalize(vec3(.42,.81,-.38)));
  float broad=noise(uv*vec2(3.8,7.));
- float grain=noise(uv*vec2(12.,47.)+broad*3.);
+ vec2 fibre=uv*vec2(12.,47.);
+ float phase=dot(world,vec3(12.,-9.,6.))+.24*broad;
+ float hatchWidth=fwidth(phase);
+ float grainWidth=length(fwidth(fibre));
+ if(world.y<-.003)discard;
+ float grain=mix(noise(fibre+broad*3.),.5,smoothstep(.27,.9,grainWidth));
  float value=.78+.18*smoothstep(-.35,-.20,sun)+.14*smoothstep(.27,.41,sun);
  value+=.14*(grain-.45)+.1*(broad-.5);
  vec3 c=col*value;
@@ -78,8 +82,9 @@ void main(){
    float shadow=shadowAt(world,n,grain);
    vec3 cool=vec3(.65,.694,.816);
    float tone=shadow*(.9+.1*grain);
-   float hatch=fract(dot(world,vec3(12.,-9.,6.))+.24*broad);
+   float hatch=fract(phase);
    float dry=1.-smoothstep(.015,.18,abs(hatch-.5));
+   dry=mix(dry,.195,smoothstep(.22,.65,hatchWidth));
    tone+=shadow*dry*.21*(1.-smoothstep(6.,12.,d));
    c*=mix(vec3(1.),cool,tone);
    if(mat<6.5 && world.y<1.5) c*=1.-.64*contact(world);
@@ -93,7 +98,7 @@ void main(){
  if(realm==3) {
    c=mix(c,vec3(.195,.136,.323),.52*mist);
  } else if(realm!=0){
-   float warm=step(.3,sun);
+   float warm=smoothstep(.21,.39,sun);
    c*=mix(vec3(.91,.9,1.04),vec3(1.076,1.01,.87),warm);
    if(mat<.5 && world.y<.66){
      vec2 ground=world.xz+vec2(world.z*.54,0.);
