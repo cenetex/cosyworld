@@ -1,5 +1,5 @@
 import { samples } from "../../landscape/relief.mjs";
-import { socketNumber, voidNumber } from "../../world/elysium-frontier.mjs";
+import { socketNumber, voidNumber } from "../../rules.mjs";
 
 const gold = "#efb966", sun = "#ffefb5", bronze = "#896042";
 const ink = "#191629", slate = "#343153", frost = "#98f4fa";
