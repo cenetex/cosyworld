@@ -28,6 +28,10 @@ Choose **Settings → Play → Stage → Painted + Ink**. A fixed camera frames 
 
 Each place uses a procedural set, depth contours and brush paths. The painted cards, custom drawings, earned scenes, special story art and covered objects retain their original artwork. **pond-stage.mjs** selects the set and its sky. **pond-world.mjs** mounts the same item meshes for the floor and hands. **test/atlas-ink.test.mjs** checks the live catalog against both builders.
 
+**stage-floor.mjs** casts the existing floor marks through the final fixed camera. It checks the nearby triangles for ground height and tests sightlines past leaves and railings. On the train, side props can rest on the benches. The objects keep those world coordinates during arrival. Their faces and tapered paths share the landscape depth buffer. **stage-shadows.mjs** caches a light-space depth map for the set and props. A lit floor lamp illuminates nearby surfaces.
+
+The game keeps the original item cards and the existing limits of six floor items on desktop and three on narrow screens. Held items and continuous walks use the separate item previews. Hiding the fixed scene restores the illustrated fallback.
+
 Run `CASES=lamplight,gift,carry,river,school,temple,archive,radio,cottage,brook,clearing,station,attic MOTION=1 node v2/scripts/smoke-greek-stage.mjs` for the fixed views and moves. Replace `MOTION=1` with `WIDTH=390 HEIGHT=844` to check touch with reduced motion.
 
 ## Cast

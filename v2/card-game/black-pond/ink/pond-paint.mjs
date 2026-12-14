@@ -1,4 +1,5 @@
 import { link, paperContours, tracer } from "./tracing.mjs";
+import { shade, sunMap } from "./stage-shadows.mjs";
 import { realmSky } from "./realm-sky.mjs";
 const common = `
 precision highp float;
@@ -44,6 +45,7 @@ const paint =
 ` +
   common +
   `
+${shade}
 in vec3 world,col;
 in float mat;
 out vec4 pixel;
@@ -71,6 +73,16 @@ void main(){
  if(realm==0 && mat<.5){
    vec3 pane=vec3(clamp(world.x,-6.15,-2.54),1.8,-3.94)-world;
    c+=vec3(.25,.085,.031)*exp(-1.83*dot(pane,pane));
+ }
+ if(castShadows && (mat<2.5||mat>4.5)){
+   float shadow=shadowAt(world,n,grain);
+   vec3 cool=vec3(.65,.694,.816);
+   float tone=shadow*(.9+.1*grain);
+   float hatch=fract(dot(world,vec3(12.,-9.,6.))+.24*broad);
+   float dry=1.-smoothstep(.015,.18,abs(hatch-.5));
+   tone+=shadow*dry*.21*(1.-smoothstep(6.,12.,d));
+   c*=mix(vec3(1.),cool,tone);
+   if(mat<6.5 && world.y<1.5) c*=1.-.64*contact(world);
  }
  if(wick.w>.5&&(mat<2.5||mat>4.5)){
    vec3 v=wick.xyz-world;
@@ -219,12 +231,18 @@ export function painter(gl) {
     lines = link(gl, penVertex, penFragment),
     solid = link(gl, model, paint);
   const brush = tracer(gl);
+  const shadows = sunMap(gl);
   const uniforms = new Map(
     [skyPass, lines, solid].map((p) => [
       p,
       Object.fromEntries(
         [
           "realm",
+          "lightCenter",
+          "castShadows",
+          "sunDepth",
+          "contacts[0]",
+          "propCount",
           "eye",
           "frame",
           "clock",
@@ -259,6 +277,8 @@ export function painter(gl) {
     h,
     {
       realm = 0,
+      contacts,
+      scenery = false,
       time = 0,
       glow = 1,
       wick = [0, 5, 0],
@@ -285,6 +305,8 @@ export function painter(gl) {
     gl.disable(gl.BLEND);
     gl.disable(gl.CULL_FACE);
     gl.depthMask(true);
+    const offset = realm ? -1.5 : 4.2;
+    const castShadows = scenery && shadows.render(parts, offset);
     brush.begin(w, h);
     gl.bindVertexArray(null);
     if (location) {
@@ -292,6 +314,11 @@ export function painter(gl) {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     const u = use(solid);
+    gl.uniform1i(u.sunDepth,7);
+    gl.uniform1i(u.castShadows,Number(castShadows));
+    gl.uniform1f(u.lightCenter,offset);
+    gl.uniform1i(u.propCount,contacts ? contacts.length/4 : 0);
+    if (contacts?.length) gl.uniform4fv(u["contacts[0]"],contacts);
     for (const direction of location && !realm ? [-1, 1] : [1]) {
       gl.uniform1f(u.mirror, direction);
       for (const { faces } of parts) {
@@ -331,6 +358,7 @@ export function painter(gl) {
     mount,
     render,
     dispose() {
+      shadows.dispose();
       brush.dispose();
       for (const p of uniforms.keys()) gl.deleteProgram(p);
     },

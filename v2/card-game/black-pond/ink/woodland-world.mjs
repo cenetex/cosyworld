@@ -18,6 +18,7 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
     g,
     samples(seed, id)("woodland"),
   );
+  const trace = samples(seed,id)("land");
   const snow = /snow|frost/.test(id),
     hill = id === "hill";
   const alpine = snow || /highland|heather|cairn/.test(id);
@@ -36,6 +37,19 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
   const water = bank ? 0.09 : 0.37;
   block(0, 0, rim / 2 + 2.5, 37, 0.65, 5 - rim, "#8e644a", land);
   if (river) {
+    for(let i=0;i<136;i++){
+      const x=(i-68)*.126,b=rim+.05;
+      const point=a=>[a,.654,b+.16*Math.sin(a*3)+trace(i,11)*.078];
+      triangle(point(x),point(x+.18),[x+.04,.654,b+.19+trace(i,12)*.37],snow?"#abc4cc":"#90794b");
+      if(i%3===0){
+        const pos=[x,.653,b+.39];
+        for(let j=0;j<4;j++){
+          const tip=[x+.11*(j-2),.67+trace(i,j+14)*.39,b+.33];
+          triangle(pos,[x+.042,.653,b+.42],tip,snow?ice[j]:leaf[j],2);
+          stroke([pos,tip],j%2 ? "#c8bc61" : shade,1.21);
+        }
+      }
+    }
     block(0, 0, -13, 42, water, 26, "#418c91", bank ? "#39637b" : "#4ba397");
     for (let i = 0; i < 350; i++) {
       const x = roll() * 20 - 10,
@@ -57,38 +71,75 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
       );
     }
   }
+  for (let i=0;i<1150;i++) {
+    const z=trace(i,1)*7.4-4.42, x=(trace(i,2)-.5)*11;
+    if(z<rim+.14)continue;
+    const d = Math.abs(x - .79*Math.sin(z*.72));
+    const len=.025+trace(i,3)*.17;
+    const c = snow ? ice[i%4] : d < 1.25 || willow ? ["#cc995d","#9c683f","#e2bc79"][i%3]
+      : alpine ? ["#925f48","#df9855","#965644"][i%3] : ["#97a347","#b5aa4a","#5a773a"][i%3];
+    triangle([x,.654,z],[x+len,.654,z+.076],[x+len*1.9,.654,z+.048], c);
+    if(i%4===0)stroke([[x,.657,z],[x+len,.657,z+.052],[x+len*1.89,.657,z+.041]], c,1.26);
+  }
+  if (!hill && !river) {
+    const strip = (j,s) => {
+      const z=2-j*.18, w=.78+.34*trace(j,5)+z*.032;
+      return [.79*Math.sin(z*.72)+s*w,.653,z];
+    };
+    for(let j=0;j<77;j++){
+      quad(strip(j,-1),strip(j,1),strip(j+1,1),strip(j+1,-1),snow?"#c9d6db":alpine?"#916047":"#b38b51");
+      if (j%2===0) {
+        const edge=trace(j,4)>.5?1:-1;
+        stroke([strip(j,edge),strip(j+1,edge),strip(j+2,edge)],snow?"#96aac3":"#957542",2.1);
+      }
+    }
+  }
+  const grain = samples(seed,id)("ground");
+  let mark = 0;
+  const fleck = () => grain(mark++);
   function pine(x, z, h) {
-    block(x, 0.4, z, 0.14, h, 0.13, shade);
-    for (let j = 0; j < 5; j++) {
-      const r = h * (0.178 - 0.022 * j);
-      turn(
-        x,
-        0.52 + h * (0.11 + j * 0.148),
-        z,
-        [
-          [0, 0.05],
-          [0.02, r],
-          [h * 0.26, r * 0.28],
-          [h * 0.38, 0],
-        ],
-        ["#1c4149", "#266059", "#356462", "#598367", "#183843"],
-        9,
-      );
-      if (snow) stone(x, h * (0.17 + j * 0.148) + 0.51, z, r, 0.16 * h, r, ice);
+    const near = z > -9;
+    const leaf = ["#123943", "#215558", "#347067", "#407863", "#175054"];
+    turn(x,.31,z,[[0,.057*h],[.35*h,.023*h],[h,.018]],bark,7);
+    for (let j=0;j<7;j++) {
+      const n = near ? 18 : 10;
+      const angle = fleck() * tau;
+      const radius = h * (.164 - .018*j);
+      const height = .48 + h*(.085 + j*.125);
+      const tip = [x, height+h*.32,z];
+      const branch = Array.from({ length:n }, (_,i)=>{
+        const a=angle+i*tau/n, r=radius*(.79+.41*fleck());
+        return [x+Math.cos(a)*r,height+radius*(.16*fleck()+(i%2)*.26),z+Math.sin(a)*r];
+      });
+      for(let i=0;i<n;i++) {
+        const a=branch[i], b=branch[(i+1)%n];
+        const cap = p=>p.map((v,k)=>v*.67+tip[k]*.33);
+        triangle([x,height+.07,z], a, b, leaf[0], 2);
+        quad(a,b,cap(b),cap(a),leaf[i%5],2);
+        triangle(cap(a),cap(b),tip,snow ? ice[(i+j)%3] : leaf[(i+1)%5],snow?0:2);
+        if(near || i%3===0) stroke([tip,cap(a),a],snow?"#bce1eb":"#95a25e",1.48);
+      }
     }
   }
   for (let i = 0; i < 26 && !hill; i++) {
     const x = (i - 13) * 1.73,
       z = -15 + roll() * 4;
     const h = (alpine ? 5 : 2) + roll() * 3.4;
-    stone(x, 0.03, z - 6, 5, h, 5, alpine ? ice : moss);
+    stone(x, 0.03, z - 6, 5, h, 5, alpine ? ice : moss,0,true);
     if (alpine || river) pine(x, z, h * 0.9);
     else if (i % 2) tree(x, 0.52, z, h * 0.51);
     else stone(x, 0.36, z, 2, h * 0.55, 1.8, leaf, 2);
   }
-  if (hill)
-    for (let i = 0; i < 46; i++)
-      stone(roll() * 32 - 16, 0.06, -7 - roll() * 10, 3.4, 0.77 + roll() * 1.82, 2.7, ice);
+  if (hill) {
+    for(let j = 0; j < 4; j++){
+      const ridge = curve(108,t=>[32*t-16,.51+j*.32+fleck()*.18+.45*Math.sin(15*t+j*3),-7-j*3]);
+      for(let i=1;i<ridge.length;i++){
+        const [x,,z]=ridge[i-1];
+        quad([x,0,z],[ridge[i][0],0,z],ridge[i],ridge[i-1],["#5d8849","#3b7160","#476567","#4f6383"][j]);
+      }
+      stroke(ridge,"#dfe5ac",1.2);
+    }
+  }
   function ribbons(x, y, z) {
     for (let i = 0; i < 12; i++) {
       const q = x + roll() * 3.3 - 1.65,
@@ -125,12 +176,13 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
         z + dz,
       ];
       const path = curve(14, point);
+      stroke([[x, .8+h*.63,z], [x+dx*.51, .45+h*.97,z+dz*.73],path[0]],shade,1.68);
       stroke(path, i % 2 ? "#4e742c" : "#bdb245", 2.5);
       for (let j = 1; j < path.length; j++) {
         const [a, b, c] = path[j];
         triangle(
           path[j - 1],
-          [a + (j % 2 ? 0.082 : -0.092), b - 0.093, c + 0.056],
+          [a + (j % 2 ? 0.048 : -0.051), b - 0.093, c + 0.056],
           path[j],
           leaf[(i + j) % 4],
           2,
@@ -139,9 +191,17 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
     }
     for (let i = 0; i < 10; i++) {
       const side = (roll() - 0.5) * 3.8;
-      const root = [x + side, 0.66, z + 0.52 + roll() * 0.55];
-      triangle([x - 0.24, 0.65, z], [x, 0.65 + roll() * 0.88, z + 0.12], root, bark[i % 5]);
-      stroke([[x, 1.55, z + 0.1], [x + side * 0.4, 0.79, z + 0.3], root], "#ce7540", 1.9);
+      const width=.78+roll()*.76, height=.62+roll()*.47;
+      const path = curve(16,t=>[
+        x+side*t+.091*Math.sin(t*8+i),.637+height*(1-t)**4+.072*(1-t),z+.11+t*width]);
+      for(let j=1;j<path.length;j++)for(const sign of [-1,1]){
+        const edge = n=>{
+          const [a,b,c]=path[n], r=.169*(1-n/17);
+          return [a+r*sign, b-.047-r*.65,c-r*side*sign];
+        };
+        quad(path[j-1],path[j],edge(j),edge(j-1),sign<0 ? shade : bark[i%5]);
+      }
+      stroke(path, i%3 ? "#c88450" : "#482d34", 2.46);
     }
   }
   if (willow || tarn || id.endsWith("bridge")) {
@@ -151,11 +211,12 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
     } else if (!bank) willowTree(5.6, -3.8, 5);
   }
   if (hill || meadow) {
-    tree(-1.86, 0.65, -2.29, 1.53);
+    tree(-1.86, 0.65, -2.29, 1.53, meadow);
     if (hill) ribbons(-1.54, 3.78, -1.17);
     else
       for (let i = 0; i < 45; i++) {
-        stone(roll() * 5.2 - 4, 0.2 * roll() + 3.5 + roll(), -1.9 + roll(), 0.66, 0.48, 0.48, blush);
+        const a=roll()*5.2-4, b=.65+roll()*2.74, c=-1.9+roll();
+        stroke([[a,b,c],[a+.065,b+.056,c+.02],[a+.164,b+.061,c+.05]],blush[i%3],2.29);
         stone(i * 0.22 - 4.8, 0.53, -3.6 + roll() * 0.3, 0.36, 0.6 + roll() * 0.23, 0.41, granite);
       }
   }
@@ -165,7 +226,7 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
         z = -2 - roll() * 7;
       if (alpine) {
         if (snow) pine(x, z, 3 + roll() * 4);
-        stone(x, 0.36, z, 1.5, 1 + roll() * (snow ? 1 : 4.8), 1.7, rock);
+        stone(x, 0.03, z, 1.86, 1.65 + roll() * (snow ? .65 : 2.43), 2.47, rock,0,true);
       } else if (id.endsWith("glade")) {
         turn(
           x,
@@ -188,9 +249,9 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
         Math.sin(z * 0.72) * 0.79 + roll() * 2.16 - 1.08,
         0.605,
         z,
-        0.21 + roll() * 0.26,
-        0.074 + roll() * 0.075,
-        0.31,
+        0.11 + roll() * 0.21,
+        0.061 + roll() * 0.03,
+        0.19,
         trail || !alpine ? ["#8c6848", "#b59058", "#d6b16c", "#83584b"] : granite,
       );
     }
@@ -280,7 +341,7 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
     for (const x of [-0.73, 3.17]) block(x, 0.33, -4.34, 0.57, 1.36, 0.7, granite[1]);
     for (let i = 0; i < 21; i++) {
       const x = -5.8 + roll() * 4.53;
-      stone(x, 0.08, -5 - roll() * 1.6, 1.53, 2 + roll() * 3.4, 1.8, moss);
+      stone(x, 0.08, -5 - roll() * 1.6, 1.53, 2 + roll() * 3.4, 1.8, moss,0,true);
       stone(x, 0.12, -2.89 - roll() * 0.86, 0.73, 0.78 + roll() * 0.35, 0.61, granite);
     }
     for (let j = 0; j < 25; j++) {
@@ -303,16 +364,21 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
         for (const z of [-3.55, -5]) block(...point(j / 34, -0.43, z), 0.13, 1.36, 0.13, shade);
     }
     for (const z of [-3.55, -5]) {
-      stroke(
-        curve(24, (t) => point(t, 0.89, z)),
-        timber,
-        8,
-      );
-      for (const x of [-3.68, 3.68]) block(x, 0.17, z, 0.17, 1, 0.2, shade);
+      for(let j=0;j<34;j++){
+        const a=j/34,b=(j+1)/34;
+        quad(point(a,.94,z),point(a,.85,z),point(b,.85,z),point(b,.94,z),timber);
+        quad(point(a,0,z),point(a,-.096,z),point(b,-.096,z),point(b,0,z),shade);
+      }
+      stroke(curve(24,t=>point(t,.94,z)),gold,1.71);
+      for (const j of [5,13,21,29]) {
+        const [x,y] = point(j/34,0,z);
+        block(x,.12,z,.17,y-.12,.16,shade);
+      }
+      for (const x of [-4.44,4.44]) stone(x,.03,z,1.46,1.02,1.53,rock,0,true);
     }
   }
   if (id.endsWith("monolith")) {
-    stone(0.8, 0, -3.3, 1.36, 4.55, 1.14, granite);
+    stone(0.8, 0, -3.3, 1.36, 4.55, 1.14, granite,0,true);
     stroke(
       curve(120, (t) => [0.73 + t * 0.63 * Math.cos(t * 21), 2.84 + t * 0.73 * Math.sin(t * 21), -2.1]),
       gold,
@@ -541,12 +607,13 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
       3,
     );
   }
-  for (let i = 0; i < 130; i++) {
+  for (let i = 0; i < 154; i++) {
     const s = i % 2 ? 1 : -1,
       z = rim * 0.31 + roll() * (2.37 - rim * 0.31);
     const x = s * (1.68 + roll() * 4.26 - 0.55 * z),
-      h = (0.19 + roll() * 0.54) * (id.endsWith("hollow") ? 1.72 : 1);
-    if (snow || i % 11 === 0) stone(x, 0.56, z, 0.46, 0.45, 0.32, rock);
+      verge = Math.min(1, .16 + Math.max(0, Math.abs(z) - .49) * .62 + Math.max(0,Math.abs(x)-3.47)),
+      h = (0.19 + roll() * 0.54) * (id.endsWith("hollow") ? 1.72 : 1) * verge;
+    if ((snow && i%2) || i % 11 === 0) stone(x, 0.42, z, 0.51, 0.39, 0.39, rock);
     if (snow) {
       stroke(
         [
@@ -562,10 +629,29 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
     for (let j = 0; j < 6; j++) {
       const a = x + (roll() - 0.5) * 0.52,
         b = z + roll() * 0.29;
-      const tip = [a + (roll() - 0.47) * 0.63, 0.66 + h * roll(), b - 0.12];
-      triangle([a, 0.65, b], [a + 0.074, 0.65, b], tip, alpine ? bark[j % 5] : leaf[j % 4]);
-      stroke([[a, 0.655, b], tip], j % 2 ? "#d8c560" : "#385543", 1.25);
-      if ((meadow || alpine || trail) && j % 2) stone(...tip, 0.086, 0.11, 0.08, alpine ? blush : ice);
+      const end = [a + (roll()-.45)*.64*Math.sqrt(verge), .67+h*(.35+.65*roll()), b-.12];
+      const mid = [a+(end[0]-a)*.34,.67+(end[1]-.65)*.7,b-.046];
+      const offset = ([u,v,w])=>[u+.033,v,w+.02];
+      const bottom=[a,.65,b];
+      if(j%3===0)for(let k=0;k<6;k++){
+        const t=.12*k+.12, dir=k%2 ? -1 : 1;
+        const p=[a+t*(mid[0]-a),.65+t*(mid[1]-.65),b];
+        const q=[p[0]+dir*(.193-t*.11),p[1]+.109*verge,p[2]-.018];
+        triangle(p,[q[0],q[1]-.041,q[2]+.043],q,j%2 ? "#82a14f" : "#61833d",2);
+        stroke([p,q],alpine? "#c1a552":"#ced061",.82);
+      }
+      const color = alpine ? "#75653d" : leaf[j%4];
+      quad(bottom,offset(bottom),offset(mid),mid,color,2);
+      triangle(mid,offset(mid),end,color,2);
+      stroke([bottom,mid,end],j%2?"#d2bb57":"#395b36",1.31);
+      if ((meadow || alpine || trail) && j%2) {
+        const [u,v,w] = end;
+        for(let k=0;k<5;k++){
+          const petal = t=>[u+Math.cos(t*tau)*.071,v+.031+Math.sin(t*tau)*.062,w+.03];
+          triangle(end,petal(k/5),petal((k+.81)/5),alpine ? blush[k%3] : ice[k%3],6);
+        }
+        stroke([[u-.024,v,w+.04],[u,v+.033,w+.041],[u+.026,v,w+.04]],gold,2.5);
+      }
     }
   }
 }

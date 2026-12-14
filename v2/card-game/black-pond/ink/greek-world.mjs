@@ -211,7 +211,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
   }
   if (road || grove || cave || grave || camp) {
     for (let i = 0; i < 48; i++) {
-      const z = -roll() * 8,
+      const z = -1.32 - roll() * 6.68,
         x = (i % 2 ? 1 : -1) * (2.16 + roll() * 3.8 - z * 0.175);
       stone(
         x,
@@ -234,7 +234,8 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
       for (let j = 0; j < 9; j++) {
         const p = x + roll() * 0.35,
           r = z + roll() * 0.41;
-        const tip = [p - 0.17 + roll() * 0.31, 0.71 + roll() * (reeds ? 0.97 : 0.42), r + 0.054];
+        const verge = Math.min(1, 0.21 + Math.abs(r) * 0.57 + Math.max(0, Math.abs(p) - 3.5));
+        const tip = [p - 0.17 + roll() * 0.31, 0.71 + roll() * (reeds ? 0.97 : 0.42) * verge, r + 0.054];
         triangle([p, 0.65, r], [p + 0.08, 0.65, r], tip, c, 2);
         if (j % 3 === 0) stroke([[p, 0.658, r], [p, 0.71, r], tip], "#c9b85d", 1.44);
         if (grove && j === 0) {
