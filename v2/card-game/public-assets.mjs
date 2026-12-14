@@ -84,7 +84,7 @@ const files = [
   "black-pond/ink/glass-guide.mjs", "black-pond/ink/glass-light.mjs", "black-pond/ink/glass.mjs",
   "black-pond/ink/glass.html", "black-pond/ink/glass.css", "black-pond/ink/glass-menu.mjs",
   "greek-stage.mjs", "greek-stage-policy.mjs", "greek-render.mjs", "greek-models.mjs",
-  "greek-stage.css", "assets/greek-stage/cast.json",
+  "harbor-hand.css", "greek-stage.css", "assets/greek-stage/cast.json",
   ...Object.keys(greekCast.sizes).map((name) => `assets/greek-stage/${name}.bin`),
   "black-pond/cloth.mjs", "black-pond/cloth-compute.mjs", "black-pond/weave.mjs",
   "black-pond/motion.mjs", "black-pond/secondary.mjs", "black-pond/studio-stage.mjs",
