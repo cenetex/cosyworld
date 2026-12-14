@@ -87,7 +87,10 @@ export function createStageScenery({
     figure.style.setProperty("--sprite-top", `${sprite.top}%`);
     figure.style.setProperty("--sprite-width", `${sprite.width}%`);
     const mood = variantOf(world, resident);
-    const source = imageUrl(drawnPortrait(resident) || portrait(resident, null, world));
+    const drawn = drawnPortrait(resident);
+    const cutout = portrait(resident, null, world);
+    const source = imageUrl(drawn || cutout);
+    figure.dataset.source = cutout;
     if (isBrokenImage(figure)) retryBrokenImage(figure, source);
     else if (!sameImageSource(figure.getAttribute("src"), source))
       figure.src = source;
@@ -113,6 +116,19 @@ export function createStageScenery({
       figureHeld.style.setProperty("--sprite-width", `${sprite.width}%`);
       paintHeldPreview(world, figureHeld, shownItem);
     }
+    const preview = shownItem && figureHeld.dataset.covered === "false" ? figureHeld : null;
+    return {
+      image: figure, figure: figures,
+      actor: {
+        id: resident, cutout, anchored: true, presence: "present",
+        pose: world.actors[resident]?.sleeping ? "sleep" : "listen",
+        facing: sprite.left < 50 ? "right" : "left",
+      },
+      state: {
+        drawn: Boolean(drawn), shade: Boolean(figure.dataset.shade),
+        prop: preview?.dataset.item, lit: preview?.dataset.lit === "true", held: residentItem,
+      },
+    };
   }
   function paintHeldPreview(world, preview, itemId) {
     const item = world.items[itemId];

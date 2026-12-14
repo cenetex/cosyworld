@@ -4,10 +4,11 @@ import { realmSky } from "./realm-sky.mjs";
 const common = `
 precision highp float;
 uniform vec4 eye,frame;
-uniform float clock,glow,mirror,haze;
+uniform float clock,glow,mirror,haze,breath;
 uniform int realm;
 uniform vec4 wick;
 vec4 clip(vec3 p){
+  p.y+=breath*smoothstep(.03,.78,p.y);
   vec3 a=p-eye.xyz;
   float c=cos(eye.w),s=sin(eye.w);
   float d=a.x*s-a.z*c;
@@ -264,6 +265,7 @@ export function painter(gl) {
           "eye",
           "frame",
           "clock",
+          "breath",
           "glow",
           "mirror",
           "wick",
@@ -299,6 +301,7 @@ export function painter(gl) {
       contacts,
       scenery = false,
       time = 0,
+      breath = 0,
       glow = 1,
       wick = [0, 5, 0],
       finish = "trace",
@@ -316,6 +319,7 @@ export function painter(gl) {
       gl.uniform4f(u.eye, ex, ey, ez, yaw);
       gl.uniform4f(u.frame, lens, horizon, cx, w / h);
       gl.uniform1f(u.clock, time);
+      gl.uniform1f(u.breath, breath);
       gl.uniform1f(u.glow, glow);
       if (wick) gl.uniform4f(u.wick, wick[0], wick[1], wick[2], 1);
       else gl.uniform4f(u.wick, 0, 0, 0, 0);
@@ -334,7 +338,7 @@ export function painter(gl) {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     const u = use(solid);
-    gl.uniform1i(u.sunDepth,7);
+    gl.uniform1i(u.sunDepth,8);
     gl.uniform1i(u.castShadows,Number(castShadows));
     gl.uniform1f(u.lightCenter,offset);
     gl.uniform1i(u.propCount,contacts ? contacts.length/4 : 0);

@@ -1,3 +1,4 @@
+import { sculpted, mountFigure } from "./black-pond/ink/stage-figures.mjs";
 import { inkStage } from "./black-pond/ink/pond-stage.mjs";
 import { player } from "./black-pond/studio-stage.mjs";
 import { setupInk, bindInk } from "./black-pond/ink/rig.mjs";
@@ -80,7 +81,7 @@ function createCast(stage, reduced) {
     return (
       figure.isConnected &&
       image.dataset.source === actor.cutout &&
-      figure.dataset.avatar === actor.id &&
+      (actor.anchored ? image.dataset.resident : figure.dataset.avatar) === actor.id &&
       !figure.dataset.combatArt &&
       figure.getAttribute("aria-hidden") !== "true" &&
       !image.dataset.shade &&
@@ -122,7 +123,7 @@ function createCast(stage, reduced) {
         const spirit = canvas.dataset.kind === "spirit";
         const lamp =
           prop === "lamp" &&
-          !spirit &&
+          !spirit && canvas.dataset.kind !== "sculpture" &&
           (canvas.hasAttribute("data-lamp") ||
             !figure.querySelector(".portrait-held-item")?.getAnimations()
               .some((a) => a.id === "stage-give"));
@@ -226,6 +227,15 @@ function createCast(stage, reduced) {
       const family = modelFamily(role);
       const recipe = recipes.get(id) ?? stageRecipe(role);
       const special = recipe?.spirit;
+      if (sculpted(role)) {
+        if (!valid(slot)) return remove(figure);
+        slot.actor3d = mountFigure(device, actor);
+        slot.canvas.dataset.kind = "sculpture";
+        slot.canvas.dataset.paths = String(slot.actor3d.count);
+        if (actor.rest) slot.canvas.dataset.rest = actor.rest;
+        tick();
+        return;
+      }
       if (!recipe && seed == null) {
         remove(figure);
         return;
@@ -317,9 +327,13 @@ function createCast(stage, reduced) {
       if (slot) remove(entry.figure);
       const canvas = document.createElement("canvas");
       canvas.className = "greek-model";
-      canvas.width = entry.actor.rest || ["Fate", "Solar"].includes(modelFamily(entry.actor.role ?? entry.actor.id))
+      canvas.width = entry.actor.rest || sculpted(entry.actor.id) || entry.actor.id === "hoppycat-penny-vellum" || ["Fate", "Solar"].includes(modelFamily(entry.actor.role ?? entry.actor.id))
         ? 640 : width;
-      if (canvas.width !== width) {
+      if (entry.actor.anchored) {
+        canvas.dataset.anchored = entry.actor.id;
+        canvas.style.setProperty("--sprite-left",entry.image.style.getPropertyValue("--sprite-left"));
+        canvas.style.setProperty("--sprite-top",entry.image.style.getPropertyValue("--sprite-top"));
+      } else if (canvas.width !== width) {
         canvas.style.width = (canvas.width / width * 100) + "%";
         canvas.style.left = (50 - canvas.width / width * 50) + "%";
       }

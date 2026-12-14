@@ -1,8 +1,10 @@
+import solar from "./assets/solar-stage/cast.json" with { type: "json" };
+import visitors from "./assets/visitors-stage/cast.json" with { type: "json" };
 import fate from "./assets/fate-stage/cast.json" with { type: "json" };
 import ruby from "./assets/ruby-stage/cast.json" with { type: "json" };
 import { packedModels } from "./greek-models.mjs";
 
-const casts = { Fate: fate, Ruby: ruby };
+const casts = { Fate: fate, Ruby: ruby, Solar: solar, Visitors: visitors };
 const loaders = new Map();
 
 export const stageFiles = Object.entries(casts).flatMap(([name, cast]) => {

@@ -52,7 +52,8 @@ export function sunMap(gl) {
   const depth = gl.createTexture(),
     target = gl.createFramebuffer();
   const side = 1024;
-  gl.activeTexture(gl.TEXTURE7);
+  // Unit 7 carries posed vertices when the painter shares a cast canvas.
+  gl.activeTexture(gl.TEXTURE8);
   gl.bindTexture(gl.TEXTURE_2D, depth);
   gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT16, side, side);
   for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])

@@ -22,8 +22,7 @@ function place([x,y,z], [pitch=0,yaw=0,roll=0]=[]) {
 
 // A small modelling kit for the cast with non-human silhouettes. All coordinates
 // are in metres with the feet on Y = 0. Ink strokes share the solid depth pass.
-export function figureMesh() {
-  const g = geometry();
+export function figureMesh(g = geometry()) {
   const face = (a,b,c,k) => g.triangle(a,b,c,k,6);
   const line = (points,k,width=1.4) => g.stroke(points,k,width);
   function bridge(a,b,k) {

@@ -188,3 +188,18 @@ dialog.ismene-scene {
   & h2::before, & h2::after { content: "✦"; display: inline-block; font: 35% Georgia; vertical-align: middle; margin: 0 1.2em; }
   & p { font: italic clamp(17px, 2.8vmin, 30px)/1.35 Georgia, serif; margin: .5em auto 0; color: #fff2dc; }
 }
+
+.stage-figures > .greek-model[data-anchored] {
+  display: none;
+  inset: var(--sprite-top) auto auto var(--sprite-left);
+  transform: translate(-50%, -92%);
+  height: min(50cqh, 74vw);
+  width: auto;
+}
+#stage:has(> [data-ink-place]):not([data-shore], [data-combat="true"], [data-sleep], [data-blind], [data-place-covered="true"]) {
+  & .stage-figures > .greek-model[data-anchored] { display: block; }
+  & .stage-figures:has(> .greek-model[data-anchored]) > .stage-figure { opacity: 0; }
+  & .stage-figures > .greek-model[data-anchored="badger"] {
+    height: min(47cqh, 68vw);
+  }
+}

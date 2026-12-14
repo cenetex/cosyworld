@@ -1,3 +1,5 @@
+import { woodlandFigure } from "./woodland-figures.mjs";
+import { figureMesh } from "./figure-mesh.mjs";
 import { samples } from "../../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
 
@@ -13,7 +15,7 @@ const gold = "#ffcd71",
   timber = "#833e2d",
   shade = "#381f33";
 
-export function woodlandWorld(g, { id, seed, painting = "" }) {
+export function woodlandWorld(g, { id, seed, painting = "", oak }) {
   const { block, triangle, quad, turn, stroke, stone, roll, tree } = atelier(
     g,
     samples(seed, id)("woodland"),
@@ -296,6 +298,13 @@ export function woodlandWorld(g, { id, seed, painting = "" }) {
       ];
       triangle([x, 2.4, z + 1.94], f(i / 34), f((i + 1) / 34), shade);
       stroke([f(i / 34), f((i + 1) / 34)], "#f6a354", 3);
+    }
+    if (id === "forest-oak" && oak) {
+      const point = ([u,v,w]) => [x+1.23*u, 1.18+1.23*v, z+2.08+1.23*w];
+      woodlandFigure("oak", figureMesh({
+        triangle: (a,b,c,k) => g.triangle(point(a), point(b), point(c), k),
+        stroke: (points,k,width) => g.stroke(points.map(point), k, width),
+      }), oak === "Sleep");
     }
     if (id.endsWith("hollow")) block(x, 1.77, z + 2.08, 1.49, 0.087, 0.48, timber, gold);
   }

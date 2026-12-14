@@ -32,6 +32,8 @@ import greekCast from "./assets/greek-stage/cast.json" with { type: "json" };
 
 const files = [
   "stage-cast.mjs", ...stageFiles,
+  "black-pond/ink/stage-figures.mjs", "black-pond/ink/woodland-figures.mjs",
+  "black-pond/ink/archive-figures.mjs",
   "black-pond/ink/figure-mesh.mjs", "black-pond/ink/brass-figures.mjs",
   "assets/black-pond/ink-cast.json", "black-pond/ink/cast.mjs",
   "black-pond/ink/pond-scene.mjs",

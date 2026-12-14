@@ -81,6 +81,12 @@ function fixture(
     holdChoice(world, "vale", { item: "lamp", revision: world.revision });
   }
   world.actors.vale.visited.push("pond", place);
+  if (place === "greek-fates-terrace") {
+    world.packs["shared-homes"].met = { "fate-blind": 0, "fate-death": 0 };
+    world.actors["fate-death"].sleeping = { since: 4, place, until: 16 };
+  }
+  if (place === "ruby-high-library")
+    world.crossings["station-ruby-high-courtyard"].discovered = true;
   if (sleep)
     world.actors["greek-shipmaster"].sleeping = { since: 4, place, until: 16 };
   if (blind) {
@@ -168,7 +174,8 @@ async function inspect(page, name) {
     "harbor-covered": ["greek-rhapsode"],
     harbor: ["greek-shipmaster", "greek-rhapsode"],
     sleep: ["greek-shipmaster", "greek-rhapsode"],
-    fates: ["fate-blind"],
+    fates: ["fate-blind", "fate-death"],
+    school: ["ruby-high-indra", "ruby-high-professor-edward"],
     gate: ["greek-antigone"],
     courtyard: ["greek-baker"],
     blind: [],

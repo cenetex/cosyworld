@@ -286,7 +286,7 @@ export function createStageView({
     });
     const resident = staging.paintedResident;
     const home = id.startsWith("solar-") && resident && !cardIsCovered(resident) ? resident : null;
-    renderResident(view, id, home);
+    const anchored = renderResident(view, id, home);
     renderFloorItems(staging.floorItems);
     cast.dataset.layout = staging.layout;
     cast.dataset.count = String(staging.actors.length);
@@ -329,6 +329,10 @@ export function createStageView({
     const models = [];
     const pack = packOf(scene.locationId)?.id;
     const region = inkRegion(scene.locationId, pack);
+    if (anchored && region) {
+      anchored.actor = stageRole(anchored.actor, view, id);
+      models.push(anchored);
+    }
     const roles = staging.actors.map(actor => stageRole(actor, view, scene.locationId));
     roles.forEach((actor, index) => {
       const { id } = actor;
@@ -540,6 +544,8 @@ export function createStageView({
       landscape: region ? {
         id, painting, night, seed: view.run?.seed ?? 143,
         scenery: view.elysiumCoordinates?.[id]?.scenery,
+        oak: id === "forest-oak" && !cardIsCovered("oak") && !drawnPortrait("oak") &&
+          view.actors.oak?.place === id && (view.actors.oak.sleeping ? "Sleep" : "Idle"),
         itemsOnly: Boolean(upgrade || (travel && id !== "forest-cottage") ||
           (resident && !home) || /jocasta-rooms-(buried|shrouded|hanging)|polynices-hollow/.test(painting)),
         station: !cardIsCovered("station"),
