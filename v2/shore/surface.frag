@@ -65,6 +65,15 @@ void main(){
   if(mat>=8 && mat<=24)c=thebanSurface(mat,n,c,q,max(.0001,size));
   else if(mat!=5 || paintedSky<.5)c*=sunlight;
   if(size<.11 && (mat==0 || (mat>=8 && mat!=20)))c=brushwork(c,n,q,size,mat);
+  if(mat==27){
+    vec2 line=abs(st-vec2(.5));
+    float wear=noise(vec2(st.y*6.,st.x*2.)+floor((p.x+p.z)*.4));
+    float grain=noise(vec2(st.x*10.+wear*1.24,st.y*2.));
+    float rim=1.-smoothstep(.0,.055,.5-line.x);
+    c*=.76+.27*grain+.18*wear+.16*rim;
+    float nail=length((line-vec2(.18,.37))*vec2(.23,2.));
+    c=mix(c,vec3(.17,.105,.086)*sunlight,1.-smoothstep(.012,.018+size*.4,nail));
+  }
   float d=distance(p,camera.xyz);
   if(pigment.w==7.){
     float needles=noise(p.xy*vec2(35.,22.)+p.z*19.);

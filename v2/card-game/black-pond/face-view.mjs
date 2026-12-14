@@ -72,8 +72,6 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
   const occlude = visible * smooth(0.88, 1.17, angle);
   const low = visible * Math.max(-1, Math.min(1, -pitch / 0.48));
   const [width, height, jawWidth = 1, , tilt = 0] = face;
-  // Let the fitted jaw survive the turn. Keep the under-chin taper local
-  // so broad faces have a flatter chin and a more defined jawline.
   const square = smooth(0.87, 1.17, jawWidth);
   const jawTaper = 0.225 - 0.06 * square;
   const cheekDepth = 0.16 + 0.18 * smooth(1.16, 0.89, height);
@@ -86,8 +84,6 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
       y = b / height;
     const radius = Math.abs(x);
     const front = smooth(2, 5.6, c);
-    // Work in centimetres. Overlap the compact fields at the cheeks, but
-    // avoid evaluating the entire mouth for every eye, lash and brow.
     const cheek = bell((radius - 4.1) / 4) * bell((y + 2.9) / 3.9);
     const nearCheek = x > 0 ? cheek : 0;
     let dx = side * turn * 0.22 * nearCheek;
@@ -167,8 +163,6 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
       position[i + k] +=
         (right[k] * (p[0] - x) + up[k] * (p[1] - y) + forward[k] * (p[2] - z)) *
         0.01;
-    // The eye paint uses local ink coordinates, independent of
-    // surface lighting. Keep the animated normals on those decal panels.
     if (i >= 3 * panelEnds.lips && i < 3 * panelEnds.eyes) continue;
     const nx = normal[i],
       ny = normal[i + 1],
@@ -199,8 +193,6 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
         normal[i + k] = (right[k] * dx + up[k] * dy + forward[k] * dz) / length;
   }
 
-  // Draw in the pupils about their animated centres to expose more of each
-  // iris colour. Contract in 3D so sloping eyes stay on the iris in profile.
   const pinch = visible * 0.19;
   for (const [, first, end] of pupils) {
     for (let axis = 0; axis < 3; axis++) {

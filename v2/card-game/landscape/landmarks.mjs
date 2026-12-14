@@ -146,9 +146,15 @@ export function landmarks(kit, { field }, { seen, lights, night }) {
     for (const sign of [-1, 1]) {
       const y = 1.54 + sign * 0.16;
       const x = -2.16;
-      kit.box("#9a6a39", [x, y, 9.05], [0.89, 0.233, 0.09]);
+      const wood = { color: sign > 0 ? "#427b78" : "#a55432", effect: 12 };
+      kit.box(wood, [x, y, 9.05], [0.89, 0.233, 0.09]);
+      const at = (u, v) => [x + sign * u, y + v, 9.103];
+      for (const k of [-0.25, 0.15, 0.28])
+        for (const h of [-0.07, 0.07])
+          kit.quad("#ffe29e", [at(k, h), at(k + 0.065, 0), at(k + 0.11, 0), at(k + 0.045, h)]);
+      kit.quad("#f9ca71", [at(-0.067, 0), at(0, 0.084), at(0.067, 0), at(0, -0.084)]);
       const point = [x + 0.64 * sign, y, 9.05];
-      kit.quad("#9a6a39", [
+      kit.quad(wood, [
         [x + 0.44 * sign, y + 0.127, 9.05],
         point,
         point,

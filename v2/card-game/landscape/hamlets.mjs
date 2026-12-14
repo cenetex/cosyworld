@@ -12,6 +12,8 @@ function crossing({ quad, box, beam: rail }, { x, z, length, north }) {
     return [x + (north ? j : i), grade(depth) + h, depth];
   };
   const half = north ? 1.82 : 1.02;
+  const plankWood = { color: "#ce905c", effect: 27 };
+  const oak = { color: "#825137", effect: 12 };
   const n = length * 4;
   for (let i = 0; i < n; i++) {
     const u = i / 4 - length / 2,
@@ -26,7 +28,7 @@ function crossing({ quad, box, beam: rail }, { x, z, length, north }) {
         shade,
       );
     plank(u, v, 0.002, timber);
-    plank(u + 0.01, v - 0.01, 0.004, "#c9935e");
+    plank(u + 0.01, v - 0.01, 0.004, plankWood);
     for (const side of [-end, end])
       quad(
         beam,
@@ -42,19 +44,32 @@ function crossing({ quad, box, beam: rail }, { x, z, length, north }) {
   }
   for (const sign of [-1, 1]) {
     const j = sign * (half - 0.08);
-    const top = north || sign < 0 ? 0.72 : 0.14;
-    for (const i of [-0.42, -0.19, 0.19, 0.42]) {
-      const u = i * length;
-      box(timber, at(u, j, (top - 0.94) / 2), [0.15, top + 1.16, 0.15]);
-      box(trim, at(u, j, top + 0.065), [0.17, 0.055, 0.17]);
+    const high = north || sign < 0;
+    const top = high ? 0.72 : 0.14;
+    const posts = [-0.42, -0.19, 0.19, 0.42].map((f) => f * length);
+    for (const [i, u] of posts.entries()) {
+      box(oak, at(u, j, (top - 0.94) / 2), [0.15, top + 1.16, 0.15]);
+      box("#314545", at(u, j, top + 0.065), [0.18, 0.08, 0.18]);
+      const near = j + (north ? -0.092 : 0.092);
+      const point = (x, y) => at(u + x, near, top + y);
+      quad(trim, [point(-0.062, 0.06), point(0, 0.12), point(0.062, 0.06), point(0, 0)]);
+      if (!i || !high) continue;
+      const left = posts[i - 1];
+      const rope = (t, h) =>
+        at(left + t * (u - left), j, top - 0.105 - 0.58 * t * (1 - t) + h);
+      for (let k = 0; k < 6; k++) {
+        const a = k / 6, b = (k + 1) / 6;
+        quad("#d59d56", [rope(a, 0), rope(a, 0.033), rope(b, 0.033), rope(b, 0)]);
+      }
     }
-    for (const s of [-1, 1])
-      rail(beam, at(s * length * 0.44, j, top), at(0, j, top), 0.09);
+    for (const s of [-1, 1]) {
+      rail(oak, at(s * length * 0.44, j, top), at(0, j, top), 0.09);
+      rail(oak, at(s * length * 0.19, j, -0.7), at(s * length * 0.08, j, -0.16), 0.14);
+    }
+    rail(oak, at(-0.49 * length, j, -0.18), at(0.49 * length, j, -0.18), 0.13);
   }
 }
 
-// Keep lintels, shutters and joinery on the wall. A painted panel needs
-// two triangles rather than the twelve of a solid timber.
 function house({ box, quad }, { x, z, size: s, cottage, town }, night, choose) {
   const at = (u, v, w) => [x + u * s, grade(z) + v * s, z + w * s];
   const solid = (color, u, v, w, a, b, d) => box(color, at(u, v, w), [a * s, b * s, d * s]);
@@ -90,7 +105,6 @@ function house({ box, quad }, { x, z, size: s, cottage, town }, night, choose) {
   solid(wood, 0, 2.38, 0, 4.3, 0.22, 3.66);
   solid(trimColor, ridge, peak, 0, 0.17, 0.14, 4.24 - 2 * hip);
   for (const side of [-1, 1]) {
-    // Bellcast eaves kick out beyond the plaster, with shaded bargeboards.
     const joint = 1.86 * side,
       end = 2.42 * side,
       tip = 2.05;
@@ -134,7 +148,6 @@ function house({ box, quad }, { x, z, size: s, cottage, town }, night, choose) {
           face(honey, [a, y, 1.75], [b, y, 1.98], [b, y + 0.047, 1.98], [a, y + 0.047, 1.75]);
       }
     }
-    // Project a shallow garden box and a scattering of hollyhocks.
     solid(trimColor, u, 0.81, 1.84, 1.06, 0.15, 0.32);
     if (cottage) {
       panel(honey, u, 0.83, 0.86, 1.05, 2.01);
@@ -181,7 +194,6 @@ function house({ box, quad }, { x, z, size: s, cottage, town }, night, choose) {
   }
   panel({ color: honey, effect: 24 }, 0.32, 1.025, 1.155, 0.13, 1.81);
   if (!hip) {
-    // Eight leaded lights around a central boss.
     const ring = (j, r, w) => [ridge + r * Math.sin((j * Math.PI) / 4), 2.96 + r * Math.cos((j * Math.PI) / 4), w];
     panel(dark, ridge, 2.63, 3.29, 0.66, 1.71);
     for (let j = 0; j < 8; j++) {

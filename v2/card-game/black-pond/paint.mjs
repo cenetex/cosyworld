@@ -60,8 +60,6 @@ void paintCoordinates(){
   else if(id<${panelEnds.eyes}) panel=3;
   else if(id<${panelEnds.lids}) panel=4;
   else{
-    // Cloth uses the portrait's spare mark channels. Tailor a border to the
-    // shoulder and the rising front of the coat, in rest centimetres.
     vec3 cloth=100.*restPosition;
     float x=abs(cloth.x-1.8);
     float hem=cloth.y-50.-.31*cloth.z;
@@ -96,8 +94,6 @@ vec3 features(vec3 a){
     float r=length(q);
     vec3 hue=a/max(.12,max(a.r,max(a.g,a.b)));
     float arc=1.-smoothstep(.05,.115,abs(r-.801));
-    // Reflect a cool window above the pupil and pick up the coat of colour
-    // along the lower iris. Mark coordinates follow each animated eye.
     float crescent=smoothstep(.02,.64,-q.y+.13*q.x)*(1.-smoothstep(.79,.96,r));
     vec3 c=mix(plum,a*.96,.42+.58*smoothstep(.12,.56,-q.y));
     c=mix(c,.095+hue*vec3(1.,1.09,1.15),crescent*(.55+.32*arc));
@@ -158,8 +154,6 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     float contour=max(max(.46*plane,.43*temple),.64*jaw);
     if(panel==1) contour=max(contour,.68*smoothstep(.11,.64,max(nose,.81*lip)));
     vec3 warmth=mix(vec3(1.,.911,.822),vec3(.854,.82,.924),dusk);
-    // Round the skin with a broad half tone. Keep the terminator warm and
-    // carry cool reflected light back up the shadow side of the jaw.
     float halfTone=smoothstep(.17,.42,.42-ndl-.055*q.y);
     float wrap=smoothstep(.14,.93,ndl);
     vec3 fill=mix(vec3(.68,.53,.62),vec3(.44,.49,.79),dusk);
@@ -194,8 +188,6 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
   }else if(fibers.w<0.){
     float dark=(1.-smoothstep(.22,.53,max(albedo.r,albedo.g)))*
                (1.-smoothstep(.08,.32,abs(albedo.r-albedo.b)));
-    // Let the cut of the garment catch the light. Use the existing wash
-    // to break up the crests of folds without a separate weave texture.
     vec3 silk=mix(vec3(.81,.78,.88),vec3(.54,.77,1.),dusk);
     float crest=smoothstep(.66,.85,ndl+.09*fleck.x);
     float fold=smoothstep(-.28,.06,ndl);
@@ -206,7 +198,6 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     c+=silk*(.105*crest+.17*sheen)*(.77+.23*fleck.y);
     c+=vec3(.08,.12,.21)*(1.-fold)*smoothstep(.34,.75,N.x);
     if(quality>0 && fibers.w<-.95 && abs(mark.y)<4.){
-      // Taper the stitched diamonds into a single thread at a distance.
       float v=abs(mark.y);
       float u=abs(fract(mark.x*.11)-.5);
       float px=clamp(.5*footprint.y,.16,2.);

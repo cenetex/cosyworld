@@ -65,8 +65,6 @@ function foundation(
     light,
   );
 }
-// A suspended clock and pierced spandrels frame the tracks. The hour hand
-// uses the existing stage-hour uniform (effect 4), so the mesh stays cached.
 function stationClock({quad, box}) {
   const bronze = "#b76c36", brass = "#edb668", iron = "#393343";
   const x = -5.29, y = 2.86, z = -3.84;
@@ -213,7 +211,6 @@ function platform({ quad, box, beam, grid }) {
   timber([-7.4, 1.29, -3.8], [1.66, 0.332, 0.09], 1.21);
   for (const x of [-8.04, -6.76])
     timber([x, 0.835, -3.58], [0.084, 0.466, 0.33], 0.81);
-  // Continuous canopy and deck. Keep the posts below the roof.
   timber([-6.11, 0.487, -10.95], [2.2, 0.241, 13.26]);
   timber([-6.34, 3.23, -10.95], [2.77, 0.167, 13.26]);
   for (let i = 0; i < 6; i++) {
@@ -229,7 +226,6 @@ function platform({ quad, box, beam, grid }) {
       [0.591, 0.432, 0.605, 0.504],
       1.65,
     );
-  // Only the top and near lip of each sleeper show from this bank.
   for (let i = 0; i < 26; i++) {
     const z = -4.304 - 0.53 * i;
     wall(quad,"station",-5,-3.22,z,.318,.386,oak,.7);

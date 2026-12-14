@@ -18,7 +18,6 @@ export function buildThebes(kit, state) {
   }
   function waterfront() {
     coastline(kit, state, cypress);
-    // Close the exposed underside of the city gate above the inlet.
     const top = (x, z) => [x,roadHeight(x),z];
     quad(m.masonry,[top(-2,-9.6),top(-2,-4.86),[-2,-.12,-4.86],[-2,-.12,-9.6]],undefined,.74);
     for(const [a,b] of [[-2,2],[2,6]])
@@ -59,8 +58,6 @@ export function buildThebes(kit, state) {
       if (night) cylinder("#ffbc52", [x, 2.41, -5.74], 0.47, 0.21, 0);
     }
   }
-  // Model the upper city above the gate, with its own parallax against
-  // the painted hills. Keep the colonnade behind the whole inland walk.
   function upperCity() {
     const x = -3.7, z = -20.7;
     const relief = samples(state.seed, "thebes")("upper city");
@@ -100,8 +97,6 @@ export function buildThebes(kit, state) {
     quad(m.bronze,[[x-.49,10.8,seal],[x+.49,10.8,seal],[x+.49,9.82,seal],[x-.49,9.82,seal]]);
   }
 
-  // Drop the buried horizontal caps between successive courses of
-  // pottery and foliage. The shared rim is the base of the next taper.
   function taper(material,x,y,z,h,r,s,light,sides) {
     const point = (i,r,lift) => {
       const a = (i % sides) * 2 * Math.PI / sides;
@@ -222,7 +217,6 @@ export function buildThebes(kit, state) {
       box(m.oak, [wall, level, z - 0.48], [0.18, 0.13, 2.46], undefined, 0.88);
     box(m.oak, [wall, y + 1.31, z - 0.96], [0.065, 1.21, 0.8]);
     box(m.marble, [wall, y + 0.68, z - 0.96], [0.28, 0.11, 1.03]);
-    // Stripe the sunshade facing the long side of the road.
     const awning = (i,dx,dy) => [wall+dx,y+dy,z-1.62+i*.205];
     for(let i=0;i<7;i++){
       const cloth = i%2 ? "#f7d28c" : "#b94328";
@@ -306,8 +300,6 @@ export function buildThebes(kit, state) {
       beam(m.oak,[x,y+.97,-15.11],[x,y+2.51,-15.11],.096);
     beam(m.oak,[-8.04,y+2.49,-15.11],[-5.81,y+2.49,-15.11],.14);
     beam(rope,[-6.93,y+2.41,-15.11],[-6.93,y+1.55,-15.11],.029);
-    // A weathered tiled cover, braces and a rope drum make
-    // the well stand out at the end of the harbor road.
     const canopy = [well[0],y+3.38,well[2]];
     const rim = (s,b) => [well[0]+s*1.39,y+2.62,well[2]+b*.94];
     for (const s of [-1,1]) {

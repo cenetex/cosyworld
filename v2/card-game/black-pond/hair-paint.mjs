@@ -33,8 +33,6 @@ export const hairPaint = `
     vec3 shine=mix(lilac,vec3(.42,.28,.17),copper*(1.-dusk));
     c+=mix(shine,vec3(.17,.17,.16),fair)*paint;
     c+=mix(vec3(.065,.126,.25),vec3(.17,.13,.08),copper)*crown*(1.-.76*fair)*detail;
-    // A continuous reflected band across the temples links adjacent locks.
-    // Break the narrow edge with the existing pigment and fibre directions.
     float halo=1.-smoothstep(.76,2.43,abs(sweep-4.8+.84*flow.x+.3*broken));
     float bevel=smoothstep(.35,.82,ndl+.19*flow.x);
     float band=halo*(.35+.65*bevel)*(.54+.46*accents);

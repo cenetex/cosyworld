@@ -157,11 +157,11 @@ static bool upload_plots(terrain_batch *b, float *data, int count) {
     for (int i = 0; i < CELLS; i++) {
       if (!bins[i].end) continue;
       while (read < bins[i].end) {
-        uint32_t a = indices[read++], b2 = indices[read++], c = indices[read++];
-        float *v = data + a*9, *w = data + b2*9, *u = data + c*9;
+        uint32_t a = indices[read++], middle = indices[read++], c = indices[read++];
+        float *v = data + a*9, *w = data + middle*9, *u = data + c*9;
         if (coincident(v,w) || coincident(w,u) || coincident(u,v)) continue;
         indices[used++] = a;
-        indices[used++] = b2;
+        indices[used++] = middle;
         indices[used++] = c;
       }
       bins[i].end = used;
@@ -230,7 +230,8 @@ static bool prepare_light(void) {
           "#version 300 es\nprecision highp float;"
           "layout(location=0) in vec3 p; layout(location=1) in float mat;"
           "void main(){vec2 uv=(p.xz+p.y*vec2(.63,-.53))/vec2(64.,42.);"
-          "gl_Position=vec4(uv,(mat==5.||mat==20.||mat==7.||mat==6.)?2.:-p.y*.05,1.);}",
+          "bool solid=mat==0.||mat==3.||mat==4.||(mat>=8.&&mat!=20.&&mat!=22.);"
+          "gl_Position=vec4(uv,solid?-p.y*.05:2.,1.);}",
       .fragment_func.source = "#version 300 es\nvoid main(){}"});
   shadow_pipeline = sg_make_pipeline(&(sg_pipeline_desc){
       .shader = shader, .index_type = SG_INDEXTYPE_UINT32,
