@@ -43,6 +43,7 @@ const files = [
   "black-pond/ink/home-world.mjs",
   "black-pond/ink/realm-camera.mjs", "black-pond/ink/realm-sky.mjs",
   "black-pond/ink/greek-world.mjs", "black-pond/ink/aegean-art.mjs", "black-pond/ink/void-world.mjs",
+  "black-pond/ink/academy-world.mjs",
   "black-pond/ink/relics.mjs", "black-pond/ink/relic-relief.mjs",
   "black-pond/ink/pond-camera.mjs", "black-pond/ink/pond-paint.mjs", "black-pond/ink/pond-world.mjs",
   "black-pond/ink/pond-items.mjs", "black-pond/ink/looking-glass.mjs",
