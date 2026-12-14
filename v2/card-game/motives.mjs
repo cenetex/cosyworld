@@ -390,6 +390,8 @@ export function validMotives(s) {
     m?.version === 1 &&
     m.questPrograms === undefined &&
     validSeen(s, m.seen) &&
+    (m.scapegoatTurn === undefined ||
+      (Number.isSafeInteger(m.scapegoatTurn) && m.scapegoatTurn >= 0 && m.scapegoatTurn <= s.turn)) &&
     Object.keys(m.grievances || {})
       .sort()
       .join() === actors.slice().sort().join() &&
