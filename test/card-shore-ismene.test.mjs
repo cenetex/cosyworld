@@ -137,3 +137,22 @@ it("refits only the painted face when the camera crosses a stationary actor", as
   }
   model.dispose();
 });
+
+it("grounds Sage on the rear wheels and keeps the Lamp on the rail through propulsion", async () => {
+  const gl = new Proxy({}, { get: () => () => {} });
+  const bytes = readFileSync(new URL("../v2/card-game/assets/black-pond/ada.glb", import.meta.url));
+  const rig = await shoreRig(gl, new Uint8Array(bytes).buffer);
+  const cycle = rig.clips.get("Roll").duration;
+  rig.pose(0, "Ground Idle");
+  const idle = rig.skin.slice();
+  for (const name of ["Walk", "Walk Empty"]) {
+    const grip = rig.pose(cycle / 20, name, { name: "Idle", time: 0 }, 1);
+    expect(rig.soles.map(f => f())).toEqual([[.3, 0, 0], [-.3, 0, 0]]);
+    expect(rig.skin.every(Number.isFinite)).toBe(true);
+    expect(rig.skin).not.toEqual(idle);
+    expect(grip[12]).toBeCloseTo(.22, 3);
+    expect(grip[13]).toBeCloseTo(.407 + .273, 3);
+    expect(grip[14]).toBeCloseTo(.27, 3);
+  }
+  rig.dispose();
+});

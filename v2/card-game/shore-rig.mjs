@@ -143,7 +143,9 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const { joints = [], inverseBindMatrices } = data.skins?.[0] ?? {};
   const bind = joints.length ? floats(inverseBindMatrices) : null;
   const skin = new Float32Array(joints.length * 16);
-  const handle = data.skins?.[0]?.extras?.motion?.grip;
+  const gait = data.skins?.[0]?.extras?.motion;
+  const wheels = gait?.wheelContacts;
+  const handle = gait?.grip ?? (wheels && { socket: "LampSocket", handleHeight: 0.273 });
   const grip = nodes.findIndex(node => node.name === (handle?.socket ?? "LampGrip"));
   const [left, right] = ["L", "R"].map(side =>
     ["UpperArm", "Forearm", "Hand"].map(name => nodes.findIndex(node => node.name === name+"."+side)));
@@ -266,6 +268,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   });
 
   function sample(name, time) {
+    if (wheels && !clips.has(name)) name = name.startsWith("Walk") ? "Roll" : "Idle";
     const { tracks, loop, duration } = clips.get(name);
     const t = Math.max(0, loop ? time % duration : Math.min(time, duration));
     return (i, path, fallback) => tracks[i][path]?.(t) ?? nodes[i][path] ?? fallback;
@@ -331,7 +334,10 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     }
     gl.bindVertexArray(null);
   }
-  const soles = joints.flatMap((node, joint) => {
+  const soles = wheels ? [0, 6].map(i => {
+    const contact = wheels.slice(i, i + 3);
+    return () => contact;
+  }) : joints.flatMap((node, joint) => {
     if (!["Foot.L","Foot.R"].includes(nodes[node].name)) return [];
     const attrs = meshes[0].primitives[0].attributes;
     const p = floats(attrs.POSITION), ids = bytes(accessors[attrs.JOINTS_0]);
@@ -362,5 +368,5 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     for (const { vao } of parts) gl.deleteVertexArray(vao);
     gl.deleteTexture(texture);
   }
-  return { skin, clips, pose, draw, soles, dispose };
+  return { skin, clips, pose, draw, soles, dispose, stride: gait?.stride };
 }
