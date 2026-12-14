@@ -35,9 +35,41 @@ function masonry({ triangle, stroke }) {
   return { strip, drum, glint };
 }
 
+// Two rails of cut stones record the room number, tens on the left and
+// units on the right. A single amber sun marks a prime companion room.
+function diadem(g, number) {
+  const { strip, glint } = masonry(g);
+  const prime = socketNumber(number);
+  for (const side of [-1, 1]) {
+    const point = (u, v, depth) => [
+      side * (.23 + u * 2.68),
+      5.35 + v + (prime ? .51 - u * .59 : .38 * Math.sin(u * Math.PI) - .19 * u),
+      -6.32 + depth + .62 * u * u,
+    ];
+    const edge = (v, depth) => along(24, (t) => point(t, v, depth));
+    strip(edge(-.14, 0), edge(.14, 0), ink);
+    strip(edge(-.14, 0), edge(-.23, -.12), bronze);
+    strip(edge(.14, 0), edge(.19, -.09), gold);
+    g.stroke(edge(-.14, 0), gold, 1.85);
+    const count = side < 0 ? Math.floor(number / 10) : number % 10;
+    for (let j = 0; j < count; j++) {
+      const cut = (u, v) => point(.5 + .107 * (j - (count - 1) / 2) + u, v, .018);
+      const jewel = [cut(0, .127), cut(.033, 0), cut(0, -.127), cut(-.033, 0)];
+      g.triangle(jewel[0], jewel[1], jewel[3], side < 0 ? sun : frost, 4);
+      g.triangle(jewel[2], jewel[1], jewel[3], side < 0 ? gold : "#65b6dd", 4);
+    }
+    glint(point(1, 0, .05), .21);
+  }
+  glint([0, prime ? 5.87 : 5.37, -6.3], prime ? .48 : .29, prime ? sun : frost);
+}
+
 export function voidWorld(g, { id, seed, painting, scenery }) {
   const { stroke } = g, { drum, glint, strip } = masonry(g);
   const number = voidNumber(id);
+  const deep = painting?.match(/void-(\d+)\./u)?.[1];
+  const type = Number(deep) || number;
+  const frontier = number >= 10 && number !== type;
+  if (frontier) diadem(g, number);
   const random = samples(seed, id)("basalt");
   const phase = random(1) * tau;
   drum(0, 0, 0, 4.65, .637, "#23213e", 56);
@@ -66,6 +98,7 @@ export function voidWorld(g, { id, seed, painting, scenery }) {
   }
 
   for (let i = 0; i < 12; i++) {
+    if (frontier && i >= 4 && i < 8) continue;
     const x = (i - 5.5) * 2.29, y = 2.45 + random(i, 2) * 3.4;
     const z = -10 - random(i, 3) * 9, r = .28 + .93 * random(i);
     const base = along(11, (t) => ring(x, y, z, r, tau * t));
@@ -127,8 +160,6 @@ export function voidWorld(g, { id, seed, painting, scenery }) {
     glint([x, y, z], .24);
   }
 
-  const deep = painting?.match(/void-(\d+)\./u)?.[1];
-  const type = Number(deep) || number;
   const shift = number > 9 ? .54 * Math.cos(phase) : 0;
   const sides = [-1, 1];
   if (id === "elysium-gold-spiral" || id === "elysium-keystone-ledge" || number === 1) {
