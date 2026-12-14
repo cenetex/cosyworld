@@ -86,7 +86,7 @@ export function createStageView({
     figures,
     cast,
   );
-  const { renderStage, renderHeldItem, renderFloorItems, tradePreview } = createStageScenery({
+  const { renderStage, renderResident, renderHeldItem, renderFloorItems, tradePreview } = createStageScenery({
     stage,
     backdrop,
     figures,
@@ -284,6 +284,9 @@ export function createStageView({
         ...worldLocations.places,
       },
     });
+    const resident = staging.paintedResident;
+    const home = id.startsWith("solar-") && resident && !cardIsCovered(resident) ? resident : null;
+    renderResident(view, id, home);
     renderFloorItems(staging.floorItems);
     cast.dataset.layout = staging.layout;
     cast.dataset.count = String(staging.actors.length);
@@ -530,18 +533,14 @@ export function createStageView({
           lit: lamp?.dataset.lit === "true" };
       }),
     });
+    const travel = shore.active();
     showGreekCast(models.filter(({ actor }) => !shore.owns(actor.id)), {
       locationId: scene.locationId, pack,
-      landscape: region === "greek" || region === "void" ? {
-        id, region, painting, night, seed: view.run?.seed ?? 143,
+      landscape: region ? {
+        id, painting, night, seed: view.run?.seed ?? 143,
         scenery: view.elysiumCoordinates?.[id]?.scenery,
-        travel: shore.active(),
-        itemsOnly: Boolean(upgrade || scene.overlay || shore.active() ||
-          staging.paintedResident || /jocasta-rooms-(buried|shrouded|hanging)|polynices-hollow/.test(painting)),
-      } : ["pond", "station", "behind-station"].includes(id) && !upgrade && !scene.overlay ? {
-        travel: shore.active(),
-        itemsOnly: id !== "pond" || painting !== "./assets/pond.png" || shore.active(),
-        seed: view.run?.seed ?? 143,
+        itemsOnly: Boolean(upgrade || (travel && id !== "forest-cottage") ||
+          (resident && !home) || /jocasta-rooms-(buried|shrouded|hanging)|polynices-hollow/.test(painting)),
         station: !cardIsCovered("station"),
         back: !cardIsCovered("behind-station"),
         mirror: !cardIsCovered("attic"),

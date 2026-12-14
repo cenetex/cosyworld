@@ -3,7 +3,31 @@ import { pondRoom } from "./pond-scene.mjs";
 import { realmCamera, realmDolly } from "./realm-camera.mjs";
 import { greekWorld } from "./greek-world.mjs";
 import { voidWorld } from "./void-world.mjs";
+import { roomsWorld } from "./rooms-world.mjs";
+import { archiveWorld } from "./archive-world.mjs";
+import { woodlandWorld } from "./woodland-world.mjs";
+import { homeWorld } from "./home-world.mjs";
+import { hasKeepsake } from "./keepsakes.mjs";
 import { hasRelic } from "./relics.mjs";
+
+export function sceneBuilder(id) {
+  if (id === "pond") return null;
+  if (id.startsWith("greek-")) return greekWorld;
+  if (id.startsWith("elysium-")) return voidWorld;
+  if (/^(hoppycat-|solar-|clearing$)/.test(id)) return archiveWorld;
+  if (/^(wilderness-|forest-(?!cottage)|willows-|hill$)/.test(id)) return woodlandWorld;
+  if (/^(ruby-high-|ratiradio-|boardyai-|theatre$|train$|pavilion$|loft$)/.test(id)) return roomsWorld;
+  if (["attic", "forest-cottage", "station", "behind-station", "glasshouse", "belfry"].includes(id))
+    return homeWorld;
+  throw Error("Missing stage for " + id);
+}
+
+export function skyFor(build, night) {
+  if (!build) return 0;
+  if (build === voidWorld) return 3;
+  if (build === greekWorld) return night ? 2 : 1;
+  return night ? 5 : 4;
+}
 
 export function inkStage(stage, reduced) {
   const canvas = document.createElement("canvas");
@@ -40,21 +64,22 @@ export function inkStage(stage, reduced) {
     failed = true;
   }
   function props() {
-    for (const el of stage.querySelectorAll("#floor-items .floor-item, #cast .portrait-held-item")) {
+    for (const el of stage.querySelectorAll(
+      "#floor-items .floor-item, #cast .portrait-held-item, .stage-figures .portrait-held-item",
+    )) {
       const id = el.dataset.item;
       let icon = el.querySelector("[data-ink-prop]");
-      const integrated = state.travel && id === "lamp" && el.closest("#cast");
       if (
-        integrated ||
         el.querySelector("img")?.src.includes("/card-game/art/") ||
-        (!Object.hasOwn(stillLife, id) && id !== "bell" && !hasRelic(id)) ||
+        (!Object.hasOwn(stillLife, id) && id !== "bell" && !hasRelic(id) && !hasKeepsake(id)) ||
         el.dataset.covered !== "false"
       ) {
         icon?.remove();
         continue;
       }
       const glow = Number(el.dataset.lit !== "false");
-      const key = id + glow;
+      const variant = el.dataset.variant || "";
+      const key = id + glow + variant;
       if (icon?.dataset.inkProp === key) continue;
       if (!icon) {
         icon = document.createElement("canvas");
@@ -65,7 +90,7 @@ export function inkStage(stage, reduced) {
       icon.dataset.inkProp = key;
       const ink = icon.getContext("2d");
       ink.globalCompositeOperation = "copy";
-      const preview = room.item(id, { glow });
+      const preview = room.item(id, { glow, variant });
       const [x, y] = preview.grip;
       el.style.setProperty("--ink-grip", `${-100 * x}%, ${-100 * y}%`);
       ink.drawImage(preview, 0, 0);
@@ -78,7 +103,8 @@ export function inkStage(stage, reduced) {
       h = stage.clientHeight;
     if (!w || !h) return;
     try {
-      const { id, region, night, painting, seed, scenery } = state;
+      const { id, night, painting, seed, scenery } = state;
+      const build = sceneBuilder(id);
       room ??= pondRoom({}, lost);
       props();
       if (state.itemsOnly || stage.hasAttribute("data-shore")) {
@@ -87,7 +113,7 @@ export function inkStage(stage, reduced) {
         shot = null;
         return;
       }
-      if (region && !reduced.matches && veil?.classList.contains("travelling")) return;
+      if (build && !reduced.matches && veil?.classList.contains("travelling")) return;
       const ratio = Math.min(devicePixelRatio, 1.6, 1640 / Math.max(w, h));
       const width = Math.round(w * ratio),
         height = Math.round(h * ratio);
@@ -96,32 +122,34 @@ export function inkStage(stage, reduced) {
         canvas.height = height;
       }
       const aspect = w / h;
-      const key = region ? [id, seed, painting, night, scenery].join("/") : [seed, state.station, state.back].join("/");
-      const framing = id ?? "pond";
+      const key = build
+        ? [id, seed, painting, night, scenery].join("/")
+        : [seed, state.station, state.back].join("/");
       const view = (arrival) =>
-        region ? realmCamera(id, aspect, arrival) : fixedCamera(arrival ? "vista" : "stage", aspect);
-      if (shot !== framing) {
+        build ? realmCamera(id, aspect, arrival) : fixedCamera(arrival ? "vista" : "stage", aspect);
+      if (shot !== id) {
         previous.width = 0;
         if (!reduced.matches && canvas.isConnected && shot) {
           previous.width = width;
           previous.height = height;
           previous.getContext("2d").drawImage(canvas, 0, 0);
         }
-        shot = framing;
+        shot = id;
         start = last = now;
-        move = region ? realmDolly() : dolly();
+        move = build ? realmDolly() : dolly();
         move("vista", view(true), 0);
       }
       const target = view(false);
       const camera = move("stage", target, (now - last) * 0.001, !reduced.matches);
       last = now;
+      const realm = skyFor(build, night || (id === "attic" && !state.lit));
       room.draw(ctx, camera, {
         set: state,
         key,
-        build: region === "void" ? voidWorld : region === "greek" ? greekWorld : null,
-        realm: region === "void" ? 3 : region ? (night ? 2 : 1) : 0,
-        mirror: !region && state.mirror,
-        glow: region ? 1 : Number(state.lit),
+        build,
+        realm,
+        mirror: !build && state.mirror,
+        glow: build ? 1 : Number(state.lit),
         wick: null,
         time: (now - start) / 1000,
       });
@@ -133,8 +161,9 @@ export function inkStage(stage, reduced) {
           ctx.globalAlpha = 1;
         } else previous.width = 0;
       }
-      canvas.toggleAttribute("data-ink-pond", !region);
-      canvas.dataset.inkPlace = id ?? "pond";
+      canvas.toggleAttribute("data-ink-pond", !build);
+      canvas.toggleAttribute("data-ink-world", realm >= 4);
+      canvas.dataset.inkPlace = id;
       canvas.dataset.camera = camera.map((n) => n.toFixed(4)).join(",");
       if (!canvas.isConnected) stage.querySelector("#backdrop").after(canvas);
       if (camera !== target && !reduced.matches) schedule();

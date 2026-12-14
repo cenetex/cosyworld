@@ -6,7 +6,7 @@ export function inkRegion(id, pack) {
     pack === "shared-homes"
   )
     return "pond";
-  return null;
+  return pack ? "world" : null;
 }
 
 export function stageModelAllowed(actor, portrait, state) {

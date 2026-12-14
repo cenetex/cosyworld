@@ -22,13 +22,21 @@ Choose **Socrates’ Porch** next to the cast button or [open the porch directly
 
 The five shots are **Place**, **Wide**, **Mid**, **Face** and **Hand**. **Auto** cuts between them. The existing shortcuts 1 through 4 select Auto, Wide, Hand and Face. Keys 5 and 6 select Place and Mid. The URL accepts `shot=vista` and `shot=talk` for those two views.
 
+## The rest of the map
+
+Choose **Settings → Play → Stage → Painted + Ink**. A fixed camera frames each room. Arrival eases from a wider view into the cast mark. Reduced motion cuts directly to the mark. **3D travel** keeps the continuous walks on connected routes. Turn it off to see the fixed views along those routes too.
+
+Each place uses a procedural set, depth contours and brush paths. The painted cards, custom drawings, earned scenes, special story art and covered objects retain their original artwork. **pond-stage.mjs** selects the set and its sky. **pond-world.mjs** mounts the same item meshes for the floor and hands. **test/atlas-ink.test.mjs** checks the live catalog against both builders.
+
+Run `CASES=lamplight,gift,carry,river,school,temple,archive,radio,cottage,brook,clearing,station,attic MOTION=1 node v2/scripts/smoke-greek-stage.mjs` for the fixed views and moves. Replace `MOTION=1` with `WIDTH=390 HEIGHT=844` to check touch with reduced motion.
+
 ## Cast
 
 Select Vale's name or open [Mara in the cast panel](http://127.0.0.1:4177/card-game/black-pond/ink/index.html?actor=mara&shot=face&studio=1). Drag the 3D face horizontally to turn and vertically to tilt. The Turn slider also works with a keyboard. Smile adjusts the mouth and eyelids. Talk animates the mouth without audio. Switch the camera or cross the mirror to take the current actor with you. Changing actors keeps the current pose and Lamp state.
 
 - `?actor=ada&shot=wide` shows Sage's seated movement. Use `?actor=greek-antigone&shot=face` for a veiled portrait or `?resident=242&shot=hand` for a seeded resident's grip. Append `&studio=1` for the controls. The plain URL opens the traced Vale rig. Use `?classic=1` for the original drawings.
 
-The game defaults to **Settings → Play → Stage → Painted + Ink**. On [connected routes](../../../shore/README.md), Shore draws the cast and landscape together. The Ink brush and pen follow each pose through walking, conversation, gifts and combat. Away from those routes, Greek and Elysium locations use a fixed camera. An arrival moves toward the actors’ mark while the last view fades. Reduced motion cuts straight to that mark. Turn off **3D travel** to keep the fixed stage even on the Theban coast. Choosing illustrated art pauses 3D travel. The game remembers both preferences. Covered actors, special story portraits and sleeping poses keep their authored artwork.
+The game defaults to **Settings → Play → Stage → Painted + Ink**. On [connected routes](../../../shore/README.md), Shore draws the cast and landscape together. The Ink brush and pen follow each pose through walking, conversation, gifts and combat. Every location has a fixed camera for use off those routes. An arrival moves toward the actors’ mark while the last view fades. Reduced motion cuts straight to that mark. Turn off **3D travel** to keep the fixed stage even on the Theban coast. Choosing illustrated art pauses 3D travel. The game remembers both preferences. Covered actors, special story portraits and sleeping poses keep their authored artwork.
 
 The game builds Greek scenery from the location, saved seed, light and berth or gate state. Void terraces also use the saved coordinate scenery. The same WebGL painter traces faces and strokes for both landscapes and renders the item models at their grips or floor positions. Covered objects, custom art and story paintings with an embedded character retain their existing presentation. These choices do not change discoveries or game rules.
 
