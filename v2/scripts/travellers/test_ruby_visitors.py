@@ -32,7 +32,11 @@ class IllustratedCasts(unittest.TestCase):
             for key, actor in cast["actors"].items():
                 with self.subTest(actor=key):
                     self.assertTrue((source.OUTPUT / (key + ".bin")).is_file())
-                    self.check_rig(Pattern(models / (key + ".glb")), key, actor["name"])
+                    rig = Pattern(models / (key + ".glb"))
+                    appearance = rig.mesh["extras"]["appearance"]
+                    for field in ("hair", "face", "cut", "details"):
+                        self.assertEqual(actor["appearance"][field], appearance[field])
+                    self.check_rig(rig, key, actor["name"])
 
     def check_rig(self, rig, key, name):
         self.assertEqual(rig.mesh["name"], name)

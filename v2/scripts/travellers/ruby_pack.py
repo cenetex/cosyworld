@@ -14,18 +14,24 @@ OUTPUT = GAME / "assets/ruby-stage"
 
 def compile_cast(directory, export):
     packs = json.loads((GAME / "packs.json").read_text())["packs"]
-    students = next(p for p in packs if p["id"] == "ruby-high")["avatars"]
+    roster = next(p for p in packs if p["id"] == "ruby-high")["avatars"]
     recipes = json.loads((HERE / "ruby_looks.json").read_text())
-    if set(students) != set(recipes):
+    if set(roster) != set(recipes):
         raise ValueError("Ruby High models must cover exactly the school roster")
     export.mkdir(parents=True, exist_ok=True)
     models, actors = {}, {}
-    for key, resident in students.items():
+    for key, resident in roster.items():
         recipe = dict(recipes[key], version=3, school=key.removeprefix("ruby-high-"))
         name = resident["name"]
         models[key] = export / (key + ".glb")
         compile_model(POND / "vale.glb", models[key], name, recipe, embellish=dress)
-        actors[key] = {"model": key, "name": name}
+        actors[key] = {
+            "model": key,
+            "name": name,
+            "appearance": {
+                k: recipe[k] for k in ("hair", "face", "cut", "details")
+            },
+        }
     build_pack(directory, models, actors)
 
 
