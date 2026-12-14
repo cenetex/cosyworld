@@ -4,6 +4,7 @@ const square = (n) => n * n;
 function gradients(data, w, h) {
   const size = w * h;
   const value = new Int16Array(size), alpha = new Int16Array(size), tint = new Int16Array(size);
+  const slope = new Float32Array(size);
   const power = new Float32Array(size), normal = new Int32Array(size);
   for (let i = 0, k = 0; i < size; i++, k += 4) {
     const a = data[k + 3], r = data[k], g = data[k + 1], b = data[k + 2];
@@ -24,15 +25,16 @@ function gradients(data, w, h) {
         dy = ty;
       }
       if (square(ax) + square(ay) > square(dx) + square(dy)) {
-        dx = ax;
-        dy = ay;
+        dx = -ax;
+        dy = -ay;
       }
-      const x = Math.sign(dx), v = Math.sign(dy) * w;
-      normal[i] = Math.abs(dx) > 2 * Math.abs(dy) ? x : Math.abs(dy) > 2 * Math.abs(dx) ? v : x + v;
+      const horizontal = Math.abs(dx) > Math.abs(dy);
+      normal[i] = horizontal ? Math.sign(dx) : Math.sign(dy) * w;
+      slope[i] = horizontal ? dy / dx : dy ? dx / dy : 0;
       power[i] = Math.sqrt(square(dx) + square(dy));
     }
   }
-  return { power, normal };
+  return { power, normal, slope };
 }
 
 function simplifyPath(points, error) {
@@ -65,14 +67,46 @@ export function traceImage({ width, height, data }, { detail = 0.5, simplify } =
   if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) ||
       width < 1 || height < 1 || data?.length !== width * height * 4)
     throw RangeError("Supply RGBA pixels with matching width and height.");
-  const w = width, { power, normal } = gradients(data, w, height);
+  const w = width, { power, normal, slope } = gradients(data, w, height);
   const peak = new Uint8Array(power.length);
   const scale = Math.max(1, Math.min(w, height) / 540);
-  const high = 350 - 292 * clamp(detail, 0, 1);
+  detail = Number.isFinite(detail) ? clamp(detail, 0, 1) : 0.5;
+  const high = 350 - 292 * detail;
   const low = high * 0.42;
-  for (let i = w; i < power.length - w; i++) {
-    const n = Math.abs(normal[i]), v = power[i];
-    if (v >= low && v > power[i - n] && v >= power[i + n]) peak[i] = 1;
+  const shift = new Float32Array(power.length);
+  for (let i = w + 1; i < power.length - w - 1; i++) {
+    const v = power[i];
+    if (v < low) continue;
+    const n = Math.abs(normal[i]);
+    const a = power[i - n], b = power[i + n];
+    if (v <= a || v < b) continue;
+    shift[i] = (b - a) / (2 * (2 * v - a - b));
+    peak[i] = 1;
+  }
+  const ridge = new Uint8Array(power.length);
+  for (let i = w + 1; i < peak.length - w; i++) {
+    if (!peak[i]) continue;
+    const step = normal[i];
+    for (let k = 1; k <= 4; k++) {
+      const j = i - k * step;
+      if (Math.abs(step) === 1 && Math.abs(j % w - i % w) !== k) break;
+      if (!peak[j]) continue;
+      const width = k + Math.sign(step) * (shift[i] - shift[j]);
+      if (width > 3.27 * Math.sqrt(1 + square(slope[i]))) break;
+      if (k > 1 && normal[j] === -step && power[j] > high * 0.7 && power[i] > high * 0.7) {
+        peak[i] = peak[j] = 0;
+        const mid = i - Math.floor(k / 2) * step;
+        ridge[mid] = 1;
+        normal[mid] = step;
+        slope[mid] = 0;
+        shift[mid] = 0.5 * (shift[i] + shift[j] - (k % 2) * Math.sign(step));
+      }
+      break;
+    }
+  }
+  for (let i = w; i < peak.length - w; i++) if (ridge[i]) {
+    peak[i] = 1;
+    power[i] = 850;
   }
   const steps = [-1, 1, -w, w, -w - 1, -w + 1, w - 1, w + 1];
   function walk(i) {
@@ -90,10 +124,22 @@ export function traceImage({ width, height, data }, { detail = 0.5, simplify } =
           next = j;
         }
       }
+      if (!next && incoming) {
+        const gap = i + incoming;
+        for (const step of steps) {
+          const j = gap + step;
+          if (!peak[j]) continue;
+          const x = j % w - i % w, y = Math.round((j - i) / w);
+          const dx = i % w - (i - incoming) % w, dy = Math.round(incoming / w);
+          if (Math.abs(x) > 2 || x * dx + y * dy < 2 || Math.abs(x * dy - y * dx) > 1) continue;
+          next = j;
+          break;
+        }
+      }
       if (!next) break;
       peak[next] = 0;
       line.push(next);
-      incoming = next - i;
+      incoming = Math.sign(next % w - i % w) + Math.sign(Math.round((next - i) / w)) * w;
       i = next;
     }
     return line;
@@ -102,17 +148,133 @@ export function traceImage({ width, height, data }, { detail = 0.5, simplify } =
   for (let i = w; i < peak.length - w; i++) {
     if (!peak[i] || power[i] < high) continue;
     peak[i] = 0;
-    const ids = walk(i).reverse();
-    ids.push(i, ...walk(i));
+    const ids = walk(i).reverse().concat(i, walk(i));
     if (ids.length < Math.max(4, scale * (7 - detail * 4))) continue;
     const points = ids.map((j) => {
-      const n = Math.abs(normal[j]), l = power[j - n], r = power[j + n];
-      const delta = (r - l) / (2 * (2 * power[j] - l - r));
-      return [j % w + 0.5 + (n === w ? 0 : n === w - 1 ? -delta : delta),
-        Math.floor(j / w) + 0.5 + (n === 1 ? 0 : delta),
+      const horizontal = Math.abs(normal[j]) === 1;
+      return [j % w + 0.5 + (horizontal ? 1 : slope[j]) * shift[j],
+        Math.floor(j / w) + 0.5 + (horizontal ? slope[j] : 1) * shift[j],
         scale * (0.44 + Math.min(power[j] / 550, 1.25))];
     });
-    paths.push(simplifyPath(points, simplify ?? 0.75 * scale));
+    const a = points[0], b = points.at(-1);
+    if (ids.length > 7 && Math.hypot(a[0] - b[0], a[1] - b[1]) < 2.6) points.push(a);
+    const path = simplifyPath(points, simplify ?? 0.75 * scale);
+    if (path.length > 3 || path[0] !== path.at(-1)) paths.push(path);
   }
   return { width, height, paths };
+}
+
+function samples(path, length, budget, weight, closed) {
+  const visible = Math.min(length, budget);
+  const taper = closed && visible === length ? 0 : Math.min(visible / 3, 6 * weight);
+  const out = [];
+  function point(x, y, force, at) {
+    const fade = taper ? clamp(Math.min(at, visible - at) / taper, 0, 1) : 1;
+    out.push([x, y, force * 0.5 * weight * Math.sqrt(fade)]);
+  }
+  let at = 0;
+  point(...path[0], 0);
+  for (let i = 1; i < path.length && at < visible; i++) {
+    const [x, y, p] = path[i - 1], [u, v, q] = path[i];
+    const len = Math.hypot(u - x, v - y);
+    if (!len) continue;
+    const add = (s) => {
+      const t = (s - at) / len;
+      point(x + t * (u - x), y + t * (v - y), p + t * (q - p), s);
+    };
+    const end = Math.min(at + len, visible);
+    if (taper > at && taper < end) add(taper);
+    if (visible - taper > at && visible - taper < end) add(visible - taper);
+    add(end);
+    at += len;
+  }
+  return out;
+}
+
+function brush(points, emit) {
+  const end = points.length - 1;
+  const closed = points[0][2] > 0;
+  const edge = (i, sign) => {
+    const [x, y, r] = points[i];
+    if (!r) return [x, y];
+    const a = points[i === 0 && closed ? end - 1 : i - 1];
+    const b = points[i === end && closed ? 1 : i + 1];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const k = sign * r / (Math.hypot(dx, dy) || 1);
+    return [x + dy * k, y - dx * k];
+  };
+  for (const side of [1, -1]) {
+    let i = side === 1 ? 0 : end;
+    let a = edge(i, side);
+    emit(side === 1 ? "M" : "L", ...a);
+    for (i += side; i >= 0 && i <= end; i += side) {
+      const b = edge(i, side);
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const r = Math.min(0.5, 2.5 / (Math.hypot(dx, dy) || 1));
+      if (i !== (side === 1 ? 1 : end - 1))
+        emit("Q", a[0], a[1], a[0] + r * dx, a[1] + r * dy);
+      if (i === 0 || i === end) emit("L", ...b);
+      else if (r < 0.5 || i === (side === 1 ? 1 : end - 1))
+        emit("L", b[0] - r * dx, b[1] - r * dy);
+      a = b;
+    }
+  }
+  emit("Z");
+}
+
+function render(trace, { progress = 1, weight = 1 }, emit) {
+  if (!(progress > 0 && weight > 0) || !Number.isFinite(weight)) return;
+  let total = 0;
+  const lengths = trace.paths.map((path) => {
+    let length = 0;
+    for (let i = 1; i < path.length; i++)
+      length += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+    total += length;
+    return length;
+  });
+  let budget = progress >= 1 ? Infinity : total * progress;
+  for (let i = 0; i < lengths.length && budget > 0; i++) {
+    const path = trace.paths[i];
+    const first = path[0], last = path.at(-1);
+    const closed = first[0] === last[0] && first[1] === last[1];
+    brush(samples(path, lengths[i], budget, weight, closed), emit);
+    budget -= lengths[i];
+  }
+}
+
+const ink = "#20162c";
+
+export function drawTrace(ctx, trace, options = {}) {
+  ctx.save();
+  ctx.fillStyle = options.color ?? ink;
+  render(trace, options, (command, x, y, u, v) => {
+    if (command === "M") {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+    } else if (command === "L") ctx.lineTo(x, y);
+    else if (command === "Q") ctx.quadraticCurveTo(x, y, u, v);
+    else {
+      ctx.closePath();
+      ctx.fill();
+    }
+  });
+  ctx.restore();
+}
+
+export function traceSvg(trace, options = {}) {
+  const { width, height } = trace;
+  const color = options.color ?? ink;
+  if (!/^[a-zA-Z0-9#(),. %/+-]+$/.test(color) || /url\s*\(/i.test(color))
+    throw TypeError("Supply a solid ink color.");
+  const round = (n) => Math.round(100 * n) / 100;
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" fill="${color}">`;
+  render(trace, options, (command, x, y, u, v) => {
+    if (command === "M") svg += '<path d="';
+    if (command === "Z") svg += 'Z"/>';
+    else {
+      svg += command + round(x) + " " + round(y);
+      if (command === "Q") svg += " " + round(u) + " " + round(v);
+    }
+  });
+  return svg + "</svg>";
 }
