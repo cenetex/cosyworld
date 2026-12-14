@@ -23,7 +23,7 @@ GAME = HERE.parents[1] / "card-game"
 POND = GAME / "assets/black-pond"
 
 
-def compile_model(source, file, name, recipe):
+def compile_model(source, file, name, recipe, *, embellish=None):
     pattern = Pattern(source)
     body, metal = pattern.panel(0), pattern.panel(1)
     trim = Trim()
@@ -36,6 +36,9 @@ def compile_model(source, file, name, recipe):
     adorn(trim, recipe)
     tags = tailor(body, metal, trim, recipe)
     decorate(body, trim, recipe, tags)
+    # Fit cast-specific pieces before binding, packing and checking the mesh budget.
+    if embellish is not None:
+        embellish(body, metal, trim, recipe, tags)
     count = body.build(trim.parts) + metal.build()
     count += (
         pattern.access[pattern.doc["meshes"][1]["primitives"][0]["indices"]]["count"]
