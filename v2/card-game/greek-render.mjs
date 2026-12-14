@@ -1,3 +1,4 @@
+import { shareModel } from "./cast-portraits.mjs";
 import { sculpted, mountFigure } from "./black-pond/ink/stage-figures.mjs";
 import { expressionTrack } from "./live-expression.mjs";
 import { stagePalette } from "./stage-light-view.mjs";
@@ -297,6 +298,7 @@ function createCast(stage, reduced) {
         if (!request.signal.aborted) remove(figure);
         return;
       }
+      if (!special) shareModel(figure, role, data);
       slot.actor3d = drawable;
       slot.canvas.dataset.kind = kind;
       if (actor.rest) slot.canvas.dataset.rest = actor.rest;

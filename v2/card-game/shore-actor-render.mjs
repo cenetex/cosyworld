@@ -1,4 +1,5 @@
 import { amber, castPalette } from "./stage-palette.mjs";
+import { portraitCenter } from "./black-pond/ink/seated.mjs";
 import { actorHeight, placement, playable } from "./shore-route.mjs";
 import { expressionTrack } from "./live-expression.mjs";
 import { shoreRig } from "./shore-rig.mjs";
@@ -366,7 +367,9 @@ export async function createPortrait(gl, id, bytes) {
     const settled = route ? 1 - Math.max(strength, Math.abs(glance)) : 0;
     const pitch = playable(id) && !roll ? 11 : id === "moth" ? 5 : 2;
     const look = id === "moth" ? 19 : playable(id) && turn < 0 ? -10 : 0;
-    const face = !reduced && !resting && !combat && !route?.walking &&
+    const face = framing === "portrait" && !resting
+      ? { weights: [.04, .04, .79, .04, .16, .18, turn > 0 ? -.22 : .22, .15, .15] }
+      : !reduced && !resting && !combat && !route?.walking &&
       !route?.reach && !route?.trading && !transfer && !prior && !aim
       ? expressionAt(time, expression, facing) : null;
     const acting =
@@ -420,13 +423,19 @@ export async function createPortrait(gl, id, bytes) {
     const c = Math.cos(turn),
       s = Math.sin(turn);
     const ratio = route ? 1 : gl.drawingBufferWidth / gl.drawingBufferHeight;
-    const soles = route ? 0.88 : resting ? 0.94 : 0.908;
-    const scale = Math.min((route ? 0.815 : framing) / height, 0.81 * ratio);
+    const bust = !route && framing === "portrait";
+    let center = 0.5, soles = route ? 0.88 : resting ? 0.94 : 0.908;
+    const scale = bust ? (resting ? 1.44 : 2.02) : Math.min((route ? 0.815 : framing) / height, 0.81 * ratio);
     const left = model.soles[0](),
       right = model.soles[1]();
     const ground = resting ? 0 : Math.min(left[1], right[1]);
     for (let k = 13; k < model.skin.length; k += 16) model.skin[k] -= ground;
     grip[13] -= ground;
+    if (bust) {
+      const [hx, hy, hz] = portraitCenter(model.skin);
+      center -= (c * hx + s * hz) * scale / ratio;
+      soles = (resting ? .31 : .374) + (hy + rayY * (c * hz - s * hx)) * scale;
+    }
     function contact(location, [x, y, z]) {
       if (!roll) z *= 1 + 0.26 * strength;
       gl.uniform3f(location, c * x + s * z, y - ground, c * z - s * x);
@@ -475,7 +484,7 @@ export async function createPortrait(gl, id, bytes) {
       gl.uniform1f(u.dusk, palette.dusk);
       gl.uniform1f(u.stride, roll ? 0 : strength);
       gl.uniform3f(u.ray, rayX, rayY, rayZ);
-      gl.uniform4f(u.view, scale, ratio, 0.5, soles);
+      gl.uniform4f(u.view, scale, ratio, center, soles);
       gl.uniform4f(u.edgeLight, ...accent, Number(!!selected));
       gl.uniform1f(u.keyLight, light);
       gl.uniform3f(u.wick, wx, wy, wz);
@@ -510,7 +519,7 @@ export async function createPortrait(gl, id, bytes) {
         lantern.draw(u.part);
       }
       if (!route) {
-        closeup.finish(1, .94);
+        closeup.finish(1, bust ? .76 : .94);
         render.strokes();
       }
     }

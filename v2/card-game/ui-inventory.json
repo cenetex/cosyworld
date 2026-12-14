@@ -379,6 +379,7 @@
     "v2/card-game/weather-view.mjs": 2,
     "v2/card-game/wilderness-spread-view.mjs": 6,
     "v2/card-game/card-descriptor.mjs": 8,
+    "v2/card-game/cast-portraits.mjs": 3,
     "v2/card-game/character-sheet.mjs": 70,
     "v2/card-game/lobby.mjs": 33,
     "v2/card-game/quest-card.mjs": 1

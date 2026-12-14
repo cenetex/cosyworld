@@ -28,6 +28,7 @@
     "#card-actions { display: flex; gap: 8px; overflow-x: auto; padding: 3px 1px; scrollbar-width: thin }",
     "#card-actions:empty { padding: 0 }",
     "#hand .card.avatar .art img { height: min(74% / var(--figure-height,1),(90cqi - var(--art-inset,0px)) / var(--silhouette-width,1) / var(--figure-ratio,1)); left: 50%; top: 55%; translate: calc(-100% * var(--figure-center-x,0.5)) calc(-100% * var(--figure-center-y,0.5)) }",
+    "#hand .card.avatar:has(.art[data-portrait-missing]) .name { opacity: 1 }",
     "#hand .card.item:not(.fate-card) .art img { height: 74%; top: 18% }",
     "#hand .card:is(.avatar,.item):not(.fate-card) .art { right: var(--art-inset,0px) }",
     "#hand .place-edge.locked-edge { border: 2px solid #b85b46 }",

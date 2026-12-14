@@ -1,3 +1,4 @@
+import { castPortraits } from "./cast-portraits.mjs";
 import coreLocations from "./assets/staging/core.json" with { type: "json" };
 import greekLocations from "./assets/staging/greek.json" with { type: "json" };
 import worldLocations from "./assets/staging/worlds.json" with { type: "json" };
@@ -582,6 +583,9 @@ export function createStageView({
       cardIsCovered(id) || cardIsCovered(currentActor(world)) || trailDarkness >= 1 ||
       stage.matches('[data-combat="true"], [data-sleep]') ||
       roles.some(a => cardIsCovered(a.id) || a.pose === "sleep" || drawnPortrait(a.id, false)), night);
+    const obscured = blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
+      trailDarkness >= 1 || stage.dataset.combat === "true";
+    castPortraits(models, rite || reviewing || obscured, id);
     showGreekCast(rite ? [] : models.filter(({ actor }) => !shore.owns(actor.id)), {
       locationId: scene.locationId, pack,
       landscape: region && !rite ? {
@@ -596,8 +600,7 @@ export function createStageView({
         mirror: !cardIsCovered("attic"),
         lit: lamp,
       } : null,
-      obscured: blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
-        trailDarkness >= 1 || stage.dataset.combat === "true",
+      obscured,
       reviewing: paintedReview,
     });
     // A reveal off stage (a place card, someone elsewhere) fades nothing later.
