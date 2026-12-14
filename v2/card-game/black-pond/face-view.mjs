@@ -1,3 +1,5 @@
+import { panelEnds } from "./paint.mjs";
+
 const right = [0.85208807, 0.03199454, -0.52241964];
 const up = [-0.09994666, 0.98970905, -0.10240441];
 const forward = [0.51376706, 0.13947167, 0.84651702];
@@ -6,11 +8,21 @@ function dot(axis, x, y, z) {
   return axis[0] * x + axis[1] * y + axis[2] * z;
 }
 
-export function portraitView(skin, turn, [rx, ry, inverseDepth] = [0, -0.058, 0]) {
-  const sin = Math.sin(turn), cos = Math.cos(turn);
+export function portraitView(
+  skin,
+  turn,
+  [rx, ry, inverseDepth] = [0, -0.058, 0],
+) {
+  const sin = Math.sin(turn),
+    cos = Math.cos(turn);
   const head = (k) => {
     const i = 7 * 16 + k;
-    return skin[i + 12] - .0790465 * skin[i] + 1.6398259 * skin[i + 4] + .0022925 * skin[i + 8];
+    return (
+      skin[i + 12] -
+      0.0790465 * skin[i] +
+      1.6398259 * skin[i + 4] +
+      0.0022925 * skin[i + 8]
+    );
   };
   const x = -sin - rx * cos - inverseDepth * head(0),
     y = -ry - inverseDepth * head(1),
@@ -37,7 +49,7 @@ function bell(u) {
   return v * v;
 }
 
-export const portraitEnd = 4491;
+export const portraitEnd = panelEnds.lids;
 
 function lipCurve(position) {
   const seam = 3 * 2504;
@@ -69,7 +81,12 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
   const occlude = visible * smooth(0.88, 1.17, angle);
   const low = visible * Math.max(-1, Math.min(1, -pitch / 0.48));
   const [width, height, jawWidth = 1, , tilt = 0] = face;
-  const jawTaper = 0.12 + 0.07 * smooth(0.84, 1, jawWidth);
+  // Let the fitted jaw survive the turn. Keep the under-chin taper local
+  // so broad faces have a flatter chin and stronger mandibular angles.
+  const square = smooth(0.87, 1.17, jawWidth);
+  const jawTaper = 0.225 - 0.06 * square;
+  const cheekDepth = 0.16 + 0.18 * smooth(1.16, 0.89, height);
+  const eyeLift = 0.17 + 0.06 * smooth(-0.18, 0.2, tilt);
 
   const { bend, scale } = lipCurve(position);
 
@@ -78,53 +95,67 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
       y = b / height;
     const radius = Math.abs(x);
     const front = smooth(2, 5.6, c);
-    const cheek = bell((x - 4.1) / 4) * bell((y + 2.9) / 3.9);
-    const chin = bell((y + 9.6) / 4.6);
-    const jaw = smooth(-4.7, -9.9, y);
-    const taper = smooth(0.55, 4.9, radius);
-    const center = bell(x / 4.8);
-    const mouth = center * bell((y + 5.55) / 2.05);
-    const corner = x * smooth(-1, 1, x) * bell(x / 6) * bell((y + 5.55) / 2.85);
-    const lip = bell((y + 5.55) / 2.15) * bell(x / 5.6);
-    const smileArc = 0.14 * smooth(0.07, 1.86, radius);
-    const lipX = Math.abs(a) * scale;
-    const round = bend * (0.87 - lipX) * bell(lipX / 3.35);
-    const nose = bell(x / 1.95) * bell((y + 2.55) / 2.7);
-    const dip = center * bell((y + 6.95) / 1.1);
-    const eye = bell((y - 0.25) / 3.35);
-    const socket = eye * smooth(0.22, 1.45, radius) * smooth(7.6, 5.8, radius);
-    const wing = smooth(5.15, 6.3, radius);
-    const near = smooth(0.4, 2, x) * eye;
-    const far = smooth(-0.3, -2.4, x) * eye;
-    const opening = socket * (visible * 0.12 + turn * 0.07 * smooth(0, 1.8, x));
-    const arch = bell((radius - 3) / 2.35);
-    out[0] =
-      a +
-      front *
-        (opening * Math.sign(a) * (radius - 3.45 + 0.87 * wing) +
-          side * turn * (0.85 * mouth + 0.22 * cheek) -
-          a * (jawTaper * visible + 0.04 * turn) * chin);
-    out[1] =
-      b +
-      front *
-        (opening *
-          (y + 1.08 * arch + 1.57 * wing - 1.3 * tilt * (radius - 3.1)) +
-          visible *
-            (lip * (0.04 + round - smileArc - 0.13 * (y + 5.5)) +
-              jaw * (0.73 * taper - 0.15)) +
-          turn * (0.21 * mouth + 0.14 * cheek) +
-          low * (0.31 * mouth - 0.19 * nose - 0.22 * chin));
-    out[2] =
-      c +
-      front *
-        (turn *
-          (0.28 * cheek +
-            0.14 * nose -
-            0.12 * dip -
-            0.59 * corner -
-            0.06 * mouth) +
-          profile * (0.31 * (5.25 - x) * near + 0.2 * jaw - 0.07 * chin) -
-          0.76 * occlude * far);
+    // Work in centimetres. Overlap the compact fields at the cheeks, but
+    // avoid evaluating the entire mouth for every eye, lash and brow.
+    const cheek = bell((radius - 4.1) / 4) * bell((y + 2.9) / 3.9);
+    const nearCheek = x > 0 ? cheek : 0;
+    let dx = side * turn * 0.22 * nearCheek;
+    let dy = turn * 0.14 * nearCheek;
+    let dz = visible * cheekDepth * cheek + turn * 0.28 * nearCheek;
+    if (y > -3.1) {
+      const eye = bell((y - 0.25) / 3.35);
+      const socket =
+        eye * smooth(0.22, 1.45, radius) * smooth(7.6, 5.8, radius);
+      const wing = smooth(5.15, 6.3, radius);
+      const near = smooth(0.4, 2, x) * eye;
+      const far = smooth(-0.3, -2.4, x) * eye;
+      const opening =
+        socket * (visible * 0.12 + turn * 0.07 * smooth(0, 1.8, x));
+      const arch = bell((radius - 3) / 2.35);
+      dx += opening * Math.sign(a) * (radius - 3.45 + 0.87 * wing);
+      dy +=
+        opening * (1.08 * arch + 1.57 * wing - 0.58 * tilt * (radius - 3.1)) +
+        (opening + (eyeLift - 0.12) * socket * visible) * y;
+      dz +=
+        profile * 0.31 * (5.25 - x) * near -
+        0.76 * occlude * far -
+        visible * socket * (0.18 + 0.12 * arch);
+    }
+    if (radius < 1.95) {
+      const nose = bell(x / 1.95) * bell((y + 2.55) / 2.7);
+      dz += (0.14 * turn + 0.15 * visible) * nose;
+      dy -= 0.19 * low * nose;
+    }
+    if (y < -2.7) {
+      const chin = bell((y + 9.6) / 4.6);
+      const jaw = smooth(-4.7, -9.9, y);
+      const taper = smooth(0.55, 4.9, radius);
+      const center = bell(x / 4.8);
+      const mouth = center * bell((y + 5.55) / 2.05);
+      const corner =
+        x * smooth(-1, 1, x) * bell(x / 6) * bell((y + 5.55) / 2.85);
+      const lip = bell((y + 5.55) / 2.15) * bell(x / 5.6);
+      const smileArc = 0.14 * smooth(0.07, 1.86, radius);
+      const lipX = Math.abs(a) * scale;
+      const round = bend * (0.87 - lipX) * bell(lipX / 3.35);
+      const dip = center * bell((y + 6.95) / 1.1);
+      dx +=
+        side * turn * 0.85 * mouth -
+        a * (jawTaper * visible + 0.04 * turn) * chin;
+      dy +=
+        visible *
+          (lip * (0.04 + round - smileArc - 0.13 * (y + 5.5)) +
+            jaw * ((0.66 - 0.42 * square) * taper + 0.05 + 0.18 * square)) +
+        turn * 0.21 * mouth +
+        low * (0.31 * mouth - 0.22 * chin);
+      dz +=
+        turn * (-0.12 * dip - 0.59 * corner - 0.06 * mouth) +
+        profile * (0.2 * jaw - 0.07 * chin) +
+        visible * (0.14 * lip - 0.15 * dip + 0.18 * jaw);
+    }
+    out[0] = a + front * dx;
+    out[1] = b + front * dy;
+    out[2] = c + front * dz;
   }
 
   const p = [0, 0, 0],
@@ -141,6 +172,13 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
     const x = dot(right, a, b, c);
     warp(x, y, z, p);
     if (p[0] === x && p[1] === y && p[2] === z) continue;
+    for (let k = 0; k < 3; k++)
+      position[i + k] +=
+        (right[k] * (p[0] - x) + up[k] * (p[1] - y) + forward[k] * (p[2] - z)) *
+        0.01;
+    // The eye paint uses local ink coordinates, independent of
+    // surface lighting. Keep the animated normals on those decal panels.
+    if (i >= 3 * panelEnds.lips && i < 3 * panelEnds.eyes) continue;
     const nx = normal[i],
       ny = normal[i + 1],
       nz = normal[i + 2];
@@ -158,9 +196,6 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
       v,
     );
     for (let k = 0; k < 3; k++) {
-      position[i + k] +=
-        (right[k] * (p[0] - x) + up[k] * (p[1] - y) + forward[k] * (p[2] - z)) *
-        0.01;
       u[k] -= p[k];
       v[k] -= p[k];
     }
