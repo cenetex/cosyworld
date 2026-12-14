@@ -10,6 +10,8 @@
 //   lane      a port a ship cannot yet sail to
 //   crossing  a pack crossing with `sealed` (a home's door in a shared world)
 //   hub       a `reflectionRoutes` entry with `sealed` (the Black pond)
+//   dawn      the Oil flask, shut beside a Lamp kept at a sanctuary overnight
+//             until dawn brings it (lamp-refuel.mjs)
 // `boxesAt` lists the room's boxes, `boxOpen` reports access, and `boxWant`
 // describes the lock. Multiple entrances share the locked card's box id.
 //
@@ -59,6 +61,7 @@ import { riverVoyages } from "./aether.mjs";
 import { visibleExits } from "./geography.mjs";
 import { sensesFor } from "./senses.mjs";
 import { packBoxes } from "./pack-hooks.mjs";
+import { dawnFlaskBox } from "../lamp-refuel.mjs";
 
 export const BOX_KINDS = [
   "way",
@@ -69,6 +72,7 @@ export const BOX_KINDS = [
   "hub",
   "ship",
   "guarded",
+  "dawn",
 ];
 
 // --- Definitions: what can be a box ----------------------------------------
@@ -190,6 +194,7 @@ export const boxDefs = (s) => [
   ...hubDefs(),
   ...shipDefs(),
   ...(s ? packBoxes(s) : []),
+  ...(s && dawnFlaskBox(s) ? [dawnFlaskBox(s)] : []),
 ];
 const defOf = (s, box) =>
   boxDefs(s).find(
@@ -308,6 +313,8 @@ export function boxOpen(s, box, actor = currentActor(s)) {
     case "ship":
     case "guarded":
       return boxMet(s, def, actor);
+    case "dawn":
+      return false;
     default:
       return true;
   }
@@ -598,6 +605,10 @@ export function boxesAt(s, place, actor = currentActor(s)) {
         break;
       case "guarded":
         if (!def.for || def.for === actor) add(def, boxMet(s, def, actor));
+        break;
+      // Only dawn opens it: it says nothing more than that it is locked.
+      case "dawn":
+        add(def, false);
         break;
     }
   }

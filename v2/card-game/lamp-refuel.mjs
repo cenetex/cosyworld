@@ -67,17 +67,32 @@ const keptOvernight = (s, previousTurn, place) =>
   (sanctuaries.includes(place) || sanctuaryFound(s, place)) &&
   itemPlace(previousTurn, "lamp") === place;
 
+// Where the Oil flask comes at dawn: beside a Lamp that the night (`previousTurn`)
+// kept at a sanctuary, or that someone rested beside. Null when it does not come.
+export function dawnFlaskPlace(s, previousTurn = s) {
+  if (!forest.things.oil?.besideRestingLampAtDawn ||
+      !entityActive(s, "lamp") || !entityEnabled(s, "oil")) return null;
+  const place = itemPlace(s, "lamp");
+  if (s.items.oil.holder === place || rootHolder(s, "oil") === rootHolder(s, "lamp") ||
+      !entityActive(s, place) ||
+      !(keptOvernight(s, previousTurn, place) || restedBy(s, previousTurn, place))) return null;
+  return place;
+}
+
+// While the night keeps the Lamp there, the flask waits beside it in a locked
+// box that opens at dawn.
+export function dawnFlaskBox(s) {
+  const place = isNight(s) && dawnFlaskPlace(s);
+  return place && itemPlace(s, "oil") !== place ? { kind: "dawn", at: place, id: "oil" } : null;
+}
+
 export function settleCarriedFuel(s, addLog, previousTurn = null) {
   settleLamp(s);
   refuelCarried(s, addLog);
   settleLamp(s);
-  if (!previousTurn || !isNight(previousTurn) || isNight(s) ||
-      !forest.things.oil?.besideRestingLampAtDawn ||
-      !entityActive(s, "lamp") || !entityEnabled(s, "oil")) return;
-  const place = itemPlace(s, "lamp");
-  if (s.items.oil.holder === place || rootHolder(s, "oil") === rootHolder(s, "lamp") ||
-      !entityActive(s, place) ||
-      !(keptOvernight(s, previousTurn, place) || restedBy(s, previousTurn, place))) return;
+  if (!previousTurn || !isNight(previousTurn) || isNight(s)) return;
+  const place = dawnFlaskPlace(s, previousTurn);
+  if (!place) return;
   s.items.oil.holder = place;
   const text = "At dawn, the Oil flask appears beside the Lamp.";
   s.items.oil.history = [...s.items.oil.history, `Turn ${s.turn}: ${text}`].slice(-12);

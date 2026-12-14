@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { availableCards } from "../v2/card-game/cards.mjs";
+import { availableCards, sealedReason } from "../v2/card-game/cards.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/level-tiers.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { giveUpForGood } from "../v2/card-game/world/for-good.mjs";
-import { createWorld, decodeSave, encodeSave, holdChoice, validateWorld } from "../v2/card-game/world.mjs";
+import { createWorld, decodeSave, encodeSave, holdChoice, shutBoxesAt, validateWorld } from "../v2/card-game/world.mjs";
 import { act, legal, reload } from "./helpers/play.mjs";
 
 const dawn = DAYLIGHT_TURNS * 2;
@@ -72,6 +72,18 @@ describe("the Oil flask at dawn", () => {
     const lying = act(left, plainWait);
     expect(lying.items.oil.holder).toBe(sanctuary);
     expect(arrivals(lying)).toMatchObject([{ locationId: sanctuary }]);
+  });
+
+  it("keeps the flask in a plain locked box beside a Lamp at a sanctuary until dawn", () => {
+    const night = beforeDawn("vale", 0, sanctuary);
+    expect(shutBoxesAt(night, sanctuary, "vale").find(box => box.id === "oil")).toMatchObject({ kind: "dawn", open: false });
+    expect(availableCards(night)).toContain("oil");
+    expect(sealedReason(night, "oil")).toBe("A locked box.");
+    expect(shutBoxesAt(beforeDawn(), place, "vale").some(box => box.id === "oil")).toBe(false);
+    const day = act(night, plainWait);
+    expect(day.items.oil.holder).toBe(sanctuary);
+    expect(shutBoxesAt(day, sanctuary, "vale").some(box => box.id === "oil")).toBe(false);
+    expect(sealedReason(day, "oil")).toBe(null);
   });
 
   it("leaves the flask at home after a night away from any sanctuary", () => {
