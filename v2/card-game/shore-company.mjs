@@ -261,7 +261,6 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     p.x += ((actor.slot % 4) + 0.48 * row) * (1.29 - 0.43 * close);
     p.z -= 0.16 * (actor.slot > 1) + 0.95 * row;
     if (site.id === "greek-harbor") {
-      // Keep the front row clear of the fixed lantern, even on a narrow screen.
       if (actor.slot === 1) p.x += .23 * close;
       if (actor.slot === 4) {
         p.x -= .64 - .49 * close;

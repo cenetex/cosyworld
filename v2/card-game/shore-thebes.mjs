@@ -121,7 +121,6 @@ export function buildThebes(kit, state) {
       beam(m.clay, handle, [x + s * h * 0.27, y + h * 0.53, z], h * 0.05);
     }
   }
-  // Position the wick, glass and shadows around a single world-space source.
   function quayLantern([x, y, z]) {
     const at = (dx, dy, dz = 0) => [x + dx, y + dy, z + dz];
     const ring = (material, dy, h, r, top = r, light = 1) =>

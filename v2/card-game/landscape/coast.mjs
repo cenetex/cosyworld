@@ -22,8 +22,6 @@ export function promontory(seed) {
   return { field, layer };
 }
 
-// A warm bounce on the slabs nearest the lantern. Refine only those slabs,
-// leaving gaps, shadows and light from the moving cast in the surface pass.
 function lanternPool(kit, slab, a, b, z, end, lamp, sheen) {
   const bounce = ([x, , depth]) => {
     const dx = (x - lamp[0] - .49) / 1.19;

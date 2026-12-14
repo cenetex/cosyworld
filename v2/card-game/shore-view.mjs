@@ -49,6 +49,13 @@ export function shoreResolution(weak) {
   };
 }
 
+export function shoreDensity(width, height, ratio, scale, supersample) {
+  const boost = supersample ? 2 * scale - 1 : 0;
+  const pixels = 1250000 + 1950000 * boost;
+  const target = Math.max(ratio, 1.43 * boost);
+  return scale * Math.min(target, 1.5, Math.sqrt(pixels / (width * height)));
+}
+
 function initialChoice() {
   const mode = new URLSearchParams(location.search).get("shore");
   if (mode === "3d" || mode === "painted") return mode === "3d";
@@ -362,12 +369,8 @@ export function createShoreView({
     const rect = stage.getBoundingClientRect();
     const { width, height } = rect;
     if (!width || !height) return;
-    // Resolve fine linework above CSS resolution while the harbor is keeping
-    // pace. Release the extra samples with the existing adaptive quality steps.
-    const boost = !weak && state.id === "greek-harbor" ? 2 * scale - 1 : 0;
-    const pixels = 1250000 + 1950000 * boost;
-    const ratio = Math.max(devicePixelRatio, 1.43 * boost);
-    const density = scale * Math.min(ratio, 1.5, Math.sqrt(pixels / (width * height)));
+    const density = shoreDensity(width, height, devicePixelRatio, scale,
+      !weak && state.id === "greek-harbor");
     const w = Math.round(width * density),
       h = Math.round(height * density);
     if (canvas.width !== w || canvas.height !== h) {

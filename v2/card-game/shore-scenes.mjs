@@ -192,9 +192,6 @@ const coast = {
   },
 };
 
-// The GPU has eight light slots. On the approach to the harbour the far
-// palace is behind the headland, so use its slot for the mooring lantern.
-// Keep this out of the terrain key so moving light never rebuilds the coast.
 export function sceneLights(style, camera, time) {
   const { lights, quayLamp } = style;
   if (!quayLamp || !style.night || camera[2] < -5) return lights;

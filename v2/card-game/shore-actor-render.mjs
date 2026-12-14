@@ -104,8 +104,6 @@ vec3 spill(vec4 location,vec3 N,vec3 albedo,float rim){
   return amber*location.w*(albedo*(.12+.61*smoothstep(-.24,1.,face))+
            rim*.14*smoothstep(-.52,.4,face))/(.54+d2);
 }
-// Keep the portrait details, but lay the larger forms into a continuous
-// indigo wash. The paper coordinates follow the joints rather than the lens.
 vec3 quayPaint(vec3 c,vec3 dye,vec3 N,float rim){
   if(panel==2 || panel==3) return c;
   vec2 grain=dryBrush();
