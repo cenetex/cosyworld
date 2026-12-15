@@ -243,6 +243,10 @@ function* corridors() {
   }
 }
 
+const sharedPlazas = new Set([
+  "greek-festival", "greek-attic-farm", "greek-road-athens-eleusis", "greek-ajax-landing",
+  "greek-aether", "greek-aether-reeds", "greek-trojan-camp", "greek-colonus", "greek-troezen",
+]);
 const districtKey = site => site.region.streamed ? site.id : site.region.id;
 const floors = new WeakMap();
 
@@ -489,15 +493,16 @@ export function countryside(joins, origin, seed, approaches = []) {
     kit.phase?.(0);
   }
   function clearance(site) {
-    const shared = site.id === "greek-road-athens-piraeus" || site.id === "solar-practice-court";
-    const mask = shared ? clear : atlas.districts.get(districtKey(site));
-    const greek = site.region.streamed && site.id.startsWith("greek-");
-    if (!mask && !greek) return;
+    const globalMask = site.id === "greek-road-athens-piraeus" || site.id === "solar-practice-court";
+    const mask = globalMask ? clear : atlas.districts.get(districtKey(site));
+    const shared = sharedPlazas.has(site.id);
+    if (!mask && !shared) return;
     const [x, y, z] = worldOrigin(site).map((v, i) => v - origin[i]);
     const floor = !site.region.streamed && floorAt(site.region);
     return (l, r, low, high, b, f) => {
-      if (greek && high > y + .66 && (blocked(l, r, low, high, b, f, clear) ||
-          blocked(l, r, low, high, b, f, atlas.cliffs))) return true;
+      const outskirts = site.region.streamed && site.id.startsWith("greek-") && (l > x + 3 || r < x - 3 || b > z - 2.5);
+      if ((shared || outskirts) && high > y + .66 &&
+          (blocked(l, r, low, high, b, f, clear) || blocked(l, r, low, high, b, f, atlas.cliffs))) return true;
       if (!mask) return false;
       if (!floor && !site.id.startsWith("greek-") &&
           (l > x + 6 || r < x - 6 || f < z - 7 || b > z + 5))
