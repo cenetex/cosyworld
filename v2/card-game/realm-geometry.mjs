@@ -3,7 +3,8 @@ import { atticWater } from "./landscape/looking-glass.mjs";
 import { stairway } from "./landscape/stairway.mjs";
 import { buildTerrain } from "./shore-terrain.mjs";
 import { geometry, objectModel } from "./black-pond/ink/pond-world.mjs";
-import { sceneBuilder, skyFor } from "./black-pond/ink/pond-stage.mjs";
+import { distanceHaze, sceneBuilder, skyFor } from "./black-pond/ink/pond-stage.mjs";
+import { theban } from "./shore-materials.mjs";
 import { floorMarks, floorMesh, floorSupport } from "./black-pond/ink/stage-floor.mjs";
 import { project, unprojectFloor } from "./black-pond/ink/pond-camera.mjs";
 import { painter } from "./black-pond/ink/pond-paint.mjs";
@@ -126,7 +127,7 @@ function translate(data, stride, cell) {
 }
 function footpath({ box, cylinder, rock }, x, y, z, sites) {
   const greek = sites.some((s) => s.site.id.startsWith("greek-"));
-  const flagstone = greek ? ["#cba377", "#e2b887", "#d7ab7c"] : ["#85705d", "#997963", "#aa906a"];
+  const flagstone = greek ? [theban.paving.color, "#ccb08c", "#dcc09e"] : ["#85705d", "#997963", "#aa906a"];
   box(greek ? "#956a50" : "#574e3d", [x, y - 0.16, z - 1.62], [4.6, 0.29, 11.1]);
   for (let row = -5; row <= 4; row++)
     for (let n = -2; n <= 2; n++) {
@@ -346,6 +347,7 @@ export function sharedRooms(gl) {
           realm,
           scenery: !!parts.length,
           contacts,
+          haze: distanceHaze(state.id, stage.dataset),
           time,
           wick: data[31] ? data.subarray(28, 31) : visible ? floor.wick : null,
         },

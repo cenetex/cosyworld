@@ -73,15 +73,14 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
       );
     }
   }
-  for (let i=0;i<1150;i++) {
+  for (let i=0;i<1150;i+=3) {
     const z=trace(i,1)*7.4-4.42, x=(trace(i,2)-.5)*11;
     if(z<rim+.14)continue;
     const d = Math.abs(x - .79*Math.sin(z*.72));
     const len=.025+trace(i,3)*.17;
-    const c = snow ? ice[i%4] : d < 1.25 || willow ? ["#cc995d","#9c683f","#e2bc79"][i%3]
-      : alpine ? ["#925f48","#df9855","#965644"][i%3] : ["#97a347","#b5aa4a","#5a773a"][i%3];
-    triangle([x,.654,z],[x+len,.654,z+.076],[x+len*1.9,.654,z+.048], c);
-    if(i%4===0)stroke([[x,.657,z],[x+len,.657,z+.052],[x+len*1.89,.657,z+.041]], c,1.26);
+    const c = snow ? ice[i%4] : d < 1.25 || willow ? ["#b8925f","#a87e54","#c49e6c"][i%3]
+      : alpine ? ["#9a7058","#b2865e","#987058"][i%3] : ["#8c9a4f","#9da253","#7a8a48"][i%3];
+    triangle([x,.6535,z],[x+len,.6535,z+.05],[x+len*1.6,.6535,z+.03], c);
   }
   if (!hill && !river) {
     const strip = (j,s) => {

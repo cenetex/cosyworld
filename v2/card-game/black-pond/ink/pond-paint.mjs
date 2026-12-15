@@ -70,7 +70,7 @@ void main(){
  vec2 uv=axis.y>.64?world.xz:(axis.x>axis.z?world.zy:world.xy);
  uv*=preview?2.:prop?5.:1.;
  float d=1./gl_FragCoord.w;
- float sun=dot(n,normalize(vec3(.42,.81,-.38)));
+ float sun=dot(n,normalize(vec3(-.514,.731,.450)));
  float broad=texture(brushMap,uv*vec2(2.7,4.8)/256.).r;
  vec2 drag=timber?(mat==8.?uv.yx:uv):mat2(.92,-.39,.39,.92)*uv;
  drag.y+=(timber?.012:.026)*sin(drag.x*6.+drag.y*2.)+.051*broad;
@@ -85,9 +85,24 @@ void main(){
  float hatchWidth=fwidth(phase);
  if(!sharedDepth && world.y<-.003)discard;
  float daub=.52*broad+.31*grain+.17*dry;
+ float snow=mat<.5?smoothstep(.5,.62,min(col.r,min(col.g,col.b)))*smoothstep(-.02,.06,col.b-col.r):0.;
+ bool paved=realm!=0 && realm!=3 && mat<.5 && axis.y>.64 && world.y<.68;
  float key=sun+.28*(daub-.5);
  float light=.57*smoothstep(-.46,-.19,key)+.43*smoothstep(.16,.48,key);
- vec3 c=col*mix(vec3(.68,.64,.8),vec3(1.16,1.1,1.01),light);
+ vec3 c=col*mix(vec3(.74,.73,.82),vec3(1.10,1.06,1.00),light);
+ if(paved){
+   vec2 a=world.xz*vec2(1.08,1.67)+.02*(broad-.5);
+   a.x+=.5*mod(floor(a.y),2.);
+   vec2 seam=.5-abs(fract(a)-.5);
+   float edge=min(seam.x,seam.y);
+   float aa=max(fwidth(edge),.002);
+   float crack=1.-smoothstep(.0,.008+aa,edge-.004);
+   float bevel=1.-smoothstep(.0,.008+aa,abs(edge-.021));
+   vec3 stone=c*(.95+.1*rand(floor(a))+.08*(grain-.5));
+   stone+=vec3(.12,.1,.065)*bevel*(1.-crack)*light;
+   stone=mix(stone,stone*vec3(.62,.58,.6),crack);
+   c=mix(c,stone,.6*(1.-.8*snow)*(1.-smoothstep(9.,18.,d)));
+ }
  float stroke=smoothstep(.55,.73,daub)-smoothstep(.56,.78,1.-daub);
  c+=(.043+.116*col)*(.55*stroke+.36*(grain-.5)+.35*(dry-.5))*vec3(1.,.85,.67);
  if(foliage){
@@ -119,13 +134,17 @@ void main(){
  }
  if(castShadows && (mat<2.5||mat>4.5) && mat!=9.){
    float shadow=shadowAt(world,n,grain);
-   vec3 cool=vec3(.65,.694,.816);
-   float tone=shadow*(.9+.1*grain);
+   vec3 cool=vec3(.70,.72,.80);
+   float tone=shadow*(.9+.1*grain)*(1.-.68*darkness);
    float hatch=fract(phase);
    float line=1.-smoothstep(.015,.18,abs(hatch-.5));
    line=mix(line,.195,smoothstep(.22,.65,hatchWidth));
    tone+=shadow*line*.21*(1.-smoothstep(6.,12.,d));
-   c*=mix(vec3(1.),cool,tone);
+   c*=mix(vec3(1.),cool,min(1.,tone));
+ }
+ if(realm!=0 && !prop && mat<2.5 && axis.y<.4){
+   float base=(1.-smoothstep(.65,.92,world.y))*step(.65,world.y);
+   c*=1.-.2*base;
  }
  if(propCount>0 && mat!=7. && axis.y>.46){
    float occlusion=contact(world)*smoothstep(.46,.85,axis.y);
@@ -150,14 +169,14 @@ void main(){
  if(realm==3) {
    c=mix(c,vec3(.195,.136,.323),.52*mist);
  } else if(realm!=0){
-   float warm=haze>0.?smoothstep(.21,.39,sun):step(.3,sun);
-   c*=mix(vec3(.91,.9,1.04),vec3(1.076,1.01,.87),warm);
+   float warm=smoothstep(.15,.55,sun);
+   c*=mix(vec3(.95,.95,1.01),vec3(1.03,1.00,.95),warm);
    if(mat<.5 && world.y<.66){
      vec2 ground=world.xz+vec2(world.z*.54,0.);
      float patchiness=noise(ground*.78)+.39*noise(ground*3.3)+.15*broad;
      float shade=.63*(1.-smoothstep(.38,.61,patchiness));
-     shade=max(shade,.85*smoothstep(1.45,3.51,abs(ground.x)));
-     c*=mix(vec3(.96,.935,.93),vec3(.57,.58,.69),shade);
+     shade=max(shade,.5*smoothstep(1.45,3.51,abs(ground.x)));
+     c*=mix(vec3(.97,.96,.95),vec3(.84,.85,.90),shade*.45*(1.-snow));
    }
    c=mix(c,air,.82*(realm>=4?smoothstep(6.,24.,d):mist));
  } else c=mix(c,vec3(.245,.36,.51),.77*mist);

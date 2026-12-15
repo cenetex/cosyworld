@@ -227,13 +227,10 @@ export function riverWorld(g, { id, seed }) {
       block(x, 0.08, z, 1.36, 0.57, 0.74, basalt, tones[Math.floor(roll() * 3)], ink);
       stroke([[x - 0.67, 0.652, z - 0.36], [x + 0.14, 0.653, z - 0.35], [x + 0.67, 0.652, z - 0.36]], jade, 1.06);
     }
-  for (let i = 0; i < 265; i++) {
+  for (let i = 0; i < 90; i++) {
     const x = roll() * 11 - 5.5, z = roll() * 4.6 - 2.18;
     const w = 0.035 + roll() * 0.32;
-    const c = i % 4 ? (far ? "#899eac" : "#34364f") : jade;
-    triangle([x, 0.6505, z], [x + w * 0.31, 0.6505, z - 0.054], [x + w, 0.6505, z + 0.031], c);
-    if (i % 5 === 0)
-      stroke([[x, 0.6505, z], [x + w * 0.22, 0.6508, z + 0.015], [x + w, 0.6505, z + 0.032]], jade, 1.29);
+    triangle([x, 0.6505, z], [x + w * 0.31, 0.6505, z - 0.036], [x + w, 0.6505, z + 0.02], tones[i % 3]);
   }
   if (landing || far) {
     crossing(art, far);

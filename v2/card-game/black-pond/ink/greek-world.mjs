@@ -4,7 +4,7 @@ import { atelier } from "./aegean-art.mjs";
 import { aegeanLandmarks, parapet, townWindow } from "./aegean-landmarks.mjs";
 import { academyWorld } from "./academy-world.mjs";
 
-const marble = ["#e1ae88", "#edc391", "#e9bd9a", "#db9d75", "#edbb8b"];
+const marble = ["#d8c2a4", "#dfcba9", "#d3b99a", "#cbb192", "#e3cfb1"];
 const clay = ["#a94f37", "#c36a49", "#ae5240", "#82403e"];
 const rock = ["#756179", "#936a61", "#bf9277", "#d59f70", "#55485f"];
 const red = "#a23537",
@@ -215,7 +215,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
       if (moored) sail(0.95, 0.37, -4.61, 1.69, false);
     }
   }
-  const path = ["#bc804d", "#c48c5d", "#c78e65", "#c88f59", "#cb9967"];
+  const path = ["#b88d63", "#c0976e", "#ae865f", "#c59c72", "#b58d68"];
   const floor = cave ? rock : brush || camp ? path : marble;
   const slab = deck ? 0.34 : rural ? 0.91 : 0.72;
   if (ledge) {
@@ -229,15 +229,24 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
     for (let i = -7; i <= 7; i++) {
       const x = (i + (j % 2) * 0.5) * (deck ? 2.12 : 1.19);
       const c = deck ? clay[j % 4] : hereafter ? "#6a5975" : floor[Math.floor(roll() * 5)];
-      block(x, 0.45, z, deck ? 2.12 : 1.19, 0.2, slab, ink, c, ink);
+      const w = deck ? 2.12 : 1.19;
+      block(x, 0.45, z, w, 0.2, slab, "#7c6258", c, "#7c6258");
       stroke(
         [
-          [x - 0.55, 0.651, z + slab * 0.49],
+          [x - w * 0.46, 0.651, z + slab * 0.49],
           [x, 0.651, z + slab * 0.49],
-          [x + 0.595, 0.651, z + slab * 0.49],
+          [x + w * 0.5, 0.651, z + slab * 0.49],
         ],
-        "#985f56",
-        0.72,
+        "#9c8068",
+        0.6,
+      );
+      stroke(
+        [
+          [x + w * 0.5, 0.651, z + slab * 0.49],
+          [x + w * 0.5, 0.651, z - slab * 0.49],
+        ],
+        "#9c8068",
+        0.5,
       );
     }
   }
@@ -463,16 +472,5 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
   } else if (!road && !cave) {
     for (let i = 0; i < 5; i++)
       vessel(side * (2.35 + roll() * 1.44), 0.65, (ledge ? -2.11 : -0.93) + roll() * 0.76, 0.36 + roll() * 0.46);
-  }
-  for (let i = 0; i < 370; i++) {
-    const x = roll() * 9 - 4.5,
-      z = 2.75 - roll() * 5.2;
-    const length = 0.008 + roll() * 0.068;
-    triangle(
-      [x, 0.654, z],
-      [x + length, 0.654, z + 0.057],
-      [x + 0.04, 0.654, z - 0.029],
-      i % 4 ? "#b77f65" : gold,
-    );
   }
 }

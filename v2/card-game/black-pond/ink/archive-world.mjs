@@ -487,11 +487,11 @@ export function archiveWorld(g, { id, seed, night, painting = "" }) {
       stone(x, 0.44, -8.35, 1.8, 2.71 + roll() * 3.12, 1.22, leaf, 2);
       if (j % 2 === 0) bed(x * 0.37, 0.61, -4.42, 9);
     }
-    for (let i = 0; i < 530; i++) {
+    for (let i = 0; i < 180; i++) {
       const x = (roll() - 0.5) * 10,
         z = 3 - roll() * 10,
         l = 0.046 + roll() * 0.175;
-      triangle([x - l, 0.666, z], [x, 0.667, z + 0.061], [x + l, 0.666, z - 0.05], i % 3 ? leaf[i % 5] : gold);
+      triangle([x - l, 0.666, z], [x, 0.666, z + 0.04], [x + l, 0.666, z - 0.03], leaf[i % 5]);
     }
     for (const d of sides) {
       for (let j = 0; j < 4; j++) {
