@@ -651,7 +651,7 @@ const files = [
   "shore-scenes.mjs",
   "landscape/bearings.mjs",
   "landscape/countryside.mjs",
-  "landscape/spiral.mjs", "landscape/folded-trails.mjs", "landscape/rain-court.mjs",
+  "landscape/spiral.mjs", "landscape/folded-trails.mjs", "landscape/waysides.mjs", "landscape/rain-court.mjs",
   "landscape/attica.mjs",
   "landscape/terraces.mjs", "landscape/stairway.mjs", "landscape/hillside.mjs",
   "landscape/looking-glass.mjs", "landscape/street-sets.mjs",
