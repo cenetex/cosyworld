@@ -402,7 +402,7 @@ function learnQuestFact(world, owner, learner, { id, text, ideaId }, entry) {
   return fact;
 }
 
-export function reserveKnowledge(world, speaker, listener, entry, topics = []) {
+export function reserveKnowledge(world, speaker, listener, entry, topics = [], allowQuest = null) {
   installKnowledge(world);
   if (speaker === listener || !world.actors[speaker] || !world.actors[listener])
     return null;
@@ -418,7 +418,7 @@ export function reserveKnowledge(world, speaker, listener, entry, topics = []) {
   const fresh = (fact) =>
     (fact.source.kind !== "topic" || topics.some((t) => t.id === fact.id)) &&
     (fact.source.kind !== "quest" ||
-      (fact.source.actorId !== listener && protectedFact(fact, world))) &&
+      (fact.source.actorId !== listener && protectedFact(fact, world) && (!allowQuest || allowQuest(fact)))) &&
     !knowsFact(world, listener, fact.id) &&
     (known[fact.id]?.kind === "witnessed" ||
       known[fact.id]?.learnedTurn < world.turn);
@@ -449,6 +449,14 @@ export function reserveKnowledge(world, speaker, listener, entry, topics = []) {
   );
   if (prior) return prior;
   return reserve(world, fact, speaker, listener, entry, selected?.commitChoice);
+}
+
+export function reserveQuest(world, id, speaker, listener, entry) {
+  const fact = world.knowledge?.facts?.[id];
+  if (fact?.source.kind !== "quest" || !protectedFact(fact, world) || fact.source.actorId === listener ||
+      !knowsFact(world, speaker, id) || knowsFact(world, listener, id) ||
+      world.actors[speaker].place !== world.actors[listener].place) return null;
+  return reserve(world, fact, speaker, listener, entry);
 }
 
 function reserve(world, fact, speaker, listener, entry, commitChoice = false) {
@@ -841,7 +849,11 @@ export function validKnowledge(
         !fields(m, [
           ...(m?.kind === "read" ? READ_KEYS : MEMORY_KEYS),
           ...(m?.status === undefined ? [] : ["status"]),
+          ...(m?.quote === undefined ? [] : ["quote"]),
         ]) ||
+        (m.quote !== undefined && (fact.source.kind !== "quest" ||
+          !fields(m.quote, ["item", "since"]) || !safeId(m.quote.item) ||
+          !owns(world.items, m.quote.item) || !whole(m.quote.since, world.turn))) ||
         (m.status !== undefined && (!settles[id] || m.status !== settles[id])) ||
         !["witnessed", "heard", "read"].includes(m.kind) ||
         !whole(m.eventSeq, world.eventSeq) ||

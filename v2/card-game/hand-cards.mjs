@@ -745,6 +745,7 @@ export function createHandCards({
     el.dataset.questEntry = quest.unheard ? `locked:${quest.offer}` : `${quest.offer ? "offer:" : ""}${questEntryKey(quest)}`;
     el.dataset.questFace = `${quest.offer ? "offer:" : ""}${questFaceKey(quest)}`;
     if (quest.face) el.dataset.face = quest.face;
+    if (quest.offer && quest.needsTrust) el.dataset.locked = "true";
     el.dataset.unrevealed = String(
       quest.unheard || covered || quest.face === "down" || questsInView.down(questFaceKey(quest)),
     );
@@ -766,7 +767,8 @@ export function createHandCards({
         alt: "",
         draggable: false,
       }),
-      ...(covered || quest.layers ? [] : questFace(quest, verb)),
+      ...(quest.offer && quest.needsTrust ? [node("span", "Locked", "name")]
+        : covered || quest.layers ? [] : questFace(quest, verb)),
     );
     el.addEventListener("click", () => {
       if (finishCardReveal(id) || selectionBlocked()) return;

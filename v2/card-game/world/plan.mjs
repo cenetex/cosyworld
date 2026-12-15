@@ -10,6 +10,8 @@ import {
   humanPresent,
 } from "../human-cast.mjs";
 import { resentment, valueOf } from "../motives.mjs";
+import { questFactId } from "../knowledge.mjs";
+import { heardDelivery } from "./talk-knowledge.mjs";
 import { toldWant } from "../talk-quest.mjs";
 import { hostile } from "./factions.mjs";
 import { firstLoafIntent } from "./first-loaf.mjs";
@@ -84,7 +86,7 @@ import { isDoomCard } from "./prophecy.mjs";
 import { OFFICES, heldCrown } from "./office-authority.mjs";
 import { claimsOffice, crownCarried, crownWant } from "./office.mjs";
 import { bringLeg } from "./escort.mjs";
-import { expects, nearbyWantedItem, needed, priorRefusal, willingToGive } from "./social.mjs";
+import { expects, nearbyWantedItem, needed, priorRefusal, quotedPayment, willingToGive } from "./social.mjs";
 import { fightersOf, outranks, standoffFor } from "./standoffs.mjs";
 import { wildFoe as wildFoeOf } from "./wilderness.mjs";
 import {
@@ -323,7 +325,15 @@ function readPlan(s, actor, canExecute) {
   const optInHandoff = social && hook.socialHandoff === true && !hook.shadow &&
     (!hook.filter || hook.filter(s, actor)) && ["wait", "move"].includes(selected.action.kind);
   const liveIdleHandoff = !officeWant && selected.action.kind === "wait" && !selected.action.sleep;
-  const handoff = canHandoff && (optInHandoff || liveIdleHandoff) &&
+  const help = canHandoff && liveIdleHandoff && heardDelivery(s, actor);
+  const payment = help && quotedPayment(s, help.step.to, actor);
+  if (payment && !isProtectedItem(s, help.target) && !isProtectedItem(s, payment)) {
+    const trade = actions.find(a => a.kind === "trade" && a.item === help.target && a.receive === payment &&
+      a.target === help.step.to && !heldCrown(s, actor, a.item) && !crownCarried(s, actor, a.item) &&
+      !priorRefusal(s, actor, a) && (!canExecute || canExecute(a)));
+    if (trade) return { action: trade };
+  }
+  const handoff = canHandoff && !payment && (optInHandoff || liveIdleHandoff) &&
     optionalHandoff(s, actor, actions, canExecute, !optInHandoff);
   if (handoff) return { action: handoff };
   if (levelReturnHome(s, actor)) return selected;
@@ -345,6 +355,16 @@ function readPlan(s, actor, canExecute) {
   const canIdle = !officeWant && selected.action.kind === "wait" && !selected.action.sleep &&
     !controlledByHuman(s, actor) && !awayAvatar(s, actor) && !standoffFor(s, actor) &&
     !(s.peaceUntil[actor] > s.turn) && !dwelling(s, actor) && !resting(s, actor) && !walksHome(s, actor);
+  if (canIdle) {
+    if (help && !isProtectedItem(s, help.target)) {
+      const step = wantPlan(s, actor, actions, help).action;
+      if (step && (step.kind === "take" || step.kind === "move" || (!payment && step.kind === "give")) &&
+          !priorRefusal(s, actor, step) && (!canExecute || canExecute(step))) return { action: step };
+    }
+    const relay = s.knowledge?.known?.[actor] && legalActions(s, actor)
+      .find(a => a.kind === "talk" && a.factId && (!canExecute || canExecute(a)));
+    if (relay) return { action: relay };
+  }
   if (canIdle && getDesireRanker()) {
     const ecoPick = opportunisticDesireAction(s, actor, actions, canExecute);
     if (ecoPick) return { action: ecoPick };
@@ -432,6 +452,8 @@ function optionalHandoff(s, actor, actions, canExecute, requireWilling = false) 
     if (requireWilling && !willingToGive(s, actor, a.item, a.target)) return false;
     const tw = s.actors[a.target]?.want;
     if (tw?.kind !== "item" || !matchesWantedItem(tw, a.item) || !expects(s, a)) return false;
+    const teller = s.knowledge?.known?.[actor]?.[questFactId(a.target, tw)]?.teller;
+    if (teller && teller !== a.target && heardDelivery(s, actor)?.step.to !== a.target) return false;
     return !recent.some((e) =>
       (e.verb === "give" && e.actorId === a.target && e.targetId === actor && e.itemId === a.item) ||
       (e.verb === "ask" && e.actorId === actor && e.targetId === a.target && e.itemId === a.item) ||
@@ -514,6 +536,7 @@ export function plannedActions(s, actor) {
   const payment = tradePayment(s, actor);
   const customer = payment && s.items[s.actors[actor].want.target].holder;
   return legalActions(s, actor).filter((a) => controlledByHuman(s, actor) || awayAvatar(s, actor) ||
+    !a.factId &&
     !(payment && humanPresent(s, customer) && a.target === customer && (a.kind === "ask" || a.kind === "threaten")) &&
     !(payment && a.item === payment && ["give", "drop", "trade"].includes(a.kind)) &&
     !(actor === "moth" && a.kind === "take" && a.item === "lamp" && pipWaitsForLamp(s)) &&
@@ -564,13 +587,13 @@ export function stepToward(s, actor, target, reads = planningReadsFor(s)) {
   };
 }
 // Pursue the want with the fixed verbs: go there, then ask, trade, threaten.
-function wantPlan(s, actor, acts = plannedActions(s, actor)) {
+function wantPlan(s, actor, acts = plannedActions(s, actor), want = wantOf(s, actor)) {
   const find = (kind, test = () => true) =>
     acts.find((a) => a.kind === kind && test(a));
   const idle = () => ({ action: find("wait") || acts[0] });
   const here = s.actors[actor].place;
   if (s.peaceUntil[actor] > s.turn && !ransomOf(s, actor)) return idle();
-  const conflict = standoffFor(s, actor), want = wantOf(s, actor);
+  const conflict = standoffFor(s, actor);
   const wrath = vengeanceOf(s, actor), ransom = ransomOf(s, actor);
   // A resident answers plays, not sides: it strikes whoever struck it since
   // its last play, or holds what it wants, until a human holder plays

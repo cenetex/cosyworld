@@ -40,6 +40,7 @@ import { knownActors, planningReadsFor } from "./legal-actions.mjs";
 import { routeBetween } from "./routing.mjs";
 import { expects, nearbyWantedItem, needed } from "./social.mjs";
 import { defaultRankerSlot, registerDefaultPlanRanker } from "./social-schema.mjs";
+import { heardDelivery } from "./talk-knowledge.mjs";
 import { standoffFor } from "./standoffs.mjs";
 
 export const RANKER_FORMAT = "cw-room-ranker-v4";
@@ -357,7 +358,7 @@ export function scoreFeatures(weights, x) {
 const itemIds = Object.keys(things);
 
 function activeWantOf(s, actor) {
-  if (!humanAvatar(actor)) return wantOf(s, actor);
+  if (!humanAvatar(actor)) return wantOf(s, actor) ?? heardDelivery(s, actor);
   const quests = heldOf(s.actors[actor]).filter((w) => w.from !== DREAM_FROM);
   return quests.length ? quests[quests.length - 1] : wantOf(s, actor);
 }
@@ -633,7 +634,7 @@ export function extractActionFeatures(s, actor, action, ctx, out = new Int8Array
     if (gainItem && matchesWantedItem(want, gainItem)) {
       out[21] = 96;
     } else if (
-      kind === "give" &&
+      (kind === "give" || (kind === "trade" && !s.actors[actor].want)) &&
       want.step?.verb === "give" &&
       matchesWantedItem(want, action.item) &&
       action.target === want.step.to

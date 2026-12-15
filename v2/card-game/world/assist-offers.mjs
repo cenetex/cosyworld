@@ -65,8 +65,8 @@ export function sourceOffers(s, actor = currentActor(s)) {
 
   for (const id of Object.keys(s.actors).sort()) {
     const resident = s.actors[id];
-    if (resident.place !== here || humanAvatar(id) || !(resident.trust?.[actor] >= 2)) continue;
-    const offer = residentOffer(s, actor, id);
+    if (humanAvatar(id) || !(resident.trust?.[actor] >= 2)) continue;
+    const offer = residentOffer(s, actor, id, true);
     if (offer) add("avatar", id, offer.want);
   }
 

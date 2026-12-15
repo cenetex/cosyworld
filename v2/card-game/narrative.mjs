@@ -1,5 +1,5 @@
 import { solarForm } from "./solar-forms.mjs";
-import { firstLoafFacts, AJAX, firstTrust, aetherShade, ajaxOfferingReceipts, dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, questFactId, placeFactId, questText, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, revealed, wantFact, helpingFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight, humanAvatarIds, ownerWant, recalled, itemDesireOf, placeDesireOf, itemRoleKey, placeRoleKey, oathNarrativeFacts, wrathNarrativeFacts, odysseyNarrativeFacts, labyrinthNarrativeFacts } from "./rules.mjs";
+import { askPrice, firstLoafFacts, AJAX, firstTrust, aetherShade, ajaxOfferingReceipts, dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, questFactId, placeFactId, questText, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, refusalWhy, wantFact, helpingFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight, humanAvatarIds, ownerWant, recalled, itemDesireOf, placeDesireOf, itemRoleKey, placeRoleKey, oathNarrativeFacts, wrathNarrativeFacts, odysseyNarrativeFacts, labyrinthNarrativeFacts } from "./rules.mjs";
 import { locationDaylight, nightLightDescription } from "./daylight.mjs";
 import { waySaid } from "./branch-ways.mjs";
 import {
@@ -255,10 +255,8 @@ function exchangeFacts(world, speaker, played) {
     (item) => world.items[item].holder === partner && entityActive(world, item) &&
       visibleItem(world, speaker, item, here),
   );
-  const want = wantOf(world, speaker);
-  const price = want?.kind === "item" && revealed(world, speaker, want, partner) &&
-    !carried(world, speaker).includes(want.target) && want.target;
   return items.flatMap((item) => {
+    const price = askPrice(world, speaker, partner, item);
     const given = willingToGive(world, speaker, item, partner);
     const facts = [given
       ? `If ${nameOf(partner)} asked me for ${nameOf(item)}, I would agree to give it.`

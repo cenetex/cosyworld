@@ -17,6 +17,8 @@ import {
   questMet,
   sameQuest,
 } from "../want.mjs";
+import { questFactId } from "../knowledge.mjs";
+import { recalled } from "../quest-recall.mjs";
 import { questFor, toldWant } from "../talk-quest.mjs";
 import { revealed } from "../want-talk.mjs";
 import { boxWant, creditOpened, shutBoxesAt } from "./boxes.mjs";
@@ -224,14 +226,22 @@ export function acceptCurse(before, s, actor, box, say) {
   say(text, { kind: "action", verb: "accept", actorId: actor, targetId: prophet, witnesses: [actor], consequence: true });
 }
 
-export function residentOffer(s, actor, them) {
+function heardFromAnother(s, actor, them) {
+  const want = s.actors[them]?.want;
+  if (!want) return false;
+  const id = questFactId(them, want);
+  const teller = s.knowledge?.known?.[actor]?.[id]?.teller;
+  return teller && teller !== them && recalled(s, actor).includes(id);
+}
+
+export function residentOffer(s, actor, them, allowRelay = false) {
   const a = s.actors[actor];
   if (
     !a ||
     !them ||
     !isPlayer(s, actor) ||
     !people[them] ||
-    s.actors[them]?.place !== a.place ||
+    (s.actors[them]?.place !== a.place && !(allowRelay && heardFromAnother(s, actor, them))) ||
     !entityActive(s, them) ||
     !toldWant(s, actor, them) ||
     !revealed(s, them, s.actors[them].want, actor)

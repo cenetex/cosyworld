@@ -78,7 +78,7 @@ import {
   tarotArtSeen,
   tarotArtKey,
 } from "./quest-card.mjs";
-import { besideOwners, previewRequest, notBehindOwners, questPile, createQuestTable } from "./quest-hand.mjs";
+import { besideOwners, previewRequest, notBehindOwners, questPile, createQuestTable, quotedAskCard } from "./quest-hand.mjs";
 import { createLandingWorld, newRunSeed } from "./pack-landing.mjs";
 import { beginPipJourney, createPipWorld, pipHeard } from "./pip-landing.mjs";
 import { locationDaylight } from "./daylight.mjs";
@@ -143,7 +143,7 @@ import {
 import {
   availableCards,
   gateBoxLabel,
-  settledChoice,
+  settledChoice, questTalk,
   invitationPartner,
   shutBoxes,
   withCardLocks,
@@ -1360,7 +1360,7 @@ function choose(id) {
   const next = transitionHandTap(
     { selected, roomFan, avatarFan, questOpen, rowCollapsed, restedChoice, expandedHolders },
     {
-      id, actor, placeHere: placeHere(), room, roomLocks,
+      id, actor, placeHere: placeHere(), room, roomLocks, pairQuest: questOpen && !cardIsClosed(id) && questTalk(world, pickedQuest(), id),
       keepLampWay: (way, partner) => people[partner] && sealedReason(world, way) === LAMP_LOCK,
       packState: pack.state, packHas: pack.has(id), packTop: Boolean(pack.frameFor(id)?.top),
       packRunning: pack.running, meeting, isThing: Boolean(things[id]), choiceKey: dialogueStack.choiceKey(),
@@ -2028,29 +2028,29 @@ function renderTable() {
   if (covering) return;
   sleepView.observe(world, currentActor(world));
   readView.observe(world, currentActor(world));
-  music.setRoom(
-    world.actors[currentActor(world)].place,
-    locationDaylight(world, world.actors[currentActor(world)].place)?.phase ||
-      "day",
-  );
+  music.setRoom(placeHere(), locationDaylight(world, placeHere())?.phase || "day");
   humRoom();
   const focused = document.activeElement?.dataset.card ?? document.activeElement?.dataset.questId,
     scroll = $("hand").scrollLeft;
   $("hand").dataset.presentedRevision = String(world.revision);
   $("place-title").textContent = knownName(placeHere());
+  const actor = currentActor(world);
+  const price = !rowCollapsed && quotedAskCard(world, actor, seenEventSeq, selected, tableHand);
+  if (price) {
+    selected = []; questOpen = price.id;
+    expandedHolders.add(price.owner);
+    if (restedChoice !== null) restedChoice = dialogueStack.choiceKey();
+  }
   if (rowCollapsed) expandedHolders.clear();
-  else
-    for (const id of selected) {
-      if (!cardIsClosed(id) && (people[id] || id === placeHere())) expandedHolders.add(id);
-    }
+  else for (const id of selected)
+    if (!cardIsClosed(id) && (people[id] || id === placeHere())) expandedHolders.add(id);
   if (rowCollapsed || renderedHandPlace !== placeHere()) roomFan = null;
-  if (!expandedHolders.has(currentActor(world))) {
+  if (!expandedHolders.has(actor)) {
     avatarFan = null;
     if (rowCollapsed || !isResidentOffer(questOpen)) questOpen = false;
   }
-  const gift = receivedGift(world, seenEventSeq, currentActor(world));
-  for (let i = metWants(world.log, seenEventSeq, currentActor(world)); i > 0; i--)
-    count("quest.met");
+  const gift = receivedGift(world, seenEventSeq, actor);
+  for (let i = metWants(world.log, seenEventSeq, actor); i > 0; i--) count("quest.met");
   seenEventSeq = world.eventSeq;
   const previousOffer = handCard(LISTENER_CARD), awaitingReading = listenerCardHeld;
   listenerCardHeld = listenerCardPending();

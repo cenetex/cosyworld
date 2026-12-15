@@ -11,6 +11,7 @@ import {
   TOO_MANY_ITEMS,
   asleepReason,
   cardActions,
+  questTalk,
   playLabel,
   playText,
   restPlays,
@@ -36,6 +37,7 @@ import {
   isTarotKey,
   minorTitle,
   offerWords,
+  questTalkCaption,
   questTier,
   revealedMinor,
   tarotBack,
@@ -455,7 +457,9 @@ export function createActionPanel({
     const rested = shownPhase !== "choosing";
     const packAsk = !rested ? prompt : null;
     const chosen = packAsk ? [] : selected;
-    const { actions: offered, hint } = cardActions(world, chosen);
+    const paired = questOpen && chosen.length === 1 && !rested && !cardIsClosed(chosen[0])
+      ? questTalk(world, pickedQuest(), chosen[0]) : null;
+    const { actions: offered, hint } = paired ? { actions: [paired] } : cardActions(world, chosen);
     const lastWait = getLastWait();
     const ready = restPlays(
       world,
@@ -538,6 +542,7 @@ export function createActionPanel({
         : "",
       sentence = shownText(lockShown
         ? lockShown.text
+        : paired ? questTalkCaption(pickedQuest(), paired.target, visible)
         : questShown
           ? refused || (questShown.offer
             ? offerWords(questShown, known)
@@ -552,9 +557,9 @@ export function createActionPanel({
             ).replace(/\b(the|an?) (?:the|an?) /giu, "$1 "));
     heading.hidden = !sentence;
     const play = !closed && !packAsk && !refused && only;
-    const context = play?.kind === "talk" && !play.phase && !questShown &&
+    const context = !paired && play?.kind === "talk" && !play.phase && !questShown &&
       talkContext(world, actor, play.target, visible);
-    const minor = questShown ? revealedMinor(questShown, visible)
+    const minor = paired ? revealedMinor(pickedQuest(), visible) : questShown ? revealedMinor(questShown, visible)
       : context ? context.minor
       : (play?.kind === "ask" || play?.minor && ["give", "drop"].includes(play.kind)) &&
         [play.item, play.target, play.decision?.other].every(id => !id || visible(id))
@@ -605,7 +610,7 @@ export function createActionPanel({
       !packAsk && (!lockShown || Boolean(coveredPick) || Boolean(lockShown.curse)),
     );
     // A quest keeps its own tier; other plays take the rarest selected card.
-    const talkReward = !refused && only?.kind === "talk" && !masked(only.target)
+    const talkReward = !paired && !refused && only?.kind === "talk" && !masked(only.target)
       ? talkRewardPreview(world, actor, only.target)
       : null;
     const talkTier = talkReward ? talkRewardTier(world, actor, only.target) : null;
@@ -632,7 +637,7 @@ export function createActionPanel({
         tier: talkTier,
         disabled: !refused && selectionBlocked(),
         label: shownLabel(only, world),
-        title: shownText(refused || lockShown?.acceptText || playText(only)),
+        title: paired ? sentence : shownText(refused || lockShown?.acceptText || playText(only)),
       },
       sentence,
       (action, renderedAt) => (playCommit(), commitAction(action, revision, renderedAt)),
