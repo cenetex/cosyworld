@@ -1,6 +1,13 @@
+import { approachVault, isVault } from "./portals.mjs";
 import { spiral } from "./spiral.mjs";
 
 const fans = {
+  "greek-scylla": {
+    "greek-troy-beach": [-6, 1, -11, 10],
+  },
+  "greek-ajax-landing": {
+    "greek-greek-camp": [-6, 2, -9, 11],
+  },
   "greek-battlefield": {
     "greek-polynices-hollow": [1.5, -5, -1.5, -11.5],
   },
@@ -21,6 +28,7 @@ const fans = {
 };
 
 export function foldTrail(points, left, right, kind) {
+  if (isVault(left) || isVault(right)) return approachVault(points, isVault(right));
   const forward = fans[left]?.[right], controls = forward ?? fans[right]?.[left];
   const a = points[0], b = points.at(-1);
   const dx = b[0] - a[0], dz = b[2] - a[2];

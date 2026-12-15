@@ -1,3 +1,4 @@
+import { isVault } from "./portals.mjs";
 import { wayside } from "./waysides.mjs";
 import { routeSite } from "../realm-scenes.mjs";
 import { joinSites, realmPaths, worldOrigin, worldTrails } from "../realm-routes.mjs";
@@ -246,6 +247,7 @@ function* corridors() {
 }
 
 const sharedPlazas = new Set([
+  "greek-pagasae", "greek-scylla", "greek-thrace",
   "greek-festival", "greek-ajax-landing", "greek-aether", "greek-aether-reeds",
 ]);
 const districtKey = site => site.region.streamed ? site.id : site.region.id;
@@ -352,15 +354,17 @@ function survey() {
       }
     }
   }
-  const [x, y, z] = worldOrigin({ id: "greek-jocasta-rooms", region: { streamed: true } });
-  for (let a = Math.floor((x - 5.3) / step); a <= Math.ceil((x + 5.3) / step); a++)
-    for (let b = Math.floor((z - 5.7) / step); b <= Math.ceil((z + 7.5) / step); b++) {
-      const cell = fields.get(key(a, b));
-      if (cell) {
-        cell.limit = Math.min(cell.limit, y);
-        cell.dist = 0;
+  for (const id of ["greek-jocasta-rooms", "ruby-high-cafeteria", "ruby-high-courtyard"]) {
+    const [x, y, z] = worldOrigin(routeSite(id));
+    for (let a = Math.floor((x - 5.3) / step); a <= Math.ceil((x + 5.3) / step); a++)
+      for (let b = Math.floor((z - 5.7) / step); b <= Math.ceil((z + 7.5) / step); b++) {
+        const cell = fields.get(key(a, b));
+        if (cell) {
+          cell.limit = Math.min(cell.limit, y);
+          cell.dist = 0;
+        }
       }
-    }
+  }
   const native = new Set();
   for (const { from } of realmPaths.values()) {
     const site = routeSite(from), { region } = site;
@@ -494,6 +498,7 @@ export function countryside(joins, origin, seed, approaches = []) {
     kit.phase?.(0);
   }
   function clearance(site) {
+    if (isVault(site.id)) return;
     const globalMask = site.id === "greek-road-athens-piraeus" || site.id === "solar-practice-court";
     const mask = globalMask ? clear : atlas.districts.get(districtKey(site));
     const greek = site.region.streamed && site.id.startsWith("greek-");

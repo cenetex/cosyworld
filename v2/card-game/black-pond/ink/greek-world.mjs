@@ -1,3 +1,4 @@
+import { isVault, vaultRoom } from "../../landscape/portals.mjs";
 import { restingPlace } from "../../rites-hollow.mjs";
 import { burialStep } from "../../rites-view.mjs";
 import { byCliff } from "../../landscape/attica.mjs";
@@ -253,6 +254,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
       );
     }
   }
+  if (isVault(id)) return vaultRoom(g, art, id, vessel);
   if (aegeanLandmarks(art, name, painting, vessel, sail, road, night)) return;
   if (!rural || hereafter || sea) {
     for (const a of [-1, 1]) {
