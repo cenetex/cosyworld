@@ -75,26 +75,10 @@ export function routeSign(a, b) {
   return terrace(a, b)?.sign ?? direction(standing(a), standing(b));
 }
 
-function causeway(p, q, sign, kind) {
+function causeway(p, q, sign, kind, surveyed) {
   const [a, b] = sign > 0 ? [p, q] : [q, p];
   const width = b[0] - a[0], depth = b[2] - a[2];
-  const distance = Math.hypot(width, depth);
-  const n = Math.max(24, Math.round(distance * 1.6));
-  const approach = Math.min(4.1, .29 * width);
-  const span = width - 2 * approach;
-  const bow = kind === "gangway" ? 0 : Math.min(2.5, span * .08) * Math.cos(distance * .13);
-  const ends = [a];
-  if (approach) ends.push([a[0] + approach, a[1], a[2]]);
-  for (let i = 1; i < n; i++) {
-    const t = i / n, curve = smoothStep(t);
-    ends.push([
-      a[0] + approach + span * t,
-      mix(a[1], b[1], curve),
-      mix(a[2], b[2], curve) + bow * Math.sin(Math.PI * t) ** 2,
-    ]);
-  }
-  if (approach) ends.push([b[0] - approach, b[1], b[2]]);
-  ends.push(b);
+  const ends = surveyed ?? sourcePath(a, b, width, kind);
   return {
     form: "path", sign, width, depth: sign * depth, rise: q[1] - p[1],
     center: (a[0] + b[0]) / 2, halfSpan: width / 2,
@@ -103,12 +87,73 @@ function causeway(p, q, sign, kind) {
   };
 }
 
-export function* worldTrails() {
+function sourcePath(a, b, width, kind) {
+  const distance = Math.hypot(width, b[2] - a[2]);
+  const n = Math.max(24, Math.round(distance * 1.6));
+  const approach = Math.min(4.1, .29 * width);
+  const span = width - 2 * approach;
+  const bow = kind === "gangway" ? 0 : Math.min(2.5, span * .08) * Math.cos(distance * .13);
+  const ends = [a];
+  const count = Math.ceil(approach / .85);
+  for (let i = 1; i <= count; i++) ends.push([a[0] + approach * i / count, a[1], a[2]]);
+  for (let i = 1; i < n; i++) {
+    const t = i / n, curve = smoothStep(t);
+    ends.push([
+      a[0] + approach + span * t,
+      mix(a[1], b[1], curve),
+      mix(a[2], b[2], curve) + bow * Math.sin(Math.PI * t) ** 2,
+    ]);
+  }
+  for (let i = count; i > 0; i--) ends.push([b[0] - approach * i / count, b[1], b[2]]);
+  ends.push(b);
+  return ends;
+}
+
+let trails;
+function surveyTrails() {
+  const paths = new Map(), grid = new Map();
+  const span = 5;
+  const key = (i, j) => i + j * 65536;
   for (const { from, to, kind } of realmPaths.values()) {
     if (kind === "door" || terrace(from, to) || (assigned(from) && assigned(from).region === assigned(to)?.region)) continue;
     const p = standing(from), q = standing(to);
-    yield { from, to, kind, points: causeway(p, q, direction(p, q), kind).ends };
+    const sign = direction(p, q);
+    const points = sourcePath(...(sign > 0 ? [p, q] : [q, p]), Math.abs(q[0] - p[0]), kind);
+    paths.set(from + "/" + to, { from, to, kind, points, sign });
+    for (const [index, [x, y, z]] of points.entries()) {
+      const i = Math.floor(x / span), j = Math.floor(z / span);
+      const landing = !index || index === points.length - 1;
+      const sample = { x, y, z, landing };
+      for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) {
+        const k = key(a, b);
+        if (!grid.has(k)) grid.set(k, []);
+        grid.get(k).push(sample);
+      }
+    }
   }
+  for (const { points } of paths.values()) {
+    for (let i = 1; i < points.length - 1; i++) {
+      const p = points[i], x = p[0], z = p[2];
+      let total = 0, weight = 0;
+      for (const q of grid.get(key(Math.floor(x / span), Math.floor(z / span)))) {
+        const d = (x - q.x) ** 2 + (z - q.z) ** 2;
+        if (d >= span * span) continue;
+        const height = Math.max(0, 1 - ((q.y - p[1]) / 1.65) ** 2);
+        const w = (1 - d / (span * span)) ** 3 * height ** 2 * (q.landing ? 8 : 1);
+        total += w * q.y;
+        weight += w;
+      }
+      const distance = end => Math.hypot(end[0] - x, end[2] - z);
+      const approach = Math.min(distance(points[0]), distance(points.at(-1)));
+      p[1] = mix(p[1], total / weight, smoothStep((approach - 4.1) / 2.5));
+    }
+  }
+  return paths;
+}
+
+export function worldTrails() {
+  trails ??= surveyTrails();
+  return trails.values();
 }
 
 function trailCamera(lens, point, route, u) {
@@ -162,7 +207,10 @@ export function joinSites(a, b, wheeled = false) {
     const sill = [-6.76, -7.04, -7.7, -8.8].map((z, i) => [x + dx, (i ? 0.452 : 0.322) + dy, z + dz]);
     points = [p, ...(entering ? sill : sill.reverse()), q];
   } else {
-    link = causeway(p, q, sign, kind);
+    trails ??= surveyTrails();
+    const path = trails.get([a.id, b.id].sort().join("/"));
+    const surveyed = path?.points.map(point => point.map((n, i) => n - origin[i]));
+    link = causeway(p, q, sign, kind, surveyed);
     points = sign > 0 ? link.ends : [...link.ends].reverse();
   }
   const paths = [{ from: a.id, to: b.id, points, follow: true }];
