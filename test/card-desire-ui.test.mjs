@@ -49,11 +49,9 @@ describe("unified neural desire help offers and narrator surfacing", () => {
     expect(clothOffer?.want).toMatchObject({ kind: "item", target: "cloth", step: { verb: "bring", at: "station" } });
     expect(minorForWant(clothOffer.want, { kind: "item" })?.suit).toBe("Lamp");
 
-    // Accepting a neural item desire as a level-quest assist stays valid on save/reload.
     world = act(world, { kind: "assist", target: "cloth" });
     expect(() => validateWorld(world)).not.toThrow();
 
-    // Explored places surface their neural item desire as a real place lay help offer.
     const placeWorld = createWorld({ opening: false, seed: 17 });
     placeWorld.actors.vale.place = "station";
     placeWorld.actors.vale.visited = ["attic", "station", "behind-station", "pond"];
@@ -68,7 +66,6 @@ describe("unified neural desire help offers and narrator surfacing", () => {
     expect(stationOffer?.want).toMatchObject({ kind: "place", target: "station", step: { verb: "lay", items: ["bell"] } });
     expect(minorForWant(stationOffer.want, { kind: "place" })?.suit).toBe("Lamp");
 
-    // Holder desires become give help offers when reachable.
     const giveWorld = createWorld({ opening: false, seed: 17 });
     giveWorld.actors.vale.place = "pond";
     giveWorld.actors.moth.place = "station";
