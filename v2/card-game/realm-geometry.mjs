@@ -107,6 +107,9 @@ function translate(data, stride, cell) {
   let end = 0;
   for (let i = 0; i < data.length; i += size) {
     const backdrop = stride === 9 && (data[i + 8] === effects.sky || data[i + 8] === theban.hills.effect);
+    if (backdrop && cell.horizon < 0) continue;
+    if (backdrop && cell.horizon && !cell.phase)
+      for (let j = i + 8; j < i + size; j += step) data[j] += 64 * cell.horizon;
     const mask = !backdrop && cell.mask;
     let outside = !!side || cell.back != null,
       front = !!side && !!p && !cell.passage,
@@ -291,6 +294,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       const door = route?.kind === "door";
       const through = cells.some((c) => c.site.id === "boardyai-parlour") ? "parlour" : "kitchen";
       const preview = cells.some((c) => c.preview);
+      cell.horizon = region === site.region ? (route ? 2 : 0) : region === route?.a.region ? 1 : -1;
       const terrain = walk?.route?.link?.form === "mirror" ? { ...set, mirrorWalk: true } :
         station && (door || preview) ? { ...set, doors: { ...set.doors, through: preview ? "both" : through } } : set;
       const campus = region.id === "reflected-shore" && cells.some(c => c.site.id === "ruby-high-courtyard");

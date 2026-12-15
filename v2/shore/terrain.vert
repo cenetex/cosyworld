@@ -32,7 +32,7 @@ void main(){
   }
   vec3 ray=p-eye[1].xyz;
   bool horizon=effect==5. || effect==20.;
-  if(horizon)ray.z=min(ray.z,effect==5.?-24.:-25.);
+  if(horizon)coverage*=smoothstep(10.,22.,-ray.z);
   float c=cos(eye[1].w),s=sin(eye[1].w);
   float z=s*ray.x-c*ray.z;
   vec2 xy=vec2(c*ray.x+s*ray.z,ray.y+p.y*(eye[2].w-1.));

@@ -98,8 +98,8 @@ export async function checkTerrainBatches(browser, origin) {
       const { effects, theban } = await import("./shore-materials.mjs");
       for (const effect of [effects.sky, theban.hills.effect]) {
         const foreground = buildTerrain(({ quad }) => {
-          quad("#00ffff", [[-20, 0, -1], [20, 0, -1], [20, 9, -1], [-20, 9, -1]], undefined, 1, effect);
-          quad("#ff0000", [[-3, .1, -4], [3, .1, -4], [3, 3, -4], [-3, 3, -4]]);
+          quad("#00ffff", [[-20, 0, -24], [20, 0, -24], [20, 9, -24], [-20, 9, -24]], undefined, 1, effect);
+          quad("#ff0000", [[-12, .1, -30], [12, .1, -30], [12, 12, -30], [-12, 12, -30]]);
         })[0].vertices;
         gpu.vertices = foreground;
         if (!gpu._add_batch(foreground.length / 9, 0, 0)) throw Error("Horizon upload failed");
