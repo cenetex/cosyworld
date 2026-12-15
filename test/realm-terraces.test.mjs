@@ -333,6 +333,13 @@ it.each([["pond", "attic", -3.14], ["attic", "forest-cottage", 3.68]])(
     }
     expect(count).toBeGreaterThan(5);
     for (const path of [walk, back]) {
+      for (let i = 0; i <= 200; i++) {
+        const lead = path.mark("vale", 0, i / 200);
+        for (const close of [0, 1]) {
+          const next = path.mark("keeper", 0, i / 200, close);
+          expect(Math.hypot(lead.x - next.x, lead.y - next.y, lead.z - next.z)).toBeGreaterThan(.49);
+        }
+      }
       for (const u of [0, 1]) {
         const side = u ? path.b : path.a;
         const rest = side.region.camera(side, 390, 844, shoreFloor(844));

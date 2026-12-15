@@ -284,7 +284,9 @@ export function joinSites(a, b, wheeled = false) {
       const lateral = Math.abs(point.x - lead.x);
       const pass = 4 * blend * (1 - blend);
       const bow = .62 * pass * (1 - smoothStep((lateral - .25) / .65));
-      point.z += side * (bow + (door || ladder ? 0 : .28 * blend));
+      const portal = link?.form === "garret" || link?.form === "mirror";
+      const depth = portal ? Math.min(1, Math.abs(lead.z - point.z) / Math.max(.001, gap * length * blend)) : 0;
+      point.z += side * (bow + (door || ladder ? 0 : .28 * blend)) * (1 - depth);
       return point;
     },
     camera({ u }, w, h, floor) {

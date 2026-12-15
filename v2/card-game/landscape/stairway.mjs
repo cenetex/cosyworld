@@ -137,7 +137,21 @@ export function stairway(kit, link, night) {
   }
   if (form === "garret") {
     for (const [u, v, d] of [link.ends[0], link.ends.at(-1)]) {
-      kit.box(oak, [u + .9, v - 2.18, d - 3.6], [10.29, 4.12, 7.16]);
+      const base = u + .9;
+      kit.box("#59434a", [base, v - 4.1, d - 3.6], [10.29, 7.92, 7.3]);
+      kit.box(oak, [base, v - .28, d - 3.6], [10.65, .42, 7.58]);
+      for (let i = 1; i < 13; i++) {
+        kit.box(i % 2 ? "#85624f" : "#755345", [base, v - .34 - .36 * i, d - 3.6], [10.41, .34, 7.45]);
+      }
+      for (const side of [-1, 1]) {
+        for (const k of [0, 1, 2, 3]) {
+          const t = base + side * 5.15, z = d - 2.36 * k;
+          kit.box(oak, [t, v - 3.53, z], [.44, 6.94, .51]);
+          kit.box(brass, [t, v - .51, z], [.46, .1, .54]);
+          kit.box("#735950", [t, v - 4.27, z], [.72, 5.89, .81]);
+        }
+        kit.beam(oak, [base + side * 4.12, v - 2.3, d], [base + side * 4.12, v - .28, d + .82], .27);
+      }
       for (const s of [-1, 1]) {
         const post = u + s * 1.67;
         kit.box(oak, [post, v + 1.52, d], [.28, 3.22, .33]);

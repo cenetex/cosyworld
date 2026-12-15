@@ -70,7 +70,7 @@ function ends(site, style, walk) {
       cell.side = 0;
       cell.phase = 0;
       cell.facade = cell.site.region.streamed;
-      if (r.link.form === "mirror" && cell.site.id === "attic") cell.style = { ...cell.style, portal: true };
+      if (cell.facade) cell.style = { ...cell.style, exterior: true, portal: r.link.form === "mirror" };
     }
   }
   const cells = [from, to];

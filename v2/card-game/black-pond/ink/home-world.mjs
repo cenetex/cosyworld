@@ -11,7 +11,7 @@ const bronze = ["#865034", "#ca7839", "#e29543", "#eeae60", "#ae5829", "#623739"
 const steel = ["#314257", "#455676", "#788492", "#263245"];
 const arc = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
 
-export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, waterGlass, portal }) {
+export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, waterGlass, portal, exterior }) {
   const { block, stroke, quad, triangle, turn, roll, stone, tree } = atelier(g, samples(seed, id)("home"));
   const attic = id === "attic",
     cottage = id === "forest-cottage",
@@ -129,9 +129,9 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, 
   function window(x, y, z, w, h) {
     const dusk = night || attic;
     const center = x * 1.36;
-    if (portal) block(x, y, z - .46, w, h, .13, "#243963");
+    if (exterior) block(x, y, z - .46, w, h, .13, "#243963");
     else block(center, 0.1, -7.68, 8, 7, 0.19, dusk ? "#243963" : "#7cc6dc");
-    for (let j = 0; !portal && j < 3; j++) {
+    for (let j = 0; !exterior && j < 3; j++) {
       const depth = -6.84 + j * 0.85;
       for (let i = 0; i < 15; i++) {
         const px = center + (i - 7) * 0.48;
