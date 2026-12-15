@@ -191,7 +191,8 @@ const reserveKnowledge = (world, speaker, listener, event, topics) =>
   reserveFact(world, speaker, listener, event, topics, fact => !world.actors[fact.source.actorId]);
 
 export function talkKnowledge(world, action, event, choice, addLog) {
-  shareRequests(world, action.actor, action.target, event, addLog);
+  const visible = humanPresent(world, action.actor) || humanPresent(world, action.target);
+  shareRequests(world, action.actor, action.target, event, visible ? addLog : null);
   const pairs = [
     [action.actor, action.target],
     [action.target, action.actor],

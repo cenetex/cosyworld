@@ -24,7 +24,7 @@ describe("companions in a shared world", () => {
     expect(sources(w, "ash")).toEqual([]);
     expect(legalActions(w, "mara").some((a) => a.kind === "accept" && !a.box)).toBe(false);
     expect(legalActions(w, "ash").some((a) => a.kind === "accept" && !a.box)).toBe(false);
-    expect(recalled(w, "ash")[0]).toMatch("quest:moth:");
+    expect(recalled(w, "ash").at(-1)).toMatch("quest:moth:");
     expect(w.actors.ash.companion).toBeUndefined();
     expect(w.actors.mara.companion).toBeUndefined();
     expect(w.actors.moth.place).toBe("pond");

@@ -76,7 +76,8 @@ export function assistOffers(s, actor = currentActor(s)) {
     const rank = o => 2 * Number(seenSource.has(o.source)) + Number(seenKind.has(o.kind));
     requests.sort((a, b) => rank(a) - rank(b));
   }
-  return (requests.length ? requests : offers).map(({ kind, source, want }) => ({ kind, source, want }));
+  const local = requests.some(o => o.kind !== "avatar" || s.actors[o.source].place === a.place);
+  return (local ? requests : offers).map(({ kind, source, want }) => ({ kind, source, want }));
 }
 
 export const assistOffer = (s, actor, source) =>
