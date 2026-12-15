@@ -395,14 +395,14 @@ body:not([data-dream-reading]) .stage:not([data-place-covered="true"]) > .stage-
 }
 
 .stage:not([data-blind], [data-place-covered="true"]) .portrait:not(
-  [aria-hidden="true"], [data-pose="sleep"], :has(img[data-shade])
+  [aria-hidden="true"], [data-pose="sleep"], :has(img[data-shade]), :has(.greek-model)
 )::before,
 .stage:not([data-blind], [data-place-covered="true"]) .floor-item::before {
   content: "";
   position: absolute;
   pointer-events: none;
   inset: 92% 12% -1%;
-  background: radial-gradient(ellipse closest-side, #140f12ab, #150e185c 46%, transparent);
+  background: radial-gradient(ellipse closest-side, #1917226e, #150e1838 46%, transparent);
   transform: translateX(var(--shadow-offset, 0%));
 }
 .stage:not([data-blind], [data-place-covered="true"]) .floor-item::before {

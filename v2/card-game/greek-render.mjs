@@ -220,7 +220,8 @@ function createCast(stage, reduced) {
         gl.uniformMatrix4fv(u.bones, false, model.skin);
         model.draw(u.part, s.lamp);
         ink.capture(u.part);
-        brush.finish(1, s.weight);
+        const footprint = [center, 1 - floor, (0.15 * height) / width, 0.045];
+        brush.finish(1, s.weight, footprint);
         ink.draw(
           { ...s, here: s.lamp, glow: s.palette.glow },
           scale * height,

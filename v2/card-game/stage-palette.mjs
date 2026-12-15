@@ -7,7 +7,7 @@ export function skyPalette(sun, sky, coast, indoors) {
   const warmth = Math.max(0, sun[0] - sun[2]);
   const blend = (day, midnight) => day.map((v, i) => v + (midnight[i] - v) * sky);
   const air = coast
-    ? blend([0.61, 0.79, 0.98, 0.084], [0.192, 0.247, 0.42, 0.21])
+    ? blend([0.61, 0.79, 0.98, 0.115], [0.192, 0.247, 0.42, 0.21])
     : blend([0.68, 0.84, 0.95, 0.19], [0.17, 0.25, 0.46, 0.32]);
   const water = coast
     ? blend([0.027, 0.302, 0.52, 1.5], [0.036, 0.094, 0.184, 0.95])

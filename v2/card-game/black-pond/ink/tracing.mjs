@@ -96,7 +96,7 @@ void main(){
     if(footprint.z>0.){
       vec2 q=(uv-footprint.xy)/footprint.zw;
       float d=dot(q,q);
-      pixel=vec4(.036,.029,.076,1.)*(.37*exp(-3.7*d)+.19*exp(-1.04*d));
+      pixel=vec4(.065,.060,.085,1.)*(.28*exp(-3.7*d)+.16*exp(-1.04*d));
     }
     return;
   }
@@ -106,7 +106,7 @@ void main(){
   float detail=finish>=${paintedScene} ? .51+.23*luma : .78+.34*luma;
   float line=clamp(max(strength.y*min(pressure,1.),pressure*strength.x*detail),0.,1.);
   if(finish==1 || finish>=${paintedScene})line*=mix(.92,.74,abs(side));
-  vec3 dark=mix(vec3(.064,.044,.105),pigment*vec3(.44,.23,.38),.49);
+  vec3 dark=mix(vec3(.068,.058,.098),pigment*vec3(.42,.27,.36),.49);
   vec3 wash=mix(pigment,vec3(luma),-.044);
   float stepTone=(floor(luma*7.)+smoothstep(.22,.78,fract(luma*7.)))/7.;
   wash+=vec3(.68*(stepTone-luma))+.027*vec3(.65,.46,.50);
