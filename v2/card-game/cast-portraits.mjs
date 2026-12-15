@@ -15,6 +15,10 @@ export function shareModel(figure, role, bytes) {
   }
 }
 
+export function unshareModel(figure) {
+  if (figure && sources.delete(figure)) refresh();
+}
+
 export function portraitPose(role, asleep) {
   const turn = asleep ? -.12 : playable(role) ? .42 :
     role === "fate-death" ? -1.6 : role === "greek-rhapsode" ? -1.38 :
@@ -33,8 +37,9 @@ export function castPortraits(models, hidden, place) {
         actor.presence !== "present" || actor.movement?.kind === "leave" || storyPortrait(actor)) continue;
     if (!playable(role) && !Object.hasOwn(greekCast, role) && !Object.hasOwn(greekVariants, role) && !modelFamily(role) && voidSeed(role) == null) continue;
     const asleep = rest === "Sleep";
-    const key = role + (asleep ? "/rest" : "") + (place === "greek-harbor" ? "/quay" : "");
-    subjects.push({ figure, key, id, role, asleep, place });
+    const shade = Boolean(state.shade);
+    const key = role + (asleep ? "/rest" : "") + (shade ? "/shade" : "") + (place === "greek-harbor" ? "/quay" : "");
+    subjects.push({ figure, key, id, role, asleep, shade, place });
   }
   refresh();
 }
@@ -49,14 +54,15 @@ function refresh() {
     const speaker = document.getElementById("speaker-portrait");
     const next = new Map();
     for (const subject of subjects) {
-      const { id, figure, asleep } = subject;
+      const { id, figure, role, asleep } = subject;
       if (!figure.isConnected || figure.getAttribute("aria-hidden") === "true") continue;
+      if (sources.get(figure)?.role !== role) continue;
       const card = hand.querySelector('.card.avatar[data-card="' + id + '"][data-unrevealed="false"][data-locked="false"]:not([data-sight])');
       if (!card || card.hidden || card.dataset.sleeping !== String(asleep)) continue;
       const art = card.querySelector(".art");
-      if (!art || art.querySelector("[data-shade]")) continue;
+      if (!art) continue;
       next.set(art, subject);
-      if (speaker?.dataset.entity === id && speaker.dataset.kind === "avatar" && !speaker.querySelector("[data-shade]"))
+      if (speaker?.dataset.entity === id && speaker.dataset.kind === "avatar")
         next.set(speaker, subject);
     }
     for (const [host, old] of active) if (next.get(host)?.key !== old.key) {
@@ -105,6 +111,8 @@ function schedule() {
             display(target, current, tile);
       } catch {
         tiles.set(subject.key, null);
+        for (const [target, current] of active)
+          if (current.key === subject.key) target.removeAttribute("data-portrait-missing");
       } finally {
         busy = false;
         if (tiles.size > 16) tiles.delete(tiles.keys().next().value);
@@ -115,7 +123,7 @@ function schedule() {
   }
 }
 
-async function render({ role, asleep, place }, bytes) {
+async function render({ role, asleep, shade, place }, bytes) {
   const { createPortrait } = await import("./shore-actor-render.mjs");
   if (!gl) {
     const scratch = document.createElement("canvas");
@@ -132,7 +140,7 @@ async function render({ role, asleep, place }, bytes) {
   if (gl.isContextLost()) throw Error("Portrait context lost");
   const draw = await createPortrait(gl, role, bytes);
   try {
-    draw({ ...portraitPose(role, asleep), place });
+    draw({ ...portraitPose(role, asleep), place, shade });
     if (gl.isContextLost() || gl.getError()) throw Error("Portrait unavailable");
     const tile = document.createElement("canvas");
     tile.width = 320;
