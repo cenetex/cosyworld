@@ -48,7 +48,7 @@ import {
   wantOf,
 } from "../want.mjs";
 import { nameOf } from "./catalog.mjs";
-import { held, settleStay, startStay } from "./dwell.mjs";
+import { held, mythicUrgent, settleStay, startStay } from "./dwell.mjs";
 import { exits, visibleExits, sailingHome } from "./geography.mjs";
 import { homeOf, restsAt } from "./home.mjs";
 import { itemPlace, rootHolder } from "./items.mjs";
@@ -471,7 +471,7 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
         entityActive(s, want.step.to) &&
         entityActive(s, s.actors[want.step.to]?.place),
     );
-    const curseErrand = carriesCurse(s, id);
+    const curseErrand = carriesCurse(s, id) || mythicUrgent(s, id);
     const homeDream = Boolean(levelReturnHome(s, id) || fateWakeHome(s, id));
     const guardReturn = Boolean(wearsShield(s, id) && a.homeward);
     if (roams && open) settleStay(s, id, home, shieldGoal ?? goal);

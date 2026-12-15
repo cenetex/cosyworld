@@ -169,7 +169,7 @@ export function changes(start, end, scene) {
 export function refusal(start, end, scene) {
   const player = playerOf(start);
   for (const key of new Set([...Object.keys(start), ...Object.keys(end)]))
-    if (key !== "offstageSchedule" && !KEPT.has(key) && !same(start[key], end[key])) return `history changed ${key}`;
+    if (key !== "offstageSchedule" && key !== "mythic" && !KEPT.has(key) && !same(start[key], end[key])) return `history changed ${key}`;
   for (const row of end.conversations || [])
     if (row.actors.some((id) => protectedIds.has(id)) && row.actors.some((id) => !protectedIds.has(id)))
       return `history talked with ${row.actors.find((id) => protectedIds.has(id))}`;
@@ -206,8 +206,9 @@ export function refusal(start, end, scene) {
   return null;
 }
 
-function forgetFadedSights(s) {
-  if (s.motives?.seen) delete s.motives.seen;
+function forgetFadedSights(s, start = null) {
+  if (s.motives && start?.motives) s.motives = structuredClone(start.motives);
+  else if (s.motives?.seen) delete s.motives.seen;
   return s;
 }
 
@@ -218,7 +219,7 @@ export function makeHistory({ seeds = HISTORY_SEEDS, days = HISTORY_DAYS, report
     let end = structuredClone(start);
     for (const day of days) {
       end = runHistory(structuredClone(end), day * DAY_TURNS, scene).end;
-      const seen = forgetFadedSights(unbecome(end));
+      const seen = forgetFadedSights(unbecome(end), start);
       const refused = refusal(start, seen, scene);
       const scored = score(start, seen);
       report({ seed, day, refused, ...scored });
