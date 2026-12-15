@@ -56,7 +56,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "ef3346c234a0a468"
+      "sha256": "5917cc4581d8e30c"
     }
   },
   "greek-before-funeral-dry": {
@@ -134,7 +134,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "ef3346c234a0a468"
+      "sha256": "5917cc4581d8e30c"
     },
     "battlefield": {
       "turn": 23,
@@ -142,7 +142,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "961840711a0f4d05"
+      "sha256": "16f17f9e198bb2c6"
     }
   },
   "greek-gate-open-full": {
@@ -202,7 +202,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "dfcaa655d07d0704"
+      "sha256": "7c519a8d68a9cd6f"
     },
     "battlefield": {
       "turn": 23,
@@ -210,7 +210,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "6a87fd6b8c334411"
+      "sha256": "91f3cc00d3d4349a"
     }
   },
   "quest-cards": {

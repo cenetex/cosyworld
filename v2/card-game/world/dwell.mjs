@@ -4,6 +4,9 @@ import { stagedWants } from "../want-talk.mjs";
 import { rangeOf } from "../resident-home.mjs";
 import { shieldlessGuardId, unclaimedShields } from "../guard-shields.mjs";
 import { OFFICES } from "./office-authority.mjs";
+import { grievancesForActor } from "./mythic-oaths.mjs";
+import { ransomOf, vengeanceOf } from "./mythic-wrath.mjs";
+import { homeAnchorOf } from "./mythic-odyssey.mjs";
 
 // Dwell (rules 133): a resident that arrives at a place stays there a while
 // before it makes another move of its own. `dwellUntil` is the first turn it
@@ -38,12 +41,19 @@ function scatter(id, turn, spread = DWELL_SPREAD) {
 export function startDwell(s, id) {
   s.actors[id].dwellUntil = s.turn + DWELL_TURNS + scatter(id, s.turn);
 }
-export const dwelling = (s, id) => (s.actors[id]?.dwellUntil ?? 0) > s.turn;
-export const STAY_TURNS = 96;
-export const STAY_SPREAD = 97;
+export const mythicUrgent = (s, id) => Boolean(
+  grievancesForActor(s, id).length ||
+  vengeanceOf(s, id) ||
+  ransomOf(s, id) ||
+  (homeAnchorOf(s, id) && s.actors?.[id]?.place !== homeAnchorOf(s, id).place),
+);
+export const dwelling = (s, id) => !mythicUrgent(s, id) && (s.actors[id]?.dwellUntil ?? 0) > s.turn;
+export const STAY_TURNS = 48;
+export const STAY_SPREAD = 25;
 export const MAX_STAY = STAY_TURNS + STAY_SPREAD - 1;
-export const HOME_STAY_TURNS = 192;
-export const HOME_STAY_SPREAD = 193;
+export const HOME_STAY_TURNS = 72;
+export const HOME_STAY_SPREAD = 73;
+const LEGACY_STAY_CAP = 385;
 export function startStay(s, id, atHome = false) {
   const [turns, spread] = atHome
     ? [HOME_STAY_TURNS, HOME_STAY_SPREAD]
@@ -59,6 +69,7 @@ const carried = (s, w) =>
   rangeOf(s, s.items[w.target].holder) === null;
 const pulled = (s, id, w = s.actors[id].want) =>
   carriesCurse(s, id) ||
+  mythicUrgent(s, id) ||
   levelReady(s.actors[id]) ||
   (id === shieldlessGuardId && unclaimedShields(s).length > 0) ||
   (w?.kind === "item" && OFFICES().includes(w.target)) ||
@@ -113,7 +124,7 @@ export const validDwell = (s) =>
           typeof a.stay.at === "string" &&
           Number.isSafeInteger(a.stay.until) &&
           a.stay.until > 0 &&
-          a.stay.until < s.turn + HOME_STAY_TURNS + HOME_STAY_SPREAD)) &&
+          a.stay.until < s.turn + Math.max(HOME_STAY_TURNS + HOME_STAY_SPREAD, LEGACY_STAY_CAP))) &&
       (a.attend === undefined ||
         (Object.keys(a.attend).sort().join() === "since,until" &&
           Number.isSafeInteger(a.attend.since) &&
