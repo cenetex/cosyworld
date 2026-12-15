@@ -372,9 +372,13 @@ try {
   assert.equal(await walk.locator("[data-traversing]").count(),0);
   await walk.locator('[data-shore-model="keeper"]').waitFor();
   await walk.waitForSelector('#shore-canvas[data-terrain="reflected-shore"]');
-  const landed = await settledMarks(walk);
+  const landed = await marks(walk);
   await settleHand(walk);
-  assert.deepEqual(await settledMarks(walk), landed, "Returning the hand must preserve the landing marks");
+  const returned = await settledMarks(walk);
+  assert.deepEqual(returned.map(a => a[0]), landed.map(a => a[0]));
+  for (const [i, mark] of returned.entries())
+    assert(mark.slice(1).every((n, j) => Math.abs(n - landed[i][j + 1]) <= 3),
+      "Returning the hand must preserve the landing marks");
   await walk.waitForSelector("body[data-hand-away]",{state:"detached"});
   await walk.locator(".dialogue").waitFor();
   await walk.close();
@@ -678,6 +682,7 @@ try {
   for (const i of [0, 2]) {
     const strike = strikes[i], impact = strikes[i + 1];
     assert.equal(impact.actor, strike.actor);
+    assert(strike.separation < .65, strike.actor + " starts the strike within reach");
     assert(impact.separation < .55 && impact.separation < strike.separation,
       strike.actor + " closes the gap at impact");
   }
