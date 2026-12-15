@@ -114,13 +114,8 @@ import { localRuntime } from "./local-service.mjs";
 import { hostedVoices } from "./hosted-voices.mjs";
 import { createLocalBackups, installBackupControls } from "./local-saves.mjs";
 import {
-  attemptPlay,
-  faultOf,
-  loadFault,
-  openSave,
-  saveDiagnostic,
-  sealSave,
-  writeSave,
+  attemptPlay, canAdoptSave, faultOf, loadFault, openSave,
+  saveDiagnostic, sealSave, writeSave,
 } from "./save-guard.mjs";
 import {
   createSpeechSounds,
@@ -296,7 +291,7 @@ let openingTable = true;
 // plays a fresh world in this tab instead of refusing every card.
 let storageBlocked = false,
   migratedRunSeed = false;
-let saved = null;
+let saved = null, migratingSave = false;
 try {
   await localBackups?.restore();
   try {
@@ -306,14 +301,14 @@ try {
   }
   const retired = saved && retiredSave(saved);
   if (retired) {
-    // The old world is not opened: a fresh table carries only upgrades.
+    migratingSave = true;
     world = carryUpgrades(world, retired);
     rememberLocalUpgrades(world);
   } else if (saved) {
     openingTable = false;
     // A save from before run seeds takes one once, as a shared world does.
     const restored = openLocalSave(saved);
-    migratedRunSeed = !restored.run;
+    migratingSave = migratedRunSeed = !restored.run;
     world = wearLocalUpgrades(
       enableMotives(seedRun(restored, newRunSeed())),
     );
@@ -548,12 +543,13 @@ function loadSeen(reset = false) {
 }
 loadSeen();
 const saveCodec = { encode: encodeSave, read: decodeSave };
-function save() {
+function save(replace = false) {
   if (saveBlocked || sharedSession || storageBlocked) return false;
   try {
-    const encoded = writeSave(localStorage, SAVE_KEY, world, saveCodec);
+    saved = writeSave(localStorage, SAVE_KEY, world, saveCodec, saved, migratingSave || replace === true);
+    migratingSave = false;
     rememberLocalUpgrades(world);
-    void localBackups?.queue(encoded);
+    void localBackups?.queue(saved);
     return true;
   } catch (error) {
     const fault = faultOf(error, "storage", "write");
@@ -2498,7 +2494,7 @@ function resetTable(next = freshWorld()) {
   rowCollapsed = true;
   unblockSave();
   if (startingPip) loadSeen(true);
-  save();
+  save(true);
   $("reset-dialog").close();
   playNewWorldIntro({ arrival: startingPip && Boolean(world.opening) });
   if (titleShowing() && !pipPrelude()) {
@@ -2510,8 +2506,7 @@ function resetTable(next = freshWorld()) {
   render();
   resumeScene();
 }
-window.addEventListener("storage", (event) => {
-  if (sharedSession || event.key !== accountStorageKey(SAVE_KEY) || !event.newValue) return;
+function interruptForSave() {
   cancelPipTransition();
   playQueue.clear();
   releaseGhosts();
@@ -2522,19 +2517,24 @@ window.addEventListener("storage", (event) => {
   speechKey = null;
   speechText.forget();
   speechSounds.stop();
+}
+window.addEventListener("storage", (event) => {
+  if (sharedSession || event.key !== accountStorageKey(SAVE_KEY) || !event.newValue) return;
   try {
+    if (localStorage.getItem(SAVE_KEY) !== event.newValue) return;
+    const next = decodeSave(event.newValue);
+    if (!canAdoptSave(world, next, saved, event.oldValue)) return;
     const previous = world, previousQuests = shownQuests;
-    world = enableMotives(decodeSave(event.newValue));
+    interruptForSave();
+    world = enableMotives(next);
+    saved = event.newValue;
+    migratingSave = false;
     sleepView.reset(world, currentActor(world));
     loadSeen();
-    if (world.run && world.run.seed === previous.run?.seed &&
-        currentActor(world) === currentActor(previous))
-      shownQuests = previousQuests;
+    if (currentActor(world) === currentActor(previous)) shownQuests = previousQuests;
     renderedHand = "";
     quietExits = true;
     lineSeq = null;
-    // Another tab's play is not this player's: the hand stays as it was,
-    // less any card that has left the table.
     selectCards(selected.filter((id) => availableCards(world).includes(id)));
     unblockSave();
     resumeScene({ otherTab: true });

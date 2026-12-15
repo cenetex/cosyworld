@@ -1,3 +1,4 @@
+import { availableCards, cardPlay } from "../v2/card-game/cards.mjs";
 import { describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, exits, legalActions, nameOf, play, validateWorld, wantAPI } from "../v2/card-game/world.mjs";
 import { addSeaGrudge, homeAnchorOf, isHeldAtPlace, seaLaneBlockedByGrudge, setHomeAnchor, setRetentiveHold } from "../v2/card-game/rules.mjs";
@@ -68,6 +69,21 @@ describe("mythic odyssey", () => {
     expect(exits(byTurn, "station", "vale").length).toBeGreaterThan(0);
     const settledTurn = play(byTurn, legalActions(byTurn, "vale").find((a) => a.kind === "wait")).state;
     expect(settledTurn.mythic.odyssey.holds?.station).toBeUndefined();
+  });
+
+  it("shows a learned course barred by a grudge at Scylla’s dock", () => {
+    const s = createWorld({ seed: 13 });
+    s.packs["greek-drama"].scope = "full";
+    const dock = "greek-pagasae", port = "greek-sicily";
+    summonTransport(s, "greek-scylla", dock);
+    s.actors.vale.place = "greek-scylla";
+    addSeaGrudge(s, "vale", dock, port, "Poseidon");
+    expect(availableCards(s)).not.toContain(port);
+    learnLane(s, "vale", dock, port);
+    expect(availableCards(s)).toContain(port);
+    expect(courseOptions(s, "greek-scylla", "vale")).not.toContain(port);
+    expect(cardPlay(s, [port]).action).toBeFalsy();
+    expect(cardPlay(s, [port]).hint).toBe("Sea lane barred by grudge.");
   });
 
   it("blocks cursed sea lanes, validates saves strictly, and surfaces odyssey narrative facts", () => {

@@ -139,15 +139,27 @@ export const laneConditions = (from, to) =>
   Object.values(transports)
     .map((t) => laneGate(t, from, to))
     .find(Boolean) ?? null;
-const openLanes = (s, t, dock, actor = null, emptyRecall = false) =>
+const availableLanes = (s, t, dock, actor, emptyRecall = false) =>
   lanesFrom(t, dock).filter((to) => {
-    if (!entityActive(s, to) || (actor && seaLaneBlockedByGrudge(s, actor, dock, to))) return false;
+    if (!entityActive(s, to)) return false;
     const lane = laneBetween(t, dock, to);
     return lane?.opensWith
       ? (emptyRecall && lane.emptyRecall === true) ||
           conditionsMet(s, t.packId, lane.opensWith)
       : knowsLane(s, actor, dock, to);
   });
+const openLanes = (s, t, dock, actor, emptyRecall) =>
+  availableLanes(s, t, dock, actor, emptyRecall).filter((to) => !seaLaneBlockedByGrudge(s, actor, dock, to));
+
+export function grudgeLockedCourses(s, place, actor) {
+  if (!s.mythic?.odyssey?.grudges?.[actor]?.length) return [];
+  const found = shipAt(place);
+  if (!found) return [];
+  const [id, t] = found, state = read(s, id);
+  if (!atBerth(state)) return [];
+  return availableLanes(s, t, state.dock, actor).filter((to) => seaLaneBlockedByGrudge(s, actor, state.dock, to));
+}
+
 // A gated lane marked `sealed`, shut from the dock where the ship lies, shows
 // its port as a locked card to a traveller aboard; what opens it is read from
 // its gate (rules 102, 133).

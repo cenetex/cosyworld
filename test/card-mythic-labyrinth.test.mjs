@@ -1,3 +1,4 @@
+import { availableCards, cardPlay, lockWords, shutBoxes } from "../v2/card-game/cards.mjs";
 import { describe, expect, it } from "vitest";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import {
@@ -38,6 +39,21 @@ describe("mythic labyrinth primitive", () => {
     world.actors.keeper.fate = { state: "shade", place: "behind-station", home: "station", turn: world.turn };
     world = act(world, "wait", "vale");
     expect(world.mythic.labyrinth.tributes["behind-station"]).toBeUndefined();
+  });
+
+  it("keeps Troy’s exit locked in hand until Vale carries Linen", () => {
+    const s = createWorld({ seed: 7 });
+    s.packs["greek-drama"].scope = "full";
+    s.actors.vale.place = "greek-troy";
+    const camp = "greek-trojan-camp";
+    expect(availableCards(s)).toContain(camp);
+    expect(shutBoxes(s).some((box) => box.id === camp)).toBe(true);
+    expect(cardPlay(s, [camp]).action).toBeFalsy();
+    expect(cardPlay(s, [camp]).hint).toBe("Passages shift without a thread.");
+    expect(lockWords(s, camp, (id) => id === "greek-shelter-blanket")).toMatch(/thread.*Linen/);
+    s.items["greek-shelter-blanket"].holder = "vale";
+    expect(shutBoxes(s).some((box) => box.id === camp)).toBe(false);
+    expect(cardPlay(s, [camp]).action).toMatchObject({ kind: "move", target: camp });
   });
 
   it("blocks maze exit and scrambles returnTrail without threadItem, and restores exit with thread guidance", () => {

@@ -166,33 +166,33 @@ pub(super) fn seats_elsewhere(
 // What waits between seats is never lowered: a later save keeps the higher
 // level, then the higher experience, of the two.
 pub(super) fn save_progress(c: &Connection, user: &str, a: usize, progress: &Value) -> Result<()> {
+    validate_progress(progress)?;
     let rank = |p: &Value| {
         (
             p["level"].as_u64().unwrap_or(0),
             p["xp"].as_u64().unwrap_or(0),
         )
     };
-    let held: Option<String> = c
-        .query_row(
-            "SELECT progress FROM card_avatar_progress WHERE user=? AND actor=?",
-            params![user, a],
-            |r| r.get(0),
-        )
-        .optional()
-        .map_err(sql_error)?;
-    let held = held.and_then(|h| serde_json::from_str::<Value>(&h).ok());
-    let kept = match held {
-        Some(held) if rank(&held) > rank(progress) => held,
-        _ => progress.clone(),
-    };
+    if read_progress(c, user, a)?.is_some_and(|held| rank(&held) > rank(progress)) {
+        return Ok(());
+    }
     c.execute(
         "INSERT OR REPLACE INTO card_avatar_progress(user,actor,progress) VALUES(?,?,?)",
-        params![user, a, kept.to_string()],
+        params![user, a, progress.to_string()],
     )
     .map_err(sql_error)?;
     Ok(())
 }
-pub(super) fn take_progress(c: &Connection, user: &str, a: usize) -> Result<Option<Value>> {
+fn validate_progress(p: &Value) -> Result<()> {
+    if !matches!(p["xp"].as_u64(), Some(0..=1_000_000))
+        || p.get("level")
+            .is_some_and(|v| !matches!(v.as_u64(), Some(1..=1_000_000)))
+    {
+        return Err(sql_error("Invalid saved avatar progress"));
+    }
+    Ok(())
+}
+fn read_progress(c: &Connection, user: &str, a: usize) -> Result<Option<Value>> {
     let saved: Option<String> = c
         .query_row(
             "SELECT progress FROM card_avatar_progress WHERE user=? AND actor=?",
@@ -201,12 +201,19 @@ pub(super) fn take_progress(c: &Connection, user: &str, a: usize) -> Result<Opti
         )
         .optional()
         .map_err(sql_error)?;
+    let Some(raw) = saved else { return Ok(None) };
+    let progress = serde_json::from_str(&raw).map_err(sql_error)?;
+    validate_progress(&progress)?;
+    Ok(Some(progress))
+}
+pub(super) fn take_progress(c: &Connection, user: &str, a: usize) -> Result<Option<Value>> {
+    let saved = read_progress(c, user, a)?;
     c.execute(
         "DELETE FROM card_avatar_progress WHERE user=? AND actor=?",
         params![user, a],
     )
     .map_err(sql_error)?;
-    Ok(saved.and_then(|s| serde_json::from_str(&s).ok()))
+    Ok(saved)
 }
 pub(super) fn deck(c: &Connection, user: &str) -> Result<Vec<String>> {
     let sql = "SELECT DISTINCT upgrade FROM card_avatar_upgrades WHERE user=? AND upgrade LIKE 'arcanum-%' ORDER BY upgrade";

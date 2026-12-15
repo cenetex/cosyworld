@@ -3,6 +3,7 @@ const REASONS = {
   incompatible: "This save cannot be opened by this version of the game.",
   invariant: "This turn could not be saved. Your last save is kept.",
   storage: "The saved game could not be reached.",
+  conflict: "The save changed in another tab.",
 };
 
 export class SaveFault extends Error {
@@ -55,12 +56,31 @@ export function sealSave(world, { encode, read }) {
   return text;
 }
 
-export function writeSave(storage, key, world, codec) {
+const sameRun = (a, b) =>
+  a.run?.seed === b.run?.seed && a.run?.id === b.run?.id;
+
+export function canAdoptSave(world, next, saved, oldValue) {
+  if (!sameRun(world, next) || !Number.isSafeInteger(next.revision)) return false;
+  return next.revision > world.revision ||
+    (next.revision === world.revision && !!saved && saved === oldValue &&
+      JSON.parse(saved).revision === world.revision);
+}
+
+export function writeSave(storage, key, world, codec, expected, replace = false) {
   const text = sealSave(world, codec);
   try {
+    const current = expected === undefined ? storage.getItem(key) : expected;
+    if (current !== null && !replace && Number.isSafeInteger(world.revision)) {
+      const stored = JSON.parse(current);
+      if (!sameRun(world, stored) || !Number.isSafeInteger(stored.revision) ||
+          stored.revision > world.revision ||
+          (stored.revision === world.revision && expected === undefined && current !== text))
+        throw new SaveFault("conflict", "write");
+    }
+    if (storage.getItem(key) !== current) throw new SaveFault("conflict", "write");
     storage.setItem(key, text);
   } catch (cause) {
-    throw new SaveFault("storage", "write", cause);
+    throw faultOf(cause, "storage", "write");
   }
   return text;
 }

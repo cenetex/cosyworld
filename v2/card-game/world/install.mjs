@@ -114,7 +114,12 @@ export function installPacks(s) {
     for (const [id, a] of Object.entries(pack.avatars))
       for (const [other, n] of Object.entries(a.bonds || {}))
         if (id !== other && Object.hasOwn(s.actors, other)) s.actors[id].trust[other] = n;
-    if (pack.mythic) installPackMythic(s, pack);
+  }
+  const installed = new Set(Object.keys(s.mythic === undefined ? {} : s.mythic));
+  for (const pack of packDefinitions) {
+    if (!pack.mythic) continue;
+    const missing = Object.entries(pack.mythic).filter(([key]) => mounted.includes(pack) || !installed.has(key));
+    if (missing.length) installPackMythic(s, { mythic: Object.fromEntries(missing) });
   }
   installArcana(s);
   installItemCycle(s, added);

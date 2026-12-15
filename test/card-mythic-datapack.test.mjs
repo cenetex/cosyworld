@@ -129,6 +129,21 @@ it("hydrates greek-drama mythic rules on mount and keeps legacy worlds without s
   expect(() => validateWorld(decodeSave(encodeSave(fresh)))).not.toThrow();
 });
 
+it("upgrades mounted packs without replaying resolved mythic events", () => {
+  const s = createWorld({ seed: 9 });
+  const initial = s.mythic;
+  delete s.mythic;
+  const upgraded = decodeSave(encodeSave(s));
+  expect(upgraded.mythic).toEqual(initial);
+  delete upgraded.mythic.odyssey.holds["greek-sicily"];
+  delete upgraded.mythic.odyssey.anchors["greek-odysseus"];
+  delete upgraded.mythic.labyrinth.tributes["greek-tauris"];
+  delete upgraded.mythic.wrath;
+  const loaded = decodeSave(encodeSave(upgraded));
+  expect(loaded.mythic).toEqual({ ...upgraded.mythic, wrath: initial.wrath });
+  expect(decodeSave(encodeSave(loaded)).mythic).toEqual(loaded.mythic);
+});
+
 it("applies all dynamic mythic choice effects and preserves world validity", () => {
   const s = createWorld(2);
   delete s.mythic;
