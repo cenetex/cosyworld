@@ -1,3 +1,4 @@
+import { foldTrail } from "./landscape/folded-trails.mjs";
 import { roadHeight, roadDepth } from "./shore-escort.mjs";
 import { canonicalPlace, crossings, packDefinitions, places, transports, frontierLayout, voidNumber } from "./rules.mjs";
 import { trailRoutes, groupClose, projectFoot } from "./shore-route.mjs";
@@ -134,6 +135,7 @@ function surveyTrails() {
     const sign = direction(p, q);
     const reach = from === "greek-cithaeron-shrine" ? .25 : 4.1;
     const points = sourcePath(...(sign > 0 ? [p, q] : [q, p]), Math.abs(q[0] - p[0]), kind, reach);
+    if (kind !== "stars") foldTrail(points, sign > 0 ? from : to, sign > 0 ? to : from, kind);
     paths.set(from + "/" + to, { from, to, kind, points, sign });
     for (const [index, [x, y, z]] of points.entries()) {
       const i = Math.floor(x / span), j = Math.floor(z / span);
