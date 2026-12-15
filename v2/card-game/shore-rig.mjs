@@ -69,7 +69,7 @@ function ladderPose({ height, pitch, weight, carrying }) {
       const release = Math.min(1, Math.max(0, (y - .56) / .38));
       return { target: [side * .205, y, z], weight: weight * release };
     }
-    return { target: [side * .115, y + .1, z - .125], weight, pole: [side * .13, 0, .3] };
+    return { target: [side * .115, y + .1, z - .125], weight, pole: [side * .25, 0, .2] };
   }
   return { angles, goal, carrying };
 }

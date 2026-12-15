@@ -29,6 +29,9 @@ it.each(["vale", "mara", "ash", "tavi", "rue", "nell", "orin"])(
       for (const part of [.25, .5, .75]) {
         const feet = sample(i + part);
         const planted = feet[(i + 1) % 2];
+        const contact = planted[2] - .32 * planted[1];
+        expect(contact).toBeGreaterThan(.12);
+        expect(contact).toBeLessThan(.22);
         expect(planted[1] + part * pitch).toBeCloseTo(pitch, 2);
         if (part === .5) expect(planted[2] - feet[i % 2][2]).toBeGreaterThan(.05);
         ascent.push([i + part, rig.skin.slice()]);
