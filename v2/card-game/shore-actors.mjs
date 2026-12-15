@@ -2,6 +2,7 @@ import { modelFamily } from "./stage-cast.mjs";
 import { voidModels, voidSeed } from "./void-models.mjs";
 import { shareModel } from "./cast-portraits.mjs";
 import { combatCue, combatJoints, sampleJoints } from "./shore-combat.mjs";
+import { propMount } from "./shore-props.mjs";
 import { placement, playable, sceneRig, companyRig } from "./shore-route.mjs";
 import { sceneTracer } from "./black-pond/ink/tracing.mjs";
 
@@ -49,7 +50,8 @@ function visibleActor(stage, state, id) {
       (item.dataset.item === "lamp" && !actor.lamp))
   )
     return null;
-  return state.company || playable(id) ? { ...actor, carrying: actor.lamp || !!item } : actor;
+  const held = actor.props?.some(p => p.slot === "held");
+  return state.company || playable(id) || held ? { ...actor, carrying: actor.lamp || !!item || !!held } : actor;
 }
 
 function performanceFor(previous, actor, state, place, now) {
@@ -95,6 +97,8 @@ function performanceFor(previous, actor, state, place, now) {
     reduced: state.reduced,
     fates,
     held,
+    props: actor.props,
+    mounts: actor.props?.map(({ item }) => propMount(item).bone),
     shade: fates?.shade,
     start: same ? previous.start : now,
   };
@@ -155,6 +159,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
     hiddenCloth?.style.removeProperty("opacity");
     hiddenCloth = null;
     if (figure) {
+      delete figure.dataset.shoreProp;
       delete figure.dataset.shoreDuel;
       shotStart = null;
       delete figure.dataset.shoreModel;
@@ -176,7 +181,9 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
     draw = canvas = gl = mesh = resources = null;
   }
 
-  function grip(dx, y, h) {
+  function grip(hasHeld, dx, y, h) {
+    if (hasHeld && !figure.dataset.shoreProp) figure.dataset.shoreProp = "true";
+    if (!hasHeld) delete figure.dataset.shoreProp;
     const route = placement.get(figure);
     const transfer = route?.transfer;
     if (transfer && !transfer.giver) return;
@@ -242,7 +249,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
           pose.turn = sign * (1.12 + (angle - 1.12) * t * t * (3 - 2 * t));
         }
         const [dx, y] = draw({ ...pose, now });
-        grip(dx, y, h);
+        grip(draw.hasHeld, dx, y, h);
         if (!last && (gl.isContextLost() || gl.getError() !== gl.NO_ERROR))
           return dispose();
         if (!figure.dataset.shoreModel) {
@@ -273,6 +280,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
     if (!current.lamp) return true;
     delete figure.dataset.shorePending;
     delete figure.dataset.shoreModel;
+    delete figure.dataset.shoreProp;
     return false;
   }
 
@@ -318,6 +326,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
         id,
         pips.hasAttribute("data-guarding") ? "guard" : "ready",
         current.lamp,
+        current.mounts,
       );
   }
 
@@ -347,7 +356,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
           start,
           duration: next.duration,
           from: sampleJoints(cue, start) ?? standing,
-          to: combatJoints(id, next.pose, current.lamp),
+          to: combatJoints(id, next.pose, current.lamp, current.mounts),
         };
       } else if (detail.phase !== "telegraph") return;
     }
@@ -447,7 +456,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
     if (!pose) return null;
     if (figure.hasAttribute("data-shore-pending")) delete figure.dataset.shorePending;
     if (!figure.dataset.shoreModel) figure.dataset.shoreModel = id;
-    grip(pose[0], pose[1]);
+    grip(mesh.hasHeld, pose[0], pose[1]);
     return pose[2];
   }
   return { role, update, dispose, step, refresh, ready: () => !!figure && !!mesh && (!current.lamp || mesh.lampReady) };
