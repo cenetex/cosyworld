@@ -298,8 +298,9 @@ export function sharedRooms(gl) {
       const y = project([p.x, p.y, p.z], camera, aspect)[1];
       if (y <= camera[5] || p.y >= camera[1]) return;
       for (const mark of marks) {
+        const u = Math.max(0.11, Math.min(0.89, mark.x));
         const v = Math.max(camera[5] + 0.05, y + 0.038 - mark.lift * 0.0048);
-        mark.anchorPoint = unprojectFloor([mark.x, v], camera, aspect, p.y);
+        mark.anchorPoint = unprojectFloor([u, v], camera, aspect, p.y);
       }
     }
     const mesh = floorMesh(marks, camera, aspect, id, support);

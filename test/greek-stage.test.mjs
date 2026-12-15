@@ -12,6 +12,7 @@ it("animates Oedipus's story forms and the guard's encounters", () => {
   }
   expect(storyPortrait({ id: "greek-guard", cutout: "./assets/greek-drama/guard-royal-spear.webp" })).toBe(false);
   expect(storyPortrait({ id: "greek-ismene", cutout: "./assets/greek-drama/chthonic-ismene.png" })).toBe(false);
+  expect(storyPortrait({ id: "greek-story-aristophanes-thesmophoria-second", role: "greek-story-aristophanes-thesmophoria-second", cutout: "./assets/greek-drama/repertoire-greek-story-aristophanes-thesmophoria-second.webp" })).toBe(false);
 });
 
 it("preserves authored portraits outside ordinary stage poses", () => {

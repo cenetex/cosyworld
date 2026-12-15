@@ -105,8 +105,9 @@ export function floorMesh(marks, target, aspect, place, support) {
     const size = height / project(at, target, aspect)[2];
     const facing = Math.atan2(target[0] - at[0], target[2] - at[2]);
     const paper = /map|pass|card|sketch|notebook|writ|routes|tag|weaving/.test(id);
+    const disk = /shield|seal|token|wayfinder|ring-|gorgon/.test(id);
     const angle = (x < 0.5 ? 1 : -1) * (paper ? 0.25 : 0.17);
-    const point = pose(model, at, size, facing + angle, paper ? 0.61 : 0);
+    const point = pose(model, at, size, facing + angle, paper ? 0.61 : disk ? 0.42 : 0);
     const foot = [at[0], at[1], at[2], size];
     for (const [a, b, d, k] of model.triangles) {
       const flame = id === "lamp" && (k === "#ffdc79" || k === "#fff4bf");

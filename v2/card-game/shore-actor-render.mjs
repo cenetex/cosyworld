@@ -385,7 +385,9 @@ export async function createPortrait(gl, id, bytes, onReady) {
     const palette = getPalette?.() ?? castPalette(Number(!!night));
     const route = placement.get(figure);
     if (figure && (!route || route.presence === 0)) return null;
-    const resting = name === "Sleep" || name === "Repose";
+    const sleepBust = !route && framing === "portrait" && name === "Sleep";
+    const resting = (name === "Sleep" || name === "Repose") && !sleepBust;
+    if (sleepBust) name = model.clips.has("Ground Idle") ? "Ground Idle" : "Idle";
     const transfer = !resting && route?.transfer;
     if (!resting && route?.trading) {
       carrying = true;
@@ -411,7 +413,9 @@ export async function createPortrait(gl, id, bytes, onReady) {
     const settled = route ? 1 - Math.max(strength, Math.abs(glance)) : 0;
     const pitch = playable(id) && !roll ? 11 : id === "moth" ? 5 : 2;
     const look = id === "moth" ? 19 : playable(id) && turn < 0 ? -10 : 0;
-    const face = framing === "portrait" && !resting
+    const face = sleepBust
+      ? { weights: [.1, .08, .79, .05, .04, .04, 0, 1, 1], nod: 9, gaze: -1.7, tilt: -8 }
+      : framing === "portrait" && !resting
       ? { weights: [.14, .14, .75, .1, .24, .24, turn > 0 ? -.18 : .18, 0, 0] }
       : !reduced && !resting && !combat && !route?.walking &&
       !route?.reach && !route?.trading && !transfer && !prior && !aim

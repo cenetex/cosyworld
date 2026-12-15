@@ -2,10 +2,10 @@ function seated(breath, scale, tucked, wheels, robe) {
   const bow = tucked ? 22 : 13;
   return {
     Hips: [0, 0, 0, -.90 * scale, -.26 * scale],
-    Spine: [bow * .5, 0, -3],
-    Chest: [bow * .5 - breath, 2, 1],
-    Neck: [8 - breath * .25, -5, 3],
-    Head: [tucked ? 17 : 20, -25, tucked ? 10 : -15],
+    Spine: [bow * .35, 0, -3],
+    Chest: [bow * .35 - breath, 2, 1],
+    Neck: [5 - breath * .25, -4, 2],
+    Head: [tucked ? 11 : 12, -22, tucked ? 8 : -11],
     "Thigh.L": [-141, 0, 0],
     "Shin.L": [83, 0, 0],
     "Foot.L": [52, 0, 0],
