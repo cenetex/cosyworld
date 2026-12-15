@@ -1,3 +1,4 @@
+import { effects } from "./shore-materials.mjs";
 import { watershed } from "./landscape/watershed.mjs";
 import { landmarks } from "./landscape/landmarks.mjs";
 import { hamlets } from "./landscape/hamlets.mjs";
@@ -18,7 +19,7 @@ export function buildValley(kit, state) {
         ],
         i ? [0.97, v, 0.03, w] : [0.03, v, 0.97, w],
         shading,
-        5,
+        effects.sky,
       );
     };
     panel(32, -0.01, 0.01, 0.54, 1);

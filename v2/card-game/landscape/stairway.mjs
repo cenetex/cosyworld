@@ -1,3 +1,4 @@
+import { crossingWater } from "../shore-materials.mjs";
 import { hillside } from "./hillside.mjs";
 import { lookingGlass } from "./looking-glass.mjs";
 import { wings } from "./street-sets.mjs";
@@ -60,7 +61,7 @@ function floorboards(kit, link) {
     const A = (t, v = 0) => start(t, dy + v), B = (t, v = 0) => end(t, -dy + v);
     if (form === "mirror") {
       const u = (i / decks.length - .5) * 2, v = ((i + 1) / decks.length - .5) * 2;
-      quad("#ffffff", [A(-1), B(-1), B(1), A(1)], [[-1, u], [-1, v], [1, v], [1, u]], 1, 30);
+      quad(crossingWater, [A(-1), B(-1), B(1), A(1)], [[-1, u], [-1, v], [1, v], [1, u]]);
       continue;
     }
     const w = stone ? 5 : helix ? 2 : 4;

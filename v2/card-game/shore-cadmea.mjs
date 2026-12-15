@@ -1,4 +1,4 @@
-import * as m from "./shore-materials.mjs";
+import { theban as m } from "./shore-materials.mjs";
 import { sites, paths, roadHeight } from "./shore-escort.mjs";
 
 export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, seventhOpen, night}) {

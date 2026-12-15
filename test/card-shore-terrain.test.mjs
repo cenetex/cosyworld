@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildTerrain, rgb } from "../v2/card-game/shore-terrain.mjs";
-import * as theban from "../v2/card-game/shore-materials.mjs";
+import { theban, effects as shoreEffects } from "../v2/card-game/shore-materials.mjs";
 
 import {
   sceneLights,
@@ -180,7 +180,7 @@ describe("Registered 3D places", () => {
         const data = batches.find((batch) => batch.material === key).vertices;
         const heights = [];
         for (let i = 8; i < data.length; i += 9)
-          if (data[i] === 5) heights.push(data[i - 7]);
+          if (data[i] === shoreEffects.sky) heights.push(data[i - 7]);
         return heights;
       };
       const extension = sky("");

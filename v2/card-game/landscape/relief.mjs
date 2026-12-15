@@ -104,7 +104,7 @@ export function heightField({ left, right, back, front, step }, elevation) {
           points,
           tile(uv, i, j),
           corners(tone, i, j),
-          0,
+          undefined,
           pigment && corners(color, i, j),
         );
       }

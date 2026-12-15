@@ -1,3 +1,4 @@
+import { effects } from "../shore-materials.mjs";
 import { bankHeight as level } from "./surfaces.mjs";
 import { tile } from "./relief.mjs";
 import { waterLilies } from "./lilies.mjs";
@@ -17,7 +18,7 @@ export function wall(
   top,
   uv,
   light = 1,
-  effect = 0,
+  effect = effects.base,
 ) {
   quad(
     material,
@@ -45,7 +46,7 @@ function hills({ quad, cylinder, rock }, state, basin) {
       12.7,
       tile(canopy, i, 0),
       1.34,
-      5,
+      effects.sky,
     );
   }
   if (state.station)
@@ -59,7 +60,7 @@ function hills({ quad, cylinder, rock }, state, basin) {
       9.58,
       [0.554, 0.086, 0.702, 0.347],
       1.24,
-      6,
+      effects.moon,
     );
   function pine(x, z, h, wide, root) {
     if (state.back && x < -5.5 && z < -8.4) return;
@@ -102,7 +103,7 @@ function hills({ quad, cylinder, rock }, state, basin) {
           [1.51, 1.66, 1.24, 1.08].map(
             (v) => v * (0.93 + 0.18 * Math.sin(k + i)),
           ),
-          7,
+          effects.pine,
         );
       }
     }
@@ -129,7 +130,7 @@ function hills({ quad, cylinder, rock }, state, basin) {
       y + r,
       [0, 0, 1, 1],
       0.78,
-      1,
+      effects.reeds,
     ),
   );
   wall(
@@ -142,7 +143,7 @@ function hills({ quad, cylinder, rock }, state, basin) {
     47,
     undefined,
     [0.45, 0.45, 1, 1],
-    5,
+    effects.sky,
   );
 }
 
@@ -299,14 +300,14 @@ function bank({ quad, box, grid, rock }, layer, mirrorWalk) {
       0.015 + r,
       x < 0 ? [0, 0, 1, 1] : [1, 0, 0, 1],
       1,
-      1,
+      effects.reeds,
     );
   }
   const rushes = layer("rushes");
   for (let i = 0; i < 28; i++) {
     const x = -3.3 - rushes(i, 0) * 2.4,
       z = -5 - rushes(i, 1) * 11;
-    wall(quad, "reeds", x, x + 1.1, z, 0.29, 0.95, [0, 0, 1, 1], 0.84, 1);
+    wall(quad, "reeds", x, x + 1.1, z, 0.29, 0.95, [0, 0, 1, 1], 0.84, effects.reeds);
   }
 }
 

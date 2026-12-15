@@ -1,5 +1,6 @@
+import { crossingWater, shadow as ink } from "../shore-materials.mjs";
 const iron = "#283448", brass = "#d59151", teal = "#316268", wood = "#623634";
-const brick = "#a65943", stone = "#ddad79", ink = "#281f31";
+const brick = "#a65943", stone = "#ddad79";
 
 function lowerStreet({ box }, link) {
   const { ends, form, center, y, z, below, width } = link;
@@ -281,7 +282,7 @@ export function wings(kit, link, night) {
   else if (link.form === "mirror") {
     const [x, y, z] = link.ends[0];
     kit.box(iron, [link.center, y - .164, link.z], [6.41, .31, 1.99]);
-    kit.quad("#ffffff", [[x - 6.15, y, z - 1.11], [x, y, z - 1.11],
-      [x, y, z + 1.11], [x - 6.15, y, z + 1.11]], [[-1, -2], [-1, -1], [1, -1], [1, -2]], 1, 30);
+    kit.quad(crossingWater, [[x - 6.15, y, z - 1.11], [x, y, z - 1.11],
+      [x, y, z + 1.11], [x - 6.15, y, z + 1.11]], [[-1, -2], [-1, -1], [1, -1], [1, -2]]);
   }
 }

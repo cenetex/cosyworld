@@ -1,3 +1,4 @@
+import { cornice } from "../shore-materials.mjs";
 import { samples } from "./relief.mjs";
 import { smoothStep } from "./surfaces.mjs";
 
@@ -139,7 +140,7 @@ function street({ box, cylinder, quad }, { center: x, y, z, halfSpan: r, key }) 
     const u = side * (r + 0.88) / 2;
     block(plaster, u, 0, -2.51, r - 0.88, top, 1.92);
     block(trim, u, 0, -1.55, r - 0.88, 0.69, 0.1);
-    block("#f3d091", u, 0.69, -1.55, r - 0.88, 0.068, 0.14);
+    block(cornice, u, 0.69, -1.55, r - 0.88, 0.068, 0.14);
     if (!gateway) {
       block("#623940", u, 1.55, -1.54, 0.63, 0.84, 0.12);
       for (const s of [-1, 1]) block(trim, u + 0.47 * s, 1.55, -1.49, 0.3, 0.84, 0.09);
@@ -156,7 +157,7 @@ function street({ box, cylinder, quad }, { center: x, y, z, halfSpan: r, key }) 
   if (gateway) {
     for (const side of [-1, 1]) {
       block("#dbaa77", 1.03 * side, 0, -1.27, 0.52, 2.81, 0.63);
-      block("#f3d091", 1.03 * side, 2.68, -1.27, 0.69, 0.18, 0.88);
+      block(cornice, 1.03 * side, 2.68, -1.27, 0.69, 0.18, 0.88);
       block("#995347", 1.03 * side, 3.27, -1.45, 0.63, 1.68, 0.09);
     }
     block("#724555", 0, 2.86, -1.18, 3.14, 0.26, 0.88);

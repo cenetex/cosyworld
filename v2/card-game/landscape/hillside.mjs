@@ -1,3 +1,4 @@
+import { branchWood, foliage, theban } from "../shore-materials.mjs";
 import { flights, terrace } from "./terraces.mjs";
 import { samples } from "./relief.mjs";
 
@@ -78,7 +79,7 @@ export function hillside(kit, { x, y, z, night, index = 0 }) {
       const t = i * 2.4, dx = Math.sin(t) * .33 * spread;
       const tip = [u + dx, v + .47 * spread + .16 * Math.sin(i), depth + .19 * Math.cos(t)];
       beam(tile, [u, v + .1, depth], tip, .038);
-      const leaf = { color: i % 2 ? "#568152" : "#326865", effect: 26 };
+      const leaf = foliage(i % 2 ? "#568152" : "#326865");
       const ring = (j, r, height) => at(
         tip[0] + spread * r * Math.sin(t + j * Math.PI / 3),
         tip[1] + spread * height,
@@ -153,10 +154,10 @@ export function hillside(kit, { x, y, z, night, index = 0 }) {
   for (const side of [-1, 1]) {
     const u = side * 3.61, v = street + 1.56 + side * .31;
     const fork = [u, v - .54, 4.52];
-    beam("#64413c", [u - side * .23, street - .12, 4.52], fork, .146);
+    beam(branchWood, [u - side * .23, street - .12, 4.52], fork, .146);
     for (const twig of [-1, 1]) {
       const crown = [u + twig * .42, v + twig * .34, 4.52];
-      beam("#64413c", fork, crown, .089);
+      beam(branchWood, fork, crown, .089);
       canopy(...crown, 1.21);
     }
   }
@@ -279,7 +280,7 @@ function mountainside(kit, { x, y, z, index }) {
       const length = (.18 + rock(seed, i) * .26) * scale;
       const joint = s => [u + a * length * .53 + s * b, h + length * (.48 + .35 * b), d + b * length * .43 - s * a];
       const tip = [u + a * length, h + length * (.25 + .5 * b), d + b * length];
-      kit.quad({ color: plants[i % 4], effect: 26 }, [bud, joint(-.05), tip, joint(.05)],
+      kit.quad(foliage(plants[i % 4]), [bud, joint(-.05), tip, joint(.05)],
         undefined, [.55, .89, 1.19, 1]);
     }
   }
@@ -287,7 +288,7 @@ function mountainside(kit, { x, y, z, index }) {
     const leaf = (i, side) => [u + .075 * Math.sin(i * .82 + seed) + side, h - i * .077, d + .04 * i];
     for (let i = 0; i < 6 + 7 * rock(seed, 81); i++) {
       const w = ((i % 2 ? 1 : -1) * .17) * (1 - .04 * i);
-      kit.quad({ color: plants[(seed + i) % 3], effect: 26 },
+      kit.quad(foliage(plants[(seed + i) % 3]),
         [leaf(i, 0), leaf(i + .32, w * .65), leaf(i + 1.8, w), leaf(i + 1.2, -.015)],
         undefined, [1, 1.2, .58, .63]);
     }
@@ -299,7 +300,7 @@ function mountainside(kit, { x, y, z, index }) {
     for (let k = 0; k < a.length; k++) {
       const j = (k + 1) % a.length;
       const light = .77 + .28 * rock(i, 7) + .11 * rock(i, k + 10);
-      kit.quad({ color: strata[k], effect: 10 }, [a[k], b[k], b[j], a[j]],
+      kit.quad({ ...theban.masonry, color: strata[k] }, [a[k], b[k], b[j], a[j]],
         undefined, [light, light, .84 * light, .84 * light]);
     }
     const [u] = columns[i];
