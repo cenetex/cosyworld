@@ -7,7 +7,7 @@ export function marketTerraces(kit, layer) {
   const quay = quayHeight(2.7);
   marketAwning(kit, [-11.16, quay, 2.7], 2.24, 1.76, 2.8, "#a73724");
   pottery(kit, [-10.99, quay, 3.61], layer("arcade"));
-  const x = -10.85, z = -9.24;
+  const x = -10.85, z = -8.21;
   const y = quayHeight(z) + .15;
   kit.box(theban.masonry, [x, y - .21, z + .62], [1.92, .42, 1.48]);
   kit.box(theban.marble, [x, y - .046, z + 1.42], [2, .1, .16]);

@@ -198,11 +198,11 @@ const coast = {
       materials: { skyline: greek(open, night) },
       lights: night
         ? [
-            [8.3, 2.58, -5.74, 0.9],
+            [20.8, 2.58, -5.74, 0.9],
             [-9.58, 2, -2.9, 0.55],
             [-10.12, 3.82, -15.42, 0.94],
-            [-31, 4, -14, 0.9], [-22, 3.8, -13, 0.85],
-            [1, 3.9, -13, 0.82], [32, 4.4, -16, 0.92], [49, 4.7, -15, 1],
+            ...sites.filter(site => ["greek-sanctuary", "greek-palace", "greek-gate", "greek-seven-gates", "greek-oedipus-court"].includes(site.id))
+              .map(({ x, y, z }) => [x + 1, y + 2.22, z - 2.36, .94]),
           ]
         : [],
       seed: world.run?.seed ?? 143,
