@@ -177,7 +177,10 @@ const coast = {
     return point;
   },
   load: async () => (await import("./shore-thebes.mjs")).buildThebes,
-  describe({ id, world, painting, night }, covered) {
+  describe({ id, world, painting, night, traveler }, covered, closed = covered) {
+    const room = "greek-jocasta-rooms";
+    const jocasta = id === "greek-oedipus-court" && world.actors && world.items && world.packs && !closed(room) &&
+      exits(world, id, traveler ?? currentActor(world)).includes(room) && backdrop(room, world, covered);
     const vessel = world.transports?.["greek-ship"];
     const docked =
       id === "greek-harbor"
@@ -191,6 +194,7 @@ const coast = {
     };
     return {
       docked,
+      doors: { jocasta },
       quayLamp: [0.685, 0.815, 6.51],
       cityOpen: gate("greek-gate"),
       seventhOpen: gate("greek-seven-gates"),

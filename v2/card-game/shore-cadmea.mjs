@@ -2,7 +2,10 @@ import { theban as m } from "./shore-materials.mjs";
 import { sites, paths, roadHeight, roadDepth } from "./shore-escort.mjs";
 import { marketAwning } from "./landscape/street-sets.mjs";
 
-export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, seventhOpen, night}) {
+export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, seventhOpen, night, doors}) {
+  const openCourt = !!doors?.jocasta;
+  const {x: courtX,y: courtY,z: courtZ} = sites.at(-1);
+  const cx = courtX+1;
   const iron = night ? "#271e21" : "#503532";
   function wall(mat, x, y, z, w, h, light = 1) {
     const a = x - w / 2, b = x + w / 2;
@@ -61,6 +64,7 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
   for (let j=0; j<37; j++) {
     const rear = j>=16 && j<26;
     const x = rear ? (j<21 ? -41 : 46) + (j-16)%5*3.6 : j<16 ? -47+j*3.1 : 41+(j-26)*3.2;
+    if (openCourt && Math.abs(x-cx) < 7.5) continue;
     const z = rear ? -31+.72*Math.cos(j*23) : roadDepth(x)-10.4-1.8*Math.cos(j*23);
     const h = roadHeight(x) + (rear ? 5.6 : 2.1) + 2.5*Math.sin(j*37)**2;
     const variant = j%4;
@@ -190,11 +194,16 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
   facade(1,false);
   facade(4,cityOpen);
   facade(8,seventhOpen);
-  const {x: courtX,y: courtY,z: courtZ} = sites.at(-1);
-  const cx = courtX+1;
   box(m.masonry,[cx,courtY-.94,courtZ-4.63],[11.4,1.88,3.8]);
-  box(m.lime,[cx,courtY+2.48,courtZ-5.31],[11.2,6.3,1.72]);
-  door(cx,courtY+.38,courtZ-4.16,false);
+  if (openCourt) {
+    box(m.lime,[cx,courtY+4.49,courtZ-5.31],[11.2,2.28,1.72]);
+    box(m.marble,[cx,courtY+.215,courtZ-6.185],[9.2,.47,4.09]);
+    for (const s of [-1,1]) {
+      box(m.lime,[cx+s*3.52,courtY+1.34,courtZ-5.31],[4.16,4.02,1.72]);
+      box(m.masonry,[cx+s*4.6,courtY+2.52,courtZ-8.06],[1.3,4.18,3.8]);
+    }
+  } else box(m.lime,[cx,courtY+2.48,courtZ-5.31],[11.2,6.3,1.72]);
+  door(cx,courtY+.45,courtZ-4.16,openCourt);
   for(const side of [-1,1]) {
     box(m.banner,[cx+side*3.12,courtY+2.24,courtZ-4.33],[1.09,3.73,.16]);
     box(m.masonry,[cx+side*4.75,courtY+.36,courtZ-3.91],[1.81,.86,1.32]);
@@ -273,6 +282,7 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     }
   }
   for (const n of [-49,-48,-47,-41,-40,-39,-28,-27,-25,-15,-12,-4,4,40,48,50,51,59,61,69,70]) {
+    if (openCourt && Math.abs(n-cx) < 5.6) continue;
     tree(n,roadDepth(n)-6.24-Math.cos(n)*.8,3.2+2.4*Math.sin(n)**2);
   }
   const well=sites[2], p=well.x+.94, z=well.z-3.5;

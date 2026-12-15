@@ -1,0 +1,105 @@
+import { expect, it, vi } from "vitest";
+import { createShoreView } from "../v2/card-game/shore-view.mjs";
+import { sharedRooms } from "../v2/card-game/realm-geometry.mjs";
+
+vi.mock("../v2/card-game/black-pond/ink/pond-paint.mjs", () => ({
+  painter: gl => ({ mount: mesh => ({ ...mesh, dispose() {} }), render: gl.draw, dispose() {} }),
+}));
+
+it("keeps the floor model anchored through detail shots and hides it during action", () => {
+  const gl = { canvas: { dataset: {} }, draw: vi.fn() };
+  const rooms = sharedRooms(gl);
+  const item = { dataset: { item: "lamp" }, offsetWidth: 60, offsetLeft: 180, querySelector: () => null };
+  const stage = { dataset: {}, clientWidth: 800, clientHeight: 600, querySelector: () => null, querySelectorAll: () => [item] };
+  const state = { id: "greek-jocasta-rooms", actors: [], region: { streamed: true } };
+  rooms.mount([{ current: true, part: { vertices: new Float32Array() } }]);
+  const draw = (dataset, movingLens = false) => {
+    stage.dataset = dataset;
+    const data = new Float32Array(32);
+    data.set([0, 2.16, 4.19, 0, 0, dataset.cardShot ? .96 : 1, .6], 4);
+    rooms.draw({ ...state, movingLens }, stage, data, 800, 600, 0);
+    return gl.draw.mock.lastCall[0];
+  };
+  vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "0" }));
+  try {
+    expect(draw({})[1].vertices.length).toBeGreaterThan(0);
+    const anchors = gl.canvas.dataset.floorModels;
+    item.dataset.cardDetail = "";
+    const detail = { cardShot: "detail" };
+    expect(draw(detail, true)).toHaveLength(2);
+    expect(draw(detail)[1].vertices.length).toBeGreaterThan(0);
+    expect(gl.canvas.dataset.floorModels).toBe(anchors);
+    for (const shot of [{ combat: "" }, { shoreWalking: "" }, { shoreShot: "talk" }, { cardShot: "pair" }])
+      expect(draw({ ...detail, ...shot })).toHaveLength(1);
+  } finally {
+    rooms.dispose();
+    vi.unstubAllGlobals();
+  }
+});
+
+const frames = [];
+const gpu = {
+  _init: () => 1, _add_batch: () => 1, _clear_terrain: vi.fn(),
+  _frame() { frames.push(this.sceneData[4]); return 1; },
+};
+vi.mock("../v2/card-game/shore-gpu.mjs", () => ({ default: async () => gpu }));
+vi.mock("../v2/card-game/shore-actors.mjs", () => ({ createShoreActors: () => ({ step() {}, update() {}, render() {} }) }));
+vi.mock("../v2/card-game/stage-ink.mjs", () => ({ stageInk: () => () => {} }));
+vi.mock("../v2/card-game/depth-parallax-view.mjs", () => ({ renderDepth() {} }));
+vi.mock("../v2/card-game/stage-light-view.mjs", async original => ({
+  ...await original(), stageLight: () => ({ outside: { water: [0, 0, 0, 0], air: [0, 0, 0, 0], shade: [1, 1, 1], sky: 1 } }),
+}));
+vi.mock("../v2/card-game/realm-scenes.mjs", () => ({
+  realmSite: input => input.site, offeredRoute() {}, crossing: () => false, realmWindow: () => ({ neighbors: [], roads: [] }),
+  isCompany: () => false, belowWaterline: () => false,
+}));
+
+it("renders the departing camera until the latest landscape is ready", async () => {
+  const build = ({ box }) => box("#ffffff", [0, 0, 0], [1, 1, 1]);
+  function next(x, loading) {
+    const id = String(x);
+    const region = {
+      id, load: async () => loading, describe: () => ({ id, lights: [] }), paths: [{ follow: true }],
+      mark: () => ({ x, y: 0, z: 0 }), camera: () => [x, 2, 5, 0],
+    };
+    return { world: { turn: x, run: { seed: 15 } }, id, actors: () => [], site: { id, leg: 0, u: 1, region } };
+  }
+  let tick;
+  const element = () => ({
+    dataset: {}, style: { setProperty() {}, removeProperty() {} }, getContext: () => ({}),
+    getBoundingClientRect: () => ({ width: 960, height: 640, left: 0, top: 0 }),
+    children: [], matches: () => false, hasAttribute: () => false, querySelector() {}, querySelectorAll: () => [],
+    addEventListener() {}, toggleAttribute() {}, setAttribute() {}, removeAttribute() {},
+  });
+  const stage = element(), canvas = element(), cast = element();
+  const globals = {
+    document: { ...element(), body: element(), getElementById: id => id === "shore-canvas" ? canvas : element() },
+    location: { search: "?shore=3d" }, window: {}, addEventListener() {}, devicePixelRatio: 1,
+    requestAnimationFrame(cb) { tick = cb; return 1; }, cancelAnimationFrame() {}, ResizeObserver: class { observe() {} },
+  };
+  for (const [key, value] of Object.entries(globals)) vi.stubGlobal(key, value);
+  try {
+    const view = createShoreView({ stage, cast, reducedMotion: { ...element(), matches: false }, getSelected: () => [] });
+    view.render(next(1, build));
+    await vi.waitFor(() => expect(gpu.ready).toBe(true));
+    tick(performance.now());
+    const stale = Promise.withResolvers(), latest = Promise.withResolvers();
+    view.render(next(2, stale.promise));
+    view.render(next(3, latest.promise));
+    stale.resolve(build);
+    await new Promise(resolve => setImmediate(resolve));
+    tick(performance.now() + 100);
+    expect(canvas.hidden).toBe(false);
+    expect(stage.dataset.shore).toBe("1");
+    expect(gpu._clear_terrain).toHaveBeenCalledTimes(1);
+    expect(frames.length).toBeGreaterThan(1);
+    expect(frames.every(x => x === 1)).toBe(true);
+    latest.resolve(build);
+    await vi.waitFor(() => expect(gpu._clear_terrain).toHaveBeenCalledTimes(2));
+    tick(performance.now() + 200);
+    expect(frames.at(-1)).toBe(3);
+    expect(stage.dataset.shore).toBe("3");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

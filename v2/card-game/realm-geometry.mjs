@@ -12,40 +12,44 @@ import { floorMarks, floorMesh, floorSupport } from "./black-pond/ink/stage-floo
 import { project, unprojectFloor } from "./black-pond/ink/pond-camera.mjs";
 import { painter } from "./black-pond/ink/pond-paint.mjs";
 import { stagePalette } from "./stage-light-view.mjs";
+import { worldOrigin } from "./realm-routes.mjs";
 import { placement } from "./shore-route.mjs";
 
 const origin = [0, 0, 0];
 const location = (site) => site.region.mark("vale", site.leg, site.u);
 const centered = (site) => site.region.streamed ? 0 : location(site).x;
+function attachRooms(cells) {
+  for (const { site, style, offset } of [...cells]) {
+    const { doors, seed, night } = style;
+    if (!doors || site.region.streamed) continue;
+    const station = site.id === "behind-station";
+    const open = station
+      ? [["boardyai-parlour", doors.parlour, 1], ["ratiradio-staff-kitchen", doors.kitchen, -1]]
+      : [["greek-jocasta-rooms", doors.jocasta, 0]];
+    for (const [id, entry, side] of open) {
+      if (!entry || cells.some(cell => cell.site.id === id)) continue;
+      const room = { id, region: { streamed: true } };
+      const base = worldOrigin(site);
+      cells.push({
+        site: room, preview: true,
+        style: { id, seed, night, painting: typeof entry === "string" ? entry : "" },
+        offset: worldOrigin(room).map((v, i) => v - base[i] + offset[i]),
+        side: doors.parlour && doors.kitchen ? side : 0,
+        edge: -10.145 + offset[0],
+      });
+    }
+  }
+}
 function ends(site, style, walk) {
   const r = walk?.route;
-  if (!r) {
-    const cells = [{ site, style, offset: origin }];
-    if (site.id === "behind-station") {
-      const both = style.doors.parlour && style.doors.kitchen;
-      for (const [name, id, x, side] of [
-        ["parlour", "boardyai-parlour", -10.94, 1],
-        ["kitchen", "ratiradio-staff-kitchen", -9.35, -1],
-      ]) {
-        if (!style.doors[name]) continue;
-        cells.push({
-          site: { id, region: { streamed: true } },
-          offset: [x + 0.9, -0.198, -12.4],
-          style: { id, seed: style.seed, night: style.night },
-          preview: true,
-          side: both ? side : 0,
-          edge: -10.145,
-        });
-      }
-    }
-    return cells;
-  }
+  if (!r) return [{ site, style, offset: origin }];
   const from = { site: r.a, style: walk.source, offset: r.shift };
   const to = { site: r.b, style, offset: origin };
   if (overland(r) || r.kind === "cliff") return [from, to];
   if (r.kind === "door") {
-    const yard = r.a.id === "behind-station" ? from : to;
-    yard.back = -8.5 + yard.offset[2];
+    const yard = r.a.region.streamed ? to : from;
+    if (yard.site.id === "behind-station") yard.back = -8.5 + yard.offset[2];
+    else if (!yard.style.doors?.jocasta) yard.style = { ...yard.style, doors: { jocasta: true } };
   } else {
     const mid = r.link?.center ?? (centered(r.a) + r.shift[0] + centered(r.b)) / 2;
     const reach = r.link?.halfSpan ?? 1.14;
@@ -159,7 +163,8 @@ function bridge(kit, [a, b], { kind, link }) {
   if (link) return stairway(kit, link, b.style.night);
   const { box, beam, cylinder } = kit;
   if (kind === "door") {
-    const yard = a.site.id === "behind-station" ? a : b;
+    const yard = a.site.region.streamed ? b : a;
+    if (yard.site.id !== "behind-station") return;
     const [dx, dy, dz] = yard.offset;
     const x = dx + ([a, b].some((s) => s.site.id === "boardyai-parlour") ? -10.94 : -9.35);
     box("#704335", [x, dy + 0.4, dz - 9.5], [2.4, 0.1, 3.86]);
@@ -235,6 +240,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
     else continue;
     if (mount) cells.push({ site: next.site, style: next.style, offset: next.offset });
   }
+  if (!route || overland(route) || route.kind === "cliff") attachRooms(cells);
   const fixed = worldOrigin(site);
   const approaches = cliffs.flatMap(({ link, offset }) =>
     [link.ends[0], link.ends.at(-1)].map(p => p.map((n, i) => n + offset[i] + fixed[i])));
@@ -269,11 +275,12 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       for (let i = 0; i < part.lights.length; i += 4) lamps.push(Array.from(part.lights.slice(i, i + 4)));
       rooms.push({ part, current: cell.site.id === site.id, realm: skyFor(build, set.night || (set.id === "attic" && !set.lit)) });
     } else {
-      const door = walk?.route?.kind === "door";
+      const station = cell.site.id === "behind-station";
+      const door = route?.kind === "door";
       const through = cells.some((c) => c.site.id === "boardyai-parlour") ? "parlour" : "kitchen";
       const preview = cells.some((c) => c.preview);
       const terrain = walk?.route?.link?.form === "mirror" ? { ...set, mirrorWalk: true } :
-        door || preview ? { ...set, doors: { ...set.doors, through: preview ? "both" : through } } : set;
+        station && (door || preview) ? { ...set, doors: { ...set.doors, through: preview ? "both" : through } } : set;
       const campus = region.id === "reflected-shore" && cells.some(c => c.site.id === "ruby-high-courtyard");
       const build = await region.load();
       const bank = campus ? { ...terrain, campus: true } : terrain;
@@ -317,6 +324,7 @@ export function sharedRooms(gl) {
     support,
     vertices,
     lastState,
+    floorCamera,
     size;
   let elements = [];
   function clearFloor() {
@@ -381,14 +389,14 @@ export function sharedRooms(gl) {
         if (p?.point && p.presence > 0.2) contacts.set([p.point.x, p.point.y, p.point.z, 0.72], 4 * i);
       }
       const camera = [...data.subarray(4, 8), data[9], 1 - data[10], 0.5];
-      if (
-        (lastState !== state || size !== w / h) &&
-        !state.movingLens &&
-        !stage.matches("[data-shore-shot], [data-combat], [data-shore-walking]")
-      ) {
-        placeItems(stage, state, camera, w / h);
+      const { cardShot, shoreShot, combat, shoreWalking } = stage.dataset;
+      const showFloor = shoreShot == null && combat == null && shoreWalking == null &&
+        (!cardShot || cardShot === "detail" || cardShot === "vista");
+      if (showFloor && !state.movingLens && (lastState !== state || size !== w / h)) {
+        if (cardShot !== "detail" || lastState?.id !== state.id || size !== w / h) floorCamera = camera;
+        placeItems(stage, state, floorCamera, w / h);
       }
-      const visible = floor && !stage.matches("[data-shore-shot], [data-combat], [data-shore-walking]");
+      const visible = floor && showFloor;
       if (!visible && !parts.length) return;
       if (visible) {
         const slots = Math.min(floor.contacts.length, 24);
