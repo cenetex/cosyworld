@@ -15,6 +15,8 @@ function ladder({ beam, box }, a, b) {
   box(oak, [a[0] + .17, a[1] - .15, a[2]], [.36, .29, 2.64]);
   for (let i = 1; i <= 8; i++) {
     const h = top * i / 8;
+    const [x, y, z] = rung(h, 0);
+    box("#a96542", [x - .13, y - .021, z], [.267, .042, .86]);
     beam("#cd8b56", rung(h, -1), rung(h, 1), 0.067);
   }
 }

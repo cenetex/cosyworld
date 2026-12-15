@@ -157,7 +157,7 @@ function oak(kit, { x, y, z }, s, colors = green) {
   if (colors === willow) {
     for (let k = 0; k < 34; k++) {
       const a = 2.4 * k,
-        reach = 1.68 + 0.36 * Math.sin(3 * a);
+        reach = 1.68 + 0.36 * Math.sin(3 * a) + 0.76 * Math.min(0, Math.sin(a));
       const point = (d, h, t) => [
         x + s * (Math.cos(a) * d + t),
         y + s * h,

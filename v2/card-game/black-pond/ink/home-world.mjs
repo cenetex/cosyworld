@@ -230,7 +230,7 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, 
     if (indoor) {
       for (const side of [-1, 1]) {
         quad([0, 6.2, -3.26], [side * 4.9, 3.82, -3.26], [side * 4.9, 3.82, 2], [0, 6.2, 2], edge);
-        if (side === exitSide) {
+        if (cottage || side === exitSide) {
           block(side * 4.76, 0.65, -2.31, 0.28, 3.25, 2.52, edge, edge, board[2]);
           block(side * 4.76, 3.58, 0, 0.38, 0.36, 3.1, edge, board[1]);
         } else block(side * 4.76, 0.65, -0.42, 0.28, 3.25, 6.3, edge, edge, board[2]);
@@ -244,7 +244,7 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, 
       plank(0, 4.35, z, 20, 0.32, 0.36);
       for (const s of [-1, 1]) {
         const p = s * 3.52;
-        if (s !== exitSide || z < -0.5) post(p, z);
+        if ((!cottage && s !== exitSide) || z < -0.5) post(p, z);
         quad([0, 5.8, z], [p, 3.8, z], [p, 4.09, z], [0, 6.16, z], edge);
       }
     }
