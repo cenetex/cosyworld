@@ -253,3 +253,31 @@ fn a_claim_carries_the_avatars_level() {
         .unwrap_err();
     assert!(refused.contains("Choose the avatar's level."), "{refused}");
 }
+
+#[test]
+fn unreadable_progress_survives_take_and_rolls_back_a_handover() {
+    let (_path, mut c, id) = fixture();
+    run(&mut c, &id, "ann", &body("claim", Some("mara"))).unwrap();
+    let mara = actor_index("mara").unwrap();
+    let before = journal(&c, &id);
+    for raw in ["{", "null", "{}", r#"{"xp":-1}"#, r#"{"xp":0,"level":0}"#] {
+        c.execute(
+            "INSERT OR REPLACE INTO card_avatar_progress(user,actor,progress) VALUES('ann',?,?)",
+            rusqlite::params![mara, raw],
+        )
+        .unwrap();
+        assert!(super::bindings::take_progress(&c, "ann", mara).is_err());
+        let next = serde_json::json!({"xp":1});
+        assert!(super::bindings::save_progress(&c, "ann", mara, &next).is_err());
+        assert!(run(&mut c, &id, "ann", &body("claim", Some("ash"))).is_err());
+        assert_eq!(journal(&c, &id), before);
+        let saved: String = c
+            .query_row(
+                "SELECT progress FROM card_avatar_progress WHERE user='ann' AND actor=?",
+                [mara],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(saved, raw);
+    }
+}

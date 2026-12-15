@@ -6,7 +6,7 @@ import { matchingPairAction } from "./presentation.mjs";
 import { academyQuestText, priorRefusal } from "./rules.mjs";
 import { corpseAt, fateCardIds, fateCardOf, fateName, landedFateCard, shadeUnseen } from "./rules.mjs";
 import { curseOffer, placeCraftOutput, placeLightSource, travelLightRoutes } from "./rules.mjs";
-import { beastLairOf, exits, isContestedTarget, isHeldAtPlace, isWithdrawn, mazeBlocksExit, ransomOf, seaLaneBlockedByGrudge, vengeanceOf } from "./rules.mjs";
+import { beastLairOf, exits, grudgeLockedCourses, isContestedTarget, isHeldAtPlace, isWithdrawn, mazeBlocksExit, ransomOf, seaLaneBlockedByGrudge, transportPlace, vengeanceOf } from "./rules.mjs";
 
 // Locked boxes show their backs. The context button explains the lock (rules 133).
 const gateDestinations = (world, player, here) =>
@@ -26,17 +26,23 @@ export function gateBoxLabel(world, id) {
     : null;
 }
 
+function lockedMaze(world, here, actor) {
+  const maze = world.mythic?.labyrinth?.mazes?.[here];
+  return maze && mazeBlocksExit(world, here, maze.exitTo, actor) && visibleExits(world, here, null).includes(maze.exitTo)
+    ? maze : null;
+}
+
 const authoredBoxes = (world) => {
   const player = currentActor(world);
   const at = world.actors[player]?.place;
   const boxes = shutBoxesAt(world, at, player);
   const present = new Set(boxes.map(({ id }) => id));
-  return [
-    ...boxes,
-    ...gateDestinations(world, player, at)
-      .filter((id) => !present.has(id))
-      .map((id) => ({ id, kind: "way", at, open: false, want: null, goals: [] })),
-  ];
+  const ways = new Set([...gateDestinations(world, player, at), ...grudgeLockedCourses(world, at, player)]);
+  const maze = lockedMaze(world, at, player);
+  if (maze) ways.add(maze.exitTo);
+  for (const id of ways)
+    if (!present.has(id)) boxes.push({ id, kind: "way", at, open: false, want: null, goals: [] });
+  return boxes;
 };
 // Share one lock projection across a redraw. World objects can change in place between redraws.
 let lockView;
@@ -227,7 +233,7 @@ export function lockWords(world, id, known = () => false, limit = Infinity) {
   const actor = currentActor(world);
   if (id === FAR_BANK && world.actors[actor]?.place === LANDING && !reservedFerry(world, actor) && rootHolder(world, FARE) !== actor)
     return known(FARE) ? "Bring the Obols to the boat." : "Bring the fare to the boat.";
-  const barred = world.mythic && places[id] && barredWay(world, actor, id);
+  const barred = world.mythic && places[id] && barredWay(world, actor, id, known);
   if (barred) return barred;
   const box = shutBox(world, id);
   if (!box) return null;
@@ -248,13 +254,15 @@ export function lockWords(world, id, known = () => false, limit = Infinity) {
   return text || gateBoxLabel(world, id) || LOCKED_BOX;
 }
 export const sealedReason = lockWords;
-function barredWay(world, actor, to) {
+function barredWay(world, actor, to, known) {
   const here = world.actors[actor]?.place;
   if (!here || to === here) return null;
-  if (seaLaneBlockedByGrudge(world, actor, here, to)) return "Sea lane barred by grudge.";
-  const why = isHeldAtPlace(world, here, actor) ? "Held here until released."
-    : mazeBlocksExit(world, here, to, actor) ? "Passages shift without a thread." : null;
-  return why && exits(world, here).includes(to) ? why : null;
+  if (transportPlace(here) ? grudgeLockedCourses(world, here, actor).includes(to) : seaLaneBlockedByGrudge(world, actor, here, to))
+    return "Sea lane barred by grudge.";
+  const maze = lockedMaze(world, here, actor);
+  if (maze?.exitTo === to) return known(maze.threadItem)
+    ? `Passages shift without a thread of ${nameOf(maze.threadItem)}.` : "Passages shift without a thread.";
+  return isHeldAtPlace(world, here, actor) && exits(world, here).includes(to) ? "Held here until released." : null;
 }
 function mythicObservation(world, id) {
   const actor = world.actors[id];

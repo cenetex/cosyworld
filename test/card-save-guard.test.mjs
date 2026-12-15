@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   attemptPlay,
+  canAdoptSave,
   loadFault,
   openSave,
   saveDiagnostic,
@@ -50,6 +51,28 @@ describe("a save is written only when it reads back", () => {
     const text = writeSave(store, KEY, world, codec);
     expect(store.getItem(KEY)).toBe(text);
     expect(encodeSave(decodeSave(text))).toBe(text);
+  });
+
+  it("keeps another tab's progress and only follows the current run forward", () => {
+    const world = createWorld({ seed: 0 });
+    const older = encodeSave(world);
+    const next = play(world, legalActions(world)[0]).state;
+    const newer = encodeSave(next);
+    const store = storage(newer);
+    const other = createWorld({ seed: 1 });
+    expect(canAdoptSave(world, next)).toBe(true);
+    expect(canAdoptSave(next, world)).toBe(false);
+    expect(canAdoptSave(other, next)).toBe(false);
+    expect(canAdoptSave(next, next, older, older)).toBe(false);
+    expect(canAdoptSave(next, next, newer, newer)).toBe(true);
+    other.revision = next.revision + 1;
+    for (const [state, expected, replace] of [[world], [other], [next, older], [other, older, true]])
+      expect(() => writeSave(store, KEY, state, codec, expected, replace)).toThrow(
+        expect.objectContaining({ code: "save.conflict.write" }),
+      );
+    expect(store.writes()).toBe(0);
+    expect(store.getItem(KEY)).toBe(newer);
+    expect(writeSave(store, KEY, other, codec, newer, true)).toBe(encodeSave(other));
   });
 
   it.each([

@@ -1,3 +1,4 @@
+import { settleStandoffs } from "../v2/card-game/world/standoffs.mjs";
 import { describe, expect, it } from "vitest";
 import { questing } from "./helpers/first-quest.mjs";
 import { createWorld as baseCreateWorld, decodeSave, encodeSave, legalActions, plan, play, validateWorld, wantAPI } from "../v2/card-game/world.mjs";
@@ -55,6 +56,21 @@ describe("mythic wrath: honor withdrawal, grief flip and ransom", () => {
     expect(ransomOf(s, "listener")).toEqual({ holder: "moth", fallen: "keeper", turn: s.turn });
   });
 
+  it("keeps ransom kin out of a three-person battle until the truce ends", () => {
+    const start = createWorld({ seed: 3 });
+    for (const id of ["vale", "moth", "keeper"]) start.actors[id].place = "pond";
+    const threat = legalActions(start).find((a) => a.kind === "threaten" && a.target === "moth");
+    const s = play(start, threat).state;
+    expect(s.standoffs[0].resolve).toEqual({ vale: 4, moth: 4, keeper: 4 });
+    expect(openRansom(s, "keeper", "moth", "listener")).toBe(true);
+    settleStandoffs(s);
+    expect(s.standoffs[0].resolve).toEqual({ vale: 4, moth: 4 });
+    expect(decodeSave(encodeSave(s)).standoffs[0].resolve).not.toHaveProperty("keeper");
+    settleMythicWrath(s, { kind: "talk", actor: "keeper", target: "moth" });
+    settleStandoffs(s);
+    expect(s.standoffs[0].resolve.keeper).toBe(4);
+  });
+
   it("guides unarmed ransom kin to peaceful talk, surfaces narrative facts and validates saves", () => {
     let s = createWorld();
     enableMythicWrath(s, ["moth"]);
@@ -77,6 +93,7 @@ describe("mythic wrath: honor withdrawal, grief flip and ransom", () => {
     expect(roundtrip.mythic).toEqual(s.mythic);
     expect(validateWorld(roundtrip)).toBe(roundtrip);
     expect(openRansom(s, "vale", "moth", "keeper")).toBe(true);
+    expect(legalActions(s, "vale").some((a) => a.kind === "threaten" && a.target === "moth")).toBe(false);
     const talkAction = legalActions(s, "vale").find((a) => a.kind === "talk" && a.target === "moth");
     s = play(s, talkAction, s.revision, "vale").state;
     expect(ransomOf(s, "vale")).toBeNull();

@@ -24,7 +24,7 @@ import { physicalRoute as routeBetweenDefault } from "./routing.mjs";
 import { humanHeld, needed, safeAtHome } from "./social.mjs";
 import { finishWatchDefeat } from "./watch.mjs";
 import { settleWildernessCombat } from "./wilderness.mjs";
-import { triggerGriefFlip } from "./mythic-wrath.mjs";
+import { inRansomTruce, triggerGriefFlip } from "./mythic-wrath.mjs";
 
 const ids = Object.keys(things);
 const actorIds = [...Object.keys(forest.people), ...packActorIds];
@@ -323,6 +323,7 @@ export function settleStandoffs(s, addLog) {
       if (
         entityActive(s, id) && !Object.hasOwn(c.resolve, id) &&
         s.actors[id].place === c.location && !standoffFor(s, id) &&
+        !fightersOf(c).some((other) => inRansomTruce(s, id, other)) &&
         fightsHere(s, c, id) && (!controlledByHuman(s, id) || humanPresent(s, id))
       )
         joinBattle(s, c, id);

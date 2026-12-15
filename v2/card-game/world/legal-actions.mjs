@@ -67,6 +67,7 @@ import {
   tradePossible as tradePossibleIn,
 } from "./social.mjs";
 import { isWildernessRoom, rescueGuard, wildernessDoor, wildernessLampWays } from "./wilderness.mjs";
+import { inRansomTruce } from "./mythic-wrath.mjs";
 import { opponentOf, standoffFor } from "./standoffs.mjs";
 import { guardsInFight } from "./company.mjs";
 
@@ -299,6 +300,7 @@ export function legalActions(s, actor = currentActor(s)) {
       }
     } else if (
       !lockedByFight &&
+      !inRansomTruce(s, actor, other) &&
       !safeAtHome(s, other) &&
       !avoidsStandoffs(other) &&
       !conflict &&

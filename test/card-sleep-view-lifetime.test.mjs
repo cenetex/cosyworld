@@ -1,3 +1,4 @@
+import { canAdoptSave } from "../v2/card-game/save-guard.mjs";
 import { sleepingPortrait } from "../v2/card-game/sleep-portraits.mjs";
 import { heldItem } from "../v2/card-game/held-item.mjs";
 import { readFileSync } from "node:fs";
@@ -219,7 +220,7 @@ function appBoundary(sleepView, world) {
   const context = {
     world,
     sleepView,
-    decodeSave,
+    decodeSave, canAdoptSave, saved: encodeSave(world),
     heldItem,
     shownHeld: () => [],
     titleShowing: () => false,
@@ -235,7 +236,7 @@ function appBoundary(sleepView, world) {
     expandedHolders: new Set(),
     completedSpeech: new Set(),
     seenCaptions: new Set(),
-    localStorage: { getItem: () => null },
+    localStorage: { getItem: () => context.stored },
     playQueue: { clear: noop },
     exchange: { cancel: noop },
     reveal: { cancel: noop },
@@ -282,7 +283,11 @@ for (const action of ["reset", "storage"]) {
     const app = appBoundary(v, old),
       replacement = rest(100);
     if (action === "reset") app.resetTable(replacement);
-    else app.storage({ key: "epoch:save", newValue: encodeSave(replacement) });
+    else {
+      replacement.revision++;
+      app.stored = encodeSave(replacement);
+      app.storage({ key: "epoch:save", newValue: app.stored });
+    }
     expect(v.active).toBe(false);
     expect(v.dream()).toBeNull();
     vi.advanceTimersByTime(100_000);
@@ -294,7 +299,8 @@ it("a refused storage save keeps the current world and does not reset its dream"
   const old = start();
   dream();
   const app = appBoundary(v, old);
-  app.storage({ key: "epoch:save", newValue: "invalid" });
+  app.stored = "invalid";
+  app.storage({ key: "epoch:save", newValue: app.stored });
   expect(app.world).toBe(old);
   expect(v.active).toBe(true);
 });
