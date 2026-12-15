@@ -335,10 +335,6 @@ pub(super) fn trusted(context: Context) -> Result<Context, ScreeningFailure> {
             }
             between.said = said;
         }
-        // The browser never sends a hope; shared scenes build theirs.
-        if entity.hope.is_some() {
-            return Err(ScreeningFailure::SceneMetadata);
-        }
         if let Some(life) = entity.inner_life.as_mut() {
             if let Some(persona) = life.persona.take() {
                 let verdict = check(

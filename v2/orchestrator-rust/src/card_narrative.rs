@@ -337,8 +337,8 @@ struct Entity {
     previous_signed: Option<Envelope>,
     #[serde(default)]
     inner_life: Option<InnerLife>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    hope: Option<Hope>,
+    #[serde(default, rename = "hope", skip_serializing)]
+    _legacy_hope: (),
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     between: Vec<between::Between>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -359,14 +359,6 @@ struct Entity {
     seed: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     expression: Option<String>,
-}
-
-/// The avatar's rule-owned hope, in their own words.
-#[derive(Clone, Debug, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-struct Hope {
-    wish: String,
-    next: String,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -548,9 +540,6 @@ fn valid(context: &Context) -> bool {
                     .as_ref()
                     .is_none_or(|r| kind(&e.id, "avatar") && recall::valid(context, &e.id, r))
                 && e.previous.as_ref().is_none_or(|s| bounded(s, 400))
-                && e.hope.as_ref().is_none_or(|hope| {
-                    kind(&e.id, "avatar") && bounded(&hope.wish, 240) && bounded(&hope.next, 240)
-                })
                 && e.inner_life.as_ref().is_none_or(|life| {
                     kind(&e.id, "avatar")
                         && life.persona.as_ref().is_none_or(|text| bounded(text, 600))
@@ -1257,3 +1246,14 @@ mod character_models_tests;
 #[cfg(test)]
 #[path = "card_narrative/tests.rs"]
 pub(crate) mod tests;
+
+#[test]
+fn legacy_null_hope_is_accepted_but_never_forwarded() {
+    let mut value = serde_json::to_value(&tests::context().entities[0]).unwrap();
+    value["hope"] = Value::Null;
+    let entity: Entity = serde_json::from_value(value.clone()).unwrap();
+    let output = serde_json::to_value(entity).unwrap();
+    assert!(output.get("hope").is_none());
+    value["hope"] = json!({"wish": "To rest.", "next": "Wait."});
+    assert!(serde_json::from_value::<Entity>(value).is_err());
+}

@@ -58,14 +58,15 @@ it("records a wanted handover from the actual threat without gift affection", ()
 });
 
 it("keeps a voluntary wanted gift's trust, keepsake and company", () => {
-  const s = act(meeting(), "give", "moth", "lamp");
+  const before = meeting();
+  const past = { kind: "talk", turn: 0, other: "vale", item: null, place: "station" };
+  before.life.actors.moth.experiences.push(past);
+  const s = act(reload(before), "give", "moth", "lamp");
   expect(s.log.find((e) => e.verb === "give").handover).toBeUndefined();
   expect(s.actors.moth.trust.vale).toBe(1);
   expect(s.life.actors.moth.attachments.lamp.from).toBe("vale");
   expect(s.life.actors.moth.company.vale).toBeGreaterThan(s.turn);
-  expect(s.life.actors.moth.experiences.some((e) => e.kind === "gift")).toBe(
-    true,
-  );
+  expect(s.life.actors.moth.experiences).toEqual([past]);
 });
 it("keeps both actual threat grievances open after the pressured handover", () => {
   let s = meeting();
