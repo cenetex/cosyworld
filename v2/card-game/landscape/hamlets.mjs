@@ -241,7 +241,13 @@ function house({ box, quad }, { x, z, size: s, cottage, town }, night, choose) {
           face(honey, [a, y, 1.75], [b, y, 1.98], [b, y + 0.047, 1.98], [a, y + 0.047, 1.75]);
       }
     }
-    solid(trimColor, u, 0.81, 1.84, 1.06, 0.15, 0.32);
+    if (cottage) solid(trimColor, u, 0.81, 1.84, 1.06, 0.15, 0.32);
+    else {
+      const front = town === 0 ? 2.1 : 2;
+      panel(trimColor, u, 0.68, 0.88, 1.1, front);
+      face(trimColor, [u - 0.55, 0.88, 1.7], [u + 0.55, 0.88, 1.7],
+        [u + 0.55, 0.88, front], [u - 0.55, 0.88, front]);
+    }
     if (cottage) {
       panel(honey, u, 0.83, 0.86, 1.05, 2.01);
       for (let j = 0; j < 11; j++) {
@@ -315,7 +321,7 @@ function house({ box, quad }, { x, z, size: s, cottage, town }, night, choose) {
       solid(wood, sign * 0.59, 1.16, 2.25, 0.09, 1.95, 0.09);
     }
   }
-  if (town === 0) {
+  if (!cottage && town === 0) {
     for (const sign of [-1, 1]) {
       const end = sign * 1.82;
       face(wood, [end, 2.45, 1.74], [end - sign * 0.21, 2.45, 1.74],
@@ -323,7 +329,6 @@ function house({ box, quad }, { x, z, size: s, cottage, town }, night, choose) {
     }
     if (!hip) panel(wood, ridge, 2.42, peak - 0.18, 0.13, 1.73);
     for (const u of [-1.24, 1.24]) {
-      solid(trimColor, u, 0.76, 1.91, 1.13, 0.26, 0.38);
       for (let i = 0; i < 5; i++) {
         const a = u + (i - 2) * 0.2;
         const y = 1.1 + 0.22 * choose(lotX + i, lotZ);
@@ -331,10 +336,10 @@ function house({ box, quad }, { x, z, size: s, cottage, town }, night, choose) {
           [a + 0.16, y, 1.93], [a - 0.14, y - 0.13, 1.93]);
       }
     }
-  } else if (town === 1) {
-    for (const side of [-1, 1]) solid(wood, 1.73 * side, 1, 2.81, 0.11, 2.05, 0.11);
-    for (let i = 0; i < 9; i++) {
-      const a = -1.89 + 0.42 * i, b = a + 0.42;
+  } else if (!cottage && town === 1) {
+    for (const side of [-1, 1]) panel(wood, 1.73 * side, -0.02, 2.04, 0.11, 2.81);
+    for (let i = 0; i < 5; i++) {
+      const a = -1.89 + 0.756 * i, b = a + 0.756;
       const cloth = i % 2 ? "#f2d9a2" : variant ? "#bf6748" : "#468996";
       face(cloth, [a, 2.31, 1.78], [b, 2.31, 1.78], [b, 2, 2.94], [a, 2, 2.94]);
       face(cloth, [a, 2, 2.94], [b, 2, 2.94], [b - 0.08, 1.82, 2.94], [a + 0.08, 1.82, 2.94]);
@@ -343,7 +348,7 @@ function house({ box, quad }, { x, z, size: s, cottage, town }, night, choose) {
   const flue = cottage || variant === 0 ? 1.28 : -1.14;
   solid(sill, flue, peak - 0.72, -0.69, 0.53, 1.94, 0.6);
   solid(wood, flue, peak + 0.24, -0.69, 0.68, 0.13, 0.73);
-  solid(trimColor, flue, peak + 0.39, -0.69, 0.39, 0.21, 0.46);
+  if (cottage) solid(trimColor, flue, peak + 0.39, -0.69, 0.39, 0.21, 0.46);
 }
 
 export function hamlets(kit, { homes }, { night, seen, seed }) {

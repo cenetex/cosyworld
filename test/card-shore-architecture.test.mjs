@@ -32,6 +32,9 @@ it("varies the roof by seed, keeps it across relighting and hides an undiscovere
     expect((cabin.length - base.length) / 9).toBeLessThan(1300);
     roofs.add(Math.max(...geometry(home).filter((_, i) => i % 3 === 1)));
     expect((home.length - base.length) / 9).toBeLessThan(900);
+    const market = draw([{ ...lot, town: 1 }], seed);
+    expect((market.length - base.length) / 9).toBeLessThan(900);
+    expect(geometry(market)).not.toEqual(geometry(home));
   }
   expect(roofs.size).toBe(3);
 });
