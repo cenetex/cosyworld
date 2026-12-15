@@ -1,0 +1,209 @@
+import { worldTrails } from "../realm-routes.mjs";
+import { noise, samples } from "./relief.mjs";
+import { smoothStep } from "./surfaces.mjs";
+import { theban, bark, foliage } from "../shore-materials.mjs";
+
+const add = (a, b) => a.map((n, i) => n + b[i]);
+const mix = (a, b, t) => a + (b - a) * t;
+const key = (x, z) => x + z * 65536;
+const colors = {
+  greek: [[0.61, 0.63, 0.32], [0.91, 0.71, 0.44], [0.54, 0.48, 0.49]],
+  garden: [[0.29, 0.54, 0.38], [0.67, 0.74, 0.34], [0.28, 0.45, 0.46]],
+  alpine: [[0.58, 0.69, 0.63], [0.82, 0.89, 0.94], [0.39, 0.49, 0.66]],
+  stars: [[0.25, 0.21, 0.43], [0.56, 0.38, 0.61], [0.34, 0.31, 0.59]],
+};
+function district(id) {
+  if (id.startsWith("greek-")) return "greek";
+  if (id.startsWith("elysium-")) return "stars";
+  if (/snow-brook|frostpine|highland|solar-/.test(id)) return "alpine";
+  return "garden";
+}
+
+function trail({ quad }, road, surface) {
+  const { points, start, finish, seed } = road;
+  const roll = samples(seed, start + "/" + finish)("stones");
+  const greek = start === "greek" || finish === "greek";
+  const stars = start === "stars" || finish === "stars";
+  const gravel = greek ? theban.paving : stars ? "#9786bb" : theban.trail;
+  const soil = greek ? "#af824e" : stars ? "#5e507a" : "#857158";
+  const verge = greek ? "#aaa458" : stars ? "#5e587b" : "#78994e";
+  let last;
+  for (const [i, p] of points.entries()) {
+    const a = points[i - 1] ?? p, b = points[i + 1] ?? p;
+    const dx = b[0] - a[0], dz = b[2] - a[2];
+    const length = Math.hypot(dx, dz) || 1;
+    const extend = !i ? -0.23 : i === points.length - 1 ? 0.23 : 0;
+    const at = (d, h) => [
+      p[0] + (extend * dx - d * dz) / length, p[1] + h,
+      p[2] + (extend * dz + d * dx) / length,
+    ];
+    const bank = d => {
+      const corner = at(d, -1.14);
+      corner[1] = Math.min(corner[1], surface(corner) - 0.5);
+      return corner;
+    };
+    const band = [
+      bank(-3.3), at(-2.18, -0.18), at(-1.38 - 0.25 * roll(i), -0.058),
+      at(-1.1 - 0.09 * roll(i, 1), -0.012), at(-0.33, -0.007), at(0.37, -0.007),
+      at(1.1 + 0.09 * roll(i, 2), -0.012), at(1.38 + 0.25 * roll(i, 3), -0.058),
+      at(2.18, -0.18), bank(3.3),
+    ];
+    if (last) for (let k = 0; k < band.length - 1; k++) {
+      const border = Math.abs(k - 4);
+      const tint = border > 2 ? verge : border === 2 ? soil : gravel;
+      const light = (border === 4 ? 0.78 : 0.91) + 0.16 * roll(i, 5 + k);
+      quad(tint, [last[k], last[k + 1], band[k + 1], band[k]], undefined, light);
+    }
+    last = band;
+  }
+}
+
+function grove({ cylinder, rock }, x, y, z, region, h, roll) {
+  if (roll < 0.43) {
+    rock(region === "greek" ? theban.crag : "#627469", [x, y, z], [h * 0.84, h * 0.78, h], undefined, 1, x);
+    return;
+  }
+  const slim = region === "greek" || region === "alpine";
+  const leaves = region === "stars" ? "#614c85" : slim ? "#375746" : "#558448";
+  cylinder(bark, [x, y - 0.72, z], h * 0.68 + 0.72, 0.17, 0.08, undefined, 1, 5);
+  for (let i = 0; i < 3; i++) {
+    const w = h * (slim ? 0.155 : 0.29) * (1 - 0.21 * i);
+    const at = [x + 0.14 * (i - 1), y + h * (0.24 + i * 0.21), z];
+    cylinder(foliage(leaves), at, h * 0.39, w, i === 2 ? 0 : w * 0.47, undefined, 0.84 + i * 0.15, 6);
+  }
+}
+
+const step = 2.5;
+const reach = 14;
+let atlas;
+function survey() {
+  const fields = new Map();
+  for (const { from, to, points } of worldTrails()) {
+    let last;
+    for (let i = 0; i < points.length; i++) {
+      const [x, y, z] = points[i];
+      if (last && i + 1 < points.length && Math.hypot(x - last[0], z - last[2]) < 1.28) continue;
+      last = points[i];
+      const region = district(i * 2 < points.length ? from : to);
+      const u = Math.round(x / step), v = Math.round(z / step);
+      for (let a = u - reach; a <= u + reach; a++) {
+        const d = (a * step - x) ** 2;
+        for (let b = v - reach; b <= v + reach; b++) {
+          const dist = d + (b * step - z) ** 2;
+          const k = key(a, b);
+          const cell = fields.get(k);
+          const limit = y + Math.max(0, dist - 26) * 0.032;
+          if (!cell) fields.set(k, { dist, region, y, limit });
+          else {
+            if (dist < cell.dist) {
+              cell.dist = dist;
+              cell.region = region;
+              cell.y = y;
+            }
+            cell.limit = Math.min(cell.limit, limit);
+          }
+        }
+      }
+    }
+  }
+  return fields;
+}
+
+export function countryside(joins, origin, seed) {
+  atlas ??= survey();
+  const roads = [], clear = new Map();
+  const fields = new Map(), roll = samples(seed, "country")("uplands");
+  function sample([x, , z]) {
+    const i = Math.round((x + origin[0]) / step), j = Math.round((z + origin[2]) / step);
+    for (let a = i - reach; a <= i + reach; a++)
+      for (let b = j - reach; b <= j + reach; b++) {
+        const k = key(a, b);
+        if (fields.has(k)) continue;
+        const cell = atlas.get(k);
+        if (cell) fields.set(k, { ...cell, a, b, u: a * step - origin[0], v: b * step - origin[2] });
+      }
+  }
+  function reserve(x, y, z, radius, head) {
+    for (let a = Math.floor(x - radius); a <= x + radius; a++) {
+      for (let b = Math.floor(z - radius); b <= z + radius; b++) {
+        const k = key(a, b), cell = clear.get(k);
+        if (cell) {
+          cell.low = Math.min(cell.low, y + 0.11);
+          cell.high = Math.max(cell.high, y + head);
+        } else clear.set(k, { low: y + 0.11, high: y + head });
+      }
+    }
+  }
+  for (const { route, offset } of joins) {
+    const reverse = route.a.id > route.b.id;
+    const nodes = route.paths[0].points.map(p => add(p, offset));
+    if (reverse) nodes.reverse();
+    const start = district(reverse ? route.b.id : route.a.id);
+    const finish = district(reverse ? route.a.id : route.b.id);
+    const points = [nodes[0]];
+    for (let i = 1; i < nodes.length; i++) {
+      const a = nodes[i - 1], b = nodes[i];
+      const count = Math.max(1, Math.ceil(Math.hypot(a[0] - b[0], a[2] - b[2]) / 0.92));
+      for (let t = 1; t <= count; t++)
+        points.push(a.map((n, k) => mix(n, b[k], t / count)));
+    }
+    const road = { start, finish, points, seed };
+    roads.push(road);
+    let last;
+    for (const [i, p] of points.entries()) {
+      const [x, y, z] = p;
+      if (!last || Math.hypot(x - last[0], z - last[2]) >= 1 || i === points.length - 1) {
+        sample(p);
+        last = p;
+      }
+      reserve(x, y, z, 0.76, 3.7);
+    }
+    const count = Math.ceil(route.mark("vale", 0, 0).length * 1.6);
+    for (let i = 0; i <= count; i++) {
+      const u = i / count, p = route.mark("vale", 0, u);
+      const eye = route.camera({ leg: 0, u }, 390, 844, 0.74);
+      for (let j = 0; j <= 16; j++) {
+        const t = j / 16;
+        reserve(mix(p.x, eye[0], t) + offset[0], p.y + offset[1],
+          mix(p.z, eye[2], t) + offset[2], 0.83, eye[1] - p.y + 2.1);
+      }
+    }
+  }
+
+  function blocked(left, right, low, high, back, front) {
+    for (let i = Math.floor(left); i <= right; i++)
+      for (let j = Math.floor(back); j <= front; j++) {
+        const cell = clear.get(key(i, j));
+        if (cell && high > cell.low && low < cell.high) return true;
+      }
+    return false;
+  }
+  function draw(kit) {
+    for (const cell of fields.values()) {
+      const { u, v, a, b, y, region } = cell;
+      const d = Math.sqrt(cell.dist);
+      const blend = smoothStep((d - 6.5) / 18);
+      const hill = noise(roll, a * step / 8, b * step / 8);
+      const grain = roll(a, b);
+      const h = Math.min(cell.limit, y + blend * (2.6 + 9 * hill * hill + 2.6 * grain)) - origin[1] - 0.42;
+      cell.point = [u, h, v];
+      const [dark, light, far] = colors[region];
+      cell.color = dark.map((n, i) =>
+        mix(mix(n, light[i], hill * 0.63 + grain * 0.37), far[i], blend));
+      cell.tone = 0.72 + 0.39 * grain + 0.11 * hill;
+      if (d > 9 && d < 26 && roll(a + 26, b) > 0.91 && !blocked(u - 1, u + 1, h, h + 5, v - 1, v + 1))
+        grove(kit, u, h, v, region, 1.93 + 3.8 * grain, roll(b, a));
+    }
+    const surface = ([x, y, z]) => fields.get(key(Math.round((x + origin[0]) / step),
+      Math.round((z + origin[2]) / step)))?.point[1] ?? y;
+    for (const road of roads) trail(kit, road, surface);
+    for (const [k, p] of fields) {
+      const q = fields.get(k + 1), r = fields.get(k + 65537), s = fields.get(k + 65536);
+      if (!q || !r || !s) continue;
+      const corners = [p, q, r, s];
+      kit.quad("#ffffff", corners.map(c => c.point), undefined, corners.map(c => c.tone),
+        undefined, corners.map(c => c.color));
+    }
+  }
+  return { blocked, draw };
+}
