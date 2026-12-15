@@ -57,6 +57,8 @@ jobs:
             node scripts/check-change-budget.mjs --base "$GITHUB_SHA~1" --head "$GITHUB_SHA"
       - name: Check comment ratchet
         run: npm run check:comments -- --base "$GITHUB_SHA~1"
+      - name: Check docs sprawl
+        run: npm run check:docs -- --base "$GITHUB_SHA~1"
       - name: Check large-file line ceilings
         run: npm run check:lines -- --base "$GITHUB_SHA~1"
       - name: Check version alignment
