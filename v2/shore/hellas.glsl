@@ -60,7 +60,14 @@ vec3 blocks(vec2 q,vec3 color,float grit,float weather,float aa,bool paving){
   float edge=min(seam.x,seam.y);
   float crack=band(edge,.004+grit*.006,aa);
   float bevel=band(edge-.019,.008,aa);
-  vec3 stone=color*(.95+.17*hash(floor(a))+.2*(weather-.5));
+  vec2 tile=floor(a);
+  float fleck=hash(tile+15.);
+  vec2 face=fract(a)-.5;
+  float worn=smoothstep(.32,.5,length(face)*.76+.09*weather);
+  vec3 stone=color*(.91+.19*hash(tile)+.22*(weather-.5));
+  stone*=1.-.12*worn*fleck;
+  float lip=(seam.x<seam.y?face.x:-face.y)*1.98;
+  stone*=1.+.14*lip*bevel;
   if(paving)stone*=1.+vec3(.09,.022,-.085)*(hash(floor(a)+13.)-.5);
   stone+=vec3(.098,.083,.061)*bevel*(1.-crack);
   return mix(stone,stone*vec3(.74,.71,.73),crack);
@@ -79,7 +86,8 @@ float keyPattern(vec2 uv){
   return max(rail,line);
 }
 vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
-  if(mat==20) return ridge(p.xy,size);
+  vec3 at=p+anchor;
+  if(mat==20) return ridge(vec2(at.x,p.y),size);
   vec3 axis=abs(n);
   float aa=clamp(size,.005,.045);
   float detail=1.-smoothstep(.009,.042,size);
@@ -107,24 +115,30 @@ vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
     }
   }else if(mat==12){
     float grain=fine?mix(.5,patina(vec2(q.x*19.+weather*.72,q.y*1.86)),detail):.5;
-    c*=.64+.58*grain+.18*weather+.09*sin(grain*29.);
+    float knots=band(grain-.41,.013,.04);
+    c*=.64+.58*grain+.18*weather+detail*(.083*sin(grain*29.)-.119*knots);
   }else if(mat==13){
     float lip=band(st.y-.13,.049,.016)+band(st.y-.25,.014,.012);
     c=mix(c,vec3(.167,.111,.119),.91*lip);
   }else if(mat==14){
-    float leaves=patina(p.xy*vec2(8.,4.)+p.z*2.7);
-    float needle=fine?mix(.5,noise(p.xy*vec2(34.,21.)+p.z*11.),detail):.5;
+    float leaves=patina(at.xy*vec2(8.,4.)+at.z*2.7);
+    float needle=fine?mix(.5,noise(at.xy*vec2(34.,21.)+at.z*11.),detail):.5;
     if(.71*leaves+.29*needle<.255)discard;
     c=mix(c*vec3(.34,.47,.57),c*vec3(1.62,1.35,.82),smoothstep(.17,.87,leaves));
     c*=.83+.39*needle;
+    c+=vec3(.145,.108,.024)*smoothstep(.66,.86,leaves+.28*(needle-.5));
   }else if(mat==15){
     c*=.59+.73*weather+.18*patina(q*13.);
     c=mix(c,vec3(.39,.42,.22),.58*smoothstep(.59,.78,weather));
   }else if(mat==16 || mat==21){
-    float grit2=fine?mix(.5,patina(p.xz*12.),detail):.5;
-    float mottle=patina(p.xz*1.24);
+    float grit2=fine?mix(.5,patina(at.xz*12.),detail):.5;
+    float mottle=patina(at.xz*1.24);
     vec3 grass=mix(vec3(.157,.33,.164),vec3(.833,.703,.282),mottle);
-    grass*=.71+.57*grit2;
+    if(mat==21 && st.x<0.)grass=mix(c,grass,.13)*(.78+.43*mottle);
+    float tuft=noise(vec2(q.x+.33*q.y,q.y)*vec2(31.,8.)+.44*weather);
+    grass*=.75+.49*grit2+.22*detail*(tuft-.46);
+    float glint=smoothstep(.68,.87,tuft)*smoothstep(.48,.73,mottle);
+    grass+=detail*glint*vec3(.24,.16,.052);
     float edge=abs(st.y-.5)*2.+.48*(weather-.5)+.16*(grit2-.5);
     float verge=mat==21?1.:smoothstep(.47,.94,edge);
     float pebble=smoothstep(.72,.84,grit2);
@@ -144,7 +158,7 @@ vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
     vec2 b=vec2(a.x,fract(8.*st.y+1.-a.x*1.94)-.5);
     float leaf=1.-smoothstep(.84,1.,length((b-vec2(.145,0.))/vec2(.144,.238)));
     c=mix(c,vec3(.995,.755,.32),sat(trim+leaf*step(a.y,.35)));
-    float billow=sin(2.1*tm+1.7*p.x+.55*p.z-3.*st.y);
+    float billow=sin(2.1*tm+1.7*at.x+.55*at.z-3.*st.y);
     c*=.9+.11*sin(17.*st.x+.88*st.y*billow);
   }else if(mat==22){
     c*=1.15-.54*st.y;

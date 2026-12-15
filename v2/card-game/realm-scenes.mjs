@@ -88,6 +88,8 @@ export function crossing(previous, site, move, reduced) {
   if (!local && !route) return false;
   return {
     ...(local || { leg: 0, reverse: false, route, source: previous.local }),
+    departure: previous.site,
+    surroundings: previous.terrain,
     companion: move.verb === "accompany" ? move.targetId : null,
     from: new Set(previous.actors.map(({ id }) => id)),
   };
@@ -117,7 +119,7 @@ for (const { from, to, kind } of realmPaths.values()) {
   }
 }
 
-export function realmWindow(input, site, walk, covered, closed, limit = 4) {
+function neighborhood(input, site, covered, closed, limit) {
   const { world, traveler } = input;
   const visit = id => {
     const view = { ...input, id, painting: backdrop(id, world, covered), overlay: null, upgrade: null, resident: null };
@@ -132,10 +134,7 @@ export function realmWindow(input, site, walk, covered, closed, limit = 4) {
         ways.add(id);
     return ways;
   };
-  const trip = walk?.route ? { route: walk.route, source: walk.source } : null;
-  if (trip && !openGround(trip.route.kind)) return { trip, neighbors: [], roads: [] };
   const anchors = [[site, known(site), [0, 0, 0]]];
-  if (trip) anchors.push([trip.route.a, known(trip.route.a), trip.route.shift]);
   const harbor = scenes.get("greek-harbor");
   const coast = anchors.find(([base]) => base.region === harbor.region);
   if (coast && coast[0] !== harbor && !closed(harbor.id))
@@ -144,7 +143,7 @@ export function realmWindow(input, site, walk, covered, closed, limit = 4) {
   const roads = [];
   for (const [base, ways, shift] of anchors) {
     for (const id of ways) {
-      if (id === site.id || id === trip?.route.a.id) continue;
+      if (id === site.id) continue;
       const cell = visit(id);
       if (!cell || mounted.has(cellKey(cell.site))) continue;
       const route = joinSites(cell.site, base);
@@ -162,7 +161,75 @@ export function realmWindow(input, site, walk, covered, closed, limit = 4) {
     neighbors.push(cell);
     mounted.add(key);
   }
-  return { trip, neighbors: neighbors.slice(0, limit), roads };
+  if (site.region.streamed) {
+    const skyline = [];
+    for (const base of neighbors) {
+      if (!base.site.region.streamed || covered(base.site.id) || base.route.kind !== "path") continue;
+      for (const id of known(base.site)) {
+        if (mounted.has(id) || covered(id) || passage(id, base.site.id) !== "path") continue;
+        const cell = visit(id);
+        if (!cell?.site.region.streamed) continue;
+        const route = joinSites(cell.site, base.site);
+        const offset = route.shift.map((v, i) => v + base.offset[i]);
+        const distance = Math.hypot(offset[0], offset[2]);
+        if (offset[2] <= -6 && Math.abs(offset[1]) < 4 && distance <= 22)
+          skyline.push({ ...cell, route, offset, distance });
+      }
+    }
+    skyline.sort((a, b) => a.distance - b.distance || a.site.id.localeCompare(b.site.id));
+    for (const cell of skyline) {
+      if (mounted.has(cell.site.id)) continue;
+      mounted.add(cell.site.id);
+      roads.push(cell);
+      neighbors.push(cell);
+    }
+  }
+  return { trip: null, neighbors: neighbors.slice(0, limit), roads };
+}
+
+const roadKey = route => [route.a.id, route.b.id].sort().join("/");
+const mountedAt = (site, plan) => new Set([cellKey(site), ...plan.neighbors.map(n => cellKey(n.site))]);
+
+export function realmWindow(input, site, walk, covered, closed, limit = 4) {
+  const arrival = neighborhood(input, site, covered, closed, limit);
+  const route = walk?.route;
+  const from = route?.a ?? walk?.departure;
+  if (!from) return arrival;
+  const departure = walk.surroundings ?? neighborhood(input, from, covered, closed, limit);
+  const before = mountedAt(from, departure), after = mountedAt(site, arrival);
+  const trip = route ? {
+    route, source: walk.source,
+    leaving: after.has(cellKey(from)) ? 0 : 1,
+    entering: before.has(cellKey(site)) ? 0 : 2,
+  } : null;
+  if (route?.kind === "door") {
+    if (from.region.streamed) trip.leaving = 0;
+    else trip.entering = 0;
+  }
+  const merged = new Map();
+  const mounted = new Set([cellKey(from), cellKey(site)]);
+  const neighbors = [];
+  const active = route && roadKey(route);
+  function include(cell, phase, shift) {
+    const key = roadKey(cell.route);
+    if (key === active || closed(cell.site.id)) return;
+    const shared = merged.get(key);
+    if (shared) {
+      shared.phase = 0;
+      return;
+    }
+    const offset = shift ? cell.offset.map((v, i) => v + shift[i]) : cell.offset;
+    const next = { ...cell, phase, offset };
+    merged.set(key, next);
+    const id = cellKey(cell.site);
+    if (mounted.has(id) || !(before.has(id) || after.has(id))) return;
+    next.scenery = !before.has(id) ? 2 : !after.has(id) ? 1 : 0;
+    neighbors.push(next);
+    mounted.add(id);
+  }
+  for (const cell of arrival.roads) include(cell, 2);
+  for (const cell of departure.roads) include(cell, 1, route?.shift);
+  return { trip, neighbors, roads: [...merged.values()] };
 }
 
 export function belowWaterline({ trip, roads }) {

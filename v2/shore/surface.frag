@@ -7,6 +7,7 @@ in vec3 p;
 in vec2 st;
 in vec3 dye;
 flat in float effect;
+flat in float coverage;
 out vec4 frag;
 #include "hellas.glsl"
 vec3 brushwork(vec3 color,vec3 n,vec2 q,float size,int mat){
@@ -81,6 +82,8 @@ vec3 blackWater(vec2 uv, bool glass){
   return c;
 }
 void main(){
+  if(coverage<1. && coverage<=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;
+  vec3 at=p+anchor;
   vec4 pigment=vec4(dye,effect);
   int mat=int(effect);
   if(mat==28){
@@ -97,7 +100,7 @@ void main(){
   vec4 swatch=mat>=8 ? vec4(1.) : texture(paint,st);
   vec3 n=normalize(cross(dFdx(p),dFdy(p)));
   vec3 axis=abs(n);
-  vec2 q=axis.y>.62?p.xz:(axis.x>axis.z?p.zy:p.xy);
+  vec2 q=axis.y>.62?at.xz:(axis.x>axis.z?at.zy:at.xy);
   float size=length(fwidth(q));
   if(swatch.a<.38)discard;
   if(water.w>=0. && p.y<-.002){
@@ -117,7 +120,7 @@ void main(){
   if(size<.11 && (mat==0 || (mat>=8 && mat!=20)))c=mix(brushwork(c,n,q,size,mat),c,.75*snow);
   if(mat==27){
     vec2 line=abs(st-vec2(.5));
-    float wear=noise(vec2(st.y*6.,st.x*2.)+floor((p.x+p.z)*.4));
+    float wear=noise(vec2(st.y*6.,st.x*2.)+floor((at.x+at.z)*.4));
     float grain=noise(vec2(st.x*10.+wear*1.24,st.y*2.));
     float rim=1.-smoothstep(.0,.055,.5-line.x);
     c*=.76+.27*grain+.18*wear+.16*rim;
@@ -126,8 +129,8 @@ void main(){
   }
   float d=distance(p,camera.xyz);
   if(pigment.w==7.){
-    float needles=noise(p.xy*vec2(35.,22.)+p.z*19.);
-    float frond=noise(p.xz*8.+p.y*3.);
+    float needles=noise(at.xy*vec2(35.,22.)+at.z*19.);
+    float frond=noise(at.xz*8.+at.y*3.);
     float density=needles*.39+frond*.48;
     if(density<smoothstep(.108,.244,st.y)*.62)discard;
     c*=.66+density;
@@ -147,7 +150,11 @@ void main(){
   }
   if((mat==0 || (mat>=8 && mat!=20)) && d<40.){
     vec3 receiver=p+.03*n;
-    vec2 lightUV=.5+(receiver.xz+receiver.y*vec2(.63,-.53))/vec2(128.,84.);
+    vec2 sunAxis=vec2(.63,-.53);
+    vec2 center=camera.xz+anchor.xz+(camera.y+anchor.y)*sunAxis;
+    vec2 snap=vec2(16.,10.5);
+    vec2 delta=anchor.xz+anchor.y*sunAxis-snap*floor(center/snap+.5);
+    vec2 lightUV=.5+(receiver.xz+receiver.y*sunAxis+delta)/vec2(128.,84.);
     float edge=max(abs(lightUV.x-.5),abs(lightUV.y-.5));
     const vec3 shadowLight=vec3(-.486374116,.772022406,.409171875);
     float slope=abs(dot(n,shadowLight));
@@ -155,7 +162,7 @@ void main(){
     const vec2 poisson[8]=vec2[8](vec2(-.61,-.66),vec2(.14,-.89),vec2(.81,-.43),vec2(-.24,-.13),
       vec2(.39,.12),vec2(-.93,.23),vec2(-.29,.79),vec2(.58,.74));
     vec2 r=1.45/vec2(1536.,1024.);
-    float a=dot(receiver.xz,vec2(.73,1.21)),cs=cos(a),sn=sin(a);
+    float a=dot(receiver.xz+anchor.xz,vec2(.73,1.21)),cs=cos(a),sn=sin(a);
     mat2 rotation=mat2(cs,sn,-sn,cs);
     float depth=.5-.025*receiver.y-bias,lit=0.;
     for(int i=0;i<8;i++)lit+=.125*texture(sunDepth,vec3(lightUV+r*(rotation*poisson[i]),depth));
@@ -164,7 +171,7 @@ void main(){
   }
   if(water.w>0. && p.y<1.65 && (mat==0 || (mat>=8 && mat!=20))){
     if(p.y<.38 && shorelineStone(mat)){
-      float wet=1.-smoothstep(.035,.28+.1*noise(p.xz*5.),p.y);
+      float wet=1.-smoothstep(.035,.28+.1*noise(at.xz*5.),p.y);
       float grazing=1.-sat(abs(dot(n,p-camera.xyz))/max(.001,d));
       c=c*(1.-.23*wet)+air.rgb*.14*wet*grazing*grazing;
     }
@@ -208,20 +215,20 @@ void main(){
       if(warm>.001){
         vec3 light=key.xyz-p*key.w;
         float gleam=pow(sat(dot(light/max(.001,length(light)),reflect((p-camera.xyz)/max(.0001,d),n))),36.);
-        c+=amber*gleam*.084*noise(p.xz*vec2(21.,41.))*(1.-shade)*min(1.,warm);
+        c+=amber*gleam*.084*noise(at.xz*vec2(21.,41.))*(1.-shade)*min(1.,warm);
       }
     }
   }
   if(pigment.w==0. && abs(n.y)>.57){
-    float grain=noise(p.xz*vec2(7.8,14.));
-    float cloud=noise(p.xz*1.4)+.63*noise(p.xz*3.5);
+    float grain=noise(at.xz*vec2(7.8,14.));
+    float cloud=noise(at.xz*1.4)+.63*noise(at.xz*3.5);
     float sun=smoothstep(.62,1.,cloud+.29*(grain-.5));
     c*=mix(vec3(1.),mix(vec3(.86,.88,.94),vec3(1.06,1.045,1.01),sun),1.-.7*snow);
     float grit=(1.-smoothstep(.013,.044,size))*smoothstep(.73,.88,grain);
     c+=grit*(.023+.052*c)*vec3(1.,.89,.72);
   }
   if(pigment.w==5.){
-    c=mix(c,air.rgb,.095+.075*noise(p.xy*.55+vec2(tm*.016,0.)));
+    c=mix(c,air.rgb,.095+.075*noise(at.xy*.55+vec2(tm*.016,0.)));
     if(abs(p.z+34.)<.01)c=coastalSky(c,p.xy,size);
     vec3 rd=normalize(p-camera.xyz*vec3(1.,lens.w,1.));
     if(rd.y>.21)c=mix(c,skyWeather(c,rd),.58*smoothstep(.21,.36,rd.y));
@@ -229,13 +236,14 @@ void main(){
   bool masonry=(mat>=8 && mat<=11) || mat==17 || mat==23;
   bool foliage=mat==7 || mat==14 || mat==22 || mat==26;
   bool ground=(mat==0 && axis.y>.62 && p.y<.66) || mat==15 || mat==16 || mat==21;
-  if(masonry || foliage || ground)c=mix(c,air.rgb,.18*smoothstep(8.,26.,d));
+  if(masonry || foliage || ground)c=mix(c,air.rgb,.115*smoothstep(8.,30.,d));
   vec3 sunMist=mix(air.rgb,vec3(1.,.83,.66),(.32+.38*goldenHour())*(1.-night));
-  vec3 haze=mix(sunMist,air.rgb,smoothstep(10.,26.,d));
-  c=mix(c,haze,aerialBand(d,p.y,air.w));
-  if(air.w>.05 && d>7. && p.y<3.){
-    float mist=noise(p.xz*.34+vec2(tm*.014,0.));
-    float low=1.-smoothstep(.1,.86+1.76*mist,p.y);
+  vec3 distanceTint=air.rgb*vec3(.68,.76,.83);
+  vec3 haze=mix(sunMist,distanceTint,smoothstep(10.,34.,d));
+  c=mix(c,haze,aerialBand(d,at.y,air.w));
+  if(air.w>.05 && d>7. && at.y<3.){
+    float mist=noise(at.xz*.34+vec2(tm*.014,0.));
+    float low=1.-smoothstep(.1,.86+1.76*mist,at.y);
     float density=smoothstep(.05,.21,air.w)*smoothstep(7.,19.,d);
     c=mix(c,sunMist,low*density*.33);
   }

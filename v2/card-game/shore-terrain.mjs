@@ -38,6 +38,7 @@ const triangles = [0, 1, 2, 0, 2, 3];
 
 export function buildTerrain(build, state = {}) {
   const batches = new Map(), palette = new Map();
+  let phase = 0;
   function quad(
     material,
     points,
@@ -79,7 +80,7 @@ export function buildTerrain(build, state = {}) {
       data[used++] = color[0] * k * dye[0] * tint[0];
       data[used++] = color[1] * k * dye[1] * tint[1];
       data[used++] = color[2] * k * dye[2] * tint[2];
-      data[used++] = effect;
+      data[used++] = effect + phase * 64;
     }
     batch.used = used;
   }
@@ -191,7 +192,7 @@ export function buildTerrain(build, state = {}) {
       prior = next;
     }
   }
-  build({ quad, box, beam, cylinder, grid, rock }, state);
+  build({ quad, box, beam, cylinder, grid, rock, phase(value) { phase = value; } }, state);
   return Array.from(batches, ([material, { data, used }]) => {
     const vertices = data.subarray(0, used);
     for (let i = 0; i < used; i++)

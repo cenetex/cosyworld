@@ -1,4 +1,5 @@
-uniform vec4 world[34];
+uniform vec4 world[35];
+#define anchor world[34].xyz
 #define sunlight world[33].rgb
 #define paintedSky world[33].w
 #define params world[0]
@@ -14,7 +15,7 @@ const vec3 amber=LAMP_COLOR;
 float sat(float x){return clamp(x,0.,1.);}
 float goldenHour(){return sat(sunlight.r-sunlight.b);}
 float flicker(vec4 light){
-  float phase=dot(light.xyz,vec3(3.1,5.7,2.3))+tm;
+  float phase=dot(light.xyz+anchor,vec3(3.1,5.7,2.3))+tm;
   return 1.+.036*sin(phase*4.3)+.019*sin(phase*9.7);
 }
 float hash(vec2 p) {
@@ -36,7 +37,7 @@ float smokeCurl(vec2 q,float t){
 float aerialBand(float d,float y,float airW){
   float low=1.-smoothstep(.3,6.,y);
   float veil=.08*smoothstep(0.,10.,d)+(.58+.22*low)*smoothstep(10.,26.,d);
-  return sat(airW*veil+(.11+airW*.74)*smoothstep(26.,44.,d));
+  return min(.46,.56*airW*veil+(.15+.12*airW)*smoothstep(24.,44.,d));
 }
 vec3 pondWaves(vec2 q,float t){
   return vec3(noise(q+vec2(t*.18,t*.48)),noise(q*vec2(3.1,2.6)-t*.6),noise(q*vec2(9.4,13.3)+t));

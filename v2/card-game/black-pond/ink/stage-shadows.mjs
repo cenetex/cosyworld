@@ -1,10 +1,10 @@
 import { link } from "./tracing.mjs";
 
 const projectLight = `
-uniform float lightCenter;
+uniform vec2 lightCenter;
 vec3 toLight(vec3 p) {
   vec2 base=p.xz+p.y*vec2(.52,-.47);
-  return vec3((base-vec2(0.,lightCenter))/7.5,-p.y*.1);
+  return vec3((base-lightCenter)/7.5,-p.y*.1);
 }`;
 
 export const shade =
@@ -20,7 +20,7 @@ float shadowAt(vec3 p, vec3 n, float grain){
   vec2 edge=smoothstep(vec2(.4),vec2(.499),abs(sun.xy-.5));
   float bias=.00067+.0011*(1.-abs(dot(n,normalize(vec3(-.52,1.,.47)))));
   sun.z-=bias;
-  float spin=6.2832*fract(sin(dot(p.xz,vec2(12.9898,78.233)))*43758.5453);
+  float spin=6.2832*fract(sin(dot(p.xz+origin.xz,vec2(12.9898,78.233)))*43758.5453);
   mat2 turn=mat2(cos(spin),-sin(spin),sin(spin),cos(spin))*(1.6/1024.);
   vec2 disk[8]=vec2[8](vec2(-.94,-.4),vec2(.95,-.77),vec2(-.09,-.93),vec2(.34,.29),
     vec2(-.92,.46),vec2(.73,.69),vec2(-.24,.97),vec2(.18,-.37));
@@ -50,11 +50,15 @@ ${projectLight}
 void main(){gl_Position=vec4(toLight(position),1.);}`;
 const fragment = `#version 300 es
 precision highp float;
-void main(){}`;
+uniform float visibility;
+void main(){
+  if(visibility<=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;
+}`;
 
 export function sunMap(gl) {
   const program = link(gl, vertex, fragment);
   const center = gl.getUniformLocation(program, "lightCenter");
+  const opacity = gl.getUniformLocation(program, "visibility");
   const depth = gl.createTexture(),
     target = gl.createFramebuffer();
   const side = 1024;
@@ -73,7 +77,7 @@ export function sunMap(gl) {
   const ready = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   let last = [],
-    previous;
+    previous, coverage = [];
   return {
     bind() {
       gl.activeTexture(gl.TEXTURE8);
@@ -82,7 +86,8 @@ export function sunMap(gl) {
     },
     render(parts, offset) {
       if (!ready) return false;
-      if (previous === offset && parts.length === last.length && parts.every((p, i) => p === last[i]))
+      if (previous?.[0] === offset[0] && previous[1] === offset[1] && parts.length === last.length &&
+          parts.every((p, i) => p.faces === last[i] && p.visibility === coverage[i]))
         return true;
       const framebuffer = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING);
       const viewport = gl.getParameter(gl.VIEWPORT);
@@ -91,15 +96,18 @@ export function sunMap(gl) {
       gl.viewport(0, 0, side, side);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.useProgram(program);
-      gl.uniform1f(center, offset);
-      for (const { faces } of parts) {
+      gl.uniform2fv(center, offset);
+      for (const { faces, visibility = 1 } of parts) {
+        if (visibility <= 0) continue;
+        gl.uniform1f(opacity, visibility);
         gl.bindVertexArray(faces.vao);
         gl.drawArrays(gl.TRIANGLES, 0, faces.count);
       }
       gl.bindVertexArray(null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
       gl.viewport(...viewport);
-      last = parts;
+      last = parts.map(p => p.faces);
+      coverage = parts.map(p => p.visibility);
       previous = offset;
       return true;
     },

@@ -56,7 +56,7 @@ static sg_sampler brush, sunlight;
 static sg_pipeline shadow_pipeline;
 static sg_view light_map, shadow_target;
 static bool shadows_dirty;
-static float uniforms[136];
+static float uniforms[140], eye[16];
 
 EM_JS(void, read_uniforms, (float *dst), {
   HEAPF32.set(Module["sceneData"], dst >>> 2);
@@ -110,7 +110,8 @@ static void include_point(plot *p, const float *v) {
 }
 
 static bool coincident(const float *a, const float *b) {
-  if (a[8] == 1.f || a[8] == 22.f) return false;
+  int mat = (int)a[8] % 64;
+  if (mat == 1 || mat == 22) return false;
   return a[0] == b[0] && a[1] == b[1] && a[2] == b[2];
 }
 
@@ -211,8 +212,16 @@ static sg_shader_uniform_block world_block(void) {
   return (sg_shader_uniform_block){
       .stage = SG_SHADERSTAGE_FRAGMENT, .size = sizeof(uniforms),
       .layout = SG_UNIFORMLAYOUT_STD140,
-      .glsl_uniforms[0] = {.type = SG_UNIFORMTYPE_FLOAT4, .array_count = 34,
+      .glsl_uniforms[0] = {.type = SG_UNIFORMTYPE_FLOAT4, .array_count = 35,
                            .glsl_name = "world"}};
+}
+
+static sg_shader_uniform_block eye_block(void) {
+  return (sg_shader_uniform_block){
+      .stage = SG_SHADERSTAGE_VERTEX, .size = sizeof(eye),
+      .layout = SG_UNIFORMLAYOUT_STD140,
+      .glsl_uniforms[0] = {.type = SG_UNIFORMTYPE_FLOAT4, .array_count = 4,
+                           .glsl_name = "eye"}};
 }
 
 static bool prepare_light(void) {
@@ -228,11 +237,19 @@ static bool prepare_light(void) {
   sg_shader shader = sg_make_shader(&(sg_shader_desc){
       .vertex_func.source =
           "#version 300 es\nprecision highp float;"
-          "layout(location=0) in vec3 p; layout(location=1) in float mat;"
-          "void main(){vec2 uv=(p.xz+p.y*vec2(.63,-.53))/vec2(64.,42.);"
+          "layout(location=0) in vec3 p; layout(location=1) in float tag;"
+          "uniform vec4 eye[4];flat out float coverage;"
+          "void main(){vec2 axis=vec2(.63,-.53),snap=vec2(16.,10.5);"
+          "vec3 at=p+eye[3].xyz,cam=eye[1].xyz+eye[3].xyz;"
+          "vec2 center=snap*floor((cam.xz+cam.y*axis)/snap+.5);"
+          "vec2 uv=(at.xz+at.y*axis-center)/vec2(64.,42.);"
+          "float mat=mod(tag,64.),t=eye[3].w;"
+          "coverage=tag>=192.?smoothstep(.02,.24,t)*(1.-smoothstep(.76,.98,t)):tag>=128.?smoothstep(.05,.45,t):tag>=64.?1.-smoothstep(.55,.95,t):1.;"
           "bool solid=mat==0.||mat==3.||mat==4.||(mat>=8.&&mat!=20.&&mat!=22.&&mat<28.);"
           "gl_Position=vec4(uv,solid?-p.y*.05:2.,1.);}",
-      .fragment_func.source = "#version 300 es\nvoid main(){}"});
+      .fragment_func.source = "#version 300 es\nprecision highp float;flat in float coverage;"
+          "void main(){if(coverage<=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;}",
+      .uniform_blocks[0] = eye_block()});
   shadow_pipeline = sg_make_pipeline(&(sg_pipeline_desc){
       .shader = shader, .index_type = SG_INDEXTYPE_UINT32,
       .layout.buffers[0].stride = 36,
@@ -253,6 +270,7 @@ static void paint_light(void) {
       .action.depth = {.load_action = SG_LOADACTION_CLEAR, .clear_value = 1,
                        .store_action = SG_STOREACTION_STORE}});
   sg_apply_pipeline(shadow_pipeline);
+  sg_apply_uniforms(0, &SG_RANGE(eye));
   for (int i = 0; i < batch_count; i++) {
     terrain_batch *b = &terrain[i];
     if (!b->indices.id) continue;
@@ -274,11 +292,7 @@ static bool prepare_terrain(void) {
   sg_shader shader = sg_make_shader(&(sg_shader_desc){
       .vertex_func.source = vs, .fragment_func.source = fs,
       .uniform_blocks[0] = world_block(),
-      .uniform_blocks[1] = {
-          .stage = SG_SHADERSTAGE_VERTEX, .size = 12 * sizeof(float),
-          .layout = SG_UNIFORMLAYOUT_STD140,
-          .glsl_uniforms[0] = {.type = SG_UNIFORMTYPE_FLOAT4, .array_count = 3,
-                               .glsl_name = "eye"}},
+      .uniform_blocks[1] = eye_block(),
       .views[0].texture = {.stage = SG_SHADERSTAGE_FRAGMENT,
                            .image_type = SG_IMAGETYPE_2D,
                            .sample_type = SG_IMAGESAMPLETYPE_FLOAT},
@@ -329,7 +343,8 @@ static void draw_terrain(int mirror) {
   uniforms[11] = mirror ? -1.f : 1.f;
   sg_apply_pipeline(terrain_pipeline);
   sg_apply_uniforms(0, &SG_RANGE(uniforms));
-  sg_apply_uniforms(1, &(sg_range){uniforms, 12 * sizeof(float)});
+  eye[11] = uniforms[11];
+  sg_apply_uniforms(1, &SG_RANGE(eye));
   float c = cosf(uniforms[7]), s = sinf(uniforms[7]);
   for (int i = 0; i < batch_count; i++) {
     terrain_batch *b = &terrain[i];
@@ -519,7 +534,17 @@ EMSCRIPTEN_KEEPALIVE int frame(int w, int h, int mode, int reflect) {
   if (!ok || !batch_count) return 0;
   sg_reset_state_cache();
   read_uniforms(uniforms);
-  if (shadows_dirty) paint_light();
+  memcpy(eye, uniforms, 12 * sizeof(float));
+  memcpy(eye+12, uniforms+136, 4 * sizeof(float));
+  static float last_x, last_z, last_t;
+  float y = eye[5] + eye[13];
+  float x = floorf((eye[4] + eye[12] + .63f*y) / 16.f + .5f);
+  float z = floorf((eye[6] + eye[14] - .53f*y) / 10.5f + .5f);
+  float t = floorf(eye[15] * 48.f);
+  if (shadows_dirty || last_x != x || last_z != z || last_t != t) paint_light();
+  last_x = x;
+  last_z = z;
+  last_t = t;
   if (!render_cast(w, h, 0, true) ||
       !render_cast((w+1)/2, (h+1)/2, 1, reflect != 0))
     return 0;

@@ -11,7 +11,7 @@ uniform float clock,glow,mirror,haze,breath;
 uniform int realm;
 uniform bool sharedDepth;
 uniform float darkness,warmth;
-uniform vec3 sunlight,air,water;
+uniform vec3 sunlight,air,water,origin,placeOffset;
 uniform vec4 wick;
 vec4 clip(vec3 p){
   p.y+=breath*smoothstep(.03,.78,p.y);
@@ -41,8 +41,10 @@ void main(){
   world=position;
   col=pigment;
   mat=kind;
-  if(kind==5.)world.x+=.016*sin(clock*1.1+position.z*9.+position.x)*max(0.,position.y);
-  if(kind==2.)world.xz+=.009*vec2(sin(clock*1.3+position.x*3.),cos(clock*.9+position.z*4.))*max(0.,position.y);
+  vec3 at=position+origin;
+  float height=max(0.,position.y-placeOffset.y);
+  if(kind==5.)world.x+=.016*sin(clock*1.1+at.z*9.+at.x)*height;
+  if(kind==2.)world.xz+=.009*vec2(sin(clock*1.3+at.x*3.),cos(clock*.9+at.z*4.))*height;
   vec3 p=world;
   p.y*=mirror;
   gl_Position=clip(p);
@@ -58,16 +60,20 @@ in vec3 world,col;
 flat in float mat;
 uniform sampler2D brushMap;
 uniform bool preview,figure;
+uniform float visibility;
 uniform int lightCount;
 uniform vec4 lights[4];
 out vec4 pixel;
 void main(){
+ if(visibility<1. && visibility<=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;
+ vec3 at=world+origin;
+ vec3 local=world-placeOffset;
  vec3 n=normalize(cross(dFdx(world),dFdy(world)));
  vec3 axis=abs(n);
  bool prop=preview||mat==7.;
  bool timber=mat==1.||mat==8.;
  bool foliage=mat==2.;
- vec2 uv=axis.y>.64?world.xz:(axis.x>axis.z?world.zy:world.xy);
+ vec2 uv=axis.y>.64?at.xz:(axis.x>axis.z?at.zy:at.xy);
  uv*=preview?2.:prop?5.:1.;
  float d=1./gl_FragCoord.w;
  float sun=dot(n,normalize(vec3(-.514,.731,.450)));
@@ -76,43 +82,52 @@ void main(){
  drag.y+=(timber?.012:.026)*sin(drag.x*6.+drag.y*2.)+.051*broad;
  float grain=texture(brushMap,drag*vec2(7.,39.)/256.).r;
  float dry=texture(brushMap,drag*vec2(24.,113.)/256.).r;
- if(!prop && (timber || foliage || (mat<.5 && world.y<.66 && axis.y>.64))){
+ if(!prop && (timber || foliage || (mat<.5 && local.y<.66 && axis.y>.64))){
    float fade=smoothstep(5.,14.,d);
    grain=mix(grain,.5,fade);
    dry=mix(dry,.5,fade);
  }
- float phase=dot(world,vec3(12.,-9.,6.))+.24*broad;
+ float phase=dot(at,vec3(12.,-9.,6.))+.24*broad;
  float hatchWidth=fwidth(phase);
  if(!sharedDepth && world.y<-.003)discard;
  float daub=.52*broad+.31*grain+.17*dry;
  float snow=mat<.5?smoothstep(.5,.62,min(col.r,min(col.g,col.b)))*smoothstep(-.02,.06,col.b-col.r):0.;
- bool paved=realm!=0 && realm!=3 && mat<.5 && axis.y>.64 && world.y<.68;
+ bool paved=realm!=0 && realm!=3 && mat<.5 && axis.y>.64 && local.y<.68;
  float key=sun+.28*(daub-.5);
  float light=.57*smoothstep(-.46,-.19,key)+.43*smoothstep(.16,.48,key);
  vec3 c=col*mix(vec3(.74,.73,.82),vec3(1.10,1.06,1.00),light);
  if(paved){
-   vec2 a=world.xz*vec2(1.08,1.67)+.02*(broad-.5);
+   vec2 a=at.xz*vec2(1.08,1.67)+.02*(broad-.5);
    a.x+=.5*mod(floor(a.y),2.);
    vec2 seam=.5-abs(fract(a)-.5);
    float edge=min(seam.x,seam.y);
    float aa=max(fwidth(edge),.002);
    float crack=1.-smoothstep(.0,.008+aa,edge-.004);
    float bevel=1.-smoothstep(.0,.008+aa,abs(edge-.021));
-   vec3 stone=c*(.95+.1*rand(floor(a))+.08*(grain-.5));
+   float speck=rand(floor(a)+3.);
+   vec2 face=fract(a)-.5;
+   float lip=(seam.x<seam.y?face.x:-face.y)*1.98;
+   float worn=smoothstep(.31,.49,length(face)*.73+.109*grain);
+   vec3 stone=c*(.93+.14*rand(floor(a))+.104*(grain-.5));
+   stone*=1.+lip*bevel*.12-worn*speck*.16;
+   stone+=vec3(.027,.003,-.024)*(speck-.5);
    stone+=vec3(.12,.1,.065)*bevel*(1.-crack)*light;
    stone=mix(stone,stone*vec3(.62,.58,.6),crack);
-   c=mix(c,stone,.6*(1.-.8*snow)*(1.-smoothstep(9.,18.,d)));
+   c=mix(c,stone,.78*(1.-.8*snow)*(1.-smoothstep(9.,18.,d)));
  }
  float stroke=smoothstep(.55,.73,daub)-smoothstep(.56,.78,1.-daub);
  c+=(.043+.116*col)*(.55*stroke+.36*(grain-.5)+.35*(dry-.5))*vec3(1.,.85,.67);
  if(foliage){
    float leaf=smoothstep(.37,.68,.42*broad+.58*grain);
    c*=mix(vec3(.57,.66,.83),vec3(1.4,1.29,1.04),leaf);
-   c+=vec3(.18,.155,.061)*smoothstep(.62,.8,daub);
+   float rim=1.-smoothstep(.05,.63,abs(dot(n,normalize(eye.xyz-world))));
+   c+=vec3(.215,.178,.064)*smoothstep(.59,.81,daub+.098*rim);
+   c*=mix(vec3(.81,.88,.96),vec3(1.12,1.05,.96),light);
  }
  if(timber){
    c+=vec3(.094,.063,.029)*smoothstep(.54,.81,grain+.22*(broad-.5));
-   c*=.8+.2*smoothstep(.21,.43,grain);
+   float rings=noise(vec2(drag.x*.9,drag.y*11.+broad*.8));
+   c*=.72+.19*smoothstep(.21,.43,grain)+.16*rings;
  }
  if(prop){
    vec3 view=normalize(eye.xyz-world);
@@ -127,7 +142,7 @@ void main(){
    }
  }
  if(mat>2.5&&mat<3.5)c=col*(.24+.89*glow);
- if(mat==4.)c=col*(1.09+.16*daub)*(1.+.05*sin(clock*7.3+world.x*11.)+.03*sin(clock*13.+world.z*9.));
+ if(mat==4.)c=col*(1.09+.16*daub)*(1.+.05*sin(clock*7.3+at.x*11.)+.03*sin(clock*13.+at.z*9.));
  if(realm==0 && mat<.5){
    vec3 pane=vec3(clamp(world.x,-6.15,-2.54),1.8,-3.94)-world;
    c+=vec3(.25,.085,.031)*exp(-1.83*dot(pane,pane));
@@ -143,7 +158,7 @@ void main(){
    c*=mix(vec3(1.),cool,min(1.,tone));
  }
  if(realm!=0 && !prop && mat<2.5 && axis.y<.4){
-   float base=(1.-smoothstep(.65,.92,world.y))*step(.65,world.y);
+   float base=(1.-smoothstep(.65,.92,local.y))*step(.65,local.y);
    c*=1.-.2*base;
  }
  if(propCount>0 && mat!=7. && axis.y>.46){
@@ -165,36 +180,36 @@ void main(){
    c+=glow*${amber}*spill/(.85+4.*r2);
  }
  float mist=smoothstep(5.,32.,d);
- float veil=exp(-abs(world.y-.48)*1.36)*smoothstep(5.,16.,d);
+ float veil=exp(-abs(local.y-.48)*1.36)*smoothstep(5.,16.,d);
  if(realm==3) {
    c=mix(c,vec3(.195,.136,.323),.52*mist);
  } else if(realm!=0){
    float warm=smoothstep(.15,.55,sun);
    c*=mix(vec3(.95,.95,1.01),vec3(1.03,1.00,.95),warm);
-   if(mat<.5 && world.y<.66){
-     vec2 ground=world.xz+vec2(world.z*.54,0.);
+   if(mat<.5 && local.y<.66){
+     vec2 ground=at.xz+vec2(at.z*.54,0.);
      float patchiness=noise(ground*.78)+.39*noise(ground*3.3)+.15*broad;
      float shade=.63*(1.-smoothstep(.38,.61,patchiness));
-     shade=max(shade,.5*smoothstep(1.45,3.51,abs(ground.x)));
+     shade=max(shade,.5*smoothstep(1.45,3.51,abs(local.x+local.z*.54)));
      c*=mix(vec3(.97,.96,.95),vec3(.84,.85,.90),shade*.45*(1.-snow));
    }
-   c=mix(c,air,.82*(realm>=4?smoothstep(6.,24.,d):mist));
+   c=mix(c,air*vec3(.68,.76,.83),.36*(realm>=4?smoothstep(6.,28.,d):mist));
  } else c=mix(c,vec3(.245,.36,.51),.77*mist);
  for(int i=0;i<lightCount;i++){
    vec3 v=lights[i].xyz-world;
    float r2=dot(v,v);
    float reach=1.-smoothstep(1.,5.,r2);
    float bounce=.28+.72*max(0.,dot(n,v)*inversesqrt(r2+.02));
-   float breathe=1.+.06*sin(clock*4.3+lights[i].x*7.)+.04*sin(clock*9.1+lights[i].z*5.);
+   float breathe=1.+.06*sin(clock*4.3+(lights[i].x+origin.x)*7.)+.04*sin(clock*9.1+(lights[i].z+origin.z)*5.);
    float fire=lights[i].w*breathe*(mat==4.?.27:bounce)*reach/(.42+r2);
    c+=vec3(1.,.47,.12)*(.28+.48*c)*fire*(.87+.26*daub);
  }
- float drift=veil*(.68+.55*noise(world.xz*.62+clock*.018));
+ float drift=veil*(.68+.55*noise(at.xz*.62+clock*.018));
  c=mix(c,air,.18*drift);
  if(haze>0.){
    float farBank=smoothstep(5.8,13.,d);
-   float low=1.-smoothstep(.64,4.1,world.y);
-   float fade=haze*(.39*farBank+.14*low*smoothstep(6.4,15.,d));
+   float low=1.-smoothstep(.64,4.1,local.y);
+   float fade=haze*(.21*farBank+.1*low*smoothstep(6.4,15.,d));
    float gold=(1.-darkness)*(.31*max(sun,0.)+.12*low+warmth);
    c=mix(c,mix(air,vec3(.974,.801,.583),gold),fade*(1.-.28*darkness));
  }
@@ -219,6 +234,7 @@ const sky =
   common +
   `
 uniform sampler2D brushMap;
+uniform float skyCover;
 ${realmSky}
 in vec2 uv;
 out vec4 pixel;
@@ -228,7 +244,7 @@ void main(){
  if(realm!=0){
    vec2 view=vec2(x,p.y*cos(atan(p.x)));
    vec3 sky=realm==3?heavens(view):realm>=4?highlands(view):aegean(view);
-   pixel=vec4(mix(sky,air,max(0.,haze-.78)),1.);
+   pixel=vec4(mix(sky,air,max(0.,haze-.78)),skyCover);
    return;
  }
  float h=abs(p.y);
@@ -249,7 +265,7 @@ void main(){
    c=mix(vec3(.028,.073,.143),c,.46+.11*ripple);
    c+=vec3(.25,.32,.39)*smoothstep(.74,.84,ripple);
  }
- pixel=vec4(c,1.);
+ pixel=vec4(c,skyCover);
 }`;
 const penVertex =
   `#version 300 es
@@ -283,7 +299,7 @@ void main(){
 const penFragment = `#version 300 es
 precision highp float;
 uniform highp sampler2D depthMap;
-uniform float pencil,haze;
+uniform float pencil,haze,visibility;
 uniform bool sharedDepth;
 in vec3 col;
 in vec2 edge;
@@ -295,7 +311,7 @@ void main(){
  }
  float a=1.-smoothstep(edge.y-.64,edge.y+.64,abs(edge.x));
  a*=1.-.66*haze*smoothstep(5.8,11.5,1./gl_FragCoord.w);
- pixel=vec4(mix(col,vec3(.176,.12,.23),pencil),a);
+ pixel=vec4(mix(col,vec3(.176,.12,.23),pencil),a*visibility);
 }`;
 function upload(gl, data, layout, instanced = false) {
   const vao = gl.createVertexArray(),
@@ -345,6 +361,7 @@ export function painter(gl, sharedDepth = false) {
       Object.fromEntries(
         [
           "sharedDepth", "realm", "darkness", "warmth", "sunlight", "air", "water",
+          "origin", "placeOffset", "visibility", "skyCover",
           "brushMap",
           "haze",
           "preview",
@@ -391,7 +408,9 @@ export function painter(gl, sharedDepth = false) {
     w,
     h,
     {
+      origin = [0, 0, 0],
       realm = 0,
+      skyFrom = realm, skyTo = realm, skyMix = 1,
       palette = daylight,
       haze = 0,
       contacts,
@@ -412,6 +431,7 @@ export function painter(gl, sharedDepth = false) {
       gl.useProgram(program);
       const u = uniforms.get(program);
       gl.uniform1i(u.realm, realm);
+      gl.uniform3fv(u.origin, origin);
       gl.uniform1i(u.sharedDepth, +sharedDepth);
       gl.uniform1f(u.darkness, palette.sky);
       gl.uniform1f(u.warmth, palette.warmth);
@@ -432,7 +452,9 @@ export function painter(gl, sharedDepth = false) {
     gl.disable(gl.BLEND);
     gl.disable(gl.CULL_FACE);
     gl.depthMask(true);
-    const offset = realm ? -1.5 : 4.2;
+    const offset = sharedDepth ?
+      [Math.round(ex + origin[0]) - origin[0], Math.round(ez + origin[2] - 5) - origin[2]] :
+      [0, realm ? -1.5 : 4.2];
     const castShadows = scenery && shadows.render(parts, offset);
     if (sharedDepth) {
       gl.activeTexture(gl.TEXTURE3);
@@ -445,24 +467,54 @@ export function painter(gl, sharedDepth = false) {
     } else brush.begin(w, h);
     gl.bindVertexArray(null);
     if (location) {
-      gl.uniform1i(use(skyPass).brushMap, 3);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const sky = use(skyPass);
+      gl.uniform1i(sky.brushMap, 3);
+      function horizonPass(id, cover) {
+        if (id < 0 || cover <= 0) return;
+        gl.uniform1i(sky.realm, id);
+        gl.uniform3fv(sky.sunlight, id && id !== 3 ? palette.shade : [1, 1, 1]);
+        gl.uniform1f(sky.skyCover, cover);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+      if (skyFrom === skyTo || skyMix >= 1) horizonPass(skyTo, 1);
+      else if (skyMix <= 0) horizonPass(skyFrom, 1);
+      else if (skyFrom < 0 || skyTo < 0) {
+        gl.depthMask(false);
+        horizonPass(Math.max(skyFrom, skyTo), skyFrom < 0 ? skyMix : 1 - skyMix);
+        gl.depthMask(true);
+      } else {
+        gl.depthMask(false);
+        horizonPass(skyFrom, 1);
+        gl.depthMask(true);
+        gl.enable(gl.BLEND);
+        gl.blendColor(0, 0, 0, skyMix);
+        gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
+        horizonPass(skyTo, 1);
+        gl.disable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ZERO);
+        gl.blendColor(0, 0, 0, 0);
+      }
     }
     const u = use(solid);
     gl.uniform1i(u.preview, Number(!location));
     gl.uniform1i(u.figure, Number(!!footprint));
-    const lights = parts[0]?.lights;
-    gl.uniform1i(u.lightCount, lights?.length ? Math.min(4, lights.length / 4) : 0);
-    if (lights?.length) gl.uniform4fv(u["lights[0]"], lights.subarray(0, 16));
     gl.uniform1i(u.sunDepth,8);
     gl.uniform1i(u.castShadows,Number(castShadows));
-    gl.uniform1f(u.lightCenter,offset);
+    gl.uniform2fv(u.lightCenter,offset);
     const count = contacts ? packContacts(contacts, supports) : 0;
     gl.uniform1i(u.propCount, count);
     if (count) gl.uniform4fv(u["contacts[0]"], supports, 0, count * 4);
-    for (const direction of location && !realm ? [-1, 1] : [1]) {
+    for (const direction of location && skyTo === 0 ? [-1, 1] : [1]) {
       gl.uniform1f(u.mirror, direction);
-      for (const { faces } of parts) {
+      for (const { faces, lights, visibility = 1, offset: site, realm: sky = realm } of parts) {
+        if (visibility <= 0 || (direction < 0 && sky !== 0)) continue;
+        gl.uniform1f(u.visibility, visibility);
+        gl.uniform1i(u.realm, sky);
+        gl.uniform3fv(u.sunlight, footprint || (sky && sky !== 3) ? palette.shade : [1, 1, 1]);
+        if (site) gl.uniform3fv(u.placeOffset, site);
+        else gl.uniform3f(u.placeOffset, 0, 0, 0);
+        gl.uniform1i(u.lightCount, lights?.length ? Math.min(4, lights.length / 4) : 0);
+        if (lights?.length) gl.uniform4fv(u["lights[0]"], lights.subarray(0, 16));
         gl.bindVertexArray(faces.vao);
         gl.drawArrays(gl.TRIANGLES, 0, faces.count);
       }
@@ -491,7 +543,9 @@ export function painter(gl, sharedDepth = false) {
         gl.ONE,
         gl.ONE_MINUS_SRC_ALPHA,
       );
-      for (const { edges } of parts) {
+      for (const { edges, visibility = 1 } of parts) {
+        if (visibility <= 0) continue;
+        gl.uniform1f(pen.visibility, visibility);
         gl.bindVertexArray(edges.vao);
         gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, edges.count);
       }

@@ -74,13 +74,13 @@ it("routes the full Theban range to the matching Hellas branches", () => {
 
 it("interpolates painted color but keeps the exact effect across each triangle", () => {
   expect(terrain).toContain("outvec3dye;flatoutfloateffect;");
-  expect(terrain).toContain("dye=tint.rgb;effect=tint.w;");
+  expect(terrain).toContain("dye=tint.rgb;effect=mod(tint.w,64.);");
   expect(surface).toContain("invec3dye;flatinfloateffect;");
   expect(surface).toContain("vec4pigment=vec4(dye,effect);intmat=int(effect);");
 });
 
 it("animates only reeds, the ship, banners and tree canopies", () => {
-  expect(ids(terrain, /tint\.w==(\d+)\./gu)).toEqual([
+  expect(ids(terrain, /effect==(\d+)\./gu)).toEqual([
     theban.reed.effect, effects.reeds, effects.ship, theban.banner.effect,
     theban.needles.effect, effects.pine, effects.foliage,
   ]);
