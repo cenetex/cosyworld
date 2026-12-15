@@ -289,8 +289,8 @@ it("keeps travelling companions inside a narrow phone frame through the full wal
 
 it("frames the cottage window from the garden and the slate cap from Willowbrook", () => {
   for (const [id, x, y, z] of [
-    ["forest-garden", -20.76, 1.7, 22.24],
-    ["wilderness-willowbrook-bridge", 13.96, 1.5, 2.5],
+    ["forest-garden", -18.04, 2.5, 23.52],
+    ["wilderness-willowbrook-bridge", 13.96, 1.37, 2.5],
   ]) {
     for (const [width, height] of [[390, 844], [1280, 850]]) {
       const floor = shoreFloor(height);

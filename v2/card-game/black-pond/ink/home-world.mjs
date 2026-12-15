@@ -500,6 +500,14 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, 
   }
   if (cottage) {
     window(-1.64, 1.96, -2.68, 2.15, 1.85);
+    block(3.06, 1.75, -1.62, 1.14, 1.85, .18, edge, brass);
+    for (const side of [-1, 1]) {
+      for (let j = 0; j < 3; j++)
+        bright(3.06 + side * .235, 1.92 + j * .5, -1.51, .419, .45, .055,
+          (night ? ["#88d2ed", "#427abf", "#283e85"] : ["#a6e2f3", "#64b5ef", "#3a84d9"])[j]);
+      block(3.06 + side * .535, 1.79, -1.47, .102, 1.75, .19, board[1], brass);
+      block(3.06, 2.59 + side * .84, -1.46, 1.28, .12, .34, edge, brass);
+    }
     for (let j = 0; j < 12; j++) {
       const w = 1.71 - 0.35 * Math.min(j / 4, 1);
       for (let i = 0; i < 4; i++) {

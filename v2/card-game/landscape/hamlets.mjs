@@ -1,3 +1,4 @@
+import { spiral } from "./spiral.mjs";
 import { plankWood, theban } from "../shore-materials.mjs";
 import { samples } from "./relief.mjs";
 import { grade, spans } from "./valley.mjs";
@@ -6,6 +7,31 @@ const timber = "#603e34",
   beam = "#815440",
   trim = "#e7bd7a",
   stone = "#847c73";
+
+function finial(quad, at, edge) {
+  const ring = (i, h, radius) => {
+    const angle = (i + .5) * Math.PI / 4;
+    return at(2.96 + radius * Math.sin(angle), edge + radius * Math.cos(angle), h);
+  };
+  const courses = [
+    [.48, .235], [.56, .256, "#85725d"], [.61, .215, "#c09563"],
+    [.93, .188, "#a87849"], [.975, .205, "#6b533f"],
+    [1.04, .166, "#c89556"], [1.13, .079, "#cb9b62"], [1.14, 0, "#d4ac72"],
+  ];
+  for (let j = 1; j < courses.length; j++) {
+    const [h, r, color] = courses[j], [y, w] = courses[j - 1];
+    for (let i = 0; i < 8; i++)
+      quad({ ...theban.masonry, color }, [
+        ring(i, y, w), ring(i + 1, y, w), ring(i + 1, h, r), ring(i, h, r),
+      ], undefined, .78 + .18 * Math.cos((i + 1) * Math.PI / 4));
+  }
+  const carving = (i, width) => {
+    const [u, v] = spiral(i / 28);
+    return at(2.96 + .079 * u + width, edge + .205 - .01 * v, .77 + .108 * v + width);
+  };
+  for (let i = 0; i < 28; i++)
+    quad("#ffdea1", [carving(i, -.013), carving(i, .013), carving(i + 1, .013), carving(i + 1, -.013)]);
+}
 
 function stoneBridge({ box, quad }, at, length, arch) {
   const stone = { ...theban.masonry, color: arch ? "#977b69" : "#647180" };
@@ -25,12 +51,7 @@ function stoneBridge({ box, quad }, at, length, arch) {
     for (const edge of [-1, 1]) {
       box(stone, at(side * 2.96, edge, 0.18), [0.36, 0.74, 0.36]);
       if (arch || side < 0) box(cap, at(side * 2.96, edge, 0.56), [0.42, 0.1, 0.42]);
-      else {
-        box("#f0ad49", at(2.96, edge, 0.59), [.52, .14, .52]);
-        box("#9f4b2a", at(2.96, edge, 0.82), [.32, .32, .32]);
-        box("#ffd072", at(2.96, edge, 1.04), [.44, .12, .44]);
-        box("#ffbd48", at(2.96, edge, 1.18), [.24, .16, .24]);
-      }
+      else finial(quad, at, edge);
     }
   }
   if (!arch) return;
