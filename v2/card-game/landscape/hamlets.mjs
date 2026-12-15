@@ -82,9 +82,14 @@ function house({ box, quad }, { x, z, size: s, cottage, town }, night, choose) {
   };
   const dark = "#392532",
     honey = "#e7a157";
-  const glaze = night ? "#ff9133" : "#ffc668";
-  const glass = night ? [2, 2, 3.2, 3.2] : [0.79, 0.81, 1.21, 1.16];
-  const variant = Math.floor(choose(Math.round(x * 100), Math.round(z * 100)) * 3);
+  const lotX = Math.round(x * 100), lotZ = Math.round(z * 100);
+  const variant = Math.floor(choose(lotX, lotZ) * 3);
+  const pane = (i) => {
+    if (!night) return ["#ffc668", [0.79, 0.81, 1.21, 1.16]];
+    return choose(lotX + i, lotZ) < 0.58
+      ? ["#ff9c3d", [2, 2, 3.2, 3.2]]
+      : ["#344761", [0.82, 0.82, 1, 1]];
+  };
   const [walls, tile, trimColor] = cottage
     ? ["#86b9bc", "#307e85", "#365364"]
     : [
@@ -102,6 +107,25 @@ function house({ box, quad }, { x, z, size: s, cottage, town }, night, choose) {
   solid(sill, 0, 0.105, 0, 4.2, 0.42, 3.51);
   solid(plaster, 0, 1.35, 0, 4, 2.1, 3.36);
   solid(sill, 0, 0.11, 2.02, 1.48, 0.22, 0.71);
+  if (variant !== 1) {
+    panel(sill, 0, -0.04, 0.11, 1.76, 2.68);
+    face(sill, [-0.88, 0.11, 2.37], [0.88, 0.11, 2.37], [0.88, 0.11, 2.68], [-0.88, 0.11, 2.68]);
+    if (!cottage) {
+      face(roof, [-0.79, 2.47, 1.76], [0.79, 2.47, 1.76], [0.79, 2.37, 2.18], [-0.79, 2.37, 2.18]);
+      panel(trimColor, 0, 2.3, 2.37, 1.58, 2.18);
+    }
+    for (const side of [-1, 1]) {
+      const u = side * 0.88, post = side * 0.55;
+      face(sill, [u, 0.11, 2.37], [u, 0.11, 2.68], [u, -0.04, 2.68], [u, -0.04, 2.37]);
+      const tip = cottage ? 2.21 : 2.39;
+      face(wood, [post, 1.87, 1.7], [post, tip - 0.1, 2.08], [post * 1.15, tip, 2.08], [post * 1.15, 2.05, 1.7]);
+    }
+  }
+  const hook = cottage ? 2.39 : variant === 1 ? 1.82 : 2.06;
+  panel(dark, 0.55, 1.94, cottage ? 2.11 : 2.32, 0.03, hook);
+  panel(dark, 0.55, 1.7, 1.97, 0.21, hook);
+  panel(theban.bronze, 0.55, 1.94, 2, 0.26, hook + 0.01);
+  panel(night ? "#ffc563" : "#a17845", 0.55, 1.74, 1.94, 0.145, hook + 0.02, night ? 2.7 : 1);
   solid(wood, 0, 2.38, 0, 4.3, 0.22, 3.66);
   solid(trimColor, ridge, peak, 0, 0.17, 0.14, 4.24 - 2 * hip);
   for (const side of [-1, 1]) {
@@ -128,7 +152,14 @@ function house({ box, quad }, { x, z, size: s, cottage, town }, night, choose) {
     panel(wood, 0.55 * side, 0.28, 2.32, 0.14, 1.71);
     const u = 1.24 * side;
     panel(dark, u, 0.8, 2.08, 1, 1.72);
-    panel(glaze, u, 0.89, 1.99, 0.81, 1.74, glass);
+    for (const sign of [-1, 1]) {
+      const center = u + sign * 0.2025;
+      const index = side * (sign < 0 ? 1 : 3);
+      for (const [i, low, high] of [[index, 0.89, 1.585], [index + side, 1.585, 1.99]]) {
+        const [color, light] = pane(i);
+        panel(color, center, low, high, 0.405, 1.74, light);
+      }
+    }
     panel(beam, u, 0.85, 2.01, 0.055, 1.76);
     panel(beam, u, 1.56, 1.61, 0.86, 1.77);
     for (const sign of [-1, 1]) {
@@ -184,7 +215,10 @@ function house({ box, quad }, { x, z, size: s, cottage, town }, night, choose) {
       face(color, [wall, t, w - len], [wall, t, w + len], [wall, b, w + len], [wall, b, w - len], light);
     };
     sidePanel(dark, 0, 0.84, 1.93, 0.7, 2.01);
-    for (const w of [-0.31, 0.31]) sidePanel(glaze, w, 0.93, 1.83, 0.255, 2.02, glass);
+    for (const w of [-0.31, 0.31]) {
+      const [color, light] = pane(side * (w < 0 ? 5 : 6));
+      sidePanel(color, w, 0.93, 1.83, 0.255, 2.02, light);
+    }
   }
   panel(dark, 0, 0.17, 2.29, 1.04, 1.73);
   panel(wood, 0, 0.2, 2.2, 0.9, 1.75);
@@ -198,6 +232,7 @@ function house({ box, quad }, { x, z, size: s, cottage, town }, night, choose) {
     panel(dark, ridge, 2.63, 3.29, 0.66, 1.71);
     for (let j = 0; j < 8; j++) {
       face(trimColor, ring(j, 0.46, 1.72), ring(j + 1, 0.46, 1.72), ring(j + 1, 0.34, 1.72), ring(j, 0.34, 1.72));
+      const [glaze, glass] = pane(7 + j);
       face(
         glaze,
         ring(j + 0.04, 0.34, 1.72),
