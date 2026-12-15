@@ -61,28 +61,43 @@ import {
   things,
 } from "./rules.mjs";
 
-export const FACTION_SYMBOL = { crowned: "👑", uncrowned: "🔥" };
+export const FACTION_SUIT = { crowned: "Bell", uncrowned: "Scarf" };
 
-export function desireNote(world, id, visible) {
+export function desireBadge(world, id, visible) {
   if (places[id]) {
+    const role = placeRoleKey(world, id);
     const d = placeDesireOf(world, id);
-    const sym = FACTION_SYMBOL[placeRoleKey(world, id)] ?? "";
-    if (d && !d.classic && d.target && visible(d.target)) {
-      const line = `${sym ? `${sym} ` : ""}Longs for ${nameOf(d.target)}.`;
-      return line.length <= 56 ? line : `Longs for ${nameOf(d.target)}.`;
-    }
-    return sym;
+    const hasDesire = Boolean(d && !d.classic && d.target && visible(d.target));
+    const suit = FACTION_SUIT[role] ?? (hasDesire ? (d.kind === "item" ? "Lamp" : "Moth") : "");
+    if (!suit) return null;
+    const raw = hasDesire ? `Longs for ${nameOf(d.target)}.` : "";
+    const text = raw.length <= 56 ? raw : `${raw.slice(0, 55)}…`;
+    const roleCap = role && role !== "natural" ? `${role[0].toUpperCase()}${role.slice(1)}` : "";
+    const label = hasDesire
+      ? `${raw.slice(0, -1)}${roleCap ? ` (${roleCap})` : ""}.`
+      : `${roleCap} ground.`;
+    return { suit, text, label };
   }
   if (things[id]) {
+    const role = itemRoleKey(world, id);
     const d = itemDesireOf(world, id);
-    const sym = FACTION_SYMBOL[itemRoleKey(world, id)] ?? "";
-    if (d?.target && visible(d.target)) {
-      const line = `${sym ? `${sym} ` : ""}Pulls toward ${nameOf(d.target)}.`;
-      return line.length <= 56 ? line : `Pulls toward ${nameOf(d.target)}.`;
-    }
-    return sym;
+    const hasDesire = Boolean(d?.target && visible(d.target));
+    const suit = FACTION_SUIT[role] ?? (hasDesire ? (d.kind === "visit" ? "Moth" : "Lamp") : "");
+    if (!suit) return null;
+    const raw = hasDesire ? `Pulls toward ${nameOf(d.target)}.` : "";
+    const text = raw.length <= 56 ? raw : `${raw.slice(0, 55)}…`;
+    const roleCap = role && role !== "natural" ? `${role[0].toUpperCase()}${role.slice(1)}` : "";
+    const label = hasDesire
+      ? `${raw.slice(0, -1)}${roleCap ? ` (${roleCap})` : ""}.`
+      : `${roleCap} item.`;
+    return { suit, text, label };
   }
-  return "";
+  return null;
+}
+
+export function desireNote(world, id, visible) {
+  const badge = desireBadge(world, id, visible);
+  return badge ? badge.text || badge.suit : "";
 }
 
 const anonymousName = {
@@ -875,10 +890,18 @@ export function createActionPanel({
       panel.style.setProperty("--tier-color", "var(--danger)");
       noteText = `${shownQuestCaption(picked, false)}.`;
     }
-    let desireText = "";
+    let desire = null;
     if (!rested && !closed && !packAsk && !questShown && viewed && !noteText && !masked(viewed) && !cardIsCovered(viewed)) {
-      desireText = desireNote(world, viewed, visible);
-      noteText = desireText;
+      desire = desireBadge(world, viewed, visible);
+      if (desire) {
+        if (!minor && sentence) {
+          const badge = minorTitle({ suit: desire.suit, title: shownText(desire.text) });
+          if (!desire.text) badge.setAttribute("aria-label", shownText(desire.label));
+          heading.before(badge);
+        } else if (desire.text) {
+          noteText = desire.text;
+        }
+      }
     }
     showActionBeatNote(note, {
       note: shownText(noteText),
@@ -903,7 +926,7 @@ export function createActionPanel({
       ? [
           selectionName,
           minor?.title,
-          travel ?? context?.note ?? (desireText ? shownText(desireText) : ""),
+          travel ?? context?.note ?? (desire ? shownText(desire.label) : ""),
           shownText(lockShown?.text) || readout || shownText(hint),
         ]
           .filter(Boolean)
