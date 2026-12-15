@@ -9,9 +9,9 @@ import { settleMythicWrath } from "../v2/card-game/world/mythic-wrath.mjs";
 const createWorld = (...args) => questing(baseCreateWorld(...args));
 
 describe("mythic wrath: honor withdrawal, grief flip and ransom", () => {
-  it("keeps mythic opt-in and makes a slighted warrior withdraw from errands", () => {
+  it("keeps hub actors unwithdrawn by default and makes a slighted warrior withdraw from errands", () => {
     const s = createWorld();
-    expect(s.mythic).toBeUndefined();
+    expect(isWithdrawn(s, "moth")).toBe(false);
     s.actors.moth.place = "pond";
     s.actors.moth.want = newWant("place", "station", s.turn);
     expect(plan(s, "moth").action.kind).toBe("move");

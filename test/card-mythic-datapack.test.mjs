@@ -4,6 +4,9 @@ import { applyMythicEffect, mythicEffectOk, mythicProblems } from "../v2/card-ga
 import { packDefinitions, validatePackDefinition } from "../v2/card-game/pack-registry.mjs";
 import { createWorld, decodeSave, encodeSave, validateWorld } from "../v2/card-game/world.mjs";
 import { installPackMythic } from "../v2/card-game/world/install.mjs";
+import { grievancesForActor, oathNarrativeFacts, settleMythicOaths } from "../v2/card-game/world/mythic-oaths.mjs";
+import { odysseyNarrativeFacts, seaLaneBlockedByGrudge } from "../v2/card-game/world/mythic-odyssey.mjs";
+import { triggerGriefFlip, wrathNarrativeFacts } from "../v2/card-game/world/mythic-wrath.mjs";
 
 const samplePack = (mythic) => ({
   id: "sample",
@@ -61,14 +64,38 @@ it("validates declarative pack.mythic blocks and mythic choice effects", () => {
   expect(() => validatePackDefinition(clone)).not.toThrow();
 });
 
-it("leaves s.mythic undefined by default and hydrates pack.mythic cleanly on mount", () => {
+it("hydrates greek-drama mythic rules on mount and keeps legacy worlds without s.mythic valid", () => {
   const s = createWorld(1);
-  expect(s.mythic).toBeUndefined();
+  expect(s.mythic.oaths.contested).toEqual(expect.arrayContaining(["greek-ajax-shield", "greek-olive-branch"]));
+  expect(s.mythic.oaths.coalitions["greek-athenians"]).toContain("greek-argives");
+  expect(s.mythic.wrath.watched).toContain("greek-ajax");
+  expect(s.mythic.odyssey.anchors["greek-odysseus"].place).toBe("greek-pagasae");
+  expect(seaLaneBlockedByGrudge(s, "greek-odysseus", "greek-pagasae", "greek-sicily")).toBe(true);
+  expect(oathNarrativeFacts(s, "greek-ajax-shield").length).toBeGreaterThan(0);
+  expect(odysseyNarrativeFacts(s, "greek-odysseus").length).toBeGreaterThan(0);
+  expect(() => validateWorld(s)).not.toThrow();
+  expect(() => validateWorld(decodeSave(encodeSave(s)))).not.toThrow();
+
+  const legacy = structuredClone(s);
+  delete legacy.mythic;
+  expect(() => validateWorld(legacy)).not.toThrow();
+
+  s.items["greek-olive-branch"].holder = "greek-elder";
+  settleMythicOaths(s, { kind: "take", actor: "greek-elder", item: "greek-olive-branch" }, "greek-theseus");
+  expect(grievancesForActor(s, "greek-adrastus").some((g) => g.target === "greek-olive-branch")).toBe(true);
+
+  const flipped = triggerGriefFlip(s, "greek-ajax-teucer", "greek-creon");
+  expect(flipped).toEqual(expect.arrayContaining(["greek-ajax", "greek-ajax-tecmessa"]));
+  expect(wrathNarrativeFacts(s, "greek-ajax").length).toBeGreaterThan(0);
+  expect(() => validateWorld(s)).not.toThrow();
+
+  const fresh = createWorld(1);
+  delete fresh.mythic;
   const [f1, f2] = factions().map((f) => f.id);
-  const [a1, a2, a3, a4, a5, a6] = Object.keys(s.actors);
-  const [i1, i2, i3] = Object.keys(s.items);
+  const [a1, a2, a3, a4, a5, a6] = Object.keys(fresh.actors);
+  const [i1, i2, i3] = Object.keys(fresh.items);
   const [p1, p2, p3] = Object.keys(packDefinitions.find((p) => Object.keys(p.places).length >= 3).places);
-  installPackMythic(s, {
+  installPackMythic(fresh, {
     mythic: {
       oaths: { contested: [i1], coalitions: [[f1, f2]] },
       wrath: { watched: [a1], slights: [{ actor: a1, slightedBy: a2, prize: i1 }] },
@@ -84,16 +111,17 @@ it("leaves s.mythic undefined by default and hydrates pack.mythic cleanly on mou
       },
     },
   });
-  expect(s.mythic.oaths.coalitions[f1]).toContain(f2);
-  expect(s.mythic.wrath.withdrawn[a1].slightedBy).toBe(a2);
-  expect(s.mythic.odyssey.holds[p2].guest).toBe(a3);
-  expect(s.mythic.labyrinth.beasts[a6].lair).toBe(p3);
-  expect(() => validateWorld(s)).not.toThrow();
-  expect(() => validateWorld(decodeSave(encodeSave(s)))).not.toThrow();
+  expect(fresh.mythic.oaths.coalitions[f1]).toContain(f2);
+  expect(fresh.mythic.wrath.withdrawn[a1].slightedBy).toBe(a2);
+  expect(fresh.mythic.odyssey.holds[p2].guest).toBe(a3);
+  expect(fresh.mythic.labyrinth.beasts[a6].lair).toBe(p3);
+  expect(() => validateWorld(fresh)).not.toThrow();
+  expect(() => validateWorld(decodeSave(encodeSave(fresh)))).not.toThrow();
 });
 
 it("applies all dynamic mythic choice effects and preserves world validity", () => {
   const s = createWorld(2);
+  delete s.mythic;
   const [f1, f2] = factions().map((f) => f.id);
   const [a1, a2, a3, a4, a5] = Object.keys(s.actors);
   const [i1, i2] = Object.keys(s.items);
