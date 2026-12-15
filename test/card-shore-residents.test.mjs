@@ -40,3 +40,16 @@ it("never duplicates a local, covered or departing resident", () => {
   expect(residentCast(null, { ...state, actors: [actor] }, input, scenes, open)).toEqual([]);
   expect(residentCast(null, { ...state, actors: [{...actor,leaving:true}] }, input, scenes, open)).toEqual([]);
 });
+
+it("keeps a neighboring baker on her mark when another resident joins the courtyard", () => {
+  const site = routeSite("greek-road-thebes");
+  const road = { ...state, site, terrain: { neighbors: [] } };
+  const baker = { id: "greek-baker" }, guest = { id: "greek-ismene" };
+  const group = [baker];
+  const view = { ...input, residents: id => id === "greek-courtyard" ? group : [] };
+  const residents = residentCast(null, road, view, scenes, open);
+  group.unshift(guest);
+  const next = residentCast({ residents }, road, view, scenes, open);
+  expect(next.map(a => a.slot)).toEqual([2, 1]);
+  expect(next[1].figure).toBe(residents[0].figure);
+});

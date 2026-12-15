@@ -54,7 +54,9 @@ export function companyCast(
       previous?.actors.find((a) => a.id ===
         Object.entries(world?.became ?? {}).find(([, to]) => to === actor.id)?.[0]);
     if (was) old.delete(was.figure);
-    const slot = actor.id === traveler ? 0 : same && was?.slot ? was.slot : undefined;
+    const neighbor = previous?.residents?.find(a => a.id === actor.id && a.remote.site.id === site.id);
+    const remembered = same && was?.slot ? was.slot : neighbor?.slot;
+    const slot = actor.id === traveler ? 0 : occupied.has(remembered) ? undefined : remembered;
     if (slot != null) occupied.add(slot);
     return {
       ...actor,
@@ -322,6 +324,7 @@ export function residentCast(previous, state, input, scenes, closed) {
   cells.delete(site.id);
   const active = new Set(actors.map(a => a.id));
   const remote = [];
+  const seats = { residents: previous?.residents, actors: [] };
   for (const cell of cells.values()) {
     if (closed(cell.site.id)) continue;
     const region = cell.site.region;
@@ -329,10 +332,15 @@ export function residentCast(previous, state, input, scenes, closed) {
     const visiting = input.residents(cell.site.id).filter(a =>
       !active.has(a.id) && sceneRig(a.id, company));
     if (!visiting.length) continue;
-    for (const actor of companyCast(null, visiting, cell.site, traveler, null, true, input.world)) {
-      const figure = previous?.residents?.find(a => a.id === actor.id)?.figure ?? input.residentFigure();
+    for (const actor of companyCast(seats, visiting, cell.site, traveler, null, true, input.world)) {
+      const prior = previous?.residents?.find(a => a.id === actor.id);
+      const figure = prior?.figure ?? input.residentFigure();
+      const from = prior?.remote.site;
+      const origin = local && from?.region === region && !region.streamed
+        ? from.id !== cell.site.id ? placement.get(figure)?.point : prior.origin
+        : null;
       figure.dataset.facing = actor.facing;
-      remote.push({ ...actor, figure, remote: cell, lamp: !!actor.lamp, lit: !!actor.lit });
+      remote.push({ ...actor, figure, origin, remote: cell, lamp: !!actor.lamp, lit: !!actor.lit });
       active.add(actor.id);
     }
   }
@@ -345,7 +353,9 @@ export function advanceResidents(state, camera, floor, t, rect) {
   for (const actor of state.residents) {
     const { id, figure, remote: { site, offset: [x,y,z], phase } } = actor;
     const home = companyHome(site, actor, close);
-    const point = { x: home.x + x, y: home.y + y, z: home.z + z };
+    const mark = { x: home.x + x, y: home.y + y, z: home.z + z };
+    const motion = actor.origin && t < 1 ? walk(actor.origin, mark, t) : null;
+    const point = motion?.point ?? mark;
     const foot = projectFoot(point, camera, width, height, floor);
     const presence = phase === 1 ? 1 - smooth((t - .55) / .4) :
       phase === 2 ? smooth((t - .05) / .4) : 1;
@@ -353,7 +363,8 @@ export function advanceResidents(state, camera, floor, t, rect) {
       point, home: point, metres: actorHeight(id), presence,
       ray: foot.ray, yaw: foot.yaw, projection: foot.projection,
       offscreen: foot.pixels < 0 || foot.left < -2 * foot.pixels || foot.left > width + 2 * foot.pixels,
-      walking: false, stride: 0, pivot: 0, turn: foot.yaw,
+      walking: !!motion?.walking, stride: motion?.stride ?? 0, pivot: motion?.pivot ?? 0,
+      turn: (motion?.turn ?? 0) + foot.yaw, time: (motion?.distance ?? 0) / .97,
       restTurn: -.97, feet: placement.get(figure)?.feet,
     });
   }
