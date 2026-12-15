@@ -582,14 +582,16 @@ try {
   await gate.evaluate(() => {
     const actors = [...document.querySelectorAll("#cast [data-shore-model]")];
     const stage = document.querySelector("#stage");
-    const results = window.exchangeTest = { gaps: 0, strikes: 0, walking: [], wine: [] };
+    const results = window.exchangeTest = { gaps: 0, strikes: [], walking: [], wine: [] };
     const pair = ["vale", "greek-guard"].map(id => actors.find(el => el.dataset.avatar === id));
     const gap = () => {
       const [a,b] = pair.map(el => el.getBoundingClientRect());
       return Math.abs(a.x + a.width / 2 - b.x - b.width / 2);
     };
     const apart = gap();
+    const traversing = () => pair.some(el => el.hasAttribute("data-traversing"));
     function sample() {
+      if (results.strikes.at(-1)?.phase === "strike" && traversing()) results.gaps++;
       if (actors.some(el => !el.isConnected || el.dataset.shoreModel !== el.dataset.avatar ||
           getComputedStyle(el).opacity !== "1") ||
           getComputedStyle(document.querySelector("#shore-canvas")).opacity !== "1") results.gaps++;
@@ -613,8 +615,9 @@ try {
       requestAnimationFrame(sample);
     }
     stage.addEventListener("standoff", ({detail}) => {
-      if (detail?.phase === "strike" && gap() < apart * .55 &&
-          pair.every(el => !el.dataset.traversing)) results.strikes++;
+      if (detail?.phase !== "strike" && detail?.phase !== "impact") return;
+      if (traversing()) results.gaps++;
+      results.strikes.push({ phase: detail.phase, actor: detail.beat.actorId, separation: gap() / apart });
     });
     sample();
   });
@@ -669,8 +672,15 @@ try {
     if (kind === "give")
       assert.equal(await gate.locator('[data-shore-model="greek-guard"] .portrait-held-item').getAttribute("data-item"), wine);
   }
-  assert.deepEqual(await gate.evaluate(() => window.exchangeTest),
-    { gaps: 0, strikes: 2, walking: ["talk", "give", "fight"], wine: ["vale", "contact", "guard"] });
+  const { strikes, ...exchange } = await gate.evaluate(() => window.exchangeTest);
+  assert.deepEqual(exchange, { gaps: 0, walking: ["talk", "give", "fight"], wine: ["vale", "contact", "guard"] });
+  assert.deepEqual(strikes.map(s => s.phase), ["strike", "impact", "strike", "impact"]);
+  for (const i of [0, 2]) {
+    const strike = strikes[i], impact = strikes[i + 1];
+    assert.equal(impact.actor, strike.actor);
+    assert(impact.separation < .55 && impact.separation < strike.separation,
+      strike.actor + " closes the gap at impact");
+  }
   await gate.locator('[data-shore-shot]').waitFor({state:'detached'});
   await gate.close();
   console.log("Both actors approached for Talk, Give and Fight. The Wine changed hands once at contact.");
