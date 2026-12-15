@@ -244,6 +244,30 @@ function* corridors() {
 }
 
 const districtKey = site => site.region.streamed ? site.id : site.region.id;
+const floors = new WeakMap();
+
+function floorAt(region) {
+  if (floors.has(region)) return floors.get(region);
+  const heights = new Map();
+  for (const leg of region.paths.keys()) {
+    const count = Math.ceil(region.mark("vale", leg, 0).length * 3);
+    for (let i = 0; i <= count; i++) {
+      const { x, y, z } = region.mark("vale", leg, i / count);
+      for (let a = Math.floor(x - 1.5); a <= x + 1.5; a++)
+        for (let b = Math.floor(z - 1); b <= z + 1; b++) {
+          const k = key(a, b), range = heights.get(k);
+          if (!range) heights.set(k, [y, y]);
+          else {
+            range[0] = Math.min(range[0], y);
+            range[1] = Math.max(range[1], y);
+          }
+        }
+    }
+  }
+  floors.set(region, heights);
+  return heights;
+}
+
 let atlas;
 function survey() {
   const fields = new Map(), roads = new Map(), clear = new Map(), cliffs = new Map();
@@ -440,7 +464,23 @@ export function countryside(joins, origin, seed, approaches = []) {
   }
   function clearance(site) {
     const mask = atlas.districts.get(districtKey(site));
-    return mask && ((l, r, y, h, b, f) => blocked(l, r, y, h, b, f, mask));
+    if (!mask) return;
+    const [x, y, z] = worldOrigin(site).map((v, i) => v - origin[i]);
+    const floor = !site.region.streamed && floorAt(site.region);
+    return (l, r, low, high, b, f) => {
+      if (!floor && !site.id.startsWith("greek-") &&
+          (l > x + 6 || r < x - 6 || f < z - 7 || b > z + 5))
+        return blocked(l, r, low, high, b, f);
+      if (!blocked(l, r, low, high, b, f, mask)) return false;
+      if (floor && high - low < 1.3) {
+        for (let a = Math.floor(l - x); a <= r - x; a++)
+          for (let c = Math.floor(b - z); c <= f - z; c++) {
+            const range = floor.get(key(a, c));
+            if (range && high >= y + range[0] - .16 && low <= y + range[1] + .16) return false;
+          }
+      }
+      return true;
+    };
   }
   return { blocked, clearance, draw };
 }

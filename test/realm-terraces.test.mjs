@@ -243,3 +243,29 @@ it("keeps the palace doorway clear for the camera in both directions", async () 
     }
   }
 });
+
+it("preserves the local gate road beneath the camera clearance of the hollow trail", async () => {
+  const gate = site("greek-gate"), field = site("greek-battlefield");
+  const known = () => false;
+  const { neighbors, roads } = realmWindow({ ...input(field.id), traveler: "vale" }, field, null, known, known);
+  expect(roads.some(c => c.site.id === "greek-polynices-hollow")).toBe(true);
+  const hit = collisionProbe(await prepareRealm(field, style(field), null, undefined, neighbors, roads), -14);
+  const leg = gate.region.paths.findIndex(p => [p.from, p.to].includes(field.id) && [p.from, p.to].includes(gate.id));
+  for (let i = 0; i <= 16; i++) {
+    const { x, y, z } = gate.region.mark("vale", leg, i / 16);
+    expect(hit([x, y + .16, z], [x, y - .16, z]), String(i)).toBeDefined();
+  }
+});
+
+it("keeps distant willow branches clear of the road to the bank", async () => {
+  const a = site("belfry"), b = site("willows-bank"), thicket = site("willows-thicket");
+  const route = joinSites(a, b), side = joinSites(thicket, b);
+  const scene = await prepareRealm(b, style(b), { route, source: style(a) }, undefined,
+    [{ site: thicket, route: side, offset: side.shift, style: style(thicket) }]);
+  const hit = collisionProbe(scene, -1);
+  for (const u of [.375, .4375, .5, .625]) {
+    const { x, y, z } = route.mark("vale", 0, u);
+    const eye = route.camera({ u }, 390, 844, shoreFloor(844));
+    expect(hit([x, y + 1.55, z], eye), String(u)).toBeUndefined();
+  }
+});
