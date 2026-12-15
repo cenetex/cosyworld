@@ -269,3 +269,20 @@ it("keeps distant willow branches clear of the road to the bank", async () => {
     expect(hit([x, y + 1.55, z], eye), String(u)).toBeUndefined();
   }
 });
+
+it.each([
+  ["greek-seven-gates", "greek-road-oeta-pass"],
+  ["greek-delphi", "greek-ion-court"],
+])("keeps Oeta's eastern pass open on the walk from %s to %s", async (from, to) => {
+  const a = site(from), b = site(to), oeta = site("greek-oeta");
+  const route = joinSites(a, b), side = joinSites(oeta, b);
+  const scene = await prepareRealm(b, style(b), { route, source: style(a) }, undefined,
+    [{ site: oeta, route: side, offset: side.shift, style: { ...style(oeta), seed: 17 } }]);
+  const hit = collisionProbe(scene, -40);
+  for (let i = 5; i <= 15; i++) {
+    const u = i / 20, { x, y, z } = route.mark("vale", 0, u);
+    const eye = route.camera({ u }, 960, 680, shoreFloor(680));
+    expect(hit([x, y + .19, z], [x, y + 1.75, z]), String(u)).toBeUndefined();
+    expect(hit([x, y + 1.55, z], eye), String(u)).toBeUndefined();
+  }
+});

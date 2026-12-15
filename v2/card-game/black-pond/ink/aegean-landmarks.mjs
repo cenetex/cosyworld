@@ -237,6 +237,7 @@ function highway({block, tree, cypress, stone, temple, turn, quad, roll}, name, 
       if(painting.includes("closed")) for(let j=0;j<7;j++)
         block(s*(.089+j*.18),.65,-3.54,.175,2.61,.21,j%2?oak:umber);
     } else if(!coast || s===bend) {
+      if (name === "oeta" && s > 0) continue;
       for(let j=0;j<9;j++){
         const x=s*(3.94+.39*roll()), z=-2.28-j*1.3;
         const h=pass?1.7+roll()*2.74:.41+roll()*.82;
