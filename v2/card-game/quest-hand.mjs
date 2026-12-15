@@ -2,6 +2,17 @@ import { questEntryKey } from "./card-entry.mjs";
 import { assistCard, ownerCard, questTier } from "./quest-card.mjs";
 import { legalActions, assistOffer, assistOffers, questFor, toldWant, revealed, entityActive, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant, recalled } from "./rules.mjs";
 
+export function quotedAskCard(world, actor, since, selected, table) {
+  const offer = world.actors[actor]?.offered;
+  if (!offer || since == null || since >= world.eventSeq) return null;
+  const ask = world.log.findLast(e => e.seq > since && e.actorId === actor && e.kind === "action");
+  if (ask?.verb !== "ask" || ask.accepted !== false || ask.turn !== offer.turn ||
+      ask.targetId !== offer.from || !selected.includes(ask.itemId)) return null;
+  const entry = table().find(row => row.owner === offer.from);
+  const step = entry?.quest?.step;
+  return step?.verb === "trade" && step.for === ask.itemId ? entry : null;
+}
+
 export function questFan(quest) {
   const layers = quest.assisting ? quest.required - quest.seals : quest.layers;
   if (quest.phase === "personal") return { depth: 1 };

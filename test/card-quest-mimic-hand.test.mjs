@@ -5,7 +5,7 @@ import { learnTold } from "../v2/card-game/quest-learn.mjs";
 import { questFactId, reserveKnowledge, commitDisclosure } from "../v2/card-game/knowledge.mjs";
 import { recalled, recallQuest } from "../v2/card-game/quest-recall.mjs";
 import { questTalkCaption, offerWords, revealedMinor, playerQuestCards } from "../v2/card-game/quest-card.mjs";
-import { createQuestTable, tableQuest, previewRequest } from "../v2/card-game/quest-hand.mjs";
+import { quotedAskCard, createQuestTable, tableQuest, previewRequest } from "../v2/card-game/quest-hand.mjs";
 import { pickedQuestAction } from "../v2/card-game/quest-action.mjs";
 import { transitionHandTap } from "../v2/card-game/hand-state.mjs";
 import { questTalk } from "../v2/card-game/cards.mjs";
@@ -82,4 +82,20 @@ describe("a selected quest and a listener", () => {
     w.actors.moth.want = null;
     expect(help()).toBeUndefined();
   });
+});
+
+it("raises the seller's priced quest once after Ask and leaves ordinary refusals alone", () => {
+  const w = createWorld({ opening: false, seed: 17 });
+  w.actors.vale.place = w.actors.moth.place = "pond";
+  w.items.lamp.holder = "vale";
+  const s = act(w, { kind: "ask", target: "moth", item: "cloth" });
+  learnTold(s, "moth", "vale");
+  s.actors.vale.offered = { from: "moth", turn: s.turn };
+  const table = () => [tableQuest(s, "vale", "moth")];
+  const pick = () => quotedAskCard(s, "vale", w.eventSeq, ["cloth"], table);
+  expect(pick()?.id).toBe("offer:moth");
+  expect(quotedAskCard(s, "vale", s.eventSeq, ["cloth"], table)).toBeNull();
+  expect(quotedAskCard(s, "vale", w.eventSeq, ["lamp"], table)).toBeNull();
+  delete s.actors.vale.offered;
+  expect(pick()).toBeNull();
 });
