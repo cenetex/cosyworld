@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { terrace } from "../v2/card-game/landscape/terraces.mjs";
 import { joinSites, realmPaths } from "../v2/card-game/realm-routes.mjs";
-import { realmSite } from "../v2/card-game/realm-scenes.mjs";
+import { realmSite, realmWindow } from "../v2/card-game/realm-scenes.mjs";
 import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
@@ -66,6 +66,7 @@ it("only builds stair treads for rooms on distinct floors", () => {
 });
 
 const junctions = [
+  { from: "greek-oedipus-court", to: "greek-heracles-altar" },
   { from: "greek-cithaeron-shrine", to: "greek-road-cithaeron-eleusis" },
   { from: "greek-battlefield", to: "greek-polynices-hollow" },
   { from: "solar-cloud-landing", to: "wilderness-cairn-pass" },
@@ -183,6 +184,61 @@ it.each(["boardyai-parlour", "ratiradio-staff-kitchen"])("keeps the yard outside
         expect(foot.left / w).toBeGreaterThan(0.18);
         expect(foot.left / w).toBeLessThan(0.82);
         expect(hit(eye, [p.x, p.y + 1.63, p.z]), a.id + " at " + u).toBeUndefined();
+      }
+    }
+  }
+});
+
+it("opens the forecourt onto Jocasta's actual room only when accessible", async () => {
+  const yard = site("greek-oedipus-court"), room = site("greek-jocasta-rooms");
+  const locked = yard.region.describe(input(yard.id), () => false, id => id === room.id);
+  const shut = await prepareRealm(yard, locked);
+  expect(shut.rooms).toHaveLength(0);
+  const open = await prepareRealm(yard, style(yard));
+  const inside = await prepareRealm(room, style(room));
+  expect(open.rooms).toHaveLength(1);
+  expect(open.rooms[0].current).toBe(false);
+  const preview = open.rooms[0].part.vertices;
+  expect(preview.length).toBeGreaterThan(0);
+  expect(preview.length).toBe(inside.rooms[0].part.vertices.length);
+  const later = structuredClone(world);
+  later.actors["greek-story-euripides-phoenician-women-first"].fate = { state: "grave", place: room.id };
+  const changed = yard.region.describe({ ...input(yard.id), world: later }, () => false);
+  expect(changed.doors.jocasta).toContain("jocasta-rooms-buried");
+  const memorial = await prepareRealm(yard, changed);
+  expect(memorial.rooms[0].part.vertices.length).not.toBe(preview.length);
+  const { x, y, z } = yard.region.mark("vale", yard.leg, yard.u);
+  const ray = [[x + 1, y + 1.6, z], [x + 1, y + 1.6, z - 11]];
+  expect(collisionProbe(shut, z - 12)(...ray)).toBeDefined();
+  expect(collisionProbe(open, z - 12)(...ray)).toBeUndefined();
+  const known = () => false;
+  const { neighbors, roads } = realmWindow({ ...input(yard.id), traveler: "vale" }, yard, null, known, known);
+  expect(neighbors.map(n => n.site.id)).toContain("greek-heracles-altar");
+  expect(neighbors.some(n => n.site.id === room.id)).toBe(false);
+  const loaded = await prepareRealm(yard, style(yard), null, undefined, neighbors, roads);
+  const hit = collisionProbe(loaded, z - 16);
+  expect(hit([x + 1, y + .7, z - 5], [x + 1, y + .7, z - 14])).toBeUndefined();
+  for (const dx of [-2, 2])
+    expect(hit([x + 1 + dx, y + 1.6, z - 4], [x + 1 + dx, y + 1.6, z - 6])).toBeDefined();
+  expect(hit([x + 1, y + 4.5, z - 4], [x + 1, y + 4.5, z - 6])).toBeDefined();
+});
+
+it("keeps the palace doorway clear for the camera in both directions", async () => {
+  const yard = site("greek-oedipus-court"), room = site("greek-jocasta-rooms");
+  for (const [a, b] of [[yard, room], [room, yard]]) {
+    const route = joinSites(a, b);
+    expect(route.kind).toBe("door");
+    const scene = await prepareRealm(b, style(b), { route, source: style(a) });
+    expect(scene.rooms).toHaveLength(1);
+    expect(scene.rooms[0].current).toBe(b === room);
+    const hit = collisionProbe(scene, Math.min(...route.paths[0].points.map(p => p[2])) - 1);
+    for (let i = 0; i <= 40; i++) {
+      const u = i / 40;
+      const { x, y, z } = route.mark("vale", 0, u);
+      expect(hit([x, y + .12, z], [x, y - .12, z]), a.id + " floor " + u).toBeDefined();
+      for (const [w, h] of [[390, 844], [1080, 684]]) {
+        const eye = route.camera({ u }, w, h, shoreFloor(h));
+        expect(hit(eye, [x, y + 1.6, z]), a.id + " camera " + u + " " + w).toBeUndefined();
       }
     }
   }

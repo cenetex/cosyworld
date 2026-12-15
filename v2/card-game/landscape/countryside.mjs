@@ -262,6 +262,15 @@ function survey() {
       }
     }
   }
+  const [x, y, z] = worldOrigin({ id: "greek-jocasta-rooms", region: { streamed: true } });
+  for (let a = Math.floor((x - 5.3) / step); a <= Math.ceil((x + 5.3) / step); a++)
+    for (let b = Math.floor((z - 5.7) / step); b <= Math.ceil((z + 7.5) / step); b++) {
+      const cell = fields.get(key(a, b));
+      if (cell) {
+        cell.limit = Math.min(cell.limit, y);
+        cell.dist = 0;
+      }
+    }
   return { fields, roads, clear, cliffs, districts, grade: junction(roads.values()) };
 }
 

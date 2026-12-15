@@ -28,6 +28,8 @@ export function passage(a, b) {
 function terrain(a, b) {
   const gate = a === "behind-station" ? b : b === "behind-station" ? a : "";
   if (gate === "boardyai-parlour" || gate === "ratiradio-staff-kitchen") return "door";
+  if ((a === "greek-oedipus-court" && b === "greek-jocasta-rooms") ||
+      (b === "greek-oedipus-court" && a === "greek-jocasta-rooms")) return "door";
   const link = terrace(a, b);
   if (link) return link.campus ? "campus" : link.form;
   if (ships.has(a) || ships.has(b)) return "gangway";
@@ -201,7 +203,7 @@ export function joinSites(a, b, wheeled = false) {
   if (wheeled && link?.form === "ladder") link.form = "ramp";
   const sign = link?.sign ?? direction(p, q);
   const door = kind === "door";
-  const entering = a.id === "behind-station";
+  const entering = !a.region.streamed;
   const leaving = kind === "path" && a.id === "forest-cottage";
   const x = [a.id, b.id].includes("boardyai-parlour") ? -10.94 : -9.35;
   let points;
@@ -212,7 +214,11 @@ export function joinSites(a, b, wheeled = false) {
     points = [p, ...ends, q];
   } else if (door) {
     const [dx, dy, dz] = entering ? shift : zero;
-    const sill = [-6.76, -7.04, -7.7, -8.8].map((z, i) => [x + dx, (i ? 0.452 : 0.322) + dy, z + dz]);
+    const yard = entering ? start : end;
+    const sill = (entering ? b : a).id === "greek-jocasta-rooms"
+      ? [[2.5, 0], [2.69, .134], [2.88, .292], [3.07, .45], [6.2, .45]]
+          .map(([d, h]) => [yard.x + 1 + dx, yard.y + h + dy, yard.z - d + dz])
+      : [-6.76, -7.04, -7.7, -8.8].map((z, i) => [x + dx, (i ? 0.452 : 0.322) + dy, z + dz]);
     points = [p, ...(entering ? sill : sill.reverse()), q];
   } else {
     trails ??= surveyTrails();

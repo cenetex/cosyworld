@@ -161,7 +161,10 @@ export function createShoreView({
   function stop() {
     revealOpening();
     releaseResidents();
-    if (gpu && !gpu.ready) gpu.request = gpu.region = null;
+    if (gpu) {
+      gpu.request = gpu.region = gpu.presented = null;
+      gpu.ready = false;
+    }
     cancelAnimationFrame(frame);
     frame = 0;
     last = 0;
@@ -174,7 +177,7 @@ export function createShoreView({
     canvas.hidden = true;
     if (gpu?.rooms) {
       gpu.rooms.dispose();
-      gpu.rooms = gpu.region = null;
+      gpu.rooms = null;
     }
     if (!enabled) gpu?.ink.dispose();
     if (gpu) gpu.landforms = null;
@@ -280,10 +283,9 @@ export function createShoreView({
     if (device.region === key) return;
     const request = (device.request = {});
     device.region = key;
-    device.ready = false;
     try {
       const streamed = region.streamed || trip?.route || neighbors.length ||
-        (site.id === "behind-station" && (local.doors.parlour || local.doors.kitchen));
+        local.doors?.jocasta || (site.id === "behind-station" && (local.doors.parlour || local.doors.kitchen));
       let batches, rooms, lights;
       if (streamed) {
         const realm = await import("./realm-geometry.mjs");
@@ -330,6 +332,11 @@ export function createShoreView({
           throw Error("Terrain batch failed");
       }
       device.ready = true;
+      if (device.presented) {
+        device.presented = null;
+        updateModels();
+      }
+      device.request = null;
       schedule();
     } catch (error) {
       if (device === gpu && device.request === request) {
@@ -342,7 +349,7 @@ export function createShoreView({
     }
   }
   function updateModels() {
-    if (!state || !models) return;
+    if (!state || !models || (gpu.request && gpu.presented)) return;
     models.update({
       company: state.company,
       traveler: state.traveler,
@@ -434,15 +441,34 @@ export function createShoreView({
     focus.blend = u * u * (3 - 2 * u);
     return exchangeCamera(base, ...focus.points, w, h, floor, focus.fight, focus.blend);
   }
+  function present() {
+    const { width: w, height: h } = canvas;
+    if (!gpu._frame(w, h, data[3], +(data[59]>0))) return fail();
+    if (!stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'))
+      gpu.ink(w, h, gpu.darkness, data[15] < 0 ? null : models?.castPaint);
+    return true;
+  }
   function draw(now) {
     frame = 0;
     if (!state || document.hidden) return;
     if (!gpu.ready || (!walk && stage.dataset.shore === state.id && stage.hasAttribute("data-rite"))) return;
-    if (walk && !start) start = now;
     const reduced = reducedMotion.matches;
     const elapsed = last ? now - last : 0;
     if (!reduced && elapsed && elapsed < Math.max(walk ? 14 : weak ? 64 : 31, cost > 100 ? 2 * cost : 0))
       return schedule();
+    if (gpu.request) {
+      try {
+        if (gpu.presented && present() && !reduced) {
+          last = now;
+          schedule();
+        }
+      } catch (error) {
+        console.warn("Could not draw 3D scenery", error);
+        fail();
+      }
+      return;
+    }
+    if (walk && !start) start = now;
     const scale = resolution(reduced ? 0 : elapsed, walk);
     if (!reduced) time += Math.min(elapsed, 100) / 1000;
     last = now;
@@ -591,9 +617,9 @@ export function createShoreView({
       data.fill(0, 64, 96);
       data[135] = Number(state.company && state.night);
       lights.forEach((l, i) => data.set(l, 64 + 4 * i));
-      if (!gpu._frame(w, h, data[3], +(data[59]>0))) return fail();
-      if (!stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'))
-        gpu.ink(w, h, input.trailDarkness, data[15] < 0 ? null : models?.castPaint);
+      gpu.presented = state;
+      gpu.darkness = input.trailDarkness;
+      if (!present()) return;
       if (canvas.dataset.terrain !== region.id)
         canvas.dataset.terrain = region.id;
     } catch (error) {
@@ -729,7 +755,7 @@ export function createShoreView({
             canvas.getContext("webgl2"),
           );
           gpu.drawCast = mirror => {
-            if (!mirror) gpu.rooms?.draw(state, stage, data, canvas.width, canvas.height, time);
+            if (!mirror) gpu.rooms?.draw(gpu.presented, stage, data, canvas.width, canvas.height, time);
             models.render(mirror);
           };
           updateModels();
@@ -779,7 +805,7 @@ export function createShoreView({
     schedule();
   });
   stage.addEventListener("shore-escort", ({ detail }) => {
-    if (!gpu?.ready || walk || !state || state.id !== detail.from ||
+    if (!gpu?.ready || gpu.request || walk || !state || state.id !== detail.from ||
         reducedMotion.matches || stage.hasAttribute("data-combat") ||
         cardIsClosed(detail.to) || state.traveler !== detail.viewer ||
         ![detail.viewer, detail.companion].every(id => state.actors.some(a =>
