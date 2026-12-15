@@ -505,10 +505,10 @@ export function painter(gl, sharedDepth = false) {
     const count = contacts ? packContacts(contacts, supports) : 0;
     gl.uniform1i(u.propCount, count);
     if (count) gl.uniform4fv(u["contacts[0]"], supports, 0, count * 4);
-    for (const direction of location && !realm ? [-1, 1] : [1]) {
+    for (const direction of location && skyTo === 0 ? [-1, 1] : [1]) {
       gl.uniform1f(u.mirror, direction);
       for (const { faces, lights, visibility = 1, offset: site, realm: sky = realm } of parts) {
-        if (visibility <= 0) continue;
+        if (visibility <= 0 || (direction < 0 && sky !== 0)) continue;
         gl.uniform1f(u.visibility, visibility);
         gl.uniform1i(u.realm, sky);
         gl.uniform3fv(u.sunlight, footprint || (sky && sky !== 3) ? palette.shade : [1, 1, 1]);
