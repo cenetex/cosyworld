@@ -42,7 +42,17 @@ function outline({ positions }, staff) {
   return [{ kind: "lamp", id: "accessory", points, width: staff ? 2.2 : 1.8, color: "#4a2a22", opacity: .86 }];
 }
 
-export function accessoryKit(gl, bind) {
+function orientStaff(matrix) {
+  const m = Float32Array.from(matrix), c = Math.cos(2.92), s = Math.sin(2.92);
+  for (let i = 0; i < 3; i++) {
+    const y = m[4 + i], z = m[8 + i];
+    m[4 + i] = c * y + s * z;
+    m[8 + i] = -s * y + c * z;
+  }
+  return m;
+}
+
+export function accessoryKit(gl, bind, onReady) {
   const ready = new Map();
   let disposed = false;
   function load(name) {
@@ -56,14 +66,15 @@ export function accessoryKit(gl, bind) {
         });
         if (disposed) return rig.dispose();
         ready.set(name, { rig, ink: bind(parts) });
+        onReady?.();
       }, () => {});
   }
   function mounted(model, id, fates, held) {
     const worn = [];
     for (const name of wornAccessories(id, fates, held)) {
       if (!ready.has(name)) load(name);
-      const matrix = ready.get(name) && model.bone(mounts[name]);
-      if (matrix) worn.push({ ...ready.get(name), matrix });
+      const raw = ready.get(name) && model.bone(mounts[name]);
+      if (raw) worn.push({ ...ready.get(name), matrix: name === "walking-staff" ? orientStaff(raw) : raw });
     }
     return worn;
   }

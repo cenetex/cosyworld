@@ -9,7 +9,7 @@
 .stage[data-shore-company] .portrait[data-shore-pending] .portrait-body {
   visibility: hidden;
 }
-.portrait[data-shore-model][data-shore-prop] .portrait-held-item:not([data-trade-prop]) {
+.stage:not([data-shore-meeting="give"]) .portrait[data-shore-model][data-shore-prop] .portrait-held-item:not([data-trade-prop]) {
   opacity: 0;
 }
 .portrait:not([data-shore-model]) [data-shore-only],

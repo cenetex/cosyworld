@@ -328,7 +328,7 @@ export function shoreStrokes(id, material, mesh) {
   return characterPaths(mesh, { ...mesh.appearance, id });
 }
 
-export async function createPortrait(gl, id, bytes) {
+export async function createPortrait(gl, id, bytes, onReady) {
   const height = actorHeight(id);
   const human = id !== "moth" && id !== "keeper";
   const parts = [];
@@ -342,7 +342,7 @@ export async function createPortrait(gl, id, bytes) {
   const roll = model.clips.get("Roll");
   const expressionAt = expressionTrack(id);
   const ink = u.bind(parts);
-  const kit = accessoryKit(gl, u.bind);
+  const kit = accessoryKit(gl, u.bind, onReady);
   const propsKit = propKit(gl, u.bind);
   let closeup, lantern, lampInk, disposed;
   const accent = {
@@ -476,7 +476,8 @@ export async function createPortrait(gl, id, bytes) {
     grip[13] -= ground;
     model.ground = ground;
     const accessories = kit(model, id, fates, held);
-    const handingOff = transfer || route?.trading || figure?.dataset.offering;
+    const handingOff = transfer || route?.trading || figure?.dataset.offering ||
+      !!figure?.closest?.('[data-shore-meeting="give"]');
     const mountedProps = propsKit(model, grip, handingOff ? props.filter(p => p.slot === "shield") : props);
     renderActor.hasHeld = mountedProps.hasHeld || mountedProps.some(p => p.item === held);
     if (!route && !bust && mountedProps.some(p => p.bone === "Hand.R"))

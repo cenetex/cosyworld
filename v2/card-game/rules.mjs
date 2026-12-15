@@ -57,6 +57,7 @@ export { alwaysDaylit, mistLightVisible, nightTrailDarkness, placeLightSource, u
 export { lampLockedWays } from "./world/legal-actions.mjs";
 export { travelLightRoutes, visibleExits } from "./world/geography.mjs";
 export { carriesTravelLamp, hasTravelLight } from "./world/items.mjs";
+export { shieldOfGuard, wearsShield } from "./guard-shields.mjs";
 export { placeCraftOutput } from "./pack-items.mjs";
 export { rumourWords } from "./world/rumours.mjs";
 export {
