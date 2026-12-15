@@ -489,7 +489,8 @@ export function countryside(joins, origin, seed, approaches = []) {
     kit.phase?.(0);
   }
   function clearance(site) {
-    const mask = site.id === "greek-road-athens-piraeus" ? clear : atlas.districts.get(districtKey(site));
+    const shared = site.id === "greek-road-athens-piraeus" || site.id === "solar-practice-court";
+    const mask = shared ? clear : atlas.districts.get(districtKey(site));
     const greek = site.region.streamed && site.id.startsWith("greek-");
     if (!mask && !greek) return;
     const [x, y, z] = worldOrigin(site).map((v, i) => v - origin[i]);

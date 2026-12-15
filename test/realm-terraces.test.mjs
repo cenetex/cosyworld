@@ -89,6 +89,7 @@ it.each([...routes, ...junctions])("keeps the walk between $from and $to visible
       const { x, y, z, climb } = route.mark("vale", 0, u);
       const label = a.id + " at " + u;
       if (climb?.weight === 1) {
+        expect(hit([x, y + .16, z], [x, y - .16, z]), label).toBeDefined();
         const rung = y - climb.height + climb.pitch * Math.round(climb.height / climb.pitch);
         if (climb.height > 0.14)
           expect(hit([x - 0.1, rung, z], [x + 0.4, rung, z]), label).toBeDefined();
