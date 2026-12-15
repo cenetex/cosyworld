@@ -81,7 +81,7 @@ export function buildThebes(kit, state) {
         const end = pz+1.76*s;
         if (terrace) {
           box(m.lime,[px,h+.24,pz+s*1.32],[3.86,.42,.18]);
-          box(m.lime,[px+s*1.84,h+.24,pz],[.18,.42,2.47]);
+          box(m.lime,[px+s*1.836,h+.244,pz],[.18,.42,2.47]);
         } else {
           const edge=px+s*1.93, peak=[edge,h+.76,pz];
           quad(m.lime,[peak,peak,[edge,h,pz+1.41],[edge,h,pz-1.41]]);
@@ -90,7 +90,7 @@ export function buildThebes(kit, state) {
         const a = px + .9*s, b = pz + 1.43;
         quad(m.banner,[[a-.52,h-.16,b],[a+.52,h-.16,b],[a+.52,h-.57,b+.41],[a-.52,h-.57,b+.41]]);
         box(m.oak,[a,h-.87,b+.025],[.058,1.14,.04]);
-        box(m.oak,[a,h-.79,b+.025],[.63,.062,.04]);
+        box(m.oak,[a,h-.79,b+.029],[.63,.062,.04]);
         quad(night ? "#ffcf7e" : iron,[[a-.31,h-.31,b],[a+.31,h-.31,b],[a+.31,h-1.43,b],[a-.31,h-1.43,b]],undefined,night ? 2 : 1);
       }
     }
