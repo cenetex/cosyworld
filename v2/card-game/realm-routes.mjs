@@ -90,10 +90,10 @@ function causeway(p, q, sign, kind, surveyed) {
   };
 }
 
-function sourcePath(a, b, width, kind) {
+function sourcePath(a, b, width, kind, reach = 4.1) {
   const distance = Math.hypot(width, b[2] - a[2]);
   const n = Math.max(24, Math.round(distance * 1.6));
-  const approach = Math.min(4.1, .29 * width);
+  const approach = Math.min(reach, .29 * width);
   const span = width - 2 * approach;
   const bow = kind === "gangway" ? 0 : Math.min(2.5, span * .08) * Math.cos(distance * .13);
   const ends = [a];
@@ -132,7 +132,8 @@ function surveyTrails() {
     if (kind === "door" || terrace(from, to) || (assigned(from) && assigned(from).region === assigned(to)?.region)) continue;
     const p = standing(from), q = standing(to);
     const sign = direction(p, q);
-    const points = sourcePath(...(sign > 0 ? [p, q] : [q, p]), Math.abs(q[0] - p[0]), kind);
+    const reach = from === "greek-cithaeron-shrine" ? .25 : 4.1;
+    const points = sourcePath(...(sign > 0 ? [p, q] : [q, p]), Math.abs(q[0] - p[0]), kind, reach);
     paths.set(from + "/" + to, { from, to, kind, points, sign });
     for (const [index, [x, y, z]] of points.entries()) {
       const i = Math.floor(x / span), j = Math.floor(z / span);

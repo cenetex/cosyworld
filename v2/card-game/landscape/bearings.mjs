@@ -52,7 +52,7 @@ district("greek-", [
   ["road-sacred-way", 55, 1.4, -51], ["delphi", 39, 2.2, -54],
   ["ion-court", 23, 3.4, -57], ["oeta", 21, 2.65, -49],
   ["trachis", 7, 1.5, -40], ["road-oeta-pass", 22, 2.7, -36],
-  ["pherae", -9, .6, -36], ["thetis", -26, .9, -39], ["pagasae", -41, 0, -39],
+  ["pherae", -9, .6, -36], ["thetis", -26, .9, -49], ["pagasae", -41, 0, -39],
   ["argolid-road", 21, .9, -24], ["argos-sanctuary", 54, 1.5, -13],
   ["argos-tomb", 6, .1, -25], ["argos-palace", -10, 1, -26],
   ["argive-jury", 86, 1.4, -29], ["argive-farm", 99, .5, -20], ["mycenae-palace", 103, 2.2, -31],
