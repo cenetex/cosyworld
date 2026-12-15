@@ -121,7 +121,7 @@ function foundations({ box, beam }, link, night) {
   }
 }
 
-function transmitter({ cylinder, box, beam }, { center: x, y, z }) {
+function transmitter({ cylinder, box, beam }, { center: x, y, z, ends }) {
   const p = (t, h, r) => [x + r * Math.cos(t), y + h, z - .74 + r * Math.sin(t)];
   cylinder(iron, p(0, -9, 0), 14, .99, .64, undefined, 1, 24);
   for (let i = 0; i < 24; i++) {
@@ -136,7 +136,7 @@ function transmitter({ cylinder, box, beam }, { center: x, y, z }) {
   }
   for (let i = 0; i <= 14; i++) {
     const angle = (0.93 - .86 * i / 14) * Math.PI;
-    const h = i * 2.04 / 14 - 1.4;
+    const h = ends[i + 1][1] - y - .38;
     beam(iron, p(angle, h - .6, .86), p(angle, h, 2.94), .12);
   }
   for (const side of [-1, 1]) {

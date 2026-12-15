@@ -1,3 +1,4 @@
+import { rainCourt } from "./landscape/rain-court.mjs";
 import { realmPaths, routeSign, worldOrigin } from "./realm-routes.mjs";
 import { buildAttica, byCliff } from "./landscape/attica.mjs";
 import { homeWorld } from "./black-pond/ink/home-world.mjs";
@@ -138,7 +139,8 @@ function translate(data, stride, cell) {
       }
       if (cell.underLibrary) data[j + 1] = Math.min(5.53, data[j + 1]);
       if (cell.facade) {
-        data[j] = Math.max(-5.14, Math.min(5.14, data[j]));
+        const edge = cell.passage ? 5.15 : 5.14;
+        data[j] = Math.max(-edge, Math.min(edge, data[j]));
         data[j + 2] = Math.min(3.7, data[j + 2]);
       }
       data[j] += offset[0];
@@ -248,6 +250,21 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
     if (mount) cells.push({ site: next.site, style: next.style, offset: next.offset, phase: next.scenery });
   }
   if (!route || overland(route) || route.kind === "cliff") attachRooms(cells);
+  const radio = cells.find(c => c.site.id.startsWith("ratiradio-") && !c.preview);
+  let court;
+  if (radio) {
+    const kitchen = { id: "ratiradio-staff-kitchen", region: { streamed: true } };
+    const base = worldOrigin(radio.site);
+    court = worldOrigin(kitchen).map((v, i) => v - base[i] + radio.offset[i]);
+    if (!cells.some(c => c.site.id === kitchen.id)) cells.push({
+      site: kitchen, offset: court, preview: true,
+      style: { id: kitchen.id, seed: style.seed, night: style.night },
+    });
+    for (const c of cells) if (c.site.id.startsWith("ratiradio-")) {
+      c.facade = true;
+      c.passage = true;
+    }
+  }
   const fixed = worldOrigin(site);
   const approaches = cliffs.flatMap(({ link, offset, phase }) =>
     [link.ends[0], link.ends.at(-1)].map(p => Object.assign(p.map((n, i) => n + offset[i] + fixed[i]), { phase })));
@@ -277,7 +294,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       const build = sceneBuilder(set.id);
       const mesh = roomMesh(build, set, cell.preview ? set.exitSide : cell.side || cell.exit, cache);
       if (set.id === "attic") for (const batch of buildTerrain(atticWater, cell)) addBatch(batch, cell.phase);
-      const part = cell.mask || cell.ledge || cell.plaza || cell.side || cell.preview || cell.offset !== origin ? {
+      const part = cell.facade || cell.mask || cell.ledge || cell.plaza || cell.side || cell.preview || cell.offset !== origin ? {
         ...mesh,
         vertices: translate(mesh.vertices.slice(), 7, cell),
         strokes: translate(mesh.strokes.slice(), 11, cell),
@@ -308,6 +325,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
         lamps.push([x + cell.offset[0], y + cell.offset[1], z + cell.offset[2], p, cell.phase]);
     }
   }
+  if (court) batches.push(...buildTerrain(kit => rainCourt(kit, court, style.night)));
   if (route && !overland(route) && route.kind !== "cliff")
     for (const batch of buildTerrain(kit => bridge(kit, cells, route))) addBatch(batch, temporary);
   for (const { link, offset, phase } of cliffs) {

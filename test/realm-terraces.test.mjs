@@ -1,7 +1,7 @@
 import { collisionProbe } from "./helpers/realm-collision.mjs";
 import { expect, it } from "vitest";
 import { terrace } from "../v2/card-game/landscape/terraces.mjs";
-import { joinSites, realmPaths } from "../v2/card-game/realm-routes.mjs";
+import { joinSites, realmPaths, worldOrigin } from "../v2/card-game/realm-routes.mjs";
 import { crossing, realmSite, realmWindow } from "../v2/card-game/realm-scenes.mjs";
 import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
@@ -88,17 +88,42 @@ it.each(["boardyai-parlour", "ratiradio-staff-kitchen"])("files companions throu
   }
 });
 
+it("frames the same kitchen light across the ratiradio court from both directions", async () => {
+  const kitchen = site("ratiradio-staff-kitchen");
+  const dispatch = site("ratiradio-dispatch-window"), listening = site("ratiradio-listening-room");
+  for (const [a, b, u] of [[dispatch, listening, .6], [listening, dispatch, .4]]) {
+    const route = joinSites(a, b);
+    const mesh = await prepareRealm(b, style(b), { route, source: style(a) });
+    const hit = collisionProbe(mesh);
+    const lamp = [-1.47, 2.79, -3.14].map((n, i) => n + worldOrigin(kitchen)[i] - worldOrigin(b)[i]);
+    for (const [w, h] of [[390, 844], [1280, 850]]) {
+      const eye = route.camera({ u }, w, h, shoreFloor(h));
+      const [x, y, z] = lamp;
+      const view = projectFoot({ x, y, z }, eye, w, h, shoreFloor(h));
+      expect(view.pixels).toBeGreaterThan(0);
+      expect(view.left).toBeGreaterThan(0);
+      expect(view.left).toBeLessThan(w);
+      expect(mesh.sampleLights(eye, u).some(p => lamp.every((v, i) => Math.abs(v - p[i]) < .001))).toBe(true);
+      expect(hit(eye, lamp.map((v, i) => v + .025 * (eye[i] - v)))).toBeUndefined();
+    }
+  }
+});
+
 it("places each district on consistent streets even when the upper route doubles back", () => {
   const route = (a, b) => joinSites(site(a), site(b));
   const turns = ["staff-kitchen", "dispatch-window", "listening-room", "broadcast-booth"].map(s => "ratiradio-" + s);
   const radio = turns.slice(1).map((s, i) => route(turns[i], s));
-  expect(radio.map(r => r.sign)).toEqual([1, 1, 1]);
+  expect(radio.map(r => r.sign)).toEqual([1, -1, -1]);
   expect(radio.map(r => r.link.form)).toEqual(["threshold", "threshold", "spiral"]);
   for (const r of radio.slice(0, 2)) expect(r.link.decks.every(d => !d.stepped)).toBe(true);
   for (const { link } of radio.slice(0, 2)) {
     expect(link.halfSpan).toBeLessThan(.7);
-    expect([link.rise, link.depth]).toEqual([0, 0]);
+    expect(link.rise).toBe(0);
   }
+  expect(radio[1].link.depth).toBeCloseTo(-16);
+  expect(radio[1].link.wing).toBe(1);
+  expect(radio[1].link.width).toBe(0);
+  expect(radio.reduce((sum, r) => sum + r.shift[0], 0)).toBeCloseTo(7.1);
   expect(radio[2].link.decks.some(d => d.stepped)).toBe(true);
   expect(radio.reduce((sum, r) => sum + r.link.rise, 0)).toBeCloseTo(2.04);
   const campus = ["courtyard", "greenhouse", "science-lab", "homeroom", "cafeteria", "courtyard"].map(s => "ruby-high-" + s);

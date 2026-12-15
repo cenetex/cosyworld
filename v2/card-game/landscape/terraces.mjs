@@ -19,8 +19,8 @@ export function marketTerraces(kit, layer) {
 const rooms = {
   "ratiradio-staff-kitchen": [0, 0, 0],
   "ratiradio-dispatch-window": [11.6, 0, 0],
-  "ratiradio-listening-room": [23.2, 0, 0],
-  "ratiradio-broadcast-booth": [41.9, 2.04, 0],
+  "ratiradio-listening-room": [11.6, 0, -16],
+  "ratiradio-broadcast-booth": [-7.1, 2.04, -16],
   "ruby-high-courtyard": [0, 0, 0],
   "ruby-high-cafeteria": [-12.6, 0, 0],
   "ruby-high-greenhouse": [12.6, 0, 0],
@@ -38,8 +38,8 @@ function span(left, right, form, overlook) {
   links.set(left + "/" + right, { form, overlook });
 }
 span("ratiradio-staff-kitchen", "ratiradio-dispatch-window", "threshold");
-span("ratiradio-dispatch-window", "ratiradio-listening-room", "threshold");
-span("ratiradio-listening-room", "ratiradio-broadcast-booth", "spiral");
+span("ratiradio-listening-room", "ratiradio-dispatch-window", "threshold");
+span("ratiradio-broadcast-booth", "ratiradio-listening-room", "spiral");
 span("ruby-high-cafeteria", "ruby-high-courtyard", "arch");
 span("ruby-high-courtyard", "ruby-high-greenhouse", "garden");
 span("ruby-high-cafeteria", "ruby-high-homeroom", "west");
@@ -58,7 +58,7 @@ export function terrace(a, b) {
   if (!plan) return;
   const width = Math.abs(end[0] - start[0]);
   const left = sign > 0 ? start : end;
-  const wing = plan.form === "west" ? 1 : plan.form === "east" ? -1 : 0;
+  const wing = plan.form === "west" || (plan.form === "threshold" && !width) ? 1 : plan.form === "east" ? -1 : 0;
   const below = plan.overlook && rooms[plan.overlook].map((n, i) => n - left[i]);
   return {
     ...plan, below, sign, width, wing, halfSpan: wing ? 0 : width / 2 - 5.15,
@@ -167,7 +167,7 @@ export function crossingCamera(link, lens, route, u, point) {
   const curve = sign * (right.z - left.z) / Math.max(0.01, right.length * 0.09);
   const intimate = form === "mirror" || form === "ladder";
   const [turn, distance, lift] = framing(form, t);
-  const yaw = link.wing ? -link.wing * 1.43 * reveal : (turn + curve * 0.28) * reveal;
+  const yaw = link.wing ? -link.wing * (link.campus ? 1.43 : 1.82) * reveal : (turn + curve * 0.28) * reveal;
   const reach = lens[2] - point.z + distance * reveal;
   lens[0] += reveal * (point.x - lens[0]) + ease("x") - reach * Math.sin(yaw);
   lens[1] += ease("y") + lift * reveal;

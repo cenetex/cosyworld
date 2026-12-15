@@ -1,3 +1,4 @@
+import { scroll } from "./rain-court.mjs";
 import { crossingWater } from "../shore-materials.mjs";
 import { hillside } from "./hillside.mjs";
 import { lookingGlass } from "./looking-glass.mjs";
@@ -49,7 +50,7 @@ function floorboards(kit, link) {
   const { quad, beam, cylinder } = kit;
   const { ends, decks, form } = link;
   const helix = form === "spiral", timber = ["ladder", "garret", "stair"].includes(form);
-  const stone = link.campus && !timber;
+  const stone = (link.campus || link.wing) && !timber;
   const width = helix ? 0.92 : stone ? 1.45 : timber ? 1.32 : 1.11;
   const rail = !stone && !["mirror", "ladder"].includes(form);
   const tint = stone ? ["#bc967d", "#d0b295", "#ac8574"] : timber ?
@@ -102,6 +103,12 @@ function floorboards(kit, link) {
     if (!rail) continue;
     const back = (p, h) => p(-.93, h);
     for (const h of [.23, .72, .91]) beam(h > .8 ? brass : iron, back(start, h), back(end, h), h > .8 ? .064 : .03);
+    if (helix && (i === 0 || i === decks.length - 1)) {
+      for (const t of [.25,.75]) scroll(kit, (u,v) => {
+        const p = back(start, .47 + v * .36), q = back(end, .47 + v * .36);
+        return p.map((a, j) => a + (q[j] - a) * (t + u * .2));
+      }, .035);
+    }
     const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / .51));
     const p = back(start, 0), q = back(end, 0);
     for (let j = 0; j < n; j++) {
@@ -119,9 +126,9 @@ function floorboards(kit, link) {
 
 export function stairway(kit, link, night) {
   const { center: x, y, z, form } = link;
-  if (form === "threshold") return threshold(kit, link, night);
+  if (form === "threshold" && !link.wing) return threshold(kit, link, night);
   if (form === "spiral") hillside(kit, { x, y, z: z - Math.abs(link.depth) / 2, night, index: 2 });
   if (form === "mirror") lookingGlass(kit, { x, y, z: z + 1.68, night, open: true });
   floorboards(kit, link);
-  wings(kit, link, night);
+  if (!link.wing || link.campus) wings(kit, link, night);
 }
