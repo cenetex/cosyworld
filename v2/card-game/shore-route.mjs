@@ -331,6 +331,43 @@ function backRow(region, at, rect, floor, close) {
   };
 }
 
+function seatGuests(guests, standing, { site, region }, width, height, floor) {
+  if (!guests.length) return;
+  const rest = region.camera(site, width, height, floor);
+  const home = region.mark("vale", site.leg, site.u);
+  const project = p => projectFoot(p, rest, width, height, floor);
+  const base = project(home);
+  const occupied = standing.map(({ point, radius }) => {
+    const { left, pixels } = project(point);
+    return [left - pixels * radius, left + pixels * radius];
+  }).sort(([a], [b]) => a - b);
+  const inset = Math.min(12, width * .016);
+  const gaps = [];
+  let start = inset;
+  for (const [left, right] of [...occupied, [width - inset, width]]) {
+    if (left > start) gaps.push({ start, span: left - start, count: 0 });
+    start = Math.max(start, right);
+  }
+  if (!gaps.length) gaps.push({ start: inset, span: width - 2 * inset, count: 0 });
+  const room = gap => gap.span / (gap.count + 1);
+  for (let i = 0; i < guests.length; i++)
+    gaps.reduce((a, b) => room(a) > room(b) ? a : b).count++;
+  let index = 0;
+  for (const gap of gaps) for (let i = 0; i < gap.count; i++) {
+    const cell = gap.span / gap.count;
+    const lo = gap.start + cell * i;
+    const heightM = Math.min(1.78, cell / (.8 * base.pixels));
+    const half = .4 * heightM * base.pixels;
+    const preferred = width * (.38 + .57 * (index + .5) / guests.length);
+    const center = Math.max(lo + half, Math.min(lo + cell - half, preferred));
+    const offset = (center - base.left) / base.pixels;
+    residentMarks.set(guests[index++], {
+      x: home.x + offset * Math.cos(rest[3]), y: home.y,
+      z: home.z + offset * Math.sin(rest[3]), heightM,
+    });
+  }
+}
+
 export function advance(state, trip, camera, floor, t, rect, cast) {
   const { width, height, left, top } = rect;
   const area = cast.getBoundingClientRect();
@@ -341,43 +378,7 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
   const guests = [...cast.children].filter(
     el => el.dataset.avatar && !sceneRig(el.dataset.avatar, false),
   );
-  if (guests.length) {
-    const rest = state.region.camera(at, width, height, floor);
-    const home = state.region.mark("vale", at.leg, at.u);
-    const locals = guests.filter(el => !el.dataset.removing);
-    const seats = Math.max(locals.length, 1);
-    const span = .57 * width;
-    const base = projectFoot(home, rest, width, height, floor);
-    const heightM = Math.min(1.78, 2.1 * span / seats / base.pixels);
-    for (const figure of guests) {
-      const i = locals.indexOf(figure);
-      if (i >= 0 && !trip?.finish) {
-        const offset = (.95 * width - span + (i + .5) * span / seats - base.left) / base.pixels;
-        residentMarks.set(figure, {
-          x: home.x + offset * Math.cos(rest[3]), y: home.y,
-          z: home.z + offset * Math.sin(rest[3]), heightM,
-        });
-      }
-      const mark = residentMarks.get(figure);
-      if (!mark) continue;
-      const foot = projectFoot(mark, camera, width, height, floor);
-      const leaving = figure.hasAttribute("data-shore-leaving") || trip?.finish;
-      const visibility = leaving ? 1 - smooth((t - .1) / .32) :
-        moving ? smooth((t - .54) / .32) : 1;
-      figure.dataset.grounded = figure.dataset.avatar;
-      figure.dataset.shoreExtra = "";
-      figure.style.setProperty("--foot-presence", foot.pixels > 0 ? visibility.toFixed(3) : "0");
-      figure.style.setProperty("--foot-x", (foot.left - x0).toFixed(2) + "px");
-      figure.style.setProperty(
-        "--foot-y",
-        (foot.top - y0 - 0.01 * height).toFixed(2) + "px",
-      );
-      figure.style.setProperty(
-        "--foot-scale",
-        (Math.max(0, mark.heightM * foot.pixels) / (height * 0.52)).toFixed(5),
-      );
-    }
-  }
+  const standing = [];
   const lanes = ["moth", "keeper"].filter(lane => !state.actors.some(a => a.id === lane || (lane === "keeper" && a.id === "boardyai")));
   const traveler = state.traveler ?? "vale";
   const close = groupClose(width, height, floor);
@@ -406,6 +407,10 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
       point.z += dz;
       if (state.region.id === "reflected-shore") point.y = forestHeight(point.x, point.z);
     }
+    if (guests.length) standing.push({
+      point: walking ? state.region.mark(lane, at.leg, at.u, close) : point,
+      radius: id === "moth" ? .86 : .5,
+    });
     const target = projectFoot(point, camera, width, height, floor);
     const metres = actorHeight(id);
     const scale = (target.pixels * metres) / (height * 0.52 * 0.815);
@@ -445,6 +450,32 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
       "--foot-depth",
       String(Math.round(100 * target.ray[2])),
     );
+  }
+  if (guests.length) {
+    if (!trip?.finish) {
+      const locals = guests.filter(el => !el.dataset.removing);
+      seatGuests(locals, standing, state, width, height, floor);
+    }
+    for (const figure of guests) {
+      const mark = residentMarks.get(figure);
+      if (!mark) continue;
+      const foot = projectFoot(mark, camera, width, height, floor);
+      const leaving = figure.hasAttribute("data-shore-leaving") || trip?.finish;
+      const visibility = leaving ? 1 - smooth((t - .1) / .32) :
+        moving ? smooth((t - .54) / .32) : 1;
+      figure.dataset.grounded = figure.dataset.avatar;
+      figure.dataset.shoreExtra = "";
+      figure.style.setProperty("--foot-presence", foot.pixels > 0 ? visibility.toFixed(3) : "0");
+      figure.style.setProperty("--foot-x", (foot.left - x0).toFixed(2) + "px");
+      figure.style.setProperty(
+        "--foot-y",
+        (foot.top - y0 - 0.01 * height).toFixed(2) + "px",
+      );
+      figure.style.setProperty(
+        "--foot-scale",
+        (Math.max(0, mark.heightM * foot.pixels) / (height * 0.52)).toFixed(5),
+      );
+    }
   }
 }
 

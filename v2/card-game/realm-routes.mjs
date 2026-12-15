@@ -97,7 +97,16 @@ export function joinSites(a, b, wheeled = false) {
     shift,
     paths,
     mark(id, leg, u, close = 0) {
-      if (!link && !door) return route.mark(id, leg, u, close);
+      if (!link && !door) {
+        const point = route.mark(id, leg, u, close);
+        if (id === "keeper" && (a.region.seat || b.region.seat)) {
+          const shift = site => site.region.seat
+            ? site.region.seat(1).x - site.region.seat(0).x - (1.29 - .43 * close)
+            : 0;
+          point.x += shift(a) * smoothStep(1 - u / .3) + shift(b) * smoothStep((u - .7) / .3);
+        }
+        return point;
+      }
       if (id === "vale") {
         const point = route.mark(id, leg, u, close);
         if (link?.form === "ladder") onLadder(link, point);

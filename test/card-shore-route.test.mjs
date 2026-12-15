@@ -277,3 +277,30 @@ it("seats six visible players and spirits with separate faces and shadow slots",
     }
   }
 });
+
+it.each([[320, 568], [390, 844], [844, 390], [1440, 900]])(
+  "keeps the broadside boar clear of the traveler at %i × %i", (width, height) => {
+    const site = scenes.get("wilderness-mossy-crossroads");
+    const { state, camera, floor } = sharedCast(["mara"], site, width, height);
+    const values = {};
+    const guest = {
+      dataset: { avatar: "wilderness-briar-boar" },
+      hasAttribute: () => false,
+      style: { setProperty: (key, value) => { values[key] = parseFloat(value); } },
+    };
+    const rect = { width, height, left: 0, top: 0 };
+    const cast = { children: [guest], getBoundingClientRect: () => rect };
+    advance(state, null, camera, floor, 1, rect, cast);
+    const lead = placement.get(state.actors[0].figure);
+    const { left, pixels } = projectFoot(lead.point, camera, width, height, floor);
+    const center = width / 2 + values["--foot-x"];
+    const half = .39 * .52 * height * values["--foot-scale"];
+    expect(half).toBeGreaterThan(.6 * pixels);
+    expect(center - half).toBeGreaterThan(left + .49 * pixels);
+    expect(center + half).toBeLessThan(width - 4);
+    guest.dataset.removing = "true";
+    advance(state, { finish: true }, camera, floor, 1, rect, cast);
+    expect(values["--foot-presence"]).toBe(0);
+    expect(width / 2 + values["--foot-x"]).toBe(center);
+  },
+);

@@ -75,6 +75,11 @@ void main(){
  drag.y+=(timber?.012:.026)*sin(drag.x*6.+drag.y*2.)+.051*broad;
  float grain=texture(brushMap,drag*vec2(7.,39.)/256.).r;
  float dry=texture(brushMap,drag*vec2(24.,113.)/256.).r;
+ if(!prop && (timber || foliage || (mat<.5 && world.y<.66 && axis.y>.64))){
+   float fade=smoothstep(5.,14.,d);
+   grain=mix(grain,.5,fade);
+   dry=mix(dry,.5,fade);
+ }
  float phase=dot(world,vec3(12.,-9.,6.))+.24*broad;
  float hatchWidth=fwidth(phase);
  if(!sharedDepth && world.y<-.003)discard;

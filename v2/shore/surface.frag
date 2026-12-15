@@ -187,6 +187,10 @@ void main(){
     c+=grit*(.044+.093*c)*vec3(1.,.83,.54);
   }
   if(pigment.w==5.) c=mix(c,air.rgb,.095+.075*noise(p.xy*.55+vec2(tm*.016,0.)));
+  bool masonry=(mat>=8 && mat<=11) || mat==17 || mat==23;
+  bool foliage=mat==7 || mat==14 || mat==22 || mat==26;
+  bool ground=(mat==0 && axis.y>.62 && p.y<.66) || mat==15 || mat==16 || mat==21;
+  if(masonry || foliage || ground)c=mix(c,air.rgb,.24*smoothstep(5.,14.,d));
   c=mix(c,air.rgb,air.w*smoothstep(7.,44.,d));
   if(air.w>.13 && d>7. && p.y<3.){
     float mist=noise(p.xz*.34+vec2(tm*.014,0.));

@@ -1,7 +1,8 @@
 import { realmPlaces, roomCamera, passage, joinSites } from "./realm-routes.mjs";
+import { projectFoot } from "./shore-route.mjs";
 import { scenes, sceneLink, shorePlace } from "./shore-scenes.mjs";
 import { backdrop } from "./scene.mjs";
-import { places } from "./rules.mjs";
+import { places, frontierLayout, voidNumber } from "./rules.mjs";
 
 const rooms = {
   id: "realm",
@@ -26,7 +27,30 @@ const rooms = {
     };
   },
 };
-const cells = new Map([...realmPlaces].map((id) => [id, { id, region: rooms, leg: 0, u: 0 }]));
+const chamber = {
+  ...rooms,
+  mark(id) {
+    return { ...rooms.mark(id), ...this.seat(id === "vale" ? 0 : 1) };
+  },
+  seat(slot) {
+    const row = Math.floor(slot / 4);
+    const x = [-1.23, 1.23, -.41, .41][slot % 4];
+    return { x: x + row * .35, z: slot < 2 ? 0 : -.62 - .94 * row };
+  },
+  camera(shot, w, h, floor) {
+    const lens = rooms.camera(shot, w, h, floor);
+    const crown = projectFoot({ x: 0, y: 6.1, z: -6.3 }, lens, w, h, floor);
+    const retreat = Math.min(.8, Math.max(0, .065 * h - crown.top) / (.7 * crown.pixels));
+    lens[1] += retreat * 1.51 / lens[2];
+    lens[2] += retreat;
+    return lens;
+  },
+};
+const cells = new Map([...realmPlaces].map((id) => {
+  const number = voidNumber(id);
+  const region = frontierLayout.numbers.has(number) && ![13, 19, 21].includes(number) ? chamber : rooms;
+  return [id, { id, region, leg: 0, u: 0 }];
+}));
 
 export function realmSite(input) {
   const { id, painting, world, blocked, overlay } = input;

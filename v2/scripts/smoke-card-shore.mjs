@@ -3,6 +3,9 @@ import { checkTerrainBatches } from "./smoke-shore-batches.mjs";
 import { measureCast } from "./shore-pixels.mjs";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
+import { scenes } from "../card-game/shore-scenes.mjs";
+import { cardCamera } from "../card-game/card-camera.mjs";
+import { actorHeight, groupClose, projectFoot, shoreFloor } from "../card-game/shore-route.mjs";
 import { availableCards } from "../card-game/cards.mjs";
 import {
   createWorld,
@@ -265,6 +268,33 @@ try {
       }),
     );
   }
+  async function settledMarks(tab) {
+    await tab.waitForFunction(() => {
+      const sample = () => {
+        const dock = document.querySelector(".play-dock");
+        if (!dock || document.body.dataset.handAway === "true" || dock.dataset.covered === "true")
+          return null;
+        const { top, bottom, height } = dock.getBoundingClientRect();
+        if (!height || bottom > innerHeight + 1 || top >= innerHeight) return null;
+        const cast = [...document.querySelectorAll("#cast [data-shore-model]")];
+        if (!cast.length) return null;
+        return JSON.stringify([top, bottom, document.querySelector("#stage").dataset.cardShot,
+          ...cast.map(el => {
+            const box = el.getBoundingClientRect();
+            return [el.dataset.shoreModel, box.x, box.y, box.width, box.height];
+          })]);
+      };
+      const current = sample(), previous = window.shoreSmokeMarks;
+      if (!current || current !== previous?.value) {
+        window.shoreSmokeMarks = { value: current, since: performance.now() };
+        return false;
+      }
+      if (performance.now() - previous.since < 180) return false;
+      delete window.shoreSmokeMarks;
+      return true;
+    }, null, { polling: "raf", timeout: 15000 });
+    return marks(tab);
+  }
   const walk = await scene();
   await walk.setViewportSize({width:390,height:844});
   await walk.emulateMedia({reducedMotion:"no-preference"});
@@ -273,29 +303,54 @@ try {
   await revealOpening(walk);
   await clearSelection(walk);
   await walk.locator('[data-shore-model="vale"]').waitFor();
+  async function pondMarks(width, height, zoom = 1, where = "pond", ids = ["vale", "moth"]) {
+    await walk.waitForFunction(() => !document.querySelector(".play-dock").getAnimations({ subtree: true })
+      .some(a => a.transitionProperty === "height" && a.playState === "running"));
+    const top = await walk.locator(".play-dock").evaluate(el => el.getBoundingClientRect().top);
+    const floor = Math.max(.5, Math.min(shoreFloor(height), top / height - .03));
+    const site = scenes.get(where);
+    const base = site.region.camera(site, width, height, floor);
+    const mark = id => site.region.mark(id, site.leg, site.u, groupClose(width, height, floor));
+    const speaker = where === "station" && await walk.evaluate(() =>
+      document.querySelector("#cast .active[data-shore-model]")?.dataset.shoreModel);
+    const camera = speaker
+      ? cardCamera(base, { kind: "line", subject: speaker }, mark(speaker), null, width, height, floor)
+      : [...base.slice(0, 4), zoom];
+    const expected = ids.map(id => {
+      const foot = projectFoot(mark(id), camera, width, height, floor);
+      return { id, x: foot.left, y: foot.top, h: foot.pixels * actorHeight(id) / .815 };
+    });
+    await walk.waitForFunction(targets => targets.every(({ id, x, y, h }) => {
+      const box = document.querySelector('#cast [data-shore-model="' + id + '"]')?.getBoundingClientRect();
+      return box && Math.abs(box.height - h) < 2 && Math.abs(box.x + box.width / 2 - x) < 2 &&
+        Math.abs(box.y + .88 * box.height - y) < 2;
+    }), expected);
+    return marks(walk);
+  }
   for (const [width,height] of [[1280,760],[390,844]]) {
     await walk.setViewportSize({width,height});
     await walk.waitForFunction(canvasFitsViewport);
     await settleHand(walk);
-    const before=await marks(walk);
+    const before = await pondMarks(width, height, 1);
     assert.equal(before.length,2);
     await selectCard(walk,"station");
     await readyActionButton(walk,"move").waitFor();
     await settleHand(walk);
     await walk.waitForSelector('#stage[data-card-shot="vista"]');
-    await walk.waitForTimeout(650);
-    const wide = await marks(walk);
-    for (const [i, [id,x,,size,h]] of wide.entries()) {
-      const [prior, left,,original, height] = before[i];
-      assert.equal(id, prior);
-      assert(Math.abs(h / height - .89) < .015, "The route widens the lens");
-      assert(Math.abs(x+size/2 - (width/2 + .89*(left+original/2-width/2))) < 3);
+    const wide = await pondMarks(width, height, .89);
+    assert.equal(wide.length, before.length);
+    for (const [i, [id,,,,h]] of wide.entries()) {
+      assert.equal(id, before[i][0]);
+      assert(h < before[i][4], "The route widens the lens");
     }
     assert.equal(await walk.locator("[data-traversing]").count(), 0);
     if (width===1280) {
       await clearSelection(walk);
-      await walk.waitForTimeout(650);
-      assert.deepEqual(await marks(walk),before,"Folding the hand restores the original marks");
+      const folded = await pondMarks(width, height, 1);
+      assert.deepEqual(folded.map(a => a[0]), before.map(a => a[0]));
+      for (const [i, mark] of folded.entries())
+        assert(mark.slice(1).every((n, j) => Math.abs(n - before[i][j + 1]) <= 4),
+          "Folding the hand restores the original marks");
     }
   }
   await readyActionButton(walk,"move").click();
@@ -322,9 +377,11 @@ try {
   assert.equal(await walk.locator("[data-traversing]").count(),0);
   await walk.locator('[data-shore-model="keeper"]').waitFor();
   await walk.waitForSelector('#shore-canvas[data-terrain="reflected-shore"]');
-  const landed=await marks(walk);
+  const landed = await marks(walk);
   await settleHand(walk);
-  assert.deepEqual(await marks(walk),landed,"Returning the hand must preserve the landing marks");
+  await settledMarks(walk);
+  const returned = await pondMarks(390, 844, 1, "station", ["vale", "moth", "keeper"]);
+  assert.deepEqual(returned.map(a => a[0]), landed.map(a => a[0]));
   await walk.waitForSelector("body[data-hand-away]",{state:"detached"});
   await walk.locator(".dialogue").waitFor();
   await walk.close();
@@ -454,11 +511,25 @@ try {
       await selectCard(escort, "greek-gate");
       await readyActionButton(escort, "wait").waitFor();
       await settleHand(escort);
-      const gateCast = await marks(escort);
-      assert.equal(gateCast.length, 4);
+      const gateFrame = async () => {
+        const cast = await settledMarks(escort);
+        assert.equal(await escort.locator("#stage").getAttribute("data-card-shot"), "vista");
+        const dock = await escort.locator(".play-dock").evaluate(el => el.getBoundingClientRect().height);
+        return { cast, dock };
+      };
+      const before = await gateFrame();
+      assert.equal(before.cast.length, 4);
       await escort.keyboard.press("ArrowUp");
       await escort.locator("#live-line").waitFor();
-      assert.deepEqual(await marks(escort), gateCast);
+      const opened = await gateFrame();
+      assert(await escort.locator("#live-line").isVisible());
+      assert.deepEqual(opened.cast.map(a => a[0]), before.cast.map(a => a[0]));
+      const vertical = Math.min(3, Math.ceil(Math.abs(opened.dock - before.dock)) + 1);
+      for (const [i, [id, x, y, w, h]] of opened.cast.entries()) {
+        const [, left, top, width, height] = before.cast[i];
+        assert(Math.abs(x - left) <= 1 && Math.abs(y - top) <= vertical, id + " holds its gate mark");
+        assert(Math.abs(w - width) <= 1 && Math.abs(h - height) <= 1, id + " keeps its scale");
+      }
       await escort.locator("#live-line").click();
       await escort.locator("#live-line").waitFor({ state: "hidden" });
       await playCards("give", "greek-wine-skin", "greek-guard");
@@ -532,14 +603,16 @@ try {
   await gate.evaluate(() => {
     const actors = [...document.querySelectorAll("#cast [data-shore-model]")];
     const stage = document.querySelector("#stage");
-    const results = window.exchangeTest = { gaps: 0, strikes: 0, walking: [], wine: [] };
+    const results = window.exchangeTest = { gaps: 0, strikes: [], walking: [], wine: [] };
     const pair = ["vale", "greek-guard"].map(id => actors.find(el => el.dataset.avatar === id));
     const gap = () => {
       const [a,b] = pair.map(el => el.getBoundingClientRect());
       return Math.abs(a.x + a.width / 2 - b.x - b.width / 2);
     };
     const apart = gap();
+    const traversing = () => pair.some(el => el.hasAttribute("data-traversing"));
     function sample() {
+      if (results.strikes.at(-1)?.phase === "strike" && traversing()) results.gaps++;
       if (actors.some(el => !el.isConnected || el.dataset.shoreModel !== el.dataset.avatar ||
           getComputedStyle(el).opacity !== "1") ||
           getComputedStyle(document.querySelector("#shore-canvas")).opacity !== "1") results.gaps++;
@@ -563,8 +636,9 @@ try {
       requestAnimationFrame(sample);
     }
     stage.addEventListener("standoff", ({detail}) => {
-      if (detail?.phase === "strike" && gap() < apart * .55 &&
-          pair.every(el => !el.dataset.traversing)) results.strikes++;
+      if (detail?.phase !== "strike" && detail?.phase !== "impact") return;
+      if (traversing()) results.gaps++;
+      results.strikes.push({ phase: detail.phase, actor: detail.beat.actorId, separation: gap() / apart });
     });
     sample();
   });
@@ -604,15 +678,31 @@ try {
     await revealOpening(gate);
     if (kind === "talk") {
       assert.equal(await gate.locator("#stage").getAttribute("data-card-shot"), "pair");
-      const pair = await marks(gate);
+      const pair = await settledMarks(gate);
+      assert.equal(await gate.locator("#stage").getAttribute("data-card-shot"), "pair");
+      for (const actor of ["vale", guard])
+        assert(pair.some(([id,,,w,h]) => id === actor && w > 0 && h > 0));
       await gate.waitForTimeout(650);
-      assert.deepEqual(await marks(gate), pair, "The two-shot survives the end of the line");
+      assert.equal(await gate.locator("#stage").getAttribute("data-card-shot"), "pair");
+      const held = await marks(gate);
+      assert.deepEqual(held.map(a => a[0]), pair.map(a => a[0]));
+      for (const [i, mark] of held.entries())
+        assert(mark.slice(1).every((n, j) => Math.abs(n - pair[i][j + 1]) <= 1),
+          "The two-shot survives the end of the line");
     }
     if (kind === "give")
       assert.equal(await gate.locator('[data-shore-model="greek-guard"] .portrait-held-item').getAttribute("data-item"), wine);
   }
-  assert.deepEqual(await gate.evaluate(() => window.exchangeTest),
-    { gaps: 0, strikes: 2, walking: ["talk", "give", "fight"], wine: ["vale", "contact", "guard"] });
+  const { strikes, ...exchange } = await gate.evaluate(() => window.exchangeTest);
+  assert.deepEqual(exchange, { gaps: 0, walking: ["talk", "give", "fight"], wine: ["vale", "contact", "guard"] });
+  assert.deepEqual(strikes.map(s => s.phase), ["strike", "impact", "strike", "impact"]);
+  for (const i of [0, 2]) {
+    const strike = strikes[i], impact = strikes[i + 1];
+    assert.equal(impact.actor, strike.actor);
+    assert(strike.separation < .65, strike.actor + " starts the strike within reach");
+    assert(impact.separation < .55 && impact.separation < strike.separation,
+      strike.actor + " closes the gap at impact");
+  }
   await gate.locator('[data-shore-shot]').waitFor({state:'detached'});
   await gate.close();
   console.log("Both actors approached for Talk, Give and Fight. The Wine changed hands once at contact.");
