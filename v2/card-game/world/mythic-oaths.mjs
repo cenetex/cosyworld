@@ -78,8 +78,16 @@ export function grievancesForActor(s, actorId) {
 }
 
 export function filterOathCandidates(s, actorId, candidates) {
+  if (!Array.isArray(candidates) || !candidates.length) return candidates;
   const list = grievancesForActor(s, actorId);
-  if (!list.length || !Array.isArray(candidates) || !candidates.length) return candidates;
+  if (!list.length) {
+    const fid = actorFactionId(s, actorId);
+    if (!fid || !s?.mythic?.oaths?.contested?.length) return candidates;
+    const contested = candidates.filter((c) =>
+      c.kind === "item" && isContestedTarget(s, c.target) && s.items?.[c.target] &&
+      holderFactionId(s, rootHolder(s, c.target)) !== fid);
+    return contested.length ? contested : candidates;
+  }
   const targets = new Set(list.map((g) => g.target));
   const prize = candidates.filter((c) => targets.has(c.target));
   if (prize.length) return prize;

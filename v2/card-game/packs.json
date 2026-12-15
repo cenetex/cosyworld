@@ -451,7 +451,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 122,
+      "revision": 123,
       "mythic": {
         "oaths": {
           "contested": [
@@ -526,9 +526,9 @@
           ],
           "mazes": [
             {
-              "place": "greek-trojan-camp",
+              "place": "greek-troy",
               "threadItem": "greek-shelter-blanket",
-              "exitTo": "greek-troy"
+              "exitTo": "greek-trojan-camp"
             }
           ],
           "beasts": [
@@ -8287,6 +8287,11 @@
               "kind": "set_flag",
               "key": "greek-helen-passage-agreed",
               "value": true
+            },
+            {
+              "kind": "mythic_anchor",
+              "actor": "greek-menelaus-egypt",
+              "place": "greek-pagasae"
             }
           ],
           "on": "give"
@@ -8378,6 +8383,11 @@
               "kind": "set_flag",
               "key": "greek-helen-passage-agreed",
               "value": true
+            },
+            {
+              "kind": "mythic_anchor",
+              "actor": "greek-menelaus-egypt",
+              "place": "greek-pagasae"
             }
           ],
           "on": "give"
@@ -8998,6 +9008,12 @@
               "kind": "set_flag",
               "key": "greek-ajax-open",
               "value": true
+            },
+            {
+              "kind": "mythic_grievance",
+              "fromFaction": "greek-athenians",
+              "againstFaction": "greek-spartans",
+              "target": "greek-ajax-shield"
             }
           ],
           "workId": "sophocles-ajax",
@@ -9223,6 +9239,12 @@
               "kind": "choose",
               "key": "greek-ajax-route",
               "value": "public"
+            },
+            {
+              "kind": "mythic_slight",
+              "actor": "greek-ajax",
+              "slightedBy": "greek-odysseus",
+              "prize": "greek-ajax-shield"
             }
           ],
           "workId": "sophocles-ajax",

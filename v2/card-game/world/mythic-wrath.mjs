@@ -39,7 +39,7 @@ function clearRansomStandoff(s, kinId, holderId) {
 }
 
 export function slightWarrior(s, actorId, slightedBy, prize = null) {
-  if (!s?.actors?.[actorId] || !s?.actors?.[slightedBy] || actorId === slightedBy) return false;
+  if (!s?.actors?.[actorId] || s.actors[actorId].fate || !s?.actors?.[slightedBy] || actorId === slightedBy) return false;
   const w = enableMythicWrath(s);
   if (w.vengeance?.[actorId]) return false;
   (w.withdrawn ??= {})[actorId] = {

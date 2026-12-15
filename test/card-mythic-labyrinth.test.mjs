@@ -79,6 +79,10 @@ describe("mythic labyrinth primitive", () => {
 
     expect(beastTargetInLair(world, "keeper")).toBe("moth");
     expect(plan(world, "keeper").action).toMatchObject({ kind: "threaten", target: "moth" });
+    const offerCopy = structuredClone(world);
+    ((offerCopy.mythic ??= {}).odyssey ??= {}).holds = { "behind-station": { host: "keeper", guest: "vale", releaseItem: "cloth" } };
+    offerCopy.items.cloth.holder = "moth";
+    expect(beastTargetInLair(offerCopy, "keeper")).not.toBe("moth");
     const guardId = Object.keys(world.actors).find((id) => guardPost(id, world));
     if (guardId) {
       const lairCopy = structuredClone(world);

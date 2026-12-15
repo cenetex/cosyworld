@@ -37,6 +37,8 @@ describe("mythic oaths: contested desires and coalition war", () => {
     const s = createWorld({ seed: 7, packScopes: { "greek-drama": "full" } });
     s.items["greek-water-jar"].holder = "greek-creon";
     registerContested(s, "greek-water-jar");
+    expect(filterOathCandidates(s, "greek-theseus", [{ kind: "place", target: "pond" }, { kind: "item", target: "greek-water-jar" }]).map((c) => c.target)).toEqual(["greek-water-jar"]);
+    expect(filterOathCandidates(s, "greek-creon", [{ kind: "place", target: "pond" }, { kind: "item", target: "greek-water-jar" }])).toHaveLength(2);
     swearCoalition(s, "greek-creons-thebes", "greek-spartans");
 
     s.items["greek-water-jar"].holder = "greek-theseus";
@@ -64,6 +66,8 @@ describe("mythic oaths: contested desires and coalition war", () => {
     const s = createWorld({ seed: 7, packScopes: { "greek-drama": "full" } });
     s.items["greek-water-jar"].holder = "greek-creon";
     registerContested(s, "greek-water-jar");
+    expect(filterOathCandidates(s, "greek-theseus", [{ kind: "place", target: "pond" }, { kind: "item", target: "greek-water-jar" }]).map((c) => c.target)).toEqual(["greek-water-jar"]);
+    expect(filterOathCandidates(s, "greek-creon", [{ kind: "place", target: "pond" }, { kind: "item", target: "greek-water-jar" }])).toHaveLength(2);
     swearCoalition(s, "greek-creons-thebes", "greek-spartans");
     recordOathGrievance(s, "greek-creons-thebes", "greek-athenians", "greek-water-jar");
     recordOathGrievance(s, "greek-spartans", "greek-athenians", "greek-water-jar");
