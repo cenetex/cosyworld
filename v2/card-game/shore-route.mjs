@@ -427,7 +427,7 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
     const distance = point.length * (reverse ? 1 - u : u);
     const duration = playable(id) ? 28 / 24 : 1;
     const step = id === "moth" ? 0.76 : playable(id) ? 0.9 : 0.86;
-    const presence = moving && !walking ? smooth((t - 0.69) / 0.18) : 1;
+    const presence = 1;
     placement.set(figure, {
       presence,
       distance,
@@ -490,7 +490,7 @@ export function castLights(values, state, combat, crowd) {
   crowd?.fill(0);
   if (combat) return values;
   let index = 0;
-  for (const { figure, lamp, lit, leaving } of state.actors) {
+  for (const { figure, lamp, lit, leaving } of state.residents?.length ? [...state.actors, ...state.residents] : state.actors) {
     const pose = placement.get(figure);
     if (
       !pose ||

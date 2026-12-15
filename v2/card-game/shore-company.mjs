@@ -1,6 +1,7 @@
 import {
   actorHeight,
   playable,
+  sceneRig,
   groupClose,
   placement,
   progress,
@@ -44,7 +45,7 @@ export function companyCast(
   let fresh = 0;
   const same = previous?.company && previous.site.id === site.id;
   const old = new Map(
-    previous?.company ? previous.actors.map((a) => [a.figure, a]) : [],
+    previous?.company || crossing ? previous.actors.map((a) => [a.figure, a]) : [],
   );
   const occupied = new Set([0]);
   const cast = actors.map((actor) => {
@@ -264,6 +265,98 @@ function sideWalk(actor, home, camera, rect, floor, now) {
   return pose;
 }
 
+export function companyHome(site, actor, close) {
+  const { region } = site;
+  if (!region.streamed && region.pack !== "greek-drama") {
+    const lane = actor.id === "boardyai" ? "keeper" : playable(actor.id) ? actor.slot ? "keeper" : "vale" : actor.id;
+    return region.mark(lane, site.leg, site.u, close);
+  }
+  const p = region.mark("vale", site.leg, site.u);
+  const row = Math.floor(actor.slot / 4);
+  p.x += ((actor.slot % 4) + 0.48 * row) * (1.29 - 0.43 * close);
+  p.z -= 0.16 * (actor.slot > 1) + 0.95 * row;
+  if (site.id === "greek-harbor") {
+    if (actor.slot === 1) p.x += .23 * close;
+    if (actor.slot === 4) {
+      p.x -= .64 - .49 * close;
+      p.z -= .48;
+    }
+  }
+  if (region.seat) {
+    Object.assign(p, region.seat(actor.slot));
+  } else if (region.streamed) {
+    const space = 1.13 - .44 * close;
+    p.x = -.9 + (actor.slot % 4 + row * .48) * space;
+    p.z = row ? -.72 : actor.slot === 1 ? .31 : 0;
+  } else if (site.id === "behind-station" && actor.id === "boardyai") {
+    Object.assign(p, region.mark("keeper", site.leg, site.u, close));
+  } else if (p.z < -9 && region.pack === "greek-drama") p.y = roadHeight(p.x);
+  return p;
+}
+
+export function residentCast(previous, state, input, scenes, closed) {
+  const { site, terrain, traveler, actors } = state;
+  const cells = new Map();
+  function include(base, offset, phase) {
+    if (base.region.streamed) cells.set(base.id, { site: base, offset, phase });
+    else for (const other of scenes.values()) {
+      if (base.region !== other.region || other.id === "forest-cottage") continue;
+      const near = regionSite => distance(
+        base.region.mark("vale", base.leg, base.u),
+        base.region.mark("vale", regionSite.leg, regionSite.u),
+      ) < 24;
+      if (near(other) || base.region.paths.some(path =>
+        (path.from === base.id && path.to === other.id) ||
+        (path.to === base.id && path.from === other.id)))
+        cells.set(other.id, { site: other, offset, phase });
+
+    }
+  }
+  const trip = terrain.trip;
+  include(site, [0, 0, 0], trip?.entering);
+  if (!trip && state.departure) include(state.departure, [0, 0, 0]);
+  if (trip) include(trip.route.a, trip.route.shift, trip.leaving);
+  for (const cell of terrain.neighbors) include(cell.site, cell.offset, cell.scenery);
+  cells.delete(site.id);
+  const active = new Set(actors.map(a => a.id));
+  const remote = [];
+  for (const cell of cells.values()) {
+    if (closed(cell.site.id)) continue;
+    const region = cell.site.region;
+    const company = region.streamed || region.pack === "greek-drama";
+    const visiting = input.residents(cell.site.id).filter(a =>
+      !active.has(a.id) && sceneRig(a.id, company));
+    if (!visiting.length) continue;
+    for (const actor of companyCast(null, visiting, cell.site, traveler, null, true, input.world)) {
+      const figure = previous?.residents?.find(a => a.id === actor.id)?.figure ?? input.residentFigure();
+      figure.dataset.facing = actor.facing;
+      remote.push({ ...actor, figure, remote: cell });
+      active.add(actor.id);
+    }
+  }
+  return remote;
+}
+
+export function advanceResidents(state, camera, floor, t, rect) {
+  const { width, height } = rect;
+  const close = groupClose(width, height, floor);
+  for (const actor of state.residents) {
+    const { id, figure, remote: { site, offset: [x,y,z], phase } } = actor;
+    const home = companyHome(site, actor, close);
+    const point = { x: home.x + x, y: home.y + y, z: home.z + z };
+    const foot = projectFoot(point, camera, width, height, floor);
+    const presence = phase === 1 ? 1 - smooth((t - .55) / .4) :
+      phase === 2 ? smooth((t - .05) / .4) : 1;
+    placement.set(figure, {
+      point, home: point, metres: actorHeight(id), presence,
+      ray: foot.ray, yaw: foot.yaw, projection: foot.projection,
+      offscreen: foot.pixels < 0 || foot.left < -2 * foot.pixels || foot.left > width + 2 * foot.pixels,
+      walking: false, stride: 0, pivot: 0, turn: foot.yaw,
+      restTurn: -.97, feet: placement.get(figure)?.feet,
+    });
+  }
+}
+
 export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
   const { width, height, left, top } = rect;
   const area = cast.getBoundingClientRect();
@@ -273,26 +366,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
   const moving = trip && t < 1;
   for (const actor of actors) {
     if (actor.leaving) continue;
-    const p = region.mark("vale", site.leg, site.u);
-    const row = Math.floor(actor.slot / 4);
-    p.x += ((actor.slot % 4) + 0.48 * row) * (1.29 - 0.43 * close);
-    p.z -= 0.16 * (actor.slot > 1) + 0.95 * row;
-    if (site.id === "greek-harbor") {
-      if (actor.slot === 1) p.x += .23 * close;
-      if (actor.slot === 4) {
-        p.x -= .64 - .49 * close;
-        p.z -= .48;
-      }
-    }
-    if (region.seat) {
-      Object.assign(p, region.seat(actor.slot));
-    } else if (region.streamed) {
-      const space = 1.13 - .44 * close;
-      p.x = -.9 + (actor.slot % 4 + row * .48) * space;
-      p.z = row ? -.72 : actor.slot === 1 ? .31 : 0;
-    } else if (site.id === "behind-station" && actor.id === "boardyai") {
-      Object.assign(p, region.mark("keeper", site.leg, site.u, close));
-    } else if (p.z < -9 && region.pack === "greek-drama") p.y = roadHeight(p.x);
+    const p = companyHome(site, actor, close);
     homes.set(actor.id, p);
   }
   const resting = site.id === "greek-harbor" && !trip && !state.frame &&
@@ -316,6 +390,18 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     } else if (moving && traveler) {
       const u = progress(t, trip.reverse);
       const point = (trip.route ?? region).mark(id === state.traveler ? "vale" : "keeper", trip.leg, u, close);
+      if (trip.route && id !== state.traveler) {
+        const gap = Math.min(.09, .28 / point.length);
+        if (u < gap || 1 - u < gap) {
+          const start = u < gap;
+          const end = start ? trip.origins?.get(id) : home;
+          if (end) {
+            const [x,y,z] = trip.route.shift;
+            const anchor = start ? { x: end.x + x, y: end.y + y, z: end.z + z } : end;
+            Object.assign(point, at(anchor, point, smooth((start ? u : 1 - u) / gap)));
+          }
+        }
+      }
       pose = {
         point,
         walking: true,
@@ -344,9 +430,10 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       (actor.slot === 0 || actor.slot === 2);
     const direction = actor.slot === 0 ? .79 : -.97;
     const door = trip?.route?.kind === "door";
+    const transition = state.terrain?.trip;
     const presence = !trip?.route || traveler ? 1 : actor.leaving
-      ? 1 - smooth(t / (door ? 0.21 : 0.38))
-      : door ? smooth((t - 0.78) / 0.2) : smooth((t - 0.57) / 0.32);
+      ? door ? 1 - smooth(t / .21) : transition?.leaving ? 1 - smooth((t - .55) / .4) : 1
+      : door ? smooth((t - .78) / .2) : transition?.entering ? smooth((t - .05) / .4) : 1;
     placement.set(figure, {
       point, home,
       climb: point.climb,
