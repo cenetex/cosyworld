@@ -169,7 +169,8 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
     }
     stroke(curl, gold, 2.2);
   }
-  if (!rural || (!road && grove) || (name === "ship" && !painting.includes("at-sea"))) {
+  const skyline = !rural || (!road && grove) || (name === "ship" && !painting.includes("at-sea"));
+  if (skyline && name !== "assembly") {
     for (let i = 0; i < 64; i++) {
       const x = roll() * 27 - 13.5,
         z = -15 + roll() * 7;
