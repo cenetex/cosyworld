@@ -1,4 +1,5 @@
 import { foldTrail } from "./landscape/folded-trails.mjs";
+import forest from "./forest.json" with { type: "json" };
 import { roadHeight, roadDepth } from "./shore-escort.mjs";
 import { canonicalPlace, crossings, packDefinitions, places, transports, frontierLayout, voidNumber, placeLightSource } from "./rules.mjs";
 import { trailRoutes, groupClose, projectFoot } from "./shore-route.mjs";
@@ -19,6 +20,7 @@ function connect(a, b) {
 for (const id of realmPlaces) for (const dest of places[id].exits ?? []) connect(id, dest);
 for (const pack of packDefinitions) for (const route of pack.routes ?? []) connect(route.from, route.to);
 for (const gate of crossings) if (!gate.retired) connect(gate.from, gate.to);
+for (const { from, to } of forest.reflectionRoutes) connect(from, to);
 for (const { place, docks } of Object.values(transports)) {
   for (const dock of docks) connect(place, dock);
 }

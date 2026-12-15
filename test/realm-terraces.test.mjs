@@ -17,7 +17,7 @@ function style({ region, id }) {
   return local;
 }
 
-const routes = [...realmPaths.values(), { from: "attic", to: "pond" }].filter(r => terrace(r.from, r.to));
+const routes = [...realmPaths.values()].filter(r => terrace(r.from, r.to));
 it("only builds stair treads for rooms on distinct floors", () => {
   const stairs = [];
   for (const { from, to } of routes) {

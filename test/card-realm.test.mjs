@@ -1,3 +1,4 @@
+import forest from "../v2/card-game/forest.json" with { type: "json" };
 import { it, expect } from "vitest";
 import { places, crossings, transports } from "../v2/card-game/rules.mjs";
 import { canonicalPlace, packDefinitions } from "../v2/card-game/pack-registry.mjs";
@@ -28,10 +29,23 @@ it("maps active locations, exits, crossings and berths without reviving retired 
   for (const [id, place] of Object.entries(places)) for (const to of place.exits) check(id, to);
   for (const pack of packDefinitions) for (const route of pack.routes ?? []) check(route.from, route.to);
   for (const gate of crossings) if (!gate.retired) check(gate.from, gate.to);
+  for (const { from, to } of forest.reflectionRoutes) check(from, to);
   for (const { place, docks } of Object.values(transports)) for (const to of docks) check(place, to);
   expect(passage("pond", "pond")).toBeNull();
   expect(passage("pond", "missing")).toBeNull();
   expect(passage("behind-station", "boardyai-parlour")).toBe("door");
+});
+
+it("walks every registered link both ways, including the reflection when open", () => {
+  expect(realmPaths.get("attic/pond")?.kind).toBe("mirror");
+  for (const { from, to } of realmPaths.values()) {
+    for (const [a, b] of [[from, to], [to, from]]) {
+      const previous = { id: a, site: site(a), actors: [] };
+      const walk = crossing(previous, site(b), { verb: "move", actorId: "vale" }, false);
+      expect(walk, a + " → " + b).toBeTruthy();
+      if (passage(a, b) === "mirror") expect(walk.route.link.form).toBe("mirror");
+    }
+  }
 });
 
 it("keeps the Argolid paths on the map for outward and saved return journeys", () => {
