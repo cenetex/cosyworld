@@ -8,10 +8,10 @@ import {
 } from "./shore-route.mjs";
 import { smoothStep as smooth } from "./landscape/surfaces.mjs";
 import { roadHeight } from "./shore-escort.mjs";
+import { mix } from "./math.mjs";
 import { isWithdrawn, isHeldAtPlace, beastLairOf } from "./rules.mjs";
 
 const distance = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
-const mix = (a, b, u) => a + (b - a) * u;
 const at = (a, b, u) => ({
   x: mix(a.x, b.x, u),
   y: mix(a.y, b.y, u),

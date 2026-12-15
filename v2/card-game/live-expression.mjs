@@ -1,6 +1,5 @@
-const clamp = (x) => Math.max(0, Math.min(1, x));
-const smooth = (x) => x * x * (3 - 2 * x);
-const hash = (k, salt) => (Math.imul(k + 7919 * salt, 2654435761) >>> 0) / 4294967296;
+import { clamp, hash, smooth } from "./math.mjs";
+
 const ease = (from, to, f, span) => from + (to - from) * smooth(clamp(f / span));
 
 export function blinkPulse(age) {

@@ -1,4 +1,4 @@
-const mix = (a, b, t) => a + (b - a) * t;
+import { mix } from "./math.mjs";
 const between = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 const ease = (a, b, t) => {
   const p = Math.min(1, Math.max(0, (t - a) / (b - a)));

@@ -4,6 +4,7 @@ import { foldSkirt, restPose } from "./shore-rest.mjs";
 import { portraitEnd, portraitView, shapePortrait } from "./black-pond/face-view.mjs";
 import { portraitInk } from "./black-pond/portrait-ink.mjs";
 import { sculptLocks } from "./black-pond/sculpt-locks.mjs";
+import { cross, dot } from "./math.mjs";
 
 const attributes = ["POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0", "TEXCOORD_0"];
 const identity = [0, 0, 0, 1];
@@ -28,8 +29,6 @@ function product(a, b, out, offset = 0) {
 }
 
 const delta = (a, b) => a.map((v, i) => v - b[i]);
-const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
-const cross = ([x,y,z], [a,b,c]) => [y*c-z*b, z*a-x*c, x*b-y*a];
 const direction = v => {
   const length = Math.max(1e-7, Math.hypot(...v));
   return v.map(x => x / length);

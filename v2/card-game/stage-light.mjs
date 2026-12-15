@@ -1,6 +1,7 @@
 import { INTERIOR_GRADE, skyPalette } from "./stage-palette.mjs";
 import { DAYLIGHT_TURNS } from "./rules.mjs";
 import authored from "./stage-light.json" with { type: "json" };
+import { mix, smooth } from "./math.mjs";
 
 // Presentation-only time of day. The rules keep two light settings, each
 // DAYLIGHT_TURNS plays long; the stage reads the same committed turn as a
@@ -46,8 +47,6 @@ export const KEYS = [
   key(17.25, "dusk", "9fb0d8", 0.2, 0.25, 0.85, 0.8, 0.3),
   key(18, "night", "5f6d9e", 0.4, 0.45, 0.68, 0.6, 0.8),
 ];
-const smooth = (x) => x * x * (3 - 2 * x);
-const mix = (a, b, t) => a + (b - a) * t;
 
 // A painted night already carries its own dark, so it keeps only this share
 // of the grade (#1696: night paintings must not be darkened twice).

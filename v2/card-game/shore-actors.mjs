@@ -1,6 +1,6 @@
 import { modelFamily } from "./stage-cast.mjs";
 import { voidModels, voidSeed } from "./void-models.mjs";
-import { shareModel, unshareModel } from "./cast-portraits.mjs";
+import { shareContext, shareModel, unshareModel } from "./cast-portraits.mjs";
 import { combatCue, combatJoints, sampleJoints } from "./shore-combat.mjs";
 import { propMount } from "./shore-props.mjs";
 import { placement, playable, sceneRig, companyRig } from "./shore-route.mjs";
@@ -473,6 +473,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
 
 export function createShoreActors(stage, ready, gl) {
   const trace = gl && sceneTracer(gl);
+  if (gl) shareContext(gl);
   let lamp;
   const prop = () => (lamp ??= fetchModel("lamp").catch((error) => {
     lamp = null;
@@ -544,6 +545,7 @@ export function createShoreActors(stage, ready, gl) {
     dispose() {
       changes.disconnect();
       trace?.dispose();
+      if (gl) shareContext();
       for (const layer of layers.values()) layer.dispose();
     },
   };
