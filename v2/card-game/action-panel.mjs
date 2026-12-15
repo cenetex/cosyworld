@@ -29,6 +29,7 @@ import {
   actionTapVerb,
   tapPrompt,
 } from "./presentation.mjs";
+import { playCommit } from "./card-sfx.mjs";
 import { pickedQuestAction } from "./quest-action.mjs";
 import { firstLoafAction, questGuidance } from "./quest-step.mjs";
 import {
@@ -634,7 +635,7 @@ export function createActionPanel({
         title: shownText(refused || lockShown?.acceptText || playText(only)),
       },
       sentence,
-      (action, renderedAt) => commitAction(action, revision, renderedAt),
+      (action, renderedAt) => (playCommit(), commitAction(action, revision, renderedAt)),
     );
     if (packAsk) {
       const reveal = node("button", shownText(packAsk.label), "card-primary");
@@ -684,6 +685,7 @@ export function createActionPanel({
         }
         abandonQuest = null;
         if (confirmKey) setQuestOpen(false);
+        playCommit();
         commitAction(action, revision);
       };
       row.append(button);

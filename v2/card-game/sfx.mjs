@@ -1,6 +1,6 @@
 import { wakeContext } from "./audio-wake.mjs";
 import { COMBAT_SOUNDS, shapeCombatSound } from "./combat-sfx.mjs";
-import { CHIME_FILES, shapeCardSound, shapeTurnSound } from "./card-sfx.mjs";
+import { CHIME_FILES, shapeCardSound, shapeTurnSound, shareCardSounds } from "./card-sfx.mjs";
 import { mediaUrl } from "./media.mjs";
 import { voiceTone } from "./voice-tone.mjs";
 
@@ -168,6 +168,7 @@ export function createSfx({
     const out = cardOut();
     return out ? shapeCardSound(context, out, name, seeded(seed)) : false;
   }
+  shareCardSounds(card);
 
   return {
     bell,

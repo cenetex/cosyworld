@@ -307,4 +307,4 @@ export { talkContext } from "./world/aftermath.mjs";
 export { grievancesForActor, isContestedTarget, oathNarrativeFacts, recordOathGrievance, registerContested, swearCoalition } from "./world/mythic-oaths.mjs";
 export { enableMythicWrath, slightWarrior, isWithdrawn, triggerGriefFlip, vengeanceOf, openRansom, ransomOf, wrathNarrativeFacts } from "./world/mythic-wrath.mjs";
 export { addSeaGrudge, homeAnchorOf, isHeldAtPlace, odysseyNarrativeFacts, seaLaneBlockedByGrudge, setHomeAnchor, setRetentiveHold } from "./world/mythic-odyssey.mjs";
-export { beastTargetInLair, labyrinthNarrativeFacts, mazeBlocksExit, registerBeast, registerMaze, registerTribute, threadDesireForItem, tributeDesireForPlace } from "./world/mythic-labyrinth.mjs";
+export { beastLairOf, beastTargetInLair, labyrinthNarrativeFacts, mazeBlocksExit, registerBeast, registerMaze, registerTribute, threadDesireForItem, tributeDesireForPlace } from "./world/mythic-labyrinth.mjs";
