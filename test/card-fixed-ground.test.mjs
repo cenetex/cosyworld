@@ -64,7 +64,9 @@ it.each(["argos-palace", "argos-tomb", "mycenae-palace", "argive-farm", "argive-
 
 it("streams worn stone borders with their road and keeps the surrounding meadow and trees in place", () => {
   const route = joinSites(routeSite("greek-argive-jury"), routeSite("greek-argive-farm"));
-  const { draw } = countryside([{ route, phase: 2 }], route.origin, 17);
+  const { points } = [...worldTrails()].find(({ from, to }) =>
+    [from, to].includes(route.a.id) && [from, to].includes(route.b.id));
+  const { draw } = countryside([{ route, phase: 2 }], route.origin, 17, [points[0]]);
   const seen = new Map();
   buildTerrain(kit => {
     let phase = 0;
@@ -83,5 +85,5 @@ it("streams worn stone borders with their road and keeps the surrounding meadow 
   expect(seen.get(theban.masonry.effect)).toEqual(new Set([2]));
   expect(seen.get(theban.paving.effect)).toEqual(new Set([2]));
   expect(seen.get(theban.meadow.effect)).toEqual(new Set([0, 2]));
-  expect(seen.get(effects.foliage)).toEqual(new Set([0]));
+  expect(seen.get(effects.foliage)).toEqual(new Set([0, 2]));
 });

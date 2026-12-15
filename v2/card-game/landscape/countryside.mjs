@@ -331,17 +331,20 @@ export function countryside(joins, origin, seed, approaches = []) {
   atlas ??= survey();
   const { grade, clear } = atlas;
   const fields = new Map(), roll = samples(seed, "country")("uplands");
-  function sample([x, , z]) {
+  function sample([x, , z], phase = 0) {
     const i = Math.round(x / step), j = Math.round(z / step);
     for (let a = i - reach; a <= i + reach; a++)
       for (let b = j - reach; b <= j + reach; b++) {
-        const k = key(a, b);
-        if (fields.has(k)) continue;
+        const k = key(a, b), existing = fields.get(k);
+        if (existing) {
+          existing.phase &= phase;
+          continue;
+        }
         const cell = atlas.fields.get(k);
-        if (cell) fields.set(k, { ...cell, a, b, u: a * step, v: b * step });
+        if (cell) fields.set(k, { ...cell, a, b, u: a * step, v: b * step, phase });
       }
   }
-  for (const point of approaches) sample(point);
+  for (const point of approaches) sample(point, point.phase);
   const phases = new Map();
   const roads = joins.map(({ route, phase = 0 }) => {
     const [from, to] = [route.a.id, route.b.id].sort();
@@ -357,7 +360,7 @@ export function countryside(joins, origin, seed, approaches = []) {
     let last;
     for (const p of road.points) {
       if (!last || Math.hypot(p[0] - last[0], p[2] - last[2]) >= 1 || p === road.points.at(-1)) {
-        sample(p);
+        sample(p, phases.get(road.key));
         last = p;
       }
     }
@@ -399,6 +402,7 @@ export function countryside(joins, origin, seed, approaches = []) {
         cell.wet = h < seaLevel;
         continue;
       }
+      kit.phase?.(cell.phase);
       if (region === "greek" && d > 4.4 && d < 15 && roll(a + 52, b) > 0.91 &&
           !reserved(u - 2, u + 2, h - 0.4, h + 7, v - 2, v + 2)) {
         cypress(kit, u, h, v, 4.1 + 2.1 * grain);
@@ -407,6 +411,7 @@ export function countryside(joins, origin, seed, approaches = []) {
       } else if (d > 9 && d < 26 && roll(a + 26, b) > 0.91 && !reserved(u - 1, u + 1, h, h + 5, v - 1, v + 1))
         grove(kit, u, h, v, region, 1.93 + 3.8 * grain, roll(b, a));
     }
+    kit.phase?.(0);
     const surface = ([x, y, z]) => fields.get(key(Math.round(x / step),
       Math.round(z / step)))?.point[1] ?? y;
     for (const road of roads) {
@@ -418,6 +423,7 @@ export function countryside(joins, origin, seed, approaches = []) {
       const q = fields.get(k + 1), r = fields.get(k + 65537), s = fields.get(k + 65536);
       if (!q || !r || !s) continue;
       const corners = [p, q, r, s];
+      kit.phase?.(p.phase | q.phase | r.phase | s.phase);
       if (corners.some(c => c.wet) && corners.every(c => c.limit > seaLevel + .08)) {
         const water = corners.map(c => [c.u, seaLevel, c.v]);
         const uv = corners.map(c => [.7 * Math.sin(c.a * step / 10), c.b * step / 16]);
@@ -427,6 +433,7 @@ export function countryside(joins, origin, seed, approaches = []) {
       kit.quad(grassy ? meadow : "#ffffff", corners.map(c => c.point), grassy ? fieldUV : undefined, corners.map(c => c.tone),
         undefined, corners.map(c => c.color));
     }
+    kit.phase?.(0);
   }
   function clearance(site) {
     const mask = atlas.districts.get(districtKey(site));
