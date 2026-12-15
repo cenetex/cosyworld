@@ -24,6 +24,7 @@ it.each([[960,680], [390,844]])("anchors the same resident from an adjoining reg
   const next = residentCast({ residents }, state, input, scenes, open);
   expect(next).toHaveLength(1);
   expect(next[0].figure).toBe(residents[0].figure);
+  expect(next[0]).toMatchObject({ lamp: false, lit: false });
   const home = companyHome(pass, actor, groupClose(width, height, .84));
   for (const t of [0,.25,.5,.95,1]) {
     advanceResidents({ residents }, [32,6,-15,0], .84, t, { width, height });

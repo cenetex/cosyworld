@@ -287,7 +287,7 @@ export function companyHome(site, actor, close) {
   } else if (region.streamed) {
     const space = 1.13 - .44 * close;
     p.x = -.9 + (actor.slot % 4 + row * .48) * space;
-    p.z = row ? -.72 : actor.slot === 1 ? .31 : 0;
+    p.z = row ? -.72 * row : actor.slot === 1 ? .31 : 0;
   } else if (site.id === "behind-station" && actor.id === "boardyai") {
     Object.assign(p, region.mark("keeper", site.leg, site.u, close));
   } else if (p.z < -9 && region.pack === "greek-drama") p.y = roadHeight(p.x);
@@ -298,23 +298,25 @@ export function residentCast(previous, state, input, scenes, closed) {
   const { site, terrain, traveler, actors } = state;
   const cells = new Map();
   function include(base, offset, phase) {
-    if (base.region.streamed) cells.set(base.id, { site: base, offset, phase });
-    else for (const other of scenes.values()) {
-      if (base.region !== other.region || other.id === "forest-cottage") continue;
-      const near = regionSite => distance(
-        base.region.mark("vale", base.leg, base.u),
-        base.region.mark("vale", regionSite.leg, regionSite.u),
-      ) < 24;
-      if (near(other) || base.region.paths.some(path =>
-        (path.from === base.id && path.to === other.id) ||
-        (path.to === base.id && path.from === other.id)))
-        cells.set(other.id, { site: other, offset, phase });
-
+    const region = base.region;
+    if (region.streamed) {
+      cells.set(base.id, { site: base, offset, phase });
+      return;
+    }
+    const center = region.mark("vale", base.leg, base.u);
+    for (const other of scenes.values()) {
+      if (region !== other.region || other.id === "forest-cottage") continue;
+      if (distance(center, region.mark("vale", other.leg, other.u)) >= 24 &&
+        !region.paths.some(path =>
+          (path.from === base.id && path.to === other.id) ||
+          (path.to === base.id && path.from === other.id))) continue;
+      cells.set(other.id, { site: other, offset, phase: cells.has(other.id) ? 0 : phase });
     }
   }
   const trip = terrain.trip;
-  include(site, [0, 0, 0], trip?.entering);
-  if (!trip && state.departure) include(state.departure, [0, 0, 0]);
+  const local = !trip && state.departure;
+  include(site, [0, 0, 0], local ? 2 : trip?.entering);
+  if (local) include(local, [0, 0, 0], 1);
   if (trip) include(trip.route.a, trip.route.shift, trip.leaving);
   for (const cell of terrain.neighbors) include(cell.site, cell.offset, cell.scenery);
   cells.delete(site.id);
@@ -330,7 +332,7 @@ export function residentCast(previous, state, input, scenes, closed) {
     for (const actor of companyCast(null, visiting, cell.site, traveler, null, true, input.world)) {
       const figure = previous?.residents?.find(a => a.id === actor.id)?.figure ?? input.residentFigure();
       figure.dataset.facing = actor.facing;
-      remote.push({ ...actor, figure, remote: cell });
+      remote.push({ ...actor, figure, remote: cell, lamp: !!actor.lamp, lit: !!actor.lit });
       active.add(actor.id);
     }
   }
