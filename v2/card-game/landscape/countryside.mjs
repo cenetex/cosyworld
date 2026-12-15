@@ -10,8 +10,8 @@ const key = (x, z) => x + z * 65536;
 const meadow = { effect: theban.meadow.effect, color: "#ffffff" };
 const fieldUV = [-2, 0, -1, 1];
 const colors = {
-  greek: [[0.32, 0.46, 0.23], [0.79, 0.66, 0.32], [0.54, 0.48, 0.49]],
-  garden: [[0.29, 0.54, 0.38], [0.67, 0.74, 0.34], [0.28, 0.45, 0.46]],
+  greek: [[0.25, 0.44, 0.29], [0.86, 0.645, 0.31], [0.46, 0.49, 0.54]],
+  garden: [[0.22, 0.46, 0.38], [0.74, 0.745, 0.37], [0.28, 0.45, 0.46]],
   alpine: [[0.58, 0.69, 0.63], [0.82, 0.89, 0.94], [0.39, 0.49, 0.66]],
   stars: [[0.25, 0.21, 0.43], [0.56, 0.38, 0.61], [0.34, 0.31, 0.59]],
 };
@@ -168,14 +168,16 @@ function trail(kit, road, surface, seed, grade) {
 function cypress({ cylinder, quad }, x, y, z, h) {
   cylinder(bark, [x, y - 0.64, z], h * 0.35 + 0.64, 0.12, 0.076, undefined, 1, 6);
   const crown = (k, tier) => {
-    const a = (k % 7) * Math.PI * 2 / 7 + x + 0.21 * tier;
-    const r = [0.059, 0.112, 0.078, 0.044, 0][tier] * h * (1 + 0.19 * Math.sin(a * 5 + tier));
+    const a = (k % 7) * Math.PI * 2 / 7 + x + 0.17 * tier;
+    const r = [0.052, 0.121, 0.088, 0.051, 0][tier] * h * (1 + 0.29 * Math.sin(a * 4 + tier));
     const v = [0.12, 0.3, 0.57, 0.79, 1][tier];
-    return [x + r * Math.cos(a) + v * v * 0.17, y + h * v + r * 0.18 * Math.sin(a), z + r * Math.sin(a)];
+    const lean = h * (.07 + .04 * Math.sin(z)) * v * v;
+    const billow = r * (.33 * Math.sin(a * 3 + z) + .14 * Math.cos(a));
+    return [x + r * Math.cos(a) + lean, y + h * v + billow, z + r * Math.sin(a)];
   };
   for (let k = 0; k < 7; k++) for (let i = 0; i < 4; i++) {
     const sun = 0.72 + 0.17 * Math.cos(k * 0.9 + x) + i * 0.09;
-    quad(foliage(i < 2 ? "#265241" : "#43632c"),
+    quad(foliage(i < 2 ? "#194543" : "#516f37"),
       [crown(k, i), crown(k + 1, i), crown(k + 1, i + 1), crown(k, i + 1)],
       undefined, [sun * 0.65, sun, sun * 1.21, sun]);
   }
@@ -188,20 +190,21 @@ function grove({ cylinder, quad, rock }, x, y, z, region, h, roll) {
   }
   const slim = region === "greek" || region === "alpine";
   const [shade, light] = (region === "stars" ? ["#473565", "#885a96"] :
-    slim ? ["#274b43", "#54724a"] : ["#335d49", "#789547"]).map(foliage);
+    slim ? ["#1a383e", "#576f44"] : ["#265446", "#98a542"]).map(foliage);
   cylinder(bark, [x, y - .72, z], h * .69 + .72, .17, .08, undefined, 1, 5);
   for (let i = 0; i < 3; i++) {
     const azimuth = i * 2.4 + x;
     const drift = h * (slim ? .026 : .104) * (i === 2 ? .32 : 1);
-    const cx = x + drift * Math.sin(azimuth), cz = z + drift * Math.cos(azimuth);
+    const wind = h * (.014 + .007 * Math.cos(z)) * i * i;
+    const cx = x + wind + drift * Math.sin(azimuth), cz = z + drift * Math.cos(azimuth);
     const base = y + h * (slim ? .24 + .21 * i : .39 + .13 * i);
     const radius = h * (slim ? .18 : .244) * (1 - (slim ? .21 : .08) * i);
     const foot = [x, base - .04 * h, z], top = [cx, base + h * (slim ? .38 : .32), cz];
     const ring = Array.from({ length: 6 }, (_, k) => {
       const a = k * Math.PI / 3 + azimuth;
-      const r = radius * (.93 + .18 * Math.cos(a * 5 + z));
+      const r = radius * (.91 + .22 * Math.cos(a * 5 + z) + .15 * Math.cos(a));
       const point = (width, rise) => [cx + width * Math.cos(a), base + h * rise, cz + width * Math.sin(a)];
-      return [point(r, .041 * Math.sin(a * 3 + x)), point(r * (slim ? .55 : .85), .21 + .026 * Math.sin(a * 4))];
+      return [point(r, .052 * Math.sin(a * 3 + x) + .03 * Math.cos(a)), point(r * (slim ? .55 : .85), .21 + .026 * Math.sin(a * 4))];
     });
     for (let k = 0; k < ring.length; k++) {
       const [a, d] = ring[k], [b, c] = ring[(k + 1) % ring.length];
@@ -236,15 +239,39 @@ function* corridors() {
   for (const { from, to, kind } of realmPaths.values()) {
     if (kind !== "cliff") continue;
     const route = joinSites(routeSite(from), routeSite(to));
-    yield { from, to, kind, sign: 1, points: route.paths[0].points.map(p => add(p, route.origin)) };
+    yield { from, to, kind, link: route.link.key, sign: 1, points: route.paths[0].points.map(p => add(p, route.origin)) };
   }
 }
 
 const districtKey = site => site.region.streamed ? site.id : site.region.id;
+const floors = new WeakMap();
+
+function floorAt(region) {
+  if (floors.has(region)) return floors.get(region);
+  const heights = new Map();
+  for (const leg of region.paths.keys()) {
+    const count = Math.ceil(region.mark("vale", leg, 0).length * 3);
+    for (let i = 0; i <= count; i++) {
+      const { x, y, z } = region.mark("vale", leg, i / count);
+      for (let a = Math.floor(x - 1.5); a <= x + 1.5; a++)
+        for (let b = Math.floor(z - 1); b <= z + 1; b++) {
+          const k = key(a, b), range = heights.get(k);
+          if (!range) heights.set(k, [y, y]);
+          else {
+            range[0] = Math.min(range[0], y);
+            range[1] = Math.max(range[1], y);
+          }
+        }
+    }
+  }
+  floors.set(region, heights);
+  return heights;
+}
+
 let atlas;
 function survey() {
   const fields = new Map(), roads = new Map(), clear = new Map(), cliffs = new Map();
-  const districts = new Map();
+  const districts = new Map(), cuts = new Map();
   function merge(mask, k, low, high) {
     const cell = mask.get(k);
     if (cell) {
@@ -259,8 +286,8 @@ function survey() {
       }
     }
   }
-  for (const { from, to, kind, points, sign } of corridors()) {
-    const mask = kind === "cliff" ? cliffs : new Map();
+  for (const { from, to, kind, points, sign, link } of corridors()) {
+    const mask = new Map();
     const road = { key: from + "/" + to, start: district(from), finish: district(to),
       points: sign > 0 ? points : [...points].reverse() };
     if (kind !== "cliff") roads.set(road.key, road);
@@ -278,7 +305,10 @@ function survey() {
         }
       }
     }
-    if (kind !== "cliff") {
+    if (kind === "cliff") {
+      cuts.set(link, mask);
+      for (const [k, cell] of mask) merge(cliffs, k, cell.low, cell.high);
+    } else {
       const targets = [clear];
       for (const id of [from, to]) {
         const k = districtKey(routeSite(id));
@@ -324,7 +354,28 @@ function survey() {
         cell.dist = 0;
       }
     }
-  return { fields, roads, clear, cliffs, districts, grade: junction(roads.values()) };
+  const native = new Set();
+  for (const { from } of realmPaths.values()) {
+    const site = routeSite(from), { region } = site;
+    if (region.streamed || native.has(region)) continue;
+    native.add(region);
+    const [a, h, b] = worldOrigin(site);
+    for (const leg of region.paths.keys()) {
+      const count = Math.ceil(region.mark("vale", leg, 0).length);
+      for (let i = 0; i <= count; i++) {
+        const p = region.mark("vale", leg, i / count);
+        const u = Math.round((p.x + a) / step), v = Math.round((p.z + b) / step);
+        for (let x = u - 2; x <= u + 2; x++) for (let z = v - 2; z <= v + 3; z++) {
+          const cell = fields.get(key(x, z));
+          if (cell) {
+            cell.limit = Math.min(cell.limit, p.y + h);
+            cell.dist = 0;
+          }
+        }
+      }
+    }
+  }
+  return { fields, roads, clear, cliffs, districts, cuts, grade: junction(roads.values()) };
 }
 
 export function countryside(joins, origin, seed, approaches = []) {
@@ -366,11 +417,11 @@ export function countryside(joins, origin, seed, approaches = []) {
     }
   }
 
-  function reserved(left, right, low, high, back, front, mask = clear) {
+  function reserved(left, right, low, high, back, front, mask) {
     for (let i = Math.floor(left); i <= right; i++)
       for (let j = Math.floor(back); j <= front; j++) {
-        const k = key(i, j), cell = mask.get(k);
-        if (mask === clear && atlas.cliffs.has(k)) return true;
+        const k = key(i, j), cell = (mask ?? clear).get(k);
+        if (!mask && atlas.cliffs.has(k)) return true;
         if (cell && high > cell.low && low < cell.high) return true;
       }
     return false;
@@ -436,8 +487,32 @@ export function countryside(joins, origin, seed, approaches = []) {
     kit.phase?.(0);
   }
   function clearance(site) {
-    const mask = atlas.districts.get(districtKey(site));
-    return mask && ((l, r, y, h, b, f) => blocked(l, r, y, h, b, f, mask));
+    const mask = site.id === "greek-road-athens-piraeus" ? clear : atlas.districts.get(districtKey(site));
+    if (!mask) return;
+    const [x, y, z] = worldOrigin(site).map((v, i) => v - origin[i]);
+    const floor = !site.region.streamed && floorAt(site.region);
+    return (l, r, low, high, b, f) => {
+      if (!floor && !site.id.startsWith("greek-") &&
+          (l > x + 6 || r < x - 6 || f < z - 7 || b > z + 5))
+        return blocked(l, r, low, high, b, f);
+      if (!blocked(l, r, low, high, b, f, mask)) return false;
+      if (floor && high - low < .32) {
+        for (let a = Math.floor(l - x); a <= r - x; a++)
+          for (let c = Math.floor(b - z); c <= f - z; c++) {
+            const range = floor.get(key(a, c));
+            if (range && high >= y + range[0] - .16 && low <= y + range[1] + .16) return false;
+          }
+      }
+      return true;
+    };
   }
-  return { blocked, clearance, draw };
+  function setback(link, offset) {
+    const ids = link.key.split("/");
+    const nearby = [...atlas.cuts].filter(([id]) =>
+      id !== link.key && id.split("/").some(end => ids.includes(end)));
+    const floor = link.y + offset[1] + Math.abs(link.rise) / 2 + .1;
+    return (l, r, low, high, b, f) => high > floor &&
+      (blocked(l, r, low, high, b, f, clear) || nearby.some(([, mask]) => blocked(l, r, low, high, b, f, mask)));
+  }
+  return { blocked, clearance, draw, setback };
 }

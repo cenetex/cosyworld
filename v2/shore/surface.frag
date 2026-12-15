@@ -23,9 +23,9 @@ vec3 brushwork(vec3 color,vec3 n,vec2 q,float size,int mat){
   float strength=smoothstep(.54,.78,daub)-smoothstep(.54,.78,1.-daub);
   vec3 c=color;
   if(foliage){
-    float leaf=smoothstep(.32,.7,daub+.16*n.y);
-    c*=mix(vec3(.56,.69,.98),vec3(1.38,1.27,1.04),leaf);
-    c+=vec3(.97,.79,.29)*smoothstep(.64,.82,daub)*(.038+.23*c);
+    float leaf=smoothstep(.426,.542,daub+.115*n.y);
+    c*=mix(vec3(.44,.618,.951),vec3(1.56,1.289,.877),leaf);
+    c+=vec3(.97,.79,.29)*smoothstep(.633,.731,daub+.076*n.y)*(.104+.29*c);
   }else if(bark){
     float groove=noise(stroke*vec2(2.,13.));
     c*=.52+.89*groove+.13*grain;
@@ -33,7 +33,7 @@ vec3 brushwork(vec3 color,vec3 n,vec2 q,float size,int mat){
   }
   float opacity=(mat==0||bark||foliage)?.84:.54;
   float fade=1.-smoothstep(.024,.11,size);
-  c+=(.043+.23*color)*vec3(1.,.83,.6)*(.62*strength+.7*(grain-.5));
+  c+=(.047+.256*color)*vec3(1.,.83,.6)*(.72*strength+.77*(grain-.5));
   return mix(color,c,opacity*fade);
 }
 float footprint(vec2 pos,vec4 shoe){
@@ -167,7 +167,7 @@ void main(){
     float depth=.5-.025*receiver.y-bias,lit=0.;
     for(int i=0;i<8;i++)lit+=.125*texture(sunDepth,vec3(lightUV+r*(rotation*poisson[i]),depth));
     float occlusion=(1.-lit)*(1.-smoothstep(.47,.50,edge))*(1.-smoothstep(25.,40.,d));
-    c*=mix(vec3(1.),vec3(.69,.715,.805),occlusion*(1.-.68*night));
+    c*=mix(vec3(1.),vec3(.599,.691,.911),occlusion*(1.-.68*night));
   }
   if(water.w>0. && p.y<1.65 && (mat==0 || (mat>=8 && mat!=20))){
     if(p.y<.38 && shorelineStone(mat)){
@@ -222,14 +222,14 @@ void main(){
   if(pigment.w==0. && abs(n.y)>.57){
     float grain=noise(at.xz*vec2(7.8,14.));
     float cloud=noise(at.xz*1.4)+.63*noise(at.xz*3.5);
-    float sun=smoothstep(.62,1.,cloud+.29*(grain-.5));
-    c*=mix(vec3(1.),mix(vec3(.86,.88,.94),vec3(1.06,1.045,1.01),sun),1.-.7*snow);
+    float sun=smoothstep(.695,.914,cloud+.29*(grain-.5));
+    c*=mix(vec3(1.),mix(vec3(.743,.811,.99),vec3(1.147,1.065,.942),sun),1.-.7*snow);
     float grit=(1.-smoothstep(.013,.044,size))*smoothstep(.73,.88,grain);
     c+=grit*(.023+.052*c)*vec3(1.,.89,.72);
   }
   if(pigment.w==5.){
     c=mix(c,air.rgb,.095+.075*noise(at.xy*.55+vec2(tm*.016,0.)));
-    if(abs(p.z+34.)<.01)c=coastalSky(c,p.xy,size);
+    if(abs(p.z+102.)<.01)c=coastalSky(c,p.xy/3.,size/3.);
     vec3 rd=normalize(p-camera.xyz*vec3(1.,lens.w,1.));
     if(rd.y>.21)c=mix(c,skyWeather(c,rd),.58*smoothstep(.21,.36,rd.y));
   }
@@ -238,7 +238,7 @@ void main(){
   bool ground=(mat==0 && axis.y>.62 && p.y<.66) || mat==15 || mat==16 || mat==21;
   if(masonry || foliage || ground)c=mix(c,air.rgb,.115*smoothstep(8.,30.,d));
   vec3 sunMist=mix(air.rgb,vec3(1.,.83,.66),(.32+.38*goldenHour())*(1.-night));
-  vec3 distanceTint=air.rgb*vec3(.68,.76,.83);
+  vec3 distanceTint=air.rgb*vec3(.634,.723,.912);
   vec3 haze=mix(sunMist,distanceTint,smoothstep(10.,34.,d));
   c=mix(c,haze,aerialBand(d,at.y,air.w));
   if(air.w>.05 && d>7. && at.y<3.){

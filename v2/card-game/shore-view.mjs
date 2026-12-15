@@ -29,7 +29,7 @@ import { backdrop as placePainting } from "./scene.mjs";
 import { sceneLights, sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
 import { cameraMove, cardCamera, followCamera } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
-import { advanceCompany, companyCast, meeting } from "./shore-company.mjs";
+import { advanceCompany, advanceResidents, companyCast, residentCast, meeting } from "./shore-company.mjs";
 const key = "cosyworld.shore3d";
 export { shorePlace };
 export { shoreCamera };
@@ -354,7 +354,7 @@ export function createShoreView({
     models.update({
       company: state.company,
       traveler: state.traveler,
-      actors: state.actors.map((actor) => ({
+      actors: [...state.actors, ...state.residents].map((actor) => ({
         ...actor,
         walking: false,
         preview: actor.id === state.traveler ? state.preview : 0,
@@ -559,7 +559,7 @@ export function createShoreView({
           if (!pose || pose.walking) continue;
           const lead = id === subject;
           const partner = id === framing?.frame.partner;
-          const show = !subject || line || lead || partner ? 1 : 0;
+          const show = !subject || line || lead || partner || id === state.traveler ? 1 : 0;
           const old = presence.get(figure) ?? 1;
           const fade = state.movingLens ? Math.min(1, elapsed / 90) : 1;
           pose.presence = old + (show - old) * fade;
@@ -574,6 +574,7 @@ export function createShoreView({
         const top = floorMark.top;
         stage.style.setProperty("--shore-ground", top.toFixed(2) + "px");
       }
+      advanceResidents(state, camera, level, t, rect);
       posed = state;
       state.width = width;
       state.height = height;
@@ -654,6 +655,9 @@ export function createShoreView({
       state.low = belowWaterline(state.terrain);
       prepareLandscape(gpu, state.site, state.local, state.terrain);
     }
+    state.departure = null;
+    state.residents = residentCast(state, state, input, scenes, cardIsClosed);
+    posed = null;
     updateModels();
     stage.removeAttribute("data-shore-walking");
     if (state.id === "greek-polynices-hollow") queueMicrotask(renderScene);
@@ -705,6 +709,7 @@ export function createShoreView({
         travelEvent(world, traveler, state.id, id);
       walk = crossing(state, site, move, reducedMotion.matches || stage.hasAttribute("data-combat"));
       if (walk?.route) {
+        walk.origins = new Map(state.actors.map(a => [a.id, placement.get(a.figure)?.point]));
         walk.palette = state.palette;
         walk.haze = state.haze;
       }
@@ -724,6 +729,7 @@ export function createShoreView({
       else if (state.turn === world.turn || state.meeting?.turn === world.turn ||
           state.meeting?.kind === "fight") encounter = state.meeting;
     } else focus = null;
+    const previous = state;
     state = {
       id,
       turn: world.turn,
@@ -739,12 +745,13 @@ export function createShoreView({
       site,
       style, local: style, terrain, low: belowWaterline(terrain), departureHaze: walk?.haze,
       preview,
-      actors: visible,
+      actors: visible, departure: walk?.departure,
       traveler,
       night,
       lamp,
       reduced: reducedMotion.matches,
     };
+    state.residents = residentCast(previous, state, input, scenes, cardIsClosed);
     stage.toggleAttribute("data-shore-walking", !!walk);
     prepareLandscape(gpu, site, style, terrain);
     if (!walk && !terrain.neighbors.some(c => c.site.id === outgoing) && terrain.trip?.route.a.id !== outgoing)

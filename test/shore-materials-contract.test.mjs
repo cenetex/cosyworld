@@ -80,7 +80,9 @@ it("interpolates painted color but keeps the exact effect across each triangle",
 });
 
 it("animates only reeds, the ship, banners and tree canopies", () => {
-  expect(ids(terrain, /effect==(\d+)\./gu)).toEqual([
+  const [movement, horizon] = terrain.split("boolhorizon=");
+  expect(ids(horizon, /effect==(\d+)\./gu)).toEqual([effects.sky, theban.hills.effect]);
+  expect(ids(movement, /effect==(\d+)\./gu)).toEqual([
     theban.reed.effect, effects.reeds, effects.ship, theban.banner.effect,
     theban.needles.effect, effects.pine, effects.foliage,
   ]);

@@ -17,7 +17,7 @@ import { pipStagePose, renderPipStagePose } from "./pip-paperdoll.mjs";
 import { createPreferredLocationsView } from "./preferred-locations-view.mjs";
 import { crossedPortraitTier } from "./rarity-portraits.mjs";
 import { cardLevel } from "./rarity.mjs";
-import { LISTENER, currentActor, fateTraits, heldItem, nameOf, nightTrailDarkness, packOf, placeLightSource, placeText } from "./rules.mjs";
+import { LISTENER, currentActor, knownActors, fateTraits, heldItem, nameOf, nightTrailDarkness, packOf, placeLightSource, placeText } from "./rules.mjs";
 import { lampLitHere, listenerInDream, placeTierPainting, sceneStaging, stageOf, visibleStageCast } from "./scene.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { createStageGestures } from "./stage-gestures.mjs";
@@ -150,7 +150,7 @@ export function createStageView({
     figure.setAttribute("aria-hidden", "true");
     if (remove && (figure.hasAttribute("data-shore-extra") &&
         travelVeil.matches(".travelling[data-shore-walk]") ||
-        stage.hasAttribute("data-shore-company") && figure.dataset.shoreModel &&
+        (stage.hasAttribute("data-shore-company") || travelVeil.matches(".travelling[data-shore-walk]")) && figure.dataset.shoreModel &&
         !cardIsCovered(figure.dataset.avatar)) && !reducedMotion.matches &&
         !stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])')) {
       figure.dataset.shoreLeaving = "";
@@ -572,6 +572,23 @@ export function createStageView({
       blocked: blind || paintedReview || dreamReader || sleepLight.hold || cardIsCovered(id) ||
         stage.matches('[data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'),
       lamp: stage.dataset.portableLight === "true",
+      residentFigure: () => node("div"),
+      residents(locationId) {
+        const cast = knownActors(world, locationId).filter(who =>
+          who !== currentActor(world) && !cardIsClosed(who) &&
+          (!world.controlledActors?.includes(who) || world.presentActors?.includes(who)));
+        if (!cast.length) return [];
+        return sceneStaging(world, {
+          locationId, cast, currentState: true, line: null, floorCovered: cardIsClosed,
+          seats: world.controlledActors ? 5 : 2,
+        }).actors.flatMap(raw => {
+          const actor = stageRole(raw, world, locationId);
+          if (storyPortrait(actor) || drawnPortrait(actor.id, actor.pose === "sleep")) return [];
+          const held = heldItem(world, actor.id);
+          return { ...actor, held, fates: actorFates(world, actor.id),
+            props: actorProps(world, actor.id, held).filter(p => !cardIsCovered(p.item)) };
+        });
+      },
       actors: () => roles.flatMap((actor, index) => {
         const { id, pose, facing } = actor;
         if (drawnPortrait(id, pose === "sleep") || cardIsCovered(id)) return [];

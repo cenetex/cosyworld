@@ -44,7 +44,7 @@ district("greek-", [
   ["jocasta-rooms", 51, 4.98, -82.35], ["heracles-altar", 73, 5.1, -85],
   ["road-cithaeron-eleusis", 36, 3.3, -123], ["piraeus", 55, 0, -40],
   ["civic-avenue", 72, .86, -52], ["north-gate", 105, .86, -42],
-  ["demos-house", 152, .86, -70], ["thinkery", 104, .68, -56], ["jury-house", 89, .86, -55],
+  ["demos-house", 152, .86, -70], ["thinkery", 117, .68, -72], ["jury-house", 89, .86, -55],
   ["acharnae-stall", 139, 1.13, -157], ["olive-press", 91, 1.25, -146],
   ["academy", 91, 1.65, -91], ["academy-porch", 75, 1.65, -94],
   ["academy-court", 59, 1.65, -98], ["academy-walk", 44, 1.65, -101],

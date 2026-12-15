@@ -124,6 +124,7 @@ const quayPaths = [
     from: "greek-harbor",
     to: "greek-road-thebes",
     departureX: 0.24,
+    follow: true,
     points: [
       quayPoint(0, 6.8),
       quayPoint(-2.7, 6.8),

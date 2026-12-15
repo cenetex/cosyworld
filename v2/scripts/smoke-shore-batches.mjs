@@ -95,6 +95,19 @@ export async function checkTerrainBatches(browser, origin) {
         phases.push(coverage);
         gpu._clear_terrain();
       }
+      const { effects, theban } = await import("./shore-materials.mjs");
+      for (const effect of [effects.sky, theban.hills.effect]) {
+        const foreground = buildTerrain(({ quad }) => {
+          quad("#00ffff", [[-20, 0, -24], [20, 0, -24], [20, 9, -24], [-20, 9, -24]], undefined, 1, effect);
+          quad("#ff0000", [[-12, .1, -30], [12, .1, -30], [12, 12, -30], [-12, 12, -30]]);
+        })[0].vertices;
+        gpu.vertices = foreground;
+        if (!gpu._add_batch(foreground.length / 9, 0, 0)) throw Error("Horizon upload failed");
+        if (!gpu._frame(256, 256, 1, 0)) throw Error("Horizon frame failed");
+        gl.readPixels(128, 128, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        if (pixels[0] < pixels[1] + 90) throw Error("Painted horizon obscures the foreground");
+        gpu._clear_terrain();
+      }
       const { painter } = await import("./black-pond/ink/pond-paint.mjs");
       const ink = painter(gl, true);
       data[139] = 1;

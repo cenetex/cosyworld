@@ -32,7 +32,7 @@ function visibleActor(stage, state, id) {
   const actor = state?.actors.find((a) => a.id === id);
   if (
     !actor || actor.illustrated ||
-    !stage.contains(actor.figure) ||
+    (!actor.remote && !stage.contains(actor.figure)) ||
     stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])') ||
     !(actor.pose === "sleep" && actor.rest) &&
       !["listen", "speak", "walk", "threaten", "attack", "guard"].includes(actor.pose)
@@ -141,7 +141,7 @@ function sample(current, now, combat, toward) {
 }
 
 function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
-  let viewer, shotStart;
+  let viewer, shotStart, remote;
   let figure, canvas, gl, draw, observer, current;
   let resources, mesh, loading, deadline, delayed;
   let cue, standing, company, leaving, lampInScene, hiddenCloth;
@@ -404,7 +404,8 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
   function update(state) {
     if (stopped) return;
     const actor = visibleActor(stage, state, id);
-    if (!actor || !actor.figure.querySelector(".portrait-body")) return hide();
+    if (!actor || !(actor.remote || actor.figure.querySelector(".portrait-body"))) return hide();
+    const prior = current;
     if (actor.figure !== figure) {
       hide();
       figure = actor.figure;
@@ -414,7 +415,8 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
         attributeFilter: ["class", "aria-hidden"],
       });
     }
-    company = state.company;
+    remote = !!actor.remote;
+    company = remote || state.company;
     viewer = state.traveler;
     leaving = actor.leaving;
     lampInScene = state.actors.some((a) => a.lamp);
@@ -441,8 +443,8 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
       }
     }
     const place =
-      state.place ?? stage.querySelector("#backdrop")?.dataset.place;
-    current = performanceFor(current, actor, state, place, performance.now());
+      actor.remote?.site.id ?? state.place ?? stage.querySelector("#backdrop")?.dataset.place;
+    current = performanceFor(prior, actor, state, place, performance.now());
     if (!stage.hasAttribute("data-combat")) rest();
     refresh();
   }
@@ -452,7 +454,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
       !figure ||
       !mesh ||
       (current.lamp && !mesh.lampReady) ||
-      !stage.contains(figure) ||
+      (remote ? placement.get(figure)?.offscreen : !stage.contains(figure)) ||
       (!leaving && figure.getAttribute("aria-hidden") === "true") ||
       figure.classList.contains("entering")
     )
@@ -528,8 +530,8 @@ export function createShoreActors(stage, ready, gl) {
       const moved = state?.place !== room;
       room = state?.place;
       const active = new Set();
-      for (const { id, role = id } of state?.actors ?? []) {
-        if (!sceneRig(id, company)) continue;
+      for (const { id, role = id, remote } of state?.actors ?? []) {
+        if (!sceneRig(id, company || remote)) continue;
         active.add(id);
         if (layers.get(id)?.role === role && !(moved && layers.get(id).dead())) continue;
         layers.get(id)?.dispose();

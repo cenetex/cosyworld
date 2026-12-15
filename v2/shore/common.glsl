@@ -46,8 +46,13 @@ vec3 skyWeather(vec3 c,vec3 rd){
   float rise=rd.y;
   vec2 dome=rd.xz/max(.16,.16+rise);
   vec2 drift=dome*vec2(1.8,2.6)+vec2(.025*tm,0.);
-  float cloud=smoothstep(.48,.78,.7*noise(drift)+.3*noise(drift*2.7));
-  c=mix(c,air.rgb*1.09+vec3(.16,.09,.02)*(1.-night),cloud*(.46-.34*night));
+  float curl=noise(drift);
+  float billow=.64*curl+.25*noise(drift*2.7+.6*curl)+.11*noise(drift*vec2(4.,12.)+curl);
+  float cloud=smoothstep(.471,.522,billow);
+  vec3 pearl=mix(vec3(.75,.698,.773),vec3(1.,.94,.76),smoothstep(.49,.61,billow));
+  float horizon=1.-smoothstep(.0,.25,rise);
+  c=mix(c,vec3(1.,.734,.47),horizon*.58*(1.-night));
+  c=mix(c,mix(pearl,air.rgb,night),cloud*(.77-.62*night));
   if(night>.25 && rise>.04){
     vec2 stars=dome*18.;
     float seed=hash(floor(stars));

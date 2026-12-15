@@ -1,4 +1,4 @@
-import { effects } from "./shore-materials.mjs";
+import { effects, theban } from "./shore-materials.mjs";
 const white = [1, 1, 1];
 
 export function rgb(hex) {
@@ -67,11 +67,12 @@ export function buildTerrain(build, state = {}) {
       data.set(batch.data);
       batch.data = data;
     }
+    const horizon = effect === effects.sky || effect === theban.hills.effect;
     const cornersUV = Array.isArray(rect[0]);
     for (const i of triangles) {
       const k = Array.isArray(brightness) ? brightness[i] : brightness;
       const dye = pigments?.[i] ?? white;
-      const point = points[i];
+      const point = horizon ? scale(points[i], 3) : points[i];
       data[used++] = point[0];
       data[used++] = point[1];
       data[used++] = point[2];

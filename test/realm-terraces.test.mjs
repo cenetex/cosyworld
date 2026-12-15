@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { terrace } from "../v2/card-game/landscape/terraces.mjs";
 import { joinSites, realmPaths } from "../v2/card-game/realm-routes.mjs";
-import { realmSite, realmWindow } from "../v2/card-game/realm-scenes.mjs";
+import { crossing, realmSite, realmWindow } from "../v2/card-game/realm-scenes.mjs";
 import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
@@ -241,5 +241,85 @@ it("keeps the palace doorway clear for the camera in both directions", async () 
         expect(hit(eye, [x, y + 1.6, z]), a.id + " camera " + u + " " + w).toBeUndefined();
       }
     }
+  }
+});
+
+it("preserves the local gate road beneath the camera clearance of the hollow trail", async () => {
+  const gate = site("greek-gate"), field = site("greek-battlefield");
+  const known = () => false;
+  const { neighbors, roads } = realmWindow({ ...input(field.id), traveler: "vale" }, field, null, known, known);
+  expect(roads.some(c => c.site.id === "greek-polynices-hollow")).toBe(true);
+  const hit = collisionProbe(await prepareRealm(field, style(field), null, undefined, neighbors, roads), -14);
+  const leg = gate.region.paths.findIndex(p => [p.from, p.to].includes(field.id) && [p.from, p.to].includes(gate.id));
+  for (let i = 0; i <= 16; i++) {
+    const { x, y, z } = gate.region.mark("vale", leg, i / 16);
+    expect(hit([x, y + .16, z], [x, y - .16, z]), String(i)).toBeDefined();
+  }
+});
+
+it("keeps distant willow branches clear of the road to the bank", async () => {
+  const a = site("belfry"), b = site("willows-bank"), thicket = site("willows-thicket");
+  const route = joinSites(a, b), side = joinSites(thicket, b);
+  const scene = await prepareRealm(b, style(b), { route, source: style(a) }, undefined,
+    [{ site: thicket, route: side, offset: side.shift, style: style(thicket) }]);
+  const hit = collisionProbe(scene, -1);
+  for (const u of [.375, .4375, .5, .625]) {
+    const { x, y, z } = route.mark("vale", 0, u);
+    const eye = route.camera({ u }, 390, 844, shoreFloor(844));
+    expect(hit([x, y + 1.55, z], eye), String(u)).toBeUndefined();
+  }
+});
+
+it.each([
+  ["greek-seven-gates", "greek-road-oeta-pass"],
+  ["greek-delphi", "greek-ion-court"],
+])("keeps Oeta's eastern pass open on the walk from %s to %s", async (from, to) => {
+  const a = site(from), b = site(to), oeta = site("greek-oeta");
+  const route = joinSites(a, b), side = joinSites(oeta, b);
+  const scene = await prepareRealm(b, style(b), { route, source: style(a) }, undefined,
+    [{ site: oeta, route: side, offset: side.shift, style: { ...style(oeta), seed: 17 } }]);
+  const hit = collisionProbe(scene, -40);
+  for (let i = 5; i <= 15; i++) {
+    const u = i / 20, { x, y, z } = route.mark("vale", 0, u);
+    const eye = route.camera({ u }, 960, 680, shoreFloor(680));
+    expect(hit([x, y + .19, z], [x, y + 1.75, z]), String(u)).toBeUndefined();
+    expect(hit([x, y + 1.55, z], eye), String(u)).toBeUndefined();
+  }
+});
+
+it("opens a sightline past the north gate stoa from Assembly to the Thinkery", async () => {
+  const a = site("greek-assembly"), b = site("greek-thinkery");
+  const route = joinSites(a, b), gate = site("greek-north-gate"), street = joinSites(gate, a);
+  const offset = street.shift.map((n, i) => n + route.shift[i]);
+  const scene = await prepareRealm(b, style(b), { route, source: style(a) }, undefined,
+    [{ site: gate, route: street, offset, style: style(gate) }]);
+  const hit = collisionProbe(scene, -5);
+  for (let i = 1; i < 10; i++) {
+    const u = i / 10, { x, y, z } = route.mark("vale", 0, u);
+    const eye = route.camera({ u }, 960, 680, shoreFloor(680));
+    expect(hit([x, y + 1.55, z], eye), String(u)).toBeUndefined();
+  }
+});
+
+it.each([
+  ["city-road-fork", "civic-avenue"],
+  ["eleusis", "eleusis-lower-precinct"],
+  ["attic-farm", "wine-press"],
+  ["cithaeron", "cithaeron-shrine"],
+])("reserves the walking view from %s to %s against neighboring terrain", async (from, to) => {
+  const a = site("greek-" + from), b = site("greek-" + to);
+  const walk = crossing({ site: a, id: a.id, local: style(a), actors: [] }, b, { verb: "move" }, false);
+  const known = () => false;
+  const view = { ...input(b.id), traveler: "vale" };
+  const { trip, neighbors, roads } = realmWindow(view, b, walk, known, known);
+  const scene = await prepareRealm(b, style(b), trip, undefined, neighbors, roads);
+  const hit = collisionProbe(scene, -30);
+  const track = walk.route || b.region;
+  for (let i = 3; i <= 7; i++) {
+    const u = i / 10, leg = walk.leg;
+    const { x, y, z } = track.mark("vale", leg, u);
+    const eye = track.camera({ leg, u }, 960, 680, shoreFloor(680));
+    expect(hit([x, y + .19, z], [x, y + 1.55, z]), String(u)).toBeUndefined();
+    expect(hit([x, y + 1.55, z], eye), String(u)).toBeUndefined();
   }
 });

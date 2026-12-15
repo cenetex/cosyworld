@@ -118,10 +118,10 @@ void main(){
  float stroke=smoothstep(.55,.73,daub)-smoothstep(.56,.78,1.-daub);
  c+=(.043+.116*col)*(.55*stroke+.36*(grain-.5)+.35*(dry-.5))*vec3(1.,.85,.67);
  if(foliage){
-   float leaf=smoothstep(.37,.68,.42*broad+.58*grain);
-   c*=mix(vec3(.57,.66,.83),vec3(1.4,1.29,1.04),leaf);
+   float leaf=smoothstep(.417,.573,.59*broad+.41*grain+.085*n.y);
+   c*=mix(vec3(.49,.626,.91),vec3(1.49,1.34,.94),leaf);
    float rim=1.-smoothstep(.05,.63,abs(dot(n,normalize(eye.xyz-world))));
-   c+=vec3(.215,.178,.064)*smoothstep(.59,.81,daub+.098*rim);
+   c+=vec3(.31,.218,.06)*smoothstep(.612,.723,daub+.104*rim+.073*sun);
    c*=mix(vec3(.81,.88,.96),vec3(1.12,1.05,.96),light);
  }
  if(timber){
@@ -149,7 +149,7 @@ void main(){
  }
  if(castShadows && (mat<2.5||mat>4.5) && mat!=9.){
    float shadow=shadowAt(world,n,grain);
-   vec3 cool=vec3(.70,.72,.80);
+   vec3 cool=vec3(.606,.692,.912);
    float tone=shadow*(.9+.1*grain)*(1.-.68*darkness);
    float hatch=fract(phase);
    float line=1.-smoothstep(.015,.18,abs(hatch-.5));
@@ -185,13 +185,17 @@ void main(){
    c=mix(c,vec3(.195,.136,.323),.52*mist);
  } else if(realm!=0){
    float warm=smoothstep(.15,.55,sun);
-   c*=mix(vec3(.95,.95,1.01),vec3(1.03,1.00,.95),warm);
+   c*=mix(vec3(.879,.912,1.062),vec3(1.087,1.016,.906),warm);
+   if(!prop && mat<.5){
+     float plane=smoothstep(.454,.536,daub+.089*key);
+     c+=vec3(.09,.048,-.028)*(plane-.5)*sunlight;
+   }
    if(mat<.5 && local.y<.66){
      vec2 ground=at.xz+vec2(at.z*.54,0.);
      float patchiness=noise(ground*.78)+.39*noise(ground*3.3)+.15*broad;
      float shade=.63*(1.-smoothstep(.38,.61,patchiness));
      shade=max(shade,.5*smoothstep(1.45,3.51,abs(local.x+local.z*.54)));
-     c*=mix(vec3(.97,.96,.95),vec3(.84,.85,.90),shade*.45*(1.-snow));
+     c*=mix(vec3(.98,.978,.97),vec3(.65,.73,.96),shade*.83*(1.-snow));
    }
    c=mix(c,air*vec3(.68,.76,.83),.36*(realm>=4?smoothstep(6.,28.,d):mist));
  } else c=mix(c,vec3(.245,.36,.51),.77*mist);
