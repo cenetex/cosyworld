@@ -144,12 +144,12 @@ describe("neural desire-ranker engine and dynamic faction alignment", () => {
       s.actors.vale.place = "pond"; s.items["greek-creon-writ"].holder = "moth";
       s.ecosystem = { placeDesire: { "greek-well": { kind: "item", target: "greek-creon-writ", role: placeRoleKey(s, "greek-well"), since: s.turn } } };
       expect(plan(s, "moth").action.kind).toBe("wait");
-      s.items["greek-creon-writ"].holder = "greek-creon"; s.actors.keeper.place = "greek-well"; s.actors.keeper.trust.moth = 2; s.items.cloth.holder = "moth";
-      s.ecosystem = { itemDesire: { cloth: { kind: "holder", target: "keeper", role: itemRoleKey(s, "cloth"), since: s.turn } } };
-      expect(plan(s, "moth").action).toMatchObject({ kind: "give", item: "cloth", target: "keeper" });
+      s.items["greek-creon-writ"].holder = "greek-creon"; s.actors.keeper.place = "greek-well"; s.actors.keeper.trust.moth = 2; s.actors.keeper.want = { kind: "item", target: "greek-water-jar", since: 0, refusals: 0 }; s.items["greek-water-jar"].holder = "moth";
+      s.ecosystem = { itemDesire: { "greek-water-jar": { kind: "holder", target: "keeper", role: itemRoleKey(s, "greek-water-jar"), since: s.turn } } };
+      expect(plan(s, "moth").action).toMatchObject({ kind: "give", item: "greek-water-jar", target: "keeper" });
       s.actors.keeper.place = "station";
       s.ecosystem = { itemDesire: { "greek-water-jar": { kind: "visit", target: "greek-courtyard", role: itemRoleKey(s, "greek-water-jar"), since: s.turn } } };
-      expect(plan(s, "moth").action).toMatchObject({ kind: "move", target: "greek-courtyard" });
+      expect(plan(s, "moth").action.kind).toBe("wait");
     });
     expect(withDesireRanker(null, () => plan(s, "moth").action.kind)).toBe("wait");
   });

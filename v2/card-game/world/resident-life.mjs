@@ -1,5 +1,4 @@
 import forest from "../forest.json" with { type: "json" };
-import { isElysiumModelToken } from "../elysium-models.mjs";
 import {
   carriesCurse,
   controlledByHuman,
@@ -46,7 +45,7 @@ import {
   wake,
   wantOf,
 } from "../want.mjs";
-import { nameOf, things } from "./catalog.mjs";
+import { nameOf } from "./catalog.mjs";
 import { held, settleStay, startStay } from "./dwell.mjs";
 import { exits, visibleExits, sailingHome } from "./geography.mjs";
 import { homeOf, restsAt } from "./home.mjs";
@@ -63,8 +62,7 @@ import {
 } from "./plan.mjs";
 import { outcomeObserver } from "./outcome-telemetry.mjs";
 import { getPlanRanker, rankerFor } from "./ranker.mjs";
-import { getDesireRanker } from "./desire-ranker.mjs";
-import { itemDesireOf, settleEcosystem } from "./ecosystem.mjs";
+import { settleEcosystem } from "./ecosystem.mjs";
 import { bringLeg } from "./escort.mjs";
 import { fatesAwake } from "./fate-cards.mjs";
 import { OFFICES, heldCrown } from "./office-authority.mjs";
@@ -264,11 +262,9 @@ const OFFSTAGE_COMBAT_PLAYS = [...OFFSTAGE_PLAYS, "threaten", "attack", "guard",
 function offstagePlayAllowed(s, id, action) {
   if (!action) return false;
   const expanded = expandedSchedule();
-  const desireSail = Boolean(getDesireRanker());
   const freeTraveler = () => id !== shieldlessGuardId && !Number.isFinite(rangeOf(s, id)) && !keepsHome(s, id);
-  if (action.kind === "move") return (expanded || desireSail) && freeTraveler() &&
+  if (action.kind === "move") return expanded && freeTraveler() &&
     (transportPlace(s.actors[id].place) || transportPlace(action.target));
-  if (action.kind === "course" && desireSail && freeTraveler()) return true;
   if (action.kind === "accompany" && action.destination && transportPlace(action.destination) &&
       (!freeTraveler() || Number.isFinite(rangeOf(s, action.target)) || keepsHome(s, action.target))) return false;
   const allowed = expanded || (action.kind === "accompany" && bringLeg(s, id)?.courier)
@@ -290,7 +286,7 @@ export function lightPlays(s, round, acted, { perform, trimLog }) {
   const boundary = s.turn % DAYLIGHT_TURNS === 0;
   const watch = new Set(localWatchExchanges(s));
   const fighting = actorIds.filter((id) => eligible(id) && Boolean(standoffFor(s, id)));
-  const aboard = expandedSchedule() || Boolean(getDesireRanker())
+  const aboard = expandedSchedule()
     ? actorIds.filter((id) => eligible(id) && transportPlace(s.actors[id].place))
     : [];
   const factionPulse = [];
@@ -515,16 +511,6 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
       target = shieldGoal;
     if (!target && (!settled || curseErrand || crownErrand || Boolean(fateWakeHome(s, id))) && !held(s, id) && (daytime || curseErrand || crownErrand || homeDream || (id === shieldlessGuardId && unclaimedShields(s).length)) && seeks(s, id))
       target = goal;
-    if (!target && getDesireRanker() && !a.want && !settled && !held(s, id) && !resting(s, id) && !keepsHome(s, id) && !Number.isFinite(rangeOf(s, id)) && id !== shieldlessGuardId) {
-      for (const [iid, item] of Object.entries(s.items)) {
-        if (item.holder !== id || things[iid]?.office || things[iid]?.requires?.length || isElysiumModelToken(iid)) continue;
-        const d = itemDesireOf(s, iid);
-        if (d?.kind === "visit" && d.target !== here && inRange(s, id, d.target) && routeBetween(s, here, d.target, id)) {
-          target = d.target;
-          break;
-        }
-      }
-    }
     if (!target || target === here) continue;
     steps += 1;
     prepareResidentLamp(s, id, target);
@@ -538,9 +524,7 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
       }
     }
     const to = step?.kind === "move" ? step.target : null;
-    const canBoard = Boolean(getDesireRanker()) && id !== shieldlessGuardId && !Number.isFinite(rangeOf(s, id)) && !keepsHome(s, id) &&
-      !Object.entries(s.actors).some(([who, x]) => controlledByHuman(s, who) && x.place === to);
-    if (!to || escortBlocksMove(s, id, to) || (transportPlace(to) && target !== home && !canBoard)) { if (!to && roams) delete a.homeward; continue; }
+    if (!to || escortBlocksMove(s, id, to) || (transportPlace(to) && target !== home)) { if (!to && roams) delete a.homeward; continue; }
     travel(s, id, to);
     settleEcosystem(s, { kind: "move", actor: id, target: to }, here);
     if (to === home) delete a.homeward;
