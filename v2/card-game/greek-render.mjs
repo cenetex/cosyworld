@@ -50,6 +50,7 @@ function createCast(stage, reduced) {
     if (!still) {
       figure.style.removeProperty("--ink-x");
       figure.style.removeProperty("--ink-y");
+      figure.style.removeProperty("--sculpture-floor");
     }
     active.delete(figure);
   };
@@ -245,6 +246,7 @@ function createCast(stage, reduced) {
       if (sculpted(role)) {
         if (!valid(slot)) return remove(figure);
         slot.actor3d = mountFigure(device, actor);
+        figure.style.setProperty("--sculpture-floor", slot.actor3d.floor * 100 + "%");
         slot.canvas.dataset.kind = "sculpture";
         slot.canvas.dataset.paths = String(slot.actor3d.count);
         if (actor.rest) slot.canvas.dataset.rest = actor.rest;

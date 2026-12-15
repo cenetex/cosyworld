@@ -52,7 +52,18 @@ export function mountFigure(device, actor) {
   const paint = brushes.get(device);
   const mesh = paint.mount(model);
   const [angle, span] = views[id] ?? [0.34, 2.18];
+  const floor = [
+    "badger",
+    "skull",
+    "ratiradio-raven",
+    "wilderness-frost-stalker",
+    "wilderness-scree-harpy",
+    "wilderness-briar-boar",
+  ].includes(id)
+    ? 0.865
+    : 0.9;
   return {
+    floor,
     count: mesh.count,
     dispose: mesh.dispose,
     draw({ time, width, height, night, palette, motion, facing, speaking, moving, yaw }) {
@@ -66,16 +77,6 @@ export function mountFigure(device, actor) {
               : 0;
       const a = yaw ?? (facing === "left" ? -1 : 1) * angle + swing;
       const lens = 4 / span;
-      const floor = [
-        "badger",
-        "skull",
-        "ratiradio-raven",
-        "wilderness-frost-stalker",
-        "wilderness-scree-harpy",
-        "wilderness-briar-boar",
-      ].includes(id)
-        ? 0.865
-        : 0.9;
       const camera = [-4 * Math.sin(a), 0.92, 4 * Math.cos(a), a, lens, floor - 0.92 / span, 0.5];
       const breath =
         motion && rest !== "Repose" && id !== "listener" && id !== "hoppycat-glim-twice"
