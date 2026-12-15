@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
+import { prepareRealm, sceneryVisibility } from "../v2/card-game/realm-geometry.mjs";
 import { expect, it } from "vitest";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
@@ -140,4 +140,62 @@ it("keeps the North Gate plaza identical across road, cliff and standing views",
   const resting = await plaza();
   expect(await plaza("greek-city-road-fork")).toBe(resting);
   expect(await plaza("greek-assembly")).toBe(resting);
+});
+
+it.each([2, 4])("retains both endpoint neighborhoods with a per-site budget of %i", limit => {
+  const { at } = landscape();
+  for (const [from, to] of [
+    ["greek-argive-jury", "greek-argive-farm"],
+    ["greek-delphi", "greek-oeta"],
+    ["greek-city-road-fork", "greek-north-gate"],
+  ]) {
+    const a = at(from), source = a.view({ limit });
+    const b = at(to), destination = b.view({ limit });
+    const walk = { route: joinSites(a.site, b.site), source: a.style, surroundings: source };
+    const moving = b.view({ walk, limit });
+    const phases = new Map([
+      [from, moving.trip.leaving],
+      [to, moving.trip.entering],
+      ...moving.neighbors.map(n => [n.site.id, n.scenery]),
+    ]);
+    expect(phases.size).toBe(2 + moving.neighbors.length);
+    expect(phases.size).toBeLessThanOrEqual(2 * (limit + 1));
+    const visible = t => [...phases].filter(([, phase]) => sceneryVisibility(phase, t) === 1).map(([id]) => id).sort();
+    expect(visible(0)).toEqual([from, ...cells(source)].sort());
+    expect(visible(1)).toEqual([to, ...cells(destination)].sort());
+    expect(visible(.5)).toEqual([...phases.keys()].sort());
+  }
+});
+
+it("keeps the palace behind the farm without disclosing a covered place or road", () => {
+  const { at, hidden } = landscape();
+  const farm = at("greek-argive-farm"), palace = "greek-mycenae-palace";
+  const town = at("greek-argive-jury");
+  const walk = { route: joinSites(town.site, farm.site), source: town.style, surroundings: town.view() };
+  const crossing = farm.view({ walk });
+  const stable = farm.view().neighbors.find(n => n.site.id === palace);
+  const passing = crossing.neighbors.filter(n => n.site.id === palace);
+  expect(passing).toHaveLength(1);
+  expect(passing[0].offset).toEqual(stable.offset);
+  expect(passing[0].scenery).toBe(0);
+  expect(passing[0].phase).toBe(0);
+  for (const id of [palace, town.site.id]) {
+    hidden.add(id);
+    expect(cells(farm.view())).not.toContain(palace);
+    hidden.clear();
+  }
+});
+
+it("eases exclusive scenery and preserves shared scenery throughout travel", () => {
+  const samples = phase => [0, .13, .25, .5, .75, .87, 1].map(t => sceneryVisibility(phase, t));
+  expect(samples(0)).toEqual([1, 1, 1, 1, 1, 1, 1]);
+  const incoming = samples(2), departing = samples(1).reverse();
+  incoming.forEach((value, i) => expect(value).toBeCloseTo(departing[i]));
+  expect(incoming[0]).toBe(0);
+  expect(incoming[1]).toBeGreaterThan(0);
+  expect(incoming[1]).toBeLessThan(.5);
+  expect(incoming[2]).toBeCloseTo(.5);
+  expect(samples(3)[0]).toBe(0);
+  expect(samples(3)[3]).toBe(1);
+  expect(samples(3)[6]).toBe(0);
 });
