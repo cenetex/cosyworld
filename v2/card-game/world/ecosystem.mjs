@@ -4,7 +4,7 @@ import { fateAvatars, humanAvatarIds } from "../human-cast.mjs";
 import { anchored, crossings, entityActive, packDefinitions, packOf, packPeople, packPlaces, packThings, transports } from "../pack-registry.mjs";
 import { lanesFrom, transportPlace } from "../pack-transport.mjs";
 import { usedUp } from "../item-use.mjs";
-import { shieldRecord } from "../guard-shields.mjs";
+import { guardAuthority, shieldRecord } from "../guard-shields.mjs";
 import { arcanaLevel } from "./arcana-record.mjs";
 import { itemPlace, rootHolder } from "./items.mjs";
 import { DESIRE_ROLES, actorRoleKey, getDesireRanker, itemRoleKey, placeRoleKey, rankDesire } from "./desire-ranker.mjs";
@@ -299,6 +299,21 @@ function readLatched(s, map, id, done, role, okTarget) {
   return !done.includes(l.target) && (!l.role || l.role === role) && okTarget(l)
     ? { kind: l.kind, target: l.target, tier: entityTierOf(s, l.target) } : null;
 }
+const activeAssistSource = (s, kind, id) =>
+  humanAvatarIds.some((h) => {
+    const a = s.actors?.[h]?.levelQuest?.assist;
+    return a && a.kind === kind && a.source === id;
+  });
+export function pinAssistDesire(s, assist) {
+  if (!assist?.want?.step) return;
+  const { kind, source, want } = assist;
+  if (kind === "item" && want.step.verb === "bring")
+    latchDesire(s, "itemDesire", source, { kind: "visit", target: want.step.at }, itemRoleKey(s, source), true);
+  else if (kind === "item" && want.step.verb === "give")
+    latchDesire(s, "itemDesire", source, { kind: "holder", target: want.step.to }, itemRoleKey(s, source), true);
+  else if (kind === "place" && want.step.verb === "lay" && want.step.items?.length === 1)
+    latchDesire(s, "placeDesire", source, { kind: "item", target: want.step.items[0] }, placeRoleKey(s, source), true);
+}
 function latchDesire(s, field, id, desire, role, clear = false) {
   const eco = ensureEco(s);
   if (clear && eco[field]) delete eco[field][id];
@@ -551,11 +566,13 @@ export function pickWeightedWant(s, actor, pool, roll) {
     return { entry, kind, target, lv, tier, selfNovel, worldNovel, nearTierUp };
   });
 
-  const hook = getDesireRanker();
-  if (hook) { const chosen = rankDesire(s, "avatar", actor, parsed, hook, roll); if (chosen) return chosen.entry; }
-
   const atTier = parsed.filter((c) => c.tier >= actorTier);
-  const active = atTier.length ? atTier : parsed;
+  const poolTier = atTier.length ? atTier : parsed;
+  const nonOwnGuard = poolTier.filter((c) =>
+    !(c.kind === "person" && s.actors?.[c.target]?.guarding && guardAuthority(s, c.target) === actor));
+  const active = nonOwnGuard.length ? nonOwnGuard : poolTier;
+  const hook = getDesireRanker();
+  if (hook) { const chosen = rankDesire(s, "avatar", actor, active, hook, roll); if (chosen) return chosen.entry; }
 
   let total = 0;
   const weights = new Array(active.length);
@@ -641,12 +658,12 @@ export function settleEcosystem(s, action, from) {
       const role = placeRoleKey(s, pid);
       latchDesire(s, "placeDesire", pid, placeDesireOf(s, pid), role, true);
     };
-    if (from && from !== here && places[from] && pMap?.[from]) {
+    if (from && from !== here && places[from] && pMap?.[from] && !activeAssistSource(s, "place", from)) {
       const cur = pMap[from];
       if (cur.role !== placeRoleKey(s, from) || isStaleDesire(s, cur)) refreshPlace(from);
     }
     for (const [pid, entry] of Object.entries(pMap ?? {})) {
-      if (!places[pid] || !entry) continue;
+      if (!places[pid] || !entry || activeAssistSource(s, "place", pid)) continue;
       if ((entry.role && entry.role !== placeRoleKey(s, pid)) || isStaleDesire(s, entry)) refreshPlace(pid);
     }
   }
@@ -667,7 +684,8 @@ export function settleEcosystem(s, action, from) {
       if (prev !== lastActor) {
         const prevRole = eco.itemDesire?.[iid]?.role ?? (prev && s.actors?.[prev] ? actorRoleKey(s, prev) : null);
         (eco.itemLastHolder ??= {})[iid] = lastActor;
-        if (prevRole && prevRole !== itemRoleKey(s, iid)) latchDesire(s, "itemDesire", iid, null, null, true);
+        if (prevRole && prevRole !== itemRoleKey(s, iid) && !activeAssistSource(s, "item", iid))
+          latchDesire(s, "itemDesire", iid, null, null, true);
       }
     }
     const iDesire = itemDesireOf(s, iid);

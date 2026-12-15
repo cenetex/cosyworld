@@ -7,7 +7,7 @@ import { CONNECT_TARGET, closeQuest, earnSeal, lostOf, newWant, questMet, questT
 import { questFor } from "../talk-quest.mjs";
 import { arcanaLevel, questThreshold, recordQuestCompletion } from "./arcana-record.mjs";
 import { sourceOffers } from "./assist-offers.mjs";
-import { itemDesireOf, placeDesireOf } from "./ecosystem.mjs";
+import { itemDesireOf, pinAssistDesire, placeDesireOf } from "./ecosystem.mjs";
 import { places, sanctuaries, things } from "./catalog.mjs";
 import { rootHolder } from "./items.mjs";
 import { nearestRoute } from "./routing.mjs";
@@ -105,6 +105,12 @@ export function changeAssist(s, actor, action, log) {
   if (action.kind === "unassist") setAside(record);
   else {
     record.assist = assistOffer(s, actor, action.target);
+    if (record.assist) {
+      const { kind, source, want } = record.assist;
+      const classicItem = kind === "item" && want.step?.verb === "bring" && want.step.at === (things[source]?.home ?? things[source]?.holder);
+      const classicPlace = kind === "place" && things[want.step?.items?.[0]]?.holder === source;
+      if ((kind === "item" && !classicItem) || (kind === "place" && !classicPlace)) pinAssistDesire(s, record.assist);
+    }
     if (record.version === 2) record.start = s.actors[actor].place;
   }
   log(s, "World", action.text, { kind: "action", verb: action.kind, actorId: actor, witnesses: [actor] });
@@ -119,8 +125,18 @@ function stillOpen(s, assist) {
     const live = owner?.want && questFor(s, source, owner.want);
     return Boolean(live && sameQuest(live, want));
   }
-  if (kind === "place") return s.placeCard?.[source] === want.step.items[0];
-  return entityActive(s, want.step.at);
+  if (kind === "place") {
+    const item = want.step.items[0];
+    if (s.placeCard?.[source] === item) return true;
+    const d = s.ecosystem?.placeDesire?.[source] ?? placeDesireOf(s, source);
+    return Boolean(d && d.kind === "item" && !d.classic && d.target === item && entityActive(s, item));
+  }
+  const home = things[source]?.home ?? things[source]?.holder;
+  if (want.step?.verb === "bring" && want.step.at === home) return entityActive(s, want.step.at);
+  const d = s.ecosystem?.itemDesire?.[source] ?? itemDesireOf(s, source);
+  if (want.step?.verb === "give")
+    return Boolean(d?.kind === "holder" && d.target === want.step.to && entityActive(s, want.step.to) && !s.actors[want.step.to]?.fate);
+  return Boolean(d?.kind === "visit" && d.target === want.step.at && entityActive(s, want.step.at));
 }
 
 export function checkAssist(s, actor) {
@@ -179,10 +195,14 @@ export function settleLevelQuest(before, s, actor, api, action) {
         a.place !== assist.source && !before.actors[actor].visited.includes(a.place) && a.visited.includes(a.place))
       record.assist.discovery = a.place;
     const returning = kind === "route" && assist.discovery && action.kind === "move";
-    const carrying = kind === "item" && ["move", "accompany"].includes(action.kind) &&
+    const carrying = kind === "item" && want.step?.verb === "bring" && ["move", "accompany"].includes(action.kind) &&
       rootHolder(before, assist.source) === actor && rootHolder(s, assist.source) === actor;
-    if (moved && action.actor === actor && (returning || carrying) && questMet(s, actor, want)) {
-      if (kind === "item") closeQuest(a, want, s.turn);
+    const giving = kind === "item" && want.step?.verb === "give" && action.kind === "give" &&
+      action.item === assist.source && action.target === want.step.to && rootHolder(s, assist.source) === want.step.to;
+    const laying = kind === "place" && want.step?.verb === "lay" && action.kind === "drop" &&
+      a.place === assist.source && want.step.items.includes(action.item) && s.items[action.item]?.holder === assist.source;
+    if (action.actor === actor && ((moved && (returning || carrying)) || giving || laying) && questMet(s, actor, want)) {
+      if (kind === "item" || kind === "place") closeQuest(a, want, s.turn);
       api.log(actor, want, assist.source);
       // Preserve a legacy receipt if an earlier walk already claimed this place.
       if (returning && !record.earned.includes(questTerms(want))) record.assist = assist;
@@ -233,10 +253,10 @@ function validReceipts(s, actor, receipts, count, until = s.revision) {
         r.eventId !== actor + ":" + r.revision || r.revision < r.turn ||
         typeof r.start !== "string" || typeof r.place !== "string" ||
         !Object.hasOwn(places, r.place) || !Object.hasOwn(places, r.start) ||
-        !validSource(s, actor, r) || r.terms !== questTerms(r.want) || seen.has(r.terms) ||
+        !validSource(s, actor, r, true) || r.terms !== questTerms(r.want) || seen.has(r.terms) ||
         r.want.since >= r.turn ||
         (r.kind === "route" && (r.source !== r.place || r.source !== r.start || r.want.target !== r.source)) ||
-        (r.kind === "item" && r.want.step.at !== r.place)) return false;
+        (r.kind === "item" && r.want.step.verb === "bring" && r.want.step.at !== r.place)) return false;
     seen.add(r.terms);
     revision = r.revision;
     turn = r.turn;
@@ -312,7 +332,7 @@ function validAssist(s, actor, assist) {
     validSource(s, actor, assist);
 }
 
-function validSource(s, actor, assist) {
+function validSource(s, actor, assist, isReceipt = false) {
   const { source, kind, want } = assist;
   if (typeof source !== "string" || !validQuest(s, actor, want)) return false;
   if (assist.discovery !== undefined && (kind !== "route" || assist.discovery === source ||
@@ -324,6 +344,9 @@ function validSource(s, actor, assist) {
     if (want.kind !== "item" || source !== want.target || !Object.hasOwn(s.items, source)) return false;
     const home = things[source].home ?? things[source].holder;
     if (want.step?.verb === "bring" && want.step.at === home) return true;
+    if (isReceipt)
+      return (want.step?.verb === "bring" && Object.hasOwn(places, want.step.at)) ||
+        (want.step?.verb === "give" && Object.hasOwn(s.actors, want.step.to) && !humanAvatar(want.step.to));
     const d = s.ecosystem?.itemDesire?.[source] ?? itemDesireOf(s, source);
     return Boolean(d && ((want.step?.verb === "bring" && d.kind === "visit" && want.step.at === d.target && Object.hasOwn(places, d.target)) ||
       (want.step?.verb === "give" && d.kind === "holder" && want.step.to === d.target && Object.hasOwn(s.actors, d.target) && !humanAvatar(d.target))));
@@ -333,6 +356,7 @@ function validSource(s, actor, assist) {
     if (want.target !== source || want.step?.verb !== "lay" || want.step.items.length !== 1) return false;
     const item = want.step.items[0];
     if (things[item]?.holder === source) return true;
+    if (isReceipt) return Object.hasOwn(things, item);
     const d = s.ecosystem?.placeDesire?.[source] ?? placeDesireOf(s, source);
     return Boolean(d && d.kind === "item" && !d.classic && d.target === item && Object.hasOwn(things, item));
   }
