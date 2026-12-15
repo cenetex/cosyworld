@@ -94,6 +94,7 @@ function translate(data, stride, cell) {
   const { offset, side, edge } = cell;
   const p = cell.preview ? null : location(cell.site);
   const mask = cell.mask;
+  const plaza = cell.plaza && (stride === 7 || stride === 11);
   const step = stride === 11 ? 3 : stride;
   // Terrain sends quads to the Wasm indexer. Ink uses triangles, strokes and lights.
   const size = stride === 9 ? 54 : stride === 7 ? 21 : stride;
@@ -104,8 +105,18 @@ function translate(data, stride, cell) {
       front = !!side && !!p && !cell.passage,
       high = false;
     let x = Infinity, y = Infinity, z = Infinity, X = -Infinity, Y = -Infinity, Z = -Infinity;
+    let paving = plaza;
+    for (let k = 0; paving && k < points; k++) {
+      const height = data[i + k * step + 1];
+      paving = Math.abs(height - 0.45) < 0.0001 || Math.abs(height - 0.65) < 0.0011;
+    }
     for (let k = 0; k < points; k++) {
       const j = i + k * step;
+      if (paving) {
+        data[j] = Math.max(-5.25, Math.min(5.25, data[j]));
+        data[j + 2] = Math.max(-5.4, data[j + 2]);
+        if (data[j + 1] < 0.5) data[j + 1] = -1.65;
+      }
       front &&= (data[j] - p.x) * side > 3.35 && data[j + 2] > p.z - 1.02;
       high ||= front && data[j + 1] > p.y + 0.12;
       if ((cell.passage || cell.facade) && cell.site.region.streamed) {
@@ -222,6 +233,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   const country = joins.length && countryside(joins, fixed, style.seed);
   if (country) for (const cell of cells) {
     cell.mask = country.blocked;
+    cell.plaza = !cell.side && !cell.preview && cell.site.region.streamed && cell.site.id.startsWith("greek-");
     if (cell.site.id === "forest-cottage") {
       cell.side = 1;
       cell.edge = cell.offset[0] + 3.86;
@@ -272,14 +284,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   }
   if (country) {
     const size = 33000 * 54;
-    const terrain = buildTerrain(kit => {
-      country.draw(kit);
-      for (const { site, offset: [x, y, z] } of cells) {
-        if (site.region.streamed && site.id.startsWith("greek-"))
-          kit.box("#987456", [x, y - 1.58, z], [10.24, 3.98, 6.6]);
-      }
-    });
-    for (const { vertices, material } of terrain)
+    for (const { vertices, material } of buildTerrain(country.draw))
       for (let i = 0; i < vertices.length; i += size)
         batches.push({ material, vertices: vertices.subarray(i, i + size) });
   }
