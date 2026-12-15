@@ -40,7 +40,7 @@ street("ruby-high-", "courtyard", "greenhouse", "science-lab");
 
 const greek = (...line) => street("greek-", ...line);
 district("greek-", [
-  ["fates-terrace", -78, 6, -74], ["polynices-hollow", -36, -.3, -50],
+  ["fates-terrace", -78, 6, -74], ["polynices-hollow", -4.65, -.3, -83],
   ["jocasta-rooms", 51, 4.98, -82.35], ["heracles-altar", 73, 5.1, -85],
   ["road-cithaeron-eleusis", 36, 3.3, -123], ["piraeus", 55, 0, -40],
   ["civic-avenue", 72, .86, -52], ["north-gate", 105, .86, -42],

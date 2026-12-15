@@ -78,7 +78,22 @@ function wall(kit, points, olive) {
   }
 }
 
+function hollowGate(kit, at) {
+  for (const sign of [-1, 1]) {
+    const edge = (d, h) => at(0, h, sign * d);
+    for (let j = 0; j < 6; j++)
+      kit.rock(theban.crag, edge(2.34 + .12 * Math.sin(j), .43 * j), [1.62, 1.5, 1.87], undefined, .8, j);
+    kit.beam(theban.masonry, edge(1.74, -.48), edge(1.74, 2.69), .41);
+    kit.beam(theban.masonry, edge(1.75, 2.52), edge(.69, 3.67), .45);
+    kit.box(theban.frieze, edge(1.74, 2.44), [.59, .17, .62]);
+    kit.box(theban.bronze, edge(1.74, 2.29), [.47, .075, .49]);
+  }
+  kit.beam(theban.crag, at(0, 3.72, -1.04), at(0, 3.72, 1.04), .62);
+  kit.box(theban.masonry, at(0, 3.68), [.56, .82, .71]);
+}
+
 export function wayside(kit, { key, points }) {
+  if (key === "greek-battlefield/greek-polynices-hollow") hollowGate(kit, verge(points, .53, 0));
   if (key === "clearing/pavilion") arcade(kit, points);
   if (key === "clearing/loft") rigging(kit, verge(points, .19, -2.06));
   if (key === "clearing/glasshouse") wall(kit, points, false);

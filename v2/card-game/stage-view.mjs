@@ -604,7 +604,7 @@ export function createStageView({
     });
     const travel = shore.active();
     const rite = burial(painting, currentActor(world), world.run?.seed, roles,
-      id !== "greek-polynices-hollow" || stage.hasAttribute("data-shore-walking") || reviewing || blind || dreamReader || sleepLight.hold ||
+      travel || id !== "greek-polynices-hollow" || stage.hasAttribute("data-shore-walking") || reviewing || blind || dreamReader || sleepLight.hold ||
       cardIsCovered(id) || cardIsCovered(currentActor(world)) || trailDarkness >= 1 ||
       stage.matches('[data-combat="true"], [data-sleep]') ||
       roles.some(a => cardIsCovered(a.id) || a.pose === "sleep" || drawnPortrait(a.id, false)), night);

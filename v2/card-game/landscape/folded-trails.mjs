@@ -1,6 +1,9 @@
 import { spiral } from "./spiral.mjs";
 
 const fans = {
+  "greek-battlefield": {
+    "greek-polynices-hollow": [1.5, -5, -1.5, -11.5],
+  },
   clearing: {
     belfry: [-9, -2, -20, -1],
     pavilion: [-5, -7, -9, -11],

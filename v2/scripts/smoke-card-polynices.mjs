@@ -208,7 +208,8 @@ try {
       await settle();
       assert.equal((await state()).actors.vale.place, hollow);
       assert.equal((await state()).actors[antigone].place, hollow);
-      await page.waitForSelector('#stage[data-rite="body"] .burial-stage');
+      await page.waitForSelector('#stage[data-shore="greek-polynices-hollow"]:not([data-shore-walking]) [data-shore-model="vale"]');
+      assert.equal(await page.locator("#stage .burial-stage").count(), 0);
       assert.equal(await page.locator(`#hand button[data-quest-id="quest:0"][data-quest-key*="${hollow}"]:visible`).count(),
         0, "The taken copy is not shown beside Antigone's card");
       const quest = funeral;

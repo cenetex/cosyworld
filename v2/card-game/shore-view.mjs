@@ -660,7 +660,6 @@ export function createShoreView({
     posed = null;
     updateModels();
     stage.removeAttribute("data-shore-walking");
-    if (state.id === "greek-polynices-hollow") queueMicrotask(renderScene);
   }
   stage.addEventListener("click", () => {
     if (walk && start && performance.now() - start > 600) stage.dispatchEvent(new Event("shore-land"));
