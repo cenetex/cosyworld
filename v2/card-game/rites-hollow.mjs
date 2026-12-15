@@ -1,3 +1,4 @@
+import { geometry } from "./rites-mesh.mjs";
 import { mix } from "./math.mjs";
 const between = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 const ease = (a, b, t) => {
@@ -277,5 +278,51 @@ export function hollow(stage, step, t) {
   if (step === "oil" && t >= .78 || step === "cloth" || step === "buried") {
     stage.shadow(-1.14, .39, .147, .078);
     oil(mesh, [-1.14, .187, .39], 0, 0);
+  }
+}
+
+function fallen(mesh) {
+  const skin = 0xb77959, cloak = 0x7a2934, hair = 0x3d2630;
+  mesh.ball([-.71, .16, 0], [.185, .145, .15], hair);
+  mesh.ball([-.67, .198, .018], [.136, .121, .112], skin);
+  mesh.ball([-.668, .315, .034], [.028, .026, .022], skin);
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 11;
+    mesh.ball([-.78, .16 + .134 * Math.sin(a), .13 * Math.cos(a)], [.068, .04, .04], hair, 6, 4);
+  }
+  mesh.rod([-.58, .155, 0], [-.45, .16, 0], .075, .093, skin);
+  mesh.ball([-.25, .173, 0], [.312, .151, .21], 0x86452e);
+  mesh.ball([.095, .145, 0], [.26, .129, .216], cloak);
+  for (const s of [-1, 1]) {
+    mesh.rod([.21, .14, .105*s], [.78, .09, .12*s], .105, .052, skin);
+    mesh.ball([.81, .126, .12*s], [.082, .115, .065], 0x53332d);
+    mesh.rod([-.44, .146, .2*s], [-.14, .114, .256*s], .081, .057, cloak);
+    mesh.rod([-.14, .114, .256*s], [.084, .262, .047*s], .059, .034, skin);
+    mesh.ball([.084, .262, .047*s], [.079, .03, .046], skin);
+    mesh.rod([-.48, .211, .19*s], [-.15, .294, .08*s], .017, .013, gold);
+  }
+  mesh.ball([-.119, .304, 0], [.028, .016, .137], gold);
+}
+
+export function restingPlace(g, step) {
+  if (!step) return;
+  const mesh = geometry();
+  mesh.box([0, -.276, 0], [2.74, .541, 1.44], 0x8d6354);
+  mesh.box([0, -.44, 0], [2.89, .16, 1.52], 0xad8065);
+  mesh.box([0, -.104, 0], [2.83, .067, 1.52], 0xd6a457);
+  mesh.box([0, -.041, 0], [2.91, .079, 1.57], 0xe2be95);
+  if (step === "buried") mound(mesh, 1);
+  else {
+    bier(mesh);
+    if (step === "cloth") shroud(mesh, 1);
+    else fallen(mesh);
+  }
+  if (step !== "body") oil(mesh, [-.42, .187, .61], 0, 0);
+  const data = mesh.vertices();
+  const point = i => [data[i], 1.182 + data[i + 1], data[i + 2] - 1.81];
+  for (let i = 0; i < data.length; i += 27) {
+    const light = 1.03 + .23 * Math.abs(data[i + 4]) + .08 * data[i + 3];
+    g.triangle(point(i), point(i + 9), point(i + 18),
+      [data[i + 6] * light, data[i + 7] * light, data[i + 8] * light]);
   }
 }

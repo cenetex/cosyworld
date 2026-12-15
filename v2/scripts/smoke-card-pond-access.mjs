@@ -99,6 +99,12 @@ try {
     };
     const state = () =>
       page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
+    const replaceSave = (world) =>
+      page.evaluate(({ key, newValue }) => {
+        const oldValue = localStorage.getItem(key);
+        localStorage.setItem(key, newValue);
+        window.dispatchEvent(new StorageEvent("storage", { key, oldValue, newValue }));
+      }, { key, newValue: encodeSave(world) });
     const card = (id) => page.locator(`#hand [data-card="${id}"]`);
     const painted = async (name) =>
       page.waitForFunction(
@@ -199,15 +205,7 @@ try {
     settleLamp(low);
     low.actors.moth.metTurn = low.turn;
     if (low.actors.moth.want) low.actors.moth.want.since = low.turn;
-    await page.evaluate(
-      ({ key, value }) => {
-        localStorage.setItem(key, value);
-        window.dispatchEvent(
-          new StorageEvent("storage", { key, newValue: value }),
-        );
-      },
-      { key, value: encodeSave(low) },
-    );
+    await replaceSave(low);
     await page.waitForFunction(
       (key) => JSON.parse(localStorage.getItem(key)).items.lamp.fuelRooms === 0,
       key,
@@ -226,15 +224,7 @@ try {
     away.actors.moth.place = "station";
     fillLampFuel(away);
     settleLamp(away);
-    await page.evaluate(
-      ({ key, value }) => {
-        localStorage.setItem(key, value);
-        window.dispatchEvent(
-          new StorageEvent("storage", { key, newValue: value }),
-        );
-      },
-      { key, value: encodeSave(away) },
-    );
+    await replaceSave(away);
     await page.waitForFunction(
       (key) =>
         JSON.parse(localStorage.getItem(key)).actors.moth.place === "station",
@@ -246,15 +236,7 @@ try {
     departed.items.lamp.holder = "vale";
     departed.actors.moth.heldItem = null;
     holdChoice(departed, "vale", { item: "lamp", revision: departed.revision });
-    await page.evaluate(
-      ({ key, value }) => {
-        localStorage.setItem(key, value);
-        window.dispatchEvent(
-          new StorageEvent("storage", { key, newValue: value }),
-        );
-      },
-      { key, value: encodeSave(departed) },
-    );
+    await replaceSave(departed);
     await page.waitForFunction(
       () =>
         document.querySelector('#hand [data-card="attic"]')?.dataset.locked ===
@@ -299,15 +281,7 @@ try {
     await painted("attic-lit");
     const clothed = await state();
     clothed.items.cloth.holder = "attic";
-    await page.evaluate(
-      ({ key, value }) => {
-        localStorage.setItem(key, value);
-        window.dispatchEvent(
-          new StorageEvent("storage", { key, newValue: value }),
-        );
-      },
-      { key, value: encodeSave(clothed) },
-    );
+    await replaceSave(clothed);
     await card("forest-cottage").waitFor({ state: "attached" });
     await ready();
     await assertLitShut();

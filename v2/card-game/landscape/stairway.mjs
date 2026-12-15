@@ -1,3 +1,4 @@
+import { scroll } from "./rain-court.mjs";
 import { crossingWater } from "../shore-materials.mjs";
 import { hillside } from "./hillside.mjs";
 import { lookingGlass } from "./looking-glass.mjs";
@@ -49,7 +50,7 @@ function floorboards(kit, link) {
   const { quad, beam, cylinder } = kit;
   const { ends, decks, form } = link;
   const helix = form === "spiral", timber = ["ladder", "garret", "stair"].includes(form);
-  const stone = link.campus && !timber;
+  const stone = (link.campus || link.wing) && !timber;
   const width = helix ? 0.92 : stone ? 1.45 : timber ? 1.32 : 1.11;
   const rail = !stone && !["mirror", "ladder"].includes(form);
   const tint = stone ? ["#bc967d", "#d0b295", "#ac8574"] : timber ?
@@ -57,6 +58,8 @@ function floorboards(kit, link) {
   const edges = ends.map(([x, y, z], i) => {
     const a = ends[i - 1], b = ends[i + 1];
     let angle = !a || !b ? 0 : Math.atan2(b[2] - a[2], b[0] - a[0]);
+    if (form === "mirror" && !b) angle = Math.PI / 2;
+    if (form === "garret" && (!a || !b)) angle = a ? -Math.PI / 2 : Math.PI / 2;
     if (form === "stair") angle *= .71;
     if (helix && a && b) angle = (0.43 - (i - 1) * 0.86 / 14) * Math.PI;
     if (link.wing && (!a || !b)) angle = (a ? 1 : -1) * link.wing > 0 ? Math.PI : 0;
@@ -102,6 +105,12 @@ function floorboards(kit, link) {
     if (!rail) continue;
     const back = (p, h) => p(-.93, h);
     for (const h of [.23, .72, .91]) beam(h > .8 ? brass : iron, back(start, h), back(end, h), h > .8 ? .064 : .03);
+    if (helix && (i === 0 || i === decks.length - 1)) {
+      for (const t of [.25,.75]) scroll(kit, (u,v) => {
+        const p = back(start, .47 + v * .36), q = back(end, .47 + v * .36);
+        return p.map((a, j) => a + (q[j] - a) * (t + u * .2));
+      }, .035);
+    }
     const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / .51));
     const p = back(start, 0), q = back(end, 0);
     for (let j = 0; j < n; j++) {
@@ -119,9 +128,42 @@ function floorboards(kit, link) {
 
 export function stairway(kit, link, night) {
   const { center: x, y, z, form } = link;
-  if (form === "threshold") return threshold(kit, link, night);
+  if (form === "threshold" && !link.wing) return threshold(kit, link, night);
   if (form === "spiral") hillside(kit, { x, y, z: z - Math.abs(link.depth) / 2, night, index: 2 });
-  if (form === "mirror") lookingGlass(kit, { x, y, z: z + 1.68, night, open: true });
+  if (form === "mirror") {
+    const [u, v, d] = link.ends.at(-1);
+    kit.box(oak, [u + .9, v - 2.18, d + 3.51], [10.29, 4.12, 7.08]);
+    lookingGlass(kit, { x: u, y: v, z: d + 3.37, night, open: true });
+  }
+  if (form === "garret") {
+    for (const [u, v, d] of [link.ends[0], link.ends.at(-1)]) {
+      const base = u + .9;
+      kit.box("#59434a", [base, v - 4.1, d - 3.6], [10.29, 7.92, 7.3]);
+      kit.box(oak, [base, v - .28, d - 3.6], [10.65, .42, 7.58]);
+      for (let i = 1; i < 13; i++) {
+        kit.box(i % 2 ? "#85624f" : "#755345", [base, v - .34 - .36 * i, d - 3.6], [10.41, .34, 7.45]);
+      }
+      for (const side of [-1, 1]) {
+        for (const k of [0, 1, 2, 3]) {
+          const t = base + side * 5.15, z = d - 2.36 * k;
+          kit.box(oak, [t, v - 3.53, z], [.44, 6.94, .51]);
+          kit.box(brass, [t, v - .51, z], [.46, .1, .54]);
+          kit.box("#735950", [t, v - 4.27, z], [.72, 5.89, .81]);
+        }
+        kit.beam(oak, [base + side * 4.12, v - 2.3, d], [base + side * 4.12, v - .28, d + .82], .27);
+      }
+      for (const s of [-1, 1]) {
+        const post = u + s * 1.67;
+        kit.box(oak, [post, v + 1.52, d], [.28, 3.22, .33]);
+        for (const h of [.18, 2.59, 2.87]) kit.box(brass, [post, v + h, d], [.34, .11, .37]);
+        kit.beam(oak, [post, v + 2.54, d], [u + s * .97, v + 3.17, d], .19);
+        kit.box(iron, [post, v + 2, d + .19], [.33, .57, .19]);
+        kit.box("#ffd588", [post, v + 2, d + .29], [.24, .44, .18], undefined, 1.68);
+        scroll(kit, (a, b) => [u + s * (.79 + .61 * a), v + 3.47 + b * .49, d], .063);
+      }
+      kit.box(oak, [u, v + 3.16, d], [3.81, .32, .41]);
+    }
+  }
   floorboards(kit, link);
-  wings(kit, link, night);
+  if (!["mirror", "garret"].includes(form) && (!link.wing || link.campus)) wings(kit, link, night);
 }

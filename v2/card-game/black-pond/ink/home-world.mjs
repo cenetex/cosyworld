@@ -11,7 +11,7 @@ const bronze = ["#865034", "#ca7839", "#e29543", "#eeae60", "#ae5829", "#623739"
 const steel = ["#314257", "#455676", "#788492", "#263245"];
 const arc = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
 
-export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, waterGlass }) {
+export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, waterGlass, portal, exterior }) {
   const { block, stroke, quad, triangle, turn, roll, stone, tree } = atelier(g, samples(seed, id)("home"));
   const attic = id === "attic",
     cottage = id === "forest-cottage",
@@ -129,8 +129,9 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, 
   function window(x, y, z, w, h) {
     const dusk = night || attic;
     const center = x * 1.36;
-    block(center, 0.1, -7.68, 8, 7, 0.19, dusk ? "#243963" : "#7cc6dc");
-    for (let j = 0; j < 3; j++) {
+    if (exterior) block(x, y, z - .46, w, h, .13, "#243963");
+    else block(center, 0.1, -7.68, 8, 7, 0.19, dusk ? "#243963" : "#7cc6dc");
+    for (let j = 0; !exterior && j < 3; j++) {
       const depth = -6.84 + j * 0.85;
       for (let i = 0; i < 15; i++) {
         const px = center + (i - 7) * 0.48;
@@ -201,6 +202,7 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, 
       );
     }
   }
+  if (indoor) block(0, .47, 0, 9.4, .17, 7.6, edge);
   if (indoor || station || rear) {
     const x = station ? -5.33 : 0;
     const jamb = attic ? [0.73, 2.37] : [-2.71, -0.57];
@@ -213,6 +215,11 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, 
             [jamb[1], 11],
           ]
         : [[x - (station ? 4.5 : 11), x + (station ? 4.5 : 11)]];
+      if (attic && portal && y < 4.27) {
+        spans[0][1] = -2.41;
+        if (split) spans.splice(1, 0, [.61, jamb[0]]);
+        else spans.push([.61, 11]);
+      }
       for (const [l, r] of spans)
         block(
           (l + r) * 0.5,
@@ -237,7 +244,7 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, 
       }
     }
     for (let i = -3; i <= 3; i++)
-      if ((!station || i < 0) && !(cottage && i === -1)) post(i * 2.55, rearWall + 0.29);
+      if (!(attic && portal && i === 0) && (!station || i < 0) && !(cottage && i === -1)) post(i * 2.55, rearWall + 0.29);
     for (let j = 0; j < 4; j++) {
       const z = rearWall + j * 1.43;
       if (station && j > 1) break;
@@ -407,7 +414,7 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, 
     lantern(x, 2.65, -2.21);
   }
   if (attic) {
-    g.model(lookingGlass(!waterGlass), atticFrame.origin, atticFrame.scale);
+    if (!portal) g.model(lookingGlass(!waterGlass), atticFrame.origin, atticFrame.scale);
     window(1.55, 1.62, -2.69, 1.65, 1.94);
     for (const d of [-1, 1]) {
       for (let j = 0; j < 4; j++) {
@@ -500,6 +507,14 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, 
   }
   if (cottage) {
     window(-1.64, 1.96, -2.68, 2.15, 1.85);
+    block(3.06, 1.75, -1.62, 1.14, 1.85, .18, edge, brass);
+    for (const side of [-1, 1]) {
+      for (let j = 0; j < 3; j++)
+        bright(3.06 + side * .235, 1.92 + j * .5, -1.51, .419, .45, .055,
+          (night ? ["#88d2ed", "#427abf", "#283e85"] : ["#a6e2f3", "#64b5ef", "#3a84d9"])[j]);
+      block(3.06 + side * .535, 1.79, -1.47, .102, 1.75, .19, board[1], brass);
+      block(3.06, 2.59 + side * .84, -1.46, 1.28, .12, .34, edge, brass);
+    }
     for (let j = 0; j < 12; j++) {
       const w = 1.71 - 0.35 * Math.min(j / 4, 1);
       for (let i = 0; i < 4; i++) {

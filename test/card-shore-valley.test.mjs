@@ -286,3 +286,20 @@ it("keeps travelling companions inside a narrow phone frame through the full wal
       }
     }
 });
+
+it("frames the cottage window from the garden and the slate cap from Willowbrook", () => {
+  for (const [id, x, y, z] of [
+    ["forest-garden", -18.04, 2.5, 23.52],
+    ["wilderness-willowbrook-bridge", 13.96, 1.37, 2.5],
+  ]) {
+    for (const [width, height] of [[390, 844], [1280, 850]]) {
+      const floor = shoreFloor(height);
+      const camera = valley.camera(scenes.get(id), width, height, floor);
+      const p = projectFoot({ x, y, z }, camera, width, height, floor);
+      expect(p.left / width).toBeGreaterThan(.06);
+      expect(p.left / width).toBeLessThan(.94);
+      expect(p.top / height).toBeGreaterThan(.1);
+      expect(p.top / height).toBeLessThan(.7);
+    }
+  }
+});

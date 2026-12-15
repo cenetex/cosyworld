@@ -132,7 +132,8 @@ export function watershed(seed) {
     const hills = noise(relief, x / 5.1, z / 4.2);
     const amplitude =
       1.35 + 3.7 * smoothStep((-z - 2) / 13) + 7 * smoothStep((-z - 27) / 8);
-    const rise =
+    const knoll = smoothStep(1 - ((x - 8.23) / 2.51) ** 2 - ((z - 6.3) / 3.2) ** 2);
+    const rise = .89 * knoll * smoothStep((road - 1.65) / 1.23) +
       amplitude *
       (0.8 * hills * hills + 0.22 * rough) *
       smoothStep(Math.min(road - 2, lot) / 3.2);
@@ -147,10 +148,11 @@ export function watershed(seed) {
           ));
     const shore = bank(x, z);
     const ravine = (base - 0.38) * smoothStep(shore / 1.6);
-    return Math.min(ground, shore * (0.94 + 0.42 * rough) + ravine);
+    const wellApproach = smoothStep(1 - ((x + .42) / 1.65) ** 2 - ((z - 7.78) / 1.18) ** 2);
+    return Math.min(mix(ground, .46, wellApproach), shore * (0.94 + 0.42 * rough) + ravine);
   }
   const field = heightField(
-    { left: -68, right: 66, back: -73, front: 62, step: 0.5 },
+    { left: -68, right: 66, back: -73, front: 76, step: 0.5 },
     elevation,
   );
   function pigment(x, z, y) {

@@ -1,3 +1,5 @@
+import { restingPlace } from "../../rites-hollow.mjs";
+import { burialStep } from "../../rites-view.mjs";
 import { byCliff } from "../../landscape/attica.mjs";
 import { samples } from "../../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
@@ -455,6 +457,14 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
       sail(2.61 * a, 0.65, -2, 1.21, true);
       block(2.61 * a, 0.65, -1.14, 2.45, 0.61, 0.69, "#86504a", gold, ink);
       for (let j = 0; j < 8; j++) vessel(a * 2.61 + j * 0.266 - 0.97, 1.26, -1.12, 0.25 + roll() * 0.31);
+    }
+  } else if (id === "greek-polynices-hollow") {
+    restingPlace(g, burialStep(painting));
+    if (night) g.light(0, 1.65, -1.4, .86);
+    for (const sign of [-1, 1]) {
+      column(sign * 2.84, .65, -2.7, 1.36 + sign * .23, .31);
+      vessel(sign * 1.79, .65, -1.83, .56);
+      cypress(sign * 2.45, .62, -3.16, 3.1);
     }
   } else if (grave || hereafter) {
     const x = side * 1.58;

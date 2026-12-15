@@ -1,4 +1,4 @@
-import { crossingWater, shadow as ink, theban } from "../shore-materials.mjs";
+import { shadow as ink, theban } from "../shore-materials.mjs";
 const iron = "#283448", brass = "#d59151", teal = "#316268", wood = "#623634";
 const brick = "#a65943", stone = "#ddad79";
 
@@ -89,11 +89,10 @@ function lowerStreet({ box }, link) {
 
 function foundations({ box, beam }, link, night) {
   const { form, campus, ends } = link;
-  const timber = ["mirror", "garret", "ladder"].includes(form);
+  const timber = form === "ladder";
   const wall = timber ? wood : campus ? "#813f3d" : "#284556";
   for (const side of [-1, 1]) {
     const [x, y, z] = side < 0 ? ends[0] : ends.at(-1);
-    if (form === "mirror" && side < 0) continue;
     const block = (c, u, v, d, w, h, depth) => box(c, [x + u * side, y + v, z + d], [w, h, depth]);
     block(wall, 5.2, -5, .14, 10.38, 9.95, 7.15);
     block(campus ? stone : iron, 5.2, -.13, .14, 10.43, .24, 7.18);
@@ -121,7 +120,7 @@ function foundations({ box, beam }, link, night) {
   }
 }
 
-function transmitter({ cylinder, box, beam }, { center: x, y, z }) {
+function transmitter({ cylinder, box, beam }, { center: x, y, z, ends }) {
   const p = (t, h, r) => [x + r * Math.cos(t), y + h, z - .74 + r * Math.sin(t)];
   cylinder(iron, p(0, -9, 0), 14, .99, .64, undefined, 1, 24);
   for (let i = 0; i < 24; i++) {
@@ -136,7 +135,7 @@ function transmitter({ cylinder, box, beam }, { center: x, y, z }) {
   }
   for (let i = 0; i <= 14; i++) {
     const angle = (0.93 - .86 * i / 14) * Math.PI;
-    const h = i * 2.04 / 14 - 1.4;
+    const h = ends[i + 1][1] - y - .38;
     beam(iron, p(angle, h - .6, .86), p(angle, h, 2.94), .12);
   }
   for (const side of [-1, 1]) {
@@ -307,18 +306,16 @@ function ramp({ beam, cylinder }, { ends }, night) {
   }
 }
 
-function sail({ beam, quad, box }, { ends, center: x, y, z, form }) {
+function sail({ beam, quad, box }, { ends, center: x, y, z }) {
   const at = (u, v, d) => [x + u, y + v, z + d];
-  const loft = form === "ladder";
   for (let i = -4; i <= 4; i++) {
     const d = -2.48 + .06 * Math.cos(3 * i);
-    if (!loft || Math.abs(i) > 1) box(i % 2 ? "#754537" : wood, at(i * .62, 0, d), [.61, 13, .19]);
+    if (Math.abs(i) > 1) box(i % 2 ? "#754537" : wood, at(i * .62, 0, d), [.61, 13, .19]);
   }
   for (const s of [-1, 1]) {
     const [u, v, d] = s < 0 ? ends[0] : ends.at(-1);
     beam(wood, [u, v - 6, d - 1.59], [u, v + 4.8, d - 1.59], .21);
     beam(brass, [u, v + 4.13, d - 1.59], [x, y + 4.7, z - 1.59], .1);
-    if (!loft) continue;
     const edge = (t, k) => at(s * (2.17 - k * (1.74 - .87 * Math.sin(t * 3.1))), 4.8 - t * 6.4, -1.48 + .136 * Math.sin(21 * k + t * 3));
     for (let i = 0; i < 20; i++) {
       const a = i / 20, b = (i + 1) / 20;
@@ -336,11 +333,5 @@ export function wings(kit, link, night) {
   lowerStreet(kit, link);
   if (link.form === "ramp") ramp(kit, link, night);
   else if (link.form === "spiral") transmitter(kit, link);
-  else if (link.form === "ladder" || link.form === "garret") sail(kit, link);
-  else if (link.form === "mirror") {
-    const [x, y, z] = link.ends[0];
-    kit.box(iron, [link.center, y - .164, link.z], [6.41, .31, 1.99]);
-    kit.quad(crossingWater, [[x - 6.15, y, z - 1.11], [x, y, z - 1.11],
-      [x, y, z + 1.11], [x - 6.15, y, z + 1.11]], [[-1, -2], [-1, -1], [1, -1], [1, -2]]);
-  }
+  else if (link.form === "ladder") sail(kit, link);
 }

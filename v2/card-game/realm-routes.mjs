@@ -1,3 +1,5 @@
+import { foldTrail } from "./landscape/folded-trails.mjs";
+import forest from "./forest.json" with { type: "json" };
 import { roadHeight, roadDepth } from "./shore-escort.mjs";
 import { canonicalPlace, crossings, packDefinitions, places, transports, frontierLayout, voidNumber, placeLightSource } from "./rules.mjs";
 import { trailRoutes, groupClose, projectFoot } from "./shore-route.mjs";
@@ -18,6 +20,7 @@ function connect(a, b) {
 for (const id of realmPlaces) for (const dest of places[id].exits ?? []) connect(id, dest);
 for (const pack of packDefinitions) for (const route of pack.routes ?? []) connect(route.from, route.to);
 for (const gate of crossings) if (!gate.retired) connect(gate.from, gate.to);
+for (const { from, to } of forest.reflectionRoutes) connect(from, to);
 for (const { place, docks } of Object.values(transports)) {
   for (const dock of docks) connect(place, dock);
 }
@@ -131,6 +134,7 @@ function surveyTrails() {
     const sign = direction(p, q);
     const reach = from === "greek-cithaeron-shrine" ? .25 : 4.1;
     const points = sourcePath(...(sign > 0 ? [p, q] : [q, p]), Math.abs(q[0] - p[0]), kind, reach);
+    if (kind !== "stars") foldTrail(points, sign > 0 ? from : to, sign > 0 ? to : from, kind);
     paths.set(from + "/" + to, { from, to, kind, points, sign });
     for (const [index, [x, y, z]] of points.entries()) {
       const i = Math.floor(x / span), j = Math.floor(z / span);
@@ -280,7 +284,9 @@ export function joinSites(a, b, wheeled = false) {
       const lateral = Math.abs(point.x - lead.x);
       const pass = 4 * blend * (1 - blend);
       const bow = .62 * pass * (1 - smoothStep((lateral - .25) / .65));
-      point.z += side * (bow + (door || ladder ? 0 : .28 * blend));
+      const portal = link?.form === "garret" || link?.form === "mirror";
+      const depth = portal ? Math.min(1, Math.abs(lead.z - point.z) / Math.max(.001, gap * length * blend)) : 0;
+      point.z += side * (bow + (door || ladder ? 0 : .28 * blend)) * (1 - depth);
       return point;
     },
     camera({ u }, w, h, floor) {

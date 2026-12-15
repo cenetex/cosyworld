@@ -1,7 +1,7 @@
 import { collisionProbe } from "./helpers/realm-collision.mjs";
 import { expect, it } from "vitest";
 import { terrace } from "../v2/card-game/landscape/terraces.mjs";
-import { joinSites, realmPaths } from "../v2/card-game/realm-routes.mjs";
+import { joinSites, realmPaths, worldOrigin } from "../v2/card-game/realm-routes.mjs";
 import { crossing, realmSite, realmWindow } from "../v2/card-game/realm-scenes.mjs";
 import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
@@ -17,7 +17,7 @@ function style({ region, id }) {
   return local;
 }
 
-const routes = [...realmPaths.values(), { from: "attic", to: "pond" }].filter(r => terrace(r.from, r.to));
+const routes = [...realmPaths.values()].filter(r => terrace(r.from, r.to));
 it("only builds stair treads for rooms on distinct floors", () => {
   const stairs = [];
   for (const { from, to } of routes) {
@@ -88,17 +88,42 @@ it.each(["boardyai-parlour", "ratiradio-staff-kitchen"])("files companions throu
   }
 });
 
+it("frames the same kitchen light across the ratiradio court from both directions", async () => {
+  const kitchen = site("ratiradio-staff-kitchen");
+  const dispatch = site("ratiradio-dispatch-window"), listening = site("ratiradio-listening-room");
+  for (const [a, b, u] of [[dispatch, listening, .6], [listening, dispatch, .4]]) {
+    const route = joinSites(a, b);
+    const mesh = await prepareRealm(b, style(b), { route, source: style(a) });
+    const hit = collisionProbe(mesh);
+    const lamp = [-1.47, 2.79, -3.14].map((n, i) => n + worldOrigin(kitchen)[i] - worldOrigin(b)[i]);
+    for (const [w, h] of [[390, 844], [1280, 850]]) {
+      const eye = route.camera({ u }, w, h, shoreFloor(h));
+      const [x, y, z] = lamp;
+      const view = projectFoot({ x, y, z }, eye, w, h, shoreFloor(h));
+      expect(view.pixels).toBeGreaterThan(0);
+      expect(view.left).toBeGreaterThan(0);
+      expect(view.left).toBeLessThan(w);
+      expect(mesh.sampleLights(eye, u).some(p => lamp.every((v, i) => Math.abs(v - p[i]) < .001))).toBe(true);
+      expect(hit(eye, lamp.map((v, i) => v + .025 * (eye[i] - v)))).toBeUndefined();
+    }
+  }
+});
+
 it("places each district on consistent streets even when the upper route doubles back", () => {
   const route = (a, b) => joinSites(site(a), site(b));
   const turns = ["staff-kitchen", "dispatch-window", "listening-room", "broadcast-booth"].map(s => "ratiradio-" + s);
   const radio = turns.slice(1).map((s, i) => route(turns[i], s));
-  expect(radio.map(r => r.sign)).toEqual([1, 1, 1]);
+  expect(radio.map(r => r.sign)).toEqual([1, -1, -1]);
   expect(radio.map(r => r.link.form)).toEqual(["threshold", "threshold", "spiral"]);
   for (const r of radio.slice(0, 2)) expect(r.link.decks.every(d => !d.stepped)).toBe(true);
   for (const { link } of radio.slice(0, 2)) {
     expect(link.halfSpan).toBeLessThan(.7);
-    expect([link.rise, link.depth]).toEqual([0, 0]);
+    expect(link.rise).toBe(0);
   }
+  expect(radio[1].link.depth).toBeCloseTo(-16);
+  expect(radio[1].link.wing).toBe(1);
+  expect(radio[1].link.width).toBe(0);
+  expect(radio.reduce((sum, r) => sum + r.shift[0], 0)).toBeCloseTo(7.1);
   expect(radio[2].link.decks.some(d => d.stepped)).toBe(true);
   expect(radio.reduce((sum, r) => sum + r.link.rise, 0)).toBeCloseTo(2.04);
   const campus = ["courtyard", "greenhouse", "science-lab", "homeroom", "cafeteria", "courtyard"].map(s => "ruby-high-" + s);
@@ -291,3 +316,37 @@ it.each([
     expect(hit([x, y + 1.55, z], eye), String(u)).toBeUndefined();
   }
 });
+
+it.each([["pond", "attic", -3.14], ["attic", "forest-cottage", 3.68]])(
+  "crosses the %s to %s doorway along its depth in either direction", (from, to, threshold) => {
+    const a = site(from), b = site(to);
+    const walk = joinSites(a, b), back = joinSites(b, a);
+    let count = 0;
+    for (let i = 0; i <= 128; i++) {
+      const u = i / 128, here = walk.mark("vale", 0, u);
+      if (Math.abs(here.z - threshold) > .85 || here.x < -3) continue;
+      const there = back.mark("vale", 0, 1 - u);
+      expect(here.x).toBeCloseTo(-.9, 0);
+      expect(there.x + walk.shift[0]).toBeCloseTo(here.x);
+      expect(there.z + walk.shift[2]).toBeCloseTo(here.z);
+      count++;
+    }
+    expect(count).toBeGreaterThan(5);
+    for (const path of [walk, back]) {
+      for (let i = 0; i <= 200; i++) {
+        const lead = path.mark("vale", 0, i / 200);
+        for (const close of [0, 1]) {
+          const next = path.mark("keeper", 0, i / 200, close);
+          expect(Math.hypot(lead.x - next.x, lead.y - next.y, lead.z - next.z)).toBeGreaterThan(.49);
+        }
+      }
+      for (const u of [0, 1]) {
+        const side = u ? path.b : path.a;
+        const rest = side.region.camera(side, 390, 844, shoreFloor(844));
+        path.camera({ u }, 390, 844, shoreFloor(844)).forEach((v, j) => {
+          expect(v).toBeCloseTo(rest[j] + (u ? 0 : path.shift[j] ?? 0));
+        });
+      }
+    }
+  },
+);
