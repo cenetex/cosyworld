@@ -49,7 +49,31 @@ function roadside({ quad, rock }, [x, y, z], r, dry) {
   }
 }
 
-function trail(kit, road, surface) {
+function junction(points) {
+  const strip = new Map();
+  for (const point of points) {
+    const [x, , z] = point;
+    for (let i = Math.floor(x - 2.5); i <= x + 2.5; i++)
+      for (let j = Math.floor(z - 2.5); j <= z + 2.5; j++) {
+        const k = key(i, j);
+        if (!strip.has(k)) strip.set(k, []);
+        strip.get(k).push(point);
+      }
+  }
+  return point => {
+    const [x, y, z] = point;
+    const nearby = strip.get(key(Math.floor(x), Math.floor(z)));
+    if (!nearby) return point;
+    let h = y;
+    for (const [a, b, c] of nearby) {
+      const d = Math.hypot(x - a, z - c);
+      h = Math.min(h, mix(b - 0.024, y, smoothStep((d - 1.25) / 1.25)));
+    }
+    return [x, h, z];
+  };
+}
+
+function trail(kit, road, surface, grade) {
   const { quad } = kit;
   const { points, start, finish, seed } = road;
   const roll = samples(seed, road.key)("stones");
@@ -64,10 +88,10 @@ function trail(kit, road, surface) {
     const dx = b[0] - a[0], dz = b[2] - a[2];
     const length = Math.hypot(dx, dz) || 1;
     const extend = !i ? -0.23 : i === points.length - 1 ? 0.23 : 0;
-    const at = (d, h) => [
+    const at = (d, h) => grade([
       p[0] + (extend * dx - d * dz) / length, p[1] + h,
       p[2] + (extend * dz + d * dx) / length,
-    ];
+    ]);
     const bank = d => {
       const corner = at(d, -1.14);
       corner[1] = Math.min(corner[1], surface(corner) - 0.5);
@@ -77,7 +101,9 @@ function trail(kit, road, surface) {
       if (roll(i, side * 19) > 0.52 + 0.25 * Math.sin(i * 0.51)) continue;
       const chance = roll(i, 21 * side);
       const d = 1.67 + 0.43 * chance;
-      roadside(kit, at(side * d, -0.089 - 0.08 * chance), roll(i, 22 * side), greek);
+      const root = at(side * d, -0.089 - 0.08 * chance);
+      if (grade([root[0], root[1] + 0.56, root[2]])[1] >= root[1] + 0.56)
+        roadside(kit, root, roll(i, 22 * side), greek);
     }
     const band = [
       bank(-3.3), at(-2.18, -0.18), at(-1.38 - 0.25 * roll(i), -0.058),
@@ -254,7 +280,8 @@ export function countryside(joins, origin, seed) {
     }
     const surface = ([x, y, z]) => fields.get(key(Math.round((x + origin[0]) / step),
       Math.round((z + origin[2]) / step)))?.point[1] ?? y;
-    for (const road of roads) trail(kit, road, surface);
+    const grade = roads.length > 1 && junction(roads[0].points);
+    for (const road of roads) trail(kit, road, surface, road === roads[0] ? point => point : grade);
     for (const [k, p] of fields) {
       const q = fields.get(k + 1), r = fields.get(k + 65537), s = fields.get(k + 65536);
       if (!q || !r || !s) continue;
