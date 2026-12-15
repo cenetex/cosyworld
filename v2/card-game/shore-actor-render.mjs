@@ -328,7 +328,8 @@ export function shoreStrokes(id, material, mesh) {
   return characterPaths(mesh, { ...mesh.appearance, id });
 }
 
-export async function createPortrait(gl, id, bytes, onReady) {
+export async function createPortrait(gl, id, bytes, onReady, target) {
+  const frame = () => target ?? { width: gl.drawingBufferWidth, height: gl.drawingBufferHeight };
   const height = actorHeight(id);
   const human = id !== "moth" && id !== "keeper";
   const parts = [];
@@ -470,7 +471,7 @@ export async function createPortrait(gl, id, bytes, onReady) {
     }, climb);
     const c = Math.cos(turn),
       s = Math.sin(turn);
-    const ratio = route ? 1 : gl.drawingBufferWidth / gl.drawingBufferHeight;
+    const ratio = route ? 1 : frame().width / frame().height;
     const bust = !route && framing === "portrait";
     let center = 0.5, soles = route ? 0.88 : resting ? 0.94 : 0.908;
     const left = model.soles[0](),
@@ -570,9 +571,9 @@ export async function createPortrait(gl, id, bytes, onReady) {
       prepare(mirror);
       if (route) illuminate(gl, u, route, scene);
       else {
-        closeup ??= tracer(gl);
+        closeup ??= tracer(gl, target);
         gl.clearColor(0, 0, 0, 0);
-        closeup.begin(gl.drawingBufferWidth, gl.drawingBufferHeight);
+        closeup.begin(frame().width, frame().height);
         contact(u.footL, left);
         contact(u.footR, right);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -597,10 +598,10 @@ export async function createPortrait(gl, id, bytes, onReady) {
       }
     }
     render.strokes = () => {
-      const h = gl.drawingBufferHeight;
+      const h = frame().height;
       const size = route ? h * route.projection[1] * rayZ : scale * h;
-      const headPixels = (canvasHeight(gl.canvas) || h) * (size / h) * height * 0.15;
-      const style = { weight: 1.15, glow: palette.glow, perspective: !!route, here: true, harbor, headPixels, blink: model.blink };
+      const headPixels = ((!target && canvasHeight(gl.canvas)) || h) * (size / h) * height * 0.15;
+      const style = { frame: target, weight: 1.15, glow: palette.glow, perspective: !!route, here: true, harbor, headPixels, blink: model.blink };
       prepare(false);
       ink.capture(u.part);
       ink.draw(style, size, h);

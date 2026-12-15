@@ -311,7 +311,7 @@ export function pen(gl) {
       },
       draw(s, scale, h) {
         if (!used) return;
-        const { width, height } = gl.canvas;
+        const { width, height } = s.frame ?? gl.canvas;
         gl.useProgram(pipeline);
         gl.uniform2f(viewport, width, height);
         gl.uniform1f(

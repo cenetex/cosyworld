@@ -6,7 +6,9 @@ import { storyPortrait } from "./greek-stage.mjs";
 
 const sources = new WeakMap();
 const tiles = new Map(), retryAt = new Map();
-let subjects = [], active = new Map(), scheduled = false, busy = false, gl;
+const WIDTH = 540, HEIGHT = 810;
+let subjects = [], active = new Map(), scheduled = false, busy = false;
+let scratch, shared, target, release;
 
 export function shareModel(figure, role, bytes) {
   if (figure && sources.get(figure)?.bytes !== bytes) {
@@ -99,7 +101,7 @@ function schedule() {
   if (busy || document.hidden) return;
   for (const [host, subject] of active) {
     const source = sources.get(subject.figure);
-    if (gl?.isContextLost() || source?.role !== subject.role || !host.hasAttribute("data-portrait-missing") || tiles.has(subject.key)) continue;
+    if ((shared ?? scratch)?.isContextLost() || source?.role !== subject.role || !host.hasAttribute("data-portrait-missing") || tiles.has(subject.key)) continue;
     busy = true;
     requestAnimationFrame(async () => {
       try {
@@ -128,20 +130,15 @@ function schedule() {
 
 async function render({ role, asleep, shade, place }, bytes) {
   const { createPortrait } = await import("./shore-actor-render.mjs");
-  if (!gl) {
-    const scratch = document.createElement("canvas");
-    scratch.width = 540;
-    scratch.height = 810;
-    gl = scratch.getContext("webgl2", { alpha: true, antialias: false });
-    if (!gl) throw Error("Portrait rendering requires WebGL 2");
-    scratch.addEventListener("webglcontextlost", event => event.preventDefault());
-    scratch.addEventListener("webglcontextrestored", () => {
-      retryAt.clear();
-      refresh();
-    });
-  }
+  const gl = shared ?? scratchContext();
   if (gl.isContextLost()) throw Error("Portrait context lost");
-  const draw = await createPortrait(gl, role, bytes);
+  const frame = shared && offscreen(gl);
+  const draw = await createPortrait(gl, role, bytes, undefined, frame);
+  if (frame && (shared !== gl || target !== frame)) {
+    draw.dispose();
+    throw Error("Portrait context changed");
+  }
+  const restore = frame && bindFrame(gl, frame);
   try {
     draw({ ...portraitPose(role, asleep), place, shade });
     if (gl.isContextLost() || gl.getError()) throw Error("Portrait unavailable");
@@ -155,11 +152,119 @@ async function render({ role, asleep, shade, place }, bytes) {
     ctx.fillStyle = wash;
     ctx.fillRect(0, 0, tile.width, tile.height);
     ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(gl.canvas, 0, 0, tile.width, tile.height);
+    ctx.drawImage(frame ? readBack(gl, frame) : gl.canvas, 0, 0, tile.width, tile.height);
     return tile;
   } finally {
+    restore?.();
     draw.dispose();
   }
+}
+
+function scratchContext() {
+  if (scratch) return scratch;
+  const canvas = document.createElement("canvas");
+  canvas.width = WIDTH;
+  canvas.height = HEIGHT;
+  scratch = canvas.getContext("webgl2", { alpha: true, antialias: false });
+  if (!scratch) throw Error("Portrait rendering requires WebGL 2");
+  canvas.addEventListener("webglcontextlost", event => event.preventDefault());
+  canvas.addEventListener("webglcontextrestored", () => {
+    retryAt.clear();
+    refresh();
+  });
+  return scratch;
+}
+
+export function shareContext(next = null) {
+  if (next === shared) return;
+  release?.abort();
+  dropTarget();
+  shared = next;
+  release = shared && new AbortController();
+  const signal = release?.signal;
+  shared?.canvas?.addEventListener?.("webglcontextlost", () => { target = null; }, { signal });
+  shared?.canvas?.addEventListener?.("webglcontextrestored", () => {
+    retryAt.clear();
+    refresh();
+  }, { signal });
+  retryAt.clear();
+  if (subjects.length) refresh();
+}
+
+function dropTarget() {
+  if (target && shared && !shared.isContextLost()) {
+    shared.deleteFramebuffer(target.framebuffer);
+    shared.deleteTexture(target.color);
+    shared.deleteRenderbuffer(target.depth);
+  }
+  target = null;
+}
+
+function offscreen(gl) {
+  if (target && gl.isFramebuffer(target.framebuffer)) return target;
+  target = {
+    width: WIDTH, height: HEIGHT, framebuffer: gl.createFramebuffer(),
+    color: gl.createTexture(), depth: gl.createRenderbuffer(),
+  };
+  const texture = gl.getParameter(gl.TEXTURE_BINDING_2D);
+  const renderbuffer = gl.getParameter(gl.RENDERBUFFER_BINDING);
+  const restore = bindFrame(gl, null);
+  try {
+    gl.bindTexture(gl.TEXTURE_2D, target.color);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, WIDTH, HEIGHT);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, target.depth);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, WIDTH, HEIGHT);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target.color, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, target.depth);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      dropTarget();
+      throw Error("Portrait framebuffer incomplete");
+    }
+    return target;
+  } finally {
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, renderbuffer);
+    restore();
+  }
+}
+
+function bindFrame(gl, frame) {
+  const draw = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING), read = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);
+  const viewport = gl.getParameter(gl.VIEWPORT), scissor = gl.getParameter(gl.SCISSOR_BOX);
+  const flags = [gl.SCISSOR_TEST, gl.DEPTH_TEST, gl.BLEND, gl.CULL_FACE].map(flag => [flag, gl.isEnabled(flag)]);
+  if (frame) {
+    gl.disable(gl.SCISSOR_TEST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame.framebuffer);
+    gl.viewport(0, 0, frame.width, frame.height);
+  }
+  return () => {
+    if (gl.isContextLost()) return;
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, read);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, draw);
+    gl.viewport(...viewport);
+    gl.scissor(...scissor);
+    for (const [flag, on] of flags) on ? gl.enable(flag) : gl.disable(flag);
+    gl.bindVertexArray(null);
+    gl.useProgram(null);
+  };
+}
+
+function readBack(gl, { framebuffer, width, height }) {
+  const pixels = new Uint8Array(width * height * 4);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, framebuffer);
+  gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d"), image = ctx.createImageData(width, height), row = width * 4;
+  for (let y = 0; y < height; y++) for (let x = 0; x < row; x += 4) {
+    const from = (height - 1 - y) * row + x, to = y * row + x, alpha = pixels[from + 3];
+    for (let c = 0; c < 3; c++) image.data[to + c] = alpha && pixels[from + c] * 255 / alpha;
+    image.data[to + 3] = alpha;
+  }
+  ctx.putImageData(image, 0, 0);
+  return canvas;
 }
 
 if (typeof document !== "undefined") document.addEventListener("visibilitychange", schedule);

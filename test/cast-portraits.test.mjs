@@ -1,7 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { copyCanvases } from "../v2/card-game/card-ghost.mjs";
 
-vi.mock("../v2/card-game/shore-actor-render.mjs", () => ({ createPortrait: () => {} }));
+const portrait = vi.hoisted(() => ({ create: () => {} }));
+vi.mock("../v2/card-game/shore-actor-render.mjs", () => ({ createPortrait: (...args) => portrait.create(...args) }));
 
 const node = (dataset = {}) => ({
   attrs: {}, dataset, isConnected: true,
@@ -53,4 +54,50 @@ it("paints the speaker bust without a hand card and retries a failed render", as
   await Promise.resolve();
   expect(speaker.hasAttribute("data-portrait-missing")).toBe(true);
   await settle();
+});
+
+it("paints busts into an offscreen frame on the shared scene context and restores its state", async () => {
+  const calls = [], webgl = [];
+  const constants = Object.fromEntries(["FRAMEBUFFER", "READ_FRAMEBUFFER", "DRAW_FRAMEBUFFER", "DRAW_FRAMEBUFFER_BINDING",
+    "READ_FRAMEBUFFER_BINDING", "VIEWPORT", "SCISSOR_BOX", "TEXTURE_BINDING_2D", "RENDERBUFFER_BINDING", "SCISSOR_TEST",
+    "DEPTH_TEST", "BLEND", "CULL_FACE", "TEXTURE_2D", "RENDERBUFFER", "RGBA", "UNSIGNED_BYTE"].map((name) => [name, name]));
+  const state = { DRAW_FRAMEBUFFER_BINDING: "scene", READ_FRAMEBUFFER_BINDING: "scene", VIEWPORT: [0, 0, 900, 600], SCISSOR_BOX: [0, 0, 900, 600] };
+  const base = {
+    ...constants, FRAMEBUFFER_COMPLETE: 1, canvas: { addEventListener() {} },
+    getParameter: (name) => state[name] ?? null, isEnabled: () => false, isContextLost: () => false, getError: () => 0,
+    isFramebuffer: (frame) => frame === "frame", checkFramebufferStatus: () => 1,
+    createFramebuffer: () => "frame", createTexture: () => "color", createRenderbuffer: () => "depth",
+  };
+  const gl = new Proxy(base, { get: (t, k) => (k in t ? t[k] : (...args) => calls.push([k, ...args])) });
+  const context = () => ({
+    createRadialGradient: () => ({ addColorStop() {} }), fillRect() {}, drawImage() {},
+    createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData() {},
+  });
+  const speaker = { ...node({ entity: "vale", kind: "avatar" }), append: vi.fn() }, figure = node();
+  vi.stubGlobal("requestAnimationFrame", (draw) => draw());
+  vi.stubGlobal("document", {
+    hidden: false,
+    getElementById: (id) => (id === "speaker-portrait" ? speaker : null),
+    createElement: () => ({ dataset: {}, setAttribute() {}, getContext: (kind) => (kind === "2d" ? context() : webgl.push(kind) && null), addEventListener() {} }),
+    addEventListener() {},
+  });
+  const draw = Object.assign(vi.fn(), { dispose: vi.fn() });
+  portrait.create = vi.fn(() => draw);
+  const { castPortraits, shareContext, shareModel } = await import("../v2/card-game/cast-portraits.mjs");
+  shareContext(gl);
+  shareModel(figure, "vale", new ArrayBuffer(2));
+  castPortraits([{ actor: { id: "vale", presence: "present" }, figure, state: {} }], false, "greek-harbor");
+  await settle();
+  const [shared, role, , , frame] = portrait.create.mock.calls[0];
+  expect(shared === gl && role).toBe("vale");
+  expect(frame).toMatchObject({ framebuffer: "frame", width: 540, height: 810 });
+  expect(calls).toContainEqual(["readPixels", 0, 0, 540, 810, gl.RGBA, gl.UNSIGNED_BYTE, expect.any(Uint8Array)]);
+  expect(calls.filter(([name]) => name === "bindFramebuffer").slice(-2)).toEqual([
+    ["bindFramebuffer", "READ_FRAMEBUFFER", "scene"], ["bindFramebuffer", "DRAW_FRAMEBUFFER", "scene"]]);
+  expect(calls.filter(([name]) => name === "viewport").at(-1)).toEqual(["viewport", 0, 0, 900, 600]);
+  expect(speaker.hasAttribute("data-portrait-ready")).toBe(true);
+  expect(draw.dispose).toHaveBeenCalled();
+  expect(webgl).toEqual([]);
+  shareContext();
+  expect(calls).toContainEqual(["deleteFramebuffer", "frame"]);
 });

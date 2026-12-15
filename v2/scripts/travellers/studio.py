@@ -25,7 +25,7 @@ for name in (
     "light.mjs", "paint.mjs", "weave.mjs", "cloth.mjs", "cloth-compute.mjs",
 ):
     FILES["/black-pond/" + name] = SCENE / name
-for name in ("greek-models", "void-models", "shore-rig", "shore-combat"):
+for name in ("greek-models", "void-models", "shore-rig", "shore-combat", "math"):
     FILES[f"/{name}.mjs"] = GAME / f"{name}.mjs"
 for stage in ("greek-stage", "void-stage"):
     folder = GAME / "assets" / stage

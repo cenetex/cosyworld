@@ -179,7 +179,7 @@ function pipeline(gl, source) {
   return pass;
 }
 
-export function tracer(gl) {
+export function tracer(gl, target) {
   const source = gl.getParameter(gl.CURRENT_PROGRAM);
   const field = pipeline(gl, gradient),
     brush = pipeline(gl, stroke);
@@ -189,8 +189,8 @@ export function tracer(gl) {
   let w = 0,
     h = 0;
   function fit(width, height) {
-    if (gl.canvas.width !== width) gl.canvas.width = width;
-    if (gl.canvas.height !== height) gl.canvas.height = height;
+    if (!target && gl.canvas.width !== width) gl.canvas.width = width;
+    if (!target && gl.canvas.height !== height) gl.canvas.height = height;
     gl.viewport(0, 0, width, height);
     const resize = w !== width || h !== height;
     w = width;
@@ -259,7 +259,7 @@ export function tracer(gl) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, lines);
         field(w, h, mode);
       }
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target?.framebuffer ?? null);
       brush(w, h, mode, weight, support);
       return gl.canvas;
     },

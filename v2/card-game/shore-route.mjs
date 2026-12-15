@@ -2,6 +2,7 @@ import { modelFamily } from "./stage-cast.mjs";
 import { voidSeed } from "./void-models.mjs";
 import cast from "./shared-cast.json" with { type: "json" };
 import { forestHeight, smoothStep as smooth } from "./landscape/surfaces.mjs";
+import { mix } from "./math.mjs";
 
 const playableIds = new Set(cast.avatars.map(a => a.id));
 export const playable = id => playableIds.has(id);
@@ -19,7 +20,6 @@ export function sceneRig(id, company) {
   return pondRig(id) ?? (visitor && companyRig(id) ? id : null);
 }
 
-const mix = (a, b, t) => a + (b - a) * t;
 const landing = [-5.42, -1.98];
 
 function position(leg, t) {
