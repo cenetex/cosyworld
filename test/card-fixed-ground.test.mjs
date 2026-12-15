@@ -3,6 +3,7 @@ import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { joinSites, worldTrails } from "../v2/card-game/realm-routes.mjs";
 import { routeSite } from "../v2/card-game/realm-scenes.mjs";
 import { countryside } from "../v2/card-game/landscape/countryside.mjs";
+import { theban, effects } from "../v2/card-game/shore-materials.mjs";
 import { buildTerrain } from "../v2/card-game/shore-terrain.mjs";
 
 function survey(pairs) {
@@ -60,3 +61,27 @@ it.each(["argos-palace", "argos-tomb", "mycenae-palace", "argive-farm", "argive-
     }
   },
 );
+
+it("streams worn stone borders with their road and keeps the surrounding meadow and trees in place", () => {
+  const route = joinSites(routeSite("greek-argive-jury"), routeSite("greek-argive-farm"));
+  const { draw } = countryside([{ route, phase: 2 }], route.origin, 17);
+  const seen = new Map();
+  buildTerrain(kit => {
+    let phase = 0;
+    draw({
+      ...kit,
+      phase(value) { phase = value; },
+      quad(material, vertices, uv, ...rest) {
+        if (material.effect === theban.meadow.effect && (uv[0] >= 0 || uv[2] >= 0))
+          throw Error("Meadow is missing its world tint");
+        if (!seen.has(material.effect)) seen.set(material.effect, new Set());
+        seen.get(material.effect).add(phase);
+        kit.quad(material, vertices, uv, ...rest);
+      },
+    });
+  });
+  expect(seen.get(theban.masonry.effect)).toEqual(new Set([2]));
+  expect(seen.get(theban.paving.effect)).toEqual(new Set([2]));
+  expect(seen.get(theban.meadow.effect)).toEqual(new Set([0, 2]));
+  expect(seen.get(effects.foliage)).toEqual(new Set([0]));
+});
