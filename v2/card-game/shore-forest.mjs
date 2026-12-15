@@ -1,3 +1,4 @@
+import { effects } from "./shore-materials.mjs";
 import { station, yard } from "./landscape/surfaces.mjs";
 import { buildBank, wall } from "./landscape/bank.mjs";
 import { lookingGlass } from "./black-pond/ink/looking-glass.mjs";
@@ -14,12 +15,12 @@ function reflection({ quad }) {
   for (let i = 0; i < 96; i++) {
     for (const [r, w, color] of [[1.015, .033, "#74dfef"], [1.1, .042, "#ffe197"], [1.24, .018, "#87bcb1"]]) {
       if (r > 1.2 && i % 12 < 3) continue;
-      quad(color, [edge(i, r), edge(i + 1, r), edge(i + 1, r + w), edge(i, r + w)], undefined, 1, 28);
+      quad(color, [edge(i, r), edge(i + 1, r), edge(i + 1, r + w), edge(i, r + w)], undefined, 1, effects.reflection);
     }
   }
   for (const [a, b, c, color] of lookingGlass().triangles) {
     const p = lower(a);
-    quad(color, [p, lower(b), lower(c), p], undefined, 1.36, 28);
+    quad(color, [p, lower(b), lower(c), p], undefined, 1.36, effects.reflection);
   }
 }
 
@@ -58,7 +59,7 @@ function stationClock({quad, box}) {
     const p = point(i,.31), q = point(i+1,.31);
     quad(iron,[a,b,point(i+1,.37,-.16),point(i,.37,-.16)]);
     quad(bronze,[a,b,q,p],undefined, i<5 ? .85 : 1.17);
-    quad("#e3be81",[p,q,[x,y,z],[x,y,z]], [uv(i),uv(i+1),[.5,.5],[.5,.5]], 1, 4);
+    quad("#e3be81",[p,q,[x,y,z],[x,y,z]], [uv(i),uv(i+1),[.5,.5],[.5,.5]], 1, effects.clock);
     const r = i%3 ? .245 : .212;
     quad(iron,[point(i-.064,.295,.008),point(i+.064,.295,.008),
       point(i+.064,r,.008),point(i-.064,r,.008)]);
@@ -364,7 +365,7 @@ export function buildShore(kit, state) {
       3.24,
       [0.409, 0.0, 0.695, 0.386],
       1.27,
-      2,
+      effects.ship,
     );
   if (state.mirror) reflection(kit);
   if (state.station) platform(kit);

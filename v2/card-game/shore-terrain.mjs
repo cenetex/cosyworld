@@ -1,3 +1,4 @@
+import { effects } from "./shore-materials.mjs";
 const white = [1, 1, 1];
 
 export function rgb(hex) {
@@ -42,7 +43,7 @@ export function buildTerrain(build, state = {}) {
     points,
     rect = [0, 0, 1, 1],
     brightness = 1,
-    effect = 0,
+    effect = effects.base,
     pigments,
   ) {
     if (typeof material === "object") {

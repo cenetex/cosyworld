@@ -1,3 +1,4 @@
+import { theban } from "../shore-materials.mjs";
 import { birch } from "./groves.mjs";
 import { grade } from "./valley.mjs";
 
@@ -146,7 +147,7 @@ export function landmarks(kit, { field }, { seen, lights, night }) {
     for (const sign of [-1, 1]) {
       const y = 1.54 + sign * 0.16;
       const x = -2.16;
-      const wood = { color: sign > 0 ? "#427b78" : "#a55432", effect: 12 };
+      const wood = { ...theban.oak, color: sign > 0 ? "#427b78" : "#a55432" };
       kit.box(wood, [x, y, 9.05], [0.89, 0.233, 0.09]);
       const at = (u, v) => [x + sign * u, y + v, 9.103];
       for (const k of [-0.25, 0.15, 0.28])

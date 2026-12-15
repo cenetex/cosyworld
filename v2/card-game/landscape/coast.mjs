@@ -1,6 +1,8 @@
-import { crag, meadow, paving } from "../shore-materials.mjs";
+import { theban } from "../shore-materials.mjs";
 import { heightField, noise, samples, scatter } from "./relief.mjs";
 import { quayHeight, smoothStep } from "./surfaces.mjs";
+
+const { crag, meadow, paving } = theban;
 
 export function promontory(seed) {
   const layer = samples(seed, "theban-coast");
@@ -34,7 +36,7 @@ function lanternPool(kit, slab, a, b, z, end, lamp, sheen) {
     for (let j = 0; j < 4; j++) {
       const corners = slab(step(a, b, i, 7), step(a, b, i+1, 7),
         step(z, end, j, 4), step(z, end, j+1, 4), 0);
-      kit.quad(paving, corners, undefined, sheen, 0, corners.map(bounce));
+      kit.quad(paving, corners, undefined, sheen, undefined, corners.map(bounce));
     }
   }
 }

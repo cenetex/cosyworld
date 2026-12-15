@@ -1,8 +1,7 @@
+import { bark, foliage } from "../shore-materials.mjs";
 import { scatter } from "./relief.mjs";
 import { clearance, trailDistance } from "./valley.mjs";
 
-const bark = { color: "#594134", effect: 25 };
-const foliage = (color) => ({ color, effect: 26 });
 const green = ["#234d46", "#467238", "#93b64a"];
 const pink = ["#a04460", "#ec8696", "#ffd2c4"];
 const willow = ["#3b6955", "#7b9e44", "#b8c657"];

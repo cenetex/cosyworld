@@ -1,3 +1,4 @@
+import { plankWood, theban } from "../shore-materials.mjs";
 import { samples } from "./relief.mjs";
 import { grade, spans } from "./valley.mjs";
 
@@ -12,8 +13,7 @@ function crossing({ quad, box, beam: rail }, { x, z, length, north }) {
     return [x + (north ? j : i), grade(depth) + h, depth];
   };
   const half = north ? 1.82 : 1.02;
-  const plankWood = { color: "#ce905c", effect: 27 };
-  const oak = { color: "#825137", effect: 12 };
+  const oak = { ...theban.oak, color: "#825137" };
   const n = length * 4;
   for (let i = 0; i < n; i++) {
     const u = i / 4 - length / 2,
@@ -92,10 +92,10 @@ function house({ box, quad }, { x, z, size: s, cottage, town }, night, choose) {
         ["#f0b879", "#534860", "#3c4554"],
         ["#e4ddb1", "#50746f", "#2f5556"],
       ][(variant + town) % 3];
-  const plaster = { color: walls, effect: 11 };
-  const roof = { color: tile, effect: 17 };
-  const wood = { color: timber, effect: 12 };
-  const sill = { color: stone, effect: 10 };
+  const plaster = { ...theban.lime, color: walls };
+  const roof = { ...theban.roof, color: tile };
+  const wood = { ...theban.oak, color: timber };
+  const sill = { ...theban.masonry, color: stone };
   const peak = cottage ? 4.54 : 3.66 + variant * 0.36;
   const ridge = cottage ? 0 : (variant - 1) * 0.51;
   const hip = !cottage && variant === 1 ? 0.85 : 0;
@@ -192,7 +192,7 @@ function house({ box, quad }, { x, z, size: s, cottage, town }, night, choose) {
     panel(beam, 0, h, h + 0.67, 0.76, 1.77);
     panel(wood, 0, h + 0.055, h + 0.59, 0.66, 1.78);
   }
-  panel({ color: honey, effect: 24 }, 0.32, 1.025, 1.155, 0.13, 1.81);
+  panel({ ...theban.bronze, color: honey }, 0.32, 1.025, 1.155, 0.13, 1.81);
   if (!hip) {
     const ring = (j, r, w) => [ridge + r * Math.sin((j * Math.PI) / 4), 2.96 + r * Math.cos((j * Math.PI) / 4), w];
     panel(dark, ridge, 2.63, 3.29, 0.66, 1.71);

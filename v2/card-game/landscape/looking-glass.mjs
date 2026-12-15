@@ -1,6 +1,7 @@
+import { glassWater, shadow } from "../shore-materials.mjs";
 import { atticFrame } from "../black-pond/ink/looking-glass.mjs";
 
-const brass = "#be8551", glint = "#ffda8e", walnut = "#50343c", shadow = "#281f31";
+const brass = "#be8551", glint = "#ffda8e", walnut = "#50343c";
 const mint = "#95fff4", silver = "#75bfbf", tarnish = "#2b4a56";
 const { sin, cos, PI } = Math;
 
@@ -11,7 +12,7 @@ export function atticWater({ quad }, { offset }) {
   const uv = a => [sin(a), cos(a)];
   for (let i = 0; i < 80; i++) {
     const a = i * PI / 40, b = (i + 1) * PI / 40, mid = [x, y, z];
-    quad("#ffffff", [surface(a), surface(b), mid, mid], [uv(a), uv(b), [0, 0], [0, 0]], 1, 29);
+    quad(glassWater, [surface(a), surface(b), mid, mid], [uv(a), uv(b), [0, 0], [0, 0]]);
   }
 }
 
@@ -39,7 +40,7 @@ export function lookingGlass(kit, { x, y, z, night, open = false }) {
       if (open && cos(a) < -.38) continue;
       const r = j / 14, s = (j + 1) / 14;
       const points = [[a, r], [b, r], [b, s], [a, s]];
-      kit.quad("#cbefff", points.map(([t, k]) => lens(t, k)), undefined, night ? 1.46 : 1, 0,
+      kit.quad("#cbefff", points.map(([t, k]) => lens(t, k)), undefined, night ? 1.46 : 1, undefined,
         points.map(([t, k]) => tint(t, k)));
     }
     let prior = oval(a, 0, 1.82), next = oval(b, 0, 1.82);

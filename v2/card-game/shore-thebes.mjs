@@ -1,7 +1,7 @@
 import { samples } from "./landscape/relief.mjs";
 import { coastline } from "./landscape/coast.mjs";
 import { quayHeight as grade } from "./landscape/surfaces.mjs";
-import * as m from "./shore-materials.mjs";
+import { theban as m, effects } from "./shore-materials.mjs";
 import { roadHeight } from "./shore-escort.mjs";
 import { buildCadmea } from "./shore-cadmea.mjs";
 
@@ -45,9 +45,9 @@ export function buildThebes(kit, state) {
       const flip = i % 2;
       const lo = night && i > 0 ? .91 : .41;
       const hi = night && i < 0 ? .77 : .97;
-      quad("skyline", panel(18, -.01), flip ? [hi, .01, lo, .43] : [lo, .01, hi, .43], 1, 5);
+      quad("skyline", panel(18, -.01), flip ? [hi, .01, lo, .43] : [lo, .01, hi, .43], 1, effects.sky);
       quad(night ? "#011a50" : "#1861be", panel(52, 18), undefined,
-        flip ? [.56, .5, 1, 1.14] : [.5, .56, 1.14, 1], 5);
+        flip ? [.56, .5, 1, 1.14] : [.5, .56, 1.14, 1], effects.sky);
     }
     for (let i = 0; i < 11; i++) {
       const x = 8.3 + i * 1.75;
