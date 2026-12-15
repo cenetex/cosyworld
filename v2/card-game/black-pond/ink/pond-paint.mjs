@@ -479,7 +479,6 @@ export function painter(gl, sharedDepth = false) {
       if (skyFrom === skyTo || skyMix >= 1) horizonPass(skyTo, 1);
       else if (skyMix <= 0) horizonPass(skyFrom, 1);
       else if (skyFrom < 0 || skyTo < 0) {
-        // Leave sky depth clear so shore.frag can composite the native sky underneath.
         gl.depthMask(false);
         horizonPass(Math.max(skyFrom, skyTo), skyFrom < 0 ? skyMix : 1 - skyMix);
         gl.depthMask(true);
