@@ -185,7 +185,6 @@
       "seed": "The Swede, a traveller on the river.",
       "tastes": {
         "likes": "A sound canoe, a quiet mind and a companion who does not name them",
-        "sore": "Careless noise and spoken names among the willows",
         "reason": "The Swede wants his companion home safe, and his map back in hand, so that nothing notices them on the way.",
         "noise": "{actor} rang a bell beside the river camp."
       },
@@ -253,7 +252,6 @@
       "seed": "The vodník, the water-man of this reach of the Danube.",
       "tastes": {
         "likes": "A fair trade, and tobacco for what the river took",
-        "sore": "A broken bargain",
         "reason": "I keep what the river takes, and the souls of the drowned under my lidded cups. A fair trade I pay in full."
       },
       "values": {

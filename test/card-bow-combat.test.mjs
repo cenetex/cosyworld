@@ -24,7 +24,7 @@ vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
     avatars: {
       "bw-archer": {
         name: "Archer", text: "Archer.", place: "bw-yard", home: "bw-yard", seed: "Archer.",
-        portrait: "assets/bw-pack/person.webp", tastes: { likes: "quiet", sore: "noise", reason: "Quiet." },
+        portrait: "assets/bw-pack/person.webp", tastes: { likes: "quiet", reason: "Quiet." },
       },
     },
     items: {

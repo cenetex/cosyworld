@@ -693,13 +693,12 @@ export function packProblems(
       `avatar ${id} anchored needs true, or one until or while list`,
     );
     check(
-      keysOk(a.tastes, ["likes", "sore", "reason", "noise", "tags"]) && (a.tastes?.tags === undefined || tagListOk(a.tastes.tags, 3)) &&
+      keysOk(a.tastes, ["likes", "reason", "noise", "tags"]) && (a.tastes?.tags === undefined || tagListOk(a.tastes.tags, 3)) &&
         textOk(a.tastes?.likes, 120) &&
-        textOk(a.tastes?.sore, 120) &&
         proseOk(a.tastes?.reason, 240) &&
         (a.tastes?.noise === undefined ||
           templateOk(a.tastes.noise, 240, ["actor"])),
-      `avatar ${id} tastes need likes and sore`,
+      `avatar ${id} tastes need likes`,
     );
     check(
       a.want === undefined || a.wants === undefined,

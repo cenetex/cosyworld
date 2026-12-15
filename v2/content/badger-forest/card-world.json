@@ -52,7 +52,6 @@
       "seed": "Grumpy Badger, a badger of the clearing.",
       "tastes": {
         "likes": "Warm moss and an uninterrupted nap",
-        "sore": "Being woken and unnecessary noise",
         "reason": "Badger considers this patch of moss his own.",
         "noise": "{actor} rang a bell beside his warm patch of moss."
       },

@@ -100,7 +100,6 @@ export const humanHomePack = {
         portrait: a.image,
         tastes: {
           likes: a.pleasure,
-          sore: "Someone deciding for them",
           reason: a.pleasure,
         },
         values: { [a.item.id]: 8 },
@@ -116,7 +115,7 @@ export const humanHomePack = {
         seed: a.seed,
         ...(a.expression && { expression: a.expression }),
         portrait: a.image,
-        tastes: { likes: a.pleasure, sore: "Someone deciding for them", reason: a.pleasure },
+        tastes: { likes: a.pleasure, reason: a.pleasure },
       },
     ]),
   ]),

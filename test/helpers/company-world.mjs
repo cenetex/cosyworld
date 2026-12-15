@@ -5,7 +5,7 @@ const person = (name, place, extra = {}) => ({
   home: place,
   seed: `${name}, an invented resident.`,
   portrait: "assets/PACK/p.png",
-  tastes: { likes: "quiet", sore: "noise", reason: `${name} likes quiet.` },
+  tastes: { likes: "quiet", reason: `${name} likes quiet.` },
   ...extra,
 });
 const spot = (name, exits = [], extra = {}) => ({

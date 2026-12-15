@@ -35,7 +35,6 @@ describe("the Greek pack’s card and choice text", () => {
     for (const [id, avatar] of Object.entries(greek.avatars)) {
       expect(avatar.seed, id).toBeTruthy();
       expect(avatar.tastes.likes, id).toBeTruthy();
-      expect(avatar.tastes.sore, id).toBeTruthy();
       expect(avatar.tastes.reason, id).toBeUndefined();
     }
   });

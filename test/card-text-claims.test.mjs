@@ -24,7 +24,7 @@ vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
     home: place,
     seed: `${name}.`,
     portrait: "assets/claim-pack/a.png",
-    tastes: { likes: "quiet", sore: "noise", reason: "Quiet." },
+    tastes: { likes: "quiet", reason: "Quiet." },
     ...extra,
   });
   const claimPack = {

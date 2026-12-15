@@ -36,7 +36,7 @@ vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
         home: "stale-hall",
         seed: "Keeper.",
         portrait: "assets/stale-pack/a.png",
-        tastes: { likes: "quiet", sore: "noise", reason: "Quiet." },
+        tastes: { likes: "quiet", reason: "Quiet." },
       },
     },
     items: {

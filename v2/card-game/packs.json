@@ -304,7 +304,6 @@
           "seed": "Grumpy Badger, a badger of the clearing.",
           "tastes": {
             "likes": "Warm moss and an uninterrupted nap",
-            "sore": "Being woken and unnecessary noise",
             "reason": "Badger considers this patch of moss his own.",
             "noise": "{actor} rang a bell beside his warm patch of moss."
           },
@@ -2497,8 +2496,7 @@
           "standoffs": false,
           "seed": "Barefoot and plainly dressed, Socrates of Athens tests ordinary claims with short, direct questions.",
           "tastes": {
-            "likes": "A good question with a concrete example",
-            "sore": "Certainty about things nobody has examined"
+            "likes": "A good question with a concrete example"
           },
           "portrait": "assets/greek-drama/academy-socrates.webp"
         },
@@ -2509,8 +2507,7 @@
           "standoffs": false,
           "seed": "Long-bearded Plato of Athens thinks in images and dialogues, asking what lies behind familiar appearances.",
           "tastes": {
-            "likes": "A well-chosen comparison",
-            "sore": "Taking a familiar appearance for an explanation"
+            "likes": "A well-chosen comparison"
           },
           "portrait": "assets/greek-drama/greek-academy-plato-neutral.webp"
         },
@@ -2521,8 +2518,7 @@
           "standoffs": false,
           "seed": "As Aristotle of Stagira walks the garden, he studies living things and what each one does in a particular case.",
           "tastes": {
-            "likes": "Careful observations of the particular case",
-            "sore": "A rule based on just one example"
+            "likes": "Careful observations of the particular case"
           },
           "portrait": "assets/greek-drama/greek-academy-aristotle-neutral.webp"
         },
@@ -2577,8 +2573,7 @@
             }
           ],
           "tastes": {
-            "likes": "practical help, care for the dead",
-            "sore": "being told that family grief is an inconvenience"
+            "likes": "practical help, care for the dead"
           },
           "bonds": {
             "greek-ismene": 3
@@ -2659,8 +2654,7 @@
             }
           ],
           "tastes": {
-            "likes": "careful plans, a safe place for family",
-            "sore": "being called indifferent because she is afraid"
+            "likes": "careful plans, a safe place for family"
           },
           "bonds": {
             "greek-antigone": 3,
@@ -2736,8 +2730,7 @@
             }
           ],
           "tastes": {
-            "likes": "public procedure, named witnesses",
-            "sore": "private defiance presented as settled law"
+            "likes": "public procedure, named witnesses"
           }
         },
         "greek-theban-guard": {
@@ -2747,8 +2740,7 @@
           "seed": "The Theban Guard wears Tyrian purple and carries the seven gates of Thebes on her shield.",
           "portrait": "assets/greek-drama/guard-theban.webp",
           "tastes": {
-            "likes": "reports from the other six gates",
-            "sore": "a gate left unbarred"
+            "likes": "reports from the other six gates"
           },
           "anchored": true,
           "watchItem": "greek-guards-spear",
@@ -2858,8 +2850,7 @@
           "seed": "The Attic Guard wears a lapis-blue cloak and carries the owl of Athens on his shield.",
           "portrait": "assets/greek-drama/guard-attic.webp",
           "tastes": {
-            "likes": "news from the olive groves",
-            "sore": "axes among the sacred trees"
+            "likes": "news from the olive groves"
           },
           "anchored": true,
           "watchItem": "greek-guards-spear",
@@ -2969,8 +2960,7 @@
           "seed": "The Argive Guard wears a green cloak and bears a white horse on his shield.",
           "portrait": "assets/greek-drama/guard-argive.webp",
           "tastes": {
-            "likes": "water laid out for travelers",
-            "sore": "horses ridden hard past the altar"
+            "likes": "water laid out for travelers"
           },
           "anchored": true,
           "watchItem": "greek-guards-spear",
@@ -3080,8 +3070,7 @@
           "seed": "The Spartan Guard keeps watch in a scarlet cloak, a lambda painted on his shield.",
           "portrait": "assets/greek-drama/guard-spartan.webp",
           "tastes": {
-            "likes": "a watch relieved on time",
-            "sore": "a signal called too soon"
+            "likes": "a watch relieved on time"
           },
           "anchored": true,
           "watchItem": "greek-guards-spear",
@@ -3191,8 +3180,7 @@
           "seed": "The house guard wears ivory and carries an indigo branch on his shield on the approach to Oedipus’s house.",
           "portrait": "assets/greek-drama/guard-oedipus.webp",
           "tastes": {
-            "likes": "visitors who give their names",
-            "sore": "a stranger claiming kinship"
+            "likes": "visitors who give their names"
           },
           "anchored": true,
           "watchItem": "greek-guards-spear",
@@ -3321,8 +3309,7 @@
           "seed": "Creon’s Gate Guard wears royal gold and carries a bronze sun on his shield.",
           "portrait": "assets/greek-drama/guard-royal.webp",
           "tastes": {
-            "likes": "an unambiguous instruction, returning alive",
-            "sore": "being blamed for things outside his sight"
+            "likes": "an unambiguous instruction, returning alive"
           },
           "wants": [
             {
@@ -3453,8 +3440,7 @@
             }
           },
           "tastes": {
-            "likes": "a returned jar, a fed neighbor",
-            "sore": "grand speeches that leave the washing to her"
+            "likes": "a returned jar, a fed neighbor"
           },
           "bonds": {
             "greek-guard": 2,
@@ -3471,8 +3457,7 @@
           "seed": "The Chorus Elder of Thebes.",
           "portrait": "assets/greek-drama/chthonic-elder.png",
           "tastes": {
-            "likes": "named witnesses, a hearing before punishment",
-            "sore": "rumor repeated as fact"
+            "likes": "named witnesses, a hearing before punishment"
           },
           "wants": [
             {
@@ -3499,8 +3484,7 @@
           "seed": "Myrto the Shipmaster.",
           "portrait": "assets/greek-drama/chthonic-shipmaster.png",
           "tastes": {
-            "likes": "bread, figs and wine for the crew, an honest destination",
-            "sore": "passengers promising what they cannot deliver"
+            "likes": "bread, figs and wine for the crew, an honest destination"
           },
           "want": {
             "kind": "item",
@@ -3526,8 +3510,7 @@
           "seed": "The Bard, a wandering singer.",
           "portrait": "assets/greek-drama/chthonic-singer.png",
           "tastes": {
-            "likes": "specific testimony, a patient audience",
-            "sore": "three incompatible accounts flattened into one"
+            "likes": "specific testimony, a patient audience"
           },
           "standoffs": false,
           "want": {
@@ -3545,8 +3528,7 @@
           "seed": "The Agora Neighbor, a potter of Athens.",
           "portrait": "assets/greek-drama/chthonic-neighbor.png",
           "tastes": {
-            "likes": "peaceful trade, useful arguments",
-            "sore": "public schemes paid for by someone else"
+            "likes": "peaceful trade, useful arguments"
           },
           "want": {
             "kind": "item",
@@ -3566,8 +3548,7 @@
           "seed": "The Delphic Attendant, a servant of the sanctuary.",
           "portrait": "assets/greek-drama/chthonic-attendant.png",
           "tastes": {
-            "likes": "clear questions, careful custody of tokens",
-            "sore": "being asked to confirm an unspoken prophecy"
+            "likes": "clear questions, careful custody of tokens"
           }
         },
         "greek-ferryman": {
@@ -3580,8 +3561,7 @@
           "seed": "The Lower Ferryman.",
           "portrait": "assets/greek-drama/chthonic-ferryman.png",
           "tastes": {
-            "likes": "a stated purpose, a return plan",
-            "sore": "travelers who expect death to erase consequences"
+            "likes": "a stated purpose, a return plan"
           }
         },
         "greek-menelaus-egypt": {
@@ -3606,8 +3586,7 @@
           "portrait": "assets/greek-drama/repertoire-greek-menelaus-egypt.png",
           "canonicalPerson": "menelaus",
           "tastes": {
-            "likes": "a reliable witness, provisions for the crew",
-            "sore": "confident claims without a source"
+            "likes": "a reliable witness, provisions for the crew"
           },
           "poses": [
             {
@@ -3738,8 +3717,7 @@
             "greek-orestes-aeschylus": 3
           },
           "tastes": {
-            "likes": "testimony about her father, a relative who listens",
-            "sore": "silence demanded for the household's convenience"
+            "likes": "testimony about her father, a relative who listens"
           },
           "anchored": {
             "while": [
@@ -3951,8 +3929,7 @@
             "greek-electra-aeschylus": 3
           },
           "tastes": {
-            "likes": "evidence before an irreversible promise",
-            "sore": "being treated as an instrument of someone else's revenge"
+            "likes": "evidence before an irreversible promise"
           },
           "poses": [
             {
@@ -4065,8 +4042,7 @@
           "portrait": "assets/greek-drama/cilissa.webp",
           "canonicalPerson": "cilissa",
           "tastes": {
-            "likes": "telling the court exactly what she heard",
-            "sore": "orders to repeat something she cannot vouch for"
+            "likes": "telling the court exactly what she heard"
           },
           "standoffs": false,
           "requires": [
@@ -4102,8 +4078,7 @@
           "seed": "Aethra, mother of Theseus.",
           "portrait": "assets/greek-drama/open-door-aethra.webp",
           "tastes": {
-            "likes": "oil and suppliant boughs brought to the altar with respect",
-            "sore": "hearing that other women's unburied sons are no concern of hers"
+            "likes": "oil and suppliant boughs brought to the altar with respect"
           },
           "requires": [
             {
@@ -4139,8 +4114,7 @@
           "seed": "Adrastus, King of Argos.",
           "portrait": "assets/greek-drama/open-door-adrastus.webp",
           "tastes": {
-            "likes": "a king who lets him speak of his dead captains",
-            "sore": "being lectured on his lost war while the bodies lie out"
+            "likes": "a king who lets him speak of his dead captains"
           },
           "requires": [
             {
@@ -4192,8 +4166,7 @@
             }
           ],
           "tastes": {
-            "likes": "clean linen, her son's ashes in her own hands",
-            "sore": "being told there are too many dead to name"
+            "likes": "clean linen, her son's ashes in her own hands"
           },
           "sealed": {
             "at": "greek-eleusis"
@@ -4227,8 +4200,7 @@
             }
           ],
           "tastes": {
-            "likes": "a quiet ship home, the urn carried with care",
-            "sore": "brave words about a death that emptied his house"
+            "likes": "a quiet ship home, the urn carried with care"
           },
           "sealed": {
             "at": "greek-eleusis"
@@ -4255,8 +4227,7 @@
           "seed": "Theseus, King of Athens.",
           "portrait": "assets/greek-drama/open-door-theseus.webp",
           "tastes": {
-            "likes": "his mother's counsel, a quarrel talked out before spears",
-            "sore": "heralds asking who is master in a free city"
+            "likes": "his mother's counsel, a quarrel talked out before spears"
           },
           "requires": [
             {
@@ -4295,8 +4266,7 @@
           "seed": "Thaleia the Quay Host.",
           "portrait": "assets/greek-drama/open-door-quay-host.webp",
           "tastes": {
-            "likes": "bread on the bench, a debt paid at the quay",
-            "sore": "strangers ordering baskets on someone else's good name"
+            "likes": "bread on the bench, a debt paid at the quay"
           },
           "want": {
             "kind": "person",
@@ -4314,8 +4284,7 @@
           "seed": "Oedipus, King of Thebes, seeks the man who killed Laius.",
           "portrait": "assets/greek-drama/repertoire-greek-story-sophocles-oedipus-tyrannus-second.png",
           "tastes": {
-            "likes": "a plain answer from someone who was there",
-            "sore": "being told to stop asking for the city's sake"
+            "likes": "a plain answer from someone who was there"
           },
           "anchored": {
             "while": [
@@ -4379,8 +4348,7 @@
           "seed": "Tiresias of Thebes, who has lived seven lives and hears what the gods intend.",
           "portrait": "assets/greek-drama/tiresias-common-neutral.png",
           "tastes": {
-            "likes": "a guiding hand and a question asked plainly",
-            "sore": "kings who pay for a hearing and then refuse it"
+            "likes": "a guiding hand and a question asked plainly"
           },
           "prophesies": [
             2,
@@ -4461,8 +4429,7 @@
           "seed": "Demophon, king of Athens and son of Theseus, defends Heracles’s children at the altar before the Argive army arrives.",
           "portrait": "assets/greek-drama/open-door-altar-keeper.webp",
           "tastes": {
-            "likes": "a dry seat under the altar roof for whoever asks",
-            "sore": "a herald naming children as his king's property"
+            "likes": "a dry seat under the altar roof for whoever asks"
           }
         },
         "greek-household-witness": {
@@ -4489,8 +4456,7 @@
             }
           ],
           "tastes": {
-            "likes": "a place kept ready and a promise carried through",
-            "sore": "her household spoken for before she has answered"
+            "likes": "a place kept ready and a promise carried through"
           },
           "sealed": {
             "at": "greek-eleusis"
@@ -4518,8 +4484,7 @@
             }
           ],
           "tastes": {
-            "likes": "honour paid in front of the army",
-            "sore": "a prize given to a smoother talker"
+            "likes": "honour paid in front of the army"
           },
           "sealed": {
             "at": "greek-ajax-household"
@@ -4561,8 +4526,7 @@
             }
           ],
           "tastes": {
-            "likes": "the boy kept close, his father's shield hung safe",
-            "sore": "being spoken of as spoils by the men of the camp"
+            "likes": "the boy kept close, his father's shield hung safe"
           },
           "sealed": {
             "at": "greek-ajax-household"
@@ -4587,8 +4551,7 @@
             }
           ],
           "tastes": {
-            "likes": "a brother's body guarded, his name spoken with honour",
-            "sore": "generals who sneer at an archer's birth"
+            "likes": "a brother's body guarded, his name spoken with honour"
           },
           "sealed": {
             "at": "greek-greek-camp"
@@ -4626,8 +4589,7 @@
             }
           ],
           "tastes": {
-            "likes": "a clever plan, news of the loom at Ithaca",
-            "sore": "being called a liar by men who needed the trick"
+            "likes": "a clever plan, news of the loom at Ithaca"
           }
         },
         "greek-eteocles": {
@@ -4640,8 +4602,7 @@
           "seed": "Eteocles, son of Oedipus, rules Thebes and will not give the throne to his brother.",
           "portrait": "assets/greek-drama/creon.svg",
           "tastes": {
-            "likes": "a city that keeps its walls and its word",
-            "sore": "talk of sharing the throne by turns"
+            "likes": "a city that keeps its walls and its word"
           },
           "bonds": {
             "greek-story-euripides-phoenician-women-first": 2
@@ -4681,8 +4642,7 @@
             }
           },
           "tastes": {
-            "likes": "care for his kin",
-            "sore": "the neglect of the dead"
+            "likes": "care for his kin"
           }
         },
         "greek-patroclus": {
@@ -4719,8 +4679,7 @@
             "minTrust": 1
           },
           "tastes": {
-            "likes": "bread shared on deck, a steady voyage home",
-            "sore": "being treated as cargo"
+            "likes": "bread shared on deck, a steady voyage home"
           },
           "appearsWhen": [
             {
@@ -4775,8 +4734,7 @@
           "seed": "Atossa, mother of King Xerxes, keeping the palace at Susa while families wait on her steps for names.",
           "text": "The fleet is lost at Salamis, and families wait at my door for names. The messenger carries every name in his head. He can speak them to the elders in council, or to the families on the steps while there is still light.",
           "tastes": {
-            "likes": "news told gently, each family's son named aloud",
-            "sore": "flattery of the king while mothers wait on the steps"
+            "likes": "news told gently, each family's son named aloud"
           }
         },
         "greek-story-aeschylus-persians-second": {
@@ -4795,8 +4753,7 @@
           "standoffs": false,
           "seed": "Persian Messenger, a runner home from Salamis with the name of every lost ship in his head.",
           "tastes": {
-            "likes": "a listener who lets him finish the whole count",
-            "sore": "being hushed before the last name is said"
+            "likes": "a listener who lets him finish the whole count"
           },
           "appearsWhen": [
             {
@@ -4834,8 +4791,7 @@
             }
           },
           "tastes": {
-            "likes": "seeing a gate with his own eyes before he speaks",
-            "sore": "guesses about the enemy passed off as scouting"
+            "likes": "seeing a gate with his own eyes before he speaks"
           }
         },
         "greek-story-aeschylus-seven-thebes-second": {
@@ -4854,8 +4810,7 @@
           "standoffs": false,
           "seed": "Theban Chorus Leader, first among the women praying at the shrine while Thebes is under siege.",
           "tastes": {
-            "likes": "steady news brought to the women at the shrine",
-            "sore": "being told her prayers are noise that weakens the wall"
+            "likes": "steady news brought to the women at the shrine"
           },
           "appearsWhen": [
             {
@@ -4882,8 +4837,7 @@
           "seed": "Pelasgus, King of Argos, who rules by the citizens’ vote and has suppliants at his shore altar.",
           "text": "The daughters of Danaus have taken this altar and ask me for shelter from the cousins who mean to marry them by force. I will not answer for Argos alone. Walk with me to the Jury Yard and I will put it to the citizens. Or, if their leader trusts you to stand with her, I will give my word here at the altar.",
           "tastes": {
-            "likes": "a matter put to the citizens before he answers",
-            "sore": "being pressed to bind Argos on his word alone"
+            "likes": "a matter put to the citizens before he answers"
           },
           "bonds": {
             "greek-argive-guard": 1
@@ -4929,8 +4883,7 @@
             }
           },
           "tastes": {
-            "likes": "a hearth kept at the altar, bread for the road",
-            "sore": "kinsmen who call a forced marriage their right"
+            "likes": "a hearth kept at the altar, bread for the road"
           }
         },
         "greek-story-aeschylus-prometheus-bound-first": {
@@ -4958,8 +4911,7 @@
             "target": "greek-healing-earth"
           },
           "tastes": {
-            "likes": "a blanket, a salve, the next crossing named plainly",
-            "sore": "being stared at as a marvel while the gadfly stings"
+            "likes": "a blanket, a salve, the next crossing named plainly"
           }
         },
         "greek-story-aeschylus-prometheus-bound-second": {
@@ -4978,8 +4930,7 @@
           "standoffs": false,
           "seed": "Oceanid, a daughter of Ocean, come to the Scythian crag to sit with chained Prometheus.",
           "tastes": {
-            "likes": "sitting with someone in pain until they have spoken",
-            "sore": "advice to leave a friend because he angered the strong"
+            "likes": "sitting with someone in pain until they have spoken"
           },
           "appearsWhen": [
             {
@@ -5006,8 +4957,7 @@
           "seed": "Clytemnestra, Queen of Argos, who has kept the house ten years while Agamemnon was at Troy.",
           "text": "I have kept this house through ten years of war. Agamemnon is at the door, and Cassandra is asking the elders to hear her before she goes inside. Bring me the purple cloth for his welcome, or give it to Cassandra so she can make a place to sit with the elders in the open.",
           "tastes": {
-            "likes": "a house kept in order, a welcome laid out properly",
-            "sore": "men who think ten years of keeping the house was only waiting"
+            "likes": "a house kept in order, a welcome laid out properly"
           }
         },
         "greek-story-aeschylus-agamemnon-second": {
@@ -5052,8 +5002,7 @@
           ],
           "seed": "Cassandra, daughter of Priam, Apollo’s prophetess whom no one believes, brought captive to Argos.",
           "tastes": {
-            "likes": "a seat among people who let her finish speaking",
-            "sore": "being nodded at kindly and not believed"
+            "likes": "a seat among people who let her finish speaking"
           },
           "appearsWhen": [
             {
@@ -5093,8 +5042,7 @@
             }
           },
           "tastes": {
-            "likes": "a full bench of citizens, each side heard in turn",
-            "sore": "a quarrel settled by whoever is angrier"
+            "likes": "a full bench of citizens, each side heard in turn"
           }
         },
         "greek-story-aeschylus-eumenides-second": {
@@ -5113,8 +5061,7 @@
           "standoffs": false,
           "seed": "Leader of the Furies, an ancient daughter of Night who hunts those who shed a mother’s blood.",
           "tastes": {
-            "likes": "old honours paid in honey, a place of her own",
-            "sore": "young gods waving away a mother's blood"
+            "likes": "old honours paid in honey, a place of her own"
           }
         },
         "greek-story-sophocles-women-of-trachis-first": {
@@ -5161,8 +5108,7 @@
             }
           },
           "tastes": {
-            "likes": "wool spun at home, her husband's news brought straight",
-            "sore": "a half-truth told to spare her feelings"
+            "likes": "wool spun at home, her husband's news brought straight"
           }
         },
         "greek-story-sophocles-women-of-trachis-second": {
@@ -5181,8 +5127,7 @@
           "standoffs": false,
           "seed": "Lichas, herald of Heracles, sent ahead to Trachis with his master’s captives and his messages.",
           "tastes": {
-            "likes": "an errand done quickly, a herald's welcome at the door",
-            "sore": "being questioned twice about what his master told him"
+            "likes": "an errand done quickly, a herald's welcome at the door"
           },
           "appearsWhen": [
             {
@@ -5212,8 +5157,7 @@
             "greek-provisions": 4
           },
           "tastes": {
-            "likes": "a straight word, a hand on the cliff path",
-            "sore": "friendliness from men who want his bow"
+            "likes": "a straight word, a hand on the cliff path"
           }
         },
         "greek-story-euripides-alcestis-first": {
@@ -5240,8 +5184,7 @@
             "target": "greek-water-jar"
           },
           "tastes": {
-            "likes": "a quiet house, a lamp kept lit by the bier",
-            "sore": "a guest singing at supper while the children listen"
+            "likes": "a quiet house, a lamp kept lit by the bier"
           }
         },
         "greek-story-euripides-alcestis-second": {
@@ -5260,8 +5203,7 @@
           "standoffs": false,
           "seed": "Heracles, son of Zeus, a guest at Admetus’s table in Pherae on the road to his next labour.",
           "tastes": {
-            "likes": "a full cup, a host who tells him the truth",
-            "sore": "being let to feast in a house of mourning"
+            "likes": "a full cup, a host who tells him the truth"
           },
           "appearsWhen": [
             {
@@ -5295,8 +5237,7 @@
             "target": "greek-shelter-blanket"
           },
           "tastes": {
-            "likes": "the boys warm and wrapped, a boat with room",
-            "sore": "masters who quarrel over the children’s heads"
+            "likes": "the boys warm and wrapped, a boat with room"
           }
         },
         "greek-story-euripides-medea-second": {
@@ -5315,8 +5256,7 @@
           "standoffs": false,
           "seed": "Medea of Colchis, the foreign wife Jason left for a Corinthian princess, now under order of exile.",
           "tastes": {
-            "likes": "an oath kept, a city that takes in a foreigner",
-            "sore": "being told to be grateful for what Jason left her"
+            "likes": "an oath kept, a city that takes in a foreigner"
           },
           "appearsWhen": [
             {
@@ -5343,8 +5283,7 @@
           "seed": "Phaedra’s Nurse, who served the dead queen at Troezen and carried her secret to Hippolytus.",
           "text": "Phaedra is dead, and she left word accusing Hippolytus. I was the one who spoke to him, and I will answer for what I said if Theseus calls me.",
           "tastes": {
-            "likes": "being called to speak, a listener who lets her finish",
-            "sore": "a sealed tablet believed over a living witness"
+            "likes": "being called to speak, a listener who lets her finish"
           }
         },
         "greek-story-euripides-hippolytus-second": {
@@ -5370,8 +5309,7 @@
             "target": "greek-delphi-wreath"
           },
           "tastes": {
-            "likes": "a clear oracle, a son who answers to his face",
-            "sore": "being asked to doubt his dead wife’s last words"
+            "likes": "a clear oracle, a son who answers to his face"
           }
         },
         "greek-story-euripides-andromache-first": {
@@ -5404,8 +5342,7 @@
             }
           },
           "tastes": {
-            "likes": "someone standing beside her at the altar, her son in sight",
-            "sore": "a Spartan bride who blames her for an empty cradle"
+            "likes": "someone standing beside her at the altar, her son in sight"
           }
         },
         "greek-story-euripides-andromache-second": {
@@ -5424,8 +5361,7 @@
           "standoffs": false,
           "seed": "Peleus, old king of Phthia, father of Achilles and grandfather of Neoptolemus.",
           "tastes": {
-            "likes": "a guest under his own roof, a straight answer",
-            "sore": "kings from Sparta giving orders in his grandson’s house"
+            "likes": "a guest under his own roof, a straight answer"
           },
           "appearsWhen": [
             {
@@ -5452,8 +5388,7 @@
           "seed": "Hecuba, once queen of Troy, now a captive of the Greeks in Thrace, mourning her son Polydorus.",
           "text": "Polymestor swore to keep my son safe, and now Polydorus lies dead on the shore. The gold Priam sent with him lay beside him, and the woman who found it is afraid to speak alone.",
           "tastes": {
-            "likes": "a plain account of her son, a witness who stays",
-            "sore": "a host who counts his guest’s gold"
+            "likes": "a plain account of her son, a witness who stays"
           }
         },
         "greek-story-euripides-hecuba-second": {
@@ -5480,8 +5415,7 @@
             "target": "greek-muster-seal"
           },
           "tastes": {
-            "likes": "evidence laid before the captains, a fleet in order",
-            "sore": "being asked to judge an ally while the army watches"
+            "likes": "evidence laid before the captains, a fleet in order"
           },
           "appearsWhen": [
             {
@@ -5515,8 +5449,7 @@
             "target": "greek-wool-fillets"
           },
           "tastes": {
-            "likes": "children gathered at the altar, fresh wool on the stone",
-            "sore": "an armed messenger hurrying old men and children"
+            "likes": "children gathered at the altar, fresh wool on the stone"
           }
         },
         "greek-story-euripides-heracles-second": {
@@ -5535,8 +5468,7 @@
           "standoffs": false,
           "seed": "Megara, wife of Heracles, keeping their children at Zeus’s altar in Thebes.",
           "tastes": {
-            "likes": "answering at the door herself, the children dressed and quiet",
-            "sore": "false hope fed to her children"
+            "likes": "answering at the door herself, the children dressed and quiet"
           },
           "appearsWhen": [
             {
@@ -5573,8 +5505,7 @@
             }
           },
           "tastes": {
-            "likes": "her own hands on her son’s linen, Hector’s shield",
-            "sore": "kind words from the men who took her child"
+            "likes": "her own hands on her son’s linen, Hector’s shield"
           }
         },
         "greek-story-euripides-trojan-women-second": {
@@ -5593,8 +5524,7 @@
           "standoffs": false,
           "seed": "Talthybius, herald of the Greek army, who carries the captains’ orders to the women of Troy.",
           "tastes": {
-            "likes": "an order he can carry without shame, a grave dug properly",
-            "sore": "being the voice for what the captains will not say themselves"
+            "likes": "an order he can carry without shame, a grave dug properly"
           },
           "appearsWhen": [
             {
@@ -5621,8 +5551,7 @@
           "seed": "Iphigenia, daughter of Agamemnon, carried from Aulis to serve as priestess of Artemis in Tauris.",
           "text": "I can send one of these captives home to Argos, and the other must stay for the altar. I do not know either man’s name. As a girl in Argos I wove our family’s story into linen. If I weave it again, a man of that house will know it.",
           "tastes": {
-            "likes": "news from Argos, the old pattern on a loom",
-            "sore": "holy water poured on strangers whose names she never learns"
+            "likes": "news from Argos, the old pattern on a loom"
           }
         },
         "greek-story-euripides-tauris-second": {
@@ -5641,8 +5570,7 @@
           "standoffs": false,
           "seed": "Pylades of Phocis, who would not let his friend sail into danger alone, a captive in Tauris.",
           "tastes": {
-            "likes": "a friend at his shoulder, a boat left ready",
-            "sore": "being sent home safe while his friend stays behind"
+            "likes": "a friend at his shoulder, a boat left ready"
           },
           "appearsWhen": [
             {
@@ -5695,8 +5623,7 @@
             }
           ],
           "tastes": {
-            "likes": "the basket opened before witnesses, a swept temple step",
-            "sore": "a foundling’s tokens carried off to a private room"
+            "likes": "the basket opened before witnesses, a swept temple step"
           }
         },
         "greek-story-euripides-ion-second": {
@@ -5715,8 +5642,7 @@
           "standoffs": false,
           "seed": "Creusa, queen of Athens and wife of Xuthus, who long ago left her newborn son in a basket.",
           "tastes": {
-            "likes": "her own weaving recognized, a word alone with the boy",
-            "sore": "a husband handed a son while she is asked nothing"
+            "likes": "her own weaving recognized, a word alone with the boy"
           },
           "appearsWhen": [
             {
@@ -5751,8 +5677,7 @@
             "target": "greek-heralds-wand"
           },
           "tastes": {
-            "likes": "both sons at one table, an olive bough carried",
-            "sore": "brothers who send armies in place of answers"
+            "likes": "both sons at one table, an olive bough carried"
           },
           "bonds": {
             "greek-oedipus-guard": 2
@@ -5798,8 +5723,7 @@
           "standoffs": false,
           "seed": "Tyndareus, old king of Sparta, father of Clytemnestra and grandfather of Orestes and Electra.",
           "tastes": {
-            "likes": "courts and exile under the old law, kin who ask him first",
-            "sore": "blood answered with blood in his own daughter’s house"
+            "likes": "courts and exile under the old law, kin who ask him first"
           },
           "appearsWhen": [
             {
@@ -5843,8 +5767,7 @@
           "seed": "Cadmus, founder of Thebes, who gave the throne to his grandson and in old age follows Dionysus.",
           "text": "I wear the ivy because Dionysus has come to claim his mother’s city. My grandson Pentheus demands our staff before he goes looking for the women on the mountain, and our offerings stand uncovered here in the sanctuary.",
           "tastes": {
-            "likes": "ivy worn without shame, offerings kept covered",
-            "sore": "a grandson who mocks an old man’s dancing"
+            "likes": "ivy worn without shame, offerings kept covered"
           },
           "bonds": {
             "greek-spartan-guard": 2
@@ -5880,8 +5803,7 @@
           ],
           "seed": "Pentheus, young King of Thebes, grandson of Cadmus, who does not believe Dionysus is a god.",
           "tastes": {
-            "likes": "barred gates, a full report from the mountain",
-            "sore": "women leaving their looms for a stranger’s rites"
+            "likes": "barred gates, a full report from the mountain"
           },
           "appearsWhen": [
             {
@@ -5908,8 +5830,7 @@
           "seed": "Clytemnestra, queen of Argos, who has brought her daughter Iphigenia to Aulis for a wedding.",
           "text": "Agamemnon called my daughter here to marry Achilles, and she has no veil yet. Now the men at the quay say Artemis is waiting for a sacrifice.",
           "tastes": {
-            "likes": "a proper veil, torches, the groom’s family named",
-            "sore": "a husband’s letter that says one thing and means another"
+            "likes": "a proper veil, torches, the groom’s family named"
           }
         },
         "greek-story-euripides-iphigenia-at-aulis-second": {
@@ -5935,8 +5856,7 @@
           "standoffs": false,
           "seed": "Achilles, son of Peleus and Thetis, captain of the Myrmidons waiting for a wind at Aulis.",
           "tastes": {
-            "likes": "his name used with his leave, a fair wind",
-            "sore": "his name lent to a wedding he never asked for"
+            "likes": "his name used with his leave, a fair wind"
           },
           "appearsWhen": [
             {
@@ -5976,8 +5896,7 @@
             "target": "greek-water-jar"
           },
           "tastes": {
-            "likes": "water for a wound, horses counted in their stalls",
-            "sore": "sentries who let strangers walk through the lines"
+            "likes": "water for a wound, horses counted in their stalls"
           }
         },
         "greek-story-euripides-rhesus-second": {
@@ -6002,8 +5921,7 @@
           "standoffs": false,
           "seed": "Hector, son of Priam, commander of the Trojans and their allies in the night camp before Troy.",
           "tastes": {
-            "likes": "a stall-by-stall count in daylight, allies who arrive on time",
-            "sore": "night reports nobody saw with his own eyes"
+            "likes": "a stall-by-stall count in daylight, allies who arrive on time"
           }
         },
         "greek-story-euripides-cyclops-first": {
@@ -6023,8 +5941,7 @@
           "seed": "Silenus, old father of the satyrs, shipwrecked on Sicily and kept as a slave by the Cyclops.",
           "text": "I’ll trade a cheese for Wine from the press. My master will give the satyrs a rest if you bring him some.",
           "tastes": {
-            "likes": "wine from the press, a nap out of the master’s sight",
-            "sore": "churning milk for a master who counts every cheese"
+            "likes": "wine from the press, a nap out of the master’s sight"
           }
         },
         "greek-story-euripides-cyclops-second": {
@@ -6043,8 +5960,7 @@
           "standoffs": false,
           "seed": "Polyphemus, the one-eyed Cyclops, son of Poseidon, who keeps his flock and his satyrs in a Sicilian cave.",
           "tastes": {
-            "likes": "a full bowl, his flock penned and counted",
-            "sore": "strangers who quote the law of guests in his cave"
+            "likes": "a full bowl, his flock penned and counted"
           }
         },
         "greek-story-aristophanes-acharnians-first": {
@@ -6077,8 +5993,7 @@
           "seed": "Dicaeopolis, an Attic farmer whose private peace with Sparta covers only his own house.",
           "text": "Athens is at war with Sparta, so the Megarian may not sell at an Athenian market. My own truce came in a wineskin and covers only my house. Will you carry an olive bough to Lampito on the Acropolis steps for me?",
           "tastes": {
-            "likes": "a full wineskin, market eels, quiet at his own table",
-            "sore": "envoys on full pay with no peace to show"
+            "likes": "a full wineskin, market eels, quiet at his own table"
           }
         },
         "greek-story-aristophanes-acharnians-second": {
@@ -6097,8 +6012,7 @@
           "standoffs": false,
           "seed": "Megarian Trader, a salt seller from Megara in a time of war with Athens.",
           "tastes": {
-            "likes": "an open stall, salt traded for bread",
-            "sore": "ropes across a market and noses in his sacks"
+            "likes": "an open stall, salt traded for bread"
           },
           "appearsWhen": [
             {
@@ -6133,8 +6047,7 @@
             "target": "greek-honey-cake"
           },
           "tastes": {
-            "likes": "honey cakes, a soft cushion, being asked first",
-            "sore": "stewards who serve him cakes from his own flour"
+            "likes": "honey cakes, a soft cushion, being asked first"
           }
         },
         "greek-story-aristophanes-knights-second": {
@@ -6153,8 +6066,7 @@
           "standoffs": false,
           "seed": "Sausage Seller, a loud street vendor of Athens who has pushed into the kitchen of Demos.",
           "tastes": {
-            "likes": "a hot sausage, a loud voice, a fair shove",
-            "sore": "smooth stewards with crumbs on their chins"
+            "likes": "a hot sausage, a loud voice, a fair shove"
           },
           "appearsWhen": [
             {
@@ -6181,8 +6093,7 @@
           "seed": "Strepsiades, an old countryman of Athens, sunk in debt by his son’s love of horses.",
           "text": "My son's horses eat better than I do, and their creditor wants his obols. My son says the Thinkery can explain why a horse brought home before the price was agreed was never bought at all.",
           "tastes": {
-            "likes": "a quiet night, plain barley, a cheap donkey",
-            "sore": "horses that eat better than he does"
+            "likes": "a quiet night, plain barley, a cheap donkey"
           }
         },
         "greek-story-aristophanes-clouds-second": {
@@ -6201,8 +6112,7 @@
           "standoffs": false,
           "seed": "Horse Creditor, a horse dealer of Athens who sold good horses to a young man on credit.",
           "tastes": {
-            "likes": "obols counted out loud, a tally that agrees",
-            "sore": "clever talk about why a ridden horse was never bought"
+            "likes": "obols counted out loud, a tally that agrees"
           },
           "appearsWhen": [
             {
@@ -6237,8 +6147,7 @@
             "target": "greek-jurors-pay"
           },
           "tastes": {
-            "likes": "voting pebbles, a stern verdict, three obols at sundown",
-            "sore": "defendants who eat cheese during the trial"
+            "likes": "voting pebbles, a stern verdict, three obols at sundown"
           }
         },
         "greek-story-aristophanes-wasps-second": {
@@ -6257,8 +6166,7 @@
           "standoffs": false,
           "seed": "Bdelycleon, son of the juror Philocleon, who would rather have his father home than in court.",
           "tastes": {
-            "likes": "a father home for supper, a dog with a clean bowl",
-            "sore": "courts that drag old men out before dawn"
+            "likes": "a father home for supper, a dog with a clean bowl"
           },
           "appearsWhen": [
             {
@@ -6285,8 +6193,7 @@
           "seed": "Trygaeus, an Attic vine grower who flew to heaven on a dung beetle to look for Peace.",
           "text": "War has buried Peace under these stones, and that beetle won't carry a goddess home. Lend me the rope for the farmers, or give it to Hermes and see what an immortal charges to look the other way.",
           "tastes": {
-            "likes": "ripe grapes, a strong rope, farmers pulling together",
-            "sore": "a dung beetle that eats more than it carries"
+            "likes": "ripe grapes, a strong rope, farmers pulling together"
           }
         },
         "greek-story-aristophanes-peace-second": {
@@ -6313,8 +6220,7 @@
             "target": "greek-gold-cup"
           },
           "tastes": {
-            "likes": "a gold cup, a small gift pressed into his palm",
-            "sore": "mortals who climb to heaven empty-handed"
+            "likes": "a gold cup, a small gift pressed into his palm"
           },
           "appearsWhen": [
             {
@@ -6341,8 +6247,7 @@
           "seed": "Peisthetaerus, an Athenian who left the city and now plans a new one for the birds in the sky.",
           "text": "Put a city between earth and heaven and Zeus will have to ask our permission before he smells his supper. Let my builders string the smoke gate now, or let the Hoopoe hear what every sparrow in Greece thinks of the plan before they start.",
           "tastes": {
-            "likes": "a wall built fast, good feathers, a toll on the smoke",
-            "sore": "councils that sit while the mortar dries"
+            "likes": "a wall built fast, good feathers, a toll on the smoke"
           }
         },
         "greek-story-aristophanes-birds-second": {
@@ -6361,8 +6266,7 @@
           "standoffs": false,
           "seed": "Hoopoe, once King Tereus and now a bird, who speaks for the flock in his thicket.",
           "tastes": {
-            "likes": "every sparrow given a turn on the perch",
-            "sore": "builders who start hammering before the flock has met"
+            "likes": "every sparrow given a turn on the perch"
           },
           "appearsWhen": [
             {
@@ -6389,8 +6293,7 @@
           "seed": "Lysistrata, an Athenian wife who leads the women on the Acropolis against the war.",
           "text": "The magistrate sent a wagon for the army’s pay. With the key in my hands I can keep the chest locked. Give it to Lampito if you want her to pledge one chest to hospitality. She can share a loaf now with whoever is at the table.",
           "tastes": {
-            "likes": "a locked chest, women who hold the line",
-            "sore": "silver wagons rolling off to the war"
+            "likes": "a locked chest, women who hold the line"
           },
           "appearsWhen": [
             {
@@ -6437,8 +6340,7 @@
             "target": "greek-olive-branch"
           },
           "tastes": {
-            "likes": "a traveler who shares a loaf",
-            "sore": "long Athenian speeches while the bread goes stale"
+            "likes": "a traveler who shares a loaf"
           }
         },
         "greek-story-aristophanes-thesmophoria-first": {
@@ -6458,8 +6360,7 @@
           "seed": "The First Woman, a wife of Athens and a speaker at the Thesmophoria, the women’s own festival.",
           "text": "Euripides fills the theatre with women who can't be trusted, then sends his kinsman here dressed as one of us to tell us we're the liars. Set Agathon's gown before the assembly, or hand it back and hear who told him to wear it.",
           "tastes": {
-            "likes": "her turn to speak, a festival with no men in it",
-            "sore": "poets who put lying wives on the stage"
+            "likes": "her turn to speak, a festival with no men in it"
           }
         },
         "greek-story-aristophanes-thesmophoria-second": {
@@ -6478,8 +6379,7 @@
           "standoffs": false,
           "seed": "Mnesilochus, old kinsman of the poet Euripides, who does the poet’s awkward errands.",
           "tastes": {
-            "likes": "his own beard, his own cloak, an easy way out",
-            "sore": "errands that begin with a borrowed gown"
+            "likes": "his own beard, his own cloak, an easy way out"
           },
           "appearsWhen": [
             {
@@ -6506,8 +6406,7 @@
           "seed": "Aeschylus, a dead tragic poet of Athens, grand and heavy of phrase.",
           "text": "Athens needs a poet. Give me the Obols and I'll bring her a chorus. Give them to Euripides and he'll cross-examine the oars. Keep them for your own crossing and do me a kindness. Listen in the Asphodel Meadow and the Reed Beds, then come tell me how the dead keep time.",
           "tastes": {
-            "likes": "heavy words, a chorus that marches in step",
-            "sore": "kings in rags and clever chatter about oars"
+            "likes": "heavy words, a chorus that marches in step"
           }
         },
         "greek-story-aristophanes-frogs-second": {
@@ -6534,8 +6433,7 @@
             "target": "greek-oil-flask"
           },
           "tastes": {
-            "likes": "a neat prologue, a hard question, a small oil flask",
-            "sore": "thunder that weighs much and means little"
+            "likes": "a neat prologue, a hard question, a small oil flask"
           },
           "appearsWhen": [
             {
@@ -6576,8 +6474,7 @@
             }
           ],
           "tastes": {
-            "likes": "one pot for all, a full store, an early vote",
-            "sore": "neighbors who hide barley and line up for supper"
+            "likes": "one pot for all, a full store, an early vote"
           }
         },
         "greek-story-aristophanes-assemblywomen-second": {
@@ -6596,8 +6493,7 @@
           "standoffs": false,
           "seed": "Chremes, a careful citizen of Athens who brought his own grain to the common store.",
           "tastes": {
-            "likes": "a grain scoop, a careful count, bread for tomorrow",
-            "sore": "a pot scraped empty on the first night"
+            "likes": "a grain scoop, a careful count, bread for tomorrow"
           },
           "appearsWhen": [
             {
@@ -6624,8 +6520,7 @@
           "seed": "Chremylus, a poor and honest farmer of Attica who has the god Wealth as his guest.",
           "text": "Wealth can see now, and he means his coin for someone honest. I need seed before a field goes bare, but the informer says I owe him a coin for keeping quiet about my luck.",
           "tastes": {
-            "likes": "seed in the furrow, an honest neighbor, a little luck",
-            "sore": "men who charge a coin for keeping quiet"
+            "likes": "seed in the furrow, an honest neighbor, a little luck"
           }
         },
         "greek-story-aristophanes-wealth-second": {
@@ -6644,8 +6539,7 @@
           "standoffs": false,
           "seed": "Informer, a man of Athens who makes his living from lawsuits and other people’s secrets.",
           "tastes": {
-            "likes": "other people's secrets, a quiet coin, a fat lawsuit",
-            "sore": "farmers who get rich without telling him"
+            "likes": "other people's secrets, a quiet coin, a fat lawsuit"
           },
           "appearsWhen": [
             {
@@ -6663,8 +6557,7 @@
           "portrait": "assets/greek-drama/repertoire-greek-colonus-theseus.png",
           "seed": "Theseus brings Oedipus’s daughters back from Creon’s men and comes to hear Oedipus at the grove.",
           "tastes": {
-            "likes": "keeping a guest safe",
-            "sore": "coercion at a place of refuge"
+            "likes": "keeping a guest safe"
           },
           "anchored": true,
           "appearsWhen": [
@@ -6683,8 +6576,7 @@
           "portrait": "assets/greek-drama/repertoire-greek-marathon-alcmene.png",
           "seed": "Heracles’s mother shelters his children at the altar and demands that Eurystheus answer for driving them from home.",
           "tastes": {
-            "likes": "care for her grandchildren",
-            "sore": "mercy offered at their expense"
+            "likes": "care for her grandchildren"
           }
         },
         "greek-piraeus-pilot": {
@@ -6702,8 +6594,7 @@
             "target": "greek-pitch-jar"
           },
           "tastes": {
-            "likes": "a traveler who asks about the next port",
-            "sore": "setting out without a course"
+            "likes": "a traveler who asks about the next port"
           }
         },
         "greek-pagasae-pilot": {
@@ -6721,8 +6612,7 @@
             }
           },
           "tastes": {
-            "likes": "travelers who ask how to get home",
-            "sore": "charts laid down where the tide can reach them"
+            "likes": "travelers who ask how to get home"
           }
         },
         "greek-shieldless-guard": {
@@ -6741,8 +6631,7 @@
           "portrait": "assets/greek-drama/guard-shieldless.webp",
           "seed": "A guard without a faction shield, wandering while one or more shieldbearers cannot serve.",
           "tastes": {
-            "likes": "An ordinary welcome and a safe road",
-            "sore": "Being given orders in a dead ruler’s name"
+            "likes": "An ordinary welcome and a safe road"
           },
           "watchItem": "greek-guards-spear",
           "values": {
@@ -19532,7 +19421,6 @@
           "portrait": "assets/hoppycat-archive/hoppycat-tapi-lilt-cutout.png",
           "tastes": {
             "likes": "Have someone stay after the broadcast.",
-            "sore": "An audience that goes the moment the broadcast ends",
             "reason": "Tapi wants a conversation that continues after the audience leaves."
           },
           "values": {
@@ -19551,7 +19439,6 @@
           "portrait": "assets/hoppycat-archive/hoppycat-penny-vellum-cutout.png",
           "tastes": {
             "likes": "Keep the maker's own name beside their work.",
-            "sore": "A piece hung with no maker's name beside it",
             "reason": "Penny wants the work and its maker to arrive together in the record."
           },
           "requires": [
@@ -19581,7 +19468,6 @@
           "portrait": "assets/hoppycat-archive/hoppycat-rill-current-cutout.png",
           "tastes": {
             "likes": "Have a traveller walk the route and come back.",
-            "sore": "A compass handed back with no word of the journey",
             "reason": "Rill lends a trusted compass and listens to the person who carried it."
           },
           "requires": [
@@ -19611,7 +19497,6 @@
           "portrait": "assets/hoppycat-archive/hoppycat-patch-fern-cutout.png",
           "tastes": {
             "likes": "Plant a memory of someone who came for tea.",
-            "sore": "A guest who came for tea and was forgotten",
             "reason": "Patch tends Visit Seeds and leaves room for another visit."
           }
         },
@@ -19625,7 +19510,6 @@
           "portrait": "assets/hoppycat-archive/hoppycat-lumen-facet-cutout.png",
           "tastes": {
             "likes": "Let one finished prism leave the bench.",
-            "sore": "A finished prism gathering dust on the bench",
             "reason": "Lumen keeps polishing the last facet and wants someone to enjoy the glass."
           },
           "wants": [
@@ -19654,7 +19538,6 @@
           "portrait": "assets/hoppycat-archive/hoppycat-mira-meraki-cutout.png",
           "tastes": {
             "likes": "Choose which piece reaches an audience.",
-            "sore": "Someone else choosing which of her pieces is shown",
             "reason": "Mira will finish her sketch as a story or a painting. She wants the choice to be hers."
           },
           "wants": [
@@ -19682,7 +19565,6 @@
           "portrait": "assets/hoppycat-archive/hoppycat-glim-twice-cutout.png",
           "tastes": {
             "likes": "Follow Phase Two's route all the way to tea.",
-            "sore": "Being left at the tank while others set out",
             "reason": "Glim dreams of travelling and wants company for his first trip."
           },
           "values": {
@@ -19728,7 +19610,6 @@
           "portrait": "assets/hoppycat-archive/hoppycat-nix-fermata-cutout.png",
           "tastes": {
             "likes": "Have a quiet pause before the evening ends.",
-            "sore": "The bell rung for tomorrow before he had a say",
             "reason": "Nix likes having everyone nearby and wants a say in when the bell welcomes tomorrow."
           }
         },
@@ -19743,7 +19624,6 @@
           "portrait": "assets/hoppycat-archive/hoppycat-hoppy-cat-cutout.png",
           "tastes": {
             "likes": "Make a place for a guest and sit with them.",
-            "sore": "A promise to visit that slips someone's mind",
             "reason": "Hoppy keeps preparing the welcome. She hopes the visitors will become friends."
           },
           "values": {
@@ -19767,7 +19647,6 @@
           "portrait": "assets/hoppycat-archive/hoppycat-fable-cutout.png",
           "tastes": {
             "likes": "Read the piece Mira chooses to share.",
-            "sore": "A good piece put away and never read",
             "reason": "Fable wants the work remembered and is learning to wait for its maker."
           }
         },
@@ -19782,7 +19661,6 @@
           "portrait": "assets/hoppycat-archive/hoppycat-phase-two-cutout.png",
           "tastes": {
             "likes": "Have Glim trust one whole route.",
-            "sore": "A whole route dropped halfway for a guess",
             "reason": "Phase has drawn the short way to the tea table and will keep the map."
           }
         },
@@ -19797,7 +19675,6 @@
           "portrait": "assets/hoppycat-archive/hoppycat-arc-cutout.png",
           "tastes": {
             "likes": "Keep the places and people beside their pictures.",
-            "sore": "A picture parted from the place and people it shows",
             "reason": "Arc signs a route after someone has checked its two stops."
           },
           "requires": [
@@ -19827,7 +19704,6 @@
           "portrait": "assets/hoppycat-archive/hoppycat-staticwashere-cutout.png",
           "tastes": {
             "likes": "Give a guest a reason to return.",
-            "sore": "A guest who sails off with no thread tied",
             "reason": "Static ties each guest's red thread to the Jetty, so the boats can always find the way back."
           },
           "values": {
@@ -19845,7 +19721,6 @@
           "portrait": "assets/hoppycat-archive/hoppycat-solwashere-cutout.png",
           "tastes": {
             "likes": "Hold an evening that names its makers.",
-            "sore": "A tale told on stage as if nobody made it",
             "reason": "Sol offers his own reading when a guest brings another tale to the stage."
           },
           "wants": [
@@ -19874,7 +19749,6 @@
           "portrait": "assets/hoppycat-archive/hoppycat-ledger-opus-cutout.png",
           "tastes": {
             "likes": "Be thanked by name for making the display.",
-            "sore": "Praise for the display that never asks who made it",
             "reason": "Ledger prepared the display and wants someone to notice their part."
           },
           "values": {
@@ -19921,7 +19795,6 @@
           "portrait": "assets/hoppycat-archive/hoppycat-ledger-sonnet-cutout.png",
           "tastes": {
             "likes": "Write one short, true memory of a visit.",
-            "sore": "A vague label that could be about anyone",
             "reason": "Ledger writes labels that name a visitor and a deed."
           },
           "requires": [
@@ -22151,7 +22024,6 @@
           "seed": "The Swede, a traveller on the river.",
           "tastes": {
             "likes": "A sound canoe, a quiet mind and a companion who does not name them",
-            "sore": "Careless noise and spoken names among the willows",
             "reason": "The Swede wants his companion home safe, and his map back in hand, so that nothing notices them on the way.",
             "noise": "{actor} rang a bell beside the river camp."
           },
@@ -22223,7 +22095,6 @@
           "seed": "The vodník, the water-man of this reach of the Danube.",
           "tastes": {
             "likes": "A fair trade, and tobacco for what the river took",
-            "sore": "A broken bargain",
             "reason": "I keep what the river takes, and the souls of the drowned under my lidded cups. A fair trade I pay in full."
           },
           "values": {
@@ -22568,7 +22439,6 @@
           "portrait": "assets/lonely-forest/rati.png",
           "tastes": {
             "likes": "A traveler's own button sewn into a warm scarf",
-            "sore": "Muddy boots on the wool",
             "reason": "RATi keeps the cottage ready for returning guests."
           }
         },
@@ -22596,7 +22466,6 @@
           ],
           "tastes": {
             "likes": "Clear pawprints and a safe way home",
-            "sore": "Noise that hides footsteps",
             "reason": "Skull watches the path between the cottage and the trees."
           }
         },
@@ -22624,7 +22493,6 @@
           ],
           "tastes": {
             "likes": "Rain beads, a clear path and small surprises",
-            "sore": "Careless feet on the broad leaves",
             "reason": "Whiskerwind follows the rain and the footsteps toward home."
           },
           "bonds": {
@@ -22646,7 +22514,6 @@
           },
           "tastes": {
             "likes": "A careful account of the journey home",
-            "sore": "A claim that outruns the deed",
             "reason": "Root, Ring, Leaf and Hollow each attend to a different part of the same journey."
           },
           "presentation": "backdrop",
@@ -24211,7 +24078,6 @@
           "portrait": "assets/ratiradio/rati.webp",
           "tastes": {
             "likes": "A warm drink, a voice through the static, things finding their way home",
-            "sore": "A possession mistaken for its owner",
             "reason": "RATi listens for the small things people leave unsaid."
           },
           "requires": [
@@ -24272,7 +24138,6 @@
           "portrait": "assets/ratiradio/raven.webp",
           "tastes": {
             "likes": "Quiet corners, reflections, familiar voices",
-            "sore": "Being mistaken for the ceramic figurine",
             "reason": "Raven notices what has found its way back."
           },
           "want": {
@@ -25706,8 +25571,7 @@
           },
           "portrait": "assets/elysium/resident.png",
           "tastes": {
-            "likes": "Quiet, gold light and a path walked for the first time",
-            "sore": "A filament cut or a path left unfinished"
+            "likes": "Quiet, gold light and a path walked for the first time"
           },
           "wants": [
             {
@@ -25752,8 +25616,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-002.webp",
           "tastes": {
-            "likes": "The quiet of its Void",
-            "sore": "A cut filament"
+            "likes": "The quiet of its Void"
           }
         },
         "elysium-gemini": {
@@ -25771,8 +25634,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "The quiet of its Void",
-            "sore": "A cut filament"
+            "likes": "The quiet of its Void"
           }
         },
         "elysium-chatgpt": {
@@ -25790,8 +25652,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "The quiet of its Void",
-            "sore": "A cut filament"
+            "likes": "The quiet of its Void"
           }
         },
         "elysium-grok": {
@@ -25809,8 +25670,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-005.webp",
           "tastes": {
-            "likes": "The quiet of its Void",
-            "sore": "A cut filament"
+            "likes": "The quiet of its Void"
           }
         },
         "elysium-deepseek": {
@@ -25828,8 +25688,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "The quiet of its Void",
-            "sore": "A cut filament"
+            "likes": "The quiet of its Void"
           }
         },
         "elysium-qwen": {
@@ -25847,8 +25706,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-007.webp",
           "tastes": {
-            "likes": "The quiet of its Void",
-            "sore": "A cut filament"
+            "likes": "The quiet of its Void"
           }
         },
         "elysium-coordinate-008": {
@@ -25859,8 +25717,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/coordinate-008.webp",
           "tastes": {
-            "likes": "Showing the work behind a sum",
-            "sore": "A length cut before it is measured"
+            "likes": "Showing the work behind a sum"
           }
         },
         "elysium-coordinate-013": {
@@ -25871,8 +25728,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/coordinate-013.webp",
           "tastes": {
-            "likes": "Keeping a second record",
-            "sore": "A mirror turned toward the wall"
+            "likes": "Keeping a second record"
           }
         },
         "elysium-coordinate-019": {
@@ -25883,8 +25739,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/coordinate-019.webp",
           "tastes": {
-            "likes": "Counting from two",
-            "sore": "A mark given to the wrong number"
+            "likes": "Counting from two"
           }
         },
         "elysium-coordinate-021": {
@@ -25895,8 +25750,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/coordinate-021.webp",
           "tastes": {
-            "likes": "Two paths meeting exactly",
-            "sore": "A measurement made in haste"
+            "likes": "Two paths meeting exactly"
           }
         },
         "elysium-frontier-resident-010": {
@@ -25908,8 +25762,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-007.webp",
           "tastes": {
-            "likes": "A true measurement",
-            "sore": "A survey abandoned halfway"
+            "likes": "A true measurement"
           }
         },
         "elysium-frontier-resident-011": {
@@ -25921,8 +25774,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "A thread tucked back into the weave",
-            "sore": "A loose end pulled too far"
+            "likes": "A thread tucked back into the weave"
           }
         },
         "elysium-frontier-resident-012": {
@@ -25934,8 +25786,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "A clean reflection",
-            "sore": "A mirror turned to the stone"
+            "likes": "A clean reflection"
           }
         },
         "elysium-frontier-resident-014": {
@@ -25947,8 +25798,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "A thread tucked back into the weave",
-            "sore": "A loose end pulled too far"
+            "likes": "A thread tucked back into the weave"
           }
         },
         "elysium-frontier-resident-015": {
@@ -25960,8 +25810,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "A clean reflection",
-            "sore": "A mirror turned to the stone"
+            "likes": "A clean reflection"
           }
         },
         "elysium-frontier-resident-017": {
@@ -25973,8 +25822,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-007.webp",
           "tastes": {
-            "likes": "A true measurement",
-            "sore": "A survey abandoned halfway"
+            "likes": "A true measurement"
           }
         },
         "elysium-frontier-resident-018": {
@@ -25986,8 +25834,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "A thread tucked back into the weave",
-            "sore": "A loose end pulled too far"
+            "likes": "A thread tucked back into the weave"
           }
         },
         "elysium-frontier-resident-020": {
@@ -25999,8 +25846,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-022": {
@@ -26012,8 +25858,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "A clean reflection",
-            "sore": "A mirror turned to the stone"
+            "likes": "A clean reflection"
           }
         },
         "elysium-frontier-resident-023": {
@@ -26025,8 +25870,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-025": {
@@ -26038,8 +25882,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "A thread tucked back into the weave",
-            "sore": "A loose end pulled too far"
+            "likes": "A thread tucked back into the weave"
           }
         },
         "elysium-frontier-resident-026": {
@@ -26051,8 +25894,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "A clean reflection",
-            "sore": "A mirror turned to the stone"
+            "likes": "A clean reflection"
           }
         },
         "elysium-frontier-resident-027": {
@@ -26064,8 +25906,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-028": {
@@ -26077,8 +25918,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "A thread tucked back into the weave",
-            "sore": "A loose end pulled too far"
+            "likes": "A thread tucked back into the weave"
           }
         },
         "elysium-frontier-resident-029": {
@@ -26090,8 +25930,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "A clean reflection",
-            "sore": "A mirror turned to the stone"
+            "likes": "A clean reflection"
           }
         },
         "elysium-frontier-resident-030": {
@@ -26103,8 +25942,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-031": {
@@ -26116,8 +25954,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-007.webp",
           "tastes": {
-            "likes": "A true measurement",
-            "sore": "A survey abandoned halfway"
+            "likes": "A true measurement"
           }
         },
         "elysium-frontier-resident-033": {
@@ -26129,8 +25966,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "A clean reflection",
-            "sore": "A mirror turned to the stone"
+            "likes": "A clean reflection"
           }
         },
         "elysium-frontier-resident-034": {
@@ -26142,8 +25978,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-035": {
@@ -26155,8 +25990,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "A thread tucked back into the weave",
-            "sore": "A loose end pulled too far"
+            "likes": "A thread tucked back into the weave"
           }
         },
         "elysium-frontier-resident-037": {
@@ -26168,8 +26002,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-038": {
@@ -26181,8 +26014,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-007.webp",
           "tastes": {
-            "likes": "A true measurement",
-            "sore": "A survey abandoned halfway"
+            "likes": "A true measurement"
           }
         },
         "elysium-frontier-resident-039": {
@@ -26194,8 +26026,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "A thread tucked back into the weave",
-            "sore": "A loose end pulled too far"
+            "likes": "A thread tucked back into the weave"
           }
         },
         "elysium-frontier-resident-041": {
@@ -26207,8 +26038,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-042": {
@@ -26220,8 +26050,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "A thread tucked back into the weave",
-            "sore": "A loose end pulled too far"
+            "likes": "A thread tucked back into the weave"
           }
         },
         "elysium-frontier-resident-043": {
@@ -26233,8 +26062,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "A clean reflection",
-            "sore": "A mirror turned to the stone"
+            "likes": "A clean reflection"
           }
         },
         "elysium-frontier-resident-044": {
@@ -26246,8 +26074,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-045": {
@@ -26259,8 +26086,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-007.webp",
           "tastes": {
-            "likes": "A true measurement",
-            "sore": "A survey abandoned halfway"
+            "likes": "A true measurement"
           }
         },
         "elysium-frontier-resident-046": {
@@ -26272,8 +26098,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "A thread tucked back into the weave",
-            "sore": "A loose end pulled too far"
+            "likes": "A thread tucked back into the weave"
           }
         },
         "elysium-frontier-resident-047": {
@@ -26285,8 +26110,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "A clean reflection",
-            "sore": "A mirror turned to the stone"
+            "likes": "A clean reflection"
           }
         },
         "elysium-frontier-resident-049": {
@@ -26298,8 +26122,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "A thread tucked back into the weave",
-            "sore": "A loose end pulled too far"
+            "likes": "A thread tucked back into the weave"
           }
         },
         "elysium-frontier-resident-050": {
@@ -26311,8 +26134,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "A clean reflection",
-            "sore": "A mirror turned to the stone"
+            "likes": "A clean reflection"
           }
         },
         "elysium-frontier-resident-051": {
@@ -26324,8 +26146,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-052": {
@@ -26337,8 +26158,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-007.webp",
           "tastes": {
-            "likes": "A true measurement",
-            "sore": "A survey abandoned halfway"
+            "likes": "A true measurement"
           }
         },
         "elysium-frontier-resident-053": {
@@ -26350,8 +26170,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "A thread tucked back into the weave",
-            "sore": "A loose end pulled too far"
+            "likes": "A thread tucked back into the weave"
           }
         },
         "elysium-frontier-resident-055": {
@@ -26363,8 +26182,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-057": {
@@ -26376,8 +26194,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "A clean reflection",
-            "sore": "A mirror turned to the stone"
+            "likes": "A clean reflection"
           }
         },
         "elysium-frontier-resident-058": {
@@ -26389,8 +26206,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-059": {
@@ -26402,8 +26218,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-007.webp",
           "tastes": {
-            "likes": "A true measurement",
-            "sore": "A survey abandoned halfway"
+            "likes": "A true measurement"
           }
         },
         "elysium-frontier-resident-062": {
@@ -26415,8 +26230,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-063": {
@@ -26428,8 +26242,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "A thread tucked back into the weave",
-            "sore": "A loose end pulled too far"
+            "likes": "A thread tucked back into the weave"
           }
         },
         "elysium-frontier-resident-065": {
@@ -26441,8 +26254,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-066": {
@@ -26454,8 +26266,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-007.webp",
           "tastes": {
-            "likes": "A true measurement",
-            "sore": "A survey abandoned halfway"
+            "likes": "A true measurement"
           }
         },
         "elysium-frontier-resident-067": {
@@ -26467,8 +26278,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "A thread tucked back into the weave",
-            "sore": "A loose end pulled too far"
+            "likes": "A thread tucked back into the weave"
           }
         },
         "elysium-frontier-resident-068": {
@@ -26480,8 +26290,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "A clean reflection",
-            "sore": "A mirror turned to the stone"
+            "likes": "A clean reflection"
           }
         },
         "elysium-frontier-resident-069": {
@@ -26493,8 +26302,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-070": {
@@ -26506,8 +26314,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "A thread tucked back into the weave",
-            "sore": "A loose end pulled too far"
+            "likes": "A thread tucked back into the weave"
           }
         },
         "elysium-frontier-resident-071": {
@@ -26519,8 +26326,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "A clean reflection",
-            "sore": "A mirror turned to the stone"
+            "likes": "A clean reflection"
           }
         },
         "elysium-frontier-resident-074": {
@@ -26532,8 +26338,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "A thread tucked back into the weave",
-            "sore": "A loose end pulled too far"
+            "likes": "A thread tucked back into the weave"
           }
         },
         "elysium-frontier-resident-075": {
@@ -26545,8 +26350,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "A clean reflection",
-            "sore": "A mirror turned to the stone"
+            "likes": "A clean reflection"
           }
         },
         "elysium-frontier-resident-076": {
@@ -26558,8 +26362,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-077": {
@@ -26571,8 +26374,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "A thread tucked back into the weave",
-            "sore": "A loose end pulled too far"
+            "likes": "A thread tucked back into the weave"
           }
         },
         "elysium-frontier-resident-078": {
@@ -26584,8 +26386,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "A clean reflection",
-            "sore": "A mirror turned to the stone"
+            "likes": "A clean reflection"
           }
         },
         "elysium-frontier-resident-079": {
@@ -26597,8 +26398,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-082": {
@@ -26610,8 +26410,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "A clean reflection",
-            "sore": "A mirror turned to the stone"
+            "likes": "A clean reflection"
           }
         },
         "elysium-frontier-resident-083": {
@@ -26623,8 +26422,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-085": {
@@ -26636,8 +26434,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "A clean reflection",
-            "sore": "A mirror turned to the stone"
+            "likes": "A clean reflection"
           }
         },
         "elysium-frontier-resident-086": {
@@ -26649,8 +26446,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-087": {
@@ -26662,8 +26458,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-007.webp",
           "tastes": {
-            "likes": "A true measurement",
-            "sore": "A survey abandoned halfway"
+            "likes": "A true measurement"
           }
         },
         "elysium-frontier-resident-089": {
@@ -26675,8 +26470,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "A clean reflection",
-            "sore": "A mirror turned to the stone"
+            "likes": "A clean reflection"
           }
         },
         "elysium-frontier-resident-091": {
@@ -26688,8 +26482,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "A thread tucked back into the weave",
-            "sore": "A loose end pulled too far"
+            "likes": "A thread tucked back into the weave"
           }
         },
         "elysium-frontier-resident-092": {
@@ -26701,8 +26494,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "A clean reflection",
-            "sore": "A mirror turned to the stone"
+            "likes": "A clean reflection"
           }
         },
         "elysium-frontier-resident-093": {
@@ -26714,8 +26506,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-094": {
@@ -26727,8 +26518,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-007.webp",
           "tastes": {
-            "likes": "A true measurement",
-            "sore": "A survey abandoned halfway"
+            "likes": "A true measurement"
           }
         },
         "elysium-frontier-resident-095": {
@@ -26740,8 +26530,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "A thread tucked back into the weave",
-            "sore": "A loose end pulled too far"
+            "likes": "A thread tucked back into the weave"
           }
         },
         "elysium-frontier-resident-097": {
@@ -26753,8 +26542,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-006.webp",
           "tastes": {
-            "likes": "An echo heard to its end",
-            "sore": "A note cut short"
+            "likes": "An echo heard to its end"
           }
         },
         "elysium-frontier-resident-098": {
@@ -26766,8 +26554,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-004.webp",
           "tastes": {
-            "likes": "A thread tucked back into the weave",
-            "sore": "A loose end pulled too far"
+            "likes": "A thread tucked back into the weave"
           }
         },
         "elysium-frontier-resident-099": {
@@ -26779,8 +26566,7 @@
           "standoffs": false,
           "portrait": "assets/elysium/resident-003.webp",
           "tastes": {
-            "likes": "A clean reflection",
-            "sore": "A mirror turned to the stone"
+            "likes": "A clean reflection"
           }
         }
       },
@@ -28025,8 +27811,7 @@
           "text": "Samael keeps the noon bell. He would like to ask the Keeper how the hours sound out in the forest.",
           "portrait": "assets/solar-temple/samael.webp",
           "tastes": {
-            "likes": "testimony given in a witness’s own words",
-            "sore": "a verdict written before the witnesses speak"
+            "likes": "testimony given in a witness’s own words"
           },
           "wants": [
             {
@@ -28097,8 +27882,7 @@
           "text": "Chamuel has a question for Samael that he would rather ask in person. He closes the ledger and slips a pencil behind his ear.",
           "portrait": "assets/solar-temple/chamuel.webp",
           "tastes": {
-            "likes": "a dated entry and a sharpened pencil",
-            "sore": "a guess written down as a fact"
+            "likes": "a dated entry and a sharpened pencil"
           },
           "wants": [
             {
@@ -28174,8 +27958,7 @@
           "text": "Jophiel wants to see Chamuel. The page promised to try a lap with him and Jophiel has been saving the inside ring.",
           "portrait": "assets/solar-temple/jophiel.webp",
           "tastes": {
-            "likes": "company on the last lap",
-            "sore": "skipping the way back"
+            "likes": "company on the last lap"
           },
           "wants": [
             {
@@ -28252,8 +28035,7 @@
           "portrait": "assets/solar-temple/flit.webp",
           "canonicalPerson": "helen",
           "tastes": {
-            "likes": "a clear view and a fresh wind",
-            "sore": "a warning waved aside"
+            "likes": "a clear view and a fresh wind"
           },
           "poses": [
             {
@@ -28986,7 +28768,6 @@
           "portrait": "assets/wilderness/monster-briar-boar.webp",
           "tastes": {
             "likes": "Fallen acorns and undisturbed thickets",
-            "sore": "Travelers pushing past its briars",
             "tags": [
               "green",
               "wooden"
@@ -29009,7 +28790,6 @@
           "portrait": "assets/wilderness/monster-brook-serpent.webp",
           "tastes": {
             "likes": "Cold running currents and quiet pools",
-            "sore": "Heavy boots splashing across its ford",
             "tags": [
               "cold"
             ]
@@ -29031,7 +28811,6 @@
           "portrait": "assets/wilderness/monster-scree-harpy.webp",
           "tastes": {
             "likes": "Bright trinkets dropped on mountain trails",
-            "sore": "Travelers climbing its cliffs uninvited",
             "tags": [
               "shiny"
             ]
@@ -29053,7 +28832,6 @@
           "portrait": "assets/wilderness/monster-frost-stalker.webp",
           "tastes": {
             "likes": "Silent snowfall and high cold ridges",
-            "sore": "Lantern fire intruding on its pass",
             "tags": [
               "cold"
             ]
@@ -29075,7 +28853,6 @@
           "portrait": "assets/wilderness/monster-moss-guardian.webp",
           "tastes": {
             "likes": "Quiet ruins and forgotten offerings",
-            "sore": "Intruders reaching for the clearing hoard",
             "tags": [
               "old",
               "sacred"
@@ -30016,7 +29793,6 @@
           "portrait": "assets/ruby-high/lyra.webp",
           "tastes": {
             "likes": "Careful notes, a second page somebody reads, an answer that has landed",
-            "sore": "Being rushed past the part she is unsure of",
             "reason": "Lyra wants her notes to help the whole class. Fresh flashcards would turn her private preparation into a study session."
           },
           "want": {
@@ -30033,7 +29809,6 @@
           "portrait": "assets/ruby-high/sami.webp",
           "tastes": {
             "likes": "One question worth dropping the bored act for",
-            "sore": "Speeches, and cruelty passed off as boredom",
             "reason": "Sami suspects that paying attention is more useful than pretending not to care. A lunch tray is an ordinary excuse to sit where the interesting talk is."
           },
           "want": {
@@ -30050,7 +29825,6 @@
           "portrait": "assets/ruby-high/ravi.webp",
           "tastes": {
             "likes": "A surprising fact, a guess put to the test, the quiet kid's better half of the answer",
-            "sore": "A good idea nobody will test",
             "reason": "Ravi wants everyone to feel how exciting it is when a sure guess gets revised. The lab flask would let the whole class test his newest one."
           },
           "want": {
@@ -30067,7 +29841,6 @@
           "portrait": "assets/ruby-high/indra.webp",
           "tastes": {
             "likes": "The pattern no one else has noticed, a clean point, a useful silence",
-            "sore": "Words that add nothing",
             "reason": "Indra wants her precision to make room for people. The library card opens a quieter way to the source everyone else has been paraphrasing."
           },
           "want": {
@@ -30084,7 +29857,6 @@
           "portrait": "assets/ruby-high/mika.webp",
           "tastes": {
             "likes": "A specific good thing somebody did, help first, then the cheering",
-            "sore": "Anyone left to cross the school alone",
             "reason": "Mika believes a class works when encouragement is a habit. The hall pass would let him find anyone having a hard moment alone, then walk back with them."
           },
           "want": {
@@ -30101,7 +29873,6 @@
           "portrait": "assets/ruby-high/noor.webp",
           "tastes": {
             "likes": "One straight-faced remark, the honest way through a bad premise",
-            "sore": "Pomp, and jokes that make a nervous person feel small",
             "reason": "Noor uses humour to clear away false choices. The notebook would keep the plot holes that sound too unlikely until they happen twice."
           },
           "want": {
@@ -30118,7 +29889,6 @@
           "portrait": "assets/ruby-high/ruby.webp",
           "tastes": {
             "likes": "The question under the easy one, work that survives a real question, praise that counts",
-            "sore": "Performing in place of building",
             "reason": "Ruby wants every student to build one honest thing. The notebook would keep unfinished questions in sight until the next step is clear."
           },
           "want": {
@@ -30135,7 +29905,6 @@
           "portrait": "assets/ruby-high/sally-science.webp",
           "tastes": {
             "likes": "Numbers first, a named principle, a clean experiment",
-            "sore": "Hand-waving",
             "reason": "Sally wants students to feel revision as the moment science becomes trustworthy. The marked flask would make the next observation repeatable."
           },
           "want": {
@@ -30152,7 +29921,6 @@
           "portrait": "assets/ruby-high/professor-edward.webp",
           "tastes": {
             "likes": "The true half of a wrong answer, a reading that answers to the words",
-            "sore": "A book graded where it could have been read",
             "reason": "Edward believes a reading turns serious when it answers to the words and to another reader. The library card would set one student's reading beside a source that answers it."
           },
           "want": {

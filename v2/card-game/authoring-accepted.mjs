@@ -293,7 +293,6 @@ export async function prepareAcceptedAvatar(record, request) {
       seed: accepted.specialAbility.trim(),
       tastes: {
         likes: "using their abilities",
-        sore: "being rushed",
         reason: "prefers time to understand others",
       },
     }),

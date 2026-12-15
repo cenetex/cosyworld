@@ -17,7 +17,7 @@ vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
     home: place,
     seed: `${name}.`,
     portrait: "assets/gg-pack/person.webp",
-    tastes: { likes: "quiet", sore: "noise", reason: "Quiet." },
+    tastes: { likes: "quiet", reason: "Quiet." },
     ...extra,
   });
   const item = (name, holder) => ({
