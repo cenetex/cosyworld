@@ -558,8 +558,8 @@ export function createActionPanel({
       talkContext(world, actor, play.target, visible);
     const minor = questShown ? revealedMinor(questShown, visible)
       : context ? context.minor
-      : (play?.kind === "ask" || play?.minor && ["give", "drop"].includes(play.kind)) &&
-        [play.item, play.target, play.decision?.other].every(id => !id || visible(id))
+      : (play?.kind === "ask" || play?.kind === "trade" || play?.minor && ["give", "drop"].includes(play.kind)) &&
+        [play.item, play.receive, play.target, play.decision?.other].every(id => !id || visible(id))
         ? playMinor(world, actor, play) : null;
     if (minor && sentence) heading.before(minorTitle(minor, world.actors[actor]));
     // Who acts, then what it acts on: the chosen cards, or the place it
@@ -590,7 +590,9 @@ export function createActionPanel({
             { kind: "place", target: pack.ids[0], covered: true }
           : questShown
             ? questView(questShown)
-            : only
+            : price && !only
+              ? { kind: "arcanum", art: tarotBack(price === "locked" ? "locked" : undefined) }
+              : only
               ? actionScene(
                   {
                     actorId: actor,

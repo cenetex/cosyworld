@@ -7,8 +7,8 @@ import { pickedQuestAction } from "../v2/card-game/quest-action.mjs";
 import { questGuidance } from "../v2/card-game/quest-step.mjs";
 import { act, reload } from "./helpers/play.mjs";
 
-function pond() {
-  const s = createLandingWorld(null, 17);
+function pond(seed = 17) {
+  const s = createLandingWorld(null, seed);
   holdChoice(s, "vale", { item: null, revision: s.revision });
   return act(s, { kind: "move", target: "pond" });
 }
@@ -54,4 +54,16 @@ it("allows manual alternative payment and keeps a willing gift free", () => {
   });
   s.items.lamp.holder = "keeper";
   expect(cardActions(s, ["lamp"], visible).actions[0]).toMatchObject({ kind: "ask", item: "lamp" });
+});
+
+it("can offer a stowed payment without spending the Lamp Pip asked for", () => {
+  const known = act(pond(5), { kind: "talk", target: "moth" });
+  const here = act(known, { kind: "move", target: "station" });
+  const s = act(here, { kind: "take", item: "bell" });
+  holdChoice(s, "vale", { item: null, revision: s.revision });
+  const price = cardActions(s, ["oil"], visible);
+  expect(price.actions[0]).toMatchObject({ kind: "trade", item: "bell", receive: "oil" });
+  const end = act(s, { key: price.actions[0].key });
+  expect(end.items.lamp.holder).toBe("vale");
+  expect(end.items.oil.holder).toBe("vale");
 });
