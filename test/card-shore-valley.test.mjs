@@ -7,6 +7,7 @@ import { buildTerrain } from "../v2/card-game/shore-terrain.mjs";
 import {
   advance,
   walkMs,
+  travelMs,
   placement,
   progress,
   trailRoutes,
@@ -138,7 +139,7 @@ it("walks only connected valley trails in either direction, with matching rest c
     const route = trip.trail ?? valley;
     expect(trip.reverse).toBe(!back.reverse);
     expect(route.mark("vale", trip.leg, 0).length).toBeCloseTo(dist[i][j], 5);
-    expect(walkMs(route, trip.leg)).toBeLessThanOrEqual(3800);
+    expect(walkMs(route, trip.leg)).toBeLessThanOrEqual(travelMs);
     for (const [at, u] of [[a, +trip.reverse], [b, +!trip.reverse]]) {
       const camera = route.camera({ leg: trip.leg, u }, 390, 844, shoreFloor(844));
       const rest = valley.camera(scenes.get(at), 390, 844, shoreFloor(844));
