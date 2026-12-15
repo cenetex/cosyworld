@@ -1,7 +1,8 @@
-import { canonicalPlace, crossings, places, transports } from "./rules.mjs";
+import { canonicalPlace, crossings, places, transports, frontierLayout, voidNumber } from "./rules.mjs";
 import { trailRoutes, groupClose, projectFoot } from "./shore-route.mjs";
 import { terrace, flights, onLadder, crossingCamera } from "./landscape/terraces.mjs";
-import { bearing } from "./landscape/bearings.mjs";
+import { worldOrigin as anchor } from "./landscape/bearings.mjs";
+import { scenes } from "./shore-scenes.mjs";
 import { smoothStep } from "./landscape/surfaces.mjs";
 
 export const realmPlaces = new Set(Object.keys(places).filter((id) => canonicalPlace(id) === id));
@@ -47,9 +48,81 @@ const mark = (site) => site.region.mark("vale", site.leg, site.u);
 const zero = [0, 0, 0];
 const mix = (a, b, u) => a * (1 - u) + b * u;
 
-const order = new Map([...realmPlaces].map((id, i) => [id, i]));
+const assigned = id => id !== "forest-cottage" && scenes.get(id);
+
+export function worldOrigin(site) {
+  const local = site.region.streamed && assigned(site.id);
+  if (!local) return anchor(site);
+  const [x, y, z] = plus(mark(local), anchor(local));
+  return [x + .9, y - .65, z];
+}
+
+function standing(id) {
+  const site = assigned(id);
+  if (site) return plus(mark(site), anchor(site));
+  const [x, y, z] = anchor({ id, region: { streamed: true } });
+  const number = voidNumber(id);
+  const chamber = frontierLayout.numbers.has(number) && ![13, 19, 21].includes(number);
+  return [x - (chamber ? 1.23 : .9), y + .65, z];
+}
+
+function direction(p, q) {
+  return Math.sign(q[0] - p[0] || p[2] - q[2] || q[1] - p[1]);
+}
+
 export function routeSign(a, b) {
-  return terrace(a, b)?.sign || bearing(a, b)?.sign || Math.sign(order.get(b) - order.get(a));
+  return terrace(a, b)?.sign ?? direction(standing(a), standing(b));
+}
+
+function causeway(p, q, sign, kind) {
+  const [a, b] = sign > 0 ? [p, q] : [q, p];
+  const width = b[0] - a[0], depth = b[2] - a[2];
+  const distance = Math.hypot(width, depth);
+  const n = Math.max(24, Math.round(distance * 1.6));
+  const approach = Math.min(4.1, .29 * width);
+  const span = width - 2 * approach;
+  const bow = kind === "gangway" ? 0 : Math.min(2.5, span * .08) * Math.cos(distance * .13);
+  const ends = [a];
+  if (approach) ends.push([a[0] + approach, a[1], a[2]]);
+  for (let i = 1; i < n; i++) {
+    const t = i / n, curve = smoothStep(t);
+    ends.push([
+      a[0] + approach + span * t,
+      mix(a[1], b[1], curve),
+      mix(a[2], b[2], curve) + bow * Math.sin(Math.PI * t) ** 2,
+    ]);
+  }
+  if (approach) ends.push([b[0] - approach, b[1], b[2]]);
+  ends.push(b);
+  return {
+    form: "path", sign, width, depth: sign * depth, rise: q[1] - p[1],
+    center: (a[0] + b[0]) / 2, halfSpan: width / 2,
+    y: (a[1] + b[1]) / 2, z: (a[2] + b[2]) / 2, ends,
+    decks: ends.slice(1).map((end, i) => ({ a: ends[i], b: end, stepped: false })),
+  };
+}
+
+export function* worldTrails() {
+  for (const { from, to, kind } of realmPaths.values()) {
+    if (kind === "door" || terrace(from, to) || (assigned(from) && assigned(from).region === assigned(to)?.region)) continue;
+    const p = standing(from), q = standing(to);
+    yield { from, to, kind, points: causeway(p, q, direction(p, q), kind).ends };
+  }
+}
+
+function trailCamera(lens, point, route, u) {
+  const travel = smoothStep((point.length - 22) / 26);
+  const weight = Math.sin(Math.PI * u) ** 2;
+  const distance = Math.min(6, point.length * .046) * travel;
+  const back = route.mark("vale", 0, u - .035);
+  const next = route.mark("vale", 0, u + .035);
+  const yaw = .73 * Math.atan2(next.x - back.x, Math.abs(next.z - back.z) + .1) * travel;
+  const reach = lens[2] - point.z + 1.12 + distance;
+  lens[0] = mix(lens[0], point.x - reach * Math.sin(yaw), weight);
+  lens[1] += (.3 + distance * .6) * weight;
+  lens[2] = mix(lens[2], point.z + reach * Math.cos(yaw), weight);
+  lens[3] = mix(lens[3], yaw, weight);
+  if (u > 0 && u < 1) lens[4] = 1 - .12 * weight;
 }
 
 export function previewSign(site, target, local) {
@@ -67,31 +140,19 @@ export function joinSites(a, b, wheeled = false) {
   // Translate the departing scene into the destination frame so arrival has no camera cut.
   const start = mark(a),
     end = mark(b);
-  const link = terrace(a.id, b.id) ?? (kind === "path" ? bearing(a.id, b.id) : null);
-  if (link?.form === "path" && (!a.region.streamed || !b.region.streamed)) link.rise = end.y - start.y;
+  const origin = worldOrigin(b);
+  const shift = worldOrigin(a).map((v, i) => v - origin[i]);
+  const p = plus(start, shift), q = plus(end, zero);
+  let link = terrace(a.id, b.id);
   if (wheeled && link?.form === "ladder") link.form = "ramp";
-  const sign = link?.sign || routeSign(a.id, b.id);
+  const sign = link?.sign ?? direction(p, q);
   const door = kind === "door";
   const entering = a.id === "behind-station";
   const leaving = kind === "path" && a.id === "forest-cottage";
-  const width = link?.width ?? 13.2;
-  const shift = [end.x - start.x - sign * width, end.y - start.y, end.z - start.z];
-  if (link) {
-    shift[1] -= link.rise;
-    shift[2] -= link.depth;
-  }
   const x = [a.id, b.id].includes("boardyai-parlour") ? -10.94 : -9.35;
-  if (door) {
-    const room = entering ? end : start;
-    const scale = entering ? 1 : -1;
-    shift[0] = (room.x - x) * scale;
-    shift[1] = (room.y - 0.452) * scale;
-    shift[2] = (room.z + 12.4) * scale;
-  }
-  const p = plus(start, shift),
-    q = plus(end, zero);
   let points;
   if (link) {
+    link.depth = q[2] - p[2];
     Object.assign(link, flights(link, (p[0] + q[0]) / 2 + 0.9, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2));
     const ends = sign > 0 ? link.ends : [...link.ends].reverse();
     points = [p, ...ends, q];
@@ -99,14 +160,9 @@ export function joinSites(a, b, wheeled = false) {
     const [dx, dy, dz] = entering ? shift : zero;
     const sill = [-6.76, -7.04, -7.7, -8.8].map((z, i) => [x + dx, (i ? 0.452 : 0.322) + dy, z + dz]);
     points = [p, ...(entering ? sill : sill.reverse()), q];
-  } else if (kind === "stars" || kind === "gangway") {
-    const span = bearing(a.id, b.id)?.distance ?? 1;
-    const bow = .82 * Math.cos(span * 1.31);
-    points = Array.from({ length: 17 }, (_, i) => [
-      mix(p[0], q[0], i / 16), p[1], p[2] + bow * Math.sin(Math.PI * i / 16) ** 2,
-    ]);
   } else {
-    points = [p, q];
+    link = causeway(p, q, sign, kind);
+    points = sign > 0 ? link.ends : [...link.ends].reverse();
   }
   const paths = [{ from: a.id, to: b.id, points, follow: true }];
   const route = trailRoutes(paths);
@@ -117,21 +173,23 @@ export function joinSites(a, b, wheeled = false) {
     sign,
     link,
     shift,
+    origin,
     paths,
     mark(id, leg, u, close = 0) {
-      if (!link && !door) {
-        const point = route.mark(id, leg, u, close);
-        if (id === "keeper" && (a.region.seat || b.region.seat)) {
-          const shift = site => site.region.seat
-            ? site.region.seat(1).x - site.region.seat(0).x - (1.29 - .43 * close)
-            : 0;
-          point.x += shift(a) * smoothStep(1 - u / .3) + shift(b) * smoothStep((u - .7) / .3);
-        }
-        return point;
-      }
       if (id === "vale") {
         const point = route.mark(id, leg, u, close);
         if (link?.form === "ladder") onLadder(link, point);
+        return point;
+      }
+      if (link?.form === "path") {
+        const length = route.mark("vale", 0, 0).length;
+        const gap = Math.min(.17, 1.04 / length);
+        const lead = smoothStep(u / gap) * smoothStep((1 - u) / gap);
+        const point = route.mark("vale", leg, u - gap * .82 * lead);
+        const lane = site => site.region.seat
+          ? site.region.seat(1).x - site.region.seat(0).x : 1.13 - .44 * close;
+        point.x += (id === "keeper" ? 1 : -1) * mix(lane(a), lane(b), u) * (1 - lead);
+        point.z += .31 * lead;
         return point;
       }
       const blend = smoothStep(u / 0.20) * smoothStep((1 - u) / 0.20);
@@ -152,7 +210,8 @@ export function joinSites(a, b, wheeled = false) {
       lens[0] += point.x - mix(p[0], q[0], blend);
       lens[1] += point.y - mix(p[1], q[1], blend) + 0.23 * arc;
       lens[2] += point.z - mix(p[2], q[2], blend) + (door ? -1.28 : 0.36) * arc;
-      if (link) crossingCamera(link, lens, route, u, point);
+      if (link?.form === "path") trailCamera(lens, point, route, u);
+      else if (link) crossingCamera(link, lens, route, u, point);
       if (leaving) {
         // Watch Vale leave from inside, then follow out behind them, so the room never shows as an open box.
         const look = smoothStep(u / 0.32) * smoothStep((1 - u) / 0.3);

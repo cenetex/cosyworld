@@ -82,10 +82,12 @@ export function actorHeight(id) {
 const legs = [0, 1].map((leg) =>
   Object.fromEntries(Object.keys(heights).map((id) => [id, survey(leg, id)])),
 );
-export const travelMs = 5600;
+export const travelMs = 9000;
 export function walkMs(path, leg) {
   const length = path?.mark?.("vale", leg, 0)?.length;
-  return Number.isFinite(length) ? Math.min(travelMs, Math.max(1600, Math.round(600 + 175 * length))) : travelMs;
+  if (!Number.isFinite(length)) return travelMs;
+  if (length <= 29) return Math.min(5600, Math.max(1600, Math.round(600 + 175 * length)));
+  return Math.round(5600 + (travelMs - 5600) * (1 - Math.exp((29 - length) / 60)));
 }
 export const placement = new WeakMap();
 const residentMarks = new WeakMap();
