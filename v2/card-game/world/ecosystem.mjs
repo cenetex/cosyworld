@@ -344,7 +344,7 @@ export function itemDesireOf(s, id) {
       : packPeople[startHolder]?.place ?? forest.people[startHolder]?.place ?? itemPlace(s, id);
   const pack = packIdOfEntity(id);
   const candidates = [];
-  const seenTargets = new Set();
+  const seenTargets = new Set([`p:${itemPlace(s, id)}`, `a:${rootHolder(s, id)}`]);
 
   const addPlace = (pid, local = false) => {
     if (seenTargets.has(`p:${pid}`) || done.includes(pid)) return;

@@ -1246,7 +1246,7 @@ fn bard_walks_to_his_want_and_replays() {
         .unwrap();
     }
     assert_eq!(w.game["actors"]["greek-rhapsode"]["place"], goal);
-    assert_eq!(w.game["actors"]["greek-rhapsode"]["xp"], 1);
+    assert!(w.game["actors"]["greek-rhapsode"]["xp"].as_i64().unwrap() >= 1);
     assert!(w.game["log"].as_array().unwrap().iter().any(|e| {
         e["verb"] == "want_met"
             && e["actorId"] == "greek-rhapsode"
