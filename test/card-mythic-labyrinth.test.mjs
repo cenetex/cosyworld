@@ -5,6 +5,7 @@ import {
   mazeBlocksExit, placeDesireOf, registerBeast, registerMaze, registerTribute,
   tributeDesireForPlace, validateWorld,
 } from "../v2/card-game/rules.mjs";
+import { guardPost } from "../v2/card-game/resident-guard.mjs";
 import { plan } from "../v2/card-game/world/plan.mjs";
 import { act } from "./helpers/play.mjs";
 
@@ -78,6 +79,16 @@ describe("mythic labyrinth primitive", () => {
 
     expect(beastTargetInLair(world, "keeper")).toBe("moth");
     expect(plan(world, "keeper").action).toMatchObject({ kind: "threaten", target: "moth" });
+    const guardId = Object.keys(world.actors).find((id) => guardPost(id, world));
+    if (guardId) {
+      const lairCopy = structuredClone(world);
+      registerBeast(lairCopy, guardId, "behind-station");
+      lairCopy.actors[guardId].place = "behind-station";
+      lairCopy.actors.moth.place = "station";
+      lairCopy.actors.vale.place = "station";
+      expect(guardPost(guardId, lairCopy)).toBeNull();
+      expect(plan(lairCopy, guardId).action).toMatchObject({ kind: "wait" });
+    }
 
     const roomFacts = factsOf(world, "behind-station").join(" ");
     expect(roomFacts).toContain("tribute");

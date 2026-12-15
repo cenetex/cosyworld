@@ -25,6 +25,7 @@ import { shieldlessGuardId, unclaimedShields, wearsShield } from "../guard-shiel
 import { gateGuardIds, gateOpenBy, gatePost, kingTrusts } from "../gate-presence.mjs";
 import { openGateOnTalk } from "../resident-guard.mjs";
 import { isWithdrawn } from "./mythic-wrath.mjs";
+import { beastLairOf } from "./mythic-labyrinth.mjs";
 import {
   OFFSTAGE_STEPS,
   escortBlocksMove,
@@ -450,7 +451,7 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
   let steps = 0;
   for (const id of ordered) {
     if (steps >= stepLimit) break;
-    if (isWithdrawn(s, id)) continue;
+    if (isWithdrawn(s, id) || beastLairOf(s, id) === s.actors[id].place) continue;
     const a = s.actors[id],
       here = a.place,
       home = homeOf(id, s),

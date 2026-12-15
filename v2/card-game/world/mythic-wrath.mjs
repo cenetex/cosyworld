@@ -22,6 +22,21 @@ export function enableMythicWrath(s, watched = []) {
 export const isWithdrawn = (s, actorId) => Boolean(s?.mythic?.wrath?.withdrawn?.[actorId]);
 export const vengeanceOf = (s, actorId) => s?.mythic?.wrath?.vengeance?.[actorId] ?? null;
 export const ransomOf = (s, actorId) => s?.mythic?.wrath?.ransom?.[actorId] ?? null;
+export const inRansomTruce = (s, a, b) =>
+  Boolean(a && b && (s?.mythic?.wrath?.ransom?.[a]?.holder === b || s?.mythic?.wrath?.ransom?.[b]?.holder === a));
+
+function clearRansomStandoff(s, kinId, holderId) {
+  if (!Array.isArray(s.standoffs)) return;
+  const kept = [];
+  for (const c of s.standoffs) {
+    if (!Object.hasOwn(c.resolve || {}, kinId) || !Object.hasOwn(c.resolve || {}, holderId)) { kept.push(c); continue; }
+    for (const f of ["resolve", "guarding", "struck", "steppedBack"]) delete c[f]?.[kinId];
+    for (const map of [c.covering, c.hitBy])
+      for (const [k, v] of Object.entries(map || {})) if (k === kinId || v === kinId) delete map[k];
+    if (Object.keys(c.resolve || {}).length >= 2) kept.push(c);
+  }
+  s.standoffs = kept;
+}
 
 export function slightWarrior(s, actorId, slightedBy, prize = null) {
   if (!s?.actors?.[actorId] || !s?.actors?.[slightedBy] || actorId === slightedBy) return false;
@@ -39,6 +54,7 @@ export function openRansom(s, kinId, holderId, fallenId) {
   if (!s?.actors?.[kinId] || !s?.actors?.[holderId] || !s?.actors?.[fallenId] || kinId === holderId) return false;
   const w = enableMythicWrath(s);
   delete w.withdrawn?.[kinId];
+  clearRansomStandoff(s, kinId, holderId);
   (w.ransom ??= {})[kinId] = { holder: holderId, fallen: fallenId, turn: s.turn ?? 0 };
   s.actors[kinId].want = { kind: "person", target: holderId, since: s.turn ?? 0, refusals: 0 };
   delete s.actors[kinId].content;
