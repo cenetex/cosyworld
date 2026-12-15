@@ -310,7 +310,9 @@ function survey() {
       for (const [k, cell] of mask) merge(cliffs, k, cell.low, cell.high);
     } else {
       const targets = [clear];
-      for (const id of [from, to]) {
+      const sites = [from, to];
+      if (kind === "gangway" && (from === "greek-harbor" || from === "greek-piraeus")) sites.push("pond");
+      for (const id of sites) {
         const k = districtKey(routeSite(id));
         if (!districts.has(k)) districts.set(k, new Map());
         targets.push(districts.get(k));
