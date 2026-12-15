@@ -1,7 +1,7 @@
 import { byCliff } from "../../landscape/attica.mjs";
 import { samples } from "../../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
-import { aegeanLandmarks } from "./aegean-landmarks.mjs";
+import { aegeanLandmarks, parapet, townWindow } from "./aegean-landmarks.mjs";
 import { academyWorld } from "./academy-world.mjs";
 
 const marble = ["#e1ae88", "#edc391", "#e9bd9a", "#db9d75", "#edbb8b"];
@@ -175,8 +175,23 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
         z = -15 + roll() * 7;
       const h = 0.95 + roll() * 0.82 + Math.sin(x * 0.54) * 0.67 - (z + 8) * 0.14;
       block(x, 0, z, 1.14, h, 1.02, marble[i % 5], gold, "#985960");
-      block(x, h, z, 1.23, 0.16, 1.1, clay[i % 4]);
-      block(x, h - 0.49, z + 0.52, 0.17, 0.295, 0.04, night ? gold : "#524257");
+      const tile = clay[i % 4];
+      if (i % 3 === 0) {
+        const tower = x + (i % 2 ? .21 : -.21);
+        block(tower, h, z, .66, .63, .88, marble[(i+2)%5], gold, "#985960");
+        block(tower, h+.63, z, .76, .09, .98, tile);
+        townWindow(quad, tower, h+.21, z+.45, night);
+      } else if (i % 3 === 1) {
+        const ridge = [x,h+.4,z+.58], back = [x,h+.4,z-.58];
+        triangle([x-.64,h,z+.58], [x+.64,h,z+.58], ridge, tile);
+        triangle([x+.64,h,z-.58], [x-.64,h,z-.58], back, tile);
+        quad([x-.64,h,z+.58], [x-.64,h,z-.58], [x+.64,h,z-.58], [x+.64,h,z+.58], clay[3]);
+        for (const s of [-1,1]) {
+          const edge = x+s*.64;
+          quad([edge,h,z+.58], [edge,h,z-.58], back, ridge, s < 0 ? tile : clay[3]);
+        }
+      } else parapet(block, x, h, z, 1.14, 1.02);
+      for (const s of [-1,1]) townWindow(quad, x+s*.26, Math.max(.005,h-.42), z+.52, night);
     }
     if (!house) temple(side * (1 + roll() * 3.6), 3, -13, 4.4, 1.74, 6);
   }
@@ -226,7 +241,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
       );
     }
   }
-  if (aegeanLandmarks(art, name, painting, vessel, sail, road)) return;
+  if (aegeanLandmarks(art, name, painting, vessel, sail, road, night)) return;
   if (!rural || hereafter || sea) {
     for (const a of [-1, 1]) {
       block(a * 4.24, 0.65, -2.32, 5.42, 0.31, 0.4, deck ? ink : "#ac735e", "#fbd8aa");

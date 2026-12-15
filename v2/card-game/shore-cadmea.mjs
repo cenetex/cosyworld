@@ -3,9 +3,9 @@ import { sites, paths, roadHeight } from "./shore-escort.mjs";
 
 export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, seventhOpen, night}) {
   const iron = night ? "#271e21" : "#503532";
-  function wall(mat, x, y, z, w, h) {
+  function wall(mat, x, y, z, w, h, light = 1) {
     const a = x - w / 2, b = x + w / 2;
-    quad(mat, [[a,y+h,z],[b,y+h,z],[b,y,z],[a,y,z]]);
+    quad(mat, [[a,y+h,z],[b,y+h,z],[b,y,z],[a,y,z]], undefined, light);
   }
   function pave(a, b, rural) {
     const [x,y,z] = a, [X,Y,Z] = b;
@@ -43,16 +43,52 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
   pave([-40,sites[0].y,sites[0].z], paths[0].points[0], false);
   const last = paths.at(-1).points.at(-1);
   pave(last, [57,last[1],last[2]], false);
+  const bronzeUV = [.24,.24,.76,.76];
+  function pitched(x,y,z,w,d,rise) {
+    for (const side of [-1,1]) {
+      const end=z+side*d, a=x+side*w, tip=[a,y+rise,z];
+      quad(m.lime,[tip,tip,[a,y,z+d],[a,y,z-d]]);
+      const lo=x-w-.16, hi=x+w+.16, edge=end+side*.17;
+      quad(m.roof,[[lo,y+rise,z],[hi,y+rise,z],[hi,y-.08,edge],[lo,y-.08,edge]]);
+      box(m.oak,[x,y-.06,end],[2*w+.22,.14,.13]);
+    }
+  }
   for (let j=0; j<37; j++) {
-    const x = -42 + j*2.83;
-    const z = -24.8 - 2.7*Math.cos(j*23);
-    const h = 3.1 + 2.5*Math.sin(j*37)**2;
-    if (x>3 && x<31) continue;
-    box(m.lime,[x,h/2,z],[3.07,h,2.4],undefined,.88);
+    const rear = j>=16 && j<26;
+    const x = rear ? (j<21 ? -33 : 33) + (j-16)%5*3.6 : -42+j*2.83;
+    const z = rear ? -31+.72*Math.cos(j*23) : -24.8-2.7*Math.cos(j*23);
+    const h = (rear ? 6.2 : 3.1) + 2.5*Math.sin(j*37)**2;
+    const variant = j%4;
+    const rail = (mat,y,w,height,dz) => box(mat,[x,y,z+dz],[w,height,.14]);
+    box(variant===2 ? m.masonry : m.lime,[x,h/2,z],[3.07,h,2.4],undefined,.88);
+    if (variant===0) pitched(x,h,z,1.535,1.2,.72);
+    if (variant===1) {
+      for (const s of [-1,1]) {
+        rail(m.lime,h+.15,3.07,.31,s*1.13);
+        box(m.lime,[x+s*1.46,h+.15,z],[.15,.31,2.14]);
+        for (const t of [-1,1]) box(m.oak,[x+s*1.15,h+.56,z+t*.8],[.09,1.12,.09]);
+        rail(m.oak,h+1.1,2.56,.11,s*.8);
+      }
+      for (let k=-2;k<=2;k++) box(m.oak,[x+k*.54,h+1.2,z],[.13,.1,2.22]);
+    }
+    if (variant===2) {
+      box(m.masonry,[x,.62,z],[3.27,1.24,2.6],undefined,.72);
+      box(m.marble,[x,h,z],[3.18,.16,2.53]);
+      box(m.masonry,[x+.62,h+.53,z+.22],[1.68,1.06,1.82]);
+      box(m.marble,[x+.62,h+1.05,z+.22],[1.84,.1,1.98]);
+      wall(iron,x+.62,h+.27,z+1.14,.24,.53);
+    }
+    if (variant===3) {
+      box(m.lime,[x-.76,h*.5+.22,z+.12],[1.52,h+.44,2.46]);
+      box(m.roof,[x-.76,h+.45,z+.12],[1.68,.14,2.68]);
+      box(m.roof,[x+.78,h,z],[1.6,.14,2.6]);
+      box(m.oak,[x,h-1.44,z+1.53],[2.59,.16,.78]);
+      rail(m.oak,h-.94,2.59,.08,1.87);
+      for (const dx of [-1.2,-.6,0,.6,1.2]) box(m.oak,[x+dx,h-1.18,z+1.87],[.065,.51,.065]);
+    }
     for (const s of [-1,1]) {
-      const left=x-1.73, right=x+1.73;
-      quad(m.roof, [[left,h+.72,z],[right,h+.72,z],[right,h,z+1.51*s],[left,h,z+1.51*s]]);
-      box(m.oak,[x+s*.71,h-.91,z+1.21],[.55,.86,.08],undefined,.65);
+      const lit = night && Math.sin(j*23.87+s*(2.87+j*.79)) > -.18;
+      wall(lit ? "#ffcf7e" : iron,x+s*.71,h-1.34,z+(variant===3 && s<0 ? 1.36 : 1.21),.55,.86,lit ? 2.25 : 1);
     }
   }
   function column(x,y,z,h) {
@@ -116,6 +152,14 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     box(m.marble,[x,y+3.16,z-.36],[3.64,.55,1.1],undefined,.94);
     box(m.frieze,[x,y+h-.03,z-.37],[9.06,.31,gate?2.32:3.86]);
     box(m.marble,[x,y+h+.15,z-.37],[9.17,.08,gate?2.41:4.01]);
+    if (gate) {
+      box(m.bronze,[x,y+3.36,z+.2],[3.68,.09,.08],bronzeUV);
+      if (open && night) {
+        const near = [1.85,1.23,.71], far = [.8,.8,.8];
+        quad(m.paving,[[x-1.15,y+.018,z-.57],[x+1.15,y+.018,z-.57],[x+1.53,y+.018,z+1.11],[x-1.53,y+.018,z+1.11]],
+          undefined,1,undefined,[near,near,far,far]);
+      }
+    }
     if(!gate) {
       const a = [x-4.62,y+h+.09,z+1.6], b = [x+4.62,y+h+.09,z+1.6], tip = [x,y+h+1.22,z+1.6];
       quad(m.lime,[tip,tip,b,a]);
@@ -176,7 +220,7 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     cylinder(m.pillar,[x,y+.28,z],.51+1.17*Math.cos(x)**2,.32,.29);
   }
   for (const n of [-36,-35,-34,-30,-28,-27,-21,-20,-19,-12,-4,4,13,14,18,19,21,23,26,27,36,42,44,52,54]) {
-    tree(n, -18.9 - Math.cos(n)*.8, 3.2+2.4*Math.sin(n)**2);
+    tree(n, n===42 ? -21.6 : -18.9 - Math.cos(n)*.8, 3.2+2.4*Math.sin(n)**2);
   }
   const well=sites[2], p=well.x+.94, z=well.z-3.5;
   for (const [d,h,r] of [[0,.23,1.38],[.23,.81,.97],[1.04,.15,1.12]])
@@ -200,5 +244,14 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     column(x,street.y-.28,-16.86,3.47);
     if(i%2) jar(x+.44,roadHeight(x),-16.12,.83);
   }
-  box(m.roof,[41,street.y+3.21,-17.09],[8.7,.28,2.1]);
+  const eave=street.y+3.31;
+  pitched(41,eave,-17.54,4.29,1.11,.64);
+  box(m.oak,[41,eave-.04,-16.86],[8.62,.36,.3]);
+  if (night) for (let i=0;i<4;i++) {
+    const x=38.43+1.76*i;
+    beam(iron,[x,eave-.19,-16.86],[x,eave-.62,-16.86],.035);
+    cylinder(m.bronze,[x,eave-.69,-16.86],.12,.17,.042,bronzeUV,1,6);
+    cylinder("#ffc563",[x,eave-.96,-16.86],.28,.105,.14,undefined,2.6,6);
+    cylinder(m.bronze,[x,eave-1,-16.86],.06,.13,.13,bronzeUV,1,6);
+  }
 }

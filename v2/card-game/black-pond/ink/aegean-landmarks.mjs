@@ -107,15 +107,29 @@ function civic({ block, turn, tree, cypress, stone }, name, vessel) {
   }
 }
 
-function coast({ block, stone, temple, column, cypress, tree, turn, stroke, quad, triangle }, name, sail, vessel) {
+export function townWindow(quad, x, y, z, night) {
+  const lit = night && Math.sin(x * 27.1 + z * 53.7) > -.21;
+  quad([x-.087,y,z], [x+.087,y,z], [x+.087,y+.27,z], [x-.087,y+.27,z],
+    lit ? "#ffca75" : "#493b54", lit ? 4 : 0);
+}
+
+export function parapet(block, x, y, z, w, d) {
+  block(x,y,z+d/2-.05,w,.17,.1,ashlar[1],linen);
+  for (const s of sides) block(x+s*(w/2-.05),y,z-.05,.1,.17,d-.1,ashlar[0],linen);
+}
+
+function coast({ block, stone, temple, column, cypress, tree, turn, stroke, quad, triangle }, name, sail, vessel, night) {
   const west = name === "harbor" || name === "ajax-landing" || name === "thrace";
   const hill = west ? -1 : 1;
   for (let i=0; i<16; i++) {
     const x = 1.7+i*.7, y = Math.min(x*.48,3.64);
     stone(x*hill,0,-9.4,1.32,y,2.5,ashlar,0,true);
     if (/harbor|piraeus/.test(name)) {
-      block(x*hill,.02,-9.42,1,y+.31,1.43,ashlar[(i+1)%3]);
-      block(x*hill,y+.33,-9.42,1.15,.16,1.52,brick);
+      const z = -9.34 + .14*Math.sin(i*23), roof = y+.58+.16*Math.cos(i*11);
+      block(x*hill,0,z,.71,roof,1.43,ashlar[(i+1)%3],linen,ashlar[0]);
+      block(x*hill,roof,z,.76,.08,1.52,brick);
+      parapet(block,x*hill,roof+.08,z,.7,1.43);
+      townWindow(quad,x*hill,roof-.36,z+.727,night);
       if (i%3 === 1) cypress(x*hill,.1,-7.58,y+1.16);
     }
   }
@@ -255,12 +269,12 @@ function highway({block, tree, cypress, stone, temple, turn, quad, roll}, name, 
   }
 }
 
-export function aegeanLandmarks(art, name, painting, vessel, sail, road) {
+export function aegeanLandmarks(art, name, painting, vessel, sail, road, night) {
   if (road) highway(art,name,painting,sail);
   else if (name === "jocasta-rooms") court(art, painting, vessel);
   else if (/^(argive-jury|jury-house|areopagus|assembly)$/.test(name)) civic(art,name,vessel);
   else if (/^(athens-harbor|harbor|piraeus|aulis|pagasae|ajax-landing|thrace|troy-beach)$/.test(name))
-    coast(art,name,sail,vessel);
+    coast(art,name,sail,vessel,night);
   else return false;
   return true;
 }

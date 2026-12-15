@@ -70,17 +70,36 @@ export function buildThebes(kit, state) {
       box(m.lime,[px,h/2,pz],[3.86,h,2.82]);
       box(m.masonry,[px,1.09,pz],[3.94,2.72,3.01]);
       box(m.oak,[px,h-1.65,pz+1.43],[3.8,.12,.19]);
+      const terrace = Math.abs(i)===3;
+      if (terrace) box(m.marble,[px,h,pz],[4,.18,3.03]);
+      else {
+        box(m.oak,[px,h-1.62,pz+1.78],[3.46,.17,.83]);
+        box(m.oak,[px,h-.99,pz+2.12],[3.46,.09,.09]);
+        for (let k=-3;k<=3;k++) box(m.oak,[px+k*.55,h-1.29,pz+2.12],[.07,.63,.07]);
+      }
       for (const s of [-1,1]) {
         const end = pz+1.76*s;
-        quad(m.roof,[[px-2,h+.76,pz],[px+2,h+.76,pz],[px+2,h,end],[px-2,h,end]]);
+        if (terrace) {
+          box(m.lime,[px,h+.24,pz+s*1.32],[3.86,.42,.18]);
+          box(m.lime,[px+s*1.84,h+.24,pz],[.18,.42,2.47]);
+        } else {
+          const edge=px+s*1.93, peak=[edge,h+.76,pz];
+          quad(m.lime,[peak,peak,[edge,h,pz+1.41],[edge,h,pz-1.41]]);
+          quad(m.roof,[[px-2,h+.76,pz],[px+2,h+.76,pz],[px+2,h-.18,end],[px-2,h-.18,end]]);
+        }
         const a = px + .9*s, b = pz + 1.43;
         quad(m.banner,[[a-.52,h-.16,b],[a+.52,h-.16,b],[a+.52,h-.57,b+.41],[a-.52,h-.57,b+.41]]);
-        quad(night ? "#ffcf7e" : iron,[[a-.31,h-.31,b],[a+.31,h-.31,b],[a+.31,h-1.43,b],[a-.31,h-1.43,b]]);
+        box(m.oak,[a,h-.87,b+.025],[.058,1.14,.04]);
+        box(m.oak,[a,h-.79,b+.025],[.63,.062,.04]);
+        quad(night ? "#ffcf7e" : iron,[[a-.31,h-.31,b],[a+.31,h-.31,b],[a+.31,h-1.43,b],[a-.31,h-1.43,b]],undefined,night ? 2 : 1);
       }
     }
     box(m.masonry,[x,3.02,z-1.69],[10.77,6.36,3.68],undefined,.87);
     box(m.marble,[x,6.29,z-1.66],[11.18,.21,3.88]);
     box(m.lime,[x,7.71,z-2.46],[9.16,2.94,2.37],undefined,.53);
+    const door = z-1.26;
+    quad(night ? "#ffc478" : iron,[[x-1,8.56,door],[x+1,8.56,door],[x+1,6.39,door],[x-1,6.39,door]],
+      undefined,night ? [.7,.7,1.7,1.7] : [.38,.38,1,1]);
     for (let j = 0; j < 8; j++) {
       const col = x + 1.36 * (j-3.5);
       cylinder(m.pillar,[col,6.36,z-.24],2.67,.238,.18,undefined,1.1,7);
@@ -94,6 +113,9 @@ export function buildThebes(kit, state) {
       const a = base(s);
       quad(m.roof,[a,ridge,[x,11.15,z-3.83],[a[0],a[1],z-3.83]]);
       beam(m.roof,a,ridge,.21);
+      box(m.marble,[a[0],9.79,a[2]],[.44,.22,.46]);
+      for (const t of [-1,0,1])
+        beam(m.bronze,[a[0],9.88,a[2]],[a[0]+t*.24,10.39-.16*Math.abs(t),a[2]],.11,[.24,.24,.76,.76]);
     }
     const seal = z+.51;
     quad(m.bronze,[[x-.49,10.8,seal],[x+.49,10.8,seal],[x+.49,9.82,seal],[x-.49,9.82,seal]]);

@@ -116,15 +116,15 @@ function scrub({ quad }, x, y, z, roll, n) {
   }
 }
 
-function street({ box, cylinder, quad }, { center: x, y, z, halfSpan: r, key }) {
+function street({ box, cylinder, quad }, { center: x, y, z, halfSpan: r, key }, night) {
   const stoa = key.includes("assembly"), gateway = key.includes("city-road-fork");
   const vineyard = key.includes("wine-press");
   const plaster = vineyard ? "#df965e" : gateway ? "#c99575" : "#e6bb87";
   const trim = stoa ? "#275666" : vineyard ? "#91453e" : "#845255";
   const tile = ["#d9ac7e", "#e0b685", "#cda37c", "#d7a77a"];
   const width = r * 2;
-  const block = (color, u, h, d, w, height, depth) =>
-    box(color, [x + u, y + h + height / 2, z + d], [w, height, depth]);
+  const block = (color, u, h, d, w, height, depth, light = 1) =>
+    box(color, [x + u, y + h + height / 2, z + d], [w, height, depth], undefined, light);
   block("#966851", 0, -9, 0, width, 8.98, 8.4);
   for (let row = -5; row <= 6; row++) {
     const stride = width / 6, shift = row % 2 ? stride / 2 : 0;
@@ -142,7 +142,8 @@ function street({ box, cylinder, quad }, { center: x, y, z, halfSpan: r, key }) 
     block(trim, u, 0, -1.55, r - 0.88, 0.69, 0.1);
     block(cornice, u, 0.69, -1.55, r - 0.88, 0.068, 0.14);
     if (!gateway) {
-      block("#623940", u, 1.55, -1.54, 0.63, 0.84, 0.12);
+      block(night ? "#ffb758" : "#623940", u, 1.55, -1.54, 0.63, 0.84, 0.12, night ? 2.3 : 1);
+      block(trim, u, 1.55, -1.47, 0.046, 0.84, 0.04);
       for (const s of [-1, 1]) block(trim, u + 0.47 * s, 1.55, -1.49, 0.3, 0.84, 0.09);
       block("#e6bf8c", u, 1.44, -1.46, 0.87, 0.11, 0.22);
     }
@@ -166,15 +167,30 @@ function street({ box, cylinder, quad }, { center: x, y, z, halfSpan: r, key }) 
   }
 
   const tower = vineyard ? 1 : -1;
-  for (const side of [-1, 1]) block(trim, tower * 1.2 + side * 0.41, top + 0.52, -1.96, 0.31, 0.6, 0.04);
-  block(plaster, tower * 1.2, top, -3.02, 2.16, 1.59, 2.11);
-  block("#a84d39", tower * 1.2, top + 1.59, -3.02, 2.39, 0.17, 2.35);
+  const axis = tower * 1.2, crown = top + 1.76;
+  block(plaster, axis, top, -3.02, 2.16, 1.59, 2.11);
+  block(cornice, axis, top + 1.59, -3.02, 2.39, 0.17, 2.35);
+  const cap = (u, h, d) => [x + axis + u, y + crown + h, z - 3.02 + d];
+  for (const side of [-1, 1]) {
+    block(night ? "#ffba6c" : trim, axis + side * 0.41, top + 0.52, -1.96, 0.31, 0.6, 0.04, night ? 2 : 1);
+    const ridge = cap(0, 0.68, side * 1.055);
+    quad(plaster, [cap(-1.18, 0, side * 1.055), ridge, ridge, cap(1.18, 0, side * 1.055)]);
+    const edge = side * 1.34;
+    quad(side < 0 ? "#c65b3a" : "#a84d39", [cap(0, 0.68, -1.3), cap(0, 0.68, 1.3),
+      cap(edge, -0.08, 1.3), cap(edge, -0.08, -1.3)]);
+  }
   const front = stoa ? -1.01 : -1.17;
   for (const u of stoa ? [-1.76, -0.93, 0.93, 1.76] : [-0.97, 0.97]) {
     block("#af7660", u, 0, front, 0.51, 0.18, 0.51);
     cylinder("#efc798", [x + u, y + 0.18, z + front], 2.46, 0.196, 0.146);
     cylinder("#d0966f", [x + u, y + 2.64, z + front], 0.12, 0.155, 0.268);
     block("#f7d29c", u, 2.76, front, 0.49, 0.13, 0.49);
+  }
+  if (stoa) for (const u of [-1.345, 1.345]) {
+    block(trim, u, 2.61, front, 0.037, 0.28, 0.037);
+    block(cornice, u, 2.57, front, 0.27, 0.065, 0.27);
+    block(night ? "#ffc563" : "#a17845", u, 2.33, front, 0.19, 0.24, 0.19, night ? 2.8 : 1);
+    block(trim, u, 2.29, front, 0.23, 0.04, 0.23);
   }
   block(trim, 0, 2.89, front, width, 0.23, 0.42);
   block("#f2c282", 0, 3.12, front, width, 0.08, 0.56);
@@ -187,7 +203,7 @@ function street({ box, cylinder, quad }, { center: x, y, z, halfSpan: r, key }) 
 }
 
 export function buildAttica(kit, link, night) {
-  if (link.rise === 0) return street(kit, link);
+  if (link.rise === 0) return street(kit, link, night);
   const { rock, quad, cylinder, box } = kit;
   const random = samples(0, link.key);
   const roll = random("rubble"), thyme = random("thyme");
