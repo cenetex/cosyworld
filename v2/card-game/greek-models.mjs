@@ -93,8 +93,9 @@ export function packedModels(
     signal?.throwIfAborted();
     const key =
       typeof id === "string" &&
-      Object.hasOwn(catalogue.actors, id) &&
-      catalogue.actors[id].model;
+      (Object.hasOwn(catalogue.actors, id)
+        ? catalogue.actors[id].model
+        : Object.hasOwn(catalogue.variants ?? {}, id) && id);
     if (!key) throw Error(`Unknown ${stage} actor`);
     const cached = assembled.get(key);
     if (cached) {
@@ -108,7 +109,7 @@ export function packedModels(
     });
     const [bank, packet] = await Promise.all([library, read(key, signal)]);
     signal?.throwIfAborted();
-    const [size, hash] = catalogue.models[key];
+    const [size, hash] = catalogue.models[key] ?? catalogue.variants[key];
     const data = assembleModel(bank, packet, size, stage);
     if (globalThis.crypto?.subtle) {
       const digest = new Uint8Array(
