@@ -1,5 +1,6 @@
 import { lifeOf, attachmentValue, keepReason, lifeFacts } from "./life.mjs";
 import {
+  isFood,
   packTastes,
   packNames,
   packPeople,
@@ -116,15 +117,18 @@ function markSeen(s, a, witnesses) {
 // valueRules, read in order. A rule whose facts all hold adds to the
 // value, or sets it outright and ends the reading.
 const factHolds = (s, actor, f) => {
-  if (f.holds) return owner(s, f.holds) === actor;
-  const v = Number(s.items[f.item]?.[f.field] || 0);
+  if (f.holds) return !!s.items[f.holds] && owner(s, f.holds) === actor;
+  if (!s.items[f.item]) return false;
+  const v = Number(s.items[f.item][f.field] || 0);
   return (
     (f.min === undefined || v >= f.min) && (f.max === undefined || v <= f.max)
   );
 };
 const valueRules = (actor, item) => [
   ...(forest.things[item]?.valueRules || []),
+  ...(packThings[item]?.valueRules || []),
   ...(forest.people[actor]?.valueRules?.[item] || []),
+  ...(packPeople[actor]?.valueRules?.[item] || []),
 ];
 export function valueOf(s, actor, item, bargainer = null) {
   let value = Math.max(tastes[actor]?.values[item] ?? 1, intrinsicItemValue(s, item) ?? 1);
@@ -133,6 +137,9 @@ export function valueOf(s, actor, item, bargainer = null) {
     if (rule.set !== undefined) return rule.set;
     value += rule.add;
   }
+  const tags = packPeople[actor]?.tastes?.tags;
+  if (tags?.some((tag) => packThings[item]?.tags?.includes(tag))) value += 2;
+  if (s.standoffs?.some((c) => c.resolve[actor] < 4) && isFood(item)) value += 1;
   // The wanted item is worth more than anything spare.
   const want = s.actors[actor]?.want;
   if (matchesWantedItem(want, item)) value += 6;
