@@ -47,7 +47,7 @@ function ends(site, style, walk) {
     const reach = r.link?.halfSpan ?? 1.14;
     from.edge = mid - r.sign * reach;
     to.edge = mid + r.sign * reach;
-    if (r.link) from.passage = to.passage = true;
+    if (r.link && r.kind !== "path") from.passage = to.passage = true;
     from.side = r.sign;
     to.side = -r.sign;
   }
@@ -125,17 +125,23 @@ function translate(data, stride, cell) {
   }
   return data.subarray(0, end);
 }
-function footpath({ box, cylinder, rock }, x, y, z, sites) {
+function footpath({ box, cylinder, rock, quad }, x, y, z, sites, link) {
   const greek = sites.some((s) => s.site.id.startsWith("greek-"));
   const flagstone = greek ? [theban.paving.color, "#ccb08c", "#dcc09e"] : ["#85705d", "#997963", "#aa906a"];
-  box(greek ? "#956a50" : "#574e3d", [x, y - 0.16, z - 1.62], [4.6, 0.29, 11.1]);
-  for (let row = -5; row <= 4; row++)
-    for (let n = -2; n <= 2; n++) {
-      const k = (row + 8 + n * 2 + 3) % 3;
-      box(flagstone[k], [x + n * 0.78 + (row % 2) * 0.22, y - 0.032, z + row * 0.49], [0.772, 0.064, 0.48]);
+  const cuts = link?.ends ?? Array.from({ length: 9 }, (_, i) => [x + (i - 4) * .36, y, z]);
+  const edge = ([u, v, w], depth, lift = 0) => [u, v + lift, w + depth];
+  for (let i = 1; i < cuts.length; i++) {
+    const a = cuts[i - 1], b = cuts[i];
+    const soil = greek ? "#956a50" : "#574e3d";
+    quad(soil, [edge(a, -7, -.02), edge(b, -7, -.02), edge(b, 4, -.02), edge(a, 4, -.02)]);
+    quad(soil, [edge(a, 4), edge(b, 4), edge(b, 4, -3), edge(a, 4, -3)]);
+    for (let row = -4; row < 4; row++) {
+      const l = row * .46, r = l + .452;
+      quad(flagstone[(i + row * 2 + 9) % 3], [edge(a, l), edge(b, l), edge(b, r), edge(a, r)]);
     }
+  }
   for (const d of [-1, 1]) {
-    const at = x + d * 1.41;
+    const [at, y, z] = cuts[Math.round((cuts.length - 1) * (.5 + d * .28))];
     for (let i = 0; i < 5; i++) {
       const rise = 0.27 + 0.14 * Math.cos(i * 2 + d);
       rock(
@@ -168,6 +174,7 @@ function footpath({ box, cylinder, rock }, x, y, z, sites) {
 }
 
 function bridge(kit, [a, b], { kind, link }) {
+  if (link?.form === "path") return footpath(kit, link.center, link.y, link.z, [a, b], link);
   if (link?.form === "cliff") return buildAttica(kit, link, b.style.night);
   if (link) return stairway(kit, link, b.style.night);
   const { box, beam, cylinder } = kit;

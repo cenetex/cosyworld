@@ -1,6 +1,7 @@
 import { canonicalPlace, crossings, places, transports } from "./rules.mjs";
 import { trailRoutes, groupClose, projectFoot } from "./shore-route.mjs";
 import { terrace, flights, onLadder, crossingCamera } from "./landscape/terraces.mjs";
+import { bearing } from "./landscape/bearings.mjs";
 import { smoothStep } from "./landscape/surfaces.mjs";
 
 export const realmPlaces = new Set(Object.keys(places).filter((id) => canonicalPlace(id) === id));
@@ -46,19 +47,33 @@ const mark = (site) => site.region.mark("vale", site.leg, site.u);
 const zero = [0, 0, 0];
 const mix = (a, b, u) => a * (1 - u) + b * u;
 
+const order = new Map([...realmPlaces].map((id, i) => [id, i]));
+export function routeSign(a, b) {
+  return terrace(a, b)?.sign || bearing(a, b)?.sign || Math.sign(order.get(b) - order.get(a));
+}
+
+export function previewSign(site, target, local) {
+  if (!local || site.region.streamed || target === "forest-cottage") return routeSign(site.id, target);
+  const route = site.region;
+  const t = Number(local.reverse);
+  const a = route.mark("vale", local.leg, t);
+  const b = route.mark("vale", local.leg, 1 - t);
+  return Math.sign(b.x - a.x || a.z - b.z);
+}
+
 export function joinSites(a, b, wheeled = false) {
   const kind = passage(a.id, b.id);
   if (!kind) return null;
   // Translate the departing scene into the destination frame so arrival has no camera cut.
   const start = mark(a),
     end = mark(b);
-  const link = terrace(a.id, b.id);
+  const link = terrace(a.id, b.id) ?? (kind === "path" ? bearing(a.id, b.id) : null);
   if (wheeled && link?.form === "ladder") link.form = "ramp";
-  const sign = link?.sign ?? (a.id < b.id ? 1 : -1);
+  const sign = link?.sign || routeSign(a.id, b.id);
   const door = kind === "door";
   const entering = a.id === "behind-station";
   const leaving = kind === "path" && a.id === "forest-cottage";
-  const width = link?.width ?? (kind === "campus" ? 12.6 : 13.2);
+  const width = link?.width ?? 13.2;
   const shift = [end.x - start.x - sign * width, end.y - start.y, end.z - start.z];
   if (link) {
     shift[1] -= link.rise;
@@ -83,6 +98,12 @@ export function joinSites(a, b, wheeled = false) {
     const [dx, dy, dz] = entering ? shift : zero;
     const sill = [-6.76, -7.04, -7.7, -8.8].map((z, i) => [x + dx, (i ? 0.452 : 0.322) + dy, z + dz]);
     points = [p, ...(entering ? sill : sill.reverse()), q];
+  } else if (kind === "stars" || kind === "gangway") {
+    const span = bearing(a.id, b.id)?.distance ?? 1;
+    const bow = .82 * Math.cos(span * 1.31);
+    points = Array.from({ length: 17 }, (_, i) => [
+      mix(p[0], q[0], i / 16), p[1], p[2] + bow * Math.sin(Math.PI * i / 16) ** 2,
+    ]);
   } else {
     points = [p, q];
   }

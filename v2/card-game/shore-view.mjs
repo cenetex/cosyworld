@@ -16,7 +16,7 @@ import {
   walkMs,
 } from "./shore-route.mjs";
 import { stageLight } from "./stage-light-view.mjs";
-import { terrace } from "./landscape/terraces.mjs";
+import { previewSign } from "./realm-routes.mjs";
 import { stageInk } from "./stage-ink.mjs";
 import { weakDevice } from "./depth-parallax.mjs";
 import { renderDepth } from "./depth-parallax-view.mjs";
@@ -612,10 +612,9 @@ export function createShoreView({
         );
     const outgoing = canWalk && target;
     const localLink = outgoing && sceneLink(id, target);
-    const facing = localLink ? (localLink.reverse ? -1 : 1) : outgoing && terrace(id, target)?.sign;
     if (outgoing) stage.dataset.shoreTarget = target;
     else delete stage.dataset.shoreTarget;
-    const preview = outgoing ? facing ?? (id < target ? 1 : -1) : 0;
+    const preview = outgoing ? previewSign(site, target, localLink) : 0;
     const moved = state && state.id !== id;
     if (!state || moved || state.reduced !== reducedMotion.matches) {
       start = 0;
