@@ -52,6 +52,10 @@ const cells = new Map([...realmPlaces].map((id) => {
   return [id, { id, region, leg: 0, u: 0 }];
 }));
 
+export function routeSite(id) {
+  return (id !== "forest-cottage" && scenes.get(id)) || cells.get(id);
+}
+
 export function realmSite(input) {
   const { id, painting, world, blocked, overlay } = input;
   if (blocked || !realmPlaces.has(id)) return null;
