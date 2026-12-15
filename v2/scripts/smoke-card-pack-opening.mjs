@@ -340,7 +340,7 @@ for (const [width, motion] of [
 
   // Pause before Reveal all so browser and screenshot latency cannot run out the pack.
   await page.clock.pauseAt(Date.now() + 5000);
-  await page.locator("#card-actions [data-pack='reveal']").click();
+  await page.locator("#card-actions [data-pack='reveal']").evaluate((button) => button.click());
   assert.ok(members.includes(await focusedHandCard(page)), `${label}: Reveal all leaves focus on a card`);
   const finish = page.locator("#card-actions [data-pack='finish']");
   const tapFinish = () => finish.evaluate((button) => button.click());
