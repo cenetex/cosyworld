@@ -14,6 +14,8 @@ export function waterLilies(quad, sample, shore) {
     ];
     const edge = (k) =>
       point(0.23 + k * 0.58, 1, 0.064 + 0.04 * Math.cos(k * 2));
+    const halo = (k) => [x + 1.25 * radius * Math.cos(k * 0.63 + yaw), 0.004, z + 1.25 * radius * Math.sin(k * 0.63 + yaw)];
+    for (let k = 0; k < 10; k += 2) quad("#0f2a2c", [[x, 0.004, z], halo(k), halo(k + 1), halo(k + 2)]);
     for (let k = 0; k < 10; k += 2)
       quad("#367870", [center, edge(k), edge(k + 1), edge(k + 2)], undefined, [
         0.47,
@@ -21,6 +23,7 @@ export function waterLilies(quad, sample, shore) {
         0.81 + 0.09 * Math.cos(k),
         1,
       ]);
+    quad("#7fc0a0", [center, edge(1), point(0.81, 0.62, 0.09), point(0.23, 0.55, 0.07)]);
     if (sample(i, 5) < 0.58 || radius < 0.14) continue;
     for (let k = 0; k < 10; k++) {
       const a = (k * Math.PI) / 5;
@@ -45,6 +48,7 @@ export function waterLilies(quad, sample, shore) {
         point(a, 0.28, 0.63),
         point(a + 0.51, 0.22, 0.44),
       ]);
+      quad("#fff6e8", [point(a, 0.3, 0.68), point(a + 0.1, 0.5, 0.6), point(a, 0.58, 0.58), point(a - 0.1, 0.5, 0.6)]);
     }
   }
 }

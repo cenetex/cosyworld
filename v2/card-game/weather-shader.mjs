@@ -48,10 +48,12 @@ float noise(vec2 p) {
     mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x),
     f.y);
 }
+int octaves = 5;
 float fbm(vec2 p) {
   float v = 0.0;
   float a = 0.5;
   for (int i = 0; i < 5; i++) {
+    if (i >= octaves) break;
     v += a * noise(p);
     p = mat2(1.6, 1.2, -1.2, 1.6) * p;
     a *= 0.5;
@@ -145,6 +147,7 @@ void main() {
 
   // Mist banks rise from the ground and fold over themselves as they drift.
   if (u_mist > 0.0) {
+    octaves = u_resolution.x * u_resolution.y < 480000.0 ? 3 : 5;
     vec2 m = st * vec2(1.3, 2.4);
     vec2 warp = vec2(
       fbm(m + vec2(u_time * 0.03, 0.0)),
@@ -158,6 +161,18 @@ void main() {
     vec3 tone = u_mistTint * mix(1.0, 0.42, u_dark);
     color = tone * fog + color * (1.0 - fog);
     alpha = fog + alpha * (1.0 - fog);
+  }
+
+  if (u_rain < 0.05 && u_dark > 0.35) {
+    vec2 g = vec2(st.x * 9.0, uv.y * 12.0);
+    float seed = hash2(floor(g) + 7.1);
+    vec2 drift = 0.24 * vec2(sin(u_time * (0.3 + 0.4 * seed) + seed * 40.0),
+      cos(u_time * (0.25 + 0.3 * seed) + seed * 23.0));
+    float spark = exp(-30.0 * length(fract(g) - 0.5 - drift)) * step(0.83, seed);
+    spark *= (0.5 + 0.5 * sin(u_time * (1.4 + seed) + seed * 60.0)) * (1.0 - smoothstep(0.22, 0.5, uv.y));
+    float fly = clamp(spark * smoothstep(0.35, 0.8, u_dark) * mix(0.6, 1.0, u_hard), 0.0, 0.9);
+    color = vec3(1.0, 0.72, 0.28) * fly + color * (1.0 - fly);
+    alpha = fly + alpha * (1.0 - fly);
   }
 
   if (u_hard < 0.5) {
@@ -301,6 +316,8 @@ export function createWeatherRenderer(canvas, { preserveDrawingBuffer = false } 
         "moon",
       ].map((name) => [name, at(name)]),
     );
+    const pools = new Float32Array(16),
+      tints = new Float32Array(12);
     return {
       canvas,
       release() {
@@ -321,15 +338,13 @@ export function createWeatherRenderer(canvas, { preserveDrawingBuffer = false } 
         gl.uniform3fv(u.shade, uniforms.shade);
         gl.uniform1f(u.vignette, uniforms.vignette);
         gl.uniform1f(u.hard, hard ? 1 : 0);
-        const pools = [0, 1, 2, 3].map((i) => uniforms.lights?.[i]);
-        gl.uniform4fv(
-          u.lights,
-          pools.flatMap((l) => l?.at ?? [0, 0, 0, 0]),
-        );
-        gl.uniform3fv(
-          u.lightTint,
-          pools.flatMap((l) => l?.tint ?? [1, 1, 1]),
-        );
+        for (let i = 0; i < 4; i++) {
+          const l = uniforms.lights?.[i];
+          pools.set(l?.at ?? [0, 0, 0, 0], i * 4);
+          tints.set(l?.tint ?? [1, 1, 1], i * 3);
+        }
+        gl.uniform4fv(u.lights, pools);
+        gl.uniform3fv(u.lightTint, tints);
         gl.uniform1f(u.flash, uniforms.flash ?? 0);
         gl.uniform1f(u.stars, uniforms.stars ?? 0);
         gl.uniform4fv(u.starBox, uniforms.starBox ?? [0, 0, 0, 0]);
