@@ -651,11 +651,11 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   const witnesses = [
     ...actorIds.filter(
       (id) =>
+        s.actors[id]?.place === here &&
         entityActive(s, id) &&
-        s.actors[id].place === here &&
         (!controlledByHuman(s, id) || humanPresent(s, id)),
     ),
-    ...ids.filter((id) => entityActive(s, id) && itemPlace(s, id) === here),
+    ...ids.filter((id) => s.items[id] && itemPlace(s, id) === here && entityActive(s, id)),
   ];
   const usedBefore = new Set(s.usedUp);
   const conflict = standoffFor(s, a.actor);
@@ -1041,6 +1041,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   recordFirstLoaf(s, event);
   return decision ? settleGiftChoice(s, a, settled, wantAPI(s), addLog) : invitation ? a.target : null;
 }
+let sleepTicking = false;
 export function play(
   s, action, expectedRevision = s.revision,
   actor = currentActor(s), portraitReceipts = [],
@@ -1285,21 +1286,19 @@ export function play(
   settleGuardService(next, s, actor);
   ensurePolynicesRitual(next, s);
   settleAjaxBurial(next, s);
-  validateWorld(next);
+  if (!sleepTicking) validateWorld(next);
   // Solo sleep advances until a wake, a refused play, or the sleep cap.
   let slept = next;
   if (!s.actors[actor].sleeping && !sharedEnabled(next))
     for (let i = 0; i < SLEEP_TURNS && slept.actors[actor].sleeping &&
       !tarotFinalReflection(slept, actor) && !slept.actors[actor].arcana?.spread?.some((slot) => slot.choice && slot.dream); i++) {
-      const on = play(
-        slept,
-        legalActions(slept, actor).find((a) => a.sleep),
-        slept.revision,
-        actor,
-      );
+      sleepTicking = true;
+      let on;
+      try { on = play(slept, legalActions(slept, actor).find((a) => a.sleep), slept.revision, actor); } finally { sleepTicking = false; }
       if (!on.ok) break;
       slept = on.state;
     }
+  if (slept !== next) validateWorld(slept);
   return { ok: true, state: slept };
 }
 // World objects remain mutable after validation, including their nested state.

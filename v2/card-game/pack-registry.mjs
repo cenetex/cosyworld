@@ -182,11 +182,12 @@ const entities = {
   ...packThings,
   ...packFixtures,
 };
-export const packEntity = (id) => (owns(entities, id) ? entities[id] : null);
+const entityMap = new Map(Object.entries(entities));
+export const packEntity = (id) => entityMap.get(id) ?? null;
 const waitingAtHome = (world, id) => {
+  if (!waitsAtHome.has(id)) return false;
   const item = packEntity(id);
   return (
-    waitsAtHome.has(id) &&
     world.items?.[id]?.holder === item.home &&
     packDefinition(item.packId).choices.some(
       (c) =>

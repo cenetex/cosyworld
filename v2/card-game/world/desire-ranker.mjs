@@ -30,36 +30,46 @@ const placeOf = (id) => packPlaces[id] ?? forest.places[id], thingOf = (id) => f
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v | 0), isNearTierUp = (lv) => lv === 5 || lv === 10 || lv === 14 || lv === 18;
 const packIdOf = (id) => packOf(id)?.id ?? placeOf(id)?.packId ?? thingOf(id)?.packId ?? packPeople[id]?.packId ?? "core";
 const roleOfFaction = (s, f) => (f ? (guardAuthority(s, f.guard) ? "crowned" : "uncrowned") : "natural");
-export const actorFaction = (s, actor) => factions().find((f) => membersOf(s, f).includes(actor)) ?? null;
-export const actorRoleKey = (s, actor) => roleOfFaction(s, actorFaction(s, actor));
+export function factionMemo(s) {
+  const members = new Map(), roles = new Map(), placeInfo = new Map();
+  const m = {
+    members: (f) => members.get(f) ?? (members.set(f, membersOf(s, f)), members.get(f)),
+    actor: (a) => factions().find((f) => m.members(f).includes(a)) ?? null,
+    role: (f) => roles.has(f) ? roles.get(f) : (roles.set(f, roleOfFaction(s, f)), roles.get(f)),
+    place: (id) => placeInfo.get(id) ?? (placeInfo.set(id, placeFactionInfo(s, id, m)), placeInfo.get(id)),
+  };
+  return m;
+}
+export const actorFaction = (s, actor, fm = factionMemo(s)) => fm.actor(actor);
+export const actorRoleKey = (s, actor, fm = factionMemo(s)) => fm.role(fm.actor(actor));
 
-function placeFactionInfo(s, placeId) {
+function placeFactionInfo(s, placeId, fm = factionMemo(s)) {
   const list = factions(), r = rivalries().find((x) => x.place === placeId);
   if (r) return { faction: list.find((f) => f.guard === r.guard) ?? null, role: kingOf(s, r) ? "crowned" : "uncrowned" };
   const holder = siteHolder(s, placeId);
   const fDirect = (holder && list.find((x) => x.guard === holder)) || list.find((f) => s.actors?.[f.guard]?.place === placeId);
-  if (fDirect) return { faction: fDirect, role: roleOfFaction(s, fDirect) };
+  if (fDirect) return { faction: fDirect, role: fm.role(fDirect) };
   let bestF = null, bestN = 0;
   for (const f of list) {
     let n = 0;
-    for (const m of membersOf(s, f)) { const a = s.actors?.[m]; if (a && !a.fate && !humanAvatar(m) && a.place === placeId) n++; }
+    for (const m of fm.members(f)) { const a = s.actors?.[m]; if (a && !a.fate && !humanAvatar(m) && a.place === placeId) n++; }
     if (n > bestN) { bestN = n; bestF = f; }
   }
   const fac = bestF ?? list.find((f) => f.shieldHome === placeId || f.posts?.some((p) => p.from === placeId || p.to === placeId)) ?? null;
-  return { faction: fac, role: roleOfFaction(s, fac) };
+  return { faction: fac, role: fm.role(fac) };
 }
-export const placeFaction = (s, placeId) => placeFactionInfo(s, placeId).faction;
-export const placeRoleKey = (s, placeId) => placeFactionInfo(s, placeId).role;
+export const placeFaction = (s, placeId, fm = factionMemo(s)) => fm.place(placeId).faction;
+export const placeRoleKey = (s, placeId, fm = factionMemo(s)) => fm.place(placeId).role;
 
-function itemFactionInfo(s, itemId) {
+function itemFactionInfo(s, itemId, fm = factionMemo(s)) {
   const h = s.items?.[itemId] ? rootHolder(s, itemId) : null;
   for (const a of [h, s.ecosystem?.itemLastHolder?.[itemId], thingOf(itemId)?.holder])
-    if (a && s.actors?.[a]) return { faction: actorFaction(s, a), role: actorRoleKey(s, a) };
-  return h && placeOf(h) ? placeFactionInfo(s, h) : { faction: null, role: "natural" };
+    if (a && s.actors?.[a]) return { faction: fm.actor(a), role: fm.role(fm.actor(a)) };
+  return h && placeOf(h) ? fm.place(h) : { faction: null, role: "natural" };
 }
 export const itemRoleKey = (s, itemId) => itemFactionInfo(s, itemId).role;
-export const desireBrainKey = (s, kind, id) =>
-  `${kind}:${kind === "avatar" ? actorRoleKey(s, id) : kind === "item" ? itemRoleKey(s, id) : kind === "place" ? placeRoleKey(s, id) : "natural"}`;
+export const desireBrainKey = (s, kind, id, fm = factionMemo(s)) =>
+  `${kind}:${kind === "avatar" ? actorRoleKey(s, id, fm) : kind === "item" ? itemFactionInfo(s, id, fm).role : kind === "place" ? placeRoleKey(s, id, fm) : "natural"}`;
 
 const header = (format) => ({ format, inDim: DESIRE_IN, hidden: DESIRE_H, shift: DESIRE_SHIFT, schemaHash: DESIRE_SCHEMA_HASH });
 export const createZeroDesireWeights = () => ({ ...header(DESIRE_RANKER_FORMAT), w1: new Int8Array(DESIRE_IN * DESIRE_H), b1: new Int32Array(DESIRE_H), w2: new Int8Array(DESIRE_H), b2: 0 });
@@ -148,11 +158,11 @@ function resolveWeights(hook, brainKey) {
 const feat = new Int32Array(DESIRE_IN);
 export function rankDesire(s, entityKind, entityId, candidates, hook = getDesireRanker(), roll = undefined) {
   if (!candidates?.length) return null;
-  const brainKey = desireBrainKey(s, entityKind, entityId), weights = resolveWeights(hook, brainKey);
+  const fm = factionMemo(s), brainKey = desireBrainKey(s, entityKind, entityId, fm), weights = resolveWeights(hook, brainKey);
   if (!weights) return null;
   const selfLv = entityLevel(s, entityId), selfTier = levelTier(selfLv).rank, selfNear = isNearTierUp(selfLv) ? 64 : 0;
   const selfPack = packIdOf(entityId), treasures = new Set(s.ecosystem?.treasures ?? []);
-  const selfFac = entityKind === "avatar" ? actorFaction(s, entityId) : entityKind === "item" ? itemFactionInfo(s, entityId).faction : placeFaction(s, entityId);
+  const selfFac = entityKind === "avatar" ? fm.actor(entityId) : entityKind === "item" ? itemFactionInfo(s, entityId, fm).faction : fm.place(entityId).faction;
   const actorPlace = entityKind === "avatar" ? s.actors?.[entityId]?.place ?? null : null;
   const itemHolder = entityKind === "item" && s.items?.[entityId] ? rootHolder(s, entityId) : null;
   const seed = s.run?.seed ?? 0, turn = s.turn ?? 0;
@@ -161,7 +171,7 @@ export function rankDesire(s, entityKind, entityId, candidates, hook = getDesire
     const c = candidates[i], t = c.target;
     const isPlace = c.kind === "place" || c.kind === "visit", isItem = c.kind === "item", isActor = !isPlace && !isItem;
     const candLv = c.lv ?? entityLevel(s, t), candTier = c.tier ?? levelTier(candLv).rank, delta = candTier - selfTier;
-    const tInfo = isActor ? { faction: actorFaction(s, t), role: actorRoleKey(s, t) } : isItem ? itemFactionInfo(s, t) : placeFactionInfo(s, t);
+    const tInfo = isActor ? { faction: fm.actor(t), role: fm.role(fm.actor(t)) } : isItem ? itemFactionInfo(s, t, fm) : fm.place(t);
     const tPlace = isPlace ? t : isActor ? s.actors?.[t]?.place : s.items?.[t] ? (s.actors[rootHolder(s, t)]?.place ?? rootHolder(s, t)) : null;
     const isLocal = c.local !== undefined ? Boolean(c.local) : Boolean(actorPlace && tPlace && (tPlace === actorPlace || placeOf(actorPlace)?.exits?.includes(tPlace)));
     const tkey = c.tkey ?? (isActor ? "actor" : isItem ? "item" : "place"), th = isItem ? thingOf(t) : null;
@@ -170,7 +180,7 @@ export function rankDesire(s, entityKind, entityId, candidates, hook = getDesire
     if (isActor && (entityKind === "avatar" || (itemHolder && s.actors?.[itemHolder]))) {
       const ref = entityKind === "avatar" ? entityId : itemHolder;
       friendly = Math.min(64, Math.max(0, s.actors[ref]?.trust?.[t] || 0, s.actors[t]?.trust?.[ref] || 0) * 24);
-    } else if (isActor && entityKind === "place") friendly = selfFac && membersOf(s, selfFac).includes(t) ? 64 : s.actors[t]?.visited?.includes(entityId) ? 32 : 0;
+    } else if (isActor && entityKind === "place") friendly = selfFac && fm.members(selfFac).includes(t) ? 64 : s.actors[t]?.visited?.includes(entityId) ? 32 : 0;
     else if (selfFac && tInfo.faction && selfFac.id === tInfo.faction.id) friendly = 32;
     feat[0] = (isPlace || (entityKind === "place" && isItem)) ? 64 : 0;
     feat[1] = isActor ? 64 : 0; feat[2] = entityKind === "avatar" && isItem ? 64 : 0;

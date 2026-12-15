@@ -481,8 +481,8 @@ export function settleCrossingUnlocks(s, senses, called = () => {}) {
   for (const c of crossings) {
     if (!c.unlockWhen) continue;
     const actor = Object.keys(s.actors).find((id) =>
-      entityActive(s, id) &&
-      c.unlockWhen.every((r) => conditionMet(s, r, senses, c.packId, id)),
+      c.unlockWhen.every((r) => conditionMet(s, r, senses, c.packId, id)) &&
+      entityActive(s, id),
     );
     if (!actor) continue;
     const completed = called(c, actor);
