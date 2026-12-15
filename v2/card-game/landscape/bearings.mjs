@@ -1,4 +1,4 @@
-import { terrace } from "./terraces.mjs";
+import { terrace, roomScale } from "./terraces.mjs";
 
 const chart = new Map();
 
@@ -18,8 +18,8 @@ function street(prefix, first, ...road) {
   for (const name of road) {
     const b = prefix + name;
     const { sign, width, rise, depth } = terrace(a, b);
-    const [x, y, z] = chart.get(a);
-    district("", [[b, x + sign * width, y + rise, z + depth + (terraces.get(b) ?? 0)]]);
+    const [x, y, z] = chart.get(a), scale = roomScale(a);
+    district("", [[b, x + sign * width * scale, y + rise, z + depth * scale + (terraces.get(b) ?? 0)]]);
     a = b;
   }
 }
@@ -27,7 +27,7 @@ function street(prefix, first, ...road) {
 district("", [
   ["reflected-shore", 0, 0, 0], ["theban-coast", -15, 0, -55], ["wilderness-valley", 54.3, -2.31, -5.58],
   ["boardyai-parlour", -10.04, -.198, -12.4], ["ratiradio-staff-kitchen", -8.45, -.198, -12.4],
-  ["ruby-high-courtyard", -37, 0, -21], ["attic", 17.6, -.54, 19.42],
+  ["ruby-high-courtyard", -37, 0, -21], ["attic", 11.5, -.54, 18.52],
   ["train", -22, 0, -.8], ["pavilion", -18, 0, 13], ["clearing", -2, 0, 24],
   ["theatre", -17, .7, 29], ["belfry", -33, 1.3, 19], ["hill", 15, .7, 33],
   ["glasshouse", 31, -.9, 34], ["willows-landing", -19, 0, 45],

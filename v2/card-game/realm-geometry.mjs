@@ -1,3 +1,4 @@
+import { roomScale } from "./landscape/terraces.mjs";
 import { rainCourt } from "./landscape/rain-court.mjs";
 import { realmPaths, routeSign, worldOrigin } from "./realm-routes.mjs";
 import { buildAttica, byCliff } from "./landscape/attica.mjs";
@@ -86,7 +87,7 @@ function ends(site, style, walk) {
       site: { id, region: { streamed: true } },
       style: { id, seed: style.seed, night: style.night },
       preview: true, facade: true,
-      offset: [x, y - .65, z - 5.8],
+      offset: [x, y - .65, z - 5.8 * r.link.scale],
     });
   }
   if (r.link?.overlook) {
@@ -106,6 +107,7 @@ function ends(site, style, walk) {
 
 function translate(data, stride, cell) {
   const { offset, side, edge } = cell;
+  const scale = stride !== 9 ? roomScale(cell.site.id) : 1;
   const p = cell.preview ? null : location(cell.site);
   const plaza = cell.plaza && (stride === 7 || stride === 11);
   const step = stride === 11 ? 3 : stride;
@@ -150,9 +152,9 @@ function translate(data, stride, cell) {
         data[j] = Math.max(-edge, Math.min(edge, data[j]));
         data[j + 2] = Math.min(3.7, data[j + 2]);
       }
-      data[j] += offset[0];
+      data[j] = data[j] * scale + offset[0];
       data[j + 1] += offset[1];
-      data[j + 2] += offset[2];
+      data[j + 2] = data[j + 2] * scale + offset[2];
       if (cell.back != null && data[j + 2] < cell.back) data[j + 2] = cell.back;
       else if (side && (data[j] - edge) * side > 0) data[j] = edge;
       else outside = false;
@@ -174,7 +176,7 @@ function translate(data, stride, cell) {
 const overland = route => route && (route.link?.form === "path" || (!route.link && route.kind === "path"));
 
 function bridge(kit, [a, b], { kind, link }) {
-  if (link) return stairway(kit, link, b.style.night);
+  if (link) return stairway(kit, link.model ?? link, b.style.night);
   const { box, beam, cylinder } = kit;
   if (kind === "door") {
     const yard = a.site.region.streamed ? b : a;
@@ -301,7 +303,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       const build = sceneBuilder(set.id);
       const mesh = roomMesh(build, set, cell.preview ? set.exitSide : cell.side || cell.exit, cache);
       if (set.id === "attic" && !set.portal) for (const batch of buildTerrain(atticWater, cell)) addBatch(batch, cell.phase);
-      const part = cell.facade || cell.mask || cell.ledge || cell.plaza || cell.side || cell.preview || cell.offset !== origin ? {
+      const part = roomScale(set.id) !== 1 || cell.facade || cell.mask || cell.ledge || cell.plaza || cell.side || cell.preview || cell.offset !== origin ? {
         ...mesh,
         vertices: translate(mesh.vertices.slice(), 7, cell),
         strokes: translate(mesh.strokes.slice(), 11, cell),
@@ -332,9 +334,17 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
         lamps.push([x + cell.offset[0], y + cell.offset[1], z + cell.offset[2], p, cell.phase]);
     }
   }
-  if (court) batches.push(...buildTerrain(kit => rainCourt(kit, court, style.night)));
+  function addPlan(batch, scale, phase, offset = origin) {
+    if (scale) for (let i = 0; i < batch.vertices.length; i += 9) {
+      batch.vertices[i] = batch.vertices[i] * scale + offset[0];
+      batch.vertices[i + 2] = batch.vertices[i + 2] * scale + offset[2];
+    }
+    addBatch(batch, phase);
+  }
+  if (court) for (const batch of buildTerrain(kit => rainCourt(kit, [0, court[1], 0], style.night)))
+    addPlan(batch, roomScale(radio.site.id), 0, court);
   if (route && !overland(route) && route.kind !== "cliff")
-    for (const batch of buildTerrain(kit => bridge(kit, cells, route))) addBatch(batch, temporary);
+    for (const batch of buildTerrain(kit => bridge(kit, cells, route))) addPlan(batch, route.link?.scale, temporary);
   for (const { link, offset, phase } of cliffs) {
     for (const batch of buildTerrain(kit => buildAttica(kit, link, style.night))) {
       const vertices = translate(batch.vertices, 9, { offset, preview: true, mask: country.setback(link, offset) });

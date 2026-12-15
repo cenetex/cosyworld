@@ -95,7 +95,7 @@ it("frames the same kitchen light across the ratiradio court from both direction
     const route = joinSites(a, b);
     const mesh = await prepareRealm(b, style(b), { route, source: style(a) });
     const hit = collisionProbe(mesh);
-    const lamp = [-1.47, 2.79, -3.14].map((n, i) => n + worldOrigin(kitchen)[i] - worldOrigin(b)[i]);
+    const lamp = [-1.47, 2.79, -3.14].map((n, i) => n * (i === 1 ? 1 : route.link.scale) + worldOrigin(kitchen)[i] - worldOrigin(b)[i]);
     for (const [w, h] of [[390, 844], [1280, 850]]) {
       const eye = route.camera({ u }, w, h, shoreFloor(h));
       const [x, y, z] = lamp;
@@ -106,6 +106,17 @@ it("frames the same kitchen light across the ratiradio court from both direction
       expect(mesh.sampleLights(eye, u).some(p => lamp.every((v, i) => Math.abs(v - p[i]) < .001))).toBe(true);
       expect(hit(eye, lamp.map((v, i) => v + .025 * (eye[i] - v)))).toBeUndefined();
     }
+  }
+});
+
+it("keeps covered crossings within one flight of the original radio stairs", () => {
+  const indoor = routes.filter(({ from, to }) => !from.startsWith("greek-") && !to.startsWith("greek-"));
+  expect(indoor).toHaveLength(12);
+  for (const { from, to } of indoor) {
+    const a = joinSites(site(from), site(to)), b = joinSites(site(to), site(from));
+    const length = a.mark("vale", 0, 0).length;
+    expect(length, from + " to " + to).toBeLessThanOrEqual(20.726);
+    expect(b.mark("vale", 0, 0).length).toBeCloseTo(length);
   }
 });
 
@@ -120,10 +131,10 @@ it("places each district on consistent streets even when the upper route doubles
     expect(link.halfSpan).toBeLessThan(.7);
     expect(link.rise).toBe(0);
   }
-  expect(radio[1].link.depth).toBeCloseTo(-16);
+  expect(radio[1].link.depth).toBeCloseTo(-10.4);
   expect(radio[1].link.wing).toBe(1);
   expect(radio[1].link.width).toBe(0);
-  expect(radio.reduce((sum, r) => sum + r.shift[0], 0)).toBeCloseTo(7.1);
+  expect(radio.reduce((sum, r) => sum + r.shift[0], 0)).toBeCloseTo(4.615);
   expect(radio[2].link.decks.some(d => d.stepped)).toBe(true);
   expect(radio.reduce((sum, r) => sum + r.link.rise, 0)).toBeCloseTo(2.04);
   const campus = ["courtyard", "greenhouse", "science-lab", "homeroom", "cafeteria", "courtyard"].map(s => "ruby-high-" + s);
@@ -134,7 +145,7 @@ it("places each district on consistent streets even when the upper route doubles
     expect(leg.link.decks.every(d => !d.stepped)).toBe(true);
   }
   expect(loop[1].shift[0]).toBe(0);
-  expect(loop[1].shift[2]).toBeLessThan(-10);
+  expect(loop[1].shift[2]).toBeCloseTo(-7.772);
   expect(loop[3].shift[0]).toBe(0);
   expect(loop[3].shift[2]).toBeCloseTo(-loop[1].shift[2]);
   expect(loop[2].link.overlook).toBe(campus[0]);
@@ -146,7 +157,7 @@ it("places each district on consistent streets even when the upper route doubles
   expect(library.link.rise).toBeCloseTo(5.04);
   const mid = link => link.ends[Math.floor(link.ends.length / 2)];
   const landing = mid(library.link), coveredWalk = mid(loop[2].link);
-  expect(landing[2] - coveredWalk[2]).toBeGreaterThan(1.32 + 1.45);
+  expect(landing[2] - coveredWalk[2]).toBeGreaterThan((1.32 + 1.45) * library.link.scale);
   expect(new Set(loop.map(r => r.link.form)).size).toBe(loop.length);
 });
 

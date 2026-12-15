@@ -3,7 +3,7 @@ import forest from "./forest.json" with { type: "json" };
 import { roadHeight, roadDepth } from "./shore-escort.mjs";
 import { canonicalPlace, crossings, packDefinitions, places, transports, frontierLayout, voidNumber, placeLightSource } from "./rules.mjs";
 import { trailRoutes, groupClose, projectFoot } from "./shore-route.mjs";
-import { terrace, flights, onLadder, crossingCamera } from "./landscape/terraces.mjs";
+import { terrace, worldFlight, onLadder, crossingCamera } from "./landscape/terraces.mjs";
 import { worldOrigin as anchor } from "./landscape/bearings.mjs";
 import { scenes } from "./shore-scenes.mjs";
 import { bankHeight, quayHeight, smoothStep } from "./landscape/surfaces.mjs";
@@ -233,7 +233,7 @@ export function joinSites(a, b, wheeled = false) {
   let points;
   if (link) {
     link.depth = q[2] - p[2];
-    Object.assign(link, flights(link, (p[0] + q[0]) / 2 + 0.9, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2));
+    Object.assign(link, worldFlight(link, (p[0] + q[0]) / 2 + 0.9, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2, a.id));
     const ends = sign > 0 ? link.ends : [...link.ends].reverse();
     points = [p, ...ends, q];
   } else if (door) {
@@ -286,7 +286,8 @@ export function joinSites(a, b, wheeled = false) {
       const bow = .62 * pass * (1 - smoothStep((lateral - .25) / .65));
       const portal = link?.form === "garret" || link?.form === "mirror";
       const depth = portal ? Math.min(1, Math.abs(lead.z - point.z) / Math.max(.001, gap * length * blend)) : 0;
-      point.z += side * (bow + (door || ladder ? 0 : .28 * blend)) * (1 - depth);
+      const stride = link?.scale ? .28 - .2 * blend : .28;
+      point.z += side * (bow + (door || ladder ? 0 : stride * blend)) * (1 - depth);
       return point;
     },
     camera({ u }, w, h, floor) {
