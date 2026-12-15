@@ -10,6 +10,7 @@ import { itemPlace, rootHolder } from "./items.mjs";
 import { DESIRE_ROLES, actorRoleKey, getDesireRanker, itemRoleKey, placeRoleKey, rankDesire } from "./desire-ranker.mjs";
 import { settleMythicOaths } from "./mythic-oaths.mjs";
 import { settleMythicWrath } from "./mythic-wrath.mjs";
+import { settleMythicOdyssey } from "./mythic-odyssey.mjs";
 
 const DONE_LIMIT = 12;
 const TREASURE_LIMIT = 512;
@@ -598,6 +599,7 @@ export function pickWeightedWant(s, actor, pool, roll) {
 }
 
 export function settleEcosystem(s, action, from) {
+  settleMythicOdyssey(s, action);
   if (!action || action.kind === "wait") return;
   ensureIndex();
   const actor = action.actor;
