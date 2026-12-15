@@ -620,7 +620,7 @@ export function createShoreView({
       state.company = isCompany(state.site);
       stage.toggleAttribute("data-shore-company", state.company);
       posed = null;
-      if (state.terrain.trip?.route?.kind !== "path" && state.terrain.trip?.route?.kind !== "cliff") {
+      if (!state.terrain.persistent) {
         state.terrain = realmWindow(input, state.site, null, null, null, cardIsCovered, cardIsClosed, weak ? 2 : 4);
         state.low = belowWaterline(state.terrain);
         prepareLandscape(gpu, state.site, state.local, state.terrain);

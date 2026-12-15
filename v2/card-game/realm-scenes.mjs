@@ -78,7 +78,7 @@ export function crossing(previous, site, move, reduced) {
   if (!previous || reduced || !move) return false;
   const expedition = move.verb === "expedition";
   const local = previous.site.region === site.region && !site.region.streamed &&
-    (expedition ? valleyJourney(previous.id, site.id) : sceneLink(previous.id, site.id));
+    (sceneLink(previous.id, site.id) ?? valleyJourney(previous.id, site.id));
   if (expedition && !local) return false;
   const route = !local && joinSites(previous.site, site, move.actorId === "ada" || move.targetId === "ada");
   if (!local && !route) return false;
@@ -101,7 +101,7 @@ export function offeredRoute(id, selected, closed, actions) {
   return target && !closed(target) && passage(id, target) ? target : null;
 }
 
-const openGround = kind => kind === "path" || kind === "cliff";
+const openGround = kind => ["path", "cliff", "gangway", "stars"].includes(kind);
 const cellKey = site => site.region.streamed ? site.id : site.region.id;
 
 export function realmWindow(input, site, walk, previous, target, covered, closed, limit = 4) {
@@ -119,7 +119,8 @@ export function realmWindow(input, site, walk, previous, target, covered, closed
   let trip = walk?.route ? { route: walk.route, source: walk.source } : null;
   // Retain the same pair on arrival, but recheck discovery and lighting on subsequent turns.
   const entry = previous?.trip?.route;
-  if (!walk && entry?.b === site && openGround(entry.kind) && roads.includes(entry.a.id)) {
+  if (!walk && entry?.b === site && openGround(entry.kind) && !closed(entry.a.id) &&
+      (roads.includes(entry.a.id) || known(entry.a).includes(site.id))) {
     const prior = visit(entry.a.id);
     if (prior?.site === entry.a) trip = { route: entry, source: prior.style };
   }
@@ -148,7 +149,7 @@ export function realmWindow(input, site, walk, previous, target, covered, closed
   }
   const index = neighbors.findIndex(cell => cell.site.id === target);
   if (index >= limit) neighbors[limit - 1] = neighbors[index];
-  return { trip, neighbors: neighbors.slice(0, limit) };
+  return { trip, neighbors: neighbors.slice(0, limit), persistent: true };
 }
 
 export function belowWaterline({ trip, neighbors }) {

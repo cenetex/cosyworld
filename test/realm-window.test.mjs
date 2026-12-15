@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { createWorld } from "../v2/card-game/world.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
 import { joinSites } from "../v2/card-game/realm-routes.mjs";
-import { belowWaterline, realmSite, realmWindow } from "../v2/card-game/realm-scenes.mjs";
+import { belowWaterline, crossing, realmSite, realmWindow } from "../v2/card-game/realm-scenes.mjs";
 
 function landscape() {
   const world = createWorld({ seed: 31, packScopes: { "greek-drama": "full" } });
@@ -23,6 +23,7 @@ const cells = plan => plan.neighbors.map(n => n.site.id);
 
 it.each([
   ["forest-cottage", "forest-garden"],
+  ["elysium-void-001", "elysium-void-002"],
   ["greek-delphi", "greek-oeta"],
   ["greek-cithaeron-shrine", "greek-road-cithaeron-eleusis"],
   ["greek-seven-gates", "greek-road-oeta-pass"],
@@ -76,4 +77,15 @@ it("keeps the sea clear of paths below the destination's local origin", () => {
   route.paths[0].points[0][1] = -.1;
   expect(belowWaterline(crossing)).toBe(true);
   expect(belowWaterline(at("pond").view())).toBe(false);
+});
+
+it("uses the existing valley terrain for a regular move beyond one trail segment", () => {
+  const { at } = landscape();
+  const { site } = at("forest-trail");
+  const previous = { id: site.id, site, actors: [] };
+  const destination = at("wilderness-frostpine-ridge").site;
+  const walk = crossing(previous, destination, { verb: "move" }, false);
+  expect(walk.trail.id).toBe(site.region.id);
+  expect(walk.route).toBeUndefined();
+  expect(crossing(previous, destination, { verb: "move" }, true)).toBe(false);
 });
