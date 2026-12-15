@@ -11,10 +11,11 @@ void main() {
   vec2 size = vec2(textureSize(shore,0));
   vec2 uv = gl_FragCoord.xy / size;
   vec4 center = texture(shore,uv);
-  // The ray pass stores circle of confusion in alpha. Zero keeps the cast
-  // in focus, with just enough filtering to soften high-contrast edges.
+  bool actor = center.a > .8;
+  float blur = actor ? 0. : center.a;
+  float minAlpha = center.a;
   vec2 px = min(1.4, size.y/792.) / size;
-  vec2 stepUV = max(px,.91/size) * (.82 + 3.18 * center.a);
+  vec2 stepUV = max(px,.91/size) * (.82 + 3.18 * blur);
   vec3 focus = center.rgb * 1.45;
   vec3 low=center.rgb, high=center.rgb;
   float weight = 1.45;
@@ -23,17 +24,20 @@ void main() {
   for (int i = 0; i < 5; ++i) {
     float dist = sqrt((float(i)+.5)*.2);
     dir = mat2(-.737369,.675490,-.675490,-.737369)*dir;
-    vec3 hit = texture(shore,uv + stepUV * dir * dist).rgb;
+    vec4 tap = texture(shore,uv + stepUV * dir * dist);
+    minAlpha = min(minAlpha,tap.a);
+    vec3 hit = tap.rgb;
     low=min(low,hit);
     high=max(high,hit);
     float gleam = dot(hit,hit);
-    weight += 1.+center.a*gleam;
-    focus += hit * (1.+center.a*gleam);
+    weight += 1.+blur*gleam;
+    focus += hit * (1.+blur*gleam);
     bloom += light(texture(shore,uv + px * dir * (.9 + dist*dist*11.)).rgb);
   }
   vec3 color = focus / weight;
   float edge=smoothstep(.061,.29,dot(high-low,vec3(.3,.56,.14)));
-  color = mix(center.rgb,color,mix(.47+.51*edge,1.,center.a));
+  color = mix(center.rgb,color,mix(.47+.51*edge,1.,blur));
   color += bloom * vec3(1.,.91,.82) * .069 * (1.-.56*color);
+  if(actor) color = mix(color,center.rgb,mix(.1,.60,smoothstep(.75,.99,minAlpha)));
   frag = vec4(color,1.);
 }
