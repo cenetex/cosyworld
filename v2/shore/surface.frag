@@ -99,7 +99,16 @@ void main(){
   vec3 axis=abs(n);
   vec2 q=axis.y>.62?p.xz:(axis.x>axis.z?p.zy:p.xy);
   float size=length(fwidth(q));
-  if(swatch.a<.38 || (water.w>=0. && p.y<-.002))discard;
+  if(swatch.a<.38)discard;
+  if(water.w>=0. && p.y<-.002){
+    bool submerged=water.w>0. && lens.w>0. && mirrorDepth>=0. && mat!=5 && mat!=20;
+    if(!submerged || camera.y<=0. || p.y<-.65)discard;
+    float z=1./gl_FragCoord.w;
+    float plane=z*camera.y/(camera.y-p.y);
+    if(plane>=180. || z-plane>.65)discard;
+    frag=vec4(water.rgb,0.);
+    return;
+  }
   vec3 c=swatch.rgb*pigment.rgb;
   if(mat>=8 && mat<=24)c=thebanSurface(mat,n,c,q,max(.0001,size));
   else if(mat!=5 || paintedSky<.5)c*=sunlight;
@@ -141,11 +150,20 @@ void main(){
     float edge=max(abs(lightUV.x-.5),abs(lightUV.y-.5));
     float slope=abs(dot(n,normalize(vec3(-.63,1.,.53))));
     float bias=.0018+.0038*(1.-slope);
-    float lit=texture(sunDepth,vec3(lightUV,.5-.025*p.y-bias));
+    vec2 texel=1.1/vec2(1536.,1024.);
+    vec2 a=vec2(.92,.39)*texel,b=vec2(-.39,.92)*texel;
+    float depth=.5-.025*p.y-bias;
+    float lit=.25*(texture(sunDepth,vec3(lightUV+a,depth))+texture(sunDepth,vec3(lightUV-a,depth))
+                  +texture(sunDepth,vec3(lightUV+b,depth))+texture(sunDepth,vec3(lightUV-b,depth)));
     float occlusion=(1.-lit)*(1.-smoothstep(.47,.50,edge))*(1.-smoothstep(25.,40.,d));
     c*=mix(vec3(1.),vec3(.61,.71,.885),occlusion*(1.-.68*night));
   }
   if(water.w>0. && p.y<1.65 && (mat==0 || (mat>=8 && mat!=20))){
+    if(p.y<.38 && shorelineStone(mat)){
+      float wet=1.-smoothstep(.035,.28+.1*noise(p.xz*5.),p.y);
+      float grazing=1.-sat(abs(dot(n,p-camera.xyz))/max(.001,d));
+      c=c*(1.-.23*wet)+air.rgb*.14*wet*grazing*grazing;
+    }
     float bounce=(1.-smoothstep(.08,1.65,p.y))*(1.-.78*axis.y);
     c+=mix(water.rgb,air.rgb,.32)*bounce*(.064+.14*c)*(1.-.65*snow);
   }
@@ -158,7 +176,7 @@ void main(){
       if(light.w<=0.)break;
       vec3 dir=light.xyz-p;
       float r2=dot(dir,dir);
-      float power=light.w/(.68+r2);
+      float power=light.w*flicker(light)/(.68+r2);
       key+=vec4(light.xyz,1.)*power*inversesqrt(.25+r2);
       warm+=power*(.28+.72*abs(dot(n,dir))*inversesqrt(.001+r2));
     }
@@ -198,12 +216,18 @@ void main(){
     float grit=(1.-smoothstep(.013,.044,size))*smoothstep(.73,.88,grain);
     c+=grit*(.044+.093*c)*vec3(1.,.83,.54);
   }
-  if(pigment.w==5.) c=mix(c,air.rgb,.095+.075*noise(p.xy*.55+vec2(tm*.016,0.)));
+  if(pigment.w==5.){
+    c=mix(c,air.rgb,.095+.075*noise(p.xy*.55+vec2(tm*.016,0.)));
+    if(abs(p.z+34.)<.01)c=coastalSky(c,p.xy,size);
+    vec3 rd=normalize(p-camera.xyz*vec3(1.,lens.w,1.));
+    if(rd.y>.21)c=mix(c,skyWeather(c,rd),.58*smoothstep(.21,.36,rd.y));
+  }
   bool masonry=(mat>=8 && mat<=11) || mat==17 || mat==23;
   bool foliage=mat==7 || mat==14 || mat==22 || mat==26;
   bool ground=(mat==0 && axis.y>.62 && p.y<.66) || mat==15 || mat==16 || mat==21;
   if(masonry || foliage || ground)c=mix(c,air.rgb,.24*smoothstep(5.,14.,d));
-  c=mix(c,air.rgb,air.w*smoothstep(7.,44.,d));
+  vec3 haze=mix(air.rgb,vec3(1.,.72,.45),.64*goldenHour());
+  c=mix(c,haze,air.w*smoothstep(7.,44.,d));
   if(air.w>.1 && d>7. && p.y<3.){
     float mist=noise(p.xz*.34+vec2(tm*.014,0.));
     float low=1.-smoothstep(.1,.86+1.76*mist,p.y);
