@@ -105,11 +105,13 @@ export function score(start, end) {
   return { ...n, residents: changed.size, thebes, total };
 }
 
+const ATOMIC = new Set(["want", "gaveUp", "stay", "glimpse", "doom"]);
 const diff = (a, b, path, out) => {
   if (same(a, b)) return out;
   if (
     a && b && typeof a === "object" && typeof b === "object" &&
-    !Array.isArray(a) && !Array.isArray(b)
+    !Array.isArray(a) && !Array.isArray(b) &&
+    !ATOMIC.has(path.at(-1)) && !["itemDesire", "placeDesire"].includes(path.at(-2))
   ) {
     for (const key of new Set([...Object.keys(a), ...Object.keys(b)]))
       diff(a[key], b[key], [...path, key], out);
