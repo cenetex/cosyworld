@@ -1,5 +1,5 @@
 import definition from "./boardyai.json" with { type: "json" };
-import { humanAvatarIds, humanPresent, sharedEnabled } from "./human-cast.mjs";
+import { humanAvatarIds, humanPresent } from "./human-cast.mjs";
 
 const lastSeen = (world, id) => {
   let seen = null;
@@ -13,9 +13,7 @@ const lastSeen = (world, id) => {
 export const boardyPack = definition;
 export const BOARDY = "boardyai";
 export const connectedHumans = (world) =>
-  sharedEnabled(world)
-    ? humanAvatarIds.filter((id) => humanPresent(world, id))
-    : [];
+  humanAvatarIds.filter((id) => humanPresent(world, id));
 export const boardyActive = (world) => connectedHumans(world).length >= 2;
 
 // Boardy reports his home and where he last saw each person.
