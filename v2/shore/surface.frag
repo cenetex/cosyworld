@@ -229,7 +229,7 @@ void main(){
   }
   if(pigment.w==5.){
     c=mix(c,air.rgb,.095+.075*noise(at.xy*.55+vec2(tm*.016,0.)));
-    if(abs(p.z+34.)<.01)c=coastalSky(c,p.xy,size);
+    if(abs(p.z+102.)<.01)c=coastalSky(c,p.xy/3.,size/3.);
     vec3 rd=normalize(p-camera.xyz*vec3(1.,lens.w,1.));
     if(rd.y>.21)c=mix(c,skyWeather(c,rd),.58*smoothstep(.21,.36,rd.y));
   }

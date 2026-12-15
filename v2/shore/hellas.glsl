@@ -87,7 +87,7 @@ float keyPattern(vec2 uv){
 }
 vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
   vec3 at=p+anchor;
-  if(mat==20) return ridge(vec2(at.x,p.y),size);
+  if(mat==20) return ridge(vec2(at.x,p.y)/3.,size/3.);
   vec3 axis=abs(n);
   float aa=clamp(size,.005,.045);
   float detail=1.-smoothstep(.009,.042,size);
