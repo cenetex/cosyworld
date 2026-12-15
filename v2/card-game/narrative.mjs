@@ -536,13 +536,9 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
       const temperament = coordinateTemperament(world, id);
       const facts = [
         ...firstLoafFacts(world, id, nameOf),
-        ...(world.mythic?.oaths ? oathNarrativeFacts(world, id, nameOf) : []),
-        ...odysseyNarrativeFacts(world, id, nameOf),
-        ...labyrinthNarrativeFacts(world, id),
         ...(id === AJAX && id === shade ? ajaxOfferingReceipts(world) : []),
         ...(glimpsed ? [glimpsed] : []),
         ...foresight(world, id, nameOf),
-        ...wrathNarrativeFacts(world, id, nameOf),
         ...(want ? [want] : []),
         ...(cause
           ? [rumourWords(world, cause, {
@@ -551,6 +547,10 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
               legend: (thing) => packThings[thing]?.legend,
             })]
           : []),
+        ...(world.mythic?.oaths ? oathNarrativeFacts(world, id, nameOf) : []),
+        ...odysseyNarrativeFacts(world, id, nameOf),
+        ...labyrinthNarrativeFacts(world, id),
+        ...wrathNarrativeFacts(world, id, nameOf),
         ...(kind === "avatar" && !beforeFirstLight ? exchangeFacts(world, id, played) : []),
         null,
         ...(id === BOARDY ? boardyFacts(world, nameOf) : []),
