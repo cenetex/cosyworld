@@ -1,4 +1,5 @@
-uniform vec4 world[34];
+uniform vec4 world[35];
+#define anchor world[34].xyz
 #define sunlight world[33].rgb
 #define paintedSky world[33].w
 #define params world[0]
@@ -14,7 +15,7 @@ const vec3 amber=LAMP_COLOR;
 float sat(float x){return clamp(x,0.,1.);}
 float goldenHour(){return sat(sunlight.r-sunlight.b);}
 float flicker(vec4 light){
-  float phase=dot(light.xyz,vec3(3.1,5.7,2.3))+tm;
+  float phase=dot(light.xyz+anchor,vec3(3.1,5.7,2.3))+tm;
   return 1.+.036*sin(phase*4.3)+.019*sin(phase*9.7);
 }
 float hash(vec2 p) {

@@ -48,7 +48,7 @@ float shimmer(vec3 ray,vec3 toLamp,float depth){
   return glint*smoothstep(-.35,0.,depth-along)/(1.+.17*along);
 }
 vec3 reflection(vec2 uv,vec3 p,vec3 rd,float rayLength,float plane,float z){
-  vec2 q=p.xz*vec2(1.85,10.);
+  vec2 q=(p.xz+anchor.xz)*vec2(1.85,10.);
   float t=tm*water.w;
   float reach=1.-smoothstep(8.,45.,plane);
   vec3 crests=pondWaves(q,t);
