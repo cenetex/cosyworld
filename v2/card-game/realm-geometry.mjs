@@ -312,7 +312,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
     for (const batch of buildTerrain(kit => bridge(kit, cells, route))) addBatch(batch, temporary);
   for (const { link, offset, phase } of cliffs) {
     for (const batch of buildTerrain(kit => buildAttica(kit, link, style.night))) {
-      const vertices = translate(batch.vertices, 9, { offset, preview: true });
+      const vertices = translate(batch.vertices, 9, { offset, preview: true, mask: country.setback(link, offset) });
       if (vertices.length) addBatch({ vertices, material: batch.material }, phase);
     }
   }

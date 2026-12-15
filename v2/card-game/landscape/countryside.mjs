@@ -239,7 +239,7 @@ function* corridors() {
   for (const { from, to, kind } of realmPaths.values()) {
     if (kind !== "cliff") continue;
     const route = joinSites(routeSite(from), routeSite(to));
-    yield { from, to, kind, sign: 1, points: route.paths[0].points.map(p => add(p, route.origin)) };
+    yield { from, to, kind, link: route.link.key, sign: 1, points: route.paths[0].points.map(p => add(p, route.origin)) };
   }
 }
 
@@ -271,7 +271,7 @@ function floorAt(region) {
 let atlas;
 function survey() {
   const fields = new Map(), roads = new Map(), clear = new Map(), cliffs = new Map();
-  const districts = new Map();
+  const districts = new Map(), cuts = new Map();
   function merge(mask, k, low, high) {
     const cell = mask.get(k);
     if (cell) {
@@ -286,8 +286,8 @@ function survey() {
       }
     }
   }
-  for (const { from, to, kind, points, sign } of corridors()) {
-    const mask = kind === "cliff" ? cliffs : new Map();
+  for (const { from, to, kind, points, sign, link } of corridors()) {
+    const mask = new Map();
     const road = { key: from + "/" + to, start: district(from), finish: district(to),
       points: sign > 0 ? points : [...points].reverse() };
     if (kind !== "cliff") roads.set(road.key, road);
@@ -305,7 +305,10 @@ function survey() {
         }
       }
     }
-    if (kind !== "cliff") {
+    if (kind === "cliff") {
+      cuts.set(link, mask);
+      for (const [k, cell] of mask) merge(cliffs, k, cell.low, cell.high);
+    } else {
       const targets = [clear];
       for (const id of [from, to]) {
         const k = districtKey(routeSite(id));
@@ -351,7 +354,28 @@ function survey() {
         cell.dist = 0;
       }
     }
-  return { fields, roads, clear, cliffs, districts, grade: junction(roads.values()) };
+  const native = new Set();
+  for (const { from } of realmPaths.values()) {
+    const site = routeSite(from), { region } = site;
+    if (region.streamed || native.has(region)) continue;
+    native.add(region);
+    const [a, h, b] = worldOrigin(site);
+    for (const leg of region.paths.keys()) {
+      const count = Math.ceil(region.mark("vale", leg, 0).length);
+      for (let i = 0; i <= count; i++) {
+        const p = region.mark("vale", leg, i / count);
+        const u = Math.round((p.x + a) / step), v = Math.round((p.z + b) / step);
+        for (let x = u - 2; x <= u + 2; x++) for (let z = v - 2; z <= v + 3; z++) {
+          const cell = fields.get(key(x, z));
+          if (cell) {
+            cell.limit = Math.min(cell.limit, p.y + h);
+            cell.dist = 0;
+          }
+        }
+      }
+    }
+  }
+  return { fields, roads, clear, cliffs, districts, cuts, grade: junction(roads.values()) };
 }
 
 export function countryside(joins, origin, seed, approaches = []) {
@@ -393,11 +417,11 @@ export function countryside(joins, origin, seed, approaches = []) {
     }
   }
 
-  function reserved(left, right, low, high, back, front, mask = clear) {
+  function reserved(left, right, low, high, back, front, mask) {
     for (let i = Math.floor(left); i <= right; i++)
       for (let j = Math.floor(back); j <= front; j++) {
-        const k = key(i, j), cell = mask.get(k);
-        if (mask === clear && atlas.cliffs.has(k)) return true;
+        const k = key(i, j), cell = (mask ?? clear).get(k);
+        if (!mask && atlas.cliffs.has(k)) return true;
         if (cell && high > cell.low && low < cell.high) return true;
       }
     return false;
@@ -463,7 +487,7 @@ export function countryside(joins, origin, seed, approaches = []) {
     kit.phase?.(0);
   }
   function clearance(site) {
-    const mask = atlas.districts.get(districtKey(site));
+    const mask = site.id === "greek-road-athens-piraeus" ? clear : atlas.districts.get(districtKey(site));
     if (!mask) return;
     const [x, y, z] = worldOrigin(site).map((v, i) => v - origin[i]);
     const floor = !site.region.streamed && floorAt(site.region);
@@ -482,5 +506,13 @@ export function countryside(joins, origin, seed, approaches = []) {
       return true;
     };
   }
-  return { blocked, clearance, draw };
+  function setback(link, offset) {
+    const ids = link.key.split("/");
+    const nearby = [...atlas.cuts].filter(([id]) =>
+      id !== link.key && id.split("/").some(end => ids.includes(end)));
+    const floor = link.y + offset[1] + Math.abs(link.rise) / 2 + .1;
+    return (l, r, low, high, b, f) => high > floor &&
+      (blocked(l, r, low, high, b, f, clear) || nearby.some(([, mask]) => blocked(l, r, low, high, b, f, mask)));
+  }
+  return { blocked, clearance, draw, setback };
 }

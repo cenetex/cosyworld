@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { terrace } from "../v2/card-game/landscape/terraces.mjs";
 import { joinSites, realmPaths } from "../v2/card-game/realm-routes.mjs";
-import { realmSite, realmWindow } from "../v2/card-game/realm-scenes.mjs";
+import { crossing, realmSite, realmWindow } from "../v2/card-game/realm-scenes.mjs";
 import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
@@ -297,6 +297,29 @@ it("opens a sightline past the north gate stoa from Assembly to the Thinkery", a
   for (let i = 1; i < 10; i++) {
     const u = i / 10, { x, y, z } = route.mark("vale", 0, u);
     const eye = route.camera({ u }, 960, 680, shoreFloor(680));
+    expect(hit([x, y + 1.55, z], eye), String(u)).toBeUndefined();
+  }
+});
+
+it.each([
+  ["city-road-fork", "civic-avenue"],
+  ["eleusis", "eleusis-lower-precinct"],
+  ["attic-farm", "wine-press"],
+  ["cithaeron", "cithaeron-shrine"],
+])("reserves the walking view from %s to %s against neighboring terrain", async (from, to) => {
+  const a = site("greek-" + from), b = site("greek-" + to);
+  const walk = crossing({ site: a, id: a.id, local: style(a), actors: [] }, b, { verb: "move" }, false);
+  const known = () => false;
+  const view = { ...input(b.id), traveler: "vale" };
+  const { trip, neighbors, roads } = realmWindow(view, b, walk, known, known);
+  const scene = await prepareRealm(b, style(b), trip, undefined, neighbors, roads);
+  const hit = collisionProbe(scene, -30);
+  const track = walk.route || b.region;
+  for (let i = 3; i <= 7; i++) {
+    const u = i / 10, leg = walk.leg;
+    const { x, y, z } = track.mark("vale", leg, u);
+    const eye = track.camera({ leg, u }, 960, 680, shoreFloor(680));
+    expect(hit([x, y + .19, z], [x, y + 1.55, z]), String(u)).toBeUndefined();
     expect(hit([x, y + 1.55, z], eye), String(u)).toBeUndefined();
   }
 });
