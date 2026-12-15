@@ -1,5 +1,20 @@
 import { atticaLink, cliffWalk } from "./attica.mjs";
-import { smoothStep } from "./surfaces.mjs";
+import { theban } from "../shore-materials.mjs";
+import { marketAwning, pottery } from "./street-sets.mjs";
+import { quayHeight, smoothStep } from "./surfaces.mjs";
+
+export function marketTerraces(kit, layer) {
+  const quay = quayHeight(2.7);
+  marketAwning(kit, [-11.16, quay, 2.7], 2.24, 1.76, 2.8, "#a73724");
+  pottery(kit, [-10.99, quay, 3.61], layer("arcade"));
+  const x = -10.85, z = -9.24;
+  const y = quayHeight(z) + .15;
+  kit.box(theban.masonry, [x, y - .21, z + .62], [1.92, .42, 1.48]);
+  kit.box(theban.marble, [x, y - .046, z + 1.42], [2, .1, .16]);
+  kit.box(theban.masonry, [x, y - .32, z + 1.54], [1.88, .26, .4]);
+  pottery(kit, [x + .17, y, z + .73], layer("hill market"));
+  marketAwning(kit, [-12.01, quayHeight(-15.13), -15.13], 3.32, 2.3, 2.85, "#257677", .717);
+}
 
 const rooms = {
   "ratiradio-staff-kitchen": [0, 0, 0],

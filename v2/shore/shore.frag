@@ -32,7 +32,7 @@ float shimmer(vec3 ray,vec3 toLamp,float depth){
   float glint=exp(-dot(miss,miss)/(.025+.017*along*along));
   return glint*smoothstep(-.35,0.,depth-along)/(1.+.17*along);
 }
-vec3 reflection(vec2 uv,vec3 p,float plane,float z){
+vec3 reflection(vec2 uv,vec3 p,vec3 rd,float rayLength,float plane,float z){
   vec2 q=p.xz*vec2(1.85,10.);
   float t=tm*water.w;
   float reach=1.-smoothstep(8.,45.,plane);
@@ -42,7 +42,7 @@ vec3 reflection(vec2 uv,vec3 p,float plane,float z){
   vec2 sampleAt=clamp(uv+waves*lens.xy*(.005+.007*reach),.001,.999);
   float beyond=forwardDepth(texture(poolZ,sampleAt).r);
   vec4 reflectee=texture(poolPaint,sampleAt);
-  vec3 rd=normalize(p-camera.xyz);
+  rd*=sign(plane);
   vec3 ray=reflect(rd,vec3(0.,1.,0.));
   vec3 base=beyond>plane && beyond<650.?reflectee.rgb:sky(ray);
   float glass=smoothstep(.30,.34,reflectee.a)*(1.-smoothstep(.375,.4,reflectee.a));
@@ -52,7 +52,7 @@ vec3 reflection(vec2 uv,vec3 p,float plane,float z){
   vec3 c=mix(water.rgb*(.68+.49*swell+.16*chop),base,mix(fresnel,.91,person*.48));
   c+=vec3(.27,.31,.36)*silver*(.44+water.w*.39);
   c+=air.rgb*.05*lace*smoothstep(.43,.68,chop);
-  float depth=(beyond-plane)*length(p-camera.xyz)/max(.01,plane);
+  float depth=(beyond-plane)*(abs(plane)*rayLength)/max(.01,plane);
   float glint=lantern.w>.5?shimmer(ray,lantern.xyz-p,depth):0.;
   for(int i=16;i<24;i++){
     vec4 light=world[i];
@@ -97,12 +97,14 @@ void main(){
     float outside=smoothstep(.104,.392,margin);
     float arc=r*34.+phase*11.+.65*sin(v.x*13.);
     float bend=tide*outside;
-    float angle=bend*(.35*sin(phase*3.+r*3.)+.024*sin(arc));
+    float ripple=.024*sin(arc);
+    float angle=bend*(.35*sin(phase*3.+r*3.)+ripple);
     float pitch=1.+bend*(.44+.28*phase);
-    vec2 turn=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*v;
+    float ca=cos(angle),sa=sin(angle);
+    vec2 turn=mat2(ca,sa,-sa,ca)*v;
     turn.y/=pitch;
     turn.x*=1.+.59*bend*turn.y;
-    turn*=1.-bend*(.18+.024*sin(arc));
+    turn*=1.-bend*(.18+ripple);
     turn.y+=.009*bend*sin(arc+v.x*5.);
     float inside=length(vec2(turn.x,max(0.,abs(turn.y)-.129)));
     uv=center+mix(v,turn,smoothstep(.085,.15,inside))/aspect;
@@ -111,29 +113,30 @@ void main(){
     rings=bend*pow(.5+.5*cos(arc),8.);
   }
   vec2 ray=(uv-vec2(.5,lens.z))/lens.xy;
-  vec3 rd=vec3(ray,-1.);
+  vec3 view=vec3(ray,-1.);
   float cy=cos(camera.w),sy=sin(camera.w);
-  rd.xz=mat2(cy,sy,-sy,cy)*rd.xz;
+  view.xz=mat2(cy,sy,-sy,cy)*view.xz;
+  float rayLength=length(view);
+  vec3 rd=view/rayLength;
   float z=forwardDepth(texture(castZ,uv).r);
-  float plane=rd.y<-.0001 ? -camera.y/rd.y : 1e6;
+  float plane=view.y<-.0001 ? -camera.y/view.y : 1e6;
   vec4 sampleColor=texture(castPaint,uv);
   vec3 c=sampleColor.rgb;
   bool actor=sampleColor.a>.6;
   if(mirrorDepth<0. && sampleColor.a>.26 && sampleColor.a<.38 && plane<180.){
-    vec3 pool=reflection(uv,camera.xyz+rd*plane,plane,z);
+    vec3 pool=reflection(uv,camera.xyz+view*plane,rd,rayLength,plane,z);
     c=mix(pool,c,(sampleColor.a-.27)*8.4);
   }else if(water.w>=0. && plane<z && plane<180.){
-    c=reflection(uv,camera.xyz+rd*plane,plane,z);
+    c=reflection(uv,camera.xyz+view*plane,rd,rayLength,plane,z);
     z=plane;
     actor=false;
-  }else if(z>650.)c=sky(normalize(rd));
+  }else if(z>650.)c=sky(rd);
   else if(sampleColor.a>.4 && !actor && z<14. && params.w>1.5){
     float shade=contactShade(uv,z)*(1.-smoothstep(9.,14.,z));
     c*=1.-vec3(.335,.284,.193)*shade;
   }
   if(actor)c=c*(1.09-.081*c);
-  float end=z*length(rd);
-  rd=normalize(rd);
+  float end=z*rayLength;
   if(lantern.w>.5)c+=glow(rd,end,lantern,.69);
   for(int i=16;i<24;i++){
     if(world[i].w<=0.)break;

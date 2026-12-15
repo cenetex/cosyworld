@@ -16,8 +16,8 @@ vec3 brushwork(vec3 color,vec3 n,vec2 q,float size,int mat){
   float wash=noise(q*vec2(2.7,4.8));
   if(foliage)stroke=vec2(q.x+.3*q.y,q.y-.46*q.x+wash*.12);
   stroke.y+=.066*wash+.022*sin(stroke.x*6.+stroke.y*2.);
-  float tooth=noise(stroke*(foliage?vec2(16.,29.):vec2(7.,39.)));
-  float grain=mix(tooth,.5,smoothstep(.009,.04,size));
+  float fadeTooth=smoothstep(.009,.04,size);
+  float grain=fadeTooth<1.?mix(noise(stroke*(foliage?vec2(16.,29.):vec2(7.,39.))),.5,fadeTooth):.5;
   float daub=.58*wash+.42*grain;
   float strength=smoothstep(.54,.78,daub)-smoothstep(.54,.78,1.-daub);
   vec3 c=color;
@@ -90,8 +90,8 @@ void main(){
   }
   if(mat==29||mat==30){
     if(mat==30&&lens.w<0.)discard;
-    float blend=1.-smoothstep(.64+.079*sin(17.*st.y+tm),1.,abs(st.x));
-    frag=vec4(blackWater(st,mat==29),mat==29?.25:.27+.10*blend);
+    float alpha=mat==29?.25:.27+.10*(1.-smoothstep(.64+.079*sin(17.*st.y+tm),1.,abs(st.x)));
+    frag=vec4(blackWater(st,mat==29),alpha);
     return;
   }
   vec4 swatch=mat>=8 ? vec4(1.) : texture(paint,st);
@@ -148,7 +148,8 @@ void main(){
   if((mat==0 || (mat>=8 && mat!=20)) && d<40.){
     vec2 lightUV=.5+(p.xz+p.y*vec2(.63,-.53))/vec2(128.,84.);
     float edge=max(abs(lightUV.x-.5),abs(lightUV.y-.5));
-    float slope=abs(dot(n,normalize(vec3(-.63,1.,.53))));
+    const vec3 shadowLight=vec3(-.486374116,.772022406,.409171875);
+    float slope=abs(dot(n,shadowLight));
     float bias=.0018+.0038*(1.-slope);
     vec2 texel=1.1/vec2(1536.,1024.);
     vec2 a=vec2(.92,.39)*texel,b=vec2(-.39,.92)*texel;
@@ -203,7 +204,7 @@ void main(){
       c*=1.-vec3(1.,.92,.8)*shade;
       if(warm>.001){
         vec3 light=key.xyz-p*key.w;
-        float gleam=pow(sat(dot(light/max(.001,length(light)),reflect(normalize(p-camera.xyz),n))),36.);
+        float gleam=pow(sat(dot(light/max(.001,length(light)),reflect((p-camera.xyz)/max(.0001,d),n))),36.);
         c+=amber*gleam*.084*noise(p.xz*vec2(21.,41.))*(1.-shade)*min(1.,warm);
       }
     }

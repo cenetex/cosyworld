@@ -1,5 +1,6 @@
 import { theban } from "../shore-materials.mjs";
 import { heightField, noise, samples, scatter } from "./relief.mjs";
+import { marketTerraces } from "./terraces.mjs";
 import { quayHeight, smoothStep } from "./surfaces.mjs";
 
 const { crag, meadow, paving } = theban;
@@ -22,6 +23,19 @@ export function promontory(seed) {
     },
   );
   return { field, layer };
+}
+
+function bollard({ cylinder, beam }, x, z) {
+  const y = quayHeight(z);
+  const at = (u, h, d = 0) => [x + u, y + h, z + d];
+  cylinder(theban.masonry, at(0, 0), .12, .34, .31, undefined, .87, 8);
+  cylinder(theban.marble, at(0, .12), .07, .31, .24, undefined, 1, 8);
+  cylinder(theban.masonry, at(0, .19), .4, .22, .177, undefined, .93, 8);
+  cylinder(theban.marble, at(0, .59), .108, .26, .238, undefined, 1, 8);
+  const bronze = (a, b, w) => beam(theban.bronze, a, b, w, [.24, .24, .76, .76]);
+  bronze(at(0, .49, .16), at(0, .49, .28), .068);
+  const ring = a => at(.116 * Math.sin(a), .372 + .116 * Math.cos(a), .259 - .017 * Math.cos(a));
+  for (let i = 0; i < 12; i++) bronze(ring(i * Math.PI / 6), ring((i + 1) * Math.PI / 6), .032);
 }
 
 function lanternPool(kit, slab, a, b, z, end, lamp, sheen) {
@@ -114,4 +128,6 @@ export function coastline(kit, { seed, night, quayLamp }, cypress) {
   pave(-16, 16, 4.2, 14.45, 14);
   pave(-16, -4.4, -2, 4.2, 9);
   pave(-16, -4.4, -9.6, -2, 11);
+  for (const x of [-.83, 2.32, 7.93]) bollard(kit, x, 4.59);
+  marketTerraces(kit, layer);
 }
