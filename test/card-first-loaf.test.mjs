@@ -29,9 +29,23 @@ const run = (start, steps) => steps.reduce((s, step) => reload(act(s, a =>
   !a.sleep && !a.guards && Object.entries(step).every(([key, value]) => a[key] === value))), start);
 const meal = s => s.log.findLast(e => e.verb === "eat").sharedWithIds;
 const cue = s => firstLoafCue(s, "vale")?.label;
+const atTable = () => {
+  const s = greekStart();
+  Object.assign(s.actors[guest], { place: court, want: null });
+  return s;
+};
+const pestered = (world) => {
+  const s = structuredClone(world);
+  const seq = s.log.at(-1).seq;
+  (s.motives.grievances[baker] ??= []).push({
+    other: guest, kind: "pestering", reason: "Ismene kept asking for the same belongings.",
+    turn: s.turn, weight: 1, incident: `event:${seq}`, lastTouched: s.turn, repaired: false,
+  });
+  return reload(s);
+};
 
 it("allows an ordinary supper or gift without starting a quarrel", () => {
-  const s = run(greekStart(), bake);
+  const s = run(atTable(), bake);
   expect(cue(s)).toBe("Who will serve?");
   expect(run(s, [give(baker, bread)]).firstLoaf).toBeUndefined();
   expect(run(s, [supper]).firstLoaf).toBeUndefined();
@@ -43,7 +57,7 @@ it("allows an ordinary supper or gift without starting a quarrel", () => {
 });
 
 it("separates each obstruction, the later refusal, testimony, belief and a real exchange", () => {
-  const s = run(greekStart(), serve);
+  const s = run(atTable(), serve);
   expect(s.firstLoaf.phase).toBe("compete");
   expect(s.firstLoaf.contest).toBeUndefined();
   const refused = run(s, [talk(elder), talk(elder)]);
@@ -69,7 +83,7 @@ it("separates each obstruction, the later refusal, testimony, belief and a real 
 });
 
 it("keeps a completed walk distinct from consent, even when the hosts help each other", () => {
-  const s = run(greekStart(), [...quarrel, talk(guest), ...there]);
+  const s = run(atTable(), [...quarrel, talk(guest), ...there]);
   expect(cue(s)).toBe("Ask about supper");
   const declined = run(s, [...back, supper]);
   expect(declined.firstLoaf.joined).toBe(true);
@@ -80,7 +94,7 @@ it("keeps a completed walk distinct from consent, even when the hosts help each 
   const homeAgain = run(invited, back);
   expect(homeAgain.firstLoaf.repair).toBeGreaterThan(homeAgain.firstLoaf.refusal);
   expect(cue(homeAgain)).toBe("Share Bread");
-  const blocked = run(homeAgain, [wait, wait, wait]);
+  const blocked = run(pestered(homeAgain), [wait, wait, wait]);
   expect(cardPlay(blocked, [bread]).action).toBeNull();
   const stalled = playerQuestCards(blocked).find(q => q.ritual === "first-loaf");
   expect(questCaption(stalled)).toMatch(/Dione.*Ismene.*won't eat together/);
@@ -102,14 +116,14 @@ it("keeps a completed walk distinct from consent, even when the hosts help each 
 }, 15000);
 
 it("requires a second witnessed exchange at the table after the earlier truce", () => {
-  const s = run(greekStart(), [...quarrel, wait, ...there, talk(guest), ...back, supper]);
+  const s = run(atTable(), [...quarrel, wait, ...there, talk(guest), ...back, supper]);
   expect(s.firstLoaf.repair).toBeGreaterThan(s.firstLoaf.exchange);
   expect(s.firstLoaf.taught.kind).toBe("welcome");
 });
 
 it("teaches the Elder to leave only a freshly baked loaf at the well and keeps the source private", () => {
   const lay = { kind: "drop", target: well, item: bread };
-  const first = run(greekStart(), [...quarrel, wait, walk(well), move(court), talk(elder), lead(elder, well), lay]);
+  const first = run(atTable(), [...quarrel, wait, walk(well), move(court), talk(elder), lead(elder, well), lay]);
   expect(first.firstLoaf.taught.seen).toContain(elder);
   expect(run(first, [take(bread), lay]).firstLoaf.practice).toBeUndefined();
   const second = run(first, [take(bread), supper, ...another]);
@@ -134,7 +148,7 @@ it("replays the walk and meal identically in the shared host bundle, including t
     return remote;
   };
   const seats = { actor: "vale", claimed: ["vale"], present: ["vale"] };
-  let world = both({ op: "create", seed: 7, save: encodeSave(greekStart()), ...seats }).world;
+  let world = both({ op: "create", seed: 7, save: encodeSave(atTable()), ...seats }).world;
   for (const step of [...quarrel, talk(guest), ...there, talk(guest), ...back, supper]) {
     const view = both({ op: "view", world, ...seats });
     expect(view.world.firstLoaf).toBeUndefined();

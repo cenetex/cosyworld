@@ -20,7 +20,7 @@ import {
   transports,
 } from "../pack-registry.mjs";
 import { DAYLIGHT_TURNS } from "../pack-rules.mjs";
-import { transportPlace } from "../pack-transport.mjs";
+import { calledByHuman, transportPlace } from "../pack-transport.mjs";
 import { factions, membersOf } from "../faction.mjs";
 import { shieldlessGuardId, unclaimedShields, wearsShield } from "../guard-shields.mjs";
 import { gateGuardIds, gateOpenBy, gatePost, kingTrusts } from "../gate-presence.mjs";
@@ -267,7 +267,7 @@ function offstagePlayAllowed(s, id, action) {
   const desireSail = Boolean(getDesireRanker());
   const freeTraveler = () => id !== shieldlessGuardId && !Number.isFinite(rangeOf(s, id)) && !keepsHome(s, id);
   if (action.kind === "move") return (expanded || desireSail) && freeTraveler() &&
-    (transportPlace(s.actors[id].place) || transportPlace(action.target));
+    (transportPlace(s.actors[id].place) || (transportPlace(action.target) && !calledByHuman(s, action.target)));
   if (action.kind === "course" && desireSail && freeTraveler()) return true;
   if (action.kind === "accompany" && action.destination && transportPlace(action.destination) &&
       (!freeTraveler() || Number.isFinite(rangeOf(s, action.target)) || keepsHome(s, action.target))) return false;
@@ -539,7 +539,8 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
     }
     const to = step?.kind === "move" ? step.target : null;
     const canBoard = Boolean(getDesireRanker()) && id !== shieldlessGuardId && !Number.isFinite(rangeOf(s, id)) && !keepsHome(s, id) &&
-      !Object.entries(s.actors).some(([who, x]) => controlledByHuman(s, who) && x.place === to);
+      !Object.entries(s.actors).some(([who, x]) => controlledByHuman(s, who) && x.place === to) &&
+      !calledByHuman(s, to);
     if (!to || escortBlocksMove(s, id, to) || (transportPlace(to) && target !== home && !canBoard)) { if (!to && roams) delete a.homeward; continue; }
     travel(s, id, to);
     settleEcosystem(s, { kind: "move", actor: id, target: to }, here);

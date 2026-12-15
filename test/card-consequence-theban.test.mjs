@@ -131,8 +131,10 @@ const consequences = (world) => ({
     .map((id) => [id, world.items[id].holder]),
 });
 function keeps(before, next) {
-  for (const key of ["receipts", "met"])
-    expect(next.packs[pack][key]).toMatchObject(before.packs[pack][key]);
+  expect(next.packs[pack].receipts).toMatchObject(before.packs[pack].receipts);
+  const became = (id) => (before.became?.[id] ? id : next.became?.[id] ?? id);
+  for (const [id, turn] of Object.entries(before.packs[pack].met))
+    expect(next.packs[pack].met[became(id)], id).toBe(turn);
   for (const [, , flag] of rites)
     if (before.packs[pack].flags[flag])
       expect(next.packs[pack].flags[flag]).toBe(true);
@@ -143,8 +145,10 @@ function keeps(before, next) {
   for (const id of travelers) {
     const was = before.actors[id],
       now = next.actors[id];
-    for (const [from, [turn]] of Object.entries(was.closed ?? {}))
-      expect(now.closed?.[from]?.[0], from).toBeGreaterThanOrEqual(turn);
+    for (const [from, [turn]] of Object.entries(was.closed ?? {})) {
+      const key = from.split(":").map(became).join(":");
+      expect(now.closed?.[key]?.[0], from).toBeGreaterThanOrEqual(turn);
+    }
     expect(now.visited).toEqual(expect.arrayContaining(was.visited));
     expect(now.xp).toBeGreaterThanOrEqual(was.xp);
     expect(now.upgrades).toEqual(was.upgrades);

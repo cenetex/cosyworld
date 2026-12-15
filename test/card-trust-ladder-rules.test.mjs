@@ -70,7 +70,7 @@ it("still picks the wanted thing up when no want waits on trust", () => {
 
 it("does not take a staged want below its trust", () => {
   const s = world(place(next, 2));
-  expect(s.actors[R].want?.target).not.toBe(next);
+  expect(stagedNext(s, R)).toBeNull();
   s.actors[R].trust.vale = 1;
   s.actors[R].trust[other] = 3;
   expect(stagedNext(s, R)).toBeNull();

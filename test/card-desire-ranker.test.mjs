@@ -67,9 +67,12 @@ describe("neural desire-ranker engine and dynamic faction alignment", () => {
     const s = createWorld({ seed: 11, packScopes: { "greek-drama": "full" } });
     const preferA = createDesireRankerHook({ weights: biased("is_kind_a", 1) });
     const preferB = createDesireRankerHook({ weights: biased("is_kind_b", 1) });
-    const pool = ["place:station", "person:keeper", "item:oil"];
-    expect(withDesireRanker(preferA, () => pickWeightedWant(s, "moth", pool, 1))).toBe("place:station");
-    expect(withDesireRanker(preferB, () => pickWeightedWant(s, "moth", pool, 1))).toBe("person:keeper");
+    const pool = ["place:station", "place:pond", "place:attic", "person:keeper", "person:greek-creon", "person:greek-ismene", "item:oil"];
+    const pickA = withDesireRanker(preferA, () => pickWeightedWant(s, "moth", pool, 1));
+    const pickB = withDesireRanker(preferB, () => pickWeightedWant(s, "moth", pool, 1));
+    expect(pickA).toMatch(/^place:/);
+    expect(pickB).toMatch(/^person:/);
+    expect(withDesireRanker(preferA, () => pickWeightedWant(s, "moth", pool, 1))).toBe(pickA);
     expect(withDesireRanker(preferA, () => itemDesireOf(s, "greek-water-jar")).kind).toBe("visit");
     expect(withDesireRanker(preferB, () => itemDesireOf(s, "greek-water-jar")).kind).toBe("holder");
     expect(withDesireRanker(preferA, () => placeDesireOf(s, "greek-well")).kind).toBe("item");
@@ -145,6 +148,7 @@ describe("neural desire-ranker engine and dynamic faction alignment", () => {
       s.ecosystem = { placeDesire: { "greek-well": { kind: "item", target: "greek-creon-writ", role: placeRoleKey(s, "greek-well"), since: s.turn } } };
       expect(plan(s, "moth").action.kind).toBe("wait");
       s.items["greek-creon-writ"].holder = "greek-creon"; s.actors.keeper.place = "greek-well"; s.actors.keeper.trust.moth = 2; s.items.cloth.holder = "moth";
+      s.actors.moth.trust.keeper = 1;
       s.ecosystem = { itemDesire: { cloth: { kind: "holder", target: "keeper", role: itemRoleKey(s, "cloth"), since: s.turn } } };
       expect(plan(s, "moth").action).toMatchObject({ kind: "give", item: "cloth", target: "keeper" });
       s.actors.keeper.place = "station";

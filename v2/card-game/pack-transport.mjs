@@ -366,6 +366,15 @@ function callPath(s, id, place, turn) {
   return lanePath(s, id, state.dock, place, null, { emptyRecall: true });
 }
 
+export function calledByHuman(s, place) {
+  const found = Object.entries(transports).find(([, t]) => t.place === place);
+  if (!found) return false;
+  const [id, t] = found;
+  return t.docks.some((dock) => dock !== read(s, id)?.dock &&
+    Object.entries(s.actors).some(([who, a]) => a.place === dock && controlledByHuman(s, who)) &&
+    Boolean(callPath(s, id, dock, s.turn + 1)));
+}
+
 const approachText = (name, remaining) =>
   `${name} is ${remaining} sea ${remaining === 1 ? "leg" : "legs"} away.`;
 

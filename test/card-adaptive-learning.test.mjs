@@ -294,9 +294,10 @@ it("gives an earlier helpful gift credit when the later request reaches the goal
       expect(res.ok).toBe(true);
       w = res.state;
     }
-    const trials = (w.memories["greek-ismene"]?.learning || []).filter(
-      (t) => t.version === 2,
-    );
+    const trials = Object.entries(w.memories)
+      .filter(([id]) => id !== "vale")
+      .flatMap(([, m]) => m?.learning || [])
+      .filter((t) => t.version === 2);
     expect(trials.length).toBeGreaterThanOrEqual(2);
     expect(trials.map((t) => t.action.kind)).toContain("talk");
     expect(trials.map((t) => t.action.kind)).not.toContain("wait");

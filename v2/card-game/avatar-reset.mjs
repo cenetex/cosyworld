@@ -4,6 +4,7 @@ import { forgetWitness } from "./memory.mjs";
 import { enableMotives } from "./motives.mjs";
 import { settleHeldItems } from "./held-item.mjs";
 import { humanAvatars } from "./human-cast.mjs";
+import { withDesireRanker } from "./world/desire-ranker.mjs";
 
 export function settleHomeItems(world, claimed = []) {
   for (const avatar of humanAvatars.filter((a) => a.id !== "vale")) {
@@ -24,7 +25,7 @@ export function settleHomeItems(world, claimed = []) {
 export function resetAvatar(world, id) {
   // The fresh record is a new shared world's, where it lives as a resident
   // with a want (#1846).
-  const fresh = enableMotives(createWorld({ opening: true }));
+  const fresh = withDesireRanker(null, () => enableMotives(createWorld({ opening: true })));
   fresh.sharedVersion = 1;
   settleHomeItems(fresh);
   fillSeatWants(fresh);

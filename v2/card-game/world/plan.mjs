@@ -9,7 +9,7 @@ import {
   humanAvatar,
   humanPresent,
 } from "../human-cast.mjs";
-import { resentment, valueOf } from "../motives.mjs";
+import { giftDecision, resentment, valueOf } from "../motives.mjs";
 import { toldWant } from "../talk-quest.mjs";
 import { hostile } from "./factions.mjs";
 import { firstLoafIntent } from "./first-loaf.mjs";
@@ -362,7 +362,8 @@ function opportunisticDesireAction(s, actor, actions, canExecute) {
     !needed(s, actor, iid) && !keepReason(s, actor, iid) && !heldCrown(s, actor, iid) &&
     !crownCarried(s, actor, iid) && !things[iid]?.office && !things[iid]?.requires?.length;
   const pDesire = placeDesireOf(s, here);
-  if (pDesire?.kind === "item" && !pDesire.classic && safeItem(pDesire.target)) {
+  if (pDesire?.kind === "item" && !pDesire.classic && safeItem(pDesire.target) &&
+      valueOf(s, actor, pDesire.target) <= 3) {
     const drop = actions.find((a) => a.kind === "drop" && a.item === pDesire.target && ok(a));
     if (drop) return drop;
   }
@@ -373,7 +374,8 @@ function opportunisticDesireAction(s, actor, actions, canExecute) {
     if (iDesire?.kind !== "holder") continue;
     const give = actions.find((a) => a.kind === "give" && a.item === iid && a.target === iDesire.target &&
       !controlledByHuman(s, a.target) && expects(s, a) && !hostile(s, actor, a.target) &&
-      !resentment(s, actor, a.target) && !priorRefusal(s, actor, a) && ok(a));
+      !resentment(s, actor, a.target) && !priorRefusal(s, actor, a) &&
+      giftDecision(s, actor, iid, a.target).accepted && ok(a));
     if (give) return give;
   }
   if (!held(s, actor) && !keepsHome(s, actor) && (travels(actor, s) || wanders(s, actor))) {
@@ -597,7 +599,9 @@ function wantPlan(s, actor, acts = plannedActions(s, actor)) {
     (want?.kind === "item" && want.step?.verb === "give" && rootHolder(s, nearbyWantedItem(s, actor, want)) === actor && s.actors[want.step.to]?.place === here && find("give", (a) => matchesWantedItem(want, a.item) && a.target === want.step.to && expects(s, a)));
   if (met) return { action: met };
   const visit = scheduledVisit(s, actor);
-  const levelHome = levelReturnHome(s, actor);
+  const followsHuman = want?.kind === "item" && s.items[want.target] &&
+    controlledByHuman(s, rootHolder(s, want.target));
+  const levelHome = !followsHuman && levelReturnHome(s, actor);
   if (levelHome) {
     const step =
       here === levelHome || (dwelling(s, actor) && (!visit || attending(s, actor)))

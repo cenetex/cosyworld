@@ -43,6 +43,7 @@ describe("residents play after dawn and dusk where no player is", () => {
   it("walks a roaming resident to its want one step at a time", () => {
     let s = lifeWorld({ turn: 2 * DAY_TURNS - 1, place: "greek-harbor" });
     s.actors["greek-creon"].want = want(s, "place", "greek-courtyard");
+    s.actors["greek-creon"].stay = { at: "greek-palace", until: s.turn };
     s = reload(s);
     const path = [s.actors["greek-creon"].place];
     for (let i = 0; i < 3 * DAY_TURNS && path.at(-1) !== "greek-courtyard"; i++) {

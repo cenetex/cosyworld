@@ -192,7 +192,6 @@ export function rankDesire(s, entityKind, entityId, candidates, hook = getDesire
     if (at >= 0 || top.length < TOP_PICKS) top.splice(at < 0 ? top.length : at, 0, { c, score, tie });
     if (top.length > TOP_PICKS) top.pop();
   }
-  // The world's seed picks one of the three best, so two worlds differ.
   const pick = top[fnv1a32(`${seed}:${turn}:${entityKind}:${entityId}:pick`) % top.length];
   if (hook.onChoice) hook.onChoice({ entityKind, entityId, brainKey, turn, chosen: pick.c, score: pick.score, candidates: candidates.length });
   return pick.c;
