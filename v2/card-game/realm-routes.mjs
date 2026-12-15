@@ -68,6 +68,7 @@ export function joinSites(a, b, wheeled = false) {
   const start = mark(a),
     end = mark(b);
   const link = terrace(a.id, b.id) ?? (kind === "path" ? bearing(a.id, b.id) : null);
+  if (link?.form === "path" && (!a.region.streamed || !b.region.streamed)) link.rise = end.y - start.y;
   if (wheeled && link?.form === "ladder") link.form = "ramp";
   const sign = link?.sign || routeSign(a.id, b.id);
   const door = kind === "door";
