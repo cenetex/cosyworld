@@ -2,10 +2,14 @@ import forest from "../forest.json" with { type: "json" };
 import { elysiumModelTalked, isElysiumModel, isElysiumModelToken, keepsElysiumToken } from "../elysium-models.mjs";
 import { gateGuardIds, gatePost, kingTrusts } from "../gate-presence.mjs";
 import { controlledByHuman, heldByHuman, humanAvatar, residentAvatar } from "../human-cast.mjs";
-import { knowsFact } from "../knowledge.mjs";
+import { canLiftGuardShield, ownsGuardShield } from "../guard-shields.mjs";
+import { learnTold } from "../quest-learn.mjs";
+import { askOffer } from "../offer-chance.mjs";
+import { isDoomCard } from "./prophecy.mjs";
+import { knowsFact, questFactId } from "../knowledge.mjs";
 import { keepReason } from "../life.mjs";
 import { activeGrievances, giftDecision, resentment, socialTravel, tradeDecision, valueOf } from "../motives.mjs";
-import { wantsWeavingSupply } from "../pack-items.mjs";
+import { reservedItem, wantsWeavingSupply } from "../pack-items.mjs";
 import { recitalContext } from "../pack-recital.mjs";
 import { anchored, entityActive, packActorIds, packDefinitions, packGiveChoice, packTalkChoice } from "../pack-registry.mjs";
 import { hasTemperament } from "../pack-rules.mjs";
@@ -14,7 +18,7 @@ import { DAY_TURNS, needsEscort } from "../resident-home.mjs";
 import { residentAsleep } from "../resident-sleep.mjs";
 import { questFor, toldWant } from "../talk-quest.mjs";
 import { refusalWhy, revealed } from "../want-talk.mjs";
-import { heldOf, knownActors as readKnownActors, matchesMeal, wantOf, wantedItems } from "../want.mjs";
+import { heldOf, knownActors as readKnownActors, matchesMeal, tradePayment, wantOf, wantedItems } from "../want.mjs";
 import { takes } from "./arcana.mjs";
 import { nameOf, things } from "./catalog.mjs";
 import { keepsServing, declinesServing, learnsOffering, walkTogether, wantsSupper } from "./first-loaf.mjs";
@@ -107,6 +111,54 @@ export function canTrade(s, actor, give, receive, known = readKnownActors) {
     tradeWilling(s, actor, give, receive)
   );
 }
+const protectedGood = (s, id) => !entityActive(s, id) || isDoomCard(id) ||
+  isElysiumModelToken(id) || reservedItem(s, id) || things[id]?.office;
+
+export function askPrice(s, owner, viewer, item) {
+  const want = s.actors[owner]?.want;
+  if (want?.kind !== "item" || want.step || want.tag || !revealed(s, owner, want, viewer) ||
+      s.items[item]?.holder !== owner || humanHeld(s, owner) || owner === viewer ||
+      rootHolder(s, want.target) === owner || willingToGive(s, owner, item, viewer)) return null;
+  const payment = tradePayment(s, owner);
+  if ((payment && item !== payment) || protectedGood(s, item) || protectedGood(s, want.target) ||
+      keepsElysiumToken(owner, item) || keepsServing(s, owner, item, viewer) || keepReason(s, owner, item) ||
+      ownsGuardShield(owner, item) || ownsGuardShield(viewer, want.target) ||
+      !canLiftGuardShield(s, viewer, item) || !tradeWilling(s, viewer, want.target, item)) return null;
+  return want.target;
+}
+
+const priceMemory = (s, owner, viewer, want) =>
+  s.knowledge?.known?.[viewer]?.[questFactId(owner, want)];
+
+export function quoteAsk(s, { actor, target, item }) {
+  if (!controlledByHuman(s, actor) || !askPrice(s, target, actor, item)) return;
+  const want = s.actors[target].want;
+  learnTold(s, target, actor, want);
+  const memory = priceMemory(s, target, actor, want);
+  if (!memory) return;
+  askOffer(s, actor, target);
+  if (!tradePayment(s, target)) memory.quote = { item, since: want.since };
+}
+
+export function quotedPayment(s, owner, viewer) {
+  const authored = tradePayment(s, owner);
+  if (authored) return authored;
+  const want = s.actors[owner]?.want;
+  if (want?.kind !== "item") return null;
+  const quote = priceMemory(s, owner, viewer, want)?.quote;
+  return quote && quote.since === want.since && askPrice(s, owner, viewer, quote.item)
+    ? quote.item : null;
+}
+
+export function copyQuote(s, owner, from, to) {
+  const want = s.actors[owner]?.want;
+  if (want?.kind !== "item") return;
+  const quote = priceMemory(s, owner, from, want)?.quote;
+  const memory = priceMemory(s, owner, to, want);
+  if (memory && quote && quote.since === want.since && askPrice(s, owner, to, quote.item))
+    memory.quote = { ...quote };
+}
+
 function giftWilling(s, item, recipient) {
   return (
     controlledByHuman(s, recipient) ||

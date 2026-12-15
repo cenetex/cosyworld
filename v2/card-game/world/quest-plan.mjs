@@ -4,14 +4,14 @@ import { reservedItem } from "../pack-items.mjs";
 import { crossings, packGiveChoice } from "../pack-registry.mjs";
 import { canBorrowPondLamp, owedPondLamp } from "../pond-lamp-loan.mjs";
 import { toldWant } from "../talk-quest.mjs";
-import { heldOf, holdsAsWanted, layItemCopies, matchesWantedItem, missingLayItems, tradePayment, wantedItems } from "../want.mjs";
+import { heldOf, holdsAsWanted, layItemCopies, matchesWantedItem, missingLayItems, wantedItems } from "../want.mjs";
 import { nameOf, theName, things } from "./catalog.mjs";
 import { explorationStep, hasResidentTrust } from "./assist-offers.mjs";
 import { rootHolder } from "./items.mjs";
 import { levelQuest } from "./level-quest.mjs";
 import { stepGoal } from "./lock-goals.mjs";
 import { routeBetween, toward } from "./routing.mjs";
-import { mealConflict, SUPPER_WAIT, accompanyDecision, expects, priorRefusal, willingToGive } from "./social.mjs";
+import { mealConflict, SUPPER_WAIT, accompanyDecision, expects, priorRefusal, quotedPayment, willingToGive } from "./social.mjs";
 
 const advice = (hint, action = null) => ({ hint, action });
 const roadClosed = () => advice("The way is closed. Try another route or wait.");
@@ -145,7 +145,7 @@ export function questPlan(s, actor, actions) {
     if (!held) return acquire(ids);
     if (step?.at && here !== step.at) return destination(step.at);
     if (step?.verb === "give") {
-      const payment = tradePayment(s, step.to);
+      const payment = quotedPayment(s, step.to, actor);
       const trade = payment && pick("trade", a => a.target === step.to && a.item === held &&
         a.receive === payment && !priorRefusal(s, actor, a) && expects(s, a));
       if (trade) return advice(`Trade ${theName(held)} for ${theName(payment)}.`, trade);

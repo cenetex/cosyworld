@@ -56,6 +56,15 @@ function handActions(world) {
     : legalActions(world);
 }
 
+export function questTalk(world, quest, listener) {
+  if (!quest || quest.unheard || quest.completed || quest.face === "locked") return null;
+  const owner = quest.offer ?? quest.assisting;
+  if (!people[owner] || !people[listener]) return null;
+  return handActions(world).find(action => action.kind === "talk" &&
+    action.target === listener && action.questOwner === owner && action.factId &&
+    (!quest.factId || action.factId === quest.factId)) ?? null;
+}
+
 const lampBox = (id, at) => ({ id, kind: "lamp", at, open: false, want: null, goals: [] });
 
 export function shutBoxes(world) {

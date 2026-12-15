@@ -143,7 +143,7 @@ import {
 import {
   availableCards,
   gateBoxLabel,
-  settledChoice,
+  settledChoice, questTalk,
   invitationPartner,
   shutBoxes,
   withCardLocks,
@@ -1360,7 +1360,7 @@ function choose(id) {
   const next = transitionHandTap(
     { selected, roomFan, avatarFan, questOpen, rowCollapsed, restedChoice, expandedHolders },
     {
-      id, actor, placeHere: placeHere(), room, roomLocks,
+      id, actor, placeHere: placeHere(), room, roomLocks, pairQuest: questOpen && !cardIsClosed(id) && questTalk(world, pickedQuest(), id),
       keepLampWay: (way, partner) => people[partner] && sealedReason(world, way) === LAMP_LOCK,
       packState: pack.state, packHas: pack.has(id), packTop: Boolean(pack.frameFor(id)?.top),
       packRunning: pack.running, meeting, isThing: Boolean(things[id]), choiceKey: dialogueStack.choiceKey(),

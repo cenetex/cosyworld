@@ -1,6 +1,6 @@
 // Quest cards and earned tarot rewards read their presentation from the rules.
 import { LEVEL_CAP, assistOffers, hasResidentTrust, levelQuest, CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, questIdeaId, tarotCardLevel } from "./rules.mjs";
-import { mealConflict, firstLoafCue, tradePayment, sharedWalkCards, toldWant, crossings, groupOn, transports, transportScenery } from "./rules.mjs";
+import { mealConflict, firstLoafCue, quotedPayment, sharedWalkCards, toldWant, crossings, groupOn, transports, transportScenery } from "./rules.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
 import { TAROT_BACK, TAROT_LOCKED_BACK } from "./locked-box.mjs";
@@ -37,7 +37,7 @@ export function questVisible(world, quest) {
 const questShape = (world, actor, want, key, index) => {
   const ideaId = questIdeaId(actor, want);
   const owner = want.step?.verb === "give" && want.step.to;
-  const payment = owner && world.actors[owner]?.want?.target === want.target && tradePayment(world, owner);
+  const payment = owner && world.actors[owner]?.want?.target === want.target && quotedPayment(world, owner, actor);
   return {
     key,
     index,
@@ -220,11 +220,17 @@ const SPOKEN = {
   kind: kindOf,
   drink: (id) => consumable(id) === "drink",
 };
+export function questTalkCaption(quest, listener, known) {
+  const who = known(listener) ? inSentence(listener) : "someone";
+  return `Talk to ${who} · ${questCaption(quest, false, null, known)}`;
+}
+
 export function offerWords(quest, known = () => true) {
   const who = nameOf(quest.offer),
     from = quest.heardFrom,
     source = from ? `${who} via ${nameOf(from)}` : who,
     said = quest.goal ?? quest;
+  if (quest.needsTrust) return "Earn trust by bringing someone what they need";
   if (quest.shipCall) return quest.shipCall.status;
   if (said.step?.verb === "trade") return questCaption(quest, false, null, known);
   if (quest.unheard || quest.returnTrip || (quest.kind === "item" && quest.offer === quest.target && quest.step?.verb === "bring"))
@@ -334,6 +340,7 @@ export function questCaption(
     const source = quest.model && known(quest.model) ? ` · from ${nameOf(quest.model)}` : "";
     return quest.label + source;
   }
+  if (quest.needsTrust && quest.offer) return offerWords(quest, known);
   if (quest.unheard) return quest.kind === "place" ? "Wait here to learn what’s missing" :
     `Talk to ${known(quest.offer) ? nameOf(quest.offer) : "someone"} to hear their request`;
   if (quest.returnTrip) {
