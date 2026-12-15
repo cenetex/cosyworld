@@ -240,7 +240,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
     [link.ends[0], link.ends.at(-1)].map(p => p.map((n, i) => n + offset[i] + fixed[i])));
   const country = (joins.length || cliffs.length) && countryside(joins, fixed, style.seed, approaches);
   if (country) for (const cell of cells) {
-    cell.mask = country.blocked;
+    cell.mask = country.clearance(cell.site);
     cell.ledge = byCliff(cell.site.id);
     cell.plaza = !cell.ledge && !cell.side && !cell.preview && cell.site.region.streamed && cell.site.id.startsWith("greek-");
     if (cell.site.id === "forest-cottage") {
@@ -260,7 +260,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       const build = sceneBuilder(set.id);
       const mesh = roomMesh(build, set, cell.preview ? set.exitSide : cell.side || cell.exit, cache);
       if (set.id === "attic") batches.push(...buildTerrain(atticWater, cell));
-      const part = cell.mask || cell.side || cell.preview || cell.offset !== origin ? {
+      const part = cell.mask || cell.ledge || cell.plaza || cell.side || cell.preview || cell.offset !== origin ? {
         ...mesh,
         vertices: translate(mesh.vertices.slice(), 7, cell),
         strokes: translate(mesh.strokes.slice(), 11, cell),

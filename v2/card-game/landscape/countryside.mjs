@@ -187,22 +187,27 @@ function* corridors() {
   }
 }
 
+const districtKey = site => site.region.streamed ? site.id : site.region.id;
 let atlas;
 function survey() {
   const fields = new Map(), roads = new Map(), clear = new Map(), cliffs = new Map();
+  const districts = new Map();
+  function merge(mask, k, low, high) {
+    const cell = mask.get(k);
+    if (cell) {
+      cell.low = Math.min(cell.low, low);
+      cell.high = Math.max(cell.high, high);
+    } else mask.set(k, { low, high });
+  }
   function reserve(mask, x, y, z, radius, head) {
     for (let a = Math.floor(x - radius); a <= x + radius; a++) {
       for (let b = Math.floor(z - radius); b <= z + radius; b++) {
-        const k = key(a, b), cell = mask.get(k);
-        if (cell) {
-          cell.low = Math.min(cell.low, y + 0.11);
-          cell.high = Math.max(cell.high, y + head);
-        } else mask.set(k, { low: y + 0.11, high: y + head });
+        merge(mask, key(a, b), y + .11, y + head);
       }
     }
   }
   for (const { from, to, kind, points, sign } of corridors()) {
-    const mask = kind === "cliff" ? cliffs : clear;
+    const mask = kind === "cliff" ? cliffs : new Map();
     const road = { key: from + "/" + to, start: district(from), finish: district(to),
       points: sign > 0 ? points : [...points].reverse() };
     if (kind !== "cliff") roads.set(road.key, road);
@@ -219,6 +224,16 @@ function survey() {
             mix(p.z, eye[2], t) + offset[2], 0.83, eye[1] - p.y + 2.1);
         }
       }
+    }
+    if (kind !== "cliff") {
+      const targets = [clear];
+      for (const id of [from, to]) {
+        const k = districtKey(routeSite(id));
+        if (!districts.has(k)) districts.set(k, new Map());
+        targets.push(districts.get(k));
+      }
+      for (const [k, cell] of mask)
+        for (const target of targets) merge(target, k, cell.low, cell.high);
     }
     let last;
     for (let i = 0; i < points.length; i++) {
@@ -247,7 +262,7 @@ function survey() {
       }
     }
   }
-  return { fields, roads, clear, cliffs, grade: junction(roads.values()) };
+  return { fields, roads, clear, cliffs, districts, grade: junction(roads.values()) };
 }
 
 export function countryside(joins, origin, seed, approaches = []) {
@@ -284,18 +299,18 @@ export function countryside(joins, origin, seed, approaches = []) {
     }
   }
 
-  function reserved(left, right, low, high, back, front, scenery = true) {
+  function reserved(left, right, low, high, back, front, mask = clear) {
     for (let i = Math.floor(left); i <= right; i++)
       for (let j = Math.floor(back); j <= front; j++) {
-        const k = key(i, j), cell = clear.get(k);
-        if (scenery && atlas.cliffs.has(k)) return true;
+        const k = key(i, j), cell = mask.get(k);
+        if (mask === clear && atlas.cliffs.has(k)) return true;
         if (cell && high > cell.low && low < cell.high) return true;
       }
     return false;
   }
-  function blocked(left, right, low, high, back, front) {
+  function blocked(left, right, low, high, back, front, mask) {
     const [x, y, z] = origin;
-    return reserved(left + x, right + x, low + y, high + y, back + z, front + z, false);
+    return reserved(left + x, right + x, low + y, high + y, back + z, front + z, mask);
   }
   function draw(kit) {
     for (const cell of fields.values()) {
@@ -343,5 +358,9 @@ export function countryside(joins, origin, seed, approaches = []) {
         undefined, corners.map(c => c.color));
     }
   }
-  return { blocked, draw };
+  function clearance(site) {
+    const mask = atlas.districts.get(districtKey(site));
+    return mask && ((l, r, y, h, b, f) => blocked(l, r, y, h, b, f, mask));
+  }
+  return { blocked, clearance, draw };
 }
