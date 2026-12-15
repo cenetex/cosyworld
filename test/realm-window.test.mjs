@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { prepareRealm, sceneryVisibility } from "../v2/card-game/realm-geometry.mjs";
+import { prepareRealm, sceneryLights, sceneryVisibility } from "../v2/card-game/realm-geometry.mjs";
 import { expect, it } from "vitest";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
@@ -198,4 +198,15 @@ it("eases exclusive scenery and preserves shared scenery throughout travel", () 
   expect(samples(3)[0]).toBe(0);
   expect(samples(3)[3]).toBe(1);
   expect(samples(3)[6]).toBe(0);
+});
+
+it("keeps hidden lamps out of the eight lighting slots and fades their brightness with the scenery", () => {
+  const lamps = [[1, 2, 0, 1, 1], [2, 2, 0, 2, 2], [3, 2, 0, 3, 0]];
+  const levels = t => sceneryLights(lamps, [0, 0, 4], t).map(l => l[3]);
+  expect(levels(0)).toEqual([1, 3]);
+  expect(levels(.25)).toEqual([1, 1, 3]);
+  expect(levels(.5)).toEqual([1, 2, 3]);
+  expect(levels(1)).toEqual([2, 3]);
+  const street = Array.from({ length: 12 }, (_, i) => [i, 2, 0, 1, 0]);
+  expect(sceneryLights(street.reverse(), [0, 2, 1], .5).map(l => l[0])).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
 });

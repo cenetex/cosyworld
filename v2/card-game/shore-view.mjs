@@ -287,13 +287,13 @@ export function createShoreView({
     try {
       const streamed = region.streamed || trip?.route || neighbors.length ||
         local.doors?.jocasta || (site.id === "behind-station" && (local.doors.parlour || local.doors.kitchen));
-      let batches, rooms, lights;
+      let batches, rooms, sampleLights;
       if (streamed) {
         const realm = await import("./realm-geometry.mjs");
         if (device !== gpu || device.request !== request) return;
         let count = neighbors.length;
         do {
-          ({batches, rooms, lights} = await realm.prepareRealm(site, local, trip, cache, neighbors.slice(0, count), roads));
+          ({batches, rooms, sampleLights} = await realm.prepareRealm(site, local, trip, cache, neighbors.slice(0, count), roads));
           if (device !== gpu || device.request !== request) return;
           if (batches.length <= 16 && batches.every(b => b.vertices.length <= 200000 * 9)) break;
         } while (--count >= 0);
@@ -316,7 +316,7 @@ export function createShoreView({
       );
       if (device !== gpu || device.request !== request) return;
       device.rooms?.mount(rooms ?? []);
-      device.lights = lights;
+      device.sampleLights = sampleLights;
       device._clear_terrain();
       for (let i = 0; i < batches.length; i++) {
         const { vertices } = batches[i],
@@ -581,7 +581,7 @@ export function createShoreView({
     }
     try {
       const palette = state.palette = getPalette();
-      const lights = gpu.lights ?? sceneLights(style, camera, time);
+      const lights = gpu.sampleLights?.(camera, walk ? t : 1) ?? sceneLights(style, camera, time);
       const atmosphere = path.link?.form === "mirror" && path.a.id === "pond" ? walk.source : style;
       water.set(atmosphere.water ?? palette.water);
       air.set(atmosphere.air ?? palette.air);
@@ -704,7 +704,10 @@ export function createShoreView({
       const move = moved && canWalk && state.traveler === traveler && world.turn === state.turn + 1 &&
         travelEvent(world, traveler, state.id, id);
       walk = crossing(state, site, move, reducedMotion.matches || stage.hasAttribute("data-combat"));
-      if (walk?.route) walk.palette = state.palette;
+      if (walk?.route) {
+        walk.palette = state.palette;
+        walk.haze = state.haze;
+      }
     }
     const company = isCompany(site) || !!walk?.route;
     if (!walk && (!company || moved || reducedMotion.matches)) releaseResidents();
@@ -734,7 +737,7 @@ export function createShoreView({
         : null,
       region: walk?.trail ?? region,
       site,
-      style, local: style, terrain, low: belowWaterline(terrain),
+      style, local: style, terrain, low: belowWaterline(terrain), departureHaze: walk?.haze,
       preview,
       actors: visible,
       traveler,

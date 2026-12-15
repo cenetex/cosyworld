@@ -278,8 +278,12 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
         strokes: translate(mesh.strokes.slice(), 11, cell),
         lights: translate(mesh.lights.slice(), 4, cell),
       } : mesh;
-      for (let i = 0; i < part.lights.length; i += 4) lamps.push(Array.from(part.lights.slice(i, i + 4)));
-      rooms.push({ part, offset: cell.offset, phase: cell.phase, current: cell.site.id === site.id, realm: skyFor(build, set.night || (set.id === "attic" && !set.lit)) });
+      for (let i = 0; i < part.lights.length; i += 4) lamps.push([...part.lights.subarray(i, i + 4), cell.phase]);
+      rooms.push({
+        part, offset: cell.offset, phase: cell.phase, current: cell.site.id === site.id,
+        departing: cell.site.id === route?.a.id,
+        realm: skyFor(build, set.night || (set.id === "attic" && !set.lit)),
+      });
     } else {
       const station = cell.site.id === "behind-station";
       const door = route?.kind === "door";
@@ -295,7 +299,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
         if (vertices.length) addBatch({ vertices, material: batch.material, source: set.materials[batch.material] }, cell.phase);
       }
       for (const [x, y, z, p] of set.lights)
-        lamps.push([x + cell.offset[0], y + cell.offset[1], z + cell.offset[2], p]);
+        lamps.push([x + cell.offset[0], y + cell.offset[1], z + cell.offset[2], p, cell.phase]);
     }
   }
   if (route && !overland(route) && route.kind !== "cliff")
@@ -320,7 +324,22 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   }
   if (!batches.length)
     batches.push(...buildTerrain(({ box }) => box("#292439", [0, 0.25, 0], [6.6, 0.48, 3.8])));
-  return { batches, rooms, lights: lamps.slice(0, 8) };
+  return { batches, rooms, sampleLights: (camera, t) => sceneryLights(lamps, camera, t) };
+}
+
+export function sceneryLights(lamps, camera, t) {
+  const visible = [];
+  for (const [x, y, z, power, phase] of lamps) {
+    const intensity = power * sceneryVisibility(phase, t);
+    if (intensity > 0) visible.push([x, y, z, intensity]);
+  }
+  if (visible.length <= 8) return visible;
+  const weight = ([x, y, z, p]) => p / (1 + (x-camera[0])**2 + (y-camera[1])**2 + (z-camera[2])**2);
+  visible.sort((a,b) => weight(b) - weight(a));
+  const cutoff = weight(visible[8]);
+  const strongest = visible.slice(0, 8);
+  for (const light of strongest) light[3] *= smoothStep((weight(light) / cutoff - 1) * 8);
+  return strongest;
 }
 
 export function sceneryVisibility(phase, progress) {
@@ -333,7 +352,7 @@ export function sceneryVisibility(phase, progress) {
 export function sharedRooms(gl) {
   const paint = painter(gl, true);
   let parts = [],
-    realm,
+    skyFrom, skyTo,
     floor,
     support,
     vertices,
@@ -393,7 +412,8 @@ export function sharedRooms(gl) {
       clear();
       const current = rooms.find(r => r.current);
       vertices = current?.part.vertices;
-      realm = current?.realm ?? rooms.at(-1)?.realm;
+      skyTo = current?.realm ?? -1;
+      skyFrom = rooms.find(r => r.departing)?.realm ?? -1;
       parts = rooms.map(r => ({
         ...paint.mount(r.part), phase: r.phase, offset: r.offset, realm: r.realm,
       }));
@@ -418,7 +438,11 @@ export function sharedRooms(gl) {
         const slots = Math.min(floor.contacts.length, 24);
         contacts.set(floor.contacts.subarray(0, slots), 24 - slots);
       }
-      for (const part of parts) part.visibility = sceneryVisibility(part.phase, data[139]);
+      const t = data[139] ?? 1;
+      const skyMix = smoothStep(t);
+      state.haze = distanceHaze(state.id, stage.dataset);
+      const startHaze = state.departureHaze ?? state.haze;
+      for (const part of parts) part.visibility = sceneryVisibility(part.phase, t);
       paint.render(
         visible ? [...parts, floor] : parts,
         camera,
@@ -427,10 +451,10 @@ export function sharedRooms(gl) {
         {
           palette: stagePalette(stage),
           origin: data.subarray(136, 139),
-          realm,
+          realm: Math.max(0, skyTo), skyFrom, skyTo, skyMix,
           scenery: !!parts.length,
           contacts,
-          haze: distanceHaze(state.id, stage.dataset),
+          haze: startHaze + (state.haze - startHaze) * skyMix,
           time,
           wick: data[31] ? data.subarray(28, 31) : visible ? floor.wick : null,
         },

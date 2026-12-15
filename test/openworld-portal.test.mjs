@@ -103,3 +103,25 @@ it("renders the departing camera until the latest landscape is ready", async () 
     vi.unstubAllGlobals();
   }
 });
+
+it("blends skies and haze from departure through the first landed frame", () => {
+  const gl = { canvas: { dataset: {} }, draw: vi.fn() };
+  const rooms = sharedRooms(gl);
+  const stage = { dataset: { shoreWalking: "" }, querySelectorAll: () => [] };
+  const state = { id: "greek-jocasta-rooms", actors: [], departureHaze: 1 };
+  const data = new Float32Array(140);
+  const draw = t => {
+    data[139] = t;
+    rooms.draw(state, stage, data, 800, 600, 0);
+    return gl.draw.mock.lastCall[4];
+  };
+  const target = { part: {}, current: true, realm: 1, phase: 2 };
+  rooms.mount([{ departing: true, realm: 4, part: {}, phase: 1 }, target]);
+  expect(draw(0)).toMatchObject({ skyFrom: 4, skyTo: 1, skyMix: 0, haze: 1 });
+  expect(draw(.5)).toMatchObject({ skyMix: .5, haze: .5 });
+  expect(draw(1)).toMatchObject({ skyTo: 1, skyMix: 1, haze: 0 });
+  rooms.mount([target]);
+  expect(draw(1)).toMatchObject({ skyTo: 1, skyMix: 1, haze: 0 });
+  expect(draw(0)).toMatchObject({ skyFrom: -1, skyMix: 0 });
+  rooms.dispose();
+});
