@@ -1,4 +1,4 @@
-import { cornice } from "../shore-materials.mjs";
+import { cornice, theban } from "../shore-materials.mjs";
 import { samples } from "./relief.mjs";
 import { smoothStep } from "./surfaces.mjs";
 
@@ -59,7 +59,9 @@ export function cliffWalk(link, center, y, z) {
   return { center, y, z, ends, decks };
 }
 
-const limestone = ["#89636a", "#b47f6a", "#c99675", "#d6a380", "#e0ba91", "#a66f64"];
+const stone = color => ({ ...theban.crag, color });
+const limestone = ["#89636a", "#b47f6a", "#c99675", "#d6a380", "#e0ba91", "#a66f64"].map(stone);
+const rimStone = stone("#f5ca98");
 
 function crag({ quad }, link, random) {
   const crest = random(2) * 5;
@@ -86,7 +88,7 @@ function crag({ quad }, link, random) {
       const tone = limestone[(j + Math.floor(i / 7)) % limestone.length];
       quad(tone, [p, q, r, l], undefined, [sun + 0.2, sun + 0.16, sun, sun - 0.03]);
       const rim = ([x, y, z]) => [x, y + 0.015 + random(i, j) * 0.056, z + 0.048];
-      if (j && random(i, j + 18) > 0.13) quad("#f5ca98", [rim(l), rim(r), r, l], undefined, sun);
+      if (j && random(i, j + 18) > 0.13) quad(rimStone, [rim(l), rim(r), r, l], undefined, sun);
     }
     const at = ([x, y, z], dz) => [x, y, z + dz];
     const rear = [left.cut[0], right.cut[0]], lip = [left.lip, right.lip];
@@ -97,8 +99,8 @@ function crag({ quad }, link, random) {
     const shelf = (pt, k, h) => [pt[0], pt[1] - h, pt[2] + h * 0.26 + 0.24 * random(k)];
     const base = (pt, k) => shelf(pt, k, 0.26 + 0.24 * random(k));
     const low = [base(lip[0], i), base(lip[1], i + 1)];
-    quad("#a76f58", [...lip, low[1], low[0]], undefined, 0.92);
-    quad("#755565", [...low, shelf(lip[1], i + 1, 9), shelf(lip[0], i, 9)]);
+    quad(stone("#a76f58"), [...lip, low[1], low[0]], undefined, 0.92);
+    quad(stone("#755565"), [...low, shelf(lip[1], i + 1, 9), shelf(lip[0], i, 9)]);
   }
   return cuts;
 }
@@ -121,7 +123,6 @@ function street({ box, cylinder, quad }, { center: x, y, z, halfSpan: r, key }, 
   const vineyard = key.includes("wine-press");
   const plaster = vineyard ? "#df965e" : gateway ? "#c99575" : "#e6bb87";
   const trim = stoa ? "#275666" : vineyard ? "#91453e" : "#845255";
-  const tile = ["#d9ac7e", "#e0b685", "#cda37c", "#d7a77a"];
   const width = r * 2;
   const block = (color, u, h, d, w, height, depth, light = 1) =>
     box(color, [x + u, y + h + height / 2, z + d], [w, height, depth], undefined, light);
@@ -131,7 +132,7 @@ function street({ box, cylinder, quad }, { center: x, y, z, halfSpan: r, key }, 
     for (let i = 0; i * stride - shift < width; i++) {
       const a = Math.max(-r, -r + i * stride - shift);
       const b = Math.min(r, -r + (i + 1) * stride - shift);
-      block(tile[(i + 2 * row + 12) % 4], (a + b) / 2, -0.036, 0.6 * row, b - a - 0.012, 0.036, 0.589);
+      block(theban.paving, (a + b) / 2, -0.036, 0.6 * row, b - a - 0.012, 0.036, 0.589, 0.92);
     }
   }
 
@@ -212,7 +213,7 @@ export function buildAttica(kit, link, night) {
     const { cut, front } = cuts[i];
     if (roll(i, 8) > 0.67) {
       const h = 0.47 + roll(i) * 1.25, d = 0.57 + roll(i, 4) * 0.42;
-      rock(limestone[i % 6], [x, y + h * 0.4, z - 1.79], [0.81, h, d], undefined, 1, roll(i));
+      rock(limestone[i % limestone.length], [x, y + h * 0.4, z - 1.79], [0.81, h, d], undefined, 1, roll(i));
     }
     if (!i || i === link.decks.length) continue;
     const foot = (j, side) => [x, y, z + side * (0.82 + 0.33 * roll(i, j))];
@@ -220,21 +221,22 @@ export function buildAttica(kit, link, night) {
       const [u, v, w] = foot(side, side);
       if (roll(i, side) > 0.69) scrub(kit, u, v, w, thyme, i * side);
       if (roll(i, 3 * side) > 0.71)
-        rock("#c59a71", [u, v + 0.041, w], [0.22, 0.17, 0.23], undefined, 0.91, i);
+        rock(theban.crag, [u, v + 0.041, w], [0.22, 0.17, 0.23], undefined, 0.91, i);
     }
     for (let k = 0; k < 3; k++) {
       const u = roll(i, 12 + k), v = roll(i, 21 + k), w = z - 0.87 + v * 1.74;
-      const d = u * 0.136, h = y + 0.008;
-      quad(k % 2 ? "#eec68a" : "#bd885e", [[x, h, w], [x + d, h, w + 0.014], [x + d, h, w], [x, h, w - 0.02]]);
+      const d = u * 0.086, h = y + 0.003;
+      const [bx, by] = link.ends[i + 1], tip = h + d * (by - y) / (bx - x);
+      quad(k % 2 ? "#e2b582" : "#ce9f71", [[x, h, w], [x + d, tip, w + 0.012], [x + d, tip, w], [x, h, w - 0.015]]);
     }
     if (i > 5 && i < link.decks.length - 4 && roll(i, 71) > 0.79) {
       const [u, v, w] = cut[3];
-      rock("#9e765a", [u, v - 0.26, w], [1.14, 0.94, 0.81], undefined, 1.03, i);
+      rock(stone("#9e765a"), [u, v - 0.26, w], [1.14, 0.94, 0.81], undefined, 1.03, i);
       scrub(kit, u, v + 0.17, w + 0.12, thyme, i + 60);
     }
     if (i % 2 && roll(i, 69) > 0.35) {
       const w = z + front + 0.28;
-      rock("#89635d", [x, y - 1.32, w], [1.17, 1.37, 0.96], undefined, 1.05, i);
+      rock(stone("#89635d"), [x, y - 1.32, w], [1.17, 1.37, 0.96], undefined, 1.05, i);
       if (roll(i, 70) > 0.48) scrub(kit, x, y - 0.71, w, thyme, i * 12);
     }
     if ((i === 3 || i === 37) && roll(i, 34) > 0.39) {

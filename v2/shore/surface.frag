@@ -52,7 +52,7 @@ float shadowAt(vec4 actor,int i,vec4 key){
   float soft=exp(-dot(side,side)/(.065+.25*t))*(1.-.85*t);
   float plant=max(footprint(p.xz,world[i]),footprint(p.xz,world[i+1]));
   float base=.28*soft+.22*exp(-dot(d,d)*9.);
-  return mix(base,.86,plant)*(1.-smoothstep(.04,.24,abs(p.y-actor.y)));
+  return mix(base,.70,plant)*(1.-smoothstep(.04,.24,abs(p.y-actor.y)));
 }
 vec3 blackWater(vec2 uv, bool glass){
   float t=tm*.59;
@@ -146,18 +146,21 @@ void main(){
     c=mix(c,vec3(.12,.08,.09),1.-smoothstep(.04,.088,mark));
   }
   if((mat==0 || (mat>=8 && mat!=20)) && d<40.){
-    vec2 lightUV=.5+(p.xz+p.y*vec2(.63,-.53))/vec2(128.,84.);
+    vec3 receiver=p+.03*n;
+    vec2 lightUV=.5+(receiver.xz+receiver.y*vec2(.63,-.53))/vec2(128.,84.);
     float edge=max(abs(lightUV.x-.5),abs(lightUV.y-.5));
     const vec3 shadowLight=vec3(-.486374116,.772022406,.409171875);
     float slope=abs(dot(n,shadowLight));
     float bias=.0018+.0038*(1.-slope);
-    vec2 texel=1.1/vec2(1536.,1024.);
-    vec2 a=vec2(.92,.39)*texel,b=vec2(-.39,.92)*texel;
-    float depth=.5-.025*p.y-bias;
-    float lit=.25*(texture(sunDepth,vec3(lightUV+a,depth))+texture(sunDepth,vec3(lightUV-a,depth))
-                  +texture(sunDepth,vec3(lightUV+b,depth))+texture(sunDepth,vec3(lightUV-b,depth)));
+    const vec2 poisson[8]=vec2[8](vec2(-.61,-.66),vec2(.14,-.89),vec2(.81,-.43),vec2(-.24,-.13),
+      vec2(.39,.12),vec2(-.93,.23),vec2(-.29,.79),vec2(.58,.74));
+    vec2 r=1.45/vec2(1536.,1024.);
+    float a=dot(receiver.xz,vec2(.73,1.21)),cs=cos(a),sn=sin(a);
+    mat2 rotation=mat2(cs,sn,-sn,cs);
+    float depth=.5-.025*receiver.y-bias,lit=0.;
+    for(int i=0;i<8;i++)lit+=.125*texture(sunDepth,vec3(lightUV+r*(rotation*poisson[i]),depth));
     float occlusion=(1.-lit)*(1.-smoothstep(.47,.50,edge))*(1.-smoothstep(25.,40.,d));
-    c*=mix(vec3(1.),vec3(.61,.71,.885),occlusion*(1.-.68*night));
+    c*=mix(vec3(1.),vec3(.69,.715,.805),occlusion*(1.-.68*night));
   }
   if(water.w>0. && p.y<1.65 && (mat==0 || (mat>=8 && mat!=20))){
     if(p.y<.38 && shorelineStone(mat)){
@@ -201,7 +204,7 @@ void main(){
         shade=max(shade,shadowAt(world[i],i+1,key));
       }
       shade*=local*smoothstep(.57,.79,axis.y);
-      c*=1.-vec3(1.,.92,.8)*shade;
+      c*=mix(vec3(1.),vec3(.40,.42,.50),shade*.82);
       if(warm>.001){
         vec3 light=key.xyz-p*key.w;
         float gleam=pow(sat(dot(light/max(.001,length(light)),reflect((p-camera.xyz)/max(.0001,d),n))),36.);
@@ -213,9 +216,9 @@ void main(){
     float grain=noise(p.xz*vec2(7.8,14.));
     float cloud=noise(p.xz*1.4)+.63*noise(p.xz*3.5);
     float sun=smoothstep(.62,1.,cloud+.29*(grain-.5));
-    c*=mix(vec3(1.),mix(vec3(.78,.81,.91),vec3(1.13,1.08,1.),sun),1.-.7*snow);
+    c*=mix(vec3(1.),mix(vec3(.86,.88,.94),vec3(1.06,1.045,1.01),sun),1.-.7*snow);
     float grit=(1.-smoothstep(.013,.044,size))*smoothstep(.73,.88,grain);
-    c+=grit*(.044+.093*c)*vec3(1.,.83,.54);
+    c+=grit*(.023+.052*c)*vec3(1.,.89,.72);
   }
   if(pigment.w==5.){
     c=mix(c,air.rgb,.095+.075*noise(p.xy*.55+vec2(tm*.016,0.)));
@@ -226,14 +229,15 @@ void main(){
   bool masonry=(mat>=8 && mat<=11) || mat==17 || mat==23;
   bool foliage=mat==7 || mat==14 || mat==22 || mat==26;
   bool ground=(mat==0 && axis.y>.62 && p.y<.66) || mat==15 || mat==16 || mat==21;
-  if(masonry || foliage || ground)c=mix(c,air.rgb,.24*smoothstep(5.,14.,d));
-  vec3 haze=mix(air.rgb,vec3(1.,.72,.45),.64*goldenHour());
-  c=mix(c,haze,air.w*smoothstep(7.,44.,d));
-  if(air.w>.1 && d>7. && p.y<3.){
+  if(masonry || foliage || ground)c=mix(c,air.rgb,.18*smoothstep(8.,26.,d));
+  vec3 sunMist=mix(air.rgb,vec3(1.,.83,.66),(.32+.38*goldenHour())*(1.-night));
+  vec3 haze=mix(sunMist,air.rgb,smoothstep(10.,26.,d));
+  c=mix(c,haze,aerialBand(d,p.y,air.w));
+  if(air.w>.05 && d>7. && p.y<3.){
     float mist=noise(p.xz*.34+vec2(tm*.014,0.));
     float low=1.-smoothstep(.1,.86+1.76*mist,p.y);
-    float density=smoothstep(.10,.21,air.w)*smoothstep(7.,19.,d);
-    c=mix(c,air.rgb*vec3(.79,.84,.97),low*density*.41);
+    float density=smoothstep(.05,.21,air.w)*smoothstep(7.,19.,d);
+    c=mix(c,sunMist,low*density*.33);
   }
   // Mark the procedural landscape separately from paintings and the cast.
   frag=vec4(c,mat>=8?.45:.25);

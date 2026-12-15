@@ -21,6 +21,21 @@ float motes(vec2 uv){
   float r=length(offset);
   return pulse*(1.-smoothstep(.0,.016,r)+.25*(1.-smoothstep(.0,.06,r)));
 }
+float plume(vec3 source,vec2 ray,vec2 forward,float z,float height){
+  vec3 v=source-camera.xyz;
+  float depth=dot(v.xz,forward);
+  if(depth<=.1 || depth>=z)return 0.;
+  vec2 q=(ray*depth-vec2(dot(v.xz,vec2(-forward.y,forward.x)),v.y))/height;
+  float h=q.y;
+  if(h<=0. || h>=1. || abs(q.x)>.39)return 0.;
+  float phase=tm+dot(source,vec3(3.1,5.7,2.3));
+  float curl=smokeCurl(q*vec2(6.,4.)+source.xz,phase);
+  float bend=.12*h*h+h*(.28*(curl-.5)+.052*sin(11.*h-phase*1.3));
+  float width=.022+h*(.06+.12*curl);
+  float ribbon=1.-smoothstep(.0,width,abs(q.x-bend));
+  float lift=smoothstep(.0,.08,h)*(1.-smoothstep(.28,1.,h));
+  return lift*ribbon*(.26+.74*smoothstep(.14,.79,curl))*smoothstep(0.,.14,z-depth);
+}
 vec3 glow(vec3 rd,float end,vec4 light,float k){
   vec3 v=light.xyz-camera.xyz;
   float r=length(v-rd*clamp(dot(v,rd),0.,end));
@@ -131,19 +146,30 @@ void main(){
     z=plane;
     actor=false;
   }else if(z>650.)c=sky(rd);
-  else if(sampleColor.a>.4 && !actor && z<14. && params.w>1.5){
+  else if(sampleColor.a>.2 && !actor && z<14. && params.w>1.5){
     float shade=contactShade(uv,z)*(1.-smoothstep(9.,14.,z));
-    c*=1.-vec3(.335,.284,.193)*shade;
+    c*=1.-vec3(.22,.21,.19)*shade;
   }
   if(actor)c=c*(1.09-.081*c);
   float end=z*rayLength;
   if(lantern.w>.5)c+=glow(rd,end,lantern,.69);
+  vec2 forward=vec2(sy,-cy);
+  float smoke=0.;
   for(int i=16;i<24;i++){
     if(world[i].w<=0.)break;
     c+=glow(rd,end,world[i],1.08)*flicker(world[i]);
+    smoke+=.29*sat(world[i].w)*plume(world[i].xyz,ray,forward,z,1.55+.58*world[i].w);
   }
+  if(water.w>.9 && z>=10. && z<=650.){
+    smoke+=.18*plume(vec3(-14.89,4.76,-23.3),ray,forward,z,5.6);
+    smoke+=.16*plume(vec3(-11.16,5.32,-23.3),ray,forward,z,6.3);
+    smoke+=.19*plume(vec3(3.76,5.28,-23.3),ray,forward,z,5.9);
+  }
+  c=mix(c,mix(vec3(.94,.89,.82),vec3(.57,.56,.61),night),sat(smoke));
   if(night>.25 && !actor && mirrorDepth>=0. && z<650.)
     c+=amber*.57*motes(uv)*smoothstep(.25,.85,night);
+  if(night<.35 && !actor && mirrorDepth>=0. && z<650.)
+    c+=vec3(1.,.81,.43)*.10*motes(uv*1.62)*(1.-smoothstep(.0,.35,night))*smoothstep(1.,6.,z);
   if(tide>0.){
     vec3 echo=vec3(texture(castPaint,uv+fringe).r,c.g,texture(castPaint,uv-fringe).b);
     c=mix(c,echo,(actor?.14:.58)*tide);

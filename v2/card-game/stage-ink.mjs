@@ -38,8 +38,8 @@ void main(){
   float light=smoothstep(.23,.5,center);
   float cel=.77+.17*smoothstep(.14,.19,center)+.13*smoothstep(.39,.45,center)
     +.15*smoothstep(.65,.7,center);
-  vec3 wash=color*cel+mix(vec3(.035,.066,.172),vec3(.138,.082,.016),light);
-  wash+=.37*(color-center);
+  vec3 wash=color*cel+mix(vec3(.018,.028,.052),vec3(.048,.034,.014),light);
+  wash+=.12*(color-center);
   float glaze=.27*smoothstep(.015,.1,center)*(1.-.85*smoothstep(.045,.31,contrast));
   if(contrast<.036){stroke=vec4(wash,pressureScale*glaze);return;}
 
@@ -58,7 +58,7 @@ void main(){
   float ridge=smoothstep(.015,.16,high-center)*(1.-smoothstep(.02,.21,center-low));
   float line=.84*ridge*(.32+.68*edge)*pressure;
   float rim=.24*smoothstep(.1,.47,center-low)*(1.-smoothstep(.0,.15,line))*pressure;
-  vec3 pigment=min(color,vec3(.056,.033,.087)+color*vec3(.36,.29,.42));
+  vec3 pigment=min(color,vec3(.065,.055,.075)+color*vec3(.36,.29,.42));
   vec3 gleam=mix(vec3(1.,.88,.69),color,.38);
   float cover=(line+rim)*smoothstep(.036,.09,contrast);
   vec3 mark=mix(pigment,gleam,rim/max(.001,line+rim));
