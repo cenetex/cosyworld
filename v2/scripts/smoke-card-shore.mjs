@@ -268,7 +268,7 @@ try {
     );
   }
   async function settledMarks(tab) {
-    await tab.waitForFunction(async () => {
+    await tab.waitForFunction(() => {
       const sample = () => {
         const dock = document.querySelector(".play-dock");
         if (!dock || document.body.dataset.handAway === "true" || dock.dataset.covered === "true")
@@ -283,15 +283,15 @@ try {
             return [el.dataset.shoreModel, box.x, box.y, box.width, box.height];
           })]);
       };
-      const first = sample();
-      if (!first) return false;
-      const start = performance.now();
-      do {
-        await new Promise(requestAnimationFrame);
-        if (sample() !== first) return false;
-      } while (performance.now() - start < 180);
+      const current = sample(), previous = window.shoreSmokeMarks;
+      if (!current || current !== previous?.value) {
+        window.shoreSmokeMarks = { value: current, since: performance.now() };
+        return false;
+      }
+      if (performance.now() - previous.since < 180) return false;
+      delete window.shoreSmokeMarks;
       return true;
-    });
+    }, null, { polling: "raf", timeout: 15000 });
     return marks(tab);
   }
   const walk = await scene();
