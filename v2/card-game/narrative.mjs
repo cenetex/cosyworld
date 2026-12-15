@@ -8,6 +8,7 @@ import {
   groundedInner,
   knowsPackChoice,
 } from "./speech-knowledge.mjs";
+import { found } from "./world/found.mjs";
 import { betweenUs } from "./between-us.mjs";
 import { listenerOf, perception } from "./perception.mjs";
 import { placeEvidence } from "./place-evidence.mjs";
@@ -372,6 +373,56 @@ function itemDesireFact(world, id, viewer, location, isCovered) {
   return `Pulls toward ${nameOf(d.target)}${role ? ` (${role})` : ""}.`;
 }
 
+function itemStateFacts(world, id) {
+  const item = world.items[id], facts = [];
+  if (id === "lamp")
+    facts.push(
+      `${item.fuel === 0 ? "Empty" : (item.fuelRooms === 1 || (item.fuelRooms === undefined && item.fuel <= 3)) ? "Running low on oil" : "Has oil"}; ${item.lit ? "lit" : "unlit"}.`,
+    );
+  if (things[id]?.refuels)
+    facts.push(
+      `Full. Held with an empty ${nameOf(things[id].refuels)}, it fills it and ${!packThings[id] && things[id].home ? `goes back to ${nameOf(things[id].home)}` : "is used up"}.`,
+    );
+  if (id === "cloth") facts.push(`Touches: ${nameOf(item.holder)}.`);
+  return facts;
+}
+
+function carriedFacts(world, speaker, isCovered, knownFacts) {
+  const actor = world.actors[speaker];
+  if (actor.sleeping) return [];
+  const hand = heldItem(world, speaker);
+  const active = [], pulls = [], state = [];
+  for (const id of new Set([hand, ...carried(world, speaker)])) {
+    if (!id || isCovered?.(id) || !entityActive(world, id) || packPeople[speaker]?.doomCard === id) continue;
+    const cue = (text) => `${nameOf(id)}: ${text}`;
+    const maze = labyrinthNarrativeFacts(world, id);
+    active.push(...oathNarrativeFacts(world, id, nameOf).map(cue), ...maze.map(cue));
+    const pull = !maze.length && itemDesireFact(world, id, speaker, actor.place, isCovered);
+    if (pull) pulls.push(cue(pull));
+    if (id === hand) {
+      const past = world.items[id].history?.findLast((line) => line.trim() && !/ carried it to /.test(line));
+      if (past && !knownFacts.some((fact) => fact.includes(past.replace(/^Turn \d+: /, ""))))
+        active.unshift(cue(past));
+      state.push(...itemStateFacts(world, id).map(cue));
+    }
+  }
+  const facts = [...active, ...pulls, ...state].slice(0, 2);
+  if (!facts.length) return [];
+  const hidden = (id) => {
+    if (isCovered?.(id)) return true;
+    if (id === speaker || id === actor.place || world.actors[id]?.place === actor.place) return false;
+    if (world.items[id]) {
+      const place = itemPlace(world, id);
+      return place !== actor.place && actor.visited && !actor.visited.includes(place);
+    }
+    return !found(world, speaker, id);
+  };
+  return forgetCovered(world, {
+    location: actor.place, speakers: [speaker], events: [], conversation: [],
+    entities: [{ id: speaker, facts, memories: [] }],
+  }, hidden).entities[0]?.facts ?? [];
+}
+
 function placeDesireFact(world, id, viewer, location, isCovered) {
   const d = placeDesireOf(world, id);
   const role = roleCap(placeRoleKey(world, id));
@@ -685,17 +736,8 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
             `Wants the company of ${desire.avatars.map(nameOf).join(", ")}.`,
           );
       } else if (kind === "item") {
-        const item = world.items[id];
         facts.push(`Held by or resting at: ${nameOf(rootHolder(world, id))}.`);
-        if (id === "lamp")
-          facts.push(
-            `${item.fuel === 0 ? "Empty" : (item.fuelRooms === 1 || (item.fuelRooms === undefined && item.fuel <= 3)) ? "Running low on oil" : "Has oil"}; ${item.lit ? "lit" : "unlit"}.`,
-          );
-        if (things[id]?.refuels)
-          facts.push(
-            `Full. Held with an empty ${nameOf(things[id].refuels)}, it fills it and ${!packThings[id] && things[id].home ? `goes back to ${nameOf(things[id].home)}` : "is used up"}.`,
-          );
-        if (id === "cloth") facts.push(`Touches: ${nameOf(item.holder)}.`);
+        facts.push(...itemStateFacts(world, id));
         const pull = !isCovered?.(id) && itemDesireFact(world, id, currentActor(world), location, isCovered);
         if (pull) facts.push(pull);
       } else {
@@ -728,11 +770,14 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
       const listener = listenerOf(speakers, id, currentActor(world));
       const relevant = played && listener && !resting
         ? relevantToDialogue(world, listener, played, desire) : null;
+      const knowledgeIndex = facts.indexOf(null);
       facts.splice(
-        facts.indexOf(null),
+        knowledgeIndex,
         1,
         ...talkKnowledge(world, id, told(id), between.retold, Math.max(2, 17 - facts.length), scene, relevant),
       );
+      if (kind === "avatar" && speakers.includes(id))
+        facts.splice(knowledgeIndex, 0, ...carriedFacts(world, id, isCovered, facts));
       return {
         id,
         poem: recitalContext(world, packDefinitions, id),
@@ -746,7 +791,6 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
         ...(kind === "avatar"
           ? {
               inner_life: groundedLife(world, id),
-              hope: null,
               ...(sensesOf(world, id).length ? { senses: sensesOf(world, id) } : {}),
               ...(seedOf(world, id) ? { seed: seedOf(world, id) } : {}),
               ...(fateTraits(world, id).expression ? { expression: fateTraits(world, id).expression } : {}),

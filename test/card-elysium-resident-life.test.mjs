@@ -234,13 +234,8 @@ it.each([false, true])(
       game.act(migrated, { kind: "move", target: mirrors }),
       { kind: "talk", target: resident },
     );
-    expect(reunion.life.actors[resident].experiences).toContainEqual({
-      kind: "talk",
-      turn: reunion.turn,
-      other: player,
-      item: null,
-      place: mirrors,
-    });
+    expect(reunion.life.actors[resident].experiences).toEqual(migrated.life.actors[resident].experiences);
+    expect(reunion.life.actors[resident].company[player]).toBeGreaterThan(reunion.turn);
 
     if (!shared) {
       const sharedTable = table(true);

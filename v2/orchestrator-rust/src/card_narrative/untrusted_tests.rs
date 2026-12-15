@@ -239,15 +239,6 @@ async fn unsigned_tampered_or_moved_words_are_refused() {
             "envelope from another build family",
             Box::new(|c| resign(c, |claims| claims.rules = "elsewhere/1.0.0".into())),
         ),
-        (
-            "a hope",
-            Box::new(|c| {
-                c.entities[0].hope = Some(Hope {
-                    wish: "To rest.".into(),
-                    next: "Wait.".into(),
-                });
-            }),
-        ),
     ];
     for (name, change) in cases {
         let mut c = remembered();
@@ -428,15 +419,6 @@ async fn an_instruction_in_any_string_field_never_reaches_a_prompt() {
             "thought",
             Box::new(|c| {
                 c.entities[3].inner_life.as_mut().unwrap().thoughts[0].text = INJECTION.into()
-            }),
-        ),
-        (
-            "hope",
-            Box::new(|c| {
-                c.entities[0].hope = Some(Hope {
-                    wish: INJECTION.into(),
-                    next: INJECTION.into(),
-                })
             }),
         ),
         ("location", Box::new(|c| c.location = INJECTION.into())),
@@ -803,4 +785,25 @@ async fn talk_lines_in_a_prompt_are_only_signed_words() {
         assert!(seen.lock().unwrap().is_empty(), "{name} reached the model");
     }
     server.abort();
+}
+
+#[test]
+fn active_item_facts_survive_screening_and_reach_the_speaker() {
+    let mut c = context();
+    for e in &mut c.entities {
+        e.memories.clear();
+    }
+    let facts = [
+        "Black cloth: Contested prize sought by rival factions.",
+        "Black cloth: The guiding thread pulls steadily toward Black pond out of the labyrinth.",
+        "Lamp: Pulls toward Pip.",
+        "Lamp: Has oil; unlit.",
+        "Bell: Turn 3: Reached level 2 (Common).",
+    ];
+    c.entities[0].facts = facts.iter().map(|f| (*f).into()).collect();
+    let checked = trusted(c).unwrap();
+    let prompt = transcript(&checked, &checked.entities[0], Part::Line);
+    for fact in facts {
+        assert!(prompt.contains(fact), "{fact} missing from {prompt}");
+    }
 }

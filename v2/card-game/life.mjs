@@ -121,19 +121,11 @@ export function lifeFacts(s, actor) {
   ];
 }
 
-function remember(life, e) {
-  const last = life.experiences.at(-1);
-  const same =
-    last && ["kind", "other", "item", "place"].every((k) => last[k] === e[k]);
-  life.experiences = same
-    ? [...life.experiences.slice(0, -1), e]
-    : [...life.experiences, e].slice(-EXPERIENCE_LIMIT);
-}
 export function recordLifeAction(
   s,
   a,
   accepted,
-  usefulGift = false,
+  _usefulGift = false,
   handover = null,
 ) {
   if (!s.life) return;
@@ -159,35 +151,6 @@ export function recordLifeAction(
   for (const id of Object.keys(s.life.actors))
     for (const item of Object.keys(lifeOf(s, id).attachments))
       if (rootOwner(s, item) !== id) delete lifeOf(s, id).attachments[item];
-  const kindFor = (id) => {
-    if (a.kind === "give" && usefulGift && !handover)
-      return id === a.actor ? "help" : "gift";
-    if (a.kind === "trade" && accepted) return "trade";
-    if (a.kind === "talk") return "talk";
-    if (a.kind === "accompany" && accepted) return "journey";
-    return null;
-  };
-  const participants = [
-    ...new Set([a.actor, ...(social && s.actors[a.target] ? [a.target] : [])]),
-  ].filter(participant);
-  for (const id of participants) {
-    const kind = kindFor(id);
-    if (!kind) continue;
-    const other = social ? (id === a.actor ? a.target : a.actor) : null;
-    const item =
-      kind === "care"
-        ? s.items[a.target]
-          ? a.target
-          : a.item
-        : a.item || null;
-    remember(lifeOf(s, id), {
-      kind,
-      turn: s.turn,
-      other: other || null,
-      item: item && s.items[item] ? item : null,
-      place: a.destination || s.actors[id].place,
-    });
-  }
 }
 
 export function validExperience(s, e, placeIds = null) {

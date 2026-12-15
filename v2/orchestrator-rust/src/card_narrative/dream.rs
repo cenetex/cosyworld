@@ -131,10 +131,6 @@ mod tests {
                 },
             ],
         });
-        c.entities[vale].hope = Some(Hope {
-            wish: "HOPE SENTINEL".into(),
-            next: "NEXT SENTINEL".into(),
-        });
         let prompt = transcript(&c, &c.entities[vale]);
         assert_eq!(
             prompt,
@@ -146,7 +142,6 @@ mod tests {
         assert!(staircase < prompt.find("The feathers became trains.").unwrap());
         for absent in [
             "PERSONA SENTINEL",
-            "HOPE SENTINEL",
             // An item the scene does not know does not return (#1850).
             "Olive Bough",
             "Current scene:",

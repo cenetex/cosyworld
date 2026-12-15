@@ -366,14 +366,6 @@ pub(super) fn transcript_sections(
             lines.push((Section::Inner, format!("I dreamed: {}", dream.text)));
         }
     }
-    if part != Part::Line {
-        if let Some(hope) = &entity.hope {
-            lines.push((
-                Section::Inner,
-                format!("What I hope for: {} {}", hope.wish, hope.next),
-            ));
-        }
-    }
     if avatar && part == Part::Line {
         if let Some(listener) = listener(context, id) {
             lines.push((
