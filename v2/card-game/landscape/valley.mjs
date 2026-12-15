@@ -124,7 +124,8 @@ const segments = valleyPaths.flatMap(({ points }) =>
 );
 
 export function trailDistance(x, z) {
-  let best = Infinity;
+  const [cottageX, cottageZ] = positions["forest-cottage"];
+  let best = Math.max(0, x - cottageX) ** 2 + (z - cottageZ) ** 2;
   for (const { a, b, dx, dz, scale } of segments) {
     const u = x - a,
       v = z - b,
