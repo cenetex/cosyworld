@@ -51,7 +51,6 @@
       "portrait": "assets/lonely-forest/rati.png",
       "tastes": {
         "likes": "A traveler's own button sewn into a warm scarf",
-        "sore": "Muddy boots on the wool",
         "reason": "RATi keeps the cottage ready for returning guests."
       }
     },
@@ -67,7 +66,6 @@
       "poses": [{"portrait": "assets/lonely-forest/skull.png", "requires": [{"kind": "level", "actor": "skull", "min": 0}], "expression": "movement"}],
       "tastes": {
         "likes": "Clear pawprints and a safe way home",
-        "sore": "Noise that hides footsteps",
         "reason": "Skull watches the path between the cottage and the trees."
       }
     },
@@ -83,7 +81,6 @@
       "poses": [{"portrait": "assets/lonely-forest/whiskerwind.png", "requires": [{"kind": "level", "actor": "whiskerwind", "min": 0}], "expression": "emoji"}],
       "tastes": {
         "likes": "Rain beads, a clear path and small surprises",
-        "sore": "Careless feet on the broad leaves",
         "reason": "Whiskerwind follows the rain and the footsteps toward home."
       },
       "bonds": {
@@ -105,7 +102,6 @@
       },
       "tastes": {
         "likes": "A careful account of the journey home",
-        "sore": "A claim that outruns the deed",
         "reason": "Root, Ring, Leaf and Hollow each attend to a different part of the same journey."
       },
       "presentation": "backdrop",

@@ -37,7 +37,6 @@
         "seed": "Dino is the Braveheart, a small dinosaur who brings courage to every journey.",
         "tastes": {
           "likes": "Helping a friend",
-          "sore": "A friend left behind",
           "reason": "Dino shares courage with anyone who needs it."
         },
         "place": "sample-shore",
@@ -52,7 +51,6 @@
         "seed": "The keeper cares for the station and waits for the lost bell.",
         "tastes": {
           "likes": "Properly returned things",
-          "sore": "A lost bell",
           "reason": "The keeper keeps the garden ready for visitors."
         },
         "place": "sample-station",

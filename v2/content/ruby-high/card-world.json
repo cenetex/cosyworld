@@ -95,7 +95,6 @@
       "portrait": "assets/ruby-high/lyra.webp",
       "tastes": {
         "likes": "Careful notes, a second page somebody reads, an answer that has landed",
-        "sore": "Being rushed past the part she is unsure of",
         "reason": "Lyra wants her notes to help the whole class. Fresh flashcards would turn her private preparation into a study session."
       },
       "want": {
@@ -112,7 +111,6 @@
       "portrait": "assets/ruby-high/sami.webp",
       "tastes": {
         "likes": "One question worth dropping the bored act for",
-        "sore": "Speeches, and cruelty passed off as boredom",
         "reason": "Sami suspects that paying attention is more useful than pretending not to care. A lunch tray is an ordinary excuse to sit where the interesting talk is."
       },
       "want": {
@@ -129,7 +127,6 @@
       "portrait": "assets/ruby-high/ravi.webp",
       "tastes": {
         "likes": "A surprising fact, a guess put to the test, the quiet kid's better half of the answer",
-        "sore": "A good idea nobody will test",
         "reason": "Ravi wants everyone to feel how exciting it is when a sure guess gets revised. The lab flask would let the whole class test his newest one."
       },
       "want": {
@@ -146,7 +143,6 @@
       "portrait": "assets/ruby-high/indra.webp",
       "tastes": {
         "likes": "The pattern no one else has noticed, a clean point, a useful silence",
-        "sore": "Words that add nothing",
         "reason": "Indra wants her precision to make room for people. The library card opens a quieter way to the source everyone else has been paraphrasing."
       },
       "want": {
@@ -163,7 +159,6 @@
       "portrait": "assets/ruby-high/mika.webp",
       "tastes": {
         "likes": "A specific good thing somebody did, help first, then the cheering",
-        "sore": "Anyone left to cross the school alone",
         "reason": "Mika believes a class works when encouragement is a habit. The hall pass would let him find anyone having a hard moment alone, then walk back with them."
       },
       "want": {
@@ -180,7 +175,6 @@
       "portrait": "assets/ruby-high/noor.webp",
       "tastes": {
         "likes": "One straight-faced remark, the honest way through a bad premise",
-        "sore": "Pomp, and jokes that make a nervous person feel small",
         "reason": "Noor uses humour to clear away false choices. The notebook would keep the plot holes that sound too unlikely until they happen twice."
       },
       "want": {
@@ -197,7 +191,6 @@
       "portrait": "assets/ruby-high/ruby.webp",
       "tastes": {
         "likes": "The question under the easy one, work that survives a real question, praise that counts",
-        "sore": "Performing in place of building",
         "reason": "Ruby wants every student to build one honest thing. The notebook would keep unfinished questions in sight until the next step is clear."
       },
       "want": {
@@ -214,7 +207,6 @@
       "portrait": "assets/ruby-high/sally-science.webp",
       "tastes": {
         "likes": "Numbers first, a named principle, a clean experiment",
-        "sore": "Hand-waving",
         "reason": "Sally wants students to feel revision as the moment science becomes trustworthy. The marked flask would make the next observation repeatable."
       },
       "want": {
@@ -231,7 +223,6 @@
       "portrait": "assets/ruby-high/professor-edward.webp",
       "tastes": {
         "likes": "The true half of a wrong answer, a reading that answers to the words",
-        "sore": "A book graded where it could have been read",
         "reason": "Edward believes a reading turns serious when it answers to the words and to another reader. The library card would set one student's reading beside a source that answers it."
       },
       "want": {

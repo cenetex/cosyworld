@@ -67,8 +67,7 @@
       "name": "Vale",
       "text": "Your avatar. A traveller with a coat full of empty pockets.",
       "tastes": {
-        "likes": "Interesting routes and a decent bargain",
-        "sore": "Changed terms"
+        "likes": "Interesting routes and a decent bargain"
       },
       "home": "attic",
       "values": { "lamp": 8, "oil": 5, "bell": 5, "cloth": 4 }
@@ -77,8 +76,7 @@
       "name": "Pip",
       "text": "A moth in a borrowed waistcoat.",
       "tastes": {
-        "likes": "Warm light and a splendid waistcoat",
-        "sore": "Someone spoiling the light"
+        "likes": "Warm light and a splendid waistcoat"
       },
       "home": "pond",
       "values": { "lamp": 12, "oil": 3, "bell": 1, "cloth": 6 },
@@ -91,8 +89,7 @@
       "name": "The keeper",
       "text": "A tall figure with a clock for a face.",
       "tastes": {
-        "likes": "Quiet hours and properly returned things",
-        "sore": "Unnecessary ringing"
+        "likes": "Quiet hours and properly returned things"
       },
       "home": "station",
       "values": { "lamp": 3, "oil": 8, "bell": 10, "cloth": 6 },
@@ -105,8 +102,7 @@
       "name": "Wittgenstein",
       "text": "A philosopher in a worn jacket. He pauses over an ordinary word.",
       "tastes": {
-        "likes": "Plain speech, useful work, a quiet walk",
-        "sore": "Grand claims with no example"
+        "likes": "Plain speech, useful work, a quiet walk"
       },
       "place": "greek-academy-workshop",
       "home": "greek-academy-workshop",
@@ -119,8 +115,7 @@
       "name": "Baudrillard",
       "text": "A philosopher in a rumpled dark jacket. He studies the space between a thing and its image.",
       "tastes": {
-        "likes": "Quiet observations, reflections, a gift freely given",
-        "sore": "Mistaking a sign for the thing itself"
+        "likes": "Quiet observations, reflections, a gift freely given"
       },
       "place": "greek-academy-gallery",
       "home": "greek-academy-gallery",
@@ -133,8 +128,7 @@
       "name": "The Listener",
       "text": "A black confessional box on iron-rimmed wheels. Behind the brass grille, someone listens.",
       "tastes": {
-        "likes": "Low voices and a thing given up for good",
-        "sore": "Anyone peering through the grille"
+        "likes": "Low voices and a thing given up for good"
       },
       "place": "pond",
       "home": "pond",

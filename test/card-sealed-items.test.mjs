@@ -52,7 +52,7 @@ vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
         home: "seal-yard",
         seed: "Keeper.",
         portrait: "assets/seal-pack/a.png",
-        tastes: { likes: "quiet", sore: "noise", reason: "Quiet." },
+        tastes: { likes: "quiet", reason: "Quiet." },
       },
     },
     items: {

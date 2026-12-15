@@ -597,7 +597,6 @@ export const WILDERNESS_MONSTERS = {
     portrait: "assets/wilderness/monster-briar-boar.webp",
     tastes: {
       likes: "Fallen acorns and undisturbed thickets",
-      sore: "Travelers pushing past its briars",
       tags: ["green", "wooden"],
     },
   },
@@ -614,7 +613,6 @@ export const WILDERNESS_MONSTERS = {
     portrait: "assets/wilderness/monster-brook-serpent.webp",
     tastes: {
       likes: "Cold running currents and quiet pools",
-      sore: "Heavy boots splashing across its ford",
       tags: ["cold"],
     },
   },
@@ -631,7 +629,6 @@ export const WILDERNESS_MONSTERS = {
     portrait: "assets/wilderness/monster-scree-harpy.webp",
     tastes: {
       likes: "Bright trinkets dropped on mountain trails",
-      sore: "Travelers climbing its cliffs uninvited",
       tags: ["shiny"],
     },
   },
@@ -648,7 +645,6 @@ export const WILDERNESS_MONSTERS = {
     portrait: "assets/wilderness/monster-frost-stalker.webp",
     tastes: {
       likes: "Silent snowfall and high cold ridges",
-      sore: "Lantern fire intruding on its pass",
       tags: ["cold"],
     },
   },
@@ -665,7 +661,6 @@ export const WILDERNESS_MONSTERS = {
     portrait: "assets/wilderness/monster-moss-guardian.webp",
     tastes: {
       likes: "Quiet ruins and forgotten offerings",
-      sore: "Intruders reaching for the clearing hoard",
       tags: ["old", "sacred"],
     },
   },
