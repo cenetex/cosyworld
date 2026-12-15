@@ -271,13 +271,10 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
       );
     }
     case "connected_humans":
-      return (
-        sharedEnabled(s) &&
-        humanAvatarIds.filter((id) => humanPresent(s, id)).length >= c.minimum
-      );
+      return humanAvatarIds.filter((id) => humanPresent(s, id)).length >= c.minimum;
     // Enough travellers stand together in one place: a lock for two.
     case "humans_at":
-      return sharedEnabled(s) && roomHumanCount(s, c.place) >= c.minimum;
+      return roomHumanCount(s, c.place) >= c.minimum;
     case "item_near":
       return Boolean(
         matchingStock(s, c.item, (id) => {

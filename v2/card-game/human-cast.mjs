@@ -50,7 +50,6 @@ export const roomHumanCount = (world, place) =>
     (id) => humanPresent(world, id) && world.actors[id]?.place === place,
   ).length;
 export const humanRoomAvailable = (world, actor, place, count = 1) =>
-  !sharedEnabled(world) ||
   !controlledByHuman(world, actor) ||
   world.actors[actor]?.place === place ||
   roomHumanCount(world, place) + count <= 4;
