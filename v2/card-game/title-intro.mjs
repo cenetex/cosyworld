@@ -24,13 +24,17 @@ import {
   splitLetters,
 } from "./dialogue.mjs";
 
-// The Lonely Forest title opens every new world: black, the land
-// acknowledgement (acknowledgement.json), the world's logo (title-logo.mjs)
-// with its song, then the box deals covered cards into the hand. The avatar
-// reveals and bounces only after landing. Returning worlds never replay it.
 // The key holds the id of a shared world just created or joined whose title
 // is still due.
 export const INTRO_KEY = "cosyworld.title-intro";
+const SEEN_KEY = "cosyworld.introSeen";
+function introSeen(storage) {
+  try {
+    return storage?.getItem(SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 export const TITLES = LOGOS.map((logo) => logo.src);
 const BLACK_MS = 350,
   LOAD_LIMIT_MS = 2500;
@@ -227,7 +231,7 @@ const pageContext = () => ({
 // a new local world; a shared world shows it once, right after this browser
 // created or joined it. Storage that cannot be read shows the bare one.
 export function titleIntroWanted({ href, storage, local, webdriver }) {
-  if (!titleIntroAllowed({ href, local, webdriver })) return false;
+  if (!titleIntroAllowed({ href, local, webdriver }) || introSeen(storage)) return false;
   const world = new URL(href).searchParams.get("world");
   try {
     if (world) return storage.getItem(INTRO_KEY) === world;
@@ -239,6 +243,7 @@ export function titleIntroWanted({ href, storage, local, webdriver }) {
 
 // Creating or joining a shared world queues its title for the next page.
 export function queueTitleIntro(world, storage = localStorage) {
+  if (introSeen(storage)) return;
   try {
     storage.setItem(INTRO_KEY, world);
   } catch {}
@@ -254,7 +259,7 @@ export function playNewWorldIntro({ arrival = false } = {}) {
   if (!logoSite(context)) return;
   const logo = worldLogo({ href: context.href, storage, fresh: true });
   showToolbarLogo(logo);
-  // The New game click is long past: the title still waits for its own tap.
+  if (introSeen(storage)) return;
   if (titleIntroAllowed(context) || (arrival && pipEntry(context.href)))
     playTitleIntro({
       storage: null,
@@ -740,13 +745,29 @@ export function playTitleIntro({
     if (way === "turn" && !cardOnly) dealOrigin = card.getBoundingClientRect();
     idle(false);
     stopWriting();
-    voice?.stop();
     document.removeEventListener("visibilitychange", hidden);
     fades = { ...WAKE_FADE[way], ...(reduced && WAKE_FADE.reduced) };
     songDone = song.stop(fades.songSeconds);
     if (!dealOrigin) wake();
     leave();
   };
+  const skip = element("button", "title-skip", "Skip");
+  skip.type = "button";
+  const skipIntro = () => {
+    voice?.stop();
+    skip.hidden = true;
+    if (leaving) {
+      skipFlight = true;
+      flight?.finish();
+    } else {
+      count("intro.skip");
+      finish("skip");
+    }
+  };
+  if (!cardOnly) {
+    skip.addEventListener("click", skipIntro);
+    layer.append(skip);
+  }
   const fade = (node, duration, delay = 0) =>
     node.animate([{ opacity: 0 }, { opacity: 1 }], {
       duration,
@@ -941,7 +962,6 @@ export function playTitleIntro({
   const showTitle = async () => {
     if (phase !== "ack" || leaving) return;
     phase = layer.dataset.phase = "title";
-    voice?.stop();
     song.start();
     layer.focus({ preventScroll: true });
     panel.inert = true;
@@ -1003,7 +1023,9 @@ export function playTitleIntro({
   };
   next.addEventListener("click", advance);
   layer.addEventListener("click", (event) => {
-    if (!event.target.closest?.("a, button")) advance();
+    if (event.target.closest?.("a, button")) return;
+    if (phase === "ack" && !words.complete) words.finish();
+    else advance();
   });
   // A pointer hides the card's focus ring; the keyboard brings it back.
   layer.addEventListener("pointerdown", (event) => {
@@ -1033,13 +1055,7 @@ export function playTitleIntro({
     idle();
     if (event.key === "Escape") {
       event.preventDefault();
-      if (leaving) {
-        skipFlight = true;
-        flight?.finish();
-      } else {
-        count("intro.skip");
-        finish("skip");
-      }
+      skipIntro();
       return;
     }
     // Tab moves between the step's links and button; Enter and Space press
@@ -1067,7 +1083,6 @@ export function playTitleIntro({
     skipFlight = true;
     idle(false);
     stopWriting();
-    voice?.stop();
     songDone = song.stop(0);
     flight?.finish();
     flight?.clear();
@@ -1143,7 +1158,7 @@ export function playTitleIntro({
           document.querySelector(
             `#hand .card[data-card="${CSS.escape(wakeId)}"]`,
           );
-        avatar?.focus({ preventScroll: true });
+        if (avatar) avatar.focus({ preventScroll: true });
         if (avatar && !skipFlight) {
           const motion = avatar.animate(
             reduced
@@ -1187,7 +1202,13 @@ export function playTitleIntro({
       .finished.catch(() => {});
     layer.remove();
   })();
-  shown.then(() => signal?.removeEventListener("abort", abort));
+  shown.then(() => {
+    signal?.removeEventListener("abort", abort);
+    if (cardOnly || signal?.aborted) return;
+    try {
+      (storage ?? localStorage).setItem(SEEN_KEY, "1");
+    } catch {}
+  });
   // The Pip box is the whole page until it is opened: the table behind it is
   // out of reach of keys and assistive technology, and takes focus after.
   if (cardOnly) {

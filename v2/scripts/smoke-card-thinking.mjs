@@ -74,7 +74,7 @@ try {
           .map((e) => e.dataset.card)
           .sort(),
         reply: document.querySelector("#reply-status").innerText,
-        waiting: document.querySelector("#reply-status").checkVisibility(),
+        waiting: document.querySelector("#reply-status").hasAttribute("data-pending"),
         status: document.querySelector("#story-status").hidden,
         words: document.querySelector(".dialogue").innerText,
         stageRevision:
@@ -103,30 +103,10 @@ try {
       );
       assert.equal(pending.stageRevision, pending.handRevision);
       assert.equal(pending.status, true);
-      assert.equal(pending.reply, "Thinking...");
+      assert.equal(pending.reply, "");
       assert.equal(pending.waiting, true);
-      const label = await page.locator("#reply-status").boundingBox();
-      const dialogue = await page.locator("#speech-row").boundingBox();
-      const insetRight = dialogue.x + dialogue.width - label.x - label.width;
-      const insetBottom = dialogue.y + dialogue.height - label.y - label.height;
-      const cueInsets = await page.locator("#reply-status").evaluate((status) => {
-        const hint = document.querySelector("#speech-hint");
-        const front = document.querySelector("#speech-row");
-        const oldText = hint.textContent, oldHidden = hint.hidden;
-        status.hidden = true;
-        hint.hidden = false;
-        hint.textContent = "Tap to Continue";
-        const cue = hint.getBoundingClientRect();
-        const box = front.getBoundingClientRect();
-        hint.textContent = oldText;
-        hint.hidden = oldHidden;
-        status.hidden = false;
-        return { right: box.right - cue.right, bottom: box.bottom - cue.bottom };
-      });
-      assert(Math.abs(insetRight - cueInsets.right) <= 1);
-      assert(Math.abs(insetBottom - cueInsets.bottom) <= 1);
-      assert.equal(await page.locator("#reply-status").evaluate(el => getComputedStyle(el).pointerEvents), "none");
-      reports.at(-1).bounds = { label, dialogue };
+      assert.equal(await page.locator("#reply-status").isVisible(), false);
+      assert.doesNotMatch(pending.words, /Thinking|Stop waiting/);
     }
     assert(requests.length);
     await requests
@@ -162,7 +142,7 @@ try {
       assert.deepEqual(retrying.cast, retrying.hand);
       assert.equal(retrying.status, true);
       assert.equal(retrying.waiting, true);
-      assert.doesNotMatch(retrying.words, /Stop waiting/);
+      assert.doesNotMatch(retrying.words, /Thinking|Stop waiting/);
     }
     const attempt = requests.at(-1);
     await attempt.route.fulfill({
@@ -260,7 +240,7 @@ try {
       const lastRequest = page.waitForRequest("**/card-game/text");
       await readyActionButton(page, "wait").click();
       await lastRequest;
-      await page.locator("#reply-status").waitFor();
+      await page.locator("#reply-status[data-pending]").waitFor({ state: "attached" });
       const stale = requests.at(-1);
       await page.goto(`http://127.0.0.1:${server.address().port}/?table=${otherTable}`);
       await page.locator("#hand .card").first().waitFor();

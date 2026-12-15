@@ -52,7 +52,7 @@ const wanted = (overrides = {}) =>
 
 test("the title opens a new local world, not a resumed one", () => {
   assert.equal(wanted(), true);
-  // A browser that saw it before still sees it for a new world.
+  assert.equal(wanted({ storage: storage({ "cosyworld.introSeen": "1" }) }), false);
   assert.equal(
     wanted({ storage: storage({ "cosyworld.title-intro": "seen" }) }),
     true,
@@ -73,6 +73,8 @@ test("a shared world shows it once, after this browser made or joined it", () =>
   assert.equal(wanted({ href }), false);
   const due = storage({ "cosyworld.title-intro": "w1" });
   assert.equal(wanted({ href, storage: due }), true);
+  const seen = storage({ "cosyworld.title-intro": "w1", "cosyworld.introSeen": "1" });
+  assert.equal(wanted({ href, storage: seen }), false);
   assert.equal(
     wanted({ href: "https://lonelyforest.com/?world=w2", storage: due }),
     false,

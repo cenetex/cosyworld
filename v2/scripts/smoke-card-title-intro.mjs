@@ -27,7 +27,6 @@ import {
 // over a face-down card and Privacy; the card turns to Vale, the song fades
 // and the title goes to black and opens on Vale's lit
 // attic. Escape skips straight in. Room music never plays under the song.
-// A reload or a later visit goes straight to the table; New game plays it again.
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
@@ -539,7 +538,6 @@ async function valeShown(page, id = "vale") {
   assert.equal(await page.locator("#hand .reveal-lid").count(), 0);
 }
 // A scroll key unlocks the letter sounds and leaves the text on screen.
-// A new world from the menu hears it from the first letters.
 async function checkBlips() {
   for (const width of [1440, 390]) {
     const context = await newContext(width, 900, {
@@ -556,13 +554,7 @@ async function checkBlips() {
     await titlePhase(page);
     await page.waitForFunction(() => window.__blips >= 5);
     assert.equal(await titlePlays(page), 0, "the second stanza has the voice");
-    await page.keyboard.press("Escape");
-    await gone(page, 2500);
-    await startNewGame(page);
-    await titlePhase(page);
-    await page.waitForTimeout(1500);
-    const heard = await blips(page);
-    assert.ok(heard >= 10, `${heard} blips in the first 1.5 s`);
+    await page.waitForFunction(() => window.__blips >= 10);
     const songs = await titlePlays(page);
     await page.keyboard.down("Enter");
     assert.equal(await titlePlays(page), songs + 1, "Continue starts the song");
@@ -599,6 +591,9 @@ async function checkBlips() {
     assert.ok(Date.now() - hurriedAt < (width === 390 ? 500 : 2500));
     await page.keyboard.press("Escape");
     await gone(page, 2500);
+    await page.waitForFunction(() => window.__titleSong.paused, null, {
+      timeout: WAKE_FADE.skip.songSeconds * 1000 + 1000,
+    });
     assert.deepEqual(page.errors, []);
     await context.close();
   }
@@ -878,6 +873,22 @@ async function checkLargeText() {
 try {
   await checkContinue();
   await checkPhoneOpening();
+  for (const [width, height] of [[375, 667], [390, 844]]) {
+    const context = await newContext(width, height, { hasTouch: true });
+    const page = await open(context);
+    const started = Date.now();
+    await page.goto(`${origin}/?intro=1`);
+    await titlePhase(page);
+    await page.getByRole("button", { name: "Skip", exact: true }).tap();
+    await gone(page, 2500);
+    await valeShown(page);
+    assert.ok(Date.now() - started < 10000);
+    await startNewGame(page);
+    await valeShown(page);
+    assert.equal(await page.locator(".title-intro").count(), 0);
+    assert.deepEqual(page.errors, []);
+    await context.close();
+  }
   for (const [width, height] of [
     [1440, 900],
     [390, 844],
@@ -1026,8 +1037,10 @@ try {
     await shot(page, `ack-${width}`);
 
     // Continue brings the logo, fades the words, and starts the song.
-    if (desktop) await page.mouse.click(width / 2, 10);
-    else await page.keyboard.press("a");
+    await page.mouse.click(width / 2, 10);
+    await page.locator(".title-ack[data-written]").waitFor();
+    assert.equal(await titlePlays(page), 0);
+    await page.mouse.click(width / 2, 10);
     await page.waitForSelector('.title-intro[data-phase="title"]');
     assert.equal(await titlePlays(page), 1);
     await page.locator(".title-ack").waitFor({ state: "detached" });
@@ -1158,24 +1171,10 @@ try {
     await later.waitForSelector("#hand .card");
     await later.waitForTimeout(600);
     assert.equal(await later.locator(".title-intro").count(), 0);
-    // New game is a new world: the title and its song play again, once.
     await startNewGame(later);
-    await titlePhase(later);
-    await later.waitForTimeout(400);
-    assert.equal(await titlePlays(later), 0);
-    await later.keyboard.press("Enter");
-    await later.waitForSelector('.title-intro[data-phase="title"]');
-    assert.equal(await titlePlays(later), 1);
-    await heard(later);
-    // Escape skips straight in and fades the song; skipping counts as the
-    // reveal, so Vale is face up.
-    await later.keyboard.press("Escape");
-    await gone(later, 2500);
     await valeShown(later);
-    await later.waitForFunction(() => window.__titleSong.paused, null, {
-      timeout: WAKE_FADE.skip.songSeconds * 1000 + 1000,
-    });
-    assert.equal(await later.evaluate(() => window.__titleSong.paused), true);
+    assert.equal(await later.locator(".title-intro").count(), 0);
+    assert.equal(await titlePlays(later), 0);
     await later.reload();
     await later.waitForSelector("#hand .card");
     await later.waitForTimeout(600);
@@ -1197,14 +1196,15 @@ try {
     await valeShown(skipper);
     await skipper.reload();
     await valeShown(skipper);
-    // Escape during flight restores the real hand without a second reveal.
+    assert.equal(await skipper.evaluate(() => localStorage.getItem("cosyworld.introSeen")), "1");
+    await skipper.evaluate(() => localStorage.removeItem("cosyworld.introSeen"));
     await startNewGame(skipper);
     await titlePhase(skipper);
     await skipper.keyboard.press("Enter");
     await cardShown(skipper);
     await skipper.locator(traveller).click();
     await skipper.waitForSelector('.title-intro[data-phase="dealing"]');
-    await skipper.keyboard.press("Escape");
+    await skipper.getByRole("button", { name: "Skip", exact: true }).click();
     await gone(skipper, 1500);
     await valeShown(skipper);
     assert.equal(

@@ -106,9 +106,10 @@ try {
             speech.bottom <= frame.top + 2 ||
             speech.right <= frame.left ||
             speech.left >= frame.right,
-          // Phones and tablets lay the dialogue over the hand's foot.
           overHand:
             document.body.dataset.dialogueOver === "true" &&
+            (width > 480 || document.body.dataset.handExpanded === "true" ||
+              document.querySelector(".play-dock").dataset.selected === "true") &&
             matchMedia("(min-height: 641px)").matches,
           labelAbove: label.bottom <= speech.top + 1,
           topsShown: speech.top - frame.top,

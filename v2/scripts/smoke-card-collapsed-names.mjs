@@ -6,10 +6,6 @@ import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { availableCards } from "../card-game/cards.mjs";
 import { splitNameWords } from "./card-browser-helpers.mjs";
 
-// A resting hand shows only its cards' art: the name labels and their shade
-// are faded out, and they fade back in (instantly under reduced motion) when
-// a card is chosen and the hand rises. Each card button keeps its accessible
-// name either way.
 const output = new URL("../../output/card-collapsed-names/", import.meta.url);
 await mkdir(output, { recursive: true });
 const server = createServer();
@@ -34,14 +30,16 @@ const labels = () =>
     });
 
 try {
-  const sizes = { 390: 844, 1440: 900 };
+  const sizes = { 375: 667, 390: 844, 1440: 900 };
   for (const motion of ["reduce", "no-preference"])
     for (const [size, height] of Object.entries(sizes)) {
       const width = Number(size),
+        phone = width <= 480,
         tag = `${width}-${motion}`;
       const key = `cosyworld.reflected-shore.v1.collapsed-names-${tag}`;
       const page = await browser.newPage({
         viewport: { width, height },
+        hasTouch: phone,
         reducedMotion: motion,
       });
       const errors = [];
@@ -93,7 +91,21 @@ try {
         await page.evaluate(() => document.body.dataset.handExpanded),
         "false",
       );
-      await settle(false);
+      await settle(phone);
+      if (phone) {
+        await page.waitForFunction(() => {
+          const bar = document.querySelector(".dialogue").getBoundingClientRect();
+          const cards = [...document.querySelectorAll("#hand .card-frame:not([hidden]) > .card")];
+          return cards.filter(card => {
+            const name = card.querySelector(".name");
+            if (!name) return false;
+            const box = card.getBoundingClientRect();
+            return box.left >= 0 && box.right <= innerWidth &&
+              (!bar.height || box.bottom <= bar.top || box.top >= bar.bottom) &&
+              parseFloat(getComputedStyle(name).fontSize) >= 12;
+          }).length >= 4;
+        });
+      }
       await page.screenshot({
         path: new URL(`${tag}-collapsed.png`, output).pathname,
       });
@@ -131,14 +143,13 @@ try {
       await page.screenshot({
         path: new URL(`${tag}-raised.png`, output).pathname,
       });
-      // A tap on the scene folds the hand, and the names fade again.
       await page.mouse.click(width / 2, 120);
-      await settle(false);
+      await settle(phone);
       assert.deepEqual(errors, []);
       await page.close();
     }
   console.log(
-    "Collapsed names: resting hands show art only; raised hands show names; aria names stay.",
+    "Phone names stay visible at rest. Desktop names appear on selection.",
   );
 } finally {
   await browser.close();

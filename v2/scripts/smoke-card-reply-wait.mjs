@@ -79,13 +79,9 @@ async function waitingFor(page, id) {
     nameOf(id),
   );
   assert.equal(await page.locator("#dialogue-text").innerText(), "");
-  await page.locator("#reply-status").waitFor();
-  const row = await page.locator("#speech-row").innerText();
-  const status = await page.locator("#speech-row #reply-status").count();
-  assert.equal(
-    (row.match(/Thinking|Stop waiting/g) ?? []).join(),
-    status ? "Thinking" : "",
-  );
+  await page.locator("#reply-status[data-pending]").waitFor({ state: "attached" });
+  assert.equal(await page.locator("#reply-status").isVisible(), false);
+  assert.doesNotMatch(await page.locator("#speech-row").innerText(), /Thinking|Stop waiting/);
 }
 async function reviewsEarlierLine(page, id) {
   for (
@@ -118,9 +114,9 @@ async function keepsReply(page, text, tap = true) {
     text,
   );
   assert.equal(await page.locator("#speech-hint").textContent(), "");
-  await page.locator("#reply-status").waitFor();
+  await page.locator("#reply-status[data-pending]").waitFor({ state: "attached" });
   assert.doesNotMatch(await page.locator("#dialogue-text").innerText(), /Thinking/);
-  assert.equal(await page.locator("#reply-status").innerText(), "Thinking...");
+  assert.equal(await page.locator("#reply-status").isVisible(), false);
   const before = await page.locator("#speech-row").innerText();
   assert.equal(await page.locator("#dialogue-text").innerText(), text);
   assert.equal(await page.locator("#story-status").isVisible(), false);

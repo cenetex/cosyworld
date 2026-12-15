@@ -120,11 +120,15 @@ async function check(width) {
     },
   );
   const wait = page.locator('#card-actions [data-action="wait"]');
-  const thinkingIs = (text) =>
-    page.waitForFunction((text) => {
-      const label = document.querySelector("#reply-status");
-      return (label.hidden ? "" : label.textContent.trim()) === text;
-    }, text);
+  const checkReply = async (pending) => {
+    const label = page.locator("#reply-status");
+    await page.locator("#reply-status[data-pending]").waitFor({
+      state: pending ? "attached" : "detached",
+    });
+    assert.equal(await label.isVisible(), false);
+    assert.equal(await label.textContent(), "");
+    assert.doesNotMatch(await page.locator(".dialogue").innerText(), /Thinking\.\.\./);
+  };
   const until = async (done) => {
     for (let i = 0; i < 600 && !done(); i++) await page.waitForTimeout(50);
     assert(done());
@@ -164,7 +168,7 @@ async function check(width) {
     await wait.click();
     await until(() => queue.length === 1);
     await seenByPage();
-    await thinkingIs("");
+    await checkReply(false);
     await page.locator(".action-panel").waitFor({ state: "hidden" });
     assert.doesNotMatch(
       await page.locator(".dialogue").innerText(),
@@ -176,7 +180,7 @@ async function check(width) {
     assert.equal(queue.length, 1);
     // Committed: the beat leaves while the reply is written.
     queue[0].status = "working";
-    await thinkingIs("Thinking...");
+    await checkReply(true);
     await page.waitForFunction(
       () => document.querySelector(".action-panel").hidden,
     );
@@ -255,7 +259,7 @@ async function check(width) {
     queue = [];
     notice = stale;
     await seenByPage();
-    await thinkingIs("");
+    await checkReply(false);
 
     // A play refused at the table after its cards were let go says nothing.
     await chooseWait();
@@ -287,10 +291,10 @@ async function check(width) {
       },
     ];
     await seenByPage();
-    await thinkingIs("");
+    await checkReply(false);
     queue = [];
     history[0].error = "The story service needs a little more time.";
-    await thinkingIs("");
+    await checkReply(false);
     await page.waitForTimeout(600);
     // The committed play's effect is inscribed on the card in front.
     assert.match(await page.locator("#beat-captions").innerText(), /waited/);
