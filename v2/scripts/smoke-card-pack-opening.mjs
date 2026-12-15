@@ -39,6 +39,7 @@ import {
   clearSelection,
   focusedHandCard,
   holdItem,
+  instantScrollIntoView,
   labelProblems,
   playReadyAction,
   selectCard,
@@ -179,6 +180,7 @@ const oneButton = async (page, ask, step) => {
       );
     },
     text,
+    { timeout: 30_000 },
   );
   assert.deepEqual(await buttons(page), [text], step);
   // The button fills its descriptor: no strip is left under it.
@@ -317,7 +319,7 @@ for (const [width, motion] of [
   // 3. A tap inside a pack chooses the card; its own Reveal turns it.
   const first = open.find((card) => card.locked !== "true" && !card.id.startsWith("quest:"));
   const firstCard = page.locator(`#hand [data-card="${first.id}"]`);
-  await firstCard.scrollIntoViewIfNeeded();
+  await instantScrollIntoView(firstCard);
   await tapCard(firstCard);
   assert.equal(await firstCard.getAttribute("aria-pressed"), "true", `${label}: the tap chose the card`);
   await oneButton(page, "Reveal", `${label}: a chosen face-down card asks Reveal`);

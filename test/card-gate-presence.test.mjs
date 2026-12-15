@@ -31,6 +31,7 @@ function fixture(place = GATE) {
     s.packs["greek-drama"].met[id] = 0;
   }
   s.actors.vale.place = place;
+  delete s.mythic;
   return s;
 }
 
