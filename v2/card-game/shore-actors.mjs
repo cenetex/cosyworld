@@ -6,7 +6,8 @@ import { placement, playable, sceneRig, companyRig } from "./shore-route.mjs";
 import { sceneTracer } from "./black-pond/ink/tracing.mjs";
 
 const traveller = id => playable(id) || companyRig(id);
-let residents, voidCast;
+let residents, voidCast, sizer;
+const sizes = new WeakMap();
 async function fetchModel(name, signal) {
   if (voidSeed(name) != null) return (voidCast ??= voidModels())(name,signal);
   if (modelFamily(name)) {
@@ -194,9 +195,18 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady) {
         dx = (from.x - to.x + dx * from.height) / to.height;
         y = 0.88 + (from.y - to.y + (y - 0.88) * from.height) / to.height;
       }
-      const left = 50 + (100 * dx * (h ?? owner.clientHeight)) / Math.max(1, owner.clientWidth);
-      item.style.setProperty("--grip-x", left.toFixed(1) + "%");
-      item.style.setProperty("--grip-y", (100 * y).toFixed(1) + "%");
+      let size = sizes.get(owner);
+      if (!size) {
+        sizes.set(owner, size = [owner.clientWidth, owner.clientHeight]);
+        sizer ??= typeof ResizeObserver === "function" && new ResizeObserver(entries => {
+          for (const { target } of entries) sizes.set(target, [target.clientWidth, target.clientHeight]);
+        });
+        sizer?.observe?.(owner);
+      }
+      const left = 50 + (100 * dx * (h ?? size[1])) / Math.max(1, size[0]);
+      const gx = left.toFixed(1) + "%", gy = (100 * y).toFixed(1) + "%";
+      if (item.style.getPropertyValue("--grip-x") !== gx) item.style.setProperty("--grip-x", gx);
+      if (item.style.getPropertyValue("--grip-y") !== gy) item.style.setProperty("--grip-y", gy);
     }
   }
 

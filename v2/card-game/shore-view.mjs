@@ -52,7 +52,7 @@ export function shoreResolution(weak) {
 }
 
 export function shoreDensity(width, height, ratio, scale, supersample) {
-  const boost = supersample ? 2 * scale - 1 : 0;
+  const boost = supersample && width > 600 ? 2 * scale - 1 : 0;
   const pixels = 1250000 + 1950000 * boost;
   const target = Math.max(ratio, 1.43 * boost);
   return scale * Math.min(target, 1.5, Math.sqrt(pixels / (width * height)));
@@ -107,6 +107,14 @@ export function createShoreView({
   const water = data.subarray(56, 60);
   const air = data.subarray(60, 64);
   const crowd = data.subarray(96, 132);
+  let rects, measured = 0;
+  const measure = (now) => {
+    if (rects && now - measured < 150) return rects;
+    const dock = document.querySelector(".play-dock");
+    measured = now;
+    return rects = { stage: stage.getBoundingClientRect(), dock: dock?.getBoundingClientRect().top };
+  };
+  const remeasure = () => { rects = null; };
   let posed;
   let raised;
   let opening;
@@ -398,7 +406,8 @@ export function createShoreView({
     const scale = resolution(reduced ? 0 : elapsed, walk);
     if (!reduced) time += Math.min(elapsed, 100) / 1000;
     last = now;
-    const rect = stage.getBoundingClientRect();
+    const t0 = performance.now();
+    const { stage: rect, dock: dockTop } = measure(t0);
     const { width, height } = rect;
     if (!width || !height) return;
     const density = shoreDensity(width, height, devicePixelRatio, scale,
@@ -414,8 +423,8 @@ export function createShoreView({
     const { region, style, site } = state;
     const view = walk || site;
     const dock = document.querySelector(".play-dock");
-    const clear = dock && document.body.dataset.handAway !== "true" && dock.dataset.covered !== "true"
-      ? (dock.getBoundingClientRect().top - rect.top) / height - 0.03 : 1;
+    const clear = dock && dockTop !== undefined && document.body.dataset.handAway !== "true" && dock.dataset.covered !== "true"
+      ? (dockTop - rect.top) / height - 0.03 : 1;
     const goal = Math.max(0.5, Math.min(shoreFloor(height), clear));
     raised = raised === undefined || reduced ? goal : raised + (goal - raised) * Math.min(1, elapsed / 260);
     const level = raised;
@@ -512,19 +521,17 @@ export function createShoreView({
       air.set(atmosphere.air ?? palette.air);
       models?.step(now, { lights, shadows, water, air });
       castLights(shadows, state, !state.company && stage.hasAttribute("data-combat"), crowd);
-      data.set([
-        w,
-        h,
-        time,
-        weak || scale < 0.65 ? 1 : 3,
-        ...camera.slice(0, 4),
-        ...floorMark.projection,
-        1,
-        palette.sky,
-        +state.lamp,
-        Number(stage.dataset.hour || 0),
-        +!!region.signal?.(state.id, cardIsClosed),
-      ]);
+      data[0] = w;
+      data[1] = h;
+      data[2] = time;
+      data[3] = weak || scale < 0.65 ? 1 : 3;
+      for (let i = 0; i < 4; i++) data[4 + i] = camera[i];
+      data.set(floorMark.projection, 8);
+      data[11] = 1;
+      data[12] = palette.sky;
+      data[13] = +state.lamp;
+      data[14] = Number(stage.dataset.hour || 0);
+      data[15] = +!!region.signal?.(state.id, cardIsClosed);
       if (path.link?.form === "mirror" && !reduced) {
         const depth = path.mark("vale", shot.leg, shot.u).z - path.link.z;
         data[15] = Math.max(-1, Math.min(1, depth / 6)) - 2;
@@ -549,7 +556,7 @@ export function createShoreView({
         state.actors.every(({figure}) => !figure.hasAttribute("data-shore-pending")))
       revealOpening();
     if (walk && t >= 1) land();
-    setTimeout(() => cost = performance.now() - now);
+    cost = performance.now() - t0;
     if (!reduced) schedule();
   }
   function land() {
@@ -746,7 +753,9 @@ export function createShoreView({
     renderScene();
   };
   settings();
-  const resize = new ResizeObserver(schedule);
+  const resize = new ResizeObserver(() => { remeasure(); schedule(); });
+  addEventListener("resize", remeasure);
+  addEventListener("scroll", remeasure, { capture: true, passive: true });
   resize.observe(stage);
   resize.observe(cast);
   reducedMotion.addEventListener("change", refresh);

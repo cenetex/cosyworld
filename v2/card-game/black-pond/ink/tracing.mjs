@@ -266,6 +266,20 @@ export function tracer(gl) {
   };
 }
 
+const bindings = new WeakMap();
+function tracked(gl) {
+  if (!bindings.has(gl)) {
+    const state = { fbo: gl.getParameter(gl.FRAMEBUFFER_BINDING) };
+    const bind = gl.bindFramebuffer;
+    gl.bindFramebuffer = function (kind, fbo) {
+      if (kind !== gl.READ_FRAMEBUFFER) state.fbo = fbo;
+      return bind.call(this, kind, fbo);
+    };
+    bindings.set(gl, state);
+  }
+  return bindings.get(gl);
+}
+
 export function sceneTracer(gl) {
   const field = pipeline(gl, gradient), brush = pipeline(gl, stroke);
   const lines = gl.createFramebuffer(), painted = gl.createFramebuffer();
@@ -280,6 +294,7 @@ export function sceneTracer(gl) {
     gl.bindSampler(unit, sampler);
     gl.bindTexture(gl.TEXTURE_2D, texture);
   };
+  const binding = tracked(gl);
   const attachment = point => gl.getFramebufferAttachmentParameter(
     gl.FRAMEBUFFER, point, gl.FRAMEBUFFER_ATTACHMENT_OBJECT_NAME);
   let width, height, paint, depth, previous;
@@ -299,7 +314,7 @@ export function sceneTracer(gl) {
     draw(marks, harbor = false) {
       const mode = harbor ? harborScene : paintedScene;
       const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
-      const target = gl.getParameter(gl.FRAMEBUFFER_BINDING);
+      const target = binding.fbo;
       try {
         if (w !== width || h !== height || target !== previous) {
           paint = attachment(gl.COLOR_ATTACHMENT0);

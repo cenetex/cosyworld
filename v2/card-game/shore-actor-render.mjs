@@ -261,6 +261,15 @@ function uniforms(gl) {
 }
 
 const shaders = new WeakMap();
+const heights = new WeakMap();
+function canvasHeight(canvas) {
+  if (!heights.has(canvas)) {
+    heights.set(canvas, canvas.clientHeight);
+    if (typeof ResizeObserver === "function" && canvas.nodeType === 1)
+      new ResizeObserver(() => heights.set(canvas, canvas.clientHeight)).observe(canvas);
+  }
+  return heights.get(canvas);
+}
 function illuminate(gl, u, route, { lights, shadows, air, water }) {
   gl.uniform4fv(u.air, air);
   gl.uniform4fv(u.water, water);
@@ -498,6 +507,7 @@ export async function createPortrait(gl, id, bytes) {
         point.z + Math.sin(yaw) * wx + Math.cos(yaw) * wz,
       ];
     }
+    const posed = u.poses = (u.poses ?? 0) + 1;
     function prepare(mirror) {
       gl.useProgram(u.program);
       gl.uniform1i(u.harbor, harbor);
@@ -522,9 +532,11 @@ export async function createPortrait(gl, id, bytes) {
       gl.uniform1f(u.turn, turn);
       gl.uniform1f(u.lit, Number(lamp && lit));
       gl.uniform1f(u.night, palette.night);
-      gl.uniformMatrix4fv(u.bones, false, model.skin);
       gl.uniform1i(u.part, -1);
       gl.uniform1i(u.isLamp, 0);
+      if (u.current === posed) return;
+      u.current = posed;
+      gl.uniformMatrix4fv(u.bones, false, model.skin);
       if (lamp) gl.uniformMatrix4fv(u.grip, false, grip);
     }
     function render(scene, mirror) {
@@ -551,7 +563,7 @@ export async function createPortrait(gl, id, bytes) {
     render.strokes = () => {
       const h = gl.drawingBufferHeight;
       const size = route ? h * route.projection[1] * rayZ : scale * h;
-      const headPixels = (gl.canvas.clientHeight || h) * (size / h) * height * 0.15;
+      const headPixels = (canvasHeight(gl.canvas) || h) * (size / h) * height * 0.15;
       const style = { weight: 1.15, glow: palette.glow, perspective: !!route, here: true, harbor, headPixels };
       prepare(false);
       ink.capture(u.part);

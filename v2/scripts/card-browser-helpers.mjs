@@ -56,7 +56,7 @@ export const topicForChoice = (choiceId) =>
 // On phones and tablets the dialogue lies over the hand's foot (#1897), so
 // a player taps a card's top, which always shows above it.
 export async function tapCard(card, { touch = false } = {}) {
-  await card.scrollIntoViewIfNeeded();
+  await instantScrollIntoView(card);
   const { width } = await card.boundingBox();
   const top = { x: width / 2, y: 16 };
   // A neighbour may lie over the top: tap the card's visible part instead.
@@ -150,7 +150,7 @@ export async function openPack(page, id) {
   }
   if (!(await inPack())) return false;
   if ((await card.getAttribute("data-unrevealed")) === "true") {
-    await card.scrollIntoViewIfNeeded();
+    await instantScrollIntoView(card);
     await card.click({ position: await visibleSpot(card) });
     await page.locator(`#card-actions [data-open-box="${id}"]`).click();
     await page.waitForFunction(
@@ -191,7 +191,7 @@ export async function revealCard(page, id, { keepSelected = false } = {}) {
     !(await card.evaluate((el) => el.classList.contains("location")))
   )
     await tapCard(card);
-  await card.scrollIntoViewIfNeeded();
+  await instantScrollIntoView(card);
   // Select the closed box, then open it through its descriptor.
   if ((await card.getAttribute("data-unrevealed")) === "true") {
     const open = page.locator(`#card-actions [data-open-box="${id}"]`);
@@ -332,30 +332,39 @@ export async function endStandoff(page, world, actor = "vale") {
   await page.locator('#card-actions [data-action="wait"]').click();
   return true;
 }
+export async function instantScrollIntoView(locator) {
+  await locator.waitFor({ state: "visible" });
+  await locator.evaluate((el) =>
+    el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" }));
+}
 // A fanned card lies partly under the next ones (the row grows with every
 // offer card), so its centre may be covered. Aim at a point where the card
 // itself is topmost, as a player taps its visible part.
 export async function visibleSpot(card) {
-  await card.scrollIntoViewIfNeeded();
-  return card.evaluate((el) => {
-    const box = el.getBoundingClientRect(),
-      mine = (x, y) => {
-        const hit = document.elementFromPoint(x, y);
-        return hit === el || el.contains(hit);
-      };
-    // A card in the fan shows its left part; later cards lie over its right.
-    // Take the leftmost spot that stays the card's own a little to its right
-    // too, so the pointer's hover shifting the row does not move it away.
-    for (const fy of [0.3, 0.5, 0.7, 0.15]) {
-      const y = box.top + box.height * fy;
-      for (let x = box.left + 10; x < box.right - 2; x += 6)
-        if (mine(x, y) && mine(x + 10, y)) return { x: x - box.left, y: y - box.top };
+  await instantScrollIntoView(card);
+  return card.evaluate(async (el) => {
+    const mine = (x, y) => {
+      const hit = document.elementFromPoint(x, y);
+      return hit === el || el.contains(hit);
+    };
+    for (let frame = 0; frame < 3; frame++) {
+      const box = el.getBoundingClientRect();
+      // A card in the fan shows its left part; later cards lie over its right.
+      // Take the leftmost spot that stays the card's own a little to its right
+      // too, so the pointer's hover shifting the row does not move it away.
+      for (const fy of [0.3, 0.5, 0.7, 0.15]) {
+        const y = box.top + box.height * fy;
+        for (let x = box.left + 10; x < box.right - 2; x += 6)
+          if (mine(x, y) && mine(x + 10, y)) return { x: x - box.left, y: y - box.top };
+      }
+      for (const fy of [0.3, 0.5, 0.7, 0.15]) {
+        const y = box.top + box.height * fy;
+        for (let x = box.left + 2; x < box.right - 2; x += 6)
+          if (mine(x, y)) return { x: x - box.left, y: y - box.top };
+      }
+      await new Promise((done) => requestAnimationFrame(done));
     }
-    for (const fy of [0.3, 0.5, 0.7, 0.15]) {
-      const y = box.top + box.height * fy;
-      for (let x = box.left + 2; x < box.right - 2; x += 6)
-        if (mine(x, y)) return { x: x - box.left, y: y - box.top };
-    }
+    const box = el.getBoundingClientRect();
     return { x: box.width / 2, y: box.height / 2 };
   });
 }
