@@ -112,7 +112,7 @@ function sourcePath(a, b, width, kind) {
 let trails;
 function surveyTrails() {
   const paths = new Map(), grid = new Map();
-  const span = 5;
+  const span = 6;
   const key = (i, j) => i + j * 65536;
   for (const { from, to, kind } of realmPaths.values()) {
     if (kind === "door" || terrace(from, to) || (assigned(from) && assigned(from).region === assigned(to)?.region)) continue;
@@ -134,18 +134,26 @@ function surveyTrails() {
   for (const { points } of paths.values()) {
     for (let i = 1; i < points.length - 1; i++) {
       const p = points[i], x = p[0], z = p[2];
-      let total = 0, weight = 0;
+      let total = 0, weight = 0, landing = 0, influence = 0;
       for (const q of grid.get(key(Math.floor(x / span), Math.floor(z / span)))) {
         const d = (x - q.x) ** 2 + (z - q.z) ** 2;
         if (d >= span * span) continue;
         const height = Math.max(0, 1 - ((q.y - p[1]) / 1.65) ** 2);
         const w = (1 - d / (span * span)) ** 3 * height ** 2 * (q.landing ? 8 : 1);
+        if (q.landing) {
+          const strength = smoothStep((span - Math.sqrt(d)) / 4.65) *
+            smoothStep((1.1 - Math.abs(q.y - p[1])) / .3);
+          if (strength > influence) {
+            influence = strength;
+            landing = q.y;
+          }
+        }
         total += w * q.y;
         weight += w;
       }
       const distance = end => Math.hypot(end[0] - x, end[2] - z);
       const approach = Math.min(distance(points[0]), distance(points.at(-1)));
-      p[1] = mix(p[1], total / weight, smoothStep((approach - 4.1) / 2.5));
+      p[1] = mix(p[1], mix(total / weight, landing, influence), smoothStep((approach - 4.1) / 2.5));
     }
   }
   return paths;

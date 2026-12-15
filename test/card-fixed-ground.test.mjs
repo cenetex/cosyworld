@@ -1,0 +1,39 @@
+import { expect, it } from "vitest";
+import { joinSites, worldTrails } from "../v2/card-game/realm-routes.mjs";
+import { routeSite } from "../v2/card-game/realm-scenes.mjs";
+import { countryside } from "../v2/card-game/landscape/countryside.mjs";
+import { buildTerrain } from "../v2/card-game/shore-terrain.mjs";
+
+function survey(pairs) {
+  const joins = pairs.map(([a, b]) => ({ route: joinSites(routeSite(a), routeSite(b)) }));
+  const origin = joins[0].route.origin;
+  const ground = countryside(joins, origin, 17);
+  const quads = new Set();
+  for (const { material, vertices } of buildTerrain(ground.draw)) {
+    const data = Buffer.from(vertices.buffer, vertices.byteOffset, vertices.byteLength);
+    for (let i = 0; i < data.length; i += 216)
+      quads.add(material + "/" + data.toString("base64", i, i + 216));
+  }
+  const blocked = ([x, y, z]) => {
+    const [a, b, c] = origin;
+    return ground.blocked(x - a, x - a, y - b, y - b + 1.7, z - c, z - c);
+  };
+  return { quads, blocked };
+}
+
+it.each([
+  ["greek-pherae", "greek-pagasae", "greek-thetis"],
+  ["greek-argive-jury", "greek-mycenae-palace", "greek-argive-farm"],
+  ["greek-delphi", "greek-ion-court", "greek-oeta"],
+])("keeps all world vertices, colors, plants and clearance at %s when switching roads", (hub, a, b) => {
+  const single = survey([[a, hub]]);
+  const both = survey([[a, hub], [b, hub]]);
+  const reverse = survey([[hub, b], [hub, a]]);
+  expect(single.quads.size).toBeGreaterThan(500);
+  expect(both.quads.size).toBe(reverse.quads.size);
+  expect([...single.quads].every(q => both.quads.has(q))).toBe(true);
+  expect([...reverse.quads].every(q => both.quads.has(q))).toBe(true);
+  const branch = [...worldTrails()].find(r => [r.from, r.to].includes(hub) && [r.from, r.to].includes(b));
+  expect(branch.points.every(single.blocked)).toBe(true);
+  expect(branch.points.every(reverse.blocked)).toBe(true);
+});

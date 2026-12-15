@@ -1,5 +1,5 @@
 import { routeSite } from "../realm-scenes.mjs";
-import { joinSites, worldOrigin, worldTrails } from "../realm-routes.mjs";
+import { joinSites, realmPaths, worldOrigin, worldTrails } from "../realm-routes.mjs";
 import { noise, samples } from "./relief.mjs";
 import { smoothStep } from "./surfaces.mjs";
 import { theban, bark, foliage, crossingWater } from "../shore-materials.mjs";
@@ -178,25 +178,35 @@ function inlet(x, z) {
 
 const step = 2.5;
 const reach = 14;
+function* corridors() {
+  yield* worldTrails();
+  for (const { from, to, kind } of realmPaths.values()) {
+    if (kind !== "cliff") continue;
+    const route = joinSites(routeSite(from), routeSite(to));
+    yield { from, to, kind, sign: 1, points: route.paths[0].points.map(p => add(p, route.origin)) };
+  }
+}
+
 let atlas;
 function survey() {
-  const fields = new Map(), roads = new Map(), clear = new Map();
-  function reserve(x, y, z, radius, head) {
+  const fields = new Map(), roads = new Map(), clear = new Map(), cliffs = new Map();
+  function reserve(mask, x, y, z, radius, head) {
     for (let a = Math.floor(x - radius); a <= x + radius; a++) {
       for (let b = Math.floor(z - radius); b <= z + radius; b++) {
-        const k = key(a, b), cell = clear.get(k);
+        const k = key(a, b), cell = mask.get(k);
         if (cell) {
           cell.low = Math.min(cell.low, y + 0.11);
           cell.high = Math.max(cell.high, y + head);
-        } else clear.set(k, { low: y + 0.11, high: y + head });
+        } else mask.set(k, { low: y + 0.11, high: y + head });
       }
     }
   }
-  for (const { from, to, points, sign } of worldTrails()) {
+  for (const { from, to, kind, points, sign } of corridors()) {
+    const mask = kind === "cliff" ? cliffs : clear;
     const road = { key: from + "/" + to, start: district(from), finish: district(to),
       points: sign > 0 ? points : [...points].reverse() };
-    roads.set(road.key, road);
-    for (const [x, y, z] of points) reserve(x, y, z, .76, 3.7);
+    if (kind !== "cliff") roads.set(road.key, road);
+    for (const [x, y, z] of points) reserve(mask, x, y, z, .76, 3.7);
     for (const [a, b] of [[from, to], [to, from]]) {
       const route = joinSites(routeSite(a), routeSite(b)), offset = route.origin;
       const count = Math.ceil(route.mark("vale", 0, 0).length * 1.6);
@@ -205,7 +215,7 @@ function survey() {
         const eye = route.camera({ leg: 0, u }, 390, 844, 0.74);
         for (let j = 0; j <= 16; j++) {
           const t = j / 16;
-          reserve(mix(p.x, eye[0], t) + offset[0], p.y + offset[1],
+          reserve(mask, mix(p.x, eye[0], t) + offset[0], p.y + offset[1],
             mix(p.z, eye[2], t) + offset[2], 0.83, eye[1] - p.y + 2.1);
         }
       }
@@ -237,10 +247,10 @@ function survey() {
       }
     }
   }
-  return { fields, roads, clear, grade: junction(roads.values()) };
+  return { fields, roads, clear, cliffs, grade: junction(roads.values()) };
 }
 
-export function countryside(joins, origin, seed) {
+export function countryside(joins, origin, seed, approaches = []) {
   atlas ??= survey();
   const { grade, clear } = atlas;
   const fields = new Map(), roll = samples(seed, "country")("uplands");
@@ -254,6 +264,7 @@ export function countryside(joins, origin, seed) {
         if (cell) fields.set(k, { ...cell, a, b, u: a * step, v: b * step });
       }
   }
+  for (const point of approaches) sample(point);
   const roads = joins.map(({ route }) => {
     const [from, to] = [route.a.id, route.b.id].sort();
     const key = from + "/" + to;
@@ -273,17 +284,18 @@ export function countryside(joins, origin, seed) {
     }
   }
 
-  function reserved(left, right, low, high, back, front) {
+  function reserved(left, right, low, high, back, front, scenery = true) {
     for (let i = Math.floor(left); i <= right; i++)
       for (let j = Math.floor(back); j <= front; j++) {
-        const cell = clear.get(key(i, j));
+        const k = key(i, j), cell = clear.get(k);
+        if (scenery && atlas.cliffs.has(k)) return true;
         if (cell && high > cell.low && low < cell.high) return true;
       }
     return false;
   }
   function blocked(left, right, low, high, back, front) {
     const [x, y, z] = origin;
-    return reserved(left + x, right + x, low + y, high + y, back + z, front + z);
+    return reserved(left + x, right + x, low + y, high + y, back + z, front + z, false);
   }
   function draw(kit) {
     for (const cell of fields.values()) {
@@ -322,7 +334,7 @@ export function countryside(joins, origin, seed) {
       const q = fields.get(k + 1), r = fields.get(k + 65537), s = fields.get(k + 65536);
       if (!q || !r || !s) continue;
       const corners = [p, q, r, s];
-      if (corners.some(c => c.wet)) {
+      if (corners.some(c => c.wet) && corners.every(c => c.limit > seaLevel + .08)) {
         const water = corners.map(c => [c.u, seaLevel, c.v]);
         const uv = corners.map(c => [.7 * Math.sin(c.a * step / 10), c.b * step / 16]);
         kit.quad(crossingWater, water, uv);
