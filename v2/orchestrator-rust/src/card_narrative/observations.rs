@@ -40,7 +40,17 @@ impl Definition {
             &self.values.no
         }
     }
+    fn visible_place(&self, context: &Context) -> bool {
+        self.entity == context.location
+            && super::kind(&self.entity, "location")
+            && !context.covered.contains(&self.entity)
+            && !context.concealed.contains(&self.entity)
+            && context.entities.iter().any(|e| e.id == self.entity)
+    }
     fn current(&self, context: &Context) -> Option<bool> {
+        if super::kind(&self.entity, "location") && !self.visible_place(context) {
+            return None;
+        }
         if let Some(value) = context
             .outcome
             .as_ref()
@@ -81,6 +91,10 @@ fn definitions() -> &'static Vec<Definition> {
 }
 
 pub(super) fn valid(context: &Context) -> bool {
+    valid_with(context, definitions())
+}
+
+fn valid_with(context: &Context, catalog: &[Definition]) -> bool {
     let Some(outcome) = &context.outcome else {
         return true;
     };
@@ -88,10 +102,11 @@ pub(super) fn valid(context: &Context) -> bool {
     values.len() <= 32
         && values.iter().map(|v| &v.id).collect::<BTreeSet<_>>().len() == values.len()
         && values.iter().all(|v| {
-            definitions().iter().any(|d| {
+            catalog.iter().any(|d| {
                 d.id == v.id
                     && (outcome.items.iter().any(|i| i.id == d.entity)
-                        || outcome.avatars.iter().any(|a| a.id == d.entity))
+                        || outcome.avatars.iter().any(|a| a.id == d.entity)
+                        || d.visible_place(context))
             })
         })
 }
@@ -211,6 +226,35 @@ fn matches_state(text: &str, definition: &Definition, current: bool) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn place_claims_require_the_visible_scene_and_match_its_state() {
+        let door: Definition = serde_json::from_value(json!({
+            "id":"station-door", "entity":"station", "subjects":["doorway"],
+            "values":{"true":{"fact":"The doorway is open.","claims":["is open"]},
+                      "false":{"fact":"The doorway is shut.","claims":["is shut"]}}
+        }))
+        .unwrap();
+        let catalog = std::slice::from_ref(&door);
+        let mut scene = super::super::tests::context();
+        let mut outcome = super::super::tests::solo_departure();
+        outcome.observations.push(Observation {
+            id: door.id.clone(),
+            value: true,
+        });
+        scene.outcome = Some(outcome);
+        assert!(valid_with(&scene, catalog));
+        let open = door.current(&scene).unwrap();
+        assert!(matches_state("The doorway is open.", &door, open));
+        assert!(!matches_state("The doorway is shut.", &door, open));
+        scene.covered.push("station".into());
+        assert!(!valid_with(&scene, catalog));
+        assert_eq!(door.current(&scene), None);
+        scene.covered.clear();
+        scene.location = "pond".into();
+        assert!(!valid_with(&scene, catalog));
+        assert_eq!(door.current(&scene), None);
+    }
 
     #[test]
     fn pack_claims_preserve_scope_and_check_both_states() {

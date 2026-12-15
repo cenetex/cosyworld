@@ -5,6 +5,7 @@ import { LAMP_ROOM_LIMIT } from "../lamp-room-fuel.mjs";
 import { shipDock } from "../pack-transport.mjs";
 import { locationWeather } from "../weather.mjs";
 import { packPlaces } from "../pack-registry.mjs";
+import { visibleExits } from "./geography.mjs";
 import { itemPlace, shining } from "./items.mjs";
 import { sanctuaryFound } from "./wild-sanctuaries.mjs";
 
@@ -28,10 +29,51 @@ function sourceBurns(world, place, source) {
   return true;
 }
 
-export function placeLightSource(world, place) {
+const doorways = new Map();
+for (const [outside, inside] of [
+  ["behind-station", "boardyai-parlour"],
+  ["behind-station", "ratiradio-staff-kitchen"],
+  ["greek-oedipus-court", "greek-jocasta-rooms"],
+]) {
+  doorways.set(outside, [...(doorways.get(outside) ?? []), inside]);
+  doorways.set(inside, [outside]);
+}
+
+export function openDoorways(world, place, viewer = currentActor(world), covered) {
+  const rooms = doorways.get(place);
+  const actor = world.actors?.[viewer];
+  if (!rooms || !actor || covered?.(place)) return [];
+  const open = visibleExits(world, place, viewer);
+  return rooms.filter(room => !covered?.(room) &&
+    (!actor.visited || actor.visited.includes(room)) &&
+    open.includes(room) && visibleExits(world, room, viewer).includes(place));
+}
+
+function localSource(world, place) {
   const source = lighting?.sources?.[place];
   return source && sourceBurns(world, place, source) ? source : null;
 }
+
+function spill(world, place, viewer, covered) {
+  for (const room of openDoorways(world, place, viewer, covered)) {
+    if (!isNight(world) || alwaysDaylit(room)) return { bearing: "daylight" };
+    const source = localSource(world, room);
+    if (source) return { bearing: source.bearing };
+    if (shining(world) && world.items.cloth?.holder !== "lamp" && itemPlace(world, "lamp") === room)
+      return { bearing: "the lamp" };
+  }
+  return null;
+}
+
+export const doorwayLight = (world, place, viewer, covered) =>
+  Boolean(spill(world, place, viewer, covered));
+
+export function placeLightSource(world, place, viewer, covered) {
+  return localSource(world, place) ??
+    (doorways.has(place) && isNight(world) ? spill(world, place, viewer, covered) : null);
+}
+placeLightSource.openDoorways = openDoorways;
+placeLightSource.isDoorway = (from, to) => doorways.get(from)?.includes(to) ?? false;
 
 export function unlitPath(world, place) {
   if (!lighting || alwaysDaylit(place)) return false;
