@@ -18,7 +18,7 @@ import {
   LAMP_LOCK,
   availableCards,
   cardObservation,
-  cardPlay,
+  cardActions,
   gateBoxLabel,
   pairVerb,
   sealedReason,
@@ -228,6 +228,10 @@ export function createHandCards({
     return !expandedHolders.has(holder) && (Boolean(places[holder]) || !raised);
   }
 
+  const actionLabel = (world, selected) => {
+    const { actions, hint, price } = cardActions(world, selected, known);
+    return price && !actions.length ? hint : playLabel(actions[0]);
+  };
   const pairVisible = id => !unknownSight(id) && !cardIsClosed(id) && !packTucked(id);
   function syncPair(frame, button, id) {
     const verb = !frame.hidden && !getQuestOpen() && !pack.has(id) &&
@@ -267,7 +271,7 @@ export function createHandCards({
     const selected = getSelected();
     const raised =
         selected.includes(id) || Boolean(places[id] && expandedHolders.has(id)),
-      label = raised ? playLabel(cardPlay(world, selected).action) : "",
+      label = raised ? actionLabel(world, selected) : "",
       held = people[id] || places[id] ? inventoryCards(world, id) : [];
     frame.dataset.raised = String(raised);
     button.setAttribute("aria-pressed", String(raised));
@@ -452,7 +456,6 @@ export function createHandCards({
       hidden = cardIsCovered(id) || (locked && !curse);
     const raised =
       selected.includes(id) || Boolean(places[id] && expandedHolders.has(id));
-    const chosen = raised ? cardPlay(world, selected) : null;
     const el = node(
       "button",
       undefined,
@@ -542,7 +545,7 @@ export function createHandCards({
         graphic.append(cloth);
       }
     }
-    const label = sightText(playLabel(chosen?.action));
+    const label = raised ? sightText(actionLabel(world, selected)) : "";
     const observation = node(
       "span",
       sightObservation(world, id),
@@ -823,7 +826,7 @@ export function createHandCards({
     frame.dataset.questId = id;
     frame.dataset.raised = String(picked);
     frame.dataset.holder = isResidentOffer(id)
-      ? tableOwner(id, world, currentActor(world))
+      ? tableOwner(id, world, currentActor(world), questEntry(id))
       : quest.actor;
     frame.append(el);
     syncHandStack(frame, id);
@@ -839,7 +842,7 @@ export function createHandCards({
     setRestedChoice(null);
     setSelected([]);
     const world = getWorld(), actor = currentActor(world);
-    const owner = isResidentOffer(id) ? tableOwner(id, world, actor) : actor;
+    const owner = isResidentOffer(id) ? tableOwner(id, world, actor, questEntry(id)) : actor;
     expandedHolders.clear();
     expandedHolders.add(owner);
     const holder = tableHolder(world, owner);
@@ -861,13 +864,10 @@ export function createHandCards({
   function syncQuestFold(fold) {
     const world = getWorld();
     const { owner } = fold.dataset;
-    if (owner)
-      return syncTableFold(
-        fold,
-        world,
-        tableQuest(owner),
-        known, avatarStack(`offer:${owner}`)?.shown,
-      );
+    if (owner) {
+      const entry = tableQuest(owner);
+      return syncTableFold(fold, world, entry, known, entry && avatarStack(entry.id)?.shown);
+    }
     const quest = foldQuest();
     fold.hidden = !quest || questShown(quest);
     const label = quest?.ritual === "first-loaf" ? "Loaf"

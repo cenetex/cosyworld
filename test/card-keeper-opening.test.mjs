@@ -48,7 +48,7 @@ test("Pip tells a sourced, visible keeper lead on the first pond Talk", () => {
   assert(!knowsFact(s, "vale", fact));
   choose(s, null);
   s = act(act(s, { kind: "move", target: "pond" }), { kind: "talk", target: "moth" });
-  assert(!knowsFact(s, "vale", fact));
+  assert(knowsFact(s, "vale", fact));
   s = publishPipReply(s);
   assert.equal(s.knowledge.known.vale[fact].teller, "moth");
   const ids = availableCards(s), table = tableQuests(s, "vale", ids);

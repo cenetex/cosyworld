@@ -845,7 +845,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       soundFixture(s, a.fixture);
       break;
     case "talk": {
-      const turn = s.turn - 1, told = !a.factId && packTalkChoice(s, a, { turn });
+      const turn = s.turn - 1, told = packTalkChoice(s, a, { turn });
       if (told?.topicId) topicChoice = told;
       else if (told?.replyText) text = told.replyText;
       else if (told) text = choiceText(applyPackChoice(s, told, { mode: "talk", turn }), a.actor);
@@ -854,7 +854,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       if (woken) text += ` ${woken}`;
       else if (roused) text += ` ${nameOf(a.target)} wakes.`;
       hearShades(s, a.actor, a.target);
-      if (!a.factId) runPackTalkHooks(s, a.actor, a.target);
+      runPackTalkHooks(s, a.actor, a.target);
       acquaintOnTalk(s, a.actor, a.target); s.actors[a.actor].lastTalk = s.turn;
       break;
     }
@@ -964,8 +964,8 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   settleCompany(s, entityActive);
   if (a.kind === "talk") {
     talkKnowledge(s, a, event, topicChoice, addLog);
-    if (!a.factId) openGateOnTalk(s, a.actor, a.target);
-    if (!a.factId) settleGrievance(s, a, event, addLog);
+    openGateOnTalk(s, a.actor, a.target);
+    settleGrievance(s, a, event, addLog);
   }
   const met = meetHidden(s, a, controlledByHuman(s, a.actor));
   if (met)
@@ -1014,8 +1014,8 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     stale,
   );
   recordPublicKnowledge(s, event, settled);
-  if (a.kind === "talk" && !a.factId) talkQuest(s, a.actor, a.target, wantAPI(s));
-  if (a.kind === "talk" && !a.factId && s.actors[a.target] && controlledByHuman(s, a.actor))
+  if (a.kind === "talk") talkQuest(s, a.actor, a.target, wantAPI(s));
+  if (a.kind === "talk" && s.actors[a.target] && controlledByHuman(s, a.actor))
     talkRumours(s, a.actor, a.target);
   refuelCarried(s, addLog);
   if (requestAccepted || a.kind === "drop") settleCrafting(s, a, nameOf, (text, locationId, outcome) =>
@@ -1244,7 +1244,7 @@ export function play(
   settleLost(next, wantAPI(next));
   pruneTalkQuests(next, wantAPI(next));
   fillWants(next, wantAPI(next));
-  if (exact.kind === "talk" && !exact.factId &&
+  if (exact.kind === "talk" &&
       next.actors[exact.target]?.place === next.actors[actor].place)
     talkQuest(next, actor, exact.target, wantAPI(next));
   settleHomeLevels(next, visibleExits, wantAPI(next).reachable, residentDreamLogger(next, addLog));

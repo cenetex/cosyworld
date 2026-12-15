@@ -73,7 +73,8 @@ async function walkToGivenLamp(browser, base) {
   await choose("moth");
   await page.locator('#hand [data-quest-id="offer:moth"] > .want-card[data-unrevealed="false"]').click();
   await page.waitForFunction(() => document.querySelector(".action-beat-text")?.textContent === "Trade Lamp for Black cloth", null, { timeout: 8000 });
-  assert.equal(await button.count(), 0, "Pip's card has no Accept");
+  await readyActionButton(page, "trade").waitFor();
+  assert.equal(await button.count(), 1, "Pip's price can be paid directly");
   await page.keyboard.press("Escape");
   await choose("vale");
   await choose("lamp");

@@ -15,7 +15,6 @@ import { buildRules, rulesVersion } from "./build-card-shared-engine.mjs";
 const digest = text => createHash("sha256").update(text).digest("hex");
 const seat = {actor:"vale", claimed:["vale"], present:["vale"]};
 
-// A marked disclosure gives every policy the same public clue.
 export function opening(seed, policy, turns = 104) {
   const trace = trackChoices("vale"), gates = {}, seen = new Set(), visits = {};
   const tally = ({reason}) => { gates[reason] = (gates[reason] || 0) + 1; };
@@ -61,12 +60,8 @@ export function opening(seed, policy, turns = 104) {
     if (action.kind === "talk") seen.add(action.target);
     withOutcomeTelemetry(trace.observe, () => withPlanRanker(hook, () => send("play", {action})));
     if (r.world.turn !== start+i+1) throw Error("Incomplete turn");
-    if (i === 1) {
-      const {speaker, listener, factId, eventSeq} = r.world.knowledge.pending.find(
-        p => p.speaker === "moth" && p.listener === "vale" && p.factId === "quest:keeper:pond");
-      send("speech", {lines:[{actorId:speaker, text:r.world.knowledge.facts[factId].text,
-        disclosed:{speaker, listener, factId, eventSeq}}]});
-      send("view");
+    if (i === 1 && r.world.knowledge.known.vale?.["quest:keeper:pond"]?.teller !== "moth") {
+      throw new Error("Pip did not share the Keeper's request");
     }
   }
   send("validate");

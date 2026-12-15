@@ -23,6 +23,7 @@ import { transportPlace } from "../pack-transport.mjs";
 import { factions, membersOf } from "../faction.mjs";
 import { shieldlessGuardId, unclaimedShields, wearsShield } from "../guard-shields.mjs";
 import { gateGuardIds, gateOpenBy, gatePost, kingTrusts } from "../gate-presence.mjs";
+import { shareRequests } from "./talk-knowledge.mjs";
 import { openGateOnTalk } from "../resident-guard.mjs";
 import { isWithdrawn } from "./mythic-wrath.mjs";
 import { beastLairOf } from "./mythic-labyrinth.mjs";
@@ -563,6 +564,8 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
     const want = wantOf(s, id),
       other = want?.kind === "person" ? want.target : null;
     if (other && s.actors[other]?.place === s.actors[id].place && !s.actors[other].sleeping && entityActive(s, other)) {
+      if (!seen(s.actors[id].place) && (!want.step || want.step.verb === "talk"))
+        shareRequests(s, id, other, { seq: s.eventSeq, turn: s.turn });
       openGateOnTalk(s, id, other);
       settleWants(s, [id, other], api, { kind: "talk", actor: id, target: other });
     }

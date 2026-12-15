@@ -220,11 +220,6 @@ const SPOKEN = {
   kind: kindOf,
   drink: (id) => consumable(id) === "drink",
 };
-export function questTalkCaption(quest, listener, known) {
-  const who = known(listener) ? inSentence(listener) : "someone";
-  return `Talk to ${who} · ${questCaption(quest, false, null, known)}`;
-}
-
 export function offerWords(quest, known = () => true) {
   const who = nameOf(quest.offer),
     from = quest.heardFrom,

@@ -39,9 +39,10 @@ export function pickedQuestAction(quest, legal, revision, confirmation, guide) {
     const action = legal.find((a) => a.actor === quest.actor && (quest.assisting
       ? a.kind === "unassist"
       : quest.offer && a.kind === "assist" && a.target === quest.offer));
-    if (!action) return null;
-    const label = playLabel(action);
-    return { action, confirmKey: null, label, tap: label, title: playText(action) || label };
+    const play = action ?? (guide?.action?.kind === "trade" && legal.find(a => a.key === guide.action.key));
+    if (!play) return null;
+    const label = playLabel(play);
+    return { action: play, confirmKey: null, label, tap: label, title: playText(play) || label };
   }
   const action = questAction(
     legal,

@@ -35,7 +35,7 @@ export function createPackTable({
       : levelTier(cardLevel(getWorld(), id)).id;
   const packHolder = (id) => {
     const world = getWorld();
-    return isResidentOffer(id) ? tableOwner(id, world, currentActor(world)) : isTarotKey(id) ? null : tableHolder(world, id);
+    return isResidentOffer(id) ? tableOwner(id, world, currentActor(world), questEntry(id)) : isTarotKey(id) ? null : tableHolder(world, id);
   };
   // The pack, in three moves: tap the stack (open), turn cards (a tap, or
   // Reveal all), Done (settle back). The page only wires them to the card

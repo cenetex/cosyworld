@@ -361,9 +361,6 @@ function readPlan(s, actor, canExecute) {
       if (step && (step.kind === "take" || step.kind === "move" || (!payment && step.kind === "give")) &&
           !priorRefusal(s, actor, step) && (!canExecute || canExecute(step))) return { action: step };
     }
-    const relay = s.knowledge?.known?.[actor] && legalActions(s, actor)
-      .find(a => a.kind === "talk" && a.factId && (!canExecute || canExecute(a)));
-    if (relay) return { action: relay };
   }
   if (canIdle && getDesireRanker()) {
     const ecoPick = opportunisticDesireAction(s, actor, actions, canExecute);
@@ -536,7 +533,6 @@ export function plannedActions(s, actor) {
   const payment = tradePayment(s, actor);
   const customer = payment && s.items[s.actors[actor].want.target].holder;
   return legalActions(s, actor).filter((a) => controlledByHuman(s, actor) || awayAvatar(s, actor) ||
-    !a.factId &&
     !(payment && humanPresent(s, customer) && a.target === customer && (a.kind === "ask" || a.kind === "threaten")) &&
     !(payment && a.item === payment && ["give", "drop", "trade"].includes(a.kind)) &&
     !(actor === "moth" && a.kind === "take" && a.item === "lamp" && pipWaitsForLamp(s)) &&

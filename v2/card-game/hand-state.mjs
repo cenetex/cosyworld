@@ -116,11 +116,7 @@ export function transitionHandTap(state, input) {
   let keepOpen = false;
   let expandAfter = null;
 
-  if (questChosen && input.pairQuest) {
-    questOpen = questChosen;
-    selection = selected.includes(id) ? [] : [id];
-    keepOpen = true;
-  } else if (unpair) {
+  if (unpair) {
     selection = selected.filter((cardId) => cardId !== id);
     keepOpen = true;
   } else if (room?.kind === "locks" && room.under) {

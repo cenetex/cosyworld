@@ -8,9 +8,7 @@ import {
 } from "./shore-route.mjs";
 import { smoothStep as smooth } from "./landscape/surfaces.mjs";
 import { roadHeight } from "./shore-escort.mjs";
-import { isWithdrawn } from "./world/mythic-wrath.mjs";
-import { isHeldAtPlace } from "./world/mythic-odyssey.mjs";
-import { beastLairOf } from "./world/mythic-labyrinth.mjs";
+import { isWithdrawn, isHeldAtPlace, beastLairOf } from "./rules.mjs";
 
 const distance = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
 const mix = (a, b, u) => a + (b - a) * u;

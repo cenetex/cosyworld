@@ -121,10 +121,8 @@ function runHumanEpisode(seed, turns = 96, bundle = null, overrideBrain = null, 
         if (r.world.turn !== start + i + 1) throw new Error(`incomplete:${r.world.turn - start}/${turns}`);
         for (const e of r.world.log || []) if (e.seq > lastSeq && e.verb === "want_met") { wantsMet++; if (e.locationId) wantPlaces.push(e.locationId); }
         lastSeq = r.world.eventSeq ?? lastSeq;
-        if (i === 1) {
-          const p = r.world.knowledge.pending.find((x) => x.speaker === "moth" && x.listener === "vale" && x.factId === "quest:keeper:pond");
-          if (!p) throw new Error("missing moth disclosure");
-          send("speech", { lines: [{ actorId: p.speaker, text: r.world.knowledge.facts[p.factId].text, disclosed: { speaker: p.speaker, listener: p.listener, factId: p.factId, eventSeq: p.eventSeq } }] }); send("view");
+        if (i === 1 && r.world.knowledge.known.vale?.["quest:keeper:pond"]?.teller !== "moth") {
+          throw new Error("Pip did not share the Keeper's request");
         }
       }
       send("validate");

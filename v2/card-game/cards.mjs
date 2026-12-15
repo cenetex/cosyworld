@@ -1,4 +1,4 @@
-import { mealConflict, SUPPER_WAIT, FAR_BANK, FARE, LANDING, aetherShade, reservedFerry } from "./rules.mjs";
+import { itemPrice, mealConflict, SUPPER_WAIT, FAR_BANK, FARE, LANDING, aetherShade, reservedFerry } from "./rules.mjs";
 import { lampLockedWays, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
@@ -54,15 +54,6 @@ function handActions(world) {
   return lockView?.world === world
     ? (lockView.actions ??= legalActions(world))
     : legalActions(world);
-}
-
-export function questTalk(world, quest, listener) {
-  if (!quest || quest.unheard || quest.completed || quest.face === "locked") return null;
-  const owner = quest.offer ?? quest.assisting;
-  if (!people[owner] || !people[listener]) return null;
-  return handActions(world).find(action => action.kind === "talk" &&
-    action.target === listener && action.questOwner === owner && action.factId &&
-    (!quest.factId || action.factId === quest.factId)) ?? null;
 }
 
 const lampBox = (id, at) => ({ id, kind: "lamp", at, open: false, want: null, goals: [] });
@@ -562,7 +553,7 @@ export function settledChoice(world, cards, id) {
     : cards;
 }
 // The row shows one play for this selection. The world owns legality.
-export function cardActions(world, selected) {
+export function cardActions(world, selected, visible = null) {
   const cards = [...new Set(selected)];
   const available = availableCards(world);
   const primary = playFromHand(world, cards, available);
@@ -572,6 +563,15 @@ export function cardActions(world, selected) {
     cards.some((id) => !available.includes(id))
   )
     return { actions: [], hint: primary.hint };
+  if (visible && cards.length === 1 && things[cards[0]] && !sealedReason(world, cards[0])) {
+    const item = cards[0];
+    const price = itemPrice(world, currentActor(world), item, handActions(world), visible);
+    if (price?.action) return { actions: [price.action], hint: "", price: price.face };
+    if (price) {
+      const hint = questCaption({ kind: "item", target: price.payment, step: { verb: "trade", for: item } }, false, null, visible);
+      return { actions: [], hint, price: price.face };
+    }
+  }
   const actions = primary.action ? [primary.action] : [];
   let hint = actions.length ? "" : primary.hint;
   if (cards.length === 1) {

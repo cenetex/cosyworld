@@ -1,20 +1,20 @@
 import { talkedDirectly } from "../conversation.mjs";
 import { expressionOf } from "../expression.mjs";
-import { questText } from "../quest-learn.mjs";
+import { learnTold, questText } from "../quest-learn.mjs";
 import { recallQuest } from "../quest-recall.mjs";
 import { revealed } from "../want-talk.mjs";
 import { copyQuote, quotedPayment, willingToGive } from "./social.mjs";
 import { hostile } from "./factions.mjs";
 import { resentment } from "../motives.mjs";
 import { keepReason } from "../life.mjs";
-import { awayAvatar, controlledByHuman, humanPresent } from "../human-cast.mjs";
+import { awayAvatar, controlledByHuman, humanAvatar, humanPresent } from "../human-cast.mjs";
 import { witnessedQuestIdeas } from "../quest-ideas.mjs";
 import {
   commitDisclosure,
   knowsFact,
   protectedFact,
   reserveQuest,
-  reserveKnowledge,
+  reserveKnowledge as reserveFact,
   reserveLaneKnowledge,
   restoreTopic,
   witnessKnowledge,
@@ -73,6 +73,7 @@ export function restoreRelayedTopics(world) {
   }
 }
 export function relayTalkOpen(world, actor, target) {
+  if (nextRequest(world, actor, target) || nextRequest(world, target, actor)) return true;
   return controlledByHuman(world, actor) && relayedTopics.some((topic) =>
     ((canHearSource(world, target, actor, topic) || canRetell(world, target, actor, topic)) &&
       canSpeak(world, target)) ||
@@ -93,7 +94,7 @@ function tellAuthored(world, event, marker, addLog) {
     sourceSeq: event.seq,
   };
   if (!applyTalkDisclosure(world, marker, line)) return false;
-  addLog(world, people[speaker].name, world.knowledge.facts[marker.factId].text, line);
+  addLog?.(world, people[speaker].name, world.knowledge.facts[marker.factId].text, line);
   return true;
 }
 
@@ -149,33 +150,49 @@ export function heardDelivery(world, actor) {
   return null;
 }
 
-export function questTalks(world, actor, actions) {
-  if (awayAvatar(world, actor)) return [];
-  if (!world.knowledge?.known?.[actor] || !canSpeak(world, actor)) return [];
-  const talks = actions.filter(a => a.kind === "talk" && !a.phase && !a.ritual && !a.item && world.actors[a.target]);
-  if (!talks.length) return [];
-  return knownRequests(world, actor).flatMap(fact => {
-    const questOwner = fact.source.actorId, factId = fact.id;
-    const traveler = controlledByHuman(world, actor);
-    const want = world.actors[questOwner].want;
-    if (!traveler && (want.kind !== "item" || want.step || !trustsReport(world, actor, fact))) return [];
-    return talks.filter(({ target }) => target !== questOwner && !knowsFact(world, target, factId) &&
-      (traveler || world.items[want.target].holder === target) &&
-      currentRequest(world, fact, target)).map(talk => ({
-      ...talk, factId, questOwner, key: talk.key + ":" + factId, cards: [factId, talk.target],
-    }));
-  });
+function nextRequest(world, speaker, listener, turn = world.turn + 1) {
+  if (awayAvatar(world, speaker) || awayAvatar(world, listener) || !world.knowledge?.known?.[speaker] ||
+      world.actors[speaker].place !== world.actors[listener].place || !canSpeak(world, speaker)) return null;
+  const actor = world.actors[speaker], memories = world.knowledge.known[speaker];
+  let best = null, priority = -1;
+  for (const fact of knownRequests(world, speaker)) {
+    const owner = fact.source.actorId, memory = memories[fact.id];
+    if (owner === listener || memory.learnedTurn >= turn || knowsFact(world, listener, fact.id) ||
+        !currentRequest(world, fact, listener)) continue;
+    const want = world.actors[owner].want;
+    const useful = want.target === listener || (want.kind === "item" && world.items[want.target]?.holder === listener);
+    const score = 4 * Number(useful) + 2 * Number(actor.levelQuest?.assist?.source === owner) +
+      Number(Boolean(memory.quote));
+    if (score > priority || (score === priority && memory.eventSeq > memories[best.id].eventSeq)) {
+      best = fact;
+      priority = score;
+    }
+  }
+  return best;
 }
 
-export function talkKnowledge(world, action, event, choice, addLog) {
-  if (action.factId) {
-    const marker = reserveQuest(world, action.factId, action.actor, action.target, event);
-    if (tellAuthored(world, event, marker, addLog)) {
-      recallQuest(world, action.target, action.factId);
-      copyQuote(world, action.questOwner, action.actor, action.target);
+export function shareRequests(world, actor, target, event, addLog) {
+  if (actor === target || !world.actors[target] || world.actors[actor].place !== world.actors[target].place ||
+      awayAvatar(world, actor) || awayAvatar(world, target)) return;
+  for (const [speaker, listener] of [[actor, target], [target, actor]]) {
+    const fact = nextRequest(world, speaker, listener, world.turn);
+    if (fact && tellAuthored(world, event, reserveQuest(world, fact.id, speaker, listener, event), addLog)) {
+      recallQuest(world, listener, fact.id);
+      copyQuote(world, fact.source.actorId, speaker, listener);
     }
-    return;
+    const want = world.actors[speaker].want;
+    if (want && !humanAvatar(speaker) && !controlledByHuman(world, listener) &&
+        canSpeak(world, speaker) && revealed(world, speaker, want, listener))
+      learnTold(world, speaker, listener, want);
   }
+}
+
+const reserveKnowledge = (world, speaker, listener, event, topics) =>
+  reserveFact(world, speaker, listener, event, topics, fact => !world.actors[fact.source.actorId]);
+
+export function talkKnowledge(world, action, event, choice, addLog) {
+  const visible = humanPresent(world, action.actor) || humanPresent(world, action.target);
+  shareRequests(world, action.actor, action.target, event, visible ? addLog : null);
   const pairs = [
     [action.actor, action.target],
     [action.target, action.actor],
@@ -215,8 +232,7 @@ export function talkKnowledge(world, action, event, choice, addLog) {
     const port = lane && atPort(world, speaker) && !topics.some((t) => t.said);
     if (port && reserveLaneKnowledge(world, speaker, listener, event, lane))
       break;
-    if (reserveKnowledge(world, speaker, listener, event, topics,
-      fact => !world.actors[fact.source.actorId] || currentRequest(world, fact, listener))) break;
+    if (reserveKnowledge(world, speaker, listener, event, topics)) break;
     if (
       lane &&
       !port &&
