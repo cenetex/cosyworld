@@ -594,6 +594,7 @@ const files = [
   "world/burial.mjs",
   "world/polynices-ritual.mjs",
   "world/mythic-oaths.mjs",
+  "world/mythic-wrath.mjs",
   "world/station.mjs",
   "scene-cast.mjs",
   "settings-cards.mjs",

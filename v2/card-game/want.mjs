@@ -59,6 +59,7 @@ import {
 } from "./world/ecosystem.mjs";
 import { recalled, validRecall } from "./quest-recall.mjs";
 import { isContestedTarget } from "./world/mythic-oaths.mjs";
+import { ransomOf, vengeanceOf } from "./world/mythic-wrath.mjs";
 
 export const WANT_KINDS = ["item", "place", "person", "connect"];
 // A want may name a verb beyond the kind's own (hold, be at, talk). State
@@ -1036,6 +1037,7 @@ export function reviseStalledWants(s, actors, api, before = s) {
       );
   }
   for (const id of actors) {
+    if (vengeanceOf(s, id) || ransomOf(s, id)) continue;
     const want = wantOf(s, id);
     if (
       want &&
@@ -1057,6 +1059,7 @@ export function reviseStalledWants(s, actors, api, before = s) {
       giveUp(s, id, api);
   }
   for (const id of Object.keys(s.actors).sort()) {
+    if (vengeanceOf(s, id) || ransomOf(s, id)) continue;
     const a = s.actors[id], want = a.want;
     if (!want) continue;
     const doomed = Boolean(a.doom && !a.fate);

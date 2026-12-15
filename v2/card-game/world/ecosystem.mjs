@@ -9,6 +9,7 @@ import { arcanaLevel } from "./arcana-record.mjs";
 import { itemPlace, rootHolder } from "./items.mjs";
 import { DESIRE_ROLES, actorRoleKey, getDesireRanker, itemRoleKey, placeRoleKey, rankDesire } from "./desire-ranker.mjs";
 import { settleMythicOaths } from "./mythic-oaths.mjs";
+import { settleMythicWrath } from "./mythic-wrath.mjs";
 
 const DONE_LIMIT = 12;
 const TREASURE_LIMIT = 512;
@@ -722,6 +723,7 @@ export function settleEcosystem(s, action, from) {
     if (hook) latchDesire(s, "itemDesire", iid, itemDesireOf(s, iid), itemRoleKey(s, iid));
   }
   if (beforeHolders) settleMythicOaths(s, action, beforeHolders);
+  settleMythicWrath(s, action);
 }
 
 const validLevelMap = (map, validKey) =>

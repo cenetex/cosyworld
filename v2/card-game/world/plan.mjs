@@ -94,6 +94,7 @@ import {
 } from "./legal-actions.mjs";
 import { getDesireRanker } from "./desire-ranker.mjs";
 import { itemDesireOf, placeDesireOf } from "./ecosystem.mjs";
+import { isWithdrawn, ransomOf, vengeanceOf } from "./mythic-wrath.mjs";
 import {
   getPlanRanker,
   idleRankerFor,
@@ -170,6 +171,11 @@ function readPlan(s, actor, canExecute) {
       (a) => a.kind === "move" && a.target === arrival,
     );
   if (landing) return { action: landing };
+  if (isWithdrawn(s, actor) && !standoffFor(s, actor)) {
+    const acts = plannedActions(s, actor);
+    return { action: acts.find((a) => a.kind === "wait" && !a.sleep) || acts[0] || null };
+  }
+  if (vengeanceOf(s, actor) || ransomOf(s, actor)) return wantPlan(s, actor, plannedActions(s, actor));
   if (actor === "moth" && !controlledByHuman(s, actor) && !standoffFor(s, actor)) {
     const errand = stationLampErrand(s);
     const step = errand && legalActions(s, actor).find(a => errand(a) && expects(s, a));
@@ -541,8 +547,8 @@ function wantPlan(s, actor, acts = plannedActions(s, actor)) {
   const idle = () => ({ action: find("wait") || acts[0] });
   const here = s.actors[actor].place;
   if (s.peaceUntil[actor] > s.turn) return idle();
-  const conflict = standoffFor(s, actor);
-  const want = wantOf(s, actor);
+  const conflict = standoffFor(s, actor), want = wantOf(s, actor);
+  const wrath = vengeanceOf(s, actor), ransom = ransomOf(s, actor);
   // A resident answers plays, not sides: it strikes whoever struck it since
   // its last play, or holds what it wants, until a human holder plays
   // anything but a Strike. It braces when low, guards a friend under attack,
@@ -551,7 +557,7 @@ function wantPlan(s, actor, acts = plannedActions(s, actor)) {
     const answer = (action) => (action ? { action } : idle());
     const others = fightersOf(conflict).filter((id) => id !== actor);
     const wildFoe = wildFoeOf(s, actor, others);
-    const striker = others.find((id) => conflict.hitBy?.[actor] === id || (want?.step?.verb === "attack" && want.target === id));
+    const striker = others.find((id) => conflict.hitBy?.[actor] === id || (want?.step?.verb === "attack" && want.target === id) || wrath?.target === id);
     const foe =
       wildFoe ||
       striker ||
@@ -569,6 +575,16 @@ function wantPlan(s, actor, acts = plannedActions(s, actor)) {
       (id) => conflict.hitBy?.[id] && s.actors[actor].trust?.[id] >= 3,
     );
     return answer(friend && find("intercept", (a) => a.target === friend));
+  }
+  if (wrath && s.actors[wrath.target] && !s.actors[wrath.target].fate && entityActive(s, wrath.target)) {
+    const there = s.actors[wrath.target].place;
+    const step = there === here ? find("threaten", (a) => a.target === wrath.target) : stepToward(s, actor, there).action || toward(s, actor, there);
+    if (step) return { action: step };
+  }
+  if (ransom && s.actors[ransom.holder] && !s.actors[ransom.holder].fate && entityActive(s, ransom.holder)) {
+    const there = s.actors[ransom.holder].place;
+    if (there === here) return s.actors[ransom.holder].sleeping ? idle() : { action: find("talk", (a) => a.target === ransom.holder) || idle().action };
+    return { action: stepToward(s, actor, there).action || toward(s, actor, there) || idle().action };
   }
   const exchange = watchExchange(s, actor, acts, expects, standoffFor);
   if (exchange) return { action: exchange };
