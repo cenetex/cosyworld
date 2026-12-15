@@ -266,8 +266,10 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       const preview = cells.some((c) => c.preview);
       const terrain = walk?.route?.link?.form === "mirror" ? { ...set, mirrorWalk: true } :
         door || preview ? { ...set, doors: { ...set.doors, through: preview ? "both" : through } } : set;
+      const campus = region.id === "reflected-shore" && cells.some(c => c.site.id === "ruby-high-courtyard");
       const build = await region.load();
-      for (const batch of cache(region.id, terrain, () => buildTerrain(build, terrain))) {
+      const bank = campus ? { ...terrain, campus: true } : terrain;
+      for (const batch of cache(region.id, bank, () => buildTerrain(build, bank))) {
         const vertices = translate(batch.vertices.slice(), 9, cell);
         if (vertices.length) batches.push({ vertices, material: batch.material, source: set.materials[batch.material] });
       }

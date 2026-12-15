@@ -5,7 +5,7 @@ function railwayClearance(x, z) {
   return smoothStep(Math.max(-8.25 - x, x + 2.35, -19.75 - z, z + 3) / 3.4);
 }
 
-export function pondBasin(seed) {
+export function pondBasin(seed, campus = false) {
   const layer = samples(seed, "reflected-shore");
   const bends = layer("bends"),
     crags = layer("crags");
@@ -23,10 +23,11 @@ export function pondBasin(seed) {
         -0.32 +
         0.63 * smoothStep((inland + 1.1) / 2) +
         ridge * smoothStep(inland / 8);
-      return (
+      const shore = (
         Math.min(height, 0.25) +
         Math.max(0, height - 0.25) * railwayClearance(x, z)
       );
+      return campus ? shore - (shore + 0.32) * smoothStep((-5.5 - x) / 6.5) : shore;
     },
   );
   return { field, layer };
