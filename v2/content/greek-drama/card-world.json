@@ -2,7 +2,40 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 120,
+  "revision": 121,
+  "mythic": {
+    "oaths": {
+      "contested": ["greek-ajax-shield", "greek-olive-branch"],
+      "coalitions": [
+        ["greek-athenians", "greek-argives"],
+        ["greek-thebans", "greek-creons-thebes"]
+      ]
+    },
+    "wrath": {
+      "watched": [
+        "greek-ajax",
+        "greek-patroclus",
+        "greek-theseus",
+        "greek-odysseus",
+        "greek-menelaus-egypt"
+      ]
+    },
+    "odyssey": {
+      "anchors": [
+        { "actor": "greek-odysseus", "place": "greek-pagasae" },
+        { "actor": "greek-menelaus-egypt", "place": "greek-pagasae" },
+        { "actor": "greek-ajax-teucer", "place": "greek-ajax-household" }
+      ],
+      "grudges": [
+        {
+          "actor": "greek-odysseus",
+          "from": "greek-pagasae",
+          "to": "greek-sicily",
+          "patron": "greek-story-euripides-cyclops-second"
+        }
+      ]
+    }
+  },
   "name": "The Wine-Dark Sea",
   "description": "Roads through Thebes, Attica and Argos meet voyages to the shores of Greek drama. Meet the inhabitants at their gates, sanctuaries, houses and ports, and change what happens there.",
   "tone": "Concrete Greek domestic and civic life: bread, work, desire, grief, argument, irreverence, and hospitality. Dialogue expresses committed actions. A tragic ending is never required.",

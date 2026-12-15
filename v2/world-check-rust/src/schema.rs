@@ -101,6 +101,7 @@ pub(crate) struct Pack {
     pub specials: Option<Record>,
     pub hiding: Option<Record>,
     pub art: Option<Record>,
+    pub mythic: Option<Record>,
     #[serde(default)]
     pub loot_tables: Records,
     #[serde(default)]

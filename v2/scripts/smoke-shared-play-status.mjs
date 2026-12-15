@@ -165,7 +165,7 @@ async function check(width) {
     await until(() => queue.length === 1);
     await seenByPage();
     await thinkingIs("");
-    assert(await page.locator(".action-panel").isHidden());
+    await page.locator(".action-panel").waitFor({ state: "hidden" });
     assert.doesNotMatch(
       await page.locator(".dialogue").innerText(),
       /Stop waiting|Tap to cancel/,
