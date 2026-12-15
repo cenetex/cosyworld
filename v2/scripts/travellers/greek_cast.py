@@ -150,3 +150,27 @@ def greek_cast(avatars):
     return {
         actor: _appearance(looks[IDENTITIES.get(actor, actor)]) for actor in avatars
     }
+
+
+VARIANTS = {
+    "greek-colonus-keeper-exile": ("greek-colonus-keeper", "umber", "umber", "94765a"),
+    "greek-antigone-epic": ("greek-antigone", "oxblood", "black", "ac8876"),
+    "greek-ajax-mad": ("greek-ajax", "black", "oxblood", "844435"),
+    "greek-tiresias-exile": ("greek-tiresias", "umber", "linen", "be986e"),
+}
+
+
+def variant_recipe(base, key):
+    _, palette, under, trim = VARIANTS[key]
+    recipe = dict(
+        base, palette=palette, cloth=WOOL[palette], trim=trim,
+        shirt=WOOL[under], lining=WOOL[under],
+    )
+    recipe.pop("jewel", None)
+    if key == "greek-ajax-mad":
+        recipe.update(hairVariant=1, locks="ringlets")
+    else:
+        recipe.pop("weave", None)
+    if key == "greek-colonus-keeper-exile":
+        recipe.update(cloth=DYE["ash"], details=["beard"])
+    return recipe

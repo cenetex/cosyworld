@@ -64,7 +64,7 @@ def encode(raw, common):
     return struct.pack("<II", len(table), count) + table + local
 
 
-def build_pack(directory, models, actors):
+def build_pack(directory, models, actors, variants=None):
     frequencies = collections.Counter()
     for source in models.values():
         data, _ = prepare(source.read_bytes())
@@ -77,19 +77,41 @@ def build_pack(directory, models, actors):
             bank.extend(block)
     directory.mkdir(parents=True, exist_ok=True)
     sizes = {"shared": write_data(directory / "shared.bin", bank)}
-    entries = {}
-    for key, source in sorted(models.items()):
+    variants = variants or {}
+    if models.keys() & variants.keys():
+        raise ValueError("A variant cannot replace a cast model")
+    manifest = {"actors": actors, "models": {}, "sizes": sizes}
+    if variants:
+        manifest["variants"] = {}
+    for key, source in sorted((models | variants).items()):
         raw = source.read_bytes()
         sizes[key] = write_data(directory / (key + ".bin"), encode(raw, common))
+        entries = manifest["variants" if key in variants else "models"]
         entries[key] = [len(raw), hashlib.sha256(raw).hexdigest()]
-    manifest = {"actors": actors, "models": entries, "sizes": sizes}
     (directory / "cast.json").write_text(
         json.dumps(manifest, separators=(",", ":"), ensure_ascii=False) + "\n"
     )
 
 
+def dishevel(body, metal, trim, recipe, tags):
+    from geometry import unit
+
+    for edge in ("cape", "drape"):
+        points, normals, _, faces, _ = trim.parts[tags["borders"][edge]]
+        grid = points.reshape(-1, faces[0, 2], 3)
+        u = np.linspace(-1, 1, grid.shape[1])
+        fall = np.linspace(1, 0, len(grid))[:, None]
+        if edge == "cape":
+            grid[:, :, 1] += fall * (0.13 * u + 0.025 * np.sin(14 * u))
+            grid[:, :, 0] -= 0.09 * fall**2
+        else:
+            grid[:, :, 1] -= (0.04 + 0.048 * fall) * (1 - u**2) * (1 - u)
+        down, across = np.gradient(grid, axis=(0, 1))
+        normals[:] = unit(np.cross(across, down)).reshape(-1, 3)
+
+
 def compile_cast(directory, export):
-    from greek_cast import greek_cast
+    from greek_cast import VARIANTS, greek_cast, variant_recipe
 
     packs = json.loads((GAME / "packs.json").read_text())["packs"]
     pack = next(p for p in packs if p["id"] == "greek-drama")
@@ -115,7 +137,16 @@ def compile_cast(directory, export):
             "text": actor["seed"],
             "model": key,
         }
-    build_pack(directory, models, actors)
+    variants = {}
+    for key, (base, *_) in VARIANTS.items():
+        recipe = variant_recipe(recipes[base], key)
+        variants[key] = export / (key + ".glb")
+        fit = dishevel if key == "greek-ajax-mad" else None
+        compile_model(
+            POND / "vale.glb", variants[key], avatars[base]["name"], recipe,
+            embellish=fit, stage_sculpt=True,
+        )
+    build_pack(directory, models, actors, variants)
     print(f"{len(actors)} roles, {len(models)} distinct models")
 
 
