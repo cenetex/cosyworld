@@ -71,6 +71,7 @@ import { validGems } from "./gems.mjs";
 import { validMythicOaths } from "./mythic-oaths.mjs";
 import { validMythicWrath } from "./mythic-wrath.mjs";
 import { validMythicOdyssey } from "./mythic-odyssey.mjs";
+import { validMythicLabyrinth } from "./mythic-labyrinth.mjs";
 const MYTHIC_KEYS = new Set(["oaths", "wrath", "odyssey", "labyrinth"]);
 
 const homeGates = forest.homeGates;
@@ -275,7 +276,8 @@ export function validateWorld(s) {
       Object.keys(s.mythic).every((k) => MYTHIC_KEYS.has(k)) &&
       (s.mythic.oaths === undefined || validMythicOaths(s)) &&
       (s.mythic.wrath === undefined || validMythicWrath(s)) &&
-      (s.mythic.odyssey === undefined || validMythicOdyssey(s))),
+      (s.mythic.odyssey === undefined || validMythicOdyssey(s)) &&
+      (s.mythic.labyrinth === undefined || validMythicLabyrinth(s))),
     arcana: () => validArcana(s),
     hidden: () =>
       validHidden(s) && !(s.hidden && !Object.hasOwn(places, s.hidden.place)),
