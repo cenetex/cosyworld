@@ -59,6 +59,7 @@ it("loads each rig on demand, matches the drawn face and binds the ink to moving
   const gl = new Proxy({}, { get: () => () => ({}) });
   const expected = ["assets/void-stage/shared.bin"];
   const recipes = new Set();
+  const silhouettes = new Map();
   for (const id of ids) {
     const data = await load(id);
     expected.push("assets/void-stage/" + id + ".bin");
@@ -86,6 +87,33 @@ it("loads each rig on demand, matches the drawn face and binds the ink to moving
     const marks = [];
     const model = valeModel(gl, data, (material, vao, body) => {
       if (material !== 0) return;
+      const { positions, fibers } = body;
+      let capelet = false;
+      for (let i = 0; i < positions.length / 3; i++) {
+        const x = positions[3 * i],
+          y = positions[3 * i + 1],
+          z = positions[3 * i + 2];
+        if (
+          fibers[4 * i + 3] < 0 &&
+          x < -0.39 &&
+          y > 1.05 &&
+          y < 1.2 &&
+          Math.abs(z) < 0.1
+        ) {
+          capelet = true;
+          break;
+        }
+      }
+      const outline = [
+        actor.hair,
+        actor.hairColor,
+        actor.cut,
+        actor.palette,
+        actor.details.includes("straw"),
+        capelet,
+      ].join("/");
+      expect(silhouettes.get(outline), id).toBeUndefined();
+      silhouettes.set(outline, id);
       marks.push(...portraitPaths(body), ...fiberPaths(body, actor));
       expect(
         marks.every((mark) =>
@@ -112,4 +140,5 @@ it("loads each rig on demand, matches the drawn face and binds the ink to moving
     model.dispose();
   }
   expect(recipes.size).toBe(ids.length);
+  expect(silhouettes.size).toBe(ids.length);
 }, 30000);

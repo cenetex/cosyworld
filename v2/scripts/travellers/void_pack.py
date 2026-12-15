@@ -15,17 +15,14 @@ from residents import resident
 
 
 def capelets(looks):
-    """Separate distant lookalikes without rerolling their guest recipes."""
     groups = {}
     for actor, look in sorted(looks.items()):
         key = tuple(look[k] for k in ("cut", "palette", "hair", "hairColor"))
-        # A straw brim changes the outline. Glasses and face slots do not.
         groups.setdefault((*key, "straw" in look["details"]), []).append(actor)
     return {group[0] for group in groups.values() if len(group) > 1}
 
 
 def capelet(body, metal, trim, recipe, tags):
-    """Fan a folded shoulder panel out from the collar, clear of the free hand."""
     angle, drop = np.meshgrid(
         np.linspace(-0.24 * np.pi, -1.54 * np.pi, 37),
         [1, 0.97, 0.94, 0.90, 0.87, 0.84, 0.68, 0.48, 0.28, 0.12, 0],
