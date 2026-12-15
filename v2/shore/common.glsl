@@ -37,7 +37,7 @@ float smokeCurl(vec2 q,float t){
 float aerialBand(float d,float y,float airW){
   float low=1.-smoothstep(.3,6.,y);
   float veil=.08*smoothstep(0.,10.,d)+(.58+.22*low)*smoothstep(10.,26.,d);
-  return sat(airW*veil+(.11+airW*.74)*smoothstep(26.,44.,d));
+  return min(.46,.56*airW*veil+(.15+.12*airW)*smoothstep(24.,44.,d));
 }
 vec3 pondWaves(vec2 q,float t){
   return vec3(noise(q+vec2(t*.18,t*.48)),noise(q*vec2(3.1,2.6)-t*.6),noise(q*vec2(9.4,13.3)+t));

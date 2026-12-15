@@ -193,7 +193,7 @@ void main(){
      shade=max(shade,.5*smoothstep(1.45,3.51,abs(local.x+local.z*.54)));
      c*=mix(vec3(.97,.96,.95),vec3(.84,.85,.90),shade*.45*(1.-snow));
    }
-   c=mix(c,air,.82*(realm>=4?smoothstep(6.,24.,d):mist));
+   c=mix(c,air*vec3(.68,.76,.83),.36*(realm>=4?smoothstep(6.,28.,d):mist));
  } else c=mix(c,vec3(.245,.36,.51),.77*mist);
  for(int i=0;i<lightCount;i++){
    vec3 v=lights[i].xyz-world;
@@ -209,7 +209,7 @@ void main(){
  if(haze>0.){
    float farBank=smoothstep(5.8,13.,d);
    float low=1.-smoothstep(.64,4.1,local.y);
-   float fade=haze*(.39*farBank+.14*low*smoothstep(6.4,15.,d));
+   float fade=haze*(.21*farBank+.1*low*smoothstep(6.4,15.,d));
    float gold=(1.-darkness)*(.31*max(sun,0.)+.12*low+warmth);
    c=mix(c,mix(air,vec3(.974,.801,.583),gold),fade*(1.-.28*darkness));
  }

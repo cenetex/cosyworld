@@ -236,9 +236,10 @@ void main(){
   bool masonry=(mat>=8 && mat<=11) || mat==17 || mat==23;
   bool foliage=mat==7 || mat==14 || mat==22 || mat==26;
   bool ground=(mat==0 && axis.y>.62 && p.y<.66) || mat==15 || mat==16 || mat==21;
-  if(masonry || foliage || ground)c=mix(c,air.rgb,.18*smoothstep(8.,26.,d));
+  if(masonry || foliage || ground)c=mix(c,air.rgb,.115*smoothstep(8.,30.,d));
   vec3 sunMist=mix(air.rgb,vec3(1.,.83,.66),(.32+.38*goldenHour())*(1.-night));
-  vec3 haze=mix(sunMist,air.rgb,smoothstep(10.,26.,d));
+  vec3 distanceTint=air.rgb*vec3(.68,.76,.83);
+  vec3 haze=mix(sunMist,distanceTint,smoothstep(10.,34.,d));
   c=mix(c,haze,aerialBand(d,at.y,air.w));
   if(air.w>.05 && d>7. && at.y<3.){
     float mist=noise(at.xz*.34+vec2(tm*.014,0.));
@@ -246,7 +247,6 @@ void main(){
     float density=smoothstep(.05,.21,air.w)*smoothstep(7.,19.,d);
     c=mix(c,sunMist,low*density*.33);
   }
-  if(masonry || foliage || ground)c=mix(c,air.rgb,.87*smoothstep(25.,35.,d));
   // Mark the procedural landscape separately from paintings and the cast.
   frag=vec4(c,mat>=8?.45:.25);
 }
