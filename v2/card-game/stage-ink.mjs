@@ -25,8 +25,9 @@ float continuation(vec2 p,vec2 side){
 void main(){
   float pressureScale=strength;
   if(masked && texelFetch(scene,ivec2(gl_FragCoord.xy),0).a>.6)pressureScale*=.28;
-  vec2 px=1./vec2(textureSize(paint,0));
-  vec2 corner=px*.64;
+  vec2 texel=1./vec2(textureSize(paint,0));
+  vec2 px=max(fwidth(uv),texel*.68);
+  vec2 corner=mix(px,texel,.46)*.64;
   vec2 other=vec2(corner.x,-corner.y);
   float a=tone(uv+corner)-tone(uv-corner);
   float b=tone(uv+other)-tone(uv-other);
@@ -49,14 +50,15 @@ void main(){
   float left=continuation(uv-along,across);
   float right=continuation(uv+along,across);
   float taper=dot(smoothstep(vec2(.035),vec2(.18),vec2(left,right)),vec2(.5));
-  float pressure=(.22+.78*taper)*(.86+.14*dot(normal,vec2(-.6,.8)));
-  float width=.79+.79*pressure;
+  float pressure=(.16+.84*taper)*(.86+.14*dot(normal,vec2(-.6,.8)));
+  float width=.74+.64*pressure;
   float high=tone(uv+across*width);
   float low=tone(uv-across*width);
-  float edge=smoothstep(.04,.31,contrast);
-  float line=.94*smoothstep(.02,.18,high-center)*(.27+.73*edge)*pressure;
+  float edge=smoothstep(.04,.28,contrast);
+  float ridge=smoothstep(.015,.16,high-center)*(1.-smoothstep(.02,.21,center-low));
+  float line=.84*ridge*(.32+.68*edge)*pressure;
   float rim=.24*smoothstep(.1,.47,center-low)*(1.-smoothstep(.0,.15,line))*pressure;
-  vec3 pigment=min(color,vec3(.075,.043,.11)+color*vec3(.16,.10,.19));
+  vec3 pigment=min(color,vec3(.056,.033,.087)+color*vec3(.36,.29,.42));
   vec3 gleam=mix(vec3(1.,.88,.69),color,.38);
   float cover=(line+rim)*smoothstep(.036,.09,contrast);
   vec3 mark=mix(pigment,gleam,rim/max(.001,line+rim));

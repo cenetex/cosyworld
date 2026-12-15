@@ -81,6 +81,8 @@ uniform vec3 ray;
 uniform vec4 edgeLight;
 uniform float keyLight;
 uniform vec4 source, fillLamp, carried;
+uniform vec4 air, water;
+uniform float rootY;
 uniform vec3 moonlight;
 uniform float presence;
 uniform bool shade;
@@ -127,17 +129,24 @@ vec3 quayPaint(vec3 c,vec3 dye,vec3 N,float rim){
   return c+dry*(.4+.7*c);
 }
 
-float sole(vec2 world,vec3 foot) {
-  vec2 contact = (vec2(foot.x,0.)+ray.xy*foot.z)/max(.42,1.-ray.z*foot.z);
-  return glow((world-contact)/vec2(.123,.029+abs(ray.y)*.076))*exp(-14.*foot.y);
+vec2 floorPoint(vec3 foot){
+  return (vec2(foot.x,0.)+ray.xy*foot.z)/max(.42,1.-ray.z*foot.z);
+}
+float sole(vec2 delta,float height){
+  float lift=max(0.,height);
+  vec2 radius=vec2(.103,.024+abs(ray.y)*.076)+lift*vec2(.34,.14);
+  return glow(delta/radius)*exp(-11.*lift);
 }
 void main(){
   vec2 world=(uv-view.zw)*vec2(view.y,-1.)/view.x;
   vec2 light=world-(wick.xy+ray.xy*wick.z)/max(.42,1.-ray.z*wick.z);
   if(part<0){
-    float contact=max(sole(world,footL),sole(world,footR));
-    float penumbra=glow((world+vec2(.035,.023))/vec2(.375,.078));
-    float shade=min(.86,.72*contact+.27*penumbra);
+    vec2 left=floorPoint(footL),right=floorPoint(footR);
+    float contact=max(sole(world-left,footL.y),sole(world-right,footR.y));
+    vec2 center=.5*(left+right);
+    float away=mix(.035,(center.x-wick.x)*.24,lit);
+    float penumbra=glow((world-center-vec2(away,.008))/vec2(.26+.28*abs(left.x-right.x),.066));
+    float shade=mix(.31*penumbra,.86,contact);
     float power=lit*(.58*glow(light/.078)+.16*glow(light/.17));
     pixel=vec4(amber*power+vec3(.019,.013,.034)*shade,max(power,shade));
     return;
@@ -146,7 +155,8 @@ void main(){
   vec3 key=normalize(vec3(-.52,.71,.77));
   float sun=dot(N,key);
   float diffuse=.65*smoothstep(-.09,.05,sun)+.35*smoothstep(.56,.72,sun);
-  float rim=pow(max(0.,1.-abs(N.z)),2.25);
+  vec3 eye=normalize(vec3(-ray.xy,1.)-ray.z*p);
+  float rim=pow(max(0.,1.-abs(dot(N,eye))),2.25);
   vec3 sky=mix(vec3(.97,.94,.96),vec3(.84,.94,1.15),night);
   vec3 albedo=pow(max(base*texture(paint,st).rgb,vec3(.001)),vec3(.455));
   float warm=lit/(1.+8.*dot(L,L));
@@ -181,8 +191,11 @@ void main(){
     vec3 warmSpill=spill(source,N,albedo,rim)+spill(fillLamp,N,albedo,rim);
     rgb+=warmSpill*(quay ? .61 : 1.);
     if(lit==0. && carried.w>0.) rgb+=spill(carried,N,albedo,rim);
-    rgb+=vec3(.094,.152,.214)*max(0.,-N.y)*albedo*(quay ? .40 : 1.);
-    rgb*=.69+.31*smoothstep(.0,.25,p.y);
+    float bank=step(0.,water.w)*(1.-smoothstep(.08,1.65,rootY+p.y));
+    vec3 bounce=mix(air.rgb*.31,mix(water.rgb,air.rgb,.32),bank);
+    float underside=smoothstep(-.18,.85,-N.y);
+    rgb+=bounce*(.12+.36*albedo)*(.72*underside+.28*rim)*(quay ? .68 : 1.);
+    rgb*=mix(vec3(.62,.67,.76),vec3(1.),smoothstep(.0,.21,p.y));
   }
   rgb+=lit*amber*glow(light/.079)*.24*step(p.z,wick.z+.14);
   if(keyLight!=0. && !isLamp){
@@ -201,6 +214,12 @@ void main(){
   if(presence>=0. && presence<1. &&
      fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>=presence)discard;
   if(shade)rgb=mix(rgb,vec3(.18,.29,.43)+vec3(.60,.86,1.)*(rim+.4*diffuse),.72);
+  if(presence>=0.){
+    float d=1./gl_FragCoord.w;
+    float low=1.-smoothstep(.1,1.74,rootY+p.y);
+    float mist=low*smoothstep(.10,.21,air.w)*smoothstep(7.,19.,d);
+    rgb=mix(rgb,air.rgb,air.w*smoothstep(7.,44.,d)+.24*mist);
+  }
   pixel=vec4(rgb,1.);
 }`;
 
@@ -210,6 +229,7 @@ function uniforms(gl) {
     [
       "lens",
       "rootY",
+      "air", "water",
       "source",
       "fillLamp",
       "carried",
@@ -241,7 +261,9 @@ function uniforms(gl) {
 }
 
 const shaders = new WeakMap();
-function illuminate(gl, u, route, { lights, shadows }) {
+function illuminate(gl, u, route, { lights, shadows, air, water }) {
+  gl.uniform4fv(u.air, air);
+  gl.uniform4fv(u.water, water);
   const { point, yaw } = route;
   const c = Math.cos(yaw),
     s = Math.sin(yaw);

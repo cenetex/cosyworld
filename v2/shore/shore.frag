@@ -31,6 +31,16 @@ vec3 reflection(vec2 uv,vec3 p,float plane){
   vec3 c=mix(water.rgb*(.68+.49*swell+.16*chop),base,.73-.24*reach+.11*person);
   c+=vec3(.27,.31,.36)*silver*(.44+water.w*.39);
   c+=air.rgb*.05*lace*smoothstep(.43,.68,chop);
+  if(lantern.w>.5){
+    vec3 ray=reflect(normalize(p-camera.xyz),vec3(0.,1.,0.));
+    vec3 toLamp=lantern.xyz-p;
+    float along=max(0.,dot(ray,toLamp));
+    vec3 miss=toLamp-ray*along;
+    float glint=exp(-dot(miss,miss)/(.025+.017*along*along));
+    float depth=(beyond-plane)*length(p-camera.xyz)/max(.01,plane);
+    glint*=smoothstep(-.35,0.,depth-along);
+    c+=amber*glint*(.045+.33*smoothstep(.35,.76,.6*swell+.4*chop))/(1.+.17*along);
+  }
   return mix(c,base+.17*vec3(.17,.45,.61)*swell,.48*glass);
 }
 // Trace short rays through the existing depth buffer. Keep the shade at

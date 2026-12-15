@@ -5,7 +5,8 @@ uniform highp sampler2D paint;
 uniform highp sampler2DShadow sunDepth;
 in vec3 p;
 in vec2 st;
-in vec4 pigment;
+in vec3 dye;
+flat in float effect;
 out vec4 frag;
 #include "hellas.glsl"
 vec3 brushwork(vec3 color,vec3 n,vec2 q,float size,int mat){
@@ -36,22 +37,22 @@ vec3 brushwork(vec3 color,vec3 n,vec2 q,float size,int mat){
 }
 float footprint(vec2 pos,vec4 shoe){
   float c=cos(shoe.w),s=sin(shoe.w);
-  vec2 d=mat2(c,s,-s,c)*(pos-shoe.xy)/(vec2(.092,.165)+.38*shoe.z);
-  return exp(-dot(d,d)-11.*shoe.z);
+  float lift=max(0.,shoe.z);
+  vec2 d=mat2(c,s,-s,c)*(pos-shoe.xy)/(vec2(.092,.165)+.38*lift);
+  return exp(-dot(d,d)-11.*lift);
 }
-float shadowAt(vec4 actor,int i,vec3 key){
+float shadowAt(vec4 actor,int i,vec4 key){
   if(actor.w<=0.||abs(p.y-actor.y)>.3)return 0.;
   vec2 d=p.xz-actor.xz;
   if(dot(d,d)>5.)return 0.;
-  vec2 away=actor.xz-key.xz;
-  float range=max(.01,length(away));
-  vec2 axis=mix(away/range,vec2(-.47,.88),smoothstep(1.8,5.5,range))*actor.w*.86;
+  vec3 light=key.xyz-actor.xyz*key.w;
+  vec2 axis=-light.xz*actor.w/max(max(.12,light.y),length(light.xz));
   float t=sat(dot(d,axis)/max(.01,dot(axis,axis)));
   vec2 side=d-t*axis;
   float soft=exp(-dot(side,side)/(.065+.25*t))*(1.-.85*t);
   float plant=max(footprint(p.xz,world[i]),footprint(p.xz,world[i+1]));
-  float base=.32*soft+.28*exp(-dot(d,d)*9.);
-  return (base+(.88-base)*plant)*(1.-smoothstep(.04,.24,abs(p.y-actor.y)));
+  float base=.28*soft+.22*exp(-dot(d,d)*9.);
+  return mix(base,.86,plant)*(1.-smoothstep(.04,.24,abs(p.y-actor.y)));
 }
 vec3 blackWater(vec2 uv, bool glass){
   float t=tm*.59;
@@ -80,7 +81,8 @@ vec3 blackWater(vec2 uv, bool glass){
   return c;
 }
 void main(){
-  int mat=int(pigment.w+.5);
+  vec4 pigment=vec4(dye,effect);
+  int mat=int(effect);
   if(mat==28){
     if(lens.w>0.)discard;
     frag=vec4(pigment.rgb*(mirrorDepth>.5?1.28:1.),.35);
@@ -143,23 +145,31 @@ void main(){
     float occlusion=(1.-lit)*(1.-smoothstep(.47,.50,edge))*(1.-smoothstep(25.,40.,d));
     c*=mix(vec3(1.),vec3(.61,.71,.885),occlusion*(1.-.68*night));
   }
-  vec3 key=vec3(2.,4.,-4.);
-  float nearest=1e4;
-  float warm=0.;
+  if(water.w>0. && p.y<1.65 && (mat==0 || (mat>=8 && mat!=20))){
+    float bounce=(1.-smoothstep(.08,1.65,p.y))*(1.-.78*axis.y);
+    c+=mix(water.rgb,air.rgb,.32)*bounce*(.064+.14*c)*(1.-.65*snow);
+  }
   if(d<18.){
+    float local=1.-smoothstep(13.,18.,d);
+    vec4 key=vec4(-.63,1.,.53,0.)*mix(.6,.14,night);
+    float warm=0.;
     for(int i=16;i<24;i++){
       vec4 light=world[i];
       if(light.w<=0.)break;
       vec3 dir=light.xyz-p;
       float r2=dot(dir,dir);
-      if(r2<nearest){nearest=r2;key=light.xyz;}
-      warm+=light.w*(.28+.72*abs(dot(n,normalize(dir))))/(.68+r2);
+      float power=light.w/(.68+r2);
+      key+=vec4(light.xyz,1.)*power*inversesqrt(.25+r2);
+      warm+=power*(.28+.72*abs(dot(n,dir))*inversesqrt(.001+r2));
     }
     if(lantern.w>.5){
       vec3 dir=lantern.xyz-p;
-      key=lantern.xyz;
-      warm+=.94*(.3+abs(dot(n,normalize(dir))))/(.49+dot(dir,dir));
+      float r2=dot(dir,dir);
+      float power=.94/(.49+r2);
+      key+=vec4(lantern.xyz,1.)*power*inversesqrt(.25+r2);
+      warm+=power*(.3+abs(dot(n,dir))*inversesqrt(.001+r2));
     }
+    warm*=local;
     c+=(.075+.53*c)*amber*min(1.8,warm);
     // shadowAt already rejects surfaces away from the walker's feet.
     // The Theban hills rise above the old shoreline cutoff.
@@ -171,9 +181,11 @@ void main(){
         if(world[i].w==0.)break;
         shade=max(shade,shadowAt(world[i],i+1,key));
       }
-      c*=1.-shade;
+      shade*=local*smoothstep(.57,.79,axis.y);
+      c*=1.-vec3(1.,.92,.8)*shade;
       if(warm>.001){
-        float gleam=pow(sat(dot(normalize(key-p),reflect(normalize(p-camera.xyz),n))),36.);
+        vec3 light=key.xyz-p*key.w;
+        float gleam=pow(sat(dot(light/max(.001,length(light)),reflect(normalize(p-camera.xyz),n))),36.);
         c+=amber*gleam*.084*noise(p.xz*vec2(21.,41.))*(1.-shade)*min(1.,warm);
       }
     }
@@ -192,10 +204,11 @@ void main(){
   bool ground=(mat==0 && axis.y>.62 && p.y<.66) || mat==15 || mat==16 || mat==21;
   if(masonry || foliage || ground)c=mix(c,air.rgb,.24*smoothstep(5.,14.,d));
   c=mix(c,air.rgb,air.w*smoothstep(7.,44.,d));
-  if(air.w>.13 && d>7. && p.y<3.){
+  if(air.w>.1 && d>7. && p.y<3.){
     float mist=noise(p.xz*.34+vec2(tm*.014,0.));
     float low=1.-smoothstep(.1,.86+1.76*mist,p.y);
-    c=mix(c,air.rgb*vec3(.79,.84,.97),low*smoothstep(7.,19.,d)*.55);
+    float density=smoothstep(.10,.21,air.w)*smoothstep(7.,19.,d);
+    c=mix(c,air.rgb*vec3(.79,.84,.97),low*density*.41);
   }
   // Mark the procedural landscape separately from paintings and the cast.
   frag=vec4(c,mat>=8?.45:.25);

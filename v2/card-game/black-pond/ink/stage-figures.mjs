@@ -43,6 +43,28 @@ export function sculpture(id, asleep) {
   return { ...g.pack(), grip };
 }
 
+export function figureFootprint(vertices) {
+  let ground = Infinity;
+  for (let i = 1; i < vertices.length; i += 7) ground = Math.min(ground, vertices[i]);
+  let left = Infinity, right = -Infinity, back = Infinity, front = -Infinity;
+  for (let i = 0; i < vertices.length; i += 7) {
+    if (vertices[i + 1] > ground + .075) continue;
+    left = Math.min(left, vertices[i]);
+    right = Math.max(right, vertices[i]);
+    back = Math.min(back, vertices[i + 2]);
+    front = Math.max(front, vertices[i + 2]);
+  }
+  const center = [(left + right) * .5, 0, (front + back) * .5];
+  const rx = .06 + .6 * (right - left), rz = .06 + .6 * (front - back);
+  return (camera, aspect) => {
+    const [x, y, scale] = project(center, camera, aspect);
+    const c = Math.cos(camera[3]), s = Math.sin(camera[3]);
+    const horizontal = Math.hypot(rx * c, rz * s);
+    const vertical = Math.hypot(rx * s, rz * c) * (y - camera[5]) / camera[4];
+    return [x, 1 - y, horizontal * scale / aspect, (.016 + vertical) * scale];
+  };
+}
+
 const brushes = new WeakMap();
 export function mountFigure(device, actor) {
   const { gl } = device,
@@ -51,6 +73,7 @@ export function mountFigure(device, actor) {
   if (!brushes.has(device)) brushes.set(device, painter(gl));
   const paint = brushes.get(device);
   const mesh = paint.mount(model);
+  const support = figureFootprint(model.vertices);
   const [angle, span] = views[id] ?? [0.34, 2.18];
   const floor = [
     "badger",
@@ -87,7 +110,10 @@ export function mountFigure(device, actor) {
         camera,
         width,
         height,
-        { wick: null, palette, glow: palette?.glow ?? (night ? 0.58 : 1), breath, weight: 1.18 },
+        {
+          wick: null, palette, glow: palette?.glow ?? (night ? 0.58 : 1), breath, weight: 1.18,
+          footprint: support(camera, width / height),
+        },
         false,
       );
       return project(model.grip, camera, width / height);

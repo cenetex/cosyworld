@@ -6,11 +6,13 @@ layout(location=1) in vec2 uv;
 layout(location=2) in vec4 tint;
 out vec3 p;
 out vec2 st;
-out vec4 pigment;
+out vec3 dye;
+flat out float effect;
 void main(){
   st=uv;
   p=point;
-  pigment=tint;
+  dye=tint.rgb;
+  effect=tint.w;
   float clock=eye[0].z;
   if(tint.w==22.)p.x+=.046*sin(clock*1.8+p.x*1.73+p.z)*(1.-uv.y);
   if(tint.w==1.)p.x+=.035*sin(clock*.75+p.x*1.73+p.z)*pow(clamp(1.-uv.y,0.,1.),2.);

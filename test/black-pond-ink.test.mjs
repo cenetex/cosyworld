@@ -16,6 +16,8 @@ import {
   gripPaths,
 } from "../v2/card-game/black-pond/ink/lamp-paths.mjs";
 import { fiberPaths } from "../v2/card-game/black-pond/ink/fiber-paths.mjs";
+import { packContacts } from "../v2/card-game/black-pond/ink/pond-paint.mjs";
+import { figureFootprint, sculpture } from "../v2/card-game/black-pond/ink/stage-figures.mjs";
 import { ribbons } from "../v2/card-game/black-pond/ink/surface-ink.mjs";
 import { valeModel } from "../v2/card-game/black-pond/vale.mjs";
 import { actionSample } from "../v2/card-game/black-pond/ink/rig.mjs";
@@ -352,4 +354,37 @@ it("starts explicit playback after a still frame in reduced motion", () => {
   expect(s.p).toBeGreaterThan(0);
   command(s, "play", true);
   expect(s.playing).toBe(false);
+});
+
+it("projects contact shade from the supporting vertices at either camera width", () => {
+  const footprint = figureFootprint(new Float32Array([
+    -.3, .01, -.2, 0, 0, 0, 6,
+    .3, .02, .2, 0, 0, 0, 6,
+    1.2, 1.1, .4, 0, 0, 0, 6,
+  ]));
+  const camera = [0, 1, 4, 0, 2, .4, .5];
+  const wide = footprint(camera, 1440 / 900);
+  const narrow = footprint(camera, 390 / 844);
+  expect(wide[0]).toBeCloseTo(.5);
+  expect(wide[1]).toBeCloseTo(.1);
+  expect(wide[2] * 1440 / 900).toBeCloseTo(.21);
+  expect(narrow[2] * 390 / 844).toBeCloseTo(.21);
+  expect(narrow[3]).toBeCloseTo(wide[3]);
+  for (const id of ["listener", "badger", "oak", "ratiradio-raven"]) {
+    const support = figureFootprint(sculpture(id, false).vertices)(camera, 2 / 3);
+    expect(support.every(Number.isFinite), id).toBe(true);
+    expect(support[2]).toBeGreaterThan(support[3]);
+    expect(support[3]).toBeGreaterThan(0);
+  }
+});
+
+it("skips empty cast slots and bounds the six shader contacts", () => {
+  const source = new Float32Array(36);
+  source.set([1, 2, 3, .5], 4);
+  source.set([4, 5, 6, .25], 20);
+  const target = new Float32Array(24);
+  expect(packContacts(source, target)).toBe(2);
+  expect(Array.from(target.slice(0, 8))).toEqual([1, 2, 3, .5, 4, 5, 6, .25]);
+  expect(packContacts(source.fill(0), target)).toBe(0);
+  expect(packContacts(source.fill(1), target)).toBe(6);
 });
