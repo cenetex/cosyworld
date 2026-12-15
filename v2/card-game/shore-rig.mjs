@@ -10,13 +10,14 @@ const identity = [0, 0, 0, 1];
 const zero = [0, 0, 0];
 const unit = [1, 1, 1];
 
-function transform([x, y, z, w], [a, b, c], [u, v, s]) {
-  return [
-    u * (1 - 2 * (y*y + z*z)), u * 2 * (x*y + z*w), u * 2 * (x*z - y*w), 0,
-    v * 2 * (x*y - z*w), v * (1 - 2 * (x*x + z*z)), v * 2 * (y*z + x*w), 0,
-    s * 2 * (x*z + y*w), s * 2 * (y*z - x*w), s * (1 - 2 * (x*x + y*y)), 0,
-    a, b, c, 1,
-  ];
+const local = new Float64Array(16), copy = new Float32Array(16);
+function transform([x, y, z, w], [a, b, c], [u, v, s], out = new Float64Array(16)) {
+  out[0] = u * (1 - 2 * (y*y + z*z)); out[1] = u * 2 * (x*y + z*w); out[2] = u * 2 * (x*z - y*w);
+  out[4] = v * 2 * (x*y - z*w); out[5] = v * (1 - 2 * (x*x + z*z)); out[6] = v * 2 * (y*z + x*w);
+  out[8] = s * 2 * (x*z + y*w); out[9] = s * 2 * (y*z - x*w); out[10] = s * (1 - 2 * (x*x + y*y));
+  out[3] = out[7] = out[11] = 0;
+  out[12] = a; out[13] = b; out[14] = c; out[15] = 1;
+  return out;
 }
 
 function product(a, b, out, offset = 0) {
@@ -92,7 +93,7 @@ function reachFor(shoulder, elbow, hand, { target, weight, pole: preferred }, up
   update(false);
 }
 
-function blend(a, b, t, rotation) {
+function blend(a, b, t, rotation, out = new Array(a.length)) {
   let left = 1 - t, right = t;
   if (rotation) {
     const dot = a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3];
@@ -103,9 +104,9 @@ function blend(a, b, t, rotation) {
     }
     if (dot < 0) right *= -1;
   }
-  const out = Array.from(a, (v, i) => v * left + b[i] * right);
+  for (let i = 0; i < a.length; i++) out[i] = a[i] * left + b[i] * right;
   if (rotation) {
-    const length = Math.hypot(...out);
+    const length = Math.hypot(out[0], out[1], out[2], out[3]);
     for (let i = 0; i < 4; i++) out[i] /= length;
   }
   return out;
@@ -120,13 +121,15 @@ function motion(data, floats) {
       const { input, output } = animation.samplers[sampler];
       const times = floats(input), values = floats(output);
       const size = values.length / times.length;
+      const outs = path === "weights" ? [] : [new Float64Array(size), new Float64Array(size)];
+      let flip = 0;
       duration = Math.max(duration, times.at(-1));
       tracks[node][path] = (t) => {
         const i = Math.min(times.length - 2, Math.floor(t / times.at(-1) * (times.length - 1)));
         const x = Math.max(0, Math.min(1, (t - times[i]) / (times[i + 1] - times[i])));
         const start = i * size;
         return blend(values.subarray(start, start + size),
-          values.subarray(start + size, start + 2 * size), x, path === "rotation");
+          values.subarray(start + size, start + 2 * size), x, path === "rotation", outs[flip ^= 1]);
       };
     }
     clips.set(animation.name, { ...animation.extras, duration, tracks });
@@ -396,6 +399,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     return m;
   }
 
+  const mixes = { rotation: new Float64Array(4), translation: new Float64Array(3), scale: new Float64Array(3) };
   function pose(seconds, name = "Idle", prior = null, mix = 1, combat, reach, camera, climb) {
     if (!joints.length) return null;
     const rest = name === "Sleep" || name === "Repose"
@@ -412,11 +416,11 @@ export async function shoreRig(gl, buffer, visitPart, height) {
           return [nodes[i].translation[0], .1089, .0895];
       }
       const v = current(i, path, fallback);
-      return previous ? blend(previous(i, path, fallback), v, mix, path === "rotation") : v;
+      return previous ? blend(previous(i, path, fallback), v, mix, path === "rotation", mixes[path]) : v;
     }
     function visit(i, parent) {
-      const local = transform(value(i, "rotation", identity), value(i, "translation", zero),
-        value(i, "scale", unit));
+      transform(value(i, "rotation", identity), value(i, "translation", zero),
+        value(i, "scale", unit), local);
       if (parent) product(parent, local, world[i]);
       else world[i].set(local);
       const angles = jointsPose?.[nodes[i].name];
@@ -452,7 +456,8 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       const center = .89 * scale;
       for (const j of joints) {
         world[j][13] -= center;
-        product(floor, world[j].slice(), world[j]);
+        copy.set(world[j]);
+        product(floor, copy, world[j]);
       }
     }
     joints.forEach((id, i) => product(world[id], bind.subarray(i*16, i*16+16), skin, i*16));

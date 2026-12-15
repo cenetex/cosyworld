@@ -53,6 +53,7 @@ export function packedModels(
 ) {
   const path = "assets/" + stage.toLowerCase() + "-stage/";
   let library;
+  const assembled = new Map();
   async function read(key, signal) {
     const length = catalogue.sizes[key];
     const response = await load(path + key + ".bin", signal);
@@ -95,6 +96,12 @@ export function packedModels(
       Object.hasOwn(catalogue.actors, id) &&
       catalogue.actors[id].model;
     if (!key) throw Error(`Unknown ${stage} actor`);
+    const cached = assembled.get(key);
+    if (cached) {
+      assembled.delete(key);
+      assembled.set(key, cached);
+      return cached.slice(0);
+    }
     library ??= read("shared").catch((error) => {
       library = null;
       throw error;
@@ -114,6 +121,8 @@ export function packedModels(
         throw Error(`${stage} cast version mismatch`);
     }
     signal?.throwIfAborted();
-    return data;
+    assembled.set(key, data);
+    if (assembled.size > 12) assembled.delete(assembled.keys().next().value);
+    return data.slice(0);
   };
 }

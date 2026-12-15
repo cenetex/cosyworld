@@ -162,15 +162,19 @@ export function renderStageLight(
     };
     state.followLayout = followLayout;
     stage.addEventListener?.("load", followLayout, true);
+    const quiet = /--(?:grip-[xy]|shore-ground):[^;]*;?\s*/g;
+    const restyled = c => c.attributeName !== "style" ||
+      c.oldValue?.replace(quiet, "") !== c.target.getAttribute("style")?.replace(quiet, "");
     state.layout = new MutationObserver((changes) => {
       if (state.options?.lamp && changes?.some(c => c.attributeName === "data-ink-wick"))
         syncPool();
-      else followLayout();
+      else if (!changes || changes.some(restyled)) followLayout();
     });
     state.layout.observe(stage, {
       subtree: true,
       childList: true,
       attributes: true,
+      attributeOldValue: true,
       attributeFilter: [
         "style",
         "class",
