@@ -541,7 +541,6 @@ const files = [
   "world/social.mjs",
   "world/social-schema.mjs",
   "world/social-prior.mjs",
-  "world/social-v7.mjs",
   "world/social-v8.mjs",
   "world/social-prior-weights.json",
   "world/social-v8-weights.json",

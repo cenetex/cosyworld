@@ -3,18 +3,18 @@ import { createWorld, encodeSave } from "../v2/card-game/world.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
 import { withOutcomeTelemetry } from "../v2/card-game/world/outcome-telemetry.mjs";
 import { makeSocialPrior } from "../v2/card-game/world/social-prior.mjs";
-import models from "../v2/card-game/world/social-curriculum-weights.json" with { type: "json" };
+import models from "../v2/card-game/world/social-prior-weights.json" with { type: "json" };
 import { advance } from "../v2/scripts/social-forks.mjs";
 import { travelCases } from "../v2/scripts/social-travel.mjs";
 
-const v6 = { socialTravel: true, socialPrior: makeSocialPrior(models.neural) };
+const v5 = { socialTravel: true, socialPrior: makeSocialPrior(models.neural) };
 
 function observe(s, actor, options) {
   const decisions = [], outcomes = [];
   const w = withOutcomeTelemetry(e => {
     if (e.actor === actor) outcomes.push(e.kind);
   }, () => advance(s, {
-    ...v6, ...options,
+    ...v5, ...options,
     filter: (_, id) => id === actor,
     onSocialChoice: d => decisions.push(d),
   }));
@@ -40,7 +40,7 @@ function trip(offstage = true) {
 describe("social choices and scheduler execution", () => {
   it("distinguishes the skipped Wait on turn 48 of seed 21000 from a measured trial", () => {
     let s = createWorld({ seed: 21000, packScopes: { "greek-drama": "full" } });
-    for (let i = 0; i < 47; i++) s = advance(s, v6);
+    for (let i = 0; i < 47; i++) s = advance(s, v5);
     const actor = "hoppycat-glim-twice";
     const selectSocialAction = d => d.schedulerExcluded.find(a => a.kind === "wait").key;
     const prior = observe(s, actor, { selectSocialAction });

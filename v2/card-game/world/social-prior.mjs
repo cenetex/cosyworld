@@ -1,10 +1,10 @@
 import { valueOf } from "../motives.mjs";
 import { actorBrainKey } from "./ranker.mjs";
-import { CURRICULUM_FEATURES, FACTION_BRAIN_IDS, SOCIAL_ACTIONS, SOCIAL_FEATURES } from "./social-schema.mjs";
+import { FACTION_BRAIN_IDS, SOCIAL_ACTIONS, SOCIAL_FEATURES } from "./social-schema.mjs";
 
 export const SOCIAL_FORMAT = "cw-social-prior-v5";
 export const SOCIAL_HIDDEN = 24;
-export { CURRICULUM_FEATURES, SOCIAL_ACTIONS, SOCIAL_FEATURES };
+export { SOCIAL_ACTIONS, SOCIAL_FEATURES };
 const clamp = n => Math.max(-64, Math.min(64, Math.round(n * 64)));
 export function socialFeatures({world: s, actor, goal, action: a, estimate, selected}) {
   const me = s.actors[actor], target = goal.target;
@@ -31,7 +31,6 @@ export function socialFeatures({world: s, actor, goal, action: a, estimate, sele
   ].map(clamp);
 }
 
-export const CURRICULUM_FORMAT = "cw-social-prior-v6";
 export function curriculumFeatures(input) {
   const { world, actor, goal, action } = input;
   const me = world.actors[actor], step = me.want?.step;
@@ -68,15 +67,12 @@ export function makeSocialPrior(artifact) {
   const valid = (rows, count, width) => Array.isArray(rows) && rows.length === count &&
     rows.every(row => Array.isArray(row) && row.length === width &&
       row.every(n => Number.isInteger(n) && Math.abs(n) <= 127));
-  const expanded = model.format === CURRICULUM_FORMAT;
-  const features = expanded ? CURRICULUM_FEATURES : SOCIAL_FEATURES;
-  if (!["linear", "shared", "separate"].includes(model.variant) || (!expanded && model.format !== SOCIAL_FORMAT) || checksum !== socialChecksum(model) ||
-    JSON.stringify(model.features) !== JSON.stringify(features) ||
+  if (!["linear", "shared", "separate"].includes(model.variant) || model.format !== SOCIAL_FORMAT || checksum !== socialChecksum(model) ||
+    JSON.stringify(model.features) !== JSON.stringify(SOCIAL_FEATURES) ||
     !FACTION_BRAIN_IDS.every(role => {
       const net = model.roles?.[role], n = model.variant === "linear" ? 0 : SOCIAL_HIDDEN;
-      return valid(net?.hidden, n, features.length) && valid(net.heads, 2, n ? n + 1 : features.length);
+      return valid(net?.hidden, n, SOCIAL_FEATURES.length) && valid(net.heads, 2, n ? n + 1 : SOCIAL_FEATURES.length);
     })) throw Error("Invalid social prior");
-  const encode = expanded ? curriculumFeatures : socialFeatures;
-  return input => input.goal.kind === "ask" || (expanded && input.goal.kind === "accompany")
-    ? predictSocial(model, actorBrainKey(input.world, input.actor), encode(input)).value / 6 : 0;
+  return input => input.goal.kind === "ask"
+    ? predictSocial(model, actorBrainKey(input.world, input.actor), socialFeatures(input)).value / 6 : 0;
 }

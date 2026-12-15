@@ -133,9 +133,7 @@ function entityLevel(s, id) {
 
 let activeHook = undefined;
 export { registerDefaultDesireRanker };
-export const setDesireRanker = (hook) => { activeHook = hook === undefined ? undefined : hook || null; };
 export const getDesireRanker = () => (activeHook !== undefined ? activeHook : defaultDesireRankerSlot.factory ? defaultDesireRankerSlot.factory() : null);
-export const hasDesireRankerOverride = () => activeHook !== undefined;
 export function withDesireRanker(hook, fn) { const prev = activeHook; activeHook = hook || null; try { return fn(); } finally { activeHook = prev; } }
 export const createDesireRankerHook = (opts, extra = null) =>
   opts && typeof opts === "object" && !extra && ("weights" in opts || "overrideBrain" in opts || "overrideWeights" in opts || "onChoice" in opts)

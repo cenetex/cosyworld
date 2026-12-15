@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import { Worker, isMainThread, workerData, parentPort } from "node:worker_threads";
 import { legalActions } from "../card-game/world.mjs";
 import { expects } from "../card-game/world/social.mjs";
-import { HORIZONS } from "../card-game/world/social-v7.mjs";
+import { HORIZONS } from "../card-game/world/social-v8.mjs";
 import { makeV8 } from "../card-game/world/social-v8.mjs";
 import v8Models from "../card-game/world/social-v8-weights.json" with { type: "json" };
 import { archives, eligible, versions } from "./v7-archive.mjs";
@@ -84,7 +84,7 @@ if (!isMainThread && workerData?.auditV8) {
     const alloc = data.holdout.filter((g) => g.family === "allocation"), reg = data.holdout.filter((g) => g.family !== "allocation");
     const run = (groups) => ({ v5: summarizeReplays(groups, (g) => g.rows[0]), v8Linear: summarizeReplays(groups, (g) => pickV8(g.rows, v8Models.linear)),
       v8Neural: summarizeReplays(groups, (g) => pickV8(g.rows, v8Models.neural)), hindsight: summarizeReplays(groups, (g) => g.rows.reduce((a, b) => (utility(a) >= utility(b) ? a : b))) });
-    out.replays = { regression: run(reg), ...Object.fromEntries(["rules", "v5", "v6"].map((o) => [o, run(alloc.filter((g) => g.opponent === o))])) };
+    out.replays = { regression: run(reg), ...Object.fromEntries(["rules", "v5"].map((o) => [o, run(alloc.filter((g) => g.opponent === o))])) };
   }
   console.log(JSON.stringify(out, null, 2));
 }

@@ -8,7 +8,6 @@ import { archives, eligible, versions as archiveVersions } from "./v7-archive.mj
 import { crowdCases } from "./social-crowds.mjs";
 import { curriculum } from "./social-curriculum.mjs";
 import { advance } from "./social-forks.mjs";
-import { opening } from "./v7-replays.mjs";
 import { createWorld } from "../card-game/world.mjs";
 import { newWant } from "../card-game/want.mjs";
 import { actorBrainKey } from "../card-game/world/ranker.mjs";
@@ -91,6 +90,28 @@ function simulateV8(f, hook, rival, action) {
   return measurements;
 }
 
+function opening(f) {
+  const {actor,s,id} = f;
+  let choices, baseline;
+  const inputs = new Map();
+  advance(s, {...eligible, filter:(_,id) => id === actor, socialPrior(input) {
+    inputs.set(input.action.key,{prior:archives.v5(input)});
+    return 0;
+  },selectSocialAction(d) {
+    if (d.actor !== actor) return;
+    if (choices || d.goal.target !== f.target || (f.destination ?
+      d.goal.destination !== f.destination : d.goal.item !== f.item)) throw Error("Wrong decision " + id);
+    choices = d.choices;
+    baseline = d.baseline.key;
+  }});
+  if (!(choices?.length >= 2)) throw Error("No alternatives " + id);
+  const score = r => r.baseScore + r.prior/(1+r.local);
+  const rows = choices.map(({action,score:baseScore,tie,local}) => ({
+    action, key:action.key, kind:action.kind, ...inputs.get(action.key), baseScore, tie, local,
+  })).sort((a,b) => score(b)-score(a) || a.tie-b.tie);
+  return {rows,baseline};
+}
+
 function replayV8(f, opponent = "rules") {
   const { actor, s, id, seed, family } = f, rival = archives[opponent];
   const hook = { ...eligible, filter: (_, who) => who === actor || Boolean(rival),
@@ -106,7 +127,7 @@ function replayV8(f, opponent = "rules") {
 function collectBatch({ split, cursor }) {
   const cases = [...curriculum(split), ...crowdCases(split), ...coldCases(split)];
   const jobs = cases.flatMap((f, i) => {
-    const rivals = f.family === "allocation" ? Object.keys(archives) : [split === "train" ? Object.keys(archives)[i % 3] : "rules"];
+    const rivals = f.family === "allocation" ? Object.keys(archives) : [split === "train" ? Object.keys(archives)[i % 2] : "rules"];
     return rivals.map((r) => [f, r]);
   });
   const out = [];
