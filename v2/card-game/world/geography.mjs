@@ -39,6 +39,7 @@ import { lampNeeded, pathIsLit } from "./trail-light.mjs";
 import { advance, approachTrail, returnTrail, sheltered } from "./return-trail.mjs";
 import { expeditionLightRoutes, expeditionLocksExits, isWildernessRoom, wildernessDoor, wildernessGateExits, wildernessScenery } from "./wilderness.mjs";
 import { isHeldAtPlace } from "./mythic-odyssey.mjs";
+import { mazeBlocksExit } from "./mythic-labyrinth.mjs";
 
 export const placeText = (s, place) =>
   [
@@ -163,6 +164,7 @@ function travelExits(s, place, actor, previous, withGuide, light, allowTrailGate
     if (!ways.includes(to)) ways.push(to);
   const usable = (to) =>
     !riverPassage(place, to) && entityActive(s, to) &&
+    !(actor && mazeBlocksExit(s, place, to, actor)) &&
     humanRoomAvailable(s, actor, to) &&
     personalRouteOpen(s, place, to, actor || currentActor(s)) &&
     (carriesCurse(s, actor) || (!guardOf(s, place, to, actor) && !gateHeld(s, place, to, actor)) || homeUnlockedByShade(s, to) || homeUnlockedByShade(s, place));

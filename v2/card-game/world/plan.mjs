@@ -95,6 +95,7 @@ import {
 import { getDesireRanker } from "./desire-ranker.mjs";
 import { itemDesireOf, placeDesireOf } from "./ecosystem.mjs";
 import { isWithdrawn, ransomOf, vengeanceOf } from "./mythic-wrath.mjs";
+import { beastTargetInLair } from "./mythic-labyrinth.mjs";
 import {
   getPlanRanker,
   idleRankerFor,
@@ -164,6 +165,12 @@ export function plan(s, actor = currentActor(s), canExecute = null) {
 }
 function readPlan(s, actor, canExecute) {
   if (!s.actors[actor] || !entityActive(s, actor)) return { action: null };
+  const prey = !controlledByHuman(s, actor) ? beastTargetInLair(s, actor) : null;
+  if (prey) {
+    const verb = standoffFor(s, actor) ? "attack" : "threaten";
+    const strike = legalActions(s, actor).find((a) => a.kind === verb && a.target === prey);
+    if (strike && (!canExecute || canExecute(strike))) return { action: strike };
+  }
   const arrival = transportArrival(s, actor);
   const landing =
     arrival &&

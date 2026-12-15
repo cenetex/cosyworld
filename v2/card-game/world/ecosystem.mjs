@@ -11,6 +11,7 @@ import { DESIRE_ROLES, actorRoleKey, getDesireRanker, itemRoleKey, placeRoleKey,
 import { settleMythicOaths } from "./mythic-oaths.mjs";
 import { settleMythicWrath } from "./mythic-wrath.mjs";
 import { settleMythicOdyssey } from "./mythic-odyssey.mjs";
+import { settleMythicLabyrinth, threadDesireForItem, tributeDesireForPlace } from "./mythic-labyrinth.mjs";
 
 const DONE_LIMIT = 12;
 const TREASURE_LIMIT = 512;
@@ -344,6 +345,8 @@ export function itemDesireOf(s, id) {
   ensureIndex();
   // Levelable gems rise only by fusing fragments, never via passive ecosystem travel.
   if (things[id]?.gem) return null;
+  const thread = threadDesireForItem(s, id);
+  if (thread) return thread;
   const cache = getCache(s);
   if (cache.item.has(id)) return cache.item.get(id);
   const lv = itemLevelOf(s, id);
@@ -440,6 +443,8 @@ export function itemDesireOf(s, id) {
 export function placeDesireOf(s, id) {
   ensureIndex();
   if (!places[id] || !entityActive(s, id) || transportPlace(id)) return null;
+  const tribute = tributeDesireForPlace(s, id);
+  if (tribute) return tribute;
   if (s.placeCard?.[id] && s.items?.[s.placeCard[id]]) {
     return {
       kind: "item",
@@ -600,11 +605,11 @@ export function pickWeightedWant(s, actor, pool, roll) {
 
 export function settleEcosystem(s, action, from) {
   settleMythicOdyssey(s, action);
-  if (!action || action.kind === "wait") return;
+  if (!action || action.kind === "wait") { settleMythicLabyrinth(s, action, from); return; }
   ensureIndex();
   const actor = action.actor;
   const a = s.actors?.[actor];
-  if (!a || a.fate) return;
+  if (!a || a.fate) { settleMythicLabyrinth(s, action, from); return; }
   const here = a.place;
 
   if (action.item && s.items?.[action.item]) {
@@ -726,6 +731,7 @@ export function settleEcosystem(s, action, from) {
   }
   if (beforeHolders) settleMythicOaths(s, action, beforeHolders);
   settleMythicWrath(s, action);
+  settleMythicLabyrinth(s, action, from);
 }
 
 const validLevelMap = (map, validKey) =>
