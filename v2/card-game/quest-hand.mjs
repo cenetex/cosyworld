@@ -7,7 +7,7 @@ export function questReminder(world, viewer, id, known) {
   for (const quest of rememberedQuests(world, viewer)) {
     const { offer, target, step, heardFrom } = quest;
     if (!people[offer] || !known(offer) || !known(target) || quest.completed ||
-        !(offer === id || target === id || step?.to === id || step?.items?.includes(id))) continue;
+        !(offer === id || target === id || heardFrom === id || step?.to === id || step?.items?.includes(id))) continue;
     const words = offerWords(heardFrom && !known(heardFrom) ? { ...quest, heardFrom: null } : quest, known);
     return step?.verb === "trade" && offer !== id ? `${nameOf(offer)} · ${words}` : words;
   }
@@ -83,9 +83,9 @@ export function tableQuests(world, viewer, ids, { memories = true } = {}) {
   });
   const placed = new Set([...ids, ...remote.map((table) => table.owner)]);
   const away = rememberedQuests(world, viewer).flatMap(quest => {
-    const { offer: owner, target, heardFrom } = quest;
+    const owner = quest.offer;
     if (placed.has(owner) || (!memories && !offers.has(owner))) return [];
-    const beside = memories ? viewer : [target, heardFrom].find(id => id !== viewer && ids.includes(id));
+    const beside = memories ? viewer : reminderAnchor(quest, viewer, id => ids.includes(id));
     return beside ? [{ id: `offer:${owner}`, owner, beside, quest }] : [];
   });
   return [...local, ...remote, ...away];
@@ -97,12 +97,20 @@ export function notBehindOwners(quests, tableHand) {
   return quests.filter((q) => q.seals !== undefined || !table.some(shown(q)));
 }
 
-const awayBeside = (world, viewer, owner) =>
-  ![world.actors[owner]?.place, owner].includes(world.actors[viewer]?.place) &&
-  rememberedQuests(world, viewer).some((quest) => quest.offer === owner) ? viewer : null;
-export const tableOwner = (id, world = null, viewer = null) => {
+const reminderAnchor = (quest, viewer, here) =>
+  [quest.target, quest.heardFrom].find(id => id && id !== viewer && here(id));
+
+export const tableOwner = (id, world = null, viewer = null, entry = null) => {
+  if (entry?.beside) return entry.beside;
   const owner = id.slice("offer:".length);
-  return (world && (callSource(world, viewer, owner)?.beside || awayBeside(world, viewer, owner))) || owner;
+  if (!world || entry) return owner;
+  const here = world.actors[viewer]?.place;
+  if (!here || world.actors[owner]?.place === here) return owner;
+  const call = callSource(world, viewer, owner);
+  if (call) return call.beside;
+  const quest = rememberedQuests(world, viewer).find(q => q.offer === owner);
+  return quest && reminderAnchor(quest, viewer, key => key === here ||
+    world.actors[key]?.place === here || world.items[key]?.holder === viewer || world.items[key]?.holder === here) || owner;
 };
 
 export function besideOwners(cards, entries) {
