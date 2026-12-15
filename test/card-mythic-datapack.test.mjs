@@ -74,7 +74,7 @@ it("hydrates greek-drama mythic rules on mount and keeps legacy worlds without s
   expect(s.mythic.odyssey.holds["greek-egypt-tomb"].guest).toBe("greek-menelaus-egypt");
   expect(seaLaneBlockedByGrudge(s, "greek-odysseus", "greek-pagasae", "greek-sicily")).toBe(true);
   expect(s.mythic.labyrinth.tributes["greek-tauris"].vassalPlace).toBe("greek-athens");
-  expect(s.mythic.labyrinth.mazes["greek-trojan-camp"].threadItem).toBe("greek-shelter-blanket");
+  expect(s.mythic.labyrinth.mazes["greek-troy"].threadItem).toBe("greek-shelter-blanket");
   expect(s.mythic.labyrinth.beasts["greek-story-euripides-cyclops-second"].lair).toBe("greek-sicily");
   expect(oathNarrativeFacts(s, "greek-ajax-shield").length).toBeGreaterThan(0);
   expect(odysseyNarrativeFacts(s, "greek-odysseus").length).toBeGreaterThan(0);

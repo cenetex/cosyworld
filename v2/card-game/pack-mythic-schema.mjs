@@ -140,7 +140,7 @@ export function applyMythicEffect(world, e) {
     return true;
   }
   if (e.kind === "mythic_slight") {
-    if (!world.actors?.[e.actor] || !world.actors?.[e.slightedBy] || e.actor === e.slightedBy) return false;
+    if (!world.actors?.[e.actor] || world.actors[e.actor].fate || !world.actors?.[e.slightedBy] || e.actor === e.slightedBy) return false;
     const w = ((world.mythic ??= {}).wrath ??= { watched: [], withdrawn: {}, vengeance: {}, ransom: {} });
     if (w.vengeance?.[e.actor]) return false;
     (w.withdrawn ??= {})[e.actor] = {

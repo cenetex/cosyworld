@@ -65,9 +65,12 @@ export function beastTargetInLair(s, actorId, okTarget = null) {
   const lab = labOf(s), beast = lab?.beasts?.[actorId], self = s?.actors?.[actorId];
   if (!beast || !self || self.fate || self.place !== beast.lair) return null;
   const overlord = lab.tributes?.[beast.lair]?.overlord;
+  const hold = s?.mythic?.odyssey?.holds?.[beast.lair];
+  const offering = hold?.host === actorId && hold.releaseItem ? hold.releaseItem : null;
   return Object.keys(s.actors)
     .filter((id) => id !== actorId && !lab.beasts?.[id] && !id.startsWith("fate-") &&
       s.actors[id] && !s.actors[id].fate && s.actors[id].place === beast.lair && entityActive(s, id) &&
+      (!offering || rootHolder(s, offering) !== id) &&
       (!okTarget || okTarget(id)))
     .sort((a, b) => Number(a === overlord) - Number(b === overlord) || a.localeCompare(b))[0] ?? null;
 }
