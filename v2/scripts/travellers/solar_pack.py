@@ -253,7 +253,7 @@ def compile_cast(directory, export):
             key = "solar-" + role
             recipe = costume(role)
             path = export / (key + ".glb")
-            compile_model(POND / "vale.glb", path, role.title(), recipe, embellish=fit)
+            compile_model(POND / "vale.glb", path, role.title(), recipe, embellish=fit, stage_sculpt=True)
             models[key] = path
             actors[key] = {
                 "name": role.title(),

@@ -97,20 +97,6 @@ def satchel(trim, actor):
 
 def hair_finish(body, trim, look, role):
     tint = rgb(look["hairColor"])
-    if role == "baudrillard":
-        # Sweep the crop into two thinning rows, clear the scalp, and
-        # keep the original order of locks for the Ink tangent pass.
-        body.remove("hair")
-        look["hair"] = "tonsure"
-        for points, _, _, _, _ in trim.parts:
-            if len(points) != 40:
-                continue
-            q = local(points)
-            t = np.clip((q[:, 1]-2)/12, 0, 1)
-            q[:, 1] -= 5*t
-            q[:, 2] -= 9*t + .65*np.maximum(q[:, 2], 0)
-            q[:, 0] *= 1 + .17*t
-            points[:] = world(q)
     if role == "willows-vodnik":
         for p, _, _, _, bone in trim.parts:
             if bone == "Head":
@@ -284,7 +270,7 @@ def compile_cast(directory, export):
                 raise ValueError(f"Duplicate actor {key}")
             models[key] = export / (key + ".glb")
             recipe = recipe_for(row)
-            compile_model(POND / "vale.glb", models[key], name, recipe, embellish=costume)
+            compile_model(POND / "vale.glb", models[key], name, recipe, embellish=costume, stage_sculpt=True)
             actors[key] = {
                 "model": key,
                 "name": name,

@@ -1,6 +1,6 @@
 id,age,build,headFamily,jawShape,eyeShape,eyeSpacing,browShape,noseShape,mouthShape,skin,eyes,hair,hairVariant,hairColor,locks,palette,cut,cloth,lining,shirt,trousers,shoes,details
 wittgenstein,mature,95,diamond,strong,hooded,-0.12,low,long,small,d79f75,706256,coils,0,543c32,wisps,umber,vest,82603e,543b2a,f4dfbc,554941,483029,
-baudrillard,old,109,round,soft,almond,0.13,arched,straight,wide,e3a680,695452,crop,0,b3a695,wisps,slate,vest,493e3c,27242b,e5d4bc,413a3b,392626,spectacles
+baudrillard,old,109,round,soft,almond,0.13,arched,straight,wide,e3a680,695452,tonsure,0,b3a695,wisps,slate,vest,493e3c,27242b,e5d4bc,413a3b,392626,spectacles
 willows-swede,mature,113,square,strong,hooded,0.09,low,long,wide,d78450,647448,tousled,1,b36a31,wisps,clay,vest,75442a,44271d,f4ddbc,53352a,795034,
 willows-vodnik,old,115,round,short,hooded,0.19,soft,low,full,b47349,588978,bob,1,877d6e,twists,moss,tails,3d4935,182e2e,70452e,594533,553726,beard brim
 ratiradio-rati,adult,94,heart,soft,almond,0.08,lifted,upturned,bow,f9b875,427b67,tousled,2,603620,wisps,linen,vest,ebd1ad,ad8360,fff1d1,49362d,79472f,

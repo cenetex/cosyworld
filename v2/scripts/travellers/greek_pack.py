@@ -107,7 +107,7 @@ def compile_cast(directory, export):
         )
         if key not in models:
             file = export / (key + ".glb")
-            compile_model(POND / "vale.glb", file, name, recipe)
+            compile_model(POND / "vale.glb", file, name, recipe, stage_sculpt=True)
             models[key] = file
         actors[actor_id] = {
             "name": name,

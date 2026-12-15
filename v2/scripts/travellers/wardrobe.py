@@ -1,7 +1,7 @@
 from math import cos, pi, sin
 
 import numpy as np
-from geometry import rgb
+from geometry import rgb, unit
 
 gold = "e0a64e"
 hide = "6c3829"
@@ -12,6 +12,21 @@ def dye(body, slot, color):
     cloth[:] = rgb(color) * np.clip(
         cloth.mean(1, keepdims=True) / cloth.mean(), 0.28, 1.7
     )
+
+
+def flare(panel, slot, start, end, spread, trail):
+    region = panel.section(slot)
+    x, y, z = panel.p[region].T
+    n = panel.normal[region]
+    h = np.clip((y - start) / (end - start), 0, 1)
+    mask = h > 0
+    slope = np.where(h < 1, 2 * h / (end - start), 0)
+    scale = 1 + spread * h**2
+    n[mask, 0] /= scale[mask]
+    n[mask, 1] -= (slope * (spread * (x + .06) * n[:, 0] - trail * n[:, 2]))[mask]
+    n[mask] = unit(n[mask])
+    x[mask] += ((x + .06) * spread * h**2)[mask]
+    z[mask] -= trail * h[mask]**2
 
 
 def tailor(body, brass, trim, recipe):
@@ -100,7 +115,12 @@ def tailor(body, brass, trim, recipe):
             f[brass.section("bracelet")] = 0
         x += (x + 0.035) * f * (width - 1)
         z += z * f * (width - 1)
-    if cut != "uniform":
+    if recipe.get("stageSculpt") and cut in ("short", "tails", "vest", "uniform"):
+        for panel in (body, brass):
+            flare(panel, "lapels", 1.39, 1.56, .17, .014)
+        bottom = {"short": .96, "tails": .40, "vest": .61, "uniform": .31}[cut]
+        flare(body, "coat", 1.11, bottom, .095, .036)
+    if cut != "uniform" or recipe.get("stageSculpt"):
         free_hand(trim, recipe)
     if cut == "seated":
         body.remove("trousers", "boots", "belt")
@@ -170,7 +190,7 @@ def tailor(body, brass, trim, recipe):
                     [8, 146 + h, 2],
                     [5, 148 + h, -9],
                 ],
-                2.62,
+                [2.9, 3.1, 2.75, 2.16, 2.5, 3.0, 2.9] if recipe.get("stageSculpt") else 2.62,
                 dark if h == 0 else coat,
                 "Chest",
                 8,
@@ -229,12 +249,14 @@ def tailor(body, brass, trim, recipe):
             mark(loose=tag)
         trim.loop([4, 111, 15], [3.6, 3.6], 0.69, gold, "Hips")
     if "braid" in details:
+        faceted = cut == "uniform" and recipe.get("stageSculpt")
         for h in [119, 126, 133]:
             trim.cord(
-                [[-13, h, 14], [-6, h - 1, 14.6], [3, h, 14]], 0.49, gold, "Chest"
+                [[-13, h, 14], [-6, h - 1, 14.6], [3, h, 14]], 0.49, gold, "Chest",
+                n=5 if faceted else 6,
             )
             for x in [-13, 3]:
-                trim.bead([x, h, 14], [1.25] * 3, gold, "Chest")
+                trim.bead([x, h, 14], [1.25] * 3, gold, "Chest", n=4 if faceted else 8)
     if "chain" in details:
         for i in [0, 1]:
             trim.cord(
@@ -421,6 +443,40 @@ def chair(trim, cloth, tags):
 
 def free_hand(trim, recipe):
     color = recipe["skin"]
+    if recipe.get("stageSculpt"):
+        hand = "Hand.R"
+        trim.lathe(
+            [
+                (-4.8, 0.35, 0.28, 0.48),
+                (-3.1, 3.14, 1.58, 0.47),
+                (-1.3, 3.58, 2.12, 0.25),
+                (0.8, 3.34, 2.44, 0),
+                (3.3, 2.55, 2.14, -0.24),
+                (4.9, 1.82, 1.55, -0.55),
+            ],
+            color, hand, 8, [-16.7, 97.8, 11.8],
+        )
+        for i, (length, curl, width) in enumerate(
+            [(4.45, 1.96, 0.81), (5.74, 1.64, 0.93), (6.25, 1.28, 1), (5.88, 0.88, 0.97)]
+        ):
+            x = -19.01 + 1.55 * i
+            y = 96.1 + 0.25 * i
+            drift = 1.38 - 0.18 * i
+            trim.cord(
+                [
+                    [x, y, 12.24],
+                    [x + 0.38 * drift, y - length * 0.44, 12.68],
+                    [x + 0.82 * drift, y - length * 0.87, 12.68 - 0.43 * curl],
+                    [x + drift, y - length, 12.68 - curl],
+                ],
+                np.array([0.94, 0.84, 0.73, 0.39]) * width,
+                color, hand,
+            )
+        trim.cord(
+            [[-15.3, 99.6, 12.2], [-13.48, 97.48, 13.69], [-12.66, 95.14, 13.22]],
+            [1.47, 1.07, 0.59], color, hand,
+        )
+        return
     trim.bead([-16.7, 97.8, 11.8], [3.55, 4.9, 2.67], color, "Hand.R")
     for i in range(4):
         x = -18.9 + 1.54 * i

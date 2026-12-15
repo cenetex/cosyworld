@@ -159,6 +159,7 @@ def hair(body, trim, recipe, rng):
     start, end = body.sections["hair"]
     hat = "straw" in recipe["details"]
     if not recipe.get("greek") and style not in (
+        "tonsure",
         "crop",
         "coils",
         "tousled",
@@ -184,18 +185,19 @@ def hair(body, trim, recipe, rng):
     variant = recipe.get("hairVariant", 0)
     if variant >= 2:
         rng = np.random.default_rng(rng.integers(2**32))
-    if recipe.get("greek"):
+    cord = hair_shapes.sweep(trim, recipe)
+    if recipe.get("greek") or style == "tonsure":
         if style == "tonsure":
             body.remove("hair")
-        greek_hair.crown(trim, recipe, tint, rng)
+        greek_hair.crown(trim, recipe, tint, rng, cord)
     elif hat:
-        hair_shapes.under_brim(trim, (w, h), tint)
+        hair_shapes.under_brim(cord, (w, h), tint)
     elif style in ("crop", "coils"):
-        hair_shapes.crop(trim, (w, h), tint, rng, style == "coils")
+        hair_shapes.crop(cord, (w, h), tint, rng, style == "coils")
     elif style in ("tousled", "ringlets"):
-        hair_shapes.curls(trim, (w, h), tint, rng, style == "ringlets")
+        hair_shapes.curls(cord, (w, h), tint, rng, style == "ringlets")
     elif style in ("queue", "bob"):
-        hair_shapes.comb(trim, (w, h), tint, rng, style)
+        hair_shapes.comb(cord, (w, h), tint, rng, style)
     if variant % 2:
         for points, normals, _, faces, _ in trim.parts:
             q = local(points)
@@ -220,7 +222,7 @@ def hair(body, trim, recipe, rng):
                         -10 - 5 * f + 2 * np.cos(curve),
                     ]
                 ),
-                0.12 + 1.9 * (1 - f) ** 0.61,
+                (0.035 if recipe.get("stageSculpt") else 0.12) + 1.9 * (1 - f) ** 0.61,
                 tint * rng.uniform(0.62, 1.5),
                 n=5,
             )

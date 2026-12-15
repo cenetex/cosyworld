@@ -90,14 +90,38 @@ class Faces(unittest.TestCase):
                     compile_model(POND / "vale.glb", file, file.stem, recipe)
                     self.check_head(Pattern(file), recipe)
 
-    def check_head(self, model, recipe):
+    def test_stage_planes_and_expression_fit(self):
+        anchors = landmarks(BODY)
+        with tempfile.TemporaryDirectory() as folder:
+            for name, recipe in RECIPES.items():
+                with self.subTest(actor=name):
+                    file = Path(folder, name + ".glb")
+                    compile_model(POND / "vale.glb", file, name, recipe, stage_sculpt=True)
+                    model = Pattern(file)
+                    self.check_head(model, recipe, stage=True)
+                    attrs = model.mesh["primitives"][0]["attributes"]
+                    joints = model.array(model.access[attrs["JOINTS_0"]], "B", 4)
+                    positions = model.array(model.access[attrs["POSITION"]])
+                    hand = positions[joints[:, 0] == model.joints.index("Hand.R")]
+                    self.assertLess(hand[:, 1].min(), 0.91)
+                    old = face_warp(recipe)(anchors)
+                    new = face_warp(dict(recipe, stageSculpt=True))(anchors)
+                    np.testing.assert_allclose(old[0], new[0], atol=1e-5)
+                    self.assertGreater(new[5, 2] - old[5, 2], 0.2)
+                    self.assertGreater(new[21, 2] - old[21, 2], 0.2)
+                    for sign, cheek, jaw in [(-1, 7, 9), (1, 12, 14)]:
+                        axis = np.array([sign, 0, 1]) / np.sqrt(2)
+                        contour = (new[cheek] - new[jaw]) - (old[cheek] - old[jaw])
+                        self.assertGreater(contour @ axis, 0.35)
+
+    def check_head(self, model, recipe, stage=False):
         face = BODY.section("face")
         extras = model.mesh["extras"]
         self.assertEqual(extras["appearance"], recipe)
         self.assertEqual(extras["targetNames"], MASTER.mesh["extras"]["targetNames"])
         self.assertEqual(len(model.doc["animations"]), 2 if recipe["cut"] == "seated" else 10)
         mesh = model.mesh["primitives"][0]
-        warp = face_warp(recipe)
+        warp = face_warp(dict(recipe, stageSculpt=stage))
         rest = model.array(model.access[mesh["attributes"]["POSITION"]])
         np.testing.assert_allclose(
             rest[face], world(warp(local(BODY.p[face]))), atol=1e-7

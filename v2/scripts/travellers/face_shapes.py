@@ -84,6 +84,8 @@ def sculptor(recipe):
     raise_brow, arch, angle = BROWS[recipe["browShape"]]
     bridge, tip, lift, wings = NOSES[recipe["noseShape"]]
     _, corner, thickness = MOUTHS[recipe["mouthShape"]]
+    stage = recipe.get("stageSculpt")
+    taper = {"short": 0.105, "soft": 0.115, "strong": 0.07, "pointed": 0.135}
 
     def warp(q):
         x, y, z = q.T
@@ -99,7 +101,7 @@ def sculptor(recipe):
         nose = bell(y + 2.65, 1.32) * bell(x, 1.37) * front
         ridge = bell(y + 1.1, 1.9) * bell(x, 0.97) * front
         mouth = bell(y + 5.58, 1.33) * bell(x, 3.46) * front
-        return np.column_stack(
+        result = np.column_stack(
             [
                 x * width * (1 + (jaw - 1) * lower + cheek * cheekbone)
                 + x * (wings * nose + (mouth_width - 1) * mouth)
@@ -118,5 +120,21 @@ def sculptor(recipe):
                 + (thickness - 1) * mouth,
             ]
         )
+        if stage:
+            plane = front * side
+            mandible = bell(y + 7.4, 2.95) * np.clip((z + 0.5) / 4, 0, 1) * side
+            hollow = bell(abs(x) - 4.7, 2.2) * bell(y + 5.25, 1.75)
+            malar = bell(abs(x) - 4.95, 2.05) * bell(y + 2.25, 1.35)
+            result[:, 0] *= 1 - taper[recipe["jawShape"]] * mandible
+            result[:, 1] -= 0.24 * point * bell(x, 2.5)
+            result[:, 2] += (
+                plane * ((0.27 + cheek) * malar - (0.42 - cheek) * hollow)
+                + (0.28 + 0.14 * arch) * brow
+                - 0.16 * eye
+                + (0.13 + 0.22 * tip) * nose
+                + (0.32 + 0.15 * (chin + projection)) * point
+                - 0.24 * bell(y + 6.95, 0.93) * bell(x, 2.4) * front
+            )
+        return result
 
     return warp

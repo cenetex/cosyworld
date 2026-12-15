@@ -373,7 +373,7 @@ def compile_cast(directory, export):
         key = actor["id"]
         recipe = costume(actor["fate"])
         path = export / (key + ".glb")
-        compile_model(POND / "vale.glb", path, actor["name"], recipe, embellish=fit)
+        compile_model(POND / "vale.glb", path, actor["name"], recipe, embellish=fit, stage_sculpt=True)
         models[key] = path
         actors[key] = {
             "name": actor["name"],

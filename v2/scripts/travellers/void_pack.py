@@ -35,9 +35,18 @@ def capelet(body, metal, trim, recipe, tags):
     x = -6 + (span + 1.8 * fold) * np.cos(angle)
     y = 151 - 6 * front - drop * (28 + 14 * left - 20 * front) + fold
     z = (11 + (10 + 10 * broad) * np.sqrt(drop) + 1.5 * fold) * np.sin(angle)
+    if recipe.get("stageSculpt"):
+        sweep = drop * np.sin(angle + 0.7)
+        ridge = np.cos(4 * angle - sweep)
+        y += drop**2 * (2.6 * ridge - 3.3 * left)
+        z -= 2.8 * drop**2 * np.maximum(0, -np.sin(angle))
+        x -= 2.3 * drop**2 * left
+        y += (1 - drop)**4 * (2.5 - 3.4 * front)
     colors = rgb(recipe["cloth"]) * (0.91 + 0.16 * fold[..., None])
     colors[:6] = rgb(recipe["lining"])
     colors[[1, 4]] = rgb("f5c465")
+    if recipe.get("stageSculpt"):
+        colors[:6] *= 1 + 0.19 * fold[:6, :, None]
     tags["fabric"][len(trim.parts)] = 0.78
     panel(trim, np.stack([x, y, z], axis=-1), colors, "Chest")
 
@@ -64,6 +73,7 @@ def compile_cast(directory, export):
             models[actor],
             f"guest-{seed}",
             looks[actor],
+            stage_sculpt=True,
             embellish=capelet if actor in accents else None,
         )
     build_pack(directory, models, actors)

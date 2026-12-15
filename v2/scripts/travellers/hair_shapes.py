@@ -3,10 +3,33 @@
 from math import cos, pi, sin
 
 import numpy as np
-from geometry import rgb
+from geometry import rgb, unit
 
 
-def crop(trim, shape, tint, rng, coils):
+def sweep(trim, recipe):
+    if not recipe.get("stageSculpt"):
+        return trim.cord
+    width, height = recipe["face"][:2]
+    center = np.array([0, 1.6 * height, -0.3])
+    scalp = np.array([7.25 * width, 8.5 * height, 8.35])
+    covered = {"straw", "helm", "crest", "cap", "brim", "wings", "scarf", "veil"}
+    lift = recipe["hair"] != "tonsure" and not covered.intersection(recipe["details"])
+
+    def cord(path, radius, color, n=6, flat=1):
+        t = np.linspace(0, 1, len(path))
+        root = path[0] - center
+        depth = np.linalg.norm(root / scalp)
+        guide = path - np.outer((1 - t) ** 7, root * (1 - 1 / max(1, depth)))
+        if lift:
+            crown = np.clip((path[:, 1] / height - 1) / 9, 0, 1)
+            arc = np.sin(np.pi * t) ** 2 * crown
+            guide += arc[:, None] * (0.8 * unit(path - center) - [0, 0, 0.45])
+        trim.cord(guide, radius * (1 - 0.84 * t**5), color, n=n, flat=flat)
+
+    return cord
+
+
+def crop(cord, shape, tint, rng, coils):
     # Sweep overlapping crescent-shaped locks across the cap. A higher crown
     # and silver temple curls distinguish the coils from the close crop.
     w, h = shape
@@ -30,7 +53,7 @@ def crop(trim, shape, tint, rng, coils):
         path = (center + arc) * [w, h, 1]
         silver = coils and ((u > 0.68 and sin(a) < 0.5) or i % 11 == 0)
         color = rgb("98837a") if silver else tint
-        trim.cord(
+        cord(
             path,
             0.12 + r * (1.19 if coils else 1.02) * np.sin(0.51 + 2.62 * t) ** 0.72,
             color * rng.uniform(0.83, 1.23),
@@ -39,7 +62,7 @@ def crop(trim, shape, tint, rng, coils):
         )
 
 
-def comb(trim, shape, tint, rng, style):
+def comb(cord, shape, tint, rng, style):
     """A side part opens around the brow, sweeping towards the nape."""
     w, h = shape
     bob = style == "bob"
@@ -71,7 +94,7 @@ def comb(trim, shape, tint, rng, style):
                 z -= (6.5 * t**2) * (1 + cos(a))
                 y += 1.82 * arch * max(cos(a), 0) - 1.3 * t * cos(a)
             path = np.column_stack([x * w, y * h, z])
-            trim.cord(
+            cord(
                 path,
                 0.12 + (2.36 if bob else 1.86) * np.sin(0.28 + 2.84 * t) ** 0.54,
                 tint * rng.uniform(0.76, 1.23),
@@ -104,7 +127,7 @@ def comb(trim, shape, tint, rng, style):
                     - (1 - spread) * 1.92 * t
                 )
             path = np.column_stack([x * w, y * h, z - (1 - spread) * 2.32])
-            trim.cord(
+            cord(
                 path,
                 0.07 + (1.26 + (i % 3) * 0.41) * np.sin(0.44 + 2.69 * t) ** 0.78,
                 tint * rng.uniform(0.78, 1.24),
@@ -113,7 +136,7 @@ def comb(trim, shape, tint, rng, style):
             )
 
 
-def under_brim(trim, shape, tint):
+def under_brim(cord, shape, tint):
     """Low scalloped fringe clears the brim, eyes and temples."""
     w, h = shape
     t = np.linspace(0, 1, 9)
@@ -122,7 +145,7 @@ def under_brim(trim, shape, tint):
             x = sign * (0.2 + 8.8 * t + i * 0.24)
             y = 6.8 - 3.6 * t - np.sin(t * pi) * (1.47 - i * 0.5)
             z = 8.9 - 5.5 * t**2 - i * 0.45
-            trim.cord(
+            cord(
                 np.column_stack([x * w, y * h, z]),
                 0.12 + np.sin(0.84 + 2.29 * t),
                 tint * (0.81 + i * 0.07),
@@ -130,7 +153,7 @@ def under_brim(trim, shape, tint):
             )
 
 
-def curls(trim, shape, tint, rng, ringlets):
+def curls(cord, shape, tint, rng, ringlets):
     # Long vertical spirals at the temples for Mara. Short, wind-swept
     # tufts in a common direction for Tavi, with two lifted foreground tips.
     w, h = shape
@@ -157,7 +180,7 @@ def curls(trim, shape, tint, rng, ringlets):
             ]
         )
         path[0] *= 0.80
-        trim.cord(
+        cord(
             path * [w, h, 1],
             0.07 + 1.88 * np.sin(0.65 + 2.48 * f) ** 0.75,
             tint * rng.uniform(0.67, 1.35),
@@ -183,7 +206,7 @@ def curls(trim, shape, tint, rng, ringlets):
         x[0] *= 0.71
         y[0] *= 0.72
         z[0] *= 0.64
-        trim.cord(
+        cord(
             np.column_stack([x * w, y * h, z]),
             0.04 + (1.28 if ringlets else 1.85) * (1 - f),
             tint * rng.uniform(0.73, 1.44),
