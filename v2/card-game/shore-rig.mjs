@@ -189,11 +189,57 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const world = nodes.map(() => new Float32Array(16));
   const morphs = [], portrait = {};
   let lastWeights, lastView;
-  const buffers = [];
+  const buffers = [], anchorArrays = [], mirrors = new Map();
   function allocate() {
     const buffer = gl.createBuffer();
     buffers.push(buffer);
     return buffer;
+  }
+
+  function update(gpu, start, values) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
+    gl.bufferSubData(gl.ARRAY_BUFFER, start, values);
+    mirrors.get(gpu)?.(start, values);
+  }
+
+  function anchorArray(a, slots, ids) {
+    const vao = gl.createVertexArray();
+    anchorArrays.push(vao);
+    gl.bindVertexArray(vao);
+    for (const location of [0, 3, 4]) {
+      const acc = accessors[a[attributes[location]]];
+      if (!acc) continue;
+      const size = +acc.type.at(-1);
+      const Type = {5121: Uint8Array, 5123: Uint16Array, 5126: Float32Array}[acc.componentType];
+      const source = new Type(buffer, offset(acc), acc.count * size);
+      const packed = new Type(ids.length * size);
+      const gpu = allocate();
+      function gather(first, values) {
+        let lo = 0;
+        while (lo < ids.length && ids[lo] < first) lo++;
+        let hi = lo;
+        while (hi < ids.length && ids[hi] < first + values.length / size) {
+          const src = (ids[hi] - first) * size;
+          for (let i = 0; i < size; i++) packed[hi*size+i] = values[src+i];
+          hi++;
+        }
+        return [lo, hi];
+      }
+      gather(0, source);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
+      gl.bufferData(gl.ARRAY_BUFFER, packed, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(location);
+      gl.vertexAttribPointer(location, size, acc.componentType, !!acc.normalized, 0, 0);
+      mirrors.set(slots[location], (start, values) => {
+        const stride = size * Type.BYTES_PER_ELEMENT;
+        const [lo, hi] = gather(start / stride, values);
+        if (hi === lo) return;
+        gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
+        gl.bufferSubData(gl.ARRAY_BUFFER, lo * stride, packed, lo * size, (hi - lo) * size);
+      });
+    }
+    gl.bindVertexArray(null);
+    return vao;
   }
 
   function animateBuffer(gpu, index, name, targets, painted) {
@@ -228,8 +274,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         }
       }
       function upload() {
-        gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
-        gl.bufferSubData(gl.ARRAY_BUFFER, lo * 4, points);
+        update(gpu, lo * 4, points);
       }
       morphs.push({ hand, blendRegion, upload });
     }
@@ -277,8 +322,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         folded = asleep;
         ranges ??= foldSkirt(apron, names, positions, ids) ?? [];
         for (const [location, offset, seated, standing] of ranges) {
-          gl.bindBuffer(gl.ARRAY_BUFFER, slots[location]);
-          gl.bufferSubData(gl.ARRAY_BUFFER, offset, asleep ? seated : standing);
+          update(slots[location], offset, asleep ? seated : standing);
         }
       });
     }
@@ -317,6 +361,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       const grip = accessors[part.targets?.at(-1)?.POSITION]?.sparse;
       visitPart(part.material, vao, {
         positions, fibers, appearance,
+        anchors: ids => anchorArray(a, slots, ids),
         grip: grip?.indices.componentType === 5123
           ? new Uint16Array(buffer, offset(grip.indices), grip.count) : null,
         normals: floats(a.NORMAL),
@@ -467,6 +512,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   function dispose() {
     for (const b of buffers) gl.deleteBuffer(b);
     for (const { vao } of parts) gl.deleteVertexArray(vao);
+    for (const vao of anchorArrays) gl.deleteVertexArray(vao);
     gl.deleteTexture(texture);
   }
   return { skin, clips, pose, draw, soles, dispose, stride: gait?.stride };
