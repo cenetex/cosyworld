@@ -78,7 +78,8 @@ export function realmSite(input) {
   if (id !== "forest-cottage" && shorePlace(input)) return scenes.get(id);
   if (overlay || input.upgrade || input.resident) return null;
   if (id === "pond" || !painting) return null;
-  if ((!places[id].backdrop || painting !== "./" + places[id].backdrop) && painting !== backdrop(id, world))
+  if ((!places[id].backdrop || painting !== "./" + places[id].backdrop) &&
+      painting !== backdrop(id, world) && painting !== backdrop(id, world, () => true))
     return null;
   return cells.get(id);
 }

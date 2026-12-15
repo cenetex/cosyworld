@@ -48,6 +48,23 @@ it("walks every registered link both ways, including the reflection when open", 
   }
 });
 
+it("keeps the returned bell walkable while its resident stays covered", () => {
+  const world = createWorld({ seed: 31 });
+  const id = "solar-bell-court", resident = "solar-samael";
+  world.actors.vale.place = world.actors[resident].place = world.items.bell.holder = id;
+  const covered = key => key === resident;
+  const painting = backdrop(id, world, covered);
+  const input = { id, world, painting };
+  expect(painting).toMatch(/bell-court-returned[.]webp$/);
+  expect(backdrop(id, world)).toMatch(/bell-court-returned-home[.]webp$/);
+  const scene = realmSite(input);
+  expect(scene.region.describe(input, covered, covered).painting).toBe(painting);
+  expect(realmSite({ ...input, blocked: true })).toBeNull();
+  expect(realmSite({ ...input, painting: "./assets/pond.png" })).toBeNull();
+  world.items.bell.holder = "vale";
+  expect(realmSite(input)).toBeNull();
+});
+
 it("keeps the Argolid paths on the map for outward and saved return journeys", () => {
   for (const [from, to] of [
     ["greek-argolid-road", "greek-argos-tomb"],
