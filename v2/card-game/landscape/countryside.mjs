@@ -1,3 +1,4 @@
+import { wayside } from "./waysides.mjs";
 import { routeSite } from "../realm-scenes.mjs";
 import { joinSites, realmPaths, worldOrigin, worldTrails } from "../realm-routes.mjs";
 import { noise, samples } from "./relief.mjs";
@@ -109,10 +110,11 @@ function kerb(quad, a, b, c, d, wear, clear) {
 function trail(kit, road, surface, seed, grade) {
   const { quad } = kit;
   const { points, start, finish } = road;
+  wayside(kit, road);
   const roll = samples(seed, road.key)("stones");
   const greek = start === "greek" || finish === "greek";
   const stars = start === "stars" || finish === "stars";
-  const gravel = greek ? theban.paving : stars ? "#9786bb" : theban.trail;
+  const gravel = road.key === "belfry/clearing" ? { effect: theban.paving.effect, color: "#77948b" } : greek ? theban.paving : stars ? "#9786bb" : theban.trail;
   const soil = greek ? "#af824e" : stars ? "#5e507a" : "#857158";
   const turf = !stars && (greek || start === "garden" || finish === "garden");
   const verge = stars ? "#5e587b" : turf ? { effect: meadow.effect, color: greek ? "#8a9344" : "#719651" } : "#93a897";
