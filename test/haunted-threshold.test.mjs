@@ -1,4 +1,6 @@
 import { it, expect } from "vitest";
+import { collisionProbe } from "./helpers/realm-collision.mjs";
+import { effects } from "../v2/card-game/shore-materials.mjs";
 import { buildTerrain } from "../v2/card-game/shore-terrain.mjs";
 import { lookingGlass } from "../v2/card-game/landscape/looking-glass.mjs";
 
@@ -51,12 +53,12 @@ it("keeps the attic in the water reflection and respects a covered attic", async
   for (const covered of [true, false]) {
     const { site, local } = place("pond", covered);
     const tags = materials(await prepareRealm(site, local));
-    expect(tags.has(28)).toBe(!covered);
-    expect(tags.has(29)).toBe(false);
-    expect(tags.has(30)).toBe(false);
+    expect(tags.has(effects.reflection)).toBe(!covered);
+    expect(tags.has(effects.glass)).toBe(false);
+    expect(tags.has(effects.crossing)).toBe(false);
   }
   const attic = place("attic");
-  expect(materials(await prepareRealm(attic.site, attic.local))).toEqual(new Set([29]));
+  expect(materials(await prepareRealm(attic.site, attic.local))).toEqual(new Set([effects.glass]));
 });
 
 it("crosses the water at the frame centre both ways and skips travel with reduced motion", async () => {
@@ -65,19 +67,32 @@ it("crosses the water at the frame centre both ways and skips travel with reduce
     const move = { verb: "move", actorId: "vale" };
     expect(crossing(a, b.site, move, true)).toBe(false);
     const walk = crossing(a, b.site, move, false);
-    const tags = materials(await prepareRealm(b.site, b.local, walk));
-    for (const tag of [28, 29, 30]) expect(tags.has(tag)).toBe(true);
-    const { link } = walk.route;
-    let last, crossed = false;
+    const mesh = await prepareRealm(b.site, b.local, walk);
+    const tags = materials(mesh);
+    expect(tags.has(effects.reflection)).toBe(true);
+    expect(tags.has(effects.crossing)).toBe(true);
+    expect(tags.has(effects.glass)).toBe(false);
+    const hit = collisionProbe(mesh);
+    const [dx, dy, dz] = a === attic ? walk.route.shift : [0, 0, 0];
+    const x = dx - .9, y = dy + .65, z = dz - 1.68;
+    const center = [x, y + 1.84, z];
+    const left = hit(center, [x - 2, center[1], z]);
+    const right = hit(center, [x + 2, center[1], z]);
+    expect(right[0] - left[0]).toBeGreaterThan(2.5);
+    expect(right[0] - left[0]).toBeLessThan(2.7);
+    for (const h of [.3, 1, 1.86]) {
+      expect(hit([x, y + h, dz - 3.6], [x, y + h, dz])).toBeUndefined();
+    }
+    let last, crossings = 0;
     for (let i = 0; i <= 200; i++) {
       const p = walk.route.mark("vale", 0, i / 200);
-      if (last && (p.z - link.z) * (last.z - link.z) <= 0) {
-        expect(Math.abs(p.x - link.center)).toBeLessThan(.02);
-        expect(p.y).toBeCloseTo(link.y);
-        crossed = true;
+      if (last && (p.z < z) !== (last.z < z)) {
+        expect(Math.abs(p.x - (left[0] + right[0]) / 2)).toBeLessThan(.02);
+        expect(p.y).toBeCloseTo(y);
+        crossings++;
       }
       last = p;
     }
-    expect(crossed).toBe(true);
+    expect(crossings).toBe(1);
   }
 });
