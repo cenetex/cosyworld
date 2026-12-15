@@ -46,6 +46,9 @@ describe("mythic wrath: honor withdrawal, grief flip and ransom", () => {
     expect(plan(s, "moth").action).toMatchObject({ kind: "move", target: "station" });
     s.actors.moth.place = "station";
     expect(plan(s, "moth").action).toMatchObject({ kind: "threaten", target: "keeper" });
+    s.defeats = { keeper: 1 };
+    settleMythicWrath(s, { kind: "attack", actor: "moth", target: "keeper" });
+    expect(vengeanceOf(s, "moth")).not.toBeNull();
     s.actors.keeper.beatenAt = s.turn;
     settleMythicWrath(s, { kind: "attack", actor: "moth", target: "keeper" });
     expect(vengeanceOf(s, "moth")).toBeNull();

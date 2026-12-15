@@ -4,6 +4,7 @@ import { guardAuthority } from "../guard-shields.mjs";
 import { packPeople, packPlaces, packThings } from "../pack-registry.mjs";
 import { rootHolder } from "./items.mjs";
 
+export const MAX_SEA_GRUDGES = 32;
 const ensure = (s) => ((s.mythic ??= {}).odyssey ??= {});
 const isObj = (v) => Boolean(v && typeof v === "object" && !Array.isArray(v));
 const whole = (n, max) => Number.isSafeInteger(n) && n >= 0 && (max === undefined || n <= max);
@@ -56,17 +57,21 @@ export function addSeaGrudge(s, actorId, from, to, patron) {
   if (existing) return existing;
   const entry = { from, to, patron, since: s.turn ?? 0 };
   list.push(entry);
+  if (list.length > MAX_SEA_GRUDGES) list.splice(0, list.length - MAX_SEA_GRUDGES);
   return entry;
 }
 export const seaLaneBlockedByGrudge = (s, actorId, from, to) =>
   Boolean(actorId && s?.mythic?.odyssey?.grudges?.[actorId]?.some((g) => sameLane(g, from, to)));
 
-export function odysseyScoreBias(s, actorId, targetKind, targetId) {
+export function filterOdysseyCandidates(s, actorId, candidates) {
   const anchors = s?.mythic?.odyssey?.anchors;
-  if (!anchors || targetKind !== "place" || !isUncrowned(s, actorId)) return 0;
+  if (!anchors || !Array.isArray(candidates) || !candidates.length || !isUncrowned(s, actorId)) return candidates;
+  const undefended = new Set();
   for (const [owner, a] of Object.entries(anchors))
-    if (owner !== actorId && a.place === targetId && s.actors?.[owner]?.place !== targetId) return 500;
-  return 0;
+    if (owner !== actorId && s.actors?.[owner]?.place !== a.place) undefended.add(a.place);
+  if (!undefended.size) return candidates;
+  const matched = candidates.filter((c) => c.kind === "place" && undefended.has(c.target));
+  return matched.length ? matched : candidates;
 }
 
 export function settleMythicOdyssey(s, action = null) {
@@ -74,12 +79,13 @@ export function settleMythicOdyssey(s, action = null) {
   if (!o) return;
   for (const [placeId, hold] of Object.entries(o.holds ?? {}))
     if (holdSatisfied(s, hold, action)) releaseHold(s, placeId);
-  if (o.anchors && action?.kind === "move") {
-    const a = o.anchors[action.actor];
-    if (a && s.actors?.[action.actor]?.place === a.place) {
-      delete o.anchors[action.actor];
-      if (!Object.keys(o.anchors).length) delete o.anchors;
+  if (o.anchors && (action?.kind === "move" || action?.kind === "accompany")) {
+    const moved = [action.actor, ...(action.kind === "accompany" && action.target ? [action.target] : [])];
+    for (const id of moved) {
+      const a = o.anchors[id];
+      if (a && s.actors?.[id]?.place === a.place) delete o.anchors[id];
     }
+    if (!Object.keys(o.anchors).length) delete o.anchors;
   }
 }
 
@@ -120,7 +126,7 @@ export function validMythicOdyssey(s) {
     (h.releaseItem !== undefined && !Object.hasOwn(s.items, h.releaseItem)) || (h.untilTurn !== undefined && !whole(h.untilTurn)))))
     return false;
   if (o.grudges !== undefined && (!isObj(o.grudges) || Object.entries(o.grudges).some(([id, list]) =>
-    !Object.hasOwn(s.actors, id) || !Array.isArray(list) || list.some((g) =>
+    !Object.hasOwn(s.actors, id) || !Array.isArray(list) || list.length > MAX_SEA_GRUDGES || list.some((g) =>
       !isObj(g) || Object.keys(g).some((k) => !["from", "to", "patron", "since"].includes(k)) ||
       !knownPlace(g.from) || !knownPlace(g.to) || g.from === g.to ||
       typeof g.patron !== "string" || !g.patron.length || g.patron.length > 80 || !whole(g.since, turn)))))

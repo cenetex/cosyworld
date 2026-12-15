@@ -13,7 +13,7 @@ const nameOf = (id) =>
   forest.things[id]?.name || packThings[id]?.name || id;
 const LAB_KEYS = new Set(["tributes", "mazes", "beasts"]);
 const TRIBUTE_KEYS = new Set(["vassalPlace", "overlord", "period", "lastTurn", "demanded"]);
-const MAZE_KEYS = new Set(["threadItem", "exitTo", "center"]);
+const MAZE_KEYS = new Set(["threadItem", "exitTo"]);
 const hasKeys = (obj, allowed) => isObj(obj) && Object.keys(obj).every((k) => allowed.has(k));
 const fallenLair = (s, lab, placeId) =>
   Object.entries(lab.beasts ?? {}).some(([bid, b]) => b.lair === placeId && Boolean(s.actors?.[bid]?.fate));
@@ -26,8 +26,8 @@ export function registerTribute(s, placeId, { vassalPlace, overlord, period = 1,
   });
 }
 
-export function registerMaze(s, placeId, { threadItem, exitTo, center } = {}) {
-  return ((ensureLab(s).mazes ??= {})[placeId] = { threadItem, exitTo, ...(center !== undefined ? { center } : {}) });
+export function registerMaze(s, placeId, { threadItem, exitTo } = {}) {
+  return ((ensureLab(s).mazes ??= {})[placeId] = { threadItem, exitTo });
 }
 
 export function registerBeast(s, actorId, lair) {
@@ -60,13 +60,14 @@ export function mazeBlocksExit(s, placeId, to, actor) {
   return !(actor && (lab.beasts?.[actor]?.lair === placeId || rootHolder(s, maze.threadItem) === actor));
 }
 
-export function beastTargetInLair(s, actorId) {
+export function beastTargetInLair(s, actorId, okTarget = null) {
   const lab = labOf(s), beast = lab?.beasts?.[actorId], self = s?.actors?.[actorId];
   if (!beast || !self || self.fate || self.place !== beast.lair) return null;
   const overlord = lab.tributes?.[beast.lair]?.overlord;
   return Object.keys(s.actors)
     .filter((id) => id !== actorId && !lab.beasts?.[id] && !id.startsWith("fate-") &&
-      s.actors[id] && !s.actors[id].fate && s.actors[id].place === beast.lair && entityActive(s, id))
+      s.actors[id] && !s.actors[id].fate && s.actors[id].place === beast.lair && entityActive(s, id) &&
+      (!okTarget || okTarget(id)))
     .sort((a, b) => Number(a === overlord) - Number(b === overlord) || a.localeCompare(b))[0] ?? null;
 }
 
@@ -153,8 +154,7 @@ export function validMythicLabyrinth(s) {
     validMap(lab.mazes, (p, m) =>
       hasPlace(p) && hasKeys(m, MAZE_KEYS) &&
       typeof m.threadItem === "string" && Object.hasOwn(s.items, m.threadItem) &&
-      typeof m.exitTo === "string" && hasPlace(m.exitTo) && m.exitTo !== p &&
-      (m.center === undefined || (typeof m.center === "string" && hasPlace(m.center)))) &&
+      typeof m.exitTo === "string" && hasPlace(m.exitTo) && m.exitTo !== p) &&
     validMap(lab.beasts, (id, b) =>
       Object.hasOwn(s.actors, id) && isObj(b) && Object.keys(b).length === 1 &&
       typeof b.lair === "string" && hasPlace(b.lair))

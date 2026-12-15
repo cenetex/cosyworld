@@ -165,11 +165,16 @@ export function plan(s, actor = currentActor(s), canExecute = null) {
 }
 function readPlan(s, actor, canExecute) {
   if (!s.actors[actor] || !entityActive(s, actor)) return { action: null };
-  const prey = !controlledByHuman(s, actor) ? beastTargetInLair(s, actor) : null;
-  if (prey) {
-    const verb = standoffFor(s, actor) ? "attack" : "threaten";
-    const strike = legalActions(s, actor).find((a) => a.kind === verb && a.target === prey);
-    if (strike && (!canExecute || canExecute(strike))) return { action: strike };
+  if (!controlledByHuman(s, actor)) {
+    const conflict = standoffFor(s, actor);
+    const verb = conflict ? "attack" : "threaten";
+    const acts = legalActions(s, actor);
+    const prey = beastTargetInLair(s, actor, (id) => {
+      if (conflict && !fightersOf(conflict).includes(id)) return false;
+      const a = acts.find((x) => x.kind === verb && x.target === id);
+      return Boolean(a && (!canExecute || canExecute(a)));
+    });
+    if (prey) return { action: acts.find((x) => x.kind === verb && x.target === prey) };
   }
   const arrival = transportArrival(s, actor);
   const landing =
@@ -178,11 +183,17 @@ function readPlan(s, actor, canExecute) {
       (a) => a.kind === "move" && a.target === arrival,
     );
   if (landing) return { action: landing };
-  if (isWithdrawn(s, actor) && !standoffFor(s, actor)) {
-    const acts = plannedActions(s, actor);
-    return { action: acts.find((a) => a.kind === "wait" && !a.sleep) || acts[0] || null };
+  if (!controlledByHuman(s, actor)) {
+    if (isWithdrawn(s, actor) && !standoffFor(s, actor)) {
+      const acts = plannedActions(s, actor).filter((a) => !canExecute || canExecute(a));
+      const idle = acts.find((a) => a.kind === "wait" && !a.sleep) || acts[0];
+      if (idle) return { action: idle };
+    }
+    if (vengeanceOf(s, actor) || ransomOf(s, actor)) {
+      const acts = plannedActions(s, actor).filter((a) => !canExecute || canExecute(a));
+      if (acts.length) return wantPlan(s, actor, acts);
+    }
   }
-  if (vengeanceOf(s, actor) || ransomOf(s, actor)) return wantPlan(s, actor, plannedActions(s, actor));
   if (actor === "moth" && !controlledByHuman(s, actor) && !standoffFor(s, actor)) {
     const errand = stationLampErrand(s);
     const step = errand && legalActions(s, actor).find(a => errand(a) && expects(s, a));

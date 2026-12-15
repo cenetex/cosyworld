@@ -24,6 +24,7 @@ import { factions, membersOf } from "../faction.mjs";
 import { shieldlessGuardId, unclaimedShields, wearsShield } from "../guard-shields.mjs";
 import { gateGuardIds, gateOpenBy, gatePost, kingTrusts } from "../gate-presence.mjs";
 import { openGateOnTalk } from "../resident-guard.mjs";
+import { isWithdrawn } from "./mythic-wrath.mjs";
 import {
   OFFSTAGE_STEPS,
   escortBlocksMove,
@@ -449,6 +450,7 @@ export function residentRound(s, acted, { addLog, meetCast, travel, wantAPI }) {
   let steps = 0;
   for (const id of ordered) {
     if (steps >= stepLimit) break;
+    if (isWithdrawn(s, id)) continue;
     const a = s.actors[id],
       here = a.place,
       home = homeOf(id, s),

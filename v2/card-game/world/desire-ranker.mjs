@@ -9,8 +9,6 @@ import { hostile } from "./factions.mjs";
 import { rootHolder } from "./items.mjs";
 import { kingOf, rivalries } from "./office-authority.mjs";
 import { FACTION_BRAIN_IDS, defaultDesireRankerSlot, registerDefaultDesireRanker } from "./social-schema.mjs";
-import { oathScoreBias } from "./mythic-oaths.mjs";
-import { odysseyScoreBias } from "./mythic-odyssey.mjs";
 
 export const DESIRE_RANKER_FORMAT = "cw-desire-ranker-v1", DESIRE_BUNDLE_FORMAT = "cw-desire-brains-v1", DESIRE_ENTITIES = ["avatar", "item", "place"], DESIRE_ROLES = FACTION_BRAIN_IDS;
 export const DESIRE_BRAIN_KEYS = DESIRE_ENTITIES.flatMap((e) => DESIRE_ROLES.map((r) => `${e}:${r}`));
@@ -185,9 +183,7 @@ export function rankDesire(s, entityKind, entityId, candidates, hook = getDesire
     feat[15] = tInfo.role === "crowned" ? 64 : 0;
     feat[16] = isActor ? (!personOf(t)?.anchored && !s.actors?.[t]?.fate ? 64 : 0) : th ? (!th.fixed && !th.locked && !th.sealed ? 64 : 0) : 0;
     feat[17] = mutual ? 64 : 0; feat[18] = friendly; feat[19] = 64;
-    const score = (scoreDesireFeatures(weights, feat) +
-      (entityKind === "avatar" && s.mythic?.oaths ? oathScoreBias(s, entityId, c.kind, t) : 0) +
-      (entityKind === "avatar" && s.mythic?.odyssey ? odysseyScoreBias(s, entityId, c.kind, t) : 0)) | 0;
+    const score = scoreDesireFeatures(weights, feat);
     const tie = fnv1a32(`${seed}:${turn}:${entityKind}:${entityId}:${c.kind}:${t}`);
     scored[i] = { c, score, tie };
   }

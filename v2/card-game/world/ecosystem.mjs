@@ -8,9 +8,9 @@ import { guardAuthority, shieldRecord } from "../guard-shields.mjs";
 import { arcanaLevel } from "./arcana-record.mjs";
 import { itemPlace, rootHolder } from "./items.mjs";
 import { DESIRE_ROLES, actorRoleKey, getDesireRanker, itemRoleKey, placeRoleKey, rankDesire } from "./desire-ranker.mjs";
-import { settleMythicOaths } from "./mythic-oaths.mjs";
+import { filterOathCandidates, settleMythicOaths } from "./mythic-oaths.mjs";
 import { settleMythicWrath } from "./mythic-wrath.mjs";
-import { settleMythicOdyssey } from "./mythic-odyssey.mjs";
+import { filterOdysseyCandidates, settleMythicOdyssey } from "./mythic-odyssey.mjs";
 import { settleMythicLabyrinth, threadDesireForItem, tributeDesireForPlace } from "./mythic-labyrinth.mjs";
 
 const DONE_LIMIT = 12;
@@ -578,7 +578,9 @@ export function pickWeightedWant(s, actor, pool, roll) {
   const poolTier = atTier.length ? atTier : parsed;
   const nonOwnGuard = poolTier.filter((c) =>
     !(c.kind === "person" && s.actors?.[c.target]?.guarding && guardAuthority(s, c.target) === actor));
-  const active = nonOwnGuard.length ? nonOwnGuard : poolTier;
+  const baseActive = nonOwnGuard.length ? nonOwnGuard : poolTier;
+  const oathActive = s.mythic?.oaths ? filterOathCandidates(s, actor, baseActive) : baseActive;
+  const active = s.mythic?.odyssey && oathActive === baseActive ? filterOdysseyCandidates(s, actor, baseActive) : oathActive;
   const hook = getDesireRanker();
   if (hook) { const chosen = rankDesire(s, "avatar", actor, active, hook, roll); if (chosen) return chosen.entry; }
 
