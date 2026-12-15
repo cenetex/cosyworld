@@ -307,18 +307,21 @@ function fallen(mesh) {
 export function restingPlace(g, step) {
   if (!step) return;
   const mesh = geometry();
-  scatter(mesh);
+  mesh.box([0, -.276, 0], [2.74, .541, 1.44], 0x8d6354);
+  mesh.box([0, -.44, 0], [2.89, .16, 1.52], 0xad8065);
+  mesh.box([0, -.104, 0], [2.83, .067, 1.52], 0xd6a457);
+  mesh.box([0, -.041, 0], [2.91, .079, 1.57], 0xe2be95);
   if (step === "buried") mound(mesh, 1);
   else {
     bier(mesh);
     if (step === "cloth") shroud(mesh, 1);
     else fallen(mesh);
   }
-  if (step !== "body") oil(mesh, [-1.14, .187, .39], 0, 0);
+  if (step !== "body") oil(mesh, [-.42, .187, .61], 0, 0);
   const data = mesh.vertices();
-  const point = i => [data[i], .668 + data[i + 1], data[i + 2] - 1.68];
+  const point = i => [data[i], 1.182 + data[i + 1], data[i + 2] - 1.81];
   for (let i = 0; i < data.length; i += 27) {
-    const light = .82 + .17 * Math.abs(data[i + 4]) + .08 * data[i + 3];
+    const light = 1.03 + .23 * Math.abs(data[i + 4]) + .08 * data[i + 3];
     g.triangle(point(i), point(i + 9), point(i + 18),
       [data[i + 6] * light, data[i + 7] * light, data[i + 8] * light]);
   }

@@ -232,9 +232,9 @@ try {
         else changed.items[missing].holder = "greek-courtyard";
         for (const saved of [changed, ready]) {
           await page.evaluate(({ key, saved }) => {
-            const newValue = JSON.stringify(saved);
+            const oldValue = localStorage.getItem(key), newValue = JSON.stringify(saved);
             localStorage.setItem(key, newValue);
-            window.dispatchEvent(new StorageEvent("storage", { key, newValue }));
+            window.dispatchEvent(new StorageEvent("storage", { key, oldValue, newValue }));
           }, { key, saved });
           await settle();
           if (saved === changed) {

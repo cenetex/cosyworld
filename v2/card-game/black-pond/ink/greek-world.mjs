@@ -460,6 +460,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
     }
   } else if (id === "greek-polynices-hollow") {
     restingPlace(g, burialStep(painting));
+    if (night) g.light(0, 1.65, -1.4, .86);
     for (const sign of [-1, 1]) {
       column(sign * 2.84, .65, -2.7, 1.36 + sign * .23, .31);
       vessel(sign * 1.79, .65, -1.83, .56);

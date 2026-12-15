@@ -27,6 +27,21 @@ const rooms = {
     };
   },
 };
+const hollow = {
+  ...rooms,
+  seat(slot) {
+    const side = slot % 2 ? 1 : -1;
+    return { x: side * (.9 + .79 * Math.floor(slot / 2)), z: 0 };
+  },
+  mark(id) {
+    return { ...rooms.mark(id), ...this.seat(id === "vale" ? 0 : 1) };
+  },
+  camera(shot, w, h, floor) {
+    const lens = rooms.camera(shot, w, h, floor);
+    lens[1] += .43;
+    return lens;
+  },
+};
 const chamber = {
   ...rooms,
   mark(id) {
@@ -47,6 +62,7 @@ const chamber = {
   },
 };
 const cells = new Map([...realmPlaces].map((id) => {
+  if (id === "greek-polynices-hollow") return [id, { id, region: hollow, leg: 0, u: 0 }];
   const number = voidNumber(id);
   const region = frontierLayout.numbers.has(number) && ![13, 19, 21].includes(number) ? chamber : rooms;
   return [id, { id, region, leg: 0, u: 0 }];
