@@ -347,7 +347,21 @@ export async function visibleSpot(card) {
       const hit = document.elementFromPoint(x, y);
       return hit === el || el.contains(hit);
     };
-    for (let frame = 0; frame < 3; frame++) {
+    let prev = null;
+    for (let settle = 0; settle < 12; settle++) {
+      const b = el.getBoundingClientRect();
+      if (
+        prev &&
+        Math.abs(b.left - prev.left) < 0.5 &&
+        Math.abs(b.top - prev.top) < 0.5 &&
+        Math.abs(b.width - prev.width) < 0.5 &&
+        Math.abs(b.height - prev.height) < 0.5
+      )
+        break;
+      prev = b;
+      await new Promise((done) => requestAnimationFrame(done));
+    }
+    for (let frame = 0; frame < 6; frame++) {
       const box = el.getBoundingClientRect();
       // A card in the fan shows its left part; later cards lie over its right.
       // Take the leftmost spot that stays the card's own a little to its right
