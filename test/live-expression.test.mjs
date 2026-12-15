@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
-import { expressionTrack } from "../v2/card-game/live-expression.mjs";
+import { blinkPulse, blinkTrack, expressionTrack } from "../v2/card-game/live-expression.mjs";
 import { shoreRig } from "../v2/card-game/shore-rig.mjs";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -22,6 +22,25 @@ it("articulates the speaker while listeners watch, blink and keep their lips clo
   expect(blinks.length).toBeGreaterThan(1);
   expect(blinks.length).toBeLessThan(20);
   expect(sample(0, null, "left")).toBeNull();
+});
+
+it("closes the lid fast, seals it, opens it slowly and sometimes blinks twice", () => {
+  expect(blinkPulse(0)).toBe(1);
+  expect(blinkPulse(-0.08)).toBe(0);
+  expect(blinkPulse(0.1)).toBeGreaterThan(0.1);
+  expect(blinkPulse(0.18)).toBe(0);
+  const peaks = (phase) => {
+    let count = 0, last = 0;
+    for (let i = 0; i < 60000; i++) {
+      const v = blinkTrack(i / 1000, 3.5, phase);
+      if (v > 0.9 && last <= 0.9) count++;
+      last = v;
+    }
+    return count;
+  };
+  expect(peaks(0.3)).toBe(peaks(0.3));
+  expect(peaks(0.3)).toBeGreaterThan(17);
+  expect(blinkTrack(12.34, 3.5, 0.3)).toBe(blinkTrack(12.34, 3.5, 0.3));
 });
 
 it("reuses one buffer per actor and reproduces each expression after a seek", () => {

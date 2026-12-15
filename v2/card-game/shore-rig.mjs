@@ -285,7 +285,10 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     }
   }
 
+  const blink = [0, 0];
   function morph(weights, camera) {
+    blink[0] = weights.length >= 9 ? weights[7] : 0;
+    blink[1] = weights.length >= 9 ? weights[8] : 0;
     const view = camera && portrait.POSITION && portraitView(skin, camera.turn, camera.ray);
     const grip = weights.length - 1;
     const sameHand = lastWeights && lastWeights[grip] === weights[grip];
@@ -529,6 +532,6 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     m[13] -= rig.ground;
     return m;
   }
-  const rig = { skin, clips, pose, draw, soles, dispose, bone, ground: 0, stride: gait?.stride };
+  const rig = { skin, clips, pose, draw, soles, dispose, bone, blink, ground: 0, stride: gait?.stride };
   return rig;
 }

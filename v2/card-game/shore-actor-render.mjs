@@ -583,7 +583,7 @@ export async function createPortrait(gl, id, bytes) {
       const h = gl.drawingBufferHeight;
       const size = route ? h * route.projection[1] * rayZ : scale * h;
       const headPixels = (canvasHeight(gl.canvas) || h) * (size / h) * height * 0.15;
-      const style = { weight: 1.15, glow: palette.glow, perspective: !!route, here: true, harbor, headPixels };
+      const style = { weight: 1.15, glow: palette.glow, perspective: !!route, here: true, harbor, headPixels, blink: model.blink };
       prepare(false);
       ink.capture(u.part);
       ink.draw(style, size, h);

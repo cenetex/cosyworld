@@ -179,7 +179,7 @@ function draw(device, actor, ctx, w, h, s, hits) {
     study ? 3 : s.pencil ? 2 : tracing ? 1 : 0,
     s.weight * (0.94 + 0.28 * Math.abs(sa)),
   );
-  if (tracing) actor.ink.draw(s, scale, h);
+  if (tracing) actor.ink.draw({ ...s, blink: model.blink }, scale, h);
   if (wide) {
     hits.splice(
       hits.findIndex((hit) => hit.action === "face"),

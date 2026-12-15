@@ -6,6 +6,7 @@ import { pond } from "./cast.mjs";
 import { castBody, bust } from "./model.mjs";
 import { lamp, pool } from "./lamp.mjs";
 import { pose } from "./pose.mjs";
+import { blinkPulse } from "../../live-expression.mjs";
 
 const actors = new Map(pond.map((actor) => [actor.id, actor]));
 const cues = {
@@ -56,7 +57,7 @@ export function actorCue({
     weight: clamp(weight, 0.5, 2),
     zoom: clamp(zoom, 1, 1.2),
     glow: light === "night" ? 0.35 : light === "dawn" ? 0.95 : 0.75,
-    blink: clamp(blink ?? 1 - Math.abs(age - 1.25) / 0.096),
+    blink: clamp(blink ?? blinkPulse(age - 1.25)),
     emotion,
     smile,
     accent,
@@ -198,7 +199,7 @@ function trace(device, active, ctx, width, h, s) {
   ink.capture(u.part);
   const study = s.finish === "paths";
   const layer = brush.finish(study ? 3 : 1, s.weight);
-  ink.draw(s, scale, h);
+  ink.draw({ ...s, blink: rig.blink }, scale, h);
   if (wide && !study)
     pool(ctx, 0, y * h, scale * 0.57, scale * 0.05, "#130f26", 0.76);
   const lx = (x - 0.5) * w + light[0] * scale;
