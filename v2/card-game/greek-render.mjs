@@ -223,7 +223,7 @@ function createCast(stage, reduced) {
         const footprint = [center, 1 - floor, (0.15 * height) / width, 0.045];
         brush.finish(1, s.weight, footprint);
         ink.draw(
-          { ...s, here: s.lamp, glow: s.palette.glow },
+          { ...s, here: s.lamp, glow: s.palette.glow, blink: model.blink },
           scale * height,
           height,
         );

@@ -30,6 +30,19 @@ it("keeps recognisable eyes, lips, grip and lamp in a distant silhouette", () =>
   expect(level("cloth", "keeper-numeral-1536")).toEqual([-3, 3]);
 });
 
+it("tags each eye so the lids can hide its ink", () => {
+  const tag = (id) => {
+    const { data } = ribbons([{ kind: "face", id, points: [0, 1], width: 2, color: "#ffffff" }]);
+    expect(data.length % 11).toBe(0);
+    return [data[3], data[6]];
+  };
+  expect(tag("face.R.pupil")).toEqual([-1, -4]);
+  expect(tag("face.L.iris")).toEqual([-2, -5]);
+  expect(tag("face.R.water")).toEqual([-3, -6]);
+  expect(tag("face.L.water")).toEqual([-3, -7]);
+  expect(tag("face.L.brow")).toEqual([-1, 0]);
+});
+
 it("matches every stroke to the rendered skin through blinks, grip and skirt folds", async () => {
   const load = greekModels(path =>
     new Response(readFileSync(new URL("../v2/card-game/" + path, import.meta.url))));

@@ -134,7 +134,10 @@ export function valeModel(gl, buffer, inspect) {
     region("NORMAL", 0, grip),
   ];
   let previousWeights, previousView;
+  const blink = [0, 0];
   function morph(weights, view) {
+    blink[0] = weights[7] ?? 0;
+    blink[1] = weights[8] ?? 0;
     const sameFace =
       previousWeights &&
       previousView?.yaw === view?.yaw &&
@@ -286,6 +289,7 @@ export function valeModel(gl, buffer, inspect) {
   gl.bindVertexArray(null);
   return {
     skin,
+    blink,
     secondary: secondaryMotion(doc, skin),
     hasHem: hasHem(face.attributes._FIBER),
     surface: face.attributes._FIBER !== undefined,

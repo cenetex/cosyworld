@@ -1,5 +1,6 @@
 import { cloth } from "./cloth.mjs";
 import { valeModel } from "./vale.mjs";
+import { blinkTrack } from "../live-expression.mjs";
 
 export const order = [1, 0, 2, 3];
 
@@ -51,7 +52,10 @@ export function player(gl, actor, buffer, inspect) {
       t = action.time - (name === "Pick Up" ? down : 0);
     }
     const phase = time + seed,
-      blink = (phase % 4.41) - 1.76;
+      blink = blinkTrack(time, 4.41, seed),
+      fix = Math.floor(phase / 1.6),
+      settle = Math.min(1, (phase - fix * 1.6) / 0.09),
+      look = Math.sin(fix - 1) + (Math.sin(fix) - Math.sin(fix - 1)) * settle * settle * (3 - 2 * settle);
     const beat = holds && perform ? Math.floor(phase * 12) / 12 : phase;
     const controls = {
       anime,
@@ -60,10 +64,10 @@ export function player(gl, actor, buffer, inspect) {
       portraitWeights: reaction?.weights,
       accent: expression === "smirk" ? 1 : 0,
       wink: expression === "wink" ? 1 : 0,
-      blink: moving ? Math.max(0, 1 - Math.abs(blink) * 10) : 0,
+      blink: moving ? blink : 0,
       smile: expression === "smile" ? 1 : perform ? 0.686 : 0,
       gesture: moving ? 0.34 * Math.sin(beat * 1.7) : 0,
-      eye: moving ? 0.42 * Math.sin(Math.floor(phase / 1.6)) : 0,
+      eye: moving ? 0.42 * look : 0,
       handsFree,
       gaze: reaction?.gaze ?? (moving ? 0.45 * Math.sin(0.63 * phase) : 0),
       perform:

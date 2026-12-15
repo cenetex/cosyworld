@@ -32,11 +32,13 @@ uniform vec2 viewport;
 uniform float pressure;
 uniform vec2 detail;
 uniform bool harbor;
+uniform vec2 blink;
 layout(location=0) in vec3 anchors;
 layout(location=1) in vec4 tip;
 layout(location=2) in vec4 ink;
 out vec4 pigment;
 out vec3 stroke;
+flat out float eye;
 vec4 point(float id){
   int i=int(id);
   return texelFetch(poses,ivec2(i%256,i/256),0);
@@ -49,12 +51,19 @@ void main(){
     gl_Position=vec4(2.,2.,2.,1.);
     return;
   }
+  eye=tip.w<-3.5 && tip.w>-5.5 ? 1. : 0.;
+  float shut=tip.w<-3.5 ? (mod(floor(-tip.w+.5),2.)<.5 ? blink.x : blink.y) : 0.;
+  float lidFade=tip.w<-5.5 ? 1.-smoothstep(.65,.96,shut) : eye>.5 ? 1.-smoothstep(.52,.9,shut) : 1.;
+  if(lidFade<=.001){
+    gl_Position=vec4(2.,2.,2.,1.);
+    return;
+  }
   vec4 a=point(anchors.x), b=point(anchors.y), c=point(anchors.z);
   vec2 left=direction((b.xy-a.xy)*viewport);
   vec2 right=direction((c.xy-b.xy)*viewport);
   vec2 tangent=direction(left+right);
   bool hair=tip.w>=${hairKnot - 1}.;
-  float knot=hair?tip.w-${hairKnot}.:tip.w;
+  float knot=tip.w<-2. ? 0. : hair ? tip.w-${hairKnot}. : tip.w;
   pigment=ink;
   float radius=.5*tip.y*pressure;
   if(harbor && knot!=0.){
@@ -77,7 +86,7 @@ void main(){
       pigment.a=min(1.,ink.a*1.15);
     }
   }
-  pigment.a*=coverage;
+  pigment.a*=coverage*lidFade;
   float edge=radius+1.;
   vec2 normal=vec2(-tangent.y,tangent.x);
   vec2 offset=normal*(side*edge)/max(.72,max(dot(tangent,left),dot(tangent,right)));
@@ -95,6 +104,7 @@ uniform bool pencil;
 uniform float glow;
 in vec4 pigment;
 in vec3 stroke;
+flat in float eye;
 out vec4 pixel;
 void main(){
   float depth=texelFetch(zmap,ivec2(gl_FragCoord.xy),0).r;
@@ -102,9 +112,14 @@ void main(){
   float slope=min(.001,fwidth(gl_FragCoord.z));
   if(perspective) {
     if(texelFetch(scenePaint,ivec2(gl_FragCoord.xy),0).a<.6) discard;
-    delta*=.1/max(.00001,1.-depth);
+    float z=.1/max(.00001,1.-gl_FragCoord.z);
+    float s=.1/max(.00001,1.-depth);
+    delta=(z-s)*.36;
+    slope=min(.001,fwidth(z)*.36);
   }
-  float cover=1.-smoothstep(.00020+slope,.00059+slope,delta);
+  float bias=eye>.5 ? .00012+min(.00025,slope*.35) : .00020+slope;
+  float span=eye>.5 ? .00034+min(.00025,slope*.35) : .00059+slope;
+  float cover=1.-smoothstep(bias,span,delta);
   if(depth>=1. || cover<=0.)discard;
   float r=stroke.y;
   float d=abs(stroke.x);
@@ -136,6 +151,8 @@ export function ribbons(paths) {
     let grain = 0;
     for (const c of id) grain = (grain * 31 + c.charCodeAt(0)) % 4093;
     const level = strokeLevel(id, kind, points, grain);
+    const eye = kind === "face" && /^face\.([RL])\.(pupil|iris|glint|water)$/.exec(id);
+    const eyeCode = eye ? -(eye[2] === "water" ? 6 : 4) - (eye[1] === "L") : 0;
     const at = (i) =>
       pressure?.[i] ??
       0.08 +
@@ -159,7 +176,7 @@ export function ribbons(paths) {
             side * level,
             width * taper,
             grain + (i + shift) * 17,
-            kind === "hair" ? knot + hairKnot : knot,
+            kind === "hair" ? knot + hairKnot : eyeCode || knot,
             (rgb >> 16) / 255,
             ((rgb >> 8) & 255) / 255,
             (rgb & 255) / 255,
@@ -200,7 +217,8 @@ export function pen(gl) {
     detail = loc("detail"),
     study = loc("study"),
     pencil = loc("pencil"),
-    glow = loc("glow");
+    glow = loc("glow"),
+    blink = loc("blink");
   const feedback = gl.createBuffer(),
     texture = gl.createTexture();
   gl.activeTexture(gl.TEXTURE7);
@@ -310,6 +328,7 @@ export function pen(gl) {
         gl.uniform1i(harbor, !!s.harbor);
         gl.uniform1i(pencil, s.pencil);
         gl.uniform1f(glow, s.glow);
+        gl.uniform2f(blink, s.blink?.[0] ?? 0, s.blink?.[1] ?? 0);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         gl.bindVertexArray(vao);
