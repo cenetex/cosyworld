@@ -1,8 +1,13 @@
 import { watershed } from "../v2/card-game/landscape/watershed.mjs";
-import { scenes, shorePlace } from "../v2/card-game/shore-scenes.mjs";
+import { scenes, shorePlace, sceneLink, valleyJourney } from "../v2/card-game/shore-scenes.mjs";
+import { crossing, realmSite, travelEvent } from "../v2/card-game/realm-scenes.mjs";
+import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
+import { backdrop } from "../v2/card-game/scene.mjs";
 import { buildTerrain } from "../v2/card-game/shore-terrain.mjs";
 import {
   advance,
+  walkMs,
+  travelMs,
   placement,
   progress,
   trailRoutes,
@@ -15,6 +20,7 @@ import { expect, it } from "vitest";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import {
   grade,
+  spans,
   trailDistance,
   valleyPaths,
   valleySites,
@@ -52,17 +58,101 @@ it("keeps the two pack maps connected only along existing trails", () => {
   }
 });
 
+it("climbs through the foothills with level bridge landings and gentle woodland rises", () => {
+  expect(grade(-25) - grade(11)).toBeGreaterThan(4);
+  expect(grade(-14)).toBeGreaterThan(grade(11) + 1.5);
+  expect(grade(18) - grade(24)).toBeGreaterThan(0.6);
+  for (const { z, north } of spans) {
+    if (north) continue;
+    expect(grade(z - 1)).toBe(grade(z + 1));
+  }
+  for (const { points } of valleyPaths)
+    for (const [i, [x, y, z]] of points.entries()) {
+      if (!i) continue;
+      const [a, h, b] = points[i - 1];
+      expect(Math.abs(y - h)).toBeLessThanOrEqual(0.38 * Math.hypot(x - a, z - b));
+    }
+});
+
 const id = "wilderness-mossy-crossroads";
 const valley = scenes.get(id).region;
 
-it("reserves journey and rescue scenes for the illustrated stage", () => {
+it("uses the valley for visible expedition and rescue rooms and respects covered scenes", () => {
   const input = { id, traveler: "vale", painting: valley.sites[id][0] };
   const world = { actors: { vale: { place: id } }, wilderness: {} };
-  expect(shorePlace({ ...input, world })).toBe(true);
-  world.wilderness.active = { vale: { depth: 1, stops: [{ room: id }] } };
-  expect(shorePlace({ ...input, world })).toBe(false);
-  world.wilderness = { rescuing: { vale: { room: id } } };
-  expect(shorePlace({ ...input, world })).toBe(false);
+  for (const state of [
+    { active: { vale: { depth: 1, stops: [{ room: id }] } } },
+    { rescuing: { vale: { room: id } } },
+  ]) {
+    world.wilderness = state;
+    expect(shorePlace({ ...input, world })).toBe(true);
+    expect(realmSite({ ...input, world }).region).toBe(valley);
+    expect(realmSite({ ...input, world, blocked: true })).toBeNull();
+    expect(valley.describe({ id, world }, () => true).seen).toEqual([id]);
+  }
+});
+
+it("follows the committed Earth Door destination even when the card points elsewhere", () => {
+  const before = createWorld({ seed: 1 });
+  const from = "forest-trail";
+  const orb = "wilderness-earth-orb";
+  before.actors.vale.place = from;
+  before.usedUp = before.usedUp.filter(item => item !== orb);
+  before.items[orb].holder = from;
+  const action = legalActions(before, "vale").find(a => a.kind === "expedition" && a.phase === "enter");
+  const { state: world, ok } = play(before, action, before.revision);
+  expect(ok).toBe(true);
+  const to = world.actors.vale.place;
+  const event = travelEvent(world, "vale", from, to);
+  expect(event.targetId).not.toBe(to);
+  expect(travelEvent(world, "vale", from, event.targetId)).toBeUndefined();
+  expect(travelEvent({ ...world, turn: world.turn + 1 }, "vale", from, to)).toBeUndefined();
+  expect(travelEvent({ ...world, log: [{ ...event, accepted: false }] }, "vale", from, to)).toBeUndefined();
+  const previous = { id: from, site: scenes.get(from), actors: [] };
+  const target = realmSite({ id: to, world, traveler: "vale", painting: backdrop(to, world) });
+  const saved = JSON.stringify(world);
+  expect(crossing(previous, target, event, true)).toBe(false);
+  const trip = crossing(previous, target, event, false);
+  expect(trip.route).toBeUndefined();
+  expect(trip.trail.id).toBe(valley.id);
+  const next = world.wilderness.active.vale.stops[1].room;
+  const arrived = { id: to, site: target, region: trip.trail, actors: [] };
+  const second = crossing(arrived, scenes.get(next), { verb: "expedition" }, false);
+  expect(second).toMatchObject(sceneLink(to, next));
+  expect(second.route).toBeUndefined();
+  expect(JSON.stringify(world)).toBe(saved);
+  expect(crossing(previous, scenes.get("greek-well"), event, false)).toBe(false);
+});
+
+it("walks only connected valley trails in either direction, with matching rest cameras", () => {
+  const sites = valleySites.map(s => s.id).filter(key => key !== "forest-cottage");
+  const dist = sites.map(a => sites.map(b => {
+    const edge = sceneLink(a, b);
+    return a === b ? 0 : edge ? valley.mark("vale", edge.leg, 0).length : Infinity;
+  }));
+  for (const k of sites.keys())
+    for (const i of sites.keys())
+      for (const j of sites.keys()) dist[i][j] = Math.min(dist[i][j], dist[i][k] + dist[k][j]);
+  for (const [i, a] of sites.entries()) for (const [j, b] of sites.entries()) {
+    if (i >= j) continue;
+    const trip = valleyJourney(a, b), back = valleyJourney(b, a);
+    const route = trip.trail ?? valley;
+    expect(trip.reverse).toBe(!back.reverse);
+    expect(route.mark("vale", trip.leg, 0).length).toBeCloseTo(dist[i][j], 5);
+    expect(walkMs(route, trip.leg)).toBeLessThanOrEqual(travelMs);
+    for (const [at, u] of [[a, +trip.reverse], [b, +!trip.reverse]]) {
+      const camera = route.camera({ leg: trip.leg, u }, 390, 844, shoreFloor(844));
+      const rest = valley.camera(scenes.get(at), 390, 844, shoreFloor(844));
+      camera.forEach((v, k) => expect(v).toBeCloseTo(rest[k], 5));
+    }
+    for (let n = 0; n <= 20; n++) {
+      const p = route.mark("vale", trip.leg, n / 20);
+      expect(trailDistance(p.x, p.z)).toBeCloseTo(0, 6);
+      expect(p.y).toBeCloseTo(grade(p.z), 6);
+    }
+  }
+  expect(sceneLink("forest-trail", "wilderness-frostpine-ridge")).toBeNull();
+  expect(valley.paths).toHaveLength(valleyPaths.length);
 });
 
 it("keeps two streams continuous and hamlets dry between seeds", () => {

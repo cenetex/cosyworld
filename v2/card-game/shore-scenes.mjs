@@ -1,5 +1,5 @@
-import { valleySites, valleyPaths } from "./landscape/valley.mjs";
-import { currentActor, exits, expeditionLocksExits } from "./rules.mjs";
+import { grade, valleySites, valleyPaths } from "./landscape/valley.mjs";
+import { currentActor, exits } from "./rules.mjs";
 import { quayHeight } from "./landscape/surfaces.mjs";
 import { frameCamera, groupClose, mark, projectFoot, shoreCamera, trailRoutes } from "./shore-route.mjs";
 import { paths as inland, sites, roadHeight } from "./shore-escort.mjs";
@@ -198,11 +198,11 @@ const coast = {
       materials: { skyline: greek(open, night) },
       lights: night
         ? [
-            [8.3, 2.58, -5.74, 0.9],
+            [20.8, 2.58, -5.74, 0.9],
             [-9.58, 2, -2.9, 0.55],
             [-10.12, 3.82, -15.42, 0.94],
-            [-31, 4, -14, 0.9], [-22, 3.8, -13, 0.85],
-            [1, 3.9, -13, 0.82], [32, 4.4, -16, 0.92], [49, 4.7, -15, 1],
+            ...sites.filter(site => ["greek-sanctuary", "greek-palace", "greek-gate", "greek-seven-gates", "greek-oedipus-court"].includes(site.id))
+              .map(({ x, y, z }) => [x + 1, y + 2.22, z - 2.36, .94]),
           ]
         : [],
       seed: world.run?.seed ?? 143,
@@ -224,8 +224,6 @@ const valley = {
   paths: valleyPaths,
   ...trailRoutes(valleyPaths),
   load: async () => (await import("./shore-valley.mjs")).buildValley,
-  available: ({ world, id, traveler }) =>
-    !world || !expeditionLocksExits(world, id, traveler),
   describe({ id, world, night }, covered) {
     const seen = valleySites
       .map((s) => s.id)
@@ -241,8 +239,8 @@ const valley = {
       lights: [
         ["wilderness-mossy-crossroads", -1.79, 2.17, 8.94],
         ["wilderness-whispering-glade", -1.8, 2.1, -0.39],
-        ["wilderness-cairn-pass", 18.53, 2.41, -15.8],
-        ["wilderness-frostpine-ridge", 13.8, 2.59, -26.7],
+        ["wilderness-cairn-pass", 18.53, grade(-15.8) + 1.81, -15.8],
+        ["wilderness-frostpine-ridge", 13.8, grade(-26.7) + 1.72, -26.7],
         ["forest-cottage", -19.14, 2.18, 22.49],
       ]
         .filter(([key]) => seen.includes(key))
@@ -257,7 +255,6 @@ export function shorePlace(input) {
   return Boolean(
     site &&
       !blocked &&
-      (site.region.available?.(input) ?? true) &&
       site.art.includes(painting) &&
       (!overlay || site.region.overlays?.[id]?.includes(overlay)),
   );
@@ -271,4 +268,39 @@ export function sceneLink(from, to) {
   );
   if (leg < 0) return null;
   return { leg, reverse: a.region.paths[leg].to === from };
+}
+
+export function valleyJourney(from, to) {
+  if (scenes.get(from)?.region !== valley || scenes.get(to)?.region !== valley || from === to) return null;
+  const direct = sceneLink(from, to);
+  if (direct) return direct;
+  const [start, end] = [from, to].sort();
+  const pending = new Map([[start, { length: 0, points: [] }]]);
+  const settled = new Set();
+  while (pending.size) {
+    const [id, leg] = [...pending].reduce((a, b) => a[1].length <= b[1].length ? a : b);
+    if (id === end) {
+      const journey = { from: start, to: end, points: leg.points, eye: valley.paths[0].eye, follow: true };
+      const paths = [...valley.paths, journey];
+      return {
+        leg: paths.length - 1,
+        reverse: start !== from,
+        trail: { ...valley, paths, ...trailRoutes(paths) },
+      };
+    }
+    pending.delete(id);
+    settled.add(id);
+    for (const [index, edge] of valley.paths.entries()) {
+      const reverse = edge.to === id;
+      if (!reverse && edge.from !== id) continue;
+      const next = reverse ? edge.from : edge.to;
+      if (settled.has(next)) continue;
+      const length = leg.length + valley.mark("vale", index, 0).length;
+      if (pending.has(next) && pending.get(next).length <= length) continue;
+      const segment = reverse ? [...edge.points].reverse() : edge.points;
+      const points = [...leg.points, ...segment.slice(leg.points.length ? 1 : 0)];
+      pending.set(next, { length, points });
+    }
+  }
+  return null;
 }

@@ -65,7 +65,19 @@ it("only builds stair treads for rooms on distinct floors", () => {
   expect(stairs.sort()).toEqual(["garret", "spiral", "stair"]);
 });
 
-it.each(routes)("keeps the walk between $from and $to visible and supported", async ({ from, to }) => {
+const junctions = [
+  { from: "greek-cithaeron-shrine", to: "greek-road-cithaeron-eleusis" },
+  { from: "greek-battlefield", to: "greek-polynices-hollow" },
+  { from: "solar-cloud-landing", to: "wilderness-cairn-pass" },
+  { from: "greek-piraeus", to: "pond" },
+  { from: "behind-station", to: "ruby-high-courtyard" },
+  { from: "station", to: "pavilion" },
+  { from: "clearing", to: "theatre" },
+  { from: "hoppycat-halfway-tea-garden", to: "hoppycat-prism-foundry" },
+  ...["greek-road-sacred-way", "greek-ion-court", "greek-oeta"].map(to => ({ from: "greek-delphi", to })),
+  ...["greek-north-gate", "greek-civic-avenue"].map(to => ({ from: "greek-city-road-fork", to })),
+];
+it.each([...routes, ...junctions])("keeps the walk between $from and $to visible and supported", async ({ from, to }) => {
   for (const [a, b] of [[site(from), site(to)], [site(to), site(from)]]) {
     const route = joinSites(a, b);
     const hit = collisionProbe(await prepareRealm(b, style(b), { route, source: style(a) }));

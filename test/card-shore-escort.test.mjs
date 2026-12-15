@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { ismeneOpening } from "../v2/shore/ismene.mjs";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
-import { conversationTarget } from "../v2/card-game/shore-escort.mjs";
+import { conversationTarget, sites, paths, roadDepth, roadHeight } from "../v2/card-game/shore-escort.mjs";
 import { advanceCompany, companyCast, meeting } from "../v2/card-game/shore-company.mjs";
 import { cardActions } from "../v2/card-game/cards.mjs";
 import { visibleGift, visibleTrade } from "../v2/card-game/stage-gestures.mjs";
@@ -383,4 +383,35 @@ it("releases the former lead's slot on a player change in Thebes", () => {
   expect(next[1].slot).toBe(0);
   expect(new Set(next.map(actor => actor.slot)).size).toBe(3);
   expect(next[2].slot).toBe(state.actors[2].slot);
+});
+
+it("walks down through the market and up the mountain on one curved road", () => {
+  const [sanctuary, palace, market, courtyard, gate, plain, road, shrine] = sites;
+  expect([sanctuary, palace, market, courtyard].map(s => s.y)).toEqual(
+    [sanctuary, palace, market, courtyard].map(s => s.y).sort((a,b) => b-a),
+  );
+  expect(palace.y - market.y).toBeGreaterThan(1.5);
+  expect(gate.y - plain.y).toBeGreaterThan(.75);
+  expect(road.y - plain.y).toBeGreaterThan(1.5);
+  expect(shrine.y - plain.y).toBeGreaterThan(4);
+  expect(plain.z - shrine.z).toBeGreaterThan(7);
+  const spans = new Set();
+  for (const { points } of paths) {
+    spans.add(points.at(-1)[0] - points[0][0]);
+    for (const [i,[x,y,z]] of points.entries()) {
+      expect(roadHeight(x)).toBeCloseTo(y, 8);
+      expect(roadDepth(x)).toBeCloseTo(z, 8);
+      if (!i) continue;
+      const [u,h] = points[i-1];
+      expect(x).toBeGreaterThan(u);
+      expect(Math.abs(y-h)/(x-u)).toBeLessThan(.5);
+    }
+  }
+  expect(spans.size).toBeGreaterThan(3);
+  const { region } = scenes.get(plain.id);
+  const input = { id: plain.id, world: {} };
+  expect(region.describe(input, () => false).lights).toEqual([]);
+  const lamps = region.describe({ ...input, night: true }, () => false).lights;
+  for (const s of [sanctuary, palace, gate, sites[8], sites.at(-1)])
+    expect(lamps.some(([x,y,z]) => Math.hypot(x-s.x,z-s.z) < 3 && y > s.y+1)).toBe(true);
 });

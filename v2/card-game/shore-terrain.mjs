@@ -199,3 +199,30 @@ export function buildTerrain(build, state = {}) {
     return { material, vertices };
   });
 }
+
+export function landscapeCache(limit = 24 * 1024 * 1024) {
+  const recent = new Map();
+  let used = 0;
+  return (id, style, generate) => {
+    const key = id + JSON.stringify(style);
+    const found = recent.get(key);
+    if (found) {
+      recent.delete(key);
+      recent.set(key, found);
+      return found.parts;
+    }
+    const parts = generate();
+    let size = 0;
+    for (const { vertices, strokes, lights } of parts)
+      size += vertices.buffer.byteLength + (strokes?.buffer.byteLength ?? 0) + (lights?.buffer.byteLength ?? 0);
+    if (!size || size > limit) return parts;
+    while (recent.size && (recent.size >= 6 || used + size > limit)) {
+      const oldest = recent.keys().next().value;
+      used -= recent.get(oldest).size;
+      recent.delete(oldest);
+    }
+    recent.set(key, { parts, size });
+    used += size;
+    return parts;
+  };
+}

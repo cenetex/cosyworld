@@ -30,6 +30,7 @@ export function createCombatTravel({
   sightKind = () => null,
   sightText = (text) => text,
   sightKey = () => "",
+  canWalkExpedition = () => false,
   cardFace,
   departHand,
   dropFigure,
@@ -232,7 +233,7 @@ export function createCombatTravel({
   async function travel(place, arrive, landed, lost = false) {
     count("travel");
     travelVeil.toggleAttribute("data-shore-walk", !lost && !sightKey() &&
-      stage.dataset.shoreTarget === place);
+      (stage.dataset.shoreTarget === place || (!reducedMotion.matches && canWalkExpedition(stage.dataset.shore, place))));
     travelVeil.classList.toggle("waking", lost);
     travelName.textContent = sightKey() ? "Unknown path" : nameOf(place);
     if (reducedMotion.matches) {

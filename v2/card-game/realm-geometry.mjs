@@ -1,4 +1,6 @@
 import { buildAttica } from "./landscape/attica.mjs";
+import { homeWorld } from "./black-pond/ink/home-world.mjs";
+import { roomsWorld } from "./black-pond/ink/rooms-world.mjs";
 import { atticWater } from "./landscape/looking-glass.mjs";
 import { stairway } from "./landscape/stairway.mjs";
 import { buildTerrain } from "./shore-terrain.mjs";
@@ -47,7 +49,8 @@ function ends(site, style, walk) {
     const reach = r.link?.halfSpan ?? 1.14;
     from.edge = mid - r.sign * reach;
     to.edge = mid + r.sign * reach;
-    if (r.link) from.passage = to.passage = true;
+    if (r.link && r.kind !== "path") from.passage = to.passage = true;
+    if (r.kind === "path") from.approach = to.approach = true;
     from.side = r.sign;
     to.side = -r.sign;
   }
@@ -90,6 +93,7 @@ function ends(site, style, walk) {
 function translate(data, stride, cell) {
   const { offset, side, edge } = cell;
   const p = cell.preview ? null : location(cell.site);
+  const approach = cell.approach && stride !== 4;
   const step = stride === 11 ? 3 : stride;
   // Terrain sends quads to the Wasm indexer. Ink uses triangles, strokes and lights.
   const size = stride === 9 ? 54 : stride === 7 ? 21 : stride;
@@ -98,10 +102,15 @@ function translate(data, stride, cell) {
   for (let i = 0; i < data.length; i += size) {
     let outside = !!side || cell.back != null,
       front = !!side && !!p && !cell.passage,
-      high = false;
+      high = false, obstruction = false, low = false;
     for (let k = 0; k < points; k++) {
       const j = i + k * step;
       front &&= (data[j] - p.x) * side > 3.35 && data[j + 2] > p.z - 1.02;
+      if (approach && (data[j] - p.x) * side > .58 && data[j + 2] > p.z - .55 &&
+          data[j + 2] < p.z + 4.8) {
+        obstruction ||= data[j + 1] > p.y + .1;
+        low ||= data[j + 1] < p.y + 2.8;
+      }
       high ||= front && data[j + 1] > p.y + 0.12;
       if ((cell.passage || cell.facade) && cell.site.region.streamed) {
         const back = cell.site.id === "ruby-high-courtyard" ? -6.97 : cell.site.id === "ruby-high-greenhouse" ? -4.56 : -3.39;
@@ -119,23 +128,39 @@ function translate(data, stride, cell) {
       else if (side && (data[j] - edge) * side > 0) data[j] = edge;
       else outside = false;
     }
-    if (outside || (front && high)) continue;
+    if (outside || (obstruction && low) || (front && high)) continue;
     if (i !== end) data.copyWithin(end, i, i + size);
     end += size;
   }
   return data.subarray(0, end);
 }
-function footpath({ box, cylinder, rock }, x, y, z, sites) {
+function footpath({ box, cylinder, rock, quad }, x, y, z, sites, link) {
   const greek = sites.some((s) => s.site.id.startsWith("greek-"));
   const flagstone = greek ? [theban.paving.color, "#ccb08c", "#dcc09e"] : ["#85705d", "#997963", "#aa906a"];
-  box(greek ? "#956a50" : "#574e3d", [x, y - 0.16, z - 1.62], [4.6, 0.29, 11.1]);
-  for (let row = -5; row <= 4; row++)
-    for (let n = -2; n <= 2; n++) {
-      const k = (row + 8 + n * 2 + 3) % 3;
-      box(flagstone[k], [x + n * 0.78 + (row % 2) * 0.22, y - 0.032, z + row * 0.49], [0.772, 0.064, 0.48]);
+  for (const { site, edge, offset } of sites) {
+    const p = location(site), start = p.x + offset[0];
+    const span = Math.abs(start - edge);
+    const deck = site.region.id === "reflected-shore" ? theban.oak : greek ? theban.paving : "#8a7456";
+    if (!site.region.streamed && site.region.id !== "reflected-shore") {
+      const ground = site.region.id === "theban-coast" ? theban.masonry : theban.meadow;
+      box(ground, [(edge + start) / 2, p.y + offset[1] - .33, p.z + offset[2]], [span, .48, 8]);
     }
+    box(deck, [(edge + start) / 2, p.y + offset[1] - .113, p.z + offset[2]], [span, .22, 2.18]);
+  }
+  const cuts = link?.ends ?? Array.from({ length: 9 }, (_, i) => [x + (i - 4) * .36, y, z]);
+  const edge = ([u, v, w], depth, lift = 0) => [u, v + lift, w + depth];
+  for (let i = 1; i < cuts.length; i++) {
+    const a = cuts[i - 1], b = cuts[i];
+    const soil = greek ? "#956a50" : "#574e3d";
+    quad(soil, [edge(a, -7, -.02), edge(b, -7, -.02), edge(b, 4, -.02), edge(a, 4, -.02)]);
+    quad(soil, [edge(a, 4), edge(b, 4), edge(b, 4, -3), edge(a, 4, -3)]);
+    for (let row = -4; row < 4; row++) {
+      const l = row * .46, r = l + .452;
+      quad(flagstone[(i + row * 2 + 9) % 3], [edge(a, l), edge(b, l), edge(b, r), edge(a, r)]);
+    }
+  }
   for (const d of [-1, 1]) {
-    const at = x + d * 1.41;
+    const [at, y, z] = cuts[Math.round((cuts.length - 1) * (.5 + d * .28))];
     for (let i = 0; i < 5; i++) {
       const rise = 0.27 + 0.14 * Math.cos(i * 2 + d);
       rock(
@@ -168,6 +193,7 @@ function footpath({ box, cylinder, rock }, x, y, z, sites) {
 }
 
 function bridge(kit, [a, b], { kind, link }) {
+  if (link?.form === "path") return footpath(kit, link.center, link.y, link.z, [a, b], link);
   if (link?.form === "cliff") return buildAttica(kit, link, b.style.night);
   if (link) return stairway(kit, link, b.style.night);
   const { box, beam, cylinder } = kit;
@@ -212,7 +238,22 @@ function bridge(kit, [a, b], { kind, link }) {
     for (let j = -2; j <= 2; j++) box("#d19450", [x + j * 0.42, y + 3.12, z - 1.94], [0.08, 0.12, 0.26]);
   }
 }
-export async function prepareRealm(site, style, walk) {
+function roomMesh(build, style, side, cache) {
+  const settings = { ...style, waterGlass: style.id === "attic" };
+  if (build === homeWorld || build === roomsWorld) settings.exitSide = side;
+  return cache("room", settings, () => {
+    const mesh = geometry();
+    build(mesh, settings);
+    return [mesh.pack()];
+  })[0];
+}
+
+export function prepareNeighbor(site, style, sign, cache) {
+  const build = sceneBuilder(site.id);
+  if (build) roomMesh(build, style, -sign, cache);
+}
+
+export async function prepareRealm(site, style, walk, cache = (_, __, build) => build()) {
   const cells = ends(site, style, walk);
   const batches = [],
     rooms = [],
@@ -221,15 +262,15 @@ export async function prepareRealm(site, style, walk) {
     const { region } = cell.site,
       set = cell.style;
     if (region.streamed) {
-      const build = sceneBuilder(set.id),
-        mesh = geometry();
-      const waterGlass = set.id === "attic";
-      build(mesh, { ...set, waterGlass, exitSide: cell.preview ? set.exitSide : cell.side });
-      if (waterGlass) batches.push(...buildTerrain(atticWater, cell));
-      const part = mesh.pack();
-      part.vertices = translate(part.vertices, 7, cell);
-      part.strokes = translate(part.strokes, 11, cell);
-      part.lights = translate(part.lights, 4, cell);
+      const build = sceneBuilder(set.id);
+      const mesh = roomMesh(build, set, cell.preview ? set.exitSide : cell.side, cache);
+      if (set.id === "attic") batches.push(...buildTerrain(atticWater, cell));
+      const part = cell.side || cell.preview || cell.offset !== origin ? {
+        ...mesh,
+        vertices: translate(mesh.vertices.slice(), 7, cell),
+        strokes: translate(mesh.strokes.slice(), 11, cell),
+        lights: translate(mesh.lights.slice(), 4, cell),
+      } : mesh;
       for (let i = 0; i < part.lights.length; i += 4) lamps.push(Array.from(part.lights.slice(i, i + 4)));
       rooms.push({ part, realm: skyFor(build, set.night || (set.id === "attic" && !set.lit)) });
     } else {
@@ -238,11 +279,10 @@ export async function prepareRealm(site, style, walk) {
       const preview = cells.some((c) => c.preview);
       const terrain = walk?.route?.link?.form === "mirror" ? { ...set, mirrorWalk: true } :
         door || preview ? { ...set, doors: { ...set.doors, through: preview ? "both" : through } } : set;
-      for (const batch of buildTerrain(await region.load(), terrain)) {
-        batch.vertices = translate(batch.vertices, 9, cell);
-        if (!batch.vertices.length) continue;
-        batch.source = set.materials[batch.material];
-        batches.push(batch);
+      const build = await region.load();
+      for (const batch of cache(region.id, terrain, () => buildTerrain(build, terrain))) {
+        const vertices = translate(batch.vertices.slice(), 9, cell);
+        if (vertices.length) batches.push({ vertices, material: batch.material, source: set.materials[batch.material] });
       }
       for (const [x, y, z, p] of set.lights)
         lamps.push([x + cell.offset[0], y + cell.offset[1], z + cell.offset[2], p]);

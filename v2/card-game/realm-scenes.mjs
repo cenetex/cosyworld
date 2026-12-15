@@ -1,6 +1,6 @@
 import { realmPlaces, roomCamera, passage, joinSites } from "./realm-routes.mjs";
 import { projectFoot } from "./shore-route.mjs";
-import { scenes, sceneLink, shorePlace } from "./shore-scenes.mjs";
+import { scenes, sceneLink, shorePlace, valleyJourney } from "./shore-scenes.mjs";
 import { backdrop } from "./scene.mjs";
 import { places, frontierLayout, voidNumber } from "./rules.mjs";
 
@@ -57,7 +57,6 @@ export function realmSite(input) {
   if (blocked || !realmPlaces.has(id)) return null;
   if (id !== "forest-cottage" && shorePlace(input)) return scenes.get(id);
   if (overlay || input.upgrade || input.resident) return null;
-  if (id !== "forest-cottage" && scenes.get(id)?.region.available?.(input) === false) return null;
   if (id === "pond" || !painting) return null;
   if ((!places[id].backdrop || painting !== "./" + places[id].backdrop) && painting !== backdrop(id, world))
     return null;
@@ -65,9 +64,22 @@ export function realmSite(input) {
 }
 
 export const isCompany = (site) => site?.region.streamed || site?.region.pack === "greek-drama";
+export function travelEvent(world, actor, from, to) {
+  if (!from || from === to) return;
+  return world.log.findLast(e =>
+    e.turn === world.turn && e.actorId === actor && e.fromLocationId === from && e.locationId === to &&
+    (e.verb === "move" || (e.verb === "accompany" && e.accepted) ||
+      (e.verb === "expedition" && e.kind === "action" && e.accepted !== false &&
+        world.actors[actor]?.place === to && scenes.get(from)?.region.pack === "wilderness" &&
+        scenes.get(to)?.region === scenes.get(from).region)));
+}
+
 export function crossing(previous, site, move, reduced) {
   if (!previous || reduced || !move) return false;
-  const local = previous.region === site.region && !site.region.streamed && sceneLink(previous.id, site.id);
+  const expedition = move.verb === "expedition";
+  const local = previous.site.region === site.region && !site.region.streamed &&
+    (expedition ? valleyJourney(previous.id, site.id) : sceneLink(previous.id, site.id));
+  if (expedition && !local) return false;
   const route = !local && joinSites(previous.site, site, move.actorId === "ada" || move.targetId === "ada");
   if (!local && !route) return false;
   return {

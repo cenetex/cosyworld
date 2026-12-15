@@ -316,7 +316,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
   if (brush) {
     const reeds = name === "aether-reeds";
     for (let i = 0; i < 114; i++) {
-      const z = roll() * (ledge ? 3.78 : 6) - 4.84;
+      const z = roll() * 3.78 - 4.84;
       const x = (i % 2 ? 1 : -1) * (1.7 + roll() * 3.8 - 0.25 * z);
       const c = roll() > 0.34 ? "#58633b" : "#887d3d";
       for (let j = 0; j < 9; j++) {
@@ -471,6 +471,6 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
     for (let i = 0; i < 2; i++) column(i ? 2.66 : -2.66, 0.65, -2.14, 2.4 + i * 0.94, 0.26);
   } else if (!road && !cave) {
     for (let i = 0; i < 5; i++)
-      vessel(side * (2.35 + roll() * 1.44), 0.65, (ledge ? -2.11 : -0.93) + roll() * 0.76, 0.36 + roll() * 0.46);
+      vessel(side * (2.35 + roll() * 1.44), 0.65, -2.11 + roll() * 0.76, 0.36 + roll() * 0.46);
   }
 }
