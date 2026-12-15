@@ -21,7 +21,7 @@ export function expressionTrack(id) {
     const syllable = 0.5 + 0.5 * Math.sin(21.7 * t + 1.12 * Math.sin(7.5 * t));
     const opening = speaking ? pause * (0.72 + 0.28 * stress) * smooth(syllable) : 0;
     const smile = speaking ? 0.26 + 0.25 * stress : focus ? 0.44 : 0.12;
-    const brow = speaking ? 0.18 + 0.61 * stress : focus ? 0.56 : 0.11 + 0.19 * stress;
+    const brow = speaking ? 0.18 + 0.61 * stress : focus ? 0.56 : 0.16 + 0.19 * stress;
     const dart = smooth(clamp(3.6 * Math.sin(2.28 * t) - 2.4));
     const gaze = direction * ((speaking ? 0.33 : 0.49) - 0.3 * dart);
     const age = ((time + 2.75 * offset) % period) - 1.64;

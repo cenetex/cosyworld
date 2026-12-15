@@ -292,7 +292,8 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     for (const region of morphs)
       if (!(region.hand ? sameHand : sameFace)) region.blendRegion(weights);
     if (view && !sameFace)
-      shapePortrait(portrait.POSITION, portrait.NORMAL, view, meshes[0].extras.appearance?.face);
+      shapePortrait(portrait.POSITION, portrait.NORMAL, view, meshes[0].extras.appearance?.face,
+        meshes[0].extras.appearance?.lid);
     for (const region of morphs)
       if (!(region.hand ? sameHand : sameFace)) region.upload();
     lastWeights = weights;

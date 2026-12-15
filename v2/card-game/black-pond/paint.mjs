@@ -96,24 +96,27 @@ vec3 features(vec3 a){
     float arc=1.-smoothstep(.05,.115,abs(r-.801));
     float crescent=smoothstep(.02,.64,-q.y+.13*q.x)*(1.-smoothstep(.79,.96,r));
     vec3 c=mix(plum,a*.96,.42+.58*smoothstep(.12,.56,-q.y));
-    c=mix(c,.095+hue*vec3(1.,1.09,1.15),crescent*(.55+.32*arc));
+    c=mix(c,.11+hue*vec3(1.04,1.12,1.2),crescent*(.62+.34*arc));
+    c*=1.-.38*smoothstep(.28,.72,q.y+.08*x);
     float glint=spot((q-vec2(.55,-.47))/vec2(.15,.12));
-    c+=vec3(.95,.86,.62)*glint + vec3(.21,.17,.08)*crescent*arc;
+    c+=vec3(.95,.86,.62)*glint + vec3(.25,.2,.1)*crescent*arc;
+    c+=spot((q-vec2(-.44,-.52))/vec2(.11,.09))*vec3(.86,.9,.98)*.55;
     c=mix(c,plum,.89*smoothstep(.83,.97,r));
     return c+vec3(.078,.096,.16)*smoothstep(.22,.38,q.y)*(1.-smoothstep(.5,.64,q.y+.14*q.x));
   }
   if(field==${inks.pupil}){
     float sky=smoothstep(.22,.38,q.y)*(1.-smoothstep(.6,.85,q.y+.19*q.x));
     float pane=spot((q-vec2(-.36,.38))/vec2(.38,.24));
-    return mix(vec3(.068,.03,.08),vec3(.21,.18,.34),sky)+vec3(.27,.41,.55)*pane;
+    return mix(vec3(.048,.022,.062),vec3(.21,.18,.34),sky)+vec3(.27,.41,.55)*pane;
   }
   if(field==${inks.spark}) return mix(vec3(1.,.93,.69),vec3(1.,1.,1.),smoothstep(-.5,.42,q.y));
   if(field==${inks.white}){
     float shade=smoothstep(-.06,.4,q.y+.63*x*x);
-    return mix(.63*a+vec3(.37,.38,.37),.62*a+vec3(.15,.142,.24),shade);
+    vec3 ivory=mix(.63*a+vec3(.4,.385,.345),.62*a+vec3(.15,.142,.24),shade);
+    return ivory*(1.-.24*smoothstep(.5,.88,q.y));
   }
   if(field==${inks.lash}) return mix(vec3(.065,.036,.085),vec3(.23,.102,.127),.57*x);
-  if(field==${inks.waterline})return mix(vec3(.34,.126,.136),vec3(.66,.33,.25),1.-x);
+  if(field==${inks.waterline})return mix(vec3(.52,.27,.26),vec3(.82,.53,.46),1.-x);
   if(field==${inks.crease})return a*vec3(.98,.9,.87);
   if(field==${inks.brow})return a*vec3(.79,.72,.87)+.027;
   if(field==${inks.mouth})return mix(vec3(.174,.076,.107),vec3(.5,.153,.19),smoothstep(.44,.93,-q.y)*(1.-x));

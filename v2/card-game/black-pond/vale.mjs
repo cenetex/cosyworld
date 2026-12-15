@@ -162,6 +162,7 @@ export function valeModel(gl, buffer, inspect) {
         regions[3].points,
         view,
         body.extras.appearance?.face,
+        body.extras.appearance?.lid,
       );
     for (const { buffer, lo, points, first } of regions) {
       if (first === grip ? sameGrip : sameFace) continue;
