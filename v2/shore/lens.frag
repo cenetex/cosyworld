@@ -5,7 +5,8 @@ out vec4 frag;
 
 vec3 light(vec3 c) {
   float bright = dot(c, vec3(.34,.52,.14));
-  return c * c * smoothstep(.64,.956,bright);
+  float ember = smoothstep(.16,.55,c.r-c.b) * smoothstep(.58,.89,c.r);
+  return c * c * smoothstep(.64,.956,bright + .13*ember);
 }
 void main() {
   vec2 size = vec2(textureSize(shore,0));
@@ -39,7 +40,9 @@ void main() {
   vec3 color = focus / weight;
   float edge=smoothstep(.061,.29,dot(high-low,vec3(.3,.56,.14)));
   color = mix(center.rgb,color,mix(.47+.51*edge,1.,blur));
-  color += bloom * vec3(1.,.91,.82) * .069 * (1.-.56*color);
+  float shade = 1.-smoothstep(.18,.66,dot(color,vec3(.3,.56,.14)));
+  vec3 halo = vec3(1.,.91,.82)*.069 + vec3(.019,.011,.004)*shade;
+  color += bloom * halo * (1.-.56*color) * (1.-smoothstep(.82,1.,color));
   if(actor) {
     float interior = smoothstep(.75,.99,minAlpha);
     color = mix(color,center.rgb,.21+interior*(.39+.19*edge));

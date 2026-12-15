@@ -79,9 +79,15 @@ it("interpolates painted color but keeps the exact effect across each triangle",
   expect(surface).toContain("vec4pigment=vec4(dye,effect);intmat=int(effect);");
 });
 
+it("animates only reeds, the ship, banners and tree canopies", () => {
+  expect(ids(terrain, /tint\.w==(\d+)\./gu)).toEqual([
+    theban.reed.effect, effects.reeds, effects.ship, theban.banner.effect,
+    theban.needles.effect, effects.pine, effects.foliage,
+  ]);
+});
+
 it("routes moving reeds and the ship through the shared fragment texture", () => {
   const { reeds, ship } = effects;
-  expect(ids(terrain, /tint\.w==(\d+)\./gu)).toEqual([theban.reed.effect, reeds, ship]);
   const painted = surface.match(/swatch=mat>=(\d+)\?vec4\(1\.\):texture\(paint,st\)/u);
   expect(painted).toBeTruthy();
   expect(Number(painted[1])).toBe(theban.marble.effect);

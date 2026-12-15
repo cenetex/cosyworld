@@ -6,7 +6,27 @@ float patina(vec2 q){
 float band(float x,float width,float aa){
   return 1.-smoothstep(width,width+aa,abs(x));
 }
-vec3 ridge(vec2 q){
+bool shorelineStone(int mat){
+  return (mat>=8 && mat<=11) || mat==15 || mat==23;
+}
+vec3 coastalSky(vec3 sky,vec2 q,float size){
+  float haze=goldenHour()*(1.-smoothstep(5.,15.,q.y));
+  sky=mix(sky,vec3(1.,.69,.39),.52*haze);
+  if(night<.75 && q.y>8. && q.y<13.){
+    float aa=clamp(.6*size,.02,.15);
+    for(int i=0;i<3;i++){
+      float k=float(i),phase=tm*.64+2.3*k;
+      float x=mod(q.x+31.-tm*1.15-1.53*k,47.)-23.5;
+      float y=q.y-10.1-.44*k-.47*sin(phase)-.12*x;
+      float wing=abs(x)/(.49-.065*k);
+      float arch=(.12+.037*sin(phase*3.1))*wing*(2.-wing);
+      float bird=band(y-arch,.022,aa)*band(wing,.81,.19);
+      sky=mix(sky,vec3(.17,.23,.3),bird*.64*(1.-smoothstep(.18,.75,night)));
+    }
+  }
+  return sky;
+}
+vec3 ridge(vec2 q,float size){
   // Three receding ridgelines. The high peaks turn blue in the haze.
   float thread=patina(vec2(q.x*.081,2.3));
   float crest=3.9+6.75*thread+.66*patina(q*.75);
@@ -26,7 +46,8 @@ vec3 ridge(vec2 q){
   vec3 land=mix(near,mid,smoothstep(grove-.1,grove,q.y));
   land=mix(land,far,smoothstep(hill-.08,hill,q.y));
   land*=sunlight;
-  return mix(land,sky,smoothstep(crest-.08,crest,q.y));
+  land=mix(land,vec3(1.,.68,.42),.38*goldenHour()*smoothstep(crest-4.,crest,q.y));
+  return mix(land,coastalSky(sky,q,size),smoothstep(crest-.08,crest,q.y));
 }
 vec3 blocks(vec2 q,vec3 color,float grit,float weather,float aa){
   vec2 a=q+(.014+.027*grit)*(weather-.5);
@@ -59,7 +80,7 @@ vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
   float grit=mix(.5,noise(q*63.),detail);
   float weather=patina(q*2.7);
   vec3 c=dye;
-  if(mat==20) return ridge(p.xy);
+  if(mat==20) return ridge(p.xy,size);
   if(mat==9 || mat==10){
     bool ground=mat==9;
     vec2 cell=ground?q*vec2(1.08,1.67):q*vec2(1.21,2.51);
@@ -117,7 +138,8 @@ vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
     vec2 b=vec2(a.x,fract(8.*st.y+1.-a.x*1.94)-.5);
     float leaf=1.-smoothstep(.84,1.,length((b-vec2(.145,0.))/vec2(.144,.238)));
     c=mix(c,vec3(.995,.755,.32),sat(trim+leaf*step(a.y,.35)));
-    c*=.9+.11*sin(17.*st.x);
+    float billow=sin(2.1*tm+1.7*p.x+.55*p.z-3.*st.y);
+    c*=.9+.11*sin(17.*st.x+.88*st.y*billow);
   }else if(mat==22){
     c*=1.15-.54*st.y;
   }else if(mat==24){

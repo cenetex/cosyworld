@@ -4,16 +4,35 @@ precision highp float;
 uniform highp sampler2D castPaint,castZ,poolPaint,poolZ;
 out vec4 frag;
 float forwardDepth(float z){return .1/max(.000001,1.-z);}
-vec3 sky(float rise){
+vec3 sky(vec3 rd){
+  float rise=rd.y;
   vec3 high=air.rgb*vec3(.4,.51,.81);
-  return mix(air.rgb,high,smoothstep(0.,.4,rise));
+  vec3 c=mix(air.rgb,high,smoothstep(0.,.4,rise));
+  float horizon=1.-smoothstep(.0,.34,rise);
+  c=mix(c,vec3(1.,.65,.37),goldenHour()*horizon);
+  return skyWeather(c,rd);
+}
+float motes(vec2 uv){
+  vec2 q=uv*vec2(params.x/params.y,1.)*6.;
+  float seed=hash(floor(q));
+  vec2 orbit=vec2(sin(tm*.64+seed*47.),cos(tm*.45+seed*91.));
+  vec2 offset=fract(q)-.5-.22*orbit-.33*(vec2(seed,hash(floor(q)+7.))-.5);
+  float pulse=smoothstep(.36,.99,sin(tm*(.8+seed)+seed*57.));
+  float r=length(offset);
+  return pulse*(1.-smoothstep(.0,.016,r)+.25*(1.-smoothstep(.0,.06,r)));
 }
 vec3 glow(vec3 rd,float end,vec4 light,float k){
   vec3 v=light.xyz-camera.xyz;
   float r=length(v-rd*clamp(dot(v,rd),0.,end));
   return amber*light.w*(.27*exp(-r*12./k)+.053*exp(-r*3.9/k));
 }
-vec3 reflection(vec2 uv,vec3 p,float plane){
+float shimmer(vec3 ray,vec3 toLamp,float depth){
+  float along=max(0.,dot(ray,toLamp));
+  vec3 miss=toLamp-ray*along;
+  float glint=exp(-dot(miss,miss)/(.025+.017*along*along));
+  return glint*smoothstep(-.35,0.,depth-along)/(1.+.17*along);
+}
+vec3 reflection(vec2 uv,vec3 p,float plane,float z){
   vec2 q=p.xz*vec2(1.85,10.);
   float t=tm*water.w;
   float reach=1.-smoothstep(8.,45.,plane);
@@ -23,23 +42,28 @@ vec3 reflection(vec2 uv,vec3 p,float plane){
   vec2 sampleAt=clamp(uv+waves*lens.xy*(.005+.007*reach),.001,.999);
   float beyond=forwardDepth(texture(poolZ,sampleAt).r);
   vec4 reflectee=texture(poolPaint,sampleAt);
-  vec3 base=sky(.1);
-  if(beyond>plane && beyond<650.)base=reflectee.rgb;
+  vec3 rd=normalize(p-camera.xyz);
+  vec3 ray=reflect(rd,vec3(0.,1.,0.));
+  vec3 base=beyond>plane && beyond<650.?reflectee.rgb:sky(ray);
   float glass=smoothstep(.30,.34,reflectee.a)*(1.-smoothstep(.375,.4,reflectee.a));
   float person=step(.61,reflectee.a);
   float silver=smoothstep(.75,.98,.57*swell+.28*chop+.22*lace);
-  vec3 c=mix(water.rgb*(.68+.49*swell+.16*chop),base,.73-.24*reach+.11*person);
+  float fresnel=.22+.78*pow(1.-sat(-rd.y),3.2);
+  vec3 c=mix(water.rgb*(.68+.49*swell+.16*chop),base,mix(fresnel,.91,person*.48));
   c+=vec3(.27,.31,.36)*silver*(.44+water.w*.39);
   c+=air.rgb*.05*lace*smoothstep(.43,.68,chop);
-  if(lantern.w>.5){
-    vec3 ray=reflect(normalize(p-camera.xyz),vec3(0.,1.,0.));
-    vec3 toLamp=lantern.xyz-p;
-    float along=max(0.,dot(ray,toLamp));
-    vec3 miss=toLamp-ray*along;
-    float glint=exp(-dot(miss,miss)/(.025+.017*along*along));
-    float depth=(beyond-plane)*length(p-camera.xyz)/max(.01,plane);
-    glint*=smoothstep(-.35,0.,depth-along);
-    c+=amber*glint*(.045+.33*smoothstep(.35,.76,.6*swell+.4*chop))/(1.+.17*along);
+  float depth=(beyond-plane)*length(p-camera.xyz)/max(.01,plane);
+  float glint=lantern.w>.5?shimmer(ray,lantern.xyz-p,depth):0.;
+  for(int i=16;i<24;i++){
+    vec4 light=world[i];
+    if(light.w<=0.)break;
+    glint+=light.w*flicker(light)*shimmer(ray,light.xyz-p,depth);
+  }
+  c+=amber*glint*(.045+.33*smoothstep(.35,.76,.6*swell+.4*chop));
+  if(water.w>0. && mirrorDepth>=0.){
+    float contact=1.-smoothstep(.04,.65,z-plane);
+    float foam=smoothstep(.42,.74,.44*chop+.38*lace+.18*swell);
+    c=mix(c,air.rgb*vec3(.94,1.09,1.14),contact*(.055+.33*foam));
   }
   return mix(c,base+.17*vec3(.17,.45,.61)*swell,.48*glass);
 }
@@ -96,13 +120,13 @@ void main(){
   vec3 c=sampleColor.rgb;
   bool actor=sampleColor.a>.6;
   if(mirrorDepth<0. && sampleColor.a>.26 && sampleColor.a<.38 && plane<180.){
-    vec3 pool=reflection(uv,camera.xyz+rd*plane,plane);
+    vec3 pool=reflection(uv,camera.xyz+rd*plane,plane,z);
     c=mix(pool,c,(sampleColor.a-.27)*8.4);
   }else if(water.w>=0. && plane<z && plane<180.){
-    c=reflection(uv,camera.xyz+rd*plane,plane);
+    c=reflection(uv,camera.xyz+rd*plane,plane,z);
     z=plane;
     actor=false;
-  }else if(z>650.)c=sky(rd.y);
+  }else if(z>650.)c=sky(normalize(rd));
   else if(sampleColor.a>.4 && !actor && z<14. && params.w>1.5){
     float shade=contactShade(uv,z)*(1.-smoothstep(9.,14.,z));
     c*=1.-vec3(.335,.284,.193)*shade;
@@ -113,8 +137,10 @@ void main(){
   if(lantern.w>.5)c+=glow(rd,end,lantern,.69);
   for(int i=16;i<24;i++){
     if(world[i].w<=0.)break;
-    c+=glow(rd,end,world[i],1.08);
+    c+=glow(rd,end,world[i],1.08)*flicker(world[i]);
   }
+  if(night>.25 && !actor && mirrorDepth>=0. && z<650.)
+    c+=amber*.57*motes(uv)*smoothstep(.25,.85,night);
   if(tide>0.){
     vec3 echo=vec3(texture(castPaint,uv+fringe).r,c.g,texture(castPaint,uv-fringe).b);
     c=mix(c,echo,(actor?.14:.58)*tide);

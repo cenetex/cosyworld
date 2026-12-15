@@ -12,6 +12,11 @@ uniform vec4 world[34];
 const vec3 amber=LAMP_COLOR;
 #define mirrorDepth world[3].w
 float sat(float x){return clamp(x,0.,1.);}
+float goldenHour(){return sat(sunlight.r-sunlight.b);}
+float flicker(vec4 light){
+  float phase=dot(light.xyz,vec3(3.1,5.7,2.3))+tm;
+  return 1.+.036*sin(phase*4.3)+.019*sin(phase*9.7);
+}
 float hash(vec2 p) {
   vec3 p3=fract(p.xyx*.1031);
   p3+=dot(p3,p3.yzx+33.33);
@@ -24,4 +29,19 @@ float noise(vec2 p) {
 }
 vec3 pondWaves(vec2 q,float t){
   return vec3(noise(q+vec2(t*.18,t*.48)),noise(q*vec2(3.1,2.6)-t*.6),noise(q*vec2(9.4,13.3)+t));
+}
+vec3 skyWeather(vec3 c,vec3 rd){
+  float rise=rd.y;
+  vec2 dome=rd.xz/max(.16,.16+rise);
+  vec2 drift=dome*vec2(1.8,2.6)+vec2(.025*tm,0.);
+  float cloud=smoothstep(.48,.78,.7*noise(drift)+.3*noise(drift*2.7));
+  c=mix(c,air.rgb*1.09+vec3(.16,.09,.02)*(1.-night),cloud*(.46-.34*night));
+  if(night>.25 && rise>.04){
+    vec2 stars=dome*18.;
+    float seed=hash(floor(stars));
+    float point=1.-smoothstep(.015,.115,length(fract(stars)-.5));
+    float sparkle=.54+.18*sin(tm*(1.2+seed)+seed*730.);
+    c+=point*step(.975,seed)*sparkle*(1.-cloud)*smoothstep(.0,.34,rise)*smoothstep(.25,.85,night);
+  }
+  return c;
 }
