@@ -3,6 +3,8 @@ import { checkTerrainBatches } from "./smoke-shore-batches.mjs";
 import { measureCast } from "./shore-pixels.mjs";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
+import { scenes } from "../card-game/shore-scenes.mjs";
+import { actorHeight, groupClose, projectFoot, shoreFloor } from "../card-game/shore-route.mjs";
 import { availableCards } from "../card-game/cards.mjs";
 import {
   createWorld,
@@ -273,29 +275,50 @@ try {
   await revealOpening(walk);
   await clearSelection(walk);
   await walk.locator('[data-shore-model="vale"]').waitFor();
+  async function pondMarks(width, height, zoom) {
+    await walk.waitForFunction(() => !document.querySelector(".play-dock").getAnimations({ subtree: true })
+      .some(a => a.transitionProperty === "height" && a.playState === "running"));
+    const top = await walk.locator(".play-dock").evaluate(el => el.getBoundingClientRect().top);
+    const floor = Math.max(.5, Math.min(shoreFloor(height), top / height - .03));
+    const site = scenes.get("pond");
+    const camera = site.region.camera(site, width, height, floor);
+    camera[4] = zoom;
+    const expected = ["vale", "moth"].map(id => {
+      const mark = site.region.mark(id, site.leg, site.u, groupClose(width, height, floor));
+      const foot = projectFoot(mark, camera, width, height, floor);
+      return { id, x: foot.left, y: foot.top, h: foot.pixels * actorHeight(id) / .815 };
+    });
+    await walk.waitForFunction(targets => targets.every(({ id, x, y, h }) => {
+      const box = document.querySelector('#cast [data-shore-model="' + id + '"]')?.getBoundingClientRect();
+      return box && Math.abs(box.height - h) < 2 && Math.abs(box.x + box.width / 2 - x) < 2 &&
+        Math.abs(box.y + .88 * box.height - y) < 2;
+    }), expected);
+    return marks(walk);
+  }
   for (const [width,height] of [[1280,760],[390,844]]) {
     await walk.setViewportSize({width,height});
     await walk.waitForFunction(canvasFitsViewport);
     await settleHand(walk);
-    const before=await marks(walk);
+    const before = await pondMarks(width, height, 1);
     assert.equal(before.length,2);
     await selectCard(walk,"station");
     await readyActionButton(walk,"move").waitFor();
     await settleHand(walk);
     await walk.waitForSelector('#stage[data-card-shot="vista"]');
-    await walk.waitForTimeout(650);
-    const wide = await marks(walk);
-    for (const [i, [id,x,,size,h]] of wide.entries()) {
-      const [prior, left,,original, height] = before[i];
-      assert.equal(id, prior);
-      assert(Math.abs(h / height - .89) < .015, "The route widens the lens");
-      assert(Math.abs(x+size/2 - (width/2 + .89*(left+original/2-width/2))) < 3);
+    const wide = await pondMarks(width, height, .89);
+    assert.equal(wide.length, before.length);
+    for (const [i, [id,,,,h]] of wide.entries()) {
+      assert.equal(id, before[i][0]);
+      assert(h < before[i][4], "The route widens the lens");
     }
     assert.equal(await walk.locator("[data-traversing]").count(), 0);
     if (width===1280) {
       await clearSelection(walk);
-      await walk.waitForTimeout(650);
-      assert.deepEqual(await marks(walk),before,"Folding the hand restores the original marks");
+      const folded = await pondMarks(width, height, 1);
+      assert.deepEqual(folded.map(a => a[0]), before.map(a => a[0]));
+      for (const [i, mark] of folded.entries())
+        assert(mark.slice(1).every((n, j) => Math.abs(n - before[i][j + 1]) <= 4),
+          "Folding the hand restores the original marks");
     }
   }
   await readyActionButton(walk,"move").click();
