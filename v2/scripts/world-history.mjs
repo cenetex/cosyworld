@@ -13,6 +13,7 @@ import { unbecome } from "../card-game/world/forms.mjs";
 import { entityActive, packDefinition } from "../card-game/pack-registry.mjs";
 import { trimPlace } from "../card-game/memory.mjs";
 import forest from "../card-game/forest.json" with { type: "json" };
+import { withDesireRanker } from "../card-game/world/desire-ranker.mjs";
 
 export const HISTORY_TURNS = 10 * DAY_TURNS;
 export const HISTORY_SEEDS = [11, 23];
@@ -28,12 +29,12 @@ const FATED = ["xp", "level", "form", "primed", "doom", "curses", "fateCards", "
 const KEPT = new Set(["actors", "items", "memories", "placeMemory", "conversations", "knowledge", "placeCard", "ecosystem", "turn", "revision", "eventSeq", "log"]);
 const RESTING = new Set(["sanctuary", "waitSpeech", "slept", "sleeping"]);
 let plain;
-const plainWorld = () => (plain ??= createWorld());
+const plainWorld = () => (plain ??= withDesireRanker(null, () => createWorld()));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const playerOf = (s) => s.playerActorId || "vale";
 
 export function startWorld(seed) {
-  return seedRun(enableMotives(createWorld({ opening: true })), seed);
+  return seedRun(withDesireRanker(null, () => enableMotives(createWorld({ opening: true }))), seed);
 }
 
 const plainWait = (s) =>
