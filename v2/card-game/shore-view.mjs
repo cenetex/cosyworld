@@ -16,7 +16,7 @@ import {
   walkMs,
 } from "./shore-route.mjs";
 import { stageLight } from "./stage-light-view.mjs";
-import { previewSign } from "./realm-routes.mjs";
+import { previewSign, realmPlaces, worldOrigin } from "./realm-routes.mjs";
 import { stageInk } from "./stage-ink.mjs";
 import { weakDevice } from "./depth-parallax.mjs";
 import { renderDepth } from "./depth-parallax-view.mjs";
@@ -104,7 +104,7 @@ export function createShoreView({
     start = 0,
     walk = false;
   const getPalette = () => stageLight(stage).outside;
-  const data = new Float32Array(136);
+  const data = new Float32Array(140);
   const shadows = data.subarray(16, 56);
   const water = data.subarray(56, 60);
   const air = data.subarray(60, 64);
@@ -276,8 +276,9 @@ export function createShoreView({
     const { region } = site;
     const key = region.id + JSON.stringify([
       local, trip?.source, trip?.route?.a.id, trip?.route?.b.id, trip?.route?.link?.form,
-      roads.map(({ site, route }) => [site.id, route.b.id]),
-      neighbors.map(({ site, route, style }) => [site.id, route.b.id, style]),
+      trip?.entering, trip?.leaving,
+      roads.map(({ site, route, phase }) => [site.id, route.b.id, phase || 0]),
+      neighbors.map(({ site, route, style, scenery }) => [site.id, route.b.id, style, scenery || 0]),
     ]);
     const cache = device.landforms ??= landscapeCache(weak ? 12 * 1024 * 1024 : undefined);
     if (device.region === key) return;
@@ -616,6 +617,8 @@ export function createShoreView({
       }
       data.fill(0, 64, 96);
       data[135] = Number(state.company && state.night);
+      if (realmPlaces.has(state.id)) data.set(worldOrigin(state.site), 136);
+      data[139] = walk ? t : 1;
       lights.forEach((l, i) => data.set(l, 64 + 4 * i));
       gpu.presented = state;
       gpu.darkness = input.trailDarkness;
@@ -643,7 +646,7 @@ export function createShoreView({
     const streamed = !!walk.route;
     if (walk.trail) state.region = state.site.region;
     walk = false;
-    if (streamed) {
+    if (streamed || state.terrain.roads.some(r => r.phase || r.scenery)) {
       state.company = isCompany(state.site);
       stage.toggleAttribute("data-shore-company", state.company);
       posed = null;
