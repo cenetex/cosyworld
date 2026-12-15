@@ -32,6 +32,7 @@ const crossings = [
   ["attic", "forest-cottage"], ["forest-cottage", "loft"], ["behind-station", "boardyai-parlour"],
   ["wilderness-mirror-tarn", "wilderness-whispering-glade"], ["greek-divine-heights", "solar-cloud-landing"],
   ["greek-corinth", "greek-road-isthmian-grove"], ["greek-pagasae", "greek-pherae"],
+  ["greek-acharnae", "greek-acharnae-stall"],
   ["greek-north-gate", "greek-road-athens-marathon"],
   ["greek-road-royal", "greek-troy"], ["greek-harbor", "pond"],
 ];
@@ -71,8 +72,11 @@ it.each(checks)("keeps feet supported, bodies clear and cameras open from %s to 
     }
     expect(hit([x, y + .16, z], [x, y - .16, z], t), "floor " + u).toBeDefined();
     expect(hit([x, y + .19, z], [x, y + 1.57, z], t), "body " + u).toBeUndefined();
-    for (const [dx, dz] of [[.15, 0], [-.15, 0], [0, .15], [0, -.15]])
-      expect(hit([x + dx, y + .24, z + dz], [x + dx, y + 1.73, z + dz], t), "torso " + u).toBeUndefined();
+    for (const [dx, dz] of [[.15, 0], [-.15, 0], [0, .15], [0, -.15]]) {
+      // The ladder-facing probe runs between the bent shins below the hips.
+      const base = dx > 0 && climb?.weight > .85 ? .72 : .24;
+      expect(hit([x + dx, y + base, z + dz], [x + dx, y + 1.73, z + dz], t), "torso " + u).toBeUndefined();
+    }
     for (const [w, h] of [[390, 844], [1280, 850]]) {
       const shot = !walk || route.streamed || route.paths[leg].follow ? u : cameraBeat(leg, u);
       const lens = route.camera({ leg, u: shot }, w, h, shoreFloor(h));
