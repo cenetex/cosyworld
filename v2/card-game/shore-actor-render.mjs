@@ -529,7 +529,10 @@ export async function createPortrait(gl, id, bytes) {
     render.strokes = () => {
       const h = gl.drawingBufferHeight;
       const size = route ? h * route.projection[1] * rayZ : scale * h;
-      const style = { weight: 1.15, glow: palette.glow, perspective: !!route, here: true, harbor };
+      // Estimate head height at the actor's depth in CSS pixels. Dynamic
+      // resolution and device pixel ratio should not change the ink selection.
+      const headPixels = (gl.canvas.clientHeight || h) * (size / h) * height * 0.15;
+      const style = { weight: 1.15, glow: palette.glow, perspective: !!route, here: true, harbor, headPixels };
       prepare(false);
       ink.capture(u.part);
       ink.draw(style, size, h);

@@ -1,11 +1,41 @@
 import { link } from "./tracing.mjs";
 
+// The sign of tip.x selects the ribbon edge. Its magnitude selects the
+// scale at which the stroke becomes legible, without widening the vertex.
+function strokeLevel(id, kind, points, grain) {
+  if (kind === "face") {
+    if (/\.(lash|brow|pupil|glint|seam)$/.test(id)) return 1;
+    return /\.(iris|outer|inner)$/.test(id) ? 2 : 3;
+  }
+  if (kind === "hand") return /-(thumb|index)$/.test(id) ? 1 : 3;
+  if (kind === "lamp") return /-(inner|wire|shadow|guard|hinge)$/.test(id) ? 3 : 1;
+  // Spirit patterns are tagged as cloth, including their faces.
+  if (/^(moth|keeper)-/.test(id))
+    return /-(dial|numeral|cheek|tuft|ruff)-/.test(id) ? 3 : 1;
+  if (kind === "hair" || kind === "cloth") {
+    // Keep some long locks and folds even at a distance. The stable path
+    // hash prevents the selection from changing with pose or camera motion.
+    if (points.length >= 7 && grain % 4 === 0) return 1;
+    return points.length >= 6 && grain % 2 === 1 ? 2 : 3;
+  }
+  return 1;
+}
+
+export function strokeCoverage(headPixels) {
+  const fade = (start, end) => {
+    const t = Math.min(1, Math.max(0, (headPixels - start) / (end - start)));
+    return t * t * (3 - 2 * t);
+  };
+  return [fade(14, 34), fade(30, 62)];
+}
+
 const hairKnot = 4;
 const vertex = `#version 300 es
 precision highp float;
 uniform highp sampler2D poses;
 uniform vec2 viewport;
 uniform float pressure;
+uniform vec2 detail;
 uniform bool harbor;
 layout(location=0) in vec3 anchors;
 layout(location=1) in vec4 tip;
@@ -18,6 +48,13 @@ vec4 point(float id){
 }
 vec2 direction(vec2 v){return v/max(.0001,length(v));}
 void main(){
+  float side=sign(tip.x);
+  float coverage=abs(tip.x)==1. ? 1. : abs(tip.x)==2. ? detail.x : detail.y;
+  // Each strip has a single level. Cull it before any texture fetches.
+  if(coverage==0.){
+    gl_Position=vec4(2.,2.,2.,1.);
+    return;
+  }
   vec4 a=point(anchors.x), b=point(anchors.y), c=point(anchors.z);
   vec2 left=direction((b.xy-a.xy)*viewport);
   vec2 right=direction((c.xy-b.xy)*viewport);
@@ -46,11 +83,12 @@ void main(){
       pigment.a=min(1.,ink.a*1.15);
     }
   }
+  pigment.a*=coverage;
   float edge=radius+1.;
   vec2 normal=vec2(-tangent.y,tangent.x);
-  vec2 offset=normal*(tip.x*edge)/max(.72,max(dot(tangent,left),dot(tangent,right)));
+  vec2 offset=normal*(side*edge)/max(.72,max(dot(tangent,left),dot(tangent,right)));
   gl_Position=b+vec4(2.*offset/viewport,0.,0.);
-  stroke=vec3(edge*tip.x,radius,tip.z);
+  stroke=vec3(edge*side,radius,tip.z);
 }`;
 
 const fragment = `#version 300 es
@@ -105,6 +143,7 @@ export function ribbons(paths) {
     const rgb = parseInt(color.slice(1), 16);
     let grain = 0;
     for (const c of id) grain = (grain * 31 + c.charCodeAt(0)) % 4093;
+    const level = strokeLevel(id, kind, points, grain);
     const at = (i) =>
       pressure?.[i] ??
       0.08 +
@@ -125,7 +164,7 @@ export function ribbons(paths) {
             points[i - 1] ?? points[i],
             points[i],
             points[i + 1] ?? points[i],
-            side,
+            side * level,
             width * taper,
             grain + (i + shift) * 17,
             kind === "hair" ? knot + hairKnot : knot,
@@ -155,6 +194,7 @@ export function pen(gl) {
   gl.uniform1i(loc("poses"), 7);
   const viewport = loc("viewport"),
     pressure = loc("pressure"),
+    detail = loc("detail"),
     study = loc("study"),
     pencil = loc("pencil"),
     glow = loc("glow");
@@ -258,6 +298,8 @@ export function pen(gl) {
             Math.pow(scale / 1600, 0.6) *
             (s.finish === "paths" ? 1.4 : 1),
         );
+        const [medium, fine] = strokeCoverage(s.headPixels ?? Infinity);
+        gl.uniform2f(detail, medium, fine);
         gl.uniform1i(study, s.finish === "paths");
         gl.uniform1i(perspective, !!s.perspective);
         gl.uniform1i(harbor, !!s.harbor);
