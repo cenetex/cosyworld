@@ -1,16 +1,17 @@
 import { questEntryKey } from "./card-entry.mjs";
-import { assistCard, ownerCard, questTier } from "./quest-card.mjs";
-import { legalActions, assistOffer, assistOffers, questFor, toldWant, revealed, entityActive, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant, recalled } from "./rules.mjs";
+import { assistCard, offerWords, ownerCard, questTier } from "./quest-card.mjs";
+import { nameOf, things, assistOffer, assistOffers, questFor, toldWant, revealed, entityActive, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant, recalled } from "./rules.mjs";
 
-export function quotedAskCard(world, actor, since, selected, table) {
-  const offer = world.actors[actor]?.offered;
-  if (!offer || since == null || since >= world.eventSeq) return null;
-  const ask = world.log.findLast(e => e.seq > since && e.actorId === actor && e.kind === "action");
-  if (ask?.verb !== "ask" || ask.accepted !== false || ask.turn !== offer.turn ||
-      ask.targetId !== offer.from || !selected.includes(ask.itemId)) return null;
-  const entry = table().find(row => row.owner === offer.from);
-  const step = entry?.quest?.step;
-  return step?.verb === "trade" && step.for === ask.itemId ? entry : null;
+export function questReminder(world, viewer, id, known) {
+  if (id === viewer || !known(id) || (!things[id] && !people[id])) return "";
+  for (const quest of rememberedQuests(world, viewer)) {
+    const { offer, target, step, heardFrom } = quest;
+    if (!people[offer] || !known(offer) || !known(target) || quest.completed ||
+        !(offer === id || target === id || step?.to === id || step?.items?.includes(id))) continue;
+    const words = offerWords(heardFrom && !known(heardFrom) ? { ...quest, heardFrom: null } : quest, known);
+    return step?.verb === "trade" && offer !== id ? `${nameOf(offer)} · ${words}` : words;
+  }
+  return "";
 }
 
 export function questFan(quest) {
@@ -80,19 +81,13 @@ export function tableQuests(world, viewer, ids, { memories = true } = {}) {
     const table = tableQuest(world, viewer, owner, null);
     return table?.quest ? [{ ...table, beside, quest: { ...table.quest, ...provenance } }] : [];
   });
-  if (!memories && !ids.includes(viewer)) return [...local, ...remote];
-  const nearby = !memories && ids.some(id => people[id] && id !== viewer);
-  let relay;
   const placed = new Set([...ids, ...remote.map((table) => table.owner)]);
-  const away = rememberedQuests(world, viewer)
-    .filter((quest) => !placed.has(quest.offer))
-    .filter(quest => {
-      if (memories || quest.heardFrom || offers.has(quest.offer)) return true;
-      if (!nearby) return false;
-      relay ??= legalActions(world, viewer).filter(a => a.kind === "talk" && a.factId && ids.includes(a.target));
-      return relay.some(action => action.questOwner === quest.offer);
-    })
-    .map((quest) => ({ id: `offer:${quest.offer}`, owner: quest.offer, beside: viewer, quest }));
+  const away = rememberedQuests(world, viewer).flatMap(quest => {
+    const { offer: owner, target, heardFrom } = quest;
+    if (placed.has(owner) || (!memories && !offers.has(owner))) return [];
+    const beside = memories ? viewer : [target, heardFrom].find(id => id !== viewer && ids.includes(id));
+    return beside ? [{ id: `offer:${owner}`, owner, beside, quest }] : [];
+  });
   return [...local, ...remote, ...away];
 }
 
@@ -131,7 +126,7 @@ export function syncTableFold(fold, world, table, known, fanned) {
   const quest = table?.quest;
   fold.hidden = !table || fanned;
   if (!table) return;
-  fold.dataset.face = quest ? "up" : "down";
+  fold.dataset.face = quest?.face === "locked" ? "locked" : quest ? "up" : "down";
   if (quest)
     fold.style.setProperty(
       "--tier-color",

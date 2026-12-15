@@ -4,23 +4,18 @@ import { createWorld, legalActions } from "../v2/card-game/world.mjs";
 import { learnTold } from "../v2/card-game/quest-learn.mjs";
 import { questFactId, reserveKnowledge, commitDisclosure } from "../v2/card-game/knowledge.mjs";
 import { recalled, recallQuest } from "../v2/card-game/quest-recall.mjs";
-import { questTalkCaption, offerWords, revealedMinor, playerQuestCards } from "../v2/card-game/quest-card.mjs";
-import { quotedAskCard, createQuestTable, tableQuest, previewRequest } from "../v2/card-game/quest-hand.mjs";
+import { offerWords, revealedMinor, playerQuestCards } from "../v2/card-game/quest-card.mjs";
+import { questReminder, tableQuests, createQuestTable, tableQuest, previewRequest } from "../v2/card-game/quest-hand.mjs";
 import { pickedQuestAction } from "../v2/card-game/quest-action.mjs";
 import { transitionHandTap } from "../v2/card-game/hand-state.mjs";
-import { questTalk } from "../v2/card-game/cards.mjs";
 import { packPeople } from "../v2/card-game/pack-registry.mjs";
 import { act, reload } from "./helpers/play.mjs";
 
-describe("a selected quest and a listener", () => {
-  it("keeps the requested card raised while selecting and lowering a listener", () => {
+describe("quests in context", () => {
+  it("lowers the quest when selecting another avatar for Talk", () => {
     const picked = { questOpen: "offer:moth", selected: [], expandedHolders: new Set(["vale"]) };
-    const input = { id: "keeper", actor: "vale", pairQuest: true };
-    const paired = transitionHandTap(picked, input);
-    expect(paired).toMatchObject({ questOpen: picked.questOpen, selection: ["keeper"] });
-    const lower = transitionHandTap({ ...picked, selected: paired.selection }, input);
-    expect(lower).toMatchObject({ questOpen: picked.questOpen, selection: [] });
-    expect(transitionHandTap(picked, { ...input, pairQuest: false }).questOpen).toBe(false);
+    expect(transitionHandTap(picked, { id: "keeper", actor: "vale" }))
+      .toMatchObject({ questOpen: false, selection: ["keeper"] });
   });
 
   it("conceals the Minor until trust opens the card and Talk reveals it", () => {
@@ -37,7 +32,7 @@ describe("a selected quest and a listener", () => {
       const card = () => previewRequest(tableQuest(w, "vale", owner), "vale").quest;
       expect(card()).toMatchObject({ face: "locked", needsTrust: true });
       expect(offerWords(card())).toContain("Earn trust");
-      expect(questTalk(w, card(), "keeper")).toBeNull();
+      expect(questReminder(w, "vale", owner, () => true)).toBe("");
       expect(revealedMinor(card(), () => true)).toBeNull();
       w.actors[owner].trust.vale = 1;
       expect(card().unheard).toBe(true);
@@ -67,14 +62,19 @@ describe("a selected quest and a listener", () => {
     const help = () => legalActions(w).find(a => a.kind === "assist" && a.target === "moth");
     w.actors.moth.trust.vale = 1;
     expect(help()).toBeUndefined();
-    const remembered = createQuestTable()(w, "vale", ["vale"]).find(t => t.owner === "moth");
-    expect(remembered.quest.heardFrom).toBe("keeper");
-    expect(pickedQuestAction(remembered.quest, legalActions(w), w.revision)).toBeNull();
+    const sheet = tableQuests(w, "vale", ["vale"]).find(t => t.owner === "moth");
+    expect(sheet.quest.heardFrom).toBe("keeper");
+    expect(pickedQuestAction(sheet.quest, legalActions(w), w.revision)).toBeNull();
+    expect(createQuestTable()(w, "vale", ["vale", "keeper", "lamp"]).some(t => t.owner === "moth")).toBe(false);
+    expect(questReminder(w, "vale", "lamp", () => true)).toBe("Pip · Trade Lamp for Black cloth");
+    expect(questReminder(w, "vale", "lamp", id => id !== "moth")).toBe("");
+    expect(questReminder(w, "vale", "lamp", id => id !== "cloth")).not.toContain("cloth");
     w.actors.moth.trust.vale = 2;
+    expect(createQuestTable()(w, "vale", ["vale"]).some(t => t.owner === "moth")).toBe(false);
     const entry = createQuestTable()(w, "vale", ["vale", "keeper"]).find(t => t.owner === "moth");
-    expect(entry).toMatchObject({ beside: "vale", quest: { heardFrom: "keeper" } });
-    expect(questTalkCaption(entry.quest, "keeper", () => true)).toBe("Talk to the keeper · Trade Lamp for Black cloth");
-    expect(questTalkCaption(entry.quest, "keeper", () => false)).not.toMatch(/keeper|Lamp|cloth/);
+    expect(entry).toMatchObject({ beside: "keeper", quest: { heardFrom: "keeper" } });
+    const besideItem = createQuestTable()(w, "vale", ["vale", "keeper", "lamp"]).find(t => t.owner === "moth");
+    expect(besideItem.beside).toBe("lamp");
     expect(pickedQuestAction(entry.quest, legalActions(w), w.revision).action).toEqual(help());
     const chosen = reload(act(w, { kind: "assist", target: "moth" }));
     expect(playerQuestCards(chosen)[0]).toMatchObject({ assisting: "moth", seals: 0 });
@@ -84,18 +84,17 @@ describe("a selected quest and a listener", () => {
   });
 });
 
-it("raises the seller's priced quest once after Ask and leaves ordinary refusals alone", () => {
+it("recalls a learned need on its item or owner without bringing remote cards into the player's hand", () => {
   const w = createWorld({ opening: false, seed: 17 });
-  w.actors.vale.place = w.actors.moth.place = "pond";
+  w.actors.vale.place = w.actors.keeper.place = "station";
+  w.actors.moth.place = "pond";
   w.items.lamp.holder = "vale";
-  const s = act(w, { kind: "ask", target: "moth", item: "cloth" });
-  learnTold(s, "moth", "vale");
-  s.actors.vale.offered = { from: "moth", turn: s.turn };
-  const table = () => [tableQuest(s, "vale", "moth")];
-  const pick = () => quotedAskCard(s, "vale", w.eventSeq, ["cloth"], table);
-  expect(pick()?.id).toBe("offer:moth");
-  expect(quotedAskCard(s, "vale", s.eventSeq, ["cloth"], table)).toBeNull();
-  expect(quotedAskCard(s, "vale", w.eventSeq, ["lamp"], table)).toBeNull();
-  delete s.actors.vale.offered;
-  expect(pick()).toBeNull();
+  const note = id => questReminder(w, "vale", id, () => true);
+  expect(note("lamp")).toBe("");
+  learnTold(w, "moth", "vale");
+  expect(note("lamp")).toContain("Pip");
+  expect(note("moth")).toContain("Lamp");
+  expect(note("bell")).toBe("");
+  expect(createQuestTable()(w, "vale", ["vale", "lamp", "keeper"]).some(t => t.owner === "moth")).toBe(false);
+  expect(questReminder(w, "vale", "moth", id => id !== "lamp")).toBe("");
 });

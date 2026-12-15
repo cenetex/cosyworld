@@ -78,7 +78,7 @@ import {
   tarotArtSeen,
   tarotArtKey,
 } from "./quest-card.mjs";
-import { besideOwners, previewRequest, notBehindOwners, questPile, createQuestTable, quotedAskCard } from "./quest-hand.mjs";
+import { besideOwners, previewRequest, notBehindOwners, questPile, createQuestTable } from "./quest-hand.mjs";
 import { createLandingWorld, newRunSeed } from "./pack-landing.mjs";
 import { beginPipJourney, createPipWorld, pipHeard } from "./pip-landing.mjs";
 import { locationDaylight } from "./daylight.mjs";
@@ -143,7 +143,7 @@ import {
 import {
   availableCards,
   gateBoxLabel,
-  settledChoice, questTalk,
+  settledChoice,
   invitationPartner,
   shutBoxes,
   withCardLocks,
@@ -1360,7 +1360,7 @@ function choose(id) {
   const next = transitionHandTap(
     { selected, roomFan, avatarFan, questOpen, rowCollapsed, restedChoice, expandedHolders },
     {
-      id, actor, placeHere: placeHere(), room, roomLocks, pairQuest: questOpen && !cardIsClosed(id) && questTalk(world, pickedQuest(), id),
+      id, actor, placeHere: placeHere(), room, roomLocks,
       keepLampWay: (way, partner) => people[partner] && sealedReason(world, way) === LAMP_LOCK,
       packState: pack.state, packHas: pack.has(id), packTop: Boolean(pack.frameFor(id)?.top),
       packRunning: pack.running, meeting, isThing: Boolean(things[id]), choiceKey: dialogueStack.choiceKey(),
@@ -1715,7 +1715,7 @@ const {
   visibleQuests,
   foldQuest,
   revealHandCard: (id) => revealHandCard(id),
-  tableQuest: (owner) => tableHand().find((entry) => entry.owner === owner && !entry.beside),
+  tableQuest: (owner) => tableHand().find(entry => (entry.beside ?? entry.owner) === owner),
   questEntry,
   entryIdOf,
   avatarStack,
@@ -2035,12 +2035,6 @@ function renderTable() {
   $("hand").dataset.presentedRevision = String(world.revision);
   $("place-title").textContent = knownName(placeHere());
   const actor = currentActor(world);
-  const price = !rowCollapsed && quotedAskCard(world, actor, seenEventSeq, selected, tableHand);
-  if (price) {
-    selected = []; questOpen = price.id;
-    expandedHolders.add(price.owner);
-    if (restedChoice !== null) restedChoice = dialogueStack.choiceKey();
-  }
   if (rowCollapsed) expandedHolders.clear();
   else for (const id of selected)
     if (!cardIsClosed(id) && (people[id] || id === placeHere())) expandedHolders.add(id);
