@@ -305,3 +305,4 @@ export { minorChart } from "./world/minor-chart.mjs";
 export { questMinor, memoryMinor, receiptMinor, playMinor } from "./world/minor-quests.mjs";
 export { talkContext } from "./world/aftermath.mjs";
 export { grievancesForActor, isContestedTarget, oathNarrativeFacts, recordOathGrievance, registerContested, swearCoalition } from "./world/mythic-oaths.mjs";
+export { enableMythicWrath, slightWarrior, isWithdrawn, triggerGriefFlip, vengeanceOf, openRansom, ransomOf, wrathNarrativeFacts } from "./world/mythic-wrath.mjs";
