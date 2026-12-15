@@ -173,7 +173,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
     stroke(curl, gold, 2.2);
   }
   const skyline = !rural || (!road && grove) || (name === "ship" && !painting.includes("at-sea"));
-  if (skyline && name !== "assembly") {
+  if (skyline && name !== "assembly" && name !== "argos-palace") {
     for (let i = 0; i < 64; i++) {
       const x = roll() * 27 - 13.5,
         z = -15 + roll() * 7;
@@ -266,10 +266,15 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
     temple(roll() * 2 - 1, 0.66, -6.2, 4.9 + roll() * 2.1, 2.79 + roll() * 0.46, 6);
   if (house || walled) {
     const high = house ? 6 : 3.37;
+    const bays = name === "argos-palace" ? 2 : 3;
+    const width = 2 * bays + .1;
     for (const a of [-1, 1]) {
-      block(a * 4.19, 0, -4, 6.1, high, 0.65, house ? "#d7905e" : "#bf845c", gold, "#875360");
-      for (let j = 0; j < 5; j++) column(a * (1.39 + j * 2), 0.65, -3.25, high - 0.64, 0.205);
-      for (let j = 0; j < 3; j++) {
+      const sections = bays === 2 ? 2 : 1;
+      for (let j = 0; j < sections; j++)
+        block(a * (1.14 + width * (j + .5) / sections), 0, -4, width / sections, high, .65,
+          house ? "#d7905e" : "#bf845c", gold, "#875360");
+      for (let j = 0; j < (bays === 2 ? 2 : 5); j++) column(a * (1.39 + j * 2), 0.65, -3.25, high - 0.64, 0.205);
+      for (let j = 0; j < bays; j++) {
         const x = a * (2.27 + j * 2);
         block(x, 0.73, -3.48, 1.24, 2.37, 0.09, accent);
         for (let i = 0; i < 7; i++)
@@ -287,7 +292,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
             );
       }
     }
-    frieze(0, 3.21, -3.37, 15);
+    frieze(0, 3.21, -3.37, bays === 2 ? 10.6 : 15);
     if (house) block(0, 3.55, -4, 15, 4, 0.72, red);
     if (painting.includes("closed"))
       for (let i = 0; i < 14; i++)
