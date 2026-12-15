@@ -790,9 +790,17 @@ try {
   await selectCard(battle, "cloth");
   await readyActionButton(battle, "ask").click();
   await settleHand(battle);
-  await clearSelection(battle);
-  await selectCard(battle, "cloth");
-  await readyActionButton(battle, "threaten").click();
+  const advance = battle.locator("#dialogue-advance");
+  if (await advance.isVisible()) await advance.click();
+  const threaten = readyActionButton(battle, "threaten");
+  assert.equal(await threaten.textContent(), "Tap to threaten Pip for Black cloth");
+  assert.equal(
+    await battle.locator(".action-beat-text").textContent(),
+    "Pip doesn't trust Vale enough yet. This starts a standoff.",
+  );
+  await threaten.focus();
+  await battle.waitForTimeout(500);
+  await battle.keyboard.press("Enter");
   const fight = battle.locator("#stage[data-combat][data-recede]");
   await fight.locator("#combat-caption:not([hidden])").waitFor();
   const scenery = fight.locator("#shore-canvas");
@@ -808,6 +816,7 @@ try {
   assert.equal(await fight.locator("[data-shore-actor]:visible").count(), 2);
   await settleHand(battle);
   await battle.keyboard.press("Escape");
+  await battle.locator('#hand .card[aria-pressed="true"]').first().waitFor({ state: "detached" });
   await selectCard(battle, "moth");
   await readyActionButton(battle, "attack").click();
   await settleHand(battle);

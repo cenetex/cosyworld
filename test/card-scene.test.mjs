@@ -665,7 +665,8 @@ describe("JRPG scenes", () => {
     let plain = createWorld();
     let spoken = createWorld();
     for (let turn = 0; turn < 120; turn++) {
-      const kind = turn % 10 === 0 ? "move" : turn % 3 ? "wait" : "talk";
+      const kind =
+        turn === 119 ? "ask" : turn % 10 === 0 ? "move" : turn % 3 ? "wait" : "talk";
       const choose = (s) =>
         legalActions(s).find(
           (a) =>

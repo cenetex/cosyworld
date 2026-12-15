@@ -362,7 +362,7 @@ describe("shared Ajax testimony", () => {
       for (let n = 0; n < AJAX_RESIDENT_WAIT && !available("mara", "talk", teucer); n++)
         act("mara", "wait");
       const { events } = act("mara", "talk", teucer);
-      const line = events.find((e) => e.disclosedFactId);
+      const line = events.find((e) => e.disclosedFactId === topic);
       expect(line).toMatchObject({
         actorId: "greek-ajax-teucer",
         targetId: "mara",

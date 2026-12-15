@@ -373,7 +373,8 @@ it("shows a second traveler the public deed and none of the first one's own reco
   expect(m.plays.length).toBeGreaterThanOrEqual(secondRoad.length);
   for (const id of travelers) expect(m.world.actors[id].place).toBe(grave);
   const [spade] = rites[2];
-  m.recoverShovel().act("give", { item: spade, target: mourner });
+  m.recoverShovel().walk(m.world.actors[mourner].place);
+  m.act("give", { item: spade, target: mourner }).walk(grave);
   for (const action of Object.values(riteAction)) {
     expect(m.retried(action)).toBe(false);
     expect(traveler(engine, m.world, "vale").retried(action)).toBe(false);
