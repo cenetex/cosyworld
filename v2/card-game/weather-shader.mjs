@@ -158,11 +158,23 @@ void main() {
     float fog = smoothstep(0.38, 0.82, bank + 0.3 * ground) * ground;
     fog = u_mist * (fog * 0.8 + wisps * 0.18 * (1.0 - uv.y * 0.6));
     fog = clamp(fog, 0.0, 0.72);
-    vec3 tone = u_mistTint * mix(1.0, 0.42, u_dark);
+    vec3 mist = mix(u_mistTint, vec3(.91, .84, .74), .18 * (1.0 - u_dark));
+    vec3 tone = mist * mix(vec3(1.0), vec3(.36, .4, .49), u_dark);
     color = tone * fog + color * (1.0 - fog);
     alpha = fog + alpha * (1.0 - fog);
   }
 
+  if (u_rain < 0.05 && u_dark < 0.35) {
+    vec2 g = st * 8.0;
+    float seed = hash2(floor(g) + 3.4);
+    float t = u_time * (0.3 + 0.35 * seed) + 45.0 * seed;
+    vec2 drift = 0.23 * vec2(sin(t), cos(0.73 * t));
+    float r = length(fract(g) - 0.5 - drift);
+    float dust = 0.14 * exp(-48.0 * r) * smoothstep(0.0, 1.0, sin(t * 1.6));
+    dust *= (1.0 - smoothstep(0.1, 0.35, u_dark)) * (1.0 - u_cloud);
+    color = mix(color, vec3(1.0, 0.84, 0.54), dust);
+    alpha = dust + alpha * (1.0 - dust);
+  }
   if (u_rain < 0.05 && u_dark > 0.35) {
     vec2 g = vec2(st.x * 9.0, uv.y * 12.0);
     float seed = hash2(floor(g) + 7.1);

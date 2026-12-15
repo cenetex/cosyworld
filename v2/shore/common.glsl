@@ -27,6 +27,17 @@ float noise(vec2 p) {
   f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
 }
+float smokeCurl(vec2 q,float t){
+  q.y-=t*.56;
+  q.x+=.34*sin(q.y*2.3+.28*t);
+  float curl=noise(q);
+  return .68*curl+.32*noise(q*2.13+vec2(1.7*curl,.16*t));
+}
+float aerialBand(float d,float y,float airW){
+  float low=1.-smoothstep(.3,6.,y);
+  float veil=.08*smoothstep(0.,10.,d)+(.58+.22*low)*smoothstep(10.,26.,d);
+  return sat(airW*veil+(.11+airW*.74)*smoothstep(26.,44.,d));
+}
 vec3 pondWaves(vec2 q,float t){
   return vec3(noise(q+vec2(t*.18,t*.48)),noise(q*vec2(3.1,2.6)-t*.6),noise(q*vec2(9.4,13.3)+t));
 }

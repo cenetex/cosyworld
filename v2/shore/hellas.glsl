@@ -43,13 +43,17 @@ vec3 ridge(vec2 q,float size){
   vec3 mid=mix(vec3(.16,.331,.375),vec3(.613,.658,.492),.65*brush+.35*rock);
   float grove=.79+3.1*patina(vec2(q.x*.19,1.5))+.73*brush;
   vec3 near=mix(vec3(.155,.291,.206),vec3(.627,.668,.276),brush);
+  vec3 mist=mix(air.rgb,vec3(1.,.89,.73),.37*(1.-night));
+  float veil=(.31+.22*cloud)*(1.-.7*night);
+  far=mix(far,mist,veil*(1.-smoothstep(.0,2.6,q.y-hill)));
+  mid=mix(mid,mist,.72*veil*(1.-smoothstep(.0,1.7,q.y-grove)));
   vec3 land=mix(near,mid,smoothstep(grove-.1,grove,q.y));
   land=mix(land,far,smoothstep(hill-.08,hill,q.y));
   land*=sunlight;
   land=mix(land,vec3(1.,.68,.42),.38*goldenHour()*smoothstep(crest-4.,crest,q.y));
   return mix(land,coastalSky(sky,q,size),smoothstep(crest-.08,crest,q.y));
 }
-vec3 blocks(vec2 q,vec3 color,float grit,float weather,float aa){
+vec3 blocks(vec2 q,vec3 color,float grit,float weather,float aa,bool paving){
   vec2 a=q+(.014+.027*grit)*(weather-.5);
   a.x+=.5*mod(floor(a.y),2.);
   vec2 seam=.5-abs(fract(a)-.5);
@@ -57,8 +61,9 @@ vec3 blocks(vec2 q,vec3 color,float grit,float weather,float aa){
   float crack=band(edge,.004+grit*.006,aa);
   float bevel=band(edge-.019,.008,aa);
   vec3 stone=color*(.95+.17*hash(floor(a))+.2*(weather-.5));
-  stone+=vec3(.19,.16,.1)*bevel*(1.-crack);
-  return mix(stone,stone*vec3(.55,.51,.54),crack);
+  if(paving)stone*=1.+vec3(.09,.022,-.085)*(hash(floor(a)+13.)-.5);
+  stone+=vec3(.098,.083,.061)*bevel*(1.-crack);
+  return mix(stone,stone*vec3(.74,.71,.73),crack);
 }
 // A repeating stepped key between bronze rails.
 float keyPattern(vec2 uv){
@@ -85,7 +90,7 @@ vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
   if(mat==9 || mat==10){
     bool ground=mat==9;
     vec2 cell=ground?q*vec2(1.08,1.67):q*vec2(1.21,2.51);
-    c=mix(c,blocks(cell,c,grit,weather,aa),ground?.60:.80);
+    c=mix(c,blocks(cell,c,grit,weather,aa,ground),ground?.60:.80);
     if(ground && fine){
       float vein=patina(q*vec2(.85,2.86)+weather*.36);
       c*=mix(1.,.91+.16*vein-.104*band(vein-.49,.004,.019),detail);
@@ -156,7 +161,7 @@ vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
   if(axis.y>.62 && (mat==9 || mat==16 || mat==21)){
     float canopy=patina(q*.48+vec2(tm*.009,0.));
     float mottled=smoothstep(.53,.74,canopy+.095*weather);
-    c*=mix(vec3(1.),vec3(.64,.733,.858),mottled*(1.-night));
+    c*=mix(vec3(1.),vec3(.64,.733,.858),mottled*(mat==9?.23:1.)*(1.-night));
   }
   c*=sunlight*mix(key,.83+.28*key,night);
   return c;
