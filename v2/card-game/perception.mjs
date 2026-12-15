@@ -1,6 +1,7 @@
 // Select what this speaker notices from the committed scene. The server supplies the wording.
-import { exits, itemPlace, entityActive } from "./rules.mjs";
+import { exits, itemPlace, entityActive, fateTraits, packPeople, knownActors, placeLightSource } from "./rules.mjs";
 import { waySaid } from "./branch-ways.mjs";
+import { found } from "./world/found.mjs";
 
 // The play itself is the conversation, or nothing happened.
 const QUIET = new Set(["wait", "talk"]);
@@ -90,15 +91,29 @@ function arrival(world, id, present, here) {
   return gone ? { gone } : came ? { came } : {};
 }
 
+export function portalGlimpse(world, speaker, here = world.actors[speaker]?.place, covered) {
+  const observer = world.actors[speaker];
+  if (!observer || observer.place !== here || observer.sleeping || observer.awake === false ||
+      (fateTraits(world, speaker).senses ?? packPeople[speaker]?.senses)?.includes("blind")) return [];
+  const rooms = placeLightSource.openDoorways(world, here, speaker, covered);
+  if (!rooms.length) return [];
+  return knownActors(world).filter(id => {
+    const actor = world.actors[id];
+    return rooms.includes(actor.place) && !actor.sleeping && actor.awake !== false &&
+      !actor.fate && !covered?.(id) && found(world, speaker, id);
+  });
+}
+
 export function perception(world, id, cast) {
   const { speakers, entries, actor, present, desire, location } = cast;
   const listener = listenerOf(speakers, id, actor);
   const here = world.actors[id].place;
+  const glimpse = !desire?.location && desire?.avatars?.length &&
+    portalGlimpse(world, id, here, cast.isCovered).find(other => desire.avatars.includes(other));
+  const toward = desire?.location || (glimpse && world.actors[glimpse].place);
   const pull =
-    desire?.location &&
-    exits(world, here, id).includes(desire.location) &&
-    waySaid(world, id, desire.location)
-      ? desire.location
+    toward && exits(world, here, id).includes(toward) && waySaid(world, id, toward)
+      ? toward
       : null;
   const wanted = (desire?.items || []).filter(
     (item) => itemPlace(world, item) === here,
