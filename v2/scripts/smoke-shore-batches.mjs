@@ -70,11 +70,42 @@ export async function checkTerrainBatches(browser, origin) {
       submit();
       frame();
       gpu._clear_terrain();
-      return { counts, error: gl.getError() };
+      gl.drawElements = draw;
+      gpu.drawCast = () => {};
+      data[7] = 0;
+      const plate = buildTerrain(({ quad }) => quad("#ff0000", [
+        [-2, .3, -3], [2, .3, -3], [2, 3, -3], [-2, 3, -3],
+      ]))[0].vertices;
+      const pixels = new Uint8Array(64 * 64 * 4);
+      const phases = [];
+      for (const tag of [0, 64, 128, 192]) {
+        for (let i = 8; i < plate.length; i += 9) plate[i] = tag;
+        gpu.vertices = plate;
+        if (!gpu._add_batch(plate.length / 9, 0, 0)) throw Error("Visibility upload failed");
+        const coverage = [];
+        for (const t of [0, .13, .25, .5, .75, .87, 1]) {
+          data[139] = t;
+          if (!gpu._frame(256, 256, 1, 0)) throw Error("Visibility frame failed");
+          gl.readPixels(96, 96, 64, 64, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+          let red = 0;
+          for (let i = 0; i < pixels.length; i += 4)
+            if (pixels[i] > pixels[i + 1] + 90) red++;
+          coverage.push(Math.round(red / 409.6));
+        }
+        phases.push(coverage);
+        gpu._clear_terrain();
+      }
+      return { counts, phases, error: gl.getError() };
     });
     const full = 15 + 3 * 45 * 6;
     const front = 15 + 45 * 6;
     assert.equal(result.error, 0);
+    assert.deepEqual(result.phases, [
+      [10, 10, 10, 10, 10, 10, 10],
+      [10, 10, 10, 10, 5, 1, 0],
+      [0, 1, 5, 10, 10, 10, 10],
+      [0, 5, 10, 10, 10, 5, 0],
+    ]);
     assert.deepEqual(result.counts, [
       full + front,
       15,
