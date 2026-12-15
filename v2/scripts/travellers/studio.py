@@ -76,7 +76,7 @@ def generate(actor):
     recipe = resident(RECIPES, "shore", actor, version=4)
     with TemporaryDirectory() as directory:
         output = Path(directory) / "actor.glb"
-        compile_model(POND / "vale.glb", output, actor, recipe)
+        compile_model(POND / "vale.glb", output, actor, recipe, stage_sculpt=True)
         return output.read_bytes()
 
 

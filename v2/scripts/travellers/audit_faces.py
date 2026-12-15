@@ -93,6 +93,8 @@ def audit(recipes, pack, version, count, threshold, pairs):
     portraits = []
     for i in range(count):
         recipe = resident(recipes, pack, f"guest-{i}", version)
+        if version == 4:
+            recipe["stageSculpt"] = True
         families[recipe.get("headFamily", f"lid-{recipe['lid']}")] += 1
         portraits.append(portrait(anchors, recipe))
     rows = np.array(portraits)
@@ -145,7 +147,7 @@ if __name__ == "__main__":
                 "method": "RMS landmark displacement at 96 px head height across 0, 45, 90 degrees. Geometry proxy only. No human recognition test.",
                 "results": [
                     audit(recipes, args.pack, v, args.count, args.threshold, args.pair)
-                    for v in (2, 3)
+                    for v in (2, 3, 4)
                 ],
             },
             indent=2,

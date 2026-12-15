@@ -6,7 +6,7 @@ import numpy as np
 from geometry import rgb
 
 
-def receding(trim, w, h, tint, rng):
+def receding(cord, w, h, tint, rng):
     """Grow two staggered rows around the ears and nape, leaving the dome bare."""
     f = np.linspace(0, 1, 10)
     wave = np.sin(pi * f)
@@ -25,7 +25,7 @@ def receding(trim, w, h, tint, rng):
                     -0.82 - (9.45 + lift) * np.sin(theta) * np.cos(azimuth),
                 ]
             )
-            trim.cord(
+            cord(
                 points, 0.06 + 1.85 * wave**0.55, tint * rng.uniform(0.77, 1.34), n=6
             )
 
@@ -91,11 +91,11 @@ def brows(trim, w, h, tint):
         )
 
 
-def crown(trim, recipe, tint, rng):
+def crown(trim, recipe, tint, rng, cord):
     style = recipe["hair"]
     w, h = recipe["face"][:2]
     if style == "tonsure":
-        receding(trim, w, h, tint, rng)
+        receding(cord, w, h, tint, rng)
         return
     details = recipe["details"]
     hidden = any(
@@ -133,7 +133,7 @@ def crown(trim, recipe, tint, rng):
             if style in ("wave", "tousled"):
                 points[:, 1] += rng.uniform(-1.32, 1.15) * f
             points[0] *= 0.80
-            trim.cord(
+            cord(
                 points * scale,
                 0.08 + r * np.sin(0.45 + 2.66 * f) ** 0.65,
                 tint * rng.uniform(0.72, 1.36),
@@ -154,7 +154,7 @@ def crown(trim, recipe, tint, rng):
         t = np.linspace(0, 1, 13)
         for i in range(15):
             a = pi * (i / 14 - 0.5)
-            trim.cord(
+            cord(
                 np.column_stack(
                     [
                         sin(a) * (8.5 * w + 3.6 * t) + 1.1 * np.sin(9 * t + i),

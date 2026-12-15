@@ -71,10 +71,16 @@ def school_skirt(trim, recipe, tags):
     u = np.linspace(0, 1, 10)[:, None]
     pleat = np.sin(t * 16 - .27 * u)
     fold = pleat * (.22 if role == "ruby" else 1.32)
+    lift = .39 * pleat
+    if recipe.get("stageSculpt"):
+        sweep = (1 - u)**2
+        pleat = np.sin(16 * t + sweep * (.74 + .43 * np.sin(3 * t)))
+        fold = pleat * (.32 if role == "ruby" else 1.62) * (1 - .58 * u)
+        lift = sweep * (.58 * pleat + 1.53 * np.cos(t - .24) + .68 * np.cos(3 * t))
     r = (1-u) * width + u * (13 if role == "indra" else 15) + fold
     points = np.stack([
         -3*u + r * np.cos(t),
-        length + (110-length)*u + .39*pleat,
+        length + (110-length)*u + lift,
         1 - (.70*r + 1.8) * np.sin(t),
     ], axis=-1)
     color = rgb(recipe["trousers"]) * (1 + .18 * fold[..., None])
@@ -166,9 +172,17 @@ def knitwear(body, metal, trim, recipe, tags):
     t = edge + (2*np.pi-2*edge)*np.linspace(0, 1, 65)
     width = np.interp(y, [99, 111, 123, 138, 143, 147], [20, 18, 16, 18, 16, 9])
     radius = width + .25 * np.sin(t*9+y*.07)
+    lift = .25 * np.cos(7 * t)
+    if recipe.get("stageSculpt"):
+        opening = np.maximum(0, np.cos(t))
+        collar = np.clip((y - 138) / 9, 0, 1)
+        slack = np.clip((116 - y) / 17, 0, 1)
+        lift += slack * (2.1 * opening**4 - .9 * np.sin(3 * t))
+        lift -= collar * 3.1 * opening**3
+        radius += .82 * slack * np.sin(6 * t + .13 * y) + .96 * collar**2
     x = -3 - .066*(y-99) + radius*np.sin(t)
     z = (radius*.52+5) * np.cos(t)
-    points = np.stack([x, y + .25*np.cos(7*t), z], axis=-1)
+    points = np.stack([x, y + lift, z], axis=-1)
     colors = rgb(cloth) * (1 + .11*np.sin(9*t+y*.07)[..., None])
     if role == "sami":
         plaid = (np.cos(y*.82) + np.cos(t*11))

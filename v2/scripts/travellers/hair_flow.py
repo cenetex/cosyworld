@@ -1,7 +1,7 @@
 """Hair guides in rest mesh coordinates for the opaque traveller shader."""
 
 import numpy as np
-from geometry import rot, unit
+from geometry import local, rot, unit
 
 TAIL_LOCKS = 14
 BRAID_STRANDS = 3
@@ -67,7 +67,14 @@ def paint_hair(flow, body, ids, parts, hair_count, recipe):
     begin, split, stop = np.searchsorted(ids, [first, cap, end])
     style = recipe and recipe["hair"]
     sheen = {"coils": 0.27, "crop": 0.36, "bob": 0.43, "plait": 0.46}.get(style, 0.73)
-    _paint(flow[begin:split], -rot[:, 1], body.normal[ids[begin:split]], 0.24)
+    cap_ids = ids[begin:split]
+    fall = -rot[:, 1]
+    if recipe and recipe.get("stageSculpt"):
+        x, y, _ = local(body.p[cap_ids]).T
+        part = -1 if recipe.get("hairVariant", 0) % 2 else 1
+        sweep = np.outer(np.tanh((x - 1.8 * part) / 2), rot[:, 0]) - rot[:, 2]
+        fall = fall + np.clip(y[:, None] / 13, 0, 1) * sweep
+    _paint(flow[begin:split], fall, body.normal[cap_ids], 0.24)
     if stop > split:
         directions = _locks(body, cap, ids[stop - 1] + 1)
         used = ids[split:stop]

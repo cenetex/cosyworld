@@ -143,5 +143,5 @@ if __name__ == "__main__":
     recipe = resident(recipes, args.pack, args.actor, args.version)
     args.output.mkdir(parents=True, exist_ok=True)
     compile_model(
-        POND / "vale.glb", args.output / (args.actor + ".glb"), args.actor, recipe
+        POND / "vale.glb", args.output / (args.actor + ".glb"), args.actor, recipe, stage_sculpt=True
     )

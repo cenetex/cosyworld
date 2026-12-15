@@ -10,7 +10,7 @@ from geometry import Trim
 from glb import Pattern
 from hair_flow import hair_loose
 from lock_finish import finish
-from locomotion import prepare
+from locomotion import clear_hip, prepare
 from pack import catalogue
 from portrait import accessories, hair, sculpt
 from regalia import adorn
@@ -23,7 +23,10 @@ GAME = HERE.parents[1] / "card-game"
 POND = GAME / "assets/black-pond"
 
 
-def compile_model(source, file, name, recipe, *, embellish=None):
+def compile_model(source, file, name, recipe, *, embellish=None, stage_sculpt=False):
+    appearance = recipe
+    if stage_sculpt:
+        recipe = dict(recipe, stageSculpt=True)
     pattern = Pattern(source)
     body, metal = pattern.panel(0), pattern.panel(1)
     trim = Trim()
@@ -51,13 +54,15 @@ def compile_model(source, file, name, recipe, *, embellish=None):
         pattern, trim.parts, hair_loose(trim.parts, hair_count, recipe), recipe, tags
     )
     prepare(pattern, trim.parts, recipe, tags)
+    if stage_sculpt and recipe["cut"] != "seated":
+        clear_hip(pattern)
     if len(pattern.doc["skins"][0]["joints"]) > 48:
         raise ValueError("Traveller exceeds the WebGL skin palette")
-    pattern.save(file, name, recipe)
+    pattern.save(file, name, appearance)
     print(f"{name}: {count:,} triangles, {file.stat().st_size:,} bytes")
 
 
-def master(source, file):
+def master(source, file, *, stage_sculpt=False):
     pattern = Pattern(source)
     body, trim = pattern.panel(0), Trim()
     finish(trim, dict(VALE, hair="tousled", hairColor="2b2335", face=[1, 1]))
@@ -67,6 +72,8 @@ def master(source, file):
     body.build(trim.parts)
     materials(pattern, body, trim.parts, len(trim.parts), None, {})
     prepare(pattern, trim.parts, None, {})
+    if stage_sculpt:
+        clear_hip(pattern)
     pattern.save(file, "Vale", None)
 
 
@@ -76,6 +83,7 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=POND)
     parser.add_argument("--cast", type=Path, default=GAME / "shared-cast.json")
     parser.add_argument("--recipes", type=Path, default=HERE / "recipes.json")
+    parser.add_argument("--stage-sculpt", action="store_true")
     args = parser.parse_args()
     args.output.mkdir(exist_ok=True, parents=True)
     names = {
@@ -85,13 +93,14 @@ if __name__ == "__main__":
     recipes = json.loads(args.recipes.read_text())
     if set(recipes) != set(names) - {"vale"}:
         parser.error("Provide exactly one recipe per visiting traveller")
-    master(args.source, args.output / "vale.glb")
+    master(args.source, args.output / "vale.glb", stage_sculpt=args.stage_sculpt)
     for actor, recipe in recipes.items():
         compile_model(
             args.output / "vale.glb",
             args.output / (actor + ".glb"),
             names[actor],
             recipe,
+            stage_sculpt=args.stage_sculpt,
         )
     directory = (
         GAME / "black-pond" if args.output.resolve() == POND.resolve() else args.output

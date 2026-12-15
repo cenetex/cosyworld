@@ -17,6 +17,24 @@ REACH = {"L": [0.3636, RIM + 0.018], "R": [0.379, RIM + 0.028]}
 PALMS = {"L": [0.432, 1.25, 0.265], "R": [-0.167, 0.978, 0.118]}
 
 
+def clear_hip(pattern):
+    upper = pattern.doc["skins"][0]["joints"][pattern.joints.index("UpperArm.R")]
+    for clip in pattern.doc["animations"]:
+        for channel in clip["channels"]:
+            if channel["target"] != {"node": upper, "path": "rotation"}:
+                continue
+            index = clip["samplers"][channel["sampler"]]["output"]
+            keys = pattern.array(pattern.access[index], "<f", 4)
+            x, y, z, w = keys.astype(float).T
+            angle = np.arctan2(2 * (z * w - x * y), 2 * (x * x + z * z) - 1)
+            minimum = 0.55 if clip["name"].startswith("Walk") else 0.48
+            delta = np.maximum(minimum - angle, 0) / 2
+            c, s = np.cos(delta), np.sin(delta)
+            mask = delta > 1e-6
+            turned = np.column_stack((c*x + s*y, c*y - s*x, c*z - s*w, c*w + s*z))
+            keys[mask] = unit(turned[mask])
+
+
 def orient(a, b):
     """Rotate one bone axis onto another, preserving its original twist."""
     a, b = unit(a), unit(b)

@@ -166,15 +166,25 @@ def arms(trim, skin, build, gold, recipe):
         trim.loop(
             s + [0, -6, 0.95], [7.12 * build, 7.24 * build], 0.49, gold, upper, 1, 24, 6
         )
-        trim.cord(
-            [s, (s + e) * 0.5, e], np.array([5.9, 5.35, 4.15]) * build, skin, upper, 12
-        )
-        trim.bead(e, [4.63 * build] * 3, skin, upper, 16)
+        sculpt = recipe.get("stageSculpt")
+        if sculpt:
+            trim.cord(
+                [s + u * (e - s) for u in (0, 0.34, 0.52, 0.8, 1)],
+                np.array([5.86, 5.33, 5.42, 4.26, 3.86]) * build,
+                skin, upper, 12, flat=0.94,
+            )
+            trim.bead(e, np.array([4.17, 4.52, 4.24]) * build, skin, upper, 12)
+        else:
+            trim.cord(
+                [s, (s + e) * 0.5, e], np.array([5.9, 5.35, 4.15]) * build, skin, upper, 12
+            )
+            trim.bead(e, [4.63 * build] * 3, skin, upper, 16)
         forearm = "Forearm." + side
         delta = w - e
         trim.cord(
             [e + u * delta for u in (-0.05, 0.06, 0.3, 0.7, 0.91, 1.02, 1.13)],
-            [3.3 * build, 4.1 * build, 4.55 * build, 3.7, 3.2, 3, 1.1],
+            [3.32 * build, 4.08 * build, 4.48 * build, 3.44, 3.08, 2.98, 1.1]
+            if sculpt else [3.3 * build, 4.1 * build, 4.55 * build, 3.7, 3.2, 3, 1.1],
             skin,
             forearm,
             14,
@@ -214,12 +224,26 @@ def pleats(trim, profile, recipe, cloth, skirt=False):
     hem = np.clip((110 - y) / (110 - y[0]) if skirt else (y - 126) / 18, 0, 1)
     twist = hem * (1.4 if skirt else 3.7) + 1.6 * np.sin(t * 3)
     fold = np.cos(13 * t + twist) + 0.37 * np.sin(7 * t - y * 0.07)
+    sculpt = recipe.get("stageSculpt")
+    if sculpt:
+        count = {"peplos": 12, "chiton": 10, "himation": 9, "chlamys": 11}[recipe["cut"]]
+        sweep = np.sin(2 * t + 0.45) * (0.5 + hem)
+        flute = np.cos(count * t + sweep + 0.85 * hem)
+        fold = flute + 0.18 * (1 - 2 * flute**2) + 0.35 * np.cos(4 * t - hem)
     lift = hem * (
         2.2 * np.cos(t) + 0.9 * fold
         if skirt
         else 2 * np.cos(t) - 4.5 * np.maximum(0, -np.sin(t)) ** 2
     )
     depth = fold * (0.8 + hem * 0.55)
+    if sculpt and skirt:
+        lift += hem**2 * (1.38 * np.sin(3 * t + 0.6) + 0.68 * fold)
+        depth += hem**2 * (0.8 + 0.42 * fold)
+    if sculpt and not skirt:
+        front = np.maximum(0, -np.sin(t))
+        lift -= hem**2 * front**4 * (2.5 - 1.5 * np.abs(np.cos(t)))
+        d = d.astype(float)
+        d[-2] += 0.72
     if not skirt:
         # Gather the pleats into a smooth, continuous neckline.
         depth[-3:] *= np.array([[0.45], [0.12], [0]])
@@ -256,6 +280,10 @@ def mantle(trim, recipe):
     )
     wave = np.sin(u * 29 + 2 * v) + 0.5 * np.sin(u * 13 - 3 * v)
     hem = 34 - 13 * u if long else 79 + 9 * u * u
+    if recipe.get("stageSculpt"):
+        wave = np.sin(23 * u + 3 * v * (1 - u * u)) + 0.59 * np.sin(9 * u - 2 * v)
+        wave *= 1.32 - 0.75 * v
+        hem += 3.6 * np.sin(4 * u + 0.45) - 2.1 * (1 - u * u)
     x = -5 + u * (20 + (1 - v) * (16 if long else 12)) + (1 - v) * (6 if long else 0)
     y = (1 - v) * (hem + 1.4 * wave) + v * (145 + 2 * u - 3 * u * u)
     z = -5 - (1 - u * u) * 10 - (1 - v) * (19 - 5 * u) + wave * 1.55
@@ -265,6 +293,9 @@ def mantle(trim, recipe):
     # The chlamys crosses the collarbones. The himation wraps the opposite hip.
     u, v = np.meshgrid(np.linspace(0, 1, 25), np.linspace(0, 1, 19))
     wave = np.sin(v * 19 + u * 1.8)
+    if recipe.get("stageSculpt"):
+        slack = np.sin(np.pi * u)
+        wave = slack * (1.3 * np.sin(v * 16 + u * 2.2) + 0.45 * np.cos(v * 7 - u))
     x = -22 + u * 31
     y = (102 + 21 * v if long else 141 + 3 * v) * (1 - u) + (140 + 7 * v) * u
     y -= np.sin(np.pi * u) * (7 + (1 - v) * (10 if long else 8))

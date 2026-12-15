@@ -24,7 +24,7 @@ def compile_cast(directory, export):
         recipe = dict(recipes[key], version=3, school=key.removeprefix("ruby-high-"))
         name = resident["name"]
         models[key] = export / (key + ".glb")
-        compile_model(POND / "vale.glb", models[key], name, recipe, embellish=dress)
+        compile_model(POND / "vale.glb", models[key], name, recipe, embellish=dress, stage_sculpt=True)
         actors[key] = {
             "model": key,
             "name": name,

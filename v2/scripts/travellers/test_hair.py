@@ -6,10 +6,11 @@ from hashlib import sha256
 
 import numpy as np
 from build import HERE, POND
-from geometry import Trim
+from geometry import Trim, local
 from glb import Pattern
+from greek_cast import greek_cast
 from hair_flow import hair_loose, paint_hair
-from portrait import accessories, hair
+from portrait import accessories, hair, sculpt
 from residents import HEADWEAR, STYLES, resident
 
 RECIPES = json.loads((HERE / "recipes.json").read_text())
@@ -63,6 +64,41 @@ class Hair(unittest.TestCase):
         np.testing.assert_allclose((normals * xyz).sum(1), 0, atol=1e-4)
         colors = np.vstack([body.color[ids], *(p[2] for p in trim.parts)])[mask]
         self.assertTrue(np.all((colors >= 0) & (colors <= 1)))
+
+    def test_stage_roots_and_tips(self):
+        greek = greek_cast([
+            "greek-academy-socrates", "greek-antigone", "greek-elder", "greek-creon"
+        ])
+        for row in [*RECIPES.values(), *greek.values()]:
+            recipe = dict(row, stageSculpt=True)
+            with self.subTest(style=recipe["hair"]):
+                self.check_guides(recipe)
+                body = Pattern(POND / "vale.glb").panel(0)
+                sculpt(body, recipe)
+                trim = Trim()
+                hair(body, trim, recipe, np.random.default_rng(0))
+                count = len(trim.parts)
+                count -= len(hair_loose(trim.parts, count, recipe))
+                roots = []
+                for points, _, _, faces, _ in trim.parts[:count]:
+                    rings = local(points).reshape(-1, faces[0, 2], 3)
+                    roots.append(rings[0].mean(0))
+                    tip = rings[-1] - rings[-1].mean(0)
+                    self.assertLess(np.linalg.norm(tip, axis=1).max(), 0.09)
+                self.assertTrue(roots)
+                skin = body.faces[(body.faces < body.section("complexion").stop).all(1)]
+                a, b, c = local(body.p)[skin].transpose(1, 0, 2)
+                center = [0, 1.6 * recipe["face"][1], -0.3]
+                ray = np.array(roots)[:, None] - center
+                p = np.cross(ray, c - a)
+                q = np.cross(center - a, b - a)
+                det = ((b - a) * p).sum(2)
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    u = ((center - a) * p).sum(2) / det
+                    v = (ray * q).sum(2) / det
+                    t = ((c - a) * q).sum(1) / det
+                beyond = (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1)
+                self.assertTrue(beyond.any(1).all())
 
     def test_previous_recipes(self):
         # Fingerprint of the four original haircuts and their old slot choices.
