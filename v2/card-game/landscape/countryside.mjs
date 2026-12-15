@@ -115,7 +115,9 @@ function trail(kit, road, surface, grade) {
       const border = Math.abs(k - 4);
       const tint = border > 2 ? verge : border === 2 ? soil : gravel;
       const light = (border === 4 ? 0.78 : 0.91) + 0.16 * roll(i, 5 + k);
-      quad(tint, [last[k], last[k + 1], band[k + 1], band[k]], undefined, light);
+      const left = .5 + (k - 4.5) * .28, right = left + .28;
+      const uv = tint === theban.trail ? [[0, left], [0, right], [1, right], [1, left]] : undefined;
+      quad(tint, [last[k], last[k + 1], band[k + 1], band[k]], uv, light);
     }
     last = band;
   }
