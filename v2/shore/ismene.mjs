@@ -4,7 +4,7 @@ import { cardActions } from "../card-game/cards.mjs";
 import { play } from "../card-game/world.mjs";
 
 export function ismeneOpening(atGate = false) {
-  let world = createLandingWorld(packDefinition("greek-drama"), 17);
+  let world = createLandingWorld(packDefinition("greek-drama"), 18);
   for (const cards of [
     ["road-thebes"], ["courtyard"], ["wine-skin"], ["well"], ["water-jar"],
     ["courtyard"], ["water-jar", "household-token"], ["household-token", "ismene"],

@@ -109,7 +109,7 @@ export function score(start, end) {
 const diff = (a, b, path, out) => {
   if (same(a, b)) return out;
   if (
-    a && b && typeof a === "object" && typeof b === "object" &&
+    path.at(-1) !== "want" && a && b && typeof a === "object" && typeof b === "object" &&
     !Array.isArray(a) && !Array.isArray(b)
   ) {
     for (const key of new Set([...Object.keys(a), ...Object.keys(b)]))
@@ -213,6 +213,8 @@ function forgetFadedSights(s) {
     else delete seen[id];
   }
   if (seen && !Object.keys(seen).length) delete s.motives.seen;
+  for (const [id, list] of Object.entries(s.motives?.grievances || {}))
+    s.motives.grievances[id] = list.filter((g) => !(g.kind === "rival" && g.repaired));
   return s;
 }
 
