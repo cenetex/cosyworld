@@ -228,6 +228,14 @@ export function dialogueCast(world, action = null) {
     speakers[0] === currentActor(world) &&
     restingWake(world.log, currentActor(world), world.turn)?.rest === "long";
   const resting = waited || rested ? currentActor(world) : null;
+  const residents = present.filter(
+    (id) =>
+      id !== currentActor(world) &&
+      profiles[id]?.kind === "avatar" &&
+      hasTemperament(id) &&
+      !world.actors[id].awake &&
+      !world.controlledActors?.includes(id),
+  );
   const rest = waited?.rest === "long" || rested ? "long" : null;
   const wake = rest && (waited?.rest === "long"
     ? waited
@@ -247,6 +255,7 @@ export function dialogueCast(world, action = null) {
     speakers,
     ids,
     resting,
+    residents,
     rest,
     dream: wake?.dream ?? null,
     dreamTurn: wake?.dream ? wake.turn : null,

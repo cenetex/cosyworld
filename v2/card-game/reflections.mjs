@@ -1,6 +1,7 @@
 // Reflections are rules: the shared speech reducer commits a character's
 // thought, persona and dream only when they are due and grounded in the saved
 // scene. Dialogue wording lives in narrative.mjs, outside the shared engine.
+import { grievanceActive } from "./knowledge.mjs";
 import { dreamAt, profiles, storeDream, validInnerLife, witnessedBy } from "./memory.mjs";
 import { dialogueCast, restingWake, speechMemories } from "./scene-cast.mjs";
 
@@ -10,6 +11,7 @@ export function reflectionContext(world, action = null) {
   return {
     turn: world.turn,
     resting: cast.resting,
+    ...(cast.residents.length ? { residents: cast.residents } : {}),
     ...(cast.rest ? { rest: cast.rest } : {}),
     ...(cast.dream ? { dream: cast.dream } : {}),
     entities: cast.ids.map((id) => ({
@@ -40,7 +42,7 @@ export function reflectionDue(context, id, life) {
       (m) => m.kind === "event" && (last === undefined || m.turn > last),
     );
   const thought = Boolean(
-    context.resting === id &&
+    (context.resting === id || context.residents?.includes(id)) &&
       context.turn > 0 &&
       changed &&
       (last === undefined || context.turn >= last + THOUGHT_GAP),
@@ -63,7 +65,9 @@ export function validReflection(entry, world, context) {
     !r ||
     Object.keys(r).some(
       (key) =>
-        !["thought", "persona", "dream", "models", "evidence"].includes(key),
+        !["thought", "persona", "dream", "models", "evidence", "shift"].includes(
+          key,
+        ),
     )
   )
     return false;
@@ -74,6 +78,8 @@ export function validReflection(entry, world, context) {
     (!Array.isArray(r.evidence) ||
       r.evidence.join() !== sources.map((e) => e.seq).join())
   )
+    return false;
+  if (r.shift !== undefined && !validShift(world, entry.id, r.shift, sources))
     return false;
   if (
     r.models !== undefined &&
@@ -104,6 +110,43 @@ export function validReflection(entry, world, context) {
     },
     world.turn,
   );
+}
+
+export const SHIFTS = ["forgive", "trust", "wary"];
+function validShift(world, id, shift, sources) {
+  if (
+    !shift ||
+    typeof shift !== "object" ||
+    Array.isArray(shift) ||
+    Object.keys(shift).sort().join() !== "kind,target" ||
+    !SHIFTS.includes(shift.kind) ||
+    typeof shift.target !== "string" ||
+    shift.target === id ||
+    profiles[shift.target]?.kind !== "avatar" ||
+    !world.actors?.[shift.target] ||
+    !world.actors[id]
+  )
+    return false;
+  const seqs = new Set(sources.map((e) => e.seq));
+  return witnessedBy(world, id).some(
+    (m) => seqs.has(m.seq) && m.mentions.includes(shift.target),
+  );
+}
+
+function applyShift(world, id, { kind, target }) {
+  const grievances = world.motives?.grievances?.[id] || [];
+  const against = grievances.filter((g) => g.other === target);
+  if (kind === "forgive") {
+    for (const g of against)
+      if (!grievanceActive(world, g)) g.repaired = true;
+    return;
+  }
+  const actor = world.actors[id];
+  if (kind === "trust" && against.some((g) => grievanceActive(world, g)))
+    return;
+  const trust = actor.trust?.[target] ?? 0;
+  const next = Math.max(0, Math.min(3, trust + (kind === "trust" ? 1 : -1)));
+  if (next !== trust) (actor.trust ??= {})[target] = next;
 }
 
 function reflectionSources(world, context, id) {
@@ -143,6 +186,7 @@ export function saveReflection(
       thought: r.thought,
       dream: r.dream || null,
       sources: reflectionSources(world, context, entry.id),
+      ...(r.shift ? { shift: { kind: r.shift.kind, target: r.shift.target } } : {}),
       models: r.models || {
         thought: fallbackModel,
         persona: fallbackModel,
@@ -155,6 +199,7 @@ export function saveReflection(
     thoughts: [...previous.thoughts, { turn, text: r.thought }].slice(-4),
     dreams: previous.dreams,
   };
+  if (r.shift) applyShift(world, entry.id, r.shift);
   if (r.dream) {
     const wakeTurn = waitedAt(world, entry.id, turn, true)?.turn;
     const moment = dreamAt(world, entry.id, wakeTurn);
