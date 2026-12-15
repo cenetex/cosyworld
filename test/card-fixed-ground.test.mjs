@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { joinSites, worldTrails } from "../v2/card-game/realm-routes.mjs";
 import { routeSite } from "../v2/card-game/realm-scenes.mjs";
 import { countryside } from "../v2/card-game/landscape/countryside.mjs";
@@ -37,3 +38,25 @@ it.each([
   expect(branch.points.every(single.blocked)).toBe(true);
   expect(branch.points.every(reverse.blocked)).toBe(true);
 });
+
+it.each(["argos-palace", "argos-tomb", "mycenae-palace", "argive-farm", "argive-jury"])(
+  "preserves the rear facade at %s when a distant trail passes behind it", async name => {
+    const site = routeSite("greek-" + name);
+    const style = { id: site.id, seed: 17 };
+    const count = ({ rooms }) => {
+      const data = rooms.find(room => room.current).part.vertices;
+      let vertices = 0;
+      for (let i = 0; i < data.length; i += 7)
+        if (Math.abs(data[i]) <= 3 && data[i + 1] > 1 && data[i + 2] <= -2.6) vertices++;
+      return vertices;
+    };
+    const expected = count(await prepareRealm(site, style));
+    expect(expected).toBeGreaterThan(0);
+    for (const { from, to } of worldTrails()) {
+      if (from !== site.id && to !== site.id) continue;
+      const other = routeSite(from === site.id ? to : from);
+      const walk = { route: joinSites(other, site), source: { id: other.id, seed: 17 } };
+      expect(count(await prepareRealm(site, style, walk))).toBe(expected);
+    }
+  },
+);
