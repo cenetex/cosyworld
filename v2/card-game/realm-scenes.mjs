@@ -117,7 +117,6 @@ export function realmWindow(input, site, walk, previous, target, covered, closed
 
   const roads = known(site);
   let trip = walk?.route ? { route: walk.route, source: walk.source } : null;
-  // Retain the same pair on arrival, but recheck discovery and lighting on subsequent turns.
   const entry = previous?.trip?.route;
   if (!walk && entry?.b === site && openGround(entry.kind) && !closed(entry.a.id) &&
       (roads.includes(entry.a.id) || known(entry.a).includes(site.id))) {
