@@ -6,7 +6,7 @@ import { realmPlaces, realmPaths, joinSites, previewSign, worldOrigin, worldTrai
 import { sceneLink } from "../v2/card-game/shore-scenes.mjs";
 import { realmSite, crossing } from "../v2/card-game/realm-scenes.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
-import { walkMs, travelMs } from "../v2/card-game/shore-route.mjs";
+import { cameraBeat, projectFoot, shoreFloor, walkMs, travelMs } from "../v2/card-game/shore-route.mjs";
 
 const world = createWorld({ opening: true, seed: 143 });
 const site = id => realmSite({ id, world, painting: backdrop(id, world), traveler: "vale" });
@@ -132,5 +132,33 @@ it("aligns traversed and distant trails, including the Void seats", () => {
         worst = Math.max(worst, Math.abs(link.ends[i][j] + origin[j] - p[j]));
       expect(worst, a + "/" + b).toBeLessThan(1e-8);
     }
+  }
+});
+
+it("keeps a passing lane for the escort across every regional join", () => {
+  for (const { from, to } of realmPaths.values()) {
+    const a = site(from), b = site(to);
+    if (shared(a, b)) continue;
+    for (const route of [joinSites(a, b), joinSites(b, a)]) {
+      let gap = Infinity;
+      for (const close of [0, 1]) for (let i = 0; i <= 100; i++) {
+        const lead = route.mark("vale", 0, i / 100, close);
+        const escort = route.mark("keeper", 0, i / 100, close);
+        gap = Math.min(gap, Math.hypot(lead.x - escort.x, lead.y - escort.y, lead.z - escort.z));
+      }
+      expect(gap, route.a.id + "/" + route.b.id).toBeGreaterThan(.49);
+    }
+  }
+});
+
+it("follows Vale out of the harbor in portrait without losing the first steps", () => {
+  const { region, leg } = site("greek-harbor");
+  for (let i = 0; i <= 64; i++) {
+    const t = i / 64, floor = shoreFloor(844);
+    const u = region.paths[leg].follow ? t : cameraBeat(leg, t);
+    const camera = region.camera({ leg, u }, 390, 844, floor);
+    const foot = projectFoot(region.mark("vale", leg, t), camera, 390, 844, floor);
+    expect(foot.left).toBeGreaterThan(40);
+    expect(foot.left).toBeLessThan(350);
   }
 });

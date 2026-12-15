@@ -229,6 +229,12 @@ export function joinSites(a, b, wheeled = false) {
   }
   const paths = [{ from: a.id, to: b.id, points, follow: true }];
   const route = trailRoutes(paths);
+  const length = route.mark("vale", 0, 0).length;
+  const path = link?.form === "path";
+  const ladder = link?.form === "ladder";
+  const gap = door ? .135 : Math.min(.12, .92 / length);
+  const merge = Math.min(.2, 2.15 / length);
+  const side = (path || door) && q[2] > p[2] ? -1 : 1;
   return {
     a,
     b,
@@ -244,23 +250,17 @@ export function joinSites(a, b, wheeled = false) {
         if (link?.form === "ladder") onLadder(link, point);
         return point;
       }
-      if (link?.form === "path") {
-        const length = route.mark("vale", 0, 0).length;
-        const gap = Math.min(.17, 1.04 / length);
-        const lead = smoothStep(u / gap) * smoothStep((1 - u) / gap);
-        const point = route.mark("vale", leg, u - gap * .82 * lead);
-        const lane = site => site.region.seat
-          ? site.region.seat(1).x - site.region.seat(0).x : 1.13 - .44 * close;
-        point.x += (id === "keeper" ? 1 : -1) * mix(lane(a), lane(b), u) * (1 - lead);
-        point.z += .31 * lead;
-        return point;
-      }
-      const blend = smoothStep(u / 0.20) * smoothStep((1 - u) / 0.20);
-      const offset = (id === "keeper" ? 1 : -1) * (1.13 - 0.44 * close);
-      const point = route.mark("vale", leg, u - (door || link?.form === "ladder" ? 0.135 : 0.064) * blend);
-      point.x += offset * (1 - blend);
-      if (link?.form === "ladder") onLadder(link, point);
-      else if (link) point.z += 0.28 * blend;
+      const blend = smoothStep(u / merge) * smoothStep((1 - u) / merge);
+      const point = route.mark("vale", leg, u - gap * blend);
+      const lane = site => site.region.seat
+        ? site.region.seat(1).x - site.region.seat(0).x : 1.13 - .44 * close;
+      point.x += (id === "keeper" ? 1 : -1) * mix(lane(a), lane(b), u) * (1 - blend);
+      if (ladder) onLadder(link, point);
+      const lead = route.mark("vale", leg, u);
+      const lateral = Math.abs(point.x - lead.x);
+      const pass = 4 * blend * (1 - blend);
+      const bow = .62 * pass * (1 - smoothStep((lateral - .25) / .65));
+      point.z += side * (bow + (door || ladder ? 0 : .28 * blend));
       return point;
     },
     camera({ u }, w, h, floor) {
