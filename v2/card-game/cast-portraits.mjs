@@ -83,12 +83,17 @@ function refresh() {
   });
 }
 
-function display(host, subject, tile) {
+function makeCanvas(width, height) {
   const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+}
+
+function display(host, subject, tile) {
+  const canvas = makeCanvas(tile.width, tile.height);
   canvas.setAttribute("aria-hidden", "true");
   canvas.dataset.castBust = subject.role;
-  canvas.width = tile.width;
-  canvas.height = tile.height;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   ctx.drawImage(tile, 0, 0);
@@ -142,9 +147,7 @@ async function render({ role, asleep, shade, place }, bytes) {
   try {
     draw({ ...portraitPose(role, asleep), place, shade });
     if (gl.isContextLost() || gl.getError()) throw Error("Portrait unavailable");
-    const tile = document.createElement("canvas");
-    tile.width = 320;
-    tile.height = 480;
+    const tile = makeCanvas(320, 480);
     const ctx = tile.getContext("2d");
     const wash = ctx.createRadialGradient(140, 230, 24, 145, 240, 300);
     wash.addColorStop(0, "#26365d");
@@ -162,9 +165,7 @@ async function render({ role, asleep, shade, place }, bytes) {
 
 function scratchContext() {
   if (scratch) return scratch;
-  const canvas = document.createElement("canvas");
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
+  const canvas = makeCanvas(WIDTH, HEIGHT);
   scratch = canvas.getContext("webgl2", { alpha: true, antialias: false });
   if (!scratch) throw Error("Portrait rendering requires WebGL 2");
   canvas.addEventListener("webglcontextlost", event => event.preventDefault());
@@ -254,9 +255,7 @@ function readBack(gl, { framebuffer, width, height }) {
   const pixels = new Uint8Array(width * height * 4);
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER, framebuffer);
   gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
+  const canvas = makeCanvas(width, height);
   const ctx = canvas.getContext("2d"), image = ctx.createImageData(width, height), row = width * 4;
   for (let y = 0; y < height; y++) for (let x = 0; x < row; x += 4) {
     const from = (height - 1 - y) * row + x, to = y * row + x, alpha = pixels[from + 3];
