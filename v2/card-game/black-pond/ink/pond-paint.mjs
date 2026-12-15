@@ -234,10 +234,12 @@ const sky =
   common +
   `
 uniform sampler2D brushMap;
+uniform float skyCover;
 ${realmSky}
 in vec2 uv;
 out vec4 pixel;
 void main(){
+ if(skyCover<1. && skyCover<=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;
  vec2 p=(uv-vec2(frame.z,1.-frame.y))*vec2(frame.w,1.)/frame.x;
  float x=atan(p.x)+eye.w;
  if(realm!=0){
@@ -360,7 +362,7 @@ export function painter(gl, sharedDepth = false) {
       Object.fromEntries(
         [
           "sharedDepth", "realm", "darkness", "warmth", "sunlight", "air", "water",
-          "origin", "placeOffset", "visibility",
+          "origin", "placeOffset", "visibility", "skyCover",
           "brushMap",
           "haze",
           "preview",
@@ -409,6 +411,7 @@ export function painter(gl, sharedDepth = false) {
     {
       origin = [0, 0, 0],
       realm = 0,
+      skyFrom = realm, skyTo = realm, skyMix = 1,
       palette = daylight,
       haze = 0,
       contacts,
@@ -465,8 +468,28 @@ export function painter(gl, sharedDepth = false) {
     } else brush.begin(w, h);
     gl.bindVertexArray(null);
     if (location) {
-      gl.uniform1i(use(skyPass).brushMap, 3);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const sky = use(skyPass);
+      gl.uniform1i(sky.brushMap, 3);
+      function horizonPass(id, cover) {
+        if (id < 0 || cover <= 0) return;
+        gl.uniform1i(sky.realm, id);
+        gl.uniform3fv(sky.sunlight, id && id !== 3 ? palette.shade : [1, 1, 1]);
+        gl.uniform1f(sky.skyCover, cover);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+      if (skyFrom === skyTo || skyMix >= 1) horizonPass(skyTo, 1);
+      else if (skyMix <= 0) horizonPass(skyFrom, 1);
+      else if (skyFrom < 0 || skyTo < 0) horizonPass(Math.max(skyFrom, skyTo), skyFrom < 0 ? skyMix : 1 - skyMix);
+      else {
+        gl.depthMask(false);
+        horizonPass(skyFrom, 1);
+        gl.depthMask(true);
+        gl.enable(gl.BLEND);
+        gl.blendColor(0, 0, 0, skyMix);
+        gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
+        horizonPass(skyTo, 1);
+        gl.disable(gl.BLEND);
+      }
     }
     const u = use(solid);
     gl.uniform1i(u.preview, Number(!location));
