@@ -171,6 +171,11 @@ export function firstLoafAction(world, quest, known, legal) {
 }
 
 export function questGuidance(world, quest, legal, known = () => true) {
+  if (quest?.offer && quest.step?.verb === "trade" && !quest.locked &&
+      [quest.offer, quest.target, quest.step.for].every(known)) {
+    const trade = questStep(world, quest, false, legal)?.action;
+    if (trade) return { action: trade };
+  }
   if ((!quest?.phase && !(quest?.assisting && quest.returnTrip)) || quest.pendingTarot) return null;
   const plan = questStep(world, quest, false, legal);
   const action = plan?.action && legal.find(a => a.actor === quest.actor && a.key === plan.action.key);

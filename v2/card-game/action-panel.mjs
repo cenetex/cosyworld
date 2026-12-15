@@ -11,7 +11,6 @@ import {
   TOO_MANY_ITEMS,
   asleepReason,
   cardActions,
-  questTalk,
   playLabel,
   playText,
   restPlays,
@@ -31,13 +30,13 @@ import {
   tapPrompt,
 } from "./presentation.mjs";
 import { playCommit } from "./card-sfx.mjs";
+import { questReminder } from "./quest-hand.mjs";
 import { pickedQuestAction } from "./quest-action.mjs";
 import { firstLoafAction, questGuidance } from "./quest-step.mjs";
 import {
   isTarotKey,
   minorTitle,
   offerWords,
-  questTalkCaption,
   questTier,
   revealedMinor,
   tarotBack,
@@ -457,9 +456,8 @@ export function createActionPanel({
     const rested = shownPhase !== "choosing";
     const packAsk = !rested ? prompt : null;
     const chosen = packAsk ? [] : selected;
-    const paired = questOpen && chosen.length === 1 && !rested && !cardIsClosed(chosen[0])
-      ? questTalk(world, pickedQuest(), chosen[0]) : null;
-    const { actions: offered, hint } = paired ? { actions: [paired] } : cardActions(world, chosen);
+    const visible = id => known(id) && !masked(id);
+    const { actions: offered, hint, price } = cardActions(world, chosen, visible);
     const lastWait = getLastWait();
     const ready = restPlays(
       world,
@@ -485,7 +483,6 @@ export function createActionPanel({
     const openingBox = lockShown?.reveal;
     const questShown = !packAsk && !selected.length && !rested && !coveredPick ? pickedQuest() : null;
     const loaf = questShown?.ritual === "first-loaf";
-    const visible = id => known(id) && !masked(id);
     const questLegal = questShown ? legalActions(world) : [];
     const guide = questGuidance(world, questShown, questLegal, visible);
     const questAction = loaf ? null : pickedQuestAction(questShown, questLegal, world.revision, abandonQuest, guide);
@@ -518,7 +515,7 @@ export function createActionPanel({
     const noPlay =
       !rested &&
       !closed &&
-      !questOpen &&
+      !questOpen && !price &&
       !rowCollapsed &&
       !only &&
       !asleep &&
@@ -542,7 +539,7 @@ export function createActionPanel({
         : "",
       sentence = shownText(lockShown
         ? lockShown.text
-        : paired ? questTalkCaption(pickedQuest(), paired.target, visible)
+        : price && !only ? hint
         : questShown
           ? refused || (questShown.offer
             ? offerWords(questShown, known)
@@ -557,9 +554,9 @@ export function createActionPanel({
             ).replace(/\b(the|an?) (?:the|an?) /giu, "$1 "));
     heading.hidden = !sentence;
     const play = !closed && !packAsk && !refused && only;
-    const context = !paired && play?.kind === "talk" && !play.phase && !questShown &&
+    const context = play?.kind === "talk" && !play.phase && !questShown &&
       talkContext(world, actor, play.target, visible);
-    const minor = paired ? revealedMinor(pickedQuest(), visible) : questShown ? revealedMinor(questShown, visible)
+    const minor = questShown ? revealedMinor(questShown, visible)
       : context ? context.minor
       : (play?.kind === "ask" || play?.minor && ["give", "drop"].includes(play.kind)) &&
         [play.item, play.target, play.decision?.other].every(id => !id || visible(id))
@@ -610,7 +607,7 @@ export function createActionPanel({
       !packAsk && (!lockShown || Boolean(coveredPick) || Boolean(lockShown.curse)),
     );
     // A quest keeps its own tier; other plays take the rarest selected card.
-    const talkReward = !paired && !refused && only?.kind === "talk" && !masked(only.target)
+    const talkReward = !refused && only?.kind === "talk" && !masked(only.target)
       ? talkRewardPreview(world, actor, only.target)
       : null;
     const talkTier = talkReward ? talkRewardTier(world, actor, only.target) : null;
@@ -637,7 +634,7 @@ export function createActionPanel({
         tier: talkTier,
         disabled: !refused && selectionBlocked(),
         label: shownLabel(only, world),
-        title: paired ? sentence : shownText(refused || lockShown?.acceptText || playText(only)),
+        title: shownText(refused || lockShown?.acceptText || playText(only)),
       },
       sentence,
       (action, renderedAt) => (playCommit(), commitAction(action, revision, renderedAt)),
@@ -829,6 +826,8 @@ export function createActionPanel({
     const note = document.querySelector(".action-beat-note");
     const travel = travelPreview(world, questAction?.action ?? play, heading, shownText);
     let noteText = travel ?? guide?.note ?? context?.note ?? "";
+    if (!noteText && !closed && !rested && !price && chosen.length === 1)
+      noteText = questReminder(world, actor, chosen[0], visible);
     if (!closed && (viewed === AJAX_GRAVE || viewed === AJAX) && !masked(viewed) &&
         world.actors[actor].place === AJAX_GRAVE && world.actors[AJAX]?.fate?.state === "shade")
       noteText = "Bring Linen and the Camp’s Grave Tools here, then choose Bury on Ajax.";

@@ -3,6 +3,7 @@ import { elysiumModelTalked, isElysiumModel, isElysiumModelToken, keepsElysiumTo
 import { gateGuardIds, gatePost, kingTrusts } from "../gate-presence.mjs";
 import { controlledByHuman, heldByHuman, humanAvatar, residentAvatar } from "../human-cast.mjs";
 import { canLiftGuardShield, ownsGuardShield } from "../guard-shields.mjs";
+import { canBorrowPondLamp } from "../pond-lamp-loan.mjs";
 import { learnTold } from "../quest-learn.mjs";
 import { askOffer } from "../offer-chance.mjs";
 import { isDoomCard } from "./prophecy.mjs";
@@ -125,6 +126,26 @@ export function askPrice(s, owner, viewer, item) {
       ownsGuardShield(owner, item) || ownsGuardShield(viewer, want.target) ||
       !canLiftGuardShield(s, viewer, item) || !tradeWilling(s, viewer, want.target, item)) return null;
   return want.target;
+}
+
+export function itemPrice(s, actor, item, legal, visible) {
+  const owner = s.items[item]?.holder;
+  if (!s.actors[owner] || actor === owner || humanHeld(s, owner) ||
+      !visible(owner) || !visible(item) || protectedGood(s, item) ||
+      keepReason(s, owner, item) || keepsServing(s, owner, item, actor) ||
+      canBorrowPondLamp(s, actor, item, owner) || willingToGive(s, owner, item, actor)) return null;
+  const price = askPrice(s, owner, actor, item);
+  const offers = legal.filter(a => a.kind === "trade" && a.actor === actor &&
+    a.target === owner && a.receive === item && visible(a.item) &&
+    !protectedGood(s, a.item) && !keepReason(s, actor, a.item) &&
+    tradeWilling(s, actor, a.item, item));
+  const action = offers.find(a => a.item === price) ?? offers.sort((a, b) =>
+    valueOf(s, actor, a.item) - valueOf(s, actor, b.item) || a.item.localeCompare(b.item))[0];
+  if (action) return { face: "up", action };
+  if (!legal.some(a => a.kind === "ask" && a.actor === actor && a.target === owner && a.item === item)) return null;
+  const payment = price || ids.find(id => s.items[id]?.holder === s.actors[actor].place &&
+    visible(id) && !protectedGood(s, id) && tradeWilling(s, actor, id, item));
+  return payment ? { face: visible(payment) ? "locked" : "down", payment } : null;
 }
 
 const priceMemory = (s, owner, viewer, want) =>
