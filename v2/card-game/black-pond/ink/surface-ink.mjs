@@ -1,7 +1,5 @@
 import { link } from "./tracing.mjs";
 
-// The sign of tip.x selects the ribbon edge. Its magnitude selects the
-// scale at which the stroke becomes legible, without widening the vertex.
 function strokeLevel(id, kind, points, grain) {
   if (kind === "face") {
     if (/\.(lash|brow|pupil|glint|seam)$/.test(id)) return 1;
@@ -9,12 +7,9 @@ function strokeLevel(id, kind, points, grain) {
   }
   if (kind === "hand") return /-(thumb|index)$/.test(id) ? 1 : 3;
   if (kind === "lamp") return /-(inner|wire|shadow|guard|hinge)$/.test(id) ? 3 : 1;
-  // Spirit patterns are tagged as cloth, including their faces.
   if (/^(moth|keeper)-/.test(id))
     return /-(dial|numeral|cheek|tuft|ruff)-/.test(id) ? 3 : 1;
   if (kind === "hair" || kind === "cloth") {
-    // Keep some long locks and folds even at a distance. The stable path
-    // hash prevents the selection from changing with pose or camera motion.
     if (points.length >= 7 && grain % 4 === 0) return 1;
     return points.length >= 6 && grain % 2 === 1 ? 2 : 3;
   }
@@ -50,7 +45,6 @@ vec2 direction(vec2 v){return v/max(.0001,length(v));}
 void main(){
   float side=sign(tip.x);
   float coverage=abs(tip.x)==1. ? 1. : abs(tip.x)==2. ? detail.x : detail.y;
-  // Each strip has a single level. Cull it before any texture fetches.
   if(coverage==0.){
     gl_Position=vec4(2.,2.,2.,1.);
     return;
@@ -185,6 +179,17 @@ export function ribbons(paths) {
   };
 }
 
+export function strokePart(material, mesh, paths) {
+  const ids = [...new Set(paths.flatMap(p => p.points))].sort((a, b) => a - b);
+  const index = new Map(ids.map((id, i) => [id, i]));
+  return {
+    material,
+    vao: mesh.anchors(ids),
+    count: ids.length,
+    paths: paths.map(path => ({ ...path, points: path.points.map(i => index.get(i)) })),
+  };
+}
+
 export function pen(gl) {
   const pipeline = link(gl, vertex, fragment);
   const loc = (key) => gl.getUniformLocation(pipeline, key);
@@ -259,6 +264,7 @@ export function pen(gl) {
     return {
       count: paths.length,
       capture(uniform) {
+        if (!used) return;
         gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, feedback);
         gl.enable(gl.RASTERIZER_DISCARD);
         gl.beginTransformFeedback(gl.POINTS);
@@ -288,6 +294,7 @@ export function pen(gl) {
         gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null);
       },
       draw(s, scale, h) {
+        if (!used) return;
         const { width, height } = gl.canvas;
         gl.useProgram(pipeline);
         gl.uniform2f(viewport, width, height);

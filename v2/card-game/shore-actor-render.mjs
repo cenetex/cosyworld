@@ -4,7 +4,7 @@ import { actorHeight, placement, playable } from "./shore-route.mjs";
 import { expressionTrack } from "./live-expression.mjs";
 import { shoreRig } from "./shore-rig.mjs";
 import { brush, paintVertex, paintFragment } from "./black-pond/paint.mjs";
-import { pen } from "./black-pond/ink/surface-ink.mjs";
+import { pen, strokePart } from "./black-pond/ink/surface-ink.mjs";
 import { spiritPaths } from "./black-pond/ink/spirits.mjs";
 import { characterPaths } from "./black-pond/ink/portrait-paths.mjs";
 import { lampPaths } from "./black-pond/ink/lamp-paths.mjs";
@@ -297,9 +297,9 @@ export async function createPortrait(gl, id, bytes) {
   const height = actorHeight(id);
   const human = id !== "moth" && id !== "keeper";
   const parts = [];
-  const model = await shoreRig(gl, bytes, (material, vao, mesh) => {
+  const model = await shoreRig(gl, bytes, (material, _vao, mesh) => {
     const paths = shoreStrokes(id, material, mesh);
-    if (paths.length) parts.push({ material, vao, count: mesh.positions.length / 3, paths });
+    if (paths.length) parts.push(strokePart(material, mesh, paths));
   }, id.startsWith("greek-") ? height : undefined);
   if (!shaders.has(gl) || !gl.isProgram(shaders.get(gl).program))
     shaders.set(gl, uniforms(gl));
@@ -529,8 +529,6 @@ export async function createPortrait(gl, id, bytes) {
     render.strokes = () => {
       const h = gl.drawingBufferHeight;
       const size = route ? h * route.projection[1] * rayZ : scale * h;
-      // Estimate head height at the actor's depth in CSS pixels. Dynamic
-      // resolution and device pixel ratio should not change the ink selection.
       const headPixels = (gl.canvas.clientHeight || h) * (size / h) * height * 0.15;
       const style = { weight: 1.15, glow: palette.glow, perspective: !!route, here: true, harbor, headPixels };
       prepare(false);
@@ -551,8 +549,9 @@ export async function createPortrait(gl, id, bytes) {
   renderActor.attachLamp = async (bytes) => {
     if (disposed) return;
     const lampParts = [];
-    const rig = await shoreRig(gl, bytes, (material, vao, mesh) => {
-      lampParts.push({ material, vao, count: mesh.positions.length / 3, paths: lampPaths(mesh) });
+    const rig = await shoreRig(gl, bytes, (material, _vao, mesh) => {
+      const paths = lampPaths(mesh);
+      if (paths.length) lampParts.push(strokePart(material, mesh, paths));
     });
     if (disposed) return rig.dispose();
     lantern = rig;
