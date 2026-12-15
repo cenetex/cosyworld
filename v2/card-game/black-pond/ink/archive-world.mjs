@@ -869,7 +869,7 @@ export function archiveWorld(g, { id, seed, night, painting = "" }) {
     if (garden) {
       for (let j = 0; j < 3; j++) {
         const x = s * (2.24 + 0.13 * j),
-          z = -0.49 - j * 1.58;
+          z = -1.19 - j * 1.46;
         timber(x, 0.65, z, 1.57, 0.41, 1.31);
         bed(x, 1.04, z, 18);
         block(x, 1.36, z + 0.58, 0.39, 0.22, 0.072, linen);

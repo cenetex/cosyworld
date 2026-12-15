@@ -140,7 +140,7 @@ function trail(kit, road, surface, seed, grade) {
       const chance = roll(i, 21 * side);
       const d = 1.67 + 0.43 * chance;
       const root = at(side * d, -0.089 - 0.08 * chance);
-      if (clear([root[0], root[1] + 0.56, root[2]]))
+      if (!atlas.cliffs.has(key(Math.floor(root[0]), Math.floor(root[2]))) && clear([root[0], root[1] + 0.56, root[2]]))
         roadside(kit, root, roll(i, 22 * side), greek);
     }
     const band = [

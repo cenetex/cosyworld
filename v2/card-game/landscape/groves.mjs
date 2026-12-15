@@ -1,6 +1,6 @@
 import { bark, foliage } from "../shore-materials.mjs";
 import { scatter } from "./relief.mjs";
-import { clearance, grade, trailDistance } from "./valley.mjs";
+import { clearance, grade, trailDistance, valleySites } from "./valley.mjs";
 
 const green = ["#234d46", "#467238", "#93b64a"];
 const pink = ["#a04460", "#ec8696", "#ffd2c4"];
@@ -260,13 +260,15 @@ function conifer(kit, { x, y, z }, h, snow) {
   }
 }
 
+const cottage = valleySites.find(site => site.id === "forest-cottage");
+const cottagePass = (x, z) => Math.hypot(Math.max(0, x - cottage.x), z - cottage.z);
 const featured = [
   [-3.58, 8.45, 1.2],
   [-15.63, 9.37, 1.12],
   [-11.57, 17.5, 1.3],
   [-25.28, 20.9, 1.55],
-  [9.3, 8.63, 1.04, willow],
-  [8.08, 8.27, 0.94, pink],
+  [9.77, 8.25, 1.04, willow],
+  [8.67, 7.73, 0.94, pink],
   [3.12, 20.85, 1.35],
 ];
 
@@ -291,6 +293,7 @@ function trees(kit, { layer, field, climateAt, lotDistance }, shade) {
         y < 0.25 ||
         slope > 1.3 ||
         clearance(x, z) < 2.63 ||
+        cottagePass(x, z) < 2.63 ||
         lotDistance(x, z) < 1.1 ||
         reserves.some(([a, b, d]) => Math.hypot(x - a, z - b) < d) ||
         featured.some(([a, b]) => Math.hypot(x - a, z - b) < 3.2)
@@ -484,6 +487,7 @@ export function groves(kit, land) {
         d = trailDistance(x, z);
       if (
         d < 1.56 ||
+        cottagePass(x, z) < .9 ||
         d > 5.4 ||
         lotDistance(x, z) < 0.12 ||
         land.doorDistance(x, z) < 0.75 ||
