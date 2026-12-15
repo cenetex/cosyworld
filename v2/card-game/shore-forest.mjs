@@ -215,7 +215,7 @@ function rearEntrance({ quad, box, cylinder }, doors) {
   }
   let last = -13.34;
   function entrance(room, x, radius, side) {
-    const open = doors?.[room];
+    const open = doors?.[room] || doors?.through === room;
     const left = x - radius, right = x + radius;
     const hinge = x + side * radius;
     const angle = open ? side * 1.68 : 0;

@@ -157,7 +157,7 @@ function oak(kit, { x, y, z }, s, colors = green) {
   if (colors === willow) {
     for (let k = 0; k < 34; k++) {
       const a = 2.4 * k,
-        reach = 1.68 + 0.36 * Math.sin(3 * a);
+        reach = 1.68 + 0.36 * Math.sin(3 * a) + 0.76 * Math.min(0, Math.sin(a));
       const point = (d, h, t) => [
         x + s * (Math.cos(a) * d + t),
         y + s * h,
@@ -265,8 +265,8 @@ const featured = [
   [-15.63, 9.37, 1.12],
   [-11.57, 17.5, 1.3],
   [-25.28, 20.9, 1.55],
-  [9.3, 8.63, 1.04, willow],
-  [8.08, 8.27, 0.94, pink],
+  [9.77, 8.25, 1.04, willow],
+  [8.67, 7.73, 0.94, pink],
   [3.12, 20.85, 1.35],
 ];
 

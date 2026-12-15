@@ -196,7 +196,7 @@ const coast = {
     return {
       docked,
       doors: { jocasta },
-      quayLamp: [0.685, 0.815, 6.51],
+      quayLamp: [0.685, 0.815, 6.26],
       cityOpen: gate("greek-gate"),
       seventhOpen: gate("greek-seven-gates"),
       night,

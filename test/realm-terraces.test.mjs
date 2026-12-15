@@ -1,3 +1,4 @@
+import { collisionProbe } from "./helpers/realm-collision.mjs";
 import { expect, it } from "vitest";
 import { terrace } from "../v2/card-game/landscape/terraces.mjs";
 import { joinSites, realmPaths } from "../v2/card-game/realm-routes.mjs";
@@ -14,43 +15,6 @@ function style({ region, id }) {
   const local = region.describe(input(id), () => false);
   if (id === "ratiradio-listening-room") local.painting = "listening-room-booth-open";
   return local;
-}
-
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const cross = ([x, y, z], [u, v, w]) => [y * w - z * v, z * u - x * w, x * v - y * u];
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-
-function collisionProbe({ rooms, batches }, minZ = -20) {
-  const faces = [];
-  function load({ vertices: data }, stride) {
-    const vertex = (i) => [data[i], data[i + 1], data[i + 2]];
-    for (let i = 0; i < data.length; i += 3 * stride) {
-      const a = vertex(i), b = vertex(i + stride), c = vertex(i + 2 * stride);
-      if (Math.max(a[2], b[2], c[2]) < minZ) continue;
-      const lo = a.map((v, j) => Math.min(v, b[j], c[j]));
-      const hi = a.map((v, j) => Math.max(v, b[j], c[j]));
-      faces.push({ lo, hi, a, e: sub(b, a), f: sub(c, a) });
-    }
-  }
-  for (const { part } of rooms) load(part, 7);
-  for (const batch of batches) load(batch, 9);
-  return (start, end) => {
-    const ray = sub(end, start);
-    const min = ray.map((_, i) => Math.min(start[i], end[i]));
-    const max = ray.map((_, i) => Math.max(start[i], end[i]));
-    for (const { lo, hi, a, e, f } of faces) {
-      if (lo[0] > max[0] || hi[0] < min[0] || lo[1] > max[1] || hi[1] < min[1] ||
-        lo[2] > max[2] || hi[2] < min[2]) continue;
-      const p = cross(ray, f), det = dot(e, p);
-      if (Math.abs(det) < 1e-8) continue;
-      const offset = sub(start, a), u = dot(offset, p) / det;
-      if (u < 0 || u > 1) continue;
-      const q = cross(offset, e), v = dot(ray, q) / det;
-      if (v < 0 || u + v > 1) continue;
-      const t = dot(f, q) / det;
-      if (t > 0 && t < 1) return ray.map((n, i) => start[i] + t * n);
-    }
-  };
 }
 
 const routes = [...realmPaths.values(), { from: "attic", to: "pond" }].filter(r => terrace(r.from, r.to));
@@ -89,6 +53,7 @@ it.each([...routes, ...junctions])("keeps the walk between $from and $to visible
       const { x, y, z, climb } = route.mark("vale", 0, u);
       const label = a.id + " at " + u;
       if (climb?.weight === 1) {
+        expect(hit([x, y + .16, z], [x, y - .16, z]), label).toBeDefined();
         const rung = y - climb.height + climb.pitch * Math.round(climb.height / climb.pitch);
         if (climb.height > 0.14)
           expect(hit([x - 0.1, rung, z], [x + 0.4, rung, z]), label).toBeDefined();
@@ -302,21 +267,24 @@ it("opens a sightline past the north gate stoa from Assembly to the Thinkery", a
 });
 
 it.each([
-  ["city-road-fork", "civic-avenue"],
-  ["eleusis", "eleusis-lower-precinct"],
-  ["attic-farm", "wine-press"],
-  ["cithaeron", "cithaeron-shrine"],
-])("reserves the walking view from %s to %s against neighboring terrain", async (from, to) => {
-  const a = site("greek-" + from), b = site("greek-" + to);
+  ["greek-city-road-fork", "greek-civic-avenue"],
+  ["greek-eleusis", "greek-eleusis-lower-precinct"],
+  ["greek-attic-farm", "greek-wine-press"],
+  ["greek-cithaeron", "greek-cithaeron-shrine"],
+  ["greek-harbor", "pond", [7 / 8, 57 / 64]],
+  ["greek-harbor", "greek-ship", [7 / 16, 1 / 2, 25 / 32]],
+  ["greek-piraeus", "pond", [1 / 8, 3 / 16]],
+  ["greek-piraeus", "greek-ship", [1 / 8, 3 / 4]],
+])("reserves the walking view from %s to %s against neighboring terrain", async (from, to, samples) => {
+  const a = site(from), b = site(to);
   const walk = crossing({ site: a, id: a.id, local: style(a), actors: [] }, b, { verb: "move" }, false);
   const known = () => false;
   const view = { ...input(b.id), traveler: "vale" };
   const { trip, neighbors, roads } = realmWindow(view, b, walk, known, known);
   const scene = await prepareRealm(b, style(b), trip, undefined, neighbors, roads);
-  const hit = collisionProbe(scene, -30);
-  const track = walk.route || b.region;
-  for (let i = 3; i <= 7; i++) {
-    const u = i / 10, leg = walk.leg;
+  const track = walk.route || b.region, leg = walk.leg;
+  const hit = collisionProbe(scene, Math.min(-30, track.mark("vale", leg, 0).z - 10));
+  for (const u of samples ?? [.3, .4, .5, .6, .7]) {
     const { x, y, z } = track.mark("vale", leg, u);
     const eye = track.camera({ leg, u }, 960, 680, shoreFloor(680));
     expect(hit([x, y + .19, z], [x, y + 1.55, z]), String(u)).toBeUndefined();

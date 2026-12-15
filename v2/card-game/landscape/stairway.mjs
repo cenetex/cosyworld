@@ -5,7 +5,7 @@ import { wings } from "./street-sets.mjs";
 
 const teal = "#2b5058", iron = "#283342", brass = "#ca8444", oak = "#613a32";
 
-function ladder({ beam, box }, a, b) {
+function ladder({ beam, box, quad }, a, b) {
   const top = b[1] - a[1];
   const rung = (v, side) => [a[0] + 0.22 + v * 0.32, a[1] + v, a[2] + side * 0.46];
   for (const side of [-1, 1]) {
@@ -15,6 +15,18 @@ function ladder({ beam, box }, a, b) {
   box(oak, [a[0] + .17, a[1] - .15, a[2]], [.36, .29, 2.64]);
   for (let i = 1; i <= 8; i++) {
     const h = top * i / 8;
+    const [x, y, z] = rung(h, 0);
+    const edge = [[-.43, .1], [-.09, .1], [-.032, .256], [.032, .256], [.09, .1], [.43, .1]];
+    for (let j = 1; j < edge.length; j++) {
+      const [l, u] = edge[j - 1], [r, v] = edge[j];
+      const plank = [[x, y, z + l], [x - u, y, z + l], [x - v, y, z + r], [x, y, z + r]];
+      const base = plank.map(([a, b, c]) => [a, b - .033, c]);
+      quad("#b77349", plank);
+      quad("#924f37", [plank[1], base[1], base[2], plank[2]]);
+      if (j === 1) quad(oak, [plank[0], base[0], base[1], plank[1]]);
+      if (j === edge.length - 1) quad(oak, [plank[2], base[2], base[3], plank[3]]);
+      quad(oak, base.reverse());
+    }
     beam("#cd8b56", rung(h, -1), rung(h, 1), 0.067);
   }
 }
@@ -49,6 +61,7 @@ function floorboards(kit, link) {
     if (helix && a && b) angle = (0.43 - (i - 1) * 0.86 / 14) * Math.PI;
     if (link.wing && (!a || !b)) angle = (a ? 1 : -1) * link.wing > 0 ? Math.PI : 0;
     const dx = -Math.sin(angle), dz = Math.cos(angle);
+    if (form === "ladder" && i === 2) x += .22;
     return (lane, v = 0) => [x + dx * width * lane, y + v, z + dz * width * lane];
   });
   for (const [i, { a, b, stepped }] of decks.entries()) {

@@ -211,7 +211,8 @@ export function buildAttica(kit, link, night) {
   const cuts = crag(kit, link, random("faults"));
   for (const [i, [x, y, z]] of link.ends.entries()) {
     const { cut, front } = cuts[i];
-    if (roll(i, 8) > 0.67) {
+    const clear = depth => !link.ends.some(([a, , c]) => Math.abs(x - a) < .85 && Math.abs(c - depth) < .85);
+    if (roll(i, 8) > 0.67 && clear(z - 1.79)) {
       const h = 0.47 + roll(i) * 1.25, d = 0.57 + roll(i, 4) * 0.42;
       rock(limestone[i % limestone.length], [x, y + h * 0.4, z - 1.79], [0.81, h, d], undefined, 1, roll(i));
     }
@@ -229,7 +230,7 @@ export function buildAttica(kit, link, night) {
       const [bx, by] = link.ends[i + 1], tip = h + d * (by - y) / (bx - x);
       quad(k % 2 ? "#e2b582" : "#ce9f71", [[x, h, w], [x + d, tip, w + 0.012], [x + d, tip, w], [x, h, w - 0.015]]);
     }
-    if (i > 5 && i < link.decks.length - 4 && roll(i, 71) > 0.79) {
+    if (i > 5 && i < link.decks.length - 4 && roll(i, 71) > 0.79 && clear(cut[3][2])) {
       const [u, v, w] = cut[3];
       rock(stone("#9e765a"), [u, v - 0.26, w], [1.14, 0.94, 0.81], undefined, 1.03, i);
       scrub(kit, u, v + 0.17, w + 0.12, thyme, i + 60);

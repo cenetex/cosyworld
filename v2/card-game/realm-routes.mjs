@@ -4,7 +4,7 @@ import { trailRoutes, groupClose, projectFoot } from "./shore-route.mjs";
 import { terrace, flights, onLadder, crossingCamera } from "./landscape/terraces.mjs";
 import { worldOrigin as anchor } from "./landscape/bearings.mjs";
 import { scenes } from "./shore-scenes.mjs";
-import { quayHeight, smoothStep } from "./landscape/surfaces.mjs";
+import { bankHeight, quayHeight, smoothStep } from "./landscape/surfaces.mjs";
 
 export const realmPlaces = new Set(Object.keys(places).filter((id) => canonicalPlace(id) === id));
 export const realmPaths = new Map();
@@ -90,10 +90,10 @@ function causeway(p, q, sign, kind, surveyed) {
   };
 }
 
-function sourcePath(a, b, width, kind) {
+function sourcePath(a, b, width, kind, reach = 4.1) {
   const distance = Math.hypot(width, b[2] - a[2]);
   const n = Math.max(24, Math.round(distance * 1.6));
-  const approach = Math.min(4.1, .29 * width);
+  const approach = Math.min(reach, .29 * width);
   const span = width - 2 * approach;
   const bow = kind === "gangway" ? 0 : Math.min(2.5, span * .08) * Math.cos(distance * .13);
   const ends = [a];
@@ -112,6 +112,17 @@ function sourcePath(a, b, width, kind) {
   return ends;
 }
 
+function portApproach() {
+  const pass = terrace("greek-piraeus", "greek-road-saronic");
+  const [port, , quay] = anchor({ id: "greek-piraeus", region: { streamed: true } });
+  const level = standing("greek-piraeus")[1];
+  const edge = port - pass.width / 2 + pass.halfSpan;
+  return ([x, y, z]) => {
+    const rise = pass.rise * smoothStep((edge - x) / (2 * pass.halfSpan));
+    return mix(y, level + rise, smoothStep((quay + 8 - z) / 2.8));
+  };
+}
+
 let trails;
 function surveyTrails() {
   const paths = new Map(), grid = new Map();
@@ -121,7 +132,8 @@ function surveyTrails() {
     if (kind === "door" || terrace(from, to) || (assigned(from) && assigned(from).region === assigned(to)?.region)) continue;
     const p = standing(from), q = standing(to);
     const sign = direction(p, q);
-    const points = sourcePath(...(sign > 0 ? [p, q] : [q, p]), Math.abs(q[0] - p[0]), kind);
+    const reach = from === "greek-cithaeron-shrine" ? .25 : 4.1;
+    const points = sourcePath(...(sign > 0 ? [p, q] : [q, p]), Math.abs(q[0] - p[0]), kind, reach);
     paths.set(from + "/" + to, { from, to, kind, points, sign });
     for (const [index, [x, y, z]] of points.entries()) {
       const i = Math.floor(x / span), j = Math.floor(z / span);
@@ -134,6 +146,7 @@ function surveyTrails() {
       }
     }
   }
+  const gradePort = portApproach();
   for (const { from, to, points } of paths.values()) {
     for (let i = 1; i < points.length - 1; i++) {
       const p = points[i], x = p[0], z = p[2];
@@ -157,6 +170,9 @@ function surveyTrails() {
       const distance = end => Math.hypot(end[0] - x, end[2] - z);
       const approach = Math.min(distance(points[0]), distance(points.at(-1)));
       p[1] = mix(p[1], mix(total / weight, landing, influence), smoothStep((approach - 4.1) / 2.5));
+      if (from === "greek-piraeus") p[1] = gradePort(p);
+      if (from === "greek-harbor" && to === "pond")
+        p[1] = mix(p[1], bankHeight(z), smoothStep((z + 1) / 3));
       if (from === "greek-battlefield" && to === "greek-polynices-hollow") {
         const coast = anchor(scenes.get(from));
         const dx = x - coast[0], depth = z - coast[2], dz = depth - roadDepth(dx);

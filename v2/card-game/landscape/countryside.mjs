@@ -140,7 +140,7 @@ function trail(kit, road, surface, seed, grade) {
       const chance = roll(i, 21 * side);
       const d = 1.67 + 0.43 * chance;
       const root = at(side * d, -0.089 - 0.08 * chance);
-      if (clear([root[0], root[1] + 0.56, root[2]]))
+      if (!atlas.cliffs.has(key(Math.floor(root[0]), Math.floor(root[2]))) && clear([root[0], root[1] + 0.56, root[2]]))
         roadside(kit, root, roll(i, 22 * side), greek);
     }
     const band = [
@@ -243,6 +243,9 @@ function* corridors() {
   }
 }
 
+const sharedPlazas = new Set([
+  "greek-festival", "greek-ajax-landing", "greek-aether", "greek-aether-reeds",
+]);
 const districtKey = site => site.region.streamed ? site.id : site.region.id;
 const floors = new WeakMap();
 
@@ -310,7 +313,9 @@ function survey() {
       for (const [k, cell] of mask) merge(cliffs, k, cell.low, cell.high);
     } else {
       const targets = [clear];
-      for (const id of [from, to]) {
+      const sites = [from, to];
+      if (kind === "gangway" && (from === "greek-harbor" || from === "greek-piraeus")) sites.push("pond");
+      for (const id of sites) {
         const k = districtKey(routeSite(id));
         if (!districts.has(k)) districts.set(k, new Map());
         targets.push(districts.get(k));
@@ -487,11 +492,18 @@ export function countryside(joins, origin, seed, approaches = []) {
     kit.phase?.(0);
   }
   function clearance(site) {
-    const mask = site.id === "greek-road-athens-piraeus" ? clear : atlas.districts.get(districtKey(site));
-    if (!mask) return;
+    const globalMask = site.id === "greek-road-athens-piraeus" || site.id === "solar-practice-court";
+    const mask = globalMask ? clear : atlas.districts.get(districtKey(site));
+    const greek = site.region.streamed && site.id.startsWith("greek-");
+    const shared = sharedPlazas.has(site.id);
+    if (!mask && !greek) return;
     const [x, y, z] = worldOrigin(site).map((v, i) => v - origin[i]);
     const floor = !site.region.streamed && floorAt(site.region);
     return (l, r, low, high, b, f) => {
+      const outskirts = greek && (l > x + 3 || r < x - 3 || b > z - 2.5);
+      if ((shared || outskirts) && high > y + .66 &&
+          (blocked(l, r, low, high, b, f, clear) || blocked(l, r, low, high, b, f, atlas.cliffs))) return true;
+      if (!mask) return false;
       if (!floor && !site.id.startsWith("greek-") &&
           (l > x + 6 || r < x - 6 || f < z - 7 || b > z + 5))
         return blocked(l, r, low, high, b, f);
@@ -510,9 +522,13 @@ export function countryside(joins, origin, seed, approaches = []) {
     const ids = link.key.split("/");
     const nearby = [...atlas.cuts].filter(([id]) =>
       id !== link.key && id.split("/").some(end => ids.includes(end)));
-    const floor = link.y + offset[1] + Math.abs(link.rise) / 2 + .1;
-    return (l, r, low, high, b, f) => high > floor &&
-      (blocked(l, r, low, high, b, f, clear) || nearby.some(([, mask]) => blocked(l, r, low, high, b, f, mask)));
+    const { ends, decks, center, halfSpan } = link;
+    return (l, r, low, high, b, f) => {
+      const u = (l + r - 2 * (offset[0] + center)) / (4 * halfSpan) + .5;
+      const foot = ends[Math.round(Math.min(1, Math.max(0, u)) * decks.length)];
+      if (high < offset[1] + foot[1] + .095) return false;
+      return blocked(l, r, low, high, b, f, clear) || nearby.some(([, mask]) => blocked(l, r, low, high, b, f, mask));
+    };
   }
   return { blocked, clearance, draw, setback };
 }
