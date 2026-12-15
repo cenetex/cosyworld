@@ -267,6 +267,33 @@ try {
       }),
     );
   }
+  async function settledMarks(tab) {
+    await tab.waitForFunction(async () => {
+      const sample = () => {
+        const dock = document.querySelector(".play-dock");
+        if (!dock || document.body.dataset.handAway === "true" || dock.dataset.covered === "true")
+          return null;
+        const { top, bottom, height } = dock.getBoundingClientRect();
+        if (!height || bottom > innerHeight + 1 || top >= innerHeight) return null;
+        const cast = [...document.querySelectorAll("#cast [data-shore-model]")];
+        if (!cast.length) return null;
+        return JSON.stringify([top, bottom, document.querySelector("#stage").dataset.cardShot,
+          ...cast.map(el => {
+            const box = el.getBoundingClientRect();
+            return [el.dataset.shoreModel, box.x, box.y, box.width, box.height];
+          })]);
+      };
+      const first = sample();
+      if (!first) return false;
+      const start = performance.now();
+      do {
+        await new Promise(requestAnimationFrame);
+        if (sample() !== first) return false;
+      } while (performance.now() - start < 180);
+      return true;
+    });
+    return marks(tab);
+  }
   const walk = await scene();
   await walk.setViewportSize({width:390,height:844});
   await walk.emulateMedia({reducedMotion:"no-preference"});
@@ -345,9 +372,9 @@ try {
   assert.equal(await walk.locator("[data-traversing]").count(),0);
   await walk.locator('[data-shore-model="keeper"]').waitFor();
   await walk.waitForSelector('#shore-canvas[data-terrain="reflected-shore"]');
-  const landed=await marks(walk);
+  const landed = await settledMarks(walk);
   await settleHand(walk);
-  assert.deepEqual(await marks(walk),landed,"Returning the hand must preserve the landing marks");
+  assert.deepEqual(await settledMarks(walk), landed, "Returning the hand must preserve the landing marks");
   await walk.waitForSelector("body[data-hand-away]",{state:"detached"});
   await walk.locator(".dialogue").waitFor();
   await walk.close();
@@ -627,25 +654,10 @@ try {
     await revealOpening(gate);
     if (kind === "talk") {
       assert.equal(await gate.locator("#stage").getAttribute("data-card-shot"), "pair");
-      await gate.waitForFunction(async () => {
-        const sample = () => {
-          const stage = document.querySelector('#stage[data-card-shot="pair"]');
-          const pair = ["vale", "greek-guard"].map(id =>
-            stage?.querySelector('[data-shore-model="' + id + '"]')?.getBoundingClientRect());
-          if (!pair.every(box => box?.height > 0 && box.width > 0)) return null;
-          return JSON.stringify([document.querySelector(".play-dock").getBoundingClientRect().top,
-            ...pair.map(box => [box.x, box.y, box.width, box.height])]);
-        };
-        const first = sample();
-        if (!first) return false;
-        const start = performance.now();
-        do {
-          await new Promise(requestAnimationFrame);
-          if (sample() !== first) return false;
-        } while (performance.now() - start < 180);
-        return true;
-      });
-      const pair = await marks(gate);
+      const pair = await settledMarks(gate);
+      assert.equal(await gate.locator("#stage").getAttribute("data-card-shot"), "pair");
+      for (const actor of ["vale", guard])
+        assert(pair.some(([id,,,w,h]) => id === actor && w > 0 && h > 0));
       await gate.waitForTimeout(650);
       assert.equal(await gate.locator("#stage").getAttribute("data-card-shot"), "pair");
       const held = await marks(gate);
