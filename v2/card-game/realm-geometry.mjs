@@ -1,3 +1,4 @@
+import { realmPaths, routeSign, worldOrigin } from "./realm-routes.mjs";
 import { buildAttica } from "./landscape/attica.mjs";
 import { homeWorld } from "./black-pond/ink/home-world.mjs";
 import { roomsWorld } from "./black-pond/ink/rooms-world.mjs";
@@ -210,26 +211,34 @@ export function prepareNeighbor(site, style, sign, cache) {
   if (build) roomMesh(build, style, -sign, cache);
 }
 
-export async function prepareRealm(site, style, walk, cache = (_, __, build) => build(), neighbors = []) {
+const exits = new Map();
+for (const { from, to, kind } of realmPaths.values()) {
+  if (kind !== "path") continue;
+  if (!exits.has(from)) exits.set(from, routeSign(from, to));
+  if (!exits.has(to)) exits.set(to, routeSign(to, from));
+}
+
+export async function prepareRealm(site, style, walk, cache = (_, __, build) => build(), neighbors = [], roads = neighbors) {
   const cells = ends(site, style, walk);
   const route = walk?.route;
   const joins = [], cliffs = [];
   if (overland(route)) joins.push({ route, offset: origin });
-  for (const next of neighbors) {
-    if (cells.some(cell => cell.site.id === next.site.id)) continue;
+  for (const next of roads) {
+    const mount = neighbors.includes(next) && !cells.some(cell => cell.site.id === next.site.id);
     const offset = next.offset.map((n, i) => n - next.route.shift[i]);
     if (next.route.link?.form === "cliff") {
+      cliffs.push({ link: next.route.link, offset });
+      if (!mount) continue;
       const [cell] = ends(next.route.b, style, { route: next.route, source: next.style });
       cell.offset = next.offset;
       cell.edge += offset[0];
       cells.push(cell);
-      cliffs.push({ link: next.route.link, offset });
     } else if (overland(next.route)) {
       joins.push({ route: next.route, offset });
-      cells.push({ site: next.site, style: next.style, offset: next.offset });
+      if (mount) cells.push({ site: next.site, style: next.style, offset: next.offset });
     }
   }
-  const fixed = joins[0]?.route.origin?.map((n, i) => n - joins[0].offset[i]) ?? origin;
+  const fixed = worldOrigin(site);
   const country = joins.length && countryside(joins, fixed, style.seed);
   if (country) for (const cell of cells) {
     cell.mask = country.blocked;
@@ -239,8 +248,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       cell.edge = cell.offset[0] + 3.86;
       cell.offset = cell.offset.map((n, i) => i === 1 ? n + 0.028 : n);
     }
-    cell.exit = joins.find(j => j.route.a.id === cell.site.id)?.route.sign ??
-      -(joins.find(j => j.route.b.id === cell.site.id)?.route.sign ?? 0);
+    cell.exit = exits.get(cell.site.id) ?? 0;
   }
   const batches = [],
     rooms = [],
@@ -286,9 +294,15 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   }
   if (country) {
     const size = 33000 * 54;
-    for (const { vertices, material } of buildTerrain(country.draw))
+    for (const { vertices, material } of buildTerrain(country.draw)) {
+      for (let i = 0; i < vertices.length; i += 9) {
+        vertices[i] -= fixed[0];
+        vertices[i + 1] -= fixed[1];
+        vertices[i + 2] -= fixed[2];
+      }
       for (let i = 0; i < vertices.length; i += size)
         batches.push({ material, vertices: vertices.subarray(i, i + size) });
+    }
   }
   if (!batches.length)
     batches.push(...buildTerrain(({ box }) => box("#292439", [0, 0.25, 0], [6.6, 0.48, 3.8])));

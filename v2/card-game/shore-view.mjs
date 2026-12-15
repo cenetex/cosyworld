@@ -269,10 +269,11 @@ export function createShoreView({
   }
 
   async function prepareLandscape(device, site, local, terrain) {
-    const { trip, neighbors } = terrain;
+    const { trip, neighbors, roads } = terrain;
     const { region } = site;
     const key = region.id + JSON.stringify([
       local, trip?.source, trip?.route?.a.id, trip?.route?.b.id, trip?.route?.link?.form,
+      roads.map(({ site, route }) => [site.id, route.b.id]),
       neighbors.map(({ site, route, style }) => [site.id, route.b.id, style]),
     ]);
     const cache = device.landforms ??= landscapeCache(weak ? 12 * 1024 * 1024 : undefined);
@@ -289,7 +290,7 @@ export function createShoreView({
         if (device !== gpu || device.request !== request) return;
         let count = neighbors.length;
         do {
-          ({batches, rooms, lights} = await realm.prepareRealm(site, local, trip, cache, neighbors.slice(0, count)));
+          ({batches, rooms, lights} = await realm.prepareRealm(site, local, trip, cache, neighbors.slice(0, count), roads));
           if (device !== gpu || device.request !== request) return;
           if (batches.length <= 16 && batches.every(b => b.vertices.length <= 200000 * 9)) break;
         } while (--count >= 0);
@@ -620,11 +621,9 @@ export function createShoreView({
       state.company = isCompany(state.site);
       stage.toggleAttribute("data-shore-company", state.company);
       posed = null;
-      if (!state.terrain.persistent) {
-        state.terrain = realmWindow(input, state.site, null, null, null, cardIsCovered, cardIsClosed, weak ? 2 : 4);
-        state.low = belowWaterline(state.terrain);
-        prepareLandscape(gpu, state.site, state.local, state.terrain);
-      }
+      state.terrain = realmWindow(input, state.site, null, cardIsCovered, cardIsClosed, weak ? 2 : 4);
+      state.low = belowWaterline(state.terrain);
+      prepareLandscape(gpu, state.site, state.local, state.terrain);
     }
     updateModels();
     stage.removeAttribute("data-shore-walking");
@@ -682,8 +681,7 @@ export function createShoreView({
     if (!walk && (!company || moved || reducedMotion.matches)) releaseResidents();
     stage.toggleAttribute("data-shore-company", company);
     const style = region.describe(input, cardIsCovered, cardIsClosed);
-    const terrain = realmWindow(input, site, walk, !moved && state?.terrain, outgoing,
-      cardIsCovered, cardIsClosed, weak ? 2 : 4);
+    const terrain = realmWindow(input, site, walk, cardIsCovered, cardIsClosed, weak ? 2 : 4);
     const visible = company
       ? companyCast(state, actors(), site, traveler, walk, reducedMotion.matches, world)
       : actors();
