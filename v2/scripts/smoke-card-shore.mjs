@@ -4,6 +4,7 @@ import { measureCast } from "./shore-pixels.mjs";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import { scenes } from "../card-game/shore-scenes.mjs";
+import { cardCamera } from "../card-game/card-camera.mjs";
 import { actorHeight, groupClose, projectFoot, shoreFloor } from "../card-game/shore-route.mjs";
 import { availableCards } from "../card-game/cards.mjs";
 import {
@@ -302,17 +303,21 @@ try {
   await revealOpening(walk);
   await clearSelection(walk);
   await walk.locator('[data-shore-model="vale"]').waitFor();
-  async function pondMarks(width, height, zoom) {
+  async function pondMarks(width, height, zoom = 1, where = "pond", ids = ["vale", "moth"]) {
     await walk.waitForFunction(() => !document.querySelector(".play-dock").getAnimations({ subtree: true })
       .some(a => a.transitionProperty === "height" && a.playState === "running"));
     const top = await walk.locator(".play-dock").evaluate(el => el.getBoundingClientRect().top);
     const floor = Math.max(.5, Math.min(shoreFloor(height), top / height - .03));
-    const site = scenes.get("pond");
-    const camera = site.region.camera(site, width, height, floor);
-    camera[4] = zoom;
-    const expected = ["vale", "moth"].map(id => {
-      const mark = site.region.mark(id, site.leg, site.u, groupClose(width, height, floor));
-      const foot = projectFoot(mark, camera, width, height, floor);
+    const site = scenes.get(where);
+    const base = site.region.camera(site, width, height, floor);
+    const mark = id => site.region.mark(id, site.leg, site.u, groupClose(width, height, floor));
+    const speaker = where === "station" && await walk.evaluate(() =>
+      document.querySelector("#cast .active[data-shore-model]")?.dataset.shoreModel);
+    const camera = speaker
+      ? cardCamera(base, { kind: "line", subject: speaker }, mark(speaker), null, width, height, floor)
+      : [...base.slice(0, 4), zoom];
+    const expected = ids.map(id => {
+      const foot = projectFoot(mark(id), camera, width, height, floor);
       return { id, x: foot.left, y: foot.top, h: foot.pixels * actorHeight(id) / .815 };
     });
     await walk.waitForFunction(targets => targets.every(({ id, x, y, h }) => {
@@ -374,11 +379,9 @@ try {
   await walk.waitForSelector('#shore-canvas[data-terrain="reflected-shore"]');
   const landed = await marks(walk);
   await settleHand(walk);
-  const returned = await settledMarks(walk);
+  await settledMarks(walk);
+  const returned = await pondMarks(390, 844, 1, "station", ["vale", "moth", "keeper"]);
   assert.deepEqual(returned.map(a => a[0]), landed.map(a => a[0]));
-  for (const [i, mark] of returned.entries())
-    assert(mark.slice(1).every((n, j) => Math.abs(n - landed[i][j + 1]) <= 3),
-      "Returning the hand must preserve the landing marks");
   await walk.waitForSelector("body[data-hand-away]",{state:"detached"});
   await walk.locator(".dialogue").waitFor();
   await walk.close();
@@ -508,7 +511,7 @@ try {
       await selectCard(escort, "greek-gate");
       await readyActionButton(escort, "wait").waitFor();
       await settleHand(escort);
-      const gateCast = await marks(escort);
+      const gateCast = await settledMarks(escort);
       assert.equal(gateCast.length, 4);
       await escort.keyboard.press("ArrowUp");
       await escort.locator("#live-line").waitFor();
