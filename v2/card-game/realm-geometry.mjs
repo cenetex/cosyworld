@@ -244,8 +244,8 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   }
   if (!route || overland(route) || route.kind === "cliff") attachRooms(cells);
   const fixed = worldOrigin(site);
-  const approaches = cliffs.flatMap(({ link, offset }) =>
-    [link.ends[0], link.ends.at(-1)].map(p => p.map((n, i) => n + offset[i] + fixed[i])));
+  const approaches = cliffs.flatMap(({ link, offset, phase }) =>
+    [link.ends[0], link.ends.at(-1)].map(p => Object.assign(p.map((n, i) => n + offset[i] + fixed[i]), { phase })));
   const country = (joins.length || cliffs.length) && countryside(joins, fixed, style.seed, approaches);
   if (country) for (const cell of cells) {
     cell.mask = country.clearance(cell.site);

@@ -161,6 +161,29 @@ function neighborhood(input, site, covered, closed, limit) {
     neighbors.push(cell);
     mounted.add(key);
   }
+  if (site.region.streamed) {
+    const skyline = [];
+    for (const base of neighbors) {
+      if (!base.site.region.streamed || covered(base.site.id) || base.route.kind !== "path") continue;
+      for (const id of known(base.site)) {
+        if (mounted.has(id) || covered(id) || passage(id, base.site.id) !== "path") continue;
+        const cell = visit(id);
+        if (!cell?.site.region.streamed) continue;
+        const route = joinSites(cell.site, base.site);
+        const offset = route.shift.map((v, i) => v + base.offset[i]);
+        const distance = Math.hypot(offset[0], offset[2]);
+        if (offset[2] <= -6 && Math.abs(offset[1]) < 4 && distance <= 22)
+          skyline.push({ ...cell, route, offset, distance });
+      }
+    }
+    skyline.sort((a, b) => a.distance - b.distance || a.site.id.localeCompare(b.site.id));
+    for (const cell of skyline) {
+      if (mounted.has(cell.site.id)) continue;
+      mounted.add(cell.site.id);
+      roads.push(cell);
+      neighbors.push(cell);
+    }
+  }
   return { trip: null, neighbors: neighbors.slice(0, limit), roads };
 }
 
