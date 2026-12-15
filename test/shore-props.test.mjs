@@ -7,17 +7,17 @@ const worn = { item: shield, variant: "", slot: "shield" };
 const held = { item: spear, variant: "", slot: "held" };
 
 it.each([
-  [spear, "Hand.R", 1.55],
-  ["greek-heralds-wand", "Hand.R", 1.55],
-  ["greek-shovel", "Hand.R", 1.55],
-  ["greek-ajax-tools", "Hand.R", 1.55],
-  ["greek-story-euripides-bacchae-object", "Hand.R", 1.55],
-  ["greek-story-aristophanes-frogs-chorus-staff", "Hand.R", 1.55],
-  ["willows-paddle", "Hand.R", 1.55],
-  [shield, "Forearm.L", .72],
-  ["greek-ion-gorgon", "Forearm.L", .72],
-  ["greek-strung-bow", "Hand.L", .95],
-  ["greek-story-sophocles-philoctetes-object", "Hand.L", .95],
+  [spear, "Hand.R", 1.24],
+  ["greek-heralds-wand", "Hand.R", 1.24],
+  ["greek-shovel", "Hand.R", 1.24],
+  ["greek-ajax-tools", "Hand.R", 1.24],
+  ["greek-story-euripides-bacchae-object", "Hand.R", 1.24],
+  ["greek-story-aristophanes-frogs-chorus-staff", "Hand.R", 1.24],
+  ["willows-paddle", "Hand.R", 1.24],
+  [shield, "Forearm.L", .66],
+  ["greek-ion-gorgon", "Forearm.L", .66],
+  ["greek-strung-bow", "Hand.L", .92],
+  ["greek-story-sophocles-philoctetes-object", "Hand.L", .92],
   ["greek-water-jar", "Grip", .36],
 ])("mounts %s on %s with real geometry", (item, bone, scale) => {
   expect(propMount(item)).toMatchObject({ bone, scale });

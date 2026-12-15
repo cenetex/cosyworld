@@ -372,7 +372,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
     const [module, bytes] = await resources;
     if (!signal.aborted) {
       shareModel(figure, role, bytes);
-      return module.createPortrait(context, id, bytes);
+      return module.createPortrait(context, id, bytes, refresh);
     }
   }
 

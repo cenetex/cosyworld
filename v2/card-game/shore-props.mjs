@@ -1,18 +1,17 @@
 import { objectModel } from "./black-pond/ink/pond-world.mjs";
 import { strokePart } from "./black-pond/ink/surface-ink.mjs";
-import { shieldOfGuard, wearsShield } from "./guard-shields.mjs";
 import { kiteArt } from "./kite-art.mjs";
 import { geometry } from "./rites-mesh.mjs";
-import { variantOf } from "./rules.mjs";
+import { shieldOfGuard, variantOf, wearsShield } from "./rules.mjs";
 import { rgb } from "./shore-terrain.mjs";
 
 export function propMount(item) {
   if (item.endsWith("-shield") || item === "greek-ion-gorgon")
-    return { bone: "Forearm.L", scale: .72, rot: [-1.23, 2.12], offset: [.03, .39, -.02] };
+    return { bone: "Forearm.L", scale: .66, rot: [-.25, 2.05], offset: [.05, .28, .08] };
   if (item === "greek-strung-bow" || item === "greek-story-sophocles-philoctetes-object")
-    return { bone: "Hand.L", scale: .95, rot: [1.18, .32], offset: [0, .085, 0] };
+    return { bone: "Hand.L", scale: .92, rot: [2.85, .35], offset: [0, .06, .03] };
   if (/(?:^|-)(?:staff|spear|oar|wand|shovel|ajax-tools|bacchae-object|willows-paddle)$/.test(item))
-    return { bone: "Hand.R", scale: 1.55, rot: [2.72, 0], offset: [0, .085, 0] };
+    return { bone: "Hand.R", scale: 1.24, rot: [2.88, 0], offset: [0, .06, 0] };
   return { bone: "Grip", scale: .36, rot: [0, 0], offset: [0, 0, 0] };
 }
 
