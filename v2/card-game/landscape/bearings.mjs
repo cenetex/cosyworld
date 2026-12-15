@@ -1,83 +1,108 @@
+import { terrace } from "./terraces.mjs";
+
 const chart = new Map();
 
 function district(prefix, marks) {
-  for (const [id, x, y, z] of marks) chart.set(prefix + id, [x, y, z]);
+  for (const [id, x, y, z] of marks) chart.set(prefix + id, Object.freeze([x, y, z]));
 }
 
-district("greek-", [
-  ["colonus", -4, 1.37, -.48], ["academy", -5, 1, 0],
-  ["academy-porch", -6, 1, .6], ["academy-court", -7, 1, 1.6],
-  ["academy-walk", -8, 1, .8], ["academy-workshop", -9, .8, .2], ["academy-gallery", -10, 1.4, -.1],
-  ["sanctuary", -13, 1, 0], ["fates-terrace", -14, 2.2, -1],
-  ["harbor", -8, 0, 0], ["well", -11, .5, -1], ["battlefield", -7, .3, 0],
-  ["polynices-hollow", -8, -.4, 1], ["cithaeron-shrine", -6, 2.6, -3],
-  ["road-cithaeron-eleusis", -5, 2.65, -4], ["seven-gates", -5, 2, -2],
-  ["oedipus-court", -3, 2, -2], ["jocasta-rooms", -4, 2.1, -3.8], ["heracles-altar", -2, 2.6, -1],
-  ["city-road-fork", 2, .86, -2.3], ["north-gate", 3, .86, -2.6],
-  ["athens", 0, .86, -2.3], ["civic-avenue", 1, .86, -1.4],
-  ["assembly", 4, .86, -3.8], ["demos-house", 5, .86, -2.7],
-  ["thinkery", 3, .68, -4.6], ["jury-house", 2, .86, -3.7],
-  ["acharnae", -2, .48, .09], ["acharnae-stall", -3, .48, 1.1],
-  ["wine-press", -3, .48, 1.59], ["olive-press", -2, .6, 2.1],
-  ["road-sacred-way", -1, 1.4, -2.4], ["delphi", -2, 2.2, -3.8],
-  ["ion-court", -3, 3.4, -5.4], ["oeta", -4, 2.65, -2.1],
-  ["trachis", -5, 1.5, -1], ["road-oeta-pass", -6, 2.7, -2.5],
-  ["pherae", -7, .6, -.6], ["thetis", -8, .9, -1.9], ["pagasae", -9, 0, 1],
-  ["piraeus", 0, 0, 0], ["road-saronic", -1, .47, 1.4],
-  ["argolid-road", -2, .9, 2.3], ["argos-sanctuary", -3, 1.5, 1.3],
-  ["argos-tomb", -4, .1, 3.6], ["argos-palace", -5, 1, 2.9],
-  ["argive-jury", -4, 1.4, .3], ["argive-farm", -5, .5, 1.6], ["mycenae-palace", -3, 2.2, -.9],
-  ["road-isthmian-grove", -3, 1.03, -1.83], ["corinth", -2, .68, -.2],
-  ["troezen", -1, .2, 1.5], ["road-troezen-coast", 1, .6, .2], ["areopagus", 2, 1.74, -2.12],
-  ["troy", 11, .8, 0], ["trojan-camp", 12, .5, 1], ["greek-camp", 10, .4, 1],
-  ["trojan-camp-lane", 9, .3, .4], ["ajax-landing", 8, 0, 2],
-  ["ajax-household", 8, .3, -.2], ["ajax-grave", 10, .8, -1],
-  ["road-royal", 13, 1.1, -.9], ["susa", 14, 1.4, -.1],
-  ["tauris", 12, 0, 0], ["road-scythia", 13, 1.1, -1], ["scythian-crag", 14, 2.4, -2.6],
-  ["bird-wilderness", -1, 1.32, -1.55], ["divine-heights", 1, 2.8, -3.2],
-  ["eleusis-lower-precinct", -4, .51, -1.1], ["underworld", -5, -.9, .6],
-  ["aether-bank", -6, -1.6, 1.2], ["aether", -7, -1.7, -.4],
-  ["aether-asphodel", -8, -1, -1.2], ["aether-reeds", -9, -1.8, 1.6],
-  ["ship", -2, 0, 0], ["scylla", 5, 0, 0], ["lemnos", 6, 0, .1],
-  ["thrace", 7, 0, 1], ["troy-beach", 9, 0, 2], ["aulis", -3, 0, .4],
-  ["egypt-tomb", 13, .2, 1], ["sicily", -12, 0, -.6],
+const terraces = new Map([
+  ["greek-eleusis-lower-precinct", -12],
+  ["greek-wine-press", -13],
+  ["greek-festival", 11],
+  ["greek-road-athens-marathon", -15],
 ]);
+
+function street(prefix, first, ...road) {
+  let a = prefix + first;
+  for (const name of road) {
+    const b = prefix + name;
+    const { sign, width, rise, depth } = terrace(a, b);
+    const [x, y, z] = chart.get(a);
+    district("", [[b, x + sign * width, y + rise, z + depth + (terraces.get(b) ?? 0)]]);
+    a = b;
+  }
+}
+
+district("", [
+  ["reflected-shore", 0, 0, 0], ["theban-coast", -15, 0, -55], ["wilderness-valley", 54.3, -2.31, -5.58],
+  ["boardyai-parlour", -10.04, -.198, -12.4], ["ratiradio-staff-kitchen", -8.45, -.198, -12.4],
+  ["ruby-high-courtyard", -37, 0, -21], ["attic", 17.6, -.54, 19.42],
+  ["train", -22, 0, -.8], ["pavilion", -18, 0, 13], ["clearing", -2, 0, 24],
+  ["theatre", -17, .7, 29], ["belfry", -33, 1.3, 19], ["hill", 15, .7, 33],
+  ["glasshouse", 31, -.9, 34], ["willows-landing", -19, 0, 45],
+  ["willows-camp", -34, .2, 39], ["willows-thicket", -50, .5, 33], ["willows-bank", -49, 0, 15],
+]);
+street("", "attic", "forest-cottage", "loft");
+street("ratiradio-", "staff-kitchen", "dispatch-window", "listening-room", "broadcast-booth");
+street("ruby-high-", "courtyard", "cafeteria", "homeroom", "library");
+street("ruby-high-", "courtyard", "greenhouse", "science-lab");
+
+const greek = (...line) => street("greek-", ...line);
+district("greek-", [
+  ["fates-terrace", -78, 6, -74], ["polynices-hollow", -36, -.3, -50],
+  ["jocasta-rooms", 36, 4.6, -85], ["heracles-altar", 66, 5.1, -85],
+  ["road-cithaeron-eleusis", 36, 3.3, -123], ["piraeus", 55, 0, -40],
+  ["civic-avenue", 72, .86, -52], ["north-gate", 105, .86, -42],
+  ["demos-house", 152, .86, -70], ["thinkery", 104, .68, -56], ["jury-house", 89, .86, -55],
+  ["acharnae-stall", 139, 1.13, -157], ["olive-press", 91, 1.25, -146],
+  ["academy", 91, 1.65, -91], ["academy-porch", 75, 1.65, -94],
+  ["academy-court", 59, 1.65, -98], ["academy-walk", 44, 1.65, -101],
+  ["academy-workshop", 29, 1.45, -99], ["academy-gallery", 14, 2.05, -97],
+  ["road-sacred-way", 55, 1.4, -51], ["delphi", 39, 2.2, -54],
+  ["ion-court", 23, 3.4, -57], ["oeta", 21, 2.65, -49],
+  ["trachis", 7, 1.5, -40], ["road-oeta-pass", 22, 2.7, -36],
+  ["pherae", -9, .6, -36], ["thetis", -26, .9, -39], ["pagasae", -41, 0, -39],
+  ["argolid-road", 21, .9, -24], ["argos-sanctuary", 54, 1.5, -13],
+  ["argos-tomb", 6, .1, -25], ["argos-palace", -10, 1, -26],
+  ["argive-jury", 86, 1.4, -29], ["argive-farm", 99, .5, -20], ["mycenae-palace", 103, 2.2, -31],
+  ["corinth", 118, .68, -29], ["troezen", 134, .2, -26], ["road-troezen-coast", 157, .6, -38],
+  ["troy", -114, .8, -29], ["trojan-camp", -129, .5, -25], ["greek-camp", -98, .4, -23],
+  ["trojan-camp-lane", -83, .3, -24], ["ajax-landing", -81, 0, -11],
+  ["ajax-household", -69, .3, -19], ["ajax-grave", -67, .8, -33],
+  ["road-royal", -131, 1.1, -40], ["susa", -147, 1.4, -38],
+  ["tauris", -112, 0, 19], ["road-scythia", -129, 1.1, 13], ["scythian-crag", -145, 2.4, 10],
+  ["divine-heights", 161, 3.45, -141],
+  ["underworld", 58, .6, -133], ["aether-bank", 41, -.1, -146],
+  ["aether", 25, -.2, -144], ["aether-asphodel", 9, .5, -150], ["aether-reeds", 8, -.3, -137],
+  ["ship", 18, 0, 4], ["scylla", -93, 0, 4], ["lemnos", -66, 0, 3],
+  ["thrace", -99, 0, -9], ["troy-beach", -115, 0, -9], ["aulis", -128, 0, 26],
+  ["egypt-tomb", -76, .2, 19], ["sicily", -91, 0, 24],
+]);
+greek("piraeus", "road-athens-piraeus", "city-road-fork");
+greek("piraeus", "road-saronic");
+greek("north-gate", "road-athens-marathon", "marathon");
+greek("north-gate", "assembly");
+greek("road-cithaeron-eleusis", "eleusis", "road-athens-eleusis", "athens", "acropolis", "areopagus");
+greek("acropolis", "festival");
+greek("eleusis", "eleusis-lower-precinct", "attic-farm", "colonus", "road-isthmian-grove");
+greek("attic-farm", "wine-press", "acharnae", "bird-wilderness");
+
 district("hoppycat-", [
-  ["signal-jetty", 3, 0, 1], ["settled-light-theatre", 4, .6, -.3],
-  ["goldfish-tank", 2, 0, 2.3], ["halfway-tea-garden", 5, .3, 2],
-  ["meraki-atelier", 4, .8, 2.6], ["prism-foundry", 6, .4, .7],
+  ["signal-jetty", 49, 0, 36], ["settled-light-theatre", 66, .6, 31],
+  ["goldfish-tank", 33, 0, 48], ["halfway-tea-garden", 64, .3, 49],
+  ["meraki-atelier", 49, .8, 56], ["prism-foundry", 80, .4, 45],
 ]);
 district("solar-", [
-  ["cloud-landing", 3, 3.4, -2], ["practice-court", 4, 4, -3],
-  ["sun-gate", 5, 4.3, -4.7], ["ledger-arcade", 6, 4.3, -3.6], ["bell-court", 7, 4.8, -2.4],
+  ["cloud-landing", 89, .4, -4], ["practice-court", 105, 1, -8],
+  ["sun-gate", 121, 1.3, -11], ["ledger-arcade", 136, 1.3, 1], ["bell-court", 120, 1.8, 8],
 ]);
-district("", [
-  ["behind-station", -8, .3, 0], ["station", -7, .3, 0], ["pond", -6, 0, 1],
-  ["train", -8, .3, 1.1], ["pavilion", -5, .6, 1], ["clearing", -4, .4, 0],
-  ["theatre", -3, 1.1, -1.5], ["belfry", -5, 1.5, -.6], ["hill", -6, 1.65, -1.5],
-  ["loft", -2, 1.8, .6], ["glasshouse", -3, .5, 1.6],
-  ["forest-cottage", -4, .38, 2], ["forest-garden", -3, .38, 2], ["forest-oak", -2, .38, 1],
-  ["willows-landing", -7, 0, 2], ["willows-camp", -8, .2, 1.3],
-  ["willows-thicket", -9, .5, .4], ["willows-bank", -10, 0, 1.2],
-  ["ruby-high-courtyard", -9, .3, -.8], ["ruby-high-science-lab", -8, .3, .6],
-  ["wilderness-whispering-glade", -7, .38, 1.3], ["wilderness-willowbrook-bridge", -9, .38, .8],
-  ["wilderness-cairn-pass", 2, 2, -1], ["elysium-observatory", 0, 0, 0],
-  ["elysium-keystone-ledge", -1, 0, 0], ["elysium-gold-spiral", 1, 0, 0],
+district("elysium-", [
+  ["observatory", 0, 3, 80], ["keystone-ledge", 16, 2, 65], ["gold-spiral", -16, 2, 67],
+  ["void-001", 0, 1, 55], ["void-002", 16, .6, 48], ["void-003", 31, 1.2, 62],
+  ["void-004", 46, 2.1, 70], ["void-005", 48, 1.7, 84], ["void-006", 63, 2.4, 78],
+  ["void-007", 79, 2.7, 74], ["void-009", 94, 3.2, 79],
 ]);
-
-function coordinates(id) {
-  if (id.startsWith("elysium-void-")) {
-    const n = Number(id.slice(-3));
-    return [n === 1 ? -2 : n % 2 ? -n : n, 0, 0];
-  }
-  return chart.get(id);
+for (let n = 8; n <= 99; n++) {
+  if (n === 9) continue;
+  const row = Math.floor(n / 10), col = n % 10;
+  const x = (row % 2 ? 4.5 - col : col - 4.5) * 15;
+  district("elysium-", [["void-" + String(n).padStart(3, "0"), x, 4 + row * .8, 98 + row * 14]]);
 }
 
-export function bearing(a, b) {
-  const start = coordinates(a), end = coordinates(b);
-  if (!start || !end) return null;
-  const dx = end[0] - start[0], depth = end[2] - start[2], rise = end[1] - start[1];
-  const sign = Math.sign(dx || depth || rise);
-  const halfSpan = 1.36 + Math.min(1.1, Math.abs(dx) * .24) + .65 * Math.abs(rise) + .27 * Math.abs(depth);
-  return { form: "path", sign, depth, rise, distance: Math.hypot(dx, depth, rise), halfSpan, width: 10.3 + 2 * halfSpan };
+export function worldOrigin(site) {
+  const key = site.region.streamed ? site.id : site.region.id;
+  const origin = chart.get(key);
+  if (!origin) throw Error("Missing landscape origin for " + key);
+  return origin;
 }

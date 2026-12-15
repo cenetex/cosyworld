@@ -2,7 +2,7 @@ import { realmPlaces, roomCamera, passage, joinSites } from "./realm-routes.mjs"
 import { projectFoot } from "./shore-route.mjs";
 import { scenes, sceneLink, shorePlace, valleyJourney } from "./shore-scenes.mjs";
 import { backdrop } from "./scene.mjs";
-import { places, frontierLayout, voidNumber } from "./rules.mjs";
+import { places, frontierLayout, voidNumber, visibleExits } from "./rules.mjs";
 
 const rooms = {
   id: "realm",
@@ -78,7 +78,7 @@ export function crossing(previous, site, move, reduced) {
   if (!previous || reduced || !move) return false;
   const expedition = move.verb === "expedition";
   const local = previous.site.region === site.region && !site.region.streamed &&
-    (expedition ? valleyJourney(previous.id, site.id) : sceneLink(previous.id, site.id));
+    (sceneLink(previous.id, site.id) ?? valleyJourney(previous.id, site.id));
   if (expedition && !local) return false;
   const route = !local && joinSites(previous.site, site, move.actorId === "ada" || move.targetId === "ada");
   if (!local && !route) return false;
@@ -99,4 +99,66 @@ export function offeredRoute(id, selected, closed, actions) {
         ? action.destination
         : null;
   return target && !closed(target) && passage(id, target) ? target : null;
+}
+
+const openGround = kind => ["path", "cliff", "gangway", "stars"].includes(kind);
+const cellKey = site => site.region.streamed ? site.id : site.region.id;
+
+export function realmWindow(input, site, walk, previous, target, covered, closed, limit = 4) {
+  const { world, traveler } = input;
+  const visit = id => {
+    const view = { ...input, id, painting: backdrop(id, world, covered), overlay: null, upgrade: null, resident: null };
+    const next = realmSite(view);
+    return next && { site: next, style: next.region.describe(view, covered, closed) };
+  };
+  const known = base => visibleExits(world, base.id, traveler).filter(id =>
+    !closed(id) && openGround(passage(id, base.id)));
+  if (walk?.route && !openGround(walk.route.kind)) return { trip: walk, neighbors: [] };
+
+  const roads = known(site);
+  let trip = walk?.route ? { route: walk.route, source: walk.source } : null;
+  const entry = previous?.trip?.route;
+  if (!walk && entry?.b === site && openGround(entry.kind) && !closed(entry.a.id) &&
+      (roads.includes(entry.a.id) || known(entry.a).includes(site.id))) {
+    const prior = visit(entry.a.id);
+    if (prior?.site === entry.a) trip = { route: entry, source: prior.style };
+  }
+  const anchors = [[site, roads, [0, 0, 0]]];
+  if (trip) anchors.push([trip.route.a, known(trip.route.a), trip.route.shift]);
+  const harbor = scenes.get("greek-harbor");
+  const coast = anchors.find(([base]) => base.region === harbor.region);
+  if (coast && coast[0] !== harbor && !closed(harbor.id))
+    anchors.push([harbor, known(harbor), coast[2]]);
+  const mounted = new Set(anchors.map(([base]) => cellKey(base)));
+  const candidates = [];
+  for (const [base, ways, shift] of anchors) {
+    for (const id of ways) {
+      if (id === site.id || id === trip?.route.a.id) continue;
+      const cell = visit(id);
+      if (!cell || mounted.has(cellKey(cell.site))) continue;
+      const route = joinSites(cell.site, base);
+      const offset = route.shift.map((v, i) => v + shift[i]);
+      const distance = route.mark("vale", 0, 0).length;
+      candidates.push({ ...cell, route, offset, distance });
+    }
+  }
+  candidates.sort((a, b) => a.distance - b.distance || a.site.id.localeCompare(b.site.id));
+  const neighbors = [];
+  for (const cell of candidates) {
+    const key = cellKey(cell.site);
+    if (mounted.has(key)) continue;
+    neighbors.push(cell);
+    mounted.add(key);
+  }
+  const index = neighbors.findIndex(cell => cell.site.id === target);
+  if (index >= limit) neighbors[limit - 1] = neighbors[index];
+  return { trip, neighbors: neighbors.slice(0, limit), persistent: true };
+}
+
+export function belowWaterline({ trip, neighbors }) {
+  const low = (route, height) => openGround(route.kind) &&
+    route.paths[0].points.some(p => p[1] + height < .1);
+  const path = trip?.route;
+  return !!(path && low(path, 0)) || neighbors.some(({ route }) =>
+    low(route, path && cellKey(route.b) === cellKey(path.a) ? path.shift[1] : 0));
 }

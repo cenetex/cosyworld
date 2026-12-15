@@ -80,7 +80,8 @@ const junctions = [
 it.each([...routes, ...junctions])("keeps the walk between $from and $to visible and supported", async ({ from, to }) => {
   for (const [a, b] of [[site(from), site(to)], [site(to), site(from)]]) {
     const route = joinSites(a, b);
-    const hit = collisionProbe(await prepareRealm(b, style(b), { route, source: style(a) }));
+    const minZ = Math.min(...route.paths[0].points.map(point => point[2])) - 20;
+    const hit = collisionProbe(await prepareRealm(b, style(b), { route, source: style(a) }), minZ);
     expect(route.link.decks.length).toBeGreaterThan(1);
     for (let i = 0; i <= 60; i++) {
       const u = i / 60;

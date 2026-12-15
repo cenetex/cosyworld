@@ -2,9 +2,9 @@ import { expect, it } from "vitest";
 import { exits } from "../v2/card-game/rules.mjs";
 import { createWorld } from "../v2/card-game/world.mjs";
 import { entityActive } from "../v2/card-game/pack-registry.mjs";
-import { realmPlaces, realmPaths, joinSites, previewSign } from "../v2/card-game/realm-routes.mjs";
+import { realmPlaces, realmPaths, joinSites, previewSign, worldOrigin, worldTrails } from "../v2/card-game/realm-routes.mjs";
 import { sceneLink } from "../v2/card-game/shore-scenes.mjs";
-import { realmSite } from "../v2/card-game/realm-scenes.mjs";
+import { realmSite, crossing } from "../v2/card-game/realm-scenes.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
 import { walkMs, travelMs } from "../v2/card-game/shore-route.mjs";
 
@@ -69,7 +69,7 @@ it("keeps the party on the sloping stones at Delphi", () => {
   }
 });
 
-it("limits pace differences across short and long crossings", () => {
+it("matches walking pace across local spans and eases longer journeys into a bounded travelling shot", () => {
   const speeds = [...realmPaths.values()].map(({ from, to }) => {
     const a = site(from), b = site(to), local = shared(a, b);
     const path = local ? a.region : joinSites(a, b);
@@ -77,7 +77,59 @@ it("limits pace differences across short and long crossings", () => {
     const ms = walkMs(path, leg);
     expect(ms).toBeGreaterThanOrEqual(1600);
     expect(ms).toBeLessThanOrEqual(travelMs);
-    return path.mark("vale", leg, 0).length / ms;
-  });
+    const length = path.mark("vale", leg, 0).length;
+    if (length > 29) {
+      expect(ms).toBeGreaterThanOrEqual(5600);
+      return null;
+    }
+    return length / ms;
+  }).filter(Boolean);
+  expect(speeds.length).toBeGreaterThan(100);
   expect(Math.max(...speeds) / Math.min(...speeds)).toBeLessThan(1.5);
+});
+
+it("closes every world loop, including shore, valley, Theban and streamed crossings", () => {
+  const paths = new Map([...realmPlaces].map(id => [id, []]));
+  for (const { from, to } of realmPaths.values()) {
+    const a = site(from), b = site(to);
+    const trip = crossing({ id: from, site: a, actors: [] }, b, { verb: "move" }, false);
+    expect(trip).toBeTruthy();
+    const shift = trip.route?.shift ?? [0, 0, 0];
+    const position = (site, i) => worldOrigin(site)[i];
+    shift.forEach((delta, i) => expect(delta).toBeCloseTo(position(a, i) - position(b, i), 8));
+    paths.get(from).push([to, shift]);
+    paths.get(to).push([from, shift.map(n => -n)]);
+  }
+  const placed = new Map();
+  let components = 0;
+  for (const id of paths.keys()) {
+    if (placed.has(id)) continue;
+    components++;
+    placed.set(id, [0, 0, 0]);
+    const pending = [id];
+    while (pending.length) {
+      const here = pending.pop();
+      for (const [next, shift] of paths.get(here)) {
+        const position = placed.get(here).map((v, i) => v - shift[i]);
+        if (!placed.has(next)) {
+          placed.set(next, position);
+          pending.push(next);
+        } else position.forEach((v, i) => expect(v, here + "/" + next).toBeCloseTo(placed.get(next)[i], 8));
+      }
+    }
+  }
+  expect(realmPaths.size - placed.size + components).toBeGreaterThanOrEqual(38);
+});
+
+it("aligns traversed and distant trails, including the Void seats", () => {
+  for (const { from, to, points } of worldTrails()) {
+    for (const [a, b] of [[from, to], [to, from]]) {
+      const { origin, link } = joinSites(site(a), site(b));
+      expect(link.ends.length).toBe(points.length);
+      let worst = 0;
+      for (const [i, p] of points.entries()) for (let j = 0; j < 3; j++)
+        worst = Math.max(worst, Math.abs(link.ends[i][j] + origin[j] - p[j]));
+      expect(worst, a + "/" + b).toBeLessThan(1e-8);
+    }
+  }
 });
