@@ -1,5 +1,5 @@
 import { grade, valleySites, valleyPaths } from "./landscape/valley.mjs";
-import { currentActor, exits, expeditionLocksExits } from "./rules.mjs";
+import { currentActor, exits } from "./rules.mjs";
 import { quayHeight } from "./landscape/surfaces.mjs";
 import { frameCamera, groupClose, mark, projectFoot, shoreCamera, trailRoutes } from "./shore-route.mjs";
 import { paths as inland, sites, roadHeight } from "./shore-escort.mjs";
@@ -224,8 +224,6 @@ const valley = {
   paths: valleyPaths,
   ...trailRoutes(valleyPaths),
   load: async () => (await import("./shore-valley.mjs")).buildValley,
-  available: ({ world, id, traveler }) =>
-    !world || !expeditionLocksExits(world, id, traveler),
   describe({ id, world, night }, covered) {
     const seen = valleySites
       .map((s) => s.id)
@@ -257,7 +255,6 @@ export function shorePlace(input) {
   return Boolean(
     site &&
       !blocked &&
-      (site.region.available?.(input) ?? true) &&
       site.art.includes(painting) &&
       (!overlay || site.region.overlays?.[id]?.includes(overlay)),
   );
@@ -271,4 +268,39 @@ export function sceneLink(from, to) {
   );
   if (leg < 0) return null;
   return { leg, reverse: a.region.paths[leg].to === from };
+}
+
+export function valleyJourney(from, to) {
+  if (scenes.get(from)?.region !== valley || scenes.get(to)?.region !== valley || from === to) return null;
+  const direct = sceneLink(from, to);
+  if (direct) return direct;
+  const [start, end] = [from, to].sort();
+  const pending = new Map([[start, { length: 0, points: [] }]]);
+  const settled = new Set();
+  while (pending.size) {
+    const [id, leg] = [...pending].reduce((a, b) => a[1].length <= b[1].length ? a : b);
+    if (id === end) {
+      const journey = { from: start, to: end, points: leg.points, eye: valley.paths[0].eye, follow: true };
+      const paths = [...valley.paths, journey];
+      return {
+        leg: paths.length - 1,
+        reverse: start !== from,
+        trail: { ...valley, paths, ...trailRoutes(paths) },
+      };
+    }
+    pending.delete(id);
+    settled.add(id);
+    for (const [index, edge] of valley.paths.entries()) {
+      const reverse = edge.to === id;
+      if (!reverse && edge.from !== id) continue;
+      const next = reverse ? edge.from : edge.to;
+      if (settled.has(next)) continue;
+      const length = leg.length + valley.mark("vale", index, 0).length;
+      if (pending.has(next) && pending.get(next).length <= length) continue;
+      const segment = reverse ? [...edge.points].reverse() : edge.points;
+      const points = [...leg.points, ...segment.slice(leg.points.length ? 1 : 0)];
+      pending.set(next, { length, points });
+    }
+  }
+  return null;
 }

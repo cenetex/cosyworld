@@ -9,6 +9,7 @@ import { createBlindView, unknownSight } from "./blind-view.mjs";
 import { createDialogueStack } from "./dialogue-stack.mjs";
 import { createSharedTable } from "./shared-table.mjs";
 import { witnessedChange } from "./ismene-scene.mjs";
+import { travelEvent } from "./realm-scenes.mjs";
 import { createCombatTravel } from "./combat-travel.mjs";
 import { CARD_BACK, createHandCards, handCardBack, stackEdges } from "./hand-cards.mjs";
 import { createActionPanel } from "./action-panel.mjs";
@@ -1561,9 +1562,7 @@ const {
   travel,
   showItemView,
 } = createCombatTravel({
-  stage: $("stage"),
-  backdrop: $("backdrop"),
-  cast: $("cast"),
+  stage: $("stage"), backdrop: $("backdrop"), cast: $("cast"),
   speechRow: $("speech-row"),
   travelVeil: $("travel"),
   travelName: $("travel-name"),
@@ -1581,6 +1580,7 @@ const {
   setLossCue,
   clearCombatCues,
   cardColours, sightKind, sightText, sightKey,
+  canWalkExpedition: (from, to) => travelEvent(world, currentActor(world), from, to)?.verb === "expedition" && !cardIsClosed(to),
   cardFace: (id) => {
     const face = card(id).querySelector(".card").cloneNode(true);
     face.disabled = false;

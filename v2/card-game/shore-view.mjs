@@ -24,7 +24,7 @@ import { imageUrl } from "./images.mjs";
 import { cardActions } from "./cards.mjs";
 
 import { buildTerrain } from "./shore-terrain.mjs";
-import { realmSite, crossing, offeredRoute, isCompany } from "./realm-scenes.mjs";
+import { realmSite, crossing, offeredRoute, isCompany, travelEvent } from "./realm-scenes.mjs";
 import { sceneLights, sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
 import { cameraMove, cardCamera, followCamera } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
@@ -565,6 +565,7 @@ export function createShoreView({
     if (state.company) state.actors = state.actors.filter(a => !a.leaving);
     walk.finish?.();
     const streamed = !!walk.route;
+    if (walk.trail) state.region = state.site.region;
     walk = false;
     if (streamed) {
       state.company = isCompany(state.site);
@@ -619,9 +620,8 @@ export function createShoreView({
     if (!state || moved || state.reduced !== reducedMotion.matches) {
       start = 0;
       walk?.finish?.();
-      const move = moved && canWalk && state.traveler === traveler && world.turn === state.turn + 1 && world.log.findLast(e =>
-        e.turn === world.turn && e.fromLocationId === state.id && e.locationId === id &&
-        (e.verb === "move" || (e.verb === "accompany" && e.accepted)) && e.actorId === traveler);
+      const move = moved && canWalk && state.traveler === traveler && world.turn === state.turn + 1 &&
+        travelEvent(world, traveler, state.id, id);
       walk = crossing(state, site, move, reducedMotion.matches || stage.hasAttribute("data-combat"));
     }
     const company = isCompany(site) || !!walk?.route;
@@ -649,7 +649,7 @@ export function createShoreView({
         ? state?.line?.subject === input.speaker && !moved ? state.line
           : { kind: "line", subject: input.speaker }
         : null,
-      region,
+      region: walk?.trail ?? region,
       site,
       style, local: style,
       preview,
