@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "greek-drama",
   "packId": "cosyworld.greek-drama",
-  "revision": 121,
+  "revision": 122,
   "mythic": {
     "oaths": {
       "contested": ["greek-ajax-shield", "greek-olive-branch"],
@@ -26,12 +26,48 @@
         { "actor": "greek-menelaus-egypt", "place": "greek-pagasae" },
         { "actor": "greek-ajax-teucer", "place": "greek-ajax-household" }
       ],
+      "holds": [
+        {
+          "place": "greek-sicily",
+          "host": "greek-story-euripides-cyclops-second",
+          "guest": "greek-story-euripides-cyclops-first",
+          "releaseItem": "greek-wine-skin"
+        },
+        {
+          "place": "greek-egypt-tomb",
+          "guest": "greek-menelaus-egypt",
+          "releaseItem": "greek-provisions"
+        }
+      ],
       "grudges": [
         {
           "actor": "greek-odysseus",
           "from": "greek-pagasae",
           "to": "greek-sicily",
           "patron": "greek-story-euripides-cyclops-second"
+        }
+      ]
+    },
+    "labyrinth": {
+      "tributes": [
+        {
+          "place": "greek-tauris",
+          "vassalPlace": "greek-athens",
+          "overlord": "greek-story-euripides-tauris-first",
+          "period": 12
+        }
+      ],
+      "mazes": [
+        {
+          "place": "greek-trojan-camp",
+          "threadItem": "greek-shelter-blanket",
+          "exitTo": "greek-troy"
+        }
+      ],
+      "beasts": [
+        {
+          "actor": "greek-story-euripides-cyclops-second",
+          "lair": "greek-sicily"
         }
       ]
     }
