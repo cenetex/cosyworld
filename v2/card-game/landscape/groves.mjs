@@ -1,6 +1,6 @@
 import { bark, foliage } from "../shore-materials.mjs";
 import { scatter } from "./relief.mjs";
-import { clearance, trailDistance } from "./valley.mjs";
+import { clearance, grade, trailDistance } from "./valley.mjs";
 
 const green = ["#234d46", "#467238", "#93b64a"];
 const pink = ["#a04460", "#ec8696", "#ffd2c4"];
@@ -370,7 +370,7 @@ function cirque({ quad }, layer) {
       const x = (i - 24) * 1.9,
         z = -50 + row * 7 + roll(i, row) * 3;
       const y =
-        2.13 + 0.14 * Math.abs(x) + 2.98 * roll(i, 2 + row) - row * 1.72;
+        grade(z) + 2.13 + 0.14 * Math.abs(x) + 2.98 * roll(i, 2 + row) - row * 1.72;
       const r = 2 * roll(i, 6 + row) - 1;
       return [
         [x, -0.2, z + 4.2],

@@ -15,6 +15,7 @@ import { expect, it } from "vitest";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import {
   grade,
+  spans,
   trailDistance,
   valleyPaths,
   valleySites,
@@ -50,6 +51,22 @@ it("keeps the two pack maps connected only along existing trails", () => {
       expect(trailDistance(x, z)).toBeCloseTo(0, 8);
     }
   }
+});
+
+it("climbs through the foothills with level bridge landings and gentle woodland rises", () => {
+  expect(grade(-25) - grade(11)).toBeGreaterThan(4);
+  expect(grade(-14)).toBeGreaterThan(grade(11) + 1.5);
+  expect(grade(18) - grade(24)).toBeGreaterThan(0.6);
+  for (const { z, north } of spans) {
+    if (north) continue;
+    expect(grade(z - 1)).toBe(grade(z + 1));
+  }
+  for (const { points } of valleyPaths)
+    for (const [i, [x, y, z]] of points.entries()) {
+      if (!i) continue;
+      const [a, h, b] = points[i - 1];
+      expect(Math.abs(y - h)).toBeLessThanOrEqual(0.38 * Math.hypot(x - a, z - b));
+    }
 });
 
 const id = "wilderness-mossy-crossroads";

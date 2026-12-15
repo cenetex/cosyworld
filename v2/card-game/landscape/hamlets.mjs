@@ -7,12 +7,63 @@ const timber = "#603e34",
   trim = "#e7bd7a",
   stone = "#847c73";
 
-function crossing({ quad, box, beam: rail }, { x, z, length, north }) {
+function stoneBridge({ box, quad }, at, length, arch) {
+  const stone = { ...theban.masonry, color: arch ? "#977b69" : "#647180" };
+  const cap = arch ? "#d6b58e" : "#9aa696";
+  box(stone, at(0, 0, -0.142), [length, 2 * 0.142, 2.12]);
+  for (let i = 0; i < length * 2; i++) {
+    const x = (i - length) * 0.5 + 0.25;
+    box(cap, at(x, 0, -0.024), [0.483, 0.055, 2.13], undefined, 0.91 + 0.12 * Math.sin(i * 7));
+    for (const edge of [-1, 1]) {
+      const h = edge === 1 ? 0.11 : arch ? 0.42 : 0.22;
+      box(stone, at(x, edge, h / 2), [0.49, h, 0.21]);
+      box(cap, at(x, edge, h), [0.499, 0.064, 0.25]);
+    }
+  }
+  for (const side of [-1, 1]) {
+    box(stone, at(side * 2.96, 0, -1.35), [1.07, 2.24, 2.1]);
+    for (const edge of [-1, 1]) {
+      box(stone, at(side * 2.96, edge, 0.18), [0.36, 0.74, 0.36]);
+      box(cap, at(side * 2.96, edge, 0.56), [0.42, 0.1, 0.42]);
+    }
+  }
+  if (!arch) return;
+  const underside = (x) => -1.92 + Math.sqrt(Math.max(0, 1 - (x / 2.45) ** 2)) * 1.41;
+  for (let i = 0; i < 15; i++) {
+    const x = (i - 7.5) * 4.9 / 15;
+    const u = x + 4.9 / 15, y = underside(x), v = underside(u);
+    quad("#534252", [at(x, -1, y), at(x, 1, y), at(u, 1, v), at(u, -1, v)]);
+    for (const edge of [-1, 1]) {
+      quad(stone, [at(x, edge, -0.27), at(x, edge, y), at(u, edge, v), at(u, edge, -0.27)]);
+      const rim = edge * 1.021;
+      quad(i === 7 ? "#ffd68f" : cap,
+        [at(x, rim, y), at(x, rim, y + 0.21), at(u, rim, v + 0.21), at(u, rim, v)],
+        undefined, 0.86 + 0.11 * (i % 3));
+    }
+  }
+}
+
+function crossing(kit, { x, z, length, north, style }) {
+  const { quad, box, beam: rail } = kit;
   const at = (i, j, h = 0) => {
     const depth = z + (north ? i : j);
     return [x + (north ? j : i), grade(depth) + h, depth];
   };
-  const half = north ? 1.82 : 1.02;
+  if (style === "arch" || style === "slate")
+    return stoneBridge(kit, at, length, style === "arch");
+  const snow = style === "snow";
+  const half = north ? 1.82 : snow ? 0.88 : 1.02;
+  if (snow) {
+    for (const side of [-1, 1]) {
+      for (const edge of [-0.64, 0.64]) {
+        const x = side * 2.24;
+        const rock = { ...theban.masonry, color: "#778294" };
+        box(rock, at(x, edge, -2.61), [0.56, 4.94, 0.57]);
+        rail(timber, at(x, edge, -1.59), at(side * 0.35, edge, -0.16), 0.24);
+        box(rock, at(x, edge, -0.32), [0.94, 0.32, 0.76]);
+      }
+    }
+  }
   const oak = { ...theban.oak, color: "#825137" };
   const n = length * 4;
   for (let i = 0; i < n; i++) {
@@ -28,7 +79,7 @@ function crossing({ quad, box, beam: rail }, { x, z, length, north }) {
         shade,
       );
     plank(u, v, 0.002, timber);
-    plank(u + 0.01, v - 0.01, 0.004, plankWood);
+    plank(u + 0.01, v - 0.01, 0.004, north ? "#846a4e" : plankWood);
     for (const side of [-end, end])
       quad(
         beam,
@@ -45,7 +96,17 @@ function crossing({ quad, box, beam: rail }, { x, z, length, north }) {
   for (const sign of [-1, 1]) {
     const j = sign * (half - 0.08);
     const high = north || sign < 0;
-    const top = high ? 0.72 : 0.14;
+    const top = high ? (snow ? 0.91 : 0.72) : 0.14;
+    if (north) {
+      for (const h of [0.22, 0.53, 0.76]) {
+        rail(timber, at(-2.9, j, h), at(2.9, j, h), 0.16);
+        for (const u of [-2.56, -0.92, 0.92, 2.56])
+          rail("#d2aa6c", at(u - 0.055, j, h), at(u + 0.055, j, h), 0.19);
+      }
+      for (const u of [-2.56, -0.92, 0.92, 2.56])
+        box(oak, at(u, j, -0.31), [0.17, 2.36, 0.17]);
+      continue;
+    }
     const posts = [-0.42, -0.19, 0.19, 0.42].map((f) => f * length);
     for (const [i, u] of posts.entries()) {
       box(oak, at(u, j, (top - 0.94) / 2), [0.15, top + 1.16, 0.15]);
@@ -64,6 +125,7 @@ function crossing({ quad, box, beam: rail }, { x, z, length, north }) {
     }
     for (const s of [-1, 1]) {
       rail(oak, at(s * length * 0.44, j, top), at(0, j, top), 0.09);
+      if (snow) rail("#d3e7ff", at(s * length * 0.44, j, top + 0.065), at(0, j, top + 0.065), 0.062);
       rail(oak, at(s * length * 0.19, j, -0.7), at(s * length * 0.08, j, -0.16), 0.14);
     }
     rail(oak, at(-0.49 * length, j, -0.18), at(0.49 * length, j, -0.18), 0.13);
@@ -71,7 +133,7 @@ function crossing({ quad, box, beam: rail }, { x, z, length, north }) {
 }
 
 function house({ box, quad }, { x, z, size: s, cottage, town }, night, choose) {
-  const at = (u, v, w) => [x + u * s, grade(z) + v * s, z + w * s];
+  const at = (u, v, w) => [x + u * s, 0.38 + v * s, z + w * s];
   const solid = (color, u, v, w, a, b, d) => box(color, at(u, v, w), [a * s, b * s, d * s]);
   const face = (color, a, b, c, d, light = 1) =>
     quad(color, [a, b, c, d].map((p) => at(...p)), undefined, light);
@@ -251,6 +313,31 @@ function house({ box, quad }, { x, z, size: s, cottage, town }, night, choose) {
       face(trimColor, peak, side, [sign * 0.82, 2, 2.39], [0, 2, 2.39]);
       face(trim, peak, side, [sign * 0.82, 2.02, 2.4], [0, 2.44, 2.4]);
       solid(wood, sign * 0.59, 1.16, 2.25, 0.09, 1.95, 0.09);
+    }
+  }
+  if (town === 0) {
+    for (const sign of [-1, 1]) {
+      const end = sign * 1.82;
+      face(wood, [end, 2.45, 1.74], [end - sign * 0.21, 2.45, 1.74],
+        [ridge, peak - 0.45, 1.74], [ridge, peak - 0.29, 1.74]);
+    }
+    if (!hip) panel(wood, ridge, 2.42, peak - 0.18, 0.13, 1.73);
+    for (const u of [-1.24, 1.24]) {
+      solid(trimColor, u, 0.76, 1.91, 1.13, 0.26, 0.38);
+      for (let i = 0; i < 5; i++) {
+        const a = u + (i - 2) * 0.2;
+        const y = 1.1 + 0.22 * choose(lotX + i, lotZ);
+        face("#739342", [a - 0.09, 0.84, 2.03], [a + 0.08, 0.84, 2.03],
+          [a + 0.16, y, 1.93], [a - 0.14, y - 0.13, 1.93]);
+      }
+    }
+  } else if (town === 1) {
+    for (const side of [-1, 1]) solid(wood, 1.73 * side, 1, 2.81, 0.11, 2.05, 0.11);
+    for (let i = 0; i < 9; i++) {
+      const a = -1.89 + 0.42 * i, b = a + 0.42;
+      const cloth = i % 2 ? "#f2d9a2" : variant ? "#bf6748" : "#468996";
+      face(cloth, [a, 2.31, 1.78], [b, 2.31, 1.78], [b, 2, 2.94], [a, 2, 2.94]);
+      face(cloth, [a, 2, 2.94], [b, 2, 2.94], [b - 0.08, 1.82, 2.94], [a + 0.08, 1.82, 2.94]);
     }
   }
   const flue = cottage || variant === 0 ? 1.28 : -1.14;

@@ -51,10 +51,30 @@ const bends = [
       [6, 8],
     ],
   ],
-  [bridge, "wilderness-mirror-tarn", [[16, 11]]],
-  [crossroads, "forest-trail", [[1, 17]]],
+  [bridge, "wilderness-mirror-tarn", [[16, 11], [17.4, 8], [17.2, 5]]],
+  [crossroads, "forest-trail", [[0.92, 14], [1.42, 17], [0.55, 20]]],
+  ["forest-trail", "forest-oak", [[-3, 21], [-6.5, 20.5]]],
+  ["wilderness-ferns-hollow", "wilderness-sunken-archway", [[-14, 7.5], [-13.9, 5.5]]],
+  ["wilderness-heather-rise", "wilderness-highland-monolith", [[-16, -17], [-16.5, -19], [-13.3, -22]]],
+  ["wilderness-mirror-tarn", "wilderness-cairn-pass", [[17.6, -3], [18, -6.5], [16.1, -11]]],
+  ["wilderness-cairn-pass", "wilderness-frostpine-ridge", [[16.3, -17], [14.4, -20], [15, -22]]],
+  ["wilderness-heather-rise", "wilderness-cairn-pass", [[-9, -15], [-5, -14], [5, -14], [10, -12.5]]],
+  ["wilderness-snow-brook", "wilderness-frostpine-ridge", [[5, -25], [10, -23.5], [13, -23.5]]],
 ];
-export const grade = (z) => 0.38 + Math.max(0, -7 - z) * 0.025;
+const contours = [
+  [-25, 4.78], [-23, 4.78], [-19, 3.4], [-16, 2.28], [-12.5, 2.28],
+  [-10, 1.35], [-4, 0.38], [3, 0.38], [6, 0.94], [9.5, 0.38],
+  [12.5, 0.38], [17, 1.16], [19, 1.16], [23, 0.38],
+];
+export function grade(z) {
+  for (let i = 1; i < contours.length; i++) {
+    const [b, top] = contours[i];
+    if (z > b) continue;
+    const [a, bottom] = contours[i - 1];
+    return bottom + (top - bottom) * Math.max(0, (z - a) / (b - a));
+  }
+  return 0.38;
+}
 
 function trails() {
   const paths = [];
@@ -76,9 +96,11 @@ function trails() {
     const nodes = [positions[from], ...curve, positions[to]];
     const points = [];
     for (const [i, [x, z]] of nodes.entries()) {
-      if (i && (z + 7) * (nodes[i - 1][1] + 7) < 0) {
+      if (i) {
         const [px, pz] = nodes[i - 1];
-        points.push([px + ((x - px) * (-7 - pz)) / (z - pz), grade(-7), -7]);
+        const cuts = contours.filter(([d]) => (d - z) * (d - pz) < 0);
+        for (const [d, y] of z < pz ? cuts.reverse() : cuts)
+          points.push([px + ((x - px) * (d - pz)) / (z - pz), y, d]);
       }
       points.push([x, grade(z), z]);
     }
@@ -122,9 +144,9 @@ export function clearance(x, z) {
 }
 
 export const spans = [
-  { x: 0, z: -25, length: 7 },
-  { x: 0, z: -14, length: 7 },
-  { x: 11, z: 1.5, length: 7 },
+  { x: 0, z: -25, length: 7, style: "snow" },
+  { x: 0, z: -14, length: 7, style: "arch" },
+  { x: 11, z: 1.5, length: 7, style: "slate" },
   { x: 12, z: 11, length: 7 },
   { x: -13, z: -7, length: 6, north: true },
 ];

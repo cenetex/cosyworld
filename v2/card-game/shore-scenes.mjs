@@ -1,4 +1,4 @@
-import { valleySites, valleyPaths } from "./landscape/valley.mjs";
+import { grade, valleySites, valleyPaths } from "./landscape/valley.mjs";
 import { currentActor, exits, expeditionLocksExits } from "./rules.mjs";
 import { quayHeight } from "./landscape/surfaces.mjs";
 import { frameCamera, groupClose, mark, projectFoot, shoreCamera, trailRoutes } from "./shore-route.mjs";
@@ -241,8 +241,8 @@ const valley = {
       lights: [
         ["wilderness-mossy-crossroads", -1.79, 2.17, 8.94],
         ["wilderness-whispering-glade", -1.8, 2.1, -0.39],
-        ["wilderness-cairn-pass", 18.53, 2.41, -15.8],
-        ["wilderness-frostpine-ridge", 13.8, 2.59, -26.7],
+        ["wilderness-cairn-pass", 18.53, grade(-15.8) + 1.81, -15.8],
+        ["wilderness-frostpine-ridge", 13.8, grade(-26.7) + 1.72, -26.7],
         ["forest-cottage", -19.14, 2.18, 22.49],
       ]
         .filter(([key]) => seen.includes(key))

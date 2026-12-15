@@ -88,7 +88,7 @@ function lots(layer, bank) {
       const x = cx + 13 * (pick(3 * i, town) - 0.5),
         z = cz + 12 * (pick(3 * i + 1, town) - 0.5);
       if (
-        clearance(x, z) < 4.2 ||
+        clearance(x, z) < 5.4 ||
         bank(x, z) < 4 ||
         homes.some((h) => Math.hypot(h.x - x, h.z - z) < 5.8)
       )
@@ -136,8 +136,9 @@ export function watershed(seed) {
       amplitude *
       (0.8 * hills * hills + 0.22 * rough) *
       smoothStep(Math.min(road - 2, lot) / 3.2);
+    const base = 0.38 + (grade(z) - 0.38) * smoothStep((lot - 0.4) / 0.55);
     const ground =
-      grade(z) +
+      base +
       (rise <= 0.46
         ? rise
         : Math.min(
@@ -145,7 +146,8 @@ export function watershed(seed) {
             0.46 + amplitude * smoothStep((clearance(x, z) - 1.9) / 2),
           ));
     const shore = bank(x, z);
-    return Math.min(ground, shore * (0.94 + 0.42 * rough));
+    const ravine = (base - 0.38) * smoothStep(shore / 1.6);
+    return Math.min(ground, shore * (0.94 + 0.42 * rough) + ravine);
   }
   const field = heightField(
     { left: -68, right: 66, back: -73, front: 62, step: 0.5 },
@@ -156,9 +158,12 @@ export function watershed(seed) {
     const grain = noise(turf, x / 0.72, z / 0.72);
     const verge = noise(ruts, x / 2, z / 2);
     const trail = Math.min(trailDistance(x, z), doorDistance(x, z) * 1.5);
-    const path = smoothStep((1.35 + 0.62 * (verge - 0.5) - trail) / 0.82);
     const snowy = biome === "alpine";
-    const gravel = snowy ? [0.5, 0.47, 0.46] : [0.78, 0.59, 0.4];
+    const crag = snowy || biome === "tundra";
+    const width = crag ? 1.04 : biome === "woodland" ? 1.21 : 1.44;
+    const path = smoothStep((width + 0.62 * (verge - 0.5) - trail) / 0.82);
+    const gravel = crag ? [0.52, 0.46, 0.47] :
+      biome === "ruin" ? [0.71, 0.67, 0.57] : [0.78, 0.59, 0.4];
     const rut =
       1 - 0.17 * smoothStep(1 - 3.2 * Math.abs(trail - 0.47 - 0.25 * verge));
     const wet = smoothStep((0.32 - y) / 0.29);

@@ -1,6 +1,5 @@
 import { theban } from "../shore-materials.mjs";
 import { birch } from "./groves.mjs";
-import { grade } from "./valley.mjs";
 
 const oak = "#684331",
   iron = "#393940",
@@ -225,7 +224,7 @@ export function landmarks(kit, { field }, { seen, lights, night }) {
       const w = 1.07 - i * 0.123;
       kit.rock(
         granite,
-        [13.88, grade(-15) + i * 0.227, -15.9],
+        [13.32, field.surface(13.32, -16.1).y + i * 0.227, -16.1],
         [w, 0.39, w],
         undefined,
         1,
@@ -236,10 +235,11 @@ export function landmarks(kit, { field }, { seen, lights, night }) {
   if (known("highland-monolith")) {
     const x = -15.23,
       z = -27.2;
-    kit.rock(shale, [x, 2.35, z], [1.73, 5.28, 1.41]);
+    const foot = field.surface(x, z).y;
+    kit.rock(shale, [x, foot + 1.49, z], [1.73, 5.28, 1.41]);
     const spiral = (i) => [
       x + 0.01 * i * Math.cos(i * 0.36),
-      2.98 + 0.01 * i * Math.sin(i * 0.36),
+      foot + 2.12 + 0.01 * i * Math.sin(i * 0.36),
       z + 0.77 - i * 0.0006,
     ];
     for (let i = 0; i < 39; i++)
