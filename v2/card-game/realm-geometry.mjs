@@ -147,7 +147,7 @@ function translate(data, stride, cell) {
         Z = Math.max(Z, data[j + 2]);
       }
     }
-    if (outside || (front && high) || (mask && mask(x, X, y, Y, z, Z))) continue;
+    if (outside || (front && high) || (mask && (!cell.ledge || Y > offset[1] + .66) && mask(x, X, y, Y, z, Z))) continue;
     if (i !== end) data.copyWithin(end, i, i + size);
     end += size;
   }
