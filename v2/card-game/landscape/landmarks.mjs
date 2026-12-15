@@ -1,3 +1,4 @@
+import { spiral } from "./spiral.mjs";
 import { theban } from "../shore-materials.mjs";
 import { birch } from "./groves.mjs";
 
@@ -163,6 +164,40 @@ function boat({ quad, box, beam }) {
   beam("#d5be87", [12.6, 0.37, -2.66], [13.13, 0.77, -2.62], 0.035);
 }
 
+function flowerBed({ quad }, field, cx, cz, radius, palette) {
+  for (let i = 0; i < 48; i++) {
+    const [u, v] = spiral(i / 48);
+    const x = cx + radius * u, z = cz + radius * v;
+    const y = field.surface(x, z).y;
+    const size = .1 + .05 * Math.cos(i * 5);
+    const h = y + .15 + size;
+    quad(i % 3 ? "#678638" : "#8bb33e", [
+      [x, y - .08, z], [x - .13, h - .09, z], [x, h, z], [x + .15, h - .13, z],
+    ]);
+    for (const d of [-1, 1]) {
+      quad(palette[i % palette.length], [
+        [x, h - .05, z + .01], [x + d * size, h, z],
+        [x + d * size * .68, h + size, z], [x, h + .04, z + .06],
+      ]);
+    }
+  }
+}
+
+function teaTable({ box, cylinder }, x, z) {
+  const y = .38;
+  for (const u of [-.57, .57])
+    box(oak, [x + u, y + .32, z], [.1, .68, .52]);
+  box("#ab693d", [x, y + .67, z], [1.6, .12, .73]);
+  box("#f06c42", [x + .16, y + .74, z], [.54, .022, .75]);
+  box("#bc4338", [x + .16, y + .61, z + .37], [.54, .27, .024]);
+  cylinder("#35738a", [x + .15, y + .75, z], .26, .19, .13, undefined, 1, 8);
+  cylinder("#f7c052", [x + .15, y + 1.01, z], .055, .15, .07);
+  for (const u of [-.48, -.22, .54]) {
+    cylinder("#fff1ce", [x + u, y + .74, z + .11], .12, .065, .096);
+    cylinder("#8d3726", [x + u, y + .86, z + .11], .01, .076, .076);
+  }
+}
+
 export function landmarks(kit, { field }, { seen, lights, night }) {
   const known = (key) => seen.includes("wilderness-" + key);
   for (const light of lights) lantern(kit, light, night);
@@ -188,7 +223,12 @@ export function landmarks(kit, { field }, { seen, lights, night }) {
   }
   if (known("sunken-archway")) arch(kit, field);
   if (known("mirror-tarn")) boat(kit);
+  if (seen.includes("forest-garden")) {
+    teaTable(kit, -17.92, 23.32);
+    flowerBed(kit, field, -14.9, 22.8, 1.56, ["#ff9658", "#ffe582", "#ff7963"]);
+  }
   if (known("blossom-meadow")) {
+    flowerBed(kit, field, 4.86, 4.49, 1.31, ["#ff6883", "#f69ec3", "#fff4d4"]);
     for (let i = 0; i < 8; i++) {
       const x = 4.58 + 0.48 * i,
         z = 3.72 + 0.19 * Math.sin(i * 0.6);
@@ -204,6 +244,7 @@ export function landmarks(kit, { field }, { seen, lights, night }) {
     }
   }
   if (known("whispering-glade")) {
+    flowerBed(kit, field, -1.05, -.83, 1.32, ["#b9ccff", "#fff5b3", "#aa93ed"]);
     for (const x of [-4.3, -3.1, 3.12, 3.84]) {
       const z = -1.83 + Math.sin(x);
       const y = field.surface(x, z).y;
@@ -237,12 +278,11 @@ export function landmarks(kit, { field }, { seen, lights, night }) {
       z = -27.2;
     const foot = field.surface(x, z).y;
     kit.rock(shale, [x, foot + 1.49, z], [1.73, 5.28, 1.41]);
-    const spiral = (i) => [
-      x + 0.01 * i * Math.cos(i * 0.36),
-      foot + 2.12 + 0.01 * i * Math.sin(i * 0.36),
-      z + 0.77 - i * 0.0006,
-    ];
-    for (let i = 0; i < 39; i++)
-      kit.beam("#cfb87f", spiral(i), spiral(i + 1), 0.033);
+    const carving = (i) => {
+      const [u, v] = spiral(i / 48);
+      return [x + .48 * u, foot + 2.12 + .48 * v, z + .77];
+    };
+    for (let i = 0; i < 48; i++)
+      kit.beam("#ffcf75", carving(i), carving(i + 1), .033);
   }
 }

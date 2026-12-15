@@ -24,7 +24,13 @@ function stoneBridge({ box, quad }, at, length, arch) {
     box(stone, at(side * 2.96, 0, -1.35), [1.07, 2.24, 2.1]);
     for (const edge of [-1, 1]) {
       box(stone, at(side * 2.96, edge, 0.18), [0.36, 0.74, 0.36]);
-      box(cap, at(side * 2.96, edge, 0.56), [0.42, 0.1, 0.42]);
+      if (arch || side < 0) box(cap, at(side * 2.96, edge, 0.56), [0.42, 0.1, 0.42]);
+      else {
+        box("#f0ad49", at(2.96, edge, 0.59), [.52, .14, .52]);
+        box("#9f4b2a", at(2.96, edge, 0.82), [.32, .32, .32]);
+        box("#ffd072", at(2.96, edge, 1.04), [.44, .12, .44]);
+        box("#ffbd48", at(2.96, edge, 1.18), [.24, .16, .24]);
+      }
     }
   }
   if (!arch) return;
@@ -147,6 +153,8 @@ function house({ box, quad }, { x, z, size: s, cottage, town }, night, choose) {
   const lotX = Math.round(x * 100), lotZ = Math.round(z * 100);
   const variant = Math.floor(choose(lotX, lotZ) * 3);
   const pane = (i) => {
+    if (cottage && i < 7) return ["#3eafff", night ? [1.4, 1.45, 2.2, 2.1] : [.7, .91, 1.45, 1.31]];
+    if (cottage) return ["#ffb351", night ? 2.3 : 1.32];
     if (!night) return ["#ffc668", [0.79, 0.81, 1.21, 1.16]];
     return choose(lotX + i, lotZ) < 0.58
       ? ["#ff9c3d", [2, 2, 3.2, 3.2]]

@@ -1,3 +1,4 @@
+import { spiral } from "./spiral.mjs";
 import { packDefinition } from "../rules.mjs";
 
 const wild = packDefinition("wilderness");
@@ -17,7 +18,7 @@ const positions = {
   "wilderness-frostpine-ridge": [16, -25],
   "forest-trail": [0, 24],
   "forest-oak": [-9, 18],
-  "forest-garden": [-11, 25],
+  "forest-garden": [-17.3, 27.55],
   "forest-cottage": [-22, 25],
 };
 
@@ -34,6 +35,14 @@ export const valleySites = Object.entries(positions).map(([id, [x, z]]) => {
 
 const crossroads = "wilderness-mossy-crossroads",
   bridge = "wilderness-willowbrook-bridge";
+function curl([x, z], [a, b], bend) {
+  return Array.from({ length: 7 }, (_, i) => {
+    const [u, v] = spiral((i + 1) / 16);
+    const t = .62 * (1 - u) / 1.5 + .38 * (i + 1) / 8;
+    return [x + (a - x) * t - (b - z) * v * bend, z + (b - z) * t + (a - x) * v * bend];
+  });
+}
+const arc = (from, to, bend) => [from, to, curl(positions[from], positions[to], bend)];
 const bends = [
   [
     crossroads,
@@ -47,13 +56,18 @@ const bends = [
     bridge,
     "wilderness-blossom-meadow",
     [
-      [7, 11],
-      [6, 8],
+      [8.25, 11], [6.28, 10.85], [5.58, 10.17], [5.46, 9.46],
+      [5.72, 8.05], [5.51, 6.97], [4.93, 6.31],
     ],
   ],
-  [bridge, "wilderness-mirror-tarn", [[16, 11], [17.4, 8], [17.2, 5]]],
+  arc("wilderness-whispering-glade", "wilderness-blossom-meadow", .55),
+  ["wilderness-whispering-glade", "wilderness-mirror-tarn",
+    [...curl([0, 1.5], [7.5, 1.5], -.16), [7.5, 1.5]]],
+  [bridge, "wilderness-mirror-tarn", [[16, 11], ...curl([16, 11], [16, 1.5], .44)]],
   [crossroads, "forest-trail", [[0.92, 14], [1.42, 17], [0.55, 20]]],
-  ["forest-trail", "forest-oak", [[-3, 21], [-6.5, 20.5]]],
+  arc("forest-trail", "forest-oak", .17),
+  arc("forest-oak", "forest-garden", -.41),
+  arc("forest-trail", "forest-garden", -.57),
   ["wilderness-ferns-hollow", "wilderness-sunken-archway", [[-14, 7.5], [-13.9, 5.5]]],
   ["wilderness-heather-rise", "wilderness-highland-monolith", [[-16, -17], [-16.5, -19], [-13.3, -22]]],
   ["wilderness-mirror-tarn", "wilderness-cairn-pass", [[17.6, -3], [18, -6.5], [16.1, -11]]],
