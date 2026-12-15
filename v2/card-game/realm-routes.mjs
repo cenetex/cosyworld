@@ -1,5 +1,5 @@
 import { roadHeight, roadDepth } from "./shore-escort.mjs";
-import { canonicalPlace, crossings, packDefinitions, places, transports, frontierLayout, voidNumber } from "./rules.mjs";
+import { canonicalPlace, crossings, packDefinitions, places, transports, frontierLayout, voidNumber, placeLightSource } from "./rules.mjs";
 import { trailRoutes, groupClose, projectFoot } from "./shore-route.mjs";
 import { terrace, flights, onLadder, crossingCamera } from "./landscape/terraces.mjs";
 import { worldOrigin as anchor } from "./landscape/bearings.mjs";
@@ -27,10 +27,7 @@ export function passage(a, b) {
   return realmPaths.get([a, b].sort().join("/"))?.kind ?? terrain(a, b);
 }
 function terrain(a, b) {
-  const gate = a === "behind-station" ? b : b === "behind-station" ? a : "";
-  if (gate === "boardyai-parlour" || gate === "ratiradio-staff-kitchen") return "door";
-  if ((a === "greek-oedipus-court" && b === "greek-jocasta-rooms") ||
-      (b === "greek-oedipus-court" && a === "greek-jocasta-rooms")) return "door";
+  if (placeLightSource.isDoorway(a, b)) return "door";
   const link = terrace(a, b);
   if (link) return link.campus ? "campus" : link.form;
   if (ships.has(a) || ships.has(b)) return "gangway";
