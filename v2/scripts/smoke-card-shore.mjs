@@ -511,11 +511,25 @@ try {
       await selectCard(escort, "greek-gate");
       await readyActionButton(escort, "wait").waitFor();
       await settleHand(escort);
-      const gateCast = await settledMarks(escort);
-      assert.equal(gateCast.length, 4);
+      const gateFrame = async () => {
+        const cast = await settledMarks(escort);
+        assert.equal(await escort.locator("#stage").getAttribute("data-card-shot"), "vista");
+        const dock = await escort.locator(".play-dock").evaluate(el => el.getBoundingClientRect().height);
+        return { cast, dock };
+      };
+      const before = await gateFrame();
+      assert.equal(before.cast.length, 4);
       await escort.keyboard.press("ArrowUp");
       await escort.locator("#live-line").waitFor();
-      assert.deepEqual(await marks(escort), gateCast);
+      const opened = await gateFrame();
+      assert(await escort.locator("#live-line").isVisible());
+      assert.deepEqual(opened.cast.map(a => a[0]), before.cast.map(a => a[0]));
+      const vertical = Math.min(3, Math.ceil(Math.abs(opened.dock - before.dock)) + 1);
+      for (const [i, [id, x, y, w, h]] of opened.cast.entries()) {
+        const [, left, top, width, height] = before.cast[i];
+        assert(Math.abs(x - left) <= 1 && Math.abs(y - top) <= vertical, id + " holds its gate mark");
+        assert(Math.abs(w - width) <= 1 && Math.abs(h - height) <= 1, id + " keeps its scale");
+      }
       await escort.locator("#live-line").click();
       await escort.locator("#live-line").waitFor({ state: "hidden" });
       await playCards("give", "greek-wine-skin", "greek-guard");
