@@ -66,3 +66,17 @@ it("preserves authored portraits outside ordinary stage poses", () => {
     stageModelAllowed(actor, portrait, { locationId: "solar-sun-gate" }),
   ).toBe(false);
 });
+
+it("picks 3D story forms from world state over the default cutout", async () => {
+  const { stageRole } = await import("../v2/card-game/greek-stage.mjs");
+  const world = { actors: {
+    "greek-colonus-keeper": { curses: { exile: {} } },
+    "greek-ajax": { curses: { mad: {} } },
+    "greek-tiresias": { exile: null },
+  }, items: {} };
+  const cutout = "./assets/greek-drama/default.webp";
+  expect(stageRole({ id: "greek-colonus-keeper", cutout }, world).role).toBe("greek-colonus-keeper-exile");
+  expect(stageRole({ id: "greek-ajax", cutout }, world).role).toBe("greek-ajax-mad");
+  expect(stageRole({ id: "greek-tiresias", cutout }, world).role).toBe("greek-tiresias-exile");
+  expect(stageRole({ id: "greek-ajax", cutout }, { actors: {}, items: {} }).role).toBe("greek-ajax");
+});

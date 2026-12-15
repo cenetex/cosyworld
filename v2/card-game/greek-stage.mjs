@@ -13,11 +13,18 @@ const forms = [
   ["greek-ajax", "-mad", /ajax-mad/],
   ["greek-tiresias", "-exile", /tiresias-exile/],
 ];
+const fated = {
+  "greek-colonus-keeper": (a) => a.curses?.blind || a.curses?.exile || Object.hasOwn(a, "exile"),
+  "greek-ajax": (a) => a.curses?.mad,
+  "greek-tiresias": (a) => a.curses?.exile || Object.hasOwn(a, "exile"),
+};
 const moods = [".webp", "-sleep.webp", "-happy.webp", "-sad.webp"];
 export function stageRole(actor, world, place) {
   const { id, cutout = "" } = actor;
   const solar = solarForm(world, id);
-  const form = forms.find(([who, , art]) => who === id && art.test(cutout));
+  const state = world?.actors?.[id];
+  const form = forms.find(([who, , art]) => who === id &&
+    (Boolean(state && fated[who]?.(state)) || art.test(cutout)));
   const role = form ? id + form[1]
     : solar && moods.some((s) => cutout === "./" + solar.art + s)
       ? "solar-" + solar.art.split("/").at(-1)

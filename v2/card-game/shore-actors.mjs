@@ -292,6 +292,12 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
     if (sceneGL && (company || !stage.hasAttribute("data-combat"))) {
       canvas?.remove();
       observer?.disconnect();
+      if (gl) {
+        const spent = gl;
+        draw?.dispose();
+        draw = canvas = gl = loading = null;
+        if (!spent.isContextLost()) spent.getExtension("WEBGL_lose_context")?.loseContext();
+      }
       if (mesh) {
         prepared(mesh);
         ready();
@@ -309,13 +315,14 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
       if (prepared(draw)) paint(performance.now());
     } else if (!loading) {
       delete figure.dataset.shoreModel;
-      loading = load(gl)
+      const context = gl;
+      loading = load(context)
         .then((render) => {
-          if (stopped) return;
+          if (stopped || context !== gl) return render?.dispose();
           draw = render;
           refresh();
         })
-        .catch(dispose);
+        .catch(() => context === gl && dispose());
     }
   }
 
@@ -387,7 +394,8 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
       return dispose();
     }
     if (!gl) return dispose();
-    canvas.addEventListener("webglcontextlost", dispose, {
+    const own = canvas;
+    canvas.addEventListener("webglcontextlost", () => own === canvas && dispose(), {
       signal: lifetime.signal,
     });
     observer = new ResizeObserver(refresh);
@@ -460,7 +468,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
     grip(mesh.hasHeld, pose[0], pose[1]);
     return pose[2];
   }
-  return { role, update, dispose, step, refresh, ready: () => !!figure && !!mesh && (!current.lamp || mesh.lampReady) };
+  return { role, update, dispose, step, refresh, dead: () => stopped, ready: () => !!figure && !!mesh && (!current.lamp || mesh.lampReady) };
 }
 
 export function createShoreActors(stage, ready, gl) {
@@ -472,7 +480,7 @@ export function createShoreActors(stage, ready, gl) {
   }));
   const layers = new Map();
   const rigReady = id => layers.get(id)?.ready() ?? false;
-  let company = false, harbor = false, castPaint;
+  let company = false, harbor = false, castPaint, room;
   const changes = new MutationObserver(() => {
     for (const layer of layers.values()) layer.refresh();
     ready?.();
@@ -516,11 +524,13 @@ export function createShoreActors(stage, ready, gl) {
     update(state) {
       company = !!state?.company;
       harbor = state?.place === "greek-harbor";
+      const moved = state?.place !== room;
+      room = state?.place;
       const active = new Set();
       for (const { id, role = id } of state?.actors ?? []) {
         if (!sceneRig(id, company)) continue;
         active.add(id);
-        if (layers.get(id)?.role === role) continue;
+        if (layers.get(id)?.role === role && !(moved && layers.get(id).dead())) continue;
         layers.get(id)?.dispose();
         layers.set(id, portrait(stage, id, prop, ready, gl, rigReady, role));
       }

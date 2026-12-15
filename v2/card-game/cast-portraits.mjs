@@ -1,16 +1,17 @@
-import { playable } from "./shore-route.mjs";
+import { playable, pondRig } from "./shore-route.mjs";
 import { greekCast, greekVariants } from "./greek-models.mjs";
 import { modelFamily } from "./stage-cast.mjs";
 import { voidSeed } from "./void-models.mjs";
 import { storyPortrait } from "./greek-stage.mjs";
 
 const sources = new WeakMap();
-const tiles = new Map();
+const tiles = new Map(), retryAt = new Map();
 let subjects = [], active = new Map(), scheduled = false, busy = false, gl;
 
 export function shareModel(figure, role, bytes) {
   if (figure && sources.get(figure)?.bytes !== bytes) {
     sources.set(figure, { role, bytes });
+    retryAt.clear();
     refresh();
   }
 }
@@ -35,7 +36,7 @@ export function castPortraits(models, hidden, place) {
     const { id, role = id, rest } = actor;
     if (state.drawn || state.combat || actor.anchored || rest === "Repose" ||
         actor.presence !== "present" || actor.movement?.kind === "leave" || storyPortrait(actor)) continue;
-    if (!playable(role) && !Object.hasOwn(greekCast, role) && !Object.hasOwn(greekVariants, role) && !modelFamily(role) && voidSeed(role) == null) continue;
+    if (!pondRig(role) && !Object.hasOwn(greekCast, role) && !Object.hasOwn(greekVariants, role) && !modelFamily(role) && voidSeed(role) == null) continue;
     const asleep = rest === "Sleep";
     const shade = Boolean(state.shade);
     const key = role + (asleep ? "/rest" : "") + (shade ? "/shade" : "") + (place === "greek-harbor" ? "/quay" : "");
@@ -50,20 +51,19 @@ function refresh() {
   queueMicrotask(() => {
     scheduled = false;
     const hand = document.getElementById("hand");
-    if (!hand) return;
     const speaker = document.getElementById("speaker-portrait");
     const next = new Map();
     for (const subject of subjects) {
       const { id, figure, role, asleep } = subject;
       if (!figure.isConnected || figure.getAttribute("aria-hidden") === "true") continue;
       if (sources.get(figure)?.role !== role) continue;
-      const card = hand.querySelector('.card.avatar[data-card="' + id + '"][data-unrevealed="false"][data-locked="false"]:not([data-sight])');
+      if (speaker?.dataset.entity === id && speaker.dataset.kind === "avatar")
+        next.set(speaker, subject);
+      const card = hand?.querySelector('.card.avatar[data-card="' + id + '"][data-unrevealed="false"][data-locked="false"]:not([data-sight])');
       if (!card || card.hidden || card.dataset.sleeping !== String(asleep)) continue;
       const art = card.querySelector(".art");
       if (!art) continue;
       next.set(art, subject);
-      if (speaker?.dataset.entity === id && speaker.dataset.kind === "avatar")
-        next.set(speaker, subject);
     }
     for (const [host, old] of active) if (next.get(host)?.key !== old.key) {
       host.querySelector("canvas[data-cast-bust]")?.remove();
@@ -75,7 +75,7 @@ function refresh() {
       if (host.querySelector("canvas[data-cast-bust]")) continue;
       const tile = tiles.get(subject.key);
       if (tile) display(host, subject, tile);
-      else host.setAttribute("data-portrait-missing", "");
+      else if (!(retryAt.get(subject.key)?.at > performance.now())) host.setAttribute("data-portrait-missing", "");
     }
     schedule();
   });
@@ -106,11 +106,14 @@ function schedule() {
         if (document.hidden || active.get(host)?.key !== subject.key) return;
         const tile = await render(subject, source.bytes);
         tiles.set(subject.key, tile);
+        retryAt.delete(subject.key);
         for (const [target, current] of active)
           if (current.key === subject.key && target.isConnected && target.hasAttribute("data-portrait-missing"))
             display(target, current, tile);
       } catch {
-        tiles.set(subject.key, null);
+        const tries = (retryAt.get(subject.key)?.tries ?? 0) + 1, wait = 1000 * 2 ** Math.min(tries, 6);
+        retryAt.set(subject.key, { tries, at: performance.now() + wait });
+        setTimeout(refresh, wait);
         for (const [target, current] of active)
           if (current.key === subject.key) target.removeAttribute("data-portrait-missing");
       } finally {
@@ -133,7 +136,7 @@ async function render({ role, asleep, shade, place }, bytes) {
     if (!gl) throw Error("Portrait rendering requires WebGL 2");
     scratch.addEventListener("webglcontextlost", event => event.preventDefault());
     scratch.addEventListener("webglcontextrestored", () => {
-      for (const [key, tile] of tiles) if (!tile) tiles.delete(key);
+      retryAt.clear();
       refresh();
     });
   }
