@@ -66,6 +66,14 @@ it("only builds stair treads for rooms on distinct floors", () => {
 });
 
 const junctions = [
+  { from: "greek-cithaeron-shrine", to: "greek-road-cithaeron-eleusis" },
+  { from: "greek-battlefield", to: "greek-polynices-hollow" },
+  { from: "solar-cloud-landing", to: "wilderness-cairn-pass" },
+  { from: "greek-piraeus", to: "pond" },
+  { from: "behind-station", to: "ruby-high-courtyard" },
+  { from: "station", to: "pavilion" },
+  { from: "clearing", to: "theatre" },
+  { from: "hoppycat-halfway-tea-garden", to: "hoppycat-prism-foundry" },
   ...["greek-road-sacred-way", "greek-ion-court", "greek-oeta"].map(to => ({ from: "greek-delphi", to })),
   ...["greek-north-gate", "greek-civic-avenue"].map(to => ({ from: "greek-city-road-fork", to })),
 ];

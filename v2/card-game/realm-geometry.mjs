@@ -50,6 +50,7 @@ function ends(site, style, walk) {
     from.edge = mid - r.sign * reach;
     to.edge = mid + r.sign * reach;
     if (r.link && r.kind !== "path") from.passage = to.passage = true;
+    if (r.kind === "path") from.approach = to.approach = true;
     from.side = r.sign;
     to.side = -r.sign;
   }
@@ -92,6 +93,7 @@ function ends(site, style, walk) {
 function translate(data, stride, cell) {
   const { offset, side, edge } = cell;
   const p = cell.preview ? null : location(cell.site);
+  const approach = cell.approach && stride !== 4;
   const step = stride === 11 ? 3 : stride;
   // Terrain sends quads to the Wasm indexer. Ink uses triangles, strokes and lights.
   const size = stride === 9 ? 54 : stride === 7 ? 21 : stride;
@@ -100,10 +102,15 @@ function translate(data, stride, cell) {
   for (let i = 0; i < data.length; i += size) {
     let outside = !!side || cell.back != null,
       front = !!side && !!p && !cell.passage,
-      high = false;
+      high = false, obstruction = false, low = false;
     for (let k = 0; k < points; k++) {
       const j = i + k * step;
       front &&= (data[j] - p.x) * side > 3.35 && data[j + 2] > p.z - 1.02;
+      if (approach && (data[j] - p.x) * side > .58 && data[j + 2] > p.z - .55 &&
+          data[j + 2] < p.z + 4.8) {
+        obstruction ||= data[j + 1] > p.y + .1;
+        low ||= data[j + 1] < p.y + 2.8;
+      }
       high ||= front && data[j + 1] > p.y + 0.12;
       if ((cell.passage || cell.facade) && cell.site.region.streamed) {
         const back = cell.site.id === "ruby-high-courtyard" ? -6.97 : cell.site.id === "ruby-high-greenhouse" ? -4.56 : -3.39;
@@ -121,7 +128,7 @@ function translate(data, stride, cell) {
       else if (side && (data[j] - edge) * side > 0) data[j] = edge;
       else outside = false;
     }
-    if (outside || (front && high)) continue;
+    if (outside || (obstruction && low) || (front && high)) continue;
     if (i !== end) data.copyWithin(end, i, i + size);
     end += size;
   }
@@ -130,6 +137,16 @@ function translate(data, stride, cell) {
 function footpath({ box, cylinder, rock, quad }, x, y, z, sites, link) {
   const greek = sites.some((s) => s.site.id.startsWith("greek-"));
   const flagstone = greek ? [theban.paving.color, "#ccb08c", "#dcc09e"] : ["#85705d", "#997963", "#aa906a"];
+  for (const { site, edge, offset } of sites) {
+    const p = location(site), start = p.x + offset[0];
+    const span = Math.abs(start - edge);
+    const deck = site.region.id === "reflected-shore" ? theban.oak : greek ? theban.paving : "#8a7456";
+    if (!site.region.streamed && site.region.id !== "reflected-shore") {
+      const ground = site.region.id === "theban-coast" ? theban.masonry : theban.meadow;
+      box(ground, [(edge + start) / 2, p.y + offset[1] - .33, p.z + offset[2]], [span, .48, 8]);
+    }
+    box(deck, [(edge + start) / 2, p.y + offset[1] - .113, p.z + offset[2]], [span, .22, 2.18]);
+  }
   const cuts = link?.ends ?? Array.from({ length: 9 }, (_, i) => [x + (i - 4) * .36, y, z]);
   const edge = ([u, v, w], depth, lift = 0) => [u, v + lift, w + depth];
   for (let i = 1; i < cuts.length; i++) {
