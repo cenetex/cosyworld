@@ -1,4 +1,5 @@
 import { DAYLIGHT_TURNS, runHash } from "../pack-rules.mjs";
+import { talkedDirectly } from "../conversation.mjs";
 
 export const HEARD_FROM = "quest:heard";
 export const RUMOURS_HELD = 3;
@@ -158,10 +159,12 @@ export function heardWant(s, id, api, skip = [], roams = true) {
     wanters = new Map();
   const offer = (kind, target, n) =>
     scores.set(keyOf(kind, target), Math.max(scores.get(keyOf(kind, target)) || 0, n));
+  const met = (o) =>
+    s.actors[o].place === a.place || talkedDirectly(s, id, o) || a.rumours?.some((r) => r.teller === o);
   for (const o of peers) {
     const w = s.actors[o].want,
       t = trustIn(s, id, o);
-    if (!WANTED.includes(w?.kind)) continue;
+    if (!WANTED.includes(w?.kind) || !met(o)) continue;
     if (t === 3) offer(w.kind, w.target, 4);
     if (!near.includes(o) || t < 1) continue;
     if (t === 2 && w.kind === "item") offer(w.kind, w.target, 3);

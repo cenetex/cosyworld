@@ -34,13 +34,8 @@ export {
   roomHumanCount,
 } from "./human-cast.mjs";
 export { newTable, applyTable, canVisit, itemPlace as sharedItemPlace } from "./shared-rules.mjs";
-import {
-  resentment,
-  valueOf,
-  recordReaction,
-  repairAnswer,
-  closeRepaired,
-} from "./motives.mjs";
+import { resentment, valueOf, recordReaction, repairAnswer, closeRepaired } from "./motives.mjs";
+import { learnWalk } from "./roaming-routes.mjs";
 import { rememberEvent } from "./memory.mjs";
 import { changeWatchHolder, settleWatchWants } from "./world/watch.mjs";
 import { activeWeapon, applyHeldChoice, handSnapshot, settleHeldItems } from "./held-item.mjs";
@@ -523,6 +518,7 @@ function travelParty(s, actors, destination) {
     s.locations[from].anchored = true;
   markCrossed(s, from, destination);
   for (const actor of actors) applyDeparture(s, actor, destination);
+  for (const actor of actors) learnWalk(s, actor, from, destination);
   const joined = actors.some((id) => controlledByHuman(s, id));
   for (const actor of actors) {
     const own = unplayedAvatar(s, actor) && humanAvatar(actor);

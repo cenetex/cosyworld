@@ -29,16 +29,19 @@ const retiredStep = ([from, to]) =>
   crossings.some(
     (c) => c.retired && !c.transport && c.from === from && c.to === to,
   );
-export function initialRouteEdges(actor) {
-  const home = packPeople[actor]?.packId;
-  return authoredRouteEdges().filter(
+const regionEdges = (home) =>
+  authoredRouteEdges().filter(
     (edge) =>
       !retiredStep(edge) &&
       (home
         ? packPlaces[edge[0]]?.packId === home
         : !packPlaces[edge[0]] && !packPlaces[edge[1]]),
   );
-}
+export const initialRouteEdges = (actor) => regionEdges(packPeople[actor]?.packId);
+const seedEdges = (actor, here) => [
+  ...initialRouteEdges(actor),
+  ...regionEdges(packPlaces[here]?.packId),
+];
 export const visibleRouteEdges = (place) =>
   authoredRouteEdges().filter(
     (edge) => edge[0] === place && !retiredStep(edge),
@@ -80,10 +83,28 @@ export function restoreStationRoutes(world, actor) {
   world.routeKnowledge[actor] = routes;
   rememberRoutes(world, actor, replacements);
 }
+const landEdge = ([from]) => !from.startsWith("sea:");
+export function routeEdges(world, actor, here) {
+  const known = world.routeKnowledge?.[actor] || [];
+  return [
+    ...known,
+    ...(known.some(landEdge) ? [] : seedEdges(actor, here)),
+    ...visibleRouteEdges(here),
+  ];
+}
+export function learnWalk(world, actor, from, to) {
+  const known = world.routeKnowledge?.[actor];
+  if (!known || from === to) return;
+  rememberRoutes(world, actor, [
+    ...(known.some(landEdge) ? [] : seedEdges(actor, from)),
+    ...authoredRouteEdges().filter((e) => e[0] === from && e[1] === to && !retiredStep(e)),
+    ...visibleRouteEdges(to),
+  ]);
+}
 export function knownRoute(world, actor, from, to, allowed = () => true) {
   const queue = [[from]],
     seen = new Set([from]);
-  const edges = world.routeKnowledge?.[actor] || [];
+  const edges = routeEdges(world, actor, from);
   while (queue.length) {
     const path = queue.shift(),
       here = path.at(-1);
