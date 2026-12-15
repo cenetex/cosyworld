@@ -1,7 +1,7 @@
 import { isElysiumModelToken } from "../elysium-models.mjs";
 import { settleLamp } from "../lamp-state.mjs";
 import { reconsiderPlan } from "../learning.mjs";
-import { knownRoute } from "../roaming-routes.mjs";
+import { knownRoute, routeEdges } from "../roaming-routes.mjs";
 import {
   awayAvatar,
   controlledByHuman,
@@ -556,12 +556,13 @@ export function stepToward(s, actor, target, reads = planningReadsFor(s)) {
     knownRoute(s, actor, here, target, open) ||
     knownRoute(s, actor, here, target);
   if (!path) {
-    const frontiers = [...new Set(known.map(([, to]) => to))].filter(
+    const edges = routeEdges(s, actor, here);
+    const frontiers = [...new Set(edges.map(([, to]) => to))].filter(
       (to) =>
         to !== here &&
         entityActive(s, to) &&
         berthOpen(s, to) !== false &&
-        !known.some(([from]) => from === to),
+        !edges.some(([from]) => from === to),
     );
     if (!entityActive(s, here)) frontiers.push(...exits(s, here, actor));
     path = frontiers
