@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { desireNote, FACTION_SYMBOL } from "../v2/card-game/action-panel.mjs";
+import { desireBadge, desireNote, FACTION_SUIT } from "../v2/card-game/action-panel.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import {
   createWorld,
@@ -22,24 +22,35 @@ describe("emergent desire and faction alignment UI/narrator surfacing", () => {
     expect(["crowned", "uncrowned", "natural"]).toContain(itemRoleKey(world, "bell"));
   });
 
-  it("formats concise mobile-safe desire notes and hides unknown targets", () => {
+  it("maps desires and faction ground to CosyWorld suit symbols (Moth, Bell, Scarf, Lamp) and hides unknown targets", () => {
     const world = createWorld();
     world.ecosystem = {
-      placeDesire: { "greek-palace": { kind: "visitor", target: "vale", role: placeRoleKey(world, "greek-palace") } },
-      itemDesire: { bell: { kind: "holder", target: "moth", role: itemRoleKey(world, "bell") } },
+      placeDesire: {
+        "greek-palace": { kind: "visitor", target: "vale", role: placeRoleKey(world, "greek-palace") },
+        pond: { kind: "visitor", target: "moth", role: "natural" },
+        station: { kind: "item", target: "lamp", role: "natural" },
+      },
+      itemDesire: {
+        bell: { kind: "holder", target: "moth", role: itemRoleKey(world, "bell") },
+        lamp: { kind: "visit", target: "pond", role: itemRoleKey(world, "lamp") },
+      },
     };
-    const palaceNote = desireNote(world, "greek-palace", () => true);
-    expect(palaceNote).toBe(`${FACTION_SYMBOL.crowned} Longs for ${nameOf("vale")}.`);
-    expect(palaceNote.length).toBeLessThanOrEqual(56);
-    expect(desireNote(world, "greek-palace", () => false)).toBe(FACTION_SYMBOL.crowned);
-    expect(desireNote(world, "greek-courtyard", () => false)).toBe(FACTION_SYMBOL.uncrowned);
+    const palace = desireBadge(world, "greek-palace", () => true);
+    expect(palace).toEqual({ suit: FACTION_SUIT.crowned, text: `Longs for ${nameOf("vale")}.`, label: `Longs for ${nameOf("vale")} (Crowned).` });
+    expect(palace.text.length).toBeLessThanOrEqual(56);
+    expect(desireBadge(world, "greek-palace", () => false)).toEqual({ suit: "Bell", text: "", label: "Crowned ground." });
+    expect(desireBadge(world, "greek-courtyard", () => false)).toEqual({ suit: "Scarf", text: "", label: "Uncrowned ground." });
 
-    const bellNote = desireNote(world, "bell", (id) => id === "moth");
-    expect(bellNote).toBe(`Pulls toward ${nameOf("moth")}.`);
-    expect(bellNote.length).toBeLessThanOrEqual(56);
+    expect(desireBadge(world, "pond", () => true)).toEqual({ suit: "Moth", text: `Longs for ${nameOf("moth")}.`, label: `Longs for ${nameOf("moth")}.` });
+    expect(desireBadge(world, "station", () => true)).toEqual({ suit: "Lamp", text: `Longs for ${nameOf("lamp")}.`, label: `Longs for ${nameOf("lamp")}.` });
+    expect(desireBadge(world, "pond", () => false)).toBeNull();
+
+    expect(desireBadge(world, "bell", (id) => id === "moth")).toEqual({ suit: "Lamp", text: `Pulls toward ${nameOf("moth")}.`, label: `Pulls toward ${nameOf("moth")}.` });
+    expect(desireBadge(world, "lamp", (id) => id === "pond")).toEqual({ suit: "Moth", text: `Pulls toward ${nameOf("pond")}.`, label: `Pulls toward ${nameOf("pond")}.` });
+    expect(desireBadge(world, "bell", () => false)).toBeNull();
     expect(desireNote(world, "bell", () => false)).toBe("");
-    expect(desireNote(world, "greek-creon-writ", () => false)).toBe(FACTION_SYMBOL.crowned);
-    expect(desireNote(world, "greek-household-token", () => false)).toBe(FACTION_SYMBOL.uncrowned);
+    expect(desireBadge(world, "greek-creon-writ", () => false)).toEqual({ suit: "Bell", text: "", label: "Crowned item." });
+    expect(desireBadge(world, "greek-household-token", () => false)).toEqual({ suit: "Scarf", text: "", label: "Uncrowned item." });
   });
 
   it("surfaces known desires and faction ground in narrativeContext without leaking unseen targets", () => {
