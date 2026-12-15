@@ -119,7 +119,6 @@ const RULES = [
   "world/social.mjs",
   "world/social-schema.mjs",
   "world/social-prior.mjs",
-  "world/social-v7.mjs",
   "world/social-v8.mjs",
   "world/scapegoat.mjs",
   "world/standoffs.mjs",

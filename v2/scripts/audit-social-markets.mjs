@@ -1,5 +1,5 @@
 import { pathToFileURL } from "node:url";
-import { HORIZONS } from "../card-game/world/social-v7.mjs";
+import { HORIZONS } from "../card-game/world/social-v8.mjs";
 import { grievanceActive } from "../card-game/knowledge.mjs";
 import { validateWorld } from "../card-game/world.mjs";
 import { withOutcomeTelemetry,createOutcomeCounter } from "../card-game/world/outcome-telemetry.mjs";

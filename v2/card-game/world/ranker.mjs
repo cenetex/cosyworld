@@ -947,17 +947,9 @@ let activeHook = undefined;
 
 export { registerDefaultPlanRanker };
 
-export function setPlanRanker(hook) {
-  activeHook = hook === undefined ? undefined : hook || null;
-}
-
 export function getPlanRanker() {
   if (activeHook !== undefined) return activeHook;
   return defaultRankerSlot.factory ? defaultRankerSlot.factory() : null;
-}
-
-export function hasPlanRankerOverride() {
-  return activeHook !== undefined;
 }
 
 export function withPlanRanker(hook, fn) {
@@ -1014,8 +1006,4 @@ export function createHybridRankerHook(weights, socialHook, overrides = {}) {
 
 export function recordRankerTelemetry(entry) {
   if (activeHook?.onChoice) activeHook.onChoice(entry);
-}
-
-export function canAcceptNow(s, actor) {
-  return actor === currentActor(s);
 }

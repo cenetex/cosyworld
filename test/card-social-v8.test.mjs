@@ -16,7 +16,7 @@ it("validates v8 checksum, baseline, feature schema and signed int8 weights", ()
   const load = (m, base = versions.v5) => makeV8(m, archives.v5, base);
   for (const model of Object.values(models)) {
     expect(load(model)).toBeTypeOf("function");
-    expect(() => load(model, versions.v6)).toThrow();
+    expect(() => load(model, versions.rules)).toThrow();
     expect(() => load({ ...model, checksum: "bad" })).toThrow();
     const { checksum, ...copy } = structuredClone(model);
     expect(checksum).toBe(seal(copy).checksum);

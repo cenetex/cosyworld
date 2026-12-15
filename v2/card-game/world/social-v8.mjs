@@ -5,13 +5,46 @@ import { toldWant } from "../talk-quest.mjs";
 import { matchesWantedItem } from "../want.mjs";
 import { needed } from "./social.mjs";
 import { things } from "./catalog.mjs";
-import { makeSocialPrior, SOCIAL_HIDDEN, socialChecksum } from "./social-prior.mjs";
-import { encodeV7, HORIZONS, TASKS, v7Context } from "./social-v7.mjs";
-import { FEATURES_V8 } from "./social-schema.mjs";
+import { actorBrainKey } from "./ranker.mjs";
+import { curriculumFeatures, makeSocialPrior, SOCIAL_HIDDEN, socialChecksum } from "./social-prior.mjs";
+import { FACTION_BRAIN_IDS, FEATURES_V8, V7_FEATURES } from "./social-schema.mjs";
 
 export const FORMAT_V8 = "cw-social-prior-v8";
-export { FEATURES_V8, HORIZONS, TASKS };
+export const TASKS = ["request", "travel", "allocation", "faction"];
+export const HORIZONS = [1, 8, 32];
+export { FEATURES_V8, V7_FEATURES };
 const scale = (n) => Math.max(0, Math.min(64, Math.round(64 * n)));
+
+export function v7Context(s, actor, goal) {
+  const me = s.actors[actor];
+  const role = actorBrainKey(s, actor);
+  const claims = [];
+  for (const [id, person] of Object.entries(s.actors)) {
+    if (id === actor || id === goal.target || person.place !== me.place || person.sleeping) continue;
+    if (toldWant(s, actor, id) && person.want?.kind === "item") claims.push(person.want.target);
+  }
+  const contest = claims.some((item) => item === goal.item || s.items[item]?.holder === actor);
+  const task = goal.kind === "accompany" ? "travel" : contest ? "allocation" :
+    role === "natural" ? "request" : "faction";
+  return { role, claims, task };
+}
+
+export function encodeV7(input) {
+  const { world: s, actor, goal, action } = input;
+  const { role, claims, task } = v7Context(s, actor, goal);
+  const payment = ["trade", "give"].includes(action.kind) ? action.item : null;
+  const known = toldWant(s, actor, goal.target) && s.actors[goal.target].want;
+  const recent = s.log.filter((e) => !e.generated && e.kind === "action" && s.turn - e.turn <= 8);
+  const x = [...curriculumFeatures(input), ...[
+    ...FACTION_BRAIN_IDS.map((id) => role === id),
+    recent.some((e) => e.actorId === goal.target && e.targetId === actor && e.verb === "ask" && e.accepted),
+    claims.filter((i) => i === goal.item).length / 3, claims.filter((i) => i === payment).length / 3,
+    !!payment && known?.kind === "item" && known.target === payment,
+    known?.kind === "place" && known.target === goal.destination,
+    recent.filter((e) => e.actorId === actor && e.targetId === goal.target && e.accepted === false).length / 3,
+  ].map(scale)];
+  return { task, x };
+}
 
 export function encodeV8(input) {
   const { world: s, actor, goal, action } = input, me = s.actors[actor];
