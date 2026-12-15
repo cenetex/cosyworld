@@ -14,7 +14,7 @@ import {
   legalActions,
   play,
 } from "../v2/card-game/world.mjs";
-import { pipClue, publishPipReply } from "./helpers/pip-clue.mjs";
+import { publishPipReply } from "./helpers/pip-clue.mjs";
 
 const vale = "vale",
   rue = "rue",
@@ -85,7 +85,7 @@ function table(shared = false) {
     find,
     act,
     request,
-    pipReplies(action, withClue) {
+    pipReplies(action) {
       const context = shared
         ? sharedContext({
             world,
@@ -95,8 +95,8 @@ function table(shared = false) {
             action,
           })
         : narrativeContext(world, action);
-      const clue = pipClue(context);
-      const reply = withClue ? clue : { text: "The air has turned cool." };
+      expect(context.disclosures?.some(d => d.factId === fact)).toBeFalsy();
+      const reply = { text: "The air has turned cool." };
       if (shared) {
         const result = request(vale, "speech", {
           room: context.location,
@@ -137,16 +137,15 @@ function preparePipSignal(t) {
   enterPond(t);
   const talk = () => t.act(vale, { kind: "talk", target: "moth" });
   const first = talk();
-  expect(knowsFact(t.world, vale, fact)).toBe(false);
-  t.pipReplies(first, false);
-  expect(knowsFact(t.world, vale, fact)).toBe(false);
+  expect(knowsFact(t.world, vale, fact)).toBe(true);
+  t.pipReplies(first);
+  expect(knowsFact(t.world, vale, fact)).toBe(true);
   t.hold("lamp");
   give(t, "lamp");
   ask(t, "cloth");
   expect(
     t.actions(vale).some((action) => action.text === borrowLamp.text),
-  ).toBe(false);
-  t.pipReplies(talk(), true);
+  ).toBe(true);
   expect(t.world.knowledge.known.vale[fact]).toMatchObject({
     kind: "heard",
     teller: "moth",

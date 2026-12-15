@@ -4,22 +4,16 @@ import {
   narrativeContext,
 } from "../../v2/card-game/narrative.mjs";
 
-export function pipClue(context) {
-  const clue = context.disclosures[0];
-  assert(clue, "Pip has the Keeper's clue to tell");
-  const { factId, speaker, listener, eventSeq, text } = clue;
-  assert.deepEqual([factId, speaker, listener], [
-    "quest:keeper:pond",
-    "moth",
-    "vale",
-  ]);
-  return { text, disclosed: { factId, speaker, listener, eventSeq } };
+export function pipClue(world) {
+  const factId = "quest:keeper:pond";
+  assert.equal(world.knowledge.known.vale?.[factId]?.teller, "moth");
+  return { text: world.knowledge.facts[factId].text };
 }
 
 export function publishPipReply(
   world,
   context = narrativeContext(world),
-  reply = pipClue(context),
+  reply = pipClue(world),
 ) {
   return applyGeneratedText(world, context, {
     revision: context.revision,

@@ -534,7 +534,7 @@ function priorTalk(world, actor, target) {
 
 export function priorRefusal(world, actor, action) {
   if (!world || !actor || !action || !action.target) return "";
-  if (action.kind === "talk") return action.factId ? "" : priorTalk(world, actor, action.target);
+  if (action.kind === "talk") return priorTalk(world, actor, action.target);
   if (!REFUSED_VERBS.includes(action.kind)) return "";
   const entry = (world.log || []).findLast((e) =>
     matchesRefusedAction(e, actor, action),

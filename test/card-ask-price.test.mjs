@@ -78,7 +78,7 @@ it("rejects fabricated goods in quote memories", () => {
   expect(() => validateWorld(s)).toThrow();
 });
 
-it("can name a known quest to someone just spoken to, without reopening a generic Talk", () => {
+it("keeps Talk closed after the last eligible request has been shared", () => {
   const start = createWorld();
   for (const who of ["vale", "moth", "keeper"]) start.actors[who].place = "station";
   start.items.lamp.holder = "vale";
@@ -87,5 +87,5 @@ it("can name a known quest to someone just spoken to, without reopening a generi
   const talk = { kind: "talk", target: "keeper" };
   const s = act(start, talk);
   expect(priorRefusal(s, "vale", talk)).toBeTruthy();
-  expect(priorRefusal(s, "vale", { ...talk, factId: "quest:moth:lamp", questOwner: "moth" })).toBe("");
+  expect(s.knowledge.known.keeper["quest:moth:lamp"].teller).toBe("vale");
 });

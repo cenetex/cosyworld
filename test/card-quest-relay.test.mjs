@@ -4,12 +4,13 @@ import { learnTold } from "../v2/card-game/quest-learn.mjs";
 import { knowsFact } from "../v2/card-game/knowledge.mjs";
 import { packPeople } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
+import { shareRequests } from "../v2/card-game/world/talk-knowledge.mjs";
 import { plan } from "../v2/card-game/world/plan.mjs";
 import { withPlanRanker } from "../v2/card-game/world/ranker.mjs";
 import { act, reload } from "./helpers/play.mjs";
 
 const lamp = "quest:moth:lamp";
-const tell = (w, target, factId) => legalActions(w).find(a => a.kind === "talk" && a.target === target && a.factId === factId);
+const talk = (w, target) => act(w, { kind: "talk", target });
 
 function arrived() {
   let s = createWorld({ seed: 5, opening: true });
@@ -21,21 +22,21 @@ function arrived() {
 
 it("tells the Keeper exactly Pip’s learned request, retaining the source and both memories", () => {
   const s = arrived();
-  const action = tell(s, "keeper", lamp);
-  expect(action).toMatchObject({ cards: [lamp, "keeper"], questOwner: "moth" });
-  expect(tell(s, "keeper", undefined)).toBeDefined();
-  expect(tell(s, "moth", lamp)).toBeUndefined();
-  const after = reload(act(s, { key: action.key }));
+  const actions = legalActions(s).filter(a => a.kind === "talk" && a.target === "keeper");
+  expect(actions).toHaveLength(1);
+  expect(actions[0].cards).toEqual(["keeper"]);
+  expect(play(s, { key: actions[0].key + ":" + lamp }).ok).toBe(false);
+  const after = reload(talk(s, "keeper"));
   expect(after.knowledge.known.keeper[lamp]).toMatchObject({ kind: "heard", teller: "vale" });
   expect(after.knowledge.known.vale[lamp].teller).toBe("moth");
-  expect(knowsFact(after, "vale", "quest:keeper:pond")).toBe(false);
+  expect(knowsFact(after, "vale", "quest:keeper:pond")).toBe(true);
   expect(after.log.filter(e => e.disclosedFactId === lamp)).toMatchObject([
     { actorId: "vale", targetId: "keeper", text: "Pip wants the lit Lamp.", witnesses: ["vale", "keeper"] },
   ]);
-  expect(tell(after, "keeper", lamp)).toBeUndefined();
-  expect(play(after, action).ok).toBe(false);
+  expect(after.knowledge.pending.some(p => p.factId === lamp)).toBe(false);
+  expect(talk(after, "keeper").log.filter(e => e.disclosedFactId === lamp)).toHaveLength(1);
   s.actors.moth.want.lit = false;
-  expect(play(s, action).ok).toBe(false);
+  expect(knowsFact(talk(s, "keeper"), "keeper", lamp)).toBe(false);
 });
 
 it("only relays an active quest to someone its owner trusts enough", () => {
@@ -49,13 +50,13 @@ it("only relays an active quest to someone its owner trusts enough", () => {
     s.actors[owner].trust.vale = 1;
     s.actors[owner].trust.keeper = 0;
     const id = "quest:greek-ismene:lamp";
-    expect(tell(s, "keeper", id)).toBeUndefined();
+    expect(knowsFact(talk(s, "keeper"), "keeper", id)).toBe(false);
     learnTold(s, owner, "vale");
-    expect(tell(s, "keeper", id)).toBeUndefined();
+    expect(knowsFact(talk(s, "keeper"), "keeper", id)).toBe(false);
     s.actors[owner].trust.keeper = 1;
-    expect(tell(s, "keeper", id)).toBeDefined();
+    expect(knowsFact(talk(s, "keeper"), "keeper", id)).toBe(true);
     s.actors[owner].want = null;
-    expect(tell(s, "keeper", id)).toBeUndefined();
+    expect(knowsFact(talk(s, "keeper"), "keeper", id)).toBe(false);
   } finally {
     person.want = want;
     if (wants !== undefined) person.wants = wants;
@@ -71,7 +72,7 @@ it("lets another player hear and repeat a quest through the shared rules", () =>
   learnTold(world, "moth", "vale");
   for (const [actor, target] of [["vale", "mara"], ["mara", "keeper"]]) {
     const { actions } = dispatchShared({ op: "view", world, actor, ...seats });
-    const action = actions.find(a => a.target === target && a.factId === lamp);
+    const action = actions.find(a => a.kind === "talk" && a.target === target);
     expect(action).toBeDefined();
     const request = { op: "play", world, actor, action: action.key, revision: world.revision, ...seats };
     const result = dispatchShared(request);
@@ -96,7 +97,7 @@ it("lets an idle resident pursue a trusted report without replacing its own want
   s.actors.moth.want = { kind: "item", target: "cloth", since: 0, refusals: 0 };
   s.items.cloth.holder = "station";
   learnTold(s, "moth", "vale");
-  const result = reload(act(s, { key: tell(s, "keeper", "quest:moth:cloth").key }));
+  const result = reload(talk(s, "keeper"));
   delete result.actors.keeper.attend;
   const choice = () => withPlanRanker(null, () => plan(result, "keeper").action);
   expect(result.actors.keeper.want).toBeNull();
@@ -110,7 +111,7 @@ it("lets an idle resident pursue a trusted report without replacing its own want
 
 it("lets a trusted listener seek the offered payment instead of making a gift", () => {
   const s = arrived();
-  const after = reload(act(s, { key: tell(s, "keeper", lamp).key }));
+  const after = reload(talk(s, "keeper"));
   const keeper = after.actors.keeper;
   keeper.trust.vale = 2;
   keeper.want = null;
@@ -119,4 +120,34 @@ it("lets a trusted listener seek the offered payment instead of making a gift", 
   after.items.lamp.holder = "keeper";
   const trade = withPlanRanker(null, () => plan(after, "keeper").action);
   expect(trade).toMatchObject({ kind: "trade", target: "moth", item: "lamp", receive: "cloth" });
+});
+
+it("carries the request to a different room on the next conversation, never to bystanders", () => {
+  const s = createWorld();
+  s.actors.keeper.place = s.actors.moth.place = "pond";
+  s.items.lamp.holder = "vale";
+  for (const id of ["vale", "mara"]) s.actors[id].place = "station";
+  const converse = (a,b) => shareRequests(s, a, b, { seq: ++s.eventSeq, turn: s.turn });
+  converse("keeper", "moth");
+  expect(s.knowledge.known.keeper[lamp].teller).toBe("moth");
+  s.actors.keeper.place = "station";
+  converse("keeper", "vale");
+  expect(knowsFact(s, "vale", lamp)).toBe(false);
+  s.turn++;
+  converse("keeper", "vale");
+  expect(s.knowledge.known.vale[lamp].teller).toBe("keeper");
+  expect(knowsFact(s, "mara", lamp)).toBe(false);
+});
+
+it("starts with the request the listener can already fill, then shares the next one", () => {
+  const s = arrived();
+  s.items.bell.holder = "keeper";
+  const owner = "greek-ismene";
+  s.actors[owner].want = { kind: "item", target: "bell", since: s.turn, refusals: 0 };
+  s.actors[owner].trust.vale = s.actors[owner].trust.keeper = 3;
+  learnTold(s, owner, "vale");
+  const result = talk(s, "keeper");
+  expect(knowsFact(result, "keeper", "quest:greek-ismene:bell")).toBe(true);
+  expect(knowsFact(result, "keeper", lamp)).toBe(false);
+  expect(knowsFact(talk(result, "keeper"), "keeper", lamp)).toBe(true);
 });
