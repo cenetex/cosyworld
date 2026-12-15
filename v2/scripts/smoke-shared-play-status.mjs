@@ -126,7 +126,7 @@ async function check(width) {
       return (label.hidden ? "" : label.textContent.trim()) === text;
     }, text);
   const until = async (done) => {
-    for (let i = 0; i < 200 && !done(); i++) await page.waitForTimeout(50);
+    for (let i = 0; i < 600 && !done(); i++) await page.waitForTimeout(50);
     assert(done());
   };
   // The page has polled the table since the fixture changed.

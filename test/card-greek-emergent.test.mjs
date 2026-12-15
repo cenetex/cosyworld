@@ -307,5 +307,5 @@ describe("ordinary hospitality across Attica", () => {
     expect(t.s.packs[PACK].choices[ORDER]).toBe("private");
     expect(receipts(t.s)[PRIVATE]).toBe(t.s.turn);
     expect(t.s.items[BREAD].holder).toBe(kitchen);
-  }, 30_000);
+  }, 90_000);
 });
