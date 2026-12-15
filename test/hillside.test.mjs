@@ -1,4 +1,7 @@
 import { it, expect } from "vitest";
+import { collisionProbe } from "./helpers/realm-collision.mjs";
+import { rainCourt } from "../v2/card-game/landscape/rain-court.mjs";
+import { stairway } from "../v2/card-game/landscape/stairway.mjs";
 import { buildTerrain } from "../v2/card-game/shore-terrain.mjs";
 import { flights, terrace } from "../v2/card-game/landscape/terraces.mjs";
 import { hillside } from "../v2/card-game/landscape/hillside.mjs";
@@ -66,9 +69,28 @@ function covers(vertices, x, y, z) {
 
 it.each([0, 1, 2])("has continuous rock below radio flight %i down past the building bases", index => {
   const vertices = view(index);
-  for (let i = -24; i <= 24; i++) {
+  const extent = index === 1 ? 32 : 24;
+  for (let i = -extent; i <= extent; i++) {
     for (const y of [-4.65, -7.9, -13.3]) {
       expect(covers(vertices, i * .25, y, -1)).toBe(true);
     }
   }
+});
+
+it("keeps the rain court open beside every deck of the folded radio wing", () => {
+  const link = terrace("ratiradio-listening-room", "ratiradio-dispatch-window");
+  const [x, y, z] = link.midpoint;
+  Object.assign(link, flights(link, x, y + .65, z));
+  const batches = buildTerrain(kit => {
+    rainCourt(kit, [0, 0, 0], false);
+    stairway(kit, link, false);
+  });
+  const hit = collisionProbe({ batches, rooms: [] });
+  expect(link.decks.length).toBeGreaterThan(20);
+  for (const { a, b } of link.decks) {
+    const [u, h, d] = a.map((v, i) => (v + b[i]) / 2);
+    expect(hit([u, h + .1, d], [u, h - .1, d])).toBeDefined();
+    expect(hit([u, h + .1, d], [u, h + 1.86, d])).toBeUndefined();
+  }
+  expect(hit([x, y, z], [x, y - .5, z])).toBeDefined();
 });

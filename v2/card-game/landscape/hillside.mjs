@@ -239,7 +239,8 @@ const streets = [
 
 function mountainside(kit, { x, y, z, index }) {
   const link = terrace(...streets[index].map(id => "ratiradio-" + id));
-  const { ends } = flights(link, 0, 0, Math.abs(link.depth) / 2);
+  const halfSpan = link.wing ? Math.abs(link.depth) / 2 : link.halfSpan;
+  const ends = link.wing ? [[-halfSpan, 0, 0], [halfSpan, 0, 0]] : flights(link, 0, 0, 0).ends;
   const rock = samples(index, "ratiradio")("bedrock");
   const edge = (p, s) => [p[0] + s * 11, p[1], p[2]];
   const cuts = [edge(ends[0], -1), ...ends, edge(ends.at(-1), 1)];
@@ -261,7 +262,7 @@ function mountainside(kit, { x, y, z, index }) {
     [4.11, 2.54, slate], [6.45, 2.8, seam], [7.3, 3.11, slate], [14, 3.8, seam],
   ];
   const slices = columns.map(([u, h, d], i) => {
-    const flank = Math.min(1, Math.abs(u) / link.halfSpan);
+    const flank = Math.min(1, Math.abs(u) / halfSpan);
     const lip = d + [.71, 1.35, .16][index] + .41 * rock(i);
     const ledge = h - [1.39, .88, 1.64][index] - .29 * rock(i, 2) - .59 * (1 - flank);
     const point = (v, depth) => [x + u, y + v, z + depth];
@@ -304,7 +305,7 @@ function mountainside(kit, { x, y, z, index }) {
         undefined, [light, light, .84 * light, .84 * light]);
     }
     const [u] = columns[i];
-    if (Math.abs(u) <= link.halfSpan + .3) {
+    if (Math.abs(u) <= halfSpan + .3) {
       if (rock(i, 6) < .57) fern(b[5], 1, i);
       if (rock(i, 73) > .34) fern(b[12], 1.35, i + 17);
       if (rock(i, 53) > .41) ivy(b[6], i);
