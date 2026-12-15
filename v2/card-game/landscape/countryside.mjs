@@ -472,7 +472,7 @@ export function countryside(joins, origin, seed, approaches = []) {
           (l > x + 6 || r < x - 6 || f < z - 7 || b > z + 5))
         return blocked(l, r, low, high, b, f);
       if (!blocked(l, r, low, high, b, f, mask)) return false;
-      if (floor && high - low < 1.3) {
+      if (floor && high - low < .32) {
         for (let a = Math.floor(l - x); a <= r - x; a++)
           for (let c = Math.floor(b - z); c <= f - z; c++) {
             const range = floor.get(key(a, c));

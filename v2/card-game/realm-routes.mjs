@@ -1,9 +1,10 @@
+import { roadHeight, roadDepth } from "./shore-escort.mjs";
 import { canonicalPlace, crossings, packDefinitions, places, transports, frontierLayout, voidNumber } from "./rules.mjs";
 import { trailRoutes, groupClose, projectFoot } from "./shore-route.mjs";
 import { terrace, flights, onLadder, crossingCamera } from "./landscape/terraces.mjs";
 import { worldOrigin as anchor } from "./landscape/bearings.mjs";
 import { scenes } from "./shore-scenes.mjs";
-import { smoothStep } from "./landscape/surfaces.mjs";
+import { quayHeight, smoothStep } from "./landscape/surfaces.mjs";
 
 export const realmPlaces = new Set(Object.keys(places).filter((id) => canonicalPlace(id) === id));
 export const realmPaths = new Map();
@@ -133,7 +134,7 @@ function surveyTrails() {
       }
     }
   }
-  for (const { points } of paths.values()) {
+  for (const { from, to, points } of paths.values()) {
     for (let i = 1; i < points.length - 1; i++) {
       const p = points[i], x = p[0], z = p[2];
       let total = 0, weight = 0, landing = 0, influence = 0;
@@ -156,6 +157,12 @@ function surveyTrails() {
       const distance = end => Math.hypot(end[0] - x, end[2] - z);
       const approach = Math.min(distance(points[0]), distance(points.at(-1)));
       p[1] = mix(p[1], mix(total / weight, landing, influence), smoothStep((approach - 4.1) / 2.5));
+      if (from === "greek-battlefield" && to === "greek-polynices-hollow") {
+        const coast = anchor(scenes.get(from));
+        const dx = x - coast[0], depth = z - coast[2], dz = depth - roadDepth(dx);
+        p[1] = mix(p[1], coast[1] + quayHeight(depth), smoothStep((6 - Math.abs(dx + 7.6)) / 2));
+        p[1] = mix(p[1], coast[1] + roadHeight(dx), smoothStep((6 - Math.abs(dz)) / 3.5));
+      }
     }
   }
   return paths;
