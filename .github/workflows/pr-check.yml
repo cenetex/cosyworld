@@ -43,6 +43,8 @@ jobs:
         run: node scripts/check-change-budget.mjs --base "$BASE" --head HEAD
       - name: Check comment ratchet
         run: npm run check:comments -- --base "$BASE"
+      - name: Check docs sprawl
+        run: npm run check:docs -- --base "$BASE"
       - name: Check large-file line ceilings
         run: npm run check:lines -- --base "$BASE"
       - name: Check version alignment
