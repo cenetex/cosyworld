@@ -6,16 +6,50 @@ import json
 import tempfile
 from pathlib import Path
 
+import numpy as np
 from build import GAME, HERE, POND, compile_model
+from geometry import rgb
 from greek_pack import build_pack
+from greek_wardrobe import panel
 from residents import resident
+
+
+def capelets(looks):
+    """Separate distant lookalikes without rerolling their guest recipes."""
+    groups = {}
+    for actor, look in sorted(looks.items()):
+        key = tuple(look[k] for k in ("cut", "palette", "hair", "hairColor"))
+        # A straw brim changes the outline. Glasses and face slots do not.
+        groups.setdefault((*key, "straw" in look["details"]), []).append(actor)
+    return {group[0] for group in groups.values() if len(group) > 1}
+
+
+def capelet(body, metal, trim, recipe, tags):
+    """Fan a folded shoulder panel out from the collar, clear of the free hand."""
+    angle, drop = np.meshgrid(
+        np.linspace(-0.24 * np.pi, -1.54 * np.pi, 37),
+        [1, 0.97, 0.94, 0.90, 0.87, 0.84, 0.68, 0.48, 0.28, 0.12, 0],
+    )
+    front = np.maximum(0, np.sin(angle))
+    left = np.maximum(0, -np.cos(angle))
+    fold = np.sin(11 * angle + 2 * drop) * drop
+    broad = max(0, recipe["build"] - 1)
+    span = 11 + (26 + 15 * broad) * np.sqrt(drop)
+    x = -6 + (span + 1.8 * fold) * np.cos(angle)
+    y = 151 - 6 * front - drop * (28 + 14 * left - 20 * front) + fold
+    z = (11 + (10 + 10 * broad) * np.sqrt(drop) + 1.5 * fold) * np.sin(angle)
+    colors = rgb(recipe["cloth"]) * (0.91 + 0.16 * fold[..., None])
+    colors[:6] = rgb(recipe["lining"])
+    colors[[1, 4]] = rgb("f5c465")
+    tags["fabric"][len(trim.parts)] = 0.78
+    panel(trim, np.stack([x, y, z], axis=-1), colors, "Chest")
 
 
 def compile_cast(directory, export):
     packs = json.loads((GAME / "packs.json").read_text())["packs"]
     avatars = next(p for p in packs if p["id"] == "elysium")["avatars"]
     recipes = json.loads((HERE / "recipes.json").read_text())
-    actors, models, owners = {}, {}, {}
+    actors, models, owners, looks = {}, {}, {}, {}
     for actor in sorted(avatars):
         digest = hashlib.sha256(("void-1/" + actor).encode()).digest()
         seed = int.from_bytes(digest[:4], "big") % 10000
@@ -23,10 +57,18 @@ def compile_cast(directory, export):
             raise ValueError(f"{actor} shares guest {seed} with {owners[seed]}")
         owners[seed] = actor
         guest = f"guest-{seed}"
-        recipe = resident(recipes, "shore", guest, version=4)
+        looks[actor] = resident(recipes, "shore", guest, version=4)
         models[actor] = export / (actor + ".glb")
-        compile_model(POND / "vale.glb", models[actor], guest, recipe)
         actors[actor] = {"model": actor, "seed": seed}
+    accents = capelets(looks)
+    for seed, actor in owners.items():
+        compile_model(
+            POND / "vale.glb",
+            models[actor],
+            f"guest-{seed}",
+            looks[actor],
+            embellish=capelet if actor in accents else None,
+        )
     build_pack(directory, models, actors)
     print(f"{len(actors)} Void residents")
 
