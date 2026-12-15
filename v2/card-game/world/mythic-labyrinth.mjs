@@ -33,6 +33,7 @@ export function registerMaze(s, placeId, { threadItem, exitTo } = {}) {
 export function registerBeast(s, actorId, lair) {
   return ((ensureLab(s).beasts ??= {})[actorId] = { lair });
 }
+export const beastLairOf = (s, actorId) => s?.mythic?.labyrinth?.beasts?.[actorId]?.lair ?? null;
 
 export function tributeDesireForPlace(s, placeId) {
   const lab = labOf(s), t = lab?.tributes?.[placeId];

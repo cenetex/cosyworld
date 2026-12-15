@@ -57,7 +57,7 @@ const ownPost = (id) =>
     ? { from: homeOf(id), to: lifeField(id, "guards") }
     : null;
 export function guardPost(id, s) {
-  if (humanAvatar(id)) return null;
+  if (humanAvatar(id) || s?.mythic?.labyrinth?.beasts?.[id]) return null;
   if (ownPost(id)) return ownPost(id);
   const posts = factionPosts(id);
   if (s && posts.length) return factionPost(s, id);

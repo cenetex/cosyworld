@@ -169,6 +169,15 @@ export function applyMythicEffect(world, e) {
     if (!world.actors?.[e.kin] || !world.actors?.[e.holder] || !world.actors?.[e.fallen] || e.kin === e.holder) return false;
     const w = ((world.mythic ??= {}).wrath ??= { watched: [], withdrawn: {}, vengeance: {}, ransom: {} });
     delete w.withdrawn?.[e.kin];
+    if (Array.isArray(world.standoffs)) {
+      world.standoffs = world.standoffs.filter((c) => {
+        if (!Object.hasOwn(c.resolve || {}, e.kin) || !Object.hasOwn(c.resolve || {}, e.holder)) return true;
+        for (const f of ["resolve", "guarding", "struck", "steppedBack"]) delete c[f]?.[e.kin];
+        for (const map of [c.covering, c.hitBy])
+          for (const [k, v] of Object.entries(map || {})) if (k === e.kin || v === e.kin) delete map[k];
+        return Object.keys(c.resolve || {}).length >= 2;
+      });
+    }
     (w.ransom ??= {})[e.kin] = { holder: e.holder, fallen: e.fallen, turn };
     world.actors[e.kin].want = { kind: "person", target: e.holder, since: turn, refusals: 0 };
     delete world.actors[e.kin].content;

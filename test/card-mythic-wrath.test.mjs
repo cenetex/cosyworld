@@ -65,6 +65,9 @@ describe("mythic wrath: honor withdrawal, grief flip and ransom", () => {
     expect(ransomOf(s, "keeper")).toEqual({ holder: "moth", fallen: "vale", turn: s.turn });
     expect(plan(s, "keeper").action).toMatchObject({ kind: "move", target: "station" });
     s.actors.keeper.place = "station";
+    s.standoffs = [{ place: "station", challenger: "moth", defender: "keeper", resolve: { moth: 4, keeper: 4 }, guarding: {}, struck: {}, steppedBack: {}, covering: {}, hitBy: {} }];
+    expect(openRansom(s, "keeper", "moth", "vale")).toBe(true);
+    expect(s.standoffs).toEqual([]);
     expect(plan(s, "keeper").action).toMatchObject({ kind: "talk", target: "moth" });
     slightWarrior(s, "moth", "vale", "lamp");
     const ctx = narrativeContext(s);
