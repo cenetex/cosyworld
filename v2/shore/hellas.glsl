@@ -55,17 +55,18 @@ float keyPattern(vec2 uv){
 vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
   vec3 axis=abs(n);
   float aa=clamp(size,.005,.045);
-  float grit=mix(noise(q*63.),.5,smoothstep(.015,.05,size));
+  float detail=1.-smoothstep(.009,.042,size);
+  float grit=mix(.5,noise(q*63.),detail);
   float weather=patina(q*2.7);
   vec3 c=dye;
   if(mat==20) return ridge(p.xy);
   if(mat==9 || mat==10){
     bool ground=mat==9;
     vec2 cell=ground?q*vec2(1.08,1.67):q*vec2(1.21,2.51);
-    c=blocks(cell,c,grit,weather,aa);
+    c=mix(c,blocks(cell,c,grit,weather,aa),ground?.60:.80);
     if(ground){
       float vein=patina(q*vec2(.85,2.86)+weather*.36);
-      c*=.91+.16*vein-.104*band(vein-.49,.004,.019);
+      c*=mix(1.,.91+.16*vein-.104*band(vein-.49,.004,.019),detail);
     }
   }else if(mat==8 || mat==23 || mat==11){
     float vein=patina(vec2(q.x+q.y*.65,q.y*2.)+.56*weather);
@@ -78,14 +79,14 @@ vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
       c*=.82+.18*smoothstep(.0,.14,min(st.y,1.-st.y));
     }
   }else if(mat==12){
-    float grain=patina(vec2(q.x*19.+weather*.72,q.y*1.86));
+    float grain=mix(.5,patina(vec2(q.x*19.+weather*.72,q.y*1.86)),detail);
     c*=.64+.58*grain+.18*weather+.09*sin(grain*29.);
   }else if(mat==13){
     float lip=band(st.y-.13,.049,.016)+band(st.y-.25,.014,.012);
     c=mix(c,vec3(.167,.111,.119),.91*lip);
   }else if(mat==14){
     float leaves=patina(p.xy*vec2(8.,4.)+p.z*2.7);
-    float needle=noise(p.xy*vec2(34.,21.)+p.z*11.);
+    float needle=mix(.5,noise(p.xy*vec2(34.,21.)+p.z*11.),detail);
     if(.71*leaves+.29*needle<.255)discard;
     c=mix(c*vec3(.34,.47,.57),c*vec3(1.62,1.35,.82),smoothstep(.17,.87,leaves));
     c*=.83+.39*needle;
@@ -93,7 +94,7 @@ vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
     c*=.59+.73*weather+.18*patina(q*13.);
     c=mix(c,vec3(.39,.42,.22),.58*smoothstep(.59,.78,weather));
   }else if(mat==16 || mat==21){
-    float grit2=patina(p.xz*12.);
+    float grit2=mix(.5,patina(p.xz*12.),detail);
     float mottle=patina(p.xz*1.24);
     vec3 grass=mix(vec3(.157,.33,.164),vec3(.833,.703,.282),mottle);
     grass*=.71+.57*grit2;
@@ -105,8 +106,8 @@ vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
     c+=.09*pebble;
   }else if(mat==17){
     vec2 tile=q*vec2(5.4,3.1);
-    c*=.73+.29*abs(sin(tile.x*3.14159))+.19*hash(floor(tile));
-    c*=.68+.32*smoothstep(.0,.14,fract(tile.y));
+    float tileLight=.73+.29*abs(sin(tile.x*3.14159))+.19*hash(floor(tile));
+    c*=mix(.99,tileLight*(.68+.32*smoothstep(.0,.14,fract(tile.y))),detail);
   }else if(mat==18){
     float key=axis.y>.62?0.:keyPattern(vec2(q.x*1.74,st.y));
     c=mix(c,vec3(.99,.784,.374),.94*key);

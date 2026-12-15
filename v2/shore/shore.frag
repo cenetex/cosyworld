@@ -116,5 +116,5 @@ void main(){
   c*=1.035-.41*vignette;
   c+=(hash(gl_FragCoord.xy)-.5)*.014;
   float blur=.18*smoothstep(10.,42.,z)+.53*(1.-smoothstep(1.1,3.,z));
-  frag=vec4(c,params.w>1.5 ? (actor?0.:blur):1.);
+  frag=vec4(c,params.w>1.5 && !actor ? blur : 1.);
 }
