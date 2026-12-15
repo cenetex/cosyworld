@@ -268,7 +268,9 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
         p.z -= .48;
       }
     }
-    if (region.streamed) {
+    if (region.seat) {
+      Object.assign(p, region.seat(actor.slot));
+    } else if (region.streamed) {
       const space = 1.13 - .44 * close;
       p.x = -.9 + (actor.slot % 4 + row * .48) * space;
       p.z = row ? -.72 : actor.slot === 1 ? .31 : 0;

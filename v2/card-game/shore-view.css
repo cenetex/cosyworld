@@ -143,7 +143,8 @@
   .portrait:not([data-shore-model])::before {
   position: absolute;
   content: "";
-  inset: 96% 17% -3%;
+  inset: calc(var(--sculpture-floor, 99.5%) - 3.5%) 17% auto;
+  height: 7%;
   background: radial-gradient(ellipse, #090812bb, transparent 69%);
 }
 
@@ -183,8 +184,8 @@
     scale(var(--foot-scale));
   transition: none;
   &[data-shore-extra] {
-    transform-origin: 50% 97%;
-    transform: translate(calc(-50% + var(--foot-x)), calc(-97% + var(--foot-y)))
+    transform-origin: 50% var(--sculpture-floor, 97%);
+    transform: translate(calc(-50% + var(--foot-x)), calc(var(--foot-y) - var(--sculpture-floor, 97%)))
       scale(var(--foot-scale));
   }
   & .portrait-body {
