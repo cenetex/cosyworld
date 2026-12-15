@@ -233,9 +233,18 @@ function offscreen(gl) {
 function bindFrame(gl, frame) {
   const draw = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING), read = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);
   const viewport = gl.getParameter(gl.VIEWPORT), scissor = gl.getParameter(gl.SCISSOR_BOX);
-  const flags = [gl.SCISSOR_TEST, gl.DEPTH_TEST, gl.BLEND, gl.CULL_FACE].map(flag => [flag, gl.isEnabled(flag)]);
+  const depthMask = gl.getParameter(gl.DEPTH_WRITEMASK), depthFunc = gl.getParameter(gl.DEPTH_FUNC);
+  const clearDepth = gl.getParameter(gl.DEPTH_CLEAR_VALUE), colorMask = gl.getParameter(gl.COLOR_WRITEMASK);
+  const activeUnit = gl.getParameter(gl.ACTIVE_TEXTURE);
+  const flags = [gl.SCISSOR_TEST, gl.DEPTH_TEST, gl.BLEND, gl.CULL_FACE, gl.STENCIL_TEST].map(flag => [flag, gl.isEnabled(flag)]);
   if (frame) {
-    gl.disable(gl.SCISSOR_TEST);
+    for (const flag of [gl.SCISSOR_TEST, gl.CULL_FACE, gl.BLEND, gl.STENCIL_TEST]) gl.disable(flag);
+    gl.depthMask(true);
+    gl.depthFunc(gl.LESS);
+    gl.clearDepth(1);
+    gl.colorMask(true, true, true, true);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindSampler(0, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame.framebuffer);
     gl.viewport(0, 0, frame.width, frame.height);
   }
@@ -245,6 +254,11 @@ function bindFrame(gl, frame) {
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, draw);
     gl.viewport(...viewport);
     gl.scissor(...scissor);
+    if (depthMask !== null) gl.depthMask(depthMask);
+    if (depthFunc !== null) gl.depthFunc(depthFunc);
+    if (clearDepth !== null) gl.clearDepth(clearDepth);
+    if (colorMask) gl.colorMask(...colorMask);
+    if (activeUnit !== null) gl.activeTexture(activeUnit);
     for (const [flag, on] of flags) on ? gl.enable(flag) : gl.disable(flag);
     gl.bindVertexArray(null);
     gl.useProgram(null);
