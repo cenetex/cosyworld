@@ -46,11 +46,13 @@ function balance(pose, { id, held }) {
   return pose;
 }
 
-export function combatJoints(id, stance, held) {
+export function combatJoints(id, stance, held, mounts = []) {
   const [lean, twist, nod, upper, lower, off, elbow, wings, knees, shift] =
     stances[stance];
   const pip = id === "moth";
   const strike = stance === "attack";
+  const braced = stance !== "hit" && stance !== "beaten";
+  if (braced && (mounts.includes("Hand.L") || mounts.includes("Forearm.L"))) held = true;
   const [thigh, shin] = legs[id] ?? legs.vale;
   const height = thigh + shin;
   const tilt = shift * rad * (id === "keeper" ? 0.76 : 1);
@@ -73,6 +75,8 @@ export function combatJoints(id, stance, held) {
     "Feeler.L": [nod, 0, -wings * 0.33],
     "Feeler.R": [nod, 0, wings * 0.33],
   };
+  if (braced && mounts.includes("Hand.R"))
+    pose["Hand.R"][0] = (strike ? 18 : 8) - lean - pose["UpperArm.R"][0] - pose["Forearm.R"][0];
   const target = { id, held, stance };
   targets.set(pose, target);
   return balance(pose, target);

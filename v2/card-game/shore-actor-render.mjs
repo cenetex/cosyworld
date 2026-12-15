@@ -4,6 +4,7 @@ import { actorHeight, placement, playable } from "./shore-route.mjs";
 import { expressionTrack } from "./live-expression.mjs";
 import { shoreRig } from "./shore-rig.mjs";
 import { accessoryKit } from "./shore-accessories.mjs";
+import { propKit } from "./shore-props.mjs";
 import { brush, paintVertex, paintFragment } from "./black-pond/paint.mjs";
 import { pen, strokePart } from "./black-pond/ink/surface-ink.mjs";
 import { spiritPaths } from "./black-pond/ink/spirits.mjs";
@@ -342,6 +343,7 @@ export async function createPortrait(gl, id, bytes) {
   const expressionAt = expressionTrack(id);
   const ink = u.bind(parts);
   const kit = accessoryKit(gl, u.bind);
+  const propsKit = propKit(gl, u.bind);
   let closeup, lantern, lampInk, disposed;
   const accent = {
     vale: [0.19, 0.91, 1],
@@ -374,6 +376,7 @@ export async function createPortrait(gl, id, bytes) {
       now,
       fates,
       held,
+      props = [],
       shade,
     },
     figure,
@@ -466,7 +469,6 @@ export async function createPortrait(gl, id, bytes) {
     const ratio = route ? 1 : gl.drawingBufferWidth / gl.drawingBufferHeight;
     const bust = !route && framing === "portrait";
     let center = 0.5, soles = route ? 0.88 : resting ? 0.94 : 0.908;
-    const scale = bust ? (resting ? 1.44 : 2.02) : Math.min((route ? 0.815 : framing) / height, 0.81 * ratio);
     const left = model.soles[0](),
       right = model.soles[1]();
     const ground = resting ? 0 : Math.min(left[1], right[1]) * walking;
@@ -474,6 +476,12 @@ export async function createPortrait(gl, id, bytes) {
     grip[13] -= ground;
     model.ground = ground;
     const accessories = kit(model, id, fates, held);
+    const handingOff = transfer || route?.trading || figure?.dataset.offering;
+    const mountedProps = propsKit(model, grip, handingOff ? props.filter(p => p.slot === "shield") : props);
+    renderActor.hasHeld = mountedProps.hasHeld || mountedProps.some(p => p.item === held);
+    if (!route && !bust && mountedProps.some(p => p.bone === "Hand.R"))
+      framing = Math.min(framing, combat ? .64 : .76);
+    const scale = bust ? (resting ? 1.44 : 2.02) : Math.min((route ? 0.815 : framing) / height, 0.81 * ratio);
     if (bust) {
       const [hx, hy, hz] = portraitCenter(model.skin);
       center -= (c * hx + s * hz) * scale / ratio;
@@ -569,6 +577,10 @@ export async function createPortrait(gl, id, bytes) {
         wear(worn);
         worn.rig.draw(u.part);
       }
+      for (const prop of mountedProps) {
+        wear(prop);
+        prop.draw(u.part);
+      }
       gl.uniform1i(u.rigid, 0);
       if (lamp && lantern) {
         gl.uniform1i(u.isLamp, 1);
@@ -587,7 +599,7 @@ export async function createPortrait(gl, id, bytes) {
       prepare(false);
       ink.capture(u.part);
       ink.draw(style, size, h);
-      for (const worn of accessories) {
+      for (const worn of accessories.concat(mountedProps)) {
         prepare(false);
         wear(worn);
         worn.ink.capture(u.part);
@@ -623,6 +635,7 @@ export async function createPortrait(gl, id, bytes) {
     ink.dispose();
     lampInk?.dispose();
     kit.dispose();
+    propsKit.dispose();
     model.dispose();
     lantern?.dispose();
   };
