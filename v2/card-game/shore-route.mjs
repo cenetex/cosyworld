@@ -331,8 +331,6 @@ function backRow(region, at, rect, floor, close) {
   };
 }
 
-// Reserve the cast's silhouettes in the destination camera. Convert the remaining
-// screen space back to world marks once so the guests stay put during the pan.
 function seatGuests(guests, standing, { site, region }, width, height, floor) {
   if (!guests.length) return;
   const rest = region.camera(site, width, height, floor);
@@ -350,7 +348,6 @@ function seatGuests(guests, standing, { site, region }, width, height, floor) {
     if (left > start) gaps.push({ start, span: left - start, count: 0 });
     start = Math.max(start, right);
   }
-  // Fall back to a shared row for a full party with no open lane.
   if (!gaps.length) gaps.push({ start: inset, span: width - 2 * inset, count: 0 });
   const room = gap => gap.span / (gap.count + 1);
   for (let i = 0; i < guests.length; i++)
@@ -359,7 +356,6 @@ function seatGuests(guests, standing, { site, region }, width, height, floor) {
   for (const gap of gaps) for (let i = 0; i < gap.count; i++) {
     const cell = gap.span / gap.count;
     const lo = gap.start + cell * i;
-    // Allow four fifths of the portrait height for wide, side-facing creatures.
     const heightM = Math.min(1.78, cell / (.8 * base.pixels));
     const half = .4 * heightM * base.pixels;
     const preferred = width * (.38 + .57 * (index + .5) / guests.length);

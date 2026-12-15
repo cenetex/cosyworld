@@ -1,4 +1,7 @@
 import { expect, it } from "vitest";
+import { realmSite } from "../v2/card-game/realm-scenes.mjs";
+import { joinSites } from "../v2/card-game/realm-routes.mjs";
+import { projectFoot, groupClose, shoreFloor } from "../v2/card-game/shore-route.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { frontierLayout, voidRoom } from "../v2/card-game/world/elysium-frontier.mjs";
 import { voidWorld } from "../v2/card-game/black-pond/ink/void-world.mjs";
@@ -65,3 +68,31 @@ it("keeps each chamber's family and number when the sky changes", () => {
     expect(a.triangles).toBeGreaterThan(b.triangles);
   }
 });
+
+it.each([[390, 844], [320, 568], [1440, 900], [844, 390]])(
+  "frames the shuttle between the cast and keeps the clue stones in view at %i × %i", (w, h) => {
+    const site = number => {
+      const id = voidRoom(number);
+      return realmSite({ id, painting: "./" + places[id].backdrop });
+    };
+    const room = site(11), previous = site(10);
+    const floor = shoreFloor(h), close = groupClose(w, h, floor);
+    const camera = room.region.camera(room, w, h, floor);
+    const foot = point => projectFoot(point, camera, w, h, floor);
+    const route = joinSites(previous, room);
+    for (const [slot, lane] of ["vale", "keeper"].entries()) {
+      const mark = room.region.seat(slot), actor = foot({ ...mark, y: .65 });
+      const { left } = foot({ x: Math.sign(mark.x) * 1.52, y: 2.36, z: -5.45 });
+      expect(Math.abs(actor.left - w / 2)).toBeGreaterThan(Math.abs(left - w / 2) + .22 * actor.pixels);
+      expect(Math.min(actor.left, w - actor.left)).toBeGreaterThan(.49 * actor.pixels);
+      expect(route.mark(lane, 0, 1, close).x).toBeCloseTo(mark.x);
+      expect(route.mark(lane, 0, 0, close).x).toBeCloseTo(previous.region.seat(slot).x + route.shift[0]);
+    }
+    const { tens, units } = measure(room.id, 23, 1);
+    for (const [x, y, z] of [...tens, ...units].flat()) {
+      const stone = foot({ x, y, z });
+      expect(stone.top).toBeGreaterThan(h * .05);
+      expect(stone.top).toBeLessThan(h * .4);
+    }
+  },
+);

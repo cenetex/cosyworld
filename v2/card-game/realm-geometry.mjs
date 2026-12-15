@@ -12,7 +12,7 @@ import { placement } from "./shore-route.mjs";
 
 const origin = [0, 0, 0];
 const location = (site) => site.region.mark("vale", site.leg, site.u);
-const centered = (site) => location(site).x + (site.region.streamed ? 0.9 : 0);
+const centered = (site) => site.region.streamed ? 0 : location(site).x;
 function ends(site, style, walk) {
   const r = walk?.route;
   if (!r) {
