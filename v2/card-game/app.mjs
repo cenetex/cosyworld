@@ -43,7 +43,7 @@ import {
   heldFrom,
   travelFrames,
 } from "./card-travel.mjs";
-import { keepFrames, morphFrame, syncTier } from "./card-keep.mjs";
+import { keepFrames, morphFrame, placeFrames, syncTier } from "./card-keep.mjs";
 import {
   SWAP_REDUCED_MS,
   fadeFaces,
@@ -2235,7 +2235,7 @@ function renderTable() {
       } else if (leaving.length) dissolveCards(leaving, handExits());
       Object.assign(closing, closeTiming(leaving.length, Boolean(swap)));
       for (const [was, now] of changed) syncTier(morphFrame(was, now, syncFigureFrame), now).querySelectorAll(":scope > .quest-fold").forEach(syncQuestFold);
-      $("hand").replaceChildren(...frames);
+      placeFrames($("hand"), frames);
       if (swap) swap.left += leaving.length;
     }
     handMotions.reconcile();

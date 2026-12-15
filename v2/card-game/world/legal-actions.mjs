@@ -410,7 +410,7 @@ export function legalActions(s, actor = currentActor(s)) {
         : [
             ...new Set([
               ...company,
-              ...actorIds.filter((other) => other !== actor && entityActive(s, other) && corpseAt(s, other, here)),
+              ...actorIds.filter((other) => other !== actor && corpseAt(s, other, here) && entityActive(s, other)),
             ]),
           ];
       for (const other of giveTargets) {

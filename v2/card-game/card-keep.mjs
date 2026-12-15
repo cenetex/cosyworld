@@ -114,3 +114,12 @@ export function keepFrames(row, frames) {
   });
   return { frames: kept, changed, faces };
 }
+
+export function placeFrames(parent, frames) {
+  const keep = new Set(frames);
+  for (const child of [...parent.childNodes]) if (!keep.has(child)) child.remove();
+  frames.forEach((frame, i) => {
+    const at = parent.childNodes[i] ?? null;
+    if (at !== frame) parent.insertBefore(frame, at);
+  });
+}

@@ -7,7 +7,7 @@ import { usedUp } from "../item-use.mjs";
 import { guardAuthority, shieldRecord } from "../guard-shields.mjs";
 import { arcanaLevel } from "./arcana-record.mjs";
 import { itemPlace, rootHolder } from "./items.mjs";
-import { DESIRE_ROLES, actorRoleKey, getDesireRanker, itemRoleKey, placeRoleKey, rankDesire } from "./desire-ranker.mjs";
+import { DESIRE_ROLES, actorRoleKey, factionMemo, getDesireRanker, itemRoleKey, placeRoleKey, rankDesire } from "./desire-ranker.mjs";
 import { filterOathCandidates, settleMythicOaths } from "./mythic-oaths.mjs";
 import { settleMythicWrath } from "./mythic-wrath.mjs";
 import { filterOdysseyCandidates, settleMythicOdyssey } from "./mythic-odyssey.mjs";
@@ -44,11 +44,21 @@ const highBaseItems = [];
 const highBaseActors = [];
 const stateCache = new WeakMap();
 
+const countKeys = (o) => {
+  let n = 0;
+  for (const k in o) if (Object.hasOwn(o, k)) n++;
+  return n;
+};
+const sumValues = (o) => {
+  let n = 0;
+  for (const k in o) if (Object.hasOwn(o, k)) n += o[k];
+  return n;
+};
 function getCache(s) {
   let c = stateCache.get(s);
   const eco = s?.ecosystem, hook = getDesireRanker();
-  const stamp = `${s?.turn ?? 0}:${s?.eventSeq ?? 0}:${Object.keys(eco?.itemDone ?? {}).length}:${Object.keys(eco?.placeDone ?? {}).length}:${Object.keys(eco?.itemDesire ?? {}).length}:${Object.keys(eco?.placeDesire ?? {}).length}:${Boolean(hook)}:${Object.values(eco?.itemLevel ?? {}).reduce((a, b) => a + b, 0)}:${Object.values(eco?.placeLevel ?? {}).reduce((a, b) => a + b, 0)}`;
-  if (!c || c.stamp !== stamp || c.hook !== hook || c.eco !== eco) {
+  const stamp = [s?.turn ?? 0, s?.eventSeq ?? 0, countKeys(eco?.itemDone), countKeys(eco?.placeDone), countKeys(eco?.itemDesire), countKeys(eco?.placeDesire), sumValues(eco?.itemLevel), sumValues(eco?.placeLevel)];
+  if (!c || c.hook !== hook || c.eco !== eco || c.stamp.some((v, i) => String(v) !== String(stamp[i]))) {
     c = { stamp, hook, eco, item: new Map(), place: new Map() };
     stateCache.set(s, c);
   }
@@ -664,18 +674,20 @@ export function settleEcosystem(s, action, from) {
   }
   if (hook) {
     const pMap = s.ecosystem?.placeDesire;
+    let fm = factionMemo(s);
     const refreshPlace = (pid) => {
       stateCache.delete(s);
       const role = placeRoleKey(s, pid);
       latchDesire(s, "placeDesire", pid, placeDesireOf(s, pid), role, true);
+      fm = factionMemo(s);
     };
     if (from && from !== here && places[from] && pMap?.[from] && !activeAssistSource(s, "place", from)) {
       const cur = pMap[from];
-      if (cur.role !== placeRoleKey(s, from) || isStaleDesire(s, cur)) refreshPlace(from);
+      if (cur.role !== placeRoleKey(s, from, fm) || isStaleDesire(s, cur)) refreshPlace(from);
     }
     for (const [pid, entry] of Object.entries(pMap ?? {})) {
       if (!places[pid] || !entry || activeAssistSource(s, "place", pid)) continue;
-      if ((entry.role && entry.role !== placeRoleKey(s, pid)) || isStaleDesire(s, entry)) refreshPlace(pid);
+      if ((entry.role && entry.role !== placeRoleKey(s, pid, fm)) || isStaleDesire(s, entry)) refreshPlace(pid);
     }
   }
 

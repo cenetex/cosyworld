@@ -110,11 +110,11 @@ const hasSpace = (s, actor, id) => hasItemSpace(s, actor, id, ids);
 const ACQUIRE_VERBS = new Set(["take", "steal", "ask", "threaten"]);
 const isProtectedItem = (s, item) =>
   isElysiumModelToken(item) || reservedItem(s, item) || isDoomCard(item);
-const sameFaction = (s, a, b) =>
-  Boolean(a && b) && factions().some((f) => {
-    const members = membersOf(s, f);
-    return members.includes(a) && members.includes(b);
-  });
+const factionPeers = (s, a) => {
+  let lists = null;
+  return (b) => Boolean(a && b) &&
+    (lists ??= factions().map((f) => membersOf(s, f)).filter((members) => members.includes(a))).some((members) => members.includes(b));
+};
 
 // Arrivals always record a stay (so a browser and the shared engine agree);
 // story suites hold world life off, and are not held by one.
@@ -256,7 +256,7 @@ function readPlan(s, actor, canExecute) {
       ((travels(actor, s) || wanders(s, actor)) && !keepsHome(s, actor));
     const actorHome = homeOf(actor, s);
     const roams = !controlledByHuman(s, actor) && !awayAvatar(s, actor) && wanders(s, actor);
-    const holdFor = s.actors[actor]?.want;
+    const holdFor = s.actors[actor]?.want, sameFaction = factionPeers(s, actor);
     let acts = plannedActions(s, actor).filter((a) => {
       if (priorRefusal(s, actor, a)) return false;
       if (actor !== currentActor(s) && a.kind === "accept") return false;
@@ -273,17 +273,17 @@ function readPlan(s, actor, canExecute) {
       if (a.kind === "trade" && (heldCrown(s, s.items[a.receive]?.holder, a.receive) || (crownCarried(s, s.items[a.receive]?.holder, a.receive) && !claimsOffice(s, actor, a.receive)))) return false;
       if (a.item && (!entityActive(s, a.item) || isProtectedItem(s, a.item))) return false;
       if (a.receive && (!entityActive(s, a.receive) || isProtectedItem(s, a.receive))) return false;
-      if (a.kind === "threaten" && (avoidsStandoffs(actor) || sameFaction(s, actor, a.target) || inRansomTruce(s, actor, a.target) || (wearsShield(s, actor) && s.actors[actor].homeward))) return false;
+      if (a.kind === "threaten" && (avoidsStandoffs(actor) || sameFaction(a.target) || inRansomTruce(s, actor, a.target) || (wearsShield(s, actor) && s.actors[actor].homeward))) return false;
       if (a.kind === "intercept") {
         const conflict = standoffFor(s, actor);
         if (!conflict || fightersOf(conflict).length <= 2) return false;
-        if (!sameFaction(s, actor, a.target) && (s.actors[actor]?.trust?.[a.target] ?? 0) <= 0)
+        if (!sameFaction(a.target) && (s.actors[actor]?.trust?.[a.target] ?? 0) <= 0)
           return false;
       }
       if (a.kind === "attack" && inRansomTruce(s, actor, a.target)) return false;
-      if (a.kind === "attack" && sameFaction(s, actor, a.target)) {
+      if (a.kind === "attack" && sameFaction(a.target)) {
         const conflict = standoffFor(s, actor);
-        if (conflict && fightersOf(conflict).some((id) => id !== actor && !sameFaction(s, actor, id)))
+        if (conflict && fightersOf(conflict).some((id) => id !== actor && !sameFaction(id)))
           return false;
       }
       if (a.kind === "accompany") {
