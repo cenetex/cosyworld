@@ -6,6 +6,7 @@ import { matchingPairAction } from "./presentation.mjs";
 import { academyQuestText, priorRefusal } from "./rules.mjs";
 import { corpseAt, fateCardIds, fateCardOf, fateName, landedFateCard, shadeUnseen } from "./rules.mjs";
 import { curseOffer, placeCraftOutput, placeLightSource, travelLightRoutes } from "./rules.mjs";
+import { beastLairOf, exits, isContestedTarget, isHeldAtPlace, isWithdrawn, mazeBlocksExit, ransomOf, seaLaneBlockedByGrudge, vengeanceOf } from "./rules.mjs";
 
 // Locked boxes show their backs. The context button explains the lock (rules 133).
 const gateDestinations = (world, player, here) =>
@@ -226,6 +227,8 @@ export function lockWords(world, id, known = () => false, limit = Infinity) {
   const actor = currentActor(world);
   if (id === FAR_BANK && world.actors[actor]?.place === LANDING && !reservedFerry(world, actor) && rootHolder(world, FARE) !== actor)
     return known(FARE) ? "Bring the Obols to the boat." : "Bring the fare to the boat.";
+  const barred = world.mythic && places[id] && barredWay(world, actor, id);
+  if (barred) return barred;
   const box = shutBox(world, id);
   if (!box) return null;
   if (box.kind === "lamp") return LAMP_LOCK;
@@ -245,6 +248,23 @@ export function lockWords(world, id, known = () => false, limit = Infinity) {
   return text || gateBoxLabel(world, id) || LOCKED_BOX;
 }
 export const sealedReason = lockWords;
+function barredWay(world, actor, to) {
+  const here = world.actors[actor]?.place;
+  if (!here || to === here) return null;
+  if (seaLaneBlockedByGrudge(world, actor, here, to)) return "Sea lane barred by grudge.";
+  const why = isHeldAtPlace(world, here, actor) ? "Held here until released."
+    : mazeBlocksExit(world, here, to, actor) ? "Passages shift without a thread." : null;
+  return why && exits(world, here).includes(to) ? why : null;
+}
+function mythicObservation(world, id) {
+  const actor = world.actors[id];
+  if (ransomOf(world, id)) return "Unarmed on ransom truce.";
+  if (vengeanceOf(world, id)) return "Sworn to vengeance.";
+  if (isWithdrawn(world, id)) return "Withdrawn from duty.";
+  if (isHeldAtPlace(world, actor.place, id)) return "Held here.";
+  if (beastLairOf(world, id) === actor.place) return "Stalks its lair.";
+  return isContestedTarget(world, id) ? "Contested prize." : null;
+}
 function invitationTarget(world, selected) {
   if (selected.length !== 2) return null;
   const player = currentActor(world);
@@ -679,6 +699,7 @@ export function cardObservation(world, id) {
       (other) => world.items[other].holder === id,
     );
     if (cover) observations.push(`Covered by ${nameOf(cover)}`);
+    if (isContestedTarget(world, id)) observations.push("Contested prize");
     observations.push(
       things[item.holder]
         ? `On ${nameOf(item.holder)}`
@@ -689,9 +710,9 @@ export function cardObservation(world, id) {
     return observations.join(". ") + ".";
   }
   if (world.actors[id])
-    return world.actors[id].awake === false || world.actors[id].sleeping
+    return (world.mythic && mythicObservation(world, id)) || (world.actors[id].awake === false || world.actors[id].sleeping
       ? "Asleep."
-      : "Here.";
+      : "Here.");
   return id === world.actors[currentActor(world)].place
     ? "Here."
     : "A way onward.";

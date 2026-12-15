@@ -13,6 +13,7 @@ import {
   shoreFloor,
   shoreCamera,
   travelMs,
+  walkMs,
 } from "./shore-route.mjs";
 import { stageLight } from "./stage-light-view.mjs";
 import { terrace } from "./landscape/terraces.mjs";
@@ -418,7 +419,7 @@ export function createShoreView({
       canvas.width = w;
       canvas.height = h;
     }
-    const t = reduced ? 1 : Math.min(1, Math.max(0, (now - start) / travelMs));
+    const t = reduced ? 1 : Math.min(1, Math.max(0, (now - start) / (walk ? (walk.ms ??= walkMs(walk.route ?? state.region, walk.leg)) : travelMs)));
     if (walk) walk.u = progress(t, walk.reverse);
     const { region, style, site } = state;
     const view = walk || site;
@@ -575,6 +576,9 @@ export function createShoreView({
     stage.removeAttribute("data-shore-walking");
     if (state.id === "greek-polynices-hollow") queueMicrotask(renderScene);
   }
+  stage.addEventListener("click", () => {
+    if (walk && start && performance.now() - start > 600) stage.dispatchEvent(new Event("shore-land"));
+  });
   stage.addEventListener("shore-land", () => {
     if (!walk || walk.finish) return;
     land();
@@ -626,7 +630,7 @@ export function createShoreView({
     stage.toggleAttribute("data-shore-company", company);
     const style = region.describe(input, cardIsCovered, cardIsClosed);
     const visible = company
-      ? companyCast(state, actors(), site, traveler, walk, reducedMotion.matches)
+      ? companyCast(state, actors(), site, traveler, walk, reducedMotion.matches, world)
       : actors();
     let encounter;
     if (!walk && !reducedMotion.matches && state && state.seed === world.run?.seed && !moved) {

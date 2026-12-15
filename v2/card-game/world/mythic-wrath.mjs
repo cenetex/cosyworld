@@ -1,4 +1,5 @@
 import { factions, membersOf } from "../faction.mjs";
+import { becameOf } from "../pack-registry.mjs";
 import { cappedRank, levelTier, trackLevel } from "../level-tiers.mjs";
 import { rootHolder } from "./items.mjs";
 
@@ -61,6 +62,16 @@ export function openRansom(s, kinId, holderId, fallenId) {
   return true;
 }
 
+function killerKin(s, killerId, fallenId, avengerId) {
+  const ok = (id) => Boolean(id && s.actors[id] && !s.actors[id].fate && ![killerId, fallenId, avengerId].includes(id));
+  const side = factions().find((f) => membersOf(s, f).includes(killerId));
+  const leader = side?.leader ? becameOf(s, side.leader) : null;
+  if (ok(leader)) return leader;
+  const trust = (id) => s.actors[id].trust?.[killerId] ?? 0;
+  return Object.keys(s.actors).filter((id) => ok(id) && trust(id) >= 2)
+    .sort((a, b) => trust(b) - trust(a) || a.localeCompare(b))[0] ?? null;
+}
+
 export function triggerGriefFlip(s, fallenId, killerId, kinId = null) {
   if (!s?.actors?.[fallenId] || !s?.actors?.[killerId] || fallenId === killerId) return [];
   const flipped = [];
@@ -69,7 +80,8 @@ export function triggerGriefFlip(s, fallenId, killerId, kinId = null) {
     if (id === fallenId || id === killerId || a.fate || (a.trust?.[fallenId] ?? 0) < 2) continue;
     const w = enableMythicWrath(s);
     delete w.withdrawn?.[id];
-    (w.vengeance ??= {})[id] = { target: killerId, fallen: fallenId, turn: s.turn ?? 0, ...(kin && kin !== id ? { kin } : {}) };
+    const k = kin && kin !== id ? kin : killerKin(s, killerId, fallenId, id);
+    (w.vengeance ??= {})[id] = { target: killerId, fallen: fallenId, turn: s.turn ?? 0, ...(k ? { kin: k } : {}) };
     a.want = { kind: "person", target: killerId, since: s.turn ?? 0, refusals: 0, step: { verb: "attack" } };
     delete a.content;
     flipped.push(id);

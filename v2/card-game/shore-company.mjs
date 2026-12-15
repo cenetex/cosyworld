@@ -8,6 +8,9 @@ import {
 } from "./shore-route.mjs";
 import { smoothStep as smooth } from "./landscape/surfaces.mjs";
 import { roadHeight } from "./shore-escort.mjs";
+import { isWithdrawn } from "./world/mythic-wrath.mjs";
+import { isHeldAtPlace } from "./world/mythic-odyssey.mjs";
+import { beastLairOf } from "./world/mythic-labyrinth.mjs";
 
 const distance = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
 const mix = (a, b, u) => a + (b - a) * u;
@@ -17,6 +20,19 @@ const at = (a, b, u) => ({
   z: mix(a.z, b.z, u),
 });
 const role = (id) => id === "greek-ismene" || id === "greek-tiresias";
+const stanceOf = (s, id) => {
+  const place = s?.mythic && s.actors[id]?.place;
+  if (!place) return null;
+  if (isWithdrawn(s, id)) return "away";
+  if (beastLairOf(s, id) === place) return "beast";
+  return isHeldAtPlace(s, place, id) ? "out" : null;
+};
+function stanceTurn(actor, home, intruder, direction) {
+  if (actor.stance === "away") return direction + Math.sign(direction) * 2.36;
+  if (actor.stance === "out") return Math.PI;
+  return actor.stance === "beast" && intruder && intruder !== home
+    ? Math.atan2(intruder.x - home.x, intruder.z - home.z) : undefined;
+}
 
 export function companyCast(
   previous,
@@ -25,7 +41,9 @@ export function companyCast(
   traveler,
   crossing,
   reduced,
+  world = null,
 ) {
+  let fresh = 0;
   const same = previous?.company && previous.site.id === site.id;
   const old = new Map(
     previous?.company ? previous.actors.map((a) => [a.figure, a]) : [],
@@ -43,7 +61,8 @@ export function companyCast(
     return {
       ...actor,
       slot,
-      arrival: actor.pose !== "sleep" && same && !reduced && !crossing ? (was ? was.arrival : {}) : null,
+      stance: stanceOf(world, actor.id),
+      arrival: actor.pose !== "sleep" && same && !reduced && !crossing ? (was ? was.arrival : { delay: 180 * fresh++ }) : null,
     };
   });
   const priority = site.id === "greek-harbor" ? id => id === "greek-shipmaster" : role;
@@ -224,7 +243,7 @@ function gather(actors, homes, cue, now, close) {
           Math.PI * smooth((reply - (id === cue.first ? 0.04 : 0.82)) / 0.7),
         );
       }
-    }
+    } else pose.restTurn = -side * 1.1 - 0.2;
     poses.set(id, pose);
   }
   return poses;
@@ -237,7 +256,7 @@ function sideWalk(actor, home, camera, rect, floor, now) {
     ...home,
     x: home.x + (rect.width + 0.65 * foot.pixels - foot.left) / foot.pixels,
   };
-  if (actor.figure.dataset.shorePending == null) motion.start ??= now;
+  if (actor.figure.dataset.shorePending == null) motion.start ??= now + (motion.delay ?? 0);
   const duration = Math.min(2600, 400 + 510 * distance(home, edge));
   const u = Math.min(1, Math.max(0, now - (motion.start ?? now)) / duration);
   const pose = actor.exit ? walk(home, edge, u) : walk(edge, home, u);
@@ -354,7 +373,8 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       turn: (pose?.turn ?? 0) + foot.yaw,
       nod: pose?.nod ?? (watching ? 1.95 : 0),
       keyLight: resting && actor.slot !== 1 ? (actor.slot < 3 ? -.45 : -.85) : 0,
-      restTurn: pose?.restTurn ?? direction * (watching ? 1.24 : 1),
+      restTurn: pose?.restTurn ?? stanceTurn(actor, home, homes.get(state.traveler), direction) ??
+        direction * (watching ? 1.24 : 1),
       feet: prior?.feet,
     });
     if (walking) figure.dataset.traversing = id;

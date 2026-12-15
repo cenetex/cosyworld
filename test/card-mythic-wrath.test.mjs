@@ -93,4 +93,23 @@ describe("mythic wrath: honor withdrawal, grief flip and ransom", () => {
       expect(() => validateWorld(bad)).toThrow();
     }
   });
+
+  it("finds the killer's kin when none is named, so beating the killer opens a ransom", () => {
+    const s = createWorld();
+    enableMythicWrath(s);
+    s.actors.moth.trust = { ...(s.actors.moth.trust || {}), vale: 2 };
+    s.actors.listener.trust = { ...(s.actors.listener.trust || {}), keeper: 3 };
+    s.actors.badger.trust = { ...(s.actors.badger.trust || {}), keeper: 2 };
+    expect(triggerGriefFlip(s, "vale", "keeper")).toContain("moth");
+    expect(vengeanceOf(s, "moth").kin).toBe("listener");
+    s.actors.keeper.beatenAt = s.turn;
+    settleMythicWrath(s, { kind: "attack", actor: "moth", target: "keeper" });
+    expect(ransomOf(s, "listener")).toEqual({ holder: "moth", fallen: "keeper", turn: s.turn });
+
+    const t = createWorld();
+    enableMythicWrath(t);
+    t.actors.moth.trust = { ...(t.actors.moth.trust || {}), vale: 2 };
+    triggerGriefFlip(t, "vale", "greek-guard");
+    expect(vengeanceOf(t, "moth").kin).toBe("greek-creon");
+  });
 });

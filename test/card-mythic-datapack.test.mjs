@@ -6,7 +6,12 @@ import { createWorld, decodeSave, encodeSave, validateWorld } from "../v2/card-g
 import { installPackMythic } from "../v2/card-game/world/install.mjs";
 import { grievancesForActor, oathNarrativeFacts, settleMythicOaths } from "../v2/card-game/world/mythic-oaths.mjs";
 import { odysseyNarrativeFacts, seaLaneBlockedByGrudge } from "../v2/card-game/world/mythic-odyssey.mjs";
-import { triggerGriefFlip, wrathNarrativeFacts } from "../v2/card-game/world/mythic-wrath.mjs";
+import { enableMythicWrath, openRansom, slightWarrior, triggerGriefFlip, wrathNarrativeFacts } from "../v2/card-game/world/mythic-wrath.mjs";
+import { cardObservation, lockWords } from "../v2/card-game/cards.mjs";
+import { addSeaGrudge, setRetentiveHold } from "../v2/card-game/world/mythic-odyssey.mjs";
+import { registerBeast } from "../v2/card-game/world/mythic-labyrinth.mjs";
+import { registerContested } from "../v2/card-game/world/mythic-oaths.mjs";
+import { currentActor, exits } from "../v2/card-game/rules.mjs";
 
 const samplePack = (mythic) => ({
   id: "sample",
@@ -145,4 +150,29 @@ it("applies all dynamic mythic choice effects and preserves world validity", () 
   expect(applyMythicEffect(s, { kind: "mythic_grudge", actor: a2, from: p1, to: p2, patron: "wave-lord" })).toBe(true);
   expect(applyMythicEffect(s, { kind: "mythic_tribute", place: p3, vassalPlace: p1, overlord: a4, period: 3 })).toBe(true);
   expect(() => validateWorld(s)).not.toThrow();
+});
+
+it("names active mythic states on cards and why a way is barred", () => {
+  const s = createWorld(3);
+  const player = currentActor(s), here = s.actors[player].place;
+  const [way] = exits(s, here);
+  enableMythicWrath(s);
+  slightWarrior(s, "moth", "keeper");
+  expect(cardObservation(s, "moth")).toBe("Withdrawn from duty.");
+  s.actors.badger.trust = { ...(s.actors.badger.trust || {}), keeper: 2 };
+  triggerGriefFlip(s, "keeper", "listener");
+  expect(cardObservation(s, "badger")).toBe("Sworn to vengeance.");
+  openRansom(s, "keeper", "badger", "listener");
+  expect(cardObservation(s, "keeper")).toBe("Unarmed on ransom truce.");
+  registerBeast(s, "wittgenstein", s.actors.wittgenstein.place);
+  expect(cardObservation(s, "wittgenstein")).toBe("Stalks its lair.");
+  const item = Object.keys(s.items)[0];
+  registerContested(s, item);
+  expect(cardObservation(s, item)).toContain("Contested prize.");
+  addSeaGrudge(s, player, here, way, "sea-lord");
+  expect(lockWords(s, way)).toBe("Sea lane barred by grudge.");
+  s.mythic.odyssey.grudges = {};
+  setRetentiveHold(s, here, { guest: player, untilTurn: s.turn + 9 });
+  expect(cardObservation(s, player)).toBe("Held here.");
+  expect(lockWords(s, way)).toBe("Held here until released.");
 });

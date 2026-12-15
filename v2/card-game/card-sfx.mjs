@@ -17,8 +17,22 @@ const SOUNDS = {
     ["tone", "sine", 150, 80, 0.5, 0.004, 0.14],
     ["noise", "lowpass", 900, 260, 0.22, 0.003, 0.08],
   ],
+  lift: [["noise", "bandpass", 1800, 3200, 0.12, 0.004, 0.05, 1.2]],
+  snap: [
+    ["noise", "highpass", 2600, 1800, 0.16, 0.001, 0.025],
+    ["tone", "sine", 420, 260, 0.12, 0.002, 0.05],
+  ],
+  commit: [
+    ["tone", "sine", 180, 110, 0.18, 0.003, 0.09],
+    ["noise", "lowpass", 1400, 500, 0.1, 0.002, 0.06],
+  ],
 };
 export const CARD_SOUNDS = Object.freeze(Object.keys(SOUNDS));
+let shared = null;
+export const shareCardSounds = (card) => { shared = card; };
+export const playCardLift = () => shared?.("lift") ?? false;
+export const playPairSnap = () => shared?.("snap") ?? false;
+export const playCommit = () => shared?.("commit") ?? false;
 
 // The flip tick: a dry click and a short pitched tick at `at`.
 function tick(context, out, at, jitter, hz) {

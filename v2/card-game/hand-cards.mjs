@@ -24,6 +24,7 @@ import {
   sealedReason,
   playLabel,
 } from "./cards.mjs";
+import { playCardLift, playPairSnap } from "./card-sfx.mjs";
 import { sceneLightPhase } from "./daylight.mjs";
 import { packTapKind } from "./hand-state.mjs";
 import { imageUrl } from "./images.mjs";
@@ -565,7 +566,10 @@ export function createHandCards({
       numeral.setAttribute("aria-hidden", "true");
       el.append(numeral);
     }
-    el.addEventListener("click", () => choose(id));
+    el.addEventListener("click", () => {
+      choose(id);
+      (getSelected().length > 1 ? playPairSnap : playCardLift)();
+    });
     const frame = node("div", undefined, "card-frame");
     const shape = packShape(id);
     if (shape && !sight) Object.assign(frame.dataset, { shape }), frame.style.setProperty("--card-shape", shape);
