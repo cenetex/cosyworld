@@ -56,7 +56,7 @@ ${shade}
 in vec3 world,col;
 flat in float mat;
 uniform sampler2D brushMap;
-uniform bool preview;
+uniform bool preview,figure;
 uniform int lightCount;
 uniform vec4 lights[4];
 out vec4 pixel;
@@ -104,6 +104,11 @@ void main(){
    float glint=dot(n,normalize(view+normalize(vec3(-.54,.77,.36))));
    c+=edge*mix(vec3(.065,.064,.14),vec3(.26,.137,.048),light);
    c+=vec3(.29,.213,.128)*smoothstep(.91,.985,glint+.065*(grain-.5));
+   if(figure){
+     c*=mix(vec3(1.),sunlight,.38);
+     c+=air*edge*(.07+.13*darkness)*smoothstep(-.3,.7,n.y);
+     c*=mix(vec3(.67,.71,.81),vec3(1.),smoothstep(.0,.24,world.y));
+   }
  }
  if(mat>2.5&&mat<3.5)c=col*(.24+.89*glow);
  if(mat==4.)c=col*(1.09+.16*daub);
@@ -120,12 +125,24 @@ void main(){
    line=mix(line,.195,smoothstep(.22,.65,hatchWidth));
    tone+=shadow*line*.21*(1.-smoothstep(6.,12.,d));
    c*=mix(vec3(1.),cool,tone);
-   if(mat!=7. && world.y<1.5) c*=1.-.64*contact(world);
+ }
+ if(propCount>0 && mat!=7. && axis.y>.46){
+   float occlusion=contact(world)*smoothstep(.46,.85,axis.y);
+   c*=1.-vec3(.67,.62,.51)*occlusion;
+ }
+ if(realm==0 && !preview && (mat<2.5||mat>4.5)){
+   float bank=1.-smoothstep(.06,1.85,abs(world.y));
+   float bounce=bank*(.13+.87*max(0.,-n.y));
+   c+=(.28+.52*c)*mix(water,air,.34)*bounce*(.34+.14*broad);
  }
  if(realm!=0 && realm!=3 && (mat<2.5 || mat>4.5))c*=sunlight;
  if(wick.w>.5&&(mat<2.5||mat>4.5)){
    vec3 v=wick.xyz-world;
-   c+=glow*${amber}*(.27+.53*max(0.,dot(normalize(v),n)))/(.85+dot(v,v)*4.);
+   float r2=dot(v,v);
+   float facing=dot(v,n)*inversesqrt(.002+r2);
+   float edge=1.-smoothstep(.04,.48,abs(dot(normalize(eye.xyz-world),n)));
+   float spill=.22+.57*max(0.,facing)+.21*edge*smoothstep(-.48,.28,facing);
+   c+=glow*${amber}*spill/(.85+4.*r2);
  }
  float mist=smoothstep(5.,32.,d);
  float veil=exp(-abs(world.y-.48)*1.36)*smoothstep(5.,16.,d);
@@ -151,7 +168,8 @@ void main(){
    float fire=lights[i].w*(mat==4.?.27:bounce)*reach/(.42+r2);
    c+=vec3(1.,.47,.12)*(.28+.48*c)*fire*(.87+.26*daub);
  }
- c+=vec3(.1,.135,.155)*veil*(.68+.55*noise(world.xz*.62+clock*.018));
+ float drift=veil*(.68+.55*noise(world.xz*.62+clock*.018));
+ c=mix(c,air,.18*drift);
  if(haze>0.){
    float farBank=smoothstep(5.8,13.,d);
    float low=1.-smoothstep(.64,4.1,world.y);
@@ -283,7 +301,17 @@ function upload(gl, data, layout, instanced = false) {
   };
 }
 
+export function packContacts(source, target) {
+  let size = 0;
+  for (let i = 0; i < source.length && size < target.length; i += 4) {
+    if (!(source[i + 3] > 0)) continue;
+    for (let j = 0; j < 4; j++) target[size++] = source[i + j];
+  }
+  return size / 4;
+}
+
 export function painter(gl, sharedDepth = false) {
+  const supports = new Float32Array(24);
   const skyPass = link(gl, screen, sky),
     lines = link(gl, penVertex, penFragment),
     solid = link(gl, model, paint);
@@ -299,6 +327,7 @@ export function painter(gl, sharedDepth = false) {
           "brushMap",
           "haze",
           "preview",
+          "figure",
           "lightCount",
           "lights[0]",
           "lightCenter",
@@ -345,6 +374,7 @@ export function painter(gl, sharedDepth = false) {
       palette = daylight,
       haze = 0,
       contacts,
+      footprint,
       scenery = false,
       time = 0,
       breath = 0,
@@ -364,7 +394,7 @@ export function painter(gl, sharedDepth = false) {
       gl.uniform1i(u.sharedDepth, +sharedDepth);
       gl.uniform1f(u.darkness, palette.sky);
       gl.uniform1f(u.warmth, palette.warmth);
-      gl.uniform3fv(u.sunlight, !realm || realm === 3 ? [1, 1, 1] : palette.shade);
+      gl.uniform3fv(u.sunlight, footprint || (realm && realm !== 3) ? palette.shade : [1, 1, 1]);
       gl.uniform3fv(u.air, palette.air, 0, 3);
       gl.uniform3fv(u.water, palette.water, 0, 3);
       gl.uniform1f(u.haze, haze);
@@ -399,14 +429,16 @@ export function painter(gl, sharedDepth = false) {
     }
     const u = use(solid);
     gl.uniform1i(u.preview, Number(!location));
+    gl.uniform1i(u.figure, Number(!!footprint));
     const lights = parts[0]?.lights;
     gl.uniform1i(u.lightCount, lights?.length ? Math.min(4, lights.length / 4) : 0);
     if (lights?.length) gl.uniform4fv(u["lights[0]"], lights.subarray(0, 16));
     gl.uniform1i(u.sunDepth,8);
     gl.uniform1i(u.castShadows,Number(castShadows));
     gl.uniform1f(u.lightCenter,offset);
-    gl.uniform1i(u.propCount,contacts ? contacts.length/4 : 0);
-    if (contacts?.length) gl.uniform4fv(u["contacts[0]"],contacts);
+    const count = contacts ? packContacts(contacts, supports) : 0;
+    gl.uniform1i(u.propCount, count);
+    if (count) gl.uniform4fv(u["contacts[0]"], supports, 0, count * 4);
     for (const direction of location && !realm ? [-1, 1] : [1]) {
       gl.uniform1f(u.mirror, direction);
       for (const { faces } of parts) {
@@ -419,6 +451,7 @@ export function painter(gl, sharedDepth = false) {
     brush?.finish(
       study ? paperContours : pencil ? 2 : finish === "paint" ? 0 : 1,
       weight,
+      footprint,
     );
     if (finish !== "paint") {
       const pen = use(lines);

@@ -30,14 +30,19 @@ void main() {
     low=min(low,hit);
     high=max(high,hit);
     float gleam = dot(hit,hit);
-    weight += 1.+blur*gleam;
-    focus += hit * (1.+blur*gleam);
+    float sameLayer = 1.-smoothstep(.18,.76,abs(center.a-tap.a));
+    float sampleWeight = (1.+blur*gleam)*mix(.26,1.,sameLayer);
+    weight += sampleWeight;
+    focus += hit * sampleWeight;
     bloom += light(texture(shore,uv + px * dir * (.9 + dist*dist*11.)).rgb);
   }
   vec3 color = focus / weight;
   float edge=smoothstep(.061,.29,dot(high-low,vec3(.3,.56,.14)));
   color = mix(center.rgb,color,mix(.47+.51*edge,1.,blur));
   color += bloom * vec3(1.,.91,.82) * .069 * (1.-.56*color);
-  if(actor) color = mix(color,center.rgb,mix(.1,.60,smoothstep(.75,.99,minAlpha)));
+  if(actor) {
+    float interior = smoothstep(.75,.99,minAlpha);
+    color = mix(color,center.rgb,.21+interior*(.39+.19*edge));
+  }
   frag = vec4(color,1.);
 }

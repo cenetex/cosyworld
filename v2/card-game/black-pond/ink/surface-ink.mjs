@@ -93,7 +93,6 @@ uniform bool perspective;
 uniform bool study;
 uniform bool pencil;
 uniform float glow;
-uniform bool harbor;
 in vec4 pigment;
 in vec3 stroke;
 out vec4 pixel;
@@ -110,8 +109,7 @@ void main(){
   float r=stroke.y;
   float d=abs(stroke.x);
   float tooth=sin(stroke.z*2.41+stroke.x*7.)*sin(stroke.z*.67+stroke.x*3.8);
-  float mark=clamp(r+.5-d,0.,1.)*min(1.,2.*r);
-  if(harbor)mark=min(2.*r,clamp(r+.5-d,0.,1.));
+  float mark=min(2.*r,clamp(r+.5-d,0.,1.));
   float alpha=mark*cover*(study?1.:pigment.a)*(1.-(pencil?.39:.105)*abs(tooth));
   vec3 color=pigment.rgb*mix(vec3(.59,.67,.84),vec3(1.),glow);
   if(study||pencil)color=mix(vec3(.16,.095,.21),vec3(.54,.33,.26),dot(pigment.rgb,vec3(.24,.62,.14)));

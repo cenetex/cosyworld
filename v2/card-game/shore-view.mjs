@@ -104,6 +104,8 @@ export function createShoreView({
   const getPalette = () => stageLight(stage).outside;
   const data = new Float32Array(136);
   const shadows = data.subarray(16, 56);
+  const water = data.subarray(56, 60);
+  const air = data.subarray(60, 64);
   const crowd = data.subarray(96, 132);
   let posed;
   let raised;
@@ -504,7 +506,11 @@ export function createShoreView({
     try {
       const palette = getPalette();
       const lights = gpu.lights ?? sceneLights(style, camera, time);
-      models?.step(now, { lights, shadows });
+      const atmosphere = path.link?.form === "mirror" && path.a.id === "pond" ? walk.source : style;
+      water.set(atmosphere.water ?? palette.water);
+      if (region.streamed && (!walk || walk.route?.a.region.streamed)) water[3] = -1;
+      air.set(atmosphere.air ?? palette.air);
+      models?.step(now, { lights, shadows, water, air });
       castLights(shadows, state, !state.company && stage.hasAttribute("data-combat"), crowd);
       data.set([
         w,
@@ -523,11 +529,7 @@ export function createShoreView({
         const depth = path.mark("vale", shot.leg, shot.u).z - path.link.z;
         data[15] = Math.max(-1, Math.min(1, depth / 6)) - 2;
       }
-      data.fill(0, 56, 96);
-      const atmosphere = path.link?.form === "mirror" && path.a.id === "pond" ? walk.source : style;
-      data.set(atmosphere.water ?? palette.water, 56);
-      if (region.streamed && (!walk || walk.route?.a.region.streamed)) data[59] = -1;
-      data.set(atmosphere.air ?? palette.air, 60);
+      data.fill(0, 64, 96);
       data.set(region.pack === "hub" ? [1, 1, 1] : palette.shade, 132);
       data[135] = Number(state.company && state.night);
       lights.forEach((l, i) => data.set(l, 64 + 4 * i));

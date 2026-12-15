@@ -15,6 +15,7 @@ precision highp sampler2D;
 uniform sampler2D paint,zmap,edges;
 uniform vec2 stepUV;
 uniform float width;
+uniform vec4 footprint;
 uniform int finish;
 in vec2 uv;
 out vec4 pixel;
@@ -68,6 +69,7 @@ void main(){
   vec4 base=texture(paint,uv);
   if(finish==0){pixel=base;return;}
   if(finish==3){pixel=vec4(vec3(.99,.94,.83)*base.a,base.a);return;}
+  if(finish==1 && base.a>.001 && base.a<.999){pixel=base;return;}
   vec4 e=texture(edges,uv);
   if(finish>=${paintedScene} && base.a<.6){
     vec3 wash=base.rgb;
@@ -87,14 +89,23 @@ void main(){
   float side=dot(tangent(e),vec2(.81,.58));
   vec2 across=stepUV*vec2(e.y-.5,.5-e.x)*2.*width*(1.+.29*side);
   vec2 flank=max(texture(edges,uv+across).zw,texture(edges,uv-across).zw);
-  strength=max(strength,flank*vec2(.28,.84));
+  strength=max(strength,flank*vec2(.28,.54));
   float alpha=max(base.a,strength.y);
-  if(alpha<.01){pixel=vec4(0.);return;}
+  if(alpha<.01){
+    pixel=vec4(0.);
+    if(footprint.z>0.){
+      vec2 q=(uv-footprint.xy)/footprint.zw;
+      float d=dot(q,q);
+      pixel=vec4(.036,.029,.076,1.)*(.37*exp(-3.7*d)+.19*exp(-1.04*d));
+    }
+    return;
+  }
   vec3 pigment=base.rgb/max(.001,base.a);
   float luma=dot(pigment,vec3(.28,.58,.14));
   float pressure=.46+.73*width;
   float detail=finish>=${paintedScene} ? .51+.23*luma : .78+.34*luma;
   float line=clamp(max(strength.y*min(pressure,1.),pressure*strength.x*detail),0.,1.);
+  if(finish==1 || finish>=${paintedScene})line*=mix(.92,.74,abs(side));
   vec3 dark=mix(vec3(.064,.044,.105),pigment*vec3(.44,.23,.38),.49);
   vec3 wash=mix(pigment,vec3(luma),-.044);
   float stepTone=(floor(luma*7.)+smoothstep(.22,.78,fract(luma*7.)))/7.;
@@ -154,11 +165,13 @@ function pipeline(gl, source) {
     gl.uniform1i(uniform(name), unit);
   const pixel = uniform("stepUV"),
     finish = uniform("finish"),
-    pressure = uniform("width");
-  const pass = (w, h, mode, weight = 1) => {
+    pressure = uniform("width"),
+    footprint = uniform("footprint");
+  const pass = (w, h, mode, weight = 1, support) => {
     gl.useProgram(p);
     gl.uniform2f(pixel, 1 / w, 1 / h);
     gl.uniform1i(finish, mode);
+    if (footprint) gl.uniform4f(footprint, ...(support ?? [0, 0, 0, 0]));
     gl.uniform1f(pressure, weight * Math.min(1.35, Math.max(0.75, h / 980)));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
@@ -240,14 +253,14 @@ export function tracer(gl) {
       gl.enable(gl.DEPTH_TEST);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     },
-    finish(mode, weight) {
+    finish(mode, weight, support) {
       gl.disable(gl.DEPTH_TEST);
       if (mode === 1 || mode === 2 || mode === paperContours) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, lines);
         field(w, h, mode);
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      brush(w, h, mode, weight);
+      brush(w, h, mode, weight, support);
       return gl.canvas;
     },
   };

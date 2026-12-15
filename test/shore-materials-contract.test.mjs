@@ -72,6 +72,13 @@ it("routes the full Theban range to the matching Hellas branches", () => {
   expect(new Set(groups.flat())).toEqual(new Set(thebanIds));
 });
 
+it("interpolates painted color but keeps the exact effect across each triangle", () => {
+  expect(terrain).toContain("outvec3dye;flatoutfloateffect;");
+  expect(terrain).toContain("dye=tint.rgb;effect=tint.w;");
+  expect(surface).toContain("invec3dye;flatinfloateffect;");
+  expect(surface).toContain("vec4pigment=vec4(dye,effect);intmat=int(effect);");
+});
+
 it("routes moving reeds and the ship through the shared fragment texture", () => {
   const { reeds, ship } = effects;
   expect(ids(terrain, /tint\.w==(\d+)\./gu)).toEqual([theban.reed.effect, reeds, ship]);
