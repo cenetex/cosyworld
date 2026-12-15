@@ -111,6 +111,16 @@ it("uses the existing valley terrain for a regular move beyond one trail segment
   expect(crossing(previous, destination, { verb: "move" }, true)).toBe(false);
 });
 
+it("retains every painted horizon panel when opening roads across the Theban coast", async () => {
+  const { at } = landscape(createLandingWorld(packDefinition("greek-drama"), 17));
+  const { site, style, view } = at("greek-road-thebes");
+  const { neighbors, roads } = view();
+  const sky = ({ batches }) => batches.find(batch => batch.material === "skyline").vertices;
+  const standalone = sky(await prepareRealm(site, style, null));
+  const connected = sky(await prepareRealm(site, style, null, undefined, neighbors, roads));
+  expect(connected).toEqual(standalone);
+});
+
 it("keeps a discovered ship at the same harbor anchor through the coast walk", () => {
   const { at, hidden } = landscape(createLandingWorld(packDefinition("greek-drama"), 17));
   const harbor = at("greek-harbor").view();

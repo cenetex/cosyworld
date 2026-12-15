@@ -4,6 +4,7 @@ import { homeWorld } from "./black-pond/ink/home-world.mjs";
 import { roomsWorld } from "./black-pond/ink/rooms-world.mjs";
 import { atticWater } from "./landscape/looking-glass.mjs";
 import { stairway } from "./landscape/stairway.mjs";
+import { effects, theban } from "./shore-materials.mjs";
 import { buildTerrain } from "./shore-terrain.mjs";
 import { geometry, objectModel } from "./black-pond/ink/pond-world.mjs";
 import { distanceHaze, sceneBuilder, skyFor } from "./black-pond/ink/pond-stage.mjs";
@@ -98,7 +99,6 @@ function ends(site, style, walk) {
 function translate(data, stride, cell) {
   const { offset, side, edge } = cell;
   const p = cell.preview ? null : location(cell.site);
-  const mask = cell.mask;
   const plaza = cell.plaza && (stride === 7 || stride === 11);
   const step = stride === 11 ? 3 : stride;
   // Terrain sends quads to the Wasm indexer. Ink uses triangles, strokes and lights.
@@ -106,6 +106,8 @@ function translate(data, stride, cell) {
   const points = stride === 11 ? 2 : size / step;
   let end = 0;
   for (let i = 0; i < data.length; i += size) {
+    const backdrop = stride === 9 && (data[i + 8] === effects.sky || data[i + 8] === theban.hills.effect);
+    const mask = !backdrop && cell.mask;
     let outside = !!side || cell.back != null,
       front = !!side && !!p && !cell.passage,
       high = false;
