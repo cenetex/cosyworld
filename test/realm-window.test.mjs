@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { expect, it } from "vitest";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
@@ -14,8 +16,8 @@ function landscape(world = createWorld({ seed: 31, packScopes: { "greek-drama": 
     const input = { id, world, painting: backdrop(id, world), traveler: "vale" };
     const site = realmSite(input);
     const style = site.region.describe(input, closed, closed);
-    const view = ({ walk, previous, target, limit } = {}) =>
-      realmWindow(input, site, walk, previous, target, closed, closed, limit);
+    const view = ({ walk, limit } = {}) =>
+      realmWindow(input, site, walk, closed, closed, limit);
     return { site, style, view };
   } };
 }
@@ -28,21 +30,22 @@ it.each([
   ["greek-delphi", "greek-oeta"],
   ["greek-cithaeron-shrine", "greek-road-cithaeron-eleusis"],
   ["greek-seven-gates", "greek-road-oeta-pass"],
-])("retains terrain through preview, walk and arrival from %s to %s", (start, end) => {
+])("retains incoming roads through walk and arrival from %s to %s", (start, end) => {
   const { at, hidden } = landscape();
   const source = at(start);
   const rest = source.view();
   expect(cells(rest)).toContain(end);
-  const preview = source.view({ target: end });
-  expect(cells(preview)).toEqual(cells(rest));
   const destination = at(end);
   const route = joinSites(source.site, destination.site);
   const walk = { route, source: source.style };
   const crossing = destination.view({ walk });
-  const arrival = destination.view({ previous: crossing });
-  expect(arrival.trip.route).toBe(route);
-  expect(cells(arrival)).toEqual(cells(crossing));
-  expect(cells(arrival)).not.toContain(start);
+  const arrival = destination.view();
+  expect(crossing.trip.route).toBe(route);
+  expect(arrival.trip).toBeNull();
+  const entry = arrival.roads.find(r => r.site.id === start);
+  expect(entry.route.paths[0].points).toEqual(route.paths[0].points);
+  expect(entry.offset).toEqual(route.shift);
+  expect(cells(arrival)).toContain(start);
   expect(cells(arrival)).not.toContain(end);
   expect(cells(arrival).length).toBeLessThanOrEqual(4);
   for (const neighbor of rest.neighbors) {
@@ -52,21 +55,38 @@ it.each([
     next.offset.forEach((v, i) => expect(v).toBeCloseTo(neighbor.offset[i] + route.shift[i]));
   }
   hidden.add(start);
-  expect(destination.view({ previous: arrival }).trip).toBeNull();
+  expect(destination.view().roads.some(r => r.site.id === start)).toBe(false);
   expect(cells(destination.view())).not.toContain(start);
 });
 
-it("uses visible exits, keeps the selected neighbor and honors the smaller device budget", () => {
+it("keeps all revealed roads on smaller devices while limiting detailed neighbors", async () => {
   const { at, hidden } = landscape();
-  const { view } = at("greek-delphi");
-  const options = cells(view());
+  const { view, site, style } = at("greek-delphi");
+  const full = view(), small = view({ limit: 2 });
+  const options = cells(full);
   expect(options.length).toBeGreaterThan(2);
-  const target = options.at(-1);
-  expect(cells(view({ target, limit: 2 }))).toEqual([options[0], target]);
-  hidden.add(target);
-  expect(cells(view({ target }))).not.toContain(target);
+  expect(cells(small)).toEqual(options.slice(0, 2));
+  expect(small.roads.map(r => r.site.id)).toEqual(options);
+  expect(belowWaterline(small)).toBe(belowWaterline(full));
+  async function ground({ neighbors, roads }) {
+    const { batches } = await prepareRealm(site, style, null, undefined, neighbors, roads);
+    const hash = createHash("sha256");
+    for (const { vertices } of batches) hash.update(vertices);
+    return hash.digest("hex");
+  }
+  expect(await ground(small)).toEqual(await ground(full));
+  hidden.add(options.at(-1));
+  expect(view().roads.map(r => r.site.id)).toEqual(options.slice(0, -1));
   expect(cells(at("forest-cottage").view())).toEqual(["forest-garden"]);
   expect(cells(at("greek-harbor").view())).toEqual([]);
+});
+
+it("shows a known one-way approach even after reloading at the destination", () => {
+  const { at, hidden } = landscape();
+  const { view } = at("greek-north-gate");
+  expect(cells(view())).toContain("greek-city-road-fork");
+  hidden.add("greek-city-road-fork");
+  expect(cells(view())).not.toContain("greek-city-road-fork");
 });
 
 it("keeps the sea clear of paths below the destination's local origin", () => {
@@ -103,4 +123,21 @@ it("keeps a discovered ship at the same harbor anchor through the coast walk", (
     expect(cells(at("greek-road-thebes").view())).not.toContain("greek-ship");
     hidden.delete(id);
   }
+});
+
+it("keeps the North Gate plaza identical across road, cliff and standing views", async () => {
+  const { at } = landscape();
+  async function plaza(from) {
+    const prior = from && at(from);
+    const { site, style, view } = at("greek-north-gate");
+    const walk = prior && { route: joinSites(prior.site, site), source: prior.style };
+    const { trip, neighbors, roads } = view({ walk });
+    const { rooms } = await prepareRealm(site, style, trip, undefined, neighbors, roads);
+    const { vertices, strokes } = rooms.find(room => room.current).part;
+    expect(vertices.length).toBeGreaterThan(0);
+    return createHash("sha256").update(vertices).update(strokes).digest("hex");
+  }
+  const resting = await plaza();
+  expect(await plaza("greek-city-road-fork")).toBe(resting);
+  expect(await plaza("greek-assembly")).toBe(resting);
 });

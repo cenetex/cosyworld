@@ -1,4 +1,5 @@
-import { buildAttica } from "./landscape/attica.mjs";
+import { realmPaths, routeSign, worldOrigin } from "./realm-routes.mjs";
+import { buildAttica, byCliff } from "./landscape/attica.mjs";
 import { homeWorld } from "./black-pond/ink/home-world.mjs";
 import { roomsWorld } from "./black-pond/ink/rooms-world.mjs";
 import { atticWater } from "./landscape/looking-glass.mjs";
@@ -41,7 +42,7 @@ function ends(site, style, walk) {
   }
   const from = { site: r.a, style: walk.source, offset: r.shift };
   const to = { site: r.b, style, offset: origin };
-  if (overland(r)) return [from, to];
+  if (overland(r) || r.kind === "cliff") return [from, to];
   if (r.kind === "door") {
     const yard = r.a.id === "behind-station" ? from : to;
     yard.back = -8.5 + yard.offset[2];
@@ -112,7 +113,10 @@ function translate(data, stride, cell) {
     }
     for (let k = 0; k < points; k++) {
       const j = i + k * step;
-      if (paving) {
+      if (cell.ledge) {
+        data[j] = Math.max(-5.15, Math.min(5.15, data[j]));
+        if (data[j + 1] <= .66) data[j + 2] = Math.max(-3.39, data[j + 2]);
+      } else if (paving) {
         data[j] = Math.max(-5.25, Math.min(5.25, data[j]));
         data[j + 2] = Math.max(-5.4, data[j + 2]);
         if (data[j + 1] < 0.5) data[j + 1] = -1.65;
@@ -143,7 +147,7 @@ function translate(data, stride, cell) {
         Z = Math.max(Z, data[j + 2]);
       }
     }
-    if (outside || (front && high) || (mask && mask(x, X, y, Y, z, Z))) continue;
+    if (outside || (front && high) || (mask && (!cell.ledge || Y > offset[1] + .66) && mask(x, X, y, Y, z, Z))) continue;
     if (i !== end) data.copyWithin(end, i, i + size);
     end += size;
   }
@@ -152,7 +156,6 @@ function translate(data, stride, cell) {
 const overland = route => route && (route.link?.form === "path" || (!route.link && route.kind === "path"));
 
 function bridge(kit, [a, b], { kind, link }) {
-  if (link?.form === "cliff") return buildAttica(kit, link, b.style.night);
   if (link) return stairway(kit, link, b.style.night);
   const { box, beam, cylinder } = kit;
   if (kind === "door") {
@@ -210,37 +213,42 @@ export function prepareNeighbor(site, style, sign, cache) {
   if (build) roomMesh(build, style, -sign, cache);
 }
 
-export async function prepareRealm(site, style, walk, cache = (_, __, build) => build(), neighbors = []) {
+const exits = new Map();
+for (const { from, to, kind } of realmPaths.values()) {
+  if (kind !== "path") continue;
+  if (!exits.has(from)) exits.set(from, routeSign(from, to));
+  if (!exits.has(to)) exits.set(to, routeSign(to, from));
+}
+
+export async function prepareRealm(site, style, walk, cache = (_, __, build) => build(), neighbors = [], roads = neighbors) {
   const cells = ends(site, style, walk);
   const route = walk?.route;
   const joins = [], cliffs = [];
   if (overland(route)) joins.push({ route, offset: origin });
-  for (const next of neighbors) {
-    if (cells.some(cell => cell.site.id === next.site.id)) continue;
+  else if (route?.kind === "cliff") cliffs.push({ link: route.link, offset: origin });
+  for (const next of roads) {
+    const mount = neighbors.includes(next) && !cells.some(cell => cell.site.id === next.site.id);
     const offset = next.offset.map((n, i) => n - next.route.shift[i]);
     if (next.route.link?.form === "cliff") {
-      const [cell] = ends(next.route.b, style, { route: next.route, source: next.style });
-      cell.offset = next.offset;
-      cell.edge += offset[0];
-      cells.push(cell);
       cliffs.push({ link: next.route.link, offset });
-    } else if (overland(next.route)) {
-      joins.push({ route: next.route, offset });
-      cells.push({ site: next.site, style: next.style, offset: next.offset });
-    }
+    } else if (overland(next.route)) joins.push({ route: next.route, offset });
+    else continue;
+    if (mount) cells.push({ site: next.site, style: next.style, offset: next.offset });
   }
-  const fixed = joins[0]?.route.origin?.map((n, i) => n - joins[0].offset[i]) ?? origin;
-  const country = joins.length && countryside(joins, fixed, style.seed);
+  const fixed = worldOrigin(site);
+  const approaches = cliffs.flatMap(({ link, offset }) =>
+    [link.ends[0], link.ends.at(-1)].map(p => p.map((n, i) => n + offset[i] + fixed[i])));
+  const country = (joins.length || cliffs.length) && countryside(joins, fixed, style.seed, approaches);
   if (country) for (const cell of cells) {
-    cell.mask = country.blocked;
-    cell.plaza = !cell.side && !cell.preview && cell.site.region.streamed && cell.site.id.startsWith("greek-");
+    cell.mask = country.clearance(cell.site);
+    cell.ledge = byCliff(cell.site.id);
+    cell.plaza = !cell.ledge && !cell.side && !cell.preview && cell.site.region.streamed && cell.site.id.startsWith("greek-");
     if (cell.site.id === "forest-cottage") {
       cell.side = 1;
       cell.edge = cell.offset[0] + 3.86;
       cell.offset = cell.offset.map((n, i) => i === 1 ? n + 0.028 : n);
     }
-    cell.exit = joins.find(j => j.route.a.id === cell.site.id)?.route.sign ??
-      -(joins.find(j => j.route.b.id === cell.site.id)?.route.sign ?? 0);
+    cell.exit = exits.get(cell.site.id) ?? 0;
   }
   const batches = [],
     rooms = [],
@@ -252,7 +260,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       const build = sceneBuilder(set.id);
       const mesh = roomMesh(build, set, cell.preview ? set.exitSide : cell.side || cell.exit, cache);
       if (set.id === "attic") batches.push(...buildTerrain(atticWater, cell));
-      const part = cell.mask || cell.side || cell.preview || cell.offset !== origin ? {
+      const part = cell.mask || cell.ledge || cell.plaza || cell.side || cell.preview || cell.offset !== origin ? {
         ...mesh,
         vertices: translate(mesh.vertices.slice(), 7, cell),
         strokes: translate(mesh.strokes.slice(), 11, cell),
@@ -277,18 +285,24 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
         lamps.push([x + cell.offset[0], y + cell.offset[1], z + cell.offset[2], p]);
     }
   }
-  if (route && !overland(route)) batches.push(...buildTerrain((kit) => bridge(kit, cells, route)));
+  if (route && !overland(route) && route.kind !== "cliff") batches.push(...buildTerrain((kit) => bridge(kit, cells, route)));
   for (const { link, offset } of cliffs) {
     for (const batch of buildTerrain(kit => buildAttica(kit, link, style.night))) {
-      const vertices = translate(batch.vertices, 9, { offset, preview: true, mask: country?.blocked });
+      const vertices = translate(batch.vertices, 9, { offset, preview: true });
       if (vertices.length) batches.push({ vertices, material: batch.material });
     }
   }
   if (country) {
     const size = 33000 * 54;
-    for (const { vertices, material } of buildTerrain(country.draw))
+    for (const { vertices, material } of buildTerrain(country.draw)) {
+      for (let i = 0; i < vertices.length; i += 9) {
+        vertices[i] -= fixed[0];
+        vertices[i + 1] -= fixed[1];
+        vertices[i + 2] -= fixed[2];
+      }
       for (let i = 0; i < vertices.length; i += size)
         batches.push({ material, vertices: vertices.subarray(i, i + size) });
+    }
   }
   if (!batches.length)
     batches.push(...buildTerrain(({ box }) => box("#292439", [0, 0.25, 0], [6.6, 0.48, 3.8])));

@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { places, crossings, transports } from "../v2/card-game/rules.mjs";
-import { canonicalPlace } from "../v2/card-game/pack-registry.mjs";
+import { canonicalPlace, packDefinitions } from "../v2/card-game/pack-registry.mjs";
 import { realmPlaces, realmPaths, passage, joinSites } from "../v2/card-game/realm-routes.mjs";
 
 import { offeredRoute, realmSite, crossing } from "../v2/card-game/realm-scenes.mjs";
@@ -8,7 +8,7 @@ import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { shoreFloor, sceneRig } from "../v2/card-game/shore-route.mjs";
 
 import { backdrop } from "../v2/card-game/scene.mjs";
-import { createWorld } from "../v2/card-game/world.mjs";
+import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
 
 const world = createWorld({ seed: 31, packScopes: { "greek-drama": "full" } });
 const input = (id) => ({ id, world, painting: backdrop(id, world) });
@@ -26,11 +26,32 @@ it("maps active locations, exits, crossings and berths without reviving retired 
     expect(passage(a, b)).toBe(passage(b, a));
   };
   for (const [id, place] of Object.entries(places)) for (const to of place.exits) check(id, to);
+  for (const pack of packDefinitions) for (const route of pack.routes ?? []) check(route.from, route.to);
   for (const gate of crossings) if (!gate.retired) check(gate.from, gate.to);
   for (const { place, docks } of Object.values(transports)) for (const to of docks) check(place, to);
   expect(passage("pond", "pond")).toBeNull();
   expect(passage("pond", "missing")).toBeNull();
   expect(passage("behind-station", "boardyai-parlour")).toBe("door");
+});
+
+it("keeps the Argolid paths on the map for outward and saved return journeys", () => {
+  for (const [from, to] of [
+    ["greek-argolid-road", "greek-argos-tomb"],
+    ["greek-argos-tomb", "greek-argos-palace"],
+    ["greek-argive-jury", "greek-mycenae-palace"],
+    ["greek-argive-jury", "greek-argive-farm"],
+  ]) {
+    let state = createWorld({ seed: 17, packScopes: { "greek-drama": "full" } });
+    state.actors.vale.place = from;
+    for (const target of [to, from]) {
+      const key = [state.actors.vale.place, target].sort().join("/");
+      expect(realmPaths.get(key)?.kind).toBe("path");
+      const move = legalActions(state).find(a => a.kind === "move" && a.target === target);
+      expect(move, key).toBeDefined();
+      state = decodeSave(encodeSave(play(state, move).state));
+      expect(state.actors.vale.place).toBe(target);
+    }
+  }
 });
 
 it("has a camera and reversible metre-scale joins for every mapped pair", () => {

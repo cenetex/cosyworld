@@ -1,4 +1,5 @@
-import { worldOrigin, worldTrails } from "../realm-routes.mjs";
+import { routeSite } from "../realm-scenes.mjs";
+import { joinSites, realmPaths, worldOrigin, worldTrails } from "../realm-routes.mjs";
 import { noise, samples } from "./relief.mjs";
 import { smoothStep } from "./surfaces.mjs";
 import { theban, bark, foliage, crossingWater } from "../shore-materials.mjs";
@@ -49,23 +50,25 @@ function roadside({ quad, rock }, [x, y, z], r, dry) {
   }
 }
 
-function junction(points) {
+function junction(roads) {
   const strip = new Map();
-  for (const point of points) {
+  for (const road of roads) for (const point of road.points) {
     const [x, , z] = point;
+    const sample = { point, road };
     for (let i = Math.floor(x - 2.5); i <= x + 2.5; i++)
       for (let j = Math.floor(z - 2.5); j <= z + 2.5; j++) {
         const k = key(i, j);
         if (!strip.has(k)) strip.set(k, []);
-        strip.get(k).push(point);
+        strip.get(k).push(sample);
       }
   }
-  return point => {
+  return (road, point) => {
     const [x, y, z] = point;
     const nearby = strip.get(key(Math.floor(x), Math.floor(z)));
     if (!nearby) return point;
     let h = y;
-    for (const [a, b, c] of nearby) {
+    for (const { point: [a, b, c], road: other } of nearby) {
+      if (other === road || y - b > 1) continue;
       const d = Math.hypot(x - a, z - c);
       h = Math.min(h, mix(b - 0.024, y, smoothStep((d - 1.25) / 1.25)));
     }
@@ -73,9 +76,9 @@ function junction(points) {
   };
 }
 
-function trail(kit, road, surface, grade) {
+function trail(kit, road, surface, seed, grade) {
   const { quad } = kit;
-  const { points, start, finish, seed } = road;
+  const { points, start, finish } = road;
   const roll = samples(seed, road.key)("stones");
   const greek = start === "greek" || finish === "greek";
   const stars = start === "stars" || finish === "stars";
@@ -88,10 +91,13 @@ function trail(kit, road, surface, grade) {
     const dx = b[0] - a[0], dz = b[2] - a[2];
     const length = Math.hypot(dx, dz) || 1;
     const extend = !i ? -0.23 : i === points.length - 1 ? 0.23 : 0;
-    const at = (d, h) => grade([
-      p[0] + (extend * dx - d * dz) / length, p[1] + h,
-      p[2] + (extend * dz + d * dx) / length,
-    ]);
+    const at = (d, h) => {
+      const vertex = [
+        p[0] + (extend * dx - d * dz) / length, p[1] + h,
+        p[2] + (extend * dz + d * dx) / length,
+      ];
+      return Math.abs(d) < .4 ? vertex : grade(road, vertex);
+    };
     const bank = d => {
       const corner = at(d, -1.14);
       corner[1] = Math.min(corner[1], surface(corner) - 0.5);
@@ -102,7 +108,7 @@ function trail(kit, road, surface, grade) {
       const chance = roll(i, 21 * side);
       const d = 1.67 + 0.43 * chance;
       const root = at(side * d, -0.089 - 0.08 * chance);
-      if (grade([root[0], root[1] + 0.56, root[2]])[1] >= root[1] + 0.56)
+      if (grade(road, [root[0], root[1] + 0.56, root[2]])[1] >= root[1] + 0.56)
         roadside(kit, root, roll(i, 22 * side), greek);
     }
     const band = [
@@ -172,16 +178,69 @@ function inlet(x, z) {
 
 const step = 2.5;
 const reach = 14;
+function* corridors() {
+  yield* worldTrails();
+  for (const { from, to, kind } of realmPaths.values()) {
+    if (kind !== "cliff") continue;
+    const route = joinSites(routeSite(from), routeSite(to));
+    yield { from, to, kind, sign: 1, points: route.paths[0].points.map(p => add(p, route.origin)) };
+  }
+}
+
+const districtKey = site => site.region.streamed ? site.id : site.region.id;
 let atlas;
 function survey() {
-  const fields = new Map();
-  for (const { from, to, points } of worldTrails()) {
+  const fields = new Map(), roads = new Map(), clear = new Map(), cliffs = new Map();
+  const districts = new Map();
+  function merge(mask, k, low, high) {
+    const cell = mask.get(k);
+    if (cell) {
+      cell.low = Math.min(cell.low, low);
+      cell.high = Math.max(cell.high, high);
+    } else mask.set(k, { low, high });
+  }
+  function reserve(mask, x, y, z, radius, head) {
+    for (let a = Math.floor(x - radius); a <= x + radius; a++) {
+      for (let b = Math.floor(z - radius); b <= z + radius; b++) {
+        merge(mask, key(a, b), y + .11, y + head);
+      }
+    }
+  }
+  for (const { from, to, kind, points, sign } of corridors()) {
+    const mask = kind === "cliff" ? cliffs : new Map();
+    const road = { key: from + "/" + to, start: district(from), finish: district(to),
+      points: sign > 0 ? points : [...points].reverse() };
+    if (kind !== "cliff") roads.set(road.key, road);
+    for (const [x, y, z] of points) reserve(mask, x, y, z, .76, 3.7);
+    for (const [a, b] of [[from, to], [to, from]]) {
+      const route = joinSites(routeSite(a), routeSite(b)), offset = route.origin;
+      const count = Math.ceil(route.mark("vale", 0, 0).length * 1.6);
+      for (let i = 0; i <= count; i++) {
+        const u = i / count, p = route.mark("vale", 0, u);
+        const eye = route.camera({ leg: 0, u }, 390, 844, 0.74);
+        for (let j = 0; j <= 16; j++) {
+          const t = j / 16;
+          reserve(mask, mix(p.x, eye[0], t) + offset[0], p.y + offset[1],
+            mix(p.z, eye[2], t) + offset[2], 0.83, eye[1] - p.y + 2.1);
+        }
+      }
+    }
+    if (kind !== "cliff") {
+      const targets = [clear];
+      for (const id of [from, to]) {
+        const k = districtKey(routeSite(id));
+        if (!districts.has(k)) districts.set(k, new Map());
+        targets.push(districts.get(k));
+      }
+      for (const [k, cell] of mask)
+        for (const target of targets) merge(target, k, cell.low, cell.high);
+    }
     let last;
     for (let i = 0; i < points.length; i++) {
       const [x, y, z] = points[i];
       if (last && i + 1 < points.length && Math.hypot(x - last[0], z - last[2]) < 1.28) continue;
       last = points[i];
-      const region = district(i * 2 < points.length ? from : to);
+      const region = district((i * 2 < points.length) === (sign > 0) ? from : to);
       const u = Math.round(x / step), v = Math.round(z / step);
       for (let a = u - reach; a <= u + reach; a++) {
         const d = (a * step - x) ** 2;
@@ -203,77 +262,55 @@ function survey() {
       }
     }
   }
-  return fields;
+  return { fields, roads, clear, cliffs, districts, grade: junction(roads.values()) };
 }
 
-export function countryside(joins, origin, seed) {
+export function countryside(joins, origin, seed, approaches = []) {
   atlas ??= survey();
-  const roads = [], clear = new Map();
+  const { grade, clear } = atlas;
   const fields = new Map(), roll = samples(seed, "country")("uplands");
   function sample([x, , z]) {
-    const i = Math.round((x + origin[0]) / step), j = Math.round((z + origin[2]) / step);
+    const i = Math.round(x / step), j = Math.round(z / step);
     for (let a = i - reach; a <= i + reach; a++)
       for (let b = j - reach; b <= j + reach; b++) {
         const k = key(a, b);
         if (fields.has(k)) continue;
-        const cell = atlas.get(k);
-        if (cell) fields.set(k, { ...cell, a, b, u: a * step - origin[0], v: b * step - origin[2] });
+        const cell = atlas.fields.get(k);
+        if (cell) fields.set(k, { ...cell, a, b, u: a * step, v: b * step });
       }
   }
-  function reserve(x, y, z, radius, head) {
-    for (let a = Math.floor(x - radius); a <= x + radius; a++) {
-      for (let b = Math.floor(z - radius); b <= z + radius; b++) {
-        const k = key(a, b), cell = clear.get(k);
-        if (cell) {
-          cell.low = Math.min(cell.low, y + 0.11);
-          cell.high = Math.max(cell.high, y + head);
-        } else clear.set(k, { low: y + 0.11, high: y + head });
-      }
-    }
-  }
-  for (const { route, offset } of joins) {
-    const reverse = route.a.id > route.b.id;
-    const nodes = route.paths[0].points.map(p => add(p, offset));
-    if (reverse) nodes.reverse();
-    const start = district(reverse ? route.b.id : route.a.id);
-    const finish = district(reverse ? route.a.id : route.b.id);
-    const points = [nodes[0]];
-    for (let i = 1; i < nodes.length; i++) {
-      const a = nodes[i - 1], b = nodes[i];
-      const count = Math.max(1, Math.ceil(Math.hypot(a[0] - b[0], a[2] - b[2]) / 0.92));
-      for (let t = 1; t <= count; t++)
-        points.push(a.map((n, k) => mix(n, b[k], t / count)));
-    }
-    const road = { start, finish, points, seed, key: [route.a.id, route.b.id].sort().join("/") };
-    roads.push(road);
+  for (const point of approaches) sample(point);
+  const roads = joins.map(({ route }) => {
+    const [from, to] = [route.a.id, route.b.id].sort();
+    const key = from + "/" + to;
+    const fixed = atlas.roads.get(key);
+    if (fixed) return fixed;
+    const points = route.paths[0].points.map(p => add(p, route.origin));
+    if (route.a.id !== from) points.reverse();
+    return { key, points, start: district(from), finish: district(to) };
+  }).sort((a, b) => a.key.localeCompare(b.key));
+  for (const road of roads) {
     let last;
-    for (const [i, p] of points.entries()) {
-      const [x, y, z] = p;
-      if (!last || Math.hypot(x - last[0], z - last[2]) >= 1 || i === points.length - 1) {
+    for (const p of road.points) {
+      if (!last || Math.hypot(p[0] - last[0], p[2] - last[2]) >= 1 || p === road.points.at(-1)) {
         sample(p);
         last = p;
-      }
-      reserve(x, y, z, 0.76, 3.7);
-    }
-    const count = Math.ceil(route.mark("vale", 0, 0).length * 1.6);
-    for (let i = 0; i <= count; i++) {
-      const u = i / count, p = route.mark("vale", 0, u);
-      const eye = route.camera({ leg: 0, u }, 390, 844, 0.74);
-      for (let j = 0; j <= 16; j++) {
-        const t = j / 16;
-        reserve(mix(p.x, eye[0], t) + offset[0], p.y + offset[1],
-          mix(p.z, eye[2], t) + offset[2], 0.83, eye[1] - p.y + 2.1);
       }
     }
   }
 
-  function blocked(left, right, low, high, back, front) {
+  function reserved(left, right, low, high, back, front, mask = clear) {
     for (let i = Math.floor(left); i <= right; i++)
       for (let j = Math.floor(back); j <= front; j++) {
-        const cell = clear.get(key(i, j));
+        const k = key(i, j), cell = mask.get(k);
+        if (mask === clear && atlas.cliffs.has(k)) return true;
         if (cell && high > cell.low && low < cell.high) return true;
       }
     return false;
+  }
+  function blocked(left, right, low, high, back, front, mask) {
+    const [x, y, z] = origin;
+    return reserved(left + x, right + x, low + y, high + y, back + z, front + z, mask);
   }
   function draw(kit) {
     for (const cell of fields.values()) {
@@ -285,7 +322,7 @@ export function countryside(joins, origin, seed) {
       const land = Math.min(cell.limit, y + blend * (2.6 + 9 * hill * hill + 2.6 * grain)) - .42;
       const shore = inlet(a * step, b * step);
       const shelf = mix(-1.14, .46, smoothStep((shore - .59) / .46));
-      const h = mix(Math.min(land, shelf), land, smoothStep((shore - 1) / .42)) - origin[1];
+      const h = mix(Math.min(land, shelf), land, smoothStep((shore - 1) / .42));
       cell.point = [u, h, v];
       const [dark, light, far] = colors[region];
       cell.color = dark.map((n, i) =>
@@ -294,27 +331,26 @@ export function countryside(joins, origin, seed) {
       if (shore < 1.18) {
         const sand = [.78, .64, .42], beach = smoothStep((1.18 - shore) / .25);
         cell.color = cell.color.map((n, i) => mix(n, sand[i], beach));
-        cell.wet = h + origin[1] < seaLevel;
+        cell.wet = h < seaLevel;
         continue;
       }
       if (region === "greek" && d > 4.4 && d < 15 && roll(a + 52, b) > 0.91 &&
-          !blocked(u - 2, u + 2, h - 0.4, h + 7, v - 2, v + 2)) {
+          !reserved(u - 2, u + 2, h - 0.4, h + 7, v - 2, v + 2)) {
         cypress(kit, u, h, v, 4.1 + 2.1 * grain);
         if (grain > 0.32) cypress(kit, u + 1.06, h - 0.19, v - 0.54, 2.8 + grain);
         cell.tone *= 0.64;
-      } else if (d > 9 && d < 26 && roll(a + 26, b) > 0.91 && !blocked(u - 1, u + 1, h, h + 5, v - 1, v + 1))
+      } else if (d > 9 && d < 26 && roll(a + 26, b) > 0.91 && !reserved(u - 1, u + 1, h, h + 5, v - 1, v + 1))
         grove(kit, u, h, v, region, 1.93 + 3.8 * grain, roll(b, a));
     }
-    const surface = ([x, y, z]) => fields.get(key(Math.round((x + origin[0]) / step),
-      Math.round((z + origin[2]) / step)))?.point[1] ?? y;
-    const grade = roads.length > 1 && junction(roads[0].points);
-    for (const road of roads) trail(kit, road, surface, road === roads[0] ? point => point : grade);
+    const surface = ([x, y, z]) => fields.get(key(Math.round(x / step),
+      Math.round(z / step)))?.point[1] ?? y;
+    for (const road of roads) trail(kit, road, surface, seed, grade);
     for (const [k, p] of fields) {
       const q = fields.get(k + 1), r = fields.get(k + 65537), s = fields.get(k + 65536);
       if (!q || !r || !s) continue;
       const corners = [p, q, r, s];
-      if (corners.some(c => c.wet)) {
-        const water = corners.map(c => [c.u, seaLevel - origin[1], c.v]);
+      if (corners.some(c => c.wet) && corners.every(c => c.limit > seaLevel + .08)) {
+        const water = corners.map(c => [c.u, seaLevel, c.v]);
         const uv = corners.map(c => [.7 * Math.sin(c.a * step / 10), c.b * step / 16]);
         kit.quad(crossingWater, water, uv);
       }
@@ -322,5 +358,9 @@ export function countryside(joins, origin, seed) {
         undefined, corners.map(c => c.color));
     }
   }
-  return { blocked, draw };
+  function clearance(site) {
+    const mask = atlas.districts.get(districtKey(site));
+    return mask && ((l, r, y, h, b, f) => blocked(l, r, y, h, b, f, mask));
+  }
+  return { blocked, clearance, draw };
 }
