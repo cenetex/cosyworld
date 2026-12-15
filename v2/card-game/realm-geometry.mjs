@@ -222,6 +222,11 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   const country = joins.length && countryside(joins, fixed, style.seed);
   if (country) for (const cell of cells) {
     cell.mask = country.blocked;
+    if (cell.site.id === "forest-cottage") {
+      cell.side = 1;
+      cell.edge = cell.offset[0] + 3.86;
+      cell.offset = cell.offset.map((n, i) => i === 1 ? n + 0.028 : n);
+    }
     cell.exit = joins.find(j => j.route.a.id === cell.site.id)?.route.sign ??
       -(joins.find(j => j.route.b.id === cell.site.id)?.route.sign ?? 0);
   }
@@ -267,7 +272,14 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   }
   if (country) {
     const size = 33000 * 54;
-    for (const { vertices, material } of buildTerrain(country.draw))
+    const terrain = buildTerrain(kit => {
+      country.draw(kit);
+      for (const { site, offset: [x, y, z] } of cells) {
+        if (site.region.streamed && site.id.startsWith("greek-"))
+          kit.box("#987456", [x, y - 1.58, z], [10.24, 3.98, 6.6]);
+      }
+    });
+    for (const { vertices, material } of terrain)
       for (let i = 0; i < vertices.length; i += size)
         batches.push({ material, vertices: vertices.subarray(i, i + size) });
   }

@@ -7,7 +7,7 @@ const add = (a, b) => a.map((n, i) => n + b[i]);
 const mix = (a, b, t) => a + (b - a) * t;
 const key = (x, z) => x + z * 65536;
 const colors = {
-  greek: [[0.61, 0.63, 0.32], [0.91, 0.71, 0.44], [0.54, 0.48, 0.49]],
+  greek: [[0.32, 0.46, 0.23], [0.79, 0.66, 0.32], [0.54, 0.48, 0.49]],
   garden: [[0.29, 0.54, 0.38], [0.67, 0.74, 0.34], [0.28, 0.45, 0.46]],
   alpine: [[0.58, 0.69, 0.63], [0.82, 0.89, 0.94], [0.39, 0.49, 0.66]],
   stars: [[0.25, 0.21, 0.43], [0.56, 0.38, 0.61], [0.34, 0.31, 0.59]],
@@ -19,14 +19,45 @@ function district(id) {
   return "garden";
 }
 
-function trail({ quad }, road, surface) {
+function roadside({ quad, rock }, [x, y, z], r, dry) {
+  if (r < 0.2) {
+    const size = 0.14 + r * 1.32;
+    rock(dry ? theban.crag : "#717862", [x, y - 0.012, z], [size, size * 0.72, size * 0.9], undefined, 1, x);
+    return;
+  }
+  const grass = dry ? ["#687435", "#a6a33e", "#d3b54c"] : ["#395e48", "#669449", "#9fac55"];
+  const h = 0.13 + r * 0.23;
+  for (let i = 0; i < 6; i++) {
+    const angle = i * 2.4 + r * 5;
+    const width = 0.048, dx = Math.cos(angle), dz = Math.sin(angle);
+    const tip = [x + h * dx, y + h * (0.82 + 0.31 * dz), z + h * dz];
+    quad(grass[i % 3], [
+      [x, y - 0.056, z],
+      [x + 0.07 * dx - dz * width, y + h * 0.52, z + 0.07 * dz + dx * width],
+      tip, [x + 0.09 * dx + dz * width, y + h * 0.44, z + 0.09 * dz - dx * width],
+    ], undefined, [0.48, 0.89, 1.4, 0.78]);
+  }
+  if (r < 0.68) return;
+  const petals = r > 0.91 ? "#fff4bc" : dry ? "#ec633e" : "#d1a0f1";
+  const top = y + h * 1.31;
+  quad("#526636", [[x, y - 0.04, z], [x + 0.02, y - 0.04, z], [x + 0.05, top, z], [x + 0.03, top, z]]);
+  const petal = (a, s) => [x + 0.04 + s * Math.cos(a), top + s * Math.sin(a), z + s * Math.cos(a + r)];
+  for (let i = 0; i < 5; i++) {
+    const a = i * 1.257 + x;
+    quad(petals, [petal(a, 0), petal(a - 0.54, 0.058), petal(a, 0.081), petal(a + 0.54, 0.058)],
+      undefined, [0.67, 0.98, 1.32, 0.93]);
+  }
+}
+
+function trail(kit, road, surface) {
+  const { quad } = kit;
   const { points, start, finish, seed } = road;
-  const roll = samples(seed, start + "/" + finish)("stones");
+  const roll = samples(seed, road.key)("stones");
   const greek = start === "greek" || finish === "greek";
   const stars = start === "stars" || finish === "stars";
   const gravel = greek ? theban.paving : stars ? "#9786bb" : theban.trail;
   const soil = greek ? "#af824e" : stars ? "#5e507a" : "#857158";
-  const verge = greek ? "#aaa458" : stars ? "#5e587b" : "#78994e";
+  const verge = greek ? "#7b8a41" : stars ? "#5e587b" : "#78994e";
   let last;
   for (const [i, p] of points.entries()) {
     const a = points[i - 1] ?? p, b = points[i + 1] ?? p;
@@ -42,6 +73,12 @@ function trail({ quad }, road, surface) {
       corner[1] = Math.min(corner[1], surface(corner) - 0.5);
       return corner;
     };
+    if (!stars && i > 1 && i < points.length - 2) for (const side of [-1, 1]) {
+      if (roll(i, side * 19) > 0.52 + 0.25 * Math.sin(i * 0.51)) continue;
+      const chance = roll(i, 21 * side);
+      const d = 1.67 + 0.43 * chance;
+      roadside(kit, at(side * d, -0.089 - 0.08 * chance), roll(i, 22 * side), greek);
+    }
     const band = [
       bank(-3.3), at(-2.18, -0.18), at(-1.38 - 0.25 * roll(i), -0.058),
       at(-1.1 - 0.09 * roll(i, 1), -0.012), at(-0.33, -0.007), at(0.37, -0.007),
@@ -55,6 +92,22 @@ function trail({ quad }, road, surface) {
       quad(tint, [last[k], last[k + 1], band[k + 1], band[k]], undefined, light);
     }
     last = band;
+  }
+}
+
+function cypress({ cylinder, quad }, x, y, z, h) {
+  cylinder(bark, [x, y - 0.64, z], h * 0.35 + 0.64, 0.12, 0.076, undefined, 1, 6);
+  const crown = (k, tier) => {
+    const a = (k % 7) * Math.PI * 2 / 7 + x + 0.21 * tier;
+    const r = [0.059, 0.112, 0.078, 0.044, 0][tier] * h * (1 + 0.19 * Math.sin(a * 5 + tier));
+    const v = [0.12, 0.3, 0.57, 0.79, 1][tier];
+    return [x + r * Math.cos(a) + v * v * 0.17, y + h * v + r * 0.18 * Math.sin(a), z + r * Math.sin(a)];
+  };
+  for (let k = 0; k < 7; k++) for (let i = 0; i < 4; i++) {
+    const sun = 0.72 + 0.17 * Math.cos(k * 0.9 + x) + i * 0.09;
+    quad(foliage(i < 2 ? "#265241" : "#43632c"),
+      [crown(k, i), crown(k + 1, i), crown(k + 1, i + 1), crown(k, i + 1)],
+      undefined, [sun * 0.65, sun, sun * 1.21, sun]);
   }
 }
 
@@ -147,7 +200,7 @@ export function countryside(joins, origin, seed) {
       for (let t = 1; t <= count; t++)
         points.push(a.map((n, k) => mix(n, b[k], t / count)));
     }
-    const road = { start, finish, points, seed };
+    const road = { start, finish, points, seed, key: [route.a.id, route.b.id].sort().join("/") };
     roads.push(road);
     let last;
     for (const [i, p] of points.entries()) {
@@ -191,7 +244,12 @@ export function countryside(joins, origin, seed) {
       cell.color = dark.map((n, i) =>
         mix(mix(n, light[i], hill * 0.63 + grain * 0.37), far[i], blend));
       cell.tone = 0.72 + 0.39 * grain + 0.11 * hill;
-      if (d > 9 && d < 26 && roll(a + 26, b) > 0.91 && !blocked(u - 1, u + 1, h, h + 5, v - 1, v + 1))
+      if (region === "greek" && d > 4.4 && d < 15 && roll(a + 52, b) > 0.91 &&
+          !blocked(u - 2, u + 2, h - 0.4, h + 7, v - 2, v + 2)) {
+        cypress(kit, u, h, v, 4.1 + 2.1 * grain);
+        if (grain > 0.32) cypress(kit, u + 1.06, h - 0.19, v - 0.54, 2.8 + grain);
+        cell.tone *= 0.64;
+      } else if (d > 9 && d < 26 && roll(a + 26, b) > 0.91 && !blocked(u - 1, u + 1, h, h + 5, v - 1, v + 1))
         grove(kit, u, h, v, region, 1.93 + 3.8 * grain, roll(b, a));
     }
     const surface = ([x, y, z]) => fields.get(key(Math.round((x + origin[0]) / step),
