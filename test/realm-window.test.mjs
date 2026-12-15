@@ -1,11 +1,12 @@
 import { expect, it } from "vitest";
+import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
+import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { createWorld } from "../v2/card-game/world.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
 import { joinSites } from "../v2/card-game/realm-routes.mjs";
 import { belowWaterline, crossing, realmSite, realmWindow } from "../v2/card-game/realm-scenes.mjs";
 
-function landscape() {
-  const world = createWorld({ seed: 31, packScopes: { "greek-drama": "full" } });
+function landscape(world = createWorld({ seed: 31, packScopes: { "greek-drama": "full" } })) {
   const hidden = new Set();
   const closed = id => hidden.has(id);
   return { hidden, at(id) {
@@ -88,4 +89,18 @@ it("uses the existing valley terrain for a regular move beyond one trail segment
   expect(walk.trail.id).toBe(site.region.id);
   expect(walk.route).toBeUndefined();
   expect(crossing(previous, destination, { verb: "move" }, true)).toBe(false);
+});
+
+it("keeps a discovered ship at the same harbor anchor through the coast walk", () => {
+  const { at, hidden } = landscape(createLandingWorld(packDefinition("greek-drama"), 17));
+  const harbor = at("greek-harbor").view();
+  expect(cells(harbor)).toContain("greek-ship");
+  const berth = plan => plan.neighbors.map(({ style, offset, route }) => [style, offset, route.b.id]);
+  for (const id of ["greek-road-thebes", "greek-courtyard"])
+    expect(berth(at(id).view())).toEqual(berth(harbor));
+  for (const id of ["greek-ship", "greek-harbor"]) {
+    hidden.add(id);
+    expect(cells(at("greek-road-thebes").view())).not.toContain("greek-ship");
+    hidden.delete(id);
+  }
 });

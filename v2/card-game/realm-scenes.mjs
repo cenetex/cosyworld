@@ -125,6 +125,10 @@ export function realmWindow(input, site, walk, previous, target, covered, closed
   }
   const anchors = [[site, roads, [0, 0, 0]]];
   if (trip) anchors.push([trip.route.a, known(trip.route.a), trip.route.shift]);
+  const harbor = scenes.get("greek-harbor");
+  const coast = anchors.find(([base]) => base.region === harbor.region);
+  if (coast && coast[0] !== harbor && !closed(harbor.id))
+    anchors.push([harbor, known(harbor), coast[2]]);
   const mounted = new Set(anchors.map(([base]) => cellKey(base)));
   const candidates = [];
   for (const [base, ways, shift] of anchors) {
@@ -156,5 +160,5 @@ export function belowWaterline({ trip, neighbors }) {
     route.paths[0].points.some(p => p[1] + height < .1);
   const path = trip?.route;
   return !!(path && low(path, 0)) || neighbors.some(({ route }) =>
-    low(route, route.b === path?.a ? path.shift[1] : 0));
+    low(route, path && cellKey(route.b) === cellKey(path.a) ? path.shift[1] : 0));
 }
