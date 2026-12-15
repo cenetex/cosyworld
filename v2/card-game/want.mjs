@@ -58,6 +58,7 @@ import {
   questTierOf,
 } from "./world/ecosystem.mjs";
 import { recalled, validRecall } from "./quest-recall.mjs";
+import { isContestedTarget } from "./world/mythic-oaths.mjs";
 
 export const WANT_KINDS = ["item", "place", "person", "connect"];
 // A want may name a verb beyond the kind's own (hold, be at, talk). State
@@ -485,7 +486,7 @@ export function wantCandidates(
       owner !== actor &&
       person &&
       afield(s.actors[owner].place) &&
-      !sought.has(id) &&
+      (!sought.has(id) || isContestedTarget(s, id)) &&
       entityActive(s, id) &&
       entityActive(s, owner) &&
       !shieldRecord(id) &&
