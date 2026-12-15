@@ -1,5 +1,5 @@
 import { playable } from "./shore-route.mjs";
-import { greekCast } from "./greek-models.mjs";
+import { greekCast, greekVariants } from "./greek-models.mjs";
 import { modelFamily } from "./stage-cast.mjs";
 import { voidSeed } from "./void-models.mjs";
 import { storyPortrait } from "./greek-stage.mjs";
@@ -29,9 +29,9 @@ export function castPortraits(models, hidden, place) {
   subjects = [];
   if (!hidden) for (const { actor, figure, state } of models) {
     const { id, role = id, rest } = actor;
-    if (state.drawn || state.shade || state.combat || actor.anchored || rest === "Repose" ||
+    if (state.drawn || state.combat || actor.anchored || rest === "Repose" ||
         actor.presence !== "present" || actor.movement?.kind === "leave" || storyPortrait(actor)) continue;
-    if (!playable(role) && !Object.hasOwn(greekCast, role) && !modelFamily(role) && voidSeed(role) == null) continue;
+    if (!playable(role) && !Object.hasOwn(greekCast, role) && !Object.hasOwn(greekVariants, role) && !modelFamily(role) && voidSeed(role) == null) continue;
     const asleep = rest === "Sleep";
     const key = role + (asleep ? "/rest" : "") + (place === "greek-harbor" ? "/quay" : "");
     subjects.push({ figure, key, id, role, asleep, place });

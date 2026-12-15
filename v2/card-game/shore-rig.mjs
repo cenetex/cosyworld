@@ -184,6 +184,8 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const grip = nodes.findIndex(node => node.name === (handle?.socket ?? "LampGrip"));
   const [left, right] = ["L", "R"].map(side =>
     ["UpperArm", "Forearm", "Hand"].map(name => nodes.findIndex(node => node.name === name+"."+side)));
+  const named = Object.fromEntries(["Head", "Chest", "Forearm.L", "Forearm.R", "Hand.L", "Hand.R"]
+    .map(name => [name, nodes.findIndex(node => node.name === name)]));
   const legs = ["L", "R"].map(side =>
     ["Thigh", "Shin", "Foot"].map(name => nodes.findIndex(node => node.name === name+"."+side)));
   const scale = height ? height / accessors[meshes[0].primitives[0].attributes.POSITION].max[1] : 1;
@@ -521,5 +523,12 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     for (const vao of anchorArrays) gl.deleteVertexArray(vao);
     gl.deleteTexture(texture);
   }
-  return { skin, clips, pose, draw, soles, dispose, stride: gait?.stride };
+  function bone(name) {
+    if (!(named[name] >= 0)) return null;
+    const m = Float32Array.from(world[named[name]]);
+    m[13] -= rig.ground;
+    return m;
+  }
+  const rig = { skin, clips, pose, draw, soles, dispose, bone, ground: 0, stride: gait?.stride };
+  return rig;
 }

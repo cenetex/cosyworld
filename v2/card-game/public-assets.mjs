@@ -671,6 +671,7 @@ const files = [
   "shore-combat.mjs",
   "shore-rig.mjs", "shore-rest.mjs", "black-pond/sculpt-locks.mjs",
   "shore-actor-render.mjs",
+  "shore-accessories.mjs",
   "depth-parallax.mjs",
   "depth-parallax-view.mjs",
   "weather.css",

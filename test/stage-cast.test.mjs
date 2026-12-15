@@ -50,14 +50,15 @@ it("preserves story art, custom portraits and obscured stages", () => {
   const actor = sleeping(world, "fate-death");
   const base = { locationId: "greek-fates-terrace" };
   expect(stageModelAllowed(actor, null, base)).toBe(true);
-  for (const key of ["obscured", "reviewing", "drawn", "shade", "combat", "held"])
+  for (const key of ["obscured", "reviewing", "drawn", "combat", "held"])
     expect(stageModelAllowed(actor, null, { ...base, [key]: true }), key).toBe(false);
   for (const id of ["greek-guard", "fate-blind", "vale", "solar-chamuel"]) {
     const sketch = { id, pose: "sleep", cutout: "./artwork.png" };
     expect(storyPortrait(stageRole(sketch, world, world.actors[id].place)), id).toBe(true);
   }
   world.actors["greek-colonus-keeper"].curses = { blind: { by: "greek-tiresias", turn: 0 } };
-  expect(storyPortrait(sleeping(world, "greek-colonus-keeper"))).toBe(true);
+  const blind = sleeping(world, "greek-colonus-keeper");
+  expect([blind.role, blind.rest, storyPortrait(blind)]).toEqual(["greek-colonus-keeper-exile", "Sleep", false]);
 });
 it("selects each Solar role on both sides of the temple threshold", () => {
   const world = baseWorld();

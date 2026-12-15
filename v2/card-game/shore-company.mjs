@@ -50,9 +50,8 @@ export function companyCast(
   const cast = actors.map((actor) => {
     const was =
       old.get(actor.figure) ??
-      (actor.id === "greek-tiresias"
-        ? previous?.actors.find((a) => a.id === "greek-ismene")
-        : undefined);
+      previous?.actors.find((a) => a.id ===
+        Object.entries(world?.became ?? {}).find(([, to]) => to === actor.id)?.[0]);
     if (was) old.delete(was.figure);
     const slot = actor.id === traveler ? 0 : same && was?.slot ? was.slot : undefined;
     if (slot != null) occupied.add(slot);

@@ -6,11 +6,19 @@ import { stageModelAllowed } from "./greek-stage-policy.mjs";
 
 const originals = new Map(travellers.avatars.map((a) => [a.id, a.image]));
 originals.set("moth", "assets/moth.png");
+const forms = [
+  ["greek-colonus-keeper", "-exile", /oedipus-(blind|exile)/],
+  ["greek-antigone", "-epic", /greek-story-|antigone-epic|-epic[.-]/],
+  ["greek-ajax", "-mad", /ajax-mad/],
+  ["greek-tiresias", "-exile", /tiresias-exile/],
+];
+const moods = [".webp", "-sleep.webp", "-happy.webp", "-sad.webp"];
 export function stageRole(actor, world, place) {
-  const { id, cutout } = actor;
+  const { id, cutout = "" } = actor;
   const solar = solarForm(world, id);
-  const role =
-    solar && [".webp", "-sleep.webp"].some((s) => cutout === "./" + solar.art + s)
+  const form = forms.find(([who, , art]) => who === id && art.test(cutout));
+  const role = form ? id + form[1]
+    : solar && moods.some((s) => cutout === "./" + solar.art + s)
       ? "solar-" + solar.art.split("/").at(-1)
       : id;
   const result = { ...actor, role };
@@ -21,9 +29,6 @@ export function stageRole(actor, world, place) {
   if (solar ? cutout !== "./" + solar.art + "-sleep.webp" : source && cutout !== "./" + source) return result;
   const guard = id === "greek-guard" && cutout === "./assets/greek-drama/guard-royal-spear.webp";
   if (!source && cutout !== "./" + portraitFor(result) && !guard) return result;
-  if (id === "greek-colonus-keeper" && /oedipus-(blind|exile)/.test(source)) return result;
-  if (source?.includes("-scarf.") || (id === "greek-antigone" && source?.includes("greek-story-")))
-    return result;
   result.rest = corpseAt(world, id, place) ? "Repose" : "Sleep";
   return result;
 }
@@ -40,8 +45,7 @@ export function storyPortrait(actor) {
   if (actor.pose === "sleep") return !actor.rest;
   if (actor.id.startsWith("fate-")) return actor.cutout !== "./" + portraitFor(actor);
   if (!actor.id.startsWith("greek-")) return false;
-  if (["greek-tiresias", "greek-guard", "greek-polynices-shade"].includes(actor.id)) return false;
-  return actor.cutout !== "./" + portraitFor(actor);
+  return /\/repertoire-/.test(actor.cutout ?? "") && actor.role === actor.id;
 }
 
 export function greekStage(stage, reduced, inkUnavailable) {
@@ -86,7 +90,8 @@ export function greekStage(stage, reduced, inkUnavailable) {
     place = scene.obscured || scene.reviewing ? null : scene.landscape;
     current = entries
       .filter(({ actor, state }) => {
-        return stageModelAllowed(actor, portraitFor(actor), {
+        const pose = !storyPortrait(actor) && /^(greek|solar)-/.test(actor.id);
+        return stageModelAllowed(actor, pose ? actor.cutout?.slice(2) : portraitFor(actor), {
           ...scene,
           ...state,
         });

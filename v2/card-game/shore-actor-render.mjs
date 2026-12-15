@@ -3,6 +3,7 @@ import { portraitCenter } from "./black-pond/ink/seated.mjs";
 import { actorHeight, placement, playable } from "./shore-route.mjs";
 import { expressionTrack } from "./live-expression.mjs";
 import { shoreRig } from "./shore-rig.mjs";
+import { accessoryKit } from "./shore-accessories.mjs";
 import { brush, paintVertex, paintFragment } from "./black-pond/paint.mjs";
 import { pen, strokePart } from "./black-pond/ink/surface-ink.mjs";
 import { spiritPaths } from "./black-pond/ink/spirits.mjs";
@@ -18,8 +19,8 @@ layout(location=2) in vec3 color;
 layout(location=3) in vec4 joints;
 layout(location=4) in vec4 weights;
 layout(location=5) in vec2 texcoord;
-uniform mat4 bones[48], grip;
-uniform bool resting;
+uniform mat4 bones[48], grip, mount;
+uniform bool resting, rigid;
 uniform int part;
 uniform bool isLamp;
 layout(location=8) in vec4 fibre;
@@ -40,7 +41,7 @@ void main(){
     return;
   }
   ivec4 j=ivec4(joints);
-  mat4 skin=isLamp ? grip :
+  mat4 skin=isLamp ? grip : rigid ? mount :
     bones[j.x]*weights.x+bones[j.y]*weights.y+bones[j.z]*weights.z+bones[j.w]*weights.w;
   p=(skin*vec4(position,1.)).xyz;
   if(resting) p.y=max(p.y,.002);
@@ -148,7 +149,7 @@ void main(){
     float penumbra=glow((world-center-vec2(away,.008))/vec2(.26+.28*abs(left.x-right.x),.066));
     float shade=mix(.31*penumbra,.86,contact);
     float power=lit*(.58*glow(light/.078)+.16*glow(light/.17));
-    pixel=vec4(amber*power+vec3(.019,.013,.034)*shade,max(power,shade));
+    pixel=vec4(amber*power+vec3(.055,.052,.072)*shade,max(power,.64*shade));
     return;
   }
   vec3 N=normalize(n), L=wick-p;
@@ -211,14 +212,16 @@ void main(){
     rgb=min(rgb,vec3(.61))+.37*excess/(.37+excess);
     if(part==eyeGlint) rgb=max(rgb,vec3(.94,.88,.76));
   }
-  if(presence>=0. && presence<1. &&
-     fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>=presence)discard;
+  float dither=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+  if(presence>=0. && presence<1. && dither>=presence)discard;
+  if(shade && dither>.62+.3*rim)discard;
   if(shade)rgb=mix(rgb,vec3(.18,.29,.43)+vec3(.60,.86,1.)*(rim+.4*diffuse),.72);
   if(presence>=0.){
     float d=1./gl_FragCoord.w;
     float low=1.-smoothstep(.1,1.74,rootY+p.y);
-    float mist=low*smoothstep(.10,.21,air.w)*smoothstep(7.,19.,d);
-    rgb=mix(rgb,air.rgb,air.w*smoothstep(7.,44.,d)+.24*mist);
+    float mist=low*step(.05,air.w)*smoothstep(.05,.21,air.w)*smoothstep(7.,19.,d);
+    vec3 haze=mix(air.rgb,vec3(1.,.78,.54),.48*max(0.,air.r-air.b));
+    rgb=mix(rgb,haze,air.w*smoothstep(7.,44.,d)+.24*mist);
   }
   pixel=vec4(rgb,1.);
 }`;
@@ -236,7 +239,7 @@ function uniforms(gl) {
       "moonlight",
       "presence",
       "shade",
-      "bones",
+      "bones", "mount", "rigid",
       "resting",
       "view",
       "grip",
@@ -338,6 +341,7 @@ export async function createPortrait(gl, id, bytes) {
   const roll = model.clips.get("Roll");
   const expressionAt = expressionTrack(id);
   const ink = u.bind(parts);
+  const kit = accessoryKit(gl, u.bind);
   let closeup, lantern, lampInk, disposed;
   const accent = {
     vale: [0.19, 0.91, 1],
@@ -368,6 +372,9 @@ export async function createPortrait(gl, id, bytes) {
       framing = 0.88,
       place,
       now,
+      fates,
+      held,
+      shade,
     },
     figure,
   ) {
@@ -405,7 +412,7 @@ export async function createPortrait(gl, id, bytes) {
       ? { weights: [.14, .14, .75, .1, .24, .24, turn > 0 ? -.18 : .18, 0, 0] }
       : !reduced && !resting && !combat && !route?.walking &&
       !route?.reach && !route?.trading && !transfer && !prior && !aim
-      ? expressionAt(time, expression, facing) : null;
+      ? expressionAt(time, expression, facing, fates) : null;
     const acting =
       combat ||
       (face || settled > 0 || Math.abs(glance) > 0.005
@@ -465,6 +472,8 @@ export async function createPortrait(gl, id, bytes) {
     const ground = resting ? 0 : Math.min(left[1], right[1]) * walking;
     for (let k = 13; k < model.skin.length; k += 16) model.skin[k] -= ground;
     grip[13] -= ground;
+    model.ground = ground;
+    const accessories = kit(model, id, fates, held);
     if (bust) {
       const [hx, hy, hz] = portraitCenter(model.skin);
       center -= (c * hx + s * hz) * scale / ratio;
@@ -524,7 +533,8 @@ export async function createPortrait(gl, id, bytes) {
       gl.uniform1f(u.keyLight, light);
       gl.uniform3f(u.wick, wx, wy, wz);
       gl.uniform1f(u.presence, route?.presence ?? -1);
-      gl.uniform1i(u.shade, Number(id === "greek-polynices-shade"));
+      gl.uniform1i(u.shade, Number(!!shade || id === "greek-polynices-shade"));
+      gl.uniform1i(u.rigid, 0);
       if (route) {
         gl.uniform4f(u.lens, ...route.projection, mirror ? -1 : 1);
         gl.uniform1f(u.rootY, route.point.y);
@@ -539,6 +549,10 @@ export async function createPortrait(gl, id, bytes) {
       gl.uniformMatrix4fv(u.bones, false, model.skin);
       if (lamp) gl.uniformMatrix4fv(u.grip, false, grip);
     }
+    function wear({ matrix }) {
+      gl.uniform1i(u.rigid, 1);
+      gl.uniformMatrix4fv(u.mount, false, matrix);
+    }
     function render(scene, mirror) {
       prepare(mirror);
       if (route) illuminate(gl, u, route, scene);
@@ -551,6 +565,11 @@ export async function createPortrait(gl, id, bytes) {
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
       model.draw(u.part);
+      for (const worn of accessories) {
+        wear(worn);
+        worn.rig.draw(u.part);
+      }
+      gl.uniform1i(u.rigid, 0);
       if (lamp && lantern) {
         gl.uniform1i(u.isLamp, 1);
         lantern.draw(u.part);
@@ -568,6 +587,12 @@ export async function createPortrait(gl, id, bytes) {
       prepare(false);
       ink.capture(u.part);
       ink.draw(style, size, h);
+      for (const worn of accessories) {
+        prepare(false);
+        wear(worn);
+        worn.ink.capture(u.part);
+        worn.ink.draw(style, size, h);
+      }
       if (lamp && lampInk) {
         prepare(false);
         gl.uniform1i(u.isLamp, 1);
@@ -597,6 +622,7 @@ export async function createPortrait(gl, id, bytes) {
     closeup?.dispose();
     ink.dispose();
     lampInk?.dispose();
+    kit.dispose();
     model.dispose();
     lantern?.dispose();
   };

@@ -87,7 +87,6 @@ function createCast(stage, reduced) {
       (actor.anchored ? image.dataset.resident : figure.dataset.avatar) === actor.id &&
       !figure.dataset.combatArt &&
       figure.getAttribute("aria-hidden") !== "true" &&
-      !image.dataset.shade &&
       (!stage.hasAttribute("data-sleep") || (actor.rest && figure.hasAttribute("data-dreamer")) ||
         stage.matches('[data-shore]:is([data-sleep="dim"], [data-sleep="lift"])')) &&
       !stage.hasAttribute("data-blind") &&
@@ -167,6 +166,7 @@ function createCast(stage, reduced) {
         }
         if (gl.isContextLost()) return;
         ctx.drawImage(scratch, 0, 0);
+        canvas.style.opacity = slot.state.shade ? ".62" : "";
         if (!canvas.isConnected) slot.image.parentElement.append(canvas);
       } catch {
         remove(figure);
@@ -269,7 +269,7 @@ function createCast(stage, reduced) {
         family ? await loadCast(role, request.signal) : kind === "void"
           ? await loadVoid(id, request.signal)
           : kind === "greek"
-            ? await load(id, request.signal)
+            ? await load(role, request.signal)
             : await traveller(special ? "cast/" + special : id, request.signal);
       if (request.signal.aborted) return;
       if (!valid(slot)) {

@@ -39,8 +39,7 @@ function visibleActor(stage, state, id) {
     return null;
   const figure = actor.figure;
   if (
-    (figure.matches('[aria-hidden="true"]') && !actor.leaving) ||
-    (id !== "greek-polynices-shade" && figure.querySelector(".portrait-body > img[data-shade]"))
+    figure.matches('[aria-hidden="true"]') && !actor.leaving
   )
     return null;
   const item = figure.querySelector(".portrait-held-item:not([data-trade-prop])");
@@ -54,7 +53,7 @@ function visibleActor(stage, state, id) {
 }
 
 function performanceFor(previous, actor, state, place, now) {
-  const { id, lamp, lit, walking, facing, selected, carrying = lamp } = actor;
+  const { id, lamp, lit, walking, facing, selected, carrying = lamp, fates, held } = actor;
   const same = previous && previous.place === place && previous.lamp === lamp && previous.rest === actor.rest;
   let action = same && !state.reduced ? previous.action : null;
   if (state.reduced || actor.rest) action = null;
@@ -94,6 +93,9 @@ function performanceFor(previous, actor, state, place, now) {
     night: state.night,
     getPalette: state.getPalette,
     reduced: state.reduced,
+    fates,
+    held,
+    shade: fates?.shade,
     start: same ? previous.start : now,
   };
 }
@@ -134,7 +136,7 @@ function sample(current, now, combat, toward) {
   };
 }
 
-function portrait(stage, id, prop, ready, sceneGL, rigReady) {
+function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
   let viewer, shotStart;
   let figure, canvas, gl, draw, observer, current;
   let resources, mesh, loading, deadline, delayed;
@@ -356,11 +358,11 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady) {
     const { signal } = lifetime;
     resources ??= Promise.all([
       import("./shore-actor-render.mjs"),
-      fetchModel(sceneRig(id, company), signal),
+      fetchModel(role !== id && companyRig(role) ? role : sceneRig(id, company), signal),
     ]);
     const [module, bytes] = await resources;
     if (!signal.aborted) {
-      shareModel(figure, id, bytes);
+      shareModel(figure, role, bytes);
       return module.createPortrait(context, id, bytes);
     }
   }
@@ -388,7 +390,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady) {
     if (actor.figure !== figure) {
       hide();
       figure = actor.figure;
-      resources?.then(([, bytes]) => shareModel(figure, id, bytes), () => {});
+      resources?.then(([, bytes]) => shareModel(figure, role, bytes), () => {});
       visibility?.observe(figure, {
         attributes: true,
         attributeFilter: ["class", "aria-hidden"],
@@ -448,7 +450,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady) {
     grip(pose[0], pose[1]);
     return pose[2];
   }
-  return { update, dispose, step, refresh, ready: () => !!figure && !!mesh && (!current.lamp || mesh.lampReady) };
+  return { role, update, dispose, step, refresh, ready: () => !!figure && !!mesh && (!current.lamp || mesh.lampReady) };
 }
 
 export function createShoreActors(stage, ready, gl) {
@@ -505,10 +507,12 @@ export function createShoreActors(stage, ready, gl) {
       company = !!state?.company;
       harbor = state?.place === "greek-harbor";
       const active = new Set();
-      for (const { id } of state?.actors ?? []) {
+      for (const { id, role = id } of state?.actors ?? []) {
         if (!sceneRig(id, company)) continue;
         active.add(id);
-        if (!layers.has(id)) layers.set(id, portrait(stage, id, prop, ready, gl, rigReady));
+        if (layers.get(id)?.role === role) continue;
+        layers.get(id)?.dispose();
+        layers.set(id, portrait(stage, id, prop, ready, gl, rigReady, role));
       }
       for (const [id, layer] of layers) {
         if ((companyRig(id) || (playable(id) && id !== "vale")) && !active.has(id)) {
