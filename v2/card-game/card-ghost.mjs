@@ -43,7 +43,19 @@ export function ghostOf(card) {
   ghost.inert = true;
   ghost.style.pointerEvents = "none";
   for (const image of ghost.querySelectorAll("img")) image.decoding = "sync";
+  copyCanvases(card, ghost);
   return ghost;
+}
+
+export function copyCanvases(from, to) {
+  const copies = to.querySelectorAll("canvas");
+  from.querySelectorAll("canvas").forEach((src, index) => {
+    const dst = copies[index];
+    if (!dst || !(src.width > 0 && src.height > 0)) return;
+    dst.width = src.width;
+    dst.height = src.height;
+    dst.getContext("2d")?.drawImage(src, 0, 0);
+  });
 }
 
 // A copy pinned over the card's box, with the look the card had, placed
