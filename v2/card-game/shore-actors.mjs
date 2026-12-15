@@ -450,7 +450,7 @@ export function createShoreActors(stage, ready, gl) {
   }));
   const layers = new Map();
   const rigReady = id => layers.get(id)?.ready() ?? false;
-  let company = false, harbor = false;
+  let company = false, harbor = false, castPaint;
   const changes = new MutationObserver(() => {
     for (const layer of layers.values()) layer.refresh();
     ready?.();
@@ -463,7 +463,9 @@ export function createShoreActors(stage, ready, gl) {
     scene;
   return {
     hasModel: rigReady,
+    get castPaint() { return castPaint; },
     step(now, lighting) {
+      castPaint = null;
       scene = lighting;
       draws = !company && stage.hasAttribute("data-combat")
         ? []
@@ -479,7 +481,7 @@ export function createShoreActors(stage, ready, gl) {
       try {
         for (const draw of draws) draw(scene, mirror);
         if (!mirror) {
-          trace.draw(() => {
+          castPaint = trace.draw(() => {
             for (const draw of draws) draw.strokes();
           }, harbor);
         }

@@ -5,6 +5,8 @@ vi.mock("../v2/card-game/black-pond/ink/tracing.mjs", () => ({ link: () => ({}) 
 
 function device() {
   const gl = {
+    TEXTURE0: 0, TEXTURE4: 4, TEXTURE_2D: "2d",
+    getUniformLocation: (_, name) => name,
     createTexture: vi.fn(() => ({})),
     createFramebuffer: vi.fn(() => ({})),
     checkFramebufferStatus: vi.fn(() => "complete"),
@@ -14,7 +16,7 @@ function device() {
     READ_FRAMEBUFFER: "read",
   };
   for (const name of [
-    "bindVertexArray", "disable", "activeTexture", "bindSampler", "getUniformLocation",
+    "bindVertexArray", "disable", "activeTexture", "bindSampler", "uniform1i",
     "bindTexture", "texParameteri", "useProgram", "bindFramebuffer", "texImage2D",
     "framebufferTexture2D", "blitFramebuffer", "viewport", "uniform1f", "enable",
     "blendFuncSeparate", "drawArrays", "deleteTexture", "deleteFramebuffer", "deleteProgram",
@@ -57,6 +59,23 @@ it("samples each fresh frame before drawing, reuses the surface and reallocates 
   draw(480, 720);
   expect(gl.createTexture).toHaveBeenCalledTimes(2);
   expect(gl.texImage2D).toHaveBeenCalledTimes(3);
+});
+
+it("borrows the current cast mask and releases it for unmasked frames", () => {
+  const gl = device();
+  const draw = stageInk(gl, true);
+  const cast = { mask: true };
+  draw(480, 720, 0, cast);
+  expect(gl.uniform1i).toHaveBeenCalledWith("masked", 1);
+  expect(gl.uniform1i).toHaveBeenCalledWith("scene", 4);
+  expect(gl.bindTexture).toHaveBeenCalledWith("2d", cast);
+  expect(gl.activeTexture).toHaveBeenLastCalledWith(0);
+  draw(480, 720);
+  expect(gl.uniform1i).toHaveBeenCalledWith("masked", 0);
+  expect(gl.uniform1i).toHaveBeenLastCalledWith("scene", 0);
+  draw.dispose();
+  expect(gl.deleteTexture).not.toHaveBeenCalledWith(cast);
+  expect(gl.createTexture).toHaveBeenCalledTimes(1);
 });
 
 it("skips dark and empty scenes without allocating and dims with the trail", () => {

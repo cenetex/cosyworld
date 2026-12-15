@@ -10,7 +10,8 @@ void main(){
 
 const ink = `#version 300 es
 precision highp float;
-uniform highp sampler2D paint;
+uniform highp sampler2D paint, scene;
+uniform bool masked;
 uniform float strength;
 in vec2 uv;
 out vec4 stroke;
@@ -22,6 +23,8 @@ float continuation(vec2 p,vec2 side){
   return tone(p+side)-tone(p-side);
 }
 void main(){
+  float pressureScale=strength;
+  if(masked && texelFetch(scene,ivec2(gl_FragCoord.xy),0).a>.6)pressureScale*=.28;
   vec2 px=1./vec2(textureSize(paint,0));
   vec2 corner=px*.64;
   vec2 other=vec2(corner.x,-corner.y);
@@ -37,7 +40,7 @@ void main(){
   vec3 wash=color*cel+mix(vec3(.035,.066,.172),vec3(.138,.082,.016),light);
   wash+=.37*(color-center);
   float glaze=.27*smoothstep(.015,.1,center)*(1.-.85*smoothstep(.045,.31,contrast));
-  if(contrast<.036){stroke=vec4(wash,strength*glaze);return;}
+  if(contrast<.036){stroke=vec4(wash,pressureScale*glaze);return;}
 
   vec2 normal=gradient/contrast;
   vec2 tangent=vec2(-normal.y,normal.x);
@@ -58,7 +61,7 @@ void main(){
   float cover=(line+rim)*smoothstep(.036,.09,contrast);
   vec3 mark=mix(pigment,gleam,rim/max(.001,line+rim));
   float opacity=cover+(1.-cover)*glaze;
-  stroke=vec4(mix(wash,mark,cover/max(.001,opacity)),strength*opacity);
+  stroke=vec4(mix(wash,mark,cover/max(.001,opacity)),pressureScale*opacity);
 }`;
 
 export function inkSize(width, height, weak) {
@@ -67,8 +70,8 @@ export function inkSize(width, height, weak) {
 }
 
 export function stageInk(gl, weak) {
-  let program, frame, texture, strength, width, height, w, h, failed;
-  function draw(x, y, darkness = 0) {
+  let program, frame, texture, strength, scene, masked, width, height, w, h, failed;
+  function draw(x, y, darkness = 0, castPaint = null) {
     if (!gl || failed || darkness >= 1 || !x || !y) return;
     try {
       gl.bindVertexArray(null);
@@ -79,6 +82,8 @@ export function stageInk(gl, weak) {
       if (!program) {
         program = link(gl, screen, ink);
         strength = gl.getUniformLocation(program, "strength");
+        scene = gl.getUniformLocation(program, "scene");
+        masked = gl.getUniformLocation(program, "masked");
         frame = gl.createFramebuffer();
         texture = gl.createTexture();
         if (!frame || !texture) throw Error("Cannot create stage ink surface");
@@ -105,6 +110,13 @@ export function stageInk(gl, weak) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, x, y);
       gl.uniform1f(strength, (weak ? .74 : 1) * (1 - darkness));
+      gl.uniform1i(masked, Number(!!castPaint));
+      gl.uniform1i(scene, castPaint ? 4 : 0);
+      if (castPaint) {
+        gl.activeTexture(gl.TEXTURE4);
+        gl.bindSampler(4, null);
+        gl.bindTexture(gl.TEXTURE_2D, castPaint);
+      }
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -115,6 +127,10 @@ export function stageInk(gl, weak) {
     } finally {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.disable(gl.BLEND);
+      if (castPaint) {
+        gl.bindTexture(gl.TEXTURE_2D, null);
+        gl.activeTexture(gl.TEXTURE0);
+      }
       gl.bindTexture(gl.TEXTURE_2D, null);
       gl.useProgram(null);
     }
@@ -123,7 +139,7 @@ export function stageInk(gl, weak) {
     if (frame) gl.deleteFramebuffer(frame);
     if (texture) gl.deleteTexture(texture);
     if (program) gl.deleteProgram(program);
-    frame = texture = program = strength = null;
+    frame = texture = program = strength = scene = masked = null;
     width = height = 0;
   };
   return draw;

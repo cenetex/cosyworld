@@ -75,7 +75,7 @@ void main(){
     float band=(floor(tone*9.)+smoothstep(.18,.82,fract(tone*9.)))/9.;
     wash+=.55*(band-tone);
     wash=mix(wash,vec3(tone),-.12);
-    wash*=1.-.23*e.z-.12*e.w;
+    wash*=1.-.14*e.z-.12*e.w;
     pixel=vec4(wash,base.a);
     return;
   }
@@ -93,7 +93,8 @@ void main(){
   vec3 pigment=base.rgb/max(.001,base.a);
   float luma=dot(pigment,vec3(.28,.58,.14));
   float pressure=.46+.73*width;
-  float line=clamp(max(strength.y*min(pressure,1.),pressure*strength.x*(.78+.34*luma)),0.,1.);
+  float detail=finish>=${paintedScene} ? .51+.23*luma : .78+.34*luma;
+  float line=clamp(max(strength.y*min(pressure,1.),pressure*strength.x*detail),0.,1.);
   vec3 dark=mix(vec3(.064,.044,.105),pigment*vec3(.44,.23,.38),.49);
   vec3 wash=mix(pigment,vec3(luma),-.044);
   float stepTone=(floor(luma*7.)+smoothstep(.22,.78,fract(luma*7.)))/7.;
@@ -311,6 +312,7 @@ export function sceneTracer(gl) {
         marks();
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, target);
         gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+        return color;
       } finally {
         gl.colorMask(true, true, true, true);
         gl.bindFramebuffer(gl.FRAMEBUFFER, target);

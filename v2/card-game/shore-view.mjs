@@ -533,7 +533,7 @@ export function createShoreView({
       lights.forEach((l, i) => data.set(l, 64 + 4 * i));
       if (!gpu._frame(w, h, data[3], +(data[59]>0))) return fail();
       if (!stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'))
-        gpu.ink(w, h, input.trailDarkness);
+        gpu.ink(w, h, input.trailDarkness, data[15] < 0 ? null : models?.castPaint);
       if (canvas.dataset.terrain !== region.id)
         canvas.dataset.terrain = region.id;
     } catch (error) {
