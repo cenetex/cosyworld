@@ -306,7 +306,6 @@ for (const [id, a] of Object.entries(packPeople)) {
         const packValues = packDefinition(a.packId).values?.[id];
         cached = {
           likes: a.tastes.likes,
-          sore: a.tastes.sore,
           home: a.place,
           quests: !!humanAvatar(id),
           values: Object.fromEntries(

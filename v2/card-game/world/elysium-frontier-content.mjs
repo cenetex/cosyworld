@@ -13,7 +13,6 @@ const templates = [
     description: "A dark shuttle with a length of green thread wound around it.",
     token: "void-004-token.png",
     likes: "A thread tucked back into the weave",
-    sore: "A loose end pulled too far",
   },
   {
     backdrop: "void-013.webp",
@@ -25,7 +24,6 @@ const templates = [
     description: "Two silver lenses share a rim. Only one of them catches the light.",
     token: "void-003-token.png",
     likes: "A clean reflection",
-    sore: "A mirror turned to the stone",
   },
   {
     backdrop: "void-019.webp",
@@ -37,7 +35,6 @@ const templates = [
     description: "A small indigo ring that answers a tap with a single low note.",
     token: "void-006-token.png",
     likes: "An echo heard to its end",
-    sore: "A note cut short",
   },
   {
     backdrop: "void-021.webp",
@@ -49,7 +46,6 @@ const templates = [
     description: "A thin jade sheet creased into a little stair.",
     token: "void-007-token.png",
     likes: "A true measurement",
-    sore: "A survey abandoned halfway",
   },
 ];
 const art = (file) => `assets/elysium/${file}`;
@@ -80,7 +76,7 @@ export function frontierPackContent(pack) {
       anchored: true,
       standoffs: false,
       portrait: art(template.portrait),
-      tastes: { likes: template.likes, sore: template.sore },
+      tastes: { likes: template.likes },
     };
     items[`elysium-frontier-relic-${suffix}`] = {
       name: `${template.keepsake} ${suffix}`,

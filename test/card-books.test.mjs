@@ -16,7 +16,7 @@ vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
     home: place,
     seed: `${name}.`,
     portrait: "assets/book-pack/a.png",
-    tastes: { likes: "quiet", sore: "noise", reason: "Quiet." },
+    tastes: { likes: "quiet", reason: "Quiet." },
   });
   const bookPack = {
     schemaVersion: 1,

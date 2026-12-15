@@ -125,8 +125,7 @@
       "text": "Samael keeps the noon bell. He would like to ask the Keeper how the hours sound out in the forest.",
       "portrait": "assets/solar-temple/samael.webp",
       "tastes": {
-        "likes": "testimony given in a witness’s own words",
-        "sore": "a verdict written before the witnesses speak"
+        "likes": "testimony given in a witness’s own words"
       },
       "wants": [
         {
@@ -197,8 +196,7 @@
       "text": "Chamuel has a question for Samael that he would rather ask in person. He closes the ledger and slips a pencil behind his ear.",
       "portrait": "assets/solar-temple/chamuel.webp",
       "tastes": {
-        "likes": "a dated entry and a sharpened pencil",
-        "sore": "a guess written down as a fact"
+        "likes": "a dated entry and a sharpened pencil"
       },
       "wants": [
         {
@@ -270,8 +268,7 @@
       "text": "Jophiel wants to see Chamuel. The page promised to try a lap with him and Jophiel has been saving the inside ring.",
       "portrait": "assets/solar-temple/jophiel.webp",
       "tastes": {
-        "likes": "company on the last lap",
-        "sore": "skipping the way back"
+        "likes": "company on the last lap"
       },
       "wants": [
         {
@@ -344,8 +341,7 @@
       "portrait": "assets/solar-temple/flit.webp",
       "canonicalPerson": "helen",
       "tastes": {
-        "likes": "a clear view and a fresh wind",
-        "sore": "a warning waved aside"
+        "likes": "a clear view and a fresh wind"
       },
       "poses": [
         {

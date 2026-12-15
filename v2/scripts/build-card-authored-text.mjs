@@ -82,7 +82,6 @@ const EXCLUDED_KEYS = new Set([
   "policy",
   "premise",
   "seed",
-  "sore",
   "tone",
   "url",
   "use",
