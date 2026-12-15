@@ -1,6 +1,64 @@
-import { crossingWater, shadow as ink } from "../shore-materials.mjs";
+import { crossingWater, shadow as ink, theban } from "../shore-materials.mjs";
 const iron = "#283448", brass = "#d59151", teal = "#316268", wood = "#623634";
 const brick = "#a65943", stone = "#ddad79";
+
+function amphora({ quad, beam }, [x, y, z], h, belly) {
+  const at = (u, v, d = 0) => [x + u * h, y + v * h, z + d * h];
+  const profile = [[0, .14], [.08, .15], [.48, belly], [.63, belly * .96], [.79, .13], [.93, .12], [1, .18]];
+  const ring = (i, [v, r]) => {
+    const angle = i * Math.PI / 5;
+    return at(r * Math.cos(angle), v, r * Math.sin(angle));
+  };
+  for (let i = 0; i < 10; i++) {
+    const light = .87 + .21 * Math.sin((i - .5) * Math.PI / 5);
+    for (let j = 1; j < profile.length; j++) {
+      const a = profile[j - 1], b = profile[j];
+      quad(theban.clay, [ring(i, b), ring(i + 1, b), ring(i + 1, a), ring(i, a)],
+        [0, 1 - b[0], 1, 1 - a[0]], light);
+    }
+    const rim = profile.at(-1), mouth = [.98, .127];
+    quad(theban.clay, [ring(i, rim), ring(i + 1, rim), ring(i + 1, mouth), ring(i, mouth)], [0, .3, 1, .5], 1.18);
+    quad(ink, [ring(i, mouth), ring(i + 1, mouth), at(0, .98), at(0, .98)]);
+  }
+  for (const side of [-1, 1]) {
+    const elbow = at(side * (belly + .04), .87);
+    beam(theban.clay, at(.11 * side, .91), elbow, .055 * h);
+    beam(theban.clay, elbow, at(side * belly * .91, .61), .052 * h);
+  }
+}
+
+export function marketAwning(kit, [x, y, z], width, depth, height, stripe, rearLeftStep = 0) {
+  const { beam, quad } = kit;
+  const at = (u, v, d) => [x + u * width, y + v, z + d * depth];
+  for (const end of [0, 1]) {
+    const h = height - .32 * end;
+    for (const side of [-.48, .48]) {
+      const foot = !end && side < 0 ? rearLeftStep : 0;
+      beam(theban.oak, at(side, foot, end), at(side, h + .085, end), .073);
+    }
+    beam(theban.oak, at(-.54, h - .03, end), at(.54, h - .03, end), .068);
+  }
+  const cloth = (i, t, hem = 0) => {
+    const sag = 4 * t * (1 - t) * (.13 + .07 * Math.sin(i * Math.PI / 7));
+    return at(i / 7 - .5, height - .32 * t - sag - hem, t + .03 * hem);
+  };
+  for (let i = 0; i < 7; i++) {
+    const color = i % 2 ? "#ffe0a2" : stripe;
+    for (let j = 0; j < 5; j++) {
+      const a = j / 5, b = (j + 1) / 5;
+      quad(color, [cloth(i, a), cloth(i + 1, a), cloth(i + 1, b), cloth(i, b)], undefined, .76 + .09 * j);
+    }
+    const tip = cloth(i + .5, 1, .18);
+    quad(color, [cloth(i, 1), cloth(i + .5, 1), tip, cloth(i, 1, .11)], undefined, .87);
+    quad(color, [cloth(i + .5, 1), cloth(i + 1, 1), cloth(i + 1, 1, .11), tip], undefined, .87);
+  }
+}
+
+export function pottery(kit, [x, y, z], roll) {
+  amphora(kit, [x - .34, y, z], .91 + .12 * roll(0), .29);
+  amphora(kit, [x + .33, y, z - .09], .63 + .09 * roll(1), .36);
+  amphora(kit, [x + .04, y, z + .36], .39 + .08 * roll(2), .32);
+}
 
 function lowerStreet({ box }, link) {
   const { ends, form, center, y, z, below, width } = link;

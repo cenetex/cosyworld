@@ -74,18 +74,19 @@ float keyPattern(vec2 uv){
   return max(rail,line);
 }
 vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
+  if(mat==20) return ridge(p.xy,size);
   vec3 axis=abs(n);
   float aa=clamp(size,.005,.045);
   float detail=1.-smoothstep(.009,.042,size);
-  float grit=mix(.5,noise(q*63.),detail);
+  bool fine=detail>.001;
+  float grit=fine?mix(.5,noise(q*63.),detail):.5;
   float weather=patina(q*2.7);
   vec3 c=dye;
-  if(mat==20) return ridge(p.xy,size);
   if(mat==9 || mat==10){
     bool ground=mat==9;
     vec2 cell=ground?q*vec2(1.08,1.67):q*vec2(1.21,2.51);
     c=mix(c,blocks(cell,c,grit,weather,aa),ground?.60:.80);
-    if(ground){
+    if(ground && fine){
       float vein=patina(q*vec2(.85,2.86)+weather*.36);
       c*=mix(1.,.91+.16*vein-.104*band(vein-.49,.004,.019),detail);
     }
@@ -100,14 +101,14 @@ vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
       c*=.82+.18*smoothstep(.0,.14,min(st.y,1.-st.y));
     }
   }else if(mat==12){
-    float grain=mix(.5,patina(vec2(q.x*19.+weather*.72,q.y*1.86)),detail);
+    float grain=fine?mix(.5,patina(vec2(q.x*19.+weather*.72,q.y*1.86)),detail):.5;
     c*=.64+.58*grain+.18*weather+.09*sin(grain*29.);
   }else if(mat==13){
     float lip=band(st.y-.13,.049,.016)+band(st.y-.25,.014,.012);
     c=mix(c,vec3(.167,.111,.119),.91*lip);
   }else if(mat==14){
     float leaves=patina(p.xy*vec2(8.,4.)+p.z*2.7);
-    float needle=mix(.5,noise(p.xy*vec2(34.,21.)+p.z*11.),detail);
+    float needle=fine?mix(.5,noise(p.xy*vec2(34.,21.)+p.z*11.),detail):.5;
     if(.71*leaves+.29*needle<.255)discard;
     c=mix(c*vec3(.34,.47,.57),c*vec3(1.62,1.35,.82),smoothstep(.17,.87,leaves));
     c*=.83+.39*needle;
@@ -115,7 +116,7 @@ vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
     c*=.59+.73*weather+.18*patina(q*13.);
     c=mix(c,vec3(.39,.42,.22),.58*smoothstep(.59,.78,weather));
   }else if(mat==16 || mat==21){
-    float grit2=mix(.5,patina(p.xz*12.),detail);
+    float grit2=fine?mix(.5,patina(p.xz*12.),detail):.5;
     float mottle=patina(p.xz*1.24);
     vec3 grass=mix(vec3(.157,.33,.164),vec3(.833,.703,.282),mottle);
     grass*=.71+.57*grit2;
@@ -150,7 +151,7 @@ vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
     c=vec3(.92,.521,.172)*(.64-.31*v.x-.23*v.y+.44*band(r-.83,.032,.024));
   }
   c*=.955+.09*grit+.089*(weather-.5);
-  vec3 sun=normalize(vec3(-.64,.91,.56));
+  const vec3 sun=vec3(-.513844932,.730623263,.449614316);
   float key=.61+.55*sat(dot(n,sun));
   if(axis.y>.62 && (mat==9 || mat==16 || mat==21)){
     float canopy=patina(q*.48+vec2(tm*.009,0.));
