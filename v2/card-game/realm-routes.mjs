@@ -1,4 +1,4 @@
-import { canonicalPlace, crossings, places, transports, frontierLayout, voidNumber } from "./rules.mjs";
+import { canonicalPlace, crossings, packDefinitions, places, transports, frontierLayout, voidNumber } from "./rules.mjs";
 import { trailRoutes, groupClose, projectFoot } from "./shore-route.mjs";
 import { terrace, flights, onLadder, crossingCamera } from "./landscape/terraces.mjs";
 import { worldOrigin as anchor } from "./landscape/bearings.mjs";
@@ -15,6 +15,7 @@ function connect(a, b) {
   if (!realmPaths.has(key)) realmPaths.set(key, { from, to, kind: terrain(from, to) });
 }
 for (const id of realmPlaces) for (const dest of places[id].exits ?? []) connect(id, dest);
+for (const pack of packDefinitions) for (const route of pack.routes ?? []) connect(route.from, route.to);
 for (const gate of crossings) if (!gate.retired) connect(gate.from, gate.to);
 for (const { place, docks } of Object.values(transports)) {
   for (const dock of docks) connect(place, dock);

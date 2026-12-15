@@ -118,6 +118,7 @@ it("closes every world loop, including shore, valley, Theban and streamed crossi
       }
     }
   }
+  expect(components).toBe(1);
   expect(realmPaths.size - placed.size + components).toBeGreaterThanOrEqual(38);
 });
 
