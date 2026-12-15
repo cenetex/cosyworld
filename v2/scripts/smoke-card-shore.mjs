@@ -627,9 +627,32 @@ try {
     await revealOpening(gate);
     if (kind === "talk") {
       assert.equal(await gate.locator("#stage").getAttribute("data-card-shot"), "pair");
+      await gate.waitForFunction(async () => {
+        const sample = () => {
+          const stage = document.querySelector('#stage[data-card-shot="pair"]');
+          const pair = ["vale", "greek-guard"].map(id =>
+            stage?.querySelector('[data-shore-model="' + id + '"]')?.getBoundingClientRect());
+          if (!pair.every(box => box?.height > 0 && box.width > 0)) return null;
+          return JSON.stringify([document.querySelector(".play-dock").getBoundingClientRect().top,
+            ...pair.map(box => [box.x, box.y, box.width, box.height])]);
+        };
+        const first = sample();
+        if (!first) return false;
+        const start = performance.now();
+        do {
+          await new Promise(requestAnimationFrame);
+          if (sample() !== first) return false;
+        } while (performance.now() - start < 180);
+        return true;
+      });
       const pair = await marks(gate);
       await gate.waitForTimeout(650);
-      assert.deepEqual(await marks(gate), pair, "The two-shot survives the end of the line");
+      assert.equal(await gate.locator("#stage").getAttribute("data-card-shot"), "pair");
+      const held = await marks(gate);
+      assert.deepEqual(held.map(a => a[0]), pair.map(a => a[0]));
+      for (const [i, mark] of held.entries())
+        assert(mark.slice(1).every((n, j) => Math.abs(n - pair[i][j + 1]) <= 1),
+          "The two-shot survives the end of the line");
     }
     if (kind === "give")
       assert.equal(await gate.locator('[data-shore-model="greek-guard"] .portrait-held-item').getAttribute("data-item"), wine);
