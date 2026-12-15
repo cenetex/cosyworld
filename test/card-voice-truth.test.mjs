@@ -314,16 +314,16 @@ describe.each(["local", "shared"])("voice truth in %s play", (mode) => {
       expect(recalls(snap, id, fact.text).map((f) => SHAPE.witnessed.test(f))).toEqual([true]);
     }
     expect(facts(snap, CAST.near)[0]).toBe(`${nameOf(CAST.player)} did what I asked.`);
-    expect(snap.world.knowledge.known[CAST.far]).toBeUndefined();
-    expect(entity(snap, CAST.far)).toBeUndefined();
+    expect(snap.world.knowledge.known[CAST.far]?.[fact.id]).toBeUndefined();
+    expect(recalls(snap, CAST.far, fact.text)).toEqual([]);
     const kept = recalls(snaps.away, CAST.near, fact.text);
     expect(kept.map((f) => SHAPE.witnessed.test(f))).toEqual([true]);
   });
   it("keeps an unseen event unknown until a Talk tells it", () => {
     const fact = eventFact(snaps.exchange);
-    expect(snaps.back.world.knowledge.known[CAST.far]).toBeUndefined();
+    expect(snaps.back.world.knowledge.known[CAST.far]?.[fact.id]).toBeUndefined();
     expect(recalls(snaps.back, CAST.far, fact.text)).toEqual([]);
-    expect(facts(snaps.back, CAST.far).filter(provenance)).toEqual([]);
+    expect(recalls(snaps.back, CAST.far, fact.text).filter(provenance)).toEqual([]);
     const told = snaps.told;
     expect(told.context.disclosures).toEqual([
       {

@@ -147,13 +147,14 @@ try {
         assert.equal(await actionLabel(button), "Start a new game");
         assert.equal(await button.textContent(), "Tap to start a new game");
         assert.equal(await button.getAttribute("data-destructive"), null);
-        let box,
-          settled = await beat.boundingBox();
-        do {
-          box = settled;
+        let box = await beat.boundingBox();
+        for (let n = 0; n < 15; n++) {
           await page.waitForTimeout(150);
-          settled = await beat.boundingBox();
-        } while (settled.y !== box.y);
+          const settled = await beat.boundingBox();
+          if (settled && box && settled.y === box.y) break;
+          box = settled;
+        }
+        assert.ok(box, "the action beat has a box");
         await page.mouse.click(box.x + box.width / 2, box.y + 12);
         await page.waitForFunction(
           () =>
