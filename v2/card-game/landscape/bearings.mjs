@@ -1,3 +1,4 @@
+import { frontierLayout, voidRoom } from "../world/elysium-frontier.mjs";
 import { terrace, roomScale } from "./terraces.mjs";
 
 const chart = new Map();
@@ -88,16 +89,25 @@ district("solar-", [
   ["sun-gate", 121, 1.3, -11], ["ledger-arcade", 136, 1.3, 1], ["bell-court", 120, 1.8, 8],
 ]);
 district("elysium-", [
-  ["observatory", 0, 3, 80], ["keystone-ledge", 16, 2, 65], ["gold-spiral", -16, 2, 67],
-  ["void-001", 0, 1, 55], ["void-002", 16, .6, 48], ["void-003", 31, 1.2, 62],
-  ["void-004", 46, 2.1, 70], ["void-005", 48, 1.7, 84], ["void-006", 63, 2.4, 78],
-  ["void-007", 79, 2.7, 74], ["void-009", 94, 3.2, 79],
+  ["observatory", 0, 3, 81], ["keystone-ledge", 12, 2, 70], ["gold-spiral", -12, 2, 70],
+  ["void-001", 0, 1, 59], ["void-002", 16, .6, 60], ["void-003", 30, 1.2, 70],
+  ["void-004", 46, 2.1, 66], ["void-005", 41, 1.7, 81], ["void-006", 51.6, 2.4, 81],
+  ["void-007", 62, 2.7, 70], ["void-009", 75, 3.2, 76],
+  ["void-008", -14, 3.4, 88], ["void-013", -28, 3.8, 94],
+  ["void-019", -3, 4.1, 99], ["void-021", -43, 4.2, 89],
 ]);
-for (let n = 8; n <= 99; n++) {
-  if (n === 9) continue;
-  const row = Math.floor(n / 10), col = n % 10;
-  const x = (row % 2 ? 4.5 - col : col - 4.5) * 15;
-  district("elysium-", [["void-" + String(n).padStart(3, "0"), x, 4 + row * .8, 98 + row * 14]]);
+const spine = frontierLayout.products.filter(n => n !== 21);
+for (const [i, n] of spine.entries()) {
+  const row = Math.floor(i / 10), step = i % 10;
+  const column = row % 2 ? 8 - step : step;
+  const x = 88 + column * 14 + (step === 9 ? (row % 2 ? 3.6 : -3.6) : 0);
+  const z = 86 + row * 24 + (step === 9 ? 12 : 1.6 * Math.sin(column * Math.PI / 4));
+  district("", [[voidRoom(n), x, 3.5 + .09 * i, z]]);
+}
+for (const [prime, parent] of frontierLayout.primeParents) {
+  if (chart.has(voidRoom(prime))) continue;
+  const [x, y, z] = chart.get(voidRoom(parent));
+  district("", [[voidRoom(prime), x + 10.6, y + .32, z - 11.65]]);
 }
 
 export function worldOrigin(site) {
