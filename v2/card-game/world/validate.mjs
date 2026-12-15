@@ -68,6 +68,7 @@ import { laneFactText } from "./lanes.mjs";
 import { DEFEATS_TO_SEND_HOME, fightersOf } from "./standoffs.mjs";
 import { isPackHookVerb, validatePackHooks } from "./pack-hooks.mjs";
 import { validGems } from "./gems.mjs";
+import { validMythicOaths } from "./mythic-oaths.mjs";
 
 const homeGates = forest.homeGates;
 const ids = Object.keys(things);
@@ -267,6 +268,9 @@ export function validateWorld(s) {
     opened: () => validOpened(s),
     "place-met": () => validPlaceMet(s) && validPlaceCard(s),
     ecosystem: () => validEcosystem(s),
+    mythic: () => s.mythic === undefined || (Boolean(s.mythic) && typeof s.mythic === "object" && !Array.isArray(s.mythic) &&
+      Object.keys(s.mythic).every((k) => ["oaths", "wrath", "odyssey", "labyrinth"].includes(k)) &&
+      (s.mythic.oaths === undefined || validMythicOaths(s))),
     arcana: () => validArcana(s),
     hidden: () =>
       validHidden(s) && !(s.hidden && !Object.hasOwn(places, s.hidden.place)),

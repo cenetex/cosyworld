@@ -8,6 +8,7 @@ import { guardAuthority, shieldRecord } from "../guard-shields.mjs";
 import { arcanaLevel } from "./arcana-record.mjs";
 import { itemPlace, rootHolder } from "./items.mjs";
 import { DESIRE_ROLES, actorRoleKey, getDesireRanker, itemRoleKey, placeRoleKey, rankDesire } from "./desire-ranker.mjs";
+import { settleMythicOaths } from "./mythic-oaths.mjs";
 
 const DONE_LIMIT = 12;
 const TREASURE_LIMIT = 512;
@@ -676,15 +677,17 @@ export function settleEcosystem(s, action, from) {
       if (item.holder === actor) checkItems.add(iid);
     }
   }
+  const beforeHolders = s.mythic?.oaths ? {} : null;
   for (const iid of checkItems) {
     const holder = rootHolder(s, iid);
     const lastActor = s.actors?.[holder] ? holder : action.kind === "drop" && action.item === iid ? actor : null;
-    if (hook && Object.hasOwn(things, iid) && lastActor) {
+    if (beforeHolders) beforeHolders[iid] = s.ecosystem?.itemLastHolder?.[iid] ?? null;
+    if ((hook || beforeHolders) && Object.hasOwn(things, iid) && lastActor) {
       const eco = ensureEco(s), prev = eco.itemLastHolder?.[iid];
       if (prev !== lastActor) {
         const prevRole = eco.itemDesire?.[iid]?.role ?? (prev && s.actors?.[prev] ? actorRoleKey(s, prev) : null);
         (eco.itemLastHolder ??= {})[iid] = lastActor;
-        if (prevRole && prevRole !== itemRoleKey(s, iid) && !activeAssistSource(s, "item", iid))
+        if (hook && prevRole && prevRole !== itemRoleKey(s, iid) && !activeAssistSource(s, "item", iid))
           latchDesire(s, "itemDesire", iid, null, null, true);
       }
     }
@@ -718,6 +721,7 @@ export function settleEcosystem(s, action, from) {
     latchDesire(s, "itemDesire", iid, null, null, true);
     if (hook) latchDesire(s, "itemDesire", iid, itemDesireOf(s, iid), itemRoleKey(s, iid));
   }
+  if (beforeHolders) settleMythicOaths(s, action, beforeHolders);
 }
 
 const validLevelMap = (map, validKey) =>
