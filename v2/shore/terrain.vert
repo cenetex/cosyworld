@@ -31,9 +31,12 @@ void main(){
     p.xz+=vec2(.038,.014)*sway*smoothstep(.05,5.7,at.y);
   }
   vec3 ray=p-eye[1].xyz;
+  bool horizon=effect==5. || effect==20.;
+  if(horizon)ray.z=min(ray.z,effect==5.?-24.:-25.);
   float c=cos(eye[1].w),s=sin(eye[1].w);
   float z=s*ray.x-c*ray.z;
   vec2 xy=vec2(c*ray.x+s*ray.z,ray.y+p.y*(eye[2].w-1.));
   vec2 clip=2.*eye[2].xy*xy+vec2(0.,2.*eye[2].z-1.)*z;
-  gl_Position=vec4(clip,z-.2,z);
+  float depth=horizon?z*(1.-.2/(208.+.5*z)):z-.2;
+  gl_Position=vec4(clip,depth,z);
 }
