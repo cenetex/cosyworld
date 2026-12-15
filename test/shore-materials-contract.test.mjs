@@ -81,9 +81,22 @@ it("routes moving reeds and the ship through the shared fragment texture", () =>
   for (const id of [reeds, ship]) expect(id).toBeLessThan(Number(painted[1]));
 });
 
+const { marble, lime, roof, pillar, needles, reed, crag, trail, meadow } = theban;
+const attenuation =
+  `boolmasonry=(mat>=${marble.effect}&&mat<=${lime.effect})||mat==${roof.effect}||mat==${pillar.effect};` +
+  `boolfoliage=mat==${effects.pine}||mat==${needles.effect}||mat==${reed.effect}||mat==${effects.foliage};` +
+  `boolground=(mat==${effects.base}&&axis.y>.62&&p.y<.66)||mat==${crag.effect}||mat==${trail.effect}||mat==${meadow.effect};`;
+
+it("limits distance attenuation to masonry, foliage and ground", () => {
+  expect(new Set(thebanIds.filter((id) => id >= marble.effect && id <= lime.effect))).toEqual(
+    new Set([marble.effect, theban.paving.effect, theban.masonry.effect, lime.effect]),
+  );
+  expect(surface).toContain(attenuation + "if(masonry||foliage||ground)c=mix(c,air.rgb,");
+});
+
 it("matches direct fragment branches in both directions, including float comparisons", () => {
   const { reeds, ship, ...direct } = effects;
-  const matches = ids(surface, /(?:mat|pigment\.w)==(\d+(?:\.\d*)?)/gu);
+  const matches = ids(surface.replace(attenuation, ""), /(?:mat|pigment\.w)==(\d+(?:\.\d*)?)/gu);
   expect(new Set(matches)).toEqual(new Set(Object.values(direct)));
   expect(ids(surface, /pigment\.w==(\d+)\./gu)).toEqual([
     effects.pine, effects.moon, effects.clock, effects.base, effects.sky,
