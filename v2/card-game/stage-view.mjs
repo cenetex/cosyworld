@@ -40,6 +40,7 @@ import { cardShot } from "./card-camera.mjs";
 import { tableHolder } from "./mystery-view.mjs";
 import { createBurial } from "./rites-view.mjs";
 import { stationDoors } from "./shore-scenes.mjs";
+import { actorFates } from "./shore-accessories.mjs";
 import { createShoreView } from "./shore-view.mjs";
 import { renderWeather } from "./weather-view.mjs";
 
@@ -576,6 +577,7 @@ export function createStageView({
         const figure = cast.children[index];
         const lamp = figure.querySelector('.portrait-held-item[data-item="lamp"]');
         return { id, pose, facing, figure, rest: actor.rest, illustrated: storyPortrait(actor),
+          role: actor.role, fates: actorFates(view, id), held: heldItem(view, id),
           lamp: !!lamp && lamp.dataset.covered !== "true",
           lit: lamp?.dataset.lit === "true" };
       }),

@@ -17,7 +17,6 @@ export function stageModelAllowed(actor, portrait, state) {
       !state.reviewing &&
       !state.drawn &&
       (!state.held || state.prop === state.held) &&
-      !state.shade &&
       !state.combat &&
       actor.presence === "present" &&
       (actor.rest || ["listen", "speak", "walk"].includes(actor.pose)) &&

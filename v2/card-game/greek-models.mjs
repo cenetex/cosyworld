@@ -1,6 +1,7 @@
 import cast from "./assets/greek-stage/cast.json" with { type: "json" };
 
 export const greekCast = cast.actors;
+export const greekVariants = cast.variants;
 
 export function assembleModel(shared, packet, size, stage = "Greek") {
   const view = new DataView(

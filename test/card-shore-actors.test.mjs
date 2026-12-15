@@ -21,3 +21,39 @@ it.each(Object.keys(cast.variants))("loads and poses %s on the shore rig", async
   }
   rig.dispose();
 });
+
+it("reads fates for accessories and resolves story forms to 3D models", async () => {
+  const { actorFates, wornAccessories } = await import("../v2/card-game/shore-accessories.mjs");
+  const { stageRole, storyPortrait } = await import("../v2/card-game/greek-stage.mjs");
+  const world = { actors: { "greek-colonus-keeper": { place: "greek-colonus", curses: { blind: {}, mute: {} } },
+    "solar-flit": { place: "greek-agora" } }, items: {} };
+  const fates = actorFates(world, "greek-colonus-keeper");
+  expect(fates).toMatchObject({ blind: true, mute: true, mad: false, doomed: false });
+  expect(actorFates(world, "nobody")).toBeNull();
+  expect(wornAccessories("greek-colonus-keeper", fates, null)).toEqual(["blindfold", "walking-staff", "mouth-wrap"]);
+  expect(wornAccessories("fate-blind", fates, "lamp")).toEqual(["mouth-wrap"]);
+  for (const form of ["blind", "exile"]) {
+    const actor = { id: "greek-colonus-keeper", pose: "speak", cutout: `./assets/greek-drama/oedipus-${form}.webp` };
+    expect(stageRole(actor, world).role).toBe("greek-colonus-keeper-exile");
+    expect(storyPortrait(stageRole(actor, world))).toBe(false);
+  }
+  for (const mood of ["", "-happy", "-sad"]) {
+    const actor = { id: "solar-flit", pose: "listen", cutout: `./assets/solar-temple/midsummer/helen${mood}.webp` };
+    expect(stageRole(actor, world).role).toBe("solar-helen");
+  }
+  for (const cutout of ["guard-theban-spear", "guard-argive-spear", "odysseus-bow", "heracles-bow"])
+    expect(storyPortrait({ id: "greek-guard", role: "greek-guard", cutout: `./assets/greek-drama/${cutout}.webp` })).toBe(false);
+});
+
+it("exposes posed bones in actor space", async () => {
+  const gl = new Proxy({}, { get: () => () => {} });
+  const rig = await shoreRig(gl, await load("greek-colonus-keeper-exile"));
+  rig.pose(0.25, "Idle");
+  const head = rig.bone("Head");
+  expect(head).toHaveLength(16);
+  expect(head[13]).toBeGreaterThan(1.2);
+  rig.ground = 0.1;
+  expect(rig.bone("Head")[13]).toBeCloseTo(head[13] - 0.1, 5);
+  expect(rig.bone("Tail")).toBeNull();
+  rig.dispose();
+});
