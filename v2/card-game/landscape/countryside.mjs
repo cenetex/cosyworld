@@ -10,8 +10,8 @@ const key = (x, z) => x + z * 65536;
 const meadow = { effect: theban.meadow.effect, color: "#ffffff" };
 const fieldUV = [-2, 0, -1, 1];
 const colors = {
-  greek: [[0.32, 0.46, 0.23], [0.79, 0.66, 0.32], [0.54, 0.48, 0.49]],
-  garden: [[0.29, 0.54, 0.38], [0.67, 0.74, 0.34], [0.28, 0.45, 0.46]],
+  greek: [[0.25, 0.44, 0.29], [0.86, 0.645, 0.31], [0.46, 0.49, 0.54]],
+  garden: [[0.22, 0.46, 0.38], [0.74, 0.745, 0.37], [0.28, 0.45, 0.46]],
   alpine: [[0.58, 0.69, 0.63], [0.82, 0.89, 0.94], [0.39, 0.49, 0.66]],
   stars: [[0.25, 0.21, 0.43], [0.56, 0.38, 0.61], [0.34, 0.31, 0.59]],
 };
@@ -168,14 +168,16 @@ function trail(kit, road, surface, seed, grade) {
 function cypress({ cylinder, quad }, x, y, z, h) {
   cylinder(bark, [x, y - 0.64, z], h * 0.35 + 0.64, 0.12, 0.076, undefined, 1, 6);
   const crown = (k, tier) => {
-    const a = (k % 7) * Math.PI * 2 / 7 + x + 0.21 * tier;
-    const r = [0.059, 0.112, 0.078, 0.044, 0][tier] * h * (1 + 0.19 * Math.sin(a * 5 + tier));
+    const a = (k % 7) * Math.PI * 2 / 7 + x + 0.17 * tier;
+    const r = [0.052, 0.121, 0.088, 0.051, 0][tier] * h * (1 + 0.29 * Math.sin(a * 4 + tier));
     const v = [0.12, 0.3, 0.57, 0.79, 1][tier];
-    return [x + r * Math.cos(a) + v * v * 0.17, y + h * v + r * 0.18 * Math.sin(a), z + r * Math.sin(a)];
+    const lean = h * (.07 + .04 * Math.sin(z)) * v * v;
+    const billow = r * (.33 * Math.sin(a * 3 + z) + .14 * Math.cos(a));
+    return [x + r * Math.cos(a) + lean, y + h * v + billow, z + r * Math.sin(a)];
   };
   for (let k = 0; k < 7; k++) for (let i = 0; i < 4; i++) {
     const sun = 0.72 + 0.17 * Math.cos(k * 0.9 + x) + i * 0.09;
-    quad(foliage(i < 2 ? "#265241" : "#43632c"),
+    quad(foliage(i < 2 ? "#194543" : "#516f37"),
       [crown(k, i), crown(k + 1, i), crown(k + 1, i + 1), crown(k, i + 1)],
       undefined, [sun * 0.65, sun, sun * 1.21, sun]);
   }
@@ -188,20 +190,21 @@ function grove({ cylinder, quad, rock }, x, y, z, region, h, roll) {
   }
   const slim = region === "greek" || region === "alpine";
   const [shade, light] = (region === "stars" ? ["#473565", "#885a96"] :
-    slim ? ["#274b43", "#54724a"] : ["#335d49", "#789547"]).map(foliage);
+    slim ? ["#1a383e", "#576f44"] : ["#265446", "#98a542"]).map(foliage);
   cylinder(bark, [x, y - .72, z], h * .69 + .72, .17, .08, undefined, 1, 5);
   for (let i = 0; i < 3; i++) {
     const azimuth = i * 2.4 + x;
     const drift = h * (slim ? .026 : .104) * (i === 2 ? .32 : 1);
-    const cx = x + drift * Math.sin(azimuth), cz = z + drift * Math.cos(azimuth);
+    const wind = h * (.014 + .007 * Math.cos(z)) * i * i;
+    const cx = x + wind + drift * Math.sin(azimuth), cz = z + drift * Math.cos(azimuth);
     const base = y + h * (slim ? .24 + .21 * i : .39 + .13 * i);
     const radius = h * (slim ? .18 : .244) * (1 - (slim ? .21 : .08) * i);
     const foot = [x, base - .04 * h, z], top = [cx, base + h * (slim ? .38 : .32), cz];
     const ring = Array.from({ length: 6 }, (_, k) => {
       const a = k * Math.PI / 3 + azimuth;
-      const r = radius * (.93 + .18 * Math.cos(a * 5 + z));
+      const r = radius * (.91 + .22 * Math.cos(a * 5 + z) + .15 * Math.cos(a));
       const point = (width, rise) => [cx + width * Math.cos(a), base + h * rise, cz + width * Math.sin(a)];
-      return [point(r, .041 * Math.sin(a * 3 + x)), point(r * (slim ? .55 : .85), .21 + .026 * Math.sin(a * 4))];
+      return [point(r, .052 * Math.sin(a * 3 + x) + .03 * Math.cos(a)), point(r * (slim ? .55 : .85), .21 + .026 * Math.sin(a * 4))];
     });
     for (let k = 0; k < ring.length; k++) {
       const [a, d] = ring[k], [b, c] = ring[(k + 1) % ring.length];

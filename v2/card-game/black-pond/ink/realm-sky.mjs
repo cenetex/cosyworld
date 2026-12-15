@@ -5,20 +5,22 @@ float skyBrush(vec2 p){
   return .61*cloudlet+.39*texture(brushMap,q*vec2(.65,2.7)+.04*cloudlet).r;
 }
 vec3 foothills(vec3 base,float fall,float layer,vec2 stone){
-  float relief=stone.x+.43*(stone.y-.5);
-  float sunward=smoothstep(.43,.63,relief);
-  vec3 slope=mix(vec3(.69,.77,.94),vec3(1.26,1.16,1.),sunward);
-  vec3 c=base*mix(vec3(1.),slope,.3+.13*layer);
-  float ledge=1.-smoothstep(.0,.029,fall+.019*(stone.y-.5));
-  c+=vec3(.117,.102,.084)*ledge+vec3(.037,.058,.061)*smoothstep(.02,.097,fall);
-  float valley=smoothstep(.009,.073,fall+.017*(stone.x-.5))*(.39-.08*layer);
-  vec3 mist=mix(air,vec3(.98,.84,.68),(.26+warmth*.35)*(1.-darkness));
-  return mix(c*sunlight,mist,valley);
+  float knife=stone.x+.27*(stone.y-.5);
+  float face=smoothstep(.47,.55,knife);
+  float light=1.-smoothstep(.002,.07,fall+.049*(.54-knife));
+  vec3 shade=base*vec3(.752,.856,.976)+vec3(.021,.026,.047);
+  vec3 rock=mix(shade,base*vec3(1.14,1.08,.97),.77*face+.23*stone.y);
+  vec3 crest=mix(vec3(1.,.88,.73),vec3(.86,.65,.29),.31*layer);
+  float broken=smoothstep(.52,.62,knife+.26*light);
+  rock=mix(rock,crest,light*broken*(.49-.135*layer));
+  float valley=smoothstep(.02,.102,fall+.03*(stone.y-.5))*(.64-.12*layer);
+  vec3 mist=mix(air,vec3(1.,.85,.657),(.44+warmth*.38)*(1.-darkness));
+  return mix(rock*sunlight,mist,valley);
 }
 vec2 slopes(vec2 p){
-  vec2 q=vec2(p.x+.55*p.y,p.y-.13*p.x);
-  float rock=texture(brushMap,q*vec2(.16,.074)).r;
-  float scrub=texture(brushMap,p*vec2(1.28,.63)+.03*rock).r;
+  vec2 q=vec2(p.x-.77*p.y,p.y+.26*p.x);
+  float rock=texture(brushMap,q*vec2(.114,.057)).r;
+  float scrub=texture(brushMap,q*vec2(.64,.17)+.022*rock).r;
   return vec2(rock,scrub);
 }
 float cloud(vec2 p) {
@@ -79,41 +81,45 @@ vec3 townHorizon(vec3 c,vec2 p){
   }
   return c;
 }
+vec3 daybreak(vec2 p,bool alpine){
+  vec2 wind=p+vec2(clock*.007,0.);
+  float dab=skyBrush(wind)-.5;
+  float rise=smoothstep(.041,.266,p.y+.019*dab);
+  vec3 low=alpine?vec3(1.,.72,.523):vec3(1.,.797,.496);
+  vec3 high=alpine?vec3(.117,.416,.606):vec3(.108,.361,.653);
+  vec3 c=mix(low,mix(vec3(.32,.739,.827),high,smoothstep(.14,.42,p.y)),rise);
+  vec2 arc=vec2(wind.x,wind.y+.031*sin(9.*wind.x+3.*p.y)+.008*dab);
+  float billow=cloud(arc*vec2(3.,10.5));
+  float streak=cloud(arc*vec2(6.,38.)+.52*billow);
+  float paint=.72*billow+.28*streak+.094*dab;
+  vec3 pearl=mix(vec3(.73,.663,.767),vec3(1.,.774,.604),.84-.68*rise);
+  pearl=mix(pearl,vec3(1.,.959,.79),smoothstep(.497,.614,paint));
+  c=mix(c,pearl,smoothstep(.478,.541,paint)*(.98-.29*rise));
+  return c+vec3(.052,.049,.041)*(dab+.67*(streak-.5));
+}
 vec3 highlands(vec2 p){
-  float h=smoothstep(-.075,.38,p.y);
-  vec3 c=mix(vec3(1.,.817,.603),vec3(.174,.561,.731),h);
-  vec2 wind=vec2(clock*.014,0.);
-  float fog=cloud((p+wind)*vec2(4.5,12.7)+.44*cloud(p*11.))+.19*(skyBrush(p)-.5);
-  c=mix(c,mix(vec3(.94,.75,.657),vec3(1.,.977,.86),smoothstep(.51,.593,fog)),
-    smoothstep(.47,.495,fog)*(.92-.55*h));
+  vec3 c=daybreak(p,true);
   c=birds(skyLight(c,p,59.,length(p-vec2(-.154,.204)),.046),p);
   vec2 stone=slopes(p);
   for(int i=0;i<4;i++){
     float f=float(i);
-    float ridge=.115-.052*f+.25*(cloud(vec2(p.x*5.+f*13.,8.))-.45);
+    float ridge=.131-.054*f+.291*(cloud(vec2(p.x*5.+f*13.,8.))-.45);
     ridge+=.013*(stone.y-.5);
     if(p.y<ridge) {
-      vec3 tree=mix(vec3(.455,.61,.693),vec3(.06,.295,.288),f/3.);
+      vec3 tree=mix(vec3(.53,.649,.766),vec3(.04,.265,.267),f/3.);
       c=foothills(tree,ridge-p.y,f,stone);
     }
   }
   return townHorizon(c,p);
 }
 vec3 aegean(vec2 p) {
-  float h=max(p.y,0.);
-  vec2 q=vec2((p.x+clock*.014)*3.,p.y*9.);
-  float veil=cloud(q);
-  vec3 c=mix(vec3(1.,.823,.59),vec3(.315,.72,.85),smoothstep(.0,.205,h));
-  c=mix(c,vec3(.102,.37,.67),smoothstep(.12,.45,h));
-  float w=cloud(q+vec2(.21,.06)+veil*.73)+.19*(skyBrush(p)-.5);
-  c=mix(c,mix(vec3(.82,.78,.78),vec3(1.,.96,.842),smoothstep(.48,.59,w)),
-      smoothstep(.486,.522,w)*(.85-.54*smoothstep(.18,.35,h)));
+  vec3 c=daybreak(p,false);
   c=birds(skyLight(c,p,79.,length(p-vec2(.192,.17)),.031),p);
   vec2 stone=slopes(p);
   for(int i=0;i<3;i++){
     float f=float(i);
-    float ridge=.098-.047*f+.18*(cloud(vec2(p.x*6.+f*4.,f+21.))-.41);
-    vec3 coast=mix(vec3(.51,.619,.736),vec3(.176,.39,.47),f*.46);
+    float ridge=.115-.047*f+.198*(cloud(vec2(p.x*6.+f*4.,f+21.))-.41);
+    vec3 coast=mix(vec3(.494,.594,.765),vec3(.089,.33,.386),f*.46);
     ridge+=.009*(stone.y-.5);
     if(p.y<ridge) c=foothills(coast,ridge-p.y,f,stone);
   }
