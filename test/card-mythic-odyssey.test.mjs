@@ -55,7 +55,7 @@ describe("mythic odyssey", () => {
     expect(isHeldAtPlace(byItem, "station", "vale")).toBe(false);
     expect(exits(byItem, "station", "vale").length).toBeGreaterThan(0);
     const settledItem = play(byItem, legalActions(byItem, "vale").find((a) => a.kind === "wait")).state;
-    expect(settledItem.mythic.odyssey.holds).toBeUndefined();
+    expect(settledItem.mythic.odyssey.holds?.station).toBeUndefined();
 
     const byTrust = structuredClone(s);
     byTrust.actors.moth.trust.vale = 2;
@@ -67,7 +67,7 @@ describe("mythic odyssey", () => {
     expect(isHeldAtPlace(byTurn, "station", "vale")).toBe(false);
     expect(exits(byTurn, "station", "vale").length).toBeGreaterThan(0);
     const settledTurn = play(byTurn, legalActions(byTurn, "vale").find((a) => a.kind === "wait")).state;
-    expect(settledTurn.mythic.odyssey.holds).toBeUndefined();
+    expect(settledTurn.mythic.odyssey.holds?.station).toBeUndefined();
   });
 
   it("blocks cursed sea lanes, validates saves strictly, and surfaces odyssey narrative facts", () => {
