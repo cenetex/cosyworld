@@ -1,7 +1,7 @@
 import "./helpers/still-cast.mjs";
 import { expect, it } from "vitest";
 import { createWorld, validateWorld } from "../v2/card-game/world.mjs";
-import { askPrice, copyQuote, quotedPayment } from "../v2/card-game/world/social.mjs";
+import { askPrice, copyQuote, priorRefusal, quotedPayment } from "../v2/card-game/world/social.mjs";
 import { offerCard, offerWords, ownerCard } from "../v2/card-game/quest-card.mjs";
 import { questStep } from "../v2/card-game/quest-step.mjs";
 import { toldWant } from "../v2/card-game/talk-quest.mjs";
@@ -76,4 +76,16 @@ it("rejects fabricated goods in quote memories", () => {
   const s = act(station(), request);
   s.knowledge.known.vale["quest:keeper:bell"].quote.item = "missing";
   expect(() => validateWorld(s)).toThrow();
+});
+
+it("can name a known quest to someone just spoken to, without reopening a generic Talk", () => {
+  const start = createWorld();
+  for (const who of ["vale", "moth", "keeper"]) start.actors[who].place = "station";
+  start.items.lamp.holder = "vale";
+  start.actors.keeper.want = null;
+  learnTold(start, "moth", "vale");
+  const talk = { kind: "talk", target: "keeper" };
+  const s = act(start, talk);
+  expect(priorRefusal(s, "vale", talk)).toBeTruthy();
+  expect(priorRefusal(s, "vale", { ...talk, factId: "quest:moth:lamp", questOwner: "moth" })).toBe("");
 });
