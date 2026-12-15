@@ -73,8 +73,7 @@ export function settleMythicWrath(s, action) {
     slightWarrior(s, action.target, action.actor, action.item);
   for (const [id, v] of Object.entries(w.vengeance || {})) {
     const t = s.actors?.[v.target];
-    if (!t?.fate && t?.beatenAt !== s.turn && !(action.kind === "attack" && action.target === v.target && (s.defeats?.[v.target] || 0) > 0))
-      continue;
+    if (!t?.fate && t?.beatenAt !== s.turn) continue;
     delete w.vengeance[id];
     const want = s.actors[id]?.want;
     if (want?.kind === "person" && want.target === v.target && want.step?.verb === "attack")

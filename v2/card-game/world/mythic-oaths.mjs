@@ -77,19 +77,22 @@ export function grievancesForActor(s, actorId) {
   return fid ? list.filter((g) => g.fromFaction === fid) : [];
 }
 
-export function oathScoreBias(s, actorId, targetKind, targetId) {
+export function filterOathCandidates(s, actorId, candidates) {
   const list = grievancesForActor(s, actorId);
-  if (!list.length || !targetId) return 0;
-  if (list.some((g) => g.target === targetId)) return 4500;
-  if (targetKind === "person" || targetKind === "actor" || (!targetKind && s?.actors?.[targetId])) {
-    const tf = actorFactionId(s, targetId);
-    if (list.some((g) => g.againstFaction === tf || g.againstFaction === targetId)) return 2400;
-  }
-  if (targetKind === "place" || targetKind === "visit") {
-    const pf = placeFactionId(s, targetId);
-    if (pf && list.some((g) => g.againstFaction === pf)) return 2400;
-  }
-  return 0;
+  if (!list.length || !Array.isArray(candidates) || !candidates.length) return candidates;
+  const targets = new Set(list.map((g) => g.target));
+  const prize = candidates.filter((c) => targets.has(c.target));
+  if (prize.length) return prize;
+  const foes = new Set(list.map((g) => g.againstFaction));
+  const hostile = candidates.filter((c) => {
+    if (c.kind === "person" || c.kind === "actor" || (!c.kind && s?.actors?.[c.target])) {
+      const tf = actorFactionId(s, c.target);
+      return foes.has(tf) || foes.has(c.target);
+    }
+    if (c.kind === "place" || c.kind === "visit") return foes.has(placeFactionId(s, c.target));
+    return false;
+  });
+  return hostile.length ? hostile : candidates;
 }
 
 function propagateGrievance(s, prevFac, against, target) {
@@ -162,12 +165,15 @@ export function validMythicOaths(s) {
   if (o === undefined) return true;
   if (!o || typeof o !== "object" || Array.isArray(o)) return false;
   if (Object.keys(o).some((k) => k !== "contested" && k !== "coalitions" && k !== "grievances")) return false;
+  const factionIds = new Set(factions().map((f) => f.id));
+  const hasEntity = (id) => nonEmpty(id) && (Object.hasOwn(s.items || {}, id) || Object.hasOwn(s.actors || {}, id));
+  const hasFaction = (id) => nonEmpty(id) && factionIds.has(id);
   if (o.contested !== undefined && (!Array.isArray(o.contested) || o.contested.length > MAX_CONTESTED ||
-      new Set(o.contested).size !== o.contested.length || o.contested.some((x) => !nonEmpty(x)))) return false;
+      new Set(o.contested).size !== o.contested.length || o.contested.some((x) => !hasEntity(x)))) return false;
   if (o.coalitions !== undefined) {
     if (!o.coalitions || typeof o.coalitions !== "object" || Array.isArray(o.coalitions)) return false;
     for (const [k, v] of Object.entries(o.coalitions))
-      if (!nonEmpty(k) || !Array.isArray(v) || v.length > MAX_ALLIES || new Set(v).size !== v.length || v.some((x) => !nonEmpty(x) || x === k))
+      if (!hasFaction(k) || !Array.isArray(v) || v.length > MAX_ALLIES || new Set(v).size !== v.length || v.some((x) => !hasFaction(x) || x === k))
         return false;
   }
   if (o.grievances !== undefined) {
@@ -176,7 +182,8 @@ export function validMythicOaths(s) {
     for (const g of o.grievances) {
       if (!g || typeof g !== "object" || Array.isArray(g)) return false;
       if (Object.keys(g).some((k) => k !== "fromFaction" && k !== "againstFaction" && k !== "target" && k !== "turn")) return false;
-      if (!nonEmpty(g.fromFaction) || !nonEmpty(g.againstFaction) || !nonEmpty(g.target) || g.fromFaction === g.againstFaction) return false;
+      if (!hasFaction(g.fromFaction) || !(hasFaction(g.againstFaction) || Object.hasOwn(s.actors || {}, g.againstFaction)) ||
+          !hasEntity(g.target) || g.fromFaction === g.againstFaction) return false;
       if (!Number.isInteger(g.turn) || g.turn < 0 || g.turn > maxTurn) return false;
     }
   }

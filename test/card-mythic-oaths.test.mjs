@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, validateWorld } from "../v2/card-game/world.mjs";
 import { newWant, wantCandidates } from "../v2/card-game/want.mjs";
-import { settleEcosystem } from "../v2/card-game/world/ecosystem.mjs";
-import { createDesireRankerHook, createZeroDesireBundle, getDesireRanker, rankDesire } from "../v2/card-game/world/desire-ranker.mjs";
+import { pickWeightedWant, settleEcosystem } from "../v2/card-game/world/ecosystem.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { grievancesForActor, isContestedTarget, recordOathGrievance, registerContested, swearCoalition } from "../v2/card-game/rules.mjs";
-import { oathScoreBias, validMythicOaths } from "../v2/card-game/world/mythic-oaths.mjs";
+import { filterOathCandidates, validMythicOaths } from "../v2/card-game/world/mythic-oaths.mjs";
 
 const wantApi = (s) => ({
   carried: () => [],
@@ -50,17 +49,14 @@ describe("mythic oaths: contested desires and coalition war", () => {
       { fromFaction: "greek-spartans", againstFaction: "greek-athenians", target: "greek-water-jar", turn: 0 },
     ]);
     expect(grievancesForActor(s, "greek-theseus")).toEqual([]);
-    expect(oathScoreBias(s, "greek-creon", "item", "greek-water-jar")).toBeGreaterThan(
-      oathScoreBias(s, "greek-creon", "person", "greek-theseus"),
-    );
-
-    const prizePool = [{ kind: "place", target: "pond" }, { kind: "person", target: "greek-antigone" }, { kind: "item", target: "greek-water-jar" }];
-    const rivalPool = [{ kind: "place", target: "pond" }, { kind: "person", target: "greek-antigone" }, { kind: "person", target: "greek-theseus" }];
-    for (const hook of [createDesireRankerHook(createZeroDesireBundle()), getDesireRanker()]) {
-      expect(rankDesire(s, "avatar", "greek-creon", prizePool, hook, 0).target).toBe("greek-water-jar");
-      expect(rankDesire(s, "avatar", "greek-menelaus-egypt", prizePool, hook, 0).target).toBe("greek-water-jar");
-      expect(rankDesire(s, "avatar", "greek-creon", rivalPool, hook, 0).target).toBe("greek-theseus");
-      expect(rankDesire(s, "avatar", "greek-menelaus-egypt", rivalPool, hook, 0).target).toBe("greek-theseus");
+    const prizePool = ["place:pond", "person:greek-antigone", "item:greek-water-jar"];
+    const rivalPool = ["place:pond", "person:greek-antigone", "person:greek-theseus"];
+    expect(filterOathCandidates(s, "greek-creon", [{ kind: "place", target: "pond" }, { kind: "item", target: "greek-water-jar" }]).map((c) => c.target)).toEqual(["greek-water-jar"]);
+    for (let roll = 0; roll < 10; roll++) {
+      expect(pickWeightedWant(s, "greek-creon", prizePool, roll)).toBe("item:greek-water-jar");
+      expect(pickWeightedWant(s, "greek-menelaus-egypt", prizePool, roll)).toBe("item:greek-water-jar");
+      expect(pickWeightedWant(s, "greek-creon", rivalPool, roll)).toBe("person:greek-theseus");
+      expect(pickWeightedWant(s, "greek-menelaus-egypt", rivalPool, roll)).toBe("person:greek-theseus");
     }
   });
 
@@ -98,8 +94,13 @@ describe("mythic oaths: contested desires and coalition war", () => {
     expect(() => validateWorld(badKey)).toThrow();
 
     const badContested = structuredClone(s);
-    badContested.mythic.oaths.contested = [123];
+    badContested.mythic.oaths.contested = ["no-such-entity"];
     expect(validMythicOaths(badContested)).toBe(false);
     expect(() => validateWorld(badContested)).toThrow();
+
+    const badFaction = structuredClone(s);
+    badFaction.mythic.oaths.coalitions = { "no-such-faction": ["greek-spartans"] };
+    expect(validMythicOaths(badFaction)).toBe(false);
+    expect(() => validateWorld(badFaction)).toThrow();
   });
 });

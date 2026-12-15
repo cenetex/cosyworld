@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, exits, legalActions, nameOf, play, validateWorld, wantAPI } from "../v2/card-game/world.mjs";
 import { addSeaGrudge, homeAnchorOf, isHeldAtPlace, seaLaneBlockedByGrudge, setHomeAnchor, setRetentiveHold } from "../v2/card-game/rules.mjs";
-import { odysseyScoreBias } from "../v2/card-game/world/mythic-odyssey.mjs";
-import { createZeroDesireWeights, rankDesire } from "../v2/card-game/world/desire-ranker.mjs";
+import { filterOdysseyCandidates, MAX_SEA_GRUDGES, settleMythicOdyssey } from "../v2/card-game/world/mythic-odyssey.mjs";
+import { pickWeightedWant } from "../v2/card-game/world/ecosystem.mjs";
 import { newWant, reviseStalledWants } from "../v2/card-game/want.mjs";
 import { courseOptions, learnLane, summonTransport } from "../v2/card-game/pack-transport.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
@@ -18,14 +18,10 @@ describe("mythic odyssey", () => {
     expect(s.actors.moth.want).toMatchObject({ kind: "place", target: "pond" });
     expect(homeAnchorOf(s, "moth")).toEqual({ place: "pond", since: 0 });
 
-    expect(odysseyScoreBias(s, "greek-antigone", "place", "pond")).toBe(500);
-    expect(odysseyScoreBias(s, "greek-creon", "place", "pond")).toBe(0);
-    const chosen = rankDesire(
-      s, "avatar", "greek-antigone",
-      [{ kind: "place", target: "attic", lv: 1, tier: 0 }, { kind: "place", target: "pond", lv: 1, tier: 0 }],
-      { weights: createZeroDesireWeights() }, 0,
-    );
-    expect(chosen.target).toBe("pond");
+    expect(filterOdysseyCandidates(s, "greek-antigone", [{ kind: "place", target: "attic" }, { kind: "place", target: "pond" }]).map((c) => c.target)).toEqual(["pond"]);
+    expect(filterOdysseyCandidates(s, "greek-creon", [{ kind: "place", target: "attic" }, { kind: "place", target: "pond" }])).toHaveLength(2);
+    for (let roll = 0; roll < 10; roll++)
+      expect(pickWeightedWant(s, "greek-antigone", ["place:attic", "place:pond", "place:station"], roll)).toBe("place:pond");
 
     s.actors.vale.place = "station";
     s.items.lamp.holder = "vale";
@@ -34,8 +30,11 @@ describe("mythic odyssey", () => {
     s = play(s, legalActions(s, "vale").find((a) => a.kind === "move" && a.target === "pond")).state;
     expect(s.actors.vale.place).toBe("pond");
     expect(homeAnchorOf(s, "vale")).toBeNull();
+    setHomeAnchor(s, "moth", "pond");
     s.actors.moth.place = "pond";
-    expect(odysseyScoreBias(s, "greek-antigone", "place", "pond")).toBe(0);
+    settleMythicOdyssey(s, { kind: "accompany", actor: "vale", target: "moth" });
+    expect(homeAnchorOf(s, "moth")).toBeNull();
+    expect(filterOdysseyCandidates(s, "greek-antigone", [{ kind: "place", target: "attic" }, { kind: "place", target: "pond" }])).toHaveLength(2);
   });
 
   it("holds a guest with a retentive host until released by item, host trust, or turn", () => {
@@ -101,6 +100,9 @@ describe("mythic odyssey", () => {
     const badKey = structuredClone(s);
     badKey.mythic.extra = {};
     expect(() => validateWorld(badKey)).toThrow();
+    const tooMany = structuredClone(s);
+    tooMany.mythic.odyssey.grudges.vale = Array.from({ length: MAX_SEA_GRUDGES + 1 }, () => ({ from: "greek-pagasae", to: "greek-lemnos", patron: "Poseidon", since: 0 }));
+    expect(() => validateWorld(tooMany)).toThrow();
 
     const facts = narrativeContext(s).entities.find((e) => e.id === "vale")?.facts.join("\n") ?? "";
     expect(facts).toContain(nameOf("attic"));

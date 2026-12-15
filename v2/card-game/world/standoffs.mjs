@@ -24,6 +24,7 @@ import { physicalRoute as routeBetweenDefault } from "./routing.mjs";
 import { humanHeld, needed, safeAtHome } from "./social.mjs";
 import { finishWatchDefeat } from "./watch.mjs";
 import { settleWildernessCombat } from "./wilderness.mjs";
+import { triggerGriefFlip } from "./mythic-wrath.mjs";
 
 const ids = Object.keys(things);
 const actorIds = [...Object.keys(forest.people), ...packActorIds];
@@ -146,6 +147,7 @@ export function defeatInStandoff(s, c, winner, loser, here, { transfer, remember
     ids.filter((id) => rootHolder(s, id) === loser && entityActive(s, id)),
   );
   s.actors[loser].beatenAt = s.turn;
+  if (s.mythic?.wrath) triggerGriefFlip(s, loser, winner);
   const watchItem = packPeople[loser]?.watchItem;
   finishWatchDefeat(s, loser);
   const fallenShield = wearsShield(s, loser)
