@@ -1,7 +1,7 @@
-import { worldTrails } from "../realm-routes.mjs";
+import { worldOrigin, worldTrails } from "../realm-routes.mjs";
 import { noise, samples } from "./relief.mjs";
 import { smoothStep } from "./surfaces.mjs";
-import { theban, bark, foliage } from "../shore-materials.mjs";
+import { theban, bark, foliage, crossingWater } from "../shore-materials.mjs";
 
 const add = (a, b) => a.map((n, i) => n + b[i]);
 const mix = (a, b, t) => a + (b - a) * t;
@@ -154,6 +154,22 @@ function grove({ cylinder, rock }, x, y, z, region, h, roll) {
   }
 }
 
+const harbors = [
+  "piraeus", "aulis", "pagasae", "ajax-landing", "thrace", "troy-beach", "troy", "ship", "scylla",
+].map(name => worldOrigin({ id: "greek-" + name, region: { streamed: true } }));
+const seaLevel = .18;
+
+function inlet(x, z) {
+  let edge = Infinity;
+  for (const [u, , v] of harbors) {
+    const across = x - u, inland = z - v + 11;
+    if (Math.abs(across) > 24 || Math.abs(inland) > 17) continue;
+    const radius = Math.hypot(across / 16, inland / 11.4);
+    edge = Math.min(edge, radius + .047 * Math.sin(.48 * x + .28 * z) + .032 * Math.cos(.61 * z));
+  }
+  return edge;
+}
+
 const step = 2.5;
 const reach = 14;
 let atlas;
@@ -266,12 +282,21 @@ export function countryside(joins, origin, seed) {
       const blend = smoothStep((d - 6.5) / 18);
       const hill = noise(roll, a * step / 8, b * step / 8);
       const grain = roll(a, b);
-      const h = Math.min(cell.limit, y + blend * (2.6 + 9 * hill * hill + 2.6 * grain)) - origin[1] - 0.42;
+      const land = Math.min(cell.limit, y + blend * (2.6 + 9 * hill * hill + 2.6 * grain)) - .42;
+      const shore = inlet(a * step, b * step);
+      const shelf = mix(-1.14, .46, smoothStep((shore - .59) / .46));
+      const h = mix(Math.min(land, shelf), land, smoothStep((shore - 1) / .42)) - origin[1];
       cell.point = [u, h, v];
       const [dark, light, far] = colors[region];
       cell.color = dark.map((n, i) =>
         mix(mix(n, light[i], hill * 0.63 + grain * 0.37), far[i], blend));
       cell.tone = 0.72 + 0.39 * grain + 0.11 * hill;
+      if (shore < 1.18) {
+        const sand = [.78, .64, .42], beach = smoothStep((1.18 - shore) / .25);
+        cell.color = cell.color.map((n, i) => mix(n, sand[i], beach));
+        cell.wet = h + origin[1] < seaLevel;
+        continue;
+      }
       if (region === "greek" && d > 4.4 && d < 15 && roll(a + 52, b) > 0.91 &&
           !blocked(u - 2, u + 2, h - 0.4, h + 7, v - 2, v + 2)) {
         cypress(kit, u, h, v, 4.1 + 2.1 * grain);
@@ -288,6 +313,11 @@ export function countryside(joins, origin, seed) {
       const q = fields.get(k + 1), r = fields.get(k + 65537), s = fields.get(k + 65536);
       if (!q || !r || !s) continue;
       const corners = [p, q, r, s];
+      if (corners.some(c => c.wet)) {
+        const water = corners.map(c => [c.u, seaLevel - origin[1], c.v]);
+        const uv = corners.map(c => [.7 * Math.sin(c.a * step / 10), c.b * step / 16]);
+        kit.quad(crossingWater, water, uv);
+      }
       kit.quad("#ffffff", corners.map(c => c.point), undefined, corners.map(c => c.tone),
         undefined, corners.map(c => c.color));
     }
