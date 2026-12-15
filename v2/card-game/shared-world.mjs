@@ -55,7 +55,6 @@ import { resetAvatar, settleHomeItems } from "./avatar-reset.mjs";
 import { arrive, hideAvatar } from "./hidden-avatar.mjs";
 import { homecoming } from "./homecoming.mjs";
 import { beginHistory } from "./world/history.mjs";
-import { withDesireRanker } from "./world/desire-ranker.mjs";
 import { settleStrandedWayfinder } from "./world/elysium-travel.mjs";
 import { dialogueCast } from "./scene-cast.mjs";
 import { speechOccasions } from "./speech-occasions.mjs";
@@ -209,7 +208,7 @@ export function dispatchShared(request) {
   if (request.op === "create") {
     const world =
       request.save == null
-        ? withDesireRanker(null, () => enableMotives(createWorld({ opening: true })))
+        ? enableMotives(createWorld({ opening: true }))
         : importClientSave(request.save);
     // The host derives one seed from the world ID; an imported run keeps its own.
     seedRun(world, request.seed);

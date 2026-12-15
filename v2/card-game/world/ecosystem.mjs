@@ -421,7 +421,7 @@ export function itemDesireOf(s, id) {
 
 export function placeDesireOf(s, id) {
   ensureIndex();
-  if (!places[id] || !entityActive(s, id)) return null;
+  if (!places[id] || !entityActive(s, id) || transportPlace(id)) return null;
   if (s.placeCard?.[id] && s.items?.[s.placeCard[id]]) {
     return {
       kind: "item",
@@ -552,7 +552,7 @@ export function pickWeightedWant(s, actor, pool, roll) {
   });
 
   const hook = getDesireRanker();
-  if (hook) { const chosen = rankDesire(s, "avatar", actor, parsed, hook); if (chosen) return chosen.entry; }
+  if (hook) { const chosen = rankDesire(s, "avatar", actor, parsed, hook, roll); if (chosen) return chosen.entry; }
 
   const atTier = parsed.filter((c) => c.tier >= actorTier);
   const active = atTier.length ? atTier : parsed;
@@ -628,7 +628,7 @@ export function settleEcosystem(s, action, from) {
             recordTreasure(s, `raised:place:${here}`, actor);
           }
         }
-        grantTieredLevels(s, actor, Math.max(curTier, targetTier));
+        if (metItem) grantTieredLevels(s, actor, Math.max(curTier, targetTier));
         latchDesire(s, "placeDesire", here, null, null, true);
         if (hook) latchDesire(s, "placeDesire", here, placeDesireOf(s, here), placeRoleKey(s, here));
       } else if (hook) latchDesire(s, "placeDesire", here, pDesire, placeRoleKey(s, here));
@@ -696,7 +696,7 @@ export function settleEcosystem(s, action, from) {
         recordTreasure(s, `raised:item:${iid}`, actor);
       }
     }
-    grantTieredLevels(s, actor, Math.max(curTier, targetTier));
+    if (metHolder && action.kind === "give") grantTieredLevels(s, actor, curTier);
     latchDesire(s, "itemDesire", iid, null, null, true);
     if (hook) latchDesire(s, "itemDesire", iid, itemDesireOf(s, iid), itemRoleKey(s, iid));
   }

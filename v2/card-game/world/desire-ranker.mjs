@@ -148,7 +148,7 @@ function resolveWeights(hook, brainKey) {
 }
 
 const feat = new Int32Array(DESIRE_IN);
-export function rankDesire(s, entityKind, entityId, candidates, hook = getDesireRanker()) {
+export function rankDesire(s, entityKind, entityId, candidates, hook = getDesireRanker(), roll = undefined) {
   if (!candidates?.length) return null;
   const brainKey = desireBrainKey(s, entityKind, entityId), weights = resolveWeights(hook, brainKey);
   if (!weights) return null;
@@ -158,7 +158,7 @@ export function rankDesire(s, entityKind, entityId, candidates, hook = getDesire
   const actorPlace = entityKind === "avatar" ? s.actors?.[entityId]?.place ?? null : null;
   const itemHolder = entityKind === "item" && s.items?.[entityId] ? rootHolder(s, entityId) : null;
   const seed = s.run?.seed ?? 0, turn = s.turn ?? 0;
-  let best = candidates[0], bestScore = -2147483648, bestTie = 0xffffffff;
+  const scored = new Array(candidates.length);
   for (let i = 0; i < candidates.length; i++) {
     const c = candidates[i], t = c.target;
     const isPlace = c.kind === "place" || c.kind === "visit", isItem = c.kind === "item", isActor = !isPlace && !isItem;
@@ -187,8 +187,17 @@ export function rankDesire(s, entityKind, entityId, candidates, hook = getDesire
     feat[17] = mutual ? 64 : 0; feat[18] = friendly; feat[19] = 64;
     const score = scoreDesireFeatures(weights, feat);
     const tie = fnv1a32(`${seed}:${turn}:${entityKind}:${entityId}:${c.kind}:${t}`);
-    if (score > bestScore || (score === bestScore && tie < bestTie)) { bestScore = score; bestTie = tie; best = c; }
+    scored[i] = { c, score, tie };
   }
-  if (hook.onChoice) hook.onChoice({ entityKind, entityId, brainKey, turn, chosen: best, score: bestScore, candidates: candidates.length });
-  return best;
+  scored.sort((a, b) => b.score - a.score || a.tie - b.tie);
+  let pick = scored[0];
+  if (entityKind === "avatar" && scored.length > 1) {
+    const k = Math.min(3, scored.length);
+    const weights3 = k === 3 ? [6, 3, 1] : [7, 3];
+    const rollVal = roll !== undefined ? (roll >>> 0) : fnv1a32(`${seed}:${turn}:${entityId}`);
+    let r = rollVal % weights3.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < k; i++) { r -= weights3[i]; if (r < 0) { pick = scored[i]; break; } }
+  }
+  if (hook.onChoice) hook.onChoice({ entityKind, entityId, brainKey, turn, chosen: pick.c, score: pick.score, candidates: candidates.length });
+  return pick.c;
 }

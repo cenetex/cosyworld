@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { desireBadge, desireNote, FACTION_SUIT } from "../v2/card-game/action-panel.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import {
   createWorld,
@@ -9,11 +8,15 @@ import {
   placeDesireOf,
   placeRoleKey,
 } from "../v2/card-game/rules.mjs";
+import { sourceOffers } from "../v2/card-game/world/assist-offers.mjs";
+import { minorForWant } from "../v2/card-game/world/minor-want.mjs";
+import { validateWorld } from "../v2/card-game/world.mjs";
+import { act } from "./helpers/play.mjs";
 
 const entityFacts = (world, id, isCovered = null) =>
   narrativeContext(world, null, isCovered).entities.find((e) => e.id === id)?.facts ?? [];
 
-describe("emergent desire and faction alignment UI/narrator surfacing", () => {
+describe("unified neural desire help offers and narrator surfacing", () => {
   it("re-exports itemRoleKey and placeRoleKey from rules.mjs", () => {
     const world = createWorld();
     expect(typeof itemRoleKey).toBe("function");
@@ -22,35 +25,61 @@ describe("emergent desire and faction alignment UI/narrator surfacing", () => {
     expect(["crowned", "uncrowned", "natural"]).toContain(itemRoleKey(world, "bell"));
   });
 
-  it("maps desires and faction ground to CosyWorld suit symbols (Moth, Bell, Scarf, Lamp) and hides unknown targets", () => {
-    const world = createWorld();
+  it("unifies neural item and place desires into real assist help offers with Minor Arcana suits", () => {
+    let world = createWorld({ opening: false, seed: 17 });
+    const player = world.actors.vale;
+    player.place = "pond";
+    player.visited = ["attic", "station", "behind-station", "pond"];
+    world.actors.moth.trust.vale = 1;
+    world.actors.moth.place = "station";
+    player.arcana = { proved: [], did: [], questCount: 3, readings: 0 };
+    world.items.cloth.holder = "vale";
+    world.items.bell.holder = "behind-station";
     world.ecosystem = {
-      placeDesire: {
-        "greek-palace": { kind: "visitor", target: "vale", role: placeRoleKey(world, "greek-palace") },
-        pond: { kind: "visitor", target: "moth", role: "natural" },
-        station: { kind: "item", target: "lamp", role: "natural" },
-      },
       itemDesire: {
-        bell: { kind: "holder", target: "moth", role: itemRoleKey(world, "bell") },
-        lamp: { kind: "visit", target: "pond", role: itemRoleKey(world, "lamp") },
+        cloth: { kind: "visit", target: "station", role: "natural", since: 0 },
+      },
+      placeDesire: {
+        station: { kind: "item", target: "bell", role: "natural", since: 0 },
       },
     };
-    const palace = desireBadge(world, "greek-palace", () => true);
-    expect(palace).toEqual({ suit: FACTION_SUIT.crowned, text: `Longs for ${nameOf("vale")}.`, label: `Longs for ${nameOf("vale")} (Crowned).` });
-    expect(palace.text.length).toBeLessThanOrEqual(56);
-    expect(desireBadge(world, "greek-palace", () => false)).toEqual({ suit: "Bell", text: "", label: "Crowned ground." });
-    expect(desireBadge(world, "greek-courtyard", () => false)).toEqual({ suit: "Scarf", text: "", label: "Uncrowned ground." });
 
-    expect(desireBadge(world, "pond", () => true)).toEqual({ suit: "Moth", text: `Longs for ${nameOf("moth")}.`, label: `Longs for ${nameOf("moth")}.` });
-    expect(desireBadge(world, "station", () => true)).toEqual({ suit: "Lamp", text: `Longs for ${nameOf("lamp")}.`, label: `Longs for ${nameOf("lamp")}.` });
-    expect(desireBadge(world, "pond", () => false)).toBeNull();
+    const offers = sourceOffers(world, "vale");
+    const clothOffer = offers.find((o) => o.kind === "item" && o.source === "cloth");
+    expect(clothOffer?.want).toMatchObject({ kind: "item", target: "cloth", step: { verb: "bring", at: "station" } });
+    expect(minorForWant(clothOffer.want, { kind: "item" })?.suit).toBe("Lamp");
 
-    expect(desireBadge(world, "bell", (id) => id === "moth")).toEqual({ suit: "Lamp", text: `Pulls toward ${nameOf("moth")}.`, label: `Pulls toward ${nameOf("moth")}.` });
-    expect(desireBadge(world, "lamp", (id) => id === "pond")).toEqual({ suit: "Moth", text: `Pulls toward ${nameOf("pond")}.`, label: `Pulls toward ${nameOf("pond")}.` });
-    expect(desireBadge(world, "bell", () => false)).toBeNull();
-    expect(desireNote(world, "bell", () => false)).toBe("");
-    expect(desireBadge(world, "greek-creon-writ", () => false)).toEqual({ suit: "Bell", text: "", label: "Crowned item." });
-    expect(desireBadge(world, "greek-household-token", () => false)).toEqual({ suit: "Scarf", text: "", label: "Uncrowned item." });
+    // Accepting a neural item desire as a level-quest assist stays valid on save/reload.
+    world = act(world, { kind: "assist", target: "cloth" });
+    expect(() => validateWorld(world)).not.toThrow();
+
+    // Explored places surface their neural item desire as a real place lay help offer.
+    const placeWorld = createWorld({ opening: false, seed: 17 });
+    placeWorld.actors.vale.place = "station";
+    placeWorld.actors.vale.visited = ["attic", "station", "behind-station", "pond"];
+    placeWorld.actors.moth.trust.vale = 1;
+    placeWorld.items.bell.holder = "behind-station";
+    placeWorld.ecosystem = {
+      placeDesire: {
+        station: { kind: "item", target: "bell", role: "natural", since: 0 },
+      },
+    };
+    const stationOffer = sourceOffers(placeWorld, "vale").find((o) => o.kind === "place" && o.source === "station");
+    expect(stationOffer?.want).toMatchObject({ kind: "place", target: "station", step: { verb: "lay", items: ["bell"] } });
+    expect(minorForWant(stationOffer.want, { kind: "place" })?.suit).toBe("Lamp");
+
+    // Holder desires become give help offers when reachable.
+    const giveWorld = createWorld({ opening: false, seed: 17 });
+    giveWorld.actors.vale.place = "pond";
+    giveWorld.actors.moth.place = "station";
+    giveWorld.actors.moth.trust.vale = 1;
+    giveWorld.items.cloth.holder = "vale";
+    giveWorld.ecosystem = {
+      itemDesire: { cloth: { kind: "holder", target: "moth", role: "natural", since: 0 } },
+    };
+    const giveOffer = sourceOffers(giveWorld, "vale").find((o) => o.kind === "item" && o.source === "cloth");
+    expect(giveOffer?.want).toMatchObject({ kind: "item", target: "cloth", step: { verb: "give", to: "moth" } });
+    expect(minorForWant(giveOffer.want, { kind: "item" })?.suit).toBe("Lamp");
   });
 
   it("surfaces known desires and faction ground in narrativeContext without leaking unseen targets", () => {

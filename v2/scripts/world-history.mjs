@@ -1,5 +1,5 @@
 import { createWorld, legalActions, play, seedRun, validateWorld } from "../card-game/world.mjs";
-import { SEEN_TURNS, enableMotives } from "../card-game/motives.mjs";
+import { enableMotives } from "../card-game/motives.mjs";
 import { fateAvatars, humanAvatarIds } from "../card-game/human-cast.mjs";
 import { levelOf } from "../card-game/want.mjs";
 import { levelTier } from "../card-game/level-tiers.mjs";
@@ -205,13 +205,7 @@ export function refusal(start, end, scene) {
 }
 
 function forgetFadedSights(s) {
-  const seen = s.motives?.seen;
-  for (const [id, marks] of Object.entries(seen || {})) {
-    const kept = marks.filter((m) => s.turn - m.turn < SEEN_TURNS);
-    if (kept.length) seen[id] = kept;
-    else delete seen[id];
-  }
-  if (seen && !Object.keys(seen).length) delete s.motives.seen;
+  if (s.motives?.seen) delete s.motives.seen;
   return s;
 }
 

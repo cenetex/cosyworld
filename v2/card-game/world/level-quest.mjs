@@ -7,6 +7,7 @@ import { CONNECT_TARGET, closeQuest, earnSeal, lostOf, newWant, questMet, questT
 import { questFor } from "../talk-quest.mjs";
 import { arcanaLevel, questThreshold, recordQuestCompletion } from "./arcana-record.mjs";
 import { sourceOffers } from "./assist-offers.mjs";
+import { itemDesireOf, placeDesireOf } from "./ecosystem.mjs";
 import { places, sanctuaries, things } from "./catalog.mjs";
 import { rootHolder } from "./items.mjs";
 import { nearestRoute } from "./routing.mjs";
@@ -68,14 +69,14 @@ export function assistOffers(s, actor = currentActor(s)) {
     seen.add(source);
     return true;
   });
-  const requests = offers.filter(o => o.kind !== "route");
+  const requests = offers.filter(o => o.kind !== "route" && !o.neural);
   if (quest.receipts?.length) {
     const seenSource = new Set(quest.receipts.map(r => r.source));
     const seenKind = new Set(quest.receipts.map(r => r.kind));
     const rank = o => 2 * Number(seenSource.has(o.source)) + Number(seenKind.has(o.kind));
     requests.sort((a, b) => rank(a) - rank(b));
   }
-  return requests.length ? requests : offers;
+  return (requests.length ? requests : offers).map(({ kind, source, want }) => ({ kind, source, want }));
 }
 
 export const assistOffer = (s, actor, source) =>
@@ -319,10 +320,21 @@ function validSource(s, actor, assist) {
   const type = kind === "avatar" ? "resident" : kind === "route" ? "place" : kind;
   if (want.from !== offerId(type, source)) return false;
   if (kind === "avatar") return Object.hasOwn(s.actors, source) && !humanAvatar(source);
-  if (kind === "item") return want.kind === "item" && source === want.target && Object.hasOwn(s.items, source) &&
-    want.step?.verb === "bring" && want.step.at === (things[source].home ?? things[source].holder);
+  if (kind === "item") {
+    if (want.kind !== "item" || source !== want.target || !Object.hasOwn(s.items, source)) return false;
+    const home = things[source].home ?? things[source].holder;
+    if (want.step?.verb === "bring" && want.step.at === home) return true;
+    const d = s.ecosystem?.itemDesire?.[source] ?? itemDesireOf(s, source);
+    return Boolean(d && ((want.step?.verb === "bring" && d.kind === "visit" && want.step.at === d.target && Object.hasOwn(places, d.target)) ||
+      (want.step?.verb === "give" && d.kind === "holder" && want.step.to === d.target && Object.hasOwn(s.actors, d.target) && !humanAvatar(d.target))));
+  }
   if (!Object.hasOwn(places, source) || want.kind !== "place") return false;
-  return kind === "place" ? want.target === source && want.step?.verb === "lay" &&
-    want.step.items.length === 1 && things[want.step.items[0]]?.holder === source :
-    kind === "route" && !want.step && Object.hasOwn(places, want.target);
+  if (kind === "place") {
+    if (want.target !== source || want.step?.verb !== "lay" || want.step.items.length !== 1) return false;
+    const item = want.step.items[0];
+    if (things[item]?.holder === source) return true;
+    const d = s.ecosystem?.placeDesire?.[source] ?? placeDesireOf(s, source);
+    return Boolean(d && d.kind === "item" && !d.classic && d.target === item && Object.hasOwn(things, item));
+  }
+  return kind === "route" && !want.step && Object.hasOwn(places, want.target);
 }

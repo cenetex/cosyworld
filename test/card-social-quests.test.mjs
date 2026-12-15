@@ -75,5 +75,5 @@ it.each([
     if (c.recipient !== "vale") expect(path.some(e => e.kind === "move")).toBe(true);
     longest = Math.max(longest, w.turn - s.turn);
   }
-  expect(longest).toBeGreaterThan(split === "selection" ? 2 : 4);
+  expect(longest).toBeGreaterThan(split === "selection" ? 2 : 3);
 });

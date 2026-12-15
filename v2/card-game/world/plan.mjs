@@ -360,7 +360,8 @@ function opportunisticDesireAction(s, actor, actions, canExecute) {
   const safeItem = (iid) =>
     s.items[iid]?.holder === actor && entityActive(s, iid) && !isProtectedItem(s, iid) &&
     !needed(s, actor, iid) && !keepReason(s, actor, iid) && !heldCrown(s, actor, iid) &&
-    !crownCarried(s, actor, iid) && !things[iid]?.office && !things[iid]?.requires?.length;
+    !crownCarried(s, actor, iid) && !things[iid]?.office && !things[iid]?.requires?.length &&
+    !(things[iid]?.startLevel >= 6);
   const pDesire = placeDesireOf(s, here);
   if (pDesire?.kind === "item" && !pDesire.classic && safeItem(pDesire.target)) {
     const drop = actions.find((a) => a.kind === "drop" && a.item === pDesire.target && ok(a));
@@ -375,20 +376,6 @@ function opportunisticDesireAction(s, actor, actions, canExecute) {
       !controlledByHuman(s, a.target) && expects(s, a) && !hostile(s, actor, a.target) &&
       !resentment(s, actor, a.target) && !priorRefusal(s, actor, a) && ok(a));
     if (give) return give;
-  }
-  if (!held(s, actor) && !keepsHome(s, actor) && (travels(actor, s) || wanders(s, actor))) {
-    for (const iid of carried) {
-      const iDesire = itemDesireOf(s, iid);
-      if (iDesire?.kind !== "visit") continue;
-      if (transportPlace(here)) {
-        const course = stepToward(s, actor, iDesire.target).action;
-        if (course?.kind === "course" && actions.some((a) => a.key === course.key) && ok(course)) return course;
-      }
-      const move = actions.find((a) => a.kind === "move" && !a.item && a.target === iDesire.target &&
-        !transportPlace(a.target) && inRange(s, actor, a.target) && !escortBlocksMove(s, actor, a.target) &&
-        (!wanders(s, actor) || Boolean(wayHome(s, actor, a, homeRoute))) && ok(a));
-      if (move) return move;
-    }
   }
   return null;
 }
