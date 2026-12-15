@@ -316,3 +316,30 @@ it.each([
     expect(hit([x, y + 1.55, z], eye), String(u)).toBeUndefined();
   }
 });
+
+it.each([["pond", "attic", -3.14], ["attic", "forest-cottage", 3.68]])(
+  "crosses the %s to %s doorway along its depth in either direction", (from, to, threshold) => {
+    const a = site(from), b = site(to);
+    const walk = joinSites(a, b), back = joinSites(b, a);
+    let count = 0;
+    for (let i = 0; i <= 128; i++) {
+      const u = i / 128, here = walk.mark("vale", 0, u);
+      if (Math.abs(here.z - threshold) > .85 || here.x < -3) continue;
+      const there = back.mark("vale", 0, 1 - u);
+      expect(here.x).toBeCloseTo(-.9, 0);
+      expect(there.x + walk.shift[0]).toBeCloseTo(here.x);
+      expect(there.z + walk.shift[2]).toBeCloseTo(here.z);
+      count++;
+    }
+    expect(count).toBeGreaterThan(5);
+    for (const path of [walk, back]) {
+      for (const u of [0, 1]) {
+        const side = u ? path.b : path.a;
+        const rest = side.region.camera(side, 390, 844, shoreFloor(844));
+        path.camera({ u }, 390, 844, shoreFloor(844)).forEach((v, j) => {
+          expect(v).toBeCloseTo(rest[j] + (u ? 0 : path.shift[j] ?? 0));
+        });
+      }
+    }
+  },
+);

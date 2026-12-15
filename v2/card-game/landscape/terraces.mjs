@@ -98,10 +98,25 @@ export function flights(link, center, y, z) {
     curve(7, t => [s * (5.15 + 1.95 * Math.cos(t * Math.PI / 2)), 0, depth - 1.95 + 1.95 * Math.sin(t * Math.PI / 2)]);
     return { center, y, z, ends: nodes, decks };
   }
-  add(-r, 0, 0);
   if (form === "mirror") {
-    curve(36, t => [r * (2 * t - 1) ** 3, 0, depth * (1 - Math.cos(t * Math.PI)) / 2]);
-  } else if (form === "spiral") {
+    const door = link.width / 2 - .9;
+    add(-door - .45, 0, 0);
+    curve(18, t => [-door - .45 + (2 * door - 4.05) * t, 0, (depth - 9.7) * smoothStep(t)]);
+    curve(14, t => [door - 4.5 + 4.5 * Math.sin(t * Math.PI / 2), 0, depth - 9.7 + 4.5 * (1 - Math.cos(t * Math.PI / 2))]);
+    line(5, [door, 0, depth - 3.37]);
+    return { center, y, z, ends: nodes, decks };
+  }
+  if (form === "garret") {
+    const left = -link.width / 2 - .9, right = left + link.width;
+    add(left, 0, 3.68);
+    curve(10, t => [left + 3.65 * (1 - Math.cos(t * Math.PI / 2)), 0, 3.68 + 3.65 * Math.sin(t * Math.PI / 2)]);
+    line(12, [right - 3.65, rise * .62, 7.33], true);
+    curve(12, t => [right - 3.65 + 3.65 * Math.sin(t * Math.PI / 2),
+      rise * (.62 + .38 * Math.max(0, 2 * t - 1)), 3.68 + 3.65 * Math.cos(t * Math.PI / 2)], true);
+    return { center, y, z, ends: nodes, decks };
+  }
+  add(-r, 0, 0);
+  if (form === "spiral") {
     const orbit = t => {
       const angle = (0.93 - 0.86 * t) * Math.PI;
       return [2.22 * Math.cos(angle), rise * t, 2.22 * Math.sin(angle) - 0.74];
@@ -121,10 +136,6 @@ export function flights(link, center, y, z) {
   } else if (form === "ladder") {
     add(-0.42, 0, 0);
     add(-0.42 + rise * 0.32, rise, 0);
-    add(r, rise, 0);
-  } else if (form === "garret") {
-    add(-r + 0.62, 0, 0);
-    line(12, [r - 0.62, rise, 0], true);
     add(r, rise, 0);
   } else {
     const bow = form === "ramp" ? .92 : 0;
@@ -151,7 +162,8 @@ function framing(form, t) {
     case "spiral": return [-.51 * Math.cos(Math.PI * t), 1.12, .59];
     case "pergola": return [-.29, 1.81, .73];
     case "stair": return [.34, 3.86, -.36];
-    case "mirror": return [.08, .09, .06];
+    case "garret": return [-1.16, .68, .28];
+    case "mirror": return [0, .09, .06];
     case "ladder": return [.58, .09, .06];
     default: return [.08, 1.12, .3];
   }
@@ -167,15 +179,17 @@ export function crossingCamera(link, lens, route, u, point) {
   const curve = sign * (right.z - left.z) / Math.max(0.01, right.length * 0.09);
   const intimate = form === "mirror" || form === "ladder";
   const [turn, distance, lift] = framing(form, t);
-  const yaw = link.wing ? -link.wing * (link.campus ? 1.43 : 1.82) * reveal : (turn + curve * 0.28) * reveal;
+  const yaw = form === "mirror" ? -1.56 * smoothStep(t / .21) * smoothStep((.65 - t) / .26) :
+    link.wing ? -link.wing * (link.campus ? 1.43 : 1.82) * reveal : (turn + curve * 0.28) * reveal;
   const reach = lens[2] - point.z + distance * reveal;
   lens[0] += reveal * (point.x - lens[0]) + ease("x") - reach * Math.sin(yaw);
   lens[1] += ease("y") + lift * reveal;
   lens[2] = point.z + ease("z") + reach * Math.cos(yaw);
   lens[3] += yaw;
   if (form === "mirror") {
-    const through = smoothStep((5.6 - Math.abs(point.z - link.z + 1.5)) / 2.3);
-    lens[0] += (link.center - lens[0]) * through;
+    const door = link.ends.at(-1);
+    const through = smoothStep((point.z - door[2] + 6.2) / 3.5) * smoothStep((door[2] + 3.37 - point.z) / 2);
+    lens[0] += (door[0] - lens[0]) * through;
     lens[3] *= 1 - through;
   }
   if (u > 0 && u < 1) lens[4] = 1 - (intimate ? 0.03 : 0.12) * reveal;

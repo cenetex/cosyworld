@@ -65,7 +65,14 @@ function ends(site, style, walk) {
     from.side = to.side = r.link.wing;
     from.edge = to.edge = r.link.ends[0][0];
   }
-  if (r.link?.form === "mirror") (r.a.id === "pond" ? from : to).side = 0;
+  if (["mirror", "garret"].includes(r.link?.form)) {
+    for (const cell of [from, to]) {
+      cell.side = 0;
+      cell.phase = 0;
+      cell.facade = cell.site.region.streamed;
+      if (r.link.form === "mirror" && cell.site.id === "attic") cell.style = { ...cell.style, portal: true };
+    }
+  }
   const cells = [from, to];
   if (r.link?.campus && (r.link.overlook || r.link.wing)) {
     const id = "ruby-high-courtyard", [x, y, z] = r.link.garden;
@@ -234,7 +241,7 @@ for (const { from, to, kind } of realmPaths.values()) {
 
 export async function prepareRealm(site, style, walk, cache = (_, __, build) => build(), neighbors = [], roads = neighbors) {
   const cells = ends(site, style, walk);
-  const temporary = walk?.entering != null ? 3 : 0;
+  const temporary = walk?.entering != null && !["mirror", "garret"].includes(walk.route?.link?.form) ? 3 : 0;
   for (const cell of cells) if (cell.preview) cell.phase = temporary;
   const route = walk?.route;
   const joins = [], cliffs = [];
@@ -293,7 +300,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
     if (region.streamed) {
       const build = sceneBuilder(set.id);
       const mesh = roomMesh(build, set, cell.preview ? set.exitSide : cell.side || cell.exit, cache);
-      if (set.id === "attic") for (const batch of buildTerrain(atticWater, cell)) addBatch(batch, cell.phase);
+      if (set.id === "attic" && !set.portal) for (const batch of buildTerrain(atticWater, cell)) addBatch(batch, cell.phase);
       const part = cell.facade || cell.mask || cell.ledge || cell.plaza || cell.side || cell.preview || cell.offset !== origin ? {
         ...mesh,
         vertices: translate(mesh.vertices.slice(), 7, cell),

@@ -58,6 +58,8 @@ function floorboards(kit, link) {
   const edges = ends.map(([x, y, z], i) => {
     const a = ends[i - 1], b = ends[i + 1];
     let angle = !a || !b ? 0 : Math.atan2(b[2] - a[2], b[0] - a[0]);
+    if (form === "mirror" && !b) angle = Math.PI / 2;
+    if (form === "garret" && (!a || !b)) angle = a ? -Math.PI / 2 : Math.PI / 2;
     if (form === "stair") angle *= .71;
     if (helix && a && b) angle = (0.43 - (i - 1) * 0.86 / 14) * Math.PI;
     if (link.wing && (!a || !b)) angle = (a ? 1 : -1) * link.wing > 0 ? Math.PI : 0;
@@ -128,7 +130,26 @@ export function stairway(kit, link, night) {
   const { center: x, y, z, form } = link;
   if (form === "threshold" && !link.wing) return threshold(kit, link, night);
   if (form === "spiral") hillside(kit, { x, y, z: z - Math.abs(link.depth) / 2, night, index: 2 });
-  if (form === "mirror") lookingGlass(kit, { x, y, z: z + 1.68, night, open: true });
+  if (form === "mirror") {
+    const [u, v, d] = link.ends.at(-1);
+    kit.box(oak, [u + .9, v - 2.18, d + 3.51], [10.29, 4.12, 7.08]);
+    lookingGlass(kit, { x: u, y: v, z: d + 3.37, night, open: true });
+  }
+  if (form === "garret") {
+    for (const [u, v, d] of [link.ends[0], link.ends.at(-1)]) {
+      kit.box(oak, [u + .9, v - 2.18, d - 3.6], [10.29, 4.12, 7.16]);
+      for (const s of [-1, 1]) {
+        const post = u + s * 1.67;
+        kit.box(oak, [post, v + 1.52, d], [.28, 3.22, .33]);
+        for (const h of [.18, 2.59, 2.87]) kit.box(brass, [post, v + h, d], [.34, .11, .37]);
+        kit.beam(oak, [post, v + 2.54, d], [u + s * .97, v + 3.17, d], .19);
+        kit.box(iron, [post, v + 2, d + .19], [.33, .57, .19]);
+        kit.box("#ffd588", [post, v + 2, d + .29], [.24, .44, .18], undefined, 1.68);
+        scroll(kit, (a, b) => [u + s * (.79 + .61 * a), v + 3.47 + b * .49, d], .063);
+      }
+      kit.box(oak, [u, v + 3.16, d], [3.81, .32, .41]);
+    }
+  }
   floorboards(kit, link);
-  if (!link.wing || link.campus) wings(kit, link, night);
+  if (!["mirror", "garret"].includes(form) && (!link.wing || link.campus)) wings(kit, link, night);
 }
