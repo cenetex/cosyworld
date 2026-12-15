@@ -286,3 +286,17 @@ it.each([
     expect(hit([x, y + 1.55, z], eye), String(u)).toBeUndefined();
   }
 });
+
+it("opens a sightline past the north gate stoa from Assembly to the Thinkery", async () => {
+  const a = site("greek-assembly"), b = site("greek-thinkery");
+  const route = joinSites(a, b), gate = site("greek-north-gate"), street = joinSites(gate, a);
+  const offset = street.shift.map((n, i) => n + route.shift[i]);
+  const scene = await prepareRealm(b, style(b), { route, source: style(a) }, undefined,
+    [{ site: gate, route: street, offset, style: style(gate) }]);
+  const hit = collisionProbe(scene, -5);
+  for (let i = 1; i < 10; i++) {
+    const u = i / 10, { x, y, z } = route.mark("vale", 0, u);
+    const eye = route.camera({ u }, 960, 680, shoreFloor(680));
+    expect(hit([x, y + 1.55, z], eye), String(u)).toBeUndefined();
+  }
+});
