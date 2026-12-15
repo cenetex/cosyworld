@@ -11,6 +11,7 @@ import { makePeaceOk, warConditionOk, warProblems } from "./pack-wars.mjs";
 import { FORM_KEYS, castListOk, formConditionOk, heirloomOk, idListOk, poseFormOk, prophesiesOk } from "./pack-schema-forms.mjs";
 import { LOOT_ITEM_FIELDS, itemLevelConditionOk, lootProblems } from "./pack-loot-schema.mjs";
 import { artProblems } from "./pack-art-schema.mjs";
+import { mythicEffectOk, mythicProblems } from "./pack-mythic-schema.mjs";
 export { laneProblems, MAX_LANES } from "./pack-transport-schema.mjs";
 
 export const PACK_SCHEMA_VERSION = 1;
@@ -263,12 +264,12 @@ export function packProblems(
       "places", "fixtures", "avatars", "bridge", "values", "crossings", "items",
       "routes", "sections", "choices", "works", "tone", "continuity", "coverage",
       "release", "sources", "observations", "transports", "recital", "storyQuests",
-      "topics", "situations", "specials", "hiding", "kits", "factions", "wars", "lootTables", "art", "itemTags",
+      "topics", "situations", "specials", "hiding", "kits", "factions", "wars", "lootTables", "art", "itemTags", "mythic",
     ]),
     "has an unknown top-level field",
   );
   check(pack.itemTags === undefined || tagListOk(pack.itemTags, 12), "itemTags must be 1 to 12 distinct ids");
-  problems.push(...warProblems(pack), ...artProblems(pack));
+  problems.push(...warProblems(pack), ...artProblems(pack), ...mythicProblems(pack, hub));
   problems.push(
     ...observationProblems(pack.observations, {
       items: Object.keys(pack.items || {}),
@@ -1463,10 +1464,9 @@ export function packProblems(
                     r.place === c.at)),
             );
       if (e.kind === "make_peace") valid = makePeaceOk(pack, e);
+      if (e.kind?.startsWith("mythic_")) valid = mythicEffectOk(pack, e, hub);
       // The subject sets a used-up thing down at the choice's place.
-      if (e.kind === "drop_item")
-        valid =
-          keysOk(e, ["kind", "item"]) && owns(items, e.item) && c.on !== "hold";
+      if (e.kind === "drop_item") valid = keysOk(e, ["kind", "item"]) && owns(items, e.item) && c.on !== "hold";
       check(valid, `choice ${c.id} effect is unsupported or lacks custody`);
     }
   }

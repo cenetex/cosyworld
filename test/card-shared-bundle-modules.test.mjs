@@ -45,6 +45,7 @@ const RULES = [
   "pack-registry.mjs",
   "pack-rules.mjs",
   "pack-art-schema.mjs",
+  "pack-mythic-schema.mjs",
   "pack-schema.mjs",
   "pack-schema-forms.mjs",
   "pack-sections.mjs",

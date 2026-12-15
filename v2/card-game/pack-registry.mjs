@@ -4,13 +4,8 @@ import { sectionAllows } from "./pack-sections.mjs";
 import { specialsAllow, validSpecials } from "./pack-specials.mjs";
 import { academyHomes } from "./world/academy-layout.mjs";
 import { newWant, setWant } from "./want.mjs";
-import {
-  gone,
-  usedUp,
-  useUp,
-  useUpForGood,
-  bringBack,
-} from "./item-use.mjs";
+import { gone, usedUp, useUp, useUpForGood, bringBack } from "./item-use.mjs";
+import { applyMythicEffect } from "./pack-mythic-schema.mjs";
 import { restForGood } from "./world/for-good.mjs";
 import { legacyChoiceText } from "./world/history.mjs";
 import { hasSpaceForItems } from "./world/items.mjs";
@@ -1215,6 +1210,7 @@ export function applyPackChoice(
       world.actors[e.actor].place = choice.at;
     }
     if (e.kind === "make_peace") makePeace(world, pack.id, e.factions);
+    if (e.kind.startsWith("mythic_")) applyMythicEffect(world, e);
     if (e.kind === "fetch_item") {
       world.items[e.item].holder = choice.at;
       note(e.item);

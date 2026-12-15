@@ -25,6 +25,10 @@ import { installWants, travels } from "../want.mjs";
 import { installArcana } from "./arcana.mjs";
 import { addTrustLinks, startingTrust } from "./company.mjs";
 import { scatterWildernessLoot } from "./wilderness.mjs";
+import { registerContested, swearCoalition } from "./mythic-oaths.mjs";
+import { enableMythicWrath, slightWarrior } from "./mythic-wrath.mjs";
+import { addSeaGrudge, setHomeAnchor, setRetentiveHold } from "./mythic-odyssey.mjs";
+import { registerBeast, registerMaze, registerTribute } from "./mythic-labyrinth.mjs";
 
 const actorIds = [...Object.keys(forest.people), ...packActorIds];
 
@@ -106,16 +110,35 @@ export function installPacks(s) {
     for (const id of Object.keys(pack.places)) s.memories[id] ??= fresh[id];
   }
   for (const pack of packDefinitions) installSpecials(s, pack);
-  for (const pack of mounted)
+  for (const pack of mounted) {
     for (const [id, a] of Object.entries(pack.avatars))
       for (const [other, n] of Object.entries(a.bonds || {}))
         if (id !== other && Object.hasOwn(s.actors, other)) s.actors[id].trust[other] = n;
+    if (pack.mythic) installPackMythic(s, pack);
+  }
   installArcana(s);
   installItemCycle(s, added);
   scatterWildernessLoot(s);
   installLife(s, travels);
   installRouteKnowledge(s);
   installWants(s);
+}
+
+export function installPackMythic(s, pack) {
+  const m = pack?.mythic;
+  if (!m) return;
+  for (const id of m.oaths?.contested || []) registerContested(s, id);
+  for (const [a, b] of m.oaths?.coalitions || []) swearCoalition(s, a, b);
+  if (m.wrath) {
+    enableMythicWrath(s, m.wrath.watched || []);
+    for (const sl of m.wrath.slights || []) slightWarrior(s, sl.actor, sl.slightedBy, sl.prize ?? null);
+  }
+  for (const a of m.odyssey?.anchors || []) setHomeAnchor(s, a.actor, a.place);
+  for (const h of m.odyssey?.holds || []) setRetentiveHold(s, h.place, h);
+  for (const g of m.odyssey?.grudges || []) addSeaGrudge(s, g.actor, g.from, g.to, g.patron);
+  for (const t of m.labyrinth?.tributes || []) registerTribute(s, t.place, t);
+  for (const mz of m.labyrinth?.mazes || []) registerMaze(s, mz.place, mz);
+  for (const b of m.labyrinth?.beasts || []) registerBeast(s, b.actor, b.lair);
 }
 
 // Travellers who learn the roads start from their home region's routes.

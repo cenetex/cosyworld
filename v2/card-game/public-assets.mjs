@@ -162,6 +162,7 @@ const files = [
   "migrations/polynices-spear.mjs",
   "world/factions.mjs",
   "pack-wars.mjs",
+  "pack-mythic-schema.mjs",
   "world/fool-journey.mjs",
   "world/academy.mjs",
   "world/academy-layout.mjs",
