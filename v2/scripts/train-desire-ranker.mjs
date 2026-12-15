@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
@@ -20,7 +20,15 @@ const mapObj = (keys, fn) => Object.fromEntries(keys.map((k) => [k, fn(k)]));
 const packIdOf = (id) => packOf(id)?.id ?? places[id]?.packId ?? things[id]?.packId ?? "core";
 const roleOf = (k) => (k?.includes(":") ? k.split(":")[1] : k);
 const defaultOut = fileURLToPath(new URL("../card-game/world/desire-ranker-weights.json", import.meta.url));
-const METRICS = ["fitness", "avatarLevels", "itemLevels", "placeLevels", "wantsMet", "treasures", "itemDoneUnique", "placeDoneUnique", "itemCrossPack", "playerNear", "refusals"];
+const METRICS = ["fitness", "avatarLevels", "itemLevels", "placeLevels", "wantsMet", "treasures", "itemDoneUnique", "placeDoneUnique", "itemCrossPack", "playerNear", "refusals", "mythicScore"];
+const unsnapDesireParams = (w) => {
+  const out = new Float64Array(DESIRE_PARAM_COUNT); let k = 0;
+  for (let i = 0; i < w.w1.length; i++, k++) out[k] = w.w1[i] / 64;
+  for (let j = 0; j < w.b1.length; j++, k++) out[k] = w.b1[j] / 512;
+  for (let j = 0; j < w.w2.length; j++, k++) out[k] = w.w2[j] / 64;
+  out[k] = (w.b2 || 0) / 512;
+  return out;
+};
 const buildBundle = (paramMap) => {
   const brains = mapObj(DESIRE_BRAIN_KEYS, (k) => snapDesireParams(paramMap[k]));
   return { format: DESIRE_BUNDLE_FORMAT, brains, default: brains["avatar:natural"] };
@@ -37,15 +45,16 @@ function scoreTarget(targetBrain, m) {
   if (m.failedCheck || (m.human && (!m.harbor || !m.caller))) return -1e6;
   const eco = 80 * m.itemLevels + 80 * m.placeLevels + 20 * m.itemDoneUnique + 20 * m.placeDoneUnique + 60 * m.itemCrossPack;
   const hAdj = m.human ? 25 * (m.playerNear || 0) - 15 * (m.refusals || 0) : 0;
-  if (targetBrain === "all") return 40 * m.avatarLevels + eco + 30 * m.wantsMet + 50 * m.treasures + hAdj;
+  const myth = m.mythicScore || 0;
+  if (targetBrain === "all") return 40 * m.avatarLevels + eco + 30 * m.wantsMet + 50 * m.treasures + hAdj + myth;
   const [kind, role] = targetBrain.split(":"), rLv = m.roleLevels[role] || 0;
-  if (kind === "avatar") return 120 * rLv + 30 * m.avatarLevels + 45 * m.wantsMet + 50 * m.treasures + 0.5 * eco + hAdj;
-  if (kind === "item") return 110 * m.itemLevels + 35 * m.itemDoneUnique + 90 * m.itemCrossPack + 50 * m.treasures + 30 * rLv + 25 * m.placeLevels + hAdj;
-  return 110 * m.placeLevels + 35 * m.placeDoneUnique + 50 * m.treasures + 50 * rLv + 25 * m.itemLevels + hAdj;
+  if (kind === "avatar") return 120 * rLv + 30 * m.avatarLevels + 45 * m.wantsMet + 50 * m.treasures + 0.5 * eco + hAdj + myth;
+  if (kind === "item") return 110 * m.itemLevels + 35 * m.itemDoneUnique + 90 * m.itemCrossPack + 50 * m.treasures + 30 * rLv + 25 * m.placeLevels + hAdj + myth;
+  return 110 * m.placeLevels + 35 * m.placeDoneUnique + 50 * m.treasures + 50 * rLv + 25 * m.itemLevels + hAdj + myth;
 }
 
 const snapInit = (s, skip, actorIds = Object.keys(s.actors).filter((id) => id !== skip)) =>
-  ({ actorIds, actorLv: mapObj(actorIds, (id) => actorEffectiveLevel(s, id)), itemLv: mapObj(itemIds, (id) => itemLevelOf(s, id)), placeLv: mapObj(placeIds, (id) => placeLevelOf(s, id)), itemPack: mapObj(itemIds, (id) => packIdOf(itemPlace(s, id) ?? id)) });
+  ({ actorIds, actorLv: mapObj(actorIds, (id) => actorEffectiveLevel(s, id)), itemLv: mapObj(itemIds, (id) => itemLevelOf(s, id)), placeLv: mapObj(placeIds, (id) => placeLevelOf(s, id)), itemPack: mapObj(itemIds, (id) => packIdOf(itemPlace(s, id) ?? id)), anchors: Object.keys(s.mythic?.odyssey?.anchors || {}).length, holds: Object.keys(s.mythic?.odyssey?.holds || {}).length });
 
 function scoreRollout(s, init, targetBrain, extra) {
   let avatarLevels = 0, itemLevels = 0, itemCrossPack = 0, placeLevels = 0, nearLv = 0;
@@ -54,7 +63,13 @@ function scoreRollout(s, init, targetBrain, extra) {
   for (const id of itemIds) { const dl = Math.max(0, itemLevelOf(s, id) - init.itemLv[id]), cur = itemPlace(s, id); itemLevels += dl; if (cur && packIdOf(cur) !== init.itemPack[id]) itemCrossPack++; if (dl > 0 && visits?.[cur]) nearLv += dl; }
   for (const id of placeIds) { const dl = Math.max(0, placeLevelOf(s, id) - init.placeLv[id]); placeLevels += dl; if (dl > 0 && visits?.[id]) nearLv += dl; }
   const itemDoneUnique = new Set(Object.values(s.ecosystem?.itemDone || {}).flat()).size, placeDoneUnique = new Set(Object.values(s.ecosystem?.placeDone || {}).flat()).size;
-  const m = { avatarLevels, itemLevels, placeLevels, wantsMet, treasures: s.ecosystem?.treasures?.length ?? 0, itemDoneUnique, placeDoneUnique, itemCrossPack, roleLevels, playerNear: nearWants + nearLv, refusals, harbor, caller, human, failedCheck };
+  const anchorsCleared = Math.max(0, (init.anchors || 0) - Object.keys(s.mythic?.odyssey?.anchors || {}).length);
+  const holdsReleased = Math.max(0, (init.holds || 0) - Object.keys(s.mythic?.odyssey?.holds || {}).length);
+  const oathHits = s.mythic?.oaths?.grievances?.length ?? 0;
+  const wrathHits = Object.keys(s.mythic?.wrath?.withdrawn || {}).length + Object.keys(s.mythic?.wrath?.vengeance || {}).length + Object.keys(s.mythic?.wrath?.ransom || {}).length;
+  const tributeHits = Object.values(s.mythic?.labyrinth?.tributes || {}).filter((t) => t.lastTurn > 0).length;
+  const mythicScore = 100 * (anchorsCleared + holdsReleased) + 40 * (oathHits + wrathHits + tributeHits);
+  const m = { avatarLevels, itemLevels, placeLevels, wantsMet, treasures: s.ecosystem?.treasures?.length ?? 0, itemDoneUnique, placeDoneUnique, itemCrossPack, roleLevels, playerNear: nearWants + nearLv, refusals, mythicScore, harbor, caller, human, failedCheck };
   return { ...m, fitness: scoreTarget(targetBrain, m) };
 }
 
@@ -176,7 +191,7 @@ function applyEsStep(theta, adam, fits, noises, pop, stepSigma, stepLr) {
 }
 
 const fmtRow = (label, r) =>
-  `${label.padEnd(9)} fit=${r.fitness.toFixed(1).padStart(7)} avLv=${r.avatarLevels.toFixed(2)} itLv=${r.itemLevels.toFixed(2)} plLv=${r.placeLevels.toFixed(2)} want=${r.wantsMet.toFixed(2)} treas=${r.treasures.toFixed(2)} itUniq=${r.itemDoneUnique.toFixed(1)} plUniq=${r.placeDoneUnique.toFixed(1)} xPack=${r.itemCrossPack.toFixed(2)}${r.playerNear || r.refusals ? ` near=${r.playerNear.toFixed(1)} ref=${r.refusals.toFixed(1)}` : ""}`;
+  `${label.padEnd(9)} fit=${r.fitness.toFixed(1).padStart(7)} avLv=${r.avatarLevels.toFixed(2)} itLv=${r.itemLevels.toFixed(2)} plLv=${r.placeLevels.toFixed(2)} want=${r.wantsMet.toFixed(2)} treas=${r.treasures.toFixed(2)} myth=${(r.mythicScore || 0).toFixed(1)} itUniq=${r.itemDoneUnique.toFixed(1)} plUniq=${r.placeDoneUnique.toFixed(1)} xPack=${r.itemCrossPack.toFixed(2)}${r.playerNear || r.refusals ? ` near=${r.playerNear.toFixed(1)} ref=${r.refusals.toFixed(1)}` : ""}`;
 
 async function main() {
   const args = process.argv.slice(2), arg = (f, d) => (args.includes(f) ? args[args.indexOf(f) + 1] : d);
@@ -184,32 +199,40 @@ async function main() {
   const turns = Number(arg("--turns", 96)), sigma = Number(arg("--sigma", 0.3)), lr = Number(arg("--lr", 0.16));
   const human = !args.includes("--no-human") && arg("--human", "true") !== "false", asH = (seed) => ({ human: true, seed });
   const workers = Math.max(1, Number(arg("--workers", Math.min(14, cpus().length)))), outPath = arg("--out", defaultOut);
+  const warmPath = arg("--warm-start", null);
   const trainSeeds = [101, 202, 303, 404, 505, 606, 707, 808], valSeeds = [1001, 1002, 1003, 1004, 1005, 1006], holdoutSeeds = [41011, 41012, 41013, 41014, 41015, 41016];
   const humanTrainSeeds = [32010, 32011, 32012, 32013, 32014, 32015, 32016, 32017], humanValSeeds = [32004, 32005, 32006, 32007], humanHoldoutSeeds = [32000, 32001, 32002, 32003];
   const pairSeeds = (i) => human ? [trainSeeds[(i - 1) % trainSeeds.length], asH(humanTrainSeeds[(i - 1) % humanTrainSeeds.length])] : [trainSeeds[(i * 2 - 2) % trainSeeds.length], trainSeeds[(i * 2 - 1) % trainSeeds.length]];
-  const started = Date.now(), rng = makeRng(20261214), pool = createPool(workers);
-  console.log(`[desire-train] format=${DESIRE_BUNDLE_FORMAT} params=${DESIRE_PARAM_COUNT} brains=${DESIRE_BRAIN_KEYS.length} gens=${gens} rounds=${rounds} pop=${pop} turns=${turns} human=${human} workers=${workers}`);
+  const started = Date.now(), rng = makeRng(20261215), pool = createPool(workers);
+  console.log(`[desire-train] format=${DESIRE_BUNDLE_FORMAT} params=${DESIRE_PARAM_COUNT} brains=${DESIRE_BRAIN_KEYS.length} gens=${gens} rounds=${rounds} pop=${pop} turns=${turns} human=${human} warm=${Boolean(warmPath)} workers=${workers}`);
   try {
-    const base = mapObj(KINDS, () => rng.vec(0.08)), baseAdam = mapObj(KINDS, makeAdam);
-    let bestBase = mapObj(KINDS, (k) => new Float64Array(base[k])), bestBaseFit = -Infinity;
-    for (let gen = 1; gen <= gens; gen++) {
-      const seeds = pairSeeds(gen), noises = mapObj(KINDS, () => []), jobs = [];
-      for (let k = 0; k < pop; k++) {
-        const plus = {}, minus = {};
-        for (const kind of KINDS) { const eps = rng.vec(1); noises[kind].push(eps); plus[kind] = shiftVec(base[kind], eps, sigma); minus[kind] = shiftVec(base[kind], eps, -sigma); }
-        jobs.push({ spec: { kind: "shared", params: plus }, seeds, turns, targetBrain: "all" }, { spec: { kind: "shared", params: minus }, seeds, turns, targetBrain: "all" });
+    let paramMap;
+    if (warmPath) {
+      const loaded = deserializeDesireWeights(JSON.parse(readFileSync(warmPath, "utf8")));
+      paramMap = mapObj(DESIRE_BRAIN_KEYS, (k) => unsnapDesireParams(loaded.brains[k] || loaded.default));
+    } else {
+      const base = mapObj(KINDS, () => rng.vec(0.08)), baseAdam = mapObj(KINDS, makeAdam);
+      let bestBase = mapObj(KINDS, (k) => new Float64Array(base[k])), bestBaseFit = -Infinity;
+      for (let gen = 1; gen <= gens; gen++) {
+        const seeds = pairSeeds(gen), noises = mapObj(KINDS, () => []), jobs = [];
+        for (let k = 0; k < pop; k++) {
+          const plus = {}, minus = {};
+          for (const kind of KINDS) { const eps = rng.vec(1); noises[kind].push(eps); plus[kind] = shiftVec(base[kind], eps, sigma); minus[kind] = shiftVec(base[kind], eps, -sigma); }
+          jobs.push({ spec: { kind: "shared", params: plus }, seeds, turns, targetBrain: "all" }, { spec: { kind: "shared", params: minus }, seeds, turns, targetBrain: "all" });
+        }
+        const res = await pool.runBatch(jobs), fits = res.map((r) => r.fitness);
+        const mean = KINDS.reduce((_, kind) => applyEsStep(base[kind], baseAdam[kind], fits, noises[kind], pop, sigma, lr), 0);
+        const fails = res.filter((r) => r.failedCheck).map((r) => r.failedCheck);
+        console.log(`[stage-1 ${gen}/${gens}] mean=${mean.toFixed(1)} ${fmtRow("best", res[fits.indexOf(Math.max(...fits))])}${fails.length ? ` fails=${fails.length}(${fails[0]})` : ""}`);
+        if (gen % 2 === 0 || gen === gens) {
+          const [val] = await pool.runBatch([{ spec: { kind: "shared", params: base }, seeds: human ? [...valSeeds, ...humanValSeeds.map(asH)] : valSeeds, turns, targetBrain: "all" }]);
+          console.log(`  [val] ${fmtRow("base", val)}${val.failedCheck ? ` FAIL=${val.failedCheck}` : ""}`);
+          if (!val.failedCheck && val.fitness > bestBaseFit) { bestBaseFit = val.fitness; bestBase = mapObj(KINDS, (k) => new Float64Array(base[k])); }
+        }
       }
-      const res = await pool.runBatch(jobs), fits = res.map((r) => r.fitness);
-      const mean = KINDS.reduce((_, kind) => applyEsStep(base[kind], baseAdam[kind], fits, noises[kind], pop, sigma, lr), 0);
-      const fails = res.filter((r) => r.failedCheck).map((r) => r.failedCheck);
-      console.log(`[stage-1 ${gen}/${gens}] mean=${mean.toFixed(1)} ${fmtRow("best", res[fits.indexOf(Math.max(...fits))])}${fails.length ? ` fails=${fails.length}(${fails[0]})` : ""}`);
-      if (gen % 2 === 0 || gen === gens) {
-        const [val] = await pool.runBatch([{ spec: { kind: "shared", params: base }, seeds: human ? [...valSeeds, ...humanValSeeds.map(asH)] : valSeeds, turns, targetBrain: "all" }]);
-        console.log(`  [val] ${fmtRow("base", val)}${val.failedCheck ? ` FAIL=${val.failedCheck}` : ""}`);
-        if (!val.failedCheck && val.fitness > bestBaseFit) { bestBaseFit = val.fitness; bestBase = mapObj(KINDS, (k) => new Float64Array(base[k])); }
-      }
+      paramMap = mapObj(DESIRE_BRAIN_KEYS, (k) => new Float64Array(bestBase[k.split(":")[0]]));
     }
-    const paramMap = mapObj(DESIRE_BRAIN_KEYS, (k) => new Float64Array(bestBase[k.split(":")[0]])), adamMap = mapObj(DESIRE_BRAIN_KEYS, makeAdam);
+    const adamMap = mapObj(DESIRE_BRAIN_KEYS, makeAdam);
     const coevSigma = sigma * 0.7, coevLr = lr * 0.65;
     for (let round = 1; round <= rounds; round++) {
       const seeds = pairSeeds(round);
