@@ -137,8 +137,9 @@ void main(){
   float plane=view.y<-.0001 ? -camera.y/view.y : 1e6;
   vec4 sampleColor=texture(castPaint,uv);
   vec3 c=sampleColor.rgb;
-  bool actor=sampleColor.a>.6;
-  if(mirrorDepth<0. && sampleColor.a>.26 && sampleColor.a<.38 && plane<180.){
+  float skyCover=z>650.?sampleColor.a:0.;
+  bool actor=z<=650. && sampleColor.a>.6;
+  if(z<=650. && mirrorDepth<0. && sampleColor.a>.26 && sampleColor.a<.38 && plane<180.){
     vec3 pool=reflection(uv,camera.xyz+view*plane,rd,rayLength,plane,z);
     c=mix(pool,c,(sampleColor.a-.27)*8.4);
   }else if(water.w>=0. && plane<z && plane<180.){
@@ -151,6 +152,7 @@ void main(){
     c*=1.-vec3(.22,.21,.19)*shade;
   }
   if(actor)c=c*(1.09-.081*c);
+  if(skyCover>0.)c=mix(c,sampleColor.rgb*(1.09-.081*sampleColor.rgb),skyCover);
   float end=z*rayLength;
   if(lantern.w>.5)c+=glow(rd,end,lantern,.69);
   vec2 forward=vec2(sy,-cy);
@@ -181,5 +183,5 @@ void main(){
   c*=1.035-.41*vignette;
   c+=(hash(gl_FragCoord.xy)-.5)*.014;
   float blur=.18*smoothstep(10.,42.,z)+.53*(1.-smoothstep(1.1,3.,z));
-  frag=vec4(c,params.w>1.5 && !actor ? blur : 1.);
+  frag=vec4(c,params.w>1.5 && !actor ? mix(blur,1.,skyCover) : 1.);
 }

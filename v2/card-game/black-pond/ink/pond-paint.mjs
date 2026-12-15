@@ -239,13 +239,12 @@ ${realmSky}
 in vec2 uv;
 out vec4 pixel;
 void main(){
- if(skyCover<1. && skyCover<=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;
  vec2 p=(uv-vec2(frame.z,1.-frame.y))*vec2(frame.w,1.)/frame.x;
  float x=atan(p.x)+eye.w;
  if(realm!=0){
    vec2 view=vec2(x,p.y*cos(atan(p.x)));
    vec3 sky=realm==3?heavens(view):realm>=4?highlands(view):aegean(view);
-   pixel=vec4(mix(sky,air,max(0.,haze-.78)),1.);
+   pixel=vec4(mix(sky,air,max(0.,haze-.78)),skyCover);
    return;
  }
  float h=abs(p.y);
@@ -266,7 +265,7 @@ void main(){
    c=mix(vec3(.028,.073,.143),c,.46+.11*ripple);
    c+=vec3(.25,.32,.39)*smoothstep(.74,.84,ripple);
  }
- pixel=vec4(c,1.);
+ pixel=vec4(c,skyCover);
 }`;
 const penVertex =
   `#version 300 es
@@ -479,8 +478,12 @@ export function painter(gl, sharedDepth = false) {
       }
       if (skyFrom === skyTo || skyMix >= 1) horizonPass(skyTo, 1);
       else if (skyMix <= 0) horizonPass(skyFrom, 1);
-      else if (skyFrom < 0 || skyTo < 0) horizonPass(Math.max(skyFrom, skyTo), skyFrom < 0 ? skyMix : 1 - skyMix);
-      else {
+      else if (skyFrom < 0 || skyTo < 0) {
+        // Leave sky depth clear so shore.frag can composite the native sky underneath.
+        gl.depthMask(false);
+        horizonPass(Math.max(skyFrom, skyTo), skyFrom < 0 ? skyMix : 1 - skyMix);
+        gl.depthMask(true);
+      } else {
         gl.depthMask(false);
         horizonPass(skyFrom, 1);
         gl.depthMask(true);
@@ -489,6 +492,8 @@ export function painter(gl, sharedDepth = false) {
         gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
         horizonPass(skyTo, 1);
         gl.disable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ZERO);
+        gl.blendColor(0, 0, 0, 0);
       }
     }
     const u = use(solid);
