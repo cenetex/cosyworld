@@ -3,6 +3,7 @@ import { corpseAt, people } from "./rules.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { stageModelAllowed } from "./greek-stage-policy.mjs";
+import { playable } from "./shore-route.mjs";
 
 const originals = new Map(travellers.avatars.map((a) => [a.id, a.image]));
 originals.set("moth", "assets/moth.png");
@@ -44,8 +45,7 @@ function portraitFor(actor) {
 export function storyPortrait(actor) {
   if (actor.pose === "sleep") return !actor.rest;
   if (actor.id.startsWith("fate-")) return actor.cutout !== "./" + portraitFor(actor);
-  if (!actor.id.startsWith("greek-")) return false;
-  return /\/repertoire-/.test(actor.cutout ?? "") && actor.role === actor.id;
+  return false;
 }
 
 export function greekStage(stage, reduced, inkUnavailable) {
@@ -90,7 +90,7 @@ export function greekStage(stage, reduced, inkUnavailable) {
     place = scene.obscured || scene.reviewing ? null : scene.landscape;
     current = entries
       .filter(({ actor, state }) => {
-        const pose = !storyPortrait(actor) && /^(greek|solar)-/.test(actor.id);
+        const pose = !storyPortrait(actor) && (playable(actor.id) || /^(greek|solar)-/.test(actor.id));
         return stageModelAllowed(actor, pose ? actor.cutout?.slice(2) : portraitFor(actor), {
           ...scene,
           ...state,

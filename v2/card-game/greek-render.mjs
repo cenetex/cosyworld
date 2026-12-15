@@ -1,4 +1,4 @@
-import { shareModel } from "./cast-portraits.mjs";
+import { shareModel, unshareModel } from "./cast-portraits.mjs";
 import { sculpted, mountFigure } from "./black-pond/ink/stage-figures.mjs";
 import { expressionTrack } from "./live-expression.mjs";
 import { stagePalette } from "./stage-light-view.mjs";
@@ -48,6 +48,7 @@ function createCast(stage, reduced) {
     else slot.canvas.remove();
     slot.actor3d?.dispose();
     if (!still) {
+      unshareModel(figure);
       figure.style.removeProperty("--ink-x");
       figure.style.removeProperty("--ink-y");
       figure.style.removeProperty("--sculpture-floor");

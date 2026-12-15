@@ -88,7 +88,13 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     }
     for (const s of [-1,1]) {
       const lit = night && Math.sin(j*23.87+s*(2.87+j*.79)) > -.18;
-      wall(lit ? "#ffcf7e" : iron,x+s*.71,h-1.34,z+(variant===3 && s<0 ? 1.36 : 1.21),.55,.86,lit ? 2.25 : 1);
+      const wx = x+s*.71, wz = z+(variant===3 && s<0 ? 1.36 : 1.21);
+      wall(lit ? "#f2b05c" : iron,wx,h-1.34,wz,.55,.86,lit ? 1.45 : 1);
+      box(m.oak,[wx,h-.45,wz+.02],[.65,.09,.06]);
+      if (lit) {
+        box(m.oak,[wx,h-.91,wz+.02],[.045,.86,.03]);
+        box(m.oak,[wx,h-.91,wz+.02],[.55,.045,.03]);
+      }
     }
   }
   function column(x,y,z,h) {
@@ -167,8 +173,12 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     }
     if(night) for (const s of [-1,1]) {
       const p=x+1.64*s;
-      cylinder(iron,[p,y+1.9,z+.22],.23,.07,.24);
-      cylinder("#ffc35d",[p,y+2.13,z+.22],.37,.13,0);
+      beam(iron,[p,y+1.72,z-.06],[p,y+1.94,z+.22],.05);
+      cylinder(iron,[p,y+1.88,z+.22],.22,.06,.21,undefined,.9,10);
+      cylinder(m.bronze,[p,y+2.08,z+.22],.05,.21,.24,bronzeUV,1.1,10);
+      cylinder("#e8742a",[p,y+2.11,z+.22],.12,.14,.11,undefined,1.8,8);
+      cylinder("#ffbb4e",[p,y+2.21,z+.22],.21,.105,.04,undefined,2.7,8);
+      cylinder("#fff0b5",[p,y+2.16,z+.22],.19,.055,0,undefined,3.6,8);
     }
   }
   facade(1,false);
