@@ -192,3 +192,23 @@ it("models the cheekbone and eye socket without changing the rear of the skull",
   expect(depth(624)).toBe(0);
   model.dispose();
 });
+
+it("keeps the outer eye corner level for open and hooded recipes", () => {
+  const { model, pose } = rig("vale");
+  const [base, normals] = pose(0, { anime: false });
+  for (const [face, lid] of [
+    [undefined, undefined],
+    [[1, 1, 1, 1, -0.11], 0.464],
+  ]) {
+    const shaped = base.slice();
+    shapePortrait(shaped, normals.slice(), { yaw: 0, pitch: 0 }, face, lid);
+    const tilt =
+      (180 / Math.PI) *
+      Math.atan2(
+        local(shaped, 3229, upright) - local(shaped, 3214, upright),
+        Math.abs(local(shaped, 3229, across) - local(shaped, 3214, across)),
+      );
+    expect(Math.abs(tilt)).toBeLessThan(6);
+  }
+  model.dispose();
+});

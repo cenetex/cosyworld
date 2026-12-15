@@ -402,7 +402,7 @@ export async function createPortrait(gl, id, bytes) {
     const pitch = playable(id) && !roll ? 11 : id === "moth" ? 5 : 2;
     const look = id === "moth" ? 19 : playable(id) && turn < 0 ? -10 : 0;
     const face = framing === "portrait" && !resting
-      ? { weights: [.04, .04, .79, .04, .16, .18, turn > 0 ? -.22 : .22, .15, .15] }
+      ? { weights: [.14, .14, .75, .1, .24, .24, turn > 0 ? -.18 : .18, 0, 0] }
       : !reduced && !resting && !combat && !route?.walking &&
       !route?.reach && !route?.trading && !transfer && !prior && !aim
       ? expressionAt(time, expression, facing) : null;
