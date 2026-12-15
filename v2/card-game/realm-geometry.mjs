@@ -12,7 +12,6 @@ import { floorMarks, floorMesh, floorSupport } from "./black-pond/ink/stage-floo
 import { project, unprojectFloor } from "./black-pond/ink/pond-camera.mjs";
 import { painter } from "./black-pond/ink/pond-paint.mjs";
 import { stagePalette } from "./stage-light-view.mjs";
-import { worldOrigin } from "./realm-routes.mjs";
 import { placement } from "./shore-route.mjs";
 
 const origin = [0, 0, 0];
