@@ -12,6 +12,7 @@ import {
   packPeople,
   conditionsMet,
 } from "./pack-registry.mjs";
+import { seaLaneBlockedByGrudge } from "./world/mythic-odyssey.mjs";
 
 // A voyage takes one world round along authored lanes between docks.
 export const TRANSPORT_VERSION = 3;
@@ -140,7 +141,7 @@ export const laneConditions = (from, to) =>
     .find(Boolean) ?? null;
 const openLanes = (s, t, dock, actor = null, emptyRecall = false) =>
   lanesFrom(t, dock).filter((to) => {
-    if (!entityActive(s, to)) return false;
+    if (!entityActive(s, to) || (actor && seaLaneBlockedByGrudge(s, actor, dock, to))) return false;
     const lane = laneBetween(t, dock, to);
     return lane?.opensWith
       ? (emptyRecall && lane.emptyRecall === true) ||

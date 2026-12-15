@@ -60,6 +60,7 @@ import {
 import { recalled, validRecall } from "./quest-recall.mjs";
 import { isContestedTarget } from "./world/mythic-oaths.mjs";
 import { ransomOf, vengeanceOf } from "./world/mythic-wrath.mjs";
+import { homeAnchorOf } from "./world/mythic-odyssey.mjs";
 
 export const WANT_KINDS = ["item", "place", "person", "connect"];
 // A want may name a verb beyond the kind's own (hold, be at, talk). State
@@ -1016,6 +1017,10 @@ const stallStart = (s, id, want, api) =>
     api.metTurn?.(id) ?? 0,
     (s.actors[id].dwellUntil ?? 0) - MAX_DWELL,
   );
+const anchoredHomeWant = (s, id, want) => {
+  const anchor = homeAnchorOf(s, id);
+  return Boolean(anchor && want?.kind === "place" && want.target === anchor.place);
+};
 export function reviseStalledWants(s, actors, api, before = s) {
   for (const [id, a] of Object.entries(s.actors)) {
     if (a.want && !api.player(id) && !entityActive(s, id))
@@ -1039,6 +1044,7 @@ export function reviseStalledWants(s, actors, api, before = s) {
   for (const id of actors) {
     if (vengeanceOf(s, id) || ransomOf(s, id)) continue;
     const want = wantOf(s, id);
+    if (anchoredHomeWant(s, id, want)) continue;
     if (
       want &&
       (want.kind === "place" || want.kind === "person") &&
@@ -1061,7 +1067,7 @@ export function reviseStalledWants(s, actors, api, before = s) {
   for (const id of Object.keys(s.actors).sort()) {
     if (vengeanceOf(s, id) || ransomOf(s, id)) continue;
     const a = s.actors[id], want = a.want;
-    if (!want) continue;
+    if (!want || anchoredHomeWant(s, id, want)) continue;
     const doomed = Boolean(a.doom && !a.fate);
     const doomSince = doomed ? Math.max(stallStart(s, id, want, api), a.doom.turn ?? 0) : stallStart(s, id, want, api);
     const roams = doomed && (travels(id, s) || Boolean(api.wanders?.(id)));
