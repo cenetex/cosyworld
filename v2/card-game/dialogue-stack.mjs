@@ -163,10 +163,8 @@ export function createDialogueStack({
       ? sharedSession.state.queue?.some(entry => entry.status === "working") &&
         !sharedNextLine(readerState(), room, getSharedLineSeq() ?? getSharedLineStart() ?? -Infinity)
       : localReplyPending() && !exchange.hasUnreadLines;
-    const hidden = !pendingReply || getReviewing() || sleepView.reading || Boolean(getQuestOpen());
-    if (replyStatus.hidden === hidden) return;
-    replyStatus.hidden = hidden;
-    syncDialogueShown();
+    replyStatus.toggleAttribute("data-pending",
+      Boolean(pendingReply && !getReviewing() && !sleepView.reading && !getQuestOpen()));
   }
 
   function nextSharedLine() {
@@ -516,7 +514,6 @@ export function createDialogueStack({
     } else {
       reveal.cancel();
       setCompletedSpokenLine(null);
-      speechSounds.stop();
       characterSpeech.clear({
         keepPrefetch: Boolean(localRuntime() && exchange.preparing),
       });
@@ -666,9 +663,7 @@ export function createDialogueStack({
   // forward when it leaves; reduced motion crossfades. The hand never moves.
   function syncDialogueShown() {
     dialogue.hidden = Boolean(document.querySelector("#travel.travelling[data-shore-walk]")) ||
-      (speechRow.hidden && actionPanelEl.hidden && replyStatus.hidden);
-    const footer = speechRow.hidden || !actionPanelEl.hidden ? dialogue : speechHint.parentElement;
-    if (replyStatus.parentElement !== footer) footer.append(replyStatus);
+      (speechRow.hidden && actionPanelEl.hidden);
     syncLayering();
   }
 

@@ -12,7 +12,6 @@ export function createSpeechText({
   setStyle,
   sceneCards,
   repage,
-  stopSounds,
 }) {
   const painter = createRevealPainter(text, { rest: true });
   let pageKey = null,
@@ -99,7 +98,6 @@ export function createSpeechText({
         pageKey = value.pageKey;
         complete = null;
         text.scrollTop = 0;
-        stopSounds();
         glyphs = letterSpans(value.page);
         text.replaceChildren(...glyphs);
         text.dataset.page = value.pageKey.split("#").at(-1).split(":")[0];

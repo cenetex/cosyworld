@@ -419,3 +419,44 @@ body[data-hand-expanded="true"] #hand[aria-busy="false"] .card[data-pair]::after
   font: 600 12px/1.15 system-ui, sans-serif;
   pointer-events: none;
 }
+
+.title-intro > .title-skip {
+  position: absolute;
+  z-index: 2;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  min-width: 44px;
+  color: #fff4dc;
+  background: #000c;
+  font: 1rem Georgia, serif;
+}
+
+@media (max-width: 480px) {
+  .play-dock {
+    padding-inline: 0;
+  }
+  body[data-hand-expanded] #hand.hand {
+    --hand-inline: 4vw;
+    --card-height: 35vw;
+    --fan-overlap: 1.6vw;
+  }
+  #hand > .card-frame {
+    max-width: calc(var(--card-height) * 2 / 3);
+  }
+  #hand .card .name {
+    font-size: max(12px, var(--label-size));
+    font-family: "Arial Narrow", system-ui, sans-serif;
+    padding: 6px 6px 1.5em 4px;
+    text-transform: none;
+  }
+  .stage:not([data-combat="true"]) ~ .play-dock #hand .card:not([data-unrevealed="true"]) .name {
+    opacity: 1;
+  }
+  body[data-hand-expanded="false"] .dialogue:has(+ .play-dock:not([data-selected="true"])) {
+    bottom: calc(var(--dock-height) + 2px);
+  }
+  body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand {
+    --resting-show: 1;
+    height: calc(var(--card-height) + var(--hand-top) + 12px);
+  }
+}
