@@ -2,7 +2,7 @@ import { realmPaths, realmPlaces, roomCamera, passage, joinSites } from "./realm
 import { projectFoot } from "./shore-route.mjs";
 import { scenes, sceneLink, shorePlace, valleyJourney } from "./shore-scenes.mjs";
 import { backdrop } from "./scene.mjs";
-import { places, frontierLayout, voidNumber, visibleExits } from "./rules.mjs";
+import { places, frontierLayout, voidNumber, visibleExits, placeLightSource } from "./rules.mjs";
 
 const rooms = {
   id: "realm",
@@ -76,7 +76,8 @@ export function realmSite(input) {
   const { id, painting, world, blocked, overlay } = input;
   if (blocked || !realmPlaces.has(id)) return null;
   if (id !== "forest-cottage" && shorePlace(input)) return scenes.get(id);
-  if (overlay || input.upgrade || input.resident) return null;
+  const loom = id === "greek-jocasta-rooms" && /\/jocasta-rooms-(hanging|shrouded)\.webp$/.test(painting);
+  if (overlay || input.upgrade || (input.resident && !loom)) return null;
   if (id === "pond" || !painting) return null;
   if ((!places[id].backdrop || painting !== "./" + places[id].backdrop) &&
       painting !== backdrop(id, world) && painting !== backdrop(id, world, () => true))
@@ -201,7 +202,14 @@ function neighborhood(input, site, covered, closed, limit) {
       neighbors.push(cell);
     }
   }
-  return { trip: null, neighbors: neighbors.slice(0, limit), roads };
+  const doorways = [];
+  if (!site.region.streamed && world?.actors?.[traveler]) {
+    for (const id of placeLightSource.openDoorways(world, site.id, traveler, closed)) {
+      const room = routeSite(id);
+      if (room) doorways.push({ site: room, offset: joinSites(room, site).shift });
+    }
+  }
+  return { trip: null, neighbors: neighbors.slice(0, limit), roads, doorways };
 }
 
 const roadKey = route => [route.a.id, route.b.id].sort().join("/");
@@ -219,10 +227,7 @@ export function realmWindow(input, site, walk, covered, closed, limit = 4) {
     leaving: after.has(cellKey(from)) ? 0 : 1,
     entering: before.has(cellKey(site)) ? 0 : 2,
   } : null;
-  if (route?.kind === "door") {
-    if (from.region.streamed) trip.leaving = 0;
-    else trip.entering = 0;
-  }
+  if (route?.continuous) trip.leaving = trip.entering = 0;
   const merged = new Map();
   const mounted = new Set([cellKey(from), cellKey(site)]);
   const neighbors = [];
@@ -236,17 +241,22 @@ export function realmWindow(input, site, walk, covered, closed, limit = 4) {
       return;
     }
     const offset = shift ? cell.offset.map((v, i) => v + shift[i]) : cell.offset;
-    const next = { ...cell, phase, offset };
+    const next = { ...cell, phase: route?.continuous ? 0 : phase, offset };
     merged.set(key, next);
     const id = cellKey(cell.site);
     if (mounted.has(id) || !(before.has(id) || after.has(id))) return;
-    next.scenery = !before.has(id) ? 2 : !after.has(id) ? 1 : 0;
+    next.scenery = route?.continuous ? 0 : !before.has(id) ? 2 : !after.has(id) ? 1 : 0;
     neighbors.push(next);
     mounted.add(id);
   }
   for (const cell of arrival.roads) include(cell, 2);
   for (const cell of departure.roads) include(cell, 1, route?.shift);
-  return { trip, neighbors, roads: [...merged.values()] };
+  const doorways = [...arrival.doorways];
+  for (const cell of departure.doorways ?? []) {
+    if (cell.site.id === site.id || closed(cell.site.id) || doorways.some(c => c.site.id === cell.site.id)) continue;
+    doorways.push({ ...cell, offset: cell.offset.map((v, i) => v + (route?.shift[i] ?? 0)) });
+  }
+  return { trip, neighbors, roads: [...merged.values()], doorways };
 }
 
 export function belowWaterline({ trip, roads }) {

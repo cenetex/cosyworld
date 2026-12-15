@@ -37,15 +37,20 @@ function court({ block, turn, frieze, column, stroke, quad, triangle }, painting
     block(x,1.21,z,.017,edge-1.21,.018,linen);
     turn(x,1.07,z,[[0,.025],[.086,.052],[.18,.012]],ashlar,6);
   }
-  if (lost) for (const s of sides) {
-    const at = t => [s*(.36+1.01*t), 2.68+.96*t*t,-3.17+.03*Math.sin(t*14)];
-    for(let i=0;i<18;i++){
-      const a=at(i/18), b=at((i+1)/18);
-      const lower=([x,y,z])=>[x,y-.33,z+.06];
-      quad(a,b,lower(b),lower(a),dusk);
-      stroke([lower(a),lower(b)],honey,2.5);
+  if (lost) {
+    const shade = [
+      [3.28, .08, .19], [3.24, .01, .29], [3.12, -.03, .33], [3.05, -.1, .31],
+      [2.97, -.22, .18], [2.86, -.28, .12], [2.26, -.34, .19], [1.52, -.32, .24],
+      [1.36, -.26, .2],
+    ];
+    for (let i = 1; i < shade.length; i++) {
+      const [y, a, b] = shade[i - 1], [h, u, v] = shade[i];
+      quad([a,y,-3.21], [b,y,-3.21], [v,h,-3.21], [u,h,-3.21], dusk);
     }
-    block(.36*s,1.47,-3.14,.31,1.23,.04,dusk);
+    for (const x of [-.13, .06])
+      quad([x,1.38,-3.21], [x+.11,1.38,-3.21], [x+.13,1.07,-3.21], [x+.05,1.1,-3.21], dusk);
+    for (const x of [-.22, -.1, .02])
+      stroke([[x,2.71,-3.19],[x-.05,1.9,-3.19],[x,1.39,-3.19]], umber, 1.64);
   }
   if (laid || grave) {
     block(0,.65,-1.56,3.54,.04,1.23,dusk,honey);

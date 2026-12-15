@@ -26,7 +26,7 @@ function street(prefix, first, ...road) {
 
 district("", [
   ["reflected-shore", 0, 0, 0], ["theban-coast", -15, 0, -55], ["wilderness-valley", 54.3, -2.31, -5.58],
-  ["boardyai-parlour", -10.04, -.198, -12.4], ["ratiradio-staff-kitchen", -8.45, -.198, -12.4],
+  ["boardyai-parlour", -14.46, -.198, -12.4], ["ratiradio-staff-kitchen", -8.45, -.198, -12.4],
   ["ruby-high-courtyard", -37, 0, -21], ["attic", 11.5, -.54, 18.52],
   ["train", -22, 0, -.8], ["pavilion", -18, 0, 13], ["clearing", -2, 0, 24],
   ["theatre", -17, .7, 29], ["belfry", -33, 1.3, 19], ["hill", 15, .7, 33],
@@ -41,7 +41,7 @@ street("ruby-high-", "courtyard", "greenhouse", "science-lab");
 const greek = (...line) => street("greek-", ...line);
 district("greek-", [
   ["fates-terrace", -78, 6, -74], ["polynices-hollow", -4.65, -.3, -83],
-  ["jocasta-rooms", 51, 4.98, -82.35], ["heracles-altar", 73, 5.1, -85],
+  ["jocasta-rooms", 51, 4.98, -80.45], ["heracles-altar", 73, 5.1, -85],
   ["road-cithaeron-eleusis", 36, 3.3, -123], ["piraeus", 55, 0, -40],
   ["civic-avenue", 72, .86, -52], ["north-gate", 105, .86, -42],
   ["demos-house", 152, .86, -70], ["thinkery", 117, .68, -72], ["jury-house", 89, .86, -55],

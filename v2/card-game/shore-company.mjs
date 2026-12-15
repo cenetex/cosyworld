@@ -321,6 +321,7 @@ export function residentCast(previous, state, input, scenes, closed) {
   if (local) include(local, [0, 0, 0], 1);
   if (trip) include(trip.route.a, trip.route.shift, trip.leaving);
   for (const cell of terrain.neighbors) include(cell.site, cell.offset, cell.scenery);
+  for (const cell of terrain.doorways ?? []) include(cell.site, cell.offset, 0);
   cells.delete(site.id);
   const active = new Set(actors.map(a => a.id));
   const remote = [];
@@ -442,11 +443,10 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     const watching = resting && !gathering && !walking &&
       (actor.slot === 0 || actor.slot === 2);
     const direction = actor.slot === 0 ? .79 : -.97;
-    const door = trip?.route?.kind === "door";
     const transition = state.terrain?.trip;
     const presence = !trip?.route || traveler ? 1 : actor.leaving
-      ? door ? 1 - smooth(t / .21) : transition?.leaving ? 1 - smooth((t - .55) / .4) : 1
-      : door ? smooth((t - .78) / .2) : transition?.entering ? smooth((t - .05) / .4) : 1;
+      ? transition?.leaving ? 1 - smooth((t - .55) / .4) : 1
+      : transition?.entering ? smooth((t - .05) / .4) : 1;
     placement.set(figure, {
       point, home,
       climb: point.climb,

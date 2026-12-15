@@ -27,9 +27,9 @@ function attachRooms(cells) {
     if (!doors || site.region.streamed) continue;
     const station = site.id === "behind-station";
     const open = station
-      ? [["boardyai-parlour", doors.parlour, 1], ["ratiradio-staff-kitchen", doors.kitchen, -1]]
-      : [["greek-jocasta-rooms", doors.jocasta, 0]];
-    for (const [id, entry, side] of open) {
+      ? [["boardyai-parlour", doors.parlour], ["ratiradio-staff-kitchen", doors.kitchen]]
+      : [["greek-jocasta-rooms", doors.jocasta]];
+    for (const [id, entry] of open) {
       if (!entry || cells.some(cell => cell.site.id === id)) continue;
       const room = { id, region: { streamed: true } };
       const base = worldOrigin(site);
@@ -37,8 +37,6 @@ function attachRooms(cells) {
         site: room, preview: true, phase,
         style: { id, seed, night, painting: typeof entry === "string" ? entry : "" },
         offset: worldOrigin(room).map((v, i) => v - base[i] + offset[i]),
-        side: doors.parlour && doors.kitchen ? side : 0,
-        edge: -10.145 + offset[0],
       });
     }
   }
@@ -51,8 +49,10 @@ function ends(site, style, walk) {
   if (overland(r) || r.kind === "cliff") return [from, to];
   if (r.kind === "door") {
     const yard = r.a.region.streamed ? to : from;
-    if (yard.site.id === "behind-station") yard.back = -8.5 + yard.offset[2];
-    else if (!yard.style.doors?.jocasta) yard.style = { ...yard.style, doors: { jocasta: true } };
+    if (yard.site.id === "behind-station") {
+      const name = [r.a.id, r.b.id].includes("boardyai-parlour") ? "parlour" : "kitchen";
+      yard.style = { ...yard.style, doors: { ...yard.style.doors, [name]: true } };
+    } else if (!yard.style.doors?.jocasta) yard.style = { ...yard.style, doors: { jocasta: true } };
   } else {
     const mid = r.link?.center ?? (centered(r.a) + r.shift[0] + centered(r.b)) / 2;
     const reach = r.link?.halfSpan ?? 1.14;
@@ -105,6 +105,23 @@ function ends(site, style, walk) {
   return cells;
 }
 
+const partitionX = depth => -10.145 - 1.42 * smoothStep((depth - 8.52) / 3.8);
+
+function stationHall({ box, quad }, { offset: [x, y, z], style: { doors } }) {
+  for (const [open, u] of [[doors.parlour, -10.94], [doors.kitchen, -9.35]]) {
+    if (!open) continue;
+    box("#784831", [x + u, y + .4, z - 9.5], [1.55, .1, 3.86]);
+    for (const depth of [8.55, 9.04, 9.53, 10.02])
+      box("#a97546", [x + u, y + .45, z - depth], [1.54, .006, .034]);
+  }
+  const at = (depth, h) => [x + partitionX(depth), y + h, z - depth];
+  for (let i = 0; i < 14; i++) {
+    const d = 8.52 + i * .45;
+    for (const [a, b, color] of [[.38, 1.3, "#743c33"], [1.3, 1.37, "#c17e48"], [1.37, 3.76, "#39505a"]])
+      quad(color, [at(d, a), at(d + .45, a), at(d + .45, b), at(d, b)], undefined, .9 + .08 * (i % 2));
+  }
+}
+
 function translate(data, stride, cell) {
   const { offset, side, edge } = cell;
   const scale = stride !== 9 ? roomScale(cell.site.id) : 1;
@@ -121,7 +138,7 @@ function translate(data, stride, cell) {
     if (backdrop && cell.horizon && !cell.phase)
       for (let j = i + 8; j < i + size; j += step) data[j] += 64 * cell.horizon;
     const mask = !backdrop && cell.mask;
-    let outside = !!side || cell.back != null,
+    let outside = !!side || cell.back != null || !!cell.partition,
       front = !!side && !!p && !cell.passage,
       high = false;
     let x = Infinity, y = Infinity, z = Infinity, X = -Infinity, Y = -Infinity, Z = -Infinity;
@@ -157,7 +174,12 @@ function translate(data, stride, cell) {
       data[j + 2] = data[j + 2] * scale + offset[2];
       if (cell.back != null && data[j + 2] < cell.back) data[j + 2] = cell.back;
       else if (side && (data[j] - edge) * side > 0) data[j] = edge;
-      else outside = false;
+      else if (cell.partition) {
+        const { x, z, direction } = cell.partition;
+        const seam = x + partitionX(z - data[j + 2]);
+        if (direction * (data[j] - seam) > 0) data[j] = seam;
+        else outside = false;
+      } else outside = false;
       if (mask) {
         x = Math.min(x, data[j]);
         y = Math.min(y, data[j + 1]);
@@ -178,14 +200,7 @@ const overland = route => route && (route.link?.form === "path" || (!route.link 
 function bridge(kit, [a, b], { kind, link }) {
   if (link) return stairway(kit, link.model ?? link, b.style.night);
   const { box, beam, cylinder } = kit;
-  if (kind === "door") {
-    const yard = a.site.region.streamed ? b : a;
-    if (yard.site.id !== "behind-station") return;
-    const [dx, dy, dz] = yard.offset;
-    const x = dx + ([a, b].some((s) => s.site.id === "boardyai-parlour") ? -10.94 : -9.35);
-    box("#704335", [x, dy + 0.4, dz - 9.5], [2.4, 0.1, 3.86]);
-    return;
-  }
+  if (kind === "door") return;
   const x = (a.edge + b.edge) / 2,
     z = location(b.site).z,
     y = location(b.site).y;
@@ -243,7 +258,7 @@ for (const { from, to, kind } of realmPaths.values()) {
 
 export async function prepareRealm(site, style, walk, cache = (_, __, build) => build(), neighbors = [], roads = neighbors) {
   const cells = ends(site, style, walk);
-  const temporary = walk?.entering != null && !["mirror", "garret"].includes(walk.route?.link?.form) ? 3 : 0;
+  const temporary = walk?.entering != null && !walk.route?.continuous ? 3 : 0;
   for (const cell of cells) if (cell.preview) cell.phase = temporary;
   const route = walk?.route;
   const joins = [], cliffs = [];
@@ -258,7 +273,16 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
     else continue;
     if (mount) cells.push({ site: next.site, style: next.style, offset: next.offset, phase: next.scenery });
   }
-  if (!route || overland(route) || route.kind === "cliff") attachRooms(cells);
+  if (!route || overland(route) || route.kind === "cliff" || route.kind === "door") attachRooms(cells);
+  const station = cells.find(c => c.site.id === "behind-station");
+  if (station?.style.doors?.kitchen || station?.style.doors?.parlour) {
+    const [x, , z] = station.offset;
+    station.back = z - 8.5;
+    for (const cell of cells) {
+      const direction = cell.site.id === "boardyai-parlour" ? 1 : cell.site.id === "ratiradio-staff-kitchen" ? -1 : 0;
+      if (direction) cell.partition = { x, z, direction };
+    }
+  }
   const radio = cells.find(c => c.site.id.startsWith("ratiradio-") && !c.preview);
   let court;
   if (radio) {
@@ -303,7 +327,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       const build = sceneBuilder(set.id);
       const mesh = roomMesh(build, set, cell.preview ? set.exitSide : cell.side || cell.exit, cache);
       if (set.id === "attic" && !set.portal) for (const batch of buildTerrain(atticWater, cell)) addBatch(batch, cell.phase);
-      const part = roomScale(set.id) !== 1 || cell.facade || cell.mask || cell.ledge || cell.plaza || cell.side || cell.preview || cell.offset !== origin ? {
+      const part = cell.partition || roomScale(set.id) !== 1 || cell.facade || cell.mask || cell.ledge || cell.plaza || cell.side || cell.preview || cell.offset !== origin ? {
         ...mesh,
         vertices: translate(mesh.vertices.slice(), 7, cell),
         strokes: translate(mesh.strokes.slice(), 11, cell),
@@ -320,7 +344,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       const door = route?.kind === "door";
       const through = cells.some((c) => c.site.id === "boardyai-parlour") ? "parlour" : "kitchen";
       const preview = cells.some((c) => c.preview);
-      cell.horizon = region === site.region ? (route ? 2 : 0) : region === route?.a.region ? 1 : -1;
+      cell.horizon = route?.continuous ? 0 : region === site.region ? (route ? 2 : 0) : region === route?.a.region ? 1 : -1;
       const terrain = walk?.route?.link?.form === "mirror" ? { ...set, mirrorWalk: true } :
         station && (door || preview) ? { ...set, doors: { ...set.doors, through: preview ? "both" : through } } : set;
       const campus = region.id === "reflected-shore" && cells.some(c => c.site.id === "ruby-high-courtyard");
@@ -343,6 +367,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   }
   if (court) for (const batch of buildTerrain(kit => rainCourt(kit, [0, court[1], 0], style.night)))
     addPlan(batch, roomScale(radio.site.id), 0, court);
+  if (station?.style.doors?.kitchen || station?.style.doors?.parlour) batches.push(...buildTerrain(stationHall, station));
   if (route && !overland(route) && route.kind !== "cliff")
     for (const batch of buildTerrain(kit => bridge(kit, cells, route))) addPlan(batch, route.link?.scale, temporary);
   for (const { link, offset, phase } of cliffs) {

@@ -218,7 +218,9 @@ it("opens the forecourt onto Jocasta's actual room only when accessible", async 
   expect(neighbors.some(n => n.site.id === room.id)).toBe(false);
   const loaded = await prepareRealm(yard, style(yard), null, undefined, neighbors, roads);
   const hit = collisionProbe(loaded, z - 16);
-  expect(hit([x + 1, y + .7, z - 5], [x + 1, y + .7, z - 14])).toBeUndefined();
+  const loom = worldOrigin(room)[2] - worldOrigin(yard)[2];
+  expect(hit([x + 1, y + .7, z - 5], [x + 1, y + .7, loom - 3])).toBeUndefined();
+  expect(hit([x + 1, y + .7, loom - 3], [x + 1, y + .7, loom - 6])).toBeDefined();
   for (const dx of [-2, 2])
     expect(hit([x + 1 + dx, y + 1.6, z - 4], [x + 1 + dx, y + 1.6, z - 6])).toBeDefined();
   expect(hit([x + 1, y + 4.5, z - 4], [x + 1, y + 4.5, z - 6])).toBeDefined();

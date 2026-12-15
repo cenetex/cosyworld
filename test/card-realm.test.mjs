@@ -155,7 +155,9 @@ it("opens real rooms beyond both doorways and keeps Boardy on the shared stage",
       route = joinSites(yard, room);
     const style = room.region.describe(input(id));
     const trip = await prepareRealm(room, style, { source: local, route });
-    expect(trip.rooms).toHaveLength(1);
+    expect(trip.rooms).toHaveLength(2);
+    expect(trip.rooms.filter(r => r.current)).toHaveLength(1);
+    expect(trip.rooms.some(r => r.phase)).toBe(false);
     expect(trip.batches.some((b) => b.material === (id === "boardyai-parlour" ? "parlour" : "kitchen"))).toBe(
       false,
     );

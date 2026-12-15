@@ -645,6 +645,7 @@ export function createShoreView({
     if (state.company) state.actors = state.actors.filter(a => !a.leaving);
     walk.finish?.();
     const streamed = !!walk.route;
+    const keep = walk.route?.continuous;
     if (walk.trail) state.region = state.site.region;
     walk = false;
     if (streamed || state.terrain.roads.some(r => r.phase || r.scenery)) {
@@ -653,7 +654,7 @@ export function createShoreView({
       posed = null;
       state.terrain = realmWindow(input, state.site, null, cardIsCovered, cardIsClosed, weak ? 2 : 4);
       state.low = belowWaterline(state.terrain);
-      prepareLandscape(gpu, state.site, state.local, state.terrain);
+      if (!keep) prepareLandscape(gpu, state.site, state.local, state.terrain);
     }
     state.departure = null;
     state.residents = residentCast(state, state, input, scenes, cardIsClosed);

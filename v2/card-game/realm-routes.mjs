@@ -1,5 +1,6 @@
 import { foldTrail } from "./landscape/folded-trails.mjs";
 import forest from "./forest.json" with { type: "json" };
+import { isVault } from "./landscape/portals.mjs";
 import { roadHeight, roadDepth } from "./shore-escort.mjs";
 import { canonicalPlace, crossings, packDefinitions, places, transports, frontierLayout, voidNumber, placeLightSource } from "./rules.mjs";
 import { trailRoutes, groupClose, projectFoot } from "./shore-route.mjs";
@@ -214,6 +215,8 @@ export function previewSign(site, target, local) {
   return Math.sign(b.x - a.x || a.z - b.z);
 }
 
+const portals = new Set(["door", "mirror", "garret", "ladder", "campus", "spiral", "threshold"]);
+
 export function joinSites(a, b, wheeled = false) {
   const kind = passage(a.id, b.id);
   if (!kind) return null;
@@ -229,7 +232,8 @@ export function joinSites(a, b, wheeled = false) {
   const door = kind === "door";
   const entering = !a.region.streamed;
   const leaving = kind === "path" && a.id === "forest-cottage";
-  const x = [a.id, b.id].includes("boardyai-parlour") ? -10.94 : -9.35;
+  const parlour = [a.id, b.id].includes("boardyai-parlour");
+  const x = parlour ? -10.94 : -9.35;
   let points;
   if (link) {
     link.depth = q[2] - p[2];
@@ -243,6 +247,10 @@ export function joinSites(a, b, wheeled = false) {
       ? [[2.5, 0], [2.69, .134], [2.88, .292], [3.07, .45], [6.2, .45]]
           .map(([d, h]) => [yard.x + 1 + dx, yard.y + h + dy, yard.z - d + dz])
       : [-6.76, -7.04, -7.7, -8.8].map((z, i) => [x + dx, (i ? 0.452 : 0.322) + dy, z + dz]);
+    if (parlour) {
+      for (const [u, v] of [[-.07, -9.6], [-.38, -10.43], [-1.2, -11.3], [-2.54, -12.03]])
+        sill.push([x + u + dx, .452 + dy, v + dz]);
+    }
     points = [p, ...(entering ? sill : sill.reverse()), q];
   } else {
     trails ??= surveyTrails();
@@ -256,13 +264,14 @@ export function joinSites(a, b, wheeled = false) {
   const length = route.mark("vale", 0, 0).length;
   const path = link?.form === "path";
   const ladder = link?.form === "ladder";
-  const gap = door ? .135 : Math.min(.12, .92 / length);
-  const merge = Math.min(.2, 2.15 / length);
+  const gap = parlour ? .105 : door ? .135 : Math.min(.12, .92 / length);
+  const merge = parlour ? .145 : Math.min(.2, 2.15 / length);
   const side = (path || door) && q[2] > p[2] ? -1 : 1;
   return {
     a,
     b,
     kind,
+    continuous: portals.has(kind) || isVault(a.id) || isVault(b.id),
     sign,
     link,
     shift,
@@ -284,7 +293,7 @@ export function joinSites(a, b, wheeled = false) {
       const lateral = Math.abs(point.x - lead.x);
       const pass = 4 * blend * (1 - blend);
       const bow = .62 * pass * (1 - smoothStep((lateral - .25) / .65));
-      const portal = link?.form === "garret" || link?.form === "mirror";
+      const portal = (door && (entering ? b : a).id === "greek-jocasta-rooms") || link?.form === "garret" || link?.form === "mirror";
       const depth = portal ? Math.min(1, Math.abs(lead.z - point.z) / Math.max(.001, gap * length * blend)) : 0;
       const stride = link?.scale ? .28 - .2 * blend : .28;
       point.z += side * (bow + (door || ladder ? 0 : stride * blend)) * (1 - depth);
@@ -316,6 +325,14 @@ export function joinSites(a, b, wheeled = false) {
         lens[1] = mix(lens[1], point.y + 1.18, middle);
         lens[2] = mix(lens[2], point.z + 2.87, middle);
         lens[3] *= 1 - middle;
+        if (parlour) {
+          const z = (entering ? shift[2] : 0) - point.z;
+          const clear = smoothStep((z - 10.93) / 1.15);
+          const hinge = smoothStep((z - 6.9) / 1.5) * (1 - clear);
+          lens[0] = mix(lens[0], x + (entering ? shift[0] : 0), hinge);
+          lens[2] -= .71 * hinge;
+          lens[3] = mix(lens[3], Math.atan2(point.x - lens[0], lens[2] - point.z), middle);
+        }
       }
       return lens;
     },
