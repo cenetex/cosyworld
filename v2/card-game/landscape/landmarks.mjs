@@ -5,7 +5,9 @@ import { grade } from "./valley.mjs";
 const oak = "#684331",
   iron = "#393940",
   granite = "#85827b",
-  shale = "#606670";
+  shale = "#606670",
+  moss = "#4c772a",
+  spray = "#eefcff";
 
 function lantern({ box, beam, cylinder }, [x, y, z], night) {
   box(oak, [x - 0.37, y - 0.84, z], [0.13, 2.77, 0.13]);
@@ -23,6 +25,10 @@ function lantern({ box, beam, cylinder }, [x, y, z], night) {
   );
   cylinder(iron, [x, y + 0.15, z], 0.11, 0.2, 0.046);
   box(iron, [x, y - 0.17, z], [0.27, 0.056, 0.27]);
+  for (const [u, w] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+    beam(iron, [x + 0.13 * (u + w), y - 0.31, z + 0.13 * (w - u)], [x + 0.08 * (u + w), y + 0.03, z + 0.08 * (w - u)], 0.018);
+    beam(iron, [x + 0.06 * u, y + 0.5 + 0.06 * w, z], [x - 0.06 * w, y + 0.5 + 0.06 * u, z], 0.016);
+  }
 }
 
 function arch({ box, quad, rock }, field) {
@@ -38,7 +44,7 @@ function arch({ box, quad, rock }, field) {
       );
     for (let j = 0; j < 13; j++)
       rock(
-        "#4c772a",
+        moss,
         [x + 0.25 * Math.sin(2 * j), 2.72 - j * 0.12, -0.46],
         [0.39, 0.34, 0.32],
         undefined,
@@ -96,6 +102,24 @@ function arch({ box, quad, rock }, field) {
       [0.76, 0.82, 1.1, 1.23],
     );
     rock("#b2ecee", [x, 0.04, -6.91], [0.42, 0.37, 0.5]);
+  }
+  for (let j = 0; j < 6; j++) {
+    const x = -19.6 + 0.3 * j,
+      h = 0.42 + 0.14 * Math.sin(j * 2.3),
+      s = 0.24 + 0.05 * Math.cos(j);
+    for (const t of [-1, 1])
+      quad(
+        j % 2 ? spray : "#d3f4f7",
+        [
+          [x - s, 0.02, -6.75 - t * s],
+          [x + s, 0.02, -6.75 + t * s],
+          [x + 0.7 * s, h, -6.75 + 0.7 * t * s],
+          [x - 0.7 * s, h, -6.75 - 0.7 * t * s],
+        ],
+        undefined,
+        [1.18, 1.18, 1.32, 1.32],
+      );
+    rock(j % 2 ? moss : shale, [x + 0.08, 3.12 + 0.07 * Math.sin(j), -7.86], [0.36, 0.27, 0.42], undefined, 0.85 + 0.2 * Math.cos(j * 1.7));
   }
 }
 

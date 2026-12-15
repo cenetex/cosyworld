@@ -42,6 +42,7 @@ void main(){
   col=pigment;
   mat=kind;
   if(kind==5.)world.x+=.016*sin(clock*1.1+position.z*9.+position.x)*max(0.,position.y);
+  if(kind==2.)world.xz+=.009*vec2(sin(clock*1.3+position.x*3.),cos(clock*.9+position.z*4.))*max(0.,position.y);
   vec3 p=world;
   p.y*=mirror;
   gl_Position=clip(p);
@@ -111,7 +112,7 @@ void main(){
    }
  }
  if(mat>2.5&&mat<3.5)c=col*(.24+.89*glow);
- if(mat==4.)c=col*(1.09+.16*daub);
+ if(mat==4.)c=col*(1.09+.16*daub)*(1.+.05*sin(clock*7.3+world.x*11.)+.03*sin(clock*13.+world.z*9.));
  if(realm==0 && mat<.5){
    vec3 pane=vec3(clamp(world.x,-6.15,-2.54),1.8,-3.94)-world;
    c+=vec3(.25,.085,.031)*exp(-1.83*dot(pane,pane));
@@ -165,7 +166,8 @@ void main(){
    float r2=dot(v,v);
    float reach=1.-smoothstep(1.,5.,r2);
    float bounce=.28+.72*max(0.,dot(n,v)*inversesqrt(r2+.02));
-   float fire=lights[i].w*(mat==4.?.27:bounce)*reach/(.42+r2);
+   float breathe=1.+.06*sin(clock*4.3+lights[i].x*7.)+.04*sin(clock*9.1+lights[i].z*5.);
+   float fire=lights[i].w*breathe*(mat==4.?.27:bounce)*reach/(.42+r2);
    c+=vec3(1.,.47,.12)*(.28+.48*c)*fire*(.87+.26*daub);
  }
  float drift=veil*(.68+.55*noise(world.xz*.62+clock*.018));

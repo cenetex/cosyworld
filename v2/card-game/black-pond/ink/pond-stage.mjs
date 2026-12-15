@@ -61,6 +61,7 @@ export function inkStage(stage, reduced, getPalette) {
     state,
     shot,
     frame = 0,
+    idle = 0,
     start = 0,
     last = 0,
     failed = false,
@@ -77,7 +78,8 @@ export function inkStage(stage, reduced, getPalette) {
     observer.disconnect();
     stage.querySelectorAll("[data-ink-prop]").forEach((el) => el.remove());
     cancelAnimationFrame(frame);
-    frame = start = last = 0;
+    clearTimeout(idle);
+    frame = idle = start = last = 0;
     shot = state = null;
     previous.width = 0;
   }
@@ -204,12 +206,15 @@ export function inkStage(stage, reduced, getPalette) {
       }
       canvas.dataset.camera = camera.map((n) => n.toFixed(4)).join(",");
       if (camera !== target && !reduced.matches) schedule();
+      else if (!reduced.matches && !document.hidden && canvas.isConnected) idle = setTimeout(schedule, 75);
     } catch (error) {
       lost();
       console.warn(error.message);
     }
   }
   function schedule() {
+    clearTimeout(idle);
+    idle = 0;
     if (state && !frame) frame = requestAnimationFrame(draw);
   }
   stage.addEventListener("palettechange", () => {

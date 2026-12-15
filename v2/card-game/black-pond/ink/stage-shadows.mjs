@@ -20,7 +20,9 @@ float shadowAt(vec3 p, vec3 n, float grain){
   vec2 edge=smoothstep(vec2(.4),vec2(.499),abs(sun.xy-.5));
   float bias=.00067+.0011*(1.-abs(dot(n,normalize(vec3(.52,1.,-.47)))));
   sun.z-=bias;
-  float lit=texture(sunDepth,sun);
+  vec2 tap=vec2(1.2,.5)/1024.;
+  float lit=.25*(texture(sunDepth,sun+vec3(tap,0.))+texture(sunDepth,sun-vec3(tap,0.))+
+    texture(sunDepth,sun+vec3(-tap.y,tap.x,0.))+texture(sunDepth,sun+vec3(tap.y,-tap.x,0.)));
   return (1.-max(edge.x,edge.y))*smoothstep(.09,.82,1.-lit+.13*(grain-.5));
 }
 
