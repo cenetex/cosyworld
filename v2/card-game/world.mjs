@@ -960,8 +960,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   if (repair) { event.repaired = true; closeRepaired(s, repair); }
   settleCompany(s, entityActive);
   if (a.kind === "talk") {
-    const shared = talkKnowledge(s, a, event, topicChoice);
-    const exchanged = talkExchanges(s, a.actor, a.target, shared);
+    const exchanged = talkExchanges(s, a.actor, a.target, talkKnowledge(s, a, event, topicChoice));
     if (exchanged.length) event.exchanged = exchanged;
     openGateOnTalk(s, a.actor, a.target);
     settleGrievance(s, a, event, addLog);

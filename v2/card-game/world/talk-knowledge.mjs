@@ -252,7 +252,7 @@ export function talkKnowledge(world, action, event, choice) {
     const marker = reserveKnowledge(world, speaker, listener, event, topics);
     if (marker) {
       if (recentOutcome(world, world.knowledge.facts[marker.factId]))
-        tellAuthored(world, event, marker, visible ? addLog : null);
+        tellAuthored(world, marker);
       break;
     }
     if (

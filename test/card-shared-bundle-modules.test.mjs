@@ -182,6 +182,7 @@ const RULES = [
   "world/station.mjs",
   "world/stops.mjs",
   "world/talk-knowledge.mjs",
+  "world/card-exchange.mjs",
   "world/want-words.mjs",
   "world/watch.mjs",
   "world/offstage.mjs",
