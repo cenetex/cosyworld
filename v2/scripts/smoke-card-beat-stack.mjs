@@ -241,19 +241,9 @@ try {
         { key, save },
       );
       let itemReply = null;
-      await page.route("**/card-game/memory-summaries", async (route) => {
-        const { actor, places } = route.request().postDataJSON();
-        assert.equal(actor, "vale");
-        await route.fulfill({
-          json: {
-            summaries: places
-              .filter((place) => /Pip|"moth"/u.test(JSON.stringify(place)))
-              .map(({ id }) => ({
-                id,
-                text: "I asked Pip to wait for me by the water.",
-              })),
-          },
-        });
+      const summaries = [];
+      page.on("request", request => {
+        if (request.url().endsWith("/card-game/memory-summaries")) summaries.push(request.url());
       });
       await page.route("**/card-game/text", async (route) => {
         const input = route.request().postDataJSON();
@@ -616,20 +606,11 @@ try {
       );
       assert.equal(await page.locator("#beat-captions .inscribe").count(), 0);
       await page.locator("#live-line").click();
-      // Character memories summarize the recorded beats.
-      await page.evaluate(() =>
-        document.querySelector("#history-button").click(),
-      );
-      await page.waitForFunction(
-        () =>
-          !document
-            .querySelector("#messages")
-            .innerText.includes("Remembering…"),
-      );
-      assert.match(
-        await page.locator("#messages").innerText(),
-        /Memories[\s\S]+Pip/u,
-      );
+      await page.evaluate(() => document.querySelector("#history-button").click());
+      const memories = page.getByRole("region", { name: "Vale's memories" });
+      await memories.waitFor();
+      assert.deepEqual(summaries, []);
+      assert.doesNotMatch(await memories.innerText(), /Pip, wait|getting out of here|Remembering…/iu);
       const memory = await page.evaluate(
         (key) =>
           JSON.parse(localStorage.getItem(key))

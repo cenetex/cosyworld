@@ -1,3 +1,4 @@
+import { gainTrust } from "./company.mjs";
 import life from "../world-life.json" with { type: "json" };
 import { controlledByHuman, humanAvatar, humanPresent } from "../human-cast.mjs";
 import { resentment } from "../motives.mjs";
@@ -207,6 +208,11 @@ export function recordFirstLoaf(s, e) {
     } else if (f.joined && !f.repair && verb === "ask" && itemId === bread && by !== to && hosts.includes(by) &&
         hosts.includes(to) && e.accepted && owns(s, by) && sees(s, e, guest)) {
       f.repair = seq;
+      const guide = f.walk.by;
+      if (f.invited && humanPresent(s, guide) && sees(s, e, guide))
+        for (const host of hosts)
+          if (free(s, host) && !trusts(s, host, guide) && trusts(s, guide, host) &&
+              !resentment(s, host, guide) && !resentment(s, guide, host)) gainTrust(s, host, guide);
     } else if (f.phase === "pause" && verb === "ask" && itemId === bread &&
         by === elder && to === baker && e.accepted && owns(s, elder) && !at(s, guest, court)) {
       f.exchange = seq;
@@ -243,8 +249,18 @@ export function firstLoafIntent(s, id) {
     return null;
   }
   const act = (verb, target, item) => a => a.kind === verb && a.target === target && a.item === item;
-  if (id === elder && learned(f, "welcome") && !f.welcomed && at(s, elder, well) && at(s, guest, well) && free(s, guest))
-    return a => a.kind === "accompany" && a.target === guest && a.destination === court;
+  if (id === elder && learned(f, "welcome") && !f.welcomed) {
+    if (at(s, elder, well) && at(s, guest, well) && free(s, guest))
+      return a => a.kind === "accompany" && a.target === guest && a.destination === court;
+    if (at(s, elder, court) && !at(s, guest, court)) {
+      const last = s.log.findLast(e => e.seq > f.taught.seq && e.witnesses?.includes(elder) &&
+        (e.verb === "move" || (e.verb === "accompany" && e.accepted)) &&
+        (arrived(e, guest) || arrived(e, elder)));
+      if (last && arrived(last, guest) && last.destinationId === well &&
+          s.log.some(e => e.seq > last.seq && e.verb === "craft" && e.itemId === bread && e.witnesses?.includes(elder)))
+        return a => a.kind === "move" && a.target === well;
+    }
+  }
   if (id === elder && learned(f, "outside") &&
       owns(s, elder) && at(s, elder, well)) return act("drop", well, bread);
   if (!ongoing(s, f) || f.phase === "done" || !hosts.every(h => at(s, h, court) && free(s, h))) return null;
@@ -317,6 +333,7 @@ export function firstLoafCue(s, actor) {
     return cue(well, "place", well, { verb: "lay", items: [bread] }, "Bread for the Well");
   if (here === well && present && f?.practice === "welcome") return walk(court, "Welcome a guest");
   if (!tableHere) return null;
+  if (present && carrying && f?.joined && f.phase !== "done" && !f.invited) return null;
   if (present && carrying && ((f?.joined && f.phase !== "done") || f?.welcomed))
     return cue(guest, "item", bread, { verb: "eat", at: court }, "Share Bread");
   if (!ongoing(s, f) || f.phase === "done") {

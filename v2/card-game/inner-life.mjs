@@ -1,9 +1,9 @@
-import { arcanaCards, currentActor, nameOf, profiles, humanAvatar, witnessedBy, witnessedDialogue } from "./rules.mjs";
-import { signedMemoryLine } from "./signed-words.mjs";
-import { placeEvidence } from "./place-evidence.mjs";
+import { arcanaCards, currentActor, nameOf, humanAvatar } from "./rules.mjs";
 import { groundedInner, unfoundBlur } from "./speech-knowledge.mjs";
 import { glimpseCompanion, paintGlimpse } from "./glimpse-card.mjs";
 import { imageUrl } from "./images.mjs";
+import { minorTitle } from "./quest-card.mjs";
+import { romanLevel } from "./rarity.mjs";
 
 const ASSISTANT_TALK = [
   "as an ai",
@@ -44,89 +44,7 @@ const newestFirst = (moments) =>
     .reverse()
     .map((m) => m.text);
 
-
-const HANDLING = { take: [1, "takes"], drop: [-1, "puts"] };
-const counted = (text, n) => (n > 1 ? text.replace(/\.?$/u, ` (${n} times).`) : text);
-
-export function summarizePlace(records, { nameOf: name, kindOf }) {
-  const lines = new Map();
-  const note = (key, r, text, mentions, encounter) => {
-    const line = lines.get(key) ?? { count: 0 };
-    lines.set(key, { count: line.count + 1, seq: r.seq, text, mentions, ...(encounter && { encounter }) });
-  };
-  const held = new Map();
-  for (const r of [...records].sort((x, y) => x.seq - y.seq)) {
-    const text = r.text.replace(/^World: /u, "");
-    const [actor, other] = r.mentions;
-    const [shift, word] = HANDLING[r.verb] ?? [];
-    if (r.verb === "move") continue;
-    if (shift && kindOf(other) === "item" && text.startsWith(`${name(actor)} ${word} `)) {
-      const key = `${actor}|${other}`;
-      const tally = held.get(key) ?? { net: 0 };
-      held.set(key, { ...tally, net: tally.net + shift, [shift]: { r, text } });
-    } else if (r.verb === "talk") {
-      if (kindOf(actor) !== "avatar" || kindOf(other) !== "avatar") continue;
-      const encounter = `${name(actor)} talks with ${name(other)}.`;
-      if (text.startsWith(`${name(actor)} has a conversation with ${name(other)}.`))
-        note(`talk|${actor}|${other}`, r, encounter, [actor, other]);
-      else note(`${encounter} ${text}`, r, text, r.mentions, encounter);
-    } else note(text, r, text, r.mentions);
-  }
-  for (const [key, { net, ...last }] of held) {
-    if (!net) continue;
-    const { r, text } = last[Math.sign(net)];
-    lines.set(key, { count: 1, seq: r.seq, text, mentions: r.mentions });
-  }
-  return [...lines.values()]
-    .sort((x, y) => y.seq - x.seq)
-    .map(({ count, text, ...record }) => ({ ...record, text: counted(text, count) }));
-}
-
-export function placeMemories(world, actor = currentActor(world), known = () => true) {
-  const byPlace = Map.groupBy(
-    witnessedBy(world, actor).filter((r) => known(r.place) && profiles[r.place]),
-    (r) => r.place,
-  );
-  const kindOf = (id) => profiles[id]?.kind;
-  const shown = (id) => id !== actor && known(id) && ["avatar", "item"].includes(kindOf(id));
-  const speech = Map.groupBy(
-    witnessedDialogue(world, actor).filter((r) => known(r.place) && profiles[r.place] &&
-      (r.actorId === actor || known(r.actorId))),
-    (r) => r.place,
-  );
-  const places = [...new Set([...byPlace.keys(), ...speech.keys()])].map((id) => {
-    const records = byPlace.get(id) ?? [];
-    const lines = summarizePlace(records, { nameOf, kindOf });
-    const dialogue = speech.get(id) ?? [];
-    return {
-      id,
-      name: nameOf(id),
-      seq: Math.max(lines[0]?.seq ?? records.at(-1)?.seq ?? 0, ...dialogue.map((r) => r.seq)),
-      lines: lines.map(({ text, mentions, encounter }) => ({
-        text, mentions: mentions.filter(shown), ...(encounter && { encounter }),
-      })),
-      ...(dialogue.length && { dialogue }),
-    };
-  });
-  const passed = (p) => !p.lines.length && !p.dialogue;
-  return places.sort((a, b) => Number(passed(a)) - Number(passed(b)) || b.seq - a.seq)
-    .map(({ seq, ...place }) => place);
-}
-
-function visibleUtterance(line, read) {
-  const visible = read(line.text, line);
-  if (!visible) return [];
-  const { actorId, turn, seq, generated } = line;
-  if (visible === line.text) return [{ actorId, turn, seq, text: visible, generated }];
-  const sentences = line.text.match(/[^.!?…]+(?:[.!?…]+[”"’']*|$)/gu) ?? [];
-  const text = /\b(?:someone|something|a place)\b/iu.test(visible)
-    ? visible
-    : sentences.map((part) => part.trim()).filter((part) => part && visible.includes(part))
-      .sort((a, b) => b.length - a.length)[0];
-  return text ? [{ actorId, turn, seq, text, generated, source: line.text }] : [];
-}
-
-export function innerLifeChain(world, actor = currentActor(world), read = (text) => text, known = () => true) {
+export function innerLifeChain(world, actor = currentActor(world), read = (text) => text) {
   const name = nameOf(actor);
   const avatar = humanAvatar(actor);
   const memory = world.memories[actor] || {};
@@ -151,17 +69,6 @@ export function innerLifeChain(world, actor = currentActor(world), read = (text)
     })).filter(({ card, text }) => card || text).slice(0, 4),
     description: read(avatar?.text || ""),
     persona: shown([inner.persona])[0] || "",
-    memories: placeMemories(world, actor, known).map((place) => ({
-      id: place.id,
-      name: read(place.name),
-      evidence: placeEvidence(world, actor, place.id, { journal: true, read: (text) => read(blur(text)) }).join("\n"),
-      ...(place.dialogue && { dialogue: place.dialogue.flatMap((line) => visibleUtterance(line, read)) }),
-      lines: place.lines.map((line) => ({
-        text: read(blur(line.text)),
-        ...(line.encounter && { encounter: read(blur(line.encounter)) }),
-        marks: [...new Set(line.mentions.map((id) => read(nameOf(id))))],
-      })),
-    })),
   };
 }
 
@@ -206,245 +113,96 @@ export function innerLifeSection(chain) {
   return section;
 }
 
-const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
-function markedLine(line) {
-  const p = document.createElement("p");
-  const marks = line.marks.filter(Boolean).sort((a, b) => b.length - a.length);
-  if (!marks.length) {
-    p.textContent = line.text;
-    return p;
+export function accomplishmentMemories(sheet) {
+  const cards = new Map();
+  const association = ({ turn, placeId }, source) =>
+    placeId && source ? JSON.stringify([turn, placeId, source]) : null;
+  const journal = new Map();
+  function add(key, entry, level) {
+    const { placeId: id, place: name, itemId, text, turn, minor } = entry;
+    const card = cards.get(key) ?? { key, id, name, text, turn };
+    if (level !== undefined) card.level = level;
+    if (itemId) card.itemId ??= itemId;
+    if (minor) card.minor ??= minor;
+    cards.set(key, card);
   }
-  const pattern = new RegExp(`(${marks.map(escaped).join("|")})`, "u");
-  for (const [index, part] of line.text.split(pattern).entries()) {
-    if (!part) continue;
-    if (index % 2) {
-      const mark = document.createElement("strong");
-      mark.textContent = part;
-      p.append(mark);
-    } else p.append(part);
+  for (const memory of sheet.journal) {
+    const key = `${sheet.actor}:journal:${memory.seq ?? JSON.stringify(memory)}`;
+    for (const id of [memory.sourceId, ...(memory.helps ?? [])]) {
+      const match = association(memory, id);
+      if (match && !journal.has(match)) journal.set(match, key);
+    }
+    add(key, memory, memory.level);
   }
-  return p;
-}
-
-const MEMORY_BATCH = 8;
-const MEMORIES_PER_OPEN = 16;
-const MEMORY_TIMEOUT = 610_000;
-const BODY_BYTES = 64 * 1024;
-
-function memoryEvidence(lines) {
-  const evidence = [];
-  let length = 0;
-  for (const line of lines) {
-    const text = line.text.replace(/([!?]?) \(\d+ times\)\.$/u, (_, end) => end || ".").trim();
-    if (!text || text.length > 650 || /[\u0000-\u001f\u007f]/u.test(text)) continue;
-    const entries = line.encounter ? [text, line.encounter] : [text];
-    const size = entries.reduce((sum, value) => sum + value.length + 1, 0);
-    if (length + size > 1200 || evidence.length + entries.length > 8) continue;
-    evidence.push(...entries);
-    length += size;
-    if (evidence.length === 8) break;
-  }
-  return evidence.reverse().join("\n");
-}
-
-function memoryDialogue(lines, sharedWorld) {
-  const dialogue = [];
-  let length = 0;
-  for (const line of [...lines].sort((a, b) => b.seq - a.seq)) {
-    const { actorId, turn, text } = line;
-    if (!text || text.length > 600 || length + text.length > 2400) continue;
-    const signed = sharedWorld ? undefined : signedMemoryLine({ actorId, turn, text: line.source ?? text });
-    if (line.generated && !sharedWorld && !signed) continue;
-    const source = sharedWorld ? undefined : line.source;
-    dialogue.push({ actorId, turn, text, ...(signed && { signed }), ...(source && { source }) });
-    length += text.length;
-    if (dialogue.length === 8) break;
-  }
-  return dialogue.reverse();
-}
-
-async function requestMemoryProse(actor, places, signal, world) {
-  const response = await fetch("/card-game/memory-summaries", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ actor, places, world }),
-    signal,
-  });
-  if (!response.ok) throw new Error("Memory prose unavailable");
-  const { summaries } = await response.json();
-  return summaries;
-}
-
-function memoryProseFits(text) {
-  return typeof text === "string" && text.length <= 400 &&
-    !/[\u0000-\u001f\u007f]/u.test(text) && !/^\s*(?:[-*]|\d+[.)])\s/u.test(text) &&
-    /\b(I|me|my|mine|myself)\b/iu.test(text) && inCharacter(text);
-}
-
-export function createMemoryProse(update, request = requestMemoryProse) {
-  const cache = new Map();
-  const attempted = new Map();
-  let scope, controller, paused = false, rendered = "";
-  function close() {
-    controller?.abort();
-    controller = null;
-    attempted.clear();
-    paused = false;
-    rendered = "";
-  }
-  async function fetchBatch(actor, places, active, sharedWorld) {
-    const signal = AbortSignal.any([active.signal, AbortSignal.timeout(MEMORY_TIMEOUT)]);
-    try {
-      const summaries = await request(actor, places, signal, sharedWorld);
-      if (controller !== active || signal.aborted) return;
-      if (!Array.isArray(summaries)) {
-        paused = true;
-        return;
-      }
-      for (const place of places) {
-        const { id } = place;
-        const text = summaries.find((summary) => summary?.id === id)?.text;
-        if (memoryProseFits(text)) cache.set(id, { key: JSON.stringify(place), text: text.trim() });
-      }
-    } catch {
-      if (controller === active) paused = true;
-    } finally {
-      if (controller === active) {
-        for (const place of places) attempted.set(place.id, JSON.stringify(place));
-        controller = null;
-        update();
-      }
+  for (const arc of sheet.completed) {
+    for (const entry of arc.entries) {
+      const key = journal.get(association(entry, entry.sourceId)) ?? entry.eventId ??
+        `${sheet.actor}:receipt:${JSON.stringify(entry)}`;
+      add(key, entry, arc.level);
     }
   }
-  return {
-    close,
-    changed(key) {
-      if (key === rendered) return false;
-      rendered = key;
-      return true;
-    },
-    show(worldKey, actor, places, read = (text) => text, sharedWorld) {
-      const nextScope = JSON.stringify([worldKey, actor]);
-      if (nextScope !== scope) {
-        close();
-        cache.clear();
-        scope = nextScope;
-      }
-      const pending = [];
-      const encoder = new TextEncoder();
-      let bytes = encoder.encode(JSON.stringify({ actor, world: sharedWorld, places: [] })).length;
-      const paragraphs = places.map(({ id, name, lines, dialogue = [], evidence = memoryEvidence(lines) }) => {
-        const heard = memoryDialogue(dialogue, sharedWorld);
-        const place = { id, evidence, ...(heard.length && { dialogue: heard }) };
-        const key = JSON.stringify(place);
-        const saved = cache.get(id);
-        const marks = [...new Set([...lines.flatMap((line) => line.marks),
-          ...heard.filter((line) => line.actorId !== actor).map((line) => read(nameOf(line.actorId)))])];
-        if (saved?.key === key) return { id, name, marks, text: read(saved.text), state: "ready" };
-        if (!evidence && !lines.length && !dialogue.length) return { id, name, marks, text: "", state: "passed" };
-        const canRequest = (evidence || heard.length) && !paused && attempted.get(id) !== key &&
-          (attempted.has(id) || attempted.size + pending.length < MEMORIES_PER_OPEN);
-        if (canRequest && pending.length < MEMORY_BATCH) {
-          const size = encoder.encode(key).length + 1;
-          if (bytes + size <= BODY_BYTES) {
-            pending.push(place);
-            bytes += size;
-          } else if (!pending.length) return { id, name, marks, text: "", state: "unavailable" };
-        }
-        return { id, name, marks, text: "", state: canRequest ? "pending" : "unavailable" };
-      });
-      if (!controller && pending.length) {
-        controller = new AbortController();
-        void fetchBatch(actor, pending, controller, sharedWorld);
-      }
-      return paragraphs;
-    },
-  };
+  return [...cards.values()].reverse().sort((a, b) => b.turn - a.turn);
 }
 
-export function memoriesSection(chain, paragraphs, { selected, art, retry }) {
+export function memoriesSection(chain, memories, { selected, art, itemArt }) {
   const { section, add } = lifeSection(chain, "memories");
   section.className = "sheet-section sheet-memories";
   const heading = add("div", "", "sheet-heading");
   add("h3", "Memories", "", heading);
-  const total = paragraphs.length;
+  const total = memories.length;
   if (!total) {
     add("p", "No postcards yet.", "sheet-note");
     return section;
   }
-  const places = paragraphs.map(place => ({ ...place, picture: art(place.id) }));
   const count = add("span", "", "sheet-count", heading);
-  const strip = total > 1 && add("div", "", "postcard-strip");
   const card = add("article", "", "postcard");
-  card.tabIndex = -1;
   card.setAttribute("aria-live", "polite");
   card.setAttribute("aria-atomic", "true");
-  let index = Math.max(0, places.findIndex(place => place.id === selected));
-  const picture = (parent, place, size) => {
-    if (!place.picture) return;
-    const img = add("img", "", "", parent);
+  let index = Math.max(0, memories.findIndex(memory => memory.key === selected));
+  function picture(parent, source, className, size) {
+    if (!source) return;
+    const img = add("img", "", className, parent);
     img.alt = "";
-    img.loading = "lazy";
-    img.src = imageUrl(place.picture, size);
-  };
-  function show(next, focus = false) {
-    if (strip) {
-      const old = strip.children[index];
-      old.setAttribute("aria-pressed", "false");
-      old.tabIndex = -1;
-    }
+    img.onerror = () => {
+      const frame = img.parentElement;
+      img.remove();
+      if (frame && !frame.childElementCount) frame.remove();
+    };
+    img.src = imageUrl(source, size);
+  }
+  function show(next) {
     index = (next + total) % total;
-    const place = places[index];
+    const { key, id, name, itemId, text, minor, turn, level } = memories[index];
+    card.dataset.postcard = key;
     count.textContent = total === 1 ? "1 postcard" : `${index + 1} / ${total}`;
-    if (strip) {
-      const current = strip.children[index];
-      current.setAttribute("aria-pressed", "true");
-      current.tabIndex = 0;
-      if (focus) current.focus({ preventScroll: true });
-      if (card.isConnected) current.scrollIntoView({ block: "nearest", inline: "nearest" });
+    card.replaceChildren();
+    const landscape = id && art(id), item = itemId && itemArt(itemId);
+    if (landscape || item) {
+      const frame = add("figure", "", "postcard-art", card);
+      picture(frame, landscape, "postcard-place", "phone");
+      picture(frame, item, "postcard-item", "card");
     }
-    write(place);
+    const letter = add("div", "", "", card);
+    const date = [level && `Level ${romanLevel(level)}`, turn != null && `Turn ${turn}`].filter(Boolean).join(" · ");
+    add("span", date, "postcard-date", letter);
+    if (name) add("h4", name, "memory-place", letter);
+    add("p", text, "", letter);
+    if (minor) letter.append(minorTitle(minor));
     if (card.isConnected) section.scrollIntoView({ block: "nearest" });
   }
-  function write(place) {
-    card.dataset.postcard = place.id;
-    card.replaceChildren();
-    picture(card, place, "phone");
-    const letter = add("div", "", "", card);
-    add("h4", place.name, "memory-place", letter);
-    if (place.text) letter.append(markedLine(place));
-    else if (place.state === "passed") add("p", `I passed through ${place.name}.`, "", letter);
-    else if (place.state === "pending") add("p", "Remembering…", "", letter);
-    else {
-      add("p", "This recollection couldn’t be loaded.", "", letter);
-      const button = add("button", "Try again", "", letter);
-      button.type = "button";
-      button.onclick = retry;
-    }
-  }
-  if (strip) {
-    strip.setAttribute("role", "toolbar");
-    strip.setAttribute("aria-label", "Postcards by location");
+  if (total > 1) {
+    card.tabIndex = 0;
     for (const step of [-1, 1]) {
       const button = add("button", step < 0 ? "←" : "→", "", heading);
       button.type = "button";
       button.setAttribute("aria-label", step < 0 ? "Previous postcard" : "Next postcard");
       button.onclick = () => show(index + step);
     }
-    for (const [i, place] of places.entries()) {
-      const button = add("button", "", "", strip);
-      button.type = "button";
-      button.tabIndex = -1;
-      button.setAttribute("aria-pressed", "false");
-      picture(button, place, "card");
-      add("span", place.name, "", button);
-      button.onclick = () => show(i);
-    }
-    strip.onkeydown = event => {
+    section.onkeydown = event => {
       const next = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: total - 1 }[event.key];
       if (next === undefined || event.altKey || event.metaKey || event.ctrlKey) return;
       event.preventDefault();
-      show(next, true);
+      show(next);
     };
   }
   show(index);

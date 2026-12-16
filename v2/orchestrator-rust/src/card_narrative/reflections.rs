@@ -105,7 +105,7 @@ pub(super) async fn generate(
             context.speakers.insert(0, id);
         }
     }
-    if !(same_origin(&headers) && valid(&context)) {
+    if !(same_origin(&headers) && valid_context(&context, true)) {
         return StatusCode::BAD_REQUEST.into_response();
     }
     // One request at a time per client, and a per-client screening limit,
@@ -131,11 +131,7 @@ pub(super) async fn generate(
     };
     // Most scenes have no one due: answer at once, without spending the
     // client's story budget.
-    if !context
-        .resting
-        .iter()
-        .any(|id| reflection_due(&context, entity(&context, id)).0)
-    {
+    if due(&context).next().is_none() {
         return Json(json!({"type":"complete","revision":context.revision,"reflections":[]}))
             .into_response();
     }
@@ -175,45 +171,52 @@ pub(super) async fn generate(
     .into_response()
 }
 
+pub(super) fn valid_residents(context: &Context, ids: &BTreeSet<&str>) -> bool {
+    context.residents.len() <= context.entities.len()
+        && context.residents.iter().collect::<BTreeSet<_>>().len() == context.residents.len()
+        && context.residents.iter().all(|id| {
+            kind(id, "avatar")
+                && ids.contains(id.as_str())
+                && !context.speakers.contains(id)
+                && !context.covered.contains(id)
+        })
+}
+
+fn due(context: &Context) -> impl Iterator<Item = &String> {
+    context
+        .resting
+        .iter()
+        .chain(&context.residents)
+        .filter(|id| {
+            context
+                .entities
+                .iter()
+                .any(|e| &e.id == *id && reflection_due(context, e).0)
+        })
+        .take(2)
+}
+
 async fn complete(
     config: &AiConfig,
     context: &Context,
     models: &BTreeMap<String, String>,
     settings: &VoiceSettings,
 ) -> Value {
-    let deadline = tokio::time::Instant::now() + settings.scene_timeout;
-    let mut entries = Vec::new();
-    for id in context.resting.iter() {
-        if let Some(reflection) =
-            reflection::generate(config, context, models, settings, deadline, id).await
-        {
-            entries.push(json!({"id":id,"reflection":reflection}));
-        }
-    }
+    let entries = generate_entries(config, context, models, settings).await;
     json!({"type":"complete","revision":context.revision,"reflections":entries})
 }
 
-/// A shared scene's reflections, generated after its line is journaled. Only
-/// the voices that spoke and are due one are asked; the rest return nothing,
-/// with no model call. The world journals them in a later `reflect` op.
-pub(crate) async fn shared(
+async fn generate_entries(
     config: &AiConfig,
-    scene: &Value,
-    actor: &str,
-    spoke: &[String],
+    context: &Context,
     models: &BTreeMap<String, String>,
+    settings: &VoiceSettings,
 ) -> Vec<Value> {
-    let Ok((context, settings)) = super::shared_scene(scene, actor, spoke) else {
-        return Vec::new();
-    };
     let deadline = tokio::time::Instant::now() + settings.scene_timeout;
     let mut entries = Vec::new();
-    for id in spoke {
-        if !reflection_due(&context, entity(&context, id)).0 {
-            continue;
-        }
+    for id in due(context) {
         if let Some(reflection) =
-            reflection::generate(config, &context, models, &settings, deadline, id).await
+            reflection::generate(config, context, models, settings, deadline, id).await
         {
             entries.push(json!({"id":id,"reflection":reflection}));
         }
@@ -221,11 +224,56 @@ pub(crate) async fn shared(
     entries
 }
 
+pub(crate) async fn shared(
+    config: &AiConfig,
+    scene: &Value,
+    actor: &str,
+    spoke: &[String],
+    models: &BTreeMap<String, String>,
+) -> Vec<Value> {
+    let Ok((mut context, settings)) = super::shared_scene(scene, actor, spoke) else {
+        return Vec::new();
+    };
+    context.resting = context
+        .resting
+        .filter(|id| id == actor && spoke.contains(id));
+    generate_entries(config, &context, models, &settings).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use axum::body::Body;
     use tower::ServiceExt;
+
+    #[tokio::test]
+    async fn a_sleeping_witness_can_think_without_speaking_or_sharing_the_players_dream() {
+        let mut c = super::super::tests::context();
+        c.speakers.truncate(1);
+        c.residents = vec!["moth".into()];
+        c.entities[3].memories.push(Memory {
+            seq: Some(3),
+            turn: 4,
+            kind: "event".into(),
+            text: "A friend visited.".into(),
+            signed: None,
+        });
+        assert!(valid(&c));
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let provider = super::super::tests::plain_provider(seen, |_, _| "I hear you.".into());
+        let (address, server) = super::super::tests::serve(provider).await;
+        let config = super::super::tests::test_config(address);
+        let scene = serde_json::to_value(&c).unwrap();
+        let rows = shared(&config, &scene, "vale", &c.speakers, &BTreeMap::new()).await;
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0]["id"], "moth");
+        assert_eq!(rows[0]["reflection"]["evidence"], json!([3]));
+        server.abort();
+        super::super::tests::dream_due(&mut c);
+        assert_eq!(reflection_due(&c, entity(&c, "moth")), (true, false));
+        c.residents.push("vale".into());
+        assert!(!valid(&c));
+    }
 
     #[tokio::test]
     async fn private_route_serves_both_profiles_behind_the_scene_guard() {

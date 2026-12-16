@@ -100,6 +100,29 @@ describe("a traveler's level arc", () => {
     expect(questDetail(goal, id => id !== "station")).toBe("");
   });
 
+  it("recalls the action on a completed request without naming hidden cards", () => {
+    const s = start();
+    const delivery = { kind: "item", target: "lamp", step: { verb: "give", to: "moth" } };
+    s.actors.vale.lastArc = { level: 4, receipts: [
+      { kind: "avatar", source: "moth", want: delivery },
+      { kind: "avatar", source: "moth", want: delivery, use: "trade" },
+      { kind: "place", source: "station", want: { step: { verb: "lay", items: ["oil"] } } },
+      { kind: "item", source: "lamp", want: { step: { verb: "bring", at: "station" } } },
+    ] };
+    const text = known => characterSheet(s, { known }).completed[0].entries.map(e => e.text);
+    expect(text(known)).toEqual(["I gave Pip the Lamp.", "I traded with Pip.",
+      "I brought the Oil flask to the Empty station.", "I carried the Lamp to the Empty station."]);
+    expect(text(id => id === "moth")).toEqual(["I helped Pip.", "I traded with Pip.",
+      "I completed a request.", "I completed a request."]);
+  });
+
+  it("only associates known recipients with a shared meal postcard", () => {
+    const s = start();
+    s.actors.vale.arcMemory = [{ id: "farm-shared", place: "greek-argive-farm", turn: 2, seq: 3 }];
+    const { journal } = characterSheet(s, { known: id => id !== "greek-orestes-aeschylus" });
+    expect(journal[0].helps).toEqual(["greek-electra-aeschylus"]);
+  });
+
   it.each(["Electra", "Orestes"])("records a gift to %s without giving the recipient an intention", recipient => {
     const s = start();
     const farm = "greek-argive-farm";
@@ -111,6 +134,11 @@ describe("a traveler's level arc", () => {
     const { journal, completed } = characterSheet(s, { known: id => id !== farm });
     expect(journal.map(row => row.turn)).toEqual([2, 7]);
     expect(journal[0].place).toBe("");
+    expect(journal[0]).not.toHaveProperty("placeId");
+    expect(completed[0].entries[0]).toMatchObject({ placeId: "station", itemId: "oil" });
+    const gift = characterSheet(s, { known }).journal[0];
+    expect(gift).toMatchObject({ placeId: farm, itemId: "greek-agora-cheese", seq: 3 });
+    expect(characterSheet(s, { known: id => id !== gift.itemId }).journal[0]).not.toHaveProperty("itemId");
     expect(journal[0].text).toBe(`I gave ${recipient} the Cheese.`);
     expect(journal[1].text).not.toMatch(/bread/i);
     expect(completed[0].entries[0].text).toMatch(/oil/i);

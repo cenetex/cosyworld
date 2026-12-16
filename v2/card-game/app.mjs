@@ -92,7 +92,7 @@ import { leavePage } from "./page-fade.mjs";
 import { installToolbar, renderPlayers } from "./toolbar.mjs";
 import { showWorldTier } from "./world-level.mjs";
 import { worldLogoKey } from "./title-logo.mjs";
-import { createMemoryProse, memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
+import { accomplishmentMemories, memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
 import { characterSheet, renderCharacterSheet } from "./character-sheet.mjs";
 import { combatBeats } from "./combat-beats.mjs";
 import { plainWaitEntry } from "./beats.mjs";
@@ -1973,25 +1973,25 @@ function renderScene() {
   dialogueStack.renderBeatStack({ view, scene, visibleText });
   stageView.syncPerformance();
 }
-const memoryProse = createMemoryProse(renderLog);
+let renderedSheet;
 function renderLog(open = $("history-dialog").open) {
   const box = $("messages"), actor = currentActor(world);
   if (!open) {
     dialogueStack.releaseImages(box);
     box.replaceChildren();
-    memoryProse.close();
+    renderedSheet = undefined;
     return;
   }
-  const visibleText = readTableText();
   const visible = (id) => !sightKind(id) && !cardIsCovered(id);
   const sheet = characterSheet(world, { known: visible, withheldTarot: withheldTarot(), caption: (text) => sightText(elysiumPortrait.text(text)) });
-  const inner = innerLifeChain(world, actor, visibleText, visible);
-  const paragraphs = memoryProse.show(`${sharedWorldId ?? SAVE_KEY}:${world.run?.seed ?? ""}`, actor, inner.memories, visibleText, sharedSession ? sharedWorldId : undefined);
-  if (!memoryProse.changed(JSON.stringify([sheet, inner, paragraphs]))) return;
+  const inner = innerLifeChain(world, actor, readTableText());
+  const key = JSON.stringify([sharedWorldId, world.run?.seed, sheet, inner]);
+  if (renderedSheet === key) return;
+  renderedSheet = key;
   renderCharacterSheet(box, sheet, {
     questArt, landscape: visible(placeHere()) ? $("backdrop").currentSrc : "",
     persona: personaSection(inner), dreams: innerLifeSection(inner),
-    memories: selected => memoriesSection(inner, paragraphs, { selected, art: placeArt, retry: () => { memoryProse.close(); renderLog(); } }),
+    memories: selected => memoriesSection(inner, accomplishmentMemories(sheet), { selected, art: placeArt, itemArt: cardArt }),
   });
 }
 let hoveredCard = null;

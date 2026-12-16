@@ -72,12 +72,38 @@ async function personalReturn(name) {
   await page.locator('#hand[data-cooling="false"]').waitFor();
   await page.locator("#toolbar-menu-button").click();
   await page.locator("#history-button").click();
-  const journal = page.getByRole("region", { name: "Journal" });
-  await journal.waitFor();
-  assert.ok((await journal.locator("li p").allTextContents()).includes(gift));
-  assert.doesNotMatch(await journal.innerText(), /citizens raise|promised to hear|refused to plan/iu);
-  await journal.evaluate(el => el.scrollIntoView({ block: "start" }));
-  await page.screenshot({ path: new URL(`journal${suffix}-320.png`, output).pathname });
+  assert.equal(await page.getByRole("region", { name: "Journal" }).count(), 0);
+  const memories = page.getByRole("region", { name: "Vale's memories" });
+  const card = memories.locator("article");
+  await card.waitFor();
+  assert.equal(await card.count(), 1);
+  const next = memories.getByRole("button", { name: "Next postcard" });
+  const previous = memories.getByRole("button", { name: "Previous postcard" });
+  const entries = new Map();
+  for (let i = 0; i < 4; i++) {
+    const key = await card.getAttribute("data-postcard");
+    const text = await card.innerText();
+    assert.doesNotMatch(text, /citizens raise|promised to hear|refused to plan/iu);
+    entries.set(key, text);
+    await next.click();
+  }
+  assert.equal(entries.size, 4);
+  assert.equal(await card.getAttribute("data-postcard"), entries.keys().next().value);
+  assert.equal([...entries.values()].filter(text => /Level II/iu.test(text)).length, 2);
+  await previous.click();
+  await card.getByText(gift, { exact: true }).waitFor();
+  assert.equal(await card.locator(".minor-title").innerText(), "Two of Bells");
+  await previous.press("Home");
+  assert.equal(await card.getAttribute("data-postcard"), entries.keys().next().value);
+  await next.press("ArrowLeft");
+  await card.getByText(gift, { exact: true }).waitFor();
+  assert.equal(await memories.evaluate(el => el.scrollWidth <= el.clientWidth), true);
+  assert.equal(await card.locator(".postcard-art img").evaluateAll(async images => {
+    await Promise.all(images.map(image => image.decode()));
+    return images.length;
+  }), 2);
+  await memories.evaluate(el => el.scrollIntoView({ block: "center" }));
+  await page.screenshot({ path: new URL(`postcard${suffix}-320.png`, output).pathname });
   const collection = page.getByRole("region", { name: "The Minor Arcana" });
   assert.equal(await page.locator("dialog:modal").count(), 0);
   assert.equal(await collection.evaluate(el => el.nextElementSibling === el.parentElement.lastElementChild && el.nextElementSibling?.classList.contains("sheet-memories")), true);
@@ -96,8 +122,6 @@ async function personalReturn(name) {
   assert.equal(await collection.evaluate(el => el.scrollWidth <= el.clientWidth), true);
   await collection.evaluate(el => el.scrollIntoView({ block: "center" }));
   await page.screenshot({ path: new URL(`minor-chart${suffix}-320.png`, output).pathname });
-  await journal.locator("summary").filter({ hasText: "Completed requests" }).first().click();
-  assert.equal(await journal.locator("details li:visible").count(), 2);
   await page.locator('[data-close="history-dialog"]').click();
   await selectCard(page, "vale", { touch: true });
   const goal = page.locator('#hand .want-frame[data-phase="personal"]');
@@ -117,7 +141,7 @@ async function personalReturn(name) {
   assert.equal(vale.place, farm);
   assert.equal(vale.levelQuest.receipts.length, 2);
   await page.close();
-  console.log(`${name}’s gift, journal, personal return and separate rest passed at 320px.`);
+  console.log(`${name}’s gift, postcards, personal return and separate rest passed at 320px.`);
 }
 
 async function witnessTalk(target, width, height) {

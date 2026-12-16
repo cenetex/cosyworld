@@ -1,4 +1,5 @@
-import { STARTER, currentActor, carried, nameOf, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, tarotCardLevel, unlockedOf, homeOf } from "./rules.mjs";
+import stories from "./arc-stories.json" with { type: "json" };
+import { STARTER, currentActor, carried, nameOf, theName, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, tarotCardLevel, unlockedOf, homeOf } from "./rules.mjs";
 import { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard, minorChart, minorProgress, arcMemories, foolInscription, grievanceMemories, levelQuest, memoryMinor, receiptMinor } from "./rules.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
@@ -48,21 +49,46 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
   const quests = [...levelCards(world, actor).filter((card) => card.index !== withheldTarot),
     ...notBehindOwners(playerQuestCards(world, actor), () => tables), ...tables.map(({ quest }) => quest)];
   const visible = (id) => known(id) && !isLockedBox(world, id);
+  function associations(place, source, item) {
+    return {
+      ...(source && visible(source) && { sourceId: source }),
+      ...(place && known(place) && { placeId: place }),
+      ...(item && world.items[item] && visible(item) && { itemId: item }),
+    };
+  }
   const journal = [...arcMemories(world, actor), ...grievanceMemories(world, actor)]
     .sort((a, b) => a.seq - b.seq).map(memory => ({
-      text: caption(memory.text), place: label(memory.place, ""), turn: memory.turn,
+      text: caption(memory.text), place: label(memory.place, ""), turn: memory.turn, seq: memory.seq,
+      ...associations(memory.place, memory.source, memory.reprise ? stories?.[memory.id]?.recall?.item : stories?.[memory.id]?.item),
+      ...(stories?.[memory.id]?.helps && { helps: stories[memory.id].helps.filter(visible) }),
       ...reading(memoryMinor(world, actor, memory)),
     }));
+  function receiptText({ kind, source, discovery, want, use }) {
+    if (!source || !visible(source)) return "I completed a request.";
+    if (discovery && visible(discovery))
+      return `I visited ${nameOf(discovery)} and returned to ${nameOf(source)}.`;
+    if (kind === "route") return `I returned to ${nameOf(source)}.`;
+    const step = want?.step;
+    if (use === "trade" && kind === "avatar") return `I traded with ${nameOf(source)}.`;
+    if (step?.verb === "give" && step.to && visible(step.to) && world.items[want.target] && visible(want.target))
+      return `I gave ${nameOf(step.to)} ${theName(want.target)}.`;
+    if (kind === "avatar") return `I helped ${nameOf(source)}.`;
+    if (kind === "place" && step?.verb === "lay" && step.items?.length === 1 && visible(step.items[0]))
+      return `I brought ${theName(step.items[0])} to ${theName(source)}.`;
+    if (kind === "item" && step?.verb === "bring" && step.at && visible(step.at))
+      return `I carried ${theName(source)} to ${theName(step.at)}.`;
+    if (world.items[source]) return `I carried ${theName(source)}.`;
+    return `I completed a request at ${theName(source)}.`;
+  }
   const completed = [person.lastArc, levelQuest(world, actor)]
     .filter(arc => arc?.receipts?.length)
     .map(({ level, receipts }) => ({
       level,
       entries: receipts.map(receipt => ({
-        text: receipt.discovery && known(receipt.discovery) && known(receipt.source)
-          ? caption(`I visited ${nameOf(receipt.discovery)} and returned to ${nameOf(receipt.source)}.`)
-          : label(receipt.source, "Request"),
-        turn: receipt.turn,
-        place: receipt.source === receipt.place ? "" : label(receipt.place, ""),
+        text: caption(receiptText(receipt)),
+        turn: receipt.turn, eventId: receipt.eventId, place: label(receipt.place, ""),
+        ...associations(receipt.place, receipt.source, world.items[receipt.source] ? receipt.source :
+          receipt.want?.step?.items?.length === 1 ? receipt.want.step.items[0] : receipt.want?.target),
         ...reading(receiptMinor(receipt)),
       })),
     }));
@@ -113,38 +139,6 @@ function element(tag, className, text) {
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
-}
-
-function journalSection(sheet) {
-  const journal = element("section", "sheet-section sheet-journal");
-  journal.setAttribute("aria-label", "Journal");
-  journal.append(element("h3", "", "Journal"));
-  function entries(lines) {
-    const list = element("ol");
-    for (const { text, turn, place, minor } of lines) {
-      const row = element("li");
-      if (minor) row.append(minorTitle(minor));
-      row.append(element("span", "sheet-count", [`Turn ${turn}`, place].filter(Boolean).join(" · ")),
-        element("p", "", text));
-      list.append(row);
-    }
-    return list;
-  }
-  const recent = [...sheet.journal].reverse();
-  if (recent.length) journal.append(entries(recent.slice(0, 3)));
-  else if (!sheet.completed.length) journal.append(element("p", "sheet-note", "No entries yet."));
-  if (recent.length > 3) {
-    const earlier = element("details");
-    earlier.append(element("summary", "", `Earlier entries (${recent.length - 3})`), entries(recent.slice(3)));
-    journal.append(earlier);
-  }
-  for (const arc of [...sheet.completed].reverse()) {
-    const fold = element("details");
-    fold.append(element("summary", "", `Level ${romanLevel(arc.level)} · Completed requests (${arc.entries.length})`),
-      entries(arc.entries));
-    journal.append(fold);
-  }
-  return journal;
 }
 
 function minorCollection({ minors, minorLevels }, reading) {
@@ -349,7 +343,6 @@ function currentQuests(sheet, questArt) {
 export function renderCharacterSheet(box, sheet, { questArt, landscape, persona, dreams, memories }) {
   const previous = box.firstElementChild?.dataset.actor === sheet.actor ? box.firstElementChild : null;
   const focused = previous?.contains(document.activeElement) ? document.activeElement : null;
-  const opened = new Set([...previous?.querySelectorAll("details[open] > summary") ?? []].map(el => el.textContent));
   const reading = previous?.querySelector('[data-minor][aria-pressed="true"]')?.dataset.minor;
   const inspecting = previous?.querySelector('[data-tarot][aria-expanded="true"]')?.dataset.tarot;
   const scroll = previous ? box.scrollTop : 0;
@@ -357,19 +350,14 @@ export function renderCharacterSheet(box, sheet, { questArt, landscape, persona,
   root.dataset.actor = sheet.actor;
   root.setAttribute("aria-label", `${sheet.name}'s character sheet`);
   const postcard = previous?.querySelector("[data-postcard]")?.dataset.postcard;
-  const strip = previous?.querySelector(".postcard-strip")?.scrollLeft;
   const story = element("div", "sheet-story");
-  story.append(currentQuests(sheet, questArt), journalSection(sheet));
+  story.append(currentQuests(sheet, questArt));
   root.append(identity(sheet, landscape), profileSection(sheet, persona, dreams), story,
     tarotCollection(sheet, inspecting), minorCollection(sheet, reading), memories(postcard));
-  for (const summary of root.querySelectorAll("details > summary"))
-    if (opened.has(summary.textContent)) summary.parentElement.open = true;
   box.replaceChildren(root);
   box.scrollTop = scroll;
-  const places = root.querySelector(".postcard-strip");
-  if (strip && places) places.scrollLeft = strip;
   if (focused) {
-    const next = [...root.querySelectorAll("button, summary")].find(el =>
+    const next = [...root.querySelectorAll("button")].find(el =>
       focused.dataset.tarot ? el.dataset.tarot === focused.dataset.tarot :
       focused.dataset.minor ? el.dataset.minor === focused.dataset.minor :
       el.tagName === focused.tagName && el.textContent === focused.textContent);

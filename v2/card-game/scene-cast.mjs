@@ -6,6 +6,7 @@ import { aetherShade } from "./world/aether.mjs";
 import { currentActor, itemPlace } from "./world.mjs";
 import { entityActive } from "./pack-registry.mjs";
 import { knownActors } from "./want.mjs";
+import { heldByHuman } from "./human-cast.mjs";
 import { hasTemperament } from "./pack-rules.mjs";
 import { listenerDeal } from "./world/arcana.mjs";
 import { ELYSIUM_MODEL_IDS, isLegacyElysiumSpeech } from "./elysium-models.mjs";
@@ -232,9 +233,8 @@ export function dialogueCast(world, action = null) {
     (id) =>
       id !== currentActor(world) &&
       profiles[id]?.kind === "avatar" &&
-      hasTemperament(id) &&
-      !world.actors[id].awake &&
-      !world.controlledActors?.includes(id),
+      (world.actors[id].sleeping || (hasTemperament(id) && !world.actors[id].awake)) &&
+      !heldByHuman(world, id),
   );
   const rest = waited?.rest === "long" || rested ? "long" : null;
   const wake = rest && (waited?.rest === "long"

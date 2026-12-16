@@ -376,7 +376,7 @@ pub(super) fn trim_narrative(scene: &Value, room: &str, failed: bool) -> String 
         if scene["opening"] == true {
             kept.insert("opening".into(), json!(true));
         }
-        let mini: serde_json::Map<String, Value> = ["resting", "speakers", "scenery"]
+        let mini: serde_json::Map<String, Value> = ["resting", "speakers", "scenery", "residents"]
             .into_iter()
             .filter_map(|k| scene["context"].get(k).map(|v| (k.into(), v.clone())))
             .collect();
