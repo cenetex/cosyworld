@@ -109,7 +109,19 @@ const partitionX = depth => -10.145 - 1.42 * smoothStep((depth - 8.52) / 3.8);
 
 function stationHall({ box, quad }, { offset: [x, y, z], style: { doors } }) {
   for (const [open, u] of [[doors.parlour, -10.94], [doors.kitchen, -9.35]]) {
-    if (!open) continue;
+    if (!open) {
+      const side = u < -10 ? -1 : 1;
+      const edge = x + partitionX(8.52);
+      const middle = edge + side * 2.5;
+      box("#3c3031", [middle, y + 1.93, z - 8.65], [5, 4.12, .21]);
+      for (let j = 0; j < 12; j++) {
+        const post = edge + side * (j + .5) * .41;
+        box(j % 2 ? "#53392f" : "#644435", [post, y + 1.93, z - 8.53], [.392, 4.1, .06]);
+      }
+      for (const h of [.5, 1.26, 3.36]) box("#352933", [middle, y + h, z - 8.45], [5, .12, .11]);
+      box("#bb8245", [middle, y + 1.35, z - 8.45], [5, .04, .08]);
+      continue;
+    }
     box("#784831", [x + u, y + .4, z - 9.5], [1.55, .1, 3.86]);
     for (const depth of [8.55, 9.04, 9.53, 10.02])
       box("#a97546", [x + u, y + .45, z - depth], [1.54, .006, .034]);
