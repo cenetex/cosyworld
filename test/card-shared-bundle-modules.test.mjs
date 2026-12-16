@@ -110,6 +110,7 @@ const RULES = [
   "world/elysium-frontier.mjs",
   "world/elysium-travel.mjs",
   "world/fool-journey.mjs",
+  "world/card-exchange.mjs",
   "world/catalog.mjs",
   "world/create.mjs",
   "world/install.mjs",

@@ -1,7 +1,6 @@
 import { expect, it } from "vitest";
 import { publishPipReply } from "./helpers/pip-clue.mjs";
 import { characterSheet } from "../v2/card-game/character-sheet.mjs";
-import { accomplishmentMemories } from "../v2/card-game/inner-life.mjs";
 import { dreamAt } from "../v2/card-game/memory.mjs";
 import { sleepWake } from "../v2/card-game/sleep-presentation.mjs";
 import { heldOf, holdQuest, newWant } from "../v2/card-game/want.mjs";
@@ -172,7 +171,7 @@ it.each(["solo", "shared"])(
     move("ratiradio-staff-kitchen");
     move("behind-station");
     expect(level()).toBe(2);
-    const postcards = () => accomplishmentMemories(characterSheet(table.world, { known: () => true }));
+    const postcards = () => characterSheet(table.world, { known: () => true }).accomplishments;
     const second = postcards().filter(card => card.level === 2);
     expect(second).toHaveLength(2);
     act("assist", { target: "ratiradio-station-key" });
@@ -215,7 +214,7 @@ it.each(["solo", "shared"])(
     const record = () => table.world.actors.vale.arcana;
     expect(level()).toBe(3);
     expect(record().questCount).toBe(6);
-    expect(postcards().filter(card => card.level === 1)).toMatchObject([{ itemId: "lamp", id: "pond" }]);
+    expect(postcards().filter(card => card.level === 1)).toMatchObject([{ itemId: "lamp", placeId: "pond" }]);
     expect(postcards().filter(card => card.level === 2)).toEqual(second);
     expect(postcards().filter(card => card.level === 3)).toHaveLength(3);
     if (mode === "shared") {

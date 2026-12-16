@@ -7,6 +7,7 @@ import { ownerCard, questCards } from "../v2/card-game/quest-card.mjs";
 import { questIdeaId, validQuestIdeaId, witnessedQuestIdeas } from "../v2/card-game/quest-ideas.mjs";
 import { holdQuest, settleWants } from "../v2/card-game/want.mjs";
 import { addLog, createWorld, wantAPI } from "../v2/card-game/world.mjs";
+import { validArcMemory } from "../v2/card-game/world/arc-memory.mjs";
 import { questFor, toldWant } from "../v2/card-game/talk-quest.mjs";
 import { questing } from "./helpers/first-quest.mjs";
 import { act, lifeFor, reload } from "./helpers/play.mjs";
@@ -90,6 +91,9 @@ it("keeps the angels' Bell wants and heard sources distinct across a save, then 
   const original = card();
   world = reload(act(world, { kind: "take", item: "bell" }));
   expect(card()).toEqual(original);
+  const retained = entryFor(world, "drop", "bell");
+  retained.witnesses = retained.witnesses.filter(id => id !== samael);
+  expect(validArcMemory(world, "vale")).toBe(false);
 });
 
 it("restores Pip's light condition on reload and only records fulfillment for the lit handoff", () => {

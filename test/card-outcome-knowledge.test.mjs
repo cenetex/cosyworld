@@ -34,7 +34,10 @@ it("settles a spoken report without generated dialogue and prefers firsthand kno
   expect(pick(s)).toBe(baseline);
   expect(s.knowledge.known[actor]?.[fact.id]).toBeUndefined();
   const speech = { seq: ++s.eventSeq, turn: s.turn };
+  const before = s.log.slice();
   talkKnowledge(s, { actor: teller, target: actor }, speech);
+  expect(s.log).toEqual(before);
+  expect(s.knowledge.pending).toEqual([]);
   expect(s.knowledge.known[actor][fact.id]).toMatchObject({ kind: "heard", teller, eventSeq: speech.seq });
   expect(fact.source.witnesses).not.toContain(actor);
   expect(pick(s)).toBe(baseline);

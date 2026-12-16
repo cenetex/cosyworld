@@ -10,7 +10,7 @@ import { staysByRole } from "../resident-guard.mjs";
 import { inRange } from "../resident-home.mjs";
 import { residentAsleep } from "../resident-sleep.mjs";
 import { newWant } from "../want.mjs";
-import { arcMemories, receiptMemory } from "./arc-memory.mjs";
+import { arcMemories, playedEvent, receiptMemory } from "./arc-memory.mjs";
 import { nameOf, places, sanctuaries, theName } from "./catalog.mjs";
 import { earnedTrust } from "./company.mjs";
 import { homeOf, restsAt } from "./home.mjs";
@@ -151,9 +151,8 @@ export function personalMet(before, s, actor, personal, action) {
   if (s.actors[actor].place !== place) return false;
   if (kind === "person" && action.kind === "talk")
     return action.target === target && from === place && before.actors[target]?.place === place;
-  const together = action.kind === "accompany" && action.destination === place &&
-    s.log.some(e => e.turn === s.turn && e.seq > (before.eventSeq ?? 0) && !e.generated &&
-      e.verb === "accompany" && e.actorId === actor && e.targetId === action.target && e.accepted === true);
+  const escort = action.kind === "accompany" && action.destination === place && playedEvent(before, s, actor, action);
+  const together = escort?.accepted === true && escort.targetId === action.target;
   if (from === place || (!together && !(action.kind === "move" && action.target === place))) return false;
   if (kind === "person") return together && action.target === target && s.actors[target]?.place === place;
   if (kind === "place") return true;

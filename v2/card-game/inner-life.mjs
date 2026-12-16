@@ -113,12 +113,8 @@ export function innerLifeSection(chain) {
   return section;
 }
 
-export function accomplishmentMemories(sheet) {
-  return sheet.accomplishments.map(({ placeId, place, ...card }) =>
-    ({ ...card, id: placeId, name: place })).reverse();
-}
-
-export function memoriesSection(chain, memories, { selected, art, itemArt }) {
+export function memoriesSection(chain, accomplishments, { selected, art, itemArt }) {
+  const memories = accomplishments.toReversed();
   const { section, add } = lifeSection(chain, "memories");
   section.className = "sheet-section sheet-memories";
   const heading = add("div", "", "sheet-heading");
@@ -146,11 +142,11 @@ export function memoriesSection(chain, memories, { selected, art, itemArt }) {
   }
   function show(next) {
     index = (next + total) % total;
-    const { key, id, name, itemId, text, minor, turn, level } = memories[index];
+    const { key, placeId, place, itemId, text, minor, turn, level } = memories[index];
     card.dataset.postcard = key;
     count.textContent = total === 1 ? "1 postcard" : `${index + 1} / ${total}`;
     card.replaceChildren();
-    const landscape = id && art(id), item = itemId && itemArt(itemId);
+    const landscape = placeId && art(placeId), item = itemId && itemArt(itemId);
     if (landscape || item) {
       const frame = add("figure", "", "postcard-art", card);
       picture(frame, landscape, "postcard-place", "phone");
@@ -159,7 +155,7 @@ export function memoriesSection(chain, memories, { selected, art, itemArt }) {
     const letter = add("div", "", "", card);
     const date = [level && `Level ${romanLevel(level)}`, turn != null && `Turn ${turn}`].filter(Boolean).join(" · ");
     add("span", date, "postcard-date", letter);
-    if (name) add("h4", name, "memory-place", letter);
+    if (place) add("h4", place, "memory-place", letter);
     add("p", text, "", letter);
     if (minor) letter.append(minorTitle(minor));
     if (card.isConnected) section.scrollIntoView({ block: "nearest" });

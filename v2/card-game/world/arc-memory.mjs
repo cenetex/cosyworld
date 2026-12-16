@@ -93,7 +93,8 @@ function committed(s, event, beat) {
 function witnessed(s, actor, event, beat, prior, entry) {
   if (event.kind !== "action" || event.generated || event.verb !== beat.verb ||
       !event.witnesses?.includes(actor)) return false;
-  const first = prior.find(e => beats[e.id].arc === beat.arc);
+  if (beat.helps?.some(id => !event.witnesses.includes(id))) return false;
+  const first = (beat.witnessedTalk || beat.source === "other") && prior.find(e => beats[e.id].arc === beat.arc);
   if (beat.witnessedTalk) {
     const { source, other } = beats[first.id];
     return (event.actorId === source && event.targetId === other) ||
@@ -116,7 +117,7 @@ export function validArcMemory(s, actor) {
   if (!humanAvatar(actor) || !Array.isArray(entries) || !entries.length ||
       entries.length > s.eventSeq) return false;
   const prior = [];
-  let seq = 0, turn = 1;
+  let seq = 0, turn = 1, index = 0;
   for (const e of entries) {
     if (!e || typeof e.id !== "string" || typeof e.place !== "string" ||
         !Number.isSafeInteger(e.seq) || e.seq <= seq || e.seq > (s.eventSeq ?? 0) ||
@@ -129,8 +130,9 @@ export function validArcMemory(s, actor) {
           (repair && (repair.source.actorId !== actor || repair.source.answers?.recipient !== e.recipient ||
             repair.source.turn !== e.turn || repair.source.locationId !== e.place))) return false;
     }
-    const event = s.log.find(entry => entry.seq === e.seq);
-    if (event && (event.turn !== e.turn || event.locationId !== e.place ||
+    while (index < s.log.length && (s.log[index].seq ?? 0) < e.seq) index++;
+    const event = s.log[index];
+    if (event?.seq === e.seq && (event.turn !== e.turn || event.locationId !== e.place ||
         (e.speaker && e.speaker !== event.actorId) ||
         !witnessed(s, actor, event, beats[e.id], prior, e))) return false;
     seq = e.seq;
@@ -180,8 +182,7 @@ export function rememberArcs(before, s, actor, action) {
         const lesson = s.firstLoaf?.taught;
         if (lesson?.seq !== seq || lesson.by !== actor || lesson.kind !== "welcome" || !lesson.seen.includes(beat.source)) continue;
       }
-      if (beat.helps && !beat.helps.every(person =>
-        event.witnesses.includes(person) && met(person, verb === "give" ? beat.item : place))) continue;
+      if (beat.helps?.some(person => !met(person, verb === "give" ? beat.item : place))) continue;
       if (beat.firstUse && (action.decision?.other !== beat.other || action.decision.authored)) continue;
       if (beat.answer && (before.actors[targetId].want?.step?.verb !== "talk" || !met(targetId, actor))) continue;
       if (beat.signal && !signalMatches(s, actor, beat)) continue;

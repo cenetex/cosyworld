@@ -31,15 +31,17 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
         ? { inscription: caption(foolInscription(actor, person.arcana.foolAt)) } : {}),
     };
   };
-  const cards = ids.filter((id) => owned.has(id)).map(face);
+  const cards = [];
   const slots = ids.map((id) => {
     const slot = spread.get(id);
-    if (!slot) return owned.has(id) ? { ...face(id), state: "collected" } : { state: "unknown" };
+    const collected = owned.has(id) ? face(id) : null;
+    if (collected) cards.push(collected);
+    if (!slot) return collected ? { ...collected, state: "collected" } : { state: "unknown" };
     if (["down", "locked"].includes(slot.face))
       return { state: "locked", art: TAROT_LOCKED_BACK };
-    if (!owned.has(id) && !known(`tarot:${actor}:${id}`))
+    if (!collected && !known(`tarot:${actor}:${id}`))
       return { state: "unlocked", art: TAROT_BACK };
-    return { ...face(id), state: slot.face === "reward" ? "reward" : "active" };
+    return { ...(collected ?? face(id)), state: slot.face === "reward" ? "reward" : "active" };
   });
   const resolve = standoffFor(world, actor)?.resolve[actor];
   const shade = playerShadeArt(world, actor), grave = playerGraveArt(world, actor);
@@ -87,8 +89,12 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
     };
   });
   const held = heldItem(world, actor);
-  const relationships = Object.keys(person.trust).filter(id => earnedTrust(world, actor, id) && visible(id))
-    .sort((a, b) => person.trust[b] - person.trust[a]);
+  const relationships = [];
+  for (const id of Object.keys(person.trust)) {
+    const trust = earnedTrust(world, actor, id);
+    if (trust && visible(id)) relationships.push({ id, name: caption(nameOf(id)), trust });
+  }
+  relationships.sort((a, b) => person.trust[b.id] - person.trust[a.id]);
   const scene = (quest) => questSceneView(world, quest, visible);
   const choiceCount = record.spread.filter((slot, index) => index !== withheldTarot && slot.choice).length;
   return {
@@ -103,9 +109,9 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
     items: carried(world, actor).map(id => {
       if (!visible(id)) return { name: "An unrevealed item" };
       const { lit, fuelRooms } = world.items[id];
-      return { id, name: label(id), level: cardLevel(world, id), held: id === held, lit, fuelRooms };
+      return { id, name: caption(nameOf(id)), level: cardLevel(world, id), held: id === held, lit, fuelRooms };
     }),
-    relationships: relationships.map(id => ({ id, name: label(id), trust: earnedTrust(world, actor, id) })),
+    relationships,
     total: slots.length,
     cards, slots, accomplishments: postcards, minors,
     minorLevels: Object.fromEntries(Object.keys(minors).map(id => [id, minorProgress(person.minorCounts?.[id] ?? 1)])),
@@ -129,7 +135,7 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
         : quest.face === "reward" ? "Ready to collect"
         : questHeading(quest) || "Quest",
       words: quest.face === "reward" && !known(quest.key) &&
-        !unlockedOf(world, actor).includes(quest.target)
+        !owned.has(quest.target)
         ? ""
         : caption(questCaption(quest, !known(quest.target), null, known)),
     })),
