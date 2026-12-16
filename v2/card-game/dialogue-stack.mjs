@@ -20,6 +20,7 @@ import {
   createTextReveal,
   letterSpans,
 } from "./dialogue.mjs";
+import { renderBeatCards } from "./dialogue-cards.mjs";
 import { DREAM_TIER, withDream } from "./dream-card.mjs";
 import { firstFoolBeat } from "./first-fool-view.mjs";
 import { setStyle } from "./hand-dock.mjs";
@@ -186,6 +187,7 @@ export function createDialogueStack({
   let stackRendered = { key: null, speaker: null, place: null };
 
   const replyStatus = dialogue.querySelector("#reply-status");
+  const cardExchangeTray = dialogue.querySelector("#card-exchange-tray");
 
   const choiceKey = () =>
     `${getSelected().join("+")}:${getQuestOpen()}:${getRowCollapsed()}`;
@@ -511,6 +513,10 @@ export function createDialogueStack({
     }
     captions.hidden = !front?.actions.length;
     const showFront = Boolean(front);
+    renderBeatCards(cardExchangeTray, showFront && !reviewing ? front.cards : null, {
+      world, node, displayName, beatIcon, cardIsCovered, speaker: front?.speakerId,
+      cardArt: (id) => imageUrl(cardArt(id), "card"),
+    });
     dialogue.dataset.behind = String(Boolean(behind));
     speechRow.hidden = !showFront;
     syncDialogueShown();
@@ -530,6 +536,7 @@ export function createDialogueStack({
     dialogueAdvance.hidden =
       !text &&
       !front?.actions.length &&
+      !front?.cards?.length &&
       !sleepView.dreamTap;
     speechHint.hidden = true;
     if (text) {

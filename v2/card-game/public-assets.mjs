@@ -633,6 +633,8 @@ const files = [
   "stage-scenery.mjs",
   "coordinate-view.mjs",
   "coordinate-view.css",
+  "dialogue-cards.mjs",
+  "dialogue-cards.css",
   "transitions.mjs",
   "weather-shader.mjs",
   "landscape/surfaces.mjs",

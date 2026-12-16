@@ -1051,11 +1051,10 @@ function loadTurnLines({ pending = false } = {}) {
       entry.locationId === world.actors[currentActor(world)].place &&
       // The dreamer says nothing on waking: the dream is the beat.
       !sleepView.hidesLine(entry),
-  );
-  const voiced = lines.filter(
-    (entry) =>
-      visibleText(entry.text, entry) === entry.text && voicedSceneLine(shownWorld(), entry),
-  );
+  ).filter((entry, index, all) => !entry.silent || !all[index - 1]?.silent);
+  if (!pending && lines.length && lines.every((entry) => entry.silent))
+    return void (exchange.cancel(), render());
+  const voiced = lines.filter((entry) => visibleText(entry.text, entry) === entry.text && voicedSceneLine(shownWorld(), entry));
   if (localRuntime() && voiced.length) {
     const line =
       voiced.find((entry) => entry.seq !== exchange.current?.seq) || voiced[0];
