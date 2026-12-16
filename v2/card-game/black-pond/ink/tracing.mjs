@@ -29,7 +29,7 @@ vec3 sampleAt(vec2 delta){
   vec4 c=texture(paint,q);
   float z=texture(zmap,q).r;
   if(finish>=${paintedScene}) return vec3(dot(c.rgb,vec3(.28,.58,.14)),
-    -.35*log(max(1.-z,.0001)),step(.6,c.a));
+    -.35*log(max(1.-z,.0001)),z<.99985?step(.6,c.a):0.);
   return vec3(dot(c.rgb,vec3(.28,.58,.14)),z,c.a);
 }
 void main(){
@@ -59,9 +59,11 @@ vec2 followLine(vec4 center,float side){
     vec4 samplePoint=texture(edges,q);
     vec2 next=tangent(samplePoint);
     float agreement=dot(next,dir);
-    if(abs(agreement)<.4||abs(samplePoint.w-center.w)>.74) break;
+    if(!(abs(agreement)>=.4)||!(abs(samplePoint.w-center.w)<=.74)) break;
     total+=samplePoint.zw*(1.-float(i)*.21);
-    dir=normalize(dir+sign(agreement)*next);
+    vec2 turn=dir+sign(agreement)*next;
+    if(!(dot(turn,turn)>1e-12)) break;
+    dir=turn*inversesqrt(dot(turn,turn));
   }
   return total;
 }
@@ -71,7 +73,7 @@ void main(){
   if(finish==3){pixel=vec4(vec3(.99,.94,.83)*base.a,base.a);return;}
   if(finish==1 && base.a>.001 && base.a<.999){pixel=base;return;}
   vec4 e=texture(edges,uv);
-  if(finish>=${paintedScene} && base.a<.6){
+  if(finish>=${paintedScene} && (base.a<.6 || !(texture(zmap,uv).r<.99985))){
     vec3 wash=base.rgb;
     float tone=dot(wash,vec3(.28,.58,.14));
     float band=(floor(tone*9.)+smoothstep(.18,.82,fract(tone*9.)))/9.;
@@ -197,6 +199,7 @@ export function tracer(gl, target) {
     h = height;
     for (const [i, t] of layers.entries()) {
       gl.activeTexture(gl.TEXTURE4 + i);
+      gl.bindSampler(4 + i, null);
       gl.bindTexture(gl.TEXTURE_2D, t);
       if (!resize) continue;
       const z = i === 1;
@@ -237,6 +240,7 @@ export function tracer(gl, target) {
       )
         throw Error("Cannot trace the current viewport");
     }
+    gl.activeTexture(gl.TEXTURE0);
   }
   return {
     dispose() {
@@ -254,7 +258,7 @@ export function tracer(gl, target) {
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     },
     finish(mode, weight, support) {
-      gl.disable(gl.DEPTH_TEST);
+      for (const flag of [gl.DEPTH_TEST, gl.BLEND, gl.CULL_FACE, gl.SCISSOR_TEST]) gl.disable(flag);
       if (mode === 1 || mode === 2 || mode === paperContours) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, lines);
         field(w, h, mode);
@@ -315,8 +319,10 @@ export function sceneTracer(gl) {
       const mode = harbor ? harborScene : paintedScene;
       const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
       const target = binding.fbo;
+      const scissor = gl.isEnabled(gl.SCISSOR_TEST), viewport = gl.getParameter(gl.VIEWPORT);
       try {
-        if (w !== width || h !== height || target !== previous) {
+        if (w !== width || h !== height || target !== previous ||
+            !gl.isTexture(paint) || !gl.isTexture(depth)) {
           paint = attachment(gl.COLOR_ATTACHMENT0);
           depth = attachment(gl.DEPTH_ATTACHMENT);
           previous = target;
@@ -327,7 +333,8 @@ export function sceneTracer(gl) {
             height = h;
           }
         }
-        gl.disable(gl.DEPTH_TEST);
+        for (const flag of [gl.DEPTH_TEST, gl.SCISSOR_TEST, gl.BLEND, gl.CULL_FACE]) gl.disable(flag);
+        gl.viewport(0, 0, w, h);
         gl.bindVertexArray(null);
         gl.bindFramebuffer(gl.FRAMEBUFFER, lines);
         bind(4, paint, nearest);
@@ -338,6 +345,7 @@ export function sceneTracer(gl) {
         brush(w, h, mode, .85);
         gl.colorMask(true, true, true, false);
         marks();
+        gl.colorMask(true, true, true, true);
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, target);
         gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
         return color;
@@ -347,6 +355,8 @@ export function sceneTracer(gl) {
         for (let i = 4; i <= 7; i++) bind(i, null);
         gl.activeTexture(gl.TEXTURE0);
         gl.enable(gl.DEPTH_TEST);
+        if (scissor) gl.enable(gl.SCISSOR_TEST);
+        gl.viewport(...viewport);
       }
     },
     dispose() {

@@ -5,7 +5,7 @@ vi.mock("../v2/card-game/black-pond/ink/tracing.mjs", () => ({ link: () => ({}) 
 
 function device() {
   const gl = {
-    TEXTURE0: 0, TEXTURE4: 4, TEXTURE_2D: "2d",
+    TEXTURE0: 0, TEXTURE4: 4, TEXTURE_2D: "2d", CULL_FACE: "cull", STENCIL_TEST: "stencil",
     getUniformLocation: (_, name) => name,
     createTexture: vi.fn(() => ({})),
     createFramebuffer: vi.fn(() => ({})),
@@ -19,7 +19,7 @@ function device() {
     "bindVertexArray", "disable", "activeTexture", "bindSampler", "uniform1i",
     "bindTexture", "texParameteri", "useProgram", "bindFramebuffer", "texImage2D",
     "framebufferTexture2D", "blitFramebuffer", "viewport", "uniform1f", "enable",
-    "blendFuncSeparate", "drawArrays", "deleteTexture", "deleteFramebuffer", "deleteProgram",
+    "blendFuncSeparate", "drawArrays", "deleteTexture", "deleteFramebuffer", "deleteProgram", "colorMask",
   ]) gl[name] = vi.fn();
   return gl;
 }
@@ -46,6 +46,8 @@ it("samples each fresh frame before drawing, reuses the surface and reallocates 
   expect(gl.drawArrays).toHaveBeenCalledTimes(3);
   expect(gl.blitFramebuffer).toHaveBeenCalledTimes(3);
   expect(gl.viewport).toHaveBeenLastCalledWith(0, 0, 480, 720);
+  expect(gl.colorMask).toHaveBeenCalledWith(true, true, true, true);
+  for (const flag of ["cull", "stencil"]) expect(gl.disable).toHaveBeenCalledWith(flag);
   for (const [i, paint] of gl.drawArrays.mock.invocationCallOrder.entries()) {
     const copy = gl.blitFramebuffer.mock.invocationCallOrder[i];
     expect(copy).toBeLessThan(paint);
