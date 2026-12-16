@@ -193,17 +193,18 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const world = nodes.map(() => new Float32Array(16));
   const morphs = [], portrait = {};
   let lastWeights, lastView;
-  const buffers = [], anchorArrays = [], mirrors = new Map();
+  const buffers = [], anchorArrays = [];
   function allocate() {
     const buffer = gl.createBuffer();
     buffers.push(buffer);
     return buffer;
   }
 
-  function update(gpu, start, values) {
+  function update({ gpu, full, mirror }, start, values) {
+    full.set(values, start / full.BYTES_PER_ELEMENT);
     gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
-    gl.bufferSubData(gl.ARRAY_BUFFER, start, values);
-    mirrors.get(gpu)?.(start, values);
+    gl.bufferData(gl.ARRAY_BUFFER, full, gl.DYNAMIC_DRAW);
+    mirror?.(start, values);
   }
 
   function anchorArray(a, slots, ids) {
@@ -234,19 +235,19 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       gl.bufferData(gl.ARRAY_BUFFER, packed, gl.DYNAMIC_DRAW);
       gl.enableVertexAttribArray(location);
       gl.vertexAttribPointer(location, size, acc.componentType, !!acc.normalized, 0, 0);
-      mirrors.set(slots[location], (start, values) => {
+      slots[location].mirror = (start, values) => {
         const stride = size * Type.BYTES_PER_ELEMENT;
         const [lo, hi] = gather(start / stride, values);
-        if (hi === lo) return;
+        if (lo >= hi) return;
         gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
-        gl.bufferSubData(gl.ARRAY_BUFFER, lo * stride, packed, lo * size, (hi - lo) * size);
-      });
+        gl.bufferData(gl.ARRAY_BUFFER, packed, gl.DYNAMIC_DRAW);
+      };
     }
     gl.bindVertexArray(null);
     return vao;
   }
 
-  function animateBuffer(gpu, index, name, targets, painted) {
+  function animateBuffer(slot, index, name, targets, painted) {
     const base = floats(index);
     const deltas = targets.flatMap((target, key) => {
       const sparse = accessors[target[name]]?.sparse;
@@ -278,7 +279,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         }
       }
       function upload() {
-        update(gpu, lo * 4, points);
+        update(slot, lo * 4, points);
       }
       morphs.push({ hand, blendRegion, upload });
     }
@@ -346,20 +347,29 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         gl.vertexAttribPointer(slot, size, type, normalized, 0, 0);
       };
       bind(6, embroidery ?? positions, 3, gl.FLOAT);
-      bind(7, portraitInk(positions, appearance?.hair), 3, gl.UNSIGNED_BYTE);
+      const ink = portraitInk(positions, appearance?.hair);
+      const details = new Uint8Array(ink.length / 3 * 4);
+      for (let i = 0, j = 0; i < ink.length; i += 3, j += 4) {
+        details[j] = ink[i];
+        details[j+1] = ink[i+1];
+        details[j+2] = ink[i+2];
+      }
+      bind(7, details, 4, gl.UNSIGNED_BYTE);
       bind(8, fibers, 4, gl.BYTE, true);
     }
     attributes.forEach((name, location) => {
       const index = part.attributes[name];
       if (index === undefined) return;
       const acc = accessors[index], gpu = allocate();
-      slots[location] = gpu;
       const morph = part.targets && location < 2;
+      const dynamic = morph || ((apron || robe) && (location === 0 || location === 3));
+      const full = dynamic ? (location === 3 ? bytes(acc) : floats(index)).slice() : null;
+      slots[location] = { gpu, full };
       gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
-      gl.bufferData(gl.ARRAY_BUFFER, bytes(acc), morph ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+      gl.bufferData(gl.ARRAY_BUFFER, full ?? bytes(acc), dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
       gl.enableVertexAttribArray(location);
       gl.vertexAttribPointer(location, +acc.type.at(-1), acc.componentType, !!acc.normalized, 0, 0);
-      if (morph) animateBuffer(gpu, index, name, part.targets, !!fibers);
+      if (morph) animateBuffer(slots[location], index, name, part.targets, !!fibers);
     });
     const indices = accessors[part.indices];
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, allocate());

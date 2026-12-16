@@ -111,9 +111,15 @@ it("grounds Ismene's packed walk and keeps the shared Lamp at her hand", async (
 it("refits only the painted face when the camera crosses a stationary actor", async () => {
   const load = greekModels(path =>
     new Response(readFileSync(new URL("../v2/card-game/" + path, import.meta.url))));
+  let bound;
   const uploads = [];
   const gl = new Proxy({
-    bufferSubData: (_, offset, values) => uploads.push({ offset, points: values.slice() }),
+    createBuffer: () => ({}),
+    bindBuffer: (_, buffer) => { bound = buffer; },
+    bufferData: (_, values) => {
+      if (values instanceof Float32Array && values.length >= 4491 * 3)
+        uploads.push({ buffer: bound, points: values.slice() });
+    },
   }, { get: (obj, key) => obj[key] ?? (() => {}) });
   const model = await shoreRig(gl, await load("greek-ismene"), null, 1.7);
   const face = (x) => {
@@ -122,19 +128,19 @@ it("refits only the painted face when the camera crosses a stationary actor", as
     return { hand, writes: uploads.slice() };
   };
   const first = face(.25);
-  const original = first.writes.filter(write => !write.offset);
+  const original = [...new Map(first.writes.map(w => [w.buffer, w])).values()];
   expect(original).toHaveLength(2);
   expect(face(.25).writes).toHaveLength(0);
   const profile = face(-.25);
   expect(profile.hand).toEqual(first.hand);
   expect(profile.writes).toHaveLength(2);
   const restored = face(.25);
-  for (const [i, { offset, points }] of profile.writes.entries()) {
-    expect(offset).toBe(0);
-    expect(points).toHaveLength(4491 * 3);
+  for (const [i, { points }] of profile.writes.entries()) {
+    expect(points.length).toBeGreaterThanOrEqual(4491 * 3);
     expect(points.every(Number.isFinite)).toBe(true);
     expect(restored.writes[i].points.every((v, k) => v === original[i].points[k])).toBe(true);
-    expect(points.some((v, k) => Math.abs(v - restored.writes[i].points[k]) > .001)).toBe(true);
+    expect(points.slice(0, 4491 * 3).some((v, k) => Math.abs(v - restored.writes[i].points[k]) > .001)).toBe(true);
+    expect(points.slice(4491 * 3).every((v, k) => v === restored.writes[i].points[4491 * 3 + k])).toBe(true);
   }
   model.dispose();
 });
