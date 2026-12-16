@@ -515,7 +515,7 @@ export function createDialogueStack({
     const showFront = Boolean(front);
     renderBeatCards(cardExchangeTray, showFront && !reviewing ? front.cards : null, {
       world, node, displayName, beatIcon, cardIsCovered, speaker: front?.speakerId,
-      cardArt: (id) => imageUrl(cardArt(id), "card"),
+      cardArt: beatPortrait,
     });
     dialogue.dataset.behind = String(Boolean(behind));
     speechRow.hidden = !showFront;

@@ -93,6 +93,10 @@ describe("a Talk tells the want the resident ends the round with", () => {
       const n = play(s, talk, s.revision).state;
       const fact = wantFact(n, id, nameOf, "vale");
       if (!fact) continue;
+      if (!toldWant(n, "vale", id)) {
+        expect(view(n, id), id).not.toContain(fact);
+        continue;
+      }
       expect(view(n, id)[0].startsWith("I want "), id).toBe(true);
       said[packPeople[id] ? "pack" : "hub"]++;
       if (packPeople[id]?.wants) said.staged++;

@@ -1,13 +1,15 @@
 import { talkedDirectly } from "../conversation.mjs";
 import { expressionOf } from "../expression.mjs";
-import { learnTold, questText } from "../quest-learn.mjs";
+import { trustCardBudget, hasRumour, shareWant, shareRumours, slots, recordRequest, recordReport } from "./card-exchange.mjs";
+import { questFor } from "../talk-quest.mjs";
+import { questText } from "../quest-learn.mjs";
 import { recallQuest } from "../quest-recall.mjs";
 import { revealed } from "../want-talk.mjs";
 import { copyQuote, quotedPayment, willingToGive } from "./social.mjs";
 import { hostile } from "./factions.mjs";
 import { resentment } from "../motives.mjs";
 import { keepReason } from "../life.mjs";
-import { awayAvatar, controlledByHuman, humanAvatar, humanPresent } from "../human-cast.mjs";
+import { awayAvatar, controlledByHuman, humanPresent } from "../human-cast.mjs";
 import { witnessedQuestIdeas } from "../quest-ideas.mjs";
 import {
   commitDisclosure,
@@ -79,7 +81,9 @@ export function restoreRelayedTopics(world) {
   }
 }
 export function relayTalkOpen(world, actor, target) {
-  if (nextRequest(world, actor, target) || nextRequest(world, target, actor)) return true;
+  if ([[actor, target], [target, actor]].some(([from, to]) =>
+    trustCardBudget(world, from, to) && (nextRequest(world, from, to) ||
+      (controlledByHuman(world, actor) && hasRumour(world, from, to))))) return true;
   return controlledByHuman(world, actor) && relayedTopics.some((topic) =>
     ((canHearSource(world, target, actor, topic) || canRetell(world, target, actor, topic)) &&
       canSpeak(world, target)) ||
@@ -91,11 +95,12 @@ function tellAuthored(world, marker) {
 }
 
 function relayTopic(world, action, event, choice, pairs, topic) {
-  if (choice?.topicId === topic.id && canSpeak(world, action.target)) {
+  if (choice?.topicId === topic.id && canSpeak(world, action.target) && slots(world, event, action.target, action.actor) > 0) {
     return tellAuthored(world, reserveKnowledge(world, action.target, action.actor, event,
       [{ ...topic, said: true, commitChoice: true }]));
   }
   for (const [speaker, listener] of pairs) {
+    if (slots(world, event, speaker, listener) <= 0) continue;
     const said = canHearSource(world, speaker, listener, topic);
     const memory = world.knowledge?.known?.[speaker]?.[topic.id];
     if ((!said && !(canRetell(world, speaker, listener, topic) &&
@@ -163,51 +168,56 @@ function nextRequest(world, speaker, listener, turn = world.turn + 1) {
   return best;
 }
 
-function requestDetails(world, fact) {
-  const owner = fact.source.actorId, { kind, target } = world.actors[owner].want;
-  return { owner, kind, target, factId: fact.id };
-}
-
 export function shareRequests(world, actor, target, event) {
-  const shared = { [actor]: { requests: [] }, [target]: { requests: [] } };
   if (actor === target || !world.actors[target] || world.actors[actor].place !== world.actors[target].place ||
-      awayAvatar(world, actor) || awayAvatar(world, target)) return shared;
+      awayAvatar(world, actor) || awayAvatar(world, target)) return;
   for (const [speaker, listener] of [[actor, target], [target, actor]]) {
-    const fact = nextRequest(world, speaker, listener, world.turn);
-    if (fact && tellAuthored(world, reserveQuest(world, fact.id, speaker, listener, event))) {
-      shared[speaker].requests.push(requestDetails(world, fact));
-      recallQuest(world, listener, fact.id);
-      copyQuote(world, fact.source.actorId, speaker, listener);
-    }
+    if (slots(world, event, speaker, listener) <= 0) continue;
     const want = world.actors[speaker].want;
-    if (want && !humanAvatar(speaker) && !controlledByHuman(world, listener) &&
-        canSpeak(world, speaker) && revealed(world, speaker, want, listener))
-      learnTold(world, speaker, listener, want);
+    if (revealed(world, speaker, want, listener) &&
+        (controlledByHuman(world, listener) ? questFor(world, speaker, want) : canSpeak(world, speaker)))
+      shareWant(world, event, speaker, listener, want);
+    if (slots(world, event, speaker, listener) <= 0) continue;
+    const fact = nextRequest(world, speaker, listener, world.turn);
+    if (!fact || !tellAuthored(world, reserveQuest(world, fact.id, speaker, listener, event))) continue;
+    const owner = fact.source.actorId;
+    recordRequest(event, speaker, listener, owner, world.actors[owner].want, fact.id);
+    recallQuest(world, listener, fact.id);
+    copyQuote(world, owner, speaker, listener);
   }
-  return shared;
 }
 
 const reserveKnowledge = (world, speaker, listener, event, topics) =>
   reserveFact(world, speaker, listener, event, topics, fact => !world.actors[fact.source.actorId]);
 
 export function talkKnowledge(world, action, event, choice) {
-  const shared = shareRequests(world, action.actor, action.target, event);
+  const { actor, target } = action;
+  const report = offerReport(world, action, event, choice);
+  shareRequests(world, actor, target, event);
+  if (!report) offerReport(world, action, event, choice, true);
+  if (controlledByHuman(world, actor)) {
+    const replies = world.actors[target].rumours;
+    shareRumours(world, event, actor, target, world.actors[actor].rumours);
+    shareRumours(world, event, target, actor, replies);
+  }
+}
+
+function offerReport(world, action, event, choice, ordinary = false) {
   const pairs = [
     [action.actor, action.target],
     [action.target, action.actor],
   ];
   const traveler = controlledByHuman(world, action.actor);
   if (traveler) pairs.reverse();
-  if (traveler)
+  if (traveler && !ordinary)
     for (const topic of relayedTopics) {
       if (choice?.topicId && choice.topicId !== topic.id) continue;
       const heard = relayTopic(world, action, event, choice, pairs, topic);
       if (!heard) continue;
-      shared[heard.speaker].topics = [topic];
-      return shared;
+      return true;
     }
   for (const [speaker, listener] of pairs) {
-    if (!canSpeak(world, speaker)) continue;
+    if (!canSpeak(world, speaker) || slots(world, event, speaker, listener) <= 0) continue;
     const topics = authoredKnowledgeTopics().flatMap((topic) => {
       const selected =
         topic.id === choice?.topicId &&
@@ -218,7 +228,7 @@ export function talkKnowledge(world, action, event, choice) {
         ? [topic]
         : [];
     });
-    if (traveler && speaker === action.target) {
+    if (!ordinary && traveler && speaker === action.target) {
       const offered = topics.filter((t) => ajaxEvidence(t) && t.speaker === speaker);
       const topic = offered.find((t) => t.commitChoice) ?? offered.find((t) =>
         Object.hasOwn(world.packs[t.packId].receipts, t.choiceId) &&
@@ -229,33 +239,28 @@ export function talkKnowledge(world, action, event, choice) {
         : scyllaGuide(speaker)
           ? reserveLaneKnowledge(world, speaker, listener, event, scyllaDirections(world, speaker, listener))
           : null;
-      if (tellAuthored(world, marker)) {
-        if (topic) shared[speaker].topics = [topic];
-        else {
-          const [from, to] = marker.factId.slice(5).split(">");
-          shared[speaker].lanes = [{ from, to, factId: marker.factId }];
-        }
-        break;
-      }
+      if (tellAuthored(world, marker)) return true;
     }
     const lane = scyllaGuide(speaker) ? null : laneToTell(world, speaker, listener);
     const port = lane && atPort(world, speaker) && !topics.some((t) => t.said);
+    const priority = !traveler || port || topics.some(t => t.said);
+    if (priority === ordinary) continue;
     if (port && reserveLaneKnowledge(world, speaker, listener, event, lane))
-      break;
+      return true;
     const marker = reserveKnowledge(world, speaker, listener, event, topics);
     if (marker) {
       if (recentOutcome(world, world.knowledge.facts[marker.factId]))
         tellAuthored(world, marker);
-      break;
+      return true;
     }
     if (
       lane &&
       !port &&
       reserveLaneKnowledge(world, speaker, listener, event, lane)
     )
-      break;
+      return true;
   }
-  return shared;
+  return false;
 }
 
 export function applyTalkDisclosure(world, marker, line) {
@@ -270,10 +275,21 @@ export function applyTalkDisclosure(world, marker, line) {
 }
 
 function settleDisclosure(world, marker, speaker, location) {
+  const known = marker && knowsFact(world, marker.listener, marker.factId);
   const heard = commitDisclosure(world, marker, speaker, location);
   if (!heard) return null;
   const { factId, listener, turn } = heard;
-  const { kind, topic } = world.knowledge.facts[factId].source;
+  const { source } = world.knowledge.facts[factId];
+  const { kind, topic } = source;
+  if (!known && (kind !== "quest" || !world.actors[source.actorId])) {
+    const event = world.log.findLast(e => e.seq === heard.eventSeq && e.verb === "talk");
+    const subject = topic && authoredKnowledgeTopics().find(t => t.id === factId)?.subject;
+    if (event && kind === "quest") {
+      const item = factId.split(":")[2];
+      recordRequest(event, speaker, listener, source.actorId, { kind: "item", target: item }, factId);
+      recallQuest(world, listener, factId);
+    } else if (event) recordReport(event, heard, source, subject);
+  }
   if (kind === "lane")
     learnLane(world, listener, ...factId.slice(5).split(">"));
   if (kind === "topic" && heard.commitChoice) {

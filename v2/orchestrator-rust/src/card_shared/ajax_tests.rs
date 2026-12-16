@@ -60,20 +60,32 @@ fn talk(c: &rusqlite::Connection, id: &str, world: &mut World, actor: usize, top
     assert!(result["context"]["disclosures"]
         .as_array()
         .is_none_or(|disclosures| disclosures.iter().all(|fact| fact["factId"] != topic)));
-    let heard = world.game["log"]
+    let talk = world.game["log"]
         .as_array()
         .unwrap()
         .iter()
         .find(|line| {
             line["turn"] == world.game["turn"]
-                && line["targetId"] == actor
-                && line["disclosedFactId"] == topic
+                && line["verb"] == "talk"
+                && line["actorId"] == actor
+                && line["targetId"] == "greek-ajax-teucer"
         })
-        .expect("Teucer's authored testimony");
-    assert_eq!(heard["actorId"], "greek-ajax-teucer");
-    assert_eq!(heard["witnesses"], json!(["greek-ajax-teucer", actor]));
-    assert!(heard["generated"].is_null());
-    assert!(world.game["knowledge"]["known"][actor].get(topic).is_some());
+        .expect("Talk with Teucer");
+    assert!(talk["exchanged"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|exchange| {
+            exchange["from"] == "greek-ajax-teucer"
+                && exchange["to"] == actor
+                && exchange["cards"].as_array().unwrap().iter().any(|card| {
+                    card["kind"] == "topic" && card["factId"] == topic && card["fresh"] == true
+                })
+        }));
+    let heard = &world.game["knowledge"]["known"][actor][topic];
+    assert_eq!(heard["kind"], "heard");
+    assert_eq!(heard["teller"], "greek-ajax-teucer");
+    assert_eq!(heard["eventSeq"], talk["seq"]);
 }
 
 // The source-model fixture reaches this saved vigil through every earlier
@@ -96,9 +108,9 @@ fn fixture() -> (std::path::PathBuf, rusqlite::Connection, String, World) {
              import { learnLane } from './v2/card-game/pack-transport.mjs';\
              import { startDwell } from './v2/card-game/world/dwell.mjs';\
              let world = ajaxGrave('appeal', false);\
+             while (world.turn % DAYLIGHT_TURNS) world = playGreek(world, 'wait');\
              world.actors['greek-odysseus'].place = 'greek-greek-camp';\
              startDwell(world, 'greek-odysseus');\
-             while (world.turn % DAYLIGHT_TURNS) world = playGreek(world, 'wait');\
              startDwell(world, 'greek-ajax-teucer');\
              const dione = world.actors['greek-baker'];\
              dione.place = 'greek-courtyard';\

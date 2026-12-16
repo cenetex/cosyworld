@@ -47,9 +47,9 @@ export function opening(seed, policy, turns = 104) {
         .sort((a,b) => (visits[a.target] || 0) - (visits[b.target] || 0))[0] ||
       r.actions.find(a => a.kind === "wait" && !a.sleep && !a.guards);
     if (i === 0) action = find("move:vale::pond");
-    else if (i === 1) action = find("talk:vale::moth");
-    else if (i === 2 && find("ask:vale:cloth:moth")) action = find("ask:vale:cloth:moth");
-    else if (i <= 3 && here === "pond" && r.world.items.lamp.holder === "vale") {
+    else if (i === 1 || i === 2) action = find("talk:vale::moth");
+    else if (i === 3 && find("ask:vale:cloth:moth")) action = find("ask:vale:cloth:moth");
+    else if (i <= 4 && here === "pond" && r.world.items.lamp.holder === "vale") {
       hold("lamp");
       action = find("drop:vale:lamp:pond");
     } else if (i <= 10 && here === "pond") action = find("move:vale::greek-ship") || action;
@@ -60,7 +60,7 @@ export function opening(seed, policy, turns = 104) {
     if (action.kind === "talk") seen.add(action.target);
     withOutcomeTelemetry(trace.observe, () => withPlanRanker(hook, () => send("play", {action})));
     if (r.world.turn !== start+i+1) throw Error("Incomplete turn");
-    if (i === 1 && r.world.knowledge.known.vale?.["quest:keeper:pond"]?.teller !== "moth") {
+    if (i === 2 && r.world.knowledge.known.vale?.["quest:keeper:pond"]?.teller !== "moth") {
       throw new Error("Pip did not share the Keeper's request");
     }
   }

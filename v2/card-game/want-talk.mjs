@@ -2,6 +2,7 @@
 // It reads the world and never changes it. Another avatar's want reaches the
 // player only through a Talk play with that avatar.
 import { holdsAsWanted, layMet, lostOf, questTerms, wantedItems } from "./want.mjs";
+import { knowsFact, questFactId } from "./knowledge.mjs";
 import { offerFrom } from "./offer-chance.mjs";
 import { stepGoal } from "./world/lock-goals.mjs";
 import forest from "./forest.json" with { type: "json" };
@@ -182,6 +183,9 @@ export function refusalWhy(entry, nameOf) {
 }
 
 // The player's own want, and the want of the person on either side of Talk.
-export const wantHeard = (world, played, id, player) =>
-  id === player ||
-  (played?.verb === "talk" && [played.actorId, played.targetId].includes(id));
+export function wantHeard(world, played, id, player) {
+  if (id === player) return true;
+  if (played?.verb !== "talk" || ![played.actorId, played.targetId].includes(id)) return false;
+  const want = world.actors[id]?.want;
+  return !want || want.kind === "connect" || knowsFact(world, player, questFactId(id, want));
+}

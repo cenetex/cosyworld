@@ -136,9 +136,11 @@ const enterPond = (t) => {
 function preparePipSignal(t) {
   enterPond(t);
   const talk = () => t.act(vale, { kind: "talk", target: "moth" });
-  const first = talk();
+  talk();
+  expect(knowsFact(t.world, vale, fact)).toBe(false);
+  const second = talk();
   expect(knowsFact(t.world, vale, fact)).toBe(true);
-  t.pipReplies(first);
+  t.pipReplies(second);
   expect(knowsFact(t.world, vale, fact)).toBe(true);
   t.hold("lamp");
   give(t, "lamp");

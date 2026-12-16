@@ -28,14 +28,14 @@ export function questText(s, owner, want) {
   return `${who} wants ${what}.`;
 }
 
-export function learnTold(s, owner, learner, want = s.actors[owner].want) {
+export function learnTold(s, owner, learner, want = s.actors[owner].want, event) {
   noteTold(s, learner, [owner]);
   return learnQuest(
     s,
     owner,
     learner,
     { id: questFactId(owner, want), text: questText(s, owner, want), ideaId: questIdeaId(owner, want) },
-    { seq: s.eventSeq, turn: s.turn },
+    event ?? { seq: s.eventSeq, turn: s.turn },
   );
 }
 

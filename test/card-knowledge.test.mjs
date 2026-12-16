@@ -88,6 +88,7 @@ const reveal = (w, [disclosure]) => {
 };
 const worldWithNews = () => {
   const w = createWorld();
+  w.actors.moth.trust.vale = 1;
   for (const id of ["vale", "moth", "keeper"]) w.actors[id].place = "station";
   // Keep the Wayfinder home so the station does not add a return quest.
   w.items["elysium-wayfinder"].holder = "station";
@@ -101,6 +102,8 @@ const worldWithNews = () => {
   });
   return w;
 };
+const exchanged = (w, offer) => w.log.find(e => e.seq === offer.eventSeq)
+  .exchanged?.flatMap(e => e.cards).filter(c => c.factId === offer.factId) ?? [];
 const localTalk = (w) => {
   const a = legalActions(w).find(
     (a) => a.kind === "talk" && a.target === "moth",
@@ -597,6 +600,7 @@ describe("Talk publication and learned facts", () => {
     const options = { incremental: true, preservePublished: true };
     const streamed = applyGeneratedText(world, context, response(context, words), options);
     expect(knowsFact(streamed, "vale", offered.factId)).toBe(false);
+    expect(exchanged(streamed, offered)).toEqual([]);
     const mismatch = applyGeneratedText(
       streamed, context, response(context, `${words} Come look.`, marker(offered)), options,
     );
@@ -607,6 +611,7 @@ describe("Talk publication and learned facts", () => {
     const lines = completed.log.filter((line) => line.generated && line.text === words);
     expect(lines).toHaveLength(1);
     expect(lines[0].disclosedFactId).toBe(offered.factId);
+    expect(exchanged(completed, offered)).toHaveLength(1);
     const memory = witnessedDialogue(decodeSave(encodeSave(completed)), "vale").filter((r) => r.seq === lines[0].seq);
     expect(memory).toMatchObject([{ text: words, disclosedFactId: offered.factId, kind: "dialogue" }]);
 
@@ -651,6 +656,7 @@ describe("Talk publication and learned facts", () => {
     ]) {
       const unrelated = speak([line]);
       expect(knowsFact(unrelated, "vale", offered.factId)).toBe(false);
+      expect(exchanged(unrelated, offered)).toEqual([]);
     }
     const spoken = speak([{ ...reply, disclosed: stamp }]);
     expect(spoken.knowledge.known.vale[offered.factId]).toMatchObject({
@@ -658,6 +664,7 @@ describe("Talk publication and learned facts", () => {
     });
     const restored = decodeSave(encodeSave(spoken));
     expect(restored.knowledge).toEqual(spoken.knowledge);
+    expect(exchanged(restored, offered)).toHaveLength(1);
     expect(restored.log.findLast((line) => line.text === reply.text).disclosedFactId)
       .toBe(offered.factId);
   });

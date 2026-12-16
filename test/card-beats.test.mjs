@@ -475,7 +475,7 @@ describe("combat beats from the rules", () => {
       expect(beat.cards).toMatchObject([{ kind: "want", id: "lamp", owner: "moth", dir: "receive" }]);
   });
 
-  it("shows a concrete caption for a silent Talk and hides it when pending or spoken", () => {
+  it("shows the card on the first silent Talk and only the caption on a repeat", () => {
     const start = createWorld();
     start.actors.moth.place = "station";
     start.actors.keeper.want = null;
@@ -488,6 +488,6 @@ describe("combat beats from the rules", () => {
     expect(talked.knowledge.known.vale["quest:moth:lamp"]).toMatchObject({ teller: "moth" });
     const again = sceneBeats(act(talked, { kind: "talk", target: "moth" })).at(-1);
     expect(again.actions[0].text).toBe("Vale chats with Pip.");
-    expect(again.cards).toMatchObject([{ kind: "want", id: "lamp", fresh: false }]);
+    expect(again.cards).toBeUndefined();
   });
 });
