@@ -437,7 +437,7 @@ body[data-hand-expanded="true"] #hand[aria-busy="false"] .card[data-pair]::after
   }
   body[data-hand-expanded] #hand.hand {
     --hand-inline: 4vw;
-    --card-height: 35vw;
+    --card-height: max(132px, 35vw);
     --fan-overlap: 1.6vw;
   }
   #hand > .card-frame {
