@@ -1007,7 +1007,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
           ...(sharedWith.length ? { sharedWith } : {}),
         }
       : { ...a, led },
-    stale,
+    stale, hands,
   );
   recordPublicKnowledge(s, event, settled, hands);
   if (a.kind === "talk") talkQuest(s, a.actor, a.target, wantAPI(s));

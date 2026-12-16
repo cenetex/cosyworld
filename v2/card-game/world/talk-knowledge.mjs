@@ -40,10 +40,7 @@ export const authoredKnowledgeTopics = () =>
   );
 
 export function recordPublicKnowledge(world, event, settled, hands) {
-  const actorId = event.actorId, assist = world.actors[actorId]?.levelQuest?.assist;
-  if (settled && assist?.kind === "item" && assist.want.step?.verb === "bring" &&
-      assist.source === assist.want.target && world.items[assist.source]?.holder === actorId)
-    settled = [...settled, { actorId, want: assist.want }];
+  const actorId = event.actorId;
   const ideaIds = settled ? witnessedQuestIdeas(settled, event, layItemCopies, hands) : [];
   if (settled && !ideaIds.length) return;
   if (ideaIds.length && event.verb === "accompany" && event.accepted)

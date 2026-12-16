@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { characterSheet } from "../v2/card-game/character-sheet.mjs";
 import { recordConversation } from "../v2/card-game/conversation.mjs";
 import { questFactId } from "../v2/card-game/knowledge.mjs";
 import { ownerCard, questCards } from "../v2/card-game/quest-card.mjs";
@@ -82,6 +83,11 @@ it("keeps the angels' Bell wants and heard sources distinct across a save, then 
     expect(world.knowledge.known[owner][fact.id]).toMatchObject({ kind: "witnessed", eventSeq: drop.seq });
   }
   expect(world.knowledge.known.keeper?.[fact.id]).toBeUndefined();
+  const card = () => characterSheet(world, { known: () => true }).accomplishments.filter(c => c.seq === drop.seq);
+  expect(card()).toMatchObject([{ placeId: court, itemId: "bell", helps: [chamuel, samael], minor: { suit: "Bell" } }]);
+  const original = card();
+  world = reload(act(world, { kind: "take", item: "bell" }));
+  expect(card()).toEqual(original);
 });
 
 it("restores Pip's light condition on reload and only records fulfillment for the lit handoff", () => {
@@ -191,4 +197,36 @@ it.each(["move", "accompany"])("links a carried request to the witnessed %s with
   expect(event.itemId).toBeFalsy();
   expect(event.locationId).toBe("station");
   expect(factFor(done, event).ideaIds).toContain(idea);
+});
+
+it.each(["give", "drop"])("settles an assisted %s through one witnessed outcome", kind => {
+  lifeFor(false);
+  let s = createWorld({ opening: false, seed: 17, packScopes: { "greek-drama": "full" } });
+  s.actors.vale.arcana = { proved: [], did: [], questCount: 1, readings: 0 };
+  s.actors.keeper.trust.vale = 3;
+  const giving = kind === "give", item = giving ? "oil" : "greek-jurors-pay";
+  const place = giving ? "station" : "greek-assembly", source = giving ? item : place;
+  s.actors.vale.place = place;
+  s.items[item].holder = "vale";
+  s.actors.vale.heldItem = item;
+  if (giving) {
+    s.actors.keeper.place = place;
+    const want = { kind: "item", target: item, since: 0, refusals: 0,
+      from: "quest:item:oil", story: true, step: { verb: "give", to: "keeper" } };
+    s.ecosystem = { itemDesire: { oil: { kind: "holder", target: "keeper" } } };
+    s.actors.vale.levelQuest = { level: 2, version: 2, phase: "helping", earnedLevel: 1,
+      since: 0, target: "attic", earned: [], receipts: [], start: place,
+      assist: { kind: "item", source, want } };
+  } else {
+    s.placeCard = { [place]: item };
+    s = act(s, { kind: "assist", target: place });
+  }
+  const { want } = s.actors.vale.levelQuest.assist;
+  const done = reload(act(reload(s), { kind, item, target: giving ? "keeper" : place }));
+  const event = entryFor(done, kind, item);
+  expect(factFor(done, event).ideaIds).toContain(questIdeaId("vale", want));
+  expect(done.actors.vale.levelQuest.receipts).toMatchObject([{ seq: event.seq, source }]);
+  expect(characterSheet(done, { known: () => true }).accomplishments).toMatchObject([
+    { seq: event.seq, placeId: place, itemId: item },
+  ]);
 });
