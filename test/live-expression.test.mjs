@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
 import { blinkPulse, blinkTrack, expressionTrack } from "../v2/card-game/live-expression.mjs";
+import { portraitEnd } from "../v2/card-game/black-pond/face-view.mjs";
 import { shoreRig } from "../v2/card-game/shore-rig.mjs";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -60,8 +61,8 @@ it("changes the painted face without moving the lamp grip or overriding sleep", 
   const bytes = Uint8Array.from(readFileSync(url)).buffer;
   const uploads = [];
   const gl = new Proxy({
-    bufferSubData(_, offset, points) {
-      uploads.push({ offset, points: points.slice() });
+    bufferData(_, points) {
+      uploads.push(points.slice());
     },
   }, { get: (obj, key) => obj[key] ?? (() => ({})) });
   vi.stubGlobal("createImageBitmap", async () => ({ close() {} }));
@@ -74,10 +75,12 @@ it("changes the painted face without moving the lamp grip or overriding sleep", 
     });
   };
   const grip = pose("Idle", "speak");
-  const jaw = uploads.find(({ offset }) => offset === 0).points;
+  const [jaw] = uploads;
   expect(pose("Idle", "listen")).toEqual(grip);
-  expect(uploads.every(({ offset }) => offset === 0)).toBe(true);
-  expect(uploads[0].points).not.toEqual(jaw);
+  expect(uploads).toHaveLength(2);
+  const [listening] = uploads;
+  expect(listening.some((v, i) => i < portraitEnd * 3 && v !== jaw[i])).toBe(true);
+  expect(listening.every((v, i) => i < portraitEnd * 3 || v === jaw[i])).toBe(true);
   pose("Idle", "listen");
   expect(uploads).toHaveLength(0);
   pose("Sleep", null);

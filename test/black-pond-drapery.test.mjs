@@ -32,18 +32,38 @@ function body(buffer) {
 }
 
 it.each(["vale", "greek-shipmaster", "greek-rhapsode", "fate-blind", "fate-death"])(
-  "sculpts %s cloth once without changing hard details, anchors or skinning",
+  "sculpts %s cloth and shoulder badges once and preserves other details and skinning",
   async id => {
     const bytes = id === "vale" ? Uint8Array.from(read("assets/black-pond/vale.glb")).buffer
       : await (id.startsWith("fate-") ? fate(id) : greek(id));
     const raw = body(bytes), mesh = body(bytes.slice(0));
     const embroidery = sculptDrapery(mesh);
     const { positions, normals, colors, fibers } = mesh;
+    const badges = new Map();
+    const parts = panels(raw);
+    for (const [i, cap] of parts.entries()) {
+      if (cap.material >= 0 || cap.stride !== 17 || cap.rings !== 9) continue;
+      let start = cap.start + cap.size;
+      for (const badge of parts.slice(i+1)) {
+        if (badge.start !== start || badge.material !== 0 || ![19, 73].includes(badge.size)) break;
+        for (let j = start; j < start + badge.size; j++) badges.set(3*j, 3*cap.start);
+        start += badge.size;
+      }
+    }
     let bent = 0, unmarked = 0, badNormals = 0;
     for (let k = 0; k < positions.length; k += 3) {
       const distance = Math.hypot(...[0,1,2].map(j => positions[k+j] - raw.positions[k+j]));
       if (distance > .004) bent++;
-      if (fibers[k / 3 * 4 + 3] >= 0) {
+      if (badges.has(k)) {
+        const root = badges.get(k);
+        const scale = 1 + .26 / (mesh.appearance.build || 1);
+        for (const j of [0, 1, 2]) {
+          const delta = raw.positions[k+j] - raw.positions[root+j];
+          expect(positions[k+j] - positions[root+j]).toBeCloseTo(delta * (j === 1 ? 1.12 : scale), 5);
+          expect(colors[k+j]).toBe(raw.colors[k+j]);
+        }
+      }
+      if (fibers[k / 3 * 4 + 3] >= 0 && !badges.has(k)) {
         if (distance || [0,1,2].some(j => normals[k+j] !== raw.normals[k+j] ||
           colors[k+j] !== raw.colors[k+j])) unmarked++;
       } else if (distance > 0) {

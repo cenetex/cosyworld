@@ -50,6 +50,7 @@ it("replaces whole face and anchor buffers and preserves the rest of each vertex
     rig.pose(.45, "Idle", null, 1, null, null, { turn: .51, ray: [x, -.54, .36], portraitWeights });
   }
   pose(.25, 0);
+  expect(uploads.map(u => u.buffer)).toEqual([body[0], anchors[0], body[1]]);
   const original = [body[0].data, body[1].data];
   for (const [x, jaw] of [[-.25, 0], [-.25, .8], [.25, 0]]) {
     pose(x, jaw);
