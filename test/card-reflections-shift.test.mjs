@@ -1,10 +1,12 @@
 import { expect, it } from "vitest";
 import { rest } from "./fixtures/card-rest.mjs";
-import { createWorld, encodeSave } from "../v2/card-game/world.mjs";
+import { narrativeContext, applyGeneratedReflections } from "../v2/card-game/narrative.mjs";
+import { addLog, createWorld, encodeSave } from "../v2/card-game/world.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { GRIEVANCE_DORMANT_TURNS } from "../v2/card-game/knowledge.mjs";
 import {
+  applyLaterReflections,
   reflectionContext,
   reflectionDue,
   applySharedReflections,
@@ -107,7 +109,7 @@ it("refuses shifts that the evidence does not ground", () => {
 
 it("lets a sleeping resident here reflect on what it witnessed", () => {
   const world = scene();
-  world.packs["badger-forest"].met = { badger: 0 };
+  world.crossings["pond-clearing"].discovered = true;
   Object.assign(world.actors.badger, { place: "station", awake: false });
   for (const r of world.placeMemory.station) r.witnesses.push("badger");
   const context = reflectionContext(world);
@@ -125,4 +127,35 @@ it("lets a sleeping resident here reflect on what it witnessed", () => {
   expect(world.actors.badger.trust.moth).toBe(1);
   world.actors.badger.awake = true;
   expect(reflectionContext(world).residents).toBeUndefined();
+});
+
+it("keeps a sleeping witness's reflection through narration and the later journal", () => {
+  const world = scene();
+  world.crossings["pond-clearing"].discovered = true;
+  Object.assign(world.actors.badger, { place: "station", awake: false });
+  addLog(world, "World", "Pip gives the cloth to Vale.", {
+    actorId: "moth", targetId: "vale", itemId: "cloth", locationId: "station",
+    kind: "action", verb: "give", accepted: true, witnesses: ["badger"],
+  });
+  const context = narrativeContext(world);
+  expect(context.residents).toContain("badger");
+  expect(context.speakers).not.toContain("badger");
+  const entries = [entry(world, null, "badger")];
+  const local = applyGeneratedReflections(world, context, {
+    revision: context.revision, reflections: entries,
+  });
+  expect(local.actors.badger.trust.moth).toBe(1);
+  const later = structuredClone(world);
+  later.turn++;
+  later.revision++;
+  const request = { actor: "vale", turn: context.turn, residents: context.residents, entries };
+  applyLaterReflections(later, request);
+  expect(later.memories.badger.reflections).toEqual(local.memories.badger.reflections.map(
+    (r) => ({ ...r, models: { thought: "card-voices-v1", persona: "card-voices-v1" } }),
+  ));
+  expect(later.actors.badger.trust.moth).toBe(1);
+  expect(() => applyLaterReflections(later, request)).toThrow(refused);
+  world.log.at(-1).accepted = false;
+  applyLaterReflections(world, request);
+  expect(world.actors.badger.trust.moth).toBe(0);
 });

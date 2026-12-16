@@ -409,7 +409,8 @@ struct Context {
     scenery: bool,
     focus: Option<String>,
     speakers: Vec<String>,
-    /// The avatar who chose to wait this turn; only they may reflect.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    residents: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     resting: Option<String>,
     /// "long" when the resting avatar wakes from a long rest at a sanctuary.
@@ -464,6 +465,10 @@ struct Context {
     elysium_introducer: Option<String>,
 }
 fn valid(context: &Context) -> bool {
+    valid_context(context, false)
+}
+
+fn valid_context(context: &Context, private: bool) -> bool {
     let ids: BTreeSet<_> = context.entities.iter().map(|e| e.id.as_str()).collect();
     context.turn <= context.revision
         && context.revision <= 9_007_199_254_740_991
@@ -497,7 +502,18 @@ fn valid(context: &Context) -> bool {
                     .is_none_or(|ids| ids.len() <= 64 && ids.iter().all(|id| kind(id, "avatar")))
         })
         && context.speakers.len() <= 3
-        && (!context.speakers.is_empty() || context.scenery || context.focus.is_some())
+        && (!context.speakers.is_empty()
+            || context.scenery
+            || context.focus.is_some()
+            || (private && !context.residents.is_empty()))
+        && context.residents.len() <= context.entities.len()
+        && context.residents.iter().collect::<BTreeSet<_>>().len() == context.residents.len()
+        && context.residents.iter().all(|id| {
+            kind(id, "avatar")
+                && ids.contains(id.as_str())
+                && !context.speakers.contains(id)
+                && !context.covered.contains(id)
+        })
         && context.speakers.iter().collect::<BTreeSet<_>>().len() == context.speakers.len()
         && context
             .speakers

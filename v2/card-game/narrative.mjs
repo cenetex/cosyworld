@@ -830,9 +830,13 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
       delete context.dream;
     }
   }
-  return isCovered
+  const visible = isCovered
     ? forgetCovered(world, context, isCovered)
     : forgetUnfound(world, context);
+  const residents = cast.residents.filter((id) =>
+    !visible.speakers.includes(id) && visible.entities.some((e) => e.id === id));
+  if (residents.length) visible.residents = residents;
+  return visible;
 }
 
 export function applyGeneratedReflections(world, context, response) {
@@ -851,6 +855,7 @@ export function applyGeneratedReflections(world, context, response) {
       (entry) =>
         !context.entities.some((entity) => entity.id === entry?.id) ||
         !entry.reflection ||
+        entry.reflection.shift !== undefined ||
         !validReflection(entry, world, context),
     )
   )
@@ -911,7 +916,7 @@ export function applyGeneratedText(
       turn: next.turn,
       model: entry.model || response.model,
     });
-    if (entry.reflection && validReflection(entry, world, context))
+    if (entry.reflection && entry.reflection.shift === undefined && validReflection(entry, world, context))
       saveReflection(next, context, entry, entry.model || response.model);
   }
   const changes = sceneChanges(next);
@@ -1313,7 +1318,7 @@ export function createNarrator({
             entry.turn === getWorld().turn && entry.entityId)) apply(getWorld());
           else silent(quiet);
           status("ready");
-          if (quiet.resting) reflectScene(quiet, version);
+          if (quiet.resting || quiet.residents?.length) reflectScene(quiet, version);
           continue;
         }
         controller = new AbortController();

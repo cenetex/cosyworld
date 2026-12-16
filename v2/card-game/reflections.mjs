@@ -1,6 +1,7 @@
 // Reflections are rules: the shared speech reducer commits a character's
 // thought, persona and dream only when they are due and grounded in the saved
 // scene. Dialogue wording lives in narrative.mjs, outside the shared engine.
+import { gainTrust } from "./world/company.mjs";
 import { grievanceActive } from "./knowledge.mjs";
 import { dreamAt, profiles, storeDream, validInnerLife, witnessedBy } from "./memory.mjs";
 import { dialogueCast, restingWake, speechMemories } from "./scene-cast.mjs";
@@ -23,11 +24,6 @@ export function reflectionContext(world, action = null) {
   };
 }
 
-// Thoughts come only to the avatar who waited, after something new happened
-// to them. A dream comes only with a long rest that dreamed by the rules:
-// the halfway glimpse, once a level (rules 133; the level quest no longer dreams)
-// (sleep spec §5). The server's reflection_due applies the same
-// gate.
 export const THOUGHT_GAP = 18;
 export const DREAMS = ["glimpse"];
 export function reflectionDue(context, id, life) {
@@ -144,8 +140,9 @@ function applyShift(world, id, { kind, target }) {
   const actor = world.actors[id];
   if (kind === "trust" && against.some((g) => grievanceActive(world, g)))
     return;
+  if (kind === "trust") return gainTrust(world, id, target);
   const trust = actor.trust?.[target] ?? 0;
-  const next = Math.max(0, Math.min(3, trust + (kind === "trust" ? 1 : -1)));
+  const next = Math.max(0, trust - 1);
   if (next !== trust) (actor.trust ??= {})[target] = next;
 }
 
@@ -163,6 +160,17 @@ function reflectionSources(world, context, id) {
     .sort((a, b) => a.seq - b.seq);
 }
 
+function witnessedGift(world, id, sources, last) {
+  const fresh = new Set(sources.filter((s) => s.turn > last).map((s) => s.seq));
+  const gift = world.log.findLast((e) =>
+    fresh.has(e.seq) && e.kind === "action" && e.verb === "give" && e.accepted === true &&
+    !e.handover && e.targetId !== id && e.actorId !== id &&
+    world.actors[e.actorId] && world.actors[e.targetId]);
+  if (!gift || (world.motives?.grievances?.[id] || []).some((g) =>
+    g.other === gift.actorId && grievanceActive(world, g))) return null;
+  return { kind: "trust", target: gift.actorId };
+}
+
 export function saveReflection(
   world,
   context,
@@ -177,6 +185,9 @@ export function saveReflection(
     dreams: [],
   };
   const r = entry.reflection;
+  const sources = reflectionSources(world, context, entry.id);
+  const shift = r.shift ?? (context.residents?.includes(entry.id) &&
+    witnessedGift(world, entry.id, sources, previous.thoughts.at(-1)?.turn ?? -1));
   memory.reflections = [
     ...(memory.reflections || []),
     {
@@ -185,8 +196,8 @@ export function saveReflection(
       persona: r.persona,
       thought: r.thought,
       dream: r.dream || null,
-      sources: reflectionSources(world, context, entry.id),
-      ...(r.shift ? { shift: { kind: r.shift.kind, target: r.shift.target } } : {}),
+      sources,
+      ...(shift ? { shift: { kind: shift.kind, target: shift.target } } : {}),
       models: r.models || {
         thought: fallbackModel,
         persona: fallbackModel,
@@ -199,7 +210,7 @@ export function saveReflection(
     thoughts: [...previous.thoughts, { turn, text: r.thought }].slice(-4),
     dreams: previous.dreams,
   };
-  if (r.shift) applyShift(world, entry.id, r.shift);
+  if (shift) applyShift(world, entry.id, shift);
   if (r.dream) {
     const wakeTurn = waitedAt(world, entry.id, turn, true)?.turn;
     const moment = dreamAt(world, entry.id, wakeTurn);
@@ -248,6 +259,9 @@ export function applyLaterReflections(world, request) {
   const dream = rest === "long"
     ? waitedAt(world, resting, turn, true).dream
     : null;
+  const residents = dialogueCast(world).residents.filter((id) =>
+    (world.actors[id].sleeping?.since ?? 0) <= turn &&
+    (turn === world.turn || request.residents?.includes(id)));
   for (const entry of entries) {
     const saved = witnessedBy(world, entry.id);
     const evidence = entry.reflection?.evidence;
@@ -256,11 +270,12 @@ export function applyLaterReflections(world, request) {
           saved.find((m) => m.seq === seq && m.turn <= turn),
         )
       : [];
-    if (!entry.reflection || !sources.length || sources.some((m) => !m))
+    if (!entry.reflection || entry.reflection.shift !== undefined || !sources.length || sources.some((m) => !m))
       throw new Error("Use a reflection grounded in the saved scene.");
     const context = {
       turn,
       resting,
+      residents,
       ...(rest ? { rest } : {}),
       ...(dream ? { dream } : {}),
       entities: [

@@ -10,19 +10,17 @@ pub(super) const THOUGHT_GAP: u64 = 18;
 /// level (rules 133; the level quest no longer dreams).
 pub(super) const DREAMS: [&str; 1] = ["glimpse"];
 
-/// Mirrors `reflectionDue` in the card rules: only the avatar who waited
-/// thinks, after something new happened to them. A dream is due only when a
-/// long rest dreamed by the rules.
 pub(super) fn reflection_due(context: &Context, entity: &Entity) -> (bool, bool) {
+    let resting = context.resting.as_ref() == Some(&entity.id);
     if !kind(&entity.id, "avatar")
         || context.turn == 0
-        || context.resting.as_deref() != Some(entity.id.as_str())
+        || !(resting || context.residents.contains(&entity.id))
     {
         return (false, false);
     }
     // Waking from a long rest always brings a thought; a dream only when the
     // rest dreamed.
-    if context.rest.as_deref() == Some("long") {
+    if resting && context.rest.as_deref() == Some("long") {
         return (true, context.dream.is_some());
     }
     let life = entity.inner_life.as_ref();

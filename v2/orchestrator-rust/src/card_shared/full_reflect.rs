@@ -68,7 +68,7 @@ fn due(c: &rusqlite::Connection, id: &str, play: &str) -> super::Result<bool> {
         })
         .map_err(super::sql_error)?;
     let quiet: bool = c.query_row(
-        "SELECT EXISTS(SELECT 1 FROM card_full_plays p JOIN card_full_scenes s ON s.world=p.world AND s.play=p.id WHERE p.world=? AND p.id=? AND p.status IN ('playing','done') AND json_extract(p.command,'$.op')='play' AND json_extract(p.narrative,'$.context.resting')=json_extract(p.narrative,'$.actor') AND json_array_length(json_extract(p.narrative,'$.context.speakers'))=0 AND json_extract(p.narrative,'$.context.scenery')=0 AND coalesce(json_extract(s.content,'$.failed'),0)=0)",
+        "SELECT EXISTS(SELECT 1 FROM card_full_plays p JOIN card_full_scenes s ON s.world=p.world AND s.play=p.id WHERE p.world=? AND p.id=? AND p.status IN ('playing','done') AND json_extract(p.command,'$.op')='play' AND (json_extract(p.narrative,'$.context.resting')=json_extract(p.narrative,'$.actor') OR json_array_length(json_extract(p.narrative,'$.context.residents'))>0) AND json_array_length(json_extract(p.narrative,'$.context.speakers'))=0 AND json_extract(p.narrative,'$.context.scenery')=0 AND coalesce(json_extract(s.content,'$.failed'),0)=0)",
         params![id, play], |r| r.get(0),
     ).map_err(super::sql_error)?;
     Ok((quiet || ops.iter().any(|op| op == "speech")) && !ops.iter().any(|op| op == "reflect"))
@@ -79,7 +79,7 @@ pub(in crate::card_shared) fn command(work: &Work, entries: Vec<Value>) -> Value
     let scene = &work.context["context"];
     json!({"op":"reflect","actor":super::actor_id(work.actor),"play":work.id,
         "turn":work.context["turn"],"resting":scene["resting"],"rest":scene["rest"],
-        "entries":entries})
+        "residents":scene["residents"],"entries":entries})
 }
 
 /// Journal `command` once, after its play's speech. A refusal leaves the
@@ -133,7 +133,14 @@ pub(in crate::card_shared) fn spawn(state: AppState, id: String, work: Work, lin
         return;
     };
     if spoke.is_empty() {
-        return;
+        let Some(resident) = scene["residents"]
+            .as_array()
+            .and_then(|ids| ids.first())
+            .and_then(Value::as_str)
+        else {
+            return;
+        };
+        spoke.push(resident.to_owned());
     }
     let seat = generation(&id, work.actor);
     let start = *seat.borrow();

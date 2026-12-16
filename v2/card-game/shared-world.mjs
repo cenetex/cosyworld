@@ -423,8 +423,6 @@ export function dispatchShared(request) {
     validateTransition(world);
     return response(world, { lines });
   }
-  // Reflections journaled after their speech (#2016). They touch only the
-  // avatar's private memory, never a rules outcome.
   if (request.op === "reflect") {
     applyLaterReflections(world, request);
     world.revision += 1;

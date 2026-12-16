@@ -228,7 +228,7 @@ impl World {
             }
             "reflect" => {
                 let mut request = self.request("reflect", a);
-                for key in ["turn", "resting", "rest", "entries"] {
+                for key in ["turn", "resting", "rest", "residents", "entries"] {
                     request[key] = command[key].clone();
                 }
                 let result = reduce(&self.version, self.pack.as_deref(), request)?;
