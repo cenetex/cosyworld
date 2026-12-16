@@ -67,7 +67,7 @@ export function accomplishments(s, actor = currentActor(s)) {
 function eligible(prior, { id, place, reprise, speaker, recipient, item }) {
   const beat = beats[id];
   if (!Object.hasOwn(beats, id) || !Object.hasOwn(places, place)) return false;
-  if (id === "amends") return !!recipient && !!item && reprise === undefined && speaker === undefined;
+  if (id === "amends") return typeof recipient === "string" && typeof item === "string" && reprise === undefined && speaker === undefined;
   if (recipient !== undefined || item !== undefined) return false;
   if (beat.place && place !== beat.place) return false;
   const has = key => prior.some(e => e.id === key);
@@ -100,7 +100,7 @@ function witnessed(s, actor, event, beat, prior, entry) {
       (event.actorId === other && event.targetId === source);
   }
   const source = entry.recipient ?? sourceOf(beat, event.locationId, first);
-  if (entry.recipient && (event.itemId !== entry.item || !event.witnesses.includes(source))) return false;
+  if (entry.recipient && (event.repaired !== true || event.itemId !== entry.item || !event.witnesses.includes(source))) return false;
   if (event.actorId !== actor || (beat.item && event.itemId !== beat.item)) return false;
   if (beat.lesson && (event.reason || event.accepted === false ||
       !beat.lesson.every(id => event.sharedWithIds?.includes(id) && event.witnesses.includes(id)))) return false;
@@ -123,10 +123,11 @@ export function validArcMemory(s, actor) {
         !Number.isSafeInteger(e.turn) || e.turn < turn || e.turn > s.turn ||
         Object.keys(e).some(k => !["id", "place", "turn", "seq", "reprise", "speaker", "recipient", "item"].includes(k)) ||
         !eligible(prior, e)) return false;
-    if (e.recipient) {
+    if (e.id === "amends") {
       const repair = s.knowledge?.facts?.[`repair:${e.seq}`];
       if (e.recipient === actor || !Object.hasOwn(s.actors, e.recipient) || !Object.hasOwn(s.items, e.item) ||
-          (repair && (repair.source.actorId !== actor || repair.source.answers?.recipient !== e.recipient))) return false;
+          (repair && (repair.source.actorId !== actor || repair.source.answers?.recipient !== e.recipient ||
+            repair.source.turn !== e.turn || repair.source.locationId !== e.place))) return false;
     }
     const event = s.log.find(entry => entry.seq === e.seq);
     if (event && (event.turn !== e.turn || event.locationId !== e.place ||

@@ -1,3 +1,4 @@
+import { privateView } from "../v2/card-game/learning.mjs";
 import { expect, it } from "vitest";
 import { characterSheet } from "../v2/card-game/character-sheet.mjs";
 import { recordConversation } from "../v2/card-game/conversation.mjs";
@@ -85,6 +86,7 @@ it("keeps the angels' Bell wants and heard sources distinct across a save, then 
   expect(world.knowledge.known.keeper?.[fact.id]).toBeUndefined();
   const card = () => characterSheet(world, { known: () => true }).accomplishments.filter(c => c.seq === drop.seq);
   expect(card()).toMatchObject([{ placeId: court, itemId: "bell", helps: [chamuel, samael], minor: { suit: "Bell" } }]);
+  expect(privateView(world, "mara").actors.vale.arcMemory).toBeUndefined();
   const original = card();
   world = reload(act(world, { kind: "take", item: "bell" }));
   expect(card()).toEqual(original);

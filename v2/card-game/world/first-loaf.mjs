@@ -79,8 +79,11 @@ export function learnsOffering(s, actor, item, recipient) {
   return item === bread && recipient === elder && humanPresent(s, actor) && at(s, elder, well) &&
     learned(s, f, "outside");
 }
-const learned = (s, f, kind) => f?.batch && f.taught?.kind === kind &&
-  trustedExample(s, elder, f.taught.by, f.taught.seen) && !resentment(s, elder, f.taught.by);
+function learned(s, f, kind) {
+  if (!f?.batch || f.taught?.kind !== kind) return false;
+  const example = f.taught.by === elder ? f.copied : f.taught;
+  return example?.kind === kind && trustedExample(s, elder, example.by, example.seen) && !resentment(s, elder, example.by);
+}
 export function wantsSupper(s, actor, companion, item) {
   const f = s.firstLoaf;
   if (!f && s.loafHint?.actor === actor && s.loafHint.supper)

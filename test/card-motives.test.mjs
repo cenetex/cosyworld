@@ -202,6 +202,11 @@ describe("shore wants and grievances", () => {
     s = act(s, "give", { item: "oil", target: "keeper" });
     expect(s.log.findLast((e) => e.verb === "give").accepted).toBe(true);
     expect(repairs(s)).toEqual([]);
+    const gift = s.log.findLast(e => e.verb === "give");
+    const forged = structuredClone(s);
+    forged.actors.vale.arcMemory = [{ id: "amends", recipient: "keeper", item: gift.itemId,
+      place: gift.locationId, seq: gift.seq, turn: gift.turn }];
+    expect(() => encodeSave(forged)).toThrow();
     expect(s.motives.grievances.keeper[0].repaired).toBe(false);
     expect(resentment(s, "keeper", "vale")).toBe(1);
   });

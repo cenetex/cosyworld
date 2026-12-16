@@ -1,3 +1,4 @@
+import stories from "./arc-stories.json" with { type: "json" };
 import { firstLoafCue, supperWithGuest } from "./world/first-loaf.mjs";
 import { grievanceActive } from "./knowledge.mjs";
 import {
@@ -153,7 +154,7 @@ export function privateView(world, actor) {
     if (id === actor || !(person.arcMemory || person.lastArc || person.pastArcs || person.levelQuest?.receipts)) continue;
     const pub = { ...person };
     if (person.arcMemory) {
-      const visible = person.arcMemory.filter(e => !e.recipient);
+      const visible = person.arcMemory.filter(e => stories?.[e.id]?.firstUse);
       if (visible.length) pub.arcMemory = visible;
       else delete pub.arcMemory;
     }

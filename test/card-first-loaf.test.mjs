@@ -128,7 +128,9 @@ it("lets the Elder fetch and feed Ismene while the guide leaves the next loaf un
   const fresh = run(first, [walk(well), take(water), move(court), talk(baker), give(baker, water)]);
   expect(fresh.actors[elder].place).toBe(well);
   expect(fresh.items[bread].holder).toBe(court);
-  const ready = run(fresh, [move(well), wait]);
+  const dawn = reload(act(run(fresh, [wait]), a => a.sleep));
+  expect(dawn.turn).toBe(DAY_TURNS);
+  const ready = run(dawn, [move(well), move(palace), move(home), talk(guest), walk(palace), walk(well), wait]);
   expect(ready.log.find(e => e.seq === ready.firstLoaf.welcomed)).toMatchObject({
     actorId: elder, verb: "accompany", targetId: guest, accepted: true, destinationId: court,
   });
@@ -151,9 +153,15 @@ it("lets the Elder fetch and feed Ismene while the guide leaves the next loaf un
   expect(together.firstLoaf.copied).toEqual(first.firstLoaf.taught);
   expect(together.actors[guest].trust[elder]).toBe(serving.actors[guest].trust[elder] + 1);
   expect(together.usedUp).toContain(bread);
+  const repeated = structuredClone(ready);
+  repeated.firstLoaf.copied = repeated.firstLoaf.taught;
+  repeated.firstLoaf.taught = { ...together.firstLoaf.taught, seq: ready.firstLoaf.welcomed };
+  repeated.firstLoaf.practice = "welcome";
+  expect(plan(reload(repeated), elder).action).toMatchObject(take(bread));
   const thirdDay = run(together, [move(well), ...Array(2 * DAY_TURNS - together.turn - 2).fill(wait), move(court)]);
   expect(thirdDay.firstLoaf.practice).toBe("welcome");
   expect(cards(thirdDay)).toEqual(cards(first));
+  expect(privateView(thirdDay, "mara").actors.vale.arcMemory).toBeUndefined();
 }, 20000);
 
 it("requires a second witnessed exchange at the table after the earlier truce", () => {
