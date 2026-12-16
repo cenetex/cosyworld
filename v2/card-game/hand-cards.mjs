@@ -441,6 +441,67 @@ export function createHandCards({
     fadeGhost(ghost, end, TRAVEL_MS, 0, TRAVEL_EASE);
   }
 
+  function painting(source, avatar, world, id) {
+    const graphic = node("span", undefined, "art");
+    const img = node("img");
+    img.decoding = "async";
+    img.fetchPriority = "low";
+    img.src = imageUrl(source, "card");
+    img.alt = "";
+    img.draggable = false;
+    if (avatar) {
+      if (world) showShade(img, world, id);
+      frameFigure(img);
+    }
+    graphic.append(img);
+    return { graphic, img };
+  }
+  function itemState(el, id, item) {
+    if (typeof item.lit === "boolean") el.dataset.lit = String(item.lit);
+    if (id === "lamp" && Number.isInteger(item.fuelRooms)) el.append(lampCharge(node, item.fuelRooms));
+  }
+  function finishFace(el, graphic, title, id, level, observation) {
+    el.append(graphic, setCardLabel(node("span", undefined, "name"), title));
+    if (observation) el.append(observation);
+    if (level != null) {
+      const numeral = node("span", shownLevel(id, level), "card-level");
+      numeral.setAttribute("aria-hidden", "true");
+      el.append(numeral);
+    }
+  }
+  function profileCard(face) {
+    const { id, name, trust, level } = face;
+    const el = node("div", undefined, trust ? "card avatar" : "card item");
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", name);
+    if (!id) {
+      el.dataset.unrevealed = "true";
+      const back = node("img", undefined, "card-back");
+      back.src = imageUrl(CARD_BACK, "card");
+      back.alt = "";
+      el.append(back);
+      return el;
+    }
+    const { graphic, img } = painting(trust ? portrait(id) : cardArt(id), Boolean(trust));
+    img.onerror = () => img.remove();
+    finishFace(el, graphic, name, id, level);
+    if (trust) {
+      const marks = node("span", undefined, "minor-title");
+      marks.dataset.suit = "scarf";
+      marks.style.setProperty("--trust", trust);
+      el.setAttribute("aria-description", `Trust ${trust}`);
+      el.append(marks);
+    } else {
+      const tier = levelTier(level);
+      el.dataset.tier = tier.id;
+      el.style.setProperty("--tier-color", tier.color);
+      if (face.held) el.dataset.held = "true";
+      el.setAttribute("aria-description", `${face.held ? "Held, " : ""}${tier.label}, level ${level}`);
+      itemState(el, id, face);
+    }
+    return el;
+  }
+
   function card(id) {
     const world = getWorld();
     const selected = getSelected();
@@ -487,31 +548,15 @@ export function createHandCards({
       sight ? name : `${name}, ${type}, ${tier.label}${levelWords}`,
     );
     el.setAttribute("aria-describedby", `card-detail-${id}`);
-    const graphic = node("span", undefined, "art");
-    const img = node("img");
-    img.decoding = "async";
-    img.fetchPriority = "low";
-    img.src = imageUrl(
-      sight
-        ? CARD_BACK
-        : curse
-          ? `./assets/fates/${curse.fate || "death"}.webp`
-        : locked
-          ? LOCKED_BACK
-          : type === "item" || type === "grave"
-            ? cardArt(id)
-            : type === "avatar"
-              ? tablePortrait(id)
-              : placeArt(id),
-      "card",
+    const { graphic, img } = painting(
+      sight ? CARD_BACK
+        : curse ? `./assets/fates/${curse.fate || "death"}.webp`
+        : locked ? LOCKED_BACK
+        : type === "item" || type === "grave" ? cardArt(id)
+        : type === "avatar" ? tablePortrait(id)
+        : placeArt(id),
+      type === "avatar" && !sight, world, id,
     );
-    img.alt = "";
-    img.draggable = false;
-    if (type === "avatar" && !sight) {
-      showShade(img, world, id);
-      frameFigure(img);
-    }
-    graphic.append(img);
     if (type === "location" && !sight) {
       const focus = stageOf(world, id).focus;
       if (!locked && focus)
@@ -531,8 +576,7 @@ export function createHandCards({
     if (type === "item" && !sight && !locked && world.items[id]) {
       const item = world.items[id];
       // Observable physical states, and the Lamp's charges as three moons.
-      if (typeof item.lit === "boolean") el.dataset.lit = String(item.lit);
-      if (id === "lamp" && Number.isInteger(item.fuelRooms)) el.append(lampCharge(node, item.fuelRooms));
+      itemState(el, id, item);
       const covering = Object.keys(world.items).find(
         (other) => world.items[other].holder === id,
       );
@@ -554,21 +598,8 @@ export function createHandCards({
     observation.id = `card-detail-${id}`;
     if (raised && label) observation.textContent += ` ${label}.`;
     if (hidden) observation.textContent = "";
-    el.append(
-      graphic,
-      setCardLabel(
-        node("span", undefined, "name"),
-        sight ? name : curse || clue === LAMP_LOCK ? clue : locked ? "Locked" : hidden ? "" : name,
-      ),
-      observation,
-    );
-    // One faint numeral shows a selected person's or thing's level. Places
-    // have no level of their own, so they carry none.
-    if (type !== "location" && !sight) {
-      const numeral = node("span", shownLevel(id, level), "card-level");
-      numeral.setAttribute("aria-hidden", "true");
-      el.append(numeral);
-    }
+    const title = sight ? name : curse || clue === LAMP_LOCK ? clue : locked ? "Locked" : hidden ? "" : name;
+    finishFace(el, graphic, title, id, type !== "location" && !sight ? level : null, observation);
     el.addEventListener("click", () => {
       choose(id);
       (getSelected().length > 1 ? playPairSnap : playCardLift)();
@@ -691,6 +722,7 @@ export function createHandCards({
     drawnPortrait(id) ||
     portrait(id, null, asleepWorld(getWorld()), !getListenerCardHeld());
   const questArt = {
+    profileCard,
     url: (src) => imageUrl(src, "card"),
     portrait: (id) => unknownSight(id) ? CARD_BACK : tablePortrait(id),
     thing: (id) => unknownSight(id) ? CARD_BACK : cardArt(id),

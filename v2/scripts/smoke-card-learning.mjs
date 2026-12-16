@@ -207,8 +207,10 @@ try {
       assert.equal(await bonds.locator("h3").getAttribute("data-suit"), "scarf");
       const items = dialog.getByRole("region", { name: "Items", exact: true });
       assert.equal(await items.locator("h3").getAttribute("data-suit"), "lamp");
-      assert.equal(await items.locator("p").innerText(), "Lamp");
-      assert.equal(await items.locator("img").evaluate(img => img.decode().then(() => img.naturalWidth > 0)), true);
+      const lamp = items.getByRole("img", { name: "Lamp", exact: true });
+      assert.equal(await lamp.locator(".name").innerText(), "Lamp");
+      assert.equal(await lamp.locator(".art img").evaluate(img => img.decode().then(() => img.naturalWidth > 0)), true);
+      assert.equal(await dialog.locator("[data-profile-cards] :is(button, [data-card], [tabindex])").count(), 0);
       assert.doesNotMatch(await bonds.innerText(), /Lamp|Carrying/u);
       assert.deepEqual(await dialog.locator(".sheet-profile h3").allTextContents(),
         ["Persona", "Relationships", "Items", "Dreams"]);

@@ -12,14 +12,28 @@ describe("character sheet", () => {
     s.actors.vale.trust.keeper = 1;
     s.actors.keeper.trust.vale = 3;
     s.actors.vale.trust.listener = 3;
+    s.actors.vale.heldItem = "oil";
     const sheet = characterSheet(s, { known });
-    expect(sheet.relationships).toEqual(["Pip"]);
-    expect(sheet.portraits).toEqual(["moth"]);
-    expect(sheet.objects.sort()).toEqual(["lamp", "oil"]);
-    expect(sheet.items).toHaveLength(2);
-    expect(characterSheet(s)).toMatchObject({ relationships: [], portraits: [], objects: [] });
+    expect(sheet.relationships).toEqual([{ id: "moth", name: "Pip", trust: 1 }]);
+    expect(sheet.items.map(card => card.id).sort()).toEqual(["lamp", "oil"]);
+    expect(sheet.items.find(card => card.held).id).toBe("oil");
+    expect(characterSheet(s).items).toEqual(Array(2).fill({ name: "An unrevealed item" }));
+    expect(characterSheet(s).relationships).toEqual([]);
     s.playerActorId = "mara";
     expect(characterSheet(s, { known }).relationships).toEqual([]);
+  });
+
+  it("keeps every known bond without sharing the resident's current state", () => {
+    const s = createWorld();
+    const peers = ["keeper", "moth", "listener", "badger", "greek-baker", "greek-elder"];
+    for (const id of peers) s.actors.vale.trust[id] = id === "keeper" ? 3 : 2;
+    const read = () => characterSheet(s, { known: id => peers.includes(id) }).relationships;
+    const cards = read();
+    expect(cards.map(card => card.id).sort()).toEqual(peers.slice().sort());
+    expect(cards[0]).toEqual({ id: "keeper", name: expect.any(String), trust: 2 });
+    s.actors.keeper.place = "pond";
+    s.actors.keeper.sleeping = { since: s.turn };
+    expect(read()).toEqual(cards);
   });
 
   it("shows a tarot back for an unfinished journey even at a familiar destination", () => {
@@ -108,7 +122,7 @@ describe("character sheet", () => {
     const sheet = characterSheet(s);
     expect(sheet.place).toBe("Somewhere unfamiliar");
     expect(sheet.home).toBe("Undiscovered");
-    expect(sheet.items).toContain("An unrevealed item");
+    expect(sheet.items).toContainEqual({ name: "An unrevealed item" });
     expect(sheet.cards[0].name).toBe("The Fool");
     expect(sheet.condition).toBe("Awake");
     s.actors.vale.sleeping = { since: s.turn };
