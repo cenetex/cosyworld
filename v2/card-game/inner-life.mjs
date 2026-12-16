@@ -2,7 +2,7 @@ import { arcanaCards, currentActor, nameOf, humanAvatar } from "./rules.mjs";
 import { groundedInner, unfoundBlur } from "./speech-knowledge.mjs";
 import { glimpseCompanion, paintGlimpse } from "./glimpse-card.mjs";
 import { imageUrl } from "./images.mjs";
-import { minorTitle } from "./quest-card.mjs";
+import { minorTitle, suitHeading } from "./quest-card.mjs";
 import { romanLevel } from "./rarity.mjs";
 
 const ASSISTANT_TALK = [
@@ -89,7 +89,7 @@ function lifeSection(chain, label) {
 export function personaSection(chain) {
   if (!chain.description && !chain.persona) return null;
   const { section, add } = lifeSection(chain, "persona");
-  add("h3", "Persona");
+  suitHeading(add("h3", "Persona"), "Intention");
   if (chain.description) add("p", chain.description);
   if (chain.persona && chain.persona !== chain.description)
     add("p", chain.persona, "inner-life-persona");
@@ -98,7 +98,7 @@ export function personaSection(chain) {
 
 export function innerLifeSection(chain) {
   const { section, add } = lifeSection(chain, "dreams");
-  add("h3", "Dreams");
+  suitHeading(add("h3", "Dreams"), "Expression");
   for (const { card, text, locked } of chain.dreams) {
     if (!card) {
       add("p", text);
@@ -115,6 +115,7 @@ export function innerLifeSection(chain) {
 
 export function accomplishmentMemories(sheet) {
   const cards = new Map();
+  const eventKey = seq => `${sheet.actor}:journal:${seq}`;
   const association = ({ turn, placeId }, source) =>
     placeId && source ? JSON.stringify([turn, placeId, source]) : null;
   const journal = new Map();
@@ -127,7 +128,7 @@ export function accomplishmentMemories(sheet) {
     cards.set(key, card);
   }
   for (const memory of sheet.journal) {
-    const key = `${sheet.actor}:journal:${memory.seq ?? JSON.stringify(memory)}`;
+    const key = eventKey(memory.seq ?? JSON.stringify(memory));
     for (const id of [memory.sourceId, ...(memory.helps ?? [])]) {
       const match = association(memory, id);
       if (match && !journal.has(match)) journal.set(match, key);
@@ -136,7 +137,7 @@ export function accomplishmentMemories(sheet) {
   }
   for (const arc of sheet.completed) {
     for (const entry of arc.entries) {
-      const key = journal.get(association(entry, entry.sourceId)) ?? entry.eventId ??
+      const key = entry.seq ? eventKey(entry.seq) : journal.get(association(entry, entry.sourceId)) ?? entry.eventId ??
         `${sheet.actor}:receipt:${JSON.stringify(entry)}`;
       add(key, entry, arc.level);
     }
@@ -148,7 +149,7 @@ export function memoriesSection(chain, memories, { selected, art, itemArt }) {
   const { section, add } = lifeSection(chain, "memories");
   section.className = "sheet-section sheet-memories";
   const heading = add("div", "", "sheet-heading");
-  add("h3", "Memories", "", heading);
+  suitHeading(add("h3", "Memories", "", heading), "Experience");
   const total = memories.length;
   if (!total) {
     add("p", "No postcards yet.", "sheet-note");

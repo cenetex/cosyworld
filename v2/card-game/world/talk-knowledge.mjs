@@ -29,7 +29,7 @@ import {
 } from "../pack-registry.mjs";
 import { learnLane } from "../pack-transport.mjs";
 import { layItemCopies } from "../want.mjs";
-import { people } from "./catalog.mjs";
+import { nameOf, people } from "./catalog.mjs";
 import { unbelieved, voiced } from "./forms.mjs";
 import { atPort, laneToTell, scyllaDirections, scyllaGuide } from "./lanes.mjs";
 
@@ -38,9 +38,17 @@ export const authoredKnowledgeTopics = () =>
     (pack.topics || []).map((topic) => ({ ...topic, packId: pack.id })),
   );
 
-export function recordPublicKnowledge(world, event, settled) {
-  const ideaIds = settled ? witnessedQuestIdeas(settled, event, layItemCopies) : [];
+export function recordPublicKnowledge(world, event, settled, hands) {
+  const actorId = event.actorId, assist = world.actors[actorId]?.levelQuest?.assist;
+  if (settled && assist?.kind === "item" && assist.want.step?.verb === "bring" &&
+      assist.source === assist.want.target && world.items[assist.source]?.holder === actorId)
+    settled = [...settled, { actorId, want: assist.want }];
+  const ideaIds = settled ? witnessedQuestIdeas(settled, event, layItemCopies, hands) : [];
   if (settled && !ideaIds.length) return;
+  if (ideaIds.length && event.verb === "accompany" && event.accepted)
+    event = { ...event, text: `${nameOf(actorId)} travels with ${nameOf(event.targetId)} to ${nameOf(event.locationId)}.` };
+  else if (ideaIds.length && event.verb === "move")
+    event = { ...event, text: `${nameOf(actorId)} goes to ${nameOf(event.locationId)}.` };
   witnessKnowledge(
     world, event,
     (id) => entityActive(world, id) && (!controlledByHuman(world, id) || humanPresent(world, id)),

@@ -162,26 +162,26 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-.minor-title::before {
+.minor-title::before, .character-sheet h3[data-suit]::before {
   content: "";
   flex: 0 0 1.15em;
   height: 1.15em;
   background: currentColor;
   mask: var(--suit-mark) center / contain no-repeat;
 }
-:is(.minor-title, .minor-chart th)[data-suit="moth"] {
+:is(.minor-title, .minor-chart th, .character-sheet h3)[data-suit="moth"] {
   color: #bec7ff;
   --suit-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill-rule='evenodd' d='M15 11Q14 6 10 4L11 2Q15 4 16 8Q17 4 21 2L22 4Q18 6 17 11Q24 5 31 6Q31 14 25 18L30 17Q30 24 23 27L18 19L16 30L14 19L9 27Q2 24 2 17L7 18Q1 14 1 6Q8 5 15 11ZM6 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M22 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0'/%3E%3C/svg%3E");
 }
-:is(.minor-title, .minor-chart th)[data-suit="lamp"] {
+:is(.minor-title, .minor-chart th, .character-sheet h3)[data-suit="lamp"] {
   color: #ffbe8a;
   --suit-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill-rule='evenodd' d='M11 7V6a5 5 0 0 1 10 0v1l6 5H5ZM14 7h4V6a2 2 0 0 0-4 0ZM6 14h4l1 10h10l1-10h4l-2 11 3 3v2H5v-2l3-3ZM16 23c-5 0-4-6 1-10-1 4 6 9-1 10Z'/%3E%3C/svg%3E");
 }
-:is(.minor-title, .minor-chart th)[data-suit="scarf"] {
+:is(.minor-title, .minor-chart th, .character-sheet h3)[data-suit="scarf"] {
   color: #ffb0aa;
   --suit-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill-rule='evenodd' d='M3 7Q12 2 23 4Q29 5 29 10Q29 15 22 16L6 13Q3 12 3 7ZM8 8L22 11Q26 10 24 8Q17 6 8 8ZM8 16L16 17L12 27L11 30L9 29L10 26L8 25L7 28L5 27L6 24L4 23ZM18 18L25 17L29 24L27 25L28 28L26 29L25 26L23 27L24 30L22 31L21 28L19 28Z'/%3E%3C/svg%3E");
 }
-:is(.minor-title, .minor-chart th)[data-suit="bell"] {
+:is(.minor-title, .minor-chart th, .character-sheet h3)[data-suit="bell"] {
   color: #86ded1;
   --suit-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill-rule='evenodd' d='M13 5a3 3 0 1 1 6 0Q25 7 25 15Q25 20 30 23v2H2v-2Q7 20 7 15Q7 7 13 5ZM10 17H13Q12 12 16 9Q10 9 10 17ZM12 27h8a4 4 0 0 1-8 0Z'/%3E%3C/svg%3E");
 }
@@ -437,7 +437,7 @@ body[data-hand-expanded="true"] #hand[aria-busy="false"] .card[data-pair]::after
   }
   body[data-hand-expanded] #hand.hand {
     --hand-inline: 4vw;
-    --card-height: 35vw;
+    --card-height: max(132px, 35vw);
     --fan-overlap: 1.6vw;
   }
   #hand > .card-frame {

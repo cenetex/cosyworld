@@ -1,5 +1,7 @@
 import { expect, it } from "vitest";
 import { publishPipReply } from "./helpers/pip-clue.mjs";
+import { characterSheet } from "../v2/card-game/character-sheet.mjs";
+import { accomplishmentMemories } from "../v2/card-game/inner-life.mjs";
 import { dreamAt } from "../v2/card-game/memory.mjs";
 import { sleepWake } from "../v2/card-game/sleep-presentation.mjs";
 import { heldOf, holdQuest, newWant } from "../v2/card-game/want.mjs";
@@ -89,6 +91,9 @@ it.each(["solo", "shared"])(
     const { actions, act, move, take, talk, drop, hold, reload } = table;
     const level = () => arcanaLevel(table.world, VALE);
     const quest = () => levelQuest(table.world, VALE);
+    const otherView = () => dispatchShared({
+      op: "view", world: table.world, actor: "mara", claimed: ["vale", "mara"], present: ["vale", "mara"],
+    }).world;
     const active = structuredClone(heldOf(table.world.actors.vale));
     expect(active).toHaveLength(3);
 
@@ -101,6 +106,7 @@ it.each(["solo", "shared"])(
     hold("lamp");
     act("give", { item: "lamp", target: "moth" });
     expect(level()).toBe(0);
+    if (mode === "shared") expect(otherView().actors.vale.levelQuest.receipts).toBeUndefined();
     move("attic");
     act("wait", { sleep: undefined });
     act("wait", { sleep: true });
@@ -117,6 +123,10 @@ it.each(["solo", "shared"])(
     move("behind-station");
     move("station");
     expect(quest()).toMatchObject({ level: 2, required: 2, seals: 1, locked: true });
+    if (mode === "shared") {
+      expect(otherView().actors.vale.levelQuest.receipts[0].seq).toBeUndefined();
+      expect(quest().receipts[0].seq).toBeGreaterThan(0);
+    }
 
     const wayfinder = "elysium-wayfinder";
     const { holder } = table.world.items[wayfinder];
@@ -162,6 +172,9 @@ it.each(["solo", "shared"])(
     move("ratiradio-staff-kitchen");
     move("behind-station");
     expect(level()).toBe(2);
+    const postcards = () => accomplishmentMemories(characterSheet(table.world, { known: () => true }));
+    const second = postcards().filter(card => card.level === 2);
+    expect(second).toHaveLength(2);
     act("assist", { target: "ratiradio-station-key" });
     move("ratiradio-staff-kitchen");
     expect(placeText(table.world, "ratiradio-staff-kitchen")).toMatch(/keep the Station Key inside/u);
@@ -202,6 +215,19 @@ it.each(["solo", "shared"])(
     const record = () => table.world.actors.vale.arcana;
     expect(level()).toBe(3);
     expect(record().questCount).toBe(6);
+    expect(postcards().filter(card => card.level === 1)).toMatchObject([{ itemId: "lamp", id: "pond" }]);
+    expect(postcards().filter(card => card.level === 2)).toEqual(second);
+    expect(postcards().filter(card => card.level === 3)).toHaveLength(3);
+    if (mode === "shared") {
+      const view = otherView();
+      expect(view.actors.vale.pastArcs).toBeUndefined();
+      expect(view.actors.vale.lastArc).toBeUndefined();
+      expect(arcanaLevel(view, "vale")).toBe(3);
+      expect(table.world.actors.vale.pastArcs).toHaveLength(2);
+    }
+    const forged = structuredClone(table.world);
+    forged.actors.vale.pastArcs.push(forged.actors.vale.lastArc);
+    expect(() => decodeSave(JSON.stringify(forged))).toThrow();
     expect(actions().some(a => a.kind === "assist")).toBe(false);
     expect(record().spread.map((slot) => slot.face)).toEqual(["up", "down", "locked"]);
     expect(record().spread[0].card).toBe("arcanum-0");

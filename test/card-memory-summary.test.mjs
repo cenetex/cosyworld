@@ -29,6 +29,14 @@ it("keeps separate accomplishments at one place and preserves selection across n
   expect(new Set(cards.map(c => c.key)).size).toBe(3);
 });
 
+it("joins exact events even when hidden, keeping other deeds in the same turn separate", () => {
+  const explicit = { ...receipt, seq: memory.seq + 1 };
+  const cards = accomplishmentMemories(sheet([memory], [explicit]));
+  expect(cards).toHaveLength(2);
+  const linked = { turn: memory.turn, seq: memory.seq, eventId: receipt.eventId, text: "Request" };
+  expect(accomplishmentMemories(sheet([memory], [linked]))).toMatchObject([{ text: memory.text, level: 2 }]);
+});
+
 it("keeps item achievements when place art is unavailable", () => {
   const [card] = accomplishmentMemories(sheet([], [{ turn: 11, eventId: "vale:21", itemId: "lamp", text: "Lamp" }]));
   expect(card).toMatchObject({ text: "Lamp", turn: 11, itemId: "lamp", level: 2 });
@@ -69,6 +77,13 @@ it.each(["give", "drop"])("matches a real farmhouse %s to exactly one assisted d
   s = reload(act(s, kind === "give" ? { kind, target: electra, item: cheese } : { kind, item: cheese }));
   const view = characterSheet(s, { known: () => true });
   expect(view.journal).toHaveLength(1);
+  const seq = s.log.find(e => e.verb === kind && e.actorId === "vale" && e.turn === s.turn).seq;
+  expect(view.journal[0].seq).toBe(seq);
+  expect(view.completed[0].entries[0].seq).toBe(seq);
+  expect(accomplishmentMemories(characterSheet(s))).toHaveLength(1);
+  const legacy = structuredClone(s);
+  delete legacy.actors.vale.levelQuest.receipts[0].seq;
+  expect(accomplishmentMemories(characterSheet(reload(legacy), { known: () => true }))).toHaveLength(1);
   expect(view.completed[0].entries).toHaveLength(1);
   expect(accomplishmentMemories(view)).toMatchObject([
     { text: view.journal[0].text, id: farm, itemId: cheese, level: 2 },

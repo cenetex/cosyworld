@@ -78,7 +78,11 @@ it("offers only the current player's matching invitation, handover or group meal
   expect(firstLoafAction(s, cue(s), id => id !== well, legal)).toBeNull();
   s.firstLoaf.phase = "offer";
   expect(firstLoafAction(s, cue(s), known, legal)).toMatchObject({ kind: "give", item: bread, target: baker });
-  s.firstLoaf.joined = true;
+  Object.assign(s.firstLoaf, {
+    phase: "heard", joined: true, walk: { by: "vale", returning: true, index: life.firstLoaf.road.length - 1 },
+  });
+  expect(cue(s)).toBeUndefined();
+  Object.assign(s.firstLoaf, { invited: true, repair: 6 });
   expect(firstLoafAction(s, cue(s), known, legal)).toMatchObject({ kind: "eat", item: bread, target: null });
   expect(firstLoafAction(s, cue(s), known, legal.filter(a => a.target))).toBeNull();
 });

@@ -112,6 +112,11 @@ function signalMatches(s, actor, beat) {
     : !owedPondLamp(s) && holder === beat.source;
 }
 
+export function playedEvent(before, s, actor, action) {
+  return s.log.find(e => e.seq > (before.eventSeq ?? 0) && e.turn === s.turn &&
+    e.actorId === actor && e.kind === "action" && e.verb === action.kind && !e.generated);
+}
+
 export function rememberArcs(before, s, actor, action) {
   if (!byVerb.size || !humanAvatar(actor) || action.sleep) return;
   const traveler = s.actors[actor], entries = traveler.arcMemory ?? [];

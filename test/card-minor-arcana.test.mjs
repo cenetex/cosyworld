@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import stories from "../v2/card-game/arc-stories.json" with { type: "json" };
 import { memoryMinor } from "../v2/card-game/world/minor-quests.mjs";
-import { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard } from "../v2/card-game/minor-arcana.mjs";
+import { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, SUIT_FOR, minorCard } from "../v2/card-game/minor-arcana.mjs";
 
-const reasons = ["Travel & discovery", "Objects & care", "Trust & belonging", "Truth & choices"];
+const reasons = ["Intention", "Experience", "Relationships", "Expression"];
 const names = ["Moths", "Lamps", "Scarves", "Bells"];
 const beats = [
   "Begin", "Bond", "Together", "Shelter", "Loss", "Return", "Search",
@@ -22,6 +22,7 @@ describe("Minor Arcana", () => {
     for (const [row, rank] of MINOR_RANKS.entries()) {
       for (const [col, suit] of MINOR_SUITS.entries()) {
         const card = minorCard(suit, rank);
+        expect(SUIT_FOR[card.reason]).toBe(suit);
         expect(card).toBe(MINOR_ARCANA[row * 4 + col]);
         expect(card).toEqual({
           id: `${rank.toLowerCase()}-of-${names[col].toLowerCase()}`,

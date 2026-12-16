@@ -23,7 +23,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "080abfde65400545"
+      "sha256": "6bf98842e857471e"
     },
     "decree": {
       "turn": 7,
@@ -31,7 +31,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "cb1745bb6ba27dfb"
+      "sha256": "9e5a96bf1008482e"
     },
     "traded": {
       "turn": 14,
@@ -39,7 +39,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "0bf11045f0209340"
+      "sha256": "1b17717daa1d4a70"
     },
     "writ": {
       "turn": 16,
@@ -48,7 +48,7 @@
         "greek-creon-writ",
         "lamp"
       ],
-      "sha256": "b0c21747e21c8b20"
+      "sha256": "e9eb5571292e404e"
     },
     "opened": {
       "turn": 22,
@@ -56,7 +56,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "337f237fd08e20b9"
+      "sha256": "8febd27e77f3c82b"
     }
   },
   "greek-before-funeral-dry": {
@@ -101,7 +101,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "080abfde65400545"
+      "sha256": "6bf98842e857471e"
     },
     "decree": {
       "turn": 7,
@@ -109,7 +109,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "cb1745bb6ba27dfb"
+      "sha256": "9e5a96bf1008482e"
     },
     "traded": {
       "turn": 14,
@@ -117,7 +117,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "0bf11045f0209340"
+      "sha256": "1b17717daa1d4a70"
     },
     "writ": {
       "turn": 16,
@@ -126,7 +126,7 @@
         "greek-creon-writ",
         "lamp"
       ],
-      "sha256": "b0c21747e21c8b20"
+      "sha256": "e9eb5571292e404e"
     },
     "opened": {
       "turn": 22,
@@ -134,7 +134,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "337f237fd08e20b9"
+      "sha256": "8febd27e77f3c82b"
     },
     "battlefield": {
       "turn": 23,
@@ -142,7 +142,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "5e2beb52491d4052"
+      "sha256": "e95b1e35a6ff70d7"
     }
   },
   "greek-gate-open-full": {
@@ -169,7 +169,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "c6c4f50339dccf5e"
+      "sha256": "c9b2916f6068d7c8"
     },
     "decree": {
       "turn": 7,
@@ -177,7 +177,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "fdf0c193a41da1e4"
+      "sha256": "28c736d780ab88ea"
     },
     "traded": {
       "turn": 14,
@@ -185,7 +185,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "d63feaa46c931616"
+      "sha256": "a6951e42d168b7d6"
     },
     "writ": {
       "turn": 16,
@@ -194,7 +194,7 @@
         "greek-creon-writ",
         "lamp"
       ],
-      "sha256": "2873cedcadead8f9"
+      "sha256": "b6ff5ffc8af44f30"
     },
     "opened": {
       "turn": 22,
@@ -202,7 +202,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "2bd38fd4d0c609a1"
+      "sha256": "35ad5b3283f0a72e"
     },
     "battlefield": {
       "turn": 23,
@@ -210,7 +210,7 @@
       "carried": [
         "lamp"
       ],
-      "sha256": "c66d4334a34c3e4c"
+      "sha256": "b15c897585e8acba"
     }
   },
   "quest-cards": {
@@ -234,19 +234,19 @@
       "turn": 3,
       "place": "pond",
       "carried": [],
-      "sha256": "a98f111e817914d3"
+      "sha256": "0a0413e2d98ce9b7"
     },
     "sleepQuest": {
       "turn": 3,
       "place": "pond",
       "carried": [],
-      "sha256": "a98f111e817914d3"
+      "sha256": "0a0413e2d98ce9b7"
     },
     "levelled": {
       "turn": 24,
       "place": "attic",
       "carried": [],
-      "sha256": "521daa262ccf0d78"
+      "sha256": "3ff99b46b7d6ecc4"
     }
   }
 }

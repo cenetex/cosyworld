@@ -1,12 +1,12 @@
 import stories from "./arc-stories.json" with { type: "json" };
-import { STARTER, currentActor, carried, nameOf, theName, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, tarotCardLevel, unlockedOf, homeOf } from "./rules.mjs";
+import { STARTER, currentActor, earnedTrust, carried, nameOf, theName, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, tarotCardLevel, unlockedOf, homeOf } from "./rules.mjs";
 import { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard, minorChart, minorProgress, arcMemories, foolInscription, grievanceMemories, levelQuest, memoryMinor, receiptMinor } from "./rules.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
 import { levelTier, romanLevel } from "./rarity.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
 import { TAROT_BACK, TAROT_LOCKED_BACK, isLockedBox } from "./locked-box.mjs";
-import { levelCards, minorTitle, playerQuestCards, questCaption, questDetail, questHeading, revealedMinor, tarotBack } from "./quest-card.mjs";
+import { levelCards, minorTitle, suitHeading, playerQuestCards, questCaption, questDetail, questHeading, revealedMinor, tarotBack } from "./quest-card.mjs";
 import { MAX_RESOLVE } from "./combat-beats.mjs";
 import { imageUrl } from "./images.mjs";
 import { availableCards } from "./cards.mjs";
@@ -80,18 +80,22 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
     if (world.items[source]) return `I carried ${theName(source)}.`;
     return `I completed a request at ${theName(source)}.`;
   }
-  const completed = [person.lastArc, levelQuest(world, actor)]
+  const completed = [...(person.pastArcs ?? []), person.lastArc, levelQuest(world, actor)]
     .filter(arc => arc?.receipts?.length)
     .map(({ level, receipts }) => ({
       level,
       entries: receipts.map(receipt => ({
         text: caption(receiptText(receipt)),
-        turn: receipt.turn, eventId: receipt.eventId, place: label(receipt.place, ""),
+        turn: receipt.turn, eventId: receipt.eventId, ...(receipt.seq && { seq: receipt.seq }),
+        place: label(receipt.place, ""),
         ...associations(receipt.place, receipt.source, world.items[receipt.source] ? receipt.source :
           receipt.want?.step?.items?.length === 1 ? receipt.want.step.items[0] : receipt.want?.target),
         ...reading(receiptMinor(receipt)),
       })),
     }));
+  const carrying = carried(world, actor);
+  const relationships = Object.keys(person.trust).filter(id => earnedTrust(world, actor, id) && visible(id))
+    .sort((a, b) => person.trust[b] - person.trust[a]);
   const scene = (quest) => questSceneView(world, quest, visible);
   const choiceCount = record.spread.filter((slot, index) => index !== withheldTarot && slot.choice).length;
   return {
@@ -103,7 +107,9 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
       : resolve !== undefined ? `Resolve ${resolve} of ${MAX_RESOLVE}`
       : person.sleeping || person.awake === false ? "Resting" : "Awake",
     visited: new Set((person.visited || []).filter(known)).size,
-    items: carried(world, actor).map((id) => label(id, "An unrevealed item")),
+    items: carrying.map((id) => label(id, "An unrevealed item")),
+    relationships: relationships.map(id => label(id)),
+    portraits: relationships.slice(0, 4), objects: carrying.filter(visible),
     total: slots.length,
     cards, slots, journal, completed, minors,
     minorLevels: Object.fromEntries(Object.keys(minors).map(id => [id, minorProgress(person.minorCounts?.[id] ?? 1)])),
@@ -162,6 +168,7 @@ function minorCollection({ minors, minorLevels }, reading) {
   let latest, selected;
   for (const suit of MINOR_SUITS) {
     const row = body.insertRow(), label = element("th", "", suit);
+    label.title = minorCard(suit, "Ace").reason;
     label.scope = "row";
     label.dataset.suit = suit.toLowerCase();
     row.append(label);
@@ -195,7 +202,7 @@ function minorCollection({ minors, minorLevels }, reading) {
         detail.style.setProperty("--tier-color", tier.color);
         detail.replaceChildren(minorTitle(card), element("span", "minor-grade", grade),
           meter, element("span", "sheet-count", next), element("p", "", card.prompt),
-          element("span", "sheet-count", `${card.beat} · First seen on turn ${turn}`),
+          element("span", "sheet-count", `${card.reason} · ${card.beat} · First seen on turn ${turn}`),
           element("span", "sheet-count", `${copies} collected`));
         if (event) detail.scrollIntoView({ block: "nearest" });
       };
@@ -237,13 +244,31 @@ function identity(sheet, landscape) {
   return hero;
 }
 
-function profileSection(sheet, persona, dreams) {
+function profileSection(sheet, persona, dreams, questArt) {
   const profile = element("div", "sheet-profile");
-  const items = element("section", "sheet-section");
-  items.append(element("h3", "", "Carrying"),
-    element("p", "sheet-note", sheet.items.length ? sheet.items.join(" · ") : "Empty hands."));
   if (persona) profile.append(persona);
-  profile.append(items, dreams);
+  const bonds = element("section", "sheet-section");
+  bonds.setAttribute("aria-label", "Relationships");
+  bonds.append(suitHeading(element("h3", "", "Relationships"), "Relationships"));
+  const people = sheet.relationships.join(" · ");
+  const carrying = sheet.items.join(" · ") || "Empty hands.";
+  for (const [text, ids, art] of [[people, sheet.portraits, questArt.portrait],
+    [`Carrying · ${carrying}`, sheet.objects, questArt.thing]]) {
+    if (!text) continue;
+    const row = element("p", "sheet-note");
+    for (const id of ids) {
+      const source = art(id);
+      if (!source) continue;
+      const img = element("img");
+      img.alt = "";
+      img.onerror = () => img.remove();
+      img.src = questArt.url(source);
+      row.append(img);
+    }
+    row.append(text);
+    bonds.append(row);
+  }
+  profile.append(bonds, dreams);
   return profile;
 }
 
@@ -319,7 +344,6 @@ function tarotCollection(sheet, inspecting) {
 function currentQuests(sheet, questArt) {
   const quests = element("section", "sheet-section");
   quests.setAttribute("aria-label", "Current quests");
-  quests.append(element("h3", "", "Current quests"));
   if (sheet.progress) quests.append(element("p", "sheet-note", sheet.progress));
   if (!sheet.quests.length) quests.append(element("p", "sheet-note", "No active quests."));
   if (sheet.quests.length) {
@@ -330,7 +354,8 @@ function currentQuests(sheet, questArt) {
       picture.setAttribute("aria-hidden", "true");
       card.append(picture);
       if (quest.minor) card.append(minorTitle(quest.minor));
-      card.append(element("h4", "", quest.heading));
+      if (!quest.words || !["Request", "A request"].includes(quest.heading))
+        card.append(element("h4", "", quest.heading));
       if (quest.words) card.append(element("p", "", quest.words));
       if (quest.detail) card.append(element("p", "sheet-note", quest.detail));
       grid.append(card);
@@ -351,9 +376,9 @@ export function renderCharacterSheet(box, sheet, { questArt, landscape, persona,
   root.setAttribute("aria-label", `${sheet.name}'s character sheet`);
   const postcard = previous?.querySelector("[data-postcard]")?.dataset.postcard;
   const story = element("div", "sheet-story");
-  story.append(currentQuests(sheet, questArt));
-  root.append(identity(sheet, landscape), profileSection(sheet, persona, dreams), story,
-    tarotCollection(sheet, inspecting), minorCollection(sheet, reading), memories(postcard));
+  story.append(currentQuests(sheet, questArt), memories(postcard));
+  root.append(identity(sheet, landscape), profileSection(sheet, persona, dreams, questArt), story,
+    tarotCollection(sheet, inspecting), minorCollection(sheet, reading));
   box.replaceChildren(root);
   box.scrollTop = scroll;
   if (focused) {

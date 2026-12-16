@@ -202,9 +202,13 @@ try {
         el.parentElement.previousElementSibling?.classList.contains("sheet-identity")), true);
       const headings = await dialog.locator("#messages h3").allTextContents();
       assert(headings.indexOf("Persona") < headings.indexOf("Tarot collection"));
-      assert(headings.indexOf("Carrying") < headings.indexOf("Dreams"));
+      assert.equal(await persona.locator("h3").getAttribute("data-suit"), "moth");
+      const bonds = dialog.getByRole("region", { name: "Relationships" });
+      assert.equal(await bonds.locator("h3").getAttribute("data-suit"), "scarf");
+      assert.match(await bonds.locator("p").last().innerText(), /^Carrying · /u);
+      assert(headings.indexOf("Relationships") < headings.indexOf("Dreams"));
       assert(headings.indexOf("Dreams") < headings.indexOf("Memories"));
-      assert.deepEqual(headings.slice(-3), ["Tarot collection", "The Minor Arcana", "Memories"]);
+      assert.deepEqual(headings.slice(-3), ["Memories", "Tarot collection", "The Minor Arcana"]);
       assert.equal(await page.locator("dialog:modal").count(), 0);
       assert(!text.includes("I'm Vale. The Lamplighter."));
       assert(!text.includes("A fair offer may help."));
