@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { greekStart } from "./helpers/open-door.mjs";
+import { greekStart as greekWorld } from "./helpers/open-door.mjs";
 import { act, lifeIn, reload } from "./helpers/play.mjs";
 import { currentSharedEngine } from "./fixtures/shared-engine.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
@@ -12,6 +12,11 @@ import life from "../v2/card-game/world-life.json" with { type: "json" };
 
 lifeIn(true);
 const { baker, elder, guest, bread, water, road: [court, well, palace, home] } = life.firstLoaf;
+const greekStart = () => {
+  const s = greekWorld();
+  s.actors[elder].want = { kind: "place", target: court, since: 0, refusals: 0 };
+  return s;
+};
 const talk = target => ({ kind: "talk", target });
 const take = item => ({ kind: "take", item });
 const give = (target, item) => ({ kind: "give", target, item });
