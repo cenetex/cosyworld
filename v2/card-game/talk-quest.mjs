@@ -6,7 +6,7 @@ import { closedBy, heldOf, releaseQuest } from "./want.mjs";
 import { revealed } from "./want-talk.mjs";
 import { askOffer, pruneOffers } from "./offer-chance.mjs";
 import { staysByRole } from "./resident-guard.mjs";
-import { learnTold } from "./quest-learn.mjs";
+import { shareWant } from "./world/card-exchange.mjs";
 import { knowsFact, questFactId } from "./knowledge.mjs";
 import { ownerWant } from "./quest-call.mjs";
 import { rootHolder } from "./world/items.mjs";
@@ -122,12 +122,12 @@ const askerWants = (want, wanted) =>
   (want?.kind === "item" && wanted.kind === "place" && want.step?.verb === "bring" && want.step.at === wanted.target);
 // A player's Talk with `them`: the want of theirs that Talk reveals is
 // learned as their quest fact. The quest it would be is `questFor`.
-export function talkQuest(s, actor, them, api) {
+export function talkQuest(s, actor, them, api, event) {
   const want = ownerWant(s, them);
   if (!api.player(actor) || them === actor || !want) return null;
   const quest = revealed(s, them, want, actor) && questFor(s, them, want);
   if (!quest) return null;
-  learnTold(s, them, actor, want);
+  if (!event || !shareWant(s, event, them, actor, want)) return null;
   if (s.actors[them].want) askOffer(s, actor, them);
   return quest;
 }

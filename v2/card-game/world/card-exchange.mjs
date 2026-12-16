@@ -1,7 +1,6 @@
-import { controlledByHuman } from "../human-cast.mjs";
-import { activeGrievances, resentment } from "../motives.mjs";
-import { questFactId } from "../knowledge.mjs";
-import { revealed } from "../want-talk.mjs";
+import { resentment } from "../motives.mjs";
+import { knowsFact, questFactId } from "../knowledge.mjs";
+import { learnTold } from "../quest-learn.mjs";
 import { hostile } from "./factions.mjs";
 import { dayOf, hear, STALE_DAYS } from "./rumours.mjs";
 
@@ -11,63 +10,64 @@ export function trustCardBudget(world, speaker, listener) {
   return trust <= 0 ? 1 : trust === 1 ? 2 : 3;
 }
 
-const compact = (card) => Object.fromEntries(Object.entries(card).filter(([, value]) => value != null));
-export const cardForWant = (owner, want, factId = null, fresh = true) =>
-  compact({ kind: "want", id: want.target, owner, targetKind: want.kind, factId, fresh });
-export const cardForRumour = (rumour, fresh = true) =>
-  compact({ kind: "rumour", id: rumour.subject, at: rumour.at, holder: rumour.holder, fresh });
-export const cardForLane = (lane, factId = null, fresh = true) =>
-  compact({ kind: "lane", id: lane.to, at: lane.from, factId, fresh });
-export const cardForTopic = (topic, factId = null, fresh = true) =>
-  compact({ kind: "topic", id: topic.subject || topic.id, owner: topic.speaker, factId, fresh });
+const direction = (event, from, to) => event.exchanged?.find(e => e.from === from && e.to === to);
 
-export function collectTalkExchange(world, speaker, listener, extras = {}) {
-  const budget = trustCardBudget(world, speaker, listener);
-  const cards = [], exchange = { from: speaker, to: listener, cards };
-  if (!budget) {
-    const grievance = activeGrievances(world, speaker).findLast(g => g.other === listener && g.item);
-    if (grievance) cards.push({ kind: "boundary", id: grievance.item, owner: speaker, fresh: false });
-    return exchange;
-  }
-  const add = (card) => {
-    if (!card.id || cards.length >= budget || cards.some(c =>
-      c.kind === card.kind && c.id === card.id && c.owner === card.owner)) return false;
-    cards.push(card);
-    return true;
-  };
-  for (const lane of extras.lanes ?? []) add(cardForLane(lane, lane.factId));
-  for (const topic of extras.topics ?? []) add(cardForTopic({ ...topic, speaker }, topic.factId ?? topic.id));
-  if (cards.length === budget) return exchange;
-  const want = world.actors[speaker].want;
-  if (revealed(world, speaker, want, listener)) {
-    const id = questFactId(speaker, want);
-    const known = world.knowledge?.known?.[listener]?.[id];
-    add(cardForWant(speaker, want, id, !known || known.learnedTurn === world.turn));
-  }
-  for (const req of extras.requests ?? []) add(cardForWant(req.owner, req, req.factId));
-  if (cards.length === budget) return exchange;
-
-  const day = dayOf(world);
-  const rumours = [...(extras.rumours ?? world.actors[speaker].rumours ?? [])];
-  if (budget >= 2) rumours.sort((a, b) => Number(!b.hops) - Number(!a.hops));
-  for (const r of rumours) {
-    if (cards.length === budget) break;
-    if (r.holder === listener || r.subject === listener || day - r.day >= STALE_DAYS ||
-        world.actors[listener].rumours?.some(q => q.subject === r.subject && q.kind === r.kind)) continue;
-    if (!add(cardForRumour(r))) continue;
-    const { fails, ...source } = r;
-    hear(world, listener, { ...source, teller: speaker, hops: Math.min(3, r.hops + 1), day });
-    r.day = day;
-  }
-  return exchange;
+export function slots(world, event, from, to) {
+  const reserved = world.knowledge?.pending?.filter(p =>
+    p.eventSeq === event.seq && p.speaker === from && p.listener === to).length ?? 0;
+  return trustCardBudget(world, from, to) - (direction(event, from, to)?.cards.length ?? 0) - reserved;
 }
 
-export function talkExchanges(world, actor, target, shared) {
-  const gossip = controlledByHuman(world, actor);
-  const rumours = id => gossip ? world.actors[id].rumours ?? [] : [];
-  const replies = rumours(target);
-  return [
-    collectTalkExchange(world, actor, target, { ...shared[actor], rumours: rumours(actor) }),
-    collectTalkExchange(world, target, actor, { ...shared[target], rumours: replies }),
-  ].filter(exchange => exchange.cards.length);
+function record(event, from, to, card) {
+  const exchange = direction(event, from, to);
+  const cards = exchange?.cards ?? [];
+  if (!exchange) (event.exchanged ??= []).push({ from, to, cards });
+  cards.push({ ...card, fresh: true });
+}
+
+export function recordRequest(event, from, to, owner, want, factId) {
+  record(event, from, to, { kind: "want", id: want.target, owner, targetKind: want.kind, factId });
+}
+
+export function shareWant(world, event, from, to, want) {
+  const id = questFactId(from, want);
+  if (knowsFact(world, to, id)) return true;
+  if (slots(world, event, from, to) <= 0) return false;
+  if (!learnTold(world, from, to, want, event) || !knowsFact(world, to, id)) return false;
+  recordRequest(event, from, to, from, want, id);
+  return true;
+}
+
+export function recordReport(event, { speaker, listener, factId }, source, subject) {
+  if (source.kind === "lane") {
+    const [at, id] = factId.slice(5).split(">");
+    record(event, speaker, listener, { kind: "lane", id, at, factId });
+  } else {
+    record(event, speaker, listener, { kind: "topic", id: subject || source.actorId || source.locationId, owner: speaker, factId });
+  }
+}
+
+export function shareRumours(world, event, from, to, rumours) {
+  const budget = slots(world, event, from, to);
+  if (budget <= 0 || !rumours?.length) return;
+  const day = dayOf(world), listener = world.actors[to], added = new Map();
+  const ordered = [...rumours];
+  if (trustCardBudget(world, from, to) >= 2) ordered.sort((a, b) => Number(!b.hops) - Number(!a.hops));
+  for (const r of ordered) {
+    if (added.size === budget) break;
+    if (r.holder === to || r.subject === to || day - r.day >= STALE_DAYS ||
+        listener.rumours?.some(q => q.subject === r.subject && q.kind === r.kind)) continue;
+    const { fails, ...source } = r;
+    const told = { ...source, teller: from, hops: Math.min(3, r.hops + 1), day };
+    hear(world, to, told);
+    added.set(told, r);
+    for (const candidate of added.keys()) if (!listener.rumours.includes(candidate)) added.delete(candidate);
+  }
+  for (const r of added.values()) {
+    r.day = day;
+    const card = { kind: "rumour", id: r.subject };
+    if (r.at != null) card.at = r.at;
+    if (r.holder != null) card.holder = r.holder;
+    record(event, from, to, card);
+  }
 }

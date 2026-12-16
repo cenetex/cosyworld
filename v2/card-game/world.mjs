@@ -6,7 +6,6 @@ import { beginWalk } from "./world/shared-walk.mjs";
 import { settleLamp } from "./lamp-state.mjs";
 import { refuelCarried, settleCarriedFuel } from "./lamp-refuel.mjs";
 import { hearShade, recordConversation, settleCompany } from "./conversation.mjs";
-import { talkExchanges } from "./world/card-exchange.mjs";
 import { recordPublicKnowledge, talkKnowledge } from "./world/talk-knowledge.mjs";
 export { applyTalkDisclosure } from "./world/talk-knowledge.mjs";
 import { pressureBeforeGive } from "./handover.mjs";
@@ -960,8 +959,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   if (repair) { event.repaired = true; closeRepaired(s, repair); }
   settleCompany(s, entityActive);
   if (a.kind === "talk") {
-    const exchanged = talkExchanges(s, a.actor, a.target, talkKnowledge(s, a, event, topicChoice));
-    if (exchanged.length) event.exchanged = exchanged;
+    talkKnowledge(s, a, event, topicChoice);
     openGateOnTalk(s, a.actor, a.target);
     settleGrievance(s, a, event, addLog);
   }
@@ -1012,7 +1010,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     stale, hands,
   );
   recordPublicKnowledge(s, event, settled, hands);
-  if (a.kind === "talk") talkQuest(s, a.actor, a.target, wantAPI(s));
+  if (a.kind === "talk") talkQuest(s, a.actor, a.target, wantAPI(s), event);
   refuelCarried(s, addLog);
   if (requestAccepted || a.kind === "drop") settleCrafting(s, a, nameOf, (text, locationId, outcome) =>
     addLog(s, "World", text, {
@@ -1242,7 +1240,7 @@ export function play(
   fillWants(next, wantAPI(next));
   if (exact.kind === "talk" &&
       next.actors[exact.target]?.place === next.actors[actor].place)
-    talkQuest(next, actor, exact.target, wantAPI(next));
+    talkQuest(next, actor, exact.target, wantAPI(next), next.log.findLast(e => e.turn === next.turn && e.verb === "talk" && e.actorId === actor && e.targetId === exact.target));
   settleHomeLevels(next, visibleExits, wantAPI(next).reachable, residentDreamLogger(next, addLog));
   settleFateCards(next, s);
   officesFall(next, worldLine, nameOf, theName);

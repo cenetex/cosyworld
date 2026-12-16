@@ -30,7 +30,7 @@ it("tells the Keeper exactly Pip’s learned request, retaining the source and b
   expect(after.knowledge.known.keeper[lamp]).toMatchObject({ kind: "heard", teller: "vale" });
   expect(after.knowledge.known.vale[lamp].teller).toBe("moth");
   expect(knowsFact(after, "vale", "quest:keeper:pond")).toBe(true);
-  const relayed = (w) => w.log.findLast(e => e.verb === "talk").exchanged
+  const relayed = (w) => (w.log.findLast(e => e.verb === "talk").exchanged ?? [])
     .filter(e => e.from === "vale" && e.to === "keeper").flatMap(e => e.cards).filter(c => c.factId === lamp);
   expect(relayed(after)).toEqual([{ kind: "want", id: "lamp", owner: "moth", targetKind: "item", factId: lamp, fresh: true }]);
   expect(after.log.some(e => e.disclosedFactId === lamp || e.kind === "dialogue" && !e.generated)).toBe(false);
