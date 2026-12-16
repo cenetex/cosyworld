@@ -54,7 +54,7 @@ export function levelQuest(s, actor = currentActor(s)) {
   return {
     level, required, seals, locked: seals < required, atGoal: pendingRest && restsAt(actor, a.place),
     root, assist: activeAssist(saved?.assist),
-    ...(arc ? { phase, receipts: saved?.receipts ?? [] } : {}),
+    ...(arc ? { phase, receipts: saved?.receipts ?? [] } : saved?.receipts ? { receipts: saved.receipts } : {}),
     ...(phase === "personal" ? saved.personal ? { personal: saved.personal } : { blocked: true } : {}),
     ...(a.arcana?.spread?.some(slot => slot.choice && slot.dream && slot.tierLevel) ? { pendingTarot: true } : {}),
     ...(pendingRest ? { pendingRest: true } : {}),
@@ -229,7 +229,7 @@ export function settleLevelQuest(before, s, actor, api, action) {
   record.target = ready.root.target;
   if (!prev.pendingRest || prev.pendingTarot || !ready.atGoal || !action.sleep || before.actors[actor].sleeping ||
       a.sleeping?.since !== s.turn || a.sleeping.place !== a.place) return;
-  if (record.version === 2) {
+  if (record.receipts) {
     if (a.lastArc) (a.pastArcs ??= []).push(a.lastArc);
     a.lastArc = { version: 2, level: record.level, receipts: record.receipts, completedAt: s.revision };
   }
@@ -243,8 +243,9 @@ const commonKeys = ["level", "since", "target", "earned", "assist", "pendingRest
 const arcKeys = new Set([...commonKeys, "version", "earnedLevel", "phase", "receipts", "personal",
   "start", "fallback", "metRevision", "blocked"]);
 const oldKeys = new Set([...commonKeys, "arrived", "legacy"]);
+const firstKeys = new Set([...oldKeys, "receipts"]);
 
-function validReceipts(s, actor, receipts, count, until = s.revision) {
+function validReceipts(s, actor, receipts, count, until = s.revision, first = false) {
   if (!Array.isArray(receipts) || receipts.length !== count) return false;
   const seen = new Set();
   let revision = 0, turn = 0, seq = 0;
@@ -266,8 +267,8 @@ function validReceipts(s, actor, receipts, count, until = s.revision) {
         r.eventId !== actor + ":" + r.revision || r.revision < r.turn ||
         typeof r.start !== "string" || typeof r.place !== "string" ||
         !Object.hasOwn(places, r.place) || !Object.hasOwn(places, r.start) ||
-        !validSource(s, actor, r, true) || r.terms !== questTerms(r.want) || seen.has(r.terms) ||
-        r.want.since >= r.turn ||
+        !validSource(s, actor, r, true, first) || r.terms !== questTerms(r.want) || seen.has(r.terms) ||
+        (first ? r.want.since > r.turn : r.want.since >= r.turn) ||
         (r.kind === "route" && (r.source !== r.place || r.source !== r.start || r.want.target !== r.source)) ||
         (r.kind === "item" && r.want.step.verb === "bring" && r.want.step.at !== r.place)) return false;
     seen.add(r.terms);
@@ -313,22 +314,22 @@ export function validLevelQuest(s, actor) {
   const a = s.actors[actor], record = a.levelQuest, archive = a.lastArc;
   const history = a.pastArcs;
   if (history !== undefined && (!archive || !Array.isArray(history) || !history.length ||
-      history.length > LEVEL_CAP - 2)) return false;
+      history.length > LEVEL_CAP - 1)) return false;
   if (archive !== undefined) {
     if (!archive || !humanAvatar(actor) || archive.level !== arcanaLevel(s, actor)) return false;
-    let level = 1, completedAt = 0;
+    let level = 0, completedAt = 0;
     for (const arc of [...(history ?? []), archive]) {
       if (!arc || Object.keys(arc).length !== 4 || arc.version !== 2 ||
           !Number.isSafeInteger(arc.completedAt) || arc.completedAt > s.revision ||
           !Number.isInteger(arc.level) || arc.level <= level || arc.level > archive.level ||
-          !validReceipts(s, actor, arc.receipts, arc.level, arc.completedAt - 1) ||
+          !validReceipts(s, actor, arc.receipts, arc.level, arc.completedAt - 1, arc.level === 1) ||
           arc.receipts[0].revision <= completedAt) return false;
       level = arc.level;
       completedAt = arc.completedAt;
     }
   }
   if (record === undefined) return true;
-  const keys = record?.version === 2 ? arcKeys : oldKeys;
+  const keys = record?.version === 2 ? arcKeys : record?.level === 1 ? firstKeys : oldKeys;
   if (!record || !humanAvatar(actor) || !Number.isInteger(record.level) ||
       Object.keys(record).some(k => !keys.has(k)) ||
       record.level !== arcanaLevel(s, actor) + 1 || record.level < 1 || record.level > LEVEL_CAP ||
@@ -340,7 +341,9 @@ export function validLevelQuest(s, actor) {
   if (record.legacy !== undefined && (record.legacy !== true || record.level === 1)) return false;
   if (record.level === 1)
     return record.pendingRest === true && a.arcana?.questCount === 1 && !record.earned.length &&
-      !record.assist && !record.arrived && restsAt(actor, record.target);
+      !record.assist && !record.arrived && restsAt(actor, record.target) &&
+      (record.receipts === undefined || (validReceipts(s, actor, record.receipts, 1, s.revision, true) &&
+        record.receipts[0].turn === record.since));
   const seals = sealsOf(a, record.level - 1);
   if (record.earned.length > seals ||
       (record.arrived !== undefined && (record.arrived !== true || record.pendingRest))) return false;
@@ -357,13 +360,15 @@ function validAssist(s, actor, assist) {
     validSource(s, actor, assist);
 }
 
-function validSource(s, actor, assist, isReceipt = false) {
+function validSource(s, actor, assist, isReceipt = false, first = false) {
   const { source, kind, want } = assist;
   if (typeof source !== "string" || !validQuest(s, actor, want)) return false;
   if (assist.discovery !== undefined && (kind !== "route" || assist.discovery === source ||
       !s.actors[actor].visited?.includes(assist.discovery))) return false;
   const type = kind === "avatar" ? "resident" : kind === "route" ? "place" : kind;
   if (want.from !== offerId(type, source)) return false;
+  if (first && ["home", "box"].includes(kind)) return source.length > 0 && !assist.discovery;
+  if (first && !["place", "avatar"].includes(kind)) return false;
   if (kind === "avatar") return Object.hasOwn(s.actors, source) && !humanAvatar(source);
   if (kind === "item") {
     if (want.kind !== "item" || source !== want.target || !Object.hasOwn(s.items, source)) return false;

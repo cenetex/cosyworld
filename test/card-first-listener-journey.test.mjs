@@ -91,6 +91,9 @@ it.each(["solo", "shared"])(
     const { actions, act, move, take, talk, drop, hold, reload } = table;
     const level = () => arcanaLevel(table.world, VALE);
     const quest = () => levelQuest(table.world, VALE);
+    const otherView = () => dispatchShared({
+      op: "view", world: table.world, actor: "mara", claimed: ["vale", "mara"], present: ["vale", "mara"],
+    }).world;
     const active = structuredClone(heldOf(table.world.actors.vale));
     expect(active).toHaveLength(3);
 
@@ -103,6 +106,7 @@ it.each(["solo", "shared"])(
     hold("lamp");
     act("give", { item: "lamp", target: "moth" });
     expect(level()).toBe(0);
+    if (mode === "shared") expect(otherView().actors.vale.levelQuest.receipts).toBeUndefined();
     move("attic");
     act("wait", { sleep: undefined });
     act("wait", { sleep: true });
@@ -119,6 +123,10 @@ it.each(["solo", "shared"])(
     move("behind-station");
     move("station");
     expect(quest()).toMatchObject({ level: 2, required: 2, seals: 1, locked: true });
+    if (mode === "shared") {
+      expect(otherView().actors.vale.levelQuest.receipts[0].seq).toBeUndefined();
+      expect(quest().receipts[0].seq).toBeGreaterThan(0);
+    }
 
     const wayfinder = "elysium-wayfinder";
     const { holder } = table.world.items[wayfinder];
@@ -207,8 +215,16 @@ it.each(["solo", "shared"])(
     const record = () => table.world.actors.vale.arcana;
     expect(level()).toBe(3);
     expect(record().questCount).toBe(6);
+    expect(postcards().filter(card => card.level === 1)).toMatchObject([{ itemId: "lamp", id: "pond" }]);
     expect(postcards().filter(card => card.level === 2)).toEqual(second);
     expect(postcards().filter(card => card.level === 3)).toHaveLength(3);
+    if (mode === "shared") {
+      const view = otherView();
+      expect(view.actors.vale.pastArcs).toBeUndefined();
+      expect(view.actors.vale.lastArc).toBeUndefined();
+      expect(arcanaLevel(view, "vale")).toBe(3);
+      expect(table.world.actors.vale.pastArcs).toHaveLength(2);
+    }
     const forged = structuredClone(table.world);
     forged.actors.vale.pastArcs.push(forged.actors.vale.lastArc);
     expect(() => decodeSave(JSON.stringify(forged))).toThrow();

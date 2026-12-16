@@ -148,7 +148,24 @@ export function validLearning(world, actor, lessons, profiles) {
 
 // Cards retain public character text. Private inner life stays with its player or the simulation.
 export function privateView(world, actor) {
-  const view = { ...world };
+  const view = { ...world, actors: { ...world.actors } };
+  for (const [id, person] of Object.entries(world.actors)) {
+    if (id === actor || !(person.lastArc || person.pastArcs || person.levelQuest?.receipts)) continue;
+    const pub = { ...person };
+    delete pub.pastArcs;
+    delete pub.lastArc;
+    const quest = person.levelQuest;
+    if (quest?.receipts) {
+      pub.levelQuest = { ...quest };
+      if (quest.level === 1) delete pub.levelQuest.receipts;
+      else pub.levelQuest.receipts = quest.receipts.map(entry => {
+        const receipt = { ...entry };
+        delete receipt.seq;
+        return receipt;
+      });
+    }
+    view.actors[id] = pub;
+  }
   delete view.offstageSchedule;
   if (world.firstLoaf) {
     delete view.firstLoaf;

@@ -860,6 +860,13 @@ export function completeBoxQuest(s, actor, box, api, offered = null) {
   if (quest) commitMet(s, actor, api, [], quest, { openedBox: true });
 }
 
+function requestReceipt(s, actor, assist, start) {
+  return {
+    ...assist, actor, eventId: actor + ":" + s.revision, terms: questTerms(assist.want),
+    start, place: s.actors[actor].place, turn: s.turn, revision: s.revision,
+  };
+}
+
 export function earnSeal(s, actor, want) {
   const record = s.actors[actor].levelQuest;
   const assist = record?.assist, selected = assist?.want;
@@ -869,10 +876,7 @@ export function earnSeal(s, actor, want) {
     const eventId = actor + ":" + s.revision;
     if (record.phase !== "helping" || record.earned.includes(terms) ||
         record.receipts.some(r => r.eventId === eventId)) return;
-    record.receipts.push({
-      ...assist, actor, eventId, terms, start: record.start, place: s.actors[actor].place,
-      turn: s.turn, revision: s.revision,
-    });
+    record.receipts.push(requestReceipt(s, actor, assist, record.start));
     delete record.start;
     if (record.receipts.length === record.level) record.phase = "personal";
   }
@@ -890,8 +894,14 @@ export function creditPlayerQuest(s, id, api, want) {
   }
   const a = s.actors[id];
   if (!a.levelQuest?.pendingRest && want.from && want.from !== DREAM_FROM && !fetching(want) &&
-      !closedBy(a, want.from, want) && recordQuestCompletion(s, id) && a.arcana.questCount === 1)
+      !closedBy(a, want.from, want) && recordQuestCompletion(s, id) && a.arcana.questCount === 1) {
     a.levelQuest = { level: 1, since: s.turn, target: homeOf(id), earned: [], pendingRest: true };
+    const [, type, source] = /^quest:(from|place|home|box):(.+)$/u.exec(want.from) ?? [];
+    const kind = type === "from" ? "avatar" : type;
+    if (kind && s.turn > 0 && validQuest(s, id, want) &&
+        (kind !== "avatar" || (Object.hasOwn(s.actors, source) && !humanAvatarIds.includes(source))))
+      a.levelQuest.receipts = [requestReceipt(s, id, { kind, source, want }, a.place)];
+  }
 }
 
 export function completeCall(s, owner, by, api) {
