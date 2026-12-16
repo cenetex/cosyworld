@@ -386,7 +386,9 @@ function survey() {
       }
     }
   }
-  return { fields, roads, clear, cliffs, districts, cuts, grade: junction(roads.values()) };
+  const ids = new Set([...roads.keys()].flatMap(key => key.split("/")).filter(isVault));
+  const vaults = [...ids].map(id => worldOrigin(routeSite(id)));
+  return { fields, roads, clear, cliffs, districts, cuts, vaults, grade: junction(roads.values()) };
 }
 
 export function countryside(joins, origin, seed, approaches = []) {
@@ -497,6 +499,7 @@ export function countryside(joins, origin, seed, approaches = []) {
     }
     kit.phase?.(0);
   }
+  const rooms = atlas.vaults.map(point => point.map((v, i) => v - origin[i]));
   function clearance(site) {
     if (isVault(site.id)) return;
     const globalMask = site.id === "greek-road-athens-piraeus" || site.id === "solar-practice-court";
@@ -505,8 +508,11 @@ export function countryside(joins, origin, seed, approaches = []) {
     const shared = sharedPlazas.has(site.id);
     if (!mask && !greek) return;
     const [x, y, z] = worldOrigin(site).map((v, i) => v - origin[i]);
+    const nearby = greek ? rooms.filter(([u, , v]) => Math.abs(u-x) < 24 && Math.abs(v-z) < 26) : [];
     const floor = !site.region.streamed && floorAt(site.region);
     return (l, r, low, high, b, f) => {
+      for (const [u, h, v] of nearby)
+        if (l < u+4.6 && r > u-4.6 && b < v+3.4 && f > v-4.8 && high > h+.62 && low < h+5.8) return true;
       const outskirts = greek && (l > x + 3 || r < x - 3 || b > z - 2.5);
       if ((shared || outskirts) && high > y + .66 &&
           (blocked(l, r, low, high, b, f, clear) || blocked(l, r, low, high, b, f, atlas.cliffs))) return true;

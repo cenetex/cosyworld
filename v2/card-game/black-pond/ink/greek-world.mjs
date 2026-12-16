@@ -213,7 +213,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
         1.6,
       );
     }
-    if (!hereafter && !deck) {
+    if (!hereafter && !deck && !["pagasae", "ajax-landing", "thrace"].includes(name)) {
       for (let i = 0; i < 3; i++)
         sail(-6 + 5 * i + roll(), 0.26, -11 - i * 2, 0.73 + roll() * 0.36, false);
       if (moored) sail(0.95, 0.37, -4.61, 1.69, false);
