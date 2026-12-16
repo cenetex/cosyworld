@@ -689,6 +689,7 @@ const exchange = createExchange({
   busy: (value) => {
     cardsCooling = value;
     updateCardCooldown();
+    stageView?.syncPerformance();
     if (!value) {
       pendingSpeaker = null;
       renderScene();
@@ -861,17 +862,10 @@ const reveal = createPagedReveal({
     }
     if (speechText.paint(value)) {
       dialogueStack.updateSpeechControls(value.pageComplete);
-      queueMicrotask(() =>
-        value.complete && ownPlayInFlight()
-          ? renderScene()
-          : dialogueStack.syncPhase(),
-      );
+      queueMicrotask(() => value.complete && ownPlayInFlight() ? renderScene() : dialogueStack.syncPhase());
     }
     // Only the newest beat is announced, never one stepped back to.
-    if (
-      value.complete &&
-      dialogueStack.getAnnouncedBeat() !== value.key
-    ) {
+    if (value.complete && dialogueStack.getAnnouncedBeat() !== value.key) {
       dialogueStack.setAnnouncedBeat(value.key);
       $("speech-announcement").textContent = [
         expressionLabel(
@@ -892,6 +886,7 @@ const reveal = createPagedReveal({
         playQueue.flush();
       });
     }
+    stageView?.syncPerformance();
   },
 });
 reducedMotion.addEventListener("change", () => {
@@ -904,12 +899,11 @@ reducedMotion.addEventListener("change", () => {
   }
 });
 function syncSpeechPlayback() {
-  const paused =
-    document.hidden ||
-    Boolean(document.querySelector("dialog[open], .world-menu:popover-open"));
+  const paused = document.hidden || Boolean(document.querySelector("dialog[open], .world-menu:popover-open"));
   reveal.pause(paused);
   characterSpeech.pause(paused);
   exchange.pause(paused || reviewing || characterSpeech.busy);
+  stageView?.syncPerformance();
   return paused;
 }
 function pauseSpeech() {
@@ -1248,7 +1242,7 @@ function chosenFirst(cards) {
 // after it: the same cards chosen again offer Sleep.
 let lastWait = null;
 function rememberWait(action, key) {
-  stageView.frameCard(action.kind === "move" || action.kind === "accompany" || action.sleep ? null : action.target ?? action.item ?? currentActor(world), true);
+  stageView.frameCard(action.kind === "move" || action.kind === "accompany" || action.sleep ? null : [currentActor(world), action.target ?? action.item].filter(Boolean), true);
   lastWait =
     action.kind === "wait" && !action.sleep
       ? { key, revision: world.revision }
@@ -1342,7 +1336,7 @@ function choose(id) {
     questOpen = false;
     rowCollapsed = false;
     selectCards(selected.includes(id) ? [] : [id]);
-    stageView.frameCard(selected.at(-1));
+    stageView.frameCard([...selected]);
     expandedHolders.add(fated.holder);
     lastPlayAt = -Infinity;
     selectionRevision = world.revision;
@@ -1385,7 +1379,7 @@ function choose(id) {
   fresh.delete(id);
   if (meeting) uncover(id);
   if (next.selection !== null) selectCards(next.selection, { keepOpen: next.keepOpen });
-  stageView.frameCard(selected.includes(id) ? id : selected.at(-1));
+  stageView.frameCard(selected.includes(id) ? [...selected.filter((card) => card !== id), id] : [...selected]);
   if (next.expandAfter) expandedHolders.add(next.expandAfter);
   if (world.items[id]?.holder === actor && !cardIsCovered(id)) {
     const current = heldItem(world, actor);
@@ -1819,6 +1813,10 @@ stageView = createStageView({
   knownName,
   cardArt,
   placeHere, renderScene,
+  getPerformance: () => ({ busy: cardsCooling || (localWordsPending() && narrator.awaitingReply),
+    beat: dialogueStack?.getFrontBeat() ?? null,
+    voice: $("speech-row").dataset.voice === "playing",
+    revealing: !reveal.pageComplete && !$("dialogue-text").hidden && Boolean($("dialogue-text").textContent.trim()) }),
 });
 dialogueStack = createDialogueStack({
   dialogue: document.querySelector(".dialogue"),
@@ -1903,6 +1901,7 @@ dialogueStack = createDialogueStack({
   leaveToOpening,
   lineKey,
   sceneCards,
+  onBeatChange: () => stageView.syncPerformance(),
 });
 sharedTable = createSharedTable({
   sharedSession,
@@ -1966,6 +1965,7 @@ function renderScene() {
   shownSceneLine = scene.line;
   stageView.renderStageScene({ view, scene, resolvedBeat, reviewing });
   dialogueStack.renderBeatStack({ view, scene, visibleText });
+  stageView.syncPerformance();
 }
 const memoryProse = createMemoryProse(renderLog);
 function renderLog(open = $("history-dialog").open) {
