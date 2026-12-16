@@ -3,6 +3,7 @@ import { crossings } from "../pack-registry.mjs";
 import { crossingBetween } from "../pack-rules.mjs";
 import { places } from "./catalog.mjs";
 import { MINOR_ARCANA, minorCard } from "../minor-arcana.mjs";
+import { playedEvent } from "./arc-memory.mjs";
 import { talkContext } from "./aftermath.mjs";
 import { grievanceMemories } from "./grievance-response.mjs";
 import { memoryMinor, playMinor, receiptMinor } from "./minor-quests.mjs";
@@ -26,7 +27,7 @@ function mark(chart, card, turn) {
 
 function addEvidence(s, actor, collect) {
   const a = s.actors[actor];
-  for (const arc of [a.lastArc, a.levelQuest]) {
+  for (const arc of [...(a.pastArcs ?? []), a.lastArc, a.levelQuest]) {
     for (const receipt of arc?.receipts ?? []) collect(receiptMinor(receipt), receipt.turn);
   }
   for (const memory of [...(a.arcMemory ?? []), ...grievanceMemories(s, actor)])
@@ -111,8 +112,7 @@ export function recordMinors(before, s, actor, action) {
       mark(chart, card, turn);
     };
     if (actor === id && !before.actors[id].sleeping) {
-      const event = s.log.find(e => e.turn === s.turn && e.actorId === actor &&
-        e.kind === "action" && e.verb === action.kind && !e.generated);
+      const event = playedEvent(before, s, actor, action);
       if (event && (event.accepted !== false || action.kind === "ask")) {
         const context = action.kind === "talk" ? talkContext(before, id, action.target) : null;
         const played = playMinor(before, id, action, context);

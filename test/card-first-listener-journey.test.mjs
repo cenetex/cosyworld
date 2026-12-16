@@ -1,5 +1,7 @@
 import { expect, it } from "vitest";
 import { publishPipReply } from "./helpers/pip-clue.mjs";
+import { characterSheet } from "../v2/card-game/character-sheet.mjs";
+import { accomplishmentMemories } from "../v2/card-game/inner-life.mjs";
 import { dreamAt } from "../v2/card-game/memory.mjs";
 import { sleepWake } from "../v2/card-game/sleep-presentation.mjs";
 import { heldOf, holdQuest, newWant } from "../v2/card-game/want.mjs";
@@ -162,6 +164,9 @@ it.each(["solo", "shared"])(
     move("ratiradio-staff-kitchen");
     move("behind-station");
     expect(level()).toBe(2);
+    const postcards = () => accomplishmentMemories(characterSheet(table.world, { known: () => true }));
+    const second = postcards().filter(card => card.level === 2);
+    expect(second).toHaveLength(2);
     act("assist", { target: "ratiradio-station-key" });
     move("ratiradio-staff-kitchen");
     expect(placeText(table.world, "ratiradio-staff-kitchen")).toMatch(/keep the Station Key inside/u);
@@ -202,6 +207,11 @@ it.each(["solo", "shared"])(
     const record = () => table.world.actors.vale.arcana;
     expect(level()).toBe(3);
     expect(record().questCount).toBe(6);
+    expect(postcards().filter(card => card.level === 2)).toEqual(second);
+    expect(postcards().filter(card => card.level === 3)).toHaveLength(3);
+    const forged = structuredClone(table.world);
+    forged.actors.vale.pastArcs.push(forged.actors.vale.lastArc);
+    expect(() => decodeSave(JSON.stringify(forged))).toThrow();
     expect(actions().some(a => a.kind === "assist")).toBe(false);
     expect(record().spread.map((slot) => slot.face)).toEqual(["up", "down", "locked"]);
     expect(record().spread[0].card).toBe("arcanum-0");

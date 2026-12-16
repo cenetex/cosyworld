@@ -80,7 +80,7 @@ function swapActors(s, from, to) {
   }
   for (const a of Object.values(s.actors || {})) {
     if (a.recall) a.recall = a.recall.map((id) => swapQuestId(id, from, to));
-    for (const arc of [a.levelQuest, a.lastArc]) {
+    for (const arc of [a.levelQuest, a.lastArc, ...(a.pastArcs ?? [])]) {
       if (!arc) continue;
       for (const receipt of arc.receipts ?? []) {
         receipt.want.from = swapQuestId(receipt.want.from, from, to);

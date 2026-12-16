@@ -115,6 +115,7 @@ export function innerLifeSection(chain) {
 
 export function accomplishmentMemories(sheet) {
   const cards = new Map();
+  const eventKey = seq => `${sheet.actor}:journal:${seq}`;
   const association = ({ turn, placeId }, source) =>
     placeId && source ? JSON.stringify([turn, placeId, source]) : null;
   const journal = new Map();
@@ -127,7 +128,7 @@ export function accomplishmentMemories(sheet) {
     cards.set(key, card);
   }
   for (const memory of sheet.journal) {
-    const key = `${sheet.actor}:journal:${memory.seq ?? JSON.stringify(memory)}`;
+    const key = eventKey(memory.seq ?? JSON.stringify(memory));
     for (const id of [memory.sourceId, ...(memory.helps ?? [])]) {
       const match = association(memory, id);
       if (match && !journal.has(match)) journal.set(match, key);
@@ -136,7 +137,7 @@ export function accomplishmentMemories(sheet) {
   }
   for (const arc of sheet.completed) {
     for (const entry of arc.entries) {
-      const key = journal.get(association(entry, entry.sourceId)) ?? entry.eventId ??
+      const key = entry.seq ? eventKey(entry.seq) : journal.get(association(entry, entry.sourceId)) ?? entry.eventId ??
         `${sheet.actor}:receipt:${JSON.stringify(entry)}`;
       add(key, entry, arc.level);
     }

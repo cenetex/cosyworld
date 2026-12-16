@@ -20,7 +20,8 @@ import { accompanyDecision, willingToGive } from "./social.mjs";
 
 function context(receipt, memories) {
   if (receipt.kind !== "avatar") return null;
-  const first = memories.find(m => m.turn === receipt.turn && m.place === receipt.place &&
+  const first = receipt.seq ? memories.find(m => m.seq === receipt.seq)
+    : memories.find(m => m.turn === receipt.turn && m.place === receipt.place &&
     (m.source === receipt.source || stories[m.id].helps?.includes(receipt.source)));
   if (!first) return null;
   const later = memories.filter(m => m.origin === first.seq);
@@ -85,7 +86,7 @@ export function personalWant(s, actor, receipts) {
     for (const place of new Set([r.place, r.start])) {
       if (!me.visited.includes(place) || !route(place)) continue;
       const reason = memory?.text || reasonFor(r, place);
-      const origin = { source, reason, turn, revision: s.revision };
+      const origin = { source, reason, turn, revision: s.revision, ...(r.eventId && { eventId: r.eventId }) };
       if (!memory && r.kind === "item" && place === r.place && canBring(s, actor, source))
         return { ...origin, want: { ...newWant("item", source, s.turn),
           story: true, step: { verb: "bring", at: place } } };

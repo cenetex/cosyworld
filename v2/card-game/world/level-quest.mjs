@@ -5,6 +5,7 @@ import { entityActive } from "../pack-registry.mjs";
 import { homeOf, restsAt } from "./home.mjs";
 import { CONNECT_TARGET, closeQuest, earnSeal, lostOf, newWant, questMet, questTerms, validQuest, sameQuest } from "../want.mjs";
 import { questFor } from "../talk-quest.mjs";
+import { playedEvent } from "./arc-memory.mjs";
 import { arcanaLevel, questThreshold, recordQuestCompletion } from "./arcana-record.mjs";
 import { sourceOffers } from "./assist-offers.mjs";
 import { itemDesireOf, pinAssistDesire, placeDesireOf } from "./ecosystem.mjs";
@@ -156,8 +157,7 @@ function settlePersonal(before, s, actor, record, action) {
     }
     delete record.blocked;
     if (!goal.rest) {
-      const origin = record.receipts.find(r => r.source === goal.source && r.turn === goal.turn);
-      record.personal = origin ? { ...goal, eventId: origin.eventId } : goal;
+      record.personal = goal;
       return;
     }
     record.fallback = s.actors[actor].place;
@@ -211,6 +211,10 @@ export function settleLevelQuest(before, s, actor, api, action) {
     } else if (!stillOpen(s, assist)) setAside(record);
   }
   const receipt = record.receipts?.at(-1);
+  if (receipt?.revision === s.revision) {
+    const event = playedEvent(before, s, actor, action);
+    if (event) receipt.seq = event.seq;
+  }
   if (receipt?.revision === s.revision && receipt.kind === "avatar") {
     if (action.kind === "trade" && action.target === receipt.source &&
         receipt.want.step?.verb === "give") receipt.use = "trade";
@@ -225,9 +229,10 @@ export function settleLevelQuest(before, s, actor, api, action) {
   record.target = ready.root.target;
   if (!prev.pendingRest || prev.pendingTarot || !ready.atGoal || !action.sleep || before.actors[actor].sleeping ||
       a.sleeping?.since !== s.turn || a.sleeping.place !== a.place) return;
-  if (record.version === 2) a.lastArc = {
-    version: 2, level: record.level, receipts: record.receipts, completedAt: s.revision,
-  };
+  if (record.version === 2) {
+    if (a.lastArc) (a.pastArcs ??= []).push(a.lastArc);
+    a.lastArc = { version: 2, level: record.level, receipts: record.receipts, completedAt: s.revision };
+  }
   delete a.levelQuest;
   if (record.version === 2 || prev.level === 1 || recordQuestCompletion(s, actor)) api.levelUp(actor);
   const next = levelQuest(s, actor);
@@ -242,10 +247,17 @@ const oldKeys = new Set([...commonKeys, "arrived", "legacy"]);
 function validReceipts(s, actor, receipts, count, until = s.revision) {
   if (!Array.isArray(receipts) || receipts.length !== count) return false;
   const seen = new Set();
-  let revision = 0, turn = 0;
+  let revision = 0, turn = 0, seq = 0;
   for (const r of receipts) {
+    if (r?.seq !== undefined) {
+      if (!Number.isSafeInteger(r.seq) || r.seq <= seq || r.seq > s.eventSeq) return false;
+      const event = s.log.find(e => e.seq === r.seq);
+      if (event && (event.turn !== r.turn || event.actorId !== actor ||
+          event.kind !== "action" || event.generated)) return false;
+      seq = r.seq;
+    }
     if (!r || r.actor !== actor ||
-        Object.keys(r).length !== 10 + Number(r.use !== undefined) + Number(r.discovery !== undefined) ||
+        Object.keys(r).length !== 10 + Number(r.use !== undefined) + Number(r.discovery !== undefined) + Number(r.seq !== undefined) ||
         (r.use !== undefined && (r.kind !== "avatar" ||
           !(r.want?.step?.verb === "lay" && ["first", "shared"].includes(r.use) ||
             r.want?.step?.verb === "give" && ["first", "trade"].includes(r.use)))) ||
@@ -299,10 +311,22 @@ function validArc(s, actor, record) {
 
 export function validLevelQuest(s, actor) {
   const a = s.actors[actor], record = a.levelQuest, archive = a.lastArc;
-  if (archive !== undefined && (!archive || !humanAvatar(actor) || Object.keys(archive).length !== 4 ||
-      archive.version !== 2 || !Number.isSafeInteger(archive.completedAt) || archive.completedAt > s.revision ||
-      !Number.isInteger(archive.level) || archive.level < 2 || archive.level !== arcanaLevel(s, actor) ||
-      !validReceipts(s, actor, archive.receipts, archive.level, archive.completedAt - 1))) return false;
+  const history = a.pastArcs;
+  if (history !== undefined && (!archive || !Array.isArray(history) || !history.length ||
+      history.length > LEVEL_CAP - 2)) return false;
+  if (archive !== undefined) {
+    if (!archive || !humanAvatar(actor) || archive.level !== arcanaLevel(s, actor)) return false;
+    let level = 1, completedAt = 0;
+    for (const arc of [...(history ?? []), archive]) {
+      if (!arc || Object.keys(arc).length !== 4 || arc.version !== 2 ||
+          !Number.isSafeInteger(arc.completedAt) || arc.completedAt > s.revision ||
+          !Number.isInteger(arc.level) || arc.level <= level || arc.level > archive.level ||
+          !validReceipts(s, actor, arc.receipts, arc.level, arc.completedAt - 1) ||
+          arc.receipts[0].revision <= completedAt) return false;
+      level = arc.level;
+      completedAt = arc.completedAt;
+    }
+  }
   if (record === undefined) return true;
   const keys = record?.version === 2 ? arcKeys : oldKeys;
   if (!record || !humanAvatar(actor) || !Number.isInteger(record.level) ||

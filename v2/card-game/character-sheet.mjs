@@ -80,13 +80,14 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
     if (world.items[source]) return `I carried ${theName(source)}.`;
     return `I completed a request at ${theName(source)}.`;
   }
-  const completed = [person.lastArc, levelQuest(world, actor)]
+  const completed = [...(person.pastArcs ?? []), person.lastArc, levelQuest(world, actor)]
     .filter(arc => arc?.receipts?.length)
     .map(({ level, receipts }) => ({
       level,
       entries: receipts.map(receipt => ({
         text: caption(receiptText(receipt)),
-        turn: receipt.turn, eventId: receipt.eventId, place: label(receipt.place, ""),
+        turn: receipt.turn, eventId: receipt.eventId, ...(receipt.seq && { seq: receipt.seq }),
+        place: label(receipt.place, ""),
         ...associations(receipt.place, receipt.source, world.items[receipt.source] ? receipt.source :
           receipt.want?.step?.items?.length === 1 ? receipt.want.step.items[0] : receipt.want?.target),
         ...reading(receiptMinor(receipt)),
