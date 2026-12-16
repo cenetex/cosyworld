@@ -1,4 +1,24 @@
 {
+  "first-welcome": {
+    "minor": "three-of-scarves",
+    "arc": "first-loaf",
+    "verb": "eat",
+    "source": "greek-elder",
+    "place": "greek-courtyard",
+    "item": "greek-bread",
+    "lesson": ["greek-baker", "greek-elder", "greek-ismene"],
+    "text": "We made room for Ismene and shared the Bread."
+  },
+  "bell-return": {
+    "minor": "six-of-bells",
+    "arc": "bell",
+    "verb": "drop",
+    "source": "solar-bell-court",
+    "place": "solar-bell-court",
+    "item": "bell",
+    "helps": ["solar-chamuel", "solar-samael"],
+    "text": "I returned the Bell to Chamuel and Samael."
+  },
   "farm-electra": {
     "minor": "two-of-bells",
     "arc": "farm",

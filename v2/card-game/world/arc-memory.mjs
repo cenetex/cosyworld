@@ -1,4 +1,5 @@
 import stories from "../arc-stories.json" with { type: "json" };
+import { grievanceMemories } from "./grievance-response.mjs";
 import { currentActor, humanAvatar } from "../human-cast.mjs";
 import { matchesChoiceWitness, packDefinition } from "../pack-registry.mjs";
 import { owedPondLamp } from "../pond-lamp-loan.mjs";
@@ -33,6 +34,29 @@ export function arcMemories(s, actor = currentActor(s)) {
     memories.push({ ...entry, arc, source, text, ...(first && { origin: first.seq }) });
   }
   return memories;
+}
+
+export function accomplishments(s, actor = currentActor(s)) {
+  const traveler = s.actors[actor];
+  if (!traveler || !humanAvatar(actor)) return [];
+  const events = new Map(), stories = arcMemories(s, actor);
+  for (const memory of [...stories, ...grievanceMemories(s, actor)]) {
+    const { seq, turn, place } = memory;
+    events.set(seq, { seq, turn, place, memory });
+  }
+  for (const arc of [...(traveler.pastArcs ?? []), traveler.lastArc, traveler.levelQuest]) {
+    for (const receipt of arc?.receipts ?? []) {
+      const { turn, place, source } = receipt;
+      // Pre-sequence receipts can match only one unambiguous authored beat.
+      const legacy = receipt.seq ? [] : stories.filter(m => m.turn === turn && m.place === place &&
+        (m.source === source || beats[m.id].helps?.includes(source)));
+      const seq = receipt.seq ?? (legacy.length === 1 ? legacy[0].seq : undefined);
+      const id = seq ?? receipt.eventId ?? receipt;
+      const entry = events.get(id) ?? { seq, turn, place };
+      events.set(id, { ...entry, level: arc.level, receipt });
+    }
+  }
+  return [...events.values()].sort((a, b) => a.turn - b.turn || (a.seq ?? Infinity) - (b.seq ?? Infinity));
 }
 
 function eligible(prior, { id, place, reprise, speaker }) {
@@ -70,6 +94,8 @@ function witnessed(s, actor, event, beat, prior) {
   }
   const source = sourceOf(beat, event.locationId, first);
   if (event.actorId !== actor || (beat.item && event.itemId !== beat.item)) return false;
+  if (beat.lesson && (event.reason || event.accepted === false ||
+      !beat.lesson.every(id => event.sharedWithIds?.includes(id) && event.witnesses.includes(id)))) return false;
   if (["give", "accompany"].includes(event.verb) && (!event.accepted || event.handover)) return false;
   if (["give", "talk", "accompany"].includes(event.verb) && event.targetId !== source) return false;
   if (event.verb === "move" && event.fromLocationId === event.locationId) return false;
@@ -131,6 +157,10 @@ export function rememberArcs(before, s, actor, action) {
       if (!beat.witnessedTalk && verb !== action.kind) continue;
       const fact = { id, place, turn, seq, ...(beat.witnessedTalk && { speaker: actorId }) };
       if (!eligible(entries, fact) || !witnessed(s, actor, event, beat, entries)) continue;
+      if (beat.lesson) {
+        const lesson = s.firstLoaf?.taught;
+        if (lesson?.seq !== seq || lesson.by !== actor || lesson.kind !== "welcome" || !lesson.seen.includes(beat.source)) continue;
+      }
       if (beat.helps && !beat.helps.every(person =>
         event.witnesses.includes(person) && met(person, verb === "give" ? beat.item : place))) continue;
       if (beat.firstUse && (action.decision?.other !== beat.other || action.decision.authored)) continue;

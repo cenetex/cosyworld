@@ -299,7 +299,7 @@ export { restPlace } from "./world/wild-sanctuaries.mjs";
 export { scatterWildernessLoot } from "./world/wilderness.mjs";
 export { hasResidentTrust } from "./world/assist-offers.mjs";
 export { assistOffers, assistOffer, levelQuest } from "./world/level-quest.mjs";
-export { arcMemories } from "./world/arc-memory.mjs";
+export { accomplishments, arcMemories } from "./world/arc-memory.mjs";
 export { grievanceMemories } from "./world/grievance-response.mjs";
 export { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, SUIT_FOR, minorCard, minorProgress } from "./minor-arcana.mjs";
 export { minorChart } from "./world/minor-chart.mjs";
