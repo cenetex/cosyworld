@@ -171,6 +171,17 @@ pub(super) async fn generate(
     .into_response()
 }
 
+pub(super) fn valid_residents(context: &Context, ids: &BTreeSet<&str>) -> bool {
+    context.residents.len() <= context.entities.len()
+        && context.residents.iter().collect::<BTreeSet<_>>().len() == context.residents.len()
+        && context.residents.iter().all(|id| {
+            kind(id, "avatar")
+                && ids.contains(id.as_str())
+                && !context.speakers.contains(id)
+                && !context.covered.contains(id)
+        })
+}
+
 fn due(context: &Context) -> impl Iterator<Item = &String> {
     context
         .resting
