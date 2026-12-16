@@ -41,7 +41,7 @@ void main(){
   vec3 wash=color*cel+mix(vec3(.018,.028,.052),vec3(.048,.034,.014),light);
   wash+=.12*(color-center);
   float glaze=.27*smoothstep(.015,.1,center)*(1.-.85*smoothstep(.045,.31,contrast));
-  if(contrast<.036){stroke=vec4(wash,pressureScale*glaze);return;}
+  if(!(contrast>=.036)){stroke=vec4(wash,pressureScale*glaze);return;}
 
   vec2 normal=gradient/contrast;
   vec2 tangent=vec2(-normal.y,normal.x);
@@ -79,6 +79,9 @@ export function stageInk(gl, weak) {
       gl.bindVertexArray(null);
       gl.disable(gl.SCISSOR_TEST);
       gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.CULL_FACE);
+      gl.disable(gl.STENCIL_TEST);
+      gl.colorMask(true, true, true, true);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindSampler(0, null);
       if (!program) {

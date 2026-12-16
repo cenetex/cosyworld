@@ -61,10 +61,11 @@ it("paints busts into an offscreen frame on the shared scene context and restore
   const constants = Object.fromEntries(["FRAMEBUFFER", "READ_FRAMEBUFFER", "DRAW_FRAMEBUFFER", "DRAW_FRAMEBUFFER_BINDING",
     "READ_FRAMEBUFFER_BINDING", "VIEWPORT", "SCISSOR_BOX", "TEXTURE_BINDING_2D", "RENDERBUFFER_BINDING", "SCISSOR_TEST",
     "DEPTH_TEST", "BLEND", "CULL_FACE", "STENCIL_TEST", "DEPTH_WRITEMASK", "DEPTH_FUNC", "DEPTH_CLEAR_VALUE",
-    "COLOR_WRITEMASK", "ACTIVE_TEXTURE", "TEXTURE0", "LESS", "TEXTURE_2D", "RENDERBUFFER", "RGBA", "UNSIGNED_BYTE"].map((name) => [name, name]));
+    "COLOR_WRITEMASK", "ACTIVE_TEXTURE", "COLOR_CLEAR_VALUE", "BLEND_SRC_RGB", "BLEND_DST_RGB", "BLEND_SRC_ALPHA", "BLEND_DST_ALPHA", "TEXTURE0", "LESS", "TEXTURE_2D", "RENDERBUFFER", "RGBA", "UNSIGNED_BYTE"].map((name) => [name, name]));
   const state = {
     DRAW_FRAMEBUFFER_BINDING: "scene", READ_FRAMEBUFFER_BINDING: "scene", VIEWPORT: [0, 0, 900, 600], SCISSOR_BOX: [0, 0, 900, 600],
     DEPTH_WRITEMASK: false, DEPTH_FUNC: "GREATER", DEPTH_CLEAR_VALUE: 0, COLOR_WRITEMASK: [true, true, true, false], ACTIVE_TEXTURE: "TEXTURE0",
+    COLOR_CLEAR_VALUE: [.1, .2, .3, .4], BLEND_SRC_RGB: "ONE", BLEND_DST_RGB: "ZERO", BLEND_SRC_ALPHA: "ONE", BLEND_DST_ALPHA: "ONE",
   };
   const base = {
     ...constants, FRAMEBUFFER_COMPLETE: 1, canvas: { addEventListener() {} },
@@ -101,6 +102,9 @@ it("paints busts into an offscreen frame on the shared scene context and restore
   expect(calls).toContainEqual(["clearDepth", 1]);
   expect(calls).toContainEqual(["enable", "CULL_FACE"]);
   expect(calls).toContainEqual(["depthFunc", "GREATER"]);
+  for (const unit of [4, 5, 6, 7]) expect(calls).toContainEqual(["bindSampler", unit, null]);
+  expect(calls).toContainEqual(["clearColor", .1, .2, .3, .4]);
+  expect(calls).toContainEqual(["blendFuncSeparate", "ONE", "ZERO", "ONE", "ONE"]);
   expect(calls).toContainEqual(["readPixels", 0, 0, 540, 810, gl.RGBA, gl.UNSIGNED_BYTE, expect.any(Uint8Array)]);
   expect(calls.filter(([name]) => name === "bindFramebuffer").slice(-2)).toEqual([
     ["bindFramebuffer", "READ_FRAMEBUFFER", "scene"], ["bindFramebuffer", "DRAW_FRAMEBUFFER", "scene"]]);

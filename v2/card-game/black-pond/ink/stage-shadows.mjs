@@ -20,7 +20,7 @@ float shadowAt(vec3 p, vec3 n, float grain){
   vec2 edge=smoothstep(vec2(.4),vec2(.499),abs(sun.xy-.5));
   float bias=.00067+.0011*(1.-abs(dot(n,normalize(vec3(-.52,1.,.47)))));
   sun.z-=bias;
-  float spin=6.2832*fract(sin(dot(p.xz+origin.xz,vec2(12.9898,78.233)))*43758.5453);
+  float spin=dot(p.xz+origin.xz,vec2(.73,1.21));
   mat2 turn=mat2(cos(spin),-sin(spin),sin(spin),cos(spin))*(1.6/1024.);
   vec2 disk[8]=vec2[8](vec2(-.94,-.4),vec2(.95,-.77),vec2(-.09,-.93),vec2(.34,.29),
     vec2(-.92,.46),vec2(.73,.69),vec2(-.24,.97),vec2(.18,-.37));
@@ -91,21 +91,35 @@ export function sunMap(gl) {
         return true;
       const framebuffer = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING);
       const viewport = gl.getParameter(gl.VIEWPORT);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, target);
-      gl.enable(gl.DEPTH_TEST);
-      gl.viewport(0, 0, side, side);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.useProgram(program);
-      gl.uniform2fv(center, offset);
-      for (const { faces, visibility = 1 } of parts) {
-        if (visibility <= 0) continue;
-        gl.uniform1f(opacity, visibility);
-        gl.bindVertexArray(faces.vao);
-        gl.drawArrays(gl.TRIANGLES, 0, faces.count);
+      const flags = [gl.SCISSOR_TEST, gl.CULL_FACE, gl.BLEND, gl.DEPTH_TEST].map(f => [f, gl.isEnabled(f)]);
+      const mask = gl.getParameter(gl.DEPTH_WRITEMASK), test = gl.getParameter(gl.DEPTH_FUNC);
+      const clearDepth = gl.getParameter(gl.DEPTH_CLEAR_VALUE);
+      try {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+        for (const [flag] of flags) gl.disable(flag);
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthMask(true);
+        gl.depthFunc(gl.LESS);
+        gl.clearDepth(1);
+        gl.viewport(0, 0, side, side);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        gl.useProgram(program);
+        gl.uniform2fv(center, offset);
+        for (const { faces, visibility = 1 } of parts) {
+          if (visibility <= 0) continue;
+          gl.uniform1f(opacity, visibility);
+          gl.bindVertexArray(faces.vao);
+          gl.drawArrays(gl.TRIANGLES, 0, faces.count);
+        }
+      } finally {
+        gl.bindVertexArray(null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+        gl.viewport(...viewport);
+        for (const [flag, on] of flags) (on ? gl.enable : gl.disable).call(gl, flag);
+        gl.depthMask(mask);
+        gl.depthFunc(test);
+        gl.clearDepth(clearDepth);
       }
-      gl.bindVertexArray(null);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
-      gl.viewport(...viewport);
       last = parts.map(p => p.faces);
       coverage = parts.map(p => p.visibility);
       previous = offset;

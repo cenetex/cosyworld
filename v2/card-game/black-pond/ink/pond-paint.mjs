@@ -21,6 +21,7 @@ vec4 clip(vec3 p){
   return vec4((2.*frame.z-1.)*d+2.*frame.x*(a.x*c+a.z*s)/frame.w,
     (1.-2.*frame.y)*d+2.*frame.x*a.y, sharedDepth?d-.2:1.001*d-.083,d);
 }
+vec3 unit(vec3 v,vec3 f){float l=dot(v,v);return l>1e-12?v*inversesqrt(l):f;}
 float rand(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 float noise(vec2 p){
   vec2 i=floor(p),f=smoothstep(0.,1.,fract(p));
@@ -68,7 +69,8 @@ void main(){
  if(visibility<1. && visibility<=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;
  vec3 at=world+origin;
  vec3 local=world-placeOffset;
- vec3 n=normalize(cross(dFdx(world),dFdy(world)));
+ vec3 n=unit(cross(dFdx(world),dFdy(world)),vec3(0,1,0));
+ vec3 toEye=unit(eye.xyz-world,vec3(0,1,0));
  vec3 axis=abs(n);
  bool prop=preview||mat==7.;
  bool timber=mat==1.||mat==8.;
@@ -120,7 +122,7 @@ void main(){
  if(foliage){
    float leaf=smoothstep(.417,.573,.59*broad+.41*grain+.085*n.y);
    c*=mix(vec3(.49,.626,.91),vec3(1.49,1.34,.94),leaf);
-   float rim=1.-smoothstep(.05,.63,abs(dot(n,normalize(eye.xyz-world))));
+   float rim=1.-smoothstep(.05,.63,abs(dot(n,toEye)));
    c+=vec3(.31,.218,.06)*smoothstep(.612,.723,daub+.104*rim+.073*sun);
    c*=mix(vec3(.81,.88,.96),vec3(1.12,1.05,.96),light);
  }
@@ -130,9 +132,9 @@ void main(){
    c*=.72+.19*smoothstep(.21,.43,grain)+.16*rings;
  }
  if(prop){
-   vec3 view=normalize(eye.xyz-world);
+   vec3 view=toEye;
    float edge=1.-smoothstep(.06,.47,abs(dot(view,n)));
-   float glint=dot(n,normalize(view+normalize(vec3(-.54,.77,.36))));
+   float glint=dot(n,unit(view+normalize(vec3(-.54,.77,.36)),n));
    c+=edge*mix(vec3(.065,.064,.14),vec3(.26,.137,.048),light);
    c+=vec3(.29,.213,.128)*smoothstep(.91,.985,glint+.065*(grain-.5));
    if(figure){
@@ -175,7 +177,7 @@ void main(){
    vec3 v=wick.xyz-world;
    float r2=dot(v,v);
    float facing=dot(v,n)*inversesqrt(.002+r2);
-   float edge=1.-smoothstep(.04,.48,abs(dot(normalize(eye.xyz-world),n)));
+   float edge=1.-smoothstep(.04,.48,abs(dot(toEye,n)));
    float spill=.22+.57*max(0.,facing)+.21*edge*smoothstep(-.48,.28,facing);
    c+=glow*${amber}*spill/(.85+4.*r2);
  }
@@ -286,7 +288,7 @@ out vec3 col;
 out vec2 edge;
 void main(){
   vec4 p=clip(a),q=clip(b);
-  if(min(p.w,q.w)<.044){gl_Position=vec4(0.,0.,2.,1.);return;}
+  if(min(p.w,q.w)<(sharedDepth?.11:.044)){gl_Position=vec4(0.,0.,2.,1.);return;}
   vec2 v=(q.xy/q.w-p.xy/p.w)*size;
   v/=max(.001,length(v));
   bool start=gl_VertexID==0||gl_VertexID==1||gl_VertexID==3;
@@ -470,7 +472,8 @@ export function painter(gl, sharedDepth = false) {
       gl.depthFunc(gl.LESS);
     } else brush.begin(w, h);
     gl.bindVertexArray(null);
-    if (location) {
+    if (location) try {
+      if (sharedDepth) gl.depthMask(false);
       const sky = use(skyPass);
       gl.uniform1i(sky.brushMap, 3);
       function horizonPass(id, cover) {
@@ -485,11 +488,11 @@ export function painter(gl, sharedDepth = false) {
       else if (skyFrom < 0 || skyTo < 0) {
         gl.depthMask(false);
         horizonPass(Math.max(skyFrom, skyTo), skyFrom < 0 ? skyMix : 1 - skyMix);
-        gl.depthMask(true);
+        gl.depthMask(!sharedDepth);
       } else {
         gl.depthMask(false);
         horizonPass(skyFrom, 1);
-        gl.depthMask(true);
+        gl.depthMask(!sharedDepth);
         gl.enable(gl.BLEND);
         gl.blendColor(0, 0, 0, skyMix);
         gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
@@ -498,6 +501,9 @@ export function painter(gl, sharedDepth = false) {
         gl.blendFunc(gl.ONE, gl.ZERO);
         gl.blendColor(0, 0, 0, 0);
       }
+    } finally {
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
     }
     const u = use(solid);
     gl.uniform1i(u.preview, Number(!location));
@@ -534,28 +540,29 @@ export function painter(gl, sharedDepth = false) {
       const pen = use(lines);
       gl.uniform1f(pen.pressure, weight * Math.max(0.76, h / 780));
       gl.uniform1i(pen.depthMap, sharedDepth ? 3 : 5);
-      if (sharedDepth) {
-        gl.depthMask(false);
-        gl.colorMask(true, true, true, false);
-      }
-      gl.uniform1f(pen.pencil, Number(pencil || study));
-      gl.uniform2f(pen.size, w, h);
-      gl.enable(gl.BLEND);
-      gl.blendFuncSeparate(
-        gl.SRC_ALPHA,
-        gl.ONE_MINUS_SRC_ALPHA,
-        gl.ONE,
-        gl.ONE_MINUS_SRC_ALPHA,
-      );
-      for (const { edges, visibility = 1 } of parts) {
-        if (visibility <= 0) continue;
-        gl.uniform1f(pen.visibility, visibility);
-        gl.bindVertexArray(edges.vao);
-        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, edges.count);
-      }
-      gl.bindVertexArray(null);
-      gl.disable(gl.BLEND);
-      if (sharedDepth) {
+      try {
+        if (sharedDepth) {
+          gl.depthMask(false);
+          gl.colorMask(true, true, true, false);
+        }
+        gl.uniform1f(pen.pencil, Number(pencil || study));
+        gl.uniform2f(pen.size, w, h);
+        gl.enable(gl.BLEND);
+        gl.blendFuncSeparate(
+          gl.SRC_ALPHA,
+          gl.ONE_MINUS_SRC_ALPHA,
+          gl.ONE,
+          gl.ONE_MINUS_SRC_ALPHA,
+        );
+        for (const { edges, visibility = 1 } of parts) {
+          if (visibility <= 0) continue;
+          gl.uniform1f(pen.visibility, visibility);
+          gl.bindVertexArray(edges.vao);
+          gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, edges.count);
+        }
+      } finally {
+        gl.bindVertexArray(null);
+        gl.disable(gl.BLEND);
         gl.depthMask(true);
         gl.colorMask(true, true, true, true);
       }

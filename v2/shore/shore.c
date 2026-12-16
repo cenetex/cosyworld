@@ -328,7 +328,7 @@ static bool visible(const plot *p, float c, float s, int mirror) {
   float x = (p->x1 + p->x0) * .5f - uniforms[4];
   float z = (p->z1 + p->z0) * .5f - uniforms[6];
   float dx = (p->x1 - p->x0) * .5f + .06f;
-  float dz = (p->z1 - p->z0) * .5f + .01f;
+  float dz = (p->z1 - p->z0) * .5f + .05f;
   float far = s*x - c*z + fabsf(s)*dx + fabsf(c)*dz;
   float side = fabsf(c*x + s*z) - fabsf(c)*dx - fabsf(s)*dz;
   if (far < .09f || 2.f * uniforms[8] * side > far) return false;

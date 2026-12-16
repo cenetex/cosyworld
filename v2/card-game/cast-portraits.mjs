@@ -235,7 +235,8 @@ function bindFrame(gl, frame) {
   const viewport = gl.getParameter(gl.VIEWPORT), scissor = gl.getParameter(gl.SCISSOR_BOX);
   const depthMask = gl.getParameter(gl.DEPTH_WRITEMASK), depthFunc = gl.getParameter(gl.DEPTH_FUNC);
   const clearDepth = gl.getParameter(gl.DEPTH_CLEAR_VALUE), colorMask = gl.getParameter(gl.COLOR_WRITEMASK);
-  const activeUnit = gl.getParameter(gl.ACTIVE_TEXTURE);
+  const activeUnit = gl.getParameter(gl.ACTIVE_TEXTURE), clearColor = gl.getParameter(gl.COLOR_CLEAR_VALUE);
+  const blend = [gl.BLEND_SRC_RGB, gl.BLEND_DST_RGB, gl.BLEND_SRC_ALPHA, gl.BLEND_DST_ALPHA].map(p => gl.getParameter(p));
   const flags = [gl.SCISSOR_TEST, gl.DEPTH_TEST, gl.BLEND, gl.CULL_FACE, gl.STENCIL_TEST].map(flag => [flag, gl.isEnabled(flag)]);
   if (frame) {
     for (const flag of [gl.SCISSOR_TEST, gl.CULL_FACE, gl.BLEND, gl.STENCIL_TEST]) gl.disable(flag);
@@ -243,8 +244,8 @@ function bindFrame(gl, frame) {
     gl.depthFunc(gl.LESS);
     gl.clearDepth(1);
     gl.colorMask(true, true, true, true);
+    for (const unit of [0, 4, 5, 6, 7]) gl.bindSampler(unit, null);
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindSampler(0, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame.framebuffer);
     gl.viewport(0, 0, frame.width, frame.height);
   }
@@ -258,6 +259,8 @@ function bindFrame(gl, frame) {
     if (depthFunc !== null) gl.depthFunc(depthFunc);
     if (clearDepth !== null) gl.clearDepth(clearDepth);
     if (colorMask) gl.colorMask(...colorMask);
+    if (clearColor) gl.clearColor(...clearColor);
+    if (blend.every(v => v !== null && v !== undefined)) gl.blendFuncSeparate(...blend);
     if (activeUnit !== null) gl.activeTexture(activeUnit);
     for (const [flag, on] of flags) on ? gl.enable(flag) : gl.disable(flag);
     gl.bindVertexArray(null);
