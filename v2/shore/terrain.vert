@@ -19,7 +19,7 @@ void main(){
   vec3 at=point+eye[3].xyz;
   float clock=eye[0].z;
   if(effect==22.)p.x+=.046*sin(clock*1.8+at.x*1.73+at.z)*(1.-uv.y);
-  if(effect==1.)p.x+=.035*sin(clock*.75+at.x*1.73+at.z)*pow(clamp(1.-uv.y,0.,1.),2.);
+  if(effect==1.)p.x+=.035*sin(clock*.75+at.x*1.73+at.z)*pow(max(1e-5,clamp(1.-uv.y,0.,1.)),2.);
   if(effect==2.)p.y+=.022*sin(clock*1.27+at.x*.36);
   if(effect==19.){
     float fold=2.1*clock+1.7*at.x+.55*at.z;

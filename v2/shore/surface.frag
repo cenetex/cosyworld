@@ -98,7 +98,7 @@ void main(){
     return;
   }
   vec4 swatch=mat>=8 ? vec4(1.) : texture(paint,st);
-  vec3 n=normalize(cross(dFdx(p),dFdy(p)));
+  vec3 g=cross(dFdx(p),dFdy(p)); float g2=dot(g,g); vec3 n=g2>1e-12?g*inversesqrt(g2):vec3(0.,1.,0.);
   vec3 axis=abs(n);
   vec2 q=axis.y>.62?at.xz:(axis.x>axis.z?at.zy:at.xy);
   float size=length(fwidth(q));
@@ -214,7 +214,7 @@ void main(){
       c*=mix(vec3(1.),vec3(.40,.42,.50),shade*.82);
       if(warm>.001){
         vec3 light=key.xyz-p*key.w;
-        float gleam=pow(sat(dot(light/max(.001,length(light)),reflect((p-camera.xyz)/max(.0001,d),n))),36.);
+        float gleam=pow(max(1e-5,sat(dot(light/max(.001,length(light)),reflect((p-camera.xyz)/max(.0001,d),n)))),36.);
         c+=amber*gleam*.084*noise(at.xz*vec2(21.,41.))*(1.-shade)*min(1.,warm);
       }
     }
@@ -230,7 +230,7 @@ void main(){
   if(pigment.w==5.){
     c=mix(c,air.rgb,.095+.075*noise(at.xy*.55+vec2(tm*.016,0.)));
     if(abs(p.z+102.)<.01)c=coastalSky(c,p.xy/3.,size/3.);
-    vec3 rd=normalize(p-camera.xyz*vec3(1.,lens.w,1.));
+    vec3 rv=p-camera.xyz*vec3(1.,lens.w,1.); vec3 rd=rv/max(1e-5,length(rv));
     if(rd.y>.21)c=mix(c,skyWeather(c,rd),.58*smoothstep(.21,.36,rd.y));
   }
   bool masonry=(mat>=8 && mat<=11) || mat==17 || mat==23;

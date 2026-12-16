@@ -63,7 +63,7 @@ vec3 reflection(vec2 uv,vec3 p,vec3 rd,float rayLength,float plane,float z){
   float glass=smoothstep(.30,.34,reflectee.a)*(1.-smoothstep(.375,.4,reflectee.a));
   float person=step(.61,reflectee.a);
   float silver=smoothstep(.75,.98,.57*swell+.28*chop+.22*lace);
-  float fresnel=.22+.78*pow(1.-sat(-rd.y),3.2);
+  float fresnel=.22+.78*pow(max(1e-5,1.-sat(-rd.y)),3.2);
   vec3 c=mix(water.rgb*(.68+.49*swell+.16*chop),base,mix(fresnel,.91,person*.48));
   c+=vec3(.27,.31,.36)*silver*(.44+water.w*.39);
   c+=air.rgb*.05*lace*smoothstep(.43,.68,chop);
