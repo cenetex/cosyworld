@@ -90,7 +90,7 @@ vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
   if(mat==20) return ridge(vec2(at.x,p.y)/3.,size/3.);
   vec3 axis=abs(n);
   float aa=clamp(size,.005,.045);
-  float detail=1.-smoothstep(.009,.042,size);
+  float detail=(1.-smoothstep(.009,.042,size))*(1.-smoothstep(7.,12.,distance(p,camera.xyz)));
   bool fine=detail>.001;
   float grit=fine?mix(.5,noise(q*63.),detail):.5;
   float weather=patina(q*2.7);
@@ -183,7 +183,10 @@ vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
   }
   c*=.955+.09*grit+.089*(weather-.5);
   const vec3 sun=vec3(-.513844932,.730623263,.449614316);
-  float key=.61+.55*sat(dot(n,sun));
+  float lam=sat(dot(n,sun));
+  lam=mix(lam,.5*smoothstep(.12,.3,lam)+.5*smoothstep(.55,.72,lam),.55);
+  float key=.61+.55*lam;
+  c*=mix(vec3(.97,.98,1.03),vec3(1.04,1.,.95),lam*(1.-night));
   if(axis.y>.62 && (mat==9 || mat==16 || mat==21)){
     float canopy=patina(q*.48+vec2(tm*.009,0.));
     float mottled=smoothstep(.53,.74,canopy+.095*weather);

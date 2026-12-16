@@ -102,6 +102,13 @@ void main(){
   vec3 axis=abs(n);
   vec2 q=axis.y>.62?at.xz:(axis.x>axis.z?at.zy:at.xy);
   float size=length(fwidth(q));
+  float d=distance(p,camera.xyz);
+  float calm=smoothstep(7.,12.,d);
+  bool canopy=mat==26 || mat==14;
+  if(canopy){
+    vec3 m=mix(n,normalize(vec3(sin(at.x*.9)*.35,.85,cos(at.z*.9)*.35)),.68);
+    n=m*inversesqrt(max(1e-8,dot(m,m)));
+  }
   if(swatch.a<.38)discard;
   if(water.w>=0. && p.y<-.002){
     bool submerged=water.w>0. && lens.w>0. && mirrorDepth>=0. && mat!=5 && mat!=20;
@@ -117,7 +124,16 @@ void main(){
   else if(mat!=5 || paintedSky<.5)c*=sunlight;
   // Snowfields keep a quiet surface: dabs and sun patches read as smears on white.
   float snow=mat==0?smoothstep(.5,.62,min(pigment.r,min(pigment.g,pigment.b)))*smoothstep(-.02,.06,pigment.b-pigment.r):0.;
-  if(size<.11 && (mat==0 || (mat>=8 && mat!=20)))c=mix(brushwork(c,n,q,size,mat),c,.75*snow);
+  if(size<.11 && (mat==0 || (mat>=8 && mat!=20)))c=mix(brushwork(c,n,q,size,mat),c,max(.75*snow,.7*calm));
+  if(canopy){
+    vec3 view=(p-camera.xyz)/max(.0001,d);
+    const vec3 toSun=vec3(-.513844932,.730623263,.449614316);
+    float lum=sat(.5+.5*dot(n,toSun)+.2*(noise(at.xz*2.3+at.y*1.7)-.5));
+    vec3 tone=mix(mix(vec3(.47,.64,.86),vec3(.98,1.02,.97),smoothstep(.36,.43,lum)),vec3(1.2,1.08,.74),smoothstep(.7,.77,lum));
+    c*=mix(tone,vec3(1.),.45*night);
+    float rim=pow(max(1e-5,1.-sat(abs(dot(n,view)))),3.)*sat(dot(view,toSun)+.35);
+    c+=vec3(1.,.84,.42)*sunlight*rim*.3*(1.-night);
+  }
   if(mat==27){
     vec2 line=abs(st-vec2(.5));
     float wear=noise(vec2(st.y*6.,st.x*2.)+floor((at.x+at.z)*.4));
@@ -127,7 +143,6 @@ void main(){
     float nail=length((line-vec2(.18,.37))*vec2(.23,2.));
     c=mix(c,vec3(.17,.105,.086)*sunlight,1.-smoothstep(.012,.018+size*.4,nail));
   }
-  float d=distance(p,camera.xyz);
   if(pigment.w==7.){
     float needles=noise(at.xy*vec2(35.,22.)+at.z*19.);
     float frond=noise(at.xz*8.+at.y*3.);
@@ -148,6 +163,7 @@ void main(){
     float mark=length(coord-hand*clamp(dot(coord,hand),0.,.65));
     c=mix(c,vec3(.12,.08,.09),1.-smoothstep(.04,.088,mark));
   }
+  float shaded=0.;
   if((mat==0 || (mat>=8 && mat!=20)) && d<40.){
     vec3 receiver=p+.03*n;
     vec2 sunAxis=vec2(.63,-.53);
@@ -167,7 +183,8 @@ void main(){
     float depth=.5-.025*receiver.y-bias,lit=0.;
     for(int i=0;i<8;i++)lit+=.125*texture(sunDepth,vec3(lightUV+r*(rotation*poisson[i]),depth));
     float occlusion=(1.-lit)*(1.-smoothstep(.47,.50,edge))*(1.-smoothstep(25.,40.,d));
-    c*=mix(vec3(1.),vec3(.599,.691,.911),occlusion*(1.-.68*night));
+    shaded=mix(occlusion,.5*smoothstep(.16,.3,occlusion)+.5*smoothstep(.58,.72,occlusion),.6);
+    c*=mix(vec3(1.),mix(vec3(.52,.59,.88),vec3(.3,.38,.62),night),shaded*(1.-.45*night));
   }
   if(water.w>0. && p.y<1.65 && (mat==0 || (mat>=8 && mat!=20))){
     if(p.y<.38 && shorelineStone(mat)){
@@ -211,7 +228,14 @@ void main(){
         shade=max(shade,shadowAt(world[i],i+1,key));
       }
       shade*=local*smoothstep(.57,.79,axis.y);
-      c*=mix(vec3(1.),vec3(.40,.42,.50),shade*.82);
+      vec3 velvet=vec3(.26,.32,.54)+amber*.3*min(1.,warm);
+      c*=mix(vec3(1.),mix(vec3(.44,.49,.8),velvet,night),shade*.82);
+      if((mat==0 || mat==15 || mat==16) && abs(n.y)>.6 && night<.5 && d<16.){
+        vec2 k=at.xz*.55+vec2(tm*.09,tm*.05);
+        float leaves=.62*noise(k)+.38*noise(k*2.3-tm*.09)+.1*sin(at.x*1.3+tm*.4)*sin(at.z*1.1-tm*.3);
+        float pool=smoothstep(.6,.78,leaves)*(1.-shaded)*(1.-shade)*(1.-2.*night)*(1.-smoothstep(12.,16.,d));
+        c+=c*vec3(.3,.22,.09)*pool*(1.-snow);
+      }
       if(warm>.001){
         vec3 light=key.xyz-p*key.w;
         float gleam=pow(max(1e-5,sat(dot(light/max(.001,length(light)),reflect((p-camera.xyz)/max(.0001,d),n)))),36.);
@@ -225,7 +249,7 @@ void main(){
     float sun=smoothstep(.695,.914,cloud+.29*(grain-.5));
     c*=mix(vec3(1.),mix(vec3(.743,.811,.99),vec3(1.147,1.065,.942),sun),1.-.7*snow);
     float grit=(1.-smoothstep(.013,.044,size))*smoothstep(.73,.88,grain);
-    c+=grit*(.023+.052*c)*vec3(1.,.89,.72);
+    c+=grit*(1.-calm)*(.023+.052*c)*vec3(1.,.89,.72);
   }
   if(pigment.w==5.){
     c=mix(c,air.rgb,.095+.075*noise(at.xy*.55+vec2(tm*.016,0.)));
