@@ -1,7 +1,8 @@
+import { clamp } from "../../math.mjs";
 import { smoothStep } from "../../landscape/surfaces.mjs";
 import { dolly } from "./pond-camera.mjs";
 
-function aim(distance, yaw, lens, horizon) {
+function aim(distance, yaw, lens, horizon, center = .5) {
   return [
     -distance * Math.sin(yaw),
     0.65 + ((0.761 - horizon) * distance) / lens,
@@ -9,19 +10,23 @@ function aim(distance, yaw, lens, horizon) {
     yaw,
     lens,
     horizon,
-    0.5,
+    center,
   ];
 }
 
 export function realmFocus(base, shot, aspect, fixed = false) {
-  const zoom = { face: 1.38, hands: 1.18, pair: 1.2, reaction: 1.28, vista: .9, detail: 1.08 }[shot?.kind];
+  const pair = shot?.kind === "pair";
+  const zoom = pair ? (shot.tight ? 1.24 : shot.preview ? 1.16 : 1.2)
+    : { face: 1.38, hands: 1.18, reaction: 1.28, vista: .9, detail: 1.08 }[shot?.kind];
   if (!zoom) return base;
-  if (fixed) return base.map((n, i) => i === 4 ? n * zoom : n);
-  const [x, , z, yaw, lens, horizon] = base;
   const direction = shot.left ? -1 : 1;
-  const arc = shot.subject ? direction * Math.min(.16, .18 * aspect) * (shot.kind === "pair" ? .44 : 1) : 0;
+  const bias = pair ? clamp(shot.bias ?? 0, -.25, .25) : 0;
+  const center = base[6] - direction * bias * .2;
+  if (fixed) return base.map((n, i) => i === 4 ? n * zoom : i === 6 ? center : n);
+  const [x, , z, yaw, lens, horizon] = base;
+  const arc = shot.subject ? direction * Math.min(.16, .18 * aspect) * (pair ? .44 : 1) : 0;
   const push = 1 / Math.sqrt(zoom);
-  return aim(Math.hypot(x, z) * push, yaw + arc, lens / push, horizon);
+  return aim(Math.hypot(x, z) * push, yaw + arc, lens / push, horizon, center);
 }
 
 export function realmDolly() {
@@ -29,8 +34,8 @@ export function realmDolly() {
   return (shot, target, dt, motion) => {
     const point = move(shot, target, dt, motion);
     if (point === target) return point;
-    const [x, , z, yaw, lens, horizon] = point;
-    return aim(Math.hypot(x, z), yaw, lens, horizon);
+    const [x, , z, yaw, lens, horizon, center] = point;
+    return aim(Math.hypot(x, z), yaw, lens, horizon, center);
   };
 }
 
