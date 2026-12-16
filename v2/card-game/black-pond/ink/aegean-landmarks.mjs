@@ -55,11 +55,23 @@ function court({ block, turn, frieze, column, stroke, quad, triangle }, painting
   if (laid || grave) {
     block(0,.65,-1.56,3.54,.04,1.23,dusk,honey);
     block(0,.69,-1.56,3.38,.012,1.11,brick);
-    if (laid) for(let i=0;i<35;i++){
-      const point = (j,t) => [(j-17.5)*.09,.71+.43*Math.sin(j*Math.PI/35)**.38*Math.sin(t*Math.PI),
-        -2.1+t*1.08+.045*Math.cos(j*2.8)];
-      for(let k=0;k<10;k++) quad(point(i,k/10),point(i+1,k/10),point(i+1,(k+1)/10),
-        point(i,(k+1)/10),k===8?brick:i%3?linen:"#e3ba89");
+    stroke([[0,3.53,-3.21],[0,3.18,-3.21],[.08,2.96,-3.21],[.055,2.87,-3.21],
+      [-.046,2.85,-3.21],[-.073,2.98,-3.21],[0,3.18,-3.21]], umber, 2.4);
+    if (laid) {
+      const fold = (j,t) => {
+        const drape = (c,w) => Math.exp(-(((j-c)/w)**2));
+        const peak = .22 + .29*drape(4,2.6) + .29*drape(13,6) + .13*drape(26,3) + .12*drape(36,1.8);
+        const ridge = Math.sin(j*1.81+t*2.1);
+        const h = (peak+.024*ridge)*Math.sin(j*Math.PI/40)**.16*Math.sin(t*Math.PI)**.78;
+        return [(j-20)*.083,.713+h,-2.1+t*1.08+.023*ridge];
+      };
+      for (let i=0;i<40;i++) for (let k=0;k<12;k++) {
+        const a=k/12, b=(k+1)/12;
+        const dyed = k===10 || i===8;
+        const color = dyed ? (i+k)%2 ? brick : umber : i%3 ? linen : "#e3ba89";
+        quad(fold(i,a),fold(i+1,a),fold(i+1,b),fold(i,b),color);
+      }
+      for (const t of [10/12,11/12]) stroke(Array.from({length:41},(_,i)=>fold(i,t)),honey,2);
     }
     if(grave) for(let j=0;j<36;j++){
       const leaf = (r,a) => [Math.cos(a)*r,.716,-1.56+.83*r*Math.sin(a)];
