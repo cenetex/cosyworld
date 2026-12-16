@@ -2,6 +2,7 @@ import {
   currentActor,
   humanAvatar,
 } from "../human-cast.mjs";
+import { recentOutcome } from "../knowledge.mjs";
 import { learnedActionSignal } from "../learning.mjs";
 import { levelReady, levelTier } from "../level-tiers.mjs";
 import { keepReason } from "../life.mjs";
@@ -919,6 +920,20 @@ export function extractActionFeatures(s, actor, action, ctx, out = new Int8Array
   return out;
 }
 
+function rememberedHelpers(s, actor) {
+  const helpers = new Map();
+  for (const [id, memory] of Object.entries(s.knowledge?.known?.[actor] ?? {})) {
+    const fact = s.knowledge.facts[id];
+    if (!recentOutcome(s, fact)) continue;
+    const helper = fact.source.actorId;
+    if (helper === actor || hostile(s, actor, helper) || resentment(s, actor, helper)) continue;
+    if (memory.kind === "witnessed") helpers.set(helper, 2);
+    else if (memory.kind === "heard" && !helpers.has(helper) && s.actors[actor].trust?.[memory.teller] > 0 &&
+      !hostile(s, actor, memory.teller) && !resentment(s, actor, memory.teller)) helpers.set(helper, 1);
+  }
+  return helpers;
+}
+
 export function rankAction(s, actor, actions, weights, onChoice = null) {
   if (!actions || !actions.length) return null;
   if (actions.length === 1) return actions[0];
@@ -927,14 +942,21 @@ export function rankAction(s, actor, actions, weights, onChoice = null) {
   const turn = s.turn ?? 0;
   let bestAction = actions[0];
   let bestScore = -2147483648;
-  let bestTie = 0xffffffff;
+  let bestMemory = 0, bestTie = Infinity;
+  let helpers;
 
   for (let i = 0; i < actions.length; i++) {
     const action = actions[i];
     extractActionFeatures(s, actor, action, ctx, featureScratch);
     const score = scoreFeatures(weights, featureScratch);
     const tie = fnv1a32(`${seed}:${turn}:${actor}:${action.key}`);
-    if (score > bestScore || (score === bestScore && tie < bestTie)) {
+    let memory = 0;
+    if (action.kind === "talk" && !ctx.recentSet.has(`talk:${action.target}:`)) {
+      helpers ??= rememberedHelpers(s, actor);
+      memory = helpers.get(action.target) ?? 0;
+    }
+    if (score > bestScore || (score === bestScore && (memory > bestMemory || (memory === bestMemory && tie < bestTie)))) {
+      bestMemory = memory;
       bestScore = score;
       bestTie = tie;
       bestAction = action;

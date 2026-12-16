@@ -13,6 +13,7 @@ import {
   commitDisclosure,
   knowsFact,
   protectedFact,
+  recentOutcome,
   reserveQuest,
   reserveKnowledge as reserveFact,
   reserveLaneKnowledge,
@@ -240,7 +241,12 @@ export function talkKnowledge(world, action, event, choice, addLog) {
     const port = lane && atPort(world, speaker) && !topics.some((t) => t.said);
     if (port && reserveLaneKnowledge(world, speaker, listener, event, lane))
       break;
-    if (reserveKnowledge(world, speaker, listener, event, topics)) break;
+    const marker = reserveKnowledge(world, speaker, listener, event, topics);
+    if (marker) {
+      if (recentOutcome(world, world.knowledge.facts[marker.factId]))
+        tellAuthored(world, event, marker, visible ? addLog : null);
+      break;
+    }
     if (
       lane &&
       !port &&
