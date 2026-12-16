@@ -92,7 +92,7 @@ import { leavePage } from "./page-fade.mjs";
 import { installToolbar, renderPlayers } from "./toolbar.mjs";
 import { showWorldTier } from "./world-level.mjs";
 import { worldLogoKey } from "./title-logo.mjs";
-import { accomplishmentMemories, memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
+import { memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
 import { characterSheet, renderCharacterSheet } from "./character-sheet.mjs";
 import { combatBeats } from "./combat-beats.mjs";
 import { plainWaitEntry } from "./beats.mjs";
@@ -1990,7 +1990,7 @@ function renderLog(open = $("history-dialog").open) {
   renderCharacterSheet(box, sheet, {
     questArt, landscape: visible(placeHere()) ? $("backdrop").currentSrc : "",
     persona: personaSection(inner), dreams: innerLifeSection(inner),
-    memories: selected => memoriesSection(inner, accomplishmentMemories(sheet), { selected, art: placeArt, itemArt: cardArt }),
+    memories: selected => memoriesSection(inner, sheet.accomplishments, { selected, art: placeArt, itemArt: cardArt }),
   });
 }
 let hoveredCard = null;
