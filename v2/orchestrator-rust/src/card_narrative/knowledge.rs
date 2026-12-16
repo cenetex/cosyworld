@@ -53,13 +53,15 @@ fn reserved<'a>(context: &'a Context, speaker: &str) -> Option<&'a Disclosure> {
 
 /// A screened clue can introduce its own names to its speaker's public reply.
 pub(super) fn reserved_names(context: &Context, speaker: &str, part: Part) -> Vec<&'static String> {
+    let exchanged = super::card_exchange::reserved_names(context, speaker);
     if part != Part::Line {
-        return Vec::new();
+        return exchanged;
     }
     reserved(context, speaker)
         .into_iter()
         .flat_map(|fact| named_spans(&fact.text))
         .map(|(_, id)| id)
+        .chain(exchanged)
         .collect()
 }
 
@@ -209,7 +211,8 @@ pub(super) fn valid_concealed(ids: &[String]) -> bool {
 }
 
 pub(super) fn valid(context: &Context) -> bool {
-    context.disclosures.len() <= 1
+    context.disclosures.len() <= 3
+        && super::card_exchange::validate(context)
         && context.disclosures.iter().all(|fact| {
             bounded(&fact.fact_id, 160)
                 && bounded(&fact.text, 180)

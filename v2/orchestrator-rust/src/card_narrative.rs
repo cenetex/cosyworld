@@ -30,6 +30,8 @@ mod atmosphere;
 mod authored;
 #[path = "card_narrative/between.rs"]
 mod between;
+#[path = "card_narrative/card_exchange.rs"]
+mod card_exchange;
 #[path = "card_narrative/channel.rs"]
 pub(crate) mod channel;
 #[path = "card_narrative/check.rs"]
@@ -444,6 +446,12 @@ struct Context {
     outcome: Option<TurnOutcome>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     disclosures: Vec<knowledge::Disclosure>,
+    #[serde(
+        default,
+        rename = "cardExchange",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    card_exchange: Vec<card_exchange::CardExchangeItem>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     waking: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
