@@ -112,7 +112,9 @@ it("limits distance attenuation to masonry, foliage and ground", () => {
 it("matches direct fragment branches in both directions, including float comparisons", () => {
   const { reeds, ship, ...direct } = effects;
   const matches = ids(surface.replace(attenuation, ""), /(?:mat|pigment\.w)==(\d+(?:\.\d*)?)/gu);
-  expect(new Set(matches)).toEqual(new Set(Object.values(direct)));
+  expect(new Set(matches)).toEqual(new Set([...Object.values(direct), needles.effect, crag.effect, trail.effect]));
+  expect(surface).toContain(`boolcanopy=mat==${effects.foliage}||mat==${needles.effect};`);
+  expect(surface).toContain(`if((mat==${effects.base}||mat==${crag.effect}||mat==${trail.effect})&&abs(n.y)>.6`);
   expect(ids(surface, /pigment\.w==(\d+)\./gu)).toEqual([
     effects.pine, effects.moon, effects.clock, effects.base, effects.sky,
   ]);

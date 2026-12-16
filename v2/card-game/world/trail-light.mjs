@@ -30,13 +30,9 @@ function sourceBurns(world, place, source) {
 }
 
 const doorways = new Map();
-for (const [outside, inside] of [
-  ["behind-station", "boardyai-parlour"],
-  ["behind-station", "ratiradio-staff-kitchen"],
-  ["greek-oedipus-court", "greek-jocasta-rooms"],
-]) {
-  doorways.set(outside, [...(doorways.get(outside) ?? []), inside]);
-  doorways.set(inside, [outside]);
+for (const [outside, rooms] of Object.entries(lighting?.doorways ?? {})) {
+  doorways.set(outside, [...(doorways.get(outside) ?? []), ...rooms]);
+  for (const inside of rooms) doorways.set(inside, [outside]);
 }
 
 export function openDoorways(world, place, viewer = currentActor(world), covered) {

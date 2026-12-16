@@ -5,6 +5,10 @@
   "exposedPacks": [
     "wilderness"
   ],
+  "doorways": {
+    "behind-station": ["boardyai-parlour", "ratiradio-staff-kitchen"],
+    "greek-oedipus-court": ["greek-jocasta-rooms"]
+  },
   "legacyReturns": {
     "greek-battlefield": "greek-gate",
     "greek-polynices-hollow": "greek-gate"

@@ -217,7 +217,7 @@ describe("eat and drink quests", () => {
     // A stranger declines; nothing is drunk.
     s = act(s, "eat", { item: "greek-wine-skin", target: "greek-antigone" });
     expect(s.items["greek-wine-skin"].holder).toBe("vale");
-    expect(s.log.at(-1)).toMatchObject({ accepted: false });
+    expect(s.log.findLast((e) => e.verb === "eat")).toMatchObject({ actorId: "vale", accepted: false });
     // Trusted, she shares it.
     s = structuredClone(s);
     s.actors["greek-antigone"].trust.vale = 1;
