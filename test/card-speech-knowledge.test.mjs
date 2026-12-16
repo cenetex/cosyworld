@@ -1,4 +1,3 @@
-import { witnessedDialogue } from "../v2/card-game/memory.mjs";
 import { becameOf } from "../v2/card-game/pack-registry.mjs";
 import { describe, expect, it } from "vitest";
 import { createWorld, legalActions, nameOf, play } from "../v2/card-game/world.mjs";
@@ -101,15 +100,19 @@ describe("speech knows only uncovered cards (#1575)", () => {
     const seen = new Set([...camp.actors.vale.visited, ...availableCards(camp)]);
     const covered = (id) => !seen.has(id) || isLockedBox(world, id);
     const { concealed, disclosures, ...limited } = narrativeContext(world, talk, covered);
-    const clue = world.log.findLast((line) => line.disclosedFactId === "greek-ajax-shield-teucer");
+    const factId = "greek-ajax-shield-teucer";
+    const talked = world.log.findLast((line) => line.verb === "talk");
+    expect(talked.exchanged.find((e) => e.from === speaker && e.to === "vale").cards)
+      .toContainEqual(expect.objectContaining({ kind: "topic", factId, fresh: true }));
+    expect(world.knowledge.known.vale[factId]).toMatchObject({ teller: speaker, eventSeq: talked.seq });
+    expect(world.log.some((line) => line.disclosedFactId === factId)).toBe(false);
+    const clue = { kind: "dialogue", generated: true, seq: talked.seq + 1, actorId: speaker, targetId: "vale",
+      disclosedFactId: factId, text: world.knowledge.facts[factId].text };
     expect(covered(hiddenPerson)).toBe(true);
     expect(concealed).toContain(hiddenPerson);
     expect((disclosures || []).filter((d) => d.listener === "vale")).toEqual([]);
-    expect(clue).toMatchObject({ actorId: speaker, targetId: "vale", witnesses: [speaker, "vale"] });
     expect(clue.text).toContain("Tecmessa");
-    const remembered = witnessedDialogue(world, "vale").find((line) => line.seq === clue.seq);
-    expect(remembered.disclosedFactId).toBe(clue.disclosedFactId);
-    expect(coveredTextReader(world, covered)(remembered.text, remembered)).toContain("Tecmessa");
+    expect(coveredTextReader(world, covered)(clue.text, clue)).toContain("Tecmessa");
 
     expect(JSON.stringify(limited)).not.toContain("Tecmessa");
 

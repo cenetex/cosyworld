@@ -250,20 +250,13 @@ describe("Earth Beside the Ships", () => {
       (a) => a.kind === "talk" && a.target === "greek-ajax-teucer",
     );
     world = play(world, talk).state;
-    const line = world.log.findLast((e) => e.disclosedFactId === topic.id);
-    expect(line).toMatchObject({
-      text: topic.text,
-      actorId: topic.speaker,
-      targetId: "vale",
-      locationId: topic.at,
-      witnesses: [topic.speaker, "vale"],
-    });
-    expect(line.generated).toBeUndefined();
-    expect(world.log.find(({ seq }) => seq === line.sourceSeq)).toMatchObject({
-      verb: "talk", actorId: "vale", targetId: topic.speaker,
-    });
+    const talked = world.log.findLast((e) => e.verb === "talk");
+    expect(talked).toMatchObject({ actorId: "vale", targetId: topic.speaker, locationId: topic.at });
+    expect(talked.exchanged).toContainEqual({ from: topic.speaker, to: "vale",
+      cards: [expect.objectContaining({ kind: "topic", factId: topic.id, fresh: true })] });
+    expect(world.log.some((e) => e.disclosedFactId === topic.id || e.text === topic.text)).toBe(false);
     expect(world.knowledge.known.vale[topic.id]).toMatchObject({
-      kind: "heard", teller: topic.speaker, eventSeq: line.sourceSeq,
+      kind: "heard", teller: topic.speaker, eventSeq: talked.seq,
     });
     expect(world.packs[pack.id].receipts[topic.choiceId]).toBe(world.turn);
 
@@ -362,14 +355,10 @@ describe("shared Ajax testimony", () => {
       for (let n = 0; n < AJAX_RESIDENT_WAIT && !available("mara", "talk", teucer); n++)
         act("mara", "wait");
       const { events } = act("mara", "talk", teucer);
-      const line = events.find((e) => e.disclosedFactId === topic);
-      expect(line).toMatchObject({
-        actorId: "greek-ajax-teucer",
-        targetId: "mara",
-        witnesses: ["greek-ajax-teucer", "mara"],
-        disclosedFactId: topic,
-      });
-      expect(line.generated).toBeUndefined();
+      const cards = events.flatMap((e) => e.exchanged ?? [])
+        .filter((e) => e.from === "greek-ajax-teucer" && e.to === "mara").flatMap((e) => e.cards);
+      expect(cards).toContainEqual(expect.objectContaining({ kind: "topic", factId: topic, fresh: true }));
+      expect(events.some((e) => e.disclosedFactId === topic)).toBe(false);
     }
     expect(knowsFact(world, "mara", "greek-ajax-account-public")).toBe(true);
     expect(ajaxState(world).receipts["greek-ajax-record-public"]).toBe(receipt);

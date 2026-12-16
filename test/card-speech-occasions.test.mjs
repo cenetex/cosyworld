@@ -13,6 +13,7 @@ import {
   applyGeneratedText,
   voicesNobody,
 } from "../v2/card-game/narrative.mjs";
+import { playedEntry } from "../v2/card-game/speech-occasions.mjs";
 import { talkRewardPreview, talkRewardTier } from "../v2/card-game/rules.mjs";
 import { wantRevealVoice } from "../v2/card-game/character-speech.mjs";
 import { dialogueCast } from "../v2/card-game/scene-cast.mjs";
@@ -61,10 +62,12 @@ describe("speech occasions", () => {
     sameLevel.actors.vale.upgrades = ["arcanum-0"];
     sameLevel.actors.vale.arcana = { proved: ["arcanum-0"], did: [], level: 1, cards: { "arcanum-0": 1 } };
     expect(talkRewardPreview(sameLevel, "vale", "moth")).toBeNull();
-    expect(occasions(act(sameLevel, "talk", "moth"))).toMatchObject({
-      occasion: null,
-      speakers: [],
+    const sameTalk = act(sameLevel, "talk", "moth");
+    expect(playedEntry(sameTalk).exchanged).toContainEqual({
+      from: "moth", to: "vale", cards: [expect.objectContaining({ kind: "want", id: "lamp", fresh: true })],
     });
+    expect(occasions(sameTalk)).toMatchObject({ occasion: "talk", speakers: ["vale", "moth"] });
+    expect(occasions(act(sameTalk, "talk", "moth"))).toMatchObject({ occasion: null, speakers: [] });
     const higher = meeting();
     higher.actors.moth.xp = 15;
     higher.actors.moth.level = 5;

@@ -76,12 +76,11 @@ export function ajaxTalk(
   if (!action) throw new Error(`Missing ${target} Talk for ${actor}`);
   const result = play(world, action, world.revision, actor);
   if (!result.ok) throw new Error(result.error);
-  const disclosure = result.state.log.findLast((entry) =>
-    entry.turn === result.state.turn && !entry.generated &&
-    entry.actorId === target && entry.targetId === actor && entry.disclosedFactId,
-  );
-  if (disclosure?.disclosedFactId !== topicId)
-    throw new Error(`Expected ${topicId}, heard ${disclosure?.disclosedFactId}`);
+  const heard = result.state.log.filter((e) => e.turn === result.state.turn)
+    .flatMap((e) => e.exchanged ?? [])
+    .filter((e) => e.from === target && e.to === actor).flatMap((e) => e.cards).find((c) => c.factId);
+  if (heard?.factId !== topicId || !result.state.knowledge.known[actor]?.[topicId])
+    throw new Error(`Expected ${topicId}, heard ${heard?.factId}`);
   return result.state;
 }
 

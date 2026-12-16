@@ -47,7 +47,7 @@ export function grievancePlay(s, actor, ordinary, actions) {
 function responseText(speaker, g, response) {
   const who = nameOf(speaker), other = nameOf(g.other), witness = nameOf(response.target);
   if (response.result === "direct") return g.kind === "pestering"
-    ? `${who} tells ${other}, “I’ve already said no. Please stop asking for ${theName(response.item)}.”`
+    ? `${who} refuses ${other} again over ${theName(response.item)}.`
     : `${who} asks ${other} to answer for the quarrel.`;
   const issue = g.kind === "pestering" ? `the repeated requests for ${theName(response.item)}` : "the quarrel";
   const appeal = `After ${issue}, ${who} asks ${witness} to stop vouching for ${other}.`;
