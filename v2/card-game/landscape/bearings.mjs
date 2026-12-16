@@ -42,10 +42,10 @@ street("ruby-high-", "courtyard", "greenhouse", "science-lab");
 const greek = (...line) => street("greek-", ...line);
 district("greek-", [
   ["fates-terrace", -78, 6, -74], ["polynices-hollow", -4.65, -.3, -83],
-  ["jocasta-rooms", 51, 4.98, -80.45], ["heracles-altar", 73, 5.1, -85],
+  ["jocasta-rooms", 51, 4.98, -80.45], ["heracles-altar", 67, 5.1, -77],
   ["road-cithaeron-eleusis", 36, 3.3, -123], ["piraeus", 55, 0, -40],
   ["civic-avenue", 72, .86, -52], ["north-gate", 105, .86, -42],
-  ["demos-house", 152, .86, -70], ["thinkery", 117, .68, -72], ["jury-house", 89, .86, -55],
+  ["demos-house", 135, .86, -40], ["thinkery", 107, .68, -54], ["jury-house", 93, .86, -57],
   ["acharnae-stall", 139, 1.13, -157], ["olive-press", 91, 1.25, -146],
   ["academy", 91, 1.65, -91], ["academy-porch", 75, 1.65, -94],
   ["academy-court", 59, 1.65, -98], ["academy-walk", 44, 1.65, -101],
@@ -64,8 +64,8 @@ district("greek-", [
   ["road-royal", -117, 1.1, -44], ["susa", -133, 1.4, -42],
   ["tauris", -54, 0, -28], ["road-scythia", -58, 1.1, -11], ["scythian-crag", -69, 2.4, -23],
   ["divine-heights", 161, 3.45, -141],
-  ["underworld", 58, .6, -133], ["aether-bank", 41, -.1, -146],
-  ["aether", 25, -.2, -144], ["aether-asphodel", 9, .5, -150], ["aether-reeds", 8, -.3, -137],
+  ["underworld", 58, .6, -133], ["aether-bank", 43, -.1, -141],
+  ["aether", 27, -.2, -144], ["aether-asphodel", 36, .5, -155], ["aether-reeds", 31, -.3, -133],
   ["ship", 18, 0, 4], ["scylla", -51, 0, -46], ["lemnos", -55.5, 0, -54.5],
   ["thrace", -60, 0, -39], ["troy-beach", -67, 0, -35], ["aulis", -43, 0, -31],
   ["egypt-tomb", -35.5, 0.2, -54], ["sicily", -45, 0, -58],
@@ -81,12 +81,12 @@ greek("attic-farm", "wine-press", "acharnae", "bird-wilderness");
 
 district("hoppycat-", [
   ["signal-jetty", 49, 0, 36], ["settled-light-theatre", 66, .6, 31],
-  ["goldfish-tank", 33, 0, 48], ["halfway-tea-garden", 64, .3, 49],
-  ["meraki-atelier", 49, .8, 56], ["prism-foundry", 80, .4, 45],
+  ["goldfish-tank", 36, 0, 47], ["halfway-tea-garden", 62, .3, 48],
+  ["meraki-atelier", 49, .8, 56], ["prism-foundry", 77, .4, 45],
 ]);
 district("solar-", [
   ["cloud-landing", 89, .4, -4], ["practice-court", 105, 1, -8],
-  ["sun-gate", 121, 1.3, -11], ["ledger-arcade", 136, 1.3, 1], ["bell-court", 120, 1.8, 8],
+  ["sun-gate", 121, 1.3, -11], ["ledger-arcade", 132, 1.3, 2], ["bell-court", 117, 1.8, 5],
 ]);
 district("elysium-", [
   ["observatory", 0, 3, 81], ["keystone-ledge", 12, 2, 70], ["gold-spiral", -12, 2, 70],
