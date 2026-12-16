@@ -38,6 +38,7 @@ layout(location=1) in vec4 tip;
 layout(location=2) in vec4 ink;
 out vec4 pigment;
 out vec3 stroke;
+out float clipDrop;
 flat out float eye;
 vec4 point(float id){
   int i=int(id);
@@ -45,6 +46,7 @@ vec4 point(float id){
 }
 vec2 direction(vec2 v){return v/max(.0001,length(v));}
 void main(){
+  clipDrop=1000.;
   float side=sign(tip.x);
   float coverage=abs(tip.x)==1. ? 1. : abs(tip.x)==2. ? detail.x : detail.y;
   if(coverage==0.){
@@ -59,23 +61,34 @@ void main(){
     return;
   }
   vec4 a=point(anchors.x), b=point(anchors.y), c=point(anchors.z);
+  if(b.w<=.1){
+    gl_Position=vec4(2.,2.,2.,1.);
+    return;
+  }
+  clipDrop=0.;
+  if(a.w<=.1) a=b;
+  if(c.w<=.1) c=b;
   vec2 left=direction((b.xy-a.xy)*viewport);
   vec2 right=direction((c.xy-b.xy)*viewport);
-  vec2 tangent=direction(left+right);
+  bool hairpin=length(left+right)<.15;
+  vec2 tangent=hairpin ? left : direction(left+right);
   bool hair=tip.w>=${hairKnot - 1}.;
   float knot=tip.w<-2. ? 0. : hair ? tip.w-${hairKnot}. : tip.w;
   pigment=ink;
   float radius=.5*tip.y*pressure;
   if(harbor && knot!=0.){
     float u=knot<0. ? .09 : knot==1. ? .5 : .91;
-    float reach=hair ? .48 : .36;
-    vec4 v=(a-b)*(1.-u), w=(c-b)*u;
-    b+=reach*mix(v,w,u);
-    tangent=direction((w.xy-v.xy)*viewport);
+    vec3 v=a.xyz-b.xyz, w=c.xyz-b.xyz;
+    float before=length(v.xy*viewport), after=length(w.xy*viewport);
+    float reach=(hair ? .48 : .36)*min(before,after);
+    v/=max(.0001,before);
+    w/=max(.0001,after);
+    b.xyz+=reach*mix(v*(1.-u),w*u,u);
+    if(!hairpin) tangent=direction(mix(left,right,u));
   }else{
     if(knot<0.){b=mix(b,a,.21);tangent=left;}
     if(knot==1.)b+=.0525*(a+c-2.*b);
-    if(knot==2.){b=mix(b,c,.21);tangent=right;}
+    if(knot==2.){b=mix(b,c,.21);if(!hairpin)tangent=right;}
   }
   if(harbor){
     bool light=ink.r>.55;
@@ -89,8 +102,9 @@ void main(){
   pigment.a*=coverage*lidFade;
   float edge=radius+1.;
   vec2 normal=vec2(-tangent.y,tangent.x);
-  vec2 offset=normal*(side*edge)/max(.72,max(dot(tangent,left),dot(tangent,right)));
-  gl_Position=b+vec4(2.*offset/viewport,0.,0.);
+  float miter=dot(left,right)<0. ? 1. : 1./max(.72,max(dot(tangent,left),dot(tangent,right)));
+  vec2 offset=normal*(side*edge*miter);
+  gl_Position=vec4(b.xy+2.*offset/viewport,b.z,1.);
   stroke=vec3(edge*side,radius,tip.z);
 }`;
 
@@ -104,9 +118,11 @@ uniform bool pencil;
 uniform float glow;
 in vec4 pigment;
 in vec3 stroke;
+in float clipDrop;
 flat in float eye;
 out vec4 pixel;
 void main(){
+  if(clipDrop>0.) discard;
   float depth=texelFetch(zmap,ivec2(gl_FragCoord.xy),0).r;
   float delta=gl_FragCoord.z-depth;
   float slope=min(.001,fwidth(gl_FragCoord.z));
@@ -116,6 +132,7 @@ void main(){
     float s=.1/max(.00001,1.-depth);
     delta=(z-s)*.36;
     slope=min(.001,fwidth(z)*.36);
+    if(delta < -0.06) discard;
   }
   float bias=eye>.5 ? .00012+min(.00025,slope*.35) : .00020+slope;
   float span=eye>.5 ? .00034+min(.00025,slope*.35) : .00059+slope;
@@ -158,7 +175,7 @@ export function ribbons(paths) {
       0.08 +
         0.92 *
           Math.pow(
-            Math.max(0, Math.sin(Math.PI * (i / (points.length - 1)))),
+            Math.max(0, Math.sin(Math.PI * (i / Math.max(1, points.length - 1)))),
             0.62,
           );
     for (let i = 0; i < points.length; i++) {
@@ -225,6 +242,7 @@ export function pen(gl) {
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.activeTexture(gl.TEXTURE0);
   let rows = 0;
   return (parts) => {
     let total = 0;
@@ -256,10 +274,11 @@ export function pen(gl) {
     const used = Math.ceil(total / 256);
     if (rows < used) {
       rows = used;
+      const zeros = new Float32Array(rows * 256 * 4);
       gl.bindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER, feedback);
       gl.bufferData(
         gl.TRANSFORM_FEEDBACK_BUFFER,
-        rows * 256 * 16,
+        zeros,
         gl.DYNAMIC_COPY,
       );
       gl.bindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER, null);
@@ -274,8 +293,9 @@ export function pen(gl) {
         0,
         gl.RGBA,
         gl.FLOAT,
-        null,
+        zeros,
       );
+      gl.activeTexture(gl.TEXTURE0);
     }
     return {
       count: paths.length,
@@ -283,34 +303,35 @@ export function pen(gl) {
         if (!used) return;
         gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, feedback);
         gl.enable(gl.RASTERIZER_DISCARD);
-        gl.beginTransformFeedback(gl.POINTS);
-        for (const part of parts) {
-          gl.bindVertexArray(part.vao);
-          gl.uniform1i(uniform, part.material);
-          gl.drawArrays(gl.POINTS, 0, part.count);
+        try {
+          gl.beginTransformFeedback(gl.POINTS);
+          try {
+            for (const part of parts) {
+              gl.bindVertexArray(part.vao);
+              gl.uniform1i(uniform, part.material);
+              gl.drawArrays(gl.POINTS, 0, part.count);
+            }
+          } finally {
+            gl.endTransformFeedback();
+          }
+        } finally {
+          gl.disable(gl.RASTERIZER_DISCARD);
+          gl.bindVertexArray(null);
+          gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null);
         }
-        gl.endTransformFeedback();
-        gl.disable(gl.RASTERIZER_DISCARD);
-        gl.bindVertexArray(null);
-        gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null);
         gl.activeTexture(gl.TEXTURE7);
-        gl.bindTexture(gl.TEXTURE_2D, texture);
-        gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, feedback);
-        gl.texSubImage2D(
-          gl.TEXTURE_2D,
-          0,
-          0,
-          0,
-          256,
-          used,
-          gl.RGBA,
-          gl.FLOAT,
-          0,
-        );
-        gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null);
+        try {
+          gl.bindSampler(7, null);
+          gl.bindTexture(gl.TEXTURE_2D, texture);
+          gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, feedback);
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, used, gl.RGBA, gl.FLOAT, 0);
+        } finally {
+          gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null);
+          gl.activeTexture(gl.TEXTURE0);
+        }
       },
       draw(s, scale, h) {
-        if (!used) return;
+        if (!used || !(scale > 0) || !(h > 0)) return;
         const { width, height } = s.frame ?? gl.canvas;
         gl.useProgram(pipeline);
         gl.uniform2f(viewport, width, height);
@@ -318,7 +339,7 @@ export function pen(gl) {
           pressure,
           s.weight *
             (height / h) *
-            Math.pow(scale / 1600, 0.6) *
+            Math.min(1.35, Math.pow(scale / 1600, 0.6)) *
             (s.finish === "paths" ? 1.4 : 1),
         );
         const [medium, fine] = strokeCoverage(s.headPixels ?? Infinity);

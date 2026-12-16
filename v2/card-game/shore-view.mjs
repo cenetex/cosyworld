@@ -60,6 +60,13 @@ export function shoreDensity(width, height, ratio, scale, supersample) {
   return scale * Math.min(target, 1.5, Math.sqrt(pixels / (width * height)));
 }
 
+export function writeShoreLights(data, lights, state) {
+  data.fill(0, 64, 96);
+  for (let i = 0; i < Math.min(8, lights.length); i++) data.set(lights[i], 64 + 4 * i);
+  if (realmPlaces.has(state.id)) data.set(worldOrigin(state.site), 136);
+  else data.fill(0, 136, 139);
+}
+
 function initialChoice() {
   const mode = new URLSearchParams(location.search).get("shore");
   if (mode === "3d" || mode === "painted") return mode === "3d";
@@ -539,7 +546,7 @@ export function createShoreView({
       if (focus) {
         if (focus.fight) for (const {id, figure} of state.actors) {
           const pose = placement.get(figure);
-          if (pose && !focus.pair.includes(id)) pose.presence = 1 - focus.blend;
+          if (pose && !pose.offscreen && !focus.pair.includes(id)) pose.presence = 1 - focus.blend;
         }
         const side = Math.sign(focus.points[1].x - focus.points[0].x);
         focus.pair.forEach((id, i) => {
@@ -553,13 +560,15 @@ export function createShoreView({
       }
       if (!walk && !focus) {
         const subject = framing?.subject;
-        const line = framing?.frame.kind === "line";
+        const kind = framing?.frame.kind;
+        const line = kind === "line";
+        const tight = kind === "face" || kind === "reaction" || kind === "hands";
         for (const {id, figure} of state.actors) {
           const pose = placement.get(figure);
-          if (!pose || pose.walking) continue;
+          if (!pose || pose.walking || pose.offscreen) continue;
           const lead = id === subject;
           const partner = id === framing?.frame.partner;
-          const show = !subject || line || lead || partner || id === state.traveler ? 1 : 0;
+          const show = !subject || line || lead || partner || (!tight && id === state.traveler) ? 1 : 0;
           const old = presence.get(figure) ?? 1;
           const fade = state.movingLens ? Math.min(1, elapsed / 90) : 1;
           pose.presence = old + (show - old) * fade;
@@ -616,11 +625,9 @@ export function createShoreView({
         const depth = path.mark("vale", shot.leg, shot.u).z - path.link.z;
         data[15] = Math.max(-1, Math.min(1, depth / 6)) - 2;
       }
-      data.fill(0, 64, 96);
+      writeShoreLights(data, lights, state);
       data[135] = Number(state.company && state.night);
-      if (realmPlaces.has(state.id)) data.set(worldOrigin(state.site), 136);
       data[139] = walk ? t : 1;
-      lights.forEach((l, i) => data.set(l, 64 + 4 * i));
       gpu.presented = state;
       gpu.darkness = input.trailDarkness;
       if (!present()) return;

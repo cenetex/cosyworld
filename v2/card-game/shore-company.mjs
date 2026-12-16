@@ -358,12 +358,13 @@ export function advanceResidents(state, camera, floor, t, rect) {
     const motion = actor.origin && t < 1 ? walk(actor.origin, mark, t) : null;
     const point = motion?.point ?? mark;
     const foot = projectFoot(point, camera, width, height, floor);
-    const presence = phase === 1 ? 1 - smooth((t - .55) / .4) :
+    const near = foot.depth <= 0.45;
+    const presence = near ? 0 : phase === 1 ? 1 - smooth((t - .55) / .4) :
       phase === 2 ? smooth((t - .05) / .4) : 1;
     placement.set(figure, {
       point, home: point, metres: actorHeight(id), presence,
       ray: foot.ray, yaw: foot.yaw, projection: foot.projection,
-      offscreen: foot.pixels < 0 || foot.left < -2 * foot.pixels || foot.left > width + 2 * foot.pixels,
+      offscreen: near || foot.left < -2 * foot.pixels || foot.left > width + 2 * foot.pixels,
       walking: !!motion?.walking, stride: motion?.stride ?? 0, pivot: motion?.pivot ?? 0,
       turn: (motion?.turn ?? 0) + foot.yaw, time: (motion?.distance ?? 0) / .97,
       restTurn: -.97, feet: placement.get(figure)?.feet,
@@ -444,13 +445,15 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       (actor.slot === 0 || actor.slot === 2);
     const direction = actor.slot === 0 ? .79 : -.97;
     const transition = state.terrain?.trip;
-    const presence = !trip?.route || traveler ? 1 : actor.leaving
+    const offscreen = foot.depth <= 0.45;
+    const presence = offscreen ? 0 : !trip?.route || traveler ? 1 : actor.leaving
       ? transition?.leaving ? 1 - smooth((t - .55) / .4) : 1
       : transition?.entering ? smooth((t - .05) / .4) : 1;
     placement.set(figure, {
       point, home,
       climb: point.climb,
       metres,
+      offscreen,
       presence,
       ray: foot.ray,
       yaw: foot.yaw,

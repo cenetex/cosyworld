@@ -48,15 +48,16 @@ void main(){
   if(resting) p.y=max(p.y,.002);
   n=mat3(skin)*normal;
   mat2 spin=mat2(cos(turn),-sin(turn),sin(turn),cos(turn));
-  paintCoordinates();
-  fibers=part==0?vec4(mat3(skin)*fibre.xyz,fibre.w):vec4(0.);
+  bool body=part==0 && !rigid && !isLamp;
+  paintCoordinates(body);
+  fibers=body?vec4(mat3(skin)*fibre.xyz,fibre.w):vec4(0.);
   fibers.xz=spin*fibers.xz;
   p.z*=1.+stride*.26*(1.-smoothstep(.41,.97,p.y));
   p.xz=spin*p.xz;
   n.xz=spin*n.xz;
   base=color;
   st=texcoord;
-  portrait=part==0?smoothstep(1.28,1.55,position.y):0.;
+  portrait=body?smoothstep(1.28,1.55,position.y):0.;
   vec2 projection=(p.xy+ray.xy*p.z)/max(.42,1.-ray.z*p.z);
   uv=view.zw+vec2(projection.x/view.y,-projection.y)*view.x;
   if(lens.w==0.){
@@ -68,14 +69,14 @@ void main(){
     vec2 clip=2.*lens.xy*offset+vec2(0.,2.*lens.z-1.)*depth;
     gl_Position=vec4(clip,depth-.2,depth);
   }
-  inkPosition=vec4(gl_Position.xyz/max(gl_Position.w,.001),1.);
+  inkPosition=gl_Position.w>.1 ? vec4(gl_Position.xyz/gl_Position.w,gl_Position.w) : vec4(0.,0.,2.,0.);
 }`;
 
 const fragment = `#version 300 es
 precision highp float;
 precision highp int;
 uniform int part;
-uniform bool isLamp;
+uniform bool isLamp, rigid;
 uniform sampler2D paint;
 uniform vec3 wick, footL, footR;
 uniform float lit,night;
@@ -153,30 +154,33 @@ void main(){
     pixel=vec4(amber*power+vec3(.055,.052,.072)*shade,max(power,.64*shade));
     return;
   }
-  vec3 N=normalize(n), L=wick-p;
+  vec3 N=n*inversesqrt(max(dot(n,n),1e-8)), L=wick-p;
   vec3 key=normalize(vec3(-.52,.71,.77));
   float sun=dot(N,key);
   float diffuse=.65*smoothstep(-.09,.05,sun)+.35*smoothstep(.56,.72,sun);
-  vec3 eye=normalize(vec3(-ray.xy,1.)-ray.z*p);
-  float rim=pow(max(0.,1.-abs(dot(N,eye))),2.25);
+  vec3 toEye=vec3(-ray.xy,1.)-ray.z*p;
+  vec3 eye=toEye*inversesqrt(max(dot(toEye,toEye),1e-8));
+  float rim=pow(max(1e-5,1.-abs(dot(N,eye))),2.25);
   vec3 sky=mix(vec3(.97,.94,.96),vec3(.84,.94,1.15),night);
   vec3 albedo=pow(max(base*texture(paint,st).rgb,vec3(.001)),vec3(.455));
   float warm=lit/(1.+8.*dot(L,L));
-  float facing=dot(N,normalize(L));
+  vec3 lampDir=L*inversesqrt(max(dot(L,L),1e-8));
+  float facing=dot(N,lampDir);
   vec3 fill=sky*mix(vec3(.29,.34,.435),vec3(.98,.96,.92),diffuse);
   vec3 rgb=albedo*fill;
   rgb+=amber*warm*((.13+.89*smoothstep(-.31,1.,facing))*albedo+rim*.15);
-  if(human && !isLamp) {
-    rgb=painted(N,albedo,L/max(.001,length(L)),warm);
+  bool character=human && !rigid && !isLamp;
+  if(character) {
+    rgb=painted(N,albedo,lampDir,warm);
   }else if(portrait>0.){
     float skin=smoothstep(.09,.34,base.r-base.b);
-    float spec=pow(max(0.,dot(N,normalize(key+vec3(0.,0.,1.)))),16.);
+    float spec=pow(max(1e-5,dot(N,normalize(key+vec3(0.,0.,1.)))),16.);
     vec3 soft=sky*mix(vec3(.49,.385,.39),vec3(1.08,.99,.99),diffuse);
     vec3 face=albedo*soft+vec3(.072,.063,.055)*spec;
     face+=amber*warm*albedo*(.14+.59*smoothstep(-.34,1.,facing));
     rgb=mix(rgb,face,portrait*skin);
   }
-  bool quay=harbor && human && !isLamp;
+  bool quay=harbor && character;
   if(quay) rgb=quayPaint(rgb,albedo,N,rim);
   else {
     rgb+=rim*(vec3(.19,.28,.40)*max(0.,-N.x)+vec3(.48,.27,.13)*max(0.,N.x))
@@ -184,7 +188,7 @@ void main(){
     rgb+=vec3(.072,.13,.19)*rim*max(0.,sun+.28);
   }
   rgb+=edgeLight.rgb*edgeLight.w*rim*.61;
-  if(part==1||isLamp) rgb+=amber*(.081+pow(max(0.,N.y),5.)*.42);
+  if(part==1||isLamp) rgb+=amber*(.081+pow(max(1e-5,N.y),5.)*.42);
   if(isLamp&&base.r>.88) rgb=mix(vec3(.16,.19,.23),albedo*1.32,lit);
   if(presence>=0.){
     float skyEdge=max(0.,dot(moonlight,N));
@@ -199,7 +203,7 @@ void main(){
     rgb+=bounce*(.12+.36*albedo)*(.72*underside+.28*rim)*(quay ? .68 : 1.);
     rgb*=mix(vec3(.62,.67,.76),vec3(1.),smoothstep(.0,.21,p.y));
   }
-  rgb+=lit*amber*glow(light/.079)*.24*step(p.z,wick.z+.14);
+  if(lit>0.) rgb+=lit*amber*glow(light/.079)*.24*step(p.z,wick.z+.14);
   if(keyLight!=0. && !isLamp){
     float face=smoothstep(1.09,1.5,p.y);
     float key=smoothstep(-.14,.02,dot(N,normalize(vec3(-.58,.44,.74))));
@@ -215,7 +219,7 @@ void main(){
   }
   float dither=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
   if(presence>=0. && presence<1. && dither>=presence)discard;
-  if(shade && dither>.62+.3*rim)discard;
+  if(shade && dither>.76)discard;
   if(shade)rgb=mix(rgb,vec3(.18,.29,.43)+vec3(.60,.86,1.)*(rim+.4*diffuse),.72);
   if(presence>=0.){
     float d=1./gl_FragCoord.w;
@@ -386,6 +390,11 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     const palette = getPalette?.() ?? castPalette(Number(!!night));
     const route = placement.get(figure);
     if (figure && (!route || route.presence === 0)) return null;
+    if (route) {
+      const depth = 1 / route.ray[2];
+      if (!Number.isFinite(depth) || depth <= 0.45) return null;
+    }
+    const spectral = !!shade || id === "greek-polynices-shade";
     const sleepBust = !route && framing === "portrait" && name === "Sleep";
     const resting = (name === "Sleep" || name === "Repose") && !sleepBust;
     if (sleepBust) name = model.clips.has("Ground Idle") ? "Ground Idle" : "Idle";
@@ -547,7 +556,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       gl.uniform1f(u.keyLight, light);
       gl.uniform3f(u.wick, wx, wy, wz);
       gl.uniform1f(u.presence, route?.presence ?? -1);
-      gl.uniform1i(u.shade, Number(!!shade || id === "greek-polynices-shade"));
+      gl.uniform1i(u.shade, Number(spectral));
       gl.uniform1i(u.rigid, 0);
       if (route) {
         gl.uniform4f(u.lens, ...route.projection, mirror ? -1 : 1);
@@ -598,6 +607,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       }
     }
     render.strokes = () => {
+      if (route && (route.ray[2] <= 0 || (route.presence >= 0 && route.presence < 0.95) || spectral)) return;
       const h = frame().height;
       const size = route ? h * route.projection[1] * rayZ : scale * h;
       const headPixels = ((!target && canvasHeight(gl.canvas)) || h) * (size / h) * height * 0.15;

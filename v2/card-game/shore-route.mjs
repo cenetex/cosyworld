@@ -267,15 +267,17 @@ export function projectFoot(point, camera, w, h, floor) {
     dz = point.z - camera[2];
   const side = dx * Math.cos(yaw) + dz * Math.sin(yaw);
   const depth = dx * Math.sin(yaw) - dz * Math.cos(yaw);
-  const x = side / depth,
-    y = (point.y - camera[1]) / depth;
+  const divisor = Math.abs(depth) < 1e-4 ? (depth < 0 ? -1e-4 : 1e-4) : depth;
+  const x = side / divisor,
+    y = (point.y - camera[1]) / divisor;
   return {
     left: w * 0.5 + focal * x,
     top: frame * horizon - focal * y,
-    pixels: focal / depth,
+    depth,
+    pixels: focal / divisor,
     projection: [focal / w, focal / h, 1 - (frame / h) * horizon],
     yaw,
-    ray: [x, y, 1 / depth],
+    ray: [x, y, 1 / divisor],
   };
 }
 
