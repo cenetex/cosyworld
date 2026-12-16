@@ -79,7 +79,7 @@ it.each([[1672, 941], [390, 844]])("separates Myrto, the lantern and the rear wi
   expect(frame(1)[0].nod).toBe(0);
 });
 
-it("leaves a resident on their own mark with full visibility as the camera passes", () => {
+it("keeps a resident on their mark and visible until the camera reaches the near plane", () => {
   const { state, frame } = castAt("greek-cadmea-street", ["vale", maiden, "greek-elder"]);
   const before = frame(0)[2];
   const court = scenes.get("greek-oedipus-court");
@@ -89,7 +89,11 @@ it("leaves a resident on their own mark with full visibility as the camera passe
   for (const t of [0,.17,.5,.9,1]) {
     const [vale, partner, resident] = frame(5200*t, trip, t);
     expect(resident.point).toEqual(before.point);
-    expect(resident.presence).toBe(1);
+    const depth = 1 / resident.ray[2];
+    if (t === 1) expect(depth).toBeCloseTo(.43);
+    else expect(depth).toBeGreaterThan(.45);
+    expect(resident.offscreen).toBe(t === 1);
+    expect(resident.presence).toBe(t === 1 ? 0 : 1);
     expect(resident.walking).toBe(false);
     expect(vale.walking).toBe(t < 1);
     expect(partner.walking).toBe(t < 1);

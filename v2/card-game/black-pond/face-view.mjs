@@ -9,6 +9,7 @@ function dot(axis, x, y, z) {
 }
 
 export function portraitView(skin, turn, [rx, ry, inverseDepth] = [0, -0.058, 0]) {
+  inverseDepth = inverseDepth > 0 ? Math.min(inverseDepth, 1.5) : 0;
   const sin = Math.sin(turn), cos = Math.cos(turn);
   const head = (k) => {
     const i = 7 * 16 + k;

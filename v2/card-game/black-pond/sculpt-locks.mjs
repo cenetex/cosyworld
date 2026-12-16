@@ -55,12 +55,15 @@ function wave(guides, seed, strength, style) {
 }
 
 function sweepLock(p, normals, fibers, start, sides, path, widths) {
-  let side;
+  let side, flow = [0, 0, 1];
   for (let j = 0; j < path.length; j++) {
     const center = path[j];
-    const flow = unit(sub(path[j + 1] ?? center, path[j - 1] ?? center));
-    side ??= Math.abs(flow[0]) < 0.8 ? [1, 0, 0] : [0, 1, 0];
-    side = unit(add(side, flow, -dot(flow, side)));
+    const tangent = sub(path[j + 1] ?? center, path[j - 1] ?? center);
+    if (Math.hypot(...tangent) > 1e-8) flow = unit(tangent);
+    const fallback = Math.abs(flow[0]) < 0.8 ? [1, 0, 0] : [0, 1, 0];
+    side ??= fallback;
+    const perp = add(side, flow, -dot(flow, side));
+    side = unit(Math.hypot(...perp) < 1e-4 ? cross(flow, fallback) : perp);
     const axis = cross(flow, side);
     for (let k = 0; k < sides; k++) {
       const a = (k * 2 * PI) / sides;

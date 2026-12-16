@@ -45,7 +45,7 @@ out vec2 mark;
 flat out int field;
 out vec3 paper;
 flat out int panel;
-void paintCoordinates(){
+void paintCoordinates(bool body){
   mat3 face=mat3(.852088,.031995,-.522420,
                 -.099947,.989709,-.102404,
                  .513767,.139472,.846517);
@@ -53,7 +53,7 @@ void paintCoordinates(){
   mark=details.xy/255.;
   field=int(details.z);
   panel=0;
-  if(part!=0) return;
+  if(!body) return;
   int id=gl_VertexID;
   if(id<${panelEnds.skin}) panel=1;
   else if(id<${panelEnds.lips}) panel=2;
@@ -67,6 +67,7 @@ void paintCoordinates(){
     mark=vec2(x-.62*cloth.z,min(hem,shoulder));
   }
 }
+void paintCoordinates(){paintCoordinates(part==0);}
 `;
 
 export const paintFragment = `
