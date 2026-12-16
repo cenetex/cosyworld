@@ -93,6 +93,9 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
         ...reading(receiptMinor(receipt)),
       })),
     }));
+  const carrying = carried(world, actor);
+  const relationships = Object.keys(person.trust).filter(id => earnedTrust(world, actor, id) && visible(id))
+    .sort((a, b) => person.trust[b] - person.trust[a]);
   const scene = (quest) => questSceneView(world, quest, visible);
   const choiceCount = record.spread.filter((slot, index) => index !== withheldTarot && slot.choice).length;
   return {
@@ -104,9 +107,9 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
       : resolve !== undefined ? `Resolve ${resolve} of ${MAX_RESOLVE}`
       : person.sleeping || person.awake === false ? "Resting" : "Awake",
     visited: new Set((person.visited || []).filter(known)).size,
-    items: carried(world, actor).map((id) => label(id, "An unrevealed item")),
-    relationships: Object.keys(person.trust).filter(id => earnedTrust(world, actor, id) && visible(id))
-      .sort((a, b) => person.trust[b] - person.trust[a]).map(id => label(id)),
+    items: carrying.map((id) => label(id, "An unrevealed item")),
+    relationships: relationships.map(id => label(id)),
+    portraits: relationships.slice(0, 4), objects: carrying.filter(visible),
     total: slots.length,
     cards, slots, journal, completed, minors,
     minorLevels: Object.fromEntries(Object.keys(minors).map(id => [id, minorProgress(person.minorCounts?.[id] ?? 1)])),
@@ -241,7 +244,7 @@ function identity(sheet, landscape) {
   return hero;
 }
 
-function profileSection(sheet, persona, dreams) {
+function profileSection(sheet, persona, dreams, questArt) {
   const profile = element("div", "sheet-profile");
   if (persona) profile.append(persona);
   const bonds = element("section", "sheet-section");
@@ -249,8 +252,22 @@ function profileSection(sheet, persona, dreams) {
   bonds.append(suitHeading(element("h3", "", "Relationships"), "Relationships"));
   const people = sheet.relationships.join(" · ");
   const carrying = sheet.items.join(" · ") || "Empty hands.";
-  for (const text of [people, `Carrying · ${carrying}`])
-    if (text) bonds.append(element("p", "sheet-note", text));
+  for (const [text, ids, art] of [[people, sheet.portraits, questArt.portrait],
+    [`Carrying · ${carrying}`, sheet.objects, questArt.thing]]) {
+    if (!text) continue;
+    const row = element("p", "sheet-note");
+    for (const id of ids) {
+      const source = art(id);
+      if (!source) continue;
+      const img = element("img");
+      img.alt = "";
+      img.onerror = () => img.remove();
+      img.src = questArt.url(source);
+      row.append(img);
+    }
+    row.append(text);
+    bonds.append(row);
+  }
   profile.append(bonds, dreams);
   return profile;
 }
@@ -327,7 +344,6 @@ function tarotCollection(sheet, inspecting) {
 function currentQuests(sheet, questArt) {
   const quests = element("section", "sheet-section");
   quests.setAttribute("aria-label", "Current quests");
-  quests.append(suitHeading(element("h3", "", "Current quests"), "Intention"));
   if (sheet.progress) quests.append(element("p", "sheet-note", sheet.progress));
   if (!sheet.quests.length) quests.append(element("p", "sheet-note", "No active quests."));
   if (sheet.quests.length) {
@@ -338,7 +354,8 @@ function currentQuests(sheet, questArt) {
       picture.setAttribute("aria-hidden", "true");
       card.append(picture);
       if (quest.minor) card.append(minorTitle(quest.minor));
-      card.append(element("h4", "", quest.heading));
+      if (!quest.words || !["Request", "A request"].includes(quest.heading))
+        card.append(element("h4", "", quest.heading));
       if (quest.words) card.append(element("p", "", quest.words));
       if (quest.detail) card.append(element("p", "sheet-note", quest.detail));
       grid.append(card);
@@ -360,7 +377,7 @@ export function renderCharacterSheet(box, sheet, { questArt, landscape, persona,
   const postcard = previous?.querySelector("[data-postcard]")?.dataset.postcard;
   const story = element("div", "sheet-story");
   story.append(currentQuests(sheet, questArt), memories(postcard));
-  root.append(identity(sheet, landscape), profileSection(sheet, persona, dreams), story,
+  root.append(identity(sheet, landscape), profileSection(sheet, persona, dreams, questArt), story,
     tarotCollection(sheet, inspecting), minorCollection(sheet, reading));
   box.replaceChildren(root);
   box.scrollTop = scroll;

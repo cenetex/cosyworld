@@ -111,7 +111,7 @@ async function personalReturn(name) {
   assert.equal(await page.locator("dialog:modal").count(), 0);
   assert.equal(await memories.evaluate(el => el.previousElementSibling?.getAttribute("aria-label")), "Current quests");
   assert.equal(await memories.locator("h3").getAttribute("data-suit"), "lamp");
-  assert.equal(await page.getByRole("region", { name: "Current quests" }).locator("h3").getAttribute("data-suit"), "moth");
+  assert.equal(await page.getByRole("region", { name: "Current quests" }).locator("h3").count(), 0);
   assert.equal(await page.getByRole("region", { name: "Vale's dreams" }).locator("h3").getAttribute("data-suit"), "bell");
   assert.equal(await page.locator(".sheet-deck").count(), 0, "an empty tarot collection shows only the count");
   const chart = collection.locator(".minor-chart");

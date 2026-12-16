@@ -12,7 +12,8 @@ describe("character sheet", () => {
     s.actors.keeper.trust.vale = 3;
     s.actors.vale.trust.listener = 3;
     expect(characterSheet(s, { known }).relationships).toEqual(["Pip"]);
-    expect(characterSheet(s).relationships).toEqual([]);
+    expect(characterSheet(s, { known }).portraits).toEqual(["moth"]);
+    expect(characterSheet(s)).toMatchObject({ relationships: [], portraits: [], objects: [] });
     s.playerActorId = "mara";
     expect(characterSheet(s, { known }).relationships).toEqual([]);
   });
