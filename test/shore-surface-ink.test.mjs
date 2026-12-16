@@ -56,11 +56,9 @@ it("matches every stroke to the rendered skin through blinks, grip and skirt fol
     bindVertexArray: array => { vao = array; },
     bindBuffer: (_, target) => { buffer = target; },
     vertexAttribPointer: slot => { vao[slot] = buffer; },
-    bufferData: (_, data) => { buffer.bytes = Buffer.from(new Uint8Array(data.buffer, data.byteOffset, data.byteLength)); },
-    bufferSubData: (_, start, values, offset = 0, length = values.length) => {
-      const view = values.subarray(offset, offset + length);
-      buffer.bytes.set(new Uint8Array(view.buffer, view.byteOffset, view.byteLength), start);
-      buffer.writes = (buffer.writes ?? 0) + 1;
+    bufferData(_, data) {
+      buffer.writes = buffer.bytes ? buffer.writes + 1 : 0;
+      buffer.bytes = Buffer.from(new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
     },
   }, { get: (obj, key) => obj[key] ?? (() => {}) });
   const id = "greek-antigone";
@@ -82,7 +80,7 @@ it("matches every stroke to the rendered skin through blinks, grip and skirt fol
       expect(anchors.vao[slot].bytes.equals(expected), name + " slot " + slot).toBe(true);
     }
   }
-  expect(anchors.vao[0].writes).toBeGreaterThan(2);
+  expect(anchors.vao[0].writes).toBe(3);
   expect(anchors.vao[3].writes).toBe(2);
   rig.dispose();
   expect(live.size).toBe(0);

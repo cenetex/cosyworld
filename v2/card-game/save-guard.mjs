@@ -66,11 +66,11 @@ export function canAdoptSave(world, next, saved, oldValue) {
       JSON.parse(saved).revision === world.revision);
 }
 
-export function writeSave(storage, key, world, codec, expected, replace = false) {
+export function writeSave(storage, key, world, codec, expected, mode = "play") {
   const text = sealSave(world, codec);
   try {
     const current = expected === undefined ? storage.getItem(key) : expected;
-    if (current !== null && !replace && Number.isSafeInteger(world.revision)) {
+    if (current !== null && mode !== "reset" && mode !== "migrate" && Number.isSafeInteger(world.revision)) {
       const stored = JSON.parse(current);
       if (!sameRun(world, stored) || !Number.isSafeInteger(stored.revision) ||
           stored.revision > world.revision ||
@@ -78,7 +78,21 @@ export function writeSave(storage, key, world, codec, expected, replace = false)
         throw new SaveFault("conflict", "write");
     }
     if (storage.getItem(key) !== current) throw new SaveFault("conflict", "write");
-    storage.setItem(key, text);
+    if (mode === "reset" && current !== null) {
+      const backup = `${key}.bak`;
+      const previous = storage.getItem(backup);
+      storage.setItem(backup, current);
+      try {
+        if (storage.getItem(key) !== current) throw new SaveFault("conflict", "write");
+        storage.setItem(key, text);
+      } catch (error) {
+        if (storage.getItem(backup) === current) {
+          if (previous === null) storage.removeItem(backup);
+          else storage.setItem(backup, previous);
+        }
+        throw error;
+      }
+    } else storage.setItem(key, text);
   } catch (cause) {
     throw faultOf(cause, "storage", "write");
   }

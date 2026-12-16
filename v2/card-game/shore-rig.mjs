@@ -200,10 +200,10 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     return buffer;
   }
 
+  const dirty = new Map();
   function update({ gpu, full, mirror }, start, values) {
     full.set(values, start / full.BYTES_PER_ELEMENT);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
-    gl.bufferData(gl.ARRAY_BUFFER, full, gl.DYNAMIC_DRAW);
+    dirty.set(gpu, full);
     mirror?.(start, values);
   }
 
@@ -238,9 +238,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       slots[location].mirror = (start, values) => {
         const stride = size * Type.BYTES_PER_ELEMENT;
         const [lo, hi] = gather(start / stride, values);
-        if (lo >= hi) return;
-        gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
-        gl.bufferData(gl.ARRAY_BUFFER, packed, gl.DYNAMIC_DRAW);
+        if (lo < hi) dirty.set(gpu, packed);
       };
     }
     gl.bindVertexArray(null);
@@ -485,6 +483,11 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       }
       morph(weights, camera);
     }
+    for (const [gpu, data] of dirty) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+    }
+    dirty.clear();
     const held = socket();
     if (!rest && reach?.inRight && right[2] >= 0) held.set(position(palm()), 12);
     return held;

@@ -585,6 +585,15 @@ try {
     const prop = document.querySelector(".floor-item").getBoundingClientRect();
     return prop.width > 0 && prop.top > hero.y + hero.height * .88;
   });
+  await phone.waitForFunction(() => document.querySelectorAll("#cast [data-shore-model]").length === 4);
+  await selectCard(phone, "vale");
+  await selectCard(phone, "greek-guard");
+  await settleHand(phone);
+  await phone.waitForSelector('#stage[data-card-shot="pair"]');
+  const preview = await phone.locator("#shore-canvas").evaluate(measureCast);
+  for (const id of ["vale", "greek-antigone", "greek-ismene", "greek-guard"])
+    assert(preview.find(actor => actor.id === id)?.body > 100, id + " stays visible in the pair preview");
+  await clearSelection(phone);
   await phone.setViewportSize({width:844, height:390});
   await selectCard(phone, "greek-guard");
   await settleHand(phone);

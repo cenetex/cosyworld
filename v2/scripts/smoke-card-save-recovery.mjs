@@ -6,6 +6,7 @@ import { availableCards } from "../card-game/cards.mjs";
 import {
   readyActionButton,
   selectCard,
+  settleHand,
   smokeWidths,
 } from "./card-browser-helpers.mjs";
 
@@ -164,9 +165,7 @@ async function run(width, fault) {
   };
   const settle = async () => {
     await page.waitForFunction(() => document.body.inert === false);
-    await page.waitForFunction(
-      () => document.querySelector("#hand").dataset.cooling === "false",
-    );
+    await settleHand(page);
   };
   let waits = 0;
   const wait = async (arm) => {
@@ -271,7 +270,41 @@ async function run(width, fault) {
   }
 }
 
+async function checkStaleReset() {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const table = "save-recovery-two-tabs";
+  const key = `cosyworld.reflected-shore.v1.${table}`;
+  const slots = page => page.evaluate(key =>
+    [key, `${key}.bak`].map(slot => localStorage.getItem(slot)), key);
+  const reset = page => page.evaluate(() => document.querySelector("#confirm-reset").click());
+  try {
+    await context.route("**/card-game/text", route => route.fulfill({ status: 503, body: "" }));
+    const first = await context.newPage(), stale = await context.newPage();
+    for (const page of [first, stale]) {
+      await page.goto(`${origin}/?table=${table}`);
+      await page.waitForFunction(key =>
+        localStorage.getItem(key) && !!document.querySelector("#confirm-reset")?.onclick, key);
+    }
+    const [original] = await slots(first);
+    await reset(first);
+    const [current, backup] = await slots(first);
+    assert.notEqual(JSON.parse(current).run.seed, JSON.parse(original).run.seed);
+    assert.equal(backup, original);
+    await stale.waitForFunction(key => !!localStorage.getItem(`${key}.bak`), key);
+    const conflict = stale.waitForEvent("console", msg => msg.text().includes("save.conflict.write"));
+    await reset(stale);
+    await conflict;
+    const [after, archived] = await slots(stale);
+    assert.equal(after, current);
+    assert.equal(archived, original);
+    console.log("Stale tab reset kept the new game and its backup.");
+  } finally {
+    await context.close();
+  }
+}
+
 try {
+  await checkStaleReset();
   for (const width of smokeWidths([1440, 390]))
     for (const fault of faults) await run(width, fault);
   console.log("Save recovery smoke passed.");

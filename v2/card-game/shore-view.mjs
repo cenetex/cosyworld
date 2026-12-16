@@ -378,7 +378,6 @@ export function createShoreView({
       frame = requestAnimationFrame(draw);
   }
   let focus, framing, live = null;
-  const presence = new WeakMap();
   const move = cameraMove();
   function compose(base, now, w, h, floor) {
     const frame = state.frame ?? state.line;
@@ -545,10 +544,6 @@ export function createShoreView({
         }
       } else advance(state, walk, camera, level, t, rect, cast);
       if (focus) {
-        if (focus.fight) for (const {id, figure} of state.actors) {
-          const pose = placement.get(figure);
-          if (pose && !pose.offscreen && !focus.pair.includes(id)) pose.presence = 1 - focus.blend;
-        }
         const side = Math.sign(focus.points[1].x - focus.points[0].x);
         focus.pair.forEach((id, i) => {
           const pose = placement.get(state.actors.find(a => a.id === id)?.figure);
@@ -563,18 +558,11 @@ export function createShoreView({
         const subject = framing?.subject;
         const kind = framing?.frame.kind;
         const line = kind === "line";
-        const tight = kind === "face" || kind === "reaction" || kind === "hands";
         for (const {id, figure} of state.actors) {
           const pose = placement.get(figure);
           if (!pose || pose.walking || pose.offscreen) continue;
           const lead = id === subject;
           const partner = id === framing?.frame.partner;
-          const show = !subject || line || lead || partner || id === state.performance?.speaker ||
-            (!tight && id === state.traveler) ? 1 : 0;
-          const old = presence.get(figure) ?? 1;
-          const fade = state.movingLens ? Math.min(1, elapsed / 90) : 1;
-          pose.presence = old + (show - old) * fade;
-          presence.set(figure, pose.presence);
           if (lead) pose.keyLight = line ? .52 : .87;
           if (partner) pose.keyLight = .42;
           if (lead && !line && !framing.frame.partner && !state.meeting)
