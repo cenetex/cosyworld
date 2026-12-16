@@ -524,6 +524,7 @@ const files = [
   "world.mjs",
   "pond-lamp-loan.mjs",
   "pond-signal-view.mjs",
+  "world/card-exchange.mjs",
   "world/catalog.mjs",
   "world/create.mjs",
   "world/install.mjs",
