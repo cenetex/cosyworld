@@ -86,7 +86,7 @@ import { isDoomCard } from "./prophecy.mjs";
 import { OFFICES, heldCrown } from "./office-authority.mjs";
 import { claimsOffice, crownCarried, crownWant } from "./office.mjs";
 import { bringLeg } from "./escort.mjs";
-import { expects, learnedSharing, nearbyWantedItem, needed, priorRefusal, quotedPayment, willingToGive } from "./social.mjs";
+import { expects, learnedSharing, nearbyWantedItem, needed, priorRefusal, quotedPayment, shareDecision, willingToGive } from "./social.mjs";
 import { fightersOf, outranks, standoffFor } from "./standoffs.mjs";
 import { wildFoe as wildFoeOf } from "./wilderness.mjs";
 import {
@@ -243,7 +243,7 @@ function readPlan(s, actor, canExecute) {
       : stepToward(s, actor, leg.place).action;
     if (step && (step.kind !== "move" || !escortBlocksMove(s, actor, step.target))) return { action: step };
   }
-  const serving = firstLoafIntent(s, actor);
+  const serving = firstLoafIntent(s, actor, shareDecision);
   if (serving) {
     const step = plannedActions(s, actor).find(serving);
     if (step && (!canExecute || canExecute(step))) return { action: step };

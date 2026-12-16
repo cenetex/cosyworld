@@ -24,7 +24,7 @@ import { takes } from "./arcana.mjs";
 import { nameOf, things } from "./catalog.mjs";
 import { keepsServing, declinesServing, learnsOffering, walkTogether, wantsSupper } from "./first-loaf.mjs";
 import { nextStop } from "./shared-walk.mjs";
-import { ACCOMPANY_TRUST, gainTrust, hostileByNature } from "./company.mjs";
+import { ACCOMPANY_TRUST, gainTrust, hostileByNature, trustedExample } from "./company.mjs";
 import { hostile } from "./factions.mjs";
 import { canSacrifice } from "./for-good.mjs";
 import { homeOf } from "./home.mjs";
@@ -273,8 +273,8 @@ export function reflectOnGifts(s) {
 export function learnedSharing(s, actor, meal, actions, canExecute) {
   if (meal.kind !== "eat" || meal.target || heldByHuman(s, actor)) return;
   const model = Object.values(s.placeMemory || {}).some(records => records.some(e =>
-    e.verb === "eat" && e.example && e.turn < s.turn && e.witnesses.includes(actor) &&
-    e.example[0] !== actor && s.actors[actor].trust?.[e.example[0]] > 0 && !atOdds(s, actor, e.example[0])));
+    e.verb === "eat" && e.example && e.turn < s.turn &&
+    trustedExample(s, actor, e.example[0], e.witnesses) && !atOdds(s, actor, e.example[0])));
   if (!model) return;
   return actions.find(a => a.kind === "eat" && a.item === meal.item && a.target &&
     !heldByHuman(s, a.target) && shareDecision(s, actor, a.target, a.item) &&
