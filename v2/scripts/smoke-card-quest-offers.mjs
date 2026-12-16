@@ -239,7 +239,8 @@ try {
         await page.locator(".action-beat-heading:not([hidden])").waitFor();
         assert.equal(await offer.getAttribute("aria-pressed"), "true");
         assert.equal(await page.locator(".action-beat-text").textContent(), "Trade Lamp for Black cloth");
-        assert.equal(await t.oneButton(), 0, "a resident's card has no Accept");
+        await readyActionButton(page, "trade").waitFor();
+        assert.equal(await t.oneButton(), 1, "Pip offers Trade without an Accept button");
         assert.equal((await t.state()).actors.vale.want, null);
       };
       await selectCard(page, "moth");
