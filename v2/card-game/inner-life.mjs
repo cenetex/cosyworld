@@ -89,7 +89,7 @@ function lifeSection(chain, label) {
 export function personaSection(chain) {
   if (!chain.description && !chain.persona) return null;
   const { section, add } = lifeSection(chain, "persona");
-  suitHeading(add("h3", "Persona"), "Expression");
+  suitHeading(add("h3", "Persona"), "Intention");
   if (chain.description) add("p", chain.description);
   if (chain.persona && chain.persona !== chain.description)
     add("p", chain.persona, "inner-life-persona");

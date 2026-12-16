@@ -138,7 +138,7 @@ dialog[data-table-page="book"] p:not(.kicker) { font: 18px/1.55 Georgia, serif; 
 }
 .inner-life-persona { color: var(--gold); font-style: italic; }
 .sheet-profile .sheet-note { font-size: 14px; }
-.sheet-profile .sheet-section h3 { font-size: 18px; }
+.sheet-profile .sheet-section p:not(:last-child) { color: var(--ink); }
 .sheet-reading:not(:empty) {
   display: flex;
   align-items: center;
@@ -305,8 +305,6 @@ button.sheet-tarot:hover img { border-color: var(--gold); }
   .sheet-facts dt { letter-spacing: .04em; }
   .sheet-facts dd { font-size: clamp(14px, 4vw, 15px); }
   :is(.sheet-profile, .sheet-story) > * + * { margin-top: 12px; padding-top: 12px; }
-  .sheet-profile .sheet-section h3 { display: inline; margin-right: 8px; }
-  .sheet-profile .sheet-section p { display: inline; }
   .character-sheet > .sheet-section { padding-top: 16px; }
 }
 @media (max-width: 420px) {

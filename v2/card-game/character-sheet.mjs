@@ -244,16 +244,14 @@ function identity(sheet, landscape) {
 function profileSection(sheet, persona, dreams) {
   const profile = element("div", "sheet-profile");
   if (persona) profile.append(persona);
-  const groups = [["Carrying", sheet.items.join(" · ") || "Empty hands."]];
-  if (sheet.relationships.length) groups.push(["Relationships", sheet.relationships.join(" · ")]);
-  for (const [label, text] of groups) {
-    const section = element("section", "sheet-section");
-    const heading = element("h3", "", label);
-    if (label === "Relationships") suitHeading(heading, label);
-    section.append(heading, element("p", "sheet-note", text));
-    profile.append(section);
-  }
-  profile.append(dreams);
+  const bonds = element("section", "sheet-section");
+  bonds.setAttribute("aria-label", "Relationships");
+  bonds.append(suitHeading(element("h3", "", "Relationships"), "Relationships"));
+  const people = sheet.relationships.join(" · ");
+  const carrying = sheet.items.join(" · ") || "Empty hands.";
+  for (const text of [people, `Carrying · ${carrying}`])
+    if (text) bonds.append(element("p", "sheet-note", text));
+  profile.append(bonds, dreams);
   return profile;
 }
 

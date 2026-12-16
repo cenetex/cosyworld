@@ -74,6 +74,9 @@ async function personalReturn(name) {
   await page.locator("#history-button").click();
   assert.equal(await page.getByRole("region", { name: "Journal" }).count(), 0);
   const memories = page.getByRole("region", { name: "Vale's memories" });
+  const bonds = page.getByRole("region", { name: "Relationships" });
+  assert.equal(await bonds.locator("h3").getAttribute("data-suit"), "scarf");
+  assert.match(await bonds.locator("p").last().innerText(), /^Carrying · /u);
   const card = memories.locator("article");
   await card.waitFor();
   assert.equal(await card.count(), 1);
