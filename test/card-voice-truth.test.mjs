@@ -331,7 +331,7 @@ describe.each(["local", "shared"])("voice truth in %s play", (mode) => {
       teller: CAST.player,
       eventSeq: told.entry.seq,
     });
-    expect(told.spoken).toBeUndefined();
+    expect(told.unheard).toBeUndefined();
   });
   it("marks a story heard secondhand as told by its teller, never witnessed", () => {
     const fact = eventFact(snaps.exchange);
