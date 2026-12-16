@@ -475,12 +475,13 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
   const defeated =
     cast.defeat &&
     `${nameOf(currentActor(world))} was beaten by ${nameOf(cast.defeat)} and came to at ${nameOf(location)}.`;
+  const actionEntry = playedEntry(world);
   const disclosures = knowledgeDisclosures(
     world,
     speakers,
     ids,
     location,
-    playedEntry(world)?.seq,
+    actionEntry?.seq,
   );
   const told = (id) =>
     disclosures.filter((d) => d.speaker === id).map((d) => d.factId);
@@ -836,16 +837,18 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
   const residents = cast.residents.filter((id) =>
     !visible.speakers.includes(id) && visible.entities.some((e) => e.id === id));
   if (residents.length) visible.residents = residents;
-  const cardExchange = cardExchangeOf(world);
+  const talk = actionEntry?.verb === "talk" ? actionEntry :
+    eventEntries.find(e => e.verb === "talk" && e.targetId === currentActor(world));
+  const cardExchange = cardExchangeOf(talk);
   return cardExchange.length ? { ...visible, cardExchange } : visible;
 }
 
 const EXCHANGE_FIELDS = ["from", "to", "kind", "id", "owner", "targetKind", "at", "holder"];
-function cardExchangeOf(world) {
-  const talk = world.log.findLast((e) => e.turn === world.turn && e.kind === "action" && e.verb === "talk");
+function cardExchangeOf(talk) {
   const sent = {};
   return (talk?.exchanged || [])
     .flatMap(({ from, to, cards }) => (cards || []).map((card) => ({ ...card, from, to })))
+    .filter(card => card.fresh !== false && card.kind !== "boundary")
     .map((card) => Object.fromEntries(EXCHANGE_FIELDS
       .filter((key) => typeof card[key] === "string" && card[key]).map((key) => [key, card[key]])))
     .filter((card) => card.from && card.to && card.kind && card.id &&

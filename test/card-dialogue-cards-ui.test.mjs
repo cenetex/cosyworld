@@ -77,7 +77,7 @@ it("shows given and rumoured cards with direction and no prose", () => {
   for (const token of host.children) expect(text(token)).not.toMatch(/[a-z]\s[a-z]|[.!?]/i);
 });
 
-it("caps the tray at three cards and keeps identical renders", () => {
+it("keeps up to three cards per direction on a single reply", () => {
   const host = element("span");
   const cards = ["vale", "moth", "lamp", "hush", "well"].map((id) => ({ kind: "person", id }));
   renderBeatCards(host, cards, options);
@@ -85,6 +85,8 @@ it("caps the tray at three cards and keeps identical renders", () => {
   const first = host.children[0];
   renderBeatCards(host, cards.map((card) => ({ ...card })), options);
   expect(host.children[0]).toBe(first);
+  renderBeatCards(host, [...cards, ...cards.map(c => ({ ...c, dir: "give" }))], options);
+  expect(host.children.map(c => c.dataset.dir)).toEqual(["receive", "receive", "receive", "give", "give", "give"]);
   renderBeatCards(host, [{ kind: "boundary", id: "well" }], options);
   expect(host.children).toHaveLength(1);
   expect(text(host.children[0])).toBe(" Well ⚑");

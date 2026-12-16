@@ -34,7 +34,10 @@ function cardView(card, { world, displayName, cardArt, cardIsCovered, speaker })
 
 export function renderBeatCards(host, cards, options = {}) {
   if (!host) return;
-  const list = Array.isArray(cards) ? cards.slice(0, 3) : [];
+  let given = 0, received = 0;
+  const list = Array.isArray(cards)
+    ? cards.filter(card => card.dir === "give" ? ++given <= 3 : ++received <= 3)
+    : [];
   if (!list.length) {
     delete host.dataset.key;
     host.replaceChildren();

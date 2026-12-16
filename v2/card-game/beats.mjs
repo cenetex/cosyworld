@@ -92,8 +92,6 @@ function talkRevealedText(world, entry) {
 }
 
 const exchangedCards = (entry) => entry.exchanged?.some((dir) => dir.cards?.length);
-const dirCards = (dir, viewer) =>
-  (dir.cards || []).map((card) => ({ ...card, dir: dir.from === viewer ? "give" : "receive" }));
 const plainSilent = (beat) => beat.silent && !beat.dream && !beat.actions.length;
 
 function coalesceSilence(beats) {
@@ -101,7 +99,7 @@ function coalesceSilence(beats) {
   return beats.reduce((out, beat) => {
     if (plainSilent(beat) && dreamt.has(`${beat.turn}|${beat.speakerId}`)) return out;
     const before = out.at(-1);
-    if (before && plainSilent(before) && plainSilent(beat)) {
+    if (before && before.turn === beat.turn && plainSilent(before) && plainSilent(beat)) {
       const cards = [...(before.cards || []), ...(beat.cards || [])];
       out[out.length - 1] = cards.length ? { ...beat, cards } : beat;
     } else out.push(beat);
@@ -401,13 +399,19 @@ export function groupBeats(
   const beats = [];
   const firstBeat = new Map();
   const spokenTurns = new Set();
+  const upcoming = new Set();
   const voyages = voyageTurns(entries);
   const arrival = entries.find(
     (entry) => arrivalOf(entry, viewer) && entry.locationId === here,
   );
   for (const entry of entries) {
-    if (!isSpeech(entry, { here, shared, viewer }) || hiddenSpeech(entry)) continue;
+    if (!isSpeech(entry, { here, shared, viewer })) continue;
     const speakerId = speakerOf(entry);
+    const owner = `${entry.turn}|${speakerId}`;
+    if (hiddenSpeech(entry)) {
+      upcoming.add(owner);
+      continue;
+    }
     const beat = {
       key: `s:${entry.seq}`,
       turn: entry.turn,
@@ -417,7 +421,6 @@ export function groupBeats(
       actions: [],
       anchor: entry.seq,
     };
-    const owner = `${entry.turn}|${speakerId}`;
     spokenTurns.add(owner);
     if (!firstBeat.has(owner)) firstBeat.set(owner, beat);
     beats.push(beat);
@@ -446,13 +449,20 @@ export function groupBeats(
       } else sleeping.delete(entry.actorId);
     }
     const seen = !held.has(entry.seq) && !hiddenAction(entry) && witnessedHere(entry, { viewer, here });
-    const exchanged = seen && entry.verb === "talk" && exchangedCards(entry);
-    const unplaced = exchanged ? entry.exchanged.filter((dir) => {
-      const beat = [dir.from, dir.from === entry.actorId ? entry.targetId : entry.actorId]
-        .map((id) => firstBeat.get(`${entry.turn}|${id}`)).find((b) => b?.line);
-      if (beat) (beat.cards ??= []).push(...dirCards(dir, viewer));
-      return !beat;
-    }) : [];
+    const unplaced = [];
+    if (seen && entry.verb === "talk") {
+      for (const { from, to, cards } of entry.exchanged ?? []) {
+        if (viewer !== from && viewer !== to) continue;
+        const speaker = `${entry.turn}|${from}`;
+        if (upcoming.has(speaker) && !spokenTurns.has(speaker)) continue;
+        const beat = [speaker, `${entry.turn}|${to}`].map(key => firstBeat.get(key)).find(b => b?.line);
+        for (const card of cards ?? []) {
+          if (card.fresh === false || card.kind === "boundary") continue;
+          const tray = beat ? (beat.cards ??= []) : unplaced;
+          tray.push({ ...card, dir: from === viewer ? "give" : "receive" });
+        }
+      }
+    }
     if (
       !seen ||
       (entry.verb === "talk" && !unplaced.length &&
@@ -488,7 +498,7 @@ export function groupBeats(
       beats.findLast((beat) => beat.anchor < entry.seq);
     if (current && !current.actions.some((action) => action.kind === "wake")) {
       current.actions.push({ ...caption, inscribed: true });
-      if (unplaced.length) (current.cards ??= []).push(...unplaced.flatMap((dir) => dirCards(dir, viewer)));
+      if (unplaced.length) (current.cards ??= []).push(...unplaced);
       continue;
     }
     let beat = firstBeat.get(owner);
@@ -508,7 +518,7 @@ export function groupBeats(
       beats.splice(at < 0 ? beats.length : at, 0, beat);
     }
     beat.actions.push(caption);
-    if (unplaced.length) (beat.cards ??= []).push(...unplaced.flatMap((dir) => dirCards(dir, viewer)));
+    if (unplaced.length) (beat.cards ??= []).push(...unplaced);
   }
   for (const beat of beats) beat.actions.sort((a, b) => a.seq - b.seq);
   return coalesceSilence(beats.sort((a, b) => a.anchor - b.anchor));

@@ -14,11 +14,29 @@ describe("card exchange context", () => {
       { from: "vale", to: "keeper", cards: ["lamp", "oil", "pond", "bell"].map((id) => card(id)) },
       { from: "keeper", to: "vale", cards: [card("pond", { kind: "want", owner: "keeper", targetKind: "location" })] },
     ];
+    entry.exchanged[1].cards.push(card("lamp", { fresh: false }), card("bell", { kind: "boundary", fresh: false }));
+    world.log.push({ ...entry, seq: ++world.eventSeq, actorId: "moth", targetId: "keeper", exchanged: [] });
     const { cardExchange } = narrativeContext(world);
     expect(cardExchange.filter((c) => c.from === "vale").map((c) => c.id)).toEqual(["lamp", "oil", "pond"]);
     expect(cardExchange.at(-1)).toEqual({ from: "keeper", to: "vale", kind: "want", id: "pond", owner: "keeper", targetKind: "location" });
     delete entry.exchanged;
     expect(narrativeContext(world).cardExchange).toBeUndefined();
+  });
+
+  it("keeps pending replies off the earlier speaker and withholds private cards from bystanders", () => {
+    const talk = { seq: 1, turn: 1, kind: "action", verb: "talk", actorId: "vale", targetId: "moth", locationId: "pond",
+      exchanged: [
+        { from: "vale", to: "moth", cards: [card("bell")] },
+        { from: "moth", to: "vale", cards: [card("lamp"), card("well", { fresh: false }), card("oil", { kind: "boundary", fresh: false })] },
+      ] };
+    const line = (id, seq) => ({ seq, turn: 1, kind: "dialogue", generated: true, actorId: id, entityId: id, text: "Hello.", locationId: "pond" });
+    const log = [talk, line("vale", 2), line("moth", 3)];
+    const shown = (viewer, through) => groupBeats(log, { viewer, here: "pond", hiddenSpeech: e => e.seq > through })
+      .flatMap(b => b.cards ?? []).map(c => [c.id, c.dir]);
+    expect(shown("vale", 2)).toEqual([["bell", "give"]]);
+    expect(shown("vale", 3)).toEqual([["bell", "give"], ["lamp", "receive"]]);
+    expect(shown("moth", 3)).toEqual([["bell", "receive"], ["lamp", "give"]]);
+    expect(shown("keeper", 3)).toEqual([]);
   });
 
   it("puts exchanged cards on the speaker's beat instead of want prose", () => {
