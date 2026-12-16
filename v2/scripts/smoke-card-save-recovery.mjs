@@ -6,6 +6,7 @@ import { availableCards } from "../card-game/cards.mjs";
 import {
   readyActionButton,
   selectCard,
+  settleHand,
   smokeWidths,
 } from "./card-browser-helpers.mjs";
 
@@ -164,9 +165,7 @@ async function run(width, fault) {
   };
   const settle = async () => {
     await page.waitForFunction(() => document.body.inert === false);
-    await page.waitForFunction(
-      () => document.querySelector("#hand").dataset.cooling === "false",
-    );
+    await settleHand(page);
   };
   let waits = 0;
   const wait = async (arm) => {
