@@ -6,13 +6,17 @@ import { createPipWorld } from "../v2/card-game/pip-landing.mjs";
 describe("character sheet", () => {
   it("keeps the Scarf tied to earned trust in known people from the active player's perspective", () => {
     const s = createWorld();
-    const known = id => ["moth", "keeper"].includes(id);
+    s.items.lamp.holder = s.items.oil.holder = "vale";
+    const known = id => ["moth", "keeper", "lamp", "oil"].includes(id);
     s.actors.vale.trust.moth = 2;
     s.actors.vale.trust.keeper = 1;
     s.actors.keeper.trust.vale = 3;
     s.actors.vale.trust.listener = 3;
-    expect(characterSheet(s, { known }).relationships).toEqual(["Pip"]);
-    expect(characterSheet(s, { known }).portraits).toEqual(["moth"]);
+    const sheet = characterSheet(s, { known });
+    expect(sheet.relationships).toEqual(["Pip"]);
+    expect(sheet.portraits).toEqual(["moth"]);
+    expect(sheet.objects.sort()).toEqual(["lamp", "oil"]);
+    expect(sheet.items).toHaveLength(2);
     expect(characterSheet(s)).toMatchObject({ relationships: [], portraits: [], objects: [] });
     s.playerActorId = "mara";
     expect(characterSheet(s, { known }).relationships).toEqual([]);

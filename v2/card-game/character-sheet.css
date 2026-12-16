@@ -138,11 +138,12 @@ dialog[data-table-page="book"] p:not(.kicker) { font: 18px/1.55 Georgia, serif; 
 }
 .inner-life-persona { color: var(--gold); font-style: italic; }
 .sheet-profile .sheet-note { font-size: 14px; }
-.sheet-profile .sheet-section p { display: flex; align-items: center; gap: 5px; }
+.sheet-profile .sheet-section p { display: flex; align-items: center; gap: 5px; margin-top: 3px; }
+.sheet-profile .sheet-section + .sheet-section { margin-top: 10px; }
 .sheet-profile .sheet-section img { width: 32px; height: 40px; object-fit: contain; }
 .sheet-profile .sheet-section img + img { margin-left: -10px; }
-.sheet-profile .sheet-section p:last-child img { height: 32px; }
-.sheet-profile .sheet-section p:not(:last-child) { color: var(--ink); }
+.sheet-profile [data-suit="lamp"] + p img { height: 32px; }
+.sheet-profile .sheet-section p:has(img) { color: var(--ink); }
 .sheet-reading:not(:empty) {
   display: flex;
   align-items: center;

@@ -205,8 +205,13 @@ try {
       assert.equal(await persona.locator("h3").getAttribute("data-suit"), "moth");
       const bonds = dialog.getByRole("region", { name: "Relationships" });
       assert.equal(await bonds.locator("h3").getAttribute("data-suit"), "scarf");
-      assert.match(await bonds.locator("p").last().innerText(), /^Carrying · /u);
-      assert(headings.indexOf("Relationships") < headings.indexOf("Dreams"));
+      const items = dialog.getByRole("region", { name: "Items", exact: true });
+      assert.equal(await items.locator("h3").getAttribute("data-suit"), "lamp");
+      assert.equal(await items.locator("p").innerText(), "Lamp");
+      assert.equal(await items.locator("img").evaluate(img => img.decode().then(() => img.naturalWidth > 0)), true);
+      assert.doesNotMatch(await bonds.innerText(), /Lamp|Carrying/u);
+      assert.deepEqual(await dialog.locator(".sheet-profile h3").allTextContents(),
+        ["Persona", "Relationships", "Items", "Dreams"]);
       assert(headings.indexOf("Dreams") < headings.indexOf("Memories"));
       assert.deepEqual(headings.slice(-3), ["Memories", "Tarot collection", "The Minor Arcana"]);
       assert.equal(await page.locator("dialog:modal").count(), 0);
