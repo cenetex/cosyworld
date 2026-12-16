@@ -132,8 +132,8 @@ void main(){
     float s=.1/max(.00001,1.-depth);
     delta=(z-s)*.36;
     slope=min(.001,fwidth(z)*.36);
-    if(delta < -0.06) discard;
   }
+  if(delta < -0.06) discard;
   float bias=eye>.5 ? .00012+min(.00025,slope*.35) : .00020+slope;
   float span=eye>.5 ? .00034+min(.00025,slope*.35) : .00059+slope;
   float cover=1.-smoothstep(bias,span,delta);
@@ -147,6 +147,24 @@ void main(){
   if(study||pencil)color=mix(vec3(.16,.095,.21),vec3(.54,.33,.26),dot(pigment.rgb,vec3(.24,.62,.14)));
   pixel=vec4(color*alpha,alpha);
 }`;
+
+const scatterVertex = `#version 300 es
+precision highp float;
+layout(location=0) in vec4 pose;
+uniform float rows;
+flat out vec4 value;
+void main(){
+  value=pose;
+  vec2 texel=vec2(float(gl_VertexID&255)+.5,float(gl_VertexID>>8)+.5);
+  gl_Position=vec4(texel/vec2(256.,rows)*2.-1.,0.,1.);
+  gl_PointSize=1.;
+}`;
+
+const scatterFragment = `#version 300 es
+precision highp float;
+flat in vec4 value;
+out vec4 pose;
+void main(){pose=value;}`;
 
 export function ribbons(paths) {
   const vertices = [],
@@ -236,6 +254,10 @@ export function pen(gl) {
     pencil = loc("pencil"),
     glow = loc("glow"),
     blink = loc("blink");
+  const floatRT = Boolean(gl.getExtension("EXT_color_buffer_float"));
+  const scatter = floatRT ? link(gl, scatterVertex, scatterFragment) : null;
+  const scatterRows = scatter && gl.getUniformLocation(scatter, "rows");
+  gl.useProgram(pipeline);
   const feedback = gl.createBuffer(),
     texture = gl.createTexture();
   gl.activeTexture(gl.TEXTURE7);
@@ -243,6 +265,15 @@ export function pen(gl) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   gl.activeTexture(gl.TEXTURE0);
+  const scatterVao = scatter && gl.createVertexArray();
+  if (scatter) {
+    gl.bindVertexArray(scatterVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, feedback);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0);
+    gl.bindVertexArray(null);
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+  }
   let rows = 0;
   return (parts) => {
     let total = 0;
@@ -297,6 +328,57 @@ export function pen(gl) {
       );
       gl.activeTexture(gl.TEXTURE0);
     }
+    let captureFbo = scatter && gl.createFramebuffer();
+    if (captureFbo) {
+      const previous = gl.getParameter(gl.FRAMEBUFFER_BINDING);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, captureFbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+      const complete = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, previous);
+      if (!complete) {
+        gl.deleteFramebuffer(captureFbo);
+        captureFbo = null;
+      }
+    }
+    const flags = [gl.SCISSOR_TEST, gl.DEPTH_TEST, gl.BLEND, gl.CULL_FACE];
+    function render() {
+      const program = gl.getParameter(gl.CURRENT_PROGRAM);
+      const previous = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING);
+      const view = gl.getParameter(gl.VIEWPORT), mask = gl.getParameter(gl.COLOR_WRITEMASK);
+      const enabled = flags.map((flag) => gl.isEnabled(flag));
+      try {
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, captureFbo);
+        gl.viewport(0, 0, 256, rows);
+        for (const flag of flags) gl.disable(flag);
+        gl.colorMask(true, true, true, true);
+        gl.useProgram(scatter);
+        gl.uniform1f(scatterRows, rows);
+        gl.bindVertexArray(scatterVao);
+        gl.drawArrays(gl.POINTS, 0, total);
+      } finally {
+        gl.bindVertexArray(null);
+        gl.useProgram(program);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, previous);
+        gl.viewport(...view);
+        gl.colorMask(...mask);
+        flags.forEach((flag, i) => (enabled[i] ? gl.enable(flag) : gl.disable(flag)));
+      }
+    }
+    function upload() {
+      const alignment = gl.getParameter(gl.UNPACK_ALIGNMENT);
+      gl.activeTexture(gl.TEXTURE7);
+      try {
+        gl.bindSampler(7, null);
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, feedback);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, used, gl.RGBA, gl.FLOAT, 0);
+      } finally {
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, alignment);
+        gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null);
+        gl.activeTexture(gl.TEXTURE0);
+      }
+    }
     return {
       count: paths.length,
       capture(uniform) {
@@ -319,16 +401,7 @@ export function pen(gl) {
           gl.bindVertexArray(null);
           gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null);
         }
-        gl.activeTexture(gl.TEXTURE7);
-        try {
-          gl.bindSampler(7, null);
-          gl.bindTexture(gl.TEXTURE_2D, texture);
-          gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, feedback);
-          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, used, gl.RGBA, gl.FLOAT, 0);
-        } finally {
-          gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null);
-          gl.activeTexture(gl.TEXTURE0);
-        }
+        captureFbo ? render() : upload();
       },
       draw(s, scale, h) {
         if (!used || !(scale > 0) || !(h > 0)) return;
@@ -366,6 +439,8 @@ export function pen(gl) {
         gl.deleteBuffer(vertices);
         gl.deleteBuffer(indices);
         gl.deleteVertexArray(vao);
+        if (captureFbo) gl.deleteFramebuffer(captureFbo);
+        captureFbo = null;
       },
     };
   };

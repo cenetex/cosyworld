@@ -238,6 +238,9 @@ function bindFrame(gl, frame) {
   const activeUnit = gl.getParameter(gl.ACTIVE_TEXTURE), clearColor = gl.getParameter(gl.COLOR_CLEAR_VALUE);
   const blend = [gl.BLEND_SRC_RGB, gl.BLEND_DST_RGB, gl.BLEND_SRC_ALPHA, gl.BLEND_DST_ALPHA].map(p => gl.getParameter(p));
   const flags = [gl.SCISSOR_TEST, gl.DEPTH_TEST, gl.BLEND, gl.CULL_FACE, gl.STENCIL_TEST].map(flag => [flag, gl.isEnabled(flag)]);
+  const vao = gl.getParameter(gl.VERTEX_ARRAY_BINDING), unpack = gl.getParameter(gl.UNPACK_ALIGNMENT);
+  gl.bindVertexArray(null);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
   if (frame) {
     for (const flag of [gl.SCISSOR_TEST, gl.CULL_FACE, gl.BLEND, gl.STENCIL_TEST]) gl.disable(flag);
     gl.depthMask(true);
@@ -263,7 +266,8 @@ function bindFrame(gl, frame) {
     if (blend.every(v => v !== null && v !== undefined)) gl.blendFuncSeparate(...blend);
     if (activeUnit !== null) gl.activeTexture(activeUnit);
     for (const [flag, on] of flags) on ? gl.enable(flag) : gl.disable(flag);
-    gl.bindVertexArray(null);
+    gl.bindVertexArray(vao && gl.isVertexArray(vao) ? vao : null);
+    if (unpack !== null) gl.pixelStorei(gl.UNPACK_ALIGNMENT, unpack);
     gl.useProgram(null);
   };
 }
