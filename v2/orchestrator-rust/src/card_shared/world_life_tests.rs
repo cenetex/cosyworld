@@ -161,6 +161,7 @@ fn rules_100_world_life_commits_and_replays_in_the_c_host() {
     held["from"] = json!("quest:from:greek-creon");
     game["actors"]["vale"]["want"] = held;
     game["actors"]["greek-baker"]["trust"][GUARD] = json!(0);
+    game["actors"]["moth"]["want"] = Value::Null;
     game["crossings"]["pond-greek-harbor"]["discovered"] = json!(true);
     let (path, c, id) = fixture("world-life", &world);
     let commit = |w: &mut World, command: Value| {

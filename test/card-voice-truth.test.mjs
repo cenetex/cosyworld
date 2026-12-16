@@ -325,23 +325,17 @@ describe.each(["local", "shared"])("voice truth in %s play", (mode) => {
     expect(recalls(snaps.back, CAST.far, fact.text)).toEqual([]);
     expect(recalls(snaps.back, CAST.far, fact.text).filter(provenance)).toEqual([]);
     const told = snaps.told;
-    expect(told.context.disclosures).toEqual([
-      {
-        factId: fact.id,
-        speaker: CAST.player,
-        listener: CAST.far,
-        eventSeq: told.entry.seq,
-        text: fact.text,
-        deferred: true,
-      },
-    ]);
-    expect(told.world.knowledge.known[CAST.far]?.[fact.id]).toBeUndefined();
-    expect(told.unheard.knowledge).toEqual(told.world.knowledge);
-    expect(told.spoken.knowledge.known[CAST.far][fact.id].kind).toBe("heard");
+    expect(told.context.disclosures ?? []).toEqual([]);
+    expect(told.world.knowledge.known[CAST.far][fact.id]).toMatchObject({
+      kind: "heard",
+      teller: CAST.player,
+      eventSeq: told.entry.seq,
+    });
+    expect(told.spoken).toBeUndefined();
   });
   it("marks a story heard secondhand as told by its teller, never witnessed", () => {
     const fact = eventFact(snaps.exchange);
-    const heard = snaps.told.spoken.knowledge.known[CAST.far][fact.id];
+    const heard = snaps.told.world.knowledge.known[CAST.far][fact.id];
     expect(heard).toMatchObject({
       kind: "heard",
       teller: CAST.player,
