@@ -791,7 +791,7 @@ export const resting = (s, actor) => {
   );
 };
 
-export function settleWants(s, actors, api, action = null, stale = []) {
+export function settleWants(s, actors, api, action = null, stale = [], hands = null) {
   advanceWalks(s, actors);
   const talk =
     action?.kind === "talk"
@@ -828,6 +828,25 @@ export function settleWants(s, actors, api, action = null, stale = []) {
         helped(s, id, award, action, met, held, beforeXp);
         if (a.content && !a.doom) setWant(a, stagedNext(s, id, held));
       }
+  }
+  const actor = action?.actor, player = s.actors[actor];
+  const assist = hands && api.resolver === actor && actor === currentActor(s) && player.levelQuest?.assist;
+  if (assist && (assist.kind === "item" || assist.kind === "place")) {
+    const { want, source } = assist;
+    const { verb, to, items } = want.step;
+    const moved = verb === "bring" && ["move", "accompany"].includes(action.kind) &&
+      hands[source] === actor && s.items[source].holder === actor;
+    const given = verb === "give" && action.item === source && hands[source] === actor && s.items[source].holder === to;
+    const laid = verb === "lay" && action.kind === "drop" && items.includes(action.item) &&
+      player.place === source && s.items[action.item].holder === source;
+    if ((moved || given || laid) && questMet(s, actor, want, talk, action)) {
+      met.push({ actorId: actor, want });
+      if (!laid || s.placeCard?.[source] !== action.item) {
+        closeQuest(player, want, s.turn);
+        api.log(actor, want, source);
+        earnSeal(s, actor, want);
+      }
+    }
   }
   return met;
 }

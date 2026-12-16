@@ -9,7 +9,7 @@
 // rules, saves, the journal or sync. The timing is the theatre vocabulary's
 // three tiers (turn gap 200–350 ms, pause 700–1000 ms, silence 1500–2200 ms)
 // with its fades, held black and entrance.
-import { dreamAt } from "./rules.mjs";
+import { arcanaCards, dreamAt, restAccomplishment } from "./rules.mjs";
 import { isNight } from "./daylight.mjs";
 import { ENTRY_MS } from "./card-entry.mjs";
 
@@ -75,6 +75,12 @@ export function sleepWake(world, viewer, fromTurn = null) {
 // The dream this long rest brought, once its words are saved, or null.
 export const dreamText = (world, id, turn) => dreamAt(world, id, turn)?.text ?? null;
 
+export function dreamFallback(world, wake) {
+  if (!wake?.dream || wake.reading || wake.glimpse?.locked ||
+      !restAccomplishment(world, wake.id, wake.turn)) return null;
+  return arcanaCards[wake.glimpse?.id]?.dream ?? null;
+}
+
 // The beats a wake plays, in order.
 export function sleepPlan(wake) {
   if (!wake) return [];
@@ -119,9 +125,10 @@ export const DARK_BEATS = new Set([
 // `finishReveal()` asks the dialogue to finish writing the dream.
 //
 // A tap finishes the current beat. On "Dreaming…" the first tap
-// asks and the second cancels; the dream then reads "…", as failed words do.
+// asks and the second cancels; the dream then reads "…".
 export function createSleepSequence({
   plan,
+  fallback = null,
   reduced = false,
   schedule = (fn, ms) => setTimeout(fn, ms),
   cancel = (timer) => clearTimeout(timer),
@@ -179,7 +186,9 @@ export function createSleepSequence({
     if (dream.status !== "pending") return;
     cancel(waitTimer);
     waitTimer = null;
-    dream = { status, text: status === "ready" ? text : null };
+    dream = status === "failed" && fallback
+      ? { status: "ready", text: fallback }
+      : { status, text: status === "ready" ? text : null };
     if (beat() === "dreaming") advance();
     else changed(state());
   }

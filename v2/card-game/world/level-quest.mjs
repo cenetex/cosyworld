@@ -3,14 +3,13 @@ import { LEVEL_CAP, maddened } from "../level-tiers.mjs";
 import { minorCard } from "../minor-arcana.mjs";
 import { entityActive } from "../pack-registry.mjs";
 import { homeOf, restsAt } from "./home.mjs";
-import { CONNECT_TARGET, closeQuest, earnSeal, lostOf, newWant, questMet, questTerms, validQuest, sameQuest } from "../want.mjs";
+import { CONNECT_TARGET, earnSeal, lostOf, newWant, questMet, questTerms, validQuest, sameQuest } from "../want.mjs";
 import { questFor } from "../talk-quest.mjs";
 import { playedEvent } from "./arc-memory.mjs";
 import { arcanaLevel, questThreshold, recordQuestCompletion } from "./arcana-record.mjs";
 import { sourceOffers } from "./assist-offers.mjs";
 import { itemDesireOf, pinAssistDesire, placeDesireOf } from "./ecosystem.mjs";
 import { places, sanctuaries, things } from "./catalog.mjs";
-import { rootHolder } from "./items.mjs";
 import { nearestRoute } from "./routing.mjs";
 import { offerId } from "./offers.mjs";
 import { personalWant, personalMet, personalInvalid, validPersonal } from "./personal-want.mjs";
@@ -168,7 +167,7 @@ function settlePersonal(before, s, actor, record, action) {
   record.target = restTarget(s, actor);
 }
 
-// Avatar and place requests settle through world credit. Routes and carried items settle here.
+// Discovery routes require a return trip after the first visit.
 export function settleLevelQuest(before, s, actor, api, action) {
   const prev = levelQuest(before, actor);
   for (const other of humanAvatarIds) {
@@ -196,14 +195,7 @@ export function settleLevelQuest(before, s, actor, api, action) {
         a.place !== assist.source && !before.actors[actor].visited.includes(a.place) && a.visited.includes(a.place))
       record.assist.discovery = a.place;
     const returning = kind === "route" && assist.discovery && action.kind === "move";
-    const carrying = kind === "item" && want.step?.verb === "bring" && ["move", "accompany"].includes(action.kind) &&
-      rootHolder(before, assist.source) === actor && rootHolder(s, assist.source) === actor;
-    const giving = kind === "item" && want.step?.verb === "give" && action.kind === "give" &&
-      action.item === assist.source && action.target === want.step.to && rootHolder(s, assist.source) === want.step.to;
-    const laying = kind === "place" && want.step?.verb === "lay" && action.kind === "drop" &&
-      a.place === assist.source && want.step.items.includes(action.item) && s.items[action.item]?.holder === assist.source;
-    if (action.actor === actor && ((moved && (returning || carrying)) || giving || laying) && questMet(s, actor, want)) {
-      if (kind === "item" || kind === "place") closeQuest(a, want, s.turn);
+    if (action.actor === actor && moved && returning && questMet(s, actor, want)) {
       api.log(actor, want, assist.source);
       // Preserve a legacy receipt if an earlier walk already claimed this place.
       if (returning && !record.earned.includes(questTerms(want))) record.assist = assist;

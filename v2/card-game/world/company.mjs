@@ -18,6 +18,9 @@ export const firstTrust = (id, other) =>
 export const earnedTrust = (s, id, other) =>
   Math.max(0, (s.actors?.[id]?.trust?.[other] ?? 0) - firstTrust(id, other));
 
+export const trustedExample = (s, actor, model, witnesses) =>
+  actor !== model && witnesses.includes(actor) && s.actors[actor]?.trust?.[model] > 0;
+
 export function startingTrust(id, actors) {
   return Object.fromEntries(
     (core.has(id) ? actors : coreActors)

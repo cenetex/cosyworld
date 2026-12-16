@@ -1,3 +1,4 @@
+import stories from "./arc-stories.json" with { type: "json" };
 import { firstLoafCue, supperWithGuest } from "./world/first-loaf.mjs";
 import { grievanceActive } from "./knowledge.mjs";
 import {
@@ -150,8 +151,13 @@ export function validLearning(world, actor, lessons, profiles) {
 export function privateView(world, actor) {
   const view = { ...world, actors: { ...world.actors } };
   for (const [id, person] of Object.entries(world.actors)) {
-    if (id === actor || !(person.lastArc || person.pastArcs || person.levelQuest?.receipts)) continue;
+    if (id === actor || !(person.arcMemory || person.lastArc || person.pastArcs || person.levelQuest?.receipts)) continue;
     const pub = { ...person };
+    if (person.arcMemory) {
+      const visible = person.arcMemory.filter(e => stories?.[e.id]?.firstUse);
+      if (visible.length) pub.arcMemory = visible;
+      else delete pub.arcMemory;
+    }
     delete pub.pastArcs;
     delete pub.lastArc;
     const quest = person.levelQuest;

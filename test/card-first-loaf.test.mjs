@@ -3,7 +3,9 @@ import { greekStart } from "./helpers/open-door.mjs";
 import { act, lifeIn, reload } from "./helpers/play.mjs";
 import { currentSharedEngine } from "./fixtures/shared-engine.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
-import { encodeSave } from "../v2/card-game/world.mjs";
+import { accomplishments } from "../v2/card-game/world/arc-memory.mjs";
+import { DAY_TURNS } from "../v2/card-game/resident-home.mjs";
+import { encodeSave, plan } from "../v2/card-game/world.mjs";
 import { firstLoafCue, firstLoafFacts } from "../v2/card-game/world/first-loaf.mjs";
 import { playerQuestCards, questCaption } from "../v2/card-game/quest-card.mjs";
 import { cardPlay } from "../v2/card-game/cards.mjs";
@@ -118,6 +120,49 @@ it("keeps a completed walk distinct from consent, even when the hosts help each 
   expect(next.firstLoaf.taught.seq).toBeGreaterThan(next.firstLoaf.copied.seq);
   expect(meal(next)).toContain(guest);
 }, 15000);
+
+it("lets the Elder fetch and feed Ismene while the guide leaves the next loaf untouched", () => {
+  const first = run(greekStart(), [...quarrel, talk(guest), ...there, talk(guest), ...back, supper]);
+  const cards = s => accomplishments(s, "vale").filter(e => e.memory?.id === "first-welcome");
+  expect(cards(first)).toMatchObject([{ place: court, seq: first.firstLoaf.taught.seq }]);
+  const fresh = run(first, [walk(well), take(water), move(court), talk(baker), give(baker, water)]);
+  expect(fresh.actors[elder].place).toBe(well);
+  expect(fresh.items[bread].holder).toBe(court);
+  const dawn = reload(act(run(fresh, [wait]), a => a.sleep));
+  expect(dawn.turn).toBe(DAY_TURNS);
+  const ready = run(dawn, [move(well), move(palace), move(home), talk(guest), walk(palace), walk(well), wait]);
+  expect(ready.log.find(e => e.seq === ready.firstLoaf.welcomed)).toMatchObject({
+    actorId: elder, verb: "accompany", targetId: guest, accepted: true, destinationId: court,
+  });
+  expect(plan(ready, elder).action).toMatchObject(take(bread));
+  for (const alter of [
+    f => { f.firstLoaf.taught.seen = f.firstLoaf.taught.seen.filter(id => id !== elder); },
+    f => { f.actors[elder].trust.vale = 0; },
+    f => { f.actors[guest].trust[elder] = 0; },
+  ]) {
+    const s = structuredClone(ready);
+    alter(s);
+    expect(plan(s, elder).action).not.toMatchObject(take(bread));
+  }
+  const serving = run(ready, [move(court), wait]);
+  expect(serving.items[bread].holder).toBe(elder);
+  const together = run(serving, [wait]);
+  expect(together.log.find(e => e.seq === together.firstLoaf.taught.seq)).toMatchObject({
+    actorId: elder, verb: "eat", targetId: guest, itemId: bread, accepted: true,
+  });
+  expect(together.firstLoaf.copied).toEqual(first.firstLoaf.taught);
+  expect(together.actors[guest].trust[elder]).toBe(serving.actors[guest].trust[elder] + 1);
+  expect(together.usedUp).toContain(bread);
+  const repeated = structuredClone(ready);
+  repeated.firstLoaf.copied = repeated.firstLoaf.taught;
+  repeated.firstLoaf.taught = { ...together.firstLoaf.taught, seq: ready.firstLoaf.welcomed };
+  repeated.firstLoaf.practice = "welcome";
+  expect(plan(reload(repeated), elder).action).toMatchObject(take(bread));
+  const thirdDay = run(together, [move(well), ...Array(2 * DAY_TURNS - together.turn - 2).fill(wait), move(court)]);
+  expect(thirdDay.firstLoaf.practice).toBe("welcome");
+  expect(cards(thirdDay)).toEqual(cards(first));
+  expect(privateView(thirdDay, "mara").actors.vale.arcMemory).toBeUndefined();
+}, 20000);
 
 it("requires a second witnessed exchange at the table after the earlier truce", () => {
   const s = run(greekStart(), [...quarrel, wait, ...there, talk(guest), ...back, supper]);

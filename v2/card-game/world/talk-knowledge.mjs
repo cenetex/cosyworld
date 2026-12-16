@@ -13,6 +13,7 @@ import {
   commitDisclosure,
   knowsFact,
   protectedFact,
+  recentOutcome,
   reserveQuest,
   reserveKnowledge as reserveFact,
   reserveLaneKnowledge,
@@ -39,10 +40,7 @@ export const authoredKnowledgeTopics = () =>
   );
 
 export function recordPublicKnowledge(world, event, settled, hands) {
-  const actorId = event.actorId, assist = world.actors[actorId]?.levelQuest?.assist;
-  if (settled && assist?.kind === "item" && assist.want.step?.verb === "bring" &&
-      assist.source === assist.want.target && world.items[assist.source]?.holder === actorId)
-    settled = [...settled, { actorId, want: assist.want }];
+  const actorId = event.actorId;
   const ideaIds = settled ? witnessedQuestIdeas(settled, event, layItemCopies, hands) : [];
   if (settled && !ideaIds.length) return;
   if (ideaIds.length && event.verb === "accompany" && event.accepted)
@@ -240,7 +238,12 @@ export function talkKnowledge(world, action, event, choice, addLog) {
     const port = lane && atPort(world, speaker) && !topics.some((t) => t.said);
     if (port && reserveLaneKnowledge(world, speaker, listener, event, lane))
       break;
-    if (reserveKnowledge(world, speaker, listener, event, topics)) break;
+    const marker = reserveKnowledge(world, speaker, listener, event, topics);
+    if (marker) {
+      if (recentOutcome(world, world.knowledge.facts[marker.factId]))
+        tellAuthored(world, event, marker, visible ? addLog : null);
+      break;
+    }
     if (
       lane &&
       !port &&

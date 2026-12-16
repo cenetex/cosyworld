@@ -56,7 +56,7 @@ describe("a traveler's level arc", () => {
     expect(sheet.quests.find(q => q.key === goal.key)).toMatchObject({
       heading: "Personal", words: questCaption(goal), detail: questDetail(goal),
     });
-    expect(sheet.completed[0].entries).toHaveLength(2);
+    expect(sheet.accomplishments).toHaveLength(2);
     const legal = legalActions(s);
     const guide = questGuidance(s, goal, legal, known);
     expect(guide.note).toBe(questDetail(goal));
@@ -109,7 +109,7 @@ describe("a traveler's level arc", () => {
       { kind: "place", source: "station", want: { step: { verb: "lay", items: ["oil"] } } },
       { kind: "item", source: "lamp", want: { step: { verb: "bring", at: "station" } } },
     ] };
-    const text = known => characterSheet(s, { known }).completed[0].entries.map(e => e.text);
+    const text = known => characterSheet(s, { known }).accomplishments.map(e => e.text);
     expect(text(known)).toEqual(["I gave Pip the Lamp.", "I traded with Pip.",
       "I brought the Oil flask to the Empty station.", "I carried the Lamp to the Empty station."]);
     expect(text(id => id === "moth")).toEqual(["I helped Pip.", "I traded with Pip.",
@@ -119,7 +119,7 @@ describe("a traveler's level arc", () => {
   it("only associates known recipients with a shared meal postcard", () => {
     const s = start();
     s.actors.vale.arcMemory = [{ id: "farm-shared", place: "greek-argive-farm", turn: 2, seq: 3 }];
-    const { journal } = characterSheet(s, { known: id => id !== "greek-orestes-aeschylus" });
+    const { accomplishments: journal } = characterSheet(s, { known: id => id !== "greek-orestes-aeschylus" });
     expect(journal[0].helps).toEqual(["greek-electra-aeschylus"]);
   });
 
@@ -131,18 +131,19 @@ describe("a traveler's level arc", () => {
       { id: "farm-return", place: farm, turn: 7, seq: 16 },
     ];
     s.actors.vale.lastArc = { level: 2, receipts: [{ source: "oil", place: "station", turn: 4 }] };
-    const { journal, completed } = characterSheet(s, { known: id => id !== farm });
-    expect(journal.map(row => row.turn)).toEqual([2, 7]);
+    const { accomplishments } = characterSheet(s, { known: id => id !== farm });
+    const journal = accomplishments.filter(row => row.seq);
+    expect(accomplishments.map(row => row.turn)).toEqual([2, 4, 7]);
     expect(journal[0].place).toBe("");
     expect(journal[0]).not.toHaveProperty("placeId");
-    expect(completed[0].entries[0]).toMatchObject({ placeId: "station", itemId: "oil" });
-    const gift = characterSheet(s, { known }).journal[0];
+    expect(accomplishments[1]).toMatchObject({ placeId: "station", itemId: "oil" });
+    const gift = characterSheet(s, { known }).accomplishments[0];
     expect(gift).toMatchObject({ placeId: farm, itemId: "greek-agora-cheese", seq: 3 });
-    expect(characterSheet(s, { known: id => id !== gift.itemId }).journal[0]).not.toHaveProperty("itemId");
+    expect(characterSheet(s, { known: id => id !== gift.itemId }).accomplishments[0]).not.toHaveProperty("itemId");
     expect(journal[0].text).toBe(`I gave ${recipient} the Cheese.`);
     expect(journal[1].text).not.toMatch(/bread/i);
-    expect(completed[0].entries[0].text).toMatch(/oil/i);
+    expect(accomplishments[1].text).toMatch(/oil/i);
     s.playerActorId = "mara";
-    expect(characterSheet(s, { known })).toMatchObject({ journal: [], completed: [] });
+    expect(characterSheet(s, { known })).toMatchObject({ accomplishments: [] });
   });
 });

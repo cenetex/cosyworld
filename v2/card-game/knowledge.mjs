@@ -402,6 +402,11 @@ function learnQuestFact(world, owner, learner, { id, text, ideaId }, entry) {
   return fact;
 }
 
+export function recentOutcome(world, fact) {
+  return (fact?.source.kind === "repair" || (fact?.source.kind === "event" && fact.ideaIds?.length > 0)) &&
+    world.turn - fact.source.turn < STALE_TURNS;
+}
+
 export function reserveKnowledge(world, speaker, listener, entry, topics = [], allowQuest = null) {
   installKnowledge(world);
   if (speaker === listener || !world.actors[speaker] || !world.actors[listener])
@@ -427,7 +432,7 @@ export function reserveKnowledge(world, speaker, listener, entry, topics = [], a
     if (topic >= 0) return topic;
     if (fact.source.kind === "quest") return topics.length;
     if (fact.source.kind === "claim") return topics.length + 1;
-    return topics.length + 2;
+    return topics.length + (recentOutcome(world, fact) ? 2 : 3);
   };
   const selected = authored.find(
     ({ fact, commitChoice }) => fact && (commitChoice || fresh(fact)),

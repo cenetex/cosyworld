@@ -44,6 +44,7 @@ import {
   unlockedOf,
 } from "./arcana-record.mjs";
 import { boxDefs } from "./boxes.mjs";
+import { restAccomplishment } from "./minor-quests.mjs";
 import { firstTrust } from "./company.mjs";
 import { homeOf } from "./home.mjs";
 import { rootHolder, shining } from "./items.mjs";
@@ -973,11 +974,17 @@ export function discardTarot(s, traveler, index) {
 export function dreamCard(s, traveler) {
   const unlocked = unlockedOf(s, traveler);
   const held = recordOf(s, traveler).spread.map((slot) => slot.card);
-  return (
-    deckOrder(s, traveler, arcanaLevel(s, traveler)).find(
-      (id) => isMiddle(id) && !unlocked.includes(id) && !held.includes(id),
-    ) ?? null
+  const available = deckOrder(s, traveler, arcanaLevel(s, traveler)).filter(
+    id => isMiddle(id) && !unlocked.includes(id) && !held.includes(id),
   );
+  const recent = restAccomplishment(s, traveler);
+  if (!recent) return available[0] ?? null;
+  const { deed, minor } = recent;
+  const motif = { Moth: "home-together", Lamp: "kept", Scarf: "trusting", Bell: "heard" }[minor?.suit];
+  const match = predicate => available.find(id => cardOf(id).proof?.some(predicate));
+  const meal = minor?.suit === "Scarf" && deed.verb === "eat";
+  return match(p => meal ? p.key === "shared-meal" : deed.verb && p.match?.verb === deed.verb) ??
+    match(p => motif && (p.key === motif || p.of === motif)) ?? available[0] ?? null;
 }
 
 function settleSlots(s, traveler) {

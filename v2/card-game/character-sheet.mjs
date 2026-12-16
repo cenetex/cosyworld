@@ -1,6 +1,6 @@
 import stories from "./arc-stories.json" with { type: "json" };
 import { STARTER, currentActor, earnedTrust, carried, heldItem, nameOf, theName, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, tarotCardLevel, unlockedOf, homeOf } from "./rules.mjs";
-import { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard, minorChart, minorProgress, arcMemories, foolInscription, grievanceMemories, levelQuest, memoryMinor, receiptMinor } from "./rules.mjs";
+import { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard, minorChart, minorProgress, accomplishments, foolInscription, memoryMinor, receiptMinor } from "./rules.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
 import { cardLevel, levelTier, romanLevel } from "./rarity.mjs";
@@ -56,13 +56,6 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
       ...(item && world.items[item] && visible(item) && { itemId: item }),
     };
   }
-  const journal = [...arcMemories(world, actor), ...grievanceMemories(world, actor)]
-    .sort((a, b) => a.seq - b.seq).map(memory => ({
-      text: caption(memory.text), place: label(memory.place, ""), turn: memory.turn, seq: memory.seq,
-      ...associations(memory.place, memory.source, memory.reprise ? stories?.[memory.id]?.recall?.item : stories?.[memory.id]?.item),
-      ...(stories?.[memory.id]?.helps && { helps: stories[memory.id].helps.filter(visible) }),
-      ...reading(memoryMinor(world, actor, memory)),
-    }));
   function receiptText({ kind, source, discovery, want, use }) {
     if (!source || !visible(source)) return "I completed a request.";
     if (discovery && visible(discovery))
@@ -80,19 +73,19 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
     if (world.items[source]) return `I carried ${theName(source)}.`;
     return `I completed a request at ${theName(source)}.`;
   }
-  const completed = [...(person.pastArcs ?? []), person.lastArc, levelQuest(world, actor)]
-    .filter(arc => arc?.receipts?.length)
-    .map(({ level, receipts }) => ({
-      level,
-      entries: receipts.map(receipt => ({
-        text: caption(receiptText(receipt)),
-        turn: receipt.turn, eventId: receipt.eventId, ...(receipt.seq && { seq: receipt.seq }),
-        place: label(receipt.place, ""),
-        ...associations(receipt.place, receipt.source, world.items[receipt.source] ? receipt.source :
-          receipt.want?.step?.items?.length === 1 ? receipt.want.step.items[0] : receipt.want?.target),
-        ...reading(receiptMinor(receipt)),
-      })),
-    }));
+  const postcards = accomplishments(world, actor).map(({ seq, turn, place, level, memory, receipt }) => {
+    const story = stories?.[memory?.id];
+    const requestItem = world.items[receipt?.source] ? receipt.source :
+      receipt?.want?.step?.items?.length === 1 ? receipt.want.step.items[0] : receipt?.want?.target;
+    const item = memory?.reprise ? story?.recall?.item : memory?.item ?? story?.item ?? requestItem;
+    return {
+      key: seq ? `${actor}:event:${seq}` : receipt.eventId,
+      seq, turn, level, place: label(place, ""), text: caption(memory?.text ?? receiptText(receipt)),
+      ...associations(place, memory?.source ?? receipt?.source, item),
+      ...(story?.helps && { helps: story.helps.filter(visible) }),
+      ...reading(memoryMinor(world, actor, memory) ?? receiptMinor(receipt)),
+    };
+  });
   const held = heldItem(world, actor);
   const relationships = Object.keys(person.trust).filter(id => earnedTrust(world, actor, id) && visible(id))
     .sort((a, b) => person.trust[b] - person.trust[a]);
@@ -114,7 +107,7 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
     }),
     relationships: relationships.map(id => ({ id, name: label(id), trust: earnedTrust(world, actor, id) })),
     total: slots.length,
-    cards, slots, journal, completed, minors,
+    cards, slots, accomplishments: postcards, minors,
     minorLevels: Object.fromEntries(Object.keys(minors).map(id => [id, minorProgress(person.minorCounts?.[id] ?? 1)])),
     progress: withheldTarot === undefined && choiceCount > 1
       ? `Choose 1 of ${choiceCount} tarot cards — the others return to the deck`

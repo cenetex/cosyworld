@@ -132,9 +132,9 @@ describe("the primary level card", () => {
     expect(playerQuestCards(walk(walk(retry, yard), shore))[0]).toMatchObject({ seals: 0, returnTrip: "explore" });
     const home = walk(almost, farm);
     expect(playerQuestCards(home)[0]).toMatchObject({ seals: 1, assisting: null });
-    expect(characterSheet(home, { known }).completed[0].entries[0].text)
+    expect(characterSheet(home, { known }).accomplishments.at(-1).text)
       .toBe("I visited Argive Shore Altar and returned to The Argive Farmhouse.");
-    expect(characterSheet(home, { known: id => id !== shore }).completed[0].entries[0].text)
+    expect(characterSheet(home, { known: id => id !== shore }).accomplishments.at(-1).text)
       .not.toContain("Altar");
   });
 
