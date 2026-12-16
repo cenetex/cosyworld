@@ -1,4 +1,4 @@
-import { frontierLayout, voidRoom } from "../world/elysium-frontier.mjs";
+import { frontierLayout, voidRoom } from "../rules.mjs";
 import { terrace, roomScale } from "./terraces.mjs";
 
 const chart = new Map();

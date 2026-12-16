@@ -145,8 +145,12 @@ export function changes(start, end, scene) {
     diff(was, rearmed(end, id, fated), ["actors", id], out);
   }
   for (const id of Object.keys(end.items).sort())
-    if (!guarded.has(id) && !protectedRoot(start, id))
-      diff(start.items[id], end.items[id], ["items", id], out);
+    if (!guarded.has(id) && !protectedRoot(start, id)) {
+      const holder = end.items[id].holder, root = rootHolder(end, id);
+      const place = end.actors[root]?.place ?? root;
+      if ([start, plainWorld()].every((s) => entityActive(s, holder) && entityActive(s, root) && entityActive(s, place)))
+        diff(start.items[id], end.items[id], ["items", id], out);
+    }
   for (const place of Object.keys(end.placeMemory || {}).sort()) {
     if (guarded.has(place)) continue;
     const before = start.placeMemory?.[place] || [];

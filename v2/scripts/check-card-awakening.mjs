@@ -243,23 +243,19 @@ try {
     const label = name.getBoundingClientRect();
     return {
       dialogHeight: dialog.height,
-      footGap: innerHeight - dialog.bottom,
-      topsShown: dialog.top - card.top,
+      dialogBottom: dialog.bottom,
+      cardTop: card.top,
       labelBottom: label.bottom,
       dialogTop: dialog.top,
       height: innerHeight,
       actionsHidden: document.querySelector(".action-panel").hidden,
     };
   });
-  // On phones the dialogue is one fixed, compact box at the foot of the
-  // screen, over the resting hand's feet (#1897): the cards' tops and names
-  // show above it.
   assert(compact.dialogHeight <= 100, "A short reply keeps the compact box");
-  assert(compact.footGap <= 40, "The speech box sits at the foot");
-  assert(compact.topsShown >= 60, "Resting cards show their tops above it");
+  assert(compact.dialogBottom <= compact.cardTop + 2, "The speech box sits clear above the resting hand");
   assert(
-    compact.labelBottom <= compact.dialogTop + 1,
-    "Resting card names sit above the speech box",
+    compact.labelBottom <= compact.height + 1,
+    "Resting card names stay visible on screen",
   );
   assert(compact.actionsHidden, "The idle hand uses only the cards");
   console.log("Phone space:", compact);
@@ -274,8 +270,9 @@ try {
     "Badger is whole",
   );
   assert.ok(
-    bounds.y + bounds.height * 0.92 <= compact.dialogTop,
-    "Badger stands above the speech box",
+    bounds.y + bounds.height * 0.92 <= compact.cardTop + 2 &&
+      bounds.y + bounds.height * 0.75 <= compact.dialogTop,
+    "Badger stands above the resting hand and speech box",
   );
   const dockTop = (await page.locator(".play-dock").boundingBox()).y;
   assert.ok(

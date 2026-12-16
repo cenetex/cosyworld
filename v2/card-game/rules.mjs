@@ -32,7 +32,7 @@ export {
   isCoordinateResident,
   observatoryCoordinates,
 } from "./world/elysium-coordinates.mjs";
-export { frontierLayout, socketNumber, voidNumber } from "./world/elysium-frontier.mjs";
+export { frontierLayout, socketNumber, voidNumber, voidRoom } from "./world/elysium-frontier.mjs";
 export { homeOf } from "./world/home.mjs";
 export { residentForm, fateTraits, voiced } from "./world/forms.mjs";
 export { burialPlace, corpseAt, foresight, shadeUnseen } from "./world/prophecy.mjs";
