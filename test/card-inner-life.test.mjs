@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
+import { createWorld, decodeSave, encodeSave } from "../v2/card-game/world.mjs";
 import { learningFacts } from "../v2/card-game/learning.mjs";
-import { inCharacter, innerLifeChain, placeMemories } from "../v2/card-game/inner-life.mjs";
-import { rememberEvent, storeDream } from "../v2/card-game/memory.mjs";
+import { inCharacter, innerLifeChain } from "../v2/card-game/inner-life.mjs";
+import { storeDream } from "../v2/card-game/memory.mjs";
 
 function reflective() {
   const world = createWorld();
@@ -38,7 +38,7 @@ describe("inner life panel", () => {
     expect(chain.name).toBe("Vale");
     expect(chain.description).toContain("A traveller");
     expect(chain.persona).toBe("I turn the unlit lamp in my hand and study the empty mirror.");
-    expect(chain.memories).toEqual([]);
+    expect(chain).not.toHaveProperty("memories");
   });
 
   it("keeps the card from each dream across save and reload", () => {
@@ -90,53 +90,6 @@ describe("inner life panel", () => {
       "I am becoming a lamplighter who listens.",
     ]);
     expect(chain.dreams).toEqual([{ text: "I dream of the Bell under water." }]);
-  });
-
-  it("lists what the avatar saw by place, newest first, naming its people and things", () => {
-    const world = reflective();
-    const deed = (seq, fields) => {
-      world.eventSeq = Math.max(world.eventSeq, seq);
-      world.turn = Math.max(world.turn, seq);
-      rememberEvent(world, { seq, turn: seq, speaker: "World", kind: "action", ...fields });
-    };
-    deed(10, { verb: "give", text: "Pip gives the Black cloth to Vale.", actorId: "moth", targetId: "vale",
-      itemId: "cloth", locationId: "station", cast: ["vale", "moth"] });
-    deed(11, { verb: "take", text: "Vale takes the Bell.", actorId: "vale", itemId: "bell",
-      locationId: "pond", cast: ["vale"] });
-    deed(12, { verb: "take", text: "Mara takes the Oil flask.", actorId: "mara", itemId: "oil",
-      locationId: "station", cast: ["mara"] });
-    const places = placeMemories(world, "vale");
-    expect(places.map((p) => p.id)).toEqual(["pond", "station"]);
-    expect(places[1].lines).toEqual([{ text: "Pip gives the Black cloth to Vale.", mentions: ["moth", "cloth"] }]);
-    expect(JSON.stringify(places)).not.toContain("Oil flask");
-    expect(placeMemories(world, "vale", (id) => id !== "cloth")[1].lines[0].mentions).toEqual(["moth"]);
-    expect(placeMemories(world, "vale", (id) => id !== "station").map((p) => p.id)).toEqual(["pond"]);
-    const chain = innerLifeChain(world, "vale");
-    expect(chain.memories[1]).toEqual({ id: "station", name: "Empty station", evidence: "Pip gives the Black cloth to Vale.",
-      lines: [{ text: "Pip gives the Black cloth to Vale.", marks: ["Pip", "Black cloth"] }] });
-  });
-
-  it("puts places where only passing happened last, with no lines", () => {
-    const world = reflective();
-    const deed = (seq, fields) => {
-      world.eventSeq = Math.max(world.eventSeq, seq);
-      rememberEvent(world, { seq, turn: seq, speaker: "World", kind: "action", ...fields });
-    };
-    deed(10, { verb: "take", text: "Vale takes the Bell.", actorId: "vale", itemId: "bell",
-      locationId: "pond", cast: ["vale"] });
-    deed(11, { verb: "move", text: "Vale goes to Empty station.", actorId: "vale",
-      fromLocationId: "pond", locationId: "station", cast: ["vale"] });
-    expect(placeMemories(world, "vale").map((p) => [p.id, p.lines.length])).toEqual([["pond", 1], ["station", 0]]);
-  });
-
-  it("shows the same place memories after saving a legal play, without changing state", () => {
-    const world = createWorld();
-    const action = legalActions(world).find((a) => a.kind === "take");
-    const result = play(world, action).state;
-    const before = encodeSave(result);
-    expect(placeMemories(result, "vale").length).toBeGreaterThan(0);
-    expect(placeMemories(decodeSave(before), "vale")).toEqual(placeMemories(result, "vale"));
-    expect(encodeSave(result)).toBe(before);
   });
 
   it("names a cast member without a title plainly", () => {
