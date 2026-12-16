@@ -1,4 +1,6 @@
 import stories from "../arc-stories.json" with { type: "json" };
+import { DAYLIGHT_TURNS } from "../level-tiers.mjs";
+import { accomplishments } from "./arc-memory.mjs";
 import { MINOR_ARCANA, minorCard } from "../minor-arcana.mjs";
 import { minorForWant } from "./minor-want.mjs";
 import { places } from "./catalog.mjs";
@@ -58,6 +60,18 @@ export function memoryMinor(s, actor, memory) {
   if (!memory) return null;
   if (memory.id) return byId.get(stories?.[memory.id]?.minor) ?? null;
   return byId.get(memory.minor) ?? null;
+}
+
+export function restAccomplishment(s, actor, turn = s.turn) {
+  const last = s.log.findLast(e => e.actorId === actor && e.rest === "long" && e.turn < turn);
+  const since = Math.max(last?.turn ?? 0, turn - 2 * DAYLIGHT_TURNS);
+  for (const { seq, turn: at, place, memory, receipt } of accomplishments(s, actor).reverse()) {
+    if (at <= since) break;
+    if (!seq || at >= turn) continue;
+    const deed = s.placeMemory?.[place]?.find(e => e.seq === seq && e.turn === at && e.witnesses.includes(actor));
+    if (deed) return { deed, minor: memoryMinor(s, actor, memory) ?? receiptMinor(receipt) };
+  }
+  return null;
 }
 
 export function playMinor(s, actor, action, quest = null) {

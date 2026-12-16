@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import "./helpers/still-cast.mjs";
 import { createWorld } from "../v2/card-game/world.mjs";
+import { createSleepSequence, dreamFallback, sleepPlan, sleepWake } from "../v2/card-game/sleep-presentation.mjs";
+import { rest } from "./fixtures/card-rest.mjs";
+import { reflectionContext, applySharedReflections } from "../v2/card-game/reflections.mjs";
+import { dreamCard } from "../v2/card-game/world/arcana.mjs";
+import { restAccomplishment } from "../v2/card-game/world/minor-quests.mjs";
+import { recall } from "../v2/card-game/scene-cast.mjs";
 import { levelQuest } from "../v2/card-game/world/level-quest.mjs";
 import {
   personalInvalid, personalMet, personalWant, validPersonal,
@@ -30,7 +36,7 @@ function station() {
 }
 
 describe("the personal card", () => {
-  it("remembers Lyra's Flashcards through a separate walk, then asks to meet her again", () => {
+  function returnFlashcards() {
     const lyra = "ruby-high-lyra", cards = "ruby-high-flashcards";
     const s = school();
     s.actors.vale.arcana = { proved: [], did: [], questCount: 1, readings: 0 };
@@ -38,7 +44,54 @@ describe("the personal card", () => {
     s.items[cards].holder = "vale";
     const heard = act(s, { kind: "talk", target: lyra });
     const offered = act(heard, { kind: "assist", target: lyra });
-    const helped = act(offered, { kind: "give", target: lyra, item: cards });
+    return act(offered, { kind: "give", target: lyra, item: cards });
+  }
+
+  it("uses the same witnessed return in a dream and a reflection back at home", () => {
+    const returned = reload(returnFlashcards());
+    const { seq } = levelQuest(returned).receipts[0];
+    const awake = reload(rest(returned, { dream: true }));
+    const { deed, minor } = restAccomplishment(awake, "vale");
+    expect(deed).toMatchObject({ seq, verb: "give" });
+    expect(minor.suit).toBe("Scarf");
+    expect(awake.actors.vale.glimpse.id).toBe("arcanum-17");
+    const wake = sleepWake(awake, "vale");
+    const offline = createSleepSequence({ plan: sleepPlan(wake), fallback: dreamFallback(awake, wake) });
+    offline.failed();
+    expect(offline.state().text).toContain("You give something to a stranger");
+    expect(dreamFallback(awake, { ...wake, reading: true })).toBeNull();
+    expect(recall(awake, "vale").some(e => e.seq === seq)).toBe(false);
+    const memories = reflectionContext(awake).entities.find(e => e.id === "vale").memories;
+    const evidence = memories.filter(m => m.kind === "event").map(m => m.seq);
+    expect(evidence).toContain(seq);
+    expect(restAccomplishment(awake, "mara")).toBeNull();
+    const generated = structuredClone(awake);
+    applySharedReflections(generated, [{ id: "vale", reflection: {
+      thought: "I returned the cards.", persona: "I like to help.", dream: "I saw a star.", evidence,
+    } }]);
+    expect(reload(generated).memories.vale.reflections.at(-1).sources).toContainEqual({
+      seq, turn: deed.turn, text: deed.text,
+    });
+    expect(generated.actors).toEqual(awake.actors);
+    expect(restAccomplishment(awake, "vale", awake.turn + 1)).toBeNull();
+    awake.actors.vale.arcana.spread = [{ card: "arcanum-17", face: "down" }];
+    expect(dreamCard(awake, "vale")).not.toBe("arcanum-17");
+    awake.placeMemory[home].find(e => e.seq === seq).witnesses = [];
+    expect(restAccomplishment(awake, "vale")).toBeNull();
+  });
+
+  it("favours a bond earned by the traveler when equally meaningful returns compete", () => {
+    const s = school();
+    const trip = { kind: "route", source: library, place: library, turn: 1, actor: "vale" };
+    const choices = [trip, { ...helped, turn: 2 }];
+    s.actors[ravi].trust.vale = 3;
+    expect(personalWant(s, "vale", choices).source).toBe(library);
+    s.actors.vale.trust[ravi] = 2;
+    expect(personalWant(s, "vale", choices).source).toBe(ravi);
+  });
+
+  it("remembers Lyra's Flashcards through a separate walk, then asks to meet her again", () => {
+    const lyra = "ruby-high-lyra", helped = returnFlashcards();
     const walkBack = act(act(helped, walk(lab)), { kind: "assist", target: lab });
     const open = reload(act(act(walkBack, walk("ruby-high-greenhouse")), walk(lab)));
     const { personal, receipts } = levelQuest(open);

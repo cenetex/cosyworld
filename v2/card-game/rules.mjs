@@ -303,7 +303,7 @@ export { accomplishments, arcMemories } from "./world/arc-memory.mjs";
 export { grievanceMemories } from "./world/grievance-response.mjs";
 export { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, SUIT_FOR, minorCard, minorProgress } from "./minor-arcana.mjs";
 export { minorChart } from "./world/minor-chart.mjs";
-export { questMinor, memoryMinor, receiptMinor, playMinor } from "./world/minor-quests.mjs";
+export { questMinor, memoryMinor, receiptMinor, playMinor, restAccomplishment } from "./world/minor-quests.mjs";
 export { talkContext } from "./world/aftermath.mjs";
 export { grievancesForActor, isContestedTarget, oathNarrativeFacts, recordOathGrievance, registerContested, swearCoalition } from "./world/mythic-oaths.mjs";
 export { enableMythicWrath, slightWarrior, isWithdrawn, triggerGriefFlip, vengeanceOf, openRansom, ransomOf, wrathNarrativeFacts } from "./world/mythic-wrath.mjs";

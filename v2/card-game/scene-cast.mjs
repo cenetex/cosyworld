@@ -8,6 +8,7 @@ import { entityActive } from "./pack-registry.mjs";
 import { knownActors } from "./want.mjs";
 import { heldByHuman } from "./human-cast.mjs";
 import { hasTemperament } from "./pack-rules.mjs";
+import { restAccomplishment } from "./world/minor-quests.mjs";
 import { listenerDeal } from "./world/arcana.mjs";
 import { ELYSIUM_MODEL_IDS, isLegacyElysiumSpeech } from "./elysium-models.mjs";
 import { memoryOf, memoryWeight, profiles, RECALL_LIMIT } from "./memory.mjs";
@@ -59,7 +60,16 @@ export function recall(world, id, limit = RECALL_LIMIT) {
 }
 
 export function speechMemories(world, id, { expressions = true } = {}) {
-  const deeds = recall(world, id).map(({ seq, turn, text }) => ({ seq, turn, kind: "event", text }));
+  const selected = recall(world, id);
+  const wake = id === currentActor(world) && restingWake(world.log, id, world.turn);
+  if (wake?.rest === "long") {
+    const deed = restAccomplishment(world, id, wake.turn)?.deed;
+    if (deed && !selected.some(entry => entry.seq === deed.seq)) {
+      if (selected.length === RECALL_LIMIT) selected.shift();
+      selected.push(deed);
+    }
+  }
+  const deeds = selected.map(({ seq, turn, text }) => ({ seq, turn, kind: "event", text }));
   const said = expressions
     ? (world.log || []).filter((e) => e.generated && e.entityId === id && typeof e.text === "string" &&
         !isLegacyElysiumSpeech(elysiumSpeakers.get(e.speaker), e.text)).slice(-2)

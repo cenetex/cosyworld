@@ -10,8 +10,9 @@ import { staysByRole } from "../resident-guard.mjs";
 import { inRange } from "../resident-home.mjs";
 import { residentAsleep } from "../resident-sleep.mjs";
 import { newWant } from "../want.mjs";
-import { arcMemories } from "./arc-memory.mjs";
+import { arcMemories, receiptMemory } from "./arc-memory.mjs";
 import { nameOf, places, sanctuaries, theName } from "./catalog.mjs";
+import { earnedTrust } from "./company.mjs";
 import { homeOf, restsAt } from "./home.mjs";
 import { hasSpace, rootHolder } from "./items.mjs";
 import { isDoomCard } from "./prophecy.mjs";
@@ -20,9 +21,7 @@ import { accompanyDecision, willingToGive } from "./social.mjs";
 
 function context(receipt, memories) {
   if (receipt.kind !== "avatar") return null;
-  const first = receipt.seq ? memories.find(m => m.seq === receipt.seq)
-    : memories.find(m => m.turn === receipt.turn && m.place === receipt.place &&
-    (m.source === receipt.source || stories[m.id].helps?.includes(receipt.source)));
+  const first = receiptMemory(receipt, memories);
   if (!first) return null;
   const later = memories.filter(m => m.origin === first.seq);
   const change = later.some(m => m.place === first.place && stories[m.id].verb !== "move");
@@ -76,8 +75,9 @@ export function personalWant(s, actor, receipts) {
   const previous = new Set(me.lastArc?.receipts.map(r => r.source));
   const ranked = receipts.filter(r => !r.actor || r.actor === actor).map(r => {
     const memory = context(r, memories);
-    return { r, memory, score: (memory?.score ?? 0) * 2 + Number(!previous.has(r.source)) };
-  }).sort((a, b) => b.score - a.score || a.r.turn - b.r.turn ||
+    const bond = r.kind === "avatar" ? earnedTrust(s, actor, r.source) : 0;
+    return { r, memory, bond, score: (memory?.score ?? 0) * 2 + Number(!previous.has(r.source)) };
+  }).sort((a, b) => b.score - a.score || b.bond - a.bond || a.r.turn - b.r.turn ||
     (a.r.source < b.r.source ? -1 : Number(a.r.source > b.r.source)));
   const route = place => place && place !== here && Object.hasOwn(places, place) &&
     !transportPlace(place) && entityActive(s, place) && routeBetween(s, here, place, actor, reads);

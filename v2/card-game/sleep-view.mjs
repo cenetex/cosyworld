@@ -14,6 +14,7 @@ import {
   beatMs,
   createSleepSequence,
   dreamText,
+  dreamFallback,
   sleepPlan,
   sleepWake,
 } from "./sleep-presentation.mjs";
@@ -163,6 +164,7 @@ export function createSleepView({
     if (next.dream) dreamt = next;
     sequence = createSleepSequence({
       plan: sleepPlan(next),
+      fallback: dreamFallback(currentWorld, next),
       reduced: reducedMotion.matches,
       changed: paint,
       finishReveal,
@@ -273,9 +275,7 @@ export function createSleepView({
       if (sequence && key && String(key).includes(`"dream:${wake?.seq}"`))
         sequence.revealed();
     },
-    // The narrator's scene words: asked, settled, or failed. Words that fail
-    // bring no dream; words that come without a reflection asked after them
-    // bring none either.
+    // A failed narrator can still leave the card’s own dream.
     words(status) {
       if (!sequence || !wake?.dream) return;
       const mine = sequence,
@@ -287,8 +287,6 @@ export function createSleepView({
           if (mine === sequence && !sceneWords.reflecting) mine.failed();
         });
     },
-    // Wraps the reflection request: one that settles with no dream saved
-    // leaves the dream "…".
     reflect(request) {
       return (context, signal) => {
         const mine = sequence;
