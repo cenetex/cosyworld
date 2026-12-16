@@ -39,7 +39,7 @@ function arrangement() {
   return s;
 }
 
-test("Pip tells a sourced, visible keeper lead on the first pond Talk", () => {
+test("Pip shares the Lamp request before the keeper lead on a second pond Talk", () => {
   let s = createLandingWorld(null, 23);
   const source = s.knowledge.facts[fact].source;
   const prior = s.log.find((e) => e.seq === source.eventSeq);
@@ -48,6 +48,9 @@ test("Pip tells a sourced, visible keeper lead on the first pond Talk", () => {
   assert(!knowsFact(s, "vale", fact));
   choose(s, null);
   s = act(act(s, { kind: "move", target: "pond" }), { kind: "talk", target: "moth" });
+  assert(knowsFact(s, "vale", "quest:moth:lamp"));
+  assert(!knowsFact(s, "vale", fact));
+  s = act(s, { kind: "talk", target: "moth" });
   assert(knowsFact(s, "vale", fact));
   s = publishPipReply(s);
   assert.equal(s.knowledge.known.vale[fact].teller, "moth");

@@ -158,6 +158,7 @@ it("retrieves a Cottage Thermos from a fresh attic using the shore lamp and clot
   s = selectLamp(s);
   act({ kind: "move", target: "pond" });
   act({ kind: "talk", target: "moth" });
+  act({ kind: "talk", target: "moth" });
   s = publishPipReply(s);
   s = selectLamp(s, "lamp");
   act({ kind: "give", item: "lamp", target: "moth" });

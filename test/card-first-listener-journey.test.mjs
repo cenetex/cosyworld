@@ -101,6 +101,7 @@ it.each(["solo", "shared"])(
     hold(null);
     act("move", { item: "lamp", target: "pond" });
     talk("moth");
+    talk("moth");
     table.hearPip();
     hold("lamp");
     act("give", { item: "lamp", target: "moth" });
