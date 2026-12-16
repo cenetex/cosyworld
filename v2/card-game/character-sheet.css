@@ -138,12 +138,50 @@ dialog[data-table-page="book"] p:not(.kicker) { font: 18px/1.55 Georgia, serif; 
 }
 .inner-life-persona { color: var(--gold); font-style: italic; }
 .sheet-profile .sheet-note { font-size: 14px; }
-.sheet-profile .sheet-section p { display: flex; align-items: center; gap: 5px; margin-top: 3px; }
-.sheet-profile .sheet-section + .sheet-section { margin-top: 10px; }
-.sheet-profile .sheet-section img { width: 32px; height: 40px; object-fit: contain; }
-.sheet-profile .sheet-section img + img { margin-left: -10px; }
-.sheet-profile [data-suit="lamp"] + p img { height: 32px; }
-.sheet-profile .sheet-section p:has(img) { color: var(--ink); }
+.sheet-profile [data-profile-cards] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 8px;
+  margin-top: 7px;
+}
+.sheet-profile .card {
+  aspect-ratio: 2/3;
+  height: auto;
+  border-color: var(--tier-color, #a48d63b3);
+  pointer-events: none;
+}
+.sheet-profile .card .name {
+  padding: 6px 5px 20px;
+  text-transform: none;
+  font-size: 13px;
+  letter-spacing: normal;
+  filter: none;
+}
+.sheet-profile .card[data-held] { outline: 2px solid #fffaf0; outline-offset: -2px; }
+.sheet-profile .card-level {
+  visibility: visible;
+  opacity: 1;
+  inset: auto 7px 7px auto;
+  text-shadow: 0 1px 3px black;
+}
+.sheet-profile .card.avatar .art { top: 16px; }
+.sheet-profile .card > .lamp-charge {
+  inset: auto auto 9px 6px;
+  gap: 2px;
+  transform: none;
+}
+.sheet-profile .card .minor-title {
+  position: absolute;
+  bottom: 7px;
+  left: 7px;
+  filter: drop-shadow(0 1px 2px black);
+}
+.sheet-profile .card .minor-title::before {
+  flex-basis: calc(1.15em * var(--trust));
+  mask-position: left;
+  mask-size: 1.15em 1.15em;
+  mask-repeat: repeat-x;
+}
 .sheet-reading:not(:empty) {
   display: flex;
   align-items: center;

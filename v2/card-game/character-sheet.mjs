@@ -1,9 +1,9 @@
 import stories from "./arc-stories.json" with { type: "json" };
-import { STARTER, currentActor, earnedTrust, carried, nameOf, theName, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, tarotCardLevel, unlockedOf, homeOf } from "./rules.mjs";
+import { STARTER, currentActor, earnedTrust, carried, heldItem, nameOf, theName, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, tarotCardLevel, unlockedOf, homeOf } from "./rules.mjs";
 import { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard, minorChart, minorProgress, arcMemories, foolInscription, grievanceMemories, levelQuest, memoryMinor, receiptMinor } from "./rules.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
-import { levelTier, romanLevel } from "./rarity.mjs";
+import { cardLevel, levelTier, romanLevel } from "./rarity.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
 import { TAROT_BACK, TAROT_LOCKED_BACK, isLockedBox } from "./locked-box.mjs";
 import { levelCards, minorTitle, suitHeading, playerQuestCards, questCaption, questDetail, questHeading, revealedMinor, tarotBack } from "./quest-card.mjs";
@@ -93,7 +93,7 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
         ...reading(receiptMinor(receipt)),
       })),
     }));
-  const carrying = carried(world, actor);
+  const held = heldItem(world, actor);
   const relationships = Object.keys(person.trust).filter(id => earnedTrust(world, actor, id) && visible(id))
     .sort((a, b) => person.trust[b] - person.trust[a]);
   const scene = (quest) => questSceneView(world, quest, visible);
@@ -107,9 +107,12 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
       : resolve !== undefined ? `Resolve ${resolve} of ${MAX_RESOLVE}`
       : person.sleeping || person.awake === false ? "Resting" : "Awake",
     visited: new Set((person.visited || []).filter(known)).size,
-    items: carrying.map((id) => label(id, "An unrevealed item")),
-    relationships: relationships.map(id => label(id)),
-    portraits: relationships.slice(0, 4), objects: carrying.filter(visible),
+    items: carried(world, actor).map(id => {
+      if (!visible(id)) return { name: "An unrevealed item" };
+      const { lit, fuelRooms } = world.items[id];
+      return { id, name: label(id), level: cardLevel(world, id), held: id === held, lit, fuelRooms };
+    }),
+    relationships: relationships.map(id => ({ id, name: label(id), trust: earnedTrust(world, actor, id) })),
     total: slots.length,
     cards, slots, journal, completed, minors,
     minorLevels: Object.fromEntries(Object.keys(minors).map(id => [id, minorProgress(person.minorCounts?.[id] ?? 1)])),
@@ -247,24 +250,18 @@ function identity(sheet, landscape) {
 function profileSection(sheet, persona, dreams, questArt) {
   const profile = element("div", "sheet-profile");
   if (persona) profile.append(persona);
-  for (const [heading, role, labels, ids, art, empty] of [
-    ["Relationships", "Relationships", sheet.relationships, sheet.portraits, questArt.portrait, "None yet."],
-    ["Items", "Experience", sheet.items, sheet.objects, questArt.thing, "Empty hands."],
+  for (const [heading, role, cards, empty] of [
+    ["Relationships", "Relationships", sheet.relationships, "None yet."],
+    ["Items", "Experience", sheet.items, "Empty hands."],
   ]) {
     const section = element("section", "sheet-section");
     section.setAttribute("aria-label", heading);
     section.append(suitHeading(element("h3", "", heading), role));
-    const row = element("p", "sheet-note");
-    for (const id of ids) {
-      const source = art(id);
-      if (!source) continue;
-      const img = element("img");
-      img.alt = "";
-      img.onerror = () => img.remove();
-      img.src = questArt.url(source);
-      row.append(img);
+    const row = cards.length ? element("div") : element("p", "sheet-note", empty);
+    if (cards.length) {
+      row.dataset.profileCards = "";
+      row.append(...cards.map(questArt.profileCard));
     }
-    row.append(labels.join(" · ") || empty);
     section.append(row);
     profile.append(section);
   }
