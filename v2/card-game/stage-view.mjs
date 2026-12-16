@@ -36,7 +36,8 @@ import {
   fadeLayer,
   hauntScene,
 } from "./transitions.mjs";
-import { cardShot } from "./card-camera.mjs";
+import * as cardCamera from "./card-camera.mjs";
+import * as liveExpression from "./live-expression.mjs";
 import { tableHolder } from "./mystery-view.mjs";
 import { createBurial } from "./rites-view.mjs";
 import { stationDoors } from "./shore-scenes.mjs";
@@ -44,6 +45,48 @@ import { actorFates } from "./shore-accessories.mjs";
 import { actorProps } from "./shore-props.mjs";
 import { createShoreView } from "./shore-view.mjs";
 import { renderWeather } from "./weather-view.mjs";
+
+export function frameShot(world, viewer, ids, play, cardIsClosed) {
+  const list = (Array.isArray(ids) ? ids : ids ? [ids] : []).filter(id => id && !cardIsClosed(id));
+  if (!list.length) return null;
+  const focus = cardCamera.selectionShot
+    ? cardCamera.selectionShot(world, viewer, list, id => tableHolder(world, id), play)
+    : cardCamera.cardShot(world, viewer, list.at(-1), tableHolder(world, list.at(-1)), play);
+  if (!focus || (focus.subject && cardIsClosed(focus.subject))) return null;
+  if (focus.partner && cardIsClosed(focus.partner)) return { kind: "face", subject: focus.subject };
+  return focus;
+}
+
+export function fallbackDerivePerformance({ busy, beat, revealing, voice, holdUntil = 0, now = 0 }) {
+  const silent = Boolean(beat?.silent);
+  const phase = (revealing || voice) && !silent ? "speaking"
+    : silent || now < holdUntil ? "hold"
+      : busy ? "approach" : "idle";
+  return {
+    phase, speaker: beat?.speaker ?? null, listener: beat?.listener ?? null,
+    typing: phase === "speaking" && Boolean(revealing), silent,
+    mood: silent ? "still" : phase === "speaking" ? "speaking" : "neutral", holdUntil,
+  };
+}
+
+export function createPerformanceSync({ read, apply, clock = () => performance.now(), later = setTimeout }) {
+  let holdUntil = 0, wasRevealing = false, timer = null, applied = null;
+  return function sync() {
+    const state = read(), now = clock();
+    if (wasRevealing && !state.revealing) {
+      holdUntil = now + 900;
+      clearTimeout(timer);
+      timer = later(sync, 920);
+    }
+    wasRevealing = Boolean(state.revealing);
+    const args = { ...state, holdUntil, now };
+    const perf = liveExpression.derivePerformance ? liveExpression.derivePerformance(args) : fallbackDerivePerformance(args);
+    const key = JSON.stringify({ ...perf, holdUntil: 0 });
+    if (key !== applied) apply(perf);
+    applied = key;
+    return perf;
+  };
+}
 
 export function createStageView({
   stage,
@@ -79,6 +122,7 @@ export function createStageView({
   cardArt,
   placeHere,
   renderScene,
+  getPerformance = () => ({}),
 }) {
   const shore = createShoreView({
     renderScene,
@@ -87,15 +131,19 @@ export function createStageView({
   const burial = createBurial(stage, reducedMotion, renderScene);
   const gestures = createStageGestures(cast, reducedMotion, cardIsClosed);
   const showGreekCast = greekStage(stage, reducedMotion, shore.inkUnavailable);
-  let shot;
-  function frameCard(id, play = false) {
+  let shot, latestPerformance = null;
+  function frameCard(ids, play = false) {
     const world = getWorld(), viewer = currentActor(world);
-    shot = null;
-    if (!id || cardIsClosed(id)) return;
-    const focus = cardShot(world, viewer, id, tableHolder(world, id), play);
-    if (focus.subject && cardIsClosed(focus.subject)) return;
-    shot = { ...focus, viewer, place: placeHere(), seed: world.run?.seed };
+    const focus = frameShot(world, viewer, ids, play, cardIsClosed);
+    shot = focus && { ...focus, viewer, place: placeHere(), seed: world.run?.seed };
   }
+  function setPerformance(perf) {
+    latestPerformance = perf ?? null;
+    stage.dataset.performancePhase = latestPerformance?.phase || "idle";
+    shore.setPerformance?.(latestPerformance);
+    showGreekCast.setPerformance?.(latestPerformance);
+  }
+  const syncPerformance = createPerformanceSync({ read: getPerformance, apply: setPerformance });
   let renderedCast = "";
   const shownStageLevels = new Map();
   const showPreferredLocations = createPreferredLocationsView(
@@ -560,14 +608,15 @@ export function createStageView({
     }
     for (const prop of floor.children)
       prop.toggleAttribute("data-card-detail", !!frame?.item && prop.dataset.item === frame.item);
+    const speaking = !resolvedBeat && !reviewing && !blind && !dreamReader && !sleepLight.hold &&
+      !reducedMotion.matches && !stage.hasAttribute("data-combat") && !trailDarkness &&
+      scene.activeSpeaker && !cardIsClosed(scene.activeSpeaker) ? scene.activeSpeaker : null;
     shore.render({
       id, painting, world, night, trailDarkness, traveler: currentActor(world),
       upgrade, resident: resident && !home,
       oak: id === "forest-oak" && !cardIsCovered("oak") && view.actors.oak?.place === id,
       frame,
-      speaker: !frame && !resolvedBeat && !reviewing && !blind && !dreamReader && !sleepLight.hold &&
-        !reducedMotion.matches && !stage.hasAttribute("data-combat") && !trailDarkness &&
-        scene.activeSpeaker && !cardIsClosed(scene.activeSpeaker) ? scene.activeSpeaker : null,
+      speaker: !frame || world.actors[speaking]?.place === id ? speaking : null,
       depth: upgrade ? null : authored.depth, overlay: scene.overlay,
       blocked: blind || paintedReview || dreamReader || sleepLight.hold || cardIsCovered(id) ||
         stage.matches('[data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'),
@@ -629,6 +678,7 @@ export function createStageView({
       obscured,
       reviewing: paintedReview,
     });
+    setPerformance(latestPerformance);
     // A reveal off stage (a place card, someone elsewhere) fades nothing later.
     stageReveals.clear();
     hauntScene(stage, scene.locationId, {
@@ -639,7 +689,7 @@ export function createStageView({
   }
 
   return {
-    prepareStage, frameCard,
+    prepareStage, frameCard, setPerformance, syncPerformance,
     dropFigure,
     renderStageScene,
     clearRenderedCast() {

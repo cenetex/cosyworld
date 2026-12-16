@@ -43,6 +43,36 @@ import {
 } from "./shared.mjs";
 import { hiddenFor } from "./unlock-view.mjs";
 
+export function frontBeatOf(front, viewer, shown = true) {
+  if (!front || !shown) return null;
+  const line = front.line || null;
+  if (!line && !front.silent) return null;
+  const text = line?.text ?? "";
+  const speaker = front.speakerId ?? line?.actorId ?? null;
+  const partner = line?.targetId ?? null;
+  return {
+    speaker,
+    listener: speaker === viewer ? partner : partner ?? viewer ?? null,
+    text,
+    silent: front.silent === true || ["", "…", SILENT_TEXT].includes(text.trim()),
+    key: front.key,
+  };
+}
+
+export function createBeatTracker(onBeatChange = () => {}) {
+  let beat = null;
+  return {
+    get: () => beat,
+    update(next) {
+      const changed = next?.key !== beat?.key || next?.speaker !== beat?.speaker ||
+        next?.silent !== beat?.silent || !next !== !beat;
+      beat = next;
+      if (changed) onBeatChange(beat);
+      return changed;
+    },
+  };
+}
+
 export function createDialogueStack({
   dialogue,
   speechRow,
@@ -127,7 +157,9 @@ export function createDialogueStack({
   leaveToOpening,
   lineKey,
   sceneCards,
+  onBeatChange = () => {},
 }) {
+  const frontBeat = createBeatTracker(onBeatChange);
   const {
     animate: animateStack,
     foldGhost,
@@ -578,6 +610,7 @@ export function createDialogueStack({
       );
     }
     if (sharedSession) renderRoomStatus(sharedSession);
+    frontBeat.update(frontBeatOf(front, viewer, showFront));
     animateStack(direction, ghost);
     syncPhase();
   }
@@ -954,5 +987,6 @@ export function createDialogueStack({
       announcedBeat = value;
     },
     getFrontCaptions: () => frontCaptions,
+    getFrontBeat: frontBeat.get,
   };
 }
