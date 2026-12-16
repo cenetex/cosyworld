@@ -511,6 +511,9 @@ export function createShoreActors(stage, ready, gl) {
       gl.enable(gl.DEPTH_TEST);
       gl.depthMask(true);
       gl.depthFunc(gl.LESS);
+      gl.disable(gl.BLEND);
+      gl.disable(gl.CULL_FACE);
+      gl.colorMask(true, true, true, true);
       try {
         for (const draw of draws) draw(scene, mirror);
         if (!mirror) {
