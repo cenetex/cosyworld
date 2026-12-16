@@ -86,28 +86,16 @@ export function relayTalkOpen(world, actor, target) {
     (canRetell(world, actor, target, topic) && canSpeak(world, actor)));
 }
 
-function tellAuthored(world, event, marker, addLog) {
-  if (!marker) return false;
-  const { speaker, listener, locationId } = marker;
-  const witnesses = [speaker, listener];
-  const line = {
-    kind: "dialogue",
-    actorId: speaker,
-    targetId: listener,
-    locationId,
-    cast: witnesses,
-    witnesses,
-    sourceSeq: event.seq,
-  };
-  if (!applyTalkDisclosure(world, marker, line)) return false;
-  addLog?.(world, people[speaker].name, world.knowledge.facts[marker.factId].text, line);
-  return true;
+function tellAuthored(world, marker) {
+  return marker && applyTalkDisclosure(world, marker, {
+    actorId: marker.speaker, locationId: marker.locationId,
+  });
 }
 
-function relayTopic(world, action, event, choice, pairs, topic, addLog) {
+function relayTopic(world, action, event, choice, pairs, topic) {
   if (choice?.topicId === topic.id && canSpeak(world, action.target)) {
-    return tellAuthored(world, event, reserveKnowledge(world, action.target, action.actor, event,
-      [{ ...topic, said: true, commitChoice: true }]), addLog);
+    return tellAuthored(world, reserveKnowledge(world, action.target, action.actor, event,
+      [{ ...topic, said: true, commitChoice: true }]));
   }
   for (const [speaker, listener] of pairs) {
     const said = canHearSource(world, speaker, listener, topic);
@@ -116,7 +104,7 @@ function relayTopic(world, action, event, choice, pairs, topic, addLog) {
       (memory.kind === "witnessed" || memory.learnedTurn < world.turn))) ||
       !canSpeak(world, speaker)) continue;
     const marker = reserveKnowledge(world, speaker, listener, event, [{ ...topic, said }]);
-    if (marker?.factId === topic.id && tellAuthored(world, event, marker, addLog)) return true;
+    if (marker?.factId === topic.id && tellAuthored(world, marker)) return marker;
   }
   return false;
 }
@@ -177,12 +165,24 @@ function nextRequest(world, speaker, listener, turn = world.turn + 1) {
   return best;
 }
 
-export function shareRequests(world, actor, target, event, addLog) {
+function requestDetails(world, fact) {
+  const owner = fact.source.actorId, { kind, target } = world.actors[owner].want;
+  return { owner, kind, target, factId: fact.id };
+}
+
+export function requestToRelay(world, speaker, listener) {
+  const fact = nextRequest(world, speaker, listener);
+  return fact ? [requestDetails(world, fact)] : [];
+}
+
+export function shareRequests(world, actor, target, event) {
+  const shared = { [actor]: { requests: [] }, [target]: { requests: [] } };
   if (actor === target || !world.actors[target] || world.actors[actor].place !== world.actors[target].place ||
-      awayAvatar(world, actor) || awayAvatar(world, target)) return;
+      awayAvatar(world, actor) || awayAvatar(world, target)) return shared;
   for (const [speaker, listener] of [[actor, target], [target, actor]]) {
     const fact = nextRequest(world, speaker, listener, world.turn);
-    if (fact && tellAuthored(world, event, reserveQuest(world, fact.id, speaker, listener, event), addLog)) {
+    if (fact && tellAuthored(world, reserveQuest(world, fact.id, speaker, listener, event))) {
+      shared[speaker].requests.push(requestDetails(world, fact));
       recallQuest(world, listener, fact.id);
       copyQuote(world, fact.source.actorId, speaker, listener);
     }
@@ -191,14 +191,14 @@ export function shareRequests(world, actor, target, event, addLog) {
         canSpeak(world, speaker) && revealed(world, speaker, want, listener))
       learnTold(world, speaker, listener, want);
   }
+  return shared;
 }
 
 const reserveKnowledge = (world, speaker, listener, event, topics) =>
   reserveFact(world, speaker, listener, event, topics, fact => !world.actors[fact.source.actorId]);
 
-export function talkKnowledge(world, action, event, choice, addLog) {
-  const visible = humanPresent(world, action.actor) || humanPresent(world, action.target);
-  shareRequests(world, action.actor, action.target, event, visible ? addLog : null);
+export function talkKnowledge(world, action, event, choice) {
+  const shared = shareRequests(world, action.actor, action.target, event);
   const pairs = [
     [action.actor, action.target],
     [action.target, action.actor],
@@ -206,9 +206,13 @@ export function talkKnowledge(world, action, event, choice, addLog) {
   const traveler = controlledByHuman(world, action.actor);
   if (traveler) pairs.reverse();
   if (traveler)
-    for (const topic of relayedTopics)
-      if ((!choice?.topicId || choice.topicId === topic.id) &&
-        relayTopic(world, action, event, choice, pairs, topic, addLog)) return;
+    for (const topic of relayedTopics) {
+      if (choice?.topicId && choice.topicId !== topic.id) continue;
+      const heard = relayTopic(world, action, event, choice, pairs, topic);
+      if (!heard) continue;
+      shared[heard.speaker].topics = [topic];
+      return shared;
+    }
   for (const [speaker, listener] of pairs) {
     if (!canSpeak(world, speaker)) continue;
     const topics = authoredKnowledgeTopics().flatMap((topic) => {
@@ -232,7 +236,14 @@ export function talkKnowledge(world, action, event, choice, addLog) {
         : scyllaGuide(speaker)
           ? reserveLaneKnowledge(world, speaker, listener, event, scyllaDirections(world, speaker, listener))
           : null;
-      if (tellAuthored(world, event, marker, addLog)) break;
+      if (tellAuthored(world, marker)) {
+        if (topic) shared[speaker].topics = [topic];
+        else {
+          const [from, to] = marker.factId.slice(5).split(">");
+          shared[speaker].lanes = [{ from, to, factId: marker.factId }];
+        }
+        break;
+      }
     }
     const lane = scyllaGuide(speaker) ? null : laneToTell(world, speaker, listener);
     const port = lane && atPort(world, speaker) && !topics.some((t) => t.said);
@@ -251,6 +262,7 @@ export function talkKnowledge(world, action, event, choice, addLog) {
     )
       break;
   }
+  return shared;
 }
 
 export function applyTalkDisclosure(world, marker, line) {
@@ -260,7 +272,6 @@ export function applyTalkDisclosure(world, marker, line) {
   const { factId, listener, turn } = heard;
   line.disclosedFactId = factId;
   // Generated words may already have been published by the streaming path.
-  // Native lines receive their marker here before addLog records them.
   const remembered = world.placeDialogue?.[location]?.find((r) => r.seq === line.seq);
   if (remembered) remembered.disclosedFactId = factId;
   const { kind, topic } = world.knowledge.facts[factId].source;

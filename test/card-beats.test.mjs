@@ -468,10 +468,11 @@ describe("combat beats from the rules", () => {
     start.items.lamp.holder = "keeper";
     for (const id of muted) start.actors[id].curses = { mute: { by: "keeper", turn: 0 } };
     const talked = act(start, { kind: "talk", target: "moth" });
-    const [caption] = sceneBeats(talked).at(-1).actions;
-    expect(caption).toMatchObject({ kind: "talk", icon: "✋" });
-    expect(caption.text.startsWith(text)).toBe(true);
-    if (!muted.includes("moth")) expect(caption.text).toContain("Pip wants");
+    const beat = sceneBeats(talked).at(-1);
+    expect(beat.actions[0]).toMatchObject({ kind: "talk", icon: "✋" });
+    expect(beat.actions[0].text.startsWith(text)).toBe(true);
+    if (!muted.includes("moth"))
+      expect(beat.cards).toMatchObject([{ kind: "want", id: "lamp", owner: "moth", dir: "receive" }]);
   });
 
   it("shows a concrete caption for a silent Talk and hides it when pending or spoken", () => {
@@ -482,12 +483,11 @@ describe("combat beats from the rules", () => {
     const talked = act(start, { kind: "talk", target: "moth" });
     const beats = sceneBeats(talked);
     const quietTalk = beats.at(-1);
-    expect(quietTalk.actions[0].text).toMatch(
-      /^Vale talked with Pip\. Pip wants/u,
-    );
-    const again = act(talked, { kind: "talk", target: "moth" });
-    expect(sceneBeats(again).at(-1).actions[0].text).toBe(
-      "Vale chats with Pip.",
-    );
+    expect(quietTalk.actions[0].text).toBe("Vale chats with Pip.");
+    expect(quietTalk.cards).toMatchObject([{ kind: "want", id: "lamp", owner: "moth", fresh: true }]);
+    expect(talked.knowledge.known.vale["quest:moth:lamp"]).toMatchObject({ teller: "moth" });
+    const again = sceneBeats(act(talked, { kind: "talk", target: "moth" })).at(-1);
+    expect(again.actions[0].text).toBe("Vale chats with Pip.");
+    expect(again.cards).toMatchObject([{ kind: "want", id: "lamp", fresh: false }]);
   });
 });

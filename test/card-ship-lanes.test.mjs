@@ -140,26 +140,23 @@ describe("knowing a lane is personal", () => {
     expect(talk).toBeDefined();
     const played = ask(s, "vale", "play", { action: talk });
     expect(played.ok, played.error).toBe(true);
-    const clue = played.events.find((e) => e.disclosedFactId);
-    expect(clue).toMatchObject({
-      text: "Ships for The Lemnian Cave leave from Pagasae Anchorage.",
-      disclosedFactId: `lane:${pagasae}>${lemnos}`,
-      actorId: pilot,
-      targetId: "vale",
-      witnesses: [pilot, "vale"],
-    });
-    expect(clue.generated).toBeUndefined();
+    const laneCards = (events) => events.flatMap((e) => e.exchanged ?? [])
+      .filter((e) => e.from === pilot && e.to === "vale").flatMap((e) => e.cards).filter((c) => c.kind === "lane");
+    expect(laneCards(played.events)).toEqual([
+      { kind: "lane", id: lemnos, at: pagasae, factId: `lane:${pagasae}>${lemnos}`, fresh: true },
+    ]);
+    expect(played.events.some((e) => e.disclosedFactId)).toBe(false);
     s = reload(played.world);
+    expect(s.knowledge.known.vale[`lane:${pagasae}>${lemnos}`]).toMatchObject({ teller: pilot });
     expect(knowsLane(s, "vale", pagasae, lemnos)).toBe(true);
     expect(knowsLane(s, "vale", lemnos, pagasae)).toBe(true);
-    expect(knowsFact(s, "mara", clue.disclosedFactId)).toBe(false);
+    expect(knowsFact(s, "mara", `lane:${pagasae}>${lemnos}`)).toBe(false);
     const chart = act(s, "vale", "talk", pilot);
     expect(knowsLane(chart, "vale", pagasae, "greek-sicily")).toBe(true);
     const egyptChart = act(chart, "vale", "talk", pilot);
     expect(knowsLane(egyptChart, "vale", pagasae, "greek-egypt-tomb")).toBe(true);
     const outOfDirections = act(egyptChart, "vale", "talk", pilot);
-    expect(outOfDirections.log.filter((line) => line.actorId === pilot && line.disclosedFactId)
-      .map((line) => line.disclosedFactId)).toEqual([
+    expect(laneCards(outOfDirections.log).map((card) => card.factId)).toEqual([
       `lane:${pagasae}>${lemnos}`,
       `lane:${pagasae}>greek-sicily`,
       `lane:${pagasae}>greek-egypt-tomb`,

@@ -6,6 +6,7 @@ import { beginWalk } from "./world/shared-walk.mjs";
 import { settleLamp } from "./lamp-state.mjs";
 import { refuelCarried, settleCarriedFuel } from "./lamp-refuel.mjs";
 import { hearShade, recordConversation, settleCompany } from "./conversation.mjs";
+import { talkExchanges } from "./world/card-exchange.mjs";
 import { recordPublicKnowledge, talkKnowledge } from "./world/talk-knowledge.mjs";
 export { applyTalkDisclosure } from "./world/talk-knowledge.mjs";
 import { pressureBeforeGive } from "./handover.mjs";
@@ -86,7 +87,7 @@ import {
   packOf,
 } from "./pack-registry.mjs";
 import { authoredWant } from "./want-talk.mjs";
-import { dailyRumours, dayOf, noteRumours, talkRumours } from "./world/rumours.mjs";
+import { dailyRumours, dayOf, noteRumours } from "./world/rumours.mjs";
 import {
   markCrossed,
   beginRound,
@@ -959,7 +960,9 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   if (repair) { event.repaired = true; closeRepaired(s, repair); }
   settleCompany(s, entityActive);
   if (a.kind === "talk") {
-    talkKnowledge(s, a, event, topicChoice, addLog);
+    const shared = talkKnowledge(s, a, event, topicChoice);
+    const exchanged = talkExchanges(s, a.actor, a.target, shared);
+    if (exchanged.length) event.exchanged = exchanged;
     openGateOnTalk(s, a.actor, a.target);
     settleGrievance(s, a, event, addLog);
   }
@@ -1011,8 +1014,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   );
   recordPublicKnowledge(s, event, settled, hands);
   if (a.kind === "talk") talkQuest(s, a.actor, a.target, wantAPI(s));
-  if (a.kind === "talk" && s.actors[a.target] && controlledByHuman(s, a.actor))
-    talkRumours(s, a.actor, a.target);
   refuelCarried(s, addLog);
   if (requestAccepted || a.kind === "drop") settleCrafting(s, a, nameOf, (text, locationId, outcome) =>
     addLog(s, "World", text, {

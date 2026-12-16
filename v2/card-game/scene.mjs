@@ -1,6 +1,6 @@
 import { aetherShade, wildernessDoorOpen } from "./rules.mjs";
 import { solarForm } from "./solar-forms.mjs";
-import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, nativeDisclosure, LISTENER, sceneChanges, corpseAt, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine, isForm, packOf, artBack, artShape } from "./rules.mjs";
+import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, LISTENER, sceneChanges, corpseAt, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine, isForm, packOf, artBack, artShape } from "./rules.mjs";
 
 import { daylightBackdrop, locationDaylight } from "./daylight.mjs";
 import { avatarImage } from "./scarves.mjs";
@@ -955,10 +955,9 @@ export function witnessed(entry, actor = "vale") {
   return Boolean(entry.cast?.includes(actor));
 }
 
-export function isSceneText(entry, shared = false, viewer) {
-  if (nativeDisclosure(entry)) return nativeDisclosure(entry, viewer);
+export function isSceneText(entry, shared = false) {
   return Boolean(
-    entry?.generated && !isLegacyElysiumLine(entry) &&
+    entry?.generated === true && !isLegacyElysiumLine(entry) &&
       (entry.kind === "dialogue" ||
         (entry.kind === "narration" &&
           (shared || Boolean(people[entry.actorId])))),

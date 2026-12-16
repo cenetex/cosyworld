@@ -30,11 +30,14 @@ it("tells the Keeper exactly Pip’s learned request, retaining the source and b
   expect(after.knowledge.known.keeper[lamp]).toMatchObject({ kind: "heard", teller: "vale" });
   expect(after.knowledge.known.vale[lamp].teller).toBe("moth");
   expect(knowsFact(after, "vale", "quest:keeper:pond")).toBe(true);
-  expect(after.log.filter(e => e.disclosedFactId === lamp)).toMatchObject([
-    { actorId: "vale", targetId: "keeper", text: "Pip wants the lit Lamp.", witnesses: ["vale", "keeper"] },
-  ]);
+  const relayed = (w) => w.log.findLast(e => e.verb === "talk").exchanged
+    .filter(e => e.from === "vale" && e.to === "keeper").flatMap(e => e.cards).filter(c => c.factId === lamp);
+  expect(relayed(after)).toEqual([{ kind: "want", id: "lamp", owner: "moth", targetKind: "item", factId: lamp, fresh: true }]);
+  expect(after.log.some(e => e.disclosedFactId === lamp || e.kind === "dialogue" && !e.generated)).toBe(false);
   expect(after.knowledge.pending.some(p => p.factId === lamp)).toBe(false);
-  expect(talk(after, "keeper").log.filter(e => e.disclosedFactId === lamp)).toHaveLength(1);
+  const again = talk(after, "keeper");
+  expect(relayed(again)).toEqual([]);
+  expect(again.knowledge.known.keeper[lamp]).toEqual(after.knowledge.known.keeper[lamp]);
   s.actors.moth.want.lit = false;
   expect(knowsFact(talk(s, "keeper"), "keeper", lamp)).toBe(false);
 });
