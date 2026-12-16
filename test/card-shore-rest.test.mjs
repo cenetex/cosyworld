@@ -63,10 +63,10 @@ it("fits the hem once per transition and restores the original walking weights",
   const gl = new Proxy({
     createBuffer: () => ({}),
     bindBuffer: (_, buffer) => { target = buffer; },
-    bufferData: (_, data) => { target.data = data; },
-    bufferSubData: (_, offset, data) => {
-      if (data instanceof Uint8Array)
-        uploads.push({ data, original: target.data.subarray(offset, offset + data.length) });
+    bufferData: (_, data) => {
+      if (target.data && data instanceof Uint8Array)
+        uploads.push({ data: data.slice(), original: target.data.slice() });
+      else if (data instanceof Uint8Array) target.data = data.slice();
     },
   }, { get: (o, key) => o[key] ?? (() => {}) });
   const rig = await shoreRig(gl, await greek("greek-antigone"));
