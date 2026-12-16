@@ -357,7 +357,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
   }[id] ?? [1, 0.83, 0.53];
   let lastTurn,
     lastTime,
-    glance = 0, light = 0;
+    glance = 0, light = 0, speech = 0;
   function renderActor(
     {
       name,
@@ -374,6 +374,8 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       combat,
       reduced,
       expression,
+      typing,
+      mood,
       facing,
       preview,
       framing = 0.88,
@@ -420,6 +422,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     const aim = !combat && !route?.walking && !reduced ? preview || 0 : 0;
     glance += (aim - glance) * ease;
     light += ((route?.keyLight ?? 0) - light) * ease;
+    speech += ((typing && !reduced && !resting && !combat && !route?.walking ? 1 : 0) - speech) * ease;
     const settled = route ? 1 - Math.max(strength, Math.abs(glance)) : 0;
     const pitch = playable(id) && !roll ? 11 : id === "moth" ? 5 : 2;
     const look = id === "moth" ? 19 : playable(id) && turn < 0 ? -10 : 0;
@@ -429,17 +432,19 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       ? { weights: [.14, .14, .75, .1, .24, .24, turn > 0 ? -.18 : .18, 0, 0] }
       : !reduced && !resting && !combat && !route?.walking &&
       !route?.reach && !route?.trading && !transfer && !prior && !aim
-      ? expressionAt(time, expression, facing, fates) : null;
+      ? expressionAt(time, expression, facing, fates, mood) : null;
+    const beat = speech > .005 ? speech * (.5 + .5 * Math.sin(now / 530)) : 0;
     const acting =
       combat ||
-      (face || settled > 0 || Math.abs(glance) > 0.005
+      (face || settled > 0 || Math.abs(glance) > 0.005 || beat
         ? {
             Head: [
               pitch * settled - 3 * Math.abs(glance) + 10 * (route?.nod || 0) + (face?.nod ?? 0),
               look * settled - 23 * glance + 7 * (face?.gaze ?? 0),
               face?.tilt ?? 0,
             ],
-            Chest: [0, -5 * glance, 0],
+            Chest: [1.6 * speech * Math.sin(now / 410), -5 * glance, 0],
+            ...(beat && { "Forearm.R": [-9 * beat, 0, 2.5 * beat] }),
           }
         : null);
     const near = (a, b) => b + Math.atan2(Math.sin(a - b), Math.cos(a - b));

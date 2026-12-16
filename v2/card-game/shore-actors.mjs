@@ -5,6 +5,7 @@ import { combatCue, combatJoints, sampleJoints } from "./shore-combat.mjs";
 import { propMount } from "./shore-props.mjs";
 import { placement, playable, sceneRig, companyRig } from "./shore-route.mjs";
 import { sceneTracer } from "./black-pond/ink/tracing.mjs";
+import { liveCue } from "./greek-stage.mjs";
 
 const traveller = id => playable(id) || companyRig(id);
 let residents, voidCast, sizer;
@@ -54,7 +55,13 @@ function visibleActor(stage, state, id) {
   return state.company || playable(id) || held ? { ...actor, carrying: actor.lamp || !!item || !!held } : actor;
 }
 
-function performanceFor(previous, actor, state, place, now) {
+export const expressionOf = (actor, live) => live
+  ? liveCue(live, actor.id, actor.selected, !!actor.figure.dataset.gaze)
+  : { typing: false, expression: actor.pose === "speak" ? "speak"
+    : actor.pose !== "listen" ? null
+    : actor.selected ? "focus" : actor.figure.dataset.gaze ? "listen" : null };
+
+function performanceFor(previous, actor, state, place, now, live) {
   const { id, lamp, lit, walking, facing, selected, carrying = lamp, fates, held } = actor;
   const same = previous && previous.place === place && previous.lamp === lamp && previous.rest === actor.rest;
   let action = same && !state.reduced ? previous.action : null;
@@ -82,9 +89,7 @@ function performanceFor(previous, actor, state, place, now) {
     selected,
     rest: actor.rest,
     preview: actor.preview,
-    expression: actor.pose === "speak" ? "speak"
-      : actor.pose !== "listen" ? null
-      : selected ? "focus" : actor.figure.dataset.gaze ? "listen" : null,
+    ...expressionOf(actor, live),
     carrying,
     lamp,
     lit,
@@ -140,8 +145,8 @@ function sample(current, now, combat, toward) {
   };
 }
 
-function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
-  let viewer, shotStart, remote;
+function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id, live = () => null) {
+  let viewer, shotStart, remote, seen;
   let figure, canvas, gl, draw, observer, current;
   let resources, mesh, loading, deadline, delayed;
   let cue, standing, company, leaving, lampInScene, hiddenCloth;
@@ -444,7 +449,8 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
     }
     const place =
       actor.remote?.site.id ?? state.place ?? stage.querySelector("#backdrop")?.dataset.place;
-    current = performanceFor(prior, actor, state, place, performance.now());
+    seen = actor;
+    current = performanceFor(prior, actor, state, place, performance.now(), live());
     if (!stage.hasAttribute("data-combat")) rest();
     refresh();
   }
@@ -470,7 +476,12 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id) {
     grip(mesh.hasHeld, pose[0], pose[1]);
     return pose[2];
   }
-  return { role, update, dispose, step, refresh, dead: () => stopped, ready: () => !!figure && !!mesh && (!current.lamp || mesh.lampReady) };
+  function perform() {
+    if (!seen || !current || stopped) return;
+    current = { ...current, ...expressionOf(seen, live()) };
+    refresh();
+  }
+  return { role, update, perform, dispose, step, refresh, dead: () => stopped, ready: () => !!figure && !!mesh && (!current.lamp || mesh.lampReady) };
 }
 
 export function createShoreActors(stage, ready, gl) {
@@ -493,8 +504,15 @@ export function createShoreActors(stage, ready, gl) {
     attributeFilter: ["data-combat"],
   });
   let draws = [],
-    scene;
+    scene,
+    livePerformance = null;
+  const live = () => livePerformance;
   return {
+    setPerformance(perf) {
+      livePerformance = perf ?? null;
+      for (const layer of layers.values()) layer.perform();
+      ready?.();
+    },
     hasModel: rigReady,
     get castPaint() { return castPaint; },
     step(now, lighting) {
@@ -538,7 +556,7 @@ export function createShoreActors(stage, ready, gl) {
         active.add(id);
         if (layers.get(id)?.role === role && !(moved && layers.get(id).dead())) continue;
         layers.get(id)?.dispose();
-        layers.set(id, portrait(stage, id, prop, ready, gl, rigReady, role));
+        layers.set(id, portrait(stage, id, prop, ready, gl, rigReady, role, live));
       }
       for (const [id, layer] of layers) {
         if ((companyRig(id) || (playable(id) && id !== "vale")) && !active.has(id)) {

@@ -119,8 +119,14 @@ export function meeting(actors, first, second, kind, start, speed = 1) {
     start,
     duration,
     kind,
-    back: end + { talk: 1750, give: 2250, trade: 3090, fight: Infinity }[kind],
+    back: end + { talk: Infinity, give: 2250, trade: 3090, fight: Infinity }[kind],
   };
+}
+
+export function releaseMeeting(cue, now, holdMs = 900) {
+  if (!cue || cue.kind !== "talk") return cue;
+  if (!Number.isFinite(cue.back)) cue.back = Math.max(now, cue.start + cue.duration) + holdMs;
+  return cue;
 }
 
 function walk(from, to, u, returning = false) {
@@ -183,7 +189,7 @@ function trade(pose, cue, elapsed, first, middle, side) {
   };
 }
 
-function gather(actors, homes, cue, now, close) {
+function gather(actors, homes, cue, now, close, perf = null) {
   const a = homes.get(cue.first),
     b = homes.get(cue.second);
   if (!a || !b || now >= cue.back + cue.duration) return;
@@ -238,10 +244,9 @@ function gather(actors, homes, cue, now, close) {
         pose.point.x += side * reach * settle;
       }
       if (!combat && !back && u === 1) {
-        const reply = (now - cue.start - cue.duration) / 1000;
-        pose.nod = Math.sin(
-          Math.PI * smooth((reply - (id === cue.first ? 0.04 : 0.82)) / 0.7),
-        );
+        pose.nod = !perf?.typing ? 0
+          : perf.speaker === id ? 0.35 * (0.5 + 0.5 * Math.sin(now / 260))
+          : perf.listener === id ? 0.18 * (0.5 + 0.5 * Math.sin(now / 520)) : 0;
       }
     } else pose.restTurn = -side * 1.1 - 0.2;
     poses.set(id, pose);
@@ -388,15 +393,22 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     actors.some(a => !a.leaving && a.slot === 1 && a.rest === "Sleep");
   const gathering =
     !trip && state.meeting
-      ? gather(actors, homes, state.meeting, now, close)
+      ? gather(actors, homes, state.meeting, now, close, state.performance)
       : null;
   if (!gathering) state.meeting = null;
+  const pair = !trip && !gathering && state.frame?.kind === "pair" && state.frame.subject && state.frame.partner
+    ? [state.frame.subject, state.frame.partner] : null;
   for (const actor of actors) {
     const { id, figure } = actor;
     const prior = placement.get(figure);
     const home = homes.get(id);
     const traveler = id === state.traveler || id === trip?.companion;
     let pose = gathering?.get(id);
+    const facing = pair?.indexOf(id) ?? -1;
+    if (facing >= 0 && home && homes.get(pair[1 - facing]) && !actor.leaving) {
+      const side = home.x < homes.get(pair[1 - facing]).x ? -1 : 1;
+      pose = { point: home, restTurn: -side * 1.18 - 0.34 };
+    }
     if (actor.leaving || (trip?.finish && !traveler)) {
       const point = actor.origin ?? prior?.point ?? home;
       pose = actor.exit

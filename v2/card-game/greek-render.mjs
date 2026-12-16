@@ -9,25 +9,26 @@ import { collections, guest } from "./black-pond/ink/cast.mjs";
 import { loadCast, modelFamily, stageRecipe } from "./stage-cast.mjs";
 import { voidModels, voidSeed } from "./void-models.mjs";
 import { greekModels, greekCast } from "./greek-models.mjs";
+import { liveCue } from "./greek-stage.mjs";
 const recipes = new Map(
   [...collections.pond, ...collections.greek, ...collections.spirits].map(
     (recipe) => [recipe.id, recipe],
   ),
 );
 
-export function createGreekRenderer(stage, reduced) {
+export function createGreekRenderer(stage, reduced, live = () => null) {
   const renderStage = inkStage(stage, reduced, () => stagePalette(stage));
   let actors;
   return {
     show(entries, place) {
-      if (entries.length) actors ??= createCast(stage, reduced);
+      if (entries.length) actors ??= createCast(stage, reduced, live);
       actors?.show(entries);
       renderStage(place);
     },
   };
 }
 
-function createCast(stage, reduced) {
+function createCast(stage, reduced, live) {
   const scratch = document.createElement("canvas");
   let height = 600, width = 400;
   let device = setupInk(scratch);
@@ -125,7 +126,10 @@ function createCast(stage, reduced) {
           canvas.height = height;
           ctx.globalCompositeOperation = "copy";
         }
-        const speaking = actor.pose === "speak";
+        const perf = live();
+        const cue = perf ? liveCue(perf, actor.id, false, actor.pose === "listen" && !!actor.gazeTargetId)
+          : { expression: actor.pose === "speak" ? "speak" : actor.pose === "listen" && actor.gazeTargetId ? "listen" : null };
+        const speaking = cue.expression === "speak";
         slot.time += dt;
         const moving =
           !reduced.matches && actor.pose === "walk" && slot.time < 0.89;
@@ -143,6 +147,8 @@ function createCast(stage, reduced) {
           moving,
           speaking,
           listening: actor.pose === "listen" && !!actor.gazeTargetId,
+          expression: cue.expression,
+          mood: cue.mood,
           palette,
           night: palette.night,
           walk: moving ? slot.time : null,
@@ -197,7 +203,7 @@ function createCast(stage, reduced) {
           ensemble: true,
           anime: true,
           reaction: s.motion && !s.moving
-            ? expressionAt(s.time, s.speaking ? "speak" : s.listening ? "listen" : null, s.facing)
+            ? expressionAt(s.time, s.expression, s.facing, undefined, s.mood)
             : null,
           walk: s.walk !== null,
           perform: s.speaking && s.motion,

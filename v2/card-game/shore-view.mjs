@@ -29,7 +29,7 @@ import { backdrop as placePainting } from "./scene.mjs";
 import { sceneLights, sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
 import { cameraMove, cardCamera, followCamera } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
-import { advanceCompany, advanceResidents, companyCast, residentCast, meeting } from "./shore-company.mjs";
+import { advanceCompany, advanceResidents, companyCast, residentCast, meeting, releaseMeeting } from "./shore-company.mjs";
 const key = "cosyworld.shore3d";
 export { shorePlace };
 export { shoreCamera };
@@ -377,18 +377,18 @@ export function createShoreView({
     if (!frame && state && !document.hidden)
       frame = requestAnimationFrame(draw);
   }
-  let focus, framing;
+  let focus, framing, live = null;
   const presence = new WeakMap();
   const move = cameraMove();
   function compose(base, now, w, h, floor) {
     const frame = state.frame ?? state.line;
     if (!frame) framing = null;
-    else if (frame !== framing?.frame || framing.w !== w || framing.h !== h || Math.abs(framing.floor - floor) > .001) {
+    else if (frame !== framing?.frame || (state.meeting && frame.kind === "pair") || framing.w !== w || framing.h !== h || Math.abs(framing.floor - floor) > .001) {
       const head = id => {
         const actor = state.actors.find(a => a.id === id && !a.leaving);
         const pose = actor && placement.get(actor.figure);
         if (!pose?.point) return;
-        const p = pose.home ?? pose.point;
+        const p = (state.meeting ? pose.point : pose.home) ?? pose.point;
         const seated = frame.kind === "face" && state.site.id === "greek-harbor" && actor.rest === "Sleep";
         return { ...p, y: p.y + pose.metres * (seated ? .48 : 1) };
       };
@@ -513,8 +513,9 @@ export function createShoreView({
     const camera = frameScene(base, now, width, height, level, t);
     if (moving && !state.movingLens) posed = null;
     const talking = state.meeting?.kind === "talk" && state.frame?.kind === "pair";
-    if (focus || talking) {
-      const name = focus ? "shoulder" : "talk";
+    const approach = state.performance?.phase === "approach" && !!state.frame?.subject;
+    if (focus || talking || approach) {
+      const name = focus ? "shoulder" : talking ? "talk" : "approach";
       if (stage.dataset.shoreShot !== name) stage.dataset.shoreShot = name;
     } else if (stage.dataset.shoreShot) {
       delete stage.dataset.shoreShot;
@@ -568,7 +569,8 @@ export function createShoreView({
           if (!pose || pose.walking || pose.offscreen) continue;
           const lead = id === subject;
           const partner = id === framing?.frame.partner;
-          const show = !subject || line || lead || partner || (!tight && id === state.traveler) ? 1 : 0;
+          const show = !subject || line || lead || partner || id === state.performance?.speaker ||
+            (!tight && id === state.traveler) ? 1 : 0;
           const old = presence.get(figure) ?? 1;
           const fade = state.movingLens ? Math.min(1, elapsed / 90) : 1;
           pose.presence = old + (show - old) * fade;
@@ -732,7 +734,11 @@ export function createShoreView({
     let encounter;
     if (!walk && !reducedMotion.matches && state && state.seed === world.run?.seed && !moved) {
       const partner = conversationTarget(state, world, id, traveler);
-      if (company && partner) encounter = meeting(visible, traveler, partner, "talk", performance.now());
+      if (company && partner) {
+        encounter = meeting(visible, traveler, partner, "talk", performance.now());
+        if (!["approach", "speaking", "hold"].includes(live?.phase))
+          releaseMeeting(encounter, performance.now(), 1750);
+      }
       else if (state.turn === world.turn || state.meeting?.turn === world.turn ||
           state.meeting?.kind === "fight") encounter = state.meeting;
     } else focus = null;
@@ -743,6 +749,7 @@ export function createShoreView({
       seed: world.run?.seed,
       company,
       meeting: encounter,
+      performance: live,
       frame: input.frame, continuous: !!state && !moved,
       line: !walk && !encounter && input.speaker && visible.some(a => a.id === input.speaker)
         ? state?.line?.subject === input.speaker && !moved ? state.line
@@ -774,6 +781,7 @@ export function createShoreView({
             schedule,
             canvas.getContext("webgl2"),
           );
+          models.setPerformance?.(live);
           gpu.drawCast = mirror => {
             if (!mirror) gpu.rooms?.draw(gpu.presented, stage, data, canvas.width, canvas.height, time);
             models.render(mirror);
@@ -892,7 +900,7 @@ export function createShoreView({
       const to = state.actors.find(a => a.id === targetId).figure;
       const fromFigure = state.actors.find(a => a.id === actorId).figure;
       const props = [];
-      const items = [[to, itemId]];
+      const items = verb === "talk" ? [] : [[to, itemId]];
       if (verb === "trade") items.push([fromFigure, receiveId]);
       for (const [owner, id] of items) {
         const prop = owner.querySelector('.portrait-held-item[data-covered="false"]');
@@ -903,6 +911,20 @@ export function createShoreView({
       }
       state.meeting = { ...cue, turn, itemId, receiveId, to, fromFigure, props };
       return true;
+    },
+    setPerformance(perf) {
+      const phase = live?.phase;
+      live = perf ?? null;
+      models?.setPerformance?.(live);
+      if (!state) return;
+      state.performance = live;
+      const cue = state.meeting;
+      if (cue?.kind === "talk") {
+        if (["approach", "speaking", "hold"].includes(perf?.phase)) {
+          if (performance.now() < cue.back) cue.back = Infinity;
+        } else if (["approach", "speaking", "hold"].includes(phase)) releaseMeeting(cue, performance.now(), 900);
+      }
+      schedule();
     },
     render(next) {
       input = next;

@@ -55,6 +55,17 @@ export function storyPortrait(actor) {
   return false;
 }
 
+export function liveCue(perf, id, selected, gaze) {
+  const mood = perf?.mood;
+  if (perf?.typing && perf.speaker === id) return { expression: "speak", typing: true, mood };
+  if (perf?.speaker === id && perf.phase === "hold") return { expression: "focus", typing: false, mood };
+  if (perf?.listener === id && (perf.typing || perf.phase === "hold"))
+    return { expression: "react", typing: false, mood };
+  if (perf?.phase === "approach" && (selected || id === perf.speaker || id === perf.listener))
+    return { expression: "anticipate", typing: false, mood };
+  return { expression: selected ? "focus" : gaze ? "listen" : null, typing: false };
+}
+
 export function greekStage(stage, reduced, inkUnavailable) {
   try {
     localStorage.removeItem("cosyworld.greek-stage");
@@ -63,6 +74,7 @@ export function greekStage(stage, reduced, inkUnavailable) {
     loading,
     place,
     failed = false,
+    live = null,
     current = [];
   function unavailable() {
     failed = true;
@@ -82,7 +94,7 @@ export function greekStage(stage, reduced, inkUnavailable) {
       loading = import("./greek-render.mjs")
         .then(({ createGreekRenderer }) => {
           if (current.length || place) {
-            renderer = createGreekRenderer(stage, reduced);
+            renderer = createGreekRenderer(stage, reduced, () => live);
             renderer.show(current, place);
           }
         })
@@ -92,7 +104,7 @@ export function greekStage(stage, reduced, inkUnavailable) {
         });
     }
   }
-  return (entries, scene) => {
+  const show = (entries, scene) => {
     if (failed) return;
     place = scene.obscured || scene.reviewing ? null : scene.landscape;
     current = entries
@@ -106,4 +118,9 @@ export function greekStage(stage, reduced, inkUnavailable) {
       .slice(0, 4);
     sync();
   };
+  show.setPerformance = (perf) => {
+    live = perf ?? null;
+    if (!failed) sync();
+  };
+  return show;
 }
