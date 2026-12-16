@@ -836,7 +836,21 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
   const residents = cast.residents.filter((id) =>
     !visible.speakers.includes(id) && visible.entities.some((e) => e.id === id));
   if (residents.length) visible.residents = residents;
-  return visible;
+  const cardExchange = cardExchangeOf(world);
+  return cardExchange.length ? { ...visible, cardExchange } : visible;
+}
+
+const EXCHANGE_FIELDS = ["from", "to", "kind", "id", "owner", "targetKind", "at", "holder"];
+function cardExchangeOf(world) {
+  const talk = world.log.findLast((e) => e.turn === world.turn && e.kind === "action" && e.verb === "talk");
+  const sent = {};
+  return (talk?.exchanged || [])
+    .flatMap(({ from, to, cards }) => (cards || []).map((card) => ({ ...card, from, to })))
+    .map((card) => Object.fromEntries(EXCHANGE_FIELDS
+      .filter((key) => typeof card[key] === "string" && card[key]).map((key) => [key, card[key]])))
+    .filter((card) => card.from && card.to && card.kind && card.id &&
+      (sent[card.from] = (sent[card.from] || 0) + 1) <= 3)
+    .slice(0, 6);
 }
 
 export function applyGeneratedReflections(world, context, response) {
@@ -973,12 +987,15 @@ export function applyGeneratedText(
 // lines are shown, never voiced or saved.
 export const SILENT_TEXT = "…";
 export function silentSpeakers(context, world) {
-  return context.speakers.filter(
-    (id) =>
-      profiles[id]?.kind === "avatar" &&
-      !world.log.some((line) => line.generated &&
-        line.turn === world.turn && line.entityId === id),
-  );
+  const spoke = (id) => world.log.some((line) => line.generated &&
+    line.turn === world.turn && line.entityId === id);
+  const avatars = context.speakers.filter((id) => profiles[id]?.kind === "avatar");
+  const missing = avatars.filter((id) => !spoke(id));
+  const played = world.log.findLast((e) => e.turn === world.turn && e.kind === "action");
+  const partner = played?.verb === "talk" && missing.includes(played.targetId) ? played.targetId : null;
+  if (avatars.some(spoke)) return partner ? [partner] : [];
+  const pick = partner ?? [played?.targetId, played?.actorId].find((id) => missing.includes(id)) ?? missing[0];
+  return pick ? [pick] : [];
 }
 export function silentLines(world, ids) {
   const base = world.eventSeq ?? world.log.length;

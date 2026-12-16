@@ -1,7 +1,7 @@
 use super::{
-    atmosphere, conversation, custody, dream, grounded, grounding, kind, knowledge, listener,
-    mentions, name, names, observations, perception, person, profiles, recall, recital, senses,
-    sentence, tagged, waking, Context, Entity, InnerMoment, Part, Section, SpokenLine,
+    atmosphere, card_exchange, conversation, custody, dream, grounded, grounding, kind, knowledge,
+    listener, mentions, name, names, observations, perception, person, profiles, recall, recital,
+    senses, sentence, tagged, waking, Context, Entity, InnerMoment, Part, Section, SpokenLine,
 };
 use std::collections::BTreeSet;
 
@@ -139,6 +139,11 @@ pub(super) fn known(context: &Context, entity: &Entity) -> BTreeSet<String> {
         }
     }
     ids.retain(|id| !context.concealed.contains(id));
+    ids.extend(
+        card_exchange::reserved_names(context, &entity.id)
+            .into_iter()
+            .cloned(),
+    );
     ids
 }
 
@@ -307,6 +312,10 @@ pub(super) fn transcript_sections(
             .filter_map(|f| custody::prompt_fact(context, entity, f)),
     ));
     // A fact the rules reserved for this Talk, among the things I know.
+    lines.extend(tagged(
+        Section::Facts,
+        card_exchange::lines_for(context, id),
+    ));
     let mentions = if part == Part::Line {
         knowledge::background(context, id)
     } else {

@@ -425,12 +425,15 @@ function withSilence(scene) {
       id.length <= 80 &&
       !lines.some((line) => (line.actorId || line.entityId) === id),
   );
+  const shown = lines.length
+    ? quiet.filter((id) => id !== scene.actor && (scene.target ? id === scene.target : quiet.length === 1))
+    : [quiet.find((id) => id !== scene.actor) ?? quiet[0]];
   if (!quiet.length) return { ...scene, lines };
   return {
     ...scene,
     lines: [
       ...lines,
-      ...quiet.slice(0, 2).map((id, index) => ({
+      ...shown.slice(0, 1).map((id, index) => ({
         seq: last.seq + (index + 1) / 10,
         turn: last.turn,
         text: SHARED_SILENT_TEXT,
@@ -462,9 +465,7 @@ export function sharedDealUnread(state, deal, seq, read) {
 }
 // The "…" lines of this room's saved scenes, for the stage and Conversation.
 export const sharedSilentLines = (state, room) =>
-  roomScenes(state, room).flatMap((scene) =>
-    scene.lines.filter((line) => line.silent),
-  );
+  (roomScenes(state, room).at(-1)?.lines ?? []).filter((line) => line.silent);
 const sceneIdentity = (scene) => `${scene.starts_at}:${scene.play || ""}`;
 
 // Each viewer reads incoming scenes in order, including scenes received together.

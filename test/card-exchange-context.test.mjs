@@ -1,0 +1,36 @@
+import { describe, it, expect } from "vitest";
+import { createWorld } from "../v2/card-game/world.mjs";
+import { act } from "./helpers/play.mjs";
+import { narrativeContext } from "../v2/card-game/narrative.mjs";
+import { groupBeats } from "../v2/card-game/beats.mjs";
+
+const card = (id, extra = {}) => ({ kind: "topic", id, factId: `f:${id}`, fresh: true, ...extra });
+
+describe("card exchange context", () => {
+  it("sends up to three shared cards per speaker as cardExchange", () => {
+    const world = act(act(createWorld(), { kind: "take", item: "lamp" }), { kind: "talk", target: "keeper" });
+    const entry = world.log.findLast((e) => e.verb === "talk");
+    entry.exchanged = [
+      { from: "vale", to: "keeper", cards: ["lamp", "oil", "pond", "bell"].map((id) => card(id)) },
+      { from: "keeper", to: "vale", cards: [card("pond", { kind: "want", owner: "keeper", targetKind: "location" })] },
+    ];
+    const { cardExchange } = narrativeContext(world);
+    expect(cardExchange.filter((c) => c.from === "vale").map((c) => c.id)).toEqual(["lamp", "oil", "pond"]);
+    expect(cardExchange.at(-1)).toEqual({ from: "keeper", to: "vale", kind: "want", id: "pond", owner: "keeper", targetKind: "location" });
+    delete entry.exchanged;
+    expect(narrativeContext(world).cardExchange).toBeUndefined();
+  });
+
+  it("puts exchanged cards on the speaker's beat instead of want prose", () => {
+    const talk = { seq: 1, turn: 1, kind: "action", verb: "talk", actorId: "vale", targetId: "moth", text: "Vale talks with Pip.", locationId: "pond", fromLocationId: "pond",
+      exchanged: [{ from: "moth", to: "vale", cards: [{ kind: "want", id: "lamp", owner: "moth" }] }] };
+    const reply = { seq: 2, turn: 1, kind: "dialogue", generated: true, actorId: "moth", entityId: "moth", speaker: "Pip", text: "I need light.", locationId: "pond" };
+    const world = { turn: 1, log: [talk, reply], knowledge: { known: { vale: { "quest:moth:lamp": { teller: "moth", learnedTurn: 1 } } }, facts: { "quest:moth:lamp": { text: "Pip wants to see the Lamp." } } } };
+    const [beat] = groupBeats(world.log, { viewer: "vale", here: "pond", world, players: ["vale"] });
+    expect(beat.cards).toEqual([{ kind: "want", id: "lamp", owner: "moth", dir: "receive" }]);
+    expect(JSON.stringify(beat)).not.toContain("wants to see");
+    const [alone] = groupBeats([talk], { viewer: "vale", here: "pond", world, players: ["vale"] });
+    expect(alone.cards).toHaveLength(1);
+    expect(alone.actions[0].text).toBe("Vale chats with Pip.");
+  });
+});

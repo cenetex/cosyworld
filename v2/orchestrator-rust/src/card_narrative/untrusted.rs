@@ -254,6 +254,7 @@ fn keep_authored(mut context: Context) -> Result<Context, ScreeningFailure> {
             "left unauthored scene text out of the prompt"
         );
     }
+    context.card_exchange.retain(super::card_exchange::known);
     Ok(context)
 }
 

@@ -293,7 +293,7 @@ describe("entity memories and model text", () => {
       const next = applyGeneratedText(world, context, bad);
       expect(spoke(next, first)).toBe(false);
       expect(spoke(next, second)).toBe(true);
-      expect(silentSpeakers(context, next)).toEqual([first]);
+      expect(silentSpeakers(context, next)).toEqual([]);
     }
     const later = act(world, "wait");
     expect(applyGeneratedText(later, context, response(context))).toBeNull();

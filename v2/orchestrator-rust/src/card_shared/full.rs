@@ -1358,7 +1358,7 @@ fn finish_work_attempt(
                         .clamp(3500, 9000)
                 })
                 .sum::<i64>()
-                + 3500 * scene["silent"].as_array().map_or(0, Vec::len) as i64
+                .max(3500 * scene["silent"].as_array().map_or(0, |s| s.len().min(1)) as i64)
         } else {
             0
         };

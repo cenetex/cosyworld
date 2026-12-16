@@ -378,8 +378,7 @@ describe("shared words that fail", () => {
     };
     const lines = sharedSilentLines({ ...state, history: [silent] }, "pond");
     expect(lines.map((line) => [line.actorId, line.text, line.seq])).toEqual([
-      ["vale", "…", 7.1],
-      ["moth", "…", 7.2],
+      ["moth", "…", 7.1],
     ]);
     expect(lines.every((line) => line.silent)).toBe(true);
   });

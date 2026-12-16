@@ -580,7 +580,7 @@ export function knowledgeDisclosures(
       b.eventSeq - a.eventSeq ||
       a.factId.localeCompare(b.factId),
   );
-  return pending.slice(0, 1).map((p) => ({
+  return pending.slice(0, 3).map((p) => ({
     factId: p.factId,
     speaker: p.speaker,
     listener: p.listener,
