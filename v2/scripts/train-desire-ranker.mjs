@@ -58,7 +58,7 @@ const snapInit = (s, skip, actorIds = Object.keys(s.actors).filter((id) => id !=
 
 function scoreRollout(s, init, targetBrain, extra) {
   let avatarLevels = 0, itemLevels = 0, itemCrossPack = 0, placeLevels = 0, nearLv = 0;
-  const roleLevels = { natural: 0, crowned: 0, uncrowned: 0 }, { visits, nearWants = 0, wantsMet = 0, refusals = 0, harbor = true, caller = true, human = false, failedCheck = null } = extra;
+  const roleLevels = { natural: 0, crowned: 0, crownless: 0 }, { visits, nearWants = 0, wantsMet = 0, refusals = 0, harbor = true, caller = true, human = false, failedCheck = null } = extra;
   for (const id of init.actorIds) { const dl = Math.max(0, actorEffectiveLevel(s, id) - init.actorLv[id]); if (dl > 0) { avatarLevels += dl; const r = roleOf(actorRoleKey(s, id)); if (Object.hasOwn(roleLevels, r)) roleLevels[r] += dl; } }
   for (const id of itemIds) { const dl = Math.max(0, itemLevelOf(s, id) - init.itemLv[id]), cur = itemPlace(s, id); itemLevels += dl; if (cur && packIdOf(cur) !== init.itemPack[id]) itemCrossPack++; if (dl > 0 && visits?.[cur]) nearLv += dl; }
   for (const id of placeIds) { const dl = Math.max(0, placeLevelOf(s, id) - init.placeLv[id]); placeLevels += dl; if (dl > 0 && visits?.[id]) nearLv += dl; }
@@ -131,7 +131,7 @@ function runHumanEpisode(seed, turns = 96, bundle = null, overrideBrain = null, 
   if (r?.world?.actors?.vale?.place) visits[r.world.actors.vale.place] = (visits[r.world.actors.vale.place] || 0) + 1;
   const harbor = Boolean(visits["greek-harbor"]), caller = r?.world?.actors?.keeper?.completedQuest?.by ?? null;
   if (!harbor) failedCheck ??= "no harbor"; if (!caller) failedCheck ??= "no caller";
-  return init ? scoreRollout(r.world, init, targetBrain, { wantsMet, failedCheck, visits, nearWants: wantPlaces.filter((p) => visits[p]).length, refusals, harbor, caller, human: true }) : { ...mapObj(METRICS, () => 0), roleLevels: { natural: 0, crowned: 0, uncrowned: 0 }, harbor: false, caller: null, human: true, failedCheck, fitness: -1e6 };
+  return init ? scoreRollout(r.world, init, targetBrain, { wantsMet, failedCheck, visits, nearWants: wantPlaces.filter((p) => visits[p]).length, refusals, harbor, caller, human: true }) : { ...mapObj(METRICS, () => 0), roleLevels: { natural: 0, crowned: 0, crownless: 0 }, harbor: false, caller: null, human: true, failedCheck, fitness: -1e6 };
 }
 
 function createPool(count) {

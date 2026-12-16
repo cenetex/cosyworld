@@ -28,7 +28,7 @@ describe("trained social prior", () => {
     broken.roles.crowned.hidden[0][0] += 1;
     expect(() => makeSocialPrior(broken)).toThrow();
     const { checksum, ...wrong } = broken;
-    wrong.roles.uncrowned.heads[0].pop();
+    wrong.roles.crownless.heads[0].pop();
     expect(() => makeSocialPrior({...wrong, checksum:socialChecksum(wrong)})).toThrow();
     expect(checksum).toMatch(/^[0-9a-f]{8}$/);
   });

@@ -9,7 +9,7 @@ import { courseOptions, learnLane, summonTransport } from "../v2/card-game/pack-
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 
 describe("mythic odyssey", () => {
-  it("keeps anchored home desire unexpiring, clears it on arrival, and boosts uncrowned rivals", () => {
+  it("keeps anchored home desire unexpiring, clears it on arrival, and boosts crownless rivals", () => {
     let s = createWorld({ opening: false, seed: 7 });
     s.actors.moth.place = "station";
     s.actors.moth.want = newWant("place", "pond", 0);

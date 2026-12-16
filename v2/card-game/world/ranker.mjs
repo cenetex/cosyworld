@@ -52,7 +52,7 @@ export const RANKER_SHIFT = 9;
 export const FACTION_BRAIN_IDS = [
   "natural",
   "crowned",
-  "uncrowned",
+  "crownless",
 ];
 
 export const FEATURE_NAMES = [
@@ -213,7 +213,7 @@ export function serializeWeights(weights, meta = null) {
 export function actorBrainKey(s, actor) {
   const f = factions().find((fac) => membersOf(s, fac).includes(actor));
   if (!f) return "natural";
-  return guardAuthority(s, f.guard) ? "crowned" : "uncrowned";
+  return guardAuthority(s, f.guard) ? "crowned" : "crownless";
 }
 
 export function createZeroFactionBundle(ids = FACTION_BRAIN_IDS) {

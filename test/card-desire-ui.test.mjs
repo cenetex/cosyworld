@@ -21,8 +21,8 @@ describe("unified neural desire help offers and narrator surfacing", () => {
     const world = createWorld();
     expect(typeof itemRoleKey).toBe("function");
     expect(typeof placeRoleKey).toBe("function");
-    expect(["crowned", "uncrowned", "natural"]).toContain(placeRoleKey(world, "greek-palace"));
-    expect(["crowned", "uncrowned", "natural"]).toContain(itemRoleKey(world, "bell"));
+    expect(["crowned", "crownless", "natural"]).toContain(placeRoleKey(world, "greek-palace"));
+    expect(["crowned", "crownless", "natural"]).toContain(itemRoleKey(world, "bell"));
   });
 
   it("unifies neural item and place desires into real assist help offers with Minor Arcana suits", () => {

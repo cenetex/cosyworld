@@ -12,7 +12,7 @@ const mapObj = (keys, fn) => Object.fromEntries(keys.map((k) => [k, fn(k)]));
 const packIdOf = (id) => packOf(id)?.id ?? places[id]?.packId ?? things[id]?.packId ?? "core";
 const roleOf = (k) => (k?.includes(":") ? k.split(":")[1] : k);
 const defaultWeights = fileURLToPath(new URL("../card-game/world/desire-ranker-weights.json", import.meta.url));
-const countRoles = (ids, fn) => ids.reduce((c, id) => { const r = roleOf(fn(id)); if (Object.hasOwn(c, r)) c[r]++; return c; }, { natural: 0, crowned: 0, uncrowned: 0 });
+const countRoles = (ids, fn) => ids.reduce((c, id) => { const r = roleOf(fn(id)); if (Object.hasOwn(c, r)) c[r]++; return c; }, { natural: 0, crowned: 0, crownless: 0 });
 
 function runSim(seed, turns, hook) {
   let s = createWorld({ seed, packScopes: { "greek-drama": "full" } });

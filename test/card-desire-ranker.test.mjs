@@ -41,11 +41,11 @@ describe("neural desire-ranker engine and dynamic faction alignment", () => {
     const s = createWorld({ seed: 7, packScopes: { "greek-drama": "full" } });
     expect([placeRoleKey(s, "pond"), placeRoleKey(s, "greek-palace")]).toEqual(["natural", "crowned"]);
     s.items["greek-creon-writ"].holder = "greek-palace";
-    expect(placeRoleKey(s, "greek-palace")).toBe("uncrowned");
+    expect(placeRoleKey(s, "greek-palace")).toBe("crownless");
     s.items["greek-creon-writ"].holder = "greek-creon";
     expect(placeRoleKey(s, "greek-palace")).toBe("crowned");
     s.actors["greek-ismene"].place = "pond";
-    expect(placeRoleKey(s, "pond")).toBe("uncrowned");
+    expect(placeRoleKey(s, "pond")).toBe("crownless");
     s.items["greek-household-token"].holder = "greek-colonus-keeper";
     expect(placeRoleKey(s, "pond")).toBe("crowned");
     s.actors["greek-ismene"].fate = { state: "shade", place: "pond", turn: 1 };
@@ -58,7 +58,7 @@ describe("neural desire-ranker engine and dynamic faction alignment", () => {
     s.items.oil.holder = "pond";
     expect(itemRoleKey(s, "oil")).toBe("crowned");
     s.items["greek-creon-writ"].holder = "greek-palace";
-    expect(itemRoleKey(s, "oil")).toBe("uncrowned");
+    expect(itemRoleKey(s, "oil")).toBe("crownless");
   });
 
   it("enables the trained 9-brain desire ranker live, honors null overrides, latches cleanly, and validates saves", () => {
@@ -109,7 +109,7 @@ describe("neural desire-ranker engine and dynamic faction alignment", () => {
     withDesireRanker(hook, () => {
       s.actors["greek-ismene"].place = "pond";
       settleEcosystem(s, { kind: "talk", actor: "greek-ismene", target: "moth" }, "pond");
-      expect(s.ecosystem.placeDesire.pond.role).toBe("uncrowned");
+      expect(s.ecosystem.placeDesire.pond.role).toBe("crownless");
       s.actors["greek-ismene"].place = "station";
       settleEcosystem(s, { kind: "move", actor: "greek-ismene", target: "station" }, "pond");
       expect(s.ecosystem.placeDesire.pond.role).toBe("natural");
@@ -117,7 +117,7 @@ describe("neural desire-ranker engine and dynamic faction alignment", () => {
       expect(s.ecosystem.placeDesire["greek-palace"].role).toBe("crowned");
       s.actors["greek-creon"].place = "greek-courtyard"; s.items["greek-creon-writ"].holder = "greek-courtyard";
       settleEcosystem(s, { kind: "drop", actor: "greek-creon", item: "greek-creon-writ" }, "greek-courtyard");
-      expect(s.ecosystem.placeDesire["greek-palace"].role).toBe("uncrowned");
+      expect(s.ecosystem.placeDesire["greek-palace"].role).toBe("crownless");
     });
   });
 

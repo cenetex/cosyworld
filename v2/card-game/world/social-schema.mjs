@@ -1,4 +1,4 @@
-export const FACTION_BRAIN_IDS = ["natural", "crowned", "uncrowned"];
+export const FACTION_BRAIN_IDS = ["natural", "crowned", "crownless"];
 export const SOCIAL_ACTIONS = ["ask", "trade", "accompany", "give", "talk", "wait"];
 export const SOCIAL_FEATURES = [
   ...SOCIAL_ACTIONS, "escortGoal", "selected", "alreadyTalking", "recentRefusal",

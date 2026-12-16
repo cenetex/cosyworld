@@ -13,7 +13,7 @@ const sameLane = (g, a, b) => (g.from === a && g.to === b) || (g.from === b && g
 const fallbackLabel = (id) =>
   packPlaces[id]?.name || forest.places[id]?.name || packPeople[id]?.name ||
   forest.people[id]?.name || packThings[id]?.name || forest.things[id]?.name || id;
-const isUncrowned = (s, id) => {
+const isCrownless = (s, id) => {
   const f = factions().find((x) => membersOf(s, x).includes(id));
   return Boolean(f && !guardAuthority(s, f.guard));
 };
@@ -65,7 +65,7 @@ export const seaLaneBlockedByGrudge = (s, actorId, from, to) =>
 
 export function filterOdysseyCandidates(s, actorId, candidates) {
   const anchors = s?.mythic?.odyssey?.anchors;
-  if (!anchors || !Array.isArray(candidates) || !candidates.length || !isUncrowned(s, actorId)) return candidates;
+  if (!anchors || !Array.isArray(candidates) || !candidates.length || !isCrownless(s, actorId)) return candidates;
   const undefended = new Set();
   for (const [owner, a] of Object.entries(anchors))
     if (owner !== actorId && s.actors?.[owner]?.place !== a.place) undefended.add(a.place);

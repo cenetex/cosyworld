@@ -6616,7 +6616,7 @@
           }
         },
         "greek-shieldless-guard": {
-          "name": "Shieldless Guard",
+          "name": "Crownless Guard",
           "place": "greek-eleusis-lower-precinct",
           "home": "greek-eleusis-lower-precinct",
           "requires": [
@@ -6629,7 +6629,7 @@
             "at": "greek-eleusis-lower-precinct"
           },
           "portrait": "assets/greek-drama/guard-shieldless.webp",
-          "seed": "A guard without a faction shield, wandering while one or more shieldbearers cannot serve.",
+          "seed": "A guard sworn to no crown, wandering between houses until a fallen banner calls for a shieldbearer.",
           "tastes": {
             "likes": "An ordinary welcome and a safe road"
           },

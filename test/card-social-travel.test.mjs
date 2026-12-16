@@ -26,7 +26,7 @@ describe("cooperative travel", () => {
         journeys.add([actor, target, destination].join("/"));
       }
       const n = cases.length / 3;
-      expect(roles).toEqual({ natural: n, crowned: n, uncrowned: n });
+      expect(roles).toEqual({ natural: n, crowned: n, crownless: n });
     }
     expect(seeds.size).toBe(18);
     expect(journeys.size).toBe(18);
