@@ -1,3 +1,4 @@
+import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { expect, it } from "vitest";
 import { realmPaths, joinSites } from "../v2/card-game/realm-routes.mjs";
 import { routeSite } from "../v2/card-game/realm-scenes.mjs";
@@ -34,4 +35,18 @@ it.each(destinations)("keeps a physical roof above the walking lane at %s", id =
     expect(hit([-.9, .85, 2.54], [-.9, 2.65, 2.54])).toBeUndefined();
     expect(hit([-.9, 2.65, 2.54], [-.9, 6.2, 2.54])).toBeDefined();
   }
+});
+
+it.each(["greek-sicily", "greek-egypt-tomb"])("keeps Pagasae sails and coastal rock outside %s", async id => {
+  const port = routeSite("greek-pagasae"), site = routeSite(id);
+  const route = joinSites(port, site);
+  const { rooms } = await prepareRealm(site, { id, seed: 31 }, { route, source: { id: port.id, seed: 31 } });
+  const { vertices } = rooms.find(r => r.departing).part;
+  expect(vertices.length).toBeGreaterThan(0);
+  let inside = 0;
+  for (let i = 0; i < vertices.length; i += 7) {
+    const x = vertices[i], y = vertices[i + 1], z = vertices[i + 2];
+    if (Math.abs(x) < 3.3 && z > -3.95 && z < 3 && y > .75 && y < 4.7) inside++;
+  }
+  expect(inside).toBe(0);
 });
