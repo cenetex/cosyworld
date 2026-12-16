@@ -11,6 +11,7 @@ import { aetherShade } from "./world/aether.mjs";
 import { humanAvatarIds } from "./human-cast.mjs";
 import { levelOf } from "./want.mjs";
 import { levelTier, tiers } from "./level-tiers.mjs";
+import { resentment } from "./motives.mjs";
 import { ownerWant } from "./quest-call.mjs";
 import { questFactId } from "./knowledge.mjs";
 import { questFor, toldWant } from "./talk-quest.mjs";
@@ -151,6 +152,7 @@ export function speechOccasions(world, cast) {
     (aetherShade(world, actor) === target ||
       talkWantReveal(world, actor, target) !== null ||
       played.exchanged?.some((e) => e.cards?.some((c) => c.fresh)) ||
+      resentment(world, target, actor) > 0 ||
       talkDisclosure ||
       humanAvatarIds.includes(target) ||
       Boolean(listenerDeal(world, actor)) ||

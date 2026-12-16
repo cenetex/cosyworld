@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { learnTold } from "../v2/card-game/quest-learn.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { newWant } from "../v2/card-game/want.mjs";
@@ -63,7 +64,8 @@ it("a grievance blocks both direct and relayed knowledge even with high trust", 
     kind: "threat", other: "vale", turn: world.turn, weight: 1, item: "oil", reason: "Vale picked a fight.",
   });
   const after = reload(act(world, talk));
-  expect(received(after).filter(c => c.kind !== "boundary")).toEqual([]);
+  expect(received(after)).toEqual([]);
+  expect(narrativeContext(after).entities.find(e => e.id === "keeper").desire.items).toEqual([]);
   expect(after.actors.vale.recall ?? []).toEqual([]);
   expect(after.actors.vale.told ?? []).not.toContain("keeper");
   expect(after.actors.vale.rumours ?? []).toEqual([]);

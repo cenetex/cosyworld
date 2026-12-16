@@ -6,6 +6,7 @@ import { closedBy, heldOf, releaseQuest } from "./want.mjs";
 import { revealed } from "./want-talk.mjs";
 import { askOffer, pruneOffers } from "./offer-chance.mjs";
 import { staysByRole } from "./resident-guard.mjs";
+import { recallQuest } from "./quest-recall.mjs";
 import { shareWant } from "./world/card-exchange.mjs";
 import { knowsFact, questFactId } from "./knowledge.mjs";
 import { ownerWant } from "./quest-call.mjs";
@@ -128,6 +129,7 @@ export function talkQuest(s, actor, them, api, event) {
   const quest = revealed(s, them, want, actor) && questFor(s, them, want);
   if (!quest) return null;
   if (!event || !shareWant(s, event, them, actor, want)) return null;
+  recallQuest(s, actor, questFactId(them, want));
   if (s.actors[them].want) askOffer(s, actor, them);
   return quest;
 }
