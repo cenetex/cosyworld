@@ -209,6 +209,13 @@ try {
       assert.equal(await items.locator("h3").getAttribute("data-suit"), "lamp");
       const lamp = items.getByRole("img", { name: "Lamp", exact: true });
       assert.equal(await lamp.locator(".name").innerText(), "Lamp");
+      const charge = lamp.locator(".lamp-charge");
+      assert.match(await lamp.getAttribute("aria-description"), new RegExp(`Fuel ${await charge.getAttribute("data-charges")} of 3`, "u"));
+      assert.ok(await lamp.evaluate(card => {
+        const moons = card.querySelector(".lamp-charge").getBoundingClientRect();
+        const numeral = card.querySelector(".card-level").getBoundingClientRect();
+        return moons.right + 5 <= numeral.left;
+      }), "Lamp charges leave a gap before the level");
       assert.equal(await lamp.locator(".art img").evaluate(img => img.decode().then(() => img.naturalWidth > 0)), true);
       assert.equal(await dialog.locator("[data-profile-cards] :is(button, [data-card], [tabindex])").count(), 0);
       assert.doesNotMatch(await bonds.innerText(), /Lamp|Carrying/u);

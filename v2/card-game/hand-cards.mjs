@@ -70,6 +70,7 @@ import {
 } from "./rarity.mjs";
 import {
   currentActor,
+  LAMP_ROOM_LIMIT,
   curseOffer,
   corpseAt,
   fateCardOf,
@@ -496,7 +497,11 @@ export function createHandCards({
       el.dataset.tier = tier.id;
       el.style.setProperty("--tier-color", tier.color);
       if (face.held) el.dataset.held = "true";
-      el.setAttribute("aria-description", `${face.held ? "Held, " : ""}${tier.label}, level ${level}`);
+      const state = [face.held && "Held", tier.label, `level ${level}`];
+      if (typeof face.lit === "boolean") state.push(face.lit ? "Lit" : "Unlit");
+      if (id === "lamp" && Number.isInteger(face.fuelRooms))
+        state.push(`Fuel ${face.fuelRooms} of ${LAMP_ROOM_LIMIT}`);
+      el.setAttribute("aria-description", state.filter(Boolean).join(", "));
       itemState(el, id, face);
     }
     return el;
