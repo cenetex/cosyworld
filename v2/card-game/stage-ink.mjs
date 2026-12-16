@@ -58,8 +58,13 @@ void main(){
   float ridge=smoothstep(.015,.16,high-center)*(1.-smoothstep(.02,.21,center-low));
   float line=.84*ridge*(.32+.68*edge)*pressure;
   float rim=.24*smoothstep(.1,.47,center-low)*(1.-smoothstep(.0,.15,line))*pressure;
-  vec3 pigment=min(color,vec3(.065,.055,.075)+color*vec3(.36,.29,.42));
-  vec3 gleam=mix(vec3(1.,.88,.69),color,.38);
+  vec3 chroma=color-center;
+  float warm=smoothstep(-.03,.09,color.r-color.b);
+  float leafy=smoothstep(.0,.07,color.g-max(color.r,color.b));
+  vec3 tint=mix(mix(vec3(.1,.07,.19),vec3(.2,.1,.045),warm),vec3(.04,.14,.12),leafy);
+  vec3 pigment=min(color,max(vec3(0.),tint+color*.24+.42*chroma));
+  vec3 gleam=mix(vec3(1.,.9,.72),color,.34);
+  rim*=.7+.55*smoothstep(-.1,.8,dot(normal,vec2(-.6,.8)))*light;
   float cover=(line+rim)*smoothstep(.036,.09,contrast);
   vec3 mark=mix(pigment,gleam,rim/max(.001,line+rim));
   float opacity=cover+(1.-cover)*glaze;

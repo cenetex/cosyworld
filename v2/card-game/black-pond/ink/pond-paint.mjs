@@ -75,6 +75,7 @@ void main(){
  bool prop=preview||mat==7.;
  bool timber=mat==1.||mat==8.;
  bool foliage=mat==2.;
+ if(foliage)n=unit(mix(n,vec3(sin(at.x*.9)*.35,.86,cos(at.z*.9)*.35),.65),vec3(0.,1.,0.));
  vec2 uv=axis.y>.64?at.xz:(axis.x>axis.z?at.zy:at.xy);
  uv*=preview?2.:prop?5.:1.;
  float d=1./gl_FragCoord.w;
@@ -98,15 +99,19 @@ void main(){
  float key=sun+.28*(daub-.5);
  float light=.57*smoothstep(-.46,-.19,key)+.43*smoothstep(.16,.48,key);
  vec3 c=col*mix(vec3(.74,.73,.82),vec3(1.10,1.06,1.00),light);
+ if(!prop)c+=col*vec3(.095,.04,-.018)*(1.-smoothstep(.0,.17,abs(key)));
  if(paved){
    vec2 a=at.xz*vec2(1.08,1.67)+.02*(broad-.5);
    a.x+=.5*mod(floor(a.y),2.);
+   float calm=smoothstep(5.5,13.,d);
    vec2 seam=.5-abs(fract(a)-.5);
    float edge=min(seam.x,seam.y);
    float aa=max(fwidth(edge),.002);
    float crack=1.-smoothstep(.0,.008+aa,edge-.004);
    float bevel=1.-smoothstep(.0,.008+aa,abs(edge-.021));
-   float speck=rand(floor(a)+3.);
+   crack*=1.-calm;
+   bevel*=1.-calm;
+   float speck=mix(rand(floor(a)+3.),.5,calm);
    vec2 face=fract(a)-.5;
    float lip=(seam.x<seam.y?face.x:-face.y)*1.98;
    float worn=smoothstep(.31,.49,length(face)*.73+.109*grain);
@@ -121,9 +126,11 @@ void main(){
  c+=(.043+.116*col)*(.55*stroke+.36*(grain-.5)+.35*(dry-.5))*vec3(1.,.85,.67);
  if(foliage){
    float leaf=smoothstep(.417,.573,.59*broad+.41*grain+.085*n.y);
-   c*=mix(vec3(.49,.626,.91),vec3(1.49,1.34,.94),leaf);
+   float crown=(smoothstep(-.12,.02,key)+smoothstep(.3,.42,key)+.5*smoothstep(.62,.72,key+.1*leaf))/2.5;
+   c*=mix(vec3(.38,.6,.86),vec3(1.54,1.38,.84),.45*leaf+.55*crown);
    float rim=1.-smoothstep(.05,.63,abs(dot(n,toEye)));
    c+=vec3(.31,.218,.06)*smoothstep(.612,.723,daub+.104*rim+.073*sun);
+   c+=vec3(.16,.15,.06)*rim*rim*smoothstep(-.3,.2,-sun);
    c*=mix(vec3(.81,.88,.96),vec3(1.12,1.05,.96),light);
  }
  if(timber){
@@ -151,7 +158,7 @@ void main(){
  }
  if(castShadows && (mat<2.5||mat>4.5) && mat!=9.){
    float shadow=shadowAt(world,n,grain);
-   vec3 cool=vec3(.606,.692,.912);
+   vec3 cool=vec3(.53,.58,.88);
    float tone=shadow*(.9+.1*grain)*(1.-.68*darkness);
    float hatch=fract(phase);
    float line=1.-smoothstep(.015,.18,abs(hatch-.5));
@@ -316,8 +323,12 @@ void main(){
    if(gl_FragCoord.z>z+.00007+min(.003,.00046*gl_FragCoord.w))discard;
  }
  float a=1.-smoothstep(edge.y-.64,edge.y+.64,abs(edge.x));
- a*=1.-.66*haze*smoothstep(5.8,11.5,1./gl_FragCoord.w);
- pixel=vec4(mix(col,vec3(.176,.12,.23),pencil),a*visibility);
+ float d=1./gl_FragCoord.w;
+ float far=smoothstep(14.,28.,d);
+ a*=(1.-.66*haze*smoothstep(5.8,11.5,d))*(1.-.78*far);
+ float lit=smoothstep(.12,.42,dot(col,vec3(.3,.56,.14)));
+ vec3 ink=mix(col,mix(vec3(.17,.12,.26),vec3(.27,.15,.08),lit),.5+.2*far);
+ pixel=vec4(mix(ink,vec3(.176,.12,.23),pencil),a*visibility);
 }`;
 function upload(gl, data, layout, instanced = false) {
   const vao = gl.createVertexArray(),

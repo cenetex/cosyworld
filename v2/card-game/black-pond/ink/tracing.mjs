@@ -76,9 +76,10 @@ void main(){
   if(finish>=${paintedScene} && (base.a<.6 || !(texture(zmap,uv).r<.99985))){
     vec3 wash=base.rgb;
     float tone=dot(wash,vec3(.28,.58,.14));
-    float band=(floor(tone*9.)+smoothstep(.18,.82,fract(tone*9.)))/9.;
-    wash+=.55*(band-tone);
+    float band=(floor(tone*6.)+smoothstep(.1,.9,fract(tone*6.)))/6.;
+    wash+=.36*(band-tone);
     wash=mix(wash,vec3(tone),-.12);
+    wash*=mix(vec3(.95,.97,1.06),vec3(1.05,1.01,.94),smoothstep(.28,.74,tone));
     wash*=1.-.14*e.z-.12*e.w;
     pixel=vec4(wash,base.a);
     return;
