@@ -58,14 +58,13 @@ function hasGenericFlagReconciler(source) {
 }
 
 function setsFlagOutsideChoices(pack, key) {
-  const walk = (node, inChoices) => {
+  const walk = (node) => {
     if (!node || typeof node !== "object") return false;
-    if (Array.isArray(node)) return node.some((n) => walk(n, inChoices));
-    if (!inChoices && node.kind === "set_flag" && node.key === key) return true;
-    return Object.entries(node).some(([k, v]) => walk(v, false));
+    if (node.kind === "set_flag" && node.key === key) return true;
+    return Object.values(node).some(walk);
   };
   return Object.entries(pack).some(
-    ([k, v]) => k !== "choices" && walk(v, false),
+    ([field, value]) => field !== "choices" && walk(value),
   );
 }
 
