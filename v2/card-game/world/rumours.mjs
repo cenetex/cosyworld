@@ -1,5 +1,4 @@
 import { DAYLIGHT_TURNS, runHash } from "../pack-rules.mjs";
-import { talkedDirectly } from "../conversation.mjs";
 
 export const HEARD_FROM = "quest:heard";
 export const RUMOURS_HELD = 3;
@@ -155,16 +154,15 @@ export function heardWant(s, id, api, skip = [], roams = true) {
     (o) => o !== id && !api.player(o) && api.active(o),
   );
   const near = peers.filter((o) => api.worldOf(o) === world);
+  const here = peers.filter(o => s.actors[o].place === a.place);
   const scores = new Map(),
     wanters = new Map();
   const offer = (kind, target, n) =>
     scores.set(keyOf(kind, target), Math.max(scores.get(keyOf(kind, target)) || 0, n));
-  const met = (o) =>
-    s.actors[o].place === a.place || talkedDirectly(s, id, o) || a.rumours?.some((r) => r.teller === o);
-  for (const o of peers) {
+  for (const o of here) {
     const w = s.actors[o].want,
       t = trustIn(s, id, o);
-    if (!WANTED.includes(w?.kind) || !met(o)) continue;
+    if (!WANTED.includes(w?.kind)) continue;
     if (t === 3) offer(w.kind, w.target, 4);
     if (!near.includes(o) || t < 1) continue;
     if (t === 2 && w.kind === "item") offer(w.kind, w.target, 3);
@@ -189,8 +187,8 @@ export function heardWant(s, id, api, skip = [], roams = true) {
     if (s.turn - m.turn < SEEN_SPAN && trustIn(s, id, m.other) >= 1) offer("item", m.item, 3);
   const cap = Math.ceil((near.length + 1) / 3);
   const thin = (key) =>
-    near.filter(
-      (o) => s.actors[o].want?.from === HEARD_FROM && keyOf(s.actors[o].want.kind, s.actors[o].want.target) === key,
+    here.filter(
+      (o) => near.includes(o) && s.actors[o].want?.from === HEARD_FROM && keyOf(s.actors[o].want.kind, s.actors[o].want.target) === key,
     ).length;
   const open = (kind, target) =>
     target !== id &&

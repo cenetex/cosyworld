@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { greekStart as greekWorld } from "./helpers/open-door.mjs";
+import { greekStart } from "./helpers/open-door.mjs";
 import { act, lifeIn, reload } from "./helpers/play.mjs";
 import { currentSharedEngine } from "./fixtures/shared-engine.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
@@ -12,8 +12,8 @@ import life from "../v2/card-game/world-life.json" with { type: "json" };
 
 lifeIn(true);
 const { baker, elder, guest, bread, water, road: [court, well, palace, home] } = life.firstLoaf;
-const greekStart = () => {
-  const s = greekWorld();
+const wantsCourt = () => {
+  const s = greekStart();
   s.actors[elder].want = { kind: "place", target: court, since: 0, refusals: 0 };
   return s;
 };
@@ -76,13 +76,19 @@ it("separates each obstruction, the later refusal, testimony, belief and a real 
 it("keeps a completed walk distinct from consent, even when the hosts help each other", () => {
   const s = run(greekStart(), [...quarrel, talk(guest), ...there]);
   expect(cue(s)).toBe("Ask about supper");
-  const declined = run(s, [...back, supper]);
+  expect(s.actors[elder].trust.vale).toBe(0);
+  const withoutInvitation = run(s, back);
+  expect(cue(withoutInvitation)).toBeUndefined();
+  expect(withoutInvitation.actors[elder].trust.vale).toBe(0);
+  const declined = run(withoutInvitation, [supper]);
   expect(declined.firstLoaf.joined).toBe(true);
   expect(meal(declined)).not.toContain(guest);
   expect(declined.firstLoaf.taught).toBeUndefined();
   const invited = run(s, [talk(guest)]);
   expect(cue(invited)).toBe("Walk back together");
   const homeAgain = run(invited, back);
+  expect(invited.actors[elder].trust.vale).toBe(0);
+  expect(homeAgain.actors[elder].trust.vale).toBe(1);
   expect(homeAgain.firstLoaf.repair).toBeGreaterThan(homeAgain.firstLoaf.refusal);
   expect(cue(homeAgain)).toBe("Share Bread");
   const blocked = run(homeAgain, [wait, wait, wait]);
@@ -98,7 +104,14 @@ it("keeps a completed walk distinct from consent, even when the hosts help each 
   const ate = run(homeAgain, [supper]);
   expect(meal(ate)).toEqual(expect.arrayContaining([guest, baker, elder]));
   expect(ate.firstLoaf.practice).toBeUndefined();
-  const next = run(ate, [walk(well), ...another, talk(elder), move(court), supper]);
+  const left = run(ate, [walk(well)]);
+  const missed = structuredClone(left);
+  const walkEvent = missed.log.findLast(e => e.verb === "accompany");
+  walkEvent.witnesses = walkEvent.witnesses.filter(id => id !== elder);
+  expect(run(missed, another).actors[elder].place).not.toBe(well);
+  const ready = run(left, another);
+  expect(cue(ready)).toBe("Who will walk back?");
+  const next = run(ready, [talk(elder), move(court), supper]);
   expect(next.firstLoaf).toMatchObject({
     practice: "welcome", copied: { by: "vale" }, taught: { by: elder, kind: "welcome" },
   });
@@ -114,7 +127,7 @@ it("requires a second witnessed exchange at the table after the earlier truce", 
 
 it("teaches the Elder to leave only a freshly baked loaf at the well and keeps the source private", () => {
   const lay = { kind: "drop", target: well, item: bread };
-  const first = run(greekStart(), [...quarrel, wait, walk(well), move(court), talk(elder), lead(elder, well), lay]);
+  const first = run(wantsCourt(), [...quarrel, wait, walk(well), move(court), talk(elder), lead(elder, well), lay]);
   expect(first.firstLoaf.taught.seen).toContain(elder);
   expect(run(first, [take(bread), lay]).firstLoaf.practice).toBeUndefined();
   const second = run(first, [take(bread), supper, ...another]);
