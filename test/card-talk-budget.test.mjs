@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
+import { priorRefusal } from "../v2/card-game/world/social.mjs";
 import { learnTold } from "../v2/card-game/quest-learn.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { newWant } from "../v2/card-game/want.mjs";
@@ -46,6 +47,7 @@ it.each([0, 1, 2])("spends trust %i on new requests and rumours only, across sav
     const remaining = [cloth, request, "bell"];
     do {
       const next = remaining.splice(0, trust + 1);
+      expect(priorRefusal(world, "vale", legal(world, talk))).toBe("");
       world = reload(play(world));
       const cards = received(world);
       expect(cards.map(c => c.factId ?? c.id)).toEqual(next);

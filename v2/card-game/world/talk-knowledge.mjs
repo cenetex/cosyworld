@@ -1,6 +1,6 @@
 import { talkedDirectly } from "../conversation.mjs";
 import { expressionOf } from "../expression.mjs";
-import { trustCardBudget, shareWant, shareRumours, slots, recordRequest, recordReport } from "./card-exchange.mjs";
+import { trustCardBudget, hasRumour, shareWant, shareRumours, slots, recordRequest, recordReport } from "./card-exchange.mjs";
 import { questFor } from "../talk-quest.mjs";
 import { questText } from "../quest-learn.mjs";
 import { recallQuest } from "../quest-recall.mjs";
@@ -82,7 +82,8 @@ export function restoreRelayedTopics(world) {
 }
 export function relayTalkOpen(world, actor, target) {
   if ([[actor, target], [target, actor]].some(([from, to]) =>
-    trustCardBudget(world, from, to) && nextRequest(world, from, to))) return true;
+    trustCardBudget(world, from, to) && (nextRequest(world, from, to) ||
+      (controlledByHuman(world, actor) && hasRumour(world, from, to))))) return true;
   return controlledByHuman(world, actor) && relayedTopics.some((topic) =>
     ((canHearSource(world, target, actor, topic) || canRetell(world, target, actor, topic)) &&
       canSpeak(world, target)) ||

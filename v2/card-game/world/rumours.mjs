@@ -55,13 +55,17 @@ const knows = (s, id, r) =>
     (q) => q.subject === r.subject && q.kind === r.kind,
   );
 
-export function hear(s, id, r) {
+export function withRumour(s, id, r) {
   const a = s.actors[id];
   if (!a || r.holder === id || r.subject === id) return;
   const kept = (a.rumours || []).filter(
     (q) => q.subject !== r.subject || q.kind !== r.kind,
   );
-  a.rumours = ranked(s, id, [...kept, r]).slice(0, RUMOURS_HELD);
+  return ranked(s, id, [...kept, r]).slice(0, RUMOURS_HELD);
+}
+export function hear(s, id, r) {
+  const next = withRumour(s, id, r);
+  if (next) s.actors[id].rumours = next;
 }
 function retold(s, r, teller) {
   const { fails: _fails, ...rest } = r;

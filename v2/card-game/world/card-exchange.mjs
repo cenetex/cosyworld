@@ -2,7 +2,7 @@ import { resentment } from "../motives.mjs";
 import { knowsFact, questFactId } from "../knowledge.mjs";
 import { learnTold } from "../quest-learn.mjs";
 import { hostile } from "./factions.mjs";
-import { dayOf, hear, STALE_DAYS } from "./rumours.mjs";
+import { dayOf, withRumour, STALE_DAYS } from "./rumours.mjs";
 
 export function trustCardBudget(world, speaker, listener) {
   if (hostile(world, speaker, listener) || resentment(world, speaker, listener) > 0) return 0;
@@ -47,6 +47,18 @@ export function recordReport(event, { speaker, listener, factId }, source, subje
   }
 }
 
+function offeredRumour(world, from, to, r, day) {
+  if (day - r.day >= STALE_DAYS || world.actors[to].rumours?.some(q =>
+    q.subject === r.subject && q.kind === r.kind)) return null;
+  const { fails, ...source } = r;
+  const told = { ...source, teller: from, hops: Math.min(3, r.hops + 1), day };
+  const kept = withRumour(world, to, told);
+  return kept?.includes(told) ? { kept, told } : null;
+}
+
+export const hasRumour = (world, from, to) =>
+  world.actors[from].rumours?.some(r => offeredRumour(world, from, to, r, dayOf(world)));
+
 export function shareRumours(world, event, from, to, rumours) {
   const budget = slots(world, event, from, to);
   if (budget <= 0 || !rumours?.length) return;
@@ -55,11 +67,10 @@ export function shareRumours(world, event, from, to, rumours) {
   if (trustCardBudget(world, from, to) >= 2) ordered.sort((a, b) => Number(!b.hops) - Number(!a.hops));
   for (const r of ordered) {
     if (added.size === budget) break;
-    if (r.holder === to || r.subject === to || day - r.day >= STALE_DAYS ||
-        listener.rumours?.some(q => q.subject === r.subject && q.kind === r.kind)) continue;
-    const { fails, ...source } = r;
-    const told = { ...source, teller: from, hops: Math.min(3, r.hops + 1), day };
-    hear(world, to, told);
+    const next = offeredRumour(world, from, to, r, day);
+    if (!next) continue;
+    const { told, kept } = next;
+    listener.rumours = kept;
     added.set(told, r);
     for (const candidate of added.keys()) if (!listener.rumours.includes(candidate)) added.delete(candidate);
   }
