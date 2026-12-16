@@ -41,7 +41,7 @@ describe("ranker simulations", () => {
       const a = balancedSplit(s, salt), b = balancedSplit(s, salt, true);
       expect([...a].some(id => b.has(id))).toBe(false);
       expect([...a, ...b]).not.toContain(currentActor(s));
-      for (const role of ["natural", "crowned", "uncrowned"]) {
+      for (const role of ["natural", "crowned", "crownless"]) {
         const count = ids => [...ids].filter(id => actorBrainKey(s, id) === role).length;
         expect(Math.abs(count(a) - count(b))).toBeLessThanOrEqual(1);
       }

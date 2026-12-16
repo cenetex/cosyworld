@@ -314,7 +314,7 @@ function evalRollout({
       if (guardReady(s, f.guard)) factionObjective += 1.5;
     }
     factionObjective += targetCombatWins * 2 + targetGateOpens * 2 + targetIntercepts * 2;
-  } else if (targetBrain === "uncrowned") {
+  } else if (targetBrain === "crownless") {
     for (const f of factions()) {
       if (initCrowned.has(f.id) && guardAuthority(s, f.guard)) continue;
       const mood = factionMood(s, f);
@@ -347,14 +347,14 @@ function evalRollout({
   const collapsePenalty =
     targetTotalActs >= 12 && maxTargetVerb / targetTotalActs > 0.72 ? 250 : 0;
   const friendlyPenalty = 400 * friendlyKos;
-  const ecoScale = targetBrain === "crowned" || targetBrain === "uncrowned" ? 0.65 : 1;
+  const ecoScale = targetBrain === "crowned" || targetBrain === "crownless" ? 0.65 : 1;
   const factionWeight =
-    targetBrain === "uncrowned" ? 450 : targetBrain === "crowned" ? 400 : 180;
+    targetBrain === "crownless" ? 450 : targetBrain === "crowned" ? 400 : 180;
   const warBonus =
-    (targetBrain === "uncrowned" ? 350 : 250) * warKos +
-    (targetBrain === "uncrowned" ? 350 : 180) * targetCombatWins +
-    (targetBrain === "uncrowned" ? 2500 : targetBrain === "crowned" ? 900 : 800) * crownedDelta +
-    (targetBrain === "uncrowned" ? 600 : targetBrain === "crowned" ? 350 : 250) *
+    (targetBrain === "crownless" ? 350 : 250) * warKos +
+    (targetBrain === "crownless" ? 350 : 180) * targetCombatWins +
+    (targetBrain === "crownless" ? 2500 : targetBrain === "crowned" ? 900 : 800) * crownedDelta +
+    (targetBrain === "crownless" ? 600 : targetBrain === "crowned" ? 350 : 250) *
       (targetBrain === "all" ? gateOpens : targetGateOpens);
   const wantBonus =
     (targetBrain === "all" ? 50 : 40) * (targetBrain === "all" ? wantsMet : targetWantsMet);

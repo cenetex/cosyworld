@@ -29,7 +29,7 @@ export const DESIRE_SCHEMA_HASH = fnv1a32(DESIRE_FEATURE_NAMES.join(",")).toStri
 const placeOf = (id) => packPlaces[id] ?? forest.places[id], thingOf = (id) => forest.things[id] ?? packThings[id], personOf = (id) => packPeople[id] ?? forest.people[id];
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v | 0), isNearTierUp = (lv) => lv === 5 || lv === 10 || lv === 14 || lv === 18;
 const packIdOf = (id) => packOf(id)?.id ?? placeOf(id)?.packId ?? thingOf(id)?.packId ?? packPeople[id]?.packId ?? "core";
-const roleOfFaction = (s, f) => (f ? (guardAuthority(s, f.guard) ? "crowned" : "uncrowned") : "natural");
+const roleOfFaction = (s, f) => (f ? (guardAuthority(s, f.guard) ? "crowned" : "crownless") : "natural");
 export function factionMemo(s) {
   const members = new Map(), roles = new Map(), placeInfo = new Map();
   const m = {
@@ -45,7 +45,7 @@ export const actorRoleKey = (s, actor, fm = factionMemo(s)) => fm.role(fm.actor(
 
 function placeFactionInfo(s, placeId, fm = factionMemo(s)) {
   const list = factions(), r = rivalries().find((x) => x.place === placeId);
-  if (r) return { faction: list.find((f) => f.guard === r.guard) ?? null, role: kingOf(s, r) ? "crowned" : "uncrowned" };
+  if (r) return { faction: list.find((f) => f.guard === r.guard) ?? null, role: kingOf(s, r) ? "crowned" : "crownless" };
   const holder = siteHolder(s, placeId);
   const fDirect = (holder && list.find((x) => x.guard === holder)) || list.find((f) => s.actors?.[f.guard]?.place === placeId);
   if (fDirect) return { faction: fDirect, role: fm.role(fDirect) };

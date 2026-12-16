@@ -4178,7 +4178,7 @@
       {
         "id": "resident:greek-shieldless-guard",
         "kind": "resident",
-        "title": "Shieldless Guard appears",
+        "title": "Crownless Guard appears",
         "cond": {
           "op": "and",
           "of": [
@@ -4188,7 +4188,7 @@
             }
           ]
         },
-        "words": "Shieldless Guard is available for duty",
+        "words": "Crownless Guard is available for duty",
         "ids": "greek-shieldless-guard is available for duty",
         "latch": [],
         "live": [

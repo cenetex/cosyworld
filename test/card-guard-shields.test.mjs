@@ -74,7 +74,7 @@ describe("physical faction shields", () => {
     expect(unclaimedShields(s).map((r) => r.shield)).toContain(f.shield);
     expect(shieldlessWant(s, generic)).toMatchObject({ kind: "item", target: f.shield });
     s.actors.vale.place = f.home;
-    expect(lockWords(s, royal, () => true)).toBe("Bring Shieldless Guard to Theban Palace Forecourt");
+    expect(lockWords(s, royal, () => true)).toBe("Bring Crownless Guard to Theban Palace Forecourt");
     s.actors[generic].place = f.home;
     s.items["greek-guards-spear"].holder = generic;
     expect(legalActions(s, generic).some((a) => a.kind === "take" && a.item === f.shield)).toBe(true);

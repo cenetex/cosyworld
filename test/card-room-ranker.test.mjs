@@ -143,7 +143,7 @@ describe("deterministic room-card neural ranker and v2 ecosystem", () => {
     const bundle = createZeroFactionBundle(FACTION_BRAIN_IDS);
     bundle.default = createRandomWeights(1);
     bundle.factions.crowned = createRandomWeights(2);
-    bundle.factions.uncrowned = createRandomWeights(3);
+    bundle.factions.crownless = createRandomWeights(3);
     const bJson = serializeFactionBundle(bundle, { note: "roles" });
     expect(bJson.format).toBe(FACTION_BUNDLE_FORMAT);
     const bRestored = deserializeWeights(bJson);
@@ -152,7 +152,7 @@ describe("deterministic room-card neural ranker and v2 ecosystem", () => {
     const s = createWorld({ seed: 1, packScopes: { "greek-drama": "full" } });
     expect(actorBrainKey(s, "moth")).toBe("natural");
     expect(actorBrainKey(s, "greek-theban-guard")).toBe("crowned");
-    expect(actorBrainKey(s, "greek-ismene")).toBe("uncrowned");
+    expect(actorBrainKey(s, "greek-ismene")).toBe("crownless");
     s.items["greek-household-token"].holder = "greek-colonus-keeper";
     expect(actorBrainKey(s, "greek-ismene")).toBe("crowned");
 
