@@ -249,6 +249,7 @@ describe("fast check smoke packing", () => {
   it("uses fewer jobs for fewer smokes, longest first", () => {
     const packs = packSmokes(config.core, config);
     expect(packs.length).toBeLessThan(packing.jobs);
+    expect(packs).toContain("smoke-card-boot");
     expect(split(packs).sort()).toEqual([...config.core].sort());
     const [first] = packs[0].split(" ");
     expect(first).toBe("check-card-awakening");
