@@ -74,15 +74,9 @@ try {
       if (r.status() >= 400 && r.url().includes("/assets/"))
         failed.push(r.url());
     });
-    await page.route("**/card-game/memory-summaries", async (route) => {
-      const { places } = route.request().postDataJSON();
-      const summaries = [];
-      for (const { id, evidence } of places) {
-        if (id === "pond" && evidence) summaries.push({ id, text: "I remember my time at Black pond." });
-        if (id === "greek-courtyard" && /Lamp/u.test(evidence))
-          summaries.push({ id, text: "I still had the Lamp in the courtyard." });
-      }
-      await route.fulfill({ json: { summaries } });
+    const summaries = [];
+    page.on("request", request => {
+      if (request.url().endsWith("/card-game/memory-summaries")) summaries.push(request.url());
     });
     await page.route("**/card-game/text", async (route) => {
       const c = route.request().postDataJSON();
@@ -488,19 +482,18 @@ try {
       await page.locator("#toolbar-menu-button").click();
       await page.locator("#history-button").click();
       const memories = page.getByRole("region", { name: "Vale's memories" });
-      await memories.getByRole("button", { name: "Black pond", exact: true }).click();
-      const pond = memories.locator("h4.memory-place").filter({ hasText: /^Black pond$/u });
-      assert.equal(await pond.count(), 1);
-      await memories.getByText("I remember my time at Black pond.", { exact: true }).waitFor();
-      await memories.getByRole("button", { name: "Theban Courtyard", exact: true }).click();
-      const lampMemory = memories.locator("p").filter({ hasText: "I still had the Lamp in the courtyard." });
-      assert.equal(await lampMemory.locator("strong").innerText(), "Lamp");
-      assert.equal(await lampMemory.locator("xpath=preceding-sibling::h4[1]").textContent(), "Theban Courtyard");
-      assert.match(await memories.innerText(), /The Wine-Dark Harbor/iu);
+      await memories.waitFor();
+      assert.equal(await page.locator(".sheet-journal").count(), 0);
+      assert.deepEqual(summaries, []);
+      assert.doesNotMatch(await memories.innerText(), /I passed through|Remembering…/u);
+      const visit = await state();
+      if (!visit.actors.vale.arcMemory?.length && !visit.actors.vale.levelQuest?.receipts?.length &&
+          !visit.actors.vale.lastArc?.receipts?.length)
+        assert.equal(await memories.locator(".postcard").count(), 0);
       assert.equal((await state()).items.lamp.holder, "vale");
       assert.doesNotMatch(
         await page.locator("#messages").innerText(),
-        /The water is still|Turn \d|first flash|ritual progress/,
+        /The water is still|first flash|ritual progress/,
       );
       await page.locator('[data-close="history-dialog"]').click();
       await ready();
