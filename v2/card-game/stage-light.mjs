@@ -22,9 +22,10 @@ const neutral = {
   saturate: 1,
   stars: 0,
 };
-const key = (hour, period, shade, desat, vignette, light, saturate, stars) => ({
+const key = (hour, period, shade, desat, vignette, light, saturate, stars, warmth = 0) => ({
   hour,
   period,
+  warmth,
   shade: [0, 2, 4].map((at) => parseInt(shade.slice(at, at + 2), 16) / 255),
   desat,
   vignette,
@@ -37,15 +38,15 @@ const key = (hour, period, shade, desat, vignette, light, saturate, stars) => ({
 // meets them exactly: a wake at dawn opens on full daylight and a wake at
 // dusk on night (sleep spec §3). Dawn and dusk are the hour before.
 export const KEYS = [
-  key(0, "midnight", "48558a", 0.5, 0.6, 0.56, 0.5, 1),
-  key(4, "night", "6c76a8", 0.4, 0.35, 0.7, 0.65, 0.6),
-  key(5, "dawn", "f3d2c4", 0.08, 0.12, 0.95, 0.95, 0),
-  key(6, "morning", "ffffff", 0, 0, 1, 1, 0),
-  key(12, "noon", "ffffff", 0, 0, 1, 1, 0),
-  key(15, "afternoon", "fff8ee", 0, 0, 1, 1, 0),
-  key(16.25, "golden hour", "f2c98e", 0, 0.18, 1, 1.06, 0),
-  key(17.25, "dusk", "9fb0d8", 0.2, 0.25, 0.85, 0.8, 0.3),
-  key(18, "night", "5f6d9e", 0.4, 0.45, 0.68, 0.6, 0.8),
+  key(0, "midnight", "344596", 0.26, 0.56, 0.56, 0.78, 1),
+  key(4, "night", "6266b6", 0.2, 0.35, 0.7, 0.84, 0.6),
+  key(5, "dawn", "ffd5bf", 0.04, 0.12, 0.95, 1, 0, 0.23),
+  key(6, "morning", "ffffff", 0, 0, 1, 1, 0, 0.06),
+  key(12, "noon", "ffffff", 0, 0, 1, 1, 0, 0.06),
+  key(15, "afternoon", "fff5df", 0, 0, 1, 1.02, 0, 0.13),
+  key(16.25, "golden hour", "ffca89", 0, 0.14, 1, 1.09, 0, 0.42),
+  key(17.25, "dusk", "a78bdf", 0.04, 0.23, 0.85, 1.02, 0.3, 0.34),
+  key(18, "night", "535da8", 0.18, 0.4, 0.68, 0.9, 0.8),
 ];
 
 // A painted night already carries its own dark, so it keeps only this share
@@ -68,6 +69,7 @@ export function lightAt(hour, strength = 1, ambient = false) {
     hour: h,
     dark: (1 - mix(from.light, to.light, t)) / (1 - KEYS[0].light),
     sunlight,
+    warmth: mix(from.warmth, to.warmth, t),
     period: (t < 0.5 ? from : to).period,
     shade: sunlight.map((v) => mix(1, v, strength)),
     desat: value("desat"),
@@ -85,7 +87,7 @@ export function scenePalette(light, { place = "", interior, underground, lamp } 
   const sky = moonlit ? 1 : light.dark;
   const sun = moonlit ? KEYS[0].shade : light.sunlight;
   const indoors = interior || (attic && lamp);
-  return skyPalette(sun, sky, coast, indoors);
+  return skyPalette(sun, sky, coast, indoors, moonlit ? 0 : light.warmth);
 }
 
 // Whether a grade reads as night: the stars are out and the figures dim.
@@ -149,7 +151,7 @@ export const stageDepthAssets = Object.values(authored.places)
   .map(({ depth }) => depth?.map)
   .filter(Boolean);
 export const LIGHT_TINTS = {
-  lamp: [1.3, 1.02, 0.66],
+  lamp: [1.42, 1.07, 0.57],
   fire: [1.35, 0.95, 0.58],
   signal: [1.35, 0.65, 0.56],
 };

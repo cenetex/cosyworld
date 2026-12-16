@@ -13,6 +13,9 @@ export function cardShot(world, viewer, id, holder, play) {
   return { kind: "vista" };
 }
 
+const portraitLens = 1.16;
+const stageRange = 3.1;
+
 function twoShot(base, a, b, w, h, floor) {
   const dx = b.x - a.x, dz = b.z - a.z;
   const axis = Math.atan2(dz, dx) - base[3];
@@ -21,7 +24,7 @@ function twoShot(base, a, b, w, h, floor) {
   const c = Math.cos(yaw), s = Math.sin(yaw);
   const span = dx * c + dz * s;
   const depth = dx * s - dz * c;
-  const range = Math.max(3.1, Math.abs(depth) * 2.5);
+  const range = Math.max(stageRange, Math.abs(depth) * 2.5) * portraitLens;
   const shift = span * depth / (4 * range);
   const mid = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, y: Math.max(a.y, b.y) };
   const camera = [mid.x - s * range - c * shift, mid.y, mid.z + c * range - s * shift, yaw];
@@ -39,7 +42,22 @@ function twoShot(base, a, b, w, h, floor) {
 export function cardCamera(base, shot, a, b, w, h, floor) {
   if (!shot) return base;
   if (shot.kind === "vista") return [...base.slice(0, 4), .89];
-  if (shot.kind === "detail") return [...base.slice(0, 4), .96];
+  if (shot.kind === "detail") {
+    const [x, y, z, yaw] = base;
+    const s = Math.sin(yaw), c = Math.cos(yaw);
+    const mark = a ?? { x: x + s * stageRange, y, z: z - c * stageRange };
+    const camera = [x, y, z, yaw, .96];
+    const before = projectFoot(mark, camera, w, h, floor);
+    const depth = 1 / before.ray[2];
+    if (!Number.isFinite(depth) || depth <= 0) return camera;
+    const detailLens = 1.08;
+    const retreat = depth * (detailLens - 1);
+    camera[0] -= retreat * s;
+    camera[2] += retreat * c;
+    camera[4] *= detailLens;
+    camera[1] += (before.top - projectFoot(mark, camera, w, h, floor).top) / before.pixels;
+    return camera;
+  }
   if (!a) return base;
   if (shot.kind === "line") {
     const head = projectFoot(a, base, w, h, floor);
@@ -56,7 +74,7 @@ export function cardCamera(base, shot, a, b, w, h, floor) {
   const pixels = Math.min(h * (h < 480 ? scale * .65 : scale), w * (hands ? .87 : pip ? 1.22 : 1.46));
   const top = h < 480 ? 30 : Math.max(65, h * (w < h ? .135 : pip ? .082 : .108));
   const yaw = base[3] + (hands ? .1 : .165) * side;
-  const range = hands ? 3.15 : 2.48;
+  const range = hands ? 3.15 : 2.48 * (shot.kind === "face" ? portraitLens : 1);
   const offset = side * (w < h ? .04 : .104) * w / pixels;
   const c = Math.cos(yaw), s = Math.sin(yaw);
   const camera = [a.x - s * range - c * offset, a.y, a.z + c * range - s * offset, yaw];
