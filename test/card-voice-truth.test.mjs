@@ -331,7 +331,12 @@ describe.each(["local", "shared"])("voice truth in %s play", (mode) => {
       teller: CAST.player,
       eventSeq: told.entry.seq,
     });
-    expect(told.spoken).toBeUndefined();
+    const dialogue = world => world.log.filter(e => e.turn === told.entry.turn && e.kind === "dialogue");
+    expect(dialogue(told.world)).toEqual([]);
+    expect(dialogue(told.spoken).map(e => [e.actorId, e.generated, e.disclosedFactId])).toEqual(
+      told.context.speakers.map(id => [id, true, undefined]),
+    );
+    expect(told.spoken.knowledge.known[CAST.far][fact.id]).toEqual(told.world.knowledge.known[CAST.far][fact.id]);
   });
   it("marks a story heard secondhand as told by its teller, never witnessed", () => {
     const fact = eventFact(snaps.exchange);

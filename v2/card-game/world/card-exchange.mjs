@@ -1,11 +1,9 @@
 import { controlledByHuman } from "../human-cast.mjs";
 import { activeGrievances, resentment } from "../motives.mjs";
 import { questFactId } from "../knowledge.mjs";
-import { ownerWant } from "../quest-call.mjs";
 import { revealed } from "../want-talk.mjs";
 import { hostile } from "./factions.mjs";
 import { dayOf, hear, STALE_DAYS } from "./rumours.mjs";
-import { requestToRelay } from "./talk-knowledge.mjs";
 
 export function trustCardBudget(world, speaker, listener) {
   if (hostile(world, speaker, listener) || resentment(world, speaker, listener) > 0) return 0;
@@ -25,11 +23,12 @@ export const cardForTopic = (topic, factId = null, fresh = true) =>
 
 export function collectTalkExchange(world, speaker, listener, extras = {}) {
   const budget = trustCardBudget(world, speaker, listener);
+  const cards = [], exchange = { from: speaker, to: listener, cards };
   if (!budget) {
     const grievance = activeGrievances(world, speaker).findLast(g => g.other === listener && g.item);
-    return grievance ? [{ kind: "boundary", id: grievance.item, owner: speaker, fresh: false }] : [];
+    if (grievance) cards.push({ kind: "boundary", id: grievance.item, owner: speaker, fresh: false });
+    return exchange;
   }
-  const cards = [];
   const add = (card) => {
     if (!card.id || cards.length >= budget || cards.some(c =>
       c.kind === card.kind && c.id === card.id && c.owner === card.owner)) return false;
@@ -38,15 +37,15 @@ export function collectTalkExchange(world, speaker, listener, extras = {}) {
   };
   for (const lane of extras.lanes ?? []) add(cardForLane(lane, lane.factId));
   for (const topic of extras.topics ?? []) add(cardForTopic({ ...topic, speaker }, topic.factId ?? topic.id));
-  const want = ownerWant(world, speaker);
+  if (cards.length === budget) return exchange;
+  const want = world.actors[speaker].want;
   if (revealed(world, speaker, want, listener)) {
     const id = questFactId(speaker, want);
     const known = world.knowledge?.known?.[listener]?.[id];
     add(cardForWant(speaker, want, id, !known || known.learnedTurn === world.turn));
   }
-  if (cards.length < budget)
-    for (const req of extras.requests ?? requestToRelay(world, speaker, listener))
-      add(cardForWant(req.owner, req, req.factId));
+  for (const req of extras.requests ?? []) add(cardForWant(req.owner, req, req.factId));
+  if (cards.length === budget) return exchange;
 
   const day = dayOf(world);
   const rumours = [...(extras.rumours ?? world.actors[speaker].rumours ?? [])];
@@ -60,16 +59,15 @@ export function collectTalkExchange(world, speaker, listener, extras = {}) {
     hear(world, listener, { ...source, teller: speaker, hops: Math.min(3, r.hops + 1), day });
     r.day = day;
   }
-  return { from: speaker, to: listener, cards };
+  return exchange;
 }
 
 export function talkExchanges(world, actor, target, shared) {
   const gossip = controlledByHuman(world, actor);
-  const replies = gossip ? world.actors[target].rumours ?? [] : [];
-  return [[actor, target], [target, actor]].flatMap(([from, to]) => {
-    const rumours = from === target ? replies : gossip ? world.actors[actor].rumours ?? [] : [];
-    const result = collectTalkExchange(world, from, to, { ...shared[from], rumours });
-    const cards = Array.isArray(result) ? result : result.cards;
-    return cards.length ? [{ from, to, cards }] : [];
-  });
+  const rumours = id => gossip ? world.actors[id].rumours ?? [] : [];
+  const replies = rumours(target);
+  return [
+    collectTalkExchange(world, actor, target, { ...shared[actor], rumours: rumours(actor) }),
+    collectTalkExchange(world, target, actor, { ...shared[target], rumours: replies }),
+  ].filter(exchange => exchange.cards.length);
 }

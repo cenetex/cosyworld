@@ -87,9 +87,7 @@ export function relayTalkOpen(world, actor, target) {
 }
 
 function tellAuthored(world, marker) {
-  return marker && applyTalkDisclosure(world, marker, {
-    actorId: marker.speaker, locationId: marker.locationId,
-  });
+  return marker && settleDisclosure(world, marker, marker.speaker, marker.locationId);
 }
 
 function relayTopic(world, action, event, choice, pairs, topic) {
@@ -170,11 +168,6 @@ function requestDetails(world, fact) {
   return { owner, kind, target, factId: fact.id };
 }
 
-export function requestToRelay(world, speaker, listener) {
-  const fact = nextRequest(world, speaker, listener);
-  return fact ? [requestDetails(world, fact)] : [];
-}
-
 export function shareRequests(world, actor, target, event) {
   const shared = { [actor]: { requests: [] }, [target]: { requests: [] } };
   if (actor === target || !world.actors[target] || world.actors[actor].place !== world.actors[target].place ||
@@ -252,7 +245,7 @@ export function talkKnowledge(world, action, event, choice) {
     const marker = reserveKnowledge(world, speaker, listener, event, topics);
     if (marker) {
       if (recentOutcome(world, world.knowledge.facts[marker.factId]))
-        tellAuthored(world, event, marker, visible ? addLog : null);
+        tellAuthored(world, marker);
       break;
     }
     if (
@@ -267,13 +260,19 @@ export function talkKnowledge(world, action, event, choice) {
 
 export function applyTalkDisclosure(world, marker, line) {
   const { actorId: speaker, locationId: location } = line;
+  const heard = settleDisclosure(world, marker, speaker, location);
+  if (!heard) return null;
+  line.disclosedFactId = heard.factId;
+  // Generated words may already have been published by the streaming path.
+  const remembered = world.placeDialogue?.[location]?.find((r) => r.seq === line.seq);
+  if (remembered) remembered.disclosedFactId = heard.factId;
+  return heard;
+}
+
+function settleDisclosure(world, marker, speaker, location) {
   const heard = commitDisclosure(world, marker, speaker, location);
   if (!heard) return null;
   const { factId, listener, turn } = heard;
-  line.disclosedFactId = factId;
-  // Generated words may already have been published by the streaming path.
-  const remembered = world.placeDialogue?.[location]?.find((r) => r.seq === line.seq);
-  if (remembered) remembered.disclosedFactId = factId;
   const { kind, topic } = world.knowledge.facts[factId].source;
   if (kind === "lane")
     learnLane(world, listener, ...factId.slice(5).split(">"));
