@@ -179,9 +179,18 @@ void main(){
     c+=vec3(.029,.052,.115)*tide*(1.-c);
     c+=vec3(.236,.064,.18)*tide*abs(c.r-c.b);
   }
+  if(!actor && z<650. && mirrorDepth>=0.){
+    float mid=smoothstep(3.,6.,z)*(1.-smoothstep(12.,18.,z));
+    c+=.04*mid*c*(1.-c)*(1.-night);
+    vec3 veil=mix(air.rgb*vec3(.88,.92,1.08)+vec3(.05,.05,.08),air.rgb*vec3(.5,.56,.82),night);
+    c=mix(c,veil,.24*smoothstep(18.,60.,z)*(1.-skyCover)*(1.-.5*night));
+  }
   float vignette=dot(uv-.5,uv-.5);
   c*=1.035-.41*vignette;
-  c+=(hash(gl_FragCoord.xy)-.5)*.014;
+  vec2 f=gl_FragCoord.xy;
+  float tooth=.5*noise(f*.23)+.3*noise(f*.071+7.)+.2*noise(f*vec2(.93,.11))-.5;
+  float light=smoothstep(.55,.95,dot(c,vec3(.299,.587,.114)));
+  c=mix(c,c*vec3(1.025,1.,.955),.5*light)+tooth*.036;
   float blur=.18*smoothstep(10.,42.,z)+.53*(1.-smoothstep(1.1,3.,z));
   frag=vec4(c,params.w>1.5 && !actor ? mix(blur,1.,skyCover) : 1.);
 }
