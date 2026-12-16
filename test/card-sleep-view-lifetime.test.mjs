@@ -221,6 +221,7 @@ function appBoundary(sleepView, world) {
     world,
     sleepView,
     decodeSave, canAdoptSave, saved: encodeSave(world),
+    persist: () => true,
     heldItem,
     shownHeld: () => [],
     titleShowing: () => false,
@@ -257,7 +258,6 @@ function appBoundary(sleepView, world) {
     "rememberWords",
     "loadSeen",
     "notice",
-    "save",
     "playNewWorldIntro",
     "holdMusicForTitle",
     "nameTitleWaker",
@@ -294,6 +294,16 @@ for (const action of ["reset", "storage"]) {
     expect(app.world.turn).toBe(replacement.turn);
   });
 }
+it("a failed reset keeps the current world and its dream", () => {
+  const { v, start, dream } = view();
+  const old = start();
+  dream();
+  const app = appBoundary(v, old);
+  app.persist = () => false;
+  app.resetTable(rest(100));
+  expect(app.world).toBe(old);
+  expect(v.active).toBe(true);
+});
 it("a refused storage save keeps the current world and does not reset its dream", () => {
   const { v, start, dream } = view();
   const old = start();

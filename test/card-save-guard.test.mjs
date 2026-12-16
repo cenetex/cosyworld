@@ -66,13 +66,29 @@ describe("a save is written only when it reads back", () => {
     expect(canAdoptSave(next, next, older, older)).toBe(false);
     expect(canAdoptSave(next, next, newer, newer)).toBe(true);
     other.revision = next.revision + 1;
-    for (const [state, expected, replace] of [[world], [other], [next, older], [other, older, true]])
-      expect(() => writeSave(store, KEY, state, codec, expected, replace)).toThrow(
+    for (const [state, expected, mode] of [[world], [other], [next, older], [other, older, "reset"]])
+      expect(() => writeSave(store, KEY, state, codec, expected, mode)).toThrow(
         expect.objectContaining({ code: "save.conflict.write" }),
       );
     expect(store.writes()).toBe(0);
     expect(store.getItem(KEY)).toBe(newer);
-    expect(writeSave(store, KEY, other, codec, newer, true)).toBe(encodeSave(other));
+    expect(writeSave(store, KEY, other, codec, newer, "reset")).toBe(encodeSave(other));
+    expect(store.getItem(`${KEY}.bak`)).toBe(newer);
+  });
+
+  it.each(["table", "table.bak"])("keeps both saves when reset cannot write %s", (blocked) => {
+    const original = encodeSave(createWorld({ seed: 1 }));
+    const store = storage(original);
+    store.setItem("table.bak", "previous");
+    const write = store.setItem;
+    store.setItem = (key, value) => {
+      if (key === blocked) throw new Error("QuotaExceededError");
+      write(key, value);
+    };
+    expect(() => writeSave(store, KEY, createWorld({ seed: 2 }), codec, original, "reset"))
+      .toThrow(expect.objectContaining({ code: "save.storage.write" }));
+    expect(store.getItem(KEY)).toBe(original);
+    expect(store.getItem("table.bak")).toBe("previous");
   });
 
   it.each([

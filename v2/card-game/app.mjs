@@ -543,18 +543,24 @@ function loadSeen(reset = false) {
 }
 loadSeen();
 const saveCodec = { encode: encodeSave, read: decodeSave };
-function save(replace = false) {
-  if (saveBlocked || sharedSession || storageBlocked) return false;
+function save() {
+  return persist(world);
+}
+function persist(next, reset = false) {
+  if (sharedSession || (saveBlocked && !reset)) return false;
+  if (storageBlocked) return reset;
   try {
-    saved = writeSave(localStorage, SAVE_KEY, world, saveCodec, saved, migratingSave || replace === true);
+    const mode = reset ? "reset" : migratingSave ? "migrate" : "play";
+    saved = writeSave(localStorage, SAVE_KEY, next, saveCodec, saved, mode);
     migratingSave = false;
-    rememberLocalUpgrades(world);
+    rememberLocalUpgrades(next);
     void localBackups?.queue(saved);
     return true;
   } catch (error) {
     const fault = faultOf(error, "storage", "write");
     reportSaveFault(fault);
-    if (unsaved !== (unsaved = fault.kind === "storage" ? UNSAVED_NOTICE : fault.message)) showUnsaved(unsaved);
+    const words = fault.kind === "storage" ? UNSAVED_NOTICE : fault.message;
+    if (reset || unsaved !== words) showUnsaved(unsaved = words);
     return false;
   }
 }
@@ -2464,20 +2470,12 @@ function cancelPipTransition() {
 }
 $("confirm-reset").onclick = () => resetTable();
 function resetTable(next = freshWorld()) {
-  cancelPipTransition();
-  playQueue.clear();
-  releaseGhosts();
-  // Archive the outgoing save: starting fresh must be reversible, because
-  // a confirm click is not enough consent to destroy a whole run.
-  try {
-    const previous = localStorage.getItem(SAVE_KEY);
-    if (previous) localStorage.setItem(`${SAVE_KEY}.bak`, previous);
-  } catch {}
-  cancelTravel();
-  narrator.invalidate();
-  exchange.cancel();
-  reveal.cancel();
-  speechSounds.stop();
+  if (!persist(next, true)) {
+    cancelPipTransition();
+    $("reset-dialog").close();
+    return;
+  }
+  interruptForSave();
   world = next;
   sleepView.reset(world, currentActor(world));
   rememberWords(null);
@@ -2494,7 +2492,6 @@ function resetTable(next = freshWorld()) {
   rowCollapsed = true;
   unblockSave();
   if (startingPip) loadSeen(true);
-  save(true);
   $("reset-dialog").close();
   playNewWorldIntro({ arrival: startingPip && Boolean(world.opening) });
   if (titleShowing() && !pipPrelude()) {
