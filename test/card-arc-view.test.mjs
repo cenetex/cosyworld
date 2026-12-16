@@ -111,6 +111,11 @@ describe("a traveler's level arc", () => {
     const { journal, completed } = characterSheet(s, { known: id => id !== farm });
     expect(journal.map(row => row.turn)).toEqual([2, 7]);
     expect(journal[0].place).toBe("");
+    expect(journal[0]).not.toHaveProperty("placeId");
+    expect(completed[0].entries[0]).toMatchObject({ placeId: "station", itemId: "oil" });
+    const gift = characterSheet(s, { known }).journal[0];
+    expect(gift).toMatchObject({ placeId: farm, itemId: "greek-agora-cheese", seq: 3 });
+    expect(characterSheet(s, { known: id => id !== gift.itemId }).journal[0]).not.toHaveProperty("itemId");
     expect(journal[0].text).toBe(`I gave ${recipient} the Cheese.`);
     expect(journal[1].text).not.toMatch(/bread/i);
     expect(completed[0].entries[0].text).toMatch(/oil/i);

@@ -13,7 +13,6 @@ import { enableMotives } from "../card-game/motives.mjs";
 import { settleGuards } from "../card-game/resident-guard.mjs";
 import { packPeople } from "../card-game/pack-registry.mjs";
 import { readyActionButton, selectCard } from "./card-browser-helpers.mjs";
-import { placeMemories } from "../card-game/inner-life.mjs";
 import { rest } from "../../test/fixtures/card-rest.mjs";
 import {
   narrativeContext,
@@ -114,20 +113,10 @@ try {
       },
       encodeSave(world),
     );
-    const [latest] = placeMemories(world, "vale");
-    assert(latest, "Vale remembers a place");
-    const long = "I recall the lamplight on my attic wall. ".repeat(9) + "I can still see that red light.";
-    let retry;
-    const recollection = "I asked for the Oil flask. The keeper held on to it.";
-    await page.route("**/card-game/memory-summaries", async (route) => {
-      const request = route.request().postDataJSON();
-      assert.equal(request.actor, "vale");
-      const station = request.places.find(({ id }) => id === "station");
-      assert.doesNotMatch(JSON.stringify(request), /private sentinel/u);
-      if (station) assert.match(station.evidence, /asks .+ for the Oil flask/u);
-      if (!station && retry) await retry.promise;
-      const summaries = station ? [{ id: "station", text: recollection }] : [{ id: "attic", text: long }];
-      await route.fulfill({ json: { summaries } });
+    const summaries = [];
+    await page.route("**/card-game/memory-summaries", route => {
+      summaries.push(route.request().url());
+      return route.abort();
     });
     await page.route("**/card-game/text", async (route) => {
       const scene = route.request().postDataJSON();
@@ -154,8 +143,7 @@ try {
         const before = JSON.stringify(world);
         const actions = legalActions(world);
         const action = actions.find(
-          (a) =>
-            a.kind === "trade" && a.item === "bell" && a.receive === "lamp",
+          (a) => a.kind === "ask" && a.item === "lamp",
         );
         const choice = reconsiderPlan(
           world,
@@ -195,32 +183,11 @@ try {
       await dreams.getByRole("heading", { name: "Dreams", exact: true }).waitFor();
       const memories = dialog.getByRole("region", { name: "Vale's memories" });
       await memories.getByRole("heading", { name: "Memories", exact: true }).waitFor();
-      await memories.getByRole("heading", { name: latest.name, exact: true }).first().waitFor();
-      assert.equal(await memories.getByText(latest.lines[0].text, { exact: true }).count(), 0);
-      assert.equal(await memories.locator("article").count(), 1);
-      const next = memories.getByRole("button", { name: "Next postcard" });
-      const station = memories.getByRole("button", { name: "Empty station" });
-      retry = Promise.withResolvers();
-      await memories.getByRole("button", { name: "Try again" }).click();
-      await memories.getByText("Remembering…").waitFor();
-      await next.click();
-      const pending = await next.elementHandle();
-      retry.resolve();
-      await page.waitForFunction(el => !el.isConnected, pending);
-      assert.equal(await next.evaluate(button => document.activeElement === button), true);
-      assert.equal(await station.getAttribute("aria-pressed"), "true");
-      const written = memories.locator("p").filter({ hasText: recollection });
-      await written.waitFor();
-      assert.equal(await written.locator("strong").filter({ hasText: "Oil flask" }).count(), 1);
-      await station.press("ArrowLeft");
-      await memories.getByText(long, { exact: true }).waitFor();
-      assert.equal(await memories.locator(".postcard > img").evaluate(async image => {
-        await image.decode();
-        return image.naturalWidth > 0;
-      }), true);
+      await memories.getByText("No postcards yet.", { exact: true }).waitFor();
+      assert.equal(await memories.locator("article, button").count(), 0);
+      assert.equal(await dialog.getByRole("region", { name: "Journal" }).count(), 0);
+      assert.deepEqual(summaries, []);
       assert.equal(await dialog.locator("#messages").evaluate(el => el.scrollWidth <= el.clientWidth), true);
-      await memories.getByRole("button", { name: "Previous postcard" }).click();
-      await written.waitFor();
       await dialog.locator("#messages").evaluate(el => { el.scrollTop = 0; });
       assert.equal(
         await dreams.locator(`.glimpse-card[data-key="arcanum:${world.actors.vale.glimpse.id}"] img`)
