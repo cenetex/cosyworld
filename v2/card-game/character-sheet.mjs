@@ -60,6 +60,7 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
     .sort((a, b) => a.seq - b.seq).map(memory => ({
       text: caption(memory.text), place: label(memory.place, ""), turn: memory.turn, seq: memory.seq,
       ...associations(memory.place, memory.source, memory.reprise ? stories?.[memory.id]?.recall?.item : stories?.[memory.id]?.item),
+      ...(stories?.[memory.id]?.helps && { helps: stories[memory.id].helps.filter(visible) }),
       ...reading(memoryMinor(world, actor, memory)),
     }));
   const completed = [person.lastArc, levelQuest(world, actor)]

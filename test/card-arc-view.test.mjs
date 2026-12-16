@@ -100,6 +100,13 @@ describe("a traveler's level arc", () => {
     expect(questDetail(goal, id => id !== "station")).toBe("");
   });
 
+  it("only associates known recipients with a shared meal postcard", () => {
+    const s = start();
+    s.actors.vale.arcMemory = [{ id: "farm-shared", place: "greek-argive-farm", turn: 2, seq: 3 }];
+    const { journal } = characterSheet(s, { known: id => id !== "greek-orestes-aeschylus" });
+    expect(journal[0].helps).toEqual(["greek-electra-aeschylus"]);
+  });
+
   it.each(["Electra", "Orestes"])("records a gift to %s without giving the recipient an intention", recipient => {
     const s = start();
     const farm = "greek-argive-farm";
