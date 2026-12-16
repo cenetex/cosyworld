@@ -68,3 +68,12 @@ it("a grievance blocks both direct and relayed knowledge even with high trust", 
   expect(after.actors.vale.told ?? []).not.toContain("keeper");
   expect(after.actors.vale.rumours ?? []).toEqual([]);
 });
+
+it("does not deal a rumour when the listener keeps three firsthand reports instead", () => {
+  const world = station(2);
+  world.actors.vale.rumours = ["lamp", "cloth", "oil"].map(subject =>
+    ({ kind: "item", subject, at: "pond", holder: null, teller: null, hops: 0, day: 0 }));
+  const after = reload(act(world, talk));
+  expect(after.actors.vale.rumours.map(r => r.subject).sort()).toEqual(["cloth", "lamp", "oil"]);
+  expect(received(after).map(c => c.factId ?? c.id)).toEqual([cloth, request]);
+});
