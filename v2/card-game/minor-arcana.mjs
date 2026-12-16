@@ -13,10 +13,10 @@ export function minorProgress(copies) {
 }
 
 const suits = {
-  Moth: { plural: "Moths", reason: "Travel & discovery" },
-  Lamp: { plural: "Lamps", reason: "Objects & care" },
-  Scarf: { plural: "Scarves", reason: "Trust & belonging" },
-  Bell: { plural: "Bells", reason: "Truth & choices" },
+  Moth: { plural: "Moths", reason: "Intention" },
+  Lamp: { plural: "Lamps", reason: "Experience" },
+  Scarf: { plural: "Scarves", reason: "Relationships" },
+  Bell: { plural: "Bells", reason: "Expression" },
 };
 
 const rows = [
@@ -107,6 +107,7 @@ const rows = [
 ];
 
 export const MINOR_SUITS = Object.freeze(Object.keys(suits));
+export const SUIT_FOR = Object.freeze(Object.fromEntries(MINOR_SUITS.map(suit => [suits[suit].reason, suit])));
 export const MINOR_RANKS = Object.freeze(rows.map(([rank]) => rank));
 export const MINOR_ARCANA = Object.freeze(rows.flatMap(([rank, beat, prompts]) =>
   MINOR_SUITS.map(suit => Object.freeze({

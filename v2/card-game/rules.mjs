@@ -25,7 +25,7 @@ export {
   tarotTierHistory,
 } from "./world/arcana.mjs";
 export { arcanaCards, nameOf, theName, things } from "./world/catalog.mjs";
-export { firstTrust, staysLabel } from "./world/company.mjs";
+export { earnedTrust, firstTrust, staysLabel } from "./world/company.mjs";
 export {
   coordinateNarrative,
   coordinateTemperament,
@@ -301,7 +301,7 @@ export { hasResidentTrust } from "./world/assist-offers.mjs";
 export { assistOffers, assistOffer, levelQuest } from "./world/level-quest.mjs";
 export { arcMemories } from "./world/arc-memory.mjs";
 export { grievanceMemories } from "./world/grievance-response.mjs";
-export { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard, minorProgress } from "./minor-arcana.mjs";
+export { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, SUIT_FOR, minorCard, minorProgress } from "./minor-arcana.mjs";
 export { minorChart } from "./world/minor-chart.mjs";
 export { questMinor, memoryMinor, receiptMinor, playMinor } from "./world/minor-quests.mjs";
 export { talkContext } from "./world/aftermath.mjs";

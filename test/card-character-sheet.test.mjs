@@ -4,6 +4,19 @@ import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/c
 import { createPipWorld } from "../v2/card-game/pip-landing.mjs";
 
 describe("character sheet", () => {
+  it("keeps the Scarf tied to earned trust in known people from the active player's perspective", () => {
+    const s = createWorld();
+    const known = id => ["moth", "keeper"].includes(id);
+    s.actors.vale.trust.moth = 2;
+    s.actors.vale.trust.keeper = 1;
+    s.actors.keeper.trust.vale = 3;
+    s.actors.vale.trust.listener = 3;
+    expect(characterSheet(s, { known }).relationships).toEqual(["Pip"]);
+    expect(characterSheet(s).relationships).toEqual([]);
+    s.playerActorId = "mara";
+    expect(characterSheet(s, { known }).relationships).toEqual([]);
+  });
+
   it("shows a tarot back for an unfinished journey even at a familiar destination", () => {
     const s = createWorld({ opening: false, seed: 17 }), vale = s.actors.vale;
     vale.arcana = { proved: [], did: [], questCount: 12, readings: 0 };

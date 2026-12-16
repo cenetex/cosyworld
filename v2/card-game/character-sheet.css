@@ -69,6 +69,12 @@ dialog[data-table-page="book"] p:not(.kicker) { font: 18px/1.55 Georgia, serif; 
 .character-sheet > * { min-width: 0; }
 .character-sheet :is(h3, h4, p, dl, figure) { margin: 0; }
 .character-sheet h3 { color: var(--gold); font: 22px/1.2 Georgia, serif; }
+.character-sheet h3[data-suit]::before {
+  display: inline-block;
+  width: 1.15em;
+  margin-right: .4em;
+  vertical-align: -.2em;
+}
 .sheet-identity {
   position: relative;
   isolation: isolate;
@@ -309,6 +315,10 @@ button.sheet-tarot:hover img { border-color: var(--gold); }
   .sheet-quest { grid-template-columns: 29% 1fr; }
 }
 .sheet-memories .sheet-heading { align-items: center; gap: 6px; }
+@media (max-width: 380px) {
+  .sheet-memories .sheet-heading h3 { font-size: 18px; }
+  .sheet-memories .sheet-heading .sheet-count { font-size: 12px; margin-right: 0; }
+}
 .sheet-memories .sheet-count { margin-left: auto; margin-right: 6px; font-size: 14px; }
 .sheet-memories .sheet-heading button {
   width: 44px;
