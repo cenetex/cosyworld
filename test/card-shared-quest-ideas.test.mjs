@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { recordConversation } from "../v2/card-game/conversation.mjs";
 import { questFactId } from "../v2/card-game/knowledge.mjs";
 import { ownerCard, questCards } from "../v2/card-game/quest-card.mjs";
-import { questIdeaId } from "../v2/card-game/quest-ideas.mjs";
+import { questIdeaId, validQuestIdeaId, witnessedQuestIdeas } from "../v2/card-game/quest-ideas.mjs";
 import { holdQuest, settleWants } from "../v2/card-game/want.mjs";
 import { addLog, createWorld, wantAPI } from "../v2/card-game/world.mjs";
 import { questFor, toldWant } from "../v2/card-game/talk-quest.mjs";
@@ -126,4 +126,39 @@ it("restores Pip's light condition on reload and only records fulfillment for th
   const fact = factFor(deliveredLit, give);
   expect(fact.ideaIds).toEqual([ideaId]);
   expect(deliveredLit.knowledge.known.vale[fact.id]).toMatchObject({ kind: "witnessed", eventSeq: give.seq });
+});
+
+it("links ordinary requests to their accepted terms without conflating light, helpers or refusals", () => {
+  const s = createWorld();
+  const handoff = { kind: "item", target: "oil" };
+  const visit = { kind: "place", target: "pond" };
+  for (const [want, action] of [
+    [handoff, { verb: "give", itemId: "oil", targetId: "moth" }],
+    [visit, { verb: "accompany", destinationId: "pond", targetId: "moth" }],
+  ]) {
+    const id = questIdeaId("moth", want);
+    const assist = questFor(s, "moth", want);
+    expect(validQuestIdeaId(id)).toBe(true);
+    expect(questIdeaId("vale", assist)).toBe(id);
+    expect(questIdeaId("keeper", want)).not.toBe(id);
+    const met = [{ actorId: "moth", want }, { actorId: "vale", want: assist }];
+    const event = { actorId: "vale", accepted: true, ...action };
+    expect(witnessedQuestIdeas(met, event)).toEqual([id]);
+    expect(witnessedQuestIdeas(met, { ...event, targetId: "keeper" })).toEqual([]);
+    expect(witnessedQuestIdeas(met, { ...event, accepted: false })).toEqual([]);
+  }
+  expect(questIdeaId("moth", handoff)).not.toBe(questIdeaId("moth", { ...handoff, lit: false }));
+  expect(questIdeaId("moth", { ...handoff, tag: "food" })).toBeNull();
+  expect(questIdeaId("vale", { ...visit, from: "quest:place:pond" })).toBeNull();
+});
+
+it("keeps the carrier, destination and actual item in a witnessed delivery", () => {
+  const want = { kind: "item", target: "oil", step: { verb: "bring", at: "station" } };
+  const met = [{ actorId: "vale", want }];
+  const id = questIdeaId("vale", want);
+  const event = { verb: "move", actorId: "vale", itemId: "oil", locationId: "station" };
+  expect(validQuestIdeaId(id)).toBe(true);
+  expect(witnessedQuestIdeas(met, event)).toEqual([id]);
+  for (const mismatch of [{ itemId: "lamp" }, { actorId: "mara" }, { locationId: "pond" }])
+    expect(witnessedQuestIdeas(met, { ...event, ...mismatch })).toEqual([]);
 });
