@@ -1,10 +1,11 @@
 import { expect, it } from "vitest";
 import {
-  createWorld,
+  addLog, createWorld, LOG_LIMIT,
   encodeSave,
   play,
   validateWorld,
 } from "../v2/card-game/world.mjs";
+import { DAY_TURNS } from "../v2/card-game/resident-home.mjs";
 import { newWant } from "../v2/card-game/want.mjs";
 import { actionCaption } from "../v2/card-game/beats.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
@@ -47,6 +48,7 @@ it("records a wanted handover from the actual threat without gift affection", ()
     },
   });
   expect(event.text).toContain("under pressure");
+  expect(s.placeMemory.station.find(e => e.seq === event.seq).example).toBeUndefined();
   expect(actionCaption(event, { viewer: "vale", here: "station" }).text).toContain(
     "under pressure",
   );
@@ -177,4 +179,38 @@ it("preserves the shared player's threat and the NPC's custody", () => {
   expect(r.world.items.lamp.holder).toBe("moth");
   expect(r.world.standoffs[0].sourceSeq).toBe(r.world.log.find((e) => e.verb === "threaten").seq);
   expect(r.world.log.some((e) => e.handover)).toBe(false);
+});
+
+it("reflects once at dawn on a witnessed gift after its log entry rolls off, locally and shared", () => {
+  const s = meeting();
+  s.actors.keeper.place = "station";
+  s.turn = s.revision = DAY_TURNS - 2;
+  const gave = act(s, "give", "moth", "lamp");
+  expect(gave.actors.keeper.trust.vale).toBe(0);
+  const gift = gave.placeMemory.station.find(e => e.verb === "give");
+  expect(gift.example).toEqual(["vale", "moth"]);
+  expect(gift.witnesses).toContain("keeper");
+  const legacy = structuredClone(gave);
+  delete legacy.placeMemory.station.find(e => e.seq === gift.seq).example;
+  expect(act(reload(legacy), "wait").actors.keeper.trust.vale).toBe(0);
+  for (let i = 0; i <= LOG_LIMIT; i++) addLog(gave, "World", "The day passes.");
+  expect(gave.log.some(e => e.seq === gift.seq)).toBe(false);
+  const restored = reload(gave);
+  const dawn = act(restored, "wait");
+  expect(dawn.actors.keeper.trust.vale).toBe(1);
+  expect(dawn.actors.moth.trust.vale).toBe(1);
+  expect(dawn.actors.badger.trust.vale).toBe(0);
+  dawn.turn = dawn.revision = 2 * DAY_TURNS - 1;
+  expect(act(reload(dawn), "wait").actors.keeper.trust.vale).toBe(1);
+  const world = dispatchShared({ op: "create", save: encodeSave(restored) }).world;
+  const context = { actor: "vale", claimed: ["vale"], present: ["vale"], world };
+  const action = dispatchShared({ op: "view", ...context }).actions.find(a => a.kind === "wait" && !a.sleep);
+  const shared = dispatchShared({ op: "play", ...context, action, expectedRevision: world.revision });
+  expect(shared.ok, shared.error).toBe(true);
+  expect(shared.world.actors.keeper.trust.vale).toBe(1);
+  restored.motives.grievances.keeper.push({
+    other: "vale", kind: "light", reason: "It took the light.", turn: restored.turn,
+    weight: 1, incident: `event:${gift.seq}`, lastTouched: restored.turn, repaired: false,
+  });
+  expect(act(restored, "wait").actors.keeper.trust.vale).toBe(0);
 });
