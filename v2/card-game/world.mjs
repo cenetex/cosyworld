@@ -274,7 +274,7 @@ export const wantText = (want) => wantWords(want);
 import {
   REFUSAL_REASONS, REFUSED_VERBS, accompanyDecision as accompanyDecisionIn,
   acquaintOnTalk, expects, nearbyWantedItem, needed, priorRefusal, refusalReason, saidWant, mealDecision, shareTrust,
-  quoteAsk, tradeWilling, willingToGive,
+  quoteAsk, tradeWilling, reflectOnGifts, willingToGive,
 } from "./world/social.mjs";
 export { REFUSAL_REASONS, REFUSED_VERBS, expects, priorRefusal, willingToGive };
 export const accompanyDecision = (s, actor, companion, destination, routeApproved = false) =>
@@ -1278,7 +1278,10 @@ export function play(
   if (exact.sleep && next.actors[actor].sleeping?.since === next.turn)
     offerDreamReading(next, actor, (line, detail) => addLog(next, "World", line, detail));
   noteRumours(s, next, wantAPI(next), wantAPI(s));
-  if (dayOf(next) !== dayOf(s)) dailyRumours(next, wantAPI(next));
+  if (dayOf(next) !== dayOf(s)) {
+    reflectOnGifts(next);
+    dailyRumours(next, wantAPI(next));
+  }
   settleGuardService(next, s, actor);
   ensurePolynicesRitual(next, s);
   settleAjaxBurial(next, s);

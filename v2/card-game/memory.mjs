@@ -117,6 +117,14 @@ export function rememberEvent(world, entry) {
   rememberDeed(world, entry);
 }
 
+function exampleOf(e) {
+  if (e.kind !== "action" || e.generated || !e.actorId) return;
+  if (e.verb === "give" && e.targetId && e.accepted === true && !e.handover)
+    return [e.actorId, e.targetId];
+  if (e.verb === "eat" && (e.sharedWithIds?.length || (e.targetId && e.accepted === true)))
+    return [e.actorId];
+}
+
 function rememberDeed(world, entry) {
   const place = entry.locationId;
   if (!isDeed(entry) || profiles[place]?.kind !== "location" ||
@@ -126,7 +134,9 @@ function rememberDeed(world, entry) {
   world.placeMemory ??= {};
   const records = (world.placeMemory[place] ??= []);
   if (records.some((r) => r.seq === entry.seq)) return;
+  const example = exampleOf(entry);
   records.push({
+    ...(example && { example }),
     seq: entry.seq,
     turn: entry.turn,
     verb: savedId(entry.verb) ? entry.verb : null,
@@ -172,15 +182,25 @@ export function forgetWitness(world, id) {
   }
 }
 
+function validExample(world, record) {
+  const { example, verb, seq, mentions } = record;
+  if (example === undefined) return true;
+  if (!Array.isArray(example) || !["give", "eat"].includes(verb) ||
+      example.length !== (verb === "give" ? 2 : 1) ||
+      !example.every((id, i) => profiles[id]?.kind === "avatar" && mentions[i] === id)) return false;
+  const event = world.log.find(e => e.seq === seq);
+  return !event || (event.verb === verb && exampleOf(event)?.join() === example.join());
+}
+
 const validRecord = (world, r) =>
   r && typeof r === "object" && !Array.isArray(r) &&
-  Object.keys(r).length === PLACE_MEMORY_KEYS.length && PLACE_MEMORY_KEYS.every((key) => Object.hasOwn(r, key)) &&
+  Object.keys(r).length === PLACE_MEMORY_KEYS.length + Number(Object.hasOwn(r, "example")) && PLACE_MEMORY_KEYS.every((key) => Object.hasOwn(r, key)) &&
   Number.isSafeInteger(r.seq) && r.seq > 0 && r.seq <= world.eventSeq &&
   Number.isSafeInteger(r.turn) && r.turn >= 0 && r.turn <= world.turn &&
   typeof r.text === "string" && r.text.trim().length > 0 && r.text.length <= TEXT_LIMIT &&
   !/[\u0000-\u001f\u007f]/u.test(r.text) &&
   Array.isArray(r.mentions) && r.mentions.length <= MENTION_LIMIT && r.mentions.every(savedId) &&
-  new Set(r.mentions).size === r.mentions.length &&
+  new Set(r.mentions).size === r.mentions.length && validExample(world, r) &&
   Array.isArray(r.witnesses) && r.witnesses.length > 0 && r.witnesses.length <= WITNESS_LIMIT &&
   r.witnesses.every(savedId) && new Set(r.witnesses).size === r.witnesses.length &&
   (r.verb === null || savedId(r.verb)) &&

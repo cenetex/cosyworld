@@ -86,7 +86,7 @@ import { isDoomCard } from "./prophecy.mjs";
 import { OFFICES, heldCrown } from "./office-authority.mjs";
 import { claimsOffice, crownCarried, crownWant } from "./office.mjs";
 import { bringLeg } from "./escort.mjs";
-import { expects, nearbyWantedItem, needed, priorRefusal, quotedPayment, willingToGive } from "./social.mjs";
+import { expects, learnedSharing, nearbyWantedItem, needed, priorRefusal, quotedPayment, willingToGive } from "./social.mjs";
 import { fightersOf, outranks, standoffFor } from "./standoffs.mjs";
 import { wildFoe as wildFoeOf } from "./wilderness.mjs";
 import {
@@ -322,6 +322,8 @@ function readPlan(s, actor, canExecute) {
   const selected = wantPlan(s, actor, actions);
   const canHandoff = !controlledByHuman(s, actor) && !awayAvatar(s, actor) && !standoffFor(s, actor) &&
     !(s.peaceUntil[actor] > s.turn);
+  const shared = canHandoff && learnedSharing(s, actor, selected.action, actions, canExecute);
+  if (shared) return { action: shared };
   const optInHandoff = social && hook.socialHandoff === true && !hook.shadow &&
     (!hook.filter || hook.filter(s, actor)) && ["wait", "move"].includes(selected.action.kind);
   const liveIdleHandoff = !officeWant && selected.action.kind === "wait" && !selected.action.sleep;

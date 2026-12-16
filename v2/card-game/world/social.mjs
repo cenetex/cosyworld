@@ -7,7 +7,7 @@ import { canBorrowPondLamp } from "../pond-lamp-loan.mjs";
 import { learnTold } from "../quest-learn.mjs";
 import { askOffer } from "../offer-chance.mjs";
 import { isDoomCard } from "./prophecy.mjs";
-import { knowsFact, questFactId } from "../knowledge.mjs";
+import { grievanceActive, knowsFact, questFactId } from "../knowledge.mjs";
 import { keepReason } from "../life.mjs";
 import { activeGrievances, giftDecision, resentment, socialTravel, tradeDecision, valueOf } from "../motives.mjs";
 import { reservedItem, wantsWeavingSupply } from "../pack-items.mjs";
@@ -252,6 +252,33 @@ export function acquaintOnTalk(s, actor, target) {
   if ((s.log || []).some((e) => e.kind === "action" && e.actorId === actor &&
       e.targetId === target && e.accepted === false && s.turn - e.turn <= 4)) return;
   gainTrust(s, target, actor);
+}
+export function reflectOnGifts(s) {
+  const latest = new Map();
+  for (const records of Object.values(s.placeMemory || {}))
+    for (const e of records) {
+      if (e.verb !== "give" || !e.example || e.turn < s.turn - DAY_TURNS || e.turn >= s.turn) continue;
+      const [giver, recipient] = e.example;
+      for (const id of e.witnesses) {
+        if (id === giver || id === recipient || !s.actors[id] || heldByHuman(s, id)) continue;
+        if ((latest.get(id)?.seq ?? 0) < e.seq) latest.set(id, e);
+      }
+    }
+  for (const [id, e] of latest) {
+    const [giver] = e.example;
+    if (s.motives?.grievances[id]?.some(g => g.other === giver && grievanceActive(s, g))) continue;
+    gainTrust(s, id, giver);
+  }
+}
+export function learnedSharing(s, actor, meal, actions, canExecute) {
+  if (meal.kind !== "eat" || meal.target || heldByHuman(s, actor)) return;
+  const model = Object.values(s.placeMemory || {}).some(records => records.some(e =>
+    e.verb === "eat" && e.example && e.turn < s.turn && e.witnesses.includes(actor) &&
+    e.example[0] !== actor && s.actors[actor].trust?.[e.example[0]] > 0 && !atOdds(s, actor, e.example[0])));
+  if (!model) return;
+  return actions.find(a => a.kind === "eat" && a.item === meal.item && a.target &&
+    !heldByHuman(s, a.target) && shareDecision(s, actor, a.target, a.item) &&
+    !priorRefusal(s, actor, a) && (!canExecute || canExecute(a)));
 }
 export function shareTrust(s, host, invited, sharedWith) {
   if (invited && controlledByHuman(s, invited)) return;

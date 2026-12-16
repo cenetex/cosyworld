@@ -1,8 +1,6 @@
 // Reflections are rules: the shared speech reducer commits a character's
 // thought, persona and dream only when they are due and grounded in the saved
 // scene. Dialogue wording lives in narrative.mjs, outside the shared engine.
-import { gainTrust } from "./world/company.mjs";
-import { grievanceActive } from "./knowledge.mjs";
 import { dreamAt, profiles, storeDream, validInnerLife, witnessedBy } from "./memory.mjs";
 import { dialogueCast, restingWake, speechMemories } from "./scene-cast.mjs";
 
@@ -61,7 +59,7 @@ export function validReflection(entry, world, context) {
     !r ||
     Object.keys(r).some(
       (key) =>
-        !["thought", "persona", "dream", "models", "evidence", "shift"].includes(
+        !["thought", "persona", "dream", "models", "evidence"].includes(
           key,
         ),
     )
@@ -74,8 +72,6 @@ export function validReflection(entry, world, context) {
     (!Array.isArray(r.evidence) ||
       r.evidence.join() !== sources.map((e) => e.seq).join())
   )
-    return false;
-  if (r.shift !== undefined && !validShift(world, entry.id, r.shift, sources))
     return false;
   if (
     r.models !== undefined &&
@@ -108,44 +104,6 @@ export function validReflection(entry, world, context) {
   );
 }
 
-export const SHIFTS = ["forgive", "trust", "wary"];
-function validShift(world, id, shift, sources) {
-  if (
-    !shift ||
-    typeof shift !== "object" ||
-    Array.isArray(shift) ||
-    Object.keys(shift).sort().join() !== "kind,target" ||
-    !SHIFTS.includes(shift.kind) ||
-    typeof shift.target !== "string" ||
-    shift.target === id ||
-    profiles[shift.target]?.kind !== "avatar" ||
-    !world.actors?.[shift.target] ||
-    !world.actors[id]
-  )
-    return false;
-  const seqs = new Set(sources.map((e) => e.seq));
-  return witnessedBy(world, id).some(
-    (m) => seqs.has(m.seq) && m.mentions.includes(shift.target),
-  );
-}
-
-function applyShift(world, id, { kind, target }) {
-  const grievances = world.motives?.grievances?.[id] || [];
-  const against = grievances.filter((g) => g.other === target);
-  if (kind === "forgive") {
-    for (const g of against)
-      if (!grievanceActive(world, g)) g.repaired = true;
-    return;
-  }
-  const actor = world.actors[id];
-  if (kind === "trust" && against.some((g) => grievanceActive(world, g)))
-    return;
-  if (kind === "trust") return gainTrust(world, id, target);
-  const trust = actor.trust?.[target] ?? 0;
-  const next = Math.max(0, trust - 1);
-  if (next !== trust) (actor.trust ??= {})[target] = next;
-}
-
 function reflectionSources(world, context, id) {
   const selected = context.entities.find((e) => e.id === id)?.memories || [];
   return selected
@@ -158,17 +116,6 @@ function reflectionSources(world, context, id) {
     })
     .filter(Boolean)
     .sort((a, b) => a.seq - b.seq);
-}
-
-function witnessedGift(world, id, sources, last) {
-  const fresh = new Set(sources.filter((s) => s.turn > last).map((s) => s.seq));
-  const gift = world.log.findLast((e) =>
-    fresh.has(e.seq) && e.kind === "action" && e.verb === "give" && e.accepted === true &&
-    !e.handover && e.targetId !== id && e.actorId !== id &&
-    world.actors[e.actorId] && world.actors[e.targetId]);
-  if (!gift || (world.motives?.grievances?.[id] || []).some((g) =>
-    g.other === gift.actorId && grievanceActive(world, g))) return null;
-  return { kind: "trust", target: gift.actorId };
 }
 
 export function saveReflection(
@@ -186,8 +133,6 @@ export function saveReflection(
   };
   const r = entry.reflection;
   const sources = reflectionSources(world, context, entry.id);
-  const shift = r.shift ?? (context.residents?.includes(entry.id) &&
-    witnessedGift(world, entry.id, sources, previous.thoughts.at(-1)?.turn ?? -1));
   memory.reflections = [
     ...(memory.reflections || []),
     {
@@ -197,7 +142,6 @@ export function saveReflection(
       thought: r.thought,
       dream: r.dream || null,
       sources,
-      ...(shift ? { shift: { kind: shift.kind, target: shift.target } } : {}),
       models: r.models || {
         thought: fallbackModel,
         persona: fallbackModel,
@@ -210,7 +154,6 @@ export function saveReflection(
     thoughts: [...previous.thoughts, { turn, text: r.thought }].slice(-4),
     dreams: previous.dreams,
   };
-  if (shift) applyShift(world, entry.id, shift);
   if (r.dream) {
     const wakeTurn = waitedAt(world, entry.id, turn, true)?.turn;
     const moment = dreamAt(world, entry.id, wakeTurn);
