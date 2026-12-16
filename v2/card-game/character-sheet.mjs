@@ -1,5 +1,5 @@
 import stories from "./arc-stories.json" with { type: "json" };
-import { STARTER, currentActor, carried, nameOf, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, tarotCardLevel, unlockedOf, homeOf } from "./rules.mjs";
+import { STARTER, currentActor, carried, nameOf, theName, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, tarotCardLevel, unlockedOf, homeOf } from "./rules.mjs";
 import { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard, minorChart, minorProgress, arcMemories, foolInscription, grievanceMemories, levelQuest, memoryMinor, receiptMinor } from "./rules.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
@@ -63,14 +63,29 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
       ...(stories?.[memory.id]?.helps && { helps: stories[memory.id].helps.filter(visible) }),
       ...reading(memoryMinor(world, actor, memory)),
     }));
+  function receiptText({ kind, source, discovery, want, use }) {
+    if (!source || !visible(source)) return "I completed a request.";
+    if (discovery && visible(discovery))
+      return `I visited ${nameOf(discovery)} and returned to ${nameOf(source)}.`;
+    if (kind === "route") return `I returned to ${nameOf(source)}.`;
+    const step = want?.step;
+    if (use === "trade" && kind === "avatar") return `I traded with ${nameOf(source)}.`;
+    if (step?.verb === "give" && step.to && visible(step.to) && world.items[want.target] && visible(want.target))
+      return `I gave ${nameOf(step.to)} ${theName(want.target)}.`;
+    if (kind === "avatar") return `I helped ${nameOf(source)}.`;
+    if (kind === "place" && step?.verb === "lay" && step.items?.length === 1 && visible(step.items[0]))
+      return `I brought ${theName(step.items[0])} to ${theName(source)}.`;
+    if (kind === "item" && step?.verb === "bring" && step.at && visible(step.at))
+      return `I carried ${theName(source)} to ${theName(step.at)}.`;
+    if (world.items[source]) return `I carried ${theName(source)}.`;
+    return `I completed a request at ${theName(source)}.`;
+  }
   const completed = [person.lastArc, levelQuest(world, actor)]
     .filter(arc => arc?.receipts?.length)
     .map(({ level, receipts }) => ({
       level,
       entries: receipts.map(receipt => ({
-        text: receipt.discovery && known(receipt.discovery) && known(receipt.source)
-          ? caption(`I visited ${nameOf(receipt.discovery)} and returned to ${nameOf(receipt.source)}.`)
-          : label(receipt.source, "Request"),
+        text: caption(receiptText(receipt)),
         turn: receipt.turn, eventId: receipt.eventId, place: label(receipt.place, ""),
         ...associations(receipt.place, receipt.source, world.items[receipt.source] ? receipt.source :
           receipt.want?.step?.items?.length === 1 ? receipt.want.step.items[0] : receipt.want?.target),
