@@ -93,6 +93,17 @@ function floorboards(kit, link) {
       quad(fascia, [A(side), B(side), B(side, -0.31), A(side, -0.31)]);
       beam(stepped || timber ? brass : iron, A(side, -0.05), B(side, -0.05), 0.05);
       if (rail) beam(timber ? oak : iron, start(side * .88, -.35), end(side * .88, -.35), form === "stair" ? .22 : .13);
+      if (link.wing && !link.campus) {
+        const sill = .93 * side;
+        quad(teal, [A(sill, -.28), B(sill, -.28), B(sill, -6), A(sill, -6)]);
+        beam(iron, A(sill, -.37), B(sill, -.37), .16);
+        beam(brass, A(sill, -.51), B(sill, -.51), .045);
+        if (i % 2 === 0) {
+          beam(oak, A(sill, -.3), A(sill, -6), .23);
+          beam(oak, A(sill, -1.42), B(sill, -.4), .14);
+          kit.box(brass, A(sill, -.67), [.27, .09, .27]);
+        }
+      }
       if (form === "stair" && [9, 15, 19, 26].includes(i)) {
         const [x, y, z] = start(side * .88, -.35), foot = ends[0][1] - .12;
         beam(oak, [x, foot, z], [x, y, z], .23);
@@ -162,6 +173,12 @@ export function stairway(kit, link, night) {
         scroll(kit, (a, b) => [u + s * (.79 + .61 * a), v + 3.47 + b * .49, d], .063);
       }
       kit.box(oak, [u, v + 3.16, d], [3.81, .32, .41]);
+    }
+  }
+  if (link.wing && !link.campus) {
+    for (const [u, h, d] of [link.ends[0], link.ends.at(-1)]) {
+      kit.box(teal, [u - 5.15, h - 3.1, d], [10.3, 6, 7.28]);
+      kit.box(oak, [u - 5.15, h - .16, d], [10.3, .3, 7.4]);
     }
   }
   floorboards(kit, link);

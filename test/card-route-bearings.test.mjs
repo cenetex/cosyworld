@@ -162,3 +162,17 @@ it("follows Vale out of the harbor in portrait without losing the first steps", 
     expect(foot.left).toBeLessThan(350);
   }
 });
+
+it("keeps the 84 internal Elysium walks short and every chamber distinct", () => {
+  const stars = id => id.startsWith("elysium-");
+  const rooms = [...realmPlaces].filter(stars).map(id => worldOrigin(site(id)));
+  for (const [i, a] of rooms.entries()) {
+    for (const b of rooms.slice(i + 1)) expect(Math.hypot(a[0] - b[0], a[2] - b[2])).toBeGreaterThan(10);
+  }
+  const links = [...realmPaths.values()].filter(({ from, to }) => stars(from) && stars(to));
+  expect(links).toHaveLength(84);
+  for (const { from, to } of links) {
+    const route = joinSites(site(from), site(to));
+    expect(route.mark("vale", 0, 0).length, from + "/" + to).toBeLessThanOrEqual(20.726);
+  }
+});

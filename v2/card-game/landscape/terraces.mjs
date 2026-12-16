@@ -29,8 +29,8 @@ const rooms = {
   "ruby-high-library": [12.6, 5.04, 11.6],
   "forest-cottage": [0, 0, 0],
   loft: [14.6, 2.04, 0],
-  attic: [-15.6, 2.04, 0],
-  pond: [-33, 2.04, -12.4],
+  attic: [-10.65, 2.04, 0],
+  pond: [-21.95, 2.04, -11.5],
 };
 
 const links = new Map();
@@ -65,6 +65,25 @@ export function terrace(a, b) {
     midpoint: start.map((n, i) => (n + end[i]) / 2),
     rise: end[1] - start[1], depth: end[2] - start[2],
     campus: a.startsWith("ruby-high-"),
+  };
+}
+
+export function roomScale(id) {
+  return id.startsWith("ratiradio-") ? .65 : id.startsWith("ruby-high-") ? .67 : 1;
+}
+
+export function worldFlight(link, center, y, z, id) {
+  const scale = roomScale(id);
+  if (scale === 1) return flights(link, center, y, z);
+  const model = { ...link, depth: link.depth / scale };
+  Object.assign(model, flights(model, center / scale, y, z / scale));
+  const plan = ([x, h, d]) => [x * scale, h, d * scale];
+  const ends = model.ends.map(plan);
+  const decks = model.decks.map(({ stepped }, i) => ({ a: ends[i], b: ends[i + 1], stepped }));
+  return {
+    model, scale, center, y, z, ends, decks,
+    garden: model.garden && plan(model.garden), below: link.below && plan(link.below),
+    midpoint: plan(link.midpoint), halfSpan: link.halfSpan * scale, width: link.width * scale,
   };
 }
 
@@ -109,10 +128,10 @@ export function flights(link, center, y, z) {
   if (form === "garret") {
     const left = -link.width / 2 - .9, right = left + link.width;
     add(left, 0, 3.68);
-    curve(10, t => [left + 3.65 * (1 - Math.cos(t * Math.PI / 2)), 0, 3.68 + 3.65 * Math.sin(t * Math.PI / 2)]);
-    line(12, [right - 3.65, rise * .62, 7.33], true);
-    curve(12, t => [right - 3.65 + 3.65 * Math.sin(t * Math.PI / 2),
-      rise * (.62 + .38 * Math.max(0, 2 * t - 1)), 3.68 + 3.65 * Math.cos(t * Math.PI / 2)], true);
+    curve(10, t => [left + 2.08 * (1 - Math.cos(t * Math.PI / 2)), 0, 3.68 + 2.08 * Math.sin(t * Math.PI / 2)]);
+    line(12, [right - 2.08, rise * .62, 5.76], true);
+    curve(12, t => [right - 2.08 + 2.08 * Math.sin(t * Math.PI / 2),
+      rise * (.62 + .38 * Math.max(0, 2 * t - 1)), 3.68 + 2.08 * Math.cos(t * Math.PI / 2)], true);
     return { center, y, z, ends: nodes, decks };
   }
   add(-r, 0, 0);
@@ -181,7 +200,7 @@ export function crossingCamera(link, lens, route, u, point) {
   const [turn, distance, lift] = framing(form, t);
   const yaw = form === "mirror" ? -1.56 * smoothStep(t / .21) * smoothStep((.65 - t) / .26) :
     link.wing ? -link.wing * (link.campus ? 1.43 : 1.82) * reveal : (turn + curve * 0.28) * reveal;
-  const reach = lens[2] - point.z + distance * reveal;
+  const reach = lens[2] - point.z + distance * reveal - (link.wing ? 1.15 * Math.min(1, 6 * reveal) * (1 - reveal) : 0);
   lens[0] += reveal * (point.x - lens[0]) + ease("x") - reach * Math.sin(yaw);
   lens[1] += ease("y") + lift * reveal;
   lens[2] = point.z + ease("z") + reach * Math.cos(yaw);

@@ -1,4 +1,5 @@
-import { terrace } from "./terraces.mjs";
+import { frontierLayout, voidRoom } from "../world/elysium-frontier.mjs";
+import { terrace, roomScale } from "./terraces.mjs";
 
 const chart = new Map();
 
@@ -18,16 +19,16 @@ function street(prefix, first, ...road) {
   for (const name of road) {
     const b = prefix + name;
     const { sign, width, rise, depth } = terrace(a, b);
-    const [x, y, z] = chart.get(a);
-    district("", [[b, x + sign * width, y + rise, z + depth + (terraces.get(b) ?? 0)]]);
+    const [x, y, z] = chart.get(a), scale = roomScale(a);
+    district("", [[b, x + sign * width * scale, y + rise, z + depth * scale + (terraces.get(b) ?? 0)]]);
     a = b;
   }
 }
 
 district("", [
   ["reflected-shore", 0, 0, 0], ["theban-coast", -15, 0, -55], ["wilderness-valley", 54.3, -2.31, -5.58],
-  ["boardyai-parlour", -10.04, -.198, -12.4], ["ratiradio-staff-kitchen", -8.45, -.198, -12.4],
-  ["ruby-high-courtyard", -37, 0, -21], ["attic", 17.6, -.54, 19.42],
+  ["boardyai-parlour", -14.46, -.198, -12.4], ["ratiradio-staff-kitchen", -8.45, -.198, -12.4],
+  ["ruby-high-courtyard", -37, 0, -21], ["attic", 11.5, -.54, 18.52],
   ["train", -22, 0, -.8], ["pavilion", -18, 0, 13], ["clearing", -2, 0, 24],
   ["theatre", -17, .7, 29], ["belfry", -33, 1.3, 19], ["hill", 15, .7, 33],
   ["glasshouse", 31, -.9, 34], ["willows-landing", -19, 0, 45],
@@ -41,33 +42,33 @@ street("ruby-high-", "courtyard", "greenhouse", "science-lab");
 const greek = (...line) => street("greek-", ...line);
 district("greek-", [
   ["fates-terrace", -78, 6, -74], ["polynices-hollow", -4.65, -.3, -83],
-  ["jocasta-rooms", 51, 4.98, -82.35], ["heracles-altar", 73, 5.1, -85],
+  ["jocasta-rooms", 51, 4.98, -80.45], ["heracles-altar", 67, 5.1, -77],
   ["road-cithaeron-eleusis", 36, 3.3, -123], ["piraeus", 55, 0, -40],
   ["civic-avenue", 72, .86, -52], ["north-gate", 105, .86, -42],
-  ["demos-house", 152, .86, -70], ["thinkery", 117, .68, -72], ["jury-house", 89, .86, -55],
+  ["demos-house", 135, .86, -40], ["thinkery", 117, .68, -62], ["jury-house", 104, .86, -66],
   ["acharnae-stall", 139, 1.13, -157], ["olive-press", 91, 1.25, -146],
   ["academy", 91, 1.65, -91], ["academy-porch", 75, 1.65, -94],
   ["academy-court", 59, 1.65, -98], ["academy-walk", 44, 1.65, -101],
   ["academy-workshop", 29, 1.45, -99], ["academy-gallery", 14, 2.05, -97],
   ["road-sacred-way", 55, 1.4, -51], ["delphi", 39, 2.2, -54],
   ["ion-court", 23, 3.4, -57], ["oeta", 21, 2.65, -49],
-  ["trachis", 7, 1.5, -40], ["road-oeta-pass", 22, 2.7, -36],
-  ["pherae", -9, .6, -36], ["thetis", -26, .9, -49], ["pagasae", -41, 0, -39],
-  ["argolid-road", 21, .9, -24], ["argos-sanctuary", 54, 1.5, -13],
-  ["argos-tomb", 6, .1, -25], ["argos-palace", -10, 1, -26],
+  ["trachis", 5, 1.5, -40], ["road-oeta-pass", 22, 2.7, -36],
+  ["pherae", -15, .6, -37], ["thetis", -26, .9, -47], ["pagasae", -42.5, 0, -42],
+  ["argolid-road", 29, .9, -16.5], ["argos-sanctuary", 54, 1.5, -13],
+  ["argos-tomb", 17, .1, -26], ["argos-palace", 9, 1, -12],
   ["argive-jury", 86, 1.4, -29], ["argive-farm", 99, .5, -20], ["mycenae-palace", 103, 2.2, -31],
   ["corinth", 118, .68, -29], ["troezen", 134, .2, -26], ["road-troezen-coast", 157, .6, -38],
-  ["troy", -114, .8, -29], ["trojan-camp", -129, .5, -25], ["greek-camp", -98, .4, -23],
-  ["trojan-camp-lane", -83, .3, -24], ["ajax-landing", -81, 0, -11],
-  ["ajax-household", -69, .3, -19], ["ajax-grave", -67, .8, -33],
-  ["road-royal", -131, 1.1, -40], ["susa", -147, 1.4, -38],
-  ["tauris", -112, 0, 19], ["road-scythia", -129, 1.1, 13], ["scythian-crag", -145, 2.4, 10],
+  ["troy", -100, .8, -33], ["trojan-camp", -115, .5, -29], ["greek-camp", -83, 0.4, -32],
+  ["trojan-camp-lane", -82, 0.3, -14], ["ajax-landing", -69, 0, -45],
+  ["ajax-household", -75, 0.3, -1], ["ajax-grave", -93, 0.8, -7],
+  ["road-royal", -117, 1.1, -44], ["susa", -133, 1.4, -42],
+  ["tauris", -54, 0, -28], ["road-scythia", -58, 1.1, -11], ["scythian-crag", -69, 2.4, -23],
   ["divine-heights", 161, 3.45, -141],
-  ["underworld", 58, .6, -133], ["aether-bank", 41, -.1, -146],
-  ["aether", 25, -.2, -144], ["aether-asphodel", 9, .5, -150], ["aether-reeds", 8, -.3, -137],
-  ["ship", 18, 0, 4], ["scylla", -93, 0, 4], ["lemnos", -66, 0, 3],
-  ["thrace", -99, 0, -9], ["troy-beach", -115, 0, -9], ["aulis", -128, 0, 26],
-  ["egypt-tomb", -76, .2, 19], ["sicily", -91, 0, 24],
+  ["underworld", 58, .6, -133], ["aether-bank", 43, -.1, -141],
+  ["aether", 27, -.2, -144], ["aether-asphodel", 36, .5, -155], ["aether-reeds", 31, -.3, -133],
+  ["ship", 18, 0, 4], ["scylla", -51, 0, -46], ["lemnos", -55.5, 0, -54.5],
+  ["thrace", -60, 0, -39], ["troy-beach", -67, 0, -35], ["aulis", -43, 0, -31],
+  ["egypt-tomb", -35.5, 0.2, -54], ["sicily", -45, 0, -58],
 ]);
 greek("piraeus", "road-athens-piraeus", "city-road-fork");
 greek("piraeus", "road-saronic");
@@ -80,24 +81,33 @@ greek("attic-farm", "wine-press", "acharnae", "bird-wilderness");
 
 district("hoppycat-", [
   ["signal-jetty", 49, 0, 36], ["settled-light-theatre", 66, .6, 31],
-  ["goldfish-tank", 33, 0, 48], ["halfway-tea-garden", 64, .3, 49],
-  ["meraki-atelier", 49, .8, 56], ["prism-foundry", 80, .4, 45],
+  ["goldfish-tank", 36, 0, 47], ["halfway-tea-garden", 62, .3, 48],
+  ["meraki-atelier", 49, .8, 56], ["prism-foundry", 77, .4, 45],
 ]);
 district("solar-", [
   ["cloud-landing", 89, .4, -4], ["practice-court", 105, 1, -8],
-  ["sun-gate", 121, 1.3, -11], ["ledger-arcade", 136, 1.3, 1], ["bell-court", 120, 1.8, 8],
+  ["sun-gate", 121, 1.3, -11], ["ledger-arcade", 132, 1.3, 2], ["bell-court", 117, 1.8, 5],
 ]);
 district("elysium-", [
-  ["observatory", 0, 3, 80], ["keystone-ledge", 16, 2, 65], ["gold-spiral", -16, 2, 67],
-  ["void-001", 0, 1, 55], ["void-002", 16, .6, 48], ["void-003", 31, 1.2, 62],
-  ["void-004", 46, 2.1, 70], ["void-005", 48, 1.7, 84], ["void-006", 63, 2.4, 78],
-  ["void-007", 79, 2.7, 74], ["void-009", 94, 3.2, 79],
+  ["observatory", 0, 3, 81], ["keystone-ledge", 12, 2, 70], ["gold-spiral", -12, 2, 70],
+  ["void-001", 0, 1, 59], ["void-002", 16, .6, 60], ["void-003", 30, 1.2, 70],
+  ["void-004", 46, 2.1, 66], ["void-005", 41, 1.7, 81], ["void-006", 51.6, 2.4, 81],
+  ["void-007", 62, 2.7, 70], ["void-009", 75, 3.2, 76],
+  ["void-008", -14, 3.4, 88], ["void-013", -28, 3.8, 94],
+  ["void-019", -3, 4.1, 99], ["void-021", -43, 4.2, 89],
 ]);
-for (let n = 8; n <= 99; n++) {
-  if (n === 9) continue;
-  const row = Math.floor(n / 10), col = n % 10;
-  const x = (row % 2 ? 4.5 - col : col - 4.5) * 15;
-  district("elysium-", [["void-" + String(n).padStart(3, "0"), x, 4 + row * .8, 98 + row * 14]]);
+const spine = frontierLayout.products.filter(n => n !== 21);
+for (const [i, n] of spine.entries()) {
+  const row = Math.floor(i / 10), step = i % 10;
+  const column = row % 2 ? 8 - step : step;
+  const x = 88 + column * 14 + (step === 9 ? (row % 2 ? 3.6 : -3.6) : 0);
+  const z = 86 + row * 24 + (step === 9 ? 12 : 1.6 * Math.sin(column * Math.PI / 4));
+  district("", [[voidRoom(n), x, 3.5 + .09 * i, z]]);
+}
+for (const [prime, parent] of frontierLayout.primeParents) {
+  if (chart.has(voidRoom(prime))) continue;
+  const [x, y, z] = chart.get(voidRoom(parent));
+  district("", [[voidRoom(prime), x + 10.6, y + .32, z - 11.65]]);
 }
 
 export function worldOrigin(site) {

@@ -56,19 +56,19 @@ export function rainCourt(kit, [x, y, z], night) {
       }
     }
   }
-  for (const d of [-10.2, -8, -5.8, -3.6]) {
+  for (const d of [-8.95, -7.25, -5.55, -3.85]) {
     const u = 17.44;
     box(jade, p(u, 2.15, d),[.14, 3.2, .14]);
     box(brass, p(u, 1.64, d),[.19, .09, .19]);
     lantern(u, 2.72, d);
     if (d < -4) {
-      for (const h of [.82, 1.68, 3.71]) beam(h === 1.68 ? brass : jade, p(u, h, d), p(u, h, d+2.2), .08);
-      for (const s of [-1, 1]) scroll(kit, (a, b) => p(u, 1.25+b*.56, d+1.1+s*(.56+.54*a)), .037);
+      for (const h of [.82, 1.68, 3.71]) beam(h === 1.68 ? brass : jade, p(u, h, d), p(u, h, d + 1.7), .08);
+      for (const s of [-1, 1]) scroll(kit, (a, b) => p(u, 1.25+b*.56, d + .85 + s * (.43 + .42 * a)), .037);
     }
   }
   box(jade, p(18.84, 3.89, -8), [3.34, .21, 9.12]);
-  for (const d of [-10.2, -5.8]) {
-    const cable = i => p(17.44 - i * 1.29, 3.75 + .072 * i * (i-8), d);
+  for (const d of [-8.05, -5.55]) {
+    const cable = i => p(17.44 - i * 1.29, 3.75 + .018 * i * (i-8), d);
     for (let i = 1; i <= 8; i++) {
       beam(ink, cable(i-1), cable(i), .042);
       const [u, v] = cable(i);

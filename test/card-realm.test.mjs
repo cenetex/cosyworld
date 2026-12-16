@@ -4,7 +4,7 @@ import { places, crossings, transports } from "../v2/card-game/rules.mjs";
 import { canonicalPlace, packDefinitions } from "../v2/card-game/pack-registry.mjs";
 import { realmPlaces, realmPaths, passage, joinSites } from "../v2/card-game/realm-routes.mjs";
 
-import { offeredRoute, realmSite, crossing } from "../v2/card-game/realm-scenes.mjs";
+import { offeredRoute, realmSite, crossing, realmWindow } from "../v2/card-game/realm-scenes.mjs";
 import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { shoreFloor, sceneRig } from "../v2/card-game/shore-route.mjs";
 
@@ -44,6 +44,23 @@ it("walks every registered link both ways, including the reflection when open", 
       const walk = crossing(previous, site(b), { verb: "move", actorId: "vale" }, false);
       expect(walk, a + " → " + b).toBeTruthy();
       if (passage(a, b) === "mirror") expect(walk.route.link.form).toBe("mirror");
+    }
+  }
+});
+
+it("keeps both ends, roads, and scenery opaque through depth portals in either direction", () => {
+  const open = () => false;
+  const doors = ["door", "mirror", "garret", "ladder", "campus", "spiral", "threshold"];
+  const vaults = ["greek-lemnos", "greek-sicily", "greek-egypt-tomb", "greek-argos-tomb", "greek-scythian-crag"];
+  for (const { from, to, kind } of realmPaths.values()) {
+    if (!doors.includes(kind) && !vaults.includes(from) && !vaults.includes(to)) continue;
+    for (const [a, b] of [[from, to], [to, from]]) {
+      const previous = { id: a, site: site(a), actors: [] };
+      const walk = crossing(previous, site(b), { verb: "move", actorId: "vale" }, false);
+      const { trip, roads, neighbors } = realmWindow({ ...input(b), traveler: "vale" }, site(b), walk, open, open);
+      expect([trip.leaving, trip.entering], a + " → " + b).toEqual([0, 0]);
+      expect(roads.some(r => r.phase)).toBe(false);
+      expect(neighbors.some(n => n.scenery)).toBe(false);
     }
   }
 });
@@ -155,7 +172,14 @@ it("opens real rooms beyond both doorways and keeps Boardy on the shared stage",
       route = joinSites(yard, room);
     const style = room.region.describe(input(id));
     const trip = await prepareRealm(room, style, { source: local, route });
-    expect(trip.rooms).toHaveLength(1);
+    expect(trip.rooms).toHaveLength(2);
+    expect(trip.rooms.filter(r => r.current)).toHaveLength(1);
+    expect(trip.rooms.some(r => r.phase)).toBe(false);
+    for (const { vertices } of trip.batches) {
+      let peak = 0;
+      for (let i = 8; i < vertices.length; i += 9) peak = Math.max(peak, vertices[i]);
+      expect(peak).toBeLessThan(64);
+    }
     expect(trip.batches.some((b) => b.material === (id === "boardyai-parlour" ? "parlour" : "kitchen"))).toBe(
       false,
     );

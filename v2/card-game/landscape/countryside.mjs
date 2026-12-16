@@ -1,3 +1,4 @@
+import { isVault } from "./portals.mjs";
 import { wayside } from "./waysides.mjs";
 import { routeSite } from "../realm-scenes.mjs";
 import { joinSites, realmPaths, worldOrigin, worldTrails } from "../realm-routes.mjs";
@@ -246,6 +247,7 @@ function* corridors() {
 }
 
 const sharedPlazas = new Set([
+  "greek-pagasae", "greek-scylla", "greek-thrace",
   "greek-festival", "greek-ajax-landing", "greek-aether", "greek-aether-reeds",
 ]);
 const districtKey = site => site.region.streamed ? site.id : site.region.id;
@@ -352,15 +354,17 @@ function survey() {
       }
     }
   }
-  const [x, y, z] = worldOrigin({ id: "greek-jocasta-rooms", region: { streamed: true } });
-  for (let a = Math.floor((x - 5.3) / step); a <= Math.ceil((x + 5.3) / step); a++)
-    for (let b = Math.floor((z - 5.7) / step); b <= Math.ceil((z + 7.5) / step); b++) {
-      const cell = fields.get(key(a, b));
-      if (cell) {
-        cell.limit = Math.min(cell.limit, y);
-        cell.dist = 0;
+  for (const id of ["greek-jocasta-rooms", "ruby-high-cafeteria", "ruby-high-courtyard"]) {
+    const [x, y, z] = worldOrigin(routeSite(id));
+    for (let a = Math.floor((x - 5.3) / step); a <= Math.ceil((x + 5.3) / step); a++)
+      for (let b = Math.floor((z - 5.7) / step); b <= Math.ceil((z + 7.5) / step); b++) {
+        const cell = fields.get(key(a, b));
+        if (cell) {
+          cell.limit = Math.min(cell.limit, y);
+          cell.dist = 0;
+        }
       }
-    }
+  }
   const native = new Set();
   for (const { from } of realmPaths.values()) {
     const site = routeSite(from), { region } = site;
@@ -382,7 +386,9 @@ function survey() {
       }
     }
   }
-  return { fields, roads, clear, cliffs, districts, cuts, grade: junction(roads.values()) };
+  const ids = new Set([...roads.keys()].flatMap(key => key.split("/")).filter(isVault));
+  const vaults = [...ids].map(id => worldOrigin(routeSite(id)));
+  return { fields, roads, clear, cliffs, districts, cuts, vaults, grade: junction(roads.values()) };
 }
 
 export function countryside(joins, origin, seed, approaches = []) {
@@ -493,15 +499,20 @@ export function countryside(joins, origin, seed, approaches = []) {
     }
     kit.phase?.(0);
   }
+  const rooms = atlas.vaults.map(point => point.map((v, i) => v - origin[i]));
   function clearance(site) {
+    if (isVault(site.id)) return;
     const globalMask = site.id === "greek-road-athens-piraeus" || site.id === "solar-practice-court";
     const mask = globalMask ? clear : atlas.districts.get(districtKey(site));
     const greek = site.region.streamed && site.id.startsWith("greek-");
     const shared = sharedPlazas.has(site.id);
     if (!mask && !greek) return;
     const [x, y, z] = worldOrigin(site).map((v, i) => v - origin[i]);
+    const nearby = greek ? rooms.filter(([u, , v]) => Math.abs(u-x) < 24 && Math.abs(v-z) < 26) : [];
     const floor = !site.region.streamed && floorAt(site.region);
     return (l, r, low, high, b, f) => {
+      for (const [u, h, v] of nearby)
+        if (l < u+4.6 && r > u-4.6 && b < v+3.4 && f > v-4.8 && high > h+.62 && low < h+5.8) return true;
       const outskirts = greek && (l > x + 3 || r < x - 3 || b > z - 2.5);
       if ((shared || outskirts) && high > y + .66 &&
           (blocked(l, r, low, high, b, f, clear) || blocked(l, r, low, high, b, f, atlas.cliffs))) return true;

@@ -91,6 +91,11 @@ it("keeps the rain court open beside every deck of the folded radio wing", () =>
     const [u, h, d] = a.map((v, i) => (v + b[i]) / 2);
     expect(hit([u, h + .1, d], [u, h - .1, d])).toBeDefined();
     expect(hit([u, h + .1, d], [u, h + 1.86, d])).toBeUndefined();
+    const length = Math.hypot(b[0] - a[0], b[2] - a[2]);
+    const dx = (b[2] - a[2]) * 1.6 / length, dz = (a[0] - b[0]) * 1.6 / length;
+    for (const level of [h - .46, h - 2.5]) {
+      expect(hit([u, level, d], [u + dx, level, d + dz])).toBeDefined();
+    }
   }
   expect(hit([x, y, z], [x, y - .5, z])).toBeDefined();
 });
