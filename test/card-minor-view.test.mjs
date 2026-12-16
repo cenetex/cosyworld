@@ -66,7 +66,7 @@ describe("Minor Arcana in the hand and journal", () => {
       minor: { title: "Six of Moths" }, detail: questDetail(goal), words: questCaption(goal),
     });
     // The walk back to the station, a sanctuary, reads as shelter.
-    expect(sheet.completed[0].entries.map(e => e.minor.title)).toEqual(["Six of Lamps", "Four of Moths"]);
+    expect(sheet.accomplishments.map(e => e.minor.title)).toEqual(["Six of Lamps", "Four of Moths"]);
   });
 
   it("keeps an observed choice separate from the title and the account of what happened", () => {
@@ -87,11 +87,11 @@ describe("Minor Arcana in the hand and journal", () => {
     expect(playTitle(orestes)).toBe("Two of Bells");
     expect(playTitle(farm)).toBe("Three of Lamps");
     const given = act(choice, { kind: "give", target: electra, item: cheese });
-    const { journal } = characterSheet(given, { known });
+    const { accomplishments: journal } = characterSheet(given, { known });
     expect(journal[0]).toMatchObject({ text: "I gave Electra the Cheese.", minor: { title: "Two of Bells" } });
     expect(journal[0].minor).not.toHaveProperty("prompt");
     given.playerActorId = "mara";
-    expect(characterSheet(given, { known }).journal).toEqual([]);
+    expect(characterSheet(given, { known }).accomplishments).toEqual([]);
   });
 
   it("keeps the objection in the journal and uses the existing person cards", () => {
@@ -119,7 +119,7 @@ describe("Minor Arcana in the hand and journal", () => {
     expect(playerQuestCards(s)).toHaveLength(1);
     expect(playerQuestCards(s)[0].seals).toBe(0);
     const sheet = characterSheet(s, { known });
-    expect(sheet.journal.at(-1).minor.title).toBe("Five of Bells");
+    expect(sheet.accomplishments.at(-1).minor.title).toBe("Five of Bells");
     const repeat = legalActions(s).find(a => a.kind === "ask" && a.target === electra && a.item === seal);
     expect(playMinor(s, "vale", repeat)?.title).toBe("Eight of Bells");
     const plays = legalActions(s).filter(a => a.kind === "talk");

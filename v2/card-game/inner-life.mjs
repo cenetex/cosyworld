@@ -114,35 +114,8 @@ export function innerLifeSection(chain) {
 }
 
 export function accomplishmentMemories(sheet) {
-  const cards = new Map();
-  const eventKey = seq => `${sheet.actor}:journal:${seq}`;
-  const association = ({ turn, placeId }, source) =>
-    placeId && source ? JSON.stringify([turn, placeId, source]) : null;
-  const journal = new Map();
-  function add(key, entry, level) {
-    const { placeId: id, place: name, itemId, text, turn, minor } = entry;
-    const card = cards.get(key) ?? { key, id, name, text, turn };
-    if (level !== undefined) card.level = level;
-    if (itemId) card.itemId ??= itemId;
-    if (minor) card.minor ??= minor;
-    cards.set(key, card);
-  }
-  for (const memory of sheet.journal) {
-    const key = eventKey(memory.seq ?? JSON.stringify(memory));
-    for (const id of [memory.sourceId, ...(memory.helps ?? [])]) {
-      const match = association(memory, id);
-      if (match && !journal.has(match)) journal.set(match, key);
-    }
-    add(key, memory, memory.level);
-  }
-  for (const arc of sheet.completed) {
-    for (const entry of arc.entries) {
-      const key = entry.seq ? eventKey(entry.seq) : journal.get(association(entry, entry.sourceId)) ?? entry.eventId ??
-        `${sheet.actor}:receipt:${JSON.stringify(entry)}`;
-      add(key, entry, arc.level);
-    }
-  }
-  return [...cards.values()].reverse().sort((a, b) => b.turn - a.turn);
+  return sheet.accomplishments.map(({ placeId, place, ...card }) =>
+    ({ ...card, id: placeId, name: place })).reverse();
 }
 
 export function memoriesSection(chain, memories, { selected, art, itemArt }) {

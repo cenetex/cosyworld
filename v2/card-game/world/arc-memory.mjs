@@ -36,6 +36,14 @@ export function arcMemories(s, actor = currentActor(s)) {
   return memories;
 }
 
+export function receiptMemory(receipt, stories) {
+  if (receipt.seq) return stories.find(m => m.seq === receipt.seq);
+  // Pre-sequence receipts can match only one unambiguous authored beat.
+  const matches = stories.filter(m => m.turn === receipt.turn && m.place === receipt.place &&
+    (m.source === receipt.source || beats[m.id]?.helps?.includes(receipt.source)));
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
 export function accomplishments(s, actor = currentActor(s)) {
   const traveler = s.actors[actor];
   if (!traveler || !humanAvatar(actor)) return [];
@@ -46,11 +54,8 @@ export function accomplishments(s, actor = currentActor(s)) {
   }
   for (const arc of [...(traveler.pastArcs ?? []), traveler.lastArc, traveler.levelQuest]) {
     for (const receipt of arc?.receipts ?? []) {
-      const { turn, place, source } = receipt;
-      // Pre-sequence receipts can match only one unambiguous authored beat.
-      const legacy = receipt.seq ? [] : stories.filter(m => m.turn === turn && m.place === place &&
-        (m.source === source || beats[m.id].helps?.includes(source)));
-      const seq = receipt.seq ?? (legacy.length === 1 ? legacy[0].seq : undefined);
+      const { turn, place } = receipt;
+      const seq = receipt.seq ?? receiptMemory(receipt, stories)?.seq;
       const id = seq ?? receipt.eventId ?? receipt;
       const entry = events.get(id) ?? { seq, turn, place };
       events.set(id, { ...entry, level: arc.level, receipt });

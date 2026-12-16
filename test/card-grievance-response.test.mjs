@@ -40,7 +40,7 @@ describe("a dispute after the same meal", () => {
     expect(reply(answered)).toMatchObject({ target: orestes, result: "withdraw" });
     expect(answered.actors[orestes].trust.vale).toBe(1);
     expect(grievanceMemories(answered, "mara")).toEqual([]);
-    expect(characterSheet(answered, { known: () => true }).journal.at(-1).text).toMatch(/stop vouching.*agrees/);
+    expect(characterSheet(answered, { known: () => true }).accomplishments.at(-1).text).toMatch(/stop vouching.*agrees/);
     const later = reload(act(act(answered, wait), wait));
     expect(reply(later)).toEqual(reply(answered));
     expect(later.actors[orestes].trust.vale).toBe(1);
