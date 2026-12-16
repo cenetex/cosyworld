@@ -156,9 +156,39 @@ it("keeps the carrier, destination and actual item in a witnessed delivery", () 
   const want = { kind: "item", target: "oil", step: { verb: "bring", at: "station" } };
   const met = [{ actorId: "vale", want }];
   const id = questIdeaId("vale", want);
-  const event = { verb: "move", actorId: "vale", itemId: "oil", locationId: "station" };
+  const event = {
+    kind: "action", verb: "move", actorId: "vale", fromLocationId: "behind-station", locationId: "station",
+    items: [{ id: "oil", holder: "vale" }],
+  };
+  const witnessed = (overrides, hands = { oil: "vale" }) =>
+    witnessedQuestIdeas(met, { ...event, ...overrides }, undefined, hands);
   expect(validQuestIdeaId(id)).toBe(true);
-  expect(witnessedQuestIdeas(met, event)).toEqual([id]);
-  for (const mismatch of [{ itemId: "lamp" }, { actorId: "mara" }, { locationId: "pond" }])
-    expect(witnessedQuestIdeas(met, { ...event, ...mismatch })).toEqual([]);
+  expect(witnessed({})).toEqual([id]);
+  expect(witnessed({ itemId: "oil" }, {})).toEqual([]);
+  const trip = { verb: "accompany", targetId: "moth", destinationId: "station", accepted: true };
+  expect(witnessed(trip)).toEqual([id]);
+  for (const mismatch of [{ actorId: "mara" }, { locationId: "pond" }, { fromLocationId: "station" },
+    { items: [{ id: "oil", holder: "station" }] }, { items: [{ id: "lamp", holder: "vale" }] },
+    { ...trip, accepted: false }, { ...trip, destinationId: "pond" }, { generated: true }])
+    expect(witnessed(mismatch)).toEqual([]);
+});
+
+it.each(["move", "accompany"])("links a carried request to the witnessed %s without selecting the item", kind => {
+  lifeFor(false);
+  const s = createWorld({ opening: false, seed: 17 });
+  const yard = "behind-station";
+  s.actors.vale.place = s.actors.moth.place = yard;
+  s.actors.vale.visited.push(yard);
+  s.actors.moth.trust.vale = 3;
+  s.actors.vale.arcana = { proved: [], did: [], questCount: 1, readings: 0 };
+  s.items.oil.holder = s.items.lamp.holder = "vale";
+  s.actors.vale.heldItem = "lamp";
+  const helping = act(s, { kind: "assist", target: "oil" });
+  const idea = questIdeaId("vale", helping.actors.vale.levelQuest.assist.want);
+  const done = reload(act(helping, kind === "move" ? { kind, target: "station", item: null }
+    : { kind, target: "moth", destination: "station" }));
+  const event = done.log.find(e => e.verb === kind && e.actorId === "vale");
+  expect(event.itemId).toBeFalsy();
+  expect(event.locationId).toBe("station");
+  expect(factFor(done, event).ideaIds).toContain(idea);
 });

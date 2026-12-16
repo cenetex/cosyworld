@@ -1009,7 +1009,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       : { ...a, led },
     stale,
   );
-  recordPublicKnowledge(s, event, settled);
+  recordPublicKnowledge(s, event, settled, hands);
   if (a.kind === "talk") talkQuest(s, a.actor, a.target, wantAPI(s));
   if (a.kind === "talk" && s.actors[a.target] && controlledByHuman(s, a.actor))
     talkRumours(s, a.actor, a.target);

@@ -19,7 +19,14 @@ export function questIdeaId(actor, want) {
   return null;
 }
 
-function witnessedOutcome(want, ideaId, event, layItemCopies) {
+function witnessedOutcome(want, ideaId, event, layItemCopies, hands) {
+  if (want.kind === "item" && want.step?.verb === "bring") {
+    const { actorId, fromLocationId, locationId, destinationId, verb, accepted, items } = event;
+    return event.kind === "action" && !event.generated && fromLocationId && fromLocationId !== locationId && accepted !== false &&
+      (verb === "move" || (verb === "accompany" && accepted === true && destinationId === locationId)) &&
+      ideaId === JSON.stringify(["carry", actorId, want.target, locationId]) &&
+      hands?.[want.target] === actorId && items?.some(item => item.id === want.target && item.holder === actorId);
+  }
   if (want.step?.verb === "lay")
     return event.verb === "drop" && event.locationId === want.target &&
       want.step.items.some((item) => layItemCopies(want, item).includes(event.itemId));
@@ -29,17 +36,15 @@ function witnessedOutcome(want, ideaId, event, layItemCopies) {
     }) === ideaId;
   if (event.verb === "accompany" && event.accepted)
     return ideaId === JSON.stringify(["visit", event.targetId, event.destinationId]);
-  if (event.verb === "move" && event.itemId)
-    return ideaId === JSON.stringify(["carry", event.actorId, event.itemId, event.locationId]);
   return (event.verb === "give" || event.verb === "trade") && event.accepted === true &&
     questIdeaId(event.targetId, { kind: "item", target: event.itemId, lit: want.lit }) === ideaId;
 }
 
-export function witnessedQuestIdeas(met, event, layItemCopies) {
+export function witnessedQuestIdeas(met, event, layItemCopies, hands) {
   const ideas = new Set();
   for (const { actorId, want } of met) {
     const id = questIdeaId(actorId, want);
-    if (id && witnessedOutcome(want, id, event, layItemCopies)) ideas.add(id);
+    if (id && witnessedOutcome(want, id, event, layItemCopies, hands)) ideas.add(id);
   }
   return [...ideas].sort();
 }
