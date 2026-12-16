@@ -152,6 +152,7 @@ void main(){
     float shade=mix(.31*penumbra,.86,contact);
     float power=lit*(.58*glow(light/.078)+.16*glow(light/.17));
     pixel=vec4(amber*power+vec3(.055,.052,.072)*shade,max(power,.64*shade));
+    if(pixel.a<.001) discard;
     return;
   }
   vec3 N=n*inversesqrt(max(dot(n,n),1e-8)), L=wick-p;
@@ -590,7 +591,9 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
         closeup.begin(frame().width, frame().height);
         contact(u.footL, left);
         contact(u.footR, right);
+        gl.depthMask(false);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.depthMask(true);
       }
       model.draw(u.part);
       for (const worn of accessories) {
