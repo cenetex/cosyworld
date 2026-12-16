@@ -122,7 +122,7 @@ dialog[data-table-page="book"] p:not(.kicker) { font: 18px/1.55 Georgia, serif; 
 .sheet-facts div:last-child { grid-column: 1/-1; }
 .sheet-facts dt { color: var(--gold); font: 600 10px/1.4 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .1em; }
 .sheet-facts dd { margin: 3px 0 0; font: 18px/1.25 Georgia, serif; }
-.sheet-profile > * + * { margin-top: 21px; padding-top: 17px; border-top: 1px solid #c9b48240; }
+:is(.sheet-profile, .sheet-story) > * + * { margin-top: 21px; padding-top: 17px; border-top: 1px solid #c9b48240; }
 .sheet-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .sheet-count { color: var(--muted); white-space: nowrap; font: 12px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .character-sheet > .sheet-section { grid-column: 1 / -1; border-top: 1px solid #c9b48240; padding-top: 20px; }
@@ -300,10 +300,11 @@ button.sheet-tarot:hover img { border-color: var(--gold); }
   .sheet-identity > div { padding: 14px 12px 14px 0; }
   .sheet-identity h3 { font-size: 38px; }
   .sheet-portrait { height: 156px; }
-  .sheet-facts { grid-column: 1/-1; display: flex; justify-content: space-between; gap: 10px; padding: 12px 14px; background: #10181ceb; border: 0; border-top: 1px solid #dfc38d52; }
+  .sheet-facts { grid-column: 1/-1; grid-template-columns: 1fr 1fr 1.3fr; gap: 6px; padding: 12px 10px; background: #10181ceb; border: 0; border-top: 1px solid #dfc38d52; }
+  .sheet-facts div:last-child { grid-column: auto; }
   .sheet-facts dt { letter-spacing: .04em; }
-  .sheet-facts dd { font-size: 15px; }
-  .sheet-profile > * + * { margin-top: 12px; padding-top: 12px; }
+  .sheet-facts dd { font-size: clamp(14px, 4vw, 15px); }
+  :is(.sheet-profile, .sheet-story) > * + * { margin-top: 12px; padding-top: 12px; }
   .sheet-profile .sheet-section h3 { display: inline; margin-right: 8px; }
   .sheet-profile .sheet-section p { display: inline; }
   .character-sheet > .sheet-section { padding-top: 16px; }
@@ -394,6 +395,12 @@ button.sheet-tarot:hover img { border-color: var(--gold); }
   transform: rotate(10deg);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 78 54' fill='none' stroke='%23914938'%3E%3Ccircle cx='50' cy='27' r='25' stroke-width='1.6'/%3E%3Ccircle cx='50' cy='27' r='21' stroke-dasharray='1 2'/%3E%3Cpath fill='%23914938' stroke='none' d='M48 13a14 14 0 1 0 15 19A13 13 0 0 1 48 13M55 14q1 6 5 6-4 1-5 6-1-5-5-6 4 0 5-6M63 21l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'/%3E%3Cpath d='M1 23q7-4 15 0t15 0M1 28q7-4 15 0t15 0M1 33q7-4 15 0t15 0'/%3E%3C/svg%3E") center right / contain no-repeat;
   opacity: .78;
+}
+@media (min-width: 800px) {
+  .postcard { grid-template-columns: 39% minmax(0, 1fr); }
+  .postcard > div { padding: 9px 12px; }
+  .postcard .memory-place { font-size: 21px; }
+  .postcard .memory-place::after { flex-basis: 54px; height: 38px; }
 }
 .postcard p { font: 18px/1.55 Georgia, serif; }
 .postcard:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }

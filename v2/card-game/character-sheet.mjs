@@ -361,9 +361,9 @@ export function renderCharacterSheet(box, sheet, { questArt, landscape, persona,
   root.setAttribute("aria-label", `${sheet.name}'s character sheet`);
   const postcard = previous?.querySelector("[data-postcard]")?.dataset.postcard;
   const story = element("div", "sheet-story");
-  story.append(currentQuests(sheet, questArt));
+  story.append(currentQuests(sheet, questArt), memories(postcard));
   root.append(identity(sheet, landscape), profileSection(sheet, persona, dreams), story,
-    tarotCollection(sheet, inspecting), minorCollection(sheet, reading), memories(postcard));
+    tarotCollection(sheet, inspecting), minorCollection(sheet, reading));
   box.replaceChildren(root);
   box.scrollTop = scroll;
   if (focused) {
