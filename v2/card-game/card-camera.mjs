@@ -1,3 +1,4 @@
+import { clamp } from "./math.mjs";
 import { projectFoot } from "./shore-route.mjs";
 import { smoothStep } from "./landscape/surfaces.mjs";
 
@@ -13,10 +14,29 @@ export function cardShot(world, viewer, id, holder, play) {
   return { kind: "vista" };
 }
 
+export function selectionShot(world, viewer, ids, holderOf = () => null, play = false) {
+  const keys = [...new Set((Array.isArray(ids) ? ids : [ids]).filter(Boolean))];
+  if (!keys.length) return null;
+  const here = world.actors[viewer]?.place;
+  const local = key => Boolean(key && world.actors[key]?.place === here);
+  const first = keys.at(-2), second = keys.at(-1);
+  if (!first || (!local(first) && !local(second)))
+    return cardShot(world, viewer, second, holderOf(second), play);
+  const pair = (subject, partner) => ({ kind: "pair", subject, partner, preview: !play, tight: Boolean(play) });
+  if (local(first) && local(second))
+    return second === viewer ? pair(first, second) : pair(second, first);
+  const [person, item] = local(first) ? [first, second] : [second, first];
+  const holder = holderOf(item);
+  if (holder === person || holder === here) return { kind: "hands", subject: person, item };
+  if (local(holder)) return { ...pair(person, holder), item, bias: .14 };
+  if (person === viewer) return { kind: "vista" };
+  return play ? pair(person, viewer) : { kind: "face", subject: person };
+}
+
 const portraitLens = 1.16;
 const stageRange = 3.1;
 
-function twoShot(base, a, b, w, h, floor) {
+function twoShot(base, a, b, w, h, floor, bias = 0, tight = false) {
   const dx = b.x - a.x, dz = b.z - a.z;
   const axis = Math.atan2(dz, dx) - base[3];
   const angle = Math.atan(Math.tan(axis));
@@ -24,17 +44,18 @@ function twoShot(base, a, b, w, h, floor) {
   const c = Math.cos(yaw), s = Math.sin(yaw);
   const span = dx * c + dz * s;
   const depth = dx * s - dz * c;
-  const range = Math.max(stageRange, Math.abs(depth) * 2.5) * portraitLens;
+  const t = .5 - clamp(bias, -.25, .25);
+  const range = Math.max(stageRange, Math.abs(depth) * 2.5) * portraitLens * (tight ? .95 : 1);
   const shift = span * depth / (4 * range);
-  const mid = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, y: Math.max(a.y, b.y) };
+  const mid = { x: a.x * (1 - t) + b.x * t, z: a.z * (1 - t) + b.z * t, y: Math.max(a.y, b.y) };
   const camera = [mid.x - s * range - c * shift, mid.y, mid.z + c * range - s * shift, yaw];
   const lens = projectFoot(mid, camera, w, h, floor);
   const top = h < 480 ? 32 : Math.max(64, h * .119);
   const pixels = Math.min(h * .7, w * (w < h ? .495 : .45) / Math.max(.68, Math.abs(span)),
     (h * .54 - top) / (.36 + Math.abs(a.y - b.y)));
   const headroom = (top - lens.top) / pixels;
-  camera[1] = Math.max(mid.y - 1.03, a.y + headroom * (1 - depth / (2 * range)),
-    b.y + headroom * (1 + depth / (2 * range)));
+  camera[1] = Math.max(mid.y - 1.03, a.y + headroom * (1 - t * depth / range),
+    b.y + headroom * (1 + (1 - t) * depth / range));
   camera[4] = pixels / lens.pixels;
   return camera;
 }
@@ -66,7 +87,8 @@ export function cardCamera(base, shot, a, b, w, h, floor) {
     return [base[0] + Math.cos(base[3]) * drift, base[1] + .029,
       base[2] + Math.sin(base[3]) * drift, base[3], 1.058];
   }
-  if (shot.kind === "pair") return b ? twoShot(base, a, b, w, h, floor) : base;
+  if (shot.kind === "pair")
+    return b ? twoShot(base, a, b, w, h, floor, shot.bias ?? 0, Boolean(shot.tight)) : base;
   const hands = shot.kind === "hands";
   const pip = shot.subject === "moth";
   const side = shot.side ?? (shot.left ? -1 : 1);

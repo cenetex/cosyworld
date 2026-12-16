@@ -2,6 +2,28 @@ import { clamp, hash, smooth } from "./math.mjs";
 
 const ease = (from, to, f, span) => from + (to - from) * smooth(clamp(f / span));
 
+export function lineMood(text = "") {
+  if (/\b(sorry|dead|grave|loss|gone|weep|ash|alone|forgive)\b/i.test(text)) return "grief";
+  if (/!|\b(stop|dare|warn|blade|blood|sworn|never|enemy)\b/i.test(text)) return "tense";
+  if (/[?…]|\.{3}|\b(careful|wait|quiet|doubt|hide)\b/i.test(text)) return "guarded";
+  if (/\b(welcome|glad|friend|thanks?|stay|share|home|please|kind)\b/i.test(text)) return "warm";
+  return "neutral";
+}
+
+export function derivePerformance({
+  busy = false, beat = null, revealing = false, voice = false, holdUntil = 0, now = 0,
+} = {}) {
+  const silent = Boolean(beat?.silent);
+  const speaker = beat?.speaker || null;
+  const listener = beat?.listener || null;
+  const mood = beat?.mood || lineMood(beat?.text || "");
+  let phase = "idle";
+  if (speaker && !silent && (revealing || voice)) phase = "speaking";
+  else if (speaker && (silent || now < holdUntil)) phase = "hold";
+  else if (busy) phase = "approach";
+  return { phase, speaker, listener, typing: phase === "speaking", silent, mood, holdUntil };
+}
+
 export function blinkPulse(age) {
   if (age < -0.02) return smooth(clamp((age + 0.08) / 0.06));
   if (age <= 0.02) return 1;
@@ -29,21 +51,38 @@ export function expressionTrack(id) {
   const period = 3.32 + 1.37 * offset;
   const weights = new Float32Array(9);
   const face = { weights, nod: 0, tilt: 0, gaze: 0 };
-  return (time, role, facing, fates) => {
+  let lastOpening = 0, lastTime = 0;
+  return (time, role, facing, fates, mood = "neutral") => {
     if (!role) return null;
     const t = time * pace + 4.8 * offset;
     const direction = facing === "left" ? -1 : 1;
     const speaking = role === "speak";
     const focus = role === "focus";
+    const waiting = role === "anticipate";
+    const reacting = role === "react";
     const beat = Math.sin(4.13 * t + 0.54 * Math.sin(2.7 * t));
     const stress = smooth(clamp(0.54 + 0.58 * beat));
     const pause = smooth(clamp(1.6 + 1.95 * Math.sin(2.97 * t)));
     const syllable = 0.5 + 0.5 * Math.sin(21.7 * t + 1.12 * Math.sin(7.5 * t));
-    const opening = speaking && !fates?.mute ? pause * (0.72 + 0.28 * stress) * smooth(syllable) : 0;
-    const smile = speaking ? 0.26 + 0.25 * stress : focus ? 0.44 : 0.12;
-    const brow = speaking ? 0.18 + 0.61 * stress : focus ? 0.56 : 0.16 + 0.19 * stress;
+    const dt = time - lastTime;
+    if (speaking) {
+      lastOpening = fates?.mute ? 0 : pause * (0.72 + 0.28 * stress) * smooth(syllable);
+      lastTime = time;
+    } else if (dt <= 0 || dt > 0.5 || fates?.mute) lastOpening = 0;
+    const opening = speaking ? lastOpening : lastOpening * (1 - clamp(dt / 0.14));
+    let smile = speaking ? 0.26 + 0.25 * stress : focus ? 0.44 : 0.12;
+    let brow = speaking ? 0.18 + 0.61 * stress : focus ? 0.56 : waiting ? 0.22 : 0.16 + 0.19 * stress;
+    if (speaking || reacting) {
+      if (mood === "warm") {
+        smile += reacting ? 0.24 : 0.1;
+        brow += 0.04;
+      } else if (mood === "tense" || mood === "guarded" || mood === "grief") {
+        smile *= mood === "grief" ? 0.35 : 0.5;
+        brow += mood === "grief" ? 0.12 : 0.16;
+      }
+    }
     const hold = speaking ? 1.35 : focus ? 2.2 : 1.85;
-    const base = speaking ? 0.33 : 0.49;
+    const base = speaking ? 0.33 : waiting ? 0.42 : 0.49;
     const gaze = direction * (base - 0.3 * fixation(t, hold, 0.6, 3));
     const wild = fates?.mad || fates?.raving ? 1 : 0;
     const blink = (1 - wild) * blinkTrack(time, period, 2.75 * offset);
@@ -58,8 +97,10 @@ export function expressionTrack(id) {
     weights[5] = brow * (0.89 + 0.11 * direction) - 0.08 * blink;
     weights[6] = -eye;
     weights[7] = weights[8] = lid;
-    face.nod = speaking ? 4.2 * beat * pause : 2.8 * Math.pow(stress, 4);
-    face.tilt = direction * (speaking ? 2.8 * Math.sin(2.13 * t) : -1.6) + 4.5 * wild * Math.sin(0.9 * t);
+    const nod = waiting ? 0.6 : reacting ? 1.5 : 2.8;
+    face.nod = speaking ? 4.2 * beat * pause : nod * Math.pow(stress, 4);
+    const tilt = reacting && mood === "grief" ? -3.2 : -1.6;
+    face.tilt = direction * (speaking ? 2.8 * Math.sin(2.13 * t) : tilt) + 4.5 * wild * Math.sin(0.9 * t);
     face.gaze = gaze;
     return face;
   };
