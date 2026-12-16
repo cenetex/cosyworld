@@ -247,14 +247,13 @@ function identity(sheet, landscape) {
 function profileSection(sheet, persona, dreams, questArt) {
   const profile = element("div", "sheet-profile");
   if (persona) profile.append(persona);
-  const bonds = element("section", "sheet-section");
-  bonds.setAttribute("aria-label", "Relationships");
-  bonds.append(suitHeading(element("h3", "", "Relationships"), "Relationships"));
-  const people = sheet.relationships.join(" · ");
-  const carrying = sheet.items.join(" · ") || "Empty hands.";
-  for (const [text, ids, art] of [[people, sheet.portraits, questArt.portrait],
-    [`Carrying · ${carrying}`, sheet.objects, questArt.thing]]) {
-    if (!text) continue;
+  for (const [heading, role, labels, ids, art, empty] of [
+    ["Relationships", "Relationships", sheet.relationships, sheet.portraits, questArt.portrait, "None yet."],
+    ["Items", "Experience", sheet.items, sheet.objects, questArt.thing, "Empty hands."],
+  ]) {
+    const section = element("section", "sheet-section");
+    section.setAttribute("aria-label", heading);
+    section.append(suitHeading(element("h3", "", heading), role));
     const row = element("p", "sheet-note");
     for (const id of ids) {
       const source = art(id);
@@ -265,10 +264,11 @@ function profileSection(sheet, persona, dreams, questArt) {
       img.src = questArt.url(source);
       row.append(img);
     }
-    row.append(text);
-    bonds.append(row);
+    row.append(labels.join(" · ") || empty);
+    section.append(row);
+    profile.append(section);
   }
-  profile.append(bonds, dreams);
+  profile.append(dreams);
   return profile;
 }
 

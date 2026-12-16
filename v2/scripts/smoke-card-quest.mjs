@@ -76,7 +76,10 @@ async function personalReturn(name) {
   const memories = page.getByRole("region", { name: "Vale's memories" });
   const bonds = page.getByRole("region", { name: "Relationships" });
   assert.equal(await bonds.locator("h3").getAttribute("data-suit"), "scarf");
-  assert.match(await bonds.locator("p").last().innerText(), /^Carrying · /u);
+  assert.equal(await bonds.locator("p").innerText(), "None yet.");
+  const items = page.getByRole("region", { name: "Items", exact: true });
+  assert.equal(await items.locator("h3").getAttribute("data-suit"), "lamp");
+  assert.equal(await items.locator("p").innerText(), "Empty hands.");
   const card = memories.locator("article");
   await card.waitFor();
   assert.equal(await card.count(), 1);
