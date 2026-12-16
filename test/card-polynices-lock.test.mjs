@@ -107,8 +107,17 @@ it.each([
     expect(visibleExits(world, field, "vale")).toContain(hollow);
     expect(exits(world, field, antigone)).toContain(hollow);
     expect(world.actors[antigone].place).toBe(hollow);
-    world.turn = world.revision = 48;
+    const receipt = world.actors.vale.levelQuest.receipts[0];
+    expect(receipt).toMatchObject({
+      kind: "box", source: hollow, turn: world.turn, revision: world.revision,
+      eventId: `vale:${world.revision}`,
+    });
+    expect(() => reload({ ...world, revision: world.revision - 1 }))
+      .toThrow(expect.objectContaining({ check: "actor:vale:level-quest" }));
+    world.revision += 48 - world.turn;
+    world.turn = 48;
     const dawn = reload(world);
+    expect(dawn.actors.vale.levelQuest.receipts).toEqual([receipt]);
     expect(isLockedBox(dawn, hollow)).toBe(false);
     for (const traveler of ["vale", antigone])
       expect(exits(dawn, field, traveler)).toContain(hollow);
