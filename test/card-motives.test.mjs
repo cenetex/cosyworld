@@ -27,6 +27,8 @@ import {
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { cardPlay } from "../v2/card-game/cards.mjs";
 import { stayingWith } from "../v2/card-game/life.mjs";
+import { accomplishments } from "../v2/card-game/world/arc-memory.mjs";
+import { privateView } from "../v2/card-game/learning.mjs";
 import { newWant } from "../v2/card-game/want.mjs";
 
 const fresh = () => enableMotives(createWorld());
@@ -176,6 +178,13 @@ describe("shore wants and grievances", () => {
     let s = together(fresh());
     const g = threatened(s);
     s = act(s, "give", { item: "cloth", target: "keeper" });
+    const seq = repairs(s)[0].source.eventSeq;
+    const saved = decodeSave(encodeSave(s));
+    expect(privateView(saved, "moth").actors.vale.arcMemory).toBeUndefined();
+    delete saved.knowledge.facts[`repair:${seq}`];
+    expect(accomplishments(saved).filter(e => e.seq === seq)).toMatchObject([
+      { memory: { id: "amends", source: "keeper", item: "cloth" } },
+    ]);
     expect(repairs(s).map((f) => f.source.answers)).toEqual([
       { recipient: "keeper", incident: g.incident },
     ]);

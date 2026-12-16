@@ -275,5 +275,12 @@
     ],
     "signal": "returned",
     "text": "When I came back to the pond, Pip had the Lamp back."
+  },
+  "amends": {
+    "minor": "two-of-scarves",
+    "arc": "amends",
+    "verb": "give",
+    "source": "recipient",
+    "text": "I made amends to {source}."
   }
 }

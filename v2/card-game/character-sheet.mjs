@@ -77,7 +77,7 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
     const story = stories?.[memory?.id];
     const requestItem = world.items[receipt?.source] ? receipt.source :
       receipt?.want?.step?.items?.length === 1 ? receipt.want.step.items[0] : receipt?.want?.target;
-    const item = memory?.reprise ? story?.recall?.item : story?.item ?? requestItem;
+    const item = memory?.reprise ? story?.recall?.item : memory?.item ?? story?.item ?? requestItem;
     return {
       key: seq ? `${actor}:event:${seq}` : receipt.eventId,
       seq, turn, level, place: label(place, ""), text: caption(memory?.text ?? receiptText(receipt)),

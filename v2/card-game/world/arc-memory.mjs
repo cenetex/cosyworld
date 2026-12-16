@@ -24,13 +24,13 @@ export function arcMemories(s, actor = currentActor(s)) {
     const beat = beats[entry.id];
     if (!beat) continue;
     const { arc } = beat, first = origins.get(arc);
-    const source = beat.witnessedTalk ? entry.speaker : sourceOf(beat, entry.place, first);
+    const source = entry.recipient ?? (beat.witnessedTalk ? entry.speaker : sourceOf(beat, entry.place, first));
     const callback = beat.callbacks?.find(line =>
       beats[first?.id]?.verb === line.from && memories.some(m => m.id === line.after));
     const caption = (entry.reprise ? beat.recall.text : beat.text) + (callback ? " " + callback.text : "");
     const text = caption.replace(/\{(source|place|first)\}/g, (_, key) =>
       nameOf({ source, place: entry.place, first: first?.source }[key]));
-    if (!first) origins.set(arc, { id: entry.id, source, seq: entry.seq });
+    if (!first && !entry.recipient) origins.set(arc, { id: entry.id, source, seq: entry.seq });
     memories.push({ ...entry, arc, source, text, ...(first && { origin: first.seq }) });
   }
   return memories;
@@ -64,9 +64,11 @@ export function accomplishments(s, actor = currentActor(s)) {
   return [...events.values()].sort((a, b) => a.turn - b.turn || (a.seq ?? Infinity) - (b.seq ?? Infinity));
 }
 
-function eligible(prior, { id, place, reprise, speaker }) {
+function eligible(prior, { id, place, reprise, speaker, recipient, item }) {
   const beat = beats[id];
   if (!Object.hasOwn(beats, id) || !Object.hasOwn(places, place)) return false;
+  if (id === "amends") return !!recipient && !!item && reprise === undefined && speaker === undefined;
+  if (recipient !== undefined || item !== undefined) return false;
   if (beat.place && place !== beat.place) return false;
   const has = key => prior.some(e => e.id === key);
   if (has(id) || (beat.before && has(beat.before))) return false;
@@ -88,7 +90,7 @@ function committed(s, event, beat) {
     matchesChoiceWitness(choice, event.actorId, event.text);
 }
 
-function witnessed(s, actor, event, beat, prior) {
+function witnessed(s, actor, event, beat, prior, entry) {
   if (event.kind !== "action" || event.generated || event.verb !== beat.verb ||
       !event.witnesses?.includes(actor)) return false;
   const first = prior.find(e => beats[e.id].arc === beat.arc);
@@ -97,7 +99,8 @@ function witnessed(s, actor, event, beat, prior) {
     return (event.actorId === source && event.targetId === other) ||
       (event.actorId === other && event.targetId === source);
   }
-  const source = sourceOf(beat, event.locationId, first);
+  const source = entry.recipient ?? sourceOf(beat, event.locationId, first);
+  if (entry.recipient && (event.itemId !== entry.item || !event.witnesses.includes(source))) return false;
   if (event.actorId !== actor || (beat.item && event.itemId !== beat.item)) return false;
   if (beat.lesson && (event.reason || event.accepted === false ||
       !beat.lesson.every(id => event.sharedWithIds?.includes(id) && event.witnesses.includes(id)))) return false;
@@ -111,19 +114,24 @@ export function validArcMemory(s, actor) {
   const entries = s.actors[actor]?.arcMemory;
   if (entries === undefined) return true;
   if (!humanAvatar(actor) || !Array.isArray(entries) || !entries.length ||
-      entries.length > Object.keys(beats).length) return false;
+      entries.length > s.eventSeq) return false;
   const prior = [];
   let seq = 0, turn = 1;
   for (const e of entries) {
     if (!e || typeof e.id !== "string" || typeof e.place !== "string" ||
         !Number.isSafeInteger(e.seq) || e.seq <= seq || e.seq > (s.eventSeq ?? 0) ||
         !Number.isSafeInteger(e.turn) || e.turn < turn || e.turn > s.turn ||
-        Object.keys(e).some(k => !["id", "place", "turn", "seq", "reprise", "speaker"].includes(k)) ||
+        Object.keys(e).some(k => !["id", "place", "turn", "seq", "reprise", "speaker", "recipient", "item"].includes(k)) ||
         !eligible(prior, e)) return false;
+    if (e.recipient) {
+      const repair = s.knowledge?.facts?.[`repair:${e.seq}`];
+      if (e.recipient === actor || !Object.hasOwn(s.actors, e.recipient) || !Object.hasOwn(s.items, e.item) ||
+          (repair && (repair.source.actorId !== actor || repair.source.answers?.recipient !== e.recipient))) return false;
+    }
     const event = s.log.find(entry => entry.seq === e.seq);
     if (event && (event.turn !== e.turn || event.locationId !== e.place ||
         (e.speaker && e.speaker !== event.actorId) ||
-        !witnessed(s, actor, event, beats[e.id], prior))) return false;
+        !witnessed(s, actor, event, beats[e.id], prior, e))) return false;
     seq = e.seq;
     turn = e.turn;
     prior.push(e);
@@ -161,7 +169,12 @@ export function rememberArcs(before, s, actor, action) {
       const beat = beats[id];
       if (!beat.witnessedTalk && verb !== action.kind) continue;
       const fact = { id, place, turn, seq, ...(beat.witnessedTalk && { speaker: actorId }) };
-      if (!eligible(entries, fact) || !witnessed(s, actor, event, beat, entries)) continue;
+      if (id === "amends") {
+        const repair = s.knowledge?.facts?.[`repair:${seq}`];
+        if (repair?.source.answers?.recipient !== targetId) continue;
+        Object.assign(fact, { recipient: targetId, item: event.itemId });
+      }
+      if (!eligible(entries, fact) || !witnessed(s, actor, event, beat, entries, fact)) continue;
       if (beat.lesson) {
         const lesson = s.firstLoaf?.taught;
         if (lesson?.seq !== seq || lesson.by !== actor || lesson.kind !== "welcome" || !lesson.seen.includes(beat.source)) continue;

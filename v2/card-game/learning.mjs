@@ -150,8 +150,13 @@ export function validLearning(world, actor, lessons, profiles) {
 export function privateView(world, actor) {
   const view = { ...world, actors: { ...world.actors } };
   for (const [id, person] of Object.entries(world.actors)) {
-    if (id === actor || !(person.lastArc || person.pastArcs || person.levelQuest?.receipts)) continue;
+    if (id === actor || !(person.arcMemory || person.lastArc || person.pastArcs || person.levelQuest?.receipts)) continue;
     const pub = { ...person };
+    if (person.arcMemory) {
+      const visible = person.arcMemory.filter(e => !e.recipient);
+      if (visible.length) pub.arcMemory = visible;
+      else delete pub.arcMemory;
+    }
     delete pub.pastArcs;
     delete pub.lastArc;
     const quest = person.levelQuest;

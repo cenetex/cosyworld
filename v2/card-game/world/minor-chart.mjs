@@ -3,9 +3,8 @@ import { crossings } from "../pack-registry.mjs";
 import { crossingBetween } from "../pack-rules.mjs";
 import { places } from "./catalog.mjs";
 import { MINOR_ARCANA, minorCard } from "../minor-arcana.mjs";
-import { playedEvent } from "./arc-memory.mjs";
+import { accomplishments, playedEvent } from "./arc-memory.mjs";
 import { talkContext } from "./aftermath.mjs";
-import { grievanceMemories } from "./grievance-response.mjs";
 import { memoryMinor, playMinor, receiptMinor } from "./minor-quests.mjs";
 import { minorForWant } from "./minor-want.mjs";
 
@@ -26,12 +25,10 @@ function mark(chart, card, turn) {
 }
 
 function addEvidence(s, actor, collect) {
-  const a = s.actors[actor];
-  for (const arc of [...(a.pastArcs ?? []), a.lastArc, a.levelQuest]) {
-    for (const receipt of arc?.receipts ?? []) collect(receiptMinor(receipt), receipt.turn);
+  for (const { receipt, memory, turn } of accomplishments(s, actor)) {
+    if (receipt) collect(receiptMinor(receipt), turn);
+    if (memory) collect(memoryMinor(s, actor, memory), turn);
   }
-  for (const memory of [...(a.arcMemory ?? []), ...grievanceMemories(s, actor)])
-    collect(memoryMinor(s, actor, memory), memory.turn);
 }
 
 export function minorChart(s, actor = currentActor(s)) {
