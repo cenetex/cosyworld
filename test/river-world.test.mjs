@@ -8,9 +8,26 @@ import { project } from "../v2/card-game/black-pond/ink/pond-camera.mjs";
 import { routeSite } from "../v2/card-game/realm-scenes.mjs";
 import { worldOrigin } from "../v2/card-game/realm-routes.mjs";
 import { countryside } from "../v2/card-game/landscape/countryside.mjs";
+import { celestialHorizon } from "../v2/card-game/landscape/celestial-horizon.mjs";
 
 const banks = ["greek-underworld", "greek-aether-bank"];
 const route = [...banks, "greek-aether"];
+
+it.each([banks, ["elysium-void-010", "elysium-void-011"]])("anchors the skyline between %s and %s", (a,b) => {
+  const skyline = id => {
+    const site = routeSite(id), origin = worldOrigin(site), points = [];
+    celestialHorizon({ quad(_, corners) {
+      for (const point of corners)
+        points.push(point.map((n,i) => n+origin[i]));
+    } }, site, origin, {id, seed:31});
+    return points;
+  };
+  const before = skyline(a), after = skyline(b);
+  expect(before.length).toBeGreaterThan(400);
+  expect(before.length).toBeLessThan(6000);
+  expect(after.length).toBe(before.length);
+  expect(before.every((p,j) => p.every((n,i) => Math.abs(n-after[j][i])<1e-8))).toBe(true);
+});
 
 function build(id, seed = 17) {
   const g = geometry();

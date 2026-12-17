@@ -67,13 +67,13 @@ function beacon({ turn, triangle, stroke, roll }, x, z, h) {
   }
 }
 
-function lightLine(triangle, points, width, tint = mint) {
+function lightLine(triangle, points, width, tint = mint, tag = 4) {
   for (let i = 1; i < points.length; i++) {
     const a = points[i-1], b = points[i];
     const du = b[1]-a[1], dv = a[0]-b[0], w = width / Math.hypot(du,dv);
     const edge = ([x,y,z],s) => [x+s*du*w, y+s*dv*w, z];
-    triangle(edge(a,-1), edge(a,1), edge(b,1), tint, 4);
-    triangle(edge(a,-1), edge(b,1), edge(b,-1), tint, 4);
+    triangle(edge(a,-1), edge(a,1), edge(b,1), tint, tag);
+    triangle(edge(a,-1), edge(b,1), edge(b,-1), tint, tag);
   }
 }
 
@@ -107,10 +107,10 @@ function willow({ triangle, quad, stroke, roll }, x, z, size, shine) {
       triangle(strand(0, -.13), strand(0, .13), strand(1), tint, 2);
       stroke(line(6, t => strand(t)), shine ? "#58caba" : "#42777e", 2.1);
       if (!shine && j !== 2) continue;
-      if (shine && j%2 === 0) lightLine(triangle,line(5,t => strand(.15 + .85*t)),.013,"#34d9dd");
+      if (shine && j%2 === 0) lightLine(triangle,line(5,t => strand(.15 + .85*t)),.013,"#34d9dd",10);
       for (let k = shine ? 2 : 5; k <= 5; k++) {
         const t = k / 6, w = k % 2 ? -.095 : .095;
-        triangle(strand(t), strand(t + .025, w), strand(t + .15), k === 5 ? "#caffca" : "#55ecdd", 4);
+        triangle(strand(t), strand(t + .025, w), strand(t + .15), k === 5 ? "#caffca" : "#55ecdd", 10);
       }
       if (j === 2) {
         const [a,, b] = strand(1);
@@ -275,6 +275,53 @@ function tracks({ triangle, stroke, roll }, reeds) {
   }
 }
 
+function mirrorBank({ triangle, quad }, random, depth, door, willowX) {
+  const reach = [1.25, 2.24, 3.62, 4.92][depth];
+  const water = (x,z) => [x,.65068,z];
+  for (let i=0; i<144; i++) {
+    const t = random(i,0);
+    const z = -2.23 + t * reach;
+    const x = (i%3 ? willowX : door) * (1 - .21*t) + (random(i,1)-.5)*2.6;
+    const w = .028 + random(i,2)**2*.39;
+    const k = i%3 ? "#347d88" : depth < 2 ? "#827570" : "#648aad";
+    const light = random(i,3) > .96 - .06*depth;
+    if (Math.abs(x-.42) < .64 && depth>=2) continue;
+    triangle(water(x-w,z),water(x+w,z-.016),water(x,z+.026+.045*random(i,6)),
+      light ? (i%3 ? "#52bdc7" : "#bddfd6") : k, light ? 4 : 6);
+  }
+  for (let i=0; i<depth*65+15; i++) {
+    const x = (random(i,17)-.5)*9.4, z = -2.24+random(i,18)*reach;
+    const r = .009 + .024 * random(i,19)**3;
+    if (Math.abs(x-.42) < .64 && depth>=2) continue;
+    quad(water(x-r,z),water(x,z-.067),water(x+r,z),water(x,z+.042),
+      i%5 ? "#6695b8" : "#efcb83", 4);
+    if (i%7===0) triangle(water(x-.08,z),water(x+.08,z),water(x,z+.022), "#a1e5ef", 4);
+  }
+  if (depth < 2) return;
+  for (const [u,v] of [[-2.7,.37],[1.92,-.4],[3.44,1.24]]) {
+    for (let j=0;j<3;j++) {
+      const radius = .22 + j*.18;
+      const point = (t,d) => water(u+(radius+d)*Math.cos(t),v+(radius+d)*Math.sin(t));
+      for (let k=0;k<22;k++) {
+        if (k%7===0) continue;
+        const a = k*tau/22, b = (k+1)*tau/22;
+        quad(point(a,0),point(a,.019),point(b,.019),point(b,0), j===0 ? "#589ca4" : "#40668a", 4);
+      }
+    }
+  }
+}
+
+function riverMoths({triangle}, random, x) {
+  for (let i=0;i<17;i++) {
+    const u = x+(random(i,2)-.5)*2.46, y=.99 + random(i,3)**2 * 1.56;
+    const z = -2.9-random(i,4)*1.64, r = .034 + random(i,5)*.046;
+    const wing = .18 + .64 * random(i,6);
+    for (const s of sides)
+      triangle([u,y,z], [u+s*r,y+r*(wing+.26*s),z-.023],
+        [u+.61*s*r,y+r*(.25*s-.14),z+.02], i%3 ? mint : "#f6c989",12);
+  }
+}
+
 export function riverWorld(g, { id, seed }) {
   const art = atelier(g, samples(seed, id)("crossing"));
   const { block, stone, stroke, triangle, roll } = art;
@@ -299,11 +346,15 @@ export function riverWorld(g, { id, seed }) {
     const c = i % 4 ? "#4b9eb0" : "#91d8ce";
     stroke([[x, 0.296, z], [x + 0.12, 0.295, z + 0.026], [x + 0.12 + roll() * 0.61, 0.296, z + 0.03]], c, 1.67);
   }
-  const tones = far ? ["#b7bec6", "#c4c5bf", "#9faec2"] : ["#586083", "#4e5272", "#676585"];
+  const depth = landing ? 0 : far ? 1 : gate ? 2 : 3;
+  const tones = [
+    ["#586083", "#4e5272", "#676585"], ["#79879f", "#8084a4", "#829daa"],
+    ["#303e63", "#323450", "#423968"], ["#1b274b", "#1d2c46", "#252449"],
+  ][depth];
   for (let j = 0; j < 9; j++)
     for (let i = -8; i <= 8; i++) {
       const x = (i + 0.5 * (j % 2)) * 1.36, z = -1.9 + 0.74 * j;
-      block(x, 0.08, z, 1.36, 0.57, 0.74, basalt, tones[Math.floor(roll() * 3)], ink);
+      block(x, 0.08, z, 1.36, 0.57, 0.74, basalt, tones[Math.floor(roll() * 3)], ink, depth > 1 ? 6 : 0);
       stroke([[x - 0.67, 0.652, z - 0.36], [x + 0.14, 0.653, z - 0.35], [x + 0.67, 0.652, z - 0.36]], jade, 1.06);
     }
   for (let i = 0; i < 90; i++) {
@@ -311,6 +362,9 @@ export function riverWorld(g, { id, seed }) {
     const w = 0.035 + roll() * 0.32;
     triangle([x, 0.6505, z], [x + w * 0.31, 0.6505, z - 0.036], [x + w, 0.6505, z + 0.02], tones[i % 3]);
   }
+  const willowX = far || meadow ? 3.42 : -3.2;
+  mirrorBank(art,samples(seed,id)("reflections"),depth, far ? 2.25 : gate ? -1.17 : 1.18,willowX);
+  riverMoths(art,samples(seed,id)("moths"),willowX);
   if (landing || gate) willow(art, gate ? -5.34 : -5.92, -6.88, gate ? .92 : 1.12, gate);
   if (far) willow(art, 6.26, -7.55, 1.09, true);
   if (landing || far) {

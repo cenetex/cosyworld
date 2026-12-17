@@ -265,8 +265,8 @@ const framing = {
       }),
     );
   },
-  async settledMarks(tab) {
-    await tab.waitForFunction(() => {
+  async settledMarks(tab, frames = 1) {
+    await tab.waitForFunction((frames) => {
       const sample = () => {
         const dock = document.querySelector(".play-dock");
         if (!dock || document.body.dataset.handAway === "true" || dock.dataset.covered === "true")
@@ -283,13 +283,13 @@ const framing = {
       };
       const current = sample(), previous = window.shoreSmokeMarks;
       if (!current || current !== previous?.value) {
-        window.shoreSmokeMarks = { value: current, since: performance.now() };
+        window.shoreSmokeMarks = { value: current, since: performance.now(), frames: 0 };
         return false;
       }
-      if (performance.now() - previous.since < 180) return false;
+      if (++previous.frames < frames || performance.now() - previous.since < 180) return false;
       delete window.shoreSmokeMarks;
       return true;
-    }, null, { polling: "raf", timeout: 15000 });
+    }, frames, { polling: "raf", timeout: 15000 });
     return this.marks(tab);
   }
 };
@@ -586,6 +586,19 @@ async function escortWalk() {
   console.log("Ismene walked to Oedipus before becoming Tiresias in portrait.");
 
 }
+async function playMeeting(page, kind, observed) {
+  const action = readyActionButton(page, kind);
+  await action.waitFor();
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1200)));
+  await action.press("Enter");
+  for (let i = 0; i < 110; i++) {
+    if (kind === "attack") await page.clock.runFor(72);
+    else await page.clock.fastForward(64);
+    if (await page.evaluate(observed)) break;
+  }
+  assert(await page.evaluate(observed), kind + " completes the approach and contact");
+  await page.clock.resume();
+}
 async function meetings() {
   const gateSave = encodeSave(ismeneOpening(true));
   const phone = await scene(decodeSave(gateSave));
@@ -691,19 +704,15 @@ async function meetings() {
       assert.deepEqual(await framing.marks(gate), portrait, "Idle animation holds the shot");
     }
     assert.equal(await gate.locator("[data-shore-meeting]").count(), 0);
-    if (kind === "talk" || kind === "attack") {
-      const shot = kind === "talk" ? "talk" : "shoulder";
-      await gate.clock.pauseAt(new Date(await gate.evaluate(() => Date.now() + 1200)));
-      await gate.evaluate(shot => { delete window.meetingShots[shot]; }, shot);
-      await readyActionButton(gate, kind).press("Enter");
-      for (let i = 0; i < 80; i++) {
-        await gate.clock.runFor(72);
-        if (await gate.evaluate(shot => window.meetingShots[shot] &&
-          (shot === "talk" ? window.exchangeTest.walking.includes("talk")
-            : window.exchangeTest.strikes.length === 4), shot)) break;
-      }
-      assert(await gate.evaluate(shot => window.meetingShots[shot], shot), kind + " frames both actors");
-      await gate.clock.resume();
+    if (kind === "talk") {
+      await playMeeting(gate, kind, () =>
+        window.meetingShots.talk && window.exchangeTest.walking.includes("talk"));
+    } else if (kind === "attack") {
+      await gate.evaluate(() => { delete window.meetingShots.shoulder; });
+      await playMeeting(gate, kind, () =>
+        window.meetingShots.shoulder && window.exchangeTest.strikes.length === 4);
+    } else if (kind === "give") {
+      await playMeeting(gate, kind, () => window.exchangeTest.wine.includes("guard"));
     } else await readyActionButton(gate, kind).click();
     if (["talk","give","threaten","attack"].includes(kind)) {
       await gate.waitForSelector("[data-shore-meeting]");
@@ -713,7 +722,7 @@ async function meetings() {
     await revealOpening(gate);
     if (kind === "talk") {
       assert.equal(await gate.locator("#stage").getAttribute("data-card-shot"), "pair");
-      const pair = await framing.settledMarks(gate);
+      const pair = await framing.settledMarks(gate, 6);
       assert.equal(await gate.locator("#stage").getAttribute("data-card-shot"), "pair");
       for (const actor of ["vale", guard])
         assert(pair.some(([id,,,w,h]) => id === actor && w > 0 && h > 0));
@@ -743,6 +752,7 @@ async function meetings() {
   console.log("Both actors approached for Talk, Give and Fight. The Wine changed hands once at contact.");
 
   const trade = await scene(decodeSave(gateSave));
+  await trade.clock.install();
   await trade.emulateMedia({ reducedMotion: "no-preference" });
   await trade.goto(url + "&shore=3d");
   await revealOpening(trade);
@@ -779,7 +789,7 @@ async function meetings() {
     }
     sample();
   }, { wine, receive, guard });
-  await playReadyAction(trade, "trade");
+  await playMeeting(trade, "trade", () => window.tradeTest.phases.includes("return"));
   await trade.waitForSelector('[data-shore-meeting="trade"]');
   await trade.waitForSelector("[data-shore-meeting]", { state: "detached" });
   assert.deepEqual(await trade.evaluate(() => window.tradeTest),

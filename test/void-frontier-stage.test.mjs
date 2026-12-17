@@ -12,7 +12,7 @@ import { project } from "../v2/card-game/black-pond/ink/pond-camera.mjs";
 
 const { places } = packDefinition("elysium");
 it("keeps the first island bare and whole pine settlements outside the travel corridors", () => {
-  for (const n of [1, 8, 10, 11, 12, 13, 19, 21]) {
+  for (const n of [1, 8, 10, 11, 12, 13, 19, 21, 82]) {
     const id = voidRoom(n), site = routeSite(id);
     const cut = countryside([], worldOrigin(site), 31).clearance(site);
     const g = geometry();
@@ -26,12 +26,14 @@ it("keeps the first island bare and whole pine settlements outside the travel co
     const intact = towns.filter(({ x,y,z,r,h }) => !cut(x-r,x+r,y,y+h,z-r,z+r));
     expect(intact.length, id).toBeGreaterThan(0);
     for (const { vertex, vertexEnd } of intact) {
-      let light = 0;
+      let light = 0, pines = 0;
       for (let j = vertex; j < vertexEnd; j += 7) {
         if (vertices[j + 6] === 4) light++;
+        if (vertices[j + 6] === 11) pines++;
         expect(vertices[j + 2]).toBeLessThan(-6);
       }
       expect(light).toBeGreaterThan(0);
+      expect(pines).toBeGreaterThan(0);
     }
   }
 });

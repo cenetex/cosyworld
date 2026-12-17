@@ -248,7 +248,7 @@ export function buildAttica(kit, link, night) {
           h * 0.36, 0.35 - j * 0.049, 0.03, undefined, 1, 8);
     }
   }
-  if (/festival|eleusis-lower-precinct\/greek-attic-farm/.test(link.key)) {
+  if (/festival|colonus|eleusis-lower-precinct\/greek-attic-farm/.test(link.key)) {
     const [x, y, z] = link.ends[11 + Math.floor(roll(40) * 17)];
     const w = z - 1.26;
     box("#8a5844", [x, y + 0.5, w - 0.17], [0.84, 1.2, 0.49]);

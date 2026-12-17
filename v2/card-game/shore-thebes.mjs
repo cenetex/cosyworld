@@ -18,6 +18,17 @@ export function buildThebes(kit, state) {
   }
   function waterfront() {
     coastline(kit, state);
+    for (const side of [-1,1]) {
+      const x=side*5.2, z=-3.91;
+      const h=side>0?5.42:4.68;
+      cylinder(m.oak,[x,.34,z],h,.12,.08,undefined,1,8);
+      beam(m.oak,[x-1.09,h-.58,z],[x+1.09,h-.58,z],.081);
+      for (const s of [-1,1]) beam(rope,[x+s*1.07,h-.58,z],[x,h+.24,z],.025);
+      for (let j=0;j<7;j++) {
+        const p=(k,y)=>[x+.17*k,h+y-.24*Math.sin(.48*k),z+.16*Math.sin(k)];
+        quad(m.banner,[p(j,.22),p(j+1,.22),p(j+1,-.33),p(j,-.33)]);
+      }
+    }
     const top = (x, z) => [x,roadHeight(x),z];
     quad(m.masonry,[top(-2,-9.6),top(-2,-4.86),[-2,-.12,-4.86],[-2,-.12,-9.6]],undefined,.74);
     for(const [a,b] of [[-2,2],[2,6]])

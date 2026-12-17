@@ -55,8 +55,8 @@ it.each(checks)("keeps feet supported, bodies clear and cameras open from %s to 
   const { site, input, local } = at(to);
   const walk = previous && crossing(previous, site, { verb: "move", actorId: "vale" }, false);
   if (previous) expect(walk).toBeTruthy();
-  const { trip, neighbors, roads } = realmWindow(input, site, walk, closed, closed, 4);
-  const mesh = await prepareRealm(site, local, trip, cache, neighbors, roads);
+  const { trip, neighbors, roads, views } = realmWindow(input, site, walk, closed, closed, 4);
+  const mesh = await prepareRealm(site, local, trip, cache, neighbors, roads, views);
   const route = walk?.route ?? site.region, leg = walk?.leg ?? site.leg;
   const samples = Array.from({ length: walk ? 65 : 1 }, (_, i) => {
     const u = walk ? (walk.reverse ? 1 - i / 64 : i / 64) : site.u;

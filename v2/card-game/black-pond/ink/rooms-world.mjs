@@ -1,7 +1,7 @@
 import { samples } from "../../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
 
-import { ink, ruby, teal, cream, courtyardWings, glasshouse, lockers, booth, labRoof, lunchCounter, cabinet, workbench } from "./ruby-campus.mjs";
+import { ink, ruby, teal, cream, courtyardWings, brickPier, glasshouse, lockers, booth, labRoof, lunchCounter, cabinet, workbench } from "./ruby-campus.mjs";
 
 const oak = "#925039",
   walnut = "#56313a",
@@ -542,40 +542,8 @@ function academy(a, id, exit, garden) {
   }
   if (id.endsWith("courtyard")) {
     planks(true, true);
-    courtyardWings(a);
-    block(-5.14, .65, -6.7, 7.86, 3.29, .44, "#b85845");
-    block(4.54, .65, -6.7, 9.08, 4.67, .44, "#b85845");
-    block(0, 0.65, -5.85, 2.54, 5.33, 1.47, "#b45439");
-    for (const y of [0.68, 2.9, 5.21]) {
-      block(y > 5 ? 4.5 : 0, y, -6.4, y > 5 ? 9 : 18, 0.16, 0.42, cream, maple, oak);
-      block(y > 5 ? 4.5 : 0, y - 0.06, -6.38, y > 5 ? 9 : 18, 0.06, 0.36, walnut);
-    }
+    courtyardWings(a, glazing, arch);
     for (const d of sides) {
-      for (let j = 0; j < 3; j++) {
-        const x = d * (7.32 + j * 1.29);
-        tree(x, .65, -3.61, .46 + .22 * j);
-      }
-      for (let i = 0; i < 5; i++) {
-        const x = d * (2.17 + i * 1.35);
-        for (const y of d < 0 ? [1.22] : [1.22, 3.52]) {
-          glazing(x, y, 0.86, 1.16, -6.41);
-          arch(x, y + 1.17, -6.35, 0.44, 0.22);
-        }
-        block(x + d * 0.68, 0.65, -6.37, 0.18, d < 0 ? 3.28 : 4.61, 0.26, oak);
-        for (let j = 0; j < (d < 0 ? 8 : 12); j++) block(x + d * 0.68, 0.8 + j * 0.385, -6.21, 0.24, 0.32, 0.12, j % 2 ? "#c4674e" : "#b24d3f");
-      }
-      for (let i = 0; i < 19; i++)
-        block(d * 1.16, 0.69 + i * 0.272, -5.07, i % 2 ? 0.24 : 0.39, 0.24, 0.21, "#d68a58", cream, oak);
-      const u = d * 1.24;
-      block(u, 0.65, -4.83, 0.43, 2.74, 0.56, oak, maple, walnut);
-      block(u, 0.65, -4.82, 0.54, 0.52, 0.67, cream, maple, walnut);
-      block(u, 3.21, -4.82, 0.58, 0.14, 0.7, cream);
-      block(u, 2.33, -4.43, 0.18, 0.39, 0.22, cream, cream, brass, 4);
-      for (const y of [2.26, 2.71]) block(u, y, -4.45, 0.29, 0.08, 0.36, teal, brass, walnut);
-      light(u, 2.48, -4.17, night ? 1.2 : 0.65);
-      tree(d * 5.83, 0.65, -3.95, .98);
-      block(d * 2.6, 0.65, -2.3, 0.078, 2.46, 0.078, ink);
-      badge(d * 2.6, 2.54, -2.21, .8);
       table(d * 3, -1.68, 2, 0.47, 0.54);
       for (const side of sides) {
         const x = d * 3 + side * 0.83;
@@ -586,28 +554,6 @@ function academy(a, id, exit, garden) {
       for (let i = 0; i < 3; i++) block(d * 3, 1.16 + i * 0.16, -1.94, 2, 0.124, 0.07, oak, maple, walnut);
       for (const z of d === exit ? [-1.75] : [-1.75, 1.83])
         for (let i = 0; i < 3; i++) plant(d * ((z < 0 ? 4.24 : 2.91) + i * 0.42), 0.65, z, 0.22 + roll() * 0.13);
-    }
-    block(0, 0.65, -4.72, 2.01, 0.075, 1.1, "#d59a6c", cream);
-    block(0, 3.34, -5.21, 3.13, 0.18, 1.74, walnut, oak);
-    block(0, 3.5, -5.21, 3.34, 0.12, 1.88, cream, maple);
-    block(0, 5.67, -5.82, 2.76, 0.16, 1.72, cream);
-    triangle([-1.39, 5.81, -5], [0, 6.56, -5], [1.39, 5.81, -5], ruby);
-    for (const d of sides) quad([0, 6.6, -4.97], [0, 6.6, -6.7], [d * 1.53, 5.8, -6.7], [d * 1.53, 5.8, -4.97], teal);
-    for (let i = 0; i < 24; i++) {
-      const t = (tau * i) / 24,
-        u = (tau * (i + 1)) / 24;
-      const p = (a, r) => [Math.sin(a) * r, 4.56 + Math.cos(a) * r, -5.04];
-      quad(p(t, 0.73), p(t, 0.88), p(u, 0.88), p(u, 0.73), i % 2 ? brass : maple);
-    }
-    arch(0, 2.91, -4.94, 0.87, 0.36);
-    dial(0, 4.56, -5.06, 0.74);
-    panel(0, 0.65, -5, 1.75, 2.27, walnut);
-    frame(0, 0.65, -4.94, 1.75, 2.27, cream, 0.14);
-    for (const d of sides) {
-      panel(d * 0.395, 1.7, -4.967, 0.65, 1.1, teal);
-      frame(d * 0.395, 1.7, -4.917, 0.65, 1.1, oak, 0.042);
-      frame(d * 0.395, 0.86, -4.917, 0.65, 0.58, oak, 0.042);
-      block(d * 0.12, 1.51, -4.866, 0.079, 0.19, 0.068, brass);
     }
     return;
   }
@@ -663,6 +609,7 @@ function academy(a, id, exit, garden) {
   }
   room(lab ? "#6e8890" : lunch ? "#b96a4b" : "#e5b887", true, exit);
   for (const d of sides) {
+    brickPier(a, d * 4.82, -1.25, .65, .33, 3.12, .37);
     if (d === exit) continue;
     glazing(d * 6.48, 1.76, 2.18, 2.56);
     if (id.endsWith("library")) shelf(d * 7.86, 1.3);

@@ -276,3 +276,13 @@ it("clears the whole tree where the academy road crosses the left trunk", async 
   expect(vertices.includes(501)).toBe(false);
   expect(vertices.includes(502)).toBe(true);
 });
+
+it("keeps real town silhouettes across budgets and hides undiscovered towns", () => {
+  const { at, hidden } = landscape();
+  const { view } = at("greek-corinth");
+  const full = view().views;
+  expect(full.some(v => v.id === "greek-north-gate")).toBe(true);
+  expect(view({ limit: 2 }).views).toEqual(full);
+  hidden.add("greek-north-gate");
+  expect(view().views.some(v => v.id === "greek-north-gate")).toBe(false);
+});

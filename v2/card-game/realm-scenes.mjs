@@ -1,4 +1,5 @@
 import { realmPaths, realmPlaces, roomCamera, passage, joinSites } from "./realm-routes.mjs";
+import { outlook } from "./landscape/hill-towns.mjs";
 import { projectFoot } from "./shore-route.mjs";
 import { scenes, sceneLink, shorePlace, valleyJourney } from "./shore-scenes.mjs";
 import { backdrop } from "./scene.mjs";
@@ -75,7 +76,7 @@ const chamber = {
   },
 };
 const cells = new Map([...realmPlaces].map((id) => {
-  if (id === "ruby-high-courtyard") return [id, { id, region: roofView(5.86, -3.6, .105), leg: 0, u: 0 }];
+  if (id === "ruby-high-courtyard") return [id, { id, region: roofView(6.21, -3.29, .163), leg: 0, u: 0 }];
   if (id === "ruby-high-science-lab") return [id, { id, region: roofView(5.04, -1.94, .018), leg: 0, u: 0 }];
   if (id === "greek-polynices-hollow") return [id, { id, region: hollow, leg: 0, u: 0 }];
   const number = voidNumber(id);
@@ -224,7 +225,8 @@ function neighborhood(input, site, covered, closed, limit) {
       if (room) doorways.push({ site: room, offset: joinSites(room, site).shift });
     }
   }
-  return { trip: null, neighbors: neighbors.slice(0, limit), roads, doorways };
+  const views = outlook(site, world?.actors?.[traveler]?.visited, covered, closed, routeSite);
+  return { trip: null, views, neighbors: neighbors.slice(0, limit), roads, doorways };
 }
 
 const roadKey = route => [route.a.id, route.b.id].sort().join("/");
@@ -271,7 +273,10 @@ export function realmWindow(input, site, walk, covered, closed, limit = 4) {
     if (cell.site.id === site.id || closed(cell.site.id) || doorways.some(c => c.site.id === cell.site.id)) continue;
     doorways.push({ ...cell, offset: cell.offset.map((v, i) => v + (route?.shift[i] ?? 0)) });
   }
-  return { trip, neighbors, roads: [...merged.values()], doorways };
+  const views = new Map(arrival.views.map(v => [v.id,v]));
+  for (const v of departure.views ?? [])
+    if (!closed(v.id) && !covered(v.id) && !views.has(v.id)) views.set(v.id,v);
+  return { trip, views: [...views.values()], neighbors, roads: [...merged.values()], doorways };
 }
 
 export function belowWaterline({ trip, roads }) {
