@@ -53,7 +53,7 @@ float shadowAt(vec4 actor,int i,vec4 key){
   float soft=exp(-dot(side,side)/(.065+.25*t))*(1.-.85*t);
   float plant=max(footprint(p.xz,world[i]),footprint(p.xz,world[i+1]));
   float base=.28*soft+.22*exp(-dot(d,d)*9.);
-  return mix(base,.70,plant)*(1.-smoothstep(.04,.24,abs(p.y-actor.y)));
+  return mix(base,.95,plant)*(1.-smoothstep(.04,.24,abs(p.y-actor.y)));
 }
 vec3 blackWater(vec2 uv, bool glass){
   float t=tm*.59;
@@ -229,7 +229,7 @@ void main(){
       }
       shade*=local*smoothstep(.57,.79,axis.y);
       vec3 velvet=vec3(.26,.32,.54)+amber*.3*min(1.,warm);
-      c*=mix(vec3(1.),mix(vec3(.44,.49,.8),velvet,night),shade*.82);
+      c*=mix(vec3(1.),mix(vec3(.26,.31,.51),velvet,night),shade);
       if((mat==0 || mat==15 || mat==16) && abs(n.y)>.6 && night<.5 && d<16.){
         vec2 k=at.xz*.55+vec2(tm*.09,tm*.05);
         float leaves=.62*noise(k)+.38*noise(k*2.3-tm*.09)+.1*sin(at.x*1.3+tm*.4)*sin(at.z*1.1-tm*.3);
@@ -261,6 +261,10 @@ void main(){
   bool foliage=mat==7 || mat==14 || mat==22 || mat==26;
   bool ground=(mat==0 && axis.y>.62 && p.y<.66) || mat==15 || mat==16 || mat==21;
   if(masonry || foliage || ground)c=mix(c,air.rgb,.115*smoothstep(8.,30.,d));
+  if(ground || foliage){
+    vec3 excess=max(vec3(0.),c-.54);
+    c=min(c,vec3(.54))+.42*excess/(.42+excess);
+  }
   vec3 sunMist=mix(air.rgb,vec3(1.,.83,.66),(.32+.38*goldenHour())*(1.-night));
   vec3 distanceTint=air.rgb*vec3(.634,.723,.912);
   vec3 haze=mix(sunMist,distanceTint,smoothstep(10.,34.,d));

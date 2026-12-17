@@ -192,6 +192,12 @@ void main(){
   if(part==1||isLamp) rgb+=amber*(.081+pow(max(1e-5,N.y),5.)*.42);
   if(isLamp&&base.r>.88) rgb=mix(vec3(.16,.19,.23),albedo*1.32,lit);
   if(presence>=0.){
+    if(character && (panel==1 || panel==4 || fibers.w>0.)){
+      float distant=smoothstep(1.9,4.8,1./gl_FragCoord.w);
+      vec3 bounce=mix(vec3(1.,.76,.53),vec3(.54,.74,1.),night);
+      float plane=smoothstep(-.25,.75,dot(N,eye));
+      rgb+=distant*bounce*(fibers.w>0. ? vec3(.095*rim) : .18*albedo*plane);
+    }
     float skyEdge=max(0.,dot(moonlight,N));
     rgb*=mix(vec3(.97,.97,1.02),quay ? vec3(.94,.94,1.) : vec3(.87,.92,1.06),night);
     rgb+=vec3(.33,.57,.88)*skyEdge*(.29*rim+.145*albedo)*(quay ? .55 : 1.);
@@ -327,6 +333,8 @@ function illuminate(gl, u, route, { lights, shadows, air, water }) {
   );
 }
 
+export const greekHead = [9, -25, 0];
+
 export function shoreStrokes(id, material, mesh) {
   if (id === "moth" || id === "keeper") return spiritPaths(id, material, mesh);
   if (material !== 0) return [];
@@ -425,8 +433,9 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     light += ((route?.keyLight ?? 0) - light) * ease;
     speech += ((typing && !reduced && !resting && !combat && !route?.walking ? 1 : 0) - speech) * ease;
     const settled = route ? 1 - Math.max(strength, Math.abs(glance)) : 0;
-    const pitch = playable(id) && !roll ? 11 : id === "moth" ? 5 : 2;
-    const look = id === "moth" ? 19 : playable(id) && turn < 0 ? -10 : 0;
+    const greek = id.startsWith("greek-");
+    const pitch = greek ? greekHead[0] : playable(id) && !roll ? 11 : id === "moth" ? 5 : 2;
+    const look = greek ? greekHead[1] : id === "moth" ? 19 : playable(id) && turn < 0 ? -10 : 0;
     const face = sleepBust
       ? { weights: [.1, .08, .79, .05, .04, .04, 0, 1, 1], nod: 9, gaze: -1.7, tilt: -8 }
       : framing === "portrait" && !resting

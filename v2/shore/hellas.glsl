@@ -141,20 +141,20 @@ vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
     float grit2=fine?mix(.5,noise(drift*vec2(3.2,15.)),detail):.5;
     float tuft=fine?noise(drift*vec2(11.,42.)+.44*weather):.5;
     float mottle=.49*sweep+.27*field+.17*grit2+.07*tuft;
-    vec3 grass=vec3(.59,.592,.25);
+    vec3 grass=vec3(.48,.536,.292);
     if(mat==21 && st.x<0.)grass=c;
     float shadow=1.-smoothstep(.321,.459,mottle);
     float sun=smoothstep(.485,.615,mottle);
     vec3 cool=grass*vec3(.347,.63,.898)+vec3(.041,.049,.066);
-    vec3 warm=grass*vec3(1.129,1.034,.841)+vec3(.057,.022,.024);
+    vec3 warm=grass*vec3(1.09,1.018,.904)+vec3(.04,.016,.024);
     grass=mix(mix(grass,cool,shadow),warm,sun);
     float bristle=smoothstep(.583,.691,.67*grit2+.33*tuft+.21*(field-.5));
-    grass+=vec3(.226,.178,.068)*bristle*(1.-shadow)*detail;
+    grass+=vec3(.162,.139,.063)*bristle*(1.-shadow)*detail;
     grass*=.89+.218*field+detail*.17*(tuft-.5);
     float edge=abs(st.y-.5)*2.+.48*(weather-.5)+.16*(grit2-.5);
     float verge=mat==21?1.:smoothstep(.47,.94,edge);
     float pebble=smoothstep(.823,.907,grit2);
-    vec3 dirt=c*(.74+.33*weather+.23*grit2+.14*pebble);
+    vec3 dirt=c*(.69+.32*weather+.22*grit2+.1*pebble);
     c=mix(dirt,grass,verge);
     c+=.09*pebble;
   }else if(mat==17){
