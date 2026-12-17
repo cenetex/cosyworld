@@ -265,7 +265,7 @@ export const discardable = (quest) => quest?.kind === "arcanum" && !quest.choice
 export const tarotBack = (face, dream = false) =>
   ((face === "down" && !dream) || ["locked", "offered"].includes(face))
     ? TAROT_LOCKED_BACK : TAROT_BACK;
-export function levelCards(world, actor = currentActor(world)) {
+export function levelCards(world, actor = currentActor(world), readInstruction = text => text) {
   const first = firstFoolSlot(world, actor);
   return spreadOf(world, actor).map(({ index, card, face, bonus, turnable, choice, dream, story }, _, all) => ({
     key:
@@ -283,7 +283,7 @@ export function levelCards(world, actor = currentActor(world)) {
     ...(choice ? { choice: true, choices: all.filter((slot) => slot.choice).length } : {}),
     target: face === "down" || (dream && face === "locked") ? null : card,
     level: story === undefined ? Math.min(21, tarotCardLevel(world, actor, card) + 1) : arcanaCards[card].number,
-    ...(story !== undefined && face !== "reward" ? { instruction: tarotInstruction(world, actor, arcanaCards[card].number, story) } : {}),
+    ...(story !== undefined && face !== "reward" ? { instruction: readInstruction(tarotInstruction(world, actor, arcanaCards[card].number, story)) } : {}),
     left: 1,
     step: null,
     art: story !== undefined && face !== "reward" ? tarotBack("locked") : ["up", "reward"].includes(face) ? arcanumArt(card) : tarotBack(face, dream),

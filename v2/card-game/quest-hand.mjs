@@ -61,17 +61,17 @@ function callSource(world, viewer, owner) {
 }
 
 // Revealing an owner changes the list even without a new turn.
-export function createQuestTable() {
+export function createQuestTable(readInstruction) {
   let last;
   return (world, viewer, ids) => {
     const key = JSON.stringify([viewer, world.revision, ids]);
     if (last?.world !== world || last.key !== key)
-      last = { world, key, table: tableQuests(world, viewer, ids, { memories: false }) };
+      last = { world, key, table: tableQuests(world, viewer, ids, { memories: false, readInstruction }) };
     return last.table;
   };
 }
 
-export function tableQuests(world, viewer, ids, { memories = true } = {}) {
+export function tableQuests(world, viewer, ids, { memories = true, readInstruction = text => text } = {}) {
   const offers = new Map(assistOffers(world, viewer).map((offer) => [offer.source, offer]));
   const local = ids.map((owner) => tableQuest(world, viewer, owner, offers.get(owner) ?? null)).filter(Boolean);
   const remote = Object.keys(world.actors).flatMap((owner) => {
@@ -94,7 +94,7 @@ export function tableQuests(world, viewer, ids, { memories = true } = {}) {
     const id = `offer:${holder}:${card}`;
     return { id, owner: holder, beside: ids.includes(holder) ? holder : viewer, quest: {
       key: id, actor: viewer, offer: holder, target: holder, kind: "person", level: number,
-      holderCard: card, instruction: tarotInstruction(world, viewer, number, 0),
+      holderCard: card, instruction: readInstruction(tarotInstruction(world, viewer, number, 0)),
     } };
   });
   return [...tarots, ...local, ...remote, ...away];

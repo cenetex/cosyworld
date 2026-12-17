@@ -58,7 +58,7 @@ it.each([0, 17, 4294967295])("carries what Pip told into Vale's opening, where h
   const talked = talkToPip(prelude);
   expect(talked.knowledge.known.vale["quest:moth:lamp"].teller).toBe("moth");
   expect(talked.actors.vale.want).toBeNull();
-  expect(legalActions(talked).some((a) => a.kind === "accept")).toBe(false);
+  expect(legalActions(talked).filter((a) => a.kind === "accept")).toMatchObject([{ holder: "moth", label: "Help Pip" }]);
   let world = beginPipJourney(seed);
   expect(world.opening).toBeDefined();
   expect(world.actors.vale.place).toBe("attic");
