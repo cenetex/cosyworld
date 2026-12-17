@@ -190,7 +190,7 @@ try {
     );
     assert.equal(await card.getAttribute("data-card-tap"), "");
     assert.equal(await card.locator(".beat-face.quest-screen").count(), 1);
-    assert.equal(await actions.innerText(), "Tap to leave");
+    assert.equal(await actions.innerText(), "Leave");
     assert.equal(await actions.getAttribute("aria-label"), "Leave");
     const [art, words] = await Promise.all(
       [".action-beat-cards", ".action-beat-body"].map((part) =>
@@ -201,7 +201,7 @@ try {
     assert(await actions.evaluate(button => {
       const box = button.getBoundingClientRect();
       const panel = button.closest("#action-beat").getBoundingClientRect();
-      return box.height >= 44 && box.bottom <= panel.bottom && box.bottom > panel.bottom - 20 &&
+      return panel.height >= 44 && box.height >= 28 && box.bottom <= panel.bottom && box.bottom > panel.bottom - 20 &&
         Math.abs(panel.left + panel.right - box.left - box.right) <= 2;
     }), "Leave stays centered at the foot of the panel");
 
@@ -231,7 +231,7 @@ try {
       await card.locator(".action-beat-heading").innerText(),
       `Tavi leaves ${worldName(3)}`,
     );
-    assert.equal(await actions.innerText(), "Tap to leave");
+    assert.equal(await actions.innerText(), "Leave");
     assert(await note.isHidden());
     await shot(`output/card-world-slots-arrived-${width}.png`);
     // Leave there frees her seat; the bare address opens with ☰.

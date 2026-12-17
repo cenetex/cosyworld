@@ -193,7 +193,7 @@ async function wake(width, { halfway, reduced = false, replace = null }) {
     await page.waitForFunction(() => document.body.inert === false);
     await selectCard(page, "vale", { touch });
     await play.click();
-    await cue("Tap to continue", "Continue to the next beat");
+    await cue("Continue", "Continue to the next beat");
     await advance.click();
     await settled();
     await page.waitForFunction(() => !document.body.dataset.sleep);
@@ -211,7 +211,7 @@ async function wake(width, { halfway, reduced = false, replace = null }) {
     await shot("held");
     if (halfway) {
       await beat("dreaming");
-      await cue("Tap to stop waiting", "Stop waiting");
+      await cue("Stop waiting", "Stop waiting");
       assert.equal(await page.locator("#speaker").textContent(), "Dream");
       assert.match(
         await page.locator("#story-status").textContent(),
@@ -273,20 +273,20 @@ async function wake(width, { halfway, reduced = false, replace = null }) {
       }
       if (touch) await catcher.tap();
       else await catcher.click();
-      await cue("Tap to confirm", "Confirm");
+      await cue("Confirm", "Confirm");
       assert.match(
         await page.locator("#story-status").textContent(),
         /Dreaming…/,
       );
       await page.keyboard.press("Escape");
-      await cue("Tap to stop waiting", "Stop waiting");
+      await cue("Stop waiting", "Stop waiting");
       showDream();
       await beat("dream");
       if (!reduced) {
-        await cue("Tap to finish", "Finish reading");
+        await cue("Finish", "Finish reading");
         await page.keyboard.press("Enter");
       }
-      await cue("Tap to continue", "Continue the dream");
+      await cue("Continue", "Continue the dream");
       const turn = await savedTurn();
       await page.waitForTimeout(2300);
       assert.equal(
@@ -295,7 +295,7 @@ async function wake(width, { halfway, reduced = false, replace = null }) {
       );
       assert.equal(await savedTurn(), turn);
       assert.equal(await page.locator("#dialogue-text").textContent(), DREAM);
-      await cue("Tap to continue", "Continue the dream");
+      await cue("Continue", "Continue the dream");
       await shot("dream");
       // Activate the same button a screen reader uses, without the catcher.
       await advance.evaluate((button) => button.click());

@@ -273,10 +273,11 @@ try {
       const sizes = await page
         .locator("#card-actions button")
         .evaluateAll((buttons) =>
-          buttons.map((b) => ({
-            width: b.getBoundingClientRect().width,
-            height: b.getBoundingClientRect().height,
-          })),
+          buttons.map(b => {
+            const target = b.closest("#action-beat[data-card-tap]") ?? b;
+            const { width, height } = target.getBoundingClientRect();
+            return { width, height };
+          }),
         );
       assert(sizes.length <= 1, `Only one action for ${name}`);
       assert(sizes.every((b) => b.height >= 44 && b.width <= width));
@@ -332,7 +333,7 @@ try {
       "Vale waits one turn.",
     );
     const message = readyActionButton(page, "wait");
-    assert.equal(await message.textContent(), "Tap to wait");
+    assert.equal(await message.textContent(), "Wait");
     assert.equal(await message.getAttribute("aria-label"), "Wait");
     const played = await measureHand(page, '#card-actions [data-action="wait"]:not([data-revealing="true"])');
     assert.equal(
@@ -621,7 +622,7 @@ try {
     assert.equal((await state()).standoffs.length, 0);
     assert.deepEqual(await labels(), ["Threaten Pip for Black cloth"]);
     const threaten = readyActionButton(page, "threaten");
-    assert.equal(await threaten.textContent(), "Tap to threaten Pip for Black cloth");
+    assert.equal(await threaten.textContent(), "Threaten Pip for Black cloth");
     assert.equal(
       await page.locator(".action-beat-text").textContent(),
       "Pip doesn't trust Vale enough yet. This starts a standoff.",
@@ -696,7 +697,7 @@ try {
         .locator('#card-actions [data-stow="lamp"][data-revealing="false"]')
         .waitFor();
       assert.equal(await actionLabel(reason), "Stow");
-      assert.equal(await reason.textContent(), "Tap to stow");
+      assert.equal(await reason.textContent(), "Stow");
       assert.equal(await reason.getAttribute("data-stow"), "lamp");
       assert.equal(
         await page.locator(".action-beat-text").textContent(),
@@ -729,12 +730,12 @@ try {
         (key) =>
           JSON.parse(localStorage.getItem(key)).actors.vale.place === "pond" &&
           document.querySelector(".play-dock").dataset.covered === "false" &&
-          (document.querySelector("#speech-hint").textContent === "Tap to continue" ||
+          (document.querySelector("#speech-hint").textContent === "Continue" ||
             document.querySelector("#hand").dataset.cooling === "false"),
         key,
       );
       if (
-        (await page.locator("#speech-hint").textContent()) === "Tap to continue"
+        (await page.locator("#speech-hint").textContent()) === "Continue"
       )
         await page.locator("#dialogue-advance").dispatchEvent("click");
       await page.waitForFunction(() =>

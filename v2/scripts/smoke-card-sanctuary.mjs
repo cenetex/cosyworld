@@ -36,21 +36,21 @@ try {
     const saved = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
     const personal = page.locator('#hand [data-quest-id="quest:0"] > .want-card');
     const wait = readyActionButton(page, "wait");
-    for (const label of ["wait", "sleep"]) {
+    for (const label of ["Wait", "Sleep"]) {
       await clearSelection(page);
       await selectCard(page, "vale");
       await personal.waitFor();
       await tapCard(personal);
       await wait.waitFor();
-      const caption = label === "wait" ? "Wait here, then sleep to level up" : "Sleep here to level up";
+      const caption = label === "Wait" ? "Wait here, then sleep to level up" : "Sleep here to level up";
       assert.equal(await page.locator("#action-beat .action-beat-text").innerText(), caption);
-      assert.equal(await wait.textContent(), `Tap to ${label}`);
+      assert.equal(await wait.textContent(), label);
       assert.equal((await saved()).actors.vale.arcana.questCount, 5);
-      await page.screenshot({ path: new URL(`sanctuary-${label}.png`, output).pathname });
+      await page.screenshot({ path: new URL(`sanctuary-${label.toLowerCase()}.png`, output).pathname });
       const before = (await saved()).turn;
       await wait.click();
       await page.waitForFunction(([k, t]) => JSON.parse(localStorage.getItem(k)).turn > t, [key, before]);
-      if (label === "wait") await revealOpening(page);
+      if (label === "Wait") await revealOpening(page);
     }
     await page.waitForFunction(() => document.body.dataset.cardSpread === "dream");
     await page.locator("#hand .want-frame:not([hidden])").nth(2).waitFor();

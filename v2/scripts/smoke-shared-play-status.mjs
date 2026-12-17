@@ -172,7 +172,7 @@ async function check(width) {
     await page.locator(".action-panel").waitFor({ state: "hidden" });
     assert.doesNotMatch(
       await page.locator(".dialogue").innerText(),
-      /Stop waiting|Tap to cancel/,
+      /Stop waiting|\bCancel\b/i,
     );
     await page.screenshot({ path: resolve(output, `waiting-${width}.png`) });
     await page.keyboard.press("Escape");

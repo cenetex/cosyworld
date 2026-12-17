@@ -270,7 +270,7 @@ try {
         await panel
           .locator('.action-beat-text[data-revealing="false"]')
           .waitFor();
-        assert.equal(await leave.textContent(), "Tap to leave");
+        assert.equal(await leave.textContent(), "Leave");
         assert.equal(await leave.getAttribute("aria-label"), "Leave");
         assert.equal(
           await message.textContent(),

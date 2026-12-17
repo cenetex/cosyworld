@@ -251,7 +251,7 @@ try {
           speaks
             ? document.querySelector("#dialogue-text .revealed")
             : (document.querySelector("#hand").dataset.cooling === "false" ||
-                document.querySelector("#speech-hint").textContent === "Tap to continue") &&
+                document.querySelector("#speech-hint").textContent === "Continue") &&
               !document.querySelector("#cast .entering") &&
               Number(
                 getComputedStyle(document.querySelector("#travel")).opacity,

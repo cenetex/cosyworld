@@ -197,7 +197,7 @@ try {
         await noThinking();
         const continueLine = page
           .locator("#speech-hint")
-          .filter({ hasText: "Tap to continue" });
+          .filter({ hasText: "Continue" });
         if (await continueLine.isVisible())
           await page.locator("#speech-row").click();
         for (let attempt = 0; attempt < 100 && plays.length === 0; attempt++)

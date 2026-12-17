@@ -828,7 +828,7 @@ async function standoff() {
   const advance = battle.locator("#dialogue-advance");
   if (await advance.isVisible()) await advance.click();
   const threaten = readyActionButton(battle, "threaten");
-  assert.equal(await threaten.textContent(), "Tap to threaten Pip for Black cloth");
+  assert.equal(await threaten.textContent(), "Threaten Pip for Black cloth");
   assert.equal(
     await battle.locator(".action-beat-text").textContent(),
     "Pip doesn't trust Vale enough yet. This starts a standoff.",

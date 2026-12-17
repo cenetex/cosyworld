@@ -133,7 +133,7 @@ try {
       await page.goto(`http://127.0.0.1:${server.address().port}/?table=${table}`);
       // Start at the Dispatch Window with the Thermos in hand. Carrying it in
       // opens nothing: the Listening Room stays a locked box until the Thermos
-      // is set down on the plate. Exercise the actual small Travel cue too.
+      // is set down on the plate. Exercise the actual Travel cue too.
       await card(home).waitFor({ state: "attached" });
       await ready();
       assert.equal(await card(home).getAttribute("data-locked"), "true");
@@ -156,7 +156,7 @@ try {
       const bounds = await travel.boundingBox();
       await travel.click({ position: { x: bounds.width - 25, y: bounds.height - 8 } });
       await page.waitForFunction(({ key, home }) => JSON.parse(localStorage.getItem(key)).actors.vale.place === home, { key, home });
-      report.checks.push("Tap to travel enters Listening Room from Dispatch Window");
+      report.checks.push("Travel enters Listening Room from Dispatch Window");
       await card(rati).waitFor();
       await ready();
       assert.equal((await state()).actors[rati].place, home);

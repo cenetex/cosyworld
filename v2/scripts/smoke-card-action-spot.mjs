@@ -160,9 +160,9 @@ try {
           cards: panel.querySelectorAll(
             ".action-beat-cards img:not(.quest-ground)",
           ).length,
-          // Square-ish, as the beat cards are: no pill.
           corner: parseFloat(getComputedStyle(button).borderTopLeftRadius),
-          height: b.height,
+          panelHeight: p.height,
+          labelHeight: b.height,
           buttonInside: b.top >= p.top && b.bottom <= p.bottom + 1,
           takesTaps: button.contains(hit),
           spoken: !front.hidden,
@@ -176,7 +176,8 @@ try {
       assert(beat.inDialogue && !beat.dockRow, `${label}: a dialogue beat`);
       assert(beat.buttonInside, `${label}: its button is inside it`);
       assert(beat.takesTaps, `${label}: its button takes taps`);
-      assert(beat.height >= 44 && beat.corner < beat.height / 2, `${label}: a ${beat.corner}px corner`);
+      assert(beat.panelHeight >= 44 && beat.labelHeight >= 28, `${label}: the panel carries the verb`);
+      assert.equal(beat.corner, 0, `${label}: no inner pill`);
       if (beat.spoken) {
         assert(beat.peek > 12 && beat.peek <= 32, `${label}: ${beat.peek}`);
         assert(beat.dim < 1, `${label}: the spoken beat is dimmed`);
@@ -211,7 +212,7 @@ try {
     const restHand = await box("#hand"),
       restDialogue = await box(".dialogue");
     const taking = await actionBeat("take");
-    assert.equal(taking.cue, "Tap to take");
+    assert.equal(taking.cue, "Take");
     assert.equal(taking.caption.trim(), "Vale takes the Olive Bough.");
     assert.equal(taking.cards, 2, "Vale and the bough");
     // The bough is the rarest card in the take, so its tier edges the box.

@@ -133,7 +133,7 @@ try {
         false,
         "The play's button waits for a tap on the reply",
       );
-      await page.waitForFunction(() => document.querySelector("#speech-hint").textContent === "Tap to continue", null, { timeout: 5000 });
+      await page.waitForFunction(() => document.querySelector("#speech-hint").textContent === "Continue", null, { timeout: 5000 });
       await page.locator("#dialogue-advance").click();
       await page.waitForFunction(() =>
         document.querySelector("#card-actions button:not([hidden]):not([data-revealing=\"true\"])"),

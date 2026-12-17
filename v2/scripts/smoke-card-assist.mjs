@@ -61,7 +61,7 @@ try {
       });
       assert(quest.y > nameBottom, id + " quest clears the name");
       assert.equal(await page.locator("#action-beat[data-card-tap] #card-actions > :only-child").count(), 1);
-      assert.equal(await assist.textContent(), `Tap to help ${name}`);
+      assert.equal(await assist.textContent(), `Help ${name}`);
       const art = page.locator("#action-beat .quest-screen");
       assert(await art.evaluate(scene => {
         const frame = scene.getBoundingClientRect();
