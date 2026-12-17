@@ -1,6 +1,6 @@
 import { realmPaths, realmPlaces, roomCamera, passage, joinSites } from "./realm-routes.mjs";
 import { outlook } from "./landscape/hill-towns.mjs";
-import { projectFoot } from "./shore-route.mjs";
+import { groupClose, projectFoot } from "./shore-route.mjs";
 import { scenes, sceneLink, shorePlace, valleyJourney } from "./shore-scenes.mjs";
 import { backdrop } from "./scene.mjs";
 import { places, frontierLayout, voidNumber, visibleExits, placeLightSource } from "./rules.mjs";
@@ -75,7 +75,78 @@ const chamber = {
     return lens;
   },
 };
+function roomView(distance, height, turn, center) {
+  return {
+    ...rooms,
+    camera(shot, w, h, floor) {
+      const mark = this.mark("vale");
+      const base = roomCamera(mark, w, h, floor);
+      const focal = projectFoot(mark, base, w, h, floor).pixels * base[2];
+      const narrow = Math.min(1, Math.max(0, (4.2 * focal / w - 2.4) / 1.48));
+      const yaw = turn * (1 - .72 * narrow);
+      const span = Math.min(3, shot.lastSlot ?? 1) * (1.13 - .44 * groupClose(w, h, floor));
+      const group = shot.lastSlot >= 2;
+      const aim = group ? -.9 + span * .5 : center + (.14 - center) * narrow;
+      const fit = group ? (span + .92) * focal / w + span * .5 * Math.abs(Math.sin(yaw)) : 3.36 * focal / w;
+      const range = Math.max(distance, fit);
+      const rise = Math.max(height, 1.91 - .235 * (range - Math.abs(Math.sin(yaw)) * (.9 + aim)));
+      return [aim - range * Math.sin(yaw), mark.y + rise, range * Math.cos(yaw), yaw];
+    },
+  };
+}
+
+const views = new Map();
+function frame(names, distance, height, turn, center = 0) {
+  const view = roomView(distance, height, turn, center);
+  for (const name of names.split(" ")) views.set(name, view);
+}
+frame("forest-cottage", 2.68, 1.21, .19, -.19);
+frame("boardyai-parlour ratiradio-staff-kitchen", 3.11, 1.24, -.13, -.12);
+frame("ratiradio-broadcast-booth", 3.47, 1.29, .16, .1);
+frame("hill solar-cloud-landing", 4.4, 1.51, -.18, .12);
+frame("elysium-void-001 elysium-keystone-ledge", 4.3, 1.47, .14, .15);
+frame("elysium-void-002 elysium-void-004 elysium-void-005 elysium-void-008", 3.66, 1.29, -.17, .06);
+frame("elysium-void-003 elysium-void-009 elysium-void-013 elysium-observatory", 4.32, 1.51, .12, -.13);
+frame("elysium-void-006 elysium-void-019 elysium-gold-spiral", 3.84, 1.35, .15, .12);
+frame("elysium-void-007 elysium-void-021", 4.07, 1.38, -.16, -.04);
+frame("attic loft glasshouse", 3.42, 1.29, -.11, -.1);
+frame("clearing willows-camp willows-thicket", 3.57, 1.27, .18, -.09);
+frame("willows-landing willows-bank", 4.13, 1.42, -.14, .16);
+frame("ruby-high-cafeteria", 2.62, 1.24, -.14, -.14);
+frame("ruby-high-library", 3.85, 1.39, .12, .08);
+frame("ruby-high-homeroom ruby-high-greenhouse", 3.47, 1.26, .10, -.06);
+frame("hoppycat-halfway-tea-garden hoppycat-prism-foundry hoppycat-meraki-atelier", 3.36, 1.24, -.15, -.09);
+frame("hoppycat-settled-light-theatre hoppycat-goldfish-tank hoppycat-signal-jetty", 3.94, 1.39, .1, .13);
+frame("solar-sun-gate solar-ledger-arcade solar-bell-court solar-practice-court", 3.71, 1.38, -.13, .12);
+frame("theatre pavilion belfry train", 3.57, 1.26, .12, -.05);
+function greek(names, ...lens) {
+  frame(names.split(" ").map(name => "greek-" + name).join(" "), ...lens);
+}
+greek("argive-jury", 2.58, 1.22, -.23, -.09);
+greek("festival jocasta-rooms", 3.26, 1.25, .11, -.07);
+greek("jury-house assembly areopagus", 3.56, 1.36, .14, .09);
+greek("delphi", 3.42, 1.28, .21, -.04);
+greek("ion-court", 4.46, 1.55, -.18, .14);
+greek("wine-press", 3.24, 1.21, .21, -.15);
+greek("olive-press acharnae-stall", 3.31, 1.26, -.21, -.1);
+greek("thinkery demos-house trachis pherae ajax-household", 3.29, 1.23, -.16, -.1);
+greek("academy-workshop academy-gallery academy-porch", 3.34, 1.24, .11, -.12);
+greek("academy academy-court academy-walk colonus", 3.73, 1.32, -.16, .12);
+greek("argos-palace mycenae-palace troy north-gate", 3.54, 1.26, -.22, .15);
+greek("argos-tomb egypt-tomb ajax-grave", 3.56, 1.27, .07, -.16);
+greek("eleusis eleusis-lower-precinct argos-sanctuary heracles-altar", 3.42, 1.28, .08, -.1);
+greek("underworld aether-bank", 3.77, 1.36, -.1, .16);
+greek("aether aether-asphodel aether-reeds", 3.89, 1.37, .07, -.08);
+greek("greek-camp trojan-camp trojan-camp-lane attic-farm argive-farm acharnae", 3.48, 1.27, -.18, -.07);
+greek("piraeus aulis pagasae thrace ajax-landing troezen troy-beach", 3.94, 1.4, .16, .12);
+greek("civic-avenue city-road-fork athens corinth susa tauris", 3.72, 1.34, .16, .06);
+greek("scylla lemnos sicily thetis ship", 3.65, 1.38, -.12, -.11);
+greek("oeta acropolis fates-terrace divine-heights marathon scythian-crag bird-wilderness", 4.42, 1.58, .13, .11);
+greek("road-athens-piraeus road-athens-eleusis road-cithaeron-eleusis road-royal road-scythia argolid-road", 3.93, 1.36, -.15, .11);
+greek("road-sacred-way road-athens-marathon road-isthmian-grove road-oeta-pass road-troezen-coast road-saronic", 4.23, 1.46, .17, -.1);
+
 const cells = new Map([...realmPlaces].map((id) => {
+  if (views.has(id)) return [id, { id, region: views.get(id), leg: 0, u: 0 }];
   if (id === "ruby-high-courtyard") return [id, { id, region: roofView(6.21, -3.29, .163), leg: 0, u: 0 }];
   if (id === "ruby-high-science-lab") return [id, { id, region: roofView(5.04, -1.94, .018), leg: 0, u: 0 }];
   if (id === "greek-polynices-hollow") return [id, { id, region: hollow, leg: 0, u: 0 }];
@@ -123,6 +194,7 @@ export function crossing(previous, site, move, reduced) {
   return {
     ...(local || { leg: 0, reverse: false, route, source: previous.local }),
     departure: previous.site,
+    departureSlot: previous.actors.reduce((last, actor) => Math.max(last, actor.slot ?? 0), 0),
     surroundings: previous.terrain,
     companion: move.verb === "accompany" ? move.targetId : null,
     from: new Set(previous.actors.map(({ id }) => id)),

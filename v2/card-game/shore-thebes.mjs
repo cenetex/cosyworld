@@ -381,6 +381,21 @@ export function buildThebes(kit, state) {
       cylinder(iron,[-6.93,y+h,-15.11],.037,r,r+.006,undefined,1,8);
     for(const [x,z,h] of [[-8.56,-15,1.05],[-8.08,-14.84,.54],[-5.56,-14.61,.89],[-4.2,-13.12,1.08],[-9.96,-14.64,.76]])
       amphora(x,y,z,h);
+    for(let i=0;i<12;i++) {
+      const u=-13.34+i*.35;
+      const at=(dx,t)=>[u+dx,y+3.67-.83*t-.24*Math.sin(Math.PI*t),-15.58+2.63*t];
+      for(let j=0;j<4;j++)
+        quad(i%3?m.banner:m.lime,[at(0,j/4),at(.35,j/4),at(.35,(j+1)/4),at(0,(j+1)/4)]);
+      box(i%3?m.banner:m.lime,[u+.175,y+2.69,-12.95],[.348,.33,.046]);
+    }
+    for(const x of [-13.29,-9.21])
+      cylinder(m.oak,[x,y,-12.95],2.91,.093,.089,undefined,1,8);
+    box(m.oak,[-11.24,y+2.81,-12.96],[4.38,.14,.16]);
+    quad(m.paving,[[-13,y+.0035,-14.42],[-9.31,y+.0035,-14.42],
+      [-8.77,y+.0035,-11.23],[-12.47,y+.0035,-11.23]],undefined,.58);
+    box(m.oak,[-9.59,y+.97,-13.56],[.73,.113,1.05]);
+    for(const z of [-13.96,-13.17]) box(m.oak,[-9.31,y+.48,z],[.108,.96,.108]);
+    amphora(-9.64,y+1.026,-13.47,.52);
     const table=[-11.19,y+.97,-13.56];
     box(m.oak,table,[2.52,.113,1.05]);
     for(const x of [-12.23,-10.13])

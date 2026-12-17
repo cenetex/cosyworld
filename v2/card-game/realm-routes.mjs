@@ -194,16 +194,16 @@ export function worldTrails() {
 function trailCamera(lens, point, route, u) {
   const travel = smoothStep((point.length - 22) / 26);
   const weight = Math.sin(Math.PI * u) ** 2;
-  const distance = Math.min(6, point.length * .046) * travel;
+  const distance = Math.min(3.4, point.length * .031) * travel;
   const back = route.mark("vale", 0, u - .035);
   const next = route.mark("vale", 0, u + .035);
   const yaw = .73 * Math.atan2(next.x - back.x, Math.abs(next.z - back.z) + .1) * travel;
-  const reach = lens[2] - point.z + 1.12 + distance;
+  const reach = lens[2] - point.z + .19 + distance;
   lens[0] = mix(lens[0], point.x - reach * Math.sin(yaw), weight);
-  lens[1] += (.3 + distance * .6) * weight;
+  lens[1] += (.06 + distance * .47) * weight;
   lens[2] = mix(lens[2], point.z + reach * Math.cos(yaw), weight);
   lens[3] = mix(lens[3], yaw, weight);
-  if (u > 0 && u < 1) lens[4] = 1 - .12 * weight;
+  if (u > 0 && u < 1) lens[4] = 1 - .055 * weight;
 }
 
 export function previewSign(site, target, local) {
@@ -299,9 +299,9 @@ export function joinSites(a, b, wheeled = false) {
       point.z += side * (bow + (door || ladder ? 0 : stride * blend)) * (1 - depth);
       return point;
     },
-    camera({ u }, w, h, floor) {
-      const left = a.region.camera(a, w, h, floor).map((v, i) => v + (shift[i] ?? 0));
-      const right = b.region.camera(b, w, h, floor);
+    camera({ u, departureSlot, lastSlot }, w, h, floor) {
+      const left = a.region.camera({...a, lastSlot: departureSlot}, w, h, floor).map((v, i) => v + (shift[i] ?? 0));
+      const right = b.region.camera({...b, lastSlot}, w, h, floor);
       const point = route.mark("vale", 0, u);
       const blend = smoothStep(u);
       const arc = Math.sin(Math.PI * u);

@@ -30,6 +30,29 @@ it.each([[390,844], [1280,800], [844,390]])("composes the well at %i x %i", (w,h
   }
 });
 
+it.each([[390,844], [1152,720], [844,390]])("keeps both faces in the reaction at %i x %i", (w,h) => {
+  const a = {x:-.9,y:2.49,z:0}, b = {x:.23,y:2.65,z:.31};
+  const floor = shoreFloor(h);
+  for (const turn of [-.23,.19]) {
+    const lens = cardCamera([0,2,3,turn],{kind:"reaction"},a,b,w,h,floor);
+    const subject = projectFoot(a,lens,w,h,floor);
+    const listener = projectFoot(b,lens,w,h,floor);
+    expect(subject.left / w).toBeGreaterThan(.25);
+    expect(listener.left / w).toBeLessThan(.84);
+    expect(listener.top).toBeGreaterThan(24);
+  }
+});
+
+it("settles the dock floor before the face shot ends, even after a second resize", () => {
+  const floor = cameraMove(260);
+  floor(.585,[.585],0);
+  floor(.54,[.54],25);
+  const mid = floor(.54,[.54],155);
+  expect(mid[0]).toBeCloseTo(.5625);
+  expect(floor(.5,[.5],155)).toEqual(mid);
+  for (const now of [415,510,650,900]) expect(floor(.5,[.5],now)).toEqual([.5]);
+});
+
 it("redirects smoothly from the current shot and cuts with reduced motion", () => {
   const move = cameraMove();
   move(null,[0],0);

@@ -149,7 +149,8 @@ export function watershed(seed) {
     const shore = bank(x, z);
     const ravine = (base - 0.38) * smoothStep(shore / 1.6);
     const wellApproach = smoothStep(1 - ((x + .42) / 1.65) ** 2 - ((z - 7.78) / 1.18) ** 2);
-    return Math.min(mix(ground, .46, wellApproach), shore * (0.94 + 0.42 * rough) + ravine);
+    const cottage = smoothStep(Math.min(-27 - x, z - 19, 28 - z));
+    return Math.min(mix(mix(ground, .46, wellApproach), .38, cottage), shore * (0.94 + 0.42 * rough) + ravine);
   }
   const field = heightField(
     { left: -68, right: 66, back: -73, front: 76, step: 0.5 },

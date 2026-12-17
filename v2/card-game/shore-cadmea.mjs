@@ -232,6 +232,21 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
         jar(x+s*2.52,y,z+1.04,1.09);
       }
     }
+    if(gate) {
+      for(let j=0;j<5;j++) {
+        const h=.186*(j+1);
+        box(m.masonry,[x+2.04+j*.26,y+h/2,z+1.62],[.28,h,1.83]);
+        box(m.marble,[x+2.04+j*.26,y+h,z+1.62],[.28,.072,1.9]);
+      }
+      box(m.masonry,[x+3.61,y+1.48,z+1.46],[.78,3.12,2.02]);
+      box(m.frieze,[x+3.61,y+3.06,z+1.46],[.93,.26,2.14]);
+    } else {
+      for(let j=0;j<28;j++) {
+        const a=j*Math.PI/14;
+        const p=(v,r)=>[site.x+Math.cos(a+v)*r,y+.0035,z+3.11+Math.sin(a+v)*r];
+        quad(j%2?m.banner:m.frieze,[p(0,1.39),p(0,1.61),p(.2244,1.61),p(.2244,1.39)]);
+      }
+    }
     door(x,y,z-.2,open);
     box(m.marble,[x,y+3.16,z-.36],[3.64,.55,1.1],undefined,.94);
     box(m.frieze,[x,y+h-.03,z-.37],[9.06,.31,gate?2.32:3.86]);
@@ -413,6 +428,12 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
   for (const s of [-1,1]) {
     column(p+s*1.04,well.y,z,2.65);
     jar(p+s*1.67,well.y,z+.27,.85);
+  }
+  for(let j=0;j<4;j++) {
+    const x=p-2.33+j*.47;
+    box(m.masonry,[x,well.y+.18,z+1.9],[.47,.38,.61]);
+    box(m.marble,[x,well.y+.41,z+1.9],[.48,.09,.65]);
+    if(j<2) jar(x,well.y+.46,z+1.9,.52+.21*j);
   }
   box(m.roof,[p,well.y+2.72,z],[3.14,.22,1.32]);
   beam(iron,[p,well.y+2.64,z],[p,well.y+1.21,z],.037);

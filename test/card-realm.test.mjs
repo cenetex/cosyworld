@@ -6,7 +6,8 @@ import { realmPlaces, realmPaths, passage, joinSites } from "../v2/card-game/rea
 
 import { offeredRoute, realmSite, crossing, realmWindow } from "../v2/card-game/realm-scenes.mjs";
 import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
-import { shoreFloor, sceneRig } from "../v2/card-game/shore-route.mjs";
+import { shoreFloor, sceneRig, groupClose, projectFoot } from "../v2/card-game/shore-route.mjs";
+import { companyHome } from "../v2/card-game/shore-company.mjs";
 
 import { backdrop } from "../v2/card-game/scene.mjs";
 import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
@@ -16,6 +17,24 @@ const input = (id) => ({ id, world, painting: backdrop(id, world) });
 const site = (id) => realmSite(input(id));
 const xyz = (p) => [p.x, p.y, p.z];
 const mark = (s) => xyz(s.region.mark("vale", s.leg, s.u));
+
+it.each([[1152,720], [390,844], [844,390]])("fits a four-person group in a close room at %i x %i", (w,h) => {
+  const floor = shoreFloor(h);
+  const views = new Set();
+  for (const id of ["forest-cottage", "greek-argive-jury", "greek-ion-court", "greek-delphi"]) {
+    const room = site(id);
+    const lens = room.region.camera({lastSlot:3},w,h,floor);
+    views.add(lens[3]);
+    for (const slot of [0,1,2,3]) {
+      const p = companyHome(room,{slot},groupClose(w,h,floor));
+      const head = projectFoot({...p,y:p.y+1.91},lens,w,h,floor);
+      expect(head.left / w).toBeGreaterThan(.08);
+      expect(head.left / w).toBeLessThan(.92);
+      expect(head.top / h).toBeGreaterThan(.08);
+    }
+  }
+  expect(views.size).toBe(4);
+});
 
 it("maps active locations, exits, crossings and berths without reviving retired roads", () => {
   expect(realmPlaces.size).toBe(233);

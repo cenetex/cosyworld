@@ -191,6 +191,7 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, 
     for (let j = 0; j < 19; j++) {
       const x = roll() * 10 - 5,
         a = z + roll() * 0.31 - 0.16;
+      if (cottage && Math.abs(z) < 1.5 && Math.abs(x) < 3) continue;
       stroke(
         [
           [x, 0.654, a],
@@ -506,6 +507,62 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, 
     }
   }
   if (cottage) {
+    for (const d of [-1, 1]) {
+      const x = d * 3.42;
+      block(x, .65, -1.99, .24, 3.36, 2.13, "#314b57", board[2], "#35495a");
+      block(x, .65, -1.02, .32, 3.47, .27, edge, brass, board[1]);
+      block(x, .65, -1.02, .37, .19, .34, board[2], brass);
+      block(x, 3.56, -.41, .34, .35, 2.13, edge, board[2]);
+      for (let i = 0; i < 4; i++) {
+        block(d * 3.24, .66 + i * .246, -2, .16, .23, 1.94, board[i], edge, board[2]);
+      }
+      block(d * 3.21, 1.66, -2, .23, .11, 2.05, edge, brass);
+    }
+    for (let j = 0; j < 12; j++) {
+      block(0, 3.92, -2.83 + j * .36, 7.04, .11, .35, edge, board[j % 4], board[2]);
+      if (j % 4 === 0) block(0, 3.68, -2.85 + j * .36, 7, .25, .2, edge, board[1], ink);
+    }
+    const cloth = "#994035", piping = "#eda15c";
+    {
+      const x = -2.9, z = -1.48, d = -1;
+      const y = 1.08;
+      for (const s of [-1, 1]) {
+        for (const t of [-1, 1])
+          block(x + t * .365, .65, z + s * .4, .098, .46, .097, board[3], edge, ink);
+        block(x, 1.17, z + s * .43, .84, .23, .12, cloth, piping, edge);
+        block(x + d * .31, 1.2, z + s * .43, .16, .68, .14, board[0], brass, ink);
+      }
+      block(x, y - .12, z, .94, .13, .96, edge, brass, board[2]);
+      block(x, y, z, .84, .16, .8, cloth, "#d35433", cloth);
+      block(x + d * .37, 1.18, z, .14, .81, .85, edge, piping, cloth);
+      for (let j = -2; j <= 2; j++)
+        stroke([[x + d * .28, 1.3, z + j * .14], [x + d * .28, 1.91, z + j * .14]], piping, 2);
+    }
+    for (let j = 0; j < 5; j++) {
+      const width = 2.38 - .109 * j, depth = 1.47 - .108 * j;
+      const rug = arc(40, t => [width * Math.cos(t * Math.PI * 2), .662 + j * .004, depth * Math.sin(t * Math.PI * 2)]);
+      const dye = [edge, cloth, brass, "#365262", "#823638"][j];
+      for (let k = 1; k < rug.length; k++) triangle([0, rug[k][1], 0], rug[k-1], rug[k], dye);
+      stroke(rug, j === 4 ? brass : ink, 1.5);
+    }
+    block(1.55, .65, -1.47, 2.26, .081, .68, "#535163", "#84736b", ink);
+    block(3.05, .65, -1.91, .69, 1.12, .64, board[2], brass, ink);
+    block(3.05, 1.77, -1.91, .67, 2.03, .32, edge);
+    for (const side of [-1, 1]) {
+      const x = -1.54 + side * .89;
+      block(x, .65, -1.01, .085, .59, .093, board[2]);
+    }
+    if (!exterior) {
+      const bough = arc(16, t => [-3.45 + 2.93*t, 2.26 + .89*t + .41*Math.sin(3*t), -3.72 + .21*t]);
+      for (let i = 1; i < bough.length; i++) {
+        const tip = p => [p[0], p[1] + .19 - .009 * i, p[2]];
+        quad(bough[i-1], bough[i], tip(bough[i]), tip(bough[i-1]), ink);
+        const [x,y,z] = bough[i];
+        const end = [x + .19, y + .47 * (i%2 ? 1 : -.46), z + .01];
+        stroke([bough[i],end],edge,4);
+        triangle(end,[end[0]+.32,end[1]+.14,z],[end[0]+.24,end[1]-.08,z],i%3 ? "#305244" : "#8f953f",2);
+      }
+    }
     window(-1.64, 1.96, -2.68, 2.15, 1.85);
     block(3.06, 1.75, -1.62, 1.14, 1.85, .18, edge, brass);
     for (const side of [-1, 1]) {

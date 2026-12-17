@@ -127,7 +127,7 @@ export function createShoreView({
   };
   const remeasure = () => { rects = null; };
   let posed;
-  let raised;
+  const raiseFloor = cameraMove(260);
   let opening;
   function revealOpening() {
     clearTimeout(opening);
@@ -394,7 +394,10 @@ export function createShoreView({
         const seated = frame.kind === "face" && state.site.id === "greek-harbor" && actor.rest === "Sleep";
         return { ...p, y: p.y + pose.metres * (seated ? .48 : 1) };
       };
-      const a = head(frame.subject), b = head(frame.partner);
+      const listener = frame.kind === "reaction" && !frame.partner
+        ? state.actors.find(actor => !actor.leaving && actor.id !== frame.subject &&
+          actor.slot === (frame.subject === state.traveler ? 1 : 0)) : null;
+      const a = head(frame.subject), b = head(frame.partner ?? listener?.id);
       const pending = (frame.subject && !a) || (frame.partner && !b);
       if (pending && state.retryFrame !== frame) {
         state.retryFrame = frame;
@@ -502,10 +505,11 @@ export function createShoreView({
     const clear = dock && dockTop !== undefined && document.body.dataset.handAway !== "true" && dock.dataset.covered !== "true"
       ? (dockTop - rect.top) / height - 0.03 : 1;
     const goal = Math.max(0.5, Math.min(shoreFloor(height), clear));
-    raised = raised === undefined || reduced ? goal : raised + (goal - raised) * Math.min(1, elapsed / 260);
-    const level = raised;
+    const [level] = raiseFloor(goal, [goal], now, reduced);
     const path = walk?.route ?? region;
     const shot = { leg: view.leg, u: path.streamed || path.paths[view.leg].follow ? view.u : cameraBeat(view.leg, view.u) };
+    shot.lastSlot = state.actors.reduce((last, actor) => actor.leaving ? last : Math.max(last, actor.slot ?? 0), 0);
+    shot.departureSlot = walk?.departureSlot;
     const base = path.camera(shot, width, height, level);
     if (!walk && framing?.subject && (framing.w !== width || framing.h !== height)) {
       if (state.company) advanceCompany(state, null, base, level, t, rect, cast, now);

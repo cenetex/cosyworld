@@ -363,6 +363,62 @@ function settlement(g, x, y, z, family, district) {
   blackPine(g,...p(1.04,0,-1.28),tall*.72,wind,"#9856e2");
 }
 
+function shelter(g, id, number, family) {
+  if (number === 1) return;
+  const observatory = id === "elysium-observatory";
+  const ledge = id === "elysium-keystone-ledge";
+  const spiral = id === "elysium-gold-spiral";
+  const { strip, drum } = masonry(g);
+  const glow = facades[family]?.[1] ?? "#68c9c1";
+  function trunk(x, z, h, wind) {
+    const end = g.plant?.(x, .65, z, .37, h);
+    drum(x, .65, z, .38, .18, ink, 8);
+    blackPine(g, x, .77, z, h, wind, glow);
+    const left = along(5, t => [x - .16 + .13*t, .77 + 2.4*t, z + .03]);
+    strip(left, left.map(([x,y,z], i) => [x + .33 - .047*i, y, z + .1]), "#0a0b1c");
+    g.stroke(left, "#7462ac", 2.9);
+    end?.();
+  }
+  if (observatory) {
+    for (const d of [-1, 1]) {
+      trunk(d * 2.41, -1.48, 5.93, d * .35);
+      trunk(d * 3.16, -2.34, 4.78, -d * .73);
+      trunk(d * 2.15, -3.41, 5.74, d * .74);
+      const edge = along(25, t => ring(0, 1.07, 0, 3.7, d * (1.92 + .65*t)));
+      strip(edge, edge.map(([x,y,z]) => [x, y-.42, z]), slate);
+      strip(edge, edge.map(([x,y,z]) => [x*.87, y, z*.87]), "#5f5277");
+      g.stroke(edge, frost, 2.13);
+    }
+  } else if (spiral) {
+    trunk(-2.37, -1.33, 5.08, -.54);
+    trunk(-2.98, -2.72, 4.82, .72);
+    trunk(2.76, -2.04, 5.82, -.52);
+    const rail = along(62, t => [3.41*Math.sin(t*5.4-1.09), 1.24 + 3.95*t, -5.71 + 3.39*Math.cos(t*5.4-1.09)]);
+    strip(rail, rail.map(([x,y,z]) => [x, y-.075, z]), bronze);
+    g.stroke(rail, gold, 3.1);
+    for (let i = 0; i < rail.length; i += 6) {
+      const [x,y,z] = rail[i];
+      g.stroke([[x,y,z], [x,y-.51,z]], bronze, 2);
+    }
+    const step = rail.map(([x,y,z]) => [x,y-.52,z]);
+    strip(step, step.map(([x,y,z]) => [.87*x,y,-5.71+.87*(z+5.71)]), slate);
+    g.stroke(step, gold, 1.56);
+  } else if (ledge) {
+    trunk(-2.32, -1.34, 5.91, -.44);
+    trunk(-3.29, -2.13, 5.18, .53);
+    trunk(-2.95, -3.04, 4.66, .64);
+    const lip = along(31, t => ring(0, 1.16, 0, 4.09, 1.95 + 1.12*t));
+    strip(lip, lip.map(([x,y,z]) => [x, y-.51, z]), "#172340");
+    strip(lip, lip.map(([x,y,z]) => [.94*x,y,.94*z]), "#39466b");
+    g.stroke(lip, "#afa5f9", 2.68);
+  } else {
+    const d = family === 8 || family === 21 ? -1 : 1;
+    trunk(d * 2.73, -1.61, family === 13 ? 5.4 : 4.51, d * .67);
+    trunk(d * 3.18, -2.42, 3.72, d * .12);
+    if (family === 13 || family === 19) trunk(-d * 3.06, -1.79, 5.33, -.24*d);
+  }
+}
+
 export function voidWorld(g, { id, seed, painting, scenery }) {
   const { stroke } = g, { drum, glint, strip } = masonry(g);
   const number = voidNumber(id);
@@ -401,8 +457,10 @@ export function voidWorld(g, { id, seed, painting, scenery }) {
   const district = frontier ? Math.floor(frontierLayout.products.indexOf(parent) / 2)
     : [8,13,19,21].includes(number) ? 4 : number < 5 ? 5 : 6;
   const glade = district % 4;
+  shelter(g, id, number, family);
   for (let i = 0; i < 12; i++) {
     if (i >= 4 && i < 8) continue;
+    if (frontier && (i === 0 || i === 11 || i === 2)) continue;
     if (!number && i !== 3 && i !== 8) continue;
     if (number === 1 && i !== 2 && i !== 9) continue;
     const town = (i === 3 || i === 8) && facades[family];

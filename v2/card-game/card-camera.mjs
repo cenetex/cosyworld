@@ -89,6 +89,13 @@ export function cardCamera(base, shot, a, b, w, h, floor) {
   }
   if (shot.kind === "pair")
     return b ? twoShot(base, a, b, w, h, floor, shot.bias ?? 0, Boolean(shot.tight)) : base;
+  if (shot.kind === "reaction" && b) {
+    const frame = twoShot(base, a, b, w, h, floor, .14, true);
+    const listener = projectFoot(b, frame, w, h, floor);
+    if (listener.left < .17 * w || listener.left > .83 * w)
+      return twoShot(base, a, b, w, h, floor, .06, true);
+    return frame;
+  }
   const hands = shot.kind === "hands";
   const pip = shot.subject === "moth";
   const side = shot.side ?? (shot.left ? -1 : 1);
@@ -116,7 +123,7 @@ export function followCamera(base, point, t, reverse) {
     base[3] + angle, 1 - .12 * weight];
 }
 
-export function cameraMove() {
+export function cameraMove(duration = 510) {
   let key, from, current, start;
   return (next, target, now, reduced) => {
     if (!current || reduced || current.length !== target.length) from = null;
@@ -125,7 +132,7 @@ export function cameraMove() {
       start = now;
     }
     key = next;
-    const u = from ? smoothStep((now - start) / 510) : 1;
+    const u = from ? smoothStep((now - start) / duration) : 1;
     if (u === 1) from = null;
     if (!from) return (current = target);
     current = target.map((n, i) => from[i] + (n - from[i]) * u);

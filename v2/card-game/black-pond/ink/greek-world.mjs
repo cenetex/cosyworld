@@ -365,7 +365,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
       }
     }
   }
-  if (/press|farm/.test(name)) {
+  if (/press|farm/.test(name) && name !== "olive-press") {
     const wine = name === "wine-press";
     const oak = "#774037",
       amber = "#c07943";

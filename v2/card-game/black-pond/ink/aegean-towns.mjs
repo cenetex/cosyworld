@@ -243,27 +243,16 @@ function house(art, name) {
   else tree(4.31,.65,-1.96,.94,true);
 }
 
-function delphi(art, name) {
-  const { block, temple, cypress, tree, stroke } = art;
-  const cliff = name==="tauris", grey = "#807689";
-  const heights = cliff ? [1.67] : [.81,1.79,2.72];
-  for (const [i,y] of heights.entries()) {
-    const x = cliff ? 0 : (i-1)*3.08*(name==="delphi" ? 1 : -1);
-    const z = -3.11-i*1.65, w = cliff ? 6.79 : 3.22;
-    block(x,0,z,w,y,2.44,grey,lime);
-    temple(x,y,z, w*.86,cliff ? 3.2 : 1.76,cliff ? 6 : 4);
-    for (const s of sides) {
-      block(x+s*w*.46,y+(cliff ? 3.79 : 2.08),z,.14,.26,.18,cliff ? plum : gold);
-      if (!cliff) cypress(x+s*1.39,.65,z-.53,y+1.04);
-    }
-    for (let j=0;j<14;j++) {
-      const u=x+w*(j/14-.5);
-      stroke([[u,.65,z+1.23],[u+.32,y,z+1.23]],"#b7acab",2.1);
-    }
+function tauris({block,temple,stroke}) {
+  block(0,0,-3.11,6.79,1.67,2.44,"#807689",lime);
+  temple(0,1.67,-3.11,5.84,3.2,6);
+  for (const s of sides) block(s*3.12,5.46,-3.11,.14,.26,.18,plum);
+  for (let j=0;j<14;j++) {
+    const u=6.79*(j/14-.5);
+    stroke([[u,.65,-1.88],[u+.32,1.67,-1.88]],"#b7acab",2.1);
   }
-  if (!cliff) tree(-3.49,.65,-1.89,.85);
-  block(0,.65,-1.96,2.34,.69,.71,cliff ? plum : "#557147");
-  block(0,1.34,-1.96,2.66,.15,.85,cliff ? lime : gold);
+  block(0,.65,-1.96,2.34,.69,.71,plum);
+  block(0,1.34,-1.96,2.66,.15,.85,lime);
 }
 
 function terraces(art) {
@@ -330,11 +319,11 @@ function farmhouse(art, name, closed, vessel) {
 const towns = {
   "argive-farm": farmhouse,
   marathon,
-  "argos-palace": argos, "argos-sanctuary": argos, "argive-jury": argos,
+  "argos-palace": argos, "argos-sanctuary": argos,
   "mycenae-palace": (art, name, closed) => mycenae(art, closed),
   eleusis: art => eleusis(art,false,false),
   "eleusis-lower-precinct": (art, name, closed) => eleusis(art,true,closed),
-  susa, troezen: terraces, delphi, "ion-court": delphi, tauris: delphi,
+  susa, troezen: terraces, delphi: sanctuary, "ion-court": ionCourt, tauris, "road-sacred-way": sacredWay,
   corinth: house, trachis: house, pherae: house,
   athens, acropolis: athens, "demos-house": athens, thinkery: athens,
   "greek-camp": camp, "trojan-camp": camp, "trojan-camp-lane": camp, "ajax-household": camp, troy: camp,
@@ -387,6 +376,7 @@ export function workYard(art, name) {
     }
     return;
   }
+  if (name==="wine-press" || name==="olive-press") presses(art,name==="wine-press");
   const green = "#536739", berry = "#833858";
   for (const s of sides) {
     const x = 2.67*s;
@@ -448,7 +438,7 @@ export function dock(art, name) {
 }
 
 const setbacks = {
-  "argos-palace": [.76,0,1.17], "argive-jury": [.64,0,1.37], "argos-sanctuary": [.69,-.52,1.07],
+  "argos-palace": [.76,0,1.17], "argos-sanctuary": [.69,-.52,1.07],
   "mycenae-palace": [.87,0,.72], trachis: [.61,0,1.48], pherae: [.68,-.24,1.46],
   athens: [.72,.22,.59], "demos-house": [.76,0,.71], thinkery: [.86,.12,.73],
   corinth: [.56,.51,12.45], tauris: [.38,3.42,1.88], troezen: [.69,0,.86],
@@ -536,6 +526,7 @@ function orchard(art, wine, rows) {
 
 export function aegeanView(art, name, night) {
   const { block, stroke, quad, roll, cypress }=art;
+  edges(art,name);
   const ridge = ["#574553","#96685c","#c99166","#f4c780"];
   const islands = ["#495375","#576d86","#718c92","#afb9a4"];
   if (name==="susa") {
@@ -588,15 +579,190 @@ export function aegeanView(art, name, night) {
       scarp(art,x,-11.41,3.39,5.26+3.74*roll(),["#433e55","#756277","#9e8582","#dbb58c"]);
       cypress(x,.65,-5.54,3.26+1.97*roll());
     }
-    if (name==="delphi" || name==="ion-court") {
-      const s=name==="delphi"?1:-1;
-      for(let j=0;j<9;j++) {
-        const x=s*(1.33+.44*j), h=.91+.19*j;
-        block(x,0,-4.21-.25*j,.48,h,1.87,"#926c62",lime);
-        block(x,h-.16,-3.26-.25*j,.49,.137,.18,gold);
-      }
-    }
   }
   if (/^(wine-press|olive-press|attic-farm|acharnae|acharnae-stall|colonus)$/.test(name))
     orchard(art,/wine|acharnae/.test(name),name==="attic-farm" ? 1 : 3);
+}
+
+function shade({quad},x,z,w,d,paint) {
+  const p=(a,b)=>[x+w*a,.654,z+d*b];
+  quad(p(0,0),p(.86,0),p(1,.77),p(.08,1),paint);
+}
+function stairs({block},x,z,w,n,h=.16) {
+  for(let i=0;i<n;i++) {
+    const y=.65+i*h;
+    block(x,y,z-.34*i,w,.163,.36,"#8a5f58",lime,"#614456");
+    block(x,y+.111,z-.34*i+.17,w+.022,.05,.064,gold);
+  }
+}
+function stoa({column,block,quad},x,z,n,paint) {
+  for(let i=0;i<n;i++) {
+    const b=z-i*1.49;
+    column(x,.65,b,2.83,.21);
+    block(x,3.48,b,.51,.29,1.52,paint,gold,cedar);
+    const edge=(u,v)=>[x+u,3.77+Math.abs(u)*.19,b+v];
+    quad(edge(-1.17,.79),edge(-1.17,-.79),edge(1.17,-.79),edge(1.17,.79),ink);
+    block(x,3.74,b,2.46,.1,.19,cedar,gold);
+  }
+}
+
+function sacredWay(art) {
+  const {block,cypress,frieze,stone}=art;
+  const stonework=["#453746","#685062","#886070","#bb8371"];
+  for(let j=0;j<4;j++) {
+    stone(-3.91+j*.63,.29,-4.84-j*.36,1.61,3.43+j*.29,2.14,stonework,0,true);
+    block(-3.08,.65+j*.52,-2.92,3.02-j*.31,.5,.79,stonework[j],lime);
+    block(1.79+.77*j,.65,-2.78,.78,.72-j*.09,.47,"#9b6854",lime);
+  }
+  block(-2.99,2.73,-3.24,2.64,2.04,1.31,cedar);
+  frieze(-2.99,4.77,-2.72,2.79);
+  cypress(.59,.65,-5.68,5.79);
+  stairs(art,-.32,-2.57,1.74,5);
+}
+function sanctuary(art) {
+  const {block,frieze,column}=art;
+  block(0,.64,-5.07,9.43,6.04,.71,"#713e42");
+  block(-.34,1.13,-4.58,2.47,4.66,.53,"#180f23");
+  for(const s of sides) {
+    const x=-.34+s*1.29;
+    block(x,1.29,-4.27,.21,4.56,.66,cedar,lime,ink);
+    for(let i=0;i<10;i++) block(x,1.45+i*.43,-3.93,.08,.08,.061,gold);
+    column(x+s*.39,1.29,-3.53,4.07,.326);
+    column(x+s*2.36,1.29,-3.53,4.07,.326);
+  }
+  block(-.34,5.19,-4.27,3.12,.39,.71,ink,gold);
+  frieze(-.34,5.36,-3.53,9.4,1.67);
+  block(-.34,.63,-4.39,9.42,.66,2.69,plum,lime);
+  stairs(art,-.34,-1.91,7.23,4);
+  stoa(art,2.53,-1.48,2,"#245661");
+  shade(art,.96,-1.46,3.71,3.11,"#936857");
+  seat(art,1.99,-1.61,cedar,1.06);
+}
+function ionCourt(art) {
+  const {block,turn,stroke,triangle,roll,quad}=art;
+  for(let i=0;i<4;i++) {
+    const x=-3.76+i*2.26;
+    scarp(art,x,-6.39,2.92,6.41+roll()*3.1,["#49344b","#624858","#8b605d","#bd8358"]);
+  }
+  block(-3.42,.64,-2.43,1.47,4.83,2.33,plum,clay,ink);
+  stoa(art,-2.43,-1.52,3,cedar);
+  for(const s of sides) stairs(art,.34+2.17*s,-2.78,1.88,6);
+  block(.34,.65,-3.51,2.44,.78,2.13,cedar,lime);
+  stairs(art,.34,-1.58,2.41,3);
+  block(.34,1.13,-2.39,2.44,.3,.48,plum,gold);
+  const x=.47, z=-2.84;
+  for(let i=0;i<3;i++) {
+    const a=i*Math.PI*2/3;
+    const leg=(w,y)=>[x+Math.sin(a)*w,y,z+Math.cos(a)*w];
+    stroke([leg(.52,1.45),leg(.26,2.18),leg(.41,2.52)],ink,12);
+    stroke([leg(.54,1.45),leg(.28,2.18),leg(.43,2.52)],gold,5);
+    turn(...leg(.52,1.43),[[0,.11],[.12,.072],[.15,0]],[ochre,cedar],7);
+  }
+  turn(x,2.39,z,[[0,.24],[.27,.64],[.31,.65,gold],[.38,.69],[.42,.62,gold],[.19,0,ink]],[ochre,clay,cedar],18);
+  for(const s of sides) stroke([[x+s*.46,2.6,z],[x+s*.84,2.94,z],[x+s*.76,3.07,z],[x+s*.54,2.79,z]],gold,4);
+  shade(art,-2.63,-2.63,2.26,3.14,"#925f52");
+  for(let j=0;j<19;j++) {
+    const a=j*.185, p=(r,b)=>[.39+r*Math.cos(a+b),.657,-1.79+r*.61*Math.sin(a+b)];
+    quad(p(1,0),p(1,.21),p(1.09,.21),p(1.09,0),"#967263");
+  }
+  for(let i=0;i<74;i++) {
+    const a=1.67+.84*roll(), b=-1.44+.69*roll();
+    triangle([a,.66,b],[a+.05,.68,b+.093],[a+.16,.66,b+.14],i%2?"#476b38":"#9e9136");
+  }
+}
+
+function presses(art,wine) {
+  const {block,turn,quad,stroke,triangle,roll}=art;
+  if (wine) {
+    for(const s of sides) {
+      block(s*2.73,.65,-2.28,.29,2.88,.39,cedar,gold,ink);
+      block(s*2.73,2.84,-2.28,.36,.18,.46,ink,gold);
+      block(s*2.73,3.28,-3.4,.26,.23,2.64,cedar);
+      quad([0,3.61,-4.52],[s*3.8,3.61,-4.52],[s*3.8,3.34,-2.01],[0,3.34,-2.01],plum);
+    }
+    block(0,3.01,-2.27,6.58,.38,.48,cedar,gold,ink);
+    for(let j=0;j<27;j++) {
+      block((j-13)*.237,2.71,-2.08,.223,.29+.077*Math.sin(.47*j),.1,j%4?fig:ochre);
+    }
+    block(-.16,.65,-2.37,3.79,.43,.69,plum,fig);
+    for(const s of sides) block(-.16,1.05,-2.37+s*.31,3.92,.17,.14,cedar,gold);
+    for(let j=0;j<23;j++) {
+      const x=roll()*2.43-1.92,y=1.19+.18*roll();
+      triangle([x-.11,1.13,-2.28],[x+.16,1.12,-2.28],[x,y,-2.32],j%2?"#b35769":plum);
+    }
+    shade(art,-3.91,-2.04,6.8,2.35,"#7c493f");
+    return;
+  }
+  const x=.42, z=-2.43;
+  for(let i=0;i<52;i++) {
+    const p=(t,r)=>[x+r*Math.cos((i+t)*Math.PI/26),.656,z+r*Math.sin((i+t)*Math.PI/26)];
+    const rim=2.19+.16*roll();
+    quad(p(0,1.84),p(1,1.84),p(1,rim),p(0,rim),i%4?"#8f603c":"#ac7142");
+    stroke([p(0,1.91),p(1,1.91)],gold,1.34);
+  }
+  turn(x,.65,z,[[0,1.02],[.24,1.14],[.51,1.11],[.55,.93,lime],[.46,.91],[.46,0,"#525126"]],["#684451","#7f5660","#91615b"],28);
+  const stone=(a,d,r)=>[x+.63+r*Math.sin(a),1.76+r*Math.cos(a),z+d];
+  for(let i=0;i<24;i++) {
+    const a=i*Math.PI/12,b=a+Math.PI/12;
+    quad(stone(a,.23,.65),stone(b,.23,.65),stone(b,-.23,.65),stone(a,-.23,.65),i%2?"#86716a":"#765850");
+    for(const s of sides) quad(stone(a,s*.23,.65),stone(b,s*.23,.65),stone(b,s*.23,.09),stone(a,s*.23,.09),"#ab8470");
+  }
+  block(x,1.11,z,.16,1.39,.17,cedar);
+  block(x+.63,1.68,z,.17,.17,1.01,ink);
+  block(x+.47,1.67,z+.32,3.18,.17,.17,cedar,gold);
+  for(let j=0;j<4;j++)
+    turn(-2.67,.65+j*.26,-1.22,[[0,.28],[.27,.41],[.31,.45,gold],[.33,.39],[.16,0,"#58622f"]],[cedar,ochre],14);
+}
+
+function edges(art,name) {
+  const {block,stroke,turn,quad}=art;
+  if(name==="athens" || name==="thinkery") {
+    const school=name==="thinkery", x=school?2.18:-2.48;
+    stoa(art,x,school?-.49:-2.11,3,lapis);
+    shade(art,x-1.24,-1.96,2.77,4.58,"#a37156");
+    if(school) {
+      block(.13,3.37,-1.42,4.42,.24,.24,cedar,gold);
+      block(-1.96,.65,-2.59,.19,2.86,.21,cedar);
+      block(-1.96,3.37,-1.92,.21,.23,1.26,cedar);
+      for(const s of sides) stroke([[.57,3.46,-1.43],[.57+s*.41,2.31,-1.43]],ink,3.6);
+      turn(.57,1.97,-1.43,[[0,.23],[.07,.33],[.32,.48],[.36,.52,gold],[.4,.45],[.13,0,ink]],[ochre,cedar],18);
+      for(let j=0;j<4;j++) turn(.57,2.02+j*.073,-1.43,[[0,.34+j*.047],[.026,.35+j*.047]],[gold],18);
+      shade(art,.19,-1.78,.88,.69,"#805957");
+    }
+  }
+  if(name==="piraeus") {
+    for(const x of [1.01,3.38]) {
+      block(x,.65,-1.51,.19,2.34,.24,cedar,gold,ink);
+      for(let j=0;j<4;j++) block(x,1.29+.074*j,-1.51,.23,.042,.27,ochre);
+    }
+    block(2.42,2.92,-1.51,3.52,.22,.34,ink,ochre);
+    for(let i=0;i<12;i++) {
+      const x=.79+i*.31;
+      quad([x,3.09,-1.14],[x+.31,3.09,-1.14],[x+.31,3.68,-3.37],[x,3.68,-3.37],i%3?lapis:ochre);
+    }
+    shade(art,.83,-1.52,3.54,2.14,"#89604f");
+    for(let j=0;j<7;j++) block(-2.24,.65,-1.39-j*.19,2.04,.041,.17,cedar,"#ab7954");
+    for(let i=0;i<4;i++) {
+      const x=i*.56+1.46,h=i%2?.51:.77;
+      block(x,.65,-1.67,.52,h,.61,cedar,ochre,ink);
+      block(x,.65,-1.67,.071,h+.013,.62,gold);
+    }
+  }
+  if(name==="mycenae-palace") {
+    for(const s of sides) for(let i=0;i<5;i++) {
+      const x=s*(2.12+i*.094), z=s<0?-2.22:-1.16;
+      block(x,.65+i*.78,z,1.42,.753,1.69,"#82412f","#d88c56","#5c3334");
+      if(s>0) block(x+.47,.65+i*.78,z+1.48,1.46,.755,1.21,"#77392e",clay,"#62313b");
+    }
+    block(.05,4.37,-1.74,5.44,.62,1.62,cedar,gold,ink);
+    shade(art,-1.76,-1.98,4.07,2.69,"#724841");
+  }
+  if(name==="argive-farm" || name==="attic-farm" || name==="acharnae-stall") {
+    for(let j=0;j<3;j++) for(let i=0;i<4;i++)
+      block(.88+i*.52+j*.12,.65+j*.29,-2.67,.507,.279,.49,"#aa6b43","#dda65a",cedar);
+    shade(art,-3.51,-2.74,3.17,4.26,"#926044");
+    block(-2.29,3.24,-2.85,2.24,.14,.19,cedar);
+    block(-2.29,3.38,-2.88,2.41,.16,.78,clay,ochre,ink);
+    block(-1.34,.65,-2.52,.19,2.59,.19,cedar,gold);
+  }
 }
