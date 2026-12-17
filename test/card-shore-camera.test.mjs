@@ -19,3 +19,16 @@ it.each([[390, 844], [1440, 900], [844, 390]])("frames faces at %i × %i", (w, h
   expect(far.left).toBeGreaterThan(w / 2);
   expect(far.left).toBeLessThan(w);
 });
+
+it.each([[390, 844], [1440, 900], [844, 390]])("keeps both combatants in shot at %i × %i", (w, h) => {
+  const floor = shoreFloor(h);
+  for (const span of [1.06, 2.25, 2.54, 2.6, -2.6]) {
+    const a = { x: -span/2, y: 1.63, z: 0 }, b = { ...a, x: span/2 };
+    const shot = exchangeCamera([0, 1.22, 3.7, 0], a, b, w, h, floor, true, 1);
+    for (const p of [a, b]) {
+      const face = projectFoot(p, shot, w, h, floor);
+      expect(Math.min(face.left, w - face.left)).toBeGreaterThan(.21 * face.pixels);
+      expect(face.top).toBeGreaterThan(.2 * face.pixels);
+    }
+  }
+});

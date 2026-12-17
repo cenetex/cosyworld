@@ -287,9 +287,10 @@ export function exchangeCamera(base, a, b, w, h, floor, shoulder, amount) {
   const single = !shoulder && w < h && span > .6;
   const mid = single ? b : { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, y: (a.y + b.y) / 2 };
   const arc = Math.atan2(mid.x - base[0], base[2] - mid.z);
-  const angle = shoulder ? Math.sign(b.x - a.x) * (w < h ? .82 : .70) : 0;
+  const wide = shoulder ? smooth((span - .87) / 1.15) : 0;
+  const angle = shoulder ? Math.sign(b.x - a.x) * mix(w < h ? .82 : .70, w < h ? .46 : .26, wide) : 0;
   const radius = Math.hypot(base[0] - mid.x, base[2] - mid.z);
-  const range = shoulder ? 1.37 : single ? 1.85 : Math.max(1.85, span * 1.28);
+  const range = shoulder ? mix(1.37, 2.48, wide) : single ? 1.85 : Math.max(1.85, span * 1.28);
   const yaw = mix(arc, angle, amount);
   const distance = mix(radius, range, amount);
   const camera = [
@@ -297,9 +298,12 @@ export function exchangeCamera(base, a, b, w, h, floor, shoulder, amount) {
     mid.z + distance * Math.cos(yaw), mix(base[3], angle, amount),
   ];
   const lens = projectFoot(mid, camera, w, h, floor);
-  const pixels = Math.min(h * (shoulder ? .64 : .7),
-    w / (single ? 1.03 : shoulder ? 1.38 : span + .92));
-  const line = h * (shoulder ? h < 460 ? .49 : .395 : h < 560 ? .34 : .3);
+  const extent = span * .5;
+  const nearest = 1 - extent * Math.abs(Math.sin(angle)) / range;
+  camera[3] -= wide * amount * Math.sin(angle) * Math.cos(angle) * (extent / range) ** 2;
+  const width = shoulder ? (span * Math.cos(angle) + .53) / nearest : single ? 1.03 : span + .92;
+  const pixels = Math.min(h * (shoulder ? mix(.56, .5, wide) : .7), w / width);
+  const line = h * (shoulder ? mix(h < 460 ? .49 : .36, w < h ? .365 : .29, wide) : h < 560 ? .34 : .3);
   const horizon = lens.top + (mid.y - base[1]) * lens.pixels;
   camera[1] = mix(base[1], mid.y + (line - horizon) / pixels, amount);
   camera[4] = mix(1, pixels * range / (lens.projection[0] * w), amount);

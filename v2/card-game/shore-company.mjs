@@ -94,7 +94,12 @@ export function companyCast(
   return cast;
 }
 
-export function meeting(actors, first, second, kind, start, speed = 1) {
+export function combatRange(beat) {
+  const reach = beat.weapon === "bow" ? 2.6 : beat.weapon === "spear" ? 2.25 : 1.06;
+  return reach + (beat.outcome === "guarded" ? .29 : 0);
+}
+
+export function meeting(actors, first, second, kind, start, speed = 1, beat = null) {
   const pair = [first, second].map((id) =>
     actors.find((a) => a.id === id && !a.leaving),
   );
@@ -119,6 +124,7 @@ export function meeting(actors, first, second, kind, start, speed = 1) {
     start,
     duration,
     kind,
+    ...(beat ? { gap: combatRange(beat), weapon: beat.weapon, guarded: beat.outcome === "guarded" } : {}),
     back: end + { talk: Infinity, give: 2250, trade: 3090, fight: Infinity }[kind],
   };
 }
@@ -206,12 +212,12 @@ function gather(actors, homes, cue, now, close, perf = null) {
   const middle = at(a, b, 0.5);
   const gift = cue.kind === "give";
   const trading = cue.kind === "trade";
-  const gap = trading ? .76 : gift ? .94 : Math.min(Math.abs(a.x - b.x) * .79, combat ? .87 : 1.02);
+  const gap = trading ? .76 : gift ? .94 : combat ? cue.gap ?? 1.06 : Math.min(Math.abs(a.x - b.x) * .79, 1.02);
   const poses = new Map();
   for (const { id } of actors) {
     const home = homes.get(id);
     if (!home) continue;
-    const side = home.x < middle.x ? -1 : 1;
+    const side = home.x < middle.x || (home.x === middle.x && id === cue.first) ? -1 : 1;
     const partner = id === cue.first || id === cue.second;
     const target = { ...home };
     if (partner) {
@@ -229,7 +235,7 @@ function gather(actors, homes, cue, now, close, perf = null) {
       back,
     );
     if (partner) {
-      pose.restTurn = -side * (combat ? 1.43 : 1.32) - 0.38;
+      pose.restTurn = combat ? -side * Math.PI / 2 : -side * 1.32 - .38;
       if (trading) {
         pose.restTurn = -side * 1.45 - .30;
         trade(pose, cue, now - cue.start - cue.duration, id === cue.first, middle, side);
@@ -241,10 +247,10 @@ function gather(actors, homes, cue, now, close, perf = null) {
         const elapsed = (now - hit.start) / hit.scale;
         const { lunge, recoil, hitStop, back: recover } = hit.timing;
         const settle = 1 - smooth((elapsed - recoil - hitStop) / recover);
-        const reach =
-          id === hit.actor
-            ? -0.24 * smooth(elapsed / lunge)
-            : 0.09 * smooth((elapsed - recoil) / hitStop);
+        const step = cue.weapon === "bow" ? 0 : cue.weapon === "spear" ? .21 : .24;
+        const reach = id === hit.actor
+          ? -step * smooth(elapsed / lunge)
+          : (cue.guarded ? .035 : .105) * smooth((elapsed - recoil) / hitStop);
         pose.point.x += side * reach * settle;
       }
       if (!combat && !back && u === 1) {

@@ -43,7 +43,7 @@ import { tableHolder } from "./mystery-view.mjs";
 import { createBurial } from "./rites-view.mjs";
 import { stationDoors } from "./shore-scenes.mjs";
 import { actorFates } from "./shore-accessories.mjs";
-import { actorProps } from "./shore-props.mjs";
+import { actorProps, stageProps } from "./shore-props.mjs";
 import { createShoreView } from "./shore-view.mjs";
 import { renderWeather } from "./weather-view.mjs";
 
@@ -646,9 +646,9 @@ export function createStageView({
         const figure = cast.children[index];
         const lamp = figure.querySelector('.portrait-held-item[data-item="lamp"]');
         const held = heldItem(view, id);
-        const props = pose === "sleep" ? [] : actorProps(view, id, held).filter(({ item }) => !cardIsCovered(item));
+        const gear = pose === "sleep" ? { props: [] } : stageProps(view, id, held, cardIsCovered);
         return { id, pose, facing, figure, rest: actor.rest, illustrated: storyPortrait(actor),
-          role: actor.role, fates: actorFates(view, id), held, props,
+          role: actor.role, fates: actorFates(view, id), held, ...gear,
           lamp: !!lamp && lamp.dataset.covered !== "true",
           lit: lamp?.dataset.lit === "true" };
       }),

@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { advanceCompany, companyCast, meeting, holdsConversation, releaseMeeting } from "../v2/card-game/shore-company.mjs";
+import { BEAT_MS } from "../v2/card-game/combat-beats.mjs";
 import { liveCue } from "../v2/card-game/greek-stage.mjs";
 import { expressionOf } from "../v2/card-game/shore-actors.mjs";
 import { scenes } from "../v2/card-game/shore-scenes.mjs";
@@ -84,4 +85,22 @@ it("only animates speech while a line is typing", () => {
   expect(liveCue({ ...base, phase: "hold" }, guard, false, false).expression).toBe("focus");
   expect(liveCue({ ...base, phase: "approach" }, "greek-antigone", true, false).expression).toBe("anticipate");
   expect(expressionOf(actor(guard), null).expression).toBe("speak");
+});
+
+it.each([
+  ["spear", "hit", 2.25, 2.04], ["bow", "hit", 2.6, 2.6],
+  ["spear", "guarded", 2.54, 2.33], [undefined, "hit", 1.06, .82],
+])("sets the reach for %s against a %s", (weapon, outcome, ready, contact) => {
+  const { state, frame } = castAt("greek-gate", ["vale", guard]);
+  frame(0);
+  const cue = state.meeting = meeting(state.actors, "vale", guard, "fight", 0, 1, {weapon, outcome});
+  const gap = ms => {
+    const [a, b] = frame(cue.duration + ms);
+    expect(a.point.z).toBeCloseTo(b.point.z);
+    return Math.abs(a.point.x - b.point.x);
+  };
+  expect(gap(0)).toBeCloseTo(ready);
+  cue.strike = { actor: "vale", timing: BEAT_MS, start: cue.duration, scale: 1 };
+  expect(gap(BEAT_MS.recoil)).toBeCloseTo(contact);
+  expect(gap(1000)).toBeCloseTo(ready);
 });
