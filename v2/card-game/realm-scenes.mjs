@@ -27,6 +27,19 @@ const rooms = {
     };
   },
 };
+function roofView(y, z, margin) {
+  return {
+    ...rooms,
+    camera(shot, w, h, floor) {
+      const lens = rooms.camera(shot, w, h, floor);
+      const cap = projectFoot({ x: 0, y, z }, lens, w, h, floor);
+      const retreat = Math.max(0, margin * h - cap.top) / (.71 * cap.pixels);
+      lens[1] += retreat * 1.51 / lens[2];
+      lens[2] += retreat;
+      return lens;
+    },
+  };
+}
 const hollow = {
   ...rooms,
   seat(slot) {
@@ -62,6 +75,8 @@ const chamber = {
   },
 };
 const cells = new Map([...realmPlaces].map((id) => {
+  if (id === "ruby-high-courtyard") return [id, { id, region: roofView(5.86, -3.6, .105), leg: 0, u: 0 }];
+  if (id === "ruby-high-science-lab") return [id, { id, region: roofView(5.04, -1.94, .018), leg: 0, u: 0 }];
   if (id === "greek-polynices-hollow") return [id, { id, region: hollow, leg: 0, u: 0 }];
   const number = voidNumber(id);
   const region = frontierLayout.numbers.has(number) && ![13, 19, 21].includes(number) ? chamber : rooms;
