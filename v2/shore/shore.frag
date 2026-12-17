@@ -96,6 +96,33 @@ float contactShade(vec2 uv,float z){
   }
   return 1.-exp(-.46*shade);
 }
+float backdropWeight(vec2 uv,float z,vec4 head){
+  if(head.w<=0. || head.z<=0.)return 0.;
+  float behind=smoothstep(.05,1.24,z-head.z);
+  float scale=clamp(head.w,.26,1.35);
+  vec2 offset=(uv-head.xy)*vec2(params.x/params.y,1.);
+  offset.y+=.27*scale;
+  offset.x-=.19*offset.y;
+  vec2 span=vec2(.31,.18)+scale*vec2(.38,.58);
+  vec2 p=offset/span;
+  float field=1.-smoothstep(.04,1.84,dot(p,p));
+  return behind*(.22+.78*field);
+}
+vec3 brushWash(vec3 c,vec3 at,float strength){
+  vec2 p=vec2(at.x+.63*at.z,at.y+.39*at.z-.18*at.x);
+  float ground=noise(p*vec2(1.7,3.9));
+  float streak=noise(p*vec2(4.3,26.)+ground*2.7);
+  float grain=.6*ground+.4*streak-.5;
+  float value=dot(c,vec3(.30,.58,.12));
+  float shadow=1.-smoothstep(.08,.53,value);
+  float bright=smoothstep(.47,1.,value);
+  vec3 tint=world[46].rgb;
+  vec3 reflected=mix(tint,air.rgb,.32);
+  vec3 wash=c*(1.-.24*bright)+reflected*shadow*.24;
+  wash=mix(wash,tint,.24+.09*grain);
+  wash+=grain*vec3(.094,.081,.068);
+  return mix(c,wash,strength);
+}
 void main(){
   vec2 uv=gl_FragCoord.xy/params.xy;
   float tide=0.;
@@ -192,5 +219,13 @@ void main(){
   float light=smoothstep(.55,.95,dot(c,vec3(.299,.587,.114)));
   c=mix(c,c*vec3(1.025,1.,.955),.5*light)+tooth*.036;
   float blur=.18*smoothstep(10.,42.,z)+.53*(1.-smoothstep(1.1,3.,z));
+  if(world[46].w>0. && !actor && z<650. && mirrorDepth>=0. && (water.w<0. || z<plane)){
+    float field=max(backdropWeight(uv,z,world[44]),backdropWeight(uv,z,world[45]));
+    float wash=field*world[46].w*(1.-smoothstep(46.,110.,z));
+    if(wash>.001){
+      c=brushWash(c,camera.xyz+anchor+view*z,wash);
+      blur=mix(blur,.62,wash);
+    }
+  }
   frag=vec4(c,params.w>1.5 && !actor ? mix(blur,1.,skyCover) : 1.);
 }
