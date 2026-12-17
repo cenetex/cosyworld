@@ -10,7 +10,7 @@ import { copyQuote, quotedPayment, willingToGive } from "./social.mjs";
 import { hostile } from "./factions.mjs";
 import { resentment } from "../motives.mjs";
 import { keepReason } from "../life.mjs";
-import { awayAvatar, controlledByHuman, humanAvatar, humanPresent } from "../human-cast.mjs";
+import { awayAvatar, carriesCurse, controlledByHuman, humanAvatar, humanPresent } from "../human-cast.mjs";
 import { witnessedQuestIdeas } from "../quest-ideas.mjs";
 import {
   commitDisclosure,
@@ -68,7 +68,7 @@ export function wantedPlace(s, actor, want, subject = want.target) {
   const here = s.actors[actor].place;
   const person = s.actors[subject];
   const actual = person ? person.place : itemPlace(s, subject);
-  if (here === actual || humanAvatar(actor) || (want.step?.verb === "bring" && person) ||
+  if (here === actual || humanAvatar(actor) || (person && (want.step?.verb === "bring" || carriesCurse(s, actor))) ||
       want.step?.verb === "attack" || OFFICES().includes(want.target) || people[actor]?.watchItem) return actual;
   const lead = sighting(s, actor, subject);
   const home = people[subject]?.home ?? things[subject]?.home ?? things[subject]?.holder ??
