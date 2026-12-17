@@ -698,7 +698,7 @@ async function meetings() {
     if (kind === "talk") {
       await gate.waitForSelector('#stage[data-card-shot="face"] [data-card-subject][data-avatar="greek-guard"]');
       await gate.waitForTimeout(650);
-      const portrait = await framing.marks(gate);
+      const portrait = await framing.settledMarks(gate, 6);
       assert(portrait.find(([id]) => id === guard)[4] > 1.3 * gate.viewportSize().height);
       await gate.waitForTimeout(250);
       assert.deepEqual(await framing.marks(gate), portrait, "Idle animation holds the shot");
