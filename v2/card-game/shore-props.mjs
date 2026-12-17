@@ -1,9 +1,8 @@
-import { activeWeapon } from "./held-item.mjs";
 import { objectModel } from "./black-pond/ink/pond-world.mjs";
 import { strokePart } from "./black-pond/ink/surface-ink.mjs";
 import { kiteArt } from "./kite-art.mjs";
 import { cross, geometry, sub, unit } from "./rites-mesh.mjs";
-import { shieldOfGuard, variantOf, wearsShield } from "./rules.mjs";
+import { activeWeapon, shieldOfGuard, variantOf, wearsShield } from "./rules.mjs";
 import { rgb } from "./shore-terrain.mjs";
 
 export function propMount(item) {
