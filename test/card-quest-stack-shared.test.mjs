@@ -23,7 +23,7 @@ describe("companions in a shared world", () => {
     w = wait(w, "mara");
     expect(sources(w, "ash")).toEqual([]);
     expect(legalActions(w, "mara").some((a) => a.kind === "accept" && !a.box)).toBe(false);
-    expect(legalActions(w, "ash").some((a) => a.kind === "accept" && !a.box)).toBe(false);
+    expect(legalActions(w, "ash").filter((a) => a.kind === "accept" && !a.box)).toMatchObject([{ holder: "moth", label: "Help Pip" }]);
     expect(recalled(w, "ash").at(-1)).toMatch("quest:moth:");
     expect(w.actors.ash.companion).toBeUndefined();
     expect(w.actors.mara.companion).toBeUndefined();

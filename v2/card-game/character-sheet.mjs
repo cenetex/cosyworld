@@ -9,6 +9,7 @@ import { TAROT_BACK, TAROT_LOCKED_BACK, isLockedBox } from "./locked-box.mjs";
 import { levelCards, minorTitle, suitHeading, playerQuestCards, questCaption, questDetail, questHeading, revealedMinor, tarotBack } from "./quest-card.mjs";
 import { MAX_RESOLVE } from "./combat-beats.mjs";
 import { imageUrl } from "./images.mjs";
+import { coveredText } from "./speech-knowledge.mjs";
 import { availableCards } from "./cards.mjs";
 import { notBehindOwners, tableQuests } from "./quest-hand.mjs";
 import { questCardView, questSceneView, questScreen } from "./quest-screen.mjs";
@@ -46,11 +47,12 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
   const resolve = standoffFor(world, actor)?.resolve[actor];
   const shade = playerShadeArt(world, actor), grave = playerGraveArt(world, actor);
   const label = (id, hidden) => id && known(id) ? caption(nameOf(id)) : hidden;
-  const tables = tableQuests(world, actor, availableCards(world).filter(known))
-    .filter(({ quest }) => quest && !quest.completed);
-  const quests = [...levelCards(world, actor).filter((card) => card.index !== withheldTarot),
-    ...notBehindOwners(playerQuestCards(world, actor), () => tables), ...tables.map(({ quest }) => quest)];
   const visible = (id) => known(id) && !isLockedBox(world, id);
+  const readInstruction = text => coveredText(world, text, id => !visible(id));
+  const tables = tableQuests(world, actor, availableCards(world).filter(known), { readInstruction })
+    .filter(({ quest }) => quest && !quest.completed);
+  const quests = [...levelCards(world, actor, readInstruction).filter((card) => card.index !== withheldTarot),
+    ...notBehindOwners(playerQuestCards(world, actor), () => tables), ...tables.map(({ quest }) => quest)];
   function associations(place, source, item) {
     return {
       ...(source && visible(source) && { sourceId: source }),

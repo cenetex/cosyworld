@@ -31,13 +31,13 @@ const discard = (s) => act(s, (a) => a.kind === "drop" && !a.item);
 const sources = (s) => heldOf(s.actors.vale).map((w) => w.from);
 
 describe("Talk tells a quest without holding it", () => {
-  it("leaves Pip's quest unheld after his Talk, with no Accept play", () => {
+  it("leaves Pip's request unheld and offers only his tarot story", () => {
     const before = createPipWorld(5);
     const told = tell(before);
     expect(told.turn).toBe(before.turn + 1);
     expect(heldOf(told.actors.vale)).toEqual([]);
     expect(questOffers(told).filter(asked)).toEqual([]);
-    expect(legalActions(told).some((a) => a.kind === "accept" && !a.box)).toBe(false);
+    expect(legalActions(told).filter((a) => a.kind === "accept" && !a.box)).toMatchObject([{ holder: "moth", label: "Help Pip" }]);
     expect(told.actors.vale.recall?.some((id) => id.startsWith("quest:moth:"))).toBe(true);
     expect(validateWorld(reload(told))).toBeTruthy();
   });

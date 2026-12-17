@@ -80,7 +80,7 @@ describe("after the mirror first opens", () => {
   it("carries the lamp to Pip and lights it there by ordinary plays", () => {
     let s = go(hold(createWorld({ opening: true }), null), (a) => a.kind === "move" && a.target === "pond");
     s = go(s, (a) => a.kind === "talk" && a.target === "moth");
-    expect(legalActions(s).some((a) => a.kind === "accept")).toBe(false);
+    expect(legalActions(s).filter((a) => a.kind === "accept")).toMatchObject([{ holder: "moth", label: "Help Pip" }]);
     expect(s.actors.vale.want).toBeNull();
     s = hold(s, "lamp");
     expect(s.items.lamp.lit).toBe(true);

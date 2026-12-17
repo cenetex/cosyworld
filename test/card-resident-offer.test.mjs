@@ -18,7 +18,7 @@ import { act, reload } from "./helpers/play.mjs";
 const talk = (s, who = "moth") => act(s, (a) => a.kind === "talk" && a.target === who);
 const wait = (s) => act(s, (a) => a.kind === "wait" && !a.sleep && !a.guards);
 const residentAccepts = (s, who = "moth") => {
-  expect(legalActions(s).some((a) => a.kind === "accept" && !a.box && !a.tarot)).toBe(false);
+  expect(legalActions(s).some((a) => a.kind === "accept" && !a.box && a.tarot === undefined && !a.holder)).toBe(false);
   return residentOffer(s, "vale", who) ? [{ target: who }] : [];
 };
 const sources = (s) => heldOf(s.actors.vale).map((w) => w.from);

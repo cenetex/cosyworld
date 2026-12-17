@@ -407,7 +407,7 @@ const foldQuest = () => visibleQuests()[0] ?? null;
 const entryIdOf = (quest) => (quest.kind === "arcanum" ? quest.key : questId(quest));
 const isResidentOffer = (id) => typeof id === "string" && id.startsWith("offer:");
 const visibleListenerCard = () => !listenerCardHeld && !cardIsClosed(LISTENER) && listenerTableCard(world, currentActor(world));
-const questTable = createQuestTable();
+const questTable = createQuestTable(text => visibleText(text));
 const tableHand = () => {
   if (pipPrelude()) return [];
   const table = questTable(world, currentActor(world), availableCards(world).filter((id) => !cardIsClosed(id)));
@@ -2050,7 +2050,7 @@ function renderTable() {
   const previousOffer = handCard(LISTENER_CARD), awaitingReading = listenerCardHeld;
   listenerCardHeld = listenerCardPending();
   const newOffer = !previousOffer && visibleListenerCard();
-  const tarots = levelCards(world);
+  const tarots = levelCards(world, currentActor(world), visibleText);
   const dreamChoices = dreamHandChoices(world, currentActor(world), tarots), dreamHand = dreamChoices.map(entryIdOf);
   const dreaming = dreamHand.length > 0;
   if (dreaming !== (document.body.dataset.cardSpread === "dream")) {

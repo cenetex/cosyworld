@@ -174,6 +174,14 @@ try {
           .slice(to, from + 1)
           .map((frame) => `${frame.querySelector(".card").dataset.card ?? frame.dataset.questId}${frame.hidden ? "" : " shown"}`);
       });
+    const pipStory = page => page.locator('#hand [data-quest-id="offer:moth:arcanum-0"] > .want-card');
+    const showRequest = async page => {
+      const story = pipStory(page);
+      await tapCard(story);
+      assert.equal(await readyActionButton(page, "accept").textContent(), "Help Pip");
+      await tapCard(story);
+      await page.locator('#hand [data-quest-id="offer:moth"] > .want-card[aria-pressed="true"]').waitFor();
+    };
     const held = '#hand .want-frame:not([data-quest-id^="offer:"])';
     const showInPile = async (page, desired) => {
       const shown = page.locator(`${held}:not([hidden]) > .want-card`);
@@ -231,8 +239,8 @@ try {
       assert.equal(await offerCards(page).count(), 0, "no offer before Pip is heard");
       const offer = page.locator('#hand .want-frame[data-quest-id="offer:moth"] > .want-card');
       const fold = page.locator('#hand .quest-fold[data-owner="moth"]');
-      const openOffer = async (tap) => {
-        await tapCard(tap);
+      const openOffer = async () => {
+        await showRequest(page);
         await page.locator(".action-beat-heading:not([hidden])").waitFor();
         assert.equal(await offer.getAttribute("aria-pressed"), "true");
         assert.equal(await page.locator(".action-beat-text").textContent(), "Trade Lamp for Black cloth");
@@ -270,19 +278,19 @@ try {
             .unrevealed === "false",
       );
       assert.equal(await page.locator("#speech-row").isVisible(), true, "it turns while Pip speaks");
-      await offer.locator(".quest-head").waitFor({ state: "visible" });
+      await pipStory(page).waitFor();
       assert.ok(await offer.locator(".card-back").isHidden());
-      assert.equal(await offer.locator("..").getAttribute("data-raised"), "true");
+      assert.ok(await offer.isHidden());
       assert.equal(await fold.getAttribute("data-face"), "up");
       assert.match(await fold.evaluate(el => getComputedStyle(el).backgroundImage), /tarot-back\.webp/u);
       assert.equal(await offer.getAttribute("aria-pressed"), "false", "a Talk opens no offer by itself");
       await t.ready();
-      await openOffer(offer);
+      await openOffer();
       await t.shot("offer-after-talk");
       await clearSelection(page);
       await t.ready();
       await selectCard(page, "moth");
-      await openOffer(offer);
+      await openOffer();
       await clearSelection(page);
       await selectCard(page, "lamp");
       await selectCard(page, "moth");
@@ -318,7 +326,7 @@ try {
       await page.waitForFunction(
         () => document.querySelector('#hand [data-quest-id="offer:moth"] > .want-card')?.dataset.unrevealed === "false",
       );
-      assert.deepEqual(await pipGroup(page), ["offer:moth shown", "moth shown"], "turning over never moves the request past the cloth");
+      assert.deepEqual(await pipGroup(page), ["offer:moth", "moth shown"], "turning over never moves the request past the cloth");
       assert.equal(await cloth.isVisible(), true);
       await t.shot("group-face-up");
       assert.deepEqual(t.errors, []);
@@ -341,7 +349,7 @@ try {
       const openPip = async () => {
         await clearSelection(page);
         await selectCard(page, "moth");
-        await tapCard(page.locator('#hand .want-card[data-quest-id="offer:moth"]'));
+        await showRequest(page);
         await page.locator(".action-beat-heading:not([hidden])").waitFor();
         await t.ready();
       };

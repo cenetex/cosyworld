@@ -74,7 +74,7 @@ describe("three quest slots", () => {
   it("holds nothing from a resident's Talk", () => {
     const s = tell(createPipWorld(5));
     expect(sources(s)).not.toContain(FROM);
-    expect(legalActions(s).some((a) => a.kind === "accept")).toBe(false);
+    expect(legalActions(s).filter((a) => a.kind === "accept")).toMatchObject([{ holder: "moth", label: "Help Pip" }]);
   });
 
   it("discards the second held quest and keeps the others", () => {
