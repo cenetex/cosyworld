@@ -45,7 +45,7 @@ function mycenae(art, closed) {
   const { block, quad, triangle, stroke, roll, cypress } = art;
   const rock = ["#754639","#96503c","#a87258","#905749","#b97c52"];
   for (const s of sides) {
-    cypress(s*3.67,.65,-6.23,4.83);
+    cypress(s*2.91,.65,-6.23,4.83);
     block(s*3.14,.54,-3.85,3.67,3.96,1.86,ink);
     for (let j=0;j<5;j++) {
       let a = 1.49-.04*j;
@@ -311,7 +311,25 @@ function camp(art, name, closed) {
   }
 }
 
+function farmhouse(art, name, closed, vessel) {
+  const { block, tree, cypress, roll } = art;
+  tree(-1.42,.65,-6.97,1.37);
+  for (const x of [1.86,2.49]) cypress(x,.65,-5.83,3.87+roll());
+  block(0,.56,-4.64,4.64,2.72,1.94,"#efb879",lime,cedar);
+  roof(art,0,3.33,-4.26,5.27,3.09,.91,clay,ochre);
+  block(-.62,.65,-3.61,1.31,2.23,.18,ink);
+  block(-.62,2.87,-3.58,1.54,.17,.28,cedar,gold);
+  block(1.11,1.69,-3.59,.82,.93,.22,ink);
+  for (const side of sides) {
+    block(1.11+side*.64,1.69,-3.56,.41,.93,.14,"#637045");
+    block(side*2.18,.65,-2.92,.17,2.68,.17,cedar,ochre);
+  }
+  seat(art,1.12,-2.86,ochre,1.48);
+  for (let i=0;i<3;i++) vessel(-2.44+i*.43,.65,-2.41,.57+.32*roll());
+}
+
 const towns = {
+  "argive-farm": farmhouse,
   marathon,
   "argos-palace": argos, "argos-sanctuary": argos, "argive-jury": argos,
   "mycenae-palace": (art, name, closed) => mycenae(art, closed),
@@ -431,7 +449,7 @@ export function dock(art, name) {
 }
 
 const setbacks = {
-  "argos-palace": [.76,0,1.17], "argive-jury": [.71,0,1.26], "argos-sanctuary": [.69,-.52,1.07],
+  "argos-palace": [.76,0,1.17], "argive-jury": [.64,0,1.37], "argos-sanctuary": [.69,-.52,1.07],
   "mycenae-palace": [.87,0,.72], trachis: [.61,0,1.48], pherae: [.68,-.24,1.46],
   athens: [.72,.22,.59], "demos-house": [.76,0,.71], thinkery: [.86,.12,.73],
   corinth: [.56,.51,12.45], tauris: [.38,3.42,1.88], troezen: [.69,0,.86],
