@@ -197,7 +197,14 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
       } else parapet(block, x, h, z, 1.14, 1.02);
       for (const s of [-1,1]) townWindow(quad, x+s*.26, Math.max(.005,h-.42), z+.52, night);
     }
-    if (!house) temple(side * (1 + roll() * 3.6), 3, -13, 4.4, 1.74, 6);
+    if (!house) {
+      const x = side * (1 + roll() * 3.6);
+      if (deck) {
+        block(x, -.3, -13, 6.2, 2.42, 3.7, "#ad8980", marble[2], "#735668");
+        block(x, 2.12, -13, 4.82, .88, 2.9, marble[2], marble[1], "#956d67");
+      }
+      temple(x, 3, -13, 4.4, 1.74, 6);
+    }
   }
   if (!road && (sea || hereafter)) {
     for (let i = 0; i < 125; i++) {

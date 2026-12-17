@@ -104,6 +104,11 @@ describe("Procedural landscape", () => {
         for (let z = -18.81; z < 0; z += 0.31)
           expect(field.surface(x, z).y).toBeLessThan(0.32);
       expect(field.surface(4.04, 0.18).y).toBeLessThan(0);
+      const berth = pondBasin(seed, false, true).field;
+      for (const z of [-19, -11, -5]) {
+        expect(berth.surface(18, z).y).toBeLessThan(0);
+        expect(berth.surface(0, z).y).toBe(field.surface(0, z).y);
+      }
       const cape = promontory(seed).field;
       for (let x = 5; x <= 6.25; x += 0.25)
         for (let z = -4.5; z < 2; z += 0.5)
