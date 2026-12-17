@@ -745,7 +745,12 @@ function wantPlan(s, actor, acts = plannedActions(s, actor), want = wantOf(s, ac
     const ask = find("talk", a => !a.phase && s.actors[a.target].rumours?.some(r =>
       r.subject === subject && r.hops === 0 && r.at && r.at !== here) &&
       !s.log.some(e => e.seq > arrival && e.verb === "talk" && e.actorId === actor && e.targetId === a.target));
-    return ask ? { action: ask } : idle();
+    if (ask) return { action: ask };
+    if (place !== here || !s.items[subject]) return idle();
+    const next = find("move", a => !transportPlace(a.target) && !s.log.some(e =>
+      e.actorId === actor && e.verb === "move" && e.turn >= want.since &&
+      (e.locationId === a.target || e.fromLocationId === a.target)));
+    return next ? go(next.target) : idle();
   };
   if (want.kind === "person") {
     if (s.actors[want.target]?.place !== here) return investigate(want.target);
