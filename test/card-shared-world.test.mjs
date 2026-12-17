@@ -122,6 +122,22 @@ describe("the full world shared by human avatars", () => {
     expect(others).toEqual(oldOthers);
     expect(boardy).toEqual(oldBoardy);
   });
+  it("keeps Pip at the pond for Vale's first crossing after other shared plays", () => {
+    let world = dispatchShared({ op: "create", seed: 9 }).world;
+    for (const actor of ["vale", "mara"]) {
+      const action = ask(world, "view", actor).actions.find(a => a.kind === "wait" && !a.sleep && !a.guards);
+      world = ask(world, "play", actor, { action }).world;
+      expect(world.opening.crossed).toBe(false);
+      expect(world.opening.met.moth).toBeUndefined();
+      expect(world.actors.moth.place).toBe("pond");
+    }
+    world = ask(world, "hold", "vale", { choice: { item: null, revision: world.revision } }).world;
+    const action = ask(world, "view").actions.find(a => a.kind === "move" && a.target === "pond");
+    const moved = ask(world, "play", "vale", { action });
+    expect(moved.ok).toBe(true);
+    expect(moved.world.opening.crossed).toBe(true);
+    expect(moved.world.opening.met.moth).toBe(moved.world.turn);
+  });
   it("imports the exact opening, fuel, wants, memory and life state", () => {
     let world = enableMotives(createWorld({ opening: true }));
     world = selectLamp(world);

@@ -99,12 +99,34 @@ fn boardy_follows_a_want_to_meet_a_human_in_the_c_host() {
     let mut world = World::create(None).unwrap();
     world.game.as_object_mut().unwrap().remove("opening");
     world.game["actors"]["vale"]["place"] = json!("behind-station");
-    world.game["actors"]["mara"]["place"] = json!("station");
+    world.game["actors"]["mara"]["place"] = json!("boardyai-parlour");
     world.game["actors"]["boardyai"]["want"] =
         json!({"kind":"person","target":"mara","since":0,"refusals":0});
     for actor in ["vale", "mara"] {
         world.apply(&json!({"op":"claim", "actor":actor})).unwrap();
         world.apply(&json!({"op":"enter", "actor":actor})).unwrap();
+    }
+    for target in ["behind-station", "station"] {
+        let view = world.project(1).unwrap();
+        let action = view["actions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|a| a["kind"] == "move" && a["target"] == target)
+            .unwrap();
+        world
+            .apply(&json!({"op":"play", "actor":"mara", "action":action}))
+            .unwrap();
+        assert_eq!(world.game["actors"]["mara"]["place"], target);
+        assert!(world.game["log"].as_array().unwrap().iter().any(|e| {
+            e["actorId"] == "mara"
+                && e["verb"] == "move"
+                && e["locationId"] == target
+                && e["witnesses"]
+                    .as_array()
+                    .unwrap()
+                    .contains(&json!("boardyai"))
+        }));
     }
     let met = |world: &World| {
         world.game["log"]
