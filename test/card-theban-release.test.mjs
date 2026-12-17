@@ -273,7 +273,9 @@ describe("the Theban release and its ship", () => {
     s.packs[pack.id].scope = "everything";
     expect(() => encodeSave(s)).toThrow();
     const changed = createWorld();
-    changed.actors["greek-temple-attendant"].place = "greek-harbor";
+    expect(entityActive(changed, "greek-temple-attendant")).toBe(true);
+    expect(entityActive(changed, "greek-ferryman")).toBe(false);
+    changed.actors["greek-ferryman"].place = "greek-harbor";
     expect(() => encodeSave(changed)).toThrow();
   });
   it("keeps eight opening paintings and adds four Attic paintings", () => {
