@@ -154,10 +154,14 @@ it("keeps all twenty-two cards when Oak gives the last one", () => {
   const prior = Object.keys(vale.arcana.cards);
   vale.arcana.invitations = [...prior, "arcanum-21"].sort();
   vale.arcana.favors = vale.arcana.invitations.filter(card => card !== "arcanum-0");
-  const saved = collect(scenes[21](reload(s)), 21);
+  const ready = scenes[21](reload(s));
+  const saved = collect(ready, 21);
+  expect(saved.turn).toBe(ready.turn);
+  expect(Object.values(saved.actors.vale.minorChart)).toContain(saved.turn);
   expect(Object.keys(saved.actors.vale.arcana.cards)).toHaveLength(22);
   expect(saved.actors.vale.arcana.proved).toHaveLength(22);
   expect(saved.actors.vale.majorCounts).toBeUndefined();
+  expect(Object.values(talk(saved, "oak").actors.vale.majorCounts)).toEqual([2]);
 });
 
 it.each(Object.keys(scenes).map(id => [Number(id), tarotStories[id].owner]))(
