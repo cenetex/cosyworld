@@ -76,8 +76,8 @@ export function wantedPlace(s, actor, want, subject = want.target) {
   const follow = !person && s.actors[holder] && holder !== actor;
   const seen = follow && (!lead || lead.seq) && sighting(s, actor, holder, lead?.seq);
   const clue = seen || lead;
-  const fallback = follow ? people[holder]?.home : home;
-  if (clue && clue.at !== here && !s.log.some(e => e.seq > clue.seq && !e.generated &&
+  const fallback = follow ? people[humanAvatar(holder) ? actor : holder]?.home : home;
+  if (clue && clue.at !== here && clue.at !== s.actors[actor].stay?.at && !s.log.some(e => e.seq > clue.seq && !e.generated &&
       e.locationId === clue.at && e.witnesses?.includes(actor) && presentAtEnd(e, actor))) return clue.at;
   return places[fallback] ? fallback : null;
 }

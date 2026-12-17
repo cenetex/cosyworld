@@ -75,3 +75,20 @@ it("sees a jar carried away but can't see items waiting at the destination", () 
   s.actors[baker].place = gate;
   expect(wantPlace(s, seeker)).toBe(palace);
 });
+
+it("returns home after an empty offstage lead instead of retracing the same road", () => {
+  const s = search();
+  s.items[jar].holder = "vale";
+  s.actors.vale.place = well;
+  addLog(s, "World", "", { kind: "action", verb: "move", actorId: "vale",
+    fromLocationId: court, witnesses: [seeker, "vale", jar] });
+  s.actors.vale.place = gate;
+  expect(wantPlace(s, seeker)).toBe(well);
+  const a = s.actors[seeker];
+  a.place = well;
+  a.stay = { at: well, until: 10 };
+  expect(wantPlace(s, seeker)).toBe("greek-sanctuary");
+  a.place = palace;
+  expect(wantPlace(s, seeker)).toBe("greek-sanctuary");
+  expect(plan(s, seeker).action).toMatchObject({ kind: "move", target: "greek-sanctuary" });
+});
