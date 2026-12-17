@@ -775,6 +775,7 @@ try {
   await battle.evaluate(() => {
     const stage = document.querySelector("#stage");
     const samples = window.standoffSamples = [];
+    let current;
     const poses = new WeakMap();
     const api = WebGL2RenderingContext.prototype;
     const draw = api.drawElements;
@@ -784,19 +785,26 @@ try {
       return draw.apply(this, args);
     };
     stage.addEventListener("standoff", ({ detail }) => {
+      current = detail;
       if (detail?.beat.kind !== "attack") return;
       const { phase, beat: { actorId, targetId } } = detail;
       const chest = (id) => {
         const canvas = stage.querySelector(`[data-shore-actor="${id}"]`);
-        const gl = canvas.getContext("webgl2");
+        const gl = canvas?.getContext("webgl2");
         const program = poses.get(gl);
+        if (!program) return null;
         const joint = id === "vale" ? 5 : 2;
         const bone = gl.getUniformLocation(program, `bones[${joint}]`);
         return Array.from(gl.getUniform(program, bone));
       };
-      queueMicrotask(() => samples.push({
-        actorId, phase, actor: chest(actorId), target: chest(targetId),
-      }));
+      // A new portrait can receive its telegraph before the first draw.
+      const sample = () => {
+        if (current !== detail) return;
+        const actor = chest(actorId), target = chest(targetId);
+        if (actor && target) samples.push({ actorId, phase, actor, target });
+        else requestAnimationFrame(sample);
+      };
+      queueMicrotask(sample);
     });
   });
   await revealOpening(battle);
