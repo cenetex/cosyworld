@@ -45,7 +45,7 @@ const files = [
   "black-pond/ink/ornament.mjs",
   "black-pond/ink/keepsakes.mjs",
   "black-pond/ink/archive-world.mjs",
-  "black-pond/ink/rooms-world.mjs",
+  "black-pond/ink/rooms-world.mjs", "black-pond/ink/ruby-campus.mjs",
   "black-pond/ink/woodland-world.mjs",
   "black-pond/ink/home-world.mjs",
   "black-pond/ink/realm-camera.mjs", "black-pond/ink/realm-sky.mjs",

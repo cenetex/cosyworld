@@ -29,6 +29,25 @@ it("only builds stair treads for rooms on distinct floors", () => {
   expect(stairs.sort()).toEqual(["garret", "spiral", "stair"]);
 });
 
+it("keeps both chimney caps and the glass gable visible on arrival at school", async () => {
+  const school = site("ruby-high-courtyard");
+  const mesh = await prepareRealm(school, style(school));
+  const hit = collisionProbe(mesh);
+  const points = [[-3.61, 5.82, -5.69], [-2.65, 5.54, -5.37], [3.52, 4.26, -2.49]];
+  for (const [w, h] of [[390, 844], [1152, 720]]) {
+    const floor = shoreFloor(h), eye = school.region.camera(school, w, h, floor);
+    for (const [u, y, v] of points) {
+      const x = u * .67, z = v * .67;
+      const frame = projectFoot({ x, y, z }, eye, w, h, floor);
+      expect(frame.left).toBeGreaterThan(0);
+      expect(frame.left).toBeLessThan(w);
+      expect(frame.top).toBeGreaterThan(.06 * h);
+      expect(hit(eye, [x, y, z])).toBeUndefined();
+      expect(hit([x, y, z], [x, y, z - .2])).toBeDefined();
+    }
+  }
+});
+
 const junctions = [
   { from: "greek-oedipus-court", to: "greek-heracles-altar" },
   { from: "greek-cithaeron-shrine", to: "greek-road-cithaeron-eleusis" },
