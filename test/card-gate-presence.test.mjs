@@ -37,6 +37,23 @@ function fixture(place = GATE) {
 }
 
 describe("physical gate presence", () => {
+  it("plans a trusted passage from the far side, then talks before crossing", () => {
+    lifeFor(false);
+    let s = fixture(FIELD);
+    s.actors[ROYAL].place = GATE;
+    s.actors[CREON].trust.vale = 1;
+    expect(routeBetween(s, FIELD, COURTYARD, "vale")).toEqual([FIELD, GATE, COURTYARD]);
+    expect(movesTo(s, "vale", COURTYARD)).toBe(2);
+    expect(s.gateOpen).toBeUndefined();
+    const advance = () => toward(s, "vale", COURTYARD, legalActions);
+    s = act(s, { key: advance().key });
+    expect(advance()).toMatchObject({ kind: "talk", target: ROYAL });
+    expect(exits(s, GATE, "vale")).not.toContain(COURTYARD);
+    expect(s.gateOpen).toBeUndefined();
+    s = act(s, { key: advance().key });
+    expect(advance()).toMatchObject({ kind: "move", target: COURTYARD });
+  });
+
   it("plans around an occupied gate from its far side without moving the traveler", () => {
     const from = "greek-eleusis", via = "greek-road-athens-eleusis", to = "greek-athens";
     const s = fixture(from);

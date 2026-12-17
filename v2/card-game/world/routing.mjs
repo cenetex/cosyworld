@@ -1,4 +1,4 @@
-import { arriveAt } from "../gate-presence.mjs";
+import { arriveAt, gateGuard, gateHeld, gatePost, openGateOnTalk } from "../gate-presence.mjs";
 import { controlledByHuman } from "../human-cast.mjs";
 import { wanders } from "../resident-home.mjs";
 import { crossings, entityActive, packDefinitions } from "../pack-registry.mjs";
@@ -29,6 +29,14 @@ export const atticInterior = (() => {
   return found;
 })();
 
+function afterGateTalk(s, here, actor) {
+  const gate = actor && gatePost(here);
+  const guard = gate && gateGuard(s, here, gate.to, actor);
+  if (!guard) return s;
+  const preview = { ...s, gateOpen: { ...s.gateOpen } };
+  return openGateOnTalk(preview, actor, guard) ? preview : s;
+}
+
 export function movesTo(world, actor, to) {
   const from = world.actors[actor].place;
   const steps = new Map([[from, 0]]),
@@ -45,7 +53,7 @@ export function movesTo(world, actor, to) {
       },
     };
     if (came.has(here)) arriveAt(projected.actors[actor], came.get(here), here);
-    for (const next of exits(projected, here, actor, came.get(here) ?? null))
+    for (const next of exits(afterGateTalk(projected, here, actor), here, actor, came.get(here) ?? null))
       if (!steps.has(next)) {
         steps.set(next, steps.get(here) + 1);
         came.set(next, here);
@@ -112,7 +120,7 @@ export function nearestRoute(s, from, targets, actor = null, ways = exits) {
     const world = hasActor && (prev || s.actors[actor].place !== here) ? projected : s;
     if (world === projected && hasActor) arriveAt(projectedActor, prev ?? undefined, here);
     const previous = prev ?? (transportPlace(here) ? VOYAGE : null);
-    for (const next of ways(world, here, actor, previous))
+    for (const next of ways(afterGateTalk(world, here, actor), here, actor, previous))
       if (!parent.has(next)) {
         parent.set(next, here);
         queue.push(next);
@@ -146,11 +154,13 @@ export function toward(s, actor, target, legalActions, reads = null) {
   const route = routeBetween(s, here, target, actor, reads);
   let actions;
   const getActions = () => (actions ??= legalActions(s, actor));
-  if (route)
-    return (
-      getActions().find((a) => a.kind === "move" && a.target === route[1]) ||
-      voyageAction(s, actor, route[1], getActions())
-    );
+  if (route) {
+    const next = getActions().find((a) => a.kind === "move" && a.target === route[1]) ||
+      voyageAction(s, actor, route[1], getActions());
+    if (next || !route[1]) return next;
+    const guard = gateHeld(s, here, route[1], actor);
+    return guard ? getActions().find(a => a.kind === "talk" && a.target === guard) : undefined;
+  }
   if (target === "attic" && !["attic", "pond", "station"].includes(here)) {
     const approach = routeBetween(s, here, "pond", actor, reads);
     if (approach?.length > 1)
