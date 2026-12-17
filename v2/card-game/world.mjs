@@ -177,10 +177,9 @@ import { atticInterior, movesTo, reachable } from "./world/routing.mjs";
 export { atticInterior, movesTo };
 import { boxIdOpen, creditOpened } from "./world/boxes.mjs";
 import {
-  acceptTarot, arcanaLevel,
-  discardTarot,
+  acceptTarot, arcanaLevel, discardTarot,
   dreamCard,
-  offerDreamReading, tarotFinalReflection, tarotRewardDue,
+  acceptHolderTarot, tarotFinalReflection,
   settleArcana,
 } from "./world/arcana.mjs";
 import { homeOf, restsAt } from "./world/home.mjs";
@@ -322,7 +321,7 @@ export function wantAPI(s, resolver) {
     player: (id) => id === currentActor(s) || heldByHuman(s, id),
     dreamCard: (actor) => dreamCard(s, actor),
     card: (owner, want) => questFor(s, owner, want),
-    levelUp: (id) => addLog(s, "World", `${nameOf(id)} reaches level ${arcanaLevel(s, id)}.${!s.actors[id].sleeping && tarotRewardDue(s, id) === arcanaLevel(s, id) ? " Sleep to meet the Listener." : ""}`, {
+    levelUp: (id) => addLog(s, "World", `${nameOf(id)} reaches level ${arcanaLevel(s, id)}.`, {
       kind: "narration", actorId: id, cast: [id], witnesses: [id], consequence: true, levelUp: true,
     }),
     log: (actor, want, owner) =>
@@ -1088,7 +1087,10 @@ export function play(
   const next = withElysiumPortraits(structuredClone(s), portraitReceipts);
   if (["assist", "unassist", "accept"].includes(exact.kind)) {
     if (exact.kind !== "accept") changeAssist(next, actor, exact, addLog);
-    else if (exact.tarot !== undefined) {
+    else if (exact.holder) {
+      if (!acceptHolderTarot(next, actor, exact.holder)) return { ok: false, state: s, error: "That play has changed. Check the cards and choose again." };
+      addLog(next, "World", exact.text, { kind: "action", verb: "accept", actorId: actor, targetId: exact.holder, witnesses: [actor] });
+    } else if (exact.tarot !== undefined) {
       acceptTarot(next, actor, exact.tarot, (text, detail) => addLog(next, "World", text, detail));
       if (arcanaLevel(next, actor) !== arcanaLevel(s, actor)) delete next.actors[actor].levelQuest;
     } else if (exact.curse) acceptCurse(s, next, actor, exact.box, (text, detail) => addLog(next, "World", text, detail));
@@ -1273,8 +1275,6 @@ export function play(
   rememberArcs(s, next, actor, exact);
   settleLevelQuest(s, next, actor, wantAPI(next), exact);
   recordMinors(s, next, actor, exact);
-  if (exact.sleep && next.actors[actor].sleeping?.since === next.turn)
-    offerDreamReading(next, actor, (line, detail) => addLog(next, "World", line, detail));
   noteRumours(s, next, wantAPI(next), wantAPI(s));
   if (dayOf(next) !== dayOf(s)) {
     reflectOnGifts(next);

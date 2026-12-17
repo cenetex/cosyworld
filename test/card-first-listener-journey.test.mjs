@@ -1,8 +1,6 @@
 import { expect, it } from "vitest";
 import { publishPipReply } from "./helpers/pip-clue.mjs";
 import { characterSheet } from "../v2/card-game/character-sheet.mjs";
-import { dreamAt } from "../v2/card-game/memory.mjs";
-import { sleepWake } from "../v2/card-game/sleep-presentation.mjs";
 import { heldOf, holdQuest, newWant } from "../v2/card-game/want.mjs";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
@@ -84,7 +82,7 @@ function travelTable(shared) {
 }
 
 it.each(["solo", "shared"])(
-  "earns the first Listener reading from a fresh %s attic",
+  "reaches level three without an automatic Listener reading from a fresh %s attic",
   (mode) => {
     const table = travelTable(mode === "shared");
     const { actions, act, move, take, talk, drop, hold, reload } = table;
@@ -228,38 +226,10 @@ it.each(["solo", "shared"])(
     const forged = structuredClone(table.world);
     forged.actors.vale.pastArcs.push(forged.actors.vale.lastArc);
     expect(() => decodeSave(JSON.stringify(forged))).toThrow();
-    expect(actions().some(a => a.kind === "assist")).toBe(false);
-    expect(record().spread.map((slot) => slot.face)).toEqual(["up", "down", "locked"]);
-    expect(record().spread[0].card).toBe("arcanum-0");
-    const offered = structuredClone(record().spread);
-    act("wait", { sleep: undefined });
-    expect(actions().some(a => a.kind === "assist")).toBe(false);
-    expect(actions().some((action) => action.take && action.tarot !== undefined)).toBe(false);
-    act("wait", { sleep: true });
-    expect(record().spread).toEqual(offered);
-    const save = encodeSave(table.world);
-    for (const [tarot, slot] of record().spread.entries()) {
-      table.restore(save);
-      const turn = table.world.turn;
-      const choice = actions().find((a) => a.tarot === tarot && a.take);
-      expect(choice?.label).toMatch(/^Dream /u);
-      act("accept", { tarot, take: true });
-      reload();
-      expect(table.world.turn).toBe(turn);
-      expect(table.world.actors.vale.sleeping).toBeTruthy();
-      expect(level()).toBe(3);
-      expect(record().readings).toBe(1);
-      expect(heldOf(table.world.actors.vale)).toEqual(active);
-      expect(dreamAt(table.world, VALE, turn)).toMatchObject({
-        card: slot.card, text: expect.any(String),
-        ...(slot.face === "locked" ? { locked: true } : {}),
-      });
-      expect(sleepWake(table.world, VALE)).toMatchObject({ reading: true, dream: true });
-    }
-    act("wait", { sleep: undefined });
-    act("wait", { sleep: true });
-    expect(record().spread.filter((slot) => slot.choice)).toHaveLength(0);
-    expect(record().readings).toBe(1);
+    expect(record().spread ?? []).toEqual([]);
+    expect(record().invitations).toContain("arcanum-0");
+    expect(record().readings).toBe(0);
+    expect(actions().some(a => a.take && a.tarot !== undefined)).toBe(false);
   },
   90000,
 );

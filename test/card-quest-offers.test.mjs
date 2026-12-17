@@ -40,12 +40,12 @@ it("keeps the held quest's card with the hand and drops only a stale one", () =>
   expect(held.indexOf(questId())).toBeLessThan(held.indexOf("vale"));
 });
 
-it("lays the offer as its own card after Talk, with no Accept and nothing held", () => {
+it("lays the offer as its own card after Talk, beside Pip’s unaccepted tarot quest", () => {
   const world = worlds.told;
   expect(heldOf(world.actors.vale)).toEqual([]);
   expect(availableCards(world).some((id) => id.startsWith("quest:"))).toBe(false);
   expect(offerCard(world, "vale", null, "moth")).toMatchObject({ offer: "moth", kind: "item", target: "lamp", full: false });
-  expect(legalActions(world).some((a) => a.kind === "accept")).toBe(false);
+  expect(legalActions(world).filter(a => a.kind === "accept")).toMatchObject([{ holder: "moth" }]);
   expect(cardActions(world, ["moth"]).actions.some((a) => a.kind === "accept")).toBe(false);
 });
 

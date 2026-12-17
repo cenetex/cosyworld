@@ -1,3 +1,5 @@
+import { settleHolderTarot, validStorySlot } from "./holder-tarot.mjs";
+export { tarotOffer, acceptHolderTarot } from "./holder-tarot.mjs";
 import { emptyCrossing, FOOL_PATHS, foolInscription, readingMemory, rememberFavor, validJourney } from "./fool-journey.mjs";
 import data from "../arcana.json" with { type: "json" };
 import {
@@ -30,6 +32,7 @@ import {
   earnTarot,
   levelDue,
   pathOwed,
+  questThreshold,
   CALLS,
   firstFoolSlot,
   isArcanum,
@@ -418,6 +421,7 @@ const lostRole = (s, id) =>
   neverBack(s, id) || !(s.items?.[id] || s.actors?.[id] || places[id]);
 
 export function slotBinding(s, slot, traveler) {
+  if (slot?.story !== undefined) return { traveler };
   const card = slotCard(slot);
   if (!card) return null;
   const binding = { traveler };
@@ -586,24 +590,6 @@ function firstOfferSlot(s, traveler) {
 }
 
 const TAROT_LEVELS = [3, ...tiers.slice(1).map(({ minLevel }) => minLevel)];
-const FINAL_TAROT_LEVEL = TAROT_LEVELS.at(-1);
-
-function previousTarotMilestones(s, traveler) {
-  const record = s.actors[traveler].arcana;
-  const receipts = { ...record.tierTarots };
-  const cards = tarotLevels(s, traveler);
-  const credited = new Set([STARTER, ...Object.values(receipts)]);
-  const earned = [...new Set([...lastCollectedCards(s, traveler), ...Object.keys(cards)])];
-  const other = earned.filter(card => !credited.has(card));
-  const level = arcanaLevel(s, traveler);
-  for (const at of TAROT_LEVELS) {
-    if (at > level || receipts[at] || record.spread?.some(slot => slot.tierLevel === at)) continue;
-    const card = at === 3 ? cards[STARTER] && STARTER : other.shift();
-    if (card) receipts[at] = card;
-  }
-  return receipts;
-}
-
 export function tarotTierHistory(s, traveler) {
   const receipts = s.actors[traveler]?.arcana?.tierTarots;
   if (!receipts || !Object.keys(receipts).length) return null;
@@ -613,62 +599,6 @@ export function tarotTierHistory(s, traveler) {
 export function tarotFinalReflection(s, traveler) {
   const actor = s.actors[traveler];
   return Boolean(actor?.sleeping && actor.arcana?.tarotReflected === actor.sleeping.since);
-}
-
-export function tarotRewardDue(s, traveler) {
-  const record = s.actors[traveler]?.arcana;
-  if (record?.questCount === undefined) return null;
-  const level = arcanaLevel(s, traveler);
-  if (level < 3) return null;
-  const taken = previousTarotMilestones(s, traveler);
-  return TAROT_LEVELS.find(at => at <= level && !taken[at] &&
-    !record.spread?.some(slot => slot.tierLevel === at)) ?? null;
-}
-
-function dreamTierChoices(s, traveler, at, first) {
-  const order = deckOrder(s, traveler, at);
-  const used = new Set([...recordOf(s, traveler).spread.map(slot => slot.card),
-    ...Object.keys(tarotLevels(s, traveler))]);
-  const pick = (ids, face) => {
-    for (const id of ids) {
-      if (used.has(id) || !dealable(s, cardOf(id), traveler)) continue;
-      const slot = makeSlot(s, traveler, id, face);
-      if (!slot) continue;
-      used.add(id);
-      return { ...place(s, traveler, slot, false), choice: true, dream: true, tierLevel: at };
-    }
-    return null;
-  };
-  const deck = order.filter(id => id !== STARTER && (id !== numbered(WORLD) || at === FINAL_TAROT_LEVEL));
-  return [
-    first ?? pick(at === 3 ? [STARTER] : deck, "up"),
-    pick(deck, "down"),
-    pick(deck, "locked"),
-  ].filter(Boolean);
-}
-
-export function offerDreamReading(s, traveler, say) {
-  const actor = s.actors[traveler], record = actor?.arcana;
-  if (!humanAvatar(traveler) || !actor?.sleeping || record?.questCount === undefined ||
-      arcanaLevel(s, traveler) < 3 || choosing(actor) || maddened(actor)) return false;
-  const at = tarotRewardDue(s, traveler);
-  record.tierTarots = previousTarotMilestones(s, traveler);
-  const detail = {
-    kind: "narration", actorId: LISTENER, locationId: actor.place,
-    cast: [traveler], witnesses: [traveler], consequence: true,
-  };
-  if (at === null) {
-    if (Object.keys(record.tierTarots).length !== TAROT_LEVELS.length ||
-        record.tarotReflected !== undefined) return false;
-    record.tarotReflected = actor.sleeping.since;
-    say("The Listener turns the last three cards over in the reflection.", detail);
-    return true;
-  }
-  const available = dreamTierChoices(s, traveler, at);
-  if (!available.length) return false;
-  record.spread = [...(record.spread || []), ...available];
-  say("The Listener lays out cards in the dark. Choose one to dream.", detail);
-  return true;
 }
 
 export function lastCollectedCards(world, traveler) {
@@ -750,6 +680,10 @@ export function acceptTarot(s, traveler, index, say = () => {}) {
   if (!slot.bonus && record.need?.includes(id))
     record.done = sorted([...(record.done || []), id]);
   const previous = lastCollectedCards(s, traveler);
+  if (slot.story !== undefined && record.questCount === undefined) {
+    record.questCount = questThreshold(before);
+    record.readings = before;
+  }
   earnTarot(a, id, { prove: Boolean(slot.done) });
   if (slot.tierLevel) {
     record.tierTarots[slot.tierLevel] = id;
@@ -881,6 +815,7 @@ export function spreadOf(s, traveler) {
     face: slot.face,
     ...(slot === first && slot.face === "down" ? { turnable: true } : {}),
     ...(slot.bonus ? { bonus: true } : {}),
+    ...(slot.story !== undefined ? { story: slot.story } : {}),
     ...(slot.choice ? { choice: true } : {}),
     ...(slot.dream ? { dream: true } : {}),
     binding: slotBinding(s, slot, traveler),
@@ -942,7 +877,7 @@ const termsOf = (card) =>
 
 export function arcanumTerms(s, traveler, index) {
   const slot = recordOf(s, traveler).spread[index];
-  if (slot?.face === "reward" || (slot?.dream && slot.face !== "up") || slot === firstFoolSlot(s, traveler)) return [];
+  if (slot?.story !== undefined || slot?.face === "reward" || (slot?.dream && slot.face !== "up") || slot === firstFoolSlot(s, traveler)) return [];
   const binding = slot && slotBinding(s, slot, traveler);
   if (!binding) return [];
   const { did } = recordOf(s, traveler);
@@ -990,7 +925,7 @@ export function dreamCard(s, traveler) {
 function settleSlots(s, traveler) {
   const record = s.actors[traveler].arcana;
   for (const slot of [...(record?.spread || [])]) {
-    if (["down", "reward"].includes(slot.face) || slot.choice) continue;
+    if (slot.story !== undefined || ["down", "reward"].includes(slot.face) || slot.choice) continue;
     const binding = slotBinding(s, slot, traveler);
     if (!binding) {
       leave(record, slot);
@@ -1027,6 +962,7 @@ export function settleArcana(s, actor = null, since = 0, say = null, before = s)
       seen.set(traveler, { visit: met(data.visit), price: met(data.price) });
       const record = s.actors[traveler].arcana;
       rememberFavor(before, s, traveler, fresh);
+      settleHolderTarot(before, s, traveler, fresh, say);
       if (record?.foolAt === null && fresh.some((e) => emptyCrossing(before, s, traveler, e))) {
         record.foolAt = s.actors[traveler].place;
         record.proved = sorted([...record.proved, STARTER]);
@@ -1035,7 +971,7 @@ export function settleArcana(s, actor = null, since = 0, say = null, before = s)
         });
       }
       for (const slot of record?.spread || []) {
-        if (["down", "reward"].includes(slot.face) || slot.choice) continue;
+        if (slot.story !== undefined || ["down", "reward"].includes(slot.face) || slot.choice) continue;
         const binding = slotBinding(s, slot, traveler);
         if (!binding) continue;
         for (const c of resolve(slotCard(slot).proof.flatMap(didsIn), binding))
@@ -1102,6 +1038,7 @@ const plainObject = (value) =>
 function validSlot(slot) {
   if (!plainObject(slot)) return false;
   const card = cardOf(slot.card);
+  if (slot.story !== undefined) return Boolean(card) && validStorySlot(slot);
   if (
     !card ||
     !Object.keys(slot).every((key) =>
@@ -1183,7 +1120,7 @@ export function installArcana(s) {
       !proved.includes(STARTER) && !needed.length && !record.spread?.length &&
       !record.paid && !record.offer) record.foolAt = null;
     for (const slot of Array.isArray(record.spread) ? record.spread : []) {
-      if (!plainObject(slot) || slot.dream) continue;
+      if (!plainObject(slot) || slot.dream || slot.story !== undefined) continue;
       const firstFool = slot.card === STARTER &&
         (record.level ?? proved.length) === 0 && needed.includes(slot.card);
       if (slot.face === "up" && firstFool && !proved.includes(slot.card))
@@ -1204,14 +1141,8 @@ export function installArcana(s) {
     }
     if (record.spread !== undefined && !validSpread(record.spread, record))
       delete record.spread;
-    const pending = record.spread?.filter(slot => slot.choice);
-    if (pending?.length === 1 && pending[0].tierLevel === 3 &&
-        pending[0].card === STARTER && pending[0].face === "up") {
-      const [, ...alternatives] = dreamTierChoices(s, traveler, 3, pending[0]);
-      record.spread.push(...alternatives);
-    }
     const revealed = (record.spread || [])
-      .filter((slot) => slot.face === "up" && !slot.choice && !slot.dream)
+      .filter((slot) => slot.face === "up" && !slot.choice && !slot.dream && slot.story === undefined)
       .map((slot) => slot.card);
     if (revealed.length) collect(actor, revealed);
     if (record.need !== undefined && !validNeed(record.need))
@@ -1258,7 +1189,7 @@ export function validArcana(s) {
       keys.includes("proved") &&
       keys.every((key) =>
         [
-          "firstFavor", "foolAt", "foolPath", "lastCards",
+          "firstFavor", "foolAt", "foolPath", "lastCards", "favors", "invitations",
           "callers",
           "calls",
           "cards",
@@ -1278,6 +1209,11 @@ export function validArcana(s) {
           "tierTarots",
         ].includes(key),
       ) &&
+      (record.favors === undefined || validDone(record.favors)) &&
+      (record.invitations === undefined || (validDone(record.invitations) &&
+        record.invitations.every(card => card === STARTER || record.favors?.includes(card)))) &&
+      (!record.spread || (Array.isArray(record.spread) && record.spread.every(slot =>
+        slot?.story === undefined || record.invitations?.includes(slot.card)))) &&
       (record.calls === undefined ||
         (Number.isSafeInteger(record.calls) &&
           record.calls >= 1 &&
@@ -1304,7 +1240,7 @@ export function validArcana(s) {
       (record.done === undefined || validDone(record.done)) &&
       (record.questCount === undefined
         ? record.readings === undefined
-        : Number.isSafeInteger(record.questCount) && record.questCount >= 1 &&
+        : Number.isSafeInteger(record.questCount) && record.questCount >= 0 &&
           record.questCount <= MAX_QUESTS && validLevel(record.readings) &&
           record.readings <= arcanaLevel(s, id)) &&
       validJourney(s, record) && validOffer(record) &&

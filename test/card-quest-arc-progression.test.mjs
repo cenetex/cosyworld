@@ -35,7 +35,7 @@ function start() {
   return dispatchShared({ op: "create", ...seat, save: encodeSave(world) });
 }
 
-it("earns all 21 seals, follows a remembered route, then sleeps for the final tarot", () => {
+it("earns all 21 seals and sleeps for the final level without dealing a tarot", () => {
   let game = start();
   const vale = () => game.world.actors.vale;
   const quest = () => levelQuest(game.world, "vale");
@@ -130,12 +130,8 @@ it("earns all 21 seals, follows a remembered route, then sleeps for the final ta
   expect(replay.ok).toBe(false);
   expect(replay.world.actors.vale.lastArc).toEqual(vale().lastArc);
   expect(game.world.log.filter(e => e.actorId === "vale" && e.levelUp)).toHaveLength(1);
-  expect(vale().arcana.spread.map(slot => slot.face)).toEqual(["up", "down", "locked"]);
-  expect(vale().arcana.spread.every(slot => slot.choice && slot.dream && slot.tierLevel === 21)).toBe(true);
-  act("accept");
-  checkpoint();
-  expect(vale().arcana.spread).toMatchObject([{ tierLevel: 21 }]);
-  expect(vale().arcana.spread[0].choice).toBeUndefined();
+  expect(vale().arcana.spread ?? []).toEqual([]);
+  expect(Object.keys(vale().arcana.cards)).toHaveLength(5);
   expect(vale().arcana.questCount).toBe(231);
   expect(quest()).toBeNull();
   expect(available("assist")).toBeUndefined();

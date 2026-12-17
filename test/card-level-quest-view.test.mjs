@@ -166,7 +166,7 @@ describe("the primary level card", () => {
     expect(pick(s, after)).toBeNull();
   });
 
-  it("offers the existing Wait and Sleep actions in order and keeps tarot a separate choice", () => {
+  it("offers the existing Wait and Sleep actions in order without interrupting play for a tarot draw", () => {
     const s = atPond(5), a = s.actors.vale;
     a.place = "greek-palace";
     a.visited.push(a.place);
@@ -183,14 +183,10 @@ describe("the primary level card", () => {
     expect(rest).toMatchObject({ label: "Sleep", action: { sleep: true } });
     const asleep = reload(act(settled, { key: rest.action.key }));
     expect(asleep.actors.vale.arcana.questCount).toBe(6);
-    expect(legalActions(asleep).filter(o => o.take && o.tarot !== undefined)).toHaveLength(3);
+    expect(legalActions(asleep).filter(o => o.take && o.tarot !== undefined)).toEqual([]);
     const awake = reload(act(asleep, { kind: "wait", sleep: undefined }));
-    expect(questCaption(card(awake))).toContain("choose a tarot card");
-    expect(legalActions(awake).some(o => o.kind === "assist")).toBe(false);
-    const resumed = act(awake, { sleep: true });
-    const chosen = reload(act(resumed, { kind: "accept", tarot: 0, take: true }));
-    expect(card(chosen).pendingTarot).toBeUndefined();
-    expect(legalActions(chosen).some(o => o.kind === "assist")).toBe(true);
+    expect(card(awake).pendingTarot).toBeUndefined();
+    expect(legalActions(awake).some(o => o.kind === "assist")).toBe(true);
   });
 
   it("keeps a learned resident quest actionable beside its owner", () => {
@@ -199,7 +195,7 @@ describe("the primary level card", () => {
     s.items.lamp.holder = "vale";
     s = act(s, { kind: "talk", target: "moth" });
     s.actors.moth.trust.vale = 2;
-    const [table] = tableQuests(s, "vale", ["moth"]);
+    const table = tableQuests(s, "vale", ["moth"]).find(t => t.id === "offer:moth");
     const help = pick(s, table.quest);
     expect(help).toMatchObject({ label: "Help Pip", tap: "Help Pip", action: { target: "moth" } });
     const [active] = playerQuestCards(act(s, { key: help.action.key }));

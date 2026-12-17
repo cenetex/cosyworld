@@ -1,3 +1,5 @@
+import { tarotStories } from "./tarot-stories.mjs";
+import { becameOf } from "../pack-registry.mjs";
 import data from "../arcana.json" with { type: "json" };
 import { LEVEL_CAP, trackLevel } from "../level-tiers.mjs";
 import { humanAvatar, humanPresent } from "../human-cast.mjs";
@@ -114,7 +116,7 @@ export function recordQuestCompletion(s, id) {
 
 export const choosing = (actor) => Boolean(actor?.arcana?.spread?.some((slot) => slot.choice));
 export const tarotsHeld = (actor) =>
-  actor?.arcana?.questCount !== undefined ? 0 :
+  actor?.arcana?.questCount !== undefined ? (actor.arcana.spread ?? []).filter(slot => slot.story !== undefined).length :
   (actor?.arcana?.spread || []).filter((slot) => !slot.choice).length + (choosing(actor) ? 1 : 0);
 
 export const unlockedOf = (s, traveler) =>
@@ -182,12 +184,15 @@ export const selling = (s, traveler) =>
 
 export const owesGiving = (s, traveler) =>
   recordOf(s, traveler).spread.some(
-    (slot) => ["up", "locked"].includes(slot.face) && !slot.choice && givingUp.has(slot.card),
+    (slot) => ["up", "locked"].includes(slot.face) && slot.story === undefined && !slot.choice && givingUp.has(slot.card),
   );
 
 export function residentDreamSpread(s, id, rank, hash) {
   const proved = recordOf(s, id).proved;
-  const all = data.cards.map((card) => card.id);
+  const own = data.cards.filter(card => becameOf(s, tarotStories[card.number].owner) === id);
+  const arrival = own.find(card => card.number > 0 && trackLevel(rank) >= card.number && !proved.includes(card.id));
+  if (arrival) return [arrival.id];
+  const all = data.cards.filter(card => !own.includes(card)).map((card) => card.id);
   const unseen = all.filter((card) => !proved.includes(card));
   const pool = unseen.length ? unseen : all;
   return [...pool]
@@ -217,7 +222,7 @@ export function residentDreamTake(s, id, rank, hash) {
 
 export function residentDreamEntry(event, nameOf, witnesses) {
   return {
-    text: `${nameOf(event.id)} dreams of ${nameOf(LISTENER)} and takes ${event.taken.name}.`,
+    text: `${nameOf(event.id)} dreams of ${nameOf(LISTENER)}.`,
     detail: {
       kind: "action",
       actorId: event.id,

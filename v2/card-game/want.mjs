@@ -1,3 +1,4 @@
+import { rememberHelp, shareWithHolder } from "./world/holder-tarot.mjs";
 import { BOARDY, connectedHumans } from "./boardyai.mjs";
 import { controlledByHuman, currentActor, humanAvatarIds, sharedEnabled } from "./human-cast.mjs";
 import {
@@ -829,6 +830,7 @@ export function settleWants(s, actors, api, action = null, stale = [], hands = n
         if (a.content && !a.doom) setWant(a, stagedNext(s, id, held));
       }
   }
+  shareWithHolder(s, action, met);
   const actor = action?.actor, player = s.actors[actor];
   const assist = hands && api.resolver === actor && actor === currentActor(s) && player.levelQuest?.assist;
   if (assist && (assist.kind === "item" || assist.kind === "place")) {
@@ -905,6 +907,7 @@ export function earnSeal(s, actor, want) {
 }
 export function creditPlayerQuest(s, id, api, want) {
   if (!humanAvatarIds.includes(id) || !api.player(id)) return;
+  if (want.from?.startsWith("quest:from:")) rememberHelp(s, id, ownerOf(id, want));
   // After the introductory request only an explicitly chosen assist can
   // advance this traveler. Other requests still pay their owner's rewards.
   if (arcanaLevel(s, id) > 0) {
