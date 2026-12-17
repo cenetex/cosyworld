@@ -248,7 +248,7 @@ export function residentOffer(s, actor, them, allowRelay = false) {
   )
     return null;
   const id = offerId("resident", them),
-    want = questFor(s, them, s.actors[them].want);
+    want = questFor(s, them, s.actors[them].want, actor);
   if (!stands(s, actor, "resident", them, want)) return null;
   return { id, kind: "resident", source: them, want, full: slotsUsed(a) >= MAX_HELD };
 }
@@ -271,7 +271,7 @@ export function lockedOffer(s, actor, them) {
     toldWant(s, actor, them)
   )
     return null;
-  const quest = questFor(s, them, want);
+  const quest = questFor(s, them, want, actor);
   return quest && stands(s, actor, "resident", them, quest) ? { kind: "resident", source: them } : null;
 }
 export const residentOffers = (s, actor = currentActor(s)) =>

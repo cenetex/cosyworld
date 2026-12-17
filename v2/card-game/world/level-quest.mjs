@@ -4,7 +4,7 @@ import { minorCard } from "../minor-arcana.mjs";
 import { entityActive } from "../pack-registry.mjs";
 import { homeOf, restsAt } from "./home.mjs";
 import { CONNECT_TARGET, creditPlayerQuest, creditSeal, earnSeal, lostOf, newWant, questMet, questTerms, validQuest, sameQuest } from "../want.mjs";
-import { questFor } from "../talk-quest.mjs";
+import { servesRequest } from "../talk-quest.mjs";
 import { playedEvent } from "./arc-memory.mjs";
 import { arcanaLevel, questThreshold, recordQuestCompletion } from "./arcana-record.mjs";
 import { sourceOffers } from "./assist-offers.mjs";
@@ -118,15 +118,11 @@ export function changeAssist(s, actor, action, log) {
   log(s, "World", action.text, { kind: "action", verb: action.kind, actorId: actor, witnesses: [actor] });
 }
 
-function stillOpen(s, assist) {
+function stillOpen(s, actor, assist) {
   const { kind, source, want } = assist;
   if (kind === "route") return entityActive(s, source);
   if (!entityActive(s, source) || lostOf(s, want)) return false;
-  if (kind === "avatar") {
-    const owner = s.actors[source];
-    const live = owner?.want && questFor(s, source, owner.want);
-    return Boolean(live && sameQuest(live, want));
-  }
+  if (kind === "avatar") return servesRequest(s, actor, source, want);
   if (kind === "place") {
     const item = want.step.items[0];
     if (s.placeCard?.[source] === item) return true;
@@ -143,7 +139,7 @@ function stillOpen(s, assist) {
 
 export function checkAssist(s, actor) {
   const record = s.actors[actor]?.levelQuest;
-  if (record?.assist && !stillOpen(s, record.assist)) setAside(record);
+  if (record?.assist && !stillOpen(s, actor, record.assist)) setAside(record);
 }
 
 function settlePersonal(before, s, actor, record, action) {
@@ -218,7 +214,7 @@ export function settleLevelQuest(before, s, actor, api, action) {
       // Preserve a legacy receipt if an earlier walk already claimed this place.
       if (returning && !record.earned.includes(questTerms(want))) record.assist = assist;
       earnSeal(s, actor, record.assist.want);
-    } else if (!stillOpen(s, assist)) setAside(record);
+    } else if (!stillOpen(s, actor, assist)) setAside(record);
   }
   settleStoryHelp(before, s, actor, api);
   const receipt = record.receipts?.at(-1);
