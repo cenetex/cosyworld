@@ -1,5 +1,6 @@
-import { applyPackChoice, choiceText, packDropChoice, packGiveChoice } from "../pack-registry.mjs";
+import { applyPackChoice, choiceText, packDropChoice, packGiveChoice, packThings } from "../pack-registry.mjs";
 import { deliverPolynicesOffering, finishPolynicesGift } from "./polynices-ritual.mjs";
+import { recordSpiritOffering } from "./spirit-offerings.mjs";
 import { RADIO_ITEM } from "../radio-item.mjs";
 import { settleAcademy } from "./academy.mjs";
 import { nameOf } from "./catalog.mjs";
@@ -25,7 +26,10 @@ export function dropAtPlace(world, action, transfer, scatterOffering) {
   }
   const turn = world.turn - 1;
   const offering = packDropChoice(world, action, { turn });
-  const text = offering
+  const shade = !offering && recordSpiritOffering(world, action, packThings[action.item]?.type ?? action.item);
+  const text = shade
+    ? `${nameOf(action.actor)} leaves ${nameOf(action.item)} at ${nameOf(shade)}’s grave.`
+    : offering
     ? choiceText(applyPackChoice(world, offering, { mode: "drop", turn }), action.actor)
     : action.text;
   transfer(world, action.item, world.actors[action.actor].place, text);
