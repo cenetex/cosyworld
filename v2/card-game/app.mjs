@@ -849,6 +849,7 @@ const reveal = createPagedReveal({
       speechSounds.syllable(...args);
   },
   frame: (value) => {
+    characterSpeech.cadence(value);
     if (speechKey !== value.key) {
       speechKey = value.key;
       completedSpokenLine = null;
@@ -1813,11 +1814,8 @@ stageView = createStageView({
   getListenerCardHeld: () => listenerCardHeld,
   cardIsCovered,
   cardIsClosed,
-  drawnPortrait,
-  displayName,
-  knownName,
-  cardArt,
-  placeHere, renderScene,
+  drawnPortrait, displayName, knownName, cardArt, placeHere, renderScene,
+  getSpeechLevel: () => characterSpeech.speechLevel(Boolean(shownSceneLine && !shownSceneLine.silent && !$("dialogue-text").hidden)),
   getPerformance: () => ({ busy: cardsCooling || (localWordsPending() && narrator.awaitingReply),
     beat: dialogueStack?.getFrontBeat() ?? null,
     voice: $("speech-row").dataset.voice === "playing",

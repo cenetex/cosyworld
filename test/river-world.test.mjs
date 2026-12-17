@@ -1,12 +1,20 @@
 import { expect, it } from "vitest";
 import weather from "../v2/card-game/weather.json" with { type: "json" };
-import { geometry } from "../v2/card-game/black-pond/ink/pond-world.mjs";
-import { riverWorld } from "../v2/card-game/black-pond/ink/river-world.mjs";
-import { sceneBuilder, skyFor } from "../v2/card-game/black-pond/ink/pond-stage.mjs";
-import { realmCamera } from "../v2/card-game/black-pond/ink/realm-camera.mjs";
-import { project } from "../v2/card-game/black-pond/ink/pond-camera.mjs";
+import { geometry } from "../v2/card-game/realms/pond-world.mjs";
+import { riverWorld } from "../v2/card-game/realms/river-world.mjs";
+import { sceneBuilder, skyFor } from "../v2/card-game/realms/stage-meta.mjs";
+import { project } from "../v2/card-game/realms/pond-camera.mjs";
 import { routeSite } from "../v2/card-game/realm-scenes.mjs";
 import { worldOrigin } from "../v2/card-game/realm-routes.mjs";
+import { projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
+
+function liveCamera(id, aspect) {
+  const h = 720, w = Math.round(h * aspect), floor = shoreFloor(h);
+  const site = routeSite(id);
+  const cam = site.region.camera(site, w, h, floor);
+  const foot = projectFoot({ x: 0, y: 0.65, z: 0 }, cam, w, h, floor);
+  return [...cam, foot.projection[1], 1 - foot.projection[2], 0.5];
+}
 import { countryside } from "../v2/card-game/landscape/countryside.mjs";
 import { celestialHorizon } from "../v2/card-game/landscape/celestial-horizon.mjs";
 
@@ -74,9 +82,9 @@ it("brings the lit opening closer on each leg without showing it above ground", 
     expect(points.length, id).toBeGreaterThan(0);
     return points;
   });
-  for (const aspect of [0.46, 1.6, 2.3]) for (const arrival of [true, false]) {
+  for (const aspect of [0.46, 1.6, 2.3]) {
     const heights = doors.map((points, i) => {
-      const camera = realmCamera(route[i], aspect, arrival);
+      const camera = liveCamera(route[i], aspect);
       const projected = points.map(p => project(p, camera, aspect));
       expect(projected.every(([x, y]) => x > 0 && x < 1 && y > 0 && y < 0.76)).toBe(true);
       const ys = projected.map(p => p[1]);

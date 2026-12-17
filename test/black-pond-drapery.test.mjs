@@ -3,9 +3,8 @@ import { expect, it } from "vitest";
 import { greekModels, packedModels } from "../v2/card-game/greek-models.mjs";
 import fates from "../v2/card-game/assets/fate-stage/cast.json" with { type: "json" };
 import { shoreRig } from "../v2/card-game/shore-rig.mjs";
-import { valeModel } from "../v2/card-game/black-pond/vale.mjs";
-import { sculptDrapery } from "../v2/card-game/black-pond/drapery.mjs";
-import { panels, fiberPaths } from "../v2/card-game/black-pond/ink/fiber-paths.mjs";
+import { sculptDrapery } from "../v2/card-game/render/drapery.mjs";
+import { panels, fiberPaths } from "../v2/card-game/render/fiber-paths.mjs";
 
 const read = name => readFileSync(new URL("../v2/card-game/" + name, import.meta.url));
 const response = name => new Response(read(name));
@@ -100,7 +99,6 @@ it.each(["vale", "greek-shipmaster", "greek-rhapsode", "fate-blind", "fate-death
       expect(shore.skin.every(Number.isFinite)).toBe(true);
     }
     shore.dispose();
-    valeModel(gl, bytes, inspect).dispose();
-    expect(matches).toEqual([true, true]);
+    expect(matches).toEqual([true]);
   },
 );

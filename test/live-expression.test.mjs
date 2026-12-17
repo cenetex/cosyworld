@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
 import { blinkPulse, blinkTrack, expressionTrack } from "../v2/card-game/live-expression.mjs";
-import { portraitEnd } from "../v2/card-game/black-pond/face-view.mjs";
+import { portraitEnd } from "../v2/card-game/render/face-view.mjs";
 import { shoreRig } from "../v2/card-game/shore-rig.mjs";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -87,4 +87,36 @@ it("changes the painted face without moving the lamp grip or overriding sleep", 
   pose("Sleep", "speak");
   expect(uploads).toHaveLength(0);
   rig.dispose();
+});
+
+it("keeps blinks and saccades active through track.eyes and respects blind/mad fates", () => {
+  const track = expressionTrack("vale");
+  let sawBlink = false;
+  const gazes = new Set();
+  for (let i = 0; i < 240; i++) {
+    const t = i / 24;
+    const { eye, lid, blink } = track.eyes(t, "right", {});
+    const full = track(t, "listen", "right", {});
+    expect(Math.abs(lid - full.weights[7])).toBeLessThan(0.01);
+    if (blink > 0.8) sawBlink = true;
+    gazes.add(Math.round(eye * 100));
+  }
+  expect(sawBlink).toBe(true);
+  expect(gazes.size).toBeGreaterThan(2);
+  expect(track.eyes(1.2, "left", { blind: true }).lid).toBe(1);
+  expect(track.eyes(1.2, "left", { mad: true }).lid).toBe(0);
+  expect(track.eyes(1.2, "left", { raving: true }).lid).toBe(0);
+});
+
+it("drives mouth opening from speechLevel when provided and falls back when null", () => {
+  const track = expressionTrack("mara");
+  let open = 0.79;
+  for (let i = 0; i < 8; i++) open = track(i * 0.04, "speak", "right", {}, "neutral", 0.9).weights[2];
+  expect(open).toBeLessThan(-0.4);
+  let closed = open;
+  for (let i = 8; i < 20; i++) closed = track(i * 0.04, "speak", "right", {}, "neutral", 0).weights[2];
+  expect(closed).toBeGreaterThan(0.6);
+  expect(expressionTrack("mara")(0.5, "speak", "right", { mute: true }, "neutral", 0.9).weights[2]).toBeCloseTo(0.79, 5);
+  const fallback = expressionTrack("mara")(0.7, "speak", "left", {}, "neutral", null).weights[2];
+  expect(fallback).toBe(expressionTrack("mara")(0.7, "speak", "left").weights[2]);
 });

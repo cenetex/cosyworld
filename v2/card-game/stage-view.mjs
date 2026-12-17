@@ -3,8 +3,7 @@ import { castPortraits } from "./cast-portraits.mjs";
 import coreLocations from "./assets/staging/core.json" with { type: "json" };
 import greekLocations from "./assets/staging/greek.json" with { type: "json" };
 import worldLocations from "./assets/staging/worlds.json" with { type: "json" };
-import { inkRegion } from "./greek-stage-policy.mjs";
-import { greekStage, stageRole, storyPortrait } from "./greek-stage.mjs";
+import { inkRegion, stageRole, storyPortrait } from "./greek-stage.mjs";
 import { transformPortrait } from "./card-level-up.mjs";
 import { renderStandingResolve } from "./combat-view.mjs";
 import { renderCoordinateReadout } from "./coordinate-view.mjs";
@@ -41,7 +40,6 @@ import * as cardCamera from "./card-camera.mjs";
 import * as liveExpression from "./live-expression.mjs";
 import { tableHolder } from "./mystery-view.mjs";
 import { createBurial } from "./rites-view.mjs";
-import { stationDoors } from "./shore-scenes.mjs";
 import { actorFates } from "./shore-accessories.mjs";
 import { actorProps, stageProps } from "./shore-props.mjs";
 import { createShoreView } from "./shore-view.mjs";
@@ -123,15 +121,15 @@ export function createStageView({
   cardArt,
   placeHere,
   renderScene,
+  getSpeechLevel = () => null,
   getPerformance = () => ({}),
 }) {
   const shore = createShoreView({
     renderScene,
-    stage, cast, backdrop, reducedMotion, cardIsCovered, cardIsClosed, getSelected, dropFigure,
+    stage, cast, backdrop, reducedMotion, cardIsCovered, cardIsClosed, getSelected, dropFigure, getSpeechLevel,
   });
   const burial = createBurial(stage, reducedMotion, renderScene);
   const gestures = createStageGestures(cast, reducedMotion, cardIsClosed);
-  const showGreekCast = greekStage(stage, reducedMotion, shore.inkUnavailable);
   let shot, latestPerformance = null;
   function frameCard(ids, play = false) {
     const world = getWorld(), viewer = currentActor(world);
@@ -142,7 +140,6 @@ export function createStageView({
     latestPerformance = perf ?? null;
     stage.dataset.performancePhase = latestPerformance?.phase || "idle";
     shore.setPerformance?.(latestPerformance);
-    showGreekCast.setPerformance?.(latestPerformance);
   }
   const syncPerformance = createPerformanceSync({ read: getPerformance, apply: setPerformance });
   let renderedCast = "";
@@ -662,24 +659,6 @@ export function createStageView({
     const obscured = blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
       trailDarkness >= 1 || stage.dataset.combat === "true";
     castPortraits(models, rite || reviewing || obscured, id);
-    showGreekCast(rite ? [] : models.filter(({ actor }) => !shore.owns(actor.id)), {
-      locationId: scene.locationId, pack,
-      landscape: region && !rite ? {
-        id, painting, night, trailDarkness, frame, astro, seed: view.run?.seed ?? 143,
-        scenery: view.elysiumCoordinates?.[id]?.scenery,
-        oak: id === "forest-oak" && !cardIsCovered("oak") && !drawnPortrait("oak") &&
-          view.actors.oak?.place === id && (view.actors.oak.sleeping ? "Sleep" : "Idle"),
-        doors: id === "behind-station" ? stationDoors(world, cardIsClosed) : undefined,
-        itemsOnly: Boolean(upgrade || travel ||
-          (resident && !home) || /polynices-hollow/.test(painting)),
-        station: !cardIsCovered("station"),
-        back: !cardIsCovered("behind-station"),
-        mirror: !cardIsCovered("attic"),
-        lit: lamp,
-      } : null,
-      obscured,
-      reviewing: paintedReview,
-    });
     setPerformance(latestPerformance);
     // A reveal off stage (a place card, someone elsewhere) fades nothing later.
     stageReveals.clear();

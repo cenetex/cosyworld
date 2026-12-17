@@ -1,8 +1,8 @@
 import { shoreRig } from "./shore-rig.mjs";
 import { actorHeight } from "./shore-route.mjs";
 import { greekModels } from "./greek-models.mjs";
-import { link } from "./black-pond/ink/tracing.mjs";
-import { brush } from "./black-pond/paint.mjs";
+import { link } from "./render/tracing.mjs";
+import { brush } from "./render/paint.mjs";
 import { weakDevice } from "./depth-parallax.mjs";
 import { sub, cross, unit, dot, geometry } from "./rites-mesh.mjs";
 import { vertex, fragment, screen, sky, finish } from "./rites-light.mjs";
@@ -201,7 +201,7 @@ export async function createStage(canvas,setting,ids,signal) {
         gl.uniform1i(u.reposed,Number(rest));
         gl.uniformMatrix3fv(u.rotate,false,rot);
         gl.uniformMatrix4fv(u.bones,false,actor.skin);
-        actor.draw(u.part);
+        actor.draw(u.part, u.vertexOffset);
       }
       gl.disable(gl.DEPTH_TEST);
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);

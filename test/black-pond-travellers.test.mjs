@@ -1,16 +1,15 @@
-import { it, expect } from "vitest";
+import { it, expect, afterEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
-import { pond, wardrobe } from "../v2/card-game/black-pond/ink/cast.mjs";
 import { humanAvatars } from "../v2/card-game/human-cast.mjs";
 import { publicAssets } from "../v2/card-game/public-assets.mjs";
-import { valeModel } from "../v2/card-game/black-pond/vale.mjs";
+import { shoreRig } from "../v2/card-game/shore-rig.mjs";
 import recipes from "../v2/scripts/travellers/recipes.json" with { type: "json" };
+
+afterEach(() => vi.unstubAllGlobals());
 
 const files = new Set(publicAssets.map(({ file }) => file));
 
-it("publishes the studio and maps the visitors by actor ID", () => {
-  for (const extension of ["mjs", "css", "html"])
-    expect(files.has("black-pond/travellers." + extension)).toBe(true);
+it("maps the visitors by actor ID", () => {
   expect(Object.keys(recipes).sort()).toEqual(
     humanAvatars
       .map((a) => a.id)
@@ -21,7 +20,8 @@ it("publishes the studio and maps the visitors by actor ID", () => {
 
 it.each(humanAvatars)(
   "loads, poses and releases $name on the pond rig",
-  ({ id, name }) => {
+  async ({ id, name }) => {
+    vi.stubGlobal("createImageBitmap", async () => ({ close() {} }));
     const path = "assets/black-pond/" + id + ".glb";
     expect(files.has(path)).toBe(true);
     const raw = readFileSync(
@@ -57,34 +57,36 @@ it.each(humanAvatars)(
     const dispose = (h) => expect(handles.delete(h)).toBe(true);
     const noop = () => {};
     let valid = true;
-    const actor = valeModel(
+    const actor = await shoreRig(
       {
         createBuffer: create,
         createVertexArray: create,
+        createTexture: create,
         deleteBuffer: dispose,
         deleteVertexArray: dispose,
+        deleteTexture: dispose,
         bindBuffer: noop,
-        bufferData: noop,
+        bufferData: (_, values) => {
+          if (values?.every) valid &&= values.every(Number.isFinite);
+        },
         bindVertexArray: noop,
         enableVertexAttribArray: noop,
         vertexAttribPointer: noop,
-        bufferSubData: (_, offset, values) => {
-          valid &&= Number.isFinite(offset) && values.every(Number.isFinite);
-        },
+        activeTexture: noop,
+        bindTexture: noop,
+        texImage2D: noop,
+        generateMipmap: noop,
       },
       raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength),
     );
-    expect(actor.pieces).toEqual(wardrobe(pond.find((a) => a.id === id)));
-    expect(actor.pieces.map((p) => p.slot)).toEqual(
+    expect(mesh.extras.pieces.map((p) => p.slot)).toEqual(
       expect.arrayContaining(["hair", "cut", "palette"]),
     );
-    for (const piece of actor.pieces)
+    for (const piece of mesh.extras.pieces)
       expect(piece.rarity).toMatch(/^(common|uncommon|rare|epic|legendary)$/);
-    expect(actor.clips.size).toBe(id === "ada" ? 2 : 10);
+    expect(actor.clips.has("Idle")).toBe(true);
     expect(actor.clips.has("Walk")).toBe(id !== "ada");
-    expect(actor.locomotion).toBe(id === "ada" ? "Roll" : "Walk");
-    expect(actor.surface).toBe(true);
-    expect(actor.framing.height).toBeCloseTo(id === "ada" ? 1.43 : 1.83);
+    expect(actor.clips.size).toBe(id === "ada" ? 3 : 11);
     const atRest = actor.pose(0);
     expect(atRest[1]).toBeGreaterThan(0);
     for (const [clip, { duration, cue }] of actor.clips) {
@@ -95,7 +97,7 @@ it.each(humanAvatars)(
       }
     }
     expect(valid).toBe(true);
-    expect(actor.pose(8)).toEqual(atRest);
+    expect(actor.pose(8, "Idle")).toEqual(atRest);
     actor.dispose();
     expect(handles.size).toBe(0);
   },

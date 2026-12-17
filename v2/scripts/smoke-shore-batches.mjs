@@ -108,7 +108,7 @@ export async function checkTerrainBatches(browser, origin) {
         if (pixels[0] < pixels[1] + 90) throw Error("Painted horizon obscures the foreground");
         gpu._clear_terrain();
       }
-      const { painter } = await import("./black-pond/ink/pond-paint.mjs");
+      const { painter } = await import("./realms/pond-paint.mjs");
       const ink = painter(gl, true);
       data[139] = 1;
       gpu.vertices = plate;

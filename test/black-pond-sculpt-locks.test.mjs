@@ -3,7 +3,6 @@ import { afterEach, expect, it, vi } from "vitest";
 import { greekModels, packedModels } from "../v2/card-game/greek-models.mjs";
 import fate from "../v2/card-game/assets/fate-stage/cast.json" with { type: "json" };
 import { shoreRig } from "../v2/card-game/shore-rig.mjs";
-import { valeModel } from "../v2/card-game/black-pond/vale.mjs";
 
 const read = file => readFileSync(new URL("../v2/card-game/" + file, import.meta.url));
 const load = path => new Response(read(path));
@@ -46,10 +45,6 @@ it.each(["vale", "greek-shipmaster", "fate-death", "greek-guard"])(
     else expect(changed).toBeGreaterThan(500);
     expect(indices.every(i => i < positions.length / 3)).toBe(true);
     rig.dispose();
-    const model = valeModel(gl, buffer, inspect);
-    expect(positions.every((v, i) => v === mesh.positions[i])).toBe(true);
-    expect(indices.every((v, i) => v === mesh.indices[i])).toBe(true);
-    model.dispose();
     expect(source.equals(Buffer.from(buffer))).toBe(true);
   },
 );

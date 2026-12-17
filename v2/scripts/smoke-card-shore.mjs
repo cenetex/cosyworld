@@ -75,6 +75,16 @@ async function scene(
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(
     ({ key, save, seen }) => {
+      const context = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, options) {
+        return context.call(
+          this,
+          type,
+          this.id === "shore-canvas" && type === "webgl2"
+            ? { ...options, preserveDrawingBuffer: true }
+            : options,
+        );
+      };
       window.shoreStrokes = 0;
       const api = WebGL2RenderingContext.prototype;
       const draw = api.drawElements;
@@ -239,14 +249,6 @@ async function station() {
       assert.deepEqual(station.map(actor => actor.id).sort(), ["keeper","moth","vale"]);
       for (const {id,body,pigment} of station)
         assert(body > 300 && pigment > body * .25, id + " retains painted colour under the ink");
-      for (const id of ["oil", "cloth", "bell"]) {
-        const prop = stage.locator('[data-item="' + id + '"] > [data-ink-prop]');
-        await prop.waitFor();
-        assert(await prop.evaluate(el =>
-          getComputedStyle(el.parentElement.querySelector("img")).opacity === "0" &&
-          el.getContext("2d").getImageData(0,0,el.width,el.height).data.some(n => n > 0)
-        ), "Traced " + id + " replaces its cutout");
-      }
     }
     if (target === "behind-station") assert.equal(await keeper.count(), 0);
   }

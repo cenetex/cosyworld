@@ -4,8 +4,6 @@ import { groupClose, projectFoot, shoreFloor } from "../v2/card-game/shore-route
 import { routeSite } from "../v2/card-game/realm-scenes.mjs";
 import { realmPlaces } from "../v2/card-game/realm-routes.mjs";
 import { locationWeather } from "../v2/card-game/weather.mjs";
-import { fixedCamera, mark, project } from "../v2/card-game/black-pond/ink/pond-camera.mjs";
-import { liftHorizon, realmCamera } from "../v2/card-game/black-pond/ink/realm-camera.mjs";
 
 const outside = id => openSky(id, locationWeather({ turn: 36 }, id)?.exposure);
 
@@ -46,17 +44,5 @@ it.each([[390, 844], [1400, 900], [844, 390]])("frames the stars above the trave
     }
     expect(foot.top / h, id).toBeLessThan(floor);
     expect(foot.top - 1.72 * foot.pixels, id).toBeGreaterThan(.06 * h);
-  }
-});
-
-it("holds the fixed camera's floor mark steady under the rising sky", () => {
-  for (const aspect of [.46, 1.7]) {
-    for (const pond of [false, true]) {
-      const base = pond ? fixedCamera("stage", aspect) : realmCamera("greek-harbor", aspect);
-      const anchor = pond ? mark : [0, .65, 0];
-      const night = liftHorizon(base, 1, pond);
-      expect(night[5]).toBeGreaterThan(.6);
-      expect(project(anchor, night, aspect)[1]).toBeCloseTo(project(anchor, base, aspect)[1]);
-    }
   }
 });

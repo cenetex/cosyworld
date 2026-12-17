@@ -1,5 +1,5 @@
-import { objectModel } from "./black-pond/ink/pond-world.mjs";
-import { strokePart } from "./black-pond/ink/surface-ink.mjs";
+import { objectModel } from "./realms/pond-world.mjs";
+import { strokePart } from "./render/surface-ink.mjs";
 import { kiteArt } from "./kite-art.mjs";
 import { cross, geometry, sub, unit } from "./rites-mesh.mjs";
 import { activeWeapon, shieldOfGuard, variantOf, wearsShield } from "./rules.mjs";

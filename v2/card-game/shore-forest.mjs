@@ -1,7 +1,7 @@
 import { effects } from "./shore-materials.mjs";
 import { station, yard } from "./landscape/surfaces.mjs";
 import { buildBank, wall } from "./landscape/bank.mjs";
-import { lookingGlass } from "./black-pond/ink/looking-glass.mjs";
+import { lookingGlass } from "./realms/looking-glass.mjs";
 import { tile } from "./landscape/relief.mjs";
 
 const plank = [0.146, 0.664, 0.89, 0.966];

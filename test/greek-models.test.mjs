@@ -1,8 +1,7 @@
-import { greek, wardrobe } from "../v2/card-game/black-pond/ink/cast.mjs";
 import { deflateSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { it, expect } from "vitest";
+import { it, expect, afterEach, vi } from "vitest";
 import packs from "../v2/card-game/packs.json" with { type: "json" };
 import cast from "../v2/card-game/assets/greek-stage/cast.json" with { type: "json" };
 import {
@@ -10,8 +9,10 @@ import {
   greekModels,
   assembleModel,
 } from "../v2/card-game/greek-models.mjs";
-import { player } from "../v2/card-game/black-pond/studio-stage.mjs";
+import { shoreRig } from "../v2/card-game/shore-rig.mjs";
 import { publicAssets } from "../v2/card-game/public-assets.mjs";
+
+afterEach(() => vi.unstubAllGlobals());
 
 const first = "greek-antigone";
 const fileResponse = (file) =>
@@ -46,6 +47,7 @@ it("gives every Greek Drama role a published model and keeps repeated roles sepa
 });
 
 it("restores every GLB from a single shared download and animates each rig", async () => {
+  vi.stubGlobal("createImageBitmap", async () => ({ close() {} }));
   let requests = 0;
   const get = greekModels(async (file) => {
     requests++;
@@ -55,14 +57,19 @@ it("restores every GLB from a single shared download and animates each rig", asy
   const gl = {
     createBuffer: () => ({}),
     createVertexArray: () => ({}),
+    createTexture: () => ({}),
     bindBuffer: noop,
     bufferData: noop,
     bindVertexArray: noop,
     enableVertexAttribArray: noop,
     vertexAttribPointer: noop,
-    bufferSubData: noop,
+    activeTexture: noop,
+    bindTexture: noop,
+    texImage2D: noop,
+    generateMipmap: noop,
     deleteVertexArray: noop,
     deleteBuffer: noop,
+    deleteTexture: noop,
   };
   for (const [id, [length, hash]] of Object.entries(cast.models)) {
     const bytes = await get(id);
@@ -70,36 +77,23 @@ it("restores every GLB from a single shared download and animates each rig", asy
     expect(
       createHash("sha256").update(new Uint8Array(bytes)).digest("hex"),
     ).toBe(hash);
-    const actor = player(gl, { id }, bytes);
-    expect(actor.model.pieces, id).toEqual(
-      wardrobe(greek.find((a) => a.id === id)),
-    );
+    const size = new DataView(bytes).getUint32(12, true);
+    const mesh = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 20, size))).meshes[0];
     expect(
-      actor.model.pieces.map((p) => p.slot),
+      mesh.extras.pieces.map((p) => p.slot),
       id,
     ).toEqual(expect.arrayContaining(["hair", "cut", "palette"]));
-    for (const piece of actor.model.pieces)
+    for (const piece of mesh.extras.pieces)
       expect(piece.rarity, id).toMatch(
         /^(common|uncommon|rare|epic|legendary)$/,
       );
-    expect(actor.model.hasHem, id).toBe(true);
-    for (const walk of [false, true]) {
-      const { model, offset } = actor.pose({
-        walk,
-        time: 0.25,
-        dt: 1 / 24,
-        angle: 0.1,
-        moving: true,
-        wind: true,
-        detail: true,
-        ensemble: true,
-      });
-      expect(
-        model.skin.every(Number.isFinite) && offset.every(Number.isFinite),
-        id,
-      ).toBe(true);
+    const rig = await shoreRig(gl, bytes);
+    for (const clip of ["Idle", "Walk"]) {
+      rig.pose(0.25, clip);
+      rig.secondary(1 / 24, true, false);
+      expect(rig.skin.every(Number.isFinite), id).toBe(true);
     }
-    actor.model.dispose();
+    rig.dispose();
   }
   expect(requests).toBe(Object.keys(cast.models).length + 1);
 }, 30000);

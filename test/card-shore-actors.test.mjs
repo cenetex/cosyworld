@@ -70,3 +70,44 @@ it.each(["greek-ismene", "greek-creon", "greek-guard"])("keeps %s looking level 
   expect(Math.abs(Math.atan2(x, z))).toBeLessThan(.15);
   rig.dispose();
 });
+
+it.each(["nell", "ada"])("steps secondary physics and eye weights on %s via shoreRig", async (id) => {
+  const gl = new Proxy({}, { get: () => () => {} });
+  const bytes = new Uint8Array(readFileSync(new URL(`../v2/card-game/assets/black-pond/${id}.glb`, import.meta.url)));
+  const rig = await shoreRig(gl, bytes.buffer);
+  expect(typeof rig.secondary).toBe("function");
+  rig.pose(0.25, "Walk");
+  rig.secondary(1 / 60, true, true);
+  rig.secondary(1 / 60, true, false);
+  expect(rig.skin.every(Number.isFinite)).toBe(true);
+  rig.pose(0.25, "Idle", null, 1, null, null, { eyeWeights: { eye: 0.2, lid: 1, blink: 1 } });
+  expect(rig.blink).toEqual([1, 1]);
+  rig.dispose();
+});
+
+it("places sculpted procedural creatures across both terrain and room casts", async () => {
+  const { advance, companyRig, placement, sceneRig } = await import("../v2/card-game/shore-route.mjs");
+  const { companyHome } = await import("../v2/card-game/shore-company.mjs");
+  const { scenes } = await import("../v2/card-game/shore-scenes.mjs");
+  for (const id of ["badger", "listener", "rati", "wilderness-briar-boar", "hoppycat-glim-twice"]) {
+    expect(companyRig(id), id).toBe(true);
+    expect(sceneRig(id, false), id).toBe(id);
+    expect(sceneRig(id, true), id).toBe(id);
+  }
+  const site = scenes.get("wilderness-whispering-glade");
+  const camera = site.region.camera({ leg: site.leg, u: site.u }, 1280, 720, 0.74);
+  const noop = () => {};
+  const makeEl = (id) => ({
+    dataset: { avatar: id },
+    hasAttribute: () => false,
+    style: { setProperty: noop, removeProperty: noop },
+  });
+  const actors = [
+    { id: "vale", pose: "listen", figure: makeEl("vale") },
+    { id: "wilderness-briar-boar", pose: "listen", figure: makeEl("wilderness-briar-boar") },
+  ];
+  const cast = { children: actors.map(a => a.figure), getBoundingClientRect: () => ({ left: 0, top: 0, width: 1280, height: 720 }) };
+  advance({ site, region: site.region, traveler: "vale", actors }, null, camera, 0.74, 1, { left: 0, top: 0, width: 1280, height: 720 }, cast);
+  expect(Number.isFinite(placement.get(actors[1].figure).point.y)).toBe(true);
+  expect(Number.isFinite(companyHome(site, { id: "wilderness-briar-boar", slot: 1 }, 0).x)).toBe(true);
+});

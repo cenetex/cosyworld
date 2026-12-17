@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { lookingGlass } from "../v2/card-game/black-pond/ink/looking-glass.mjs";
+import { lookingGlass } from "../v2/card-game/realms/looking-glass.mjs";
 
 it("fits the pond aperture and keeps the lit attic behind the engraving", () => {
   const { triangles, paths } = lookingGlass();

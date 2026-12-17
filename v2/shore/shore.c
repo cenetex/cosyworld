@@ -484,7 +484,7 @@ EMSCRIPTEN_KEEPALIVE int init(void) {
   a.antialias = 0;
   a.depth = 0;
   a.stencil = 0;
-  a.preserveDrawingBuffer = 1;
+  a.preserveDrawingBuffer = 0;
   EMSCRIPTEN_WEBGL_CONTEXT_HANDLE ctx =
       emscripten_webgl_create_context("#shore-canvas", &a);
   if (ctx <= 0 ||

@@ -1,4 +1,4 @@
-import { link } from "./black-pond/ink/tracing.mjs";
+import { link } from "./render/tracing.mjs";
 
 const screen = `#version 300 es
 precision highp float;

@@ -5,7 +5,10 @@ import { shareContext, shareModel, unshareModel } from "./cast-portraits.mjs";
 import { combatCue, combatJoints, sampleJoints } from "./shore-combat.mjs";
 import { propMount } from "./shore-props.mjs";
 import { placement, playable, sceneRig, companyRig } from "./shore-route.mjs";
-import { sceneTracer } from "./black-pond/ink/tracing.mjs";
+import { sceneTracer } from "./render/tracing.mjs";
+import { figureView, sculpted, sculpture } from "./render/stage-figures.mjs";
+import { painter } from "./realms/pond-paint.mjs";
+import { stagePalette } from "./stage-light-view.mjs";
 import { liveCue } from "./greek-stage.mjs";
 
 const traveller = id => playable(id) || companyRig(id);
@@ -148,7 +151,127 @@ function sample(current, now, combat, toward) {
   };
 }
 
-function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id, live = () => null) {
+function sculptedPortrait(stage, id, ready, sceneGL, getSculptPaint, live) {
+  let figure, current, mounted, company = false, seen, stopped = false;
+
+  function hide() {
+    if (figure) {
+      delete figure.dataset.shoreModel;
+      delete figure.dataset.shorePending;
+    }
+    figure = current = null;
+  }
+
+  function refresh() {
+    if (!figure || document.hidden) return;
+    if (!sceneGL || (!company && stage.hasAttribute("data-combat"))) {
+      delete figure.dataset.shoreModel;
+      delete figure.dataset.shorePending;
+    }
+  }
+
+  function mountSculpture() {
+    const paint = getSculptPaint();
+    const asleep = Boolean(current.rest);
+    if (!paint || (mounted && mounted.asleep === asleep)) return mounted;
+    mounted?.mesh.dispose();
+    const model = sculpture(id, asleep);
+    mounted = { asleep, mesh: paint.mount(model), paint };
+    return mounted;
+  }
+
+  return {
+    role: id,
+    update(state) {
+      if (stopped) return;
+      const actor = visibleActor(stage, state, id);
+      if (!actor || !sceneGL) return hide();
+      const prior = current;
+      if (actor.figure !== figure) {
+        hide();
+        figure = actor.figure;
+      }
+      company = !!(actor.remote || state.company);
+      seen = actor;
+      const place = actor.remote?.site.id ?? state.place ?? stage.querySelector("#backdrop")?.dataset.place;
+      current = performanceFor(prior, actor, state, place, performance.now(), live());
+      mountSculpture();
+      refresh();
+    },
+    perform() {
+      if (!seen || !current || stopped) return;
+      current = { ...current, ...expressionOf(seen, live()) };
+    },
+    dispose() {
+      if (stopped) return;
+      stopped = true;
+      hide();
+      mounted?.mesh.dispose();
+      mounted = null;
+    },
+    step(now) {
+      if (stopped || !figure || !current || !sceneGL || (!company && stage.hasAttribute("data-combat"))) return null;
+      const route = placement.get(figure);
+      if (
+        !route ||
+        route.offscreen ||
+        (!seen.remote && !stage.contains(figure)) ||
+        (!seen.leaving && figure.getAttribute("aria-hidden") === "true") ||
+        figure.classList.contains("entering")
+      )
+        return null;
+      const target = mountSculpture();
+      if (!target) return null;
+      const [angle] = figureView(id);
+      const t = current.reduced ? 0 : (now - current.start) / 1000;
+      const motion = !current.reduced;
+      const speaking = current.expression === "speak" || current.typing;
+      const swing = !motion || current.rest || id === "listener" ? 0
+        : route.walking ? 0.084 * Math.sin(11 * t)
+        : speaking ? 0.064 * Math.sin(4 * t)
+        : 0;
+      const baseTurn = route.walking ? route.turn : route.restTurn ?? (current.facing === "left" ? -1 : 1) * angle;
+      const turn = baseTurn + swing;
+      const breath = motion && current.rest !== "Repose" && id !== "listener" && id !== "hoppycat-glim-twice"
+        ? 0.009 * Math.sin(t * (current.rest ? 1.34 : 2.12)) : 0;
+      if (figure.hasAttribute("data-shore-pending")) delete figure.dataset.shorePending;
+      if (!figure.dataset.shoreModel) {
+        figure.dataset.shoreModel = id;
+        ready?.();
+      }
+      function drawSculpt(_scene, mirror, data) {
+        if (!data) return;
+        const { x, y, z } = route.point;
+        const camera = [...data.subarray(4, 8), data[9], 1 - data[10], 0.5];
+        const part = {
+          ...target.mesh,
+          pose: [x, y, z, turn],
+          offset: [x, y, z],
+          breath,
+          figure: true,
+          visibility: route.presence ?? 1,
+        };
+        target.paint.render([part], camera, sceneGL.canvas.width, sceneGL.canvas.height, {
+          palette: stagePalette(stage),
+          origin: data.subarray(136, 139),
+          wick: data[31] ? data.subarray(28, 31) : null,
+          glow: current.night ? 0.58 : 1,
+          mirror: mirror ? -1 : 1,
+          finish: mirror ? "paint" : "trace",
+          weight: 1.18,
+        }, false);
+      }
+      drawSculpt.strokes = () => {};
+      return drawSculpt;
+    },
+    refresh,
+    dead: () => stopped,
+    ready: () => !!figure && !!mounted,
+  };
+}
+
+function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id, live = () => null, getSpeechLevel = () => null, getSculptPaint = () => null) {
+  if (sculpted(id)) return sculptedPortrait(stage, id, ready, sceneGL, getSculptPaint, live);
   let viewer, shotStart, remote, seen;
   let figure, canvas, gl, draw, observer, current;
   let resources, mesh, loading, deadline, delayed;
@@ -257,7 +380,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id, live = (
           const angle = role === "near" ? 2.58 : 0.51;
           pose.turn = sign * (1.12 + (angle - 1.12) * t * t * (3 - 2 * t));
         }
-        const [dx, y] = draw({ ...pose, now });
+        const [dx, y] = draw({ ...pose, speechLevel: pose.typing ? getSpeechLevel() : null, now });
         if (draw.head) portraitHeads.set(canvas, draw.head);
         grip(draw.hasHeld, dx, y, h);
         if (!last && (gl.isContextLost() || gl.getError() !== gl.NO_ERROR))
@@ -478,7 +601,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id, live = (
     const framePose = sample(current, now, stance, figure.dataset.facing);
     if (!stance && (cue || standing) && current.combatProps) framePose.props = current.combatProps;
     const pose = mesh(
-      { ...framePose, now },
+      { ...framePose, speechLevel: framePose.typing ? getSpeechLevel() : null, now },
       figure,
     );
     if (!pose) return null;
@@ -495,9 +618,11 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id, live = (
   return { role, update, perform, dispose, step, refresh, dead: () => stopped, ready: () => !!figure && !!mesh && (!current.lamp || mesh.lampReady) };
 }
 
-export function createShoreActors(stage, ready, gl) {
+export function createShoreActors(stage, ready, gl, getSpeechLevel = () => null) {
   const trace = gl && sceneTracer(gl);
   if (gl) shareContext(gl);
+  let sculptPaint;
+  const getSculptPaint = () => (sculptPaint ??= gl && painter(gl, true));
   let lamp;
   const prop = () => (lamp ??= fetchModel("lamp").catch((error) => {
     lamp = null;
@@ -534,7 +659,7 @@ export function createShoreActors(stage, ready, gl) {
         : Array.from(layers.values(), layer => layer.step(now)).filter(Boolean);
       return draws.length;
     },
-    render(mirror) {
+    render(mirror, data, time) {
       gl.activeTexture(gl.TEXTURE0);
       gl.bindSampler(0, null);
       gl.enable(gl.DEPTH_TEST);
@@ -544,7 +669,17 @@ export function createShoreActors(stage, ready, gl) {
       gl.disable(gl.CULL_FACE);
       gl.colorMask(true, true, true, true);
       try {
-        for (const draw of draws) draw(scene, mirror);
+        for (const draw of draws) {
+          draw(scene, mirror, data, time);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindSampler(0, null);
+          gl.enable(gl.DEPTH_TEST);
+          gl.depthMask(true);
+          gl.depthFunc(gl.LESS);
+          gl.disable(gl.BLEND);
+          gl.disable(gl.CULL_FACE);
+          gl.colorMask(true, true, true, true);
+        }
         if (!mirror) {
           castPaint = trace.draw(() => {
             for (const draw of draws) draw.strokes();
@@ -567,7 +702,7 @@ export function createShoreActors(stage, ready, gl) {
         active.add(id);
         if (layers.get(id)?.role === role && !(moved && layers.get(id).dead())) continue;
         layers.get(id)?.dispose();
-        layers.set(id, portrait(stage, id, prop, ready, gl, rigReady, role, live));
+        layers.set(id, portrait(stage, id, prop, ready, gl, rigReady, role, live, getSpeechLevel, getSculptPaint));
       }
       for (const [id, layer] of layers) {
         if ((companyRig(id) || (playable(id) && id !== "vale")) && !active.has(id)) {
@@ -579,6 +714,7 @@ export function createShoreActors(stage, ready, gl) {
     dispose() {
       changes.disconnect();
       trace?.dispose();
+      sculptPaint?.dispose();
       if (gl) shareContext();
       for (const layer of layers.values()) layer.dispose();
     },

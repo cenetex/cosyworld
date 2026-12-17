@@ -1,4 +1,4 @@
-import { constellations } from "../card-game/black-pond/ink/constellations.mjs";
+import { constellations } from "../card-game/realms/constellations.mjs";
 import { amber } from "../card-game/stage-palette.mjs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";

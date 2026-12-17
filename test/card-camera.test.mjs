@@ -1,8 +1,6 @@
 import { expect, it } from "vitest";
 import { cardCamera, cardShot, cameraMove, followCamera } from "../v2/card-game/card-camera.mjs";
 import { projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
-import { realmCamera, realmFocus } from "../v2/card-game/black-pond/ink/realm-camera.mjs";
-import { project } from "../v2/card-game/black-pond/ink/pond-camera.mjs";
 
 const world = { actors: { vale: {place: "well"}, elder: {place: "well"} } };
 const shot = (id, holder, play) => cardShot(world, "vale", id, holder, play);
@@ -107,18 +105,4 @@ it("pans slightly toward the voice and takes the short path around the yaw seam"
   expect(mid[3]).toBeCloseTo(Math.PI);
   expect(mid[4]).toBe(2);
   expect(move(null,base,310,true)).toBe(base);
-});
-
-it("holds the room floor in place as the camera moves around either shoulder", () => {
-  for (const aspect of [.46, 1.6, 2.16]) {
-    const base = realmCamera("attic", aspect);
-    for (const left of [true,false]) {
-      const frame = realmFocus(base,{kind:"face",subject:"vale",left},aspect);
-      const [x,y,scale] = project([0,.65,0],frame,aspect);
-      expect(x).toBeCloseTo(.5);
-      expect(y).toBeCloseTo(.761);
-      expect(scale).toBeGreaterThan(project([0,.65,0],base,aspect)[2]);
-      expect(Math.sign(frame[3]-base[3])).toBe(left ? -1 : 1);
-    }
-  }
 });

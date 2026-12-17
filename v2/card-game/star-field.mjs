@@ -1,4 +1,4 @@
-import { soulPoint } from "./black-pond/ink/constellations.mjs";
+import { soulPoint } from "./realms/constellations.mjs";
 import { soulLights } from "./world/soul-shrine.mjs";
 import { bearers, spiritOfferingCount, starReading } from "./rules.mjs";
 

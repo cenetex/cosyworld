@@ -30,6 +30,16 @@ async function check(browser, origin, actor, motion, touch) {
   try {
     await page.addInitScript(
       ({ actor, seen }) => {
+        const context = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (type, options) {
+          return context.call(
+            this,
+            type,
+            this.id === "shore-canvas" && type === "webgl2"
+              ? { ...options, preserveDrawingBuffer: true }
+              : options,
+          );
+        };
         localStorage.setItem(
           "cosyworld.reflected-shore.v1.shared.shore-test." + actor + ".seen",
           JSON.stringify(seen),

@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 import { packThings } from "../v2/card-game/pack-registry.mjs";
 import { kiteAssets } from "../v2/card-game/kite-art.mjs";
-import { hasKeepsake, keepsakeModel } from "../v2/card-game/black-pond/ink/keepsakes.mjs";
-import { hasRelic } from "../v2/card-game/black-pond/ink/relics.mjs";
-import { itemModel } from "../v2/card-game/black-pond/ink/pond-items.mjs";
+import { hasKeepsake, keepsakeModel } from "../v2/card-game/realms/keepsakes.mjs";
+import { hasRelic } from "../v2/card-game/realms/relics.mjs";
+import { itemModel } from "../v2/card-game/realms/pond-items.mjs";
 
 const pigment = /^#[0-9a-f]{6}$/u;
 const point = (p) => p.length === 3 && p.every(Number.isFinite);

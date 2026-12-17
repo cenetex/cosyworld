@@ -541,4 +541,30 @@ describe("the card character voices", () => {
     expect(f.speech.busy).toBe(false);
     expect(f.sources[0].stop).not.toHaveBeenCalled();
   });
+  it("reports null level when idle or without analyser, and live RMS when playing", async () => {
+    const idle = fixture();
+    expect(idle.speech.level()).toBeNull();
+    idle.speech.unlock();
+    idle.speech.show("no-analyser", "vale", "Quiet.");
+    await tick();
+    expect(idle.speech.level()).toBeNull();
+
+    const f = fixture();
+    f.context.createAnalyser = () => ({
+      fftSize: 256,
+      smoothingTimeConstant: 0,
+      connect: vi.fn(),
+      getFloatTimeDomainData(out) {
+        for (let i = 0; i < out.length; i++) out[i] = 0.25 * Math.sin(i * 0.4);
+      },
+    });
+    f.speech.unlock();
+    f.speech.show("voiced", "vale", "Listen closely.");
+    await tick();
+    const active = f.speech.level();
+    expect(active).toBeGreaterThan(0.2);
+    expect(active).toBeLessThanOrEqual(1);
+    f.sources[0].onended();
+    expect(f.speech.level()).toBeNull();
+  });
 });

@@ -253,6 +253,14 @@ export function createCharacterSpeech({
   now = () => Date.now(),
 } = {}) {
   let context,
+    analyser = null,
+    analyserContext = null,
+    samples = null,
+    peak = 0.14,
+    cadencePulse = 0,
+    cadenceAt = 0,
+    cadenceShown = 0,
+    cadenceKey = "",
     source = null,
     playing = null,
     shown = null,
@@ -262,6 +270,22 @@ export function createCharacterSpeech({
     paused = false;
   const queue = [];
   const running = () => Boolean(context && context.state === "running");
+  function voiceInput() {
+    if (!context || typeof context.createAnalyser !== "function")
+      return voiceTone(context);
+    if (analyserContext !== context) {
+      analyser = context.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.45;
+      analyser.connect(voiceTone(context));
+      analyserContext = context;
+      samples =
+        typeof analyser.getFloatTimeDomainData === "function"
+          ? new Float32Array(analyser.fftSize)
+          : new Uint8Array(analyser.fftSize);
+    }
+    return analyser;
+  }
   const pending = (entry) =>
     Boolean(entry && (playing === entry || queue.includes(entry)));
   function state() {
@@ -346,7 +370,8 @@ export function createCharacterSpeech({
           const node = context.createBufferSource();
           source = node;
           node.buffer = buffer;
-          node.connect(voiceTone(context));
+          peak = 0.14;
+          node.connect(voiceInput());
           node.onended = () => {
             if (source !== node) return;
             node.disconnect();
@@ -508,6 +533,48 @@ export function createCharacterSpeech({
     },
     get busy() {
       return Boolean(enabled && running() && pending(shown?.entry));
+    },
+    cadence(value) {
+      if (cadenceKey !== value.key) {
+        cadenceKey = value.key;
+        cadenceShown = 0;
+        cadencePulse = 0;
+      }
+      if (!value.instant && !value.pageComplete && value.shown > cadenceShown) {
+        const ch = value.letters?.[value.shown - 1] ?? value.page?.[value.shown - 1] ?? "";
+        cadencePulse = /[aeiouy]/i.test(ch) ? 0.95 : /[\p{L}\p{N}]/u.test(ch) ? 0.5 : 0;
+        cadenceAt = performance.now();
+        cadenceShown = value.shown;
+      }
+      if (value.pageComplete || value.complete) cadencePulse = 0;
+    },
+    level() {
+      if (!source || !analyser || !samples || !running() || paused) return null;
+      let sum = 0;
+      if (samples instanceof Float32Array) {
+        analyser.getFloatTimeDomainData(samples);
+        for (let i = 0; i < samples.length; i++) sum += samples[i] * samples[i];
+      } else {
+        analyser.getByteTimeDomainData(samples);
+        for (let i = 0; i < samples.length; i++) {
+          const v = (samples[i] - 128) / 128;
+          sum += v * v;
+        }
+      }
+      const rms = Math.sqrt(sum / samples.length);
+      peak = Math.max(0.08, rms, peak * 0.985);
+      const norm = Math.max(
+        0,
+        Math.min(1, (rms - 0.012) / Math.max(0.06, peak - 0.012)),
+      );
+      return Math.pow(norm, 0.78);
+    },
+    speechLevel(active = true) {
+      const audio = this.level();
+      if (audio !== null) return audio;
+      if (!active || cadencePulse <= 0) return null;
+      const age = Math.max(0, (performance.now() - cadenceAt) / 1000);
+      return age > 0.35 ? null : cadencePulse * Math.exp(-age / 0.085);
     },
   };
 }

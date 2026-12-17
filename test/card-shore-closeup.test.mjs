@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
-import { portraitView } from "../v2/card-game/black-pond/face-view.mjs";
-import { pen, ribbons } from "../v2/card-game/black-pond/ink/surface-ink.mjs";
+import { portraitView } from "../v2/card-game/render/face-view.mjs";
+import { pen, ribbons } from "../v2/card-game/render/surface-ink.mjs";
 import { createPortrait } from "../v2/card-game/shore-actor-render.mjs";
 import { advanceCompany } from "../v2/card-game/shore-company.mjs";
 import { placement, projectFoot } from "../v2/card-game/shore-route.mjs";

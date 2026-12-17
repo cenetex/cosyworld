@@ -1,10 +1,19 @@
 import { expect, it } from "vitest";
 import { ACADEMY, academyRooms } from "../v2/card-game/world/academy-layout.mjs";
-import { sceneBuilder } from "../v2/card-game/black-pond/ink/pond-stage.mjs";
-import { geometry } from "../v2/card-game/black-pond/ink/pond-world.mjs";
-import { floorMesh, floorSupport } from "../v2/card-game/black-pond/ink/stage-floor.mjs";
-import { project } from "../v2/card-game/black-pond/ink/pond-camera.mjs";
-import { realmCamera } from "../v2/card-game/black-pond/ink/realm-camera.mjs";
+import { sceneBuilder } from "../v2/card-game/realms/stage-meta.mjs";
+import { geometry } from "../v2/card-game/realms/pond-world.mjs";
+import { floorMesh, floorSupport } from "../v2/card-game/realms/stage-floor.mjs";
+import { project } from "../v2/card-game/realms/pond-camera.mjs";
+import { roomCamera } from "../v2/card-game/realm-routes.mjs";
+import { projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
+
+function liveCamera(aspect) {
+  const h = 720, w = Math.round(h * aspect), floor = shoreFloor(h);
+  const point = { x: 0, y: 0.65, z: 0 };
+  const cam = roomCamera(point, w, h, floor);
+  const foot = projectFoot(point, cam, w, h, floor);
+  return [...cam, foot.projection[1], 1 - foot.projection[2], 0.5];
+}
 
 const rooms = [ACADEMY, ...academyRooms];
 function build(id, seed = 31, night = false) {
@@ -39,16 +48,14 @@ it.each(rooms)("lights the lanterns and leaves room for props at %s", (id) => {
   expect(vertices.some((v, i) => i % 7 === 6 && v === 4)).toBe(true);
   const support = floorSupport(vertices, id);
   for (const aspect of [.46, 1.6]) {
-    const target = realmCamera(id, aspect);
+    const target = liveCamera(aspect);
     const marks = [.17, .49, .83].map(x => ({ id: "oil", x, span: .078, lift: 2 }));
     const { centers } = floorMesh(marks, target, aspect, id, support);
     expect(centers.length).toBe(marks.length);
     for (const [, at] of centers) {
       expect(at[1]).toBeCloseTo(.65, 2);
-      for (const camera of [target, realmCamera(id, aspect, true)]) {
-        const [x, y] = project(at, camera, aspect);
-        expect(x > 0 && x < 1 && y > .6 && y < .9).toBe(true);
-      }
+      const [x, y] = project(at, target, aspect);
+      expect(x > 0 && x < 1 && y > .6 && y < .9).toBe(true);
     }
   }
 });

@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { portraitEnd } from "../v2/card-game/render/face-view.mjs";
 import { greekModels } from "../v2/card-game/greek-models.mjs";
 import { shoreRig } from "../v2/card-game/shore-rig.mjs";
 import { shoreStrokes } from "../v2/card-game/shore-actor-render.mjs";
-import { ribbons, strokeCoverage, strokePart } from "../v2/card-game/black-pond/ink/surface-ink.mjs";
+import { ribbons, strokeCoverage, strokePart } from "../v2/card-game/render/surface-ink.mjs";
 
 it("brings line detail back gradually as the projected head grows", () => {
   expect(strokeCoverage(12)).toEqual([0, 0]);
@@ -46,12 +47,17 @@ it("tags each eye so the lids can hide its ink", () => {
 it("matches every stroke to the rendered skin through blinks, grip and skirt folds", async () => {
   const load = greekModels(path =>
     new Response(readFileSync(new URL("../v2/card-game/" + path, import.meta.url))));
-  let vao, buffer, body, anchors, paths;
-  const live = new Set();
+  let vao, buffer, face, body, anchors, paths;
+  const vaos = [], live = new Set();
   const allocate = () => { const item = {}; live.add(item); return item; };
   const release = item => live.delete(item);
   const gl = new Proxy({
-    createVertexArray: allocate, createBuffer: allocate,
+    createVertexArray: () => {
+      const item = allocate();
+      vaos.push(item);
+      return item;
+    },
+    createBuffer: allocate,
     deleteVertexArray: release, deleteBuffer: release,
     bindVertexArray: array => { vao = array; },
     bindBuffer: (_, target) => { buffer = target; },
@@ -64,7 +70,8 @@ it("matches every stroke to the rendered skin through blinks, grip and skirt fol
   const id = "greek-antigone";
   const rig = await shoreRig(gl, await load(id), (material, array, mesh) => {
     if (material !== 0) return;
-    body = array;
+    face = array;
+    body = vaos[vaos.indexOf(array) + 1];
     paths = shoreStrokes(id, material, mesh);
     anchors = strokePart(material, mesh, paths);
     expect(anchors.count).toBeLessThan(mesh.positions.length / 6);
@@ -75,8 +82,11 @@ it("matches every stroke to the rendered skin through blinks, grip and skirt fol
   for (const name of ["Idle", "Sleep", "Walk Empty"]) {
     rig.pose(.28, name, null, 1, null, null, { turn: .47, ray: [0, 0, .2] });
     for (const [slot, stride] of [[0, 12], [3, 4], [4, 16]]) {
-      const source = body[slot].bytes;
-      const expected = Buffer.concat(ids.map(i => source.subarray(i * stride, (i + 1) * stride)));
+      const expected = Buffer.concat(ids.map(i => {
+        const source = (i < portraitEnd ? face : body)[slot].bytes;
+        const local = i < portraitEnd ? i : i - portraitEnd;
+        return source.subarray(local * stride, (local + 1) * stride);
+      }));
       expect(anchors.vao[slot].bytes.equals(expected), name + " slot " + slot).toBe(true);
     }
   }

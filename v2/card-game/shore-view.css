@@ -105,9 +105,6 @@
     translate: none;
     transform: translate(-50%, -18%);
     width: 23%;
-    &:has(> [data-ink-prop]) {
-      transform: translate(var(--ink-grip));
-    }
   }
   &:not([data-shore-prop]) .portrait-held-item[data-item="greek-guards-spear"] {
     width: 57%;
@@ -120,9 +117,6 @@
   }
   & .portrait-body::before,
   & .portrait-body::after {
-    display: none;
-  }
-  & .greek-model {
     display: none;
   }
   & canvas[data-shore-actor] {

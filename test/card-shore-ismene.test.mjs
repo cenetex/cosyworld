@@ -103,8 +103,9 @@ it("grounds Ismene's packed walk and keeps the shared Lamp at her hand", async (
     expect(right()[1]).toBeCloseTo(0);
     expect(rig.skin.every(Number.isFinite)).toBe(true);
   }
-  rig.draw("part");
-  expect(gl.drawElements).toHaveBeenCalledTimes(2);
+  rig.draw("part", "offset");
+  expect(gl.drawElements).toHaveBeenCalledTimes(3);
+  expect(gl.uniform1i.mock.calls.filter(([loc]) => loc === "offset").map(([, v]) => v)).toEqual([0, 4491, 0, 0]);
   rig.dispose();
 });
 
@@ -128,7 +129,7 @@ it("refits only the painted face when the camera crosses a stationary actor", as
     return { hand, writes: uploads.slice() };
   };
   const first = face(.25);
-  const original = [...new Map(first.writes.map(w => [w.buffer, w])).values()];
+  const original = [...new Map(first.writes.filter(w => w.points.length === 4491 * 3).map(w => [w.buffer, w])).values()];
   expect(original).toHaveLength(2);
   expect(face(.25).writes).toHaveLength(0);
   const profile = face(-.25);

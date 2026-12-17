@@ -2,8 +2,17 @@ import travellers from "./shared-cast.json" with { type: "json" };
 import { corpseAt, people } from "./rules.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { solarForm } from "./solar-forms.mjs";
-import { stageModelAllowed } from "./greek-stage-policy.mjs";
-import { playable } from "./shore-route.mjs";
+
+export function inkRegion(id, pack) {
+  if (id?.startsWith("greek-")) return "greek";
+  if (id?.startsWith("elysium-")) return "void";
+  if (
+    ["pond", "attic", "station", "behind-station"].includes(id) ||
+    pack === "shared-homes"
+  )
+    return "pond";
+  return pack ? "world" : null;
+}
 
 const originals = new Map(travellers.avatars.map((a) => [a.id, a.image]));
 originals.set("moth", "assets/moth.png");
@@ -64,63 +73,4 @@ export function liveCue(perf, id, selected, gaze) {
   if (perf?.phase === "approach" && (selected || id === perf.speaker || id === perf.listener))
     return { expression: "anticipate", typing: false, mood };
   return { expression: selected ? "focus" : gaze ? "listen" : null, typing: false };
-}
-
-export function greekStage(stage, reduced, inkUnavailable) {
-  try {
-    localStorage.removeItem("cosyworld.greek-stage");
-  } catch {}
-  let renderer,
-    loading,
-    place,
-    failed = false,
-    live = null,
-    current = [];
-  function unavailable() {
-    failed = true;
-    try {
-      renderer?.show([], null);
-    } catch {}
-    inkUnavailable();
-  }
-  function sync() {
-    if (renderer) {
-      try {
-        renderer.show(current, place);
-      } catch {
-        unavailable();
-      }
-    } else if ((current.length || place) && !loading) {
-      loading = import("./greek-render.mjs")
-        .then(({ createGreekRenderer }) => {
-          if (current.length || place) {
-            renderer = createGreekRenderer(stage, reduced, () => live);
-            renderer.show(current, place);
-          }
-        })
-        .catch(unavailable)
-        .finally(() => {
-          loading = null;
-        });
-    }
-  }
-  const show = (entries, scene) => {
-    if (failed) return;
-    place = scene.obscured || scene.reviewing ? null : scene.landscape;
-    current = entries
-      .filter(({ actor, state }) => {
-        const pose = !storyPortrait(actor) && (playable(actor.id) || /^(greek|solar)-/.test(actor.id));
-        return stageModelAllowed(actor, pose ? actor.cutout?.slice(2) : portraitFor(actor), {
-          ...scene,
-          ...state,
-        });
-      })
-      .slice(0, 4);
-    sync();
-  };
-  show.setPerformance = (perf) => {
-    live = perf ?? null;
-    if (!failed) sync();
-  };
-  return show;
 }

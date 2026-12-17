@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { archiveWorld } from "../v2/card-game/black-pond/ink/archive-world.mjs";
-import { homeWorld } from "../v2/card-game/black-pond/ink/home-world.mjs";
-import { geometry } from "../v2/card-game/black-pond/ink/pond-world.mjs";
+import { archiveWorld } from "../v2/card-game/realms/archive-world.mjs";
+import { homeWorld } from "../v2/card-game/realms/home-world.mjs";
+import { geometry } from "../v2/card-game/realms/pond-world.mjs";
 import { places } from "../v2/card-game/rules.mjs";
 
 const home = ["station", "behind-station", "attic", "forest-cottage", "belfry", "glasshouse"];

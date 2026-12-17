@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { hairPaint } from "../card-game/black-pond/hair-paint.mjs";
+import { hairPaint } from "../card-game/render/hair-paint.mjs";
 
 const browser = await chromium.launch({
   args:

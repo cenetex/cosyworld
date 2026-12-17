@@ -1,5 +1,5 @@
 import { glassWater, shadow } from "../shore-materials.mjs";
-import { atticFrame } from "../black-pond/ink/looking-glass.mjs";
+import { atticFrame } from "../realms/looking-glass.mjs";
 
 const brass = "#be8551", glint = "#ffda8e", walnut = "#50343c";
 const mint = "#95fff4", silver = "#75bfbf", tarnish = "#2b4a56";

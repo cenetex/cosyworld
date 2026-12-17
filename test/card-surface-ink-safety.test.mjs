@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
-import { pen } from "../v2/card-game/black-pond/ink/surface-ink.mjs";
+import { pen } from "../v2/card-game/render/surface-ink.mjs";
 import { createPortrait } from "../v2/card-game/shore-actor-render.mjs";
 
 vi.mock("../v2/card-game/depth-parallax-view.mjs", () => ({ renderDepth() {} }));

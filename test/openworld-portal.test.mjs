@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { createShoreView } from "../v2/card-game/shore-view.mjs";
 import { sharedRooms } from "../v2/card-game/realm-geometry.mjs";
 
-vi.mock("../v2/card-game/black-pond/ink/pond-paint.mjs", () => ({
+vi.mock("../v2/card-game/realms/pond-paint.mjs", () => ({
   painter: gl => ({ mount: mesh => ({ ...mesh, dispose() {} }), render: gl.draw, dispose() {} }),
 }));
 

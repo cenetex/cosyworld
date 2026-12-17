@@ -285,7 +285,7 @@ function sideWalk(actor, home, camera, rect, floor, now) {
 export function companyHome(site, actor, close) {
   const { region } = site;
   if (!region.streamed && region.pack !== "greek-drama") {
-    const lane = actor.id === "boardyai" ? "keeper" : playable(actor.id) ? actor.slot ? "keeper" : "vale" : actor.id;
+    const lane = ["vale", "moth", "keeper"].includes(actor.id) ? actor.id : actor.id === "boardyai" ? "keeper" : actor.slot ? "keeper" : "vale";
     return region.mark(lane, site.leg, site.u, close);
   }
   const p = region.mark("vale", site.leg, site.u);

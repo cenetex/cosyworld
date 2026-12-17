@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { homeWorld } from "../v2/card-game/black-pond/ink/home-world.mjs";
+import { homeWorld } from "../v2/card-game/realms/home-world.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { scenes, shorePlace, stationDoors } from "../v2/card-game/shore-scenes.mjs";

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { distanceHaze } from "../v2/card-game/black-pond/ink/pond-stage.mjs";
+import { distanceHaze } from "../v2/card-game/realms/stage-meta.mjs";
 import { locationWeather } from "../v2/card-game/weather.mjs";
 
 function haze(id, turn = 0) {
