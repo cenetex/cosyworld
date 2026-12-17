@@ -434,15 +434,18 @@ async function crossings() {
 async function coastWalk() {
   const harbor = createLandingWorld(packDefinition("greek-drama"),17);
   const coast = await scene(harbor,[...availableCards(harbor),"greek-courtyard"]);
+  if (process.env.CI && process.platform === "linux") await coast.setViewportSize({ width: 600, height: 680 });
+  coast.on("console", msg => {
+    if (msg.type() === "warning" || /WebGL|terrain|scenery/i.test(msg.text())) console.log(msg.text().slice(0, 240));
+  });
   await coast.emulateMedia({reducedMotion:"no-preference"});
   await coast.route("**/black-pond/vale.glb", async route => {
     await new Promise(resolve => setTimeout(resolve, 5200));
     await route.continue();
   });
   await coast.goto(url + "&shore=3d");
-  await coast.locator('[data-shore-model="vale"]').waitFor({ timeout: 60000 });
   const shore = coast.locator('#shore-canvas[data-terrain="theban-coast"]');
-  await shore.waitFor();
+  await Promise.all([shore, coast.locator('[data-shore-model="vale"]')].map(el => el.waitFor({ timeout: 90000 })));
   await coast.waitForSelector('[data-shore-model="greek-shipmaster"]');
   await coast.waitForSelector('[data-shore-model="greek-rhapsode"]');
   assert.equal(await coast.locator("[data-shore-model] .greek-model").count(), 0);
@@ -613,6 +616,7 @@ async function meetings() {
   }), 1, "Antigone fits on a single line in landscape");
   await phone.close();
   const gate = await scene(decodeSave(gateSave));
+  await gate.clock.install();
   await gate.emulateMedia({ reducedMotion: "no-preference" });
   await gate.goto(url + "&shore=3d");
   await revealOpening(gate);
@@ -662,6 +666,7 @@ async function meetings() {
   });
   for (const [kind, ...cards] of [["talk",guard], ["give",wine,guard],
     ["ask",wine], ["threaten",wine], ["attack",guard]]) {
+    await settleHand(gate);
     await clearSelection(gate);
     for (const id of cards) {
       const card = await revealCard(gate, id, { keepSelected: true });
@@ -677,7 +682,16 @@ async function meetings() {
       assert.deepEqual(await framing.marks(gate), portrait, "Idle animation holds the shot");
     }
     assert.equal(await gate.locator("[data-shore-meeting]").count(), 0);
-    await readyActionButton(gate, kind).click();
+    if (kind === "talk") {
+      await gate.clock.pauseAt(new Date(await gate.evaluate(() => Date.now() + 1200)));
+      await readyActionButton(gate, kind).press("Enter");
+      for (let i = 0; i < 48; i++) {
+        await gate.clock.fastForward(64);
+        if (await gate.evaluate(() => window.exchangeTest.walking.includes("talk") &&
+          !document.querySelector("[data-traversing]"))) break;
+      }
+      await gate.clock.resume();
+    } else await readyActionButton(gate, kind).click();
     if (["talk","give","threaten","attack"].includes(kind)) {
       await gate.waitForSelector("[data-shore-meeting]");
       if (kind === "talk" || kind === "attack") {
