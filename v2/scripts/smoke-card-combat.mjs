@@ -11,7 +11,7 @@ import {
 } from "./card-browser-helpers.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import {
   encodeSave,
@@ -71,10 +71,7 @@ const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const output = new URL("../../output/combat/", import.meta.url);
 await mkdir(output, { recursive: true });
-const browser = await chromium.launch({
-  headless: true,
-  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
-});
+const browser = await launchCardBrowser();
 const results = [];
 try {
   for (const [width, height, motion, opponent, knownArrival] of [
@@ -261,8 +258,8 @@ try {
     });
     const handRect = () =>
       page.locator("#hand").evaluate((hand) => {
-        const { left, top, width, height } = hand.getBoundingClientRect();
-        return [left, top, width, height].map(Math.round);
+        const { left, top } = hand.getBoundingClientRect();
+        return [Math.round(left), Math.round(top), hand.offsetWidth, hand.offsetHeight];
       });
     await page.waitForTimeout(400); // the hand rises again after Escape
     // The dialogue box lies over the hand's foot and adds to the hand's box
