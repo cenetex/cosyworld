@@ -17,7 +17,7 @@ export async function checkTerrainBatches(browser, origin) {
       const gpu = await create({ canvas });
       if (gpu._init() !== 1) throw Error("Shore initialization failed");
       const gl = canvas.getContext("webgl2");
-      const data = (gpu.sceneData = new Float32Array(700));
+      const data = (gpu.sceneData = new Float32Array(704));
       data.set([256, 256, 0, 1, 0, 1, 0, 0, 0.65, 0.65, 0.5, 1]);
       data.set([1, 1, 1], 132);
       const [{ vertices }] = buildTerrain(({ quad }) => {
@@ -128,12 +128,14 @@ export async function checkTerrainBatches(browser, origin) {
         span += Math.abs(start[i] - end[i]);
         errorSum += Math.abs(middle[i] - (start[i] + end[i]) / 2);
       }
-      gpu._clear_terrain();
       data[59] = -1;
-      gpu.vertices = buildTerrain(({ quad }) => quad("#ff3300", [
-        [-2, .3, -3], [2, .3, -3], [2, 1.55, -3], [-2, 1.55, -3],
-      ]))[0].vertices;
-      if (!gpu._add_batch(gpu.vertices.length / 9, 0, 0)) throw Error("Backdrop upload failed");
+      function backdrop(color) {
+        gpu._clear_terrain();
+        gpu.vertices = buildTerrain(({ quad }) => quad(color, [
+          [-2, .3, -3], [2, .3, -3], [2, 1.55, -3], [-2, 1.55, -3],
+        ]))[0].vertices;
+        if (!gpu._add_batch(gpu.vertices.length / 9, 0, 0)) throw Error("Backdrop upload failed");
+      }
       gpu.drawCast = () => {
         gl.enable(gl.SCISSOR_TEST);
         gl.scissor(72, 111, 32, 32);
@@ -141,22 +143,39 @@ export async function checkTerrainBatches(browser, origin) {
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.disable(gl.SCISSOR_TEST);
       };
-      const washes = [1, 3].map(mode => {
+      const warm = [1, .56, .21], cool = [.21, .56, 1];
+      function sample(mode, { wash = 1, depth = 1.6, mirror = 0, heads = 2, tint = warm, power = 0 } = {}) {
         data[3] = mode;
-        function sample(strength, depth = 1.6, mirror = 0) {
-          data[15] = mirror;
-          data.set([.45, .75, depth, .72, .55, .75, depth, mode === 1 ? 0 : .72], 688);
-          data.set([.38, .6, .89, strength], 696);
-          if (!gpu._frame(256, 256, mode, 0)) throw Error("Backdrop frame failed");
-          return [[88, 128], [128, 128], [128, 216]].map(([x,y]) => {
-            gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-            return Array.from(pixels.subarray(0, 3));
-          });
-        }
-        return { off: sample(0), on: sample(1), front: sample(1, 5),
-          mirror: sample(0, 1.6, -2), crossing: sample(1, 1.6, -2) };
+        data[15] = mirror;
+        data.fill(0, 688, 696);
+        if (heads) data.set([.45, .75, depth, .72], 688);
+        if (heads === 2) data.set([.55, .75, depth, .72], 692);
+        data.set([.38, .6, .89, wash], 696);
+        data.set([...tint, power], 700);
+        if (!gpu._frame(256, 256, mode, 0)) throw Error("Backdrop frame failed");
+        return [[88, 128], [128, 128], [128, 216]].map(([x,y]) => {
+          gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+          return Array.from(pixels.subarray(0, 3));
+        });
+      }
+      backdrop("#ff3300");
+      const washes = [1, 3].map(mode => {
+        const render = options => sample(mode, { heads: mode === 1 ? 1 : 2, ...options });
+        return { off: render({ wash: 0 }), on: render(), front: render({ depth: 5 }),
+          mirror: render({ wash: 0, mirror: -2 }), crossing: render({ mirror: -2 }) };
       });
-      return { counts, phases, washes, error: gl.getError(), span: span / 4096, skyError: errorSum / 4096 };
+      backdrop("#554455");
+      const pools = [1, 3].map(mode => {
+        const lit = options => sample(mode, { power: 1, ...options });
+        return {
+          off: sample(mode), warm: lit(), cool: lit({ tint: cool }),
+          empty: sample(mode, { heads: 0 }), emptyLit: lit({ heads: 0 }),
+          cast: sample(mode, { depth: 3 })[0], bounce: lit({ depth: 3 })[0],
+          front: sample(mode, { depth: 5 }), frontLit: lit({ depth: 5 }),
+          mirror: sample(mode, { mirror: -2 }), mirrorLit: lit({ mirror: -2 }),
+        };
+      });
+      return { counts, phases, washes, pools, error: gl.getError(), span: span / 4096, skyError: errorSum / 4096 };
     });
     const full = 15 + 3 * 45 * 6;
     const front = 15 + 45 * 6;
@@ -169,6 +188,15 @@ export async function checkTerrainBatches(browser, origin) {
       assert.deepEqual(on[2], off[2], "the sky keeps its own color");
       assert.deepEqual(front, off, "foreground scenery stays untouched");
       assert.deepEqual(crossing, mirror, "the mirror keeps its own treatment");
+    }
+    for (const { off, warm, cool, empty, emptyLit, cast, bounce, front, frontLit, mirror, mirrorLit } of result.pools) {
+      assert.ok(warm[1][0] > Math.max(off[1][0], cool[1][0]) + 5, "warm light lifts red behind the pair");
+      assert.ok(cool[1][2] > Math.max(off[1][2], warm[1][2]) + 5, "cool light lifts blue behind the pair");
+      for (const lit of [warm, cool]) assert.deepEqual(lit[2], off[2], "pool leaves the sky unchanged");
+      assert.deepEqual(emptyLit, empty, "missing subjects leave no pool");
+      assert.ok(bounce[0] > cast[0] && bounce[0] < cast[0] + 30, "the nearby cast gets a subtle warm bounce");
+      assert.deepEqual(frontLit, front, "pool stays behind foreground scenery");
+      assert.deepEqual(mirrorLit, mirror, "pool stays out of the mirror crossing");
     }
     assert.deepEqual(result.phases, [
       [10, 10, 10, 10, 10, 10, 10],
