@@ -33,7 +33,7 @@ import { sceneLights, sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
 import { openSky, nightTilt, skyCamera } from "./night-camera.mjs";
 import { cameraMove, cardCamera, followCamera } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
-import { advanceCompany, advanceResidents, companyCast, residentCast, meeting, holdsConversation, releaseMeeting } from "./shore-company.mjs";
+import { advanceCompany, advanceResidents, companyCast, residentCast, meeting, combatRange, holdsConversation, releaseMeeting } from "./shore-company.mjs";
 const key = "cosyworld.shore3d";
 export { shorePlace };
 export { shoreCamera };
@@ -428,7 +428,9 @@ export function createShoreView({
     const cue = state.meeting;
     const fight = cue?.kind === "fight";
     if (!fight && !focus) return compose(base, now, w, h, floor);
-    let pair = fight && now >= cue.start + cue.duration * .65 && now < cue.back
+    base[4] ??= 1;
+    base = move(null, base, now, state.reduced);
+    let pair = fight && now >= cue.start + cue.duration * .42 && now < cue.back
       ? [cue.first, cue.second] : null;
     if (pair && pair[1] === state.traveler) pair = [pair[1], pair[0]];
     const actors = pair?.map(id => state.actors.find(a => a.id === id && !a.leaving));
@@ -553,7 +555,7 @@ export function createShoreView({
         focus.pair.forEach((id, i) => {
           const pose = placement.get(state.actors.find(a => a.id === id)?.figure);
           if (!pose || pose.walking) return;
-          const face = (i ? -side : side) * (focus.fight ? 1.66 : width < height ? .27 : .8)
+          const face = (i ? -side : side) * (focus.fight ? Math.PI / 2 : width < height ? .27 : .8)
             - (focus.fight || id === "moth" ? 0 : .37);
           const rest = pose.restTurn ?? (playable(id) ? -.72 : .37);
           pose.restTurn = rest + (face + camera[3] - rest) * focus.blend;
@@ -820,10 +822,12 @@ export function createShoreView({
     if (!["attack", "threaten", "intercept"].includes(beat.kind)) return;
     const { actorId, targetId } = beat;
     const current = state.meeting;
-    if (current?.kind === "fight" && current.back === Infinity &&
-        [actorId, targetId].every(id => id === current.first || id === current.second)) return;
-    const cue = meeting(state.actors, actorId, targetId, "fight", performance.now(), 1 / scale);
+    const paired = current?.kind === "fight" && current.back === Infinity &&
+      [actorId, targetId].every(id => id === current.first || id === current.second);
+    if (paired && (beat.kind !== "attack" || current.gap === combatRange(beat))) return;
+    const cue = meeting(state.actors, actorId, targetId, "fight", performance.now(), 1 / scale, beat);
     if (!cue) return;
+    if (paired) cue.duration = (330 + 230 * Math.abs(cue.gap - current.gap)) * scale;
     state.meeting = cue;
     detail.duration = cue.duration;
     schedule();
