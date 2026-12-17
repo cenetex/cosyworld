@@ -68,6 +68,8 @@ export function createBeatMotion({
     // Let this measurement finish before it changes the hand and dock sizes.
     resizeFrame = requestAnimationFrame(() => {
       resizeFrame = 0;
+      if (dialogue.inert) return;
+      if (panel.hidden && dialogue.querySelector("#live-line:not([hidden])")) return;
       setStyle(
         document.body.style,
         "--dialogue-size",

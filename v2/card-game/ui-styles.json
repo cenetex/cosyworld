@@ -34,7 +34,7 @@
     "#hand .place-edge.locked-edge { border: 2px solid #b85b46 }",
     "#hand .quest-fold { background: var(--card-back) center / cover no-repeat,#181612; height: calc(var(--card-height) / 2); inset: var(--quest-inset) auto auto 0; transform-origin: right top; width: var(--quest-width) }",
     "#hand .quest-fold:not(:empty) { background: linear-gradient(to right,#141724 var(--quest-rim),transparent var(--quest-rim)),var(--card-back) center / cover no-repeat,#181612; transform: translateX(calc(-1 * var(--quest-rim))) }",
-    "#hand .want-frame:not([data-want=\"arcanum\"]) .quest-head { font-size: clamp(10px,calc(var(--card-height) * 0.052),12px); gap: 0; justify-content: center; letter-spacing: 0.025em; padding: 6px 3px 14px; text-align: center }",
+    "#hand .want-frame:not([data-want=\"arcanum\"]) .quest-head { font-size: clamp(10px,calc(var(--card-height) * 0.052),12px); gap: 0; justify-content: center; letter-spacing: 0; padding: 6px 1px 14px; text-align: center }",
     "#hand .want-frame:not([data-want=\"arcanum\"]) .quest-screen { top: 32% }",
     "#hand .want-frame:not([data-want=\"arcanum\"]):is([data-raised=\"false\"],[data-request]) .card-back { display: block }",
     "#hand .want-frame:not([data-want=\"arcanum\"])>.place-edge { box-shadow: 0 1px 3px #0006; transform-origin: 50% 90% }",

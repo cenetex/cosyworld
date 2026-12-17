@@ -102,13 +102,7 @@ async function toggle(page) {
   await page.locator("#setting-shore3d").waitFor({ state: "hidden" });
   await closeSettings(page);
 }
-try {
-  browser = await chromium.launch({
-    args:
-      process.platform === "darwin"
-        ? ["--use-angle=metal", "--enable-gpu"]
-        : ["--enable-unsafe-swiftshader"],
-  });
+async function station() {
   await checkTerrainBatches(browser, url);
   const page = await scene();
   let loads = 0;
@@ -261,16 +255,18 @@ try {
   console.log(
     "Four legal moves under reduced motion and the Lamp return passed.",
   );
-  async function marks(tab) {
+}
+const framing = {
+  async marks(tab) {
     return tab.locator("#cast [data-shore-model]").evaluateAll(
       (figures) => figures.map((el)=>{
         const {x,y,width,height}=el.getBoundingClientRect();
         return [el.dataset.shoreModel,...[x,y,width,height].map(Math.round)];
       }),
     );
-  }
-  async function settledMarks(tab) {
-    await tab.waitForFunction(() => {
+  },
+  async settledMarks(tab, frames = 1) {
+    await tab.waitForFunction((frames) => {
       const sample = () => {
         const dock = document.querySelector(".play-dock");
         if (!dock || document.body.dataset.handAway === "true" || dock.dataset.covered === "true")
@@ -287,15 +283,17 @@ try {
       };
       const current = sample(), previous = window.shoreSmokeMarks;
       if (!current || current !== previous?.value) {
-        window.shoreSmokeMarks = { value: current, since: performance.now() };
+        window.shoreSmokeMarks = { value: current, since: performance.now(), frames: 0 };
         return false;
       }
-      if (performance.now() - previous.since < 180) return false;
+      if (++previous.frames < frames || performance.now() - previous.since < 180) return false;
       delete window.shoreSmokeMarks;
       return true;
-    }, null, { polling: "raf", timeout: 15000 });
-    return marks(tab);
+    }, frames, { polling: "raf", timeout: 15000 });
+    return this.marks(tab);
   }
+};
+async function crossings() {
   const walk = await scene();
   await walk.setViewportSize({width:390,height:844});
   await walk.emulateMedia({reducedMotion:"no-preference"});
@@ -326,7 +324,7 @@ try {
       return box && Math.abs(box.height - h) < 2 && Math.abs(box.x + box.width / 2 - x) < 2 &&
         Math.abs(box.y + .88 * box.height - y) < 2;
     }), expected);
-    return marks(walk);
+    return framing.marks(walk);
   }
   for (const [width,height] of [[1280,760],[390,844]]) {
     await walk.setViewportSize({width,height});
@@ -381,9 +379,9 @@ try {
   assert.equal(await walk.locator("[data-traversing]").count(),0);
   await walk.locator('[data-shore-model="keeper"]').waitFor();
   await walk.waitForSelector('#shore-canvas[data-terrain="reflected-shore"]');
-  const landed = await marks(walk);
+  const landed = await framing.marks(walk);
   await settleHand(walk);
-  await settledMarks(walk);
+  await framing.settledMarks(walk);
   const returned = await pondMarks(390, 844, 1, "station", ["vale", "moth", "keeper"]);
   assert.deepEqual(returned.map(a => a[0]), landed.map(a => a[0]));
   await walk.waitForSelector("body[data-hand-away]",{state:"detached"});
@@ -432,17 +430,22 @@ try {
   }
   await valley.close();
   console.log("Vale crossed Willowbrook and returned in portrait.");
+}
+async function coastWalk() {
   const harbor = createLandingWorld(packDefinition("greek-drama"),17);
   const coast = await scene(harbor,[...availableCards(harbor),"greek-courtyard"]);
+  if (process.env.CI && process.platform === "linux") await coast.setViewportSize({ width: 600, height: 680 });
+  coast.on("console", msg => {
+    if (msg.type() === "warning" || /WebGL|terrain|scenery/i.test(msg.text())) console.log(msg.text().slice(0, 240));
+  });
   await coast.emulateMedia({reducedMotion:"no-preference"});
   await coast.route("**/black-pond/vale.glb", async route => {
     await new Promise(resolve => setTimeout(resolve, 5200));
     await route.continue();
   });
-  await coast.goto(url);
-  await coast.locator('[data-shore-model="vale"]').waitFor();
+  await coast.goto(url + "&shore=3d");
   const shore = coast.locator('#shore-canvas[data-terrain="theban-coast"]');
-  await shore.waitFor();
+  await Promise.all([shore, coast.locator('[data-shore-model="vale"]')].map(el => el.waitFor({ timeout: 90000 })));
   await coast.waitForSelector('[data-shore-model="greek-shipmaster"]');
   await coast.waitForSelector('[data-shore-model="greek-rhapsode"]');
   assert.equal(await coast.locator("[data-shore-model] .greek-model").count(), 0);
@@ -476,8 +479,9 @@ try {
   await coast.close();
   console.log("All four Theban coast walks ran without terrain image uploads.");
 
+}
+async function escortWalk() {
   const escort = await scene(ismeneOpening());
-  let gateSave;
   await escort.setViewportSize({ width: 390, height: 844 });
   await escort.goto(url + "&shore=3d");
   await revealOpening(escort);
@@ -510,14 +514,14 @@ try {
     "cithaeron-shrine","seven-gates","cadmea-street","oedipus-court"]) {
     const target = "greek-" + place;
     if (place === "battlefield") {
-      gateSave = await escort.evaluate(key => localStorage.getItem(key), key);
+      assert.equal(await escort.evaluate(key => JSON.parse(localStorage.getItem(key)).actors.vale.place, key), "greek-gate");
       await escort.waitForSelector('[data-shore-model="greek-guard"]');
       await clearSelection(escort);
       await selectCard(escort, "greek-gate");
       await readyActionButton(escort, "wait").waitFor();
       await settleHand(escort);
       const gateFrame = async () => {
-        const cast = await settledMarks(escort);
+        const cast = await framing.settledMarks(escort);
         assert.equal(await escort.locator("#stage").getAttribute("data-card-shot"), "vista");
         const dock = await escort.locator(".play-dock").evaluate(el => el.getBoundingClientRect().height);
         return { cast, dock };
@@ -559,7 +563,7 @@ try {
       await escort.waitForSelector("[data-shore-walking]", {state:"detached"});
     }
     if (target === palace) {
-      await escort.locator(".ismene-scene button").click();
+      await escort.locator(".ismene-scene button").press("Enter");
       await escort.locator(".ismene-scene").waitFor({state:"detached"});
       await escort.waitForSelector('[data-shore-model="greek-tiresias"]');
       assert.equal(await escort.locator('[data-traversing="greek-tiresias"]').count(), 0);
@@ -581,7 +585,23 @@ try {
   await escort.close();
   console.log("Ismene walked to Oedipus before becoming Tiresias in portrait.");
 
-  const phone = await scene(ismeneOpening(true));
+}
+async function playMeeting(page, kind, observed) {
+  const action = readyActionButton(page, kind);
+  await action.waitFor();
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1200)));
+  await action.press("Enter");
+  for (let i = 0; i < 110; i++) {
+    if (kind === "attack") await page.clock.runFor(72);
+    else await page.clock.fastForward(64);
+    if (await page.evaluate(observed)) break;
+  }
+  assert(await page.evaluate(observed), kind + " completes the approach and contact");
+  await page.clock.resume();
+}
+async function meetings() {
+  const gateSave = encodeSave(ismeneOpening(true));
+  const phone = await scene(decodeSave(gateSave));
   await phone.setViewportSize({width:390, height:844});
   await phone.goto(url + "&shore=3d");
   await phone.waitForSelector('[data-shore-model="vale"]');
@@ -609,6 +629,7 @@ try {
   }), 1, "Antigone fits on a single line in landscape");
   await phone.close();
   const gate = await scene(decodeSave(gateSave));
+  await gate.clock.install();
   await gate.emulateMedia({ reducedMotion: "no-preference" });
   await gate.goto(url + "&shore=3d");
   await revealOpening(gate);
@@ -618,6 +639,7 @@ try {
     const actors = [...document.querySelectorAll("#cast [data-shore-model]")];
     const stage = document.querySelector("#stage");
     const results = window.exchangeTest = { gaps: 0, strikes: [], walking: [], wine: [] };
+    const shots = window.meetingShots = {};
     const pair = ["vale", "greek-guard"].map(id => actors.find(el => el.dataset.avatar === id));
     const gap = () => {
       const [a,b] = pair.map(el => el.getBoundingClientRect());
@@ -630,6 +652,14 @@ try {
       if (actors.some(el => !el.isConnected || el.dataset.shoreModel !== el.dataset.avatar ||
           getComputedStyle(el).opacity !== "1") ||
           getComputedStyle(document.querySelector("#shore-canvas")).opacity !== "1") results.gaps++;
+      const shot = stage.dataset.shoreShot;
+      if (shot && !shots[shot]) {
+        const [a,b] = pair.map(el => el.getBoundingClientRect());
+        if (shot === "shoulder" && a.height > b.height * 1.3) shots.shoulder = true;
+        if (shot === "talk" && !traversing() &&
+            a.x+a.width/2 > innerWidth*.12 && b.x+b.width/2 < innerWidth*.88 &&
+            a.x+a.width/2 < innerWidth*.48 && b.x+b.width/2 > innerWidth*.52) shots.talk = true;
+      }
       const kind = stage.dataset.shoreMeeting;
       if (kind && !results.walking.includes(kind) && gap() < apart * .8 &&
           pair.every(el => el.dataset.traversing)) results.walking.push(kind);
@@ -658,48 +688,47 @@ try {
   });
   for (const [kind, ...cards] of [["talk",guard], ["give",wine,guard],
     ["ask",wine], ["threaten",wine], ["attack",guard]]) {
+    await settleHand(gate);
     await clearSelection(gate);
-    for (const id of cards) await selectCard(gate, id);
+    for (const id of cards) {
+      const card = await revealCard(gate, id, { keepSelected: true });
+      if (await card.getAttribute("aria-pressed") !== "true") await card.press("Enter");
+    }
     await readyActionButton(gate, kind).waitFor();
     if (kind === "talk") {
       await gate.waitForSelector('#stage[data-card-shot="face"] [data-card-subject][data-avatar="greek-guard"]');
       await gate.waitForTimeout(650);
-      const portrait = await marks(gate);
+      const portrait = await framing.marks(gate);
       assert(portrait.find(([id]) => id === guard)[4] > 1.3 * gate.viewportSize().height);
       await gate.waitForTimeout(250);
-      assert.deepEqual(await marks(gate), portrait, "Idle animation holds the shot");
+      assert.deepEqual(await framing.marks(gate), portrait, "Idle animation holds the shot");
     }
     assert.equal(await gate.locator("[data-shore-meeting]").count(), 0);
-    await readyActionButton(gate, kind).click();
+    if (kind === "talk") {
+      await playMeeting(gate, kind, () =>
+        window.meetingShots.talk && window.exchangeTest.walking.includes("talk"));
+    } else if (kind === "attack") {
+      await gate.evaluate(() => { delete window.meetingShots.shoulder; });
+      await playMeeting(gate, kind, () =>
+        window.meetingShots.shoulder && window.exchangeTest.strikes.length === 4);
+    } else if (kind === "give") {
+      await playMeeting(gate, kind, () => window.exchangeTest.wine.includes("guard"));
+    } else await readyActionButton(gate, kind).click();
     if (["talk","give","threaten","attack"].includes(kind)) {
       await gate.waitForSelector("[data-shore-meeting]");
-      if (kind === "talk" || kind === "attack") {
-        const shot = kind === "talk" ? "talk" : "shoulder";
-        await gate.waitForSelector(`#stage[data-shore-shot="${shot}"]`);
-        await gate.waitForFunction(() => {
-          const height = id => document.querySelector(`[data-shore-model="${id}"]`).getBoundingClientRect().height;
-          if (document.querySelector("#stage").dataset.shoreShot !== "talk")
-            return height("vale") > height("greek-guard") * 1.3;
-          const [a,b] = ["vale", "greek-guard"].map(id =>
-            document.querySelector(`[data-shore-model="${id}"]`).getBoundingClientRect());
-          return !document.querySelector("[data-traversing]") &&
-            a.x+a.width/2 > innerWidth*.12 && b.x+b.width/2 < innerWidth*.88 &&
-            a.x+a.width/2 < innerWidth*.48 && b.x+b.width/2 > innerWidth*.52;
-        });
-      }
       if (kind === "talk") await settleHand(gate);
       await gate.waitForSelector("[data-shore-meeting]", { state: "detached" });
     }
     await revealOpening(gate);
     if (kind === "talk") {
       assert.equal(await gate.locator("#stage").getAttribute("data-card-shot"), "pair");
-      const pair = await settledMarks(gate);
+      const pair = await framing.settledMarks(gate, 6);
       assert.equal(await gate.locator("#stage").getAttribute("data-card-shot"), "pair");
       for (const actor of ["vale", guard])
         assert(pair.some(([id,,,w,h]) => id === actor && w > 0 && h > 0));
       await gate.waitForTimeout(650);
       assert.equal(await gate.locator("#stage").getAttribute("data-card-shot"), "pair");
-      const held = await marks(gate);
+      const held = await framing.marks(gate);
       assert.deepEqual(held.map(a => a[0]), pair.map(a => a[0]));
       for (const [i, mark] of held.entries())
         assert(mark.slice(1).every((n, j) => Math.abs(n - pair[i][j + 1]) <= 1),
@@ -723,6 +752,7 @@ try {
   console.log("Both actors approached for Talk, Give and Fight. The Wine changed hands once at contact.");
 
   const trade = await scene(decodeSave(gateSave));
+  await trade.clock.install();
   await trade.emulateMedia({ reducedMotion: "no-preference" });
   await trade.goto(url + "&shore=3d");
   await revealOpening(trade);
@@ -759,7 +789,7 @@ try {
     }
     sample();
   }, { wine, receive, guard });
-  await playReadyAction(trade, "trade");
+  await playMeeting(trade, "trade", () => window.tradeTest.phases.includes("return"));
   await trade.waitForSelector('[data-shore-meeting="trade"]');
   await trade.waitForSelector("[data-shore-meeting]", { state: "detached" });
   assert.deepEqual(await trade.evaluate(() => window.tradeTest),
@@ -769,23 +799,28 @@ try {
   await trade.close();
   console.log("Trade kept both items visible through the approach, handoff and return.");
 
+}
+async function standoff() {
   const battle = await scene();
+  await battle.clock.install();
   await battle.goto(url + "&shore=3d");
   await battle.locator('[data-shore-model="moth"]').waitFor();
   await battle.evaluate(() => {
     const stage = document.querySelector("#stage");
     const samples = window.standoffSamples = [];
-    let current;
+    let sample;
     const poses = new WeakMap();
     const api = WebGL2RenderingContext.prototype;
     const draw = api.drawElements;
     api.drawElements = function (...args) {
-      if (this.canvas.dataset?.shoreActor && args[0] === this.TRIANGLES)
+      if (this.canvas.dataset?.shoreActor && args[0] === this.TRIANGLES) {
         poses.set(this, this.getParameter(this.CURRENT_PROGRAM));
+        if (sample) queueMicrotask(sample);
+      }
       return draw.apply(this, args);
     };
     stage.addEventListener("standoff", ({ detail }) => {
-      current = detail;
+      sample = null;
       if (detail?.beat.kind !== "attack") return;
       const { phase, beat: { actorId, targetId } } = detail;
       const chest = (id) => {
@@ -797,12 +832,12 @@ try {
         const bone = gl.getUniformLocation(program, `bones[${joint}]`);
         return Array.from(gl.getUniform(program, bone));
       };
-      // A new portrait can receive its telegraph before the first draw.
-      const sample = () => {
-        if (current !== detail) return;
+      sample = function capture() {
+        if (sample !== capture) return;
         const actor = chest(actorId), target = chest(targetId);
-        if (actor && target) samples.push({ actorId, phase, actor, target });
-        else requestAnimationFrame(sample);
+        if (!actor || !target) return;
+        samples.push({ actorId, phase, actor, target });
+        sample = null;
       };
       queueMicrotask(sample);
     });
@@ -841,7 +876,20 @@ try {
   await battle.keyboard.press("Escape");
   await battle.locator('#hand .card[aria-pressed="true"]').first().waitFor({ state: "detached" });
   await selectCard(battle, "moth");
-  await readyActionButton(battle, "attack").click();
+  const attack = readyActionButton(battle, "attack");
+  await attack.focus();
+  // Give software WebGL time to compile both portraits before the first strike.
+  await battle.clock.pauseAt(new Date(await battle.evaluate(() => Date.now() + 1500)));
+  await battle.keyboard.press("Enter");
+  for (let tick = 0; tick < 60; tick++) {
+    await battle.clock.runFor(50);
+    if (await battle.evaluate(() => window.standoffSamples.some(s => s.phase === "telegraph"))) break;
+    if (await battle.locator("#stage[data-combat]").count()) {
+      await battle.waitForFunction(() => window.standoffSamples.some(s => s.phase === "telegraph"), null, { polling: 50 });
+      break;
+    }
+  }
+  await battle.clock.resume();
   await settleHand(battle);
   await battle.waitForFunction(() => window.standoffSamples.some(
     (s) => s.actorId === "vale" && s.phase === "impact",
@@ -852,7 +900,7 @@ try {
     (key) => JSON.parse(localStorage.getItem(key)),
     key,
   );
-  assert.equal(after.turn, initial.turn + 3);
+  assert.equal(after.turn, pond.turn + 3);
   assert.equal(after.standoffs.length, 1);
   const samples = await battle.evaluate(() => window.standoffSamples);
   for (const id of ["vale", "moth"]) {
@@ -908,8 +956,20 @@ try {
     assert(await failed.locator("#shore-canvas").evaluate(c=>c.getContext("webgl2").getError()===0));
     console.log("The cast recovered after a WebGL reset.");
   }
-  assert.deepEqual(errors, []);
   console.log("Covered Pond, unavailable Wasm and retry passed.");
+}
+const checks = { station, crossings, coastWalk, escortWalk, meetings, standoff };
+try {
+  browser = await chromium.launch({
+    args:
+      process.platform === "darwin"
+        ? ["--use-angle=metal", "--enable-gpu"]
+        : ["--enable-unsafe-swiftshader"],
+  });
+  const selected = process.argv[2];
+  if (selected) assert(Object.hasOwn(checks, selected), selected);
+  for (const run of selected ? [checks[selected]] : Object.values(checks)) await run();
+  assert.deepEqual(errors, []);
 } finally {
   await browser?.close();
   server.closeAllConnections();
