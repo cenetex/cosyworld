@@ -1,4 +1,3 @@
-import { deathDusk } from "../v2/card-game/world/astrology.mjs";
 import { afterEach, describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
 import { applyPackChoice, entityActive, hub, packDefinition, packPeople, packPlaces, packThings } from "../v2/card-game/pack-registry.mjs";
@@ -120,7 +119,7 @@ describe("prophecy", () => {
     expect(doomed(s)).toHaveLength(deathAfter1 + tier2Count + tier3Count);
   });
 
-  it("swaps a doomed mortal off an unfinishable lay want", () => {
+  it("swaps a doomed mortal off an unfinishable lay want so their countdown ticks down", () => {
     let s = world();
     const id = "greek-baker";
     s.actors[id].doom = { by: prophet, turn: s.turn, remaining: 3 };
@@ -154,7 +153,7 @@ describe("prophecy", () => {
     let s = rise(rise(rise(settleDream(world()))));
     const one = doomed(s).find((id) => entityActive(s, id));
     const lines = foresight(s, prophet, (id) => id);
-    expect(lines).toContain(`I know Death is coming for ${one}.`);
+    expect(lines).toContain(`I know ${one} will die after 3 wants.`);
     expect(foresight(s, "moth", (id) => id)).toEqual([]);
     expect(s.knowledge?.facts ? Object.values(s.knowledge.facts).some((f) => f.text.includes(one)) : false).toBe(false);
   });
@@ -167,16 +166,16 @@ describe("prophecy", () => {
     s.actors[fateAvatarFor("death")].fateStack.push({ fate: "death", for: other, by: "moth", turn: s.turn });
     const lines = foresight(s, prophet, (id) => id);
     expect(lines).toContain(`I know ${unfound} will die after 3 wants.`);
-    expect(lines).toContain(`I know Death is coming for ${other}.`);
+    expect(lines).toContain(`I know ${other} will die after 3 wants.`);
   });
 
-  it("keeps an old save’s three-want promise through a reload", () => {
+  it("kills a doomed resident on their 3rd want where that want happened, never at dawn", () => {
     let s = world();
     const id = "moth", away = "station";
     s.actors[id].doom = { by: prophet, turn: s.turn, remaining: 3 };
     s.actors[id].place = away;
     s.actors[id].want = null;
-    s = decodeSave(encodeSave(s));
+    // Passing dawn without fulfilling wants never kills them.
     s.turn = s.revision = 60;
     s = wait(s);
     expect(s.actors[id].fate).toBeUndefined();
@@ -196,18 +195,18 @@ describe("prophecy", () => {
     expect(s.actors[id].want).toBeNull();
   });
 
-  it("dooms whoever takes the doom card until their dusk, even after the card returns", () => {
+  it("dooms whoever takes the doom card for 3 wants, and the card returns when the prophet rises", () => {
     const card = "greek-figs";
     let s = settleDream(world());
     packPeople[prophet].doomCard = card;
     s.items[card].holder = "moth";
     s = wait(s);
-    expect(s.actors.moth.doom).toMatchObject({ by: prophet, card, turn: s.turn });
+    expect(s.actors.moth.doom).toMatchObject({ by: prophet, card, remaining: 3 });
     expect(s.actors.moth.fate).toBeUndefined();
     s = rise(s);
     expect(s.items[card].holder).toBe(prophet);
     expect(s.actors.moth.doom.card).toBe(card);
-    s.turn = s.revision = deathDusk(s, "moth") - 1;
+    s.actors.moth.doom.remaining = 0;
     s = wait(s);
     expect(s.actors.moth.fate).toMatchObject({ state: "shade" });
   });

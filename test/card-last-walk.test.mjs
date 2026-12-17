@@ -1,4 +1,3 @@
-import { deathDusk } from "../v2/card-game/world/astrology.mjs";
 import { afterEach, describe, expect, it } from "vitest";
 import { laid } from "./fixtures/fate-stacks.mjs";
 import { createWorld, legalActions, play, validateWorld } from "../v2/card-game/world.mjs";
@@ -88,8 +87,8 @@ describe("last walk", () => {
     handOver(s, card, levelOf);
     const cursed = wait(s);
     expect(cursed.actors[walker].curses.death).toMatchObject({ by: "vale" });
-    expect(cursed.actors[walker].doom).toMatchObject({ by: "vale", turn: s.turn });
-    cursed.turn = cursed.revision = deathDusk(cursed, walker) - 1;
+    expect(cursed.actors[walker].doom).toMatchObject({ by: "vale", remaining: 3 });
+    cursed.actors[walker].doom.remaining = 0;
     const place = cursed.actors[walker].place;
     expect(wait(cursed).actors[walker].fate).toMatchObject({ state: "shade", place });
   });

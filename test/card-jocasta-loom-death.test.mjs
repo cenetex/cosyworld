@@ -1,4 +1,3 @@
-import { deathDusk } from "../v2/card-game/world/astrology.mjs";
 import { describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, legalActions, play, validateWorld, wantAPI } from "../v2/card-game/world.mjs";
 import { availableCards } from "../v2/card-game/cards.mjs";
@@ -11,7 +10,7 @@ import { sleepingPortrait } from "../v2/card-game/sleep-portraits.mjs";
 import { armFates, passFateCards } from "../v2/card-game/world/fate-cards.mjs";
 import { settleForms } from "../v2/card-game/world/forms.mjs";
 import { settleGuardShields } from "../v2/card-game/guard-shields.mjs";
-import { settleProphecy } from "../v2/card-game/world/prophecy.mjs";
+import { settleProphecy, tickDoom } from "../v2/card-game/world/prophecy.mjs";
 
 const JOCASTA = "greek-story-euripides-phoenician-women-first", OLD_JOCASTA = "greek-story-sophocles-oedipus-tyrannus-first";
 const LOOM = "greek-jocasta-rooms", OEDIPUS = "greek-colonus-keeper", TIRESIAS = "greek-tiresias", TOKEN = "greek-household-token";
@@ -40,7 +39,7 @@ const doomJocasta = (s) => {
   return s;
 };
 const triggerDeath = (s) => {
-  s.turn = s.revision = deathDusk(s, JOCASTA);
+  for (let i = 0; i < 3; i++) tickDoom(s, JOCASTA);
   settleProphecy(s, { level: () => 1, rank: () => 0, home: (w, id) => packPeople[id]?.home ?? w.actors[id].place });
   return settleGuardShields(s);
 };
@@ -60,7 +59,7 @@ describe("Jocasta consolidated at the loom", () => {
     leveled.actors[JOCASTA].level = rankOf(6);
     expect([portrait(JOCASTA, null, leveled), sleepingPortrait(leveled, JOCASTA, true)]).toEqual([TIRED_ART, TIRED_SLEEP]);
     doomJocasta(s);
-    expect(s.actors[JOCASTA].doom).toMatchObject({ by: TIRESIAS, turn: s.turn });
+    expect(s.actors[JOCASTA].doom).toMatchObject({ by: TIRESIAS, remaining: 3 });
     expect([portrait(JOCASTA, null, s), sleepingPortrait(s, JOCASTA, true)]).toEqual([TIRED_ART, TIRED_SLEEP]);
   });
 
@@ -68,10 +67,11 @@ describe("Jocasta consolidated at the loom", () => {
     let s = freshWorld();
     expect(backdrop(LOOM, s)).toContain("repertoire-greek-jocasta-rooms");
     expect(backdrop(LOOM, doomJocasta(s))).toContain("repertoire-greek-jocasta-rooms");
+    s.turn = s.revision = 30;
     triggerDeath(s);
     expect([s.actors[JOCASTA].fate.state, s.actors[JOCASTA].fate.home, backdrop(LOOM, s)]).toEqual(["shade", LOOM, "./assets/greek-drama/jocasta-rooms-hanging.webp"]);
     s = play(s, legalActions(s, "vale").find((a) => a.kind === "talk" && a.target === JOCASTA)).state;
-    s.turn = s.revision = s.turn + 29;
+    s.turn = s.revision = 54;
     expect([s.actors[JOCASTA].fate.heard, availableCards(s).includes(JOCASTA), sceneStaging(s).paintedResident, sceneStaging(s).actors.some((a) => a.id === JOCASTA)]).toEqual([true, true, JOCASTA, false]);
     s = giveItem(s, OIL);
     expect(backdrop(LOOM, s)).toBe("./assets/greek-drama/jocasta-rooms-shrouded.webp");

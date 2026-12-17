@@ -3,14 +3,12 @@ import { humanAvatarIds } from "../human-cast.mjs";
 import { isForm } from "../pack-schema-forms.mjs";
 import { DAYLIGHT_TURNS } from "../pack-rules.mjs";
 import { fateComing, fateFits, isFateAvatar, layFate } from "./fate-cards.mjs";
+import { DOOM_WANTS, houseOf, houses } from "./astrology.mjs";
 import { hiddenHeirs } from "./office.mjs";
-import { deathDusk, starReading } from "./astrology.mjs";
 
 export { burialPlace, homeUnlockedByShade };
-
+export { DOOM_WANTS };
 const FORESIGHT_LIMIT = 5;
-const HOUSES = ["Moth", "Bell", "Scarf", "Lamp"];
-const DUSKS = ["present", "next", "second", "third", "fourth", "fifth", "sixth", "seventh"];
 const fateOf = (s, id) => s.actors[id]?.fate?.state;
 const night = (s) => Math.floor((s.turn ?? 0) / DAYLIGHT_TURNS) % 2 === 1;
 export const shadeUnseen = (s, id) => fateOf(s, id) === "shade" && !night(s);
@@ -34,21 +32,23 @@ export const isDoomCard = (id) =>
 
 export function tickDoom(s, id) {
   const a = s.actors?.[id];
-  if (!a?.doom || a.fate) return;
-  if (a.doom.remaining > 0) a.doom.remaining--;
+  if (!a || a.fate) return;
+  a.starSteps = (a.starSteps ?? 0) + 1;
+  if (!a.doom) return;
+  const left = a.doom.remaining ?? DOOM_WANTS;
+  if (left > 0) a.doom.remaining = left - 1;
 }
 
 export function doomDue(s, id) {
   const a = s.actors[id], doom = a?.doom;
   if (!doom || a.fate) return false;
-  if (doom.remaining !== undefined) return doom.remaining <= 0;
-  return s.turn >= deathDusk(s, id);
+  return (doom.remaining ?? DOOM_WANTS) <= 0;
 }
 
 export function applyDeathCurse(s, actor, prophet, card = packPeople[prophet]?.doomCard) {
   const taker = s.actors[actor];
   if (taker && actor !== prophet && !isFateAvatar(actor) && !taker.fate && !taker.doom) {
-    taker.doom = { by: prophet, turn: s.turn, ...(card ? { card } : {}) };
+    taker.doom = { by: prophet, turn: s.turn, remaining: DOOM_WANTS, ...(card ? { card } : {}) };
     (taker.curses ??= {}).death ??= { by: prophet, turn: s.turn };
     (taker.fateCards ??= {}).death ??= s.turn;
   }
@@ -116,24 +116,20 @@ export function settleProphecy(s, { level, rank, home }) {
 const fated = (s, id) =>
   !s.actors[id].fate && (packPeople[id]?.poses || []).some((p) => isForm(p) && p.fate === "shade");
 
+const bereaved = (s, id) => fateComing(s, id, "death") && !s.actors[id].fate;
+const wanting = (s, id, prophet) => !s.actors[id].fate && s.actors[id].doom?.by === prophet || bereaved(s, id);
+
 export function foresight(s, id, nameOf, listener = null) {
   if (!packPeople[id]?.prophesies) return [];
-  const foreseen = (other) => {
-    const a = s.actors[other];
-    return !a.fate && ((a.doom && (a.doom.by === id || other === listener)) || fateComing(s, other, "death"));
-  };
   return Object.keys(s.actors)
-    .filter((other) => other !== id && !dormant(s, other) && (foreseen(other) || entityActive(s, other) && fated(s, other)))
+    .filter((other) => other !== id && !dormant(s, other) && (other === listener && s.actors[other].doom && !s.actors[other].fate || wanting(s, other, id) || entityActive(s, other) && fated(s, other)))
     .sort((x, y) => Number(y === listener) - Number(x === listener) || entityActive(s, y) - entityActive(s, x) || x.localeCompare(y))
     .slice(0, FORESIGHT_LIMIT)
     .map((other) => {
-      if (!foreseen(other)) return `I know ${nameOf(other)} will die at home.`;
-      const doom = s.actors[other].doom;
-      if (!doom) return `I know Death is coming for ${nameOf(other)}.`;
-      const left = doom.remaining;
-      if (left !== undefined) return `I know ${nameOf(other)} will die after ${left === 1 ? "one more want" : `${left} wants`}.`;
-      const { house, nights } = starReading(s, other);
-      return `I hear the ${HOUSES[house]}. I know ${nameOf(other)} will die at the ${DUSKS[nights]} dusk.`;
+      if (!s.actors[other].doom && !wanting(s, other, id)) return `I know ${nameOf(other)} will die at home.`;
+      const left = s.actors[other].doom?.remaining ?? DOOM_WANTS;
+      const sign = other === listener && s.actors[other].doom ? `I hear the ${houses[houseOf(s, other)]}. ` : "";
+      return `${sign}I know ${nameOf(other)} will die after ${left === 1 ? "one more want" : `${left} wants`}.`;
     })
     .concat(hiddenHeirs(s).map(([of, heir]) => `I know ${nameOf(heir)} is the heir of ${nameOf(of)}.`));
 }

@@ -73,8 +73,8 @@ describe("the Underworld door opens once for the whole world", () => {
     const talk = legal(s, { kind: "talk", target: prophet });
     const context = narrativeContext(act(s, { key: talk.key }), talk);
     const reading = context.entities.find((e) => e.id === prophet).facts.filter((fact) => fact.startsWith("I hear the "));
-    expect(reading[0]).toBe("I hear the Lamp. I know Vale will die at the fourth dusk.");
-    expect(reading).toHaveLength(5);
+    expect(reading[0]).toBe("I hear the Lamp. I know Vale will die after 3 wants.");
+    expect(reading).toHaveLength(1);
   });
 
   it("offers the Death Curse on the Lower Precinct door even before Ismene becomes Tiresias and opens the gate for the world", () => {
