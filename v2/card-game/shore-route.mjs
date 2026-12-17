@@ -302,8 +302,8 @@ export function exchangeCamera(base, a, b, w, h, floor, shoulder, amount) {
   const nearest = 1 - extent * Math.abs(Math.sin(angle)) / range;
   camera[3] -= wide * amount * Math.sin(angle) * Math.cos(angle) * (extent / range) ** 2;
   const width = shoulder ? (span * Math.cos(angle) + .53) / nearest : single ? 1.03 : span + .92;
-  const pixels = Math.min(h * (shoulder ? mix(.64, .5, wide) : .7), w / width);
-  const line = h * (shoulder ? mix(h < 460 ? .49 : .395, w < h ? .365 : .29, wide) : h < 560 ? .34 : .3);
+  const pixels = Math.min(h * (shoulder ? mix(.56, .5, wide) : .7), w / width);
+  const line = h * (shoulder ? mix(h < 460 ? .49 : .36, w < h ? .365 : .29, wide) : h < 560 ? .34 : .3);
   const horizon = lens.top + (mid.y - base[1]) * lens.pixels;
   camera[1] = mix(base[1], mid.y + (line - horizon) / pixels, amount);
   camera[4] = mix(1, pixels * range / (lens.projection[0] * w), amount);

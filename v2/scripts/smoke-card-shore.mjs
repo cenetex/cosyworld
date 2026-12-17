@@ -639,7 +639,8 @@ async function meetings() {
   await revealOpening(gate);
   const guard = "greek-guard", wine = "greek-wine-skin";
   await gate.waitForFunction(() => document.querySelectorAll("#cast [data-shore-model]").length === 4);
-  await gate.evaluate(() => {
+  await gate.evaluate(async () => {
+    const { placement } = await import("/card-game/shore-route.mjs");
     const actors = [...document.querySelectorAll("#cast [data-shore-model]")];
     const stage = document.querySelector("#stage");
     const results = window.exchangeTest = { gaps: 0, strikes: [], walking: [], wine: [] };
@@ -686,7 +687,9 @@ async function meetings() {
     stage.addEventListener("standoff", ({detail}) => {
       if (detail?.phase !== "strike" && detail?.phase !== "impact") return;
       if (traversing()) results.gaps++;
-      results.strikes.push({ phase: detail.phase, actor: detail.beat.actorId, separation: gap() / apart });
+      const [a, b] = pair.map(el => placement.get(el).point);
+      const distance = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+      results.strikes.push({ phase: detail.phase, actor: detail.beat.actorId, separation: gap() / apart, distance });
     });
     sample();
   });
@@ -747,6 +750,8 @@ async function meetings() {
   for (const i of [0, 2]) {
     const strike = strikes[i], impact = strikes[i + 1];
     assert.equal(impact.actor, strike.actor);
+    assert(Math.abs(strike.distance - 1.06) < .01, strike.actor + " starts at unarmed range");
+    assert(Math.abs(impact.distance - .82) < .02, strike.actor + " lands within arm's reach");
     assert(strike.separation < .65, strike.actor + " starts the strike within reach");
     assert(impact.separation < .55 && impact.separation < strike.separation,
       strike.actor + " closes the gap at impact");
