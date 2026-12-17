@@ -1,3 +1,4 @@
+import { keepsOriginalHome } from "./world/tarot-stories.mjs";
 import { rememberHelp, shareWithHolder } from "./world/holder-tarot.mjs";
 import { BOARDY, connectedHumans } from "./boardyai.mjs";
 import { controlledByHuman, currentActor, humanAvatarIds, sharedEnabled } from "./human-cast.mjs";
@@ -125,7 +126,7 @@ export const levelOf = (s, id) =>
 export function levelHome(s, id) {
   if (humanAvatarIds.includes(id) || Object.hasOwn(s.actors[id] ?? {}, "exile")) return null;
   const home = packPeople[id]?.home ?? forest.people[id]?.home ?? null;
-  if (id === "solar-flit" && s.actors[id]?.place === home) return home;
+  if (keepsOriginalHome.has(id) && s.actors[id]?.place === home) return home;
   return formHome(s, id) ?? home;
 }
 const banked = (s, id) => levelReady(s.actors[id]);

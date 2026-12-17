@@ -757,6 +757,7 @@ const files = [
   "legacy-saves.mjs",
   "forest.json",
   "arcana.json",
+  "tarot-stories.json",
   "arc-stories.json",
   "speech.json",
   "packs.json",
