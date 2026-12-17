@@ -513,7 +513,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     const accessories = kit(model, id, fates, held);
     const handingOff = transfer || route?.trading || figure?.dataset.offering ||
       !!figure?.closest?.('[data-shore-meeting="give"]');
-    const mountedProps = propsKit(model, grip, handingOff ? props.filter(p => p.slot === "shield") : props);
+    const mountedProps = propsKit(model, grip, handingOff ? props.filter(p => p.slot === "shield") : props, combat);
     renderActor.hasHeld = mountedProps.hasHeld || mountedProps.some(p => p.item === held);
     if (!route && !bust && mountedProps.some(p => p.bone === "Hand.R"))
       framing = Math.min(framing, combat ? .64 : .76);
