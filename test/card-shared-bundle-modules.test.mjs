@@ -107,6 +107,8 @@ const RULES = [
   "world/holder-tarot.mjs",
   "world/tarot-offers.mjs",
   "world/tarot-stories.mjs",
+  "world/demos-story.mjs",
+  "world/theban-story.mjs",
   "world/boxes.mjs",
   "world/company.mjs",
   "world/escort.mjs",

@@ -1,3 +1,4 @@
+import { validThebanWitnesses } from "./theban-story.mjs";
 import { validFirstLoaf } from "./first-loaf.mjs";
 import { validLevelQuest } from "./level-quest.mjs";
 import { validMinorChart } from "./minor-chart.mjs";
@@ -280,6 +281,7 @@ export function validateWorld(s) {
       (s.mythic.odyssey === undefined || validMythicOdyssey(s)) &&
       (s.mythic.labyrinth === undefined || validMythicLabyrinth(s))),
     arcana: () => validArcana(s),
+    "theban-witnesses": () => validThebanWitnesses(s),
     hidden: () =>
       validHidden(s) && !(s.hidden && !Object.hasOwn(places, s.hidden.place)),
     doors: () => validDoors(s),

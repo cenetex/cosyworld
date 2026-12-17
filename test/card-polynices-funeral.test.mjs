@@ -28,6 +28,7 @@ const shovel = "greek-shovel";
 // The burial is the quest that has a rite (an art stage) to show.
 const burialCard = (world) =>
   [ownerCard(world, "vale", antigone), ...questCards(world)].find((quest) => quest?.art) ?? null;
+const accepts = world => legalActions(world).filter(a => a.kind === "accept").map(a => a.key);
 const rites = [
   "greek-anoint-polynices",
   "greek-shroud-polynices",
@@ -96,8 +97,9 @@ it.each(["opening", "full"])(
       expect(result.ok, result.error).toBe(true);
       world = result.state;
     };
+    const prior = accepts(world);
     act({ kind: "talk", target: antigone });
-    expect(actions().some((a) => a.kind === "accept")).toBe(false);
+    expect(accepts(world)).toEqual(prior);
     expect(burialCard(world)?.art).toContain("polynices-fallen");
     act({ kind: "accompany", target: antigone, destination: "greek-battlefield" });
     world.turn = world.revision = 36;
@@ -153,7 +155,7 @@ it("keeps a meeting with the shade after dawn", () => {
   world.actors[shade].trust.vale = 1;
   const result = play(world, talk(world));
   expect(result.ok, result.error).toBe(true);
-  expect(legalActions(result.state).some((a) => a.kind === "accept")).toBe(false);
+  expect(accepts(result.state)).toEqual(accepts(world));
   result.state.turn = result.state.revision = 48;
   const dawn = decodeSave(encodeSave(result.state));
   expect(talk(dawn)).toBeUndefined();

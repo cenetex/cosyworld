@@ -536,6 +536,8 @@ const files = [
   "world/holder-tarot.mjs",
   "world/tarot-offers.mjs",
   "world/tarot-stories.mjs",
+  "world/demos-story.mjs",
+  "world/theban-story.mjs",
   "world/stops.mjs",
   "world/lock-goals.mjs",
   "world/want-words.mjs",

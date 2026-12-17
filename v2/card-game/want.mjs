@@ -895,17 +895,24 @@ export function earnSeal(s, actor, want) {
   const record = s.actors[actor].levelQuest;
   const assist = record?.assist, selected = assist?.want;
   if (!selected || selected.from !== want.from || !sameQuest(selected, want)) return;
-  const terms = questTerms(selected);
+  creditSeal(s, actor, assist, record.start);
+}
+
+export function creditSeal(s, actor, assist, start) {
+  const record = s.actors[actor].levelQuest;
+  const terms = questTerms(assist.want);
   if (record.version === 2) {
     const eventId = actor + ":" + s.revision;
     if (record.phase !== "helping" || record.earned.includes(terms) ||
         record.receipts.some(r => r.eventId === eventId)) return;
-    record.receipts.push(requestReceipt(s, actor, assist, record.start));
-    delete record.start;
+    record.receipts.push(requestReceipt(s, actor, assist, start));
     if (record.receipts.length === record.level) record.phase = "personal";
   }
   record.earned.push(terms);
-  delete record.assist;
+  if (assist === record.assist) {
+    delete record.assist;
+    delete record.start;
+  }
   recordQuestCompletion(s, actor);
 }
 export function creditPlayerQuest(s, id, api, want) {

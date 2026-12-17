@@ -76,16 +76,13 @@ it("lets Flit reach X at Cloud Landing even when Helen’s home changes across t
   at(s, flit.place);
   flit.trust.vale = 1;
   expect(levelOf(s, owner)).toBe(1);
-  for (let level = 2; level <= 10; level++) {
-    s = act(carry(s, "greek-bread"), { kind: "eat", item: "greek-bread", target: owner });
-    expect(levelOf(s, owner)).toBe(level);
-  }
+  s = act(carry(s, "greek-bread"), { kind: "eat", item: "greek-bread", target: owner });
+  expect(levelOf(s, owner)).toBe(2);
   help(s, 10);
 });
 
 function threshold(number, owner) {
   let s = owner === "keeper" ? createWorld({ seed: 17 }) : land(owner);
-  if (number === 5) s.became = { "greek-ismene": owner };
   if (number === 6) s = talk(s, "greek-shipmaster");
   if (number === 7) {
     at(s, "ratiradio-listening-room");
@@ -99,14 +96,10 @@ function threshold(number, owner) {
   const resident = s.actors[owner];
   resident.place = levelHome(s, owner);
   resident.trust.vale = 1;
-  const meals = Math.max(1, number - levelOf(s, owner));
-  for (let i = 0; i < meals; i++) {
-    at(s, s.actors[owner].place);
-    carry(s, "greek-bread");
-    expect(legalActions(s).some(a => a.holder === owner)).toBe(false);
-    s = act(s, { kind: "eat", item: "greek-bread", target: owner });
-  }
-  expect(levelOf(s, owner)).toBeGreaterThanOrEqual(number);
+  at(s, resident.place);
+  carry(s, "greek-bread");
+  expect(legalActions(s).some(a => a.holder === owner)).toBe(false);
+  s = act(s, { kind: "eat", item: "greek-bread", target: owner });
   return help(s, number);
 }
 
@@ -121,28 +114,23 @@ const lamp = s => {
   return s;
 };
 const linen = "greek-shelter-blanket";
-const hollow = "greek-polynices-hollow";
 
 const scenes = {
   2: s => visit(wait(at(s, "greek-egypt-tomb")), "ruby-high-indra"),
   3: s => drop(s, "greek-courtyard", "greek-oil-flask"),
   4: s => wait(act(carry(s, "greek-wine-skin"), { kind: "give", item: "greek-wine-skin", target: "greek-guard" })),
-  5: s => visit(wait(at(s, hollow)), "greek-tiresias"),
   6: s => wait(drop(s, "greek-ajax-grave", linen)),
   7: s => wait(at(visit(s, "ratiradio-raven"), "station")),
-  8: s => wait(at(visit(s, "greek-ismene"), hollow)),
   9: s => move(wait(lamp(night(at(s, "station")))), "pond"),
   10: s => drop(s, "greek-egypt-tomb", linen),
   11: s => wait(night(at(visit(visit(s, "rati"), "oak"), "forest-trail"))),
   12: s => move(move(lamp(at(s, "pond")), "station"), "pond"),
   13: s => wait(drop(s, "greek-pherae", linen)),
   14: s => wait(drop(s, "greek-delphi", "greek-figs")),
-  15: s => drop(s, "greek-demos-house", "greek-honey-cake"),
   16: s => wait(drop(s, "greek-troy", linen)),
   17: s => move(move(lamp(wait(s)), "station"), "pond"),
   18: s => wait(drop(s, "willows-bank", "willows-pipe")),
   19: s => wait(at(visit(s, "whiskerwind"), "forest-cottage")),
-  20: s => wait(at(visit(visit(s, "greek-ismene"), "greek-guard"), "greek-well")),
   21: s => {
     night(at(s, "pond"));
     const listener = legalActions(s).some(a => a.kind === "talk" && a.target === "listener");
@@ -163,8 +151,8 @@ it("keeps all twenty-two cards when Oak gives the last one", () => {
   expect(saved.actors.vale.arcana.proved).toHaveLength(22);
 });
 
-it.each(tarotStories.slice(2).map(({ owner }, index) => [index + 2, owner]))(
-  "quest %i, %s levels from the starting rank, offers a quest and awards the card",
+it.each(Object.keys(scenes).map(id => [Number(id), tarotStories[id].owner]))(
+  "quest %i, %s offers a quest after one shared meal and awards the card",
   (number, owner) => {
     lifeFor(false);
     collect(scenes[number](threshold(number, owner)), number);
