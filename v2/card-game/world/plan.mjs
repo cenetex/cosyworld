@@ -190,7 +190,8 @@ function readPlan(s, actor, canExecute) {
     );
   if (landing) return { action: landing };
   if (!controlledByHuman(s, actor)) {
-    if (isWithdrawn(s, actor) && !standoffFor(s, actor)) {
+    const awaitsVale = actor === "moth" && s.opening?.crossed === false && s.actors[actor].place === "pond";
+    if ((awaitsVale || isWithdrawn(s, actor)) && !standoffFor(s, actor)) {
       const acts = plannedActions(s, actor).filter((a) => !canExecute || canExecute(a));
       const idle = acts.find((a) => a.kind === "wait" && !a.sleep) || acts[0];
       if (idle) return { action: idle };
