@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { clearSelection, holdItem } from "./card-browser-helpers.mjs";
+import { clearSelection, holdItem, readyActionButton } from "./card-browser-helpers.mjs";
 import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { enableMotives } from "../card-game/motives.mjs";
 
-let fixture = enableMotives(createWorld());
+let fixture = enableMotives(createWorld({ seed: 17 }));
 fixture.actors.vale.place = "pond";
 fixture.items.lamp.holder = "vale";
 fixture = holdItem(fixture);
@@ -155,7 +155,7 @@ try {
       );
     };
     await choose(cast[0]);
-    await page.locator('#card-actions [data-action="talk"]').click();
+    await readyActionButton(page, "talk").click();
     await silentBeat();
     await page.waitForFunction(
       () => document.querySelector("#hand").dataset.cooling === "false",
@@ -278,7 +278,7 @@ try {
     // comes first, and the late line gives way to the new scene's words.
     mode = "ready";
     await choose(cast[5]);
-    await page.locator('#card-actions [data-action="talk"]').click();
+    await readyActionButton(page, "talk").click();
     await page.waitForFunction(
       ({ key, turn }) => JSON.parse(localStorage.getItem(key)).turn > turn,
       { key, turn: slow.turn },
