@@ -389,8 +389,11 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
     y0 = area.top - top;
   const at = state.site;
   const moving = trip && t < 1;
+  const rigged = new Set(
+    state.actors.filter(({ id }) => sceneRig(id, false)).map(({ figure }) => figure),
+  );
   const guests = [...cast.children].filter(
-    el => el.dataset.avatar && !sceneRig(el.dataset.avatar, false),
+    el => el.dataset.avatar && !rigged.has(el),
   );
   const standing = [];
   const lanes = ["moth", "keeper"].filter(lane => !state.actors.some(a => a.id === lane || (lane === "keeper" && a.id === "boardyai")));

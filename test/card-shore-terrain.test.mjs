@@ -67,7 +67,8 @@ describe("Registered 3D places", () => {
       for (const { id } of cast.avatars) expect(sceneRig(id, company)).toBe(id);
       expect(sceneRig("keeper", company)).toBe("keeper");
       expect(sceneRig("moth", company)).toBe("pip");
-      expect(sceneRig("listener", company)).toBeNull();
+      expect(sceneRig("listener", company)).toBe("listener");
+      expect(sceneRig("stranger", company)).toBeNull();
       expect(sceneRig("greek-ismene", company)).toBe(company ? "greek-ismene" : null);
     }
   });
