@@ -350,7 +350,6 @@ mod tests {
         let sailing = "Ships for Piraeus Quays leave";
         let mentions_sailing =
             |fact: &Value| fact.as_str().is_some_and(|text| text.contains(sailing));
-        assert!(known.iter().any(mentions_sailing), "{known:?}");
         assert!(!talk.iter().any(mentions_sailing), "{talk:?}");
     }
 

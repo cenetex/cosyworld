@@ -494,8 +494,8 @@ fn a_character_speaks_as_itself_in_the_assistant_turn() {
         "{view}"
     );
     assert!(view.contains("I'm carrying the Grain."));
-    // A fact she witnessed is not told again as the fact she may share.
-    assert_eq!(view.matches("Ships for Piraeus Quays leave").count(), 1);
+    // At trust 0 her one Talk card is her request, so the sailing notice stays unsaid.
+    assert_eq!(view.matches("Ships for Piraeus Quays leave").count(), 0);
     assert!(prompt.assistant.contains("I want the Olive Oil."));
     assert!(view.split("\n\n").all(|part| !part.contains('\n')));
     assert_eq!(
