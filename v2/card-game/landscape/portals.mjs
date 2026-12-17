@@ -41,7 +41,15 @@ function tomb({ block, column, frieze, stroke }, egypt, vessel) {
     for (const s of [-1, 1]) {
       block(s * 3.4, .15, z, 2.08, 3.88, .96, "#cd965f", "#edc17c", "#8e5d51");
       block(s * 3.4, 3.95, z, 2.3, .19, 1.2, trim, ochre);
-      for (let i = 0; i < 6; i++) {
+      if (egypt) {
+        block(s*3.4,4.13,z,2.48,.29,1.31,ochre,lapis);
+        for (const u of [-.66,0,.66]) {
+          const x = s*3.4+u;
+          block(x,.87,z+.49,.47,2.73,.04,lapis);
+          block(x,1,z+.51,.25,2.47,.04,slate);
+          for (const y of [1.01,2.87,3.22]) block(x,y,z+.54,.31,.093,.052,ochre);
+        }
+      } else for (let i = 0; i < 6; i++) {
         const x = s * 3.42, y = 1.02 + .39 * i;
         stroke([[x-.18,y,z+.49],[x,y+.18,z+.49],[x+.18,y,z+.49]], trim, 2.1);
       }

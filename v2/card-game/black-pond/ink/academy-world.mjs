@@ -2,13 +2,15 @@ import { samples } from "../../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
 
 const cream = "#ffe6b3", ochre = "#ce875b", shadow = "#754455", ink = "#402c43";
-const teal = "#195965", bronze = "#df9b56", gold = "#ffd277";
+const teal = "#487361", bronze = "#df9b56", gold = "#ffd277";
 const sides = [-1, 1];
 const circle = (n, fn) => Array.from({ length: n + 1 }, (_, i) => fn(2 * Math.PI * i / n));
 
 function portico({ block, stroke, triangle, frieze, column, tree }) {
   for (const side of sides) {
-    tree(side * 3.65, .65, -2.86, 1.32);
+    tree(side * 3.65, .65, -2.86, side > 0 ? 1.32 : 1.11);
+    for (const u of [-.6,.6]) block(side*2.29+u,.65,-1.89,.23,.41,.4,shadow);
+    block(side*2.29,1.06,-1.89,1.76,.14,.54,teal,cream);
     for (let i = 0; i < 2; i++) column(side * (1.24 + 1.38 * i), .95, -4.07, 3.08, .21);
     block(side * 2.34, .95, -5.16, 2.54, 3.08, .35, teal);
     for (let i = 0; i < 9; i++)
