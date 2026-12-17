@@ -1,6 +1,6 @@
 import stories from "./arc-stories.json" with { type: "json" };
-import { STARTER, currentActor, earnedTrust, carried, heldItem, nameOf, theName, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, tarotCardLevel, unlockedOf, homeOf } from "./rules.mjs";
-import { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard, minorChart, minorProgress, accomplishments, foolInscription, memoryMinor, receiptMinor } from "./rules.mjs";
+import { STARTER, currentActor, earnedTrust, carried, heldItem, nameOf, theName, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, tarotLevels, unlockedOf, homeOf } from "./rules.mjs";
+import { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard, minorChart, minorProgress, copiesForLevel, accomplishments, foolInscription, memoryMinor, receiptMinor } from "./rules.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
 import { cardLevel, levelTier, romanLevel } from "./rarity.mjs";
@@ -23,11 +23,15 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
   const owned = new Set(unlockedOf(world, actor));
   const spread = new Map(record.spread.filter((slot, index) => index !== withheldTarot && !(slot.dream && (slot.face === "down" || slot.face === "locked"))).map((slot) => [slot.card, slot]));
   const ids = Object.keys(arcanaCards).sort((a, b) => arcanaCards[a].number - arcanaCards[b].number);
+  const levels = tarotLevels(world, actor);
   const face = (id) => {
-    const cardLevel = tarotCardLevel(world, actor, id);
+    const cardLevel = levels[id];
     return {
       id, name: nameOf(id), art: arcanumArt(id),
       ...(cardLevel > 0 ? { level: cardLevel, tier: levelTier(cardLevel) } : {}),
+      ...(owned.size === ids.length ? {
+        advancement: minorProgress(person.majorCounts?.[id] ?? copiesForLevel(cardLevel)),
+      } : {}),
       ...(id === STARTER && person.arcana?.foolAt !== undefined
         ? { inscription: caption(foolInscription(actor, person.arcana.foolAt)) } : {}),
     };
@@ -151,6 +155,17 @@ function element(tag, className, text) {
   return node;
 }
 
+const nextGrade = ({ level, progress, needed }) =>
+  needed ? `${progress} / ${needed} to Level ${romanLevel(level + 1)}` : "Max level";
+
+function levelMeter(info) {
+  const meter = element("progress", "minor-meter");
+  meter.max = info.needed || 1;
+  meter.value = info.needed ? info.progress : 1;
+  meter.setAttribute("aria-label", nextGrade(info));
+  return [meter, element("span", "sheet-count", nextGrade(info))];
+}
+
 function minorCollection({ minors, minorLevels }, reading) {
   const section = element("section", "sheet-section sheet-minors");
   section.setAttribute("aria-label", "The Minor Arcana");
@@ -183,9 +198,9 @@ function minorCollection({ minors, minorLevels }, reading) {
         continue;
       }
       const tile = element("button", "minor-title");
-      const { level, tier, progress, needed, copies } = minorLevels[card.id];
+      const { level, tier, copies } = minorLevels[card.id];
       const grade = `Level ${romanLevel(level)} · ${tier.label}`;
-      const next = needed ? `${progress} / ${needed} to Level ${romanLevel(level + 1)}` : "Max level";
+      const next = nextGrade(minorLevels[card.id]);
       tile.type = "button";
       tile.dataset.suit = label.dataset.suit;
       tile.dataset.tier = tier.id;
@@ -199,13 +214,9 @@ function minorCollection({ minors, minorLevels }, reading) {
         selected?.setAttribute("aria-pressed", "false");
         selected = tile;
         tile.setAttribute("aria-pressed", "true");
-        const meter = element("progress", "minor-meter");
-        meter.max = needed || 1;
-        meter.value = needed ? progress : 1;
-        meter.setAttribute("aria-label", next);
         detail.style.setProperty("--tier-color", tier.color);
         detail.replaceChildren(minorTitle(card), element("span", "minor-grade", grade),
-          meter, element("span", "sheet-count", next), element("p", "", card.prompt),
+          ...levelMeter(minorLevels[card.id]), element("p", "", card.prompt),
           element("span", "sheet-count", `${card.reason} · ${card.beat} · First seen on turn ${turn}`),
           element("span", "sheet-count", `${copies} collected`));
         if (event) detail.scrollIntoView({ block: "nearest" });
@@ -292,6 +303,10 @@ function tarotCollection(sheet, inspecting) {
     art.alt = card.name;
     const copy = element("div");
     copy.append(element("h4", "", card.name), element("p", "sheet-note", words));
+    if (card.advancement) {
+      copy.style.setProperty("--tier-color", card.tier.color);
+      copy.append(...levelMeter(card.advancement));
+    }
     if (card.inscription) copy.append(element("p", "", card.inscription));
     detail.append(art, copy);
   }
@@ -309,10 +324,11 @@ function tarotCollection(sheet, inspecting) {
         tile.style.setProperty("--tier-color", card.tier.color);
       }
       const rank = card.level ? ` · Level ${romanLevel(card.level)}` : "";
-      const status = card.state === "reward" ? "Ready to collect" : card.state === "active" ? "In spread" : "Collected";
+      const status = card.state === "reward" ? "Ready to collect" : card.state === "active" ? "In spread" :
+        card.advancement ? `${card.advancement.copies} collected` : "Collected";
       const words = status + rank + (card.tier ? ` · ${card.tier.label}` : "");
       tile.setAttribute("aria-label", `View ${card.name}`);
-      tile.setAttribute("aria-description", words);
+      tile.setAttribute("aria-description", card.advancement ? `${words}. ${nextGrade(card.advancement)}.` : words);
       tile.setAttribute("aria-expanded", "false");
       tile.onclick = () => {
         inspect(tile, card, words);

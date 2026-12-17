@@ -3,6 +3,7 @@ import { crossings } from "../pack-registry.mjs";
 import { crossingBetween } from "../pack-rules.mjs";
 import { places } from "./catalog.mjs";
 import { MINOR_ARCANA, minorCard } from "../minor-arcana.mjs";
+import { drawMajor } from "./arcana-record.mjs";
 import { accomplishments, playedEvent } from "./arc-memory.mjs";
 import { talkContext } from "./aftermath.mjs";
 import { memoryMinor, playMinor, receiptMinor } from "./minor-quests.mjs";
@@ -108,16 +109,14 @@ export function recordMinors(before, s, actor, action) {
       if (card && turn === s.turn) earned.add(card.id);
       mark(chart, card, turn);
     };
-    if (actor === id && !before.actors[id].sleeping) {
-      const event = playedEvent(before, s, actor, action);
-      if (event && (event.accepted !== false || action.kind === "ask")) {
-        const context = action.kind === "talk" ? talkContext(before, id, action.target) : null;
-        const played = playMinor(before, id, action, context);
-        const sharing = action.kind === "drop" && played === minorCard("Lamp", "Three");
-        if (!played || chart[played.id] !== undefined || sharing)
-          collect(linkedCard(before, id, event, chart, sharing), s.turn);
-        collect(played, s.turn);
-      }
+    const event = actor === id && !before.actors[id].sleeping && playedEvent(before, s, actor, action);
+    if (event && (event.accepted !== false || action.kind === "ask")) {
+      const context = action.kind === "talk" ? talkContext(before, id, action.target) : null;
+      const played = playMinor(before, id, action, context);
+      const sharing = action.kind === "drop" && played === minorCard("Lamp", "Three");
+      if (!played || chart[played.id] !== undefined || sharing)
+        collect(linkedCard(before, id, event, chart, sharing), s.turn);
+      collect(played, s.turn);
     }
     const old = before.actors[id].levelQuest;
     if (old?.phase === "personal" && old.personal && a.levelQuest?.metRevision === s.revision)
@@ -129,5 +128,6 @@ export function recordMinors(before, s, actor, action) {
       counts[key] = (counts[key] ?? 1) + 1;
     }
     if (Object.keys(chart).length) a.minorChart = chart;
+    if (earned.size && event && event.accepted !== false && !event.handover) drawMajor(before, s, id);
   }
 }

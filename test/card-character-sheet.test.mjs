@@ -145,6 +145,24 @@ describe("character sheet", () => {
     expect(characterSheet(s).quests.some((quest) => quest.heading === "Pip")).toBe(false);
   });
 
+  it("shows the Minor copy curve in a complete Major collection", () => {
+    const s = createWorld();
+    const vale = s.actors.vale;
+    vale.upgrades = Array.from({ length: 21 }, (_, n) => `arcanum-${n}`).sort();
+    expect(characterSheet(s).cards[0].advancement).toBeUndefined();
+    vale.upgrades.push("arcanum-21");
+    vale.upgrades.sort();
+    s.turn = s.revision = 4;
+    vale.majorCounts = { "arcanum-1": 5 };
+    const sheet = characterSheet(s);
+    expect(sheet.cards).toHaveLength(22);
+    expect(sheet.slots[1]).toMatchObject({
+      level: 2, advancement: { copies: 5, progress: 1, needed: 5 },
+    });
+    expect(sheet.slots[0].advancement).toMatchObject({ copies: 1, progress: 0, needed: 3 });
+    expect(sheet.level).toBe(0);
+  });
+
   it("shows duplicate tarot card levels and sums them into avatar level", () => {
     const s = createWorld();
     s.actors.vale.upgrades = ["arcanum-0", "arcanum-1"];

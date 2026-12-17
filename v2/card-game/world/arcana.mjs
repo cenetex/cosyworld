@@ -45,6 +45,7 @@ import {
   tarotCardLevel,
   tarotLevels,
   unlockedOf,
+  validMajorCounts,
 } from "./arcana-record.mjs";
 import { boxDefs } from "./boxes.mjs";
 import { restAccomplishment } from "./minor-quests.mjs";
@@ -1178,7 +1179,7 @@ function validTarotMilestones(s, traveler, record) {
 export function validArcana(s) {
   return Object.entries(s.actors || {}).every(([id, actor]) => {
     const record = actor?.arcana;
-    if (record === undefined) return true;
+    if (record === undefined) return validMajorCounts(s, id);
     if (!plainObject(record)) return false;
     const keys = Object.keys(record);
     const human = Boolean(humanAvatar(id));
@@ -1245,7 +1246,8 @@ export function validArcana(s) {
           record.readings <= arcanaLevel(s, id)) &&
       validJourney(s, record) && validOffer(record) &&
       validList(record.did) &&
-      validList(record.proved)
+      validList(record.proved) &&
+      validMajorCounts(s, id)
     );
   });
 }
