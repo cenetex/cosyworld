@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { launchCardBrowser } from "./card-interaction-browser.mjs";
+import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import { dispatchShared } from "../card-game/shared-world.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
@@ -18,7 +18,7 @@ import { worldName } from "../card-game/world-name.mjs";
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await launchCardBrowser();
+const browser = await chromium.launch({ headless: true });
 const world = dispatchShared({
   op: "create",
   save: encodeSave(createWorld()),
@@ -198,12 +198,18 @@ try {
       ),
     );
     assert(art.x < words.x);
-    assert(await actions.evaluate(button => {
-      const box = button.getBoundingClientRect();
+    const hint = await actions.evaluate((button) => {
+      const range = document.createRange();
+      range.selectNodeContents(button);
+      const text = range.getBoundingClientRect();
       const panel = button.closest("#action-beat").getBoundingClientRect();
-      return box.height >= 44 && box.bottom <= panel.bottom && box.bottom > panel.bottom - 20 &&
-        Math.abs(panel.left + panel.right - box.left - box.right) <= 2;
-    }), "Leave stays centered at the foot of the panel");
+      return {
+        right: panel.right - text.right,
+        bottom: panel.bottom - text.bottom,
+      };
+    });
+    assert(hint.right > 0 && hint.right < 20);
+    assert(hint.bottom > 0 && hint.bottom < 20);
 
     assert(await note.isHidden());
     await shot(`output/card-world-slots-selected-${width}.png`);
@@ -214,7 +220,7 @@ try {
     assert.equal(await actions.getAttribute("aria-label"), "Leave");
     // Your Tavi in the friend's world: one tap switches there at once, a
     // plain page change with no veil, and ☰ opens there with Tavi chosen,
-    // Leave below the selected avatar.
+    // Leave on the right.
     await Promise.all([page.waitForURL(/\?world=friend$/), taviFace.click()]);
     await page.waitForFunction(() => document.body.inert === false);
     await menu.waitFor({ state: "visible" });
