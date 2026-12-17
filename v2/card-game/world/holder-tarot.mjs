@@ -18,7 +18,7 @@ function holderOf(s, number) {
     living.find(id => s.actors[lost].trust?.[id] > 0) ?? living[0] ?? original;
 }
 
-const cardsFor = (s, owner) => data.cards.filter(({ number }) => holderOf(s, number) === owner);
+const cardsFor = (s, owner) => !tarotStories.length ? [] : data.cards.filter(({ number }) => holderOf(s, number) === owner);
 
 const recordFor = (s, traveler) => (s.actors[traveler].arcana ??= { proved: [], did: [] });
 

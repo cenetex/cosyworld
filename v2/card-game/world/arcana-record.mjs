@@ -189,7 +189,7 @@ export const owesGiving = (s, traveler) =>
 
 export function residentDreamSpread(s, id, rank, hash) {
   const proved = recordOf(s, id).proved;
-  const own = data.cards.filter(card => becameOf(s, tarotStories[card.number].owner) === id);
+  const own = !tarotStories.length ? [] : data.cards.filter(card => becameOf(s, tarotStories[card.number].owner) === id);
   const arrival = own.find(card => card.number > 0 && trackLevel(rank) >= card.number && !proved.includes(card.id));
   if (arrival) return [arrival.id];
   const all = data.cards.filter(card => !own.includes(card)).map((card) => card.id);

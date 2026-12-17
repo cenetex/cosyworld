@@ -3,9 +3,9 @@ import { becameOf, entityActive, isFood, itemCopies, itemTypeMatches } from "../
 import stories from "../tarot-stories.json" with { type: "json" };
 import { carried, rootHolder } from "./items.mjs";
 
-export const tarotStories = stories;
+export const tarotStories = stories ?? [];
 export const tarotEnding = number => stories[number].ending;
-export const keepsOriginalHome = new Set(stories.filter(t => t.keepOriginalHome).map(t => t.owner));
+export const keepsOriginalHome = new Set(tarotStories.filter(t => t.keepOriginalHome).map(t => t.owner));
 
 const missing = (s, traveler, item) => itemCopies(item).every(id => {
   if (!s.items[id] || !entityActive(s, id) || s.usedUp.includes(id)) return true;
