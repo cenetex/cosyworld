@@ -347,6 +347,7 @@ export function riverWorld(g, { id, seed }) {
     stroke([[x, 0.296, z], [x + 0.12, 0.295, z + 0.026], [x + 0.12 + roll() * 0.61, 0.296, z + 0.03]], c, 1.67);
   }
   const depth = landing ? 0 : far ? 1 : gate ? 2 : 3;
+  riverPortico(atelier(g,samples(seed,id)("threshold")),depth,meadow);
   const tones = [
     ["#586083", "#4e5272", "#676585"], ["#79879f", "#8084a4", "#829daa"],
     ["#303e63", "#323450", "#423968"], ["#1b274b", "#1d2c46", "#252449"],
@@ -419,4 +420,53 @@ export function riverWorld(g, { id, seed }) {
   }
   if (gate || reeds) tracks(art, reeds);
   reedFringe(art, reeds, meadow, reeds ? 0.86 : meadow ? 0.34 : gate ? 1.81 : 3.24);
+}
+
+function riverPortico({block,quad,triangle,stroke,roll},depth,meadow) {
+  const side=depth===2?-1:1;
+  const x=side*(depth===3&&!meadow?1.19:2.23);
+  const z=depth===3&&!meadow?-2.94:depth===2?-.73:-1.68;
+  const stone=depth<2;
+  const foot=(u,y,d)=>[x+side*u,y,z+d];
+  if(stone) {
+    block(x,.65,z,.86,.48,.85,plum,bone,ink);
+    block(x,1.13,z,.57,2.25,.53,basalt,gold,plum);
+    for(const h of [1.21,3.19]) block(x,h,z,.69,.17,.64,gold,bone,ink);
+    block(x,3.38,z,1.15,.28,.91,plum,gold);
+    block(x+side*.86,3.66,z,3.54,.41,1.02,basalt,bone,ink);
+    block(x+side*.92,.65,z,1.32,.51,.41,basalt,bone,ink);
+  } else {
+    lightLine(triangle,[foot(-.46,3.38,.18),foot(-.46,3.53,.18),
+      foot(2.12,3.53,.18),foot(2.12,3.38,.18)],.019,"#8cfbf0");
+  }
+  const rim=stone?.251:.21;
+  for(const s of sides) {
+    const seam=[foot(s*rim,3.43,.28),foot(s*rim,depth===3?2.69:1.18,.28)];
+    if(depth<3) seam.push(foot(s*.39,1.18,.31),foot(s*.39,.66,.36));
+    lightLine(triangle,seam,depth===0?.009:.018,depth===0?jade:mint);
+  }
+  for(let i=0;i<5;i++) {
+    const reach=1.89-.32*i,dy=.33*roll(),d=-.31*i;
+    const bow=t=>foot(.34-reach*t,3.47+dy+.34*Math.sin(t*3.98),d+.34*t);
+    const b=bow(.42);
+    triangle(bow(0),bow(1),[b[0],b[1]+.17,b[2]],ink);
+    for(let j=0;j<7;j++) {
+      const [a,h,c]=bow(.49+j*.081);
+      const drop=Math.min(2.87,.33+roll()*1.63+.78*(i/4));
+      const end=[a+.076,h-drop,c];
+      triangle([a-.11,h,c],[a+.11,h,c],end,j%2?"#2a6167":"#143549",2);
+      const stem=line(6,t=>[a+.08*t*Math.cos(t*6),h-drop*t,c+.017*t]);
+      stroke(stem,j%2?jade:mint,1.72);
+      if(depth && j%2) lightLine(triangle,stem,.009,"#52d9cc",10);
+      for(let k=1;k<=5;k++) {
+        const [u,v,w]=stem[k];
+        triangle(stem[k],[u+(k%2?.061:-.07),v-.04,w+.01],stem[k+1],k%2?mint:jade,10);
+      }
+    }
+  }
+  for(let i=0;i<15;i++) {
+    const p=(u,v)=>[x+side*u,.654,z+.18*i+v];
+    quad(p(-.42,0),p(.42,0),p(.42,.147),p(-.42,.147),i%3?ink:basalt,6);
+    quad(p(-.42,0),p(-.38,0),p(-.38,.17),p(-.42,.17),i%4?jade:mint,4);
+  }
 }
