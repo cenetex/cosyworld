@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { devices } from "playwright";
+import { TAP_GUARD_MS } from "../card-game/card-travel.mjs";
 import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { putOutOpening, revealCard, settleHand, walkToPond } from "./card-browser-helpers.mjs";
@@ -150,6 +151,7 @@ try {
     await revealCard(page, "attic");
     await page.locator("#speech-row:not([hidden])").waitFor();
     await putOutOpening(page);
+    await page.waitForTimeout(TAP_GUARD_MS + 16);
     await walkToPond(page);
     assert.deepEqual(errors, [], "page errors with storage blocked");
   } finally {
