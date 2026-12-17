@@ -1,3 +1,4 @@
+import { arriveAt } from "../gate-presence.mjs";
 import { controlledByHuman } from "../human-cast.mjs";
 import { wanders } from "../resident-home.mjs";
 import { crossings, entityActive, packDefinitions } from "../pack-registry.mjs";
@@ -43,6 +44,7 @@ export function movesTo(world, actor, to) {
         [actor]: { ...world.actors[actor], place: here },
       },
     };
+    if (came.has(here)) arriveAt(projected.actors[actor], came.get(here), here);
     for (const next of exits(projected, here, actor, came.get(here) ?? null))
       if (!steps.has(next)) {
         steps.set(next, steps.get(here) + 1);
@@ -106,10 +108,9 @@ export function nearestRoute(s, from, targets, actor = null, ways = exits) {
     if (rank >= 0 && (best < 0 || rank < best)) best = rank;
     if (best === 0) break;
     if (best >= 0) continue;
-    const world = hasActor && s.actors[actor].place !== here
-      ? ((projectedActor.place = here), projected)
-      : s;
     const prev = parent.get(here);
+    const world = hasActor && (prev || s.actors[actor].place !== here) ? projected : s;
+    if (world === projected && hasActor) arriveAt(projectedActor, prev ?? undefined, here);
     const previous = prev ?? (transportPlace(here) ? VOYAGE : null);
     for (const next of ways(world, here, actor, previous))
       if (!parent.has(next)) {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, exits, holdChoice, legalActions, play } from "../v2/card-game/world.mjs";
 import { seatActors } from "../v2/card-game/human-cast.mjs";
 import { life, homeOf } from "../v2/card-game/resident-home.mjs";
+import { movesTo, routeBetween, toward } from "../v2/card-game/world/routing.mjs";
 import { visibleExits } from "../v2/card-game/world/geography.mjs";
 import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
 import { guardShields, settleGuardShields, shieldlessGuardId } from "../v2/card-game/guard-shields.mjs";
@@ -36,6 +37,30 @@ function fixture(place = GATE) {
 }
 
 describe("physical gate presence", () => {
+  it("plans around an occupied gate from its far side without moving the traveler", () => {
+    const from = "greek-eleusis", via = "greek-road-athens-eleusis", to = "greek-athens";
+    const s = fixture(from);
+    expect(routeBetween(s, from, to, "vale")).toEqual([from, via, to]);
+    s.actors["greek-theban-guard"].place = via;
+    const path = routeBetween(s, from, to, "vale");
+    expect(path).not.toContain(via);
+    expect(path.at(-1)).toBe(to);
+    expect(movesTo(s, "vale", to)).toBe(path.length - 1);
+    expect(toward(s, "vale", to, legalActions)).toMatchObject({ kind: "move", target: path[1] });
+    expect(s.actors.vale.place).toBe(from);
+    expect(s.actors.vale.cameFrom).toBeUndefined();
+  });
+
+  it("can approach a guarded gate but cannot plan a walk through it to the Assembly", () => {
+    const from = "greek-city-road-fork", gate = "greek-north-gate";
+    const s = fixture(from);
+    s.actors["greek-theban-guard"].place = gate;
+    expect(routeBetween(s, from, gate, "vale")).toEqual([from, gate]);
+    expect(routeBetween(s, from, "greek-assembly", "vale")).toBeUndefined();
+    s.actors["greek-theban-guard"].place = COURTYARD;
+    expect(routeBetween(s, from, "greek-assembly", "vale")).toEqual([from, gate, "greek-assembly"]);
+  });
+
   it.each(life.guardable)("locks $from in either direction for every guard role", ({ from, to }) => {
     lifeFor(false);
     for (const id of gateGuardIds()) {
