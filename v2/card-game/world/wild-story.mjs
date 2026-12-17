@@ -87,7 +87,7 @@ export function wildStep(before, s, traveler, number, step, event) {
     case 19: {
       const visitor = [guest, watcher].some(met) || (together && event.targetId !== host);
       const served = isFood(event.itemId) && !event.pressured &&
-        (event.verb === "eat" || event.verb === "give" && event.accepted) &&
+        (event.verb === "eat" || event.verb === "give" && event.accepted && event.witnesses?.includes(event.targetId)) &&
         [host, guest, watcher].some(met);
       const supper = edible(event.itemId) && (event.verb === "drop" && held(s, event.itemId) === cottage ||
         event.verb === "eat" && (event.accepted && event.targetId || event.sharedWithIds?.length));

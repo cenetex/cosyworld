@@ -85,7 +85,8 @@ it("wild homecoming can connect the Listener and a trusted companion instead of 
 
 it("wild hospitality follows the guests and only counts an accepted meal or drink", () => {
   const s = at("forest-garden");
-  const gift = { verb: "give", itemId: "greek-water-jar", targetId: "whiskerwind", accepted: true };
+  const gift = { verb: "give", itemId: "greek-water-jar", targetId: "whiskerwind", accepted: true, witnesses: ["whiskerwind"] };
+  expect(advance(s, 19, 1, { ...gift, witnesses: [] })).toBe(1);
   expect(advance(s, 19, 1, { ...gift, accepted: false })).toBe(1);
   expect(advance(s, 19, 1, { ...gift, targetId: "keeper" })).toBe(1);
   expect(advance(s, 19, 1, gift)).toBe(10);

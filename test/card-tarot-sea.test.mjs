@@ -60,3 +60,15 @@ it("accepts returning the water to the baker even when it goes back to the well"
   const s = scene(sea.courtyard, sea.water);
   play(s, 3, 0, { kind: "give", item: sea.water, target: sea.baker }, 10);
 });
+
+it("Flit's own request counts when Vale brings the two speakers together", () => {
+  const s = scene("solar-cloud-landing", sea.water);
+  const flit = s.actors[sea.shelter];
+  const destination = s.actors[flit.want.target].place;
+  expect(flit.want.target).toBe("solar-jophiel");
+  s.packs["solar-temple"].met[sea.shelter] = s.turn;
+  s.packs["solar-temple"].met[flit.want.target] = s.turn;
+  flit.trust.vale = 3;
+  play(s, 10, 0, { kind: "move", target: destination }, 0);
+  play(s, 10, 0, { kind: "accompany", target: sea.shelter, destination }, 10);
+});
