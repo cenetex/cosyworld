@@ -959,7 +959,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   settleCompany(s, entityActive);
   if (a.kind === "talk") {
     talkKnowledge(s, a, event, topicChoice);
-    openGateOnTalk(s, a.actor, a.target);
+    openGateOnTalk(s, a.actor, a.target, event);
     settleGrievance(s, a, event, addLog);
   }
   const met = meetHidden(s, a, controlledByHuman(s, a.actor));
