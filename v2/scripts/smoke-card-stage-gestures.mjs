@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { availableCards } from "../card-game/cards.mjs";
-import { selectCard, readyActionButton, withoutWebGL } from "./card-browser-helpers.mjs";
+import { selectCard, finishActionCaption, withoutWebGL } from "./card-browser-helpers.mjs";
 
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -34,6 +34,7 @@ try {
       viewport: { width, height: 844 },
       reducedMotion: reduced ? "reduce" : "no-preference",
     });
+    page.setDefaultTimeout(90000);
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.setDefaultTimeout(illustrated ? 15000 : 30000);
@@ -51,8 +52,7 @@ try {
     await page.goto(`http://127.0.0.1:${server.address().port}/?table=gestures&shore=painted`);
     await page.locator('#hand[data-cooling="false"]').waitFor();
     await selectCard(page, "moth");
-    const give = readyActionButton(page, "give");
-    await give.waitFor();
+    const give = await finishActionCaption(page, "give");
     if (!illustrated) {
       await page.locator('[data-avatar="vale"] .greek-model[data-lamp]').waitFor();
       await page.locator('[data-avatar="moth"] .greek-model[data-kind="spirit"]').waitFor();

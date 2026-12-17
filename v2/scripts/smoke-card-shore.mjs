@@ -20,6 +20,7 @@ import {
   closeSettings,
   openSettings,
   pressSetting,
+  finishActionCaption,
   playReadyAction,
   readyActionButton,
   revealOpening,
@@ -557,9 +558,12 @@ async function escortWalk() {
     await escort.waitForSelector('[data-shore-model="greek-ismene"]');
     await playCards("accompany", maiden, target);
     if (animate) {
-      await escort.waitForSelector('[data-shore-model="greek-ismene"][data-traversing]');
-      assert.equal(await escort.locator('[data-shore-model="vale"][data-traversing]').count(), 1);
-      assert.equal(await escort.locator(".ismene-scene").count(), 0);
+      const during = await escort.waitForFunction(() => {
+        if (!document.querySelector('[data-shore-model="greek-ismene"][data-traversing]')) return false;
+        return [document.querySelectorAll('[data-shore-model="vale"][data-traversing]').length,
+          document.querySelectorAll(".ismene-scene").length];
+      });
+      assert.deepEqual(await during.jsonValue(), [1, 0]);
       await escort.waitForSelector("[data-shore-walking]", {state:"detached"});
     }
     if (target === palace) {
@@ -694,12 +698,7 @@ async function meetings() {
       const card = await revealCard(gate, id, { keepSelected: true });
       if (await card.getAttribute("aria-pressed") !== "true") await card.press("Enter");
     }
-    if (kind === "talk") {
-      await gate.locator('#card-actions [data-action="talk"]').evaluate(button => {
-        if (button.dataset.revealing === "true") button.click();
-      });
-    }
-    await readyActionButton(gate, kind).waitFor();
+    await finishActionCaption(gate, kind);
     if (kind === "talk") {
       await gate.waitForSelector('#stage[data-card-shot="face"] [data-card-subject][data-avatar="greek-guard"]');
       await gate.waitForTimeout(650);
@@ -794,6 +793,7 @@ async function meetings() {
     }
     sample();
   }, { wine, receive, guard });
+  await finishActionCaption(trade, "trade");
   await playMeeting(trade, "trade", () => window.tradeTest.phases.includes("return"));
   await trade.waitForSelector('[data-shore-meeting="trade"]');
   await trade.waitForSelector("[data-shore-meeting]", { state: "detached" });
