@@ -72,3 +72,44 @@ it("Flit's own request counts when Vale brings the two speakers together", () =>
   play(s, 10, 0, { kind: "move", target: destination }, 0);
   play(s, 10, 0, { kind: "accompany", target: sea.shelter, destination }, 10);
 });
+
+function householdInvitation(n) {
+  const { place, first } = sea.households[n];
+  const item = n === 13 ? sea.water : sea.linen;
+  let s = act(scene(place, item), n === 13 ? { kind: "give", item, target: first } : { kind: "drop", item });
+  s = act(s, talk(first));
+  return reload(act(s, { kind: "accept", holder: first }));
+}
+
+it.each([13, 16])("keeps the offering that opened %i for a later household witness", n => {
+  const { first, second } = sea.households[n];
+  const s = householdInvitation(n);
+  expect(s.actors.vale.arcana.spread[0]).toMatchObject({ card: `arcanum-${n}`, story: 0 });
+  expect(act(s, talk(first)).actors.vale.arcana.spread[0].story).toBe(0);
+  expect(act(s, wait).actors.vale.arcana.spread[0].story).toBe(0);
+  const answered = reload(act(s, talk(second)));
+  expect(answered.actors.vale.arcana.spread[0]).toMatchObject({ story: 10, done: true, face: "reward" });
+  expect(act(answered, talk(second)).actors.vale.arcana.questCount).toBe(answered.actors.vale.arcana.questCount);
+});
+
+it("requires Vale's witnessed, voluntary handoff before Death's invitation", () => {
+  const { second } = sea.households[13];
+  const s = householdInvitation(13);
+  const answered = act(s, talk(second));
+  const event = answered.log.find(e => e.seq > s.eventSeq && e.verb === "talk" && e.actorId === "vale");
+  const handoff = s.log.find(e => e.verb === "give" && e.itemId === sea.water);
+  expect(handoff.accepted).toBe(true);
+  for (const patch of [{ actorId: "mara" }, { accepted: false }, { handover: {} }, { generated: true },
+    { witnesses: [] }, { items: [] }, { seq: s.eventSeq }]) {
+    const before = { ...s, log: s.log.map(e => e === handoff ? { ...e, ...patch } : e) };
+    expect(seaStep(before, answered, "vale", 13, 0, event)).toBe(0);
+  }
+  expect(seaStep(s, answered, "vale", 13, 0, { ...event, witnesses: [second] })).toBe(0);
+});
+
+it("cannot revisit a withdrawn blanket for the Tower", () => {
+  const s = act(householdInvitation(16), { kind: "take", item: sea.linen });
+  expect(s.items[sea.linen].holder).toBe("vale");
+  const answered = act(reload(s), talk(sea.households[16].second));
+  expect(answered.actors.vale.arcana.spread[0].story).toBe(0);
+});
