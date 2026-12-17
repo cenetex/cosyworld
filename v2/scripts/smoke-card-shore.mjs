@@ -20,6 +20,7 @@ import {
   closeSettings,
   openSettings,
   pressSetting,
+  finishActionCaption,
   playReadyAction,
   readyActionButton,
   revealOpening,
@@ -694,12 +695,8 @@ async function meetings() {
       const card = await revealCard(gate, id, { keepSelected: true });
       if (await card.getAttribute("aria-pressed") !== "true") await card.press("Enter");
     }
-    if (kind === "talk") {
-      await gate.locator('#card-actions [data-action="talk"]').evaluate(button => {
-        if (button.dataset.revealing === "true") button.click();
-      });
-    }
-    await readyActionButton(gate, kind).waitFor();
+    if (kind === "talk") await finishActionCaption(gate, kind);
+    else await readyActionButton(gate, kind).waitFor();
     if (kind === "talk") {
       await gate.waitForSelector('#stage[data-card-shot="face"] [data-card-subject][data-avatar="greek-guard"]');
       await gate.waitForTimeout(650);
