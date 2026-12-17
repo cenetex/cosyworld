@@ -353,26 +353,29 @@ try {
           "Folding the hand restores the original marks");
     }
   }
-  await readyActionButton(walk,"move").click();
-  await walk.locator('[data-traversing="moth"]').waitFor();
-  assert(await walk.locator("#travel-name").isVisible());
-  assert.equal(await walk.locator("[data-shore-shot]").count(), 0);
-  assert(await walk.locator(".dialogue").isHidden(), "arrival waits for the walk");
-  assert.equal(await walk.locator("body").getAttribute("data-hand-away"), "true");
-  await walk.waitForFunction(() => {
-    const stage = document.querySelector("#stage");
-    const walkers = [...stage.querySelectorAll("[data-traversing][data-shore-model]")];
-    if(walkers.length !== 2) return false;
-    const [vale,pip] = ["vale","moth"].map(id=>
-      walkers.find(el=>el.dataset.shoreModel===id).getBoundingClientRect());
-    return vale.x+vale.width/2 > pip.x+pip.width/2+35 &&
-      walkers.every(el=>{
-        const box=el.getBoundingClientRect();
-        return getComputedStyle(el).visibility==="visible" &&
-          box.left+box.width/2 > 60 && box.right-box.width/2 < innerWidth-50 &&
-          box.height>80 && box.height<190;
-      });
-  });
+  // Sample the same moving frame for both avatars and the surrounding UI.
+  const [crossing] = await Promise.all([
+    walk.waitForFunction(() => {
+      const walkers = [...document.querySelectorAll("#stage [data-traversing][data-shore-model]")];
+      if (walkers.length !== 2) return false;
+      const [vale, pip] = ["vale", "moth"].map(id =>
+        walkers.find(el => el.dataset.shoreModel === id && el.dataset.traversing === id)?.getBoundingClientRect());
+      if (!vale || !pip || vale.x + vale.width / 2 <= pip.x + pip.width / 2 + 35) return false;
+      if (!walkers.every(el => {
+        const box = el.getBoundingClientRect(), center = box.left + box.width / 2;
+        return getComputedStyle(el).visibility === "visible" && center > 60 &&
+          center < innerWidth - 50 && box.height > 80 && box.height < 190;
+      })) return false;
+      const visible = selector => {
+        const el = document.querySelector(selector), box = el.getBoundingClientRect();
+        return getComputedStyle(el).visibility === "visible" && box.width > 0 && box.height > 0;
+      };
+      return { travel: visible("#travel-name"), shots: document.querySelectorAll("[data-shore-shot]").length,
+        dialogue: visible(".dialogue"), away: document.body.dataset.handAway };
+    }),
+    readyActionButton(walk, "move").click(),
+  ]);
+  assert.deepEqual(await crossing.jsonValue(), { travel: true, shots: 0, dialogue: false, away: "true" });
   await walk.locator("#stage[data-shore-walking]").waitFor({state:"detached"});
   assert.equal(await walk.locator("[data-traversing]").count(),0);
   await walk.locator('[data-shore-model="keeper"]').waitFor();
