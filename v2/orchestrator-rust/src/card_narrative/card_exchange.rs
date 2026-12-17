@@ -1,4 +1,4 @@
-use super::{bounded, kind, name, profiles, Context};
+use super::{bounded, kind, profiles, Context};
 use serde::{Deserialize, Serialize};
 
 const KINDS: [&str; 8] = [
@@ -59,53 +59,6 @@ pub(super) fn reserved_names(context: &Context, speaker: &str) -> Vec<&'static S
         .collect()
 }
 
-fn target_phrase(card: &CardExchangeItem) -> String {
-    let target = name(&card.id);
-    match card.target_kind.as_deref() {
-        Some("location") => format!("to reach {target}"),
-        Some("avatar") => format!("to see {target}"),
-        _ => target,
-    }
-}
-
-pub(super) fn lines_for(context: &Context, speaker: &str) -> Vec<String> {
-    context
-        .card_exchange
-        .iter()
-        .filter_map(|card| {
-            let (id, to) = (name(&card.id), name(&card.to));
-            if card.to == speaker {
-                return Some(format!(
-                    "Right now {} just shared a card about {id} with me.",
-                    name(&card.from)
-                ));
-            }
-            if card.from != speaker {
-                return None;
-            }
-            Some(match card.kind.as_str() {
-                "want" => match card.owner.as_deref() {
-                    Some(owner) if owner != speaker => format!(
-                        "I am passing word to {to} that {} wants {}.",
-                        name(owner),
-                        target_phrase(card)
-                    ),
-                    _ => format!("I am letting {to} know I want {}.", target_phrase(card)),
-                },
-                "lane" | "place" => format!("I am showing {to} the way to {id}."),
-                "rumour" => {
-                    let place = card.at.as_deref().map(|at| format!("at {}", name(at)));
-                    let held = card.holder.as_deref().map(|h| format!("with {}", name(h)));
-                    let seen = place.or(held).unwrap_or_else(|| "nearby".into());
-                    format!("I am telling {to} that {id} was seen {seen}.")
-                }
-                "boundary" => format!("I am reminding {to} why I am guarded about {id}."),
-                _ => format!("I am sharing a lead about {id} with {to}."),
-            })
-        })
-        .collect()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -126,43 +79,32 @@ mod tests {
     }
 
     #[test]
-    fn validates_unblurs_and_words_shared_cards_in_first_person() {
+    fn exchanged_cards_ground_names_without_scripting_either_voice() {
+        use super::super::{entity, messages, Part};
         let mut c = context(json!([
             {"from":"vale","to":"moth","kind":"want","id":"station","owner":"vale","targetKind":"location"},
+            {"from":"vale","to":"moth","kind":"want","id":"greek-guards-spear","owner":"greek-shieldless-guard","targetKind":"item"},
             {"from":"vale","to":"moth","kind":"rumour","id":"moth","at":"station"},
             {"from":"moth","to":"vale","kind":"lane","id":"station"}
         ]));
         assert!(validate(&c));
-        let station = name("station");
-        assert_eq!(
-            lines_for(&c, "vale"),
-            [
-                format!(
-                    "I am letting {} know I want to reach {station}.",
-                    name("moth")
-                ),
-                format!(
-                    "I am telling {} that {} was seen at {station}.",
-                    name("moth"),
-                    name("moth")
-                ),
-                format!(
-                    "Right now {} just shared a card about {station} with me.",
-                    name("moth")
-                ),
-            ]
-        );
-        assert_eq!(
-            lines_for(&c, "moth")[2],
-            format!("I am showing {} the way to {station}.", name("vale"))
-        );
-        assert!(reserved_names(&c, "vale").iter().any(|id| *id == "station"));
+        let plain = context(json!([]));
+        for id in ["vale", "moth"] {
+            assert_eq!(
+                messages(&c, entity(&c, id), Part::Line),
+                messages(&plain, entity(&plain, id), Part::Line)
+            );
+            let grounded = reserved_names(&c, id);
+            for key in ["station", "greek-guards-spear", "greek-shieldless-guard"] {
+                assert!(grounded.iter().any(|id| *id == key));
+            }
+        }
         assert!(reserved_names(&c, "keeper").is_empty());
         c.card_exchange.retain(known);
-        assert_eq!(c.card_exchange.len(), 3);
+        assert_eq!(c.card_exchange.len(), 4);
         c.card_exchange[0].id = "no-such-card".into();
         c.card_exchange.retain(known);
-        assert_eq!(c.card_exchange.len(), 2);
+        assert_eq!(c.card_exchange.len(), 3);
         c.card_exchange[0].kind = "spell".into();
         assert!(!validate(&c));
         let crowded = context(json!([

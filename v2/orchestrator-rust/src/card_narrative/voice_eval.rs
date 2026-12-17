@@ -482,7 +482,7 @@ fn a_character_speaks_as_itself_in_the_assistant_turn() {
     );
     let view = prose(&prompt.assistant);
     // The system turn says who she is; her own view does not repeat it.
-    assert!(view.starts_with("I want the Olive Oil. "));
+    assert_eq!(dione.desire.as_ref().unwrap().items, ["greek-oil-flask"]);
     assert!(view.contains(
         "I smell bread cooling under a cloth; one place at the table is empty. I ask Vale for the Olive Oil. \
          Vale keeps it for now."
@@ -496,7 +496,8 @@ fn a_character_speaks_as_itself_in_the_assistant_turn() {
     assert!(view.contains("I'm carrying the Grain."));
     // A fact she witnessed is not told again as the fact she may share.
     assert_eq!(view.matches("Ships for Piraeus Quays leave").count(), 1);
-    assert!(prompt.assistant.contains("I want the Olive Oil."));
+    assert!(!prompt.assistant.contains("I want the Olive Oil."));
+    assert!(!prompt.assistant.contains("I would be glad of your help."));
     assert!(view.split("\n\n").all(|part| !part.contains('\n')));
     assert_eq!(
         prompt.user,

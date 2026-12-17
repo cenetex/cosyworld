@@ -311,11 +311,6 @@ pub(super) fn transcript_sections(
             .filter(|f| part != Part::Line || !conversation::strategy(f))
             .filter_map(|f| custody::prompt_fact(context, entity, f)),
     ));
-    // A fact the rules reserved for this Talk, among the things I know.
-    lines.extend(tagged(
-        Section::Facts,
-        card_exchange::lines_for(context, id),
-    ));
     let mentions = if part == Part::Line {
         knowledge::background(context, id)
     } else {
