@@ -1,7 +1,7 @@
 import { selectCard, settleHand } from "./card-browser-helpers.mjs";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import {
   addLog,
@@ -36,14 +36,15 @@ function fixture(kind) {
       legalActions(world).some((a) => a.kind === "take" && a.item === "lamp"),
     );
   }
-  // The keeper's pack is private until Vale's want names his cloth (#1791).
-  if (kind === "ask")
+  if (kind === "ask") {
+    world.actors[world.items.cloth.holder].trust.vale = 1;
     world.actors.vale.want = {
       kind: "item",
       target: "cloth",
       since: world.turn,
       refusals: 0,
     };
+  }
   const previous = kind === "ask" ? "keeper" : "moth";
   addLog(world, nameOf(previous), "The last conversation has ended.", {
     actorId: previous,
@@ -59,7 +60,7 @@ const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const output = new URL("../../output/dialogue-timing/", import.meta.url);
 await mkdir(output, { recursive: true });
-const browser = await chromium.launch({ headless: true });
+const browser = await launchCardBrowser();
 const results = [];
 try {
   for (const [width, height, motion] of [
@@ -130,7 +131,7 @@ try {
             document.querySelector("#hand").getAttribute("aria-busy") ===
             "false",
         );
-        const expectedId = kind === "ask" ? "moth" : "vale";
+        const expectedId = "vale";
         const expectedName = nameOf(expectedId);
         report.pendingSpeaker = await page.locator("#speaker").innerText();
         report.pendingMs = Math.round(performance.now() - start);
