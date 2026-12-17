@@ -192,7 +192,10 @@ function importClientSave(save) {
   ])
     delete raw[key];
   // Upgrades are per passkey, and a local save is its own passkey (#1873).
-  for (const actor of Object.values(raw.actors || {})) delete actor?.upgrades;
+  for (const actor of Object.values(raw.actors || {})) {
+    delete actor?.upgrades;
+    delete actor?.majorCounts;
+  }
   const world = decodeSave(raw);
   resetImportedElysiumEncounters(world, people);
   for (const actor of Object.values(world.actors || {}))

@@ -157,6 +157,7 @@ it("keeps all twenty-two cards when Oak gives the last one", () => {
   const saved = collect(scenes[21](reload(s)), 21);
   expect(Object.keys(saved.actors.vale.arcana.cards)).toHaveLength(22);
   expect(saved.actors.vale.arcana.proved).toHaveLength(22);
+  expect(saved.actors.vale.majorCounts).toBeUndefined();
 });
 
 it.each(Object.keys(scenes).map(id => [Number(id), tarotStories[id].owner]))(

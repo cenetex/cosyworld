@@ -1,3 +1,5 @@
+import { copiesForLevel, minorProgress } from "../minor-arcana.mjs";
+import { runHash } from "../run-hash.mjs";
 import { tarotStories } from "./tarot-stories.mjs";
 import { becameOf } from "../pack-registry.mjs";
 import data from "../arcana.json" with { type: "json" };
@@ -56,18 +58,56 @@ const seedCards = (actor, record) => {
   return cards;
 };
 
+const originalLevels = actor => actor?.arcana?.cards ?? seedCards(actor, actor?.arcana);
+const completeDeck = actor => Array.isArray(actor?.upgrades) && actor.upgrades.length >= cardIds.size &&
+  data.cards.every(card => actor.upgrades.includes(card.id));
+
 export const tarotLevels = (s, id) => {
-  const actor = s?.actors?.[id],
-    record = actor?.arcana;
-  return record?.cards ? { ...record.cards } : seedCards(actor, record);
+  const actor = s?.actors?.[id], levels = { ...originalLevels(actor) };
+  if (completeDeck(actor))
+    for (const card of cardIds) {
+      const count = actor.majorCounts?.[card];
+      levels[card] = count ? minorProgress(count).level : levels[card] ?? 1;
+    }
+  return levels;
 };
+
+export function drawMajor(before, s, id) {
+  const actor = before.actors[id];
+  if (!completeDeck(actor)) return;
+  const levels = originalLevels(actor);
+  const copies = card => actor.majorCounts?.[card] ?? copiesForLevel(levels[card] ?? 1);
+  const pool = [...cardIds].filter(card => copies(card) < copiesForLevel(LEVEL_CAP));
+  if (!pool.length) return;
+  const card = pool[runHash(before, `major:${s.turn}:${id}`) % pool.length];
+  s.actors[id].majorCounts = { ...actor.majorCounts, [card]: copies(card) + 1 };
+}
+
+export function validMajorCounts(s, id) {
+  const actor = s.actors[id], counts = actor.majorCounts;
+  if (counts === undefined) return true;
+  if (!humanAvatar(id) || !completeDeck(actor) || !counts || typeof counts !== "object" || Array.isArray(counts))
+    return false;
+  const levels = originalLevels(actor);
+  let earned = 0;
+  for (const [card, count] of Object.entries(counts)) {
+    const original = copiesForLevel(levels[card] ?? 1);
+    if (!isArcanum(card) || !Number.isSafeInteger(count) || count <= original || count > copiesForLevel(LEVEL_CAP))
+      return false;
+    earned += count - original;
+  }
+  return earned > 0 && earned <= s.turn;
+}
 
 export const tarotCardLevel = (s, id, card) => tarotLevels(s, id)[card] ?? 0;
 
 export function earnTarot(actor, id, { prove = true, upgrade = true } = {}) {
   const record = (actor.arcana ??= { proved: [], did: [] });
   if (!record.cards) record.cards = seedCards(actor, record);
-  record.cards[id] = Math.min(LEVEL_CAP, (record.cards[id] ?? 0) + 1);
+  const pending = record.questCount === undefined && !completeDeck(actor) &&
+    record.spread?.some(slot => slot.card === id && slot.face === "reward");
+  if (!upgrade || pending) record.cards[id] = Math.min(LEVEL_CAP, (record.cards[id] ?? 0) + 1);
+  else record.cards[id] ??= 1;
   if (prove)
     record.proved = [...new Set([...(record.proved || []), id])].sort();
   if (upgrade)

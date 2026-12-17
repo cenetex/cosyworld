@@ -2,6 +2,10 @@ import { LEVEL_CAP, levelTier } from "./level-tiers.mjs";
 
 const costs = [1, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73];
 
+const thresholds = [0];
+for (const cost of costs) thresholds.push(thresholds.at(-1) + cost);
+export const copiesForLevel = level => thresholds[level];
+
 export function minorProgress(copies) {
   let level = 0, progress = copies;
   while (level < LEVEL_CAP && progress >= costs[level]) {

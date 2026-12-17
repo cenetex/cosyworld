@@ -5,6 +5,7 @@ import {
   play,
   validateWorld,
 } from "../v2/card-game/world.mjs";
+import { earnTarot } from "../v2/card-game/world/arcana-record.mjs";
 import { DAY_TURNS } from "../v2/card-game/resident-home.mjs";
 import { newWant } from "../v2/card-game/want.mjs";
 import { actionCaption } from "../v2/card-game/beats.mjs";
@@ -213,4 +214,12 @@ it("reflects once at dawn on a witnessed gift after its log entry rolls off, loc
     weight: 1, incident: `event:${gift.seq}`, lastTouched: restored.turn, repaired: false,
   });
   expect(act(restored, "wait").actors.keeper.trust.vale).toBe(0);
+});
+
+it("never draws a Major for handing over the lamp under pressure", () => {
+  const s = demand();
+  for (let n = 0; n < 22; n++) earnTarot(s.actors.vale, `arcanum-${n}`);
+  const after = act(s, "give", "moth", "lamp");
+  expect(after.log.findLast(e => e.verb === "give").handover.kind).toBe("pressure");
+  expect(after.actors.vale.majorCounts).toBeUndefined();
 });
