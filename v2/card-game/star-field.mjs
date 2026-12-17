@@ -1,7 +1,6 @@
 import { soulPoint } from "./black-pond/ink/constellations.mjs";
 import { soulLights } from "./world/soul-shrine.mjs";
-import { bearers, starReading } from "./world/astrology.mjs";
-import { spiritOfferingCount } from "./world/spirit-offerings.mjs";
+import { bearers, spiritOfferingCount, starReading } from "./rules.mjs";
 
 export const soulCapacity = 512;
 const phase = { living: 0, doomed: 1, shade: 2, grave: 3 };

@@ -1,6 +1,4 @@
-import { humanAvatars } from "../human-cast.mjs";
-import { bearers, houseOf } from "./astrology.mjs";
-import { spiritOfferingCount } from "./spirit-offerings.mjs";
+import { humanAvatars, bearers, houseOf, spiritOfferingCount } from "../rules.mjs";
 
 const homes = new Map(humanAvatars.map(({ id, home }) => [home.id, id]));
 

@@ -1,5 +1,4 @@
-import { starReading } from "./world/astrology.mjs";
-import { isNight } from "./level-tiers.mjs";
+import { isNight, starReading } from "./rules.mjs";
 import { wakeContext } from "./audio-wake.mjs";
 import { COMBAT_SOUNDS, shapeCombatSound } from "./combat-sfx.mjs";
 import { CHIME_FILES, shapeCardSound, shapeTurnSound, shareCardSounds } from "./card-sfx.mjs";
