@@ -194,16 +194,16 @@ export function worldTrails() {
 function trailCamera(lens, point, route, u) {
   const travel = smoothStep((point.length - 22) / 26);
   const weight = Math.sin(Math.PI * u) ** 2;
-  const distance = Math.min(6, point.length * .046) * travel;
+  const distance = Math.min(3.4, point.length * .031) * travel;
   const back = route.mark("vale", 0, u - .035);
   const next = route.mark("vale", 0, u + .035);
   const yaw = .73 * Math.atan2(next.x - back.x, Math.abs(next.z - back.z) + .1) * travel;
-  const reach = lens[2] - point.z + 1.12 + distance;
+  const reach = lens[2] - point.z + .19 + distance;
   lens[0] = mix(lens[0], point.x - reach * Math.sin(yaw), weight);
-  lens[1] += (.3 + distance * .6) * weight;
+  lens[1] += (.06 + distance * .47) * weight;
   lens[2] = mix(lens[2], point.z + reach * Math.cos(yaw), weight);
   lens[3] = mix(lens[3], yaw, weight);
-  if (u > 0 && u < 1) lens[4] = 1 - .12 * weight;
+  if (u > 0 && u < 1) lens[4] = 1 - .055 * weight;
 }
 
 export function previewSign(site, target, local) {

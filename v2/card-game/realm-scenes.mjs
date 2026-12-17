@@ -75,7 +75,66 @@ const chamber = {
     return lens;
   },
 };
+function roomView(distance, height, turn, center) {
+  return {
+    ...rooms,
+    camera(shot, w, h, floor) {
+      const mark = this.mark("vale");
+      const base = roomCamera(mark, w, h, floor);
+      const focal = projectFoot(mark, base, w, h, floor).pixels * base[2];
+      const narrow = Math.min(1, Math.max(0, (4.2 * focal / w - 2.4) / 1.48));
+      const yaw = turn * (1 - .72 * narrow);
+      const aim = center + (.14 - center) * narrow;
+      const range = Math.max(distance, 3.36 * focal / w);
+      const rise = Math.max(height, 1.87 - .225 * range);
+      return [aim - range * Math.sin(yaw), mark.y + rise, range * Math.cos(yaw), yaw];
+    },
+  };
+}
+
+const views = new Map();
+function frame(names, distance, height, turn, center = 0) {
+  const view = roomView(distance, height, turn, center);
+  for (const name of names.split(" ")) views.set(name, view);
+}
+frame("forest-cottage", 3.12, 1.21, .19, -.19);
+frame("attic loft glasshouse", 3.42, 1.29, -.11, -.1);
+frame("clearing willows-camp willows-thicket", 3.57, 1.27, .18, -.09);
+frame("willows-landing willows-bank", 4.13, 1.42, -.14, .16);
+frame("ruby-high-cafeteria", 3.22, 1.24, -.14, -.14);
+frame("ruby-high-library", 3.85, 1.39, .12, .08);
+frame("ruby-high-homeroom ruby-high-greenhouse", 3.47, 1.26, .10, -.06);
+frame("hoppycat-halfway-tea-garden hoppycat-prism-foundry hoppycat-meraki-atelier", 3.36, 1.24, -.15, -.09);
+frame("hoppycat-settled-light-theatre hoppycat-goldfish-tank hoppycat-signal-jetty", 3.94, 1.39, .1, .13);
+frame("solar-sun-gate solar-ledger-arcade solar-bell-court solar-practice-court", 3.71, 1.38, -.13, .12);
+frame("theatre pavilion belfry train", 3.57, 1.26, .12, -.05);
+function greek(names, ...lens) {
+  frame(names.split(" ").map(name => "greek-" + name).join(" "), ...lens);
+}
+greek("argive-jury", 3.22, 1.22, -.23, -.09);
+greek("jury-house assembly areopagus", 3.56, 1.36, .14, .09);
+greek("delphi", 3.42, 1.28, .21, -.04);
+greek("ion-court", 4.46, 1.55, -.18, .14);
+greek("wine-press", 3.24, 1.21, .21, -.15);
+greek("olive-press acharnae-stall", 3.31, 1.26, -.21, -.1);
+greek("thinkery demos-house trachis pherae ajax-household", 3.29, 1.23, -.16, -.1);
+greek("academy-workshop academy-gallery academy-porch", 3.34, 1.24, .11, -.12);
+greek("academy academy-court academy-walk colonus", 3.73, 1.32, -.16, .12);
+greek("argos-palace mycenae-palace troy north-gate", 3.54, 1.26, -.22, .15);
+greek("argos-tomb egypt-tomb ajax-grave", 3.56, 1.27, .07, -.16);
+greek("eleusis eleusis-lower-precinct argos-sanctuary heracles-altar", 3.42, 1.28, .08, -.1);
+greek("underworld aether-bank", 3.77, 1.36, -.1, .16);
+greek("aether aether-asphodel aether-reeds", 3.89, 1.37, .07, -.08);
+greek("greek-camp trojan-camp trojan-camp-lane attic-farm argive-farm acharnae", 3.48, 1.27, -.18, -.07);
+greek("piraeus aulis pagasae thrace ajax-landing troezen troy-beach", 3.94, 1.4, .16, .12);
+greek("civic-avenue city-road-fork athens corinth susa tauris", 3.72, 1.34, .16, .06);
+greek("scylla lemnos sicily thetis ship", 3.65, 1.38, -.12, -.11);
+greek("oeta acropolis fates-terrace divine-heights marathon scythian-crag bird-wilderness", 4.42, 1.58, .13, .11);
+greek("road-athens-piraeus road-athens-eleusis road-cithaeron-eleusis road-royal road-scythia argolid-road", 3.93, 1.36, -.15, .11);
+greek("road-sacred-way road-athens-marathon road-isthmian-grove road-oeta-pass road-troezen-coast road-saronic", 4.23, 1.46, .17, -.1);
+
 const cells = new Map([...realmPlaces].map((id) => {
+  if (views.has(id)) return [id, { id, region: views.get(id), leg: 0, u: 0 }];
   if (id === "ruby-high-courtyard") return [id, { id, region: roofView(6.21, -3.29, .163), leg: 0, u: 0 }];
   if (id === "ruby-high-science-lab") return [id, { id, region: roofView(5.04, -1.94, .018), leg: 0, u: 0 }];
   if (id === "greek-polynices-hollow") return [id, { id, region: hollow, leg: 0, u: 0 }];
