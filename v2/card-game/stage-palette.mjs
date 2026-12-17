@@ -62,14 +62,6 @@ const washes = [
 ].map(([match, day, night, poolDay, poolNight]) =>
   [match, pigment(day), pigment(night), pigment(poolDay), pigment(poolNight)]);
 
-export function stageTint(id, night = false, pool = false) {
-  const row = washes.find(([pattern]) => pattern.test(id));
-  const slot = pool ? 3 : 1;
-  const t = clamp(Number(night));
-  if (t === 0 || t === 1) return row[slot + t];
-  return row[slot].map((v, i) => mix(v, row[slot + 1][i], t));
-}
-
 const steel = pigment(0xa3c9f7), sunset = pigment(0xffb466), sunrise = pigment(0xffdcc4);
 export function stageColors(id, night = false) {
   const [, day, moon, sunPool, moonPool] = washes.find(([pattern]) => pattern.test(id));

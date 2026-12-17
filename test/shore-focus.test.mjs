@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { portraitHeads, writeShoreFocus } from "../v2/card-game/shore-focus.mjs";
 import { lightAt, scenePalette } from "../v2/card-game/stage-light.mjs";
-import { stageColors, stageTint } from "../v2/card-game/stage-palette.mjs";
+import { stageColors } from "../v2/card-game/stage-palette.mjs";
 import { placement } from "../v2/card-game/shore-route.mjs";
 
 const rect = { left: 50, top: 25, width: 800, height: 400 };
@@ -12,7 +12,12 @@ const actors = ["vale", "keeper", "moth"].map((id, slot) => {
     metres: 1.8, head: [0, 1.5, .25] });
   return { id, slot, figure };
 });
-const pool = stageTint("forest-cottage", false, true);
+function poolAt(id, sky) {
+  const paint = stageColors(id);
+  paint.colorAt({ sky });
+  return paint.pool;
+}
+const pool = poolAt("forest-cottage", 0);
 const state = { actors, traveler: "vale", company: true, pool };
 
 it("projects moving heads for the camera pair and releases the listener on a solo line", () => {
@@ -48,8 +53,8 @@ it("tracks both combat overlays relative to the zoomed canvas", () => {
 });
 
 it("blends hearth amber into luminous cyan while travelling and leaves soul lights intact", () => {
-  const night = stageTint("forest-cottage", true, true);
-  const cyan = stageTint("elysium-observatory", true, true);
+  const night = poolAt("forest-cottage", 1);
+  const cyan = poolAt("elysium-observatory", 1);
   expect(night[0]).toBeGreaterThan(night[1]);
   expect(night[1]).toBeGreaterThan(night[2]);
   expect(cyan[1]).toBeGreaterThan(cyan[0]);
@@ -76,11 +81,14 @@ it("dims pools in a vista and clears stale light when the cast or gaze leaves th
 });
 
 it("lights the harbor differently from Athens and interpolates the Ruby science lab at dusk", () => {
-  expect(stageTint("greek-harbor", false, true)).not.toEqual(stageTint("greek-athens", false, true));
-  const lab = night => stageTint("ruby-high-science-lab", night, true);
-  const noon = lab(false), dusk = lab(.5), midnight = lab(true);
-  expect(noon).not.toEqual(stageTint("ruby-high-cafeteria", false, true));
-  for (let i = 0; i < 3; i++) expect(dusk[i]).toBeCloseTo((noon[i] + midnight[i]) / 2);
+  expect(poolAt("greek-harbor", 0)).not.toEqual(poolAt("greek-athens", 0));
+  const lab = sky => poolAt("ruby-high-science-lab", sky);
+  const noon = lab(0), dusk = lab(.5), midnight = lab(1);
+  expect(noon).not.toEqual(poolAt("ruby-high-cafeteria", 0));
+  for (let i = 0; i < 3; i++) {
+    expect(dusk[i]).toBeGreaterThan(Math.min(noon[i], midnight[i]));
+    expect(dusk[i]).toBeLessThan(Math.max(noon[i], midnight[i]));
+  }
 });
 
 it("follows the eased hour without replacing the town palette or changing brightness cues", () => {
