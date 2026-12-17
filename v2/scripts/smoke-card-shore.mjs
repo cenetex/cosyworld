@@ -698,8 +698,7 @@ async function meetings() {
       const card = await revealCard(gate, id, { keepSelected: true });
       if (await card.getAttribute("aria-pressed") !== "true") await card.press("Enter");
     }
-    if (kind === "talk") await finishActionCaption(gate, kind);
-    else await readyActionButton(gate, kind).waitFor();
+    await finishActionCaption(gate, kind);
     if (kind === "talk") {
       await gate.waitForSelector('#stage[data-card-shot="face"] [data-card-subject][data-avatar="greek-guard"]');
       await gate.waitForTimeout(650);
@@ -794,6 +793,7 @@ async function meetings() {
     }
     sample();
   }, { wine, receive, guard });
+  await finishActionCaption(trade, "trade");
   await playMeeting(trade, "trade", () => window.tradeTest.phases.includes("return"));
   await trade.waitForSelector('[data-shore-meeting="trade"]');
   await trade.waitForSelector("[data-shore-meeting]", { state: "detached" });
