@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { chromium } from "playwright";
+import { TAP_GUARD_MS } from "../card-game/card-travel.mjs";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import {
   createWorld,
@@ -12,7 +13,7 @@ import {
 import { enableMotives } from "../card-game/motives.mjs";
 import { settleGuards } from "../card-game/resident-guard.mjs";
 import { packPeople } from "../card-game/pack-registry.mjs";
-import { readyActionButton, selectCard } from "./card-browser-helpers.mjs";
+import { readyActionButton, selectCard, settleHand } from "./card-browser-helpers.mjs";
 import { rest } from "../../test/fixtures/card-rest.mjs";
 import {
   narrativeContext,
@@ -94,7 +95,7 @@ const output =
 await mkdir(output, { recursive: true });
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH });
+const browser = await launchCardBrowser();
 try {
   for (const width of [1440, 390]) {
     const page = await browser.newPage({
@@ -279,26 +280,14 @@ try {
     await page.goto(
       `http://127.0.0.1:${server.address().port}/?table=learning-guard`,
     );
-    const ready = async () => {
-      for (let n = 0; n < 375; n++) {
-        if (await page.locator("#dialogue-advance").isVisible())
-          await page.locator("#dialogue-advance").click();
-        if (
-          (await page.locator("#hand").getAttribute("data-cooling")) === "false"
-        )
-          return;
-        await page.waitForTimeout(40);
-      }
-      throw Error("The Guard learning hand stayed busy.");
-    };
-    await ready();
+    await settleHand(page);
     await selectCard(page, "greek-creon-writ");
-    await page.locator("#card-actions .card-primary").click();
-    await ready();
+    await readyActionButton(page).click();
+    await settleHand(page);
     await page.keyboard.press("Escape");
     await selectCard(page, "vale");
     await readyActionButton(page, "wait").click();
-    await ready();
+    await settleHand(page);
     const trial = await page.evaluate(
       (key) =>
         JSON.parse(localStorage.getItem(key)).memories.vale.learning.at(-1),
@@ -312,7 +301,7 @@ try {
       return world.log.find((event) => event.seq === trial.seq).guards;
     }, key), undefined);
     await page.reload();
-    await ready();
+    await settleHand(page);
     assert.deepEqual(
       await page.evaluate(
         (key) =>
@@ -343,7 +332,7 @@ try {
     await page.goto(
       `http://127.0.0.1:${server.address().port}/?table=learning-guard-company`,
     );
-    await ready();
+    await settleHand(page);
     await selectCard(page, fable);
     assert.equal(
       await page
@@ -351,8 +340,8 @@ try {
         .getAttribute("data-action"),
       "talk",
     );
-    await page.locator("#card-actions .card-primary").click();
-    await ready();
+    await readyActionButton(page).click();
+    await settleHand(page);
     const currentPair = () =>
       page.evaluate((key) => {
         const s = JSON.parse(localStorage.getItem(key));
@@ -364,7 +353,7 @@ try {
     const company = await currentPair();
     assert.ok(Number.isSafeInteger(company.company));
     await page.reload();
-    await ready();
+    await settleHand(page);
     assert.deepEqual(await currentPair(), company);
     const move = await page.evaluate(async (key) => {
       const { decodeSave, legalActions } = await import("/card-game/world.mjs");
@@ -375,8 +364,14 @@ try {
     assert.ok(move, "Fable's room has a way to leave");
     await page.keyboard.press("Escape");
     await selectCard(page, move.target);
-    await page.locator("#card-actions .card-primary").click();
-    await ready();
+    await readyActionButton(page, "move").waitFor();
+    await page.waitForTimeout(TAP_GUARD_MS + 16);
+    await readyActionButton(page, "move").click();
+    await page.waitForFunction(
+      ([key, target]) => JSON.parse(localStorage.getItem(key)).actors.vale.place === target,
+      [companyKey, move.target],
+    );
+    await settleHand(page);
     const ended = await currentPair();
     assert.equal(ended.company, undefined);
     assert.equal(ended.seq, company.seq);
