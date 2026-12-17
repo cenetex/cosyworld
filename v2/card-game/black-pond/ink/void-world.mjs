@@ -267,7 +267,7 @@ function blackPine({ triangle, stroke }, x, y, z, height, wind, edge) {
   }
   for (let i = 0; i < 8; i++) {
     const t = .32 + .082*i, side = i%2 ? 1 : -1;
-    const length = side * (.31 - .03*i) * (.91 + .22 * Math.sin(x*7+i*44));
+    const length = side * (.31 - .03*i) * (.93 + .24 * Math.sin(x*7+i*44) + .12*side*wind);
     const needle = (f, h, d = 0) => at(t + h - .08*f, f*length, d);
     const tip = needle(1,.02);
     triangle(at(t+.13), tip, needle(.16,-.024), "#0d0f21", 6);
@@ -277,8 +277,8 @@ function blackPine({ triangle, stroke }, x, y, z, height, wind, edge) {
         j%2 ? "#15142c" : "#1b1e38", 6);
     }
     const rim = [at(t+.13), needle(.67,.034), tip];
-    triangle(rim[0], needle(.68,.019,.015), tip, edge, 4);
-    triangle(rim[0], needle(.68,.04,-.032), tip, "#9155f3", 4);
+    triangle(rim[0], needle(.68,.019,.015), tip, edge, 11);
+    triangle(rim[0], needle(.68,.04,-.032), tip, "#9155f3", 11);
     stroke(rim, edge, 1.84);
     stroke(rim.map(([a,b,c]) => [a, b+.018, c-.14]), "#5e69aa", 1.31);
   }
@@ -338,6 +338,10 @@ function settlement(g, x, y, z, family, district) {
       strip(arc(1.05,.55),arc(.91,.44),tile);
       g.stroke(arc(1.05,.55),rim,2.82);
       g.stroke(arc(.91,.16),tile,2.1);
+      for (const angle of [-.63,.13,.37]) {
+        const lamp = (a,h) => ring(x,y+i*.62+h,z,.936+i*.22,angle+a);
+        g.triangle(lamp(-.035,.26),lamp(.035,.26),lamp(0,.44),"#ffc182",4);
+      }
     }
   } else {
     const hall = family === 8;
@@ -353,9 +357,10 @@ function settlement(g, x, y, z, family, district) {
     for (const dir of [-1,1]) eaves(g,p(dir*.83,0,.86),1.17,.66+dir*.16,family,0,split);
   }
   const wind = district % 2 ? -.78 : .86;
-  blackPine(g,...p(1.61,0,.36),4.16,wind,"#49e4de");
-  blackPine(g,...p(-1.64,0,-.17),2.91,wind,"#ba74fd");
-  blackPine(g,...p(1.04,0,-1.28),3.06,wind,"#9856e2");
+  const tall = 3.68 + .78*Math.sin(district*2.36+s);
+  blackPine(g,...p(1.61,0,.36),tall,wind,"#49e4de");
+  blackPine(g,...p(-1.64,0,-.17),2.68+.6*Math.cos(x),wind,"#ba74fd");
+  blackPine(g,...p(1.04,0,-1.28),tall*.72,wind,"#9856e2");
 }
 
 export function voidWorld(g, { id, seed, painting, scenery }) {
@@ -393,16 +398,20 @@ export function voidWorld(g, { id, seed, painting, scenery }) {
 
   const family = ({ 2:8, 3:13, 4:8, 5:8, 6:19, 7:21, 9:13 })[type] ?? type;
   const parent = frontierLayout.primeParents.get(number) ?? number;
-  const district = frontier ? Math.floor(frontierLayout.products.indexOf(parent) / 2) : number;
+  const district = frontier ? Math.floor(frontierLayout.products.indexOf(parent) / 2)
+    : [8,13,19,21].includes(number) ? 4 : number < 5 ? 5 : 6;
+  const glade = district % 4;
   for (let i = 0; i < 12; i++) {
     if (i >= 4 && i < 8) continue;
     if (!number && i !== 3 && i !== 8) continue;
     if (number === 1 && i !== 2 && i !== 9) continue;
     const town = (i === 3 || i === 8) && facades[family];
     const side = i > 5 ? 1 : -1;
-    const x = town ? side * (5.84 + .31*Math.sin(number)) : (i - 5.5) * 2.16;
+    if (number !== 1 && !town && (glade === 1 ? side > 0 : i === 1 || i === 10)) continue;
+    const x = town ? side * (number === 82 ? 11 : 5.84 + .31*Math.sin(number)) : (i - 5.5) * 2.16;
     const y = town ? 1.96 + .34*(side+1) : 2.45 + random(i, 2) * 2.32;
-    const z = town ? number === 10 ? -15.6 : -9 : number ? -12 - random(i, 3) * 5 : -6.71;
+    const townDepth = number === 82 ? -19 : number === 10 ? -15.6 : -9;
+    const z = town ? townDepth : number ? -12 - random(i, 3) * 5 : -6.71;
     const r = town ? 2.08 : .49 + .86 * random(i);
     const finish = g.plant?.(x, .04, z, r, y + 4.36);
     const base = along(11, (t) => ring(x, y, z, r, tau * t));
@@ -415,9 +424,11 @@ export function voidWorld(g, { id, seed, painting, scenery }) {
     drum(x, y, z, r * .93, .13, slate, 11);
     stroke(base, gold, 1.85);
     if (town) settlement(g,x,y+.13,z,family,district);
-    else if (i !== 1 && i !== 10) {
-      blackPine(g,x,y+.13,z,r*2.72,side*.7,side<0 ? "#af85fa" : "#51dabb");
-      blackPine(g,x-side*r*.54,y+.13,z+.19,r*1.56,side*.7,"#727bf5");
+    else if (glade !== 3 || i === 9) {
+      const wind = glade === 1 ? 1.05 : side*.51;
+      blackPine(g,x,y+.13,z,r*(glade === 2 ? 2.92 : 2.32),wind,side<0 ? "#af85fa" : "#51dabb");
+      blackPine(g,x-side*r*.54,y+.13,z+.19,r*1.56,wind,"#727bf5");
+      if (glade === 0) blackPine(g,x+side*r*.49,y+.13,z-.2,r*1.93,wind,"#6bb7f2");
     }
     if ((i + number) % 3 === 0)
       stroke(along(40, (t) => [x * t, .67 + (y - .54) * t ** 2, -4.32 + (z + 4.32 + .88*r) * t]), gold, 2.18);
