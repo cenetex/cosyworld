@@ -446,7 +446,8 @@ body[data-hand-expanded="true"] #hand[aria-busy="false"] .card[data-pair]::after
   #hand .card .name {
     font-size: max(12px, var(--label-size));
     font-family: "Arial Narrow", system-ui, sans-serif;
-    padding: 6px 6px 1.5em 4px;
+    padding: 6px 3px 1.5em;
+    letter-spacing: -0.025em;
     text-transform: none;
   }
   .stage:not([data-combat="true"]) ~ .play-dock #hand .card:not([data-unrevealed="true"]) .name {
