@@ -67,20 +67,108 @@ function beacon({ turn, triangle, stroke, roll }, x, z, h) {
   }
 }
 
-function threshold({ block, triangle, frieze, column, stroke }, x, z, scale) {
+function lightLine(triangle, points, width, tint = mint) {
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i-1], b = points[i];
+    const du = b[1]-a[1], dv = a[0]-b[0], w = width / Math.hypot(du,dv);
+    const edge = ([x,y,z],s) => [x+s*du*w, y+s*dv*w, z];
+    triangle(edge(a,-1), edge(a,1), edge(b,1), tint, 4);
+    triangle(edge(a,-1), edge(b,1), edge(b,-1), tint, 4);
+  }
+}
+
+function willow({ triangle, quad, stroke, roll }, x, z, size, shine) {
+  const side = x < 0 ? 1 : -1;
+  const p = (u, v, d) => [x + u * size * side, .27 + v * size, z + d * size];
+  const trunk = (t, w) => p(.64 * t - .34 * Math.sin(4 * t) + w * (.29 - t * .2), 3.86 * t, .11 * t);
+  for (let i = 0; i < 10; i++) {
+    const a = i / 10, b = a + .1;
+    for (const s of sides)
+      quad(trunk(a, 0), trunk(a, s), trunk(b, s), trunk(b, 0), s < 0 ? ink : "#644159", 8);
+  }
+  stroke(line(15, t => trunk(t, .87)), "#688a86", 2);
+  for (let i = 0; i < 7; i++) {
+    const h = 2.2 + 2.4 * Math.sin((i + .4) * .4), reach = i * .59 - 1.38;
+    const d = .54 * Math.cos(4 * i);
+    const fork = trunk(.45 + .06 * i, 0);
+    const bow = p(.54 + (reach - .54) * .43, h - .17, d * .7);
+    const crown = p(reach, h, d);
+    triangle(fork, bow, [bow[0], bow[1] + .22, bow[2]], ink);
+    triangle(crown, bow, [bow[0], bow[1] + .22, bow[2]], ink);
+    for (let j = 0; j < 11; j++) {
+      const u = (j - 5) * .136;
+      const v = h - .13 - .86 * u * u + .34 * roll();
+      const end = j === 2 ? .05 : v * (.18 + .68 * roll());
+      const depth = d + .42 * roll();
+      const strand = (t, dx = 0) =>
+        p(reach + u + dx + .14 * Math.sin(3.8 * t + i) * t, v + t * (end - v), depth + .13 * t);
+      const tint = ["#204455", "#2b766d", "#284360", "#376d77"][j % 4];
+      triangle(crown, strand(0, -.15), strand(.49), tint, 2);
+      triangle(strand(0, -.13), strand(0, .13), strand(1), tint, 2);
+      stroke(line(6, t => strand(t)), shine ? "#58caba" : "#42777e", 2.1);
+      if (!shine && j !== 2) continue;
+      if (shine && j%2 === 0) lightLine(triangle,line(5,t => strand(.15 + .85*t)),.013,"#34d9dd");
+      for (let k = shine ? 2 : 5; k <= 5; k++) {
+        const t = k / 6, w = k % 2 ? -.095 : .095;
+        triangle(strand(t), strand(t + .025, w), strand(t + .15), k === 5 ? "#caffca" : "#55ecdd", 4);
+      }
+      if (j === 2) {
+        const [a,, b] = strand(1);
+        stroke(line(14, t => [a + .42 * Math.sin(tau*t), .3, b + .14 * Math.cos(tau*t)]), mint, 2.4);
+      }
+    }
+  }
+}
+
+function threshold({ block, triangle, frieze, column, stroke }, x, z, scale, gate = false, far = false) {
   const p = (u, v, d = 0) => [x + u * scale, 0.24 + v * scale, z + d * scale];
   for (let j = 0; j < 4; j++)
     block(...p(0, 0.18 * j), (5 - j * 0.35) * scale, 0.18 * scale, (3 - j * 0.42) * scale, basalt, bone, ink);
   for (const s of sides) {
-    column(...p(1.29 * s, 0.72), 3.04 * scale, 0.23 * scale);
+    const height = gate ? 1.18 + .32 * s : 3.04;
+    column(...p(1.29 * s, 0.72), height * scale, 0.23 * scale);
+    if (gate || far) {
+      const base = 1.29 * s;
+      lightLine(triangle,[p(base,.78,.39), p(base,1.28,.32), p(base + .17*s,1.28,.32),
+        p(base + .17*s,3.82,.42), p(base,3.82,.42)],.021);
+      if (gate) {
+        for (const offset of [-.2, 0, .2]) {
+          const at = (v, w) => p(base + offset + w, v, .28 - Math.abs(offset));
+          const h = .72 + height;
+          triangle(at(h, -.022), at(h, .022), at(3.78, 0), mint, 4);
+          triangle(at(3.78, 0), at(3.78, .026), at(h, .022), "#52c9bf", 4);
+        }
+        block(...p(base, 3.53), .64, .21, .64, basalt, bone, jade);
+        continue;
+      }
+    }
     block(...p(1.33 * s, 0.72, -0.37), 0.66 * scale, 3.04 * scale, 0.38 * scale, basalt);
     for (let j = 0; j < 3; j++)
       block(...p(s * (0.92 - 0.14 * j), 0.72, -0.65 - 0.36 * j), 0.16 * scale, 3 * scale, 0.35 * scale, jade);
   }
-  frieze(...p(0, 3.76), 3.89 * scale, scale);
+  if (!gate) frieze(...p(0, 3.76), 3.89 * scale, scale);
+  else {
+    for (const y of [3.75, 4.12])
+      lightLine(triangle,[p(-2.03,y,.42), p(2.03,y,.42)],.022);
+    lightLine(triangle,[p(-1.96, 3.81, .4), ...Array.from({ length: 10 }, (_, i) =>
+      [[0,.24],[.28,.24],[.28,.08],[.12,.08],[.12,.16],[.2,.16],[.2,0],[.39,0]]
+        .map(([u,v]) => p(-1.96 + i * .39 + u, 3.81 + v, .4))).flat()], .011, "#46dfec");
+  }
   for (let i = 0; i < 18; i++) {
     const a = i / 9 - 1, b = (i + 1) / 9 - 1;
     const ray = (t) => p(t, 3.76, -1.12);
+    if (gate) {
+      if (!i) {
+        triangle(ray(-1), ray(1), p(0, 3.72, -1.12), mint, 4);
+        triangle(p(-1, .61, -1.12), p(1, .61, -1.12), p(0, .66, -1.12), mint, 4);
+      }
+      for (const s of sides) {
+        const star = p(s * (.04 + (i * .37) % .91), .65 + (i * 1.13 + s + 1) % 3.05, -1.12);
+        const [u, v, d] = star;
+        triangle([u - .017, v, d], [u + .017, v, d], [u, v + .056, d], mint, 4);
+      }
+      continue;
+    }
     triangle(p(0, 0.65, -1.12), ray(a), ray(b), ["#679cb1", "#6496ae", "#6aa6af"][i % 3], 4);
     for (const s of sides)
       triangle(
@@ -92,8 +180,10 @@ function threshold({ block, triangle, frieze, column, stroke }, x, z, scale) {
       );
   }
   const roof = [p(-2.14, 4.13, 0.35), p(0, 4.99, 0.35), p(2.14, 4.13, 0.35)];
-  triangle(...roof, plum);
-  stroke(roof, gold, 3);
+  if (!gate) triangle(...roof, plum);
+  if (gate) lightLine(triangle,roof,.024);
+  if (far) lightLine(triangle,[p(-1.95,3.8,.42),p(1.95,3.8,.42)],.018);
+  stroke(roof, gate || far ? mint : gold, 3);
   for (let i = -6; i <= 6; i++) {
     const u = i * 0.21;
     stroke([p(u - 0.07, 4.19, 0.38), p(u, 4.69 - Math.abs(u) * 0.31, 0.38), p(u + 0.07, 4.19, 0.38)], gold, 1.89);
@@ -193,22 +283,11 @@ export function riverWorld(g, { id, seed }) {
   const gate = id === "greek-aether", meadow = id === "greek-aether-asphodel";
   block(0, 0, -13, 54, 0.28, 26, ink, "#235369");
   const rocks = ["#393854", "#484a6c", "#678499", "#242844"];
-  for (let i = 0; i < 52; i++) {
-    const x = (i % 2 ? -1 : 1) * (4.1 + roll() * 19), z = -12 - roll() * 11;
-    stone(x, 0, z, 2.3, 1.3 + roll() * 3 + Math.min(7, (Math.abs(x) - 2) * 0.76), 2.1, rocks, 0, true);
+  for (let i = 0; i < 12; i++) {
+    const x = (i % 2 ? -1 : 1) * (4.2 + roll() * 2.8), z = -4.6 - roll() * 2.3;
+    stone(x, 0, z, 1.07, .42 + roll() * .89, 1.1, rocks, 0, true);
   }
-  for (let i = 0; i < 22; i++) {
-    const x = (i % 2 ? -1 : 1) * (4.2 + roll() * 12), z = -8.6 - roll() * 3.6;
-    const h = 0.46 + roll() * 1.06;
-    stone(x, 0, z, 1.81, h, 1.75, rocks, 0, true);
-    for (let j = 0; j < 3; j++) {
-      const y = h + 0.49 + roll() * 2;
-      const root = [x + j * 0.4, h * 0.42, z];
-      triangle(root, [x + j * 0.4 + 0.36, h * 0.42, z + 0.08], [x + j * 0.4, y, z], "#245258", 2);
-      stroke([root, [x + j * 0.4 + 0.16, y * 0.62, z + 0.06], [x + j * 0.4, y, z]], "#3d6670", 1.35);
-    }
-  }
-  for (let i = 0; i < 440; i++) {
+  for (let i = 0; i < 230; i++) {
     const x = roll() * 20 - 10, z = -2.37 - roll() * 14, w = 0.18 + roll() * 0.84;
     const c = Math.abs(x - 0.95) < roll() * 1.7 ? mint : i % 4 ? jade : basalt;
     triangle([x, 0.286, z], [x + w, 0.286, z + 0.053], [x - 0.11, 0.286, z + 0.07], c, 6);
@@ -232,6 +311,8 @@ export function riverWorld(g, { id, seed }) {
     const w = 0.035 + roll() * 0.32;
     triangle([x, 0.6505, z], [x + w * 0.31, 0.6505, z - 0.036], [x + w, 0.6505, z + 0.02], tones[i % 3]);
   }
+  if (landing || gate) willow(art, gate ? -5.34 : -5.92, -6.88, gate ? .92 : 1.12, gate);
+  if (far) willow(art, 6.26, -7.55, 1.09, true);
   if (landing || far) {
     crossing(art, far);
     const x = far ? 1.95 : 0.25;
@@ -253,12 +334,35 @@ export function riverWorld(g, { id, seed }) {
     threshold(art, 1.18, -14, 0.82);
   }
   if (far || gate) {
-    const x = far ? 2.25 : 0.81;
-    threshold(art, x, far ? -7.2 : -4.57, far ? 1.02 : 0.97);
+    const x = far ? 2.25 : -1.17;
+    threshold(art, x, far ? -7.2 : -4.57, far ? 1.02 : 0.97, gate, far);
     if (far)
       for (let j = 0; j < 6; j++) block(1.97 + j * 0.05, 0.26, -2.48 - j * 0.61, 1.55, 0.39, 0.59, basalt, "#b8bdb9", ink);
   }
-  if (meadow) meadowSteps(art);
+  if (meadow) {
+    meadowSteps(art);
+    for (let i = 0; i < 4; i++) {
+      const ripple = t => [3.24 + 2.91 * (2*t - 1), .3,
+        -3.37 - i * .29 - 3.1 * Math.abs(t - .5) + .1 * Math.sin(t * 51)];
+      for (let j=0;j<27;j++) {
+        const [x,y,z]=ripple(j/27);
+        triangle([x,y,z], [x-.04,y,z+.19], ripple((j+1)/27), i % 2 ? jade : mint, 4);
+      }
+    }
+    willow(art, 5.87, -7.5, 1.03, true);
+  }
+  if (reeds) {
+    for (let i = 0; i < 16; i++) {
+      const x = -4.3 - roll()*3.81, z = -3.84 - roll()*1.64;
+      const h = 1.7 + roll() * 2.84;
+      lightLine(triangle,[[x,.3,z],[x,h,z]],.016,"#59f4e0");
+      stroke([[x, .3, z], [x, .3, z + 4.1]], mint, 2.6);
+      for (let j = 0; j < 5; j++) {
+        const v = h * (1 - j * .09);
+        triangle([x, v, z], [x, v - .58, z], [x + (j % 2 ? 1 : -1) * (.34 + .12 * j), v - .67, z], ink);
+      }
+    }
+  }
   if (gate || reeds) tracks(art, reeds);
   reedFringe(art, reeds, meadow, reeds ? 0.86 : meadow ? 0.34 : gate ? 1.81 : 3.24);
 }

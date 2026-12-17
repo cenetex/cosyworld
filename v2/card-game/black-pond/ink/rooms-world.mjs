@@ -1,14 +1,12 @@
 import { samples } from "../../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
 
-const ink = "#302236",
-  oak = "#925039",
+import { ink, ruby, teal, cream, courtyardWings, glasshouse, lockers, booth, labRoof, lunchCounter, cabinet, workbench } from "./ruby-campus.mjs";
+
+const oak = "#925039",
   walnut = "#56313a",
   maple = "#d89456",
   brass = "#e2a84c",
-  cream = "#ffe0a1",
-  ruby = "#9e243b",
-  teal = "#265361",
   twilight = "#29324e",
   paper = "#eee3bc";
 const sides = [-1, 1],
@@ -119,7 +117,7 @@ function workshop(g, id, seed, night) {
       : ["#a55f46", "#ac6745", "#c27d52", "#a8694b"];
     const h = tiles ? 0.72 : 0.38;
     for (let i = 0; i * h < 11.4; i++) {
-      const z = 3.72 - i * h;
+      const z = (id === "ruby-high-science-lab" ? 4.44 : 3.72) - i * h;
       stroke(
         [
           [-8, 0.652, z],
@@ -199,6 +197,7 @@ function workshop(g, id, seed, night) {
       for (let z = -3; z < 2; z += 1.6)
         if (!passage || Math.abs(z) > 1) block(d * 4.96, 0.65, z, 0.18, 5.1, 0.21, walnut, maple, oak);
     }
+    if (id === "ruby-high-science-lab") return;
     block(0, 5.42, 0, 11, 0.16, 7, walnut);
     for (let z = -3; z < 2; z += 1.6)
       block(0, 5.05, z, 10, 0.37, 0.25, oak, walnut, ink);
@@ -543,21 +542,27 @@ function academy(a, id, exit, garden) {
   }
   if (id.endsWith("courtyard")) {
     planks(true, true);
-    block(0, 0.65, -6.7, 22, 4.67, 0.44, "#b85845");
+    courtyardWings(a);
+    block(-5.14, .65, -6.7, 7.86, 3.29, .44, "#b85845");
+    block(4.54, .65, -6.7, 9.08, 4.67, .44, "#b85845");
     block(0, 0.65, -5.85, 2.54, 5.33, 1.47, "#b45439");
     for (const y of [0.68, 2.9, 5.21]) {
-      block(0, y, -6.4, 18, 0.16, 0.42, cream, maple, oak);
-      block(0, y - 0.06, -6.38, 18, 0.06, 0.36, walnut);
+      block(y > 5 ? 4.5 : 0, y, -6.4, y > 5 ? 9 : 18, 0.16, 0.42, cream, maple, oak);
+      block(y > 5 ? 4.5 : 0, y - 0.06, -6.38, y > 5 ? 9 : 18, 0.06, 0.36, walnut);
     }
     for (const d of sides) {
+      for (let j = 0; j < 3; j++) {
+        const x = d * (7.32 + j * 1.29);
+        tree(x, .65, -3.61, .46 + .22 * j);
+      }
       for (let i = 0; i < 5; i++) {
         const x = d * (2.17 + i * 1.35);
-        for (const y of [1.22, 3.52]) {
+        for (const y of d < 0 ? [1.22] : [1.22, 3.52]) {
           glazing(x, y, 0.86, 1.16, -6.41);
           arch(x, y + 1.17, -6.35, 0.44, 0.22);
         }
-        block(x + d * 0.68, 0.65, -6.37, 0.18, 4.61, 0.26, oak);
-        for (let j = 0; j < 12; j++) block(x + d * 0.68, 0.8 + j * 0.385, -6.21, 0.24, 0.32, 0.12, j % 2 ? "#c4674e" : "#b24d3f");
+        block(x + d * 0.68, 0.65, -6.37, 0.18, d < 0 ? 3.28 : 4.61, 0.26, oak);
+        for (let j = 0; j < (d < 0 ? 8 : 12); j++) block(x + d * 0.68, 0.8 + j * 0.385, -6.21, 0.24, 0.32, 0.12, j % 2 ? "#c4674e" : "#b24d3f");
       }
       for (let i = 0; i < 19; i++)
         block(d * 1.16, 0.69 + i * 0.272, -5.07, i % 2 ? 0.24 : 0.39, 0.24, 0.21, "#d68a58", cream, oak);
@@ -568,9 +573,9 @@ function academy(a, id, exit, garden) {
       block(u, 2.33, -4.43, 0.18, 0.39, 0.22, cream, cream, brass, 4);
       for (const y of [2.26, 2.71]) block(u, y, -4.45, 0.29, 0.08, 0.36, teal, brass, walnut);
       light(u, 2.48, -4.17, night ? 1.2 : 0.65);
-      tree(d * 4.95, 0.65, -3.35, 1.46);
-      block(d * 2.6, 0.65, -2.3, 0.078, 3.93, 0.078, ink);
-      badge(d * 2.6, 3.61, -2.21, 1.22);
+      tree(d * 5.83, 0.65, -3.95, .98);
+      block(d * 2.6, 0.65, -2.3, 0.078, 2.46, 0.078, ink);
+      badge(d * 2.6, 2.54, -2.21, .8);
       table(d * 3, -1.68, 2, 0.47, 0.54);
       for (const side of sides) {
         const x = d * 3 + side * 0.83;
@@ -608,6 +613,7 @@ function academy(a, id, exit, garden) {
   }
   if (id.endsWith("greenhouse")) {
     planks(true, true);
+    glasshouse(a, exit);
     for (let i = -3; i <= 3; i++) glazing(i * 1.43, 0.79, 1.43, 3.4, -4.3);
     for (const d of sides) {
       tree(d * 4.2, 0.65, -6.4, 1.6);
@@ -656,10 +662,25 @@ function academy(a, id, exit, garden) {
     return;
   }
   room(lab ? "#6e8890" : lunch ? "#b96a4b" : "#e5b887", true, exit);
+  for (const d of sides) {
+    if (d === exit) continue;
+    glazing(d * 6.48, 1.76, 2.18, 2.56);
+    if (id.endsWith("library")) shelf(d * 7.86, 1.3);
+    else lockers(a, d, 7.98);
+    plant(d * 6.62, .65, -2.14, .36);
+    block(d * 8.87, .65, -.7, .22, 4.7, 5.1, teal, cream, ink);
+  }
   if (id.endsWith("library")) {
     planks();
     glazing(0, 1.35, 2.54, 2.66);
     arch(0, 4.04, -2.95, 1.24, 0.59);
+    for (const d of sides) {
+      block(d * 1.34, 1.1, -2.76, .19, 3.04, .24, ruby, brass, walnut);
+      block(d * 1.34, 1.05, -2.75, .32, .21, .39, brass, cream);
+    }
+    if (night) panel(0, 1.39, -2.958, 2.42, 2.55, "#ffbc5f", 4);
+    block(0, 1.08, -2.59, 2.53, .21, .62, ruby, "#d04c58", ink);
+    block(0, .65, -2.59, 2.45, .43, .55, walnut, maple, oak);
     for (const d of sides) {
       for (const x of [2.3, 4.28]) shelf(d * x);
       desk(d * 2.76, -1.62, 2.04, 0.87);
@@ -681,15 +702,27 @@ function academy(a, id, exit, garden) {
     return;
   }
   planks(lab || lunch);
+  if (lab) labRoof(a);
   for (const d of sides) {
-    glazing(d * 3.8, 1.73, 2.11, 2.92);
+    if (lab) cabinet(a, d);
+    else if (lunch) glazing(d * 3.8, 1.73, 2.11, 2.92);
+    else {
+      glazing(d * 3.78, 3.63, 2.56, 1.05);
+      lockers(a, d);
+    }
     shade(d * 2.26, 3.84, -1, .39, teal);
     light(d * 2.26, 3.65, -1, 1.05);
-    plant(d * 4.47, 0.65, -2.52, 0.24);
+    if (lunch) plant(d * 4.47, 0.65, -2.52, 0.24);
     for (const z of [lunch ? -1.92 : -2.14, 1.52]) {
       if (d === exit && z > 0) continue;
       const x = d * (lunch ? 3.27 : 2.68);
-      desk(x, z, lunch ? 3 : 1.84);
+      if (lunch) booth(a, d, z);
+      else if (lab) workbench(a, x, z, night);
+      else {
+        desk(x, z, 1.84);
+        if (!night) quad([x - .8, 1.512, z + .4], [x - .26, 1.512, z + .4],
+          [x + .39, 1.512, z - .4], [x - .15, 1.512, z - .4], cream);
+      }
       for (const b of sides) {
         block(x + b * 0.52, 1.51, z, 0.43, 0.028, 0.36, lunch ? ruby : paper);
         const u = x + b * 0.52;
@@ -747,32 +780,31 @@ function academy(a, id, exit, garden) {
             pin([u, 1.67, z], [u + i * 0.114, 1.93 + roll() * 0.08, z], 0.017, [ruby, brass, teal][i + 1]);
         }
       }
-      block(x, 1.08, z + 0.54, lunch ? 2.48 : 0.7, 0.09, 0.31, ruby);
+      if (lunch) continue;
+      block(x, 1.08, z + 0.54, 0.7, 0.09, 0.31, ruby);
       for (const b of sides)
         block(
-          x + b * (lunch ? 1.12 : 0.27),
+          x + b * 0.27,
           0.65,
           z + 0.54,
           0.065,
-          lunch ? 0.46 : 0.97,
+          0.97,
           0.08,
           ink,
         );
-      if (!lunch) block(x, 1.41, z + 0.66, 0.7, 0.24, 0.06, ruby);
+      block(x, 1.41, z + 0.66, 0.7, 0.24, 0.06, ruby);
     }
   }
   panel(0, 2.02, -3, 4.72, 1.93, lab ? "#205056" : lunch ? walnut : paper);
   frame(0, 2.02, -2.94, 4.72, 1.93);
   if (lunch) {
-    block(0, 0.65, -2.66, 5, 1.31, 0.56, oak, maple);
-    block(0, 1.88, -2.66, 5.09, 0.1, 0.625, brass, cream);
+    lunchCounter(a);
     for (const d of sides) {
       for (let i = 0; i < 4; i++) {
         const u = d * (0.9 + i * 0.394);
         block(u, 3.12, -2.92, 0.349, 0.552, 0.128, i % 2 ? teal : ruby);
         for (let j = 0; j < 3; j++) panel(u, 3.26 + j * 0.09, -2.84, 0.158 + roll() * 0.098, 0.018, cream);
       }
-      for (let i = 0; i < 5; i++) block(d * (0.2 + i * 0.509), 0.72, -2.36, 0.45, 1.1, 0.071, walnut);
     }
     for (let i = -4; i <= 4; i++) {
       block(i * 0.5, 2, -2.84, 0.44, 0.52, 0.17, teal);
@@ -787,7 +819,7 @@ function academy(a, id, exit, garden) {
         );
     }
     block(0, 2.62, -2.71, 4.92, 0.19, 0.73, brass);
-    badge(0, 3.54, -2.61, 1.24);
+    badge(0, 3.27, -2.61, .84);
   } else {
     block(0, 1.95, -2.86, 4.9, 0.071, 0.28, oak, maple);
     for (let i = 0; i < 6; i++) {

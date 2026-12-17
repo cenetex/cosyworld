@@ -5,6 +5,9 @@ import { riverWorld } from "../v2/card-game/black-pond/ink/river-world.mjs";
 import { sceneBuilder, skyFor } from "../v2/card-game/black-pond/ink/pond-stage.mjs";
 import { realmCamera } from "../v2/card-game/black-pond/ink/realm-camera.mjs";
 import { project } from "../v2/card-game/black-pond/ink/pond-camera.mjs";
+import { routeSite } from "../v2/card-game/realm-scenes.mjs";
+import { worldOrigin } from "../v2/card-game/realm-routes.mjs";
+import { countryside } from "../v2/card-game/landscape/countryside.mjs";
 
 const banks = ["greek-underworld", "greek-aether-bank"];
 const route = [...banks, "greek-aether"];
@@ -27,6 +30,20 @@ it.each(weather.places.underworld.underground)("keeps the cast floor clear at %s
   for (let i = 0; i < vertices.length; i += 7)
     if (vertices[i + 2] > -1.6 && vertices[i + 1] > 0.651) headroom = false;
   expect(headroom).toBe(true);
+});
+
+it("keeps the luminous roof and key border intact beyond the river paths", () => {
+  const id = "greek-aether", site = routeSite(id);
+  const cut = countryside([], worldOrigin(site), 17).clearance(site);
+  const { vertices } = build(id);
+  let lit = 0;
+  for (let i = 0; i < vertices.length; i += 7) {
+    const [x,y,z] = vertices.subarray(i, i+3);
+    if (vertices[i+6] !== 4 || y < 3.85 || z < -5) continue;
+    expect(cut(x,x,y,y,z,z)).toBe(false);
+    lit++;
+  }
+  expect(lit).toBeGreaterThan(100);
 });
 
 it("brings the lit opening closer on each leg without showing it above ground", () => {

@@ -56,3 +56,30 @@ it("holds frontier structures steady under a different sky and varies each famil
   };
   for(const [a,b] of [[11,25],[12,26],[20,27],[10,17]]) expect(landmark(a)).not.toEqual(landmark(b));
 });
+
+it.each(["mycenae-palace", "argos-sanctuary", "troy", "eleusis-lower-precinct"])(
+  "fills the doorway of %s only when the story closes it", name => {
+    const id = "greek-" + name;
+    const closed = greek[id].backdrop;
+    const open = greek[id].backdrops.find(option => !option.backdrop.includes("closed")).backdrop;
+    const center = name === "argos-sanctuary" ? -.52 : 0;
+    const leaves = painting => build(id, painting).filter(([a,b,c]) =>
+      [a,b,c].every(([x,y,z]) => Math.abs(x - center) < .52 && y < 3.3 && z > -5.3 && z < -2.62) &&
+      Math.max(a[1],b[1],c[1]) - Math.min(a[1],b[1],c[1]) > 2.4);
+    expect(leaves(closed).length).toBeGreaterThan(4);
+    expect(leaves(open)).toEqual([]);
+  },
+);
+
+it("keeps local paint on the architecture at different seeds", () => {
+  for (const [name, color] of [
+    ["mycenae-palace", "#509285"], ["argos-palace", "#d68833"], ["susa", "#1494a9"],
+    ["athens", "#20558b"], ["eleusis-lower-precinct", "#4e344e"], ["corinth", "#763d60"],
+  ]) {
+    const detail = seed => build("greek-" + name, undefined, seed)
+      .filter(([a,,,tone]) => tone === color && a[1] > .7 && a[2] < -1);
+    const first = detail(17);
+    expect(first.length, name).toBeGreaterThan(4);
+    expect(detail(121), name).toEqual(first);
+  }
+});
