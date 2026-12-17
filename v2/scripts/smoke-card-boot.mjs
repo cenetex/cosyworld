@@ -5,7 +5,7 @@
 // throws and leaves an empty table (#2046, #2055). The fast check runs this
 // on every pull request.
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { actionLabel } from "./card-browser-helpers.mjs";
 
@@ -24,10 +24,7 @@ const cases = {
 
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const browser = await chromium.launch({
-  headless: true,
-  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
-});
+const browser = await launchCardBrowser();
 const results = [];
 try {
   for (const [width, height] of [
