@@ -87,31 +87,16 @@ try {
       }
       throw Error("Voice flow stayed busy");
     };
-    const playCards = async (kind, ids, speaks = true) => {
+    const quietPlay = async (kind, ids) => {
       const before = requests.length;
       await clearSelection(page);
       for (const id of ids) await selectCard(page, id);
+      const turn = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).turn, key);
       await readyActionButton(page, kind).click();
+      await page.waitForFunction(({ key, turn }) =>
+        JSON.parse(localStorage.getItem(key)).turn === turn + 1, { key, turn });
       await finish();
-      if (!speaks)
-        return assert.equal(requests.length, before, `${kind} stays silent`);
-      assert.equal(requests.length, before + 1, `${kind} requests speech once`);
-      assert.equal(requests.at(-1).speakers[0], "vale");
-      assert.equal(requests.at(-1).outcome.card.kind, kind);
-      const world = await page.evaluate(
-        (key) => JSON.parse(localStorage.getItem(key)),
-        key,
-      );
-      assert(
-        world.log.some(
-          (line) =>
-            line.turn === world.turn &&
-            line.actorId === "vale" &&
-            line.kind === "dialogue" &&
-            line.text === reaction(kind),
-        ),
-      );
-      await checkFrame(kind);
+      assert.equal(requests.length, before, `${kind} stays silent`);
     };
     const checkFrame = async (kind) => {
       const frame = await page.evaluate(() => {
@@ -196,6 +181,8 @@ try {
         1,
         "Reload keeps one opening line",
       );
+      assert(opening.log.some(line => line.generated && line.kind === "dialogue" &&
+        line.actorId === "vale" && line.text === reaction("arrive")));
       await checkFrame("opening");
       assert.equal(opening.turn, 0);
       assert.equal(opening.actors.vale.place, "attic");
@@ -225,13 +212,15 @@ try {
       await page.locator("#reply-status[data-pending]").waitFor({ state: "attached" });
       await page.locator('#hand[aria-busy="false"]').waitFor();
       assert(heldWait);
+      assert.equal(heldWait.input.speakers[0], "vale");
+      assert.equal(heldWait.input.outcome.card.kind, "wait");
       assert.equal(await page.locator("#speaker").innerText(), "Vale");
       assert.equal(await page.locator("#dialogue-text").textContent(), "");
       assert.deepEqual(heldWait.input.outcome.card.wantMet, {
         kind: "item",
         target: "lamp",
       });
-      await playCards("wait", ["vale"], false);
+      await quietPlay("wait", ["vale"]);
       // A replaced slow reply keeps the met quest in the saved history.
       assert.ok(
         await page.evaluate(
@@ -258,14 +247,14 @@ try {
         !saved.log.some((line) => line.text === reaction("wait")),
         "Stale dialogue stays out of the current turn",
       );
-      await playCards("drop", ["lamp", "attic"], false);
-      await playCards("take", ["lamp"], false);
+      await quietPlay("drop", ["lamp", "attic"]);
+      await quietPlay("take", ["lamp"]);
       if (width === 390) {
         await startNewGame(page);
         await wake(page);
         await finish();
         await quietLamp();
-        await playCards("wait", ["attic"]);
+        await quietPlay("wait", ["attic"]);
       }
       if (width === 320) {
         for (
