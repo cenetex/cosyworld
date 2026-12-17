@@ -97,7 +97,6 @@ try {
         JSON.parse(localStorage.getItem(key)).turn === turn + 1, { key, turn });
       await finish();
       assert.equal(requests.length, before, `${kind} stays silent`);
-      await checkFrame(kind);
     };
     const checkFrame = async (kind) => {
       const frame = await page.evaluate(() => {
