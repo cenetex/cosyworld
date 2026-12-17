@@ -6,7 +6,7 @@ import { createSharedSync } from "./shared-sync.mjs";
 import roster from "./shared-cast.json" with { type: "json" };
 import { worldNameOf } from "./world-name.mjs";
 import { INVITE_KEY, PLAYING_KEY } from "./avatar-world.mjs";
-import { profiles, isLegacyElysiumLine, nativeDisclosure } from "./rules.mjs";
+import { profiles, isLegacyElysiumLine } from "./rules.mjs";
 import { isDuplicateRefusal } from "./presentation.mjs";
 
 export const humanAvatars = roster.avatars;
@@ -407,7 +407,10 @@ const sharedLineDuration = (line) =>
 // the player who played it. A line arrives whole or is "…", never a failure.
 export const SHARED_SILENT_TEXT = "…";
 function withSilence(scene) {
-  const lines = (scene.lines || []).filter((line) => !isLegacyElysiumLine(line));
+  const lines = (scene.lines || []).filter((line) =>
+    (line.generated === true || (!line.kind && line.generated === undefined && !line.disclosedFactId)) &&
+    !isLegacyElysiumLine(line),
+  );
   const last = scene.lines?.at(-1) ?? {
     seq: scene.after,
     turn: scene.turn ?? null,
@@ -557,14 +560,9 @@ export function sharedReadingState(state, placeKnown) {
   };
 }
 
-const roomClues = (state, room) => state.coveredRoom ? [] :
-  (state.world?.log || []).filter((entry) =>
-    entry.locationId === room && nativeDisclosure(entry, state.actor),
-  );
-
 export function sharedNextLine(state, room, seq) {
   const earliest = state.world?.log?.[0]?.seq ?? 0;
-  return [...roomClues(state, room), ...roomScenes(state, room).flatMap((scene) => scene.lines)]
+  return roomScenes(state, room).flatMap((scene) => scene.lines)
     .sort((a, b) => a.seq - b.seq)
     .find((line) => line.seq > seq && line.seq >= earliest);
 }
@@ -575,23 +573,20 @@ export function sharedReadingLine(state, room, saved = null) {
   const scenes = roomScenes(state, room);
   const log = state.world?.log || [];
   const earliest = log[0]?.seq ?? 0;
-  const clues = roomClues(state, room);
-  const lines = [...clues, ...scenes.flatMap((scene) => scene.lines)]
+  const lines = scenes.flatMap((scene) => scene.lines)
     .sort((a, b) => a.seq - b.seq)
     .filter((line) => line.seq >= earliest);
   if (saved?.room === room && saved.actor === state.actor && saved.seed === state.world?.run?.seed &&
       Number.isFinite(saved.seq) && saved.seq >= 0) {
     const kept = lines.find((line) => line.seq === saved.seq) || log.find(
-      (line) => line.seq === saved.seq && line.generated && line.locationId === room &&
+      (line) => line.seq === saved.seq && line.generated === true && line.locationId === room &&
         !isLegacyElysiumLine(line),
     );
     if (kept) return kept;
     const next = lines.find((line) => line.seq > saved.seq);
     if (next) return next;
   }
-  const latest = scenes.at(-1)?.lines.find((line) => line.seq >= earliest);
-  const clue = clues.at(-1);
-  return (clue && (!latest || clue.seq > latest.seq || clue.turn === latest.turn) ? clue : latest) ?? null;
+  return scenes.at(-1)?.lines.find((line) => line.seq >= earliest) ?? null;
 }
 
 // Select a saved scene's line; imported local log entries have no such record.

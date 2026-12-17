@@ -151,7 +151,6 @@ export function speechOccasions(world, cast) {
     Boolean(target) &&
     (aetherShade(world, actor) === target ||
       talkWantReveal(world, actor, target) !== null ||
-      played.exchanged?.some((e) => e.cards?.some((c) => c.fresh)) ||
       resentment(world, target, actor) > 0 ||
       talkDisclosure ||
       humanAvatarIds.includes(target) ||

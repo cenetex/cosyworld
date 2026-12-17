@@ -124,6 +124,17 @@ describe("shared room dialogue clock", () => {
       sharedVoiceReference(state, { ...line, silent: true }),
     ).toBeUndefined();
   });
+  it("skips old knowledge disclosures in live, resumed and continued dialogue", () => {
+    const clue = { seq: 10, turn: 1, kind: "dialogue", actorId: "vale", locationId: "pond",
+      witnesses: ["vale"], disclosedFactId: "quest:guard:spear", text: "Shieldless Guard wants the Ash Spear." };
+    const reply = { ...clue, seq: 11, generated: true, text: "The ash bends, even now." };
+    const state = { actor: "vale", world: { log: [clue, reply] },
+      history: [{ room: "pond", starts_at: 10, lines: [clue, reply] }] };
+    expect(sharedLiveLine(state, 10, "pond")).toBe(reply);
+    expect(sharedNextLine(state, "pond", 9)).toBe(reply);
+    expect(sharedReadingLine(state, "pond", { actor: "vale", room: "pond", seq: 10 })).toBe(reply);
+    expect(sharedReadingLine({ ...state, history: [] }, "pond")).toBeNull();
+  });
   const first = { seq: 10, speaker: "Vale", text: "Here is a light." };
   const second = { seq: 11, speaker: "Mara", text: "Then let us see." };
   const state = {
