@@ -121,21 +121,22 @@ const scenes = {
   4: s => wait(act(carry(s, "greek-wine-skin"), { kind: "give", item: "greek-wine-skin", target: "greek-guard" })),
   6: s => wait(drop(s, "greek-ajax-grave", linen)),
   7: s => wait(at(visit(s, "ratiradio-raven"), "station")),
-  9: s => move(wait(lamp(night(at(s, "station")))), "pond"),
+  9: s => move(talk(lamp(night(at(s, "station"))), "keeper"), "pond"),
   10: s => drop(s, "greek-egypt-tomb", linen),
-  11: s => wait(night(at(visit(visit(s, "rati"), "oak"), "forest-trail"))),
-  12: s => move(move(lamp(at(s, "pond")), "station"), "pond"),
+  11: s => move(lamp(night(at(visit(visit(s, "rati"), "oak"), "forest-trail"))), "forest-garden"),
+  12: s => move(talk(lamp(night(at(s, "station"))), "keeper"), "pond"),
   13: s => wait(drop(s, "greek-pherae", linen)),
   14: s => wait(drop(s, "greek-delphi", "greek-figs")),
   16: s => wait(drop(s, "greek-troy", linen)),
   17: s => move(move(lamp(wait(s)), "station"), "pond"),
-  18: s => wait(drop(s, "willows-bank", "willows-pipe")),
-  19: s => wait(at(visit(s, "whiskerwind"), "forest-cottage")),
-  21: s => {
-    night(at(s, "pond"));
-    const listener = legalActions(s).some(a => a.kind === "talk" && a.target === "listener");
-    return visit(listener ? talk(s, "listener") : wait(s), "oak");
+  18: s => {
+    s = act(carry(at(s, "willows-thicket"), "willows-pipe"), {
+      kind: "trade", item: "willows-pipe", receive: "willows-map",
+    });
+    return act(move(s, "willows-camp"), { kind: "give", item: "willows-map", target: "willows-swede" });
   },
+  19: s => drop(visit(s, "whiskerwind"), "forest-cottage", "greek-figs"),
+  21: s => visit(move(lamp(carry(at(s, "station"), "greek-figs")), "pond"), "oak"),
 };
 
 it("keeps all twenty-two cards when Oak gives the last one", () => {

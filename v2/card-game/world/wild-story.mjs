@@ -2,7 +2,7 @@ import roles from "../wild-story.json" with { type: "json" };
 import stories from "../tarot-stories.json" with { type: "json" };
 import { isNight } from "../level-tiers.mjs";
 import { consumable, packIdOf } from "../pack-registry.mjs";
-import { carried, rootHolder } from "./items.mjs";
+import { carried, carriesTravelLamp, rootHolder } from "./items.mjs";
 
 const { keeper, station, pond, bell, light, oil, listener, host, guest, watcher, tree,
   trail, cottage, grove, charm, boatman, spirit, pipe, map, paddle, landing, bank } = roles;
@@ -20,15 +20,19 @@ const escort = (s, e) => e.verb === "accompany" && e.accepted &&
 function river(s, traveler) {
   return [
     [boatman, spirit, bank].includes(held(s, pipe)),
-    [traveler, boatman].includes(held(s, map)),
+    held(s, map) === boatman,
     !s.usedUp.includes(paddle) && [traveler, landing, boatman].includes(held(s, paddle)),
   ];
 }
 
+function foreign(id) {
+  const pack = packIdOf(id);
+  return pack && pack !== "hub" && pack !== packIdOf(tree);
+}
+
 function foreignCard(actor) {
   return stories.some(({ owner }, n) => {
-    const pack = packIdOf(owner);
-    return pack && pack !== "hub" && pack !== packIdOf(tree) && actor.arcana?.cards?.["arcanum-" + n];
+    return foreign(owner) && actor.arcana?.cards?.["arcanum-" + n];
   });
 }
 
@@ -48,7 +52,7 @@ export function wildStep(before, s, traveler, number, step, event) {
   const actor = s.actors[traveler], from = before.actors[traveler].place, here = actor.place;
   const moved = walk(before, s, traveler, event), together = moved && escort(s, event);
   const met = id => meets(event, id);
-  const lamp = held(before, light) === traveler && before.items[light].lit;
+  const lamp = carriesTravelLamp(before, traveler);
   const night = isNight(before);
   switch (number) {
     case 9: {
@@ -88,7 +92,7 @@ export function wildStep(before, s, traveler, number, step, event) {
     }
     case 21:
       if (step && (met(tree) || together && here === grove && actor.trust?.[event.targetId] > 0)) return 10;
-      return met(listener) || moved && here === pond && foreignCard(actor) ? 1 : step;
+      return met(listener) || moved && here === pond && (foreignCard(actor) || carried(before, traveler).some(foreign)) ? 1 : step;
     default: return step;
   }
 }
