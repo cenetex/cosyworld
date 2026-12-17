@@ -2,6 +2,7 @@ import {
   clearSelection,
   putOutOpening,
   selectCard,
+  readyActionButton,
   openSettings,
   closeSettings,
 } from "./card-browser-helpers.mjs";
@@ -80,7 +81,7 @@ try {
     await selectCard(page, id);
     if (expectedAction)
       assert.equal(await page.locator("#card-actions .card-primary").getAttribute("data-action"), expectedAction);
-    await page.locator("#card-actions .card-primary").click();
+    await readyActionButton(page).click();
     await ready();
   };
   const decode = () =>
@@ -111,7 +112,7 @@ try {
   assert.equal((await state()).items.lamp.fuelRooms, 3);
   assert.equal((await state()).actors.vale.place, "attic");
   assert.ok(await page.locator('[data-card="pond"]').count());
-  await play("pond");
+  await play("pond", "move");
   await play("station");
   await play("bell", "take");
   assert.equal((await state()).items.bell.holder, "vale");
@@ -120,7 +121,7 @@ try {
   await selectCard(page, "lamp");
   await ready();
   await selectCard(page, "pond");
-  await page.locator("#card-actions .card-primary").click();
+  await readyActionButton(page).click();
   await ready();
   assert.equal((await state()).actors.vale.place, "pond");
   assert.equal((await state()).items.lamp.lit, true);
@@ -196,7 +197,7 @@ try {
   });
   await page.reload();
   await page.locator('[data-card="bell"]').waitFor({ state: "attached" });
-  await play("pond");
+  await play("pond", "move");
   assert.equal((await state()).actors.vale.place, "pond");
   await play("clearing");
   assert.equal((await state()).actors.vale.place, "clearing");

@@ -264,6 +264,7 @@ async function local(width, questAfterWait = false) {
   );
   assert.equal(await t.page.locator("#dialogue-text").innerText(), "…");
   await noFailureUi(t.page);
+  await clearSelection(t.page);
   await t.choose("pond");
   const failed = await until(t.page, (s) => s.panel, "a choice after failure");
   assert.equal(failed.note, "");
