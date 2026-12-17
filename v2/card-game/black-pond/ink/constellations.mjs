@@ -53,6 +53,39 @@ const houses = [
   flame,
 ];
 const sockets = [[0,0],[0,0],[0,-15],[0,-4],[0,0],[0,23],[0,-11],[0,-39]];
+const layouts = houses.map((paths, house) => {
+  const positions = [];
+  const used = new Set();
+  const edges = paths.flatMap(path => path.slice(1).map((b, i) => [path[i], b]));
+  const [cx,cy] = sockets[house];
+  function add([x,y]) {
+    const key = Math.round(x*2)+256 + 512*(Math.round(y*2)+256);
+    if (used.has(key) || Math.hypot(x-cx,y-cy) < 14) return;
+    used.add(key);
+    positions.push(key);
+  }
+  const vertices = paths.flat().map(([x,y]) => ({ x, y, distance: Infinity }));
+  let point = [cx,cy];
+  while (vertices.length) {
+    for (const v of vertices)
+      v.distance = Math.min(v.distance, (v.x-point[0])**2 + (v.y-point[1])**2);
+    vertices.sort((a,b) => a.distance - b.distance);
+    const { x, y } = vertices.pop();
+    point = [x,y];
+    add(point);
+  }
+  return (slot) => {
+    while (slot >= positions.length) {
+      const [a,b] = edges.shift();
+      const mid = [(a[0]+b[0])/2,(a[1]+b[1])/2];
+      add(mid);
+      edges.push([a,mid],[mid,b]);
+    }
+    return positions[slot];
+  };
+});
+export const soulPoint = (house,slot) => layouts[house](slot);
+
 const point = ([x,y]) => `vec2(${x}.,${y}.)`;
 const charts = houses.map((paths,i) => {
   const lines = paths.flatMap(path => path.slice(1).map((end,j) =>
@@ -64,6 +97,7 @@ ${lines.join("\n")}
 }).join("else ");
 
 export const constellations = `
+precision highp int;
 void thread(vec2 p,vec2 a,vec2 b,inout vec2 ink){
   vec2 axis=b-a;
   float u=clamp(dot(p-a,axis)/dot(axis,axis),0.,1.);
@@ -82,6 +116,22 @@ vec3 silver(vec2 p,float radiance,float scale){
   float size=(4.6+1.9*light)*scale;
   float halo=exp(-length(p)/(2.4*size));
   return vec3(.71,.87,1.)*((.27+.58*light)*gleam(p,size)+(.059+.12*light)*halo);
+}
+vec3 souls(vec2 p,highp int range,float t){
+  highp int first=range/1024;
+  int count=range%1024;
+  vec3 glow=vec3(0.);
+  for(int j=0;j<count;j++){
+    int i=first+j;
+    highp int bits=int(houseData(8+i/4)[i%4]);
+    vec2 q=p-(vec2(bits&511,(bits>>9)&511)-256.)*.5;
+    float d2=dot(q,q);
+    if(d2>2704.)continue;
+    float strength=float(bits>>18)*.25;
+    float shimmer=.93+.07*sin(t*1.1+float(j)*3.7);
+    glow+=silver(q,strength,1.05)*shimmer*(1.-smoothstep(512.,2704.,d2));
+  }
+  return glow;
 }
 vec3 comet(vec2 p,vec2 socket,float progress,float t){
   float left=1.-progress;
@@ -130,15 +180,12 @@ vec3 chart(vec2 uv,vec4 viewer,float t,float pixel){
   col=mix(col,gold*(line*1.34+dust*.51)+vec3(1.,.9,.63)*(star*1.52+.93*exp(-.17*ink.y)),approach);
   if(!mainHouse)col*=.58;
   float edge=(1.-smoothstep(126.,148.,abs(p.y)))*(1.-smoothstep(158.,177.,abs(p.x)));
-  float light=other.x;
-  if(light>0.){
-    float a=2.25+float(house)*.51;
-    col+=edge*silver(p-vec2(151.*cos(a),116.*sin(a)),light,.81);
-  }
-  if(fate.x<0.||fate.w<0.)return col;
+  vec3 lights=other.x>0.?souls(p,int(other.x),t):vec3(0.);
+  if(fate.x<0.||fate.w<0.)return col+lights;
   vec2 q=p-socket;
   col*=smoothstep(5.,13.,length(q));
-  if(fate.w>1.5)return col*(fate.w>2.5?1.:.64)+edge*silver(q,fate.z,1.);
+  if(fate.w>1.5)return col*(fate.w>2.5?1.:.64)+lights+edge*silver(q,fate.z,1.);
+  col+=lights;
   if(fate.w>.5)return col+edge*comet(p,socket,fate.y,t);
   float angle=6.2831853*fate.y+.85;
   vec2 orbit=p-vec2(131.*cos(angle),83.*sin(angle)+18.);
