@@ -75,8 +75,10 @@ describe("Act 1 starting fates", () => {
   });
 
   it("Cassandra dies at the palace when the cloth is laid, still unbelieved", () => {
-    const s = settle(choose(world(), agamemnon, "first"));
-    expect(s.actors[cassandra].fate).toMatchObject({ state: "shade", place: "greek-argos-palace" });
+    const s = choose(world(), agamemnon, "first");
+    s.actors[cassandra].trust.orin = 3;
+    settle(s);
+    expect(s.actors[cassandra].fate).toMatchObject({ state: "shade", place: "greek-argos-palace", soulBearer: "orin" });
     expect(unbelieved(s, cassandra)).toBe(true);
     const spared = settle(settle(choose(world(), agamemnon, "second")));
     expect(fateOf(spared, cassandra)).toBe("alive");
