@@ -1,3 +1,4 @@
+import { shieldlessGuardId } from "./guard-shields.mjs";
 import { questIdeaId } from "./quest-ideas.mjs";
 import { authoredQuestStages, KNOWLEDGE_FACT_LIMIT, learnQuest, legacyQuestFactId, questFactId } from "./knowledge.mjs";
 import { consumable } from "./pack-registry.mjs";
@@ -30,7 +31,7 @@ export function questText(s, owner, want) {
 
 export function matchesQuestText(s, owner, want, text) {
   const current = questText(s, owner, want);
-  return text === current || (owner === "greek-shieldless-guard" && typeof text === "string" &&
+  return text === current || (owner === shieldlessGuardId && typeof text === "string" &&
     text.replace(/^Shieldless Guard(?= )/u, nameOf(owner)) === current);
 }
 
