@@ -113,7 +113,7 @@ export function createShoreView({
     start = 0,
     walk = false;
   const getPalette = () => stageLight(stage).outside;
-  const data = new Float32Array(176);
+  const data = new Float32Array(688);
   const shadows = data.subarray(16, 56);
   const water = data.subarray(56, 60);
   const air = data.subarray(60, 64);

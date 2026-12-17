@@ -4,7 +4,7 @@ import { brush as loadBrush } from "../paint.mjs";
 import { shade, sunMap } from "./stage-shadows.mjs";
 import { constellations } from "./constellations.mjs";
 import { realmSky } from "./realm-sky.mjs";
-const emptySky = new Float32Array(36);
+const emptySky = new Float32Array(548);
 emptySky[0] = -1;
 const daylight = skyPalette([1, 1, 1], 0, false, false);
 const common = `
@@ -286,7 +286,7 @@ const sky =
   `
 uniform sampler2D brushMap;
 uniform float skyCover;
-uniform vec4 astrology[9];
+uniform vec4 astrology[137];
 vec4 houseData(int i){return astrology[1+i];}
 uniform float pixelAngle;
 ${constellations}

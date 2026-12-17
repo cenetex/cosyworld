@@ -48,6 +48,7 @@ describe("Polynices’s offerings", () => {
   it("reads the three original funeral deeds in old saves and waits for the server ritual in solo play", () => {
     expect(["beforeAnoint", "anointed", "veiled", "buried"].map((stage) => polynicesRitual(stages[stage]).level))
       .toEqual([0, 1, 2, 3]);
+    expect(stages.buried.actors[POLYNICES].fate.soulBearer).toBe("vale");
     const older = structuredClone(stages.buried);
     older.items["greek-shovel"].holder = POLYNICES_GRAVE;
     const s = reload(older);

@@ -1,3 +1,4 @@
+import { houseOf, houses, soulBearer } from "./world/astrology.mjs";
 import { spiritRequest } from "./world/spirit-offerings.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { askPrice, firstLoafFacts, AJAX, firstTrust, aetherShade, ajaxOfferingReceipts, dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight, itemDesireOf, placeDesireOf, itemRoleKey, placeRoleKey, oathNarrativeFacts, wrathNarrativeFacts, odysseyNarrativeFacts, labyrinthNarrativeFacts } from "./rules.mjs";
@@ -559,9 +560,11 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
         ? { entries: [], retold: [] }
         : betweenUs(world, id, speakers, nameOf);
       const temperament = coordinateTemperament(world, id);
+      const bearer = id === shade && world.actors[id]?.fate && soulBearer(world, id);
       const facts = [
         ...firstLoafFacts(world, id, nameOf),
         ...(id === AJAX && id === shade ? ajaxOfferingReceipts(world) : []),
+        ...(bearer && bearer !== id ? [`My star shines in the ${houses[houseOf(world, id)]} with ${nameOf(bearer)}.`] : []),
         ...(id === shade ? [spiritRequest(world, id, nameOf)].filter(Boolean) : []),
         ...(glimpsed ? [glimpsed] : []),
         ...foresight(world, id, nameOf, played?.verb === "talk" && played.targetId === id ? played.actorId : null),
