@@ -219,6 +219,8 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
 }
 /* Bring the open quest over its owner's left edge as it turns upright. */
 #hand > .want-frame:not([data-want="arcanum"])[data-raised="true"]:has(~ [data-quest-owner]:not([hidden])) {
+  --frame-width: max(64px, var(--quest-width));
+  height: clamp(var(--card-height) / 2, 96px, var(--card-height) - var(--quest-top, 29px));
   --tucked: calc(var(--quest-gap) + var(--quest-width) / 2);
   --quest-pose: translate(var(--tucked), calc(var(--quest-top, 29px) - var(--quest-inset)));
   z-index: 4;

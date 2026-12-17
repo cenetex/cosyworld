@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { appeal, electra, orestes } from "../../test/fixtures/card-appeal.mjs";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave, legalActions, play } from "../card-game/world.mjs";
 import { settleHeldItems } from "../card-game/held-item.mjs";
@@ -11,7 +11,7 @@ import { clearSelection, readyActionButton, selectCard, tapCard } from "./card-b
 
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+const browser = await launchCardBrowser();
 const output = new URL("../../output/quest/", import.meta.url);
 const pond = createWorld({ opening: false, seed: 17 });
 pond.actors.vale.place = pond.actors.moth.place = "pond";
