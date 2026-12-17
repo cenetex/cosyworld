@@ -25,6 +25,54 @@ function district(id) {
   return "garden";
 }
 
+function landscape(id) {
+  if (!id.startsWith("greek-")) return;
+  if (/mycenae|tauris|scythia|delphi|ion-court|oeta|cithaeron|trachis/.test(id)) return "ridge";
+  if (/farm|press|acharnae|colonus|argive|argolid|pherae|eleusis|grove/.test(id)) return "fields";
+  if (/underworld|aether|battlefield|hollow|grave|camp/.test(id)) return "wild";
+  if (/athens|assembly|acropolis|city-road|argos|corinth|susa|troezen|piraeus|civic|gate/.test(id)) return "town";
+  return "coast";
+}
+
+function olive({ beam, rock }, x, y, z, size, grain) {
+  const root = [x, y-.44, z], fork = [x+.17*size, y+.71*size, z];
+  beam(bark,root,fork,.21*size);
+  for (let i=0; i<3; i++) {
+    const a = grain*6+i*2.1;
+    const p = [x+.56*size*Math.cos(a),y+size*(1.26+i*.19),z+.47*size*Math.sin(a)];
+    beam(bark,fork,p,.1*size);
+    rock(foliage(["#425d42","#71863e","#9baf62"][i]),p,[1.54*size,1.08*size,1.4*size],undefined,1,a);
+  }
+}
+
+function vineyard({ quad }, x, y, z, east, grain) {
+  const p = (u,v,b=0) => [x+step*u,mix(y,east,u)+v,z+b];
+  for (const u of [.04,.9])
+    quad(theban.oak,[p(u,-.3),p(u+.033,-.3),p(u+.033,1.07),p(u,1.04)]);
+  for (let i=0;i<4;i++) {
+    const u=i*.25, tip=.89+.22*Math.sin(i+grain*7);
+    const leaf = foliage(i%2 ? "#70903f" : "#4e783a");
+    quad(leaf,[p(u,.39),p(u+.25,.46),p(u+.25,tip),p(u,1)],undefined,[.56,.76,1.06,1.24]);
+    quad(leaf,[p(u,1),p(u+.25,tip),p(u+.25,.91,-.36),p(u,.93,-.34)],undefined,1.18);
+    const end=p(u+.09,.26,.04);
+    quad("#6c3858",[p(u,.62,.04),p(u+.17,.58,.04),end,end]);
+  }
+}
+
+function hillsideHome({ quad, box }, x, y, z, grain) {
+  const h = 1.36 + grain*.98;
+  box(theban.lime,[x,y+h/2-.63,z],[2.42,h+1.26,1.86]);
+  const a = [x-1.36,y+h,z+1.05], b = [x+1.36,y+h,z+1.05], top=[x,y+h+.56,z+1.05];
+  quad(theban.lime,[a,b,top,top],undefined,.78);
+  for (const end of [a,b]) {
+    const back = p=>[p[0],p[1],p[2]-2.11];
+    quad(theban.roof,[end,top,back(top),back(end)]);
+    const u = x + .44*(end[0]-x);
+    box("#543743",[u,y+h-.61,z+.94],[.43,.66,.07]);
+    box(theban.clay,[u,y+h-.24,z+1.03],[.64,.093,.31]);
+  }
+}
+
 function roadside({ quad, rock }, [x, y, z], r, dry) {
   if (r < 0.2) {
     const size = 0.14 + r * 1.32;
@@ -287,6 +335,7 @@ function survey() {
     }
   }
   for (const { from, to, kind, points, sign, link } of corridors()) {
+    const startLand = landscape(from), endLand = landscape(to);
     const mask = new Map();
     const road = { key: from + "/" + to, start: district(from), finish: district(to),
       points: sign > 0 ? points : [...points].reverse() };
@@ -325,7 +374,9 @@ function survey() {
       const [x, y, z] = points[i];
       if (last && i + 1 < points.length && Math.hypot(x - last[0], z - last[2]) < 1.28) continue;
       last = points[i];
-      const region = district((i * 2 < points.length) === (sign > 0) ? from : to);
+      const first = (i * 2 < points.length) === (sign > 0);
+      const region = district(first ? from : to);
+      const form = first ? startLand : endLand;
       const u = Math.round(x / step), v = Math.round(z / step);
       for (let a = u - reach; a <= u + reach; a++) {
         const d = (a * step - x) ** 2;
@@ -334,11 +385,12 @@ function survey() {
           const k = key(a, b);
           const cell = fields.get(k);
           const limit = y + Math.max(0, dist - 26) * 0.032;
-          if (!cell) fields.set(k, { dist, region, y, limit });
+          if (!cell) fields.set(k, { dist, region, y, limit, form });
           else {
             if (dist < cell.dist) {
               cell.dist = dist;
               cell.region = region;
+              cell.form = form;
               cell.y = y;
             }
             cell.limit = Math.min(cell.limit, limit);
@@ -452,7 +504,16 @@ export function countryside(joins, origin, seed, approaches = []) {
       const blend = smoothStep((d - 6.5) / 18);
       const hill = noise(roll, u / 11, v / 11);
       const grain = roll(a, b);
-      const land = Math.min(cell.limit, y + blend * (3.4 + 6.8 * hill * hill + .72 * noise(roll, u / 6, v / 6))) - .42;
+      let rise = blend * (3.4 + 6.8 * hill * hill + .72 * noise(roll, u / 6, v / 6));
+      if (cell.form && cell.form !== "wild") {
+        const high = cell.form === "ridge", cultivated = cell.form === "fields";
+        const fold = .5 + .5 * Math.cos((u + v*.56)/4.7 + 3.1*hill);
+        const crest = smoothStep((d-4.7)/(high ? 11 : 15));
+        const slope = crest * ((high ? 5.6 : 2.8) + (high ? 6.4 : 2.1)*fold + 4*hill);
+        const ledge = Math.floor(slope) + smoothStep((slope%1-.42)*3.3);
+        rise = high ? slope + crest*grain*1.61 : mix(slope,ledge,cultivated ? .88 : .54);
+      }
+      const land = Math.min(cell.limit, y + rise) - .42;
       const shore = inlet(a * step, b * step);
       const shelf = mix(-1.14, .46, smoothStep((shore - .59) / .46));
       const h = mix(Math.min(land, shelf), land, smoothStep((shore - 1) / .42));
@@ -460,6 +521,14 @@ export function countryside(joins, origin, seed, approaches = []) {
       const [dark, light, far] = colors[region];
       cell.color = dark.map((n, i) =>
         mix(mix(n, light[i], hill * 0.63 + grain * 0.37), far[i], blend));
+      if (cell.form === "fields") {
+        const tint = Math.floor((u+v*.24)/7.5)%2 ? [.93,.69,.26] : [.46,.63,.28];
+        cell.color = cell.color.map((n,i)=>mix(n,tint[i],.63*(1-blend)));
+      }
+      if (cell.form === "ridge") {
+        const exposure = smoothStep((rise-.66)/3);
+        cell.color = cell.color.map((n,i)=>mix(n,[.51,.47,.55][i],exposure*.76));
+      }
       cell.tone = 0.83 + 0.16 * grain + 0.11 * hill;
       if (shore < 1.18) {
         const sand = [.78, .64, .42], beach = smoothStep((1.18 - shore) / .25);
@@ -471,6 +540,12 @@ export function countryside(joins, origin, seed, approaches = []) {
     }
     for (const [k, cell] of fields) {
       const { u, v, a, b, region, sand } = cell;
+      if (sand && cell.wet && cell.form === "coast" && cell.dist>63 && roll(a,b+21)>.968 && !reserved(u-3,u+4,-1,5,v-3,v+3)) {
+        kit.phase?.(cell.phase);
+        const height=1.41+2.69*roll(b,a);
+        kit.rock("#536a80",[u,-.19,v],[4.22,height*1.82,3.16],undefined,1,a);
+        kit.rock("#6c858d",[u+1.74,-.14,v],[2.93,height,2.24],undefined,1,b);
+      }
       if (sand || !atlas.fields.has(k + 1) || !atlas.fields.has(k - 65536) || !atlas.fields.has(k - 65535)) continue;
       const h = cell.point[1], d = Math.sqrt(cell.dist), grain = roll(a,b);
       const hasCypress = region === "greek" && d > 4.4 && d < 15 && roll(a + 52, b) > 0.91 &&
@@ -478,7 +553,15 @@ export function countryside(joins, origin, seed, approaches = []) {
       if (hasCypress) cell.tone *= 0.64;
       if (!fields.has(k + 1) || !fields.has(k - 65536) || !fields.has(k - 65535)) continue;
       kit.phase?.(cell.phase);
-      if (hasCypress) {
+      if (cell.form === "fields" && d > 5.7 && d < 18 && !hasCypress &&
+          !reserved(u-2,u+3,h-1,h+4,v-2,v+2)) {
+        const east = fields.get(k+1).point[1];
+        if (b%3 && Math.abs(east-h)<1.18) vineyard(kit,u,h,v,east,grain);
+        else if (!(a%2)) olive(kit,u,h,v,.94+grain*.34,grain);
+      } else if (cell.form==="town" && d>7 && d<19 && grain>.68 && !hasCypress &&
+          !reserved(u-2,u+2,h-2,h+4,v-2,v+2)) {
+        hillsideHome(kit,u,h,v,grain);
+      } else if (hasCypress) {
         cypress(kit, u, h, v, 4.1 + 2.1 * grain);
         if (grain > 0.32) {
           const east = fields.get(k + 1).point[1], north = fields.get(k - 65536).point[1];
@@ -506,8 +589,9 @@ export function countryside(joins, origin, seed, approaches = []) {
         const uv = corners.map(c => [.7 * Math.sin(c.a * step / 10), c.b * step / 16]);
         kit.quad(crossingWater, water, uv);
       }
-      const grassy = corners.every(c => (c.region === "greek" || c.region === "garden") && !c.sand);
-      kit.quad(grassy ? meadow : "#ffffff", corners.map(c => c.point), grassy ? fieldUV : undefined, corners.map(c => c.tone),
+      const cliff = p.form==="ridge" && Math.max(...corners.map(c=>c.point[1])) - Math.min(...corners.map(c=>c.point[1])) > 1.45;
+      const grassy = !cliff && corners.every(c => (c.region === "greek" || c.region === "garden") && !c.sand);
+      kit.quad(grassy ? meadow : cliff ? { ...theban.crag, color: "#ffffff" } : "#ffffff", corners.map(c => c.point), grassy ? fieldUV : undefined, corners.map(c => c.tone),
         undefined, corners.map(c => c.color));
     }
     kit.phase?.(0);
