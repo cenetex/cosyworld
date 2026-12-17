@@ -5,7 +5,7 @@ function railwayClearance(x, z) {
   return smoothStep(Math.max(-8.25 - x, x + 2.35, -19.75 - z, z + 3) / 3.4);
 }
 
-export function pondBasin(seed, campus = false) {
+export function pondBasin(seed, campus = false, berth = false) {
   const layer = samples(seed, "reflected-shore");
   const bends = layer("bends"),
     crags = layer("crags");
@@ -27,13 +27,14 @@ export function pondBasin(seed, campus = false) {
         Math.min(height, 0.25) +
         Math.max(0, height - 0.25) * railwayClearance(x, z)
       );
+      if (berth && x > 4) return shore - (shore + 0.32) * smoothStep((x - 4) / 4);
       return campus ? shore - (shore + 0.32) * smoothStep((-5.5 - x) / 6.5) : shore;
     },
   );
-  return { field, layer };
+  return { field, layer, berth };
 }
 
-export function woodland(kit, { field, layer }, pine, reeds) {
+export function woodland(kit, { field, layer, berth }, pine, reeds) {
   field.draw(kit, {
     material: "pond",
     uv: [0.207, 0.756, 0.299, 0.845],
@@ -95,7 +96,7 @@ export function woodland(kit, { field, layer }, pine, reeds) {
     layer("littoral"),
     { left: -22, right: 31, back: -30, front: 3, spacing: 0.84 },
     ({ x, y, z, slope }, r) => {
-      if (y > 0.31 || x < -2.4 || slope > 0.58) return;
+      if ((berth && x > 8) || y > 0.31 || x < -2.4 || slope > 0.58) return;
       if (r < 0.52) {
         const w = 0.24 + 1.32 * r;
         kit.rock(

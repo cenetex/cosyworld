@@ -1,5 +1,6 @@
 import { theban as m } from "./shore-materials.mjs";
 import { sites, paths, roadHeight, roadDepth } from "./shore-escort.mjs";
+import { smoothStep } from "./landscape/surfaces.mjs";
 import { cypress } from "./landscape/coast.mjs";
 import { marketAwning } from "./landscape/street-sets.mjs";
 
@@ -17,23 +18,61 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     const cross = (near, far, mat, light = 1) =>
       quad(mat, [[x,y,z+far],[X,Y,Z+far],[X,Y,Z+near],[x,y,z+near]], undefined, light);
     const scar = x >= 5 && x < 16;
-    const mountain = x >= 16 && x < 39;
-    const path = scar ? { ...m.trail, color: "#a57050" } : mountain ? { ...m.trail, color: "#ccab88" } : m.trail;
-    cross(2.22, -2.18, rural ? path : m.paving);
-    quad(rural ? m.crag : m.masonry, [[x,y,z+6.6],[X,Y,Z+6.6],[X,-.2,Z+6.6],[x,-.2,z+6.6]], undefined, .72);
-    for (const [lo, hi] of [[-10,-2.18],[2.22,6.6]])
-      cross(hi, lo, rural ? m.meadow : m.paving, .8);
+
+    if (rural) {
+      const clay = u => {
+        const t = smoothStep((u-12)/8);
+        return [(165+46*t)/255, (112+43*t)/255, (80+18*t)/255];
+      };
+      quad({ ...m.trail, color: "#ffffff" }, [[x,y,z-2.18],[X,Y,Z-2.18],[X,Y,Z+2.22],[x,y,z+2.22]],
+        undefined, 1, undefined, [clay(x),clay(X),clay(X),clay(x)]);
+      function bank([u,h,w], side) {
+        const shore = smoothStep((u-4)/4)*smoothStep((17-u)/5);
+        const swell = Math.sin(1.47*u)+.58*Math.cos(2.86*u);
+        const edge = side < 0 ? -2.18 : 2.22;
+        const length = side < 0 ? 10+shore*(6+1.3*swell) : 6.6;
+        const rows = side < 0 ? 8 : 4;
+        const drop = side > 0 ? smoothStep((u-12)/1.5)*smoothStep((16-u)/2.2) : 0;
+        const points = [[u,h,w+edge]];
+        if (side > 0) points.push([u,h-.26*drop,w+2.5]);
+        const cut = side < 0 ? shore : smoothStep((u-5)/2)*smoothStep((16-u)/3);
+        for (let j=0; j<=rows; j++) {
+          const t = j/rows;
+          const slope = h-.02-.16*t*t;
+          const beach = .47-.5*t+.062*swell*t;
+          const depth = 3.4+(length-3.4)*t;
+          const y = slope+(beach-slope)*cut;
+          points.push([u,y,w+side*depth]);
+        }
+        points.push([u,-.3,w+side*(length+.9+.2*swell)]);
+        return points;
+      }
+      for (const side of [-1,1]) {
+        const left = bank(a,side), right = bank(b,side);
+        for (let j=1; j<left.length; j++) {
+          const rim = j === left.length-1;
+          quad(rim ? m.crag : m.meadow,[left[j-1], right[j-1], right[j], left[j]],
+            undefined, rim ? .72 : 1);
+        }
+      }
+    } else {
+      cross(-2.18,-10,m.paving);
+      cross(2.22,-2.18,m.paving);
+      cross(6.6,2.22,m.paving);
+      quad(m.masonry, [[x,y,z+6.6],[X,Y,Z+6.6],[X,-.2,Z+6.6],[x,-.2,z+6.6]], undefined, .72);
+    }
     if (!rural && (x < 39 || x >= 46)) for (const dz of [-2.12,2.18]) {
       beam(m.marble, [x,y,z+dz], [X,Y,Z+dz], .096);
       beam(iron, [x,y,z+dz-.08], [X,Y,Z+dz-.08], .036);
     }
-    if (!rural || scar) return;
-    const count = Math.ceil(13 * (X - x));
+    if (!rural) return;
+    const count = Math.ceil((scar ? 6 : 16) * (X - x));
     for (let i = 0; i < count; i++) {
       const t = (i + .5) / count;
       const u = x + t * (X - x), v = y + t * (Y - y);
       const seed = Math.sin(u * 373);
       const side = i % 3 ? -1 : 1;
+      if (scar && u > 7.5 && u < 13.5) continue;
       const patch = Math.sin(3.6 * u + side) + .48 * Math.cos(7.8 * u);
       if (patch + seed < -.78) continue;
       const w = z + t * (Z - z) + side * (1.38 + seed * seed * (side > 0 ? .95 : 1.79));
@@ -51,14 +90,14 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
         ];
         quad(m.reed, [base, bend(1), tip, bend(-1)], [[0,1],[0,.59],[1,0],[1,.59]], .83 + .16 * dx);
       }
-      if (seed > (mountain ? .91 : .68) && patch > .15) {
+      if (seed > .63 && patch > -.12) {
         const top = v + h * 1.28, head = u + lean * h;
         quad("#68813d", [[u-.009,v-.02,w],[u+.009,v-.02,w],[head+.009,top,w],[head-.009,top,w]]);
-        const petals = i % 3 ? "#d84b24" : "#fff1bc";
+        const petals = Math.sin(u*21) > 0 ? "#ef4921" : "#fff1bc";
         for (let k = 0; k < 5; k++) {
           const petal = (a, r) => [head + r * Math.sin(a), top + r * Math.cos(a), w + .48 * r];
           const a = k * 1.257 + seed;
-          quad(petals, [[head,top,w], petal(a-.64,.04), petal(a,.057), petal(a+.64,.04)]);
+          quad(petals, [[head,top,w], petal(a-.64,.041), petal(a,.065), petal(a+.64,.041)]);
         }
       }
     }
@@ -67,7 +106,11 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     for (let i=1; i<points.length; i++) {
       const x = points[i-1][0];
       if (x >= -14 && x < -2) continue; // the original courtyard floor
-      pave(points[i-1], points[i], x >= 4 && x < 39);
+      if (x < 13 && points[i][0] > 13) {
+        const lip = [13,roadHeight(13)-.003,roadDepth(13)];
+        pave(points[i-1], lip, true);
+        pave(lip, points[i], true);
+      } else pave(points[i-1], points[i], x >= 4 && x < 39);
     }
   }
   pave([-53,sites[0].y,sites[0].z], paths[0].points[0], false);
@@ -261,28 +304,27 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
         [1.34,.49+.59*Math.cos(j*.82)**2,1.19],undefined,1,j);
     }
   }
-  const stone = { ...m.crag, color: "#978b8c" };
-  grid(stone, 60, 10, (u,v) => {
-    const x = 12+22*u, z = -42+17*v;
-    const peak = (a,w,h) => h*Math.max(0,1-Math.abs(x-a)/w);
-    const ridge = Math.max(peak(16,4,5.3),peak(22,5,5.4),peak(26.6,8,7.8),peak(29,5,6.9));
-    const fold = .48*Math.cos(x*2.34+z*.27)+.24*Math.sin(x*5+z);
-    return [x, 1+(ridge+fold)*Math.sin(Math.PI*v), z];
-  });
-  grid({ ...m.meadow, color: "#697b48" }, 56, 8, (u,v) => {
-    const x = 13+20*u, z = -32+v*(roadDepth(x)+29);
-    const ridge = 1.56+.48*Math.cos(.68*x)+.24*Math.sin(1.34*x+.58*z);
-    const taper = Math.max(0, Math.min(1, (x-13)*.36, (31-x)*.4));
-    return [x, roadHeight(x)-.48+ridge*Math.sin(Math.PI*v)*taper, z];
+  const hill = (x, v) => {
+    const z = -32 + v * (roadDepth(x) + 29);
+    const roll = 1.52 + .43 * Math.cos(.64 * x - .9 * v) + .16 * Math.sin(1.34 * x + .32 * z);
+    const taper = Math.min(1, (x - 13) * .36, (33 - x) * .35);
+    return [x, roadHeight(x) - .46 + roll * Math.sin(Math.PI * v) * taper, z];
+  };
+  grid({ ...m.meadow, color: "#8196a1" }, 40, 6, (u, v) => {
+    const x = 13 + 19 * u;
+    const rise = 4.48 + 1.16 * Math.cos(x * .45) + .32 * Math.sin(x * .96 + v);
+    return [x, -.4 + rise * Math.sin(Math.PI * v) * Math.sin(Math.PI * u), -42 + 16 * v];
   }, [-2,0,-1,1]);
+  grid(m.meadow, 50, 16, (u, v) => hill(13 + 20 * u, v));
+  for (const [x, v, h] of [
+    [15.4,.48,1.6], [17.4,.44,2.3], [19.45,.49,1.56], [20.45,.41,2.12],
+    [22.15,.49,1.51], [24.6,.49,2.06], [26.8,.43,1.98],
+    [28.8,.51,1.65], [30,.42,2.2],
+  ]) cypress({ quad, cylinder }, ...hill(x, v), h);
   for (const [x,d,h] of [
-    [16,4.8,2.3], [17.8,4.2,3.7], [18.6,5.2,2.1],
-    [22.7,4.2,2.8], [25.8,4.4,3.7], [26.6,4.8,2.6], [28.4,5.1,3.3],
+    [16,4.8,2.3], [17.8,4.2,4.7], [18.6,5.2,3.2],
+    [22.7,4.2,3.96], [23.7,4.7,2.43], [25.8,4.4,4.7], [28.4,5.1,3.3],
   ]) tree(x,roadDepth(x)-d,h);
-  grid({ ...m.meadow, color: "#737849" }, 12, 14, (u,v) => {
-    const x = 6+8*u;
-    return [x, .04+.45*v, -25+13*v];
-  }, [-2,0,-1,1]);
   for (const i of [0,1,5,6]) {
     const x=4.96+i*1.63, height=4.9-.37*i;
     const z=-16.36-.49*i;
@@ -295,7 +337,7 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
   }
   for (const x of [6.1,7.18,12.8,14.3]) {
     const y=roadHeight(x), z=roadDepth(x)-3.6+Math.cos(x*4)*.46;
-    box(m.masonry,[x,y+.1,z],[.91,.42,.89],undefined,.79,x);
+    box(m.masonry,[x,y-.47,z],[.91,1.56,.89],undefined,.79,x);
     cylinder(m.pillar,[x,y+.28,z],.51+1.17*Math.cos(x)**2,.32,.29);
   }
   for (let j=0; j<27; j++) {

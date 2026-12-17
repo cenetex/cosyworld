@@ -27,6 +27,7 @@ function paintBuffer(stride) {
 
 export function geometry() {
   const faces = paintBuffer(21),
+    trees = [],
     lights = [],
     lines = paintBuffer(11),
     palette = new Map();
@@ -103,10 +104,15 @@ export function geometry() {
     triangle,
     stroke,
     model,
+    plant(x, y, z, r, h) {
+      const vertex = faces.pack().length, stroke = lines.pack().length;
+      return () => trees.push({ x, y, z, r, h, vertex, stroke, vertexEnd: faces.pack().length, strokeEnd: lines.pack().length });
+    },
     light(x, y, z, power) {
       lights.push(x, y, z, power);
     },
     pack: () => ({
+      ...(trees.length ? { trees } : {}),
       lights: new Float32Array(lights),
       vertices: faces.pack(),
       strokes: lines.pack(),
