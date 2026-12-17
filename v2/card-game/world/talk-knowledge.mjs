@@ -9,7 +9,7 @@ import { copyQuote, quotedPayment, willingToGive } from "./social.mjs";
 import { hostile } from "./factions.mjs";
 import { resentment } from "../motives.mjs";
 import { keepReason } from "../life.mjs";
-import { awayAvatar, controlledByHuman, humanPresent } from "../human-cast.mjs";
+import { awayAvatar, controlledByHuman, humanAvatar, humanPresent } from "../human-cast.mjs";
 import { witnessedQuestIdeas } from "../quest-ideas.mjs";
 import {
   commitDisclosure,
@@ -32,9 +32,41 @@ import {
 } from "../pack-registry.mjs";
 import { learnLane } from "../pack-transport.mjs";
 import { layItemCopies } from "../want.mjs";
-import { nameOf, people } from "./catalog.mjs";
+import { nameOf, people, places, things } from "./catalog.mjs";
 import { unbelieved, voiced } from "./forms.mjs";
+import { OFFICES } from "./office-authority.mjs";
+import { itemPlace } from "./items.mjs";
 import { atPort, laneToTell, scyllaDirections, scyllaGuide } from "./lanes.mjs";
+
+function sighting(s, actor, subject) {
+  const person = s.actors[subject];
+  for (let i = s.log.length - 1; i >= 0; i--) {
+    const e = s.log[i];
+    if (e.generated || !e.witnesses?.includes(actor) || !places[e.locationId]) continue;
+    const heard = e.exchanged?.find(x => x.to === actor)?.cards.find(c => c.kind === "rumour" && c.id === subject);
+    if (heard && places[heard.at]) return heard;
+    if (person && e.witnesses.includes(subject)) return { at: e.locationId };
+    const item = !person && e.items?.find(x => x.id === subject);
+    if (item) return { at: e.locationId, holder: item.holder };
+  }
+  return s.actors[actor].rumours?.find(r => r.subject === subject && r.kind !== "gone" && r.hops <= 1 && places[r.at]);
+}
+
+export function wantedPlace(s, actor, want, subject = want.target) {
+  const here = s.actors[actor].place;
+  const person = s.actors[subject];
+  const actual = person ? person.place : itemPlace(s, subject);
+  if (here === actual || humanAvatar(actor) || want.step?.verb === "bring" && person ||
+      want.step?.verb === "attack" || OFFICES().includes(want.target) || packPeople[actor]?.watchItem) return actual;
+  const lead = sighting(s, actor, subject);
+  const home = people[subject]?.home ?? things[subject]?.home ?? things[subject]?.holder;
+  const holder = lead?.holder ?? home;
+  if (!person && s.actors[holder] && holder !== actor) {
+    const seen = sighting(s, actor, holder);
+    return seen?.at ?? lead?.at ?? people[holder]?.home ?? null;
+  }
+  return lead?.at ?? (places[home] ? home : null);
+}
 
 export const authoredKnowledgeTopics = () =>
   packDefinitions.flatMap((pack) =>
@@ -199,6 +231,12 @@ export function talkKnowledge(world, action, event, choice) {
     const replies = world.actors[target].rumours;
     shareRumours(world, event, actor, target, world.actors[actor].rumours);
     shareRumours(world, event, target, actor, replies);
+  } else if (!controlledByHuman(world, target)) {
+    for (const [from, to] of [[actor, target], [target, actor]]) {
+      const goal = world.actors[to].want?.target;
+      const news = world.actors[from].rumours?.filter(r => r.subject === goal);
+      if (news?.length && canSpeak(world, from)) shareRumours(world, event, from, to, news);
+    }
   }
 }
 

@@ -1,3 +1,4 @@
+import { wantedPlace } from "./talk-knowledge.mjs";
 import forest from "../forest.json" with { type: "json" };
 import {
   carriesCurse,
@@ -232,12 +233,12 @@ export function wantPlace(s, id) {
   if (want.walk !== undefined) return nextStop(id, want) ?? want.step.at;
   if (want.kind === "place") return want.target;
   if (!entityActive(s, want.target)) return null;
-  if (want.kind === "person") return s.actors[want.target]?.place ?? null;
+  if (want.kind === "person") return wantedPlace(s, id, want);
   if (want.kind === "item") {
     if (rootHolder(s, want.target) === id)
-      return want.step?.verb === "give" ? (s.actors[want.step.to]?.place ?? null) : null;
+      return want.step?.verb === "give" ? wantedPlace(s, id, want, want.step.to) : want.step?.at ?? null;
     const holder = rootHolder(s, want.target);
-    return keptByOffice(s, holder, want.target) || heldCrown(s, holder, want.target) ? null : itemPlace(s, want.target);
+    return keptByOffice(s, holder, want.target) || heldCrown(s, holder, want.target) ? null : wantedPlace(s, id, want);
   }
   return null;
 }

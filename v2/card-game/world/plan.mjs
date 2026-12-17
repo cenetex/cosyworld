@@ -11,7 +11,7 @@ import {
 } from "../human-cast.mjs";
 import { resentment, valueOf } from "../motives.mjs";
 import { questFactId } from "../knowledge.mjs";
-import { heardDelivery } from "./talk-knowledge.mjs";
+import { heardDelivery, wantedPlace } from "./talk-knowledge.mjs";
 import { toldWant } from "../talk-quest.mjs";
 import { hostile } from "./factions.mjs";
 import { firstLoafIntent } from "./first-loaf.mjs";
@@ -142,7 +142,7 @@ export function prepareResidentLamp(s, actor, target = null) {
   if (controlledByHuman(s, actor) || s.items.lamp.holder !== actor) return;
   const want = wantOf(s, actor), here = s.actors[actor].place;
   const destination = target || (s.actors[actor].homeward ? homeOf(actor, s) : null) || levelReturnHome(s, actor) || (want?.kind === "place" ? want.target :
-    want?.kind === "person" ? s.actors[want.target]?.place : null);
+    want?.kind === "person" ? wantedPlace(s, actor, want) : null);
   let choice;
   if (destination && destination !== here && !routeBetween(s, here, destination, actor)) {
     // Gate.light describes the resource, not the required on/off state.
@@ -738,9 +738,15 @@ function wantPlan(s, actor, acts = plannedActions(s, actor), want = wantOf(s, ac
     const away = humans.find((id) => s.actors[id].place !== here);
     return away ? go(s.actors[away].place) : idle();
   }
+  const investigate = subject => {
+    const place = wantedPlace(s, actor, want, subject);
+    if (place && place !== here) return go(place);
+    const ask = find("talk", a => !a.phase && s.actors[a.target].rumours?.some(r =>
+      r.subject === subject && r.hops === 0 && r.at !== here));
+    return ask ? { action: ask } : idle();
+  };
   if (want.kind === "person") {
-    const there = s.actors[want.target]?.place;
-    if (there !== here) return go(there);
+    if (s.actors[want.target]?.place !== here) return investigate(want.target);
     const verb = want.step?.verb === "attack" ? "threaten" : "talk";
     if (verb === "talk" && s.actors[want.target]?.sleeping) return idle();
     const talk = find(verb, (a) => a.target === want.target);
@@ -751,7 +757,7 @@ function wantPlan(s, actor, acts = plannedActions(s, actor), want = wantOf(s, ac
   const item = nearbyWantedItem(s, actor, want),
     owner = rootHolder(s, item);
   if (owner === actor) {
-    if (want.step?.verb === "give") { const to = s.actors[want.step.to]?.place; return to && to !== here && toward(s, actor, to, planningReadsFor(s)) ? go(to) : idle(); }
+    if (want.step?.verb === "give") return s.actors[want.step.to]?.place === here ? idle() : investigate(want.step.to);
     if (["eat", "bring"].includes(want.step?.verb) && want.step.at && want.step.at !== here) return go(want.step.at);
     if (want.lit === undefined) return idle();
     const cover = ids.find((id) => s.items[id].holder === item);
@@ -763,7 +769,7 @@ function wantPlan(s, actor, acts = plannedActions(s, actor), want = wantOf(s, ac
     }
     return idle();
   }
-  if (itemPlace(s, item) !== here) return go(itemPlace(s, item));
+  if (itemPlace(s, item) !== here) return investigate(item);
   let top = item;
   while (s.items[s.items[top].holder]) top = s.items[top].holder;
   const spares = (kind) =>
