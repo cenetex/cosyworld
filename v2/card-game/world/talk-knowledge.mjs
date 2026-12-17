@@ -1,3 +1,4 @@
+import forest from "../forest.json" with { type: "json" };
 import { talkedDirectly } from "../conversation.mjs";
 import { expressionOf } from "../expression.mjs";
 import { trustCardBudget, hasRumour, shareWant, shareRumours, slots, recordRequest, recordReport } from "./card-exchange.mjs";
@@ -67,7 +68,8 @@ export function wantedPlace(s, actor, want, subject = want.target) {
   if (here === actual || humanAvatar(actor) || (want.step?.verb === "bring" && person) ||
       want.step?.verb === "attack" || OFFICES().includes(want.target) || people[actor]?.watchItem) return actual;
   const lead = sighting(s, actor, subject);
-  const home = people[subject]?.home ?? things[subject]?.home ?? things[subject]?.holder;
+  const home = people[subject]?.home ?? things[subject]?.home ?? things[subject]?.holder ??
+    forest.initialState.items[subject]?.holder;
   const holder = lead?.holder ?? home;
   const follow = !person && s.actors[holder] && holder !== actor;
   const seen = follow && (!lead || lead.seq) && sighting(s, actor, holder, lead?.seq);
