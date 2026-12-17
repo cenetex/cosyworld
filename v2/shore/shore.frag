@@ -10,7 +10,7 @@ vec3 sky(vec3 rd){
   vec3 c=mix(air.rgb,high,smoothstep(0.,.4,rise));
   float horizon=1.-smoothstep(.0,.34,rise);
   c=mix(c,vec3(1.,.65,.37),goldenHour()*horizon);
-  return skyWeather(c,rd);
+  return nightSky(skyWeather(c,rd),rd);
 }
 float motes(vec2 uv){
   vec2 q=uv*vec2(params.x/params.y,1.)*6.;

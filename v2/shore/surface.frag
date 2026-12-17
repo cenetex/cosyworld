@@ -276,5 +276,6 @@ void main(){
     c=mix(c,sunMist,low*density*.33);
   }
   // Mark the procedural landscape separately from paintings and the cast.
+  if(mat==5 && night>.37)c=nightSky(c,normalize(p-camera.xyz*vec3(1.,lens.w,1.)));
   frag=vec4(c,mat>=8?.45:.25);
 }

@@ -551,6 +551,7 @@ export function sharedRooms(gl) {
         h,
         {
           palette: stagePalette(stage),
+          astro: data.subarray(140,148),
           origin: data.subarray(136, 139),
           realm: Math.max(0, skyTo), skyFrom, skyTo, skyMix,
           scenery: !!parts.length,
