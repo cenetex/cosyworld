@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium, webkit } from "playwright";
+import { webkit } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import {
   clearSelection,
@@ -19,7 +20,7 @@ const wake = async (page) => {
 };
 
 const type = process.env.CARD_BROWSER || "chromium";
-const browser = await { chromium, webkit }[type].launch({ headless: true });
+const browser = type === "webkit" ? await webkit.launch({ headless: true }) : await launchCardBrowser();
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const output = new URL(`../../output/card-voice-${type}/`, import.meta.url);
