@@ -1,5 +1,4 @@
-import { bearers, houseOf, starReading } from "./world/astrology.mjs";
-import { spiritOfferingCount } from "./world/spirit-offerings.mjs";
+import { bearers, houseOf, spiritOfferingCount, starReading } from "./rules.mjs";
 
 const phase = { living: 0, doomed: 1, shade: 2, grave: 3 };
 const light = (s, id) => Number(s.actors[id].fate?.state === "grave") + spiritOfferingCount(s, id);

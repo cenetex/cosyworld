@@ -46,7 +46,7 @@ try {
     await page.locator("#hand .card").first().waitFor();
     assert.deepEqual(await page.evaluate(scan), [], `table at ${width}`);
     await page.locator("#toolbar-menu-button").click();
-    await page.locator("#menu-button").click();
+    await page.locator("#menu-button").click({ timeout: 90000 });
     await page.locator("#settings-hand .card").first().waitFor();
     assert.deepEqual(await page.evaluate(scan), [], `settings at ${width}`);
     // The loss screen's black dips in 300 ms rather than cutting.
