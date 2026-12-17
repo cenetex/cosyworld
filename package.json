@@ -1,6 +1,6 @@
 {
   "name": "cosyworld",
-  "version": "1.2.237",
+  "version": "1.2.238",
   "description": "A persistent card world with local and shared play",
   "type": "module",
   "private": true,
