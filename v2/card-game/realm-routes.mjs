@@ -299,9 +299,9 @@ export function joinSites(a, b, wheeled = false) {
       point.z += side * (bow + (door || ladder ? 0 : stride * blend)) * (1 - depth);
       return point;
     },
-    camera({ u }, w, h, floor) {
-      const left = a.region.camera(a, w, h, floor).map((v, i) => v + (shift[i] ?? 0));
-      const right = b.region.camera(b, w, h, floor);
+    camera({ u, departureSlot, lastSlot }, w, h, floor) {
+      const left = a.region.camera({...a, lastSlot: departureSlot}, w, h, floor).map((v, i) => v + (shift[i] ?? 0));
+      const right = b.region.camera({...b, lastSlot}, w, h, floor);
       const point = route.mark("vale", 0, u);
       const blend = smoothStep(u);
       const arc = Math.sin(Math.PI * u);

@@ -391,7 +391,10 @@ export function createShoreView({
         const seated = frame.kind === "face" && state.site.id === "greek-harbor" && actor.rest === "Sleep";
         return { ...p, y: p.y + pose.metres * (seated ? .48 : 1) };
       };
-      const a = head(frame.subject), b = head(frame.partner);
+      const listener = frame.kind === "reaction" && !frame.partner
+        ? state.actors.find(actor => !actor.leaving && actor.id !== frame.subject &&
+          actor.slot === (frame.subject === state.traveler ? 1 : 0)) : null;
+      const a = head(frame.subject), b = head(frame.partner ?? listener?.id);
       const pending = (frame.subject && !a) || (frame.partner && !b);
       if (pending && state.retryFrame !== frame) {
         state.retryFrame = frame;
@@ -503,6 +506,8 @@ export function createShoreView({
     const level = raised;
     const path = walk?.route ?? region;
     const shot = { leg: view.leg, u: path.streamed || path.paths[view.leg].follow ? view.u : cameraBeat(view.leg, view.u) };
+    shot.lastSlot = state.actors.reduce((last, actor) => actor.leaving ? last : Math.max(last, actor.slot ?? 0), 0);
+    shot.departureSlot = walk?.departureSlot;
     const base = path.camera(shot, width, height, level);
     if (!walk && framing?.subject && (framing.w !== width || framing.h !== height)) {
       if (state.company) advanceCompany(state, null, base, level, t, rect, cast, now);

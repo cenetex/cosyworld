@@ -89,6 +89,13 @@ export function cardCamera(base, shot, a, b, w, h, floor) {
   }
   if (shot.kind === "pair")
     return b ? twoShot(base, a, b, w, h, floor, shot.bias ?? 0, Boolean(shot.tight)) : base;
+  if (shot.kind === "reaction" && b) {
+    const frame = twoShot(base, a, b, w, h, floor, .14, true);
+    const listener = projectFoot(b, frame, w, h, floor);
+    if (listener.left < .17 * w || listener.left > .83 * w)
+      return twoShot(base, a, b, w, h, floor, .06, true);
+    return frame;
+  }
   const hands = shot.kind === "hands";
   const pip = shot.subject === "moth";
   const side = shot.side ?? (shot.left ? -1 : 1);
