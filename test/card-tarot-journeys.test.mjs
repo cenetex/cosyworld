@@ -1,0 +1,142 @@
+import { expect, it } from "vitest";
+import { createWorld, holdChoice, legalActions } from "../v2/card-game/world.mjs";
+import { packDefinition, packIdOf } from "../v2/card-game/pack-registry.mjs";
+import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
+import { rankOf } from "../v2/card-game/level-tiers.mjs";
+import { levelOf, levelHome, rankXp } from "../v2/card-game/want.mjs";
+import { tarotStories } from "../v2/card-game/world/tarot-stories.mjs";
+import { act, lifeFor, reload } from "./helpers/play.mjs";
+
+const land = owner => createLandingWorld(packDefinition(packIdOf(owner)), 17);
+const move = (s, target) => act(s, { kind: "move", target, item: null });
+const talk = (s, target) => act(s, { kind: "talk", target });
+const wait = s => act(s, a => a.kind === "wait" && !a.sleep);
+const hold = (s, item) => holdChoice(s, "vale", { item, revision: s.revision });
+
+function help(s, number) {
+  const holder = tarotStories[number].owner;
+  const offered = talk(s, holder);
+  const taken = act(offered, { kind: "accept", holder });
+  expect(taken.actors.vale.arcana.spread).toContainEqual({
+    card: `arcanum-${number}`, face: "up", story: 0,
+  });
+  return reload(taken);
+}
+
+function collect(s, number) {
+  const slot = s.actors.vale.arcana.spread[0];
+  expect(slot).toMatchObject({ card: `arcanum-${number}`, face: "reward", story: 10 });
+  const saved = reload(act(s, { kind: "accept", tarot: 0, label: "Collect" }));
+  expect(saved.actors.vale.arcana.cards[slot.card]).toBe(1);
+  expect(legalActions(saved).some(a => a.key.endsWith(":" + slot.card))).toBe(false);
+}
+
+it("earns the Fool from the opening attic without generated dialogue", () => {
+  let s = createWorld({ opening: true, seed: 17 });
+  hold(s, null);
+  s = help(move(s, "pond"), 0);
+  hold(s, "lamp");
+  s = act(s, { kind: "give", target: "moth", item: "lamp" });
+  expect(s.items.lamp.holder).toBe("moth");
+  collect(move(s, "station"), 0);
+});
+
+it("earns the Magician and takes the Priestess quest in a fresh Ruby High", () => {
+  let s = land("ruby-high-lyra");
+  s = act(s, { kind: "take", item: "ruby-high-library-card" });
+  for (const room of ["cafeteria", "homeroom", "library"]) s = move(s, "ruby-high-" + room);
+  s = act(s, { kind: "take", item: "ruby-high-flashcards" });
+  s = act(s, { kind: "give", item: "ruby-high-flashcards", target: "ruby-high-lyra" });
+  const lyra = help(s, 1);
+  collect(wait(move(wait(lyra), "ruby-high-homeroom")), 1);
+  s = act(s, { kind: "give", item: "ruby-high-library-card", target: "ruby-high-indra" });
+  expect(levelOf(s, "ruby-high-indra")).toBe(2);
+  help(s, 2);
+});
+
+function at(s, place) {
+  const vale = s.actors.vale;
+  vale.place = place;
+  if (!vale.visited.includes(place)) vale.visited.push(place);
+  return s;
+}
+
+function carry(s, item) {
+  s.items[item].holder = "vale";
+  s.usedUp = s.usedUp.filter(id => id !== item);
+  return s;
+}
+
+function threshold(number, owner) {
+  let s = owner === "keeper" ? createWorld({ seed: 17 }) : land(owner);
+  if (number === 5) s.became = { "greek-ismene": owner };
+  if (number === 6) s = talk(s, "greek-shipmaster");
+  if (number === 7) {
+    at(s, "ratiradio-listening-room");
+    for (const item of ["glass", "red-beanie", "raven-figurine"])
+      s.items["ratiradio-" + item].holder = s.actors.vale.place;
+    s = wait(wait(s));
+  }
+  if (number === 10) s.crossings["divine-heights-cloud-landing"].discovered = true;
+  if (number === 17) s.crossings["pond-elysium-void-001"].discovered = true;
+  if (number === 18) s.turn = s.revision = 25;
+  const resident = s.actors[owner];
+  resident.level = rankOf(Math.max(number - 1, levelOf(s, owner)));
+  resident.xp = rankXp(resident.level);
+  resident.place = levelHome(s, owner);
+  resident.trust.vale = 1;
+  at(s, resident.place);
+  carry(s, "greek-bread");
+  expect(legalActions(s).some(a => a.holder === owner)).toBe(false);
+  s = act(s, { kind: "eat", item: "greek-bread", target: owner });
+  expect(levelOf(s, owner)).toBeGreaterThanOrEqual(number);
+  return help(s, number);
+}
+
+const drop = (s, place, item) => act(carry(at(s, place), item), { kind: "drop", item, target: place });
+const visit = (s, id) => talk(at(s, s.actors[id].place), id);
+const night = s => {
+  s.turn = s.revision = 25;
+  return s;
+};
+const lamp = s => {
+  hold(carry(s, "lamp"), "lamp");
+  return s;
+};
+const linen = "greek-shelter-blanket";
+const hollow = "greek-polynices-hollow";
+
+const scenes = {
+  2: s => visit(wait(at(s, "greek-egypt-tomb")), "ruby-high-indra"),
+  3: s => drop(s, "greek-courtyard", "greek-oil-flask"),
+  4: s => wait(act(carry(s, "greek-wine-skin"), { kind: "give", item: "greek-wine-skin", target: "greek-guard" })),
+  5: s => visit(wait(at(s, hollow)), "greek-tiresias"),
+  6: s => wait(drop(s, "greek-ajax-grave", linen)),
+  7: s => wait(at(visit(s, "ratiradio-raven"), "station")),
+  8: s => wait(at(visit(s, "greek-ismene"), hollow)),
+  9: s => move(wait(lamp(night(at(s, "station")))), "pond"),
+  10: s => drop(s, "greek-egypt-tomb", linen),
+  11: s => wait(night(at(visit(visit(s, "rati"), "oak"), "forest-trail"))),
+  12: s => move(move(lamp(at(s, "pond")), "station"), "pond"),
+  13: s => wait(drop(s, "greek-pherae", linen)),
+  14: s => wait(drop(s, "greek-delphi", "greek-figs")),
+  15: s => drop(s, "greek-demos-house", "greek-honey-cake"),
+  16: s => wait(drop(s, "greek-troy", linen)),
+  17: s => move(move(lamp(wait(s)), "station"), "pond"),
+  18: s => wait(drop(s, "willows-bank", "willows-pipe")),
+  19: s => wait(at(visit(s, "whiskerwind"), "forest-cottage")),
+  20: s => wait(at(visit(visit(s, "greek-ismene"), "greek-guard"), "greek-well")),
+  21: s => {
+    night(at(s, "pond"));
+    const listener = legalActions(s).some(a => a.kind === "talk" && a.target === "listener");
+    return visit(listener ? talk(s, "listener") : wait(s), "oak");
+  },
+};
+
+it.each(tarotStories.slice(2).map(({ owner }, index) => [index + 2, owner]))(
+  "threshold fixture %i, %s accepts help, offers a quest and awards the card through legal plays",
+  (number, owner) => {
+    lifeFor(false);
+    collect(scenes[number](threshold(number, owner)), number);
+  },
+);
