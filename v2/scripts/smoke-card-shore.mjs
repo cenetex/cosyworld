@@ -558,9 +558,12 @@ async function escortWalk() {
     await escort.waitForSelector('[data-shore-model="greek-ismene"]');
     await playCards("accompany", maiden, target);
     if (animate) {
-      await escort.waitForSelector('[data-shore-model="greek-ismene"][data-traversing]');
-      assert.equal(await escort.locator('[data-shore-model="vale"][data-traversing]').count(), 1);
-      assert.equal(await escort.locator(".ismene-scene").count(), 0);
+      const during = await escort.waitForFunction(() => {
+        if (!document.querySelector('[data-shore-model="greek-ismene"][data-traversing]')) return false;
+        return [document.querySelectorAll('[data-shore-model="vale"][data-traversing]').length,
+          document.querySelectorAll(".ismene-scene").length];
+      });
+      assert.deepEqual(await during.jsonValue(), [1, 0]);
       await escort.waitForSelector("[data-shore-walking]", {state:"detached"});
     }
     if (target === palace) {

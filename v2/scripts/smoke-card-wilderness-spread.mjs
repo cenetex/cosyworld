@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { availableCards } from "../card-game/cards.mjs";
 import { nameOf, wildernessSpread } from "../card-game/rules.mjs";
 import { createServer } from "../card-game/serve.mjs";
@@ -12,7 +12,7 @@ import { readyActionButton, selectCard } from "./card-browser-helpers.mjs";
 const server = createServer();
 server.listen(0, "127.0.0.1");
 await once(server, "listening");
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+const browser = await launchCardBrowser();
 try {
   for (const [seed, width] of [[4, 1440], [2, 390], [2, 320]]) {
     const world = createWorld({ seed });

@@ -34,6 +34,7 @@ try {
       viewport: { width, height: 844 },
       reducedMotion: reduced ? "reduce" : "no-preference",
     });
+    page.setDefaultTimeout(90000);
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.setDefaultTimeout(illustrated ? 15000 : 30000);
