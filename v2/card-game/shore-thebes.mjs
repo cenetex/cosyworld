@@ -1,5 +1,5 @@
 import { samples } from "./landscape/relief.mjs";
-import { coastline } from "./landscape/coast.mjs";
+import { coastline, cypress } from "./landscape/coast.mjs";
 import { quayHeight as grade } from "./landscape/surfaces.mjs";
 import { theban as m, effects } from "./shore-materials.mjs";
 import { roadHeight } from "./shore-escort.mjs";
@@ -17,7 +17,7 @@ export function buildThebes(kit, state) {
     quad(material, [[left, top, far], [right, top, far], [right, base, near], [left, base, near]]);
   }
   function waterfront() {
-    coastline(kit, state, cypress);
+    coastline(kit, state);
     const top = (x, z) => [x,roadHeight(x),z];
     quad(m.masonry,[top(-2,-9.6),top(-2,-4.86),[-2,-.12,-4.86],[-2,-.12,-9.6]],undefined,.74);
     for(const [a,b] of [[-2,2],[2,6]])
@@ -49,7 +49,7 @@ export function buildThebes(kit, state) {
       quad(night ? "#011a50" : "#1861be", panel(52, 18), undefined,
         flip ? [.56, .5, 1, 1.14] : [.5, .56, 1.14, 1], effects.sky);
     }
-    for (let i = 0; i < 11; i++) {
+    for (let i = 4; i < 11; i++) {
       const x = 8.3 + i * 1.75;
       box(m.masonry, [x, 0.26, -5.74], [1.74, 0.8, 1.45]);
       box(m.marble, [x, 0.71, -5.74], [1.75, 0.12, 1.54]);
@@ -63,7 +63,7 @@ export function buildThebes(kit, state) {
   function upperCity() {
     const x = -3.7, z = -20.7;
     const relief = samples(state.seed, "thebes")("upper city");
-    for (const i of [-3,-2,2,3]) {
+    for (const i of [-3,-2,2]) {
       const px = x + 3.73 * i;
       const h = 4.65 + relief(i) * 1.88;
       const pz = z - 1.24 - relief(i,1);
@@ -192,13 +192,6 @@ export function buildThebes(kit, state) {
         box(m.oak, [x, y, z], [0.85, 0.08, 0.81], undefined, 0.92, angle);
     }
   }
-  function cypress(x, z, h, bottom = grade(z)) {
-    cylinder(m.oak, [x, bottom, z], 0.92, 0.12, 0.08, undefined, 0.73, 6);
-    for (const [y, r, s, light] of [[0, 0.055, 0.094, 0.65], [0.29, 0.095, 0.071, 0.93], [0.56, 0.072, 0.036, 1.11], [0.75, 0.036, 0, 1.2]]) {
-      taper(m.needles, x + 0.096 * y, bottom + 0.51 + h * y, z, h * 0.31, h * r, h * s, light, 7);
-    }
-  }
-
   function line(a, b, sag, width = 0.022) {
     let previous = a;
     for (let i = 1; i <= 6; i++) {
@@ -401,7 +394,7 @@ export function buildThebes(kit, state) {
     [-9.95, 1.21, 5.25], [-10.71, 1.76, 4.02], [-9.39, -3.02, 5.94],
     [-12.98, -18.31, 6.4], [-9.33, -17.86, 4.11], [-5.05, -4.58, 4.44],
     [-4.96, -3.55, 3.82], [-4.41, -17.42, 5.32], [-4.82, -17.63, 4.9],
-  ]) cypress(x, z, h);
+  ]) cypress(kit, x, grade(z), z, h);
   amphora(-9.41, 0.34, -0.92, 0.93);
   amphora(-9.04, 0.34, -1.13, 0.5);
   amphora(-4.97, 0.34, 0.42, 0.64);

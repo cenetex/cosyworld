@@ -6,10 +6,10 @@
   --rain-opacity: 0.24;
 }
 [data-weather="cloud"] {
-  --weather-light: brightness(0.82) saturate(0.75);
+  --weather-light: brightness(0.88) saturate(0.88);
 }
 [data-weather="rain"] {
-  --weather-light: brightness(0.68) saturate(0.65);
+  --weather-light: brightness(0.79) saturate(0.81);
 }
 [data-weather="mist"] {
   --weather-light: brightness(0.86) saturate(0.7);

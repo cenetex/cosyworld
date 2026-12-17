@@ -113,6 +113,8 @@ function trail(kit, road, surface, seed, grade) {
   const { points, start, finish } = road;
   wayside(kit, road);
   const roll = samples(seed, road.key)("stones");
+  const clearOfJunction = ([x,,z]) => Math.hypot(x-points[0][0], z-points[0][2]) > 3.3 &&
+    Math.hypot(x-points.at(-1)[0], z-points.at(-1)[2]) > 3.3;
   const greek = start === "greek" || finish === "greek";
   const stars = start === "stars" || finish === "stars";
   const gravel = road.key === "belfry/clearing" ? { effect: theban.paving.effect, color: "#77948b" } : greek ? theban.paving : stars ? "#9786bb" : theban.trail;
@@ -160,7 +162,7 @@ function trail(kit, road, surface, seed, grade) {
       const uv = tint === verge && turf ? fieldUV : tint === theban.trail ? [[0, left], [0, right], [1, right], [1, left]] : undefined;
       quad(tint, [last[k], last[k + 1], band[k + 1], band[k]], uv, light);
     }
-    if (greek && !stars && last && i >= 2 && i < points.length - 1) {
+    if (greek && !stars && last && clearOfJunction(p) && clearOfJunction(a)) {
       kerb(quad, last[3], last[2], band[2], band[3], roll(i, -57), clear);
       kerb(quad, last[6], last[7], band[7], band[6], roll(i, 57), clear);
     }
@@ -386,6 +388,15 @@ function survey() {
       }
     }
   }
+  const [quayX, quayY, quayZ] = worldOrigin(routeSite("greek-harbor"));
+  for (let x = Math.floor((quayX - 4.4) / step); x <= Math.ceil((quayX + 9) / step); x++)
+    for (let z = Math.floor((quayZ - 4.86) / step); z <= Math.ceil((quayZ + 4.2) / step); z++) {
+      const cell = fields.get(key(x, z));
+      if (cell) {
+        cell.limit = Math.min(cell.limit, quayY);
+        cell.dist = 0;
+      }
+    }
   const ids = new Set([...roads.keys()].flatMap(key => key.split("/")).filter(isVault));
   const vaults = [...ids].map(id => worldOrigin(routeSite(id)));
   return { fields, roads, clear, cliffs, districts, cuts, vaults, grade: junction(roads.values()) };
@@ -500,17 +511,20 @@ export function countryside(joins, origin, seed, approaches = []) {
     kit.phase?.(0);
   }
   const rooms = atlas.vaults.map(point => point.map((v, i) => v - origin[i]));
+  const crossesBerth = phases.has("greek-well/wilderness-willowbrook-bridge");
   function clearance(site) {
     if (isVault(site.id)) return;
     const globalMask = site.id === "greek-road-athens-piraeus" || site.id === "solar-practice-court";
     const mask = globalMask ? clear : atlas.districts.get(districtKey(site));
     const greek = site.region.streamed && site.id.startsWith("greek-");
     const shared = sharedPlazas.has(site.id);
+    const berth = site.region.id === "theban-coast" && !crossesBerth;
     if (!mask && !greek) return;
     const [x, y, z] = worldOrigin(site).map((v, i) => v - origin[i]);
     const nearby = greek ? rooms.filter(([u, , v]) => Math.abs(u-x) < 24 && Math.abs(v-z) < 26) : [];
     const floor = !site.region.streamed && floorAt(site.region);
     return (l, r, low, high, b, f) => {
+      if (berth && l >= x - 4.6 && r <= x + 6 && b >= z - 5.2 && f <= z + 4.7) return false;
       for (const [u, h, v] of nearby)
         if (l < u+4.6 && r > u-4.6 && b < v+3.4 && f > v-4.8 && high > h+.62 && low < h+5.8) return true;
       const outskirts = greek && (l > x + 3 || r < x - 3 || b > z - 2.5);
@@ -543,5 +557,5 @@ export function countryside(joins, origin, seed, approaches = []) {
       return blocked(l, r, low, high, b, f, clear) || nearby.some(([, mask]) => blocked(l, r, low, high, b, f, mask));
     };
   }
-  return { blocked, clearance, draw, setback };
+  return { blocked, clearance, crossesBerth, draw, setback };
 }
