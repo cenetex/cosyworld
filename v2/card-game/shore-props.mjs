@@ -1,3 +1,4 @@
+import { activeWeapon } from "./held-item.mjs";
 import { objectModel } from "./black-pond/ink/pond-world.mjs";
 import { strokePart } from "./black-pond/ink/surface-ink.mjs";
 import { kiteArt } from "./kite-art.mjs";
@@ -84,6 +85,16 @@ export function actorProps(world, id, held) {
   if (held && held !== "lamp" && held !== shield)
     props.push({ item: held, variant: kiteArt(world, held) ?? variantOf(world, held) ?? "", slot: "held" });
   return props;
+}
+
+export function stageProps(world, id, held, covered) {
+  const all = actorProps(world, id, held);
+  const props = all.filter(({ item }) => !covered(item));
+  if (props.length === all.length) return { props };
+  const weapon = activeWeapon(world, id);
+  const combatProps = all.filter(p => props.includes(p) || p.slot === "shield" ||
+    (weapon && propMount(p.item).weapon === weapon));
+  return { props, combatProps };
 }
 
 function centroid(triangles) {

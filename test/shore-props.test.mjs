@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { createWorld } from "../v2/card-game/world.mjs";
 import { heldItem } from "../v2/card-game/held-item.mjs";
 import { objectModel } from "../v2/card-game/black-pond/ink/pond-world.mjs";
-import { actorProps, propKit, propMount } from "../v2/card-game/shore-props.mjs";
+import { actorProps, stageProps, propKit, propMount } from "../v2/card-game/shore-props.mjs";
 
 const guard = "greek-theban-guard", shield = "greek-theban-shield", spear = "greek-guards-spear";
 const worn = { item: shield, variant: "", slot: "shield" };
@@ -41,6 +41,18 @@ it("mounts both the royal guard's equipped shield and held spear", () => {
   const world = createWorld({seed:31,packScopes:{"greek-drama":"full"}});
   expect(actorProps(world, "greek-guard", heldItem(world, "greek-guard")).map(e => e.item))
     .toEqual(["greek-royal-shield", spear]);
+});
+
+it("shows equipped gear during a fight without revealing covered inventory on stage", () => {
+  const world = createWorld({seed:31,packScopes:{"greek-drama":"full"}});
+  const id = "greek-guard", covered = () => true;
+  const gear = stageProps(world, id, heldItem(world, id), covered);
+  expect(gear.props).toEqual([]);
+  expect(gear.combatProps.map(p => p.item)).toEqual(["greek-royal-shield", spear]);
+  world.items["greek-wine-skin"].holder = id;
+  world.actors[id].heldItem = "greek-wine-skin";
+  expect(stageProps(world, id, "greek-wine-skin", covered).combatProps.map(p => p.item))
+    .toEqual(["greek-royal-shield"]);
 });
 
 it("keeps faction colors on the held Signal Kite", () => {

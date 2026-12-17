@@ -104,7 +104,8 @@ function performanceFor(previous, actor, state, place, now, live) {
     fates,
     held,
     props: actor.props,
-    mounts: actor.props?.flatMap(({ item }) => [propMount(item).bone, item]),
+    combatProps: actor.combatProps,
+    mounts: (actor.combatProps ?? actor.props)?.flatMap(({ item }) => [propMount(item).bone, item]),
     shade: fates?.shade,
     start: same ? previous.start : now,
   };
@@ -126,6 +127,7 @@ function sample(current, now, combat, toward) {
     return {
       ...current,
       ...idle,
+      props: current.combatProps ?? current.props,
       combat,
       turn: toward === "left" ? -1.12 : 1.12,
     };
@@ -473,8 +475,10 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id, live = (
     )
       return null;
     const stance = figure.dataset.traversing ? null : sampleJoints(cue, now) ?? standing;
+    const framePose = sample(current, now, stance, figure.dataset.facing);
+    if (!stance && (cue || standing) && current.combatProps) framePose.props = current.combatProps;
     const pose = mesh(
-      { ...sample(current, now, stance, figure.dataset.facing), now },
+      { ...framePose, now },
       figure,
     );
     if (!pose) return null;
