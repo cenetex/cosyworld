@@ -9,7 +9,7 @@ const read = (s) => starReading(s, "vale");
 it("moves a living star with each fulfillment and remembers it across saves", () => {
   const s = createWorld({ seed: 4 });
   const start = read(s);
-  expect(start).toMatchObject({ state: "living", house: 6 });
+  expect(start).toMatchObject({ state: "living", house: 3 });
   for (let i = 1; i <= 12; i++) {
     tickDoom(s, "vale");
     expect(read(s)).toEqual({ ...start, progress: (i % 12) / 12 });
@@ -44,8 +44,15 @@ it("waits safely through successive nights and settles on the third fulfilled wa
   expect(read(next)).toEqual({ state: "shade", progress: 1, house: start.house });
 });
 
-it("keeps one distinct sign for each traveler across worlds", () => {
-  expect(bearers.map(id => houses[houseOf({ run: { seed: 42 } }, id)]))
-    .toEqual(["Moth", "Bat", "Bell", "Hush", "Scarf", "Shroud", "Lamp", "Eclipse"]);
-  for (const id of bearers) expect(houseOf({}, id)).toBe(houseOf({ run: { seed: 5 } }, id));
+it("shuffles eight unique signs once per world regardless of who joins first", () => {
+  const seen = new Set();
+  for (let seed = 1; seed <= 80; seed++) {
+    const world = { run: { seed } };
+    const order = bearers(world);
+    expect(new Set(order).size).toBe(houses.length);
+    expect(bearers({ run: { seed }, turn: 500, actors: { ash: {} } })).toEqual(order);
+    expect(order.map(id => houses[houseOf(world, id)])).toEqual(houses);
+    seen.add(houseOf(world, "vale"));
+  }
+  expect(seen.size).toBe(8);
 });

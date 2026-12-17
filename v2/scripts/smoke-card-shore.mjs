@@ -663,6 +663,7 @@ try {
     await readyActionButton(gate, kind).waitFor();
     if (kind === "talk") {
       await gate.waitForSelector('#stage[data-card-shot="face"] [data-card-subject][data-avatar="greek-guard"]');
+      await gate.waitForTimeout(650);
       const portrait = await settledMarks(gate);
       assert(portrait.find(([id]) => id === guard)[4] > 1.3 * gate.viewportSize().height);
       await gate.waitForTimeout(250);

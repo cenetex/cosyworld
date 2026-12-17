@@ -73,7 +73,7 @@ describe("the Underworld door opens once for the whole world", () => {
     const talk = legal(s, { kind: "talk", target: prophet });
     const context = narrativeContext(act(s, { key: talk.key }), talk);
     const reading = context.entities.find((e) => e.id === prophet).facts.filter((fact) => fact.startsWith("I hear the "));
-    expect(reading[0]).toBe("I hear the Lamp. I know Vale will die after 3 wants.");
+    expect(reading[0]).toBe("I hear the Flame. I know Vale will die after 3 wants.");
     expect(reading).toHaveLength(1);
   });
 

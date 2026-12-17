@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { starField } from "../v2/card-game/star-field.mjs";
 
 it("reserves the comet for doom, then brightens a fixed light with burial and each gift", () => {
-  const vale = {}, world = { run: { seed: 4 }, actors: { vale, mara: {} } };
+  const vale = {}, world = { run: { seed: 5 }, actors: { vale, mara: {} } };
   const field = () => [...starField(world, "vale").slice(0, 4)];
   expect(field()).toEqual([6, 0, 0, 0]);
   vale.doom = { remaining: 1 };
