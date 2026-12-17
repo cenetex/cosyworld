@@ -316,6 +316,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   const country = (joins.length || cliffs.length) && countryside(joins, fixed, style.seed, approaches);
   if (country) for (const cell of cells) {
     cell.mask = country.clearance(cell.site);
+    if (country.crossesBerth && cell.style.docked) cell.style = { ...cell.style, docked: false };
     cell.ledge = byCliff(cell.site.id);
     cell.plaza = !cell.ledge && !cell.side && !cell.preview && cell.site.region.streamed && cell.site.id.startsWith("greek-");
     if (cell.site.id === "forest-cottage") {

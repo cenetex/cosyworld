@@ -509,13 +509,14 @@ export function countryside(joins, origin, seed, approaches = []) {
     kit.phase?.(0);
   }
   const rooms = atlas.vaults.map(point => point.map((v, i) => v - origin[i]));
+  const crossesBerth = phases.has("greek-well/wilderness-willowbrook-bridge");
   function clearance(site) {
     if (isVault(site.id)) return;
     const globalMask = site.id === "greek-road-athens-piraeus" || site.id === "solar-practice-court";
     const mask = globalMask ? clear : atlas.districts.get(districtKey(site));
     const greek = site.region.streamed && site.id.startsWith("greek-");
     const shared = sharedPlazas.has(site.id);
-    const berth = site.region.id === "theban-coast" && !phases.has("greek-well/wilderness-willowbrook-bridge");
+    const berth = site.region.id === "theban-coast" && !crossesBerth;
     if (!mask && !greek) return;
     const [x, y, z] = worldOrigin(site).map((v, i) => v - origin[i]);
     const nearby = greek ? rooms.filter(([u, , v]) => Math.abs(u-x) < 24 && Math.abs(v-z) < 26) : [];
@@ -554,5 +555,5 @@ export function countryside(joins, origin, seed, approaches = []) {
       return blocked(l, r, low, high, b, f, clear) || nearby.some(([, mask]) => blocked(l, r, low, high, b, f, mask));
     };
   }
-  return { blocked, clearance, draw, setback };
+  return { blocked, clearance, crossesBerth, draw, setback };
 }

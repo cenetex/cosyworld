@@ -242,3 +242,18 @@ it("keeps the entire docked ship and submerges the countryside under its berth",
   }
   expect(samples).toBeGreaterThan(0);
 });
+
+it("omits the whole hull where the Willowbrook camera crosses the berth", async () => {
+  const { at } = landscape();
+  const well = at("greek-well");
+  const bridge = at("wilderness-willowbrook-bridge");
+  for (const [source, dest] of [[well, bridge], [bridge, well]]) {
+    const route = joinSites(source.site, dest.site);
+    const size = async docked => {
+      const style = node => node === well ? { ...node.style, docked } : node.style;
+      const { batches } = await prepareRealm(dest.site, style(dest), { route, source: style(source) });
+      return batches.reduce((sum, b) => sum + b.vertices.length, 0);
+    };
+    expect(await size(true)).toBe(await size(false));
+  }
+});
