@@ -622,12 +622,12 @@ function sacredWay(art) {
 function sanctuary(art) {
   const {block,frieze,column}=art;
   block(0,.64,-5.07,9.43,6.04,.71,"#713e42");
-  block(-.34,1.13,-4.58,2.47,4.66,.53,"#180f23");
+  block(-.34,1.13,-4.58,2.47,4.66,.53,"#3f2939");
   for(const s of sides) {
     const x=-.34+s*1.29;
     block(x,1.29,-4.27,.21,4.56,.66,cedar,lime,ink);
-    for(let i=0;i<10;i++) block(x,1.45+i*.43,-3.93,.08,.08,.061,gold);
-    column(x+s*.39,1.29,-3.53,4.07,.326);
+    for(const y of [1.54,1.73,4.62,4.81]) block(x,y,-3.93,.09,.09,.061,gold);
+    column(x+s*1.13,1.29,-3.53,4.07,.326);
     column(x+s*2.36,1.29,-3.53,4.07,.326);
   }
   block(-.34,5.19,-4.27,3.12,.39,.71,ink,gold);
@@ -647,19 +647,22 @@ function ionCourt(art) {
   block(-3.42,.64,-2.43,1.47,4.83,2.33,plum,clay,ink);
   stoa(art,-2.43,-1.52,3,cedar);
   for(const s of sides) stairs(art,.34+2.17*s,-2.78,1.88,6);
-  block(.34,.65,-3.51,2.44,.78,2.13,cedar,lime);
+  block(.2,.65,-3.51,2.72,.78,2.13,cedar,lime);
   stairs(art,.34,-1.58,2.41,3);
-  block(.34,1.13,-2.39,2.44,.3,.48,plum,gold);
-  const x=.47, z=-2.84;
+  block(.2,1.13,-2.39,2.72,.3,.48,plum,ochre);
+  const x=-.6, z=-2.98;
   for(let i=0;i<3;i++) {
     const a=i*Math.PI*2/3;
     const leg=(w,y)=>[x+Math.sin(a)*w,y,z+Math.cos(a)*w];
+    const rim=(w,y,d)=>{const [u,v,b]=leg(w,y);return [u+d,v,b];};
+    quad(rim(.52,1.45,-.042),rim(.52,1.45,.042),rim(.26,2.18,.031),rim(.26,2.18,-.031),cedar);
+    quad(rim(.26,2.18,-.031),rim(.26,2.18,.031),rim(.41,2.52,.054),rim(.41,2.52,-.054),ochre);
     stroke([leg(.52,1.45),leg(.26,2.18),leg(.41,2.52)],ink,12);
     stroke([leg(.54,1.45),leg(.28,2.18),leg(.43,2.52)],gold,5);
     turn(...leg(.52,1.43),[[0,.11],[.12,.072],[.15,0]],[ochre,cedar],7);
   }
-  turn(x,2.39,z,[[0,.24],[.27,.64],[.31,.65,gold],[.38,.69],[.42,.62,gold],[.19,0,ink]],[ochre,clay,cedar],18);
-  for(const s of sides) stroke([[x+s*.46,2.6,z],[x+s*.84,2.94,z],[x+s*.76,3.07,z],[x+s*.54,2.79,z]],gold,4);
+  turn(x,2.39,z,[[0,.24],[.27,.53],[.31,.54,gold],[.38,.58],[.42,.52,gold],[.19,0,ink]],[ochre,clay,cedar],18);
+  for(const s of sides) stroke([[x+s*.46,2.6,z],[x+s*.71,2.94,z],[x+s*.64,3.07,z],[x+s*.54,2.79,z]],gold,4);
   shade(art,-2.63,-2.63,2.26,3.14,"#925f52");
   for(let j=0;j<19;j++) {
     const a=j*.185, p=(r,b)=>[.39+r*Math.cos(a+b),.657,-1.79+r*.61*Math.sin(a+b)];

@@ -106,7 +106,7 @@ function civic({ block, turn, tree, cypress, stone, quad }, name, vessel) {
       }
       if(i===4) block(-3.23,.46,-2.16,1.01,1.69,.41,"#ab6043",linen,oak);
       const x=-7.13+i*1.04;
-      block(x,.45,-5.41,1.045,2.42,.73,"#c57445",linen,oak);
+      block(x,.45,-5.41,1.045,2.42,.73,"#b77854",linen,oak);
       block(x,2.87,-5.41,1.04,.16,.93,oak,honey);
       for(let j=0;j<3;j++) block(x,.65+j*.26,-5.03,1.02,.248,.19,ashlar[(i+j)%3]);
     }
@@ -133,10 +133,10 @@ function civic({ block, turn, tree, cypress, stone, quad }, name, vessel) {
       block(u,3.58,-4.32,.43,.11,2.22,i%2?brick:oak);
     }
     quad([-3.35,.655,-3.12],[.57,.655,-3.12],[-.63,.655,-.56],[-4.48,.655,.29],"#ad7655");
-    block(-.44,.65,-2.98,1.92,.81,.83,ashlar[1]);
-    block(-.44,1.46,-2.98,2.07,.14,1,oak,linen);
-    vessel(-.87,1.6,-2.98,.81,[umber,"#25304a"]);
-    vessel(-.04,1.6,-2.98,.81);
+    block(-.44,.65,-2.98,1.92,.58,.83,ashlar[0]);
+    block(-.44,1.23,-2.98,2.07,.14,1,oak,ashlar[2]);
+    vessel(-.81,1.37,-2.98,.65,["#513945","#36415a"],"#aa7352");
+    vessel(-.07,1.37,-2.98,.65,["#98453c","#ac5541"],"#ac674a");
   } else if (name === "assembly") {
     for (let j=0;j<5;j++) for (let i=-10;i<=10;i++) {
       const r=3.01+j*.84, a=i*.138;

@@ -135,8 +135,8 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, 
       const depth = -6.84 + j * 0.85;
       for (let i = 0; i < 15; i++) {
         const px = center + (i - 7) * 0.48;
-        const top = 2.89 + roll() * 0.91 - 0.48 * j;
-        const tint = (dusk ? ["#635377", "#3e4761", "#183753"] : ["#e2c9a0", "#76a69e", "#456051"])[j];
+        const top = 2.89 + roll() * (cottage ? .44 : .91) - 0.48 * j;
+        const tint = (dusk ? ["#635377", "#3e4761", "#183753"] : cottage ? ["#b4a882", "#69928b", "#3f5b55"] : ["#e2c9a0", "#76a69e", "#456051"])[j];
         triangle([px - 1.17, 0.34, depth], [px, top, depth], [px + 1.17, 0.34, depth], tint, 6);
         if (j === 2) bright(px, 1.76 + roll() * 0.44, depth + 0.02, 0.062, 0.117, 0.013, gold);
       }
@@ -159,7 +159,7 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, 
             fold(a, 0.057),
             fold(b, 0.057),
             fold(b, -0.057),
-            cottage ? ["#c35a35", "#8b3936", "#da8548"][j] : steel[j],
+            cottage ? ["#ad5938", "#883b36", "#bf6841"][j] : steel[j],
           );
         }
         stroke(
@@ -169,7 +169,7 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, 
         );
       }
     }
-    for (let j = 0; j <= 4; j++) plank(x + w * (j / 4 - 0.5), y, z + 0.12, 0.082, h, 0.18);
+    for (let j = 0; j <= 4; j += cottage ? 2 : 1) plank(x + w * (j / 4 - 0.5), y, z + 0.12, 0.082, h, 0.18);
     for (let j = 0; j < 4; j++) plank(x, y + (h * j) / 3, z + 0.13, w + 0.29, 0.092, 0.18);
     plank(x, y - 0.082, z + 0.32, w + 0.33, 0.137, 0.61);
     for (let i = 0; i < 64; i++) {
@@ -624,7 +624,7 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, 
     g.light(1.54, 1.14, -1.47, 1.74);
     for (let j = 0; j < 6; j++) {
       const x = 1.06 + 0.19 * j;
-      const h = 0.31 + 0.49 * roll() + 0.53 * Math.sin(j * 0.74) + (j % 2 ? 0.12 : -0.14);
+      const h = 0.31 + 0.36 * roll() + 0.38 * Math.sin(j * 0.74) + (j % 2 ? 0.12 : -0.14);
       for (let layer = 0; layer < 3; layer++) {
         const tongue = (t, s) => [
           x + t * (0.096 * Math.sin(9 * t + j * 3.7) + 0.08 * Math.cos(j)) +
