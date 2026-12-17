@@ -377,8 +377,6 @@ try {
         const back = box("#beat-behind"),
           card = box("#speech-row"),
           text = box("#dialogue-text"),
-          tray = box("#card-exchange-tray"),
-          exchange = box("#card-exchange-tray .exchange-card"),
           name = box("#speaker"),
           words = document.querySelector("#dialogue-text");
         return {
@@ -390,9 +388,6 @@ try {
           peek: card.top - back.top,
           narrower: back.width < card.width,
           stack: card.bottom - back.top,
-          trayHeight: tray.height,
-          exchangeVisible: exchange.width > 0 && exchange.height > 0 && exchange.top >= text.bottom &&
-            exchange.left >= card.left && exchange.right <= card.right && exchange.bottom <= card.bottom,
         };
       });
       assert(layout.narrower, "The card behind is smaller than the front.");
@@ -403,11 +398,17 @@ try {
       assert(layout.nameOnTop, "The speaker's name sits above the speech.");
       assert(layout.fullWidth, "The speech runs the card's full width.");
       assert(layout.wholeLine, "The front card shows the whole line.");
+      assert.equal(await page.locator("#card-exchange-tray, .exchange-card").count(), 0);
+      const knowledge = page.locator("#dialogue-knowledge");
+      assert.equal(await knowledge.isVisible(), false);
+      assert.match(await knowledge.textContent(), /Want card: Lamp/iu);
+      assert.match(await page.locator("#dialogue-advance").getAttribute("aria-describedby"), /\bdialogue-knowledge\b/u);
+      const learned = await page.evaluate((key) =>
+        JSON.parse(localStorage.getItem(key)).knowledge.known.vale["quest:moth:lamp"], key);
+      assert.equal(learned.teller, "moth");
       if (width < 700) {
-        assert(layout.exchangeVisible, "Pip's request card fits below the reply.");
-        assert(layout.trayHeight <= 28, "The phone exchange fits in one row.");
         assert(
-          layout.stack - layout.trayHeight <= 100,
+          layout.stack <= 100,
           `The phone stack stays compact: ${layout.stack}`,
         );
       }
