@@ -116,6 +116,9 @@ function trail(kit, road, surface, seed, grade) {
   const roll = samples(seed, road.key)("stones");
   const clearOfJunction = ([x,,z]) => Math.hypot(x-points[0][0], z-points[0][2]) > 3.3 &&
     Math.hypot(x-points.at(-1)[0], z-points.at(-1)[2]) > 3.3;
+  const shrine = road.key === "greek-cithaeron-shrine/greek-road-cithaeron-eleusis";
+  const dirtRoad = shrine ||
+    road.key === "greek-battlefield/greek-polynices-hollow";
   const greek = start === "greek" || finish === "greek";
   const stars = start === "stars" || finish === "stars";
   const gravel = road.key === "belfry/clearing" ? { effect: theban.paving.effect, color: "#77948b" } : greek ? theban.paving : stars ? "#9786bb" : theban.trail;
@@ -129,7 +132,10 @@ function trail(kit, road, surface, seed, grade) {
     const dx = b[0] - a[0], dz = b[2] - a[2];
     const length = Math.hypot(dx, dz) || 1;
     const extend = !i ? -0.23 : i === points.length - 1 ? 0.23 : 0;
+    const distance = Math.hypot(p[0]-points[0][0], p[2]-points[0][2]);
+    const shoulder = shrine ? smoothStep((4-distance)/1.8) : 0;
     const at = (d, h) => {
+      h -= shoulder * smoothStep((d-.55)/1.4) * .84;
       const vertex = [
         p[0] + (extend * dx - d * dz) / length, p[1] + h,
         p[2] + (extend * dz + d * dx) / length,
@@ -141,7 +147,7 @@ function trail(kit, road, surface, seed, grade) {
       corner[1] = Math.min(corner[1], surface(corner) - 0.5);
       return corner;
     };
-    if (!stars && i > 1 && i < points.length - 2) for (const side of [-1, 1]) {
+    if (!stars && clearOfJunction(p)) for (const side of [-1, 1]) {
       if (roll(i, side * 19) > 0.52 + 0.25 * Math.sin(i * 0.51)) continue;
       const chance = roll(i, 21 * side);
       const d = 1.67 + 0.43 * chance;
@@ -155,9 +161,11 @@ function trail(kit, road, surface, seed, grade) {
       at(1.1 + 0.09 * roll(i, 2), -0.012), at(1.38 + 0.25 * roll(i, 3), -0.058),
       at(2.18, -0.18), bank(3.3),
     ];
+    const dirt = dirtRoad && distance < 6;
+    const path = dirt ? theban.trail : gravel;
     if (last) for (let k = 0; k < band.length - 1; k++) {
       const border = Math.abs(k - 4);
-      const tint = border > 2 ? verge : border === 2 ? soil : gravel;
+      const tint = border > 2 ? verge : border === 2 && !dirt ? soil : path;
       const light = (border === 4 ? 0.78 : 0.91) + 0.16 * roll(i, 5 + k);
       const left = .5 + (k - 4.5) * .28, right = left + .28;
       const uv = tint === verge && turf ? fieldUV : tint === theban.trail ? [[0, left], [0, right], [1, right], [1, left]] : undefined;
@@ -516,6 +524,7 @@ export function countryside(joins, origin, seed, approaches = []) {
     const nearby = greek ? rooms.filter(([u, , v]) => Math.abs(u-x) < 24 && Math.abs(v-z) < 26) : [];
     const floor = !site.region.streamed && floorAt(site.region);
     return (l, r, low, high, b, f) => {
+      if (site.id === "greek-road-scythia" && b >= z-.32 && high <= y+.66 && low >= y+.44) return false;
       if (berth && l >= x - 4.6 && r <= x + 6 && b >= z - 5.2 && f <= z + 4.7) return false;
       for (const [u, h, v] of nearby)
         if (l < u+4.6 && r > u-4.6 && b < v+3.4 && f > v-4.8 && high > h+.62 && low < h+5.8) return true;
