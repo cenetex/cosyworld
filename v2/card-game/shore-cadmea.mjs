@@ -1,5 +1,6 @@
 import { theban as m } from "./shore-materials.mjs";
 import { sites, paths, roadHeight, roadDepth } from "./shore-escort.mjs";
+import { cypress } from "./landscape/coast.mjs";
 import { marketAwning } from "./landscape/street-sets.mjs";
 
 export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, seventhOpen, night, doors}) {
@@ -21,24 +22,45 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     cross(2.22, -2.18, rural ? path : m.paving);
     quad(rural ? m.crag : m.masonry, [[x,y,z+6.6],[X,Y,Z+6.6],[X,-.2,Z+6.6],[x,-.2,z+6.6]], undefined, .72);
     for (const [lo, hi] of [[-10,-2.18],[2.22,6.6]])
-      cross(hi, lo, scar || mountain ? m.crag : rural ? m.meadow : m.paving, scar ? .62 : .8);
-    if (!rural) for (const dz of [-2.12,2.18]) {
+      cross(hi, lo, rural ? m.meadow : m.paving, .8);
+    if (!rural && (x < 39 || x >= 46)) for (const dz of [-2.12,2.18]) {
       beam(m.marble, [x,y,z+dz], [X,Y,Z+dz], .096);
       beam(iron, [x,y,z+dz-.08], [X,Y,Z+dz-.08], .036);
     }
-    if (rural && !scar) for (let i=0; i<20*(X-x); i++) {
-      const t = (i+.5)/(20*(X-x));
-      const u = x+t*(X-x), v = y+t*(Y-y);
-      const seed = Math.sin(u*373);
-      const side = i%3 ? -1 : 1;
-      const w = z+t*(Z-z)+side*(1.25+seed*seed*(side>0 ? .8 : 2.2));
-      const h = .1+.19*Math.cos(u*41)**2;
-      for (const dx of [-.09,0,.09]) {
-        const tip = [u+dx,v+h-Math.abs(dx),w];
-        quad(m.reed,[tip,tip,[u+.03,v-.03,w],[u-.03,v-.03,w]],undefined,.92+.27*seed);
+    if (!rural || scar) return;
+    const count = Math.ceil(13 * (X - x));
+    for (let i = 0; i < count; i++) {
+      const t = (i + .5) / count;
+      const u = x + t * (X - x), v = y + t * (Y - y);
+      const seed = Math.sin(u * 373);
+      const side = i % 3 ? -1 : 1;
+      const patch = Math.sin(3.6 * u + side) + .48 * Math.cos(7.8 * u);
+      if (patch + seed < -.78) continue;
+      const w = z + t * (Z - z) + side * (1.38 + seed * seed * (side > 0 ? .95 : 1.79));
+      const h = .148 + .036 * patch + .092 * Math.cos(u * 41) ** 2;
+      const lean = .28 * Math.sin(2.1 * u + side);
+      for (let j = 0; j < 5; j++) {
+        const angle = 2.4 * j + seed * 5;
+        const dx = Math.cos(angle), dz = Math.sin(angle);
+        const spread = .35 + .29 * Math.cos(j + u);
+        const base = [u + .036 * dx, v - .035, w + .036 * dz];
+        const tip = [u + h * (lean + spread * dx), v + h * (1.2 - spread), w + h * spread * dz];
+        const bend = sign => [
+          base[0] + h * .22 * (lean + spread * dx) + sign * .021 * dz,
+          v + h * .29, base[2] + spread * h * .22 * dz - sign * .021 * dx,
+        ];
+        quad(m.reed, [base, bend(1), tip, bend(-1)], [[0,1],[0,.59],[1,0],[1,.59]], .83 + .16 * dx);
       }
-      if (!mountain && seed>.68)
-        cylinder(i%2 ? "#e44920" : "#fff0b4",[u,v+h-.045,w],.052,.019,.048,undefined,1,5);
+      if (seed > (mountain ? .91 : .68) && patch > .15) {
+        const top = v + h * 1.28, head = u + lean * h;
+        quad("#68813d", [[u-.009,v-.02,w],[u+.009,v-.02,w],[head+.009,top,w],[head-.009,top,w]]);
+        const petals = i % 3 ? "#d84b24" : "#fff1bc";
+        for (let k = 0; k < 5; k++) {
+          const petal = (a, r) => [head + r * Math.sin(a), top + r * Math.cos(a), w + .48 * r];
+          const a = k * 1.257 + seed;
+          quad(petals, [[head,top,w], petal(a-.64,.04), petal(a,.057), petal(a+.64,.04)]);
+        }
+      }
     }
   }
   for (const { points } of paths) {
@@ -120,11 +142,7 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     cylinder(iron,[x,y+size,z],.015,.13*size,.13*size);
   }
   function tree(x,z,h) {
-    const y = roadHeight(x);
-    cylinder(m.oak,[x,y-.6,z],1.6,.17,.095,undefined,.72,7);
-    for (const [f,r,s] of [[0,.055,.103],[.28,.102,.08],[.56,.08,.048],[.83,.049,0]]) {
-      cylinder(m.needles,[x+.22*f,y+.5+h*f,z],.29*h,h*r,h*s,undefined,.74+.39*f,8);
-    }
+    cypress({ quad, cylinder }, x, roadHeight(x), z, h);
   }
   function door(x,y,z,open) {
     if (!open) box(iron,[x,y+1.5,z-.18],[3,3,.2]);

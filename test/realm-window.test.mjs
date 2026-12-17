@@ -1,3 +1,4 @@
+import { theban } from "../v2/card-game/shore-materials.mjs";
 import { createHash } from "node:crypto";
 import { prepareRealm, sceneryLights, sceneryVisibility } from "../v2/card-game/realm-geometry.mjs";
 import { expect, it } from "vitest";
@@ -219,4 +220,25 @@ it("keeps hidden lamps out of the eight lighting slots and fades their brightnes
   expect(levels(1)).toEqual([2, 3]);
   const street = Array.from({ length: 12 }, (_, i) => [i, 2, 0, 1, 0]);
   expect(sceneryLights(street.reverse(), [0, 2, 1], .5).map(l => l[0])).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+});
+
+it("keeps the entire docked ship and submerges the countryside under its berth", async () => {
+  const { at } = landscape(createLandingWorld(packDefinition("greek-drama"), 17));
+  const { site, style, view } = at("greek-harbor");
+  const { neighbors, roads } = view();
+  const size = async (docked, neighbors = [], roads = []) => {
+    const { batches } = await prepareRealm(site, { ...style, docked }, null, undefined, neighbors, roads);
+    return batches.reduce((sum, b) => sum + b.vertices.length, 0);
+  };
+  const ship = await size(true) - await size(false);
+  expect(ship).toBeGreaterThan(0);
+  expect(await size(true, neighbors, roads) - await size(false, neighbors, roads)).toBe(ship);
+  const { batches } = await prepareRealm(site, style, null, undefined, neighbors, roads);
+  let samples = 0;
+  for (const { vertices: v } of batches) for (let j = 0; j < v.length; j += 9) {
+    if (v[j + 8] !== theban.meadow.effect || v[j] < 0 || v[j] > 5 || Math.abs(v[j + 2]) > 4) continue;
+    expect(v[j + 1]).toBeLessThan(0);
+    samples++;
+  }
+  expect(samples).toBeGreaterThan(0);
 });

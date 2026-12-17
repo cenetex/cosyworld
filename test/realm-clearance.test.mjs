@@ -32,7 +32,7 @@ const crossings = [
   ["attic", "pond"], ["attic", "forest-cottage"], ["forest-cottage", "loft"], ["behind-station", "boardyai-parlour"],
   ["wilderness-mirror-tarn", "wilderness-whispering-glade"], ["greek-divine-heights", "solar-cloud-landing"],
   ["greek-corinth", "greek-road-isthmian-grove"], ["greek-pagasae", "greek-pherae"],
-  ["greek-acharnae", "greek-acharnae-stall"],
+  ["greek-acharnae", "greek-acharnae-stall"], ["greek-well", "wilderness-willowbrook-bridge"],
   ["greek-north-gate", "greek-road-athens-marathon"],
   ["greek-road-royal", "greek-troy"], ["greek-harbor", "pond"],
 ];
