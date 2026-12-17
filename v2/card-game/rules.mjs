@@ -106,7 +106,7 @@ export {
 export { factions, factionStanding } from "./faction.mjs";
 export { gateHeld, gatePost } from "./gate-presence.mjs";
 export { shieldEmbeddedProp } from "./guard-shields.mjs";
-export { handSnapshot, heldItem, settleHeldItems } from "./held-item.mjs";
+export { activeWeapon, handSnapshot, heldItem, settleHeldItems } from "./held-item.mjs";
 export {
   controlledByHuman,
   currentActor,
