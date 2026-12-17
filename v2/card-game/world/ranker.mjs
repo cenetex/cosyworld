@@ -41,7 +41,7 @@ import { knownActors, planningReadsFor } from "./legal-actions.mjs";
 import { routeBetween } from "./routing.mjs";
 import { expects, nearbyWantedItem, needed } from "./social.mjs";
 import { defaultRankerSlot, registerDefaultPlanRanker } from "./social-schema.mjs";
-import { heardDelivery } from "./talk-knowledge.mjs";
+import { heardDelivery, wantedPlace } from "./talk-knowledge.mjs";
 import { standoffFor } from "./standoffs.mjs";
 
 export const RANKER_FORMAT = "cw-room-ranker-v4";
@@ -369,22 +369,22 @@ function wantItemHolder(s, actor, want) {
   const item = nearbyWantedItem(s, actor, want);
   if (!item || !s.items[item]) return null;
   const holder = rootHolder(s, item);
-  return holder !== actor && s.actors[holder] ? holder : null;
+  return holder !== actor && s.actors[holder] && (humanAvatar(actor) || itemPlace(s, item) === s.actors[actor].place) ? holder : null;
 }
 
 function wantDestination(s, actor, want) {
   if (!want) return null;
   if (want.kind === "place") return want.target;
-  if (want.kind === "person") return s.actors[want.target]?.place ?? null;
+  if (want.kind === "person") return wantedPlace(s, actor, want);
   if (want.kind === "item") {
     const item = nearbyWantedItem(s, actor, want);
     if (!item || !s.items[item]) return null;
     if (rootHolder(s, item) === actor) {
-      if (want.step?.verb === "give") return s.actors[want.step.to]?.place ?? null;
+      if (want.step?.verb === "give") return wantedPlace(s, actor, want, want.step.to);
       if (want.step?.at) return want.step.at;
       return null;
     }
-    return itemPlace(s, item);
+    return wantedPlace(s, actor, want, item);
   }
   return null;
 }

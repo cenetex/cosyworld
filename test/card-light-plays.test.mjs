@@ -7,7 +7,8 @@ import {
 } from "../v2/card-game/world.mjs";
 import { DAY_TURNS } from "../v2/card-game/resident-home.mjs";
 import { OFFSTAGE_TURNS } from "../v2/card-game/world/offstage.mjs";
-import { lifeWorld, reload, wait } from "./helpers/world-life.mjs";
+import { STALL_TURNS } from "../v2/card-game/want.mjs";
+import { freeToRoam, lifeWorld, reload, wait } from "./helpers/world-life.mjs";
 
 const DUSK = DAY_TURNS + DAY_TURNS / 2;
 const JAR = "greek-water-jar";
@@ -42,10 +43,12 @@ function bakerSlot(s) {
 describe("residents play after dawn and dusk where no player is", () => {
   it("walks a roaming resident to its want one step at a time", () => {
     let s = lifeWorld({ turn: 2 * DAY_TURNS - 1, place: "greek-harbor" });
-    s.actors["greek-creon"].want = want(s, "place", "greek-courtyard");
-    s = reload(s);
+    const goal = want(s, "place", "greek-courtyard");
+    s.actors["greek-creon"].want = goal;
+    s = freeToRoam(reload(s), "greek-creon");
     const path = [s.actors["greek-creon"].place];
-    for (let i = 0; i < 3 * DAY_TURNS && path.at(-1) !== "greek-courtyard"; i++) {
+    while (s.turn - goal.since < STALL_TURNS && path.at(-1) !== "greek-courtyard") {
+      expect(s.actors["greek-creon"].want).toEqual(goal);
       const before = s;
       s = wait(s);
       const here = s.actors["greek-creon"].place;
@@ -55,6 +58,7 @@ describe("residents play after dawn and dusk where no player is", () => {
     }
     expect(path.at(-1)).toBe("greek-courtyard");
     expect(path.length).toBeGreaterThan(2);
+    expect(s.turn - goal.since).toBeLessThan(STALL_TURNS);
   });
 
   it("asks a resident the player has not met, and the usual rules decide", () => {

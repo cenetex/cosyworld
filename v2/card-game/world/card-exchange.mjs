@@ -49,7 +49,8 @@ export function recordReport(event, { speaker, listener, factId }, source, subje
 
 function offeredRumour(world, from, to, r, day) {
   if (day - r.day >= STALE_DAYS || world.actors[to].rumours?.some(q =>
-    q.subject === r.subject && q.kind === r.kind)) return null;
+    q.subject === r.subject && q.kind === r.kind &&
+    !(r.hops === 0 && q.hops > 0 && r.day >= q.day && (r.at !== q.at || r.holder !== q.holder)))) return null;
   const { fails, ...source } = r;
   const told = { ...source, teller: from, hops: Math.min(3, r.hops + 1), day };
   const kept = withRumour(world, to, told);

@@ -727,14 +727,12 @@ function openCards(s, id, api) {
         !heldOf(a).some((w) => w.from === card.from),
     );
 }
-export const staleWants = (s, ids, actor, api) => [
-  ...ids.filter((id) => wantMet(s, id)),
-  ...(api.player(actor)
-    ? openCards(s, actor, api)
-        .filter((card) => questMet(s, actor, card, null, null))
-        .map((card) => card.from)
-    : []),
-];
+export const staleWants = (s, ids, actor, api) => ({
+  met: ids.filter((id) => wantMet(s, id)),
+  open: api.player(actor)
+    ? openCards(s, actor, api).filter((card) => !questMet(s, actor, card))
+    : [],
+});
 export function questMet(s, actor, want, talk, action) {
   if (!want) return false;
   const conversation = want.step?.verb === "talk";
@@ -795,7 +793,7 @@ export const resting = (s, actor) => {
   );
 };
 
-export function settleWants(s, actors, api, action = null, stale = [], hands = null) {
+export function settleWants(s, actors, api, action = null, stale = {}, hands = null) {
   advanceWalks(s, actors);
   const talk =
     action?.kind === "talk"
@@ -818,17 +816,17 @@ export function settleWants(s, actors, api, action = null, stale = [], hands = n
     }
     const known =
       action?.actor === id && api.player(id)
-        ? openCards(s, id, api).filter((card) => !stale.includes(card.from))
+        ? stale.open ?? openCards(s, id, api)
         : [];
     for (const held of api.player(id) ? [...heldOf(a), ...known] : a.want ? [a.want] : [])
-      if (questMet(s, id, held, talk, action)) {
+      if (!(action?.pressured && held.from?.startsWith("quest:from:")) && questMet(s, id, held, talk, action)) {
         const beforeXp = a.xp ?? 0;
         // Preserve quest identity for rewards, but record the actual food for both diners.
         const award = held.walk !== undefined && action.item !== held.target
           ? { ...api, log: (who, w, owner) => api.log(who, { ...w, target: action.item }, owner) }
           : api;
         commitMet(s, id, award, met, held);
-        if (stale.includes(id)) continue;
+        if (stale.met?.includes(id)) continue;
         helped(s, id, award, action, met, held, beforeXp);
         if (a.content && !a.doom) setWant(a, stagedNext(s, id, held));
       }

@@ -1,3 +1,4 @@
+import forest from "../forest.json" with { type: "json" };
 import { talkedDirectly } from "../conversation.mjs";
 import { expressionOf } from "../expression.mjs";
 import { trustCardBudget, hasRumour, shareWant, shareRumours, slots, recordRequest, recordReport } from "./card-exchange.mjs";
@@ -9,7 +10,7 @@ import { copyQuote, quotedPayment, willingToGive } from "./social.mjs";
 import { hostile } from "./factions.mjs";
 import { resentment } from "../motives.mjs";
 import { keepReason } from "../life.mjs";
-import { awayAvatar, controlledByHuman, humanPresent } from "../human-cast.mjs";
+import { awayAvatar, carriesCurse, controlledByHuman, humanAvatar, humanPresent } from "../human-cast.mjs";
 import { witnessedQuestIdeas } from "../quest-ideas.mjs";
 import {
   commitDisclosure,
@@ -32,9 +33,54 @@ import {
 } from "../pack-registry.mjs";
 import { learnLane } from "../pack-transport.mjs";
 import { layItemCopies } from "../want.mjs";
-import { nameOf, people } from "./catalog.mjs";
+import { nameOf, people, places, things } from "./catalog.mjs";
 import { unbelieved, voiced } from "./forms.mjs";
+import { itemPlace } from "./items.mjs";
 import { atPort, laneToTell, scyllaDirections, scyllaGuide } from "./lanes.mjs";
+
+const presentAtEnd = (e, actor) => !e.fromLocationId || e.fromLocationId === e.locationId ||
+  e.actorId === actor || (e.verb === "accompany" && e.accepted && e.targetId === actor);
+
+function sighting(s, actor, subject, after = -1) {
+  const person = s.actors[subject];
+  for (let i = s.log.length - 1; i >= 0; i--) {
+    const e = s.log[i];
+    if (e.seq <= after) break;
+    if (e.generated || !e.witnesses?.includes(actor) || !places[e.locationId]) continue;
+    const heard = e.exchanged?.find(x => x.to === actor)?.cards.find(c => c.kind === "rumour" && c.id === subject);
+    if (heard && places[heard.at]) return { ...heard, seq: e.seq };
+    if (person && e.witnesses.includes(subject))
+      return { at: presentAtEnd(e, subject) ? e.locationId : e.fromLocationId ?? e.locationId, seq: e.seq };
+    if (!person) {
+      const item = e.items?.find(x => x.id === subject);
+      if (!item) continue;
+      const departing = (e.verb === "move" || e.verb === "accompany") &&
+        e.witnesses.includes(subject) && item.holder === e.actorId;
+      if (departing || presentAtEnd(e, actor)) return { at: e.locationId, holder: item.holder, seq: e.seq };
+    }
+  }
+  if (after < 0) return s.actors[actor].rumours?.find(r =>
+    r.subject === subject && r.kind !== "gone" && r.hops <= 1 && places[r.at]);
+}
+
+export function wantedPlace(s, actor, want, subject = want.target) {
+  const here = s.actors[actor].place;
+  const person = s.actors[subject];
+  const actual = person ? person.place : itemPlace(s, subject);
+  if (here === actual || humanAvatar(actor) || (person && (want.step?.verb === "bring" || carriesCurse(s, actor))) ||
+      want.step?.verb === "attack" || people[actor]?.watchItem) return actual;
+  const lead = sighting(s, actor, subject);
+  const home = people[subject]?.home ?? things[subject]?.home ?? things[subject]?.holder ??
+    forest.initialState.items[subject]?.holder;
+  const holder = lead?.holder ?? home;
+  const follow = !person && s.actors[holder] && holder !== actor;
+  const seen = follow && (!lead || lead.seq) && sighting(s, actor, holder, lead?.seq);
+  const clue = seen || lead;
+  const fallback = follow ? people[humanAvatar(holder) ? actor : holder]?.home : home;
+  if (clue && clue.at !== here && clue.at !== s.actors[actor].stay?.at && !s.log.some(e => e.seq > clue.seq && !e.generated &&
+      e.locationId === clue.at && e.witnesses?.includes(actor) && presentAtEnd(e, actor))) return clue.at;
+  return places[fallback] ? fallback : null;
+}
 
 export const authoredKnowledgeTopics = () =>
   packDefinitions.flatMap((pack) =>
@@ -199,6 +245,13 @@ export function talkKnowledge(world, action, event, choice) {
     const replies = world.actors[target].rumours;
     shareRumours(world, event, actor, target, world.actors[actor].rumours);
     shareRumours(world, event, target, actor, replies);
+  } else if (!controlledByHuman(world, target)) {
+    for (const [from, to] of [[actor, target], [target, actor]]) {
+      const want = world.actors[to].want;
+      const goal = want?.step?.verb === "give" && world.items[want.target]?.holder === to ? want.step.to : want?.target;
+      const news = world.actors[from].rumours?.filter(r => r.subject === goal);
+      if (news?.length && canSpeak(world, from)) shareRumours(world, event, from, to, news);
+    }
   }
 }
 
