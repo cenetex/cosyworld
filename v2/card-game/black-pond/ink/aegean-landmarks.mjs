@@ -222,17 +222,18 @@ function highway({block, tree, cypress, stone, temple, turn, quad, roll}, name, 
       quad(bank(i,1.23),bank(i+1,1.23),foot(i+1),foot(i),ashlar[i%4]);
       band(.64*d,.69*d,"#ae754c",.004);
       if (city) band(1.16*d,1.23*d,linen,.006);
-      else if(i%2===1) {
+      else if(i%2===1 && (!fork || s===d || i>=12)) {
         const [x,y,z]=road(s,i/34,1.42*d);
         block(x,.34,z,.32,y-.12,.73,ashlar[i%3],linen);
       }
     }
   }
   for (const s of sides) {
+    if(name==="argolid-road") break;
     if(!pass && (!coast || s===bend)){
       for(let j=0;j<13;j++){
         const d = roll()*2;
-        stone(s*(4.13+d),.27,-12.8+j*.86,2.1,1.26+roll(),1.32,["#35574e","#728548","#abb156"],2);
+        stone(s*(4.13+d),.27,-12.8+j*.86,2.1,1.26+roll(),1.32,["#233e3c","#305035","#3b502c"],2);
       }
       if(!walls) tree(s*4.8,.61,-2.81,1.33);
     }
@@ -281,7 +282,8 @@ function highway({block, tree, cypress, stone, temple, turn, quad, roll}, name, 
   }
   if(grove||fork||name==="road-thebes") {
     const flower = /athens-colonus|grove/.test(name);
-    tree(bend*3.32,.65,-1.29,1.23,flower);
+    if(name==="argolid-road") tree(0,.65,-5.94,.92);
+    else tree(bend*3.32,.65,-1.29,1.23,flower);
     if(flower) for(let j=0;j<4;j++) tree(-4.15,.65,-3.26-j*2.1,1.17);
     if(name==="road-athens-colonus") block(-2.06,.65,-2.56,1.85,.47,.66,ashlar[0],linen);
   }
