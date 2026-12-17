@@ -123,6 +123,10 @@ export function meeting(actors, first, second, kind, start, speed = 1) {
   };
 }
 
+export function holdsConversation(performance) {
+  return !performance?.silent && ["approach", "speaking", "hold"].includes(performance?.phase);
+}
+
 export function releaseMeeting(cue, now, holdMs = 900) {
   if (!cue || cue.kind !== "talk") return cue;
   if (!Number.isFinite(cue.back)) cue.back = Math.max(now, cue.start + cue.duration) + holdMs;

@@ -687,6 +687,7 @@ try {
             a.x+a.width/2 < innerWidth*.48 && b.x+b.width/2 > innerWidth*.52;
         });
       }
+      if (kind === "talk") await settleHand(gate);
       await gate.waitForSelector("[data-shore-meeting]", { state: "detached" });
     }
     await revealOpening(gate);

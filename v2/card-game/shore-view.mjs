@@ -29,7 +29,7 @@ import { backdrop as placePainting } from "./scene.mjs";
 import { sceneLights, sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
 import { cameraMove, cardCamera, followCamera } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
-import { advanceCompany, advanceResidents, companyCast, residentCast, meeting, releaseMeeting } from "./shore-company.mjs";
+import { advanceCompany, advanceResidents, companyCast, residentCast, meeting, holdsConversation, releaseMeeting } from "./shore-company.mjs";
 const key = "cosyworld.shore3d";
 export { shorePlace };
 export { shoreCamera };
@@ -724,7 +724,7 @@ export function createShoreView({
       const partner = conversationTarget(state, world, id, traveler);
       if (company && partner) {
         encounter = meeting(visible, traveler, partner, "talk", performance.now());
-        if (!["approach", "speaking", "hold"].includes(live?.phase))
+        if (!holdsConversation(live))
           releaseMeeting(encounter, performance.now(), 1750);
       }
       else if (state.turn === world.turn || state.meeting?.turn === world.turn ||
@@ -901,16 +901,16 @@ export function createShoreView({
       return true;
     },
     setPerformance(perf) {
-      const phase = live?.phase;
+      const wasTalking = holdsConversation(live);
       live = perf ?? null;
       models?.setPerformance?.(live);
       if (!state) return;
       state.performance = live;
       const cue = state.meeting;
       if (cue?.kind === "talk") {
-        if (["approach", "speaking", "hold"].includes(perf?.phase)) {
+        if (holdsConversation(perf)) {
           if (performance.now() < cue.back) cue.back = Infinity;
-        } else if (["approach", "speaking", "hold"].includes(phase)) releaseMeeting(cue, performance.now(), 900);
+        } else if (wasTalking) releaseMeeting(cue, performance.now(), 900);
       }
       schedule();
     },

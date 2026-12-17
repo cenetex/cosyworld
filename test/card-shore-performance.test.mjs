@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { advanceCompany, companyCast, meeting, releaseMeeting } from "../v2/card-game/shore-company.mjs";
+import { advanceCompany, companyCast, meeting, holdsConversation, releaseMeeting } from "../v2/card-game/shore-company.mjs";
 import { liveCue } from "../v2/card-game/greek-stage.mjs";
 import { expressionOf } from "../v2/card-game/shore-actors.mjs";
 import { scenes } from "../v2/card-game/shore-scenes.mjs";
@@ -25,6 +25,14 @@ function castAt(id, ids) {
   };
   return { state, frame };
 }
+
+it("releases the pair on a silent beat while keeping spoken lines in frame", () => {
+  for (const phase of ["approach", "speaking", "hold"])
+    expect(holdsConversation({ phase, silent: false })).toBe(true);
+  expect(holdsConversation({ phase: "hold", silent: true })).toBe(false);
+  expect(holdsConversation({ phase: "idle" })).toBe(false);
+  expect(holdsConversation(null)).toBe(false);
+});
 
 it("holds a talk at the marks until the exchange is released", () => {
   const { state, frame } = castAt("greek-gate", ["vale", "greek-antigone", guard]);
