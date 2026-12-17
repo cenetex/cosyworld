@@ -7,7 +7,7 @@ const segment = /if\(count>(\d+)\)thread\(p,vec2\((-?\d+)\.,(-?\d+)\.\),vec2\((-
 const diagrams = constellations.split(/if\(house==\d+\)\{/u).slice(1);
 
 it("grows the bell from its crown and balances the first two edges", () => {
-  expect([0,1,2,3].map(i => soulPoint(2,i))).toEqual([pack(0,83), pack(-13,68), pack(13,68), pack(0,58)]);
+  expect([0,1,2,3].map(i => soulPoint(2,i))).toEqual([pack(0,96), pack(-19,76), pack(19,76), pack(0,56)]);
 });
 
 it("reveals each authored edge only once souls occupy both ends", () => {

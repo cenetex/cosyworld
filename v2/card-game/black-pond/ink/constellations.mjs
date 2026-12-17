@@ -8,7 +8,7 @@ const butterfly = [
   [[0,-47],[-9,-3],[0,20],[-12,40],[-23,44]],
 ];
 const bell = [
-  [[0,83],[-13,68],[0,58],[-35,41],[-43,-4],[-65,-31],[0,-42]],
+  [[0,96],[-19,76],[0,56],[-35,41],[-43,-4],[-65,-31],[0,-42]],
   [[-65,-31],[-22,-20]],
 ];
 const gong = [
@@ -134,7 +134,7 @@ vec3 souls(vec2 p,highp int range,float t){
     if(d2>2704.)continue;
     float strength=float(bits>>18)*.25;
     float shimmer=.93+.07*sin(t*1.1+float(j)*3.7);
-    glow+=silver(q,strength,1.05)*shimmer*(1.-smoothstep(512.,2704.,d2));
+    glow=max(glow,silver(q,strength,.81)*shimmer*(1.-smoothstep(512.,2704.,d2)));
   }
   return glow;
 }
