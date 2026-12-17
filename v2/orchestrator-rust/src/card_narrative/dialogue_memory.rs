@@ -299,7 +299,12 @@ mod tests {
             assert!(ismene.contains("I watched Vale put down the Black cloth."));
             assert!(ismene
                 .contains("Vale gave me the Household Token long ago at The Hillside Sanctuary."));
-            assert!(ismene.contains("I still have the Household Token to pass on. I want someone I haven't met yet to receive it. I would be glad of your help."));
+            assert!(
+                ismene.contains("I'm carrying the Household Token."),
+                "{ismene}"
+            );
+            assert!(!ismene.contains("I want "));
+            assert!(!ismene.contains("I would be glad of your help."));
             assert!(!ismene.contains("Oedipus"));
             assert!(ismene.contains("Vale has empty hands."));
             assert!(!ismene.contains("Olive Oil"));
@@ -331,13 +336,12 @@ mod tests {
     }
 
     #[test]
-    fn a_wish_only_says_i_have_the_item_when_custody_confirms_it() {
+    fn a_wish_alone_does_not_put_the_item_in_my_hand() {
         let mut scene = hollow();
-        let wish = |scene: &Context| {
+        let inventory = |scene: &Context| {
             let ismene = scene.entities.iter().find(|e| e.id == ISMENE).unwrap();
-            super::super::custody::prompt_fact(scene, ismene, TOKEN_WISH).unwrap()
+            super::super::custody::carrying(scene, ismene)
         };
-        let without_custody = "I want someone I haven't met yet to receive the Household Token. I would be glad of your help.";
         scene
             .outcome
             .as_mut()
@@ -347,9 +351,9 @@ mod tests {
             .find(|item| item.id == TOKEN)
             .unwrap()
             .holder = "vale".into();
-        assert_eq!(wish(&scene), without_custody);
+        assert_eq!(inventory(&scene).as_deref(), Some("I'm carrying nothing."));
         scene.outcome = None;
-        assert_eq!(wish(&scene), without_custody);
+        assert_eq!(inventory(&scene), None);
     }
 
     #[tokio::test]

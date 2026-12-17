@@ -43,7 +43,7 @@ fn rules_sentences_are_authored_and_instructions_are_not() {
         (Field::Facts, "Holding: Oil flask, something I can't make out."),
         (
             Field::Facts,
-            "The keeper refused Vale's request for Bell (refusal: needs-it). The keeper needs it. Nothing changed.",
+            "The keeper refused Vale's request for Bell (refusal: needs-it). Nothing changed.",
         ),
         (Field::Disclosures, "Teucer asks Odysseus to support Ajax’s burial in the Trojan account."),
         (Field::Disclosures, "The keeper wants the Bell given to Pip."),

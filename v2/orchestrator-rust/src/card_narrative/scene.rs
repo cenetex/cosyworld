@@ -309,7 +309,7 @@ pub(super) fn transcript_sections(
             .iter()
             .filter(|f| !restated(f) && !f.starts_with("Holding: "))
             .filter(|f| part != Part::Line || !conversation::strategy(f))
-            .filter_map(|f| custody::prompt_fact(context, entity, f)),
+            .filter_map(|f| person::fact(f, id, outcome.is_some())),
     ));
     let mentions = if part == Part::Line {
         knowledge::background(context, id)
