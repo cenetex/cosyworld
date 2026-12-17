@@ -9,7 +9,7 @@ import {
 } from "./card-browser-helpers.mjs";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import {
   createWorld,
@@ -49,9 +49,7 @@ const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const output = new URL("../../output/movement/", import.meta.url);
 await mkdir(output, { recursive: true });
-const browser = await chromium.launch({
-  args: process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu"] : [],
-});
+const browser = await launchCardBrowser();
 const results = [];
 try {
   for (const [kind, width, motion, latency] of [
@@ -131,7 +129,7 @@ try {
     });
     try {
       await page.goto(
-        `http://127.0.0.1:${server.address().port}/?table=${table}&shore=painted`,
+        `http://127.0.0.1:${server.address().port}/?table=${table}`,
       );
       // A longer CSS fade also checks that travel follows rendered completion.
       if (kind === "follow" && width === 1440) {
@@ -250,7 +248,8 @@ try {
         (speaks) =>
           speaks
             ? document.querySelector("#dialogue-text .revealed")
-            : (document.querySelector("#hand").dataset.cooling === "false" ||
+            : window.movementCheck.frames.some((frame) => frame.placeCard === "pond") &&
+              (document.querySelector("#hand").dataset.cooling === "false" ||
                 document.querySelector("#speech-hint").textContent === "Continue") &&
               !document.querySelector("#cast .entering") &&
               Number(
