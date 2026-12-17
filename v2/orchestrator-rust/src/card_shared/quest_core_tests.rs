@@ -18,6 +18,8 @@ fn fixture(version: &str) -> (std::path::PathBuf, rusqlite::Connection, String, 
     world.game.as_object_mut().unwrap().remove("opening");
     world.game["packs"]["greek-drama"]["scope"] = json!("full");
     world.game["actors"]["vale"]["place"] = json!("greek-gate");
+    // Leave the guard a second card for the lane after sharing his request.
+    world.game["actors"]["greek-guard"]["trust"]["vale"] = json!(1);
     world.game["crossings"]["pond-greek-harbor"]["discovered"] = json!(true);
     full_store::seed(&c, &id, &world, "quest-core-fixture", now()).unwrap();
     (path, c, id, world)
@@ -65,6 +67,7 @@ fn quest_core_talk_teaches_its_fact_with_verified_speech_and_replays_it() {
     assert_eq!(disclosure["speaker"], "greek-guard");
     assert_eq!(disclosure["listener"], "vale");
     assert_eq!(disclosure["factId"], TOLD);
+    assert!(disclosure["eventSeq"].is_u64());
     let played_turn = work.context["turn"].clone();
     let interrupted = full_store::world(&c, &id, now()).unwrap();
     assert!(interrupted.game["knowledge"]["known"]["vale"]
@@ -108,7 +111,7 @@ fn quest_core_talk_teaches_its_fact_with_verified_speech_and_replays_it() {
     assert_eq!(learned["kind"], "heard");
     assert_eq!(learned["teller"], "greek-guard");
     assert_eq!(learned["learnedTurn"], played_turn);
-    // The heard lane is a known fact; no quest record joins it.
+    assert_eq!(learned["eventSeq"], disclosure["eventSeq"]);
     assert!(expected.game.get("quests").is_none());
     full::finish_work(&app, &id, duplicate, Err("A duplicate reply.".into())).unwrap();
     full::finish_work(&app, &id, stale_attempt, Err("An earlier attempt.".into())).unwrap();
