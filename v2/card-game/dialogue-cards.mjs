@@ -1,5 +1,7 @@
+import { imageUrl } from "./images.mjs";
 import { cardLevel, rarityColor } from "./rarity.mjs";
 
+const BACK = imageUrl("./assets/card-back.webp", "card");
 const LABELS = { want: "Want", boundary: "Boundary", give: "Given" };
 
 const glyphOf = (card) =>
@@ -24,7 +26,7 @@ function cardView(card, { world, displayName, cardArt, cardIsCovered, speaker })
   return {
     card,
     covered,
-    art: [owner, card.id].filter(Boolean).map((id) => cardArt(id) || ""),
+    art: [owner, card.id].filter(Boolean).map((id) => cardIsCovered?.(id) ? BACK : cardArt(id) || BACK),
     plate: owner ? `${name(owner)} → ${target}` : target,
     aria: `${label} card: ${owner ? `${spoken(owner)} to ${spoken(card.id)}` : spoken(card.id)}`,
     glyph: glyphOf(card),
@@ -67,7 +69,7 @@ export function renderBeatCards(host, cards, options = {}) {
         const thumb = node("img", undefined, "exchange-card-art");
         thumb.alt = "";
         thumb.decoding = "async";
-        if (source) thumb.src = source;
+        thumb.src = source;
         token.append(thumb);
       }
       token.append(node("span", plate, "exchange-card-name"), beatIcon(glyph));

@@ -1,6 +1,5 @@
 import { chromium } from "playwright";
 
-// Use the illustrated stage for input checks. SwiftShader stalls the hand on CPU runners.
 export function launchCardBrowser() {
   return chromium.launch({
     headless: true,
