@@ -29,7 +29,8 @@ function landscape(id) {
   if (!id.startsWith("greek-")) return;
   if (/mycenae|tauris|scythia|delphi|ion-court|oeta|cithaeron|trachis/.test(id)) return "ridge";
   if (/farm|press|acharnae|colonus|argive|argolid|pherae|eleusis|grove/.test(id)) return "fields";
-  if (/underworld|aether|battlefield|hollow|grave|camp/.test(id)) return "wild";
+  if (/underworld|aether/.test(id)) return "river";
+  if (/battlefield|hollow|grave|camp/.test(id)) return "wild";
   if (/athens|assembly|acropolis|city-road|argos|corinth|susa|troezen|piraeus|civic|gate/.test(id)) return "town";
   return "coast";
 }
@@ -169,7 +170,8 @@ function trail(kit, road, surface, seed, grade) {
     road.key === "greek-battlefield/greek-polynices-hollow";
   const greek = start === "greek" || finish === "greek";
   const stars = start === "stars" || finish === "stars";
-  const gravel = road.key === "belfry/clearing" ? { effect: theban.paving.effect, color: "#77948b" } : greek ? theban.paving : stars ? "#9786bb" : theban.trail;
+  const river = /greek-(aether|underworld)/.test(road.key);
+  const gravel = river ? "#3a4765" : road.key === "belfry/clearing" ? { effect: theban.paving.effect, color: "#77948b" } : greek ? theban.paving : stars ? "#9786bb" : theban.trail;
   const soil = greek ? "#af824e" : stars ? "#5e507a" : "#857158";
   const turf = !stars && (greek || start === "garden" || finish === "garden");
   const verge = stars ? "#5e587b" : turf ? { effect: meadow.effect, color: greek ? "#8a9344" : "#719651" } : "#93a897";
@@ -213,7 +215,7 @@ function trail(kit, road, surface, seed, grade) {
     const path = dirt ? theban.trail : gravel;
     if (last) for (let k = 0; k < band.length - 1; k++) {
       const border = Math.abs(k - 4);
-      const tint = border > 2 ? verge : border === 2 && !dirt ? soil : path;
+      const tint = river ? (border > 1 ? "#253553" : path) : border > 2 ? verge : border === 2 && !dirt ? soil : path;
       const light = (border === 4 ? 0.78 : 0.91) + 0.16 * roll(i, 5 + k);
       const left = .5 + (k - 4.5) * .28, right = left + .28;
       const uv = tint === verge && turf ? fieldUV : tint === theban.trail ? [[0, left], [0, right], [1, right], [1, left]] : undefined;
@@ -505,7 +507,7 @@ export function countryside(joins, origin, seed, approaches = []) {
       const hill = noise(roll, u / 11, v / 11);
       const grain = roll(a, b);
       let rise = blend * (3.4 + 6.8 * hill * hill + .72 * noise(roll, u / 6, v / 6));
-      if (cell.form && cell.form !== "wild") {
+      if (cell.form && cell.form !== "wild" && cell.form !== "river") {
         const high = cell.form === "ridge", cultivated = cell.form === "fields";
         const fold = .5 + .5 * Math.cos((u + v*.56)/4.7 + 3.1*hill);
         const crest = smoothStep((d-4.7)/(high ? 11 : 15));
@@ -546,7 +548,7 @@ export function countryside(joins, origin, seed, approaches = []) {
         kit.rock("#536a80",[u,-.19,v],[4.22,height*1.82,3.16],undefined,1,a);
         kit.rock("#6c858d",[u+1.74,-.14,v],[2.93,height,2.24],undefined,1,b);
       }
-      if (sand || !atlas.fields.has(k + 1) || !atlas.fields.has(k - 65536) || !atlas.fields.has(k - 65535)) continue;
+      if (sand || cell.form === "river" || !atlas.fields.has(k + 1) || !atlas.fields.has(k - 65536) || !atlas.fields.has(k - 65535)) continue;
       const h = cell.point[1], d = Math.sqrt(cell.dist), grain = roll(a,b);
       const hasCypress = region === "greek" && d > 4.4 && d < 15 && roll(a + 52, b) > 0.91 &&
           !reserved(u - 2, u + 2, h - 0.4, h + 7, v - 2, v + 2);

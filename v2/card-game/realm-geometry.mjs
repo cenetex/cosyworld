@@ -10,6 +10,8 @@ import { effects, theban } from "./shore-materials.mjs";
 import { buildTerrain } from "./shore-terrain.mjs";
 import { geometry, objectModel } from "./black-pond/ink/pond-world.mjs";
 import { distanceHaze, sceneBuilder, skyFor } from "./black-pond/ink/pond-stage.mjs";
+import { celestialHorizon } from "./landscape/celestial-horizon.mjs";
+import { hillTowns } from "./landscape/hill-towns.mjs";
 import { countryside } from "./landscape/countryside.mjs";
 import { floorMarks, floorMesh, floorSupport } from "./black-pond/ink/stage-floor.mjs";
 import { project, unprojectFloor } from "./black-pond/ink/pond-camera.mjs";
@@ -258,6 +260,11 @@ function roomMesh(build, style, side, cache) {
   return cache("room", settings, () => {
     const mesh = geometry();
     build(mesh, settings);
+    if (!settings.night && /^(greek-(?:road-|piraeus|troy|aulis|pagasae|argive-|marathon|colonus|acharnae|athens|delphi)|forest-garden|wilderness-|ruby-high-courtyard|solar-cloud-landing|hoppycat-signal-jetty)/.test(settings.id)) {
+      for (const [x,y,z] of [[-4,5.21,-12],[-3.16,5.36,-12.39],[-4.61,5.15,-11.41]])
+        for (const side of [-1,1])
+          mesh.triangle([x,y,z],[x+side*.24,y+.09,z],[x+side*.09,y+.067,z-.08],"#484962",15);
+    }
     return [mesh.pack()];
   })[0];
 }
@@ -274,7 +281,7 @@ for (const { from, to, kind } of realmPaths.values()) {
   if (!exits.has(to)) exits.set(to, routeSign(to, from));
 }
 
-export async function prepareRealm(site, style, walk, cache = (_, __, build) => build(), neighbors = [], roads = neighbors) {
+export async function prepareRealm(site, style, walk, cache = (_, __, build) => build(), neighbors = [], roads = neighbors, views = []) {
   const cells = ends(site, style, walk);
   const temporary = walk?.entering != null && !walk.route?.continuous ? 3 : 0;
   for (const cell of cells) if (cell.preview) cell.phase = temporary;
@@ -413,6 +420,11 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   }
   if (!batches.length)
     batches.push(...buildTerrain(({ box }) => box("#292439", [0, 0.25, 0], [6.6, 0.48, 3.8])));
+  if (views.length || /^(elysium-|greek-(aether|underworld))/.test(site.id))
+    batches.push(...buildTerrain(kit => {
+      if (views.length) hillTowns(kit, views, fixed, walk, style.night);
+      celestialHorizon(kit, site, fixed, style);
+    }));
   return { batches, rooms, sampleLights: (camera, t) => sceneryLights(lamps, camera, t) };
 }
 

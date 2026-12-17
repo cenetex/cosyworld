@@ -282,7 +282,7 @@ export function createShoreView({
     const { trip, neighbors, roads } = terrain;
     const { region } = site;
     const key = region.id + JSON.stringify([
-      local, trip?.source, trip?.route?.a.id, trip?.route?.b.id, trip?.route?.link?.form,
+      local, terrain.views, trip?.source, trip?.route?.a.id, trip?.route?.b.id, trip?.route?.link?.form,
       trip?.entering, trip?.leaving,
       roads.map(({ site, route, phase }) => [site.id, route.b.id, phase || 0]),
       neighbors.map(({ site, route, style, scenery }) => [site.id, route.b.id, style, scenery || 0]),
@@ -300,7 +300,7 @@ export function createShoreView({
         if (device !== gpu || device.request !== request) return;
         let count = neighbors.length;
         do {
-          ({batches, rooms, sampleLights} = await realm.prepareRealm(site, local, trip, cache, neighbors.slice(0, count), roads));
+          ({batches, rooms, sampleLights} = await realm.prepareRealm(site, local, trip, cache, neighbors.slice(0, count), roads, terrain.views));
           if (device !== gpu || device.request !== request) return;
           if (batches.length <= 16 && batches.every(b => b.vertices.length <= 200000 * 9)) break;
         } while (--count >= 0);
