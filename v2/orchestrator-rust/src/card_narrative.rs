@@ -615,13 +615,12 @@ pub(crate) fn same_origin(headers: &HeaderMap) -> bool {
         if origin == "null" && site == Some("same-origin") {
             return true;
         }
-        let host = headers.get("host")
-            .and_then(|h| h.to_str().ok())
-            .unwrap_or("");
-        !host.is_empty()
-            && ["https://", "http://"]
-                .iter()
-                .any(|prefix| origin.strip_prefix(prefix) == Some(host))
+        let host = headers.get("host").and_then(|h| h.to_str().ok());
+        host.is_some_and(|h| {
+            !h.is_empty()
+                && (origin.strip_prefix("https://") == Some(h)
+                    || origin.strip_prefix("http://") == Some(h))
+        })
     })
 }
 /// Whether the authored-text catalog lists a scene module or pack this build
