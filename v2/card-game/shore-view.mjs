@@ -115,7 +115,7 @@ export function createShoreView({
     start = 0,
     walk = false;
   const getPalette = () => stageLight(stage).outside;
-  const data = new Float32Array(188);
+  const data = new Float32Array(700);
   const shadows = data.subarray(16, 56);
   const water = data.subarray(56, 60);
   const air = data.subarray(60, 64);
@@ -607,10 +607,10 @@ export function createShoreView({
       models?.step(now, { lights, shadows, water, air });
       const combat = stage.hasAttribute("data-combat");
       castLights(shadows, state, !state.company && combat, crowd);
-      data.set(state.tint, 184);
+      data.set(state.tint, 696);
       if (walk?.tint) {
         const from = walk.tint;
-        for (let i = 0; i < 3; i++) data[184 + i] += (from[i] - state.tint[i]) * (1 - t);
+        for (let i = 0; i < 3; i++) data[696 + i] += (from[i] - state.tint[i]) * (1 - t);
       }
       writeShoreFocus(data, state, combat && !state.company ? canvas.getBoundingClientRect() : rect,
         combat, walk ? t : null, gaze);

@@ -3,6 +3,7 @@ import { conditionsMet, dormant, packPeople } from "../pack-registry.mjs";
 import { actorLevel } from "../pack-rules.mjs";
 import { levelTier } from "../level-tiers.mjs";
 import { isForm } from "../pack-schema-forms.mjs";
+import { bindSoul } from "./astrology.mjs";
 import { curseForm, turnForm } from "./fates.mjs";
 import { handOver, heldFate, layFate } from "./fate-cards.mjs";
 import { crownFor, rivalries } from "./office.mjs";
@@ -194,6 +195,7 @@ export function settleForms(s, nextWant) {
     }
     if (form?.fate === "shade" && a.place === form.home) {
       a.fate = { state: "shade", place: a.place, turn: s.turn };
+      bindSoul(s, id);
       a.want = null;
       delete a.homeward;
     }

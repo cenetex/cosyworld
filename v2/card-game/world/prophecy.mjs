@@ -3,7 +3,7 @@ import { humanAvatarIds } from "../human-cast.mjs";
 import { isForm } from "../pack-schema-forms.mjs";
 import { DAYLIGHT_TURNS } from "../pack-rules.mjs";
 import { fateComing, fateFits, isFateAvatar, layFate } from "./fate-cards.mjs";
-import { DOOM_WANTS, houseOf, houses } from "./astrology.mjs";
+import { bindSoul, DOOM_WANTS, houseOf, houses } from "./astrology.mjs";
 import { hiddenHeirs } from "./office.mjs";
 
 export { burialPlace, homeUnlockedByShade };
@@ -108,6 +108,7 @@ export function settleProphecy(s, { level, rank, home }) {
     if (!doomDue(s, id)) continue;
     const bodyAt = home(s, id) ?? a.place;
     a.fate = { state: "shade", place: a.place, home: bodyAt, turn: s.turn };
+    bindSoul(s, id);
     delete a.homeward;
     if (!humanAvatarIds.includes(id)) a.want = null;
   }

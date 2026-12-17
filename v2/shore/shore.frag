@@ -116,7 +116,7 @@ vec3 brushWash(vec3 c,vec3 at,float strength){
   float value=dot(c,vec3(.30,.58,.12));
   float shadow=1.-smoothstep(.08,.53,value);
   float bright=smoothstep(.47,1.,value);
-  vec3 tint=world[46].rgb;
+  vec3 tint=world[174].rgb;
   vec3 reflected=mix(tint,air.rgb,.32);
   vec3 wash=c*(1.-.24*bright)+reflected*shadow*.24;
   wash=mix(wash,tint,.24+.09*grain);
@@ -219,9 +219,9 @@ void main(){
   float light=smoothstep(.55,.95,dot(c,vec3(.299,.587,.114)));
   c=mix(c,c*vec3(1.025,1.,.955),.5*light)+tooth*.036;
   float blur=.18*smoothstep(10.,42.,z)+.53*(1.-smoothstep(1.1,3.,z));
-  if(world[46].w>0. && !actor && z<650. && mirrorDepth>=0. && (water.w<0. || z<plane)){
-    float field=max(backdropWeight(uv,z,world[44]),backdropWeight(uv,z,world[45]));
-    float wash=field*world[46].w*(1.-smoothstep(46.,110.,z));
+  if(world[174].w>0. && !actor && z<650. && mirrorDepth>=0. && (water.w<0. || z<plane)){
+    float field=max(backdropWeight(uv,z,world[172]),backdropWeight(uv,z,world[173]));
+    float wash=field*world[174].w*(1.-smoothstep(46.,110.,z));
     if(wash>.001){
       c=brushWash(c,camera.xyz+anchor+view*z,wash);
       blur=mix(blur,.62,wash);

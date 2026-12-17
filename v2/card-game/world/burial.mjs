@@ -3,6 +3,7 @@ import { usedUp, useUpForGood } from "../item-use.mjs";
 import { consume } from "../pack-items.mjs";
 import { restForGood } from "./for-good.mjs";
 import { itemPlace, rootHolder } from "./items.mjs";
+import { bindSoul } from "./astrology.mjs";
 import { layCurse } from "./fate-cards.mjs";
 import { king, officePlace, officesOf } from "./office.mjs";
 import { burialPlace } from "./prophecy.mjs";
@@ -71,6 +72,7 @@ export function buryShade(s, action) {
   for (const item of Object.values(s.items || {}))
     if (item.holder === id) item.holder = home;
   if (s.actors[id].heldItem !== undefined) s.actors[id].heldItem = null;
+  bindSoul(s, id);
   Object.assign(s.actors[id].fate, { state: "grave", place: home, buriedAt: s.turn });
   s.actors[id].place = home;
   return true;

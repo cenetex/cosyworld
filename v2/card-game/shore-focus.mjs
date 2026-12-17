@@ -54,8 +54,8 @@ export function writeShoreFocus(data, state, rect, combat, travel, gaze) {
   const wide = state.frame?.kind === "vista" || state.frame?.kind === "detail";
   const strength = travel != null ? .45 - .36 * Math.sin(Math.PI * travel) ** 2
     : active ? 1 : wide ? .13 : .45;
-  data.fill(0, 176, 184);
-  let i = 176;
+  data.fill(0, 688, 696);
+  let i = 688;
   for (const id of [a, b === a ? null : b]) {
     if (!id) continue;
     const point = face(state.actors.find(actor => actor.id === id), combat && !state.company, rect);
@@ -63,5 +63,5 @@ export function writeShoreFocus(data, state, rect, combat, travel, gaze) {
     data.set(point, i);
     i += 4;
   }
-  data[187] = i === 176 ? 0 : strength * (1 - gaze);
+  data[699] = i === 688 ? 0 : strength * (1 - gaze);
 }

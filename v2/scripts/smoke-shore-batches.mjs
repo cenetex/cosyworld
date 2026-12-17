@@ -17,7 +17,7 @@ export async function checkTerrainBatches(browser, origin) {
       const gpu = await create({ canvas });
       if (gpu._init() !== 1) throw Error("Shore initialization failed");
       const gl = canvas.getContext("webgl2");
-      const data = (gpu.sceneData = new Float32Array(188));
+      const data = (gpu.sceneData = new Float32Array(700));
       data.set([256, 256, 0, 1, 0, 1, 0, 0, 0.65, 0.65, 0.5, 1]);
       data.set([1, 1, 1], 132);
       const [{ vertices }] = buildTerrain(({ quad }) => {
@@ -145,8 +145,8 @@ export async function checkTerrainBatches(browser, origin) {
         data[3] = mode;
         function sample(strength, depth = 1.6, mirror = 0) {
           data[15] = mirror;
-          data.set([.45, .75, depth, .72, .55, .75, depth, mode === 1 ? 0 : .72], 176);
-          data.set([.38, .6, .89, strength], 184);
+          data.set([.45, .75, depth, .72, .55, .75, depth, mode === 1 ? 0 : .72], 688);
+          data.set([.38, .6, .89, strength], 696);
           if (!gpu._frame(256, 256, mode, 0)) throw Error("Backdrop frame failed");
           return [[88, 128], [128, 128], [128, 216]].map(([x,y]) => {
             gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixels);

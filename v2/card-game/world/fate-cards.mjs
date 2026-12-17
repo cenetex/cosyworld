@@ -1,3 +1,4 @@
+import { bindSoul } from "./astrology.mjs";
 import { earnedTrust } from "./company.mjs";
 import { dormant, entityActive, packPeople, packPlaces, wasOf } from "../pack-registry.mjs";
 import { controlledByHuman, fateAvatars, humanAvatarIds } from "../human-cast.mjs";
@@ -300,6 +301,7 @@ export function installFates(s) {
     if (a.fateStack && !FATE_IDS.has(id)) delete a.fateStack;
   for (const id of Object.values(FATE_AVATAR)) if (s.actors?.[id]) s.actors[id].fateStack ??= [];
   for (const [id, a] of Object.entries(s.actors ?? {})) {
+    if (a.fate) bindSoul(s, id);
     if (a.doom && a.doom.remaining === undefined) a.doom.remaining = DOOM_WANTS;
     const curse = a.curse;
     if (!curse) continue;
@@ -351,6 +353,9 @@ export function validShears(world) {
 export function validFateCards(world, id) {
   const actor = world.actors[id];
   if (actor.curse !== undefined) return false;
+  if (actor.fate?.soulBearer !== undefined &&
+      (humanAvatarIds.includes(id) || !humanAvatarIds.includes(actor.fate.soulBearer) ||
+       !["shade", "grave"].includes(actor.fate.state))) return false;
   if (actor.curses !== undefined && (!plain(actor.curses) || Object.entries(actor.curses).some(([fate, c]) =>
     !CURSES.includes(fate) || !plain(c) || typeof c.by !== "string" || !turnOk(world, c.turn))))
     return false;
