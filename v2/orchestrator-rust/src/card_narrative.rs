@@ -606,16 +606,16 @@ fn refusal(status: StatusCode, message: &str, retry_after: &str) -> Response {
         .into_response()
 }
 pub(crate) fn same_origin(headers: &HeaderMap) -> bool {
-    if headers
-        .get("sec-fetch-site")
-        .is_some_and(|v| v == "cross-site")
-    {
+    let site = headers.get("sec-fetch-site").and_then(|v| v.to_str().ok());
+    if site == Some("cross-site") {
         return false;
     }
     headers.get("origin").is_none_or(|origin| {
         let origin = origin.to_str().unwrap_or("");
-        let host = headers
-            .get("host")
+        if origin == "null" && site == Some("same-origin") {
+            return true;
+        }
+        let host = headers.get("host")
             .and_then(|h| h.to_str().ok())
             .unwrap_or("");
         !host.is_empty()
