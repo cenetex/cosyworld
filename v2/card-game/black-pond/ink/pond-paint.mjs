@@ -4,6 +4,8 @@ import { brush as loadBrush } from "../paint.mjs";
 import { shade, sunMap } from "./stage-shadows.mjs";
 import { constellations } from "./constellations.mjs";
 import { realmSky } from "./realm-sky.mjs";
+const emptySky = new Float32Array(36);
+emptySky[0] = -1;
 const daylight = skyPalette([1, 1, 1], 0, false, false);
 const common = `
 precision highp float;
@@ -284,11 +286,12 @@ const sky =
   `
 uniform sampler2D brushMap;
 uniform float skyCover;
-uniform vec4 astrology[2];
+uniform vec4 astrology[9];
+vec4 houseData(int i){return astrology[1+i];}
 uniform float pixelAngle;
 ${constellations}
 vec3 nightSky(vec3 c,vec2 p,float grade){
-  return velvet(c,p,astrology[0],astrology[1],grade,clock,frame.w,pixelAngle);
+  return velvet(c,p,astrology[0],grade,clock,frame.w,pixelAngle);
 }
 ${realmSky}
 in vec2 uv;
@@ -531,7 +534,7 @@ export function painter(gl, sharedDepth = false) {
       const sky = use(skyPass);
       gl.uniform1i(sky.brushMap, 3);
       gl.uniform1f(sky.pixelAngle, 1 / (h * lens));
-      gl.uniform4fv(sky["astrology[0]"], astro?.length === 8 ? astro : [-1,0,0,0,0,0,0,0]);
+      gl.uniform4fv(sky["astrology[0]"], astro ?? emptySky);
       function horizonPass(id, cover) {
         if (id < 0 || cover <= 0) return;
         gl.uniform1i(sky.realm, id);

@@ -92,7 +92,7 @@ export function createSfx({
     if ((!final && lastSky.steps <= prior.steps) || !build()) return false;
     void wakeContext(context);
     const { house, progress } = starReading(world, id);
-    const root = [220, 261.63, 293.66, 329.63][house];
+    const root = [220, 164.81, 261.63, 196, 293.66, 174.61, 329.63, 246.94][house];
     const intervals = final ? [1, 1.5, 2] : [1, 1.5 + (1 - progress) / 4];
     intervals.forEach((ratio, i) => {
       const at = context.currentTime + .23 * i;

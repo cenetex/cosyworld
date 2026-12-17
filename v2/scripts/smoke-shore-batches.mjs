@@ -17,7 +17,7 @@ export async function checkTerrainBatches(browser, origin) {
       const gpu = await create({ canvas });
       if (gpu._init() !== 1) throw Error("Shore initialization failed");
       const gl = canvas.getContext("webgl2");
-      const data = (gpu.sceneData = new Float32Array(148));
+      const data = (gpu.sceneData = new Float32Array(176));
       data.set([256, 256, 0, 1, 0, 1, 0, 0, 0.65, 0.65, 0.5, 1]);
       data.set([1, 1, 1], 132);
       const [{ vertices }] = buildTerrain(({ quad }) => {

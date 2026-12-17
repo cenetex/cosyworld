@@ -100,10 +100,12 @@ vec3 comet(vec2 p,vec2 socket,float progress,float t){
   return fire*fade*(1.+progress)+vec3(1.,.6,.12)*(head+.42*exp(-length(v)*.043))
     +vec3(1.,.95,.76)*smoothstep(.63,1.7,head);
 }
-vec3 chart(vec2 uv,vec4 fate,vec4 graves,float t,float pixel){
+vec3 chart(vec2 uv,vec4 viewer,float t,float pixel){
   float index=clamp(floor((uv.x+.27)/.56),-1.,2.);
   bool mainHouse=index==0.;
-  int house=int(mod(max(fate.x,0.)+index,4.));
+  int house=int(mod(max(viewer.x,0.)+index,8.));
+  vec4 other=houseData(house);
+  vec4 fate=mainHouse?viewer:vec4(float(house),other.y,other.z,other.w-1.);
   float span=mainHouse?.00152:.00104;
   vec2 p=(uv-vec2(.56*index,.05*sin(4.*index)))/span;
   if(abs(p.x)>188.||abs(p.y)>148.)return vec3(0.);
@@ -117,17 +119,17 @@ vec3 chart(vec2 uv,vec4 fate,vec4 graves,float t,float pixel){
   float dust=exp(-.082*ink.x);
   vec3 col=(house%2==1?vec3(.89,.61,1.):vec3(.41,.69,1.))*(.76*line+.15*dust)*silk;
   col+=vec3(.89,.94,1.)*(1.29*star+.66*exp(-.21*ink.y));
-  float approach=mainHouse&&fate.w==1.?smoothstep(0.,.81,fate.y):0.;
+  float approach=fate.w==1.?smoothstep(0.,.81,fate.y):0.;
   vec3 gold=vec3(1.,.66,.22);
   col=mix(col,gold*(line*1.34+dust*.51)+vec3(1.,.9,.63)*(star*1.52+.93*exp(-.17*ink.y)),approach);
   if(!mainHouse)col*=.58;
   float edge=(1.-smoothstep(126.,148.,abs(p.y)))*(1.-smoothstep(158.,177.,abs(p.x)));
-  float light=graves[house];
+  float light=other.x;
   if(light>0.){
     float a=2.25+float(house)*.51;
     col+=edge*silver(p-vec2(151.*cos(a),116.*sin(a)),light,.81);
   }
-  if(!mainHouse||fate.x<0.)return col;
+  if(fate.x<0.||fate.w<0.)return col;
   vec2 q=p-socket;
   col*=smoothstep(5.,13.,length(q));
   if(fate.w>1.5)return col*(fate.w>2.5?1.:.64)+edge*silver(q,fate.z,1.);
@@ -136,7 +138,7 @@ vec3 chart(vec2 uv,vec4 fate,vec4 graves,float t,float pixel){
   vec2 orbit=p-vec2(131.*cos(angle),83.*sin(angle)+18.);
   return col+edge*gold*gleam(orbit,6.7+.35*sin(t*1.8));
 }
-vec3 velvet(vec3 base,vec2 view,vec4 fate,vec4 graves,float dark,float t,float aspect,float pixel){
+vec3 velvet(vec3 base,vec2 view,vec4 viewer,float dark,float t,float aspect,float pixel){
   float weight=smoothstep(.37,.72,dark)*smoothstep(.125,.29,view.y);
   if(weight<=0.)return base;
   float portrait=1.-smoothstep(.58,1.28,aspect);
@@ -153,7 +155,7 @@ vec3 velvet(vec3 base,vec2 view,vec4 fate,vec4 graves,float dark,float t,float a
   vec2 v=fract(cell)-vec2(.22+.54*fract(17.*seed),.26+.51*fract(29.*seed));
   float frost=exp(-12.*length(v))*smoothstep(.58,.93,seed)*(.72+.2*sin(t+seed*112.));
   cloth+=vec3(.78,.92,1.)*frost;
-  cloth+=chart(local,fate,graves,t,pixel/(1.+.32*portrait));
+  cloth+=chart(local,viewer,t,pixel/(1.+.32*portrait));
   return mix(base,.16*base+cloth,weight);
 }
 `;

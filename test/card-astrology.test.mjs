@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
-import { houses, starReading } from "../v2/card-game/world/astrology.mjs";
+import { bearers, houses, starReading, houseOf } from "../v2/card-game/world/astrology.mjs";
 import { applyDeathCurse, doomDue, foresight, settleProphecy, tickDoom } from "../v2/card-game/world/prophecy.mjs";
 
 const prophet = "greek-tiresias";
@@ -9,7 +9,7 @@ const read = (s) => starReading(s, "vale");
 it("moves a living star with each fulfillment and remembers it across saves", () => {
   const s = createWorld({ seed: 4 });
   const start = read(s);
-  expect(start).toMatchObject({ state: "living", house: 1 });
+  expect(start).toMatchObject({ state: "living", house: 6 });
   for (let i = 1; i <= 12; i++) {
     tickDoom(s, "vale");
     expect(read(s)).toEqual({ ...start, progress: (i % 12) / 12 });
@@ -42,4 +42,10 @@ it("waits safely through successive nights and settles on the third fulfilled wa
   tickDoom(next, "vale");
   expect(next.actors.vale.starSteps).toBe(3);
   expect(read(next)).toEqual({ state: "shade", progress: 1, house: start.house });
+});
+
+it("keeps one distinct sign for each traveler across worlds", () => {
+  expect(bearers.map(id => houses[houseOf({ run: { seed: 42 } }, id)]))
+    .toEqual(["Moth", "Bat", "Bell", "Hush", "Scarf", "Shroud", "Lamp", "Eclipse"]);
+  for (const id of bearers) expect(houseOf({}, id)).toBe(houseOf({ run: { seed: 5 } }, id));
 });
