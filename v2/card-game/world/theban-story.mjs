@@ -72,6 +72,8 @@ export function thebanStep(s, number, event) {
     if (!s.thebanWitnesses?.family && !buried(s)) return 0;
     if (!interaction(event, antigone)) return 1;
     if (talk && (buried(s) || event.locationId === rite.grave)) return 10;
+    if (event.verb === "accompany" && event.accepted && event.destinationId === rite.grave &&
+        s.actors[antigone].place === rite.grave && s.actors[event.actorId].place === rite.grave) return 10;
     const rites = s.packs[rite.pack].receipts;
     return event.verb === "give" && event.accepted && event.locationId === rite.grave &&
       [...sea.rites, rite.burialChoice]
@@ -79,7 +81,7 @@ export function thebanStep(s, number, event) {
   }
   if (number === 20) {
     if (!both(s)) return s.thebanWitnesses ? 1 : 0;
-    return buried(s) && wait && event.locationId === well ? 10 : 2;
+    return buried(s) && ((talk && interaction(event, elder)) || (wait && event.locationId === well)) ? 10 : 2;
   }
   if (!buried(s)) return 0;
   const absent = s.actors[seer]?.fate || !entityActive(s, seer);
