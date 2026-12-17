@@ -336,12 +336,11 @@ try {
       card.locator(".quest-head")
         .evaluate((el) => {
           const verb = el.querySelector(".quest-verb");
+          const label = document.createRange();
+          label.selectNodeContents(verb);
           return {
             name: verb.textContent,
-            lines: Math.round(
-              verb.getBoundingClientRect().height /
-                parseFloat(getComputedStyle(verb).lineHeight),
-            ),
+            lines: label.getClientRects().length,
             color: getComputedStyle(el).color,
           };
         });

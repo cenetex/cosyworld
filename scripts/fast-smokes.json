@@ -1,8 +1,14 @@
 {
   "about": "Browser smokes for main's checks beside each .dev build (.github/workflows/fast-check.yml), chosen in scripts/select-fast-smokes.mjs from the files changed since the checks last passed. The core smokes run every time, so only fast ones belong there. A changed smoke script runs too, then every smoke the rules below select; a core smoke a rule names runs once. A browser smoke checks what the page shows and how it responds, in a few plays from a saved world: a story's rules belong in the unit tests, not in a walk through the browser. Each smoke serves the static card game; smokes in needsRust start the Rust server and are never packed here.",
   "packing": {
-    "about": "The chosen smokes are packed longest first into as few jobs as keep each lane near targetSeconds, up to twelve browser jobs on large deployments. GitHub queues any excess until one of the account's 20 runner slots opens. A smoke must run in budgetSeconds. Those measured over it are listed in overBudget: a rule never selects them, and they run only when their own script changes, until they are shortened and leave the list. The list only shrinks. Each job runs lanes smokes at a time. seconds holds each smoke's measured run time (fast check p50 to 2026-11-24, else the nightly's); an unlisted smoke counts defaultSeconds.",
-    "jobs": 12,
+    "about": "The chosen smokes are packed longest first into as few jobs as keep each lane near targetSeconds, up to sixteen browser jobs on large deployments. GitHub queues any excess until one of the account's 20 runner slots opens. A smoke must run in budgetSeconds. Those measured over it are listed in overBudget: a rule never selects them, and they run only when their own script changes, until they are shortened and leave the list. The list only shrinks. Each job runs lanes smokes at a time. seconds holds each smoke's measured run time (fast check p50 to 2026-11-24, else the nightly's); an unlisted smoke counts defaultSeconds.",
+    "jobs": 16,
+    "sections": {
+      "smoke-card-shore": {
+        "station": 180, "crossings": 380, "coastWalk": 230,
+        "escortWalk": 400, "meetings": 370, "standoff": 235
+      }
+    },
     "lanes": 1,
     "targetSeconds": 45,
     "budgetSeconds": 150,

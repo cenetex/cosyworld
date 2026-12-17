@@ -287,9 +287,9 @@ body .play-dock .hand-wrap #hand.hand > .card-frame:is([data-quest-owner], .want
 #hand .want-frame:not([data-want="arcanum"]) .quest-head {
   justify-content: center;
   text-align: center;
-  padding: 6px 3px 14px;
+  padding: 6px 1px 14px;
   font-size: clamp(10px, calc(var(--card-height) * 0.052), 12px);
-  letter-spacing: 0.025em;
+  letter-spacing: 0;
   gap: 0;
 }
 #hand .want-frame:not([data-want="arcanum"]) .quest-screen {

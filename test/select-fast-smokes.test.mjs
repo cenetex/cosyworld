@@ -246,6 +246,15 @@ describe("fast check smoke packing", () => {
       .toBeLessThanOrEqual(Math.max(...Object.values(packing.seconds)));
   });
 
+  it("runs every WebGL section once when the shore journey changes", () => {
+    const packs = packSmokes(pick("v2/scripts/smoke-card-shore.mjs"), config);
+    const sections = ["station", "crossings", "coastWalk", "escortWalk", "meetings", "standoff"];
+    expect(split(packs).sort()).toEqual([
+      ...config.core, ...sections.map(name => "smoke-card-shore:" + name),
+    ].sort());
+    expect(packs.length).toBeLessThanOrEqual(packing.jobs);
+  });
+
   it("uses fewer jobs for fewer smokes, longest first", () => {
     const packs = packSmokes(config.core, config);
     expect(packs.length).toBeLessThan(packing.jobs);
