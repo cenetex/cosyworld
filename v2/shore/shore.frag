@@ -130,19 +130,20 @@ vec2 poolWeight(vec2 ray,float z,vec4 head,bool actor){
   vec3 delta=vec3(ray*z-axis*head.z,z-head.z)/metres;
   if(actor){
     vec3 shoulder=(delta+vec3(.035,.19,0.))*vec3(3.5,1.92,3.7);
-    return vec2(.14*exp(-dot(shoulder,shoulder)),0.);
+    return vec2(.075*exp(-dot(shoulder,shoulder)),0.);
   }
   vec3 floorSpot=vec3(delta.x+.18*delta.z+.08,delta.y+.91,delta.z-.04);
   floorSpot*=vec3(1.54,4.6,1.85);
-  float floorLight=.84*exp(-dot(floorSpot,floorSpot));
+  float floorLight=.32*exp(-dot(floorSpot,floorSpot));
   vec2 beam=(ray-axis)*head.z/metres;
   beam.y+=.20;
   beam.x-=.34*beam.y;
   float low=smoothstep(.63,.85,-delta.y);
   beam*=vec2(mix(3.04,2.43,low),1.63);
-  float spread=mix(.49,.64,low)*exp(-dot(beam,beam));
+  float spread=mix(.245,.28,low)*exp(-dot(beam,beam));
   float behind=smoothstep(-.12,.34,delta.z)*(1.-smoothstep(1.1,4.6,delta.z));
-  return vec2(max(floorLight,spread*behind),low);
+  float wall=spread*behind;
+  return vec2(length(vec2(floorLight,wall)),low);
 }
 vec3 poolLight(vec3 c,vec3 at,vec2 ray,float z,bool actor){
   vec2 a=poolWeight(ray,z,world[172],actor);
@@ -157,8 +158,9 @@ vec3 poolLight(vec3 c,vec3 at,vec2 ray,float z,bool actor){
     float stroke=noise(p*vec2(1.9,4.7));
     float brush=noise(p*vec2(13.,1.7)+stroke*1.6);
     float low=dot(vec2(a.x,b.x),vec2(a.y,b.y))/(a.x+b.x);
-    hue*=mix((.52+.76*c)*(.86+.28*brush),vec3(1.),low);
-    gain*=(.82+.36*stroke)*(.69+.31*smoothstep(.02,.3,value));
+    hue*=mix((.52+.76*c)*(.92+.16*brush),vec3(1.),low);
+    gain*=(.9+.2*stroke)*(.69+.31*smoothstep(.02,.3,value));
+    gain*=1.-.55*smoothstep(.52,.88,value);
   }
   return c+gain*hue*max(vec3(0.),1.-c);
 }
@@ -267,7 +269,7 @@ void main(){
     }
   }
   if(world[175].w>0. && mirrorDepth>=0. && z<80. && (water.w<0. || z<plane) &&
-    (sampleColor.a>.4 || abs(sampleColor.a-.25)<.009)){
+    (actor || (sampleColor.a>.4 && sampleColor.a<.53) || abs(sampleColor.a-.25)<.009)){
     c=poolLight(c,camera.xyz+anchor+view*z,ray,z,actor);
   }
   frag=vec4(c,params.w>1.5 && !actor ? mix(blur,1.,skyCover) : 1.);
