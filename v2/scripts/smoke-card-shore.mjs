@@ -779,6 +779,7 @@ async function meetings() {
 }
 async function standoff() {
   const battle = await scene();
+  await battle.clock.install();
   await battle.goto(url + "&shore=3d");
   await battle.locator('[data-shore-model="moth"]').waitFor();
   await battle.evaluate(() => {
@@ -853,7 +854,20 @@ async function standoff() {
   await battle.keyboard.press("Escape");
   await battle.locator('#hand .card[aria-pressed="true"]').first().waitFor({ state: "detached" });
   await selectCard(battle, "moth");
-  await readyActionButton(battle, "attack").click();
+  const attack = readyActionButton(battle, "attack");
+  await attack.focus();
+  // Give software WebGL time to compile both portraits before the first strike.
+  await battle.clock.pauseAt(new Date(await battle.evaluate(() => Date.now() + 1500)));
+  await battle.keyboard.press("Enter");
+  for (let tick = 0; tick < 60; tick++) {
+    await battle.clock.runFor(50);
+    if (await battle.evaluate(() => window.standoffSamples.some(s => s.phase === "telegraph"))) break;
+    if (await battle.locator("#stage[data-combat]").count()) {
+      await battle.waitForFunction(() => window.standoffSamples.some(s => s.phase === "telegraph"), null, { polling: 50 });
+      break;
+    }
+  }
+  await battle.clock.resume();
   await settleHand(battle);
   await battle.waitForFunction(() => window.standoffSamples.some(
     (s) => s.actorId === "vale" && s.phase === "impact",
