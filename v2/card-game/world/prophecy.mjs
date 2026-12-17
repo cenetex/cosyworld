@@ -116,17 +116,18 @@ export function settleProphecy(s, { level, rank, home }) {
 const fated = (s, id) =>
   !s.actors[id].fate && (packPeople[id]?.poses || []).some((p) => isForm(p) && p.fate === "shade");
 
-const bereaved = (s, id) => fateComing(s, id, "death") && !s.actors[id].fate;
-const wanting = (s, id, prophet) => !s.actors[id].fate && s.actors[id].doom?.by === prophet || bereaved(s, id);
-
-export function foresight(s, id, nameOf) {
+export function foresight(s, id, nameOf, listener = null) {
   if (!packPeople[id]?.prophesies) return [];
+  const foreseen = (other) => {
+    const a = s.actors[other];
+    return !a.fate && ((a.doom && (a.doom.by === id || other === listener)) || fateComing(s, other, "death"));
+  };
   return Object.keys(s.actors)
-    .filter((other) => other !== id && !dormant(s, other) && (wanting(s, other, id) || entityActive(s, other) && fated(s, other)))
-    .sort((x, y) => entityActive(s, y) - entityActive(s, x) || x.localeCompare(y))
+    .filter((other) => other !== id && !dormant(s, other) && (foreseen(other) || entityActive(s, other) && fated(s, other)))
+    .sort((x, y) => Number(y === listener) - Number(x === listener) || entityActive(s, y) - entityActive(s, x) || x.localeCompare(y))
     .slice(0, FORESIGHT_LIMIT)
     .map((other) => {
-      if (!wanting(s, other, id)) return `I know ${nameOf(other)} will die at home.`;
+      if (!foreseen(other)) return `I know ${nameOf(other)} will die at home.`;
       const doom = s.actors[other].doom;
       if (!doom) return `I know Death is coming for ${nameOf(other)}.`;
       const left = doom.remaining;

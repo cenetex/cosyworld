@@ -562,7 +562,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
         ...firstLoafFacts(world, id, nameOf),
         ...(id === AJAX && id === shade ? ajaxOfferingReceipts(world) : []),
         ...(glimpsed ? [glimpsed] : []),
-        ...foresight(world, id, nameOf),
+        ...foresight(world, id, nameOf, played?.verb === "talk" && played.targetId === id ? played.actorId : null),
         ...(cause
           ? [rumourWords(world, cause, {
               name: nameOf,
