@@ -56,15 +56,11 @@ if (shots) await mkdir(shots, { recursive: true });
 // The place that deals the most cards, with one locked box and a Rare or better
 // among them when one does. Counted now, from the rules, not named.
 function chooseScenario() {
+  const seed = createWorld({ opening: false, seed: 7 });
   let best = null;
   for (const place of Object.keys(places)) {
-    let world;
-    try {
-      world = createWorld({ opening: false, seed: 7 });
-      world.actors.vale.place = place;
-    } catch {
-      continue;
-    }
+    const vale = { ...seed.actors.vale, place };
+    const world = { ...seed, actors: { ...seed.actors, vale } };
     let here;
     try {
       here = availableCards(world).filter(
