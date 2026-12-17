@@ -2289,9 +2289,9 @@ body .beat-live {
 /* An action with no speech is one line, as a play folds into the stream:
    the figure, then the caption, which names who acted. */
 #speech-row[data-beat="action"] {
-  grid-template-areas: "portrait line heading";
+  grid-template-areas: "portrait line heading" "hint hint hint";
   grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-rows: auto;
+  grid-template-rows: auto auto;
   align-content: center;
   align-items: center;
 }
@@ -3119,26 +3119,21 @@ body .beat-stack > .action-panel[data-card-tap]:not([hidden]) {
   overflow: hidden;
   flex-wrap: nowrap;
   align-content: stretch;
-  cursor: pointer;
 }
 .beat-action[data-card-tap] #card-actions {
   display: contents;
 }
-#speech-row[data-beat="action"] .speech-hint {
-  position: absolute;
-  right: 12px;
-  bottom: 6px;
-}
-.beat-action[data-card-tap]
-  #card-actions
-  button:is(:hover, :focus-visible, :active) {
-  background: transparent;
-}
 .beat-stack > .action-panel[data-avatar][data-card-tap] {
   border: 1px solid var(--beat-divider);
 }
+#action-beat[data-card-tap]:has(button[data-tap-verb]:enabled) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  row-gap: 0;
+}
 #action-beat[data-card-tap] .action-beat-body {
-  padding-bottom: calc(1rem + 16px);
+  grid-column: 2;
 }
 .action-panel[data-card-tap] .action-beat-text {
   display: block;
@@ -3151,19 +3146,89 @@ body .beat-stack > .action-panel[data-card-tap]:not([hidden]) {
   font-weight: 700;
   color: inherit;
 }
-.beat-action[data-card-tap] #card-actions button {
+#speech-row {
+  --cue-height: 46px;
+}
+body .beat-stack:not([data-action="true"]) > #speech-row:has(#speech-hint:not([hidden])) {
+  padding-inline: 10px;
+  padding-bottom: 9px;
+  cursor: pointer;
+}
+#speech-hint,
+#action-beat[data-card-tap] #card-actions button[data-tap-verb]:enabled {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  align-self: end;
+  min-height: var(--cue-height, 46px);
+  width: min(100% - 20px, 340px);
+  padding: 8px 16px;
+  border: 1px solid #ffdfa0;
+  border-radius: 12px;
+  background: linear-gradient(#ffdf9d, #e2ae5f);
+  box-shadow: inset 0 0 0 2px #fce4ad, inset 0 0 0 3px #945a2380, 0 2px 4px #0006;
+  color: #31200e;
+  font: bold 1.0625rem/1.2 Georgia, serif;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+#speech-hint {
+  width: min(100%, 340px);
+  margin-top: 6px;
+}
+#action-beat[data-card-tap] #card-actions button[data-tap-verb]:enabled {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin: 4px 0 9px;
+}
+#action-beat[data-card-tap] #card-actions button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+#speech-hint::after,
+#action-beat[data-card-tap] button[data-tap-verb]:enabled::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin-left: 12px;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  rotate: 45deg;
+}
+#action-beat[data-card-tap] #card-actions button[data-destructive]:enabled {
+  background: #60282c;
+  border-color: #ec9b92;
+  color: #ffe8df;
+  box-shadow: inset 0 0 0 2px #421c20;
+}
+#speech-row:has(#dialogue-advance:focus-visible) #speech-hint,
+#action-beat[data-card-tap] #card-actions button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  #speech-row:hover #speech-hint,
+  #action-beat[data-card-tap] #card-actions button[data-tap-verb]:enabled:hover {
+    outline: 1px solid #ffe0a4;
+  }
+}
+#speech-row:active #speech-hint,
+#action-beat[data-card-tap] #card-actions button:enabled:active {
+  opacity: .83;
+}
+#action-beat[data-card-tap] #card-actions button:is(:disabled, [data-blocked]) {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
-  min-width: 0;
   padding: 6px 12px;
   color: var(--muted);
-  font: 0.75rem/1rem Arial, sans-serif;
-}
-.beat-action[data-card-tap] #card-actions button[data-destructive] {
-  color: var(--danger);
+  font: .875rem/1.2 Arial, sans-serif;
 }
 .beat-action[data-card-tap] .action-beat-note a {
   position: relative;
