@@ -374,6 +374,8 @@ try {
         const back = box("#beat-behind"),
           card = box("#speech-row"),
           text = box("#dialogue-text"),
+          tray = box("#card-exchange-tray"),
+          exchange = box("#card-exchange-tray .exchange-card"),
           name = box("#speaker"),
           words = document.querySelector("#dialogue-text");
         return {
@@ -385,6 +387,9 @@ try {
           peek: card.top - back.top,
           narrower: back.width < card.width,
           stack: card.bottom - back.top,
+          trayHeight: tray.height,
+          exchangeVisible: exchange.width > 0 && exchange.height > 0 && exchange.top >= text.bottom &&
+            exchange.left >= card.left && exchange.right <= card.right && exchange.bottom <= card.bottom,
         };
       });
       assert(layout.narrower, "The card behind is smaller than the front.");
@@ -396,9 +401,10 @@ try {
       assert(layout.fullWidth, "The speech runs the card's full width.");
       assert(layout.wholeLine, "The front card shows the whole line.");
       if (width < 700) {
-        // The peek, name row and two-line reply fit the fixed box.
+        assert(layout.exchangeVisible, "Pip's request card fits below the reply.");
+        assert(layout.trayHeight <= 28, "The phone exchange fits in one row.");
         assert(
-          layout.stack <= 100,
+          layout.stack - layout.trayHeight <= 100,
           `The phone stack stays compact: ${layout.stack}`,
         );
       }
