@@ -59,12 +59,12 @@ describe("bereaved fate", () => {
     setFate(s, friend, "death");
     expect(s.actors[friend].doom).toBeUndefined();
     deliver(s, friend);
-    expect(s.actors[friend].doom).toMatchObject({ by: dead, remaining: 3, turn: s.turn });
+    expect(s.actors[friend].doom).toMatchObject({ by: dead, turn: s.turn });
   });
 
   it("a death card shows in a prophet's foresight, before and after it passes", () => {
     const prophet = Object.keys(packPeople).find((id) => packPeople[id].prophesies);
-    const line = `I know ${friend} will die after 3 wants.`;
+    const line = `I know Death is coming for ${friend}.`;
     const s = dying();
     setFate(s, friend, "mute");
     expect(foresight(s, prophet, (id) => id)).not.toContain(line);

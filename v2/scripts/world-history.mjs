@@ -3,7 +3,6 @@ import { enableMotives } from "../card-game/motives.mjs";
 import { fateAvatars, humanAvatarIds } from "../card-game/human-cast.mjs";
 import { levelOf } from "../card-game/want.mjs";
 import { levelTier } from "../card-game/level-tiers.mjs";
-import { DOOM_WANTS } from "../card-game/world/prophecy.mjs";
 import { residentForm } from "../card-game/world/forms.mjs";
 import { rootHolder } from "../card-game/world/items.mjs";
 import { boxDefs, boxOpen } from "../card-game/world/boxes.mjs";
@@ -121,9 +120,9 @@ const diff = (a, b, path, out) => {
   return out;
 };
 
-const rearmed = (end, id, a) => {
-  const out = { ...a }, level = levelOf(end, id);
-  if (a.doom) out.doom = { ...a.doom, turn: end.turn, remaining: DOOM_WANTS };
+const rearmed = (end, a) => {
+  const out = { ...a };
+  if (a.doom) out.doom = { ...a.doom, turn: end.turn };
   return out;
 };
 
@@ -133,7 +132,7 @@ export function changes(start, end, scene) {
   for (const id of residentsOf(end)) {
     const a = end.actors[id], was = start.actors[id];
     const kept = [start, plainWorld()].every((s) => entityActive(s, a.place)) ? a : { ...a, place: was.place, stay: was.stay };
-    diff(without(was, RESTING), without(rearmed(end, id, kept), RESTING), ["actors", id], out);
+    diff(without(was, RESTING), without(rearmed(end, kept), RESTING), ["actors", id], out);
   }
   for (const id of thebesCast) {
     const was = start.actors[id], now = end.actors[id];
@@ -142,7 +141,7 @@ export function changes(start, end, scene) {
     for (const key of FATED)
       if (Object.hasOwn(now, key)) fated[key] = now[key];
       else delete fated[key];
-    diff(was, rearmed(end, id, fated), ["actors", id], out);
+    diff(was, rearmed(end, fated), ["actors", id], out);
   }
   for (const id of Object.keys(end.items).sort())
     if (!guarded.has(id) && !protectedRoot(start, id)) {

@@ -2,7 +2,6 @@ import { packThings } from "../pack-registry.mjs";
 import { bringBack, useUp } from "../item-use.mjs";
 import { heldItem } from "../held-item.mjs";
 import { holdsFate, isFateAvatar } from "./fate-cards.mjs";
-import { DOOM_WANTS } from "./prophecy.mjs";
 import { leaveStandoff } from "./standoffs.mjs";
 import { isWildernessMonster } from "./wilderness.mjs";
 
@@ -48,7 +47,7 @@ export function arrowDeath(s, c, actor, hit, nameOf) {
     return null;
   (a.curses ??= {}).death = { by: actor, turn: s.turn };
   (a.fateCards ??= {}).death = s.turn;
-  a.doom = { by: actor, turn: s.turn, remaining: DOOM_WANTS, card: strung };
+  a.doom = { by: actor, turn: s.turn, card: strung };
   const snapped = unstring(s, strung, actor).map((id) => ` ${capital(the(nameOf(id)))} snaps.`).join("");
   const ends = leaveStandoff(s, c, hit) ? " The battle ends." : "";
   return {

@@ -1,3 +1,4 @@
+import { deathDusk } from "../v2/card-game/world/astrology.mjs";
 import { describe, expect, it } from "vitest";
 import { entityActive, packPeople } from "../v2/card-game/pack-registry.mjs";
 import { residentForm } from "../v2/card-game/world/forms.mjs";
@@ -35,26 +36,16 @@ describe("a simulated player who carries story items", () => {
       errands: [],
       until: (w) => Boolean(w.actors[JOCASTA].doom || w.actors[OEDIPUS].primed),
     });
-    expect(s.actors[JOCASTA].doom).toMatchObject({ by: prophet, remaining: 3 });
+    expect(s.actors[JOCASTA].doom).toMatchObject({ by: prophet, turn: s.turn });
+    const dusk = deathDusk(s, JOCASTA);
     s = await courier(s, {
-      turns: 3 * 48,
+      turns: dusk - s.turn,
       errands: [{ item: "greek-heralds-wand", to: JOCASTA }],
-      until: (w) => w.actors[JOCASTA].doom?.remaining < 3,
+      until: (w) => Boolean(w.actors[JOCASTA].fate),
     });
-    s = await courier(s, {
-      turns: 3 * 48,
-      errands: [],
-      until: (w) => Boolean(w.actors[OEDIPUS].primed) || w.actors[JOCASTA].doom?.remaining < 2,
-    });
-    if (!s.actors[OEDIPUS].primed && s.actors[JOCASTA].doom?.remaining === 1) {
-      const sameRoom = s.actors.vale.place === s.actors[JOCASTA].place;
-      const target = s.actors[JOCASTA].place === "greek-jocasta-rooms" ? "greek-seven-gates" : "greek-jocasta-rooms";
-      s.actors[JOCASTA].want = sameRoom
-        ? { kind: "person", target: "vale", since: s.turn, refusals: 0 }
-        : { kind: "place", target, since: s.turn, refusals: 0 };
-      s = await courier(s, { turns: 48, errands: [], until: (w) => w.actors[OEDIPUS].primed });
-    }
+    expect(s.turn).toBe(dusk);
     expect(s.actors[JOCASTA].fate?.state).toBe("shade");
+    s = await courier(s, { turns: 1, errands: [] });
     const primed = Object.values(s.actors[OEDIPUS].primed ?? {})[0];
     expect(primed).toBeGreaterThanOrEqual(0);
     s.actors[OEDIPUS].xp = Math.max(s.actors[OEDIPUS].xp, rankXp(rankOf(tiers[primed + 1].minLevel)));

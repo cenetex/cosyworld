@@ -4,10 +4,13 @@ import { isForm } from "../pack-schema-forms.mjs";
 import { DAYLIGHT_TURNS } from "../pack-rules.mjs";
 import { fateComing, fateFits, isFateAvatar, layFate } from "./fate-cards.mjs";
 import { hiddenHeirs } from "./office.mjs";
+import { deathDusk, starReading } from "./astrology.mjs";
 
 export { burialPlace, homeUnlockedByShade };
-export const DOOM_WANTS = 3;
+
 const FORESIGHT_LIMIT = 5;
+const HOUSES = ["Moth", "Bell", "Scarf", "Lamp"];
+const DUSKS = ["present", "next", "second", "third", "fourth", "fifth", "sixth", "seventh"];
 const fateOf = (s, id) => s.actors[id]?.fate?.state;
 const night = (s) => Math.floor((s.turn ?? 0) / DAYLIGHT_TURNS) % 2 === 1;
 export const shadeUnseen = (s, id) => fateOf(s, id) === "shade" && !night(s);
@@ -32,20 +35,20 @@ export const isDoomCard = (id) =>
 export function tickDoom(s, id) {
   const a = s.actors?.[id];
   if (!a?.doom || a.fate) return;
-  const left = a.doom.remaining ?? DOOM_WANTS;
-  if (left > 0) a.doom.remaining = left - 1;
+  if (a.doom.remaining > 0) a.doom.remaining--;
 }
 
 export function doomDue(s, id) {
   const a = s.actors[id], doom = a?.doom;
   if (!doom || a.fate) return false;
-  return (doom.remaining ?? DOOM_WANTS) <= 0;
+  if (doom.remaining !== undefined) return doom.remaining <= 0;
+  return s.turn >= deathDusk(s, id);
 }
 
 export function applyDeathCurse(s, actor, prophet, card = packPeople[prophet]?.doomCard) {
   const taker = s.actors[actor];
   if (taker && actor !== prophet && !isFateAvatar(actor) && !taker.fate && !taker.doom) {
-    taker.doom = { by: prophet, turn: s.turn, remaining: DOOM_WANTS, ...(card ? { card } : {}) };
+    taker.doom = { by: prophet, turn: s.turn, ...(card ? { card } : {}) };
     (taker.curses ??= {}).death ??= { by: prophet, turn: s.turn };
     (taker.fateCards ??= {}).death ??= s.turn;
   }
@@ -124,8 +127,12 @@ export function foresight(s, id, nameOf) {
     .slice(0, FORESIGHT_LIMIT)
     .map((other) => {
       if (!wanting(s, other, id)) return `I know ${nameOf(other)} will die at home.`;
-      const left = s.actors[other].doom?.remaining ?? DOOM_WANTS;
-      return `I know ${nameOf(other)} will die after ${left === 1 ? "one more want" : `${left} wants`}.`;
+      const doom = s.actors[other].doom;
+      if (!doom) return `I know Death is coming for ${nameOf(other)}.`;
+      const left = doom.remaining;
+      if (left !== undefined) return `I know ${nameOf(other)} will die after ${left === 1 ? "one more want" : `${left} wants`}.`;
+      const { house, nights } = starReading(s, other);
+      return `I hear the ${HOUSES[house]}. I know ${nameOf(other)} will die at the ${DUSKS[nights]} dusk.`;
     })
     .concat(hiddenHeirs(s).map(([of, heir]) => `I know ${nameOf(heir)} is the heir of ${nameOf(of)}.`));
 }

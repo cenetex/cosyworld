@@ -67,7 +67,7 @@ describe("Fate stacks", () => {
     carry(s, "death");
     s.actors["test-a"].place = "test-loft";
     passFateCards(s, level);
-    expect(s.actors["test-a"].doom).toMatchObject({ by: "test-b", turn: 4, remaining: 3 });
+    expect(s.actors["test-a"].doom).toMatchObject({ by: "test-b", turn: 4 });
   });
 
   it("never lays a fate twice, and stacks different fates", () => {
@@ -121,7 +121,7 @@ describe("Fate stacks", () => {
     // Vale carries a landed death curse, with its doom.
     s.actors.vale.curses = { death: { by: "fates", turn: 0 } };
     s.actors.vale.fateCards = { death: 0 };
-    s.actors.vale.doom = { by: "fates", turn: 0, remaining: 3 };
+    s.actors.vale.doom = { by: "fates", turn: 0 };
     const cardId = "fate:vale:death";
     // Carried but not held, the shears cut nothing.
     s.actors.vale.heldItem = "lamp";

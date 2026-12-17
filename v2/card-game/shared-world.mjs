@@ -12,7 +12,6 @@ import { privateView } from "./learning.mjs";
 import { settleHeldItems } from "./held-item.mjs";
 import { expressionKind, validExpression } from "./expression.mjs";
 import { settleFateCards } from "./world/fate-cards.mjs";
-import { DOOM_WANTS } from "./world/prophecy.mjs";
 import { voiced } from "./world/forms.mjs";
 import { earnedTierArt } from "./earned-tier-art.mjs";
 // This shared adapter receives authenticated claims and presence from the host.
@@ -125,14 +124,14 @@ function response(world, extra = {}) {
 // An avatar's level travels with it between worlds (#1846): the host passes
 // the level and experience it had where it was last seated. Its cosmetic
 // upgrades travel too, and never go (#1873); they may come without a level.
-function carryProgress(actor, progress) {
+function carryProgress(actor, progress, turn) {
   if (progress == null) return;
   const { level, xp, upgrades, doom } = progress;
   if (doom !== undefined) {
     if (!Number.isInteger(doom) || doom < 0 || doom > 5)
       throw new Error("Choose the avatar's fate.");
     if (!actor.doom || doom < (actor.doom.tier ?? 6))
-      actor.doom = { by: "fates", turn: actor.doom?.turn ?? 0, tier: doom, remaining: DOOM_WANTS };
+      actor.doom = { by: "fates", turn, ...actor.doom, tier: doom };
     if (xp === undefined && level === undefined && upgrades === undefined) return;
   }
   if (upgrades !== undefined) {
@@ -273,7 +272,7 @@ export function dispatchShared(request) {
     arrive(world, actor);
     if (request.progress != null) {
       const before = structuredClone(world);
-      carryProgress(world.actors[actor], request.progress);
+      carryProgress(world.actors[actor], request.progress, world.turn);
       settleFateCards(world, before);
     }
     enableShared(world);
