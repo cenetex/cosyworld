@@ -375,6 +375,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id, live = (
             detail.beat.actorId === id ? detail.beat.weapon : undefined),
           impact: detail.phase === "impact",
         };
+        if (cue.impact && cue.to.weapon === "bow") cue.to.release = -1;
         if (cue.impact && next.pose === "guard") cue.to.bind = 1;
       } else if (detail.phase !== "telegraph") return;
     }
