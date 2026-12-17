@@ -56,6 +56,21 @@ function* scenes() {
   // Quietly stow the opening lamp so the sampled plays can leave the attic.
   world = dispatchShared({ op: "hold", world, actor: "vale", ...shared,
     choice: { item: null, revision: world.revision } }).world;
+  let conversation = world;
+  for (const [kind, target] of [["move", "pond"], ["talk", "moth"]]) {
+    const request = { world: conversation, actor: "vale", ...shared };
+    const action = dispatchShared({ op: "view", ...request }).actions
+      .find(a => a.kind === kind && a.target === target && !a.item);
+    expect(action).toBeDefined();
+    const played = dispatchShared({ op: "play", ...request, action });
+    expect(played.ok, played.error).toBe(true);
+    conversation = played.world;
+    yield {
+      world: { ...conversation, playerActorId: "vale", ...shared },
+      action,
+      expectedSpeakers: kind === "talk" ? ["vale", target] : null,
+    };
+  }
   for (let step = 0; step < 24; step++) {
     const options = dispatchShared({
       op: "view",
@@ -85,7 +100,7 @@ function* scenes() {
 
 it("selects the same cast, speakers and remembered events as the narrative", () => {
   let talks = 0;
-  for (const { world, action } of scenes()) {
+  for (const { world, action, expectedSpeakers } of scenes()) {
     const told = narrativeContext(world, action);
     const cast = dialogueCast(world, action);
     expect(cast.location).toBe(told.location);
@@ -102,6 +117,7 @@ it("selects the same cast, speakers and remembered events as the narrative", () 
         }),
       ),
     ).toEqual(told.entities.map((e) => e.memories));
+    if (expectedSpeakers) expect(told.speakers).toEqual(expectedSpeakers);
     if (told.speakers.length > 1) talks++;
   }
   expect(talks).toBeGreaterThan(0);
