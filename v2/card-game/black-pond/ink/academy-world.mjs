@@ -33,7 +33,7 @@ function grove({ block, tree, cypress, stone, roll }) {
   for (let i = -13; i <= 13; i++) {
     const x = i * 1.2;
     if (i % 3) cypress(x, .58, -10 - roll() * 4, 2.3 + roll() * 2.85);
-    stone(x, .58, -9.9, 1.94, .42 + roll() * .84, 1.27, ["#3e6754", "#57795c", "#91ad65"], 2, true);
+    stone(x, .58, -9.9, 1.94, .42 + roll() * .84, 1.27, ["#203d38", "#2c493a", "#384e2f"], 2, true);
   }
   tree(-4.72, .58, -8.5, 1.25);
   tree(3, .58, -8.6, 1.13, true);

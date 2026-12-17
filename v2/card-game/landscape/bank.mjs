@@ -312,7 +312,7 @@ function bank({ quad, box, grid, rock }, layer, mirrorWalk) {
 }
 
 export function buildBank(kit, state) {
-  const basin = pondBasin(state.seed, state.campus);
+  const basin = pondBasin(state.seed, state.campus, state.berth);
   hills(kit, state, basin);
   bank(kit, basin.layer, state.mirrorWalk);
 }
