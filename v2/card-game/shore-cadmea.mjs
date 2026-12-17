@@ -215,18 +215,27 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
   jar(cx+3,courtY,courtZ-2.71,1.16);
   jar(cx+2.4,courtY,courtZ-2.59,.79);
   for(const i of [0,6,7]) {
-    const {x,y,z}=sites[i];
+    const {x,y,z: depth}=sites[i];
+    const shrine = i === 7;
+    const p = shrine ? x-1.3 : x+1.1;
+    const z = shrine ? depth-3.6 : depth;
     if(i!==6) {
-      const p=x+1.1;
       box(m.masonry,[p,y-.59,z-3.31],[5.14,1.18,1.58]);
       for (const s of [-1,1]) column(p+s*2.18,y-.1,z-3.25,3.32);
       box(m.frieze,[p,y+3.24,z-3.2],[5.28,.38,1.2]);
       for(let j=0;j<3;j++)box(m.marble,[p,y+.118+j*.237,z-3.21],[2.43-j*.31,.24,1.44-j*.19],undefined,.88);
       jar(p,y+.711,z-3.12,.85);
+      if (shrine) {
+        const tip=[p,y+4.18,z-2.54];
+        const end=s=>[p+s*2.75,y+3.42,z-2.54];
+        quad(m.lime,[tip,tip,end(1),end(-1)]);
+        for (const side of [-1,1]) beam(m.roof,end(side),tip,.15);
+        box(m.marble,[p,y+3.46,z-3.19],[5.45,.11,1.31]);
+      }
     }
     for(let j=0;j<16;j++) {
       const a = x-4+j*.6+.35*Math.sin(j*13);
-      if(i!==6 && Math.abs(a-x-1)<1.83)continue;
+      if (shrine ? a > 31 : i !== 6 && Math.abs(a-p)<1.83) continue;
       const b=roadDepth(a)-2.65-Math.sin(j)**2*1.4;
       rock(m.crag,[a,roadHeight(a),b],
         [.3+.74*Math.sin(j)**2,.19+Math.cos(j)**2*.55,.7],undefined,.8,j);
@@ -234,24 +243,29 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
         [1.34,.49+.59*Math.cos(j*.82)**2,1.19],undefined,1,j);
     }
   }
-  grid(m.crag, 88, 12, (u,v) => {
-    const x = 5 + 37*u, edge = roadDepth(x)-4;
-    const z = -33 + v*(edge+33);
-    const peak = (a,w,h) => h * Math.max(0, 1-Math.abs(x-a)/w);
-    const ridge = Math.max(peak(18,6,5.5), peak(25,9,9), peak(31,8,6.2), peak(38,5,4));
-    const fold = .62*Math.cos(x*2.34+z*.27)+.4*Math.sin(x*5+z);
-    return [x, roadHeight(x)-.5+(ridge+fold)*Math.sin(Math.PI*v), z];
+  const stone = { ...m.crag, color: "#978b8c" };
+  grid(stone, 60, 10, (u,v) => {
+    const x = 12+22*u, z = -42+17*v;
+    const peak = (a,w,h) => h*Math.max(0,1-Math.abs(x-a)/w);
+    const ridge = Math.max(peak(16,4,5.3),peak(22,5,5.4),peak(26.6,8,7.8),peak(29,5,6.9));
+    const fold = .48*Math.cos(x*2.34+z*.27)+.24*Math.sin(x*5+z);
+    return [x, 1+(ridge+fold)*Math.sin(Math.PI*v), z];
   });
-  for (let j=0; j<26; j++) {
-    const x=16+j*.93, y=roadHeight(x), z=roadDepth(x)-3.91-.69*Math.cos(j*1.8);
-    const h = 1.27+2.74*Math.sin(j*.68)**2;
-    if (x>30 && x<37) continue;
-    const boulder = j%4!==0;
-    if (boulder) rock(m.crag,[x,y+.22*h,z],[2.31,h*1.35,1.84],undefined,.8+.14*Math.cos(j),.37*j);
-    rock(m.needles,[x,y+.1,z+1],[1.62,.72,.92],undefined,.82,j);
-    if (!boulder) tree(x,z+1.29,h+1.21);
-  }
-  for (let i=0; i<9; i++) {
+  grid({ ...m.meadow, color: "#697b48" }, 56, 8, (u,v) => {
+    const x = 13+20*u, z = -32+v*(roadDepth(x)+29);
+    const ridge = 1.56+.48*Math.cos(.68*x)+.24*Math.sin(1.34*x+.58*z);
+    const taper = Math.max(0, Math.min(1, (x-13)*.36, (31-x)*.4));
+    return [x, roadHeight(x)-.48+ridge*Math.sin(Math.PI*v)*taper, z];
+  }, [-2,0,-1,1]);
+  for (const [x,d,h] of [
+    [16,4.8,2.3], [17.8,4.2,3.7], [18.6,5.2,2.1],
+    [22.7,4.2,2.8], [25.8,4.4,3.7], [26.6,4.8,2.6], [28.4,5.1,3.3],
+  ]) tree(x,roadDepth(x)-d,h);
+  grid({ ...m.meadow, color: "#737849" }, 12, 14, (u,v) => {
+    const x = 6+8*u;
+    return [x, .04+.45*v, -25+13*v];
+  }, [-2,0,-1,1]);
+  for (const i of [0,1,5,6]) {
     const x=4.96+i*1.63, height=4.9-.37*i;
     const z=-16.36-.49*i;
     const h=height+.52*Math.sin(i*4.12);
@@ -261,18 +275,19 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
       box(m.masonry,[x+dx,h+.26,z-dx*.29],[.47,.53,1.53],undefined,.83,-.29);
     }
   }
-  for (const x of [6.1,7.4,11.8,14.3]) {
+  for (const x of [6.1,7.18,12.8,14.3]) {
     const y=roadHeight(x), z=roadDepth(x)-3.6+Math.cos(x*4)*.46;
     box(m.masonry,[x,y+.1,z],[.91,.42,.89],undefined,.79,x);
     cylinder(m.pillar,[x,y+.28,z],.51+1.17*Math.cos(x)**2,.32,.29);
   }
   for (let j=0; j<27; j++) {
     const x=6+j*.38, y=roadHeight(x), z=roadDepth(x);
+    if (x>7.55 && x<13.45) continue;
     const d=2.68+.94*Math.cos(j*13)**2;
     rock(m.crag,[x,y+.07,z-d],[.62,.34+.63*Math.sin(j)**2,.62],undefined,.52,j);
     if(j%3===0) rock(m.crag,[x,y+.02,z+1.74],[.54,.26,.48],undefined,.69,j);
   }
-  for (const x of [8.33,13.31]) {
+  for (const x of [7.54,13.72]) {
     const y=roadHeight(x), z=roadDepth(x)-2.81;
     const h=x<10 ? 3.2 : 2.52;
     beam(m.oak,[x,y,z],[x+.33,y+h,z],.089);
@@ -281,7 +296,7 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
       quad(m.banner,[at(i,0),at(i+1,0),at(i+1,1),at(i,1)], [i/7,0,(i+1)/7,1],.7+.21*Math.sin(i));
     }
   }
-  for (const n of [-49,-48,-47,-41,-40,-39,-28,-27,-25,-15,-12,-4,4,40,48,50,51,59,61,69,70]) {
+  for (const n of [-49,-48,-47,-41,-40,-39,-28,-27,-25,-15,-12,-4,4,48,50,51,59,61,69,70]) {
     if (openCourt && Math.abs(n-cx) < 5.6) continue;
     tree(n,roadDepth(n)-6.24-Math.cos(n)*.8,3.2+2.4*Math.sin(n)**2);
   }

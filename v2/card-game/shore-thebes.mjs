@@ -49,7 +49,7 @@ export function buildThebes(kit, state) {
       quad(night ? "#011a50" : "#1861be", panel(52, 18), undefined,
         flip ? [.56, .5, 1, 1.14] : [.5, .56, 1.14, 1], effects.sky);
     }
-    for (let i = 0; i < 11; i++) {
+    for (let i = 4; i < 11; i++) {
       const x = 8.3 + i * 1.75;
       box(m.masonry, [x, 0.26, -5.74], [1.74, 0.8, 1.45]);
       box(m.marble, [x, 0.71, -5.74], [1.75, 0.12, 1.54]);
@@ -63,7 +63,7 @@ export function buildThebes(kit, state) {
   function upperCity() {
     const x = -3.7, z = -20.7;
     const relief = samples(state.seed, "thebes")("upper city");
-    for (const i of [-3,-2,2,3]) {
+    for (const i of [-3,-2,2]) {
       const px = x + 3.73 * i;
       const h = 4.65 + relief(i) * 1.88;
       const pz = z - 1.24 - relief(i,1);
