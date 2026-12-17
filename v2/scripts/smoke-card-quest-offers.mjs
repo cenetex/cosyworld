@@ -5,7 +5,7 @@
 //   node v2/scripts/smoke-card-quest-offers.mjs [screenshot-dir]
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, decodeSave, encodeSave, legalActions, play } from "../card-game/world.mjs";
 import { questing } from "../../test/helpers/first-quest.mjs";
@@ -42,10 +42,7 @@ await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
 let browser;
 try {
-  browser = await chromium.launch({
-    headless: true,
-    executablePath: process.env.CHROMIUM_PATH,
-  });
+  browser = await launchCardBrowser();
   for (const width of smokeWidths([1440, 390, 320])) {
     const height = width === 1440 ? 900 : width === 390 ? 844 : 640;
     const open = async (name, world, covered = []) => {

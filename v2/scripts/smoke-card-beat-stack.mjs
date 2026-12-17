@@ -4,7 +4,7 @@
 // at desktop and phone widths.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import {
   addLog,
@@ -196,10 +196,7 @@ const lines = {
 };
 let browser;
 try {
-  browser = await chromium.launch({
-    headless: true,
-    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
-  });
+  browser = await launchCardBrowser();
   await mkdir(output, { recursive: true });
   for (const width of smokeWidths([1440, 390]))
     for (const motion of ["no-preference", "reduce"]) {
