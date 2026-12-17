@@ -85,16 +85,15 @@ export function createSfx({
   function stars(world, id) {
     const actor = world.actors[id];
     const prior = lastSky;
-    lastSky = { id, seed: world.run?.seed, turn: world.turn, shade: actor.fate?.state === "shade" };
+    lastSky = { id, seed: world.run?.seed, turn: world.turn, steps: actor.starSteps ?? 0, state: actor.fate?.state };
     if (!prior || prior.id !== id || prior.seed !== lastSky.seed || prior.turn >= world.turn ||
-        !actor.doom || actor.doom.remaining != null || !audible() || !isNight(world)) return false;
-    const final = lastSky.shade && !prior.shade;
-    if (!final && (actor.fate || isNight(prior) && prior.turn >= actor.doom.turn)) return false;
-    if (!build()) return false;
+        !audible() || !isNight(world)) return false;
+    const final = lastSky.state === "shade" && !prior.state;
+    if ((!final && lastSky.steps <= prior.steps) || !build()) return false;
     void wakeContext(context);
-    const { house, pace, progress } = starReading(world, id);
+    const { house, progress } = starReading(world, id);
     const root = [220, 261.63, 293.66, 329.63][house];
-    const intervals = final ? [1, 1.5, 2] : [1, 1.5 + pace * (1 - progress)];
+    const intervals = final ? [1, 1.5, 2] : [1, 1.5 + (1 - progress) / 4];
     intervals.forEach((ratio, i) => {
       const at = context.currentTime + .23 * i;
       const note = context.createOscillator(), gain = context.createGain();
