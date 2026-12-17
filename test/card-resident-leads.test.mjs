@@ -61,3 +61,17 @@ it("follows a witnessed meeting, not a resident's unseen next move", () => {
   expect(wantPlace(s, seeker)).toBe(gate);
   expect(plan(s, seeker).action).toMatchObject({ kind: "move", target: gate });
 });
+
+it("sees a jar carried away but can't see items waiting at the destination", () => {
+  const s = search();
+  s.actors[baker].place = palace;
+  const departure = { kind: "action", verb: "move", actorId: baker, fromLocationId: court };
+  s.items[jar].holder = palace;
+  addLog(s, "World", "", { ...departure, witnesses: [seeker, baker] });
+  expect(wantPlace(s, seeker)).toBe(well);
+  s.items[jar].holder = baker;
+  addLog(s, "World", "", { ...departure, witnesses: [seeker, baker, jar] });
+  expect(wantPlace(s, seeker)).toBe(palace);
+  s.actors[baker].place = gate;
+  expect(wantPlace(s, seeker)).toBe(palace);
+});

@@ -52,9 +52,12 @@ function sighting(s, actor, subject, after = -1) {
     if (heard && places[heard.at]) return { ...heard, seq: e.seq };
     if (person && e.witnesses.includes(subject))
       return { at: presentAtEnd(e, subject) ? e.locationId : e.fromLocationId ?? e.locationId, seq: e.seq };
-    if (!person && presentAtEnd(e, actor)) {
+    if (!person) {
       const item = e.items?.find(x => x.id === subject);
-      if (item) return { at: e.locationId, holder: item.holder, seq: e.seq };
+      if (!item) continue;
+      const departing = (e.verb === "move" || e.verb === "accompany") &&
+        e.witnesses.includes(subject) && item.holder === e.actorId;
+      if (departing || presentAtEnd(e, actor)) return { at: e.locationId, holder: item.holder, seq: e.seq };
     }
   }
   if (after < 0) return s.actors[actor].rumours?.find(r =>
