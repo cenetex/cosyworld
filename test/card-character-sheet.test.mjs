@@ -136,9 +136,9 @@ describe("character sheet", () => {
     expect(characterSheet(s, { known: () => true }).quests)
       .toContainEqual(expect.objectContaining({ heading: "Pip", words: expect.stringMatching(/Lamp/u) }));
     const story = (known) => characterSheet(s, { known }).quests.find(quest => quest.key === "offer:moth:arcanum-0");
-    expect(story(() => false).words).not.toMatch(/Lamp|Pip/u);
-    expect(story(id => id === "moth").words).toContain("something for Pip");
-    expect(story(() => true).words).toContain("Lamp for Pip");
+    expect(story(() => false).words).toBe("Someone");
+    expect(story(id => id === "moth").words).toBe("Pip");
+    expect(story(() => true).words).toBe("Pip");
     const request = (known) => characterSheet(s, { known }).quests.find((quest) => quest.key === "offer:vale:moth:item:lamp");
     expect(request((id) => id !== "lamp").picture).toMatchObject({ covered: true, to: "moth", toCovered: false });
     expect(request(() => true).picture).toMatchObject({ target: "lamp", covered: false });
