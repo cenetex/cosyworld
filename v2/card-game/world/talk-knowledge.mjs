@@ -38,6 +38,9 @@ import { OFFICES } from "./office-authority.mjs";
 import { itemPlace } from "./items.mjs";
 import { atPort, laneToTell, scyllaDirections, scyllaGuide } from "./lanes.mjs";
 
+const presentAtEnd = (e, actor) => !e.fromLocationId || e.fromLocationId === e.locationId ||
+  e.actorId === actor || (e.verb === "accompany" && e.accepted && e.targetId === actor);
+
 function sighting(s, actor, subject, after = -1) {
   const person = s.actors[subject];
   for (let i = s.log.length - 1; i >= 0; i--) {
@@ -47,8 +50,8 @@ function sighting(s, actor, subject, after = -1) {
     const heard = e.exchanged?.find(x => x.to === actor)?.cards.find(c => c.kind === "rumour" && c.id === subject);
     if (heard && places[heard.at]) return { ...heard, seq: e.seq };
     if (person && e.witnesses.includes(subject))
-      return { at: e.actorId === subject || e.cast?.includes(subject) ? e.locationId : e.fromLocationId ?? e.locationId, seq: e.seq };
-    if (!person && e.cast?.includes(actor)) {
+      return { at: presentAtEnd(e, subject) ? e.locationId : e.fromLocationId ?? e.locationId, seq: e.seq };
+    if (!person && presentAtEnd(e, actor)) {
       const item = e.items?.find(x => x.id === subject);
       if (item) return { at: e.locationId, holder: item.holder, seq: e.seq };
     }
@@ -71,7 +74,7 @@ export function wantedPlace(s, actor, want, subject = want.target) {
   const clue = seen || lead;
   const fallback = follow ? people[holder]?.home : home;
   if (clue && clue.at !== here && !s.log.some(e => e.seq > clue.seq && !e.generated &&
-      e.locationId === clue.at && e.witnesses?.includes(actor) && e.cast?.includes(actor))) return clue.at;
+      e.locationId === clue.at && e.witnesses?.includes(actor) && presentAtEnd(e, actor))) return clue.at;
   return places[fallback] ? fallback : null;
 }
 
