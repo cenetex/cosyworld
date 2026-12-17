@@ -81,7 +81,8 @@ export function thebanStep(s, number, event) {
   }
   if (number === 20) {
     if (!both(s)) return s.thebanWitnesses ? 1 : 0;
-    return buried(s) && ((talk && interaction(event, elder)) || (wait && event.locationId === well)) ? 10 : 2;
+    const hearing = talk && (interaction(event, elder) || (event.locationId === sea.gate && interaction(event, guard)));
+    return buried(s) && (hearing || (wait && event.locationId === well)) ? 10 : 2;
   }
   if (!buried(s)) return 0;
   const absent = s.actors[seer]?.fate || !entityActive(s, seer);
