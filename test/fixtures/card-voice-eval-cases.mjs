@@ -189,7 +189,6 @@ export function assistantRoleScenes() {
   Object.assign(onward.actors.moth, { want: null, content: true, metTurn: onward.turn });
   const road = playCard(onward, "move", null, "greek-road-thebes");
   const bakery = playCard(road, "move", null, "greek-courtyard");
-  // Keep Creon beside Dione for the third-person pronoun check.
   bakery.actors["greek-creon"].place = "greek-courtyard";
   bakery.actors["greek-ismene"].place = "greek-sanctuary";
   bakery.items["greek-oil-flask"].holder = "vale";

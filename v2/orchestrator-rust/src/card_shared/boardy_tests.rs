@@ -106,7 +106,6 @@ fn boardy_follows_a_want_to_meet_a_human_in_the_c_host() {
         world.apply(&json!({"op":"claim", "actor":actor})).unwrap();
         world.apply(&json!({"op":"enter", "actor":actor})).unwrap();
     }
-    // Boardy sees Mara leave the parlour and then the back of the station.
     for target in ["behind-station", "station"] {
         let view = world.project(1).unwrap();
         let action = view["actions"]
