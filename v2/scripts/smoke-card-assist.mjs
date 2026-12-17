@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { availableCards } from "../card-game/cards.mjs";
-import { clearSelection, readyActionButton, revealOpening, selectCard, tapCard } from "./card-browser-helpers.mjs";
+import { clearSelection, readyActionButton, revealOpening, selectCard } from "./card-browser-helpers.mjs";
 
 const world = createWorld({ seed: 17 });
 world.actors.vale.place = "pond";
@@ -17,10 +17,11 @@ const output = new URL("../../output/quest/", import.meta.url);
 await mkdir(output, { recursive: true });
 const server = createServer();
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+const browser = await launchCardBrowser();
 try {
   for (const [width, height] of [[390, 844], [1280, 800]]) {
-    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });
+    const touch = width < 700;
+    const page = await browser.newPage({ hasTouch: touch, viewport: { width, height }, reducedMotion: "reduce" });
     page.setDefaultTimeout(20000);
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -42,18 +43,25 @@ try {
       await selectCard(page, id);
       assert.equal(await page.locator('#card-actions [data-action="assist"]').count(), 0);
       const face = page.locator(`#hand .want-card[data-quest-id="offer:${id}"]`);
-      assert(await face.evaluate((el, id) => {
+      const folded = await face.evaluate((el, id) => {
         const owner = document.querySelector(`#hand [data-card="${id}"]`).getBoundingClientRect();
         const back = el.getBoundingClientRect();
-        return back.left <= owner.left - 44 && back.right > owner.left &&
-          new DOMMatrix(getComputedStyle(el.parentElement).transform).m12 < -.1;
-      }, id), id + " keeps the tilted quest behind it until tapped");
-      await tapCard(face);
+        const x = owner.left - 22, y = back.top + back.height / 2;
+        return {
+          x, y, width: el.offsetWidth,
+          tilted: back.left >= 0 && back.left <= owner.left - 42 && back.right > owner.left &&
+            new DOMMatrix(getComputedStyle(el.parentElement).transform).m12 < -.1,
+          exposed: document.elementFromPoint(x, y)?.closest(".card") === el,
+        };
+      }, id);
+      assert(folded.tilted && folded.width >= 44 && folded.exposed, id + " has a tappable tilted request behind it");
+      if (touch) await page.touchscreen.tap(folded.x, folded.y);
+      else await page.mouse.click(folded.x, folded.y);
       await assist.waitFor();
       const owner = await page.locator(`#hand [data-card="${id}"]`).boundingBox();
       const quest = await face.boundingBox();
       const overlap = quest.x + quest.width - owner.x;
-      assert(Math.abs(overlap - quest.width / 2) < 1, id + " quest overlaps its owner by half");
+      assert(Math.abs(overlap - folded.width / 2) < 1, id + " quest overlaps its owner by half the folded width");
       const nameBottom = await page.locator(`#hand [data-card="${id}"] .name`).evaluate(el => {
         const text = document.createRange();
         text.selectNodeContents(el);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { clearSelection, readyActionButton, revealOpening, selectCard, tapCard } from "./card-browser-helpers.mjs";
@@ -16,7 +16,7 @@ const output = new URL("../../output/quest/", import.meta.url);
 await mkdir(output, { recursive: true });
 const server = createServer();
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+const browser = await launchCardBrowser();
 try {
   for (const [width, height] of [[390, 688]]) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });

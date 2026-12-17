@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { newWant } from "../card-game/want.mjs";
@@ -9,7 +9,7 @@ const shots = process.env.COSYWORLD_HAND_SHOTS;
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH });
+const browser = await launchCardBrowser();
 function fixture() {
   const s = createWorld({ packScopes: { "greek-drama": "full" } });
   s.turn = s.revision = 3;

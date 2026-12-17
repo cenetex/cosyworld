@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { pressSetting, closeSettings } from "./card-browser-helpers.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { dispatchShared } from "../card-game/shared-world.mjs";
@@ -11,7 +11,7 @@ await mkdir(output, { recursive: true });
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless: true });
+const browser = await launchCardBrowser();
 const world = dispatchShared({
   op: "create",
   save: encodeSave(createWorld()),
@@ -227,7 +227,7 @@ try {
     );
     assert.deepEqual(
       await menu.locator(".menu-tools button").allTextContents(),
-      ["Character", "Invite", "Settings"],
+      ["Local", "Character", "Invite", "Settings"],
     );
     assert.equal(await menu.locator(".menu-tools a").count(), 0);
     // ☰ lists world slots; the world played now shows, on one line, the
