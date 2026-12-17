@@ -626,6 +626,7 @@ async function meetings() {
     const actors = [...document.querySelectorAll("#cast [data-shore-model]")];
     const stage = document.querySelector("#stage");
     const results = window.exchangeTest = { gaps: 0, strikes: [], walking: [], wine: [] };
+    const shots = window.meetingShots = {};
     const pair = ["vale", "greek-guard"].map(id => actors.find(el => el.dataset.avatar === id));
     const gap = () => {
       const [a,b] = pair.map(el => el.getBoundingClientRect());
@@ -638,6 +639,14 @@ async function meetings() {
       if (actors.some(el => !el.isConnected || el.dataset.shoreModel !== el.dataset.avatar ||
           getComputedStyle(el).opacity !== "1") ||
           getComputedStyle(document.querySelector("#shore-canvas")).opacity !== "1") results.gaps++;
+      const shot = stage.dataset.shoreShot;
+      if (shot && !shots[shot]) {
+        const [a,b] = pair.map(el => el.getBoundingClientRect());
+        if (shot === "shoulder" && a.height > b.height * 1.3) shots.shoulder = true;
+        if (shot === "talk" && !traversing() &&
+            a.x+a.width/2 > innerWidth*.12 && b.x+b.width/2 < innerWidth*.88 &&
+            a.x+a.width/2 < innerWidth*.48 && b.x+b.width/2 > innerWidth*.52) shots.talk = true;
+      }
       const kind = stage.dataset.shoreMeeting;
       if (kind && !results.walking.includes(kind) && gap() < apart * .8 &&
           pair.every(el => el.dataset.traversing)) results.walking.push(kind);
@@ -683,32 +692,21 @@ async function meetings() {
     }
     assert.equal(await gate.locator("[data-shore-meeting]").count(), 0);
     if (kind === "talk" || kind === "attack") {
+      const shot = kind === "talk" ? "talk" : "shoulder";
       await gate.clock.pauseAt(new Date(await gate.evaluate(() => Date.now() + 1200)));
+      await gate.evaluate(shot => { delete window.meetingShots[shot]; }, shot);
       await readyActionButton(gate, kind).press("Enter");
       for (let i = 0; i < 80; i++) {
-        await gate.clock.fastForward(72);
-        if (await gate.evaluate(kind => kind === "attack"
-          ? window.exchangeTest.strikes.length === 4
-          : window.exchangeTest.walking.includes("talk") && !document.querySelector("[data-traversing]"), kind)) break;
+        await gate.clock.runFor(72);
+        if (await gate.evaluate(shot => window.meetingShots[shot] &&
+          (shot === "talk" ? window.exchangeTest.walking.includes("talk")
+            : window.exchangeTest.strikes.length === 4), shot)) break;
       }
+      assert(await gate.evaluate(shot => window.meetingShots[shot], shot), kind + " frames both actors");
       await gate.clock.resume();
     } else await readyActionButton(gate, kind).click();
     if (["talk","give","threaten","attack"].includes(kind)) {
       await gate.waitForSelector("[data-shore-meeting]");
-      if (kind === "talk" || kind === "attack") {
-        const shot = kind === "talk" ? "talk" : "shoulder";
-        await gate.waitForSelector(`#stage[data-shore-shot="${shot}"]`);
-        await gate.waitForFunction(() => {
-          const height = id => document.querySelector(`[data-shore-model="${id}"]`).getBoundingClientRect().height;
-          if (document.querySelector("#stage").dataset.shoreShot !== "talk")
-            return height("vale") > height("greek-guard") * 1.3;
-          const [a,b] = ["vale", "greek-guard"].map(id =>
-            document.querySelector(`[data-shore-model="${id}"]`).getBoundingClientRect());
-          return !document.querySelector("[data-traversing]") &&
-            a.x+a.width/2 > innerWidth*.12 && b.x+b.width/2 < innerWidth*.88 &&
-            a.x+a.width/2 < innerWidth*.48 && b.x+b.width/2 > innerWidth*.52;
-        });
-      }
       if (kind === "talk") await settleHand(gate);
       await gate.waitForSelector("[data-shore-meeting]", { state: "detached" });
     }
