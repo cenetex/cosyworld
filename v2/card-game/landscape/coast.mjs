@@ -55,7 +55,37 @@ function lanternPool(kit, slab, a, b, z, end, lamp, sheen) {
   }
 }
 
-export function coastline(kit, { seed, night, quayLamp }, cypress) {
+const profile = [[0, 0], [.08, .066], [.25, .095], [.48, .086], [.71, .056], [.9, .026], [1, 0]];
+
+export function cypress({ quad, cylinder }, x, y, z, h) {
+  const phase = x * 1.9 + z * 3.7;
+  const lean = .033 + .026 * Math.cos(phase);
+  const breadth = .95 + .13 * Math.sin(phase);
+  const radius = Math.min(.13, h * .045);
+  cylinder(theban.oak, [x, y - .6, z], 1.65, radius, radius * .62, undefined, .72, 6);
+  let last;
+  for (const [t, width] of profile) {
+    const ring = Array.from({ length: 7 }, (_, i) => {
+      const angle = i * 2 * Math.PI / 7 + phase + .37 * t;
+      const r = width * h * breadth * (1 + .13 * Math.sin(3 * angle + 11 * t));
+      const point = [
+        x + h * lean * t * t + r * Math.cos(angle),
+        y + .38 + h * t + r * .36 * Math.cos(2 * angle + z),
+        z + r * Math.sin(angle),
+      ];
+      const sun = .69 + .46 * t + width * (1.8 * Math.cos(angle - 2.2) + .65 * Math.sin(phase + i));
+      return { point, sun };
+    });
+    if (last) for (let i = 0; i < ring.length; i++) {
+      const j = (i + 1) % ring.length;
+      const face = [ring[i], ring[j], last[j], last[i]];
+      quad(theban.needles, face.map(v => v.point), undefined, face.map(v => v.sun));
+    }
+    last = ring;
+  }
+}
+
+export function coastline(kit, { seed, night, quayLamp }) {
   const { field, layer } = promontory(seed);
   field.draw(kit, { material: crag, uv: [0, 0, 1, 1], light: 0.92 });
   scatter(
@@ -81,7 +111,7 @@ export function coastline(kit, { seed, night, quayLamp }, cypress) {
     { left: 5, right: 21, back: -4, front: 2, spacing: 1.22 },
     ({ x, y, z, slope }, r) => {
       if (y > 0.63 && slope < 0.94 && r > 0.37) {
-        cypress(x, z, 1.26 + 2.32 * r, y);
+        cypress(kit, x, y, z, 1.26 + 2.32 * r);
       } else {
         const w = 0.34 + 0.76 * r;
         kit.rock(
