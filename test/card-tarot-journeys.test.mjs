@@ -37,6 +37,9 @@ it("earns the Fool from the opening attic without generated dialogue", () => {
   hold(s, null);
   s = help(move(s, "pond"), 0);
   hold(s, "lamp");
+  expect(move(s, "station").actors.vale.arcana.spread[0].story).toBe(0);
+  const left = act(s, { kind: "drop", target: "pond", item: "lamp" });
+  collect(move(left, "station"), 0);
   s = act(s, { kind: "give", target: "moth", item: "lamp" });
   expect(s.items.lamp.holder).toBe("moth");
   collect(move(s, "station"), 0);
@@ -49,7 +52,11 @@ it("earns the Magician and takes the Priestess quest in a fresh Ruby High", () =
   s = act(s, { kind: "take", item: "ruby-high-flashcards" });
   s = act(s, { kind: "give", item: "ruby-high-flashcards", target: "ruby-high-lyra" });
   const lyra = help(s, 1);
-  collect(talk(talk(lyra, "ruby-high-indra"), "ruby-high-lyra"), 1);
+  expect(wait(lyra).actors.vale.arcana.spread[0].story).toBe(0);
+  const heard = reload(talk(lyra, "ruby-high-indra"));
+  expect(heard.actors.vale.arcana.spread[0].story).toBe(1);
+  collect(talk(heard, "ruby-high-lyra"), 1);
+  collect(move(heard, "ruby-high-homeroom"), 1);
   s = act(s, { kind: "give", item: "ruby-high-library-card", target: "ruby-high-indra" });
   expect(levelOf(s, "ruby-high-indra")).toBe(2);
   help(s, 2);

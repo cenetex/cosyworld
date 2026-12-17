@@ -5,7 +5,7 @@ import { cappedRank, levelTier, maddened, trackLevel } from "../level-tiers.mjs"
 import { MAX_HELD, slotsUsed } from "../want.mjs";
 import { actorEffectiveLevel, grantTieredLevels } from "./ecosystem.mjs";
 import { choosing, tarotCardLevel } from "./arcana-record.mjs";
-import { invitationAllowed, settleTarotStories, stageCount, tarotStories, tarotStep } from "./tarot-stories.mjs";
+import { invitationAllowed, playedAction, settleTarotStories, stageCount, tarotStories, tarotStep } from "./tarot-stories.mjs";
 
 function holderOf(s, number) {
   const original = becameOf(s, tarotStories[number].owner);
@@ -68,11 +68,11 @@ export function acceptHolderTarot(s, traveler, owner) {
 }
 
 export function settleHolderTarot(before, s, traveler, fresh, say, nameOf) {
-  settleTarotStories(before, s, traveler, fresh);
+  const actions = fresh.filter(e => playedAction(before, s, traveler, e));
+  settleTarotStories(before, s, traveler, actions);
   const record = s.actors[traveler].arcana;
-  for (const event of fresh) {
-    if (event.kind !== "action" || event.generated || event.verb !== "talk" ||
-      event.actorId !== traveler || !s.actors[event.targetId] || !humanPresent(s, traveler)) continue;
+  for (const event of actions) {
+    if (event.verb !== "talk" || !s.actors[event.targetId] || !humanPresent(s, traveler)) continue;
     const owner = event.targetId;
     for (const { number, id } of cardsFor(s, owner)) {
       if (tarotCardLevel(s, traveler, id) || record?.invitations?.includes(id)) continue;
@@ -90,7 +90,7 @@ export function settleHolderTarot(before, s, traveler, fresh, say, nameOf) {
   for (const slot of record?.spread ?? []) {
     if (slot.story === undefined || slot.done) continue;
     const number = data.cards.find(c => c.id === slot.card).number;
-    slot.story = tarotStep(before, s, traveler, number, slot.story, fresh);
+    slot.story = tarotStep(before, s, traveler, number, slot.story, actions);
     if (slot.story === 10) {
       slot.done = true;
       slot.face = "reward";

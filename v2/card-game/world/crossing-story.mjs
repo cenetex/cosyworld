@@ -44,7 +44,7 @@ export function crossingStep(before, s, traveler, number, step, event) {
     return withOwner || (verb === "drop" && itemId === roles.record && here === roles.library) ? 10 : step;
   }
   if (number === 7) {
-    if (!step) return withOwner || (verb === "radio" && itemId === roles.signal) ? 1 : step;
+    if (!step) return withOwner || (verb === "radio" && itemId === roles.signal && s.items[itemId].radioOn) ? 1 : step;
     return roles.listeners.some(contact) || (walked && here === "station") ||
       (withOwner && walked && here === "pond") ? 10 : step;
   }

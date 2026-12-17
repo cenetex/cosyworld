@@ -41,6 +41,7 @@ it("lets the household respond when Linen is unavailable and rejects idle waitin
   const s = greekStart();
   s.actors.vale.place = "greek-pherae";
   s.actors.vale.visited.push("greek-pherae");
+  expect(tarotInstruction(s, "vale", 13)).not.toContain(nameOf("greek-story-euripides-alcestis-second"));
   expect(progress(s, wait(s), 13)).toBe(0);
   s.items["greek-shelter-blanket"].holder = "greek-baker";
   s.items["greek-water-jar"].holder = "vale";

@@ -3,7 +3,7 @@ import { demosAllowed, demosFocus, demosStep } from "./demos-story.mjs";
 import { seaFocus, seaStep } from "./sea-story.mjs";
 import { settleThebes, thebanAllowed, thebanFocus, thebanStep } from "./theban-story.mjs";
 import { wildFocus, wildStep } from "./wild-story.mjs";
-import { packNames } from "../pack-registry.mjs";
+import { entityActive, packNames } from "../pack-registry.mjs";
 import stories from "../tarot-stories.json" with { type: "json" };
 import forest from "../forest.json" with { type: "json" };
 
@@ -28,7 +28,8 @@ export function tarotInstruction(s, traveler, number, step = 0) {
   if (!story || !actor || step >= story.stages) return "";
   const ids = focus[story.arc](s, traveler, number, step);
   const known = id => actor.talked.includes(id) || actor.visited.includes(id) ||
-    s.actors[id]?.place === actor.place || s.items[id]?.holder === actor.place || s.items[id]?.holder === traveler;
+    (entityActive(s, id) && !s.usedUp.includes(id) && (s.actors[id]?.place === actor.place ||
+      s.items[id]?.holder === actor.place || s.items[id]?.holder === traveler));
   const names = ids.filter(known).map(name).filter(Boolean);
   if (names.length) return [...new Set(names)].join(" · ");
   return name(known(story.owner) ? story.owner : actor.place);
@@ -40,7 +41,7 @@ const advance = {
   demos: (before, s, traveler, number, step, event) => demosStep(before, s, traveler, step, [event]),
 };
 
-function played(before, s, traveler, event) {
+export function playedAction(before, s, traveler, event) {
   if (event.kind !== "action" || event.actorId !== traveler || event.generated || event.sleep ||
     event.accepted === false || event.handover || event.reason || event.turn !== s.turn ||
     !(event.seq > before.eventSeq && event.seq <= s.eventSeq)) return false;
@@ -52,6 +53,6 @@ function played(before, s, traveler, event) {
 export function tarotStep(before, s, traveler, number, step, fresh) {
   const story = tarotStories[number];
   if (!story || !Number.isInteger(step) || step < 0 || step >= story.stages) return step;
-  const event = fresh.find(e => played(before, s, traveler, e));
+  const event = fresh.find(e => playedAction(before, s, traveler, e));
   return event ? advance[story.arc](before, s, traveler, number, step, event) : step;
 }
