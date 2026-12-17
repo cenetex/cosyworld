@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { portraitHeads, writeShoreFocus } from "../v2/card-game/shore-focus.mjs";
-import { stageTint } from "../v2/card-game/stage-palette.mjs";
+import { lightAt, scenePalette } from "../v2/card-game/stage-light.mjs";
+import { stageColors, stageTint } from "../v2/card-game/stage-palette.mjs";
 import { placement } from "../v2/card-game/shore-route.mjs";
 
 const rect = { left: 50, top: 25, width: 800, height: 400 };
@@ -80,4 +81,33 @@ it("lights the harbor differently from Athens and interpolates the Ruby science 
   const noon = lab(false), dusk = lab(.5), midnight = lab(true);
   expect(noon).not.toEqual(stageTint("ruby-high-cafeteria", false, true));
   for (let i = 0; i < 3; i++) expect(dusk[i]).toBeCloseTo((noon[i] + midnight[i]) / 2);
+});
+
+it("follows the eased hour without replacing the town palette or changing brightness cues", () => {
+  const paint = stageColors("greek-athens");
+  const subject = { ...state, ...paint, frame: { kind: "pair", subject: "vale", partner: "keeper" } };
+  const at = hour => {
+    paint.colorAt(scenePalette(lightAt(hour)), hour);
+    writeShoreFocus(data, subject, rect, false, null, 0);
+    expect(data[703]).toBe(1);
+    return data.slice(700, 703);
+  };
+  const noon = at(12), gold = at(16.25), dusk = at(17.9), night = at(0);
+  expect(gold[2]).toBeLessThan(noon[2]);
+  expect(dusk[2]).toBeCloseTo(at(18.1)[2], 2);
+  expect(night[2]).toBeGreaterThan(night[0]);
+  expect(subject.pool).toBe(paint.pool);
+});
+
+it("keeps a warm hearth and diner at midnight and cool Elysium through sunset", () => {
+  for (const id of ["forest-cottage", "ruby-high-cafeteria", "ratiradio-broadcast-booth"]) {
+    const paint = stageColors(id);
+    paint.colorAt(scenePalette(lightAt(0)), 0);
+    expect(paint.pool[0]).toBeGreaterThan(paint.pool[2]);
+  }
+  const glade = stageColors("elysium-observatory");
+  for (const hour of [0, 5, 12, 16.25, 17.5]) {
+    glade.colorAt(scenePalette(lightAt(hour)), hour);
+    expect(glade.pool[2]).toBeGreaterThan(glade.pool[0]);
+  }
 });

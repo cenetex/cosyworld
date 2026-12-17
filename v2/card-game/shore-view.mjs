@@ -1,4 +1,4 @@
-import { stageTint } from "./stage-palette.mjs";
+import { stageColors } from "./stage-palette.mjs";
 import { reactionPartner, writeShoreFocus } from "./shore-focus.mjs";
 import { starField } from "./star-field.mjs";
 import {
@@ -585,7 +585,9 @@ export function createShoreView({
       state.level = level;
     }
     try {
-      const palette = state.palette = getPalette();
+      const light = stageLight(stage);
+      const palette = state.palette = light.outside;
+      state.colorAt(palette, light.hour);
       const lights = gpu.sampleLights?.(camera, walk ? t : 1) ?? sceneLights(style, camera, time);
       const atmosphere = path.link?.form === "mirror" && path.a.id === "pond" ? walk.source : style;
       water.set(atmosphere.water ?? palette.water);
@@ -757,8 +759,7 @@ export function createShoreView({
       company,
       meeting: encounter,
       beat: !moved && previous?.beat,
-      tint: stageTint(id, night),
-      pool: stageTint(id, night, true),
+      ...stageColors(id, night),
       performance: live,
       frame: input.frame, continuous: !!state && !moved,
       line: !walk && !encounter && input.speaker && visible.some(a => a.id === input.speaker)
@@ -855,8 +856,7 @@ export function createShoreView({
     const link = sceneLink(state.id, detail.to);
     if (!link) return;
     const { tint, pool } = state;
-    state = { ...state, id: detail.to, tint: stageTint(detail.to, state.night),
-      pool: stageTint(detail.to, state.night, true), site: scenes.get(detail.to) };
+    state = { ...state, id: detail.to, ...stageColors(detail.to, state.night), site: scenes.get(detail.to) };
     start = performance.now();
     const crossing = { ...link, tint, pool, companion: detail.companion, from: new Set([detail.companion]), finish: detail.finish };
     walk = crossing;
