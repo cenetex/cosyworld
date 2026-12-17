@@ -35,7 +35,6 @@ import { learnLane } from "../pack-transport.mjs";
 import { layItemCopies } from "../want.mjs";
 import { nameOf, people, places, things } from "./catalog.mjs";
 import { unbelieved, voiced } from "./forms.mjs";
-import { OFFICES } from "./office-authority.mjs";
 import { itemPlace } from "./items.mjs";
 import { atPort, laneToTell, scyllaDirections, scyllaGuide } from "./lanes.mjs";
 
@@ -69,7 +68,7 @@ export function wantedPlace(s, actor, want, subject = want.target) {
   const person = s.actors[subject];
   const actual = person ? person.place : itemPlace(s, subject);
   if (here === actual || humanAvatar(actor) || (person && (want.step?.verb === "bring" || carriesCurse(s, actor))) ||
-      want.step?.verb === "attack" || OFFICES().includes(want.target) || people[actor]?.watchItem) return actual;
+      want.step?.verb === "attack" || people[actor]?.watchItem) return actual;
   const lead = sighting(s, actor, subject);
   const home = people[subject]?.home ?? things[subject]?.home ?? things[subject]?.holder ??
     forest.initialState.items[subject]?.holder;
