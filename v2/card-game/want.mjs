@@ -1,3 +1,5 @@
+import { keepsOriginalHome } from "./world/tarot-stories.mjs";
+import { rememberHelp, shareWithHolder } from "./world/holder-tarot.mjs";
 import { BOARDY, connectedHumans } from "./boardyai.mjs";
 import { controlledByHuman, currentActor, humanAvatarIds, sharedEnabled } from "./human-cast.mjs";
 import {
@@ -121,10 +123,12 @@ export const levelOf = (s, id) =>
         : trackLevel(placeRank(s, id) ?? 1);
 // Residents bank experience while away. Their authored home stays
 // fixed even when a journey or a visit changes their latest sanctuary.
-export const levelHome = (s, id) =>
-  humanAvatarIds.includes(id) || Object.hasOwn(s.actors[id] ?? {}, "exile")
-    ? null
-    : formHome(s, id) ?? packPeople[id]?.home ?? forest.people[id]?.home ?? null;
+export function levelHome(s, id) {
+  if (humanAvatarIds.includes(id) || Object.hasOwn(s.actors[id] ?? {}, "exile")) return null;
+  const home = packPeople[id]?.home ?? forest.people[id]?.home ?? null;
+  if (keepsOriginalHome.has(id) && s.actors[id]?.place === home) return home;
+  return formHome(s, id) ?? home;
+}
 const banked = (s, id) => levelReady(s.actors[id]);
 export const levelReturnHome = (s, id) =>
   banked(s, id) && levelHome(s, id) ? levelHome(s, id) : null;
@@ -829,6 +833,7 @@ export function settleWants(s, actors, api, action = null, stale = [], hands = n
         if (a.content && !a.doom) setWant(a, stagedNext(s, id, held));
       }
   }
+  shareWithHolder(s, action, met);
   const actor = action?.actor, player = s.actors[actor];
   const assist = hands && api.resolver === actor && actor === currentActor(s) && player.levelQuest?.assist;
   if (assist && (assist.kind === "item" || assist.kind === "place")) {
@@ -905,6 +910,7 @@ export function earnSeal(s, actor, want) {
 }
 export function creditPlayerQuest(s, id, api, want) {
   if (!humanAvatarIds.includes(id) || !api.player(id)) return;
+  if (want.from?.startsWith("quest:from:")) rememberHelp(s, id, ownerOf(id, want));
   // After the introductory request only an explicitly chosen assist can
   // advance this traveler. Other requests still pay their owner's rewards.
   if (arcanaLevel(s, id) > 0) {

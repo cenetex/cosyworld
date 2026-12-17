@@ -1,4 +1,5 @@
 import { questEntryKey } from "./card-entry.mjs";
+import { holderOffers, tarotInstruction, arcanaCards } from "./rules.mjs";
 import { assistCard, offerWords, ownerCard, questTier } from "./quest-card.mjs";
 import { nameOf, things, assistOffer, assistOffers, questFor, toldWant, revealed, entityActive, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant, recalled } from "./rules.mjs";
 
@@ -88,7 +89,15 @@ export function tableQuests(world, viewer, ids, { memories = true } = {}) {
     const beside = memories ? viewer : reminderAnchor(quest, viewer, id => ids.includes(id));
     return beside ? [{ id: `offer:${owner}`, owner, beside, quest }] : [];
   });
-  return [...local, ...remote, ...away];
+  const tarots = holderOffers(world, viewer).map(({ holder, card }) => {
+    const number = arcanaCards[card].number;
+    const id = `offer:${holder}:${card}`;
+    return { id, owner: holder, beside: ids.includes(holder) ? holder : viewer, quest: {
+      key: id, actor: viewer, offer: holder, target: holder, kind: "person", level: number,
+      holderCard: card, instruction: tarotInstruction(world, viewer, number, 0),
+    } };
+  });
+  return [...tarots, ...local, ...remote, ...away];
 }
 
 export function notBehindOwners(quests, tableHand) {

@@ -1455,7 +1455,7 @@ function performAction(action, revision) {
     render();
     return;
   }
-  const tarot = action.kind === "accept" && action.tarot !== undefined;
+  const tarot = action.kind === "accept" && (action.tarot !== undefined || action.holder);
   if (action.kind === "pack" || tarot) {
     world = result.state;
     if (tarot) {

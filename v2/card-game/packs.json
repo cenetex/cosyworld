@@ -450,7 +450,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 123,
+      "revision": 124,
       "mythic": {
         "oaths": {
           "contested": [
@@ -17895,6 +17895,7 @@
           "greek-antigone",
           "greek-ismene",
           "greek-tiresias",
+          "greek-temple-attendant",
           "greek-creon",
           "greek-theban-guard",
           "greek-attic-guard",

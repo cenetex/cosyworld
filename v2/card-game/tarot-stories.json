@@ -1,0 +1,177 @@
+[
+  {
+    "owner": "moth",
+    "ending": "A small light follows you a little way, then turns back.",
+    "steps": [
+      {"text":"Leave the Lamp for Pip. Walk on empty-handed.","any":[{"verb":"walk","empty":true,"leave":"lamp","target":"moth"}],"alternate":{"missing":["lamp"],"gone":"moth","any":[{"verb":"walk","empty":true}],"text":"Walk on empty-handed for Pip."}}
+    ]
+  },
+  {
+    "owner": "ruby-high-lyra",
+    "ending": "The last card shows the very table where you sit.",
+    "steps": [
+      {"text":"Leave the Flashcards in Homeroom for Lyra.","any":[{"verb":"drop","item":"ruby-high-flashcards","place":"ruby-high-homeroom"}],"alternate":{"missing":["ruby-high-flashcards"],"any":[{"verb":"wait","place":"ruby-high-library"}],"text":"Wait in the Library for Lyra’s questions."}},
+      {"text":"Wait in Homeroom for the last card.","any":[{"verb":"wait","place":"ruby-high-homeroom"}]}
+    ]
+  },
+  {
+    "owner": "ruby-high-indra",
+    "ending": "A page turns in the other book.",
+    "steps": [
+      {"text":"Wait at Proteus’s Tomb in Egypt or on Homecoming Beach to hear Helen’s story.","any":[{"verb":"wait","place":"greek-egypt-tomb"},{"verb":"wait","place":"greek-troy-beach"}]},
+      {"text":"Talk to Indra about Helen.","any":[{"verb":"talk","target":"ruby-high-indra"}],"alternate":{"gone":"ruby-high-indra","any":[{"verb":"wait","place":"ruby-high-library"}],"text":"Wait in the Library with Indra’s books."}}
+    ]
+  },
+  {
+    "owner": "greek-baker",
+    "ending": "The humming stops. A warm loaf waits by the lamp.",
+    "steps": [
+      {"text":"Leave Olive Oil in the Theban Courtyard for Dione’s lamp.","any":[{"verb":"drop","item":"greek-oil-flask","place":"greek-courtyard"}],"alternate":{"missing":["greek-oil-flask"],"any":[{"verb":"wait","place":"greek-olive-press","night":true}],"text":"Wait at the Olive Press by night for Dione."}}
+    ]
+  },
+  {
+    "owner": "greek-guard",
+    "ending": "The last pair of boots falls silent.",
+    "steps": [
+      {"text":"Give the Gate Guard Wine or Creon’s Writ.","any":[{"verb":"give","item":"greek-wine-skin","target":"greek-guard"},{"verb":"give","item":"greek-creon-writ","target":"greek-guard"}],"alternate":{"gone":"greek-guard","missing":["greek-wine-skin","greek-creon-writ"],"any":[{"verb":"wait","place":"greek-palace"}],"text":"Wait at the palace for the guard’s orders."}},
+      {"text":"Wait at the Theban City Gate for the change of watch.","any":[{"verb":"wait","place":"greek-gate"}]}
+    ]
+  },
+  {
+    "owner": "greek-tiresias",
+    "ending": "A bell rings outside the walls.",
+    "steps": [
+      {"text":"Bury Polynices or keep watch at his Hollow.","any":[{"verb":"wait","place":"greek-polynices-hollow"},{"verb":"bury","pack":"greek-drama","flag":"greek-burial-performed"}]},
+      {"text":"Talk to Tiresias about the Hollow.","any":[{"verb":"talk","target":"greek-tiresias"}],"alternate":{"gone":"greek-tiresias","any":[{"verb":"wait","place":"greek-sanctuary"}],"text":"Wait at the Hillside Sanctuary with news of the Hollow."}}
+    ]
+  },
+  {
+    "owner": "greek-ajax-tecmessa",
+    "ending": "For the length of a breath, nobody has to wait alone.",
+    "steps": [
+      {"text":"Bury Ajax or leave Linen at Ajax’s Grave for Tecmessa.","any":[{"verb":"drop","item":"greek-shelter-blanket","place":"greek-ajax-grave"},{"verb":"bury","target":"greek-ajax"}],"alternate":{"missing":["greek-shelter-blanket"],"any":[{"verb":"wait","place":"greek-ajax-household","night":true}],"text":"Keep vigil at Ajax’s tent by night."}},
+      {"text":"Wait at Ajax’s Grave for Tecmessa.","any":[{"verb":"wait","place":"greek-ajax-grave"}]}
+    ]
+  },
+  {
+    "owner": "ratiradio-raven",
+    "ending": "A whistle answers the first. Then the sound of brakes.",
+    "steps": [
+      {"text":"Talk to Raven about the whistle.","any":[{"verb":"talk","target":"ratiradio-raven"}],"alternate":{"gone":"ratiradio-raven","any":[{"verb":"wait","place":"behind-station"}],"text":"Wait Behind the Station to hear the whistle."}},
+      {"text":"Wait at the Empty station for the answer.","any":[{"verb":"wait","place":"station"}]}
+    ]
+  },
+  {
+    "owner": "greek-ismene",
+    "ending": "The city knows who went by daylight.",
+    "steps": [
+      {"text":"Talk to Ismene.","any":[{"verb":"talk","target":"greek-ismene"}],"alternate":{"gone":"greek-ismene","any":[{"verb":"wait","place":"greek-sanctuary"}],"text":"Wait at the Hillside Sanctuary for Ismene’s account."},"changed":{"target":"greek-tiresias","text":"Talk to Tiresias."}},
+      {"text":"Walk with Ismene to Polynices’ Hollow or wait there for her.","any":[{"verb":"wait","place":"greek-polynices-hollow"},{"verb":"accompany","to":"greek-polynices-hollow","target":"greek-ismene"}]}
+    ]
+  },
+  {
+    "owner": "keeper",
+    "ending": "A match strikes twice at the station.",
+    "steps": [
+      {"text":"Wait at the Empty station after dark.","any":[{"verb":"wait","place":"station","night":true}]},
+      {"text":"Walk alone to Black pond at night.","any":[{"verb":"move","to":"pond","night":true}]}
+    ]
+  },
+  {
+    "owner": "solar-flit",
+    "keepOriginalHome": true,
+    "ending": "The tide turns. A different shore comes into view.",
+    "steps": [
+      {"text":"Leave Linen at Proteus’s Tomb or an Olive Bough on Homecoming Beach.","any":[{"verb":"drop","item":"greek-shelter-blanket","place":"greek-egypt-tomb"},{"verb":"drop","item":"greek-olive-branch","place":"greek-troy-beach"}],"alternate":{"missing":["greek-shelter-blanket","greek-olive-branch"],"any":[{"verb":"wait","place":"greek-egypt-tomb","night":true},{"verb":"wait","place":"greek-troy-beach","night":true}],"text":"Wait at Proteus’s Tomb or on Homecoming Beach at night for Helen."}}
+    ]
+  },
+  {
+    "owner": "skull",
+    "ending": "The growl fades into a purr.",
+    "steps": [
+      {"text":"Talk to RATi about the walkers.","any":[{"verb":"talk","target":"rati"}],"alternate":{"gone":"rati","any":[{"verb":"wait","place":"forest-cottage"}],"text":"Wait at Cosy Cottage for news of the walkers."}},
+      {"text":"Talk to Oak.","any":[{"verb":"talk","target":"oak"}],"alternate":{"gone":"oak","any":[{"verb":"wait","place":"forest-oak"}],"text":"Wait beneath the Old Oak Tree."}},
+      {"text":"Wait on Moonlit Trail by night so Skull can sleep.","any":[{"verb":"wait","place":"forest-trail","night":true}]}
+    ]
+  },
+  {
+    "owner": "whiskerwind",
+    "ending": "The rope in the reflection swings beneath a bell.",
+    "steps": [
+      {"text":"Walk away from Black pond to follow the reflection.","any":[{"verb":"walk","from":"pond"}]},
+      {"text":"Walk back to Black pond.","any":[{"verb":"walk","to":"pond"}]}
+    ]
+  },
+  {
+    "owner": "greek-story-euripides-alcestis-first",
+    "ending": "The singing stops. At last the servant can leave the room.",
+    "steps": [
+      {"text":"Leave Linen at Pherae for Alcestis.","any":[{"verb":"drop","item":"greek-shelter-blanket","place":"greek-pherae"}],"alternate":{"missing":["greek-shelter-blanket"],"any":[{"verb":"wait","place":"greek-pherae","night":true}],"text":"Keep vigil at Pherae by night."}},
+      {"text":"Wait at Pherae until the singing stops.","any":[{"verb":"wait","place":"greek-pherae"}]}
+    ]
+  },
+  {
+    "owner": "greek-temple-attendant",
+    "ending": "One cup waits for the other.",
+    "steps": [
+      {"text":"Leave food or drink at the Delphic Temple for the stragglers.","any":[{"verb":"drop","food":true,"place":"greek-delphi"}]},
+      {"text":"Wait at the Delphic Temple for both travelers.","any":[{"verb":"wait","place":"greek-delphi"}]}
+    ]
+  },
+  {
+    "owner": "greek-story-aristophanes-knights-first",
+    "ending": "The pantry door shuts on the steward’s empty hands.",
+    "steps": [
+      {"text":"Give Demos the Honey Cake or leave it at his house.","any":[{"verb":"give","item":"greek-honey-cake","target":"greek-story-aristophanes-knights-first"},{"verb":"drop","item":"greek-honey-cake","place":"greek-demos-house"}],"alternate":{"missing":["greek-honey-cake"],"any":[{"verb":"wait","place":"greek-demos-house","night":true}],"text":"Watch the pantry at the House of Demos by night."}}
+    ]
+  },
+  {
+    "owner": "greek-story-euripides-trojan-women-first",
+    "ending": "A last spark lifts from the ships.",
+    "steps": [
+      {"text":"Leave Linen on the Boarding Shore Below Troy for Andromache.","any":[{"verb":"drop","item":"greek-shelter-blanket","place":"greek-troy"}],"alternate":{"missing":["greek-shelter-blanket"],"any":[{"verb":"wait","place":"greek-troy","night":true}],"text":"Stand watch on the Boarding Shore Below Troy by night."}},
+      {"text":"Wait on the Boarding Shore Below Troy to hear who opened the gate.","any":[{"verb":"wait","place":"greek-troy"}]}
+    ]
+  },
+  {
+    "owner": "elysium-claude",
+    "ending": "A silver face looks back from the water.",
+    "steps": [
+      {"text":"Wait in Void 002 for the stranger to tell their story.","any":[{"verb":"wait","place":"elysium-void-002"}]},
+      {"text":"Walk back to Black pond with the stranger’s story.","any":[{"verb":"walk","to":"pond"}]}
+    ]
+  },
+  {
+    "owner": "willows-vodnik",
+    "ending": "Three notes. From behind the door, four.",
+    "steps": [
+      {"text":"Leave the Swede’s Pipe at the Crumbling Bank.","any":[{"verb":"drop","item":"willows-pipe","place":"willows-bank"}],"alternate":{"missing":["willows-pipe"],"any":[{"verb":"wait","place":"willows-thicket","night":true}],"text":"Wait in the Willow Thicket at night for the knocking."}},
+      {"text":"Wait at the Crumbling Bank after dark.","any":[{"verb":"wait","place":"willows-bank","night":true}]}
+    ]
+  },
+  {
+    "owner": "rati",
+    "ending": "The cup beside the knitting is warm.",
+    "steps": [
+      {"text":"Talk to Whiskerwind about supper with RATi.","any":[{"verb":"talk","target":"whiskerwind"}],"alternate":{"gone":"whiskerwind","any":[{"verb":"wait","place":"forest-garden"}],"text":"Wait in the Rain-Soft Garden for RATi’s guest."}},
+      {"text":"Wait at Cosy Cottage beside the empty cup.","any":[{"verb":"wait","place":"forest-cottage"}]}
+    ]
+  },
+  {
+    "owner": "greek-elder",
+    "ending": "The horn sounds twice. Both accounts begin with your name.",
+    "steps": [
+      {"text":"Talk to Ismene.","any":[{"verb":"talk","target":"greek-ismene"}],"alternate":{"gone":"greek-ismene","any":[{"verb":"wait","place":"greek-sanctuary"}],"text":"Wait at the Hillside Sanctuary for Ismene’s account."},"changed":{"target":"greek-tiresias","text":"Talk to Tiresias."}},
+      {"text":"Talk to the Gate Guard about who came through.","any":[{"verb":"talk","target":"greek-guard"}],"alternate":{"gone":"greek-guard","any":[{"verb":"wait","place":"greek-gate"}],"text":"Wait at the Theban City Gate for the guard’s account."}},
+      {"text":"Wait by the Theban Market Well to hear both accounts.","any":[{"verb":"wait","place":"greek-well"}]}
+    ]
+  },
+  {
+    "owner": "oak",
+    "ending": "A fifth voice speaks from the oak. It is yours. “Come closer. I’ll read for you.”",
+    "steps": [
+      {"text":"Talk to the Listener at Black pond.","any":[{"verb":"talk","target":"listener","place":"pond"}],"alternate":{"gone":"listener","awayFrom":"pond","any":[{"verb":"wait","place":"pond","night":true}],"text":"Wait beside Black pond at night to read for the Listener."}},
+      {"text":"Talk to Oak.","any":[{"verb":"talk","target":"oak"}],"alternate":{"gone":"oak","any":[{"verb":"wait","place":"forest-oak"}],"text":"Wait beneath the Old Oak Tree."}}
+    ]
+  }
+]

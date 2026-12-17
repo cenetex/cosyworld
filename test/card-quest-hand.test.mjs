@@ -5,7 +5,8 @@ import { enableMotives } from "../v2/card-game/motives.mjs";
 import { besideOwners, previewRequest, notBehindOwners, questPile, createQuestTable, tableQuests } from "../v2/card-game/quest-hand.mjs";
 import { pickedQuestAction } from "../v2/card-game/quest-action.mjs";
 import { learnTold } from "../v2/card-game/quest-learn.mjs";
-import { questCards, offerWords } from "../v2/card-game/quest-card.mjs";
+import { levelCards, questCards, offerWords, tarotBack } from "../v2/card-game/quest-card.mjs";
+import { questSceneView } from "../v2/card-game/quest-screen.mjs";
 
 const talk = (s, target) =>
   play(
@@ -24,6 +25,17 @@ const gathered = (place = "station") => {
 const play1 = (s, pick) => play(s, legalActions(s).find(pick)).state;
 
 describe("the quest card behind a resident", () => {
+  it("shows only a locked back for both the invitation and the unfinished story", () => {
+    const s = talk(gathered("pond"), "moth");
+    const invitation = tableQuests(s, "vale", ["moth"])[0].quest;
+    const accepted = play1(s, a => a.kind === "accept" && a.holder === "moth");
+    const held = levelCards(accepted, "vale").find(q => q.target === "arcanum-0");
+    for (const q of [invitation, held]) {
+      expect(q.instruction).toContain("Pip");
+      expect(questSceneView(s, q, () => true)).toEqual({ kind: "arcanum", art: tarotBack("locked") });
+    }
+  });
+
   it("previews how to learn a request without learning or accepting it", () => {
     const entry = { id: "offer:greek-sanctuary", owner: "greek-sanctuary", quest: null };
     const { quest } = previewRequest(entry, "vale");
@@ -49,19 +61,20 @@ describe("the quest card behind a resident", () => {
 
   it("stays with its owner while the want stands, and goes once met", () => {
     const s = talk(gathered("pond"), "moth");
-    expect(legalActions(s).some((a) => a.kind === "accept")).toBe(false);
+    expect(legalActions(s).filter(a => a.kind === "accept")).toMatchObject([{ holder: "moth" }]);
     expect(tableQuests(s, "vale", ["moth"])).toMatchObject([
+      { owner: "moth", quest: { holderCard: "arcanum-0" } },
       { owner: "moth", quest: { offer: "moth", target: "lamp" } },
     ]);
     expect(questCards(s, "vale")).toEqual([]);
     expect(notBehindOwners(questCards(s, "vale"), () => tableQuests(s, "vale", ["moth"]))).toEqual([]);
     const met = play1(s, (a) => a.kind === "give" && a.item === "lamp" && a.target === "moth");
-    expect(tableQuests(met, "vale", ["moth"])).toEqual([]);
+    expect(tableQuests(met, "vale", ["moth"])).toMatchObject([{ quest: { holderCard: "arcanum-0" } }]);
   });
 
   it("lies face down until a Talk teaches it, then face up", () => {
     let s = gathered();
-    const table = () => tableQuests(s, "vale", ["vale", "moth", "keeper"]);
+    const table = () => tableQuests(s, "vale", ["vale", "moth", "keeper"]).filter(entry => !entry.quest?.holderCard);
     expect(table()).toEqual([{ id: "offer:moth", owner: "moth", quest: null }]);
     const down = besideOwners(["vale", "lamp", "moth", "cloth", "keeper"], table());
     s = talk(s, "moth");

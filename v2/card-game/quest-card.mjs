@@ -3,6 +3,7 @@ import { LEVEL_CAP, assistOffers, hasResidentTrust, levelQuest, CONNECT_TARGET, 
 import { mealConflict, firstLoafCue, quotedPayment, sharedWalkCards, toldWant, crossings, groupOn, transports, transportScenery } from "./rules.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
+import { tarotInstruction, arcanaCards } from "./rules.mjs";
 import { TAROT_BACK, TAROT_LOCKED_BACK } from "./locked-box.mjs";
 import { cardLevel, levelTier, romanLevel } from "./rarity.mjs";
 import { POLYNICES_GRAVE, polynicesRitual, questMinor, minorProgress, SUIT_FOR } from "./rules.mjs";
@@ -266,7 +267,7 @@ export const tarotBack = (face, dream = false) =>
     ? TAROT_LOCKED_BACK : TAROT_BACK;
 export function levelCards(world, actor = currentActor(world)) {
   const first = firstFoolSlot(world, actor);
-  return spreadOf(world, actor).map(({ index, card, face, bonus, turnable, choice, dream }, _, all) => ({
+  return spreadOf(world, actor).map(({ index, card, face, bonus, turnable, choice, dream, story }, _, all) => ({
     key:
       face === "down"
         ? `tarot:${actor}:down:${all.slice(0, index).filter((slot) => slot.face === "down").length}`
@@ -281,10 +282,11 @@ export function levelCards(world, actor = currentActor(world)) {
     ...(bonus ? { bonus: true } : {}),
     ...(choice ? { choice: true, choices: all.filter((slot) => slot.choice).length } : {}),
     target: face === "down" || (dream && face === "locked") ? null : card,
-    level: Math.min(21, tarotCardLevel(world, actor, card) + 1),
+    level: story === undefined ? Math.min(21, tarotCardLevel(world, actor, card) + 1) : arcanaCards[card].number,
+    ...(story !== undefined && face !== "reward" ? { instruction: tarotInstruction(world, actor, arcanaCards[card].number, story) } : {}),
     left: 1,
     step: null,
-    art: ["up", "reward"].includes(face) ? arcanumArt(card) : tarotBack(face, dream),
+    art: story !== undefined && face !== "reward" ? tarotBack("locked") : ["up", "reward"].includes(face) ? arcanumArt(card) : tarotBack(face, dream),
     conditions: face === "reward" ? [] : arcanumTerms(world, actor, index),
     home: homeOf(actor, world) ?? null,
   }));
@@ -294,7 +296,7 @@ export const isTarotArtKey = (key) =>
   typeof key === "string" && key.startsWith("tarot-art:") && isArcanum(key.slice(10));
 export function tarotArtSeen(world, key, seen) {
   const card = levelCards(world).find((quest) => quest.key === key);
-  if (card?.dream && card.choice) return true;
+  if (card?.instruction || (card?.dream && card.choice)) return true;
   if (!card || !["up", "reward"].includes(card.face)) return null;
   return Boolean(card.choice && card.face === "up") ||
     seen.has(tarotArtKey(card.target)) ||
@@ -342,6 +344,7 @@ export function questCaption(
     const source = quest.model && known(quest.model) ? ` · from ${nameOf(quest.model)}` : "";
     return quest.label + source;
   }
+  if (quest.instruction) return quest.instruction;
   if (quest.needsTrust && quest.offer) return offerWords(quest, known);
   if (quest.unheard) return quest.kind === "place" ? "Wait here to learn what’s missing" :
     `Talk to ${known(quest.offer) ? nameOf(quest.offer) : "someone"} to hear their request`;
@@ -455,6 +458,7 @@ export function questDetail(quest, known = () => true) {
 }
 
 export function questLabel(quest, near, caption, known = () => true) {
+  if (quest.instruction) return quest.offer ? offerWords(quest, known) : quest.instruction;
   if (quest.ritual === "first-loaf") {
     const who = !quest.clash && quest.kind === "person" && known(quest.target) ? ` · ${nameOf(quest.target)}` : "";
     return `First Loaf${who} · ${caption}`;

@@ -46,6 +46,7 @@ import { carriesTravelLamp, hasSpace as hasItemSpace, itemPlace, rootHolder } fr
 import { reflectionsFrom, senses, sensesFor } from "./senses.mjs";
 import { exits, visibleExits } from "./geography.mjs";
 import { tarotActions } from "./arcana.mjs";
+import { holderOffers } from "./tarot-offers.mjs";
 import { boxAccepts, offer } from "./offers.mjs";
 import { aetherShade } from "./aether.mjs";
 import { POLYNICES, polynicesOfferActions } from "./polynices-ritual.mjs";
@@ -494,6 +495,10 @@ export function legalActions(s, actor = currentActor(s)) {
           label: `Help ${nameOf(source)}`,
         });
       }
+    }
+    if (!lockedByFight) for (const { holder, card } of holderOffers(s, actor)) {
+      const help = offer("accept", actor, null, holder, `${nameOf(actor)} offers to help ${nameOf(holder)}.`, []);
+      out.push({ ...help, key: `${help.key}:${card}`, holder, label: `Help ${nameOf(holder)}` });
     }
     questsOf(s, actor).forEach((w, quest) => {
       const goal =

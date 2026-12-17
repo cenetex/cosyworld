@@ -740,7 +740,7 @@ export function createHandCards({
     sightText(questCardLabel(quest, near, shownQuestCaption(quest, false), known));
   function questFace(quest, verb) {
     const screen = questScreen(questCardView(quest, questView, known), questArt);
-    if (quest.face === "down" || (quest.choice && quest.dream)) return [screen];
+    if (quest.instruction || quest.face === "down" || (quest.choice && quest.dream)) return [screen];
     const head = node("span", undefined, "quest-head");
     if (quest.seals !== undefined && !quest.assisting) {
       head.dataset.levelQuest = "true";
@@ -802,7 +802,7 @@ export function createHandCards({
     );
     el.append(
       Object.assign(node("img", undefined, "card-back"), {
-        src: imageUrl(tarotBack(quest.face, quest.dream), "card"),
+        src: imageUrl(tarotBack(quest.instruction ? "locked" : quest.face, quest.dream), "card"),
         ...(quest.dream && quest.choice ? { decoding: "sync", fetchPriority: "high" } : {}),
         alt: "",
         draggable: false,
