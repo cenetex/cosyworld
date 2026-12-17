@@ -14,7 +14,6 @@ import {
   legalActions,
   play,
 } from "../v2/card-game/world.mjs";
-import { publishPipReply } from "./helpers/pip-clue.mjs";
 
 const vale = "vale",
   rue = "rue",
@@ -85,7 +84,7 @@ function table(shared = false) {
     find,
     act,
     request,
-    pipReplies(action) {
+    checkPipCard(action) {
       const context = shared
         ? sharedContext({
             world,
@@ -96,16 +95,15 @@ function table(shared = false) {
           })
         : narrativeContext(world, action);
       expect(context.disclosures?.some(d => d.factId === fact)).toBeFalsy();
-      const reply = { text: "The air has turned cool." };
+      expect(context.speakers).toEqual([]);
+      expect(context.cardExchange).toEqual([{
+        from: "moth", to: vale, kind: "want", owner: "keeper", id: "pond", targetKind: "place",
+      }]);
       if (shared) {
-        const result = request(vale, "speech", {
+        expect(() => request(vale, "speech", {
           room: context.location,
-          lines: [{ actorId: "moth", ...reply }],
-        });
-        expect(result.ok, result.error).toBe(true);
-        world = result.world;
-      } else {
-        world = publishPipReply(world, context, reply);
+          lines: [{ actorId: "moth", text: "The air has turned cool." }],
+        })).toThrow("Each voice the play named speaks once.");
       }
     },
     join() {
@@ -140,7 +138,7 @@ function preparePipSignal(t) {
   expect(knowsFact(t.world, vale, fact)).toBe(false);
   const second = talk();
   expect(knowsFact(t.world, vale, fact)).toBe(true);
-  t.pipReplies(second);
+  t.checkPipCard(second);
   expect(knowsFact(t.world, vale, fact)).toBe(true);
   t.hold("lamp");
   give(t, "lamp");
