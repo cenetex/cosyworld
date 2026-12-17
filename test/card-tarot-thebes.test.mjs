@@ -63,6 +63,24 @@ describe("the hearing for Polynices", () => {
     collect(talk(s, seer, "greek-fates-terrace"), 5);
   });
 
+  it("counts bringing Antigone to the Hollow without making her bury her brother", () => {
+    let s = accept(reload(veiled), sister, "greek-sanctuary");
+    s = at(s, "greek-battlefield", antigone);
+    s.actors[antigone].trust.vale = 3;
+    s = act(s, { kind: "accompany", target: antigone, destination: grave });
+    expect(s.actors[antigone].place).toBe(grave);
+    expect(s.thebanWitnesses.sealed).toBeUndefined();
+    collect(s, 8);
+  });
+
+  it("accepts the Elder's hearing away from the well only after a witnessed burial", () => {
+    let s = accept(talk(reload(veiled), guard, "greek-gate"), elder, well);
+    s = talk(s, elder, "greek-courtyard");
+    expect(s.actors.vale.arcana.spread[0].done).toBeUndefined();
+    s = bury(at(s, grave, antigone));
+    collect(talk(s, elder, "greek-courtyard"), 20);
+  });
+
   it("rejects invented witnesses and accepts saves from before the hearing", () => {
     const old = bury(reload(veiled));
     old.thebanWitnesses = { family: guard };
