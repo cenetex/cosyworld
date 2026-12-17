@@ -115,7 +115,8 @@ function trail(kit, road, surface, seed, grade) {
   const roll = samples(seed, road.key)("stones");
   const clearOfJunction = ([x,,z]) => Math.hypot(x-points[0][0], z-points[0][2]) > 3.3 &&
     Math.hypot(x-points.at(-1)[0], z-points.at(-1)[2]) > 3.3;
-  const dirtRoad = road.key === "greek-cithaeron-shrine/greek-road-cithaeron-eleusis" ||
+  const shrine = road.key === "greek-cithaeron-shrine/greek-road-cithaeron-eleusis";
+  const dirtRoad = shrine ||
     road.key === "greek-battlefield/greek-polynices-hollow";
   const greek = start === "greek" || finish === "greek";
   const stars = start === "stars" || finish === "stars";
@@ -130,7 +131,10 @@ function trail(kit, road, surface, seed, grade) {
     const dx = b[0] - a[0], dz = b[2] - a[2];
     const length = Math.hypot(dx, dz) || 1;
     const extend = !i ? -0.23 : i === points.length - 1 ? 0.23 : 0;
+    const distance = Math.hypot(p[0]-points[0][0], p[2]-points[0][2]);
+    const shoulder = shrine ? smoothStep((4-distance)/1.8) : 0;
     const at = (d, h) => {
+      h -= shoulder * smoothStep((d-.55)/1.4) * .84;
       const vertex = [
         p[0] + (extend * dx - d * dz) / length, p[1] + h,
         p[2] + (extend * dz + d * dx) / length,
@@ -156,7 +160,7 @@ function trail(kit, road, surface, seed, grade) {
       at(1.1 + 0.09 * roll(i, 2), -0.012), at(1.38 + 0.25 * roll(i, 3), -0.058),
       at(2.18, -0.18), bank(3.3),
     ];
-    const dirt = dirtRoad && Math.hypot(p[0]-points[0][0], p[2]-points[0][2]) < 6;
+    const dirt = dirtRoad && distance < 6;
     const path = dirt ? theban.trail : gravel;
     if (last) for (let k = 0; k < band.length - 1; k++) {
       const border = Math.abs(k - 4);
