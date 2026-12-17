@@ -3,6 +3,8 @@ import { entityActive, packPeople } from "../v2/card-game/pack-registry.mjs";
 import { residentForm } from "../v2/card-game/world/forms.mjs";
 import { rankXp } from "../v2/card-game/want.mjs";
 import { rankOf, tiers } from "../v2/card-game/level-tiers.mjs";
+import { findPerson } from "./helpers/find-person.mjs";
+import { act } from "./helpers/play.mjs";
 import { courier, storyErrands } from "./helpers/courier.mjs";
 import { greekStart, landRoad } from "./helpers/open-door.mjs";
 
@@ -47,12 +49,11 @@ describe("a simulated player who carries story items", () => {
       until: (w) => Boolean(w.actors[OEDIPUS].primed) || w.actors[JOCASTA].doom?.remaining < 2,
     });
     if (!s.actors[OEDIPUS].primed && s.actors[JOCASTA].doom?.remaining === 1) {
-      const sameRoom = s.actors.vale.place === s.actors[JOCASTA].place;
-      const target = s.actors[JOCASTA].place === "greek-jocasta-rooms" ? "greek-seven-gates" : "greek-jocasta-rooms";
-      s.actors[JOCASTA].want = sameRoom
-        ? { kind: "person", target: "vale", since: s.turn, refusals: 0 }
-        : { kind: "place", target, since: s.turn, refusals: 0 };
-      s = await courier(s, { turns: 48, errands: [], until: (w) => w.actors[OEDIPUS].primed });
+      const end = s.turn + 48;
+      s = findPerson(s, JOCASTA, "vale", 47);
+      s = act(s, { kind: "talk", target: JOCASTA });
+      s = await courier(s, { turns: end - s.turn, errands: [], until: (w) => w.actors[OEDIPUS].primed });
+      expect(s.turn).toBeLessThanOrEqual(end);
     }
     expect(s.actors[JOCASTA].fate?.state).toBe("shade");
     const primed = Object.values(s.actors[OEDIPUS].primed ?? {})[0];
