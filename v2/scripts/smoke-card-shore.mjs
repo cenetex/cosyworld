@@ -256,41 +256,43 @@ async function station() {
     "Four legal moves under reduced motion and the Lamp return passed.",
   );
 }
-async function marks(tab) {
-  return tab.locator("#cast [data-shore-model]").evaluateAll(
-    (figures) => figures.map((el)=>{
-      const {x,y,width,height}=el.getBoundingClientRect();
-      return [el.dataset.shoreModel,...[x,y,width,height].map(Math.round)];
-    }),
-  );
-}
-async function settledMarks(tab) {
-  await tab.waitForFunction(() => {
-    const sample = () => {
-      const dock = document.querySelector(".play-dock");
-      if (!dock || document.body.dataset.handAway === "true" || dock.dataset.covered === "true")
-        return null;
-      const { top, bottom, height } = dock.getBoundingClientRect();
-      if (!height || bottom > innerHeight + 1 || top >= innerHeight) return null;
-      const cast = [...document.querySelectorAll("#cast [data-shore-model]")];
-      if (!cast.length) return null;
-      return JSON.stringify([top, bottom, document.querySelector("#stage").dataset.cardShot,
-        ...cast.map(el => {
-          const box = el.getBoundingClientRect();
-          return [el.dataset.shoreModel, box.x, box.y, box.width, box.height];
-        })]);
-    };
-    const current = sample(), previous = window.shoreSmokeMarks;
-    if (!current || current !== previous?.value) {
-      window.shoreSmokeMarks = { value: current, since: performance.now() };
-      return false;
-    }
-    if (performance.now() - previous.since < 180) return false;
-    delete window.shoreSmokeMarks;
-    return true;
-  }, null, { polling: "raf", timeout: 15000 });
-  return marks(tab);
-}
+const framing = {
+  async marks(tab) {
+    return tab.locator("#cast [data-shore-model]").evaluateAll(
+      (figures) => figures.map((el)=>{
+        const {x,y,width,height}=el.getBoundingClientRect();
+        return [el.dataset.shoreModel,...[x,y,width,height].map(Math.round)];
+      }),
+    );
+  },
+  async settledMarks(tab) {
+    await tab.waitForFunction(() => {
+      const sample = () => {
+        const dock = document.querySelector(".play-dock");
+        if (!dock || document.body.dataset.handAway === "true" || dock.dataset.covered === "true")
+          return null;
+        const { top, bottom, height } = dock.getBoundingClientRect();
+        if (!height || bottom > innerHeight + 1 || top >= innerHeight) return null;
+        const cast = [...document.querySelectorAll("#cast [data-shore-model]")];
+        if (!cast.length) return null;
+        return JSON.stringify([top, bottom, document.querySelector("#stage").dataset.cardShot,
+          ...cast.map(el => {
+            const box = el.getBoundingClientRect();
+            return [el.dataset.shoreModel, box.x, box.y, box.width, box.height];
+          })]);
+      };
+      const current = sample(), previous = window.shoreSmokeMarks;
+      if (!current || current !== previous?.value) {
+        window.shoreSmokeMarks = { value: current, since: performance.now() };
+        return false;
+      }
+      if (performance.now() - previous.since < 180) return false;
+      delete window.shoreSmokeMarks;
+      return true;
+    }, null, { polling: "raf", timeout: 15000 });
+    return this.marks(tab);
+  }
+};
 async function crossings() {
   const walk = await scene();
   await walk.setViewportSize({width:390,height:844});
@@ -322,7 +324,7 @@ async function crossings() {
       return box && Math.abs(box.height - h) < 2 && Math.abs(box.x + box.width / 2 - x) < 2 &&
         Math.abs(box.y + .88 * box.height - y) < 2;
     }), expected);
-    return marks(walk);
+    return framing.marks(walk);
   }
   for (const [width,height] of [[1280,760],[390,844]]) {
     await walk.setViewportSize({width,height});
@@ -377,9 +379,9 @@ async function crossings() {
   assert.equal(await walk.locator("[data-traversing]").count(),0);
   await walk.locator('[data-shore-model="keeper"]').waitFor();
   await walk.waitForSelector('#shore-canvas[data-terrain="reflected-shore"]');
-  const landed = await marks(walk);
+  const landed = await framing.marks(walk);
   await settleHand(walk);
-  await settledMarks(walk);
+  await framing.settledMarks(walk);
   const returned = await pondMarks(390, 844, 1, "station", ["vale", "moth", "keeper"]);
   assert.deepEqual(returned.map(a => a[0]), landed.map(a => a[0]));
   await walk.waitForSelector("body[data-hand-away]",{state:"detached"});
@@ -516,7 +518,7 @@ async function escortWalk() {
       await readyActionButton(escort, "wait").waitFor();
       await settleHand(escort);
       const gateFrame = async () => {
-        const cast = await settledMarks(escort);
+        const cast = await framing.settledMarks(escort);
         assert.equal(await escort.locator("#stage").getAttribute("data-card-shot"), "vista");
         const dock = await escort.locator(".play-dock").evaluate(el => el.getBoundingClientRect().height);
         return { cast, dock };
@@ -558,7 +560,7 @@ async function escortWalk() {
       await escort.waitForSelector("[data-shore-walking]", {state:"detached"});
     }
     if (target === palace) {
-      await escort.locator(".ismene-scene button").click();
+      await escort.locator(".ismene-scene button").press("Enter");
       await escort.locator(".ismene-scene").waitFor({state:"detached"});
       await escort.waitForSelector('[data-shore-model="greek-tiresias"]');
       assert.equal(await escort.locator('[data-traversing="greek-tiresias"]').count(), 0);
@@ -661,15 +663,18 @@ async function meetings() {
   for (const [kind, ...cards] of [["talk",guard], ["give",wine,guard],
     ["ask",wine], ["threaten",wine], ["attack",guard]]) {
     await clearSelection(gate);
-    for (const id of cards) await selectCard(gate, id);
+    for (const id of cards) {
+      const card = await revealCard(gate, id, { keepSelected: true });
+      if (await card.getAttribute("aria-pressed") !== "true") await card.press("Enter");
+    }
     await readyActionButton(gate, kind).waitFor();
     if (kind === "talk") {
       await gate.waitForSelector('#stage[data-card-shot="face"] [data-card-subject][data-avatar="greek-guard"]');
       await gate.waitForTimeout(650);
-      const portrait = await marks(gate);
+      const portrait = await framing.marks(gate);
       assert(portrait.find(([id]) => id === guard)[4] > 1.3 * gate.viewportSize().height);
       await gate.waitForTimeout(250);
-      assert.deepEqual(await marks(gate), portrait, "Idle animation holds the shot");
+      assert.deepEqual(await framing.marks(gate), portrait, "Idle animation holds the shot");
     }
     assert.equal(await gate.locator("[data-shore-meeting]").count(), 0);
     await readyActionButton(gate, kind).click();
@@ -695,13 +700,13 @@ async function meetings() {
     await revealOpening(gate);
     if (kind === "talk") {
       assert.equal(await gate.locator("#stage").getAttribute("data-card-shot"), "pair");
-      const pair = await settledMarks(gate);
+      const pair = await framing.settledMarks(gate);
       assert.equal(await gate.locator("#stage").getAttribute("data-card-shot"), "pair");
       for (const actor of ["vale", guard])
         assert(pair.some(([id,,,w,h]) => id === actor && w > 0 && h > 0));
       await gate.waitForTimeout(650);
       assert.equal(await gate.locator("#stage").getAttribute("data-card-shot"), "pair");
-      const held = await marks(gate);
+      const held = await framing.marks(gate);
       assert.deepEqual(held.map(a => a[0]), pair.map(a => a[0]));
       for (const [i, mark] of held.entries())
         assert(mark.slice(1).every((n, j) => Math.abs(n - pair[i][j + 1]) <= 1),
@@ -779,17 +784,19 @@ async function standoff() {
   await battle.evaluate(() => {
     const stage = document.querySelector("#stage");
     const samples = window.standoffSamples = [];
-    let current;
+    let sample;
     const poses = new WeakMap();
     const api = WebGL2RenderingContext.prototype;
     const draw = api.drawElements;
     api.drawElements = function (...args) {
-      if (this.canvas.dataset?.shoreActor && args[0] === this.TRIANGLES)
+      if (this.canvas.dataset?.shoreActor && args[0] === this.TRIANGLES) {
         poses.set(this, this.getParameter(this.CURRENT_PROGRAM));
+        if (sample) queueMicrotask(sample);
+      }
       return draw.apply(this, args);
     };
     stage.addEventListener("standoff", ({ detail }) => {
-      current = detail;
+      sample = null;
       if (detail?.beat.kind !== "attack") return;
       const { phase, beat: { actorId, targetId } } = detail;
       const chest = (id) => {
@@ -802,11 +809,12 @@ async function standoff() {
         return Array.from(gl.getUniform(program, bone));
       };
       // A new portrait can receive its telegraph before the first draw.
-      const sample = () => {
-        if (current !== detail) return;
+      sample = function capture() {
+        if (sample !== capture) return;
         const actor = chest(actorId), target = chest(targetId);
-        if (actor && target) samples.push({ actorId, phase, actor, target });
-        else requestAnimationFrame(sample);
+        if (!actor || !target) return;
+        samples.push({ actorId, phase, actor, target });
+        sample = null;
       };
       queueMicrotask(sample);
     });
