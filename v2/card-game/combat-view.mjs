@@ -181,7 +181,7 @@ export function createCombatView({
     added.push(el);
     return el;
   };
-  // The caption keeps one width (combat.css) and crossfades its words from
+  // The caption keeps one width (combat.css) and fades its words out and in from
   // beat to beat, so the box never jumps or re-centres.
   let ghost = null;
   const setCaption = (captionText) => {
@@ -197,12 +197,12 @@ export function createCombatView({
       caption.after(old);
       const gone = () => old.remove();
       animate(old, [{ opacity: 1 }, { opacity: 0 }], {
-        duration: 160,
+        duration: 70,
         fill: "forwards",
       })?.finished.then(gone, gone);
       const ink = getComputedStyle(caption).color;
       animate(caption, [{ color: "transparent" }, { color: ink }], {
-        duration: 160,
+        delay: 70, duration: 90, fill: "backwards",
       });
     }
     caption.textContent = text;

@@ -372,7 +372,8 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id, live = (
           duration: next.duration,
           from: sampleJoints(cue, start) ?? standing,
           to: combatJoints(id, next.pose, current.lamp, current.mounts,
-            detail.beat.actorId === id ? detail.beat.weapon : undefined),
+            detail.beat.actorId === id && detail.beat.kind === "attack"
+              ? detail.beat.weapon ?? "unarmed" : undefined),
           impact: detail.phase === "impact",
         };
         if (cue.impact && cue.to.weapon === "bow") cue.to.release = -1;
