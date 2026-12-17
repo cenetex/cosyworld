@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { enableMotives } from "../card-game/motives.mjs";
@@ -7,7 +7,7 @@ import { profiles } from "../card-game/memory.mjs";
 import { selectCard, settleHand, visibleSpot } from "./card-browser-helpers.mjs";
 
 const shots = process.env.COSYWORLD_HAND_SHOTS;
-const fixture = enableMotives(createWorld());
+const fixture = enableMotives(createWorld({ seed: 17 }));
 fixture.actors.vale.place = "greek-ship";
 fixture.crossings["pond-greek-harbor"].discovered = true;
 for (const id of ["lamp", "cloth"]) fixture.items[id].holder = "pond";
@@ -16,7 +16,7 @@ fixture.usedUp = (fixture.usedUp || []).filter((id) => id !== "greek-provisions"
 const save = encodeSave(fixture);
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const browser = await chromium.launch({ headless: true });
+const browser = await launchCardBrowser();
 try {
   for (const width of [390, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 844 } });
