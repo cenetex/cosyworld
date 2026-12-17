@@ -166,7 +166,6 @@ try {
       world.actors.vale.place = "attic";
       world.items.cloth.holder = "vale";
       Object.assign(world.items.lamp, { holder: "attic", lit: true, fuel: 12 });
-      Object.assign(world.actors.skull, { want: null, content: true });
       for (const [kind, target] of [["move", "forest-cottage"], ["talk", "rati"], ["move", "forest-garden"], ["wait"], ["move", "forest-trail"]])
         world = play(world, legalActions(world).find((a) => a.kind === kind && (!target || a.target === target))).state;
       addLog(world, "Vale", "I have arrived.", { generated: true, kind: "dialogue", actorId: "vale", entityId: "vale", locationId: "forest-trail" });
@@ -202,6 +201,8 @@ try {
       const position = await local.evaluate(() => JSON.parse(localStorage.getItem("cosyworld.reflected-shore.v1.local-queue.reading")));
       await read(local);
       assert.equal(await front(local), text.skull);
+      const learned = local.locator('#card-exchange-tray .exchange-card[data-dir="receive"][data-kind="want"][data-entity="oak"]');
+      assert.equal(await learned.isVisible(), true, "Skull’s request travels on the card beside the reply.");
       await open(local, `${origin}/?table=local-queue`);
       assert.equal(await front(local), text.skull, "A movement reply also resumes whole.");
       await local.evaluate((position) => {
