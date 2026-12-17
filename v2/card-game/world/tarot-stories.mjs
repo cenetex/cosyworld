@@ -47,12 +47,16 @@ const school = "ruby-high-homeroom";
 const hearSister = hear("greek-ismene", "Talk to Ismene.",
   "Wait at the Hillside Sanctuary for Ismene’s account.", "greek-sanctuary");
 const hearOak = hear("oak", "Talk to Oak.", "Wait beneath the Old Oak Tree.", oak);
+const walkEmpty = ({ before, s, traveler, event, from, here }) =>
+  ["move", "accompany"].includes(event.verb) && from !== here &&
+  !carried(before, traveler).length && !carried(s, traveler).length;
 
 export const tarotStories = [
   story("moth",
-    instruction("Leave the Lamp for Pip. Walk on empty-handed.", ({ before, s, traveler, event, from, here }) =>
-      ["move", "accompany"].includes(event.verb) && from !== here &&
-      !carried(before, traveler).length && !carried(s, traveler).length)),
+    instruction("Leave the Lamp for Pip. Walk on empty-handed.", (ctx) =>
+      walkEmpty(ctx) && ["moth", ctx.before.actors.moth?.place].includes(ctx.before.items.lamp?.holder),
+      otherwise((s, id) => missing("lamp")(s, id) || gone("moth")(s),
+        "Walk on empty-handed for Pip.", walkEmpty))),
   story("ruby-high-lyra",
     instruction("Leave the Flashcards in Homeroom for Lyra.", leave("ruby-high-flashcards", school),
       otherwise(missing("ruby-high-flashcards"), "Wait in the Library for Lyra’s questions.", wait("ruby-high-library"))),

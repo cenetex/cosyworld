@@ -5,6 +5,7 @@ import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
 import { rankOf } from "../v2/card-game/level-tiers.mjs";
 import { levelOf, levelHome, rankXp } from "../v2/card-game/want.mjs";
 import { tarotStories } from "../v2/card-game/world/tarot-stories.mjs";
+import { earnTarot } from "../v2/card-game/world/arcana-record.mjs";
 import { act, lifeFor, reload } from "./helpers/play.mjs";
 
 const land = owner => createLandingWorld(packDefinition(packIdOf(owner)), 17);
@@ -29,6 +30,7 @@ function collect(s, number) {
   const saved = reload(act(s, { kind: "accept", tarot: 0, label: "Collect" }));
   expect(saved.actors.vale.arcana.cards[slot.card]).toBe(1);
   expect(legalActions(saved).some(a => a.key.endsWith(":" + slot.card))).toBe(false);
+  return saved;
 }
 
 it("earns the Fool from the opening attic without generated dialogue", () => {
@@ -132,6 +134,19 @@ const scenes = {
     return visit(listener ? talk(s, "listener") : wait(s), "oak");
   },
 };
+
+it("keeps all twenty-two cards when Oak gives the last one", () => {
+  lifeFor(false);
+  const s = threshold(21, "oak");
+  const vale = s.actors.vale;
+  for (let n = 0; n < 21; n++) earnTarot(vale, `arcanum-${n}`);
+  const prior = Object.keys(vale.arcana.cards);
+  vale.arcana.invitations = [...prior, "arcanum-21"].sort();
+  vale.arcana.favors = vale.arcana.invitations.filter(card => card !== "arcanum-0");
+  const saved = collect(scenes[21](reload(s)), 21);
+  expect(Object.keys(saved.actors.vale.arcana.cards)).toHaveLength(22);
+  expect(saved.actors.vale.arcana.proved).toHaveLength(22);
+});
 
 it.each(tarotStories.slice(2).map(({ owner }, index) => [index + 2, owner]))(
   "threshold fixture %i, %s accepts help, offers a quest and awards the card through legal plays",
