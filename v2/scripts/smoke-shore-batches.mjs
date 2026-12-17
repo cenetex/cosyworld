@@ -148,8 +148,9 @@ export async function checkTerrainBatches(browser, origin) {
         data[3] = mode;
         data[15] = mirror;
         data.fill(0, 688, 696);
-        if (heads) data.set([.45, .75, depth, .72], 688);
-        if (heads === 2) data.set([.55, .75, depth, .72], 692);
+        const scale = 1.6 / depth;
+        if (heads) data.set([.45, .5 + .25 * scale, depth, .72 * scale], 688);
+        if (heads === 2) data.set([.55, .5 + .25 * scale, depth, .72 * scale], 692);
         data.set([.38, .6, .89, wash], 696);
         data.set([...tint, power], 700);
         if (!gpu._frame(256, 256, mode, 0)) throw Error("Backdrop frame failed");
