@@ -82,3 +82,22 @@ it("wild homecoming can connect the Listener and a trusted companion instead of 
   next.actors.vale.trust.whiskerwind = 1;
   expect(advance(s, 21, 1, walk("whiskerwind"), next)).toBe(10);
 });
+
+it("wild hospitality follows the guests and only counts an accepted meal or drink", () => {
+  const s = at("forest-garden");
+  const gift = { verb: "give", itemId: "greek-water-jar", targetId: "whiskerwind", accepted: true };
+  expect(advance(s, 19, 1, { ...gift, accepted: false })).toBe(1);
+  expect(advance(s, 19, 1, { ...gift, targetId: "keeper" })).toBe(1);
+  expect(advance(s, 19, 1, gift)).toBe(10);
+  expect(advance(s, 19, 1, { verb: "eat", itemId: "greek-figs", sharedWithIds: ["rati"] })).toBe(10);
+});
+
+it("carrying a foreign keepsake into the forest opens a homecoming with Oak", () => {
+  const s = at("attic"), next = at("forest-cottage");
+  expect(advance(s, 21, 0, move, next)).toBe(0);
+  s.items["greek-figs"].holder = "vale";
+  expect(advance(s, 21, 0, move, next)).toBe(1);
+  s.actors.vale.place = "forest-garden";
+  expect(advance(s, 21, 0, move, next)).toBe(0);
+  expect(advance(next, 21, 1, talk("oak"))).toBe(10);
+});
