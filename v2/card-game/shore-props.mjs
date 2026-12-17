@@ -17,7 +17,7 @@ export function propMount(item) {
   return { bone: "Grip", scale: .36, rot: [0, 0], offset: [0, 0, 0] };
 }
 
-const palm = hand => [0,1,2].map(i => hand[12+i] + .095 * hand[4+i]);
+const palm = (hand, depth = .095) => [0,1,2].map(i => hand[12+i] + depth * hand[4+i]);
 const toward = (a,b,t) => a.map((v,i) => v + (b[i]-v)*t);
 const axes = (origin,x,y,z) => new Float32Array([...x,0,...y,0,...z,0,...origin,1]);
 const up = [0,1,0], right = [1,0,0], front = [0,0,1];
@@ -28,21 +28,21 @@ function along(a,b) {
   return axes(a,x,unit(cross(z,x)),z);
 }
 
-export function weaponMatrix(weapon,bone,model,combat) {
+function weaponMatrix(weapon,bone,model,combat) {
   if (weapon === "bow") return axes(palm(bone),right,up,front);
   if (weapon === "spear") {
-    const hand = palm(bone);
+    const hand = palm(bone,.045);
     const advance = combat?.thrust ?? 0;
-    const ready = combat ? [0,.35,1] : [0,1,.22];
-    const aim = unit(toward(ready,sub([0,1.19,2.04],hand),advance));
-    const side = unit(cross(up,aim));
-    return axes(hand,side,aim.map(v => v*1.42),cross(side,aim));
+    const ready = combat ? [0,.26,1] : [-.4,1,.12];
+    const aim = unit(toward(ready,sub([0,1.26,2.04],hand),advance));
+    const side = unit(cross(up,aim)).map(v => v*.75);
+    return axes(hand,side,aim.map(v => v*1.51),cross(side,aim));
   }
   const wrist = model.bone("Hand.L");
   const block = combat?.block ?? 0;
   const normal = unit([combat ? .42-.29*block : .85,.07,1]);
   const x = unit(cross(up,normal));
-  const at = normal.map((n,i) => .103*n + .32*bone[12+i] + .68*(wrist ?? bone)[12+i]);
+  const at = normal.map((n,i) => .155*n + .32*bone[12+i] + .68*(wrist ?? bone)[12+i]);
   return axes(at,x,cross(normal,x),normal);
 }
 
@@ -56,20 +56,20 @@ function archery(parts,model,bow,combat,cached) {
   const nock = pulled ? toward(rest,palm(hand),Math.min(1,pulled*3)) : rest;
   for (const side of [-1,1]) {
     const tip = offset(side*.46,-.322);
-    parts.push({...cached("@cord",""),matrix:along(tip,release < 0 ? nock : rest)});
+    parts.push({...cached("@cord",""),matrix:along(tip,toward(nock,rest,combat?.loose ?? 0))});
   }
-  if ((!pulled && release < 0) || release >= 1) return;
+  if (!pulled && release < 0) return;
   const pass = offset(.043,0);
-  const target = [0,1.2,2.35];
+  const target = [0,1.32,2.44];
   const flight = Math.max(0,release);
   const start = toward(nock,sub(target,[0,0,.87]),flight);
   start[1] += .075*Math.sin(Math.PI*flight);
-  const axis = unit(toward(unit(sub(pass,nock)),front,flight));
+  const axis = unit(toward(unit(sub(pass,nock)),[0,-.16,1],flight));
   parts.push({...cached("@arrow",""),matrix:along(start,start.map((v,i) => v+axis[i]))});
 }
 
 function bowPart(item,mesh) {
-  if (item === "@cord") mesh.rod([0,0,0],[0,0,1],.0032,.0032,0xffe4ad,5);
+  if (item === "@cord") mesh.rod([0,0,0],[0,0,1],.0047,.0047,0xffe4ad,5);
   else {
     mesh.rod([0,0,0],[0,0,.8],.011,.009,0xba753c,7);
     mesh.rod([0,0,.77],[0,0,.87],.037,.001,0xd6edfa,5);
@@ -115,7 +115,7 @@ export function propKit(gl, bind) {
     if (extra) bowPart(item,faces);
     if (mount.weapon === "shield") {
       for (const x of [-.084,.084])
-        faces.rod([x,-.08,-.045],[x,.08,-.09],.016,.016,0x774126,7);
+        faces.rod([x,-.08,-.045],[x,.08,-.14],.016,.016,0x774126,7);
     }
     for (const [a, b, c, k] of triangles) {
       if (!palette.has(k)) palette.set(k, rgb(k));
@@ -193,7 +193,8 @@ export function propKit(gl, bind) {
       if (!bone) continue;
       const matrix = entry.weapon ? weaponMatrix(entry.weapon,bone,model,combat) : bone;
       parts.push({ ...entry, matrix });
-      if (entry.weapon === "bow" && item === "greek-strung-bow") archery(parts,model,matrix,combat,cached);
+      if (entry.weapon === "bow" && (item === "greek-strung-bow" || combat?.weapon === "bow"))
+        archery(parts,model,matrix,combat,cached);
       if (slot === "held") parts.hasHeld = true;
     }
     return parts;
