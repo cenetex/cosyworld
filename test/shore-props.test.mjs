@@ -77,7 +77,8 @@ it("keeps the sprite until a held mesh has a mount and releases least recently u
   expect(both.hasHeld).toBe(true);
   expect(both[0].matrix[14]).toBeGreaterThan(.62);
   expect(both[1].matrix[13]).toBeCloseTo(1.045);
-  expect(kit(model, grip, [held], { thrust: 1 })[0].matrix[6]).toBeGreaterThan(1.35);
+  expect(kit(model, grip, [held], { weapon: "spear", thrust: 1 })[0].matrix[6]).toBeGreaterThan(1.35);
+  expect(kit(model, grip, [held], { weapon: "unarmed", thrust: 1 })[0].matrix[6]).toBeLessThan(.3);
   const jar = variant => mount({ ...held, item: "greek-water-jar", variant })[0];
   const first = jar("0");
   expect(first.matrix).toBe(grip);
