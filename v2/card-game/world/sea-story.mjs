@@ -29,12 +29,31 @@ export function seaFocus(s, traveler, number, step) {
   return [sea.attendant, foodAt(s, sea.temple) ?? foodAt(s, traveler) ?? sea.temple];
 }
 
+function earlierOffering(before, s, { first, place }, actor) {
+  const accepted = before.log.findLast(e => e.kind === "action" && !e.generated && e.actorId === actor &&
+    e.verb === "accept" && e.targetId === first);
+  if (!accepted) return false;
+  const delivered = (type, holder) => itemCopies(type).some(id => {
+    if (before.items[id]?.holder !== holder || s.items[id]?.holder !== holder ||
+        s.usedUp.includes(id) || !entityActive(s, id)) return false;
+    const e = before.log.findLast(entry => entry.kind === "action" && (entry.itemId === id || entry.receiveId === id));
+    if (!e || e.seq >= accepted.seq || e.actorId !== actor || e.itemId !== id || e.generated || e.sleep ||
+        e.handover || e.pressured || e.reason || e.accepted === false || e.targetId !== holder ||
+        !e.items?.some(item => item.id === id && item.holder === holder)) return false;
+    return holder === first
+      ? e.verb === "give" && e.accepted === true && e.witnesses?.includes(first)
+      : e.verb === "drop" && e.locationId === place;
+  });
+  return delivered(sea.water, first) || delivered(sea.linen, place) || delivered("cloth", place);
+}
+
 function householdStep(before, s, house, step, action) {
   const { place, first, second, outcome } = house;
   const answer = state(s).choices[outcome];
   const other = answer === "first" ? second : first;
   const offering = at(s, sea.linen, place) || at(s, "cloth", place);
   if (answer && action.talk(other)) return 10;
+  if (!step && action.talk(second) && action.witnessed(first) && earlierOffering(before, s, house, action.actor)) return 10;
   if (action.left(place, sea.linen) || action.left(place, "cloth") ||
       action.gave(first, sea.water) || action.shared(first) ||
       (answer && (action.gave(first, sea.linen) || action.gave(second, sea.linen)))) return 1;
