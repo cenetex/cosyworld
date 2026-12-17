@@ -12,7 +12,7 @@ const bell = [
   [[-65,-31],[-22,-20]],
 ];
 const gong = [
-  [[0,65],[-77,65],[-95,74]],
+  [[0,65],[-34,65],[-73,65],[-77,65],[-95,74]],
   [[-73,65],[-73,-62],[-91,-72],[-55,-72],[-73,-62]],
   [[-34,65],[-25,42]],
   [[0,49],[-25,42],[-45,22],[-52,-4],[-45,-30],[-25,-49],[0,-56]],
@@ -26,10 +26,10 @@ const shroud = [
 ];
 const lantern = [
   [[0,84],[-18,76],[-26,57],[-21,43]],
-  [[0,51],[-21,43],[-54,24],[0,24]],
+  [[0,51],[-21,43],[-54,24],[-43,24],[-17,24],[0,24]],
   [[-43,24],[-34,-45],[-48,-62],[0,-62]],
   [[-17,24],[-13,-45]],
-  [[-34,-45],[0,-45]],
+  [[-34,-45],[-13,-45],[0,-45]],
 ];
 const flame = [
   [[0,-73],[-38,-65],[-63,-37],[-65,-3],[-45,30],[-44,1],[-30,13],[-21,40],
@@ -53,43 +53,49 @@ const houses = [
   flame,
 ];
 const sockets = [[0,0],[0,0],[0,-15],[0,-4],[0,0],[0,23],[0,-11],[0,-39]];
+const pack = ([x,y]) => Math.round(x*2)+256 + 512*(Math.round(y*2)+256);
 const layouts = houses.map((paths, house) => {
-  const positions = [];
-  const used = new Set();
   const edges = paths.flatMap(path => path.slice(1).map((b, i) => [path[i], b]));
+  const vertices = new Map(paths.flat().map(v => [pack(v), v]));
+  const adjacent = new Map([...vertices.keys()].map(key => [key, new Set()]));
+  for (const [a,b] of edges) {
+    adjacent.get(pack(a)).add(pack(b));
+    adjacent.get(pack(b)).add(pack(a));
+  }
+  const height = ([x,y]) => y - Math.abs(x)*.34;
+  const starts = [...vertices.keys()].sort((a,b) => height(vertices.get(b)) - height(vertices.get(a)));
+  const slots = new Map();
+  for (const seed of starts) {
+    if (slots.has(seed)) continue;
+    const queue = new Set([seed]);
+    for (const key of queue) {
+      slots.set(key, slots.size);
+      for (const next of adjacent.get(key)) queue.add(next);
+    }
+  }
+  const positions = [...slots.keys()];
   const [cx,cy] = sockets[house];
-  function add([x,y]) {
-    const key = Math.round(x*2)+256 + 512*(Math.round(y*2)+256);
-    if (used.has(key) || Math.hypot(x-cx,y-cy) < 14) return;
-    used.add(key);
-    positions.push(key);
-  }
-  const vertices = paths.flat().map(([x,y]) => ({ x, y, distance: Infinity }));
-  let point = [cx,cy];
-  while (vertices.length) {
-    for (const v of vertices)
-      v.distance = Math.min(v.distance, (v.x-point[0])**2 + (v.y-point[1])**2);
-    vertices.sort((a,b) => a.distance - b.distance);
-    const { x, y } = vertices.pop();
-    point = [x,y];
-    add(point);
-  }
-  return (slot) => {
+  const segments = edges.map(([a,b]) => [slots.get(pack(a)), slots.get(pack(b))]);
+  function at(slot) {
     while (slot >= positions.length) {
       const [a,b] = edges.shift();
       const mid = [(a[0]+b[0])/2,(a[1]+b[1])/2];
-      add(mid);
       edges.push([a,mid],[mid,b]);
+      const key = pack(mid);
+      if (slots.has(key) || Math.hypot(mid[0]-cx,mid[1]-cy) < 14) continue;
+      slots.set(key, positions.length);
+      positions.push(key);
     }
     return positions[slot];
-  };
+  }
+  return { at, segments, vertex: i => vertices.get(positions[i]) };
 });
-export const soulPoint = (house,slot) => layouts[house](slot);
+export const soulPoint = (house,slot) => layouts[house].at(slot);
 
 const point = ([x,y]) => `vec2(${x}.,${y}.)`;
-const charts = houses.map((paths,i) => {
-  const lines = paths.flatMap(path => path.slice(1).map((end,j) =>
-    `    thread(p,${point(path[j])},${point(end)},ink);`));
+const charts = layouts.map(({ segments, vertex },i) => {
+  const lines = segments.map(([a,b]) =>
+    `    if(count>${Math.max(a,b)})thread(p,${point(vertex(a))},${point(vertex(b))},ink);`);
   return `if(house==${i}){
     socket=${point(sockets[i])};
 ${lines.join("\n")}
@@ -98,12 +104,11 @@ ${lines.join("\n")}
 
 export const constellations = `
 precision highp int;
-void thread(vec2 p,vec2 a,vec2 b,inout vec2 ink){
+void thread(vec2 p,vec2 a,vec2 b,inout float ink){
   vec2 axis=b-a;
   float u=clamp(dot(p-a,axis)/dot(axis,axis),0.,1.);
   vec2 delta=p-mix(a,b,u);
-  vec2 end=p-mix(a,b,step(.5,u));
-  ink=min(ink,vec2(dot(delta,delta),dot(end,end)));
+  ink=min(ink,dot(delta,delta));
 }
 float gleam(vec2 v,float size){
   vec2 q=abs(v)/size;
@@ -165,25 +170,24 @@ vec3 chart(vec2 uv,vec4 viewer,float t,float pixel){
   float span=mainHouse?.00152:.00104;
   vec2 p=(uv-vec2(.56*index,.05*sin(4.*index)))/span;
   if(abs(p.x)>188.||abs(p.y)>148.)return vec3(0.);
-  vec2 ink=vec2(1e6),socket=vec2(0.);
+  int count=int(other.x)%1024;
+  float ink=1e6;
+  vec2 socket=vec2(0.);
   ${charts}
   ink=sqrt(ink);
   float aa=max(.55,.72*pixel/span);
-  float line=1.-smoothstep(.12,aa+.68,ink.x);
-  float star=1.-smoothstep(.86,aa+2.15,ink.y);
+  float line=1.-smoothstep(.12,aa+.68,ink);
   float silk=.82+.18*sin(p.y*.059+p.x*.041+t*.72);
-  float dust=exp(-.082*ink.x);
+  float dust=exp(-.082*ink);
   vec3 col=(house%2==1?vec3(.89,.61,1.):vec3(.41,.69,1.))*(.76*line+.15*dust)*silk;
-  col+=vec3(.89,.94,1.)*(1.29*star+.66*exp(-.21*ink.y));
   float approach=fate.w==1.?smoothstep(0.,.81,fate.y):0.;
   vec3 gold=vec3(1.,.66,.22);
-  col=mix(col,gold*(line*1.34+dust*.51)+vec3(1.,.9,.63)*(star*1.52+.93*exp(-.17*ink.y)),approach);
+  col=mix(col,gold*(line*1.34+dust*.51),approach);
   if(!mainHouse)col*=.58;
   float edge=(1.-smoothstep(126.,148.,abs(p.y)))*(1.-smoothstep(158.,177.,abs(p.x)));
   vec3 lights=other.x>0.?souls(p,int(other.x),t):vec3(0.);
   if(fate.x<0.||fate.w<0.)return col+lights;
   vec2 q=p-socket;
-  col*=smoothstep(5.,13.,length(q));
   if(fate.w>1.5)return col*(fate.w>2.5?1.:.64)+lights+edge*silver(q,fate.z,1.);
   col+=lights;
   if(fate.w>.5)return col+edge*comet(p,socket,fate.y,t);
