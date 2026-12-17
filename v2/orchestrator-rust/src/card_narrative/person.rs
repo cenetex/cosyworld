@@ -214,7 +214,6 @@ pub(super) fn fact(text: &str, id: &str, scene: bool) -> Option<String> {
     let own = name(id);
     if text.starts_with("At the dialogue scene: ")
         || text.starts_with("Wants ")
-        || (scene && text.starts_with("I want "))
         || text.starts_with("I'm helping ")
         || text.starts_with("Already holds the wanted ")
         || (scene && text.starts_with("Location now: "))
