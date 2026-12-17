@@ -19,7 +19,7 @@ const browser = await launchCardBrowser();
 const reports = [];
 try {
   for (const width of [1440, 390]) {
-    const world = createWorld();
+    const world = createWorld({ seed: 7 });
     world.actors.vale.place = "pond";
     world.actors.moth.place = "pond";
     world.actors.keeper.place = "pond";
@@ -130,12 +130,13 @@ try {
       (key) => JSON.parse(localStorage.getItem(key)),
       key,
     );
-    const requestedNext = page.waitForRequest("**/card-game/text");
     // Talk gives the next pending request a voice after the first Wait.
     await page.keyboard.press("Escape");
     await selectCard(page, "moth");
-    await readyActionButton(page, "talk").click();
-    await requestedNext;
+    await Promise.all([
+      page.waitForRequest("**/card-game/text"),
+      readyActionButton(page, "talk").click(),
+    ]);
     await page.waitForTimeout(100);
     const retrying = await snapshot();
     {
