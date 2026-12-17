@@ -62,10 +62,21 @@ const washes = [
 ].map(([match, day, night, poolDay, poolNight]) =>
   [match, pigment(day), pigment(night), pigment(poolDay), pigment(poolNight)]);
 
-export function stageTint(id, night = false, pool = false) {
-  const row = washes.find(([pattern]) => pattern.test(id));
-  const slot = pool ? 3 : 1;
-  const t = clamp(Number(night));
-  if (t === 0 || t === 1) return row[slot + t];
-  return row[slot].map((v, i) => mix(v, row[slot + 1][i], t));
+const steel = pigment(0xa3c9f7), sunset = pigment(0xffb466), sunrise = pigment(0xffdcc4);
+export function stageColors(id, night = false) {
+  const [, day, moon, sunPool, moonPool] = washes.find(([pattern]) => pattern.test(id));
+  const practical = /^(forest-cottage|attic|loft|boardyai|ruby-high|ratiradio|theatre|train|belfry)/.test(id);
+  const luminous = /^(elysium-|greek-(underworld|aether))/.test(id);
+  const tint = new Float32Array(night ? moon : day), pool = new Float32Array(night ? moonPool : sunPool);
+  function colorAt({ sky, warmth = 0 }, hour = 12) {
+    const evening = .5 + .5 * Math.sin((hour - 12) * Math.PI / 12);
+    const gold = clamp((warmth - .06) / .36) * (1 - sky) * (luminous ? .05 : .35);
+    const silver = sky * (luminous ? 0 : practical ? .045 : .67);
+    for (let i = 0; i < 3; i++) {
+      tint[i] = mix(day[i], moon[i], sky);
+      const local = mix(sunPool[i], moonPool[i], sky);
+      pool[i] = mix(mix(local, steel[i], silver), mix(sunrise[i], sunset[i], evening), gold);
+    }
+  }
+  return { tint, pool, colorAt };
 }

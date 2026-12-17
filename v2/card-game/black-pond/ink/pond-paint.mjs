@@ -222,7 +222,6 @@ void main(){
    c=mix(c,air,.36+.55*top);
  }
  float mist=smoothstep(5.,32.,d);
- float veil=exp(-abs(local.y-.48)*1.36)*smoothstep(5.,16.,d);
  if(realm==3) {
    c=mix(c,vec3(.195,.136,.323),.52*mist);
  } else if(realm!=0){
@@ -255,14 +254,24 @@ void main(){
    vec3 distant=mix(c,vec3(dot(c,vec3(.25,.62,.13))),.38);
    c=mix(c,mix(distant,air*vec3(.68,.81,.95),.34),farMix);
  }
- float drift=veil*(.68+.55*noise(at.xz*.62+clock*.018));
- c=mix(c,air,.18*drift);
- if(haze>0.){
-   float farBank=smoothstep(5.8,13.,d);
-   float low=1.-smoothstep(.64,4.1,local.y);
-   float fade=haze*(.21*farBank+.1*low*smoothstep(6.4,15.,d));
-   float gold=(1.-darkness)*(.31*max(sun,0.)+.12*low+warmth);
-   c=mix(c,mix(air,vec3(.974,.801,.583),gold),fade*(1.-.28*darkness));
+ float density=realm==3?.82:haze;
+ bool pool=axis.y>.9 && local.y<.42;
+ if(density>0. && d>3.8 && mirror>0. && !prop && !pool && (mat<2.5 || mat>4.5)){
+   vec2 stream=at.xz*vec2(.24,.19)+vec2(clock*.017,0.);
+   float curl=noise(stream);
+   float lace=noise(stream*vec2(2.4,3.6)+vec2(curl,-clock*.014));
+   float drift=.7*curl+.3*lace;
+   float height=local.y-.75*drift;
+   float bank=1.-smoothstep(.15,1.42,abs(height-.37));
+   float wisp=1.-smoothstep(.04,.62,abs(height-1.35-.44*lace));
+   float middle=smoothstep(3.8,9.5,d)*(1.-smoothstep(14.,31.,d));
+   float layers=(.29*bank+.13*wisp)*(.44+drift)*middle;
+   float aerial=.19*smoothstep(5.8,13.,d)*(1.-.32*darkness);
+   vec3 pearl=mix(vec3(.91,.90,.845),vec3(1.,.765,.455),clamp(.28*sun+warmth,0.,1.));
+   vec3 lunar=mix(vec3(.35,.427,.61),vec3(.587,.545,.762),drift);
+   vec3 vapor=realm==3?mix(vec3(.244,.35,.59),vec3(.485,.61,.745),drift):mix(pearl,lunar,darkness);
+   c=mix(c,realm==3?vapor:mix(air,vapor,.44),density*aerial);
+   c=mix(c,vapor,density*layers);
  }
  if(mirror<0.){
    float t=gl_FragCoord.y;
@@ -270,7 +279,7 @@ void main(){
    if(noise(vec2(gl_FragCoord.x*.034,t*.49-clock*.76))>.737)discard;
    c=mix(vec3(.034,.082,.162),c*vec3(.83,.98,1.15),.47+.094*glint);
  }
- pixel=vec4(c,sharedDepth?.5:1.);
+ pixel=vec4(c,sharedDepth?(prop?.55:.5):1.);
 }`;
 
 const screen = `#version 300 es

@@ -36,13 +36,15 @@ export function skyFor(build, night) {
 }
 
 const openCourts = new Set([
-  "clearing",
+  "clearing", "ruby-high-courtyard",
   "hoppycat-signal-jetty", "hoppycat-concordance-tidelands", "hoppycat-halfway-tea-garden",
   "solar-sun-gate", "solar-practice-court", "solar-cloud-landing", "solar-bell-court",
 ]);
 
 export function distanceHaze(id, { exposure, weather }) {
   const build = sceneBuilder(id);
+  if (id === "greek-aether-asphodel") return .78;
+  if (exposure === "shelter" || exposure === "underground") return 0;
   if (build === greekWorld) {
     if (!["coast", "open", "grove", "court"].includes(exposure)) return 0;
     if (/palace|rooms|corinth|pherae|crag/.test(id)) return 0;

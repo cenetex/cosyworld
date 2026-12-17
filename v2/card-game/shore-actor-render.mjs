@@ -200,7 +200,13 @@ void main(){
     }
     float skyEdge=max(0.,dot(moonlight,N));
     rgb*=mix(vec3(.97,.97,1.02),quay ? vec3(.94,.94,1.) : vec3(.87,.92,1.06),night);
-    rgb+=vec3(.33,.57,.88)*skyEdge*(.29*rim+.145*albedo)*(quay ? .55 : 1.);
+    vec3 edgeHue=mix(vec3(1.,.82,.58),vec3(.61,.79,1.),night);
+    rgb+=edgeHue*skyEdge*(.245*rim+.097*albedo)*(quay ? .55 : 1.);
+    if(character && (panel==1 || panel==4)){
+      float cheek=smoothstep(-.31,.86,dot(N,normalize(vec3(.64,.23,.73))));
+      float soft=cheek*(1.-smoothstep(-.33,.46,sun))*smoothstep(.12,.76,dot(N,eye));
+      rgb+=soft*albedo*mix(vec3(.063,.068,.077),vec3(.104,.106,.124),night);
+    }
     vec3 warmSpill=spill(source,N,albedo,rim)+spill(fillLamp,N,albedo,rim);
     rgb+=warmSpill*(quay ? .61 : 1.);
     if(lit==0. && carried.w>0.) rgb+=spill(carried,N,albedo,rim);
@@ -213,8 +219,8 @@ void main(){
   if(lit>0.) rgb+=lit*amber*glow(light/.079)*.24*step(p.z,wick.z+.14);
   if(keyLight!=0. && !isLamp){
     float face=smoothstep(1.09,1.5,p.y);
-    float key=smoothstep(-.14,.02,dot(N,normalize(vec3(-.58,.44,.74))));
-    vec3 highlight=mix(vec3(1.,.78,.54),vec3(.78,.85,1.),night);
+    float key=smoothstep(-.21,.33,dot(N,normalize(vec3(-.58,.44,.74))));
+    vec3 highlight=mix(vec3(1.,.85,.69),vec3(.80,.90,1.),night);
     rgb*=1.+min(0.,keyLight)*.32;
     rgb+=max(0.,keyLight)*(highlight*albedo*key*(.08+.32*face)
       +vec3(.11,.21,.36)*rim*smoothstep(.1,.8,N.x));
