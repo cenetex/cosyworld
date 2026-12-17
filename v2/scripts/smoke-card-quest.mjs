@@ -378,7 +378,7 @@ try {
     const help = readyActionButton(page, "assist");
     await help.waitFor();
     assert.equal(await page.locator("#action-beat[data-card-tap] #card-actions > :only-child").count(), 1);
-    assert.equal(await help.textContent(), "Tap to help Pip");
+    assert.equal(await help.textContent(), "Help Pip");
     assert.equal(await help.getAttribute("aria-label"), "Help Pip");
     await page.waitForTimeout(700);
     assert(await offer.evaluate(el => {
@@ -388,18 +388,20 @@ try {
     }), "Pip’s selected request stays beside Pip and within the screen");
     assert(await quest.isHidden(), "the player's stack stays folded");
     if (motion === "no-preference") {
-      assert.equal(await page.evaluate(() => window.firstCue), "Tap to finish");
+      assert.equal(await page.evaluate(() => window.firstCue), "Finish");
       assert.equal((await saved()).levelQuest?.assist, undefined);
     }
     const comfortable = () => help.evaluate(button => {
-      const text = document.querySelector("#action-beat .action-beat-text");
+      const panel = button.closest("#action-beat");
+      const text = panel.querySelector(".action-beat-text");
+      const box = button.getBoundingClientRect(), beat = panel.getBoundingClientRect();
       const style = getComputedStyle(button), body = getComputedStyle(text);
-      const gap = button.getBoundingClientRect().bottom - parseFloat(style.paddingBottom) -
-        parseFloat(style.lineHeight) - text.getBoundingClientRect().bottom;
-      return parseFloat(style.fontSize) >= 12 && parseFloat(body.fontSize) >= 16 &&
-        parseFloat(style.paddingRight) >= 12 && gap >= 8;
+      return parseFloat(style.fontSize) >= 16 && parseFloat(body.fontSize) >= 16 &&
+        Math.abs(box.left + box.right - beat.left - beat.right) <= 2 &&
+        beat.height >= 44 && box.height >= 28 && box.width >= 120 && button.scrollWidth <= button.clientWidth + 1 &&
+        box.top >= text.getBoundingClientRect().bottom && box.bottom <= beat.bottom;
     });
-    assert(await comfortable(), "caption reserves a readable lower-right cue");
+    assert(await comfortable(), "Help is centered below the caption on a full touch target");
     if (width === 320) {
       await page.evaluate(() => { document.documentElement.style.fontSize = "125%"; });
       assert(await comfortable(), "larger type keeps the cue separate");
@@ -414,7 +416,10 @@ try {
       await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
     }
     await page.screenshot({ path: new URL(`help-pip-${width}.png`, output).pathname });
-    await help.click();
+    if (width === 320) {
+      const text = await page.locator("#action-beat .action-beat-text").boundingBox();
+      await page.touchscreen.tap(text.x + text.width / 2, text.y + text.height / 2);
+    } else await help.click();
     await page.waitForFunction(k => JSON.parse(localStorage.getItem(k)).actors.vale.levelQuest?.assist?.source === "moth", key);
     await ready();
     await page.keyboard.press("Escape");
@@ -489,7 +494,7 @@ try {
     assert.equal(await card.locator(".quest-verb").textContent(), "Trade");
     const aside = readyActionButton(page, "unassist");
     await aside.waitFor();
-    assert.equal(await aside.textContent(), "Tap to set aside");
+    assert.equal(await aside.textContent(), "Set aside");
     assert.equal(await page.locator("#action-beat .action-beat-text").textContent(), "Trade Lamp for Black cloth");
     assert.equal(await page.locator("#card-actions [data-drop-quest]").count(), 0);
     assert.equal(

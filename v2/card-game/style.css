@@ -2289,9 +2289,9 @@ body .beat-live {
 /* An action with no speech is one line, as a play folds into the stream:
    the figure, then the caption, which names who acted. */
 #speech-row[data-beat="action"] {
-  grid-template-areas: "portrait line heading";
+  grid-template-areas: "portrait line heading" "hint hint hint";
   grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-rows: auto;
+  grid-template-rows: auto auto;
   align-content: center;
   align-items: center;
 }
@@ -3119,26 +3119,21 @@ body .beat-stack > .action-panel[data-card-tap]:not([hidden]) {
   overflow: hidden;
   flex-wrap: nowrap;
   align-content: stretch;
-  cursor: pointer;
 }
 .beat-action[data-card-tap] #card-actions {
   display: contents;
 }
-#speech-row[data-beat="action"] .speech-hint {
-  position: absolute;
-  right: 12px;
-  bottom: 6px;
-}
-.beat-action[data-card-tap]
-  #card-actions
-  button:is(:hover, :focus-visible, :active) {
-  background: transparent;
-}
 .beat-stack > .action-panel[data-avatar][data-card-tap] {
   border: 1px solid var(--beat-divider);
 }
+#action-beat[data-card-tap]:has(button[data-tap-verb]:enabled) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  row-gap: 0;
+}
 #action-beat[data-card-tap] .action-beat-body {
-  padding-bottom: calc(1rem + 16px);
+  grid-column: 2;
 }
 .action-panel[data-card-tap] .action-beat-text {
   display: block;
@@ -3151,19 +3146,15 @@ body .beat-stack > .action-panel[data-card-tap]:not([hidden]) {
   font-weight: 700;
   color: inherit;
 }
-.beat-action[data-card-tap] #card-actions button {
+#action-beat[data-card-tap] #card-actions button:is(:disabled, [data-blocked]) {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
-  min-width: 0;
   padding: 6px 12px;
   color: var(--muted);
-  font: 0.75rem/1rem Arial, sans-serif;
-}
-.beat-action[data-card-tap] #card-actions button[data-destructive] {
-  color: var(--danger);
+  font: .875rem/1.2 Arial, sans-serif;
 }
 .beat-action[data-card-tap] .action-beat-note a {
   position: relative;

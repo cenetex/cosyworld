@@ -444,10 +444,11 @@ try {
       const buttons = await page
         .locator("#card-actions button")
         .evaluateAll((bs) =>
-          bs.map((b) => ({
-            w: b.getBoundingClientRect().width,
-            h: b.getBoundingClientRect().height,
-          })),
+          bs.map(b => {
+            const target = b.closest("#action-beat[data-card-tap]") ?? b;
+            const { width, height } = target.getBoundingClientRect();
+            return { w: width, h: height };
+          }),
         );
       assert(
         buttons.every((b) => b.w >= 40 && b.h >= 44),

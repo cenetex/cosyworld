@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { dispatchShared } from "../card-game/shared-world.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
@@ -18,7 +18,7 @@ import { worldName } from "../card-game/world-name.mjs";
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless: true });
+const browser = await launchCardBrowser();
 const world = dispatchShared({
   op: "create",
   save: encodeSave(createWorld()),
@@ -190,7 +190,7 @@ try {
     );
     assert.equal(await card.getAttribute("data-card-tap"), "");
     assert.equal(await card.locator(".beat-face.quest-screen").count(), 1);
-    assert.equal(await actions.innerText(), "Tap to leave");
+    assert.equal(await actions.innerText(), "Leave");
     assert.equal(await actions.getAttribute("aria-label"), "Leave");
     const [art, words] = await Promise.all(
       [".action-beat-cards", ".action-beat-body"].map((part) =>
@@ -198,18 +198,12 @@ try {
       ),
     );
     assert(art.x < words.x);
-    const hint = await actions.evaluate((button) => {
-      const range = document.createRange();
-      range.selectNodeContents(button);
-      const text = range.getBoundingClientRect();
+    assert(await actions.evaluate(button => {
+      const box = button.getBoundingClientRect();
       const panel = button.closest("#action-beat").getBoundingClientRect();
-      return {
-        right: panel.right - text.right,
-        bottom: panel.bottom - text.bottom,
-      };
-    });
-    assert(hint.right > 0 && hint.right < 20);
-    assert(hint.bottom > 0 && hint.bottom < 20);
+      return panel.height >= 44 && box.height >= 28 && box.bottom <= panel.bottom && box.bottom > panel.bottom - 20 &&
+        Math.abs(panel.left + panel.right - box.left - box.right) <= 2;
+    }), "Leave stays centered at the foot of the panel");
 
     assert(await note.isHidden());
     await shot(`output/card-world-slots-selected-${width}.png`);
@@ -220,7 +214,7 @@ try {
     assert.equal(await actions.getAttribute("aria-label"), "Leave");
     // Your Tavi in the friend's world: one tap switches there at once, a
     // plain page change with no veil, and ☰ opens there with Tavi chosen,
-    // Leave on the right.
+    // Leave below the selected avatar.
     await Promise.all([page.waitForURL(/\?world=friend$/), taviFace.click()]);
     await page.waitForFunction(() => document.body.inert === false);
     await menu.waitFor({ state: "visible" });
@@ -237,7 +231,7 @@ try {
       await card.locator(".action-beat-heading").innerText(),
       `Tavi leaves ${worldName(3)}`,
     );
-    assert.equal(await actions.innerText(), "Tap to leave");
+    assert.equal(await actions.innerText(), "Leave");
     assert(await note.isHidden());
     await shot(`output/card-world-slots-arrived-${width}.png`);
     // Leave there frees her seat; the bare address opens with ☰.

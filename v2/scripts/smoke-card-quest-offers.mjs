@@ -261,7 +261,7 @@ try {
       assert.match(await offer.locator(".card-back").getAttribute("src"), /tarot-back\.webp/u);
       await tapCard(offer);
       const talk = page.locator('#card-actions [data-action="talk"][data-revealing="false"]');
-      assert.equal(await talk.textContent(), "Tap to Talk");
+      assert.equal(await talk.textContent(), "Talk");
       assert.equal(await offer.getAttribute("data-unrevealed"), "true");
       await talk.click();
       await page.waitForFunction(
@@ -424,7 +424,7 @@ try {
       await tapCard(readyOffer);
       assert.equal(await offer.getAttribute("aria-pressed"), "true");
       const accept = readyActionButton(page, "accept");
-      assert.equal(await accept.textContent(), "Tap to accept card");
+      assert.equal(await accept.textContent(), "Accept card");
       await accept.click();
       await offer.waitFor({ state: "detached" });
       const inspectAlbum = async (state, art, count = "0 / 22") => {
@@ -479,7 +479,7 @@ try {
       if ((await tarot.getAttribute("aria-pressed")) !== "true") await tapCard(tarot);
       const beforeTurn = await t.state();
       const turn = readyActionButton(page, "accept");
-      assert.equal(await turn.textContent(), "Tap to turn over");
+      assert.equal(await turn.textContent(), "Turn over");
       await page.emulateMedia({ reducedMotion: "no-preference" });
       await Promise.all([
         page.waitForFunction(() =>
@@ -515,7 +515,7 @@ try {
       assert.equal(await heading(), invitation, "the saved reward retains the crossing invitation");
       assert.equal(await page.locator("[data-drop-quest]").count(), 0);
       const collect = readyActionButton(page, "accept");
-      await page.waitForFunction(() => document.querySelector('#card-actions [data-action="accept"]')?.textContent === "Tap to collect");
+      await page.waitForFunction(() => document.querySelector('#card-actions [data-action="accept"]')?.textContent === "Collect");
       const beforeCollect = await t.state();
       await collect.click();
       await page.waitForFunction(() => !document.querySelector('#hand [data-quest-id="tarot:vale:arcanum-0"]'));
@@ -716,7 +716,7 @@ try {
       const help = readyActionButton(page, "assist");
       await help.waitFor();
       assert.equal(await t.oneButton(), 1);
-      assert.equal(await help.textContent(), "Tap to help The Hillside Sanctuary");
+      assert.equal(await help.textContent(), "Help The Hillside Sanctuary");
       await t.shot("place-card-up");
       await help.click();
       await t.ready();

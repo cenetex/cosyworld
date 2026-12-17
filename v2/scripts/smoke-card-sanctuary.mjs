@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { clearSelection, readyActionButton, revealOpening, selectCard, tapCard } from "./card-browser-helpers.mjs";
@@ -16,7 +16,7 @@ const output = new URL("../../output/quest/", import.meta.url);
 await mkdir(output, { recursive: true });
 const server = createServer();
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+const browser = await launchCardBrowser();
 try {
   for (const [width, height] of [[390, 688]]) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });
@@ -36,21 +36,21 @@ try {
     const saved = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
     const personal = page.locator('#hand [data-quest-id="quest:0"] > .want-card');
     const wait = readyActionButton(page, "wait");
-    for (const label of ["wait", "sleep"]) {
+    for (const label of ["Wait", "Sleep"]) {
       await clearSelection(page);
       await selectCard(page, "vale");
       await personal.waitFor();
       await tapCard(personal);
       await wait.waitFor();
-      const caption = label === "wait" ? "Wait here, then sleep to level up" : "Sleep here to level up";
+      const caption = label === "Wait" ? "Wait here, then sleep to level up" : "Sleep here to level up";
       assert.equal(await page.locator("#action-beat .action-beat-text").innerText(), caption);
-      assert.equal(await wait.textContent(), `Tap to ${label}`);
+      assert.equal(await wait.textContent(), label);
       assert.equal((await saved()).actors.vale.arcana.questCount, 5);
-      await page.screenshot({ path: new URL(`sanctuary-${label}.png`, output).pathname });
+      await page.screenshot({ path: new URL(`sanctuary-${label.toLowerCase()}.png`, output).pathname });
       const before = (await saved()).turn;
       await wait.click();
       await page.waitForFunction(([k, t]) => JSON.parse(localStorage.getItem(k)).turn > t, [key, before]);
-      if (label === "wait") await revealOpening(page);
+      if (label === "Wait") await revealOpening(page);
     }
     await page.waitForFunction(() => document.body.dataset.cardSpread === "dream");
     await page.locator("#hand .want-frame:not([hidden])").nth(2).waitFor();

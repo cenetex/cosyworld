@@ -57,7 +57,7 @@ async function turnAndCollect(page, touch = false) {
   const accept = readyActionButton(page, "accept");
   await accept.waitFor();
   assert.equal(await offer.getAttribute("aria-pressed"), "true");
-  assert.equal(await accept.textContent(), "Tap to accept card");
+  assert.equal(await accept.textContent(), "Accept card");
   assert.equal(await tarotCard(page, "down").count(), 0);
   if (touch) await accept.tap();
   else await accept.press("Enter");
@@ -236,7 +236,7 @@ async function checkPaidSpread(browser, origin) {
   await tapCard(ready, { touch: true });
   const accept = readyActionButton(page, "accept");
   await accept.waitFor();
-  assert.equal(await accept.textContent(), "Tap to accept spread");
+  assert.equal(await accept.textContent(), "Accept spread");
   await accept.tap();
   await ready.waitFor({ state: "detached" });
   const accepted = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);

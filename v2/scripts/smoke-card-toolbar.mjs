@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { pressSetting, closeSettings } from "./card-browser-helpers.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { dispatchShared } from "../card-game/shared-world.mjs";
@@ -11,7 +11,7 @@ await mkdir(output, { recursive: true });
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless: true });
+const browser = await launchCardBrowser();
 const world = dispatchShared({
   op: "create",
   save: encodeSave(createWorld()),
@@ -227,7 +227,7 @@ try {
     );
     assert.deepEqual(
       await menu.locator(".menu-tools button").allTextContents(),
-      ["Character", "Invite", "Settings"],
+      ["Local", "Character", "Invite", "Settings"],
     );
     assert.equal(await menu.locator(".menu-tools a").count(), 0);
     // ☰ lists world slots; the world played now shows, on one line, the
@@ -269,7 +269,7 @@ try {
     assert.equal(await actions.count(), 0);
     await seats.nth(1).locator("button").click();
     // Choosing your own avatar offers Leave, with no note.
-    assert.deepEqual(await actions.allInnerTexts(), ["Tap to leave"]);
+    assert.deepEqual(await actions.allInnerTexts(), ["Leave"]);
     assert(await note.isHidden());
     await page.screenshot({
       path: new URL(`menu-${width}.png`, output).pathname,
@@ -280,7 +280,7 @@ try {
     // open with Leave, and nothing arms.
     await seats.nth(1).locator("button").click();
     assert(await menu.isVisible());
-    assert.deepEqual(await actions.allInnerTexts(), ["Tap to leave"]);
+    assert.deepEqual(await actions.allInnerTexts(), ["Leave"]);
     assert.equal(
       await seats.nth(1).locator("button").getAttribute("data-armed"),
       null,
@@ -305,7 +305,7 @@ try {
     assert.equal(await actions.count(), 0);
     await seats.nth(0).locator("button").click();
     const free = page.locator("#avatar-free");
-    assert.deepEqual(await actions.allInnerTexts(), ["Tap to free"]);
+    assert.deepEqual(await actions.allInnerTexts(), ["Free"]);
     assert.match(
       await note.innerText(),
       /Removes Amber Heron's hold and resets Ash/,
@@ -336,7 +336,7 @@ try {
       );
       assert.match(await toggle.getAttribute("aria-label"), /1 friend online/);
       // A presence redraw keeps the card armed; a tap elsewhere disarms.
-      assert.equal(await free.innerText(), "Tap to free");
+      assert.equal(await free.innerText(), "Free");
       await current.locator(".slot-name").click();
       assert.equal(await actions.count(), 0);
       assert.equal(await card.getAttribute("data-avatar"), "ash");

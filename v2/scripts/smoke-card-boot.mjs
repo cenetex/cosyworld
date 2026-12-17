@@ -142,7 +142,7 @@ try {
           /^New game · This save cannot be opened by this version of the game\. It is kept until you start a new game\.$/u,
         );
         assert.equal(await actionLabel(button), "Start a new game");
-        assert.equal(await button.textContent(), "Tap to start a new game");
+        assert.equal(await button.textContent(), "Start a new game");
         assert.equal(await button.getAttribute("data-destructive"), null);
         let box = await beat.boundingBox();
         for (let n = 0; n < 15; n++) {

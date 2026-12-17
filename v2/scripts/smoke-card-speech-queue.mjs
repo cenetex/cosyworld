@@ -201,8 +201,10 @@ try {
       const position = await local.evaluate(() => JSON.parse(localStorage.getItem("cosyworld.reflected-shore.v1.local-queue.reading")));
       await read(local);
       assert.equal(await front(local), text.skull);
-      const learned = local.locator('#card-exchange-tray .exchange-card[data-dir="receive"][data-kind="want"][data-entity="oak"]');
-      assert.equal(await learned.isVisible(), true, "Skull’s request travels on the card beside the reply.");
+      assert.equal(await local.locator("#card-exchange-tray, .exchange-card").count(), 0);
+      const learned = await local.evaluate(() =>
+        JSON.parse(localStorage.getItem("cosyworld.reflected-shore.v1.local-queue")).knowledge.known.vale["quest:skull:oak"]);
+      assert.equal(learned.teller, "skull", "Vale remembers Skull’s request after reload.");
       await open(local, `${origin}/?table=local-queue`);
       assert.equal(await front(local), text.skull, "A movement reply also resumes whole.");
       await local.evaluate((position) => {

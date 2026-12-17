@@ -2,10 +2,10 @@
 // cards not yet turned, they lie in the hand as ONE face-down stack. Tapping
 // it raises the hand and the cards rise into the row, still face down, a
 // Rare or better showing only a rim glow. With nothing chosen but the held
-// item, the one button is the whole descriptor (New cards unlocked, Tap to
-// reveal all), on arrival too; choosing a card puts it away. A chosen
+// item, the one button is the whole descriptor (New cards unlocked,
+// Reveal all), on arrival too; choosing a card puts it away. A chosen
 // face-down card shows its own Reveal. Reveal all turns the rest commons
-// first; a tap finishes the run; All cards revealed, Tap to continue settles
+// first; a tap finishes the run; All cards revealed, Continue settles
 // them back into the hand. A
 // locked box fans out for inspection and stays locked. Nothing is named before
 // it is turned. At 390 and 1440 px, and with reduced motion.
@@ -152,14 +152,7 @@ const buttons = (page) =>
       .filter((b) => b.checkVisibility())
       .map((b) => b.textContent.trim()),
   );
-const ASKS = {
-  Reveal: "Tap to reveal",
-  "Reveal all": "Tap to reveal all",
-  "Tap to finish": "Tap to finish",
-  Done: "Tap to continue",
-};
-const oneButton = async (page, ask, step) => {
-  const text = ASKS[ask];
+const oneButton = async (page, text, step) => {
   await page.waitForFunction(
     (text) => {
       const shown = [...document.querySelectorAll("#card-actions button")].filter((b) =>
@@ -176,13 +169,11 @@ const oneButton = async (page, ask, step) => {
     { timeout: 30_000 },
   );
   assert.deepEqual(await buttons(page), [text], step);
-  // The button fills its descriptor: no strip is left under it.
-  const fill = await page.evaluate(() => {
-    const panel = document.querySelector("#action-beat").getBoundingClientRect(),
-      button = document.querySelector("#card-actions button").getBoundingClientRect();
-    return panel.height - button.height;
-  });
-  assert.ok(fill <= 4, `${step}: the button fills the descriptor (${fill}px left)`);
+  assert(await page.locator("#card-actions button").evaluate(button => {
+    const box = button.closest("#action-beat").getBoundingClientRect();
+    return box.height >= 44 && [box.top + 4, box.bottom - 4].every(y =>
+      button.contains(document.elementFromPoint(box.left + box.width / 2, y)));
+  }), `${step}: both edges of the descriptor take taps`);
 };
 const unturned = (page, key) =>
   page.evaluate(
@@ -338,7 +329,7 @@ for (const [width, motion] of [
   const finish = page.locator("#card-actions [data-pack='finish']");
   const tapFinish = () => finish.evaluate((button) => button.click());
   if ((await finish.getAttribute("data-revealing")) === "true") await tapFinish();
-  await oneButton(page, "Tap to finish", `${label}: a run asks to be finished`);
+  await oneButton(page, "Finish", `${label}: a run asks to be finished`);
   await tapFinish();
   assert.equal(await finish.count(), 1, `${label}: an immediate second tap does not skip`);
 
@@ -350,7 +341,7 @@ for (const [width, motion] of [
   await tapFinish();
   assert.deepEqual(await faceDownCards(), [], `${label}: Finish turns the remaining cards immediately`);
   await page.clock.resume();
-  await oneButton(page, "Done", `${label}: every card turned asks for Done`);
+  await oneButton(page, "Continue", `${label}: every card turned asks for Continue`);
   await page.waitForFunction(() => !document.querySelector("#hand [data-revealing]"));
   const turned = await page.evaluate(() =>
     [...document.querySelectorAll('#hand [data-pack="open"] > .card')].map((c) => ({
@@ -404,7 +395,7 @@ for (const [width, motion] of [
   // 6. Done settles the cards back into the hand.
   const before = await handIds(page);
   // A press right after the last turn is taken for the double tap of
-  // "Tap to finish" and ignored (a quarter second).
+  // "Finish" and ignored (a quarter second).
   await page.waitForTimeout(300);
   await page.locator("#card-actions [data-pack='done']").click();
   await page.waitForFunction(() => !document.querySelector("#hand [data-pack]"));

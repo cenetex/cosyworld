@@ -45,7 +45,7 @@ export function createSpeechText({
       text.offsetTop +
       row.clientTop +
       parseFloat(style.paddingBottom) +
-      17 +
+      (parseFloat(style.getPropertyValue("--cue-height")) || 24) + 6 +
       (captions.hidden ? 0 : captions.offsetHeight) +
       (parseFloat(getComputedStyle(stack).getPropertyValue("--beat-peek")) ||
         0);

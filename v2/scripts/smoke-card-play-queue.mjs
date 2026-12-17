@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { dispatchShared } from "../card-game/shared-world.mjs";
 import { addLog, createWorld, encodeSave, legalActions } from "../card-game/world.mjs";
@@ -12,7 +12,7 @@ await mkdir(output, { recursive: true });
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless: true });
+const browser = await launchCardBrowser();
 const reports = [];
 try {
   for (const width of [1512, 390]) {
@@ -197,7 +197,7 @@ try {
         await noThinking();
         const continueLine = page
           .locator("#speech-hint")
-          .filter({ hasText: "Tap to continue" });
+          .filter({ hasText: "Continue" });
         if (await continueLine.isVisible())
           await page.locator("#speech-row").click();
         for (let attempt = 0; attempt < 100 && plays.length === 0; attempt++)

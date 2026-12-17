@@ -1,78 +1,58 @@
-#card-exchange-tray {
+.beat-stack { --cue-height: 24px; }
+body .beat-stack:not([data-action="true"]) > #speech-row:has(#speech-hint:not([hidden])):not(:has(#reply-status:not([hidden]))),
+body .beat-stack > #action-beat[data-card-tap]:has(button[data-tap-verb]:enabled) {
+  --cue: #ffdfa2;
+  cursor: pointer;
+  color: #f2e3c4;
+  background: linear-gradient(#10151dfa 55%, #2c251cfa);
+  border-color: #edcc86;
+  box-shadow: 0 0 14px #edb05366, inset 0 0 14px #daa34824, 0 8px 24px #09080699;
+}
+#speech-hint,
+#action-beat[data-card-tap] #card-actions button[data-tap-verb]:enabled {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 6px;
-}
-
-#card-exchange-tray[hidden] {
-  display: none;
-}
-
-.exchange-card {
-  display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 34px;
-  max-width: 100%;
-  padding: 2px 8px 2px 2px;
-  border: 1px solid var(--exchange-tier, rgb(255 255 255 / 28%));
-  border-radius: 7px;
-  background: rgb(18 14 10 / 62%);
-  color: inherit;
-  font-size: 0.78rem;
-  line-height: 1;
-  white-space: nowrap;
-  animation: exchange-card-in 220ms ease-out both;
+  justify-content: center;
+  place-self: end center;
+  width: 100%;
+  min-height: var(--cue-height);
+  margin: 0;
+  padding: 0 10px;
+  background: none;
+  color: var(--cue);
+  font: bold 1.0625rem/1.2 Georgia, serif;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
 }
-
-.exchange-card[data-fresh="true"] {
-  box-shadow: 0 0 0 1px var(--exchange-tier, rgb(255 230 170 / 60%));
+#action-beat[data-card-tap] #card-actions button[data-tap-verb]:enabled {
+  grid-area: 2 / 1 / 3 / -1;
+  min-height: 28px;
+  padding-bottom: 6px;
 }
-
-.exchange-card-art {
-  flex: none;
+#action-beat[data-card-tap] button::before { content: ""; position: absolute; inset: 0; }
+#speech-hint[data-advance] {
+  font-size: 0;
+  background: linear-gradient(to right, transparent, #e3b566 38%, transparent 38% 62%, #e3b566 62%, transparent)
+    center / 170px 1px no-repeat;
+}
+#speech-hint[data-advance]::after {
+  content: "";
   width: 22px;
-  height: 30px;
-  border: 1px solid var(--exchange-tier, rgb(255 255 255 / 35%));
-  border-radius: 3px;
-  object-fit: cover;
-  background: rgb(0 0 0 / 35%);
+  height: 12px;
+  background: currentColor;
+  clip-path: polygon(0 0, 50% 70%, 100% 0, 50% 100%);
 }
-
-.exchange-card-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
+body .beat-stack > #action-beat[data-card-tap]:has(button[data-destructive]:enabled) {
+  --cue: #ffb5aa;
+  background: linear-gradient(#19151bfa 55%, #3a2023fa);
+  border-color: var(--danger);
+  box-shadow: 0 0 14px #d6534466, inset 0 0 14px #f6694824;
 }
-
-.exchange-card > :last-child {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  opacity: 0.8;
+#speech-row:has(#dialogue-advance:focus-visible),
+#action-beat[data-card-tap]:has(button:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
-
-@keyframes exchange-card-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-
-@media (max-width: 520px) {
-  .exchange-card {
-    height: 28px;
-    font-size: 0.72rem;
-  }
-
-  .exchange-card-art {
-    width: 18px;
-    height: 24px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .exchange-card {
-    animation: none;
-  }
-}
+#speech-row:active #speech-hint,
+#action-beat[data-card-tap] button:enabled:active { opacity: .7; }

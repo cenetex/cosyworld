@@ -17,9 +17,6 @@
 export const PACK_MIN = 1;
 export const REVEAL_ALL_OVER = 3;
 
-// The one button's words. A small fixed vocabulary, no counts. The whole
-// descriptor is the button: `text` is its sentence and the verb makes its
-// corner cue ("Tap to reveal all", "Tap to finish", "Tap to continue").
 export const PACK_REVEAL_ALL = "Reveal all";
 export const PACK_REVEAL_ONE = "Reveal";
 export const PACK_FINISH = "Finish";

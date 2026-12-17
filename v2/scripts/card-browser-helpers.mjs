@@ -80,7 +80,7 @@ export async function openSettings(page) {
   await page.locator("#settings-hand .card").first().waitFor();
 }
 // The context button's own words. When the whole descriptor is the button
-// its text is the tap cue ("Tap to turn music off") and its accessible name
+// its text is the tap cue ("Turn music off") and its accessible name
 // is the action; a blocked reason keeps its words as text.
 export async function actionLabel(button) {
   return (await button.getAttribute("aria-label")) ?? (await button.textContent());

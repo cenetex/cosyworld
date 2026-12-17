@@ -199,7 +199,7 @@ try {
     );
     assert.equal(
       await strikeButton.textContent(),
-      "Tap to strike",
+      "Strike",
     );
     await clearSelection(page);
     await selectCard(page, "vale");
@@ -274,7 +274,7 @@ try {
     const guard = readyActionButton(page, "guard");
     await guard.waitFor();
     assert.equal(await guard.getAttribute("aria-label"), "Guard");
-    assert.equal(await guard.textContent(), "Tap to guard");
+    assert.equal(await guard.textContent(), "Guard");
     await guard.click();
     // The hand locks, untappable, as soon as the play commits, and the
     // dialogue steps aside; only the player lowers the hand.
