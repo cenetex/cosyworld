@@ -39,11 +39,8 @@
   },
   {
     "owner": "greek-tiresias",
-    "ending": "A bell rings outside the walls.",
-    "steps": [
-      {"text":"Bury Polynices or keep watch at his Hollow.","any":[{"verb":"wait","place":"greek-polynices-hollow"},{"verb":"bury","pack":"greek-drama","flag":"greek-burial-performed"}]},
-      {"text":"Talk to Tiresias about the Hollow.","any":[{"verb":"talk","target":"greek-tiresias"}],"alternate":{"gone":"greek-tiresias","any":[{"verb":"wait","place":"greek-sanctuary"}],"text":"Wait at the Hillside Sanctuary with news of the Hollow."}}
-    ]
+    "arc": "thebes",
+    "stages": 2
   },
   {
     "owner": "greek-ajax-tecmessa",
@@ -63,11 +60,8 @@
   },
   {
     "owner": "greek-ismene",
-    "ending": "The city knows who went by daylight.",
-    "steps": [
-      {"text":"Talk to Ismene.","any":[{"verb":"talk","target":"greek-ismene"}],"alternate":{"gone":"greek-ismene","any":[{"verb":"wait","place":"greek-sanctuary"}],"text":"Wait at the Hillside Sanctuary for Ismene’s account."},"changed":{"target":"greek-tiresias","text":"Talk to Tiresias."}},
-      {"text":"Walk with Ismene to Polynices’ Hollow or wait there for her.","any":[{"verb":"wait","place":"greek-polynices-hollow"},{"verb":"accompany","to":"greek-polynices-hollow","target":"greek-ismene"}]}
-    ]
+    "arc": "thebes",
+    "stages": 2
   },
   {
     "owner": "keeper",
@@ -120,10 +114,8 @@
   },
   {
     "owner": "greek-story-aristophanes-knights-first",
-    "ending": "The pantry door shuts on the steward’s empty hands.",
-    "steps": [
-      {"text":"Give Demos the Honey Cake or leave it at his house.","any":[{"verb":"give","item":"greek-honey-cake","target":"greek-story-aristophanes-knights-first"},{"verb":"drop","item":"greek-honey-cake","place":"greek-demos-house"}],"alternate":{"missing":["greek-honey-cake"],"any":[{"verb":"wait","place":"greek-demos-house","night":true}],"text":"Watch the pantry at the House of Demos by night."}}
-    ]
+    "arc": "demos",
+    "stages": 2
   },
   {
     "owner": "greek-story-euripides-trojan-women-first",
@@ -159,12 +151,8 @@
   },
   {
     "owner": "greek-elder",
-    "ending": "The horn sounds twice. Both accounts begin with your name.",
-    "steps": [
-      {"text":"Talk to Ismene.","any":[{"verb":"talk","target":"greek-ismene"}],"alternate":{"gone":"greek-ismene","any":[{"verb":"wait","place":"greek-sanctuary"}],"text":"Wait at the Hillside Sanctuary for Ismene’s account."},"changed":{"target":"greek-tiresias","text":"Talk to Tiresias."}},
-      {"text":"Talk to the Gate Guard about who came through.","any":[{"verb":"talk","target":"greek-guard"}],"alternate":{"gone":"greek-guard","any":[{"verb":"wait","place":"greek-gate"}],"text":"Wait at the Theban City Gate for the guard’s account."}},
-      {"text":"Wait by the Theban Market Well to hear both accounts.","any":[{"verb":"wait","place":"greek-well"}]}
-    ]
+    "arc": "thebes",
+    "stages": 3
   },
   {
     "owner": "oak",

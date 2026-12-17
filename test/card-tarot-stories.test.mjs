@@ -1,7 +1,8 @@
 import { expect, it } from "vitest";
 import { createWorld } from "../v2/card-game/world.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/level-tiers.mjs";
-import { tarotEnding, tarotInstruction, tarotStep, tarotStories } from "../v2/card-game/world/tarot-stories.mjs";
+import { nameOf } from "../v2/card-game/world/catalog.mjs";
+import { stageCount, tarotEnding, tarotInstruction, tarotStep, tarotStories } from "../v2/card-game/world/tarot-stories.mjs";
 import { act, lifeFor, reload } from "./helpers/play.mjs";
 import { greekStart } from "./helpers/open-door.mjs";
 
@@ -9,11 +10,19 @@ const progress = (before, after, card, step = 0) =>
   tarotStep(before, after, "vale", card, step, after.log.filter(e => e.seq > before.eventSeq));
 const wait = s => act(s, a => a.kind === "wait" && !a.sleep);
 
-it("assigns a different person and a closing line to every number", () => {
+it("keeps each holder distinct and derives live stories without authored clues or endings", () => {
   const world = createWorld({ opening: true, seed: 17 });
   expect(new Set(tarotStories.map(t => t.owner))).toHaveLength(22);
   for (const [number, { owner, steps }] of tarotStories.entries()) {
     expect(world.actors[owner]).toBeDefined();
+    if ([5, 8, 15, 20].includes(number)) {
+      expect(steps).toBeUndefined();
+      expect(tarotEnding(number)).toBeUndefined();
+      expect(stageCount(number)).toBe(number === 20 ? 3 : 2);
+      const names = new Set([...Object.keys(world.actors), ...Object.keys(world.items), ...Object.keys(world.locations)].map(nameOf));
+      for (const name of tarotInstruction(world, "vale", number).split(" · ")) expect(names.has(name)).toBe(true);
+      continue;
+    }
     for (const step of steps.keys()) expect(tarotInstruction(world, "vale", number, step)).toBeTruthy();
     expect(tarotEnding(number)).toBeTruthy();
   }
@@ -49,7 +58,10 @@ it("requires Linen when available and accepts a night vigil when another person 
 
 it("follows Ismene into her next form without revealing it early", () => {
   const s = greekStart();
-  expect(tarotInstruction(s, "vale", 8, 0)).toBe("Talk to Ismene.");
+  s.actors.vale.talked.push("greek-ismene");
+  expect(tarotInstruction(s, "vale", 8, 0)).toBe(nameOf("greek-ismene"));
   s.became = { "greek-ismene": "greek-tiresias" };
-  expect(tarotInstruction(s, "vale", 8, 0)).toBe("Talk to Tiresias.");
+  expect(tarotInstruction(s, "vale", 8, 0)).not.toContain(nameOf("greek-tiresias"));
+  s.actors.vale.talked.push("greek-tiresias");
+  expect(tarotInstruction(s, "vale", 8, 0)).toBe(nameOf("greek-tiresias"));
 });

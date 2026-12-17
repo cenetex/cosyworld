@@ -3,7 +3,7 @@ import { LEVEL_CAP, maddened } from "../level-tiers.mjs";
 import { minorCard } from "../minor-arcana.mjs";
 import { entityActive } from "../pack-registry.mjs";
 import { homeOf, restsAt } from "./home.mjs";
-import { CONNECT_TARGET, earnSeal, lostOf, newWant, questMet, questTerms, validQuest, sameQuest } from "../want.mjs";
+import { CONNECT_TARGET, creditPlayerQuest, creditSeal, earnSeal, lostOf, newWant, questMet, questTerms, validQuest, sameQuest } from "../want.mjs";
 import { questFor } from "../talk-quest.mjs";
 import { playedEvent } from "./arc-memory.mjs";
 import { arcanaLevel, questThreshold, recordQuestCompletion } from "./arcana-record.mjs";
@@ -12,6 +12,7 @@ import { itemDesireOf, pinAssistDesire, placeDesireOf } from "./ecosystem.mjs";
 import { places, sanctuaries, things } from "./catalog.mjs";
 import { nearestRoute } from "./routing.mjs";
 import { offerId } from "./offers.mjs";
+import { completedHolder } from "./holder-tarot.mjs";
 import { personalWant, personalMet, personalInvalid, validPersonal } from "./personal-want.mjs";
 
 function restTarget(s, actor) {
@@ -83,10 +84,10 @@ export function assistOffers(s, actor = currentActor(s)) {
 export const assistOffer = (s, actor, source) =>
   assistOffers(s, actor).find(o => o.source === source) ?? null;
 
-function remember(s, actor, quest) {
+function remember(s, actor, quest, since = s.turn) {
   const a = s.actors[actor];
   if (a.levelQuest?.level !== quest.level) {
-    a.levelQuest = { level: quest.level, since: s.turn, target: quest.pendingRest ? quest.root.target : homeOf(actor), earned: [] };
+    a.levelQuest = { level: quest.level, since, target: quest.pendingRest ? quest.root.target : homeOf(actor), earned: [] };
   }
   if (quest.phase && !a.levelQuest.version) Object.assign(a.levelQuest, {
     version: 2, earnedLevel: quest.level - 1, phase: "helping", receipts: [],
@@ -167,6 +168,20 @@ function settlePersonal(before, s, actor, record, action) {
   record.target = restTarget(s, actor);
 }
 
+function settleStoryHelp(before, s, actor, api) {
+  const source = completedHolder(before, s, actor);
+  if (!source) return;
+  const want = { ...newWant("person", source, before.turn), from: offerId("resident", source), story: true };
+  if (!arcanaLevel(s, actor)) {
+    creditPlayerQuest(s, actor, api, want);
+    return;
+  }
+  const record = s.actors[actor].levelQuest;
+  if (record?.version !== 2 || record.phase !== "helping") return;
+  if (record.assist && (sameQuest(record.assist.want, want) || record.receipts.length + 1 === record.level)) return;
+  creditSeal(s, actor, { kind: "avatar", source, want }, before.actors[actor].place);
+}
+
 // Discovery routes require a return trip after the first visit.
 export function settleLevelQuest(before, s, actor, api, action) {
   const prev = levelQuest(before, actor);
@@ -185,8 +200,11 @@ export function settleLevelQuest(before, s, actor, api, action) {
   const a = s.actors[actor], moved = before.actors[actor].place !== a.place;
   const current = levelQuest(s, actor);
   if (current?.level !== prev.level) { delete a.levelQuest; return; }
-  if (!current.required && !current.pendingRest) return;
-  const record = remember(s, actor, prev);
+  if (!current.required && !current.pendingRest) {
+    settleStoryHelp(before, s, actor, api);
+    return;
+  }
+  const record = remember(s, actor, prev, before.turn);
   delete record.arrived;
   const assist = current.assist;
   if (assist) {
@@ -202,6 +220,7 @@ export function settleLevelQuest(before, s, actor, api, action) {
       earnSeal(s, actor, record.assist.want);
     } else if (!stillOpen(s, assist)) setAside(record);
   }
+  settleStoryHelp(before, s, actor, api);
   const receipt = record.receipts?.at(-1);
   if (receipt?.revision === s.revision) {
     const event = playedEvent(before, s, actor, action);
