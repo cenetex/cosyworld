@@ -28,6 +28,7 @@ import { realmSite, crossing, offeredRoute, isCompany, travelEvent, realmWindow,
 import { buildTerrain, landscapeCache } from "./shore-terrain.mjs";
 import { backdrop as placePainting } from "./scene.mjs";
 import { sceneLights, sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
+import { openSky, nightTilt, skyCamera } from "./night-camera.mjs";
 import { cameraMove, cardCamera, followCamera } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
 import { advanceCompany, advanceResidents, companyCast, residentCast, meeting, holdsConversation, releaseMeeting } from "./shore-company.mjs";
@@ -380,6 +381,7 @@ export function createShoreView({
   }
   let focus, framing, live = null;
   const move = cameraMove();
+  const tilt = nightTilt();
   function compose(base, now, w, h, floor) {
     const frame = state.frame ?? state.line;
     if (!frame) framing = null;
@@ -510,7 +512,12 @@ export function createShoreView({
       else advance(state, null, base, level, t, rect, cast);
     }
     const moving = state.movingLens;
-    const camera = frameScene(base, now, width, height, level, t);
+    const viewCamera = frameScene(base, now, width, height, level, t);
+    const mark = path.mark("vale", shot.leg, shot.u);
+    const idle = !walk && !state.meeting && !focus && !state.frame && !stage.hasAttribute("data-combat");
+    const gaze = tilt(idle && state.night && openSky(state.id, stage.dataset.exposure), now, reduced);
+    const camera = skyCamera(viewCamera, mark, width, height, level, gaze);
+    if (gaze > 0 && gaze < 1) state.movingLens = true;
     if (moving && !state.movingLens) posed = null;
     const talking = state.meeting?.kind === "talk" && state.frame?.kind === "pair";
     const approach = state.performance?.phase === "approach" && !!state.frame?.subject;
@@ -521,13 +528,7 @@ export function createShoreView({
       delete stage.dataset.shoreShot;
       posed = null;
     }
-    const floorMark = projectFoot(
-      path.mark("vale", shot.leg, shot.u),
-      camera,
-      width,
-      height,
-      level,
-    );
+    const floorMark = projectFoot(mark, camera, width, height, level);
     if (
       walk || focus || state.movingLens || state.meeting || state.actors.some(a => a.arrival || a.exit) ||
       posed !== state ||

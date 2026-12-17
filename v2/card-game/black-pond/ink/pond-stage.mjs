@@ -1,7 +1,8 @@
+import { openSky, nightTilt } from "../../night-camera.mjs";
 import { fixedCamera, dolly, stillLife } from "./pond-camera.mjs";
 import { floorMarks } from "./stage-floor.mjs";
 import { pondRoom } from "./pond-scene.mjs";
-import { realmCamera, realmDolly, realmFocus } from "./realm-camera.mjs";
+import { realmCamera, realmDolly, realmFocus, liftHorizon } from "./realm-camera.mjs";
 import { riverWorld } from "./river-world.mjs";
 import { greekWorld } from "./greek-world.mjs";
 import { voidWorld } from "./void-world.mjs";
@@ -55,6 +56,7 @@ export function distanceHaze(id, { exposure, weather }) {
 export function inkStage(stage, reduced, getPalette) {
   const canvas = document.createElement("canvas");
   const previous = document.createElement("canvas");
+  const tilt = nightTilt();
   canvas.setAttribute("aria-hidden", "true");
   const ctx = canvas.getContext("2d", { alpha: false });
   let room,
@@ -161,6 +163,7 @@ export function inkStage(stage, reduced, getPalette) {
         build ? realmCamera(id, aspect, arrival) : fixedCamera(arrival ? "vista" : "stage", aspect);
       if (shot !== id) {
         previous.width = 0;
+        tilt(false, now, true);
         if (!reduced.matches && canvas.isConnected && shot) {
           previous.width = width;
           previous.height = height;
@@ -173,7 +176,8 @@ export function inkStage(stage, reduced, getPalette) {
       }
       const focus = state.frame;
       const wide = view(false);
-      const target = realmFocus(wide, focus, aspect, !build);
+      const gaze = tilt(night && !focus && openSky(id, stage.dataset.exposure), now, reduced.matches);
+      const target = realmFocus(gaze ? liftHorizon(wide, gaze, !build) : wide, focus, aspect, !build);
       const camera = move(focus ?? "stage", target, Math.min(.08, (now - last) * .001), !reduced.matches);
       last = now;
       const realm = skyFor(build, night || (id === "attic" && !state.lit));
@@ -205,7 +209,7 @@ export function inkStage(stage, reduced, getPalette) {
         } else previous.width = 0;
       }
       canvas.dataset.camera = camera.map((n) => n.toFixed(4)).join(",");
-      if (camera !== target && !reduced.matches) schedule();
+      if ((camera !== target || (gaze > 0 && gaze < 1)) && !reduced.matches) schedule();
       else if (!reduced.matches && !document.hidden && canvas.isConnected) idle = setTimeout(schedule, 75);
     } catch (error) {
       lost();
