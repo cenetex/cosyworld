@@ -115,7 +115,7 @@ export function createShoreView({
     start = 0,
     walk = false;
   const getPalette = () => stageLight(stage).outside;
-  const data = new Float32Array(700);
+  const data = new Float32Array(704);
   const shadows = data.subarray(16, 56);
   const water = data.subarray(56, 60);
   const air = data.subarray(60, 64);
@@ -613,7 +613,7 @@ export function createShoreView({
         for (let i = 0; i < 3; i++) data[696 + i] += (from[i] - state.tint[i]) * (1 - t);
       }
       writeShoreFocus(data, state, combat && !state.company ? canvas.getBoundingClientRect() : rect,
-        combat, walk ? t : null, gaze);
+        combat, walk ? t : null, gaze, walk?.pool);
       data[0] = w;
       data[1] = h;
       data[2] = time;
@@ -719,7 +719,10 @@ export function createShoreView({
       const move = moved && canWalk && state.traveler === traveler && world.turn === state.turn + 1 &&
         travelEvent(world, traveler, state.id, id);
       walk = crossing(state, site, move, reducedMotion.matches || stage.hasAttribute("data-combat"));
-      if (walk) walk.tint = state.tint;
+      if (walk) {
+        walk.tint = state.tint;
+        walk.pool = state.pool;
+      }
       if (walk?.route) {
         walk.origins = new Map(state.actors.map(a => [a.id, placement.get(a.figure)?.point]));
         walk.palette = state.palette;
@@ -755,6 +758,7 @@ export function createShoreView({
       meeting: encounter,
       beat: !moved && previous?.beat,
       tint: stageTint(id, night),
+      pool: stageTint(id, night, true),
       performance: live,
       frame: input.frame, continuous: !!state && !moved,
       line: !walk && !encounter && input.speaker && visible.some(a => a.id === input.speaker)
@@ -850,10 +854,11 @@ export function createShoreView({
           a.id === id && a.figure.dataset.shoreModel === id))) return;
     const link = sceneLink(state.id, detail.to);
     if (!link) return;
-    const tint = state.tint;
-    state = { ...state, id: detail.to, tint: stageTint(detail.to, state.night), site: scenes.get(detail.to) };
+    const { tint, pool } = state;
+    state = { ...state, id: detail.to, tint: stageTint(detail.to, state.night),
+      pool: stageTint(detail.to, state.night, true), site: scenes.get(detail.to) };
     start = performance.now();
-    const crossing = { ...link, tint, companion: detail.companion, from: new Set([detail.companion]), finish: detail.finish };
+    const crossing = { ...link, tint, pool, companion: detail.companion, from: new Set([detail.companion]), finish: detail.finish };
     walk = crossing;
     delete stage.dataset.shoreTarget;
     stage.setAttribute("data-shore-walking", "");

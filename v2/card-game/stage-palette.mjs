@@ -34,34 +34,38 @@ export function castPalette(night, warmth = 0) {
 
 const pigment = rgb => [rgb >> 16, (rgb >> 8) & 255, rgb & 255].map(v => v / 255);
 const washes = [
-  [/^greek-underworld/, 0x3f5363, 0x25364c],
-  [/^greek-aether/, 0x315568, 0x213550],
-  [/^greek-(argive|argos|argolid)/, 0xb77c58, 0x573b48],
-  [/^greek-(mycenae|troezen|troy|trojan)/, 0x9b6654, 0x493445],
-  [/^greek-(delphi|ion-court|road-sacred|oeta|trachis)/, 0xa67a69, 0x48384e],
-  [/^greek-(academy|colonus|olive|attic-farm)/, 0x92946c, 0x354751],
-  [/^greek-(acharnae|wine-press|festival)/, 0xa06a62, 0x543247],
-  [/^greek-(athens|acropolis|assembly|thinkery|demos|jury-house|civic)/, 0xc49c74, 0x454568],
-  [/^greek-(piraeus|harbor|pagasae|aulis|ship|scylla|sicily|thetis|ajax-landing)/, 0x71999c, 0x283f5a],
-  [/^greek-(susa|egypt|tauris|scythian)/, 0x74898e, 0x2d3957],
-  [/^greek-/, 0xb58768, 0x443754],
-  [/^elysium-(gold|void-0(06|19))/, 0x594767, 0x352944],
-  [/^elysium-(keystone|void-0(03|09|13))/, 0x37506b, 0x222b4d],
-  [/^elysium-/, 0x41446c, 0x252445],
-  [/^ruby-high-(science|greenhouse)/, 0x7a9d92, 0x304a57],
-  [/^ruby-high-(cafeteria|courtyard)/, 0xc77d68, 0x64384b],
-  [/^ruby-high-/, 0xb88a6c, 0x4e3e55],
-  [/^(forest-cottage|attic|loft|boardyai)/, 0xa77459, 0x65414a],
-  [/^(ratiradio|theatre|train|belfry)/, 0x94666a, 0x49344c],
-  [/^hoppycat-(prism|meraki|settled)/, 0xac7180, 0x57375e],
-  [/^hoppycat-/, 0x689f9a, 0x344564],
-  [/^solar-/, 0xc49669, 0x57405b],
-  [/^(willows|pond|station|behind-station)/, 0x699999, 0x2c4658],
-  [/^wilderness-(mirror|highland|cairn|heather|frost|snow)/, 0x899aab, 0x374469],
-  [/.*/, 0x81966a, 0x304951],
-].map(([match, day, night]) => [match, pigment(day), pigment(night)]);
+  [/^greek-underworld/, 0x3f5363, 0x25364c, 0x8bffe4, 0x54e0be],
+  [/^greek-aether/, 0x315568, 0x213550, 0x9effff, 0x6dd3ff],
+  [/^greek-(argive|argos|argolid)/, 0xb77c58, 0x573b48, 0xffdb8e, 0xff9d48],
+  [/^greek-(mycenae|troezen|troy|trojan)/, 0x9b6654, 0x493445, 0xffb476, 0xff7354],
+  [/^greek-(delphi|ion-court|road-sacred|oeta|trachis)/, 0xa67a69, 0x48384e, 0xffe7bf, 0xedb1f2],
+  [/^greek-(academy|colonus|olive|attic-farm)/, 0x92946c, 0x354751, 0xf5ffbb, 0xffdb82],
+  [/^greek-(acharnae|wine-press|festival)/, 0xa06a62, 0x543247, 0xffd39f, 0xff957d],
+  [/^greek-(athens|acropolis|assembly|thinkery|demos|jury-house|civic)/, 0xc49c74, 0x454568, 0xfff1bc, 0xffcc80],
+  [/^greek-(piraeus|harbor|pagasae|aulis|ship|scylla|sicily|thetis|ajax-landing)/, 0x71999c, 0x283f5a, 0xa9f7ff, 0x79bfff],
+  [/^greek-(susa|egypt|tauris|scythian)/, 0x74898e, 0x2d3957, 0xffd797, 0xb3dfff],
+  [/^greek-/, 0xb58768, 0x443754, 0xffdda6, 0xffa963],
+  [/^elysium-(gold|void-0(06|19))/, 0x594767, 0x352944, 0x91fffa, 0x54edf8],
+  [/^elysium-(keystone|void-0(03|09|13))/, 0x37506b, 0x222b4d, 0x77dcff, 0x4dc3ff],
+  [/^elysium-/, 0x41446c, 0x252445, 0x86faff, 0x4cdeff],
+  [/^ruby-high-(science|greenhouse)/, 0x7a9d92, 0x304a57, 0xb9fff5, 0x6bffd9],
+  [/^ruby-high-(cafeteria|courtyard)/, 0xc77d68, 0x64384b, 0xffcc83, 0xff8646],
+  [/^ruby-high-/, 0xb88a6c, 0x4e3e55, 0xffedb3, 0xff998d],
+  [/^(forest-cottage|attic|loft|boardyai)/, 0xa77459, 0x65414a, 0xffbc54, 0xff9232],
+  [/^(ratiradio|theatre|train|belfry)/, 0x94666a, 0x49344c, 0xffdb9c, 0xff8a81],
+  [/^hoppycat-(prism|meraki|settled)/, 0xac7180, 0x57375e, 0xffb7d1, 0xff7ebf],
+  [/^hoppycat-/, 0x689f9a, 0x344564, 0xb6fff5, 0x87d5ff],
+  [/^solar-/, 0xc49669, 0x57405b, 0xffe785, 0xffad43],
+  [/^(willows|pond|station|behind-station)/, 0x699999, 0x2c4658, 0xb6faff, 0x7dceff],
+  [/^wilderness-(mirror|highland|cairn|heather|frost|snow)/, 0x899aab, 0x374469, 0xd8f8ff, 0x9cafff],
+  [/.*/, 0x81966a, 0x304951, 0xfff4a6, 0xc3f7be],
+].map(([match, day, night, poolDay, poolNight]) =>
+  [match, pigment(day), pigment(night), pigment(poolDay), pigment(poolNight)]);
 
-export function stageTint(id, night = false) {
-  const [, sun, moon] = washes.find(([pattern]) => pattern.test(id));
-  return sun.map((v, i) => mix(v, moon[i], Number(night)));
+export function stageTint(id, night = false, pool = false) {
+  const row = washes.find(([pattern]) => pattern.test(id));
+  const slot = pool ? 3 : 1;
+  const t = clamp(Number(night));
+  if (t === 0 || t === 1) return row[slot + t];
+  return row[slot].map((v, i) => mix(v, row[slot + 1][i], t));
 }
