@@ -41,7 +41,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
   const accent = /acharnae|wine/.test(name) ? "#813456" : /athens|assembly|piraeus|festival/.test(name) ? "#20558b" : /gate|well|palace/.test(name) ? red : blue;
   const side = roll() < 0.5 ? -1 : 1;
 
-  function vessel(x, y, z, s, colors = clay) {
+  function vessel(x, y, z, s, colors = clay, trim = gold) {
     turn(
       x,
       y,
@@ -52,11 +52,11 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
         [0.32 * s, 0.39 * s],
         [0.54 * s, 0.4 * s],
         [0.58 * s, 0.395 * s, ink],
-        [0.68 * s, 0.36 * s, gold],
+        [0.68 * s, 0.36 * s, trim],
         [0.71 * s, 0.345 * s, ink],
         [0.86 * s, 0.135 * s],
         [0.98 * s, 0.14 * s],
-        [s, 0.21 * s, gold],
+        [s, 0.21 * s, trim],
         [s, 0, ink],
       ],
       colors,

@@ -753,19 +753,16 @@ function academy(a, id, exit, garden) {
         for (let j = 0; j < 3; j++) panel(u, 3.26 + j * 0.09, -2.84, 0.158 + roll() * 0.098, 0.018, cream);
       }
     }
-    for (let i = -4; i <= 4; i++) {
-      block(i * 0.5, 2, -2.84, 0.44, 0.52, 0.17, teal);
-      for (let j = 0; j < 4; j++)
-        stroke(
-          [
-            [i * 0.5 - 0.16, 2.11 + j * 0.1, -2.74],
-            [i * 0.5 + 0.14, 2.11 + j * 0.1, -2.74],
-          ],
-          paper,
-          1.7,
-        );
+    block(0, 1.98, -2.84, 4.42, .65, .17, "#315d65");
+    for (const d of sides) {
+      const x = d * 1.91;
+      block(x, 2, -2.74, .54, .61, .06, ruby);
+      for (let j=0;j<4;j++) {
+        const y = 2.1+j*.126;
+        stroke([[x-.17,y,-2.7],[x+.1+.06*(j%2),y,-2.7]],cream,2.1);
+      }
     }
-    block(0, 2.62, -2.71, 4.92, 0.19, 0.73, brass);
+    block(0, 2.63, -2.71, 4.92, .14, .73, "#ab543d", brass);
     badge(0, 3.27, -2.61, .84);
   } else {
     block(0, 1.95, -2.86, 4.9, 0.071, 0.28, oak, maple);

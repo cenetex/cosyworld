@@ -446,21 +446,21 @@ function riverPortico({block,quad,triangle,stroke,roll},depth,meadow) {
     lightLine(triangle,seam,depth===0?.009:.018,depth===0?jade:mint);
   }
   for(let i=0;i<5;i++) {
-    const reach=1.89-.32*i,dy=.33*roll(),d=-.31*i;
+    const reach=(depth<3 ? 1.43 : 1.89)-.32*i,dy=.33*roll(),d=-.31*i;
     const bow=t=>foot(.34-reach*t,3.47+dy+.34*Math.sin(t*3.98),d+.34*t);
     const b=bow(.42);
     triangle(bow(0),bow(1),[b[0],b[1]+.17,b[2]],ink);
     for(let j=0;j<7;j++) {
       const [a,h,c]=bow(.49+j*.081);
-      const drop=Math.min(2.87,.33+roll()*1.63+.78*(i/4));
+      const drop=Math.min(2.87,.33+roll()*1.63+.78*(i/4)) * (i<2 && j>3 ? .54 : 1);
       const end=[a+.076,h-drop,c];
       triangle([a-.11,h,c],[a+.11,h,c],end,j%2?"#2a6167":"#143549",2);
       const stem=line(6,t=>[a+.08*t*Math.cos(t*6),h-drop*t,c+.017*t]);
       stroke(stem,j%2?jade:mint,1.72);
-      if(depth && j%2) lightLine(triangle,stem,.009,"#52d9cc",10);
+      if(depth && j%2 && i>0) lightLine(triangle,stem,.009,"#52d9cc",10);
       for(let k=1;k<=5;k++) {
         const [u,v,w]=stem[k];
-        triangle(stem[k],[u+(k%2?.061:-.07),v-.04,w+.01],stem[k+1],k%2?mint:jade,10);
+        triangle(stem[k],[u+(k%2?.061:-.07),v-.04,w+.01],stem[k+1],k%2 && i>0 ? mint : jade,10);
       }
     }
   }

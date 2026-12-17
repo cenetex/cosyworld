@@ -394,8 +394,8 @@ function shelter(g, id, number, family) {
     trunk(-2.98, -2.72, 4.82, .72);
     trunk(2.76, -2.04, 5.82, -.52);
     const rail = along(62, t => [3.41*Math.sin(t*5.4-1.09), 1.24 + 3.95*t, -5.71 + 3.39*Math.cos(t*5.4-1.09)]);
-    strip(rail, rail.map(([x,y,z]) => [x, y-.075, z]), bronze);
-    g.stroke(rail, gold, 3.1);
+    strip(rail, rail.map(([x,y,z]) => [x, y-.075, z]), "#916146");
+    g.stroke(rail, gold, 2.2);
     for (let i = 0; i < rail.length; i += 6) {
       const [x,y,z] = rail[i];
       g.stroke([[x,y,z], [x,y-.51,z]], bronze, 2);
@@ -550,11 +550,11 @@ export function voidWorld(g, { id, seed, painting, scenery }) {
   } else if (id === "elysium-observatory") {
     for (const s of sides) {
       spire(s * 2.35, -5.2, 3.82, bronze);
-      halo(0, 3.58, -5.2, 2.27, s * .47, bronze, s * .72);
+      halo(0, 4.73, -5.2, 2.27, s * .47, bronze, s * .72);
     }
-    halo(0, 3.58, -5.2, 2.48, 1.46);
-    for (const x of [-1.6, 0, 1.6]) halo(x, 1.43, -3.3, .74, -.26);
-    glint([0, 3.58, -5.2], .44);
+    halo(0, 4.73, -5.2, 2.48, 1.46);
+    for (const x of [-1.91, 0, 1.91]) halo(x, 1.26, -3.3, .59, -.26, "#815248");
+    glint([0, 4.73, -5.2], .44);
   } else if (number === 2) {
     for (const s of sides) {
       spire(s * 2.77, -5.9, 4.89, bronze);
