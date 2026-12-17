@@ -102,7 +102,7 @@ function frame(names, distance, height, turn, center = 0) {
 }
 frame("forest-cottage", 2.68, 1.21, .19, -.19);
 frame("boardyai-parlour ratiradio-staff-kitchen", 3.11, 1.24, -.13, -.12);
-frame("ratiradio-listening-room ratiradio-dispatch-window ratiradio-broadcast-booth", 3.47, 1.29, .16, .1);
+frame("ratiradio-broadcast-booth", 3.47, 1.29, .16, .1);
 frame("hill solar-cloud-landing", 4.4, 1.51, -.18, .12);
 frame("elysium-void-001 elysium-keystone-ledge", 4.3, 1.47, .14, .15);
 frame("elysium-void-002 elysium-void-004 elysium-void-005 elysium-void-008", 3.66, 1.29, -.17, .06);
