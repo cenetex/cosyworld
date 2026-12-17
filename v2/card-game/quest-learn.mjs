@@ -30,8 +30,8 @@ export function questText(s, owner, want) {
 
 export function matchesQuestText(s, owner, want, text) {
   const current = questText(s, owner, want);
-  return text === current || (owner === "greek-shieldless-guard" &&
-    text === current.replace(/^Crownless Guard /u, "Shieldless Guard "));
+  return text === current || (owner === "greek-shieldless-guard" && typeof text === "string" &&
+    text.replace(/^Shieldless Guard(?= )/u, nameOf(owner)) === current);
 }
 
 export function learnTold(s, owner, learner, want = s.actors[owner].want, event) {
