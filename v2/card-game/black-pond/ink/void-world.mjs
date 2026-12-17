@@ -1,5 +1,5 @@
 import { samples } from "../../landscape/relief.mjs";
-import { socketNumber, voidNumber } from "../../rules.mjs";
+import { frontierLayout, socketNumber, voidNumber } from "../../rules.mjs";
 
 const gold = "#efb966", sun = "#ffefb5", bronze = "#896042";
 const ink = "#191629", slate = "#343153", frost = "#98f4fa";
@@ -256,6 +256,108 @@ function frontierLandmark(g, number, type) {
   else jadeStairs();
 }
 
+function blackPine({ triangle, stroke }, x, y, z, height, wind, edge) {
+  const at = (t, u = 0, d = 0) => [
+    x + height * (u + wind * (.21 * t*t - .038 * Math.sin(t*7))), y + height*t, z + d * height,
+  ];
+  for (let i = 0; i < 6; i++) {
+    const t = i / 6, w = .036 - .029*t;
+    triangle(at(t,-w), at(t,w), at(t+1/6,w*.78), "#0e0d20", 6);
+    triangle(at(t,-w), at(t+1/6,w*.78), at(t+1/6,-w*.78), "#201835", 6);
+  }
+  for (let i = 0; i < 8; i++) {
+    const t = .32 + .082*i, side = i%2 ? 1 : -1;
+    const length = side * (.31 - .03*i) * (.91 + .22 * Math.sin(x*7+i*44));
+    const needle = (f, h, d = 0) => at(t + h - .08*f, f*length, d);
+    const tip = needle(1,.02);
+    triangle(at(t+.13), tip, needle(.16,-.024), "#0d0f21", 6);
+    for (let j = 0; j < 3; j++) {
+      const f = j*.27;
+      triangle(needle(f,.08*(1-f)), needle(f+.36,.024), needle(f+.21,-.065+.074*f,.04),
+        j%2 ? "#15142c" : "#1b1e38", 6);
+    }
+    const rim = [at(t+.13), needle(.67,.034), tip];
+    triangle(rim[0], needle(.68,.019,.015), tip, edge, 4);
+    triangle(rim[0], needle(.68,.04,-.032), tip, "#9155f3", 4);
+    stroke(rim, edge, 1.84);
+    stroke(rim.map(([a,b,c]) => [a, b+.018, c-.14]), "#5e69aa", 1.31);
+  }
+}
+
+const facades = {
+  8: ["#8c4638", "#ec9260", "#ffcb78"],
+  13: ["#42609a", "#78aadc", "#aeebf4"],
+  19: ["#423b89", "#9074dc", "#d09aed"],
+  21: ["#216265", "#36a98c", "#7ff4d5"],
+};
+
+function eaves({ triangle, stroke }, [x,y,z], width, height, family, lean, split) {
+  const [shadow, tile, rim] = facades[family];
+  const p = (u,v,d = 0) => [x + width*u + lean*v, y + v, z + width*d];
+  function quad(a,b,c,d,tone,tag = 6) {
+    triangle(a,b,c,tone,tag);
+    triangle(a,c,d,tone,tag);
+  }
+  const eave = height + width*.1;
+  quad(p(-.42,0,.32), p(.42,0,.32), p(.42,eave,.32), p(-.42,eave,.32), shadow);
+  for (const s of [-1,1]) {
+    const wall = (v,d) => p(s*.42,v,d);
+    quad(wall(0,.32),wall(0,-.32),wall(eave,-.32),wall(eave,.32),ink);
+    stroke([wall(0,.33),wall(eave,.33)],tile,2);
+  }
+  quad(p(-.42,0,-.32), p(.42,0,-.32), p(.42,eave,-.32), p(-.42,eave,-.32), ink);
+  for (let i=0;i<5;i++) {
+    const pane = (f,v) => p(-.36 + .151*i + f, height*v, .33);
+    const lit = i === (x>0 ? 1 : 3);
+    quad(pane(0,.27),pane(.098,.27),pane(.098,.83),pane(0,.83),lit ? "#ffc182" : "#13142b",lit ? 4 : 6);
+    stroke([pane(0,.55),pane(.098,.55)],shadow,1.3);
+  }
+  for (const s of [-1,1]) {
+    const slope = split ? .26 : family === 8 ? .28*s : -.16;
+    const ridge = eave + width*(split ? .04 : .34);
+    const roof = (u,d,h=0) => p(s*u,ridge + width*(slope*u*1.56+h),d);
+    quad(roof(0,-.45),roof(.61,-.45),roof(.61,.45),roof(0,.45),tile);
+    quad(roof(0,.45),roof(.61,.45),roof(.61,.45,-.08),roof(0,.45,-.08),ink);
+    quad(roof(.61,.45),roof(.61,-.45),roof(.61,-.45,-.08),roof(.61,.45,-.08),shadow);
+    triangle(p(0,eave,.32),roof(0,.32),roof(.61,.32),shadow);
+    triangle(p(0,eave,.32),p(s*.42,eave,.32),roof(.61,.32),shadow);
+    stroke([roof(0,.46),roof(.61,.46),roof(.61,-.46)],rim,2.63);
+  }
+}
+
+function settlement(g, x, y, z, family, district) {
+  const s = Math.sign(x);
+  const [shadow, tile, rim] = facades[family];
+  const split = district % 3 === 0;
+  const p = (u, v, d = 0) => [x + s*u, y + v, z + d];
+  if (family === 19) {
+    const {strip} = masonry(g);
+    for (let i=0;i<3;i++) {
+      const arc = (r,h) => along(12,t => ring(x,y+i*.62+h,z,r+i*.22,(t-.5)*4.33));
+      strip(arc(.91,0),arc(.91,.55),[shadow, ink, ink]);
+      strip(arc(1.05,.55),arc(.91,.44),tile);
+      g.stroke(arc(1.05,.55),rim,2.82);
+      g.stroke(arc(.91,.16),tile,2.1);
+    }
+  } else {
+    const hall = family === 8;
+    const tall = family === 13;
+    if (tall) {
+      for (const dir of [-1,1])
+        eaves(g,p(dir*.92,0,-.5), .87, 3.22+dir*.29, family, -s*dir*.1, split);
+    } else if (hall) {
+      eaves(g,p(0,0,-.42), 2.46, 1.86, family, 0, split);
+    } else {
+      for (let i=0;i<3;i++) eaves(g,p((i-1)*1.02,0,-i*.42), 1.23, .95 + .69*i, family, 0, split);
+    }
+    for (const dir of [-1,1]) eaves(g,p(dir*.83,0,.86),1.17,.66+dir*.16,family,0,split);
+  }
+  const wind = district % 2 ? -.78 : .86;
+  blackPine(g,...p(1.61,0,.36),4.16,wind,"#49e4de");
+  blackPine(g,...p(-1.64,0,-.17),2.91,wind,"#ba74fd");
+  blackPine(g,...p(1.04,0,-1.28),3.06,wind,"#9856e2");
+}
+
 export function voidWorld(g, { id, seed, painting, scenery }) {
   const { stroke } = g, { drum, glint, strip } = masonry(g);
   const number = voidNumber(id);
@@ -289,26 +391,37 @@ export function voidWorld(g, { id, seed, painting, scenery }) {
     stroke(along(7, (_, j) => point(j)), i % 8 ? "#3b3756" : bronze, .72);
   }
 
+  const family = ({ 2:8, 3:13, 4:8, 5:8, 6:19, 7:21, 9:13 })[type] ?? type;
+  const parent = frontierLayout.primeParents.get(number) ?? number;
+  const district = frontier ? Math.floor(frontierLayout.products.indexOf(parent) / 2) : number;
   for (let i = 0; i < 12; i++) {
-    if (frontier && i >= 4 && i < 8) continue;
-    const x = (i - 5.5) * 2.29, y = 2.45 + random(i, 2) * 3.4;
-    const z = -10 - random(i, 3) * 9, r = .28 + .93 * random(i);
+    if (i >= 4 && i < 8) continue;
+    if (!number && i !== 3 && i !== 8) continue;
+    if (number === 1 && i !== 2 && i !== 9) continue;
+    const town = (i === 3 || i === 8) && facades[family];
+    const side = i > 5 ? 1 : -1;
+    const x = town ? side * (5.84 + .31*Math.sin(number)) : (i - 5.5) * 2.16;
+    const y = town ? 1.96 + .34*(side+1) : 2.45 + random(i, 2) * 2.32;
+    const z = town ? number === 10 ? -15.6 : -9 : number ? -12 - random(i, 3) * 5 : -6.71;
+    const r = town ? 2.08 : .49 + .86 * random(i);
+    const finish = g.plant?.(x, .04, z, r, y + 4.36);
     const base = along(11, (t) => ring(x, y, z, r, tau * t));
-    const cleft = along(11, (t, j) => ring(x, y - (.22 + random(i, j % 11) * .65) * r,
-      z, r * (.63 + .49 * random(i, j % 11 + 35)), tau * t + .2));
+    const cliff = town ? samples(number, id)("foundation") : random;
+    const cleft = along(11, (t, j) => ring(x, y - (.22 + cliff(i, j % 11) * .65) * r,
+      z, r * (.63 + .49 * cliff(i, j % 11 + 35)), tau * t + .2));
     strip(base, cleft, [ink, "#48406d", "#292440", "#47335c"]);
-    strip(cleft, along(11, (t) => ring(x - .22, y - 1.6 * r, z, .08, tau * t)),
+    strip(cleft, along(11, (t) => ring(x - .22, Math.max(.04, y - 1.6 * r), z, .08, tau * t)),
       [ink, "#282645", "#2f2c50"]);
     drum(x, y, z, r * .93, .13, slate, 11);
     stroke(base, gold, 1.85);
-    for (let j = -1; j <= 1; j++) {
-      const cx = x + r * j * .42, h = r * (j ? .25 + .53 * random(i, j) : 1.26);
-      strip(along(6, (t) => ring(cx, y + .13, z, r * .22, t * tau)),
-        along(6, (t) => ring(cx, y + h + .13, z, .027, t * tau)), [ink, slate, "#624965"]);
-      glint([cx, y + .25 + h, z], .107);
+    if (town) settlement(g,x,y+.13,z,family,district);
+    else if (i !== 1 && i !== 10) {
+      blackPine(g,x,y+.13,z,r*2.72,side*.7,side<0 ? "#af85fa" : "#51dabb");
+      blackPine(g,x-side*r*.54,y+.13,z+.19,r*1.56,side*.7,"#727bf5");
     }
     if ((i + number) % 3 === 0)
-      stroke(along(40, (t) => [x * t, .67 + (y - .67) * t ** 2, -4.32 + (z + 4.32) * t]), gold, 2.18);
+      stroke(along(40, (t) => [x * t, .67 + (y - .54) * t ** 2, -4.32 + (z + 4.32 + .88*r) * t]), gold, 2.18);
+    finish?.();
   }
 
   function spire(x, z, h, color) {
