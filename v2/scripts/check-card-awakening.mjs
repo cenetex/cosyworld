@@ -7,7 +7,7 @@ import {
 } from "./card-browser-helpers.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { profiles } from "../card-game/memory.mjs";
 
@@ -16,10 +16,7 @@ await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
 let browser;
 try {
-  browser = await chromium.launch({
-    headless: true,
-    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
-  });
+  browser = await launchCardBrowser();
   const context = await browser.newContext({
     viewport: { width: 1440, height: 1000 },
     reducedMotion: "reduce",

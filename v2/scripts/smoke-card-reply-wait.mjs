@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import {
   createWorld,
@@ -16,7 +16,7 @@ import { clearSelection, selectCard, readyActionButton } from "./card-browser-he
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+const browser = await launchCardBrowser();
 const app = await readFile(
   new URL("../card-game/app.mjs", import.meta.url),
   "utf8",

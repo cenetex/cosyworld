@@ -13,7 +13,7 @@
 //   node v2/scripts/smoke-card-pack-opening.mjs [screenshot-dir]
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { availableCards, cardPlay, unmet } from "../card-game/cards.mjs";
 import { heldItem } from "../card-game/held-item.mjs";
@@ -92,10 +92,7 @@ console.log(
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({
-  headless: true,
-  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
-});
+const browser = await launchCardBrowser();
 
 async function openTable(
   width,
