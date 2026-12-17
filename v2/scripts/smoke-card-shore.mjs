@@ -23,6 +23,7 @@ import {
   playReadyAction,
   readyActionButton,
   revealOpening,
+  revealCard,
   selectCard,
   settleHand,
 } from "./card-browser-helpers.mjs";
@@ -460,7 +461,8 @@ try {
   });
   for (const id of ["greek-road-thebes","greek-courtyard","greek-road-thebes","greek-harbor"]){
     await clearSelection(coast);
-    await selectCard(coast,id);
+    const route = await revealCard(coast, id, { keepSelected: true });
+    if (await route.getAttribute("aria-pressed") !== "true") await route.press("Enter");
     await playReadyAction(coast, "move");
     await coast.locator('[data-traversing="vale"]').waitFor();
     assert(await shore.isVisible());
