@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { imageUrl } from "../v2/card-game/images.mjs";
 import { renderBeatCards } from "../v2/card-game/dialogue-cards.mjs";
 
 function element(tag) {
@@ -75,6 +76,19 @@ it("shows given and rumoured cards with direction and no prose", () => {
   expect(rumour.attributes["aria-label"]).toBe("Shared card: covered");
   expect(text(rumour)).not.toContain("Hush");
   for (const token of host.children) expect(text(token)).not.toMatch(/[a-z]\s[a-z]|[.!?]/i);
+});
+
+it("uses the hand back for a covered owner or a missing portrait", () => {
+  const host = element("span");
+  renderBeatCards(host, [{ kind: "want", id: "lamp", owner: "hush" }], {
+    ...options,
+    cardArt: (id) => id === "lamp" ? "" : options.cardArt(id),
+  });
+  const [token] = host.children;
+  const back = imageUrl("./assets/card-back.webp", "card");
+  expect(token.children.filter((child) => child.tag === "img").map((img) => img.src))
+    .toEqual([back, back]);
+  expect(token.attributes["aria-label"]).toBe("Want card: covered to Lamp");
 });
 
 it("keeps up to three cards per direction on a single reply", () => {

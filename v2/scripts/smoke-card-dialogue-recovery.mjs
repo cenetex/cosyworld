@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { holdItem } from "./card-browser-helpers.mjs";
-import { chromium } from "playwright";
+import { clearSelection, holdItem } from "./card-browser-helpers.mjs";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { enableMotives } from "../card-game/motives.mjs";
@@ -9,13 +9,14 @@ import { enableMotives } from "../card-game/motives.mjs";
 let fixture = enableMotives(createWorld());
 fixture.actors.vale.place = "pond";
 fixture.items.lamp.holder = "vale";
-fixture = holdItem(fixture, "lamp");
+fixture = holdItem(fixture);
 const cast = [
   "moth",
   "keeper",
   "greek-antigone",
   "greek-creon",
   "greek-elder",
+  "greek-ismene",
 ];
 for (const id of cast) {
   fixture.actors[id].place = "pond";
@@ -34,7 +35,7 @@ const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 let browser;
 try {
-  browser = await chromium.launch({ headless: true });
+  browser = await launchCardBrowser();
   await mkdir("output/dialogue-recovery", { recursive: true });
   for (const width of [1440, 390]) {
     const page = await browser.newPage({
@@ -62,6 +63,7 @@ try {
             "greek-antigone",
             "greek-creon",
             "greek-elder",
+            "greek-ismene",
             "badger",
             "lamp",
             "oil",
@@ -145,7 +147,7 @@ try {
     // Loading a quiet scene is silent. Explicit conversation requests words.
     const choose = async (id) => {
       await page.locator(`#hand [data-card="${id}"]`).waitFor({ state: "attached" });
-      await page.keyboard.press("Escape");
+      await clearSelection(page);
       await page.evaluate(
         (cardId) =>
           document.querySelector(`#hand [data-card="${cardId}"]`)?.click(),
@@ -153,7 +155,7 @@ try {
       );
     };
     await choose(cast[0]);
-    await page.locator("#card-actions .card-primary").click();
+    await page.locator('#card-actions [data-action="talk"]').click();
     await silentBeat();
     await page.waitForFunction(
       () => document.querySelector("#hand").dataset.cooling === "false",
@@ -274,8 +276,9 @@ try {
     );
     // A play made while the line is late lands at once (#3829): the move
     // comes first, and the late line gives way to the new scene's words.
-    await choose("pond");
-    await page.locator("#card-actions .card-primary").click();
+    mode = "ready";
+    await choose(cast[5]);
+    await page.locator('#card-actions [data-action="talk"]').click();
     await page.waitForFunction(
       ({ key, turn }) => JSON.parse(localStorage.getItem(key)).turn > turn,
       { key, turn: slow.turn },
@@ -297,7 +300,6 @@ try {
       /speaks on turn \d+/u.test(entry.text || ""),
     );
     assert(!spoken.some((entry) => entry.text.endsWith(`speaks on turn ${slow.turn}.`)));
-    mode = "ready";
     await noFailureUi();
     await page.locator("#toolbar-menu-button").click();
     await page.locator("#world-menu").waitFor({ state: "visible" });

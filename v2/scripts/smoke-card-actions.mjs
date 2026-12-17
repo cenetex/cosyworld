@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium, webkit } from "playwright";
+import { webkit } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave, holdChoice } from "../card-game/world.mjs";
 import {
@@ -14,8 +15,7 @@ import {
 } from "./card-browser-helpers.mjs";
 
 const browserName = process.env.CARD_BROWSER || "chromium";
-const browserType = { chromium, webkit }[browserName];
-assert(browserType, `Unknown CARD_BROWSER: ${browserName}`);
+assert(["chromium", "webkit"].includes(browserName), `Unknown CARD_BROWSER: ${browserName}`);
 const output = new URL(
   `../../output/card-actions${browserName === "chromium" ? "" : `-${browserName}`}/`,
   import.meta.url,
@@ -23,13 +23,9 @@ const output = new URL(
 await mkdir(output, { recursive: true });
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const browser = await browserType.launch({
-  headless: true,
-  executablePath:
-    browserName === "chromium"
-      ? process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
-      : undefined,
-});
+const browser = browserName === "chromium"
+  ? await launchCardBrowser()
+  : await webkit.launch({ headless: true });
 const LAMP_HELD = "Vale holds the Lamp.";
 const meeting = () => {
   const s = createWorld({ seed: 2531 });
@@ -468,7 +464,9 @@ try {
     assert.deepEqual(await labels(), []);
     assert.equal(await card("pond").isVisible(), true);
     await page.keyboard.press("Escape");
-    await load(meeting());
+    const friendly = meeting();
+    friendly.actors.moth.trust.vale = 1;
+    await load(friendly);
     const beforePersonScroll = await page
       .locator("#hand")
       .evaluate((hand) => hand.scrollLeft);

@@ -69,12 +69,12 @@ describe("a Talk tells the want the resident ends the round with", () => {
       offered++;
       expect(toldWant(n, "vale", "moth")).toBe(true);
       expect(residentOffer(n, "vale", "moth")?.source).toBe("moth");
-      expect(view(n, "moth")[0].startsWith("I want ")).toBe(true);
+      expect(view(n, "moth")).not.toContain(wantFact(n, "moth", nameOf, "vale"));
     }
     expect(offered).toBeGreaterThan(0);
   });
 
-  it("puts the want first in the view of every resident who can say it", () => {
+  it("keeps each resident’s request on the card without scripting their voice", () => {
     const start = createWorld({ seed: 3 });
     const cast = Object.keys(start.actors).filter(
       (id) =>
@@ -97,7 +97,7 @@ describe("a Talk tells the want the resident ends the round with", () => {
         expect(view(n, id), id).not.toContain(fact);
         continue;
       }
-      expect(view(n, id)[0].startsWith("I want "), id).toBe(true);
+      expect(view(n, id), id).not.toContain(fact);
       said[packPeople[id] ? "pack" : "hub"]++;
       if (packPeople[id]?.wants) said.staged++;
     }
@@ -115,17 +115,17 @@ describe("a refusal says why", () => {
       reason: "wants-something-else",
     });
     expect(played(n).wantId).toBeUndefined();
-    expect(caption(n)).toMatch(/Pip wants something else\.$/u);
-    expect(view(n, "moth")[0]).toContain("Pip wants something else.");
+    expect(caption(n)).toMatch(/Pip refused\.$/u);
+    expect(view(n, "moth")[0]).toContain("(refusal: wants-something-else)");
   });
 
-  it("names the want the player was told", () => {
+  it("keeps a known want in the refusal data without repeating it in prose", () => {
     const told = act(bellTable(), "talk", { target: "moth" });
     expect(toldWant(told, "vale", "moth")).toBe(true);
     const n = act(told, "give", { item: "bell", target: "moth" });
     expect(played(n).wantId).toBe("lamp");
-    expect(caption(n)).toMatch(/Pip wants the Lamp\.$/u);
-    expect(view(n, "moth")[0]).toContain("Pip wants the Lamp.");
+    expect(caption(n)).toMatch(/Pip refused\.$/u);
+    expect(view(n, "moth")[0]).not.toContain("Pip wants the Lamp.");
     expect(() => validateWorld(n)).not.toThrow();
     played(n).reason = "needs-it";
     expect(() => validateWorld(n)).toThrow();
@@ -156,7 +156,7 @@ describe("a refusal says why", () => {
         reason: "wants-something-else",
         wantId: "moth",
       }),
-    ).toBe("The keeper wouldn't go with Vale. The keeper wants to see Pip.");
+    ).toBe("The keeper wouldn't go with Vale.");
     expect(
       refused({
         verb: "trade",
@@ -166,7 +166,7 @@ describe("a refusal says why", () => {
         wantId: "pond",
       }),
     ).toBe(
-      "Vale offered the Black cloth for the Oil flask, but the keeper refused. The keeper wants to be at Black pond.",
+      "Vale offered the Black cloth for the Oil flask, but the keeper refused.",
     );
     expect(refused({ verb: "ask", itemId: "bell", reason: "needs-it" })).toBe(
       "Vale asked the keeper for the Bell, but was refused. The keeper needs it.",

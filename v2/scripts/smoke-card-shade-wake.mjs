@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { profiles } from "../card-game/memory.mjs";
@@ -22,7 +22,7 @@ const output = new URL("../../output/shade-wake/", import.meta.url).pathname;
 await mkdir(output, { recursive: true });
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const browser = await chromium.launch({ headless: true });
+const browser = await launchCardBrowser();
 const page = await browser.newPage({
   viewport: { width: 390, height: 844 },
   reducedMotion: "no-preference",
@@ -89,15 +89,15 @@ try {
     await button.click();
     if (label === "Wait") await settle();
   }
-  await page.waitForFunction(() => document.body.dataset.sleep, null, {
-    timeout: 30_000,
-  });
-  const during = await page.evaluate(() => ({
-    beat: document.body.dataset.sleep,
-    card: document.querySelector('#hand [data-card="vale"] img')?.src,
-    stage: document.querySelector('#cast [data-avatar="vale"] img')?.src,
-    catcher: document.querySelector(".sleep-catcher").hidden,
-  }));
+  const during = await page.waitForFunction(() => {
+    const beat = document.body.dataset.sleep;
+    return beat && {
+      beat,
+      card: document.querySelector('#hand [data-card="vale"] img')?.src,
+      stage: document.querySelector('#cast [data-avatar="vale"] img')?.src,
+      catcher: document.querySelector(".sleep-catcher").hidden,
+    };
+  }, null, { timeout: 30_000 }).then((value) => value.jsonValue());
   assert.match(during.beat, /^(dim|lift)$/);
   assert.doesNotMatch(`${during.card} ${during.stage}`, /-sleeping/);
   assert.equal(during.catcher, true, "the wake leaves the hand to the player");

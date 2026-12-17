@@ -14,7 +14,6 @@ import {
   forgetUnfound,
   inventsItem,
   markWaking,
-  UNKNOWN_PERSON,
 } from "../v2/card-game/speech-knowledge.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
 import { ajaxCamp } from "./helpers/greek-ajax.mjs";
@@ -174,7 +173,7 @@ describe("speech names only what its speaker has found (#1850)", () => {
     s.memories.vale.innerLife = { persona: `I hope to meet ${nameOf(host)}.`, thoughts: [], dreams: [] };
     const context = narrativeContext(s);
     expect(JSON.stringify(context)).not.toContain(nameOf(host));
-    expect(vale(context).facts).toContain(`I want to see ${UNKNOWN_PERSON}.`);
+    expect(vale(context).desire.avatars).toEqual([]);
     s.actors.vale.talked.push(host);
     expect(JSON.stringify(narrativeContext(s))).toContain(nameOf(host));
     // In the browser, a card its player never uncovered stays unnamed too.
@@ -221,18 +220,19 @@ describe("speech names only what its speaker has found (#1850)", () => {
     expect(JSON.stringify(narrativeContext(s))).not.toContain(text);
   });
 
-  it("keeps the request Vale actually learned from the person he is addressing", () => {
+  it("puts the request Vale learned on a card without scripting the conversation", () => {
     const world = createWorld();
     world.actors.moth.place = world.actors.vale.place;
     world.actors.moth.want = { kind: "item", target: "greek-oil-flask", since: 0, refusals: 0 };
     const talk = legalActions(world).find((a) => a.kind === "talk" && a.target === "moth");
     const result = play(world, talk);
     expect(result.ok).toBe(true);
-    const facts = vale(narrativeContext(result.state, talk)).facts;
-    expect(facts).toContain("Pip told me this just now at Empty station: Pip wants the Olive Oil.");
+    const context = narrativeContext(result.state, talk);
+    expect(context.cardExchange).toContainEqual(expect.objectContaining({ from: "moth", id: "greek-oil-flask", kind: "want" }));
+    expect(vale(context).facts.join(" ")).not.toContain("Pip wants the Olive Oil.");
   });
 
-  it("uses the current burial step in conversation after Vale puts the supplies down", () => {
+  it("keeps Vale’s hands and commitments accurate after putting the supplies down", () => {
     let world = funeralJourney().beforeAnoint;
     const ismene = becameOf(world, "greek-ismene");
     world.actors[ismene].place = world.actors.vale.place;
@@ -253,7 +253,7 @@ describe("speech names only what its speaker has found (#1850)", () => {
       .filter((fact) => fact.source.kind === "quest" && fact.text.includes("Black cloth"));
     expect(oldRequests).toHaveLength(2);
     const facts = vale(context).facts;
-    expect(facts).toContain("I'm helping Polynices' Shade get the Olive Oil to Antigone.");
+    expect(facts.join(" ")).not.toContain("I'm helping Polynices");
     expect(facts).toContain("Holding: empty hands.");
     for (const fact of oldRequests) expect(facts.join(" ")).not.toContain(fact.text);
     expect(facts.join(" ")).not.toContain("The Gate Guard reads");

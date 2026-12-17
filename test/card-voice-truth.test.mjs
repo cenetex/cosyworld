@@ -269,8 +269,8 @@ describe.each(["local", "shared"])("voice truth in %s play", (mode) => {
     const want = wantOf(snap.world, CAST.near);
     expect(want).toMatchObject({ kind: "item", target: ITEMS.offered });
     expect(entity(snap, CAST.near).desire).toEqual({ ...NO_DESIRE, items: [want.target] });
-    expect(facts(snap, CAST.near)[0]).toContain(nameOf(want.target));
-    expect(SHAPE.offer.test(facts(snap, CAST.near)[0])).toBe(false);
+    expect(facts(snap, CAST.near).some(line => /^I want |^Wants /.test(line))).toBe(false);
+    expect(snap.context.cardExchange).toContainEqual(expect.objectContaining({ from: CAST.near, kind: "want", id: want.target }));
     expect(entity(snap.before, CAST.near).desire).toEqual(NO_DESIRE);
     expect(entity(snaps.refusedAsk, CAST.near).desire).toEqual(NO_DESIRE);
     for (const step of ["told", "retold"]) {
@@ -333,10 +333,10 @@ describe.each(["local", "shared"])("voice truth in %s play", (mode) => {
     });
     const dialogue = world => world.log.filter(e => e.turn === told.entry.turn && e.kind === "dialogue");
     expect(dialogue(told.world)).toEqual([]);
-    expect(dialogue(told.spoken).map(e => [e.actorId, e.generated, e.disclosedFactId])).toEqual(
-      told.context.speakers.map(id => [id, true, undefined]),
-    );
-    expect(told.spoken.knowledge.known[CAST.far][fact.id]).toEqual(told.world.knowledge.known[CAST.far][fact.id]);
+    expect(told.context.speakers).toEqual([]);
+    expect(told.spoken).toBeUndefined();
+    expect(told.entry.exchanged.find(e => e.to === CAST.far).cards)
+      .toContainEqual(expect.objectContaining({ factId: fact.id, fresh: true }));
   });
   it("marks a story heard secondhand as told by its teller, never witnessed", () => {
     const fact = eventFact(snaps.exchange);

@@ -67,7 +67,7 @@ describe("a want in Talk context", () => {
     expect(wantFact(world, "moth", nameOf)).toBe(null);
   });
 
-  it("replaces the quest facts with one want fact for the Talk partner", () => {
+  it("keeps the Talk partner’s desire without prescribing their words", () => {
     // Vale holds the lamp and keeps it, so Pip still wants it after Talk.
     const world = atStation();
     world.items.lamp.holder = "vale";
@@ -75,10 +75,8 @@ describe("a want in Talk context", () => {
     learnTold(world, "moth", "vale");
     const context = talkTo(world, "moth");
     const pip = factsOf(context, "moth");
-    // Pip's lamp is a starter want: he says he would take the help too.
-    expect(pip.filter((f) => f.startsWith("I want the Lamp."))).toEqual([
-      "I want the Lamp. I would be glad of your help.",
-    ]);
+    expect(context.entities.find((e) => e.id === "moth").desire.items).toEqual(["lamp"]);
+    expect(pip.join(" ")).not.toMatch(/I want|Wants the Lamp|glad of your help/);
     for (const entity of context.entities)
       expect(entity.facts.some((f) => QUEST_LINES.test(f))).toBe(false);
     expect(factsOf(context, "vale")).not.toContain("Already holds the wanted Lamp.");

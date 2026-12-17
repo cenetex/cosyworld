@@ -197,6 +197,7 @@ export function assistantRoleScenes() {
     since: bakery.turn,
     refusals: 0,
   };
+  bakery.actors["greek-baker"].trust.vale = 1;
   const dione = step(bakery, "talk", "greek-baker", 0);
   // Antigone at the city gate, who read back "Vale and Antigone are both at
   // Theban City Gate".

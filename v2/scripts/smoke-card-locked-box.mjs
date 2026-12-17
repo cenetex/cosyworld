@@ -6,7 +6,7 @@
 //   node v2/scripts/smoke-card-locked-box.mjs [screenshot-dir]
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave, legalActions } from "../card-game/world.mjs";
 import { greekErrands } from "../../test/helpers/greek-opening.mjs";
@@ -44,7 +44,7 @@ const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 let browser;
 try {
-  browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH });
+  browser = await launchCardBrowser();
   for (const width of smokeWidths([1440, 390]))
     for (const reduced of [false, true]) {
       const page = await browser.newPage({

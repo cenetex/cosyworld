@@ -24,10 +24,10 @@ describe("a stated want", () => {
     expect(wantLines(meeting(null))).toEqual([]);
   });
 
-  it("is spoken while the rules hold one", () => {
-    const world = meeting();
-    const held = world.actors.moth.want;
-    if (held) expect(wantLines(world).length).toBeGreaterThan(0);
-    else expect(wantLines(meeting({ kind: "item", target: "lamp" })).length).toBeGreaterThan(0);
+  it("keeps the active request on its card", () => {
+    const next = talkTo(meeting({ kind: "item", target: "lamp", since: 0, refusals: 0 }), "moth");
+    const context = narrativeContext(next);
+    expect(context.cardExchange).toContainEqual(expect.objectContaining({ from: "moth", kind: "want", id: "lamp" }));
+    expect(context.entities.find((e) => e.id === "moth").facts.join(" ")).not.toContain("I want ");
   });
 });

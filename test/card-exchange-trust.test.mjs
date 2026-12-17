@@ -5,6 +5,8 @@ import { learnTold } from "../v2/card-game/quest-learn.mjs";
 import { knowsLane, summonTransport } from "../v2/card-game/pack-transport.mjs";
 import { levelOf, newWant } from "../v2/card-game/want.mjs";
 import { dialogueCast } from "../v2/card-game/scene-cast.mjs";
+import { groupBeats } from "../v2/card-game/beats.mjs";
+import { narrativeContext, ownFacts } from "../v2/card-game/narrative.mjs";
 import { isSceneText } from "../v2/card-game/scene.mjs";
 import { playedEntry, speechOccasions } from "../v2/card-game/speech-occasions.mjs";
 import { act, reload } from "./helpers/play.mjs";
@@ -58,7 +60,12 @@ it("commits bidirectional exchanges, lanes and strict generated-only scene text"
   expect(after.actors.vale.rumours).toContainEqual({ ...rumour("bell", 1), teller: "keeper" });
   expect(after.log.filter(e => e.kind === "dialogue" && !e.generated)).toEqual([]);
   expect(levelOf(after, "vale")).toBe(levelOf(after, "keeper"));
-  expect(speechOccasions(after, dialogueCast(after))).toMatchObject({ occasion: "talk", speakers: ["vale", "keeper"] });
+  expect(speechOccasions(after, dialogueCast(after))).toMatchObject({ occasion: null, speakers: [] });
+  const beats = groupBeats([entry], { viewer: "vale", here: "station", world: after });
+  expect(beats).toHaveLength(1);
+  expect(beats[0].line).toBeNull();
+  expect(beats[0].cards.map(c => c.id)).toEqual(["pond", "cloth", "wittgenstein", "bell"]);
+  expect(beats[0].actions[0].text).toBe("Vale chats with the keeper.");
 
   const g = greek(), pilot = "greek-pagasae-pilot", from = "greek-pagasae", to = "greek-lemnos";
   g.actors.vale.place = from; g.actors[pilot].trust.vale = 1;
@@ -71,4 +78,21 @@ it("commits bidirectional exchanges, lanes and strict generated-only scene text"
 
   const line = { kind: "dialogue", actorId: "keeper", disclosedFactId: "news", witnesses: ["vale"] };
   for (const generated of [undefined, false, 1, "true", true]) expect(isSceneText({ ...line, generated }, true, "vale")).toBe(generated === true);
+});
+
+it("relays the Ash Spear card to Creon without volunteering Vale for the request", () => {
+  const world = createWorld({ seed: 7, packScopes: { "greek-drama": "full" } });
+  const owner = "greek-shieldless-guard", target = "greek-creon";
+  world.actors.vale.place = "greek-palace";
+  world.actors.vale.visited.push("greek-palace");
+  for (const id of [target, owner]) world.packs["greek-drama"].met[id] = 0;
+  learnTold(world, owner, "vale");
+  const action = { kind: "talk", target };
+  const next = act(world, action);
+  const context = narrativeContext(next, action);
+  expect(context.cardExchange).toContainEqual({
+    from: "vale", to: target, owner, kind: "want", targetKind: "item", id: "greek-guards-spear",
+  });
+  const facts = context.entities.find(e => e.id === "vale").facts;
+  expect([...facts, ...ownFacts(next, "vale")].join(" ")).not.toMatch(/I'm helping|wants the Ash Spear/);
 });

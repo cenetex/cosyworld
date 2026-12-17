@@ -76,22 +76,6 @@ function sentence(text) {
   return /[.!?…”"]$/u.test(capital) ? capital : `${capital}.`;
 }
 
-// The caption for one committed event, from the place `here` and the
-// `viewer`'s point of view, or null when it is not shown as an action.
-function talkRevealedText(world, entry) {
-  const known = world?.knowledge?.known?.[entry.actorId];
-  if (!known || !entry.targetId) return "";
-  const prefix = `quest:${entry.targetId}:`;
-  const id = Object.keys(known).find(
-    (key) =>
-      key.startsWith(prefix) &&
-      known[key].teller === entry.targetId &&
-      known[key].learnedTurn === entry.turn,
-  );
-  return (id && world.knowledge.facts?.[id]?.text) || "";
-}
-
-const exchangedCards = (entry) => entry.exchanged?.some((dir) => dir.cards?.length);
 const plainSilent = (beat) => beat.silent && !beat.dream && !beat.actions.length;
 
 function coalesceSilence(beats) {
@@ -137,7 +121,7 @@ export function actionCaption(
     actorId: entry.actorId,
   });
   const why =
-    entry.accepted === false && entry.reason
+    entry.accepted === false && entry.reason && entry.reason !== "wants-something-else"
       ? ` ${refusalWhy(entry, fullName)}`
       : "";
   if (!verb) {
@@ -278,20 +262,14 @@ export function actionCaption(
     case "talk": {
       if (!entry.targetId) return null;
       if (entry.actorId !== viewer && entry.targetId !== viewer) return null;
-      const revealed = exchangedCards(entry) ? "" : talkRevealedText(world, entry);
       const gestures = (id) => expressionOf(voiced(world, id, people[id])) === "movement" &&
         (world?.actors?.[id]?.curses?.mute?.turn ?? -Infinity) <= entry.turn;
       const actorGestures = gestures(entry.actorId), targetGestures = gestures(entry.targetId);
       const gesture = actorGestures && targetGestures ? `${a} and ${t} exchange gestures.`
         : actorGestures ? `${a} gestures to ${t}.`
         : targetGestures ? `${t} gestures to ${a}.` : null;
-      if (gesture) return caption("✋", revealed ? `${gesture} ${revealed}` : gesture);
-      return caption(
-        "💬",
-        revealed
-          ? `${a} talked with ${t}. ${revealed}`
-          : `${a} chats with ${t}.`,
-      );
+      if (gesture) return caption("✋", gesture);
+      return caption("💬", `${a} chats with ${t}.`);
     }
     case "take":
       return caption("✋", `${a} took ${the(entry.itemId)}.`);

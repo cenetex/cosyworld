@@ -220,7 +220,7 @@ describe("BoardyAI's starter quest: connect people", () => {
     expect(validateWorld(decodeSave(encodeSave(world)))).toBeTruthy();
   });
 
-  it("tells a guest in Talk while the other human is elsewhere", () => {
+  it("keeps the guest in context without scripting an introduction", () => {
     let world = atParlour("vale");
     world.actors.mara.place = "station";
     const action = view(world).actions.find(
@@ -234,7 +234,8 @@ describe("BoardyAI's starter quest: connect people", () => {
     const facts = narrativeContext(view(world).world, action).entities.find(
       (e) => e.id === "boardyai",
     ).facts;
-    expect(facts).toContain("I want to introduce you to someone.");
+    expect(facts.join(" ")).toContain("Vale");
+    expect(facts).not.toContain("I want to introduce you to someone.");
   });
 
   it("is met by a Talk in his room while two connected humans are there", () => {

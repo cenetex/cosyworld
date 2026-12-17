@@ -302,6 +302,7 @@ mod tests {
         w.game["crossings"]["pond-greek-harbor"]["discovered"] = json!(true);
         w.game["actors"]["vale"]["place"] = json!("greek-gate");
         w.game["items"]["greek-creon-writ"]["holder"] = json!("greek-guard");
+        w.game["actors"]["greek-guard"]["trust"]["vale"] = json!(1);
         let path = kept(&format!("discord-guild:{GUILD}"), &w);
         let c = store::open(&path).unwrap();
         for op in ["claim", "enter"] {
