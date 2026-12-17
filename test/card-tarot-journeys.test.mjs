@@ -49,7 +49,7 @@ it("earns the Magician and takes the Priestess quest in a fresh Ruby High", () =
   s = act(s, { kind: "take", item: "ruby-high-flashcards" });
   s = act(s, { kind: "give", item: "ruby-high-flashcards", target: "ruby-high-lyra" });
   const lyra = help(s, 1);
-  collect(wait(move(wait(lyra), "ruby-high-homeroom")), 1);
+  collect(talk(talk(lyra, "ruby-high-indra"), "ruby-high-lyra"), 1);
   s = act(s, { kind: "give", item: "ruby-high-library-card", target: "ruby-high-indra" });
   expect(levelOf(s, "ruby-high-indra")).toBe(2);
   help(s, 2);
@@ -116,11 +116,11 @@ const lamp = s => {
 const linen = "greek-shelter-blanket";
 
 const scenes = {
-  2: s => visit(wait(at(s, "greek-egypt-tomb")), "ruby-high-indra"),
+  2: s => visit(visit(s, "ruby-high-lyra"), "ruby-high-indra"),
   3: s => drop(s, "greek-courtyard", "greek-oil-flask"),
   4: s => wait(act(carry(s, "greek-wine-skin"), { kind: "give", item: "greek-wine-skin", target: "greek-guard" })),
   6: s => wait(drop(s, "greek-ajax-grave", linen)),
-  7: s => wait(at(visit(s, "ratiradio-raven"), "station")),
+  7: s => visit(visit(s, "ratiradio-raven"), "keeper"),
   9: s => move(talk(lamp(night(at(s, "station"))), "keeper"), "pond"),
   10: s => drop(s, "greek-egypt-tomb", linen),
   11: s => move(lamp(night(at(visit(visit(s, "rati"), "oak"), "forest-trail"))), "forest-garden"),
@@ -128,7 +128,7 @@ const scenes = {
   13: s => wait(drop(s, "greek-pherae", linen)),
   14: s => wait(drop(s, "greek-delphi", "greek-figs")),
   16: s => wait(drop(s, "greek-troy", linen)),
-  17: s => move(move(lamp(wait(s)), "station"), "pond"),
+  17: s => visit(visit(s, "elysium-claude"), "keeper"),
   18: s => {
     s = act(carry(at(s, "willows-thicket"), "willows-pipe"), {
       kind: "trade", item: "willows-pipe", receive: "willows-map",

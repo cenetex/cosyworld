@@ -5,7 +5,7 @@ import { cappedRank, levelTier, maddened, trackLevel } from "../level-tiers.mjs"
 import { MAX_HELD, slotsUsed } from "../want.mjs";
 import { actorEffectiveLevel, grantTieredLevels } from "./ecosystem.mjs";
 import { choosing, tarotCardLevel } from "./arcana-record.mjs";
-import { invitationAllowed, settleTarotStories, stageCount, tarotEnding, tarotStories, tarotStep } from "./tarot-stories.mjs";
+import { invitationAllowed, settleTarotStories, stageCount, tarotStories, tarotStep } from "./tarot-stories.mjs";
 
 function holderOf(s, number) {
   const original = becameOf(s, tarotStories[number].owner);
@@ -82,7 +82,7 @@ export function settleHolderTarot(before, s, traveler, fresh, say, nameOf) {
         cast: [traveler, owner], witnesses: [traveler, owner], consequence: true,
       });
       if (!invitationAllowed(s, traveler, number, owner)) continue;
-      if (tarotStories[number].arc) remember(recordFor(s, traveler), "favors", id);
+      if (["thebes", "demos"].includes(tarotStories[number].arc)) remember(recordFor(s, traveler), "favors", id);
       else if (number && !record?.favors?.includes(id)) continue;
       remember(recordFor(s, traveler), "invitations", id);
     }
@@ -94,11 +94,6 @@ export function settleHolderTarot(before, s, traveler, fresh, say, nameOf) {
     if (slot.story === 10) {
       slot.done = true;
       slot.face = "reward";
-      const ending = tarotEnding(number);
-      if (ending) say?.(ending, {
-        kind: "narration", actorId: traveler, locationId: s.actors[traveler].place,
-        cast: [traveler], witnesses: [traveler], consequence: true,
-      });
     }
   }
 }
