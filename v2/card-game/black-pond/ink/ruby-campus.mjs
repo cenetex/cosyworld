@@ -75,6 +75,18 @@ export function courtyardWings(a, glazing, arch) {
   const { block, quad, pin, stroke, light, night, badge, frame, panel } = a;
   mainStreet(a);
   chimney(a);
+  brickPier(a, -4.63, -1.39, .65, .51, 2.92, .5);
+  block(-3.52, 3.5, -.71, 3.13, .17, 4.82, ink, teal);
+  block(-2.01, 3.47, -.71, .15, .27, 4.82, cherry, cream, ruby);
+  for (const z of [-2.61, -1.22, .17, 1.56]) {
+    block(-3.52, 3.35, z, 3.13, .19, .14, teal, cream, ink);
+    pin([-4.63, 3.36, z], [-3.49, 3.36, z + .59], .062, cream);
+  }
+  awning(a, -3.52, 3.17, 2.67, 3.18);
+  block(-3.74, .65, -1.48, 1.52, .72, .41, brick, cream, basalt);
+  block(-3.74, 1.31, -1.48, 1.68, .12, .49, gold, cream, ink);
+  block(-3.74, 1.1, -1.23, 1.56, .11, .44, ink, fired);
+  pin([-4.64, 2.37, -1.38], [-3.53, 3.42, -1.38], .09, teal);
   for (const d of sides) {
     const x = d * 4.13;
     block(x, .65, -6.67, 6.23, 3.11, .48, "#934038", basalt, brick);
@@ -245,6 +257,15 @@ export function lunchCounter(a) {
 
 export function booth({ block, stroke }, d, z) {
   const x = d * 3.32;
+  const end = d * 4.74;
+  block(end, .65, z + .23, .26, 1.5, 1.52, cherry, cream, ruby);
+  block(end, 2.16, z + .23, .31, .08, 1.56, teal, chrome, ink);
+  for (let j = 0; j < 6; j++) {
+    const u = end - d * .14, v = z - .41 + .25 * j;
+    stroke([[u, 1, v], [u, 2.15, v]], ruby, 3.2);
+  }
+  block(x + d * 1.02, 1.51, z, .23, .23, .14, chrome, cream, ink);
+  block(x + d * 1.02, 1.74, z, .14, .06, .07, cream);
   block(x, 1.41, z, 2.94, .1, .8, chrome, "#f5cf9d", teal);
   for (const side of sides) {
     const leg = x + side * 1.13;

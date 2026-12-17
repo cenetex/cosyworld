@@ -279,7 +279,15 @@ const reserves = [
 function trees(kit, { layer, field, climateAt, lotDistance }, shade) {
   for (const [x, z, size, colors] of featured) {
     shade(x, z, 2.8 * size);
-    oak(kit, field.surface(x, z), size, colors);
+    const root = field.surface(x, z);
+    oak(kit, root, size, colors);
+    if (z > 15) {
+      const side = x < -5 ? 1 : -1;
+      const fork = [x + side * .67 * size, root.y + 1.96 * size, z + .26 * size];
+      const tip = [x + side * 1.81 * size, root.y + 2.71 * size, z + .25];
+      kit.beam(bark, fork, tip, .081 * size);
+      crown(kit, ...tip, .93 * size, colors ?? green);
+    }
   }
   scatter(
     field,

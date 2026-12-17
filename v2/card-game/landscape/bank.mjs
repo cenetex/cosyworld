@@ -1,4 +1,4 @@
-import { effects } from "../shore-materials.mjs";
+import { effects, foliage } from "../shore-materials.mjs";
 import { bankHeight as level } from "./surfaces.mjs";
 import { tile } from "./relief.mjs";
 import { waterLilies } from "./lilies.mjs";
@@ -312,6 +312,19 @@ function bank({ quad, box, grid, rock }, layer, mirrorWalk) {
 }
 
 function lakeside({ box, quad, beam }, field) {
+  const bough = [[-4.44, .27, 6.13], [-4.1, 2.63, 6], [-3.31, 3.83, 5.7], [-2.17, 4.02, 5.82], [-1.19, 3.87, 5.75]];
+  for (let i = 1; i < bough.length; i++) {
+    beam("#342839", bough[i-1], bough[i], .31 - .06 * i);
+    if (i < 2) continue;
+    const [x,y,z] = bough[i];
+    for (let j = 0; j < 9; j++) {
+      const u = x - .12*j, v = y - .19*Math.cos(4*j), w = z + .21*Math.sin(j);
+      const bottom = v - .53 - .37 * Math.cos(u*9);
+      const tip = [u + .2, bottom, w + .1];
+      quad(foliage(j % 2 ? "#508552" : "#7b9e44"),
+        [[u, y + .22, w], [u - .09, v - .18, w], tip, [u + .16, v - .13, w + .04]], undefined, [.55, .63, 1.2, .89]);
+    }
+  }
   const wood = "#562f34", roof = "#352940", light = { color: "#ffbc6a", effect: effects.clock };
   for (const [x, z, size] of [[3.4, -17.4, .8], [6.1, -18.9, 1.1], [9.1, -18, .87], [11.6, -20, .76]]) {
     const y = field.surface(x, z).y;
