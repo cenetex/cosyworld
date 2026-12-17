@@ -242,7 +242,7 @@ export function atelier({ triangle, stroke, plant }, random) {
     }
     finish?.();
   }
-  function tree(x, y, z, s = 1, bloom = false) {
+  function tree(x, y, z, s = 1, bloom = false, leaves) {
     const finish = plant?.(x, y, z, .24*s, 2.2*s);
     const start = index;
     const originalTreeSamples = 3288;
@@ -251,8 +251,8 @@ export function atelier({ triangle, stroke, plant }, random) {
     const draw = () => random(start, ++k);
     const near = z > -7;
     const bark = ["#3a2c38", "#4d383b", "#754032", "#905438", "#714036", "#432e36"];
-    const green = bloom ? ["#934b70", "#ce607d", "#e8808d", "#f8b3a0", "#ffe8cb"]
-      : ["#1e4543", "#305648", "#537844", "#89a348", "#cad767"];
+    const green = leaves ?? (bloom ? ["#934b70", "#ce607d", "#e8808d", "#f8b3a0", "#ffe8cb"]
+      : ["#1e4543", "#305648", "#537844", "#89a348", "#cad767"]);
     const lean = (draw() - .5) * .48;
     const at = (a, b, c) => [x + a * s, y + b * s, z + c * s];
     function limb(spine) {

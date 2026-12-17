@@ -46,6 +46,31 @@ void main(){
   float height=max(0.,position.y-placeOffset.y);
   if(kind==5.)world.x+=.016*sin(clock*1.1+at.z*9.+at.x)*height;
   if(kind==2.)world.xz+=.009*vec2(sin(clock*1.3+at.x*3.),cos(clock*.9+at.z*4.))*height;
+  if(kind>=10. && kind<=12.)mat=4.;
+  if(kind==10.){
+    float swing=sin(clock*1.17+at.z*.7+at.x*.41);
+    world.x+=.071*swing*max(0.,3.8-height);
+    col*=.93+.18*sin(clock*1.45+at.y*2.+at.z);
+  }
+  if(kind==11.)col*=.92+.23*cos(clock*.86+at.y*1.45+at.x*.24);
+  if(kind==12.){
+    world+=vec3(.12*sin(clock+at.z),.19*cos(.7*clock+at.x),.08*sin(.9*clock+at.x));
+    col*=.91+.24*sin(clock*2.+at.x);
+  }
+  if(kind==13.){
+    float plume=max(0.,height-5.92);
+    world.x+=plume*(.19+.077*sin(clock*1.4-2.7*plume+at.z));
+    world.y+=.045*plume*sin(clock*1.6-plume*3.);
+  }
+  if(kind==14.){
+    float t=clock*.72+at.z*1.84;
+    world.xy+=vec2(.26*sin(2.*t),.48*cos(t));
+  }
+  if(kind==15.){
+    float t=clock*.24+at.z;
+    world.xz+=vec2(2.2*sin(t),1.7*cos(t));
+    world.y+=.32*sin(2.*t);
+  }
   vec3 p=world;
   p.y*=mirror;
   gl_Position=clip(p);
@@ -188,6 +213,11 @@ void main(){
    float spill=.22+.57*max(0.,facing)+.21*edge*smoothstep(-.48,.28,facing);
    c+=glow*${amber}*spill/(.85+4.*r2);
  }
+ if(mat==13.){
+   float top=smoothstep(6.1,7.75,local.y);
+   if(top>.98||noise(at.xy*5.-vec2(clock*.7,clock*2.))<.07+.49*top)discard;
+   c=mix(c,air,.36+.55*top);
+ }
  float mist=smoothstep(5.,32.,d);
  float veil=exp(-abs(local.y-.48)*1.36)*smoothstep(5.,16.,d);
  if(realm==3) {
@@ -216,6 +246,11 @@ void main(){
    float breathe=1.+.06*sin(clock*4.3+(lights[i].x+origin.x)*7.)+.04*sin(clock*9.1+(lights[i].z+origin.z)*5.);
    float fire=lights[i].w*breathe*(mat==4.?.27:bounce)*reach/(.42+r2);
    c+=vec3(1.,.47,.12)*(.28+.48*c)*fire*(.87+.26*daub);
+ }
+ if(!prop && realm!=3){
+   float farMix=smoothstep(12.,36.,d);
+   vec3 distant=mix(c,vec3(dot(c,vec3(.25,.62,.13))),.38);
+   c=mix(c,mix(distant,air*vec3(.68,.81,.95),.34),farMix);
  }
  float drift=veil*(.68+.55*noise(at.xz*.62+clock*.018));
  c=mix(c,air,.18*drift);
