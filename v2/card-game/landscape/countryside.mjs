@@ -471,18 +471,20 @@ export function countryside(joins, origin, seed, approaches = []) {
     }
     for (const [k, cell] of fields) {
       const { u, v, a, b, region, sand } = cell;
-      if (sand || !fields.has(k + 1) || !fields.has(k - 65536) || !fields.has(k - 65535)) continue;
+      if (sand || !atlas.fields.has(k + 1) || !atlas.fields.has(k - 65536) || !atlas.fields.has(k - 65535)) continue;
       const h = cell.point[1], d = Math.sqrt(cell.dist), grain = roll(a,b);
+      const hasCypress = region === "greek" && d > 4.4 && d < 15 && roll(a + 52, b) > 0.91 &&
+          !reserved(u - 2, u + 2, h - 0.4, h + 7, v - 2, v + 2);
+      if (hasCypress) cell.tone *= 0.64;
+      if (!fields.has(k + 1) || !fields.has(k - 65536) || !fields.has(k - 65535)) continue;
       kit.phase?.(cell.phase);
-      if (region === "greek" && d > 4.4 && d < 15 && roll(a + 52, b) > 0.91 &&
-          !reserved(u - 2, u + 2, h - 0.4, h + 7, v - 2, v + 2)) {
+      if (hasCypress) {
         cypress(kit, u, h, v, 4.1 + 2.1 * grain);
         if (grain > 0.32) {
           const east = fields.get(k + 1).point[1], north = fields.get(k - 65536).point[1];
           const root = h + ((east - h) * 1.06 + (north - h) * .54) / step;
           cypress(kit, u + 1.06, root, v - 0.54, 2.8 + grain);
         }
-        cell.tone *= 0.64;
       } else if (d > 9 && d < 26 && roll(a + 26, b) > 0.91 && !reserved(u - 1, u + 1, h, h + 5, v - 1, v + 1))
         grove(kit, u, h, v, region, 1.93 + 3.8 * grain, roll(b, a));
     }
