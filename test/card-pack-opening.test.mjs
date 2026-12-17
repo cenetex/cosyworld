@@ -427,7 +427,7 @@ describe("the pack's state machine", () => {
     });
     expect(
       [PACK_REVEAL_ALL, PACK_FINISH, PACK_DONE].map((verb) => tapPrompt(verb, true).hint),
-    ).toEqual(["Tap to reveal all", "Tap to finish", "Tap to continue"]);
+    ).toEqual(["Reveal all", "Finish", "Continue"]);
     // A confirm that already says how to tap is the cue as it stands.
     expect(tapPrompt("Tap again to sign out", true).hint).toBe("Tap again to sign out");
   });

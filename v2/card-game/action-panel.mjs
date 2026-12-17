@@ -353,7 +353,6 @@ export function createActionPanel({
     }
     const button = single && cardActionsEl.firstElementChild;
     if (button?.disabled) {
-      // A reason is the corner cue in its own words, as Locked is.
       actionBeat.setAttribute("data-card-tap", "");
       button.removeAttribute("aria-label");
       for (const key of ["tapVerb", "tapName", "revealing"])
@@ -364,14 +363,7 @@ export function createActionPanel({
   }
 
   function paintActionTap(button, complete) {
-    const cue = tapPrompt(
-      button.dataset.tapVerb,
-      complete,
-      button.dataset.tapName,
-      (word) =>
-        word !== "The" &&
-        Object.keys(people).some((id) => nameOf(id).split(" ")[0] === word),
-    );
+    const cue = tapPrompt(button.dataset.tapVerb, complete, button.dataset.tapName);
     const revealing = String(!complete);
     if (button.dataset.revealing !== revealing)
       button.dataset.revealing = revealing;
@@ -818,8 +810,6 @@ export function createActionPanel({
       row.childElementCount === 1 &&
       row.firstElementChild.dataset.blocked
     ) {
-      // A blocked play is the same card. Its reason is the card's words,
-      // and it has no corner cue.
       blockedCard = true;
       panel.setAttribute("data-card-tap", "");
       row.firstElementChild.setAttribute("aria-label", sentence);

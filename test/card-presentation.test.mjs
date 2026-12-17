@@ -43,32 +43,21 @@ describe("where focus rests in the hand after a play", () => {
     expect(handFocusId([{ id: "lamp", hidden: true }], ["lamp"])).toBeUndefined();
   });
 });
-describe("the Tap to prompt", () => {
-  const hint = (verb, isName) => tapPrompt(verb, true, verb, isName).hint;
-  it("lowers a capitalised common word", () => {
-    expect(["Give", "Travel", "Wait", "Put down", "Ring"].map((v) => hint(v)))
-      .toEqual([
-        "Tap to give",
-        "Tap to travel",
-        "Tap to wait",
-        "Tap to put down",
-        "Tap to ring",
-      ]);
-  });
-  it("keeps a word with a later capital and a name as written", () => {
-    expect(hint("RATi sews your black button")).toBe(
-      "Tap to RATi sews your black button",
-    );
-    const isName = (word) => word === "Vale";
-    expect(hint("Vale keeps the charm", isName)).toBe(
-      "Tap to Vale keeps the charm",
-    );
-    expect(hint("Give to Vale", isName)).toBe("Tap to give to Vale");
+describe("action captions", () => {
+  const hint = (verb) => tapPrompt(verb, true).hint;
+  it("keeps the original verb, name and label", () => {
+    for (const text of ["Give", "Travel", "Wait", "Put down", "Ring",
+      "RATi sews your black button", "Vale keeps the charm", "Give to Vale"])
+      expect(hint(text)).toBe(text);
+    expect(tapPrompt("Give", true, "Give the Lamp to Pip")).toEqual({
+      hint: "Give", label: "Give the Lamp to Pip",
+    });
+    expect(tapPrompt("Give", false)).toEqual({ hint: "Finish", label: "Finish reading" });
   });
   it("reads a move by its fixed verb", () => {
     const move = { kind: "move", target: "attic" };
     expect(actionTapVerb(move, "Travel")).toBe("Travel");
-    expect(hint(actionTapVerb(move, "Travel"))).toBe("Tap to travel");
+    expect(hint(actionTapVerb(move, "Travel"))).toBe("Travel");
   });
 });
 

@@ -249,6 +249,7 @@ export function createDialogueStack({
       dreamTap === "" || (dreamTap === null && complete && !ready),
     );
     button.setAttribute("aria-label", cue.label);
+    hint.toggleAttribute("data-advance", cue.hint === "Continue" || cue.hint === "Finish");
     hint.textContent = cue.hint;
     hint.hidden = button.hidden || !hint.textContent;
   }

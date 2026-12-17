@@ -45,7 +45,7 @@ export function createSpeechText({
       text.offsetTop +
       row.clientTop +
       parseFloat(style.paddingBottom) +
-      (parseFloat(style.getPropertyValue("--cue-height")) || 46) + 6 +
+      (parseFloat(style.getPropertyValue("--cue-height")) || 24) + 6 +
       (row.querySelector("#card-exchange-tray")?.offsetHeight ?? 0) +
       (captions.hidden ? 0 : captions.offsetHeight) +
       (parseFloat(getComputedStyle(stack).getPropertyValue("--beat-peek")) ||

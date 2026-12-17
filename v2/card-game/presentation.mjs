@@ -53,15 +53,10 @@ export function actionTapVerb(action, label = "") {
   if (!action && label.startsWith("Bring to ")) return "Bring";
   return shortActions[action?.kind] ?? label;
 }
-// "Tap to" lowers a capitalised common word, never a name (`isName`) or "RATi".
-export function tapPrompt(verb, complete, label = verb, isName = () => false) {
-  if (!complete) return { hint: "Tap to finish", label: "Finish reading" };
-  const word = verb?.replace(/^\p{Lu}\p{Ll}*(?!\p{L})/u, (first) =>
-    isName(first) ? first : first.toLowerCase(),
-  );
-  // A confirm already says how to tap ("Tap again to sign out").
-  if (/^Tap /u.test(verb ?? "")) return { hint: verb, label };
-  return { hint: word ? `Tap to ${word}` : "", label };
+export function tapPrompt(verb, complete, label = verb) {
+  return complete
+    ? { hint: verb ?? "", label }
+    : { hint: "Finish", label: "Finish reading" };
 }
 function handInput(length) {
   if (!viewModel?.hand_input || !viewModel.memory || length > 0xffff)
