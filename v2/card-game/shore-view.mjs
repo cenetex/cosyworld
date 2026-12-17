@@ -1,3 +1,4 @@
+import { starField } from "./star-field.mjs";
 import {
   advance,
   exchangeCamera,
@@ -111,7 +112,7 @@ export function createShoreView({
     start = 0,
     walk = false;
   const getPalette = () => stageLight(stage).outside;
-  const data = new Float32Array(140);
+  const data = new Float32Array(148);
   const shadows = data.subarray(16, 56);
   const water = data.subarray(56, 60);
   const air = data.subarray(60, 64);
@@ -617,6 +618,7 @@ export function createShoreView({
       }
       writeShoreLights(data, lights, state);
       data[135] = Number(state.company && state.night);
+      data.set(state.astro, 140);
       data[139] = walk ? t : 1;
       gpu.presented = state;
       gpu.darkness = input.trailDarkness;
@@ -734,6 +736,7 @@ export function createShoreView({
     state = {
       id,
       turn: world.turn,
+      astro: input.astro ?? starField(world, traveler),
       seed: world.run?.seed,
       company,
       meeting: encounter,
