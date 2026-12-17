@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, decodeSave, encodeSave, legalActions, play } from "../card-game/world.mjs";
 import { DREAM_FROM } from "../card-game/want.mjs";
@@ -26,7 +26,7 @@ import {
 const server = createServer();
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless: true });
+const browser = await launchCardBrowser();
 const output = resolve(
   process.env.COSYWORLD_SLEEP_FRAMES || "output/card-sleep-dream",
 );
@@ -45,7 +45,7 @@ async function wake(width, { halfway, reduced = false, replace = null }) {
   page.setDefaultTimeout(20000);
   // Vale sleeps in the attic: from 31 to dawn (48) holding the sleep quest
   // the Fool's deal gave, or from 6 to dusk (24) with none.
-  const world = createWorld();
+  const world = createWorld({ seed: 7 });
   world.actors.vale.place = "attic";
   world.turn = halfway ? 30 : 5;
   world.revision = Math.max(world.revision, world.turn);
@@ -235,8 +235,12 @@ async function wake(width, { halfway, reduced = false, replace = null }) {
         } else {
           await page.evaluate((save) => {
             const key = "cosyworld.reflected-shore.v1.dream";
-            localStorage.setItem(key, save);
-            dispatchEvent(new StorageEvent("storage", { key, newValue: save }));
+            const oldValue = localStorage.getItem(key);
+            const next = JSON.parse(save);
+            next.revision = JSON.parse(oldValue).revision + 1;
+            const newValue = JSON.stringify(next);
+            localStorage.setItem(key, newValue);
+            dispatchEvent(new StorageEvent("storage", { key, oldValue, newValue }));
           }, encodeSave(world));
         }
         await page.waitForFunction(() => !document.body.dataset.sleep);
