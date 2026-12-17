@@ -43,6 +43,16 @@ it.each([[390,844], [1152,720], [844,390]])("keeps both faces in the reaction at
   }
 });
 
+it("settles the dock floor before the face shot ends, even after a second resize", () => {
+  const floor = cameraMove(260);
+  floor(.585,[.585],0);
+  floor(.54,[.54],25);
+  const mid = floor(.54,[.54],155);
+  expect(mid[0]).toBeCloseTo(.5625);
+  expect(floor(.5,[.5],155)).toEqual(mid);
+  for (const now of [415,510,650,900]) expect(floor(.5,[.5],now)).toEqual([.5]);
+});
+
 it("redirects smoothly from the current shot and cuts with reduced motion", () => {
   const move = cameraMove();
   move(null,[0],0);

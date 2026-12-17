@@ -125,7 +125,7 @@ export function createShoreView({
   };
   const remeasure = () => { rects = null; };
   let posed;
-  let raised;
+  const raiseFloor = cameraMove(260);
   let opening;
   function revealOpening() {
     clearTimeout(opening);
@@ -502,8 +502,7 @@ export function createShoreView({
     const clear = dock && dockTop !== undefined && document.body.dataset.handAway !== "true" && dock.dataset.covered !== "true"
       ? (dockTop - rect.top) / height - 0.03 : 1;
     const goal = Math.max(0.5, Math.min(shoreFloor(height), clear));
-    raised = raised === undefined || reduced ? goal : raised + (goal - raised) * Math.min(1, elapsed / 260);
-    const level = raised;
+    const [level] = raiseFloor(goal, [goal], now, reduced);
     const path = walk?.route ?? region;
     const shot = { leg: view.leg, u: path.streamed || path.paths[view.leg].follow ? view.u : cameraBeat(view.leg, view.u) };
     shot.lastSlot = state.actors.reduce((last, actor) => actor.leaving ? last : Math.max(last, actor.slot ?? 0), 0);

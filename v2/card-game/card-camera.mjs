@@ -123,7 +123,7 @@ export function followCamera(base, point, t, reverse) {
     base[3] + angle, 1 - .12 * weight];
 }
 
-export function cameraMove() {
+export function cameraMove(duration = 510) {
   let key, from, current, start;
   return (next, target, now, reduced) => {
     if (!current || reduced || current.length !== target.length) from = null;
@@ -132,7 +132,7 @@ export function cameraMove() {
       start = now;
     }
     key = next;
-    const u = from ? smoothStep((now - start) / 510) : 1;
+    const u = from ? smoothStep((now - start) / duration) : 1;
     if (u === 1) from = null;
     if (!from) return (current = target);
     current = target.map((n, i) => from[i] + (n - from[i]) * u);
