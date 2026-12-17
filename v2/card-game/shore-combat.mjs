@@ -46,18 +46,32 @@ function balance(pose, { id, held }) {
   return pose;
 }
 
-export function combatJoints(id, stance, held, mounts = []) {
+const smooth = t => t * t * (3 - 2 * t);
+const channels = ["thrust", "block", "draw", "load", "reach", "aim", "bind", "loose"];
+
+export function combatJoints(id, stance, held, mounts = [], weapon) {
+  const shield = mounts.includes("Forearm.L");
+  weapon ??= mounts.includes("Hand.L") ? "bow" : mounts.some(key => key.endsWith("-spear"))
+    ? "spear" : shield ? "shield" : "unarmed";
+  const bow = weapon === "bow", spear = weapon === "spear";
+  const load = stance === "threaten", guard = stance === "guard";
   const [lean, twist, nod, upper, lower, off, elbow, wings, knees, shift] =
+    bow && (load || stance === "attack") ? [3, -37, -3, 64, 153, 86, 103, 16, 9, 0] :
+    spear && load ? [-6, -29, 5, -22, 88, 39, 104, 12, 16, -6] :
+    spear && stance === "attack" ? [26, 35, -18, 89, 95, 5, 73, 10, 16, 9] :
     stances[stance];
   const pip = id === "moth";
   const strike = stance === "attack";
   const braced = stance !== "hit" && stance !== "beaten";
-  if (braced && (mounts.includes("Hand.L") || mounts.includes("Forearm.L"))) held = true;
+
   const [thigh, shin] = legs[id] ?? legs.vale;
   const height = thigh + shin;
   const tilt = shift * rad * (id === "keeper" ? 0.76 : 1);
   const drop = height * (Math.cos(knees * rad) * Math.cos(tilt) - 1);
   const pose = {
+    weapon, shield, loose: +(bow && strike), thrust: +strike, block: +guard, load: +load, bind: 0,
+    draw: +(bow && load), release: bow && strike ? 1 : -1, aim: +(bow && (load || strike)),
+    reach: +(braced && !pip && id !== "keeper"),
     Hips: [0, 0, 0, drop, height * Math.sin(tilt)],
     Chest: [lean, twist, 0],
     Head: [nod, -twist * 0.63, 0],
@@ -110,6 +124,8 @@ export function combatCue(id, { beat, phase, blend, timing }) {
     return { pose, duration: duration * blend };
   }
   if (phase === "telegraph") {
+    if (target && beat.kind === "attack" && beat.outcome === "guarded")
+      return cue("guard", timing.telegraph);
     if (actor) return cue(guard ? "guard" : "threaten", timing.telegraph);
     if (target && beat.kind === "threaten")
       return cue("ready", timing.telegraph);
@@ -139,9 +155,22 @@ export function sampleJoints(cue, now) {
   const recoil = stance === "hit";
   const settle = stance === "ready";
   const accent = Math.sin(t * Math.PI) ** 2;
-  const pose = {};
+  const bow = cue.to.weapon === "bow";
+  const spear = cue.to.weapon === "spear";
+  const drive = smooth(Math.min(1, t / (attack ? .88 : 1)));
+  const pose = { weapon: cue.to.weapon, shield: cue.to.shield };
+  for (const name of channels) {
+    if (cue.to[name] === undefined) continue;
+    const from = cue.from?.[name] ?? 0;
+    const blend = name === "draw" && attack ? smooth(Math.min(1, t / .28)) :
+      name === "thrust" && settle ? smooth(Math.min(1, t / .74)) : drive;
+    pose[name] = from + (cue.to[name] - from) * blend;
+  }
+  pose.release = bow && attack ? Math.max(0, (t - .12) / .88) : -1;
+  if (bow && attack) pose.loose = smooth(Math.min(1, pose.release * 5));
+
   for (const [bone, angles] of Object.entries(cue.to)) {
-    if (target && /^(Thigh|Shin|Foot)/.test(bone)) continue;
+    if (!Array.isArray(angles) || (target && /^(Thigh|Shin|Foot)/.test(bone))) continue;
     let phase = t;
     if (bone === "Hips") phase += accent * (recoil ? -0.1 : 0.17);
     if (/^(Forearm|Hand|UpperArm)/.test(bone))
@@ -154,14 +183,19 @@ export function sampleJoints(cue, now) {
     );
   }
   if (!target) return pose;
-  if (attack) {
+  if (bow && attack) {
+    pose.Chest[1] -= 5 * accent;
+    pose.Head[0] += 2 * accent;
+  } else if (attack) {
+    pose.Chest[1] -= (spear ? 8 : 14) * accent;
     pose["Forearm.R"][0] -= 25 * accent;
     pose.Head[0] -= 9 * accent;
   } else if (settle) {
     pose["Forearm.R"][0] += 19 * accent;
     pose.Head[0] += 7 * accent;
   } else if (stance === "guard") {
-    pose.Chest[0] -= 9 * accent;
+    if (cue.impact) pose.bind = Math.sin(t * Math.PI / 2);
+    pose.Chest[0] -= (cue.impact ? 13 : 5) * accent;
   }
   return balance(pose, target);
 }

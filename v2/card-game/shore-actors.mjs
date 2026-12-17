@@ -104,7 +104,7 @@ function performanceFor(previous, actor, state, place, now, live) {
     fates,
     held,
     props: actor.props,
-    mounts: actor.props?.map(({ item }) => propMount(item).bone),
+    mounts: actor.props?.flatMap(({ item }) => [propMount(item).bone, item]),
     shade: fates?.shade,
     start: same ? previous.start : now,
   };
@@ -371,8 +371,11 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id, live = (
           start,
           duration: next.duration,
           from: sampleJoints(cue, start) ?? standing,
-          to: combatJoints(id, next.pose, current.lamp, current.mounts),
+          to: combatJoints(id, next.pose, current.lamp, current.mounts,
+            detail.beat.actorId === id ? detail.beat.weapon : undefined),
+          impact: detail.phase === "impact",
         };
+        if (cue.impact && next.pose === "guard") cue.to.bind = 1;
       } else if (detail.phase !== "telegraph") return;
     }
     refresh();

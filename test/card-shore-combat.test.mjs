@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { greekModels } from "../v2/card-game/greek-models.mjs";
+import { shoreRig } from "../v2/card-game/shore-rig.mjs";
 import { expect, it } from "vitest";
 import { BEAT_MS } from "../v2/card-game/combat-beats.mjs";
 import {
@@ -86,4 +89,34 @@ it("keeps the foot angle and the carrying arm upright through the full transitio
     expect(from.Hips[4]).toBeLessThan(0);
     expect(to.Hips[4]).toBeGreaterThan(0);
   }
+});
+
+it("draws the bow to the cheek, looses and recovers without dropping the bow arm", async () => {
+  const load = greekModels(path =>
+    new Response(readFileSync(new URL("../v2/card-game/" + path, import.meta.url))));
+  const rig = await shoreRig(new Proxy({}, { get: () => () => {} }), await load("greek-guard"), null, 1.84);
+  const sample = pose => {
+    rig.pose(0, "Ground Idle", null, 1, pose);
+    expect(rig.skin.every(Number.isFinite)).toBe(true);
+    return side => rig.bone(side).slice(12, 15);
+  };
+  const stance = (name, ...mounts) => combatJoints("greek-guard", name, false, mounts);
+  const bow = stance("threaten", "Hand.L");
+  const shot = stance("attack", "Hand.L");
+  const at = sample(bow);
+  const hand = at("Hand.R"), cheek = at("Head");
+  expect(Math.hypot(...hand.map((value, i) => value - cheek[i]))).toBeLessThan(.15);
+  expect(at("Hand.L")[2] - hand[2]).toBeGreaterThan(.48);
+  const flight = sampleJoints({ start: 0, duration: 400, from: bow, to: shot }, 200);
+  expect(flight.draw).toBe(0);
+  expect(flight.release).toBeGreaterThan(.3);
+  expect(sample(flight)("Hand.L")[2]).toBeGreaterThan(.45);
+  const spear = name => stance(name, "Hand.R", "greek-guards-spear", "Forearm.L");
+  expect(sample(spear("threaten"))("Hand.R")[2]).toBeLessThan(0);
+  expect(sample(spear("attack"))("Hand.R")[2]).toBeGreaterThan(.58);
+  const guard = spear("guard");
+  const front = sample(guard)("Hand.L")[2];
+  const absorbed = sampleJoints({ start: 0, duration: 100, from: guard, to: guard, impact: true }, 55);
+  expect(sample(absorbed)("Hand.L")[2]).toBeLessThan(front - .04);
+  rig.dispose();
 });
