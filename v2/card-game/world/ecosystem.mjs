@@ -770,6 +770,19 @@ const validDoneMap = (map, validKey) =>
         v.every((x) => typeof x === "string"),
     ));
 
+export function migrateEcosystem(s) {
+  const eco = s?.ecosystem;
+  if (!eco || typeof eco !== "object" || Array.isArray(eco)) return;
+  for (const field of ["itemDesire", "placeDesire"]) {
+    const map = eco[field];
+    if (!map || typeof map !== "object" || Array.isArray(map)) continue;
+    for (const entry of Object.values(map)) {
+      if (entry && typeof entry === "object" && entry.role === "uncrowned")
+        entry.role = "crownless";
+    }
+  }
+}
+
 export function validEcosystem(s) {
   const eco = s?.ecosystem;
   if (eco === undefined) return true;

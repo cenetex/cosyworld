@@ -173,3 +173,14 @@ export function signedEnvelopes(storage = localStorage) {
 export function forgetSigned() {
   cache = null;
 }
+
+export function clearSignedWords(storage = localStorage) {
+  cache = null;
+  try {
+    if (storage?.getItem(STORE) === null) return false;
+    storage?.removeItem(STORE);
+    return true;
+  } catch {
+    return false;
+  }
+}

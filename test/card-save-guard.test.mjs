@@ -4,6 +4,7 @@ import {
   canAdoptSave,
   loadFault,
   openSave,
+  persistSave,
   saveDiagnostic,
   sealSave,
   writeSave,
@@ -266,5 +267,99 @@ describe("each save failure has its own kind", () => {
     expect(saveDiagnostic(fault, { world }).check).toBe("actor:vale:trust");
     const crash = attemptPlay(() => world.missing.place, codec).fault;
     expect(saveDiagnostic(crash, { world }).check).toMatch(/^TypeError: /);
+  });
+});
+
+describe("persistSave recovers from storage quota errors", () => {
+  const quotaError = () => Object.assign(new Error("QuotaExceededError"), { name: "QuotaExceededError" });
+
+  it("evicts disposable cache before retrying play, and skips retry when nothing was freed", () => {
+    const world = played();
+    const text = encodeSave(world);
+    let cacheCleared = false;
+    const store = {
+      getItem: () => null,
+      removeItem: () => {},
+      setItem: () => {
+        if (!cacheCleared) throw quotaError();
+      },
+    };
+    expect(
+      persistSave(store, KEY, world, codec, undefined, "play", {
+        clearCache: () => {
+          cacheCleared = true;
+          return true;
+        },
+      }),
+    ).toBe(text);
+
+    let writes = 0;
+    const blocked = {
+      getItem: () => null,
+      removeItem: () => {},
+      setItem: () => {
+        writes++;
+        throw quotaError();
+      },
+    };
+    expect(() =>
+      persistSave(blocked, KEY, world, codec, undefined, "play", {
+        clearCache: () => false,
+      }),
+    ).toThrow(expect.objectContaining({ code: "save.storage.write" }));
+    expect(writes).toBe(1);
+  });
+
+  it("evicts cache and falls back to direct replacement on reset when two copies exceed quota", () => {
+    const original = encodeSave(createWorld({ seed: 1 }));
+    const next = createWorld({ seed: 2 });
+    const nextText = encodeSave(next);
+
+    let cacheCleared = false;
+    const withCache = new Map([[KEY, original]]);
+    const store1 = {
+      getItem: (k) => withCache.get(k) ?? null,
+      removeItem: (k) => withCache.delete(k),
+      setItem: (k, v) => {
+        if (k === `${KEY}.bak` && !cacheCleared) throw quotaError();
+        withCache.set(k, v);
+      },
+    };
+    expect(
+      persistSave(store1, KEY, next, codec, original, "reset", {
+        clearCache: () => {
+          cacheCleared = true;
+          return true;
+        },
+      }),
+    ).toBe(nextText);
+    expect(withCache.get(KEY)).toBe(nextText);
+    expect(withCache.get(`${KEY}.bak`)).toBe(original);
+
+    const tight = new Map([
+      [KEY, original],
+      [`${KEY}.bak`, "older"],
+    ]);
+    const store2 = {
+      getItem: (k) => tight.get(k) ?? null,
+      removeItem: (k) => tight.delete(k),
+      setItem: (k, v) => {
+        if (k === `${KEY}.bak`) throw quotaError();
+        tight.set(k, v);
+      },
+    };
+    expect(
+      persistSave(store2, KEY, next, codec, original, "reset", {
+        clearCache: () => false,
+      }),
+    ).toBe(nextText);
+    expect(tight.get(KEY)).toBe(nextText);
+    expect(tight.has(`${KEY}.bak`)).toBe(false);
+
+    expect(() =>
+      persistSave(store2, KEY, next, codec, "stale", "reset", {
+        clearCache: () => false,
+      }),
+    ).toThrow(expect.objectContaining({ code: "save.conflict.write" }));
   });
 });

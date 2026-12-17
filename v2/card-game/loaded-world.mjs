@@ -13,9 +13,11 @@ import { validPlaceMet } from "./world/offers.mjs";
 import { validPlaceCard } from "./quest-deck.mjs";
 import { installLife } from "./life.mjs";
 import { ELYSIUM_MODEL_IDS, elysiumTokenReturned } from "./elysium-models.mjs";
+import { migrateEcosystem } from "./world/ecosystem.mjs";
 
 export function upgradeLoaded(s, installPacks) {
   upgradeSave(s, { installPacks, laneText: laneFactText });
+  migrateEcosystem(s);
   delete s.journeyProgress;
   restoreOffstageSchedule(s);
   installConversations(s);
