@@ -111,6 +111,9 @@ try {
             line.text === reaction(kind),
         ),
       );
+      await checkFrame(kind);
+    };
+    const checkFrame = async (kind) => {
       const frame = await page.evaluate(() => {
         const stage = document.querySelector("#stage"),
           dialogue = document
@@ -193,6 +196,7 @@ try {
         1,
         "Reload keeps one opening line",
       );
+      await checkFrame("opening");
       assert.equal(opening.turn, 0);
       assert.equal(opening.actors.vale.place, "attic");
       assert.equal(opening.items.lamp.lit, true);
@@ -218,7 +222,8 @@ try {
       await clearSelection(page);
       await selectCard(page, "attic");
       await readyActionButton(page, "wait").click();
-      await finish(); // The delayed request releases the hand after scene preparation.
+      await page.locator("#reply-status[data-pending]").waitFor({ state: "attached" });
+      await page.locator('#hand[aria-busy="false"]').waitFor();
       assert(heldWait);
       assert.equal(await page.locator("#speaker").innerText(), "Vale");
       assert.equal(await page.locator("#dialogue-text").textContent(), "");
@@ -253,14 +258,14 @@ try {
         !saved.log.some((line) => line.text === reaction("wait")),
         "Stale dialogue stays out of the current turn",
       );
-      await playCards("drop", ["lamp", "attic"]);
-      await playCards("take", ["lamp"]);
+      await playCards("drop", ["lamp", "attic"], false);
+      await playCards("take", ["lamp"], false);
       if (width === 390) {
         await startNewGame(page);
         await wake(page);
         await finish();
         await quietLamp();
-        await playCards("wait", ["attic"], false);
+        await playCards("wait", ["attic"]);
       }
       if (width === 320) {
         for (
@@ -303,7 +308,7 @@ try {
       });
       assert.deepEqual(errors, []);
       console.log(
-        `Opening, quiet lamp holding, delayed Wait replacement, quest history, Put down and Take speech passed in ${type} at ${width}px.`,
+        `Opening, quiet lamp holding, delayed Wait replacement, quest history, quiet Put down and Take passed in ${type} at ${width}px.`,
       );
     } finally {
       await page.close();
