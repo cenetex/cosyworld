@@ -75,3 +75,23 @@ describe("world sound effects", () => {
     expect(made).toBeNull();
   });
 });
+
+it("sounds a star once at dusk and resolves the chord as a shade, respecting mute", () => {
+  const ctx = fakeContext(), sfx = createSfx({ makeContext: () => ctx });
+  const vale = { doom: { turn: 21 } };
+  const listen = turn => sfx.stars({ actors: { vale }, turn }, "vale");
+  expect(listen(21)).toBe(false);
+  sfx.unlock();
+  expect(listen(24)).toBe(true);
+  expect(listen(25)).toBe(false);
+  expect(ctx.oscillators).toHaveLength(2);
+  sfx.setEnabled(false);
+  expect(listen(68)).toBe(false);
+  expect(listen(72)).toBe(false);
+  sfx.setEnabled(true);
+  vale.fate = { state: "shade" };
+  expect(listen(120)).toBe(true);
+  expect(listen(121)).toBe(false);
+  expect(ctx.oscillators).toHaveLength(5);
+  expect(ctx.oscillators[4].frequency.value).toBe(2 * ctx.oscillators[0].frequency.value);
+});

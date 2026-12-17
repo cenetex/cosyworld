@@ -1,3 +1,5 @@
+import { starReading } from "./world/astrology.mjs";
+import { isNight } from "./level-tiers.mjs";
 import { wakeContext } from "./audio-wake.mjs";
 import { COMBAT_SOUNDS, shapeCombatSound } from "./combat-sfx.mjs";
 import { CHIME_FILES, shapeCardSound, shapeTurnSound, shareCardSounds } from "./card-sfx.mjs";
@@ -77,6 +79,36 @@ export function createSfx({
       failed = true;
       return false;
     }
+  }
+
+  let lastSky;
+  function stars(world, id) {
+    const actor = world.actors[id];
+    const prior = lastSky;
+    lastSky = { id, seed: world.run?.seed, turn: world.turn, shade: actor.fate?.state === "shade" };
+    if (!prior || prior.id !== id || prior.seed !== lastSky.seed || prior.turn >= world.turn ||
+        !actor.doom || actor.doom.remaining != null || !audible() || !isNight(world)) return false;
+    const final = lastSky.shade && !prior.shade;
+    if (!final && (actor.fate || isNight(prior) && prior.turn >= actor.doom.turn)) return false;
+    if (!build()) return false;
+    void wakeContext(context);
+    const { house, pace, progress } = starReading(world, id);
+    const root = [220, 261.63, 293.66, 329.63][house];
+    const intervals = final ? [1, 1.5, 2] : [1, 1.5 + pace * (1 - progress)];
+    intervals.forEach((ratio, i) => {
+      const at = context.currentTime + .23 * i;
+      const note = context.createOscillator(), gain = context.createGain();
+      note.type = "sine";
+      note.frequency.value = root * ratio;
+      gain.gain.setValueAtTime(.00001, at);
+      gain.gain.exponentialRampToValueAtTime(.095 * volume, at + .16);
+      gain.gain.exponentialRampToValueAtTime(.00001, at + 3.8);
+      note.connect(gain);
+      gain.connect(context.destination);
+      note.start(at);
+      note.stop(at + 4);
+    });
+    return true;
   }
 
   function bell(seed = 1, { near = true } = {}) {
@@ -172,6 +204,7 @@ export function createSfx({
 
   return {
     bell,
+    stars,
     prepareChimes() {
       if (voices && volume > 0 && build()) loadChimes();
     },

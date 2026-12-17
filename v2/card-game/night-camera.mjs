@@ -4,7 +4,7 @@ import { clamp } from "./math.mjs";
 import { projectFoot } from "./shore-route.mjs";
 
 const clearings = new Set([
-  "behind-station", "clearing", "hill", "willows-landing",
+  "elysium-observatory", "behind-station", "clearing", "hill", "willows-landing",
   "hoppycat-signal-jetty", "hoppycat-halfway-tea-garden",
   "solar-sun-gate", "solar-practice-court", "solar-cloud-landing", "solar-bell-court",
 ]);
