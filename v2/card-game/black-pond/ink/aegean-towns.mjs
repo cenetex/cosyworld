@@ -312,9 +312,8 @@ function camp(art, name, closed) {
 }
 
 function farmhouse(art, name, closed, vessel) {
-  const { block, tree, cypress, roll } = art;
-  tree(-1.42,.65,-6.97,1.37);
-  for (const x of [1.86,2.49]) cypress(x,.65,-5.83,3.87+roll());
+  const { block, cypress, roll } = art;
+  for (const x of [-2.59,2.59]) cypress(x,.65,-4.83,3.87+roll());
   block(0,.56,-4.64,4.64,2.72,1.94,"#efb879",lime,cedar);
   roof(art,0,3.33,-4.26,5.27,3.09,.91,clay,ochre);
   block(-.62,.65,-3.61,1.31,2.23,.18,ink);
