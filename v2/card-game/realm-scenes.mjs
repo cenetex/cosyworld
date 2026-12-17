@@ -76,7 +76,7 @@ const chamber = {
   },
 };
 const cells = new Map([...realmPlaces].map((id) => {
-  if (id === "ruby-high-courtyard") return [id, { id, region: roofView(5.86, -3.6, .105), leg: 0, u: 0 }];
+  if (id === "ruby-high-courtyard") return [id, { id, region: roofView(6.21, -3.29, .163), leg: 0, u: 0 }];
   if (id === "ruby-high-science-lab") return [id, { id, region: roofView(5.04, -1.94, .018), leg: 0, u: 0 }];
   if (id === "greek-polynices-hollow") return [id, { id, region: hollow, leg: 0, u: 0 }];
   const number = voidNumber(id);

@@ -311,8 +311,31 @@ function bank({ quad, box, grid, rock }, layer, mirrorWalk) {
   }
 }
 
+function lakeside({ box, quad, beam }, field) {
+  const wood = "#562f34", roof = "#352940", light = { color: "#ffbc6a", effect: effects.clock };
+  for (const [x, z, size] of [[3.4, -17.4, .8], [6.1, -18.9, 1.1], [9.1, -18, .87], [11.6, -20, .76]]) {
+    const y = field.surface(x, z).y;
+    const at = (u, v, w) => [x + u * size, y + v * size, z + w * size];
+    const block = (color, u, v, w, a, b, c) =>
+      box(color, at(u, v, w), [a * size, b * size, c * size]);
+    block(wood, 0, .35, 0, 2.32, 2.21, 1.62);
+    block(roof, 0, .06, 0, 2.58, .27, 1.96);
+    block(wood, .66, 2, -.3, .33, 1.4, .36);
+    block(roof, .66, 2.69, -.3, .43, .16, .46);
+    for (const d of [-1, 1]) {
+      quad(wood, [at(0, 1.44, .8), at(1.18*d, 1.44, .8), at(.04*d, 2.42, .8), at(0, 2.42, .8)]);
+      quad(roof, [at(0, 2.46, 1.1), at(1.42*d, 1.26, 1.1), at(1.42*d, 1.26, -1), at(0, 2.46, -1)]);
+      beam("#b56645", at(0, 2.46, 1.1), at(1.42*d, 1.26, 1.1), .098);
+      block(light, .62*d, .93, .825, .54, .56, .05);
+      block(wood, .62*d, .93, .865, .064, .6, .05);
+    }
+    block(light, 0, 1.76, .83, .36, .34, .06);
+  }
+}
+
 export function buildBank(kit, state) {
   const basin = pondBasin(state.seed, state.campus, state.berth);
   hills(kit, state, basin);
+  if (!state.berth) lakeside(kit, basin.field);
   bank(kit, basin.layer, state.mirrorWalk);
 }
