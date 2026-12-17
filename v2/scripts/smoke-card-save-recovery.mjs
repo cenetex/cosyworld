@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { addLog, createWorld, encodeSave } from "../card-game/world.mjs";
+import { TAP_GUARD_MS } from "../card-game/card-travel.mjs";
 import { availableCards } from "../card-game/cards.mjs";
 import {
   readyActionButton,
@@ -54,7 +55,7 @@ const faults = [
 const server = createServer();
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless: true });
+const browser = await launchCardBrowser();
 
 function fixture() {
   const world = createWorld();
@@ -180,6 +181,7 @@ async function run(width, fault) {
     }
     const button = readyActionButton(page, "wait");
     await button.waitFor();
+    await page.waitForTimeout(TAP_GUARD_MS + 16);
     assert.equal(await page.locator("#card-actions button").count(), 1);
     await page.evaluate((arm) => {
       window.__fault = arm;

@@ -209,14 +209,12 @@ fn received_gift(text: &str, own: &str) -> Option<String> {
     (named(giver).as_deref() == Some(giver)).then(|| format!("{giver} gave me {item} {when}."))
 }
 
-/// A browser fact as the speaker knows it, or `None` when the prompt says
-/// it already: where I am and who is here (`scene`), the scene list, and
-/// the want's restatements ("Wants Lamp, currently with Vale."), which the
-/// want's own first-person line and the holdings cover.
+/// The speaker's perspective on a fact. Older saves include scripted requests.
 pub(super) fn fact(text: &str, id: &str, scene: bool) -> Option<String> {
     let own = name(id);
     if text.starts_with("At the dialogue scene: ")
         || text.starts_with("Wants ")
+        || text.starts_with("I'm helping ")
         || text.starts_with("Already holds the wanted ")
         || (scene && text.starts_with("Location now: "))
     {
@@ -271,7 +269,10 @@ pub(super) fn fact(text: &str, id: &str, scene: bool) -> Option<String> {
         .replace(" You were already here when ", " I was already here when ")
         .replace(" This is the recorded answer for this play.", "");
     if let Some(open) = text.find(" (refusal: ") {
-        if let Some(close) = text[open..].find(')') {
+        if text.ends_with(". Nothing changed.") {
+            text.truncate(open);
+            text.push_str(". Nothing changed.");
+        } else if let Some(close) = text[open..].find(')') {
             text.replace_range(open..open + close + 1, "");
         }
     }
@@ -388,11 +389,11 @@ mod tests {
         let refusal = "Pip refused Vale's offer of Bell (refusal: wants-something-else). Pip wants the Lamp. Nothing changed.";
         assert_eq!(
             fact(refusal, "moth", true).as_deref(),
-            Some("I refused Vale's offer of Bell. I want the Lamp. Nothing changed.")
+            Some("I refused Vale's offer of Bell. Nothing changed.")
         );
         assert_eq!(
             fact(refusal, "vale", true).as_deref(),
-            Some("Pip refused my offer of Bell. Pip wants the Lamp. Nothing changed.")
+            Some("Pip refused my offer of Bell. Nothing changed.")
         );
     }
 }

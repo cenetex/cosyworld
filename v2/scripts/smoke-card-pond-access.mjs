@@ -1,6 +1,6 @@
 import { selectCard } from "./card-browser-helpers.mjs";
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import {
   createWorld,
@@ -37,7 +37,7 @@ const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 let browser;
 try {
-  browser = await chromium.launch({ headless: true });
+  browser = await launchCardBrowser();
   for (const width of [1440, 390]) {
     const page = await browser.newPage({
       viewport: { width, height: 900 },

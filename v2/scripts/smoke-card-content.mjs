@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import {
   clearSelection,
@@ -15,7 +15,7 @@ import {
 // The permanent level card stays in the hand, including after a Sleep.
 const server = createServer();
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
-const browser = await chromium.launch({ headless: true });
+const browser = await launchCardBrowser();
 const output = resolve(
   process.env.COSYWORLD_CONTENT_SHOTS || "output/card-content",
 );

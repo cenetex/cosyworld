@@ -23,6 +23,7 @@ import {
   playReadyAction,
   readyActionButton,
   revealOpening,
+  revealCard,
   selectCard,
   settleHand,
 } from "./card-browser-helpers.mjs";
@@ -353,26 +354,29 @@ try {
           "Folding the hand restores the original marks");
     }
   }
-  await readyActionButton(walk,"move").click();
-  await walk.locator('[data-traversing="moth"]').waitFor();
-  assert(await walk.locator("#travel-name").isVisible());
-  assert.equal(await walk.locator("[data-shore-shot]").count(), 0);
-  assert(await walk.locator(".dialogue").isHidden(), "arrival waits for the walk");
-  assert.equal(await walk.locator("body").getAttribute("data-hand-away"), "true");
-  await walk.waitForFunction(() => {
-    const stage = document.querySelector("#stage");
-    const walkers = [...stage.querySelectorAll("[data-traversing][data-shore-model]")];
-    if(walkers.length !== 2) return false;
-    const [vale,pip] = ["vale","moth"].map(id=>
-      walkers.find(el=>el.dataset.shoreModel===id).getBoundingClientRect());
-    return vale.x+vale.width/2 > pip.x+pip.width/2+35 &&
-      walkers.every(el=>{
-        const box=el.getBoundingClientRect();
-        return getComputedStyle(el).visibility==="visible" &&
-          box.left+box.width/2 > 60 && box.right-box.width/2 < innerWidth-50 &&
-          box.height>80 && box.height<190;
-      });
-  });
+  // Sample the same moving frame for both avatars and the surrounding UI.
+  const [crossing] = await Promise.all([
+    walk.waitForFunction(() => {
+      const walkers = [...document.querySelectorAll("#stage [data-traversing][data-shore-model]")];
+      if (walkers.length !== 2) return false;
+      const [vale, pip] = ["vale", "moth"].map(id =>
+        walkers.find(el => el.dataset.shoreModel === id && el.dataset.traversing === id)?.getBoundingClientRect());
+      if (!vale || !pip || vale.x + vale.width / 2 <= pip.x + pip.width / 2 + 35) return false;
+      if (!walkers.every(el => {
+        const box = el.getBoundingClientRect(), center = box.left + box.width / 2;
+        return getComputedStyle(el).visibility === "visible" && center > 60 &&
+          center < innerWidth - 50 && box.height > 80 && box.height < 190;
+      })) return false;
+      const visible = selector => {
+        const el = document.querySelector(selector), box = el.getBoundingClientRect();
+        return getComputedStyle(el).visibility === "visible" && box.width > 0 && box.height > 0;
+      };
+      return { travel: visible("#travel-name"), shots: document.querySelectorAll("[data-shore-shot]").length,
+        dialogue: visible(".dialogue"), away: document.body.dataset.handAway };
+    }),
+    readyActionButton(walk, "move").click(),
+  ]);
+  assert.deepEqual(await crossing.jsonValue(), { travel: true, shots: 0, dialogue: false, away: "true" });
   await walk.locator("#stage[data-shore-walking]").waitFor({state:"detached"});
   assert.equal(await walk.locator("[data-traversing]").count(),0);
   await walk.locator('[data-shore-model="keeper"]').waitFor();
@@ -457,7 +461,8 @@ try {
   });
   for (const id of ["greek-road-thebes","greek-courtyard","greek-road-thebes","greek-harbor"]){
     await clearSelection(coast);
-    await selectCard(coast,id);
+    const route = await revealCard(coast, id, { keepSelected: true });
+    if (await route.getAttribute("aria-pressed") !== "true") await route.press("Enter");
     await playReadyAction(coast, "move");
     await coast.locator('[data-traversing="vale"]').waitFor();
     assert(await shore.isVisible());
@@ -682,6 +687,7 @@ try {
             a.x+a.width/2 < innerWidth*.48 && b.x+b.width/2 > innerWidth*.52;
         });
       }
+      if (kind === "talk") await settleHand(gate);
       await gate.waitForSelector("[data-shore-meeting]", { state: "detached" });
     }
     await revealOpening(gate);
@@ -769,6 +775,7 @@ try {
   await battle.evaluate(() => {
     const stage = document.querySelector("#stage");
     const samples = window.standoffSamples = [];
+    let current;
     const poses = new WeakMap();
     const api = WebGL2RenderingContext.prototype;
     const draw = api.drawElements;
@@ -778,19 +785,26 @@ try {
       return draw.apply(this, args);
     };
     stage.addEventListener("standoff", ({ detail }) => {
+      current = detail;
       if (detail?.beat.kind !== "attack") return;
       const { phase, beat: { actorId, targetId } } = detail;
       const chest = (id) => {
         const canvas = stage.querySelector(`[data-shore-actor="${id}"]`);
-        const gl = canvas.getContext("webgl2");
+        const gl = canvas?.getContext("webgl2");
         const program = poses.get(gl);
+        if (!program) return null;
         const joint = id === "vale" ? 5 : 2;
         const bone = gl.getUniformLocation(program, `bones[${joint}]`);
         return Array.from(gl.getUniform(program, bone));
       };
-      queueMicrotask(() => samples.push({
-        actorId, phase, actor: chest(actorId), target: chest(targetId),
-      }));
+      // A new portrait can receive its telegraph before the first draw.
+      const sample = () => {
+        if (current !== detail) return;
+        const actor = chest(actorId), target = chest(targetId);
+        if (actor && target) samples.push({ actorId, phase, actor, target });
+        else requestAnimationFrame(sample);
+      };
+      queueMicrotask(sample);
     });
   });
   await revealOpening(battle);

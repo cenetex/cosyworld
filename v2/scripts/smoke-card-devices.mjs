@@ -3,7 +3,9 @@
 // plays a fresh world in the tab.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium, devices } from "playwright";
+import { devices } from "playwright";
+import { TAP_GUARD_MS } from "../card-game/card-travel.mjs";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { putOutOpening, revealCard, settleHand, walkToPond } from "./card-browser-helpers.mjs";
 
@@ -30,7 +32,7 @@ const profiles = {
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless: true });
+const browser = await launchCardBrowser();
 const output = new URL(
   process.env.DEVICE_SHOTS || "../../output/devices/",
   import.meta.url,
@@ -149,6 +151,7 @@ try {
     await revealCard(page, "attic");
     await page.locator("#speech-row:not([hidden])").waitFor();
     await putOutOpening(page);
+    await page.waitForTimeout(TAP_GUARD_MS + 16);
     await walkToPond(page);
     assert.deepEqual(errors, [], "page errors with storage blocked");
   } finally {

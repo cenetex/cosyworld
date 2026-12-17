@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave, legalActions, play } from "../card-game/world.mjs";
 import { availableCards } from "../card-game/cards.mjs";
@@ -63,7 +63,7 @@ await mkdir(output, { recursive: true });
 const reports = [];
 let browser;
 try {
-  browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+  browser = await launchCardBrowser();
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     const report = { width, height, browser: browser.version(), checks: [], errors: [], console: [], assetErrors: [], serviceFailures: [], screenshots: [] };
     reports.push(report);
@@ -112,6 +112,9 @@ try {
       throw new Error("Dialogue kept the hand busy");
     };
     const choose = async (which) => {
+      await page.mouse.move(2, 2);
+      await page.waitForFunction(() => !document.querySelector("#hand").getAnimations({ subtree: true })
+        .some(a => Number.isFinite(a.effect.getComputedTiming().endTime) && a.playState === "running"));
       const frame = card(which).locator("..");
       const holder = await frame.getAttribute("hidden") !== null ? await frame.getAttribute("data-holder") : null;
       const target = await revealCard(page, which);
