@@ -38,7 +38,12 @@ it("requires every distinct Major, then grants at most one copy alongside a Mino
   expect(after.actors.mara.majorCounts).toBeUndefined();
   expect(act(reload(complete), back).actors.vale.majorCounts).toEqual(after.actors.vale.majorCounts);
   expect(play(after, played, complete.revision).ok).toBe(false);
-  expect(Object.values(reload(act(after, go)).actors.vale.majorCounts).reduce((n, c) => n + c - 1, 0)).toBe(2);
+  const retraced = reload(act(after, go));
+  expect(retraced.actors.vale.minorCounts["six-of-moths"]).toBe(2);
+  expect(retraced.actors.vale.majorCounts).toEqual(after.actors.vale.majorCounts);
+  const ranked = reload(act(act(retraced, back), go));
+  expect(ranked.actors.vale.minorCounts["six-of-moths"]).toBe(4);
+  expect(Object.values(ranked.actors.vale.majorCounts).reduce((n, c) => n + c - 1, 0)).toBe(2);
 });
 
 it("keeps the carried collection separate from local progress and Vale's own level", () => {
@@ -66,15 +71,21 @@ it("preserves old card levels and spends the Minor thresholds without drawing ca
   expect(s.actors.vale.majorCounts).toEqual({ [last]: 2 });
   s = reload(act(s, back));
   expect(tarotLevels(s, "vale")[last]).toBe(1);
-  s = reload(act(s, go));
+  s = reload(act(act(act(s, go), back), go));
   expect(tarotLevels(s, "vale")[last]).toBe(2);
   expect(arcanaLevel(s, "vale")).toBe(1);
   const max = copiesForLevel(LEVEL_CAP);
   s.turn = s.revision = max;
   s.actors.vale.majorCounts[last] = max - 1;
-  s = reload(act(reload(s), back));
+  const reachRank = (state, level) => {
+    const prior = state.actors.vale.minorCounts["six-of-moths"];
+    for (let i = prior; i < copiesForLevel(level); i++)
+      state = act(state, state.actors.vale.place === "station" ? go : back);
+    return reload(state);
+  };
+  s = reachRank(reload(s), 3);
   expect(tarotLevels(s, "vale")[last]).toBe(LEVEL_CAP);
-  expect(reload(act(s, go)).actors.vale.majorCounts).toEqual({ [last]: max });
+  expect(reachRank(s, 4).actors.vale.majorCounts).toEqual({ [last]: max });
 });
 
 it("rejects unearned, over-cap and malformed copies on reload", () => {

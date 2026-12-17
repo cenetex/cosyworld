@@ -2,7 +2,7 @@ import { controlledByHuman, currentActor, humanAvatar, humanAvatarIds } from "..
 import { crossings } from "../pack-registry.mjs";
 import { crossingBetween } from "../pack-rules.mjs";
 import { places } from "./catalog.mjs";
-import { MINOR_ARCANA, minorCard } from "../minor-arcana.mjs";
+import { MINOR_ARCANA, minorCard, minorProgress } from "../minor-arcana.mjs";
 import { drawMajor } from "./arcana-record.mjs";
 import { accomplishments, playedEvent } from "./arc-memory.mjs";
 import { talkContext } from "./aftermath.mjs";
@@ -128,6 +128,16 @@ export function recordMinors(before, s, actor, action) {
       counts[key] = (counts[key] ?? 1) + 1;
     }
     if (Object.keys(chart).length) a.minorChart = chart;
-    if (earned.size && event && event.accepted !== false && !event.handover) drawMajor(before, s, id);
+    if (!earned.size || !event || event.accepted === false || event.handover) continue;
+    if (action.kind === "move" && before.actors[id].visited.includes(action.target)) {
+      const quest = a.levelQuest;
+      const completed = quest?.metRevision === s.revision || quest?.receipts?.at(-1)?.revision === s.revision;
+      const advanced = [...earned].some(key => {
+        const copies = a.minorCounts?.[key] ?? 1;
+        return minorProgress(copies).level > minorProgress(copies - 1).level;
+      });
+      if (!completed && !advanced) continue;
+    }
+    drawMajor(before, s, id);
   }
 }
