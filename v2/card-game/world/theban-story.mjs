@@ -1,11 +1,11 @@
+import sea from "../sea-story.json" with { type: "json" };
 import { humanAvatarIds, humanPresent } from "../human-cast.mjs";
 import rite from "../polynices.json" with { type: "json" };
 import { becameOf, entityActive } from "../pack-registry.mjs";
 
-const guard = "greek-guard", sister = "greek-ismene", seer = "greek-tiresias";
+const { guard, sister, seer, antigone, well, elder } = sea ?? {};
 const household = s => becameOf(s, sister);
 const buried = s => s.packs?.[rite.pack]?.flags?.[rite.buried] === true;
-const antigone = "greek-antigone", well = "greek-well", elder = "greek-elder";
 const both = s => Boolean(s.thebanWitnesses?.family && s.thebanWitnesses.watch);
 const closed = s => buried(s) && s.thebanWitnesses?.sealed === true && !both(s);
 export const thebanAllowed = (s, number) => number !== 20 || !closed(s);
@@ -31,10 +31,10 @@ export function settleThebes(before, s, traveler, fresh) {
     const talk = event.verb === "talk";
     const gift = event.verb === "give" && event.accepted && before.items[event.itemId]?.holder === traveler;
     if (!s.thebanWitnesses?.family && interaction(event, family) &&
-        (talk || (gift && event.itemId === "greek-household-token")))
+        (talk || (gift && event.itemId === sea.token)))
       (s.thebanWitnesses ??= {}).family = family;
-    if (event.locationId === "greek-gate" && interaction(event, guard) &&
-        (talk || (gift && event.itemId === "greek-creon-writ")))
+    if (event.locationId === sea.gate && interaction(event, guard) &&
+        (talk || (gift && event.itemId === sea.writ)))
       (s.thebanWitnesses ??= {}).watch = true;
   }
   if (!buried(s) || buried(before)) return;
@@ -61,7 +61,7 @@ export function thebanFocus(s, number) {
     const known = [s.thebanWitnesses?.family && family, s.thebanWitnesses?.watch && guard].filter(Boolean);
     return known.length ? known : [elder];
   }
-  if (number === 5 && buried(s)) return [s.actors[seer]?.fate || !entityActive(s, seer) ? "greek-sanctuary" : seer];
+  if (number === 5 && buried(s)) return [s.actors[seer]?.fate || !entityActive(s, seer) ? sea.sanctuary : seer];
   if (met(antigone) && (number === 5 || s.thebanWitnesses?.family || buried(s))) return [antigone];
   return [family];
 }
@@ -74,7 +74,7 @@ export function thebanStep(s, number, event) {
     if (talk && (buried(s) || event.locationId === rite.grave)) return 10;
     const rites = s.packs[rite.pack].receipts;
     return event.verb === "give" && event.accepted && event.locationId === rite.grave &&
-      ["greek-anoint-polynices", "greek-shroud-polynices", "greek-shroud-polynices-woven", rite.burialChoice]
+      [...sea.rites, rite.burialChoice]
         .some(id => rites[id] === event.turn) ? 10 : 1;
   }
   if (number === 20) {
@@ -83,5 +83,5 @@ export function thebanStep(s, number, event) {
   }
   if (!buried(s)) return 0;
   const absent = s.actors[seer]?.fate || !entityActive(s, seer);
-  return (talk && interaction(event, seer)) || (absent && wait && event.locationId === "greek-sanctuary") ? 10 : 1;
+  return (talk && interaction(event, seer)) || (absent && wait && event.locationId === sea.sanctuary) ? 10 : 1;
 }
