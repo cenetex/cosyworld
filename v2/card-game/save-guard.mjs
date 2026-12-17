@@ -99,6 +99,55 @@ export function writeSave(storage, key, world, codec, expected, mode = "play") {
   return text;
 }
 
+const isQuotaError = (error) => {
+  const cause = error instanceof SaveFault ? error.cause : error;
+  return Boolean(
+    cause &&
+      (cause.name === "QuotaExceededError" ||
+        cause.name === "NS_ERROR_DOM_QUOTA_REACHED" ||
+        cause.code === 22 ||
+        cause.code === 1014),
+  );
+};
+
+export function persistSave(
+  storage,
+  key,
+  world,
+  codec,
+  expected,
+  mode = "play",
+  { clearCache } = {},
+) {
+  try {
+    return writeSave(storage, key, world, codec, expected, mode);
+  } catch (error) {
+    if (error?.code !== "save.storage.write" || !isQuotaError(error))
+      throw error;
+    let freed = Boolean(clearCache?.());
+    if (freed) {
+      try {
+        return writeSave(storage, key, world, codec, expected, mode);
+      } catch (retryError) {
+        if (
+          retryError?.code !== "save.storage.write" ||
+          !isQuotaError(retryError)
+        )
+          throw retryError;
+      }
+    }
+    const backup = `${key}.bak`;
+    if (storage.getItem(backup) !== null) {
+      storage.removeItem?.(backup);
+      freed = true;
+    }
+    if (mode === "reset")
+      return writeSave(storage, key, world, codec, expected, "migrate");
+    if (!freed) throw error;
+    return writeSave(storage, key, world, codec, expected, mode);
+  }
+}
+
 export function openSave(text, { read, schema }) {
   let parsed;
   try {

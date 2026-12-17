@@ -101,7 +101,7 @@ import { installSharedControls } from "./shared.mjs";
 import { PLAYING_KEY } from "./avatar-world.mjs";
 import { openTableSession } from "./table-session.mjs";
 import { createNarrator, requestNarrative, silentLines, silentSpeakers } from "./narrative.mjs";
-import { signedRequest } from "./signed-words.mjs";
+import { clearSignedWords, signedRequest } from "./signed-words.mjs";
 import { rememberLocalUpgrades, wearLocalUpgrades } from "./scarves.mjs";
 import { carryUpgrades } from "./local-carry.mjs";
 import { coveredText, coveredTextReader, markWaking } from "./speech-knowledge.mjs";
@@ -115,7 +115,7 @@ import { hostedVoices } from "./hosted-voices.mjs";
 import { createLocalBackups, installBackupControls } from "./local-saves.mjs";
 import {
   attemptPlay, canAdoptSave, faultOf, loadFault, openSave,
-  saveDiagnostic, sealSave, writeSave,
+  saveDiagnostic, sealSave, persistSave,
 } from "./save-guard.mjs";
 import {
   createSpeechSounds,
@@ -551,7 +551,7 @@ function persist(next, reset = false) {
   if (storageBlocked) return reset;
   try {
     const mode = reset ? "reset" : migratingSave ? "migrate" : "play";
-    saved = writeSave(localStorage, SAVE_KEY, next, saveCodec, saved, mode);
+    saved = persistSave(localStorage, SAVE_KEY, next, saveCodec, saved, mode, { clearCache: clearSignedWords });
     migratingSave = false;
     rememberLocalUpgrades(next);
     void localBackups?.queue(saved);

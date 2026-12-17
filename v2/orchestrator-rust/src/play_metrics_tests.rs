@@ -203,6 +203,29 @@ async fn the_endpoint_refuses_bad_batches_limits_clients_and_keeps_no_identity()
         send(good.clone(), "same-origin").await,
         StatusCode::NO_CONTENT
     );
+    let post_with_origin = |site: Option<&str>, origin: &str| {
+        let mut req = Request::post("/card-game/metrics")
+            .header("content-type", "text/plain")
+            .header("host", "localhost")
+            .header("origin", origin);
+        if let Some(site) = site {
+            req = req.header("sec-fetch-site", site);
+        }
+        let mut req = req.body(good.clone()).unwrap();
+        req.extensions_mut()
+            .insert(ConnectInfo("127.0.0.1:1234".parse::<SocketAddr>().unwrap()));
+        let app = app.clone();
+        async move { app.oneshot(req).await.unwrap().status() }
+    };
+    assert_eq!(
+        post_with_origin(Some("same-origin"), "null").await,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(
+        post_with_origin(Some("cross-site"), "null").await,
+        StatusCode::FORBIDDEN
+    );
+    assert_eq!(post_with_origin(None, "null").await, StatusCode::FORBIDDEN);
     let unknown = json!({"day": today, "counters": {"nope": 1}}).to_string();
     assert_eq!(send(unknown, "same-origin").await, StatusCode::BAD_REQUEST);
     let huge = format!(

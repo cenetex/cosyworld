@@ -152,6 +152,34 @@ describe("save validation on the play path", () => {
     );
     expect(() => validateWorld(next)).not.toThrow();
   });
+  it("migrates legacy uncrowned desire roles to crownless on load and shared upgrade", () => {
+    const legacy = JSON.parse(encodeSave(played()));
+    legacy.ecosystem = {
+      itemDesire: {
+        lamp: { kind: "visit", target: "pond", role: "uncrowned", since: 0 },
+      },
+      placeDesire: {
+        attic: { kind: "item", target: "lamp", role: "uncrowned", since: 0 },
+      },
+    };
+    const decoded = decodeSave(JSON.stringify(legacy));
+    expect(decoded.ecosystem.itemDesire.lamp.role).toBe("crownless");
+    expect(decoded.ecosystem.placeDesire.attic.role).toBe("crownless");
+
+    const upgraded = dispatchShared({
+      op: "upgrade",
+      world: legacy,
+      from: "full-card-world/test",
+      seed: 17,
+    });
+    expect(upgraded.world.ecosystem.itemDesire.lamp.role).toBe("crownless");
+    expect(upgraded.world.ecosystem.placeDesire.attic.role).toBe("crownless");
+
+    legacy.ecosystem.itemDesire.lamp.role = "bogus";
+    expect(() => decodeSave(JSON.stringify(legacy))).toThrow(
+      expect.objectContaining({ check: "ecosystem" }),
+    );
+  });
 });
 
 describe("holder chains", () => {
