@@ -1,8 +1,7 @@
 import { expect, it } from "vitest";
 import { createWorld } from "../v2/card-game/world.mjs";
-import { DAYLIGHT_TURNS } from "../v2/card-game/level-tiers.mjs";
 import { nameOf } from "../v2/card-game/world/catalog.mjs";
-import { stageCount, tarotEnding, tarotInstruction, tarotStep, tarotStories } from "../v2/card-game/world/tarot-stories.mjs";
+import { stageCount, tarotInstruction, tarotStep, tarotStories } from "../v2/card-game/world/tarot-stories.mjs";
 import { act, lifeFor, reload } from "./helpers/play.mjs";
 import { greekStart } from "./helpers/open-door.mjs";
 
@@ -13,20 +12,17 @@ const wait = s => act(s, a => a.kind === "wait" && !a.sleep);
 it("keeps each holder distinct and derives live stories without authored clues or endings", () => {
   const world = createWorld({ opening: true, seed: 17 });
   expect(new Set(tarotStories.map(t => t.owner))).toHaveLength(22);
-  for (const [number, { owner, steps }] of tarotStories.entries()) {
-    expect(world.actors[owner]).toBeDefined();
-    if ([5, 8, 15, 20].includes(number)) {
-      expect(steps).toBeUndefined();
-      expect(tarotEnding(number)).toBeUndefined();
-      expect(stageCount(number)).toBe(number === 20 ? 3 : 2);
-      const names = new Set([...Object.keys(world.actors), ...Object.keys(world.items), ...Object.keys(world.locations)].map(nameOf));
-      for (const name of tarotInstruction(world, "vale", number).split(" · ")) expect(names.has(name)).toBe(true);
-      continue;
-    }
-    for (const step of steps.keys()) expect(tarotInstruction(world, "vale", number, step)).toBeTruthy();
-    expect(tarotEnding(number)).toBeTruthy();
+  const names = new Set([...Object.keys(world.actors), ...Object.keys(world.items), ...Object.keys(world.locations)].map(nameOf));
+  const stages = [1, 2, 2, 1, 2, 2, 2, 2, 2, 2, 1, 3, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2];
+  for (const [number, story] of tarotStories.entries()) {
+    expect(world.actors[story.owner]).toBeDefined();
+    expect(story.steps).toBeUndefined();
+    expect(story.ending).toBeUndefined();
+    expect(stageCount(number)).toBe(stages[number]);
+    for (let step = 0; step < stages[number]; step++)
+      for (const name of tarotInstruction(world, "vale", number, step).split(" · ")) expect(names.has(name)).toBe(true);
   }
-  expect(tarotEnding(13)).not.toMatch(/death/i);
+  expect(tarotStories[10].keepOriginalHome).toBe(true);
 });
 
 it("requires the traveler to do the work and rejects a quest drop without an item", () => {
@@ -36,24 +32,25 @@ it("requires the traveler to do the work and rejects a quest drop without an ite
   expect(progress(s, after, 3)).toBe(10);
   const hand = after.log.find(e => e.seq > s.eventSeq && e.actorId === "vale" && e.verb === "drop");
   for (const change of [{ actorId: "mara" }, { itemId: null }, { generated: true },
-    { accepted: false }, { handover: {} }, { kind: "narration" }])
+    { sleep: true }, { accepted: false }, { handover: {} }, { kind: "narration" }])
     expect(tarotStep(s, after, "vale", 3, 0, [{ ...hand, ...change }])).toBe(0);
 });
 
-it("requires Linen when available and accepts a night vigil when another person holds the shroud", () => {
+it("lets the household respond when Linen is unavailable and rejects idle waiting", () => {
   lifeFor(false);
   const s = greekStart();
   s.actors.vale.place = "greek-pherae";
   s.actors.vale.visited.push("greek-pherae");
-  s.turn = s.revision = DAYLIGHT_TURNS;
-  expect(tarotInstruction(s, "vale", 13, 0)).toContain("Linen");
+  expect(tarotInstruction(s, "vale", 13)).not.toContain(nameOf("greek-story-euripides-alcestis-second"));
   expect(progress(s, wait(s), 13)).toBe(0);
   s.items["greek-shelter-blanket"].holder = "greek-baker";
+  s.items["greek-water-jar"].holder = "vale";
   const saved = reload(s);
-  expect(tarotInstruction(saved, "vale", 13, 0)).toContain("vigil");
-  const vigil = wait(saved);
-  expect(progress(saved, vigil, 13)).toBe(1);
-  expect(progress(vigil, wait(vigil), 13, 1)).toBe(10);
+  expect(progress(saved, wait(saved), 13)).toBe(0);
+  const heard = act(saved, { kind: "give", item: "greek-water-jar", target: "greek-story-euripides-alcestis-first" });
+  expect(progress(saved, heard, 13)).toBe(1);
+  const answered = act(heard, { kind: "talk", target: "greek-story-euripides-alcestis-first" });
+  expect(progress(heard, answered, 13, 1)).toBe(10);
 });
 
 it("follows Ismene into her next form without revealing it early", () => {

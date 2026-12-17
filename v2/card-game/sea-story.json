@@ -1,0 +1,50 @@
+{
+  "pack": "greek-drama",
+  "guard": "greek-guard",
+  "gate": "greek-gate",
+  "field": "greek-battlefield",
+  "wine": "greek-wine-skin",
+  "writ": "greek-creon-writ",
+  "sister": "greek-ismene",
+  "seer": "greek-tiresias",
+  "antigone": "greek-antigone",
+  "token": "greek-household-token",
+  "well": "greek-well",
+  "elder": "greek-elder",
+  "sanctuary": "greek-sanctuary",
+  "rites": ["greek-anoint-polynices", "greek-shroud-polynices", "greek-shroud-polynices-woven"],
+  "courtyard": "greek-courtyard",
+  "baker": "greek-baker",
+  "oil": "greek-oil-flask",
+  "water": "greek-water-jar",
+  "bread": "greek-bread",
+  "grave": "greek-ajax-grave",
+  "mourner": "greek-ajax-tecmessa",
+  "shield": "greek-ajax-shield",
+  "shieldDelivered": "greek-ajax-shield-delivered",
+  "buried": "greek-ajax-buried",
+  "linen": "greek-shelter-blanket",
+  "tomb": "greek-egypt-tomb",
+  "beach": "greek-troy-beach",
+  "bough": "greek-olive-branch",
+  "provisions": "greek-provisions",
+  "spouse": "greek-menelaus-egypt",
+  "shelter": "solar-flit",
+  "response": "greek-helen-response",
+  "attendant": "greek-temple-attendant",
+  "temple": "greek-delphi",
+  "households": {
+    "13": {
+      "place": "greek-pherae",
+      "first": "greek-story-euripides-alcestis-first",
+      "second": "greek-story-euripides-alcestis-second",
+      "outcome": "greek-story-euripides-alcestis-outcome"
+    },
+    "16": {
+      "place": "greek-troy",
+      "first": "greek-story-euripides-trojan-women-first",
+      "second": "greek-story-euripides-trojan-women-second",
+      "outcome": "greek-story-euripides-trojan-women-outcome"
+    }
+  }
+}

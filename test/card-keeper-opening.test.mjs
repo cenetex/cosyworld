@@ -212,7 +212,8 @@ test("later Talk, custody changes, dawn replacement and reload cannot repay the 
   assert.equal(levelFor(s.actors.keeper.xp), 2);
   assert.equal(met(s).length, 1);
   assert.equal(tableQuest(s, "vale", "keeper"), null);
-  assert(!createQuestTable()(s, "vale", availableCards(s)).some(t => t.owner === "keeper"));
+  const offers = createQuestTable()(s, "vale", availableCards(s)).filter(t => t.owner === "keeper");
+  assert.deepEqual(offers.map(t => t.quest?.holderCard), ["arcanum-9"]);
   assert(!rememberedQuests(s, "vale").some(q => q.offer === "keeper"));
   assert.equal(wantFact(s, "keeper", nameOf, "vale"), "Vale called the ship for me.");
   s.actors.keeper.completedQuest.by = "nobody";
