@@ -516,7 +516,7 @@ export function createShoreView({
     const mark = path.mark("vale", shot.leg, shot.u);
     const idle = !walk && !state.meeting && !focus && !state.frame && !stage.hasAttribute("data-combat");
     const gaze = tilt(idle && state.night && openSky(state.id, stage.dataset.exposure), now, reduced);
-    const camera = skyCamera(viewCamera, mark, width, height, level, gaze);
+    const camera = skyCamera(viewCamera, mark, width, height, level, gaze, walk?.departure?.id ?? state.id);
     if (gaze > 0 && gaze < 1) state.movingLens = true;
     if (moving && !state.movingLens) posed = null;
     const talking = state.meeting?.kind === "talk" && state.frame?.kind === "pair";

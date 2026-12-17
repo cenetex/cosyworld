@@ -35,11 +35,15 @@ it.each([[390, 844], [1400, 900], [844, 390]])("frames the stars above the trave
     const point = region.mark("vale", leg, u, groupClose(w, h, floor));
     const day = region.camera(site, w, h, floor);
     expect(skyCamera(day, point, w, h, floor, 0)).toBe(day);
-    const camera = skyCamera(day, point, w, h, floor, 1);
+    const camera = skyCamera(day, point, w, h, floor, 1, id);
     const foot = projectFoot(point, camera, w, h, floor);
     expect(camera[1], id).toBeLessThan(day[1]);
     expect(camera[1] - point.y, id).toBeGreaterThan(.6);
-    expect(1 - foot.projection[2], id).toBeGreaterThan(.7 * floor);
+    expect(1 - foot.projection[2], id).toBeGreaterThan(.66 * floor);
+    if (id === "pond" && w > h) {
+      expect(camera[0]).toBeGreaterThan(.6);
+      expect(foot.left / w).toBeGreaterThan(.32);
+    }
     expect(foot.top / h, id).toBeLessThan(floor);
     expect(foot.top - 1.72 * foot.pixels, id).toBeGreaterThan(.06 * h);
   }
