@@ -7,6 +7,7 @@ import { newWant, setWant } from "./want.mjs";
 import { gone, usedUp, useUp, useUpForGood, bringBack } from "./item-use.mjs";
 import { applyMythicEffect } from "./pack-mythic-schema.mjs";
 import { restForGood } from "./world/for-good.mjs";
+import { bindSoul } from "./world/astrology.mjs";
 import { legacyChoiceText } from "./world/history.mjs";
 import { hasSpaceForItems } from "./world/items.mjs";
 import { isWineStock, wineProductionReady } from "./wine-production.mjs";
@@ -1207,6 +1208,7 @@ export function applyPackChoice(
       if (world.actors[e.actor].heldItem !== undefined) world.actors[e.actor].heldItem = null;
       world.actors[e.actor].fate = { turn: world.turn,
         ...world.actors[e.actor].fate, state: "grave", place: choice.at, buriedAt: world.turn };
+      bindSoul(world, e.actor);
       world.actors[e.actor].place = choice.at;
     }
     if (e.kind === "make_peace") makePeace(world, pack.id, e.factions);

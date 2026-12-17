@@ -1,4 +1,4 @@
-uniform vec4 world[44];
+uniform vec4 world[172];
 #define anchor world[34].xyz
 #define sunlight world[33].rgb
 #define paintedSky world[33].w

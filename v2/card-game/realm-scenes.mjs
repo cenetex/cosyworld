@@ -1,3 +1,4 @@
+import { shrineLights } from "./world/soul-shrine.mjs";
 import { realmPaths, realmPlaces, roomCamera, passage, joinSites } from "./realm-routes.mjs";
 import { outlook } from "./landscape/hill-towns.mjs";
 import { groupClose, projectFoot } from "./shore-route.mjs";
@@ -15,7 +16,9 @@ const rooms = {
     return roomCamera(this.mark("vale"), w, h, floor);
   },
   describe({ id, world, painting, night, lamp, oak }) {
+    const souls = shrineLights(world, id);
     return {
+      ...(souls?.length ? { souls } : {}),
       seed: world?.run?.seed ?? 143,
       id,
       painting,

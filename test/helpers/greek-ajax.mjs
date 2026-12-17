@@ -1,3 +1,4 @@
+import { bindSoul } from "../../v2/card-game/world/astrology.mjs";
 import { legalActions, play } from "../../v2/card-game/world.mjs";
 import { greekStart, playGreek as playOpenDoor } from "./open-door.mjs";
 import { greekTravelTargets } from "./greek-travel.mjs";
@@ -159,6 +160,7 @@ export function ajaxGrave(route = "public", witness = true) {
 export function ajaxDead(world) {
   const next = structuredClone(world), ajax = next.actors["greek-ajax"];
   ajax.fate = { state: "shade", place: ajax.place, turn: next.turn };
+  bindSoul(next, "greek-ajax");
   ajax.want = null;
   return next;
 }

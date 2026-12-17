@@ -1,4 +1,4 @@
-export { bearers, houseOf, starReading } from "./world/astrology.mjs";
+export { bearers, houseOf, houses, soulBearer, starReading } from "./world/astrology.mjs";
 export { spiritOfferingCount, spiritRequest } from "./world/spirit-offerings.mjs";
 export { AJAX_GRAVE, ajaxBuriedAtGrave, ajaxCrossing, ajaxOfferingReceipts, isAjaxOfferingReceipt } from "./world/ajax-grave.mjs";
 export { POLYNICES, POLYNICES_GRAVE, polynicesRitual, adoptPolynicesRitual } from "./world/polynices-ritual.mjs";

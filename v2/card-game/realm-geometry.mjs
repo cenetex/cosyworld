@@ -1,3 +1,4 @@
+import { votiveShrine } from "./votive-shrine.mjs";
 import { roomScale } from "./landscape/terraces.mjs";
 import { rainCourt } from "./landscape/rain-court.mjs";
 import { realmPaths, routeSign, worldOrigin } from "./realm-routes.mjs";
@@ -260,6 +261,7 @@ function roomMesh(build, style, side, cache) {
   return cache("room", settings, () => {
     const mesh = geometry();
     build(mesh, settings);
+    votiveShrine(mesh, settings.id, settings.souls);
     if (!settings.night && /^(greek-(?:road-|piraeus|troy|aulis|pagasae|argive-|marathon|colonus|acharnae|athens|delphi)|forest-garden|wilderness-|ruby-high-courtyard|solar-cloud-landing|hoppycat-signal-jetty)/.test(settings.id)) {
       for (const [x,y,z] of [[-4,5.21,-12],[-3.16,5.36,-12.39],[-4.61,5.15,-11.41]])
         for (const side of [-1,1])
