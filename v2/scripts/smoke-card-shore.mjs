@@ -682,13 +682,14 @@ async function meetings() {
       assert.deepEqual(await framing.marks(gate), portrait, "Idle animation holds the shot");
     }
     assert.equal(await gate.locator("[data-shore-meeting]").count(), 0);
-    if (kind === "talk") {
+    if (kind === "talk" || kind === "attack") {
       await gate.clock.pauseAt(new Date(await gate.evaluate(() => Date.now() + 1200)));
       await readyActionButton(gate, kind).press("Enter");
-      for (let i = 0; i < 48; i++) {
-        await gate.clock.fastForward(64);
-        if (await gate.evaluate(() => window.exchangeTest.walking.includes("talk") &&
-          !document.querySelector("[data-traversing]"))) break;
+      for (let i = 0; i < 80; i++) {
+        await gate.clock.fastForward(72);
+        if (await gate.evaluate(kind => kind === "attack"
+          ? window.exchangeTest.strikes.length === 4
+          : window.exchangeTest.walking.includes("talk") && !document.querySelector("[data-traversing]"), kind)) break;
       }
       await gate.clock.resume();
     } else await readyActionButton(gate, kind).click();
