@@ -262,6 +262,7 @@ export function projectFoot(point, camera, w, h, floor) {
     0.492,
     portrait,
   );
+  const skyline = frame * horizon + h * (camera[5] ?? 0);
   const yaw = camera[3];
   const dx = point.x - camera[0],
     dz = point.z - camera[2];
@@ -272,10 +273,10 @@ export function projectFoot(point, camera, w, h, floor) {
     y = (point.y - camera[1]) / divisor;
   return {
     left: w * 0.5 + focal * x,
-    top: frame * horizon - focal * y,
+    top: skyline - focal * y,
     depth,
     pixels: focal / divisor,
-    projection: [focal / w, focal / h, 1 - (frame / h) * horizon],
+    projection: [focal / w, focal / h, 1 - skyline / h],
     yaw,
     ray: [x, y, 1 / divisor],
   };

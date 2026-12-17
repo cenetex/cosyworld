@@ -12,7 +12,9 @@ import { levelOf } from "../v2/card-game/want.mjs";
 import { goalsOf } from "../v2/card-game/world/lock-goals.mjs";
 import { inspectClosedCards, isLockedBox, lockCaption } from "../v2/card-game/locked-box.mjs";
 import { buildPackGraph, LATCH_KINDS } from "../scripts/lib/level-graph.mjs";
-import { act, lifeIn } from "./helpers/play.mjs";
+import { narrativeContext } from "../v2/card-game/narrative.mjs";
+import { applyDeathCurse } from "../v2/card-game/world/prophecy.mjs";
+import { act, legal, lifeIn } from "./helpers/play.mjs";
 
 const precinct = "greek-eleusis-lower-precinct", beyond = "greek-underworld";
 const curse = "greek-doom-card", prophet = "greek-tiresias", ismene = "greek-ismene";
@@ -62,6 +64,17 @@ describe("the Underworld door opens once for the whole world", () => {
     expect(conditionMet(s, opened, null)).toBe(true);
     expect(s.actors.mara.doom).toBeUndefined();
     for (const id of ["vale", "mara"]) expect(canEnter(s, id)).toBe(true);
+  });
+
+  it("puts the speaker's star first when they talk to Tiresias in a world full of omens", () => {
+    const s = acceptAtDoor(world());
+    for (const id of ["greek-baker", "greek-creon", "greek-ajax", "greek-theban-guard", "greek-market-neighbor", "greek-elder"])
+      applyDeathCurse(s, id, prophet);
+    const talk = legal(s, { kind: "talk", target: prophet });
+    const context = narrativeContext(act(s, { key: talk.key }), talk);
+    const reading = context.entities.find((e) => e.id === prophet).facts.filter((fact) => fact.startsWith("I hear the "));
+    expect(reading[0]).toBe("I hear the Flame. I know Vale will die after 3 wants.");
+    expect(reading).toHaveLength(1);
   });
 
   it("offers the Death Curse on the Lower Precinct door even before Ismene becomes Tiresias and opens the gate for the world", () => {

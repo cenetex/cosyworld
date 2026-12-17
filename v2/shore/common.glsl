@@ -1,4 +1,4 @@
-uniform vec4 world[35];
+uniform vec4 world[44];
 #define anchor world[34].xyz
 #define sunlight world[33].rgb
 #define paintedSky world[33].w
@@ -27,6 +27,13 @@ float noise(vec2 p) {
   vec2 i=floor(p), f=fract(p);
   f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}
+vec4 houseData(int i){return world[36+i];}
+CONSTELLATIONS
+vec3 nightSky(vec3 c,vec3 rd){
+  if(night<=.37 || rd.y<=.12)return c;
+  vec2 view=vec2(atan(rd.x,-rd.z),rd.y/max(.01,length(rd.xz)));
+  return velvet(c,view,world[35],night,tm,params.x/params.y,1./(params.y*lens.y));
 }
 float smokeCurl(vec2 q,float t){
   q.y-=t*.56;

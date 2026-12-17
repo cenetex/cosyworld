@@ -50,7 +50,7 @@ vec3 skyLight(vec3 c, vec2 p, float scale, float d, float radius){
   vec3 sky=c*mix(vec3(1.),vec3(.19,.23,.42),darkness);
   sky=mix(sky,vec3(1.,.565,.29),warmth*exp(-3.*abs(p.y)));
   sky+=smoothstep(.32,.91,darkness)*stars(p,scale);
-  return sky+sun*((.49-.33*darkness)*exp(-d*9.)+1.-smoothstep(radius,radius+.002,d));
+  return nightSky(sky,p,darkness)+sun*((.49-.33*darkness)*exp(-d*9.)+1.-smoothstep(radius,radius+.002,d));
 }
 vec3 birds(vec3 c,vec2 p){
   for(int i=0;i<3;i++){

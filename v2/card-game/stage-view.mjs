@@ -1,3 +1,4 @@
+import { starField } from "./star-field.mjs";
 import { castPortraits } from "./cast-portraits.mjs";
 import coreLocations from "./assets/staging/core.json" with { type: "json" };
 import greekLocations from "./assets/staging/greek.json" with { type: "json" };
@@ -611,8 +612,9 @@ export function createStageView({
     const speaking = !resolvedBeat && !reviewing && !blind && !dreamReader && !sleepLight.hold &&
       !reducedMotion.matches && !stage.hasAttribute("data-combat") && !trailDarkness &&
       scene.activeSpeaker && !cardIsClosed(scene.activeSpeaker) ? scene.activeSpeaker : null;
+    const astro = starField(world, currentActor(world));
     shore.render({
-      id, painting, world, night, trailDarkness, traveler: currentActor(world),
+      id, painting, world, night, trailDarkness, astro, traveler: currentActor(world),
       upgrade, resident: resident && !home,
       oak: id === "forest-oak" && !cardIsCovered("oak") && view.actors.oak?.place === id,
       frame,
@@ -663,7 +665,7 @@ export function createStageView({
     showGreekCast(rite ? [] : models.filter(({ actor }) => !shore.owns(actor.id)), {
       locationId: scene.locationId, pack,
       landscape: region && !rite ? {
-        id, painting, night, trailDarkness, frame, seed: view.run?.seed ?? 143,
+        id, painting, night, trailDarkness, frame, astro, seed: view.run?.seed ?? 143,
         scenery: view.elysiumCoordinates?.[id]?.scenery,
         oak: id === "forest-oak" && !cardIsCovered("oak") && !drawnPortrait("oak") &&
           view.actors.oak?.place === id && (view.actors.oak.sleeping ? "Sleep" : "Idle"),

@@ -1,3 +1,4 @@
+import { constellations } from "../card-game/black-pond/ink/constellations.mjs";
 import { amber } from "../card-game/stage-palette.mjs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -35,7 +36,7 @@ try {
       join(src, name + (name === "terrain" ? ".vert" : ".frag")),
       "utf8",
     ).replace(/^#include "([a-z]+\.glsl)"$/gmu, (_, file) =>
-      readFileSync(join(src, file), "utf8").replace("LAMP_COLOR", amber),
+      readFileSync(join(src, file), "utf8").replace("LAMP_COLOR", amber).replace("CONSTELLATIONS", constellations),
     );
     writeFileSync(join(dir, name + ".h"), JSON.stringify(glsl));
   }

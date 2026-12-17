@@ -53,6 +53,7 @@ import { places, sanctuaries, things } from "./catalog.mjs";
 import { validFateCards, validShears } from "./fate-cards.mjs";
 import { validAcademy } from "./academy.mjs";
 import { validPolynicesRitual } from "./polynices-ritual.mjs";
+import { validSpiritOfferings } from "./spirit-offerings.mjs";
 import { validAjaxGrave } from "./ajax-grave.mjs";
 import { itemCapacity, rootHolder } from "./items.mjs";
 import { sensesFor } from "./senses.mjs";
@@ -390,7 +391,9 @@ export function validateWorld(s) {
     if (!active.has(id)) active.set(id, entityActive(s, id));
     return active.get(id);
   };
+  const offeringTurns = new Set();
   for (const [id, a] of Object.entries(s.actors)) {
+    if (!validSpiritOfferings(s, id, offeringTurns)) fail(`actor:${id}:spirit-offerings`);
     if (!validFateCards(s, id)) fail(`actor:${id}:fate-cards`);
     if (!validVisitSpeech(a, s.turn)) fail(`actor:${id}:speech`);
     if (!validTrust(s.actors, id, a.trust, actorIds.length)) fail(`actor:${id}:trust`);

@@ -1,6 +1,6 @@
 import { clamp } from "../../math.mjs";
 import { smoothStep } from "../../landscape/surfaces.mjs";
-import { dolly } from "./pond-camera.mjs";
+import { dolly, mark } from "./pond-camera.mjs";
 
 function aim(distance, yaw, lens, horizon, center = .5) {
   return [
@@ -12,6 +12,14 @@ function aim(distance, yaw, lens, horizon, center = .5) {
     horizon,
     center,
   ];
+}
+
+export function liftHorizon(base, amount, pond = false) {
+  const [x, eye, z, yaw, lens, horizon, center] = base;
+  const [px, , pz] = pond ? mark : [0, .65, 0];
+  const depth = (z - pz) * Math.cos(yaw) + (px - x) * Math.sin(yaw);
+  const rise = (.608 - horizon) * amount;
+  return [x, eye - rise * depth / lens, z, yaw, lens, horizon + rise, center];
 }
 
 export function realmFocus(base, shot, aspect, fixed = false) {

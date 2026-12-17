@@ -1275,6 +1275,7 @@ export function validWant(s, id) {
         a.level <= levelFor(most))) &&
     a.xp <= most &&
     (a.metTurn === undefined || whole(a.metTurn)) &&
+    (a.starSteps === undefined || (Number.isSafeInteger(a.starSteps) && a.starSteps >= 0)) &&
     validUnder(s, id) &&
     validClosed(s, a) &&
     (a.completedQuest === undefined || validCompletion(s, id, a.completedQuest)) &&

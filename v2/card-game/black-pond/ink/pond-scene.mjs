@@ -57,6 +57,7 @@ export function pondRoom(
     }
     const parts = [shore];
     style.scenery = Boolean(set);
+    style.astro = set?.astro;
     const next = marks.length ? JSON.stringify([marks, targetCamera, aspect]) : "";
     if (next !== floorKey) {
       floor?.dispose();

@@ -39,6 +39,7 @@ import { heldInClearingLoot } from "./gems.mjs";
 import { carried as carriedItems, hasTravelLight, heldMatch } from "./items.mjs";
 import { lampNeeded, pathIsLit } from "./trail-light.mjs";
 import { isDoomCard } from "./prophecy.mjs";
+import { spiritRequest } from "./spirit-offerings.mjs";
 import { dayOf, hear } from "./rumours.mjs";
 import { isNight } from "../level-tiers.mjs";
 import { rollDepthLoot, scatterPackLootTables } from "./loot.mjs";
@@ -897,9 +898,10 @@ function journeyPlays(s, actor, offer, towardLight) {
     if (voyage?.from === FAR_BANK && currentExpeditionLayer(s, actor)?.room === here) {
       const shade = aetherShade(s, actor);
       if (shade) {
+        const request = spiritRequest(s, shade, nameOf);
         options.push({
           ...offer("talk", actor, null, shade,
-            `${nameOf(actor)} talks with ${nameOf(shade)}.`, [shade]),
+            `${nameOf(actor)} talks with ${nameOf(shade)}.${request ? ` “${request}”` : ""}`, [shade]),
           phase: "hear-shade", label: `Talk with ${nameOf(shade)}`,
         });
       }

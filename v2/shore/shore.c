@@ -56,7 +56,7 @@ static sg_sampler brush, sunlight;
 static sg_pipeline shadow_pipeline;
 static sg_view light_map, shadow_target;
 static bool shadows_dirty;
-static float uniforms[140], eye[16];
+static float uniforms[176], eye[16];
 
 EM_JS(void, read_uniforms, (float *dst), {
   HEAPF32.set(Module["sceneData"], dst >>> 2);
@@ -212,7 +212,7 @@ static sg_shader_uniform_block world_block(void) {
   return (sg_shader_uniform_block){
       .stage = SG_SHADERSTAGE_FRAGMENT, .size = sizeof(uniforms),
       .layout = SG_UNIFORMLAYOUT_STD140,
-      .glsl_uniforms[0] = {.type = SG_UNIFORMTYPE_FLOAT4, .array_count = 35,
+      .glsl_uniforms[0] = {.type = SG_UNIFORMTYPE_FLOAT4, .array_count = 44,
                            .glsl_name = "world"}};
 }
 

@@ -1,3 +1,4 @@
+import { runHash } from "./run-hash.mjs";
 import { heldItem } from "./held-item.mjs";
 import { wildernessCrossing } from "./world/journey-rooms.mjs";
 import { DAYLIGHT_TURNS, isNight, tiers, trackLevel } from "./level-tiers.mjs";
@@ -57,7 +58,7 @@ import {
   shipAtSea,
 } from "./pack-transport.mjs";
 
-export { DAYLIGHT_TURNS };
+export { DAYLIGHT_TURNS, runHash };
 
 const fill = (template, values) =>
   template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "");
@@ -365,14 +366,6 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
     default:
       return false;
   }
-}
-// A seeded number from the run seed and a key (FNV-1a), never Math.random,
-// so the browser and the shared server roll alike and journals replay.
-export function runHash(s, key) {
-  let h = 2166136261;
-  for (const ch of `${s.run?.seed ?? 0}:${key}`)
-    h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
-  return h;
 }
 const VOYAGE_WAITS = new Set(["daylight", "clock", "weather", "ship_at"]);
 export function canGuideCrossing(s, c, traveler, guide) {
