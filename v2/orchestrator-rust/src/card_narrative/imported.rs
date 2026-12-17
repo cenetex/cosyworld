@@ -107,6 +107,7 @@ impl Vocabulary {
         for source in sources {
             let bytes = source.as_bytes();
             let ident = |b: u8| b.is_ascii_alphanumeric() || b == b'_' || b == b'$';
+            let mut delimiters = Vec::new();
             let mut i = 0;
             while i < bytes.len() {
                 let b = bytes[i];
@@ -141,13 +142,19 @@ impl Vocabulary {
                     let (before, at) = prev(bytes, i);
                     let after = next(bytes, end);
                     let member = before == Some(b'.') && (at == 0 || bytes[at - 1] != b'.');
-                    let shorthand =
-                        matches!(before, Some(b'{' | b',')) && matches!(after, Some(b',' | b'}'));
+                    let shorthand = delimiters.last() == Some(&b'{')
+                        && matches!(before, Some(b'{' | b','))
+                        && matches!(after, Some(b',' | b'}'));
                     if member || shorthand || after == Some(b':') {
                         fields.insert(source[i..end].to_string());
                     }
                     i = end;
                 } else {
+                    if b"{([".contains(&b) {
+                        delimiters.push(b);
+                    } else if b"})]".contains(&b) {
+                        delimiters.pop();
+                    }
                     i += 1;
                 }
             }
@@ -294,6 +301,20 @@ impl Vocabulary {
                 });
         let id = self.ids.contains(key) || (token(key) && Self::compound(key, &self.ids));
         id || offer || (!id_keyed(path) && key != "all" && self.fields.contains(key))
+    }
+}
+
+#[test]
+fn object_shorthand_survives_but_arguments_and_array_entries_do_not_become_fields() {
+    let vocabulary = Vocabulary::new(
+        &["function deal(a, callback, b) { take(a, command, { first, middle, last }, [a, extra, b]); }"],
+        "{}",
+    );
+    for key in ["first", "middle", "last"] {
+        assert!(vocabulary.key(key, &[]), "{key}");
+    }
+    for key in ["callback", "command", "extra"] {
+        assert!(!vocabulary.key(key, &[]), "{key}");
     }
 }
 
