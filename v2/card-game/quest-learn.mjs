@@ -1,3 +1,4 @@
+import { shieldlessGuardId } from "./guard-shields.mjs";
 import { questIdeaId } from "./quest-ideas.mjs";
 import { authoredQuestStages, KNOWLEDGE_FACT_LIMIT, learnQuest, legacyQuestFactId, questFactId } from "./knowledge.mjs";
 import { consumable } from "./pack-registry.mjs";
@@ -26,6 +27,12 @@ export function questText(s, owner, want) {
   if (said.kind === "item" && said.lit !== undefined)
     return `${who} wants ${said.lit ? "the lit " : "the dark "}${nameOf(said.target)}.`;
   return `${who} wants ${what}.`;
+}
+
+export function matchesQuestText(s, owner, want, text) {
+  const current = questText(s, owner, want);
+  return text === current || (owner === shieldlessGuardId && typeof text === "string" &&
+    text.replace(/^Shieldless Guard(?= )/u, nameOf(owner)) === current);
 }
 
 export function learnTold(s, owner, learner, want = s.actors[owner].want, event) {
@@ -59,7 +66,7 @@ function migrateStagedFacts(s) {
     const owner = source.actorId, target = id.slice(`quest:${owner}:`.length);
     if (id !== legacyQuestFactId(owner, target)) continue;
     const matches = authoredQuestStages(owner, target)
-      .filter(({ want }) => questText(s, owner, want) === fact.text);
+      .filter(({ want }) => matchesQuestText(s, owner, want, fact.text));
     if (matches.length !== 1) continue;
     const next = questFactId(owner, matches[0].want);
     if (Object.hasOwn(k.facts, next)) continue;
@@ -108,7 +115,7 @@ function restoreActiveQuestIdeas(s) {
     const oldPipLamp = owner === "moth" && want.kind === "item" &&
       want.target === "lamp" && want.lit === true && !want.step &&
       fact.text === questText(s, owner, { ...want, lit: undefined });
-    if (oldPipLamp || fact.text === questText(s, owner, want)) fact.ideaIds = [ideaId];
+    if (oldPipLamp || matchesQuestText(s, owner, want, fact.text)) fact.ideaIds = [ideaId];
   }
 }
 

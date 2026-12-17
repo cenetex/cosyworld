@@ -2,6 +2,11 @@ name: PR checks
 
 on:
   workflow_dispatch:
+    inputs:
+      dev_base:
+        description: Also run the dev checks against this base commit
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -11,6 +16,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  dev:
+    if: inputs.dev_base != ''
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/fast-check.yml
+    with:
+      base: ${{ inputs.dev_base }}
+
   guards:
     name: PR guards and lint
     runs-on: ${{ vars.FAST_CHECK_RUNNER || 'ubuntu-latest' }}
@@ -29,12 +43,12 @@ jobs:
       - run: npm ci --prefer-offline --no-audit --no-fund
       - name: Resolve base commit
         env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_BASE: ${{ inputs.dev_base || github.event.pull_request.base.sha }}
         run: |
-          if git rev-parse --verify HEAD^2 >/dev/null 2>&1; then
+          if [ -z "$PR_BASE" ] && git rev-parse --verify HEAD^2 >/dev/null 2>&1; then
             base="$(git rev-parse HEAD^1)"
           else
-            base="$PR_BASE"
+            base="${PR_BASE:-origin/main}"
           fi
           echo "BASE=$base" >> "$GITHUB_ENV"
       - name: Check change budget
@@ -82,14 +96,14 @@ jobs:
       - run: npm ci --prefer-offline --no-audit --no-fund
       - name: Run PR unit tests
         env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_BASE: ${{ inputs.dev_base || github.event.pull_request.base.sha }}
           SHARD: ${{ matrix.shard }}/4
           SHARD_NUM: ${{ matrix.shard }}
         run: |
-          if git rev-parse --verify HEAD^2 >/dev/null 2>&1; then
+          if [ -z "$PR_BASE" ] && git rev-parse --verify HEAD^2 >/dev/null 2>&1; then
             base="$(git rev-parse HEAD^1)"
           else
-            base="$PR_BASE"
+            base="${PR_BASE:-origin/main}"
           fi
           git diff --name-only "$base" HEAD > "$RUNNER_TEMP/changed.txt"
           mapfile -t files < <(node scripts/select-unit-tests.mjs "$RUNNER_TEMP/changed.txt")
@@ -110,12 +124,15 @@ jobs:
   all:
     name: PR checks
     if: ${{ !cancelled() }}
-    needs: [guards, unit]
+    needs: [guards, unit, dev]
     runs-on: ${{ vars.FAST_CHECK_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - name: Require PR guards and unit tests
         env:
           REQUIRED: ${{ needs.guards.result }} ${{ needs.unit.result }}
+          DEV_BASE: ${{ inputs.dev_base }}
+          DEV_RESULT: ${{ needs.dev.result }}
         run: |
+          if [ -n "$DEV_BASE" ]; then test "$DEV_RESULT" = success; fi
           for result in $REQUIRED; do test "$result" = success; done

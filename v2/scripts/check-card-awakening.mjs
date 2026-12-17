@@ -1,3 +1,4 @@
+import { TAP_GUARD_MS } from "../card-game/card-travel.mjs";
 import {
   clearSelection,
   putOutOpening,
@@ -81,7 +82,10 @@ try {
     await selectCard(page, id);
     if (expectedAction)
       assert.equal(await page.locator("#card-actions .card-primary").getAttribute("data-action"), expectedAction);
+    const turn = (await state()).turn;
+    await page.waitForTimeout(TAP_GUARD_MS + 16);
     await readyActionButton(page).click();
+    await page.waitForFunction(t => JSON.parse(localStorage.getItem("cosyworld.reflected-shore.v1.badger-check")).turn > t, turn);
     await ready();
   };
   const decode = () =>

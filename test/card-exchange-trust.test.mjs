@@ -9,7 +9,8 @@ import { groupBeats } from "../v2/card-game/beats.mjs";
 import { narrativeContext, ownFacts } from "../v2/card-game/narrative.mjs";
 import { isSceneText } from "../v2/card-game/scene.mjs";
 import { playedEntry, speechOccasions } from "../v2/card-game/speech-occasions.mjs";
-import { act, reload } from "./helpers/play.mjs";
+import { dispatchShared } from "../v2/card-game/shared-world.mjs";
+import { act, legal, reload } from "./helpers/play.mjs";
 
 const greek = () => createWorld({ packScopes: { "greek-drama": "full" } });
 const rumour = (subject, hops = 0) => ({ kind: "item", subject, at: "pond", holder: null, teller: hops ? "moth" : null, hops, day: 0 });
@@ -80,7 +81,7 @@ it("commits bidirectional exchanges, lanes and strict generated-only scene text"
   for (const generated of [undefined, false, 1, "true", true]) expect(isSceneText({ ...line, generated }, true, "vale")).toBe(generated === true);
 });
 
-it("relays the Ash Spear card to Creon without volunteering Vale for the request", () => {
+it.each(["Crownless Guard", "Shieldless Guard"])("relays the Ash Spear card from %s to Creon without volunteering Vale", (name) => {
   const world = createWorld({ seed: 7, packScopes: { "greek-drama": "full" } });
   const owner = "greek-shieldless-guard", target = "greek-creon";
   world.actors.vale.place = "greek-palace";
@@ -88,7 +89,22 @@ it("relays the Ash Spear card to Creon without volunteering Vale for the request
   for (const id of [target, owner]) world.packs["greek-drama"].met[id] = 0;
   learnTold(world, owner, "vale");
   const action = { kind: "talk", target };
-  const next = act(world, action);
+  const id = "quest:greek-shieldless-guard:greek-guards-spear:stage:recover";
+  const fact = world.knowledge.facts[id];
+  fact.text = `${name} wants the Ash Spear lit.`;
+  expect(act(reload(world), action).knowledge.known[target]?.[id]).toBeUndefined();
+  fact.text = `${name} wants the Ash Spear.`;
+  const next = act(reload(world), action);
+  expect(next.knowledge.known[target]?.[id]).toMatchObject({ kind: "heard", teller: "vale" });
+  expect(next.knowledge.known.vale[id]).toEqual(world.knowledge.known.vale[id]);
+  const shared = dispatchShared({
+    op: "play", trusted: true, world: structuredClone(world), actor: "vale", action: legal(world, action).key,
+    revision: world.revision, claimed: ["vale"], present: ["vale"],
+  });
+  expect(shared.ok, shared.error).toBe(true);
+  expect(shared.world.knowledge.known[target][id]).toEqual(next.knowledge.known[target][id]);
+  expect(shared.world.knowledge.facts[id].text).toBe(fact.text);
+  expect(shared.world.actors.vale.want).toBeNull();
   const context = narrativeContext(next, action);
   expect(context.cardExchange).toContainEqual({
     from: "vale", to: target, owner, kind: "want", targetKind: "item", id: "greek-guards-spear",

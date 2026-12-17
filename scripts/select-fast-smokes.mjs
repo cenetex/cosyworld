@@ -48,7 +48,14 @@ export function selectSmokes(changed, config, shardChecks = {}) {
 // Longest first, each smoke to the job with the least measured time, in as
 // few jobs as keep each lane near targetSeconds and never more than `jobs`.
 export function packSmokes(smokes, { packing }) {
-  const time = (smoke) => packing.seconds[smoke] ?? packing.defaultSeconds;
+  const sections = packing.sections ?? {};
+  smokes = smokes.flatMap(smoke => sections[smoke]
+    ? Object.keys(sections[smoke]).map(section => smoke + ":" + section)
+    : [smoke]);
+  const time = (smoke) => {
+    const [name, section] = smoke.split(":");
+    return sections[name]?.[section] ?? packing.seconds[smoke] ?? packing.defaultSeconds;
+  };
   const total = smokes.reduce((sum, smoke) => sum + time(smoke), 0);
   const count = Math.max(
     1,
@@ -74,14 +81,15 @@ export function packSmokes(smokes, { packing }) {
 }
 
 function startSmoke(smoke) {
-  const [name, widths] = smoke.split("@");
+  const [journey, section] = smoke.split(":");
+  const [name, widths] = journey.split("@");
   const env = widths
     ? { ...process.env, COSYWORLD_SMOKE_WIDTHS: widths }
     : process.env;
   return new Promise((resolve) => {
     const began = Date.now();
     let output = "";
-    const child = spawn(process.execPath, [`v2/scripts/${name}.mjs`], {
+    const child = spawn(process.execPath, [`v2/scripts/${name}.mjs`, ...(section ? [section] : [])], {
       env,
       stdio: ["ignore", "pipe", "pipe"],
     });

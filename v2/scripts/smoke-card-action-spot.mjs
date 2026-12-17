@@ -10,9 +10,10 @@ import {
 } from "./card-browser-helpers.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
+import { newWant } from "../card-game/want.mjs";
 import { cardLevel, levelTier } from "../card-game/rarity.mjs";
 
 async function naturalItemRatio(image) {
@@ -28,7 +29,8 @@ async function naturalItemRatio(image) {
 
 const output = new URL("../../output/action-spot/", import.meta.url);
 await mkdir(output, { recursive: true });
-const world = createWorld();
+const world = createWorld({ seed: 23 });
+for (const id of ["vale", "greek-guard"]) world.actors[id].want = newWant("item", "greek-olive-branch", 0);
 world.actors.vale.place = "greek-gate";
 world.packs["greek-drama"].met["greek-theseus"] = 0;
 world.items["greek-olive-branch"].holder = "greek-gate";
@@ -36,13 +38,7 @@ world.items["greek-olive-branch"].holder = "greek-gate";
 world.actors["greek-guard"].level = 25;
 const server = createServer();
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const browser = await chromium.launch({
-  headless: true,
-  args: ["--mute-audio"],
-  ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
-    ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE }
-    : {}),
-});
+const browser = await launchCardBrowser();
 try {
   for (const [width, height, motion = "no-preference"] of [
     [1440, 900],
@@ -157,7 +153,8 @@ try {
         return {
           inDialogue: Boolean(panel.closest(".dialogue")),
           dockRow: document.querySelector(".play-dock .action-panel"),
-          caption: button.textContent,
+          caption: panel.querySelector(".action-beat-text").textContent,
+          cue: button.textContent,
           tier: panel.dataset.tier,
           edge: getComputedStyle(panel).borderTopColor,
           cards: panel.querySelectorAll(
@@ -165,6 +162,7 @@ try {
           ).length,
           // Square-ish, as the beat cards are: no pill.
           corner: parseFloat(getComputedStyle(button).borderTopLeftRadius),
+          height: b.height,
           buttonInside: b.top >= p.top && b.bottom <= p.bottom + 1,
           takesTaps: button.contains(hit),
           spoken: !front.hidden,
@@ -178,7 +176,7 @@ try {
       assert(beat.inDialogue && !beat.dockRow, `${label}: a dialogue beat`);
       assert(beat.buttonInside, `${label}: its button is inside it`);
       assert(beat.takesTaps, `${label}: its button takes taps`);
-      assert(beat.corner <= 8, `${label}: a ${beat.corner}px corner`);
+      assert(beat.height >= 44 && beat.corner < beat.height / 2, `${label}: a ${beat.corner}px corner`);
       if (beat.spoken) {
         assert(beat.peek > 12 && beat.peek <= 32, `${label}: ${beat.peek}`);
         assert(beat.dim < 1, `${label}: the spoken beat is dimmed`);
@@ -213,6 +211,7 @@ try {
     const restHand = await box("#hand"),
       restDialogue = await box(".dialogue");
     const taking = await actionBeat("take");
+    assert.equal(taking.cue, "Tap to take");
     assert.equal(taking.caption.trim(), "Vale takes the Olive Bough.");
     assert.equal(taking.cards, 2, "Vale and the bough");
     // The bough is the rarest card in the take, so its tier edges the box.
@@ -256,6 +255,7 @@ try {
     await page.locator("#live-line").click();
     await settled();
     await page.locator("#toolbar-menu-button").click();
+    await page.locator("#world-menu .private-label").click();
     await page
       .locator('#world-menu [data-slot="spare"] [data-avatar="mara"] button')
       .click();

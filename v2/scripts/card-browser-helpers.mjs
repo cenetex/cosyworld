@@ -640,6 +640,7 @@ export async function settleHand(page) {
     );
     if ((await hand.getAttribute("data-cooling")) === "false") return;
     await advance.click();
+    await page.waitForTimeout(TAP_GUARD_MS + 16);
   }
   throw new Error("The hand stayed busy after twenty beats.");
 }
