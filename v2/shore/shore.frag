@@ -123,6 +123,45 @@ vec3 brushWash(vec3 c,vec3 at,float strength){
   wash+=grain*vec3(.094,.081,.068);
   return mix(c,wash,strength);
 }
+vec2 poolWeight(vec2 ray,float z,vec4 head,bool actor){
+  if(head.w<=0. || head.z<=0.)return vec2(0.);
+  vec2 axis=(head.xy-vec2(.5,lens.z))/lens.xy;
+  float metres=clamp(head.w*head.z/lens.y,.68,2.3);
+  vec3 delta=vec3(ray*z-axis*head.z,z-head.z)/metres;
+  if(actor){
+    vec3 shoulder=(delta+vec3(.035,.19,0.))*vec3(3.5,1.92,3.7);
+    return vec2(.14*exp(-dot(shoulder,shoulder)),0.);
+  }
+  vec3 floorSpot=vec3(delta.x+.18*delta.z+.08,delta.y+.91,delta.z-.04);
+  floorSpot*=vec3(1.54,4.6,1.85);
+  float floorLight=.84*exp(-dot(floorSpot,floorSpot));
+  vec2 beam=(ray-axis)*head.z/metres;
+  beam.y+=.20;
+  beam.x-=.34*beam.y;
+  float low=smoothstep(.63,.85,-delta.y);
+  beam*=vec2(mix(3.04,2.43,low),1.63);
+  float spread=mix(.49,.64,low)*exp(-dot(beam,beam));
+  float behind=smoothstep(-.12,.34,delta.z)*(1.-smoothstep(1.1,4.6,delta.z));
+  return vec2(max(floorLight,spread*behind),low);
+}
+vec3 poolLight(vec3 c,vec3 at,vec2 ray,float z,bool actor){
+  vec2 a=poolWeight(ray,z,world[172],actor);
+  vec2 b=poolWeight(ray,z,world[173],actor);
+  float gain=(a.x+b.x-a.x*b.x)*world[175].w;
+  if(gain<.001)return c;
+  float value=dot(c,vec3(.30,.58,.12));
+  vec3 hue=world[175].rgb;
+  if(actor)gain*=smoothstep(.065,.36,value);
+  else{
+    vec2 p=vec2(at.x-.31*at.y+.28*at.z,at.y+.57*at.z);
+    float stroke=noise(p*vec2(1.9,4.7));
+    float brush=noise(p*vec2(13.,1.7)+stroke*1.6);
+    float low=dot(vec2(a.x,b.x),vec2(a.y,b.y))/(a.x+b.x);
+    hue*=mix((.52+.76*c)*(.86+.28*brush),vec3(1.),low);
+    gain*=(.82+.36*stroke)*(.69+.31*smoothstep(.02,.3,value));
+  }
+  return c+gain*hue*max(vec3(0.),1.-c);
+}
 void main(){
   vec2 uv=gl_FragCoord.xy/params.xy;
   float tide=0.;
@@ -226,6 +265,10 @@ void main(){
       c=brushWash(c,camera.xyz+anchor+view*z,wash);
       blur=mix(blur,.62,wash);
     }
+  }
+  if(world[175].w>0. && mirrorDepth>=0. && z<80. && (water.w<0. || z<plane) &&
+    (sampleColor.a>.4 || abs(sampleColor.a-.25)<.009)){
+    c=poolLight(c,camera.xyz+anchor+view*z,ray,z,actor);
   }
   frag=vec4(c,params.w>1.5 && !actor ? mix(blur,1.,skyCover) : 1.);
 }

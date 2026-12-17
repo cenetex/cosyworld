@@ -1,7 +1,7 @@
 import ritual from "../polynices.json" with { type: "json" };
 import { controlledByHuman, currentActor, humanAvatar } from "../human-cast.mjs";
 
-const gifts = ["greek-water-jar", "greek-bread", "greek-figs"];
+const gifts = ritual?.spiritGifts ?? [];
 const ajax = ritual?.ajax?.actor;
 const ajaxGifts = Object.entries(ritual?.ajax?.offerings ?? {});
 const ordinary = (id) => id !== ajax && id !== ritual?.shade;

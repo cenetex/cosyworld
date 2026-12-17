@@ -56,7 +56,7 @@ static sg_sampler brush, sunlight;
 static sg_pipeline shadow_pipeline;
 static sg_view light_map, shadow_target;
 static bool shadows_dirty;
-enum { WORLD_VECTORS = 175 };
+enum { WORLD_VECTORS = 176 };
 static float uniforms[WORLD_VECTORS * 4], eye[16];
 
 EM_JS(void, read_uniforms, (float *dst), {

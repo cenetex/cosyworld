@@ -424,13 +424,17 @@ export function readyActionButton(page, kind) {
   const action = kind ? `[data-action="${kind}"]` : ".card-primary";
   return page.locator(`#card-actions ${action}:not([data-revealing="true"])`);
 }
-export async function playReadyAction(page, kind) {
+export async function finishActionCaption(page, kind) {
   const prompt = page.locator(`#card-actions [data-action="${kind}"]`);
   await prompt.evaluate((button) => {
     if (button.dataset.revealing === "true") button.click();
   });
   const action = readyActionButton(page, kind);
   await action.waitFor();
+  return action;
+}
+export async function playReadyAction(page, kind) {
+  const action = await finishActionCaption(page, kind);
   await action.click();
 }
 // The opening hand lies lowered as one closed pack: Reveal all turns it,

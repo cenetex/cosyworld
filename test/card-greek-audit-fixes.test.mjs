@@ -11,6 +11,7 @@ import {
 } from "../v2/card-game/world.mjs";
 import { visibleExits } from "../v2/card-game/world/geography.mjs";
 import { conditionMet } from "../v2/card-game/pack-rules.mjs";
+import { bindSoul } from "../v2/card-game/world/astrology.mjs";
 import { settleForms } from "../v2/card-game/world/forms.mjs";
 import {
   entityActive,
@@ -23,7 +24,9 @@ import { seaRoad, traveler } from "./helpers/open-door.mjs";
 
 const blindOedipus = (t) => {
   t.s.items["greek-household-token"].holder = "greek-colonus-keeper";
-  t.s.actors["greek-story-euripides-phoenician-women-first"].fate = { state: "shade", place: "greek-jocasta-rooms", turn: t.s.turn };
+  const shade = "greek-story-euripides-phoenician-women-first";
+  t.s.actors[shade].fate = { state: "shade", place: "greek-jocasta-rooms", turn: t.s.turn };
+  bindSoul(t.s, shade);
   Object.assign(t.s.actors["greek-colonus-keeper"], { level: 30, place: "greek-colonus", primed: { 0: 0 } });
   Object.assign(t.s.actors["greek-ismene"], { level: 30 });
   settleForms(t.s, () => {});

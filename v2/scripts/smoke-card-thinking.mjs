@@ -132,6 +132,9 @@ try {
     );
     // Talk gives the next pending request a voice after the first Wait.
     await page.keyboard.press("Escape");
+    await settleHand(page);
+    await page.waitForFunction(() => !document.querySelector("#hand").getAnimations({ subtree: true })
+      .some(a => a instanceof CSSTransition && a.playState === "running"));
     await selectCard(page, "moth");
     await Promise.all([
       page.waitForRequest("**/card-game/text"),

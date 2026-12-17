@@ -1469,7 +1469,6 @@ function performAction(action, revision) {
   }
   reveal.finish();
   speechSounds.stop();
-  cancelTravel();
   narrator.invalidate();
   exchange.cancel();
   storyStatus = "pending";
@@ -1481,6 +1480,7 @@ function performAction(action, revision) {
     place: from,
   });
   const change = changeAtTable(world, result.state);
+  cancelTravel();
   world = result.state;
   rememberWait(action, selected.join("+"));
   music.setRadio(radioAudible(world, currentActor(world)));

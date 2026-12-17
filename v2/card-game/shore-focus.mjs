@@ -47,12 +47,13 @@ function face(actor, overlay, rect) {
     depth, fy * pose.metres / depth];
 }
 
-export function writeShoreFocus(data, state, rect, combat, travel, gaze) {
+export function writeShoreFocus(data, state, rect, combat, travel, gaze, fromPool) {
   const [a, b] = subjects(state, combat);
   const active = combat || state.meeting || state.frame?.subject || state.line ||
     (state.performance?.speaker && state.performance.phase !== "idle");
   const wide = state.frame?.kind === "vista" || state.frame?.kind === "detail";
-  const strength = travel != null ? .45 - .36 * Math.sin(Math.PI * travel) ** 2
+  const away = travel == null ? 0 : Math.sin(Math.PI * travel) ** 2;
+  const strength = travel != null ? .45 - .36 * away
     : active ? 1 : wide ? .13 : .45;
   data.fill(0, 688, 696);
   let i = 688;
@@ -63,5 +64,15 @@ export function writeShoreFocus(data, state, rect, combat, travel, gaze) {
     data.set(point, i);
     i += 4;
   }
-  data[699] = i === 688 ? 0 : strength * (1 - gaze);
+  const visible = i > 688 ? 1 - gaze : 0;
+  data[699] = strength * visible;
+  if (!state.pool || !visible) {
+    data.fill(0, 700, 704);
+    return;
+  }
+  for (let k = 0; k < 3; k++) {
+    const channel = state.pool[k];
+    data[700 + k] = fromPool && travel != null ? fromPool[k] + (channel - fromPool[k]) * travel : channel;
+  }
+  data[703] = visible * (travel != null ? .16 - .13 * away : wide ? .03 : active ? 1 : .16);
 }
