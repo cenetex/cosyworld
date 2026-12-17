@@ -481,9 +481,10 @@ describe("Before the Burial", () => {
     expect(anointed.usedUp).toContain("greek-oil-flask");
     expect(anointed.items["greek-oil-flask"]).toEqual({ holder: COURTYARD, history: [] });
     expect(done(anointed, "anoint-polynices")).toBe(anointed.turn);
-    expect(anointed.log.at(-1)).toMatchObject({
+    expect(anointed.log.filter(e => e.turn === anointed.turn && e.actorId === "vale" &&
+      e.kind === "action" && e.verb === "give" && !e.generated)).toMatchObject([{
       verb: "give", itemId: "greek-oil-flask", targetId: "greek-antigone", accepted: true,
-    });
+    }]);
     expect(veiled.gone).toEqual(["cloth"]);
     expect(entityActive(buried, "greek-colonus")).toBe(true);
     expect(entityActive(buried, "greek-eleusis")).toBe(true);
