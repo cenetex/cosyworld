@@ -1,3 +1,4 @@
+import { buildTown, hasTown, workYard, dock, townSite, corinthCourt } from "./aegean-towns.mjs";
 import { isVault, vaultRoom } from "../../landscape/portals.mjs";
 import { restingPlace } from "../../rites-hollow.mjs";
 import { burialStep } from "../../rites-view.mjs";
@@ -37,7 +38,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
   const porch = /academy|court|terrace|sanctuary|altar|eleusis$|acropolis|heights/.test(name) && !grove;
   const brush = grove || (road && !walled) || grave;
   const rural = road || grove || grave || camp || cave || sea || hereafter;
-  const accent = roll() < 0.5 ? red : blue;
+  const accent = /acharnae|wine/.test(name) ? "#813456" : /athens|assembly|piraeus|festival/.test(name) ? "#20558b" : /gate|well|palace/.test(name) ? red : blue;
   const side = roll() < 0.5 ? -1 : 1;
 
   function vessel(x, y, z, s, colors = clay) {
@@ -173,7 +174,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
     stroke(curl, gold, 2.2);
   }
   const skyline = !rural || (!road && grove) || (name === "ship" && !painting.includes("at-sea"));
-  if (skyline && name !== "assembly" && name !== "argos-palace") {
+  if (skyline && !hasTown(name) && !/^(assembly|marathon|colonus|acharnae|acharnae-stall|olive-press|wine-press|attic-farm)$/.test(name)) {
     for (let i = 0; i < 64; i++) {
       const x = roll() * 27 - 13.5,
         z = -15 + roll() * 7;
@@ -261,7 +262,14 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
       );
     }
   }
+  if (hasTown(name)) {
+    buildTown(atelier(townSite(g,name), samples(seed, id)("buildings")), name, painting, vessel);
+    if (name === "corinth") corinthCourt(art);
+    if (name !== "argive-jury") return;
+  }
   if (isVault(id)) return vaultRoom(g, art, id, vessel);
+  if (/^(acharnae|acharnae-stall|wine-press|olive-press|attic-farm|colonus)$/.test(name)) workYard(art, name);
+  dock(art, name);
   if (aegeanLandmarks(art, name, painting, vessel, sail, road, night)) return;
   if (!rural || hereafter || sea) {
     for (const a of [-1, 1]) {

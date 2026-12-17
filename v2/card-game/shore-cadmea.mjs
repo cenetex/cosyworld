@@ -217,7 +217,14 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
       box(gate ? m.masonry : m.lime,[a,y+h/2-.21,z-.95],[2.91,h+.42,1.68],undefined,.94);
       box(m.marble,[a,y+.27,z-.096],[2.95,.62,.36],undefined,.83);
       if (gate) {
-        for(let j=-1;j<2;j++) box(m.masonry,[a+j*.97,y+h+.22,z-.94],[.54,.49,1.48]);
+        box(m.masonry,[a,y+h+.64,z-.94],[2.92,1.41,1.74]);
+        box(m.roof,[a,y+h+1.34,z-.94],[3.07,.16,1.89]);
+        for(let j=-1;j<2;j++) {
+          box(m.masonry,[a+j*.97,y+h+1.62,z-.94],[.54,.49,1.48]);
+          wall(iron,a+j*.78,y+h+.39,z-.04,.14,.69);
+        }
+        for(const at of [1.08,1.33]) box(m.frieze,[a,y+at,z-.01],[2.91,.11,.29]);
+        box(m.frieze,[a-s*1.31,y+1.47,z],[.22,2.96,.29]);
         box(m.banner,[a,y+2.31,z],[.78,2.8,.065]);
         box(m.roof,[a,y+1.11,z+.04],[.84,.11,.097]);
       } else {
@@ -231,6 +238,11 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     box(m.marble,[x,y+h+.15,z-.37],[9.17,.08,gate?2.41:4.01]);
     if (gate) {
       box(m.bronze,[x,y+3.36,z+.2],[3.68,.09,.08],bronzeUV);
+      for(let j=-5;j<=5;j++) {
+        const p = x+j*.29;
+        const tips = [[p-.145,y+3.11,z+.205],[p,y+3.28,z+.205],[p+.145,y+3.11,z+.205]];
+        for(let k=0;k<2;k++) beam(m.banner,tips[k],tips[k+1],.061);
+      }
       if (open && night) {
         const near = [1.85,1.23,.71], far = [.8,.8,.8];
         quad(m.paving,[[x-1.15,y+.018,z-.57],[x+1.15,y+.018,z-.57],[x+1.53,y+.018,z+1.11],[x-1.53,y+.018,z+1.11]],
@@ -363,6 +375,10 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
   const well=sites[2], p=well.x+.94, z=well.z-3.5;
   for (const [d,h,r] of [[0,.23,1.38],[.23,.81,.97],[1.04,.15,1.12]])
     cylinder(m.marble,[p,well.y+d,z],h,r,r,undefined,1,14);
+  for (const d of [.39,.76]) {
+    cylinder(m.frieze,[p,well.y+d,z],.136,1.005,1.005,undefined,1,14);
+    cylinder(m.bronze,[p,well.y+d+.128,z],.046,1.009,1.009,bronzeUV,1,14);
+  }
   cylinder("#23607a",[p,well.y+1.19,z],.01,.88,.88);
   for (const s of [-1,1]) {
     column(p+s*1.04,well.y,z,2.65);

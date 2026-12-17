@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
-import { realmSite } from "../v2/card-game/realm-scenes.mjs";
-import { joinSites } from "../v2/card-game/realm-routes.mjs";
+import { realmSite, routeSite } from "../v2/card-game/realm-scenes.mjs";
+import { joinSites, worldOrigin } from "../v2/card-game/realm-routes.mjs";
+import { countryside } from "../v2/card-game/landscape/countryside.mjs";
+import { geometry } from "../v2/card-game/black-pond/ink/pond-world.mjs";
 import { projectFoot, groupClose, shoreFloor } from "../v2/card-game/shore-route.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { frontierLayout, voidRoom } from "../v2/card-game/world/elysium-frontier.mjs";
@@ -9,6 +11,31 @@ import { realmCamera } from "../v2/card-game/black-pond/ink/realm-camera.mjs";
 import { project } from "../v2/card-game/black-pond/ink/pond-camera.mjs";
 
 const { places } = packDefinition("elysium");
+it("keeps the first island bare and whole pine settlements outside the travel corridors", () => {
+  for (const n of [1, 8, 10, 11, 12, 13, 19, 21]) {
+    const id = voidRoom(n), site = routeSite(id);
+    const cut = countryside([], worldOrigin(site), 31).clearance(site);
+    const g = geometry();
+    voidWorld(g, { id, seed: 31, painting: places[id].backdrop, scenery: 1 });
+    const { trees, vertices } = g.pack();
+    const towns = trees.filter(({ r }) => r > 2);
+    if (n === 1) {
+      expect(towns).toHaveLength(0);
+      continue;
+    }
+    const intact = towns.filter(({ x,y,z,r,h }) => !cut(x-r,x+r,y,y+h,z-r,z+r));
+    expect(intact.length, id).toBeGreaterThan(0);
+    for (const { vertex, vertexEnd } of intact) {
+      let light = 0;
+      for (let j = vertex; j < vertexEnd; j += 7) {
+        if (vertices[j + 6] === 4) light++;
+        expect(vertices[j + 2]).toBeLessThan(-6);
+      }
+      expect(light).toBeGreaterThan(0);
+    }
+  }
+});
+
 function measure(id, seed, scenery) {
   const tens = [], units = [];
   let triangles = 0, segments = 0;
