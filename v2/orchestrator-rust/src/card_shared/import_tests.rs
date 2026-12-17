@@ -413,6 +413,20 @@ fn a_key_of_rules_words_is_dropped_where_it_does_not_fit() {
 }
 
 #[test]
+fn a_resident_tarot_story_survives_import() {
+    let mut save = honest_save();
+    let record = json!({
+        "proved":[], "did":[],
+        "favors":["arcanum-1"], "invitations":["arcanum-1"],
+        "spread":[{"card":"arcanum-1","face":"up","story":1}]
+    });
+    save["actors"]["vale"]["arcana"] = record.clone();
+    let kept = trusted_save(&save.to_string(), &[]).unwrap();
+    let world = World::create(Some(&kept)).unwrap().game;
+    assert_eq!(world["actors"]["vale"]["arcana"], record);
+}
+
+#[test]
 fn only_minor_cards_keep_their_discovery_turns() {
     let mut save = honest_save();
     let chart =
