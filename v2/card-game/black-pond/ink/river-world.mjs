@@ -425,7 +425,7 @@ export function riverWorld(g, { id, seed }) {
 function riverPortico({block,quad,triangle,stroke,roll},depth,meadow) {
   const side=depth===2?-1:1;
   const x=side*(depth===3&&!meadow?1.19:2.23);
-  const z=depth===3&&!meadow?-2.94:depth===2?-.73:-1.68;
+  const z=depth===3&&!meadow?-2.94:depth===2?-2.26:-2.18;
   const stone=depth<2;
   const foot=(u,y,d)=>[x+side*u,y,z+d];
   if(stone) {
@@ -465,7 +465,7 @@ function riverPortico({block,quad,triangle,stroke,roll},depth,meadow) {
     }
   }
   for(let i=0;i<15;i++) {
-    const p=(u,v)=>[x+side*u,.654,z+.18*i+v];
+    const p=(u,v)=>[x+side*u,.6508,z+.18*i+v];
     quad(p(-.42,0),p(.42,0),p(.42,.147),p(-.42,.147),i%3?ink:basalt,6);
     quad(p(-.42,0),p(-.38,0),p(-.38,.17),p(-.42,.17),i%4?jade:mint,4);
   }

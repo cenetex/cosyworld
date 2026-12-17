@@ -109,6 +109,13 @@ function court({ block, stroke, column, frieze, quad }, night) {
   frieze(0, 4.26, -6.03, 18);
   block(0, .65, -5.91, 6.68, .63, .24, teal, gold);
   block(0, 1.29, -5.91, 6.68, .075, .28, bronze);
+  column(1.96,.65,-1.59,3.61,.23);
+  block(2.58,4.26,-2.18,1.86,.27,2.72,teal,cream);
+  for(const z of [-1.68,-3.22]) block(2.39,.65,z,.47,.4,.23,ochre);
+  block(2.39,1.05,-2.46,.62,.12,2.11,teal,cream);
+  quad([1.42,.653,-4.07],[3.27,.653,-4.07],[2.71,.653,1.34],[.59,.653,.31],shadow);
+  for(const r of [.99,1.05,1.36])
+    stroke(circle(64,a=>[.05+r*Math.sin(a),.659,-.57+r*Math.cos(a)]),teal,3.61);
   const light = night ? "#b7c4e7" : "#ffe6a9";
   const point = (x, y, r, a) => [x + r * Math.sin(a), y + r * Math.cos(a), -5.955];
   for (const r of [.29, .99, 1.09, 1.34])

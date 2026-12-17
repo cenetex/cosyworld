@@ -319,7 +319,7 @@ function farmhouse(art, name, closed, vessel) {
 const towns = {
   "argive-farm": farmhouse,
   marathon,
-  "argos-palace": argos, "argos-sanctuary": argos, "argive-jury": argos,
+  "argos-palace": argos, "argos-sanctuary": argos,
   "mycenae-palace": (art, name, closed) => mycenae(art, closed),
   eleusis: art => eleusis(art,false,false),
   "eleusis-lower-precinct": (art, name, closed) => eleusis(art,true,closed),
@@ -438,7 +438,7 @@ export function dock(art, name) {
 }
 
 const setbacks = {
-  "argos-palace": [.76,0,1.17], "argive-jury": [.64,0,1.37], "argos-sanctuary": [.69,-.52,1.07],
+  "argos-palace": [.76,0,1.17], "argos-sanctuary": [.69,-.52,1.07],
   "mycenae-palace": [.87,0,.72], trachis: [.61,0,1.48], pherae: [.68,-.24,1.46],
   athens: [.72,.22,.59], "demos-house": [.76,0,.71], thinkery: [.86,.12,.73],
   corinth: [.56,.51,12.45], tauris: [.38,3.42,1.88], troezen: [.69,0,.86],
