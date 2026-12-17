@@ -13,6 +13,7 @@ import {
   legalActions,
   play,
 } from "../v2/card-game/world.mjs";
+import { questThreshold, STARTER } from "../v2/card-game/world/arcana-record.mjs";
 import { sleepQuest } from "../v2/card-game/want.mjs";
 
 function rest(eventSeq = 1) {
@@ -140,17 +141,25 @@ it("seeds an adopted wake without replaying it, then plays its next wake", () =>
   expect(v.active).toBe(true);
   expect(shown).toHaveBeenCalledTimes(1);
 });
-it("clears an active tarot reading when the table changes worlds", () => {
+it("clears a resumed legacy tarot reading when the table changes worlds", () => {
   const { v, root } = view();
-  let world = createWorld();
-  world.actors.vale.arcana = { proved: [], did: [], questCount: 21, readings: 0, level: 1, cards: { "arcanum-0": 1 } };
-  for (const sleep of [false, true]) {
-    const wait = legalActions(world).find(a => a.kind === "wait" && Boolean(a.sleep) === sleep);
-    world = play(world, wait).state;
-  }
+  const saved = createWorld();
+  const vale = saved.actors.vale;
+  vale.sleeping = { since: saved.turn, place: vale.place, present: ["vale"] };
+  vale.arcana = {
+    proved: [],
+    did: [],
+    questCount: questThreshold(3),
+    readings: 0,
+    tierTarots: {},
+    spread: [{ card: STARTER, face: "up", choice: true, dream: true, tierLevel: 3 }],
+  };
+  const world = decodeSave(encodeSave(saved));
   v.observe(world, "vale");
-  const choice = legalActions(world).find(a => a.tarot === 0 && a.take);
-  v.observe(play(world, choice).state, "vale");
+  const choice = legalActions(world).find((a) => a.tarot === 0 && a.take);
+  const result = play(world, choice);
+  expect(result.ok).toBe(true);
+  v.observe(result.state, "vale");
   expect(v.reading).toBe(true);
   expect(root.getAttribute("data-dream-reading")).toBe("");
   v.reset(createWorld(), "vale");
