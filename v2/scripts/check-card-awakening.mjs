@@ -81,7 +81,9 @@ try {
     await selectCard(page, id);
     if (expectedAction)
       assert.equal(await page.locator("#card-actions .card-primary").getAttribute("data-action"), expectedAction);
+    const turn = (await state()).turn;
     await readyActionButton(page).click();
+    await page.waitForFunction(t => JSON.parse(localStorage.getItem("cosyworld.reflected-shore.v1.badger-check")).turn > t, turn);
     await ready();
   };
   const decode = () =>
