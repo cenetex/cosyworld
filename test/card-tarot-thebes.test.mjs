@@ -81,6 +81,16 @@ describe("the hearing for Polynices", () => {
     collect(talk(s, elder, "greek-courtyard"), 20);
   });
 
+  it("lets the watch hear the outcome at its post when the route to the well is barred", () => {
+    let s = accept(talk(reload(veiled), guard, "greek-gate"), elder, well);
+    s = talk(s, guard, "greek-gate");
+    expect(s.actors.vale.arcana.spread[0].done).toBeUndefined();
+    s = bury(at(s, grave, antigone));
+    s = talk(s, guard, "greek-courtyard");
+    expect(s.actors.vale.arcana.spread[0].done).toBeUndefined();
+    collect(talk(reload(s), guard, "greek-gate"), 20);
+  });
+
   it("rejects invented witnesses and accepts saves from before the hearing", () => {
     const old = bury(reload(veiled));
     old.thebanWitnesses = { family: guard };

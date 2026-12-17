@@ -1,7 +1,7 @@
 import roles from "../wild-story.json" with { type: "json" };
 import stories from "../tarot-stories.json" with { type: "json" };
 import { isNight } from "../level-tiers.mjs";
-import { consumable, packIdOf } from "../pack-registry.mjs";
+import { consumable, isFood, packIdOf } from "../pack-registry.mjs";
 import { carried, carriesTravelLamp, rootHolder } from "./items.mjs";
 
 const { keeper, station, pond, bell, light, oil, listener, host, guest, watcher, tree,
@@ -42,7 +42,7 @@ export function wildFocus(s, traveler, number, step) {
     case 11: return step === 2 ? [watcher, trail] : [host, guest, watcher, tree, charm];
     case 12: return [guest, pond, light, bell];
     case 18: return [pipe, map, paddle, boatman, spirit];
-    case 19: return [host, guest, cottage, ...carried(s, traveler).filter(edible)];
+    case 19: return [host, guest, cottage, ...carried(s, traveler).filter(isFood)];
     case 21: return [tree, listener, pond, grove];
     default: return [];
   }
@@ -86,14 +86,20 @@ export function wildStep(before, s, traveler, number, step, event) {
     }
     case 19: {
       const visitor = [guest, watcher].some(met) || (together && event.targetId !== host);
+      const served = isFood(event.itemId) && !event.pressured &&
+        (event.verb === "eat" || event.verb === "give" && event.accepted && event.witnesses?.includes(event.targetId)) &&
+        [host, guest, watcher].some(met);
       const supper = edible(event.itemId) && (event.verb === "drop" && held(s, event.itemId) === cottage ||
         event.verb === "eat" && (event.accepted && event.targetId || event.sharedWithIds?.length));
-      if (step && here === cottage && (supper || together && visitor)) return 10;
-      return visitor || met(host) && supper ? 1 : step;
+      if (step && (served || here === cottage && (supper || together && visitor))) return 10;
+      return visitor || met(host) && (supper || served) ? 1 : step;
     }
-    case 21:
+    case 21: {
       if (step && (met(tree) || together && here === grove && actor.trust?.[event.targetId] > 0)) return 10;
-      return met(listener) || moved && here === pond && (foreignCard(actor) || carried(before, traveler).some(foreign)) ? 1 : step;
+      const crossing = moved && (here === pond ||
+        packIdOf(here) === packIdOf(tree) && packIdOf(from) !== packIdOf(tree));
+      return met(listener) || crossing && (foreignCard(actor) || carried(before, traveler).some(foreign)) ? 1 : step;
+    }
     default: return step;
   }
 }

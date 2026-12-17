@@ -91,11 +91,15 @@ export function gainTrust(s, resident, actor) {
   a.contact = { ...a.contact, [actor]: [s.turn, a.contact?.[actor]?.[1] ?? prior] };
   a.trust[actor] = Math.min(3, prior + 1);
 }
+export function renewTrust(s, resident, other) {
+  const contact = resident?.contact?.[other];
+  if (contact) resident.contact[other] = [s.turn, contact[1]];
+}
 export function fadeTrust(s) {
   for (const a of Object.values(s.actors)) {
     if (!a.contact) continue;
     for (const [other, [turn, floor]] of Object.entries(a.contact)) {
-      if (s.actors[other]?.place === a.place) a.contact[other] = [s.turn, floor];
+      if (s.actors[other]?.place === a.place) renewTrust(s, a, other);
       else if (s.turn - turn >= TRUST_FADE_TURNS) {
         if (a.trust[other] > floor) a.trust[other] -= 1;
         if (a.trust[other] > floor) a.contact[other] = [s.turn, floor];

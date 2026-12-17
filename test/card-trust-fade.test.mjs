@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave, wantAPI } from "../v2/card-game/world.mjs";
+import { act, lifeFor } from "./helpers/play.mjs";
+import { guardAuthority, guardShields, settleGuardShields } from "../v2/card-game/guard-shields.mjs";
+import { routeBetween } from "../v2/card-game/world/routing.mjs";
+import { openGateOnTalk } from "../v2/card-game/gate-presence.mjs";
 import { newWant, settleWants } from "../v2/card-game/want.mjs";
 import { TRUST_FADE_TURNS, fadeTrust, gainTrust } from "../v2/card-game/world/company.mjs";
 
@@ -60,4 +64,44 @@ describe("trust from met wants", () => {
     fadeTrust(s);
     expect(s.actors.moth.trust.keeper).toBe(0);
   });
+});
+
+it("renews the ruler's existing trust only on a successful traveler audience", () => {
+  lifeFor(false);
+  const gate = "greek-north-gate", guard = "greek-theban-guard", road = "greek-city-road-fork";
+  let s = createWorld({ seed: 11, packScopes: { "greek-drama": "full" } });
+  for (const f of guardShields()) s.items[f.shield].holder = f.guard;
+  settleGuardShields(s);
+  s.actors[guard].place = gate;
+  s.actors.vale.place = road;
+  const ruler = guardAuthority(s, guard);
+  s.turn = s.revision = 3;
+  gainTrust(s, ruler, "vale");
+  gainTrust(s, ruler, "greek-baker");
+  s.turn = s.revision = TRUST_FADE_TURNS;
+  s.actors["greek-baker"].place = gate;
+  expect(openGateOnTalk(s, "greek-baker", guard)).toBe(true);
+  expect(s.actors[ruler].contact["greek-baker"]).toEqual([3, 0]);
+  s.actors["greek-baker"].place = "greek-courtyard";
+  const move = target => { s = act(s, { kind: "move", target }); };
+  move(gate);
+  const preview = { ...s, gateOpen: { ...s.gateOpen } };
+  expect(openGateOnTalk(preview, "vale", guard)).toBe(true);
+  routeBetween(s, gate, "greek-assembly", "vale");
+  expect(s.actors[ruler].contact.vale).toEqual([3, 0]);
+  expect(s.gateOpen?.[gate]).toBeUndefined();
+  s = act(s, { kind: "talk", target: guard });
+  expect(s.actors[ruler].contact.vale).toEqual([s.turn, 0]);
+  expect(s.actors.vale.talked).not.toContain(ruler);
+  move("greek-assembly");
+  s = decodeSave(encodeSave(s));
+  move(gate);
+  expect(s.gateOpen?.[gate]).toBeUndefined();
+  expect(s.actors[ruler].trust.vale).toBe(1);
+  s = act(s, { kind: "talk", target: guard });
+  move(road);
+  expect(s.actors.vale.place).toBe(road);
+  s.turn += TRUST_FADE_TURNS;
+  fadeTrust(s);
+  expect(s.actors[ruler].trust.vale).toBe(0);
 });

@@ -1,3 +1,5 @@
+import { humanPresent } from "./human-cast.mjs";
+import { renewTrust } from "./world/company.mjs";
 import life from "./world-life.json" with { type: "json" };
 import { packDefinitions, packPeople, entityActive } from "./pack-registry.mjs";
 import { guardAuthority, shieldlessGuardId } from "./guard-shields.mjs";
@@ -38,7 +40,7 @@ export function gateOpenBy(s, place) {
   if (!guards.length) return null;
   return openers.find((id) => trustedOpener(s, place, guards, id, allGuards)) ?? null;
 }
-export function openGateOnTalk(s, a, b) {
+export function openGateOnTalk(s, a, b, event = null) {
   const here = s.actors?.[a]?.place;
   if (!here || s.actors?.[b]?.place !== here || !gatePost(here)) return false;
   const guards = gateGuardIds();
@@ -50,7 +52,11 @@ export function openGateOnTalk(s, a, b) {
   const present = guards.filter((id) => guardAt(s, id, here));
   if (!present.length || !present.every((id) => kingTrusts(s, id, other))) return false;
   const list = s.gateOpen?.[here] ?? [];
-  if (!list.includes(other)) (s.gateOpen ??= {})[here] = [...list, other].sort();
+  if (!list.includes(other)) {
+    (s.gateOpen ??= {})[here] = [...list, other].sort();
+    if (event?.actorId === other && !event.generated && humanPresent(s, other))
+      for (const id of present) renewTrust(s, s.actors[guardAuthority(s, id)], other);
+  }
   return true;
 }
 export function settleGateOpen(s) {

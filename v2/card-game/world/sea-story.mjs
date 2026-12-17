@@ -85,6 +85,16 @@ export function seaStep(before, s, traveler, number, step, event) {
       gave(sea.mourner, sea.shield) ? 1 : step;
   }
   if (number === 10) {
+    const request = before.actors[sea.shelter]?.want;
+    if (request?.kind === "place" && request.step?.verb === "lay" &&
+        request.step.items?.length === 1 && left(request.target, request.step.items[0])) return 10;
+    if (request?.kind === "person" && request.step?.verb === "talk" && verb === "accompany" && event.accepted) {
+      const pair = [sea.shelter, request.target];
+      const destination = event.destinationId;
+      if (pair.includes(targetId) && witnessed(targetId) && before.actors[targetId].place !== destination &&
+          before.actors[pair.find(id => id !== targetId)]?.place === destination &&
+          pair.every(id => s.actors[id]?.place === destination)) return 10;
+    }
     const answer = state(s).choices[sea.response];
     if (answer === "passage" && (gave(sea.spouse, sea.provisions) || talk(sea.spouse))) return 10;
     if (answer === "shelter" && (gave(sea.shelter, sea.linen) || talk(sea.shelter))) return 10;
