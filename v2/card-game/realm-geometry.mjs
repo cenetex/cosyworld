@@ -134,7 +134,7 @@ function stationHall({ box, quad }, { offset: [x, y, z], style: { doors } }) {
   }
 }
 
-function translate(data, stride, cell) {
+function translate(data, stride, cell, hidden) {
   const { offset, side, edge } = cell;
   const scale = stride !== 9 ? roomScale(cell.site.id) : 1;
   const p = cell.preview ? null : location(cell.site);
@@ -143,8 +143,14 @@ function translate(data, stride, cell) {
   // Terrain sends quads to the Wasm indexer. Ink uses triangles, strokes and lights.
   const size = stride === 9 ? 54 : stride === 7 ? 21 : stride;
   const points = stride === 11 ? 2 : size / step;
-  let end = 0;
+  let end = 0, next = 0;
   for (let i = 0; i < data.length; i += size) {
+    const tree = hidden?.[next];
+    if (tree && i === (stride === 7 ? tree.vertex : tree.stroke)) {
+      i = (stride === 7 ? tree.vertexEnd : tree.strokeEnd) - size;
+      next++;
+      continue;
+    }
     const backdrop = stride === 9 && (data[i + 8] === effects.sky || data[i + 8] === theban.hills.effect);
     if (backdrop && cell.horizon < 0) continue;
     if (backdrop && cell.horizon && !cell.phase)
@@ -340,10 +346,13 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       const build = sceneBuilder(set.id);
       const mesh = roomMesh(build, set, cell.preview ? set.exitSide : cell.side || cell.exit, cache);
       if (set.id === "attic" && !set.portal) for (const batch of buildTerrain(atticWater, cell)) addBatch(batch, cell.phase);
+      const [a, b, c] = cell.offset, scale = roomScale(set.id);
+      const hidden = cell.mask && mesh.trees?.filter(({ x, y, z, r, h }) =>
+        cell.mask(a + (x-r)*scale, a + (x+r)*scale, b + y, b + y + h, c + (z-r)*scale, c + (z+r)*scale));
       const part = cell.partition || roomScale(set.id) !== 1 || cell.facade || cell.mask || cell.ledge || cell.plaza || cell.side || cell.preview || cell.offset !== origin ? {
         ...mesh,
-        vertices: translate(mesh.vertices.slice(), 7, cell),
-        strokes: translate(mesh.strokes.slice(), 11, cell),
+        vertices: translate(mesh.vertices.slice(), 7, cell, hidden),
+        strokes: translate(mesh.strokes.slice(), 11, cell, hidden),
         lights: translate(mesh.lights.slice(), 4, cell),
       } : mesh;
       for (let i = 0; i < part.lights.length; i += 4) lamps.push([...part.lights.subarray(i, i + 4), cell.phase]);

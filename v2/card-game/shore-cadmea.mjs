@@ -261,23 +261,26 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
         [1.34,.49+.59*Math.cos(j*.82)**2,1.19],undefined,1,j);
     }
   }
-  const stone = { ...m.crag, color: "#978b8c" };
-  grid(stone, 60, 10, (u,v) => {
-    const x = 12+22*u, z = -42+17*v;
-    const peak = (a,w,h) => h*Math.max(0,1-Math.abs(x-a)/w);
-    const ridge = Math.max(peak(16,4,5.3),peak(22,5,5.4),peak(26.6,8,7.8),peak(29,5,6.9));
-    const fold = .48*Math.cos(x*2.34+z*.27)+.24*Math.sin(x*5+z);
-    return [x, 1+(ridge+fold)*Math.sin(Math.PI*v), z];
-  });
-  grid({ ...m.meadow, color: "#697b48" }, 56, 8, (u,v) => {
-    const x = 13+20*u, z = -32+v*(roadDepth(x)+29);
-    const ridge = 1.56+.48*Math.cos(.68*x)+.24*Math.sin(1.34*x+.58*z);
-    const taper = Math.max(0, Math.min(1, (x-13)*.36, (31-x)*.4));
-    return [x, roadHeight(x)-.48+ridge*Math.sin(Math.PI*v)*taper, z];
+  const hill = (x, v) => {
+    const z = -32 + v * (roadDepth(x) + 29);
+    const roll = 1.52 + .43 * Math.cos(.64 * x - .9 * v) + .16 * Math.sin(1.34 * x + .32 * z);
+    const taper = Math.min(1, (x - 13) * .36, (33 - x) * .35);
+    return [x, roadHeight(x) - .46 + roll * Math.sin(Math.PI * v) * taper, z];
+  };
+  grid({ ...m.meadow, color: "#8196a1" }, 40, 6, (u, v) => {
+    const x = 13 + 19 * u;
+    const rise = 4.48 + 1.16 * Math.cos(x * .45) + .32 * Math.sin(x * .96 + v);
+    return [x, -.4 + rise * Math.sin(Math.PI * v) * Math.sin(Math.PI * u), -42 + 16 * v];
   }, [-2,0,-1,1]);
+  grid(m.meadow, 50, 16, (u, v) => hill(13 + 20 * u, v));
+  for (const [x, v, h] of [
+    [15.4,.48,1.6], [17.4,.44,2.3], [19.45,.49,1.56], [20.45,.41,2.12],
+    [22.15,.49,1.51], [24.6,.49,2.06], [26.8,.43,1.98],
+    [28.8,.51,1.65], [30,.42,2.2],
+  ]) cypress({ quad, cylinder }, ...hill(x, v), h);
   for (const [x,d,h] of [
-    [16,4.8,2.3], [17.8,4.2,3.7], [18.6,5.2,2.1],
-    [22.7,4.2,2.8], [25.8,4.4,3.7], [26.6,4.8,2.6], [28.4,5.1,3.3],
+    [16,4.8,2.3], [17.8,4.2,4.7], [18.6,5.2,3.2],
+    [22.7,4.2,3.96], [23.7,4.7,2.43], [25.8,4.4,4.7], [28.4,5.1,3.3],
   ]) tree(x,roadDepth(x)-d,h);
   grid({ ...m.meadow, color: "#737849" }, 12, 14, (u,v) => {
     const x = 6+8*u;

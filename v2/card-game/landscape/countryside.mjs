@@ -1,3 +1,4 @@
+import { cypress } from "./coast.mjs";
 import { isVault } from "./portals.mjs";
 import { wayside } from "./waysides.mjs";
 import { routeSite } from "../realm-scenes.mjs";
@@ -167,24 +168,6 @@ function trail(kit, road, surface, seed, grade) {
       kerb(quad, last[6], last[7], band[7], band[6], roll(i, 57), clear);
     }
     last = band;
-  }
-}
-
-function cypress({ cylinder, quad }, x, y, z, h) {
-  cylinder(bark, [x, y - 0.64, z], h * 0.35 + 0.64, 0.12, 0.076, undefined, 1, 6);
-  const crown = (k, tier) => {
-    const a = (k % 7) * Math.PI * 2 / 7 + x + 0.17 * tier;
-    const r = [0.052, 0.121, 0.088, 0.051, 0][tier] * h * (1 + 0.29 * Math.sin(a * 4 + tier));
-    const v = [0.12, 0.3, 0.57, 0.79, 1][tier];
-    const lean = h * (.07 + .04 * Math.sin(z)) * v * v;
-    const billow = r * (.33 * Math.sin(a * 3 + z) + .14 * Math.cos(a));
-    return [x + r * Math.cos(a) + lean, y + h * v + billow, z + r * Math.sin(a)];
-  };
-  for (let k = 0; k < 7; k++) for (let i = 0; i < 4; i++) {
-    const sun = 0.72 + 0.17 * Math.cos(k * 0.9 + x) + i * 0.09;
-    quad(foliage(i < 2 ? "#194543" : "#516f37"),
-      [crown(k, i), crown(k + 1, i), crown(k + 1, i + 1), crown(k, i + 1)],
-      undefined, [sun * 0.65, sun, sun * 1.21, sun]);
   }
 }
 
@@ -459,9 +442,9 @@ export function countryside(joins, origin, seed, approaches = []) {
       const { u, v, a, b, y, region } = cell;
       const d = Math.sqrt(cell.dist);
       const blend = smoothStep((d - 6.5) / 18);
-      const hill = noise(roll, a * step / 8, b * step / 8);
+      const hill = noise(roll, u / 11, v / 11);
       const grain = roll(a, b);
-      const land = Math.min(cell.limit, y + blend * (2.6 + 9 * hill * hill + 2.6 * grain)) - .42;
+      const land = Math.min(cell.limit, y + blend * (3.4 + 6.8 * hill * hill + .72 * noise(roll, u / 6, v / 6))) - .42;
       const shore = inlet(a * step, b * step);
       const shelf = mix(-1.14, .46, smoothStep((shore - .59) / .46));
       const h = mix(Math.min(land, shelf), land, smoothStep((shore - 1) / .42));
@@ -469,7 +452,7 @@ export function countryside(joins, origin, seed, approaches = []) {
       const [dark, light, far] = colors[region];
       cell.color = dark.map((n, i) =>
         mix(mix(n, light[i], hill * 0.63 + grain * 0.37), far[i], blend));
-      cell.tone = 0.72 + 0.39 * grain + 0.11 * hill;
+      cell.tone = 0.83 + 0.16 * grain + 0.11 * hill;
       if (shore < 1.18) {
         const sand = [.78, .64, .42], beach = smoothStep((1.18 - shore) / .25);
         cell.color = cell.color.map((n, i) => mix(n, sand[i], beach));
@@ -477,11 +460,20 @@ export function countryside(joins, origin, seed, approaches = []) {
         cell.wet = h < seaLevel;
         continue;
       }
+    }
+    for (const [k, cell] of fields) {
+      const { u, v, a, b, region, sand } = cell;
+      if (sand || !fields.has(k + 1) || !fields.has(k - 65536) || !fields.has(k - 65535)) continue;
+      const h = cell.point[1], d = Math.sqrt(cell.dist), grain = roll(a,b);
       kit.phase?.(cell.phase);
       if (region === "greek" && d > 4.4 && d < 15 && roll(a + 52, b) > 0.91 &&
           !reserved(u - 2, u + 2, h - 0.4, h + 7, v - 2, v + 2)) {
         cypress(kit, u, h, v, 4.1 + 2.1 * grain);
-        if (grain > 0.32) cypress(kit, u + 1.06, h - 0.19, v - 0.54, 2.8 + grain);
+        if (grain > 0.32) {
+          const east = fields.get(k + 1).point[1], north = fields.get(k - 65536).point[1];
+          const root = h + ((east - h) * 1.06 + (north - h) * .54) / step;
+          cypress(kit, u + 1.06, root, v - 0.54, 2.8 + grain);
+        }
         cell.tone *= 0.64;
       } else if (d > 9 && d < 26 && roll(a + 26, b) > 0.91 && !reserved(u - 1, u + 1, h, h + 5, v - 1, v + 1))
         grove(kit, u, h, v, region, 1.93 + 3.8 * grain, roll(b, a));
