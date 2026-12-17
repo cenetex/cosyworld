@@ -176,6 +176,9 @@ addLog(npcFixture, "Vale", "The lantern swings.", {
   kind: "dialogue",
   generated: true,
 });
+// Pip's actions follow the saved line on the next turn.
+npcFixture.turn++;
+npcFixture.revision++;
 for (const verb of ["threaten", "guard"])
   addLog(npcFixture, "World", `Pip ${verb}s.`, {
     actorId: "moth",
