@@ -89,8 +89,14 @@ vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
   vec3 at=p+anchor;
   if(mat==20) return ridge(vec2(at.x,p.y)/3.,size/3.);
   vec3 axis=abs(n);
+  float range=distance(p,camera.xyz);
+  float farSlope=smoothstep(7.,17.,range);
+  bool field=mat==21 || mat==16;
+  if(field)q=at.xz;
+  bool crag=mat==15;
+  if(crag)q=at.xy+vec2(.27,-.51)*at.z;
   float aa=clamp(size,.005,.045);
-  float detail=(1.-smoothstep(.009,.042,size))*(1.-smoothstep(7.,12.,distance(p,camera.xyz)));
+  float detail=(1.-smoothstep(.009,.042,size))*(1.-smoothstep(7.,12.,range));
   bool fine=detail>.001;
   float grit=fine?mix(.5,noise(q*63.),detail):.5;
   float weather=patina(q*2.7);
@@ -133,30 +139,19 @@ vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
     c*=mix(vec3(.702,.716,.96),vec3(1.16,1.031,.841),blade);
     c+=vec3(.194,.159,.13)*smoothstep(.608,.756,face+.18*(weather-.5));
     c=mix(c,vec3(.219,.329,.237),.69*smoothstep(.609,.716,weather));
+    vec3 ridge=dye*mix(vec3(.64,.73,.96),vec3(1.09,1.,.88),smoothstep(.27,.76,face));
+    c=mix(c,ridge,.89*farSlope);
   }else if(mat==16 || mat==21){
-    vec2 drift=vec2(at.x-.29*at.z,at.z+.29*at.x);
-    float sweep=noise(drift*vec2(.27,.57));
-    drift.y+=.518*sweep+.145*weather;
-    float field=noise(drift*vec2(.81,2.27));
-    float grit2=fine?mix(.5,noise(drift*vec2(3.2,15.)),detail):.5;
-    float tuft=fine?noise(drift*vec2(11.,42.)+.44*weather):.5;
-    float mottle=.49*sweep+.27*field+.17*grit2+.07*tuft;
-    vec3 grass=vec3(.48,.536,.292);
-    if(mat==21 && st.x<0.)grass=c;
-    float shadow=1.-smoothstep(.321,.459,mottle);
-    float sun=smoothstep(.485,.615,mottle);
-    vec3 cool=grass*vec3(.347,.63,.898)+vec3(.041,.049,.066);
-    vec3 warm=grass*vec3(1.09,1.018,.904)+vec3(.04,.016,.024);
-    grass=mix(mix(grass,cool,shadow),warm,sun);
-    float bristle=smoothstep(.583,.691,.67*grit2+.33*tuft+.21*(field-.5));
-    grass+=vec3(.162,.139,.063)*bristle*(1.-shadow)*detail;
-    grass*=.89+.218*field+detail*.17*(tuft-.5);
-    float edge=abs(st.y-.5)*2.+.48*(weather-.5)+.16*(grit2-.5);
+    float tooth=mix(.5,patina(q*12.),1.-smoothstep(13.,26.,range));
+    float mottle=patina(q*1.24);
+    vec3 grass=mix(vec3(.157,.33,.164),vec3(.833,.703,.282),mottle);
+    if(mat==21 && st.x<0.)grass=mix(grass,c*(.64+.72*mottle),.74);
+    grass*=.68+.64*tooth;
+    float edge=abs(st.y-.5)*2.+.48*(weather-.5)+.16*(tooth-.5);
     float verge=mat==21?1.:smoothstep(.47,.94,edge);
-    float pebble=smoothstep(.823,.907,grit2);
-    vec3 dirt=c*(.69+.32*weather+.22*grit2+.1*pebble);
-    c=mix(dirt,grass,verge);
-    c+=.09*pebble;
+    float pebble=smoothstep(.72,.84,tooth);
+    vec3 dirt=c*vec3(1.,.925,.756)*(.68+.34*weather+.28*tooth+.14*pebble);
+    c=mix(dirt,grass,verge)+.09*pebble;
   }else if(mat==17){
     vec2 tile=q*vec2(5.4,3.1);
     float tileLight=.73+.29*abs(sin(tile.x*3.14159))+.19*hash(floor(tile));
@@ -185,12 +180,14 @@ vec3 thebanSurface(int mat,vec3 n,vec3 dye,vec2 q,float size){
   const vec3 sun=vec3(-.513844932,.730623263,.449614316);
   float lam=sat(dot(n,sun));
   lam=mix(lam,.5*smoothstep(.12,.3,lam)+.5*smoothstep(.55,.72,lam),.55);
+  if(field)lam=.69+.24*(weather-.5);
+  if(crag)lam=mix(lam,.53+.3*(weather-.5),.9*farSlope);
   float key=.61+.55*lam;
   c*=mix(vec3(.97,.98,1.03),vec3(1.04,1.,.95),lam*(1.-night));
-  if(axis.y>.62 && (mat==9 || mat==16 || mat==21)){
+  if((axis.y>.62 && mat==9) || field){
     float canopy=patina(q*.48+vec2(tm*.009,0.));
     float mottled=smoothstep(.53,.74,canopy+.095*weather);
-    c*=mix(vec3(1.),vec3(.58,.693,.914),mottled*(mat==9?.23:1.)*(1.-night));
+    c*=mix(vec3(1.),vec3(.64,.733,.858),mottled*(mat==9?.23:1.)*(1.-night));
   }
   c*=sunlight*mix(key,.83+.28*key,night);
   return c;
