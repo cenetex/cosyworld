@@ -113,6 +113,8 @@ function trail(kit, road, surface, seed, grade) {
   const { points, start, finish } = road;
   wayside(kit, road);
   const roll = samples(seed, road.key)("stones");
+  const clearOfJunction = ([x,,z]) => Math.hypot(x-points[0][0], z-points[0][2]) > 3.3 &&
+    Math.hypot(x-points.at(-1)[0], z-points.at(-1)[2]) > 3.3;
   const greek = start === "greek" || finish === "greek";
   const stars = start === "stars" || finish === "stars";
   const gravel = road.key === "belfry/clearing" ? { effect: theban.paving.effect, color: "#77948b" } : greek ? theban.paving : stars ? "#9786bb" : theban.trail;
@@ -160,7 +162,7 @@ function trail(kit, road, surface, seed, grade) {
       const uv = tint === verge && turf ? fieldUV : tint === theban.trail ? [[0, left], [0, right], [1, right], [1, left]] : undefined;
       quad(tint, [last[k], last[k + 1], band[k + 1], band[k]], uv, light);
     }
-    if (greek && !stars && last && i >= 2 && i < points.length - 1) {
+    if (greek && !stars && last && clearOfJunction(p) && clearOfJunction(a)) {
       kerb(quad, last[3], last[2], band[2], band[3], roll(i, -57), clear);
       kerb(quad, last[6], last[7], band[7], band[6], roll(i, 57), clear);
     }
