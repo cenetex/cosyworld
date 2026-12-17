@@ -33,7 +33,7 @@ it("keeps both chimney caps and the glass gable visible on arrival at school", a
   const school = site("ruby-high-courtyard");
   const mesh = await prepareRealm(school, style(school));
   const hit = collisionProbe(mesh);
-  const points = [[-3.61, 5.82, -5.69], [-2.65, 5.54, -5.37], [3.52, 4.26, -2.49]];
+  const points = [[-.66, 6.15, -5.02], [.66, 5.85, -4.58], [3.54, 4.04, -2.8]];
   for (const [w, h] of [[390, 844], [1152, 720]]) {
     const floor = shoreFloor(h), eye = school.region.camera(school, w, h, floor);
     for (const [u, y, v] of points) {

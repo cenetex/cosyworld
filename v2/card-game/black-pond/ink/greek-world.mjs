@@ -1,4 +1,4 @@
-import { buildTown, hasTown, workYard, dock, townSite, corinthCourt } from "./aegean-towns.mjs";
+import { aegeanView, buildTown, hasTown, workYard, dock, townSite, corinthCourt } from "./aegean-towns.mjs";
 import { isVault, vaultRoom } from "../../landscape/portals.mjs";
 import { restingPlace } from "../../rites-hollow.mjs";
 import { burialStep } from "../../rites-view.mjs";
@@ -262,6 +262,7 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
       );
     }
   }
+  aegeanView(atelier(g, samples(seed, id)("relief")), name, night);
   if (hasTown(name)) {
     buildTown(atelier(townSite(g,name), samples(seed, id)("buildings")), name, painting, vessel);
     if (name === "corinth") corinthCourt(art);

@@ -20,48 +20,183 @@ function roundEnd({ triangle, stroke }, x, y, z, r) {
   stroke(rim, teal, 4);
 }
 
-export function courtyardWings(a) {
-  const { block, quad, pin, stroke } = a;
-  const slate = "#322532", shadow = "#191527";
-  quad([-9.36, 3.86, -4.97], [-1.23, 3.86, -4.97], [-1.23, 4.53, -6.63], [-9.36, 4.53, -6.63], slate);
-  block(-5.29, 3.78, -4.95, 8.16, .12, .15, ruby, cream, ink);
-  block(5.12, 5.34, -6.22, 8.06, .16, .85, ruby, cream, ink);
+const brick = "#a94337", fired = "#d16240", basalt = "#352335", slate = "#243345", gold = "#e7a449";
+const run = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+
+export function brickPier({ block, panel }, x, z, base, width, height, depth) {
+  const front = z + depth / 2;
+  block(x, base, z, width, height, depth, brick, basalt, "#733137");
+  for (let i = 0; i < Math.floor(height / .19); i++) {
+    const w = Math.min(.4, width * (i % 2 ? .48 : .32));
+    const u = x + (i % 3 ? -1 : 1) * (width / 2 - w / 2);
+    panel(u, base + .19 * i, front + .009, w, .163, i % 4 ? fired : "#813335");
+  }
+  block(x, base, z, width + .09, .19, depth + .085, basalt, gold);
+  block(x, base + height - .23, z, width + .075, .092, depth + .078, gold, cream, brick);
+  block(x, base + height - .136, z, width + .21, .148, depth + .21, basalt, slate, ink);
+}
+
+function chimney(a) {
+  const { block, dial, frame, panel, quad } = a;
+  brickPier(a, 0, -5.55, .65, 2.37, 3.94, 1.92);
+  block(0, .65, -5.49, 2.82, .54, 2.05, basalt, cream);
+  block(0, 1.19, -5.49, 2.9, .11, 2.17, gold, cream);
+  panel(0, 1.32, -4.56, 1.28, 2.84, "#762938");
+  frame(0, 1.31, -4.54, 1.32, 2.87, "#cb653f", .09);
+  for (let i = -2; i <= 2; i++)
+    block(i * .20, 1.43, -4.5, .091, 1.14 - .13 * Math.abs(i), .14, basalt, gold);
+  dial(0, 3.38, -4.46, .52);
   for (const d of sides) {
-    const x = 8.29 * d, h = d < 0 ? 3.76 : 5.42;
-    block(x, .65, -5.32, 1.77, h - .65, 2.43, "#ac4d3a", cream, "#853344");
-    block(x, h, -5.32, 2.01, .17, 2.56, cream, ruby, ink);
-    block(x, .65, -5.32, 1.93, .34, 2.5, teal, cream, ink);
-    for (const y of d < 0 ? [1.21] : [1.21, 3.38]) {
-      a.panel(x, y, -4.09, 1.26, 1.42, a.night ? "#fed27e" : "#6bacc1", 6);
-      a.frame(x, y, -4.04, 1.26, 1.42, cream);
-      block(x, y, -3.97, .06, 1.45, .05, teal);
-      block(x, y + .84, -3.97, 1.32, .07, .05, teal);
+    brickPier(a, d * 1.04, -4.53, .65, .44, 3.68, .55);
+    block(d * 1.04, .65, -4.47, .62, .55, .63, basalt, gold);
+  }
+  for (const [y, w, h, k] of [[4.34, 2.74, .16, ink], [4.5, 2.95, .11, fired], [4.61, 3.32, .16, slate]])
+    block(0, y, -5.34, w, h, w * .84, k, basalt, ink);
+  for (const d of sides) {
+    const x = .66 * d, z = -5.37 + .22 * d, top = 5.94 - .15 * d;
+    block(x, 4.77, z, .8, top - 4.77, .87, "#442438", ink, ink);
+    for (let i = 0; i < 5; i++)
+      panel(x - .28, 4.8 + .18 * i, z + .441, i % 2 ? .2 : .14, .16, "#78373c");
+    block(x, top - .13, z, .89, .12, .97, "#632c37", fired, ink);
+    block(x, top, z, 1.07, .115, 1.12, ink, basalt);
+    for (let j = 0; j < 2; j++) {
+      const plume = run(12, t => [
+        x + j * .15 + 1.3 * t * t + .16 * Math.sin(t * 9 + d + j * .52),
+        top + .115 + t * (1.64 - .29 * j), z - t * .47,
+      ]);
+      const rim = plume.map(([u, y, v], i) => [u + .024 + .075 * Math.sin(i * Math.PI / 12), y, v]);
+      for (let i = 1; i < plume.length; i++)
+        quad(plume[i - 1], rim[i - 1], rim[i], plume[i], j ? "#b7bec3" : "#e4d7cc", 13);
     }
   }
-  block(-3.13, 4.04, -5.95, 1.65, .61, 1.04, slate, ink, shadow);
-  block(-3.13, 4.56, -5.95, 1.81, .13, 1.2, shadow, slate);
-  block(-3.13, 4.69, -5.95, 2.14, .12, 1.48, slate, ink, shadow);
+}
+
+export function courtyardWings(a, glazing, arch) {
+  const { block, quad, pin, stroke, light, night, badge, frame, panel } = a;
+  mainStreet(a);
+  chimney(a);
   for (const d of sides) {
-    const x = -3.13 + d * .48, z = -5.95 + .16 * d, top = 5.53 - .14 * d;
-    block(x, 4.81, z, .61, top - 4.81, .61, shadow, slate, slate);
-    block(x, top, z, .7, .1, .7, slate, ink, shadow);
-    block(x, top + .1, z, .82, .09, .82, shadow, slate);
-  }
-  awning(a, -3.52, 3.17, -2.43, 3.36);
-  for (const d of sides) {
-    const left = -3.52 + 1.47 * d, right = 3.52 + 1.47 * d;
-    block(left, .65, -2.56, .11, 2.56, .11, ruby, cream, ink);
-    block(right, .65, -2.56, .11, 2.56, .11, teal, cream, ink);
-    for (const z of [-3.75, -2.56]) {
-      pin([right, 3.18, z], [3.52, 4.28, z], .075, teal);
-      pin([right, 3.18, z], [3.52, 3.18, z], .055, teal);
+    const x = d * 4.13;
+    block(x, .65, -6.67, 6.23, 3.11, .48, "#934038", basalt, brick);
+    block(x, .65, -6.27, 6.34, .37, .48, basalt, cream);
+    block(x, 3.66, -6.27, 6.47, .17, 1.2, gold, basalt, ink);
+    block(x, 3.78, -5.69, 6.57, .16, .24, ink, slate);
+    const p = (u, v) => [u * d, 3.91 + .65 * v, -5.59 - 1.16 * v];
+    quad(p(1.04, 0), p(7.47, 0), p(7.03, 1), p(1.04, 1), slate);
+    for (let i = 0; i < 15; i++) stroke([p(1.2 + i * .43, .03), p(1.2 + i * .41, 1)], "#626374", 2.2);
+    block(x, 4.54, -6.75, 6.15, .1, .14, basalt);
+    for (let i = 0; i < 3; i++) {
+      const u = d * (2.21 + 1.94 * i);
+      if (i) glazing(u, 1.23, 1.37, 1.66, -6.31);
+      else {
+        panel(u, .65, -6.29, 1.45, 2.27, teal);
+        frame(u, .65, -6.17, 1.46, 2.27, cream);
+        for (const side of sides) {
+          glazing(u + side * .33, 1.45, .51, 1.24, -6.14);
+          block(u + side * .12, 1.16, -5.92, .07, .29, .064, gold);
+        }
+      }
+      arch(u, 2.92, -6.22, .74, .58);
+      brickPier(a, u + d * .97, -6.17, .65, .37, 3.1, .59);
     }
-    quad([right, 3.18, -2.56], [3.52, 4.28, -2.56], [3.52, 4.28, -3.75], [right, 3.18, -3.75], mint);
-    block(right, 3.13, -3.15, .13, .13, 1.31, teal);
+    const pier = d * 3.18;
+    block(pier, 2.14, -5.69, .23, .44, .32, cream, gold, gold, 4);
+    for (const y of [2.09, 2.57]) block(pier, y, -5.69, .33, .08, .39, teal, gold);
+    light(pier, 2.36, -5.38, night ? 1.2 : .65);
+    brickPier(a, 7.15 * d, -5.64, .65, .62, 3.31, 1.75);
+    badge(d * 5.08, 2.61, -5.79, .87);
+    brickPier(a, 4.84 * d, -2.87, .65, .31, 2.39, .42);
+    const right = 3.54 + 1.3 * d;
+    pin([right, 3.08, -2.87], [3.54, 4.02, -2.87], .07, teal);
+    quad([right, 3.08, -2.87], [3.54, 4.02, -2.87], [3.54, 4.02, -4.25], [right, 3.08, -4.25], mint);
+    block(right, 3.03, -3.57, .11, .12, 1.52, teal);
     for (const end of sides) roundEnd(a, 3 * d + .91 * end, 1.1, -1.67, .32);
-    stroke([[right, 3.27, -2.55], [3.52, 4.37, -2.55]], cream, 3);
   }
-  block(3.52, 4.24, -3.15, .13, .13, 1.31, teal);
+  awning(a, -3.54, 3.08, -2.87, 2.96);
+  for (const d of sides) {
+    block(d * 2.24, .65, -2.87, .1, 2.45, .12, teal);
+    block(d * 3.54, 3.01, -2.87, 2.8, .1, .14, teal);
+  }
+  block(3.54, 3.99, -3.57, .13, .12, 1.52, teal);
+}
+
+function mainStreet(a) {
+  const { block, pin, triangle, panel, night } = a;
+  for (const d of sides) {
+    const u = d * 11.49;
+    block(u, .25, -6, 7.75, .36, 10, basalt, "#754850");
+    block(u, .61, -6.82, 7.74, .052, 2.13, basalt, "#bd846b");
+    for (let j = 0; j < 4; j++)
+      block(u + j * d * 1.4 - d * 2.2, .61, -4.45, .8, .012, .083, cream);
+    for (let i = 0; i < (d > 0 ? 3 : 1); i++) {
+      const x = d * (9.84 + i * 3.57), z = d < 0 ? -7.58 : -9.11 - i * .58, h = i === 1 ? 4.86 : 3.41;
+      const tint = [d < 0 ? ruby : teal, "#ca6d41", "#a53e3d"][i];
+      block(x, .44, z, 3.55, h, 2.21, tint, basalt, ink);
+      block(x, h + .38, z, 3.61, .23, 2.5, ink, cream);
+      for (let j = -1; j <= 1; j++) {
+        const b = x + j * 1.04;
+        panel(b, .92, z + 1.12, .94, 1.42, night || d < 0 ? "#ffa840" : "#669499", 6);
+        block(b, 1.78, z + 1.15, .94, .05, .1, basalt);
+        if (i === 1) panel(b, 3.32, z + 1.12, .78, 1.34, "#542f3b");
+      }
+      block(x, .57, z + 1.22, 3.48, .3, .44, ink, cream);
+      if (i < 2 && d < 0) awning(a, x, 2.68, z + 2.05, 3.47);
+      else block(x, 2.45, z + 1.45, 3.49, .21, 1.27, cream, tint);
+    }
+    for (let j = 0; j < 2; j++) {
+      const x = d * (8.15 + j * 5.74);
+      block(x, .42, -5.87, .125, 5.17, .125, basalt);
+      block(x, 5.19, -5.87, 1.26, .1, .14, basalt);
+      for (const dx of [-.46, .46]) {
+        block(x + dx, 5.29, -5.87, .1, .16, .1, cream, teal);
+        const wire = run(14, t => [x + dx + d * 5.74 * t, 5.41 - .53 * Math.sin(Math.PI * t), -5.87]);
+        for (let k = 1; k < wire.length; k++) pin(wire[k - 1], wire[k], .019, ink);
+      }
+    }
+    if (d > 0) for (let i = 0; i < 6; i++) {
+      const x = d * (6.17 + 2.77 * i), h = 4.13 + 2 * Math.abs(Math.sin(i * 2 + d));
+      block(x, .2, -14.95, 2.76, h, 2.16, "#6b5362", slate);
+      block(x + .6, h, -14.9, .44, .61, .62, basalt);
+      for (let j = -1; j <= 1; j++) panel(x + j * .81, h - .95, -13.86, .38, .65, night ? gold : "#a4867b");
+    }
+    maple(a, d * 6.48, -3.76, 1.04);
+    maple(a, d * 12.03, -5.34, 1.22);
+  }
+  block(0, .31, 3.69, 16.8, .34, .11, ink, "#a54830");
+  for (let i = -8; i < 8; i++) block(i + .5, .42, 3.79, .98, .23, .19, brick, "#d79366", basalt);
+  block(-10.84, .43, -2.43, 6.98, .20, 2.54, teal, "#71944a");
+  for (let j = 0; j < 4; j++) {
+    const z = -2.69 - j * .37;
+    block(-10.7, .62, z, 5.32, .23 + j * .31, .26, basalt, ruby);
+    block(-10.7, .85 + .31 * j, z, 5.54, .092, .35, gold, cream);
+  }
+  for (const x of [-13.18, -8.23]) {
+    block(x, .65, -3.93, .061, 2.74, .06, basalt);
+    triangle([x, 3.33, -3.93], [x + .68, 3.19, -3.96], [x, 2.97, -3.93], cherry, 5);
+  }
+  for (let j = 0; j < 6; j++) block(-8.5 - j * .91, .631, -1.89, .052, .01, 1.18, cream);
+  const yellow = "#ffb327";
+  block(8.94, .96, -3.35, 3.48, 1.2, 1.17, yellow, cream, gold);
+  block(7.12, .96, -3.35, .49, .58, 1.15, yellow, gold);
+  for (let j = 0; j < 6; j++) panel(7.55 + j * .53, 1.52, -2.753, .46, .49, slate);
+  for (const y of [1.06, 1.38, 2.06]) block(8.94, y, -2.74, 3.49, .067, .062, ink);
+  for (const x of [7.61, 10.1]) {
+    for (let i = 0; i < 12; i++) {
+      const p = (j, r, z) => [x + r * Math.sin(j * Math.PI / 6), .94 + r * Math.cos(j * Math.PI / 6), z];
+      triangle([x, .94, -2.67], p(i, .34, -2.67), p(i + 1, .34, -2.67), ink);
+      triangle([x, .94, -2.66], p(i, .14, -2.66), p(i + 1, .14, -2.66), chrome);
+    }
+  }
+}
+
+function maple({ tree, triangle }, x, z, size) {
+  tree(x, .6, z, size, false, ["#671f32", "#aa2a2e", "#c65020", "#ed9124", "#fbb548"]);
+  for (let i = 0; i < 11; i++) {
+    const u = x + size * Math.sin(i * 2.4) * 1.64;
+    const y = .85 + .25 * i, depth = z + .91 + .51 * Math.cos(i * 2.4);
+    const k = i % 2 ? "#ce4c1a" : gold;
+    triangle([u - .07, y, depth], [u + .06, y + .078, depth], [u, y - .054, depth + .034], k, 14);
+  }
 }
 
 export function glasshouse(a, exit) {

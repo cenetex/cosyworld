@@ -467,3 +467,136 @@ export function townSite(g,name) {
     plant: (u,y,z,r,h) => g.plant?.(...point([u,y,z]),width*r,h),
   };
 }
+
+function scarp({ quad, triangle, roll }, x, z, span, height, tones) {
+  const face = [];
+  for (let i=0;i<12;i++) {
+    const a = i*Math.PI/6, width = span*(.78+.29*roll());
+    const corner = (r,h) => [x+width*r*Math.cos(a),h,z+width*r*.58*Math.sin(a)];
+    face.push([corner(1,-1.1),corner(.79,height*(.38+.22*roll())),corner(.43,height*(.71+.18*roll()))]);
+  }
+  const peak = [x-.17*span,height,z];
+  for (let i=0;i<12;i++) {
+    const a = face[i], b = face[(i+1)%12];
+    const sun = Math.cos(i*Math.PI/6) < -.23;
+    quad(a[0],b[0],b[1],a[1],tones[i%2]);
+    quad(a[1],b[1],b[2],a[2],tones[sun ? 2 : 1]);
+    triangle(a[2],b[2],peak,tones[sun ? 3 : 2]);
+  }
+}
+
+function quarter(art, side, count, z, paint, night) {
+  const { block, quad, roll } = art;
+  for (let i=0;i<count;i++) {
+    const lane = i%3, level = Math.floor(i/3);
+    const x = side*(.39+lane*.86+level*.24), depth=z-level*1.53-.12*roll();
+    const h = 1.47+lane*.49+level*1.44+.58*roll();
+    block(x,-1,depth,1.08,h+1,1.51,paint,lime,"#9a7867");
+    const rim = depth+.77;
+    if (i%3===1) {
+      block(x,h,depth,1.11,.14,1.71,clay);
+      block(x+side*.27,h+.12,depth,.78,.77,.88,paint);
+      block(x+side*.27,h+.89,depth,.88,.12,.96,clay);
+    } else roof(art,x,h,depth,1.12,1.71,.32,clay,paint);
+    const lit = night && roll() < .41;
+    for (const u of [-.31,.31]) {
+      const p = (du,dy)=>[x+u+du,h+dy,rim];
+      quad(p(-.13,-.34),p(.13,-.34),p(.13,-.85),p(-.13,-.85),lit ? gold : ink,lit ? 4 : 0);
+    }
+    if (i%2) block(x,h-.89,rim,1.12,.091,.35,cedar,lime);
+  }
+}
+
+function orchard(art, wine, rows) {
+  const { block, quad, triangle, stroke, turn, roll } = art;
+  for (let j=0;j<rows;j++) {
+    const z = -6.8-j*2.29, y = 1.53+j*.95;
+    for (let i=-3;i<=3;i++) {
+      const x = i*1.43;
+      block(x,-.82,z,1.426,y+.82,2.36,"#996745",j%2 ? "#c3ac49" : "#869446");
+      block(x,y-.19,z+1.21,1.41,.19,.22,"#c99660",lime);
+      if (wine) {
+        block(x,y,z,.076,1.27,.09,cedar);
+        for (let k=0;k<5;k++) {
+          const a=x-.68+.28*k, h=y+.94+roll()*.37;
+          quad([a,y+.46,z+.12],[a+.31,y+.33,z+.12],[a+.35,h,z+.06],[a,h-.11,z+.06],
+            k%2?"#6e893a":"#9bac35",2);
+          const b=[a,y+.53,z+.16];
+          triangle(b,[a+.18,b[1],b[2]],[a+.1,y+.19,b[2]],fig);
+        }
+      } else if ((i+j)%2===0) {
+        stroke([[x,y,z],[x-.09,y+.84,z],[x+.3,y+1.48,z]],cedar,8);
+        for (const s of sides)
+          turn(x+.36*s,y+1.01+roll()*.43,z,[[0,0],[.21,.68],[.64,.82],[.93,0]],
+            ["#496943","#798849","#a8b56a","#52704e"],7);
+      }
+    }
+  }
+}
+
+export function aegeanView(art, name, night) {
+  const { block, stroke, quad, roll, cypress }=art;
+  const ridge = ["#574553","#96685c","#c99166","#f4c780"];
+  const islands = ["#495375","#576d86","#718c92","#afb9a4"];
+  if (name==="susa") {
+    for (const s of sides) {
+      const x=3.16*s;
+      block(x,.64,-1.55,1.19,.81,.74,"#173958",gold);
+      for (let i=-2;i<=2;i++) {
+        const leaf=x+.51*Math.sin(i+1);
+        const tip = [leaf,2.51+.33*Math.cos(i),-1.41];
+        art.triangle([x-.21,1.39,-1.49],[x+.28,1.39,-1.52],tip,i%2?"#3b8667":"#94ac5e");
+      }
+    }
+  }
+  if (name==="mycenae-palace") {
+    for (const s of sides) {
+      scarp(art,s*4.41,-4.37,1.17,s>0?5.64:5.21,ridge);
+      scarp(art,s*2.03,-10.58,.92,s>0?7.73:6.47,ridge);
+      for (let i=0;i<4;i++) {
+        const x=s*(2.46+i*.36);
+        block(x,.65,-1.63-.13*i,.43,.31+i*.18,.61,"#79473b","#cd9062");
+      }
+    }
+  }
+  if (name==="athens") {
+    quarter(art,-1,3,-7.84,"#f1d4a9",night);
+    for (let i=0;i<7;i++) {
+      const h=.69+i*.22;
+      block(.15,h,-4.03-i*.24,2.64-.13*i,.21,.31,"#ab7764",lime);
+    }
+  }
+  if (/^(piraeus|aulis|pagasae|thrace|troy-beach|ship|scylla|ajax-landing)$/.test(name)) {
+    for (const s of sides) {
+      scarp(art,s*6.64,-17.67,4.42,s===1?4.12:3.28,islands);
+      scarp(art,s*2.67,-19.03,2.56,1.76,islands);
+    }
+  }
+  if (name==="piraeus") {
+    quarter(art,1,3,-10.04,"#fff7d5",night);
+    for(let i=0;i<7;i++) {
+      const x=-3.17+.83*i, z=-5.37-roll()*2, h=3.91+roll()*1.85;
+      block(x,.33,z,.07,h,.067,cedar);
+      stroke([[x-.78,h-.41,z],[x,h-.49,z],[x+.78,h-.57,z]],ink,2.56);
+      stroke([[x-.83,.38,z],[x,h+.22,z],[x+.84,.38,z]],cedar,1.69);
+      quad([x,h+.27,z],[x+.42,h+.19,z],[x+.72,h+.26,z],[x,h-.091,z],i%2 ? clay : lapis);
+    }
+  }
+  if (/^(delphi|ion-court|trachis|oeta|road-oeta-pass)$/.test(name)) {
+    for (let i=0;i<5;i++) {
+      const x=-7.6+3.7*i;
+      scarp(art,x,-11.41,3.39,5.26+3.74*roll(),["#433e55","#756277","#9e8582","#dbb58c"]);
+      cypress(x,.65,-5.54,3.26+1.97*roll());
+    }
+    if (name==="delphi" || name==="ion-court") {
+      const s=name==="delphi"?1:-1;
+      for(let j=0;j<9;j++) {
+        const x=s*(1.33+.44*j), h=.91+.19*j;
+        block(x,0,-4.21-.25*j,.48,h,1.87,"#926c62",lime);
+        block(x,h-.16,-3.26-.25*j,.49,.137,.18,gold);
+      }
+    }
+  }
+  if (/^(wine-press|olive-press|attic-farm|acharnae|acharnae-stall|colonus)$/.test(name))
+    orchard(art,/wine|acharnae/.test(name),name==="attic-farm" ? 1 : 3);
+}

@@ -186,6 +186,14 @@ function school(kit, link, night) {
       box(brick, at(10.4, 2.32, -6.7), [11, 4.84, .51]);
       box(teal, at(10.4, 4.72, -6.7), [11.3, .24, .94]);
       for (const v of [.14, 2.27, 4.49]) box(stone, at(10.4, v, -6.44), [11.11, .13, .32]);
+      for (let j = 0; j < 4; j++) {
+        const x = 7.98 + j * 2.96;
+        box("#a94337", at(x, 2.25, -6.3), [.45, 4.67, .52]);
+        for (const h of [.24, 2.44, 4.58]) {
+          box("#352335", at(x, h, -6.29), [.73, .16, .78]);
+          box(brass, at(x, h - .13, -6.29), [.59, .085, .64]);
+        }
+      }
       for (let i = 0; i < 7; i++) {
         const u = 5.8 + i * 1.48;
         for (const v of [1.27, 3.43]) {
