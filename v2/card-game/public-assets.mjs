@@ -669,7 +669,7 @@ const files = [
   "shore-escort.mjs",
   "card-camera.mjs",
   "shore-company.mjs",
-  "shore-view.mjs", "night-camera.mjs", "star-field.mjs",
+  "shore-view.mjs", "night-camera.mjs", "star-field.mjs", "votive-shrine.mjs",
   "shore-view.css",
   "shore-gpu.mjs",
   "shore-gpu.wasm",
