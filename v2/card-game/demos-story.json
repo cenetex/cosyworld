@@ -1,0 +1,11 @@
+{
+  "pack": "greek-drama",
+  "knights": "greek-story-aristophanes-knights",
+  "market": "greek-story-aristophanes-acharnians",
+  "house": "greek-demos-house",
+  "marketplace": "greek-acharnae",
+  "publicPlaces": ["greek-assembly", "greek-athens", "greek-acharnae", "greek-acharnae-stall", "greek-well"],
+  "belligerents": ["greek-athenians", "greek-spartans"],
+  "truce": ["greek-olive-branch", "greek-acropolis"],
+  "wine": "greek-wine-skin"
+}

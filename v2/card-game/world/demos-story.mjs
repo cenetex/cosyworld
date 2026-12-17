@@ -1,13 +1,10 @@
+import roles from "../demos-story.json" with { type: "json" };
 import { consumable } from "../pack-registry.mjs";
 import { carried, rootHolder } from "./items.mjs";
 import { atWar } from "./factions.mjs";
 
-const pack = "greek-drama";
-const knights = "greek-story-aristophanes-knights";
-const market = "greek-story-aristophanes-acharnians";
+const { pack, knights, market, marketplace, house, publicPlaces, wine } = roles;
 const basket = knights + "-object";
-const house = "greek-demos-house", assembly = "greek-assembly";
-const publicPlaces = [assembly, "greek-athens", "greek-acharnae", "greek-acharnae-stall", "greek-well"];
 const edible = id => consumable(id) === "food";
 const outcome = s => s.packs[pack]?.choices?.[knights + "-outcome"];
 
@@ -28,14 +25,14 @@ export function demosFocus(s, traveler) {
   }
   if (held(basket)) return state?.flags?.[knights + "-heard"]
     ? [basket, knights + "-first", knights + "-second"] : [basket, house];
-  if (state?.choices?.[market + "-outcome"]) return [basket, "greek-acharnae"];
-  if (!state?.flags?.[market + "-heard"] && !actor.visited?.includes("greek-acharnae"))
+  if (state?.choices?.[market + "-outcome"]) return [basket, marketplace];
+  if (!state?.flags?.[market + "-heard"] && !actor.visited?.includes(marketplace))
     return [basket, house];
-  if (atWar(s, pack, ["greek-athenians", "greek-spartans"]))
-    return ["greek-olive-branch", "greek-acropolis"];
+  if (atWar(s, pack, roles.belligerents))
+    return roles.truce;
   return state?.flags?.[market + "-heard"]
-    ? ["greek-wine-skin", market + "-first", market + "-second"]
-    : ["greek-wine-skin", "greek-acharnae"];
+    ? [wine, market + "-first", market + "-second"]
+    : [wine, marketplace];
 }
 
 function feedsHousehold(s, event) {
