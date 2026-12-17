@@ -93,7 +93,7 @@ void main(){
   }
   if(mat==29||mat==30){
     if(mat==30&&lens.w<0.)discard;
-    float alpha=mat==29?.25:.27+.10*(1.-smoothstep(.64+.079*sin(17.*st.y+tm),1.,abs(st.x)));
+    float alpha=mat==29?.23:.27+.10*(1.-smoothstep(.64+.079*sin(17.*st.y+tm),1.,abs(st.x)));
     frag=vec4(blackWater(st,mat==29),alpha);
     return;
   }
