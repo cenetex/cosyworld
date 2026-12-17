@@ -57,7 +57,7 @@ export function wantedPlace(s, actor, want, subject = want.target) {
   const person = s.actors[subject];
   const actual = person ? person.place : itemPlace(s, subject);
   if (here === actual || humanAvatar(actor) || want.step?.verb === "bring" && person ||
-      want.step?.verb === "attack" || OFFICES().includes(want.target) || packPeople[actor]?.watchItem) return actual;
+      want.step?.verb === "attack" || OFFICES().includes(want.target) || people[actor]?.watchItem) return actual;
   const lead = sighting(s, actor, subject);
   const home = people[subject]?.home ?? things[subject]?.home ?? things[subject]?.holder;
   const holder = lead?.holder ?? home;
