@@ -122,10 +122,12 @@ export const levelOf = (s, id) =>
         : trackLevel(placeRank(s, id) ?? 1);
 // Residents bank experience while away. Their authored home stays
 // fixed even when a journey or a visit changes their latest sanctuary.
-export const levelHome = (s, id) =>
-  humanAvatarIds.includes(id) || Object.hasOwn(s.actors[id] ?? {}, "exile")
-    ? null
-    : formHome(s, id) ?? packPeople[id]?.home ?? forest.people[id]?.home ?? null;
+export function levelHome(s, id) {
+  if (humanAvatarIds.includes(id) || Object.hasOwn(s.actors[id] ?? {}, "exile")) return null;
+  const home = packPeople[id]?.home ?? forest.people[id]?.home ?? null;
+  if (id === "solar-flit" && s.actors[id]?.place === home) return home;
+  return formHome(s, id) ?? home;
+}
 const banked = (s, id) => levelReady(s.actors[id]);
 export const levelReturnHome = (s, id) =>
   banked(s, id) && levelHome(s, id) ? levelHome(s, id) : null;

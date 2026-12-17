@@ -2,8 +2,7 @@ import { expect, it } from "vitest";
 import { createWorld, holdChoice, legalActions } from "../v2/card-game/world.mjs";
 import { packDefinition, packIdOf } from "../v2/card-game/pack-registry.mjs";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
-import { rankOf } from "../v2/card-game/level-tiers.mjs";
-import { levelOf, levelHome, rankXp } from "../v2/card-game/want.mjs";
+import { levelOf, levelHome } from "../v2/card-game/want.mjs";
 import { tarotStories } from "../v2/card-game/world/tarot-stories.mjs";
 import { earnTarot } from "../v2/card-game/world/arcana-record.mjs";
 import { act, lifeFor, reload } from "./helpers/play.mjs";
@@ -69,6 +68,21 @@ function carry(s, item) {
   return s;
 }
 
+it("lets Flit reach X at Cloud Landing even when Helen’s home changes across the sea", () => {
+  const owner = "solar-flit";
+  let s = land(owner);
+  s.crossings["divine-heights-cloud-landing"].discovered = true;
+  const flit = s.actors[owner];
+  at(s, flit.place);
+  flit.trust.vale = 1;
+  expect(levelOf(s, owner)).toBe(1);
+  for (let level = 2; level <= 10; level++) {
+    s = act(carry(s, "greek-bread"), { kind: "eat", item: "greek-bread", target: owner });
+    expect(levelOf(s, owner)).toBe(level);
+  }
+  help(s, 10);
+});
+
 function threshold(number, owner) {
   let s = owner === "keeper" ? createWorld({ seed: 17 }) : land(owner);
   if (number === 5) s.became = { "greek-ismene": owner };
@@ -83,14 +97,15 @@ function threshold(number, owner) {
   if (number === 17) s.crossings["pond-elysium-void-001"].discovered = true;
   if (number === 18) s.turn = s.revision = 25;
   const resident = s.actors[owner];
-  resident.level = rankOf(Math.max(number - 1, levelOf(s, owner)));
-  resident.xp = rankXp(resident.level);
   resident.place = levelHome(s, owner);
   resident.trust.vale = 1;
-  at(s, resident.place);
-  carry(s, "greek-bread");
-  expect(legalActions(s).some(a => a.holder === owner)).toBe(false);
-  s = act(s, { kind: "eat", item: "greek-bread", target: owner });
+  const meals = Math.max(1, number - levelOf(s, owner));
+  for (let i = 0; i < meals; i++) {
+    at(s, s.actors[owner].place);
+    carry(s, "greek-bread");
+    expect(legalActions(s).some(a => a.holder === owner)).toBe(false);
+    s = act(s, { kind: "eat", item: "greek-bread", target: owner });
+  }
   expect(levelOf(s, owner)).toBeGreaterThanOrEqual(number);
   return help(s, number);
 }
@@ -149,7 +164,7 @@ it("keeps all twenty-two cards when Oak gives the last one", () => {
 });
 
 it.each(tarotStories.slice(2).map(({ owner }, index) => [index + 2, owner]))(
-  "threshold fixture %i, %s accepts help, offers a quest and awards the card through legal plays",
+  "quest %i, %s levels from the starting rank, offers a quest and awards the card",
   (number, owner) => {
     lifeFor(false);
     collect(scenes[number](threshold(number, owner)), number);
