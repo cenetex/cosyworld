@@ -962,7 +962,7 @@ export function settleArcana(s, actor = null, since = 0, say = null, before = s)
       seen.set(traveler, { visit: met(data.visit), price: met(data.price) });
       const record = s.actors[traveler].arcana;
       rememberFavor(before, s, traveler, fresh);
-      settleHolderTarot(before, s, traveler, fresh, say);
+      settleHolderTarot(before, s, traveler, fresh, say, nameOf);
       if (record?.foolAt === null && fresh.some((e) => emptyCrossing(before, s, traveler, e))) {
         record.foolAt = s.actors[traveler].place;
         record.proved = sorted([...record.proved, STARTER]);

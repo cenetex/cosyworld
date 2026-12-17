@@ -1,14 +1,24 @@
 import data from "../arcana.json" with { type: "json" };
 import { humanPresent } from "../human-cast.mjs";
-import { becameOf, isFood } from "../pack-registry.mjs";
+import { becameOf, isFood, dormant, packPeople } from "../pack-registry.mjs";
 import { cappedRank, levelTier, maddened, trackLevel } from "../level-tiers.mjs";
 import { MAX_HELD, slotsUsed } from "../want.mjs";
 import { actorEffectiveLevel, grantTieredLevels } from "./ecosystem.mjs";
 import { choosing, tarotCardLevel } from "./arcana-record.mjs";
 import { tarotEnding, tarotStories, tarotStep } from "./tarot-stories.mjs";
 
-const cardsFor = (s, owner) => data.cards.filter(({ number }) =>
-  becameOf(s, tarotStories[number].owner) === owner);
+function holderOf(s, number) {
+  const original = becameOf(s, tarotStories[number].owner);
+  const lost = s.actors[original]?.fate ? original : dormant(s, original) && tarotStories.find(({ owner }) =>
+    s.actors[owner]?.fate && packPeople[owner]?.poses?.some(pose => pose.becomes === original))?.owner;
+  if (!lost) return original;
+  const living = tarotStories.map(story => becameOf(s, story.owner))
+    .filter(id => s.actors[id] && !s.actors[id].fate && !dormant(s, id));
+  return living.find(id => s.actors[lost].talked?.includes(id)) ??
+    living.find(id => s.actors[lost].trust?.[id] > 0) ?? living[0] ?? original;
+}
+
+const cardsFor = (s, owner) => data.cards.filter(({ number }) => holderOf(s, number) === owner);
 
 const recordFor = (s, traveler) => (s.actors[traveler].arcana ??= { proved: [], did: [] });
 
@@ -33,7 +43,7 @@ export function shareWithHolder(s, action, met) {
     if (!cards.length) continue;
     rememberHelp(s, action.actor, owner);
     const level = Math.max(actorEffectiveLevel(s, owner), trackLevel(cappedRank(holder.xp)));
-    if (cards.some(c => c.number > level) && !met.some(m => m.actorId === owner))
+    if (action.target && cards.some(c => c.number > level) && !met.some(m => m.actorId === owner))
       grantTieredLevels(s, owner, levelTier(level).rank);
   }
 }
@@ -42,8 +52,9 @@ export function tarotOffer(s, traveler, owner) {
   const a = s.actors[traveler], r = a?.arcana;
   if (!a || !humanPresent(s, traveler) || maddened(a) || choosing(a) || slotsUsed(a) >= MAX_HELD ||
     !r?.invitations || !s.actors[owner]) return null;
-  return cardsFor(s, owner).find(({ id }) => r.invitations.includes(id) &&
-    !tarotCardLevel(s, traveler, id) && !r.spread?.some(slot => slot.card === id))?.id ?? null;
+  return data.cards.find(({ id, number }) => r.invitations.includes(id) &&
+    holderOf(s, number) === owner && !tarotCardLevel(s, traveler, id) &&
+    !r.spread?.some(slot => slot.card === id))?.id ?? null;
 }
 
 export function acceptHolderTarot(s, traveler, owner) {
@@ -54,15 +65,21 @@ export function acceptHolderTarot(s, traveler, owner) {
   return true;
 }
 
-export function settleHolderTarot(before, s, traveler, fresh, say) {
+export function settleHolderTarot(before, s, traveler, fresh, say, nameOf) {
   const record = s.actors[traveler].arcana;
   for (const event of fresh) {
     if (event.kind !== "action" || event.generated || event.verb !== "talk" ||
       event.actorId !== traveler || !s.actors[event.targetId] || !humanPresent(s, traveler)) continue;
     const owner = event.targetId;
     for (const { number, id } of cardsFor(s, owner)) {
+      if (tarotCardLevel(s, traveler, id) || record?.invitations?.includes(id)) continue;
+      const original = becameOf(s, tarotStories[number].owner);
+      if (owner !== original) say?.(`${nameOf(owner)} remembers what ${nameOf(original)} wanted.`, {
+        kind: "narration", actorId: owner, locationId: event.locationId,
+        cast: [traveler, owner], witnesses: [traveler, owner], consequence: true,
+      });
       if (number && (!record?.favors?.includes(id) || actorEffectiveLevel(s, owner) < number)) continue;
-      if (!tarotCardLevel(s, traveler, id)) remember(recordFor(s, traveler), "invitations", id);
+      remember(recordFor(s, traveler), "invitations", id);
     }
   }
   for (const slot of record?.spread ?? []) {

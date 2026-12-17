@@ -51,6 +51,20 @@ describe("the person behind Judgement", () => {
     expect(offer(follow(act(elder(21), supper)))).toBe(card);
   });
 
+  it("lets someone who knew a departed giver remember the helper", () => {
+    const s = act(elder(19), supper);
+    const heir = "greek-baker", baker = s.actors[heir], giver = s.actors[owner];
+    giver.talked = [heir];
+    giver.fate = { state: "shade", place: giver.place, turn: s.turn };
+    baker.level = rankOf(20);
+    baker.xp = rankXp(baker.level);
+    s.actors.vale.place = baker.place;
+    const after = reload(act(s, { kind: "talk", target: heir }));
+    expect(after.log.some(e => e.actorId === heir && e.text.includes("Chorus Elder"))).toBe(true);
+    expect(tarotOffer(after, "vale", heir)).toBe(card);
+    expect(offer(after)).toBeNull();
+  });
+
   it("credits no one for a declined invitation to supper", () => {
     const s = act(elder(20, 0), supper);
     expect(s.log.findLast(e => e.verb === "eat").accepted).toBe(false);
