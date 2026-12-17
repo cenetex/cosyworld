@@ -28,6 +28,12 @@ export function questText(s, owner, want) {
   return `${who} wants ${what}.`;
 }
 
+export function matchesQuestText(s, owner, want, text) {
+  const current = questText(s, owner, want);
+  return text === current || (owner === "greek-shieldless-guard" &&
+    text === current.replace(/^Crownless Guard /u, "Shieldless Guard "));
+}
+
 export function learnTold(s, owner, learner, want = s.actors[owner].want, event) {
   noteTold(s, learner, [owner]);
   return learnQuest(
@@ -59,7 +65,7 @@ function migrateStagedFacts(s) {
     const owner = source.actorId, target = id.slice(`quest:${owner}:`.length);
     if (id !== legacyQuestFactId(owner, target)) continue;
     const matches = authoredQuestStages(owner, target)
-      .filter(({ want }) => questText(s, owner, want) === fact.text);
+      .filter(({ want }) => matchesQuestText(s, owner, want, fact.text));
     if (matches.length !== 1) continue;
     const next = questFactId(owner, matches[0].want);
     if (Object.hasOwn(k.facts, next)) continue;
@@ -108,7 +114,7 @@ function restoreActiveQuestIdeas(s) {
     const oldPipLamp = owner === "moth" && want.kind === "item" &&
       want.target === "lamp" && want.lit === true && !want.step &&
       fact.text === questText(s, owner, { ...want, lit: undefined });
-    if (oldPipLamp || fact.text === questText(s, owner, want)) fact.ideaIds = [ideaId];
+    if (oldPipLamp || matchesQuestText(s, owner, want, fact.text)) fact.ideaIds = [ideaId];
   }
 }
 

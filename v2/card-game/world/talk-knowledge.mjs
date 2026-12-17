@@ -2,7 +2,7 @@ import { talkedDirectly } from "../conversation.mjs";
 import { expressionOf } from "../expression.mjs";
 import { trustCardBudget, hasRumour, shareWant, shareRumours, slots, recordRequest, recordReport } from "./card-exchange.mjs";
 import { questFor } from "../talk-quest.mjs";
-import { questText } from "../quest-learn.mjs";
+import { matchesQuestText } from "../quest-learn.mjs";
 import { recallQuest } from "../quest-recall.mjs";
 import { revealed } from "../want-talk.mjs";
 import { copyQuote, quotedPayment, willingToGive } from "./social.mjs";
@@ -115,7 +115,7 @@ function relayTopic(world, action, event, choice, pairs, topic) {
 function currentRequest(world, fact, listener) {
   const owner = fact.source.actorId, want = world.actors[owner]?.want;
   return want && entityActive(world, owner) && revealed(world, owner, want, listener) &&
-    fact.text === questText(world, owner, want);
+    matchesQuestText(world, owner, want, fact.text);
 }
 
 function knownRequests(world, actor) {
