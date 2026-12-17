@@ -19,6 +19,7 @@
     "greek-wine-skin",
     "greek-guards-spear"
   ],
+  "spiritGifts": ["greek-water-jar", "greek-bread", "greek-figs"],
   "ajax": {
     "actor": "greek-ajax",
     "meadow": "greek-aether-asphodel",
