@@ -1,7 +1,7 @@
 import { fateTraits } from "./rules.mjs";
 import { shadeAppearance } from "./player-fate-art.mjs";
 import { shoreRig } from "./shore-rig.mjs";
-import { strokePart } from "./black-pond/ink/surface-ink.mjs";
+import { strokePart } from "./render/surface-ink.mjs";
 
 const mounts = { blindfold: "Head", "walking-staff": "Hand.R", "mouth-wrap": "Head" };
 const has = (curses, ...names) => names.some(name => Object.hasOwn(curses, name));

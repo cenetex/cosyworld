@@ -91,6 +91,7 @@ export function createShoreView({
   getSelected,
   dropFigure,
   renderScene,
+  getSpeechLevel = () => null,
 }) {
   const button = document.getElementById("shore-toggle");
   const status = document.getElementById("shore-status");
@@ -144,7 +145,7 @@ export function createShoreView({
       ? ""
       : failed
         ? "The painted view is active. Turn 3D on again to retry."
-        : "Walk with the cast on the shore, in Thebes and in the wilds. Turn travel off to use fixed cameras everywhere in Painted + Ink.";
+        : "Walk with the cast on the shore, in Thebes and in the wilds. Turn 3D off to use the painted view.";
   }
   function releaseResidents() {
     for (const figure of cast.querySelectorAll("[data-shore-leaving]"))
@@ -793,11 +794,12 @@ export function createShoreView({
             stage,
             schedule,
             canvas.getContext("webgl2"),
+            getSpeechLevel,
           );
           models.setPerformance?.(live);
           gpu.drawCast = mirror => {
             if (!mirror) gpu.rooms?.draw(gpu.presented, stage, data, canvas.width, canvas.height, time);
-            models.render(mirror);
+            models.render(mirror, data, time);
           };
           updateModels();
         })
@@ -900,12 +902,6 @@ export function createShoreView({
     } else schedule();
   });
   return {
-    inkUnavailable() {
-      button.disabled = true;
-      enabled = false;
-      settings();
-      if (input) renderScene();
-    },
     active,
     owns(id) {
       return active() &&

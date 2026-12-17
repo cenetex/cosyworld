@@ -1,4 +1,4 @@
-import { atelier } from "./black-pond/ink/aegean-art.mjs";
+import { atelier } from "./realms/aegean-art.mjs";
 
 const marble = "#d6b99e", ivory = "#ffeecc", dark = "#433449", gold = "#eaaa56";
 const enamel = ["#42788a", "#ba5935", "#7c527c", "#c27938", "#568060", "#6268a2", "#b94864", "#52719a"];

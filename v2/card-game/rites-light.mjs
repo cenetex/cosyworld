@@ -1,4 +1,4 @@
-import { paintVertex, paintFragment } from "./black-pond/paint.mjs";
+import { paintVertex, paintFragment } from "./render/paint.mjs";
 
 const camera = `
 uniform vec3 eye;

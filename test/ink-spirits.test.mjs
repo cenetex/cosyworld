@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { it, expect, vi } from "vitest";
 import { shoreRig } from "../v2/card-game/shore-rig.mjs";
-import { spiritPaths } from "../v2/card-game/black-pond/ink/spirits.mjs";
-import { ribbons } from "../v2/card-game/black-pond/ink/surface-ink.mjs";
+import { spiritPaths } from "../v2/card-game/render/spirits.mjs";
+import { ribbons } from "../v2/card-game/render/surface-ink.mjs";
 
 it.each([
   ["moth", "pip", "Offer", ["Wing.R", "Wing.L", "Feeler.L", "Eye.R"]],

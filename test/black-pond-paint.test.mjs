@@ -3,10 +3,10 @@ import {
   inks,
   portraitInk,
   scalpInk,
-} from "../v2/card-game/black-pond/portrait-ink.mjs";
+} from "../v2/card-game/render/portrait-ink.mjs";
 import { it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { brushTile, panelEnds } from "../v2/card-game/black-pond/paint.mjs";
+import { brushTile, panelEnds } from "../v2/card-game/render/paint.mjs";
 import recipes from "../v2/scripts/travellers/recipes.json" with { type: "json" };
 
 it("regenerates the same neutral brush grain after a context reset", () => {

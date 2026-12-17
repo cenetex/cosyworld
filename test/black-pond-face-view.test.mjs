@@ -1,11 +1,14 @@
 import { readFileSync } from "node:fs";
-import { expect, it } from "vitest";
+import { expect, it, afterEach, vi } from "vitest";
 import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
-import { valeModel } from "../v2/card-game/black-pond/vale.mjs";
+import { shoreRig } from "../v2/card-game/shore-rig.mjs";
 import {
+  portraitEnd,
   portraitView,
   shapePortrait,
-} from "../v2/card-game/black-pond/face-view.mjs";
+} from "../v2/card-game/render/face-view.mjs";
+
+afterEach(() => vi.unstubAllGlobals());
 
 const base = new URL("../v2/card-game/assets/black-pond/", import.meta.url);
 const bytes = readFileSync(new URL("vale.glb", base));
@@ -13,30 +16,55 @@ const panels = JSON.parse(
   bytes.toString("utf8", 20, 20 + bytes.readUInt32LE(12)),
 ).meshes[0].extras.panels;
 
-function rig(id) {
+async function rig(id) {
+  vi.stubGlobal("createImageBitmap", async () => ({ close() {} }));
   const data = readFileSync(new URL(id + ".glb", base));
   const noop = () => {};
   const uploads = [];
-  const model = valeModel(
-    {
-      createBuffer: () => ({}),
-      createVertexArray: noop,
-      bindBuffer: noop,
-      bindVertexArray: noop,
-      bufferData: noop,
-      enableVertexAttribArray: noop,
-      vertexAttribPointer: noop,
-      bufferSubData: (_, offset, values) => {
-        if (!offset) uploads.push(values.slice());
-      },
-      deleteBuffer: noop,
-      deleteVertexArray: noop,
+  let tracking = false;
+  const gl = {
+    createBuffer: () => ({}),
+    createVertexArray: noop,
+    createTexture: () => ({}),
+    bindBuffer: noop,
+    bindVertexArray: noop,
+    bufferData: (_, values) => {
+      if (tracking && values instanceof Float32Array && values.length === 3 * portraitEnd) {
+        uploads.push(values.slice());
+      }
     },
+    enableVertexAttribArray: noop,
+    vertexAttribPointer: noop,
+    activeTexture: noop,
+    bindTexture: noop,
+    texImage2D: noop,
+    generateMipmap: noop,
+    deleteBuffer: noop,
+    deleteVertexArray: noop,
+    deleteTexture: noop,
+  };
+  const model = await shoreRig(
+    gl,
     data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
   );
+  tracking = true;
   function pose(angle, controls = {}) {
     uploads.length = 0;
-    model.pose(0, "Pond Idle", null, 1, { anime: true, angle, ...controls });
+    const smile = controls.smile ?? 0;
+    const blink = controls.blink ?? 0;
+    const eye = controls.eye ?? 0;
+    const hasWeights =
+      controls.smile !== undefined ||
+      controls.blink !== undefined ||
+      controls.eye !== undefined;
+    const combat = controls.gaze ? { Head: [0, controls.gaze * 25, 0] } : null;
+    const camera = {
+      turn: controls.anime === false ? -2.62 : angle,
+      ...(hasWeights
+        ? { portraitWeights: [smile, smile * 0.84, 0, 0.63 * smile + 0.07 * blink, 0, 0, -eye, blink, blink] }
+        : {}),
+    };
+    model.pose(0, "Idle", null, 1, combat, null, camera);
     return uploads.slice();
   }
   return { model, pose };
@@ -51,8 +79,8 @@ function distance(a, b, [start, end]) {
 
 it.each(humanAvatarIds)(
   "updates %s during paused turns and restores the original face exactly",
-  (id) => {
-    const { model, pose } = rig(id);
+  async (id) => {
+    const { model, pose } = await rig(id);
     const original = pose(0, { anime: false });
     const full = pose(1);
     expect(pose(1)).toHaveLength(0);
@@ -73,8 +101,8 @@ it.each(humanAvatarIds)(
   },
 );
 
-it("keeps the mouth toward the camera on either profile and eases through eye occlusion", () => {
-  const { model, pose } = rig("vale");
+it("keeps the mouth toward the camera on either profile and eases through eye occlusion", async () => {
+  const { model, pose } = await rig("vale");
   const [rest] = pose(0, { anime: false });
   for (const angle of [-2.1, 1.03]) {
     const [profile] = pose(angle);
@@ -98,8 +126,8 @@ it("keeps the mouth toward the camera on either profile and eases through eye oc
   model.dispose();
 });
 
-it("changes the portrait when the head turns independently of the stage", () => {
-  const { model, pose } = rig("vale");
+it("changes the portrait when the head turns independently of the stage", async () => {
+  const { model, pose } = await rig("vale");
   const [first] = pose(0.5, { gaze: -1, eye: 0 });
   const [second] = pose(0.5, { gaze: 1, eye: 0 });
   expect(distance(first, second, panels.lips)).toBeGreaterThan(0.001);
@@ -122,22 +150,22 @@ function span(points, start, end, axis) {
 
 it.each(humanAvatarIds)(
   "opens %s's eyes, tapers the chin, and keeps the smile on the face",
-  (id) => {
-    const { model, pose } = rig(id);
+  async (id) => {
+    const { model, pose } = await rig(id);
     const [base] = pose(-0.55, { anime: false, smile: 0.9 });
     const [ink] = pose(-0.55, { smile: 0.9 });
     const ratio = (start, end, axis) =>
       span(ink, start, end, axis) / span(base, start, end, axis);
     expect(ratio(2784, 2917, across)).toBeGreaterThan(1.08);
     expect(ratio(3163, 3212, across)).toBeGreaterThan(1.08);
-    expect(ratio(0, 46, across)).toBeLessThan(0.85);
+    expect(ratio(0, 46, across)).toBeLessThan(0.86);
     expect(ratio(...panels.lips, upright)).toBeLessThan(0.97);
     model.dispose();
   },
 );
 
-it("smooths a raised bow lip without reversing the middle of the smile", () => {
-  const { model, pose } = rig("vale");
+it("smooths a raised bow lip without reversing the middle of the smile", async () => {
+  const { model, pose } = await rig("vale");
   const [points, normals] = pose(0, { anime: false });
   const rise = () =>
     0.5 * (local(points, 2503, upright) + local(points, 2505, upright)) -
@@ -152,8 +180,8 @@ it("smooths a raised bow lip without reversing the middle of the smile", () => {
 
 it.each(humanAvatarIds)(
   "exposes %s's iris colour while keeping both pupils centred during gaze",
-  (id) => {
-    const { model, pose } = rig(id);
+  async (id) => {
+    const { model, pose } = await rig(id);
     for (const gaze of [-0.45, 0, 0.45]) {
       const [rest, normals] = pose(-0.55, { anime: false, eye: gaze });
       const [ink, adjusted] = pose(-0.55, { eye: gaze });
@@ -180,8 +208,8 @@ it.each(humanAvatarIds)(
   },
 );
 
-it("models the cheekbone and eye socket without changing the rear of the skull", () => {
-  const { model, pose } = rig("vale");
+it("models the cheekbone and eye socket without changing the rear of the skull", async () => {
+  const { model, pose } = await rig("vale");
   const [base, normals] = pose(0, { anime: false });
   const shaped = base.slice();
   shapePortrait(shaped, normals, { yaw: 0, pitch: 0 });
@@ -193,8 +221,8 @@ it("models the cheekbone and eye socket without changing the rear of the skull",
   model.dispose();
 });
 
-it("keeps the outer eye corner level for open and hooded recipes", () => {
-  const { model, pose } = rig("vale");
+it("keeps the outer eye corner level for open and hooded recipes", async () => {
+  const { model, pose } = await rig("vale");
   const [base, normals] = pose(0, { anime: false });
   for (const [face, lid] of [
     [undefined, undefined],

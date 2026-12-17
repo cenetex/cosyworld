@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { geometry } from "../v2/card-game/black-pond/ink/pond-world.mjs";
-import { roomsWorld } from "../v2/card-game/black-pond/ink/rooms-world.mjs";
+import { geometry } from "../v2/card-game/realms/pond-world.mjs";
+import { roomsWorld } from "../v2/card-game/realms/rooms-world.mjs";
 
 const places = [
   "ruby-high-courtyard",

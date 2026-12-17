@@ -11,7 +11,6 @@ from glb import Pattern
 from hair_flow import hair_loose
 from lock_finish import finish
 from locomotion import clear_hip, prepare
-from pack import catalogue
 from portrait import accessories, hair, sculpt
 from regalia import adorn
 from surfaces import materials
@@ -102,7 +101,3 @@ if __name__ == "__main__":
             recipe,
             stage_sculpt=args.stage_sculpt,
         )
-    directory = (
-        GAME / "black-pond" if args.output.resolve() == POND.resolve() else args.output
-    )
-    (directory / "clips.json").write_text(catalogue(args.output, names))

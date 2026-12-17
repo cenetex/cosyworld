@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { itemModel } from "../v2/card-game/black-pond/ink/pond-items.mjs";
+import { itemModel } from "../v2/card-game/realms/pond-items.mjs";
 
 const paint = /^#[0-9a-f]{6}$/;
 const point = (p) => p.length === 3 && p.every(Number.isFinite);

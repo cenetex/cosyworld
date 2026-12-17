@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import { joinSites } from "../v2/card-game/realm-routes.mjs";
 import { routeSite } from "../v2/card-game/realm-scenes.mjs";
-import { geometry } from "../v2/card-game/black-pond/ink/pond-world.mjs";
-import { greekWorld } from "../v2/card-game/black-pond/ink/greek-world.mjs";
+import { geometry } from "../v2/card-game/realms/pond-world.mjs";
+import { greekWorld } from "../v2/card-game/realms/greek-world.mjs";
 
 const id = "greek-polynices-hollow";
 

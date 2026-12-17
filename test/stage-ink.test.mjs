@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { inkSize, stageInk } from "../v2/card-game/stage-ink.mjs";
 
-vi.mock("../v2/card-game/black-pond/ink/tracing.mjs", () => ({ link: () => ({}) }));
+vi.mock("../v2/card-game/render/tracing.mjs", () => ({ link: () => ({}) }));
 
 function device() {
   const gl = {

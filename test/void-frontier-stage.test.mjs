@@ -2,13 +2,12 @@ import { expect, it } from "vitest";
 import { realmSite, routeSite } from "../v2/card-game/realm-scenes.mjs";
 import { joinSites, worldOrigin } from "../v2/card-game/realm-routes.mjs";
 import { countryside } from "../v2/card-game/landscape/countryside.mjs";
-import { geometry } from "../v2/card-game/black-pond/ink/pond-world.mjs";
+import { geometry } from "../v2/card-game/realms/pond-world.mjs";
 import { projectFoot, groupClose, shoreFloor } from "../v2/card-game/shore-route.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { frontierLayout, voidRoom } from "../v2/card-game/world/elysium-frontier.mjs";
-import { voidWorld } from "../v2/card-game/black-pond/ink/void-world.mjs";
-import { realmCamera } from "../v2/card-game/black-pond/ink/realm-camera.mjs";
-import { project } from "../v2/card-game/black-pond/ink/pond-camera.mjs";
+import { voidWorld } from "../v2/card-game/realms/void-world.mjs";
+import { project } from "../v2/card-game/realms/pond-camera.mjs";
 
 const { places } = packDefinition("elysium");
 it("keeps the first island bare and whole pine settlements outside the travel corridors", () => {
@@ -77,8 +76,12 @@ it("keeps the gold and blue stones legible in every generated room during arriva
     expect(units.flat().every(([x]) => x > 0), id).toBe(true);
     expect(triangles, id).toBeLessThan(8000);
     expect(segments, id).toBeLessThan(5000);
-    for (const aspect of [0.46, 1.6, 2.3]) for (const arrival of [true, false]) {
-      const camera = realmCamera(id, aspect, arrival);
+    for (const aspect of [0.46, 1.6, 2.3]) {
+      const h = 720, w = Math.round(h * aspect), floor = shoreFloor(h);
+      const site = realmSite({ id, painting: "./" + places[id].backdrop });
+      const cam = site.region.camera(site, w, h, floor);
+      const foot = projectFoot({ x: 0, y: 0.65, z: 0 }, cam, w, h, floor);
+      const camera = [...cam, foot.projection[1], 1 - foot.projection[2], 0.5];
       expect([...tens, ...units].flat().every((point) => {
         const [x, y] = project(point, camera, aspect);
         return x > .02 && x < .98 && y > .03 && y < .4;

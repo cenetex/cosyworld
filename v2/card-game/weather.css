@@ -395,7 +395,7 @@ body:not([data-dream-reading]) .stage:not([data-place-covered="true"]) > .stage-
 }
 
 .stage:not([data-blind], [data-place-covered="true"]) .portrait:not(
-  [aria-hidden="true"], [data-pose="sleep"], :has(img[data-shade]), :has(.greek-model)
+  [aria-hidden="true"], [data-pose="sleep"], :has(img[data-shade])
 )::before,
 .stage:not([data-blind], [data-place-covered="true"]) .floor-item::before {
   content: "";

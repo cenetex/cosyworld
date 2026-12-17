@@ -1,5 +1,6 @@
 import { modelFamily } from "./stage-cast.mjs";
 import { voidSeed } from "./void-models.mjs";
+import { sculpted } from "./render/stage-figures.mjs";
 import cast from "./shared-cast.json" with { type: "json" };
 import { forestHeight, smoothStep as smooth } from "./landscape/surfaces.mjs";
 import { mix } from "./math.mjs";
@@ -8,7 +9,7 @@ const playableIds = new Set(cast.avatars.map(a => a.id));
 export const playable = id => playableIds.has(id);
 
 const fateIds = new Set(cast.fates.map(a => a.id));
-export const companyRig = id => id.startsWith("greek-") || fateIds.has(id) || !!modelFamily(id) || voidSeed(id) != null;
+export const companyRig = id => id.startsWith("greek-") || fateIds.has(id) || !!modelFamily(id) || voidSeed(id) != null || sculpted(id);
 
 export function pondRig(id) {
   if (playable(id) || id === "keeper") return id;
@@ -16,7 +17,7 @@ export function pondRig(id) {
 }
 
 export function sceneRig(id, company) {
-  const visitor = company || id === "boardyai";
+  const visitor = company || id === "boardyai" || sculpted(id);
   return pondRig(id) ?? (visitor && companyRig(id) ? id : null);
 }
 
@@ -399,7 +400,7 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
   for (const { figure, id, pose } of state.actors) {
     if (!sceneRig(id, false)) continue;
     const lead = id === traveler;
-    const guest = playable(id) && !lead;
+    const guest = (playable(id) || sculpted(id)) && !lead;
     const seat = guest ? next++ : -1;
     const lane = lead ? "vale" : id === "boardyai" ? "keeper" : guest ? lanes[seat] ?? "vale" : id;
     if (figure.hasAttribute("data-shore-extra")) delete figure.dataset.shoreExtra;

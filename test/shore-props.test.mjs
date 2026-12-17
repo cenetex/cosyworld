@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { createWorld } from "../v2/card-game/world.mjs";
 import { heldItem } from "../v2/card-game/held-item.mjs";
-import { objectModel } from "../v2/card-game/black-pond/ink/pond-world.mjs";
+import { objectModel } from "../v2/card-game/realms/pond-world.mjs";
 import { actorProps, stageProps, propKit, propMount } from "../v2/card-game/shore-props.mjs";
 
 const guard = "greek-theban-guard", shield = "greek-theban-shield", spear = "greek-guards-spear";

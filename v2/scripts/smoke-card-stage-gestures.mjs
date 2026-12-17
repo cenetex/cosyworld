@@ -22,7 +22,7 @@ world.actors.vale.heldItem = "lamp";
 world.turn = world.revision = 28;
 const key = "cosyworld.reflected-shore.v1.gestures";
 try {
-  for (const [width, reduced, illustrated] of [
+  for (const [width, reduced, noWebGL] of [
     [1440, false, false],
     [390, false, false],
     [390, true, false],
@@ -34,11 +34,10 @@ try {
       viewport: { width, height: 844 },
       reducedMotion: reduced ? "reduce" : "no-preference",
     });
-    page.setDefaultTimeout(90000);
+    page.setDefaultTimeout(noWebGL ? 15000 : 30000);
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    page.setDefaultTimeout(illustrated ? 15000 : 30000);
-    if (illustrated) await page.addInitScript(withoutWebGL);
+    if (noWebGL) await page.addInitScript(withoutWebGL);
     await page.addInitScript(
       ([key, save, seen]) => {
         localStorage.setItem(key, save);
@@ -53,10 +52,6 @@ try {
     await page.locator('#hand[data-cooling="false"]').waitFor();
     await selectCard(page, "moth");
     const give = await finishActionCaption(page, "give");
-    if (!illustrated) {
-      await page.locator('[data-avatar="vale"] .greek-model[data-lamp]').waitFor();
-      await page.locator('[data-avatar="moth"] .greek-model[data-kind="spirit"]').waitFor();
-    }
     await page.waitForFunction(() => !document.getElementById("cast")
       .getAnimations({ subtree: true }).some(a => a instanceof CSSTransition));
 
@@ -67,7 +62,6 @@ try {
         const box = el.getBoundingClientRect();
         return box.x + box.width / 2;
       };
-      const model = cast.querySelector('[data-avatar="vale"] .greek-model');
       let origin;
       document.addEventListener("pointerdown", () => {
         origin = x(document.querySelector(lamp));
@@ -79,7 +73,6 @@ try {
         const flight = prop.getAnimations().find((a) => a.id === "stage-give");
         const result = {
           count: document.querySelectorAll(lamp).length, origin,
-          retained: model?.isConnected ?? false,
         };
         if (!flight) {
           window.stagedGift = result;
@@ -100,8 +93,7 @@ try {
     });
     await give.click();
     const transfer = await page.waitForFunction(() => window.stagedGift);
-    const { count, origin, path, inFront, retained } = await transfer.jsonValue();
-    assert.equal(retained, !illustrated, "Keep the active model during the handoff");
+    const { count, origin, path, inFront } = await transfer.jsonValue();
     assert.equal(count, 1);
     if (reduced) assert.equal(path, undefined);
     else {
@@ -114,23 +106,17 @@ try {
     await page.waitForFunction(() => !document.getAnimations().some((a) => a.id === "stage-give"));
     assert.equal(await page.locator('#cast [data-item="lamp"]').count(), 1);
     assert.equal(await page.locator('#cast [data-avatar="moth"] [data-item="lamp"]').count(), 1);
-    const palm = page.locator(illustrated
-      ? '#cast [data-avatar="moth"][data-pip-frame="happy-2"] [data-item="lamp"]'
-      : '#cast [data-avatar="moth"]:has(.greek-model) [data-item="lamp"]');
-    const [dx, dy] = await palm.evaluate((el, illustrated) => {
+    const palm = page.locator('#cast [data-avatar="moth"][data-pip-frame="happy-2"] [data-item="lamp"]');
+    const [dx, dy] = await palm.evaluate((el) => {
       const box = el.getBoundingClientRect(), body = el.parentElement.getBoundingClientRect();
-      const hand = el.closest(".portrait").style;
-      const x = illustrated ? .835 : parseFloat(hand.getPropertyValue("--ink-x")) / 100;
-      const y = illustrated ? .325 : parseFloat(hand.getPropertyValue("--ink-y")) / 100;
-      const bail = el.querySelector("[data-ink-prop]") ? .5 - (.991 - .48) * 2.14 / 2.45 : .18;
-      const handle = box.top + box.height * (illustrated ? 1 : bail);
-      return [(box.left + box.width / 2 - body.left) / body.width - x,
-        (handle - body.top) / body.height - y];
-    }, illustrated);
+      const handle = box.top + box.height;
+      return [(box.left + box.width / 2 - body.left) / body.width - .835,
+        (handle - body.top) / body.height - .325];
+    });
     assert(Math.abs(dx) < .02 && Math.abs(dy) < .02, "Lamp rests on Pip's hand");
-    assert.equal(await page.locator("#cast .greek-model[data-lamp]").count(), 0);
+    assert.equal(await page.locator("#cast .greek-model").count(), 0);
     assert.deepEqual(errors, []);
-    console.log("One Lamp, Vale to Pip", illustrated ? "illustrated" : "3D", width, reduced ? "reduced motion" : "animated", path?.length || 0, "frames");
+    console.log("One Lamp, Vale to Pip", noWebGL ? "no-webgl" : "painted", width, reduced ? "reduced motion" : "animated", path?.length || 0, "frames");
     await page.close();
   }
 } finally {

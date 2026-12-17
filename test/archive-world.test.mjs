@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { archiveWorld } from "../v2/card-game/black-pond/ink/archive-world.mjs";
-import { geometry } from "../v2/card-game/black-pond/ink/pond-world.mjs";
+import { archiveWorld } from "../v2/card-game/realms/archive-world.mjs";
+import { geometry } from "../v2/card-game/realms/pond-world.mjs";
 import { packDefinitions } from "../v2/card-game/pack-registry.mjs";
 
 const locations = packDefinitions.flatMap(({ places }) => Object.keys(places))

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { constellations, soulPoint } from "../v2/card-game/black-pond/ink/constellations.mjs";
+import { constellations, soulPoint } from "../v2/card-game/realms/constellations.mjs";
 import { soulCapacity } from "../v2/card-game/star-field.mjs";
 
 const pack = (x,y) => 256 + 2*x + 512*(256 + 2*y);

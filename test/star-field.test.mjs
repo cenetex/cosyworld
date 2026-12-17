@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { packPeople } from "../v2/card-game/pack-registry.mjs";
 import { MAX_FRONTIER_ROOM } from "../v2/card-game/world/elysium-frontier.mjs";
-import { soulPoint } from "../v2/card-game/black-pond/ink/constellations.mjs";
+import { soulPoint } from "../v2/card-game/realms/constellations.mjs";
 import { soulCapacity, starField } from "../v2/card-game/star-field.mjs";
 
 it("reserves the comet for doom, then brightens a fixed light with burial and each gift", () => {

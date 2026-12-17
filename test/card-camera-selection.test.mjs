@@ -1,8 +1,6 @@
 import { expect, it } from "vitest";
 import { cardCamera, cardShot, selectionShot } from "../v2/card-game/card-camera.mjs";
 import { projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
-import { realmCamera, realmDolly, realmFocus } from "../v2/card-game/black-pond/ink/realm-camera.mjs";
-import { fixedCamera } from "../v2/card-game/black-pond/ink/pond-camera.mjs";
 
 const world = { actors: { vale: { place: "well" }, elder: { place: "well" }, pip: { place: "well" } } };
 const holder = id => ({ lamp: "vale", jar: "well" })[id];
@@ -57,22 +55,4 @@ it.each([[390, 844], [1280, 800], [844, 390]])("keeps both heads in a biased pai
       expect(Math.min(left, w - left)).toBeGreaterThan(w * .08);
     }
   }
-});
-
-it.each([true, false])("holds the realm axis and eases the center toward the subject (left %s)", left => {
-  const base = realmCamera("attic", .46);
-  const shot = { ...select(["elder", "lamp"]), left };
-  const preview = realmFocus(base, shot, .46);
-  const tight = realmFocus(base, { ...shot, preview: false, tight: true }, .46);
-  expect(tight[3]).toBe(preview[3]);
-  expect(Math.sign(tight[3] - base[3])).toBe(left ? -1 : 1);
-  expect(tight[4]).toBeGreaterThan(preview[4]);
-  expect(Math.sign(tight[6] - base[6])).toBe(left ? 1 : -1);
-  const move = realmDolly();
-  move("stage", base, 0);
-  expect(move("pair", preview, .27)[6]).toBeCloseTo((base[6] + preview[6]) / 2, 6);
-  const pond = fixedCamera("stage", .46);
-  const fixed = realmFocus(pond, shot, .46, true);
-  expect(fixed.slice(0, 4)).toEqual(pond.slice(0, 4));
-  expect(fixed[6] - pond[6]).toBeCloseTo(preview[6] - base[6], 6);
 });

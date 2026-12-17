@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { packThings } from "../v2/card-game/pack-registry.mjs";
-import { hasRelic, relicModel } from "../v2/card-game/black-pond/ink/relics.mjs";
+import { hasRelic, relicModel } from "../v2/card-game/realms/relics.mjs";
 
 const point = p => p.length === 3 && p.every(Number.isFinite);
 const paint = /^#[0-9a-f]{6}$/u;

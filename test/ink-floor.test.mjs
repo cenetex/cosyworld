@@ -1,17 +1,26 @@
 import { expect, it } from "vitest";
-import { fixedCamera, mark, project, unprojectFloor } from "../v2/card-game/black-pond/ink/pond-camera.mjs";
-import { realmCamera } from "../v2/card-game/black-pond/ink/realm-camera.mjs";
+import { fixedCamera, mark, project, unprojectFloor } from "../v2/card-game/realms/pond-camera.mjs";
+import { roomCamera } from "../v2/card-game/realm-routes.mjs";
+import { projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
+
+function liveCamera(aspect) {
+  const h = 720, w = Math.round(h * aspect), floor = shoreFloor(h);
+  const point = { x: -0.9, y: 0.65, z: 0 };
+  const cam = roomCamera(point, w, h, floor);
+  const foot = projectFoot(point, cam, w, h, floor);
+  return [...cam, foot.projection[1], 1 - foot.projection[2], 0.5];
+}
 
 import { things } from "../v2/card-game/rules.mjs";
-import { geometry } from "../v2/card-game/black-pond/ink/pond-world.mjs";
-import { roomsWorld } from "../v2/card-game/black-pond/ink/rooms-world.mjs";
-import { floorMesh, floorSupport } from "../v2/card-game/black-pond/ink/stage-floor.mjs";
+import { geometry } from "../v2/card-game/realms/pond-world.mjs";
+import { roomsWorld } from "../v2/card-game/realms/rooms-world.mjs";
+import { floorMesh, floorSupport } from "../v2/card-game/realms/stage-floor.mjs";
 
 it("keeps authored prop marks on the ground at every stage aspect and camera yaw", () => {
   for (const aspect of [0.46, 1.52, 2.3]) {
     for (const place of ["pond", "attic", "willows-landing", "elysium-void-002"]) {
       const pond = place === "pond";
-      const camera = pond ? fixedCamera("stage", aspect) : realmCamera(place, aspect);
+      const camera = pond ? fixedCamera("stage", aspect) : liveCamera(aspect);
       const ground = pond ? mark[1] : 0.65;
       for (const point of [
         [0.11, 0.76],
@@ -34,7 +43,7 @@ function prop(id, x, lit = false) {
 }
 
 it("grounds each catalog solid and its strokes after rotating and tilting", () => {
-  const camera = realmCamera("station", 1.6);
+  const camera = liveCamera(1.6);
   for (const id of Object.keys(things)) {
     const { vertices, strokes, contacts, centers } = floorMesh([prop(id, 0.18)], camera, 1.6, "station");
     expect(centers[0][0]).toBe(id);
@@ -71,13 +80,13 @@ it("finds the raised ground, keeping props clear of an obscuring wall", () => {
   g.triangle([-3, 0.78, -1], [0, 0.78, 3], [3, 0.78, -1], "#ffaaee");
   g.triangle([-0.12, 0.65, 0.6], [0.12, 0.65, 0.6], [0, 3, 0.6], "#eeeeee");
   const support = floorSupport(g.pack().vertices, "station");
-  const point = support([0, 0.65, 0], realmCamera("station", 1.6), 1.6, 0.09);
+  const point = support([-0.9, 0.65, 0], liveCamera(1.6), 1.6, 0.09);
   expect(point[1]).toBeCloseTo(0.78);
   expect(Math.abs(point[0])).toBeGreaterThan(0.11);
 });
 
 it("uses a nearby clear mark when the original is hidden by a foreground figure", () => {
-  const camera = realmCamera("station", 1.6);
+  const camera = liveCamera(1.6);
   const support = floorSupport(new Float32Array(), "station");
   const item = { ...prop("oil", 0.24), avoid: [0.24] };
   const { centers } = floorMesh([item], camera, 1.6, "station", support);
@@ -89,8 +98,9 @@ it("fits the six wide marks on top of the train benches during the camera move",
   const g = geometry();
   roomsWorld(g, { id: "train", seed: 31, painting: "" });
   const support = floorSupport(g.pack().vertices, "train");
-  const stage = realmCamera("train", 1.72);
-  const arrival = realmCamera("train", 1.72, true);
+  const stage = liveCamera(1.72);
+  const arrival = [...stage];
+  arrival[2] += 1.18;
   const props = [0.06, 0.15, 0.22, 0.78, 0.86, 0.94].map((x) => prop("oil", x));
   const { centers, contacts } = floorMesh(props, stage, 1.72, "train", support);
   expect(contacts).toHaveLength(24);

@@ -1,9 +1,8 @@
 import { expect, it } from "vitest";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
-import { geometry, objectMesh } from "../v2/card-game/black-pond/ink/pond-world.mjs";
-import { greekWorld } from "../v2/card-game/black-pond/ink/greek-world.mjs";
-import { project } from "../v2/card-game/black-pond/ink/pond-camera.mjs";
-import { realmCamera, realmDolly } from "../v2/card-game/black-pond/ink/realm-camera.mjs";
+import { geometry, objectMesh } from "../v2/card-game/realms/pond-world.mjs";
+import { greekWorld } from "../v2/card-game/realms/greek-world.mjs";
+import { project } from "../v2/card-game/realms/pond-camera.mjs";
 
 const { places } = packDefinition("greek-drama");
 function build(id, painting = places[id].backdrop) {
@@ -33,31 +32,6 @@ it("shows the actual berth, deck and closed gates instead of revealing a route e
   expect(size("greek-gate", "city-gate-closed-day.webp")).toBeGreaterThan(
     size("greek-gate", "city-gate-day.webp"),
   );
-});
-
-it.each([0.46, 1, 1.78, 2.2])("holds the mark through camera transitions at aspect %s", (aspect) => {
-  for (const place of [
-    "greek-academy-porch",
-    "greek-ship",
-    "greek-road-royal",
-    "greek-academy-gallery",
-    "elysium-void-099",
-  ]) {
-    const fixed = realmCamera(place, aspect);
-    const approach = realmCamera(place, aspect, true);
-    const move = realmDolly();
-    move("enter", approach, 0);
-    const halfway = move(place, fixed, 0.27);
-    expect(halfway).not.toEqual(approach);
-    expect(halfway).not.toEqual(fixed);
-    for (const camera of [fixed, approach, halfway]) {
-      const [x, y] = project([0, 0.65, 0], camera, aspect);
-      expect(x).toBeCloseTo(0.5, 2);
-      expect(y).toBeCloseTo(0.761, 2);
-    }
-    expect(move(place, fixed, 0.28)).toEqual(fixed);
-    expect(move("return", approach, 0, false)).toEqual(approach);
-  }
 });
 
 it.each(["greek-household-token", "greek-loom", "elysium-wayfinder", "elysium-ring-outer"])(

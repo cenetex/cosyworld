@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { geometry } from "../v2/card-game/black-pond/ink/pond-world.mjs";
-import { atelier } from "../v2/card-game/black-pond/ink/aegean-art.mjs";
-import { woodlandWorld } from "../v2/card-game/black-pond/ink/woodland-world.mjs";
+import { geometry } from "../v2/card-game/realms/pond-world.mjs";
+import { atelier } from "../v2/card-game/realms/aegean-art.mjs";
+import { woodlandWorld } from "../v2/card-game/realms/woodland-world.mjs";
 import { samples } from "../v2/card-game/landscape/relief.mjs";
 
 const source = samples(12, "grove")("branches");

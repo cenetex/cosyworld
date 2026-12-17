@@ -2,9 +2,9 @@ import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { expect, it } from "vitest";
 import { realmPaths, joinSites } from "../v2/card-game/realm-routes.mjs";
 import { routeSite } from "../v2/card-game/realm-scenes.mjs";
-import { greekWorld } from "../v2/card-game/black-pond/ink/greek-world.mjs";
+import { greekWorld } from "../v2/card-game/realms/greek-world.mjs";
 import { collisionProbe } from "./helpers/realm-collision.mjs";
-import { geometry } from "../v2/card-game/black-pond/ink/pond-world.mjs";
+import { geometry } from "../v2/card-game/realms/pond-world.mjs";
 import { isVault } from "../v2/card-game/landscape/portals.mjs";
 
 const destinations = ["lemnos", "sicily", "argos-tomb", "egypt-tomb", "scythian-crag"].map(v => "greek-" + v);

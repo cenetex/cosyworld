@@ -20,23 +20,20 @@ POND = GAME / "assets/black-pond"
 # Sample the gallery's animation and corrections. Only GPU calls are stubbed.
 SAMPLE = """
 import { readFileSync } from "node:fs";
-import { valeModel } from "./black-pond/vale.mjs";
-import { secondaryMotion } from "./black-pond/secondary.mjs";
+import { shoreRig } from "./shore-rig.mjs";
 const raw = readFileSync(process.argv[1]);
-const doc = JSON.parse(raw.toString("utf8", 20, 20 + raw.readUInt32LE(12)));
 const stub = new Proxy({}, { get: () => () => ({}) });
-const actor = valeModel(stub, raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
-const move = secondaryMotion(doc, actor.skin);
+const actor = await shoreRig(stub, raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
 const frames = {};
 for (const [name, clip] of actor.clips) {
   frames[name] = [];
   for (let i = 0; i < Math.round(clip.duration * 24); i++) {
     actor.pose(i / 24, name);
-    move(1 / 24, true, i === 0);
+    actor.secondary(1 / 24, true, i === 0);
     const pose = Array.from(actor.skin);
     frames[name].push(pose);
     actor.pose(i / 24, name);
-    move(0, true, false);
+    actor.secondary(0, true, false);
     if (actor.skin.some((n, k) => n !== pose[k])) {
       throw new Error("Paused pose changed at " + name + " frame " + i);
     }

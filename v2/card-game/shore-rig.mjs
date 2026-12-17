@@ -1,9 +1,10 @@
-import { sculptDrapery } from "./black-pond/drapery.mjs";
+import { sculptDrapery } from "./render/drapery.mjs";
+import { secondaryMotion } from "./render/secondary.mjs";
 import { bendJoint } from "./shore-combat.mjs";
 import { foldSkirt, restPose } from "./shore-rest.mjs";
-import { portraitEnd, portraitView, shapePortrait } from "./black-pond/face-view.mjs";
-import { portraitInk } from "./black-pond/portrait-ink.mjs";
-import { sculptLocks } from "./black-pond/sculpt-locks.mjs";
+import { portraitEnd, portraitView, shapePortrait } from "./render/face-view.mjs";
+import { portraitInk } from "./render/portrait-ink.mjs";
+import { sculptLocks } from "./render/sculpt-locks.mjs";
 import { cross, dot } from "./math.mjs";
 
 const attributes = ["POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0", "TEXCOORD_0"];
@@ -177,6 +178,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const { joints = [], inverseBindMatrices } = data.skins?.[0] ?? {};
   const bind = joints.length ? floats(inverseBindMatrices) : null;
   const skin = new Float32Array(joints.length * 16);
+  const secondary = data.skins?.[0] ? secondaryMotion(data, skin) : () => {};
   const gait = data.skins?.[0]?.extras?.motion;
   const wheels = gait?.wheelContacts;
   const handle = gait?.grip ?? (wheels && { socket: "LampSocket", handleHeight: 0.273 });
@@ -207,7 +209,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     mirror?.(start, values);
   }
 
-  function anchorArray(a, slots, ids) {
+  function anchorArray(a, slotGroups, ids) {
     const vao = gl.createVertexArray();
     anchorArrays.push(vao);
     gl.bindVertexArray(vao);
@@ -235,17 +237,24 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       gl.bufferData(gl.ARRAY_BUFFER, packed, gl.DYNAMIC_DRAW);
       gl.enableVertexAttribArray(location);
       gl.vertexAttribPointer(location, size, acc.componentType, !!acc.normalized, 0, 0);
-      slots[location].mirror = (start, values) => {
-        const stride = size * Type.BYTES_PER_ELEMENT;
-        const [lo, hi] = gather(start / stride, values);
-        if (lo < hi) dirty.set(gpu, packed);
-      };
+      for (const group of slotGroups) {
+        const slot = group[location];
+        if (!slot) continue;
+        const baseVertex = slot.baseVertex ?? 0;
+        const prev = slot.mirror;
+        slot.mirror = (start, values) => {
+          prev?.(start, values);
+          const stride = size * Type.BYTES_PER_ELEMENT;
+          const [lo, hi] = gather(baseVertex + start / stride, values);
+          if (lo < hi) dirty.set(gpu, packed);
+        };
+      }
     }
     gl.bindVertexArray(null);
     return vao;
   }
 
-  function animateBuffer(slot, index, name, targets, painted) {
+  function animateBuffer(faceSlot, bodySlot, index, name, targets, painted) {
     const base = floats(index);
     const deltas = targets.flatMap((target, key) => {
       const sparse = accessors[target[name]]?.sparse;
@@ -261,6 +270,8 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       const group = deltas.filter(t => (t.key === grip) === hand);
       if (!group.length) continue;
       const face = painted && !hand;
+      const slot = hand ? bodySlot : faceSlot;
+      const baseVertex = slot.baseVertex ?? 0;
       const lo = face ? 0 : 3 * Math.min(...group.map(t => t.ids[0]));
       const hi = face ? 3 * portraitEnd : 3 * (1 + Math.max(...group.map(t => t.ids.at(-1))));
       const rest = base.subarray(lo, hi), points = new Float32Array(rest.length);
@@ -277,7 +288,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         }
       }
       function upload() {
-        update(slot, lo * 4, points);
+        update(slot, (lo - 3 * baseVertex) * 4, points);
       }
       morphs.push({ hand, blendRegion, upload });
     }
@@ -289,9 +300,11 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     blink[1] = weights.length >= 9 ? weights[8] : 0;
     const view = camera && portrait.POSITION && portraitView(skin, camera.turn, camera.ray);
     const grip = weights.length - 1;
-    const sameHand = lastWeights && lastWeights[grip] === weights[grip];
-    const sameFace = lastWeights && view?.yaw === lastView?.yaw && view?.pitch === lastView?.pitch &&
-      weights.every((w, i) => i === grip || w === lastWeights[i]);
+    const sameHand = Math.abs((lastWeights ? lastWeights[grip] : 0) - weights[grip]) < 5e-4;
+    const sameView = (!view && !lastView) ||
+      (Boolean(view && lastView) && Math.abs(view.yaw - lastView.yaw) < 1e-3 && Math.abs(view.pitch - lastView.pitch) < 1e-3);
+    const sameFace = Boolean(lastWeights) && sameView &&
+      weights.every((w, i) => i === grip || Math.abs(w - lastWeights[i]) < 5e-4);
     for (const region of morphs)
       if (!(region.hand ? sameHand : sameFace)) region.blendRegion(weights);
     if (view && !sameFace)
@@ -299,27 +312,126 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         meshes[0].extras.appearance?.lid);
     for (const region of morphs)
       if (!(region.hand ? sameHand : sameFace)) region.upload();
-    lastWeights = weights;
-    lastView = view;
+    if (!sameFace || !sameHand) {
+      if (!lastWeights || lastWeights.length !== weights.length) lastWeights = new Float32Array(weights.length);
+      if (!sameHand) lastWeights[grip] = weights[grip];
+      if (!sameFace) {
+        for (let i = 0; i < grip; i++) lastWeights[i] = weights[i];
+        lastView = view ? { yaw: view.yaw, pitch: view.pitch } : null;
+      }
+    }
   }
 
   const skirts = [];
   const apron = nodes.some(node => node.name === "Apron.Thigh.L");
   const robe = meshes[0].extras?.appearance?.cut === "peplos";
-  const parts = meshes[0].primitives.map(part => {
-    const vao = gl.createVertexArray();
-    gl.bindVertexArray(vao);
+  const parts = meshes[0].primitives.flatMap(part => {
     const a = part.attributes;
     const appearance = meshes[0].extras?.appearance;
     const fibre = accessors[a._FIBER];
     const fibers = fibre && new Int8Array(buffer, offset(fibre), 4 * fibre.count);
     const positions = floats(a.POSITION);
+    const indices = accessors[part.indices];
+    const rawIndices = new Uint16Array(buffer, offset(indices), indices.count);
     if (fibers && part.material === 0) {
-      const triangles = accessors[part.indices];
-      sculptLocks(positions, floats(a.NORMAL), fibers,
-        new Uint16Array(buffer, offset(triangles), triangles.count), appearance);
+      sculptLocks(positions, floats(a.NORMAL), fibers, rawIndices, appearance);
     }
-    const slots = [];
+    const embroidery = fibers && sculptDrapery({
+      positions, normals: floats(a.NORMAL), colors: floats(a.COLOR_0), fibers, appearance,
+      indices: rawIndices,
+    });
+    let details;
+    if (fibers) {
+      const ink = portraitInk(positions, appearance?.hair);
+      details = new Uint8Array(ink.length / 3 * 4);
+      for (let i = 0, j = 0; i < ink.length; i += 3, j += 4) {
+        details[j] = ink[i];
+        details[j+1] = ink[i+1];
+        details[j+2] = ink[i+2];
+      }
+    }
+    const vertexCount = positions.length / 3;
+    let split = null;
+    if (fibers && part.targets && part.material === 0 && vertexCount > portraitEnd) {
+      const gripTarget = accessors[part.targets.at(-1)?.POSITION]?.sparse;
+      const gripIds = gripTarget && new (gripTarget.indices.componentType === 5121 ? Uint8Array : Uint16Array)(
+        buffer, offset(gripTarget.indices), gripTarget.count);
+      if (!gripIds || gripIds.every(id => id >= portraitEnd)) {
+        let faceCount = 0, bodyCount = 0, cross = false;
+        for (let i = 0; i < rawIndices.length; i += 3) {
+          const x = rawIndices[i], y = rawIndices[i + 1], z = rawIndices[i + 2];
+          const fx = x < portraitEnd, fy = y < portraitEnd, fz = z < portraitEnd;
+          if (fx && fy && fz) faceCount += 3;
+          else if (!fx && !fy && !fz) bodyCount += 3;
+          else { cross = true; break; }
+        }
+        if (!cross && faceCount > 0 && bodyCount > 0) {
+          const faceOrder = new Uint16Array(faceCount), bodyOrder = new Uint16Array(bodyCount);
+          let fi = 0, bi = 0;
+          for (let i = 0; i < rawIndices.length; i += 3) {
+            const x = rawIndices[i], y = rawIndices[i + 1], z = rawIndices[i + 2];
+            if (x < portraitEnd) {
+              faceOrder[fi++] = x; faceOrder[fi++] = y; faceOrder[fi++] = z;
+            } else {
+              bodyOrder[bi++] = x - portraitEnd; bodyOrder[bi++] = y - portraitEnd; bodyOrder[bi++] = z - portraitEnd;
+            }
+          }
+          split = { faceOrder, bodyOrder };
+        }
+      }
+    }
+    function buildVao(startVertex, count, order, elementData) {
+      const vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      const slots = [];
+      if (fibers) {
+        const bind = (slot, data, size, type, normalized = false) => {
+          gl.bindBuffer(gl.ARRAY_BUFFER, allocate());
+          gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+          gl.enableVertexAttribArray(slot);
+          gl.vertexAttribPointer(slot, size, type, normalized, 0, 0);
+        };
+        bind(6, (embroidery ?? positions).subarray(3 * startVertex, 3 * (startVertex + count)), 3, gl.FLOAT);
+        bind(7, details.subarray(4 * startVertex, 4 * (startVertex + count)), 4, gl.UNSIGNED_BYTE);
+        bind(8, fibers.subarray(4 * startVertex, 4 * (startVertex + count)), 4, gl.BYTE, true);
+      }
+      attributes.forEach((name, location) => {
+        const index = part.attributes[name];
+        if (index === undefined) return;
+        const acc = accessors[index], gpu = allocate();
+        const size = +acc.type.at(-1);
+        const Type = {5121: Uint8Array, 5123: Uint16Array, 5126: Float32Array}[acc.componentType];
+        const raw = new Type(buffer, offset(acc), acc.count * size);
+        const slice = count === acc.count && startVertex === 0
+          ? raw : raw.subarray(startVertex * size, (startVertex + count) * size);
+        const morph = part.targets && location < 2;
+        const skirt = (apron || robe) && (!split || startVertex >= portraitEnd) && (location === 0 || location === 3);
+        const dynamic = morph || skirt;
+        const full = dynamic ? slice.slice() : null;
+        slots[location] = { gpu, full, baseVertex: startVertex };
+        gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
+        gl.bufferData(gl.ARRAY_BUFFER, full ?? slice, dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(location);
+        gl.vertexAttribPointer(location, size, acc.componentType, !!acc.normalized, 0, 0);
+      });
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, allocate());
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, elementData, gl.STATIC_DRAW);
+      gl.bindVertexArray(null);
+      return { vao, slots, indices: { count: order.length, componentType: indices.componentType }, vertexOffset: startVertex };
+    }
+    const built = split
+      ? [
+          buildVao(0, portraitEnd, split.faceOrder, split.faceOrder),
+          buildVao(portraitEnd, vertexCount - portraitEnd, split.bodyOrder, split.bodyOrder),
+        ]
+      : [buildVao(0, vertexCount, rawIndices, bytes(indices))];
+    const faceSlots = built[0].slots, bodySlots = built[split ? 1 : 0].slots;
+    if (part.targets) {
+      for (const location of [0, 1]) {
+        const index = part.attributes[attributes[location]];
+        if (index !== undefined) animateBuffer(faceSlots[location], bodySlots[location], index, attributes[location], part.targets, !!fibers);
+      }
+    }
     if (apron || robe) {
       const ids = bytes(accessors[a.JOINTS_0]);
       const names = joints.map(i => nodes[i].name);
@@ -328,66 +440,32 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         if (asleep === folded) return;
         folded = asleep;
         ranges ??= foldSkirt(apron, names, positions, ids) ?? [];
-        for (const [location, offset, seated, standing] of ranges) {
-          update(slots[location], offset, asleep ? seated : standing);
+        for (const [location, byteOffset, seated, standing] of ranges) {
+          const stride = location === 3 ? 4 : 12;
+          const target = split && byteOffset >= portraitEnd * stride ? bodySlots : faceSlots;
+          const base = target[location].baseVertex ?? 0;
+          update(target[location], byteOffset - base * stride, asleep ? seated : standing);
         }
       });
     }
-    const embroidery = fibers && sculptDrapery({
-      positions, normals: floats(a.NORMAL), colors: floats(a.COLOR_0), fibers, appearance,
-      indices: new Uint16Array(buffer, offset(accessors[part.indices]), accessors[part.indices].count),
-    });
-    if (fibers) {
-      const bind = (slot, data, size, type, normalized = false) => {
-        gl.bindBuffer(gl.ARRAY_BUFFER, allocate());
-        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(slot);
-        gl.vertexAttribPointer(slot, size, type, normalized, 0, 0);
-      };
-      bind(6, embroidery ?? positions, 3, gl.FLOAT);
-      const ink = portraitInk(positions, appearance?.hair);
-      const details = new Uint8Array(ink.length / 3 * 4);
-      for (let i = 0, j = 0; i < ink.length; i += 3, j += 4) {
-        details[j] = ink[i];
-        details[j+1] = ink[i+1];
-        details[j+2] = ink[i+2];
-      }
-      bind(7, details, 4, gl.UNSIGNED_BYTE);
-      bind(8, fibers, 4, gl.BYTE, true);
-    }
-    attributes.forEach((name, location) => {
-      const index = part.attributes[name];
-      if (index === undefined) return;
-      const acc = accessors[index], gpu = allocate();
-      const morph = part.targets && location < 2;
-      const dynamic = morph || ((apron || robe) && (location === 0 || location === 3));
-      const full = dynamic ? (location === 3 ? bytes(acc) : floats(index)).slice() : null;
-      slots[location] = { gpu, full };
-      gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
-      gl.bufferData(gl.ARRAY_BUFFER, full ?? bytes(acc), dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(location);
-      gl.vertexAttribPointer(location, +acc.type.at(-1), acc.componentType, !!acc.normalized, 0, 0);
-      if (morph) animateBuffer(slots[location], index, name, part.targets, !!fibers);
-    });
-    const indices = accessors[part.indices];
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, allocate());
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, bytes(indices), gl.STATIC_DRAW);
-    gl.bindVertexArray(null);
     if (visitPart) {
       const grip = accessors[part.targets?.at(-1)?.POSITION]?.sparse;
-      visitPart(part.material, vao, {
+      const slotGroups = split ? [faceSlots, bodySlots] : [faceSlots];
+      visitPart(part.material, built[0].vao, {
         positions, fibers, appearance,
-        anchors: ids => anchorArray(a, slots, ids),
+        anchors: ids => anchorArray(a, slotGroups, ids),
         grip: grip?.indices.componentType === 5123
           ? new Uint16Array(buffer, offset(grip.indices), grip.count) : null,
         normals: floats(a.NORMAL),
         colors: floats(a.COLOR_0),
         joints: joints.length ? bytes(accessors[a.JOINTS_0]) : null,
         names: joints.map(i => nodes[i].name),
-        indices: new Uint16Array(buffer, offset(indices), indices.count),
+        indices: rawIndices,
       });
     }
-    return { vao, material: part.material, indices };
+    return built.map(({ vao, indices: partIndices, vertexOffset }) => ({
+      vao, material: part.material, indices: partIndices, vertexOffset,
+    }));
   });
 
   function sample(name, time) {
@@ -499,6 +577,14 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       if (!rest && face?.length === 9 && weights.length === 10) {
         if (weights === meshes[0].weights) weights = weights.slice();
         for (let i = 0; i < 9; i++) weights[i] = face[i];
+      } else if (!rest && camera?.eyeWeights && weights.length === 10) {
+        if (weights === meshes[0].weights) weights = weights.slice();
+        const { eye, lid, blink: b } = camera.eyeWeights;
+        weights[3] = Math.min(1, weights[3] + 0.07 * b);
+        weights[4] = Math.max(0, weights[4] - 0.08 * b);
+        weights[5] = Math.max(0, weights[5] - 0.08 * b);
+        weights[6] = -eye;
+        weights[7] = weights[8] = lid;
       }
       morph(weights, camera);
     }
@@ -512,14 +598,16 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     return held;
   }
 
-  function draw(partLocation) {
+  function draw(partLocation, offsetLocation) {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, texture);
-    for (const { vao, material, indices } of parts) {
+    for (const { vao, material, indices, vertexOffset = 0 } of parts) {
       gl.bindVertexArray(vao);
       gl.uniform1i(partLocation, material);
+      if (offsetLocation) gl.uniform1i(offsetLocation, vertexOffset);
       gl.drawElements(gl.TRIANGLES, indices.count, indices.componentType, 0);
     }
+    if (offsetLocation) gl.uniform1i(offsetLocation, 0);
     gl.bindVertexArray(null);
   }
   const soles = wheels ? [0, 6].map(i => {
@@ -563,6 +651,6 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     m[13] -= rig.ground;
     return m;
   }
-  const rig = { skin, clips, pose, draw, soles, dispose, bone, blink, ground: 0, stride: gait?.stride };
+  const rig = { skin, clips, pose, secondary, draw, soles, dispose, bone, blink, ground: 0, stride: gait?.stride };
   return rig;
 }

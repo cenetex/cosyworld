@@ -1,16 +1,16 @@
 import { amber, castPalette } from "./stage-palette.mjs";
-import { portraitCenter } from "./black-pond/ink/seated.mjs";
+import { portraitCenter } from "./render/seated.mjs";
 import { actorHeight, placement, playable } from "./shore-route.mjs";
 import { expressionTrack } from "./live-expression.mjs";
 import { shoreRig } from "./shore-rig.mjs";
 import { accessoryKit } from "./shore-accessories.mjs";
 import { propKit } from "./shore-props.mjs";
-import { brush, paintVertex, paintFragment } from "./black-pond/paint.mjs";
-import { pen, strokePart } from "./black-pond/ink/surface-ink.mjs";
-import { spiritPaths } from "./black-pond/ink/spirits.mjs";
-import { characterPaths } from "./black-pond/ink/portrait-paths.mjs";
-import { lampPaths } from "./black-pond/ink/lamp-paths.mjs";
-import { link, tracer } from "./black-pond/ink/tracing.mjs";
+import { brush, paintVertex, paintFragment } from "./render/paint.mjs";
+import { pen, strokePart } from "./render/surface-ink.mjs";
+import { spiritPaths } from "./render/spirits.mjs";
+import { characterPaths } from "./render/portrait-paths.mjs";
+import { lampPaths } from "./render/lamp-paths.mjs";
+import { link, tracer } from "./render/tracing.mjs";
 
 const vertex = `#version 300 es
 precision highp float;
@@ -266,6 +266,7 @@ function uniforms(gl) {
       "footR",
       "edgeLight", "keyLight",
       "part",
+      "vertexOffset",
       "lit",
       "turn",
       "stride",
@@ -372,6 +373,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
   }[id] ?? [1, 0.83, 0.53];
   let lastTurn,
     lastTime,
+    resetSecondary = true,
     glance = 0, light = 0, speech = 0;
   function renderActor(
     {
@@ -400,6 +402,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       held,
       props = [],
       shade,
+      speechLevel = null,
     },
     figure,
   ) {
@@ -431,9 +434,11 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       ? { ...route.climb, carrying } : null;
     const walking = 1 - (climb?.weight ?? 0);
     const strength = resting ? 0 : (route?.stride ?? 0) * walking;
-    const seconds = Math.min(0.12, Math.max(0, (now - lastTime) / 1000));
+    const rawDt = lastTime == null ? 0 : (now - lastTime) / 1000;
+    const seconds = Math.min(0.12, Math.max(0, rawDt));
     const ease = reduced || lastTime == null ? 1 : 1 - Math.exp(-11 * seconds);
     lastTime = now;
+    const eyeTime = prior ? prior.time : time;
     const aim = !combat && !route?.walking && !reduced ? preview || 0 : 0;
     glance += (aim - glance) * ease;
     light += ((route?.keyLight ?? 0) - light) * ease;
@@ -448,7 +453,9 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       ? { weights: [.14, .14, .75, .1, .24, .24, turn > 0 ? -.18 : .18, 0, 0] }
       : !reduced && !resting && !combat && !route?.walking &&
       !route?.reach && !route?.trading && !transfer && !prior && !aim
-      ? expressionAt(time, expression, facing, fates, mood) : null;
+      ? expressionAt(time, expression, facing, fates, mood, speechLevel) : null;
+    const eyes = !face && !reduced && !resting && !sleepBust && framing !== "portrait"
+      ? expressionAt.eyes(eyeTime, facing, fates) : null;
     const beat = speech > .005 ? speech * (.5 + .5 * Math.sin(now / 530)) : 0;
     const acting =
       combat ||
@@ -497,12 +504,19 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       if (!transfer && figure.dataset.offering) lamp = false;
     }
     const grip = model.pose(time, name, prior, mix, resting ? null : acting, reach, {
-      turn, ray: route?.ray, portraitWeights: face?.weights,
+      turn, ray: route?.ray, portraitWeights: face?.weights, eyeWeights: eyes,
     }, climb);
+    const bust = !route && framing === "portrait";
+    if (resting) {
+      resetSecondary = true;
+    } else {
+      const activeSecondary = !reduced && !bust;
+      model.secondary(rawDt, activeSecondary, resetSecondary || !activeSecondary);
+      resetSecondary = !activeSecondary;
+    }
     const c = Math.cos(turn),
       s = Math.sin(turn);
     const ratio = route ? 1 : frame().width / frame().height;
-    const bust = !route && framing === "portrait";
     let center = 0.5, soles = route ? 0.88 : resting ? 0.94 : 0.908;
     const left = model.soles[0](),
       right = model.soles[1]();
@@ -594,6 +608,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       gl.uniform1f(u.lit, Number(lamp && lit));
       gl.uniform1f(u.night, palette.night);
       gl.uniform1i(u.part, -1);
+      gl.uniform1i(u.vertexOffset, 0);
       gl.uniform1i(u.isLamp, 0);
       if (u.current === posed) return;
       u.current = posed;
@@ -617,7 +632,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.depthMask(true);
       }
-      model.draw(u.part);
+      model.draw(u.part, u.vertexOffset);
       for (const worn of accessories) {
         wear(worn);
         worn.rig.draw(u.part);

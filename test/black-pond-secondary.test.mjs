@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { secondaryMotion } from "../v2/card-game/black-pond/secondary.mjs";
+import { secondaryMotion } from "../v2/card-game/render/secondary.mjs";
 
 function rig(proxyX = 3) {
   const skin = new Float32Array(32);

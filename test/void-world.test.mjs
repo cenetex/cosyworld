@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { voidWorld } from "../v2/card-game/black-pond/ink/void-world.mjs";
+import { voidWorld } from "../v2/card-game/realms/void-world.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 
 const { places } = packDefinition("elysium");

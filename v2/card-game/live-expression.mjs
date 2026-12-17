@@ -51,8 +51,22 @@ export function expressionTrack(id) {
   const period = 3.32 + 1.37 * offset;
   const weights = new Float32Array(9);
   const face = { weights, nod: 0, tilt: 0, gaze: 0 };
+  const eyesOut = { eye: 0, lid: 0, blink: 0 };
   let lastOpening = 0, lastTime = 0;
-  return (time, role, facing, fates, mood = "neutral") => {
+  function sampleEyes(time, facing, fates, hold = 1.85, base = 0.49, smile = 0) {
+    const t = time * pace + 4.8 * offset;
+    const direction = facing === "left" ? -1 : 1;
+    const wild = fates?.mad || fates?.raving ? 1 : 0;
+    const blink = (1 - wild) * blinkTrack(time, period, 2.75 * offset);
+    const micro = 0.05 * (2 * hash(Math.floor(t * 3.1), 5) - 1);
+    const eye = direction * Math.max(0.02, base - 0.3 * fixation(t, hold, 0.08, 3) + micro) * (1 - 0.15 * blink);
+    const lid = fates?.blind ? 1 : (1 - wild) * Math.min(1, blink + (1 - blink) * 0.08 * smile);
+    eyesOut.eye = eye;
+    eyesOut.lid = lid;
+    eyesOut.blink = blink;
+    return eyesOut;
+  }
+  function sample(time, role, facing, fates, mood = "neutral", speechLevel = null) {
     if (!role) return null;
     const t = time * pace + 4.8 * offset;
     const direction = facing === "left" ? -1 : 1;
@@ -65,8 +79,16 @@ export function expressionTrack(id) {
     const pause = smooth(clamp(1.6 + 1.95 * Math.sin(2.97 * t)));
     const syllable = 0.5 + 0.5 * Math.sin(21.7 * t + 1.12 * Math.sin(7.5 * t));
     const dt = time - lastTime;
+    const envelope = typeof speechLevel === "number" && Number.isFinite(speechLevel);
     if (speaking) {
-      lastOpening = fates?.mute ? 0 : pause * (0.72 + 0.28 * stress) * smooth(syllable);
+      if (envelope) {
+        const target = fates?.mute ? 0 : clamp(speechLevel);
+        const stepDt = dt > 0 && dt <= 0.15 ? dt : 0.042;
+        const tau = target >= lastOpening ? 0.028 : 0.065;
+        lastOpening += (target - lastOpening) * (1 - Math.exp(-stepDt / tau));
+      } else {
+        lastOpening = fates?.mute ? 0 : pause * (0.72 + 0.28 * stress) * smooth(syllable);
+      }
       lastTime = time;
     } else if (dt <= 0 || dt > 0.5 || fates?.mute) lastOpening = 0;
     const opening = speaking ? lastOpening : lastOpening * (1 - clamp(dt / 0.14));
@@ -85,10 +107,7 @@ export function expressionTrack(id) {
     const base = speaking ? 0.33 : waiting ? 0.42 : 0.49;
     const gaze = direction * (base - 0.3 * fixation(t, hold, 0.6, 3));
     const wild = fates?.mad || fates?.raving ? 1 : 0;
-    const blink = (1 - wild) * blinkTrack(time, period, 2.75 * offset);
-    const micro = 0.05 * (2 * hash(Math.floor(t * 3.1), 5) - 1);
-    const eye = direction * Math.max(0.02, base - 0.3 * fixation(t, hold, 0.08, 3) + micro) * (1 - 0.15 * blink);
-    const lid = fates?.blind ? 1 : (1 - wild) * Math.min(1, blink + (1 - blink) * 0.08 * smile);
+    const { eye, lid, blink } = sampleEyes(time, facing, fates, hold, base, smile);
     weights[0] = smile;
     weights[1] = smile * 0.84;
     weights[2] = 0.79 - 1.76 * opening;
@@ -98,10 +117,14 @@ export function expressionTrack(id) {
     weights[6] = -eye;
     weights[7] = weights[8] = lid;
     const nod = waiting ? 0.6 : reacting ? 1.5 : 2.8;
-    face.nod = speaking ? 4.2 * beat * pause : nod * Math.pow(stress, 4);
+    face.nod = speaking
+      ? 4.2 * beat * (envelope ? 0.35 + 0.65 * lastOpening : pause)
+      : nod * Math.pow(stress, 4);
     const tilt = reacting && mood === "grief" ? -3.2 : -1.6;
     face.tilt = direction * (speaking ? 2.8 * Math.sin(2.13 * t) : tilt) + 4.5 * wild * Math.sin(0.9 * t);
     face.gaze = gaze;
     return face;
-  };
+  }
+  sample.eyes = (time, facing, fates) => sampleEyes(time, facing, fates);
+  return sample;
 }

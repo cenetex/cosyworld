@@ -6,11 +6,10 @@ import { createWorld } from "../v2/card-game/world.mjs";
 import { portrait } from "../v2/card-game/scene.mjs";
 import { greekCast } from "../v2/card-game/greek-models.mjs";
 import { voidSeed } from "../v2/card-game/void-models.mjs";
-import { pondRig, sceneRig } from "../v2/card-game/shore-route.mjs";
+import { companyRig, pondRig, sceneRig } from "../v2/card-game/shore-route.mjs";
 import { modelFamily, stageFiles, stageRecipe } from "../v2/card-game/stage-cast.mjs";
-import { sculpted, sculpture } from "../v2/card-game/black-pond/ink/stage-figures.mjs";
+import { sculpted, sculpture } from "../v2/card-game/render/stage-figures.mjs";
 import { stageRole, storyPortrait } from "../v2/card-game/greek-stage.mjs";
-import { stageModelAllowed } from "../v2/card-game/greek-stage-policy.mjs";
 
 const ids = Object.keys(people);
 const baseWorld = () => createWorld({ seed: 31, packScopes: { "greek-drama": "full" } });
@@ -45,13 +44,8 @@ it("can put every default role to sleep, including the gate guard", () => {
     expect(storyPortrait(actor), id).toBe(false);
   }
 });
-it("preserves story art, custom portraits and obscured stages", () => {
+it("preserves story art and resolves exile forms", () => {
   const world = baseWorld();
-  const actor = sleeping(world, "fate-death");
-  const base = { locationId: "greek-fates-terrace" };
-  expect(stageModelAllowed(actor, null, base)).toBe(true);
-  for (const key of ["obscured", "reviewing", "drawn", "combat", "held"])
-    expect(stageModelAllowed(actor, null, { ...base, [key]: true }), key).toBe(false);
   for (const id of ["greek-guard", "fate-blind", "vale", "solar-chamuel"]) {
     const sketch = { id, pose: "sleep", cutout: "./artwork.png" };
     expect(storyPortrait(stageRole(sketch, world, world.actors[id].place)), id).toBe(true);
@@ -81,6 +75,16 @@ it("selects each Solar role on both sides of the temple threshold", () => {
     }
   }
 });
+it("routes all 18 sculpted procedural creatures to shore rigs", () => {
+  const list = ids.filter(sculpted);
+  expect(list).toHaveLength(18);
+  for (const id of list) {
+    expect(companyRig(id), id).toBe(true);
+    expect(sceneRig(id, true), id).toBe(id);
+    expect(sceneRig(id, false), id).toBe(id);
+  }
+});
+
 it("builds complete finite triangle and ink buffers for both poses of every sculpted resident", () => {
   for (const id of ids.filter(sculpted)) {
     for (const asleep of [false, true]) {

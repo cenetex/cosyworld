@@ -4,7 +4,6 @@ import unittest
 from pathlib import Path
 
 from build import GAME, HERE, POND, compile_model, master
-from pack import catalogue
 from residents import OUTFITS, STYLES, resident
 
 RECIPES = json.loads((HERE / "recipes.json").read_text())
@@ -26,11 +25,6 @@ class Casting(unittest.TestCase):
                 self.assertEqual(
                     file.read_bytes(), (POND / file.name).read_bytes(), file.name
                 )
-
-            self.assertEqual(
-                catalogue(Path(folder), [a["id"] for a in cast]),
-                (GAME / "black-pond" / "clips.json").read_text(),
-            )
 
     def test_stable_background_cast(self):
         pairs = {}

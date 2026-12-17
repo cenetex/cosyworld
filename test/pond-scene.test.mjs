@@ -8,11 +8,11 @@ import {
   mark,
   stillLife,
   glass,
-} from "../v2/card-game/black-pond/ink/pond-camera.mjs";
+} from "../v2/card-game/realms/pond-camera.mjs";
 import {
   landscape,
   objectMesh,
-} from "../v2/card-game/black-pond/ink/pond-world.mjs";
+} from "../v2/card-game/realms/pond-world.mjs";
 
 it("keeps existing landscape samples in the standalone studio", () => {
   expect(

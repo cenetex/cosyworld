@@ -1,10 +1,8 @@
 import { expect, it } from "vitest";
 import { packOf, places, things } from "../v2/card-game/rules.mjs";
-import { inkRegion } from "../v2/card-game/greek-stage-policy.mjs";
-import { geometry, landscape, objectMesh } from "../v2/card-game/black-pond/ink/pond-world.mjs";
-import { sceneBuilder, skyFor } from "../v2/card-game/black-pond/ink/pond-stage.mjs";
-import { project } from "../v2/card-game/black-pond/ink/pond-camera.mjs";
-import { realmCamera } from "../v2/card-game/black-pond/ink/realm-camera.mjs";
+import { inkRegion } from "../v2/card-game/greek-stage.mjs";
+import { geometry, landscape, objectMesh } from "../v2/card-game/realms/pond-world.mjs";
+import { sceneBuilder, skyFor } from "../v2/card-game/realms/stage-meta.mjs";
 
 function build(id, painting = places[id].backdrop || "") {
   const draw = sceneBuilder(id);
@@ -26,22 +24,11 @@ function checkMesh(id, { vertices, strokes, count, lights }) {
   expect(count, id).toBeGreaterThan(0);
 }
 
-it("routes every playable place to a fixed stage and preserves the cast mark at both ends of travel", () => {
+it("routes every playable place to a fixed stage builder", () => {
   for (const id of Object.keys(places)) {
     expect(inkRegion(id, packOf(id)?.id), id).toBeTruthy();
     expect(sceneBuilder(id) === null, id).toBe(id === "pond");
     checkMesh(id, build(id));
-    if (id === "pond") continue;
-    for (const aspect of [0.46, 1.6]) {
-      const shot = realmCamera(id, aspect);
-      const arrival = realmCamera(id, aspect, true);
-      expect(shot).not.toEqual(arrival);
-      for (const camera of [shot, arrival]) {
-        const [x, y] = project([0, 0.65, 0], camera, aspect);
-        expect(x, id).toBeCloseTo(0.5);
-        expect(y, id).toBeCloseTo(0.761);
-      }
-    }
   }
 }, 45000);
 

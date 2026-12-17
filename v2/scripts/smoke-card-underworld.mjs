@@ -28,9 +28,8 @@ try {
     page.on("pageerror", error => errors.push(error.message));
     async function checkScene(id) {
       await revealOpening(page);
-      const canvas = page.locator('#stage > canvas[data-ink-place="' + id + '"]');
+      const canvas = page.locator('#stage[data-shore="' + id + '"] #shore-canvas');
       await canvas.waitFor({ state: "visible" });
-      assert(Number(await canvas.getAttribute("data-scene-paths")) > 100, id);
       if (process.env.OUTPUT) {
         await mkdir(process.env.OUTPUT, { recursive: true });
         await page.waitForTimeout(900);

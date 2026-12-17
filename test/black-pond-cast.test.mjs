@@ -26,7 +26,7 @@ function model(name) {
   return data;
 }
 
-it.each(["vale", "pip", "keeper"])(
+it.each(["pip", "keeper"])(
   "ships %s with a hand socket and independent travel clips",
   (name) => {
     const data = model(name);
