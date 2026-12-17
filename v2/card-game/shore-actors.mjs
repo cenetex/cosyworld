@@ -1,3 +1,4 @@
+import { portraitHeads } from "./shore-focus.mjs";
 import { modelFamily } from "./stage-cast.mjs";
 import { voidModels, voidSeed } from "./void-models.mjs";
 import { shareContext, shareModel, unshareModel } from "./cast-portraits.mjs";
@@ -255,6 +256,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id, live = (
           pose.turn = sign * (1.12 + (angle - 1.12) * t * t * (3 - 2 * t));
         }
         const [dx, y] = draw({ ...pose, now });
+        if (draw.head) portraitHeads.set(canvas, draw.head);
         grip(draw.hasHeld, dx, y, h);
         if (!last && (gl.isContextLost() || gl.getError() !== gl.NO_ERROR))
           return dispose();

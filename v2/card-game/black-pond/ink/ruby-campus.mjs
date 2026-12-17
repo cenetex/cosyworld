@@ -252,7 +252,7 @@ export function lunchCounter(a) {
   }
   for (let i = -6; i < 6; i++)
     for (let j = 0; j < 2; j++)
-      a.panel((i + .5) * .19, 1.19 + j * .19, -1.75, .19, .19, (i + j) % 2 ? ink : chrome);
+      a.panel((i + .5) * .19, 1.19 + j * .19, -1.75, .19, .19, (i + j) % 2 ? "#502e3b" : "#edbe98");
 }
 
 export function booth({ block, stroke }, d, z) {

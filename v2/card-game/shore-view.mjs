@@ -1,3 +1,5 @@
+import { stageTint } from "./stage-palette.mjs";
+import { reactionPartner, writeShoreFocus } from "./shore-focus.mjs";
 import { starField } from "./star-field.mjs";
 import {
   advance,
@@ -113,7 +115,7 @@ export function createShoreView({
     start = 0,
     walk = false;
   const getPalette = () => stageLight(stage).outside;
-  const data = new Float32Array(688);
+  const data = new Float32Array(700);
   const shadows = data.subarray(16, 56);
   const water = data.subarray(56, 60);
   const air = data.subarray(60, 64);
@@ -394,10 +396,7 @@ export function createShoreView({
         const seated = frame.kind === "face" && state.site.id === "greek-harbor" && actor.rest === "Sleep";
         return { ...p, y: p.y + pose.metres * (seated ? .48 : 1) };
       };
-      const listener = frame.kind === "reaction" && !frame.partner
-        ? state.actors.find(actor => !actor.leaving && actor.id !== frame.subject &&
-          actor.slot === (frame.subject === state.traveler ? 1 : 0)) : null;
-      const a = head(frame.subject), b = head(frame.partner ?? listener?.id);
+      const a = head(frame.subject), b = head(reactionPartner(state, frame));
       const pending = (frame.subject && !a) || (frame.partner && !b);
       if (pending && state.retryFrame !== frame) {
         state.retryFrame = frame;
@@ -606,7 +605,15 @@ export function createShoreView({
       }
       if (state.low || (region.streamed && (!walk || walk.route?.a.region.streamed))) water[3] = -1;
       models?.step(now, { lights, shadows, water, air });
-      castLights(shadows, state, !state.company && stage.hasAttribute("data-combat"), crowd);
+      const combat = stage.hasAttribute("data-combat");
+      castLights(shadows, state, !state.company && combat, crowd);
+      data.set(state.tint, 696);
+      if (walk?.tint) {
+        const from = walk.tint;
+        for (let i = 0; i < 3; i++) data[696 + i] += (from[i] - state.tint[i]) * (1 - t);
+      }
+      writeShoreFocus(data, state, combat && !state.company ? canvas.getBoundingClientRect() : rect,
+        combat, walk ? t : null, gaze);
       data[0] = w;
       data[1] = h;
       data[2] = time;
@@ -712,6 +719,7 @@ export function createShoreView({
       const move = moved && canWalk && state.traveler === traveler && world.turn === state.turn + 1 &&
         travelEvent(world, traveler, state.id, id);
       walk = crossing(state, site, move, reducedMotion.matches || stage.hasAttribute("data-combat"));
+      if (walk) walk.tint = state.tint;
       if (walk?.route) {
         walk.origins = new Map(state.actors.map(a => [a.id, placement.get(a.figure)?.point]));
         walk.palette = state.palette;
@@ -745,6 +753,8 @@ export function createShoreView({
       seed: world.run?.seed,
       company,
       meeting: encounter,
+      beat: !moved && previous?.beat,
+      tint: stageTint(id, night),
       performance: live,
       frame: input.frame, continuous: !!state && !moved,
       line: !walk && !encounter && input.speaker && visible.some(a => a.id === input.speaker)
@@ -814,6 +824,10 @@ export function createShoreView({
     schedule();
   });
   stage.addEventListener("standoff", ({ detail }) => {
+    if (state) {
+      state.beat = detail?.beat;
+      schedule();
+    }
     const cue = state?.meeting;
     if (cue?.kind !== "fight") return;
     if (detail?.phase === "telegraph") {
@@ -836,9 +850,10 @@ export function createShoreView({
           a.id === id && a.figure.dataset.shoreModel === id))) return;
     const link = sceneLink(state.id, detail.to);
     if (!link) return;
-    state = { ...state, id: detail.to, site: scenes.get(detail.to) };
+    const tint = state.tint;
+    state = { ...state, id: detail.to, tint: stageTint(detail.to, state.night), site: scenes.get(detail.to) };
     start = performance.now();
-    const crossing = { ...link, companion: detail.companion, from: new Set([detail.companion]), finish: detail.finish };
+    const crossing = { ...link, tint, companion: detail.companion, from: new Set([detail.companion]), finish: detail.finish };
     walk = crossing;
     delete stage.dataset.shoreTarget;
     stage.setAttribute("data-shore-walking", "");

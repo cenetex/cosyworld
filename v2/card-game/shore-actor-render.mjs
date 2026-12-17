@@ -517,6 +517,13 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       center -= (c * hx + s * hz) * scale / ratio;
       soles = (resting ? .31 : .374) + (hy + rayY * (c * hz - s * hx)) * scale;
     }
+    const head = model.bone("Head");
+    if (head) {
+      const hx = head[12] + .11 * head[4], hy = head[13] + .11 * head[5], hz = head[14] + .11 * head[6];
+      const side = c * hx + s * hz, forward = c * hz - s * hx;
+      if (route) route.head = [side, hy, forward];
+      else renderActor.head = [center + side * scale / ratio, soles - (hy + rayY * forward) * scale, height * scale];
+    }
     function contact(location, [x, y, z]) {
       if (!roll) z *= 1 + 0.26 * strength;
       gl.uniform3f(location, c * x + s * z, y - ground, c * z - s * x);
