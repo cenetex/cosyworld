@@ -809,7 +809,6 @@ async function standoff() {
         const bone = gl.getUniformLocation(program, `bones[${joint}]`);
         return Array.from(gl.getUniform(program, bone));
       };
-      // A new portrait can receive its telegraph before the first draw.
       sample = function capture() {
         if (sample !== capture) return;
         const actor = chest(actorId), target = chest(targetId);
