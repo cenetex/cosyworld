@@ -612,6 +612,7 @@ export function countryside(joins, origin, seed, approaches = []) {
     const nearby = greek ? rooms.filter(([u, , v]) => Math.abs(u-x) < 24 && Math.abs(v-z) < 26) : [];
     const floor = !site.region.streamed && floorAt(site.region);
     return (l, r, low, high, b, f) => {
+      if (site.id === "forest-cottage" && f < z - .41 && b >= z - 4.25) return false;
       if (site.id === "greek-road-scythia" && b >= z-.32 && high <= y+.66 && low >= y+.44) return false;
       if (berth && l >= x - 4.6 && r <= x + 6 && b >= z - 5.2 && f <= z + 4.7) return false;
       for (const [u, h, v] of nearby)
