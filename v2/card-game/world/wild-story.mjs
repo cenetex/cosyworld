@@ -49,6 +49,7 @@ export function wildFocus(s, traveler, number, step) {
 }
 
 export function wildStep(before, s, traveler, number, step, event) {
+  if (event.verb === "wait") return step;
   const actor = s.actors[traveler], from = before.actors[traveler].place, here = actor.place;
   const moved = walk(before, s, traveler, event), together = moved && escort(s, event);
   const met = id => meets(event, id);
@@ -86,7 +87,7 @@ export function wildStep(before, s, traveler, number, step, event) {
     case 19: {
       const visitor = [guest, watcher].some(met) || (together && event.targetId !== host);
       const supper = edible(event.itemId) && (event.verb === "drop" && held(s, event.itemId) === cottage ||
-        event.verb === "eat" && (event.accepted || event.sharedWithIds?.length));
+        event.verb === "eat" && (event.accepted && event.targetId || event.sharedWithIds?.length));
       if (step && here === cottage && (supper || together && visitor)) return 10;
       return visitor || met(host) && supper ? 1 : step;
     }
