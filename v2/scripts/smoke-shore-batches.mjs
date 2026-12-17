@@ -128,13 +128,48 @@ export async function checkTerrainBatches(browser, origin) {
         span += Math.abs(start[i] - end[i]);
         errorSum += Math.abs(middle[i] - (start[i] + end[i]) / 2);
       }
-      return { counts, phases, error: gl.getError(), span: span / 4096, skyError: errorSum / 4096 };
+      gpu._clear_terrain();
+      data[59] = -1;
+      gpu.vertices = buildTerrain(({ quad }) => quad("#ff3300", [
+        [-2, .3, -3], [2, .3, -3], [2, 1.55, -3], [-2, 1.55, -3],
+      ]))[0].vertices;
+      if (!gpu._add_batch(gpu.vertices.length / 9, 0, 0)) throw Error("Backdrop upload failed");
+      gpu.drawCast = () => {
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(72, 111, 32, 32);
+        gl.clearColor(.6, .3, .2, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.disable(gl.SCISSOR_TEST);
+      };
+      const washes = [1, 3].map(mode => {
+        data[3] = mode;
+        function sample(strength, depth = 1.6, mirror = 0) {
+          data[15] = mirror;
+          data.set([.45, .75, depth, .72, .55, .75, depth, mode === 1 ? 0 : .72], 176);
+          data.set([.38, .6, .89, strength], 184);
+          if (!gpu._frame(256, 256, mode, 0)) throw Error("Backdrop frame failed");
+          return [[88, 128], [128, 128], [128, 216]].map(([x,y]) => {
+            gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+            return Array.from(pixels.subarray(0, 3));
+          });
+        }
+        return { off: sample(0), on: sample(1), front: sample(1, 5),
+          mirror: sample(0, 1.6, -2), crossing: sample(1, 1.6, -2) };
+      });
+      return { counts, phases, washes, error: gl.getError(), span: span / 4096, skyError: errorSum / 4096 };
     });
     const full = 15 + 3 * 45 * 6;
     const front = 15 + 45 * 6;
     assert.ok(result.span > 20, "sky endpoints must be visibly different");
     assert.ok(result.skyError < 3, "sky pixels must blend smoothly at mid-crossing");
     assert.equal(result.error, 0);
+    for (const { off, on, front, mirror, crossing } of result.washes) {
+      assert.deepEqual(on[0], off[0], "the actor stays crisp");
+      assert.ok(off[1][0] - on[1][0] > 10, "the wash softens bright scenery behind the actor");
+      assert.deepEqual(on[2], off[2], "the sky keeps its own color");
+      assert.deepEqual(front, off, "foreground scenery stays untouched");
+      assert.deepEqual(crossing, mirror, "the mirror keeps its own treatment");
+    }
     assert.deepEqual(result.phases, [
       [10, 10, 10, 10, 10, 10, 10],
       [10, 10, 10, 10, 5, 1, 0],
