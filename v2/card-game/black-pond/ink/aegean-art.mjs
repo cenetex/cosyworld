@@ -1,7 +1,7 @@
 const sun = "#ffdfa2";
 const tau = Math.PI * 2;
 const steps = (n, fn) => Array.from({ length: n + 1 }, (_, i) => fn(i / n, i));
-export function atelier({ triangle, stroke }, random) {
+export function atelier({ triangle, stroke, plant }, random) {
   let index = 0;
   const roll = () => random(index++);
   function quad(a, b, c, d, k, tag = 0) {
@@ -208,6 +208,7 @@ export function atelier({ triangle, stroke }, random) {
     }
   }
   function cypress(x, y, z, h) {
+    const finish = plant?.(x, y, z, .06, h);
     const r = h * (0.057 + 0.037 * roll());
     block(x, y, z, 0.105, h * 0.28, 0.09, "#4a3643");
     turn(
@@ -239,8 +240,10 @@ export function atelier({ triangle, stroke }, random) {
         1 + roll() * 1.4,
       );
     }
+    finish?.();
   }
   function tree(x, y, z, s = 1, bloom = false) {
+    const finish = plant?.(x, y, z, .24*s, 2.2*s);
     const start = index;
     const originalTreeSamples = 3288;
     index += originalTreeSamples;
@@ -310,6 +313,7 @@ export function atelier({ triangle, stroke }, random) {
       spray(dx*r,v,dz*.63,.93+draw()*.29);
       if (near) spray(dx*(r-.27),v+.06+draw()*.29,dz*.39,.83);
     }
+    finish?.();
   }
   return { roll, block, quad, turn, tree, cypress, stone, column, temple, frieze, stroke, triangle };
 }

@@ -257,3 +257,22 @@ it("omits the whole hull where the Willowbrook camera crosses the berth", async 
     expect(await size(true)).toBe(await size(false));
   }
 });
+
+it("clears the whole tree where the academy road crosses the left trunk", async () => {
+  const { site, style, view } = landscape().at("greek-academy");
+  const { neighbors, roads } = view();
+  const mark = (key, settings, build) => {
+    const batches = build();
+    if (key === "room" && settings.id === site.id) {
+      const [{ vertices, trees }] = batches;
+      for (const tree of trees.filter(t => t.z === -2.86)) {
+        for (let i = tree.vertex + 6; i < tree.vertexEnd; i += 7) vertices[i] = tree.x < 0 ? 501 : 502;
+      }
+    }
+    return batches;
+  };
+  const { rooms } = await prepareRealm(site, style, null, mark, neighbors, roads);
+  const { vertices } = rooms.find(room => room.current).part;
+  expect(vertices.includes(501)).toBe(false);
+  expect(vertices.includes(502)).toBe(true);
+});
