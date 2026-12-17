@@ -47,6 +47,35 @@ float gleam(vec2 v,float size){
   float crosslight=exp(-3.2*min(q.x,q.y)-.42*r);
   return 1.5*(1.-smoothstep(.25,1.,r))+.92*crosslight+.42*exp(-.43*r);
 }
+vec3 silver(vec2 p,float radiance,float scale){
+  float light=log2(1.+radiance);
+  float size=(4.6+1.9*light)*scale;
+  float halo=exp(-length(p)/(2.4*size));
+  return vec3(.71,.87,1.)*((.27+.58*light)*gleam(p,size)+(.059+.12*light)*halo);
+}
+vec3 comet(vec2 p,vec2 socket,float progress,float t){
+  float left=1.-progress;
+  float arc=96.-socket.x;
+  float run=left*arc;
+  float height=93.-socket.y;
+  vec2 v=p-socket-vec2(run,height*left*(1.55-.55*left));
+  float tail=76.+105.*progress;
+  float f=clamp(v.x/tail,0.,1.);
+  float y=v.y-height*(v.x/arc)*(1.55-1.1*left-.55*v.x/arc);
+  float flow=sin(f*12.-t*1.7)+.45*sin(f*21.-t*2.2);
+  float spread=(9.+12.*progress)*f;
+  float bend=y+spread*.29*flow;
+  float silk=exp(-abs(bend)/(1.6+spread*.19));
+  silk+=.72*exp(-abs(bend-.86*spread)/1.5)+.58*exp(-abs(bend+spread)/1.65);
+  float mist=exp(-abs(y)/(4.+spread));
+  vec2 grain=vec2(v.x-t*13.,y)*.28;
+  float dust=smoothstep(.72,.98,noise(grain))*mist;
+  float fade=smoothstep(-4.,6.,v.x)*(1.-smoothstep(.03,1.,f));
+  vec3 fire=vec3(1.,.47,.073)*(.77*silk+.49*mist)+vec3(1.,.79,.44)*(dust*1.5+.25*silk);
+  float head=gleam(v,9.+4.*progress+.38*sin(t*1.94));
+  return fire*fade*(1.+progress)+vec3(1.,.6,.12)*(head+.42*exp(-length(v)*.043))
+    +vec3(1.,.95,.76)*smoothstep(.63,1.7,head);
+}
 vec3 chart(vec2 uv,vec4 fate,vec4 graves,float t,float pixel){
   float index=clamp(floor((uv.x+.27)/.56),-1.,2.);
   bool mainHouse=index==0.;
@@ -64,35 +93,24 @@ vec3 chart(vec2 uv,vec4 fate,vec4 graves,float t,float pixel){
   float dust=exp(-.082*ink.x);
   vec3 col=vec3(.41,.69,1.)*(.76*line+.15*dust)*silk;
   col+=vec3(.89,.94,1.)*(1.29*star+.66*exp(-.21*ink.y));
-  float approach=mainHouse&&fate.w==1.?smoothstep(.12,.98,fate.y):0.;
+  float approach=mainHouse&&fate.w==1.?smoothstep(0.,.81,fate.y):0.;
   vec3 gold=vec3(1.,.66,.22);
   col=mix(col,gold*(line*1.34+dust*.51)+vec3(1.,.9,.63)*(star*1.52+.93*exp(-.17*ink.y)),approach);
   if(!mainHouse)col*=.58;
-  float count=graves[house];
-  for(int i=0;i<5;i++){
-    if(float(i)>=count)break;
-    float a=float(i)*1.29+float(house);
-    col+=vec3(.75,.9,1.)*gleam(p-vec2(121.*cos(a),96.*sin(a)),4.);
+  float edge=(1.-smoothstep(126.,148.,abs(p.y)))*(1.-smoothstep(158.,177.,abs(p.x)));
+  float light=graves[house];
+  if(light>0.){
+    float a=2.25+float(house)*.51;
+    col+=edge*silver(p-vec2(151.*cos(a),116.*sin(a)),light,.81);
   }
   if(!mainHouse||fate.x<0.)return col;
   vec2 q=p-socket;
-  float r=length(q);
-  col*=smoothstep(5.,13.,r);
-  if(fate.w>2.5)return col+vec3(.72,.88,1.)*gleam(q,6.);
-  if(fate.w>1.5)return col*.64;
-  float remaining=1.-clamp(fate.y,0.,1.);
-  float run=remaining*(148.-socket.x);
-  float arc=.74-remaining*.31;
-  vec2 delta=q-vec2(run,run*arc);
-  float tail=min(185.-socket.x-run,max(10.,(148.-socket.x)*fate.z));
-  float dy=delta.y-delta.x*(arc-.31*remaining-.31*delta.x/(148.-socket.x));
-  float trail=exp(-abs(dy)*.37)*smoothstep(-1.,3.,delta.x)*(1.-smoothstep(0.,tail,delta.x));
-  float size=(fate.w>.5?9.:6.7)+.4*sin(t*1.94);
-  float light=gleam(delta,size);
-  float edge=1.-smoothstep(129.,148.,abs(p.y));
-  edge*=1.-smoothstep(164.,186.,abs(p.x));
-  return col+vec3(1.,.64,.16)*edge*(light+1.45*trail+.29*exp(-length(delta)*.042))
-    +vec3(1.,.95,.69)*smoothstep(.8,2.,light);
+  col*=smoothstep(5.,13.,length(q));
+  if(fate.w>1.5)return col*(fate.w>2.5?1.:.64)+edge*silver(q,fate.z,1.);
+  if(fate.w>.5)return col+edge*comet(p,socket,fate.y,t);
+  float angle=6.2831853*fate.y+.85;
+  vec2 orbit=p-vec2(131.*cos(angle),83.*sin(angle)+18.);
+  return col+edge*gold*gleam(orbit,6.7+.35*sin(t*1.8));
 }
 vec3 velvet(vec3 base,vec2 view,vec4 fate,vec4 graves,float dark,float t,float aspect,float pixel){
   float weight=smoothstep(.37,.72,dark)*smoothstep(.125,.29,view.y);
