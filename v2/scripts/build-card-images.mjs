@@ -1,5 +1,5 @@
-import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { dirname } from "node:path";
+import { mkdir, readdir, readFile, rmdir, unlink, writeFile } from "node:fs/promises";
+import { dirname, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
@@ -272,6 +272,50 @@ async function phoneVariant(
   return { path, body };
 }
 await Promise.all(Array.from({ length: 2 }, build));
+const expectedOptimized = new Set();
+for (const record of Object.values(records))
+  for (const key of ["stage", "card", "phone"])
+    if (record[key]?.startsWith("assets/optimized/"))
+      expectedOptimized.add(record[key]);
+async function walkOptimized(relDir) {
+  let entries;
+  try {
+    entries = await readdir(new URL(`${relDir}/`, root), { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  const found = [];
+  for (const entry of entries) {
+    const rel = posix.join(relDir, entry.name);
+    if (entry.isDirectory()) found.push(...(await walkOptimized(rel)));
+    else if (entry.isFile()) found.push(rel);
+  }
+  return found;
+}
+async function pruneEmptyDirs(relDir) {
+  let entries;
+  try {
+    entries = await readdir(new URL(`${relDir}/`, root), { withFileTypes: true });
+  } catch {
+    return;
+  }
+  for (const entry of entries)
+    if (entry.isDirectory()) await pruneEmptyDirs(posix.join(relDir, entry.name));
+  const remaining = await readdir(new URL(`${relDir}/`, root));
+  if (remaining.length === 0 && relDir !== "assets/optimized")
+    await rmdir(new URL(relDir, root));
+}
+const orphans = (await walkOptimized("assets/optimized"))
+  .filter((file) => !expectedOptimized.has(file))
+  .sort();
+if (check && orphans.length)
+  throw new Error(
+    `Orphaned optimized images found (${orphans.length}): ${orphans[0]}. Run npm run v2:card:images:build.`,
+  );
+if (!check && orphans.length) {
+  for (const file of orphans) await unlink(new URL(file, root));
+  await pruneEmptyDirs("assets/optimized");
+}
 const manifest = {
   version: 1,
   settings,

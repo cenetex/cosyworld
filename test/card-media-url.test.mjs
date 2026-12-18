@@ -35,6 +35,15 @@ describe("card media URLs", () => {
     ])
       expect(mediaUrl(source)).toBe(source);
   });
+  it("versions stage mesh packs and 3D models", () => {
+    for (const path of [
+      "assets/fate-stage/shared.bin",
+      "assets/black-pond/vale.glb",
+    ]) {
+      const url = new URL(mediaUrl(`./${path}`));
+      expect(url.searchParams.get("v")).toBe(hashes[path]);
+    }
+  });
   it("records the actual bytes for a scene image and a music track", () => {
     for (const path of ["assets/station.png", "assets/music/station-1.mp3"]) {
       const bytes = readFileSync(new URL(path, root));

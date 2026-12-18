@@ -6,7 +6,7 @@ use rusqlite::{params, OptionalExtension};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use std::{fs, sync::OnceLock, time::Duration};
+use std::{collections::HashMap, fs, sync::OnceLock, time::Duration};
 
 const POSES: [(&str, &str, &str); 3] = [
     ("strike", "attack", "Striking forward in a fight."),
@@ -57,6 +57,38 @@ fn revision(packs: &Value, id: &str) -> i64 {
             .or_else(|| pack["art"]["revision"].as_i64())
             .unwrap_or(0)
     })
+}
+
+fn parse_stage_variants(bytes: &[u8]) -> HashMap<String, String> {
+    let Ok(Value::Object(root)) = serde_json::from_slice::<Value>(bytes) else {
+        return HashMap::new();
+    };
+    let Some(Value::Object(images)) = root.get("images") else {
+        return HashMap::new();
+    };
+    images
+        .iter()
+        .filter_map(|(source, record)| {
+            let stage = record.get("stage")?.as_str()?;
+            (stage != source).then(|| (source.clone(), stage.to_string()))
+        })
+        .collect()
+}
+
+fn stage_variants() -> &'static HashMap<String, String> {
+    static VARIANTS: OnceLock<HashMap<String, String>> = OnceLock::new();
+    VARIANTS.get_or_init(|| {
+        cosyworld_orchestrator::card_assets::get("image-variants.json")
+            .map(|(_, bytes)| parse_stage_variants(&bytes))
+            .unwrap_or_default()
+    })
+}
+
+fn resolve_image(path: &str) -> Option<(&'static str, axum::body::Bytes)> {
+    stage_variants()
+        .get(path)
+        .and_then(|stage| cosyworld_orchestrator::card_assets::get(stage))
+        .or_else(|| cosyworld_orchestrator::card_assets::get(path))
 }
 
 pub(super) fn current_revision(id: &str) -> i64 {
@@ -174,7 +206,7 @@ fn prepare(state: &AppState, user: &str, input: &Draw, now: i64) -> Result<Job> 
         .ok_or("Open a world you are in first.")?;
     let made = drawn(&c)?;
     let current = revision(packs(), &input.card);
-    let authored = |path: &str| cosyworld_orchestrator::card_assets::get(path).is_some();
+    let authored = |path: &str| resolve_image(path).is_some();
     let (slot, words) = slots(
         packs(),
         &input.card,
@@ -205,8 +237,7 @@ pub(super) async fn paint(
     let (kind, data, slot, words, ..) = job;
     let painted = KINDS.iter().find(|known| known.0 == *kind).map(|k| k.2);
     let path = data[painted.unwrap_or("art")].as_str().unwrap_or("");
-    let reference = cosyworld_orchestrator::card_assets::get(path)
-        .map(|(mime, bytes)| (bytes.to_vec(), mime.to_string()));
+    let reference = resolve_image(path).map(|(mime, bytes)| (bytes.to_vec(), mime.to_string()));
     let description = format!(
         "{}. {}",
         data["name"].as_str().unwrap_or(card),
@@ -291,7 +322,7 @@ fn own_job(
 }
 
 async fn draw_own(state: &AppState, limit: i64, skip: &mut Vec<(String, String)>) {
-    let authored = |path: &str| cosyworld_orchestrator::card_assets::get(path).is_some();
+    let authored = |path: &str| resolve_image(path).is_some();
     let job = super::db(state).and_then(|c| {
         let allowed = setting("COSYWORLD_ART_PACKS");
         let when = (limit, seed(), super::now());

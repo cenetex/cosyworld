@@ -8,11 +8,18 @@ export function isKnownNonProductionPath(file) {
   return (
     file.endsWith('.md') ||
     file.startsWith('docs/') ||
+    file.startsWith('git-hooks/') ||
+    file.startsWith('infra/') ||
+    file.startsWith('reference-library/') ||
     file.startsWith('sites/') ||
     file.startsWith('test/') ||
+    file.startsWith('v2/desktop/') ||
+    file.startsWith('v2/discord-gateway/') ||
     file.startsWith('v2/docs/') ||
+    file === 'v2/mvp.sh' ||
+    file.startsWith('v2/social/') ||
     file.startsWith('v2/tests/') ||
-    file === 'v2/mvp.sh'
+    file.startsWith('v2/world-check-rust/')
   );
 }
 

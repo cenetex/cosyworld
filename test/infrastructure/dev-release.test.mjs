@@ -93,6 +93,8 @@ describe("a .dev release without an image", () => {
       { file: "edited.webp", contentType: "image/webp" },
       { file: "cut.mp3", contentType: "audio/mpeg", source: "mix.mp3", offset: 9 },
       { file: "mix.mp3", contentType: "audio/mpeg" },
+      { file: "mesh.bin", contentType: "application/octet-stream" },
+      { file: "rig.glb", contentType: "model/gltf-binary" },
     ];
     const serving = {
       "card-game/same.webp": {},
@@ -105,8 +107,10 @@ describe("a .dev release without an image", () => {
       "v2/card-game/new.webp",
       "v2/card-game/edited.webp",
       "v2/card-game/mix.mp3",
+      "v2/card-game/mesh.bin",
+      "v2/card-game/rig.glb",
     ]);
-    expect(neededMedia(assets, serving, null)).toHaveLength(4);
+    expect(neededMedia(assets, serving, null)).toHaveLength(6);
   });
 
   it("sends only the files .dev lacks, links the rest into the image, and stages", () => {

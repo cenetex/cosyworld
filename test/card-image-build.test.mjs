@@ -150,6 +150,18 @@ describe("phone image rebuilds", () => {
       expect((await manifest())[source]).toEqual(elsewhere);
       expect(await outputs(elsewhere)).toEqual(pinned);
 
+      await mkdir(join(game, "assets/optimized/card/webp"), { recursive: true });
+      await writeFile(
+        join(game, "assets/optimized/card/webp/stale-orphan.webp"),
+        "stale",
+      );
+      await expect(build("--check")).rejects.toThrow("Orphaned optimized images");
+      await build();
+      await expect(
+        bytes("assets/optimized/card/webp/stale-orphan.webp"),
+      ).rejects.toThrow();
+      await build("--check");
+
       // Check mode reports corrupt committed output rather than repairing it.
       await writeFile(join(game, cutout[source].phone), "corrupt phone");
       await expect(build("--check")).rejects.toThrow(
