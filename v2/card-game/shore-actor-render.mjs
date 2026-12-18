@@ -164,7 +164,13 @@ void main(){
   float diffuse=.65*smoothstep(-.09,.05,sun)+.35*smoothstep(.56,.72,sun);
   vec3 toEye=vec3(-ray.xy,1.)-ray.z*p;
   vec3 eye=toEye*inversesqrt(max(dot(toEye,toEye),1e-8));
+  // Hair takes its rim from the head-shaped shell, so rim and selection light
+  // trace the hairdo's outline instead of lighting every lock's edges.
+  float shellNear=1.-smoothstep(15.,28.,length(paper*vec3(1.,.87,1.)));
+  vec3 rimN=human && !rigid && !isLamp && fibers.w>0. && dot(shellDir,shellDir)>.01
+    ? normalize(mix(N,normalize(shellDir),.86*shellNear)) : N;
   float rim=pow(max(1e-5,1.-abs(dot(N,eye))),2.25);
+  rim=min(rim,pow(max(1e-5,1.-abs(dot(rimN,eye))),2.25));
   vec3 sky=mix(vec3(.97,.94,.96),vec3(.84,.94,1.15),night);
   vec3 albedo=pow(max(base*texture(paint,st).rgb,vec3(.001)),vec3(.455));
   float warm=lit/(1.+8.*dot(L,L));
@@ -196,7 +202,8 @@ void main(){
          *(.55+.47*max(0.,N.y));
     rgb+=vec3(.072,.13,.19)*rim*max(0.,sun+.28);
   }
-  rgb+=edgeLight.rgb*edgeLight.w*rim*.61;
+  float selectRim=(human && !rigid && !isLamp) ? smoothstep(.45,.85,rim) : rim;
+  rgb+=edgeLight.rgb*edgeLight.w*selectRim*.61;
   if(part==1||isLamp) rgb+=amber*(.081+pow(max(1e-5,N.y),5.)*.42);
   if(isLamp&&base.r>.88) rgb=mix(vec3(.16,.19,.23),albedo*1.32,lit);
   if(presence>=0.){

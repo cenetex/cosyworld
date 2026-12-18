@@ -186,22 +186,20 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
   }else if(fibers.w>0.){
     ${hairPaint}
   }else if(fibers.w<0.){
-    // Cloth: flat cel bands on the smooth normal (no brush in the terminator), a darker
-    // crease band for deep folds, a small crisp crest light and a cool bounce in shadow.
-    float dark=(1.-smoothstep(.22,.53,max(albedo.r,albedo.g)))*
-               (1.-smoothstep(.08,.32,abs(albedo.r-albedo.b)));
-    vec3 silk=mix(vec3(.81,.78,.88),vec3(.54,.77,1.),dusk);
+    // Cloth: matte fabric. A soft terminator on the smooth normal, a darker band
+    // for deep folds and a faint cool bounce in shadow; no sheen on crests.
     ndl=dot(N,sun);
     float aa=clamp(fwidth(ndl),.012,.14);
-    float lit=smoothstep(-.06-aa,-.06+aa,ndl);
-    float fold=smoothstep(-.5-aa,-.5+aa,ndl);
-    float crest=smoothstep(.74-aa,.74+aa,ndl)*smoothstep(.3,.6,facing);
-    vec3 dye=mix(albedo,albedo*vec3(.78,.91,1.33),dark);
-    vec3 shadow=mix(vec3(.58,.48,.64),vec3(.4,.43,.74),dusk);
-    vec3 crease=shadow*vec3(.78,.74,.86);
+    float lit=smoothstep(-.3-aa,.22+aa,ndl);
+    float fold=smoothstep(-.78-aa,-.38+aa,ndl);
+    float dark=(1.-smoothstep(.22,.53,max(albedo.r,albedo.g)))*
+               (1.-smoothstep(.08,.32,abs(albedo.r-albedo.b)));
+    vec3 dye=mix(albedo,albedo*vec3(.88,.95,1.14),dark);
+    vec3 shadow=mix(vec3(.6,.52,.64),vec3(.46,.47,.68),dusk);
+    vec3 crease=shadow*vec3(.8,.77,.86);
     c=dye*mix(mix(crease,shadow,fold),key,lit);
-    c+=silk*.07*crest;
-    c+=vec3(.06,.09,.16)*(1.-lit)*smoothstep(.34,.75,N.x);
+    c+=vec3(.03,.04,.07)*(1.-lit)*smoothstep(.34,.75,N.x);
+    float crest=0.;
     if(quality>0 && fibers.w<-.95 && abs(mark.y)<4.){
       float v=abs(mark.y);
       float u=abs(fract(mark.x*.11)-.5);
