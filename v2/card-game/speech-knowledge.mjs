@@ -269,6 +269,8 @@ export function forgetCovered(world, context, isCovered) {
           perception: {
             ...entity.perception,
             pull: kept(entity.perception.pull) ? entity.perception.pull : null,
+            seen: [entity.perception.seen?.of, entity.perception.seen?.at].every(kept)
+              ? entity.perception.seen : undefined,
           },
         }),
         desire: entity.desire && {
@@ -370,10 +372,14 @@ export function forgetUnfound(world, context, isCovered = () => false) {
           facts: b.facts.map(blur),
         })),
       }),
-      ...(entity.perception?.pull &&
-        !kept(entity.perception.pull) && {
-          perception: { ...entity.perception, pull: undefined },
-        }),
+      ...(entity.perception && {
+        perception: {
+          ...entity.perception,
+          pull: kept(entity.perception.pull) ? entity.perception.pull : undefined,
+          seen: [entity.perception.seen?.of, entity.perception.seen?.at].every(kept)
+            ? entity.perception.seen : undefined,
+        },
+      }),
       desire: {
         items: entity.desire.items.filter(kept),
         location: kept(entity.desire.location) ? entity.desire.location : null,
