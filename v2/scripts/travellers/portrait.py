@@ -128,6 +128,26 @@ def sculpt(body, recipe):
                 delta[:] = normals(body.normal[ids] + delta, ids) - adjusted[ids]
     body.p[face] = new
     body.normal[face] = adjusted
+    droop = recipe.get("lidDrop")
+    if droop:
+        # Rest with the upper lids part way down, as heavy, older lids do. The
+        # blink targets keep the remainder so a full blink still closes exactly.
+        names = body.pattern.mesh["extras"]["targetNames"]
+        for name in ("Blink.R", "Blink.L"):
+            target = body.part["targets"][names.index(name)]
+            for attr, rest in (("POSITION", body.p), ("NORMAL", body.normal)):
+                entry = body.pattern.access[target[attr]]
+                s = entry["sparse"]
+                ids = body.pattern.array(s["indices"], "<H", 1).ravel()
+                delta = body.pattern.array(s["values"])
+                rest[ids] += droop * delta
+                delta *= 1 - droop
+                if attr == "POSITION":
+                    entry.update(
+                        min=np.minimum(delta.min(0), 0).tolist(),
+                        max=np.maximum(delta.max(0), 0).tolist(),
+                    )
+        body.normal[face] = unit(body.normal[face])
     c = body.color
     tone = rgb(recipe["skin"]) / rgb("e9a77a")
     for slot in ["neck", "hands", "complexion", "eyelids", "linerL", "linerR"]:
