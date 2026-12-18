@@ -7,12 +7,14 @@ import { membersLock, request } from "./shared-auth.mjs";
 import { playTitleIntro, titleIntroWanted } from "./title-intro.mjs";
 import { logoSite, showToolbarLogo, worldLogo } from "./title-logo.mjs";
 import { pipEntry } from "./pip-landing.mjs";
+import { isEmbedPage } from "./embed.mjs";
 import { loadClientViewModel } from "./presentation.mjs";
 const page = {
   href: location.href,
   local: !!document.querySelector('meta[name="cosy-local-app"]'),
 };
 const authoring = /^\/make\/?$/u.test(location.pathname);
+const embedded = isEmbedPage(location.href);
 const startup = new AbortController();
 let redirecting = false;
 try {
@@ -43,7 +45,7 @@ try {
   // Vale's local table (avatar-world.mjs, #1892).
   let resume = null;
   try {
-    if (!authoring && !local && !params.size && !pipEntry(location.href))
+    if (!authoring && !local && !embedded && !params.size && !pipEntry(location.href))
       resume = JSON.parse(storage.getItem(PLAYING_KEY) || "null");
   } catch {}
   const invited = (() => {

@@ -85,7 +85,8 @@ vec2 dryBrush(){
   vec2 curl=mat2(.79,-.61,.61,.79)*q;
   curl.y+=.25*sin(.84*curl.x+.25*curl.y)+.15*wash;
   float pigment=texture(brushMap,curl*vec2(.015,.060)).r-.5;
-  return vec2(wash,.86*pigment);
+  float near=1.-smoothstep(.18,.55,length(fwidth(paper.xy)));
+  return vec2(wash,.86*pigment)*near;
 }
 
 vec3 features(vec3 a){
@@ -144,6 +145,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
   vec3 light=mix(shade,key,.77*planeLight+.23*max(0.,ndl));
   vec3 c=albedo*light;
   if(panel==1||panel==4){
+    ndl=dot(N,sun);
     vec2 q=vec2(abs(paper.x),paper.y);
     float cheek=smoothstep(1.,7.,paper.z);
     float side=smoothstep(3.6,7.6,q.x);
@@ -157,35 +159,24 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     float nose=spot(vec2(q.x/1.19,baseY/.29));
     float lip=spot(vec2(q.x/.82,(q.y-anchor.y+.48)/.14));
     float contour=max(max(.46*plane,.43*temple),.64*jaw);
-    if(panel==1) contour=max(contour,.68*smoothstep(.11,.64,max(nose,.81*lip)));
+    if(panel==1) contour=max(contour,.68*smoothstep(.11,.64,max(.5*nose,.81*lip)));
     vec3 warmth=mix(vec3(1.,.911,.822),vec3(.854,.82,.924),dusk);
-    float halfTone=smoothstep(.17,.42,.42-ndl-.055*q.y);
+    float lit=smoothstep(.02,.08,ndl);
     float wrap=smoothstep(.14,.93,ndl);
     vec3 fill=mix(vec3(.68,.53,.62),vec3(.44,.49,.79),dusk);
-    vec3 rose=mix(vec3(1.02,.8,.72),vec3(.69,.60,.83),dusk);
-    vec3 skin=mix(warmth,rose,.65*halfTone);
-    skin=mix(skin,fill,.62*smoothstep(.1,.62,-ndl));
-    skin+=vec3(.09,.085,.066)*wrap;
+    vec3 skin=mix(mix(warmth*vec3(.82,.66,.68),fill,dusk),warmth,lit);
     c=albedo*mix(skin,shade,contour);
-    float rim=(1.-smoothstep(.14,.6,facing))*smoothstep(.04,.63,N.x);
-    c+=mix(vec3(.11,.14,.23),vec3(.18,.25,.38),dusk)*rim;
     if(bare){
       vec3 scalp=albedo*mix(warmth,light,.73)+.14*albedo*max(0.,ndl);
       c=mix(c,scalp,smoothstep(2.3,5.8,q.y));
     }
-    float cheekWash=spot((q-vec2(4.7,-2.25))/vec2(2.33,1.46))*cheek;
-    c+=vec3(.047,-.013,-.027)*cheekWash;
-    float hatch=fract((q.x-.49*q.y+.35*sin(.8*q.y))*2.05);
-    c-=vec3(.009,.035,.032)*cheekWash*smoothstep(.55,1.35,view.x)*smoothstep(.27,.82,albedo.r)*smoothstep(.53,.7,hatch)*(1.-smoothstep(.73,.92,hatch));
-    float noseLight=panel==1 ? spot(vec2((paper.x+.12)/.36,(q.y-anchor.x+.11)/.16)) : 0.;
-    float cheekLight=spot((q-vec2(4.28,-1.52))/vec2(.79,.135));
-    c+=vec3(.18,.14,.105)*cheek*smoothstep(.2,.55,max(noseLight,cheekLight))*(.55+.45*wrap);
+    float blush=spot((q-vec2(4.5,-3.2))/vec2(2.3,1.3))*cheek;
+    c=mix(c,c*vec3(1.07,.87,.89),.5*blush);
     float outline=(1.-smoothstep(.04,.2,facing))*smoothstep(2.88,4.1,-q.y+.12*q.x);
     c=mix(c,albedo*vec3(.47,.275,.39),.72*outline);
-    c+=mix(vec3(.14,.073,.034),vec3(.075,.19,.25),dusk)*edge*cheek*(1.-outline);
     edge*=.33;
     rake*=.56;
-    dry*=.54;
+    dry=0.;
   }else if(panel==2||panel==3){
     return features(albedo)*mix(vec3(1.,.984,.965),vec3(.89,.94,1.03),dusk);
   }else if(fibers.w>0.){

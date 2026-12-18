@@ -39,7 +39,7 @@ mod check;
 use check::{mentions, named_spans, Check};
 #[path = "card_narrative/conversation.rs"]
 mod conversation;
-use conversation::{listener, SpokenLine};
+use conversation::{listener, Goal, SpokenLine};
 #[path = "card_narrative/custody.rs"]
 mod custody;
 #[path = "card_narrative/dialogue_memory.rs"]
@@ -361,6 +361,8 @@ struct Entity {
     seed: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     expression: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    goal: Option<Goal>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]

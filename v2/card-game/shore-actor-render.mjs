@@ -126,9 +126,8 @@ vec3 quayPaint(vec3 c,vec3 dye,vec3 N,float rim){
   c*=mix(vec3(.92,.93,.98),vec3(1.02,1.,.95),skin);
   c+=vec3(.036,.035,.078)*(1.-key);
   c+=vec3(-.038,.054,.082)*blue;
-  float edge=(1.-smoothstep(.08,.47,abs(N.z)))*smoothstep(-.2,.82,-N.x);
+  float edge=(1.-smoothstep(.08,.26,abs(N.z)))*smoothstep(-.2,.82,-N.x);
   c+=vec3(.69,.373,.109)*edge*(.83+dry);
-  c+=vec3(.19,.17,.36)*rim*max(N.x,0.);
   return c+dry*(.4+.7*c);
 }
 
@@ -182,8 +181,12 @@ void main(){
     rgb=mix(rgb,face,portrait*skin);
   }
   bool quay=harbor && character;
+  float halo=character ? 0. : rim;
   if(quay) rgb=quayPaint(rgb,albedo,N,rim);
-  else {
+  else if(character){
+    float outer=smoothstep(.62,.86,rim)*smoothstep(.08,.5,N.x);
+    rgb+=outer*mix(vec3(.34,.24,.15),vec3(.15,.23,.36),night);
+  }else{
     rgb+=rim*(vec3(.19,.28,.40)*max(0.,-N.x)+vec3(.48,.27,.13)*max(0.,N.x))
          *(.55+.47*max(0.,N.y));
     rgb+=vec3(.072,.13,.19)*rim*max(0.,sun+.28);
@@ -196,12 +199,12 @@ void main(){
       float distant=smoothstep(1.9,4.8,1./gl_FragCoord.w);
       vec3 bounce=mix(vec3(1.,.76,.53),vec3(.54,.74,1.),night);
       float plane=smoothstep(-.25,.75,dot(N,eye));
-      rgb+=distant*bounce*(fibers.w>0. ? vec3(.095*rim) : .18*albedo*plane);
+      rgb+=distant*bounce*(fibers.w>0. ? vec3(.095*halo) : .18*albedo*plane);
     }
     float skyEdge=max(0.,dot(moonlight,N));
     rgb*=mix(vec3(.97,.97,1.02),quay ? vec3(.94,.94,1.) : vec3(.87,.92,1.06),night);
     vec3 edgeHue=mix(vec3(1.,.82,.58),vec3(.61,.79,1.),night);
-    rgb+=edgeHue*skyEdge*(.245*rim+.097*albedo)*(quay ? .55 : 1.);
+    rgb+=edgeHue*skyEdge*(.245*halo+.097*albedo)*(quay ? .55 : 1.);
     if(character && (panel==1 || panel==4)){
       float cheek=smoothstep(-.31,.86,dot(N,normalize(vec3(.64,.23,.73))));
       float soft=cheek*(1.-smoothstep(-.33,.46,sun))*smoothstep(.12,.76,dot(N,eye));
@@ -213,7 +216,7 @@ void main(){
     float bank=step(0.,water.w)*(1.-smoothstep(.08,1.65,rootY+p.y));
     vec3 bounce=mix(air.rgb*.31,mix(water.rgb,air.rgb,.32),bank);
     float underside=smoothstep(-.18,.85,-N.y);
-    rgb+=bounce*(.12+.36*albedo)*(.72*underside+.28*rim)*(quay ? .68 : 1.);
+    rgb+=bounce*(.12+.36*albedo)*(.72*underside+.28*halo)*(quay ? .68 : 1.);
     rgb*=mix(vec3(.62,.67,.76),vec3(1.),smoothstep(.0,.21,p.y));
   }
   if(lit>0.) rgb+=lit*amber*glow(light/.079)*.24*step(p.z,wick.z+.14);
@@ -223,7 +226,7 @@ void main(){
     vec3 highlight=mix(vec3(1.,.85,.69),vec3(.80,.90,1.),night);
     rgb*=1.+min(0.,keyLight)*.32;
     rgb+=max(0.,keyLight)*(highlight*albedo*key*(.08+.32*face)
-      +vec3(.11,.21,.36)*rim*smoothstep(.1,.8,N.x));
+      +vec3(.11,.21,.36)*halo*smoothstep(.1,.8,N.x));
   }
   if(!isLamp){
     vec3 excess=max(rgb-.61,vec3(0.));
@@ -374,7 +377,8 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
   let lastTurn,
     lastTime,
     resetSecondary = true,
-    glance = 0, light = 0, speech = 0;
+    glance = 0, light = 0, speech = 0,
+    faceNow = null, faceMix = 0, headNow = [0, 0, 0];
   function renderActor(
     {
       name,
@@ -436,7 +440,9 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     const strength = resting ? 0 : (route?.stride ?? 0) * walking;
     const rawDt = lastTime == null ? 0 : (now - lastTime) / 1000;
     const seconds = Math.min(0.12, Math.max(0, rawDt));
-    const ease = reduced || lastTime == null ? 1 : 1 - Math.exp(-11 * seconds);
+    const snap = reduced || lastTime == null;
+    const ease = snap ? 1 : 1 - Math.exp(-11 * seconds);
+    const settle = (tau) => snap ? 1 : 1 - Math.exp(-seconds / tau);
     lastTime = now;
     const eyeTime = prior ? prior.time : time;
     const aim = !combat && !route?.walking && !reduced ? preview || 0 : 0;
@@ -454,10 +460,15 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       : !reduced && !resting && !combat && !route?.walking &&
       !route?.reach && !route?.trading && !transfer && !prior && !aim
       ? expressionAt(time, expression, facing, fates, mood, speechLevel) : null;
-    const eyes = !face && !reduced && !resting && !sleepBust && framing !== "portrait"
+    const goal = face?.weights;
+    if (goal) faceNow = faceNow && faceMix > 0
+      ? faceNow.map((w, i) => w + (goal[i] - w) * settle(0.12)) : goal.slice();
+    faceMix += ((goal ? 1 : 0) - faceMix) * settle(0.2);
+    const faceWeights = faceMix > 0.005 ? faceNow : undefined;
+    const eyes = (!face || faceMix < 0.995) && !reduced && !resting && !sleepBust && framing !== "portrait"
       ? expressionAt.eyes(eyeTime, facing, fates) : null;
     const beat = speech > .005 ? speech * (.5 + .5 * Math.sin(now / 530)) : 0;
-    const acting =
+    let acting =
       combat ||
       (face || settled > 0 || Math.abs(glance) > 0.005 || beat
         ? {
@@ -470,6 +481,12 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
             ...(beat && { "Forearm.R": [-9 * beat, 0, 2.5 * beat] }),
           }
         : null);
+    if (!combat) {
+      const target = acting?.Head ?? [0, 0, 0];
+      headNow = headNow.map((a, i) => a + (target[i] - a) * settle(0.15));
+      if (acting) acting.Head = headNow;
+      else if (headNow.some((a) => Math.abs(a) > 0.05)) acting = { Head: headNow };
+    }
     const near = (a, b) => b + Math.atan2(Math.sin(a - b), Math.cos(a - b));
     if (!resting && route?.walking) {
       const empty = !carrying && model.clips.has("Walk Empty");
@@ -504,7 +521,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       if (!transfer && figure.dataset.offering) lamp = false;
     }
     const grip = model.pose(time, name, prior, mix, resting ? null : acting, reach, {
-      turn, ray: route?.ray, portraitWeights: face?.weights, eyeWeights: eyes,
+      turn, ray: route?.ray, portraitWeights: faceWeights, faceMix, eyeWeights: eyes,
     }, climb);
     const bust = !route && framing === "portrait";
     if (resting) {

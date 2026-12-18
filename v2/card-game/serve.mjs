@@ -9,6 +9,10 @@ import radioCatalog from "./assets/music/radio-catalog.json" with { type: "json"
 
 const playPolicy =
   "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'";
+const embedPolicy = playPolicy.replace(
+  "frame-ancestors 'self'",
+  "frame-ancestors 'self' https://x.com https://*.x.com https://twitter.com https://*.twitter.com",
+);
 const authoringPolicy = playPolicy
   .replace("img-src 'self' data:", "img-src 'self' data: blob:")
   .replace(
@@ -106,6 +110,19 @@ export function radioSchedule(now = Date.now()) {
   }
 }
 
+function embedPlayerPath(pathname, searchParams) {
+  const base = /^\/(?:embed\/)?pip\/?$/u.test(pathname)
+    ? "/embed/pip"
+    : "/embed";
+  const forwarded = [];
+  for (const key of ["pack", "table"]) {
+    const value = searchParams.get(key);
+    if (value && /^[a-z0-9_-]{1,64}$/i.test(value))
+      forwarded.push(`${key}=${value}`);
+  }
+  return forwarded.length ? `${base}?${forwarded.join("&amp;")}` : base;
+}
+
 export function createServer({
   assetRoot = new URL("./", import.meta.url),
   assetList = publicAssets,
@@ -120,6 +137,10 @@ export function createServer({
   assets.set("/", assets.get("/index.html"));
   assets.set("/pip", assets.get("/index.html"));
   assets.set("/pip/", assets.get("/index.html"));
+  assets.set("/embed", assets.get("/index.html"));
+  assets.set("/embed/", assets.get("/index.html"));
+  assets.set("/embed/pip", assets.get("/index.html"));
+  assets.set("/embed/pip/", assets.get("/index.html"));
   assets.set("/privacy", assets.get("/privacy.html"));
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");
@@ -133,6 +154,7 @@ export function createServer({
       return;
     }
     const authoring = pathname === "/make" || pathname === "/make/";
+    const embedded = pathname === "/embed" || pathname.startsWith("/embed/");
     const path = authoring
       ? "/index.html"
       : pathname.startsWith("/card-game/")
@@ -223,22 +245,31 @@ export function createServer({
         "Content-Type": asset.contentType,
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
-        "Content-Security-Policy": authoring ? authoringPolicy : playPolicy,
+        "Content-Security-Policy": authoring
+          ? authoringPolicy
+          : embedded
+            ? embedPolicy
+            : playPolicy,
         "Referrer-Policy": "no-referrer",
       };
       if (asset.file === "index.html") {
         const source = await handle.readFile();
         if (asset.offset > source.length)
           throw new RangeError("The public asset offset exceeds its source.");
-        const body = Buffer.from(
-          source
-            .subarray(asset.offset)
-            .toString()
-            .replace(
-              'name="cosy-story-budget-ms" content="30000"',
-              `name="cosy-story-budget-ms" content="${storyBudget()}"`,
-            ),
-        );
+        const playerPath = embedPlayerPath(pathname, url.searchParams);
+        let html = source
+          .subarray(asset.offset)
+          .toString()
+          .replace(
+            'name="cosy-story-budget-ms" content="30000"',
+            `name="cosy-story-budget-ms" content="${storyBudget()}"`,
+          );
+        if (playerPath !== "/embed")
+          html = html.replace(
+            'name="twitter:player" content="https://lonelyforest.com/embed"',
+            `name="twitter:player" content="https://lonelyforest.com${playerPath}"`,
+          );
+        const body = Buffer.from(html);
         res.writeHead(200, { ...headers, "Content-Length": body.length });
         res.end(req.method === "HEAD" ? undefined : body);
         return;

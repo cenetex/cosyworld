@@ -59,6 +59,7 @@ fn public_path(method: &Method, path: &str) -> bool {
     }
     matches!(path, "/" | "/meta" | "/licenses" | "/content-packs")
         || path.starts_with("/assets/")
+        || under(path, "/embed")
         || (under(path, "/card-game")
             && !path.starts_with("/card-game/shared/")
             && !under(path, "/card-game/local"))
@@ -194,6 +195,8 @@ mod tests {
     fn page_and_sign_in_stay_public_but_play_does_not() {
         for (method, path) in [
             (Method::GET, "/"),
+            (Method::GET, "/embed"),
+            (Method::GET, "/embed/pip"),
             (Method::GET, "/meta"),
             (Method::GET, "/card-game/app.mjs"),
             (Method::GET, "/card-game/shared-auth.mjs"),
@@ -216,6 +219,7 @@ mod tests {
             (Method::GET, "/state"),
             (Method::GET, "/stream"),
             (Method::GET, "/health-spoof"),
+            (Method::GET, "/embed-spoof"),
             (Method::POST, "/moderation-spoof"),
             (Method::GET, "/card-game-spoof"),
         ] {
