@@ -183,6 +183,15 @@ jobs:
             v2/content
             v2/worlds
       - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            v2/world-check-rust/target
+          key: ${{ runner.os }}-world-check-rust-v1-${{ hashFiles('v2/world-check-rust/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-world-check-rust-v1-
       - run: cargo test --locked --manifest-path v2/world-check-rust/Cargo.toml
       - run: cargo run --locked --manifest-path v2/world-check-rust/Cargo.toml -- v2
 
@@ -341,13 +350,22 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            ~/.cache/cosyworld-clippy-target
+          key: ${{ runner.os }}-cargo-clippy-v1-${{ hashFiles('v2/orchestrator-rust/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-cargo-clippy-v1-
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
       - name: Check Rust architecture
         run: |
           bash v2/scripts/check-main-size.sh
-          bash v2/scripts/check-rust-lint.sh
+          COSYWORLD_CLIPPY_TARGET_DIR="$HOME/.cache/cosyworld-clippy-target" bash v2/scripts/check-rust-lint.sh
 
   # A Rust job counts when it runs. Cancelled checks skip this rather than fail.
   fast:

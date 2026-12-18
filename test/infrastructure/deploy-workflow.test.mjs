@@ -345,16 +345,23 @@ describe("deploy workflow", () => {
   it("skips a push that changes only paths the impact check ignores", () => {
     const ignored = workflow.match(/^ {4}paths-ignore: \[(.*)\]$/m)[1];
     expect(ignored).toBe(
-      '"**.md", "docs/**", "sites/**", "test/**", "v2/docs/**", "v2/tests/**", "v2/mvp.sh"',
+      '"**.md", "docs/**", "git-hooks/**", "infra/**", "reference-library/**", "sites/**", "test/**", "v2/desktop/**", "v2/discord-gateway/**", "v2/docs/**", "v2/mvp.sh", "v2/social/**", "v2/tests/**", "v2/world-check-rust/**"',
     );
     for (const file of [
       "v2/card-game/README.md",
       "docs/design/books.md",
+      "git-hooks/pre-push",
+      "infra/aws-lonely-forest/main.tf",
+      "reference-library/rpg-systems/README.md",
       "sites/lonelyforest/index.html",
       "test/card-rest.test.mjs",
+      "v2/desktop/build.py",
+      "v2/discord-gateway/src/index.mjs",
       "v2/docs/a.txt",
-      "v2/tests/a.mjs",
       "v2/mvp.sh",
+      "v2/social/x-posts.json",
+      "v2/tests/a.mjs",
+      "v2/world-check-rust/src/main.rs",
     ])
       expect(isKnownNonProductionPath(file), file).toBe(true);
   });

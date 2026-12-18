@@ -24,11 +24,6 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
-      - uses: actions/checkout@v7
-        with:
-          repository: Tabyltop/CC-SRD
-          ref: c05c0438ea6c638bb7cb25224d97c9bd0e187c49
-          path: reference-library/rpg-systems/sources/cc-srd-5e
       - uses: actions/setup-node@v7
         with:
           node-version: "24"

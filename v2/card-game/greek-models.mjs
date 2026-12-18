@@ -1,3 +1,4 @@
+import { mediaUrl } from "./media.mjs";
 import cast from "./assets/greek-stage/cast.json" with { type: "json" };
 
 export const greekCast = cast.actors;
@@ -50,7 +51,7 @@ export function greekModels(load) {
 export function packedModels(
   catalogue,
   stage,
-  load = (file, signal) => fetch(new URL(file, import.meta.url), { signal }),
+  load = (file, signal) => fetch(mediaUrl(new URL(file, import.meta.url).href), { signal }),
 ) {
   const path = "assets/" + stage.toLowerCase() + "-stage/";
   let library;

@@ -128,3 +128,22 @@ fn the_forest_draws_each_missing_picture_once_from_the_pool() {
         .is_none());
     assert_eq!(banked(&c), 50);
 }
+
+#[test]
+fn stage_variants_map_png_sources_to_optimized_stage_webp() {
+    let body = br#"{
+        "version": 1,
+        "images": {
+            "assets/station.png": { "stage": "assets/optimized/stage/png/station.webp", "card": "assets/optimized/card/png/station.webp" },
+            "assets/pond.webp": { "stage": "assets/pond.webp" },
+            "assets/broken.png": {}
+        }
+    }"#;
+    let variants = parse_stage_variants(body);
+    assert_eq!(
+        variants.get("assets/station.png").map(String::as_str),
+        Some("assets/optimized/stage/png/station.webp")
+    );
+    assert!(!variants.contains_key("assets/pond.webp"));
+    assert!(!variants.contains_key("assets/broken.png"));
+}
