@@ -46,7 +46,7 @@ export function stageRole(actor, world, place) {
   if (solar ? cutout !== "./" + solar.art + "-sleep.webp" : source && cutout !== "./" + source) return result;
   const guard = id === "greek-guard" && cutout === "./assets/greek-drama/guard-royal-spear.webp";
   if (!source && cutout !== "./" + portraitFor(result) && !guard) return result;
-  result.rest = corpseAt(world, id, place) ? "Repose" : "Sleep";
+  result.rest = actor.body || corpseAt(world, id, place) ? "Repose" : "Sleep";
   return result;
 }
 

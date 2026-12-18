@@ -1,4 +1,4 @@
-import { LANDING, POLYNICES, aetherShade, corpseAt, currentActor, humanAvatarIds } from "./rules.mjs";
+import { LANDING, POLYNICES, aetherShade, burialPlace, corpseAt, currentActor, humanAvatarIds } from "./rules.mjs";
 
 const root = "assets/shared/characters";
 const shades = new Map(humanAvatarIds.map((id) => [id, `${root}/${id}-shade.webp`]));
@@ -43,6 +43,12 @@ export function seenAs(world, id) {
   const state = world.actors?.[id]?.fate?.state;
   if (corpseAt(world, id, world.actors[currentActor(world)]?.place)) return "spectral";
   return state === "shade" || state === "grave" ? null : "spectral";
+}
+
+// A fresh shade standing where their body lies sees that body too, prone in the fog.
+export function ownBodyHere(world, place) {
+  const id = currentActor(world);
+  return viewerIsShade(world) && world.actors[id].place === place && burialPlace(world, id) === place ? id : null;
 }
 
 export function showShade(image, world, id) {
