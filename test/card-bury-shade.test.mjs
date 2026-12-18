@@ -151,11 +151,15 @@ describe("on-site shade, home door unlock, and home burial", () => {
     expect(availableCards(s)).toContain("ada");
     expect(portrait("ada", null, s)).toContain("ada-sleeping");
     expect(sceneStaging(s).actors).toContainEqual(expect.objectContaining({ id: "ada", pose: "sleep" }));
-    const buryAda = legalActions(s, "vale").find((a) => a.kind === "bury" && a.target === "ada");
-    expect(buryAda).toBeTruthy();
-    s = play(s, buryAda).state;
+    for (const rite of ["anoint", "shroud", undefined]) {
+      const buryAda = legalActions(s, "vale").find((a) => a.kind === "bury" && a.target === "ada");
+      expect(buryAda?.rite).toBe(rite);
+      s = play(s, buryAda).state;
+    }
     expect(s.actors.ada.fate).toMatchObject({ state: "grave", place: "loft", heard: true });
-    expect(s.actors.ada.place).toBe("loft");
+    // Sage's shade goes below; her grave stays in the loft.
+    expect(s.actors.ada.place).toBe("greek-underworld");
+    expect(availableCards(s)).toContain("ada");
     // Door stays open permanently even after burial.
     expect(exits(s, door, "vale")).toContain("loft");
   });
@@ -176,9 +180,12 @@ describe("on-site shade, home door unlock, and home burial", () => {
     expect(bury(s)).toBeUndefined();
     s.items.oil.holder = place;
     s.items.cloth.holder = place;
-    const action = bury(s);
-    expect(action).toBeTruthy();
-    const next = play(s, action).state;
+    let next = s;
+    for (const rite of ["anoint", "shroud", undefined]) {
+      const action = bury(next);
+      expect(action?.rite).toBe(rite);
+      next = play(next, action).state;
+    }
     expect(next.actors.moth.fate).toMatchObject({ state: "grave", place });
     expect(usedUp(next, "oil")).toBe(false);
     expect(usedUp(next, "cloth")).toBe(false);

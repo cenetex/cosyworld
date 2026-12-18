@@ -9,7 +9,7 @@ import {
 import { journeyRooms, wildernessCrossing, wildernessStarterDoor, wildernessStarterOrb } from "./journey-rooms.mjs";
 export { journeyRooms } from "./journey-rooms.mjs";
 import { ajaxCrossing } from "./ajax-grave.mjs";
-import { FAR_BANK, FARE, LANDING, aetherJourney, aetherRoom, aetherShade, riverVoyages } from "./aether.mjs";
+import { FAR_BANK, FARE, LANDING, aetherJourney, aetherRoom, aetherShade, oblivionRoom, riverVoyages } from "./aether.mjs";
 import { bringBack, gone, sendHome, usedUp, useUp } from "../item-use.mjs";
 import {
   controlledByHuman,
@@ -905,6 +905,7 @@ function journeyPlays(s, actor, offer, towardLight) {
           phase: "hear-shade", label: `Talk with ${nameOf(shade)}`,
         });
       }
+      if (oblivionRoom(s, actor) === here) add("oblivion", here, "Step through the portal to oblivion");
       const next = voyage.stops[voyage.depth];
       if (next) add("descend", next.room, `Explore ${nameOf(next.room)}`);
       add("retreat", FAR_BANK, "Return to the far bank");
@@ -1052,6 +1053,11 @@ export function applyWildernessAction(s, a, { transfer }) {
     if (s.actors[actor]?.fate?.state === "grave")
       return `${who} gives the Obols to Charon and crosses the river for good. The Obols scatter back into the world.`;
     return `${who} takes the boat across the river. The Obols scatter on the crossing.`;
+  }
+  if (a.phase === "oblivion") {
+    s.actors[actor].fate.oblivion = s.turn;
+    delete w.active[actor];
+    return `${who} steps through the portal into oblivion.`;
   }
   if (a.phase === "return-ferry") {
     moveActor(s, actor, LANDING);

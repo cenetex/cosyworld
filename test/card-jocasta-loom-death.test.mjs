@@ -98,7 +98,11 @@ describe("Jocasta consolidated at the loom", () => {
       s.items[id].holder = LOOM;
       s.usedUp = s.usedUp.filter((other) => other !== id);
     }
-    s = play(s, legalActions(s, "vale").find((a) => a.kind === "bury" && a.target === JOCASTA)).state;
+    for (const rite of ["anoint", "shroud", undefined]) {
+      const action = legalActions(s, "vale").find((a) => a.kind === "bury" && a.target === JOCASTA);
+      expect(action?.rite).toBe(rite);
+      s = play(s, action).state;
+    }
     expect(backdrop(LOOM, s)).toBe("./assets/greek-drama/jocasta-rooms-buried.webp");
   });
 
