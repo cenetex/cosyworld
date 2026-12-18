@@ -560,6 +560,7 @@ const files = [
   "world/resting-place.mjs",
   "world/grave-obols.mjs",
   "world/help-cards.mjs",
+  "world/death-scatter.mjs",
   "world/rumours.mjs",
   "world/for-good.mjs",
   "migrations/gone-residents.mjs",

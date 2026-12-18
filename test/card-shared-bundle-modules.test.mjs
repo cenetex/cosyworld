@@ -171,6 +171,9 @@ const RULES = [
   "world/resting-place.mjs", // A buried player's shade drops to the Underworld Landing.
   "world/grave-obols.mjs", // Obols left at a player's grave overnight pass to the shade.
   "world/help-cards.mjs",
+  "world/death-scatter.mjs",
+  "world/grave-obols.mjs",
+  "world/resting-place.mjs",
   "world/level-quest.mjs",
   "minor-arcana.mjs",
   "world/minor-want.mjs",

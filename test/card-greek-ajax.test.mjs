@@ -114,11 +114,12 @@ describe("Earth Beside the Ships", () => {
         "greek-ajax-ending": route,
         "greek-ajax-return": route,
       });
-      for (const [item, holder] of Object.entries({
-        "greek-ajax-shield": "greek-ajax-household",
-        "greek-ajax-tools": "greek-ajax-grave",
-      }))
-        expect(world.items[item].holder).toBe(holder);
+      expect(world.items["greek-ajax-tools"].holder).toBe("greek-ajax-grave");
+      const shield = world.items["greek-ajax-shield"].holder;
+      if (shield !== "greek-ajax-household") {
+        expect(shield).not.toBe("greek-ajax-grave");
+        expect(world.actors[shield]).toBeUndefined();
+      }
       expect(world.usedUp).toContain("greek-shelter-blanket");
       for (const choice of [
         "deliver-shield",
