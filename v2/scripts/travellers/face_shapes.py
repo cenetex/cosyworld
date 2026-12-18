@@ -6,16 +6,16 @@ import numpy as np
 # Skull width, height, jaw scale, cheek fullness, chin depth.
 HEADS = {
     "heart": (1.03, 0.99, 0.84, 0.04, -0.22),
-    "square": (1.10, 1.02, 1.16, -0.01, 0.48),
+    "square": (1.10, 1.02, 1.16, 0.01, 0.16),
     "round": (1.07, 0.91, 1.04, 0.07, -0.18),
-    "diamond": (0.93, 1.09, 0.93, 0.10, 0.12),
+    "diamond": (0.93, 1.09, 0.93, 0.10, 0.02),
 }
 # Additional jaw width, chin drop and projection.
 JAWS = {
-    "short": (-0.02, -0.45, -0.22),
-    "pointed": (-0.08, 0.38, 0.14),
+    "short": (-0.02, -0.45, -0.10),
+    "pointed": (-0.08, 0.20, 0.04),
     "soft": (0.03, -0.18, -0.05),
-    "strong": (0.08, 0.17, 0.28),
+    "strong": (0.08, 0.10, 0.12),
 }
 # Aperture, outer corner slope.
 EYES = {
@@ -34,9 +34,9 @@ BROWS = {
 # Bridge depth, tip projection, tip lift, wing width.
 NOSES = {
     "low": (-0.33, -0.46, 0.32, 0.17),
-    "long": (0.30, 0.63, -0.36, -0.12),
-    "straight": (0.42, 0.04, -0.13, 0.02),
-    "upturned": (-0.16, 0.31, 0.35, -0.06),
+    "long": (0.12, 0.30, -0.30, -0.08),
+    "straight": (0.30, 0.02, -0.13, 0.04),
+    "upturned": (-0.20, 0.16, 0.38, -0.02),
 }
 # Width, corner lift and lip height.
 MOUTHS = {
@@ -72,8 +72,18 @@ def features(pick):
     }
 
 
+# Cheek centre offset and drop, depth and outline gain.
+CHEEK = (4.5, 4.9, 0.62, 0.06)
+# Depth of the plane the nose rises from, and the height it settles at.
+NOSE = (9.7, 0.62)
+
+
 def bell(x, width):
     return np.exp(-((x / width) ** 2))
+
+
+def nose_zone(x, y):
+    return np.clip(1.8 * bell(y + 2.4, 2.4) * bell(x, 2.1), 0, 1)
 
 
 def sculptor(recipe):
@@ -85,7 +95,9 @@ def sculptor(recipe):
     bridge, tip, lift, wings = NOSES[recipe["noseShape"]]
     _, corner, thickness = MOUTHS[recipe["mouthShape"]]
     stage = recipe.get("stageSculpt")
-    taper = {"short": 0.105, "soft": 0.115, "strong": 0.07, "pointed": 0.135}
+    taper = {"short": 0.04, "soft": 0.045, "strong": 0.025, "pointed": 0.06}
+    # Keep the saved jaw number. Narrow jaws close less than their number says.
+    jaw = 1.03 + (jaw - 1) * (0.55 if jaw < 1 else 0.85)
 
     def warp(q):
         x, y, z = q.T
@@ -121,20 +133,33 @@ def sculptor(recipe):
             ]
         )
         if stage:
-            plane = front * side
             mandible = bell(y + 7.4, 2.95) * np.clip((z + 0.5) / 4, 0, 1) * side
-            hollow = bell(abs(x) - 4.7, 2.2) * bell(y + 5.25, 1.75)
-            malar = bell(abs(x) - 4.95, 2.05) * bell(y + 2.25, 1.35)
             result[:, 0] *= 1 - taper[recipe["jawShape"]] * mandible
-            result[:, 1] -= 0.24 * point * bell(x, 2.5)
             result[:, 2] += (
-                plane * ((0.27 + cheek) * malar - (0.42 - cheek) * hollow)
-                + (0.28 + 0.14 * arch) * brow
-                - 0.16 * eye
-                + (0.13 + 0.22 * tip) * nose
-                + (0.32 + 0.15 * (chin + projection)) * point
-                - 0.24 * bell(y + 6.95, 0.93) * bell(x, 2.4) * front
+                (0.20 + 0.10 * arch) * brow
+                - 0.08 * eye
+                + (0.08 + 0.06 * (chin + projection)) * point
             )
+        # Full, round planes: a button nose, a small chin and a cheek that
+        # carries its width down to the mouth with no hollow under the bone.
+        plane = front * side
+        puff = bell(abs(x) - CHEEK[0], 2.6) * bell(y + CHEEK[1], 2.4) * plane
+        apple = bell(abs(x) - 4.2, 2.3) * bell(y + 3.1, 1.6) * plane
+        chin_round = bell(y + 8.6, 2.1) * bell(abs(x) - 2.6, 2.2) * front
+        result[:, 0] *= 1 + CHEEK[3] * bell(y + 5.6, 2.6) * side + 0.07 * chin_round
+        result[:, 0] *= 1 + 0.16 * nose
+        result[:, 1] += 0.34 * point * bell(x, 3.2)
+        result[:, 2] += (
+            (CHEEK[2] + cheek) * puff
+            + 0.22 * apple
+            + 0.14 * chin_round
+            + 0.10 * bell(y + 6.95, 1.1) * bell(x, 2.6) * front
+            - 0.22 * ridge
+        )
+        # Saturate what stands proud of the face so the nose ends in a dome.
+        proud = np.maximum(result[:, 2] - NOSE[0], 0)
+        capped = NOSE[1] * np.tanh(proud / NOSE[1])
+        result[:, 2] -= nose_zone(x, y) * front * (proud - capped)
         return result
 
     return warp

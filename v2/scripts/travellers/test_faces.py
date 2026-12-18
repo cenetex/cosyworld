@@ -10,6 +10,7 @@ import numpy as np
 
 from audit_faces import audit, compare, landmarks, portrait
 from build import HERE, POND, compile_model
+from face_shapes import HEADS, JAWS, NOSES
 from geometry import local, world
 from glb import Pattern
 from portrait import face_warp
@@ -107,12 +108,33 @@ class Faces(unittest.TestCase):
                     old = face_warp(recipe)(anchors)
                     new = face_warp(dict(recipe, stageSculpt=True))(anchors)
                     np.testing.assert_allclose(old[0], new[0], atol=1e-5)
-                    self.assertGreater(new[5, 2] - old[5, 2], 0.2)
-                    self.assertGreater(new[21, 2] - old[21, 2], 0.2)
-                    for sign, cheek, jaw in [(-1, 7, 9), (1, 12, 14)]:
-                        axis = np.array([sign, 0, 1]) / np.sqrt(2)
+                    self.assertGreater(new[21, 2] - old[21, 2], 0.12)
+                    # The stage adds brow depth only. It cuts no cheek hollow.
+                    for cheek, jaw in [(7, 9), (12, 14)]:
                         contour = (new[cheek] - new[jaw]) - (old[cheek] - old[jaw])
-                        self.assertGreater(contour @ axis, 0.35)
+                        self.assertLess(contour[2], 0.05)
+
+    def test_soft_planes(self):
+        # Anchors: 3 nose tip, 4 lip root, 5 chin, 7 cheekbone, 8 cheek, 9 jaw.
+        anchors = landmarks(BODY)
+        for family in HEADS:
+            for jaw in JAWS:
+                for nose in NOSES:
+                    recipe = dict(
+                        guest(0), headFamily=family, jawShape=jaw, noseShape=nose
+                    )
+                    for stage in (False, True):
+                        q = face_warp(dict(recipe, stageSculpt=stage))(anchors)
+                        with self.subTest(family=family, jaw=jaw, nose=nose, stage=stage):
+                            # A button nose stands under a centimetre proud.
+                            self.assertLess(q[3, 2] - q[4, 2], 0.95)
+                            self.assertLess(q[3, 2] - anchors[3, 2], -0.25)
+                            # The cheek stays full from the bone down to the jaw.
+                            self.assertGreater(q[9, 2] - anchors[9, 2], 0.15)
+                            relief = (q[7, 2] - q[9, 2]) - (anchors[7, 2] - anchors[9, 2])
+                            self.assertLess(relief, 0.4)
+                            # The chin never leads the lip root.
+                            self.assertLess(q[5, 2], q[4, 2] - 0.6)
 
     def check_head(self, model, recipe, stage=False):
         face = BODY.section("face")
