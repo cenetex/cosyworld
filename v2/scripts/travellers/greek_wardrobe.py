@@ -356,7 +356,8 @@ def dress(body, metal, trim, recipe):
     metal.remove(*(key for key in metal.sections if key != "bracelet"))
     gold = recipe["trim"]
     metal.color[metal.section("bracelet")] = rgb(gold)
-    long = cut == "peplos"
+    # A wrap may also be worn over an ankle-length gown.
+    long = cut == "peplos" or bool(recipe.get("gown"))
     wrapped = cut in ("himation", "chlamys")
     cloth = recipe["shirt"] if wrapped else recipe["cloth"]
     width = recipe["build"]
@@ -419,13 +420,15 @@ def dress(body, metal, trim, recipe):
     woven = {i: 0.69 for i in range(start, len(trim.parts))}
     woven.update(sleeves)
     borders["belt"] = len(trim.parts)
-    # A fitted girdle covers the seam where the skirt follows the stride.
+    # A fitted girdle covers the seam where the skirt follows the stride. A
+    # cloth sash may replace the leather belt and its hanging tie.
+    girdle = recipe.get("girdle", leather)
     trim.lathe(
         [
             (105.7, 17.4 * width, 14.5 * width, 0),
             (111.6, 16.4 * width, 14.2 * width, 0),
         ],
-        leather,
+        girdle,
         "Hips",
         28,
         [-3, 0, 0],
@@ -453,7 +456,7 @@ def dress(body, metal, trim, recipe):
                 [-9, 88, 16 * width],
             ],
             [2.2, 2.1, 2.1, 0.25],
-            leather,
+            girdle,
             "Drape",
             6,
             0.48,
