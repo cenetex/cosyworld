@@ -1049,6 +1049,8 @@ export function applyWildernessAction(s, a, { transfer }) {
   if (a.phase === "pay-ferry") {
     scatterOffering(s, FARE, actor);
     moveActor(s, actor, FAR_BANK);
+    if (s.actors[actor]?.fate?.state === "grave")
+      return `${who} gives the Obols to Charon and crosses the river for good. The Obols scatter back into the world.`;
     return `${who} takes the boat across the river. The Obols scatter on the crossing.`;
   }
   if (a.phase === "return-ferry") {

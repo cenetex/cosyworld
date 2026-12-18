@@ -23,9 +23,15 @@ export function reservedFerry(s, actor) {
   return Boolean(actor && crossing?.fareBy === actor && !crossing.boarded);
 }
 
+// The buried cross once: they give the Obols to Charon and never take the
+// boat back.
+const dead = (s, actor) => s.actors?.[actor]?.fate?.state === "grave";
 export function riverVoyages(s, here, actor) {
-  const routes = (riverRoutes[here] || []).filter(({ target }) =>
-    entityActive(s, target) && humanRoomAvailable(s, actor, target));
+  const routes = (riverRoutes[here] || []).filter(({ target, phase }) =>
+    entityActive(s, target) && humanRoomAvailable(s, actor, target) &&
+    !(phase === "return-ferry" && dead(s, actor)))
+    .map((route) => route.phase === "pay-ferry" && dead(s, actor)
+      ? { ...route, label: "Give the Obols to Charon" } : route);
   if (here !== LANDING) return routes;
   if (reservedFerry(s, actor))
     return routes.map(route => ({ ...route, phase: "reserved-ferry", label: "Take the seat reserved at Ajax’s grave" }));
