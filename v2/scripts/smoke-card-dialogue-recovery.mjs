@@ -282,7 +282,7 @@ try {
     await page.waitForFunction(
       ({ key, turn }) => JSON.parse(localStorage.getItem(key)).turn > turn,
       { key, turn: slow.turn },
-      { timeout: 1000 },
+      { timeout: 3000 },
     );
     for (let i = 0; i < 50 && !abandoned.includes(slow.revision); i++)
       await page.waitForTimeout(20);

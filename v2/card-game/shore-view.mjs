@@ -153,7 +153,7 @@ export function createShoreView({
   }
   const resolution = shoreResolution(weak);
   const pace = shorePace();
-  let slack = 0;
+  let slack = 0, easing = false;
 
   function settings() {
     button.setAttribute("aria-pressed", String(enabled));
@@ -431,7 +431,6 @@ export function createShoreView({
     target[4] ??= 1;
     const camera = move(frame, target, now, state.reduced || !state.continuous);
     state.movingLens = camera !== target;
-    stage.toggleAttribute("data-shore-lens", state.movingLens);
     return camera;
   }
   function frameScene(base, now, w, h, floor, t) {
@@ -442,13 +441,17 @@ export function createShoreView({
         base = followCamera(base, pivot, t, walk.reverse);
       }
       base[4] ??= 1;
-      return move(walk || null, base, now, !walk || state.reduced || !!walk.route);
+      const followed = move(walk || null, base, now, !walk || state.reduced || !!walk.route);
+      easing = followed !== base;
+      return followed;
     }
     const cue = state.meeting;
     const fight = cue?.kind === "fight";
     if (!fight && !focus) return compose(base, now, w, h, floor);
     base[4] ??= 1;
-    base = move(null, base, now, state.reduced);
+    const eased = move(null, base, now, state.reduced);
+    easing = eased !== base;
+    base = eased;
     let pair = fight && now >= cue.start + cue.duration * .42 && now < cue.back
       ? [cue.first, cue.second] : null;
     if (pair && pair[1] === state.traveler) pair = [pair[1], pair[0]];
@@ -465,6 +468,7 @@ export function createShoreView({
     if (!focus) return base;
     const step = Math.min(80 + slack, now - focus.last) / (focus.fight ? 440 : 560);
     focus.amount = Math.min(1, focus.amount + (visible ? step : -step));
+    easing ||= focus.amount > 0 && focus.amount < 1;
     focus.last = now;
     if (focus.amount <= 0 && !visible) {
       focus = null;
@@ -544,6 +548,8 @@ export function createShoreView({
     const camera = skyCamera(viewCamera, mark, width, height, level, gaze, walk?.departure?.id ?? state.id);
     if (gaze > 0 && gaze < 1) state.movingLens = true;
     if (moving && !state.movingLens) posed = null;
+    stage.toggleAttribute("data-shore-lens", easing || state.movingLens);
+    easing = false;
     const talking = state.meeting?.kind === "talk" && state.frame?.kind === "pair";
     const approach = state.performance?.phase === "approach" && !!state.frame?.subject;
     if (focus || talking || approach) {
