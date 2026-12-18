@@ -511,11 +511,6 @@ pub(super) fn frame(
     out
 }
 
-/// The speaker's goal for this Talk, as its own paragraph after the talk it
-/// remembers. With it, gemma3 4b steered toward the goal by the fourth line in
-/// 60% of talks, against 25% without (2026-12-18, four Talk scenes). A Talk
-/// view otherwise hides the speaker's "I want" fact; a channel keeps it as a
-/// fact, so it gets no goal line.
 fn goal(context: &Context, entity: &Entity, part: Part) -> Option<String> {
     let talk = context
         .outcome
@@ -527,13 +522,6 @@ fn goal(context: &Context, entity: &Entity, part: Part) -> Option<String> {
         .map(|want| format!("What I want from this talk: {want}."))
 }
 
-/// The one thing I want most, as the words after "I want", in the words of
-/// `wantFact` (want-talk.mjs). A shared scene carries it as my "I want" fact,
-/// read without its offer of thanks. A local scene carries it only as my
-/// desire, which the game fills when this talk may hear it (`wantHeard`); it
-/// names the thing or place or person, not what to do with it. This is
-/// the one place the goal line reads a want, so a unified top want can
-/// replace it here.
 pub(super) fn top_want(context: &Context, entity: &Entity) -> Option<String> {
     let said = entity
         .facts
@@ -546,8 +534,6 @@ pub(super) fn top_want(context: &Context, entity: &Entity) -> Option<String> {
         .filter(|want| !want.is_empty());
     said.or_else(|| {
         let desire = entity.desire.as_ref()?;
-        // A desire names a thing, not what to do with it, so a thing I
-        // already hold sets no goal rather than a wrong one.
         let holding = |item: &String| {
             context.outcome.as_ref().is_some_and(|o| {
                 o.items
@@ -602,10 +588,7 @@ pub(super) fn strategy(fact: &str) -> bool {
 /// Without it a chat model continues my first-person view as narration
 /// ("I tilt the Lamp…"); with it Luna's clean speech rose from 5 to 14 of
 /// 20 lines, with no assistant voice or echo. It must stay a command: "What
-/// you write is what you say aloud." did not work. Asking for one or two
-/// sentences that move the talk (2026-12-18, gemma3 4b, 4 Talk scenes, 120
-/// lines each way) raised clean lines from 28% to 65% and cut flagged lines
-/// from 37% to 11%; on gemma3 1b, from 11% to 30%.
+/// you write is what you say aloud." did not work.
 pub(super) const SAY_ALOUD: &str = "Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something.";
 const NANO_DELIVERY: &str = "Say your line. If delivery matters, you can start with (I whisper.), (I sigh.), or (I laugh.).";
 pub(super) const FOLLOW_UP: &str =
@@ -758,16 +741,12 @@ mod tests {
         assert_eq!(view.matches(goal).count(), 1, "{view}");
         assert!(!view.contains("glad of your help"), "{view}");
         assert!(view.split("\n\n").any(|p| p == goal), "{view}");
-        // Pip's view holds Pip's own want, never Vale's.
         let pip = prose(&messages(&c, super::super::entity(&c, "moth")).assistant);
         assert!(!pip.contains(goal), "{pip}");
-        // Pip's desire puts the Lamp first, but Pip holds it, so the goal is
-        // the next want: the place.
         assert!(
             pip.ends_with("What I want from this talk: to be at Black pond."),
             "{pip}"
         );
-        // Outside a Talk the want stays hidden and no goal is set.
         c.outcome.as_mut().unwrap().card.kind = "wait".into();
         let waiting = prose(&messages(&c, super::super::entity(&c, "vale")).assistant);
         assert!(!waiting.contains("What I want from this talk"), "{waiting}");

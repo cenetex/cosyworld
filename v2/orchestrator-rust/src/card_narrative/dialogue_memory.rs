@@ -303,9 +303,6 @@ mod tests {
                 ismene.contains("I'm carrying the Household Token."),
                 "{ismene}"
             );
-            // Her want is her goal for the talk, not a fact among the rest.
-            // A shared scene has her words; a local one only her desire, the
-            // Token she already holds, which sets no goal.
             assert!(!ismene.contains(TOKEN_WISH));
             let goal = "What I want from this talk: the Household Token given to someone I haven't met yet.";
             let shared = !std::ptr::eq(ismene_call, &requests[3]);

@@ -225,7 +225,6 @@ fn conversation_turns_answer_one_line_with_the_talk_here() {
     );
     // The group chat: earlier lines here, by both speakers, oldest first,
     // just before what Pip perceives now.
-    // My goal for the talk, if I have one, comes after the talk itself.
     let talk = system
         .split("\n\n")
         .filter(|p| !p.starts_with("What I want from this talk: "))
