@@ -201,6 +201,7 @@ const files = [
   "shared-cast.json",
   "human-cast.mjs",
   "scarves.mjs",
+  "local-upgrades.mjs",
   "boardyai.mjs",
   "boardyai.json",
   "assets/card-back.webp",
