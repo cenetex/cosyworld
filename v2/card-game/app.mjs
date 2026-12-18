@@ -1946,7 +1946,7 @@ sharedTable = createSharedTable({
   restoreHandFocus,
   cancelTravel,
   travel,
-  presentCombat, presentChange, changeAtTable,
+  presentCombat, presentDeath, presentChange, changeAtTable,
   queueDiscoveries,
   showActionBeat,
   clearActionBeat,

@@ -7,6 +7,7 @@ import { playerGraveArt, shadeAppearance } from "../v2/card-game/player-fate-art
 import { homeOf } from "../v2/card-game/resident-home.mjs";
 import { aetherJourney } from "../v2/card-game/world/aether.mjs";
 import { portrait, sceneCast, sceneStaging } from "../v2/card-game/scene.mjs";
+import { deathAt } from "../v2/card-game/combat-beats.mjs";
 import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
 
 const NIGHT = 30;
@@ -135,5 +136,32 @@ describe("player fate artwork", () => {
     expect(characterSheet({ ...world, playerActorId: "vale" })).toMatchObject({ portrait: graveArt, condition: "Buried" });
     expect(availableCards({ ...world, turn: DAY })).toContain("vale");
     expect(sceneStaging(world, { cast }).actors.map(({ id }) => id)).not.toContain("vale");
+  });
+  it("shows a fresh shade its own body, prone and in fog, beside the upright shade", () => {
+    let world = createWorld({ seed: 17 });
+    world.turn = world.revision = NIGHT;
+    const home = homeOf("vale", world);
+    Object.assign(world.actors.vale, {
+      place: home,
+      doom: { by: "greek-rhapsode", turn: 0, remaining: 0 },
+      arcana: { ...world.actors.vale.arcana, did: [], proved: [], level: 6 },
+    });
+    const before = world;
+    world = play(world, legalActions(world, "vale").find(({ kind }) => kind === "wait")).state;
+    expect(world.actors.vale.fate).toMatchObject({ state: "shade", home });
+    // Played here or brought by the shared table, the death gets its own screen once.
+    expect(deathAt(before, world, home)).toMatchObject({ title: "You have died.", cards: ["vale"], locationId: home });
+    expect(deathAt(world, world, home)).toBeNull();
+    const actors = sceneStaging(world).actors.filter(({ id }) => id === "vale");
+    expect(actors.map(({ key = "shade", pose, cutout }) => [key, pose, cutout])).toEqual([
+      ["shade", expect.not.stringMatching("sleep"), shadeArt("vale")],
+      ["vale:body", "sleep", "./assets/shared/characters/vale-sleeping.webp"],
+    ]);
+    // The living see one Vale, and away from the body the shade stands alone.
+    world.sharedVersion = 1;
+    world.controlledActors = world.presentActors = ["mara", "vale"];
+    world.playerActorId = "mara";
+    world.actors.mara.place = home;
+    expect(sceneStaging(world, { cast: ["mara", "vale"] }).actors.some(({ body }) => body)).toBe(false);
   });
 });

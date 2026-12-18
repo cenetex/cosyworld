@@ -4,7 +4,7 @@ import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, r
 
 import { daylightBackdrop, locationDaylight } from "./daylight.mjs";
 import { avatarImage } from "./scarves.mjs";
-import { playerGraveArt, playerShadeArt, shadeAppearance, underworldShadeArt, viewerIsShade } from "./player-fate-art.mjs";
+import { playerGraveArt, playerShadeArt, shadeAppearance, underworldShadeArt, ownBodyHere, viewerIsShade } from "./player-fate-art.mjs";
 
 // To a fresh shade the living world is fog, whatever the sky is doing.
 const viewWeather = (world, place) => viewerIsShade(world)
@@ -669,7 +669,7 @@ export function sceneStaging(
     focalId: focal || null,
     paintedResident: painted || null,
     floorItems,
-    actors: order.map((id, index) => {
+    actors: withBody(world, locationId, order.map((id, index) => {
       // Combatants watch the latest exchange, whoever speaks.
       const foe = !Object.hasOwn(fight?.resolve || {}, id)
         ? null
@@ -783,8 +783,20 @@ export function sceneStaging(
           ...(lit !== undefined ? { lit, fuel } : {}),
         })),
       };
-    }),
+    })),
   };
+}
+// The shade's own body, a second figure of the same person keyed apart from
+// the upright shade, lies prone beside it.
+function withBody(world, locationId, actors) {
+  const id = ownBodyHere(world, locationId);
+  const shade = id && actors.find((actor) => actor.id === id);
+  const art = shade && sleepingPortrait(world, id, true);
+  if (!art) return actors;
+  const cutout = `./${art}`;
+  return [...actors, { ...shade, key: `${id}:body`, body: true, pose: "sleep", cutout,
+    x: shade.x + (shade.x > 60 ? -22 : 22), flip: flipStagePortrait(cutout, shade.facing),
+    gazeTargetId: null, movement: null, items: [], presence: "present" }];
 }
 export function sceneLines(world) {
   const here = world.actors[currentActor(world)].place;

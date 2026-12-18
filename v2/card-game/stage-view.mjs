@@ -355,7 +355,7 @@ export function createStageView({
     cast.dataset.count = String(staging.actors.length);
     cast.dataset.shared = String(Boolean(sharedSession));
     cast.style.setProperty("--cast-count", String(staging.actors.length));
-    const castKey = JSON.stringify(staging.actors.map(({ id }) => id));
+    const castKey = JSON.stringify(staging.actors.map(({ id, key = id }) => key));
     if (castKey !== renderedCast) {
       renderedCast = castKey;
       const existing = new Map(
@@ -363,13 +363,13 @@ export function createStageView({
       );
       const removed = [...existing.values()].filter(
         (figure) =>
-          !staging.actors.some(({ id }) => id === figure.dataset.avatar),
+          !staging.actors.some(({ id, key = id }) => key === figure.dataset.avatar),
       );
       cast.replaceChildren(
-        ...staging.actors.map(({ id }) => {
-          if (existing.has(id)) return existing.get(id);
+        ...staging.actors.map(({ id, key = id }) => {
+          if (existing.has(key)) return existing.get(key);
           const figure = node("div", undefined, "portrait");
-          figure.dataset.avatar = id;
+          figure.dataset.avatar = key;
           if (stageReveals.delete(id) && !wide)
             fadeInRevealed(figure, { reduced: reducedMotion.matches });
           const body = node("div", undefined, "portrait-body");
@@ -442,6 +442,7 @@ export function createStageView({
       const level = cardLevel(view, id);
       shownStageLevels.set(id, level);
       showShade(image, view, id);
+      if (actor.body) image.dataset.shade = "spectral";
       image.decoding = "async";
       image.fetchPriority = "high";
       if (sleeping) frameFigure(image);
@@ -639,7 +640,7 @@ export function createStageView({
       },
       actors: () => roles.flatMap((actor, index) => {
         const { id, pose, facing } = actor;
-        if (drawnPortrait(id, pose === "sleep") || cardIsCovered(id)) return [];
+        if (actor.body || drawnPortrait(id, pose === "sleep") || cardIsCovered(id)) return [];
         const figure = cast.children[index];
         const lamp = figure.querySelector('.portrait-held-item[data-item="lamp"]');
         const held = heldItem(view, id);

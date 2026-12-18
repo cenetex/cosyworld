@@ -1,5 +1,5 @@
 import { availableCards, playLabel } from "./cards.mjs";
-import { combatBeats, lastSeq } from "./combat-beats.mjs";
+import { combatBeats, deathAt, lastSeq } from "./combat-beats.mjs";
 import { count } from "./metrics.mjs";
 import { leavePage } from "./page-fade.mjs";
 import { isStaleRefusal, isUncertainRefusal } from "./presentation.mjs";
@@ -65,6 +65,7 @@ export function createSharedTable({
   cancelTravel,
   travel,
   presentCombat,
+  presentDeath,
   presentChange,
   changeAtTable,
   queueDiscoveries,
@@ -315,6 +316,8 @@ export function createSharedTable({
               sinceSeq: lastSeq(prevWorld),
             })
           : [];
+      // A death the shared table brings gets the same loss screen as one played here.
+      const death = alreadyOpen && !hasCombatRelease() && deathAt(prevWorld, next, from);
       // The Talk that met the hidden avatar unlocks it: a beat says so.
       const found =
         alreadyOpen && unlockedSince(next, value.actor, lastSeq(prevWorld));
@@ -380,6 +383,7 @@ export function createSharedTable({
         }
       };
       if (beats.length) presentCombat(beats, land);
+      else if (death) presentDeath(death, land);
       else if (!hasCombatRelease()) land();
       if (alreadyOpen) {
         queueDiscoveries();
