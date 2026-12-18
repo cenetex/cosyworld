@@ -45,6 +45,12 @@ function isBeard({ start, material, rings, stride }, actor, positions) {
     : rings === 6 && (stride === 6 || stride === 8);
 }
 
+// Beard panels, so the renderer can shade them as hair rather than skin.
+export function beardSpans(mesh, actor) {
+  if (!actor?.details?.some((d) => d.endsWith("beard"))) return [];
+  return panels(mesh).filter((p) => isBeard(p, actor, mesh.positions));
+}
+
 function lockLines(mesh, panel, beard, add) {
   const { start, stride, rings } = panel;
   const lanes = [];

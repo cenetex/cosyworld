@@ -5,6 +5,7 @@ import { foldSkirt, restPose } from "./shore-rest.mjs";
 import { portraitEnd, portraitView, shapePortrait } from "./render/face-view.mjs";
 import { portraitInk } from "./render/portrait-ink.mjs";
 import { sculptLocks } from "./render/sculpt-locks.mjs";
+import { beardSpans } from "./render/fiber-paths.mjs";
 import { cross, dot } from "./math.mjs";
 
 const attributes = ["POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0", "TEXCOORD_0"];
@@ -340,6 +341,15 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       positions, normals: floats(a.NORMAL), colors: floats(a.COLOR_0), fibers, appearance,
       indices: rawIndices,
     });
+    // Beards are built from body panels; hand the GPU a copy that marks them
+    // as hair growing downwards, so they get the hair shader, not skin brush.
+    let gpuFibers = fibers;
+    if (fibers && part.material === 0) {
+      const beards = beardSpans({ indices: rawIndices, fibers, positions }, appearance);
+      if (beards.length) gpuFibers = fibers.slice();
+      for (const { start, size } of beards)
+        for (let i = start; i < start + size; i++) gpuFibers.set([0, -127, 0, 1], 4 * i);
+    }
     let details;
     if (fibers) {
       const ink = portraitInk(positions, appearance?.hair);
@@ -393,7 +403,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         };
         bind(6, (embroidery ?? positions).subarray(3 * startVertex, 3 * (startVertex + count)), 3, gl.FLOAT);
         bind(7, details.subarray(4 * startVertex, 4 * (startVertex + count)), 4, gl.UNSIGNED_BYTE);
-        bind(8, fibers.subarray(4 * startVertex, 4 * (startVertex + count)), 4, gl.BYTE, true);
+        bind(8, gpuFibers.subarray(4 * startVertex, 4 * (startVertex + count)), 4, gl.BYTE, true);
       }
       attributes.forEach((name, location) => {
         const index = part.attributes[name];

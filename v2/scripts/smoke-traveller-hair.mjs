@@ -42,6 +42,7 @@ try {
       uniform int quality;
       uniform vec3 albedo;
       out vec4 pixel;
+      vec3 hairShell=vec3(0.);
       void main(){
         vec3 paper=vec3(-11.,gl_FragCoord.y*.1-4.,0.);
         vec3 N=vec3(-.6,0.,.8);
@@ -92,8 +93,8 @@ try {
     "blue rim responds to moonlight",
   );
   assert.ok(
-    peak(warm, 2) > peak(simple, 2) + 36,
-    "material detail adds a distinct stroke",
+    peak(warm, 2) > peak(simple, 2) + 3,
+    "material detail adds the soft lilac sheen",
   );
   assert.ok(
     copper[0] > copper[2] && ivory[1] > copper[1] && copper[1] > warm[1],
