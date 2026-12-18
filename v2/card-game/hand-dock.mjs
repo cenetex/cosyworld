@@ -1,4 +1,5 @@
 import { dragToScroll } from "./hand-drag.mjs";
+import { grabCards } from "./hand-grab.mjs";
 
 // A style set only when it changes, so an unchanged hand needs no new layout.
 export function setStyle(style, name, value) {
@@ -201,7 +202,8 @@ export function createHandDock({
     },
     { passive: false },
   );
-  dragToScroll(hand, { reducedMotion });
+  const grab = grabCards(hand, { reducedMotion });
+  dragToScroll(hand, { reducedMotion, yieldTo: grab.owns });
   const firstAction = () => actions.querySelector("button:enabled:not([hidden])");
   hand.addEventListener("keydown", (e) => {
     if (
