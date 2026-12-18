@@ -31,6 +31,7 @@ import {
 
 import { createLandingWorld } from "../card-game/pack-landing.mjs";
 import { packDefinition } from "../card-game/pack-registry.mjs";
+const software = Boolean(process.env.SWIFTSHADER) || (process.env.CI && process.platform === "linux");
 import { ismeneOpening } from "../shore/ismene.mjs";
 
 const world = createWorld({ seed: 23, opening: true });
@@ -68,7 +69,7 @@ async function scene(
 ) {
   const page = await browser.newPage({
     viewport: { width: 960, height: 680 },
-    deviceScaleFactor: process.env.CI && process.platform === "linux" ? 0.4 : 1,
+    deviceScaleFactor: software ? 0.4 : 1,
     reducedMotion: "reduce",
   });
   page.setDefaultTimeout(20000);
@@ -277,7 +278,7 @@ const framing = {
         const { top, bottom, height } = dock.getBoundingClientRect();
         if (!height || bottom > innerHeight + 1 || top >= innerHeight) return null;
         const cast = [...document.querySelectorAll("#cast [data-shore-model]")];
-        if (!cast.length) return null;
+        if (!cast.length || document.querySelector("#stage[data-shore-lens]")) return null;
         return JSON.stringify([top, bottom, document.querySelector("#stage").dataset.cardShot,
           ...cast.map(el => {
             const box = el.getBoundingClientRect();
@@ -437,7 +438,7 @@ async function crossings() {
 async function coastWalk() {
   const harbor = createLandingWorld(packDefinition("greek-drama"),17);
   const coast = await scene(harbor,[...availableCards(harbor),"greek-courtyard"]);
-  if (process.env.CI && process.platform === "linux") await coast.setViewportSize({ width: 600, height: 680 });
+  if (software) await coast.setViewportSize({ width: 600, height: 680 });
   coast.on("console", msg => {
     if (msg.type() === "warning" || /WebGL|terrain|scenery/i.test(msg.text())) console.log(msg.text().slice(0, 240));
   });
@@ -974,7 +975,7 @@ const checks = { station, crossings, coastWalk, escortWalk, meetings, standoff }
 try {
   browser = await chromium.launch({
     args:
-      process.platform === "darwin"
+      process.platform === "darwin" && !process.env.SWIFTSHADER
         ? ["--use-angle=metal", "--enable-gpu"]
         : ["--enable-unsafe-swiftshader"],
   });
