@@ -479,6 +479,7 @@ const files = [
   "shared-table.mjs",
   "stage-view.mjs",
   "stage-ink.mjs",
+  "ink-painter.mjs",
   "live-expression.mjs", "math.mjs",
   "ismene-scene.mjs",
   "rites-mesh.mjs",
