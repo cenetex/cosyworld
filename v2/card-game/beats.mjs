@@ -290,7 +290,9 @@ export function actionCaption(
     case "snuff":
       return caption("◌", `${a} snuffed ${the(entry.itemId)}.`);
     case "bury":
-      return caption("✦", `${a} buried ${t}.`);
+      return / (anoints|shrouds) /u.test(entry.text ?? "")
+        ? caption("✦", entry.text.split(". ")[0].replace(/\.?$/u, "."))
+        : caption("✦", `${a} buried ${t}.`);
     case "ring":
       return caption("♪", entry.text);
     case "refuel":

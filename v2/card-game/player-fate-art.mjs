@@ -33,8 +33,20 @@ export function underworldShadeArt(world, id) {
   return file && shadeAppearance(world, id) === "painted" ? `./${file}` : undefined;
 }
 
+// Death inverts the world: to a fresh shade, the dead stand solid and the
+// living, with the body they left, have become fog.
+export const viewerIsShade = (world) =>
+  world?.actors?.[currentActor(world)]?.fate?.state === "shade";
+
+export function seenAs(world, id) {
+  if (!viewerIsShade(world)) return shadeAppearance(world, id);
+  const state = world.actors?.[id]?.fate?.state;
+  if (corpseAt(world, id, world.actors[currentActor(world)]?.place)) return "spectral";
+  return state === "shade" || state === "grave" ? null : "spectral";
+}
+
 export function showShade(image, world, id) {
-  const appearance = shadeAppearance(world, id);
+  const appearance = seenAs(world, id);
   if (appearance) image.dataset.shade = appearance;
   else delete image.dataset.shade;
 }

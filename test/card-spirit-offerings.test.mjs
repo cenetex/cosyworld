@@ -41,7 +41,7 @@ describe("offerings for the dead", () => {
     expect(next.actors[who].place).toBe(grave);
   });
 
-  it("credits one matching drop once and preserves the ordinary item and the grave across saves", () => {
+  it("credits one matching drop once, sends a player's gift back into the world and keeps the grave across saves", () => {
     let s = start();
     expect(legalActions(s, who)).toEqual([]);
     expect(spiritWant(s, who)).toBe(water);
@@ -52,14 +52,15 @@ describe("offerings for the dead", () => {
     s = lay(s, figs);
     expect(spiritOfferingCount(s, who)).toBe(0);
     s = reload(lay(s, water));
-    expect(s.items[water].holder).toBe(grave);
+    expect(s.items[water].holder).not.toBe(grave);
+    expect(s.items[figs].holder).toBe(grave);
     expect(spiritOfferingCount(s, who)).toBe(1);
     expect(spiritWant(s, who)).toBe(bread);
     s = lay(s, water);
     expect(spiritOfferingCount(s, who)).toBe(1);
     s = reload(lay(lay(s, bread), figs));
     expect(spiritOfferingCount(s, who)).toBe(3);
-    expect(spiritWant(s, who)).toBeNull();
+    expect(spiritWant(s, who)).toBeTruthy();
     expect(legalActions(s, who)).toEqual([]);
     expect(s.actors[who].place).toBe(grave);
   });

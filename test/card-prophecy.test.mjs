@@ -234,9 +234,10 @@ describe("prophecy", () => {
     released?.push("test-bury-vale");
     applyPackChoice(s, { packId: pack, choiceId: "test-bury-vale", actor: "moth" }, { mode: "talk" });
     expect(s.actors.vale.fate).toMatchObject({ state: "grave", place: home });
-    expect(s.actors.vale.place).toBe(home);
+    // The buried player drops to the Underworld Landing and can only wait there.
+    expect(s.actors.vale.place).toBe("greek-underworld");
     expect(entityActive(s, "vale")).toBe(true);
-    expect(legalActions(s, "vale")).toEqual([]);
+    expect(legalActions(s, "vale").map((a) => a.kind)).toEqual(["wait"]);
     expect(legalActions(s, "moth").some((a) => a.target === "vale")).toBe(false);
   });
 

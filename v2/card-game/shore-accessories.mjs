@@ -1,5 +1,5 @@
 import { fateTraits } from "./rules.mjs";
-import { shadeAppearance } from "./player-fate-art.mjs";
+import { seenAs } from "./player-fate-art.mjs";
 import { shoreRig } from "./shore-rig.mjs";
 import { strokePart } from "./render/surface-ink.mjs";
 
@@ -17,7 +17,7 @@ export function actorFates(world, id) {
     mad: has(curses, "mad"),
     raving: has(curses, "raving", "unbelieved") || !!traits.unbelieved,
     doomed: has(curses, "death") || !!actor.doom,
-    shade: shadeAppearance(world, id) ?? null,
+    shade: seenAs(world, id) ?? null,
   };
 }
 

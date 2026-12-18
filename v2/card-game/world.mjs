@@ -201,7 +201,7 @@ import { giveUpForGood, goneSince } from "./world/for-good.mjs";
 import { buryShade, burialWithheld, hearShades } from "./world/burial.mjs";
 import { ensurePolynicesRitual } from "./world/polynices-ritual.mjs";
 import { deliverAjaxOffering, settleAjaxBurial } from "./world/ajax-grave.mjs";
-import { darkSleepAmbush, scatterOffering } from "./world/wilderness.mjs";
+import { darkSleepAmbush, scatterOffering, settleGraveObols } from "./world/wilderness.mjs";
 import { turnOnScapegoat } from "./world/scapegoat.mjs";
 import { guestHarmed, officesFall } from "./world/office.mjs";
 import { settleGuardShields, shieldlessGuardId } from "./guard-shields.mjs";
@@ -1211,6 +1211,7 @@ export function play(
   settleVoyageCargo(next, voyages, nameOf, worldLine);
   settleHeldItems(next, handSnapshot(s));
   settleCarriedFuel(next, addLog, s);
+  settleGraveObols(next, addLog, s);
   settleCrossingUnlocks(next, sensesFor(next));
   // Narrate crossings that opened or closed.
   endRound(next, round, sensesFor(next), (line, locationId) =>

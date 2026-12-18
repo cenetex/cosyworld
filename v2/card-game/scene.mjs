@@ -4,7 +4,12 @@ import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, r
 
 import { daylightBackdrop, locationDaylight } from "./daylight.mjs";
 import { avatarImage } from "./scarves.mjs";
-import { playerGraveArt, playerShadeArt, shadeAppearance, underworldShadeArt } from "./player-fate-art.mjs";
+import { playerGraveArt, playerShadeArt, shadeAppearance, underworldShadeArt, viewerIsShade } from "./player-fate-art.mjs";
+
+// To a fresh shade the living world is fog, whatever the sky is doing.
+const viewWeather = (world, place) => viewerIsShade(world)
+  ? { ...locationWeather(world, place), condition: "mist", exposure: "open", variant: "mist-open" }
+  : locationWeather(world, place);
 import { fatePortraitScale } from "./fate-art.mjs";
 import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { revealedStage } from "./stage-reveal.mjs";
@@ -828,7 +833,7 @@ export function currentScene(
     background: backdrop(world.actors[currentActor(world)].place, world, covered),
     variant: locationVariant(world, world.actors[currentActor(world)].place),
     overlay: locationOverlay(world, world.actors[currentActor(world)].place),
-    weather: locationWeather(world, world.actors[currentActor(world)].place),
+    weather: viewWeather(world, world.actors[currentActor(world)].place),
     daylight: locationDaylight(world, world.actors[currentActor(world)].place),
     visitStart: start,
     slots: sceneCast(
@@ -922,7 +927,7 @@ export function sceneScript(world) {
     })),
     current: {
       locationId: world.actors[currentActor(world)].place,
-      weather: locationWeather(world, world.actors[currentActor(world)].place),
+      weather: viewWeather(world, world.actors[currentActor(world)].place),
       daylight: locationDaylight(
         world,
         world.actors[currentActor(world)].place,

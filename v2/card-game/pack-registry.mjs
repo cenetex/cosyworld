@@ -1,4 +1,5 @@
 import { recordRecital, recitalVisit, validRecitals } from "./pack-recital.mjs";
+import { restingPlace } from "./world/resting-place.mjs";
 import { boardyPack, BOARDY, boardyActive } from "./boardyai.mjs";
 import { sectionAllows } from "./pack-sections.mjs";
 import { specialsAllow, validSpecials } from "./pack-specials.mjs";
@@ -1209,7 +1210,7 @@ export function applyPackChoice(
       world.actors[e.actor].fate = { turn: world.turn,
         ...world.actors[e.actor].fate, state: "grave", place: choice.at, buriedAt: world.turn };
       bindSoul(world, e.actor);
-      world.actors[e.actor].place = choice.at;
+      world.actors[e.actor].place = restingPlace(world, e.actor, choice.at);
     }
     if (e.kind === "make_peace") makePeace(world, pack.id, e.factions);
     if (e.kind.startsWith("mythic_")) applyMythicEffect(world, e);

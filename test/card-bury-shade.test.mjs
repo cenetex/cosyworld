@@ -26,38 +26,63 @@ const bury = (s) => legalActions(s, "vale").find((a) => a.kind === "bury" && a.t
 const kindsOf = (s, id) => new Set(legalActions(s, id).map((a) => a.kind));
 
 describe("burying a shade", () => {
-  it("offers Bury on the shade's card at night once oil, Linen and shovel are there", () => {
+  const rites = (s) => {
+    const done = [];
+    for (let i = 0; i < 3; i++) {
+      const action = bury(s);
+      if (!action) break;
+      done.push(playLabel(cardPlay(s, ["moth"]).action, s));
+      const result = play(s, action);
+      expect(result.ok, result.error).toBe(true);
+      s = result.state;
+    }
+    return { s, done };
+  };
+
+  it("offers Anoint, then Shroud, then Bury on the shade's card at night", () => {
     const { s } = shadeWorld();
-    expect(bury(s)).toBeTruthy();
-    const chosen = cardPlay(s, ["moth"]).action;
-    expect(chosen?.kind).toBe("bury");
-    expect(playLabel(chosen, s)).toBe("Bury");
+    expect(bury(s)).toMatchObject({ rite: "anoint" });
+    expect(cardPlay(s, ["moth"]).action?.kind).toBe("bury");
+    expect(rites(s).done).toEqual(["Anoint", "Shroud", "Bury"]);
   });
 
-  it("offers Talk, not Bury, while any rite item is missing", () => {
-    for (const missing of RITE) {
-      const { s } = shadeWorld({ rite: RITE.filter((id) => id !== missing) });
-      expect(bury(s)).toBeUndefined();
-      expect(legalActions(s, "vale").some((a) => a.kind === "talk" && a.target === "moth")).toBe(true);
-    }
+  it("asks only for the next rite's own thing", () => {
+    const only = (rite, done = []) => {
+      const { s } = shadeWorld({ rite });
+      s.actors.moth.fate.rites = done;
+      return bury(s);
+    };
+    expect(only(["greek-oil-flask"])).toMatchObject({ rite: "anoint" });
+    expect(only(["greek-shelter-blanket"])).toBeUndefined();
+    expect(only(["greek-shelter-blanket"], ["anoint"])).toMatchObject({ rite: "shroud" });
+    expect(only(["greek-shovel"], ["anoint", "shroud"])).toMatchObject({ kind: "bury", target: "moth" });
+    expect(only(["greek-shovel"], ["anoint", "shroud"]).rite).toBeUndefined();
+    const { s } = shadeWorld({ rite: [] });
+    expect(bury(s)).toBeUndefined();
+    expect(legalActions(s, "vale").some((a) => a.kind === "talk" && a.target === "moth")).toBe(true);
   });
 
   it("leaves the Black cloth out of the rite", () => {
-    const { s } = shadeWorld({ rite: ["greek-oil-flask", "cloth", "greek-shovel"] });
+    const { s } = shadeWorld({ rite: ["cloth"] });
     expect(bury(s)).toBeUndefined();
   });
 
-  it("makes a grave, uses up the oil and Linen for now and leaves the shovel", () => {
-    const { s, place } = shadeWorld();
-    const result = play(s, bury(s));
-    expect(result.ok, result.error).toBe(true);
-    const next = result.state;
-    expect(next.actors.moth.fate).toMatchObject({ state: "grave", place });
+  it("makes a grave after the third rite, uses up the oil and Linen for now and leaves the shovel", () => {
+    const { s: start, place } = shadeWorld();
+    const { s: next } = rites(start);
+    expect(next.actors.moth.fate).toMatchObject({ state: "grave", place, rites: ["anoint", "shroud", "bury"] });
+    expect(next.actors.moth.place).toBe(place);
     expect(next.items["greek-oil-flask"].holder).not.toBe(place);
     expect(usedUp(next, "greek-shelter-blanket")).toBe(true);
     expect(gone(next, "greek-shelter-blanket")).toBe(false);
     expect(next.items["greek-shovel"].holder).toBe(place);
     expect(usedUp(next, "greek-shovel")).toBe(false);
+  });
+
+  it("keeps a shade a shade until the Bury rite", () => {
+    const { s: start } = shadeWorld({ rite: ["greek-oil-flask", "greek-shelter-blanket"] });
+    const { s } = rites(start);
+    expect(s.actors.moth.fate).toMatchObject({ state: "shade", rites: ["anoint", "shroud"] });
   });
 
   it("lets a shade only talk or wait at night, and never bury", () => {
@@ -126,11 +151,15 @@ describe("on-site shade, home door unlock, and home burial", () => {
     expect(availableCards(s)).toContain("ada");
     expect(portrait("ada", null, s)).toContain("ada-sleeping");
     expect(sceneStaging(s).actors).toContainEqual(expect.objectContaining({ id: "ada", pose: "sleep" }));
-    const buryAda = legalActions(s, "vale").find((a) => a.kind === "bury" && a.target === "ada");
-    expect(buryAda).toBeTruthy();
-    s = play(s, buryAda).state;
+    for (const rite of ["anoint", "shroud", undefined]) {
+      const buryAda = legalActions(s, "vale").find((a) => a.kind === "bury" && a.target === "ada");
+      expect(buryAda?.rite).toBe(rite);
+      s = play(s, buryAda).state;
+    }
     expect(s.actors.ada.fate).toMatchObject({ state: "grave", place: "loft", heard: true });
-    expect(s.actors.ada.place).toBe("loft");
+    // Sage's shade goes below; her grave stays in the loft.
+    expect(s.actors.ada.place).toBe("greek-underworld");
+    expect(availableCards(s)).toContain("ada");
     // Door stays open permanently even after burial.
     expect(exits(s, door, "vale")).toContain("loft");
   });
@@ -151,9 +180,12 @@ describe("on-site shade, home door unlock, and home burial", () => {
     expect(bury(s)).toBeUndefined();
     s.items.oil.holder = place;
     s.items.cloth.holder = place;
-    const action = bury(s);
-    expect(action).toBeTruthy();
-    const next = play(s, action).state;
+    let next = s;
+    for (const rite of ["anoint", "shroud", undefined]) {
+      const action = bury(next);
+      expect(action?.rite).toBe(rite);
+      next = play(next, action).state;
+    }
     expect(next.actors.moth.fate).toMatchObject({ state: "grave", place });
     expect(usedUp(next, "oil")).toBe(false);
     expect(usedUp(next, "cloth")).toBe(false);

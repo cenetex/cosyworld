@@ -17,7 +17,7 @@ it("fixes a resident's star at death using their trust in travelers, through bur
   expect(s.actors.moth.fate).toMatchObject({ state: "shade", soulBearer: "mara" });
   Object.assign(s.actors.moth.trust, { vale: 3, mara: 0 });
   for (const item of ["greek-oil-flask", "greek-shelter-blanket", "greek-shovel"]) s.items[item].holder = home;
-  s = reload(act(s, { kind: "bury", target: "moth" }));
+  for (const rite of ["anoint", "shroud", undefined]) s = reload(act(s, { kind: "bury", target: "moth", rite }));
   expect(s.actors.moth.fate).toMatchObject({ state: "grave", soulBearer: "mara" });
   expect(soulBearer(s, "moth")).toBe("mara");
   expect(houseOf(s, "moth", bearers(s))).toBe(houseOf(s, "mara"));
