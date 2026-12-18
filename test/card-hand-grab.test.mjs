@@ -8,7 +8,7 @@ import {
   springStep,
 } from "../v2/card-game/hand-grab.mjs";
 
-function mountHand({ reduced = false } = {}) {
+function mountHand({ reduced = false, plays = null } = {}) {
   const listeners = {};
   const on = (name, fn) => (listeners[name] ??= []).push(fn);
   const frames = [];
@@ -19,7 +19,9 @@ function mountHand({ reduced = false } = {}) {
       if (capture && name === "click") view.clicks.push(fn);
       if (capture && name === "keydown") view.keys.push(fn);
     },
-    setTimeout: (fn) => (view.later = fn),
+    timers: [],
+    setTimeout: (fn) => view.timers.push(fn),
+    navigator: { vibrate: vi.fn() },
     requestAnimationFrame: (fn) => frames.push(fn),
     cancelAnimationFrame: vi.fn(),
     getSelection: () => ({ removeAllRanges: vi.fn() }),
@@ -34,7 +36,7 @@ function mountHand({ reduced = false } = {}) {
   };
   const ghosts = [];
   const lift = vi.fn(() => {
-    const ghost = { dataset: {}, style: { left: "100px", top: "500px" } };
+    const ghost = { dataset: {}, style: { left: "100px", top: "560px", height: "200px" } };
     ghosts.push(ghost);
     return ghost;
   });
@@ -48,9 +50,11 @@ function mountHand({ reduced = false } = {}) {
     getAttribute: () => null,
     setPointerCapture: vi.fn(),
     querySelectorAll: () => (frame.dataset.grabbed ? [frame] : []),
+    getBoundingClientRect: () => ({ top: 560 }),
     addEventListener: on,
   };
-  const grab = grabCards(hand, { reducedMotion: { matches: reduced }, view, lift, drop });
+  const onPlay = vi.fn(() => plays);
+  const grab = grabCards(hand, { reducedMotion: { matches: reduced }, view, lift, drop, onPlay });
   dragToScroll(hand, { reducedMotion: { matches: true }, view, yieldTo: grab.owns });
   const at = (type, x, y, extra = {}) =>
     (listeners[type] ?? []).forEach((fn) =>
@@ -72,7 +76,8 @@ function mountHand({ reduced = false } = {}) {
     view.clicks.forEach((fn) => fn(event));
     return event.stopPropagation.mock.calls.length > 0;
   };
-  return { hand, frame, card, at, click, frames, ghosts, lift, drop, grab, view };
+  const flush = () => view.timers.splice(0).forEach((fn) => fn());
+  return { hand, frame, card, at, click, frames, ghosts, lift, drop, grab, view, onPlay, flush };
 }
 
 it("locks a press to a grab when it goes up and to a scroll when it goes sideways", () => {
@@ -137,14 +142,14 @@ it("follows on a spring and settles home when let go, unless motion is reduced",
   const { at, frames, ghosts, drop } = mountHand();
   at("pointerdown", 200, 600);
   at("pointermove", 200, 560);
-  at("pointermove", 300, 360);
+  at("pointermove", 300, 520);
   frames.shift()(16);
   frames.shift()(32);
   const [ghost] = ghosts;
-  expect(ghost.style.translate).not.toBe("100px -240px");
+  expect(ghost.style.translate).not.toBe("100px -80px");
   let settled;
   ghost.animate = vi.fn(() => ({ finished: { then: (done) => (settled = done) } }));
-  at("pointerup", 300, 360);
+  at("pointerup", 300, 520);
   expect(ghost.animate).toHaveBeenCalledTimes(1);
   expect(ghost.style.translate).toBe("0px 0px");
   expect(drop).not.toHaveBeenCalled();
@@ -165,4 +170,55 @@ it("puts a held card back on Escape and on a cancelled pointer", () => {
   at("pointercancel", 200, 560);
   expect(grab.holding()).toBe(false);
   expect(drop).toHaveBeenCalledTimes(2);
+});
+
+it("plays a card let go above the play line, the same as tapping it and its bar", () => {
+  const { at, ghosts, onPlay, drop, flush, view, card } = mountHand({ reduced: true, plays: true });
+  at("pointerdown", 200, 640);
+  at("pointermove", 200, 600);
+  expect(ghosts[0].dataset.grab).toBe("held");
+  expect(view.document.body.dataset.cardGrab).toBe("held");
+  at("pointermove", 200, 380);
+  expect(ghosts[0].dataset.grab).toBe("armed");
+  expect(view.document.body.dataset.cardGrab).toBe("armed");
+  at("pointerup", 200, 380);
+  expect(onPlay).not.toHaveBeenCalled();
+  flush();
+  expect(onPlay).toHaveBeenCalledWith(card);
+  expect(drop).toHaveBeenCalledTimes(1);
+});
+
+it("plays a quick flick up from low in the hand", () => {
+  const { at, onPlay, flush } = mountHand({ reduced: true, plays: true });
+  at("pointerdown", 200, 640, { timeStamp: 0 });
+  at("pointermove", 200, 620, { timeStamp: 20 });
+  at("pointermove", 200, 560, { timeStamp: 60 });
+  at("pointerup", 200, 560, { timeStamp: 70 });
+  flush();
+  expect(onPlay).toHaveBeenCalledTimes(1);
+  const slow = mountHand({ reduced: true, plays: true });
+  slow.at("pointerdown", 200, 640, { timeStamp: 0 });
+  slow.at("pointermove", 200, 620, { timeStamp: 200 });
+  slow.at("pointermove", 200, 560, { timeStamp: 900 });
+  slow.at("pointerup", 200, 560, { timeStamp: 1000 });
+  slow.flush();
+  expect(slow.onPlay).not.toHaveBeenCalled();
+});
+
+it("sends a refused play home with a shake, and never plays a cancelled pointer", () => {
+  const { at, card, flush, onPlay } = mountHand({ plays: false });
+  card.animate = vi.fn();
+  at("pointerdown", 200, 640);
+  at("pointermove", 200, 600);
+  at("pointermove", 200, 380);
+  at("pointercancel", 200, 380);
+  flush();
+  expect(onPlay).not.toHaveBeenCalled();
+  at("pointerdown", 200, 640);
+  at("pointermove", 200, 600);
+  at("pointermove", 200, 380);
+  at("pointerup", 200, 380);
+  flush();
+  expect(onPlay).toHaveBeenCalledTimes(1);
+  expect(card.animate).toHaveBeenCalledTimes(1);
 });
