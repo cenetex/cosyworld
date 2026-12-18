@@ -4,6 +4,7 @@ import { ink, gold, gleam, tau, polar, series } from "./relic-relief.mjs";
 
 const silver = "#c1dce6", jade = "#449b86", blue = "#373c70", wine = "#802f46";
 const copper = "#bc6140", wood = "#7e3b29", green = "#61743e", flax = "#e1b278";
+const lapis = "#2f4a9a", cream = "#eadfc4", coinFace = "#c6d2d6", coinEdge = "#7f8f97";
 const recipes = new Map();
 function add(pack, groups) {
   for (const [kind, names] of Object.entries(groups))
@@ -11,7 +12,8 @@ function add(pack, groups) {
 }
 add("greek-", {
   pot: "water-jar oil-flask ember-pot ash-urn gold-cup pitch-jar antigone-grave-honey wine-skin",
-  disk: "ajax-shield theban-shield argive-shield attic-shield spartan-shield royal-shield oedipus-shield ion-gorgon muster-seal jurors-pay household-token",
+  disk: "ajax-shield theban-shield argive-shield attic-shield spartan-shield royal-shield oedipus-shield ion-gorgon muster-seal household-token",
+  coins: "jurors-pay",
   branch: "olive-branch olive-sprig wheat", hoop: "delphi-wreath ion-serpents wool-fillets bowstring",
   bowl: "hearth-charcoal healing-earth agora-olives figs provisions grapes",
   bundle: "bread agora-cheese honey-cake", shaft: "guards-spear shovel ajax-tools heralds-wand spare-oar",
@@ -125,15 +127,48 @@ export function relicModel(id) {
     turn([[y, w, ink, d], [y + h, w, color, d]], 4,
       ([a, b, c]) => [x + a + c * w / d, b, z + c - a * d / w]);
   }
+  function coin(x, y, z, tilt, owl = false) {
+    const r = .2, h = .05, c = Math.cos(tilt), s = Math.sin(tilt);
+    const place = ([u, v, w]) => [x + u * c - v * s, y + u * s + v * c, z + w];
+    turn([[0,.93*r,coinEdge],[.008,r,coinEdge],[h-.008,r,coinEdge],[h,.95*r,coinEdge],
+      [h+.007,.86*r,coinEdge],[h,.8*r,coinFace]], 18, place);
+    if (!owl) return;
+    turn([[h-.004,.085,coinEdge,.1],[h+.012,.07,coinFace,.085],[h+.02,.03,coinFace,.04]], 12, place);
+    for (const d of sign)
+      turn([[h+.008,.026,ink,.026,.034*d,.035],[h+.026,.014,ink,.014,.034*d,.035]], 8, place);
+  }
+  function oliveBranch() {
+    const z = .094, stem = series(6, i => {
+      const t = i / 5;
+      return [-.22 + .41 * t - .06 * Math.sin(Math.PI * t), .21 + .56 * t, z];
+    });
+    ribbon(stem, lapis, .011);
+    for (let i = 0; i < 7; i++) {
+      const t = .12 + i * .13, k = Math.min(4, Math.floor(t * 5)), f = t * 5 - k;
+      const at = stem[k].map((v, j) => v + (stem[k + 1][j] - v) * f);
+      const along = Math.atan2(stem[k + 1][1] - stem[k][1], stem[k + 1][0] - stem[k][0]);
+      const a = along + (i % 2 ? .8 : -.8), dx = Math.cos(a), dy = Math.sin(a), length = .155;
+      turn([[0,.004,lapis,.004],[.25,.029,lapis,.008],[.55,.04,lapis,.009],[.85,.021,lapis,.006],
+        [1,.003,lapis,.003]], 6, ([u, v, w]) =>
+        [at[0] + v * length * dx - u * dy, at[1] + v * length * dy + u * dx, z + .004 + w]);
+    }
+    for (const [x, y] of [[-.16,.42],[.08,.49],[.03,.7]]) bead(x, y, z + .012, .031, lapis, .034, .016);
+  }
   if (kind === "disk") {
     const compass = id === "elysium-wayfinder", ring = ["outer", "middle", "inner"].indexOf(id.slice(13));
-    const pigment = ring >= 0 ? [jade, blue, silver][ring] : compass ? ink :
+    const olive = match(/oedipus-shield/);
+    const pigment = ring >= 0 ? [jade, blue, silver][ring] : compass ? ink : olive ? cream :
       match(/wasps|eumenides/) ? "#786371" : match(/spartan|ajax|seal/) ? wine :
       match(/attic|theban|argive/) ? blue : "#c48239";
     const trim = compass ? silver : gold;
     turn([[-.085,.40,ink],[-.04,.48,wood],[.014,.48,trim],[.04,.415,trim],
       [.079,.385,ink],[.089,.37,pigment]], 32, ([x, y, z]) => [x, .48 - z, y]);
     for (const r of [.41,.45]) circle(0,.48,.047,r,gleam,2);
+    if (olive) {
+      circle(0,.48,.092,.34,lapis,5);
+      oliveBranch();
+      return { triangles, paths, grip };
+    }
     const radius = ring < 0 ? .31 : [.306,.212,.117][ring];
     circle(0,.48,.091,radius, ink, 9);
     circle(0,.48,.092,radius, gold, 6);
@@ -156,6 +191,11 @@ export function relicModel(id) {
       for (const d of sign) mark([[0,.588,.145],[.15*d,.395,.145],[.17*d,.306,.145]],ink,7);
     }
     stone(0,.48,.121,.064,.064,.065,trim);
+  } else if (kind === "coins") {
+    const step = .058;
+    [[0,0],[.014,-.009],[-.011,.01],[.007,.013]].forEach(([x,z],i) => coin(x,i*step,z,0));
+    coin(.035,4*step+.045,-.01,.42,true);
+    grip = [0,0,0];
   } else if (kind === "twin" || kind === "sound" || kind === "hoop") {
     const twin = kind === "twin", wreath = match(/wreath/);
     const r = twin ? .207 : .39, color = twin ? silver : kind === "sound" ? blue :

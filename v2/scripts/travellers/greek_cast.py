@@ -197,7 +197,7 @@ def greek_cast(avatars):
 
 VARIANTS = {
     "greek-colonus-keeper-exile": ("greek-colonus-keeper", "umber", "umber", "94765a"),
-    "greek-antigone-epic": ("greek-antigone", "oxblood", "black", "ac8876"),
+    "greek-antigone-epic": ("greek-antigone", "cream", "black", "bd894e"),
     "greek-ajax-mad": ("greek-ajax", "black", "oxblood", "844435"),
     "greek-tiresias-exile": ("greek-tiresias", "umber", "linen", "be986e"),
 }
@@ -216,4 +216,11 @@ def variant_recipe(base, key):
         recipe.pop("weave", None)
     if key == "greek-colonus-keeper-exile":
         recipe.update(cloth=DYE["ash"], details=["beard"])
+    if key == "greek-antigone-epic":
+        # The combat art: a cream himation over a long black gown, a crimson
+        # sash at the waist and her curls bare.
+        details = [d for d in recipe["details"] if d != "veil"]
+        recipe.update(
+            cut="himation", gown=True, girdle=WOOL["crimson"], details=details
+        )
     return recipe
