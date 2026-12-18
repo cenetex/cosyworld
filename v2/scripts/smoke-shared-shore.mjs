@@ -27,6 +27,12 @@ async function check(browser, origin, actor, motion, touch) {
   page.setDefaultTimeout(20000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  const born = Date.now();
+  page.on("console", (m) => { if (m.type() !== "log") console.log("[diag console]", actor, Date.now() - born, m.type(), m.text().slice(0, 400)); });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Profiler.enable");
+  await cdp.send("Profiler.setSamplingInterval", { interval: 1000 });
+  await cdp.send("Profiler.start");
   try {
     await page.addInitScript(
       ({ actor, seen }) => {
@@ -137,6 +143,18 @@ async function check(browser, origin, actor, motion, touch) {
     }
     assert.deepEqual(errors, []);
     console.log(actor, "completed both Shore moves", { motion, touch });
+  } catch (error) {
+    const { profile } = await cdp.send("Profiler.stop");
+    const byId = new Map(profile.nodes.map((n) => [n.id, n]));
+    const self = new Map();
+    profile.samples.forEach((id, i) => {
+      const f = byId.get(id).callFrame;
+      const key = f.functionName + " " + f.url.split("/").slice(-2).join("/") + ":" + (f.lineNumber + 1);
+      self.set(key, (self.get(key) ?? 0) + (profile.timeDeltas[i] ?? 0) / 1000);
+    });
+    console.log("[diag profile]", actor, "ms", Math.round([...self.values()].reduce((a, b) => a + b, 0)), "since start", Date.now() - born);
+    for (const [k, t] of [...self].sort((a, b) => b[1] - a[1]).slice(0, 30)) console.log("[diag self]", Math.round(t), k);
+    throw error;
   } finally {
     await page.close();
   }

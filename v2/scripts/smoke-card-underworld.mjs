@@ -26,10 +26,46 @@ try {
     });
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
+    const born = Date.now();
+    page.on("console", m => { if (m.type() !== "log") console.log("[diag console]", width, Date.now() - born, m.type(), m.text().slice(0, 400)); });
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Profiler.enable");
+    await cdp.send("Profiler.setSamplingInterval", { interval: 1000 });
+    await cdp.send("Profiler.start");
+    async function report(label) {
+      const { profile } = await cdp.send("Profiler.stop");
+      const self = new Map();
+      const dt = profile.timeDeltas;
+      const byId = new Map(profile.nodes.map(n => [n.id, n]));
+      const ms = new Map();
+      profile.samples.forEach((id, i) => ms.set(id, (ms.get(id) ?? 0) + (dt[i] ?? 0) / 1000));
+      for (const [id, t] of ms) {
+        const f = byId.get(id).callFrame;
+        const key = f.functionName + " " + f.url.split("/").slice(-2).join("/") + ":" + (f.lineNumber + 1);
+        self.set(key, (self.get(key) ?? 0) + t);
+      }
+      const total = [...self.values()].reduce((a, b) => a + b, 0);
+      console.log("[diag profile]", label, width, "total ms", Math.round(total));
+      for (const [k, t] of [...self].sort((a, b) => b[1] - a[1]).slice(0, 30)) console.log("[diag self]", Math.round(t), k);
+      const info = await page.evaluate(() => {
+        const st = document.getElementById("stage"), cv = document.getElementById("shore-canvas");
+        return { stage: Object.assign({}, st?.dataset), hidden: cv?.hidden, terrain: cv?.dataset.terrain, w: cv?.width, h: cv?.height };
+      }).catch(e => "evaluate failed " + e.message);
+      console.log("[diag state]", label, width, JSON.stringify(info).slice(0, 1500));
+      await cdp.send("Profiler.start");
+    }
     async function checkScene(id) {
       await revealOpening(page);
       const canvas = page.locator('#stage[data-shore="' + id + '"] #shore-canvas');
-      await canvas.waitFor({ state: "visible" });
+      const t0 = Date.now();
+      try {
+        await canvas.waitFor({ state: "visible", timeout: 60000 });
+      } catch (error) {
+        await report("timeout " + id);
+        throw error;
+      }
+      console.log("[diag scene]", width, id, Date.now() - t0, "ms");
+      await report("scene " + id);
       if (process.env.OUTPUT) {
         await mkdir(process.env.OUTPUT, { recursive: true });
         await page.waitForTimeout(900);
