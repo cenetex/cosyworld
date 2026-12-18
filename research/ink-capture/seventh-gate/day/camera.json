@@ -1,0 +1,36 @@
+{
+  "scene": "greek-seven-gates",
+  "shot": "wide",
+  "cardShot": null,
+  "timeOfDay": "day",
+  "weather": "mist",
+  "hour": "6",
+  "turn": 48,
+  "width": 1830,
+  "height": 1144,
+  "camera": [
+    45.466992263078716,
+    4.4,
+    -11.77,
+    0,
+    1
+  ],
+  "cameraFields": [
+    "x",
+    "y",
+    "z",
+    "yaw",
+    "zoom",
+    "lensShift"
+  ],
+  "depth": {
+    "metresAtWhite": 243,
+    "encoding": "grey16 = 65535 * min(1, forward metres / metresAtWhite); empty sky is white",
+    "linearize": "metres = 0.1 / (1 - depth), as forwardDepth in v2/shore/shore.frag"
+  },
+  "actors": [
+    "vale",
+    "greek-ismene",
+    "greek-story-aeschylus-seven-thebes-first"
+  ]
+}
