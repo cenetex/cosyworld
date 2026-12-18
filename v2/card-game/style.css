@@ -1,15 +1,15 @@
 :root {
   --action-font: clamp(1rem, 1.25vw, 1.125rem)/1.4 Georgia, serif;
   color-scheme: dark;
-  --ink: #f1e8d5;
-  --muted: #b9b6bc;
-  --gold: #dfc38d;
-  --edge: #55505c;
-  --panel: #191a25;
-  --focus: #e8cf97;
-  --danger: #ff8f84;
+  --ink: var(--rati-ink);
+  --muted: var(--rati-muted);
+  --gold: var(--rati-gold);
+  --edge: var(--rati-edge);
+  --panel: var(--rati-surface);
+  --focus: var(--rati-focus);
+  --danger: var(--rati-danger);
   font-family: ui-sans-serif, system-ui, sans-serif;
-  background: #101119;
+  background: var(--rati-night);
   color: var(--ink);
 }
 * {
@@ -30,7 +30,7 @@ button {
   min-height: 44px;
   border: 1px solid var(--edge);
   border-radius: 5px;
-  background: #252632;
+  background: var(--rati-raised);
   padding: 8px 13px;
   cursor: pointer;
 }
@@ -1339,7 +1339,7 @@ body .card[data-selected="true"] {
   border: 1px solid #a48d63b3;
   border-radius: 13px;
   text-align: center;
-  background: #181b22;
+  background: var(--rati-surface);
   touch-action: pan-x;
   -webkit-tap-highlight-color: transparent;
   box-shadow: 0 6px 20px #0006;
@@ -1347,7 +1347,7 @@ body .card[data-selected="true"] {
   container-type: inline-size;
 }
 body .card:hover {
-  background: #181b22;
+  background: var(--rati-surface);
 }
 :is(body, :where(.title-intro)) .card .art {
   position: absolute;
@@ -1407,7 +1407,7 @@ body .card.avatar[data-sleeping="true"] .art img {
   letter-spacing: clamp(0px, 4cqi - 4px, 0.055em);
   text-transform: uppercase;
   text-align: left;
-  color: var(--tier-color, #c8dce6);
+  color: var(--tier-color, var(--rati-tier-0));
   text-wrap: balance;
   overflow-wrap: anywhere;
   hyphens: none;
@@ -1572,7 +1572,7 @@ body .card.want-card[data-near="true"] {
 }
 /* A face-down quest keeps its tier until it turns. */
 body .card.want-card[data-unrevealed="true"] {
-  --tier-color: #c8dce6 !important;
+  --tier-color: var(--rati-tier-0) !important;
 }
 .quest-level {
   font: calc(var(--card-height) * 0.064) / 1 Georgia, serif;
@@ -2219,7 +2219,7 @@ body .beat-live {
   min-width: 0;
   min-height: 28px;
   padding: 0 11px;
-  border: 1px solid #dfc38d;
+  border: 1px solid var(--rati-gold);
   border-radius: 999px;
   background: #1b1f2a;
   color: #f2e4c4;
@@ -2781,7 +2781,7 @@ body .beat-live {
   object-position: 50% 12%;
   border: 1px solid var(--tier-color, #a48d63b3);
   border-radius: 4px;
-  background: #181b22;
+  background: var(--rati-surface);
   filter: none;
 }
 .beat-face[data-lit="false"] img {

@@ -441,6 +441,7 @@ const files = [
   "privacy.css",
   "privacy.mjs",
   "metrics.mjs",
+  "rati-palette.css",
   "style.css",
   "entry.mjs",
   "authoring-entry.mjs",

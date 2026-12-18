@@ -223,7 +223,7 @@ body:is([data-sleep="enter"], [data-sleep="dreaming"], [data-sleep="dream"])
   text-transform: uppercase;
   letter-spacing: 0.14em;
   line-height: 1.18;
-  color: var(--tier-color, #c8dce6);
+  color: var(--tier-color, var(--rati-tier-0));
   text-shadow:
     0 1px 2px #000,
     0 0 8px #000c;

@@ -30,8 +30,8 @@
 .shared-lobby > .privacy-notice {
   font-size: 13px;
   line-height: 1.5;
-  color: #b9b6bc;
+  color: var(--rati-muted);
 }
 .shared-lobby > .privacy-notice a {
-  color: #dfc38d;
+  color: var(--rati-gold);
 }

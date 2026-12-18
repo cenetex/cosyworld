@@ -16,7 +16,7 @@ try {
     await page.route("**/?menu-regression", (route) =>
       route.fulfill({
         contentType: "text/html",
-        body: '<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/card-game/style.css"><link rel="stylesheet" href="/card-game/toolbar.css"><button id="open" popovertarget="menu">Menu</button><div id="menu" class="world-menu" popover></div>',
+        body: '<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/card-game/rati-palette.css"><link rel="stylesheet" href="/card-game/style.css"><link rel="stylesheet" href="/card-game/toolbar.css"><button id="open" popovertarget="menu">Menu</button><div id="menu" class="world-menu" popover></div>',
       }),
     );
     await page.goto(
