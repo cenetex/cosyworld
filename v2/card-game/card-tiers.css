@@ -463,3 +463,11 @@ body[data-hand-expanded="true"] #hand[aria-busy="false"] .card[data-pair]::after
     height: calc(var(--card-height) + var(--hand-top) + 12px);
   }
 }
+
+#hand > .card-frame[data-grabbed="true"] > .card {
+  opacity: 0.22;
+  filter: saturate(0.3);
+}
+body[data-card-grab] {
+  cursor: grabbing;
+}
