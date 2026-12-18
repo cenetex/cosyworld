@@ -16,6 +16,20 @@ use super::{
 use serde::{Deserialize, Deserializer, Serialize};
 use std::collections::BTreeMap;
 
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Goal {
+    kind: GoalKind,
+    text: String,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub(super) enum GoalKind {
+    Want,
+    Taken,
+}
+
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(super) struct SpokenLine {
@@ -516,10 +530,21 @@ fn goal(context: &Context, entity: &Entity, part: Part) -> Option<String> {
         .outcome
         .as_ref()
         .is_some_and(|o| o.card.kind == "talk");
-    (talk && !context.channel && applies(context, entity, part))
-        .then(|| top_want(context, entity))
-        .flatten()
-        .map(|want| format!("What I want from this talk: {want}."))
+    if !(talk && !context.channel && applies(context, entity, part)) {
+        return None;
+    }
+    match &entity.goal {
+        Some(goal) => {
+            let text = goal.text.trim().trim_end_matches('.').trim();
+            (!text.is_empty()).then(|| match goal.kind {
+                GoalKind::Want => format!("What I want from this talk: {text}."),
+                GoalKind::Taken => format!("I've taken it on: {text}."),
+            })
+        }
+        None => {
+            top_want(context, entity).map(|want| format!("What I want from this talk: {want}."))
+        }
+    }
 }
 
 pub(super) fn top_want(context: &Context, entity: &Entity) -> Option<String> {
@@ -750,6 +775,49 @@ mod tests {
         c.outcome.as_mut().unwrap().card.kind = "wait".into();
         let waiting = prose(&messages(&c, super::super::entity(&c, "vale")).assistant);
         assert!(!waiting.contains("What I want from this talk"), "{waiting}");
+    }
+
+    #[test]
+    fn a_talk_goal_from_the_browser_names_my_want_or_the_quest_i_took() {
+        let mut c = talk();
+        let vale = c.entities.iter_mut().find(|e| e.id == "vale").unwrap();
+        vale.facts.push("I want the Bell given to Pip.".into());
+        vale.goal = Some(super::Goal {
+            kind: super::GoalKind::Taken,
+            text: "bring Pip to Black pond".into(),
+        });
+        let pip = c.entities.iter_mut().find(|e| e.id == "moth").unwrap();
+        pip.goal = Some(super::Goal {
+            kind: super::GoalKind::Want,
+            text: "to see the Oak, at Black pond.".into(),
+        });
+        assert!(valid(&c));
+        let view = prose(&messages(&c, super::super::entity(&c, "vale")).assistant);
+        assert!(
+            view.ends_with("I've taken it on: bring Pip to Black pond."),
+            "{view}"
+        );
+        assert!(!view.contains("What I want from this talk"), "{view}");
+        let pip = prose(&messages(&c, super::super::entity(&c, "moth")).assistant);
+        assert!(
+            pip.ends_with("What I want from this talk: to see the Oak, at Black pond."),
+            "{pip}"
+        );
+        c.outcome.as_mut().unwrap().card.kind = "wait".into();
+        let waiting = prose(&messages(&c, super::super::entity(&c, "vale")).assistant);
+        assert!(!waiting.contains("taken it on"), "{waiting}");
+    }
+
+    #[test]
+    fn a_talk_goal_arrives_as_json_and_rejects_an_unknown_kind() {
+        let goal: super::super::Goal =
+            serde_json::from_value(json!({"kind": "taken", "text": "bring Pip to Black pond"}))
+                .unwrap();
+        assert_eq!(goal.kind, super::GoalKind::Taken);
+        assert!(
+            serde_json::from_value::<super::super::Goal>(json!({"kind": "hope", "text": "x"}))
+                .is_err()
+        );
     }
 
     #[test]

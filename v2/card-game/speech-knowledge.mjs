@@ -175,6 +175,7 @@ function privateWords(entity, blur) {
   return {
     ...(entity.placeEvidence && { placeEvidence: entity.placeEvidence.filter((text) => blur(text) === text) }),
     previous: blur(previous) === previous ? previous : null,
+    ...(entity.goal && { goal: { ...entity.goal, text: blur(entity.goal.text) } }),
     ...(life && { inner_life: {
       ...life,
       persona: blur(life.persona) === life.persona ? life.persona : null,
