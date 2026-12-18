@@ -168,6 +168,8 @@ const RULES = [
   "world/offers.mjs",
   "world/assist-offers.mjs", // Level quests share the same offer and seal rules.
   "world/talk-cards.mjs", // Talk is an earned card: open, covered or locked.
+  "world/resting-place.mjs", // A buried player's shade drops to the Underworld Landing.
+  "world/grave-obols.mjs", // Obols left at a player's grave overnight pass to the shade.
   "world/help-cards.mjs",
   "world/level-quest.mjs",
   "minor-arcana.mjs",

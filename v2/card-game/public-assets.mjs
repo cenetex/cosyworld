@@ -557,6 +557,8 @@ const files = [
   "world/quest-dependencies.mjs",
   "world/assist-offers.mjs",
   "world/talk-cards.mjs",
+  "world/resting-place.mjs",
+  "world/grave-obols.mjs",
   "world/help-cards.mjs",
   "world/rumours.mjs",
   "world/for-good.mjs",
