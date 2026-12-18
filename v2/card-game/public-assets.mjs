@@ -555,6 +555,7 @@ const files = [
   "world/quest-plan.mjs",
   "world/quest-dependencies.mjs",
   "world/assist-offers.mjs",
+  "world/talk-cards.mjs",
   "world/rumours.mjs",
   "world/for-good.mjs",
   "migrations/gone-residents.mjs",
