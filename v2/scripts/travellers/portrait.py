@@ -169,7 +169,10 @@ def hair(body, trim, recipe, rng):
         "queue",
     ):
         raise ValueError(f"Unknown haircut {style}")
-    layer = "cap" if style in ("crop", "coils") else "nape"
+    # A Greek knot is swept up into the bun, so the master's hanging nape
+    # locks would read as a bob under it. Keep only the scalp cap.
+    updo = recipe.get("greek") and style == "knot"
+    layer = "cap" if style in ("crop", "coils") or updo else "nape"
     stop = body.sections[layer][1]
     body.keep[stop:end] = False
     section = slice(start, stop)
