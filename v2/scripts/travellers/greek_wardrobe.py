@@ -287,15 +287,13 @@ def pleats(trim, profile, recipe, cloth, skirt=False):
     lift = hem * (
         2.2 * np.cos(t) + 0.9 * fold
         if skirt
-        else 2 * np.cos(t) - 4.5 * np.maximum(0, -np.sin(t)) ** 2
+        else 2 * np.cos(t) - 1.5 * np.maximum(0, -np.sin(t)) ** 2
     )
     depth = fold * (0.8 + hem * 0.55)
     if sculpt and skirt:
         lift += hem**2 * (1.38 * np.sin(3 * t + 0.6) + 0.68 * fold)
         depth += hem**2 * (0.8 + 0.42 * fold)
     if sculpt and not skirt:
-        front = np.maximum(0, -np.sin(t))
-        lift -= hem**2 * front**4 * (2.5 - 1.5 * np.abs(np.cos(t)))
         d = d.astype(float)
         d[-2] += 0.72
     if not skirt:
@@ -416,7 +414,7 @@ def dress(body, metal, trim, recipe):
         "piping",
     )
     neck = body.p[body.section("neck")]
-    gather = 1 - 0.19 * np.clip((1.47 - neck[:, 1]) / 0.045, 0, 1)
+    gather = 1 - 0.06 * np.clip((1.47 - neck[:, 1]) / 0.045, 0, 1)
     neck[:, 0] = (neck[:, 0] + 0.06) * gather - 0.06
     neck[:, 2] *= gather
     metal.remove(*(key for key in metal.sections if key != "bracelet"))
