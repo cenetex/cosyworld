@@ -7,7 +7,7 @@ import {
   packThings,
 } from "./pack-registry.mjs";
 import { grievanceActive } from "./knowledge.mjs";
-import { matchesWantedItem, wantOf } from "./want.mjs";
+import { asideWant, matchesWantedItem, wantOf } from "./want.mjs";
 import { intrinsicItemValue } from "./world/gems.mjs";
 import { humanAvatarIds } from "./human-cast.mjs";
 import { DAYLIGHT_TURNS } from "./level-tiers.mjs";
@@ -143,6 +143,7 @@ export function valueOf(s, actor, item, bargainer = null) {
   // The wanted item is worth more than anything spare.
   const want = s.actors[actor]?.want;
   if (matchesWantedItem(want, item)) value += 6;
+  else if (matchesWantedItem(asideWant(s, actor), item)) value += 3;
   value += seenWorth(s, actor, item, bargainer);
   return Math.max(1, value) + attachmentValue(s, actor, item);
 }

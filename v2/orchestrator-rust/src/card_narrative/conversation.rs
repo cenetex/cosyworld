@@ -21,6 +21,8 @@ use std::collections::BTreeMap;
 pub(super) struct Goal {
     kind: GoalKind,
     text: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    after: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -536,8 +538,16 @@ fn goal(context: &Context, entity: &Entity, part: Part) -> Option<String> {
     match &entity.goal {
         Some(goal) => {
             let text = goal.text.trim().trim_end_matches('.').trim();
+            let after = goal
+                .after
+                .as_deref()
+                .map(|a| a.trim().trim_end_matches('.').trim());
+            let after = match after.filter(|a| !a.is_empty()) {
+                Some(a) => format!(" Still to do after this: {a}."),
+                None => String::new(),
+            };
             (!text.is_empty()).then(|| match goal.kind {
-                GoalKind::Want => format!("What I want from this talk: {text}."),
+                GoalKind::Want => format!("What I want from this talk: {text}.{after}"),
                 GoalKind::Taken => format!("I've taken it on: {text}."),
             })
         }
@@ -785,11 +795,13 @@ mod tests {
         vale.goal = Some(super::Goal {
             kind: super::GoalKind::Taken,
             text: "bring Pip to Black pond".into(),
+            after: None,
         });
         let pip = c.entities.iter_mut().find(|e| e.id == "moth").unwrap();
         pip.goal = Some(super::Goal {
             kind: super::GoalKind::Want,
             text: "to see the Oak, at Black pond.".into(),
+            after: Some("I want the Bell brought to Black pond.".into()),
         });
         assert!(valid(&c));
         let view = prose(&messages(&c, super::super::entity(&c, "vale")).assistant);
@@ -800,7 +812,7 @@ mod tests {
         assert!(!view.contains("What I want from this talk"), "{view}");
         let pip = prose(&messages(&c, super::super::entity(&c, "moth")).assistant);
         assert!(
-            pip.ends_with("What I want from this talk: to see the Oak, at Black pond."),
+            pip.ends_with("What I want from this talk: to see the Oak, at Black pond. Still to do after this: I want the Bell brought to Black pond."),
             "{pip}"
         );
         c.outcome.as_mut().unwrap().card.kind = "wait".into();
