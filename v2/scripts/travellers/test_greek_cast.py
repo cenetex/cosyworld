@@ -5,10 +5,11 @@ import unittest
 from hashlib import sha256
 
 import numpy as np
+from audit_faces import compare, landmarks, portrait
 from build import GAME, POND
 from geometry import Trim, local
 from glb import Pattern
-from greek_cast import IDENTITIES, greek_cast
+from greek_cast import IDENTITIES, _appearance, greek_cast
 from greek_headwear import drape
 from lock_finish import finish
 from portrait import accessories, hair, sculpt
@@ -115,6 +116,39 @@ class GreekDrama(unittest.TestCase):
                 behind = z - u * dz - v * ez > 0.25
             hit = (u >= 0) & (v >= 0) & (u + v <= 1) & behind
             self.assertTrue(hit.any(axis=1).all())
+
+    def test_distinct_faces(self):
+        # Vale and all 106 distinct stage faces, at 96 px head height.
+        points = landmarks(Pattern(POND / "vale.glb").panel(0))
+        faces = {json.dumps(r, sort_keys=True): r for r in CAST.values()}
+        rows = [portrait(points, {"face": [1, 1, 1, 1, 0], "lid": 1})]
+        rows += [portrait(points, dict(r, stageSculpt=True)) for r in faces.values()]
+        self.assertEqual(compare(np.array(rows), 1.1)[0], 0)
+        # Other packs that borrow the Greek look keep their original draw.
+        row = {"actor": "fate-x", "age": "old", "build": "100", "skin": "tan",
+               "hair": "loose", "dye": "ash", "cut": "peplos", "cloth": "sand",
+               "under": "linen", "details": ""}
+        self.assertFalse({"relief", "lidDrop", "freckles"} & set(_appearance(row)))
+
+    def test_older_lids(self):
+        old = CAST["greek-tiresias"]
+        self.assertEqual((old["lidDrop"], old["freckles"]), (0.35, False))
+        self.assertEqual(CAST["greek-creon"]["lidDrop"], 0.15)
+        self.assertNotIn("lidDrop", CAST["greek-antigone"])
+        shut, lash = {}, {}
+        for drop in (0, old["lidDrop"]):
+            body = Pattern(POND / "vale.glb").panel(0)
+            sculpt(body, dict(old, lidDrop=drop))
+            lash[drop] = local(body.p[3163:3212])[:, 1].mean()
+            names = body.pattern.mesh["extras"]["targetNames"]
+            entry = body.pattern.access[
+                body.part["targets"][names.index("Blink.R")]["POSITION"]
+            ]["sparse"]
+            ids = body.pattern.array(entry["indices"], "<H", 1).ravel()
+            shut[drop] = body.p[ids] + body.pattern.array(entry["values"])
+        # The lash line rests lower, and a full blink still closes exactly.
+        self.assertLess(lash[0.35], lash[0] - 0.15)
+        np.testing.assert_allclose(shut[0], shut[0.35], atol=1e-6)
 
     def test_cyclops(self):
         body = Pattern(POND / "vale.glb").panel(0)

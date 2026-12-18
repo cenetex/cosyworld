@@ -84,6 +84,19 @@ def sculptor(recipe):
     raise_brow, arch, angle = BROWS[recipe["browShape"]]
     bridge, tip, lift, wings = NOSES[recipe["noseShape"]]
     _, corner, thickness = MOUTHS[recipe["mouthShape"]]
+    spacing = recipe["eyeSpacing"]
+    relief = recipe.get("relief")
+    if relief is not None:
+        # Stage casts can push every slot further from the neutral face so a
+        # small cast stays distinct. Residents leave this unset.
+        cheek, chin, drop, projection = (relief * v for v in (cheek, chin, drop, projection))
+        raise_brow, arch, angle = (relief * v for v in (raise_brow, arch, angle))
+        bridge, tip, lift, wings = (relief * v for v in (bridge, tip, lift, wings))
+        # Lift every bridge and tip a little so even low noses read at
+        # three-quarters under the stage's flat painted shading.
+        bridge, tip = bridge + 0.3, tip + 0.2
+        corner, spacing = relief * corner, relief * spacing
+        thickness = 1 + relief * (thickness - 1)
     stage = recipe.get("stageSculpt")
     taper = {"short": 0.105, "soft": 0.115, "strong": 0.07, "pointed": 0.135}
 
@@ -105,7 +118,7 @@ def sculptor(recipe):
             [
                 x * width * (1 + (jaw - 1) * lower + cheek * cheekbone)
                 + x * (wings * nose + (mouth_width - 1) * mouth)
-                + recipe["eyeSpacing"] * np.tanh(x) * eye,
+                + spacing * np.tanh(x) * eye,
                 y * height
                 - drop * point
                 + ((recipe["lid"] - 1) * (y - 0.14) + slope * eye_x) * eye
