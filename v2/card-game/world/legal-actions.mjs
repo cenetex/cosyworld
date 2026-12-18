@@ -1,6 +1,7 @@
 import { keepsElysiumToken } from "../elysium-models.mjs";
 import { wantWords } from "./want-words.mjs";
 import { assistOffers, levelQuest } from "./level-quest.mjs";
+import { helpOffers } from "./help-cards.mjs";
 import { markGiftChoices } from "./quest-dependencies.mjs";
 import { stepGoal } from "./lock-goals.mjs";
 import { controlledByHuman, currentActor } from "../human-cast.mjs";
@@ -482,6 +483,8 @@ export function legalActions(s, actor = currentActor(s)) {
   }
   out.push(...fixtureOffers(s, actor, sensesFor(s)));
   if (!lockedByFight) out.push(...boxAccepts(s, actor, offer));
+  if (!lockedByFight) for (const { owner } of helpOffers(s, actor))
+    out.push({ ...offer("help", actor, null, owner, `${nameOf(actor)} offers to help ${nameOf(owner)}.`, []), label: `Help ${nameOf(owner)}` });
   if (actor === currentActor(s) || controlledByHuman(s, actor)) {
     const level = levelQuest(s, actor);
     if (level?.assist) {

@@ -6,7 +6,7 @@ import { conversationTarget, sites, paths, roadDepth, roadHeight } from "../v2/c
 import { advanceCompany, companyCast, meeting, releaseMeeting } from "../v2/card-game/shore-company.mjs";
 import { cardActions } from "../v2/card-game/cards.mjs";
 import { visibleGift, visibleTrade } from "../v2/card-game/stage-gestures.mjs";
-import { decodeSave, encodeSave, play } from "../v2/card-game/world.mjs";
+import { decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
 import { witnessedChange } from "../v2/card-game/ismene-scene.mjs";
 import { backdrop, sceneStaging, visibleStageCast } from "../v2/card-game/scene.mjs";
 import {
@@ -258,7 +258,9 @@ it("cues only a newly committed, witnessed Talk with its actual target", () => {
     const before = ismeneOpening();
     const id = before.actors.vale.place;
     const prev = { id, turn: before.turn, seed: before.run.seed, traveler: "vale" };
-    const after = play(before, cardActions(before, [partner]).actions[0]).state;
+    expect(cardActions(before, [partner]).actions.some((a) => a.kind === "talk")).toBe(false);
+    const talk = legalActions(before).find((a) => a.kind === "talk" && a.target === partner);
+    const after = play(before, talk).state;
     expect(conversationTarget(prev, before, id, "vale")).toBeUndefined();
     expect(conversationTarget(prev, after, id, "vale")).toBe(partner);
     expect(conversationTarget({ ...prev, turn: after.turn }, after, id, "vale")).toBeUndefined();

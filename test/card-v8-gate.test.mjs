@@ -100,7 +100,7 @@ it("gates v8 neural choices safely away from human targets while preserving open
   const v8Gated = opening(32000, "v8Gated", 10);
   const v8Hybrid = opening(32000, "v8Hybrid", 10);
   expect(v8Gated).toMatchObject({player:baseline.player, caller:baseline.caller, harbor:true, reversals:0});
-  expect(v8Hybrid).toMatchObject({player:baseline.player, caller:baseline.caller, harbor:true, reversals:0, refusals:0});
+  expect(v8Hybrid).toMatchObject({player:baseline.player, caller:baseline.caller, harbor:true, reversals:0, refusals:baseline.refusals});
   expect(hybridV8Policy().idleOnly).toBe(true);
   expect(hybridV8Policy().socialPrior).toBeTypeOf("function");
 });

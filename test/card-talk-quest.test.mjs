@@ -25,6 +25,7 @@ import {
   toldWant,
 } from "../v2/card-game/talk-quest.mjs";
 import { act, reload } from "./helpers/play.mjs";
+import { earnTalk } from "../v2/card-game/conversation.mjs";
 
 const talk = (s, target) =>
   act(s, (a) => a.kind === "talk" && a.target === target);
@@ -46,7 +47,9 @@ describe("Talk tells a want", () => {
     expect(questOwners(s, "vale")).toEqual(["moth"]);
     expect(toldWant(s, "vale", "moth")).toBe(true);
     expect(recalled(s, "vale")).toEqual([questFactId("moth", s.actors.moth.want)]);
-    expect(talk(talk(gathered(), "moth"), "moth").knowledge.known.vale).toEqual(
+    const again = talk(gathered(), "moth");
+    earnTalk(again, "moth", "vale");
+    expect(talk(again, "moth").knowledge.known.vale).toEqual(
       s.knowledge.known.vale,
     );
     const quest = questFor(s, "moth", s.actors.moth.want);

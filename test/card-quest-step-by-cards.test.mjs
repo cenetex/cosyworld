@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { availableCards, cardActions } from "../v2/card-game/cards.mjs";
-import { createWorld } from "../v2/card-game/world.mjs";
+import { createWorld, legalActions } from "../v2/card-game/world.mjs";
 import { questStep } from "../v2/card-game/quest-step.mjs";
 import { ownerCard, questCards } from "../v2/card-game/quest-card.mjs";
 import { funeralJourney } from "./helpers/greek-funeral.mjs";
@@ -105,6 +105,9 @@ describe("a quest's step, by choosing its cards", () => {
     const s = createWorld();
     s.actors.vale.place = "pond";
     const talk = questStep(s, quest("person", "moth"), false);
-    if (talk?.action) expect(byCards(s, talk.action)).not.toBe(null);
+    if (talk?.action) {
+      expect(byCards(s, talk.action)).toBe(null);
+      expect(legalActions(s).some((a) => a.kind === "talk" && a.target === "moth")).toBe(true);
+    }
   });
 });

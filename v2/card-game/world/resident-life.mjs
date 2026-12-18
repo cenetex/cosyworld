@@ -261,7 +261,7 @@ function seeks(s, id) {
   const goal = wantPlace(s, id);
   return Boolean(goal) && wanders(s, id) && inRange(s, id, goal);
 }
-const OFFSTAGE_PLAYS = ["talk", "ask", "trade", "give", "take", "drop", "eat"];
+const OFFSTAGE_PLAYS = ["talk", "ask", "trade", "give", "take", "drop", "eat", "help"];
 const OFFSTAGE_COMBAT_PLAYS = [...OFFSTAGE_PLAYS, "threaten", "attack", "guard", "intercept", "course", "accompany"];
 function offstagePlayAllowed(s, id, action) {
   if (!action) return false;

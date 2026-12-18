@@ -6,6 +6,7 @@ import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/level-tiers.mjs";
 import { levelQuest } from "../v2/card-game/world/level-quest.mjs";
+import { talkCard } from "../v2/card-game/rules.mjs";
 import {
   arcanaLevel,
 } from "../v2/card-game/world/arcana.mjs";
@@ -202,7 +203,10 @@ it.each(["solo", "shared"])(
     expect(actions().some(a => a.kind === "assist")).toBe(false);
     move("ratiradio-listening-room");
     expect(table.world.actors.vale.levelQuest.target).toBe("ratiradio-listening-room");
-    talk("ratiradio-rati");
+    if (mode === "solo") {
+      expect(talkCard(table.world, VALE, "ratiradio-rati")).toEqual({ state: "locked", lock: "Asleep" });
+      expect(actions().some((a) => a.kind === "talk" && a.target === "ratiradio-rati")).toBe(false);
+    } else talk("ratiradio-rati");
     drop("ratiradio-red-beanie", "ratiradio-listening-room");
     expect(table.world.actors.vale.arcana.questCount).toBe(6);
     expect(heldOf(table.world.actors.vale)).toEqual(active);

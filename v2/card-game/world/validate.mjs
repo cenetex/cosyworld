@@ -553,6 +553,7 @@ export function validateWorld(s) {
     "trade",
     "accept",
     "assist",
+    "help",
     "unassist",
     "choose",
     "use",

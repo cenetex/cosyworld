@@ -46,15 +46,16 @@ describe("named card actions", () => {
     world.actors.vale.place = world.actors.moth.place = "behind-station";
     world.items.bell.holder = "moth";
     const before = encodeSave(world);
-    expect(kinds(world, ["moth"])).toEqual(["talk"]);
-    expect(kinds(world, ["vale", "moth"])).toEqual(["talk"]);
+    expect(kinds(world, ["moth"])).toEqual([]);
+    expect(kinds(world, ["vale", "moth"])).toEqual([]);
     expect(matchingActions(world, ["moth"]).map((a) => a.kind)).toEqual(["talk"]);
     const ask = primary(world, ["cloth", "moth"]);
     expect(ask.kind).toBe("ask");
     expect(encodeSave(world)).toBe(before);
     world = play(world, ask).state;
     expect(world.standoffs).toHaveLength(0);
-    expect(kinds(world, ["moth"])).toEqual(["talk"]);
+    expect(kinds(world, ["moth"])).toEqual([]);
+    expect(legalActions(world).some((a) => a.kind === "talk" && a.target === "moth")).toBe(true);
     expect(kinds(world, ["bell"])).toEqual(["ask"]);
     const threat = primary(world, ["cloth"]);
     expect(playLabel(threat)).toBe("Threaten Pip for Black cloth");
@@ -161,7 +162,10 @@ describe("named card actions", () => {
     expect(local).toEqual([cardPlay(world, ["clearing"]).action]);
     world.actors.vale.place = "greek-gate";
     world.crossings["pond-greek-harbor"].discovered = true;
-    const story = cardActions(world, ["greek-guard"]).actions;
+    expect(cardActions(world, ["greek-guard"]).actions).toEqual([]);
+    const story = legalActions(world).filter(
+      (a) => a.kind === "talk" && a.target === "greek-guard",
+    );
     expect(story[0].kind).toBe("talk");
     // The decree is told on meeting the guard; it is never a button.
     expect(legalActions(world).some((a) => a.kind === "choose")).toBe(false);
@@ -217,7 +221,7 @@ describe("named card actions", () => {
       ["oil", "lamp"],
     ])
       expect(cardActions(world, cards)).toEqual({ actions: [], hint: "" });
-    expect(kinds(world, ["moth", "keeper"])).toEqual(["talk"]);
+    expect(kinds(world, ["moth", "keeper"])).toEqual([]);
     for (const id of ["oil", "cloth", "lamp"]) {
       const { actions, hint } = cardActions(world, [id]);
       expect(actions).toEqual([]);

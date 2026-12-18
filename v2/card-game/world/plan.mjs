@@ -14,6 +14,7 @@ import { questFactId } from "../knowledge.mjs";
 import { heardDelivery, wantedPlace } from "./talk-knowledge.mjs";
 import { toldWant } from "../talk-quest.mjs";
 import { hostile } from "./factions.mjs";
+import { helpOffers } from "./help-cards.mjs";
 import { firstLoafIntent } from "./first-loaf.mjs";
 import { nextStop } from "./shared-walk.mjs";
 import { grievancePlay } from "./grievance-response.mjs";
@@ -319,7 +320,8 @@ function readPlan(s, actor, canExecute) {
     };
   }
   if (awayAvatar(s, actor) && !standoffFor(s, actor)) return awayPlan(s, actor);
-  const actions = plannedActions(s, actor);
+  const planned = plannedActions(s, actor);
+  const actions = planned.filter((a) => a.kind !== "help");
   const selected = wantPlan(s, actor, actions);
   const canHandoff = !controlledByHuman(s, actor) && !awayAvatar(s, actor) && !standoffFor(s, actor) &&
     !(s.peaceUntil[actor] > s.turn);
@@ -369,11 +371,19 @@ function readPlan(s, actor, canExecute) {
     const ecoPick = opportunisticDesireAction(s, actor, actions, canExecute);
     if (ecoPick) return { action: ecoPick };
   }
+  // Idle talk first (it spreads requests), then Help where it can start now.
+  const helpCard = canIdle && planned.find((a) => {
+    if (a.kind !== "help" || (canExecute && !canExecute(a))) return false;
+    const want = helpOffers(s, actor).find((o) => o.owner === a.target)?.want;
+    const step = want && wantPlan(s, actor, actions, want).action;
+    return Boolean(step && ["take", "move", "give"].includes(step.kind));
+  });
   const idleWeights = canIdle ? idleRankerFor(s, actor) : null;
   if (idleWeights) {
     const idlePick = rankIdleAction(s, actor, actions, idleWeights, canExecute);
-    if (idlePick) return { action: idlePick };
+    if (idlePick && (idlePick.kind !== "wait" || !helpCard)) return { action: idlePick };
   }
+  if (helpCard) return { action: helpCard };
   const spare = (a) => !["trade", "give"].includes(a.kind) ||
     (!needed(s, actor, a.item) && !keepReason(s, actor, a.item) &&
       !heldCrown(s, actor, a.item) && !crownCarried(s, actor, a.item));

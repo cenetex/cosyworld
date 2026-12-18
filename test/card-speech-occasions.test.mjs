@@ -20,6 +20,7 @@ import { dialogueCast } from "../v2/card-game/scene-cast.mjs";
 import { newWant } from "../v2/card-game/want.mjs";
 import speech from "../v2/card-game/speech.json" with { type: "json" };
 import { act as actOn, reload } from "./helpers/play.mjs";
+import { earnTalk } from "../v2/card-game/conversation.mjs";
 
 const act = (s, kind, target) =>
   actOn(s, (a) => a.kind === kind && !a.sleep && !a.guards && (!target || a.target === target));
@@ -54,6 +55,7 @@ describe("speech occasions", () => {
       scenery: false,
     });
     expect(talkRewardPreview(talked, "vale", "moth")).toBeNull();
+    earnTalk(talked, "moth", "vale");
     expect(occasions(act(talked, "talk", "moth"))).toMatchObject({
       occasion: null,
       speakers: [],
@@ -67,6 +69,7 @@ describe("speech occasions", () => {
       from: "moth", to: "vale", cards: [expect.objectContaining({ kind: "want", id: "lamp", fresh: true })],
     });
     expect(occasions(sameTalk)).toMatchObject({ occasion: null, speakers: [] });
+    earnTalk(sameTalk, "moth", "vale");
     expect(occasions(act(sameTalk, "talk", "moth"))).toMatchObject({ occasion: null, speakers: [] });
     const higher = meeting();
     higher.actors.moth.xp = 15;

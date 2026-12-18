@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { entityActive, packTalkChoice } from "../v2/card-game/pack-registry.mjs";
 import { decodeSave, encodeSave, legalActions, residentOffer } from "../v2/card-game/world.mjs";
 import { holdQuest } from "../v2/card-game/want.mjs";
+import { earnTalk } from "../v2/card-game/conversation.mjs";
 import { completeIntroduction } from "./helpers/greek-introductions.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import "./helpers/still-cast.mjs";
@@ -49,6 +50,7 @@ describe.each(scenes)("resident introduction for %s", (story, where, item, verb)
       : { target: `greek-${item}`, step: { verb, to: giver } });
     expect(holdQuest(t.s, "vale", residentOffer(t.s, "vale", giver).want, `quest:from:${giver}`)).toBeTruthy();
     t.s = decodeSave(encodeSave(t.s));
+    earnTalk(t.s, giver, "vale");
     speak(t, giver);
     expect(t.s.packs[PACK].choices[outcome]).toBeUndefined();
     expect(canTalk(t.s, guest)).toBe(false);

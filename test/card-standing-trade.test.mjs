@@ -5,6 +5,7 @@ import { ownerCard, questCaption, questVerb } from "../v2/card-game/quest-card.m
 import { questStep } from "../v2/card-game/quest-step.mjs";
 import { cardPlay } from "../v2/card-game/cards.mjs";
 import { act, reload } from "./helpers/play.mjs";
+import { talkCard } from "../v2/card-game/rules.mjs";
 
 it("keeps Pip's trade past the stall limit and completes it with the ordinary pair", () => {
   let s = createWorld({ opening: true, seed: 5 });
@@ -19,7 +20,11 @@ it("keeps Pip's trade past the stall limit and completes it with the ordinary pa
   expect(s.items.cloth.holder).toBe("moth");
   expect(s.items.lamp.holder).toBe("vale");
   expect(s.log.some(e => e.actorId === "moth" && e.verb === "threaten")).toBe(false);
-  if (s.actors.moth.sleeping) s = act(s, { kind: "talk", target: "moth" });
+  if (s.actors.moth.sleeping) {
+    expect(talkCard(s, "vale", "moth").lock).toBe("Asleep");
+    expect(legalActions(s).some(a => a.kind === "talk" && a.target === "moth")).toBe(false);
+    while (s.actors.moth.sleeping) s = act(s, a => a.kind === "wait" && !a.sleep);
+  }
   const trade = cardPlay(s, ["cloth", "lamp"]).action;
   expect(trade).toMatchObject({ kind: "trade", target: "moth", item: "lamp", receive: "cloth" });
   expect(questStep(s, pip(), false)?.action).toEqual(trade);

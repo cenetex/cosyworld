@@ -162,7 +162,8 @@ function preparePipSignal(t) {
 
 function hearKeeper(t, actor) {
   expect(knowsFact(t.world, actor, fact)).toBe(false);
-  t.act(actor, { kind: "talk", target: "keeper" }, ["keeper"]);
+  expect(cardPlay(t.world, ["keeper"]).action).toBeUndefined();
+  t.act(actor, { kind: "talk", target: "keeper" });
   expect(t.world.knowledge.known[actor][fact]).toMatchObject({
     kind: "heard",
     teller: "keeper",

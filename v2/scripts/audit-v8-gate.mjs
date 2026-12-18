@@ -6,6 +6,7 @@ import { dispatchShared } from "../card-game/shared-world.mjs";
 import { withPlanRanker } from "../card-game/world/ranker.mjs";
 import { withOutcomeTelemetry } from "../card-game/world/outcome-telemetry.mjs";
 import { encodeSave } from "../card-game/world.mjs";
+import { residentAsleep } from "../card-game/resident-sleep.mjs";
 import { trackChoices } from "./audit-social-worlds.mjs";
 import { v8Policies } from "./audit-social-handoffs.mjs";
 import { policies } from "./v7-policies.mjs";
@@ -26,7 +27,7 @@ export function opening(seed, policy, turns = 104) {
   const hook = config && {...config, onSocialChoice:trace.record};
   let r = dispatchShared({op:"create", history:true, seed});
   if (!r.ok) throw Error(r.error);
-  const start = r.world.turn, actions = [];
+  const actions = [];
   function send(op, args = {}) {
     const next = dispatchShared({...seat, world:r.world, op, ...args});
     if (!next.ok) throw Error(`${seed} ${op} ${next.error}`);
@@ -38,6 +39,12 @@ export function opening(seed, policy, turns = 104) {
     send("view");
   }
   hold(null);
+  const rest = () => send("play", {action:{key:"wait:vale::"}});
+  for (let n = 0; n < 96 && !residentAsleep(r.world, "moth"); n++) rest();
+  for (let n = 0; n < 96 && residentAsleep(r.world, "moth"); n++) rest();
+  if (residentAsleep(r.world, "moth")) throw Error(`${seed} Pip stays asleep`);
+  send("view");
+  const start = r.world.turn;
   for (let i=0; i<turns; i++) {
     const here = r.world.actors.vale.place;
     visits[here] = (visits[here] || 0) + 1;

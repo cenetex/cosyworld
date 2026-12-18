@@ -362,6 +362,7 @@ function playFromHand(world, cards, available) {
     if (order[0] && alone.action?.kind === "wait")
       return selectionPlay(world, [order[0]], available);
     if (alone.action) return alone;
+    if (id === order[0]) return alone;
   }
   return own;
 }

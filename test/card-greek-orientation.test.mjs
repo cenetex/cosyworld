@@ -4,6 +4,7 @@ import { cardPlay, playLabel } from "../v2/card-game/cards.mjs";
 import { packDefinition, packGiveChoice, recapLines } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { decodeSave, encodeSave, legalActions } from "../v2/card-game/world.mjs";
+import { earnTalk } from "../v2/card-game/conversation.mjs";
 import { handOver } from "./helpers/greek-objects.mjs";
 import { greekStart, landRoad, traveler } from "./helpers/open-door.mjs";
 import "./helpers/still-cast.mjs";
@@ -59,6 +60,7 @@ it("repeats the premise for a late arriving second traveler without a new receip
   const admitted = talk(world);
   expect(lastTalk(admitted, "mara").text).toBe(opening.text);
   expect(storyState(admitted)).toEqual(storyState(world));
+  earnTalk(admitted, speaker, "mara");
   const repeated = talk(admitted);
   expect(lastTalk(repeated, "mara").text).toBe(opening.text);
   expect(storyState(repeated)).toEqual(storyState(world));
@@ -74,6 +76,7 @@ it.each(["first", "second"])(
     const [[answer, line]] = recapOf(t.s, troezen);
     expect(answer).toBe(`${troezen}-${branch}-answer`);
     for (let repeat = 0; repeat < 2; repeat++) {
+      earnTalk(t.s, nurse, "vale");
       t.talk(nurse);
       expect(lastTalk(t.s, "vale").text).toBe(line);
       expect(storyState(t.s)).toEqual(expected);
@@ -93,7 +96,9 @@ it("lets Theseus hear the nurse or act on Phaedra’s word, with no tablet", () 
   expect(outcome(oral)).toBeUndefined();
   const banished = oral.fork().talk(theseus);
   expect(outcome(banished)).toBe("second");
-  banished.talk(nurse).talk(theseus);
+  banished.talk(nurse);
+  earnTalk(banished.s, theseus, "vale");
+  banished.talk(theseus);
   expect(storyState(banished.s).receipts[hearing]).toBeUndefined();
 
   oral.talk(nurse);

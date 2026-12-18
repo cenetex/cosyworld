@@ -23,7 +23,9 @@ it("has Hector count the teams before any agreement, and Hector trusts the trave
   world.actors.vale.place = camp;
   expect(world.packs[pack].choices).toEqual({});
   expect(world.packs[pack].receipts[hear]).toBeUndefined();
-  expect(cardPlay(world, [hector]).action).toMatchObject({ kind: "talk", target: hector });
+  expect(cardPlay(world, [hector]).action?.kind).not.toBe("talk");
+  expect(legalActions(world).find((a) => a.kind === "talk" && a.target === hector))
+    .toMatchObject({ kind: "talk", target: hector });
   expect(choiceForTalk(world, hector)).toBe(stable);
 
   world = playGreek(world, "talk", { target: hector });

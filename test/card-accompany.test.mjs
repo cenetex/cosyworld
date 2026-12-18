@@ -25,6 +25,7 @@ import {
 import { sceneScript } from "../v2/card-game/scene.mjs";
 import { profiles } from "../v2/card-game/memory.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
+import { talkCard } from "../v2/card-game/rules.mjs";
 // Pip is at the station with Vale and wants to be at the pond.
 function together() {
   const world = createWorld();
@@ -74,7 +75,8 @@ describe("accompany card requests", () => {
     expect(encodeSave(world)).toBe(before);
     expect(cardPlay(world, ["vale", "pond"]).action.kind).toBe("move");
     expect(cardPlay(world, ["vale", "station"]).action.kind).toBe("wait");
-    expect(cardPlay(world, ["moth", "station"]).action.kind).toBe("talk");
+    expect(cardPlay(world, ["moth", "station"]).action).toBeUndefined();
+    expect(legalActions(world).some((a) => a.kind === "talk" && a.target === "moth")).toBe(true);
   });
   it("keeps a sleeping resident's invitation blocked instead of showing Travel or Talk", () => {
     const world = together();
@@ -85,7 +87,8 @@ describe("accompany card requests", () => {
       actions: [],
       hint: "Pip is asleep",
     });
-    expect(cardPlay(world, ["moth"]).action?.kind).toBe("talk");
+    expect(talkCard(world, "vale", "moth")).toEqual({ state: "locked", lock: "Asleep" });
+    expect(legalActions(world).some((a) => a.kind === "talk" && a.target === "moth")).toBe(false);
     expect(cardPlay(world, ["pond"]).action?.kind).toBe("move");
   });
   it("unlocks the Silver Resident's explicit invitation when the Keystone is returned", () => {
@@ -112,7 +115,9 @@ describe("accompany card requests", () => {
       actions: [],
       hint: "The Silver Resident stays here",
     });
-    act(resident);
+    const talk = legalActions(world).find((a) => a.kind === "talk" && a.target === resident);
+    expect(talk).toBeTruthy();
+    world = play(world, talk, world.revision).state;
     act("elysium-keystone-ledge");
     act(keystone);
     act(room);
