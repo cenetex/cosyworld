@@ -101,11 +101,13 @@ export function createCardEntries() {
 // what for. Its steps still to go and the turn it was given are progress on
 // the same card, never a new one.
 export const questEntryKey = (quest) =>
+  quest.talk ? quest.key :
   quest.ritual === "first-loaf" ? quest.key :
   quest.reading
     ? `${quest.actor}:arcanum:reading`
     : `${quest.actor}:${quest.kind}:${quest.target ?? ""}:${quest.level ?? "ordinary"}:${questTerms(quest)}`;
 export const questFaceKey = (quest) =>
+  quest.talk ? quest.key :
   quest.ritual === "first-loaf" ? quest.key :
   quest.factId ? `${quest.actor}:${quest.factId}` :
     `${quest.actor}:${quest.kind}:${quest.target ?? ""}:${quest.level ?? "ordinary"}`;

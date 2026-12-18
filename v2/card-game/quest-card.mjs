@@ -228,7 +228,15 @@ const SPOKEN = {
   kind: kindOf,
   drink: (id) => consumable(id) === "drink",
 };
+// The Talk card on a person (world/talk-cards.mjs) says how it opens.
+export function talkWords(quest, known = () => true) {
+  const who = known(quest.offer) ? nameOf(quest.offer) : "them";
+  if (quest.talk === "locked") return `${who} is ${quest.lock.toLowerCase()}`;
+  if (quest.talk === "covered") return `Earn ${who}'s trust to talk again`;
+  return `Talk with ${who}`;
+}
 export function offerWords(quest, known = () => true) {
+  if (quest.talk) return talkWords(quest, known);
   const who = nameOf(quest.offer),
     from = quest.heardFrom,
     source = from ? `${who} via ${nameOf(from)}` : who,
@@ -345,6 +353,7 @@ export function questCaption(
     return quest.label + source;
   }
   if (quest.instruction) return quest.instruction;
+  if (quest.talk) return talkWords(quest, known);
   if (quest.needsTrust && quest.offer) return offerWords(quest, known);
   if (quest.unheard) return quest.kind === "place" ? "Wait here to learn what’s missing" :
     `Talk to ${known(quest.offer) ? nameOf(quest.offer) : "someone"} to hear their request`;
@@ -511,7 +520,7 @@ export const questBox = (quest, known = () => true) =>
 // card shows only near or far: never who holds the target or how many moves.
 export const NEAR_MOVES = 2;
 export function questNear(world, quest) {
-  if (quest.unheard) return false;
+  if (quest.unheard || quest.talk) return false;
   if (quest.layers) return false;
   if (quest.returnTrip === "explore" || !quest.target || quest.kind === "arcanum") return false;
   const { actor, kind, target } = quest;
@@ -539,6 +548,7 @@ const STEP_LABELS = {
   attack: "Strike",
 };
 export function questVerb(world, quest, covered = false) {
+  if (quest.talk) return quest.talk === "locked" ? quest.lock : "Talk";
   if (quest.unheard) return quest.kind === "place" ? "Wait" : "Talk";
   if (quest.ritual === "walk" && quest.kind === "person") return "Walk";
   if (quest.maxLevel) return "Complete";

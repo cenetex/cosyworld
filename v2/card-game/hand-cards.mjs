@@ -786,6 +786,8 @@ export function createHandCards({
     el.dataset.questFace = `${quest.offer ? "offer:" : ""}${questFaceKey(quest)}`;
     if (quest.face) el.dataset.face = quest.face;
     if (quest.offer && quest.needsTrust) el.dataset.locked = "true";
+    if (quest.talk) el.dataset.talk = quest.talk;
+    if (quest.talk === "locked") el.dataset.locked = "true";
     el.dataset.unrevealed = String(
       quest.unheard || covered || quest.face === "down" || questsInView.down(questFaceKey(quest)),
     );
@@ -802,12 +804,13 @@ export function createHandCards({
     );
     el.append(
       Object.assign(node("img", undefined, "card-back"), {
-        src: imageUrl(tarotBack(quest.instruction ? "locked" : quest.face, quest.dream), "card"),
+        src: imageUrl(tarotBack(quest.instruction || quest.talk === "locked" ? "locked" : quest.face, quest.dream), "card"),
         ...(quest.dream && quest.choice ? { decoding: "sync", fetchPriority: "high" } : {}),
         alt: "",
         draggable: false,
       }),
-      ...(quest.offer && quest.needsTrust ? [node("span", "Locked", "name")]
+      ...(quest.talk === "locked" ? [node("span", quest.lock, "name")]
+        : quest.offer && quest.needsTrust ? [node("span", "Locked", "name")]
         : covered || quest.layers ? [] : questFace(quest, verb)),
     );
     el.addEventListener("click", () => {

@@ -1,0 +1,53 @@
+// Talk is a small card that sits on each person, for travelers and residents
+// alike. It is open, covered or locked:
+//   open     the first Talk with someone is free, and each time their trust
+//            in you rises (a gift they needed, a shared meal, help) one more
+//            Talk uncovers. Talking covers it again.
+//   covered  earn it: raise their trust.
+//   locked   the world has to change first; the face names the condition
+//            (Asleep for now).
+// A story never stalls on a covered card: a beat waiting on this Talk, a want
+// to talk with them, or a request of theirs not yet heard keeps it open.
+import { controlledByHuman } from "../human-cast.mjs";
+import { knowsFact, questFactId } from "../knowledge.mjs";
+import { packTalkChoice } from "../pack-registry.mjs";
+import { hasTemperament } from "../pack-rules.mjs";
+import { ownerWant } from "../quest-call.mjs";
+import { residentAsleep } from "../resident-sleep.mjs";
+import { questsOf } from "../want.mjs";
+import { revealed } from "../want-talk.mjs";
+import { earnedTalk, talkedDirectly } from "../conversation.mjs";
+
+const wantsToTalk = (s, actor, other) =>
+  questsOf(s, actor).some((w) => w.kind === "person" && w.target === other && (!w.step || w.step.verb === "talk"));
+
+function unheardRequest(s, actor, other) {
+  const want = ownerWant(s, other);
+  return Boolean(want && !s.actors[other]?.completedQuest &&
+    !knowsFact(s, actor, questFactId(other, want)) && revealed(s, other, want, actor));
+}
+
+// A story beat (not a recap) waits on this Talk.
+function storyBeat(s, actor, other) {
+  if (!controlledByHuman(s, actor)) return false;
+  const told = packTalkChoice(s, { kind: "talk", actor, target: other });
+  return Boolean(told?.packId);
+}
+
+export function talkLock(s, actor, other) {
+  // A resident with a temperament is greeted, or woken, by voice.
+  if (residentAsleep(s, other) && !hasTemperament(other)) return "Asleep";
+  return null;
+}
+
+export function talkCard(s, actor, other) {
+  const lock = talkLock(s, actor, other);
+  if (lock) return { state: "locked", lock };
+  if (!talkedDirectly(s, actor, other) || earnedTalk(s, actor, other))
+    return { state: "open" };
+  if (wantsToTalk(s, actor, other) || unheardRequest(s, actor, other) || storyBeat(s, actor, other))
+    return { state: "open", story: true };
+  return { state: "covered" };
+}
+
+export const talkOpen = (s, actor, other) => talkCard(s, actor, other).state === "open";

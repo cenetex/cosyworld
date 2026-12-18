@@ -1,6 +1,7 @@
 import { questEntryKey } from "./card-entry.mjs";
 import { holderOffers, tarotInstruction, arcanaCards } from "./rules.mjs";
 import { assistCard, offerWords, ownerCard, questTier } from "./quest-card.mjs";
+import { talkCard } from "./rules.mjs";
 import { nameOf, things, assistOffer, assistOffers, questFor, toldWant, revealed, entityActive, people, places, knowsFact, placeFactId, questFactId, callTeller, ownerWant, recalled } from "./rules.mjs";
 
 export function questReminder(world, viewer, id, known) {
@@ -60,13 +61,40 @@ function callSource(world, viewer, owner) {
   return { beside: here, atCall: true };
 }
 
-// Revealing an owner changes the list even without a new turn.
+// The Talk card on each person here (world/talk-cards.mjs): open, covered
+// (earn their trust) or locked (the face names what has to change).
+export function talkEntries(world, viewer, ids) {
+  const here = world.actors[viewer]?.place;
+  return ids.filter((id) => people[id] && id !== viewer && world.actors[id]?.place === here && entityActive(world, id))
+    .map((owner) => {
+      const { state, lock } = talkCard(world, viewer, owner);
+      const id = `offer:${owner}:talk`;
+      return { id, owner, beside: owner, quest: {
+        key: id, actor: viewer, offer: owner, target: owner, kind: "person", talk: state,
+        ...(lock ? { lock } : {}), ...(state === "covered" ? { face: "down" } : {}),
+      } };
+    });
+}
+
+// Revealing an owner changes the list even without a new turn. An open Talk
+// lies on top of a person's cards; a covered or locked one lies under them.
 export function createQuestTable(readInstruction) {
   let last;
-  return (world, viewer, ids) => {
-    const key = JSON.stringify([viewer, world.revision, ids]);
-    if (last?.world !== world || last.key !== key)
-      last = { world, key, table: tableQuests(world, viewer, ids, { memories: false, readInstruction }) };
+  return (world, viewer, ids, { talksOnly = false } = {}) => {
+    const key = JSON.stringify([viewer, world.revision, ids, talksOnly]);
+    if (last?.world !== world || last.key !== key) {
+      const requests = talksOnly ? [] : tableQuests(world, viewer, ids, { memories: false, readInstruction });
+      // An unheard request already lies face down beside its owner and plays
+      // Talk, so that person gets no second Talk card.
+      const unheard = new Set(requests.filter((r) => !r.quest).map((r) => r.owner));
+      const talks = talkEntries(world, viewer, ids).filter((t) => !unheard.has(t.owner));
+      const open = talks.filter((t) => t.quest.talk === "open");
+      last = { world, key, table: talksOnly ? talks : [
+        ...open,
+        ...requests,
+        ...talks.filter((t) => !open.includes(t)),
+      ] };
+    }
     return last.table;
   };
 }

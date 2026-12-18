@@ -8,6 +8,11 @@ export function pickedQuestAction(quest, legal, revision, confirmation, guide) {
     const action = legal.find(a => a.actor === quest.actor && a.kind === "accept" && a.holder === quest.offer);
     return action ? { action, confirmKey: null, label: action.label, tap: action.label, title: quest.instruction } : null;
   }
+  if (quest.talk) {
+    const action = quest.talk === "open" && legal.find((a) =>
+      a.kind === "talk" && a.actor === quest.actor && a.target === quest.offer && !a.phase);
+    return action ? { action, confirmKey: null, label: "Talk", tap: "Talk", title: "Talk" } : null;
+  }
   if (quest.unheard) {
     const action = quest.kind === "person" && legal.find((a) =>
       a.kind === "talk" && a.actor === quest.actor && a.target === quest.offer && playLabel(a) === "Talk");

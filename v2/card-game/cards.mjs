@@ -412,7 +412,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
       return result(
         actions.find((a) => a.ritual === "polynices" && a.kind === "accept" && a.target === id) ||
           find("bury", null, id) ||
-          find("talk", null, id) ||
+          // Talk is played from the Talk card on the person (talk-cards.mjs).
           find("intercept", null, id) ||
           find("attack", null, id),
         sealedReason(world, id) ||

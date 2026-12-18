@@ -6,6 +6,33 @@ export const talkedDirectly = (s, actor, other) =>
     (c) =>
       c.actors.includes(actor) && c.actors.includes(other) && actor !== other,
   );
+const conversationOf = (s, a, b) =>
+  (s.conversations || []).find((c) => c.actors.includes(a) && c.actors.includes(b) && a !== b);
+
+// Whether `speaker` has earned a Talk with `listener` since they last talked.
+export const earnedTalk = (s, speaker, listener) =>
+  Boolean(conversationOf(s, speaker, listener)?.earned?.includes(speaker));
+
+// The listener's trust in the speaker rose: one Talk uncovers.
+export function earnTalk(s, listener, speaker) {
+  const c = conversationOf(s, speaker, listener);
+  if (!c || c.earned?.includes(speaker)) return;
+  (c.earned ??= []).push(speaker);
+  c.earned.sort();
+}
+
+// Talking spends the earned card; it covers again.
+export function spendTalk(c, speaker) {
+  if (!c.earned) return;
+  c.earned = c.earned.filter((id) => id !== speaker);
+  if (!c.earned.length) delete c.earned;
+}
+
+export const validEarned = (c) =>
+  c.earned === undefined ||
+  (Array.isArray(c.earned) && c.earned.length > 0 && c.earned.length <= 2 &&
+    c.earned.every((id) => c.actors.includes(id)) && new Set(c.earned).size === c.earned.length);
+
 export function recordConversation(s, event, current = true) {
   if (event?.kind !== "action" || event.verb !== "talk" || event.generated)
     return;
@@ -18,7 +45,10 @@ export function recordConversation(s, event, current = true) {
     row = { actors, seq: event.seq, turn: event.turn };
     (s.conversations ??= []).push(row);
   }
-  if (current) row.company = event.seq;
+  if (current) {
+    row.company = event.seq;
+    spendTalk(row, event.actorId);
+  }
 }
 export function hearShade(s, a, here, witnesses, addLog) {
   s.actors[a.actor].lastTalk = s.turn;
@@ -45,7 +75,7 @@ export function validConversations(s) {
       if (
         !c ||
         Object.keys(c)
-          .filter((k) => k !== "company")
+          .filter((k) => k !== "company" && k !== "earned")
           .sort()
           .join() !== "actors,seq,turn" ||
         !Array.isArray(c.actors) ||
@@ -58,6 +88,7 @@ export function validConversations(s) {
         !Number.isSafeInteger(c.turn) ||
         c.turn < 0 ||
         c.turn > s.turn ||
+        !validEarned(c) ||
         (c.company !== undefined &&
           (!Number.isSafeInteger(c.company) ||
             c.company < c.seq ||

@@ -478,7 +478,7 @@ export function createActionPanel({
     const questLegal = questShown ? legalActions(world) : [];
     const guide = questGuidance(world, questShown, questLegal, visible);
     const questAction = loaf ? null : pickedQuestAction(questShown, questLegal, world.revision, abandonQuest, guide);
-    const requestTalk = questShown?.unheard && questAction?.action.kind === "talk";
+    const requestTalk = (questShown?.unheard || questShown?.talk) && questAction?.action.kind === "talk";
     const only = loaf ? firstLoafAction(world, questShown, visible, questLegal)
       : requestTalk ? questAction.action : lockShown?.accept ?? (rested || closed ? null : ready[0]);
     const clientText = packAsk
@@ -546,9 +546,10 @@ export function createActionPanel({
             ).replace(/\b(the|an?) (?:the|an?) /giu, "$1 "));
     heading.hidden = !sentence;
     const play = !closed && !packAsk && !refused && only;
-    const context = play?.kind === "talk" && !play.phase && !questShown &&
+    // A Talk card keeps the conversation's own context card.
+    const context = play?.kind === "talk" && !play.phase && (!questShown || questShown.talk) &&
       talkContext(world, actor, play.target, visible);
-    const minor = questShown ? revealedMinor(questShown, visible)
+    const minor = questShown && !questShown.talk ? revealedMinor(questShown, visible)
       : context ? context.minor
       : (play?.kind === "ask" || play?.kind === "trade" || play?.minor && ["give", "drop"].includes(play.kind)) &&
         [play.item, play.receive, play.target, play.decision?.other].every(id => !id || visible(id))

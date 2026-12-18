@@ -1,6 +1,7 @@
 import forest from "../forest.json" with { type: "json" };
 import { humanAvatarIds } from "../human-cast.mjs";
 import { WILDERNESS_MONSTER_IDS } from "./wilderness-monsters.mjs";
+import { earnTalk } from "../conversation.mjs";
 
 const coreActors = [...new Set([...humanAvatarIds, ...Object.keys(forest.people)])];
 const core = new Set(coreActors);
@@ -90,6 +91,8 @@ export function gainTrust(s, resident, actor) {
   const prior = a.trust[actor] ?? 0;
   a.contact = { ...a.contact, [actor]: [s.turn, a.contact?.[actor]?.[1] ?? prior] };
   a.trust[actor] = Math.min(3, prior + 1);
+  // Each rise in trust uncovers one more Talk with them (world/talk-cards.mjs).
+  earnTalk(s, resident, actor);
 }
 export function renewTrust(s, resident, other) {
   const contact = resident?.contact?.[other];
