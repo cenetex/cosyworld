@@ -249,7 +249,8 @@ const SPOKEN = {
 // The Talk card on a person (world/talk-cards.mjs) says how it opens.
 export function talkWords(quest, known = () => true) {
   const who = known(quest.offer) ? nameOf(quest.offer) : "them";
-  if (quest.talk === "locked") return `${who} is ${quest.lock.toLowerCase()}`;
+  if (quest.talk === "locked")
+    return quest.lock === "Carry a lamp" ? `Carry a lamp to talk with ${who}` : `${who} is ${quest.lock.toLowerCase()}`;
   if (quest.talk === "covered") return `Earn ${who}'s trust to talk again`;
   return `Talk with ${who}`;
 }
