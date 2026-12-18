@@ -8,6 +8,28 @@ import { sculptLocks } from "./render/sculpt-locks.mjs";
 import { beardSpans } from "./render/fiber-paths.mjs";
 import { cross, dot } from "./math.mjs";
 
+// The models bake a different shade into each hair lock. Under flat cel
+// bands that reads as a pile of light and dark shards, so pull every lock of
+// one hair group (scalp, beard, brows) nearly all the way to the group's mean.
+function evenHair(colors, fibers, amount = 0.9) {
+  const count = fibers.length / 4, size = colors.length / count;
+  const groups = new Map();
+  for (let i = 0; i < count; i++) {
+    const w = fibers[4 * i + 3];
+    if (w <= 0) continue;
+    let g = groups.get(w);
+    if (!g) groups.set(w, (g = { sum: new Float64Array(size), n: 0 }));
+    for (let c = 0; c < size; c++) g.sum[c] += colors[size * i + c];
+    g.n++;
+  }
+  for (let i = 0; i < count; i++) {
+    const g = groups.get(fibers[4 * i + 3]);
+    if (!g) continue;
+    for (let c = 0; c < size; c++)
+      colors[size * i + c] += amount * (g.sum[c] / g.n - colors[size * i + c]);
+  }
+}
+
 const attributes = ["POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0", "TEXCOORD_0"];
 const identity = [0, 0, 0, 1];
 const zero = [0, 0, 0];
@@ -349,6 +371,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       if (beards.length) gpuFibers = fibers.slice();
       for (const { start, size } of beards)
         for (let i = start; i < start + size; i++) gpuFibers.set([0, -127, 0, 1], 4 * i);
+      if (a.COLOR_0 !== undefined) evenHair(floats(a.COLOR_0), gpuFibers);
     }
     let details;
     if (fibers) {
