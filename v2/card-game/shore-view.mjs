@@ -153,7 +153,7 @@ export function createShoreView({
   }
   const resolution = shoreResolution(weak);
   const pace = shorePace();
-  let slack = 0, easing = false;
+  let slack = 0, easing = false, still = false;
 
   function settings() {
     button.setAttribute("aria-pressed", String(enabled));
@@ -491,7 +491,7 @@ export function createShoreView({
     if (!gpu.ready || (!walk && stage.dataset.shore === state.id && stage.hasAttribute("data-rite"))) return;
     const reduced = reducedMotion.matches;
     const elapsed = last ? now - last : 0;
-    const rest = pace.rest(now);
+    const rest = still ? pace.rest(now) : pace.rest(now) * 0;
     slack = 2 * rest;
     if (!reduced && elapsed && elapsed < Math.max(walk ? 14 : weak ? 64 : 31, cost > 100 ? 2 * cost : 0, 2 * rest))
       return schedule();
@@ -548,7 +548,8 @@ export function createShoreView({
     const camera = skyCamera(viewCamera, mark, width, height, level, gaze, walk?.departure?.id ?? state.id);
     if (gaze > 0 && gaze < 1) state.movingLens = true;
     if (moving && !state.movingLens) posed = null;
-    stage.toggleAttribute("data-shore-lens", easing || state.movingLens);
+    const lens = easing || state.movingLens;
+    stage.toggleAttribute("data-shore-lens", lens);
     easing = false;
     const talking = state.meeting?.kind === "talk" && state.frame?.kind === "pair";
     const approach = state.performance?.phase === "approach" && !!state.frame?.subject;
@@ -560,13 +561,14 @@ export function createShoreView({
       posed = null;
     }
     const floorMark = projectFoot(mark, camera, width, height, level);
-    if (
+    const acting =
       walk || focus || state.movingLens || state.meeting || state.actors.some(a => a.arrival || a.exit) ||
       posed !== state ||
       Math.abs(level - (state.level ?? level)) > 0.001 ||
       width !== state.width ||
-      height !== state.height
-    ) {
+      height !== state.height;
+    still = !acting && !lens;
+    if (acting) {
       if (state.company) {
         advanceCompany(state, walk, camera, level, t, rect, cast, now);
         showMeeting(state.meeting);
