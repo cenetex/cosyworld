@@ -46,6 +46,8 @@ out vec2 mark;
 flat out int field;
 out vec3 paper;
 flat out int panel;
+out vec3 shellDir;
+vec3 headOffset(){return 100.*restPosition-vec3(-7.90465,163.98259,.22925);}
 void paintCoordinates(bool body){
   mat3 face=mat3(.852088,.031995,-.522420,
                 -.099947,.989709,-.102404,
@@ -76,6 +78,8 @@ in vec2 mark;
 flat in int field;
 in vec3 paper;
 flat in int panel;
+in vec3 shellDir;
+vec3 hairShell=vec3(0.);
 uniform sampler2D brushMap;
 uniform float dusk;
 

@@ -52,6 +52,8 @@ void main(){
   paintCoordinates(body);
   fibers=body?vec4(mat3(skin)*fibre.xyz,fibre.w):vec4(0.);
   fibers.xz=spin*fibers.xz;
+  shellDir=body?mat3(skin)*headOffset():vec3(0.);
+  shellDir.xz=spin*shellDir.xz;
   p.z*=1.+stride*.26*(1.-smoothstep(.41,.97,p.y));
   p.xz=spin*p.xz;
   n.xz=spin*n.xz;
@@ -171,6 +173,7 @@ void main(){
   rgb+=amber*warm*((.13+.89*smoothstep(-.31,1.,facing))*albedo+rim*.15);
   bool character=human && !rigid && !isLamp;
   if(character) {
+    hairShell=shellDir;
     rgb=painted(N,albedo,lampDir,warm);
   }else if(portrait>0.){
     float skin=smoothstep(.09,.34,base.r-base.b);

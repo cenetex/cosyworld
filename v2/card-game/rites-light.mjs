@@ -33,6 +33,7 @@ void main(){
   point=position;
   st=texcoord;
   fibers=vec4(0.);
+  shellDir=vec3(0.);
   paintCoordinates();
   if(part>=0){
     ivec4 j=ivec4(joints);
@@ -40,6 +41,7 @@ void main(){
     point=root+rotate*(skin*vec4(position,1.)).xyz;
     n=rotate*mat3(skin)*normal;
     fibers=vec4((rotate*mat3(skin)*fibre.xyz)*basis,fibre.w);
+    shellDir=rotate*mat3(skin)*headOffset();
   }
   gl_Position=project(point);
 }`;
@@ -79,6 +81,7 @@ void main(){
     view=vec2(scale.y/max(.01,length(V)),1.);
     vec3 a=pow(max(vec3(.001),base*texture(paint,st).rgb),vec3(.455));
     if(reposed) a=dot(a,vec3(.26,.58,.16))*vec3(1.07,.83,.72);
+    hairShell=(shellDir*basis)*vec3(1.,1.,-1.);
     rgb=painted((N*basis)*vec3(1.,1.,-1.),a,normalize(l)*basis,hot);
     float edge=pow(1.-min(1.,abs(dot(normalize(V),N))),2.);
     float rim=max(.0,dot(N,normalize(vec3(.55,.43,-1.))));
