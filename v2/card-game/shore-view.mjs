@@ -58,8 +58,6 @@ export function shoreResolution(weak) {
   };
 }
 
-// A renderer that cannot keep up holds the page until its frame is out, so the
-// wait for the next animation frame is the frame's real cost. Rest that long.
 export function shorePace(floor = 250) {
   let drawn = 0, rest = 0;
   return {
