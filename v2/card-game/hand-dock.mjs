@@ -209,7 +209,23 @@ export function createHandDock({
     ready[0].click();
     return true;
   }
-  const grab = grabCards(hand, { reducedMotion, onPlay: playFromHand });
+  const chosen = (card) =>
+    hand.querySelector(`.card[data-card="${CSS.escape(card.dataset.card)}"][data-selected="true"]`);
+  function pinFromHand(card) {
+    if (card.dataset.selected !== "true") card.click();
+    const beat = actions.closest("#action-beat");
+    return chosen(card) && beat && !beat.hidden ? beat.querySelector(".action-beat-cards") ?? beat : null;
+  }
+  const grab = grabCards(hand, {
+    reducedMotion,
+    onPlay: playFromHand,
+    onPin: pinFromHand,
+    onUnpin: (card) => chosen(card)?.click(),
+    ceiling: () => {
+      const beat = actions.closest("#action-beat");
+      return beat && !beat.hidden ? beat.getBoundingClientRect().top : null;
+    },
+  });
   dragToScroll(hand, { reducedMotion, yieldTo: grab.owns });
   const firstAction = () => actions.querySelector("button:enabled:not([hidden])");
   hand.addEventListener("keydown", (e) => {

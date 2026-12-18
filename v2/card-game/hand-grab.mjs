@@ -7,7 +7,7 @@ export const LEAN_PER_SPEED = 0.02;
 export const SETTLE_MS = 260;
 export const SETTLE_EASING = "cubic-bezier(.34,1.56,.64,1)";
 export const LIFT_SCALE = 1.06;
-export const PLAY_LIFT = 0.6;
+export const PLAY_LIFT = 1.15;
 export const FLICK_SPEED = 0.7;
 export const FLICK_TRAVEL = 40;
 export const FLICK_MS = 90;
@@ -25,7 +25,7 @@ export function flicked(samples, startY) {
 export function lockDirection(dx, dy, lock = LOCK) {
   if (Math.hypot(dx, dy) < lock) return null;
   if (-dy >= Math.abs(dx)) return "grab";
-  return Math.abs(dx) > Math.abs(dy) ? "scroll" : "none";
+  return Math.abs(dx) > Math.abs(dy) ? "scroll" : "down";
 }
 export function springStep(body, target, seconds) {
   const dt = Math.min(seconds, 1 / 30);
@@ -54,10 +54,14 @@ export function grabCards(hand, {
   onGrab = () => {},
   onLetGo = () => {},
   onPlay = () => false,
+  onPin = () => null,
+  onUnpin = () => {},
+  ceiling = () => null,
 } = {}) {
   let press = null,
     held = null,
-    swallowClick = false;
+    swallowClick = false,
+    unpinned = null;
   const owns = (pointerId) => Boolean(held && held.pointerId === pointerId);
 
   function place() {
@@ -105,14 +109,19 @@ export function grabCards(hand, {
     const top = hand.getBoundingClientRect?.().top,
       height = parseFloat(ghost.style.height) || 0;
     held.center = (parseFloat(ghost.style.top) || 0) + height / 2;
-    held.line = Number.isFinite(top) ? Math.max(64, top - height * PLAY_LIFT) : -Infinity;
+    const roof = ceiling();
+    held.handTop = Number.isFinite(top) ? top : -Infinity;
+    held.line = Number.isFinite(top)
+      ? Math.max(64, Math.min(top - height * PLAY_LIFT, Number.isFinite(roof) ? roof - 8 : Infinity))
+      : -Infinity;
     held.samples = [[e.timeStamp ?? 0, y]];
-    held.armed = false;
+    held.zone = "held";
     held.touch = e.pointerType === "touch";
     const page = view.document?.body;
     if (page) {
       page.dataset.cardGrab = "held";
       page.style?.setProperty?.("--card-play-line", `${held.line}px`);
+      page.style?.setProperty?.("--card-hand-top", `${held.handTop}px`);
     }
     onGrab(card);
     move(e);
@@ -122,14 +131,14 @@ export function grabCards(hand, {
     held.target = { x: e.clientX - held.start.x, y: (e.clientY ?? 0) - held.start.y };
     held.samples.push([e.timeStamp ?? 0, e.clientY ?? 0]);
     if (held.samples.length > 12) held.samples.shift();
-    const armed = held.center + held.target.y < held.line;
-    if (armed !== held.armed) {
-      held.armed = armed;
-      const mark = armed ? "armed" : "held";
-      held.ghost.dataset.grab = mark;
-      held.ghost.style.boxShadow = armed ? ARMED_SHADOW : HELD_SHADOW;
-      if (view.document?.body) view.document.body.dataset.cardGrab = mark;
-      if (armed && held.touch) view.navigator?.vibrate?.(8);
+    const middle = held.center + held.target.y;
+    const zone = middle < held.line ? "armed" : middle < held.handTop ? "pin" : "held";
+    if (zone !== held.zone) {
+      held.zone = zone;
+      held.ghost.dataset.grab = zone;
+      held.ghost.style.boxShadow = zone === "armed" ? ARMED_SHADOW : HELD_SHADOW;
+      if (view.document?.body) view.document.body.dataset.cardGrab = zone;
+      if (zone !== "held" && held.touch) view.navigator?.vibrate?.(8);
     }
     if (reducedMotion?.matches) {
       Object.assign(held.body, held.target);
@@ -137,8 +146,9 @@ export function grabCards(hand, {
     }
   }
   function letGo(release = false) {
-    const { ghost, card, id, frame, armed, samples, start, touch } = held;
-    const play = release && (armed || flicked(samples, start.y));
+    const { ghost, card, id, frame, zone, samples, start, touch } = held;
+    const play = release && (zone === "armed" || flicked(samples, start.y));
+    const pin = release && !play && zone === "pin";
     held = null;
     view.cancelAnimationFrame(frame);
     if (view.document?.body) delete view.document.body.dataset.cardGrab;
@@ -183,6 +193,28 @@ export function grabCards(hand, {
       const away = ghost.animate([from, to], { duration: LEAVE_MS, easing: "ease-out" });
       away.finished.then(clear, clear);
     };
+    const tuck = (spot) => {
+      if (still) return clear();
+      ghost.dataset.grab = "pinned";
+      const box = spot.getBoundingClientRect(),
+        width = parseFloat(ghost.style.width) || 1,
+        height = parseFloat(ghost.style.height) || 1,
+        size = Math.max(0.2, Math.min(1, box.height / height));
+      const from = { translate: ghost.style.translate, rotate: ghost.style.rotate, scale: ghost.style.scale, opacity: 1 };
+      const to = {
+        translate: `${box.left + box.width / 2 - parseFloat(ghost.style.left) - width / 2}px ${box.top + box.height / 2 - parseFloat(ghost.style.top) - height / 2}px`,
+        rotate: "0deg",
+        scale: String(size),
+        opacity: 0,
+      };
+      Object.assign(ghost.style, to);
+      const away = ghost.animate([from, to], { duration: SETTLE_MS, easing: "cubic-bezier(.22,.61,.36,1)" });
+      away.finished.then(clear, clear);
+    };
+    if (pin) return view.setTimeout(() => {
+      const spot = onPin(card);
+      return spot ? tuck(spot) : goHome(false);
+    }, 0);
     if (!play) return goHome(false);
     view.setTimeout(() => (onPlay(card) ? leave() : goHome(true)), 0);
   }
@@ -202,10 +234,19 @@ export function grabCards(hand, {
     }
     const way = lockDirection(e.clientX - press.x, (e.clientY ?? 0) - press.y);
     if (way === "grab") grab(e);
-    else if (way) press = null;
+    else if (way === "down" && press.card.dataset.selected === "true") {
+      unpinned = press.id;
+      onUnpin(press.card);
+      press = null;
+    } else if (way) press = null;
   });
   const end = (e) => {
     if (press?.id === e.pointerId) press = null;
+    if (unpinned === e.pointerId) {
+      unpinned = null;
+      swallowClick = true;
+      view.setTimeout(() => (swallowClick = false), 0);
+    }
     if (owns(e.pointerId)) letGo(e.type === "pointerup");
   };
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
