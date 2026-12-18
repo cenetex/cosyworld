@@ -1,0 +1,27 @@
+:root {
+  --rati-void: #070911;
+  --rati-night: #101119;
+  --rati-surface: #181b22;
+  --rati-raised: #252632;
+  --rati-edge: #55505c;
+  --rati-line: #f1e8d51a;
+  --rati-ink: #f1e8d5;
+  --rati-muted: #b9b6bc;
+  --rati-faint: #8e846f;
+  --rati-gold: #dfc38d;
+  --rati-focus: #e8cf97;
+  --rati-flare: #ffd56d;
+  --rati-mint: #80ffd5;
+  --rati-ready: #82ffb4;
+  --rati-info: #82c8ff;
+  --rati-warning: #ffb43c;
+  --rati-danger: #ff8f84;
+  --rati-critical: #ff3c32;
+  --rati-hearth: #f6b96a;
+  --rati-tier-0: #c8dce6;
+  --rati-tier-1: #8cdcff;
+  --rati-tier-2: #be82ff;
+  --rati-tier-3: #ffc85a;
+  --rati-tier-4: #fff082;
+  --rati-tier-5: #ff9ce6;
+}
