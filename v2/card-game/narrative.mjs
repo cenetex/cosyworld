@@ -1,5 +1,5 @@
 import { solarForm } from "./solar-forms.mjs";
-import { houseOf, houses, soulBearer, spiritRequest, askPrice, firstLoafFacts, AJAX, firstTrust, aetherShade, ajaxOfferingReceipts, dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight, itemDesireOf, placeDesireOf, itemRoleKey, placeRoleKey, oathNarrativeFacts, wrathNarrativeFacts, odysseyNarrativeFacts, labyrinthNarrativeFacts } from "./rules.mjs";
+import { houseOf, houses, soulBearer, spiritRequest, askPrice, firstLoafFacts, AJAX, firstTrust, aetherShade, ajaxOfferingReceipts, dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, voiced, foresight, itemDesireOf, placeDesireOf, itemRoleKey, placeRoleKey, oathNarrativeFacts, wrathNarrativeFacts, odysseyNarrativeFacts, labyrinthNarrativeFacts, wantWords } from "./rules.mjs";
 import { locationDaylight, nightLightDescription } from "./daylight.mjs";
 import { waySaid } from "./branch-ways.mjs";
 import {
@@ -418,6 +418,31 @@ function placeDesireFact(world, id, viewer, location, isCovered) {
   return role ? `${role} ground.` : "";
 }
 
+function talkGoal(world, id, heard) {
+  const want = world.actors[id]?.want;
+  const whereIs = (person) => {
+    const place = world.actors[person]?.place;
+    return place && place !== world.actors[id].place ? `, at ${nameOf(place)}` : "";
+  };
+  if (want?.from?.startsWith("quest:")) {
+    const to = want.kind === "person" && want.step?.verb === "bring" && !want.step.at
+      ? want.step.to : null;
+    return { kind: "taken", text: wantWords(want) + (to ? whereIs(to) : "") };
+  }
+  const said = heard && wantFact(world, id, nameOf);
+  if (typeof said !== "string" || !said.startsWith("I want ")) return null;
+  const text = said.slice("I want ".length).replace(/\.$/u, "").replace(/^you to /u, "for you to ");
+  const mine = wantOf(world, id);
+  const goal = mine && stepGoal(world, mine, id);
+  const person = goal?.kind === "person" && world.actors[goal.target] ? goal.target : null;
+  return { kind: "want", text: text + (person ? whereIs(person) : "") };
+}
+
+function goalField(world, id, heard) {
+  const goal = talkGoal(world, id, heard);
+  return goal ? { goal } : {};
+}
+
 const LISTENER_READING = "The Listener gives a short reading and offers a face-down card. Its face stays hidden.";
 
 export function narrativeContext(world, action = null, isCovered = null, remaining = false) {
@@ -773,6 +798,11 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
       };
     }),
   };
+  if (played?.verb === "talk")
+    for (const entity of context.entities)
+      if (profiles[entity.id].kind === "avatar" && speakers.includes(entity.id))
+        Object.assign(entity, goalField(world, entity.id,
+          wantHeard(world, played, entity.id, currentActor(world))));
   if (remaining) {
     // Published lines are immutable: ask only voices that have not spoken.
     // Current-turn conversation above lets a Talk answer the original words.
