@@ -409,8 +409,9 @@ const isResidentOffer = (id) => typeof id === "string" && id.startsWith("offer:"
 const visibleListenerCard = () => !listenerCardHeld && !cardIsClosed(LISTENER) && listenerTableCard(world, currentActor(world));
 const questTable = createQuestTable(text => visibleText(text));
 const tableHand = () => {
-  if (pipPrelude()) return [];
-  const table = questTable(world, currentActor(world), availableCards(world).filter((id) => !cardIsClosed(id)));
+  const ids = availableCards(world).filter((id) => !cardIsClosed(id));
+  if (pipPrelude()) return questTable(world, currentActor(world), ids, { talksOnly: true });
+  const table = questTable(world, currentActor(world), ids);
   const offered = visibleListenerCard();
   return offered ? [...table, offered] : table;
 };

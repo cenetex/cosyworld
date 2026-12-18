@@ -71,6 +71,7 @@ import { isWildernessRoom, rescueGuard, wildernessDoor, wildernessLampWays } fro
 import { inRansomTruce } from "./mythic-wrath.mjs";
 import { opponentOf, standoffFor } from "./standoffs.mjs";
 import { guardsInFight } from "./company.mjs";
+import { talkOpen } from "./talk-cards.mjs";
 
 const ids = Object.keys(things);
 const actorIds = [...Object.keys(forest.people), ...packActorIds];
@@ -268,9 +269,11 @@ export function legalActions(s, actor = currentActor(s)) {
     }
   }
   for (const other of company) {
+    // Talk is a card on the person: open, covered or locked (talk-cards.mjs).
+    const talks = !lockedByFight && talkOpen(s, actor, other);
     // A resident with a temperament is greeted (or woken) rather than asked
     // what it wants, and one that avoids standoffs cannot be threatened.
-    if (!lockedByFight && hasTemperament(other)) {
+    if (talks && hasTemperament(other)) {
       const greet = greeting(s, other, actor, senses);
       out.push(offer("talk", actor, null, other, greet.text, [other]));
     }
@@ -317,7 +320,7 @@ export function legalActions(s, actor = currentActor(s)) {
         null;
       out.push(threatOffer(actor, other, stake));
     }
-    if (!lockedByFight && !hasTemperament(other))
+    if (talks && !hasTemperament(other))
       out.push(
         offer(
           "talk",
