@@ -541,8 +541,11 @@ pub(super) fn strategy(fact: &str) -> bool {
 /// Without it a chat model continues my first-person view as narration
 /// ("I tilt the Lamp…"); with it Luna's clean speech rose from 5 to 14 of
 /// 20 lines, with no assistant voice or echo. It must stay a command: "What
-/// you write is what you say aloud." did not work.
-pub(super) const SAY_ALOUD: &str = "Reply with only what you say aloud.";
+/// you write is what you say aloud." did not work. Asking for one or two
+/// sentences that move the talk (2026-12-18, gemma3 4b, 4 Talk scenes, 120
+/// lines each way) raised clean lines from 28% to 65% and cut flagged lines
+/// from 37% to 11%; on gemma3 1b, from 11% to 30%.
+pub(super) const SAY_ALOUD: &str = "Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something.";
 const NANO_DELIVERY: &str = "Say your line. If delivery matters, you can start with (I whisper.), (I sigh.), or (I laugh.).";
 pub(super) const FOLLOW_UP: &str =
     "You wait a moment. What do you add to what you just said? One short sentence.";

@@ -478,7 +478,7 @@ fn a_character_speaks_as_itself_in_the_assistant_turn() {
     let prompt = messages(&heard, dione, Part::Line);
     assert_eq!(
         prompt.system,
-        "You are Dione the Baker. Reply with only what you say aloud."
+        "You are Dione the Baker. Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something."
     );
     let view = prose(&prompt.assistant);
     // The system turn says who she is; her own view does not repeat it.

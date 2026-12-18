@@ -527,7 +527,7 @@ async fn route_uses_personas_desires_and_memories_with_the_configured_model() {
                 // and the one command, and its view does not say it again.
                 assert_eq!(
                     turn_of(body, "system"),
-                    "You are Vale, the Lamplighter. Reply with only what you say aloud."
+                    "You are Vale, the Lamplighter. Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something."
                 );
                 assert!(!system.contains("I am Vale"));
                 assert!(system.contains("Holding the lamp."));
@@ -536,7 +536,7 @@ async fn route_uses_personas_desires_and_memories_with_the_configured_model() {
             "Pip:" => {
                 assert_eq!(
                     turn_of(body, "system"),
-                    "You are Pip, a moth. Reply with only what you say aloud."
+                    "You are Pip, a moth. Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something."
                 );
                 "\"Bring that lamp to the pond, Vale. I will carry the cloth.\"".into()
             }
