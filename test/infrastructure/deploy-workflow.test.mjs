@@ -255,8 +255,6 @@ describe("deploy workflow", () => {
     expect(nodeGate).toContain(
       "needs: [release-owner]\n    if: needs.release-owner.outputs.owns == 'true'\n",
     );
-    // The unit and Rust gates run only when main's checks on the commit
-    // did not already pass.
     for (const rust of [unitGate, rustGate, rustLint]) {
       expect(rust).toContain(
         "needs: [release-owner, production-main-checks]\n    if: >-\n      !cancelled() && needs.release-owner.outputs.owns == 'true' &&\n      needs.production-main-checks.outputs.reuse != 'true'\n",

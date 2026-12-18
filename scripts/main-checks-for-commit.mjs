@@ -1,17 +1,10 @@
 #!/usr/bin/env node
 
-// Tell a production deploy whether main's checks already passed on the commit
-// it releases, so it can skip running the same unit and Rust gates again.
-// Prints reuse=true or reuse=false (with run= and reason=) for GITHUB_OUTPUT.
-// While main's checks on the commit still run, it waits for them. Anything
-// it cannot prove passed prints reuse=false, and the production gates run.
-
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 export const CHECKS_PREFIX = "Check main / ";
 export const PLAN_JOB = `${CHECKS_PREFIX}Change budget, comment ratchet, version, engine gate, and smoke plan`;
-// The main checks that stand in for the production unit, Rust and lint gates.
 export const REQUIRED_JOBS = [
   `${CHECKS_PREFIX}Lint and guides`,
   `${CHECKS_PREFIX}World pack sources`,
@@ -20,7 +13,6 @@ export const REQUIRED_JOBS = [
     (shard) => `${CHECKS_PREFIX}JavaScript unit tests (${shard}/8)`,
   ),
 ];
-// The plan skips these when no Rust input changed since checks last passed.
 export const RUST_JOBS = [
   `${CHECKS_PREFIX}Rust tests`,
   `${CHECKS_PREFIX}Rust clippy ceiling`,
@@ -32,7 +24,6 @@ function latest(jobs, name) {
     .sort((a, b) => (b.run_attempt ?? 0) - (a.run_attempt ?? 0))[0];
 }
 
-// One .dev train's checks: "passed", "pending" or "failed".
 export function trainVerdict(run, jobs) {
   const checks = jobs.filter((job) => job.name?.startsWith(CHECKS_PREFIX));
   const runOpen = run.status !== "completed";
@@ -56,7 +47,6 @@ export function trainVerdict(run, jobs) {
   return pending ? "pending" : "passed";
 }
 
-// Every train for the commit: any pass wins, then any still running.
 export function commitVerdict(trains) {
   const verdicts = trains.map(({ run, jobs }) => ({
     run,
@@ -141,7 +131,6 @@ async function main() {
 const invokedPath = process.argv[1] ? path.resolve(process.argv[1]) : "";
 if (invokedPath === fileURLToPath(import.meta.url)) {
   main().catch((error) => {
-    // Without proof the checks passed, the production gates run themselves.
     console.error(`[main-checks] ${error.message}`);
     console.log("reuse=false\nreason=could not read main's checks");
   });
