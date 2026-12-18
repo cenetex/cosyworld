@@ -165,8 +165,6 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     vec3 fill=mix(vec3(.68,.53,.62),vec3(.44,.49,.79),dusk);
     vec3 skin=mix(mix(warmth*vec3(.82,.66,.68),fill,dusk),warmth,lit);
     c=albedo*mix(skin,shade,contour);
-    float rim=(1.-smoothstep(.14,.6,facing))*smoothstep(.04,.63,N.x);
-    c+=mix(vec3(.11,.14,.23),vec3(.18,.25,.38),dusk)*rim;
     if(bare){
       vec3 scalp=albedo*mix(warmth,light,.73)+.14*albedo*max(0.,ndl);
       c=mix(c,scalp,smoothstep(2.3,5.8,q.y));
@@ -175,7 +173,6 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     c=mix(c,c*vec3(1.07,.87,.89),.5*blush);
     float outline=(1.-smoothstep(.04,.2,facing))*smoothstep(2.88,4.1,-q.y+.12*q.x);
     c=mix(c,albedo*vec3(.47,.275,.39),.72*outline);
-    c+=mix(vec3(.14,.073,.034),vec3(.075,.19,.25),dusk)*edge*cheek*(1.-outline);
     edge*=.33;
     rake*=.56;
     dry=0.;
