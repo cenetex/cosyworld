@@ -4,6 +4,7 @@ import csv
 from hashlib import sha256
 from pathlib import Path
 
+import numpy as np
 from face_shapes import features
 from finery import greek_costume
 
@@ -70,7 +71,15 @@ WOOL = {
 }
 
 
-def _appearance(row):
+# Stage faces push each slot further from the neutral face, and older actors
+# rest with heavier lids (a share of the blink) and without freckles.
+RELIEF = 1.4
+LID_DROP = {"mature": 0.15, "old": 0.35}
+# Each actor's facial slots come from this many hashed candidates. See _spread.
+CANDIDATES = 8
+
+
+def _appearance(row, choice=0, stage=False):
     actor = row["actor"]
     seed = sha256(("greek-1/" + actor).encode()).digest()
     age, cut = row["age"], row["cut"]
@@ -101,7 +110,9 @@ def _appearance(row):
     ]
 
     def pick(slot, values):
-        key = sha256(seed + slot.encode()).digest()
+        # Candidate 0 keeps the original draw, so other packs are unchanged.
+        salt = bytes([choice]) if choice else b""
+        key = sha256(seed + slot.encode() + salt).digest()
         return values[int.from_bytes(key[:4], "big") % len(values)]
 
     shape = features(pick)
@@ -115,6 +126,10 @@ def _appearance(row):
         for a, b, blend in zip(face, shape["face"], scale, strict=True)
     ]
     shape["lid"] = round(lid * (0.24 + 0.76 * shape["lid"]), 3)
+    if stage:
+        shape["relief"] = RELIEF
+        if age in LID_DROP:
+            shape.update(lidDrop=LID_DROP[age], freckles=False)
     return greek_costume(
         row,
         {
@@ -139,6 +154,32 @@ def _appearance(row):
     )
 
 
+def _spread(rows):
+    """Choose each actor's slot draw to stand apart from Vale and the cast so far.
+
+    Actors are taken in sheet order, so appending a row never changes an
+    earlier face. Distance is the audit's projected-landmark measure.
+    """
+    from audit_faces import landmarks, portrait
+    from build import POND
+    from glb import Pattern
+
+    points = landmarks(Pattern(POND / "vale.glb").panel(0))
+    chosen = [portrait(points, {"face": [1, 1, 1, 1, 0], "lid": 1})]
+    picks = {}
+    for row in rows:
+        faces = [
+            portrait(points, dict(_appearance(row, c, stage=True), stageSculpt=True))
+            for c in range(CANDIDATES)
+        ]
+        gaps = [min(np.linalg.norm(f - other) for other in chosen) for f in faces]
+        # Farthest from everyone so far; ties keep the earliest draw.
+        best = max(range(CANDIDATES), key=lambda c: (gaps[c], -c))
+        chosen.append(faces[best])
+        picks[row["actor"]] = best
+    return picks
+
+
 def greek_cast(avatars):
     """Return independent recipe objects even for repeated dramatic roles."""
     with (
@@ -147,14 +188,16 @@ def greek_cast(avatars):
         .open(encoding="utf8", newline="") as source
     ):
         looks = {row["actor"]: row for row in csv.DictReader(source)}
+    picks = _spread(looks.values())
     return {
-        actor: _appearance(looks[IDENTITIES.get(actor, actor)]) for actor in avatars
+        actor: _appearance(looks[key], picks[key], stage=True)
+        for actor, key in ((a, IDENTITIES.get(a, a)) for a in avatars)
     }
 
 
 VARIANTS = {
     "greek-colonus-keeper-exile": ("greek-colonus-keeper", "umber", "umber", "94765a"),
-    "greek-antigone-epic": ("greek-antigone", "oxblood", "black", "ac8876"),
+    "greek-antigone-epic": ("greek-antigone", "cream", "black", "bd894e"),
     "greek-ajax-mad": ("greek-ajax", "black", "oxblood", "844435"),
     "greek-tiresias-exile": ("greek-tiresias", "umber", "linen", "be986e"),
 }
@@ -173,4 +216,11 @@ def variant_recipe(base, key):
         recipe.pop("weave", None)
     if key == "greek-colonus-keeper-exile":
         recipe.update(cloth=DYE["ash"], details=["beard"])
+    if key == "greek-antigone-epic":
+        # The combat art: a cream himation over a long black gown, a crimson
+        # sash at the waist and her curls bare.
+        details = [d for d in recipe["details"] if d != "veil"]
+        recipe.update(
+            cut="himation", gown=True, girdle=WOOL["crimson"], details=details
+        )
     return recipe

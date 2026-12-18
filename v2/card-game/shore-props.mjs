@@ -14,6 +14,8 @@ export function propMount(item) {
     return { bone: "Hand.R", scale: 1.24, rot: [0, 0], offset: [0, 0, 0], weapon: "spear" };
   if (/(?:^|-)(?:staff|spear|oar|wand|shovel|ajax-tools|bacchae-object|willows-paddle)$/.test(item))
     return { bone: "Hand.R", scale: 1.24, rot: [2.88, 0], offset: [0, .06, 0] };
+  if (item === "greek-jurors-pay")
+    return { bone: "Grip", scale: .15, rot: [0, 0], offset: [0, 0, 0] };
   return { bone: "Grip", scale: .36, rot: [0, 0], offset: [0, 0, 0] };
 }
 

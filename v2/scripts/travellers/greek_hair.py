@@ -3,7 +3,7 @@
 from math import cos, pi, sin
 
 import numpy as np
-from geometry import rgb
+from geometry import rgb, unit
 
 
 def receding(cord, w, h, tint, rng):
@@ -91,6 +91,75 @@ def brows(trim, w, h, tint):
         )
 
 
+# Scalp ellipsoid used by the crown sweeps: centre and radii in local cm.
+SCALP = np.array([0, 1.82, -1.25]), np.array([9.47, 10.55, 10.46])
+BUN = np.array([0, 2, -11])
+
+
+def hairline(a):
+    """Where the scalp meets the face, temples and nape, at azimuth a."""
+    theta = 1.65 - 0.54 * sin(a)
+    centre, radii = SCALP
+    return centre + radii * [sin(theta) * cos(a), cos(theta), sin(theta) * sin(a)]
+
+
+def chignon(cord, scale, tint, rng):
+    """Sweep every lock from the hairline up over the scalp into the knot.
+
+    Each lock lifts by its own amount mid-way, so the outline breaks into soft
+    ridges instead of a single smooth dome, and its tip tucks into the bun.
+    """
+    centre, radii = SCALP
+    f = np.linspace(0, 1, 11)
+    count = 26
+    for i in range(count):
+        a = (i + 0.27) * 2 * pi / count
+        root = hairline(a)
+        # Enter the bun on the side facing the lock's root.
+        phi = np.arctan2(root[1] - BUN[1], root[0] - BUN[0])
+        entry = BUN + [4.9 * cos(phi), 4.4 * sin(phi), 1.6]
+        start = unit((root - centre) / radii)
+        end = unit((entry - centre) / radii)
+        angle = np.arccos(np.clip(start @ end, -1, 1))
+        weight = np.sin(np.outer(1 - f, [angle])) / max(sin(angle), 1e-6)
+        weight2 = np.sin(np.outer(f, [angle])) / max(sin(angle), 1e-6)
+        direction = weight * start + weight2 * end
+        puff = rng.uniform(0.25, 1.0) * (1.6 if i % 5 == 2 else 1)
+        lift = 1.01 + (0.022 + 0.034 * puff) * np.sin(pi * f) ** 1.4
+        points = centre + direction * radii * lift[:, None]
+        tuck = np.clip((f - 0.72) / 0.28, 0, 1) ** 2
+        points += tuck[:, None] * (entry - points)
+        cord(
+            points * scale,
+            0.2 + 1.6 * np.sin(pi * (0.08 + 0.84 * f)) ** 0.7,
+            tint * rng.uniform(0.74, 1.3),
+            n=5,
+            flat=0.78,
+        )
+
+
+def wisps(cord, scale, tint, temples):
+    """Fine strands that escape the knot at the nape and, uncovered, the temples."""
+    t = np.linspace(0, 1, 8)
+    curl = np.sin(pi * t)
+    strands = [(-pi / 2 + d, 3.2 + 0.9 * abs(d), 0.34) for d in (-0.62, -0.3, 0, 0.32)]
+    if temples:
+        strands += [(s * 0.13, 4.4, 0.27) for s in (-1, 1)]
+        strands += [(pi - 0.13, 4.0, 0.27), (0.13 + pi, 4.4, 0.27)]
+    for k, (a, drop, width) in enumerate(strands):
+        root = hairline(a) + [0, 0.6, 0]
+        out = unit(root - SCALP[0]) * [1, 0, 1]
+        side = np.array([-sin(a), 0, cos(a)])
+        swing = 0.9 * (1 if k % 2 else -1)
+        points = (
+            root
+            + np.outer(t, [0, -drop, 0])
+            + np.outer(curl, out * 0.8 + side * swing)
+            + np.outer(t**2, out * 0.5)
+        )
+        cord(points * scale, width * (1 - 0.6 * t), tint * (0.9 + 0.08 * (k % 3)), n=4)
+
+
 def crown(trim, recipe, tint, rng, cord):
     style = recipe["hair"]
     w, h = recipe["face"][:2]
@@ -104,9 +173,12 @@ def crown(trim, recipe, tint, rng, cord):
     pulled = style in ("loose", "plait", "knot", "queue")
     scale = np.array([w, h, 1])
     f = np.linspace(0, 1, 9)
+    if style == "knot":
+        chignon(cord, scale, tint, rng)
+        wisps(cord, scale, tint, "veil" not in details and not hidden)
     # The part curves to the temples on tied hair. Shorter curls form two
     # irregular rows. Keep the crown bare for receding hairlines.
-    for layer in range(2):
+    for layer in range(0 if style == "knot" else 2):
         if layer == 0 and (hidden or pulled):
             continue
         count = 20 if layer else 14
@@ -176,6 +248,9 @@ def beard(trim, recipe, kind):
         curls(trim, w, h, jaw, tint)
         return
     length = {"shortbeard": 1.6, "beard": 4.5, "longbeard": 9.45}[kind]
+    # Longer beards gather towards a soft point and round over the chin.
+    taper = {"shortbeard": 0.35, "beard": 0.5, "longbeard": 0.7}[kind]
+    full = length / 9.45
     f = np.linspace(0, 1, 8)
     for sign in (-1, 1):
         for i in range(9):
@@ -184,17 +259,50 @@ def beard(trim, recipe, kind):
             x = 8.1 * w * sin(a) * (1 + (jaw - 1) * 0.6)
             y = -7.45 + 5.38 * u**2
             z = 7.92 * cos(a)
+            # Stagger neighbouring tips and let them drift apart as they fall.
+            drop = length * (1 - 0.39 * u) * (1 + 0.13 * cos(2.3 * i + sign))
+            drift = (0.37 + 0.5 * full * f) * np.sin(6 * f + 1.7 * i + sign)
             path = np.column_stack(
                 [
-                    sign * (x * (1 - 0.35 * f**2) + 0.37 * np.sin(8 * f + i)),
-                    h * (y - f * (length * (1 - 0.39 * u) + 2.9 + 1.65 * u**2)),
-                    z + 0.65 * np.sin(f * pi) - 1.1 * f + 1.72 * u,
+                    sign * (x * (1 - taper * f**1.4) + drift),
+                    h * (y - f * (drop + 2.9 + 1.65 * u**2)),
+                    z
+                    + (0.65 + 1.1 * full * (1 - u)) * np.sin(f * pi)
+                    - 1.1 * f
+                    + 1.72 * u,
+                ]
+            )
+            # The outermost locks thin to a soft, broken edge.
+            edge = 1 - 0.38 * max(0.0, u - 0.66) / 0.34
+            trim.cord(
+                path,
+                0.08 + (1.44 + 0.3 * u) * edge * np.sin(0.73 + f * 2.38) ** 0.62,
+                tint * (0.8 + 0.11 * sin(2.1 * i + 1.3 * sign)),
+                n=5,
+            )
+        if kind == "shortbeard":
+            continue
+        # A shorter, lighter top layer sits proud of the chin, so the beard
+        # reads as overlapping locks rather than one flat sheet.
+        for i in range(5):
+            u = (i + 0.6) / 6.2
+            a = u * 1.15
+            x = 7.6 * w * sin(a) * (1 + (jaw - 1) * 0.6)
+            y = -7.2 + 4.6 * u**2
+            z = 8.05 * cos(a) + 0.85
+            drop = 0.55 * length * (1 - 0.3 * u) * (1 + 0.15 * cos(3.1 * i - sign))
+            path = np.column_stack(
+                [
+                    sign
+                    * (x * (1 - 0.55 * taper * f**1.4) + 0.42 * np.sin(5 * f + 2 * i)),
+                    h * (y - f * (drop + 2.2)),
+                    z + (0.9 + 0.6 * full) * np.sin(f * pi) - 0.9 * f + 1.5 * u,
                 ]
             )
             trim.cord(
                 path,
-                0.08 + (1.44 + 0.3 * u) * np.sin(0.73 + f * 2.38) ** 0.62,
-                tint * (0.72 + 0.14 * (i % 4)),
+                0.07 + 1.12 * np.sin(0.73 + f * 2.38) ** 0.62,
+                tint * (0.96 + 0.1 * sin(1.7 * i + sign)),
                 n=5,
             )
         trim.cord(

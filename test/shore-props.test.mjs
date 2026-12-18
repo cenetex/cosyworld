@@ -21,6 +21,7 @@ it.each([
   ["greek-strung-bow", "Hand.L", .92],
   ["greek-story-sophocles-philoctetes-object", "Hand.L", .92],
   ["greek-water-jar", "Grip", .36],
+  ["greek-jurors-pay", "Grip", .15],
 ])("mounts %s on %s with real geometry", (item, bone, scale) => {
   expect(propMount(item)).toMatchObject({ bone, scale });
   expect(objectModel(item).triangles.length).toBeGreaterThan(0);
