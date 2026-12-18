@@ -573,18 +573,19 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     joints.forEach((id, i) => product(world[id], bind.subarray(i*16, i*16+16), skin, i*16));
     if (morphs.length) {
       let weights = rest?.weights ?? value(mesh, "weights", meshes[0].weights);
-      const face = camera?.portraitWeights;
-      if (!rest && face?.length === 9 && weights.length === 10) {
+      const face = camera?.portraitWeights?.length === 9 ? camera.portraitWeights : null;
+      const blend = face ? camera.faceMix ?? 1 : 0;
+      if (!rest && weights.length === 10 && (face || camera?.eyeWeights)) {
         if (weights === meshes[0].weights) weights = weights.slice();
-        for (let i = 0; i < 9; i++) weights[i] = face[i];
-      } else if (!rest && camera?.eyeWeights && weights.length === 10) {
-        if (weights === meshes[0].weights) weights = weights.slice();
-        const { eye, lid, blink: b } = camera.eyeWeights;
-        weights[3] = Math.min(1, weights[3] + 0.07 * b);
-        weights[4] = Math.max(0, weights[4] - 0.08 * b);
-        weights[5] = Math.max(0, weights[5] - 0.08 * b);
-        weights[6] = -eye;
-        weights[7] = weights[8] = lid;
+        if (camera?.eyeWeights && blend < 1) {
+          const { eye, lid, blink: b } = camera.eyeWeights;
+          weights[3] = Math.min(1, weights[3] + 0.07 * b);
+          weights[4] = Math.max(0, weights[4] - 0.08 * b);
+          weights[5] = Math.max(0, weights[5] - 0.08 * b);
+          weights[6] = -eye;
+          weights[7] = weights[8] = lid;
+        }
+        for (let i = 0; face && i < 9; i++) weights[i] += (face[i] - weights[i]) * blend;
       }
       morph(weights, camera);
     }
