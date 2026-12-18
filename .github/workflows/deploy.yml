@@ -480,6 +480,39 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: node scripts/supersede-production-deploy.mjs start
 
+  # Main's checks on this commit already ran the unit, Rust and lint gates,
+  # so production reuses a pass instead of running them again. Without a
+  # pass (failed, never ran, or still running after the wait) the gates run.
+  production-main-checks:
+    name: Reuse main's checks for this commit
+    needs: [release-owner]
+    if: needs.release-owner.outputs.owns == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      reuse: ${{ steps.checks.outputs.reuse }}
+    steps:
+      - name: Checkout deploy scripts
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Find main's checks on this commit
+        id: checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          node scripts/main-checks-for-commit.mjs | tee -a "$GITHUB_OUTPUT" >> "$GITHUB_STEP_SUMMARY"
+
   production-node-gate:
     name: Production Node and content gate
     needs: [release-owner]
@@ -512,8 +545,10 @@ jobs:
 
   production-unit:
     name: Production JavaScript unit tests (${{ matrix.shard }}/8)
-    needs: [release-owner]
-    if: needs.release-owner.outputs.owns == 'true'
+    needs: [release-owner, production-main-checks]
+    if: >-
+      !cancelled() && needs.release-owner.outputs.owns == 'true' &&
+      needs.production-main-checks.outputs.reuse != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -544,8 +579,10 @@ jobs:
 
   production-rust-gate:
     name: Production Rust gate
-    needs: [release-owner]
-    if: needs.release-owner.outputs.owns == 'true'
+    needs: [release-owner, production-main-checks]
+    if: >-
+      !cancelled() && needs.release-owner.outputs.owns == 'true' &&
+      needs.production-main-checks.outputs.reuse != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -587,8 +624,10 @@ jobs:
 
   production-rust-lint:
     name: Production Rust architecture and lint
-    needs: [release-owner]
-    if: needs.release-owner.outputs.owns == 'true'
+    needs: [release-owner, production-main-checks]
+    if: >-
+      !cancelled() && needs.release-owner.outputs.owns == 'true' &&
+      needs.production-main-checks.outputs.reuse != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -626,7 +665,7 @@ jobs:
   production-gate:
     name: V2 production deployment gate
     if: ${{ always() && (startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.target != 'dev')) }}
-    needs: [release-owner, production-node-gate, production-unit, production-rust-gate, production-rust-lint]
+    needs: [release-owner, production-main-checks, production-node-gate, production-unit, production-rust-gate, production-rust-lint]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -638,6 +677,7 @@ jobs:
           UNIT_RESULT: ${{ needs.production-unit.result }}
           RUST_RESULT: ${{ needs.production-rust-gate.result }}
           RUST_LINT_RESULT: ${{ needs.production-rust-lint.result }}
+          REUSE_MAIN_CHECKS: ${{ needs.production-main-checks.outputs.reuse }}
         run: |
           test "$OWNER_RESULT" = success
           if [ "$OWNS_RELEASE" = false ]; then
@@ -646,6 +686,10 @@ jobs:
           fi
           test "$OWNS_RELEASE" = true
           test "$NODE_RESULT" = success
+          if [ "$REUSE_MAIN_CHECKS" = true ]; then
+            echo "Main's checks passed on this commit; the unit and Rust gates did not run again."
+            exit 0
+          fi
           test "$UNIT_RESULT" = success
           test "$RUST_RESULT" = success
           test "$RUST_LINT_RESULT" = success

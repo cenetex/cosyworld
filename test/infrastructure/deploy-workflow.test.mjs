@@ -157,7 +157,7 @@ describe("deploy workflow", () => {
     expect(rustLint).toContain("bash v2/scripts/check-main-size.sh");
     expect(rustLint).toContain("bash v2/scripts/check-rust-lint.sh");
     expect(gate).toContain(
-      "needs: [release-owner, production-node-gate, production-unit, production-rust-gate, production-rust-lint]",
+      "needs: [release-owner, production-main-checks, production-node-gate, production-unit, production-rust-gate, production-rust-lint]",
     );
     expect(gate).toContain('test "$NODE_RESULT" = success');
     expect(gate).toContain('test "$UNIT_RESULT" = success');
@@ -252,12 +252,22 @@ describe("deploy workflow", () => {
 
     // The gates run only for tags and production dispatches, never after a
     // train, so no train holds the .dev group for them.
-    for (const rust of [nodeGate, unitGate, rustGate, rustLint]) {
+    expect(nodeGate).toContain(
+      "needs: [release-owner]\n    if: needs.release-owner.outputs.owns == 'true'\n",
+    );
+    // The unit and Rust gates run only when main's checks on the commit
+    // did not already pass.
+    for (const rust of [unitGate, rustGate, rustLint]) {
       expect(rust).toContain(
-        "needs: [release-owner]\n    if: needs.release-owner.outputs.owns == 'true'\n",
+        "needs: [release-owner, production-main-checks]\n    if: >-\n      !cancelled() && needs.release-owner.outputs.owns == 'true' &&\n      needs.production-main-checks.outputs.reuse != 'true'\n",
       );
-      expect(rust).not.toContain("dev-deploy");
     }
+    for (const rust of [nodeGate, unitGate, rustGate, rustLint])
+      expect(rust).not.toContain("dev-deploy");
+    const reuse = job("production-main-checks", "production-node-gate");
+    expect(reuse).toContain("node scripts/main-checks-for-commit.mjs");
+    expect(reuse).toContain("needs: [release-owner]\n    if: needs.release-owner.outputs.owns == 'true'\n");
+    expect(gate).toContain('if [ "$REUSE_MAIN_CHECKS" = true ]; then');
     expect(gate).toContain(`if: \${{ always() && ${fullRelease} }}`);
     expect(gate).not.toContain("FULL_RELEASE");
     expect(primaryBackup).toContain("startsWith(github.ref, 'refs/tags/') ||");
