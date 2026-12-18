@@ -114,9 +114,11 @@ vec3 spill(vec4 location,vec3 N,vec3 albedo,float rim){
 }
 vec3 quayPaint(vec3 c,vec3 dye,vec3 N,float rim){
   if(panel==2 || panel==3) return c;
-  vec2 grain=dryBrush();
+  float fabric=fibers.w<0. ? 1. : 0.;
+  vec2 grain=fibers.w!=0. ? vec2(0.) : dryBrush();
   float dry=grain.x*.074+grain.y*.133;
   float key=smoothstep(-.6,.87,dot(N,normalize(vec3(-.56,.72,.54)))+dry);
+  key=mix(key,smoothstep(.4,.46,key),.7*fabric);
   float linen=smoothstep(.58,.86,dye.g)*smoothstep(.5,.77,dye.b);
   float skin=(panel==1 || panel==4) ? 1. :
     (part==0 && fibers.w==0. ? smoothstep(.12,.29,dye.r-dye.b)*(1.-linen) : 0.);
