@@ -489,3 +489,21 @@ body[data-card-grab="armed"]::after {
   opacity: 0.95;
   box-shadow: 0 0 14px 2px #ffd98a99;
 }
+body[data-card-grab]::before {
+  content: "";
+  position: fixed;
+  z-index: 898;
+  left: 6%;
+  right: 6%;
+  top: var(--card-play-line, 40%);
+  height: max(0px, calc(var(--card-hand-top, 60%) - var(--card-play-line, 40%)));
+  border: 1px dashed #ffe3a026;
+  border-radius: 18px;
+  background: #ffe3a008;
+  pointer-events: none;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+}
+body[data-card-grab="pin"]::before {
+  border-color: #ffe3a066;
+  background: #ffe3a014;
+}

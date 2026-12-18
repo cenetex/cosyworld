@@ -8,7 +8,7 @@ import {
   springStep,
 } from "../v2/card-game/hand-grab.mjs";
 
-function mountHand({ reduced = false, plays = null } = {}) {
+function mountHand({ reduced = false, plays = null, pins = null, roof = null } = {}) {
   const listeners = {};
   const on = (name, fn) => (listeners[name] ??= []).push(fn);
   const frames = [];
@@ -54,7 +54,11 @@ function mountHand({ reduced = false, plays = null } = {}) {
     addEventListener: on,
   };
   const onPlay = vi.fn(() => plays);
-  const grab = grabCards(hand, { reducedMotion: { matches: reduced }, view, lift, drop, onPlay });
+  const onPin = vi.fn(() => pins);
+  const onUnpin = vi.fn();
+  const grab = grabCards(hand, {
+    reducedMotion: { matches: reduced }, view, lift, drop, onPlay, onPin, onUnpin, ceiling: () => roof,
+  });
   dragToScroll(hand, { reducedMotion: { matches: true }, view, yieldTo: grab.owns });
   const at = (type, x, y, extra = {}) =>
     (listeners[type] ?? []).forEach((fn) =>
@@ -77,14 +81,14 @@ function mountHand({ reduced = false, plays = null } = {}) {
     return event.stopPropagation.mock.calls.length > 0;
   };
   const flush = () => view.timers.splice(0).forEach((fn) => fn());
-  return { hand, frame, card, at, click, frames, ghosts, lift, drop, grab, view, onPlay, flush };
+  return { hand, frame, card, at, click, frames, ghosts, lift, drop, grab, view, onPlay, onPin, onUnpin, flush };
 }
 
 it("locks a press to a grab when it goes up and to a scroll when it goes sideways", () => {
   expect(lockDirection(2, -5)).toBe(null);
   expect(lockDirection(3, -10)).toBe("grab");
   expect(lockDirection(-12, -4)).toBe("scroll");
-  expect(lockDirection(2, 12)).toBe("none");
+  expect(lockDirection(2, 12)).toBe("down");
 });
 
 it("springs toward the pointer and leans with its speed, never past the limit", () => {
@@ -178,10 +182,10 @@ it("plays a card let go above the play line, the same as tapping it and its bar"
   at("pointermove", 200, 600);
   expect(ghosts[0].dataset.grab).toBe("held");
   expect(view.document.body.dataset.cardGrab).toBe("held");
-  at("pointermove", 200, 380);
+  at("pointermove", 200, 300);
   expect(ghosts[0].dataset.grab).toBe("armed");
   expect(view.document.body.dataset.cardGrab).toBe("armed");
-  at("pointerup", 200, 380);
+  at("pointerup", 200, 300);
   expect(onPlay).not.toHaveBeenCalled();
   flush();
   expect(onPlay).toHaveBeenCalledWith(card);
@@ -210,15 +214,58 @@ it("sends a refused play home with a shake, and never plays a cancelled pointer"
   card.animate = vi.fn();
   at("pointerdown", 200, 640);
   at("pointermove", 200, 600);
-  at("pointermove", 200, 380);
-  at("pointercancel", 200, 380);
+  at("pointermove", 200, 300);
+  at("pointercancel", 200, 300);
   flush();
   expect(onPlay).not.toHaveBeenCalled();
   at("pointerdown", 200, 640);
   at("pointermove", 200, 600);
-  at("pointermove", 200, 380);
-  at("pointerup", 200, 380);
+  at("pointermove", 200, 300);
+  at("pointerup", 200, 300);
   flush();
   expect(onPlay).toHaveBeenCalledTimes(1);
   expect(card.animate).toHaveBeenCalledTimes(1);
+});
+
+it("keeps a card ready when it is let go in the band between the hand and the play line", () => {
+  const spot = { getBoundingClientRect: () => ({ left: 300, top: 200, width: 60, height: 80 }) };
+  const { at, ghosts, onPin, onPlay, drop, flush, view, card } = mountHand({ pins: spot });
+  at("pointerdown", 200, 640);
+  at("pointermove", 200, 600);
+  at("pointermove", 200, 420);
+  expect(ghosts[0].dataset.grab).toBe("pin");
+  expect(view.document.body.dataset.cardGrab).toBe("pin");
+  let tucked;
+  ghosts[0].animate = vi.fn(() => ({ finished: { then: (done) => (tucked = done) } }));
+  at("pointerup", 200, 420);
+  flush();
+  expect(onPin).toHaveBeenCalledWith(card);
+  expect(onPlay).not.toHaveBeenCalled();
+  expect(ghosts[0].style.opacity).toBe(0);
+  tucked();
+  expect(drop).toHaveBeenCalledTimes(1);
+});
+
+it("moves the play line above the bar when the bar is showing", () => {
+  const { at, ghosts } = mountHand({ roof: 250 });
+  at("pointerdown", 200, 640);
+  at("pointermove", 200, 600);
+  at("pointermove", 200, 300);
+  expect(ghosts[0].dataset.grab).toBe("pin");
+  at("pointermove", 200, 200);
+  expect(ghosts[0].dataset.grab).toBe("armed");
+});
+
+it("puts a kept card back in the hand when it is pulled down", () => {
+  const { at, card, onUnpin, click, ghosts } = mountHand();
+  at("pointerdown", 200, 600);
+  at("pointermove", 200, 620);
+  expect(onUnpin).not.toHaveBeenCalled();
+  card.dataset.selected = "true";
+  at("pointerdown", 200, 600);
+  at("pointermove", 200, 620);
+  expect(onUnpin).toHaveBeenCalledWith(card);
+  at("pointerup", 200, 620);
+  expect(click()).toBe(true);
+  expect(ghosts).toHaveLength(0);
 });
