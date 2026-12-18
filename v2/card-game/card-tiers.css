@@ -507,9 +507,3 @@ body[data-card-grab="pin"]::before {
   border-color: #ffe3a066;
   background: #ffe3a014;
 }
-
-/* A dead player's hand: their own card and the three rites the living owe
-   the body. A rite still owed is dim; a rite done is lit. */
-.card[data-rite][data-rite-done="false"] img {
-  filter: grayscale(0.85) brightness(0.62);
-}

@@ -114,7 +114,9 @@ function cardsAtTable(world) {
       entityActive(world, id) &&
       ((world.actors[id].place === here &&
         (id === player || !shadeUnseen(world, id))) ||
-        corpseAt(world, id, here)) &&
+        corpseAt(world, id, here) ||
+        // A buried player's shade has gone below, but the grave stays here.
+        (world.actors[id].fate?.state === "grave" && world.actors[id].fate.place === here)) &&
       (!world.controlledActors?.includes(id) ||
         world.presentActors?.includes(id)),
   );

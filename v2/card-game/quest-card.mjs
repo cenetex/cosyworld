@@ -7,6 +7,8 @@ import { tarotInstruction, arcanaCards } from "./rules.mjs";
 import { TAROT_BACK, TAROT_LOCKED_BACK } from "./locked-box.mjs";
 import { cardLevel, levelTier, romanLevel } from "./rarity.mjs";
 import { POLYNICES_GRAVE, polynicesRitual, questMinor, minorProgress, SUIT_FOR } from "./rules.mjs";
+import { humanAvatar } from "./human-cast.mjs";
+import { graveLevel, spiritWant } from "./world/spirit-offerings.mjs";
 
 export const QUEST_CARD = "quest";
 const HOLLOW = "greek-polynices-hollow";
@@ -111,7 +113,24 @@ function withRitual(world, actor, cards) {
 }
 const routeStep = offer => offer?.kind === "route"
   ? { returnTrip: offer.discovery ? "return" : "explore" } : {};
+// A buried player's one quest: what their grave wants next, which only the
+// living can bring. At level 21 the grave is whole and oblivion opens.
+function graveQuest(world, actor) {
+  const fate = world.actors?.[actor]?.fate;
+  if (fate?.state !== "grave" || !humanAvatar(actor)) return null;
+  const level = graveLevel(world, actor), want = spiritWant(world, actor);
+  const instruction = fate.oblivion ? "You have passed into oblivion."
+    : want ? `Your grave wants ${theName(want)} at ${inSentence(fate.place)}. Only the living can bring it, and they hear it only from you in the Aether.`
+    : "Your grave is whole. A portal to oblivion has opened somewhere in the Aether.";
+  return {
+    key: `grave:${actor}:${level}`, index: -1, actor, ritual: "grave", level, instruction,
+    kind: want ? "item" : "connect", target: want ?? null,
+    step: want ? { verb: "bring", at: fate.place } : null,
+  };
+}
 export function playerQuestCards(world, actor = currentActor(world)) {
+  const grave = graveQuest(world, actor);
+  if (grave) return [grave];
   const cards = personalCards(world, actor);
   const cue = firstLoafCue(world, actor);
   if (cue) {
@@ -447,6 +466,7 @@ export function questCaption(
 
 export const questHeading = (quest) =>
   quest.ritual === "first-loaf" ? "First Loaf" :
+  quest.ritual === "grave" ? `Grave · Level ${romanLevel(quest.level)}` :
   quest.phase === "personal" ? "Personal" :
   quest.layers ? "Request" : quest.assisting ? null : quest.pendingTarot ? "Tarot" :
   quest.seals !== undefined ? `Level ${romanLevel(quest.level)}`
@@ -592,7 +612,7 @@ export function questTier(quest, world = null, known = () => true) {
 
 // A rite can be played alongside the primary quest.
 export const questId = (quest) => quest?.ritual ? `quest:${quest.ritual}` : `${QUEST_CARD}:0`;
-export const isQuestId = (id) => id === questId() || id === "quest:polynices" || id === "quest:first-loaf";
+export const isQuestId = (id) => id === questId() || id === "quest:polynices" || id === "quest:first-loaf" || id === "quest:grave";
 
 export function handWithQuest(cards, world, ids = []) {
   const hand = cards.filter((id) => !isQuestId(id));

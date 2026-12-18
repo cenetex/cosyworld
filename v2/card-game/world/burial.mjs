@@ -135,7 +135,8 @@ export function burialWithheld(s) {
 
 // A dead player's hand: their own card and one card for each rite, marked done
 // as the living perform it. The cards show; the dead cannot play them.
-const RITE_THINGS = { anoint: "greek-oil-flask", shroud: "greek-shelter-blanket", bury: "greek-shovel" };
+// The Greek thing each rite uses, for its card art.
+const riteThing = (rite) => [...GREEK[rite].spent, ...GREEK[rite].kept][0][0];
 const RITE_NAMES = { anoint: "Anoint", shroud: "Shroud", bury: "Bury" };
 export const riteCardIds = (s, id) =>
   s.actors?.[id]?.fate?.state === "shade" && !packPeople[id]?.burialPlace
@@ -145,7 +146,7 @@ export function riteCardOf(s, card) {
   const [, id, rite] = card.split(":");
   if (!RITES.includes(rite) || !s?.actors?.[id]?.fate) return null;
   const done = s.actors[id].fate.state === "grave" || ritesDone(s, id).includes(rite);
-  return { id, rite, done, name: RITE_NAMES[rite], thing: RITE_THINGS[rite] };
+  return { id, rite, done, name: RITE_NAMES[rite], thing: riteThing(rite) };
 }
 export function riteCardText(s, card, nameOf) {
   const c = riteCardOf(s, card);

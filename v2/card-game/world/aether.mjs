@@ -6,6 +6,7 @@ import { humanRoomAvailable } from "../human-cast.mjs";
 import { AJAX, ajaxCrossing } from "./ajax-grave.mjs";
 import { rootHolder } from "./items.mjs";
 import { runHash } from "../pack-rules.mjs";
+import { GRAVE_LEVELS, graveLevel } from "./spirit-offerings.mjs";
 
 export const { landing: LANDING, farBank: FAR_BANK, door: AETHER_DOOR, fare: FARE, fields = [] } = config?.river ?? {};
 export const ASPHODEL = config?.ajax?.meadow;
@@ -40,7 +41,15 @@ export function riverVoyages(s, here, actor) {
 
 const deceased = (s, id) => id === config?.shade
   ? Boolean(s.packs?.[config.pack]?.flags?.[config.buried])
-  : s.actors[id]?.fate?.state === "grave";
+  : s.actors[id]?.fate?.state === "grave" && !s.actors[id].fate.oblivion;
+
+// Where a whole grave's portal to oblivion opens: one field of the Aether,
+// fixed for that shade, once the grave reaches level 21.
+export function oblivionRoom(s, id) {
+  const fate = s.actors?.[id]?.fate;
+  if (!fields.length || fate?.state !== "grave" || fate.oblivion || graveLevel(s, id) < GRAVE_LEVELS) return null;
+  return fields[runHash(s, `oblivion:${id}`) % fields.length];
+}
 
 export function aetherShade(s, traveler) {
   const journey = s?.wilderness?.active?.[traveler];
