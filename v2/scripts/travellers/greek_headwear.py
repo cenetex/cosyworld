@@ -8,37 +8,74 @@ from greek_hair import beard, brows
 
 
 def drape(trim, recipe, w, h):
-    """Drape a continuous open veil around the brow, down to the shoulders."""
+    """Lay a continuous open veil over the skull and down onto the shoulders."""
     fabric = recipe["lining"] if "crown" not in recipe["details"] else recipe["cloth"]
-    # The first row runs from shoulder to shoulder over the brow. Each
-    # following arch wraps farther round the skull until the two hems meet
-    # down the back. Loose locks and tied knots need more room at the nape.
+    # The first row frames the face from shoulder to shoulder. Each following
+    # arch wraps farther round the head until the two hems meet down the back.
+    # Above the ears the cloth lies on an ellipsoid just outside the hair, so
+    # the profile follows the skull. Below them it falls outward onto the
+    # shoulders, longest down the back. Loose locks, a tied knot and a crown
+    # need more room.
     steps, rows = 32, 13
-    loose = recipe["hair"] == "loose"
-    plait = recipe["hair"] == "plait"
-    radius = 14.8 if loose else 13.1
-    back = 15.8 if plait else 19.0
+    loose, plait = recipe["hair"] == "loose", recipe["hair"] == "plait"
+    knot, crown = recipe["hair"] == "knot", "crown" in recipe["details"]
     seam = np.linspace(-1, 1, steps + 1)[None, :]
     depth = np.linspace(0, 1, rows)[:, None]
-    angle = 2.05 * (1 - depth)
-    side = np.sin(angle) * np.sign(seam)
-    rear = (np.cos(angle) - np.cos(2.05)) / (1 - np.cos(2.05))
-    rise = np.minimum(1, abs(seam) * 2) * np.pi / 2
-    drop = np.maximum(0, 2 * abs(seam) - 1)
-    width = np.sin(rise)
-    fold = (0.48 + 0.98 * drop) * np.cos(9 * angle + 2 * drop)
-    x = side * w * (radius + 2.55 * drop + fold) * width
-    height = 16.8 if "crown" in recipe["details"] else 13.4
-    y = 2 + (height * h - 1.4 * (2 * depth - 1) ** 2) * np.cos(rise)
-    y -= (20 + 8.5 * np.sqrt(rear)) * drop
-    lip = 6.5 + 1.4 * drop
+    seam, depth = np.broadcast_arrays(seam, depth)
+    side = np.where(seam < 0, -1.0, 1.0)
+    rise = np.clip(2 * abs(seam), 0, 1)[..., None]
+    drop = np.maximum(0, 2 * abs(seam) - 1)[..., None]
+    center = np.array([0, 1.8, -1.3])
+    radii = np.array(
+        [
+            12.5 * w + 1.6 * loose + 1.3 * crown,
+            (17.2 if crown else 14.2) * h,
+            14.0 + 2.0 * loose + 1.3 * crown,
+        ]
+    )
+    # The crown line runs from over the brow to behind the crown. Each arch
+    # turns from there to the ear line, which runs from the cheek to the nape.
+    pitch = 0.66 - 1.78 * depth
+    turn = 1.2 + (np.pi - 1.2) * depth
+    top = np.stack([0 * pitch, np.cos(pitch), np.sin(pitch)], -1)
+    ear = np.stack([side * np.sin(turn), 0 * turn, np.cos(turn)], -1)
+    span = np.arccos(np.clip((top * ear).sum(-1, keepdims=True), -1, 1))
+    way = (np.sin((1 - rise) * span) * top + np.sin(rise * span) * ear) / np.sin(span)
+
+    def roomy(way):
+        if not knot:
+            return way
+        bun = np.exp(-((way - [0, 0.1, -1]) ** 2).sum(-1, keepdims=True) / 0.5)
+        return way * (1 + 0.36 * bun)
+
+    cap = center + radii * roomy(way)
+    # The hem rests on a ring round the shoulders, lower down the back.
+    hem_turn = turn + 0.12 * (1 - depth)
+    ring = (16.6 * w + 0.8 * loose, 14.6 + 4.6 * loose + 3 * knot)
+    hem = np.stack(
+        [
+            side * ring[0] * np.sin(hem_turn),
+            -15.5 - 5 * loose - (11.5 + 1.5 * loose) * depth ** (1.6 - 0.3 * loose),
+            -2.2 + ring[1] * np.cos(hem_turn),
+        ],
+        -1,
+    )
     if plait:
         # Tuck the leading edge behind the braid on the left shoulder.
-        tuck = np.clip(1.95 * drop + 0.08, 0, 1)
-        lip = lip - (seam < 0) * 11.0 * tuck**2 * (3 - 2 * tuck)
-    rim = lip * (1 - rear) - (back + 3 * drop + fold) * rear
-    z = (1 - width) * (7.7 - 14.5 * depth) + width * rim
-    p = np.stack([x, y, z], axis=-1)
+        hem[..., 2] -= 8.5 * (seam < 0) * np.clip(1 - depth / 0.4, 0, 1)
+    base = center + radii * roomy(ear)
+    # Leave the head straight down, then spread toward the hem.
+    spread = drop**1.25
+    fall = base + (hem - base) * np.concatenate([spread, drop, spread], -1)
+    belly = 0.6 * np.sin(np.pi * drop[..., 0])
+    fall[..., 0] += side * belly * np.abs(np.sin(turn))
+    fall[..., 2] += belly * np.cos(turn)
+    p = np.where(drop > 0, fall, cap)
+    # Folds stay shallow over the crown and deepen toward the hem.
+    drop, rise = drop[..., 0], rise[..., 0]
+    fold = (0.22 + 0.55 * rise**2 + 0.9 * drop) * np.cos(18.45 * (1 - depth) + 2 * drop)
+    p += fold[..., None] * unit(p - center * [0, 1, 1])
+    p[-1, :, 0] = 0
     outer = unit(np.cross(np.gradient(p, axis=1), np.gradient(p, axis=0)))
     # The left and right edges share a smooth seam along the back.
     outer[-1] = unit(outer[-1] + outer[-1, ::-1])
