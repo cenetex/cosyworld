@@ -240,10 +240,9 @@ jobs:
   # It skips a commit .dev contains and undoes a rollout that fails a check.
   dev-deploy:
     name: Deploy main to .dev
-    needs: [dev-plan, dev-image, dev-checks]
+    needs: [dev-plan, dev-image]
     if: >-
-      !cancelled() && needs.dev-checks.result == 'success' &&
-      needs.dev-plan.outputs.deploy == 'true' &&
+      !cancelled() && needs.dev-plan.outputs.deploy == 'true' &&
       (needs.dev-image.result == 'success' || needs.dev-plan.outputs.image != 'true')
     concurrency:
       group: deploy-${{ github.repository }}-dev

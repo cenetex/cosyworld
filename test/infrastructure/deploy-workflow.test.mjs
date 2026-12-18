@@ -180,7 +180,7 @@ describe("deploy workflow", () => {
     expect(workflow).not.toContain("recovery_capture");
   });
 
-  it("builds in parallel and rolls out only when main passes", () => {
+  it("builds and checks in parallel and rolls out whether or not the checks pass", () => {
     const checks = job("dev-checks", "dev-image");
     expect(checks).toContain("needs: [dev-plan, dev-checks-base]\n    if: needs.dev-plan.result == 'success'");
     expect(checks).toContain("cancel-in-progress: false");
@@ -191,8 +191,10 @@ describe("deploy workflow", () => {
     expect(base).toContain("base: ${{ steps.checked.outputs.base || needs.dev-plan.outputs.base }}");
     expect(base).toContain("node scripts/last-dev-rollout.mjs --checked");
     expect(job("dev-plan", "dev-checks-base")).not.toContain("--checked");
-    expect(job("dev-deploy", "release-owner")).toContain("needs: [dev-plan, dev-image, dev-checks]");
-    expect(job("dev-deploy", "release-owner")).toContain("!cancelled() && needs.dev-checks.result == 'success' &&");
+    // Red checks never hold .dev: it is the play-test server, and the tag's
+    // gates keep a red build out of production.
+    expect(job("dev-deploy", "release-owner")).toContain("needs: [dev-plan, dev-image]\n");
+    expect(job("dev-deploy", "release-owner")).not.toContain("dev-checks");
     const called = readFileSync(
       new URL("../../.github/workflows/fast-check.yml", import.meta.url),
       "utf8",
@@ -241,7 +243,7 @@ describe("deploy workflow", () => {
     expect(dev).toContain(
       "needs: dev-plan\n    if: needs.dev-plan.result == 'success'",
     );
-    expect(dev).toContain("needs: [dev-plan, dev-image, dev-checks]");
+    expect(dev).toContain("needs: [dev-plan, dev-image]\n");
     expect(impact).toContain(
       "if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.target != 'dev')",
     );
