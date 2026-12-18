@@ -6,10 +6,12 @@ import { onlinePlayers } from "../v2/card-game/toolbar.mjs";
 import {
   avatarImage,
   holdsScarf,
-  rememberLocalUpgrades,
   scarfItemId,
-  wearLocalUpgrades,
 } from "../v2/card-game/scarves.mjs";
+import {
+  rememberLocalUpgrades,
+  wearLocalUpgrades,
+} from "../v2/card-game/local-upgrades.mjs";
 
 // The sewn scarf item arrives with the personal-buttons work; until then the
 // test places a stand-in item with the agreed id.

@@ -4,7 +4,7 @@ import { createPipWorld } from "../v2/card-game/pip-landing.mjs";
 import {
   rememberLocalUpgrades,
   wearLocalUpgrades,
-} from "../v2/card-game/scarves.mjs";
+} from "../v2/card-game/local-upgrades.mjs";
 import {
   arcanaLevel,
   nextSpread,

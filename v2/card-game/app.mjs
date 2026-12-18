@@ -102,7 +102,7 @@ import { PLAYING_KEY } from "./avatar-world.mjs";
 import { openTableSession } from "./table-session.mjs";
 import { createNarrator, requestNarrative, silentLines, silentSpeakers } from "./narrative.mjs";
 import { clearSignedWords, signedRequest } from "./signed-words.mjs";
-import { rememberLocalUpgrades, wearLocalUpgrades } from "./scarves.mjs";
+import { rememberLocalUpgrades, wearLocalUpgrades } from "./local-upgrades.mjs";
 import { carryUpgrades } from "./local-carry.mjs";
 import { coveredText, coveredTextReader, markWaking } from "./speech-knowledge.mjs";
 import { battleMusicDue } from "./music-cues.mjs";
