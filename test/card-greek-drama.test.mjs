@@ -217,8 +217,11 @@ function choose(world, choiceId) {
       world.items[id].holder === "vale" &&
       packDefinition(PACK).items[id]?.type === wanted) ?? wanted);
     const cards = item ? [item, target] : [target];
-    expect(cardPlay(world, cards).action).toMatchObject({ kind, target });
-    expect(cardPlay(world, cards).action.label).toBeUndefined();
+    const offer = kind === "talk"
+      ? legalActions(world).find((a) => a.kind === "talk" && a.target === target)
+      : cardPlay(world, cards).action;
+    expect(offer).toMatchObject({ kind, target });
+    expect(offer.label).toBeUndefined();
     world = act(world, kind, item ? { item, target } : { target });
   }
   expect(stateOf(world).receipts[choiceId]).toBe(world.turn);

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { cardActions, cardPlay, metSince, pairVerb, unmet, withCardLocks } from "../v2/card-game/cards.mjs";
 import { blindSight } from "../v2/card-game/blind-view.mjs";
-import { createWorld, play } from "../v2/card-game/world.mjs";
+import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
 
 function station() {
   const world = createWorld();
@@ -16,12 +16,14 @@ function pond() {
 }
 
 const talk = { kind: "talk", target: "moth" };
+const talkCard = (world) => legalActions(world).find((a) => a.kind === "talk" && a.target === "moth");
 
 describe("item and resident pair reasons", () => {
-  it("talks with the resident beside a loose item", () => {
+  it("plays the resident's own card beside a loose item; Talk stays on the person's card", () => {
     const world = station();
     world.items.lamp.holder = "station";
-    expect(cardPlay(world, ["lamp", "moth"]).action).toMatchObject(talk);
+    expect(cardPlay(world, ["lamp", "moth"])).toEqual(cardPlay(world, ["moth"]));
+    expect(talkCard(world)).toMatchObject(talk);
   });
 
   it("says the traveler's hands are full when nothing in the pair plays", () => {
@@ -34,7 +36,8 @@ describe("item and resident pair reasons", () => {
     const reason = "Make room to ask for the Lamp.";
     expect(cardPlay(world, ["lamp"]).action).toBeFalsy();
     expect(cardPlay(world, ["lamp"]).hint).toBe(reason);
-    expect(cardPlay(world, ["lamp", "moth"]).action).toMatchObject(talk);
+    expect(cardPlay(world, ["lamp", "moth"]).action).toBeFalsy();
+    expect(talkCard(world)).toMatchObject(talk);
     world.items[mine[0]].holder = "station";
     expect(cardPlay(world, ["lamp", "moth"]).action?.kind).toBe("ask");
   });
@@ -47,12 +50,12 @@ describe("item and resident pair reasons", () => {
 });
 
 describe("a pair with no play of its own", () => {
-  it("talks with the resident chosen with a place", () => {
+  it("plays no Talk for the resident chosen with a place", () => {
     const world = pond();
     const { actions, hint } = cardActions(world, ["moth", "pond"]);
-    expect(actions).toHaveLength(1);
-    expect(actions[0]).toMatchObject(talk);
-    expect(hint).toBe("");
+    expect(actions).toHaveLength(0);
+    expect(hint).toBe("Nothing to do with Pip now.");
+    expect(talkCard(world)).toMatchObject(talk);
     expect(cardPlay(world, ["moth", "pond"])).toEqual(
       cardPlay(world, ["moth"]),
     );
@@ -69,8 +72,8 @@ describe("a pair with no play of its own", () => {
 
   it("keeps a pair's own play first", () => {
     const world = pond();
-    // The traveler beside a person plays that person's own card.
-    expect(cardPlay(world, ["vale", "moth"]).action?.kind).toBe("talk");
+    expect(cardPlay(world, ["vale", "moth"]).action).toBeFalsy();
+    expect(talkCard(world)).toMatchObject(talk);
     world.items.lamp.holder = "vale";
     expect(cardPlay(world, ["lamp", "moth"]).action?.kind).toBe("give");
   });

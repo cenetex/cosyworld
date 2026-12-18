@@ -6,6 +6,7 @@ import { levelOf, levelHome } from "../v2/card-game/want.mjs";
 import { tarotStories } from "../v2/card-game/world/tarot-stories.mjs";
 import { earnTarot } from "../v2/card-game/world/arcana-record.mjs";
 import { act, lifeFor, reload } from "./helpers/play.mjs";
+import { earnTalk } from "../v2/card-game/conversation.mjs";
 
 const land = owner => createLandingWorld(packDefinition(packIdOf(owner)), 17);
 const move = (s, target) => act(s, { kind: "move", target, item: null });
@@ -161,6 +162,7 @@ it("keeps all twenty-two cards when Oak gives the last one", () => {
   expect(Object.keys(saved.actors.vale.arcana.cards)).toHaveLength(22);
   expect(saved.actors.vale.arcana.proved).toHaveLength(22);
   expect(saved.actors.vale.majorCounts).toBeUndefined();
+  earnTalk(saved, "oak", "vale");
   expect(Object.values(talk(saved, "oak").actors.vale.majorCounts)).toEqual([2]);
 });
 

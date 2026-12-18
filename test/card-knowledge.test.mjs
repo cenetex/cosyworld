@@ -37,6 +37,7 @@ import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { sharedContext } from "../v2/card-game/shared-narrator.mjs";
 import { packDefinition, packDefinitions } from "../v2/card-game/pack-registry.mjs";
 import { greekStart, openDoorWalk } from "./helpers/open-door.mjs";
+import { earnTalk } from "../v2/card-game/conversation.mjs";
 
 const clause = "Pip found a shell beside the pond.";
 const bare = () => ({
@@ -576,6 +577,7 @@ describe("Talk publication and learned facts", () => {
     expect(unrelated.knowledge).toEqual(world.knowledge);
     const restored = decodeSave(encodeSave(unrelated));
     expect(restored.knowledge).toEqual(unrelated.knowledge);
+    earnTalk(restored, "moth", "vale");
     const retry = localTalk(restored);
     const next = retry.context.disclosures[0];
     expect(next).toMatchObject({ factId: disclosure.factId, speaker: "moth", listener: "vale" });
@@ -586,8 +588,10 @@ describe("Talk publication and learned facts", () => {
       response(retry.context, "You should see the shell I picked up by the water.", marker(next)),
     );
     expect(knowsFact(spoken, "vale", disclosure.factId)).toBe(true);
+    const again = decodeSave(encodeSave(spoken));
+    earnTalk(again, "moth", "vale");
     expect(
-      (localTalk(decodeSave(encodeSave(spoken))).context.disclosures || []).filter(
+      (localTalk(again).context.disclosures || []).filter(
         (d) => d.listener === "vale",
       ),
     ).toEqual([]);

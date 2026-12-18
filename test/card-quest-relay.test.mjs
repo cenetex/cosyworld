@@ -8,6 +8,7 @@ import { shareRequests } from "../v2/card-game/world/talk-knowledge.mjs";
 import { plan } from "../v2/card-game/world/plan.mjs";
 import { withPlanRanker } from "../v2/card-game/world/ranker.mjs";
 import { act, reload } from "./helpers/play.mjs";
+import { earnTalk } from "../v2/card-game/conversation.mjs";
 
 const lamp = "quest:moth:lamp";
 const talk = (w, target) => act(w, { kind: "talk", target });
@@ -35,6 +36,7 @@ it("tells the Keeper exactly Pip’s learned request, retaining the source and b
   expect(relayed(after)).toEqual([{ kind: "want", id: "lamp", owner: "moth", targetKind: "item", factId: lamp, fresh: true }]);
   expect(after.log.some(e => e.disclosedFactId === lamp || e.kind === "dialogue" && !e.generated)).toBe(false);
   expect(after.knowledge.pending.some(p => p.factId === lamp)).toBe(false);
+  earnTalk(after, "keeper", "vale");
   const again = talk(after, "keeper");
   expect(relayed(again)).toEqual([]);
   expect(again.knowledge.known.keeper[lamp]).toEqual(after.knowledge.known.keeper[lamp]);

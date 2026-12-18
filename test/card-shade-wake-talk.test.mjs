@@ -38,8 +38,8 @@ it("offers Talk to the Shade on the turn he wakes a sleeper", () => {
     (a) => a.kind === "talk" && a.target === SHADE,
   );
   expect(talk).toBeTruthy();
-  expect(cardPlay(world, [SHADE]).action?.key).toBe(talk.key);
-  expect(cardPlay(world, [FIELD, SHADE]).action?.key).toBe(talk.key);
+  expect(cardPlay(world, [SHADE]).action?.kind).not.toBe("talk");
+  expect(cardPlay(world, [FIELD, SHADE]).action?.kind).not.toBe("talk");
 });
 
 it("meets the Shade in a shared world on the turn he wakes a sleeper", () => {

@@ -9,7 +9,7 @@ import {
 } from "../v2/card-game/world.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { actionCaption } from "../v2/card-game/beats.mjs";
-import { priorRefusal } from "../v2/card-game/rules.mjs";
+import { priorRefusal, talkCard } from "../v2/card-game/rules.mjs";
 import { questFor, toldWant } from "../v2/card-game/talk-quest.mjs";
 import { revealed, wantFact } from "../v2/card-game/want-talk.mjs";
 import { CONTENT_TURNS, newWant } from "../v2/card-game/want.mjs";
@@ -234,14 +234,14 @@ describe("a refusal says why", () => {
       (a) => a.kind === "talk" && a.target === "greek-academy-socrates",
     );
     const spokenSocrates = play(greek, talkSocrates, greek.revision).state;
+    expect(talkCard(spokenSocrates, "vale", "greek-academy-socrates").state).toBe("covered");
     expect(
-      priorRefusal(
-        spokenSocrates,
-        "vale",
-        legalActions(spokenSocrates).find(
-          (a) => a.kind === "talk" && a.target === "greek-academy-socrates",
-        ),
+      legalActions(spokenSocrates).some(
+        (a) => a.kind === "talk" && a.target === "greek-academy-socrates",
       ),
+    ).toBe(false);
+    expect(
+      priorRefusal(spokenSocrates, "vale", talkSocrates),
     ).toBe(
       "Vale has already spoken to Socrates.",
     );
@@ -254,16 +254,13 @@ describe("a refusal says why", () => {
     const holdingBring = acceptEscort
       ? play(spokenEscort, acceptEscort, spokenEscort.revision).state
       : spokenEscort;
+    if (acceptEscort) expect(talkCard(holdingBring, "vale", "moth").state).toBe("open");
+    const talkedAgain = acceptEscort ? act(holdingBring, "talk", { target: "moth" }) : holdingBring;
+    expect(talkCard(talkedAgain, "vale", "moth").state).toBe("covered");
     expect(
-      priorRefusal(
-        holdingBring,
-        "vale",
-        legalActions(holdingBring).find(
-          (a) => a.kind === "talk" && a.target === "moth",
-        ),
+      legalActions(talkedAgain).some(
+        (a) => a.kind === "talk" && a.target === "moth",
       ),
-    ).toBe(
-      "Vale has already spoken to Pip.",
-    );
+    ).toBe(false);
   });
 });

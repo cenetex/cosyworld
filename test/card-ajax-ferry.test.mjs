@@ -4,6 +4,7 @@ import { availableCards, cardPlay, lockWords } from "../v2/card-game/cards.mjs";
 import { applyGeneratedText, narrativeContext } from "../v2/card-game/narrative.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { sceneCast } from "../v2/card-game/scene.mjs";
+import { legalActions } from "../v2/card-game/world.mjs";
 import { AJAX, AJAX_GRAVE } from "../v2/card-game/world/ajax-grave.mjs";
 import { AETHER_DOOR, ASPHODEL, FAR_BANK, FARE, LANDING, aetherJourney, riverVoyages } from "../v2/card-game/world/aether.mjs";
 import { greekStart } from "./helpers/open-door.mjs";
@@ -25,6 +26,9 @@ function playCard(world, id) {
   expect(action).toBeDefined();
   return act(world, { key: action.key });
 }
+
+const talkWith = (world, id) =>
+  legalActions(world).find((a) => a.kind === "talk" && a.target === id);
 
 describe("Ajax’s crossing and reunion", () => {
   lifeIn(false);
@@ -54,7 +58,7 @@ describe("Ajax’s crossing and reunion", () => {
     for (const id of [FAR_BANK, AETHER_DOOR, ASPHODEL]) world = playCard(world, id);
     world = reload(world);
     expect(sceneCast(world)).toContain(AJAX);
-    world = playCard(world, AJAX);
+    world = act(world, { key: talkWith(world, AJAX).key });
     const event = world.log.findLast(e => e.verb === "talk" && e.targetId === AJAX);
     expect(event.text).toBe("Vale talks with Ajax.");
     expect(actionCaption(event, { viewer: "vale", here: ASPHODEL, world }).text)
@@ -84,7 +88,8 @@ describe("Ajax’s crossing and reunion", () => {
     for (const id of [FAR_BANK, AETHER_DOOR, ASPHODEL]) world = playCard(world, id);
     world.sharedVersion = 1;
     const seats = { actor: "vale", claimed: ["vale", "mara"], present: ["vale", "mara"] };
-    const action = cardPlay(world, [AJAX]).action;
+    const action = talkWith(world, AJAX);
+    expect(action).toBeDefined();
     world = dispatchShared({ op: "play", world, ...seats, action }).world;
     const lines = [{ actorId: AJAX, text: "I remember you." }];
     const request = { op: "speech", world, ...seats, room: ASPHODEL, lines };

@@ -508,32 +508,47 @@ function talkOpen(world, actor, target, here, entry) {
 function priorTalk(world, actor, target) {
   const here = world.actors[actor]?.place;
   if (!here || world.actors[target]?.place !== here) return "";
-  const entry = (world.log || []).findLast(
-    (e) =>
-      !e.generated &&
-      e.kind === "action" &&
-      e.verb === "talk" &&
-      e.actorId === actor &&
-      e.targetId === target,
-  );
+  const entry = lastTalk(world, actor, target);
   if (!entry || entry.locationId !== here) return "";
   if (Math.floor(world.turn / DAY_TURNS) > Math.floor(entry.turn / DAY_TURNS))
     return "";
-  if (talkOpen(world, actor, target, here, entry)) return "";
+  if (talkNews(world, actor, target, entry)) return "";
+  const who = nameOf(target).replace(/^The /u, "the ");
+  return `${nameOf(actor)} has already spoken to ${who}.`;
+}
+
+const lastTalk = (world, actor, target) => (world.log || []).findLast(
+  (e) =>
+    !e.generated &&
+    e.kind === "action" &&
+    e.verb === "talk" &&
+    e.actorId === actor &&
+    e.targetId === target,
+);
+
+// News since actor last talked with target; a place or day alone isn't news.
+export function talkHasNews(world, actor, target) {
+  const entry = lastTalk(world, actor, target);
+  return !entry || talkNews(world, actor, target, entry, { moves: false });
+}
+
+function talkNews(world, actor, target, entry, { moves = true } = {}) {
+  const here = world.actors[actor]?.place;
+  if (talkOpen(world, actor, target, here, entry)) return true;
   const want =
     world.actors[target]?.want ?? world.actors[target]?.completedQuest?.want;
-  if (want?.since > entry.turn) return "";
+  if (want?.since > entry.turn) return true;
   const freshFact = [actor, target].some((who) =>
     Object.values(world.knowledge?.known?.[who] || {}).some(
       (m) => m.learnedTurn > entry.turn,
     ),
   );
-  if (freshFact) return "";
-  const changed = (world.log || []).some(
+  if (freshFact) return true;
+  return (world.log || []).some(
     (e) =>
       !e.generated &&
       e.seq > entry.seq &&
-      ((e.fromLocationId &&
+      ((moves && e.fromLocationId &&
         e.fromLocationId !== e.locationId &&
         (e.actorId === actor || e.actorId === target)) ||
         (e.verb === "want_met" &&
@@ -542,6 +557,9 @@ function priorTalk(world, actor, target) {
           [
             "give",
             "trade",
+            "accept",
+            "assist",
+            "help",
             "ask",
             "accompany",
             "eat",
@@ -554,9 +572,6 @@ function priorTalk(world, actor, target) {
           ([e.actorId, e.targetId].includes(target) ||
             (e.verb === "craft" && e.locationId === here)))),
   );
-  if (changed) return "";
-  const who = nameOf(target).replace(/^The /u, "the ");
-  return `${nameOf(actor)} has already spoken to ${who}.`;
 }
 
 export function priorRefusal(world, actor, action) {

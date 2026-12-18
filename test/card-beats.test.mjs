@@ -5,6 +5,7 @@ import { enableMotives } from "../v2/card-game/motives.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { encodeSave } from "../v2/card-game/world.mjs";
 import { act } from "./helpers/play.mjs";
+import { earnTalk } from "../v2/card-game/conversation.mjs";
 import { questCards } from "../v2/card-game/quest-card.mjs";
 import { questStep } from "../v2/card-game/quest-step.mjs";
 import { summonTransport } from "../v2/card-game/pack-transport.mjs";
@@ -486,6 +487,7 @@ describe("combat beats from the rules", () => {
     expect(quietTalk.actions[0].text).toBe("Vale chats with Pip.");
     expect(quietTalk.cards).toMatchObject([{ kind: "want", id: "lamp", owner: "moth", fresh: true }]);
     expect(talked.knowledge.known.vale["quest:moth:lamp"]).toMatchObject({ teller: "moth" });
+    earnTalk(talked, "moth", "vale");
     const again = sceneBeats(act(talked, { kind: "talk", target: "moth" })).at(-1);
     expect(again.actions[0].text).toBe("Vale chats with Pip.");
     expect(again.cards).toBeUndefined();

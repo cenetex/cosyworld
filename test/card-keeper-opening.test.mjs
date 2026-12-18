@@ -212,7 +212,7 @@ test("later Talk, custody changes, dawn replacement and reload cannot repay the 
   assert.equal(levelFor(s.actors.keeper.xp), 2);
   assert.equal(met(s).length, 1);
   assert.equal(tableQuest(s, "vale", "keeper"), null);
-  const offers = createQuestTable()(s, "vale", availableCards(s)).filter(t => t.owner === "keeper");
+  const offers = createQuestTable()(s, "vale", availableCards(s)).filter(t => t.owner === "keeper" && !t.quest?.talk);
   assert.deepEqual(offers.map(t => t.quest?.holderCard), ["arcanum-9"]);
   assert(!rememberedQuests(s, "vale").some(q => q.offer === "keeper"));
   assert.equal(wantFact(s, "keeper", nameOf, "vale"), "Vale called the ship for me.");
@@ -225,7 +225,7 @@ test("a completed call cannot reappear as an unheard request or through Pip", ()
   choose(s, "cloth");
   s.actors.vale.place = "station";
   const table = createQuestTable();
-  const hasCall = () => table(s, "vale", availableCards(s)).some(entry => entry.owner === "keeper");
+  const hasCall = () => table(s, "vale", availableCards(s)).some(entry => entry.owner === "keeper" && !entry.quest?.talk);
   assert.equal(hasCall(), false);
   assert.equal(tableQuest(s, "mara", "keeper"), null);
   learnTold(s, "keeper", "vale", s.actors.keeper.completedQuest.want);

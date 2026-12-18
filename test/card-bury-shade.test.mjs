@@ -38,7 +38,7 @@ describe("burying a shade", () => {
     for (const missing of RITE) {
       const { s } = shadeWorld({ rite: RITE.filter((id) => id !== missing) });
       expect(bury(s)).toBeUndefined();
-      expect(cardPlay(s, ["moth"]).action?.kind).toBe("talk");
+      expect(legalActions(s, "vale").some((a) => a.kind === "talk" && a.target === "moth")).toBe(true);
     }
   });
 

@@ -11,6 +11,7 @@ import {
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { endStandoff } from "./helpers/standoff.mjs";
 import { act, reload } from "./helpers/world-life.mjs";
+import { talkCard } from "../v2/card-game/rules.mjs";
 
 const key = "ratiradio-station-key",
   kitchen = "ratiradio-staff-kitchen",
@@ -338,7 +339,12 @@ it("reaches a local Raven return using the local NPC route and reloads every pla
       holdChoice(world, "vale", { item: "lamp", revision: world.revision });
     }
     if (world.actors[raven].place === world.actors.vale.place) {
-      if (world.actors[raven].sleeping) extra("talk", { target: raven });
+      if (world.actors[raven].sleeping) {
+        expect(talkCard(world, "vale", raven)).toMatchObject({ state: "locked", lock: "Asleep" });
+        expect(legalActions(world).some((a) => a.kind === "talk" && a.target === raven)).toBe(false);
+        for (let waits = 0; world.actors[raven].sleeping && waits < 48; waits++) extra("wait", {});
+        expect(world.actors[raven].sleeping).toBeUndefined();
+      }
       extra("accompany", { target: raven, destination });
       expect(world.actors[raven].place, destination).toBe(destination);
     } else {

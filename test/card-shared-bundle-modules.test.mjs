@@ -168,6 +168,7 @@ const RULES = [
   "world/offers.mjs",
   "world/assist-offers.mjs", // Level quests share the same offer and seal rules.
   "world/talk-cards.mjs", // Talk is an earned card: open, covered or locked.
+  "world/help-cards.mjs",
   "world/level-quest.mjs",
   "minor-arcana.mjs",
   "world/minor-want.mjs",

@@ -346,10 +346,10 @@ describe("the world of the Greek plays", () => {
         : handOver(structuredClone(heard), item);
     for (const outcome of outcomes) {
       const other = outcomes.find(({ id }) => id !== outcome.id);
-      const { action } = cardPlay(
-        prepared,
-        item ? [item, outcome.subject] : [outcome.subject],
-      );
+      if (!item) expect(cardPlay(prepared, [outcome.subject]).action?.kind).not.toBe("talk");
+      const action = item
+        ? cardPlay(prepared, [item, outcome.subject]).action
+        : legalActions(prepared).find((a) => a.kind === "talk" && a.target === outcome.subject);
       expect(action).toMatchObject({
         kind: item ? "give" : "talk",
         ...(item && { item }),
