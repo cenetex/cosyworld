@@ -116,3 +116,25 @@ it("does not count a thing that is out of play as newly come", () => {
   expect(entityActive(back, cloth)).toBe(false);
   expect(arrival()).toEqual({});
 });
+
+it("names where I last saw the person or thing I want, when it isn't here", () => {
+  let world = createWorld();
+  const act = (kind, target) => {
+    const action = legalActions(world).find((a) => a.kind === kind && (!target || a.target === target));
+    world = play(world, action).state;
+  };
+  world.items.lamp.holder = "vale";
+  world.actors.vale.heldItem = "lamp";
+  act("move", "pond");
+  act("move", "station");
+  act("wait");
+  act("move", "pond");
+  const view = (desire) => perception(world, "vale", {
+    speakers: ["vale"], entries: [], actor: "vale", present: ["vale"],
+    desire: { items: [], location: null, avatars: [], ...desire }, location: "pond",
+  }).seen;
+  expect(world.actors.keeper.place).toBe("station");
+  expect(view({ avatars: ["keeper"] })).toEqual({ of: "keeper", at: "station" });
+  expect(view({ items: ["oil"] })).toEqual({ of: "oil", at: "station" });
+  expect(view({ location: "station" })).toBeUndefined();
+});

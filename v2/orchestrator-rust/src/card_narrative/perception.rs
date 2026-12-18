@@ -22,6 +22,15 @@ pub(super) struct Perception {
     /// A place my want points to, one path away.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pull: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seen: Option<Seen>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Seen {
+    pub of: String,
+    pub at: String,
 }
 
 /// My latest arrival compared with the visit before it.
@@ -83,6 +92,9 @@ pub(super) fn valid(context: &Context, p: &Perception) -> bool {
     p.changes.len() <= 2
         && p.changes.iter().all(|i| *i < context.events.len())
         && p.pull.as_ref().is_none_or(|id| kind(id, "location"))
+        && p.seen
+            .as_ref()
+            .is_none_or(|s| entity(&s.of) && kind(&s.at, "location"))
         && p.arrival.as_ref().is_none_or(|a| {
             a.gone.as_ref().is_none_or(entity) && a.came.as_ref().is_none_or(entity)
         })
@@ -91,7 +103,8 @@ pub(super) fn valid(context: &Context, p: &Perception) -> bool {
 /// Ids this view names beyond the scene's own.
 pub(super) fn named(p: &Perception) -> impl Iterator<Item = &String> {
     let arrival = p.arrival.iter().flat_map(|a| a.gone.iter().chain(&a.came));
-    arrival.chain(&p.pull)
+    let seen = p.seen.iter().flat_map(|s| [&s.of, &s.at]);
+    arrival.chain(&p.pull).chain(seen)
 }
 
 /// Keep the chosen events in step when unauthored ones are left out.
@@ -270,9 +283,24 @@ pub(super) fn lines(context: &Context, entity: &Entity, p: &Perception) -> Vec<(
             .zip([5, 1])
             .map(|(line, rank)| (rank, line)),
     );
+    let seen = p
+        .seen
+        .as_ref()
+        .filter(|s| !context.concealed.contains(&s.at));
+    let mid = |id: &str| {
+        let said = match kind(id, "item") {
+            true => person::the(&name(id)),
+            false => name(id),
+        };
+        match said.strip_prefix("The ") {
+            Some(rest) => format!("the {rest}"),
+            None => said,
+        }
+    };
     extra.extend(
         wanted(context, entity, id)
             .filter(|line| !custody::visible_holding(context, id).contains(line))
+            .or_else(|| seen.map(|s| format!("I last saw {} at {}.", mid(&s.of), mid(&s.at))))
             .map(|line| (3, line)),
     );
     extra.extend(
@@ -350,8 +378,20 @@ mod tests {
                 ..Default::default()
             }),
             pull: Some("pond".into()),
+            seen: Some(Seen {
+                of: "keeper".into(),
+                at: "attic".into(),
+            }),
         };
         assert!(with(ok, &mut c));
+        let lost = Perception {
+            seen: Some(Seen {
+                of: "keeper".into(),
+                at: "moth".into(),
+            }),
+            ..Default::default()
+        };
+        assert!(!with(lost, &mut c));
         let late = Perception {
             changes: vec![1],
             ..Default::default()
@@ -362,6 +402,27 @@ mod tests {
             ..Default::default()
         };
         assert!(!with(nowhere, &mut c));
+    }
+
+    #[test]
+    fn i_say_where_i_last_saw_who_i_want_unless_the_place_is_hidden() {
+        let mut c = context();
+        let p = Perception {
+            seen: Some(Seen {
+                of: "keeper".into(),
+                at: "attic".into(),
+            }),
+            ..Default::default()
+        };
+        let said = |c: &Context| lines(c, &c.entities[0], &p).into_iter().map(|(_, l)| l);
+        let line = "I last saw the keeper at Mirror attic.";
+        assert!(
+            said(&c).any(|l| l == line),
+            "{:?}",
+            said(&c).collect::<Vec<_>>()
+        );
+        c.concealed = vec!["attic".into()];
+        assert!(!said(&c).any(|l| l.starts_with("I last saw")));
     }
 
     const HARBOR: &str = "import { greek, wait } from './test/fixtures/card-branch-ways.mjs'; \

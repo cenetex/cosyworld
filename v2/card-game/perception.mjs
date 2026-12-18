@@ -104,6 +104,12 @@ export function portalGlimpse(world, speaker, here = world.actors[speaker]?.plac
   });
 }
 
+function sighting(world, id, of) {
+  const seen = world.log.findLast((e) => e.locationId && e.witnesses?.includes(id) &&
+    (e.witnesses.includes(of) || e.items?.some((item) => item.id === of)));
+  return seen && (seen.fromLocationId || seen.locationId);
+}
+
 export function perception(world, id, cast) {
   const { speakers, entries, actor, present, desire, location } = cast;
   const listener = listenerOf(speakers, id, actor);
@@ -118,9 +124,13 @@ export function perception(world, id, cast) {
   const wanted = (desire?.items || []).filter(
     (item) => itemPlace(world, item) === here,
   );
+  const of = desire?.avatars?.[0] ?? desire?.items?.[0];
+  const there = of && (world.actors[of]?.place ?? itemPlace(world, of));
+  const at = there && there !== here && sighting(world, id, of);
   return {
     changes: changes(entries, id, listener, wanted),
     arrival: arrival(world, id, present, location),
     ...(pull ? { pull } : {}),
+    ...(at && at !== here && at !== pull ? { seen: { of, at } } : {}),
   };
 }
