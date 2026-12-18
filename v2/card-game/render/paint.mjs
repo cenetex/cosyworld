@@ -144,6 +144,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
   vec3 light=mix(shade,key,.77*planeLight+.23*max(0.,ndl));
   vec3 c=albedo*light;
   if(panel==1||panel==4){
+    ndl=dot(N,sun);
     vec2 q=vec2(abs(paper.x),paper.y);
     float cheek=smoothstep(1.,7.,paper.z);
     float side=smoothstep(3.6,7.6,q.x);
@@ -159,13 +160,10 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     float contour=max(max(.46*plane,.43*temple),.64*jaw);
     if(panel==1) contour=max(contour,.68*smoothstep(.11,.64,max(.5*nose,.81*lip)));
     vec3 warmth=mix(vec3(1.,.911,.822),vec3(.854,.82,.924),dusk);
-    float halfTone=smoothstep(.17,.42,.42-ndl-.055*q.y);
+    float lit=smoothstep(.02,.08,ndl);
     float wrap=smoothstep(.14,.93,ndl);
     vec3 fill=mix(vec3(.68,.53,.62),vec3(.44,.49,.79),dusk);
-    vec3 rose=mix(vec3(1.02,.8,.72),vec3(.69,.60,.83),dusk);
-    vec3 skin=mix(warmth,rose,.65*halfTone);
-    skin=mix(skin,fill,.62*smoothstep(.1,.62,-ndl));
-    skin+=vec3(.09,.085,.066)*wrap;
+    vec3 skin=mix(mix(warmth*vec3(.82,.66,.68),fill,dusk),warmth,lit);
     c=albedo*mix(skin,shade,contour);
     float rim=(1.-smoothstep(.14,.6,facing))*smoothstep(.04,.63,N.x);
     c+=mix(vec3(.11,.14,.23),vec3(.18,.25,.38),dusk)*rim;
@@ -180,7 +178,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     c+=mix(vec3(.14,.073,.034),vec3(.075,.19,.25),dusk)*edge*cheek*(1.-outline);
     edge*=.33;
     rake*=.56;
-    dry*=.54;
+    dry=0.;
   }else if(panel==2||panel==3){
     return features(albedo)*mix(vec3(1.,.984,.965),vec3(.89,.94,1.03),dusk);
   }else if(fibers.w>0.){
