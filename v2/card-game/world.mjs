@@ -202,6 +202,7 @@ import { buryShade, burialWithheld, hearShades } from "./world/burial.mjs";
 import { ensurePolynicesRitual } from "./world/polynices-ritual.mjs";
 import { deliverAjaxOffering, settleAjaxBurial } from "./world/ajax-grave.mjs";
 import { darkSleepAmbush, scatterOffering, settleGraveObols } from "./world/wilderness.mjs";
+import { scatterTheDead } from "./world/death-scatter.mjs";
 import { turnOnScapegoat } from "./world/scapegoat.mjs";
 import { guestHarmed, officesFall } from "./world/office.mjs";
 import { settleGuardShields, shieldlessGuardId } from "./guard-shields.mjs";
@@ -1285,6 +1286,7 @@ export function play(
   }
   settleGuardService(next, s, actor);
   ensurePolynicesRitual(next, s);
+  scatterTheDead(next, s);
   settleAjaxBurial(next, s);
   if (!sleepTicking) validateWorld(next);
   // Solo sleep advances until a wake, a refused play, or the sleep cap.

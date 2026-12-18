@@ -1,3 +1,4 @@
+import { scatterTheDead } from "../../v2/card-game/world/death-scatter.mjs";
 import { bindSoul } from "../../v2/card-game/world/astrology.mjs";
 import { legalActions, play } from "../../v2/card-game/world.mjs";
 import { greekStart, playGreek as playOpenDoor } from "./open-door.mjs";
@@ -162,6 +163,7 @@ export function ajaxDead(world) {
   ajax.fate = { state: "shade", place: ajax.place, turn: next.turn };
   bindSoul(next, "greek-ajax");
   ajax.want = null;
+  scatterTheDead(next, world);
   return next;
 }
 
