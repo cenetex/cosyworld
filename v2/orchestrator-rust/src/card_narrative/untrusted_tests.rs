@@ -807,3 +807,17 @@ fn active_item_facts_survive_screening_and_reach_the_speaker() {
         assert!(prompt.contains(fact), "{fact} missing from {prompt}");
     }
 }
+
+#[test]
+fn a_browser_goal_stays_out_of_the_prompt() {
+    let mut c = context();
+    for entity in &mut c.entities {
+        entity.memories.clear();
+        entity.goal = Some(
+            serde_json::from_value(serde_json::json!({ "kind": "want", "text": INJECTION }))
+                .unwrap(),
+        );
+    }
+    let kept = trusted(c).unwrap();
+    assert!(kept.entities.iter().all(|e| e.goal.is_none()));
+}

@@ -298,6 +298,7 @@ pub(super) fn trusted(context: Context) -> Result<Context, ScreeningFailure> {
             entity.previous = keep(previous, verdict)?;
         }
         entity.previous_signed = None;
+        entity.goal = None;
         let mut memories = Vec::new();
         for memory in std::mem::take(&mut entity.memories) {
             if memory.kind == "expression" {

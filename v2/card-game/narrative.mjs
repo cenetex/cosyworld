@@ -781,9 +781,6 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
             }
           : {}),
         ...(between.entries.length ? { between: between.entries } : {}),
-        ...(kind === "avatar" && speakers.includes(id) && played?.verb === "talk"
-          ? goalField(world, id, wantHeard(world, played, id, currentActor(world)))
-          : {}),
         ...(kind === "avatar" && speakers.includes(id)
           ? {
               placeEvidence: isCovered?.(location) ? [] :
@@ -801,6 +798,11 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
       };
     }),
   };
+  if (played?.verb === "talk")
+    for (const entity of context.entities)
+      if (profiles[entity.id].kind === "avatar" && speakers.includes(entity.id))
+        Object.assign(entity, goalField(world, entity.id,
+          wantHeard(world, played, entity.id, currentActor(world))));
   if (remaining) {
     // Published lines are immutable: ask only voices that have not spoken.
     // Current-turn conversation above lets a Talk answer the original words.
