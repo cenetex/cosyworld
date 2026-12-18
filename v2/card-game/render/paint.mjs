@@ -85,7 +85,8 @@ vec2 dryBrush(){
   vec2 curl=mat2(.79,-.61,.61,.79)*q;
   curl.y+=.25*sin(.84*curl.x+.25*curl.y)+.15*wash;
   float pigment=texture(brushMap,curl*vec2(.015,.060)).r-.5;
-  return vec2(wash,.86*pigment);
+  float near=1.-smoothstep(.18,.55,length(fwidth(paper.xy)));
+  return vec2(wash,.86*pigment)*near;
 }
 
 vec3 features(vec3 a){
