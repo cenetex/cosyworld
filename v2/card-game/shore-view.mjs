@@ -153,6 +153,7 @@ export function createShoreView({
   }
   const resolution = shoreResolution(weak);
   const pace = shorePace();
+  let slack = 0;
 
   function settings() {
     button.setAttribute("aria-pressed", String(enabled));
@@ -430,6 +431,7 @@ export function createShoreView({
     target[4] ??= 1;
     const camera = move(frame, target, now, state.reduced || !state.continuous);
     state.movingLens = camera !== target;
+    stage.toggleAttribute("data-shore-lens", state.movingLens);
     return camera;
   }
   function frameScene(base, now, w, h, floor, t) {
@@ -461,7 +463,7 @@ export function createShoreView({
       }
     }
     if (!focus) return base;
-    const step = Math.min(80, now - focus.last) / (focus.fight ? 440 : 560);
+    const step = Math.min(80 + slack, now - focus.last) / (focus.fight ? 440 : 560);
     focus.amount = Math.min(1, focus.amount + (visible ? step : -step));
     focus.last = now;
     if (focus.amount <= 0 && !visible) {
@@ -486,6 +488,7 @@ export function createShoreView({
     const reduced = reducedMotion.matches;
     const elapsed = last ? now - last : 0;
     const rest = pace.rest(now);
+    slack = 2 * rest;
     if (!reduced && elapsed && elapsed < Math.max(walk ? 14 : weak ? 64 : 31, cost > 100 ? 2 * cost : 0, 2 * rest))
       return schedule();
     if (gpu.request) {
@@ -502,7 +505,7 @@ export function createShoreView({
     }
     if (walk && !start) start = now;
     const scale = resolution(reduced ? 0 : elapsed, walk);
-    if (!reduced) time += Math.min(elapsed, 100) / 1000;
+    if (!reduced) time += Math.min(elapsed, 100 + slack) / 1000;
     last = now;
     const t0 = performance.now();
     const { stage: rect, dock: dockTop } = measure(t0);
