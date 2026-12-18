@@ -158,7 +158,6 @@ it.each(humanAvatarIds)(
       span(ink, start, end, axis) / span(base, start, end, axis);
     expect(ratio(2784, 2917, across)).toBeGreaterThan(1.08);
     expect(ratio(3163, 3212, across)).toBeGreaterThan(1.08);
-    // The chin narrows a little and stays round. It does not close to a wedge.
     expect(ratio(0, 46, across)).toBeLessThan(0.95);
     expect(ratio(0, 46, across)).toBeGreaterThan(0.88);
     expect(ratio(...panels.lips, upright)).toBeLessThan(0.97);
