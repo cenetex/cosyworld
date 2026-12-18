@@ -70,23 +70,13 @@ function lockLines(mesh, panel, beard, add) {
     }
     lanes.push({ points, shine, shade });
   }
-  lanes.sort((a, b) => b.shine - a.shine);
-  const light = smoothRun(mesh.positions, lanes.shift().points);
+  // Matte hair: each lock gets only its dark contour stroke, so the line layer
+  // adds no lilac, gold or cream highlight strands on top of the hair colour.
   lanes.sort((a, b) => b.shade - a.shade);
   const dark = smoothRun(mesh.positions, lanes.shift().points);
-  const sample = 3 * light[Math.floor(light.length / 2)];
+  const sample = 3 * dark[Math.floor(dark.length / 2)];
   const fair = mesh.colors[sample + 1] > 0.24;
-  const warm = mesh.colors[sample] > mesh.colors[sample + 2] * 1.25;
-  const copper = !beard && Math.sin(start * 0.17) > 0.64;
-  const highlight = fair ? "#fff7d9" : warm || copper ? "#ffb073" : "#d5abec";
   add("hair", dark, beard ? 2.7 : 2.4, fair ? "#533945" : "#190e24", 0.83);
-  add(
-    "hair",
-    light,
-    (beard ? 4.6 : 5.2) + 0.45 * (start % 3),
-    highlight,
-    fair ? 0.83 : copper ? 0.72 : 0.53,
-  );
 }
 
 function links({ indices, positions, fibers }) {
