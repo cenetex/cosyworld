@@ -121,9 +121,6 @@ export function portraitPaths(mesh) {
     );
     paint(id + "crease", eye.crease, 1.15, "#673443", 0.58);
   }
-  paint("nostril.R", [2054, 2053, 2052, 2049], 1.6, "#622c31", 0.89);
-  paint("nostril.L", [2310, 2311, 2309], 1.6, "#622c31", 0.89);
-  paint("nose.light", [665, 632, 617], 1.65, "#ffe2ac", 0.68);
   paint(
     "lip.seam",
     [
