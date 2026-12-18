@@ -287,7 +287,7 @@ def pleats(trim, profile, recipe, cloth, skirt=False):
     lift = hem * (
         2.2 * np.cos(t) + 0.9 * fold
         if skirt
-        else 2 * np.cos(t) - 1.5 * np.maximum(0, -np.sin(t)) ** 2
+        else 2 * np.cos(t) - 4.5 * np.maximum(0, -np.sin(t)) ** 2
     )
     depth = fold * (0.8 + hem * 0.55)
     if sculpt and skirt:
