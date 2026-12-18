@@ -6,7 +6,7 @@
 //   covered  earn it: raise their trust.
 //   locked   the world has to change first; the face names the condition
 //            (Asleep for now).
-// A story never stalls on a covered card: a beat waiting on this Talk, a want
+// A story never stalls on a covered card: news since your last Talk, a want
 // to talk with them, or a request of theirs not yet heard keeps it open.
 import { controlledByHuman } from "../human-cast.mjs";
 import { knowsFact, questFactId } from "../knowledge.mjs";
@@ -17,6 +17,7 @@ import { residentAsleep } from "../resident-sleep.mjs";
 import { questsOf } from "../want.mjs";
 import { revealed } from "../want-talk.mjs";
 import { earnedTalk, talkedDirectly } from "../conversation.mjs";
+import { talkHasNews } from "./social.mjs";
 
 const wantsToTalk = (s, actor, other) =>
   questsOf(s, actor).some((w) => w.kind === "person" && w.target === other && (!w.step || w.step.verb === "talk"));
@@ -45,7 +46,8 @@ export function talkCard(s, actor, other) {
   if (lock) return { state: "locked", lock };
   if (!talkedDirectly(s, actor, other) || earnedTalk(s, actor, other))
     return { state: "open" };
-  if (wantsToTalk(s, actor, other) || unheardRequest(s, actor, other) || storyBeat(s, actor, other))
+  if (wantsToTalk(s, actor, other) || unheardRequest(s, actor, other) || storyBeat(s, actor, other) ||
+      talkHasNews(s, actor, other))
     return { state: "open", story: true };
   return { state: "covered" };
 }

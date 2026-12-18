@@ -9,6 +9,7 @@ import { encodeSave, plan } from "../v2/card-game/world.mjs";
 import { firstLoafCue, firstLoafFacts } from "../v2/card-game/world/first-loaf.mjs";
 import { playerQuestCards, questCaption } from "../v2/card-game/quest-card.mjs";
 import { cardPlay } from "../v2/card-game/cards.mjs";
+import { earnTalk } from "../v2/card-game/conversation.mjs";
 import { privateView } from "../v2/card-game/learning.mjs";
 import life from "../v2/card-game/world-life.json" with { type: "json" };
 
@@ -20,6 +21,7 @@ const wantsCourt = () => {
   return s;
 };
 const talk = target => ({ kind: "talk", target });
+const again = target => ({ ...talk(target), again: true });
 const take = item => ({ kind: "take", item });
 const give = (target, item) => ({ kind: "give", target, item });
 const move = target => ({ kind: "move", target });
@@ -28,12 +30,15 @@ const walk = destination => lead(guest, destination);
 const wait = { kind: "wait" }, supper = { kind: "eat", item: bread, target: null };
 const bake = [move(well), talk(elder), take(water), lead(elder, court), give(baker, water), talk(guest), take(bread)];
 const serve = [...bake, talk(baker), give(baker, bread)];
-const quarrel = [...serve, talk(elder), talk(elder)];
+const quarrel = [...serve, talk(elder), again(elder)];
 const there = [walk(well), walk(palace), walk(home)];
-const back = [walk(palace), walk(well), walk(court), talk(elder), talk(elder)];
+const back = [walk(palace), walk(well), walk(court), talk(elder), again(elder)];
 const another = [take(water), move(court), talk(baker), give(baker, water), take(bread), move(well)];
-const run = (start, steps) => steps.reduce((s, step) => reload(act(s, a =>
-  !a.sleep && !a.guards && Object.entries(step).every(([key, value]) => a[key] === value))), start);
+const run = (start, steps) => steps.reduce((s, { again, ...step }) => {
+  if (again) earnTalk(s, step.target, "vale");
+  return reload(act(s, a =>
+    !a.sleep && !a.guards && Object.entries(step).every(([key, value]) => a[key] === value)));
+}, start);
 const meal = s => s.log.findLast(e => e.verb === "eat").sharedWithIds;
 const cue = s => firstLoafCue(s, "vale")?.label;
 
@@ -53,7 +58,7 @@ it("separates each obstruction, the later refusal, testimony, belief and a real 
   const s = run(greekStart(), serve);
   expect(s.firstLoaf.phase).toBe("compete");
   expect(s.firstLoaf.contest).toBeUndefined();
-  const refused = run(s, [talk(elder), talk(elder)]);
+  const refused = run(s, [talk(elder), again(elder)]);
   const { block, contest, refusal } = refused.firstLoaf;
   expect(block).toBeLessThan(contest);
   expect(contest).toBeLessThan(refusal);
@@ -198,7 +203,8 @@ it("replays the walk and meal identically in the shared host bundle, including t
   };
   const seats = { actor: "vale", claimed: ["vale"], present: ["vale"] };
   let world = both({ op: "create", seed: 7, save: encodeSave(greekStart()), ...seats }).world;
-  for (const step of [...quarrel, talk(guest), ...there, talk(guest), ...back, supper]) {
+  for (const { again, ...step } of [...quarrel, talk(guest), ...there, talk(guest), ...back, supper]) {
+    if (again) earnTalk(world, step.target, "vale");
     const view = both({ op: "view", world, ...seats });
     expect(view.world.firstLoaf).toBeUndefined();
     expect(cue(view.world)).toEqual(cue(world));

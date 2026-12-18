@@ -93,9 +93,10 @@ it.each([0, 17, 4294967295])("carries what Pip told into Vale's opening, where h
   const prelude = createPipWorld(seed);
   expect(prelude.items.lamp.holder).toBe("station");
   expect(decodeSave(encodeSave(prelude))).toEqual(prelude);
-  const talk = cardPlay(prelude, ["moth"]);
-  expect(talk.action).toMatchObject({ kind: "talk", target: "moth" });
-  expect(play(prelude, talk.action).ok).toBe(true);
+  expect(cardPlay(prelude, ["moth"]).action?.kind).not.toBe("talk");
+  const talk = legalActions(prelude).find((a) => a.kind === "talk" && a.target === "moth");
+  expect(talk).toMatchObject({ kind: "talk", target: "moth" });
+  expect(play(prelude, talk).ok).toBe(true);
   const talked = talkToPip(prelude);
   expect(talked.knowledge.known.vale["quest:moth:lamp"].teller).toBe("moth");
   expect(talked.actors.vale.want).toBeNull();

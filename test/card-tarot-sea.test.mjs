@@ -3,6 +3,7 @@ import sea from "../v2/card-game/sea-story.json" with { type: "json" };
 import { seaFocus, seaStep } from "../v2/card-game/world/sea-story.mjs";
 import { greekStart } from "./helpers/open-door.mjs";
 import { act, lifeIn, reload } from "./helpers/play.mjs";
+import { earnTalk } from "../v2/card-game/conversation.mjs";
 
 lifeIn(false);
 function scene(place, item) {
@@ -85,10 +86,13 @@ it.each([13, 16])("keeps the offering that opened %i for a later household witne
   const { first, second } = sea.households[n];
   const s = householdInvitation(n);
   expect(s.actors.vale.arcana.spread[0]).toMatchObject({ card: `arcanum-${n}`, story: 0 });
-  expect(act(s, talk(first)).actors.vale.arcana.spread[0].story).toBe(0);
+  const again = reload(s);
+  earnTalk(again, first, "vale");
+  expect(act(again, talk(first)).actors.vale.arcana.spread[0].story).toBe(0);
   expect(act(s, wait).actors.vale.arcana.spread[0].story).toBe(0);
   const answered = reload(act(s, talk(second)));
   expect(answered.actors.vale.arcana.spread[0]).toMatchObject({ story: 10, done: true, face: "reward" });
+  earnTalk(answered, second, "vale");
   expect(act(answered, talk(second)).actors.vale.arcana.questCount).toBe(answered.actors.vale.arcana.questCount);
 });
 

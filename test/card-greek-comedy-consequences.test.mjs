@@ -73,7 +73,10 @@ describe("comedy aftermath cards", () => {
           .some((choice) => answerIds.includes(choice?.choiceId));
       const t = comedyAt(place);
       expect(t.s.items[`${stem}-object`]).toBeUndefined();
-      expect(cardPlay(t.s, [speakers[0]]).action).toMatchObject({
+      expect(cardPlay(t.s, [speakers[0]]).action).toBeUndefined();
+      expect(
+        legalActions(t.s).find((a) => a.kind === "talk" && a.target === speakers[0]),
+      ).toMatchObject({
         kind: "talk",
       });
       expect(offered(t.s)).toBe(false);
@@ -90,7 +93,10 @@ describe("comedy aftermath cards", () => {
           : entityActive(world, `${stem}-${suffix}`);
       for (const [index, speaker] of speakers.entries()) {
         const choiceId = answerIds[index];
-        const { actions } = cardActions(t.s, [speaker]);
+        expect(cardActions(t.s, [speaker]).actions).toEqual([]);
+        const actions = legalActions(t.s).filter(
+          (a) => a.kind === "talk" && a.target === speaker,
+        );
         expect(actions).toHaveLength(1);
         const [action] = actions;
         expect(action).toMatchObject({ kind: "talk", target: speaker });

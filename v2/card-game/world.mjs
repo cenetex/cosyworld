@@ -42,6 +42,7 @@ import { changeWatchHolder, settleWatchWants } from "./world/watch.mjs";
 import { activeWeapon, applyHeldChoice, handSnapshot, settleHeldItems } from "./held-item.mjs";
 import { witnessRepair } from "./knowledge.mjs";
 import { readBook, residentRead, settleClaims } from "./claims.mjs";
+import { takeUpHelp } from "./world/help-cards.mjs";
 import {
   completeBoxQuest, dropQuest,
   holdQuest,
@@ -674,6 +675,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   }
   if (a.kind === "talk" && a.phase === "hear-shade") return hearShade(s, a, here, witnesses, addLog);
   if (a.kind === "read") return readBook(s, a, witnesses, addLog);
+  if (a.kind === "help") return takeUpHelp(s, a, witnesses, addLog);
   if (a.kind === "wait") {
     const asleep = Boolean(s.actors[a.actor].sleeping);
     rest(s, a.actor, here, a.sleep);

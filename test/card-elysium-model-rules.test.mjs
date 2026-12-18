@@ -8,6 +8,7 @@ import {
   holdChoice,
 } from "../v2/card-game/world.mjs";
 import { act, reload } from "./helpers/play.mjs";
+import { earnTalk } from "../v2/card-game/conversation.mjs";
 import {
   ELYSIUM_MODEL_IDS,
   elysiumModelToken,
@@ -85,6 +86,7 @@ it("scatters each resident's own token on arrival and records first Talk separat
     const talk = s.log.find((e) => e.elysiumModel === resident);
     expect(talk).toMatchObject({ kind: "action", verb: "talk", targetId: resident });
     expect(s.elysiumEncounters[resident]).toEqual({ scatteredAt: arrival.seq, talkedAt: talk.seq });
+    earnTalk(s, resident, "vale");
     s = act(s, { kind: "talk", target: resident });
     expect(s.items[item].holder).toBe(destination);
     expect(s.log.filter((e) => e.elysiumArrival === resident)).toHaveLength(1);
@@ -100,7 +102,9 @@ it("keeps a legacy first-Talk encounter and its token location on reload", () =>
   s.elysiumEncounters[claude] = { scatteredAt: s.elysiumEncounters[claude].talkedAt };
   const restored = reload(s);
   let later = act(restored, { kind: "move", target: entry });
-  later = act(act(later, { kind: "move", target: study }), { kind: "talk", target: claude });
+  later = act(later, { kind: "move", target: study });
+  earnTalk(later, claude, "vale");
+  later = act(later, { kind: "talk", target: claude });
   expect(later.elysiumEncounters[claude]).toEqual(s.elysiumEncounters[claude]);
   expect(later.items[token].holder).toBe(destination);
   expect(later.log.filter((e) => e.elysiumModel === claude)).toHaveLength(1);

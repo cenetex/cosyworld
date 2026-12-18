@@ -110,7 +110,8 @@ describe("the boat and the dead beyond it", () => {
     s.actors.vale.visited.push(FAR_BANK);
     s = voyage(s, "enter-aether");
     while (aetherShade(s, "vale") !== who) s = voyage(s, "descend");
-    const talk = cardPlay(s, [who]).action;
+    expect(cardPlay(s, [who]).action).toBeUndefined();
+    const talk = legalActions(s).find((a) => a.kind === "talk" && a.target === who);
     expect(talk).toMatchObject({ kind: "talk", phase: "hear-shade", target: who });
     const at = s.actors.vale.place;
     s = reload(act(s, { key: talk.key }));

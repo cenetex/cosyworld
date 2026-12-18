@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   createWorld,
   play,
+  legalActions,
   encodeSave,
   decodeSave,
   reflectionOpen,
@@ -18,6 +19,15 @@ function cards(s, ...ids) {
   const result = play(s, action, s.revision);
   expect(result.ok).toBe(true);
   expect(result.state.turn).toBe(s.turn + 1);
+  return result.state;
+}
+function talk(s, target) {
+  s = endStandoff(s);
+  expect(cardPlay(s, [target]).action?.kind).not.toBe("talk");
+  const action = legalActions(s).find((a) => a.kind === "talk" && a.target === target);
+  expect(action, `talk ${target}`).toBeTruthy();
+  const result = play(s, action, s.revision);
+  expect(result.ok).toBe(true);
   return result.state;
 }
 describe("playing the world through cards", () => {
@@ -85,7 +95,7 @@ describe("playing the world through cards", () => {
   });
   it("talks and gives through avatar cards while the cast pursues its goals", () => {
     let s = cards(createWorld(), "lamp");
-    s = cards(s, "moth");
+    s = talk(s, "moth");
     expect(s.log.some((e) => e.verb === "talk" && e.targetId === "moth")).toBe(
       true,
     );

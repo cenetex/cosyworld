@@ -55,6 +55,8 @@ import {
   applyGeneratedText,
 } from "../v2/card-game/narrative.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
+import { talkCard } from "../v2/card-game/rules.mjs";
+import { earnTalk } from "../v2/card-game/conversation.mjs";
 import { act, reload } from "./helpers/play.mjs";
 import { goTo, seek } from "./helpers/c-find.mjs";
 import { beside } from "./helpers/find-person.mjs";
@@ -144,6 +146,8 @@ describe("Tea beneath the oak", () => {
     );
     expect(scene.lines.some((line) => line.actorId === "oak")).toBe(true);
     expect(availableCards(world)).toContain("oak");
+    expect(talkCard(world, "vale", "oak").state).toBe("covered");
+    earnTalk(world, "oak", "vale");
     expect(
       legalActions(world).some((a) => a.kind === "talk" && a.target === "oak"),
     ).toBe(true);

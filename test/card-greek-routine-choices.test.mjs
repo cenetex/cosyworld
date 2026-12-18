@@ -80,7 +80,8 @@ it.each(scenes)(
     for (const [index, branch] of ["first", "second"].entries()) {
       const choiceId = `${stem}-${branch}-answer`;
       const subject = subjectOf(branch);
-      const { action } = cardPlay(heard.s, [subject]);
+      expect(cardPlay(heard.s, [subject]).action?.kind).not.toBe("talk");
+      const action = legalActions(heard.s).find((a) => a.kind === "talk" && a.target === subject);
       expect(action).toMatchObject({ kind: "talk", target: subject });
       expect(action.label).toBeUndefined();
       const settled = heard.fork().act("talk", { target: subject });

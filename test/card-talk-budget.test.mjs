@@ -5,6 +5,7 @@ import { learnTold } from "../v2/card-game/quest-learn.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { newWant } from "../v2/card-game/want.mjs";
 import { createWorld } from "../v2/card-game/world.mjs";
+import { earnTalk } from "../v2/card-game/conversation.mjs";
 import { act, legal, reload } from "./helpers/play.mjs";
 
 const talk = { kind: "talk", target: "keeper" };
@@ -56,6 +57,7 @@ it.each([0, 1, 2])("spends trust %i on new requests and rumours only, across sav
       expect(world.actors.vale.rumours?.some(r => r.teller === "keeper" && r.subject === "bell") ?? false)
         .toBe(!remaining.includes("bell"));
     } while (remaining.length);
+    earnTalk(world, "keeper", "vale");
     expect(received(reload(play(world)))).toEqual([]);
   }
 });

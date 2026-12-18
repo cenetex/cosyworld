@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { decodeSave, encodeSave } from "../v2/card-game/world.mjs";
+import { earnTalk } from "../v2/card-game/conversation.mjs";
 import { packDefinition, recapLines } from "../v2/card-game/pack-registry.mjs";
 import { completeIntroduction } from "./helpers/greek-introductions.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
@@ -83,8 +84,11 @@ it.each(migrations)(
     );
     expect(decodeSave(encodeSave(loaded)).packs[PACK].choices[`${episode}-outcome`]).toBe(answer);
     const told = traveler(loaded);
-    for (let i = 0; i < 3; i++)
-      told.meetAt(`${episode}-first`, place).talk(`${episode}-first`);
+    for (let i = 0; i < 3; i++) {
+      told.meetAt(`${episode}-first`, place);
+      earnTalk(told.s, `${episode}-first`, "vale");
+      told.talk(`${episode}-first`);
+    }
     expect(told.s.log.filter((e) => e.verb === "talk").map((e) => e.text)).toContainEqual(line);
   },
 );

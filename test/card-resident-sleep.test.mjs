@@ -1,5 +1,4 @@
 // Rules 100, world life: residents sleep on schedules scattered by the seed,
-// at home, and wake for a Talk, a threat or a ring.
 import { describe, expect, it } from "vitest";
 import { legalActions } from "../v2/card-game/world.mjs";
 import { DAY_TURNS, homeOf } from "../v2/card-game/resident-home.mjs";
@@ -7,6 +6,7 @@ import { sleepSchedule, sleepWindow } from "../v2/card-game/resident-sleep.mjs";
 import { asleepReason } from "../v2/card-game/cards.mjs";
 import { packPeople } from "../v2/card-game/pack-registry.mjs";
 import { questFactId } from "../v2/card-game/knowledge.mjs";
+import { talkCard } from "../v2/card-game/rules.mjs";
 import {
   act,
   lifeWorld,
@@ -76,7 +76,7 @@ describe("resident sleep", () => {
     expect(reloaded).toEqual(s);
   });
 
-  it("wakes for Talk, a threat or a ring, and keeps Ask, Trade and Invite for waking", () => {
+  it("locks Talk while asleep, wakes for a threat or a ring, and keeps Ask, Trade and Invite for waking", () => {
     let s = lifeWorld({ turn: DAY_TURNS + 38, place: "station" });
     s.actors.keeper.place = "station";
     s.items.bell.holder = "keeper";
@@ -99,20 +99,15 @@ describe("resident sleep", () => {
     const gave = act(s, "give", { item: "cloth", target: "keeper" });
     expect(gave.items.cloth.holder).toBe("keeper");
     expect(gave.actors.keeper.sleeping).toBeDefined();
-    // Talk wakes it, and it stays awake until its next bedtime.
-    let talked = act(s, "talk", { target: "keeper" });
-    expect(talked.actors.keeper.sleeping).toBeUndefined();
-    expect(
-      talked.log.findLast((e) => e.verb === "talk" && e.actorId === "vale")
-        .text,
-    ).toMatch(/The keeper wakes\./u);
-    talked = wait(talked, 3);
-    expect(talked.actors.keeper.sleeping).toBeUndefined();
-    // A ring where it sleeps wakes it too.
+    expect(talkCard(s, "vale", "keeper")).toMatchObject({ state: "locked", lock: "Asleep" });
+    expect(plays.some((a) => a.kind === "talk" && a.target === "keeper")).toBe(false);
     const s2 = structuredClone(s);
     s2.actors.vale.place = s2.actors.keeper.place = "clearing";
     s2.actors.keeper.sleeping.place = "clearing";
-    const rung = act(reload(s2), "ring", { target: "clearing" });
+    let rung = act(reload(s2), "ring", { target: "clearing" });
+    expect(rung.actors.keeper.sleeping).toBeUndefined();
+    expect(talkCard(rung, "vale", "keeper").state).toBe("open");
+    rung = wait(rung, 3);
     expect(rung.actors.keeper.sleeping).toBeUndefined();
   });
 

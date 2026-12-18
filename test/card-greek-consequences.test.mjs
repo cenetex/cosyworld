@@ -427,7 +427,8 @@ describe("Acharnae orders at Piraeus", () => {
     expectReply(suppliedShip.s, CREDIT_WAITING, "Dicaeopolis’s credit is good");
     expect(suppliedShip.s.items[PROVISIONS].holder).toBe("greek-ship");
 
-    const { action } = cardPlay(t.s, [HOST]);
+    expect(cardPlay(t.s, [HOST]).action).toBeUndefined();
+    const action = legalActions(t.s).find((a) => a.kind === "talk" && a.target === HOST);
     expect(action).toMatchObject({ kind: "talk", target: HOST });
     expect(action.label).toBeUndefined();
     expect(packTalkChoice(t.s, action)?.choiceId).toBe(CREDIT);

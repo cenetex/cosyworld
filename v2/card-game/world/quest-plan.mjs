@@ -107,7 +107,7 @@ export function questPlan(s, actor, actions) {
   }
   if (kind === "person") {
     const to = step?.at ?? (step?.to === actor ? here : null);
-    const nearby = pick("talk", a => a.target === target);
+    const nearby = s.actors[target]?.place === s.actors[actor].place || pick("talk", a => a.target === target);
     if (to === here && nearby) return speak(target) || advice("Give them time to talk.");
     if (!nearby && !pick("accompany", a => a.target === target))
       return (to && destination(to)) || find(target);
@@ -150,7 +150,7 @@ export function questPlan(s, actor, actions) {
         a.receive === payment && !priorRefusal(s, actor, a) && expects(s, a));
       if (trade) return advice(`Trade ${theName(held)} for ${theName(payment)}.`, trade);
       const give = pick("give", a => a.target === step.to && a.item === held);
-      if (!give) return pick("talk", a => a.target === step.to)
+      if (!give) return s.actors[step.to]?.place === s.actors[actor].place || pick("talk", a => a.target === step.to)
         ? advice("Wait until you can hand it over.") : find(step.to);
       if (priorRefusal(s, actor, give) || !(packGiveChoice(s, give) || expects(s, give)))
         return speak(step.to) || advice("Give them time or try another offer.");

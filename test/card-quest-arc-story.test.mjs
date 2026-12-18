@@ -10,6 +10,7 @@ import { settleForms } from "../v2/card-game/world/forms.mjs";
 import { levelQuest } from "../v2/card-game/world/level-quest.mjs";
 import { routeBetween } from "../v2/card-game/world/routing.mjs";
 import { act, reload } from "./helpers/play.mjs";
+import { earnTalk } from "../v2/card-game/conversation.mjs";
 
 const farm = "greek-argive-farm", yard = "greek-argive-jury", shore = "greek-argos-sanctuary";
 const corinth = "greek-corinth", sanctuary = "greek-sanctuary", tomb = "greek-argos-tomb";
@@ -248,6 +249,7 @@ describe("the farmhouse and the shore", () => {
     const first = packTalkChoice(s, { actor: "vale", kind: "talk", target: orestes });
     expect(first?.choiceId === "greek-argos-hear-tomb-witness").toBe(Boolean(recipient));
     for (let i = 0; i < 2; i++) {
+      if (i) earnTalk(s, orestes, "vale");
       s = reload(talk(s, orestes));
       expect(memories(s, "farm-tomb")).toHaveLength(recipient ? 1 : 0);
       expect(choices(s)).not.toHaveProperty("greek-atreid-response");
