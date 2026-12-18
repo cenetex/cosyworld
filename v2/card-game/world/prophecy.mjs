@@ -17,8 +17,9 @@ export const corpseAt = (s, id, place) => {
   if (a?.fate?.state !== "shade" || !place || burialPlace(s, id) !== place) return false;
   return packPeople[id]?.burialPlace === place || a.place !== place || Boolean(a.fate.heard && shadeUnseen(s, id));
 };
+// A buried player waits among the dead; no other play is theirs.
 export const shadeOnly = (s, actor, a) =>
-  fateOf(s, actor) !== "grave" &&
+  (fateOf(s, actor) !== "grave" || (a.kind === "wait" && humanAvatarIds.includes(actor))) &&
   (fateOf(s, a.target) !== "grave" || (a.kind === "talk" && a.phase === "hear-shade")) &&
   (!shadeUnseen(s, a.target) ||
     (corpseAt(s, a.target, s.actors[actor]?.place) &&

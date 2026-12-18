@@ -123,11 +123,13 @@ describe("player fate artwork", () => {
     expect(sceneStaging(world, { cast }).actors).toContainEqual(expect.objectContaining({
       id: "vale", cutout: shadeArt("vale"),
     }));
-    const burial = legalActions(world, "mara").find(({ kind, target }) => kind === "bury" && target === "vale");
-    expect(burial).toBeTruthy();
-    const buried = play(world, burial);
-    expect(buried.ok, buried.error).toBe(true);
-    world = decodeSave(encodeSave(buried.state));
+    for (const rite of ["anoint", "shroud", undefined]) {
+      const burial = legalActions(world, "mara").find((a) => a.kind === "bury" && a.target === "vale" && a.rite === rite);
+      expect(burial).toBeTruthy();
+      const buried = play(world, burial);
+      expect(buried.ok, buried.error).toBe(true);
+      world = decodeSave(encodeSave(buried.state));
+    }
     expect(tableType(world, "vale")).toBe("grave");
     expect(playerGraveArt(world, "vale")).toBe(graveArt);
     expect(characterSheet({ ...world, playerActorId: "vale" })).toMatchObject({ portrait: graveArt, condition: "Buried" });

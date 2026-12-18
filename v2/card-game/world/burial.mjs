@@ -1,4 +1,4 @@
-import { applyPackChoice, itemCopies, packBurialChoice, packOn, packPeople, packThings } from "../pack-registry.mjs";
+import { applyPackChoice, itemCopies, packBurialChoice, packOn, packPeople, packThings, restingPlace } from "../pack-registry.mjs";
 import { usedUp, useUpForGood } from "../item-use.mjs";
 import { consume } from "../pack-items.mjs";
 import { restForGood } from "./for-good.mjs";
@@ -8,11 +8,19 @@ import { layCurse } from "./fate-cards.mjs";
 import { king, officePlace, officesOf } from "./office.mjs";
 import { burialPlace } from "./prophecy.mjs";
 
-const RITE = {
-  spent: [["greek-oil-flask"], ["greek-shelter-blanket"]],
-  kept: [["greek-shovel"]],
+// The rite for the dead is three plays, in order, by anyone living at the body:
+// Anoint (oil, used up), Shroud (linen, used up), Bury (shovel, kept).
+export const RITES = ["anoint", "shroud", "bury"];
+const GREEK = {
+  anoint: { spent: [["greek-oil-flask"]], kept: [] },
+  shroud: { spent: [["greek-shelter-blanket"]], kept: [] },
+  bury: { spent: [], kept: [["greek-shovel"]] },
 };
-const FALLBACK_KEPT = [["oil"], ["cloth"]];
+const FALLBACK = { anoint: [["oil"]], shroud: [["cloth"]], bury: [] };
+const RITE = {
+  spent: [...GREEK.anoint.spent, ...GREEK.shroud.spent],
+  kept: GREEK.bury.kept,
+};
 
 const RITE_ITEMS = new Set([...RITE.spent, ...RITE.kept].flat().flatMap(itemCopies));
 
@@ -28,16 +36,37 @@ const hasGreekRite = (s) =>
       (!packThings[id] || (Boolean(s.packs?.[packThings[id].packId]) && packOn(s, packThings[id].packId))),
   );
 
-export function riteAt(s, place) {
+// Which rites the shade's body has had so far.
+export const ritesDone = (s, id) => {
+  const done = s.actors[id]?.fate?.rites;
+  return Array.isArray(done) ? done : [];
+};
+export const nextRite = (s, id) =>
+  s.actors[id]?.fate?.state === "shade" ? RITES[ritesDone(s, id).length] ?? "bury" : null;
+
+// The things one rite needs at the place, or null while one is missing.
+export function riteStepAt(s, place, rite) {
   if (!hasGreekRite(s)) {
-    const needed = FALLBACK_KEPT.filter((kinds) => kinds.some((id) => Boolean(s.items?.[id])));
+    const needed = (FALLBACK[rite] ?? []).filter((kinds) => kinds.some((id) => Boolean(s.items?.[id])));
     const kept = needed.map((kinds) => presentAt(s, place, kinds));
     return kept.every(Boolean) ? { spent: [], kept } : null;
   }
-  const spent = RITE.spent.map((kinds) => presentAt(s, place, kinds));
-  const kept = RITE.kept.map((kinds) => presentAt(s, place, kinds));
+  const step = GREEK[rite];
+  if (!step) return null;
+  const spent = step.spent.map((kinds) => presentAt(s, place, kinds));
+  const kept = step.kept.map((kinds) => presentAt(s, place, kinds));
   return [...spent, ...kept].every(Boolean) ? { spent, kept } : null;
 }
+
+// Every rite at once: kept for callers that ask whether a whole burial could happen here.
+export function riteAt(s, place) {
+  const steps = RITES.map((rite) => riteStepAt(s, place, rite));
+  return steps.every(Boolean)
+    ? { spent: steps.flatMap((x) => x.spent), kept: steps.flatMap((x) => x.kept) }
+    : null;
+}
+
+const RITE_WORDS = { anoint: "anoints", shroud: "shrouds", bury: "buries" };
 
 export const shadesAt = (s, place) =>
   Object.keys(s.actors)
@@ -50,9 +79,11 @@ export const buryOffers = (s, actor, offer, nameOf) => {
     if (shade === actor) return [];
     const named = packPeople[shade]?.burialPlace;
     const choice = named && packBurialChoice(s, actor, shade);
-    if (named ? !choice : !riteAt(s, here)) return [];
-    const action = offer("bury", actor, null, shade, `${nameOf(actor)} buries ${nameOf(shade)}.`, named ? [shade] : []);
-    return [choice ? { ...action, ...choice } : action];
+    const rite = named ? "bury" : nextRite(s, shade);
+    if (named ? !choice : !riteStepAt(s, here, rite)) return [];
+    const action = offer("bury", actor, null, shade, `${nameOf(actor)} ${RITE_WORDS[rite]} ${nameOf(shade)}.`, named ? [shade] : []);
+    if (choice) return [{ ...action, ...choice }];
+    return [rite === "bury" ? action : { ...action, rite }];
   });
 };
 
@@ -64,17 +95,22 @@ export function buryShade(s, action) {
   if (action.choiceId) return applyPackChoice(s, action, { mode: "bury", turn: s.turn - 1 });
   const id = action.target;
   const home = burialPlace(s, id);
-  const rite = home && riteAt(s, home);
-  if (!rite || s.actors[id].fate?.state !== "shade") return false;
-  for (const item of rite.spent)
+  const rite = nextRite(s, id);
+  if ((action.rite ?? "bury") !== rite) return false;
+  const step = home && riteStepAt(s, home, rite);
+  if (!step || s.actors[id].fate?.state !== "shade") return false;
+  for (const item of step.spent)
     if (packThings[item]?.home || packThings[item]?.locked) consume(s, item);
     else useUpForGood(s, item, restForGood(item));
+  const fate = s.actors[id].fate;
+  fate.rites = [...ritesDone(s, id), rite];
+  if (rite !== "bury") return true;
   for (const item of Object.values(s.items || {}))
     if (item.holder === id) item.holder = home;
   if (s.actors[id].heldItem !== undefined) s.actors[id].heldItem = null;
   bindSoul(s, id);
-  Object.assign(s.actors[id].fate, { state: "grave", place: home, buriedAt: s.turn });
-  s.actors[id].place = home;
+  Object.assign(fate, { state: "grave", place: home, buriedAt: s.turn });
+  s.actors[id].place = restingPlace(s, id, home);
   return true;
 }
 

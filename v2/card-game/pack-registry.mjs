@@ -1,4 +1,5 @@
 import { recordRecital, recitalVisit, validRecitals } from "./pack-recital.mjs";
+import polynicesConfig from "./polynices.json" with { type: "json" };
 import { boardyPack, BOARDY, boardyActive } from "./boardyai.mjs";
 import { sectionAllows } from "./pack-sections.mjs";
 import { specialsAllow, validSpecials } from "./pack-specials.mjs";
@@ -630,6 +631,12 @@ export function sealedRouteCanOpen(world, packId, route) {
   );
 }
 
+// The buried stay at their grave; a buried player drops to the Underworld Landing.
+const UNDERWORLD_LANDING = polynicesConfig?.river?.landing;
+export const restingPlace = (world, id, grave) =>
+  humanAvatarIds.includes(id) && UNDERWORLD_LANDING &&
+  entityActive(world, UNDERWORLD_LANDING) ? UNDERWORLD_LANDING : grave;
+
 export const burialPlace = (world, id) => {
   const a = world?.actors?.[id];
   if (!a?.fate) return null;
@@ -1209,7 +1216,7 @@ export function applyPackChoice(
       world.actors[e.actor].fate = { turn: world.turn,
         ...world.actors[e.actor].fate, state: "grave", place: choice.at, buriedAt: world.turn };
       bindSoul(world, e.actor);
-      world.actors[e.actor].place = choice.at;
+      world.actors[e.actor].place = restingPlace(world, e.actor, choice.at);
     }
     if (e.kind === "make_peace") makePeace(world, pack.id, e.factions);
     if (e.kind.startsWith("mythic_")) applyMythicEffect(world, e);

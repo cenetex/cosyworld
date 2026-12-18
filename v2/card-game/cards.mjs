@@ -658,6 +658,7 @@ export function playLabel(action, world = null) {
     return `Invite ${inSentence(action.target)} along`;
   if (action?.kind === "drop" && !action.item) return "Discard";
   if (action?.kind === "focus") return "Choose quest";
+  if (action?.kind === "bury" && action.rite) return { anoint: "Anoint", shroud: "Shroud" }[action.rite] ?? "Bury";
   if (action?.kind === "move" && action.item)
     return `Carry to ${inSentence(action.target)}`;
   return {
