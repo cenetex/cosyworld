@@ -5,12 +5,16 @@
 //            Talk uncovers. Talking covers it again.
 //   covered  earn it: raise their trust.
 //   locked   the world has to change first; the face names the condition
-//            (Asleep for now).
+//            (Asleep, Carry a lamp).
 // A story never stalls on a covered card: news since your last Talk, a want
 // to talk with them, or a request of theirs not yet heard keeps it open.
 import { controlledByHuman } from "../human-cast.mjs";
+import { isNight } from "../level-tiers.mjs";
+import { pathIsLit } from "./trail-light.mjs";
+import { POLYNICES } from "./polynices-ritual.mjs";
+import { LISTENER } from "./arcana-record.mjs";
 import { knowsFact, questFactId } from "../knowledge.mjs";
-import { packTalkChoice } from "../pack-registry.mjs";
+import { packPlaces, packTalkChoice } from "../pack-registry.mjs";
 import { hasTemperament } from "../pack-rules.mjs";
 import { ownerWant } from "../quest-call.mjs";
 import { residentAsleep } from "../resident-sleep.mjs";
@@ -38,6 +42,10 @@ function storyBeat(s, actor, other) {
 export function talkLock(s, actor, other) {
   // A resident with a temperament is greeted, or woken, by voice.
   if (residentAsleep(s, other) && !hasTemperament(other)) return "Asleep";
+  const here = s.actors[actor]?.place;
+  const shade = [actor, other].some((id) => s.actors[id]?.fate || id === POLYNICES || id === LISTENER);
+  if (isNight(s) && !packPlaces[here] && controlledByHuman(s, actor) && !shade && !pathIsLit(s, here))
+    return "Carry a lamp";
   return null;
 }
 
