@@ -245,6 +245,7 @@ export {
   wantOf,
   tradePayment,
   wantedItems,
+  asideWant,
 } from "./want.mjs";
 export { locationWeather } from "./weather.mjs";
 export { academyQuestText } from "./world/academy.mjs";

@@ -210,6 +210,14 @@ export const closedKey = questTerms;
 // that.
 export const contentOf = (s, id) =>
   Boolean(s.actors[id]?.content && !s.actors[id].want);
+export function asideWant(s, id) {
+  const a = s.actors[id];
+  if (!a?.want || !a.gaveUp || humanAvatarIds.includes(id)) return null;
+  const entry = stagedWants(s, id).find(({ open, want }) => open && followBecome(s, want).target === a.gaveUp.target);
+  const story = entry && heldWant(s, entry.want);
+  return story && !sameQuest(story, a.want) && validTarget(s, story.kind, story.target) &&
+    !lostOf(s, story) && !questMet(s, id, story, null, null) ? story : null;
+}
 export function setWant(a, want) {
   a.want = want ?? null;
   if (a.want) delete a.content;

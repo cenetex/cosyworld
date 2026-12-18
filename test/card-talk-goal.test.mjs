@@ -2,7 +2,8 @@ import { expect, it } from "vitest";
 import { createWorld } from "../v2/card-game/world.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { questFor } from "../v2/card-game/talk-quest.mjs";
-import { holdQuest } from "../v2/card-game/want.mjs";
+import { asideWant, holdQuest, newWant } from "../v2/card-game/want.mjs";
+import { valueOf } from "../v2/card-game/motives.mjs";
 import { act } from "./helpers/play.mjs";
 
 const goals = (context) => Object.fromEntries(
@@ -23,4 +24,20 @@ it("gives each Talk speaker one goal from its own want", () => {
   expect(goal.kind).toBe("taken");
   expect(goal.text).toMatch(/^call the ship: hold Black cloth at .+ while Lamp burns/);
   expect(goals(narrativeContext(act(lit, { kind: "take", item: "bell" })))).toEqual({});
+});
+
+it("keeps a given-up story want as still to do, worth a little more", () => {
+  const world = createWorld();
+  const id = "greek-ismene", ismene = world.actors[id];
+  const token = () => valueOf(world, id, "greek-household-token");
+  ismene.want = newWant("item", "greek-household-token", 0);
+  const wanted = token();
+  ismene.gaveUp = { target: "greek-household-token", turn: 0 };
+  expect(asideWant(world, id)).toBeNull();
+  ismene.want = newWant("person", "greek-creon", 0);
+  expect(asideWant(world, id)).toMatchObject({ kind: "item", target: "greek-household-token" });
+  expect(token()).toBe(wanted - 3);
+  delete ismene.gaveUp;
+  expect(asideWant(world, id)).toBeNull();
+  expect(token()).toBe(wanted - 6);
 });
