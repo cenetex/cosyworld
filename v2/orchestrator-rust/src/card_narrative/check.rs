@@ -582,7 +582,8 @@ fn stage_action(text: &str) -> bool {
         .map(|s| s.trim().to_lowercase())
         .any(|s| {
             [
-                "give", "hand", "pass", "place", "take", "offer", "drop", "put",
+                "give", "hand", "pass", "place", "take", "offer", "drop", "put", "set", "lay",
+                "leave",
             ]
             .iter()
             .any(|verb| s.starts_with(&format!("i {verb} the ")))

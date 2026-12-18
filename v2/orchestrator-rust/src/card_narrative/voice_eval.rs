@@ -225,8 +225,12 @@ fn conversation_turns_answer_one_line_with_the_talk_here() {
     );
     // The group chat: earlier lines here, by both speakers, oldest first,
     // just before what Pip perceives now.
-    let talk = system.rsplit_once("\n\n").unwrap().0;
-    let talk = talk.rsplit_once("\n\n").unwrap().1;
+    // My goal for the talk, if I have one, comes after the talk itself.
+    let talk = system
+        .split("\n\n")
+        .filter(|p| !p.starts_with("What I want from this talk: "))
+        .collect::<Vec<_>>();
+    let talk = talk[talk.len() - 2];
     let vale = talk
         .find("Vale said: \"I could carry the lamp for you a while.\"")
         .unwrap();
@@ -478,7 +482,7 @@ fn a_character_speaks_as_itself_in_the_assistant_turn() {
     let prompt = messages(&heard, dione, Part::Line);
     assert_eq!(
         prompt.system,
-        "You are Dione the Baker. Reply with only what you say aloud."
+        "You are Dione the Baker. Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something."
     );
     let view = prose(&prompt.assistant);
     // The system turn says who she is; her own view does not repeat it.

@@ -47,7 +47,7 @@ const waitingReplies = [];
 // Conversation prompts name the speaker and ask for its spoken words.
 function speakerOf(input) {
   const system = input.messages?.find((message) => message.role === "system");
-  if (!system?.content.includes("Reply with only what you say aloud.")) return null;
+  if (!system?.content.includes("Reply with only what you say aloud")) return null;
   return (
     system.content.match(/^You are (?:the |a |an )?([^,.\n]+)/iu)?.[1] ?? null
   );
@@ -128,7 +128,7 @@ const provider = createServer(async (req, res) => {
   const expression = direction.startsWith("My next reply contains two to five of these symbols only:")
     ? "👋✨" : movement ? `${movement} tilts their head.` : null;
   assert.equal(typeof input.messages.at(-1).content, "string");
-  if (!auxiliary && !expression && !reflection) assert.match(prompt, /Current scene:|^You are .+ Reply with only what you say aloud\./mu);
+  if (!auxiliary && !expression && !reflection) assert.match(prompt, /Current scene:|^You are .+ Reply with only what you say aloud[.,]/mu);
   if (!auxiliary && !speakerOf(input) && !expression && !reflection)
     assert.match(input.messages.at(-1).content.trim(), /:$/u);
   timing.replied = Date.now();
