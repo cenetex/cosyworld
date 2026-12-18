@@ -43,7 +43,8 @@ export function shoreResolution(weak) {
   let level = 0, slow = 0, stableMs = 0;
   return (elapsed, walking) => {
     if (elapsed <= 0) return levels[level];
-    slow = elapsed > (weak ? 110 : 65) ? slow + 1 : Math.max(0, slow - 1);
+    const limit = weak ? 110 : 65;
+    slow = elapsed > limit ? slow + (elapsed > 4 * limit ? 4 : 1) : Math.max(0, slow - 1);
     stableMs = level && !walking && elapsed <= (weak ? 84 : 45)
       ? stableMs + elapsed : 0;
     if (slow >= 8) {
@@ -54,6 +55,22 @@ export function shoreResolution(weak) {
       stableMs = 0;
     }
     return levels[level];
+  };
+}
+
+// A renderer that cannot keep up holds the page until its frame is out, so the
+// wait for the next animation frame is the frame's real cost. Rest that long.
+export function shorePace(floor = 250) {
+  let drawn = 0, rest = 0;
+  return {
+    drew(now) {
+      drawn = now;
+    },
+    rest(now) {
+      if (drawn) rest = now - drawn > floor ? now - drawn : 0;
+      drawn = 0;
+      return rest;
+    },
   };
 }
 
@@ -137,6 +154,7 @@ export function createShoreView({
     stage.removeAttribute("data-shore-preparing");
   }
   const resolution = shoreResolution(weak);
+  const pace = shorePace();
 
   function settings() {
     button.setAttribute("aria-pressed", String(enabled));
@@ -469,7 +487,8 @@ export function createShoreView({
     if (!gpu.ready || (!walk && stage.dataset.shore === state.id && stage.hasAttribute("data-rite"))) return;
     const reduced = reducedMotion.matches;
     const elapsed = last ? now - last : 0;
-    if (!reduced && elapsed && elapsed < Math.max(walk ? 14 : weak ? 64 : 31, cost > 100 ? 2 * cost : 0))
+    const rest = pace.rest(now);
+    if (!reduced && elapsed && elapsed < Math.max(walk ? 14 : weak ? 64 : 31, cost > 100 ? 2 * cost : 0, 2 * rest))
       return schedule();
     if (gpu.request) {
       try {
@@ -654,6 +673,7 @@ export function createShoreView({
       revealOpening();
     if (walk && t >= 1) land();
     cost = performance.now() - t0;
+    pace.drew(now);
     if (!reduced) schedule();
   }
   function land() {
