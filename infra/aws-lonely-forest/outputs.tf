@@ -47,3 +47,23 @@ output "archive_name_servers" {
   value       = var.create_hosted_zones ? aws_route53_zone.archive[0].name_servers : []
   description = "Name servers to set at the registrar when create_hosted_zones is true."
 }
+
+output "assets_url" {
+  value       = "https://${local.assets_domain}"
+  description = "Immutable CDN base URL for game assets."
+}
+
+output "assets_bucket_name" {
+  value       = aws_s3_bucket.assets.bucket
+  description = "Private S3 bucket storing content-addressed CDN assets."
+}
+
+output "assets_cloudfront_domain" {
+  value       = aws_cloudfront_distribution.assets.domain_name
+  description = "CloudFront distribution domain for immutable game assets."
+}
+
+output "github_actions_assets_role_arn" {
+  value       = aws_iam_role.github_actions_assets.arn
+  description = "GitHub Actions OIDC role scoped to uploading immutable CDN assets."
+}

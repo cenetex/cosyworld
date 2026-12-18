@@ -12,7 +12,9 @@ data "aws_vpc" "default" {
 
 locals {
   app_www_domain     = "www.${var.app_domain}"
+  assets_domain      = "${var.assets_subdomain}.${var.app_domain}"
   archive_www_domain = "www.${var.archive_domain}"
+  assets_bucket_name = var.assets_bucket_name != "" ? var.assets_bucket_name : "${var.name_prefix}-assets-${data.aws_caller_identity.current.account_id}"
   app_zone_name      = "${var.app_domain}."
   archive_zone_name  = "${var.archive_domain}."
   app_uses_fly       = trimspace(var.fly_app_ipv4) != "" || trimspace(var.fly_app_ipv6) != ""
@@ -79,6 +81,7 @@ resource "aws_acm_certificate" "site" {
   domain_name = var.app_domain
   subject_alternative_names = compact([
     var.enable_www_records ? local.app_www_domain : "",
+    local.assets_domain,
     var.archive_domain,
     var.enable_www_records ? local.archive_www_domain : "",
   ])
