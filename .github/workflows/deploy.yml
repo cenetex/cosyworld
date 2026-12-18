@@ -480,9 +480,6 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: node scripts/supersede-production-deploy.mjs start
 
-  # Main's checks on this commit already ran the unit, Rust and lint gates,
-  # so production reuses a pass instead of running them again. Without a
-  # pass (failed, never ran, or still running after the wait) the gates run.
   production-main-checks:
     name: Reuse main's checks for this commit
     needs: [release-owner]
