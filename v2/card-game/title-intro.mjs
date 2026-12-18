@@ -16,6 +16,7 @@ import {
 } from "./title-logo.mjs";
 import { createTitleSong } from "./title-song.mjs";
 import { pipEntry } from "./pip-landing.mjs";
+import { isEmbedPage } from "./embed.mjs";
 import {
   createRevealPainter,
   createTextReveal,
@@ -213,7 +214,7 @@ async function dealOpeningHand(layer, origin, timing) {
 // Only on Lonely Forest: no other site's landing, not the local CosyWorld
 // app, no table or pack link. Automated browsers need `intro=1`.
 export function titleIntroAllowed({ href, local, webdriver }) {
-  if (local || pipEntry(href)) return false;
+  if (local || pipEntry(href) || isEmbedPage(href)) return false;
   const url = new URL(href);
   const forced = url.searchParams.get("intro") === "1";
   if ([...url.searchParams.keys()].some((k) => k !== "intro" && k !== "world"))
@@ -260,7 +261,7 @@ export function playNewWorldIntro({ arrival = false } = {}) {
   const logo = worldLogo({ href: context.href, storage, fresh: true });
   showToolbarLogo(logo);
   if (introSeen(storage)) return;
-  if (titleIntroAllowed(context) || (arrival && pipEntry(context.href)))
+  if (titleIntroAllowed(context) || (arrival && pipEntry(context.href) && !isEmbedPage(context.href)))
     playTitleIntro({
       storage: null,
       logo,

@@ -151,7 +151,7 @@ const $ = (id) => document.getElementById(id);
 const {
   tableName,
   startingPack,
-  startingPip,
+  startingPip, embedded,
   sharedWorldId,
   sharedSession,
   saveKey: SAVE_KEY,
@@ -2640,7 +2640,7 @@ installSharedControls({ session: sharedSession });
 installToolbar({
   session: sharedSession,
   getWorld: () => world,
-  allowShared: () => !localRuntime(),
+  allowShared: () => !localRuntime() && !embedded,
   // Leaving the world being played: nothing saves it again.
   stopSaving: () => {
     saveBlocked = true;
@@ -2710,7 +2710,7 @@ onTitleWake(() => {
   });
   gone.observe(document.documentElement, { childList: true });
 });
-if (pipPrelude() && openingTable && !pipHeard(world)) {
+if (!embedded && pipPrelude() && openingTable && !pipHeard(world)) {
   playTitleIntro({ cardOnly: true, storage: null });
   holdMusicForTitle();
 }

@@ -33,13 +33,19 @@ describe("link preview tags", () => {
     expect(data.name).toBe(tag("og:title"));
     expect(data.description).toBe(tag("description"));
     expect(data.image).toBe(tag("og:image"));
-    expect(tag("twitter:card")).toBe("summary_large_image");
+    expect(tag("twitter:card")).toBe("player");
+    expect(tag("twitter:site")).toBe("@lonelyforestAi");
+    expect(tag("twitter:player")).toBe("https://lonelyforest.com/embed");
+    expect(tag("twitter:player:width")).toBe("480");
+    expect(tag("twitter:player:height")).toBe("480");
     for (const key of ["og:image", "twitter:image"]) {
       const url = new URL(tag(key));
       expect(url.protocol, key).toBe("https:");
       const file = new URL(url.pathname.replace(/^\/card-game\//, ""), game);
       expect(statSync(file).size, key).toBeLessThan(5_000_000);
     }
+    expect(tag("og:image")).toMatch(/\/lonely-forest\.jpg$/);
+    expect(tag("twitter:image")).toMatch(/\/lonely-forest-square\.jpg$/);
     expect(tag("og:image:width")).toBe("1200");
     expect(tag("og:image:height")).toBe("630");
   });

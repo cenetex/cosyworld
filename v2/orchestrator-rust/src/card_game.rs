@@ -23,13 +23,53 @@ pub(super) fn text_router<S: Clone + Send + Sync + 'static>(
 
 use axum::{
     extract::{Path, RawQuery},
-    http::{header, HeaderMap, Method, StatusCode},
+    http::{header, HeaderMap, Method, StatusCode, Uri},
     response::{IntoResponse, Redirect, Response},
     routing::get,
     Router,
 };
 
 const CSP: &str = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'";
+const EMBED_FRAME_ANCESTORS: &str =
+    "frame-ancestors 'self' https://x.com https://*.x.com https://twitter.com https://*.twitter.com";
+
+fn valid_embed_param(value: &str) -> bool {
+    (1..=64).contains(&value.len())
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))
+}
+
+fn embed_player_path(path: &str, query: Option<&str>) -> String {
+    let base = if matches!(path, "/pip" | "/pip/" | "/embed/pip" | "/embed/pip/") {
+        "/embed/pip"
+    } else {
+        "/embed"
+    };
+    let Some(query) = query else {
+        return base.to_string();
+    };
+    let mut forwarded = Vec::new();
+    let mut seen_pack = false;
+    let mut seen_table = false;
+    for pair in query.split('&') {
+        let Some((key, value)) = pair.split_once('=') else {
+            continue;
+        };
+        if key == "pack" && !seen_pack && valid_embed_param(value) {
+            seen_pack = true;
+            forwarded.push(format!("pack={value}"));
+        } else if key == "table" && !seen_table && valid_embed_param(value) {
+            seen_table = true;
+            forwarded.push(format!("table={value}"));
+        }
+    }
+    if forwarded.is_empty() {
+        base.to_string()
+    } else {
+        format!("{base}?{}", forwarded.join("&amp;"))
+    }
+}
 
 fn sanitize_asset_base(raw: &str) -> Option<String> {
     let trimmed = raw.trim().trim_end_matches('/');
@@ -86,6 +126,10 @@ pub(super) fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/", get(index))
         .route("/pip", get(index))
         .route("/pip/", get(index))
+        .route("/embed", get(embed_index))
+        .route("/embed/", get(embed_index))
+        .route("/embed/pip", get(embed_index))
+        .route("/embed/pip/", get(embed_index))
         .route("/make", get(authoring_index))
         .route("/make/", get(authoring_index))
         .route(
@@ -108,7 +152,7 @@ async fn download() -> Response {
     (StatusCode::FOUND, [(header::LOCATION, DOWNLOAD_URL)]).into_response()
 }
 
-async fn index(headers: HeaderMap) -> Response {
+async fn index(uri: Uri, headers: HeaderMap) -> Response {
     let budget = narrative::client_budget_ms();
     let Some((_, page)) = cosyworld_orchestrator::card_assets::get("index.html") else {
         return StatusCode::NOT_FOUND.into_response();
@@ -118,6 +162,14 @@ async fn index(headers: HeaderMap) -> Response {
         &format!(r#"name="cosy-story-budget-ms" content="{budget}""#),
         1,
     );
+    let player_path = embed_player_path(uri.path(), uri.query());
+    if player_path != "/embed" {
+        page = page.replacen(
+            r#"name="twitter:player" content="https://lonelyforest.com/embed""#,
+            &format!(r#"name="twitter:player" content="https://lonelyforest.com{player_path}""#),
+            1,
+        );
+    }
     if let Some(host) = headers
         .get(header::HOST)
         .and_then(|value| value.to_str().ok())
@@ -160,8 +212,19 @@ async fn index(headers: HeaderMap) -> Response {
     response
 }
 
-async fn authoring_index(headers: HeaderMap) -> Response {
-    let mut response = index(headers).await;
+async fn embed_index(uri: Uri, headers: HeaderMap) -> Response {
+    let mut response = index(uri, headers).await;
+    let policy = csp_with_asset_base(CSP, asset_base_url().as_deref())
+        .replace("frame-ancestors 'self'", EMBED_FRAME_ANCESTORS);
+    response.headers_mut().insert(
+        header::CONTENT_SECURITY_POLICY,
+        policy.parse().expect("embed policy uses ASCII constants"),
+    );
+    response
+}
+
+async fn authoring_index(uri: Uri, headers: HeaderMap) -> Response {
+    let mut response = index(uri, headers).await;
     let base = csp_with_asset_base(CSP, asset_base_url().as_deref());
     let policy = base
         .replace("img-src 'self' data:", "img-src 'self' data: blob:")
@@ -182,10 +245,11 @@ async fn asset(
     Path(path): Path<String>,
     RawQuery(query): RawQuery,
     method: Method,
+    uri: Uri,
     headers: HeaderMap,
 ) -> Response {
     if path == "index.html" {
-        return index(headers).await;
+        return index(uri, headers).await;
     }
     let Some(etag) = cosyworld_orchestrator::card_assets::etag(&path) else {
         return StatusCode::NOT_FOUND.into_response();
@@ -250,21 +314,33 @@ mod tests {
 
     #[tokio::test]
     async fn the_root_page_is_the_card_table_and_classic_is_retired() {
-        let response = request("/?table=release-check", "GET").await;
-        assert_eq!(response.status(), StatusCode::OK);
+        let root = request("/", "GET").await;
+        assert_eq!(root.status(), StatusCode::OK);
         assert_eq!(
-            response.headers()["x-cosyworld-card-version"],
+            root.headers()["x-cosyworld-card-version"],
             env!("CARGO_PKG_VERSION")
         );
-        assert_eq!(response.headers()[header::CACHE_CONTROL], "no-store");
+        assert_eq!(root.headers()[header::CACHE_CONTROL], "no-store");
+        let root_body = to_bytes(root.into_body(), usize::MAX).await.unwrap();
+        assert_eq!(&root_body[..], include_bytes!("../../card-game/index.html"));
+        let response = request("/?table=release-check", "GET").await;
+        assert_eq!(response.status(), StatusCode::OK);
         let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
-        assert_eq!(&body[..], include_bytes!("../../card-game/index.html"));
+        assert!(std::str::from_utf8(&body).unwrap().contains(
+            r#"name="twitter:player" content="https://lonelyforest.com/embed?table=release-check""#
+        ));
         let response = request("/classic", "GET").await;
         assert_eq!(response.status(), StatusCode::NOT_FOUND);
     }
 
     #[tokio::test]
     async fn pip_card_aliases_serve_the_current_table() {
+        let expected = std::str::from_utf8(include_bytes!("../../card-game/index.html"))
+            .unwrap()
+            .replace(
+                r#"name="twitter:player" content="https://lonelyforest.com/embed""#,
+                r#"name="twitter:player" content="https://lonelyforest.com/embed/pip""#,
+            );
         for path in ["/pip", "/pip/", "/pip?utm_source=card"] {
             for method in ["GET", "HEAD"] {
                 let response = request(path, method).await;
@@ -273,7 +349,7 @@ mod tests {
                 assert_eq!(response.headers()[header::CONTENT_SECURITY_POLICY], CSP);
                 let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
                 if method == "GET" {
-                    assert_eq!(&body[..], include_bytes!("../../card-game/index.html"));
+                    assert_eq!(std::str::from_utf8(&body).unwrap(), expected);
                 } else {
                     assert!(body.is_empty());
                 }
@@ -565,6 +641,82 @@ mod tests {
             assert!(page.contains(&format!(
                 r#"property="og:image" content="{origin}card-game/assets/share/lonely-forest.jpg""#
             )));
+            assert!(page.contains(&format!(
+                r#"name="twitter:image" content="{origin}card-game/assets/share/lonely-forest-square.jpg""#
+            )));
+            assert!(page.contains(&format!(r#"name="twitter:player" content="{origin}embed""#)));
+        }
+    }
+
+    #[tokio::test]
+    async fn embed_routes_allow_x_framing_and_preserve_safe_link_targets() {
+        let embed_csp = CSP.replace("frame-ancestors 'self'", EMBED_FRAME_ANCESTORS);
+        for path in ["/embed", "/embed/", "/embed/pip", "/embed/pip/"] {
+            for method in ["GET", "HEAD"] {
+                let response = request(path, method).await;
+                assert_eq!(response.status(), StatusCode::OK, "{method} {path}");
+                assert_eq!(response.headers()[header::CACHE_CONTROL], "no-store");
+                assert_eq!(
+                    response.headers()[header::CONTENT_SECURITY_POLICY],
+                    embed_csp.as_str()
+                );
+                let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+                if method == "HEAD" {
+                    assert!(body.is_empty());
+                } else {
+                    let page = std::str::from_utf8(&body).unwrap();
+                    let expected = if path.contains("pip") {
+                        "https://lonelyforest.com/embed/pip"
+                    } else {
+                        "https://lonelyforest.com/embed"
+                    };
+                    assert!(
+                        page.contains(&format!(r#"name="twitter:player" content="{expected}""#))
+                    );
+                }
+            }
+        }
+        for path in ["/", "/pip", "/card-game/", "/privacy"] {
+            assert_eq!(
+                request(path, "GET").await.headers()[header::CONTENT_SECURITY_POLICY],
+                CSP
+            );
+        }
+        assert!(
+            !request("/make", "GET").await.headers()[header::CONTENT_SECURITY_POLICY]
+                .to_str()
+                .unwrap()
+                .contains("https://x.com")
+        );
+        for (path, expected) in [
+            (
+                "/?pack=greek-drama",
+                "https://lonelyforest.com/embed?pack=greek-drama",
+            ),
+            (
+                "/?table=night",
+                "https://lonelyforest.com/embed?table=night",
+            ),
+            (
+                "/pip?table=night",
+                "https://lonelyforest.com/embed/pip?table=night",
+            ),
+            (
+                "/?pack=greek-drama&table=night",
+                "https://lonelyforest.com/embed?pack=greek-drama&amp;table=night",
+            ),
+            ("/?world=secret", "https://lonelyforest.com/embed"),
+            ("/?utm_source=x", "https://lonelyforest.com/embed"),
+            ("/?pack=bad%22quote", "https://lonelyforest.com/embed"),
+        ] {
+            let body = to_bytes(request(path, "GET").await.into_body(), usize::MAX)
+                .await
+                .unwrap();
+            let page = std::str::from_utf8(&body).unwrap();
+            assert!(
+                page.contains(&format!(r#"name="twitter:player" content="{expected}""#)),
+                "{path}"
+            );
         }
     }
 

@@ -24,6 +24,7 @@ it("opens the physical card in its own slot without the title intro", async () =
     const href = `https://lonelyforest.com${path}`;
     expect(pipEntry(href)).toBe(true);
     expect(await openTableSession(href)).toMatchObject({
+      embedded: false,
       startingPip: true,
       saveKey: `${SAVE_BASE}.entry.pip`,
       sharedSession: null,
@@ -31,6 +32,46 @@ it("opens the physical card in its own slot without the title intro", async () =
     expect(titleIntroAllowed({ href })).toBe(false);
     expect(worldLogoKey(href)).toBe("entry:pip");
   }
+  for (const path of ["/embed/pip", "/embed/pip/", "/embed/pip?utm_source=x"]) {
+    const href = `https://lonelyforest.com${path}`;
+    expect(pipEntry(href)).toBe(true);
+    expect(await openTableSession(href)).toMatchObject({
+      embedded: true,
+      startingPip: true,
+      saveKey: `${SAVE_BASE}.entry.pip`,
+      sharedSession: null,
+    });
+    expect(titleIntroAllowed({ href })).toBe(false);
+    expect(worldLogoKey(href)).toBe("entry:pip");
+  }
+  let connected = false;
+  expect(
+    await openTableSession("https://lonelyforest.com/embed?world=w1", () => {
+      connected = true;
+      return null;
+    }),
+  ).toMatchObject({
+    embedded: true,
+    startingPip: false,
+    sharedWorldId: null,
+    sharedSession: null,
+    saveKey: SAVE_BASE,
+  });
+  expect(connected).toBe(false);
+  expect(
+    await openTableSession("https://lonelyforest.com/embed?pack=greek-drama"),
+  ).toMatchObject({
+    embedded: true,
+    startingPack: { id: "greek-drama" },
+    saveKey: `${SAVE_BASE}.pack.greek-drama`,
+  });
+  expect(
+    await openTableSession("https://lonelyforest.com/embed?table=night"),
+  ).toMatchObject({
+    embedded: true,
+    tableName: "night",
+    saveKey: `${SAVE_BASE}.night`,
+  });
   for (const path of [
     "/",
     "/piper",
