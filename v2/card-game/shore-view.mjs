@@ -491,8 +491,7 @@ export function createShoreView({
     const { stage: rect, dock: dockTop } = measure(t0);
     const { width, height } = rect;
     if (!width || !height) return;
-    const density = shoreDensity(width, height, devicePixelRatio, scale,
-      !weak && state.id === "greek-harbor");
+    const density = shoreDensity(width, height, devicePixelRatio, scale, !weak);
     const w = Math.round(width * density),
       h = Math.round(height * density);
     if (canvas.width !== w || canvas.height !== h) {
