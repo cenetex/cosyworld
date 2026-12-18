@@ -55,7 +55,12 @@ function measure(asset) {
 const measured = new Map(publicAssets.map((asset) => [asset, measure(asset)]));
 const media = Object.fromEntries(
   publicAssets
-    .filter(({ contentType }) => /^(image|audio)\//.test(contentType))
+    .filter(
+      ({ contentType }) =>
+        /^(image|audio)\//.test(contentType) ||
+        contentType === "model/gltf-binary" ||
+        contentType === "application/octet-stream",
+    )
     .map((asset) => [asset.file, measured.get(asset).hash]),
 );
 const manifest = `${JSON.stringify(media, null, 2)}\n`;
@@ -72,7 +77,10 @@ const assets = publicAssets.map((asset) => ({
 const identity = hash(JSON.stringify(assets.map(({ file, hash }) => [file, hash])));
 
 const isMedia = (type) =>
-  !type.startsWith("image/svg+xml") && /^(image|audio|video)\//.test(type);
+  !type.startsWith("image/svg+xml") &&
+  (/^(image|audio|video)\//.test(type) ||
+    type === "model/gltf-binary" ||
+    type === "application/octet-stream");
 const files = Object.fromEntries(
   assets.map(({ file, contentType, hash, size, source, offset }) => [
     `card-game/${file}`,

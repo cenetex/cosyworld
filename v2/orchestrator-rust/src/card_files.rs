@@ -41,9 +41,13 @@ pub struct Store {
 
 pub fn is_media(content_type: &str) -> bool {
     !content_type.starts_with("image/svg+xml")
-        && ["image/", "audio/", "video/"]
+        && (["image/", "audio/", "video/"]
             .iter()
             .any(|prefix| content_type.starts_with(prefix))
+            || matches!(
+                content_type,
+                "model/gltf-binary" | "application/octet-stream"
+            ))
 }
 
 impl Store {

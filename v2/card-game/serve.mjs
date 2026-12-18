@@ -24,7 +24,10 @@ function storyBudget() {
 }
 const fingerprints = new Map();
 const isMedia = (type) =>
-  !type.startsWith("image/svg+xml") && /^(image|audio|video)\//.test(type);
+  !type.startsWith("image/svg+xml") &&
+  (/^(image|audio|video)\//.test(type) ||
+    type === "model/gltf-binary" ||
+    type === "application/octet-stream");
 
 async function fingerprint(handle, key, offset) {
   const stat = await handle.stat({ bigint: true });
@@ -246,7 +249,7 @@ export function createServer({
         asset.offset,
       );
       const etag = `"${hash}"`;
-      const media = isMedia(asset.contentType) || asset.contentType === "model/gltf-binary";
+      const media = isMedia(asset.contentType);
       headers.ETag = media ? etag : `W/${etag}`;
       headers["Cache-Control"] =
         url.search === `?v=${hash}`

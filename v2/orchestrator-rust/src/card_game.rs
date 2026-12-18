@@ -31,6 +31,56 @@ use axum::{
 
 const CSP: &str = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'";
 
+fn sanitize_asset_base(raw: &str) -> Option<String> {
+    let trimmed = raw.trim().trim_end_matches('/');
+    let rest = trimmed
+        .strip_prefix("https://")
+        .or_else(|| trimmed.strip_prefix("http://"))?;
+    let host = rest.split('/').next()?;
+    if host.is_empty()
+        || !trimmed.bytes().all(|b| {
+            b.is_ascii_graphic() && !matches!(b, b'\'' | b'"' | b';' | b'<' | b'>' | b'\\')
+        })
+    {
+        return None;
+    }
+    Some(trimmed.to_string())
+}
+
+fn asset_base_url() -> Option<String> {
+    std::env::var("COSYWORLD_ASSET_BASE_URL")
+        .ok()
+        .and_then(|value| sanitize_asset_base(&value))
+}
+
+fn csp_origin(base: &str) -> &str {
+    let scheme_len = if base.starts_with("https://") { 8 } else { 7 };
+    match base[scheme_len..].find('/') {
+        Some(idx) => &base[..scheme_len + idx],
+        None => base,
+    }
+}
+
+fn csp_with_asset_base(policy: &str, asset_base: Option<&str>) -> String {
+    let Some(base) = asset_base else {
+        return policy.to_string();
+    };
+    let origin = csp_origin(base);
+    policy
+        .replace(
+            "img-src 'self' data:",
+            &format!("img-src 'self' data: {origin}"),
+        )
+        .replace(
+            "connect-src 'self'",
+            &format!("connect-src 'self' {origin}"),
+        )
+        .replace(
+            "media-src 'self' blob:",
+            &format!("media-src 'self' blob: {origin}"),
+        )
+}
+
 pub(super) fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
     Router::new()
         .route("/", get(index))
@@ -87,7 +137,24 @@ async fn index(headers: HeaderMap) -> Response {
             1,
         );
     }
+    let asset_base = asset_base_url();
+    if let Some(base) = asset_base.as_deref() {
+        page = page.replacen(
+            "<head>",
+            &format!("<head><meta name=\"cosy-asset-base\" content=\"{base}\">"),
+            1,
+        );
+    }
     let mut response = serve("index.html");
+    if asset_base.is_some() {
+        let policy = csp_with_asset_base(CSP, asset_base.as_deref());
+        response.headers_mut().insert(
+            header::CONTENT_SECURITY_POLICY,
+            policy
+                .parse()
+                .expect("asset base policy uses ASCII constants"),
+        );
+    }
     *response.body_mut() = page.into();
     response.headers_mut().remove(header::CONTENT_LENGTH);
     response
@@ -95,7 +162,8 @@ async fn index(headers: HeaderMap) -> Response {
 
 async fn authoring_index(headers: HeaderMap) -> Response {
     let mut response = index(headers).await;
-    let policy = CSP
+    let base = csp_with_asset_base(CSP, asset_base_url().as_deref());
+    let policy = base
         .replace("img-src 'self' data:", "img-src 'self' data: blob:")
         .replace(
             "connect-src 'self'",
@@ -603,5 +671,31 @@ mod tests {
             assert_eq!(revalidated.status(), StatusCode::NOT_MODIFIED);
             assert_eq!(revalidated.headers()[header::VARY], "accept-encoding");
         }
+    }
+
+    #[test]
+    fn asset_base_urls_are_validated_and_reflected_in_csp() {
+        assert_eq!(
+            sanitize_asset_base(" https://assets.lonelyforest.com/ "),
+            Some("https://assets.lonelyforest.com".to_string())
+        );
+        assert_eq!(
+            sanitize_asset_base("https://assets.lonelyforest.com/v1/"),
+            Some("https://assets.lonelyforest.com/v1".to_string())
+        );
+        for bad in [
+            "",
+            "javascript:alert(1)",
+            "https://",
+            "https://assets.lonelyforest.com; script-src *",
+            "https://assets.lonelyforest.com 'unsafe-inline'",
+        ] {
+            assert_eq!(sanitize_asset_base(bad), None, "{bad}");
+        }
+        assert_eq!(csp_with_asset_base(CSP, None), CSP);
+        let with_cdn = csp_with_asset_base(CSP, Some("https://assets.lonelyforest.com/prefix"));
+        assert!(with_cdn.contains("img-src 'self' data: https://assets.lonelyforest.com;"));
+        assert!(with_cdn.contains("connect-src 'self' https://assets.lonelyforest.com;"));
+        assert!(with_cdn.contains("media-src 'self' blob: https://assets.lonelyforest.com;"));
     }
 }

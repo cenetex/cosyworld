@@ -32,7 +32,7 @@ const IMAGE = [
   "scripts/compile-release-binary.sh",
   "scripts/release-rustc-wrapper.sh",
 ];
-const MEDIA = ["png", "webp", "jpg", "jpeg", "gif", "avif", "mp3", "m4a", "ogg", "wav", "mp4", "webm"];
+const MEDIA = ["png", "webp", "jpg", "jpeg", "gif", "avif", "mp3", "m4a", "ogg", "wav", "mp4", "webm", "bin", "glb"];
 const git = (...args) =>
   execFileSync("git", args, { encoding: "utf8", maxBuffer: 1 << 26 });
 
@@ -46,7 +46,10 @@ const SERVER = ["v2/orchestrator-rust/"];
 export const serverInput = (file) => imageInput(file) && SERVER.some((dir) => file.startsWith(dir));
 
 const isMedia = (type) =>
-  !type.startsWith("image/svg+xml") && /^(image|audio|video)\//.test(type);
+  !type.startsWith("image/svg+xml") &&
+  (/^(image|audio|video)\//.test(type) ||
+    type === "model/gltf-binary" ||
+    type === "application/octet-stream");
 
 export function neededMedia(assets, serving, changed) {
   const needed = assets.filter(({ file, contentType, source, offset = 0 }) => {

@@ -8,7 +8,7 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
-    paths-ignore: ["**.md", "docs/**", "sites/**", "test/**", "v2/docs/**", "v2/tests/**", "v2/mvp.sh"]
+    paths-ignore: ["**.md", "docs/**", "git-hooks/**", "infra/**", "reference-library/**", "sites/**", "test/**", "v2/desktop/**", "v2/discord-gateway/**", "v2/docs/**", "v2/mvp.sh", "v2/social/**", "v2/tests/**", "v2/world-check-rust/**"]
   schedule:
     - cron: "23 */2 * * *"
   workflow_dispatch:
@@ -493,13 +493,6 @@ jobs:
       - name: Checkout committed release
         uses: actions/checkout@v7
 
-      - name: Checkout pinned SRD 5.1 source
-        uses: actions/checkout@v7
-        with:
-          repository: Tabyltop/CC-SRD
-          ref: c05c0438ea6c638bb7cb25224d97c9bd0e187c49
-          path: reference-library/rpg-systems/sources/cc-srd-5e
-
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
@@ -536,13 +529,6 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
-
-      - name: Checkout pinned SRD 5.1 source
-        uses: actions/checkout@v7
-        with:
-          repository: Tabyltop/CC-SRD
-          ref: c05c0438ea6c638bb7cb25224d97c9bd0e187c49
-          path: reference-library/rpg-systems/sources/cc-srd-5e
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -600,8 +586,6 @@ jobs:
       - name: Verify Rust orchestrator tests
         run: bash v2/scripts/check-rust.sh test
 
-  # Lint runs beside the tests, not after them. Clippy builds in its own empty
-  # target directory, so it needs no Cargo cache.
   production-rust-lint:
     name: Production Rust architecture and lint
     needs: [release-owner]
@@ -619,6 +603,17 @@ jobs:
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Restore Cargo clippy cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            ~/.cache/cosyworld-clippy-target
+          key: ${{ runner.os }}-cargo-clippy-v1-${{ hashFiles('v2/orchestrator-rust/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-cargo-clippy-v1-
+
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
@@ -627,7 +622,7 @@ jobs:
       - name: Check Rust architecture
         run: |
           bash v2/scripts/check-main-size.sh
-          bash v2/scripts/check-rust-lint.sh
+          COSYWORLD_CLIPPY_TARGET_DIR="$HOME/.cache/cosyworld-clippy-target" bash v2/scripts/check-rust-lint.sh
 
   production-gate:
     name: V2 production deployment gate

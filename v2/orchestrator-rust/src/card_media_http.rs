@@ -74,7 +74,7 @@ pub(super) fn serve(
     method: &Method,
     request: &HeaderMap,
 ) -> Response {
-    let media = is_media(content_type) || content_type == "model/gltf-binary";
+    let media = is_media(content_type);
     let bytes: Bytes = bytes.into();
     let immutable = query.and_then(|value| value.strip_prefix("v="))
         == etag

@@ -13,6 +13,7 @@ dist/
 build/
 output/
 coverage/
+/target/
 
 # Logs
 *.log

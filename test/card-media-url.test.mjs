@@ -35,6 +35,37 @@ describe("card media URLs", () => {
     ])
       expect(mediaUrl(source)).toBe(source);
   });
+  it("versions stage mesh packs and 3D models", () => {
+    for (const path of [
+      "assets/fate-stage/shared.bin",
+      "assets/black-pond/vale.glb",
+    ]) {
+      const url = new URL(mediaUrl(`./${path}`));
+      expect(url.searchParams.get("v")).toBe(hashes[path]);
+    }
+  });
+  it("maps media and 3D assets to content-addressed CDN URLs when assetBase is set", () => {
+    const cdn = "https://assets.lonelyforest.com/";
+    expect(mediaUrl("./assets/station.png", cdn)).toBe(
+      `https://assets.lonelyforest.com/sha256/${hashes["assets/station.png"]}.png`,
+    );
+    expect(mediaUrl("./assets/music/station-1.mp3?v=old#t=5", cdn)).toBe(
+      `https://assets.lonelyforest.com/sha256/${hashes["assets/music/station-1.mp3"]}.mp3#t=5`,
+    );
+    expect(mediaUrl("./assets/fate-stage/shared.bin", cdn)).toBe(
+      `https://assets.lonelyforest.com/sha256/${hashes["assets/fate-stage/shared.bin"]}.bin`,
+    );
+    expect(mediaUrl("./assets/black-pond/vale.glb", cdn)).toBe(
+      `https://assets.lonelyforest.com/sha256/${hashes["assets/black-pond/vale.glb"]}.glb`,
+    );
+    for (const untouched of [
+      "https://example.com/card-game/assets/station.png",
+      "data:image/png;base64,AA==",
+      "blob:https://example.com/test",
+      "./generated/new.png",
+    ])
+      expect(mediaUrl(untouched, cdn)).toBe(untouched);
+  });
   it("records the actual bytes for a scene image and a music track", () => {
     for (const path of ["assets/station.png", "assets/music/station-1.mp3"]) {
       const bytes = readFileSync(new URL(path, root));

@@ -1,3 +1,4 @@
+import { mediaUrl } from "./media.mjs";
 import { portraitHeads } from "./shore-focus.mjs";
 import { modelFamily } from "./stage-cast.mjs";
 import { voidModels, voidSeed } from "./void-models.mjs";
@@ -24,9 +25,11 @@ async function fetchModel(name, signal) {
     const { greekModels } = await import("./greek-models.mjs");
     return (residents ??= greekModels())(name, signal);
   }
-  const url = new URL(
-    "./assets/black-pond/" + (playable(name) ? "" : "cast/") + name + ".glb",
-    import.meta.url,
+  const url = mediaUrl(
+    new URL(
+      "./assets/black-pond/" + (playable(name) ? "" : "cast/") + name + ".glb",
+      import.meta.url,
+    ).href,
   );
   const response = await fetch(url, { signal });
   if (!response.ok) throw new Error("Cannot load " + name);
