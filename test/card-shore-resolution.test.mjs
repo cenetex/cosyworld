@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { shoreDensity, shoreResolution } from "../v2/card-game/shore-view.mjs";
+import { shoreDensity, shorePace, shoreResolution } from "../v2/card-game/shore-view.mjs";
 
 vi.mock("../v2/card-game/depth-parallax-view.mjs", () => ({ renderDepth() {} }));
 
@@ -30,6 +30,28 @@ describe("Shore rendering resolution", () => {
     expect(frames(1, 40)).toBe(0.8);
     expect(frames(75, 40)).toBe(1);
     expect(frames(150, 40)).toBe(1);
+  });
+
+  it("drops detail at once when a frame takes several times its budget", () => {
+    const sample = shoreResolution(false);
+    sample(300);
+    expect(sample(0)).toBe(1);
+    sample(300);
+    expect(sample(0)).toBe(0.8);
+    for (let i = 0; i < 4; i++) sample(300);
+    expect(sample(0)).toBe(0.5);
+  });
+
+  it("rests as long as a slow frame took and not at all after a quick one", () => {
+    const pace = shorePace();
+    expect(pace.rest(1000)).toBe(0);
+    pace.drew(1000);
+    expect(pace.rest(1900)).toBe(900);
+    expect(pace.rest(1916)).toBe(900);
+    pace.drew(2800);
+    expect(pace.rest(2840)).toBe(0);
+    pace.drew(2840);
+    expect(pace.rest(3090)).toBe(0);
   });
 
   it("keeps the lower ceiling on weak devices and resets recovery on stalls", () => {

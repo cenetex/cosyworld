@@ -148,7 +148,7 @@ let browser;
 try {
   browser = await chromium.launch({
     args:
-      process.platform === "darwin"
+      process.platform === "darwin" && !process.env.SWIFTSHADER
         ? ["--use-angle=metal", "--enable-gpu"]
         : ["--enable-unsafe-swiftshader"],
   });
