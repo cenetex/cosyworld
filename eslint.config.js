@@ -77,5 +77,18 @@ export default [
     rules: {
       'no-undef': 'error'
     }
+  },
+  {
+    files: ['v2/card-game/world/**/*.mjs', 'v2/card-game/migrations/**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: {
+        structuredClone: 'readonly'
+      }
+    },
+    rules: {
+      'no-undef': 'error'
+    }
   }
 ];

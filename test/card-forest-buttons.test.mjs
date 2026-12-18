@@ -24,12 +24,12 @@ import {
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { portrait } from "../v2/card-game/scene.mjs";
+import { avatarImage } from "../v2/card-game/scarves.mjs";
 import {
   LOCAL_UPGRADES_KEY,
-  avatarImage,
   rememberLocalUpgrades,
   wearLocalUpgrades,
-} from "../v2/card-game/scarves.mjs";
+} from "../v2/card-game/local-upgrades.mjs";
 
 const PACK = "lonely-forest";
 const COTTAGE = "forest-cottage";
