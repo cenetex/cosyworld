@@ -17,9 +17,15 @@ export const corpseAt = (s, id, place) => {
   if (a?.fate?.state !== "shade" || !place || burialPlace(s, id) !== place) return false;
   return packPeople[id]?.burialPlace === place || a.place !== place || Boolean(a.fate.heard && shadeUnseen(s, id));
 };
-// A buried player waits among the dead; no other play is theirs.
+// A buried player waits among the dead, and once the Obols reach them they
+// cross the river and wander the Aether: its paths and its shades are theirs,
+// nothing of the living world is. After oblivion, only waiting is left.
+const buriedWait = (a) => a.kind === "wait" && !a.sleep;
+const buriedPlay = (a) => buriedWait(a) || a.kind === "expedition" ||
+  (a.kind === "talk" && a.phase === "hear-shade");
 export const shadeOnly = (s, actor, a) =>
-  (fateOf(s, actor) !== "grave" || (a.kind === "wait" && humanAvatarIds.includes(actor))) &&
+  (fateOf(s, actor) !== "grave" || (humanAvatarIds.includes(actor) &&
+    (s.actors[actor].fate.oblivion ? buriedWait(a) : buriedPlay(a)))) &&
   (fateOf(s, a.target) !== "grave" || (a.kind === "talk" && a.phase === "hear-shade")) &&
   (!shadeUnseen(s, a.target) ||
     (corpseAt(s, a.target, s.actors[actor]?.place) &&

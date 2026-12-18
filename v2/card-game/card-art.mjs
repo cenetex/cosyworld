@@ -1,5 +1,5 @@
 import { accountRevision } from "./account-revision.mjs";
-import { riteCardOf } from "./world/burial.mjs";
+import { riteCardOf } from "./rules.mjs";
 import { createElysiumPortrait, UNNAMED_ELYSIUM_RESIDENT } from "./elysium-portrait.mjs";
 import {
   adoptPolynicesRitual, entityActive, fateCardOf, humanAvatar, levelOf, levelTier,

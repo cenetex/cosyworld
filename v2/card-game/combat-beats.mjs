@@ -4,7 +4,7 @@
 // wrote. Structured fields (damage, resolveBefore/After, outcome, lossCount,
 // and a "retreat" or "sent-home" move) are used when present; otherwise the
 // standoff state before the play and the rules' own English lines fill in.
-import { nameOf } from "./rules.mjs";
+import { currentActor, nameOf } from "./rules.mjs";
 
 export const COMBAT_VERBS = ["threaten", "guard", "intercept", "attack"];
 export const DEFEAT_MOVES = ["retreat", "sent-home"];
@@ -229,6 +229,11 @@ export function defeatSummary(beat) {
 
 // The death screen: the black shows only the dead player's own card, and
 // the words say what the living now owe the body.
+// The viewer's own death in this play, as a loss screen with no fight.
+export const deathAt = (before, after, locationId) => {
+  const id = currentActor(before);
+  return !before.actors[id]?.fate && after.actors?.[id]?.fate?.state === "shade" ? deathSummary(id, locationId) : null;
+};
 export function deathSummary(id, locationId) {
   return {
     title: "You have died.",

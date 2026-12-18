@@ -1,5 +1,5 @@
 import { followQuests, sideQuest } from "./hand-dock.mjs";
-import { riteCardOf } from "./world/burial.mjs";
+import { riteCardOf } from "./rules.mjs";
 import { lampCharge } from "./lamp-charge.mjs";
 import {
   createQuestEntries,
