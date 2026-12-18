@@ -326,6 +326,7 @@ const files = [
   "hand-state.mjs",
   "hand-dock.mjs",
   "hand-drag.mjs",
+  "hand-grab.mjs",
   "stage-reveal.mjs",
   "card-level-up.mjs",
   ...[

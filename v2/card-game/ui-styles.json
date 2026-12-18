@@ -54,6 +54,7 @@
     "#hand:has(>[data-quest-owner]) { scroll-snap-type: none }",
     "#hand>.card-frame:not([data-raised=\"true\"],[data-quest-owner]):has(~.card-frame:not([hidden])) { --art-inset: calc(var(--next-frame-overlap,var(--fan-overlap))+var(--next-level-edge,0px)) }",
     "#hand>.card-frame:not([hidden])~.want-frame:not([data-want=\"arcanum\"]) { --lean: calc(clamp(0,var(--fan-at) - 1,4) * var(--card-height) * .025); margin-left: calc(5px+var(--lean)+var(--layers-width) - var(--tucked,0px)) }",
+    "#hand>.card-frame[data-grabbed=\"true\"]>.card { filter: saturate(0.3); opacity: 0.22 }",
     "#hand>.card-frame[data-quest-owner] { rotate: 0deg; top: 0 }",
     "#hand>.want-frame:not([data-want=\"arcanum\"]) { --frame-width: var(--quest-width); --layers-width: calc(var(--level-width,0px)+min(var(--quest-depth),4) * var(--card-height) * 0.031+var(--quest-depth) * 2px); --quest-angle: min(4deg,16deg / max(1,var(--quest-depth))); --quest-depth: 0; align-self: flex-start; filter: none; height: calc(var(--card-height) / 2); margin-left: var(--layers-width); margin-right: var(--quest-gap); rotate: 0deg; top: var(--quest-inset); transform-origin: right top }",
     "#hand>.want-frame:not([data-want=\"arcanum\"])[data-raised=\"false\"] { --quest-pose: var(--quest-peek); --tucked: var(--quest-shift) }",

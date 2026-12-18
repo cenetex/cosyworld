@@ -3,7 +3,7 @@ const SAMPLE_MS = 90;
 const MIN_FLING = 0.25;
 const FRICTION = 0.94;
 
-export function dragToScroll(hand, { reducedMotion, view = globalThis } = {}) {
+export function dragToScroll(hand, { reducedMotion, view = globalThis, yieldTo = () => false } = {}) {
   let press = null,
     glide = 0,
     swallowClick = false;
@@ -41,17 +41,22 @@ export function dragToScroll(hand, { reducedMotion, view = globalThis } = {}) {
     stopGlide();
     press =
       e.pointerType !== "touch" && e.button === 0 && hand.scrollWidth > hand.clientWidth + 1
-        ? { id: e.pointerId, x: e.clientX, left: hand.scrollLeft, moving: false, samples: [[e.timeStamp, e.clientX]] }
+        ? { id: e.pointerId, x: e.clientX, y: e.clientY ?? 0, left: hand.scrollLeft, moving: false, samples: [[e.timeStamp, e.clientX]] }
         : null;
   });
   hand.addEventListener("pointermove", (e) => {
     if (!press || e.pointerId !== press.id) return;
-    if (!(e.buttons & 1)) {
+    if (!(e.buttons & 1) || yieldTo(e.pointerId)) {
       press = null;
       return;
     }
     const dx = e.clientX - press.x;
     if (!press.moving) {
+      const dy = (e.clientY ?? 0) - press.y;
+      if (Math.abs(dy) >= SLOP && Math.abs(dy) >= Math.abs(dx)) {
+        press = null;
+        return;
+      }
       if (Math.abs(dx) < SLOP) return;
       press.moving = true;
       hand.style.setProperty("scroll-snap-type", "none");

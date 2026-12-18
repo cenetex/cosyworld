@@ -1,4 +1,5 @@
 import { dragToScroll } from "./hand-drag.mjs";
+import { grabCards } from "./hand-grab.mjs";
 
 // A style set only when it changes, so an unchanged hand needs no new layout.
 export function setStyle(style, name, value) {
@@ -201,7 +202,31 @@ export function createHandDock({
     },
     { passive: false },
   );
-  dragToScroll(hand, { reducedMotion });
+  function playFromHand(card) {
+    if (card.dataset.selected !== "true") card.click();
+    const ready = actions.querySelectorAll("button[data-action]:enabled:not([hidden], [data-blocked])");
+    if (ready.length !== 1) return false;
+    ready[0].click();
+    return true;
+  }
+  const chosen = (card) =>
+    hand.querySelector(`.card[data-card="${CSS.escape(card.dataset.card)}"][data-selected="true"]`);
+  function pinFromHand(card) {
+    if (card.dataset.selected !== "true") card.click();
+    const beat = actions.closest("#action-beat");
+    return chosen(card) && beat && !beat.hidden ? beat.querySelector(".action-beat-cards") ?? beat : null;
+  }
+  const grab = grabCards(hand, {
+    reducedMotion,
+    onPlay: playFromHand,
+    onPin: pinFromHand,
+    onUnpin: (card) => chosen(card)?.click(),
+    ceiling: () => {
+      const beat = actions.closest("#action-beat");
+      return beat && !beat.hidden ? beat.getBoundingClientRect().top : null;
+    },
+  });
+  dragToScroll(hand, { reducedMotion, yieldTo: grab.owns });
   const firstAction = () => actions.querySelector("button:enabled:not([hidden])");
   hand.addEventListener("keydown", (e) => {
     if (
