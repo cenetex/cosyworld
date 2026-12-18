@@ -9,7 +9,7 @@ import { ismeneOpening } from "../shore/ismene.mjs";
 import { revealOpening } from "./card-browser-helpers.mjs";
 
 const scene = "greek-sanctuary", seer = "greek-tiresias";
-const out = new URL("../../research/ink-capture/sanctuary-framing/", import.meta.url);
+const out = new URL(process.env.INK_OUT || "../../research/ink-capture/sanctuary-framing/", import.meta.url);
 const key = "cosyworld.reflected-shore.v1.shoretest";
 
 const table = new Uint32Array(256).map((_, n) => {
@@ -70,8 +70,16 @@ const pick = "const camera = skyCamera(", drawn = "data.set(floorMark.projection
 const report = `window.inkSeen={c0:window.inkC0,used:Array.from(camera),w:width,h:height,figures:Object.fromEntries(
   state.actors.map(a=>{const pose=placement.get(a.figure),p=pose&&(pose.home??pose.point);if(!p)return[a.id,null];
   const head={x:p.x,y:p.y+pose.metres,z:p.z},at=q=>{const s=projectFoot(q,camera,width,height,level);return[s.left,s.top,s.depth];};
-  return[a.id,{head,foot:{x:p.x,y:p.y,z:p.z},headAt:at(head),footAt:at(p)}];}))};`;
+  return[a.id,{head,foot:{x:p.x,y:p.y,z:p.z},headAt:at(head),footAt:at(p),turn:pose.restTurn,slot:a.slot}];}))};`;
 
+// Round two: absolute cameras.
+const second = {
+  "6-sea-arrival": [-42.3, 9.0, -10.4, -0.5, 0.9, -0.10],
+  "7-look-up": [-43.6, 6.1, -15.2, 0, 0.8, 0.25],
+  "8-corner": [-41.8, 7.6, -12.6, -0.55, 0.85, -0.06],
+  "9-sea-arrival-wide": [-42.3, 9.0, -10.4, -0.5, 0.75, -0.10],
+  ...JSON.parse(process.env.INK_EXTRA || "{}"),
+};
 const round = n => Math.round(n * 1000) / 1000;
 function framings([x, y, z, yaw, zoom = 1, shift = 0], T, V) {
   const f = [Math.sin(yaw), -Math.cos(yaw)];
@@ -89,6 +97,7 @@ function framings([x, y, z, yaw, zoom = 1, shift = 0], T, V) {
     "4-one-corner": corner(-1),
     "4-one-corner+": corner(1),
     "5-back-figure": [bx, V.y + 0.3, bz, Math.atan2(T.x - bx, -(T.z - bz)), 1, 0],
+    ...second,
   };
 }
 
@@ -149,6 +158,7 @@ try {
     });
     const lines = [];
     for (const [key, camera] of Object.entries(framings(c0, T, V))) {
+      if (process.env.INK_ONLY && camera && !new RegExp(process.env.INK_ONLY).test(key)) continue;
       const name = key.replace("+", "");
       if (key.endsWith("+") && record.cornerYaw) continue;
       const shot = camera ? await shoot(time + " " + key, turn, camera) : first;
@@ -158,7 +168,7 @@ try {
       }
       await writeFile(new URL(name + ".png", dir), png(shot.width, shot.height, Buffer.from(shot.final, "base64")));
       const screen = Object.fromEntries(Object.entries(shot.seen.figures).map(([id, at]) =>
-        [id, at && { head: at.headAt.map(round), foot: at.footAt.map(round) }]));
+        [id, at && { head: at.headAt.map(round), foot: at.footAt.map(round), turn: round(at.turn) }]));
       lines.push("  " + JSON.stringify(name) + ": " + JSON.stringify({ camera: shot.seen.used.map(round), screen }));
       console.log(time, lines.at(-1));
     }
