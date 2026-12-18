@@ -44,6 +44,7 @@ import { dayOf, hear } from "./rumours.mjs";
 import { isNight } from "../level-tiers.mjs";
 import { rollDepthLoot, scatterPackLootTables } from "./loot.mjs";
 import { raiseItemLevel } from "./ecosystem.mjs";
+export { settleGraveObols } from "./grave-obols.mjs";
 import { findSanctuaries, isWildSanctuary, placeSanctuaries, validFoundSanctuaries } from "./wild-sanctuaries.mjs";
 
 const WILDERNESS = "wilderness";
