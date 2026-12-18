@@ -24,8 +24,9 @@ export function playLoss({
   cardColours,
   speed,
   reduced,
+  summary = defeatSummary(beat),
 }) {
-  const { title, changes, cards } = defeatSummary(beat);
+  const { title, changes, cards } = summary;
   const times = lossTimes({ speed, reduced });
   const layer = element("div", "defeat-reveal");
   layer.inert = true;
@@ -47,7 +48,7 @@ export function playLoss({
   }
   layer.append(row, line, captions);
   // The fight's cards and the place keep their card colours in the words.
-  const named = cardColours([...cards, beat.locationId]);
+  const named = cardColours([...cards, summary.locationId ?? beat?.locationId]);
   nameLetters([...line.children], title, named);
   changes.forEach(({ text }, i) =>
     nameLetters([...captions.children[i].lastChild.children], text, named),

@@ -1,4 +1,5 @@
 import { solarForm } from "./solar-forms.mjs";
+import { riteCardOf } from "./world/burial.mjs";
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder } from "./mystery-view.mjs";
 import { resolveEscape, transitionFoldHand, transitionHandTap } from "./hand-state.mjs";
@@ -94,7 +95,7 @@ import { showWorldTier } from "./world-level.mjs";
 import { worldLogoKey } from "./title-logo.mjs";
 import { memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
 import { characterSheet, renderCharacterSheet } from "./character-sheet.mjs";
-import { combatBeats } from "./combat-beats.mjs";
+import { combatBeats, deathSummary } from "./combat-beats.mjs";
 import { plainWaitEntry } from "./beats.mjs";
 import { installCombatSpeed } from "./combat-view.mjs";
 import { installSharedControls } from "./shared.mjs";
@@ -438,7 +439,7 @@ const pipPrelude = () => startingPip && !world.opening;
 // Pip and the Lamp, so both are known cards from the first look.
 const PIP_KNOWN = ["moth", "lamp"];
 const cardIsCovered = (id) => {
-  if (fateCardOf(world, id) || gateBoxLabel(world, id) || curseOffer(world, currentActor(world), id)) return false;
+  if (fateCardOf(world, id) || riteCardOf(world, id) || gateBoxLabel(world, id) || curseOffer(world, currentActor(world), id)) return false;
   const artSeen = isTarotKey(id) ? tarotArtSeen(world, id, encountered) : null;
   if (artSeen !== null) return !artSeen;
   return unmet(world, id) || (pipPrelude()
@@ -450,7 +451,7 @@ const unseenCards = () =>
 const cardIsClosed = (id) => cardIsCovered(id) || isLockedBox(world, id);
 const handCard = (id) => $("hand").querySelector(`.card[data-card="${id}"], .card[data-quest-id="${id}"]`);
 const cardBack = (id) => handCardBack(world, id);
-const rawName = (id) => fateName(fateCardOf(world, id)?.fate) ?? elysiumPortrait.name(id) ?? solarForm(world, id)?.name ?? nameOf(id);
+const rawName = (id) => fateName(fateCardOf(world, id)?.fate) ?? riteCardOf(world, id)?.name ?? elysiumPortrait.name(id) ?? solarForm(world, id)?.name ?? nameOf(id);
 const { sightKind, sightText, sightKey } = createBlindView(() => world, rawName);
 const visibleText = (text, line) => sightText(elysiumPortrait.text(coveredText(world, text, cardIsClosed, line)));
 const readTableText = (covered) => {
@@ -1476,6 +1477,8 @@ function performAction(action, revision) {
   storyStatus = "pending";
   thinkingStartedAt = performance.now();
   const from = world.actors[currentActor(world)].place;
+  const viewer = currentActor(world);
+  const died = !world.actors[viewer]?.fate && result.state.actors?.[viewer]?.fate?.state === "shade";
   const heldBefore = heldSelection();
   const beats = combatBeats(world, result.state, {
     viewer: currentActor(world),
@@ -1512,6 +1515,7 @@ function performAction(action, revision) {
     queueDiscoveries();
   };
   if (beats.length) presentCombat(beats, land);
+  else if (died) presentDeath(deathSummary(viewer, world.actors[viewer].place), land);
   else land();
   narrator.changed(action);
   restoreHandFocus();
@@ -1554,6 +1558,7 @@ const {
   hasCombatRelease,
   getTravelShown,
   presentCombat,
+  presentDeath,
   presentChange,
   cancelTravel,
   travel,

@@ -1,4 +1,5 @@
 import { accountRevision } from "./account-revision.mjs";
+import { riteCardOf } from "./world/burial.mjs";
 import { createElysiumPortrait, UNNAMED_ELYSIUM_RESIDENT } from "./elysium-portrait.mjs";
 import {
   adoptPolynicesRitual, entityActive, fateCardOf, humanAvatar, levelOf, levelTier,
@@ -145,6 +146,9 @@ export function createCardArt(worldId, redraw, send = (...a) => fetch(...a)) {
 export function tableItemArt(world, id, closed, drawings) {
   const fate = fateCardOf(world, id)?.fate;
   if (fate) return `./assets/fates/${fate}.webp`;
+  const rite = riteCardOf(world, id);
+  if (rite) return packMedia(rite.thing, "art") ??
+    (things[rite.thing]?.art ? `./${things[rite.thing].art}` : `./assets/${rite.thing}-card.png`);
   return playerGraveArt(world, id) ?? itemStateArt(world, id) ??
     (closed(id) ? null : drawings.tier(world, id)) ?? packMedia(id, "art") ??
     (things[id]?.art ? `./${things[id].art}` : `./assets/${id}-card.png`);

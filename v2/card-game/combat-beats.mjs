@@ -227,6 +227,19 @@ export function defeatSummary(beat) {
   };
 }
 
+// The death screen: the black shows only the dead player's own card, and
+// the words say what the living now owe the body.
+export function deathSummary(id, locationId) {
+  return {
+    title: "You have died.",
+    changes: [
+      { kind: "retreat", text: "Someone living must anoint, shroud and bury you." },
+    ],
+    cards: [id],
+    locationId,
+  };
+}
+
 // The loss screen in ms at 1×: the fade to black, the read once the words
 // are whole, the words leaving (and a breath after), and the slow lift onto
 // wherever the rules put the player. 2× halves it; reduced motion keeps the

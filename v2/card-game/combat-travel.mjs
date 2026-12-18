@@ -100,20 +100,41 @@ export function createCombatTravel({
     if (defeat) {
       // The hand stays away until the new place's hand is dealt (render).
       document.body.dataset.handAway = "true";
-      // The loss screen's song comes in on the black after three beats of
-      // silence (music-cues.mjs). Leaving the loss screen fades it out fully
-      // before the lift onto the next scene and its room song.
-      setLossCue(true);
-      music.cue("battle-loss");
-      await view.defeat(defeat);
-      if (mine !== combatRun) return;
-      music.cue(HUSH);
-      if (music.cueSounding)
-        await new Promise((done) =>
-          setTimeout(done, CUE_TRACKS["battle-loss"].fadeOut * 1000),
-        );
-      setLossCue(false);
+      if (!(await showLoss(view, mine, () => view.defeat(defeat)))) return;
     }
+    await finishLoss(view, mine, Boolean(defeat), land);
+  }
+  // The loss screen's song comes in on the black after three beats of
+  // silence (music-cues.mjs). Leaving the loss screen fades it out fully
+  // before the lift onto the next scene and its room song.
+  async function showLoss(view, mine, screen) {
+    setLossCue(true);
+    music.cue("battle-loss");
+    await screen();
+    if (mine !== combatRun) return false;
+    music.cue(HUSH);
+    if (music.cueSounding)
+      await new Promise((done) =>
+        setTimeout(done, CUE_TRACKS["battle-loss"].fadeOut * 1000),
+      );
+    setLossCue(false);
+    return true;
+  }
+  // Dying is a loss screen with no fight before it: the black, the dead
+  // player's own card and "You have died.", then the lift onto the fog.
+  async function presentDeath(summary, land) {
+    const mine = ++combatRun;
+    const view = combatStage();
+    setCovering(true);
+    travelShown = new Promise((resolve) => {
+      combatRelease = resolve;
+    });
+    updateCardCooldown();
+    document.body.dataset.handAway = "true";
+    if (!(await showLoss(view, mine, () => view.defeat(null, summary)))) return;
+    await finishLoss(view, mine, true, land);
+  }
+  async function finishLoss(view, mine, lost, land) {
     if (mine !== combatRun) return;
     await view.release();
     if (mine !== combatRun) return;
@@ -126,7 +147,7 @@ export function createCombatTravel({
     renderLog();
     // The black lifts slowly onto wherever the rules put the player; the
     // travel veil (already down) takes over from it.
-    travelVeil.classList.toggle("waking", Boolean(defeat));
+    travelVeil.classList.toggle("waking", lost);
     land(release);
     travelVeil.classList.remove("fainting");
   }
@@ -321,6 +342,7 @@ export function createCombatTravel({
     getTravelShown: () => travelShown,
     endCombat,
     presentCombat,
+    presentDeath,
     presentChange,
     cancelTravel,
     travel,

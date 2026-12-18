@@ -4,6 +4,7 @@ import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
 import { academyQuestText, priorRefusal } from "./rules.mjs";
+import { riteCardIds, riteCardOf, riteCardText } from "./world/burial.mjs";
 import { corpseAt, fateCardIds, fateCardOf, fateName, landedFateCard, shadeUnseen } from "./rules.mjs";
 import { curseOffer, placeCraftOutput, placeLightSource, travelLightRoutes } from "./rules.mjs";
 import { beastLairOf, exits, grudgeLockedCourses, isContestedTarget, isHeldAtPlace, isWithdrawn, mazeBlocksExit, ransomOf, seaLaneBlockedByGrudge, transportPlace, vengeanceOf } from "./rules.mjs";
@@ -99,6 +100,9 @@ export function availableCards(world) {
 function cardsAtTable(world) {
   const player = currentActor(world),
     here = world.actors[player].place;
+  // The dead see only themselves and the rites the living owe their body.
+  const rites = riteCardIds(world, player);
+  if (rites.length) return [player, ...rites];
   const items = Object.keys(things).filter(
     (id) =>
       entityActive(world, id) &&
@@ -171,7 +175,7 @@ export const metSince = (world, turn) =>
     world.opening?.met, world.packs?.[packPeople[id]?.packId]?.met,
   ].some((met) => met?.[id] > turn));
 export function cardType(id) {
-  return things[id] || id?.startsWith?.("fate:") ? "item" : people[id] ? "avatar" : "location";
+  return things[id] || id?.startsWith?.("fate:") || id?.startsWith?.("rite:") ? "item" : people[id] ? "avatar" : "location";
 }
 
 export function avatarPlays(world, id) {
@@ -326,6 +330,9 @@ function lightDirections(world, actor, steps) {
   ).join(" ");
 }
 function playFromHand(world, cards, available) {
+  // A rite card is a debt the living owe the body; the dead cannot play it.
+  const rite = cards.find((id) => riteCardOf(world, id));
+  if (rite) return { action: null, hint: riteCardText(world, rite, nameOf) };
   const fated = cards.find((id) => fateCardOf(world, id));
   if (fated) {
     const cut = handActions(world).find(
@@ -700,6 +707,7 @@ export function restPlays(world, actions, again, cards = []) {
 
 export function cardObservation(world, id) {
   if (fateCardOf(world, id)) return fateReason(world, id);
+  if (riteCardOf(world, id)) return riteCardText(world, id, nameOf);
   const item = world.items[id];
   if (item) {
     const observations = [];
