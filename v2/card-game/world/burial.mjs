@@ -1,4 +1,5 @@
-import { applyPackChoice, itemCopies, packBurialChoice, packOn, packPeople, packThings, restingPlace } from "../pack-registry.mjs";
+import { applyPackChoice, itemCopies, packBurialChoice, packOn, packPeople, packThings } from "../pack-registry.mjs";
+import { restingPlace } from "./resting-place.mjs";
 import { usedUp, useUpForGood } from "../item-use.mjs";
 import { consume } from "../pack-items.mjs";
 import { restForGood } from "./for-good.mjs";
@@ -131,4 +132,28 @@ export function burialWithheld(s) {
       );
     if (shade) layCurse(s, id, shade);
   }
+}
+
+// A dead player's hand: their own card and one card for each rite, marked done
+// as the living perform it. The cards show; the dead cannot play them.
+// The Greek thing each rite uses, for its card art.
+const riteThing = (rite) => [...GREEK[rite].spent, ...GREEK[rite].kept][0][0];
+const RITE_NAMES = { anoint: "Anoint", shroud: "Shroud", bury: "Bury" };
+export const riteCardIds = (s, id) =>
+  s.actors?.[id]?.fate?.state === "shade" && !packPeople[id]?.burialPlace
+    ? RITES.map((rite) => `rite:${id}:${rite}`) : [];
+export function riteCardOf(s, card) {
+  if (typeof card !== "string" || !card.startsWith("rite:")) return null;
+  const [, id, rite] = card.split(":");
+  if (!RITES.includes(rite) || !s?.actors?.[id]?.fate) return null;
+  const done = s.actors[id].fate.state === "grave" || ritesDone(s, id).includes(rite);
+  return { id, rite, done, name: RITE_NAMES[rite], thing: riteThing(rite) };
+}
+export function riteCardText(s, card, nameOf) {
+  const c = riteCardOf(s, card);
+  if (!c) return null;
+  if (c.done) return { anoint: "Your body has been anointed.", shroud: "Your body has been shrouded.", bury: "You have been buried." }[c.rite];
+  const need = { anoint: "with oil", shroud: "in linen", bury: "with a shovel" }[c.rite];
+  const verb = { anoint: "anoint", shroud: "shroud", bury: "bury" }[c.rite];
+  return `Someone living must ${verb} your body ${need} at ${nameOf(burialPlace(s, c.id))}.`;
 }

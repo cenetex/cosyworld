@@ -13,7 +13,7 @@ import { travelEvent } from "./realm-scenes.mjs";
 import { createCombatTravel } from "./combat-travel.mjs";
 import { CARD_BACK, createHandCards, handCardBack, stackEdges } from "./hand-cards.mjs";
 import { createActionPanel } from "./action-panel.mjs";
-import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, retiredSave, SAVE_SCHEMA, currentActor, curseOffer, places, people, things, nameOf, rootHolder, fateCardOf, fateName, landedFateCard, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
+import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, retiredSave, SAVE_SCHEMA, currentActor, curseOffer, places, people, things, nameOf, rootHolder, fateCardOf, fateName, riteCardOf, landedFateCard, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
 import { createFigureFramer } from "./figure-frame.mjs";
 import { createDrawnPortraits, tableItemArt, tablePlaceArt, UNNAMED_ELYSIUM_RESIDENT } from "./card-art.mjs";
@@ -94,7 +94,7 @@ import { showWorldTier } from "./world-level.mjs";
 import { worldLogoKey } from "./title-logo.mjs";
 import { memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
 import { characterSheet, renderCharacterSheet } from "./character-sheet.mjs";
-import { combatBeats } from "./combat-beats.mjs";
+import { combatBeats, deathAt } from "./combat-beats.mjs";
 import { plainWaitEntry } from "./beats.mjs";
 import { installCombatSpeed } from "./combat-view.mjs";
 import { installSharedControls } from "./shared.mjs";
@@ -438,7 +438,7 @@ const pipPrelude = () => startingPip && !world.opening;
 // Pip and the Lamp, so both are known cards from the first look.
 const PIP_KNOWN = ["moth", "lamp"];
 const cardIsCovered = (id) => {
-  if (fateCardOf(world, id) || gateBoxLabel(world, id) || curseOffer(world, currentActor(world), id)) return false;
+  if (fateCardOf(world, id) || riteCardOf(world, id) || gateBoxLabel(world, id) || curseOffer(world, currentActor(world), id)) return false;
   const artSeen = isTarotKey(id) ? tarotArtSeen(world, id, encountered) : null;
   if (artSeen !== null) return !artSeen;
   return unmet(world, id) || (pipPrelude()
@@ -450,7 +450,7 @@ const unseenCards = () =>
 const cardIsClosed = (id) => cardIsCovered(id) || isLockedBox(world, id);
 const handCard = (id) => $("hand").querySelector(`.card[data-card="${id}"], .card[data-quest-id="${id}"]`);
 const cardBack = (id) => handCardBack(world, id);
-const rawName = (id) => fateName(fateCardOf(world, id)?.fate) ?? elysiumPortrait.name(id) ?? solarForm(world, id)?.name ?? nameOf(id);
+const rawName = (id) => fateName(fateCardOf(world, id)?.fate) ?? riteCardOf(world, id)?.name ?? elysiumPortrait.name(id) ?? solarForm(world, id)?.name ?? nameOf(id);
 const { sightKind, sightText, sightKey } = createBlindView(() => world, rawName);
 const visibleText = (text, line) => sightText(elysiumPortrait.text(coveredText(world, text, cardIsClosed, line)));
 const readTableText = (covered) => {
@@ -1477,10 +1477,8 @@ function performAction(action, revision) {
   thinkingStartedAt = performance.now();
   const from = world.actors[currentActor(world)].place;
   const heldBefore = heldSelection();
-  const beats = combatBeats(world, result.state, {
-    viewer: currentActor(world),
-    place: from,
-  });
+  const beats = combatBeats(world, result.state, { viewer: currentActor(world), place: from });
+  const death = deathAt(world, result.state, from);
   const change = changeAtTable(world, result.state);
   cancelTravel();
   world = result.state;
@@ -1512,6 +1510,7 @@ function performAction(action, revision) {
     queueDiscoveries();
   };
   if (beats.length) presentCombat(beats, land);
+  else if (death) presentDeath(death, land);
   else land();
   narrator.changed(action);
   restoreHandFocus();
@@ -1553,7 +1552,7 @@ const {
   combatHeld,
   hasCombatRelease,
   getTravelShown,
-  presentCombat,
+  presentCombat, presentDeath,
   presentChange,
   cancelTravel,
   travel,

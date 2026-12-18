@@ -1,4 +1,5 @@
 import { followQuests, sideQuest } from "./hand-dock.mjs";
+import { riteCardOf } from "./rules.mjs";
 import { lampCharge } from "./lamp-charge.mjs";
 import {
   createQuestEntries,
@@ -527,6 +528,8 @@ export function createHandCards({
       undefined,
       sight ? "card" : `card ${type}${fateCardOf(world, id) || curse ? " fate-card" : ""}`,
     );
+    const rite = riteCardOf(world, id);
+    if (rite && !sight) Object.assign(el.dataset, { rite: rite.rite, riteDone: String(rite.done) });
     const level = hidden || sight ? 1 : cardLevel(world, id),
       tier = levelTier(level),
       levelWords = blankLevel(id, level) ? "" : `, level ${level}`;

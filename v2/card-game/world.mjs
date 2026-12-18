@@ -5,6 +5,7 @@ import { recordFirstLoaf } from "./world/first-loaf.mjs";
 import { beginWalk } from "./world/shared-walk.mjs";
 import { settleLamp } from "./lamp-state.mjs";
 import { refuelCarried, settleCarriedFuel } from "./lamp-refuel.mjs";
+import { settleGraveObols } from "./world/grave-obols.mjs";
 import { hearShade, recordConversation, settleCompany } from "./conversation.mjs";
 import { recordPublicKnowledge, talkKnowledge } from "./world/talk-knowledge.mjs";
 export { applyTalkDisclosure } from "./world/talk-knowledge.mjs";
@@ -1209,6 +1210,7 @@ export function play(
   settleVoyageCargo(next, voyages, nameOf, worldLine);
   settleHeldItems(next, handSnapshot(s));
   settleCarriedFuel(next, addLog, s);
+  settleGraveObols(next, addLog, s);
   settleCrossingUnlocks(next, sensesFor(next));
   // Narrate crossings that opened or closed.
   endRound(next, round, sensesFor(next), (line, locationId) =>

@@ -715,8 +715,8 @@ export function createCombatView({
     },
     finishBeat,
     // The loss screen on the black. Resolves once its words have left.
-    async defeat(beat) {
-      const { title, changes } = defeatSummary(beat);
+    async defeat(beat, summary = defeatSummary(beat)) {
+      const { title, changes } = summary;
       announce.textContent = sightText([title, ...changes.map((c) => c.text)].join(" "));
       const mine = portraitRun;
       await faint();
@@ -725,6 +725,7 @@ export function createCombatView({
       loss = playLoss({
         veil,
         beat,
+        summary,
         cardFace,
         cardColours,
         speed,
