@@ -169,10 +169,29 @@ export function inkPainter(gl, weak) {
     targets.set(frame, entry);
   });
   watch("deleteFramebuffer", (value) => { targets.delete(value); });
+  // The renderer can reuse one framebuffer and swap its attachments between
+  // passes, so a colour and depth pair is noted whenever something is drawn.
+  const pairs = new Map();
+  const note = () => {
+    const entry = frame && targets.get(frame);
+    if (entry?.color && entry.depth) pairs.set(entry.depth, { color: entry.color, depth: entry.depth });
+  };
+  for (const name of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) watch(name, note);
+  watch("deleteTexture", (value) => {
+    for (const [key, pair] of pairs) if (pair.color === value || pair.depth === value) pairs.delete(key);
+  });
 
   let program, copy, copyFrame, sampler, uniforms, width = 0, height = 0, failed = false;
+  // window.cosyworldInk says what the painter is doing, for checking on .dev.
+  const status = globalThis.cosyworldInk = { on: true, state: "waiting for the scene", reason: "" };
+  const report = (state, reason = "") => {
+    if (status.state === state && status.reason === reason) return;
+    status.state = state;
+    status.reason = reason;
+    console.info(`Ink painter: ${state}${reason ? ` (${reason})` : ""}`);
+  };
   function sceneTarget(x, y) {
-    for (const entry of targets.values()) {
+    for (const entry of pairs.values()) {
       const c = entry.color && sizes.get(entry.color), d = entry.depth && sizes.get(entry.depth);
       if (c && d && c.width === x && c.height === y && d.width === x && d.height === y) return entry;
     }
@@ -181,8 +200,14 @@ export function inkPainter(gl, weak) {
   function draw(x, y, darkness = 0, castPaint = null, night = false) {
     if (failed || darkness >= 1 || !x || !y) return fallback(x, y, darkness, castPaint);
     const target = sceneTarget(x, y);
-    if (!target) return fallback(x, y, darkness, castPaint);
+    if (!target) {
+      const seen = [...pairs.values()].map(({ color }) => sizes.get(color)).filter(Boolean)
+        .map(({ width, height }) => `${width}x${height}`).join(", ");
+      report("using stage ink", `no ${x}x${y} scene target; saw ${seen || "none"}`);
+      return fallback(x, y, darkness, castPaint);
+    }
     try {
+      for (let i = 0; i < 8 && gl.getError() !== gl.NO_ERROR; i++);
       gl.bindVertexArray(null);
       for (const off of [gl.SCISSOR_TEST, gl.DEPTH_TEST, gl.CULL_FACE, gl.STENCIL_TEST]) gl.disable(off);
       gl.colorMask(true, true, true, true);
@@ -226,9 +251,12 @@ export function inkPainter(gl, weak) {
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (gl.getError() !== gl.NO_ERROR) throw Error("The ink painter could not draw");
+      const error = gl.getError();
+      if (error !== gl.NO_ERROR) throw Error(`WebGL error ${error} while painting`);
+      report("painting");
     } catch (error) {
       failed = true;
+      report("failed", String(error?.message || error));
       console.warn("Falling back from the ink painter", error);
     } finally {
       gl.disable(gl.BLEND);
