@@ -430,7 +430,7 @@ function talkGoal(world, id, heard) {
     return { kind: "taken", text: wantWords(want) + (to ? whereIs(to) : "") };
   }
   const said = heard && wantFact(world, id, nameOf);
-  if (!said?.startsWith("I want ")) return null;
+  if (typeof said !== "string" || !said.startsWith("I want ")) return null;
   const text = said.slice("I want ".length).replace(/\.$/u, "").replace(/^you to /u, "for you to ");
   const mine = wantOf(world, id);
   const goal = mine && stepGoal(world, mine, id);
