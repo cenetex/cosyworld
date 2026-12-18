@@ -1,5 +1,4 @@
 import { solarForm } from "./solar-forms.mjs";
-import { riteCardOf } from "./world/burial.mjs";
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder } from "./mystery-view.mjs";
 import { resolveEscape, transitionFoldHand, transitionHandTap } from "./hand-state.mjs";
@@ -14,7 +13,7 @@ import { travelEvent } from "./realm-scenes.mjs";
 import { createCombatTravel } from "./combat-travel.mjs";
 import { CARD_BACK, createHandCards, handCardBack, stackEdges } from "./hand-cards.mjs";
 import { createActionPanel } from "./action-panel.mjs";
-import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, retiredSave, SAVE_SCHEMA, currentActor, curseOffer, places, people, things, nameOf, rootHolder, fateCardOf, fateName, landedFateCard, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
+import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, retiredSave, SAVE_SCHEMA, currentActor, curseOffer, places, people, things, nameOf, rootHolder, fateCardOf, fateName, riteCardOf, landedFateCard, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
 import { createFigureFramer } from "./figure-frame.mjs";
 import { createDrawnPortraits, tableItemArt, tablePlaceArt, UNNAMED_ELYSIUM_RESIDENT } from "./card-art.mjs";
@@ -95,7 +94,7 @@ import { showWorldTier } from "./world-level.mjs";
 import { worldLogoKey } from "./title-logo.mjs";
 import { memoriesSection, innerLifeChain, innerLifeSection, personaSection } from "./inner-life.mjs";
 import { characterSheet, renderCharacterSheet } from "./character-sheet.mjs";
-import { combatBeats, deathSummary } from "./combat-beats.mjs";
+import { combatBeats, deathAt } from "./combat-beats.mjs";
 import { plainWaitEntry } from "./beats.mjs";
 import { installCombatSpeed } from "./combat-view.mjs";
 import { installSharedControls } from "./shared.mjs";
@@ -1477,13 +1476,9 @@ function performAction(action, revision) {
   storyStatus = "pending";
   thinkingStartedAt = performance.now();
   const from = world.actors[currentActor(world)].place;
-  const viewer = currentActor(world);
-  const died = !world.actors[viewer]?.fate && result.state.actors?.[viewer]?.fate?.state === "shade";
   const heldBefore = heldSelection();
-  const beats = combatBeats(world, result.state, {
-    viewer: currentActor(world),
-    place: from,
-  });
+  const beats = combatBeats(world, result.state, { viewer: currentActor(world), place: from });
+  const death = deathAt(world, result.state, from);
   const change = changeAtTable(world, result.state);
   cancelTravel();
   world = result.state;
@@ -1515,7 +1510,7 @@ function performAction(action, revision) {
     queueDiscoveries();
   };
   if (beats.length) presentCombat(beats, land);
-  else if (died) presentDeath(deathSummary(viewer, world.actors[viewer].place), land);
+  else if (death) presentDeath(death, land);
   else land();
   narrator.changed(action);
   restoreHandFocus();
@@ -1557,8 +1552,7 @@ const {
   combatHeld,
   hasCombatRelease,
   getTravelShown,
-  presentCombat,
-  presentDeath,
+  presentCombat, presentDeath,
   presentChange,
   cancelTravel,
   travel,

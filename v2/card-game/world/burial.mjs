@@ -1,4 +1,5 @@
-import { applyPackChoice, itemCopies, packBurialChoice, packOn, packPeople, packThings, restingPlace } from "../pack-registry.mjs";
+import { applyPackChoice, itemCopies, packBurialChoice, packOn, packPeople, packThings } from "../pack-registry.mjs";
+import { restingPlace } from "./resting-place.mjs";
 import { usedUp, useUpForGood } from "../item-use.mjs";
 import { consume } from "../pack-items.mjs";
 import { restForGood } from "./for-good.mjs";

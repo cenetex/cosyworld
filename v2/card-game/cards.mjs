@@ -4,7 +4,7 @@ import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
 import { academyQuestText, priorRefusal } from "./rules.mjs";
-import { riteCardIds, riteCardOf, riteCardText } from "./world/burial.mjs";
+import { riteCardIds, riteCardOf, riteCardText } from "./rules.mjs";
 import { corpseAt, fateCardIds, fateCardOf, fateName, landedFateCard, shadeUnseen } from "./rules.mjs";
 import { curseOffer, placeCraftOutput, placeLightSource, travelLightRoutes } from "./rules.mjs";
 import { beastLairOf, exits, grudgeLockedCourses, isContestedTarget, isHeldAtPlace, isWithdrawn, mazeBlocksExit, ransomOf, seaLaneBlockedByGrudge, transportPlace, vengeanceOf } from "./rules.mjs";

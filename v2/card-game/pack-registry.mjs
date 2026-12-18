@@ -1,5 +1,5 @@
 import { recordRecital, recitalVisit, validRecitals } from "./pack-recital.mjs";
-import polynicesConfig from "./polynices.json" with { type: "json" };
+import { restingPlace } from "./world/resting-place.mjs";
 import { boardyPack, BOARDY, boardyActive } from "./boardyai.mjs";
 import { sectionAllows } from "./pack-sections.mjs";
 import { specialsAllow, validSpecials } from "./pack-specials.mjs";
@@ -630,12 +630,6 @@ export function sealedRouteCanOpen(world, packId, route) {
     !route.requires?.some(impossible) && !route.travelerRequires?.some(impossible)
   );
 }
-
-// The buried stay at their grave; a buried player drops to the Underworld Landing.
-const UNDERWORLD_LANDING = polynicesConfig?.river?.landing;
-export const restingPlace = (world, id, grave) =>
-  humanAvatarIds.includes(id) && UNDERWORLD_LANDING &&
-  entityActive(world, UNDERWORLD_LANDING) ? UNDERWORLD_LANDING : grave;
 
 export const burialPlace = (world, id) => {
   const a = world?.actors?.[id];
