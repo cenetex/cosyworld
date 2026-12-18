@@ -191,8 +191,6 @@ describe("deploy workflow", () => {
     expect(base).toContain("base: ${{ steps.checked.outputs.base || needs.dev-plan.outputs.base }}");
     expect(base).toContain("node scripts/last-dev-rollout.mjs --checked");
     expect(job("dev-plan", "dev-checks-base")).not.toContain("--checked");
-    // Red checks never hold .dev: it is the play-test server, and the tag's
-    // gates keep a red build out of production.
     expect(job("dev-deploy", "release-owner")).toContain("needs: [dev-plan, dev-image]\n");
     expect(job("dev-deploy", "release-owner")).not.toContain("dev-checks");
     const called = readFileSync(
