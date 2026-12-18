@@ -131,6 +131,50 @@ def satyr_legs(trim, skin):
         trim.cord([knee, [knee[0], 85, 0]], [6.8, 8], skin, thigh, 12)
 
 
+def sleeve(trim, shoulder, elbow, build, cloth, gold, bone, out):
+    """Hang a soft cap sleeve from the pinned shoulder.
+
+    The crown is low, close to the arm and slopes down towards it, so the
+    shoulder line continues the neckline instead of standing up as a pad. The
+    sleeve leans with the upper arm and widens to a hem that dips at the back,
+    with folds that deepen as the cloth falls.
+    """
+    y, w, d, z = np.array(
+        [
+            (-7.6, 8.35, 7.9, 1.25),
+            (-6.5, 8.0, 7.6, 1.05),
+            (-3.6, 7.2, 6.95, 0.55),
+            (-0.8, 6.6, 6.45, 0.2),
+            (1.1, 6.55, 6.3, 0),
+            (2.5, 6.05, 5.7, 0),
+            (3.5, 4.9, 4.5, 0),
+            (4.2, 2.9, 2.7, 0),
+            (4.45, 0.01, 0.01, 0),
+        ]
+    ).T[:, :, None]
+    n = 24
+    t = -np.arange(n) * np.pi * 2 / n
+    hang = np.clip(-y / 7.6, 0, 1)
+    fold = 0.012 + 0.05 * hang
+    wave = 1 + fold * (np.sin(6 * t + y * 0.12) + 0.45 * np.sin(3 * t + 1.1))
+    x = w * build * np.cos(t) * wave
+    depth = z + d * build * np.sin(t) * wave
+    # Lower the outer half of the crown, and let the hem dip at the back.
+    crown = np.clip((y + 2) / 5, 0, 1)
+    height = y - 0.12 * crown * np.maximum(0, out * x) + hang * 0.7 * np.sin(t)
+    # Lean each ring along the upper arm below the shoulder.
+    arm = np.asarray(elbow, float) - shoulder
+    lean = np.minimum(y, 0) / arm[1]
+    p = np.stack([x + lean * arm[0], height + 0 * t, depth + lean * arm[2]], -1)
+    across = np.roll(p, -1, 1) - np.roll(p, 1, 1)
+    normal = unit(np.cross(across, np.gradient(p, axis=0)))
+    trim.add(p + shoulder, normal, rings(n, len(y)), cloth, bone)
+    # The woven border follows the second row, just above the falling hem.
+    middle = p[1].mean(0) * [1, 0, 1]
+    hem = (p[1] - middle) * [1.03, 1, 1.03] + middle
+    trim.cord(np.vstack([hem, hem[:1]]) + shoulder, 0.49, gold, bone, 6)
+
+
 def arms(trim, skin, build, gold, recipe):
     """Fit the exposed upper arms between the neck and existing animated hands."""
     seams = {}
@@ -146,27 +190,37 @@ def arms(trim, skin, build, gold, recipe):
             else recipe["cloth"]
         )
         seams[len(trim.parts)] = 0.69
-        trim.lathe(
-            [
-                (-6.7, 7.14 * build, 7.0 * build, 1.0),
-                (-5.7, 7.24 * build, 7.1 * build, 0.8),
-                (-2, 7.32 * build, 7.2 * build, 0.4),
-                (1, 7.10 * build, 7.02 * build, 0),
-                (4, 6.35 * build, 6.1 * build, 0),
-                (6.25, 4.5 * build, 4.42 * build, 0),
-                (7.16, 2.4 * build, 2.5 * build, 0),
-                (7.63, 0.01, 0.01, 0),
-            ],
-            cloth,
-            upper,
-            24,
-            s,
-            0.024,
-        )
-        trim.loop(
-            s + [0, -6, 0.95], [7.12 * build, 7.24 * build], 0.49, gold, upper, 1, 24, 6
-        )
         sculpt = recipe.get("stageSculpt")
+        if sculpt:
+            sleeve(trim, s, e, build, cloth, gold, upper, 1 if side == "L" else -1)
+        else:
+            trim.lathe(
+                [
+                    (-6.7, 7.14 * build, 7.0 * build, 1.0),
+                    (-5.7, 7.24 * build, 7.1 * build, 0.8),
+                    (-2, 7.32 * build, 7.2 * build, 0.4),
+                    (1, 7.10 * build, 7.02 * build, 0),
+                    (4, 6.35 * build, 6.1 * build, 0),
+                    (6.25, 4.5 * build, 4.42 * build, 0),
+                    (7.16, 2.4 * build, 2.5 * build, 0),
+                    (7.63, 0.01, 0.01, 0),
+                ],
+                cloth,
+                upper,
+                24,
+                s,
+                0.024,
+            )
+            trim.loop(
+                s + [0, -6, 0.95],
+                [7.12 * build, 7.24 * build],
+                0.49,
+                gold,
+                upper,
+                1,
+                24,
+                6,
+            )
         if sculpt:
             trim.cord(
                 [s + u * (e - s) for u in (0, 0.34, 0.52, 0.8, 1)],
@@ -287,7 +341,19 @@ def mantle(trim, recipe):
     x = -5 + u * (20 + (1 - v) * (16 if long else 12)) + (1 - v) * (6 if long else 0)
     y = (1 - v) * (hem + 1.4 * wave) + v * (145 + 2 * u - 3 * u * u)
     z = -5 - (1 - u * u) * 10 - (1 - v) * (19 - 5 * u) + wave * 1.55
-    colors = color * (0.87 + 0.16 * wave[:, :, None])
+    shade = 0.87 + 0.16 * wave
+    if recipe.get("stageSculpt"):
+        # A few deep folds open from the shoulders and swing the hem, so the
+        # back reads as hanging cloth rather than one flat board. They only
+        # move outward, keeping the clearance the walk cycle needs.
+        fall = (1 - v) ** 1.25
+        phase = 3.1 * np.pi * u + 0.7
+        trough = 0.5 + 0.5 * np.cos(phase)
+        z -= fall * (1.4 + 3.8 * trough) * (1 - 0.35 * u * u)
+        x += fall * 1.8 * np.sin(phase) * (1 - u * u)
+        y += fall**2 * (2.4 * trough + 1.6 * np.sin(2.2 * u + 0.4))
+        shade = shade * (0.95 + 0.09 * trough * fall + 0.05 * (1 - fall))
+    colors = color * shade[:, :, None]
     colors[[1, 3]] = edge
     panel(trim, np.stack([x, y, z], axis=-1)[:, ::-1], colors[:, ::-1], "Chest")
     # The chlamys crosses the collarbones. The himation wraps the opposite hip.
@@ -385,6 +451,20 @@ def dress(body, metal, trim, recipe):
         [(80, 21, 16, 0), (93, 18, 14, -1), (105, 15, 12, -2.5), (113, 12, 10, -3)]
     )
     pleats(trim, profile, recipe, cloth, True)
+    shoulders = [
+        (138, 18, 12, -6),
+        (143, 18, 10, -6),
+        (145, 15, 11, -6),
+        (146, 13, 10, -6),
+    ]
+    if recipe.get("stageSculpt"):
+        # Slope the yoke from the neck to the sleeve crowns, without a shelf.
+        shoulders = [
+            (138, 18, 12, -6),
+            (142, 17.2, 10.6, -6),
+            (144.4, 15.4, 10.5, -6),
+            (145.8, 13.2, 10, -6),
+        ]
     pleats(
         trim,
         [
@@ -392,10 +472,7 @@ def dress(body, metal, trim, recipe):
             (113, 16, 13, -3),
             (118, 15, 12, -4),
             (129, 16, 13, -5),
-            (138, 18, 12, -6),
-            (143, 18, 10, -6),
-            (145, 15, 11, -6),
-            (146, 13, 10, -6),
+            *shoulders,
             (146.4, 11, 9, -6),
         ],
         recipe,
