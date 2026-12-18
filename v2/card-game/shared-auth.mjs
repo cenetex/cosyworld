@@ -153,6 +153,8 @@ export async function membersLock(account) {
   const elsewhere = document.createElement("p");
   const link = document.createElement("a");
   link.href = "https://lonelyforest.com";
+  link.target = "_blank";
+  link.rel = "noopener";
   link.textContent = "Play at lonelyforest.com";
   elsewhere.append(link);
   lock.append(heading, text, signInNotice(), signIn, status, elsewhere);

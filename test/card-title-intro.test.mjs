@@ -62,6 +62,9 @@ test("the title opens a new local world, not a resumed one", () => {
   for (const href of [
     "https://lonelyforest.com/?table=t",
     "https://lonelyforest.com/?pack=greek-drama",
+    "https://lonelyforest.com/embed",
+    "https://lonelyforest.com/embed?intro=1",
+    "https://lonelyforest.com/embed/pip",
     "https://hoppy.lonelyforest.com/",
   ])
     assert.equal(wanted({ href }), false, href);

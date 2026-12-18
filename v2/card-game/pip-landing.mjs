@@ -8,7 +8,7 @@ export const pipHeard = (world) => toldWant(world, "vale", "moth");
 export function pipEntry(href) {
   const url = new URL(href);
   return (
-    /^\/pip\/?$/u.test(url.pathname) &&
+    /^\/(?:embed\/)?pip\/?$/u.test(url.pathname) &&
     !landings[url.hostname] &&
     !["world", "table", "pack"].some((key) => url.searchParams.has(key))
   );

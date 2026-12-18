@@ -436,6 +436,7 @@ const files = [
   "assets/shared/items/shears.png",
   "index.html",
   "assets/share/lonely-forest.jpg",
+  "assets/share/lonely-forest-square.jpg",
   // The Privacy page (#2052), served at /privacy.
   "privacy.html",
   "privacy.css",
@@ -466,6 +467,7 @@ const files = [
   "combat-portraits.mjs",
   "table-session.mjs",
   "pip-landing.mjs",
+  "embed.mjs",
   "app.mjs",
   "action-panel.mjs",
   "combat-travel.mjs",
