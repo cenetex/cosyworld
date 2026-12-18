@@ -182,17 +182,22 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
   }else if(fibers.w>0.){
     ${hairPaint}
   }else if(fibers.w<0.){
+    // Cloth: flat cel bands on the smooth normal (no brush in the terminator), a darker
+    // crease band for deep folds, a small crisp crest light and a cool bounce in shadow.
     float dark=(1.-smoothstep(.22,.53,max(albedo.r,albedo.g)))*
                (1.-smoothstep(.08,.32,abs(albedo.r-albedo.b)));
     vec3 silk=mix(vec3(.81,.78,.88),vec3(.54,.77,1.),dusk);
-    float crest=smoothstep(.66,.85,ndl+.09*fleck.x);
-    float fold=smoothstep(-.39,.25,ndl);
-    float sheen=smoothstep(.2,.58,1.-facing)*smoothstep(.19,.56,ndl);
+    ndl=dot(N,sun);
+    float aa=clamp(fwidth(ndl),.012,.14);
+    float lit=smoothstep(-.06-aa,-.06+aa,ndl);
+    float fold=smoothstep(-.5-aa,-.5+aa,ndl);
+    float crest=smoothstep(.74-aa,.74+aa,ndl)*smoothstep(.3,.6,facing);
     vec3 dye=mix(albedo,albedo*vec3(.78,.91,1.33),dark);
-    vec3 shadow=mix(vec3(.48,.38,.56),vec3(.33,.36,.65),dusk);
-    c=dye*mix(shadow,key,.72*fold+.28*max(0.,ndl));
-    c+=silk*(.065*crest+.072*sheen)*(.83+.17*fleck.y);
-    c+=vec3(.08,.12,.21)*(1.-fold)*smoothstep(.34,.75,N.x);
+    vec3 shadow=mix(vec3(.58,.48,.64),vec3(.4,.43,.74),dusk);
+    vec3 crease=shadow*vec3(.78,.74,.86);
+    c=dye*mix(mix(crease,shadow,fold),key,lit);
+    c+=silk*.07*crest;
+    c+=vec3(.06,.09,.16)*(1.-lit)*smoothstep(.34,.75,N.x);
     if(quality>0 && fibers.w<-.95 && abs(mark.y)<4.){
       float v=abs(mark.y);
       float u=abs(fract(mark.x*.11)-.5);
@@ -205,9 +210,11 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
       float gold=max(trim,stitch*fade)*(.58/(.58+px));
       vec3 metal=mix(vec3(1.,.69,.3),vec3(.57,.92,.98),smoothstep(.2,.46,albedo.b-albedo.r));
       vec3 thread=mix(metal,vec3(1.,.93,.73),crest);
-      c=mix(c,thread*(.57+.43*fold),gold*.72);
+      c=mix(c,thread*(.57+.43*lit),gold*.72);
     }
-    dry*=.5;
+    dry=0.;
+    edge*=.5;
+    rake*=.5;
   }else if(part==0){
     float jaw=smoothstep(-13.65,-13.15,paper.y+.43*abs(paper.x)-.6*paper.z);
     float neck=smoothstep(-34.,-27.,paper.y)*(1.-smoothstep(-4.,0.,paper.y))*
