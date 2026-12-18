@@ -374,7 +374,8 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
   let lastTurn,
     lastTime,
     resetSecondary = true,
-    glance = 0, light = 0, speech = 0;
+    glance = 0, light = 0, speech = 0,
+    faceNow = null, faceMix = 0, headNow = [0, 0, 0];
   function renderActor(
     {
       name,
@@ -436,7 +437,9 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     const strength = resting ? 0 : (route?.stride ?? 0) * walking;
     const rawDt = lastTime == null ? 0 : (now - lastTime) / 1000;
     const seconds = Math.min(0.12, Math.max(0, rawDt));
-    const ease = reduced || lastTime == null ? 1 : 1 - Math.exp(-11 * seconds);
+    const snap = reduced || lastTime == null;
+    const ease = snap ? 1 : 1 - Math.exp(-11 * seconds);
+    const settle = (tau) => snap ? 1 : 1 - Math.exp(-seconds / tau);
     lastTime = now;
     const eyeTime = prior ? prior.time : time;
     const aim = !combat && !route?.walking && !reduced ? preview || 0 : 0;
@@ -454,10 +457,15 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       : !reduced && !resting && !combat && !route?.walking &&
       !route?.reach && !route?.trading && !transfer && !prior && !aim
       ? expressionAt(time, expression, facing, fates, mood, speechLevel) : null;
-    const eyes = !face && !reduced && !resting && !sleepBust && framing !== "portrait"
+    const goal = face?.weights;
+    if (goal) faceNow = faceNow && faceMix > 0
+      ? faceNow.map((w, i) => w + (goal[i] - w) * settle(0.12)) : goal.slice();
+    faceMix += ((goal ? 1 : 0) - faceMix) * settle(0.2);
+    const faceWeights = faceMix > 0.005 ? faceNow : undefined;
+    const eyes = (!face || faceMix < 0.995) && !reduced && !resting && !sleepBust && framing !== "portrait"
       ? expressionAt.eyes(eyeTime, facing, fates) : null;
     const beat = speech > .005 ? speech * (.5 + .5 * Math.sin(now / 530)) : 0;
-    const acting =
+    let acting =
       combat ||
       (face || settled > 0 || Math.abs(glance) > 0.005 || beat
         ? {
@@ -470,6 +478,12 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
             ...(beat && { "Forearm.R": [-9 * beat, 0, 2.5 * beat] }),
           }
         : null);
+    if (!combat) {
+      const target = acting?.Head ?? [0, 0, 0];
+      headNow = headNow.map((a, i) => a + (target[i] - a) * settle(0.15));
+      if (acting) acting.Head = headNow;
+      else if (headNow.some((a) => Math.abs(a) > 0.05)) acting = { Head: headNow };
+    }
     const near = (a, b) => b + Math.atan2(Math.sin(a - b), Math.cos(a - b));
     if (!resting && route?.walking) {
       const empty = !carrying && model.clips.has("Walk Empty");
@@ -504,7 +518,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       if (!transfer && figure.dataset.offering) lamp = false;
     }
     const grip = model.pose(time, name, prior, mix, resting ? null : acting, reach, {
-      turn, ray: route?.ray, portraitWeights: face?.weights, eyeWeights: eyes,
+      turn, ray: route?.ray, portraitWeights: faceWeights, faceMix, eyeWeights: eyes,
     }, climb);
     const bust = !route && framing === "portrait";
     if (resting) {
