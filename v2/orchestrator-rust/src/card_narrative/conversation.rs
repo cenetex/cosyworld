@@ -6,8 +6,8 @@
 //! reach it, so a chat-tuned model answers a person, the view stays out of
 //! the reply, and the words are stable across attempts.
 use super::{
-    answered, custody, kind, name, names, profiles, senses, waking, witnessed, Context, Entity,
-    Envelope, Part, Reflection, Section,
+    answered, custody, kind, name, names, person, profiles, senses, waking, witnessed, Context,
+    Entity, Envelope, Part, Reflection, Section,
 };
 
 use super::{
@@ -499,13 +499,74 @@ pub(super) fn frame(
     let chat = chat(context, entity, part)
         .into_iter()
         .map(|l| (Section::Conversation, l));
-    for block in [known, between.collect(), chat.collect()] {
+    let goal = goal(context, entity, part)
+        .into_iter()
+        .map(|l| (Section::Conversation, l));
+    for block in [known, between.collect(), chat.collect(), goal.collect()] {
         if !block.is_empty() {
             out.push((Section::Now, String::new()));
             out.extend(block);
         }
     }
     out
+}
+
+/// The speaker's goal for this Talk, as its own paragraph after the talk it
+/// remembers. With it, gemma3 4b steered toward the goal by the fourth line in
+/// 60% of talks, against 25% without (2026-12-18, four Talk scenes). A Talk
+/// view otherwise hides the speaker's "I want" fact; a channel keeps it as a
+/// fact, so it gets no goal line.
+fn goal(context: &Context, entity: &Entity, part: Part) -> Option<String> {
+    let talk = context
+        .outcome
+        .as_ref()
+        .is_some_and(|o| o.card.kind == "talk");
+    (talk && !context.channel && applies(context, entity, part))
+        .then(|| top_want(context, entity))
+        .flatten()
+        .map(|want| format!("What I want from this talk: {want}."))
+}
+
+/// The one thing I want most, as the words after "I want", in the words of
+/// `wantFact` (want-talk.mjs). A shared scene carries it as my "I want" fact,
+/// read without its offer of thanks. A local scene carries it only as my
+/// desire, which the game fills when this talk may hear it (`wantHeard`); it
+/// names the thing or place or person, not what to do with it. This is
+/// the one place the goal line reads a want, so a unified top want can
+/// replace it here.
+pub(super) fn top_want(context: &Context, entity: &Entity) -> Option<String> {
+    let said = entity
+        .facts
+        .iter()
+        .find_map(|f| f.strip_prefix("I want "))
+        .map(|want| {
+            let want = want.replace(" I would be glad of your help.", "");
+            want.trim().trim_end_matches('.').trim().to_string()
+        })
+        .filter(|want| !want.is_empty());
+    said.or_else(|| {
+        let desire = entity.desire.as_ref()?;
+        // A desire names a thing, not what to do with it, so a thing I
+        // already hold sets no goal rather than a wrong one.
+        let holding = |item: &String| {
+            context.outcome.as_ref().is_some_and(|o| {
+                o.items
+                    .iter()
+                    .any(|i| &i.id == item && i.holder == entity.id)
+                    || o.avatars
+                        .iter()
+                        .any(|a| a.id == entity.id && a.holding.contains(item))
+            })
+        };
+        if let Some(item) = desire.items.iter().find(|item| !holding(item)) {
+            return Some(person::the(&name(item)));
+        }
+        if let Some(place) = &desire.location {
+            return Some(format!("to be at {}", name(place)));
+        }
+        let who = desire.avatars.first()?;
+        Some(format!("to see {}", name(who)))
+    })
 }
 
 /// Words no prompt holds any more, or mechanics a learning fact holds,
@@ -654,7 +715,7 @@ pub(super) fn reply_target_for(
 #[cfg(test)]
 mod tests {
     use super::super::tests::{context, serve, solo_departure, stem_of, stem_reply, test_config};
-    use super::super::{complete_selected, transcript, valid, Check, VoiceSettings};
+    use super::super::{complete_selected, prose, transcript, valid, Check, VoiceSettings};
     use super::*;
     use axum::{routing::post, Json, Router};
     use serde_json::{json, Value};
@@ -682,6 +743,34 @@ mod tests {
         outcome.card.target = Some("moth".into());
         assert!(valid(&c));
         c
+    }
+
+    #[test]
+    fn a_talk_ends_the_view_on_my_goal_for_it() {
+        let mut c = talk();
+        let vale = c.entities.iter_mut().find(|e| e.id == "vale").unwrap();
+        vale.facts
+            .push("I want the Bell given to Pip. I would be glad of your help.".into());
+        assert!(valid(&c));
+        let prompt = messages(&c, super::super::entity(&c, "vale"));
+        let view = prose(&prompt.assistant);
+        let goal = "What I want from this talk: the Bell given to Pip.";
+        assert_eq!(view.matches(goal).count(), 1, "{view}");
+        assert!(!view.contains("glad of your help"), "{view}");
+        assert!(view.split("\n\n").any(|p| p == goal), "{view}");
+        // Pip's view holds Pip's own want, never Vale's.
+        let pip = prose(&messages(&c, super::super::entity(&c, "moth")).assistant);
+        assert!(!pip.contains(goal), "{pip}");
+        // Pip's desire puts the Lamp first, but Pip holds it, so the goal is
+        // the next want: the place.
+        assert!(
+            pip.ends_with("What I want from this talk: to be at Black pond."),
+            "{pip}"
+        );
+        // Outside a Talk the want stays hidden and no goal is set.
+        c.outcome.as_mut().unwrap().card.kind = "wait".into();
+        let waiting = prose(&messages(&c, super::super::entity(&c, "vale")).assistant);
+        assert!(!waiting.contains("What I want from this talk"), "{waiting}");
     }
 
     #[test]

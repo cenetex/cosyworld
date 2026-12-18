@@ -225,8 +225,12 @@ fn conversation_turns_answer_one_line_with_the_talk_here() {
     );
     // The group chat: earlier lines here, by both speakers, oldest first,
     // just before what Pip perceives now.
-    let talk = system.rsplit_once("\n\n").unwrap().0;
-    let talk = talk.rsplit_once("\n\n").unwrap().1;
+    // My goal for the talk, if I have one, comes after the talk itself.
+    let talk = system
+        .split("\n\n")
+        .filter(|p| !p.starts_with("What I want from this talk: "))
+        .collect::<Vec<_>>();
+    let talk = talk[talk.len() - 2];
     let vale = talk
         .find("Vale said: \"I could carry the lamp for you a while.\"")
         .unwrap();

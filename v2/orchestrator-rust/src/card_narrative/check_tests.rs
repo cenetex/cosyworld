@@ -811,7 +811,12 @@ fn speech_prompts_carry_the_recent_talk_and_answer_one_line() {
         "Pip says, \u{201c}Only if you bring the lamp.\u{201d}"
     );
     assert!(!system.contains("asks Pip what they want"));
-    let talk = system.rsplit_once("\n\n").unwrap().1;
+    // The talk is the last paragraph but my goal for it.
+    let talk = system
+        .split("\n\n")
+        .filter(|p| !p.starts_with("What I want from this talk: "))
+        .last()
+        .unwrap();
     assert!(talk.starts_with(
         "I said: \"Where does the pond lead?\"\nPip said: \"Somewhere with better light.\"\nI said: \"Will you show me the far shore?\""
     ));
