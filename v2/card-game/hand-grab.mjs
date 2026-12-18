@@ -7,6 +7,21 @@ export const LEAN_PER_SPEED = 0.02;
 export const SETTLE_MS = 260;
 export const SETTLE_EASING = "cubic-bezier(.34,1.56,.64,1)";
 export const LIFT_SCALE = 1.06;
+export const PLAY_LIFT = 0.6;
+export const FLICK_SPEED = 0.7;
+export const FLICK_TRAVEL = 40;
+export const FLICK_MS = 90;
+export const LEAVE_MS = 180;
+export const SHAKE_MS = 160;
+const HELD_SHADOW = "0 22px 44px #000a, 0 6px 14px #0007";
+const ARMED_SHADOW = "0 26px 52px #000a, 0 0 22px 4px #ffd98a88";
+
+export function flicked(samples, startY) {
+  const [t1, y1] = samples.at(-1);
+  const [t0, y0] = samples.find(([t]) => t1 - t <= FLICK_MS) ?? samples[0];
+  const speed = t1 > t0 ? (y1 - y0) / (t1 - t0) : 0;
+  return speed <= -FLICK_SPEED && startY - y1 >= FLICK_TRAVEL;
+}
 export function lockDirection(dx, dy, lock = LOCK) {
   if (Math.hypot(dx, dy) < lock) return null;
   if (-dy >= Math.abs(dx)) return "grab";
@@ -38,6 +53,7 @@ export function grabCards(hand, {
   drop = releaseGhost,
   onGrab = () => {},
   onLetGo = () => {},
+  onPlay = () => false,
 } = {}) {
   let press = null,
     held = null,
@@ -84,47 +100,91 @@ export function grabCards(hand, {
     Object.assign(ghost.style, {
       scale: String(LIFT_SCALE),
       zIndex: "900",
-      boxShadow: "0 22px 44px #000a, 0 6px 14px #0007",
+      boxShadow: HELD_SHADOW,
     });
-    if (view.document?.body) view.document.body.dataset.cardGrab = "held";
+    const top = hand.getBoundingClientRect?.().top,
+      height = parseFloat(ghost.style.height) || 0;
+    held.center = (parseFloat(ghost.style.top) || 0) + height / 2;
+    held.line = Number.isFinite(top) ? Math.max(64, top - height * PLAY_LIFT) : -Infinity;
+    held.samples = [[e.timeStamp ?? 0, y]];
+    held.armed = false;
+    held.touch = e.pointerType === "touch";
+    const page = view.document?.body;
+    if (page) {
+      page.dataset.cardGrab = "held";
+      page.style?.setProperty?.("--card-play-line", `${held.line}px`);
+    }
     onGrab(card);
     move(e);
     if (!reducedMotion?.matches) held.frame = view.requestAnimationFrame(follow);
   }
   function move(e) {
     held.target = { x: e.clientX - held.start.x, y: (e.clientY ?? 0) - held.start.y };
+    held.samples.push([e.timeStamp ?? 0, e.clientY ?? 0]);
+    if (held.samples.length > 12) held.samples.shift();
+    const armed = held.center + held.target.y < held.line;
+    if (armed !== held.armed) {
+      held.armed = armed;
+      const mark = armed ? "armed" : "held";
+      held.ghost.dataset.grab = mark;
+      held.ghost.style.boxShadow = armed ? ARMED_SHADOW : HELD_SHADOW;
+      if (view.document?.body) view.document.body.dataset.cardGrab = mark;
+      if (armed && held.touch) view.navigator?.vibrate?.(8);
+    }
     if (reducedMotion?.matches) {
       Object.assign(held.body, held.target);
       place();
     }
   }
-  function letGo() {
-    const { ghost, card, id, frame } = held;
+  function letGo(release = false) {
+    const { ghost, card, id, frame, armed, samples, start, touch } = held;
+    const play = release && (armed || flicked(samples, start.y));
     held = null;
     view.cancelAnimationFrame(frame);
     if (view.document?.body) delete view.document.body.dataset.cardGrab;
     swallowClick = true;
     view.setTimeout(() => (swallowClick = false), 0);
-    const name = view.CSS?.escape?.(id) ?? id;
-    const home = card.isConnected ? card : hand.querySelector?.(`.card[data-card="${name}"]`);
-    const back = () => {
+    const clear = () => {
       drop(ghost);
       for (const slot of hand.querySelectorAll?.('.card-frame[data-grabbed="true"]') ?? [])
         delete slot.dataset.grabbed;
       onLetGo(card);
     };
-    if (reducedMotion?.matches || !ghost.animate) return back();
-    ghost.dataset.grab = "settling";
-    const from = { translate: ghost.style.translate, rotate: ghost.style.rotate, scale: ghost.style.scale };
-    let to = { translate: "0px 0px", rotate: "0deg", scale: "1" };
-    if (!home) to = { ...from, opacity: 0 };
-    else if (home !== card) {
-      const box = home.getBoundingClientRect();
-      to.translate = `${box.left - parseFloat(ghost.style.left)}px ${box.top - parseFloat(ghost.style.top)}px`;
-    }
-    Object.assign(ghost.style, to);
-    const settle = ghost.animate([from, to], { duration: SETTLE_MS, easing: SETTLE_EASING });
-    settle.finished.then(back, back);
+    const name = view.CSS?.escape?.(id) ?? id;
+    const homeCard = () => (card.isConnected ? card : hand.querySelector?.(`.card[data-card="${name}"]`));
+    const still = reducedMotion?.matches || !ghost.animate;
+    const goHome = (refused) => {
+      const home = homeCard();
+      if (refused && !reducedMotion?.matches) home?.animate?.(
+        { translate: ["0 0", "-4px 0", "4px 0", "-4px 0", "4px 0", "0 0"] },
+        { duration: SHAKE_MS },
+      );
+      if (still) return clear();
+      ghost.dataset.grab = "settling";
+      const from = { translate: ghost.style.translate, rotate: ghost.style.rotate, scale: ghost.style.scale };
+      let to = { translate: "0px 0px", rotate: "0deg", scale: "1" };
+      if (!home) to = { ...from, opacity: 0 };
+      else if (home !== card) {
+        const box = home.getBoundingClientRect();
+        to.translate = `${box.left - parseFloat(ghost.style.left)}px ${box.top - parseFloat(ghost.style.top)}px`;
+      }
+      Object.assign(ghost.style, to);
+      const settle = ghost.animate([from, to], { duration: SETTLE_MS, easing: SETTLE_EASING });
+      settle.finished.then(clear, clear);
+    };
+    const leave = () => {
+      if (touch) view.navigator?.vibrate?.(15);
+      if (still) return clear();
+      ghost.dataset.grab = "played";
+      const from = { translate: ghost.style.translate, opacity: 1 };
+      const [x, y] = ghost.style.translate.split(" ").map(parseFloat);
+      const to = { translate: `${x || 0}px ${(y || 0) - 48}px`, opacity: 0 };
+      Object.assign(ghost.style, to);
+      const away = ghost.animate([from, to], { duration: LEAVE_MS, easing: "ease-out" });
+      away.finished.then(clear, clear);
+    };
+    if (!play) return goHome(false);
+    view.setTimeout(() => (onPlay(card) ? leave() : goHome(true)), 0);
   }
 
   hand.addEventListener("pointerdown", (e) => {
@@ -146,7 +206,7 @@ export function grabCards(hand, {
   });
   const end = (e) => {
     if (press?.id === e.pointerId) press = null;
-    if (owns(e.pointerId)) letGo();
+    if (owns(e.pointerId)) letGo(e.type === "pointerup");
   };
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
     hand.addEventListener(type, end);

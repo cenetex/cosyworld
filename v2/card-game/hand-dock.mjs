@@ -202,7 +202,14 @@ export function createHandDock({
     },
     { passive: false },
   );
-  const grab = grabCards(hand, { reducedMotion });
+  function playFromHand(card) {
+    if (card.dataset.selected !== "true") card.click();
+    const ready = actions.querySelectorAll("button[data-action]:enabled:not([hidden], [data-blocked])");
+    if (ready.length !== 1) return false;
+    ready[0].click();
+    return true;
+  }
+  const grab = grabCards(hand, { reducedMotion, onPlay: playFromHand });
   dragToScroll(hand, { reducedMotion, yieldTo: grab.owns });
   const firstAction = () => actions.querySelector("button:enabled:not([hidden])");
   hand.addEventListener("keydown", (e) => {
