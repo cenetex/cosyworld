@@ -140,7 +140,7 @@ it("keeps Pelasgus's tunic under the right cap with finite outward unit normals"
   const offsets = panel => Array.from({ length: panel.size }, (_, i) => 3 * (panel.start + i));
   const shell = offsets(cap);
   const shoulder = offsets(chest).filter(k => rest[k] < -.15 && rest[k+1] > 1.32);
-  expect(shoulder).toHaveLength(92);
+  expect(shoulder).toHaveLength(91);
   for (const k of [...offsets(chest), ...shell]) {
     expect(p.subarray(k, k+3).every(Number.isFinite)).toBe(true);
     expect(Math.hypot(n[k], n[k+1], n[k+2])).toBeCloseTo(1, 5);

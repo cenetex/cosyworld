@@ -77,7 +77,7 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], l
   const low = visible * Math.max(-1, Math.min(1, -pitch / 0.48));
   const [width, height, jawWidth = 1, , tilt = 0] = face;
   const square = smooth(0.87, 1.17, jawWidth);
-  const jawTaper = 0.225 - 0.06 * square;
+  const jawTaper = 0.12 - 0.04 * square;
   const cheekDepth = 0.16 + 0.18 * smooth(1.16, 0.89, height);
   const narrow = Math.max(0, 0.86 - lid);
   const eyeLift = 0.22 + 0.07 * smooth(0.16, -0.18, tilt) + 0.26 * narrow;
@@ -127,7 +127,7 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], l
     }
     if (radius < 1.95) {
       const nose = bell(x / 1.95) * bell((y + 2.55) / 2.7);
-      dz += (0.14 * turn + 0.15 * visible) * nose;
+      dz += (0.05 * turn + 0.06 * visible) * nose;
       dy -= 0.19 * low * nose;
     }
     if (y < -2.7) {
@@ -153,9 +153,9 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], l
         turn * 0.21 * mouth +
         low * (0.31 * mouth - 0.22 * chin);
       dz +=
-        turn * (-0.12 * dip - 0.59 * corner - 0.06 * mouth) +
+        turn * (-0.04 * dip - 0.59 * corner - 0.06 * mouth) +
         profile * (0.2 * jaw - 0.07 * chin) +
-        visible * (0.14 * lip - 0.15 * dip + 0.18 * jaw);
+        visible * (0.08 * lip - 0.05 * dip + 0.18 * jaw);
     }
     out[0] = a + front * dx;
     out[1] = b + front * dy;
