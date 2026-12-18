@@ -243,6 +243,24 @@ variable "archive_bucket_force_destroy" {
   description = "Allow Terraform to delete non-empty archive buckets. Leave false for production."
 }
 
+variable "assets_subdomain" {
+  type        = string
+  default     = "assets"
+  description = "Subdomain under app_domain for the immutable CloudFront asset CDN."
+}
+
+variable "assets_bucket_name" {
+  type        = string
+  default     = ""
+  description = "Optional explicit S3 bucket name for immutable CDN assets."
+}
+
+variable "assets_bucket_force_destroy" {
+  type        = bool
+  default     = false
+  description = "Allow Terraform to delete non-empty CDN asset buckets. Leave false for production."
+}
+
 variable "archive_site_dir" {
   type        = string
   default     = ""
