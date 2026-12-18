@@ -258,7 +258,7 @@ void main(){
   vec2 f=gl_FragCoord.xy;
   float tooth=.5*noise(f*.23)+.3*noise(f*.071+7.)+.2*noise(f*vec2(.93,.11))-.5;
   float light=smoothstep(.55,.95,dot(c,vec3(.299,.587,.114)));
-  c=mix(c,c*vec3(1.025,1.,.955),.5*light)+tooth*.036;
+  c=mix(c,c*vec3(1.025,1.,.955),.5*light)+tooth*(actor?.012:.036);
   float blur=.18*smoothstep(10.,42.,z)+.53*(1.-smoothstep(1.1,3.,z));
   if(world[174].w>0. && !actor && z<650. && mirrorDepth>=0. && (water.w<0. || z<plane)){
     float field=max(backdropWeight(uv,z,world[172]),backdropWeight(uv,z,world[173]));
