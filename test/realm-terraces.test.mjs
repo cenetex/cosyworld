@@ -7,9 +7,18 @@ import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
 import { createWorld } from "../v2/card-game/world.mjs";
+import { gateGuardIds } from "../v2/card-game/gate-presence.mjs";
+import { gatedPlace } from "../v2/card-game/landscape/gateways.mjs";
 
 const world = createWorld({ seed: 31 });
-const input = (id) => ({ id, world, painting: backdrop(id, world) });
+// A gated place is walked through only once its gate is open: draw it open.
+const unbarred = createWorld({ seed: 31 });
+for (const id of gateGuardIds()) if (unbarred.actors[id]) unbarred.actors[id].place = "greek-harbor";
+unbarred.opened = { "greek-underworld": ["greek-eleusis-lower-precinct"] };
+const input = (id) => {
+  const state = gatedPlace(id) ? unbarred : world;
+  return { id, world: state, painting: backdrop(id, state) };
+};
 const site = (id) => realmSite(input(id));
 function style({ region, id }) {
   const local = region.describe(input(id), () => false);

@@ -8,6 +8,7 @@ import { terrace, worldFlight, onLadder, crossingCamera } from "./landscape/terr
 import { worldOrigin as anchor } from "./landscape/bearings.mjs";
 import { scenes } from "./shore-scenes.mjs";
 import { berth, berthShift, gangplank } from "./landscape/gangplank.mjs";
+import { gateway, throughGate } from "./landscape/gateways.mjs";
 import { bankHeight, quayHeight, smoothStep } from "./landscape/surfaces.mjs";
 
 export const realmPlaces = new Set(Object.keys(places).filter((id) => canonicalPlace(id) === id));
@@ -136,8 +137,16 @@ function surveyTrails() {
     const p = standing(from), q = standing(to);
     const sign = direction(p, q);
     const reach = from === "greek-cithaeron-shrine" ? .25 : 4.1;
-    const points = sourcePath(...(sign > 0 ? [p, q] : [q, p]), Math.abs(q[0] - p[0]), kind, reach);
+    let points = sourcePath(...(sign > 0 ? [p, q] : [q, p]), Math.abs(q[0] - p[0]), kind, reach);
     if (kind !== "stars") foldTrail(points, sign > 0 ? from : to, sign > 0 ? to : from, kind);
+    const gated = gateway(from, to);
+    if (gated) {
+      // Leave a gated place through its gate, not off the side of the stage.
+      const out = gated.place === from, stand = out ? p : q, far = out ? q : p;
+      const left = stand[0] < far[0], road = left ? points : [...points].reverse();
+      const walk = throughGate(stand, far, anchor({ id: gated.place, region: { streamed: true } }), gated, road);
+      points = left ? walk : walk.reverse();
+    }
     paths.set(from + "/" + to, { from, to, kind, points, sign });
     for (const [index, [x, y, z]] of points.entries()) {
       const i = Math.floor(x / span), j = Math.floor(z / span);
@@ -208,6 +217,15 @@ function trailCamera(lens, point, route, u) {
   if (u > 0 && u < 1) lens[4] = 1 - .055 * weight;
 }
 
+function gateCamera(lens, point, { x, z }, u) {
+  const aligned = smoothStep((0.6 - Math.abs(point.x - x)) / 0.4);
+  const near = smoothStep((5.2 - Math.abs(point.z - z)) / 2.2);
+  // Each end of the walk keeps its place's own camera.
+  const weight = aligned * near * smoothStep(u / 0.06) * smoothStep((1 - u) / 0.06);
+  lens[0] = mix(lens[0], point.x, weight);
+  lens[3] = mix(lens[3], 0, weight);
+}
+
 export function previewSign(site, target, local) {
   if (!local || site.region.streamed || target === "forest-cottage") return routeSign(site.id, target);
   const route = site.region;
@@ -265,6 +283,12 @@ export function joinSites(a, b, wheeled = false) {
     link = causeway(p, q, sign, kind, surveyed);
     points = sign > 0 ? link.ends : [...link.ends].reverse();
   }
+  // Where the walk passes through a gate, the camera lines up behind the traveller to follow through it.
+  const gated = !link || link.form === "path" ? gateway(a.id, b.id) : null;
+  const doorway = gated && (() => {
+    const [x, , z] = anchor({ id: gated.place, region: { streamed: true } });
+    return { x: x + (gated.x ?? 0) - origin[0], z: z + gated.z - origin[2] };
+  })();
   const paths = [{ from: a.id, to: b.id, points, follow: true }];
   const route = trailRoutes(paths);
   const length = route.mark("vale", 0, 0).length;
@@ -273,7 +297,8 @@ export function joinSites(a, b, wheeled = false) {
   const gap = parlour ? .105 : door ? .135 : Math.min(.12, .92 / length);
   const merge = parlour ? .145 : Math.min(.2, 2.15 / length);
   // Walks that head toward the camera keep the escort on the far side; so does a long walk to a stair.
-  const side = (path || door || moored || link?.via) && q[2] > p[2] ? -1 : 1;
+  // Through a gate the escort follows behind: leaving, the walk heads away from the camera; arriving, toward it.
+  const side = doorway ? (gated.place === a.id ? 1 : -1) : (path || door || moored || link?.via) && q[2] > p[2] ? -1 : 1;
   return {
     a,
     b,
@@ -319,6 +344,7 @@ export function joinSites(a, b, wheeled = false) {
       lens[2] += point.z - mix(p[2], q[2], blend) + (door ? -1.28 : 0.36) * arc;
       if (link?.form === "path") trailCamera(lens, point, route, u);
       else if (link) crossingCamera(link, lens, route, u, point);
+      if (doorway) gateCamera(lens, point, doorway, u);
       if (leaving) {
         // Watch Vale leave from inside, then follow out behind them, so the room never shows as an open box.
         const look = smoothStep(u / 0.32) * smoothStep((1 - u) / 0.3);

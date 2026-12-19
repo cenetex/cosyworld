@@ -3,6 +3,7 @@ import { isVault, vaultRoom } from "../landscape/portals.mjs";
 import { restingPlace } from "../rites-hollow.mjs";
 import { burialStep } from "../rites-view.mjs";
 import { byCliff, liftOf } from "../landscape/attica.mjs";
+import { gatedPlace } from "../landscape/gateways.mjs";
 import { samples } from "../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
 import { aegeanLandmarks, parapet, townWindow } from "./aegean-landmarks.mjs";
@@ -319,7 +320,8 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed }) {
       block(a * 4.24, 0.96, -2.32, 5.57, 0.082, 0.52, deck ? gold : "#f7c98b");
     }
   }
-  if (!rural && !house && !walled && !market)
+  // No temple stands in the way behind a gate that the road goes through.
+  if (!rural && !house && !walled && !market && !gatedPlace(id))
     temple(roll() * 2 - 1, 0.66, -6.2, 4.9 + roll() * 2.1, 2.79 + roll() * 0.46, 6);
   if (house || walled) {
     const high = house ? 6 : 3.37;

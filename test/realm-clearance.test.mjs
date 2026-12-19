@@ -9,6 +9,7 @@ import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { landscapeCache } from "../v2/card-game/shore-terrain.mjs";
 import { cameraBeat, progress, shoreFloor } from "../v2/card-game/shore-route.mjs";
 import { followCamera } from "../v2/card-game/card-camera.mjs";
+import { gateway } from "../v2/card-game/landscape/gateways.mjs";
 
 const full = process.env.CW_FULL_REALM === "1";
 const packScopes = Object.fromEntries(packDefinitions.filter(p => p.release).map(p => [p.id, "full"]));
@@ -50,7 +51,10 @@ function timeAt(distance) {
   return distance === 1 ? 1 : a;
 }
 
+// A gated walk is only taken once its gate is open, so check it with the gate open.
+const opened = { "greek-underworld": ["greek-eleusis-lower-precinct"] };
 it.each(checks)("keeps feet supported, bodies clear and cameras open from %s to %s", async (from, to) => {
+  world.opened = gateway(from, to) ? opened : undefined;
   const previous = from && at(from);
   const { site, input, local } = at(to);
   const walk = previous && crossing(previous, site, { verb: "move", actorId: "vale" }, false);

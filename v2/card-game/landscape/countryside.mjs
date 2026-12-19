@@ -1,5 +1,6 @@
 import { cypress } from "./coast.mjs";
 import { isVault } from "./portals.mjs";
+import { gateway } from "./gateways.mjs";
 import { wayside } from "./waysides.mjs";
 import { routeSite } from "../realm-scenes.mjs";
 import { joinSites, realmPaths, worldOrigin, worldTrails } from "../realm-routes.mjs";
@@ -411,8 +412,19 @@ function survey() {
         if (!districts.has(k)) districts.set(k, new Map());
         targets.push(districts.get(k));
       }
-      for (const [k, cell] of mask)
+      // A walk through a gate leaves the gate's own building standing: it passes
+      // through the opening, and the gate's planks belong there when it is shut.
+      const gated = gateway(from, to);
+      const [gx, , gz] = gated ? worldOrigin(routeSite(gated.place)) : [];
+      const frame = gated && ((k) => {
+        const a = ((k % 65536) + 65536) % 65536, u = a > 32768 ? a - 65536 : a;
+        const b = Math.round((k - u) / 65536);
+        return Math.abs(u + .5 - gx - (gated.x ?? 0)) < 5.9 && b + .5 > gz + gated.z - 3.6 && b + .5 < gz + gated.z + 3.6;
+      });
+      for (const [k, cell] of mask) {
+        if (frame?.(k)) continue;
         for (const target of targets) merge(target, k, cell.low, cell.high);
+      }
     }
     let last;
     for (let i = 0; i < points.length; i++) {

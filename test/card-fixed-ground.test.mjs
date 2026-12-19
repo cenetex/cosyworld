@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { gateway } from "../v2/card-game/landscape/gateways.mjs";
 import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { joinSites, worldTrails } from "../v2/card-game/realm-routes.mjs";
 import { routeSite } from "../v2/card-game/realm-scenes.mjs";
@@ -44,20 +45,24 @@ it.each(["argos-palace", "argos-tomb", "mycenae-palace", "argive-farm", "argive-
   "preserves the rear facade at %s when a distant trail passes behind it", async name => {
     const site = routeSite("greek-" + name);
     const style = { id: site.id, seed: 17 };
-    const count = ({ rooms }) => {
+    const count = ({ rooms }, deepest = -Infinity) => {
       const data = rooms.find(room => room.current).part.vertices;
       let vertices = 0;
       for (let i = 0; i < data.length; i += 7)
-        if (Math.abs(data[i]) <= 3 && data[i + 1] > 1 && data[i + 2] <= -2.6) vertices++;
+        if (Math.abs(data[i]) <= 3 && data[i + 1] > 1 && data[i + 2] <= -2.6 && data[i + 2] >= deepest) vertices++;
       return vertices;
     };
-    const expected = count(await prepareRealm(site, style));
+    const plain = await prepareRealm(site, style);
+    const expected = count(plain);
     expect(expected).toBeGreaterThan(0);
     for (const { from, to } of worldTrails()) {
       if (from !== site.id && to !== site.id) continue;
       const other = routeSite(from === site.id ? to : from);
       const walk = { route: joinSites(other, site), source: { id: other.id, seed: 17 } };
-      expect(count(await prepareRealm(site, style, walk))).toBe(expected);
+      // A road out through the place's gate runs on behind it, so only the gate's own building must stand.
+      const gate = gateway(from, to)?.z;
+      const deepest = gate === undefined ? -Infinity : gate - 1.4;
+      expect(count(await prepareRealm(site, style, walk), deepest)).toBe(gate === undefined ? expected : count(plain, deepest));
     }
   },
 );
