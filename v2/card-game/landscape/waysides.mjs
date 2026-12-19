@@ -92,7 +92,30 @@ function hollowGate(kit, at) {
   kit.box(theban.masonry, at(0, 3.68), [.56, .82, .71]);
 }
 
+// The Long Walls: two walls of dressed courses either side of the road
+// from the harbour quarter up to the agora, with a tower at intervals.
+function longWalls(kit, points) {
+  const n = points.length;
+  for (const side of [-1, 1]) {
+    let previous;
+    for (let i = Math.round(n * .12); i <= Math.round(n * .88); i++) {
+      const at = verge(points, i / (n - 1), side * 2.85);
+      if (previous) {
+        for (let j = 0; j < 3; j++)
+          kit.beam(j % 2 ? theban.masonry : "#c79b72", previous(0, -.45 + j * .42), at(0, -.45 + j * .42), .46, undefined, .74 + .1 * j);
+        kit.beam(theban.marble, previous(0, .83), at(0, .83), .52);
+      }
+      if (i % 9 === 4) {
+        kit.box("#c99a72", at(0, .25), [1.05, 1.95, 1.05]);
+        kit.box(theban.marble, at(0, 1.27), [1.17, .1, 1.17]);
+      }
+      previous = at;
+    }
+  }
+}
+
 export function wayside(kit, { key, points }) {
+  if (key === "greek-athens/greek-civic-avenue") longWalls(kit, points);
   if (key === "greek-battlefield/greek-polynices-hollow") hollowGate(kit, verge(points, .53, 0));
   if (key === "clearing/pavilion") arcade(kit, points);
   if (key === "clearing/loft") rigging(kit, verge(points, .19, -2.06));
