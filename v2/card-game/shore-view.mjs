@@ -155,6 +155,7 @@ export function createShoreView({
   }
   const resolution = shoreResolution(weak);
   const pace = shorePace();
+  let slack = 0, easing = false, still = false;
 
   function settings() {
     button.setAttribute("aria-pressed", String(enabled));
@@ -461,13 +462,17 @@ export function createShoreView({
         base = followCamera(base, pivot, t, walk.reverse);
       }
       base[4] ??= 1;
-      return move(walk || null, base, now, !walk || state.reduced || !!walk.route);
+      const followed = move(walk || null, base, now, !walk || state.reduced || !!walk.route);
+      easing = followed !== base;
+      return followed;
     }
     const cue = state.meeting;
     const fight = cue?.kind === "fight";
     if (!fight && !focus) return compose(base, now, w, h, floor);
     base[4] ??= 1;
-    base = move(null, base, now, state.reduced);
+    const eased = move(null, base, now, state.reduced);
+    easing = eased !== base;
+    base = eased;
     let pair = fight && now >= cue.start + cue.duration * .42 && now < cue.back
       ? [cue.first, cue.second] : null;
     if (pair && pair[1] === state.traveler) pair = [pair[1], pair[0]];
@@ -482,8 +487,9 @@ export function createShoreView({
       }
     }
     if (!focus) return base;
-    const step = Math.min(80, now - focus.last) / (focus.fight ? 440 : 560);
+    const step = Math.min(80 + slack, now - focus.last) / (focus.fight ? 440 : 560);
     focus.amount = Math.min(1, focus.amount + (visible ? step : -step));
+    easing ||= focus.amount > 0 && focus.amount < 1;
     focus.last = now;
     if (focus.amount <= 0 && !visible) {
       focus = null;
@@ -506,7 +512,8 @@ export function createShoreView({
     if (!gpu.ready || (!walk && stage.dataset.shore === state.id && stage.hasAttribute("data-rite"))) return;
     const reduced = reducedMotion.matches;
     const elapsed = last ? now - last : 0;
-    const rest = pace.rest(now);
+    const rest = still ? pace.rest(now) : pace.rest(now) * 0;
+    slack = 2 * rest;
     if (!reduced && elapsed && elapsed < Math.max(walk ? 14 : weak ? 64 : 31, cost > 100 ? 2 * cost : 0, 2 * rest))
       return schedule();
     if (gpu.request) {
@@ -523,7 +530,7 @@ export function createShoreView({
     }
     if (walk && !start) start = now;
     const scale = resolution(reduced ? 0 : elapsed, walk);
-    if (!reduced) time += Math.min(elapsed, 100) / 1000;
+    if (!reduced) time += Math.min(elapsed, 100 + slack) / 1000;
     last = now;
     const t0 = performance.now();
     const { stage: rect, dock: dockTop } = measure(t0);
@@ -562,6 +569,9 @@ export function createShoreView({
     const camera = skyCamera(viewCamera, mark, width, height, level, gaze, walk?.departure?.id ?? state.id);
     if (gaze > 0 && gaze < 1) state.movingLens = true;
     if (moving && !state.movingLens) posed = null;
+    const lens = easing || state.movingLens;
+    stage.toggleAttribute("data-shore-lens", lens);
+    easing = false;
     const talking = state.meeting?.kind === "talk" && state.frame?.kind === "pair";
     const approach = state.performance?.phase === "approach" && !!state.frame?.subject;
     if (focus || talking || approach) {
@@ -572,13 +582,14 @@ export function createShoreView({
       posed = null;
     }
     const floorMark = projectFoot(mark, camera, width, height, level);
-    if (
+    const acting =
       walk || focus || state.movingLens || state.meeting || state.actors.some(a => a.arrival || a.exit) ||
       posed !== state ||
       Math.abs(level - (state.level ?? level)) > 0.001 ||
       width !== state.width ||
-      height !== state.height
-    ) {
+      height !== state.height;
+    still = !acting && !lens;
+    if (acting) {
       if (state.company) {
         advanceCompany(state, walk, camera, level, t, rect, cast, now);
         showMeeting(state.meeting);
