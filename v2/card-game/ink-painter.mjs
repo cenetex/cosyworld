@@ -115,7 +115,6 @@ void main(){
   float edge=smoothstep(.35,.72,length((spot-.5)*vec2(size.x/size.y,1.)));
   line=clamp(line*mix(reach,1.,figure)*(1.-backdrop)*(1.-.45*edge),0.,1.);
 
-  // Air, sky and rim change lightness alone, so every hue and chroma stays.
   vec3 lab=oklab(seen);
   float veil=.5*smoothstep(25.,140.,m)*(1.-figure)*(1.-backdrop);
   if(veil>0.)lab.x=mix(lab.x,skyLightness(),veil);
