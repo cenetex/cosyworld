@@ -75,7 +75,7 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], l
   const profile = visible * smooth(0.78, 1.48, angle);
   const occlude = visible * smooth(0.88, 1.17, angle);
   const low = visible * Math.max(-1, Math.min(1, -pitch / 0.48));
-  const [width, height, jawWidth = 1, , tilt = 0] = face;
+  const [width, height, jawWidth = 1, , tilt = 0] = Array.isArray(face) ? face : [1, 1];
   const square = smooth(0.87, 1.17, jawWidth);
   const jawTaper = 0.12 - 0.04 * square;
   const cheekDepth = 0.16 + 0.18 * smooth(1.16, 0.89, height);
