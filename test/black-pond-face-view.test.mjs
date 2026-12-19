@@ -241,3 +241,16 @@ it("keeps the outer eye corner level for open and hooded recipes", async () => {
   }
   model.dispose();
 });
+
+it("shapes a face with the plain recipe when a model carries no usable face numbers", async () => {
+  const { model, pose } = await rig("vale");
+  const [base, normals] = pose(0, { anime: false });
+  const plain = base.slice();
+  shapePortrait(plain, normals.slice(), { yaw: 0.4, pitch: 0 });
+  for (const face of [null, {}, 1.1]) {
+    const shaped = base.slice();
+    expect(() => shapePortrait(shaped, normals.slice(), { yaw: 0.4, pitch: 0 }, face)).not.toThrow();
+    expect(shaped).toEqual(plain);
+  }
+  model.dispose();
+});
