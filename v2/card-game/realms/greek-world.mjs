@@ -255,8 +255,6 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed }) {
     }
     for (let k = -7; k <= 7; k++)
       stroke([[-length + 0.3, 0.651, k * 0.24], [length - 0.3, 0.651, k * 0.24]], "#9c5a40", 0.5);
-    block(length - 0.15, 0.6, 0, 0.32, 1.3, 0.22, ink, gold);
-    block(-length + 0.15, 0.6, 0, 0.3, 0.9, 0.24, ink, gold);
   }
   const path = ["#b88d63", "#c0976e", "#ae865f", "#c59c72", "#b58d68"];
   const floor = cave ? rock : brush || camp ? path : marble;

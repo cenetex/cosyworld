@@ -1,6 +1,7 @@
 import { shrineLights } from "./world/soul-shrine.mjs";
 import { realmPaths, realmPlaces, roomCamera, passage, joinSites } from "./realm-routes.mjs";
 import { outlook } from "./landscape/hill-towns.mjs";
+import { berth } from "./landscape/gangplank.mjs";
 import { groupClose, projectFoot } from "./shore-route.mjs";
 import { scenes, sceneLink, shorePlace, valleyJourney } from "./shore-scenes.mjs";
 import { backdrop } from "./scene.mjs";
@@ -307,12 +308,16 @@ function neighborhood(input, site, covered, closed, limit) {
 const roadKey = route => [route.a.id, route.b.id].sort().join("/");
 const mountedAt = (site, plan) => new Set([cellKey(site), ...plan.neighbors.map(n => cellKey(n.site))]);
 
+// A moored ship borrows its harbour's surroundings; its own lie elsewhere.
+const adrift = { roads: [], neighbors: [], doorways: [], views: [] };
+
 export function realmWindow(input, site, walk, covered, closed, limit = 4) {
-  const arrival = neighborhood(input, site, covered, closed, limit);
   const route = walk?.route;
+  const moored = route?.link?.form === "gangway" && berth(route.a.id, route.b.id);
+  const arrival = moored?.ship === site.id ? adrift : neighborhood(input, site, covered, closed, limit);
   const from = route?.a ?? walk?.departure;
   if (!from) return arrival;
-  const departure = walk.surroundings ?? neighborhood(input, from, covered, closed, limit);
+  const departure = moored?.ship === from.id ? adrift : walk.surroundings ?? neighborhood(input, from, covered, closed, limit);
   const before = mountedAt(from, departure), after = mountedAt(site, arrival);
   const trip = route ? {
     route, source: walk.source,
