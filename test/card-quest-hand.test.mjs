@@ -52,7 +52,7 @@ describe("the quest card behind a resident", () => {
     const { quest } = previewRequest(entry, "vale");
     const legal = legalActions(world);
     const pick = pickedQuestAction(quest, legal);
-    expect(pick).toMatchObject({ tap: "Talk", action: { kind: "talk", target: entry.owner } });
+    expect(pick).toMatchObject({ tap: "Reveal", action: { kind: "talk", target: entry.owner } });
     expect(pickedQuestAction(quest, legal.filter(a => a !== pick.action))).toBeNull();
     expect(pickedQuestAction({ ...quest, kind: "place" }, legal)).toBeNull();
     const after = play(world, pick.action).state;

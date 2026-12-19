@@ -225,7 +225,7 @@ test("a completed call cannot reappear as an unheard request or through Pip", ()
   choose(s, "cloth");
   s.actors.vale.place = "station";
   const table = createQuestTable();
-  const hasCall = () => table(s, "vale", availableCards(s)).some(entry => entry.owner === "keeper" && !entry.quest?.talk);
+  const hasCall = () => table(s, "vale", availableCards(s)).some(entry => entry.owner === "keeper" && !entry.id.endsWith(":talk") && !entry.quest?.talk);
   assert.equal(hasCall(), false);
   assert.equal(tableQuest(s, "mara", "keeper"), null);
   learnTold(s, "keeper", "vale", s.actors.keeper.completedQuest.want);

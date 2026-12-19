@@ -54,7 +54,7 @@ describe("a pair with no play of its own", () => {
     const world = pond();
     const { actions, hint } = cardActions(world, ["moth", "pond"]);
     expect(actions).toHaveLength(0);
-    expect(hint).toBe("Nothing to do with Pip now.");
+    expect(hint).toBe("Pip has a card for you.");
     expect(talkCard(world)).toMatchObject(talk);
     expect(cardPlay(world, ["moth", "pond"])).toEqual(
       cardPlay(world, ["moth"]),
@@ -88,7 +88,7 @@ describe("a person with no play yet", () => {
       expect(cardPlay(world, cards).action).toBeFalsy();
       expect(cardActions(world, cards)).toEqual({
         actions: [],
-        hint: "Nothing to do with Pip now.",
+        hint: "Pip has a card for you.",
       });
     }
   });

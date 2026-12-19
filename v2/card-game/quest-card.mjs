@@ -246,13 +246,11 @@ const SPOKEN = {
   kind: kindOf,
   drink: (id) => consumable(id) === "drink",
 };
-// The Talk card on a person (world/talk-cards.mjs) says how it opens.
+// A locked face-down card on a person (world/talk-cards.mjs) says what opens it.
 export function talkWords(quest, known = () => true) {
   const who = known(quest.offer) ? nameOf(quest.offer) : "them";
-  if (quest.talk === "locked")
-    return quest.lock === "Carry a lamp" ? `Carry a lamp to talk with ${who}` : `${who} is ${quest.lock.toLowerCase()}`;
-  if (quest.talk === "covered") return `Earn ${who}'s trust to talk again`;
-  return `Talk with ${who}`;
+  if (quest.lock === "Carry a lamp") return `Carry a lamp to see ${who}`;
+  return `${who} is ${quest.lock.toLowerCase()}`;
 }
 export function offerWords(quest, known = () => true) {
   if (quest.talk) return talkWords(quest, known);
@@ -375,7 +373,7 @@ export function questCaption(
   if (quest.talk) return talkWords(quest, known);
   if (quest.needsTrust && quest.offer) return offerWords(quest, known);
   if (quest.unheard) return quest.kind === "place" ? "Wait here to learn what’s missing" :
-    `Talk to ${known(quest.offer) ? nameOf(quest.offer) : "someone"} to hear their request`;
+    `Reveal ${known(quest.offer) ? `${nameOf(quest.offer)}'s` : "their"} card`;
   if (quest.returnTrip) {
     const place = covered || !known(quest.target) ? UNKNOWN.place : nameOf(quest.target);
     return quest.returnTrip === "explore" ? `Go somewhere new and return to ${place}` : `Find your way back to ${place}`;
@@ -568,8 +566,8 @@ const STEP_LABELS = {
   attack: "Strike",
 };
 export function questVerb(world, quest, covered = false) {
-  if (quest.talk) return quest.talk === "locked" ? quest.lock : "Talk";
-  if (quest.unheard) return quest.kind === "place" ? "Wait" : "Talk";
+  if (quest.talk) return quest.lock;
+  if (quest.unheard) return quest.kind === "place" ? "Wait" : "Reveal";
   if (quest.ritual === "walk" && quest.kind === "person") return "Walk";
   if (quest.maxLevel) return "Complete";
   if (quest.pendingRest || quest.pendingTarot) return "Sleep";
