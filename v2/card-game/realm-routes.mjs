@@ -272,7 +272,7 @@ export function joinSites(a, b, wheeled = false) {
   const ladder = link?.form === "ladder";
   const gap = parlour ? .105 : door ? .135 : Math.min(.12, .92 / length);
   const merge = parlour ? .145 : Math.min(.2, 2.15 / length);
-  const side = (path || door) && q[2] > p[2] ? -1 : 1;
+  const side = (path || door || moored) && q[2] > p[2] ? -1 : 1;
   return {
     a,
     b,

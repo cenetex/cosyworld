@@ -6,6 +6,7 @@ import { realmPlaces, realmPaths, joinSites, previewSign, worldOrigin, worldTrai
 import { sceneLink } from "../v2/card-game/shore-scenes.mjs";
 import { realmSite, crossing } from "../v2/card-game/realm-scenes.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
+import { berth } from "../v2/card-game/landscape/gangplank.mjs";
 import { cameraBeat, projectFoot, shoreFloor, walkMs, travelMs } from "../v2/card-game/shore-route.mjs";
 
 const world = createWorld({ opening: true, seed: 143 });
@@ -91,6 +92,8 @@ it("matches walking pace across local spans and eases longer journeys into a bou
 it("closes every world loop, including shore, valley, Theban and streamed crossings", () => {
   const paths = new Map([...realmPlaces].map(id => [id, []]));
   for (const { from, to } of realmPaths.values()) {
+    // A moored ship lies alongside its berth, not where its scene is kept.
+    if (berth(from, to)) continue;
     const a = site(from), b = site(to);
     const trip = crossing({ id: from, site: a, actors: [] }, b, { verb: "move" }, false);
     expect(trip).toBeTruthy();
