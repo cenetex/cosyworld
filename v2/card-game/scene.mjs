@@ -449,19 +449,20 @@ export function sceneStaging(
     preferredCatalog = {},
     listenerOffering = true,
     dream = false,
+    homeOnFloor = () => false,
   } = {},
 ) {
-  // Residents painted into the backdrop, and a player the place leaves off
-  // stage, are not floor figures.
+  // Residents painted into a 2D backdrop (3D homes stand them on the floor),
+  // and a player the place leaves off stage, are not floor figures.
   const stage = stageOf(world, locationId);
   const paintedCorpse = (packPlaces[locationId]?.backdrops || []).some((b) =>
     (b.requires || []).some((c) => c.kind === "fate" || c.condition?.kind === "fate"),
   )
     ? Object.keys(world.actors).find((id) => corpseAt(world, id, locationId)) ?? null
     : null;
-  const painted = (packPlaces[locationId]?.homeScene &&
-    stagePainting(world, locationId, floorCovered).resident) ||
-    paintedCorpse;
+  const home = packPlaces[locationId]?.homeScene &&
+    stagePainting(world, locationId, floorCovered).resident;
+  const painted = (home && !homeOnFloor(home) ? home : null) || paintedCorpse;
   const selected = [...new Set([currentActor(world), activeSpeaker, ...cast])]
     .filter(
       (id) =>
