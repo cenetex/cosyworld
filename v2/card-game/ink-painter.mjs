@@ -108,7 +108,7 @@ void main(){
     line=max(line,.35*smoothstep(.2,.4,length(vec2(gx,gy))));
   }
 
-  // Light without texture: a small blur everywhere, a wide one on the ground.
+  // Light is read blurred; the texture comes back through the detail ratio.
   float light=tone(seen);
   vec3 tint=seen;
   if(figure<.5){
@@ -126,22 +126,20 @@ void main(){
 
   vec3 painted;
   if(!night){
-    // Tone follows the frame's own brightness, so white stone keeps its shading.
     float mid=exposure(),low=.45*mid,high=min(1.,1.35*mid+.05);
     float value=clamp((light-low)/max(.1,high-low),0.,1.);
-    float ink=pow(band(1.-value,4.,ground>.5?.22:soft),1.2);
-    // Pale tones stay a light wash on walls; on the ground they are blank paper.
-    ink*=mix(.45*(1.-ground),1.,smoothstep(.2,.35,ink));
-    ink=mix(ink,.35*(1.-value),backdrop);
-    ink*=1.-.85*smoothstep(25.,90.,m);
-    ink*=mix(1.,.35,ground);
-    if(sky)ink=.25*ink;
-    painted=mix(PAPER,INK,clamp(ink,0.,1.));
-    // Colour comes back as a glaze over the ink tones, thinning with distance.
-    float glaze=.5*(1.-.6*smoothstep(25.,90.,m))*(1.-.75*ground);
-    painted*=hue(tint,glaze);
+    float far=smoothstep(25.,140.,m);
+    // Colour and texture stay; the ink gathers light into a few soft bands.
+    float bv=band(value,4.,ground>.5?.3:.12+.33*smoothstep(10.,60.,m));
+    float shape=mix(value,bv,(.65-.35*ground)*(1.-backdrop));
+    float detail=pow(clamp(tone(seen)/max(light,.02),.7,1.4),.8);
+    float sat=mix(.9-.45*far,.4,backdrop);
+    painted=(.16+.74*shape)*detail*hue(mix(tint,seen,.4),sat);
+    // Distance and the backdrop wash toward paper, as aerial perspective.
+    float wash=mix(.45*far,.55,backdrop);
+    painted=mix(painted,PAPER*hue(tint,.3)*(.55+.45*shape),wash);
     line*=1.-.7*smoothstep(30.,120.,m);
-    painted*=1.+.035*(noise(pc*vec2(.17,1.6))-.5);
+    painted*=1.+.03*(noise(pc*.9)-.5);
   } else {
     float lit0=smoothstep(.06,.55,light);
     float value=band(lit0,4.,ground>.5?.22:soft);
