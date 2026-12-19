@@ -4,6 +4,11 @@ import { smoothStep } from "./landscape/surfaces.mjs";
 import { cypress } from "./landscape/coast.mjs";
 import { marketAwning } from "./landscape/street-sets.mjs";
 
+// The upper town's stepped streets: from the courtyard to the palace and the sanctuary.
+export const stairRise = .13;
+const stairLegs = paths.slice(0, 3);
+export const onStairs = x => stairLegs.some(({ points }) => x >= points[1][0] && x <= points.at(-2)[0]);
+
 export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, seventhOpen, night, doors}) {
   const openCourt = !!doors?.jocasta;
   const {x: courtX,y: courtY,z: courtZ} = sites.at(-1);
@@ -102,7 +107,58 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
       }
     }
   }
-  for (const { points } of paths) {
+  // The upper town climbs from the courtyard to the palace and the sanctuary
+  // in stepped streets: level treads at even rises, each with a marble nosing,
+  // so the walk's slope never sits more than half a step off the stone.
+  const rise = stairRise;
+  function stairs(points) {
+    const left = points[1][0], right = points.at(-2)[0];
+    const along = x => {
+      const i = Math.max(1, points.findIndex(p => p[0] >= x));
+      const a = points[i-1], b = points[i], t = (x-a[0])/((b[0]-a[0]) || 1);
+      return [a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t];
+    };
+    const base = Math.min(points[0][1], points.at(-1)[1]);
+    const level = y => base + Math.round((y-base)/rise)*rise;
+    const treads = [];
+    for (let x = left; x < right - 1e-6; x += .02) {
+      const y = level(along(x + .01)[0]);
+      if (treads.at(-1)?.y === y) treads.at(-1).b = x + .02;
+      else treads.push({ a: x, b: x + .02, y });
+    }
+    treads.at(-1).b = right;
+    for (const [k, { a, b, y }] of treads.entries()) {
+      const z = along((a+b)/2)[1];
+      const flat = (near, far, mat, light = 1) =>
+        quad(mat, [[a,y,z+far],[b,y,z+far],[b,y,z+near],[a,y,z+near]], undefined, light);
+      flat(-2.18,-10,m.paving);
+      flat(2.22,-2.18,m.paving, k % 2 ? .96 : 1.02);
+      flat(6.6,2.22,m.paving);
+      quad(m.masonry, [[a,y,z+6.6],[b,y,z+6.6],[b,-.2,z+6.6],[a,-.2,z+6.6]], undefined, .72);
+      const next = treads[k+1];
+      if (!next) continue;
+      // The riser up to the next tread, and the nosing along its edge.
+      const [low, high] = [Math.min(y, next.y), Math.max(y, next.y)];
+      const w = along(b)[1];
+      quad(m.masonry, [[b,high,w-10],[b,high,w+6.6],[b,low,w+6.6],[b,low,w-10]], undefined, .84);
+      beam(m.marble, [b,high-.02,w-2.18], [b,high-.02,w+2.22], .06);
+    }
+    for (const dz of [-2.12,2.18]) for (const { a, b, y } of treads) {
+      const z = along((a+b)/2)[1];
+      beam(m.marble, [a,y,z+dz], [b,y,z+dz], .096);
+    }
+  }
+  for (const [n, { points }] of paths.entries()) {
+    if (n < 3) {
+      // Level stretches beside the stair, at each end.
+      for (let j = 1; j < points.length; j++) {
+        const x = points[j-1][0];
+        if (x >= -14 && x < -2) continue;
+        if (j === 1 || j === points.length - 1) pave(points[j-1], points[j], false);
+      }
+      stairs(points);
+      continue;
+    }
     for (let i=1; i<points.length; i++) {
       const x = points[i-1][0];
       if (x >= -14 && x < -2) continue; // the original courtyard floor
