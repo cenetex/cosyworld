@@ -21317,9 +21317,11 @@
       },
       {
         "avatar": "greek-shipmaster",
-        "kind": "item",
-        "target": "greek-provisions",
-        "items": []
+        "kind": "place",
+        "target": "greek-ship",
+        "items": [
+          "greek-provisions"
+        ]
       },
       {
         "avatar": "greek-rhapsode",
@@ -27301,6 +27303,8 @@
         "resident:greek-shieldless-guard"
       ],
       "want:greek-shipmaster": [
+        "item:greek-provisions",
+        "place:greek-ship",
         "resident:greek-shipmaster"
       ],
       "want:greek-spartan-guard": [

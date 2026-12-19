@@ -228,8 +228,11 @@ function readPlan(s, actor, canExecute) {
     }
   }
   // A resident at an unburied body, with the next rite's things there,
-  // performs that rite. Pack burials keep their own rites.
-  if (!controlledByHuman(s, actor) && !standoffFor(s, actor)) {
+  // performs that rite, unless a living player is there to do it. Pack
+  // burials keep their own rites.
+  if (!controlledByHuman(s, actor) && !standoffFor(s, actor) &&
+      !Object.keys(s.actors).some((id) => humanPresent(s, id) && !s.actors[id].fate &&
+        s.actors[id].place === s.actors[actor].place)) {
     const rite = legalActions(s, actor).find((a) => a.kind === "bury" && !a.choiceId &&
       (!canExecute || canExecute(a)));
     if (rite) return { action: rite };

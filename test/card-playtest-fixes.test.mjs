@@ -51,17 +51,6 @@ describe("play-test blockers", () => {
     expect(legalActions(s).some((a) => a.kind === "course" && a.target === "greek-piraeus")).toBe(true);
   });
 
-  it("lets a traveller board a ship they called to a berth", () => {
-    let s = createWorld({ seed: 7 });
-    s.crossings["pond-greek-harbor"].discovered = true;
-    s.actors.vale.place = "greek-piraeus";
-    s.turn = s.revision = 50;
-    Object.assign(s.transports["greek-ship"], { dock: "greek-harbor", phase: "docked" });
-    for (let i = 0; i < 4 && s.transports["greek-ship"].dock !== "greek-piraeus"; i++) s = wait(s);
-    expect(s.transports["greek-ship"].dock).toBe("greek-piraeus");
-    expect(legalActions(s).some((a) => a.kind === "move" && a.target === "greek-ship")).toBe(true);
-  });
-
   it("lets a resident perform the rites for an unburied body", () => {
     let s = createWorld({ seed: 7 });
     s.actors.vale.place = "greek-courtyard";

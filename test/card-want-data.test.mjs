@@ -95,11 +95,11 @@ describe("want data", () => {
         target: "greek-wine-press",
         step: { verb: "lay", items: ["greek-grapes"] },
       },
-      // Myrto makes the provisions and wants to eat them at Piraeus.
+      // Myrto makes the provisions and wants them laid aboard The Charybdis.
       "greek-shipmaster": {
-        kind: "item",
-        target: "greek-provisions",
-        step: { verb: "eat", at: "greek-piraeus" },
+        kind: "place",
+        target: "greek-ship",
+        step: { verb: "lay", items: ["greek-provisions"] },
       },
       // Patroclus wants bread, and tells it once he trusts the traveler.
       "greek-patroclus": { kind: "item", target: "greek-bread", minTrust: 1 },
