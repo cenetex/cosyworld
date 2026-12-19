@@ -44,6 +44,8 @@ export function heightField({ left, right, back, front, step }, elevation) {
       heights[at(i, j)] = elevation(i * step, j * step);
   if (!heights.every(Number.isFinite)) throw Error("Invalid landscape height");
   const y = (i, j) => heights[at(i, j)];
+  // Cells whose triangles were split along the other diagonal when drawn.
+  const flips = new Uint8Array(heights.length);
 
   function surface(x, z) {
     if (
@@ -65,6 +67,12 @@ export function heightField({ left, right, back, front, step }, elevation) {
       d = y(i, j + 1);
     const dx = u - i,
       dz = v - j;
+    if (flips[at(i, j)]) {
+      const low = dx + dz <= 1;
+      const sx = low ? b - a : c - d, sz = low ? d - a : c - b;
+      const height = low ? a + sx * dx + sz * dz : c + sx * (dx - 1) + sz * (dz - 1);
+      return { x, z, y: height, slope: Math.hypot(sx, sz) / step };
+    }
     const sx = dx > dz ? b - a : c - d,
       sz = dx > dz ? c - b : d - a;
     const height =
@@ -74,7 +82,10 @@ export function heightField({ left, right, back, front, step }, elevation) {
     return { x, z, y: height, slope: Math.hypot(sx, sz) / step };
   }
 
-  function draw({ quad }, { material, uv, light = 1, pigment }) {
+  // With `follow`, each cell is split along the diagonal its colours and
+  // heights change least across, so paths and banks run as smooth slants
+  // instead of square steps.
+  function draw({ quad }, { material, uv, light = 1, pigment, follow = false }) {
     const vertex = (i, j) => [i * step, y(i, j), j * step];
     const swatches = pigment && [];
     const tones = new Float64Array(heights.length);
@@ -95,17 +106,33 @@ export function heightField({ left, right, back, front, step }, elevation) {
       f(i + 1, j + 1),
       f(i, j + 1),
     ];
+    const key = (i, j) => {
+      const c = pigment ? color(i, j) : [0, 0, 0];
+      return [c[0], c[1], c[2], y(i, j) * 0.6];
+    };
+    const apart = (p, q) => Math.hypot(...p.map((n, k) => n - q[k]));
     for (let j = back; j < front; j++) {
       for (let i = left; i < right; i++) {
         const points = corners(vertex, i, j);
         if (points.every(([, h]) => h < -0.002)) continue;
+        const rect = tile(uv, i, j);
+        let order = [0, 1, 2, 3];
+        if (follow) {
+          const [a, b, c, d] = corners(key, i, j);
+          if (apart(b, d) + 1e-6 < apart(a, c)) {
+            order = [1, 2, 3, 0];
+            flips[at(i, j)] = 1;
+          }
+        }
+        const pick = (list) => order.map((k) => list[k]);
+        const square = [[rect[0], rect[1]], [rect[2], rect[1]], [rect[2], rect[3]], [rect[0], rect[3]]];
         quad(
           material,
-          points,
-          tile(uv, i, j),
-          corners(tone, i, j),
+          pick(points),
+          order[0] ? pick(square) : rect,
+          pick(corners(tone, i, j)),
           undefined,
-          pigment && corners(color, i, j),
+          pigment && pick(corners(color, i, j)),
         );
       }
     }
