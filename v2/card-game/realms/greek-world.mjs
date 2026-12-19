@@ -174,7 +174,7 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed }) {
     stroke(curl, gold, 2.2);
   }
   // Moored alongside a quay, the ship brings no shore of its own: the harbour is all around it.
-  const alongsideQuay = name === "ship" && berthed;
+  const alongsideQuay = (name === "ship" || name === "scylla") && berthed;
   const skyline = !alongsideQuay && (!rural || (!road && grove) || (name === "ship" && !painting.includes("at-sea")));
   if (skyline && !hasTown(name) && !/^(assembly|marathon|colonus|acharnae|acharnae-stall|olive-press|wine-press|attic-farm)$/.test(name)) {
     for (let i = 0; i < 64; i++) {
@@ -269,8 +269,9 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed }) {
     for (let i = 0; i < 4; i++)
       block(0, .15 - .48 * i, 0, 17.84, .23, 6 + slab + .15, i ? "#9d6557" : "#cb936c");
   }
-  const charybdis = name === "ship";
-  if (charybdis) alongside(false);
+  // The Charybdis is always its hull; the Scylla is drawn as one while it lies at a dock.
+  const charybdis = name === "ship" || alongsideQuay;
+  if (charybdis) alongside(name === "scylla");
   for (let j = 0; !charybdis && j < 14; j++) {
     const z = 3 - j * slab;
     if (!road && (sea || hereafter || deck) && z < -2.5) break;
@@ -488,15 +489,18 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed }) {
     }
   }
   if (deck) {
-    if (name === "scylla") {
+    if (name === "scylla" && !alongsideQuay) {
       block(-1.72,.65,-2.18,.22,4.44,.22,ink,gold);
       block(-1.72,3.83,-2.18,5.7,.25,.34,red,clay[1]);
       for(let j=-5;j<=5;j++) block(-1.72+j*.5,3.79,-2.18,.055,.34,.38,gold);
       for(const s of [-1,1]) block(4.24*s,.65,-2.12,5.42,.43,.13,blue,gold);
+    } else if (name === "scylla") {
+      block(-2.6,.65,-.75,.22,4.44,.22,ink,gold);
+      block(-2.6,3.83,-.75,5.2,.25,.34,red,clay[1]);
     } else sail(-2.79, 0.66, -0.75, 1.54, false);
     for (let i = 0; i < 6; i++)
       stroke(
-        name === "scylla" ? [
+        name === "scylla" && !alongsideQuay ? [
           [4, 0.67, -1 + i * 0.11],
           [2.4, 4.62, -1 + i * 0.12],
         ] : [
