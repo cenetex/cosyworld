@@ -6,6 +6,8 @@ import { joinSites, realmPaths, worldOrigin, worldTrails } from "../realm-routes
 import { noise, samples } from "./relief.mjs";
 import { smoothStep } from "./surfaces.mjs";
 import { theban, bark, foliage, crossingWater } from "../shore-materials.mjs";
+import { causeway } from "./causeway.mjs";
+import { cloudLevel, cloudSea, onTerrace } from "./clouds.mjs";
 
 const add = (a, b) => a.map((n, i) => n + b[i]);
 const mix = (a, b, t) => a + (b - a) * t;
@@ -17,11 +19,13 @@ const colors = {
   garden: [[0.22, 0.46, 0.38], [0.74, 0.745, 0.37], [0.28, 0.45, 0.46]],
   alpine: [[0.58, 0.69, 0.63], [0.82, 0.89, 0.94], [0.39, 0.49, 0.66]],
   stars: [[0.25, 0.21, 0.43], [0.56, 0.38, 0.61], [0.34, 0.31, 0.59]],
+  sky: [[0.58, 0.69, 0.63], [0.82, 0.89, 0.94], [0.39, 0.49, 0.66]],
 };
 function district(id) {
   if (id.startsWith("greek-")) return "greek";
   if (id.startsWith("elysium-")) return "stars";
-  if (/snow-brook|frostpine|highland|solar-/.test(id)) return "alpine";
+  if (id.startsWith("solar-")) return "sky";
+  if (/snow-brook|frostpine|highland/.test(id)) return "alpine";
   return "garden";
 }
 
@@ -320,7 +324,7 @@ function floorAt(region) {
 
 let atlas;
 function survey() {
-  const fields = new Map(), roads = new Map(), clear = new Map(), cliffs = new Map();
+  const fields = new Map(), roads = new Map(), clear = new Map(), cliffs = new Map(), walks = new Map();
   const districts = new Map(), cuts = new Map();
   function merge(mask, k, low, high) {
     const cell = mask.get(k);
@@ -342,7 +346,10 @@ function survey() {
     const road = { key: from + "/" + to, start: district(from), finish: district(to),
       points: sign > 0 ? points : [...points].reverse() };
     if (kind !== "cliff") roads.set(road.key, road);
-    for (const [x, y, z] of points) reserve(mask, x, y, z, .76, 3.7);
+    for (const [x, y, z] of points) {
+      reserve(mask, x, y, z, .76, 3.7);
+      if (kind !== "cliff") reserve(walks, x, y, z, .76, 3.7);
+    }
     for (const [a, b] of [[from, to], [to, from]]) {
       const route = joinSites(routeSite(a), routeSite(b)), offset = route.origin;
       const count = Math.ceil(route.mark("vale", 0, 0).length * 1.6);
@@ -444,10 +451,17 @@ function survey() {
     }
   const ids = new Set([...roads.keys()].flatMap(key => key.split("/")).filter(isVault));
   const vaults = [...ids].map(id => worldOrigin(routeSite(id)));
-  return { fields, roads, clear, cliffs, districts, cuts, vaults, grade: junction(roads.values()) };
+  const solar = new Set([...realmPaths.values()].flatMap(({ from, to }) => [from, to]).filter(id => id.startsWith("solar-")));
+  const terraces = [...solar].map(id => worldOrigin(routeSite(id)));
+  return { fields, roads, clear, cliffs, walks, districts, cuts, vaults, terraces, grade: junction(roads.values()) };
 }
 
-export function countryside(joins, origin, seed, approaches = []) {
+export function solarTerraces() {
+  atlas ??= survey();
+  return atlas.terraces;
+}
+
+export function countryside(joins, origin, seed, approaches = [], aloftView = false) {
   atlas ??= survey();
   const { grade, clear } = atlas;
   const fields = new Map(), roll = samples(seed, "country")("uplands");
@@ -499,6 +513,16 @@ export function countryside(joins, origin, seed, approaches = []) {
     const [x, y, z] = origin;
     return reserved(left + x, right + x, low + y, high + y, back + z, front + z, mask);
   }
+  const { terraces } = atlas;
+  const level = terraces.length ? cloudLevel(terraces) : 0;
+  // Seen from the Solar Temple, the land around it falls away into the cloud
+  // sea. Other places keep their land; no road joins them to the terraces
+  // except the long walks that leave Cloud Landing.
+  function aloft(u, v) {
+    if (!aloftView || !terraces.length) return 0;
+    const air = terraces.reduce((d, [x, , z]) => Math.min(d, Math.hypot(u - x, v - z)), Infinity);
+    return smoothStep((62 - air) / 22);
+  }
   function draw(kit) {
     for (const cell of fields.values()) {
       const { u, v, a, b, y, region } = cell;
@@ -518,7 +542,8 @@ export function countryside(joins, origin, seed, approaches = []) {
       const land = Math.min(cell.limit, y + rise) - .42;
       const shore = inlet(a * step, b * step);
       const shelf = mix(-1.14, .46, smoothStep((shore - .59) / .46));
-      const h = mix(Math.min(land, shelf), land, smoothStep((shore - 1) / .42));
+      cell.sky = aloft(u, v);
+      const h = mix(mix(Math.min(land, shelf), land, smoothStep((shore - 1) / .42)), level - 10, cell.sky);
       cell.point = [u, h, v];
       const [dark, light, far] = colors[region];
       cell.color = dark.map((n, i) =>
@@ -542,6 +567,7 @@ export function countryside(joins, origin, seed, approaches = []) {
     }
     for (const [k, cell] of fields) {
       const { u, v, a, b, region, sand } = cell;
+      if (cell.sky > .02) continue;
       if (sand && cell.wet && cell.form === "coast" && cell.dist>63 && roll(a,b+21)>.968 && !reserved(u-3,u+4,-1,5,v-3,v+3)) {
         kit.phase?.(cell.phase);
         const height=1.41+2.69*roll(b,a);
@@ -576,15 +602,36 @@ export function countryside(joins, origin, seed, approaches = []) {
     kit.phase?.(0);
     const surface = ([x, y, z]) => fields.get(key(Math.round(x / step),
       Math.round(z / step)))?.point[1] ?? y;
+    let sky = aloftView;
+    const over = p => onTerrace(terraces, p, -.3);
     for (const road of roads) {
       kit.phase?.(phases.get(road.key));
-      trail(kit, road, surface, seed, grade);
+      if (aloftView && (road.start === "sky" || road.finish === "sky")) {
+        // Over the sunken land a walk becomes a causeway; on solid ground it
+        // stays a trail. Neighbouring runs share their end point.
+        sky = true;
+        const both = road.start === road.finish;
+        const runs = [];
+        for (const p of road.points) {
+          const aloftHere = both || aloft(p[0], p[2]) > .15;
+          if (runs.at(-1)?.aloft !== aloftHere) runs.push({ aloft: aloftHere, points: runs.length ? [runs.at(-1).points.at(-1)] : [] });
+          runs.at(-1).points.push(p);
+        }
+        for (const run of runs) {
+          if (run.points.length < 2) continue;
+          const part = { ...road, points: run.points };
+          if (run.aloft) causeway(kit, part, seed, over, level, surface);
+          else trail(kit, part, surface, seed, (_, p) => grade(road, p));
+        }
+      } else trail(kit, road, surface, seed, grade);
       kit.phase?.(0);
     }
+    if (sky) cloudSea(kit, { terraces, seed });
     for (const [k, p] of fields) {
       const q = fields.get(k + 1), r = fields.get(k + 65537), s = fields.get(k + 65536);
       if (!q || !r || !s) continue;
       const corners = [p, q, r, s];
+      if (corners.every(c => c.sky > .98)) continue;
       kit.phase?.(p.phase | q.phase | r.phase | s.phase);
       if (corners.some(c => c.wet) && corners.every(c => c.limit > seaLevel + .08)) {
         const water = corners.map(c => [c.u, seaLevel, c.v]);
@@ -647,5 +694,8 @@ export function countryside(joins, origin, seed, approaches = []) {
       return blocked(l, r, low, high, b, f, clear) || nearby.some(([, mask]) => blocked(l, r, low, high, b, f, mask));
     };
   }
-  return { blocked, clearance, crossesBerth, draw, setback };
+  // Only the walking corridors, without the camera lines: what a terrace
+  // floor must still give way to.
+  const walkway = (l, r, low, high, b, f) => blocked(l, r, low, high, b, f, atlas.walks);
+  return { blocked, clearance, crossesBerth, draw, setback, walkway };
 }
