@@ -1,9 +1,9 @@
 import { link } from "./render/tracing.mjs";
 import { stageInk } from "./stage-ink.mjs";
 
-// The ink painter: keeps the engine's own colour and adds line only. Lines
-// come from depth edges, creases and figure edges, drawn as a darker shade of
-// the colour under them, boldest on figures and near, gone in the distance.
+// The ink painter: keeps the engine's own hues and adds line, air and grain.
+// Lines are a darker shade of the colour under them, boldest on figures and
+// near; far land and the sky change only in lightness, never in hue.
 // On by default on .dev; ?ink=1 or ?ink=0 overrides; ?ink=lines shows only the
 // lines, as the mask for the colour check (v2/scripts/ink-colour-check.mjs).
 export function inkLinesOnly(address = globalThis.location) {
@@ -49,6 +49,37 @@ float noise(vec2 p){
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
 }
 
+vec3 toLinear(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));}
+vec3 toDisplay(vec3 c){c=clamp(c,0.,1.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
+vec3 oklab(vec3 c){
+  vec3 v=toLinear(c);
+  vec3 q=pow(max(vec3(dot(v,vec3(.4122214708,.5363325363,.0514459929)),
+    dot(v,vec3(.2119034982,.6806995451,.1073969566)),
+    dot(v,vec3(.0883024619,.2817188376,.6299787005))),vec3(0.)),vec3(1./3.));
+  return vec3(dot(q,vec3(.2104542553,.793617785,-.0040720468)),
+    dot(q,vec3(1.9779984951,-2.428592205,.4505937099)),
+    dot(q,vec3(.0259040371,.7827717662,-.808675766)));
+}
+vec3 display(vec3 lab){
+  vec3 q=vec3(dot(lab,vec3(1.,.3963377774,.2158037573)),
+    dot(lab,vec3(1.,-.1055613458,-.0638541728)),
+    dot(lab,vec3(1.,-.0894841775,-1.291485548)));
+  q=q*q*q;
+  return toDisplay(vec3(dot(q,vec3(4.0767416621,-3.3077115913,.2309699292)),
+    dot(q,vec3(-1.2684380046,2.6097574011,-.3413193965)),
+    dot(q,vec3(-.0041960863,-.7034186147,1.707614701))));
+}
+float skyLightness(){
+  float sum=0.,count=0.;
+  for(int i=0;i<6;i++){
+    vec2 p=vec2(size.x*(float(i)+.5)/6.,size.y-3.);
+    if(metres(p)<999.)continue;
+    sum+=oklab(shown(p)).x;
+    count++;
+  }
+  return count>0.?sum/count:.85;
+}
+
 void main(){
   vec2 pc=gl_FragCoord.xy;
   vec3 seen=shown(pc);
@@ -80,9 +111,26 @@ void main(){
   float line=max(outline,fold)*(.82+.18*noise(pc*.02+here));
   // Boldest on figures, thinner on walls and ground, gone on far land and the backdrop.
   float reach=(1.-smoothstep(12.,70.,m))*mix(.75,.55,ground);
-  line=clamp(line*mix(reach,1.,figure)*(1.-backdrop),0.,1.);
+  vec2 spot=pc/size;
+  float edge=smoothstep(.35,.72,length((spot-.5)*vec2(size.x/size.y,1.)));
+  line=clamp(line*mix(reach,1.,figure)*(1.-backdrop)*(1.-.45*edge),0.,1.);
 
-  vec3 painted=seen*(1.-mix(.6,.78,figure)*line);
+  vec3 lab=oklab(seen);
+  float veil=.5*smoothstep(25.,140.,m)*(1.-figure)*(1.-backdrop);
+  if(veil>0.)lab.x=mix(lab.x,skyLightness(),veil);
+  lab.x*=1.-.1*backdrop*smoothstep(.55,1.,spot.y);
+  float rim=0.;
+  if(mine){
+    for(int i=0;i<8;i++){
+      vec2 q=pc+2.*vec2(cos(float(i)*.785398),sin(float(i)*.785398));
+      if(tag(q)<.7&&metres(q)>m+.3)rim+=.125;
+    }
+  }
+  lab.x+=.07*smoothstep(.1,.5,rim)*(1.-lab.x);
+  vec3 painted=display(lab);
+  float tooth=noise(pc*.55)+.5*noise(pc*1.7)-.75;
+  painted*=1.+.05*tooth*smoothstep(.3,.65,lab.x)*(1.-figure)*(1.-backdrop)*(1.-.5*edge);
+  painted*=1.-mix(.6,.78,figure)*line;
   if(lines)painted=vec3(line);
   color=vec4(painted,fade);
 }`;
