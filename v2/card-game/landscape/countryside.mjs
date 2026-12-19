@@ -8,6 +8,7 @@ import { smoothStep } from "./surfaces.mjs";
 import { theban, bark, foliage, crossingWater } from "../shore-materials.mjs";
 import { causeway } from "./causeway.mjs";
 import { cloudLevel, cloudSea, onTerrace } from "./clouds.mjs";
+import { rockTone, scarpHeight, steepForm } from "./scarps.mjs";
 
 const add = (a, b) => a.map((n, i) => n + b[i]);
 const mix = (a, b, t) => a + (b - a) * t;
@@ -31,6 +32,8 @@ function district(id) {
 
 function landscape(id) {
   if (!id.startsWith("greek-")) return;
+  if (routeSite(id).region.id === "theban-coast") return "fields";
+  if (/argos/.test(id)) return "fields";
   if (/mycenae|tauris|scythia|delphi|ion-court|oeta|cithaeron|trachis/.test(id)) return "ridge";
   if (/farm|press|acharnae|colonus|argive|argolid|pherae|eleusis|grove/.test(id)) return "fields";
   if (/underworld|aether/.test(id)) return "river";
@@ -325,6 +328,15 @@ function floorAt(region) {
 let atlas;
 function survey() {
   const fields = new Map(), roads = new Map(), clear = new Map(), cliffs = new Map(), walks = new Map();
+  // How high land may stand under each camera's line to the walk.
+  const sights = new Map();
+  function sightline(x, y, z) {
+    for (let a = Math.floor(x - 1.6); a <= x + 1.6; a++)
+      for (let b = Math.floor(z - 1.6); b <= z + 1.6; b++) {
+        const k = key(a, b);
+        sights.set(k, Math.min(sights.get(k) ?? Infinity, y));
+      }
+  }
   const districts = new Map(), cuts = new Map();
   function merge(mask, k, low, high) {
     const cell = mask.get(k);
@@ -356,6 +368,13 @@ function survey() {
       for (let i = 0; i <= count; i++) {
         const u = i / count, p = route.mark("vale", 0, u);
         const eye = route.camera({ leg: 0, u }, 390, 844, 0.74);
+        // Wider screens frame the walk from other spots; keep land under those
+        // lines too.
+        for (const lens of [eye, route.camera({ leg: 0, u }, 1280, 850, 0.74), route.camera({ leg: 0, u }, 960, 680, 0.69)])
+          for (let j = 0; j <= 16; j++) {
+            const t = j / 16;
+            sightline(mix(p.x, lens[0], t) + offset[0], mix(p.y, lens[1], t) + offset[1] - .55, mix(p.z, lens[2], t) + offset[2]);
+          }
         for (let j = 0; j <= 16; j++) {
           const t = j / 16;
           reserve(mask, mix(p.x, eye[0], t) + offset[0], p.y + offset[1],
@@ -394,7 +413,8 @@ function survey() {
           const k = key(a, b);
           const cell = fields.get(k);
           const limit = y + Math.max(0, dist - 26) * 0.032;
-          if (!cell) fields.set(k, { dist, region, y, limit, form });
+          const cone = y + Math.max(0, Math.sqrt(dist) - 2.4) * 2.4;
+          if (!cell) fields.set(k, { dist, region, y, limit, cone, form });
           else {
             if (dist < cell.dist) {
               cell.dist = dist;
@@ -403,6 +423,7 @@ function survey() {
               cell.y = y;
             }
             cell.limit = Math.min(cell.limit, limit);
+            cell.cone = Math.min(cell.cone, cone);
           }
         }
       }
@@ -453,7 +474,18 @@ function survey() {
   const vaults = [...ids].map(id => worldOrigin(routeSite(id)));
   const solar = new Set([...realmPaths.values()].flatMap(({ from, to }) => [from, to]).filter(id => id.startsWith("solar-")));
   const terraces = [...solar].map(id => worldOrigin(routeSite(id)));
-  return { fields, roads, clear, cliffs, walks, districts, cuts, vaults, terraces, grade: junction(roads.values()) };
+  const stages = [...new Set([...realmPaths.values()].flatMap(({ from, to }) => [from, to]))]
+    .filter(id => id.startsWith("greek-") && routeSite(id).region.streamed).map(id => worldOrigin(routeSite(id)))
+    .reduce((grid, point) => {
+      // Each stage is filed in every 32-unit square it could reach.
+      for (let a = Math.floor((point[0] - 12) / 32); a <= Math.floor((point[0] + 12) / 32); a++)
+        for (let b = Math.floor((point[2] - 12) / 32); b <= Math.floor((point[2] + 12) / 32); b++) {
+          const k = key(a, b);
+          grid.set(k, [...grid.get(k) ?? [], point]);
+        }
+      return grid;
+    }, new Map());
+  return { fields, roads, clear, cliffs, walks, sights, stages, districts, cuts, vaults, terraces, grade: junction(roads.values()) };
 }
 
 export function solarTerraces() {
@@ -523,28 +555,83 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
     const air = terraces.reduce((d, [x, , z]) => Math.min(d, Math.hypot(u - x, v - z)), Infinity);
     return smoothStep((62 - air) / 22);
   }
+  // Greek land stays low inside and just around each stage, so scarps never
+  // rise through a room's floor.
+  function onStage(u, v) {
+    let near = 0;
+    for (const [x, , z] of atlas.stages.get(key(Math.floor(u / 32), Math.floor(v / 32))) ?? []) {
+      const ex = Math.max(0, Math.abs(u - x) - 6.5), ez = Math.max(0, z - 7 - v, v - z - 6.5);
+      near = Math.max(near, 1 - smoothStep(Math.hypot(ex, ez) / 4.5));
+    }
+    return near;
+  }
+  function sightCap(u, v) {
+    let cap = Infinity;
+    for (let a = Math.floor(u - 2.6); a <= u + 2.6; a++)
+      for (let b = Math.floor(v - 2.6); b <= v + 2.6; b++) cap = Math.min(cap, atlas.sights.get(key(a, b)) ?? Infinity);
+    return cap;
+  }
+  function riseOf({ form, dist }, u, v, a, b) {
+    const d = Math.sqrt(dist), blend = smoothStep((d - 6.5) / 18);
+    const hill = noise(roll, u / 11, v / 11), grain = roll(a, b);
+    if (!form || form === "wild" || form === "river") return blend * (3.4 + 6.8 * hill * hill + .72 * noise(roll, u / 6, v / 6));
+    const high = form === "ridge", cultivated = form === "fields";
+    const fold = .5 + .5 * Math.cos((u + v*.56)/4.7 + 3.1*hill);
+    const crest = smoothStep((d-4.7)/(high ? 11 : 15));
+    const slope = crest * ((high ? 5.6 : 2.8) + (high ? 6.4 : 2.1)*fold + 4*hill);
+    const ledge = Math.floor(slope) + smoothStep((slope%1-.42)*3.3);
+    return high ? slope + crest*grain*1.61 : mix(slope,ledge,cultivated ? .88 : .54);
+  }
+  const isSteep = c => c?.region === "greek" && steepForm(c.form);
+  // Greek scarp heights come from the shared atlas alone, never from which
+  // cells this view happens to hold, so ground stays put when roads change.
+  const raw = new Map(), settled = new Map();
+  function scarpAt(a, b) {
+    const k = key(a, b);
+    if (raw.has(k)) return raw.get(k);
+    const c = atlas.fields.get(k);
+    let h = null;
+    if (isSteep(c)) {
+      const u = a * step, v = b * step;
+      // Stages and harbour shores keep the gentle land they were laid out on.
+      const keep = Math.max(onStage(u, v), 1 - smoothStep((inlet(u, v) - 1.4) / 1.2));
+      const cap = Math.min(c.cone, sightCap(u, v));
+      h = mix(scarpHeight(roll, c.form, u, v, Math.sqrt(c.dist), c.y, cap), Math.min(c.limit, c.y + riseOf(c, u, v, a, b)), keep);
+    }
+    raw.set(k, h);
+    return h;
+  }
+  const ring = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  // A cell may stand only a little above its second-highest neighbour, so
+  // walls stay and lone needles between camera lines go.
+  function scarp(a, b) {
+    const k = key(a, b);
+    if (settled.has(k)) return settled.get(k);
+    const h = scarpAt(a, b);
+    const near = ring.map(([i, j]) => scarpAt(a + i, b + j)).filter(n => n != null).sort((p, q) => q - p);
+    const out = h == null || near.length < 2 ? h : Math.min(h, near[1] + 3);
+    settled.set(k, out);
+    return out;
+  }
+  const slopeAt = (a, b) => Math.max(0, ...ring.slice(0, 4).map(([i, j]) => scarp(a + i, b + j))
+    .filter(n => n != null).map(n => Math.abs(n - scarp(a, b)) / step));
   function draw(kit) {
     for (const cell of fields.values()) {
       const { u, v, a, b, y, region } = cell;
+      cell.steep = isSteep(cell);
       const d = Math.sqrt(cell.dist);
       const blend = smoothStep((d - 6.5) / 18);
       const hill = noise(roll, u / 11, v / 11);
       const grain = roll(a, b);
-      let rise = blend * (3.4 + 6.8 * hill * hill + .72 * noise(roll, u / 6, v / 6));
-      if (cell.form && cell.form !== "wild" && cell.form !== "river") {
-        const high = cell.form === "ridge", cultivated = cell.form === "fields";
-        const fold = .5 + .5 * Math.cos((u + v*.56)/4.7 + 3.1*hill);
-        const crest = smoothStep((d-4.7)/(high ? 11 : 15));
-        const slope = crest * ((high ? 5.6 : 2.8) + (high ? 6.4 : 2.1)*fold + 4*hill);
-        const ledge = Math.floor(slope) + smoothStep((slope%1-.42)*3.3);
-        rise = high ? slope + crest*grain*1.61 : mix(slope,ledge,cultivated ? .88 : .54);
-      }
-      const land = Math.min(cell.limit, y + rise) - .42;
+      const rise = cell.steep ? scarp(a, b) - y : riseOf(cell, u, v, a, b);
+      const land = (cell.steep ? y + rise : Math.min(cell.limit, y + rise)) - .42;
       const shore = inlet(a * step, b * step);
       const shelf = mix(-1.14, .46, smoothStep((shore - .59) / .46));
       cell.sky = aloft(u, v);
       const h = mix(mix(Math.min(land, shelf), land, smoothStep((shore - 1) / .42)), level - 10, cell.sky);
-      cell.point = [u, h, v];
+      // Greek ground is nudged off the lattice so scarps don't run in rows.
+      const jitter = cell.steep ? 1.1 : 0;
+      cell.point = [u + jitter * (roll(a + 101, b) - .5), h, v + jitter * (roll(a, b + 101) - .5)];
       const [dark, light, far] = colors[region];
       cell.color = dark.map((n, i) =>
         mix(mix(n, light[i], hill * 0.63 + grain * 0.37), far[i], blend));
@@ -565,9 +652,14 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
         continue;
       }
     }
+    for (const cell of fields.values()) {
+      if (!cell.steep || cell.sand) continue;
+      cell.slope = slopeAt(cell.a, cell.b);
+      cell.color = rockTone(cell.color, cell.slope, cell.u, cell.v);
+    }
     for (const [k, cell] of fields) {
       const { u, v, a, b, region, sand } = cell;
-      if (cell.sky > .02) continue;
+      if (cell.sky > .02 || cell.slope > 1.25) continue;
       if (sand && cell.wet && cell.form === "coast" && cell.dist>63 && roll(a,b+21)>.968 && !reserved(u-3,u+4,-1,5,v-3,v+3)) {
         kit.phase?.(cell.phase);
         const height=1.41+2.69*roll(b,a);
@@ -638,8 +730,10 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
         const uv = corners.map(c => [.7 * Math.sin(c.a * step / 10), c.b * step / 16]);
         kit.quad(crossingWater, water, uv);
       }
-      const cliff = p.form==="ridge" && Math.max(...corners.map(c=>c.point[1])) - Math.min(...corners.map(c=>c.point[1])) > 1.45;
+      const cliff = (p.form==="ridge" || p.steep) && Math.max(...corners.map(c=>c.point[1])) - Math.min(...corners.map(c=>c.point[1])) > 1.45;
       const grassy = !cliff && corners.every(c => (c.region === "greek" || c.region === "garden") && !c.sand);
+      // Alternate the split of steep quads so their creases don't line up.
+      if (p.steep && !grassy && roll(p.a, p.b + 7) > .5) corners.push(corners.shift());
       kit.quad(grassy ? meadow : cliff ? { ...theban.crag, color: "#ffffff" } : "#ffffff", corners.map(c => c.point), grassy ? fieldUV : undefined, corners.map(c => c.tone),
         undefined, corners.map(c => c.color));
     }
