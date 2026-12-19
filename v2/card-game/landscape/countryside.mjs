@@ -225,8 +225,12 @@ function trail(kit, road, surface, seed, grade) {
       const tint = river ? (border > 1 ? "#253553" : path) : border > 2 ? verge : border === 2 && !dirt ? soil : path;
       const light = (border === 4 ? 0.78 : 0.91) + 0.16 * roll(i, 5 + k);
       const left = .5 + (k - 4.5) * .28, right = left + .28;
-      const uv = tint === verge && turf ? fieldUV : tint === theban.trail ? [[0, left], [0, right], [1, right], [1, left]] : undefined;
-      quad(tint, [last[k], last[k + 1], band[k + 1], band[k]], uv, light);
+      // Where the road runs high above the land, its outer bank is a stone embankment, not a wall of turf.
+      const fall = border === 4 && Math.max(last[k + (k ? 0 : 1)][1] - last[k + (k ? 1 : 0)][1],
+        band[k + (k ? 0 : 1)][1] - band[k + (k ? 1 : 0)][1]) > 1.1;
+      const face = fall ? theban.crag : tint;
+      const uv = face === verge && turf ? fieldUV : face === theban.trail ? [[0, left], [0, right], [1, right], [1, left]] : undefined;
+      quad(face, [last[k], last[k + 1], band[k + 1], band[k]], uv, fall ? 0.82 + 0.12 * roll(i, 5 + k) : light);
     }
     if (greek && !stars && last && clearOfJunction(p) && clearOfJunction(a)) {
       kerb(quad, last[3], last[2], band[2], band[3], roll(i, -57), clear);
