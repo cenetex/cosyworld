@@ -30,9 +30,8 @@ uniform vec2 size;
 in vec2 uv;
 out vec4 color;
 
-const vec3 PAPER=vec3(.945,.905,.815), INK=vec3(.085,.075,.07);
-const vec3 OCHRE=vec3(.80,.63,.40), BLUE=vec3(.50,.60,.66);
-const vec3 DARK=vec3(.03,.03,.04), MOON=vec3(.50,.55,.64), LAMP=vec3(.98,.78,.48);
+const vec3 PAPER=vec3(.945,.905,.815), INK=vec3(.07,.062,.058);
+const vec3 DARK=vec3(.025,.027,.036), MOON=vec3(.52,.57,.67), LAMP=vec3(1.,.8,.5);
 
 ivec2 at(vec2 p){return ivec2(clamp(p,vec2(0.),size-1.));}
 float metres(vec2 p){
@@ -49,9 +48,15 @@ float noise(vec2 p){
   f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
 }
-float band(float x,float soft){
-  float f=x*4.,k=floor(f);
-  return clamp((k+smoothstep(.5-soft,.5+soft,f-k))/4.,0.,1.);
+// Tone bands with crisp edges, as a brush lays flat washes.
+float band(float x,float levels,float soft){
+  float f=x*levels,k=floor(f);
+  return clamp((k+smoothstep(.5-soft,.5+soft,f-k))/levels,0.,1.);
+}
+// The scene's own hue at a given strength, kept apart from its value.
+vec3 hue(vec3 c,float amount){
+  float t=max(tone(c),.03);
+  return mix(vec3(1.),clamp(c/t,0.,2.2),amount);
 }
 
 void main(){
@@ -64,8 +69,8 @@ void main(){
   float ground=step(.5,id)*(1.-step(.62,id));
   float near=smoothstep(60.,4.,m);
 
-  // Lines: the near side of a depth edge, any change of object, creases.
-  float radius=mix(1.,2.2,near);
+  // Crisp lines: the near side of a depth edge, any change of object, strong creases.
+  float radius=mix(1.,1.6,near);
   float here=logDepth(pc);
   float jump=0.,change=0.,mean=0.;
   for(int i=0;i<8;i++){
@@ -77,62 +82,63 @@ void main(){
     mean+=there;
   }
   float crease=abs(mean/8.-here);
-  float outline=max(smoothstep(.05,.12,jump),smoothstep(.03,.06,change));
-  float fold=.55*smoothstep(.004,.012,crease)*(1.-outline)*(1.-ground);
-  float pressure=.55+.45*noise(pc*.018+here);
-  float dry=mix(1.,.55,step(.62,noise(pc*vec2(.9,.07))));
-  float line=max(outline,fold)*pressure*dry;
+  float outline=max(smoothstep(.06,.09,jump),smoothstep(.035,.05,change));
+  float fold=.35*smoothstep(.008,.014,crease)*(1.-outline)*(1.-ground)*(1.-figure);
+  float line=max(outline,fold)*(.82+.18*noise(pc*.02+here));
   if(sky)line=0.;
 
-  // Figures: interior lines from their own colour edges.
+  // Figures keep their own lines, only the strongest ones.
   if(figure>.5){
     float gx=tone(shown(pc+vec2(1,0)))-tone(shown(pc-vec2(1,0)));
     float gy=tone(shown(pc+vec2(0,1)))-tone(shown(pc-vec2(0,1)));
-    line=max(line,.5*smoothstep(.12,.3,length(vec2(gx,gy))));
+    line=max(line,.35*smoothstep(.2,.4,length(vec2(gx,gy))));
   }
 
-  // The ground reads as one quiet surface.
+  // Light without texture: a small blur everywhere, a wide one on the ground.
   float light=tone(seen);
-  if(ground>.5){
-    float sum=0.;
-    for(int i=0;i<12;i++){
-      float a=float(i)*.5236;
-      sum+=tone(shown(pc+6.*vec2(cos(a),sin(a))));
+  vec3 tint=seen;
+  if(figure<.5){
+    float r=ground>.5?6.:2.5,sum=light;
+    vec3 csum=seen;
+    for(int i=0;i<8;i++){
+      float a=float(i)*.785398+.39;
+      vec3 c=shown(pc+r*vec2(cos(a),sin(a)));
+      sum+=tone(c);
+      csum+=c;
     }
-    light=mix(light,sum/12.,.85);
+    light=sum/9.;
+    tint=csum/9.;
   }
 
   vec3 painted;
   if(!night){
     float value=clamp((light-.2)/.75,0.,1.);
-    float ink=pow(band(1.-value,.3),1.3);
-    ink*=smoothstep(.22,.45,ink);
+    float ink=pow(band(1.-value,4.,.08),1.3);
+    ink*=smoothstep(.2,.3,ink);
     ink*=1.-.85*smoothstep(25.,90.,m);
     ink*=mix(1.,.35,ground);
-    ink+=ground*.45*(1.-smoothstep(.15,.45,value))*.6;
-    ink*=1.+.5*(noise(pc*vec2(.08,1.))-.5)*smoothstep(.35,.7,ink);
     if(sky)ink=0.;
     painted=mix(PAPER,INK,clamp(ink,0.,1.));
-    float warm=clamp((seen.r-seen.b)*3.,-1.,1.);
-    float chroma=max(seen.r,max(seen.g,seen.b))-min(seen.r,min(seen.g,seen.b));
-    float wash=.3*abs(warm)*smoothstep(.04,.25,chroma)*(1.-.6*smoothstep(25.,90.,m));
-    painted=mix(painted,painted*(warm>0.?OCHRE:BLUE)/PAPER,wash);
+    // Colour comes back as a glaze over the ink tones, thinning with distance.
+    float glaze=.5*(1.-.6*smoothstep(25.,90.,m))*(1.-.75*ground);
+    painted*=hue(tint,glaze);
     line*=1.-.7*smoothstep(30.,120.,m);
-    float grain=1.+.04*(hash(pc)-.5)+.05*(noise(pc*vec2(.17,1.6))-.5);
-    painted*=grain;
+    painted*=1.+.035*(noise(pc*vec2(.17,1.6))-.5);
   } else {
-    float value=band(smoothstep(.06,.55,light),.25);
-    value*=smoothstep(.1,.26,value);
+    float value=band(smoothstep(.06,.55,light),4.,.08);
+    value*=smoothstep(.1,.2,value);
     if(sky)value=0.;
-    float warm=smoothstep(.02,.15,seen.r-seen.b);
-    painted=mix(DARK,mix(MOON,LAMP,warm)*.95,value);
-    painted=mix(painted,seen,smoothstep(.8,.95,light)*warm);
-    line*=smoothstep(.05,.3,value)+figure;
+    // Only a bright warm light is the Lamp; warm wood and cloth keep their own hue.
+    float lamp=smoothstep(.02,.15,tint.r-tint.b)*smoothstep(.35,.6,light);
+    vec3 lit=mix(MOON*hue(tint,.45),LAMP,lamp);
+    painted=mix(DARK,lit*.95,value);
+    painted=mix(painted,seen,smoothstep(.8,.95,tone(seen))*lamp);
+    line*=smoothstep(.05,.25,value)+figure;
   }
 
-  vec3 cel=mix(vec3(tone(seen)),seen,.65);
+  vec3 cel=mix(vec3(tone(seen)),seen,.88);
   painted=mix(painted,cel,figure);
-  painted=mix(painted,INK,.9*clamp(line,0.,1.));
+  painted=mix(painted,INK,.94*clamp(line,0.,1.));
   color=vec4(painted,fade);
 }`;
 
