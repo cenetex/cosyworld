@@ -16,6 +16,7 @@ import {
 import { buildTerrain } from "../v2/card-game/shore-terrain.mjs";
 import { scenes } from "../v2/card-game/shore-scenes.mjs";
 import { progress } from "../v2/card-game/shore-route.mjs";
+import { onStairs, stairRise } from "../v2/card-game/shore-cadmea.mjs";
 
 const known = () => false;
 const seeds = [0, 9, 23, 143, 0xffffffff];
@@ -217,10 +218,12 @@ it.each(["pond", "greek-harbor", "wilderness-mossy-crossroads"])(
                 [station.front, station.toe].some(
                   (edge) => Math.abs(p.z - edge) < 0.081,
                 );
+              // Thebes' upper town climbs in steps: a foot on the walk's slope is within half a step of a tread.
+              const steps = id === "greek-harbor" && onStairs(p.x);
               expect(
                 Math.abs(height(p) - p.y),
                 [actor, leg, i, close, reverse].join("/"),
-              ).toBeLessThan(stair ? 0.074 : 0.007);
+              ).toBeLessThan(stair ? 0.074 : steps ? stairRise / 2 + 0.035 : 0.007);
             }
   },
 );
