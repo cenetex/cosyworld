@@ -15,7 +15,7 @@ function at(id) {
   return { site, id, input, local: site.region.describe(input, closed, closed), actors: [] };
 }
 
-it.each([["greek-harbor"], ["greek-piraeus"], ["hoppycat-signal-jetty"]])("boards the Charybdis from %s by a gangplank, not a road", dock => {
+it.each([["greek-harbor"], ["greek-piraeus"], ["hoppycat-signal-jetty"], ["pond"]])("boards the Charybdis from %s by a gangplank, not a road", dock => {
   expect([...worldTrails()].some(({ from, to }) => [from, to].includes(dock) && [from, to].includes("greek-ship"))).toBe(false);
   for (const [from, to] of [[dock, "greek-ship"], ["greek-ship", dock]]) {
     const walk = crossing(at(from), at(to).site, { verb: "move", actorId: "vale" }, false);
@@ -23,4 +23,9 @@ it.each([["greek-harbor"], ["greek-piraeus"], ["hoppycat-signal-jetty"]])("board
     expect(walk.route.link.form).toBe("gangway");
     expect(walk.route.mark("vale", walk.leg, 0).length).toBeLessThan(dock === "hoppycat-signal-jetty" ? 20 : 12);
   }
+});
+
+it("keeps the harbour in view for the whole gangplank", () => {
+  const walk = crossing(at("greek-harbor"), at("greek-ship").site, { verb: "move", actorId: "vale" }, false);
+  expect(walk.route.continuous).toBe(true);
 });

@@ -173,7 +173,9 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed }) {
     }
     stroke(curl, gold, 2.2);
   }
-  const skyline = !rural || (!road && grove) || (name === "ship" && !painting.includes("at-sea"));
+  // Moored alongside a quay, the ship brings no shore of its own: the harbour is all around it.
+  const alongsideQuay = name === "ship" && berthed;
+  const skyline = !alongsideQuay && (!rural || (!road && grove) || (name === "ship" && !painting.includes("at-sea")));
   if (skyline && !hasTown(name) && !/^(assembly|marathon|colonus|acharnae|acharnae-stall|olive-press|wine-press|attic-farm)$/.test(name)) {
     for (let i = 0; i < 64; i++) {
       const x = roll() * 27 - 13.5,
@@ -207,7 +209,7 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed }) {
       temple(x, 3, -13, 4.4, 1.74, 6);
     }
   }
-  if (!road && (sea || hereafter)) {
+  if (!road && !alongsideQuay && (sea || hereafter)) {
     for (let i = 0; i < 125; i++) {
       const x = roll() * 22 - 11,
         z = -4 - roll() * 15;
@@ -235,8 +237,9 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed }) {
     const sheer = x => 0.95 + 0.55 * Math.max(0, x / length) ** 3 + 0.25 * Math.max(0, -x / length) ** 3;
     const side = scylla ? red : "#6c3035", dark = scylla ? "#5a2230" : "#632c34";
     const sea = night ? "#163243" : "#22586a";
-    quad([-9.5, 0.12, 6], [9.5, 0.12, 6], [9.5, 0.12, -9], [-9.5, 0.12, -9], sea);
-    for (let k = 0; k < 14; k++) {
+    // At a quay the harbour's own water holds the ship; out at sea it brings its own.
+    if (!alongsideQuay) quad([-9.5, 0.12, 6], [9.5, 0.12, 6], [9.5, 0.12, -9], [-9.5, 0.12, -9], sea);
+    for (let k = 0; !alongsideQuay && k < 14; k++) {
       const z = -8 + k * 1.05, x = -8 + roll() * 16;
       stroke([[x, 0.13, z], [x + 0.7 + roll(), 0.13, z + 0.05]], night ? "#3d6476" : "#7fb3b8", 1.2);
     }
@@ -245,11 +248,13 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed }) {
       const A = beamAt(a), B = beamAt(b);
       quad([a, 0.65, -A], [b, 0.65, -B], [b, 0.65, B], [a, 0.65, A], clay[i % 4]);
       for (const zs of [-1, 1]) {
-        const top = (x, w) => [x, sheer(x), zs * w];
+        // The side is cut down to the deck where a gangplank comes over it: amidships
+        // on the near side, or over the bow or stern.
+        const gap = (zs > 0 && Math.abs((a + b) / 2 + 0.9) < 0.75) || Math.abs((a + b) / 2) > length - 0.85;
+        const top = (x, w) => [x, gap ? 0.66 : sheer(x), zs * w];
         const water = (x, w) => [x, 0.1, zs * w * 0.9];
         quad(top(a, A), top(b, B), water(b, B), water(a, A), i % 2 ? side : dark);
         quad(water(a, A), water(b, B), [b, -0.35, 0], [a, -0.35, 0], ink);
-        const gap = zs > 0 && Math.abs((a + b) / 2 + 0.9) < 0.75;
         if (!gap) block((a + b) / 2, sheer((a + b) / 2) - 0.05, zs * (A + B) / 2, b - a + 0.02, 0.09, 0.1, gold);
       }
     }
@@ -293,7 +298,7 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed }) {
       );
     }
   }
-  aegeanView(atelier(g, samples(seed, id)("relief")), name, night);
+  if (!alongsideQuay) aegeanView(atelier(g, samples(seed, id)("relief")), name, night, berthed);
   if (hasTown(name)) {
     buildTown(atelier(townSite(g,name), samples(seed, id)("buildings")), name, painting, vessel);
     if (name === "corinth") corinthCourt(art);

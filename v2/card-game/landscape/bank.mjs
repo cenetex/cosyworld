@@ -350,5 +350,6 @@ export function buildBank(kit, state) {
   const basin = pondBasin(state.seed, state.campus, state.berth);
   hills(kit, state, basin);
   if (!state.berth) lakeside(kit, basin.field);
-  bank(kit, basin.layer, state.mirrorWalk);
+  // The reeds by the bank part where a walk or the ship's gangplank comes through them.
+  bank(kit, basin.layer, state.mirrorWalk || state.berth);
 }
