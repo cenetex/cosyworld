@@ -921,9 +921,9 @@ export function createShoreView({
   });
   return {
     active,
-    owns(id) {
-      return active() &&
-        !!sceneRig(id, isCompany(realmSite(input)));
+    owns(id, place) {
+      return enabled && realmPlaces.has(place) &&
+        !!sceneRig(id, isCompany(scenes.get(place)));
     },
     wide: (id, painting, overlay) => enabled && scenes.get(id)?.region.pack === "greek-drama" &&
       shorePlace({ id, painting, overlay }),

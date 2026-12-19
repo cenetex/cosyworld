@@ -341,6 +341,7 @@ export function createStageView({
       floorLead: getFeaturedRoomItem(),
       listenerOffering: !getListenerCardHeld(),
       sharedPlays: sharedSession?.state.history,
+      homeOnFloor: (who) => shore.owns(who, id),
       preferredCatalog: {
         ...coreLocations.places,
         ...greekLocations.places,
@@ -629,7 +630,7 @@ export function createStageView({
         if (!cast.length) return [];
         return sceneStaging(world, {
           locationId, cast, currentState: true, line: null, floorCovered: cardIsClosed,
-          seats: world.controlledActors ? 5 : 2,
+          seats: world.controlledActors ? 5 : 2, homeOnFloor: () => true,
         }).actors.flatMap(raw => {
           const actor = stageRole(raw, world, locationId);
           if (storyPortrait(actor) || drawnPortrait(actor.id, actor.pose === "sleep")) return [];
