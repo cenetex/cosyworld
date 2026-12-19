@@ -497,7 +497,7 @@ export function createShoreView({
     const { width: w, height: h } = canvas;
     if (!gpu._frame(w, h, data[3], +(data[59]>0))) return fail();
     if (!stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'))
-      gpu.ink(w, h, gpu.darkness, data[15] < 0 ? null : models?.castPaint, !!state?.night);
+      gpu.ink(w, h, gpu.darkness, data[15] < 0 ? null : models?.castPaint);
     return true;
   }
   function draw(now) {
