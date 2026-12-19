@@ -183,6 +183,16 @@ function trail(kit, road, surface, seed, grade) {
   const turf = !stars && (greek || start === "garden" || finish === "garden");
   const verge = stars ? "#5e587b" : turf ? { effect: meadow.effect, color: greek ? "#8a9344" : "#719651" } : "#93a897";
   const clear = p => grade(road, p)[1] >= p[1];
+  // A long Greek road between towns is paved only near each town; out in the
+  // country it is a worn track, as country roads were.
+  const along = [0];
+  for (let i = 1; i < points.length; i++)
+    along.push(along[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][2] - points[i - 1][2]));
+  const total = along.at(-1);
+  // The walled road into Athens and the walkways to the Solar Temple stay built.
+  const built = road.key === "greek-athens/greek-civic-avenue" || start === "sky" || finish === "sky";
+  const country = greek && !stars && !river && !dirtRoad && !built && total > 45;
+  const outside = i => country && Math.min(along[i], total - along[i]) > 7.5;
   let last;
   for (const [i, p] of points.entries()) {
     const a = points[i - 1] ?? p, b = points[i + 1] ?? p;
@@ -219,10 +229,13 @@ function trail(kit, road, surface, seed, grade) {
       at(2.18, -0.18), bank(3.3),
     ];
     const dirt = dirtRoad && distance < 6;
-    const path = dirt ? theban.trail : gravel;
+    const track = outside(i) && (!i || outside(i - 1));
+    const path = dirt || track ? theban.trail : gravel;
     if (last) for (let k = 0; k < band.length - 1; k++) {
       const border = Math.abs(k - 4);
-      const tint = river ? (border > 1 ? "#253553" : path) : border > 2 ? verge : border === 2 && !dirt ? soil : path;
+      const worn = track && (k === 3 || k === 5);
+      const tint = river ? (border > 1 ? "#253553" : path) : border > 2 || (track && border === 2) ? verge :
+        worn ? "#98894f" : border === 2 && !dirt ? soil : path;
       const light = (border === 4 ? 0.78 : 0.91) + 0.16 * roll(i, 5 + k);
       const left = .5 + (k - 4.5) * .28, right = left + .28;
       // Where the road runs high above the land, its outer bank is a stone embankment, not a wall of turf.
@@ -232,7 +245,7 @@ function trail(kit, road, surface, seed, grade) {
       const uv = face === verge && turf ? fieldUV : face === theban.trail ? [[0, left], [0, right], [1, right], [1, left]] : undefined;
       quad(face, [last[k], last[k + 1], band[k + 1], band[k]], uv, fall ? 0.82 + 0.12 * roll(i, 5 + k) : light);
     }
-    if (greek && !stars && last && clearOfJunction(p) && clearOfJunction(a)) {
+    if (greek && !stars && last && !track && clearOfJunction(p) && clearOfJunction(a)) {
       kerb(quad, last[3], last[2], band[2], band[3], roll(i, -57), clear);
       kerb(quad, last[6], last[7], band[7], band[6], roll(i, 57), clear);
     }
