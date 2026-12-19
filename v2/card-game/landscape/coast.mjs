@@ -87,7 +87,7 @@ export function cypress({ quad, cylinder }, x, y, z, h) {
 
 export function coastline(kit, { seed, night, quayLamp }) {
   const { field, layer } = promontory(seed);
-  field.draw(kit, { material: crag, uv: [0, 0, 1, 1], light: 0.92 });
+  field.draw(kit, { material: crag, uv: [0, 0, 1, 1], light: 0.92, follow: true });
   scatter(
     field,
     layer("scrub"),
