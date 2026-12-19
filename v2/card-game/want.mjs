@@ -568,6 +568,8 @@ export function nextWant(s, actor, api, previous = null) {
   if (wantless(actor) || elysiumResidentAnchored(s, actor)) return null;
   const a = s.actors[actor];
   const doomed = Boolean(a?.doom && !a.fate && !api.player(actor) && !humanAvatarIds.includes(actor));
+  const errand = doomed ? null : api.burialErrand?.(actor);
+  if (errand) return errand;
   const staged = doomed ? null : stagedNext(s, actor, previous);
   if (staged || (!doomed && packPeople[actor]?.watchItem)) return staged;
   const thick = !doomed && previous?.from === HEARD_FROM && authoredWant(actor);
@@ -1189,6 +1191,11 @@ export function fillWants(s, api, now = false) {
     if (a.want) delete a.content;
     if (api.player(id) || wantless(id) || a.completedQuest || a.fate) continue;
     const waitTurns = a.doom ? REST_TURNS : CONTENT_TURNS;
+    if (!a.want && entityActive(s, id) && !a.doom) {
+      // A call to bury the dead doesn't wait out a resident's contentment.
+      const errand = api.burialErrand?.(id);
+      if (errand) { setWant(a, errand); continue; }
+    }
     if (
       !a.want &&
       entityActive(s, id) &&

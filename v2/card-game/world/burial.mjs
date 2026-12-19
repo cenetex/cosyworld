@@ -1,9 +1,9 @@
-import { applyPackChoice, itemCopies, packBurialChoice, packOn, packPeople, packThings } from "../pack-registry.mjs";
+import { applyPackChoice, itemCopies, packBurialChoice, packOn, packPeople, packPlaces, packThings } from "../pack-registry.mjs";
 import { restingPlace } from "./resting-place.mjs";
 import { usedUp, useUpForGood } from "../item-use.mjs";
 import { consume } from "../pack-items.mjs";
 import { restForGood } from "./for-good.mjs";
-import { itemPlace, rootHolder } from "./items.mjs";
+import { hasSpace, itemPlace, rootHolder } from "./items.mjs";
 import { bindSoul } from "./astrology.mjs";
 import { layCurse } from "./fate-cards.mjs";
 import { king, officePlace, officesOf } from "./office.mjs";
@@ -52,11 +52,37 @@ export function riteStepAt(s, place, rite) {
     const kept = needed.map((kinds) => presentAt(s, place, kinds));
     return kept.every(Boolean) ? { spent: [], kept } : null;
   }
+  if (!greekGround(place)) return homeRiteAt(s, place, rite);
   const step = GREEK[rite];
   if (!step) return null;
   const spent = step.spent.map((kinds) => presentAt(s, place, kinds));
   const kept = step.kept.map((kinds) => presentAt(s, place, kinds));
   return [...spent, ...kept].every(Boolean) ? { spent, kept } : null;
+}
+
+// A body that lies at a home outside Greece (a player's attic) can be
+// anointed with the Greek olive oil or the hub's own Oil flask, which is kept,
+// and shrouded in any linen; it needs no shovel. The Black cloth stays
+// Polynices's.
+const greekGround = (place) => packPlaces[place]?.packId === "greek-drama";
+const HOME_NEEDS = { anoint: [["greek-oil-flask"], ["oil"]], shroud: [["greek-shelter-blanket"]], bury: [] };
+function homeRiteAt(s, place, rite) {
+  if (rite === "bury") return { spent: [], kept: [] };
+  if (rite === "anoint") {
+    const greek = presentAt(s, place, ["greek-oil-flask"]);
+    if (greek) return { spent: [greek], kept: [] };
+    const oil = presentAt(s, place, ["oil"]);
+    return oil ? { spent: [], kept: [oil] } : null;
+  }
+  const linen = rite === "shroud" && presentAt(s, place, ["greek-shelter-blanket"]);
+  return linen ? { spent: [linen], kept: [] } : null;
+}
+
+// The things a rite could use, for those who would bring them.
+export function riteNeeds(s, place, rite) {
+  if (!hasGreekRite(s)) return (FALLBACK[rite] ?? []).flat();
+  if (!greekGround(place)) return (HOME_NEEDS[rite] ?? []).flat();
+  return [...(GREEK[rite]?.spent ?? []), ...(GREEK[rite]?.kept ?? [])].flat();
 }
 
 // Every rite at once: kept for callers that ask whether a whole burial could happen here.
@@ -156,4 +182,28 @@ export function riteCardText(s, card, nameOf) {
   const need = { anoint: "with oil", shroud: "in linen", bury: "with a shovel" }[c.rite];
   const verb = { anoint: "anoint", shroud: "shroud", bury: "bury" }[c.rite];
   return `Someone living must ${verb} your body ${need} at ${nameOf(burialPlace(s, c.id))}.`;
+}
+
+// Where a shade waits unburied, the living are asked to help: a resident who
+// can reach the body takes up bringing the next rite's thing there. Pack
+// burials keep their own rites.
+export function burialErrand(s, actor, reachable) {
+  const me = s.actors[actor];
+  const near = (place) => place === me.place || reachable.includes(place);
+  for (const shade of Object.keys(s.actors).sort()) {
+    if (shade === actor || s.actors[shade].fate?.state !== "shade" || packPeople[shade]?.burialPlace) continue;
+    const body = burialPlace(s, shade);
+    const rite = nextRite(s, shade);
+    if (!body || !near(body) || riteStepAt(s, body, rite)) continue;
+    const item = riteNeeds(s, body, rite)
+      .flatMap(itemCopies)
+      .filter((id) => s.items[id] && !usedUp(s, id))
+      .find((id) => {
+        const holder = rootHolder(s, id), at = itemPlace(s, id);
+        return holder === actor || (!s.actors[holder] && at && at !== body && near(at) && hasSpace(s, actor, id));
+      });
+    if (item)
+      return { kind: "item", target: item, since: s.turn, refusals: 0, story: true, step: { verb: "bring", at: body } };
+  }
+  return null;
 }

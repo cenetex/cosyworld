@@ -79,3 +79,49 @@ describe("play-test blockers", () => {
     expect(s.actors.vale.fate.rites).toEqual(["anoint", "shroud", "bury"]);
   });
 });
+
+describe("burial at a player's home", () => {
+  const dead = () => {
+    let s = createWorld({ seed: 7 });
+    s.actors.vale.place = "greek-courtyard";
+    s.actors.vale.doom = { by: "greek-tiresias", remaining: 0 };
+    s = wait(s);
+    return s;
+  };
+  it("anoints with the hub's oil, which is kept, shrouds in linen and needs no shovel", () => {
+    let s = dead();
+    const home = s.actors.vale.fate.home;
+    expect(home).toBe("attic");
+    s.items.oil.holder = home;
+    s.usedUp = (s.usedUp || []).filter((x) => x !== "greek-shelter-blanket");
+    s.items["greek-shelter-blanket"].holder = home;
+    s.items.cloth.holder = home;
+    s.actors.keeper.place = home;
+    for (let i = 0; i < 10 && s.actors.vale.fate.state !== "grave"; i++) s = wait(s);
+    expect(s.actors.vale.fate.state).toBe("grave");
+    expect(s.usedUp).not.toContain("oil");
+    expect(s.usedUp).toContain("greek-shelter-blanket");
+    expect(s.usedUp || []).not.toContain("cloth");
+  });
+  it("doesn't shroud in the Black cloth", () => {
+    let s = dead();
+    s.items.oil.holder = "attic";
+    s.items.cloth.holder = "attic";
+    s.actors.keeper.place = "attic";
+    for (let i = 0; i < 6; i++) s = wait(s);
+    expect(s.actors.vale.fate.rites).toEqual(["anoint"]);
+  });
+  it("asks a resident who can reach the body to bring the next rite's thing", () => {
+    let s = dead();
+    s.actors.moth.want = null;
+    s.actors.moth.place = "pond";
+    s.items.oil.holder = "moth";
+    s.items.lamp.holder = "moth";
+    s = wait(s);
+    expect(s.actors.moth.want).toMatchObject({
+      kind: "item", target: "oil", step: { verb: "bring", at: "attic" },
+    });
+    for (let i = 0; i < 80 && !s.actors.vale.fate.rites?.length; i++) s = wait(s);
+    expect(s.actors.vale.fate.rites).toEqual(["anoint"]);
+  });
+});

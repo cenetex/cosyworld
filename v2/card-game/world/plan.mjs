@@ -143,7 +143,8 @@ export function prepareResidentLamp(s, actor, target = null) {
   if (controlledByHuman(s, actor) || s.items.lamp.holder !== actor) return;
   const want = wantOf(s, actor), here = s.actors[actor].place;
   const destination = target || (s.actors[actor].homeward ? homeOf(actor, s) : null) || levelReturnHome(s, actor) || (want?.kind === "place" ? want.target :
-    want?.kind === "person" ? wantedPlace(s, actor, want) : null);
+    want?.kind === "person" ? wantedPlace(s, actor, want) :
+    want?.kind === "item" && want.step?.verb === "bring" ? (rootHolder(s, want.target) === actor ? want.step.at : itemPlace(s, want.target)) : null);
   let choice;
   if (destination && destination !== here && !routeBetween(s, here, destination, actor)) {
     // Gate.light describes the resource, not the required on/off state.
