@@ -328,10 +328,10 @@ function terracedRock(kit, link, night) {
     box(c % 2 ? theban.masonry : "#c79b72", [x, h + 0.2, crest + 0.03], [2 * r + 1.3, 0.38, 0.08], undefined, 0.94);
   box(theban.marble, [x, high - 0.03, crest - 0.06], [2 * r + 1.36, 0.06, 0.2]);
   // Outcrops of the bare rock rise along the back of the summit.
-  for (let j = 0; j < 4; j++) {
-    const h = 1.3 + 1.2 * random(j, 60);
+  for (const j of [0, 3]) {
+    const h = 0.9 + 0.5 * random(j, 60);
     rock(limestone[(j + 1) % limestone.length], [x + (j - 1.5) * r * 0.55, high + h / 2 - 0.3, rear + 1.1 + 0.6 * random(j, 61)],
-      [1.6 + 0.6 * random(j, 62), h, 1.5], undefined, 1, j + 50);
+      [2.2 + 0.6 * random(j, 62), h, 1.8], undefined, 1, j + 50);
   }
   // A bastion carries the last level stretch out from the top flight to the high place.
   const side = climbing ? 1 : -1, lane = x + side * (r - 0.5);
