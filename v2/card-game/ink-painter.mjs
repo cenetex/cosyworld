@@ -1,14 +1,18 @@
 import { link } from "./render/tracing.mjs";
 import { stageInk } from "./stage-ink.mjs";
 
-// The ink painter: paints the whole frame as one ink painting from the scene's
-// own depth and object ids, so figures and land share one brush. Lines come
-// from depth edges, creases and object edges; tone comes from the light;
-// distance dissolves into mist; the ground is left as blank space; figures
-// keep a quieter cel colour. On by default on .dev; ?ink=1 or ?ink=0 overrides.
+// The ink painter: keeps the engine's own colour and adds line only. Lines
+// come from depth edges, creases and figure edges, drawn as a darker shade of
+// the colour under them, boldest on figures and near, gone in the distance.
+// On by default on .dev; ?ink=1 or ?ink=0 overrides; ?ink=lines shows only the
+// lines, as the mask for the colour check (v2/scripts/ink-colour-check.mjs).
+export function inkLinesOnly(address = globalThis.location) {
+  return new URLSearchParams(address?.search || "").get("ink") === "lines";
+}
+
 export function inkPainterChosen(address = globalThis.location) {
   const asked = new URLSearchParams(address?.search || "").get("ink");
-  if (asked === "1" || asked === "on") return true;
+  if (asked === "1" || asked === "on" || asked === "lines") return true;
   if (asked === "0" || asked === "off") return false;
   return address?.hostname === "cosyworld.fly.dev";
 }
@@ -24,14 +28,11 @@ void main(){
 const paint = `#version 300 es
 precision highp float;
 uniform highp sampler2D frame, scene, depth;
-uniform bool night;
+uniform bool lines;
 uniform float fade;
 uniform vec2 size;
 in vec2 uv;
 out vec4 color;
-
-const vec3 PAPER=vec3(.945,.905,.815), INK=vec3(.07,.062,.058);
-const vec3 DARK=vec3(.025,.027,.036), MOON=vec3(.52,.57,.67), LAMP=vec3(1.,.8,.5);
 
 ivec2 at(vec2 p){return ivec2(clamp(p,vec2(0.),size-1.));}
 float metres(vec2 p){
@@ -41,29 +42,11 @@ float metres(vec2 p){
 float logDepth(vec2 p){return log(min(metres(p),243.));}
 float tag(vec2 p){return texelFetch(scene,at(p),0).a;}
 vec3 shown(vec2 p){return texelFetch(frame,at(p),0).rgb;}
-float tone(vec3 c){return dot(c,vec3(.28,.58,.14));}
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){
   vec2 i=floor(p),f=fract(p);
   f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
-}
-// Tone bands with crisp edges, as a brush lays flat washes.
-float band(float x,float levels,float soft){
-  float f=x*levels,k=floor(f);
-  return clamp((k+smoothstep(.5-soft,.5+soft,f-k))/levels,0.,1.);
-}
-// The frame's average brightness, from a fixed grid of samples.
-float exposure(){
-  float sum=0.;
-  for(int y=0;y<4;y++)for(int x=0;x<6;x++)
-    sum+=tone(shown(size*vec2((float(x)+.5)/6.,(float(y)+.5)/4.)));
-  return sum/24.;
-}
-// The scene's own hue at a given strength, kept apart from its value.
-vec3 hue(vec3 c,float amount){
-  float t=max(tone(c),.03);
-  return mix(vec3(1.),clamp(c/t,0.,2.2),amount);
 }
 
 void main(){
@@ -75,12 +58,9 @@ void main(){
   float figure=smoothstep(.7,.9,id);
   float ground=step(.5,id)*(1.-step(.62,id));
   float near=smoothstep(60.,4.,m);
-  // The far backdrop (painted sky and hills) is washed smoothly, never banded or lined.
   float backdrop=sky?1.:(1.-figure)*max(step(id,.3),smoothstep(150.,240.,m));
-  float soft=mix(.08,.3,smoothstep(20.,80.,m));
 
-  // Crisp lines: the near side of a depth edge, any change of object, strong creases.
-  float radius=mix(1.,1.6,near);
+  float radius=mix(mix(1.,1.6,near),1.8,figure);
   float here=logDepth(pc);
   float jump=0.,change=0.,mean=0.;
   bool mine=id>.7;
@@ -90,8 +70,7 @@ void main(){
     float there=logDepth(q);
     jump=max(jump,there-here);
     float other=tag(q);
-    // A change of object counts only at a figure's edge; elsewhere a material
-    // change on one surface leaves no line.
+    // A change of object counts only at a figure's edge.
     if(mine||other>.7)change=max(change,abs(other-id));
     mean+=there;
   }
@@ -99,68 +78,18 @@ void main(){
   float outline=max(smoothstep(.06,.09,jump),smoothstep(.035,.05,change));
   float fold=.35*smoothstep(.008,.014,crease)*(1.-outline)*(1.-ground)*(1.-figure);
   float line=max(outline,fold)*(.82+.18*noise(pc*.02+here));
-  line*=1.-backdrop;
+  // Boldest on figures, thinner on walls and ground, gone on far land and the backdrop.
+  float reach=(1.-smoothstep(12.,70.,m))*mix(.75,.55,ground);
+  line=clamp(line*mix(reach,1.,figure)*(1.-backdrop),0.,1.);
 
-  // Figures keep their own lines, only the strongest ones.
-  if(figure>.5){
-    float gx=tone(shown(pc+vec2(1,0)))-tone(shown(pc-vec2(1,0)));
-    float gy=tone(shown(pc+vec2(0,1)))-tone(shown(pc-vec2(0,1)));
-    line=max(line,.35*smoothstep(.2,.4,length(vec2(gx,gy))));
-  }
-
-  // Light is read blurred; the texture comes back through the detail ratio.
-  float light=tone(seen);
-  vec3 tint=seen;
-  if(figure<.5){
-    float r=ground>.5?11.:backdrop>.5?7.:2.5,sum=light;
-    vec3 csum=seen;
-    for(int i=0;i<8;i++){
-      float a=float(i)*.785398+.39;
-      vec3 c=shown(pc+r*vec2(cos(a),sin(a)));
-      sum+=tone(c);
-      csum+=c;
-    }
-    light=sum/9.;
-    tint=csum/9.;
-  }
-
-  vec3 painted;
-  if(!night){
-    float mid=exposure(),low=.45*mid,high=min(1.,1.35*mid+.05);
-    float value=clamp((light-low)/max(.1,high-low),0.,1.);
-    float far=smoothstep(25.,140.,m);
-    // Colour and texture stay; the ink gathers light into a few soft bands.
-    float bv=band(value,4.,ground>.5?.3:.12+.33*smoothstep(10.,60.,m));
-    float shape=mix(value,bv,(.65-.35*ground)*(1.-backdrop));
-    float detail=pow(clamp(tone(seen)/max(light,.02),.7,1.4),.8);
-    float sat=mix(.9-.45*far,.4,backdrop);
-    painted=(.16+.74*shape)*detail*hue(mix(tint,seen,.4),sat);
-    // Distance and the backdrop wash toward paper, as aerial perspective.
-    float wash=mix(.45*far,.55,backdrop);
-    painted=mix(painted,PAPER*hue(tint,.3)*(.55+.45*shape),wash);
-    line*=1.-.7*smoothstep(30.,120.,m);
-    painted*=1.+.03*(noise(pc*.9)-.5);
-  } else {
-    float lit0=smoothstep(.06,.55,light);
-    float value=band(lit0,4.,ground>.5?.22:soft);
-    value*=smoothstep(.1,.2,value);
-    value=mix(value,lit0*.8,backdrop);
-    // Only a bright warm light is the Lamp; warm wood and cloth keep their own hue.
-    float lamp=smoothstep(.02,.15,tint.r-tint.b)*smoothstep(.35,.6,light);
-    vec3 lit=mix(MOON*hue(tint,.45),LAMP,lamp);
-    painted=mix(DARK,lit*.95,value);
-    painted=mix(painted,seen,smoothstep(.8,.95,tone(seen))*lamp);
-    line*=smoothstep(.05,.25,value)+figure;
-  }
-
-  vec3 cel=mix(vec3(tone(seen)),seen,.88);
-  painted=mix(painted,cel,figure);
-  painted=mix(painted,INK,.94*clamp(line,0.,1.));
+  vec3 painted=seen*(1.-mix(.6,.78,figure)*line);
+  if(lines)painted=vec3(line);
   color=vec4(painted,fade);
 }`;
 
 export function inkPainter(gl, weak) {
   const fallback = stageInk(gl, weak);
+  const linesOnly = inkLinesOnly();
   if (!gl) return fallback;
   // Note the scene's own colour and depth targets as the renderer makes them.
   const sizes = new WeakMap(), targets = new Map();
@@ -220,7 +149,7 @@ export function inkPainter(gl, weak) {
     }
     return null;
   }
-  function draw(x, y, darkness = 0, castPaint = null, night = false) {
+  function draw(x, y, darkness = 0, castPaint = null) {
     if (failed || darkness >= 1 || !x || !y) return fallback(x, y, darkness, castPaint);
     const target = sceneTarget(x, y);
     if (!target) {
@@ -236,7 +165,7 @@ export function inkPainter(gl, weak) {
       gl.colorMask(true, true, true, true);
       if (!program) {
         program = link(gl, screen, paint);
-        uniforms = Object.fromEntries(["frame", "scene", "depth", "night", "fade", "size"]
+        uniforms = Object.fromEntries(["frame", "scene", "depth", "lines", "fade", "size"]
           .map(name => [name, gl.getUniformLocation(program, name)]));
         copy = gl.createTexture();
         copyFrame = gl.createFramebuffer();
@@ -268,7 +197,7 @@ export function inkPainter(gl, weak) {
         gl.bindSampler(unit, sampler);
         gl.uniform1i(uniforms[name], unit);
       });
-      gl.uniform1i(uniforms.night, Number(!!night));
+      gl.uniform1i(uniforms.lines, Number(linesOnly));
       gl.uniform1f(uniforms.fade, 1 - darkness);
       gl.uniform2f(uniforms.size, x, y);
       gl.enable(gl.BLEND);
