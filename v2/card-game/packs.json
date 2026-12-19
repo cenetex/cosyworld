@@ -3487,11 +3487,13 @@
             "likes": "bread, figs and wine for the crew, an honest destination"
           },
           "want": {
-            "kind": "item",
-            "target": "greek-provisions",
+            "kind": "place",
+            "target": "greek-ship",
             "step": {
-              "verb": "eat",
-              "at": "greek-piraeus"
+              "verb": "lay",
+              "items": [
+                "greek-provisions"
+              ]
             }
           },
           "bonds": {

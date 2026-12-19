@@ -1,6 +1,6 @@
 import { earnedTrust } from "./company.mjs";
 import forest from "../forest.json" with { type: "json" };
-import { controlledByHuman, humanPresent } from "../human-cast.mjs";
+import { controlledByHuman, humanPresent, sharedEnabled } from "../human-cast.mjs";
 import { isNight, levelTier } from "../level-tiers.mjs";
 import { entityTierOf, grantTieredLevels, raiseItemLevel } from "./ecosystem.mjs";
 import { isDoomCard } from "./prophecy.mjs";
@@ -76,6 +76,8 @@ export function leaveStandoff(s, c, id) {
   if (over) closeStandoff(s, c);
   return over;
 }
+const sharedBystanderJoins = (s, c, id) =>
+  humanPresent(s, id) && (!sharedEnabled(s) || [c.challenger, c.defender].includes(id));
 const fightsHere = (s, c, id) =>
   [c.challenger, c.defender].includes(id) || (!avoidsStandoffs(id) && !safeAtHome(s, id));
 // Consecutive defeats per avatar. A win or a rest at a sanctuary clears it;
@@ -318,13 +320,14 @@ export function settleStandoffs(s, addLog) {
   for (const c of [...s.standoffs]) {
     for (const id of fightersOf(c))
       if (s.actors[id].place !== c.location) leaveBattle(s, c, id);
-    // Arrivals join the battle: there are no bystanders.
+    // Arrivals join the battle: there are no bystanders, except other
+    // players in shared play, who stay out of a fight they didn't start.
     for (const id of actorIds)
       if (
         entityActive(s, id) && !Object.hasOwn(c.resolve, id) &&
         s.actors[id].place === c.location && !standoffFor(s, id) &&
         !fightersOf(c).some((other) => inRansomTruce(s, id, other)) &&
-        fightsHere(s, c, id) && (!controlledByHuman(s, id) || humanPresent(s, id))
+        fightsHere(s, c, id) && (!controlledByHuman(s, id) || sharedBystanderJoins(s, c, id))
       )
         joinBattle(s, c, id);
     const separated = fightersOf(c).length < 2;

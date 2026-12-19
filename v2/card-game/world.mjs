@@ -198,7 +198,7 @@ import { settleGiftChoice } from "./world/quest-dependencies.mjs";
 import { settlePlaceCards } from "./quest-deck.mjs";
 import { settleEcosystem } from "./world/ecosystem.mjs";
 import { giveUpForGood, goneSince } from "./world/for-good.mjs";
-import { buryShade, burialWithheld, hearShades } from "./world/burial.mjs";
+import { buryShade, burialErrand, burialWithheld, hearShades } from "./world/burial.mjs";
 import { ensurePolynicesRitual } from "./world/polynices-ritual.mjs";
 import { deliverAjaxOffering, settleAjaxBurial } from "./world/ajax-grave.mjs";
 import { darkSleepAmbush, scatterOffering, settleGraveObols } from "./world/wilderness.mjs";
@@ -305,6 +305,18 @@ export function wantAPI(s, resolver) {
       );
     },
     reachable: (actor) => reachable(s, actor, rangeTest(s, actor)),
+    // The body may lie past a path that opens with the Lamp raised or lowered.
+    burialErrand: (actor) => {
+      const reach = new Set(reachable(s, actor, rangeTest(s, actor)));
+      if (s.items.lamp?.holder === actor)
+        for (const heldItem of [null, "lamp"]) {
+          const probe = { ...s, actors: { ...s.actors, [actor]: { ...s.actors[actor], heldItem } },
+            items: { ...s.items, lamp: { ...s.items.lamp } } };
+          settleLamp(probe);
+          for (const place of reachable(probe, actor, rangeTest(probe, actor))) reach.add(place);
+        }
+      return burialErrand(s, actor, [...reach]);
+    },
     rangeTest: (actor) => rangeTest(s, actor),
     wanders: (actor) => wanders(s, actor),
     metTurn: (id) => {

@@ -4,7 +4,7 @@ import { assistOffers, levelQuest } from "./level-quest.mjs";
 import { helpOffers } from "./help-cards.mjs";
 import { markGiftChoices } from "./quest-dependencies.mjs";
 import { stepGoal } from "./lock-goals.mjs";
-import { controlledByHuman, currentActor } from "../human-cast.mjs";
+import { controlledByHuman, currentActor, sharedEnabled } from "../human-cast.mjs";
 import { keptByOffice } from "./watch.mjs";
 import { canLiftGuardShield, ownsGuardShield } from "../guard-shields.mjs";
 import { activeWeapon } from "../held-item.mjs";
@@ -177,7 +177,7 @@ export function legalActions(s, actor = currentActor(s)) {
   const lastPlay = (actor === currentActor(s) || controlledByHuman(s, actor))
     ? s.log.findLast((e) => e.kind === "action" && e.actorId === actor && !e.generated)
     : null;
-  const lockedByFight = s.standoffs.some((c) => c.location === here);
+  const lockedByFight = s.standoffs.some((c) => c.location === here) && !freeBystander(s, actor);
   if (conflict)
     out.push(offer("guard", actor, null, null, `${nameOf(actor)} stands guard.`, [actor]));
   // A player's Wait after a Wait may become Sleep, never aboard or mid-fight.
@@ -578,8 +578,11 @@ const ROOM_LOCKED = new Set([
   "read",
   "cut",
 ]);
+// Another player's fight doesn't hold a shared-play bystander in the room.
+const freeBystander = (s, actor) =>
+  sharedEnabled(s) && controlledByHuman(s, actor) && !standoffFor(s, actor);
 function roomLocked(s, here, actor, actions) {
-  if (!s.standoffs.some((c) => c.location === here)) return actions;
+  if (!s.standoffs.some((c) => c.location === here) || freeBystander(s, actor)) return actions;
   const conflict = standoffFor(s, actor);
   return actions.filter(
     (a) =>

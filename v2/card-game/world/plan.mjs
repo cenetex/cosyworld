@@ -143,7 +143,8 @@ export function prepareResidentLamp(s, actor, target = null) {
   if (controlledByHuman(s, actor) || s.items.lamp.holder !== actor) return;
   const want = wantOf(s, actor), here = s.actors[actor].place;
   const destination = target || (s.actors[actor].homeward ? homeOf(actor, s) : null) || levelReturnHome(s, actor) || (want?.kind === "place" ? want.target :
-    want?.kind === "person" ? wantedPlace(s, actor, want) : null);
+    want?.kind === "person" ? wantedPlace(s, actor, want) :
+    want?.kind === "item" && want.step?.verb === "bring" ? (rootHolder(s, want.target) === actor ? want.step.at : itemPlace(s, want.target)) : null);
   let choice;
   if (destination && destination !== here && !routeBetween(s, here, destination, actor)) {
     // Gate.light describes the resource, not the required on/off state.
@@ -225,6 +226,16 @@ function readPlan(s, actor, canExecute) {
       const step = best && acts.find((a) => a.kind === "move" && a.target === best.to);
       if (step) return { action: step };
     }
+  }
+  // A resident at an unburied body, with the next rite's things there,
+  // performs that rite, unless a living player is there to do it. Pack
+  // burials keep their own rites.
+  if (!controlledByHuman(s, actor) && !standoffFor(s, actor) &&
+      !Object.keys(s.actors).some((id) => humanPresent(s, id) && !s.actors[id].fate &&
+        s.actors[id].place === s.actors[actor].place)) {
+    const rite = legalActions(s, actor).find((a) => a.kind === "bury" && !a.choiceId &&
+      (!canExecute || canExecute(a)));
+    if (rite) return { action: rite };
   }
   const officeWant = !controlledByHuman(s, actor) && !standoffFor(s, actor) ? wantOf(s, actor) : null;
   if (officeWant?.kind === "item" && OFFICES().includes(officeWant.target)) {

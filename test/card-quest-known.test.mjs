@@ -65,12 +65,12 @@ describe("a known card that asks for someone else completes without a taken copy
     expect(byVale(t.s)).toContain("greek-aethra");
   });
 
-  it("the shipmaster's, when the provisions are eaten at Piraeus", () => {
-    const t = knowing("greek-shipmaster", { at: "greek-piraeus" });
+  it("the shipmaster's, when the provisions are laid aboard", () => {
+    const t = knowing("greek-shipmaster", { at: "greek-ship" });
     t.s.items["greek-provisions"].holder = "vale";
     t.s.usedUp = t.s.usedUp.filter((id) => id !== "greek-provisions");
-    t.act("eat", { item: "greek-provisions" });
-    expect(byVale(t.s)).toEqual(["greek-shipmaster"]);
+    t.act("drop", { item: "greek-provisions" });
+    expect(byVale(t.s)).toContain("greek-shipmaster");
   });
 
   it("pays nobody for a card already met before the play", () => {
