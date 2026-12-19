@@ -53,6 +53,13 @@ float band(float x,float levels,float soft){
   float f=x*levels,k=floor(f);
   return clamp((k+smoothstep(.5-soft,.5+soft,f-k))/levels,0.,1.);
 }
+// The frame's average brightness, from a fixed grid of samples.
+float exposure(){
+  float sum=0.;
+  for(int y=0;y<4;y++)for(int x=0;x<6;x++)
+    sum+=tone(shown(size*vec2((float(x)+.5)/6.,(float(y)+.5)/4.)));
+  return sum/24.;
+}
 // The scene's own hue at a given strength, kept apart from its value.
 vec3 hue(vec3 c,float amount){
   float t=max(tone(c),.03);
@@ -68,24 +75,31 @@ void main(){
   float figure=smoothstep(.7,.9,id);
   float ground=step(.5,id)*(1.-step(.62,id));
   float near=smoothstep(60.,4.,m);
+  // The far backdrop (painted sky and hills) is washed smoothly, never banded or lined.
+  float backdrop=sky?1.:(1.-figure)*max(step(id,.3),smoothstep(150.,240.,m));
+  float soft=mix(.08,.3,smoothstep(20.,80.,m));
 
   // Crisp lines: the near side of a depth edge, any change of object, strong creases.
   float radius=mix(1.,1.6,near);
   float here=logDepth(pc);
   float jump=0.,change=0.,mean=0.;
+  bool mine=id>.7;
   for(int i=0;i<8;i++){
     float a=float(i)*.785398;
     vec2 q=pc+radius*vec2(cos(a),sin(a));
     float there=logDepth(q);
     jump=max(jump,there-here);
-    change=max(change,abs(tag(q)-id));
+    float other=tag(q);
+    // A change of object counts only at a figure's edge; elsewhere a material
+    // change on one surface leaves no line.
+    if(mine||other>.7)change=max(change,abs(other-id));
     mean+=there;
   }
   float crease=abs(mean/8.-here);
   float outline=max(smoothstep(.06,.09,jump),smoothstep(.035,.05,change));
   float fold=.35*smoothstep(.008,.014,crease)*(1.-outline)*(1.-ground)*(1.-figure);
   float line=max(outline,fold)*(.82+.18*noise(pc*.02+here));
-  if(sky)line=0.;
+  line*=1.-backdrop;
 
   // Figures keep their own lines, only the strongest ones.
   if(figure>.5){
@@ -98,7 +112,7 @@ void main(){
   float light=tone(seen);
   vec3 tint=seen;
   if(figure<.5){
-    float r=ground>.5?6.:2.5,sum=light;
+    float r=ground>.5?11.:backdrop>.5?7.:2.5,sum=light;
     vec3 csum=seen;
     for(int i=0;i<8;i++){
       float a=float(i)*.785398+.39;
@@ -112,12 +126,16 @@ void main(){
 
   vec3 painted;
   if(!night){
-    float value=clamp((light-.2)/.75,0.,1.);
-    float ink=pow(band(1.-value,4.,.08),1.3);
-    ink*=smoothstep(.2,.3,ink);
+    // Tone follows the frame's own brightness, so white stone keeps its shading.
+    float mid=exposure(),low=.45*mid,high=min(1.,1.35*mid+.05);
+    float value=clamp((light-low)/max(.1,high-low),0.,1.);
+    float ink=pow(band(1.-value,4.,ground>.5?.22:soft),1.2);
+    // Pale tones stay a light wash on walls; on the ground they are blank paper.
+    ink*=mix(.45*(1.-ground),1.,smoothstep(.2,.35,ink));
+    ink=mix(ink,.35*(1.-value),backdrop);
     ink*=1.-.85*smoothstep(25.,90.,m);
     ink*=mix(1.,.35,ground);
-    if(sky)ink=0.;
+    if(sky)ink=.25*ink;
     painted=mix(PAPER,INK,clamp(ink,0.,1.));
     // Colour comes back as a glaze over the ink tones, thinning with distance.
     float glaze=.5*(1.-.6*smoothstep(25.,90.,m))*(1.-.75*ground);
@@ -125,9 +143,10 @@ void main(){
     line*=1.-.7*smoothstep(30.,120.,m);
     painted*=1.+.035*(noise(pc*vec2(.17,1.6))-.5);
   } else {
-    float value=band(smoothstep(.06,.55,light),4.,.08);
+    float lit0=smoothstep(.06,.55,light);
+    float value=band(lit0,4.,ground>.5?.22:soft);
     value*=smoothstep(.1,.2,value);
-    if(sky)value=0.;
+    value=mix(value,lit0*.8,backdrop);
     // Only a bright warm light is the Lamp; warm wood and cloth keep their own hue.
     float lamp=smoothstep(.02,.15,tint.r-tint.b)*smoothstep(.35,.6,light);
     vec3 lit=mix(MOON*hue(tint,.45),LAMP,lamp);
