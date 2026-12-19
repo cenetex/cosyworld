@@ -22,6 +22,7 @@ import { stageLight } from "./stage-light-view.mjs";
 import { previewSign, realmPlaces, worldOrigin } from "./realm-routes.mjs";
 import { stageInk } from "./stage-ink.mjs";
 import { inkPainter, inkPainterChosen } from "./ink-painter.mjs";
+import { inkShot } from "./ink-shots.mjs";
 import { weakDevice } from "./depth-parallax.mjs";
 import { renderDepth } from "./depth-parallax-view.mjs";
 import { imageUrl } from "./images.mjs";
@@ -402,7 +403,26 @@ export function createShoreView({
   let focus, framing, live = null;
   const move = cameraMove();
   const tilt = nightTilt();
+  function figureAt(id) {
+    const actor = id && state.actors.find(a => a.id === id && !a.leaving);
+    const pose = actor && placement.get(actor.figure);
+    const p = pose?.point && ((state.meeting ? pose.point : pose.home) ?? pose.point);
+    return p ? { head: { ...p, y: p.y + pose.metres }, foot: p } : null;
+  }
+  function inkFrame(w, h, floor) {
+    if (!inkPainterChosen() || state.frame || state.meeting) return null;
+    const cast = state.actors.filter(a => !a.leaving).map(a => a.id);
+    return inkShot({ ...state, cast }, figureAt, w, h, floor);
+  }
   function compose(base, now, w, h, floor) {
+    const ink = inkFrame(w, h, floor);
+    state.inkShot = !!ink;
+    if (ink) {
+      framing = null;
+      const camera = move(ink.key, ink.camera, now, state.reduced || !state.continuous);
+      state.movingLens = camera !== ink.camera;
+      return camera;
+    }
     const frame = state.frame ?? state.line;
     if (!frame) framing = null;
     else if (frame !== framing?.frame || (state.meeting && frame.kind === "pair") || framing.w !== w || framing.h !== h || Math.abs(framing.floor - floor) > .001) {
@@ -537,7 +557,7 @@ export function createShoreView({
     const moving = state.movingLens;
     const viewCamera = frameScene(base, now, width, height, level, t);
     const mark = path.mark("vale", shot.leg, shot.u);
-    const idle = !walk && !state.meeting && !focus && !state.frame && !stage.hasAttribute("data-combat");
+    const idle = !walk && !state.meeting && !focus && !state.frame && !state.inkShot && !stage.hasAttribute("data-combat");
     const gaze = tilt(idle && state.night && openSky(state.id, stage.dataset.exposure), now, reduced);
     const camera = skyCamera(viewCamera, mark, width, height, level, gaze, walk?.departure?.id ?? state.id);
     if (gaze > 0 && gaze < 1) state.movingLens = true;
