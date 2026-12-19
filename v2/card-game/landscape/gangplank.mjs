@@ -8,6 +8,8 @@ const astern = [0, 1.66];
 const berths = new Map([
   ["greek-piraeus", { offset: [0, -0.15, -6.6], quay: [[0, -2.55]], deck: astern }],
   ["greek-harbor", { offset: [2.3, -0.12, -4.4], quay: [[0, -1.25]], deck: astern }],
+  // Black Pond: the ship lies in the open water just off the bank.
+  ["pond", { offset: [6.5, -0.45, 6.62], quay: [[0.6, -0.4]], deck: [-3.4, 0] }],
   // Out along the Signal Jetty's pier, then across to the bow of the ship lying off it.
   ["hoppycat-signal-jetty", { offset: [-6.3, -0.15, -9.7], quay: [[0.9, -2.5], [0.9, -9.7], [0.3, -9.7]], deck: [5.2, 0] }],
 ]);

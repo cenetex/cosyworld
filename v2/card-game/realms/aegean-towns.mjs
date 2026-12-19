@@ -525,7 +525,7 @@ function orchard(art, wine, rows) {
   }
 }
 
-export function aegeanView(art, name, night) {
+export function aegeanView(art, name, night, berthed = false) {
   const { block, stroke, quad, roll, cypress }=art;
   edges(art,name);
   const ridge = ["#574553","#96685c","#c99166","#f4c780"];
@@ -566,7 +566,8 @@ export function aegeanView(art, name, night) {
   }
   if (name==="piraeus") {
     quarter(art,1,3,-10.04,"#fff7d5",night);
-    for(let i=0;i<7;i++) {
+    // The masts in the ship sheds go with the sheds while the Charybdis lies there.
+    for(let i=0;!berthed && i<7;i++) {
       const x=-3.17+.83*i, z=-5.37-roll()*2, h=3.91+roll()*1.85;
       block(x,.33,z,.07,h,.067,cedar);
       stroke([[x-.78,h-.41,z],[x,h-.49,z],[x+.78,h-.57,z]],ink,2.56);

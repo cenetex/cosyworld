@@ -277,7 +277,8 @@ export function joinSites(a, b, wheeled = false) {
     a,
     b,
     kind,
-    continuous: portals.has(kind) || isVault(a.id) || isVault(b.id),
+    // Both ends of a gangplank stay in view: the harbour around the ship, the ship at the quay.
+    continuous: portals.has(kind) || !!moored || isVault(a.id) || isVault(b.id),
     sign,
     link,
     shift,
