@@ -18,7 +18,7 @@ const peach = "#f5bb8e",
 const leaf = ["#42694b", "#6b873e", "#a1a753", "#527349", "#295148", "#203d41"];
 const chain = (n, fn) => Array.from({ length: n + 1 }, (_, i) => fn(i / n, i));
 
-export function archiveWorld(g, { id, seed, night, painting = "" }) {
+export function archiveWorld(g, { id, seed, night, painting = "", berthed = false }) {
   const { block, stroke, tree, turn, roll, quad, stone, triangle } = atelier(g, samples(seed, id)("archive"));
   const solar = id.startsWith("solar-");
   const name = id.replace(/^(solar|hoppycat)-/, "");
@@ -778,7 +778,7 @@ export function archiveWorld(g, { id, seed, night, painting = "" }) {
     if (jetty) {
       for (let j = 0; j < 24; j++) timber(0, 0.46, -2.65 - j * 0.38, 1.49, 0.17, 0.37);
       hoop(0, 2.12, -11.05, 1.5, gold, 11);
-      if (painting.includes("ship-at-berth")) {
+      if (painting.includes("ship-at-berth") && !berthed) {
         for (let j = 0; j < 20; j++) {
           const hull = (i, h) => [
             3.03 + (i / 10 - 1) * (1.76 + 0.53 * h),

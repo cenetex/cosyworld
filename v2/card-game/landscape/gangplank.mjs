@@ -1,11 +1,15 @@
 // A ship lies moored in the water behind its quay, so boarding is a few steps
 // up a gangplank instead of a road over dry land. Each offset carries the
 // dock's standing frame to the ship's: the ship's centre sits that far away,
-// with its deck a little below the quay. quay is how far the quay's edge lies
-// in front of where a traveller stands.
+// with its deck a little below the quay. quay lists the turns a traveller
+// takes from where they stand to the plank's foot; deck is where the plank
+// lands, from where they stand aboard.
+const astern = [0, 1.66];
 const berths = new Map([
-  ["greek-piraeus", { offset: [0, -0.15, -6.6], quay: 2.55 }],
-  ["greek-harbor", { offset: [2.3, -0.12, -4.4], quay: 1.25 }],
+  ["greek-piraeus", { offset: [0, -0.15, -6.6], quay: [[0, -2.55]], deck: astern }],
+  ["greek-harbor", { offset: [2.3, -0.12, -4.4], quay: [[0, -1.25]], deck: astern }],
+  // Out along the Signal Jetty's pier, then across to the bow of the ship lying off it.
+  ["hoppycat-signal-jetty", { offset: [-6.3, -0.15, -9.7], quay: [[0.9, -2.5], [0.9, -9.7], [0.3, -9.7]], deck: [5.2, 0] }],
 ]);
 const ships = new Set(["greek-ship"]);
 
@@ -22,23 +26,27 @@ export function berthShift(a, b) {
   return a === ship ? offset : offset.map((n) => -n);
 }
 
-const BEAM = 1.66;
-
-// Footing from one standing point to the other: along the quay floor to its
-// edge, up or down the plank, and across the deck. p and q share a frame.
+// Footing from one standing point to the other: along the quay floor to the
+// plank's foot, up or down the plank, and across the deck. p and q share a frame.
 export function gangplank(a, b, p, q) {
-  const { ship, quay } = berth(a, b);
+  const { ship, quay, deck: landing } = berth(a, b);
   const boarding = ship === b;
   const [dock, deck] = boarding ? [p, q] : [q, p];
-  const edge = [dock[0], dock[1], dock[2] - quay];
-  const side = [deck[0], deck[1], deck[2] + BEAM];
+  const turns = quay.map(([x, z]) => [dock[0] + x, dock[1], dock[2] + z]);
+  const edge = turns.at(-1);
+  const side = [deck[0] + landing[0], deck[1], deck[2] + landing[1]];
   const ends = [];
-  for (let i = 1; i <= 3; i++) ends.push([dock[0], dock[1], dock[2] - quay * i / 3]);
-  for (let i = 1; i <= 8; i++) {
-    const t = i / 8;
-    ends.push(edge.map((n, k) => n + (side[k] - n) * t));
+  const walk = (from, to, n) => {
+    for (let i = 1; i <= n; i++) ends.push(from.map((v, k) => v + (to[k] - v) * i / n));
+  };
+  const steps = (from, to) => Math.max(2, Math.ceil(Math.hypot(to[0] - from[0], to[2] - from[2]) / 0.85));
+  let at = dock;
+  for (const turn of turns) {
+    walk(at, turn, steps(at, turn));
+    at = turn;
   }
-  for (let i = 1; i <= 3; i++) ends.push([deck[0], deck[1], side[2] - BEAM * i / 3]);
+  walk(edge, side, 8);
+  walk(side, deck, steps(side, deck));
   ends.pop();
   if (!boarding) ends.reverse();
   const decks = ends.slice(1).map((end, i) => ({ a: ends[i], b: end, stepped: false }));

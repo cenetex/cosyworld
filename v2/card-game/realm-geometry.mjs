@@ -7,7 +7,7 @@ import { homeWorld } from "./realms/home-world.mjs";
 import { roomsWorld } from "./realms/rooms-world.mjs";
 import { atticWater } from "./landscape/looking-glass.mjs";
 import { stairway } from "./landscape/stairway.mjs";
-import { drawGangplank } from "./landscape/gangplank.mjs";
+import { berth, drawGangplank } from "./landscape/gangplank.mjs";
 import { effects, theban } from "./shore-materials.mjs";
 import { buildTerrain } from "./shore-terrain.mjs";
 import { geometry, objectModel } from "./realms/pond-world.mjs";
@@ -336,7 +336,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
     }
   }
   // Boarding keeps the harbour's own world around the ship moored in it.
-  const boarding = route?.link?.form === "gangway" && route.b === site;
+  const boarding = route?.link?.form === "gangway" && berth(route.a.id, route.b.id)?.ship === site.id;
   const fixed = boarding ? worldOrigin(route.a).map((n, i) => n - route.shift[i]) : worldOrigin(site);
   const approaches = cliffs.flatMap(({ link, offset, phase }) =>
     [link.ends[0], link.ends.at(-1)].map(p => Object.assign(p.map((n, i) => n + offset[i] + fixed[i]), { phase })));
