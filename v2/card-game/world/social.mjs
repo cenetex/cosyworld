@@ -527,12 +527,14 @@ const lastTalk = (world, actor, target) => (world.log || []).findLast(
 );
 
 // News since actor last talked with target; a place or day alone isn't news.
-export function talkHasNews(world, actor, target) {
-  const entry = lastTalk(world, actor, target);
-  return !entry || talkNews(world, actor, target, entry, { moves: false });
+export function somethingToSay(world, actor, target) {
+  const entry = lastTalk(world, actor, target), here = world.actors[actor]?.place;
+  return !entry || talkOpen(world, actor, target, here, entry) || (world.log || []).some((e) =>
+    !e.generated && e.seq > entry.seq && e.actorId === target && e.fromLocationId &&
+    e.fromLocationId !== e.locationId && e.locationId === here && here !== entry.locationId);
 }
 
-function talkNews(world, actor, target, entry, { moves = true } = {}) {
+function talkNews(world, actor, target, entry) {
   const here = world.actors[actor]?.place;
   if (talkOpen(world, actor, target, here, entry)) return true;
   const want =
@@ -548,7 +550,7 @@ function talkNews(world, actor, target, entry, { moves = true } = {}) {
     (e) =>
       !e.generated &&
       e.seq > entry.seq &&
-      ((moves && e.fromLocationId &&
+      ((e.fromLocationId &&
         e.fromLocationId !== e.locationId &&
         (e.actorId === actor || e.actorId === target)) ||
         (e.verb === "want_met" &&

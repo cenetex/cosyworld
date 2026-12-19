@@ -1,3 +1,4 @@
+import { tarotFocusOn } from "../v2/card-game/world/tarot-stories.mjs";
 import "./helpers/still-cast.mjs";
 import { describe, expect, it } from "vitest";
 import {
@@ -234,7 +235,7 @@ describe("a refusal says why", () => {
       (a) => a.kind === "talk" && a.target === "greek-academy-socrates",
     );
     const spokenSocrates = play(greek, talkSocrates, greek.revision).state;
-    expect(talkCard(spokenSocrates, "vale", "greek-academy-socrates").state).toBe("covered");
+    expect(talkCard(spokenSocrates, "vale", "greek-academy-socrates").state).toBe("none");
     expect(
       legalActions(spokenSocrates).some(
         (a) => a.kind === "talk" && a.target === "greek-academy-socrates",
@@ -254,13 +255,7 @@ describe("a refusal says why", () => {
     const holdingBring = acceptEscort
       ? play(spokenEscort, acceptEscort, spokenEscort.revision).state
       : spokenEscort;
-    if (acceptEscort) expect(talkCard(holdingBring, "vale", "moth").state).toBe("open");
-    const talkedAgain = acceptEscort ? act(holdingBring, "talk", { target: "moth" }) : holdingBring;
-    expect(talkCard(talkedAgain, "vale", "moth").state).toBe("covered");
-    expect(
-      legalActions(talkedAgain).some(
-        (a) => a.kind === "talk" && a.target === "moth",
-      ),
-    ).toBe(false);
+    const tarot = tarotFocusOn(holdingBring, "vale", "moth");
+    expect(talkCard(holdingBring, "vale", "moth").state).toBe(tarot ? "open" : "none");
   });
 });

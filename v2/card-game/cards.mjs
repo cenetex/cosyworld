@@ -3,7 +3,7 @@ import { lampLockedWays, visibleExits, journeyWays, rescueGuard, lampRoomFlame, 
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
-import { academyQuestText, priorRefusal } from "./rules.mjs";
+import { academyQuestText, lookLine, priorRefusal } from "./rules.mjs";
 import { riteCardIds, riteCardOf, riteCardText } from "./rules.mjs";
 import { corpseAt, fateCardIds, fateCardOf, fateName, landedFateCard, shadeUnseen } from "./rules.mjs";
 import { curseOffer, placeCraftOutput, placeLightSource, travelLightRoutes } from "./rules.mjs";
@@ -422,11 +422,10 @@ function selectionPlay(world, selected, available = availableCards(world)) {
       return result(
         actions.find((a) => a.ritual === "polynices" && a.kind === "accept" && a.target === id) ||
           find("bury", null, id) ||
-          // Talk is played from the Talk card on the person (talk-cards.mjs).
           find("intercept", null, id) ||
           find("attack", null, id),
         sealedReason(world, id) ||
-          (world.actors[id]?.place === here ? `Nothing to do with ${nameOf(id)} now.` : `${nameOf(id)} is not here.`),
+          (world.actors[id]?.place === here ? lookLine(world, currentActor(world), id, nameOf(id)) : `${nameOf(id)} is not here.`),
       );
     if (sealedReason(world, id)) return result(null, sealedReason(world, id));
     const holder = world.items[id].holder;

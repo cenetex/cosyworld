@@ -315,4 +315,4 @@ export { grievancesForActor, isContestedTarget, oathNarrativeFacts, recordOathGr
 export { enableMythicWrath, slightWarrior, isWithdrawn, triggerGriefFlip, vengeanceOf, openRansom, ransomOf, wrathNarrativeFacts } from "./world/mythic-wrath.mjs";
 export { addSeaGrudge, homeAnchorOf, isHeldAtPlace, odysseyNarrativeFacts, seaLaneBlockedByGrudge, setHomeAnchor, setRetentiveHold } from "./world/mythic-odyssey.mjs";
 export { beastLairOf, beastTargetInLair, labyrinthNarrativeFacts, mazeBlocksExit, registerBeast, registerMaze, registerTribute, threadDesireForItem, tributeDesireForPlace } from "./world/mythic-labyrinth.mjs";
-export { talkCard, talkLock } from "./world/talk-cards.mjs";
+export { lookLine, talkCard, talkLock } from "./world/talk-cards.mjs";

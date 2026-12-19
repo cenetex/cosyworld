@@ -9,6 +9,7 @@ import {
 } from "../v2/card-game/world.mjs";
 import { act } from "./helpers/play.mjs";
 import {
+  earnTalk,
   currentCompany,
   talkedDirectly,
   validConversations,
@@ -37,6 +38,7 @@ describe("current company from a real Talk", () => {
     expect(currentCompany(s, "vale", fable)).toBe(true);
     expect(s.life.actors[fable]).toBeUndefined();
     const first = structuredClone(pair(s));
+    earnTalk(s, fable, "vale");
     s = act(s, { kind: "talk", target: fable });
     expect(pair(s)).toMatchObject({ seq: first.seq, turn: first.turn });
     expect(pair(s).company).toBeGreaterThan(first.company);

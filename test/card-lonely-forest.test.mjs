@@ -146,7 +146,7 @@ describe("Tea beneath the oak", () => {
     );
     expect(scene.lines.some((line) => line.actorId === "oak")).toBe(true);
     expect(availableCards(world)).toContain("oak");
-    expect(talkCard(world, "vale", "oak").state).toBe("covered");
+    expect(talkCard(world, "vale", "oak").state).toBe("none");
     earnTalk(world, "oak", "vale");
     expect(
       legalActions(world).some((a) => a.kind === "talk" && a.target === "oak"),

@@ -29,7 +29,7 @@ describe("the chorus of the dead", () => {
     expect(drama(talk(early)).receipts[chorus]).toBeUndefined();
 
     s = returnTrip(voyage(s, "descend"));
-    expect(talkCard(s, "vale", poet)).toMatchObject({ state: "open", story: true });
+    expect(talkCard(s, "vale", poet)).toMatchObject({ state: "open" });
     s = reload(talk(s));
     const completed = drama(s).receipts[chorus];
     expect(completed).toBeDefined();

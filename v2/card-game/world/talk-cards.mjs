@@ -1,13 +1,8 @@
-// Talk is a small card that sits on each person, for travelers and residents
-// alike. It is open, covered or locked:
-//   open     the first Talk with someone is free, and each time their trust
-//            in you rises (a gift they needed, a shared meal, help) one more
-//            Talk uncovers. Talking covers it again.
-//   covered  earn it: raise their trust.
-//   locked   the world has to change first; the face names the condition
-//            (Asleep, Carry a lamp).
-// A story never stalls on a covered card: news since your last Talk, a want
-// to talk with them, or a request of theirs not yet heard keeps it open.
+// There is no Talk card: a person shows a face-down card when they have
+// something for you (a first meeting, a rise in their trust, a request you
+// haven't heard, news to pass, a story beat, or a want to talk). Revealing
+// it plays the exchange that Talk did. A request that needs trust shows locked until it's there.
+// Locked faces name what has to change (Asleep, Carry a lamp).
 import { controlledByHuman } from "../human-cast.mjs";
 import { isNight } from "../level-tiers.mjs";
 import { pathIsLit } from "./trail-light.mjs";
@@ -21,7 +16,10 @@ import { residentAsleep } from "../resident-sleep.mjs";
 import { questsOf } from "../want.mjs";
 import { revealed } from "../want-talk.mjs";
 import { earnedTalk, talkedDirectly } from "../conversation.mjs";
-import { talkHasNews } from "./social.mjs";
+import { somethingToSay } from "./social.mjs";
+import { firstLoafCue } from "./first-loaf.mjs";
+import { talkContext } from "./aftermath.mjs";
+import { tarotFocusOn } from "./tarot-stories.mjs";
 
 const wantsToTalk = (s, actor, other) =>
   questsOf(s, actor).some((w) => w.kind === "person" && w.target === other && (!w.step || w.step.verb === "talk"));
@@ -36,7 +34,9 @@ function unheardRequest(s, actor, other) {
 function storyBeat(s, actor, other) {
   if (!controlledByHuman(s, actor)) return false;
   const told = packTalkChoice(s, { kind: "talk", actor, target: other });
-  return Boolean(told?.packId);
+  const loaf = firstLoafCue(s, actor);
+  return Boolean(told?.packId) || (loaf?.step?.verb === "talk" && loaf.target === other) ||
+    Boolean(talkContext(s, actor, other)) || tarotFocusOn(s, actor, other);
 }
 
 export function talkLock(s, actor, other) {
@@ -50,14 +50,21 @@ export function talkLock(s, actor, other) {
 }
 
 export function talkCard(s, actor, other) {
+  const card = !talkedDirectly(s, actor, other) || earnedTalk(s, actor, other) ||
+    unheardRequest(s, actor, other) ||
+    storyBeat(s, actor, other) || wantsToTalk(s, actor, other) || somethingToSay(s, actor, other);
+  if (!card) return { state: "none" };
   const lock = talkLock(s, actor, other);
-  if (lock) return { state: "locked", lock };
-  if (!talkedDirectly(s, actor, other) || earnedTalk(s, actor, other))
-    return { state: "open" };
-  if (wantsToTalk(s, actor, other) || unheardRequest(s, actor, other) || storyBeat(s, actor, other) ||
-      talkHasNews(s, actor, other))
-    return { state: "open", story: true };
-  return { state: "covered" };
+  return lock ? { state: "locked", lock } : { state: "open" };
+}
+
+export function lookLine(s, actor, other, name) {
+  const { state, lock } = talkCard(s, actor, other);
+  if (state === "locked") return lock === "Asleep" ? `${name} is asleep.` : `Carry a lamp to see ${name}.`;
+  if (state === "open") return `${name} has a card for you.`;
+  const want = ownerWant(s, other);
+  if (want && revealed(s, other, want) && !revealed(s, other, want, actor)) return `${name} doesn't trust you enough yet.`;
+  return `Nothing new from ${name}.`;
 }
 
 export const talkOpen = (s, actor, other) => talkCard(s, actor, other).state === "open";
