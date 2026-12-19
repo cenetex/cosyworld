@@ -26,7 +26,8 @@ it("only builds stair treads for rooms on distinct floors", () => {
     expect(Math.abs(link.rise)).toBeGreaterThan(2);
     stairs.push(link.form);
   }
-  expect(stairs.sort()).toEqual(["garret", "spiral", "stair"]);
+  // The Acropolis stairs: from the agora, the festival ground and down to the Areopagus.
+  expect(stairs.sort()).toEqual(["cliff", "cliff", "cliff", "garret", "spiral", "stair"]);
 });
 
 it("keeps both chimney caps and the glass gable visible on arrival at school", async () => {

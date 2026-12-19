@@ -2,7 +2,7 @@ import { aegeanView, buildTown, hasTown, workYard, dock, townSite, corinthCourt 
 import { isVault, vaultRoom } from "../landscape/portals.mjs";
 import { restingPlace } from "../rites-hollow.mjs";
 import { burialStep } from "../rites-view.mjs";
-import { byCliff } from "../landscape/attica.mjs";
+import { byCliff, liftOf } from "../landscape/attica.mjs";
 import { samples } from "../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
 import { aegeanLandmarks, parapet, townWindow } from "./aegean-landmarks.mjs";
@@ -265,7 +265,11 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed }) {
   const floor = cave ? rock : brush || camp ? path : marble;
   const slab = deck ? 0.34 : rural ? 0.91 : 0.72;
   if (ledge) {
-    block(0, -9, 0, 17.84, 9.46, 6 + slab, "#87564c", "#bd8259", "#785260");
+    // A place lifted on its own rock stands on a taller plinth, walled in dressed courses.
+    const lift = liftOf(id);
+    block(0, -9 - lift, 0, 17.84, 9.46 + lift, 6 + slab, "#87564c", "#bd8259", "#785260");
+    for (let i = 0; i * .48 < lift; i++)
+      block(0, -1.75 - .48 * i, 0, 17.88, .42, 6 + slab + .08, "#c99a72", i % 2 ? "#d3a87e" : "#bf916b", "#a77a5e");
     for (let i = 0; i < 4; i++)
       block(0, .15 - .48 * i, 0, 17.84, .23, 6 + slab + .15, i ? "#9d6557" : "#cb936c");
   }

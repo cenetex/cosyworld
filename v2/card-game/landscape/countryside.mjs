@@ -796,6 +796,11 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
       return true;
     };
   }
+  const nearest = (ends, x, z) => {
+    const close = ends.filter(p => Math.abs(p[0] - x) < .8 && Math.abs(p[2] - z) < 1.2);
+    return close.length ? close.reduce((a, b) => b[1] > a[1] ? b : a) : ends.reduce((best, p) =>
+      Math.hypot(p[0] - x, p[2] - z) < Math.hypot(best[0] - x, best[2] - z) ? p : best);
+  };
   function setback(link, offset) {
     const ids = link.key.split("/");
     const nearby = [...atlas.cuts].filter(([id]) =>
@@ -803,7 +808,9 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
     const { ends, decks, center, halfSpan } = link;
     return (l, r, low, high, b, f) => {
       const u = (l + r - 2 * (offset[0] + center)) / (4 * halfSpan) + .5;
-      const foot = ends[Math.round(Math.min(1, Math.max(0, u)) * decks.length)];
+      // A stair of flights doubles back, so its foot is the nearest point of the walk, not the one across.
+      const foot = link.flights ? nearest(ends, (l + r) / 2 - offset[0], (b + f) / 2 - offset[2])
+        : ends[Math.round(Math.min(1, Math.max(0, u)) * decks.length)];
       if (high < offset[1] + foot[1] + .095) return false;
       return blocked(l, r, low, high, b, f, clear) || nearby.some(([, mask]) => blocked(l, r, low, high, b, f, mask));
     };

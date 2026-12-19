@@ -31,15 +31,18 @@ it.each(passes)("gives $from and $to the same ledge and the same two level thres
     expect(edge[1]).toBeCloseTo(2 + side * sign * rise * 0.5);
     expect(edge[2]).toBeCloseTo(1 + side * sign * depth * 0.5);
   }
-  expect(walk.ends[20][2]).toBeGreaterThan(2.5);
+  if (!pass.flights) expect(walk.ends[20][2]).toBeGreaterThan(2.5);
   for (const { a, b, stepped } of walk.decks) {
-    expect(stepped).toBe(false);
-    expect(Math.abs(b[1] - a[1]) / (b[0] - a[0])).toBeLessThan(0.26);
+    if (!pass.flights) {
+      expect(stepped).toBe(false);
+      expect(Math.abs(b[1] - a[1]) / (b[0] - a[0])).toBeLessThan(0.26);
+    } else expect(Math.abs(b[1] - a[1]) / Math.hypot(b[0] - a[0], b[2] - a[2])).toBeLessThan(stepped ? 0.45 : 0.26);
   }
   const [{ vertices }] = buildTerrain(kit => buildAttica(kit, { ...pass, ...walk }, true));
   const ys = vertices.filter((_, i) => i % 9 === 1);
   expect(Math.min(...ys)).toBeLessThan(-5);
-  expect(Math.max(...ys)).toBeGreaterThan(7);
+  // A ledge has its crag rising behind it; a stair of flights climbs to the summit it carries.
+  expect(Math.max(...ys)).toBeGreaterThan(pass.flights ? 2 + Math.abs(rise) / 2 : 7);
 });
 
 it("reserves the longest grades for hilltops and bends the paths at different points", () => {
@@ -78,4 +81,33 @@ it.each([
     const span = paving.reduce((n, t) => n + t.size[0] + .012, 0);
     expect(span).toBeCloseTo(2 * pass.halfSpan);
   }
+});
+
+it("lifts the Acropolis on its own rock, climbed from the agora in stepped flights", () => {
+  const climb = atticaLink("greek-athens", "greek-acropolis");
+  expect(climb.rise).toBeGreaterThan(6);
+  expect(climb.flights).toBe(3);
+  const stair = cliffWalk(climb, 0, 0, 0);
+  const steps = stair.decks.filter(d => d.stepped);
+  expect(steps.length).toBeGreaterThan(30);
+  // Each step is a short rise, so a tread drawn halfway up it stays under the foot.
+  for (const { a, b } of steps) expect(Math.abs(b[1] - a[1])).toBeLessThan(0.2);
+  // The flights double back: the walk runs right, left and right again up the rock.
+  const heading = stair.decks.map(d => d.b[0] - d.a[0]).filter(dx => Math.abs(dx) > 0.01).map(Math.sign);
+  expect(heading.filter((sign, i) => i && sign !== heading[i - 1])).toHaveLength(2);
+  expect(new Set(stair.rows).size).toBe(3);
+  expect(Math.abs(atticaLink("greek-acropolis", "greek-areopagus").rise)).toBeGreaterThan(3);
+});
+
+it("brings the festival ground up the agora's own stair, not a second one across it", () => {
+  const festival = atticaLink("greek-festival", "greek-acropolis"), agora = atticaLink("greek-athens", "greek-acropolis");
+  expect(festival.via.key).toBe(agora.key);
+  // Both walks end at the same edge of the Acropolis, so their flights coincide there.
+  const top = [10, 3, -2];
+  const along = (link) => cliffWalk(link, top[0] - link.halfSpan, top[1] - link.rise / 2, top[2] - link.depth / 2);
+  // On the map the festival ground lies a terrace in front of the agora.
+  const own = along(agora), shared = along({ ...festival, depth: -11.9 });
+  const tail = own.ends.slice(-40);
+  expect(shared.ends.slice(-40)).toEqual(tail);
+  expect(shared.ends[0][2] - own.ends[0][2]).toBeGreaterThan(8);
 });
