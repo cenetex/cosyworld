@@ -274,7 +274,7 @@ function meetCast(s) {
 export const wantText = (want) => wantWords(want);
 import {
   REFUSAL_REASONS, REFUSED_VERBS, accompanyDecision as accompanyDecisionIn,
-  acquaintOnTalk, expects, nearbyWantedItem, needed, priorRefusal, refusalReason, saidWant, mealDecision, shareTrust,
+  acquaintOnTalk, expects, nearbyWantedItem, needed, priorRefusal, refusalReason, saidWant, mealDecision, mendPlayers, shareTrust,
   quoteAsk, tradeWilling, reflectOnGifts, willingToGive,
 } from "./world/social.mjs";
 export { REFUSAL_REASONS, REFUSED_VERBS, expects, priorRefusal, willingToGive };
@@ -506,7 +506,7 @@ export function holdChoice(s, actor, choice) {
   validateWorld(s);
 }
 import {
-  DEFEATS_TO_SEND_HOME, closeStandoff, eatInFight,
+  DEFEATS_TO_SEND_HOME, closeStandoff, eatInFight, markRoundPlay,
   fightersOf, opponentOf, outranks, resolveAttack, settleStandoffs as settleStandoffsIn,
   standoffFor, strikeDamage, strikePower,
 } from "./world/standoffs.mjs";
@@ -637,6 +637,8 @@ function perform(s, a, round = null, settle = []) {
   settleClaims(s);
   if (a.kind === "wait")
     settleWants(s, wantActors(s, [a.actor, ...settle]), wantAPI(s, a.actor), a, stale);
+  const fight = conflict ?? (a.kind === "threaten" ? standoffFor(s, a.actor) : null);
+  if (fight && s.standoffs.includes(fight)) markRoundPlay(s, fight, a.actor);
   if (conflict && s.standoffs.includes(conflict)) {
     const calm = conflict.steppedBack;
     if (a.kind === "attack") for (const id in calm) calm[id] = false;
@@ -840,6 +842,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       if (a.kind === "give" && !pressure && !returningLamp)
         trustGiver(s, a.target, a.item, a.actor);
       transfer(s, a.item, a.target, a.text);
+      if (a.kind === "give") mendPlayers(s, a.actor, [a.target]);
       if (a.kind === "trade") transfer(s, a.receive, a.actor, a.text);
       else if (keepsForGood(a.target)) { if (giveUpForGood(s, a.item)) runPackKeptGiveHooks(s, a.actor, a.target, a.item); }
       else portraitModel = elysiumTokenPortraitTarget(s, a.actor, a.target, a.item, here, pressure);

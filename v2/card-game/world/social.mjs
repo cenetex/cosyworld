@@ -58,7 +58,12 @@ export const safeAtHome = (s, id) =>
   Boolean(humanAvatar(id)) && s.actors[id].place === homeOf(id, s);
 const guardedCrown = (s, owner, item, requester) =>
   crownCarried(s, owner, item) && !controlledByHuman(s, requester) && !claimsOffice(s, requester, item);
+// Pip hands the Lamp back to any player who asks for it, so laying it at the
+// pond to call the ship never leaves a traveller in the dark for good.
+const lendsLamp = (s, owner, item, recipient) =>
+  owner === "moth" && item === "lamp" && recipient !== null && controlledByHuman(s, recipient);
 export function willingToGive(s, owner, item, recipient = null) {
+  if (lendsLamp(s, owner, item, recipient)) return true;
   return (
     !humanHeld(s, owner) && !keepsServing(s, owner, item, recipient) &&
     recipient !== null &&
@@ -225,7 +230,10 @@ export function mealConflict(s, actor, item) {
   return null;
 }
 export function mealDecision(s, a, witnesses, text) {
-  const requestAccepted = Boolean(a.target && shareDecision(s, a.actor, a.target, a.item));
+  // A meal offered from one player to another is always shared, so two
+  // players who fell out can make up.
+  const players = a.target && controlledByHuman(s, a.actor) && controlledByHuman(s, a.target);
+  const requestAccepted = Boolean(a.target && (players || shareDecision(s, a.actor, a.target, a.item)));
   const refusal = a.target && !requestAccepted ? refusalReason(s, a) : null;
   if (refusal) text = `${text.replace(/\.$/u, "")}? ${nameOf(a.target)} declines.`;
   const sharedWith = !a.target && controlledByHuman(s, a.actor)
@@ -280,7 +288,17 @@ export function learnedSharing(s, actor, meal, actions, canExecute) {
     !heldByHuman(s, a.target) && shareDecision(s, actor, a.target, a.item) &&
     !priorRefusal(s, actor, a) && (!canExecute || canExecute(a)));
 }
+// Two players who fell out make up with a gift or a shared meal: each
+// trusts the other at least enough to guard rather than strike them again.
+export function mendPlayers(s, one, others) {
+  if (!controlledByHuman(s, one)) return;
+  for (const other of others)
+    if (other !== one && controlledByHuman(s, other))
+      for (const [a, b] of [[one, other], [other, one]])
+        if (s.actors[a]?.trust && (s.actors[a].trust[b] ?? 0) < 1) s.actors[a].trust[b] = 1;
+}
 export function shareTrust(s, host, invited, sharedWith) {
+  mendPlayers(s, host, invited ? [invited] : sharedWith);
   if (invited && controlledByHuman(s, invited)) return;
   const diners = invited ? [host, invited] : [host, ...sharedWith];
   for (const a of diners)
