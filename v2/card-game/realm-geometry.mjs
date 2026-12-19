@@ -13,7 +13,8 @@ import { geometry, objectModel } from "./realms/pond-world.mjs";
 import { distanceHaze, sceneBuilder, skyFor } from "./realms/stage-meta.mjs";
 import { celestialHorizon } from "./landscape/celestial-horizon.mjs";
 import { hillTowns } from "./landscape/hill-towns.mjs";
-import { countryside } from "./landscape/countryside.mjs";
+import { countryside, solarTerraces } from "./landscape/countryside.mjs";
+import { cloudSea } from "./landscape/clouds.mjs";
 import { floorMarks, floorMesh, floorSupport } from "./realms/stage-floor.mjs";
 import { project, unprojectFloor } from "./realms/pond-camera.mjs";
 import { painter } from "./realms/pond-paint.mjs";
@@ -210,7 +211,8 @@ function translate(data, stride, cell, hidden) {
         Z = Math.max(Z, data[j + 2]);
       }
     }
-    if (outside || (front && high) || (mask && (!cell.ledge || Y > offset[1] + .66) && mask(x, X, y, Y, z, Z))) continue;
+    if (outside || (front && high) || (mask && (!cell.ledge || Y > offset[1] + .66) &&
+      (cell.aloft && Y <= offset[1] + .66 ? cell.aloft : mask)(x, X, y, Y, z, Z))) continue;
     if (i !== end) data.copyWithin(end, i, i + size);
     end += size;
   }
@@ -328,11 +330,14 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   const fixed = worldOrigin(site);
   const approaches = cliffs.flatMap(({ link, offset, phase }) =>
     [link.ends[0], link.ends.at(-1)].map(p => Object.assign(p.map((n, i) => n + offset[i] + fixed[i]), { phase })));
-  const country = (joins.length || cliffs.length) && countryside(joins, fixed, style.seed, approaches);
+  const aloft = site.id.startsWith("solar-");
+  const country = (joins.length || cliffs.length) && countryside(joins, fixed, style.seed, approaches, aloft);
   if (country) for (const cell of cells) {
     cell.mask = country.clearance(cell.site);
     if (country.crossesBerth && cell.style.docked) cell.style = { ...cell.style, docked: false };
     cell.ledge = byCliff(cell.site.id);
+    // Solar terraces float: nothing at or under their floor can block a view.
+    cell.aloft = cell.site.id.startsWith("solar-") && country.walkway;
     cell.plaza = !cell.ledge && !cell.side && !cell.preview && cell.site.region.streamed && cell.site.id.startsWith("greek-");
     if (cell.site.id === "forest-cottage") {
       cell.side = 1;
@@ -420,6 +425,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
         batches.push({ material, vertices: vertices.subarray(i, i + size) });
     }
   }
+  if (aloft && !country) batches.push(...buildTerrain(kit => cloudSea(kit, { terraces: solarTerraces(), seed: style.seed, origin: fixed })));
   if (!batches.length)
     batches.push(...buildTerrain(({ box }) => box("#292439", [0, 0.25, 0], [6.6, 0.48, 3.8])));
   if (views.length || /^(elysium-|greek-(aether|underworld))/.test(site.id))

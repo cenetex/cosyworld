@@ -216,7 +216,9 @@ export function archiveWorld(g, { id, seed, night, painting = "" }) {
   }
   function skyTower(x, z, h, w) {
     const stone = "#b36d64";
-    block(x, 0.1, z, w, h, w * 0.84, sandstone, peach, stone);
+    // Towers past the terrace edge rise out of the cloud sea below.
+    const root = z - w * 0.42 < -5.8 ? -9 : 0.1;
+    block(x, root, z, w, h - root + 0.1, w * 0.84, sandstone, peach, stone);
     for (const t of [0.74, 0.92, 1]) block(x, h * t, z, w + 0.21, 0.13, w * 0.84 + 0.18, peach, linen, stone);
     for (let i = -1; i <= 1; i++) {
       block(x + i * w * 0.3, 0.79 * h, z + w * 0.42, 0.13, 0.083 * h, 0.059, "#87494d");
@@ -235,6 +237,24 @@ export function archiveWorld(g, { id, seed, night, painting = "" }) {
       );
     }
   }
+  // The terrace floor stands in the air: a masonry slab, a corbel course and a
+  // tapering rock spur that sinks into the clouds.
+  function terraceUnderside() {
+    // The slab top sits just under the pavers, so a paver cleared for a walk
+    // or a camera line still shows stone rather than a hole.
+    block(0.3, -0.5, -0.6, 16.2, 1.13, 8, sandstone, "#f2b98f", "#c98a6e");
+    if (name === "sun-gate") block(0.3, -0.5, -5.2, 16.2, 1.15, 1.2, sandstone, peach, "#c98a6e");
+    block(0.3, -0.95, -1.2, 15.5, 0.45, 8.6, "#d49072", "#d49072", "#b97767");
+    const heights = [-0.95, -2.6, -4.6, -7.2, -10.5], spread = [1, 0.84, 0.6, 0.33, 0.06];
+    const tones = ["#c98a6e", "#a8766e", "#8a6a78", "#6f6688"], n = 14;
+    const lumps = heights.map(() => Array.from({ length: n }, () => 0.86 + 0.24 * roll()));
+    const ring = (j, i) => {
+      const a = (i * tau) / n, k = spread[j] * lumps[j][i % n];
+      return [0.3 + 7.6 * k * Math.cos(a), heights[j], -1.2 + 4.1 * k * Math.sin(a)];
+    };
+    for (let j = 0; j + 1 < heights.length; j++)
+      for (let i = 0; i < n; i++) quad(ring(j, i), ring(j, i + 1), ring(j + 1, i + 1), ring(j + 1, i), tones[j]);
+  }
   if (solar) {
     for (const d of sides) {
       const high = name === "sun-gate" || name === "ledger-arcade" || name === "bell-court";
@@ -251,14 +271,7 @@ export function archiveWorld(g, { id, seed, night, painting = "" }) {
         rosette(x, 3.81, -2.19, 0.35);
       }
     }
-    for (let j = 0; j < 3; j++) {
-      const z = -16 - j * 3.6;
-      for (let i = -10; i <= 10; i++) {
-        const x = i * 2.38,
-          y = 0.19 + 0.72 * j + roll() * 0.47;
-        stone(x, y, z, 1.91, 0.47 + roll() * 0.43, 1.58, ["#ffe9bd", "#fff6dd", "#ffe8ce", "#ebd7d2"]);
-      }
-    }
+    terraceUnderside();
     if (name === "sun-gate") {
       block(0, 4.56, -4.46, 3.67, 0.53, 0.35, sandstone, linen);
       rosette(0, 4.96, -4.16, 0.497);
