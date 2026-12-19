@@ -29,3 +29,12 @@ it("keeps the harbour in view for the whole gangplank", () => {
   const walk = crossing(at("greek-harbor"), at("greek-ship").site, { verb: "move", actorId: "vale" }, false);
   expect(walk.route.continuous).toBe(true);
 });
+
+it.each([["greek-pagasae"], ["greek-thrace"], ["greek-tauris"], ["greek-ajax-landing"], ["greek-troy-beach"]])("boards the Scylla from %s by a gangplank, not a road", dock => {
+  expect([...worldTrails()].some(({ from, to }) => [from, to].includes(dock) && [from, to].includes("greek-scylla"))).toBe(false);
+  for (const [from, to] of [[dock, "greek-scylla"], ["greek-scylla", dock]]) {
+    const walk = crossing(at(from), at(to).site, { verb: "move", actorId: "vale" }, false);
+    expect(walk.route.link.form).toBe("gangway");
+    expect(walk.route.mark("vale", walk.leg, 0).length).toBeLessThan(16);
+  }
+});
