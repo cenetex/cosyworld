@@ -226,6 +226,13 @@ function readPlan(s, actor, canExecute) {
       if (step) return { action: step };
     }
   }
+  // A resident at an unburied body, with the next rite's things there,
+  // performs that rite. Pack burials keep their own rites.
+  if (!controlledByHuman(s, actor) && !standoffFor(s, actor)) {
+    const rite = legalActions(s, actor).find((a) => a.kind === "bury" && !a.choiceId &&
+      (!canExecute || canExecute(a)));
+    if (rite) return { action: rite };
+  }
   const officeWant = !controlledByHuman(s, actor) && !standoffFor(s, actor) ? wantOf(s, actor) : null;
   if (officeWant?.kind === "item" && OFFICES().includes(officeWant.target)) {
     const acts = plannedActions(s, actor);
