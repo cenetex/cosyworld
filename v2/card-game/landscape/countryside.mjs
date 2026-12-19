@@ -485,7 +485,20 @@ function survey() {
         }
       return grid;
     }, new Map());
-  return { fields, roads, clear, cliffs, walks, sights, stages, districts, cuts, vaults, terraces, grade: junction(roads.values()) };
+  // Thebes keeps its gentle Boeotian ground around the city; the scarps rise
+  // only further out, toward Cithaeron.
+  const thebes = [];
+  {
+    const id = [...realmPaths.values()].flatMap(({ from, to }) => [from, to])
+      .find(id => routeSite(id).region.id === "theban-coast");
+    const site = id && routeSite(id), base = site && worldOrigin(site);
+    if (site) for (const leg of site.region.paths.keys())
+      for (let i = 0; i <= 12; i++) {
+        const p = site.region.mark("vale", leg, i / 12);
+        thebes.push([p.x + base[0], p.y + base[1], p.z + base[2]]);
+      }
+  }
+  return { fields, roads, clear, cliffs, walks, sights, stages, thebes, districts, cuts, vaults, terraces, grade: junction(roads.values()) };
 }
 
 export function solarTerraces() {
@@ -594,7 +607,8 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
     if (isSteep(c)) {
       const u = a * step, v = b * step;
       // Stages and harbour shores keep the gentle land they were laid out on.
-      const keep = Math.max(onStage(u, v), 1 - smoothStep((inlet(u, v) - 1.4) / 1.2));
+      const city = atlas.thebes.reduce((d, [x, , z]) => Math.min(d, Math.hypot(u - x, v - z)), Infinity);
+      const keep = Math.max(onStage(u, v), 1 - smoothStep((inlet(u, v) - 1.4) / 1.2), 1 - smoothStep((city - 18) / 14));
       const cap = Math.min(c.cone, sightCap(u, v));
       h = mix(scarpHeight(roll, c.form, u, v, Math.sqrt(c.dist), c.y, cap), Math.min(c.limit, c.y + riseOf(c, u, v, a, b)), keep);
     }
