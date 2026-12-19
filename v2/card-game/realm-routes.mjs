@@ -7,6 +7,7 @@ import { trailRoutes, groupClose, projectFoot } from "./shore-route.mjs";
 import { terrace, worldFlight, onLadder, crossingCamera } from "./landscape/terraces.mjs";
 import { worldOrigin as anchor } from "./landscape/bearings.mjs";
 import { scenes } from "./shore-scenes.mjs";
+import { berth, berthShift, gangplank } from "./landscape/gangplank.mjs";
 import { bankHeight, quayHeight, smoothStep } from "./landscape/surfaces.mjs";
 
 export const realmPlaces = new Set(Object.keys(places).filter((id) => canonicalPlace(id) === id));
@@ -76,6 +77,7 @@ function direction(p, q) {
 }
 
 export function routeSign(a, b) {
+  if (berth(a, b)) return Math.sign(-berthShift(a, b)[0]) || 1;
   return terrace(a, b)?.sign ?? direction(standing(a), standing(b));
 }
 
@@ -130,7 +132,7 @@ function surveyTrails() {
   const span = 6;
   const key = (i, j) => i + j * 65536;
   for (const { from, to, kind } of realmPaths.values()) {
-    if (kind === "door" || terrace(from, to) || (assigned(from) && assigned(from).region === assigned(to)?.region)) continue;
+    if (kind === "door" || berth(from, to) || terrace(from, to) || (assigned(from) && assigned(from).region === assigned(to)?.region)) continue;
     const p = standing(from), q = standing(to);
     const sign = direction(p, q);
     const reach = from === "greek-cithaeron-shrine" ? .25 : 4.1;
@@ -224,9 +226,11 @@ export function joinSites(a, b, wheeled = false) {
   const start = mark(a),
     end = mark(b);
   const origin = worldOrigin(b);
-  const shift = worldOrigin(a).map((v, i) => v - origin[i]);
+  const moored = kind === "gangway" && berth(a.id, b.id);
+  // A ship lies alongside the dock it serves, wherever its own scene is kept.
+  const shift = moored ? berthShift(a.id, b.id) : worldOrigin(a).map((v, i) => v - origin[i]);
   const p = plus(start, shift), q = plus(end, zero);
-  let link = terrace(a.id, b.id);
+  let link = moored ? gangplank(a.id, b.id, p, q) : terrace(a.id, b.id);
   if (wheeled && link?.form === "ladder") link.form = "ramp";
   const sign = link?.sign ?? direction(p, q);
   const door = kind === "door";
@@ -235,7 +239,9 @@ export function joinSites(a, b, wheeled = false) {
   const parlour = [a.id, b.id].includes("boardyai-parlour");
   const x = parlour ? -10.94 : -9.35;
   let points;
-  if (link) {
+  if (moored) {
+    points = [p, ...link.ends, q];
+  } else if (link) {
     link.depth = q[2] - p[2];
     Object.assign(link, worldFlight(link, (p[0] + q[0]) / 2 + 0.9, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2, a.id));
     const ends = sign > 0 ? link.ends : [...link.ends].reverse();

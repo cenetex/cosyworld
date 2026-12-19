@@ -16,7 +16,7 @@ const red = "#a23537",
   gold = "#ffc173",
   ink = "#432841";
 
-export function greekWorld(g, { id, seed, painting = "", night }) {
+export function greekWorld(g, { id, seed, painting = "", night, berthed }) {
   if (id === "greek-academy" || id.startsWith("greek-academy-")) return academyWorld(g, { id, seed, night });
   const art = atelier(g, samples(seed, id)("stage"));
   const { block, triangle, quad, stroke, column, frieze, turn, roll, stone, cypress, tree, temple } = art;
@@ -224,8 +224,39 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
     if (!hereafter && !deck && !["pagasae", "ajax-landing", "thrace"].includes(name)) {
       for (let i = 0; i < 3; i++)
         sail(-6 + 5 * i + roll(), 0.26, -11 - i * 2, 0.73 + roll() * 0.36, false);
-      if (moored) sail(0.95, 0.37, -4.61, 1.69, false);
+      if (moored && !berthed) sail(0.95, 0.37, -4.61, 1.69, false);
     }
+  }
+  // A ship's scene is the ship: a planked deck inside its hull, a rail with a
+  // gap where the gangplank comes aboard, and the water it lies in.
+  function alongside(scylla) {
+    const length = 4.9, beamHalf = 1.86, n = 18;
+    const beamAt = x => beamHalf * Math.sqrt(Math.max(0, 1 - Math.abs(x / length) ** 2.6));
+    const sheer = x => 0.95 + 0.55 * Math.max(0, x / length) ** 3 + 0.25 * Math.max(0, -x / length) ** 3;
+    const side = scylla ? red : "#6c3035", dark = scylla ? "#5a2230" : "#632c34";
+    const sea = night ? "#163243" : "#22586a";
+    quad([-9.5, 0.12, 6], [9.5, 0.12, 6], [9.5, 0.12, -9], [-9.5, 0.12, -9], sea);
+    for (let k = 0; k < 14; k++) {
+      const z = -8 + k * 1.05, x = -8 + roll() * 16;
+      stroke([[x, 0.13, z], [x + 0.7 + roll(), 0.13, z + 0.05]], night ? "#3d6476" : "#7fb3b8", 1.2);
+    }
+    for (let i = 0; i < n; i++) {
+      const a = -length + (2 * length * i) / n, b = a + (2 * length) / n;
+      const A = beamAt(a), B = beamAt(b);
+      quad([a, 0.65, -A], [b, 0.65, -B], [b, 0.65, B], [a, 0.65, A], clay[i % 4]);
+      for (const zs of [-1, 1]) {
+        const top = (x, w) => [x, sheer(x), zs * w];
+        const water = (x, w) => [x, 0.1, zs * w * 0.9];
+        quad(top(a, A), top(b, B), water(b, B), water(a, A), i % 2 ? side : dark);
+        quad(water(a, A), water(b, B), [b, -0.35, 0], [a, -0.35, 0], ink);
+        const gap = zs > 0 && Math.abs((a + b) / 2 + 0.9) < 0.75;
+        if (!gap) block((a + b) / 2, sheer((a + b) / 2) - 0.05, zs * (A + B) / 2, b - a + 0.02, 0.09, 0.1, gold);
+      }
+    }
+    for (let k = -7; k <= 7; k++)
+      stroke([[-length + 0.3, 0.651, k * 0.24], [length - 0.3, 0.651, k * 0.24]], "#9c5a40", 0.5);
+    block(length - 0.15, 0.6, 0, 0.32, 1.3, 0.22, ink, gold);
+    block(-length + 0.15, 0.6, 0, 0.3, 0.9, 0.24, ink, gold);
   }
   const path = ["#b88d63", "#c0976e", "#ae865f", "#c59c72", "#b58d68"];
   const floor = cave ? rock : brush || camp ? path : marble;
@@ -235,7 +266,9 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
     for (let i = 0; i < 4; i++)
       block(0, .15 - .48 * i, 0, 17.84, .23, 6 + slab + .15, i ? "#9d6557" : "#cb936c");
   }
-  for (let j = 0; j < 14; j++) {
+  const charybdis = name === "ship";
+  if (charybdis) alongside(false);
+  for (let j = 0; !charybdis && j < 14; j++) {
     const z = 3 - j * slab;
     if (!road && (sea || hereafter || deck) && z < -2.5) break;
     for (let i = -7; i <= 7; i++) {
@@ -270,9 +303,9 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
   }
   if (isVault(id)) return vaultRoom(g, art, id, vessel);
   if (/^(acharnae|acharnae-stall|wine-press|olive-press|attic-farm|colonus)$/.test(name)) workYard(art, name);
-  dock(art, name);
+  dock(art, name, berthed);
   if (aegeanLandmarks(art, name, painting, vessel, sail, road, night)) return;
-  if (!rural || hereafter || sea) {
+  if (!charybdis && (!rural || hereafter || sea)) {
     for (const a of [-1, 1]) {
       block(a * 4.24, 0.65, -2.32, 5.42, 0.31, 0.4, deck ? ink : "#ac735e", "#fbd8aa");
       block(a * 4.24, 0.96, -2.32, 5.57, 0.082, 0.52, deck ? gold : "#f7c98b");
@@ -457,12 +490,15 @@ export function greekWorld(g, { id, seed, painting = "", night }) {
       block(-1.72,3.83,-2.18,5.7,.25,.34,red,clay[1]);
       for(let j=-5;j<=5;j++) block(-1.72+j*.5,3.79,-2.18,.055,.34,.38,gold);
       for(const s of [-1,1]) block(4.24*s,.65,-2.12,5.42,.43,.13,blue,gold);
-    } else sail(-2.79, 0.66, -1.85, 1.54, false);
+    } else sail(-2.79, 0.66, -0.75, 1.54, false);
     for (let i = 0; i < 6; i++)
       stroke(
-        [
+        name === "scylla" ? [
           [4, 0.67, -1 + i * 0.11],
           [2.4, 4.62, -1 + i * 0.12],
+        ] : [
+          [3.9, 1.02, -.55 + i * 0.11],
+          [-2.6, 4.62, -.75 + i * 0.02],
         ],
         ink,
         2,

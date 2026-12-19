@@ -397,9 +397,10 @@ export function workYard(art, name) {
   }
 }
 
-export function dock(art, name) {
+export function dock(art, name, berthed = false) {
   const {block, stroke, quad, temple} = art;
-  if (name==="piraeus") {
+  // The ship sheds give way while the Charybdis lies moored in front of them.
+  if (name==="piraeus" && !berthed) {
     for (let i=-1;i<=1;i++) {
       const x=i*1.91;
       block(x,0,-5.86,1.87,.57,3.55,ink,cedar);

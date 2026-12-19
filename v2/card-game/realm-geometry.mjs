@@ -7,6 +7,7 @@ import { homeWorld } from "./realms/home-world.mjs";
 import { roomsWorld } from "./realms/rooms-world.mjs";
 import { atticWater } from "./landscape/looking-glass.mjs";
 import { stairway } from "./landscape/stairway.mjs";
+import { drawGangplank } from "./landscape/gangplank.mjs";
 import { effects, theban } from "./shore-materials.mjs";
 import { buildTerrain } from "./shore-terrain.mjs";
 import { geometry, objectModel } from "./realms/pond-world.mjs";
@@ -51,6 +52,12 @@ function ends(site, style, walk) {
   const from = { site: r.a, style: walk.source, offset: r.shift, phase: walk.leaving };
   const to = { site: r.b, style, offset: origin, phase: walk.entering };
   if (overland(r) || r.kind === "cliff") return [from, to];
+  if (r.link?.form === "gangway") {
+    // The ship moors behind the quay: neither scene is cut, and a ship drawn
+    // into the harbour itself gives way to the one being boarded.
+    for (const cell of [from, to]) cell.style = { ...cell.style, docked: false, berthed: true };
+    return [from, to];
+  }
   if (r.kind === "door") {
     const yard = r.a.region.streamed ? to : from;
     if (yard.site.id === "behind-station") {
@@ -221,6 +228,7 @@ function translate(data, stride, cell, hidden) {
 const overland = route => route && (route.link?.form === "path" || (!route.link && route.kind === "path"));
 
 function bridge(kit, [a, b], { kind, link }) {
+  if (link?.form === "gangway") return drawGangplank(kit, link);
   if (link) return stairway(kit, link.model ?? link, b.style.night);
   const { box, beam, cylinder } = kit;
   if (kind === "door") return;
@@ -327,7 +335,9 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       c.passage = true;
     }
   }
-  const fixed = worldOrigin(site);
+  // Boarding keeps the harbour's own world around the ship moored in it.
+  const boarding = route?.link?.form === "gangway" && route.b === site;
+  const fixed = boarding ? worldOrigin(route.a).map((n, i) => n - route.shift[i]) : worldOrigin(site);
   const approaches = cliffs.flatMap(({ link, offset, phase }) =>
     [link.ends[0], link.ends.at(-1)].map(p => Object.assign(p.map((n, i) => n + offset[i] + fixed[i]), { phase })));
   const aloft = site.id.startsWith("solar-");
