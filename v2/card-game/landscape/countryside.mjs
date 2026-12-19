@@ -630,7 +630,7 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
       cell.sky = aloft(u, v);
       const h = mix(mix(Math.min(land, shelf), land, smoothStep((shore - 1) / .42)), level - 10, cell.sky);
       // Greek ground is nudged off the lattice so scarps don't run in rows.
-      const jitter = cell.steep ? 1.1 : 0;
+      const jitter = cell.steep ? 1.1 : cell.sky ? 0 : .8;
       cell.point = [u + jitter * (roll(a + 101, b) - .5), h, v + jitter * (roll(a, b + 101) - .5)];
       const [dark, light, far] = colors[region];
       cell.color = dark.map((n, i) =>
@@ -733,8 +733,14 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
       const cliff = (p.form==="ridge" || p.steep) && Math.max(...corners.map(c=>c.point[1])) - Math.min(...corners.map(c=>c.point[1])) > 1.45;
       const grassy = !cliff && corners.every(c => (c.region === "greek" || c.region === "garden") && !c.sand);
       // Alternate the split of steep quads so their creases don't line up.
-      if (p.steep && !grassy && roll(p.a, p.b + 7) > .5) corners.push(corners.shift());
-      kit.quad(grassy ? meadow : cliff ? { ...theban.crag, color: "#ffffff" } : "#ffffff", corners.map(c => c.point), grassy ? fieldUV : undefined, corners.map(c => c.tone),
+      // Alternate the split of each quad so creases and ink edges don't line up.
+      const [u0, v0, u1, v1] = fieldUV, square = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+      const turn = roll(p.a, p.b + 7) > .5;
+      if (turn) {
+        corners.push(corners.shift());
+        square.push(square.shift());
+      }
+      kit.quad(grassy ? meadow : cliff ? { ...theban.crag, color: "#ffffff" } : "#ffffff", corners.map(c => c.point), grassy ? (turn ? square : fieldUV) : undefined, corners.map(c => c.tone),
         undefined, corners.map(c => c.color));
     }
     kit.phase?.(0);

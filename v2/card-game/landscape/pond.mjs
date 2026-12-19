@@ -39,6 +39,7 @@ export function woodland(kit, { field, layer, berth }, pine, reeds) {
     material: "pond",
     uv: [0.207, 0.756, 0.299, 0.845],
     light: 0.82,
+    follow: true,
   });
   const cover = layer("groves");
   scatter(

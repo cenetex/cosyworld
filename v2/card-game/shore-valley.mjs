@@ -29,6 +29,7 @@ export function buildValley(kit, state) {
     material: "earth",
     uv: [0.359, 0.213, 0.391, 0.24],
     pigment: groves(kit, land),
+    follow: true,
   });
   hamlets(kit, land, state);
 
