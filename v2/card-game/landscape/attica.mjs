@@ -5,11 +5,20 @@ import { smoothStep } from "./surfaces.mjs";
 const cuts = new Map();
 const sites = new Set();
 export const byCliff = id => sites.has(id);
+// The Acropolis stands on its own rock well above the agora, and the
+// Areopagus is a lower outcrop beside it. Each keeps its place on the map;
+// only its height changes, so the paths to it climb in stepped flights.
+const lifted = new Map([["acropolis", 6], ["areopagus", 2.4]]);
+// The festival ground below the Acropolis climbs to it by the agora's own stair:
+// one way up the rock, as at a real citadel, rather than a second stair across it.
+const approaches = new Map([["greek-festival/greek-acropolis", ["greek-athens", "greek-acropolis"]]]);
+const lift = id => lifted.get(id) ?? 0;
+export const liftOf = id => lift(id.replace(/^greek-/, ""));
 function ridge(...places) {
   for (const [id] of places) sites.add("greek-" + id);
   for (let i = 1; i < places.length; i++) {
     const [a, h, z] = places[i - 1], [b, y, d] = places[i];
-    cuts.set("greek-" + a + "/greek-" + b, { rise: y - h, depth: d - z });
+    cuts.set("greek-" + a + "/greek-" + b, { rise: y + lift(b) - h - lift(a), span: y - h, depth: d - z });
   }
 }
 
@@ -32,14 +41,84 @@ export function atticaLink(a, b) {
   const key = sign > 0 ? a + "/" + b : b + "/" + a;
   const cut = cuts.get(key);
   if (!cut) return;
-  const halfSpan = cut.rise ? 2.95 + Math.abs(cut.rise) * 1.35 : 2.45;
+  const halfSpan = cut.span ? 2.95 + Math.abs(cut.span) * 1.35 : 2.45;
+  // A climb higher than a ledge can carry goes up in flights of steps.
+  const flights = Math.abs(cut.rise) > 2.5 ? 2 * Math.ceil(Math.abs(cut.rise) / 5.4 - 0.5) + 1 : 0;
+  const via = approaches.get(key);
   return {
     form: "cliff", key, sign, halfSpan, width: 2 * halfSpan + 10.3,
-    rise: cut.rise * sign, depth: cut.depth * sign,
+    rise: cut.rise * sign, depth: cut.depth * sign, flights,
+    ...(via && { via: atticaLink(...via) }),
   };
 }
 
+// Flights of steps up a rock face, turning at a landing at each end. The
+// high flights sit furthest back, so from below the stair reads as terraces
+// stacked up the rock, each behind its own retaining wall.
+export const rowGap = 1.6;
+function switchback(link, center, y, z) {
+  const { halfSpan: r, sign, flights: n } = link;
+  const rise = sign * link.rise, depth = sign * link.depth;
+  const start = [center - r, y - rise / 2, z - depth / 2];
+  const end = [center + r, y + rise / 2, z + depth / 2];
+  if (link.via) return byway(link, start, end, center, y, z);
+  // The top flight runs along the high place's own edge; the lower ones stand out in front.
+  const row = k => rise > 0 ? end[2] + (n - 1 - k) * rowGap : start[2] + k * rowGap;
+  const inset = 1.05, turn = rowGap / 2;
+  const ends = [start], decks = [];
+  const add = (p, stepped = false) => {
+    decks.push({ a: ends.at(-1), b: p, stepped });
+    ends.push(p);
+  };
+  const ease = (to, count) => {
+    const from = ends.at(-1);
+    for (let i = 1; i <= count; i++) {
+      const t = i / count, u = smoothStep(t);
+      add([from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t, from[2] + (to[2] - from[2]) * u]);
+    }
+  };
+  let level = start[1];
+  ease([center - r + inset, level, row(0)], 4);
+  for (let k = 0; k < n; k++) {
+    const right = k % 2 === 0, from = ends.at(-1), to = center + (right ? r - inset : -r + inset);
+    const climb = rise / n, steps = 14;
+    for (let i = 1; i <= steps; i++)
+      add([from[0] + (to - from[0]) * i / steps, level + climb * i / steps, from[2]], true);
+    level += climb;
+    if (k === n - 1) break;
+    const mid = (row(k) + row(k + 1)) / 2, out = right ? 1 : -1;
+    for (let i = 1; i <= 7; i++) {
+      const a = Math.PI * i / 7;
+      add([to + out * turn * 1.05 * Math.sin(a), level, mid + (row(k) - mid) * Math.cos(a)]);
+    }
+  }
+  ease(end, 4);
+  return { center, y, z, ends, decks, flights: n, rows: Array.from({ length: n }, (_, k) => row(k)) };
+}
+
+// Walk along the foot of the rock to another place's stair, then climb it.
+function byway(link, start, end, center, y, z) {
+  const via = link.via, r = via.halfSpan;
+  const stair = switchback(via, end[0] - r, end[1] - via.rise / 2, end[2] - via.depth / 2);
+  // Bend round the stair's own foot onto the first flight, so the corner is a curve, not a kink.
+  const foot = stair.ends[0], join = 4, landing = stair.ends[join], ends = [start], decks = [];
+  const count = Math.max(8, Math.ceil(Math.hypot(foot[0] - start[0], foot[2] - start[2]) / 0.8));
+  for (let i = 1; i <= count; i++) {
+    const t = i / count, u = smoothStep(t);
+    const curve = (k, v) => (1 - v) ** 2 * start[k] + 2 * v * (1 - v) * foot[k] + v * v * landing[k];
+    const p = [curve(0, t), start[1] + (landing[1] - start[1]) * u, curve(2, t)];
+    decks.push({ a: ends.at(-1), b: p, stepped: false });
+    ends.push(p);
+  }
+  for (const { b, stepped } of stair.decks.slice(join)) {
+    decks.push({ a: ends.at(-1), b, stepped });
+    ends.push(b);
+  }
+  return { center, y, z, ends, decks, flights: stair.flights, rows: stair.rows, stair, approach: count };
+}
+
 export function cliffWalk(link, center, y, z) {
+  if (link.flights) return switchback(link, center, y, z);
   const { halfSpan, sign, key } = link;
   const random = samples(0, key)("shelf");
   const rise = sign * link.rise, depth = sign * link.depth;
@@ -203,8 +282,105 @@ function street({ box, cylinder, quad }, { center: x, y, z, halfSpan: r, key }, 
   }
 }
 
+// The rock under a stair of flights: one terrace per flight, each faced with
+// a retaining wall and capped by a parapet, stepping back up the hill to the
+// high place, with bare limestone falling away on both flanks.
+function terracedRock(kit, link, night) {
+  const { box, rock } = kit;
+  const random = samples(0, link.key)("terraces");
+  const { ends, decks, rows, center: x, halfSpan: r } = link;
+  const low = Math.min(ends[0][1], ends.at(-1)[1]), high = Math.max(ends[0][1], ends.at(-1)[1]);
+  const climbing = ends.at(-1)[1] > ends[0][1];
+  const summit = climbing ? ends.at(-1) : ends[0];
+  const tread = 0.68, foot = low - 9, step = (high - low) / rows.length;
+  // Floor height of each row: where its flight starts, at its low end.
+  const onRow = z => ends.filter(p => Math.abs(p[2] - z) < 0.01);
+  const levels = rows.map(z => Math.min(...onRow(z).map(p => p[1])));
+  const top = rows.reduce((a, b) => b < a ? b : a);
+  // The walk from the low place passes under the upper terraces to reach the
+  // foot of the first flight, so those terraces stop short of its lane: a gate in the wall.
+  const gate = climbing ? -1 : 1, inside = r - 1.05 - 0.32;
+  for (const [k, z] of rows.entries()) {
+    const floor = levels[k] - 0.05, front = z + tread + 0.12;
+    const behind = top - 4.6, depth = front - behind;
+    const raised = levels[k] > low + 0.1;
+    const [a, b] = raised ? (gate < 0 ? [x - inside, x + r + 0.7] : [x - r - 0.7, x + inside]) : [x - r - 0.7, x + r + 0.7];
+    const mid = (a + b) / 2, width = b - a;
+    const tone = limestone[(k * 2 + 1) % limestone.length];
+    rock(tone, [mid, (floor + foot) / 2, behind + depth / 2], [width, floor - foot, depth], undefined, 1, k);
+    // Dressed courses on the retaining wall.
+    const base = levels[k] - step - 0.4;
+    for (let h = floor - 0.42, c = 0; h > (raised ? base : foot + 6); h -= 0.42, c++)
+      box(c % 2 ? theban.masonry : "#c79b72", [mid, h + 0.2, front + 0.03], [width - 0.1, 0.38, 0.08], undefined, 0.94);
+    box(theban.marble, [mid, floor + 0.02, front - 0.06], [width - 0.04, 0.06, 0.2]);
+    // A low parapet on the open edge, stopping short of the landings at either end.
+    const [p, q] = [Math.max(a, x - inside), Math.min(b, x + inside)];
+    if (raised) for (let i = 0; i < 6; i++) {
+      if (random(k, i) > 0.86) continue;
+      const w = (q - p) / 6;
+      box("#d8b48a", [p + (i + 0.5) * w, floor + 0.26, front - 0.12], [w - 0.06, 0.42, 0.22]);
+    }
+  }
+  // The summit behind the top flight, walled like the citadel it carries.
+  const crest = top - tread - 0.12, rear = top - 5.4;
+  rock(limestone[4], [x, (high + foot) / 2 - 0.03, (crest + rear) / 2], [2 * r + 1.4, high - foot - 0.06, crest - rear], undefined, 1, 31);
+  for (let h = high - 0.47, c = 0; h > high - step - 0.3; h -= 0.42, c++)
+    box(c % 2 ? theban.masonry : "#c79b72", [x, h + 0.2, crest + 0.03], [2 * r + 1.3, 0.38, 0.08], undefined, 0.94);
+  box(theban.marble, [x, high - 0.03, crest - 0.06], [2 * r + 1.36, 0.06, 0.2]);
+  // Outcrops of the bare rock rise along the back of the summit.
+  for (let j = 0; j < 4; j++) {
+    const h = 1.3 + 1.2 * random(j, 60);
+    rock(limestone[(j + 1) % limestone.length], [x + (j - 1.5) * r * 0.55, high + h / 2 - 0.3, rear + 1.1 + 0.6 * random(j, 61)],
+      [1.6 + 0.6 * random(j, 62), h, 1.5], undefined, 1, j + 50);
+  }
+  // A bastion carries the last level stretch out from the top flight to the high place.
+  const side = climbing ? 1 : -1, lane = x + side * (r - 0.5);
+  if (summit[2] > top + tread) {
+    const near = summit[2] + 0.7, far = top;
+    rock(limestone[3], [lane, (high + foot) / 2 - 0.03, (near + far) / 2], [1.9, high - foot - 0.06, near - far], undefined, 1, 41);
+    for (let h = high - 0.47, c = 0; h > low; h -= 0.42, c++)
+      box(c % 2 ? theban.masonry : "#c79b72", [lane, h + 0.2, near + 0.03], [1.86, 0.38, 0.08], undefined, 0.94);
+  }
+  // Bare rock on the high flank, where the stair meets the summit.
+  for (let j = 0; j < 3; j++) {
+    const h = (high - low) * (0.55 + 0.4 * random(j, 9));
+    rock(limestone[(j + 2) % limestone.length], [x + side * (r + 0.5 + 0.4 * random(j, 2)), high - h / 2 + 0.2,
+      top - 0.6 - 1.5 * j], [1.3 + 0.5 * random(1, j), h, 1.4 + 0.4 * random(j, 3)], undefined, 1, j * side);
+  }
+  // Treads: each stepped deck is a block of stone set on the terrace below.
+  for (const [i, { a, b, stepped }] of decks.entries()) {
+    const k = rows.findIndex(z => Math.abs(z - a[2]) < 0.01 && Math.abs(z - b[2]) < 0.01);
+    if (!stepped || k < 0) continue;
+    // The tread sits halfway up its riser, so a foot on the slope of the walk is never more than half a step off it.
+    const lip = (a[1] + b[1]) / 2 + 0.005, base = levels[k] - 0.06;
+    const tone = i % 2 ? theban.paving : "#c9a983";
+    box(tone, [(a[0] + b[0]) / 2, (lip + base) / 2, a[2]], [Math.abs(b[0] - a[0]) + 0.02, lip - base, 2 * tread]);
+    box("#9c7458", [(a[0] + b[0]) / 2, lip - 0.02, a[2] + tread + 0.005], [Math.abs(b[0] - a[0]) + 0.02, 0.04, 0.02]);
+  }
+  // Landings and the level ends of the stair: paving under every flat stretch.
+  for (const { a, b, stepped } of decks) {
+    if (stepped) continue;
+    box(theban.paving, [(a[0] + b[0]) / 2, a[1] - 0.15, (a[2] + b[2]) / 2],
+      [Math.abs(b[0] - a[0]) + 0.6, 0.3, Math.abs(b[2] - a[2]) + 2 * tread]);
+  }
+}
+
+function footway({ box }, link) {
+  // Paving along the foot of the rock to the stair.
+  for (const [i, { a, b }] of link.decks.slice(0, link.approach).entries()) {
+    const length = Math.hypot(b[0] - a[0], b[2] - a[2]);
+    box(i % 2 ? theban.paving : "#c9a983", [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 0.1, (a[2] + b[2]) / 2],
+      [1.3, 0.2, length + 0.02]);
+  }
+}
+
 export function buildAttica(kit, link, night) {
   if (link.rise === 0) return street(kit, link, night);
+  if (link.stair) {
+    footway(kit, link);
+    return terracedRock(kit, { ...link, ...link.stair, key: link.via.key, halfSpan: link.via.halfSpan }, night);
+  }
+  if (link.flights) return terracedRock(kit, link, night);
   const { rock, quad, cylinder, box } = kit;
   const random = samples(0, link.key);
   const roll = random("rubble"), thyme = random("thyme");
