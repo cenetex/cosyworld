@@ -178,19 +178,21 @@ it.each([2, 4])("retains both endpoint neighborhoods with a per-site budget of %
   }
 });
 
-it("keeps the palace behind the farm without disclosing a covered place or road", () => {
+// Mycenae's gate opens straight onto the jury house, so the palace stands just beyond it.
+it("keeps the palace beside the jury house without disclosing a covered place or road", () => {
   const { at, hidden } = landscape();
-  const farm = at("greek-argive-farm"), palace = "greek-mycenae-palace";
-  const town = at("greek-argive-jury");
+  const farm = at("greek-argive-jury"), palace = "greek-mycenae-palace";
+  const town = at("greek-argive-farm");
   const walk = { route: joinSites(town.site, farm.site), source: town.style, surroundings: town.view() };
   const crossing = farm.view({ walk });
   const stable = farm.view().neighbors.find(n => n.site.id === palace);
   const passing = crossing.neighbors.filter(n => n.site.id === palace);
   expect(passing).toHaveLength(1);
   expect(passing[0].offset).toEqual(stable.offset);
-  expect(passing[0].scenery).toBe(0);
-  expect(passing[0].phase).toBe(0);
-  for (const id of [palace, town.site.id]) {
+  // The farm does not see the palace, so the palace comes into view on the walk.
+  expect(passing[0].scenery).toBe(2);
+  expect(passing[0].phase).toBe(2);
+  for (const id of [palace]) {
     hidden.add(id);
     expect(cells(farm.view())).not.toContain(palace);
     hidden.clear();

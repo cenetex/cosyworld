@@ -177,14 +177,16 @@ function drawnRoad({ key, start, finish }) {
 
 // Where no road is laid, the walk goes over the field itself: a strip of the
 // field's own ground, coloured as the cells it crosses, carries the feet.
-function sward(kit, road, fields, grade) {
+function sward(kit, road, fields, grade, staged) {
   const { points } = road;
   const cell = ([x, , z]) => fields.get(key(Math.round(x / step), Math.round(z / step)));
   // On each stage its own floor shows: the strip sinks just under it there.
-  const sink = ([x, , z]) => .045 * Math.max(...[points[0], points.at(-1)].map(e =>
-    smoothStep((5.5 - Math.hypot(x - e[0], z - e[2])) / 2)));
+  const sink = ([x, , z]) => .085 * Math.max(...[points[0], points.at(-1)].map(e =>
+    smoothStep((8 - Math.hypot(x - e[0], z - e[2])) / 2.5)));
   let last, lastCells;
   for (const [i, p] of points.entries()) {
+    // On a stage's own ground its floor carries the feet: the strip keeps
+    // well under it there, so the two never fight over the same surface.
     const low = sink(p);
     const a = points[i - 1] ?? p, b = points[i + 1] ?? p;
     const dx = b[0] - a[0], dz = b[2] - a[2];
@@ -199,6 +201,12 @@ function sward(kit, road, fields, grade) {
     if (last) for (let k = 0; k < band.length - 1; k++) {
       const corners = [last[k], last[k + 1], band[k + 1], band[k]];
       const from = [lastCells[k], lastCells[k + 1], cells[k + 1], cells[k]];
+      // Where two stages meet, the walk runs over their own paved ground, which
+      // the field lies below, rather than over a strip of field.
+      if (corners.some(staged) && corners.some((c, n) => from[n] && c[1] - from[n].point[1] > .12)) {
+        kit.quad(theban.paving, corners, undefined, .95);
+        continue;
+      }
       const grassy = from.every(c => c && (c.region === "greek" || c.region === "garden") && !c.sand);
       kit.quad(grassy ? meadow : "#ffffff", corners, grassy ? fieldUV : undefined,
         from.map(c => c?.tone ?? 1), undefined, from.map(c => c?.color ?? [.54, .58, .27]));
@@ -786,7 +794,7 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
       if (!drawnRoad(road)) {
         // What stands along the way still stands there, on the land itself.
         wayside(kit, road);
-        sward(kit, road, fields, grade);
+        sward(kit, road, fields, grade, p => onStage(p[0], p[2]) > .99);
         kit.phase?.(0);
         continue;
       }
