@@ -25,7 +25,7 @@ const fans = {
   },
   "greek-argive-jury": {
     "greek-mycenae-palace": [5, -2, 11, -2],
-    "greek-argive-farm": [4, 4, 4, 11],
+    "greek-argive-farm": [6, 1, 12, -4],
     "greek-argos-sanctuary": [-11, 1, -19, 16],
   },
 };
