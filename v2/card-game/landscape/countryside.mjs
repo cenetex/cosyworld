@@ -3,7 +3,7 @@ import { isVault } from "./portals.mjs";
 import { gateway } from "./gateways.mjs";
 import { wayside } from "./waysides.mjs";
 import { routeSite } from "../realm-scenes.mjs";
-import { joinSites, realmPaths, worldOrigin, worldTrails } from "../realm-routes.mjs";
+import { joinSites, joinedStages, realmPaths, worldOrigin, worldTrails } from "../realm-routes.mjs";
 import { noise, samples } from "./relief.mjs";
 import { smoothStep } from "./surfaces.mjs";
 import { theban, bark, foliage, crossingWater } from "../shore-materials.mjs";
@@ -179,6 +179,7 @@ function drawnRoad({ key, start, finish }) {
 // field's own ground, coloured as the cells it crosses, carries the feet.
 function sward(kit, road, fields, grade, staged) {
   const { points } = road;
+  const joined = joinedStages(...road.key.split("/"));
   const cell = ([x, , z]) => fields.get(key(Math.round(x / step), Math.round(z / step)));
   // On each stage its own floor shows: the strip sinks just under it there.
   const sink = ([x, , z]) => .085 * Math.max(...[points[0], points.at(-1)].map(e =>
@@ -196,6 +197,14 @@ function sward(kit, road, fields, grade, staged) {
       const vertex = [p[0] + (extend * dx - d * dz) / length, p[1] + h, p[2] + (extend * dz + d * dx) / length];
       return Math.abs(d) < .4 ? vertex : grade(road, vertex);
     };
+    if (joined) {
+      // Two stages side by side share one paved floor across the gap.
+      const floor = [at(-2.8, -.06 - low), at(-.35, -.012 - low), at(.35, -.012 - low), at(2.8, -.06 - low)];
+      if (last) for (let k = 0; k < floor.length - 1; k++)
+        kit.quad(theban.paving, [last[k], last[k + 1], floor[k + 1], floor[k]], undefined, .95);
+      last = floor;
+      continue;
+    }
     const band = [at(-1.6, -.05 - low), at(-1.1, -.012 - low), at(-.35, -.007 - low), at(.35, -.007 - low), at(1.1, -.012 - low), at(1.6, -.05 - low)];
     const cells = band.map(cell);
     if (last) for (let k = 0; k < band.length - 1; k++) {
