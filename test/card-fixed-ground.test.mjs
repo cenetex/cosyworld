@@ -67,7 +67,7 @@ it.each(["argos-palace", "argos-tomb", "mycenae-palace", "argive-farm", "argive-
   },
 );
 
-it("streams worn stone borders with their road and keeps the surrounding meadow and trees in place", () => {
+it("lays no road between two places that are not roads and keeps the surrounding meadow and trees in place", () => {
   const route = joinSites(routeSite("greek-argive-jury"), routeSite("greek-argive-farm"));
   const { points } = [...worldTrails()].find(({ from, to }) =>
     [from, to].includes(route.a.id) && [from, to].includes(route.b.id));
@@ -87,8 +87,9 @@ it("streams worn stone borders with their road and keeps the surrounding meadow 
       },
     });
   });
-  expect(seen.get(theban.masonry.effect)).toEqual(new Set([2]));
-  expect(seen.get(theban.paving.effect)).toEqual(new Set([2]));
+  // Neither place is a road, so no road or kerb is laid between them: the walk crosses the field.
+  expect(seen.get(theban.masonry.effect)).toBeUndefined();
+  expect(seen.get(theban.paving.effect)).toBeUndefined();
   expect(seen.get(theban.meadow.effect)).toEqual(new Set([0, 2]));
   expect(seen.get(effects.foliage)).toEqual(new Set([0, 2]));
 });
