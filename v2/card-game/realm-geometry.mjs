@@ -525,7 +525,7 @@ export function sharedRooms(gl) {
     }
     const mesh = floorMesh(marks, camera, aspect, id, support);
     if (!mesh.centers.length) return;
-    floor = { ...paint.mount(mesh), contacts: mesh.contacts, wick: mesh.wick };
+    floor = { ...paint.mount(mesh), picks: mesh.centers.map(([id, at], i) => [id, at, mesh.contacts[4 * i + 3]]), contacts: mesh.contacts, wick: mesh.wick };
     elements = items.filter((el) => mesh.centers.some(([id]) => id === el.dataset.item));
     for (const el of elements) el.dataset.realmFloor = "";
     gl.canvas.dataset.floorModels = JSON.stringify(mesh.centers);
@@ -557,6 +557,7 @@ export function sharedRooms(gl) {
         placeItems(stage, state, floorCamera, w / h);
       }
       const visible = floor && showFloor;
+      state.floorPicks = visible ? floor.picks : null;
       if (!visible && !parts.length) return;
       if (visible) {
         const slots = Math.min(floor.contacts.length, 24);

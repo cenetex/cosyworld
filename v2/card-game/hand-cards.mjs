@@ -998,3 +998,20 @@ export function createHandCards({
     playLevelUps,
   };
 }
+
+export function trackCardHover(...hands) {
+  let hoveredCard = null;
+  const clearHover = () => { if (hoveredCard) { delete hoveredCard.dataset.hovered; hoveredCard = null; } };
+  const hoverCard = (event) => {
+    if (event.pointerType !== "mouse") return;
+    const card = event.target.closest(".card");
+    if (card === hoveredCard) return;
+    clearHover();
+    if (card) (hoveredCard = card).dataset.hovered = "true";
+  };
+  for (const hand of hands) {
+    hand?.addEventListener("pointermove", hoverCard);
+    hand?.addEventListener("pointerleave", clearHover);
+  }
+  return clearHover;
+}

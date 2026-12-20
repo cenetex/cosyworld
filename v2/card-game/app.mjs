@@ -1,3 +1,4 @@
+import { bindStageCards } from "./stage-pick.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder } from "./mystery-view.mjs";
@@ -11,7 +12,7 @@ import { createSharedTable } from "./shared-table.mjs";
 import { witnessedChange } from "./ismene-scene.mjs";
 import { travelEvent } from "./realm-scenes.mjs";
 import { createCombatTravel } from "./combat-travel.mjs";
-import { CARD_BACK, createHandCards, handCardBack, stackEdges } from "./hand-cards.mjs";
+import { CARD_BACK, createHandCards, trackCardHover, handCardBack, stackEdges } from "./hand-cards.mjs";
 import { createActionPanel } from "./action-panel.mjs";
 import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, retiredSave, SAVE_SCHEMA, currentActor, curseOffer, places, people, things, nameOf, rootHolder, fateCardOf, fateName, riteCardOf, landedFateCard, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
@@ -1991,19 +1992,25 @@ function renderLog(open = $("history-dialog").open) {
     memories: selected => memoriesSection(inner, sheet.accomplishments, { selected, art: placeArt, itemArt: cardArt }),
   });
 }
-let hoveredCard = null;
-const clearHover = () => { if (hoveredCard) { delete hoveredCard.dataset.hovered; hoveredCard = null; } };
-const hoverCard = (event) => {
-  if (event.pointerType !== "mouse") return;
-  const card = event.target.closest(".card");
-  if (card === hoveredCard) return;
-  clearHover();
-  if (card) (hoveredCard = card).dataset.hovered = "true";
-};
-for (const id of ["hand", "settings-hand"]) {
-  $(id)?.addEventListener("pointermove", hoverCard);
-  $(id)?.addEventListener("pointerleave", clearHover);
-}
+const clearHover = trackCardHover($("hand"), $("settings-hand"));
+bindStageCards($("stage"), stageView.pickFrame, id =>
+  !selectionBlocked() && !reviewing && !sleepView.sleeper && !pack.running && !packTucked(id) &&
+  $("stage").dataset.presentedRevision === String(world.revision) && !sightKind(id) &&
+  handCard(id) && (!cardIsCovered(id) || isLockedBox(world, id)), id => {
+  dropQueuedPlay();
+  expandedHolders.clear();
+  const holder = tableHolder(world, id);
+  if (holder) expandedHolders.add(holder);
+  restedChoice = avatarFan = roomFan = null;
+  if (roomLocks.includes(id)) roomFan = "locks";
+  questOpen = rowCollapsed = false;
+  selectCards([id], { keepOpen: true });
+  stageView.frameCard([id]);
+  selectionRevision = world.revision;
+  render();
+  handCard(id)?.focus({ preventScroll: true });
+  revealHandCard(id);
+});
 function render() {
   return withCardLocks(world, renderTable);
 }
@@ -2387,14 +2394,10 @@ document.addEventListener("keydown", (e) => {
 // Outside taps fold the row and clear targets while keeping the held item.
 // Dialogue, controls and dialogs handle their own taps.
 document.addEventListener("click", (e) => {
-  const path = e.composedPath(),
-    within = (selector) =>
-      path.some(
-        (element) => element instanceof Element && element.matches(selector),
-      );
+  const path = e.composedPath();
+  const within = selector => path.some(el => el instanceof Element && el.matches(selector));
   if (rowCollapsed) {
     // A dock tap reopens a folded hand with a held item. Ignore the action that just played.
-    // A resting hand opens from a card.
     if (selected.length && within(".play-dock") && !within("#card-actions")) {
       rowCollapsed = false;
       render();
@@ -2407,10 +2410,7 @@ document.addEventListener("click", (e) => {
     restedChoice = null;
     renderActions();
   }
-  if (
-    within(".play-dock, .card-frame, dialog, .topbar, .dialogue, .world-menu")
-  )
-    return;
+  if (within(".play-dock, .card-frame, dialog, .topbar, .dialogue, .world-menu")) return;
   foldHand();
 });
 function foldHand() {
