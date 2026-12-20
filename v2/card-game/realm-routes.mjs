@@ -14,15 +14,19 @@ import { bankHeight, quayHeight, smoothStep } from "./landscape/surfaces.mjs";
 export const realmPlaces = new Set(Object.keys(places).filter((id) => canonicalPlace(id) === id));
 export const realmPaths = new Map();
 const ships = new Set(Object.values(transports).map((ship) => ship.place));
-function connect(a, b) {
+function connect(a, b, voyage = false) {
   if (a === b || !realmPlaces.has(a) || !realmPlaces.has(b)) return;
   const [from, to] = [a, b].sort();
   const key = from + "/" + to;
-  if (!realmPaths.has(key)) realmPaths.set(key, { from, to, kind: terrain(from, to) });
+  if (!realmPaths.has(key)) realmPaths.set(key, { from, to, kind: terrain(from, to), ...(voyage && { voyage }) });
 }
 for (const id of realmPlaces) for (const dest of places[id].exits ?? []) connect(id, dest);
 for (const pack of packDefinitions) for (const route of pack.routes ?? []) connect(route.from, route.to);
-for (const gate of crossings) if (!gate.retired) connect(gate.from, gate.to);
+// A crossing aboard the Scylla is a voyage between two of her island and shore
+// docks: a traveller boards at one dock by its gangplank and goes ashore at the
+// other. The link keeps its place on the map, but no one walks it, so it lays
+// no strip of ground over the sea between them.
+for (const gate of crossings) if (!gate.retired) connect(gate.from, gate.to, gate.transport === "greek-scylla");
 for (const { from, to } of forest.reflectionRoutes) connect(from, to);
 for (const { place, docks } of Object.values(transports)) {
   for (const dock of docks) connect(place, dock);
@@ -147,7 +151,7 @@ function surveyTrails() {
   const paths = new Map(), grid = new Map();
   const span = 6;
   const key = (i, j) => i + j * 65536;
-  for (const { from, to, kind } of realmPaths.values()) {
+  for (const { from, to, kind, voyage } of realmPaths.values()) {
     if (kind === "door" || berth(from, to) || terrace(from, to) || (assigned(from) && assigned(from).region === assigned(to)?.region)) continue;
     const p = standing(from), q = standing(to);
     const sign = direction(p, q);
@@ -164,7 +168,7 @@ function surveyTrails() {
       const walk = throughGate(stand, far, anchor({ id: gated.place, region: { streamed: true } }), gated, road);
       points = left ? walk : walk.reverse();
     }
-    paths.set(from + "/" + to, { from, to, kind, points, sign });
+    paths.set(from + "/" + to, { from, to, kind, points, sign, ...(voyage && { voyage }) });
     for (const [index, [x, y, z]] of points.entries()) {
       const i = Math.floor(x / span), j = Math.floor(z / span);
       const landing = !index || index === points.length - 1;
@@ -207,6 +211,9 @@ function surveyTrails() {
         const end = standing(to);
         p[1] = Math.max(p[1], mix(p[1], end[1], smoothStep((20 - Math.hypot(x - end[0], z - end[2])) / 6)));
       }
+      // Willow Bank's lane keeps to the bank's own sand while it is on it.
+      if (from === "pavilion" && to === "willows-bank")
+        p[1] = mix(p[1], standing(to)[1], smoothStep((-29.5 - x) / 2.5));
       if (from === "greek-harbor" && to === "pond")
         p[1] = mix(p[1], bankHeight(z), smoothStep((z + 1) / 3));
       if (from === "greek-battlefield" && to === "greek-polynices-hollow") {

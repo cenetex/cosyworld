@@ -21,9 +21,10 @@ it.each(destinations)("walks through the mouth of %s on every land or ship appro
     const t = 2.75 / start.length, gate = out.mark("vale", 0, t);
     expect(gate.z - start.z).toBeGreaterThan(2.6);
     expect(Math.abs(gate.x - start.x)).toBeLessThan(.55);
+    // Both walks pass the same spot: the outward one, carried into the vault's own frame.
     const returning = back.mark("vale", 0, 1 - t);
-    expect(returning.x + back.origin[0]).toBeCloseTo(gate.x + out.origin[0], 7);
-    expect(returning.z + back.origin[2]).toBeCloseTo(gate.z + out.origin[2], 7);
+    expect(returning.x).toBeCloseTo(gate.x - out.shift[0], 7);
+    expect(returning.z).toBeCloseTo(gate.z - out.shift[2], 7);
   }
 });
 

@@ -1,13 +1,16 @@
 import { samples } from "./relief.mjs";
 
-const deck = "#efc396", edge = "#d79a77", under = "#b9806f", rail = "#fae3ae", post = "#e8a477";
-const half = 1.3, thick = 0.36, railHeight = 0.7;
+const solar = { deck: "#efc396", edge: "#d79a77", under: "#b9806f", rail: "#fae3ae", post: "#e8a477", railHeight: 0.7 };
+// A harbour mole: grey-gold dressed stone on piers in the sea, with a low parapet.
+export const harbourStone = { deck: "#d2b993", edge: "#ad9273", under: "#7f6f63", rail: "#e2cfa6", post: "#b6956f", railHeight: 0.46 };
+const half = 1.3, thick = 0.36;
 
 // A stone walk between two Solar terraces: a paved deck at path height with a
 // balustrade on both sides and piers dropping into the cloud sea. Over a
 // terrace floor only the deck is laid, just under the pavers, so the walk stays
 // supported where the room is trimmed at a crossing.
-export function causeway({ quad, beam, cylinder, box }, road, seed, overFloor, level, ground) {
+export function causeway({ quad, beam, cylinder, box }, road, seed, overFloor, level, ground, stone = solar) {
+  const { deck, edge, under, rail, post, railHeight } = stone;
   const { points } = road;
   const roll = samples(seed, road.key)("causeway");
   let last = null, run = 0;
