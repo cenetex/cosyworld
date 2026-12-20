@@ -276,6 +276,47 @@ body .play-dock .hand-wrap #hand.hand > .card-frame:is([data-quest-owner], .want
   width: var(--quest-width);
   height: calc(var(--card-height) / 2);
 }
+#hand .quest-fold[data-owner]:is([data-face="up"], [data-face="locked"])::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 12%;
+  width: 18px;
+  height: 26px;
+  background: linear-gradient(110deg, #fff1ba, #d9a653);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 77%, 0 100%);
+}
+#hand .quest-fold[data-owner][data-face="up"]::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: calc(12% + 4px);
+  width: 5px;
+  height: 9px;
+  border: solid #173e40;
+  border-width: 0 2px 2px 0;
+  transform: rotate(42deg);
+}
+#hand .quest-fold[data-owner][data-face="locked"]::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: calc(12% + 4px);
+  width: 10px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 2px solid #382319;
+  border-bottom-width: 7px;
+  border-radius: 6px 6px 1px 1px;
+}
+#dialogue-discovery {
+  color: #ffe4a8;
+  font: 600 12px/1.35 system-ui, sans-serif;
+  margin-inline-start: 5px;
+}
+#dialogue-discovery::before {
+  content: "✦ ";
+}
 #hand .quest-fold:not(:empty) {
   transform: translateX(calc(-1 * var(--quest-rim)));
   background: linear-gradient(to right, #141724 var(--quest-rim), transparent var(--quest-rim)), var(--card-back) center / cover no-repeat, #181612;

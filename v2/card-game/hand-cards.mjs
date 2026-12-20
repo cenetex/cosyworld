@@ -261,6 +261,7 @@ export function createHandCards({
     if (fold) {
       const returning = fold.hidden;
       syncQuestFold(fold);
+      describeFold(button, fold);
       if (returning && !fold.hidden && !reducedMotion.matches) {
         // The small card and the fold share a top-right pivot, even mid-turn.
         const { pose, width } = questBefore.get(id) ?? {};
@@ -662,10 +663,7 @@ export function createHandCards({
     )
       frame.prepend(questFold(id));
     const fold = frame.querySelector(".quest-fold");
-    if (fold) {
-      const goal = fold.textContent ? `${fold.textContent} quest. ` : "";
-      el.setAttribute("aria-description", `${goal}Select to show the quest on the left.`);
-    }
+    if (fold) describeFold(el, fold);
     el.dataset.locked = String(locked && !curse);
     if (gateLabel && !sight) el.dataset.gateLock = "true";
     if (clue === LAMP_LOCK) el.dataset.lampLock = "true";
@@ -933,6 +931,12 @@ export function createHandCards({
       : !questCovered(quest) && questNear(world, quest)
         ? "near"
         : "none";
+  }
+  function describeFold(button, fold) {
+    const status = { up: "Revealed card. ", down: "Face-down card. ", locked: "Locked card. " };
+    const goal = fold.textContent ? `${fold.textContent} quest. ` : "";
+    const description = fold.dataset.owner ? status[fold.dataset.face] ?? "" : goal;
+    button.setAttribute("aria-description", `${description}Select to show the quest on the left.`);
   }
   function questFold(owner) {
     const fold = node("span", undefined, "quest-fold");
