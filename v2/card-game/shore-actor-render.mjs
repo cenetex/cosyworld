@@ -586,6 +586,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       wz = z - 0.191 * (c * grip[6] - s * grip[4]);
 
     if (route) {
+      route.grip = lamp ? ["lamp", wx, wy, wz] : held && renderActor.hasHeld ? [held, x, y, z] : null;
       route.gripOccluded = id === "moth" && route.walking &&
         c - rayX * s < 0 && z - rayX * x < 0;
       const heading = turn - route.yaw;

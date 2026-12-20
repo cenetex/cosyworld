@@ -68,7 +68,7 @@ describe("the hub's boxes", () => {
       cards: [],
     });
     expect(lockedQuest(world, "pond", () => true).text).toBe(
-      "Hold the dark Lamp",
+      "Stow the Lamp",
     );
     expect(exits(world, "attic", "vale")).not.toContain("pond");
     expect(legalActions(world).filter((a) => a.target === "pond")).toEqual([]);
@@ -114,6 +114,7 @@ describe("the hub's boxes", () => {
       }),
     ]);
     expect(isLockedBox(world, "attic")).toBe(true);
+    expect(lockedQuest(world, "attic", () => true).text).toBe("Raise the Lamp to light the water");
     world.items.lamp.lit = true;
     expect(boxesAt(world, "pond")[0].open).toBe(true);
   });

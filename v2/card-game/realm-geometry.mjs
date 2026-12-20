@@ -265,8 +265,9 @@ function bridge(kit, [a, b], { kind, link }) {
     for (let j = -2; j <= 2; j++) box("#d19450", [x + j * 0.42, y + 3.12, z - 1.94], [0.08, 0.12, 0.26]);
   }
 }
+const waterGlass = style => style.id === "attic" && !style.painting?.includes("attic-lit");
 function roomMesh(build, style, side, cache) {
-  const settings = { ...style, waterGlass: style.id === "attic" };
+  const settings = { ...style, waterGlass: waterGlass(style) };
   if (build === homeWorld || build === roomsWorld) settings.exitSide = side;
   return cache("room", settings, () => {
     const mesh = geometry();
@@ -374,7 +375,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
     if (region.streamed) {
       const build = sceneBuilder(set.id);
       const mesh = roomMesh(build, set, cell.preview ? set.exitSide : cell.side || cell.exit, cache);
-      if (set.id === "attic" && !set.portal) for (const batch of buildTerrain(atticWater, cell)) addBatch(batch, cell.phase);
+      if (waterGlass(set) && !set.portal) for (const batch of buildTerrain(atticWater, cell)) addBatch(batch, cell.phase);
       const [a, b, c] = cell.offset, scale = roomScale(set.id);
       const hidden = cell.mask && mesh.trees?.filter(({ x, y, z, r, h }) =>
         cell.mask(a + (x-r)*scale, a + (x+r)*scale, b + y, b + y + h, c + (z-r)*scale, c + (z+r)*scale));
@@ -525,7 +526,7 @@ export function sharedRooms(gl) {
     }
     const mesh = floorMesh(marks, camera, aspect, id, support);
     if (!mesh.centers.length) return;
-    floor = { ...paint.mount(mesh), contacts: mesh.contacts, wick: mesh.wick };
+    floor = { ...paint.mount(mesh), picks: mesh.centers.map(([id, at], i) => [id, at, mesh.contacts[4 * i + 3]]), contacts: mesh.contacts, wick: mesh.wick };
     elements = items.filter((el) => mesh.centers.some(([id]) => id === el.dataset.item));
     for (const el of elements) el.dataset.realmFloor = "";
     gl.canvas.dataset.floorModels = JSON.stringify(mesh.centers);
@@ -557,6 +558,7 @@ export function sharedRooms(gl) {
         placeItems(stage, state, floorCamera, w / h);
       }
       const visible = floor && showFloor;
+      state.floorPicks = visible ? floor.picks : null;
       if (!visible && !parts.length) return;
       if (visible) {
         const slots = Math.min(floor.contacts.length, 24);

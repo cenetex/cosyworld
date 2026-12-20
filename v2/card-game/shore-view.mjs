@@ -677,6 +677,7 @@ export function createShoreView({
       gpu.presented = state;
       gpu.darkness = input.trailDarkness;
       if (!present()) return;
+      state.camera = camera;
       if (canvas.dataset.terrain !== region.id)
         canvas.dataset.terrain = region.id;
     } catch (error) {
@@ -941,6 +942,7 @@ export function createShoreView({
   });
   return {
     active,
+    pickFrame: () => !walk && state?.camera && !input.blocked ? state : null,
     owns(id, place) {
       return enabled && realmPlaces.has(place) &&
         !!sceneRig(id, isCompany(scenes.get(place)));

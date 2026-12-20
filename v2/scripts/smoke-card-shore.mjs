@@ -216,6 +216,12 @@ async function station() {
   await toggle(page);
   await model.waitFor();
   assert.equal(loads, 2);
+  await pip.waitFor();
+  await settleHand(page);
+  const body = await pip.boundingBox();
+  await page.mouse.click(body.x + body.width / 2, body.y + body.height * .36);
+  await page.locator('#hand [data-card="moth"][aria-pressed="true"]').waitFor();
+  assert.deepEqual(await save(), initial);
   await page.reload();
   await model.waitFor();
   assert.equal(await page.locator("#shore-toggle").isEnabled(), true);
@@ -970,7 +976,22 @@ async function standoff() {
   }
   console.log("Covered Pond, unavailable Wasm and retry passed.");
 }
-const checks = { station, crossings, coastWalk, escortWalk, meetings, standoff };
+async function mirrorTap() {
+  const page = await scene(world);
+  await page.addInitScript(key => localStorage.setItem(key + ".seen.covered", '["pond"]'), key);
+  await page.goto(url + "&shore=painted");
+  await page.locator('#hand [data-card="pond"][data-unrevealed="true"]').waitFor({ state: "attached" });
+  await page.waitForSelector('#stage[data-place-covered="false"]');
+  await settleHand(page);
+  const before = await page.evaluate(key => localStorage.getItem(key), key);
+  const art = await page.locator("#backdrop").boundingBox();
+  await page.mouse.click(art.x + art.width * .54, art.y + art.height * .34);
+  await page.locator('#hand [data-card="pond"][aria-pressed="true"][data-unrevealed="true"]').waitFor();
+  await page.locator('#card-actions [data-open-box="pond"]').waitFor();
+  assert.equal(await page.evaluate(key => localStorage.getItem(key), key), before);
+  await page.close();
+}
+const checks = { mirrorTap, station, crossings, coastWalk, escortWalk, meetings, standoff };
 try {
   browser = await chromium.launch({
     args:

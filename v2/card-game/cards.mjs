@@ -244,6 +244,17 @@ export function lockWords(world, id, known = () => false, limit = Infinity) {
   const box = shutBox(world, id);
   if (!box) return null;
   if (box.kind === "lamp") return LAMP_LOCK;
+  if (box.kind === "hub" && box.goals[0]?.target === "lamp" && known("lamp")) {
+    const { holder, fuel } = world.items.lamp;
+    if (!box.goals[0].lit) {
+      if (holder === actor) return "Stow the Lamp";
+      if (holder === box.at) return "Take the Lamp, then stow it";
+      return "The mirror needs darkness";
+    }
+    if (!fuel) return "Refuel the Lamp";
+    if (holder === actor && world.items.cloth?.holder !== "lamp") return "Raise the Lamp to light the water";
+    return "The water needs lamplight";
+  }
   const academy = academyQuestText(world, id);
   if (academy) return academy;
   const curse = curseOffer(world, actor, id);

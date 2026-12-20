@@ -15,7 +15,9 @@ describe("a new world's opening", () => {
   const shut = (s) => {
     expect(s.items.lamp.lit).toBe(true);
     expect(isLockedBox(s, "pond")).toBe(true);
-    expect(lockWords(s, "pond", () => true)).toBe("Hold the dark Lamp");
+    expect(lockWords(s, "pond", () => true)).toBe(
+      s.items.lamp.holder === "attic" ? "Take the Lamp, then stow it" : "Stow the Lamp",
+    );
     expect(exits(s, "attic")).toEqual([]);
     expect(placeText(s, "attic")).not.toContain("black shore");
     expect(backdrop("attic", s)).toContain("attic-lit");

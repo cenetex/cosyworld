@@ -672,7 +672,7 @@ export function createStageView({
   }
 
   return {
-    prepareStage, frameCard, setPerformance, syncPerformance,
+    prepareStage, frameCard, setPerformance, syncPerformance, pickFrame: shore.pickFrame,
     dropFigure,
     renderStageScene,
     clearRenderedCast() {
