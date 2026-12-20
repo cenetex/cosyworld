@@ -23,9 +23,14 @@ const fans = {
     glasshouse: [12, 1, 20, 10],
     hill: [4, 8, 11, 9],
   },
+  // Out of the shrine's back gate the walk runs straight on east between Mycenae and
+  // the jury house, and past the front of the farm, to Corinth: no loop back south.
+  "greek-argos-sanctuary": {
+    "greek-corinth": [13, -12, 40, -7],
+  },
   "greek-argive-jury": {
     "greek-mycenae-palace": [5, -2, 11, -2],
-    "greek-argive-farm": [4, 4, 4, 11],
+    "greek-argive-farm": [6, 1, 12, -4],
     "greek-argos-sanctuary": [-11, 1, -19, 16],
   },
 };

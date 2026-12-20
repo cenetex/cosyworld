@@ -45,25 +45,34 @@ district("greek-", [
   ["jocasta-rooms", 51, 4.98, -80.45], ["heracles-altar", 67, 5.1, -77],
   ["road-cithaeron-eleusis", 36, 3.3, -123], ["piraeus", 55, 0, -40],
   ["civic-avenue", 72, .86, -52], ["north-gate", 105, .86, -42],
-  ["demos-house", 135, .86, -40], ["thinkery", 117, .68, -62], ["jury-house", 104, .86, -66],
-  ["acharnae-stall", 139, 1.13, -157],
+  // The Demos house stands against the Assembly, and the jury house against the
+  // Thinkery, each on its neighbour's own floor, so one walks straight across.
+  ["demos-house", 130.9, .86, -43.2], ["thinkery", 117, .68, -62], ["jury-house", 106.3, .68, -62],
+  // The stall lies straight up the market lane, behind Acharnae's own square.
+  ["acharnae-stall", 122.9, 1.13, -157],
   // The olive press stands right beside the wine press, on the same floor.
   ["olive-press", 94.74, 1.13, -142.41],
   ["academy", 91, 1.65, -91], ["academy-porch", 75, 1.65, -94],
   ["academy-court", 59, 1.65, -98], ["academy-walk", 44, 1.65, -101],
-  ["academy-workshop", 29, 1.45, -99], ["academy-gallery", 14, 2.05, -97],
-  ["road-sacred-way", 55, 1.4, -51], ["delphi", 39, 2.2, -54],
+  // The gallery and the workshop share one floor and one colonnade.
+  ["academy-workshop", 29, 1.45, -99], ["academy-gallery", 17.6, 1.45, -99],
+  // The Sacred Way runs round the north shore of the Piraeus inlet, not out in its water.
+  ["road-sacred-way", 56, 1.4, -65], ["delphi", 39, 2.2, -58],
   ["ion-court", 23, 3.4, -57], ["oeta", 21, 2.65, -49],
   ["trachis", 5, 1.5, -40], ["road-oeta-pass", 22, 2.7, -36],
   ["pherae", -15, .6, -37], ["thetis", -26, .9, -47], ["pagasae", -42.5, 0, -42],
   ["argolid-road", 29, .9, -16.5], ["argos-sanctuary", 54, 1.5, -13],
   ["argos-tomb", 17, .1, -26], ["argos-palace", 9, 1, -12],
   // Mycenae's Lion Gate opens onto the Argive jury house, which lies straight behind it.
-  ["argive-jury", 79, 1.4, -28], ["argive-farm", 99, .5, -20], ["mycenae-palace", 77, 1.4, -13],
-  ["corinth", 118, 3.6, -29], ["troezen", 134, .2, -26], ["road-troezen-coast", 157, .6, -38],
-  ["troy", -100, .8, -33], ["trojan-camp", -115, .5, -29], ["greek-camp", -83, 0.4, -32],
+  // The farm keeps north of the shrine's road to Corinth, so that road runs clear past it.
+  ["argive-jury", 79, 1.4, -28], ["argive-farm", 96, .5, -31], ["mycenae-palace", 77, 1.4, -13],
+  ["corinth", 118, 3.6, -29], ["troezen", 138, .2, -25], ["road-troezen-coast", 157, .6, -38],
+  // The Trojan camp lies straight behind Troy's gate, so the opened gate leads into it
+  // (its standing point in line with the gate).
+  ["troy", -100, .8, -33], ["trojan-camp", -99.1, .5, -50], ["greek-camp", -83, 0.4, -32],
   ["trojan-camp-lane", -82, 0.3, -14], ["ajax-landing", -69, 0, -45],
-  ["ajax-household", -75, 0.3, -1], ["ajax-grave", -93, 0.8, -7],
+  // Ajax's household stands straight on down the camp lane, its grave off to the west.
+  ["ajax-household", -82, 0.3, 1], ["ajax-grave", -95, 0.8, -7],
   ["road-royal", -117, 1.1, -44], ["susa", -133, 1.4, -42],
   ["tauris", -54, 0, -28], ["road-scythia", -58, 1.1, -11], ["scythian-crag", -69, 2.4, -23],
   ["divine-heights", 161, 3.45, -141],

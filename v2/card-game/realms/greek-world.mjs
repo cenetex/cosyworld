@@ -25,7 +25,7 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed }) {
   const ledge = byCliff(id);
   const moored = /ship-at-berth|open-door-piraeus|\/athens-harbor\.webp|sicily-ship/.test(painting);
   const sea =
-    moored || /harbor|aulis|pagasae|piraeus$|^troy|beach|^ship|scylla|thrace|landing|coast/.test(name);
+    moored || /harbor|aulis|pagasae|piraeus$|beach|^ship|scylla|thrace|landing|coast/.test(name);
   const deck = /^ship|scylla/.test(name);
   const road = /road|^oeta|^cithaeron$|avenue/.test(name);
   const grove = /farm|wilderness|colonus|olive|wine|walk|^cithaeron$|asphodel|reeds/.test(name);
