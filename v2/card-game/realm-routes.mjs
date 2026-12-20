@@ -184,6 +184,12 @@ function surveyTrails() {
       const approach = Math.min(distance(points[0]), distance(points.at(-1)));
       p[1] = mix(p[1], mix(total / weight, landing, influence), smoothStep((approach - 4.1) / 2.5));
       if (from === "greek-piraeus") p[1] = gradePort(p);
+      // Willow Landing's sandy floor runs far along the bank: the walks off it
+      // keep to that floor until they leave it, rather than dipping under it.
+      if (to === "willows-landing") {
+        const end = standing(to);
+        p[1] = Math.max(p[1], mix(p[1], end[1], smoothStep((20 - Math.hypot(x - end[0], z - end[2])) / 6)));
+      }
       if (from === "greek-harbor" && to === "pond")
         p[1] = mix(p[1], bankHeight(z), smoothStep((z + 1) / 3));
       if (from === "greek-battlefield" && to === "greek-polynices-hollow") {

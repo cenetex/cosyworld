@@ -16,6 +16,9 @@ const berths = new Map([
   ["greek-troy-beach", { offset: [-4.5, -0.15, -6], quay: [[-4.5, -1], [-4.5, -2.55]], deck: astern }],
   // Black Pond: the ship lies in the open water just off the bank.
   ["pond", { offset: [6.5, -0.45, 6.62], quay: [[0.6, -0.4]], deck: [-3.4, 0] }],
+  // Willow Landing: out of the river mist the ship lies in the backwater
+  // behind the canoe, its stern to the sandy island.
+  ["willows-landing", { offset: [1.8, 0.2, -10.5], quay: [[1.4, -1.5]], deck: astern }],
   // Out along the Signal Jetty's pier, then across to the bow of the ship lying off it.
   ["hoppycat-signal-jetty", { offset: [-6.3, -0.15, -9.7], quay: [[0.9, -2.5], [0.9, -9.7], [0.3, -9.7]], deck: [5.2, 0] }],
 ]);
