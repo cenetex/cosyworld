@@ -8,6 +8,7 @@ import {
 } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { applyGeneratedText, narrativeContext } from "../v2/card-game/narrative.mjs";
+import { createQuestTable } from "../v2/card-game/quest-hand.mjs";
 import { sharedContext } from "../v2/card-game/shared-narrator.mjs";
 import {
   knowsLane,
@@ -238,6 +239,23 @@ describe("knowing a lane is personal", () => {
     stowProvisions(s, "greek-piraeus");
     s = reload(s);
     expect(courses(s, "mara")).toEqual(["greek-harbor"]);
+  });
+
+  it("reveals Myrto’s request on the next Talk even if the lane went unsaid", () => {
+    const myrto = "greek-shipmaster", table = createQuestTable(text => text);
+    let s = setup("greek-harbor");
+    s.actors[myrto].place = "greek-harbor";
+    s.actors[myrto].trust.vale = 0;
+    s = act(reload(s), "vale", "talk", myrto);
+    expect(table(s, "vale", [myrto])).toMatchObject([{ owner: myrto, quest: null }]);
+    s = act(s, "vale", "talk", myrto);
+    expect(table(s, "vale", [myrto])).toMatchObject([{
+      owner: myrto,
+      quest: { target: "greek-ship", step: { verb: "lay", items: ["greek-provisions"] } },
+    }]);
+    expect(knowsLane(s, "vale", "greek-harbor", "greek-piraeus")).toBe(false);
+    const talk = s.log.findLast(e => e.actorId === "vale" && e.verb === "talk");
+    expect(talk.exchanged.find(e => e.from === myrto).cards).toMatchObject([{ kind: "want" }]);
   });
 
   it("charts a sea lane after Myrto's reply reveals the route", () => {
