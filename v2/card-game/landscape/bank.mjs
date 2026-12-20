@@ -147,7 +147,7 @@ function hills({ quad, cylinder, rock }, state, basin) {
   );
 }
 
-function bank({ quad, box, grid, rock }, layer, mirrorWalk) {
+function bank({ quad, box, grid, rock }, layer, mirrorWalk, berth) {
   const right = (z) =>
     -2.4 +
     3.46 * Math.pow(Math.max(0, Math.min(1, (z - 2.48) / 4.89)), 1.45) +
@@ -254,6 +254,7 @@ function bank({ quad, box, grid, rock }, layer, mirrorWalk) {
     const z = scree(i, 0) * 7.1,
       x = right(z) + 0.08 + scree(i, 1) * 0.25,
       r = 0.052 + 0.29 * scree(i, 2);
+    if (berth && z + r > 5.93) continue;
     rock(
       "pond",
       [x, 0.41 * r, z],
@@ -289,7 +290,7 @@ function bank({ quad, box, grid, rock }, layer, mirrorWalk) {
     [0.41, 6.81, 0.45],
     [-12.78, -6.05, 1.12],
   ]) {
-    if (mirrorWalk && x > 0 && z > 6.6) continue;
+    if ((mirrorWalk && x > 0 && z > 6.6) || (berth && x > -.65 && z > 5.85)) continue;
     wall(
       quad,
       "reeds",
@@ -351,5 +352,5 @@ export function buildBank(kit, state) {
   hills(kit, state, basin);
   if (!state.berth) lakeside(kit, basin.field);
   // The reeds by the bank part where a walk or the ship's gangplank comes through them.
-  bank(kit, basin.layer, state.mirrorWalk || state.berth);
+  bank(kit, basin.layer, state.mirrorWalk || state.berth, state.berth);
 }

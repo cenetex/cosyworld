@@ -1,3 +1,5 @@
+import { waveShader } from "./ocean.mjs";
+const identity = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
 import { amber, skyPalette } from "../stage-palette.mjs";
 import { link, paperContours, tracer } from "../render/tracing.mjs";
 import { brush as loadBrush } from "../render/paint.mjs";
@@ -16,10 +18,11 @@ uniform bool sharedDepth;
 uniform float darkness,warmth;
 uniform vec3 sunlight,air,water,origin,placeOffset;
 uniform vec4 partPose,wick;
+uniform mat4 hull;
 vec3 place(vec3 q){
   q.y+=breath*smoothstep(.03,.78,q.y);
   float c=cos(partPose.w),s=sin(partPose.w);
-  return vec3(c*q.x+s*q.z,q.y,c*q.z-s*q.x)+partPose.xyz;
+  return (hull*vec4(vec3(c*q.x+s*q.z,q.y,c*q.z-s*q.x)+partPose.xyz,1.)).xyz;
 }
 vec4 clip(vec3 p){
   vec3 a=p-eye.xyz;
@@ -47,6 +50,7 @@ out vec3 world,col;
 flat out float mat;
 void main(){
   world=place(position);
+  if(kind==16.)world.y+=${waveShader};
   col=pigment;
   mat=kind;
   vec3 at=position+origin;
@@ -99,10 +103,33 @@ uniform vec4 lights[4];
 out vec4 pixel;
 void main(){
  if(visibility<1. && visibility<=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;
- vec3 at=world+origin;
- vec3 local=world-placeOffset;
+ vec3 rest=transpose(mat3(hull))*(world-hull[3].xyz);
+ vec3 at=rest+origin;
+ vec3 local=rest-placeOffset;
  vec3 n=unit(cross(dFdx(world),dFdy(world)),vec3(0,1,0));
  vec3 toEye=unit(eye.xyz-world,vec3(0,1,0));
+ if(mat==16.) {
+   vec2 p=local.xz;
+   vec2 drift=p+vec2(1.1,-.28)*clock;
+   float chop=noise(drift*vec2(3.8,13.));
+   float lace=noise(drift*vec2(1.4,5.))*.65+chop*.35;
+   vec3 normal=normalize(n*sign(n.y)+vec3(.045*(chop-.5),0.,.16*(lace-.5)));
+   float shimmer=pow(1.-clamp(dot(normal,toEye),0.,1.),3.);
+   float flash=dot(reflect(-toEye,normal),normalize(vec3(-.23,.3,-.92)));
+   float hullEdge=length(vec2(.21*p.x,.62*p.y));
+   float wash=1.-smoothstep(.03,.18,abs(hullEdge-1.04));
+   float trail=max(0.,-p.x-3.);
+   float wake=smoothstep(0.,2.,trail)*(1.-smoothstep(2.,15.,trail))*
+     (1.-smoothstep(.07,.78,abs(abs(p.y)-1.12-.22*trail)));
+   vec3 tint=mix(col,vec3(.16,.53,.55),clamp(.35+local.y+normal.z,0.,1.));
+   tint*=.74+.26*smoothstep(1.,1.33,hullEdge);
+   tint=mix(tint,air,.7*shimmer);
+   float foam=smoothstep(.48,.84,lace+.22*max(wake,wash))*max(wash,wake);
+   tint=mix(tint,vec3(.83,.95,.88),foam);
+   tint+=vec3(1.,.85,.64)*smoothstep(.982,1.,flash)*smoothstep(.21,.73,chop);
+   pixel=vec4(mix(tint*sunlight,air,smoothstep(9.,55.,length(p))),sharedDepth?.5:1.);
+   return;
+ }
  vec3 axis=abs(n);
  bool prop=preview||mat==7.;
  bool timber=mat==1.||mat==8.;
@@ -189,7 +216,7 @@ void main(){
    c+=vec3(.25,.085,.031)*exp(-1.83*dot(pane,pane));
  }
  if(castShadows && (mat<2.5||mat>4.5) && mat!=9.){
-   float shadow=shadowAt(world,n,grain);
+   float shadow=shadowAt(rest,n,grain);
    vec3 cool=vec3(.53,.58,.88);
    float tone=shadow*(.9+.1*grain)*(1.-.68*darkness);
    float hatch=fract(phase);
@@ -245,7 +272,7 @@ void main(){
    c=mix(c,air*vec3(.68,.76,.83),.36*(realm>=4?smoothstep(6.,28.,d):mist));
  } else c=mix(c,vec3(.245,.36,.51),.77*mist);
  for(int i=0;i<lightCount;i++){
-   vec3 v=lights[i].xyz-world;
+   vec3 v=lights[i].xyz-rest;
    float r2=dot(v,v);
    float reach=1.-smoothstep(1.,5.,r2);
    float bounce=.28+.72*max(0.,dot(n,v)*inversesqrt(r2+.02));
@@ -437,7 +464,7 @@ export function painter(gl, sharedDepth = false) {
       Object.fromEntries(
         [
           "sharedDepth", "realm", "darkness", "warmth", "sunlight", "air", "water",
-          "origin", "placeOffset", "partPose", "visibility", "skyCover",
+          "origin", "placeOffset", "partPose", "hull", "visibility", "skyCover",
           "astrology[0]", "pixelAngle", "brushMap",
           "haze",
           "preview",
@@ -590,7 +617,7 @@ export function painter(gl, sharedDepth = false) {
     const zeroPose = [0, 0, 0, 0];
     for (const direction of location && skyTo === 0 ? [-1, 1] : [mirror]) {
       gl.uniform1f(u.mirror, direction);
-      for (const { faces, lights, visibility = 1, offset: site, realm: sky = realm, pose, breath: partBreath = breath, figure: partFigure = !!footprint } of parts) {
+      for (const { faces, lights, matrix, visibility = 1, offset: site, realm: sky = realm, pose, breath: partBreath = breath, figure: partFigure = !!footprint } of parts) {
         if (visibility <= 0 || (direction < 0 && sky !== 0)) continue;
         gl.uniform1f(u.visibility, visibility);
         gl.uniform1i(u.realm, sky);
@@ -598,6 +625,7 @@ export function painter(gl, sharedDepth = false) {
         gl.uniform1i(u.figure, Number(partFigure));
         gl.uniform1f(u.breath, partBreath);
         gl.uniform4fv(u.partPose, pose ?? zeroPose);
+        gl.uniformMatrix4fv(u.hull, false, matrix ?? identity);
         if (site) gl.uniform3fv(u.placeOffset, site);
         else gl.uniform3f(u.placeOffset, 0, 0, 0);
         gl.uniform1i(u.lightCount, lights?.length ? Math.min(4, lights.length / 4) : 0);
@@ -631,10 +659,11 @@ export function painter(gl, sharedDepth = false) {
           gl.ONE,
           gl.ONE_MINUS_SRC_ALPHA,
         );
-        for (const { edges, visibility = 1, pose, breath: partBreath = breath } of parts) {
+        for (const { edges, matrix, visibility = 1, pose, breath: partBreath = breath } of parts) {
           if (visibility <= 0) continue;
           gl.uniform1f(pen.breath, partBreath);
           gl.uniform4fv(pen.partPose, pose ?? zeroPose);
+          gl.uniformMatrix4fv(pen.hull, false, matrix ?? identity);
           gl.uniform1f(pen.visibility, visibility);
           gl.bindVertexArray(edges.vao);
           gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, edges.count);
