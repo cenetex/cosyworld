@@ -66,7 +66,8 @@ district("greek-", [
   // (its standing point in line with the gate).
   ["troy", -100, .8, -33], ["trojan-camp", -99.1, .5, -50], ["greek-camp", -83, 0.4, -32],
   ["trojan-camp-lane", -82, 0.3, -14], ["ajax-landing", -69, 0, -45],
-  ["ajax-household", -75, 0.3, -1], ["ajax-grave", -93, 0.8, -7],
+  // Ajax's household stands straight on down the camp lane, its grave off to the west.
+  ["ajax-household", -82, 0.3, 1], ["ajax-grave", -95, 0.8, -7],
   ["road-royal", -117, 1.1, -44], ["susa", -133, 1.4, -42],
   ["tauris", -54, 0, -28], ["road-scythia", -58, 1.1, -11], ["scythian-crag", -69, 2.4, -23],
   ["divine-heights", 161, 3.45, -141],
