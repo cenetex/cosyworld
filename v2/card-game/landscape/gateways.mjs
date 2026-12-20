@@ -43,6 +43,12 @@ export function throughGate(stand, far, origin, { x: across = 0, z: depth }, roa
   };
   line([x, y, z - 1.1], 5);
   line([x, y, gate], 4);
+  // A place that lies straight behind the gate is walked into, with no road round.
+  if (Math.abs(far[0] - x) < 4 && far[2] < gate - 4) {
+    line([x, y, gate - 2.5], 3);
+    line(far, Math.max(6, Math.round((gate - 2.5 - far[2]) * 1.4)));
+    return points;
+  }
   line([x, y, beyond], 8);
   // Out beyond the wall, swing out past the end of the stage, so the building
   // never stands between the camera and the traveller, then rejoin the road

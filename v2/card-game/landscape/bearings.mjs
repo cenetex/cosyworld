@@ -64,8 +64,10 @@ district("greek-", [
   ["road-royal", -117, 1.1, -44], ["susa", -133, 1.4, -42],
   ["tauris", -54, 0, -28], ["road-scythia", -58, 1.1, -11], ["scythian-crag", -69, 2.4, -23],
   ["divine-heights", 161, 3.45, -141],
-  ["underworld", 58, .6, -133], ["aether-bank", 43, -.1, -141],
-  ["aether", 27, -.2, -144], ["aether-asphodel", 36, .5, -155], ["aether-reeds", 31, -.3, -133],
+  // The underworld lies straight behind the Lower Precinct's bronze door, so the
+  // opened door leads into it; the rest of the hereafter keeps its place around it.
+  ["underworld", 74.2, .6, -147], ["aether-bank", 59.2, -.1, -155],
+  ["aether", 43.2, -.2, -158], ["aether-asphodel", 52.2, .5, -169], ["aether-reeds", 47.2, -.3, -147],
   ["ship", 18, 0, 4], ["scylla", -51, 0, -46], ["lemnos", -55.5, 0, -54.5],
   ["thrace", -60, 0, -39], ["troy-beach", -67, 0, -35], ["aulis", -43, 0, -31],
   ["egypt-tomb", -35.5, 0.2, -54], ["sicily", -45, 0, -58],
