@@ -234,8 +234,9 @@ it("keeps the entire docked ship and leaves no countryside above water under its
   };
   const ship = await size(true) - await size(false);
   expect(ship).toBeGreaterThan(0);
-  expect(await size(true, neighbors, roads) - await size(false, neighbors, roads)).toBe(ship);
-  const { batches } = await prepareRealm(site, style, null, undefined, neighbors, roads);
+  expect(await size(true, neighbors, roads)).toBe(await size(false, neighbors, roads));
+  const { batches, rooms } = await prepareRealm(site, style, null, undefined, neighbors, roads);
+  expect(rooms.some(r => r.offset === neighbors.find(n => n.site.id === "greek-ship").route.shift)).toBe(true);
   // No road runs out to the ship any more, so any meadow left there lies under water.
   for (const { vertices: v } of batches) for (let j = 0; j < v.length; j += 9) {
     if (v[j + 8] !== theban.meadow.effect || v[j] < 0 || v[j] > 5 || Math.abs(v[j + 2]) > 4) continue;

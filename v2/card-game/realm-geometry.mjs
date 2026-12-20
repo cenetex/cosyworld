@@ -55,7 +55,11 @@ function ends(site, style, walk) {
   if (r.link?.form === "gangway") {
     // The ship moors behind the quay: neither scene is cut, and a ship drawn
     // into the harbour itself gives way to the one being boarded.
-    for (const cell of [from, to]) cell.style = { ...cell.style, docked: false, berthed: true };
+    const { ship, deck } = berth(r.a.id, r.b.id);
+    for (const cell of [from, to]) cell.style = {
+      ...cell.style, docked: false, ship: false, berthed: true,
+      ...(cell.site.id === ship && { berth: deck }),
+    };
     return [from, to];
   }
   if (r.kind === "door") {
@@ -295,6 +299,10 @@ for (const { from, to, kind } of realmPaths.values()) {
 }
 
 export async function prepareRealm(site, style, walk, cache = (_, __, build) => build(), neighbors = [], roads = neighbors, views = []) {
+  if (!walk) {
+    const mooring = neighbors.find(n => n.route.link?.form === "gangway" && n.route.b.id === site.id);
+    if (mooring) walk = { route: mooring.route, source: mooring.style, leaving: 0, entering: 0 };
+  }
   const cells = ends(site, style, walk);
   const temporary = walk?.entering != null && !walk.route?.continuous ? 3 : 0;
   for (const cell of cells) if (cell.preview) cell.phase = temporary;

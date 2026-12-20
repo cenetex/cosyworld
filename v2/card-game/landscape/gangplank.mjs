@@ -25,7 +25,7 @@ const berths = new Map([
   ["greek-sicily", { offset: [-7.3, -0.15, 6.4], quay: [[0, 3.4], [0, 6.4], [-0.9, 6.4]], deck: [5.2, 0], pier: true }],
   ["greek-egypt-tomb", { offset: [-7.3, -0.15, 6.4], quay: [[0, 3.4], [0, 6.4], [-0.9, 6.4]], deck: [5.2, 0], pier: true }],
   // Black Pond: the ship lies in the open water just off the bank.
-  ["pond", { offset: [6.5, -0.45, 6.62], quay: [[0.6, -0.4]], deck: [-3.4, 0] }],
+  ["pond", { offset: [3.65, -0.39, 2.48], quay: [[0.6, -0.4]], deck: astern }],
   // Willow Landing: out of the river mist the ship lies in the backwater
   // behind the canoe, its stern to the sandy island.
   ["willows-landing", { offset: [1.8, 0.2, -10.5], quay: [[1.4, -1.5]], deck: astern }],

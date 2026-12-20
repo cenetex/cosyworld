@@ -26,6 +26,7 @@ const rooms = {
       night,
       lit: lamp,
       oak,
+      ...(world?.transports?.[id]?.phase === "sea" && { atSea: true }),
       scenery: world?.elysiumCoordinates?.[id]?.scenery,
       lights: [],
       materials: {},
@@ -237,6 +238,9 @@ function neighborhood(input, site, covered, closed, limit) {
     return next && { site: next, style: next.region.describe(view, covered, closed) };
   };
   const known = base => {
+    const ship = world.transports?.[base.id];
+    if (ship && berth(base.id, ship.dock))
+      return new Set(ship.phase === "sea" || closed(ship.dock) ? [] : [ship.dock]);
     const ways = new Set(visibleExits(world, base.id, traveler).filter(id =>
       !closed(id) && openGround(passage(id, base.id))));
     for (const id of approaches.get(base.id) ?? [])
@@ -262,7 +266,7 @@ function neighborhood(input, site, covered, closed, limit) {
       roads.push({ ...cell, route, offset, distance });
     }
   }
-  roads.sort((a, b) => a.distance - b.distance || a.site.id.localeCompare(b.site.id) ||
+  roads.sort((a, b) => Number(b.route.link?.form === "gangway") - Number(a.route.link?.form === "gangway") || a.distance - b.distance || a.site.id.localeCompare(b.site.id) ||
     a.route.b.id.localeCompare(b.route.b.id));
   const neighbors = [];
   for (const cell of roads) {
