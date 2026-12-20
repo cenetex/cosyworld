@@ -45,13 +45,17 @@ district("greek-", [
   ["jocasta-rooms", 51, 4.98, -80.45], ["heracles-altar", 67, 5.1, -77],
   ["road-cithaeron-eleusis", 36, 3.3, -123], ["piraeus", 55, 0, -40],
   ["civic-avenue", 72, .86, -52], ["north-gate", 105, .86, -42],
-  ["demos-house", 135, .86, -40], ["thinkery", 117, .68, -62], ["jury-house", 104, .86, -66],
-  ["acharnae-stall", 139, 1.13, -157],
+  // The Demos house stands against the Assembly, and the jury house against the
+  // Thinkery, each on its neighbour's own floor, so one walks straight across.
+  ["demos-house", 130.9, .86, -43.2], ["thinkery", 117, .68, -62], ["jury-house", 106.3, .68, -62],
+  // The stall lies straight up the market lane, behind Acharnae's own square.
+  ["acharnae-stall", 122.9, 1.13, -157],
   // The olive press stands right beside the wine press, on the same floor.
   ["olive-press", 94.74, 1.13, -142.41],
   ["academy", 91, 1.65, -91], ["academy-porch", 75, 1.65, -94],
   ["academy-court", 59, 1.65, -98], ["academy-walk", 44, 1.65, -101],
-  ["academy-workshop", 29, 1.45, -99], ["academy-gallery", 14, 2.05, -97],
+  // The gallery and the workshop share one floor and one colonnade.
+  ["academy-workshop", 29, 1.45, -99], ["academy-gallery", 17.6, 1.45, -99],
   ["road-sacred-way", 55, 1.4, -51], ["delphi", 39, 2.2, -54],
   ["ion-court", 23, 3.4, -57], ["oeta", 21, 2.65, -49],
   ["trachis", 5, 1.5, -40], ["road-oeta-pass", 22, 2.7, -36],
