@@ -11,7 +11,9 @@ const gates = new Map([
   ["greek-north-gate", { z: -3.8, to: new Set(["greek-city-road-fork"]) }],
   ["greek-mycenae-palace", { z: -2.74 - .72, to: new Set(["greek-argive-jury"]) }],
   ["greek-troy", { z: -3.06, to: new Set(["greek-trojan-camp"]) }],
-  ["greek-argos-sanctuary", { x: -.52, z: -3.91 - 1.07, to: new Set(["greek-corinth"]) }],
+  // Corinth lies far to the east, so the walk out of the shrine's gate bends
+  // gently onto the Corinth road well clear of the stage (`join` units on).
+  ["greek-argos-sanctuary", { x: -.52, z: -3.91 - 1.07, join: 14, to: new Set(["greek-corinth"]) }],
 ]);
 
 export function gateway(from, to) {
@@ -22,7 +24,7 @@ export function gateway(from, to) {
 
 // The walk between standing point `stand` at the gated place and `far` at the
 // other place, given the gated stage's own origin. Returned from `stand` to `far`.
-export function throughGate(stand, far, origin, { x: across = 0, z: depth }, road) {
+export function throughGate(stand, far, origin, { x: across = 0, z: depth, join: reach = 6 }, road) {
   const x = origin[0] + across, z = origin[2], y = stand[1];
   // Straight on through the gate until the camera behind is through it too, then turn.
   const gate = z + depth, beyond = gate - 6.5;
@@ -56,7 +58,7 @@ export function throughGate(stand, far, origin, { x: across = 0, z: depth }, roa
   const side = Math.sign(far[0] - x) || 1;
   const clear = [x + side * 7.4, y, beyond - 1.6];
   curve(points.at(-1), [x, y, beyond - 2.4], [clear[0] - side * 3, y, clear[2]], clear, 12);
-  let join = road.findIndex(p => (p[0] - clear[0]) * side > 6);
+  let join = road.findIndex(p => (p[0] - clear[0]) * side > reach);
   if (join < 0) join = road.length - 1;
   const meet = road[join], next = road[Math.min(join + 1, road.length - 1)];
   const heading = Math.hypot(next[0] - meet[0], next[2] - meet[2]) || 1;
