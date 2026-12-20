@@ -340,8 +340,13 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   const fixed = boarding ? worldOrigin(route.a).map((n, i) => n - route.shift[i]) : worldOrigin(site);
   const approaches = cliffs.flatMap(({ link, offset, phase }) =>
     [link.ends[0], link.ends.at(-1)].map(p => Object.assign(p.map((n, i) => n + offset[i] + fixed[i]), { phase })));
+  // A Greek ship moored at a dock with no road in view still lies in that
+  // dock's own sea: the water and shore are laid around the gangplank walk.
+  const offshore = route?.link?.form === "gangway" && berth(route.a.id, route.b.id) && !joins.length &&
+    [route.a, route.b].every(end => end.region.streamed && end.id.startsWith("greek-"));
+  if (offshore) for (const [x, y, z] of route.paths[0].points) approaches.push([x + fixed[0], y + fixed[1], z + fixed[2]]);
   const aloft = site.id.startsWith("solar-");
-  const country = (joins.length || cliffs.length) && countryside(joins, fixed, style.seed, approaches, aloft);
+  const country = (joins.length || cliffs.length || offshore) && countryside(joins, fixed, style.seed, approaches, aloft);
   if (country) for (const cell of cells) {
     cell.mask = country.clearance(cell.site);
     if (country.crossesBerth && cell.style.docked) cell.style = { ...cell.style, docked: false };

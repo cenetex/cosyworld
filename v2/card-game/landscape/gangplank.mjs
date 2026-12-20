@@ -13,7 +13,17 @@ const berths = new Map([
   ["greek-thrace", { offset: [4, -0.15, -6], quay: [[4, -1], [4, -2.55]], deck: astern }],
   ["greek-tauris", { offset: [0, -0.15, -8.8], quay: [[0, -1], [0, -2.55]], deck: astern }],
   ["greek-ajax-landing", { offset: [4, -0.15, -6], quay: [[4, -1], [4, -2.55]], deck: astern }],
-  ["greek-troy-beach", { offset: [-4.5, -0.15, -6], quay: [[-4.5, -1], [-4.5, -2.55]], deck: astern }],
+  ["greek-troy-beach", { offset: [-4.2, -0.15, -6], quay: [[-4.2, -1], [-4.2, -2.55]], deck: astern }],
+  // Aulis: the ship lies behind the waiting tents' quay, clear of their pennant posts.
+  ["greek-aulis", { offset: [2, -0.15, -6], quay: [[2, -1], [2, -2.55]], deck: astern }],
+  // An island cave or a shore tomb opens onto the water with no quay of its
+  // own: a timber jetty runs straight out of its mouth, and the ship lies
+  // beside the jetty's end, bow or stern to it, the plank over her end.
+  // The jetty turns at its end to meet the plank square, so the plank's posts
+  // stand clear of the walk out along it.
+  ["greek-lemnos", { offset: [5.5, -0.15, 6.4], quay: [[0, 3.4], [0, 6.4], [0.9, 6.4]], deck: [-3.4, 0], pier: true }],
+  ["greek-sicily", { offset: [-7.3, -0.15, 6.4], quay: [[0, 3.4], [0, 6.4], [-0.9, 6.4]], deck: [5.2, 0], pier: true }],
+  ["greek-egypt-tomb", { offset: [-7.3, -0.15, 6.4], quay: [[0, 3.4], [0, 6.4], [-0.9, 6.4]], deck: [5.2, 0], pier: true }],
   // Black Pond: the ship lies in the open water just off the bank.
   ["pond", { offset: [6.5, -0.45, 6.62], quay: [[0.6, -0.4]], deck: [-3.4, 0] }],
   // Willow Landing: out of the river mist the ship lies in the backwater
@@ -40,7 +50,7 @@ export function berthShift(a, b) {
 // Footing from one standing point to the other: along the quay floor to the
 // plank's foot, up or down the plank, and across the deck. p and q share a frame.
 export function gangplank(a, b, p, q) {
-  const { ship, quay, deck: landing } = berth(a, b);
+  const { ship, quay, deck: landing, pier } = berth(a, b);
   const boarding = ship === b;
   const [dock, deck] = boarding ? [p, q] : [q, p];
   const turns = quay.map(([x, z]) => [dock[0] + x, dock[1], dock[2] + z]);
@@ -64,6 +74,7 @@ export function gangplank(a, b, p, q) {
   const plank = { a: edge, b: side };
   return {
     form: "gangway", sign: Math.sign(q[2] - p[2]) || 1, ends, decks, plank,
+    ...(pier && { pier: [dock, ...turns] }),
     center: (edge[0] + side[0]) / 2, y: (edge[1] + side[1]) / 2, z: (edge[2] + side[2]) / 2,
     halfSpan: 0, width: 0, rise: q[1] - p[1], depth: q[2] - p[2],
   };
@@ -71,9 +82,54 @@ export function gangplank(a, b, p, q) {
 
 const oak = "#613a32", plankwood = ["#ba754a", "#a86642", "#b36a4b"], rope = "#cfae7a", brass = "#ca8444";
 
+// A timber jetty along the walk from a dock's mouth to the plank's foot: a
+// planked deck on cross beams, piles down into the water, a low rail of posts.
+// It starts where the dock's own floor ends, so the two never fight.
+const floorEdge = 3.2, pierHalf = 0.68;
+function drawPier({ quad, beam, cylinder }, points) {
+  const [start] = points;
+  const runs = [];
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1], b = points[i];
+    const from = i === 1 ? [a[0], a[1], start[2] + floorEdge] : a;
+    // Each run reaches past its corner by half the jetty's width, so the corners close.
+    const length = Math.hypot(b[0] - from[0], b[2] - from[2]);
+    if (length < 0.05) continue;
+    const ux = (b[0] - from[0]) / length, uz = (b[2] - from[2]) / length;
+    const tail = i < points.length - 1 ? pierHalf : 0.5;
+    runs.push({ a: from, b: [b[0] + ux * tail, b[1], b[2] + uz * tail], ux, uz });
+  }
+  for (const { a, b, ux, uz } of runs) {
+    const length = Math.hypot(b[0] - a[0], b[2] - a[2]);
+    const nx = uz * pierHalf, nz = -ux * pierHalf;
+    const at = (t, side, lift = 0) => [a[0] + (b[0] - a[0]) * t + nx * side, a[1] - 0.012 + lift, a[2] + (b[2] - a[2]) * t + nz * side];
+    const n = Math.max(2, Math.round(length / 0.34));
+    for (let i = 0; i < n; i++) {
+      const s = i / n, e = (i + 1) / n;
+      quad(plankwood[i % 3], [at(s, -1), at(s, 1), at(e, 1), at(e, -1)]);
+      quad(oak, [at(s, -1, -0.09), at(e, -1, -0.09), at(e, 1, -0.09), at(s, 1, -0.09)]);
+      for (const side of [-1, 1]) quad(oak, side < 0
+        ? [at(s, -1), at(e, -1), at(e, -1, -0.09), at(s, -1, -0.09)]
+        : [at(e, 1), at(s, 1), at(s, 1, -0.09), at(e, 1, -0.09)]);
+    }
+    for (let k = 0, piles = Math.max(2, Math.ceil(length / 1.3)); k <= piles; k++) {
+      const t = k / piles;
+      beam(oak, at(t, -1.02, -0.1), at(t, 1.02, -0.1), 0.06);
+      for (const side of [-1, 1]) {
+        const foot = at(t, side * 1.05, -1.1);
+        cylinder(oak, foot, 1.32, 0.075, 0.065, undefined, 0.9, 6);
+      }
+    }
+  }
+}
+
 // The plank itself: cleated boards between the quay edge and the ship's rail,
 // with a rope hand line on each side.
-export function drawGangplank({ quad, beam, cylinder }, { plank: { a, b } }) {
+export function drawGangplank(kit, link) {
+  if (link.pier) drawPier(kit, link.pier);
+  plankway(kit, link);
+}
+function plankway({ quad, beam, cylinder }, { plank: { a, b } }) {
   const dx = b[0] - a[0], dz = b[2] - a[2];
   const length = Math.hypot(dx, dz) || 1;
   const across = [dz / length * 0.48, 0, -dx / length * 0.48];

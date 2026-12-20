@@ -105,8 +105,11 @@ it("closes every world loop, including shore, valley, Theban and streamed crossi
   }
   const placed = new Map();
   let components = 0;
+  // A ship moored at every one of its docks is kept nowhere on the map.
+  const moored = id => [...realmPaths.values()].filter(({ from, to }) => from === id || to === id)
+    .every(({ from, to }) => berth(from, to));
   for (const id of paths.keys()) {
-    if (placed.has(id)) continue;
+    if (placed.has(id) || moored(id)) continue;
     components++;
     placed.set(id, [0, 0, 0]);
     const pending = [id];

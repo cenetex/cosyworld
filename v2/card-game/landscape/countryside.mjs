@@ -7,7 +7,7 @@ import { joinSites, joinedStages, realmPaths, worldOrigin, worldTrails } from ".
 import { noise, samples } from "./relief.mjs";
 import { smoothStep } from "./surfaces.mjs";
 import { theban, bark, foliage, crossingWater } from "../shore-materials.mjs";
-import { causeway } from "./causeway.mjs";
+import { causeway, harbourStone } from "./causeway.mjs";
 import { cloudLevel, cloudSea, onTerrace } from "./clouds.mjs";
 import { rockTone, scarpHeight, steepForm } from "./scarps.mjs";
 
@@ -177,12 +177,12 @@ function drawnRoad({ key, start, finish }) {
 
 // Where no road is laid, the walk goes over the field itself: a strip of the
 // field's own ground, coloured as the cells it crosses, carries the feet.
-function sward(kit, road, fields, grade, staged) {
+function sward(kit, road, fields, grade, staged, ends = [road.points[0], road.points.at(-1)]) {
   const { points } = road;
   const joined = joinedStages(...road.key.split("/"));
   const cell = ([x, , z]) => fields.get(key(Math.round(x / step), Math.round(z / step)));
   // On each stage its own floor shows: the strip sinks just under it there.
-  const sink = ([x, , z]) => .085 * Math.max(...[points[0], points.at(-1)].map(e =>
+  const sink = ([x, , z]) => .085 * Math.max(...ends.map(e =>
     smoothStep((8 - Math.hypot(x - e[0], z - e[2])) / 2.5)));
   let last, lastCells;
   for (const [i, p] of points.entries()) {
@@ -429,11 +429,11 @@ function survey() {
       }
     }
   }
-  for (const { from, to, kind, points, sign, link } of corridors()) {
+  for (const { from, to, kind, points, sign, link, voyage } of corridors()) {
     const startLand = landscape(from), endLand = landscape(to);
     const mask = new Map();
     const road = { key: from + "/" + to, start: district(from), finish: district(to),
-      points: sign > 0 ? points : [...points].reverse() };
+      points: sign > 0 ? points : [...points].reverse(), ...(voyage && { voyage }) };
     if (kind !== "cliff") roads.set(road.key, road);
     for (const [x, y, z] of points) {
       reserve(mask, x, y, z, .76, 3.7);
@@ -799,6 +799,9 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
     let aloftSea = aloftView;
     const over = p => onTerrace(terraces, p, -.3);
     const staged = p => onStage(p[0], p[2]) > .99;
+    // Over a harbour inlet's water, off the floor of either stage the walk joins.
+    const onEnd = (ends, [x, , z]) => ends.some(([u, , v]) =>
+      Math.abs(x - u - .9) < 6.6 && z - v < 3.5 && v - z < 3.3);
     // Runs of a walk, split where test changes; neighbouring runs share their end point.
     const split = (points, test) => {
       const runs = [];
@@ -810,6 +813,8 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
       return runs.filter(run => run.points.length > 1);
     };
     for (const road of roads) {
+      // A voyage between two docks is sailed: the sea between them stays open water.
+      if (road.voyage) continue;
       kit.phase?.(phases.get(road.key));
       const sky = [road.start, road.finish].filter(d => d === "sky").length;
       const stars = [road.start, road.finish].filter(d => d === "stars").length;
@@ -836,7 +841,15 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
       if (!drawnRoad(road)) {
         // What stands along the way still stands there, on the land itself.
         wayside(kit, road);
-        sward(kit, road, fields, grade, staged);
+        // Where the walk leaves a harbour stage over the water, it goes out
+        // along a stone mole on piers, not over a strip of ground in the sea.
+        const ends = [road.points[0], road.points.at(-1)];
+        const afloat = p => inlet(p[0], p[2]) < 1.02 && !onEnd(ends, p);
+        for (const run of split(road.points, afloat)) {
+          const part = { ...road, points: run.points };
+          if (run.on) causeway(kit, part, seed, p => onEnd(ends, p), level, surface, harbourStone);
+          else sward(kit, part, fields, grade, staged, ends);
+        }
         kit.phase?.(0);
         continue;
       }
