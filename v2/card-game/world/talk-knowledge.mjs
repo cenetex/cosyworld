@@ -297,7 +297,7 @@ function offerReport(world, action, event, choice, ordinary = false) {
     const lane = scyllaGuide(speaker) ? null : laneToTell(world, speaker, listener);
     const port = lane && atPort(world, speaker) && !topics.some((t) => t.said);
     const priority = !traveler || topics.some(t => t.said) ||
-      (port && !talkedDirectly(world, speaker, listener, event.seq));
+      (port && speaker !== action.requestOwner && !talkedDirectly(world, speaker, listener, event.seq));
     if (priority === ordinary) continue;
     if (port && reserveLaneKnowledge(world, speaker, listener, event, lane))
       return true;

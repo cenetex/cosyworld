@@ -8,7 +8,8 @@ import {
 } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { applyGeneratedText, narrativeContext } from "../v2/card-game/narrative.mjs";
-import { createQuestTable } from "../v2/card-game/quest-hand.mjs";
+import { createQuestTable, previewRequest } from "../v2/card-game/quest-hand.mjs";
+import { pickedQuestAction } from "../v2/card-game/quest-action.mjs";
 import { sharedContext } from "../v2/card-game/shared-narrator.mjs";
 import {
   knowsLane,
@@ -239,6 +240,26 @@ describe("knowing a lane is personal", () => {
     stowProvisions(s, "greek-piraeus");
     s = reload(s);
     expect(courses(s, "mara")).toEqual(["greek-harbor"]);
+  });
+
+  it("reveals Myrto’s own card on the first tap without spending a second card on directions", () => {
+    const myrto = "greek-shipmaster", table = createQuestTable(text => text);
+    const s = setup("greek-harbor");
+    s.actors[myrto].place = "greek-harbor";
+    s.actors[myrto].trust.vale = 0;
+    const { quest } = previewRequest(table(s, "vale", [myrto])[0], "vale");
+    const { actions } = ask(s, "vale");
+    const { action } = pickedQuestAction(quest, actions);
+    const result = ask(s, "vale", "play", { action });
+    expect(result.ok, result.error).toBe(true);
+    const after = reload(result.world);
+    expect(table(after, "vale", [myrto])[0].quest).toMatchObject({
+      target: "greek-ship", step: { verb: "lay", items: ["greek-provisions"] },
+    });
+    expect(knowsLane(after, "vale", "greek-harbor", "greek-piraeus")).toBe(false);
+    const talk = after.log.findLast(e => e.actorId === "vale" && e.verb === "talk");
+    expect(talk.exchanged.find(e => e.from === myrto).cards).toMatchObject([{ kind: "want" }]);
+    expect(actions.find(a => a.key === action.key).requestOwner).toBeUndefined();
   });
 
   it("reveals Myrto’s request on the next Talk even if the lane went unsaid", () => {

@@ -11,6 +11,8 @@ import {
   closedAny,
   closedBy,
   heldOf,
+  holdQuest,
+  releaseQuest,
   lostOf,
   slotsUsed,
   newWant,
@@ -21,7 +23,7 @@ import { questFactId } from "../knowledge.mjs";
 import { recalled } from "../quest-recall.mjs";
 import { questFor, toldWant } from "../talk-quest.mjs";
 import { revealed } from "../want-talk.mjs";
-import { boxWant, creditOpened, shutBoxesAt } from "./boxes.mjs";
+import { boxIdOpen, boxWant, creditOpened, shutBoxesAt } from "./boxes.mjs";
 import { coordinateEntityActive } from "./elysium-coordinates.mjs";
 import { nameOf, people, places, theName, things } from "./catalog.mjs";
 
@@ -142,6 +144,29 @@ export function placeOffer(s, actor = currentActor(s)) {
     want,
     full: slotsUsed(a) >= MAX_HELD,
   };
+}
+
+export function dropOpenedBoxQuests(s) {
+  for (const [actor, a] of Object.entries(s.actors))
+    for (const held of heldOf(a))
+      if (held.from?.startsWith("quest:box:") && boxIdOpen(s, held.from.slice(10), actor))
+        releaseQuest(a, held);
+}
+export function settleQuests(s) {
+  dropOpenedBoxQuests(s);
+  for (const actor of Object.keys(s.actors).sort()) {
+    if (
+      !(actor === currentActor(s) || controlledByHuman(s, actor)) ||
+      !entityActive(s, actor)
+    )
+      continue;
+    for (const offer of questOffers(s, actor)) {
+      if (offer.kind === "box") continue;
+      if (heldOf(s.actors[actor]).some((held) => sameQuest(held, offer.want)))
+        continue;
+      if (!holdQuest(s, actor, offer.want, offer.id)) break;
+    }
+  }
 }
 
 export function questOffers(s, actor = currentActor(s)) {

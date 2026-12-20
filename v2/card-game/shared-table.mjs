@@ -6,7 +6,7 @@ import { isStaleRefusal, isUncertainRefusal } from "./presentation.mjs";
 import {
   currentActor,
   heldItem,
-  legalActions,
+  resolveLegalAction,
   nameOf,
   seatActors,
 } from "./rules.mjs";
@@ -184,7 +184,7 @@ export function createSharedTable({
   async function submitSharedPlay(action) {
     const world = getWorld();
     if (sharedSending || ownSharedQueued()) return;
-    const current = legalActions(world).find((entry) => entry.key === action.key);
+    const current = resolveLegalAction(world, action);
     if (!current) {
       render();
       return;

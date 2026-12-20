@@ -24,7 +24,7 @@ import { tarotFocusOn } from "./tarot-stories.mjs";
 const wantsToTalk = (s, actor, other) =>
   questsOf(s, actor).some((w) => w.kind === "person" && w.target === other && (!w.step || w.step.verb === "talk"));
 
-function unheardRequest(s, actor, other) {
+export function unheardRequest(s, actor, other) {
   const want = ownerWant(s, other);
   return Boolean(want && !s.actors[other]?.completedQuest &&
     !knowsFact(s, actor, questFactId(other, want)) && revealed(s, other, want, actor));

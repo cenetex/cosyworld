@@ -53,8 +53,11 @@ describe("the quest card behind a resident", () => {
     const legal = legalActions(world);
     const pick = pickedQuestAction(quest, legal);
     expect(pick).toMatchObject({ tap: "Reveal", action: { kind: "talk", target: entry.owner } });
-    expect(pickedQuestAction(quest, legal.filter(a => a !== pick.action))).toBeNull();
+    expect(pickedQuestAction(quest, legal.filter(a => a.key !== pick.action.key))).toBeNull();
     expect(pickedQuestAction({ ...quest, kind: "place" }, legal)).toBeNull();
+    const greeting = pickedQuestAction({ ...quest, key: `offer:${entry.owner}:talk` }, legal);
+    expect(greeting.action.requestOwner).toBeUndefined();
+    expect(pick.action.requestOwner).toBe(entry.owner);
     const after = play(world, pick.action).state;
     expect(tableQuests(after, "vale", [entry.owner])[0].quest.target).toBe("ruby-high-hall-pass");
   });

@@ -72,7 +72,7 @@ import { isWildernessRoom, rescueGuard, wildernessDoor, wildernessLampWays } fro
 import { inRansomTruce } from "./mythic-wrath.mjs";
 import { awaitsRound, opponentOf, standoffFor } from "./standoffs.mjs";
 import { guardsInFight } from "./company.mjs";
-import { talkOpen } from "./talk-cards.mjs";
+import { talkOpen, unheardRequest } from "./talk-cards.mjs";
 
 const ids = Object.keys(things);
 const actorIds = [...Object.keys(forest.people), ...packActorIds];
@@ -597,6 +597,13 @@ function roomLocked(s, here, actor, actions) {
   );
 }
 // Prefer an exact match before dropping the actor from the selection.
+export function resolveLegalAction(s, action, actor = currentActor(s)) {
+  const exact = legalActions(s, actor).find(a => a.key === action?.key);
+  if (exact?.kind !== "talk" || !exact.target || action.requestOwner !== exact.target ||
+      !unheardRequest(s, actor, exact.target)) return exact;
+  return { ...exact, requestOwner: exact.target };
+}
+
 export function matchingActions(s, selected, actor = currentActor(s)) {
   const all = [...new Set(selected)];
   const set = all.filter((id) => id !== actor);
