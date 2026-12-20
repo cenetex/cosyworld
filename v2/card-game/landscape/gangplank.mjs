@@ -6,8 +6,8 @@
 // lands, from where they stand aboard.
 const astern = [0, 1.66];
 const berths = new Map([
-  ["greek-piraeus", { offset: [0, -0.15, -6.6], quay: [[0, -2.55]], deck: astern }],
-  ["greek-harbor", { offset: [2.3, -0.12, -4.4], quay: [[0, -1.25]], deck: astern }],
+  ["greek-piraeus", { offset: [0, -0.15, -5.38], quay: [[0, -2.55]], deck: astern }],
+  ["greek-harbor", { offset: [2, -0.28, 1.25], quay: [[0, -1.35], [1.1, -1.65], [1.1, -2.35]], deck: astern }],
   // The Scylla's docks: each berth is clear of the dock's own rocks, sheds and boats.
   ["greek-pagasae", { offset: [-4, -0.15, -6], quay: [[-4, -1], [-4, -2.55]], deck: astern }],
   ["greek-thrace", { offset: [4, -0.15, -6], quay: [[4, -1], [4, -2.55]], deck: astern }],
@@ -15,7 +15,7 @@ const berths = new Map([
   ["greek-ajax-landing", { offset: [4, -0.15, -6], quay: [[4, -1], [4, -2.55]], deck: astern }],
   ["greek-troy-beach", { offset: [-4.2, -0.15, -6], quay: [[-4.2, -1], [-4.2, -2.55]], deck: astern }],
   // Aulis: the ship lies behind the waiting tents' quay, clear of their pennant posts.
-  ["greek-aulis", { offset: [2, -0.15, -6], quay: [[2, -1], [2, -2.55]], deck: astern }],
+  ["greek-aulis", { offset: [2, -0.15, -5.35], quay: [[2, -1], [2, -2.55]], deck: astern }],
   // An island cave or a shore tomb opens onto the water with no quay of its
   // own: a timber jetty runs straight out of its mouth, and the ship lies
   // beside the jetty's end, bow or stern to it, the plank over her end.

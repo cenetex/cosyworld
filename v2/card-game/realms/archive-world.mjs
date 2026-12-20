@@ -702,7 +702,7 @@ export function archiveWorld(g, { id, seed, night, painting = "", berthed = fals
         [jade, brass],
         12,
       );
-      for (let j = 0; j < 6; j++) {
+      for (let j = 0; j < (berthed ? 4 : 6); j++) {
         const z = -4.7 - j * 0.63;
         timber(-3.48, 0.39, z, 1.17, 0.21, 0.62);
       }
@@ -756,7 +756,7 @@ export function archiveWorld(g, { id, seed, night, painting = "", berthed = fals
     }
     for (let j = 0; j < 7; j++) {
       const x = (j % 2 ? 1 : -1) * (1.71 + roll() * 5),
-        z = -4 - roll() * 6;
+        z = -4 - roll() * 6 - (jetty && berthed && x < 0 ? 8 : 0);
       if (pools) {
         turn(
           x,

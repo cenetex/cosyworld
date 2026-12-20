@@ -169,7 +169,7 @@ function coast({ block, stone, temple, column, cypress, tree, turn, stroke, quad
   const hill = west ? -1 : 1;
   for (let i=0; i<16; i++) {
     const x = 1.7+i*.7, y = Math.min(x*.48,3.64);
-    stone(x*hill,0,-9.4,1.32,y,2.5,ashlar,0,true);
+    stone(x*hill,0,-9.4,1.32,y,/^(piraeus|aulis)$/.test(name) ? 1.74 : 2.5,ashlar,0,true);
     if (/harbor|piraeus/.test(name)) {
       const z = -9.34 + .14*Math.sin(i*23), roof = y+.58+.16*Math.cos(i*11);
       block(x*hill,0,z,.71,roof,1.43,ashlar[(i+1)%3],linen,ashlar[0]);

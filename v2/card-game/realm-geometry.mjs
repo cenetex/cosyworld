@@ -359,7 +359,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   if (country) for (const cell of cells) {
     cell.mask = country.clearance(cell.site);
     if (country.crossesBerth && cell.style.docked) cell.style = { ...cell.style, docked: false };
-    cell.ledge = byCliff(cell.site.id);
+    cell.ledge = byCliff(cell.site.id) && !cell.style.berthed;
     // Solar terraces float: nothing at or under their floor can block a view.
     cell.aloft = cell.site.id.startsWith("solar-") && country.walkway;
     cell.plaza = !cell.ledge && !cell.side && !cell.preview && cell.site.region.streamed && cell.site.id.startsWith("greek-");
@@ -451,7 +451,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   }
   if (aloft && !country) batches.push(...buildTerrain(kit => cloudSea(kit, { terraces: solarTerraces(), seed: style.seed, origin: fixed })));
   if (!batches.length)
-    batches.push(...buildTerrain(({ box }) => box("#292439", [0, 0.25, 0], [6.6, 0.48, 3.8])));
+    batches.push(...buildTerrain(({ box }) => box("#292439", [0, /^(greek-ship|greek-scylla)$/.test(site.id) ? -2 : 0.25, 0], [6.6, 0.48, 3.8])));
   if (views.length || /^(elysium-|greek-(aether|underworld))/.test(site.id))
     batches.push(...buildTerrain(kit => {
       if (views.length) hillTowns(kit, views, fixed, walk, style.night);
