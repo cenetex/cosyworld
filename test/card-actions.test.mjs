@@ -366,6 +366,7 @@ describe("Wait gives way; a wait at sea is Sail (#2027)", () => {
     world.actors.vale.place = "greek-harbor";
     const step = (pick) =>
       (world = play(world, legalActions(world).find(pick)).state);
+    expect(playLabel(shown(world, ["greek-ship"])[0], world)).toBe("Board");
     step((a) => a.kind === "move" && a.target === "greek-ship");
     // Docked, a wait goes nowhere yet, so it stays Wait for every selection.
     for (const cards of [["vale"], ["greek-ship"], ["vale", "greek-ship"]]) {
@@ -375,6 +376,8 @@ describe("Wait gives way; a wait at sea is Sail (#2027)", () => {
     step((a) => a.target === "pond" && a.kind !== "wait");
     expect(world.transports["greek-ship"].phase).toBe("sea");
     const [sail] = shown(world, ["greek-ship"]);
+    expect(playLabel(sail, world)).toBe("Sail on");
+    expect(playText(sail, world)).toBe("Vale sails on.");
     expect(playLabel(sail)).toBe("Wait");
     expect(playText(sail)).toBe("Vale waits one turn.");
     expect(sail.kind).toBe("wait");
@@ -398,7 +401,9 @@ describe("Wait gives way; a wait at sea is Sail (#2027)", () => {
     expect(wait.key).toBe(sail.key);
     expect(playLabel(cardPlay(world, ["vale"]).action)).toBe("Wait");
     expect(shown(world, ["vale"], true).map(playLabel)).toEqual(["Wait"]);
-    expect(play(world, sail).state.transports["greek-ship"]).toMatchObject({
+    const arrived = play(world, sail).state;
+    expect(playLabel(shown(arrived, ["pond"])[0], arrived)).toBe("Go ashore");
+    expect(arrived.transports["greek-ship"]).toMatchObject({
       phase: "arrived",
       dock: "pond",
     });
