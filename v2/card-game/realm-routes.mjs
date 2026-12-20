@@ -22,11 +22,12 @@ function connect(a, b, voyage = false) {
 }
 for (const id of realmPlaces) for (const dest of places[id].exits ?? []) connect(id, dest);
 for (const pack of packDefinitions) for (const route of pack.routes ?? []) connect(route.from, route.to);
-// A crossing aboard the Scylla is a voyage between two of her island and shore
-// docks: a traveller boards at one dock by its gangplank and goes ashore at the
-// other. The link keeps its place on the map, but no one walks it, so it lays
-// no strip of ground over the sea between them.
-for (const gate of crossings) if (!gate.retired) connect(gate.from, gate.to, gate.transport === "greek-scylla");
+// A crossing aboard a ship (the Scylla or the Charybdis) is a voyage between two
+// of her docks: a traveller boards at one dock by its gangplank and goes ashore
+// at the other. The link keeps its place on the map, but no one walks it, so it
+// lays no strip of ground over the sea or the land between them.
+const sailed = new Set(["greek-scylla", "greek-ship"]);
+for (const gate of crossings) if (!gate.retired) connect(gate.from, gate.to, sailed.has(gate.transport));
 for (const { from, to } of forest.reflectionRoutes) connect(from, to);
 for (const { place, docks } of Object.values(transports)) {
   for (const dock of docks) connect(place, dock);

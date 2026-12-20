@@ -23,12 +23,13 @@ function at(id) {
   return { site, id, input, local: site.region.describe(input, closed, closed), actors: [] };
 }
 
+// The harbour and Piraeus reach the pond aboard the Charybdis, a voyage no one walks.
 const crossings = [
   ["greek-acropolis", "greek-athens"], ["greek-olive-press", "greek-wine-press"],
   ["greek-eleusis", "greek-eleusis-lower-precinct"], ["greek-eleusis-lower-precinct", "greek-underworld"],
   ["greek-greek-camp", "greek-trojan-camp-lane"], ["greek-aether", "greek-aether-asphodel"],
   ["greek-aether-asphodel", "greek-aether-bank"], ["greek-cithaeron-shrine", "greek-seven-gates"],
-  ["greek-argive-jury", "greek-mycenae-palace"], ["greek-piraeus", "pond"],
+  ["greek-argive-jury", "greek-mycenae-palace"],
   ["greek-harbor", "greek-ship"], ["greek-piraeus", "greek-ship"],
   ["attic", "pond"], ["attic", "forest-cottage"], ["forest-cottage", "loft"], ["behind-station", "boardyai-parlour"],
   ["wilderness-mirror-tarn", "wilderness-whispering-glade"], ["greek-divine-heights", "solar-cloud-landing"],
@@ -36,7 +37,7 @@ const crossings = [
   ["greek-acharnae", "greek-acharnae-stall"], ["greek-well", "wilderness-willowbrook-bridge"],
   ["greek-north-gate", "greek-road-athens-marathon"], ["greek-assembly", "greek-demos-house"],
   ["greek-jury-house", "greek-thinkery"], ["greek-academy-gallery", "greek-academy-workshop"],
-  ["greek-road-royal", "greek-troy"], ["greek-harbor", "pond"],
+  ["greek-road-royal", "greek-troy"],
   ["greek-scylla", "greek-lemnos"], ["greek-scylla", "greek-sicily"], ["greek-scylla", "greek-egypt-tomb"],
   ["greek-scylla", "greek-aulis"], ["greek-scylla", "greek-troy-beach"], ["greek-ajax-landing", "greek-greek-camp"],
   ["pavilion", "willows-bank"], ["greek-ship", "loft"],
