@@ -166,3 +166,17 @@ describe("players in a shared world", () => {
     expect(s.items.lamp.holder).toBe("vale");
   });
 });
+
+describe("boarding at a berth you walked to", () => {
+  it("hears the lane home from the Piraeus pilot, then boards the called ship", () => {
+    let s = createWorld({ seed: 7 });
+    s.crossings["pond-greek-harbor"].discovered = true;
+    s.actors.vale.place = "greek-piraeus";
+    s.turn = s.revision = 50;
+    Object.assign(s.transports["greek-ship"], { dock: "greek-harbor", phase: "docked" });
+    s = act(s, (a) => a.kind === "talk" && a.target === "greek-piraeus-pilot");
+    expect(s.log.some((l) => l.text.includes("Ships for The Wine-Dark Harbor leave from Piraeus Quays."))).toBe(true);
+    for (let i = 0; i < 4 && s.transports["greek-ship"].dock !== "greek-piraeus"; i++) s = wait(s);
+    expect(legalActions(s).some((a) => a.kind === "move" && a.target === "greek-ship")).toBe(true);
+  });
+});

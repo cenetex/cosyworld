@@ -12,6 +12,7 @@ import {
   laneConditions,
   laneBetween,
   lanesFrom,
+  learnLane,
 } from "../pack-transport.mjs";
 import { nameOf } from "./catalog.mjs";
 
@@ -118,3 +119,18 @@ export const laneFactText = (id) => {
     ? laneFact(from, to).text
     : null;
 };
+
+// A resident who keeps a ship's berth tells a traveller who talks with them
+// the first lane from that berth the traveller doesn't know yet, so someone
+// who walked to the quay can board.
+export function tellBerthLane(s, speaker, listener, home) {
+  const here = s.actors[speaker]?.place;
+  if (!here || here !== home) return null;
+  for (const t of Object.values(transports)) {
+    if (!t.docks.includes(here)) continue;
+    const to = lanesFrom(t, here).find((to) =>
+      entityActive(s, to) && knowsLane(s, speaker, here, to) && !knowsLane(s, listener, here, to));
+    if (to && learnLane(s, listener, here, to)) return laneFact(here, to);
+  }
+  return null;
+}
