@@ -787,21 +787,54 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
     kit.phase?.(0);
     const surface = ([x, y, z]) => fields.get(key(Math.round(x / step),
       Math.round(z / step)))?.point[1] ?? y;
-    let sky = aloftView;
+    let aloftSea = aloftView;
     const over = p => onTerrace(terraces, p, -.3);
+    const staged = p => onStage(p[0], p[2]) > .99;
+    // Runs of a walk, split where test changes; neighbouring runs share their end point.
+    const split = (points, test) => {
+      const runs = [];
+      for (const p of points) {
+        const here = test(p);
+        if (runs.at(-1)?.on !== here) runs.push({ on: here, points: runs.length ? [runs.at(-1).points.at(-1)] : [] });
+        runs.at(-1).points.push(p);
+      }
+      return runs.filter(run => run.points.length > 1);
+    };
     for (const road of roads) {
       kit.phase?.(phases.get(road.key));
-      if (!drawnRoad(road)) {
-        // What stands along the way still stands there, on the land itself.
-        wayside(kit, road);
-        sward(kit, road, fields, grade, p => onStage(p[0], p[2]) > .99);
+      const sky = [road.start, road.finish].filter(d => d === "sky").length;
+      const stars = [road.start, road.finish].filter(d => d === "stars").length;
+      if (stars === 1) {
+        // A star bridge belongs to Elysium: past Elysium's own ground the walk
+        // goes on over the field, as any walk that is no road does.
+        const home = road.start === "stars" ? road.points[0] : road.points.at(-1);
+        const starry = p => Math.hypot(p[0] - home[0], p[2] - home[2]) < 24 &&
+          fields.get(key(Math.round(p[0] / step), Math.round(p[2] / step)))?.region === "stars";
+        for (const run of split(road.points, starry)) {
+          const part = { ...road, points: run.points };
+          if (run.on) trail(kit, part, surface, seed, (_, p) => grade(road, p));
+          else sward(kit, part, fields, grade, staged);
+        }
         kit.phase?.(0);
         continue;
       }
-      if (aloftView && (road.start === "sky" || road.finish === "sky")) {
+      if (sky === 1 && !aloftView) {
+        // Seen from the land, the long walk up to Cloud Landing crosses that land.
+        sward(kit, road, fields, grade, staged);
+        kit.phase?.(0);
+        continue;
+      }
+      if (!drawnRoad(road)) {
+        // What stands along the way still stands there, on the land itself.
+        wayside(kit, road);
+        sward(kit, road, fields, grade, staged);
+        kit.phase?.(0);
+        continue;
+      }
+      if (aloftView && sky) {
         // Over the sunken land a walk becomes a causeway; on solid ground it
-        // stays a trail. Neighbouring runs share their end point.
-        sky = true;
+        // crosses the field itself. Neighbouring runs share their end point.
+        aloftSea = true;
         const both = road.start === road.finish;
         const runs = [];
         for (const p of road.points) {
@@ -813,12 +846,13 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
           if (run.points.length < 2) continue;
           const part = { ...road, points: run.points };
           if (run.aloft) causeway(kit, part, seed, over, level, surface);
-          else trail(kit, part, surface, seed, (_, p) => grade(road, p));
+          else if (both) trail(kit, part, surface, seed, (_, p) => grade(road, p));
+          else sward(kit, part, fields, grade, staged);
         }
       } else trail(kit, road, surface, seed, grade);
       kit.phase?.(0);
     }
-    if (sky) cloudSea(kit, { terraces, seed });
+    if (aloftSea) cloudSea(kit, { terraces, seed });
     for (const [k, p] of fields) {
       const q = fields.get(k + 1), r = fields.get(k + 65537), s = fields.get(k + 65536);
       if (!q || !r || !s) continue;
