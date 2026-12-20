@@ -338,7 +338,7 @@ function grove({ cylinder, quad, rock }, x, y, z, region, h, roll) {
 }
 
 const harbors = [
-  "piraeus", "aulis", "pagasae", "ajax-landing", "thrace", "troy-beach", "troy", "ship", "scylla",
+  "piraeus", "aulis", "pagasae", "ajax-landing", "thrace", "troy-beach", "ship", "scylla",
 ].map(name => worldOrigin({ id: "greek-" + name, region: { streamed: true } }));
 const seaLevel = .18;
 
