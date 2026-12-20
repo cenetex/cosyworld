@@ -37,7 +37,7 @@ const crossings = [
   ["greek-north-gate", "greek-road-athens-marathon"], ["greek-assembly", "greek-demos-house"],
   ["greek-jury-house", "greek-thinkery"], ["greek-academy-gallery", "greek-academy-workshop"],
   ["greek-road-royal", "greek-troy"], ["greek-harbor", "pond"],
-  ["pavilion", "willows-bank"],
+  ["pavilion", "willows-bank"], ["greek-ship", "loft"],
 ];
 const paths = full ? [...realmPaths.values()].map(({ from, to }) => [from, to]) : crossings;
 const checks = paths.flatMap(([a, b]) => [[a, b], [b, a]]);

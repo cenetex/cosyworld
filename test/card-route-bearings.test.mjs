@@ -105,8 +105,12 @@ it("closes every world loop, including shore, valley, Theban and streamed crossi
   }
   const placed = new Map();
   let components = 0;
+  // A ship whose every crossing is a gangplank lies at whichever berth it is
+  // boarded from, so its own scene has no fixed place to agree with.
+  const moored = id => !paths.get(id).length &&
+    [...realmPaths.values()].some(({ from, to }) => [from, to].includes(id) && berth(from, to));
   for (const id of paths.keys()) {
-    if (placed.has(id)) continue;
+    if (placed.has(id) || moored(id)) continue;
     components++;
     placed.set(id, [0, 0, 0]);
     const pending = [id];
