@@ -168,7 +168,7 @@ describe("players in a shared world", () => {
 });
 
 describe("boarding at a berth you walked to", () => {
-  it("hears the lane home from the Piraeus pilot, then boards the called ship", () => {
+  it("hears the lane home from the Piraeus pilot once the ship is called, then boards", () => {
     let s = createWorld({ seed: 7 });
     s.crossings["pond-greek-harbor"].discovered = true;
     s.actors.vale.place = "greek-piraeus";

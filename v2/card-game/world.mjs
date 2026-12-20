@@ -862,7 +862,9 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       if (told?.topicId) topicChoice = told;
       else if (told?.replyText) text = told.replyText;
       else if (told) text = choiceText(applyPackChoice(s, told, { mode: "talk", turn }), a.actor);
-      if (controlledByHuman(s, a.actor) && !controlledByHuman(s, a.target)) {
+      // An authored line at a berth takes the place of the lane its speaker
+      // would tell, so a traveller who knows no lane from there hears one too.
+      if (told && !told.topicId && controlledByHuman(s, a.actor) && !controlledByHuman(s, a.target)) {
         const lane = tellBerthLane(s, a.target, a.actor, homeOf(a.target, s));
         if (lane) text += ` ${lane.text}`;
       }

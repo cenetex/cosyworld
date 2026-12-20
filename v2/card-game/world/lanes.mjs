@@ -120,16 +120,18 @@ export const laneFactText = (id) => {
     : null;
 };
 
-// A resident who keeps a ship's berth tells a traveller who talks with them
-// the first lane from that berth the traveller doesn't know yet, so someone
-// who walked to the quay can board.
+// A resident who keeps a ship's berth tells a traveller who knows no lane
+// from it an open lane from that berth, so someone who walked to the quay
+// can board once the ship comes.
 export function tellBerthLane(s, speaker, listener, home) {
   const here = s.actors[speaker]?.place;
   if (!here || here !== home) return null;
-  for (const t of Object.values(transports)) {
+  for (const [id, t] of Object.entries(transports)) {
     if (!t.docks.includes(here)) continue;
-    const to = lanesFrom(t, here).find((to) =>
-      entityActive(s, to) && knowsLane(s, speaker, here, to) && !knowsLane(s, listener, here, to));
+    const lanes = lanesFrom(t, here).filter((to) => entityActive(s, to));
+    if (lanes.some((to) => knowsLane(s, listener, here, to))) continue;
+    const to = lanes.find((to) => knowsLane(s, speaker, here, to) &&
+      conditionsMet(s, t.packId, laneBetween(t, here, to).opensWith));
     if (to && learnLane(s, listener, here, to)) return laneFact(here, to);
   }
   return null;
