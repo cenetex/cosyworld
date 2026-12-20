@@ -30,6 +30,15 @@ it("picks the Attic mirror at two aspect ratios and the reflection back across t
   expect(pickFrame(pond, 470, 331)).toBe("station");
 });
 
+it.each([[960, 540, 586, 48], [375, 812, 271, 256]])("picks the spiral on the moored sail at %i px", (w, h, x, y) => {
+  const pond = frame("pond", ["vale"], w, h);
+  const site = routeSite("greek-ship"), route = joinSites(site, pond.site);
+  pond.terrain.neighbors = [{ site, route, offset: route.shift }];
+  expect(pickFrame(pond, x, y)).toBe(site.id);
+  pond.terrain.neighbors = [];
+  expect(pickFrame(pond, x, y)).not.toBe(site.id);
+});
+
 it("puts a keeper in front of the yard entrance", () => {
   const station = frame("station", ["vale", "moth", "keeper"]);
   expect(pickFrame(station, 281, 247)).toBe("keeper");

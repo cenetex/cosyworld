@@ -700,7 +700,8 @@ export function createShoreView({
     if (state.company) state.actors = state.actors.filter(a => !a.leaving);
     walk.finish?.();
     const streamed = !!walk.route;
-    const keep = walk.route?.continuous;
+    const keep = walk.route?.continuous && (walk.route.link?.form === "gangway" ||
+      !state.terrain.neighbors.some(n => n.route.link?.form === "gangway" && n.route.b.id === state.id));
     if (walk.trail) state.region = state.site.region;
     walk = false;
     if (streamed || state.terrain.roads.some(r => r.phase || r.scenery)) {

@@ -40,6 +40,8 @@ const crossings = [
   ["greek-road-royal", "greek-troy"],
   ["greek-scylla", "greek-lemnos"], ["greek-scylla", "greek-sicily"], ["greek-scylla", "greek-egypt-tomb"],
   ["greek-scylla", "greek-aulis"], ["greek-scylla", "greek-troy-beach"], ["greek-ajax-landing", "greek-greek-camp"],
+  ["greek-scylla", "greek-pagasae"], ["greek-scylla", "greek-thrace"], ["greek-scylla", "greek-tauris"],
+  ["greek-ajax-landing", "greek-scylla"], ["willows-landing", "greek-ship"], ["hoppycat-signal-jetty", "greek-ship"],
   ["pavilion", "willows-bank"], ["greek-ship", "loft"],
 ];
 // A voyage between two of the Scylla's docks is sailed, never walked.

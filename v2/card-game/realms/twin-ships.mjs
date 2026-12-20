@@ -17,10 +17,10 @@ function hull({ quad, stroke, triangle }, paint, gate) {
     for (const sign of [-1, 1]) {
       const open = gate === "side" && sign > 0 && Math.abs(mid + .9) < .83 ||
         gate === "bow" && mid > 3.85 || gate === "stern" && mid < -3.85;
-      const edge = (x, h, width = 1) => [x, h, sign * beam(x) * width];
+      const edge = (x, h, width = 1) => [x * (1 - .19 * Math.max(0, .49-h)), h, sign * beam(x) * width];
       const rail = (x, dy = 0) => edge(x, (open ? .65 : rim(x)) + dy);
       const band = (lo, hi, color) => quad(lo(a), lo(b), hi(b), hi(a), color);
-      band(x => [x, -.53, 0], x => edge(x, .04, .83), ink);
+      band(x => [x * .77, -.53, 0], x => edge(x, .04, .83), ink);
       band(x => edge(x, .04, .83), x => edge(x, .39, .96), i % 2 ? cedar : "#823d31");
       band(x => edge(x, .39, .96), x => edge(x, .49), gold);
       band(x => edge(x, .49), x => rail(x, -.06), paint);
@@ -30,13 +30,25 @@ function hull({ quad, stroke, triangle }, paint, gate) {
       band(x => rail(x), inner, linen);
       band(inner, x => edge(x, .65, .95), cedar);
       stroke([rail(a), rail(b)], ink, 1.45);
-      if (i % 2) triangle(rail(a, -.1), rail(b, -.1), rail(mid, -.25), linen);
+      if (i % 2) triangle(rail(a, -.1), rail(b, -.1), edge(mid, rim(mid) - .25, 1.012), linen);
     }
   }
   for (let k = -6; k <= 6; k++) stroke(Array.from({ length: sections + 1 }, (_, i) => {
     const x = half * (2 * i / sections - 1);
     return [x, .654, beam(x) * k / 7];
   }), "#855039", .84);
+}
+
+function carving({ quad, stroke, triangle }, side, paint) {
+  const point = (x, y, z = 0) => [side * x, y, z];
+  const spine = [[4.79,1.17],[5.12,1.29],[5.39,1.69],[5.33,1.97],[5.07,2.11],[4.82,2.05],[4.68,1.88]];
+  const outer = spine.map(([x,y]) => point(x,y));
+  const inner = [[4.73,1.28],[4.91,1.53],[5.13,1.75],[5.12,1.86],[5,1.96],[4.83,1.95],[4.68,1.88]].map(([x,y]) => point(x,y));
+  for (let i = 1; i < spine.length; i++) quad(outer[i-1],outer[i],inner[i],inner[i-1],paint);
+  stroke(outer, gold, 4);
+  stroke(inner, cedar, 2);
+  triangle(point(5.18,2.03), point(5.32,1.86), point(5.54,2.28), gold);
+  stroke([point(5.25,1.76,.02), point(5.25,1.84,.02)], linen, 5);
 }
 
 function rig({ quad, triangle, block, stroke, turn }, scylla, paint, moored) {
@@ -93,10 +105,12 @@ export function twinShip(art, g, { id, night, berth }) {
   const scylla = id === "greek-scylla", paint = scylla ? "#9e2d36" : "#12465a";
   const gate = berth?.[0] < 0 ? "stern" : berth?.[0] > 0 ? "bow" : berth ? "side" : null;
   hull(art, paint, gate);
+  if (gate !== "stern") carving(art, -1, paint);
+  if (gate !== "bow") carving(art, 1, paint);
   rig(art, scylla, paint, !!berth);
   for (const x of [-3.58, 3.58]) {
     const z = -1.09;
-    art.turn(x, 1, z, [[0,.09],[.4,.07],[.44,.16,gold],[.72,.13,night ? "#fff399" : "#db9047"],[.84,.04,ink]], [cedar], 8);
+    art.turn(x, .65, z, [[0,.1],[.75,.07],[.79,.16,gold],[1.07,.13,night ? "#fff399" : "#db9047"],[1.19,.04,ink]], [cedar], 8);
     if (night) g.light(x, 1.58, z, .87);
   }
   if (berth) return;
