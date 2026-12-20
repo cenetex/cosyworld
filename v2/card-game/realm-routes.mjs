@@ -116,6 +116,11 @@ function sourcePath(a, b, width, kind, reach = 4.1) {
   return ends;
 }
 
+function straight(a, b) {
+  const n = Math.max(12, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) * 1.6));
+  return Array.from({ length: n + 1 }, (_, i) => a.map((v, k) => v + (b[k] - v) * (k === 1 ? smoothStep(i / n) : i / n)));
+}
+
 function portApproach() {
   const pass = terrace("greek-piraeus", "greek-road-saronic");
   const [port, , quay] = anchor({ id: "greek-piraeus", region: { streamed: true } });
@@ -125,6 +130,16 @@ function portApproach() {
     const rise = pass.rise * smoothStep((edge - x) / (2 * pass.halfSpan));
     return mix(y, level + rise, smoothStep((quay + 8 - z) / 2.8));
   };
+}
+
+// Two Greek stages side by side on one floor are joined, not linked by a path:
+// the walk goes straight across from one floor to the other.
+const shores = /aether|underworld|lemnos|thrace|troy-beach|tauris|aulis|pagasae|sicily|egypt-tomb|scylla|ajax-landing/;
+export function joinedStages(a, b) {
+  if (![a, b].every(id => id.startsWith("greek-") && !assigned(id) && !shores.test(id))) return false;
+  if (passage(a, b) !== "path") return false;
+  const p = standing(a), q = standing(b);
+  return Math.abs(p[1] - q[1]) < .3 && Math.hypot(p[0] - q[0], p[2] - q[2]) < 18;
 }
 
 let trails;
@@ -137,8 +152,10 @@ function surveyTrails() {
     const p = standing(from), q = standing(to);
     const sign = direction(p, q);
     const reach = from === "greek-cithaeron-shrine" ? .25 : 4.1;
-    let points = sourcePath(...(sign > 0 ? [p, q] : [q, p]), Math.abs(q[0] - p[0]), kind, reach);
-    if (kind !== "stars") foldTrail(points, sign > 0 ? from : to, sign > 0 ? to : from, kind);
+    const joined = joinedStages(from, to);
+    let points = joined ? straight(...(sign > 0 ? [p, q] : [q, p])) :
+      sourcePath(...(sign > 0 ? [p, q] : [q, p]), Math.abs(q[0] - p[0]), kind, reach);
+    if (kind !== "stars" && !joined) foldTrail(points, sign > 0 ? from : to, sign > 0 ? to : from, kind);
     const gated = gateway(from, to);
     if (gated) {
       // Leave a gated place through its gate, not off the side of the stage.
