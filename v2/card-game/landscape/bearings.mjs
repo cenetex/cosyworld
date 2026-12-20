@@ -61,7 +61,7 @@ district("greek-", [
   // Mycenae's Lion Gate opens onto the Argive jury house, which lies straight behind it.
   // The farm keeps north of the shrine's road to Corinth, so that road runs clear past it.
   ["argive-jury", 79, 1.4, -28], ["argive-farm", 96, .5, -31], ["mycenae-palace", 77, 1.4, -13],
-  ["corinth", 118, 3.6, -29], ["troezen", 134, .2, -26], ["road-troezen-coast", 157, .6, -38],
+  ["corinth", 118, 3.6, -29], ["troezen", 138, .2, -25], ["road-troezen-coast", 157, .6, -38],
   ["troy", -100, .8, -33], ["trojan-camp", -115, .5, -29], ["greek-camp", -83, 0.4, -32],
   ["trojan-camp-lane", -82, 0.3, -14], ["ajax-landing", -69, 0, -45],
   ["ajax-household", -75, 0.3, -1], ["ajax-grave", -93, 0.8, -7],
