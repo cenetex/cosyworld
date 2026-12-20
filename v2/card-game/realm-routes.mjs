@@ -211,6 +211,9 @@ function surveyTrails() {
         const end = standing(to);
         p[1] = Math.max(p[1], mix(p[1], end[1], smoothStep((20 - Math.hypot(x - end[0], z - end[2])) / 6)));
       }
+      // Willow Bank's lane keeps to the bank's own sand while it is on it.
+      if (from === "pavilion" && to === "willows-bank")
+        p[1] = mix(p[1], standing(to)[1], smoothStep((-29.5 - x) / 2.5));
       if (from === "greek-harbor" && to === "pond")
         p[1] = mix(p[1], bankHeight(z), smoothStep((z + 1) / 3));
       if (from === "greek-battlefield" && to === "greek-polynices-hollow") {

@@ -39,6 +39,7 @@ const crossings = [
   ["greek-road-royal", "greek-troy"], ["greek-harbor", "pond"],
   ["greek-scylla", "greek-lemnos"], ["greek-scylla", "greek-sicily"], ["greek-scylla", "greek-egypt-tomb"],
   ["greek-scylla", "greek-aulis"], ["greek-scylla", "greek-troy-beach"], ["greek-ajax-landing", "greek-greek-camp"],
+  ["pavilion", "willows-bank"], ["greek-ship", "loft"],
 ];
 // A voyage between two of the Scylla's docks is sailed, never walked.
 const paths = full ? [...realmPaths.values()].filter(p => !p.voyage).map(({ from, to }) => [from, to]) : crossings;

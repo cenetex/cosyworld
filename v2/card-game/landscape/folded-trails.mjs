@@ -35,7 +35,76 @@ const fans = {
   },
 };
 
+// Walks into the hand-built forest that keep to a lane laid by hand: the
+// turns (world x, z) the walk passes, from the left end to the right one.
+// `keep` holds the walk as surveyed up to the turn nearest it (from the left
+// end), `rejoin` from the turn nearest it on (to the right end).
+const lanes = {
+  // Down from the harbour road past the end of the station yard's back wall,
+  // then across the front of the yard to the pond: not through the yard.
+  "greek-harbor": {
+    pond: { keep: [-16.2, -25], turns: [[-18.2, -14], [-18.9, -8.4], [-18.1, -2], [-15.6, 2.9], [-11, 5], [-5.8, 6.3]] },
+  },
+  // Out along the pond bank south of the pine wood, round the wood's eastern
+  // edge and up onto the Piraeus road.
+  pond: {
+    "greek-piraeus": { turns: [[4.6, 7.6], [11.5, 9.3], [19, 10.2], [26.8, 9.1], [32.6, 2.6], [35, -7], [36, -17.5]], rejoin: [36.7, -30.2] },
+  },
+  // Across the open sand of Willow Bank, clear of the willow hedge along its back.
+  "willows-bank": {
+    pavilion: { turns: [[-45.6, 16.6], [-38.5, 17.1], [-31, 16.5], [-24, 14.8]] },
+  },
+};
+
+function layLane(points, { keep, turns, rejoin }) {
+  const nearest = ([x, z]) => points.reduce((best, p, i) =>
+    Math.hypot(p[0] - x, p[2] - z) < Math.hypot(points[best][0] - x, points[best][2] - z) ? i : best, 0);
+  const head = keep ? nearest(keep) : 0, tail = rejoin ? nearest(rejoin) : points.length - 1;
+  const from = points[head], to = points[tail];
+  const knots = [[from[0], from[2]], ...turns, [to[0], to[2]]];
+  const before = points[Math.max(0, head - 3)], after = points[Math.min(points.length - 1, tail + 3)];
+  const lead = head ? [before[0], before[2]] : knots[0].map((v, k) => 2 * v - knots[1][k]);
+  const trail = tail < points.length - 1 ? [after[0], after[2]] : knots.at(-1).map((v, k) => 2 * v - knots.at(-2)[k]);
+  const ring = [lead, ...knots, trail];
+  // Centripetal Catmull-Rom through the turns, so the lane never loops.
+  const dense = [];
+  for (let i = 1; i < ring.length - 2; i++) {
+    const [p0, p1, p2, p3] = ring.slice(i - 1, i + 3);
+    const gap = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]) ** .5 || 1e-4;
+    const t1 = gap(p0, p1), t2 = t1 + gap(p1, p2), t3 = t2 + gap(p2, p3);
+    const lerp = (a, b, ta, tb, t) => a.map((v, k) => (tb - t) / (tb - ta) * v + (t - ta) / (tb - ta) * b[k]);
+    for (let s = 0; s < 24; s++) {
+      const t = t1 + (t2 - t1) * s / 24;
+      const a1 = lerp(p0, p1, 0, t1, t), a2 = lerp(p1, p2, t1, t2, t), a3 = lerp(p2, p3, t2, t3, t);
+      const b1 = lerp(a1, a2, 0, t2, t), b2 = lerp(a2, a3, t1, t3, t);
+      dense.push(lerp(b1, b2, t1, t2, t));
+    }
+  }
+  dense.push(knots.at(-1));
+  const along = [0];
+  for (let i = 1; i < dense.length; i++) along.push(along[i - 1] + Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]));
+  const total = along.at(-1), n = Math.max(12, Math.round(total * 1.55));
+  const height = f => {
+    const at = head + f * (tail - head), i = Math.min(tail - 1, Math.floor(at)), w = at - i;
+    return points[i][1] * (1 - w) + points[i + 1][1] * w;
+  };
+  const lane = [];
+  for (let k = 1, j = 0; k < n; k++) {
+    const s = total * k / n;
+    while (along[j + 1] < s) j++;
+    const w = (s - along[j]) / (along[j + 1] - along[j] || 1);
+    lane.push([dense[j][0] * (1 - w) + dense[j + 1][0] * w, height(k / n), dense[j][1] * (1 - w) + dense[j + 1][1] * w]);
+  }
+  points.splice(head + 1, tail - head - 1, ...lane);
+}
+
 export function foldTrail(points, left, right, kind) {
+  bend(points, left, right, kind);
+  const lane = lanes[left]?.[right];
+  if (lane) layLane(points, lane);
+}
+
+function bend(points, left, right, kind) {
   const forward = fans[left]?.[right], controls = forward ?? fans[right]?.[left];
   if (!controls && (isVault(left) || isVault(right))) return approachVault(points, isVault(right));
   const a = points[0], b = points.at(-1);

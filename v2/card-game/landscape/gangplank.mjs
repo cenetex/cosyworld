@@ -29,6 +29,9 @@ const berths = new Map([
   // Willow Landing: out of the river mist the ship lies in the backwater
   // behind the canoe, its stern to the sandy island.
   ["willows-landing", { offset: [1.8, 0.2, -10.5], quay: [[1.4, -1.5]], deck: astern }],
+  // Sail loft: its deck runs out over the water at the back, and the ship lies
+  // off the deck's far edge, so the loft is boarded over the stern like a quay.
+  ["loft", { offset: [0.9, 0.2, -11.3], quay: [[0.9, -1.4], [0.9, -7.35]], deck: astern }],
   // Out along the Signal Jetty's pier, then across to the bow of the ship lying off it.
   ["hoppycat-signal-jetty", { offset: [-6.3, -0.15, -9.7], quay: [[0.9, -2.5], [0.9, -9.7], [0.3, -9.7]], deck: [5.2, 0] }],
 ]);
