@@ -62,8 +62,9 @@ district("greek-", [
   // Mycenae's Lion Gate opens onto the Argive jury house, which lies straight behind it.
   ["argive-jury", 79, 1.4, -28], ["argive-farm", 99, .5, -20], ["mycenae-palace", 77, 1.4, -13],
   ["corinth", 118, 3.6, -29], ["troezen", 134, .2, -26], ["road-troezen-coast", 157, .6, -38],
-  // The Trojan camp lies straight behind Troy's gate, so the opened gate leads into it.
-  ["troy", -100, .8, -33], ["trojan-camp", -100, .5, -50], ["greek-camp", -83, 0.4, -32],
+  // The Trojan camp lies straight behind Troy's gate, so the opened gate leads into it
+  // (its standing point in line with the gate).
+  ["troy", -100, .8, -33], ["trojan-camp", -99.1, .5, -50], ["greek-camp", -83, 0.4, -32],
   ["trojan-camp-lane", -82, 0.3, -14], ["ajax-landing", -69, 0, -45],
   ["ajax-household", -75, 0.3, -1], ["ajax-grave", -93, 0.8, -7],
   ["road-royal", -117, 1.1, -44], ["susa", -133, 1.4, -42],
