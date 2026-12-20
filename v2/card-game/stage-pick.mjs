@@ -20,7 +20,7 @@ const paintings = {
   station: [["behind-station", .54, .38, .19, .2], ["pond", .86, .43, .08, .17]],
 };
 
-export function pickFrame(state, x, y) {
+export function pickFrame(state, x, y, landmark = id => id) {
   const { camera, width, height, level, actors, region, site, terrain, style } = state;
   const project = point => projectFoot(point, camera, width, height, level);
   const hit = (p, rx, ry, lift = 0) => p.depth > .45 &&
@@ -45,7 +45,7 @@ export function pickFrame(state, x, y) {
   for (const [id, [x, y, z], size] of state.floorPicks ?? [])
     if (hit(project({ x, y, z }), size * .6, size * .6, size * .4)) return id;
   for (const [id, x, y, z, rx, ry, flag] of landmarks[site.id] ?? [])
-    if ((!flag || style[flag]) && hit(project({ x, y, z }), rx, ry)) return id;
+    if ((!flag || style[flag]) && hit(project({ x, y, z }), rx, ry)) return landmark(id);
 
   const ways = [];
   function trail(id, route, leg, reverse) {
@@ -59,39 +59,43 @@ export function pickFrame(state, x, y) {
   if (!region.streamed) region.paths.forEach(({ from, to }, leg) => {
     if (site.id === from || site.id === to) trail(site.id === from ? to : from, region, leg, site.id === to);
   });
-  for (const { route, site: neighbor } of terrain.neighbors)
+  for (const { route, site: neighbor } of terrain.roads)
     if (route.b.id === site.id && route.kind !== "mirror") trail(neighbor.id, route, 0, true);
   return ways.sort((a, b) => a.distance - b.distance)[0]?.id;
 }
 
-function pickStage(stage, frame, x, y) {
+function pickStage(stage, frame, x, y, landmark) {
   for (const selector of ['[data-item][data-covered="false"]', '.stage-figure[data-resident], #cast .portrait:not([data-shore-model])']) {
     for (const el of stage.querySelectorAll(selector)) {
       if (el.closest('[aria-hidden="true"].portrait, [data-removing], [data-shore-leaving], [data-shore-extra]') ||
-          !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+          el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) === false) continue;
       const r = el.getBoundingClientRect();
-      if (oval(x, y, r.left + r.width / 2, r.top + r.height / 2, r.width * .44, r.height * .5))
+      if (r.width && r.height && oval(x, y, r.left + r.width / 2, r.top + r.height / 2, r.width * .44, r.height * .5))
         return el.dataset.item ?? el.dataset.resident ?? el.dataset.avatar;
     }
   }
   if (stage.dataset.shore) {
     if (!frame || frame.id !== stage.dataset.shore) return;
     const r = stage.getBoundingClientRect();
-    return pickFrame(frame, (x - r.left) * frame.width / r.width, (y - r.top) * frame.height / r.height);
+    return pickFrame(frame, (x - r.left) * frame.width / r.width, (y - r.top) * frame.height / r.height, landmark);
   }
   const art = stage.querySelector("#backdrop"), r = art.getBoundingClientRect();
   for (const [id, u, v, w, h] of paintings[art.dataset.place] ?? [])
-    if (oval(x, y, r.left + u * r.width, r.top + v * r.height, w * r.width, h * r.height)) return id;
+    if (oval(x, y, r.left + u * r.width, r.top + v * r.height, w * r.width, h * r.height)) return landmark(id);
 }
 
 export function bindStageCards(stage, frame, enabled, preview) {
   let down, hover;
   function target(e) {
     if (stage.matches('[data-combat], [data-sleep], [data-blind], [data-shore-walking], [data-shore-preparing], [data-place-covered="true"], [data-shore-meeting]') ||
-        document.querySelector("dialog[open], .title-intro, #travel.travelling, body[data-hand-away], body[data-card-spread]") ||
+        stage.ownerDocument.querySelector("dialog[open], .title-intro, #travel.travelling, body[data-hand-away], body[data-card-spread]") ||
         stage.style.getPropertyValue("--trail-darkness") === "1" || e.target.closest("button, a, input")) return;
-    const id = pickStage(stage, frame(), e.clientX, e.clientY);
-    if (id && enabled(id)) return id;
+    let landmark = false;
+    const id = pickStage(stage, frame(), e.clientX, e.clientY, key => {
+      landmark = true;
+      return key;
+    });
+    if (id && enabled(id, landmark)) return id;
   }
   stage.addEventListener("pointermove", e => {
     if (e.pointerType !== "mouse" || e.buttons || hover) return;

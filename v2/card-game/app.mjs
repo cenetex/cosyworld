@@ -1993,18 +1993,19 @@ function renderLog(open = $("history-dialog").open) {
   });
 }
 const clearHover = trackCardHover($("hand"), $("settings-hand"));
-bindStageCards($("stage"), stageView.pickFrame, id =>
-  !selectionBlocked() && !reviewing && !sleepView.sleeper && !pack.running && !packTucked(id) &&
+bindStageCards($("stage"), stageView.pickFrame, (id, landmark) =>
+  !selectionBlocked() && !reviewing && !sleepView.sleeper && !pack.running &&
   $("stage").dataset.presentedRevision === String(world.revision) && !sightKind(id) &&
-  handCard(id) && (!cardIsCovered(id) || isLockedBox(world, id)), id => {
+  handCard(id) && (!cardIsCovered(id) || (landmark && places[id])), id => {
+  if (packTucked(id) || (pack.state === "closed" && roomLocks.includes(id))) openPack();
   dropQueuedPlay();
   expandedHolders.clear();
-  const holder = tableHolder(world, id);
-  if (holder) expandedHolders.add(holder);
-  restedChoice = avatarFan = roomFan = null;
-  if (roomLocks.includes(id)) roomFan = "locks";
+  restedChoice = avatarFan = null;
+  roomFan = roomLocks.includes(id) ? "locks" : null;
   questOpen = rowCollapsed = false;
   selectCards([id], { keepOpen: true });
+  const holder = tableHolder(world, id);
+  if (holder) expandedHolders.add(holder);
   stageView.frameCard([id]);
   selectionRevision = world.revision;
   render();
@@ -2394,8 +2395,7 @@ document.addEventListener("keydown", (e) => {
 // Outside taps fold the row and clear targets while keeping the held item.
 // Dialogue, controls and dialogs handle their own taps.
 document.addEventListener("click", (e) => {
-  const path = e.composedPath();
-  const within = selector => path.some(el => el instanceof Element && el.matches(selector));
+  const within = selector => e.composedPath().some(el => el instanceof Element && el.matches(selector));
   if (rowCollapsed) {
     // A dock tap reopens a folded hand with a held item. Ignore the action that just played.
     if (selected.length && within(".play-dock") && !within("#card-actions")) {
