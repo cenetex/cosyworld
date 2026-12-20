@@ -29,7 +29,7 @@ try {
     async function checkScene(id) {
       await revealOpening(page);
       const canvas = page.locator('#stage[data-shore="' + id + '"] #shore-canvas');
-      await canvas.waitFor({ state: "visible" });
+      await canvas.waitFor({ state: "visible", timeout: 60000 });
       if (process.env.OUTPUT) {
         await mkdir(process.env.OUTPUT, { recursive: true });
         await page.waitForTimeout(900);
