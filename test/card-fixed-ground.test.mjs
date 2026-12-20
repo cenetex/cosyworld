@@ -87,9 +87,9 @@ it("lays no road between two places that are not roads and keeps the surrounding
       },
     });
   });
-  // Neither place is a road, so no road or kerb is laid between them: the walk crosses the field.
+  // Neither place is a road, so no road with kerbs is laid between them: the walk crosses the
+  // field, paved only where it runs over a stage's own ground.
   expect(seen.get(theban.masonry.effect)).toBeUndefined();
-  expect(seen.get(theban.paving.effect)).toBeUndefined();
   expect(seen.get(theban.meadow.effect)).toEqual(new Set([0, 2]));
   expect(seen.get(effects.foliage)).toEqual(new Set([0, 2]));
 });

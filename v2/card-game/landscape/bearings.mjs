@@ -46,7 +46,9 @@ district("greek-", [
   ["road-cithaeron-eleusis", 36, 3.3, -123], ["piraeus", 55, 0, -40],
   ["civic-avenue", 72, .86, -52], ["north-gate", 105, .86, -42],
   ["demos-house", 135, .86, -40], ["thinkery", 117, .68, -62], ["jury-house", 104, .86, -66],
-  ["acharnae-stall", 139, 1.13, -157], ["olive-press", 91, 1.25, -146],
+  ["acharnae-stall", 139, 1.13, -157],
+  // The olive press stands right beside the wine press, on the same floor.
+  ["olive-press", 94.74, 1.13, -142.41],
   ["academy", 91, 1.65, -91], ["academy-porch", 75, 1.65, -94],
   ["academy-court", 59, 1.65, -98], ["academy-walk", 44, 1.65, -101],
   ["academy-workshop", 29, 1.45, -99], ["academy-gallery", 14, 2.05, -97],
@@ -56,7 +58,8 @@ district("greek-", [
   ["pherae", -15, .6, -37], ["thetis", -26, .9, -47], ["pagasae", -42.5, 0, -42],
   ["argolid-road", 29, .9, -16.5], ["argos-sanctuary", 54, 1.5, -13],
   ["argos-tomb", 17, .1, -26], ["argos-palace", 9, 1, -12],
-  ["argive-jury", 86, 1.4, -29], ["argive-farm", 99, .5, -20], ["mycenae-palace", 103, 2.2, -31],
+  // Mycenae's Lion Gate opens onto the Argive jury house, which lies straight behind it.
+  ["argive-jury", 79, 1.4, -28], ["argive-farm", 99, .5, -20], ["mycenae-palace", 77, 1.4, -13],
   ["corinth", 118, 3.6, -29], ["troezen", 134, .2, -26], ["road-troezen-coast", 157, .6, -38],
   ["troy", -100, .8, -33], ["trojan-camp", -115, .5, -29], ["greek-camp", -83, 0.4, -32],
   ["trojan-camp-lane", -82, 0.3, -14], ["ajax-landing", -69, 0, -45],
