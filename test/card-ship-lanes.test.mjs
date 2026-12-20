@@ -246,7 +246,10 @@ describe("knowing a lane is personal", () => {
     let s = setup("greek-harbor");
     s.actors[myrto].place = "greek-harbor";
     s.actors[myrto].trust.vale = 0;
-    s = act(reload(s), "vale", "talk", myrto);
+    const action = ask(s, "vale").actions.find(a => a.kind === "talk" && a.target === myrto);
+    const first = ask(s, "vale", "play", { action });
+    expect(first.ok, first.error).toBe(true);
+    s = reload(first.world);
     expect(table(s, "vale", [myrto])).toMatchObject([{ owner: myrto, quest: null }]);
     s = act(s, "vale", "talk", myrto);
     expect(table(s, "vale", [myrto])).toMatchObject([{

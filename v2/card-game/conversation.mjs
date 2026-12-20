@@ -3,8 +3,10 @@ import { grievanceActive } from "./knowledge.mjs";
 // quest draws, retellings and the rolling scene history.
 const conversationOf = (s, a, b) =>
   (s.conversations || []).find((c) => c.actors.includes(a) && c.actors.includes(b) && a !== b);
-export const talkedDirectly = (s, actor, other, before = Infinity) =>
-  conversationOf(s, actor, other)?.seq < before;
+export function talkedDirectly(s, actor, other, before) {
+  const first = conversationOf(s, actor, other);
+  return Boolean(first && (before === undefined || first.seq < before));
+}
 
 // Whether `speaker` has earned a Talk with `listener` since they last talked.
 export const earnedTalk = (s, speaker, listener) =>
