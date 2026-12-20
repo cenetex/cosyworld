@@ -52,7 +52,8 @@ district("greek-", [
   ["academy", 91, 1.65, -91], ["academy-porch", 75, 1.65, -94],
   ["academy-court", 59, 1.65, -98], ["academy-walk", 44, 1.65, -101],
   ["academy-workshop", 29, 1.45, -99], ["academy-gallery", 14, 2.05, -97],
-  ["road-sacred-way", 55, 1.4, -51], ["delphi", 39, 2.2, -54],
+  // The Sacred Way runs round the north shore of the Piraeus inlet, not out in its water.
+  ["road-sacred-way", 56, 1.4, -65], ["delphi", 39, 2.2, -58],
   ["ion-court", 23, 3.4, -57], ["oeta", 21, 2.65, -49],
   ["trachis", 5, 1.5, -40], ["road-oeta-pass", 22, 2.7, -36],
   ["pherae", -15, .6, -37], ["thetis", -26, .9, -47], ["pagasae", -42.5, 0, -42],
