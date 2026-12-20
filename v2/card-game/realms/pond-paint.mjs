@@ -133,14 +133,15 @@ void main(){
    float shimmer=pow(1.-clamp(dot(normal,toEye),0.,1.),3.);
    float flash=dot(reflect(-toEye,normal),normalize(vec3(-.23,.3,-.92)));
    float hullEdge=length(vec2(.21*p.x,.62*p.y));
-   float wash=1.-smoothstep(.03,.18,abs(hullEdge-1.04));
+   float wash=1.-smoothstep(.025,.19,abs(hullEdge-1.04+.14*(chop-.5)));
    float trail=max(0.,-p.x-3.);
    float wake=smoothstep(0.,2.,trail)*(1.-smoothstep(2.,15.,trail))*
      (1.-smoothstep(.07,.78,abs(abs(p.y)-1.12-.22*trail)));
    vec3 tint=mix(col,vec3(.16,.53,.55),clamp(.35+local.y+normal.z,0.,1.));
-   tint*=.74+.26*smoothstep(1.,1.33,hullEdge);
+   float shadow=1.-smoothstep(1.,1.61,hullEdge+.21*(lace-.5));
+   tint*=1.-.48*shadow;
    tint=mix(tint,air,.7*shimmer);
-   float foam=smoothstep(.48,.84,lace+.22*max(wake,wash))*max(wash,wake);
+   float foam=smoothstep(.54,.92,lace+.15*max(wake,wash))*max(wash,wake);
    tint=mix(tint,vec3(.83,.95,.88),foam);
    tint+=vec3(1.,.85,.64)*smoothstep(.982,1.,flash)*smoothstep(.21,.73,chop);
    pixel=vec4(mix(tint*sunlight,air,smoothstep(9.,55.,length(p))),sharedDepth?.5:1.);

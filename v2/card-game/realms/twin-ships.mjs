@@ -52,7 +52,7 @@ function carving({ quad, stroke, triangle }, side, paint) {
   stroke([point(5.25,1.76,.02), point(5.25,1.84,.02)], linen, 5);
 }
 
-function rig({ quad, triangle, block, stroke, turn }, g, scylla, paint, moored) {
+function rig({ quad, block, stroke, turn }, g, scylla, paint, moored) {
   const x = -1.98, z = -1.06, height = moored ? 1.62 : 2.38;
   turn(x, .65, z, [[0,.18],[.16,.18,gold],[.2,.12],[4.36,.068],[4.47,.096,gold]], [cedar, ink, "#9a593a"], 9);
   block(x, 4.35, z, 5.65, .11, .14, cedar, gold);
@@ -93,9 +93,11 @@ function rig({ quad, triangle, block, stroke, turn }, g, scylla, paint, moored) 
   if (scylla) {
     for (let i = 0; i < 6; i++) {
       const u = .15 + .12*i, v = i === 2 || i === 3 ? .8 : .66;
-      const tip = motif(u+.084,v);
-      triangle(motif(u,.22), motif(u+.1,.22), motif(u+.018,.47), linen);
-      triangle(motif(u+.018,.47), motif(u+.1,.22), tip, linen);
+      const fang = (t, side) => motif(u + .084*t*t + side*.1*(1-t), .22 + (v-.22)*t);
+      for (let j = 0; j < 8; j++) {
+        const a = j / 8, b = (j+1) / 8;
+        quad(fang(a,0), fang(a,1), fang(b,1), fang(b,0), linen);
+      }
     }
   } else {
     const spiral = (i, width) => {
