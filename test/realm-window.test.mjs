@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { createWorld } from "../v2/card-game/world.mjs";
-import { backdrop } from "../v2/card-game/scene.mjs";
+import { backdrop, locationOverlay } from "../v2/card-game/scene.mjs";
 import { joinSites } from "../v2/card-game/realm-routes.mjs";
 import { belowWaterline, crossing, realmSite, realmWindow } from "../v2/card-game/realm-scenes.mjs";
 
@@ -136,6 +136,32 @@ it("keeps a discovered ship at the same harbor anchor through the coast walk", (
   }
 });
 
+it.each([["greek-ship", "pond"], ["greek-scylla", "greek-pagasae"]])(
+  "shows only the current berth aboard %s, never the course cards", (ship, dock) => {
+    const world = createWorld();
+    const state = world.transports[ship];
+    state.dock = dock;
+    const { at } = landscape(world);
+    expect(cells(at(ship).view())).toEqual([dock]);
+    state.phase = "sea";
+    expect(cells(at(ship).view())).toEqual([]);
+  },
+);
+
+it("replaces Black Pond's painted ship even before its card is turned", async () => {
+  const world = createWorld();
+  world.crossings["pond-greek-harbor"].discovered = true;
+  world.transports["greek-ship"].dock = world.actors.vale.place = "pond";
+  const input = { world, id: "pond", traveler: "vale", painting: backdrop("pond", world), overlay: locationOverlay(world, "pond") };
+  const site = realmSite(input), closed = id => id === "greek-ship";
+  const style = site.region.describe(input, closed, closed);
+  expect(style.ship).toBe(true);
+  const { neighbors, roads } = realmWindow(input, site, null, closed, closed, 1);
+  const { rooms, batches } = await prepareRealm(site, style, null, undefined, neighbors, roads);
+  expect(rooms.map(r => r.offset)).toContainEqual([3.65, -.39, 2.48]);
+  expect(batches.some(b => b.material === "ship")).toBe(false);
+});
+
 it("keeps the North Gate plaza identical across road, cliff and standing views", async () => {
   const { at } = landscape();
   async function plaza(from) {
@@ -234,8 +260,10 @@ it("keeps the entire docked ship and leaves no countryside above water under its
   };
   const ship = await size(true) - await size(false);
   expect(ship).toBeGreaterThan(0);
-  expect(await size(true, neighbors, roads) - await size(false, neighbors, roads)).toBe(ship);
-  const { batches } = await prepareRealm(site, style, null, undefined, neighbors, roads);
+  expect(await size(true, neighbors, roads)).toBe(await size(false, neighbors, roads));
+  const { batches, rooms } = await prepareRealm(site, style, null, undefined, neighbors, roads);
+  const shipCell = neighbors.find(n => n.site.id === "greek-ship");
+  expect(rooms.map(r => r.offset)).toContainEqual(shipCell.offset);
   // No road runs out to the ship any more, so any meadow left there lies under water.
   for (const { vertices: v } of batches) for (let j = 0; j < v.length; j += 9) {
     if (v[j + 8] !== theban.meadow.effect || v[j] < 0 || v[j] > 5 || Math.abs(v[j + 2]) > 4) continue;

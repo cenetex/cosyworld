@@ -1,3 +1,4 @@
+import { berth } from "./landscape/gangplank.mjs";
 import { placement, projectFoot } from "./shore-route.mjs";
 import { atticFrame } from "./realms/looking-glass.mjs";
 
@@ -10,7 +11,6 @@ const landmarks = {
   pond: [
     ["attic", 4.26, -.872, .35, 1.3, .74, "mirror"],
     ["station", -5.4, 2, -2, 3.4, 2.3, "station"],
-    ["greek-ship", 1.63, 1.63, 1.4, 2.18, 1.61, "ship"],
   ],
   station: [["behind-station", -10.7, 1.9, -7.6, 2.9, 1.85, "back"]],
 };
@@ -47,6 +47,12 @@ export function pickFrame(state, x, y, landmark = id => id) {
   for (const [id, x, y, z, rx, ry, flag] of landmarks[site.id] ?? [])
     if ((!flag || style[flag]) && hit(project({ x, y, z }), rx, ry)) return landmark(id);
 
+  for (const { site: ship, route, offset } of terrain.neighbors ?? []) {
+    if (route.b.id !== site.id || route.link?.form !== "gangway" || berth(ship.id, site.id)?.ship !== ship.id) continue;
+    const [x, y, z] = offset;
+    if (hit(project({ x: x - 1.9, y: y + 3.48, z: z - .51 }), 2.65, 1) ||
+        hit(project({ x, y: y + .62, z }), 5, .66)) return landmark(ship.id);
+  }
   const ways = [];
   function trail(id, route, leg, reverse) {
     for (let i = 2; i <= 10; i++) {
