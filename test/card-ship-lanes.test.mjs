@@ -9,6 +9,7 @@ import {
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { applyGeneratedText, narrativeContext } from "../v2/card-game/narrative.mjs";
 import { createQuestTable, previewRequest } from "../v2/card-game/quest-hand.mjs";
+import { resolveLegalAction } from "../v2/card-game/rules.mjs";
 import { pickedQuestAction } from "../v2/card-game/quest-action.mjs";
 import { sharedContext } from "../v2/card-game/shared-narrator.mjs";
 import {
@@ -249,7 +250,12 @@ describe("knowing a lane is personal", () => {
     s.actors[myrto].trust.vale = 0;
     const { quest } = previewRequest(table(s, "vale", [myrto])[0], "vale");
     const { actions } = ask(s, "vale");
-    const { action } = pickedQuestAction(quest, actions);
+    const picked = pickedQuestAction(quest, actions).action;
+    const action = resolveLegalAction(s, picked, "vale");
+    expect(action.requestOwner).toBe(myrto);
+    const wrongOwner = resolveLegalAction(s, { ...picked, requestOwner: "mara" }, "vale");
+    expect(wrongOwner.requestOwner).toBeUndefined();
+    expect(resolveLegalAction(s, { ...picked, key: "missing" }, "vale")).toBeUndefined();
     const result = ask(s, "vale", "play", { action });
     expect(result.ok, result.error).toBe(true);
     const after = reload(result.world);
