@@ -232,7 +232,7 @@ export function createHandCards({
 
   const actionLabel = (world, selected) => {
     const { actions, hint, price } = cardActions(world, selected, known);
-    return price && !actions.length ? hint : playLabel(actions[0]);
+    return price && !actions.length ? hint : playLabel(actions[0], world);
   };
   const pairVisible = id => !unknownSight(id) && !cardIsClosed(id) && !packTucked(id);
   function syncPair(frame, button, id) {

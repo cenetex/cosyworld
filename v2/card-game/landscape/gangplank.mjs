@@ -132,10 +132,15 @@ export function drawGangplank(kit, link) {
   if (link.pier) drawPier(kit, link.pier);
   plankway(kit, link);
 }
-function plankway({ quad, beam, cylinder }, { plank: { a, b } }) {
+export function plankSpan({ a, b }) {
   const dx = b[0] - a[0], dz = b[2] - a[2];
   const length = Math.hypot(dx, dz) || 1;
   const across = [dz / length * 0.48, 0, -dx / length * 0.48];
+  return { dx, dz, length, across };
+}
+
+function plankway({ quad, beam, cylinder }, { plank: { a, b } }) {
+  const { dx, dz, length, across } = plankSpan({ a, b });
   const at = (t, lane, lift = 0) => [
     a[0] + dx * t + across[0] * lane,
     a[1] + (b[1] - a[1]) * t + lift,

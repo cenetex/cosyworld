@@ -390,7 +390,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
   const cards = [...new Set(selected)];
   const result = (found, hint) => {
     const action = shownPlay(world, found);
-    return { action, hint: playText(action) || hint };
+    return { action, hint: playText(action, world) || hint };
   };
   if (!cards.length || cards.some((id) => !available.includes(id)))
     return result(null, "Choose a card from this hand.");
@@ -649,9 +649,15 @@ function shownPlay(world, action) {
 
 // The combat verbs read Strike and Guard at the table. The rules keep their
 // own kinds (attack, guard) and journal text, so only the words change here.
-export function playText(action) {
+function sailing(action, world) {
+  return action?.kind === "wait" && !action.label && !action.sleep && !action.guards && !action.waitingForShip &&
+    world?.transports?.[world.actors[action.actor]?.place]?.phase === "sea";
+}
+
+export function playText(action, world = null) {
   const who = nameOf(action?.actor),
     other = inSentence(action?.target);
+  if (sailing(action, world)) return `${who} sails on.`;
   if (action?.kind === "attack") return action.label === "Pierce" ? action.text : `${who} strikes ${other}.`;
   if (action?.kind === "guard") return `${who} stands guard.`;
   if (action?.kind === "intercept") return `${who} guards ${other}.`;
@@ -665,6 +671,11 @@ export function playLabel(action, world = null) {
   if (action?.waitingForShip && action.label === "Wait") return "Wait for ship";
   // A fixture, a quest or tarot card, or a rest names its own play.
   if (action?.label) return action.label;
+  if (sailing(action, world)) return "Sail on";
+  if (action?.kind === "move" && !action.item && world?.actors) {
+    if (transportPlace(action.target)) return "Board";
+    if (transportPlace(world.actors[action.actor]?.place)) return "Go ashore";
+  }
   if (action?.kind === "trade")
     return `Trade ${inSentence(action.item)} for ${inSentence(action.receive)}`;
   if (action?.kind === "threaten")

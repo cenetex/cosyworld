@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { bindStageCards, pickFrame } from "../v2/card-game/stage-pick.mjs";
 import { routeSite } from "../v2/card-game/realm-scenes.mjs";
 import { joinSites } from "../v2/card-game/realm-routes.mjs";
-import { actorHeight, groupClose, placement, shoreFloor } from "../v2/card-game/shore-route.mjs";
+import { actorHeight, groupClose, placement, projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
 import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { effects } from "../v2/card-game/shore-materials.mjs";
 
@@ -37,6 +37,29 @@ it.each([[960, 540, 586, 48], [375, 812, 271, 256]])("picks the spiral on the mo
   expect(pickFrame(pond, x, y)).toBe(site.id);
   pond.terrain.neighbors = [];
   expect(pickFrame(pond, x, y)).not.toBe(site.id);
+});
+
+it.each([
+  ["pond", "greek-ship", 375, 812],
+  ["greek-harbor", "greek-ship", 1280, 720],
+  ["greek-ship", "greek-harbor", 1280, 720],
+  ["greek-scylla", "greek-pagasae", 1280, 720],
+  ["greek-lemnos", "greek-scylla", 1280, 720],
+])("picks the whole gangplank from %s to %s", (from, to, w, h) => {
+  const state = frame(from, ["vale"], w, h);
+  state.actors = [];
+  if (from === "greek-lemnos") state.camera = [0, 2, 11, 0];
+  const site = routeSite(to), route = joinSites(site, state.site);
+  state.terrain.neighbors = [{ site, route, offset: route.shift }];
+  const { a, b } = route.link.plank;
+  for (const t of [0, .13, .5, .87, 1]) {
+    const [x, y, z] = a.map((n, i) => n + (b[i] - n) * t);
+    const p = projectFoot({ x, y, z }, state.camera, w, h, state.level);
+    expect(pickFrame(state, p.left, p.top, id => "way:" + id)).toBe("way:" + to);
+    state.floorPicks = [["lamp", [x, y - .08, z], .2]];
+    expect(pickFrame(state, p.left, p.top)).toBe("lamp");
+    state.floorPicks = [];
+  }
 });
 
 it("puts a keeper in front of the yard entrance", () => {
