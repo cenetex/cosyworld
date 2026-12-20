@@ -51,6 +51,28 @@ export function eatInFight(s, actor) {
   const c = standoffFor(s, actor);
   if (c) c.resolve[actor] = Math.min(4, c.resolve[actor] + 1);
 }
+// In shared play each player in a fight gets one play a round: a player who
+// has played waits until every other player in the fight has played too, so
+// a quick tapper can't strike twice before the other answers. A player who
+// lets ROUND_WAIT turns pass without playing gives up that round's play.
+export const ROUND_WAIT = 4;
+const playersIn = (s, c) =>
+  fightersOf(c).filter((id) => controlledByHuman(s, id) && humanPresent(s, id));
+const roundOver = (s, c) => s.turn - (c.roundTurn ?? c.opened) >= ROUND_WAIT;
+export function awaitsRound(s, c, id) {
+  if (!c || !sharedEnabled(s) || !c.moved?.[id] || roundOver(s, c)) return false;
+  return playersIn(s, c).some((other) => other !== id && !c.moved[other]);
+}
+export function markRoundPlay(s, c, id) {
+  if (!sharedEnabled(s) || !controlledByHuman(s, id) || !Object.hasOwn(c.resolve, id)) return;
+  const players = playersIn(s, c);
+  if (roundOver(s, c)) c.moved = {};
+  (c.moved ??= {})[id] = true;
+  if (players.every((other) => c.moved[other])) {
+    c.moved = {};
+    c.roundTurn = s.turn;
+  }
+}
 export function closeStandoff(s, c) {
   s.standoffs = s.standoffs.filter((entry) => entry !== c);
   for (const id of fightersOf(c)) s.peaceUntil[id] = s.turn + 3;

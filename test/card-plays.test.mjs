@@ -141,10 +141,10 @@ describe("playing the world through cards", () => {
   it("honors the owner's answer and carrying space for card handovers", () => {
     let s = createWorld();
     s.actors.moth.place = "station";
-    s.items.lamp.holder = "moth";
-    expect(cardPlay(s, ["lamp"]).action.kind).toBe("ask");
-    s = cards(s, "lamp", "moth");
-    expect(s.items.lamp.holder).toBe("moth");
+    s.items.cloth.holder = "moth";
+    expect(cardPlay(s, ["cloth"]).action.kind).toBe("ask");
+    s = cards(s, "cloth", "moth");
+    expect(s.items.cloth.holder).toBe("moth");
     // The keeper hands over the lamp it values little.
     s = createWorld();
     s.actors.keeper.place = "station";

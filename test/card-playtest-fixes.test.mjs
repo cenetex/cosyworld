@@ -114,3 +114,55 @@ describe("burial at a player's home", () => {
     expect(s.actors.vale.fate.rites).toEqual(["anoint"]);
   });
 });
+
+describe("players in a shared world", () => {
+  const sharedPond = () => {
+    const local = createWorld({ seed: 7 });
+    const w = dispatchShared({ op: "create", save: encodeSave(local) }).world;
+    w.controlledActors = ["vale", "mara"];
+    w.presentActors = ["vale", "mara"];
+    for (const id of ["vale", "mara", "moth"]) w.actors[id].place = "pond";
+    for (const id in w.peaceUntil) w.peaceUntil[id] = 0;
+    return w;
+  };
+  const twoAlone = () => {
+    const w = sharedPond();
+    for (const id of Object.keys(w.actors))
+      if (!["vale", "mara"].includes(id) && w.actors[id].place === "pond") w.actors[id].place = "station";
+    return w;
+  };
+  const fight = (w) => {
+    w.items.lamp.holder = "vale";
+    return act(w, (a) => a.kind === "threaten" && a.target === "vale", "mara");
+  };
+  it("gives each player in a fight one play a round", () => {
+    let w = fight(twoAlone());
+    expect(legalActions(w, "mara").map((a) => a.kind)).toEqual(["wait"]);
+    w = act(w, (a) => a.kind === "attack" && a.target === "mara", "vale");
+    expect(legalActions(w, "mara").some((a) => a.kind === "attack")).toBe(true);
+  });
+  it("lets a waiting player play again once the other lets the round pass", () => {
+    let w = fight(twoAlone());
+    for (let i = 0; i < 4; i++) w = wait(w, "mara");
+    expect(legalActions(w, "mara").some((a) => a.kind === "attack")).toBe(true);
+  });
+  it("mends two players' trust with a gift or a shared meal", () => {
+    for (const mend of ["give", "eat"]) {
+      let w = sharedPond();
+      w.actors.vale.trust.mara = 0;
+      w.actors.mara.trust.vale = 0;
+      w.usedUp = (w.usedUp || []).filter((x) => x !== "greek-figs");
+      w.items["greek-figs"].holder = "vale";
+      w = act(w, (a) => a.kind === mend && a.item === "greek-figs" && a.target === "mara", "vale");
+      expect([w.actors.vale.trust.mara, w.actors.mara.trust.vale]).toEqual([1, 1]);
+    }
+  });
+  it("has Pip hand the Lamp back to a player who asks", () => {
+    let s = createWorld({ seed: 42 });
+    s.crossings["pond-greek-harbor"].discovered = true;
+    s.items.lamp.holder = "moth";
+    s.actors.moth.place = s.actors.vale.place = "pond";
+    s = act(s, (a) => a.kind === "ask" && a.item === "lamp" && a.target === "moth");
+    expect(s.items.lamp.holder).toBe("vale");
+  });
+});

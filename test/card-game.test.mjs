@@ -193,12 +193,18 @@ describe("the reflected shore card game", () => {
   it("keeps possession with an unwilling owner and accepts a willing handover", () => {
     let s = createWorld();
     s.actors.moth.place = "station";
+    s.items.cloth.holder = "moth";
+    s = act(s, "ask", "cloth", "moth");
+    expect(s.items.cloth.holder).toBe("moth");
+    expect(
+      legalActions(s).some((a) => a.kind === "take" && a.item === "cloth"),
+    ).toBe(false);
+    // Pip hands the Lamp back to any player who asks (Dec 19 play-test).
+    s = createWorld();
+    s.actors.moth.place = "station";
     s.items.lamp.holder = "moth";
     s = act(s, "ask", "lamp", "moth");
-    expect(s.items.lamp.holder).toBe("moth");
-    expect(
-      legalActions(s).some((a) => a.kind === "take" && a.item === "lamp"),
-    ).toBe(false);
+    expect(s.items.lamp.holder).toBe("vale");
     s = createWorld();
     s.actors.keeper.place = "station";
     s.items.lamp.holder = "keeper";

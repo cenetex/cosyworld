@@ -70,7 +70,7 @@ import {
 } from "./social.mjs";
 import { isWildernessRoom, rescueGuard, wildernessDoor, wildernessLampWays } from "./wilderness.mjs";
 import { inRansomTruce } from "./mythic-wrath.mjs";
-import { opponentOf, standoffFor } from "./standoffs.mjs";
+import { awaitsRound, opponentOf, standoffFor } from "./standoffs.mjs";
 import { guardsInFight } from "./company.mjs";
 import { talkOpen } from "./talk-cards.mjs";
 
@@ -584,6 +584,8 @@ const freeBystander = (s, actor) =>
 function roomLocked(s, here, actor, actions) {
   if (!s.standoffs.some((c) => c.location === here) || freeBystander(s, actor)) return actions;
   const conflict = standoffFor(s, actor);
+  // A player who has had this round's play waits for the other players.
+  if (awaitsRound(s, conflict, actor)) return actions.filter((a) => a.kind === "wait" && !a.sleep);
   return actions.filter(
     (a) =>
       !(ROOM_LOCKED.has(a.kind) || isPackRoomLocked(a.kind)) ||
