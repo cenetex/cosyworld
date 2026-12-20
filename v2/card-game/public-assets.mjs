@@ -47,7 +47,7 @@ const files = [
   "realms/woodland-world.mjs",
   "realms/home-world.mjs",
   "realms/realm-sky.mjs", "realms/constellations.mjs",
-  "realms/greek-world.mjs", "realms/twin-ships.mjs", "realms/aegean-art.mjs", "realms/void-world.mjs",
+  "realms/greek-world.mjs", "realms/twin-ships.mjs", "realms/ocean.mjs", "realms/aegean-art.mjs", "realms/void-world.mjs",
   "realms/academy-world.mjs",
   "realms/relics.mjs", "realms/relic-relief.mjs",
   "realms/pond-camera.mjs", "realms/pond-paint.mjs", "realms/pond-world.mjs",

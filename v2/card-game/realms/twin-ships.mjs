@@ -1,3 +1,4 @@
+import { ocean } from "./ocean.mjs";
 const gold = "#f8bb61", cedar = "#713832", ink = "#372638", linen = "#ffe0a7";
 const half = 5.12;
 const beam = x => 1.87 * Math.sqrt(Math.max(0, 1 - Math.abs(x / half) ** 2.8));
@@ -104,6 +105,8 @@ function rig({ quad, triangle, block, stroke, turn }, scylla, paint, moored) {
 export function twinShip(art, g, { id, night, berth }) {
   const scylla = id === "greek-scylla", paint = scylla ? "#9e2d36" : "#12465a";
   const gate = berth?.[0] < 0 ? "stern" : berth?.[0] > 0 ? "bow" : berth ? "side" : null;
+  if (!berth) ocean(art, night);
+  g.beginHull?.();
   hull(art, paint, gate);
   if (gate !== "stern") carving(art, -1, paint);
   if (gate !== "bow") carving(art, 1, paint);
@@ -112,11 +115,5 @@ export function twinShip(art, g, { id, night, berth }) {
     const z = -1.09;
     art.turn(x, .65, z, [[0,.1],[.75,.07],[.79,.16,gold],[1.07,.13,night ? "#fff399" : "#db9047"],[1.19,.04,ink]], [cedar], 8);
     if (night) g.light(x, 1.58, z, .87);
-  }
-  if (berth) return;
-  art.quad([-24,.12,10], [24,.12,10], [24,.12,-24], [-24,.12,-24], night ? "#163243" : "#22586a");
-  for (let i = 0; i < 92; i++) {
-    const x = art.roll() * 30 - 15, z = art.roll() * 22 - 17;
-    art.stroke([[x,.14,z], [x+.56,.14,z+.05], [x+1.4,.14,z]], night ? "#3d6476" : "#7fb3b8", 1.3);
   }
 }

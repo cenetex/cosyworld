@@ -539,6 +539,7 @@ export function createShoreView({
     const t = reduced ? 1 : Math.min(1, Math.max(0, (now - start) / (walk ? (walk.ms ??= walkMs(walk.route ?? state.region, walk.leg)) : travelMs)));
     if (walk) walk.u = progress(t, walk.reverse);
     const { region, style, site } = state;
+    state.deck = gpu.rooms?.motion?.(time);
     const view = walk || site;
     const dock = document.querySelector(".play-dock");
     const clear = dock && dockTop !== undefined && document.body.dataset.handAway !== "true" && dock.dataset.covered !== "true"
@@ -573,7 +574,7 @@ export function createShoreView({
     }
     const floorMark = projectFoot(mark, camera, width, height, level);
     if (
-      walk || focus || state.movingLens || state.meeting || state.actors.some(a => a.arrival || a.exit) ||
+      walk || focus || state.deck || state.movingLens || state.meeting || state.actors.some(a => a.arrival || a.exit) ||
       posed !== state ||
       Math.abs(level - (state.level ?? level)) > 0.001 ||
       width !== state.width ||

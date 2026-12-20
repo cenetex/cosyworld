@@ -1,3 +1,4 @@
+import { deckPoint } from "./realms/ocean.mjs";
 import {
   actorHeight,
   playable,
@@ -371,7 +372,7 @@ export function advanceResidents(state, camera, floor, t, rect) {
     const home = companyHome(site, actor, close);
     const mark = { x: home.x + x, y: home.y + y, z: home.z + z };
     const motion = actor.origin && t < 1 ? walk(actor.origin, mark, t) : null;
-    const point = motion?.point ?? mark;
+    const point = deckPoint(state.deck?.id === site.id ? state.deck : null, motion?.point ?? mark);
     const foot = projectFoot(point, camera, width, height, floor);
     const near = foot.depth <= 0.45;
     const presence = near ? 0 : phase === 1 ? 1 - smooth((t - .55) / .4) :
@@ -452,12 +453,19 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     } else if (!trip && actor.arrival) {
       pose = sideWalk(actor, home, camera, rect, floor, now);
     }
-    const point = pose?.point ?? home;
+    let point = pose?.point ?? home;
     if (trip?.route && actor.leaving && actor.origin) {
       const [x,y,z] = trip.route.shift;
       point.x = actor.localOrigin.x + x;
       point.y = actor.localOrigin.y + y;
       point.z = actor.localOrigin.z + z;
+    }
+    if (state.deck) {
+      const { offset: [x,,z], id: ship } = state.deck;
+      const aboard = moving && traveler && trip.route?.link?.plank
+        ? Math.abs((point.x-x)/5.12)**2.8 + ((point.z-z)/1.87)**2 <= 1
+        : (actor.leaving ? trip?.route?.a.id : site.id) === ship;
+      if (aboard) point = deckPoint(state.deck, point);
     }
     const foot = projectFoot(point, camera, width, height, floor);
     const metres = actorHeight(id);

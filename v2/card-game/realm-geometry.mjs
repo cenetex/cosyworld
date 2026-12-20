@@ -1,3 +1,4 @@
+import { floatHull, afloat } from "./realms/ocean.mjs";
 import { votiveShrine } from "./votive-shrine.mjs";
 import { roomScale } from "./landscape/terraces.mjs";
 import { rainCourt } from "./landscape/rain-court.mjs";
@@ -359,7 +360,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   if (country) for (const cell of cells) {
     cell.mask = country.clearance(cell.site);
     if (country.crossesBerth && cell.style.docked) cell.style = { ...cell.style, docked: false };
-    cell.ledge = byCliff(cell.site.id);
+    cell.ledge = byCliff(cell.site.id) && !cell.style.berthed;
     // Solar terraces float: nothing at or under their floor can block a view.
     cell.aloft = cell.site.id.startsWith("solar-") && country.walkway;
     cell.plaza = !cell.ledge && !cell.side && !cell.preview && cell.site.region.streamed && cell.site.id.startsWith("greek-");
@@ -395,7 +396,9 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       } : mesh;
       for (let i = 0; i < part.lights.length; i += 4) lamps.push([...part.lights.subarray(i, i + 4), cell.phase]);
       rooms.push({
-        part, offset: cell.offset, phase: cell.phase, current: cell.site.id === site.id,
+        part, offset: cell.offset, phase: cell.phase,
+        vessel: part.moving && { id: set.id, offset: cell.offset, pin: route?.link?.plank?.b },
+        current: cell.site.id === site.id,
         departing: cell.site.id === route?.a.id,
         realm: skyFor(build, set.night || (set.id === "attic" && !set.lit)),
       });
@@ -451,7 +454,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   }
   if (aloft && !country) batches.push(...buildTerrain(kit => cloudSea(kit, { terraces: solarTerraces(), seed: style.seed, origin: fixed })));
   if (!batches.length)
-    batches.push(...buildTerrain(({ box }) => box("#292439", [0, 0.25, 0], [6.6, 0.48, 3.8])));
+    batches.push(...buildTerrain(({ box }) => box("#292439", [0, /^(greek-ship|greek-scylla)$/.test(site.id) ? -2 : 0.25, 0], [6.6, 0.48, 3.8])));
   if (views.length || /^(elysium-|greek-(aether|underworld))/.test(site.id))
     batches.push(...buildTerrain(kit => {
       if (views.length) hillTowns(kit, views, fixed, walk, style.night);
@@ -485,7 +488,7 @@ export function sceneryVisibility(phase, progress) {
 export function sharedRooms(gl) {
   const paint = painter(gl, true);
   let parts = [],
-    skyFrom, skyTo,
+    skyFrom, skyTo, ship,
     floor,
     support,
     vertices,
@@ -547,9 +550,25 @@ export function sharedRooms(gl) {
       vertices = current?.part.vertices;
       skyTo = current?.realm ?? -1;
       skyFrom = rooms.find(r => r.departing)?.realm ?? -1;
-      parts = rooms.map(r => ({
-        ...paint.mount(r.part), phase: r.phase, offset: r.offset, realm: r.realm,
-      }));
+      ship = null;
+      for (const { part, phase, offset, realm, vessel } of rooms) {
+        const [v,s] = part.moving ?? [0,0];
+        const { vertices, strokes } = part;
+        if (v || s) parts.push({ ...paint.mount({
+          vertices: vertices.subarray(0,v), strokes: strokes.subarray(0,s),
+        }), phase, offset, realm });
+        const body = { ...paint.mount(v || s ? {
+          ...part, vertices: vertices.subarray(v), strokes: strokes.subarray(s),
+        } : part), phase, offset, realm };
+        parts.push(body);
+        if (vessel) ship = { body, vessel };
+      }
+    },
+    motion(time) {
+      if (!ship) return null;
+      const deck = floatHull(ship.vessel, time);
+      ship.body.matrix = deck.matrix;
+      return deck;
     },
     draw(state, stage, data, w, h, time) {
       contacts.fill(0);
@@ -566,11 +585,16 @@ export function sharedRooms(gl) {
         placeItems(stage, state, floorCamera, w / h);
       }
       const visible = floor && showFloor;
+      const deck = state.deck?.id === state.id ? state.deck : null;
       state.floorPicks = visible ? floor.picks : null;
+      if (visible) floor.matrix = deck?.matrix;
+      if (visible && deck) state.floorPicks = floor.picks.map(([id,p,size]) => [id,afloat(deck,p),size]);
       if (!visible && !parts.length) return;
       if (visible) {
         const slots = Math.min(floor.contacts.length, 24);
         contacts.set(floor.contacts.subarray(0, slots), 24 - slots);
+        if (deck) for (let i = 24-slots; i < 24; i += 4)
+          contacts.set(afloat(deck, contacts.subarray(i,i+3)), i);
       }
       const t = data[139] ?? 1;
       const skyMix = smoothStep(t);
@@ -591,7 +615,7 @@ export function sharedRooms(gl) {
           contacts,
           haze: startHaze + (state.haze - startHaze) * skyMix,
           time,
-          wick: data[31] ? data.subarray(28, 31) : visible ? floor.wick : null,
+          wick: data[31] ? data.subarray(28, 31) : visible && floor.wick ? (deck ? afloat(deck, floor.wick) : floor.wick) : null,
         },
         !!parts.length,
       );

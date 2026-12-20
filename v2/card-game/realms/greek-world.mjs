@@ -200,7 +200,7 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed, berth, 
       temple(x, 3, -13, 4.4, 1.74, 6);
     }
   }
-  if (!road && !alongsideQuay && (sea || hereafter)) {
+  if (!road && !deck && (sea || hereafter)) {
     for (let i = 0; i < 125; i++) {
       const x = roll() * 22 - 11,
         z = -4 - roll() * 15;
@@ -214,7 +214,7 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed, berth, 
         1.6,
       );
     }
-    if (!hereafter && !deck && !["pagasae", "ajax-landing", "thrace"].includes(name)) {
+    if (!hereafter && !["pagasae", "ajax-landing", "thrace"].includes(name)) {
       for (let i = 0; i < 3; i++)
         sail(-6 + 5 * i + roll(), 0.26, -11 - i * 2, 0.73 + roll() * 0.36, false);
       if (moored && !berthed) sail(0.95, 0.37, -4.61, 1.69, false);
