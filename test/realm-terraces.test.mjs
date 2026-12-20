@@ -63,7 +63,6 @@ const junctions = [
   { from: "greek-cithaeron-shrine", to: "greek-road-cithaeron-eleusis" },
   { from: "greek-battlefield", to: "greek-polynices-hollow" },
   { from: "solar-cloud-landing", to: "wilderness-cairn-pass" },
-  { from: "greek-piraeus", to: "pond" },
   { from: "behind-station", to: "ruby-high-courtyard" },
   { from: "station", to: "pavilion" },
   { from: "clearing", to: "theatre" },
