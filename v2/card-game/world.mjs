@@ -44,10 +44,6 @@ import { readBook, residentRead, settleClaims } from "./claims.mjs";
 import { takeUpHelp } from "./world/help-cards.mjs";
 import {
   completeBoxQuest, dropQuest,
-  holdQuest,
-  heldOf,
-  releaseQuest,
-  sameQuest,
   settleHomeLevels,
   wantKey,
   staleWants,
@@ -176,7 +172,7 @@ import { arriveByRoad, placeText, exits, sealedWays, visibleExits } from "./worl
 export { placeText, exits, sealedWays };
 import { atticInterior, movesTo, reachable } from "./world/routing.mjs";
 export { atticInterior, movesTo };
-import { boxIdOpen, creditOpened } from "./world/boxes.mjs";
+import { creditOpened } from "./world/boxes.mjs";
 import {
   acceptTarot, arcanaLevel, discardTarot,
   dreamCard,
@@ -186,6 +182,7 @@ import {
 import { homeOf, restsAt } from "./world/home.mjs";
 import {
   boxOffer, acceptCurse, acceptQuestOffer, freshBoxQuest,
+  dropOpenedBoxQuests, settleQuests,
   placeOffer, lockedOffer, questOffers, residentOffer, residentOffers,
 } from "./world/offers.mjs";
 import { lapseOffer } from "./offer-chance.mjs";
@@ -231,6 +228,7 @@ import {
   knownActors,
   legalActions,
   matchingActions,
+  resolveLegalAction,
   tradePossible,
 } from "./world/legal-actions.mjs";
 export { canTrade, canUse, knownActors, legalActions, matchingActions, tradePossible };
@@ -563,28 +561,6 @@ function settleInvitedPlaces(s) {
   }
   if (s.invitedPlaces && !Object.keys(s.invitedPlaces).length)
     delete s.invitedPlaces;
-}
-function dropOpenedBoxQuests(s) {
-  for (const [actor, a] of Object.entries(s.actors))
-    for (const held of heldOf(a))
-      if (held.from?.startsWith("quest:box:") && boxIdOpen(s, held.from.slice(10), actor))
-        releaseQuest(a, held);
-}
-function settleQuests(s) {
-  dropOpenedBoxQuests(s);
-  for (const actor of Object.keys(s.actors).sort()) {
-    if (
-      !(actor === currentActor(s) || controlledByHuman(s, actor)) ||
-      !entityActive(s, actor)
-    )
-      continue;
-    for (const offer of questOffers(s, actor)) {
-      if (offer.kind === "box") continue;
-      if (heldOf(s.actors[actor]).some((held) => sameQuest(held, offer.want)))
-        continue;
-      if (!holdQuest(s, actor, offer.want, offer.id)) break;
-    }
-  }
 }
 // A threat or strike breaks trust for the original pair and anyone who took the hit.
 function wrongedBy(s, a, entry) {
@@ -1101,7 +1077,7 @@ export function play(
     validateWorld(next);
     return { ok: true, state: next };
   }
-  const exact = legalActions(s, actor).find((a) => a.key === action?.key);
+  const exact = resolveLegalAction(s, action, actor);
   if (!exact)
     return {
       ok: false,

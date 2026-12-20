@@ -1,13 +1,12 @@
 import { grievanceActive } from "./knowledge.mjs";
 // A direct Talk belongs to its two participants. Its first event survives
 // quest draws, retellings and the rolling scene history.
-export const talkedDirectly = (s, actor, other) =>
-  (s.conversations || []).some(
-    (c) =>
-      c.actors.includes(actor) && c.actors.includes(other) && actor !== other,
-  );
 const conversationOf = (s, a, b) =>
   (s.conversations || []).find((c) => c.actors.includes(a) && c.actors.includes(b) && a !== b);
+export function talkedDirectly(s, actor, other, before) {
+  const first = conversationOf(s, actor, other);
+  return Boolean(first && (before === undefined || first.seq < before));
+}
 
 // Whether `speaker` has earned a Talk with `listener` since they last talked.
 export const earnedTalk = (s, speaker, listener) =>
