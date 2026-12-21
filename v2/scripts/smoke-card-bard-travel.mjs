@@ -25,8 +25,8 @@ const want = (kind, target, since = 0) => ({
   refusals: 0,
 });
 // The Bard wants the place behind the theatre's seeded home door. The door
-// opens to it only while someone carries the mask, so its journey waits on
-// an ordinary item play.
+// opens only for whoever has the mask in hand, so Vale can pass and the
+// Bard stays.
 function fixture() {
   const s = enableMotives(createWorld());
   s.sharedVersion = 1;
@@ -302,23 +302,14 @@ try {
     await selectCard(page, "mask");
     await page.locator('#card-actions [data-action="take"]').click();
     await page.waitForFunction(
-      ({ key, singer, door }) =>
-        JSON.parse(localStorage.getItem(key)).actors[singer].place === door,
-      { key, singer, door },
+      (key) => JSON.parse(localStorage.getItem(key)).items.mask.holder === "vale",
+      key,
     );
     let saved = await page.evaluate(
       (key) => JSON.parse(localStorage.getItem(key)),
       key,
     );
-    assert.equal(saved.items.mask.holder, "vale");
-    assert.equal(saved.actors[singer].xp, 1);
-    const met = saved.log.filter(
-      (e) => e.verb === "want_met" && e.actorId === singer,
-    );
-    assert.deepEqual(
-      met.map((e) => e.wantMet),
-      [{ kind: "place", target: door }],
-    );
+    assert.equal(saved.actors[singer].place, "theatre");
     await page.reload();
     await page.waitForSelector('#hand [data-card="vale"]');
     await selectCard(page, door);
@@ -332,13 +323,7 @@ try {
       (key) => JSON.parse(localStorage.getItem(key)),
       key,
     );
-    assert.deepEqual(
-      saved.log
-        .filter((e) => e.verb === "want_met" && e.actorId === singer)
-        .map((e) => e.seq),
-      met.map((e) => e.seq),
-      "the met quest stays recorded once",
-    );
+    assert.equal(saved.actors[singer].place, "theatre");
     await page.screenshot({
       path: new URL(`arrival-${width}.png`, output).pathname,
     });
@@ -346,7 +331,7 @@ try {
     await page.close();
   }
   console.log(
-    "Bard quest to hear Vale, carriage invitation, item-gated travel, arrival and saved history passed at desktop and phone widths.",
+    "Bard walk and verse, carriage invitation, item-gated travel and arrival passed at desktop and phone widths.",
   );
 } finally {
   await browser.close();

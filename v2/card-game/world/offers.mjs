@@ -23,7 +23,7 @@ import { questFactId } from "../knowledge.mjs";
 import { recalled } from "../quest-recall.mjs";
 import { questFor, toldWant } from "../talk-quest.mjs";
 import { revealed } from "../want-talk.mjs";
-import { boxIdOpen, boxWant, creditOpened, shutBoxesAt } from "./boxes.mjs";
+import { boxDefs, boxIdOpen, boxWant, creditOpened, shutBoxesAt } from "./boxes.mjs";
 import { coordinateEntityActive } from "./elysium-coordinates.mjs";
 import { nameOf, people, places, theName, things } from "./catalog.mjs";
 
@@ -222,6 +222,7 @@ const curseOf = (s, goal) => {
 export function curseOffer(s, actor, source) {
   const a = s.actors[actor];
   if (!a || !isPlayer(s, actor)) return null;
+  if (!boxDefs(s).some((def) => def.at === a.place && def.id === source)) return null;
   const box = shutBoxesAt(s, a.place, actor).find((shut) => shut.id === source);
   const card = box && curseOf(s, boxWant(s, box, actor));
   return card ? { card, fate: "death" } : null;
