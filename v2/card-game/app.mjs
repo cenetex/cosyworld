@@ -2011,7 +2011,7 @@ bindStageCards($("stage"), stageView.pickFrame, (id, landmark) =>
   render();
   handCard(id)?.focus({ preventScroll: true });
   revealHandCard(id);
-});
+}, { handCard, choose });
 function render() {
   return withCardLocks(world, renderTable);
 }
