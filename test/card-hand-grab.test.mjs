@@ -209,6 +209,23 @@ it("plays a quick flick up from low in the hand", () => {
   expect(slow.onPlay).not.toHaveBeenCalled();
 });
 
+it.each([
+  [490, 70, "pin", 1, 0],
+  [490, 1200, "pin", 1, 0],
+  [560, 1200, "held", 0, 0],
+  [300, 1200, "armed", 0, 1],
+])("respects the release zone at y=%i after %i ms", (y, timeStamp, zone, pins, plays) => {
+  const { at, view, flush, onPlay, onPin } = mountHand({ reduced: true, plays: true });
+  at("pointerdown", 200, 640, { pointerType: "touch", timeStamp: 0 });
+  at("pointermove", 200, 620, { pointerType: "touch", timeStamp: 20 });
+  at("pointermove", 200, y, { pointerType: "touch", timeStamp: 60 });
+  expect(view.document.body.dataset.cardGrab).toBe(zone);
+  at("pointerup", 200, y, { pointerType: "touch", timeStamp });
+  flush();
+  expect(onPin).toHaveBeenCalledTimes(pins);
+  expect(onPlay).toHaveBeenCalledTimes(plays);
+});
+
 it("sends a refused play home with a shake, and never plays a cancelled pointer", () => {
   const { at, card, flush, onPlay } = mountHand({ plays: false });
   card.animate = vi.fn();

@@ -81,7 +81,7 @@ export function grabCards(hand, {
     held.frame = view.requestAnimationFrame(follow);
   }
   function grab(e) {
-    const { card, x, y } = press;
+    const { card, x, y, time } = press;
     press = null;
     const ghost = lift(card);
     ghost.dataset.grab = "held";
@@ -114,7 +114,7 @@ export function grabCards(hand, {
     held.line = Number.isFinite(top)
       ? Math.max(64, Math.min(top - height * PLAY_LIFT, Number.isFinite(roof) ? roof - 8 : Infinity))
       : -Infinity;
-    held.samples = [[e.timeStamp ?? 0, y]];
+    held.samples = [[time, y]];
     held.zone = "held";
     held.touch = e.pointerType === "touch";
     const page = view.document?.body;
@@ -147,8 +147,8 @@ export function grabCards(hand, {
   }
   function letGo(release = false) {
     const { ghost, card, id, frame, zone, samples, start, touch } = held;
-    const play = release && (zone === "armed" || flicked(samples, start.y));
-    const pin = release && !play && zone === "pin";
+    const pin = release && zone === "pin";
+    const play = release && !pin && (zone === "armed" || flicked(samples, start.y));
     held = null;
     view.cancelAnimationFrame(frame);
     if (view.document?.body) delete view.document.body.dataset.cardGrab;
@@ -223,7 +223,7 @@ export function grabCards(hand, {
     press = null;
     if (held || (e.pointerType === "mouse" && e.button !== 0)) return;
     const card = grabbable(hand, e.target);
-    if (card) press = { id: e.pointerId, card, x: e.clientX, y: e.clientY ?? 0 };
+    if (card) press = { id: e.pointerId, card, x: e.clientX, y: e.clientY ?? 0, time: e.timeStamp ?? 0 };
   });
   hand.addEventListener("pointermove", (e) => {
     if (owns(e.pointerId)) return move(e);
@@ -247,7 +247,10 @@ export function grabCards(hand, {
       swallowClick = true;
       view.setTimeout(() => (swallowClick = false), 0);
     }
-    if (owns(e.pointerId)) letGo(e.type === "pointerup");
+    if (!owns(e.pointerId)) return;
+    const release = e.type === "pointerup";
+    if (release) held.samples.push([e.timeStamp ?? 0, e.clientY ?? held.samples.at(-1)[1]]);
+    letGo(release);
   };
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
     hand.addEventListener(type, end);
