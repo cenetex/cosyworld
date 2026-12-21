@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { availableCards, cardActions, offerLamp, shutBoxes, withCardLocks } from "../v2/card-game/cards.mjs";
+import { availableCards, cardActions, offerLamp, restPlays, shutBoxes, withCardLocks } from "../v2/card-game/cards.mjs";
 import { inspectClosedCards, isLockedBox, lampInvitation, lockCaption } from "../v2/card-game/locked-box.mjs";
 import { createWorld, exits, holdChoice, legalActions, play } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
@@ -46,6 +46,30 @@ describe("night travel by lamplight", () => {
     world = act(at(town, 2 * DAYLIGHT_TURNS - 1), "wait");
     expect(legal(world, { kind: "move", target: road })).toBeDefined();
     expect(isLockedBox(world, road)).toBe(false);
+  });
+
+  it("shows how to rest at Cithaeron without naming a dark trail or committing a play", () => {
+    const here = "greek-cithaeron-shrine";
+    const trail = "greek-cithaeron";
+    let world = at(here);
+    world.items.lamp.holder = "pond";
+    const known = id => id === here;
+    const inspect = () => inspectClosedCards(world, [trail], null, () => true, known);
+    const preview = again => restPlays(world, cardActions(world, [here]).actions, again, [here])[0];
+    const hint = "Carry a lamp. To rest, choose Wait on your place card, then pick it again for Sleep.";
+    expect(inspect()).toEqual({ id: trail, text: hint, cards: [], status: "Locked" });
+    expect(cardActions(world, [trail], known)).toEqual({ actions: [], hint });
+    expect(lockCaption(world, trail, known)).toBe("carry a lamp");
+    expect(preview(true).sleep).toBeFalsy();
+    const wait = preview(false);
+    expect(wait.kind).toBe("wait");
+    expect(world.turn).toBe(DAYLIGHT_TURNS);
+    world = act(world, { key: wait.key });
+    expect(preview(false).sleep).toBeFalsy();
+    expect(preview(true)).toMatchObject({ label: "Sleep", sleep: true });
+    expect(world.turn).toBe(DAYLIGHT_TURNS + 1);
+    world.turn = 2 * DAYLIGHT_TURNS - 1;
+    expect(inspect().text).toBe("carry a lamp");
   });
 
   it("requires the light to travel with the party, with the flame uncovered", () => {

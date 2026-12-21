@@ -1,5 +1,5 @@
 import { itemPrice, mealConflict, SUPPER_WAIT, FAR_BANK, FARE, LANDING, aetherShade, reservedFerry } from "./rules.mjs";
-import { heldItem, nightTrailDarkness, lampLockedWays, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
+import { heldItem, isNight, nightTrailDarkness, lampLockedWays, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
@@ -249,6 +249,19 @@ export function offerLamp(world, visible) {
     (nightTrailDarkness(world, actor) === 1 || shutBoxes(world).some(box => box.kind === "lamp"));
 }
 
+const plainWait = a => a?.kind === "wait" && !a.sleep && !a.guards && !a.waitingForShip;
+
+function lampHint(world, actor, id, known, limit) {
+  if (lampStowed(world, actor, known)) return RAISE_LAMP;
+  const { place, sleeping } = world.actors[actor];
+  if (limit === 1 || !isNight(world) || !isNight({ turn: world.turn + 1 }) ||
+      id === "attic" || id === "pond" || world.items.lamp.holder === actor ||
+      sleeping || transportPlace(place) || !known(place)) return LAMP_LOCK;
+  return plainWait(cardPlay(world, [place]).action)
+    ? "Carry a lamp. To rest, choose Wait on your place card, then pick it again for Sleep."
+    : LAMP_LOCK;
+}
+
 export function lockWords(world, id, known = () => false, limit = Infinity) {
   const actor = currentActor(world);
   if (id === FAR_BANK && world.actors[actor]?.place === LANDING && !reservedFerry(world, actor) && rootHolder(world, FARE) !== actor)
@@ -257,7 +270,7 @@ export function lockWords(world, id, known = () => false, limit = Infinity) {
   if (barred) return barred;
   const box = shutBox(world, id);
   if (!box) return null;
-  if (box.kind === "lamp") return lampStowed(world, actor, known) ? RAISE_LAMP : LAMP_LOCK;
+  if (box.kind === "lamp") return lampHint(world, actor, id, known, limit);
   if (box.kind === "hub" && box.goals[0]?.target === "lamp" && known("lamp")) {
     const { holder, fuel } = world.items.lamp;
     if (!box.goals[0].lit) {
@@ -616,7 +629,7 @@ export function cardActions(world, selected, visible = null) {
   }
   const actions = primary.action ? [primary.action] : [];
   let hint = actions.length ? "" : primary.hint;
-  if (hint === LAMP_LOCK && visible && lampStowed(world, currentActor(world), visible)) hint = RAISE_LAMP;
+  if (hint === LAMP_LOCK && visible && cards.length === 1) hint = lampHint(world, currentActor(world), cards[0], visible);
   if (cards.length === 1) {
     const id = cards[0];
     if (id === currentActor(world)) {
@@ -733,7 +746,6 @@ export function playLabel(action, world = null) {
 // rest shortcut continues to offer Sleep on while its owner is asleep.
 export function restPlays(world, actions, again, cards = []) {
   const asleep = Boolean(world.actors[currentActor(world)].sleeping);
-  const plainWait = (a) => a.kind === "wait" && !a.sleep && !a.guards && !a.waitingForShip;
   const sleep =
     (asleep ? !cards.length : again) &&
     actions.some(plainWait) &&
