@@ -184,10 +184,13 @@ export function questGuidance(world, quest, legal, known = () => true) {
   const detail = questDetail(quest, known);
   const returning = quest.phase === "personal" && quest.kind === "place" &&
     action?.kind === "move" && action.target === quest.target;
+  const homeward = quest.assisting && quest.returnTrip === "return" &&
+    (action?.kind === "move" && !action.item || action?.kind === "course" ||
+      action?.kind === "wait" && !action.sleep && !action.guards);
   const hint = plan?.action && !visible ? "Look at the nearby cards first" : returning ? "" : plan?.hint;
   return {
     note: [detail, hint].filter(Boolean).join(" · "),
     title: visible ? plan.hint : "",
-    action: visible && !quest.blocked && (quest.phase === "personal" || quest.phase === "rest") ? action : null,
+    action: visible && !quest.blocked && (homeward || quest.phase === "personal" || quest.phase === "rest") ? action : null,
   };
 }

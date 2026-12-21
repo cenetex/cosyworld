@@ -2,6 +2,22 @@ import { discardable } from "./quest-card.mjs";
 import { playLabel, playText } from "./cards.mjs";
 import { questAction } from "./presentation.mjs";
 
+function returnChoice(quest, legal, revision, confirmation, guide) {
+  const aside = legal.find(a => a.actor === quest.actor && a.kind === "unassist");
+  const confirmKey = `${revision}:${quest.key}:unassist`;
+  const warning = "Set aside this trip? This discovery will no longer earn a seal.";
+  const secondary = aside ? {
+    action: aside, confirmKey, warning, label: "Set aside…", tap: "Set aside…", title: warning,
+  } : null;
+  if (secondary && confirmation === confirmKey)
+    return { ...secondary, label: "Set aside", tap: "Set aside", confirming: true };
+  const action = !quest.blocked && guide?.action &&
+    legal.find(a => a.actor === quest.actor && a.key === guide.action.key);
+  if (!action) return secondary;
+  const label = action.kind === "move" ? action.target === quest.assisting ? "Return" : "Continue" : playLabel(action);
+  return { action, label, tap: label, title: guide.title || label, confirmKey: null, secondary };
+}
+
 export function pickedQuestAction(quest, legal, revision, confirmation, guide) {
   if (!quest) return null;
   if (quest.holderCard) {
@@ -36,6 +52,8 @@ export function pickedQuestAction(quest, legal, revision, confirmation, guide) {
     return { action, confirmKey: null, label, tap: label, title: action.sleep ? "Sleep" : "Wait to settle down before sleeping" };
   }
   if (quest.locked && !quest.assisting) return null;
+  if (quest.assisting && quest.returnTrip === "return")
+    return returnChoice(quest, legal, revision, confirmation, guide);
   if (guide?.action && !quest.blocked && ["personal", "rest"].includes(quest.phase)) {
     const action = legal.find(a => a.actor === quest.actor && a.key === guide.action.key);
     if (!action) return null;
