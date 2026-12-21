@@ -20,6 +20,7 @@ import {
   createTextReveal,
   letterSpans,
 } from "./dialogue.mjs";
+import { inlandInvitation } from "./journey-notes.mjs";
 import { describeBeatCards, discoveryCue } from "./dialogue-cards.mjs";
 import { DREAM_TIER, withDream } from "./dream-card.mjs";
 import { firstFoolBeat } from "./first-fool-view.mjs";
@@ -515,13 +516,16 @@ export function createDialogueStack({
     }
     captions.hidden = !front?.actions.length;
     const showFront = Boolean(front);
+    const inland = front?.speakerId === "greek-shipmaster" && !front.pending && line &&
+      !cardIsCovered(front.speakerId) && inlandInvitation(world, viewer, front.turn);
     if (discovery) {
-      discovery.textContent = discoveryCue(front, reviewing);
+      discovery.textContent = discoveryCue(front, reviewing, inland);
       discovery.hidden = !discovery.textContent;
     }
-    if (knowledge) knowledge.textContent = reviewing ? "" : describeBeatCards(
-      front?.cards, { displayName, cardIsCovered, speaker: front?.speakerId },
-    );
+    if (knowledge) knowledge.textContent = [
+      describeBeatCards(front?.cards, { displayName, cardIsCovered, speaker: front?.speakerId }),
+      inland && "Head inland from the harbor. See Passages in your journey journal.",
+    ].filter(Boolean).join(". ");
     dialogue.dataset.behind = String(Boolean(behind));
     speechRow.hidden = !showFront;
     syncDialogueShown();

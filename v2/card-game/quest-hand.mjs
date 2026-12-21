@@ -202,8 +202,8 @@ export function questPile({ actor, own, table, picked, selected, listener, dream
     };
   };
 }
-export function rememberedQuests(world, viewer) {
-  return recalled(world, viewer).flatMap((id) => {
+export function rememberedQuests(world, viewer, facts = recalled(world, viewer)) {
+  return facts.flatMap((id) => {
     const owner = world.knowledge?.facts?.[id]?.source?.actorId;
     const card = owner && world.placeCard?.[owner];
     const want = owner && !card && ownerWant(world, owner);
