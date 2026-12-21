@@ -3,7 +3,7 @@ import { smoothStep } from "./landscape/surfaces.mjs";
 import { companyHome } from "./shore-company.mjs";
 
 function mooring(site, terrain) {
-  return terrain?.neighbors?.find(({route}) => route.b.id === site.id && route.link?.form === "gangway")?.route.link.plank;
+  return terrain?.neighbors?.find(({ route }) => route.b.id === site.id && route.link?.form === "gangway")?.route.link.plank;
 }
 
 function frameBerth(site, plank, base, lastSlot, w, h, floor) {
@@ -13,6 +13,7 @@ function frameBerth(site, plank, base, lastSlot, w, h, floor) {
   const front = b[2] - lead.z;
   const side = b[0] - lead.x;
   const yaw = front > 4 ? (side > 0 ? .06 : -.18)
+    : front === 0 && side > 0 ? -.3
     : Math.abs(side) < .35 || site.id === "hoppycat-signal-jetty" ? -.2
     : site.id === "greek-aulis" ? -.35 : base[3];
   const c = Math.cos(yaw), s = Math.sin(yaw);
