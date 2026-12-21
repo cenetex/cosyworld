@@ -23,6 +23,7 @@ import {
   putOutOpening,
   readyActionButton,
   revealCard,
+  revealPersonCard,
   selectCard,
   smokeWidths,
   tapCard,
@@ -255,7 +256,7 @@ try {
       await selectCard(page, "moth");
       await tapCard(offer);
       assert.equal(await offer.getAttribute("aria-pressed"), "true");
-      assert.equal(await page.locator(".action-beat-text").textContent(), "Talk to Pip to hear their request");
+      assert.equal(await page.locator(".action-beat-text").textContent(), "Reveal Pip's card");
       assert.equal(await offer.getAttribute("data-unrevealed"), "true", "selecting Talk keeps the back visible");
       assert.ok(await offer.locator(".quest-head").isHidden());
       assert.ok(await offer.locator(".card-back").isVisible());
@@ -269,7 +270,7 @@ try {
       assert.match(await offer.locator(".card-back").getAttribute("src"), /tarot-back\.webp/u);
       await tapCard(offer);
       const talk = page.locator('#card-actions [data-action="talk"][data-revealing="false"]');
-      assert.equal(await talk.textContent(), "Talk");
+      assert.equal(await talk.textContent(), "Reveal");
       assert.equal(await offer.getAttribute("data-unrevealed"), "true");
       await talk.click();
       await page.waitForFunction(
@@ -322,7 +323,7 @@ try {
       await selectCard(page, "moth");
       assert.deepEqual(await pipGroup(page), ["offer:moth shown", "moth shown"]);
       assert.equal(await cloth.isVisible(), true);
-      await page.locator('#card-actions [data-action="talk"]').click();
+      await revealPersonCard(page, "moth");
       await page.waitForFunction(
         () => document.querySelector('#hand [data-quest-id="offer:moth"] > .want-card')?.dataset.unrevealed === "false",
       );
