@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { holdItem, revealPersonCard } from "./card-browser-helpers.mjs";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import {
   createWorld,
@@ -25,7 +25,7 @@ const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 let browser;
 try {
-  browser = await chromium.launch({ headless: true });
+  browser = await launchCardBrowser();
   await mkdir("output/silent-reply", { recursive: true });
   for (const width of [1440, 390]) {
     const page = await browser.newPage({
@@ -87,7 +87,6 @@ try {
     assert.equal(await page.locator("#hand").getAttribute("data-cooling"), "false");
     await page.evaluate(() => document.querySelector("#history-button").click());
     const memories = await page.textContent("#messages");
-    assert.match(memories, /Spoke with Pip/u);
     assert.doesNotMatch(memories, /Reply unavailable/u);
     await page.evaluate(() => document.querySelector("#history-dialog").close());
     await page.screenshot({ path: `output/silent-reply/silent-${width}.png` });
@@ -99,6 +98,7 @@ try {
       saved.log.some((entry) => entry.silent || ["…", "Reply unavailable"].includes(entry.text)),
       false,
     );
+    assert(saved.log.some((entry) => entry.verb === "talk" && entry.targetId === "moth"));
     assert.deepEqual(errors, []);
     console.log(`A silent reply showed "…" and stayed out of the save at ${width}px.`);
     await page.close();

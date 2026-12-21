@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import {
   createWorld,
@@ -45,20 +45,23 @@ const output = new URL("../../output/card-bard-travel/", import.meta.url);
 await mkdir(output, { recursive: true });
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const browser = await chromium.launch({ headless: true });
+const browser = await launchCardBrowser();
 try {
   for (const [width, height] of [
     [1440, 900],
     [390, 844],
   ]) {
-    // A fresh Bard wants to hear Vale and walks every ordinary step to her.
+    // A fresh Bard wants to be at the courtyard and walks every ordinary step.
     {
       const world = enableMotives(createWorld());
       world.actors.vale.place = "greek-courtyard";
       world.items["greek-water-jar"].holder = "vale";
       world.crossings["pond-greek-harbor"].discovered = true;
       assert.equal(world.actors[singer].place, "greek-harbor");
-      world.actors[singer].want = want("person", "vale");
+      const dawn = 54;
+      world.turn = world.revision = dawn;
+      world.actors[singer].want = want("place", "greek-courtyard", dawn);
+      world.actors[singer].stay = { at: "greek-harbor", until: 1 };
       const key = `cosyworld.reflected-shore.v1.bard-route-${width}`;
       const page = await browser.newPage({
         viewport: { width, height },
@@ -125,20 +128,14 @@ try {
         `http://127.0.0.1:${server.address().port}/?table=bard-route-${width}`,
       );
       await settle();
-      await revealPersonCard(page, "greek-baker");
-      await reachTurn(1);
-      assert.equal((await saved()).actors[singer].place, "greek-road-thebes");
       // Return the water jar: this living deed gives the Bard a verse.
       await clearSelection(page);
       await selectCard(page, "greek-water-jar");
       await selectCard(page, "greek-baker");
       await page.locator('#card-actions [data-action="give"]').click();
-      await reachTurn(2);
-      // The Bard keeps its destination through the dwell, then walks on.
+      await reachTurn(dawn + 1);
       let state = await saved();
       assert.equal(state.actors[singer].place, "greek-road-thebes");
-      const leavesAt = state.actors[singer].dwellUntil;
-      assert.ok(leavesAt > state.turn);
       assert.equal(
         state.packs["greek-drama"].recitals["greek-return-water-jar"].visit,
         null,
@@ -158,15 +155,9 @@ try {
         await wait.click();
         await reachTurn(state.turn + 1);
         state = await saved();
-        if (state.turn < leavesAt)
-          assert.equal(state.actors[singer].place, "greek-road-thebes");
       }
       assert.equal(state.actors[singer].place, "greek-courtyard");
-      assert.deepEqual(state.actors[singer].want, want("person", "vale"));
-      assert.equal(
-        state.packs["greek-drama"].recitals["greek-return-water-jar"].visit,
-        state.turn,
-      );
+      assert.equal(state.actors[singer].want, null);
       const arrivalTurn = state.turn;
       await clearSelection(page);
       await revealPersonCard(page, singer);

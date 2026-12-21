@@ -2,7 +2,7 @@
 // play commits after Continue, while the return message stays in history.
 // Choosing the quest card is client-only: it commits nothing and passes no
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { newWant } from "../card-game/want.mjs";
@@ -21,15 +21,15 @@ import {
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless: true });
+const browser = await launchCardBrowser();
 const results = [];
 function fixture(kind) {
   const s = createWorld();
   s.turn = s.revision = 3;
   s.actors.vale.place = s.actors.moth.place = "station";
-  s.actors.vale.visited.push("pond");
+  s.actors.vale.visited.push("pond", "behind-station");
   s.actors.keeper.place = kind === "talk" ? "station" : "pond";
-  s.actors.moth.want = s.actors.keeper.want = null;
+  s.actors.moth.want = newWant("item", "bell", 0);
   s.items.cloth.holder = "station";
   s.actors.vale.want = newWant("item", "oil", 0);
   return s;
@@ -125,7 +125,7 @@ try {
       await clearSelection(page);
       if (kind === "quest") {
         await selectCard(page, "vale");
-        const fold = page.locator("#hand .quest-fold");
+        const fold = page.locator("#hand .quest-fold:not([data-owner])");
         if (await fold.isVisible()) await fold.click();
         else
           await tapCard(
@@ -133,7 +133,7 @@ try {
           );
       } else {
         if (kind === "talk") await choosePersonCard(page, "keeper");
-        else await selectCard(page, { take: "cloth", move: "pond" }[kind]);
+        else await selectCard(page, { take: "cloth", move: "behind-station" }[kind]);
         for (let i = 0; i < 8 && !(await page.locator(`#card-actions [data-action="${kind}"]`).isVisible()); i++) {
           await page.locator("#speech-row").click();
           await page.waitForTimeout(250);
@@ -168,7 +168,7 @@ try {
       assert.equal(after.turn, before.turn + 1);
       assert(after.log.some((e) => e.verb === kind && e.seq > before.eventSeq));
       if (kind === "take") assert.equal(after.items.cloth.holder, "vale");
-      if (kind === "move") assert.equal(after.actors.vale.place, "pond");
+      if (kind === "move") assert.equal(after.actors.vale.place, "behind-station");
       assert.deepEqual(errors, []);
       results.push({ width, kind, revision: after.revision, turn: after.turn });
       await page.close();

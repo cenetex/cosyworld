@@ -389,7 +389,7 @@ try {
     assert(await offer.evaluate(el => {
       const box = el.getBoundingClientRect(), frame = el.parentElement;
       return el === document.activeElement && box.left >= 0 && box.right <= innerWidth &&
-        frame.nextElementSibling.querySelector('[data-card="moth"]') !== null;
+        frame.parentElement.querySelector(".want-frame:not([hidden]) ~ .card-frame:not([hidden])").querySelector('[data-card="moth"]') !== null;
     }), "Pip’s selected request stays beside Pip and within the screen");
     assert(await quest.isHidden(), "the player's stack stays folded");
     if (motion === "no-preference") {

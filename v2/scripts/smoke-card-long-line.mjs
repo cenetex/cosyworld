@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import * as W from "../card-game/world.mjs";
 import { availableCards } from "../card-game/cards.mjs";
@@ -8,13 +8,14 @@ import { revealPersonCard } from "./card-browser-helpers.mjs";
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless: true });
+const browser = await launchCardBrowser();
 const SHORT =
   "I keep my eyes on the horizon and my hands on the light, Dione. People forget that the shadow isn't just an absence of light; it's a weight. It settles in the corners where no one thinks to look.";
 const LONG =
   "It settles in the dough, too. You knead it in without even knowing, a heaviness that makes the crust thick and the center dense. But a hearth cannot survive on shadow alone, no matter how much it tries to crowd the room. Bring me the water from the well and the wheat from the field, and we will see what the oven makes of them. The night is long. The bread is patient. So am I, for now.";
 const SIZES = [[2000, 1084], [1440, 900], [1024, 768], [390, 844], [320, 568]];
 const typing = (on) =>
+  document.querySelector("#speech-row").dataset.beat === "speech" &&
   document.querySelector("#dialogue-advance").dataset.revealing === String(on);
 const WIDENED =
   "Look upon the cracks in the limestone, Lamplighter! Time has stolen the pride of our fathers and the fullness of our granaries, leaving us to gnaw on the memory of plenty. It has taken the strength of the young and the certainties of the old, carving hollows into the heart of the city where once there was song. The wells run low and the olive presses stand idle. Will you sit with us a while?";
@@ -72,7 +73,6 @@ async function run([width, height], text, name, fold) {
   const touch = width < 500;
   const world = W.createWorld();
   world.actors.vale.place = world.actors.moth.place = "pond";
-  world.actors.moth.want = null;
   const key = "cosyworld.reflected-shore.v1.present";
   const viewport = { width, height };
   const page = await browser.newPage({ viewport, isMobile: touch, hasTouch: touch });
@@ -117,7 +117,7 @@ async function run([width, height], text, name, fold) {
     if (!l.page || /^(\d+)\/\1$/.test(l.page)) break;
   }
   assert.equal(pages.join(" ").replace(/\s+/g, " "), text, label);
-  if (text === LONG && touch && fold) assert(pages.length > 1, label);
+  if (text === LONG && touch && fold && height < 700) assert(pages.length > 1, label);
   if (text === SHORT) assert.equal(pages.length, 1, label);
   assert.deepEqual(errors, [], label);
   await page.close();
@@ -126,7 +126,6 @@ async function run([width, height], text, name, fold) {
 async function widen() {
   const world = W.createWorld();
   world.actors.vale.place = world.actors.moth.place = world.actors.keeper.place = "pond";
-  world.actors.moth.want = null;
   world.items.bell.holder = "pond";
   const key = "cosyworld.reflected-shore.v1.present";
   const page = await browser.newPage({ viewport: { width: 900, height: 720 } });

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { DAYLIGHT_TURNS } from "../card-game/rules.mjs";
 import { heldItem } from "../card-game/held-item.mjs";
 import { profiles } from "../card-game/memory.mjs";
@@ -270,7 +270,7 @@ try {
     actions(actor).some(
       (action) => action.kind === "move" && action.target === entry,
     );
-  browser = await chromium.launch({ headless: true });
+  browser = await launchCardBrowser();
 
   async function join(actor, width) {
     const page = await browser.newPage({

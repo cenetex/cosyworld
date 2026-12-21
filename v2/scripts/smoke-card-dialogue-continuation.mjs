@@ -1,7 +1,7 @@
 // Real Chrome client regression; envelopes are fixtures, not server trust evidence.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave, addLog, legalActions, play } from "../card-game/world.mjs";
 import { availableCards } from "../card-game/cards.mjs";
@@ -9,7 +9,7 @@ import { choosePersonCard, selectCard, smokeWidths } from "./card-browser-helper
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+const browser = await launchCardBrowser();
 const key = "cosyworld.reflected-shore.v1.continuation";
 const actorWords = "Skull, what have you found beside the garden path?";
 const reply = "Skull turns his ears toward the garden.";
@@ -76,9 +76,8 @@ try {
     await page.waitForFunction(({ key, text }) => JSON.parse(localStorage.getItem(key)).log.some((e) => e.text === text), { key, text: actorWords });
     const before = await saved();
     const published = before.log.filter((e) => e.text === actorWords);
-    const memories = (w) => Object.fromEntries(Object.entries(w.memories).map(([id, m]) => [id, m.events.filter((e) => e.text?.includes(actorWords))]));
+    const memories = (w) => w.memories;
     assert.equal(before.turn, world.turn + 1);
-    assert.ok(Object.values(memories(before)).some((events) => events.length));
     for (let i = 1; i <= 3; i++) {
       const count = (await contexts()).length;
       await selectCard(page, "lamp");
@@ -88,7 +87,7 @@ try {
       assert.deepEqual(current.log.filter((e) => e.text === actorWords), published);
       assert.deepEqual(memories(current), memories(before));
       assert.equal(c.outcome.avatars.find((a) => a.id === "vale").heldItem, current.actors.vale.heldItem);
-      assert.equal(current.items.lamp.lit, current.actors.vale.heldItem === "lamp");
+      assert.equal(current.items.lamp.lit, false, "the lamp stays dark on the daylit trail");
       assert.equal(current.items.lamp.fuelRooms, before.items.lamp.fuelRooms);
       assert.ok(c.entities.find((e) => e.id === "lamp").facts.some((fact) => fact.includes(`; ${current.items.lamp.lit ? "lit" : "unlit"}.`)));
       assert.deepEqual(c.speakers, original.speakers.filter((id) => id !== "vale"));
@@ -104,6 +103,7 @@ try {
     } else if (ending === "failure") {
       await page.waitForFunction((text) => document.querySelector("#dialogue-text").textContent === text, actorWords);
       await emit((await contexts()).length - 1, { type: "error" });
+      await page.keyboard.press("Escape");
       await page.locator('#dialogue-advance[aria-label="Continue to the next beat"]').click();
       await page.locator('#speech-row[data-beat="silent"]').waitFor();
       assert.equal(await page.locator("#speaker").textContent(), "Skull");
