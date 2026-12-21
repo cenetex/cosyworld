@@ -4,7 +4,7 @@ import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { profiles } from "../card-game/memory.mjs";
-import { openPack, readyActionButton, selectCard, tapCard } from "./card-browser-helpers.mjs";
+import { choosePersonCard, openPack, readyActionButton, selectCard, tapCard } from "./card-browser-helpers.mjs";
 
 const FIELD = "greek-battlefield",
   SHADE = "greek-polynices-shade";
@@ -112,6 +112,7 @@ try {
   await page.waitForSelector(
     `#hand [data-card="${SHADE}"][data-unrevealed="false"][aria-pressed="true"]`,
   );
+  await choosePersonCard(page, SHADE);
   const talk = readyActionButton(page, "talk");
   await talk.waitFor();
   assert.deepEqual(

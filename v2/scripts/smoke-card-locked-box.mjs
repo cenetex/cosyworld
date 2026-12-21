@@ -15,6 +15,7 @@ import {
   clearSelection,
   playReadyAction,
   revealCard,
+  revealPersonCard,
   selectCard,
   smokeWidths,
   tapCard,
@@ -247,7 +248,7 @@ try {
         await page.keyboard.press("Escape");
         await selectCard(page, "greek-guard");
       }
-      await playReadyAction(page, "talk");
+      await revealPersonCard(page, "greek-guard");
       await ready();
       await page.keyboard.press("Escape");
       await selectCard(page, FIELD);

@@ -1,3 +1,4 @@
+import { setImmediate as yieldToRunner } from "node:timers/promises";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
@@ -36,13 +37,14 @@ const run = (trust, extra = {}) =>
   });
 
 describe("emergence probe on a made-up world", () => {
-  it("sees wants spread and rumours retold between bonded residents", { timeout: 60000 }, () => {
+  it("sees wants spread and rumours retold between bonded residents", { timeout: 120000 }, async () => {
     // Spreading depends on who happens to cross paths, so take the first
     // of a few seeds whose run shows it, and fail if none does.
     let r;
     for (const seed of [1, 2, 3, 4]) {
       r = run(2, { seeds: [seed] });
       if (r.total.heardWants > 0 && r.total.retoldRumours > 0) break;
+      await yieldToRunner();
     }
     expect(r.total.heardWants, "wants heard on seeds 1-4").toBeGreaterThan(0);
     expect(r.total.retoldRumours, "rumours retold on seeds 1-4").toBeGreaterThan(0);

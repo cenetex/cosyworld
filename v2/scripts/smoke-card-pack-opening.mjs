@@ -42,6 +42,7 @@ import {
   instantScrollIntoView,
   labelProblems,
   playReadyAction,
+  raiseFromPile,
   selectCard,
   settleHand,
   tapCard,
@@ -728,16 +729,14 @@ const tarotFaces = (page) =>
   await selectCard(page, "listener");
   await playReadyAction(page, "give");
   await settleHand(page);
-  const offer = page.getByRole("button", {
-    name: "Accept spread from the Listener",
-  });
-  await offer.waitFor();
+  const offer = page.locator('#hand .want-card[aria-label="Accept spread from the Listener"]');
+  await raiseFromPile(page, "listener", offer);
   assert.deepEqual(
     await tarotFaces(page),
     [],
     `${label}: payment leaves the spread with the Listener`,
   );
-  await tapCard(offer);
+  if ((await offer.getAttribute("aria-pressed")) !== "true") await tapCard(offer);
   await playReadyAction(page, "accept");
   await page.waitForFunction(
     () => document.querySelectorAll('#hand .want-card[data-quest-key^="tarot:vale:"]').length === 3,

@@ -1,5 +1,6 @@
 import { TAP_GUARD_MS } from "../card-game/card-travel.mjs";
 import {
+  choosePersonCard,
   clearSelection,
   putOutOpening,
   selectCard,
@@ -177,7 +178,8 @@ try {
     await page.locator('[data-card="badger"]').getAttribute("aria-pressed"),
     "false",
   );
-  await page.keyboard.press("Enter");
+  await choosePersonCard(page, "badger");
+  await readyActionButton(page, "talk").waitFor();
   await page.keyboard.press("Tab");
   assert.equal(
     await page.evaluate(() => document.activeElement.className),

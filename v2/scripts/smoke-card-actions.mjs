@@ -6,7 +6,9 @@ import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave, holdChoice } from "../card-game/world.mjs";
 import {
   actionLabel,
+  choosePersonCard,
   focusedHandCard,
+  revealPersonCard,
   selectCard as selectDesktopCard,
   revealCard,
   readyActionButton,
@@ -473,7 +475,7 @@ try {
       .evaluate((hand) => hand.scrollLeft);
     if (width < 700) await card("moth").dispatchEvent("click");
     else await selectCard(page, "moth");
-    assert.deepEqual(await labels(), ["Talk"]);
+    assert.deepEqual(await labels(), ["Select a carried item to ask for it."]);
     assert.equal(await card("cloth").isVisible(), true);
     const order = await page
       .locator("#hand .card[data-card]")
@@ -587,16 +589,11 @@ try {
     }
     await selectCard(page, "moth");
     await selectCard(page, "vale");
-    assert.deepEqual(await labels(), ["Talk"]);
+    assert.deepEqual(await labels(), ["Pip has a card for you."]);
     assert.equal(
       await page.evaluate(() => document.activeElement.dataset.card),
       "vale",
       "a card tap leaves keyboard focus on that card",
-    );
-    await page.keyboard.press("Tab");
-    assert.equal(
-      await page.evaluate(() => document.activeElement.dataset.action),
-      "talk",
     );
     // A single click lowers only its card, even when Vale's stacks are open.
     // Use the DOM click directly: selection helpers may retry a still-raised
@@ -609,10 +606,20 @@ try {
     assert.deepEqual(await chosen(), ["vale"]);
     await card("moth").dispatchEvent("click");
     assert.deepEqual(await chosen(), ["moth", "vale"]);
-    assert.deepEqual(await labels(), ["Talk"]);
+    assert.deepEqual(await labels(), ["Pip has a card for you."]);
     await card("vale").dispatchEvent("click");
     assert.deepEqual(await chosen(), ["moth"]);
+    await choosePersonCard(page, "moth");
+    await readyActionButton(page, "talk").waitFor();
     assert.deepEqual(await labels(), ["Talk"]);
+    await page.keyboard.press("Tab");
+    assert.equal(
+      await page.evaluate(() => document.activeElement.dataset.action),
+      "talk",
+      "Tab from a person's face-down card reaches its play",
+    );
+    await page.keyboard.press("Escape");
+    await selectCard(page, "moth");
     assert.equal((await state()).turn, 0, "selection never commits a threat");
     await selectCard(page, "cloth");
     assert.deepEqual(await labels(), ["Ask Pip for Black cloth"]);
@@ -647,10 +654,11 @@ try {
     story.actors.vale.place = "greek-gate";
     story.crossings["pond-greek-harbor"].discovered = true;
     await load(story);
-    await selectCard(page, "greek-guard");
-    assert((await labels()).includes("Talk"));
+    await choosePersonCard(page, "greek-guard");
+    await readyActionButton(page, "talk").waitFor();
+    assert.deepEqual(await labels(), ["Talk"]);
     await shot("story");
-    await page.getByRole("button", { name: "Talk", exact: true }).click();
+    await readyActionButton(page, "talk").click();
     await ready();
     assert.equal((await state()).turn, 1);
     if ([1440, 390].includes(width)) {
@@ -684,10 +692,10 @@ try {
       await page.keyboard.press("Escape");
       for (const id of ["moth", "keeper"]) await selectCard(page, id);
       assert.equal(await reason.count(), 1);
-      assert.equal(
-        await reason.getAttribute("data-action"),
-        "talk",
-        "a pair with no play of its own plays its person",
+      assert.deepEqual(
+        await labels(),
+        ["Pip has a card for you."],
+        "a pair with no play of its own looks at its person",
       );
       await page.keyboard.press("Escape");
       for (const id of ["vale", "lamp"]) await selectCard(page, id);
@@ -715,9 +723,7 @@ try {
       await page.keyboard.press("Enter");
       assert.deepEqual(await chosen(), [], "Stow puts the Lamp away");
       assert.equal((await state()).turn, turn, "Stow plays nothing");
-      await selectCard(page, "moth");
-      assert.deepEqual(await labels(), ["Talk"]);
-      await readyActionButton(page, "talk").click();
+      await revealPersonCard(page, "moth");
       assert.equal(await focusedHandCard(page), "moth", "a play leaves focus on its card");
       await ready();
       assert.equal((await state()).turn, turn + 1);
