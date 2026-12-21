@@ -113,7 +113,7 @@ import { recedeBackdrop } from "./combat-backdrop.mjs";
 import { createCharacterSpeech, createVoiceHistory, voicedLine as voicedSceneLine, voiceLineIdentity } from "./character-speech.mjs";
 import { localRuntime } from "./local-service.mjs";
 import { hostedVoices } from "./hosted-voices.mjs";
-import { createLocalBackups, installBackupControls } from "./local-saves.mjs";
+import { createLocalBackups, installBackupControls, localBackupUi } from "./local-saves.mjs";
 import {
   attemptPlay, canAdoptSave, faultOf, loadFault, openSave,
   saveDiagnostic, sealSave, persistSave,
@@ -281,8 +281,8 @@ function reportSaveFault(fault, action) {
 const localBackups =
   localRuntime()?.backups && !sharedSession
     ? createLocalBackups({
-        slot: SAVE_KEY,
-        validate: readableSave,
+        slot: SAVE_KEY, validate: readableSave,
+        ...localBackupUi(SAVE_KEY),
       })
     : null;
 // A table with no saved world, or a new visitor to a shared world, starts with

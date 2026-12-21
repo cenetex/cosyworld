@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { createLocalBackups } from "../v2/card-game/local-saves.mjs";
+import { createLocalBackups, localBackupUi } from "../v2/card-game/local-saves.mjs";
 
 function storage() {
   const values = new Map();
@@ -111,4 +111,81 @@ it("recovers from corrupt backup metadata and allows manual replace after 409", 
   expect(errors.length).toBe(1);
   expect(await backups.replace('{"schema":7,"turn":6}')).toBe(true);
   expect(server).toEqual({ revision: 6, save: '{"schema":7,"turn":6}' });
+});
+
+it.each(["disk", "local"])("keeps both copies through a conflict, restart and choosing %s", async choice => {
+  const local = storage(), errors = [];
+  const turn = n => JSON.stringify({ schema: 7, turn: n });
+  let disk = { revision: 1, save: turn(0) };
+  const options = {
+    slot: "table", storage: local, validate,
+    onError: (message, copy) => errors.push([message, copy]),
+    fetcher: async (_url, init) => {
+      if (!init) return Response.json(disk);
+      const sent = JSON.parse(init.body);
+      if (sent.revision !== disk.revision) return Response.json(disk, { status: 409 });
+      disk = { revision: disk.revision + 1, save: sent.save };
+      return Response.json(disk);
+    },
+  };
+  const first = createLocalBackups(options);
+  await first.restore();
+  disk = { revision: 2, save: turn(10) };
+  for (let n = 1; n <= 3; n++) {
+    local.setItem("table", turn(n));
+    expect(await first.queue(turn(n))).toBe(false);
+  }
+  expect(errors).toEqual([[expect.stringContaining("Another window"), turn(1)]]);
+  expect(disk.save).toBe(turn(10));
+  const choices = [];
+  await createLocalBackups({
+    ...options,
+    chooseSave: copies => {
+      choices.push(copies);
+      if (choices.length === 1) disk = { revision: 3, save: turn(11) };
+      return choice;
+    },
+  }).restore();
+  expect(choices).toEqual([10, 11].map(n => ({ disk: turn(n), local: turn(3), readable: true })));
+  expect(local.getItem("table")).toBe(choice === "disk" ? turn(11) : turn(3));
+  expect(disk.save).toBe(local.getItem("table"));
+  expect(local.getItem("table.before-restore")).toBe(choice === "disk" ? turn(3) : turn(11));
+  await createLocalBackups(options).restore();
+  expect(errors).toHaveLength(1);
+});
+
+it("uses the newest pending save when a stale upload finishes late", async () => {
+  let finish;
+  const local = storage(), errors = [];
+  const backups = createLocalBackups({
+    slot: "table", storage: local, validate,
+    fetcher: () => new Promise(resolve => { finish = resolve; }),
+    onError: (_, copy) => errors.push(copy),
+  });
+  const first = backups.queue('{"schema":7,"turn":1}');
+  const latest = '{"schema":7,"turn":2}';
+  const second = backups.queue(latest);
+  finish(new Response(null, { status: 409 }));
+  expect(await Promise.all([first, second])).toEqual([false, false]);
+  expect(errors).toEqual([latest]);
+  expect(local.getItem("table.conflict")).toBe(latest);
+});
+
+it("shows both turns in the recovery dialog and offers both exports", async () => {
+  const nodes = [];
+  const doc = {
+    body: { append() {} },
+    createElement: () => ({
+      style: {}, setAttribute() {}, showModal() {}, close() {}, remove() {},
+      append: node => nodes.push(node),
+    }),
+  };
+  const pending = localBackupUi("table", doc).chooseSave({
+    local: '{"turn":3}', disk: '{"turn":10}', readable: true,
+  });
+  expect(nodes.map(node => node.textContent)).toEqual(expect.arrayContaining([
+    "This browser · Turn 3", "Computer backup · Turn 10", "Export this browser", "Export computer backup",
+  ]));
+  nodes.find(node => node.textContent === "Use browser save").onclick();
+  expect(await pending).toBe("local");
 });
