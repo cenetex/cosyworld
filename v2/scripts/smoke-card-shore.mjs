@@ -45,6 +45,8 @@ await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const url = "http://127.0.0.1:" + server.address().port + "/?table=shoretest";
 const key = "cosyworld.reflected-shore.v1.shoretest";
 const errors = [];
+const softwareGpu = process.env.CI && process.platform === "linux";
+const patience = softwareGpu ? 90000 : 20000;
 let browser;
 function canvasFitsViewport() {
   const canvas = document.getElementById("shore-canvas");
@@ -69,10 +71,10 @@ async function scene(
 ) {
   const page = await browser.newPage({
     viewport: { width: 960, height: 680 },
-    deviceScaleFactor: process.env.CI && process.platform === "linux" ? 0.4 : 1,
+    deviceScaleFactor: softwareGpu ? 0.4 : 1,
     reducedMotion: "reduce",
   });
-  page.setDefaultTimeout(20000);
+  page.setDefaultTimeout(patience);
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(
     ({ key, save, seen }) => {
@@ -305,7 +307,7 @@ const framing = {
       if (++previous.frames < frames || performance.now() - previous.since < 180) return false;
       delete window.shoreSmokeMarks;
       return true;
-    }, frames, { polling: "raf", timeout: 15000 });
+    }, frames, { polling: "raf", timeout: patience });
     return this.marks(tab);
   }
 };
@@ -450,7 +452,7 @@ async function crossings() {
 async function coastWalk() {
   const harbor = createLandingWorld(packDefinition("greek-drama"),17);
   const coast = await scene(harbor,[...availableCards(harbor),"greek-courtyard"]);
-  if (process.env.CI && process.platform === "linux") await coast.setViewportSize({ width: 600, height: 680 });
+  if (softwareGpu) await coast.setViewportSize({ width: 600, height: 680 });
   coast.on("console", msg => {
     if (msg.type() === "warning" || /WebGL|terrain|scenery/i.test(msg.text())) console.log(msg.text().slice(0, 240));
   });
@@ -461,7 +463,7 @@ async function coastWalk() {
   });
   await coast.goto(url + "&shore=3d");
   const shore = coast.locator('#shore-canvas[data-terrain="theban-coast"]');
-  await Promise.all([shore, coast.locator('[data-shore-model="vale"]')].map(el => el.waitFor({ timeout: 90000 })));
+  await Promise.all([shore, coast.locator('[data-shore-model="vale"]')].map(el => el.waitFor()));
   await coast.waitForSelector('[data-shore-model="greek-shipmaster"]');
   await coast.waitForSelector('[data-shore-model="greek-rhapsode"]');
   assert.equal(await coast.locator("[data-shore-model] .greek-model").count(), 0);
