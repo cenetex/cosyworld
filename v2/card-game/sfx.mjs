@@ -1,4 +1,5 @@
 import { isNight, starReading } from "./rules.mjs";
+import { journeyTracker, playJourney } from "./journey-sfx.mjs";
 import { wakeContext } from "./audio-wake.mjs";
 import { COMBAT_SOUNDS, shapeCombatSound } from "./combat-sfx.mjs";
 import { CHIME_FILES, shapeCardSound, shapeTurnSound, shareCardSounds } from "./card-sfx.mjs";
@@ -78,6 +79,28 @@ export function createSfx({
       failed = true;
       return false;
     }
+  }
+
+  const track = journeyTracker();
+  let travelBus;
+  function quietTravel() {
+    travelBus?.disconnect();
+    travelBus = null;
+  }
+  function journey(world, actor, scope, quiet = false) {
+    const cue = track(world, actor, scope);
+    if (!cue) return false;
+    quietTravel();
+    if (quiet || !audible() || !build()) return false;
+    if (context.state !== "running") {
+      void wakeContext(context);
+      return false;
+    }
+    travelBus = context.createGain();
+    travelBus.gain.value = volume * .34;
+    travelBus.connect(context.destination);
+    playJourney(context, travelBus, cue, seeded(world.eventSeq));
+    return true;
   }
 
   let lastSky;
@@ -202,6 +225,7 @@ export function createSfx({
 
   return {
     bell,
+    journey,
     stars,
     prepareChimes() {
       if (voices && volume > 0 && build()) loadChimes();
@@ -221,15 +245,19 @@ export function createSfx({
     },
     setEnabled(value) {
       enabled = Boolean(value);
+      if (!enabled) quietTravel();
     },
     setVoices(value) {
       voices = Boolean(value);
     },
     setVolume(value) {
       volume = Math.max(0, Math.min(1, Number(value) || 0));
+      if (!volume) quietTravel();
+      else if (travelBus) travelBus.gain.value = volume * .34;
     },
     setHidden(value) {
       hidden = Boolean(value);
+      if (hidden) quietTravel();
     },
     // Browsers allow audio only after a gesture.
     unlock() {
