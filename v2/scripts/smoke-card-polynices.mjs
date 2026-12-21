@@ -74,6 +74,7 @@ try {
   for (const width of smokeWidths([1440, 390])) {
     const page = await browser.newPage({
       viewport: { width, height: width === 390 ? 844 : 900 },
+      deviceScaleFactor: process.env.CI && process.platform === "linux" ? 0.4 : 1,
       reducedMotion: "reduce",
       hasTouch: width === 390,
     });
