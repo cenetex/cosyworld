@@ -1,3 +1,4 @@
+import { stageCamera } from "./berth-camera.mjs";
 import { stageColors } from "./stage-palette.mjs";
 import { reactionPartner, writeShoreFocus } from "./shore-focus.mjs";
 import { starField } from "./star-field.mjs";
@@ -550,7 +551,7 @@ export function createShoreView({
     const shot = { leg: view.leg, u: path.streamed || path.paths[view.leg].follow ? view.u : cameraBeat(view.leg, view.u) };
     shot.lastSlot = state.actors.reduce((last, actor) => actor.leaving ? last : Math.max(last, actor.slot ?? 0), 0);
     shot.departureSlot = walk?.departureSlot;
-    const base = path.camera(shot, width, height, level);
+    const base = stageCamera(state, walk, shot, width, height, level);
     if (!walk && framing?.subject && (framing.w !== width || framing.h !== height)) {
       if (state.company) advanceCompany(state, null, base, level, t, rect, cast, now);
       else advance(state, null, base, level, t, rect, cast);
