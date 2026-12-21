@@ -8,6 +8,7 @@ import { newWant } from "../card-game/want.mjs";
 import {
   clearSelection,
   readyActionButton,
+  revealPersonCard,
   selectCard,
   smokeWidths,
   tapCard,
@@ -159,8 +160,7 @@ async function local(width, questAfterWait = false) {
     await t.page.close();
     return;
   }
-  await t.choose("moth");
-  await readyActionButton(t.page, "talk").click();
+  await revealPersonCard(t.page, "moth");
   await t.page.keyboard.press("Escape");
   await t.choose("pond");
   const chosen = await until(
@@ -200,8 +200,7 @@ async function local(width, questAfterWait = false) {
   await t.shot("local-stowed-lamp");
   // D3: a choice made after a play shows its action, with no Thinking card.
   mode = "hold";
-  await t.choose("keeper");
-  await readyActionButton(t.page, "talk").click();
+  await revealPersonCard(t.page, "keeper");
   await t.page.keyboard.press("Escape");
   await t.choose("pond");
   await t.page.waitForTimeout(300);
@@ -443,8 +442,11 @@ async function reloads(width) {
     ]),
   );
   const play = async (target, kind = "talk") => {
-    await t.choose(target);
-    await readyActionButton(t.page, kind).click();
+    if (kind === "talk") await revealPersonCard(t.page, target);
+    else {
+      await t.choose(target);
+      await readyActionButton(t.page, kind).click();
+    }
     await until(t.page, () => held.length, "a reply was requested");
   };
   await play("moth");

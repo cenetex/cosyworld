@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave, addLog, legalActions, play } from "../card-game/world.mjs";
 import { availableCards } from "../card-game/cards.mjs";
-import { selectCard, smokeWidths } from "./card-browser-helpers.mjs";
+import { choosePersonCard, selectCard, smokeWidths } from "./card-browser-helpers.mjs";
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
@@ -67,7 +67,7 @@ try {
     await page.goto(`${origin}/?table=continuation`);
     await page.waitForFunction(() => !document.body.inert && document.querySelector("#dialogue-text").textContent);
     await selectCard(page, "lamp");
-    await selectCard(page, "skull");
+    await choosePersonCard(page, "skull");
     await page.locator('#card-actions [data-action="talk"]:not([data-revealing="true"])').click({timeout:5000}).catch(async (e) => { console.error(await page.locator("body").innerText(), await contexts()); throw e; });
     await waitRequests(1);
     const original = (await contexts())[0];

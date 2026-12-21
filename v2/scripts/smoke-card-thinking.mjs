@@ -5,7 +5,9 @@ import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave, nameOf } from "../card-game/world.mjs";
 import { availableCards } from "../card-game/cards.mjs";
 import {
+  choosePersonCard,
   readyActionButton,
+  revealPersonCard,
   selectCard,
   settleHand,
 } from "./card-browser-helpers.mjs";
@@ -135,7 +137,7 @@ try {
     await settleHand(page);
     await page.waitForFunction(() => !document.querySelector("#hand").getAnimations({ subtree: true })
       .some(a => a instanceof CSSTransition && a.playState === "running"));
-    await selectCard(page, "moth");
+    await choosePersonCard(page, "moth");
     await Promise.all([
       page.waitForRequest("**/card-game/text"),
       readyActionButton(page, "talk").click(),
@@ -174,8 +176,7 @@ try {
     await settleHand(page);
     const talkRequest = page.waitForRequest("**/card-game/text");
     await page.keyboard.press("Escape");
-    await selectCard(page, "keeper");
-    await readyActionButton(page, "talk").click();
+    await revealPersonCard(page, "keeper");
     await talkRequest;
     const replaced = requests.at(-1);
     const asked = requests.length;

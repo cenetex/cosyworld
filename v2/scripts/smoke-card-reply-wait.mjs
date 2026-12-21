@@ -11,7 +11,12 @@ import {
   nameOf,
 } from "../card-game/world.mjs";
 import { availableCards } from "../card-game/cards.mjs";
-import { clearSelection, selectCard, readyActionButton } from "./card-browser-helpers.mjs";
+import {
+  choosePersonCard,
+  clearSelection,
+  readyActionButton,
+  selectCard,
+} from "./card-browser-helpers.mjs";
 
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -197,7 +202,8 @@ async function localCheck(width, actor, kind, mode) {
   await page.addInitScript(storyStream);
   if (mode === "streamed") await desktopApp(page);
   await page.goto(`${origin}/?table=${table}`);
-  await selectCard(page, "moth");
+  if (kind === "talk") await choosePersonCard(page, "moth");
+  else await selectCard(page, "moth");
   if (kind === "ask") await selectCard(page, "lamp");
   await readyActionButton(page, kind).first().click();
   await page.waitForFunction(() => globalThis.story);

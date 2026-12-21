@@ -8,8 +8,10 @@ import { createServer } from "../card-game/serve.mjs";
 import { dispatchShared, load } from "../card-game/shared-world.mjs";
 import { createWorld, decodeSave, encodeSave, exits, holdChoice, legalActions, play as playWorld } from "../card-game/world.mjs";
 import {
+  choosePersonCard,
   clearSelection,
   readyActionButton,
+  revealPersonCard,
   selectCard,
   settleHand,
 } from "./card-browser-helpers.mjs";
@@ -149,8 +151,7 @@ async function personalIntroduction(browser, origin) {
   const talk = async ({ question, answer }, first = false) => {
     await settleHand(page);
     await clearSelection(page);
-    await selectCard(page, resident, { touch: true });
-    await readyActionButton(page, "talk").click();
+    await revealPersonCard(page, resident);
     await speech.filter({ hasText: question }).waitFor();
     assert.equal(await speaker.textContent(), "Vale");
     if (first) assert.equal(await title.textContent(), "???");
@@ -187,9 +188,7 @@ async function personalIntroduction(browser, origin) {
   await settleHand(page);
   await clearSelection(page);
   await selectCard(page, resident, { touch: true });
-  await page
-    .locator('#card-actions [data-action="talk"][data-blocked="refused"]')
-    .waitFor({ state: "attached" });
+  assert.equal(await page.locator(`#hand .want-frame[data-quest-id^="offer:${resident}"] > .want-card[data-unrevealed="true"]`).count(), 0);
   assert.deepEqual(attempts.map(({ elysiumIntroduced }) => elysiumIntroduced), [undefined]);
   assert(attempts.every(({ elysiumTokenScattered }) => elysiumTokenScattered));
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
@@ -418,6 +417,7 @@ try {
         await withCommand("hold", choose);
       else await choose();
     }
+    if (kind === "talk") await choosePersonCard(vale, target);
     const turn = world.turn;
     await withCommand("play", () =>
       readyActionButton(vale, kind).first().click(),
@@ -535,9 +535,7 @@ try {
   await settleHand(vale);
   if ((await card(vale, resident).getAttribute("aria-pressed")) !== "true")
     await selectCard(vale, resident, { touch: true });
-  await vale
-    .locator('#card-actions [data-action="talk"][data-blocked="refused"]')
-    .waitFor({ state: "attached" });
+  assert.equal(await vale.locator(`#hand .want-frame[data-quest-id^="offer:${resident}"] > .want-card[data-unrevealed="true"]`).count(), 0);
   assert.deepEqual(world.elysiumEncounters[resident], {
     scatteredAt,
     talkedAt: firstTalk,

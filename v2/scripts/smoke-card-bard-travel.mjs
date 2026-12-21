@@ -12,6 +12,7 @@ import { enableMotives } from "../card-game/motives.mjs";
 import { MAX_DWELL } from "../card-game/world/dwell.mjs";
 import {
   clearSelection,
+  revealPersonCard,
   selectCard,
   wordsFellSilent,
 } from "./card-browser-helpers.mjs";
@@ -124,8 +125,7 @@ try {
         `http://127.0.0.1:${server.address().port}/?table=bard-route-${width}`,
       );
       await settle();
-      await selectCard(page, "greek-baker");
-      await page.locator('[data-action="talk"]').click();
+      await revealPersonCard(page, "greek-baker");
       await reachTurn(1);
       assert.equal((await saved()).actors[singer].place, "greek-road-thebes");
       // Return the water jar: this living deed gives the Bard a verse.
@@ -169,8 +169,7 @@ try {
       );
       const arrivalTurn = state.turn;
       await clearSelection(page);
-      await selectCard(page, singer);
-      await page.locator('#card-actions [data-action="talk"]').click();
+      await revealPersonCard(page, singer);
       await reachTurn(arrivalTurn + 1);
       assert.equal(await wordsFellSilent(page, key), false);
       const poem = requests.at(-1).entities.find((e) => e.id === singer)?.poem;

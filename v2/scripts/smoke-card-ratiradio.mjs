@@ -7,7 +7,13 @@ import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave, legalActions, play } from "../card-game/world.mjs";
 import { availableCards } from "../card-game/cards.mjs";
 import { packPeople, packDefinition } from "../card-game/pack-registry.mjs";
-import { clearSelection, revealCard, tapCard, readyActionButton } from "./card-browser-helpers.mjs";
+import {
+  choosePersonCard,
+  clearSelection,
+  readyActionButton,
+  revealCard,
+  tapCard,
+} from "./card-browser-helpers.mjs";
 
 // This prerequisite can land before the pack. Its integration run must play
 // the mounted pack; absence is reported plainly, never as passed gameplay.
@@ -180,7 +186,8 @@ try {
           assert.equal(await card(booth).getAttribute("data-locked"), "true");
           assert.equal((await state()).packs.ratiradio.flags["booth-open"], undefined);
         }
-        await choose(target);
+        if (kind === "talk") await choosePersonCard(page, target);
+        else await choose(target);
         if (kind === "drop") await choose((await state()).actors.vale.place);
         const before = (await state()).revision;
         await readyActionButton(page, kind).click();
@@ -210,7 +217,7 @@ try {
       assert.equal(final.actors[raven].place, home);
       assert.equal(await card(raven).getAttribute("data-locked"), "false");
       await clearSelection(page);
-      await choose(raven);
+      await choosePersonCard(page, raven);
       await readyActionButton(page, "talk").waitFor();
       await shot("raven-revealed");
       report.checks.push("The third direct deposit immediately reveals a normal Raven avatar");

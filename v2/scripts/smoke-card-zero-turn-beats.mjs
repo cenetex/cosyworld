@@ -7,12 +7,14 @@ import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { newWant } from "../card-game/want.mjs";
 import {
-  openSettings,
-  closeSettings,
-  pressSetting,
-  selectCard,
+  choosePersonCard,
   clearSelection,
+  closeSettings,
+  openSettings,
+  pressSetting,
   readyActionButton,
+  revealPersonCard,
+  selectCard,
   tapCard,
 } from "./card-browser-helpers.mjs";
 
@@ -21,12 +23,12 @@ await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({ headless: true });
 const results = [];
-function fixture() {
+function fixture(kind) {
   const s = createWorld();
   s.turn = s.revision = 3;
   s.actors.vale.place = s.actors.moth.place = "station";
   s.actors.vale.visited.push("pond");
-  s.actors.keeper.place = "pond";
+  s.actors.keeper.place = kind === "talk" ? "station" : "pond";
   s.actors.moth.want = s.actors.keeper.want = null;
   s.items.cloth.holder = "station";
   s.actors.vale.want = newWant("item", "oil", 0);
@@ -58,7 +60,7 @@ try {
       page.on("pageerror", (error) => errors.push(error.message));
       const table = `zero-turn-${width}-${kind}`,
         key = `cosyworld.reflected-shore.v1.${table}`;
-      const world = fixture();
+      const world = fixture(kind);
       await page.addInitScript(
         ({ key, save, seen }) => {
           localStorage.setItem(key, save);
@@ -98,8 +100,7 @@ try {
       await page.goto(`${origin}/?table=${table}`);
       await page.locator("#hand .card").first().waitFor();
       if (kind !== "quest") {
-        await selectCard(page, "moth");
-        await readyActionButton(page, "talk").click();
+        await revealPersonCard(page, "moth");
         await page.waitForFunction(() =>
           /continue/i.test(
             document.querySelector("#speech-hint")?.textContent || "",
@@ -131,10 +132,8 @@ try {
             page.locator('#hand [data-quest-id="quest:0"].want-card'),
           );
       } else {
-        await selectCard(
-          page,
-          { take: "cloth", talk: "moth", move: "pond" }[kind],
-        );
+        if (kind === "talk") await choosePersonCard(page, "keeper");
+        else await selectCard(page, { take: "cloth", move: "pond" }[kind]);
         for (let i = 0; i < 8 && !(await page.locator(`#card-actions [data-action="${kind}"]`).isVisible()); i++) {
           await page.locator("#speech-row").click();
           await page.waitForTimeout(250);

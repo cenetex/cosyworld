@@ -7,6 +7,7 @@ import { dispatchShared } from "../card-game/shared-world.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import {
   actionLabel,
+  choosePersonCard,
   readyActionButton,
   selectCard,
   tapCard,
@@ -167,7 +168,7 @@ async function checkShared(browser, origin) {
     },
   );
   await page.goto(`${origin}/?world=${id}`);
-  await selectCard(page, "listener");
+  await choosePersonCard(page, "listener");
   const committed = page.waitForResponse(
     (reply) =>
       reply.url().endsWith("/command") &&
@@ -283,7 +284,7 @@ try {
       });
     });
     await page.goto(`${origin}/?table=${table}`);
-    await selectCard(page, "listener", { touch: width === 390 });
+    await choosePersonCard(page, "listener");
     const request = page.waitForRequest("**/card-game/text");
     await readyActionButton(page, "talk").click();
     const input = (await request).postDataJSON();

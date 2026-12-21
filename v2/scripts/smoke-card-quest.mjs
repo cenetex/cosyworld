@@ -7,7 +7,13 @@ import { createWorld, encodeSave, legalActions, play } from "../card-game/world.
 import { settleHeldItems } from "../card-game/held-item.mjs";
 import { learnTold } from "../card-game/quest-learn.mjs";
 import { availableCards } from "../card-game/cards.mjs";
-import { clearSelection, readyActionButton, selectCard, tapCard } from "./card-browser-helpers.mjs";
+import {
+  choosePersonCard,
+  clearSelection,
+  readyActionButton,
+  selectCard,
+  tapCard,
+} from "./card-browser-helpers.mjs";
 
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -166,7 +172,7 @@ async function witnessTalk(target, width, height) {
   await page.route("**/card-game/text", route => route.fulfill({ status: 400, json: {} }));
   await page.goto(`http://127.0.0.1:${server.address().port}/?table=farm-witness`);
   await page.locator('#hand[data-cooling="false"]').waitFor();
-  await selectCard(page, target, { touch: true });
+  await choosePersonCard(page, target);
   const panel = page.locator("#action-beat");
   await panel.locator(".minor-title").waitFor();
   assert.equal(await panel.locator(".minor-title").innerText(),
@@ -349,7 +355,6 @@ try {
     );
     await ready();
     await selectCard(page, "moth", { touch: width < 700 });
-    await readyActionButton(page, "talk").waitFor();
     assert.equal(await page.locator('#card-actions [data-action="assist"]').count(), 0);
     assert(await page.locator('#hand .quest-fold:not([data-owner])').evaluate(fold => {
       return fold.offsetLeft === 0 && fold.tabIndex === -1 && fold.parentElement.offsetWidth === fold.parentElement.querySelector(".card").offsetWidth;

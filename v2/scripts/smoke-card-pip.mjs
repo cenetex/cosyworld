@@ -5,7 +5,7 @@ import { createServer } from "../card-game/serve.mjs";
 import { createLandingWorld } from "../card-game/pack-landing.mjs";
 import { decodeSave, encodeSave } from "../card-game/world.mjs";
 import { SAVE_BASE, PLAYING_KEY } from "../card-game/avatar-world.mjs";
-import { openPack, pinSeed, readyActionButton } from "./card-browser-helpers.mjs";
+import { choosePersonCard, openPack, pinSeed, readyActionButton, revealPersonCard } from "./card-browser-helpers.mjs";
 
 async function continueFromPip(page) {
   const next = page.locator('#dialogue-advance[aria-label="Continue to the next beat"]');
@@ -30,7 +30,7 @@ async function walkToGivenLamp(browser, base) {
   await page.locator(".title-intro").waitFor({ state: "detached" });
   assert.equal(await page.evaluate(() => document.body.inert), false);
   assert.equal(await page.evaluate(() => document.activeElement?.dataset.card), "moth");
-  await readyActionButton(page, "talk").click();
+  await revealPersonCard(page, "moth");
   await continueFromPip(page);
   await page.waitForFunction((k) => JSON.parse(localStorage.getItem(k)).knowledge?.known?.vale?.["quest:moth:lamp"], key, { timeout: 4000 });
   assert.equal(await page.locator('#hand .want-frame').count(), 0, "the prelude lays no offer card");
@@ -157,10 +157,12 @@ try {
     await box.click();
     await page.locator(".title-intro").waitFor({ state: "detached" });
     await page.screenshot({ path: new URL(`revealed-${width}.png`, output).pathname });
+    await choosePersonCard(page, "moth");
     await talk.waitFor();
     const initial = await page.evaluate((key) => localStorage.getItem(key), key);
     assert(initial, "arrival is saved before the first action");
     await page.reload();
+    await choosePersonCard(page, "moth");
     await talk.waitFor();
     assert.equal(await page.evaluate((key) => localStorage.getItem(key), key), initial);
     assert.equal(await page.locator(".title-intro").count(), 0);
@@ -203,7 +205,7 @@ try {
   await other.goto(`${base}/pip`);
   await other.locator('.title-intro[data-phase="card"] .card').click();
   await other.locator(".title-intro").waitFor({ state: "detached" });
-  await readyActionButton(other, "talk").click();
+  await revealPersonCard(other, "moth");
   await continueFromPip(other);
   await other.locator(".page-fade").waitFor({ timeout: 8000 });
   await other.evaluate(({ key, save }) => {
@@ -220,7 +222,7 @@ try {
   await page.goto(`${base}/pip`);
   await page.locator('.title-intro[data-phase="card"] .card').click();
   await page.locator(".title-intro").waitFor({ state: "detached" });
-  await readyActionButton(page, "talk").click();
+  await revealPersonCard(page, "moth");
   await continueFromPip(page);
   await page.locator(".page-fade").waitFor({ timeout: 8000 });
   console.log("Pip arrival: routes, black stage, Talk, Vale intro, reload, quest, save isolation and blocked storage passed.");

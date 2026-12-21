@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import * as W from "../card-game/world.mjs";
 import { availableCards } from "../card-game/cards.mjs";
-import { readyActionButton, selectCard } from "./card-browser-helpers.mjs";
+import { revealPersonCard } from "./card-browser-helpers.mjs";
 
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -93,8 +93,7 @@ async function run([width, height], text, name, fold) {
   });
   await page.goto(`${origin}/?table=present`);
   await page.waitForFunction(() => document.querySelector("#hand").dataset.cooling === "false");
-  await selectCard(page, "moth", { touch, exposedTop: touch });
-  await readyActionButton(page, "talk").click();
+  await revealPersonCard(page, "moth");
   await page.waitForFunction(typing, true);
   if (fold) {
     await page.keyboard.press("Escape");
@@ -145,8 +144,7 @@ async function widen() {
   });
   await page.goto(`${origin}/?table=present`);
   await page.waitForFunction(() => document.querySelector("#hand").dataset.cooling === "false");
-  await selectCard(page, "moth");
-  await readyActionButton(page, "talk").click();
+  await revealPersonCard(page, "moth");
   await page.waitForFunction(typing, true);
   await page.locator("#speaker-portrait").click();
   await page.waitForFunction(typing, false);

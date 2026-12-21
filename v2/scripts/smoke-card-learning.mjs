@@ -13,7 +13,12 @@ import {
 import { enableMotives } from "../card-game/motives.mjs";
 import { settleGuards } from "../card-game/resident-guard.mjs";
 import { packPeople } from "../card-game/pack-registry.mjs";
-import { readyActionButton, selectCard, settleHand } from "./card-browser-helpers.mjs";
+import {
+  readyActionButton,
+  revealPersonCard,
+  selectCard,
+  settleHand,
+} from "./card-browser-helpers.mjs";
 import { rest } from "../../test/fixtures/card-rest.mjs";
 import {
   narrativeContext,
@@ -333,14 +338,7 @@ try {
       `http://127.0.0.1:${server.address().port}/?table=learning-guard-company`,
     );
     await settleHand(page);
-    await selectCard(page, fable);
-    assert.equal(
-      await page
-        .locator("#card-actions .card-primary")
-        .getAttribute("data-action"),
-      "talk",
-    );
-    await readyActionButton(page).click();
+    await revealPersonCard(page, fable);
     await settleHand(page);
     const currentPair = () =>
       page.evaluate((key) => {

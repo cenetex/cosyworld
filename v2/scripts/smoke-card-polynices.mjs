@@ -17,6 +17,7 @@ import { openGreekGate } from "../../test/helpers/greek-gate.mjs";
 import {
   clearSelection,
   readyActionButton,
+  revealPersonCard,
   selectCard,
   smokeWidths,
   tapCard,
@@ -185,8 +186,7 @@ try {
       await photograph("locked");
       assert.equal((await state()).turn, 47, "Talk is chosen on the last night turn");
       await clearSelection(page);
-      await selectCard(page, "greek-polynices-shade", { touch: width === 390 });
-      await readyActionButton(page, "talk").click();
+      await revealPersonCard(page, "greek-polynices-shade");
       await settle();
       assert.equal((await state()).packs["greek-drama"].flags["greek-polynices-heard"], true);
       assert.equal((await state()).turn, 48, "Talk commits at dawn");

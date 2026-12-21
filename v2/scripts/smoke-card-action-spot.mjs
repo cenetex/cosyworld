@@ -4,6 +4,7 @@
 // Olive Bough at the Theban City Gate (one "the" in the caption)
 // and offers it to the Gate Guard.
 import {
+  choosePersonCard,
   clearSelection,
   readyActionButton,
   selectCard,
@@ -317,7 +318,7 @@ try {
     await handUncut();
     // The peeking beat is Back. Live returns to the same ready action.
     await page.keyboard.press("Escape");
-    await selectCard(page, "greek-guard");
+    await choosePersonCard(page, "greek-guard");
     await readyActionButton(page, "talk").waitFor();
     await actionBeat("talk");
     const speech = page.locator("#speech-row");

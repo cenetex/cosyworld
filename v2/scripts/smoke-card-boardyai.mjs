@@ -5,7 +5,7 @@ import { createServer } from "../card-game/serve.mjs";
 import { dispatchShared } from "../card-game/shared-world.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { enableMotives } from "../card-game/motives.mjs";
-import { readyActionButton, selectCard } from "./card-browser-helpers.mjs";
+import { readyActionButton, revealPersonCard, selectCard } from "./card-browser-helpers.mjs";
 import { UNKNOWN_PERSON } from "../card-game/speech-knowledge.mjs";
 import { boardyPack } from "../card-game/boardyai.mjs";
 const entrance = boardyPack.crossings.find(
@@ -193,8 +193,7 @@ try {
     });
     await page.keyboard.press("Escape");
     assert.equal(await profile.count(), 0);
-    await selectCard(page, "boardyai");
-    await readyActionButton(page, "talk").click();
+    await revealPersonCard(page, "boardyai");
     await page.waitForFunction(
       ({ key, turn }) => {
         const saved = JSON.parse(localStorage.getItem(key));

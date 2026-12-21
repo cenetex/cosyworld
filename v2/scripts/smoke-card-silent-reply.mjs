@@ -1,7 +1,7 @@
 // A silent reply shows "…" and stays out of the save.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { holdItem, readyActionButton, selectCard } from "./card-browser-helpers.mjs";
+import { holdItem, revealPersonCard } from "./card-browser-helpers.mjs";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import {
@@ -68,8 +68,7 @@ try {
     await page.goto(
       `http://127.0.0.1:${server.address().port}/?table=silent-reply`,
     );
-    await selectCard(page, "moth");
-    await readyActionButton(page, "talk").click();
+    await revealPersonCard(page, "moth");
     const shown = new Set();
     for (let i = 0; i < 250; i++) {
       shown.add((await page.textContent("#dialogue-text"))?.trim());
