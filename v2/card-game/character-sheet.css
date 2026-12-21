@@ -452,3 +452,26 @@ button.sheet-tarot:hover img { border-color: var(--gold); }
   .postcard .memory-place::after { flex-basis: 60px; height: 42px; }
   .postcard p { font-size: 17px; }
 }
+
+.sheet-journal {
+  border-block: 1px solid #dbc29155;
+  padding: 14px 0 6px;
+  overflow-wrap: anywhere;
+}
+.sheet-journal h3 { margin-bottom: 5px; }
+.sheet-journal details + details { border-top: 1px solid #dbc29126; }
+.sheet-journal summary {
+  padding-block: 12px;
+  color: var(--ink);
+  cursor: pointer;
+  font: 17px/1.25 Georgia, serif;
+}
+.sheet-journal summary:is(:hover, :focus-visible), .sheet-journal details[open] summary { color: var(--gold); }
+.sheet-journal .sheet-count { float: right; margin: 3px 5px 0 0; }
+.sheet-journal dl {
+  padding: 0 12px;
+  border-inline-start: 2px solid #dbc29166;
+  margin: 0 0 12px 5px;
+}
+.sheet-journal dt { color: var(--gold); font: 16px/1.3 Georgia, serif; }
+.sheet-journal dd { color: var(--ink); font: 14px/1.5 system-ui, sans-serif; margin: 2px 0 12px; }
