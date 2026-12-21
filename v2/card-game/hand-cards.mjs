@@ -251,6 +251,8 @@ export function createHandCards({
       frame.dataset.raised = button.dataset.picked = String(picked);
       if (button.hasAttribute("aria-pressed"))
         button.setAttribute("aria-pressed", String(picked));
+      const entry = questEntry(frame.dataset.questId);
+      if (entry) describeQuest(button, entry.quest);
       syncHandStack(frame, frame.dataset.questId);
       applyPackFrame(frame, frame.dataset.questId);
       return;
@@ -411,8 +413,11 @@ export function createHandCards({
 
   function describeQuest(card, quest) {
     const minor = card.dataset.unrevealed === "false" && revealedMinor(quest, known);
-    const next = avatarStack(card.dataset.questId)?.next;
-    const description = [minor?.title, next && "Tap again to see the next card in this stack."].filter(Boolean).join(". ");
+    const { next, under } = avatarStack(card.dataset.questId) ?? {};
+    if (next && quest.offer) card.dataset.remaining = String(under);
+    else delete card.dataset.remaining;
+    const more = next && `${under} more ${under === 1 ? "card" : "cards"}. Tap again to see the next card in this stack.`;
+    const description = [minor?.title, more].filter(Boolean).join(". ");
     if (description) card.setAttribute("aria-description", description);
     else card.removeAttribute("aria-description");
   }
@@ -786,6 +791,7 @@ export function createHandCards({
     el.dataset.questEntry = quest.unheard ? `locked:${quest.offer}` : `${quest.offer ? "offer:" : ""}${questEntryKey(quest)}`;
     el.dataset.questFace = `${quest.offer ? "offer:" : ""}${questFaceKey(quest)}`;
     if (quest.face) el.dataset.face = quest.face;
+    if (quest.holderCard) el.dataset.invitation = "true";
     if (quest.offer && quest.needsTrust) el.dataset.locked = "true";
     if (quest.talk) el.dataset.talk = quest.talk;
     if (quest.talk === "locked") el.dataset.locked = "true";
@@ -907,7 +913,7 @@ export function createHandCards({
     const { owner } = fold.dataset;
     if (owner) {
       const entry = tableQuest(owner);
-      return syncTableFold(fold, world, entry, known, entry && avatarStack(entry.id)?.shown);
+      return syncTableFold(fold, world, entry, known, entry && avatarStack(entry.id)?.fanned);
     }
     const quest = foldQuest();
     fold.hidden = !quest || questShown(quest);
@@ -933,7 +939,7 @@ export function createHandCards({
         : "none";
   }
   function describeFold(button, fold) {
-    const status = { up: "Revealed card. ", down: "Face-down card. ", locked: "Locked card. " };
+    const status = { invitation: "Invitation to help. ", up: "Revealed card. ", down: "Face-down card. ", locked: "Locked card. " };
     const goal = fold.textContent ? `${fold.textContent} quest. ` : "";
     const description = fold.dataset.owner ? status[fold.dataset.face] ?? "" : goal;
     button.setAttribute("aria-description", `${description}Select to show the quest on the left.`);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { questing } from "./helpers/first-quest.mjs";
-import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
+import { createWorld, legalActions, play, holdChoice, encodeSave, decodeSave } from "../v2/card-game/world.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
 import { syncTableFold, besideOwners, previewRequest, notBehindOwners, questPile, createQuestTable, tableQuests } from "../v2/card-game/quest-hand.mjs";
 import { pickedQuestAction } from "../v2/card-game/quest-action.mjs";
@@ -35,8 +35,31 @@ describe("the quest card behind a resident", () => {
     expect(face(null)).toBe("down");
     const request = { actor: "vale", offer: "moth", kind: "item", target: "lamp" };
     expect(face({ ...request, talk: "locked" })).toBe("locked");
-    expect(face({ ...request, holderCard: "arcanum-0" })).toBe("locked");
+    expect(face({ ...request, holderCard: "arcanum-0" })).toBe("invitation");
     expect(face(request)).toBe("up");
+  });
+
+  it("keeps Pip’s first request on top of the invitation and further conversation through reload", () => {
+    const table = createQuestTable();
+    let s = createWorld({ opening: true, seed: 17 });
+    const hold = item => holdChoice(s, "vale", { item, revision: s.revision });
+    hold(null);
+    s = play1(s, a => a.kind === "move" && a.target === "pond" && !a.item);
+    hold("lamp");
+    const offers = () => table(s, "vale", ["moth"]);
+    const pick = e => pickedQuestAction(previewRequest(e, "vale").quest, legalActions(s));
+    const request = offers()[0];
+    expect(pick(request).tap).toBe("Reveal");
+    s = decodeSave(encodeSave(play(s, pick(request).action).state));
+    const [heard, invitation, conversation] = offers();
+    expect(heard).toMatchObject({ id: request.id, quest: { target: "lamp" } });
+    const stack = picked => questPile({ actor: "vale", own: [], table: offers(), selected: ["moth"], picked });
+    expect(stack()(heard.id)).toMatchObject({ shown: true, under: 2, next: invitation.id });
+    expect(pick(invitation).tap).toBe("Help Pip");
+    expect(stack(invitation.id)(heard.id)).toMatchObject({ shown: false, fanned: true });
+    expect(stack(invitation.id)(invitation.id).next).toBe(conversation.id);
+    expect(pick(conversation).tap).toBe("Reveal");
+    expect(stack(conversation.id)(conversation.id).next).toBe(heard.id);
   });
 
   it("shows only a locked back for both the invitation and the unfinished story", () => {

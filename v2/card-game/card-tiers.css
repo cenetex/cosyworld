@@ -276,6 +276,35 @@ body .play-dock .hand-wrap #hand.hand > .card-frame:is([data-quest-owner], .want
   width: var(--quest-width);
   height: calc(var(--card-height) / 2);
 }
+#hand .want-card[data-remaining]::after,
+#hand .want-card[data-invitation]::before,
+#hand .quest-fold[data-face="invitation"]::before {
+  position: absolute;
+  z-index: 6;
+  left: 2px;
+  padding: 3px 4px;
+  border-radius: 4px;
+  background: #101d2d;
+  color: #ffe4a8;
+  font: 600 11px/1 system-ui, sans-serif;
+  pointer-events: none;
+}
+#hand .want-card[data-remaining]::after {
+  bottom: 2px;
+  content: "+" attr(data-remaining) " ›";
+}
+#hand .want-card[data-invitation]::before,
+#hand .quest-fold[data-face="invitation"]::before {
+  top: 6%;
+  content: "Help";
+  background: #164544;
+  border: 1px solid #e4c889;
+}
+#hand .quest-fold[data-face="invitation"]::before {
+  left: -8px;
+  writing-mode: vertical-rl;
+  padding: 4px 2px;
+}
 #hand .quest-fold[data-owner]:is([data-face="up"], [data-face="locked"])::before {
   content: "";
   position: absolute;
