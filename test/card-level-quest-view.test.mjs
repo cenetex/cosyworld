@@ -125,12 +125,31 @@ describe("the primary level card", () => {
     const fresh = walk(walk(early, yard), shore);
     expect(questVerb(fresh, playerQuestCards(fresh)[0])).toBe("Return");
     expect(questCaption(playerQuestCards(fresh)[0])).toBe("Find your way back to The Argive Farmhouse");
-    const almost = walk(fresh, yard);
+    const preview = (world, confirmation = null, visible = known) => {
+      const [card] = playerQuestCards(world);
+      const legal = legalActions(world);
+      return pickedQuestAction(card, legal, world.revision, confirmation, questGuidance(world, card, legal, visible));
+    };
+    const concealed = preview(fresh, null, id => id !== yard);
+    expect(concealed.action.kind).toBe("unassist");
+    expect(concealed.confirmKey).toBeTruthy();
+    expect(concealed.title).not.toContain("Jury");
+    const back = preview(fresh);
+    expect(back).toMatchObject({ label: "Continue", action: { kind: "move", target: yard } });
+    const almost = reload(act(fresh, { key: back.action.key }));
     expect(playerQuestCards(almost)[0].seals).toBe(0);
-    const aside = walk(act(almost, "unassist"), farm);
+    const last = preview(almost, back.secondary.confirmKey);
+    expect(last).toMatchObject({
+      label: "Return", action: { kind: "move", target: farm }, confirmKey: null,
+      secondary: { action: { kind: "unassist" }, warning: expect.stringContaining("no longer earn a seal") },
+    });
+    const confirm = preview(almost, last.secondary.confirmKey);
+    expect(confirm).toMatchObject({ confirming: true, label: "Set aside", action: { kind: "unassist" } });
+    expect(preview(almost).action.key).toBe(last.action.key);
+    const aside = walk(act(almost, { key: confirm.action.key }), farm);
     const retry = act(aside, { kind: "assist", target: farm });
     expect(playerQuestCards(walk(walk(retry, yard), shore))[0]).toMatchObject({ seals: 0, returnTrip: "explore" });
-    const home = walk(almost, farm);
+    const home = reload(act(almost, { key: last.action.key }));
     expect(playerQuestCards(home)[0]).toMatchObject({ seals: 1, assisting: null });
     expect(characterSheet(home, { known }).accomplishments.at(-1).text)
       .toBe("I visited Argive Shore Altar and returned to The Argive Farmhouse.");

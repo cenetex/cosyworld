@@ -36,7 +36,7 @@ import { layItemCopies } from "../want.mjs";
 import { nameOf, people, places, things } from "./catalog.mjs";
 import { unbelieved, voiced } from "./forms.mjs";
 import { itemPlace } from "./items.mjs";
-import { atPort, laneToTell, scyllaDirections, scyllaGuide } from "./lanes.mjs";
+import { atPort, laneToTell, scyllaDirections, scyllaGuide, shipmasterDirections } from "./lanes.mjs";
 
 const presentAtEnd = (e, actor) => !e.fromLocationId || e.fromLocationId === e.locationId ||
   e.actorId === actor || (e.verb === "accompany" && e.accepted && e.targetId === actor);
@@ -130,6 +130,8 @@ export function relayTalkOpen(world, actor, target) {
   if ([[actor, target], [target, actor]].some(([from, to]) =>
     trustCardBudget(world, from, to) && (nextRequest(world, from, to) ||
       (controlledByHuman(world, actor) && hasRumour(world, from, to))))) return true;
+  if (controlledByHuman(world, actor) && shipmasterDirections(world, target, actor) &&
+      canSpeak(world, target) && trustCardBudget(world, target, actor)) return true;
   return controlledByHuman(world, actor) && relayedTopics.some((topic) =>
     ((canHearSource(world, target, actor, topic) || canRetell(world, target, actor, topic)) &&
       canSpeak(world, target)) ||
@@ -240,7 +242,11 @@ export function talkKnowledge(world, action, event, choice) {
   const { actor, target } = action;
   const report = offerReport(world, action, event, choice);
   shareRequests(world, actor, target, event);
-  if (!report) offerReport(world, action, event, choice, true);
+  const chart = controlledByHuman(world, actor) && talkedDirectly(world, actor, target, event.seq) &&
+    slots(world, event, target, actor) > 0 && canSpeak(world, target) &&
+    shipmasterDirections(world, target, actor);
+  const heard = chart && tellAuthored(world, reserveLaneKnowledge(world, target, actor, event, chart));
+  if (!report && !heard) offerReport(world, action, event, choice, true);
   if (controlledByHuman(world, actor)) {
     const replies = world.actors[target].rumours;
     shareRumours(world, event, actor, target, world.actors[actor].rumours);

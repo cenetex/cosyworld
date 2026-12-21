@@ -266,6 +266,25 @@ describe("knowing a lane is personal", () => {
     const talk = after.log.findLast(e => e.actorId === "vale" && e.verb === "talk");
     expect(talk.exchanged.find(e => e.from === myrto).cards).toMatchObject([{ kind: "want" }]);
     expect(actions.find(a => a.key === action.key).requestOwner).toBeUndefined();
+    const chart = table(after, "vale", [myrto]).find(entry => entry.id === `offer:${myrto}:talk`);
+    expect(chart).toMatchObject({ owner: myrto, quest: null });
+    const reveal = pickedQuestAction(previewRequest(chart, "vale").quest, ask(after, "vale").actions).action;
+    const heard = ask(after, "vale", "play", { action: reveal });
+    expect(heard.ok, heard.error).toBe(true);
+    const last = reload(heard.world);
+    const factId = "lane:greek-harbor>greek-piraeus";
+    const reply = last.log.findLast(e => e.actorId === "vale" && e.verb === "talk");
+    expect(reply.exchanged.find(e => e.from === myrto).cards).toEqual([
+      { kind: "lane", at: "greek-harbor", id: "greek-piraeus", factId, fresh: true },
+    ]);
+    expect(last.knowledge.facts[factId].text).toMatch(/Piraeus Quays.*Travel Provisions/u);
+    expect(last.knowledge.known.vale[factId].teller).toBe(myrto);
+    expect(knowsLane(last, "vale", "greek-harbor", "greek-piraeus")).toBe(true);
+    expect(knowsLane(last, "mara", "greek-harbor", "greek-piraeus")).toBe(false);
+    expect(table(last, "vale", [myrto]).map(entry => entry.id)).toEqual([`offer:${myrto}`]);
+    expect(ask(last, "vale").actions.some(a => a.kind === "talk" && a.target === myrto)).toBe(false);
+    stowProvisions(last, "greek-harbor");
+    expect(courses(act(last, "vale", "move", "greek-ship"), "vale")).not.toContain("greek-piraeus");
   });
 
   it("reveals Myrto’s request on the next Talk even if the lane went unsaid", () => {
@@ -282,10 +301,12 @@ describe("knowing a lane is personal", () => {
     expect(table(s, "vale", [myrto])).toMatchObject([{
       owner: myrto,
       quest: { target: "greek-ship", step: { verb: "lay", items: ["greek-provisions"] } },
-    }]);
+    }, { id: `offer:${myrto}:talk`, owner: myrto, quest: null }]);
     expect(knowsLane(s, "vale", "greek-harbor", "greek-piraeus")).toBe(false);
     const talk = s.log.findLast(e => e.actorId === "vale" && e.verb === "talk");
     expect(talk.exchanged.find(e => e.from === myrto).cards).toMatchObject([{ kind: "want" }]);
+    s = act(s, "vale", "talk", myrto);
+    expect(knowsLane(s, "vale", "greek-harbor", "greek-piraeus")).toBe(true);
   });
 
   it("charts a sea lane after Myrto's reply reveals the route", () => {
@@ -313,6 +334,7 @@ describe("knowing a lane is personal", () => {
     expect(myrto.facts.some((f) => /^I know ships sail from/.test(f))).toBe(
       true,
     );
+    expect(myrto.facts).toContainEqual(expect.stringMatching(/inland road toward Thebes on foot.*Pagasae to Lemnos/u));
     const [from, to] = disclosure.factId.slice(5).split(">");
     expect(knowsLane(world, "vale", from, to)).toBe(false);
     expect(knowsFact(world, "vale", disclosure.factId)).toBe(false);

@@ -16,7 +16,7 @@ import { finishCardReveal, tellCard } from "./card-reveal.mjs";
 import { SWAP_REDUCED_MS, nearestFirst, swapTiming } from "./card-swap.mjs";
 import { TRAVEL_EASE, TRAVEL_MS, tuckFrames } from "./card-travel.mjs";
 import {
-  LAMP_LOCK,
+  LAMP_LOCK, RAISE_LAMP, offerLamp,
   availableCards,
   cardObservation,
   cardActions,
@@ -251,6 +251,8 @@ export function createHandCards({
       frame.dataset.raised = button.dataset.picked = String(picked);
       if (button.hasAttribute("aria-pressed"))
         button.setAttribute("aria-pressed", String(picked));
+      const entry = questEntry(frame.dataset.questId);
+      if (entry) describeQuest(button, entry.quest);
       syncHandStack(frame, frame.dataset.questId);
       applyPackFrame(frame, frame.dataset.questId);
       return;
@@ -411,8 +413,11 @@ export function createHandCards({
 
   function describeQuest(card, quest) {
     const minor = card.dataset.unrevealed === "false" && revealedMinor(quest, known);
-    const next = avatarStack(card.dataset.questId)?.next;
-    const description = [minor?.title, next && "Tap again to see the next card in this stack."].filter(Boolean).join(". ");
+    const { next, under } = avatarStack(card.dataset.questId) ?? {};
+    if (next && quest.offer) card.dataset.remaining = String(under);
+    else delete card.dataset.remaining;
+    const more = next && `${under} more ${under === 1 ? "card" : "cards"}. Tap again to see the next card in this stack.`;
+    const description = [minor?.title, more].filter(Boolean).join(". ");
     if (description) card.setAttribute("aria-description", description);
     else card.removeAttribute("aria-description");
   }
@@ -607,7 +612,8 @@ export function createHandCards({
     observation.id = `card-detail-${id}`;
     if (raised && label) observation.textContent += ` ${label}.`;
     if (hidden) observation.textContent = "";
-    const title = sight ? name : curse || clue === LAMP_LOCK ? clue : locked ? "Locked" : hidden ? "" : name;
+    const lampLock = clue === LAMP_LOCK || clue === RAISE_LAMP;
+    const title = sight ? name : curse || lampLock ? clue : locked ? "Locked" : hidden ? "" : name;
     finishFace(el, graphic, title, id, type !== "location" && !sight ? level : null, observation);
     el.addEventListener("click", () => {
       choose(id);
@@ -618,6 +624,19 @@ export function createHandCards({
     if (shape && !sight) Object.assign(frame.dataset, { shape }), frame.style.setProperty("--card-shape", shape);
     frame.dataset.raised = String(raised);
     frame.append(el);
+    if (id === currentActor(world) && !sight && !hidden && offerLamp(world, pairVisible)) {
+      const raise = node("button", RAISE_LAMP, "raise-lamp");
+      raise.type = "button";
+      raise.disabled = selectionBlocked();
+      raise.setAttribute("aria-description", "Light the way without spending a turn.");
+      raise.onclick = () => {
+        if (!raise.isConnected || selectionBlocked() || !offerLamp(getWorld(), pairVisible)) return;
+        setSelected([]);
+        expandedHolders.add(currentActor(getWorld()));
+        choose("lamp");
+      };
+      frame.append(raise);
+    }
     const holder = tableHolder(world, id), landed = landedFateCard(world, id);
     if (people[holder] || places[holder]) {
       frame.dataset.holder = holder;
@@ -666,7 +685,7 @@ export function createHandCards({
     if (fold) describeFold(el, fold);
     el.dataset.locked = String(locked && !curse);
     if (gateLabel && !sight) el.dataset.gateLock = "true";
-    if (clue === LAMP_LOCK) el.dataset.lampLock = "true";
+    if (lampLock) el.dataset.lampLock = "true";
     el.dataset.unrevealed = String(cardIsCovered(id) && !locked);
     const back = node("img", undefined, "card-back");
     back.src = imageUrl(sight ? CARD_BACK : cardBack(id), "card");
@@ -674,7 +693,7 @@ export function createHandCards({
     back.draggable = false;
     el.append(back);
     if (sight && locked) {
-      el.setAttribute("aria-label", clue === LAMP_LOCK ? `${name}. ${LAMP_LOCK}.` : `${name}. Locked.`);
+      el.setAttribute("aria-label", lampLock ? `${name}. ${clue}.` : `${name}. Locked.`);
       el.removeAttribute("aria-describedby");
     } else if (sight) {
       el.setAttribute("aria-label", name);
@@ -685,7 +704,7 @@ export function createHandCards({
       el.setAttribute(
         "aria-label",
         gateLabel ||
-          (clue === LAMP_LOCK ? clue : locked ? "Locked box" : "Closed box. Select to inspect."),
+          (lampLock ? clue : locked ? "Locked box" : "Closed box. Select to inspect."),
       );
       el.removeAttribute("aria-describedby");
     }
@@ -786,6 +805,7 @@ export function createHandCards({
     el.dataset.questEntry = quest.unheard ? `locked:${quest.offer}` : `${quest.offer ? "offer:" : ""}${questEntryKey(quest)}`;
     el.dataset.questFace = `${quest.offer ? "offer:" : ""}${questFaceKey(quest)}`;
     if (quest.face) el.dataset.face = quest.face;
+    if (quest.holderCard) el.dataset.invitation = "true";
     if (quest.offer && quest.needsTrust) el.dataset.locked = "true";
     if (quest.talk) el.dataset.talk = quest.talk;
     if (quest.talk === "locked") el.dataset.locked = "true";
@@ -907,7 +927,7 @@ export function createHandCards({
     const { owner } = fold.dataset;
     if (owner) {
       const entry = tableQuest(owner);
-      return syncTableFold(fold, world, entry, known, entry && avatarStack(entry.id)?.shown);
+      return syncTableFold(fold, world, entry, known, entry && avatarStack(entry.id)?.fanned);
     }
     const quest = foldQuest();
     fold.hidden = !quest || questShown(quest);
@@ -933,7 +953,7 @@ export function createHandCards({
         : "none";
   }
   function describeFold(button, fold) {
-    const status = { up: "Revealed card. ", down: "Face-down card. ", locked: "Locked card. " };
+    const status = { invitation: "Invitation to help. ", up: "Revealed card. ", down: "Face-down card. ", locked: "Locked card. " };
     const goal = fold.textContent ? `${fold.textContent} quest. ` : "";
     const description = fold.dataset.owner ? status[fold.dataset.face] ?? "" : goal;
     button.setAttribute("aria-description", `${description}Select to show the quest on the left.`);

@@ -1,6 +1,7 @@
 import stories from "./arc-stories.json" with { type: "json" };
 import { STARTER, currentActor, earnedTrust, carried, heldItem, nameOf, theName, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, tarotLevels, unlockedOf, homeOf } from "./rules.mjs";
 import { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard, minorChart, minorProgress, copiesForLevel, accomplishments, foolInscription, memoryMinor, receiptMinor } from "./rules.mjs";
+import { journeyNotes } from "./journey-notes.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
 import { cardLevel, levelTier, romanLevel } from "./rarity.mjs";
@@ -117,7 +118,7 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
       const { lit, fuelRooms } = world.items[id];
       return { id, name: caption(nameOf(id)), level: cardLevel(world, id), held: id === held, lit, fuelRooms };
     }),
-    relationships,
+    relationships, journal: journeyNotes(world, actor, quests, visible, caption),
     total: slots.length,
     cards, slots, accomplishments: postcards, minors,
     minorLevels: Object.fromEntries(Object.keys(minors).map(id => [id, minorProgress(person.minorCounts?.[id] ?? 1)])),
@@ -379,6 +380,24 @@ function currentQuests(sheet, questArt) {
   return quests;
 }
 
+function journal(sheet, previous) {
+  const book = element("section", "sheet-section sheet-journal");
+  book.setAttribute("aria-label", "Journey journal");
+  book.append(element("h3", "", "Journey journal"));
+  for (const [title, rows] of sheet.journal) {
+    const chapter = element("details");
+    chapter.dataset.chapter = title;
+    chapter.open = !!previous?.querySelector(`[data-chapter="${title}"]`)?.open;
+    const heading = element("summary", "", title);
+    heading.append(element("span", "sheet-count", String(rows.length)));
+    const list = element("dl");
+    for (const [name, text] of rows) list.append(element("dt", "", name), element("dd", "", text));
+    chapter.append(heading, list);
+    book.append(chapter);
+  }
+  return book;
+}
+
 export function renderCharacterSheet(box, sheet, { questArt, landscape, persona, dreams, memories }) {
   const previous = box.firstElementChild?.dataset.actor === sheet.actor ? box.firstElementChild : null;
   const focused = previous?.contains(document.activeElement) ? document.activeElement : null;
@@ -390,13 +409,15 @@ export function renderCharacterSheet(box, sheet, { questArt, landscape, persona,
   root.setAttribute("aria-label", `${sheet.name}'s character sheet`);
   const postcard = previous?.querySelector("[data-postcard]")?.dataset.postcard;
   const story = element("div", "sheet-story");
-  story.append(currentQuests(sheet, questArt), memories(postcard));
+  story.append(currentQuests(sheet, questArt));
+  if (sheet.journal?.length) story.append(journal(sheet, previous));
+  story.append(memories(postcard));
   root.append(identity(sheet, landscape), profileSection(sheet, persona, dreams, questArt), story,
     tarotCollection(sheet, inspecting), minorCollection(sheet, reading));
   box.replaceChildren(root);
   box.scrollTop = scroll;
   if (focused) {
-    const next = [...root.querySelectorAll("button")].find(el =>
+    const next = [...root.querySelectorAll("button, summary")].find(el =>
       focused.dataset.tarot ? el.dataset.tarot === focused.dataset.tarot :
       focused.dataset.minor ? el.dataset.minor === focused.dataset.minor :
       el.tagName === focused.tagName && el.textContent === focused.textContent);

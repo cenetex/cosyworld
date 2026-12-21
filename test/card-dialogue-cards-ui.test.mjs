@@ -28,12 +28,15 @@ it("keeps covered owners and subjects private in the accessible description", ()
   ])).toBe("Want card: covered to Lamp. Given card: Lamp. Shared card: covered");
 });
 
-it("marks new discoveries only on live replies without naming covered subjects", () => {
+it("summarizes every discovery without replaying the reveal or naming covered subjects", () => {
   const beat = { line: {}, cards: [{ kind: "lane", id: "hush", dir: "receive" }] };
   expect(discoveryCue(beat)).toBe("Route learned");
   beat.cards.push({ kind: "want", id: "hush", dir: "receive" });
-  expect(discoveryCue(beat)).toBe("Request revealed");
-  expect(discoveryCue(beat, true)).toBe("");
+  expect(discoveryCue(beat)).toBe("Request + route");
+  expect(discoveryCue(beat, true)).toBe("Request + route");
+  expect(discoveryCue(beat, false, true)).toBe("Request + route · Head inland");
+  expect(describe([{ kind: "lane", at: "lamp", id: "hush" }])).toBe("Route card: Lamp to covered");
+  expect(discoveryCue({ line: {}, cards: [beat.cards[1]] })).toBe("Request revealed");
   expect(discoveryCue({ ...beat, pending: true })).toBe("");
   expect(discoveryCue({ ...beat, line: null })).toBe("");
   beat.cards[0].fresh = false;

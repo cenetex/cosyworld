@@ -16,7 +16,9 @@ const rooms = {
   camera(shot, w, h, floor) {
     return roomCamera(this.mark("vale"), w, h, floor);
   },
-  describe({ id, world, painting, night, lamp, oak }) {
+  describe({ id, world, painting, night, lamp, oak }, covered = () => true, closed = covered) {
+    const voyage = world?.transports?.[id];
+    const to = voyage?.phase === "sea" && voyage.destination;
     const souls = shrineLights(world, id);
     return {
       ...(souls?.length ? { souls } : {}),
@@ -26,7 +28,8 @@ const rooms = {
       night,
       lit: lamp,
       oak,
-      ...(world?.transports?.[id]?.phase === "sea" && { atSea: true }),
+      ...(voyage?.phase === "sea" && { atSea: true }),
+      ...(to && !covered(to) && !closed(to) && { landfall: to }),
       scenery: world?.elysiumCoordinates?.[id]?.scenery,
       lights: [],
       materials: {},

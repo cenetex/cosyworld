@@ -658,34 +658,42 @@ export function createActionPanel({
     const picked = questShown;
     if (abandonQuest !== questAction?.confirmKey) abandonQuest = null;
     if (questAction && !row.childElementCount) {
-      const { action, label, confirmKey } = questAction;
-      const button = node(
-        "button",
-        shownText(label),
-        confirmKey ? "card-action" : "card-primary",
-      );
-      button.type = "button";
-      if (!confirmKey) button.dataset.action = action.kind;
-      else {
-        button.dataset.dropQuest = String(picked.index);
-        button.dataset.destructive = "";
+      if (questAction.confirming) {
+        const cancel = node("button", "Keep trip", "card-primary");
+        cancel.type = "button";
+        cancel.onclick = cancelAbandon;
+        row.append(cancel);
       }
-      button.setAttribute("aria-description", shownText(questAction.title));
-      button.disabled = selectionBlocked();
-      button.onclick = () => {
-        if (performance.now() - heldAt < TAP_GUARD_MS) return;
-        if (confirmKey && !abandonQuest) {
-          abandonQuest = confirmKey;
-          renderActions();
-          row.lastElementChild?.focus();
-          return;
+      for (const choice of [questAction, questAction.secondary]) {
+        if (!choice) continue;
+        const { action, label, confirmKey } = choice;
+        const button = node("button", shownText(label), confirmKey ? "card-action" : "card-primary");
+        button.type = "button";
+        if (!confirmKey) button.dataset.action = action.kind;
+        else {
+          button.dataset.dropQuest = String(picked.index);
+          button.dataset.destructive = "";
         }
-        abandonQuest = null;
-        if (confirmKey) setQuestOpen(false);
-        playCommit();
-        commitAction(action, revision);
-      };
-      row.append(button);
+        button.setAttribute("aria-description", shownText(choice.title));
+        button.disabled = selectionBlocked();
+        button.onclick = () => {
+          if (performance.now() - heldAt < TAP_GUARD_MS || button.parentElement !== row ||
+              getWorld().revision !== revision || getQuestOpen() !== questOpen ||
+              getSelected().length || selectionBlocked()) return;
+          if (confirmKey && abandonQuest !== confirmKey) {
+            abandonQuest = confirmKey;
+            heldAt = performance.now();
+            renderActions();
+            row.firstElementChild?.focus();
+            return;
+          }
+          abandonQuest = null;
+          if (confirmKey) setQuestOpen(false);
+          playCommit();
+          commitAction(action, revision);
+        };
+        row.append(button);
+      }
     }
     // An item with its own view offers a client-only Look; it plays nothing.
     const viewed = selected.length === 1 && selected[0];
@@ -803,7 +811,7 @@ export function createActionPanel({
         label,
         lockShown.curse ? label : shownText(`${label}. ${lockShown.acceptText}`),
       );
-    } else if (questShown && !requestTalk && row.childElementCount === 1) {
+    } else if (questShown && !requestTalk && !questAction?.warning && row.childElementCount === 1) {
       cardTapHint(row.firstElementChild, shownText(questAction?.tap));
     } else if (
       sentence &&
@@ -850,7 +858,7 @@ export function createActionPanel({
       note: shownText(noteText),
       profileFor: !rested && !closed && !masked(viewed) && viewed,
     });
-    const text = abandonQuest ? "Discard this quest?" : sentence;
+    const text = abandonQuest ? questAction.warning ?? "Discard this quest?" : sentence;
     writeActionMessage(
       heading.lastElementChild,
       text,
@@ -858,7 +866,7 @@ export function createActionPanel({
       name,
     );
     // A blocked reason ignores the tap that finishes typed words.
-    if (sealed || blockedCard) actionReveal.finish();
+    if (sealed || blockedCard || questAction?.confirming) actionReveal.finish();
     delete actionBeat.dataset.avatar;
     syncActionBeat();
     // A refused play reads its reason to a screen reader, as its button shows.
