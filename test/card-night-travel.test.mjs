@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { availableCards, cardActions, shutBoxes, withCardLocks } from "../v2/card-game/cards.mjs";
+import { availableCards, cardActions, offerLamp, shutBoxes, withCardLocks } from "../v2/card-game/cards.mjs";
 import { inspectClosedCards, isLockedBox, lampInvitation, lockCaption } from "../v2/card-game/locked-box.mjs";
 import { createWorld, exits, holdChoice, legalActions, play } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
@@ -87,6 +87,48 @@ describe("night travel by lamplight", () => {
     }
     world.turn = 2 * DAYLIGHT_TURNS;
     expect(exits(world, town, "vale")).toContain(gate.fromRoad);
+  });
+
+  it("offers a quiet raise at the dark pond and on the station’s locked return", () => {
+    const seen = id => id === "lamp";
+    let world = createWorld({ opening: true, seed: 17 });
+    holdChoice(world, "vale", { item: null, revision: world.revision });
+    expect(offerLamp(world, seen)).toBe(false);
+    world = act(world, { kind: "move", target: "pond" });
+    expect(nightTrailDarkness(world)).toBe(1);
+    expect(offerLamp(world, seen)).toBe(true);
+    expect(offerLamp(world, () => false)).toBe(false);
+    const pond = reload(world);
+    holdChoice(pond, "vale", { item: "lamp", revision: pond.revision });
+    expect(pond.turn).toBe(world.turn);
+    expect(nightTrailDarkness(pond)).toBeLessThan(1);
+    expect(offerLamp(pond, seen)).toBe(false);
+    world = reload(act(world, { kind: "move", target: "station" }));
+    expect(offerLamp(world, seen)).toBe(true);
+    expect(lockCaption(world, "pond", seen)).toBe("Raise the Lamp");
+    expect(cardActions(world, ["pond"], seen).hint).toBe("Raise the Lamp");
+    expect(lockCaption(world, "pond", () => false)).toBe("carry a lamp");
+    const turn = world.turn;
+    holdChoice(world, "vale", { item: "lamp", revision: world.revision });
+    expect(world.turn).toBe(turn);
+    expect(isLockedBox(world, "pond")).toBe(false);
+    expect(offerLamp(world, seen)).toBe(false);
+    expect(exits(world, "station", "vale")).toContain("pond");
+  });
+
+  it("never suggests raising a depleted, covered or borrowed-away lamp", () => {
+    const world = at(town);
+    holdLamp(world);
+    holdChoice(world, "vale", { item: null, revision: world.revision });
+    expect(offerLamp(world, () => true)).toBe(true);
+    world.items.cloth.holder = "lamp";
+    expect(offerLamp(world, () => true)).toBe(false);
+    world.items.cloth.holder = town;
+    world.items.lamp.fuelRooms = 0;
+    expect(offerLamp(world, () => true)).toBe(false);
+    world.items.lamp.fuelRooms = 3;
+    world.items.lamp.holder = "moth";
+    expect(offerLamp(world, () => true)).toBe(false);
   });
 
   it("lets a stranded traveler borrow Pip’s lamp at the Station and walk back to the Pond", () => {

@@ -62,6 +62,23 @@ body .card[data-tier].new {
   visibility: visible;
   z-index: 5;
 }
+#hand .raise-lamp {
+  position: absolute;
+  z-index: 5;
+  inset: auto calc(var(--next-frame-overlap, var(--fan-overlap)) + 5px) 30% 5px;
+  min-height: 36px;
+  padding: 4px;
+  color: #ffedc2;
+  background: linear-gradient(#453122, #19161a);
+  border: 1px solid #efb961;
+  border-radius: 7px;
+  box-shadow: 0 0 10px #ffa43e66;
+  font: 600 clamp(11px, calc(var(--card-height) * .055), 15px)/1.1 Georgia, serif;
+  text-wrap: balance;
+}
+body[data-hand-expanded="false"] #hand .raise-lamp {
+  inset-block: max(23px, calc(var(--card-height) * .19)) auto;
+}
 body .card[data-lamp-lock="true"] > .name {
   text-transform: none;
 }

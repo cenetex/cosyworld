@@ -1,5 +1,5 @@
 import { itemPrice, mealConflict, SUPPER_WAIT, FAR_BANK, FARE, LANDING, aetherShade, reservedFerry } from "./rules.mjs";
-import { lampLockedWays, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
+import { heldItem, nightTrailDarkness, lampLockedWays, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
@@ -234,7 +234,21 @@ export function asleepReason(world, selected) {
 // rules own the goals (`box.goals`, world/boxes.mjs); a box with none shows
 // only that it is shut.
 export const LAMP_LOCK = "carry a lamp";
+export const RAISE_LAMP = "Raise the Lamp";
 export const LOCKED_BOX = "A locked box.";
+
+function lampStowed(world, actor, visible) {
+  const { lamp, cloth } = world.items;
+  return lamp?.holder === actor && lamp.fuelRooms > 0 && cloth?.holder !== "lamp" &&
+    !world.actors[actor]?.sleeping && visible("lamp") && heldItem(world, actor) !== "lamp";
+}
+
+export function offerLamp(world, visible) {
+  const actor = currentActor(world);
+  return lampStowed(world, actor, visible) && availableCards(world).includes("lamp") &&
+    (nightTrailDarkness(world, actor) === 1 || shutBoxes(world).some(box => box.kind === "lamp"));
+}
+
 export function lockWords(world, id, known = () => false, limit = Infinity) {
   const actor = currentActor(world);
   if (id === FAR_BANK && world.actors[actor]?.place === LANDING && !reservedFerry(world, actor) && rootHolder(world, FARE) !== actor)
@@ -243,7 +257,7 @@ export function lockWords(world, id, known = () => false, limit = Infinity) {
   if (barred) return barred;
   const box = shutBox(world, id);
   if (!box) return null;
-  if (box.kind === "lamp") return LAMP_LOCK;
+  if (box.kind === "lamp") return lampStowed(world, actor, known) ? RAISE_LAMP : LAMP_LOCK;
   if (box.kind === "hub" && box.goals[0]?.target === "lamp" && known("lamp")) {
     const { holder, fuel } = world.items.lamp;
     if (!box.goals[0].lit) {
@@ -602,6 +616,7 @@ export function cardActions(world, selected, visible = null) {
   }
   const actions = primary.action ? [primary.action] : [];
   let hint = actions.length ? "" : primary.hint;
+  if (hint === LAMP_LOCK && visible && lampStowed(world, currentActor(world), visible)) hint = RAISE_LAMP;
   if (cards.length === 1) {
     const id = cards[0];
     if (id === currentActor(world)) {
