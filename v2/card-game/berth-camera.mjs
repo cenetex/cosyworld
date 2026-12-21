@@ -20,7 +20,7 @@ function frameBerth(site, plank, base, lastSlot, w, h, floor) {
   const focal = projection.projection[0] * w;
   const width = .406 * w / focal;
   const horizon = (1 - projection.projection[2]) * h;
-  const height = ((floor - .052) * h - horizon) / focal;
+  const height = ((floor - .071) * h - horizon) / focal;
   let near = projection.depth, left = -Infinity, right = Infinity;
   function fit(x, y, z, pad) {
     const dx = x - lead.x, dz = z - lead.z;
