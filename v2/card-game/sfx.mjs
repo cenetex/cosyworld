@@ -24,6 +24,7 @@ const BELL_ROOT = 523;
 const BELL_SECONDS = 3;
 const PEAK = 0.6;
 const FIGHT_PEAK = 0.4;
+const TRAVEL_PEAK = 0.34;
 const CHIME_CAP = 8;
 
 // A small seeded generator so each ring has its own slight detune.
@@ -97,7 +98,7 @@ export function createSfx({
       return false;
     }
     travelBus = context.createGain();
-    travelBus.gain.value = volume * .34;
+    travelBus.gain.value = volume * TRAVEL_PEAK;
     travelBus.connect(context.destination);
     playJourney(context, travelBus, cue, seeded(world.eventSeq));
     return true;
@@ -253,7 +254,7 @@ export function createSfx({
     setVolume(value) {
       volume = Math.max(0, Math.min(1, Number(value) || 0));
       if (!volume) quietTravel();
-      else if (travelBus) travelBus.gain.value = volume * .34;
+      else if (travelBus) travelBus.gain.value = volume * TRAVEL_PEAK;
     },
     setHidden(value) {
       hidden = Boolean(value);
