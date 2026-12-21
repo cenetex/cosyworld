@@ -7,6 +7,8 @@ import { dispatchShared } from "../card-game/shared-world.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import {
   actionLabel,
+  choosePersonCard,
+  raiseFromPile,
   readyActionButton,
   selectCard,
   tapCard,
@@ -45,7 +47,7 @@ async function waitingForReading(page) {
 
 async function turnAndCollect(page, touch = false) {
   const offer = listenerCard(page);
-  await offer.waitFor();
+  await raiseFromPile(page, "listener", offer);
   assert.equal(await offer.locator("..").getAttribute("data-holder"), "listener");
   assert.equal(await offer.getAttribute("aria-label"), "Accept card from the Listener");
   assert.equal(await tarotCard(page, "down").count(), 0);
@@ -53,7 +55,7 @@ async function turnAndCollect(page, touch = false) {
   assert.match(await offeredBack.getAttribute("src"), /tarot-back-locked/u);
   await offeredBack.evaluate((img) => img.decode());
   await page.locator('#cast [data-avatar="listener"] img[data-source*="listener-offering"]').waitFor();
-  await tapCard(offer, { touch });
+  if ((await offer.getAttribute("aria-pressed")) !== "true") await tapCard(offer, { touch });
   const accept = readyActionButton(page, "accept");
   await accept.waitFor();
   assert.equal(await offer.getAttribute("aria-pressed"), "true");
@@ -167,7 +169,7 @@ async function checkShared(browser, origin) {
     },
   );
   await page.goto(`${origin}/?world=${id}`);
-  await selectCard(page, "listener");
+  await choosePersonCard(page, "listener");
   const committed = page.waitForResponse(
     (reply) =>
       reply.url().endsWith("/command") &&
@@ -227,13 +229,13 @@ async function checkPaidSpread(browser, origin) {
   await selectCard(page, "bell", { touch: true, exposedTop: true });
   await selectCard(page, "listener", { touch: true, exposedTop: true });
   await readyActionButton(page, "give").tap();
-  const ready = page.getByRole("button", { name: "Accept spread from the Listener" });
-  await ready.waitFor();
+  const ready = page.locator('#hand .want-card[aria-label="Accept spread from the Listener"]');
+  await raiseFromPile(page, "listener", ready);
   const sale = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
   assert.ok(sale.actors.vale.arcana.paid);
   assert.equal(sale.actors.vale.arcana.spread?.length ?? 0, 0);
   assert.equal(await ready.locator("..").getAttribute("data-holder"), "listener");
-  await tapCard(ready, { touch: true });
+  if ((await ready.getAttribute("aria-pressed")) !== "true") await tapCard(ready, { touch: true });
   const accept = readyActionButton(page, "accept");
   await accept.waitFor();
   assert.equal(await accept.textContent(), "Accept spread");
@@ -283,7 +285,7 @@ try {
       });
     });
     await page.goto(`${origin}/?table=${table}`);
-    await selectCard(page, "listener", { touch: width === 390 });
+    await choosePersonCard(page, "listener");
     const request = page.waitForRequest("**/card-game/text");
     await readyActionButton(page, "talk").click();
     const input = (await request).postDataJSON();

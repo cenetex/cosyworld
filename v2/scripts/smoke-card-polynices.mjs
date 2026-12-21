@@ -17,6 +17,7 @@ import { openGreekGate } from "../../test/helpers/greek-gate.mjs";
 import {
   clearSelection,
   readyActionButton,
+  revealPersonCard,
   selectCard,
   smokeWidths,
   tapCard,
@@ -67,9 +68,10 @@ const output =
 await mkdir(output, { recursive: true });
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const stage3d = process.platform === "darwin";
 let browser;
 try {
-  browser = await chromium.launch({ headless: true, args:process.platform === "darwin" ? ["--use-angle=metal","--enable-gpu"] : [] });
+  browser = await chromium.launch({ headless: true, args:stage3d ? ["--use-angle=metal","--enable-gpu"] : ["--disable-webgl"] });
   for (const width of smokeWidths([1440, 390])) {
     const page = await browser.newPage({
       viewport: { width, height: width === 390 ? 844 : 900 },
@@ -185,8 +187,7 @@ try {
       await photograph("locked");
       assert.equal((await state()).turn, 47, "Talk is chosen on the last night turn");
       await clearSelection(page);
-      await selectCard(page, "greek-polynices-shade", { touch: width === 390 });
-      await readyActionButton(page, "talk").click();
+      await revealPersonCard(page, "greek-polynices-shade");
       await settle();
       assert.equal((await state()).packs["greek-drama"].flags["greek-polynices-heard"], true);
       assert.equal((await state()).turn, 48, "Talk commits at dawn");
@@ -208,7 +209,7 @@ try {
       await settle();
       assert.equal((await state()).actors.vale.place, hollow);
       assert.equal((await state()).actors[antigone].place, hollow);
-      await page.waitForSelector('#stage[data-shore="greek-polynices-hollow"]:not([data-shore-walking]) [data-shore-model="vale"]');
+      if (stage3d) await page.waitForSelector('#stage[data-shore="greek-polynices-hollow"]:not([data-shore-walking]) [data-shore-model="vale"]');
       assert.equal(await page.locator("#stage .burial-stage").count(), 0);
       assert.equal(await page.locator(`#hand button[data-quest-id="quest:0"][data-quest-key*="${hollow}"]:visible`).count(),
         0, "The taken copy is not shown beside Antigone's card");

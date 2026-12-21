@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { dispatchShared } from "../card-game/shared-world.mjs";
-import { clearSelection, readyActionButton, selectCard } from "./card-browser-helpers.mjs";
+import { clearSelection, revealPersonCard } from "./card-browser-helpers.mjs";
 
 // One hidden avatar per world (#1936): ☰ shows the avatars this passkey has
 // not found as card backs, and a Talk with the hidden one unlocks it. There
@@ -10,7 +10,7 @@ import { clearSelection, readyActionButton, selectCard } from "./card-browser-he
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless: true });
+const browser = await launchCardBrowser();
 const locked = ["rue", "ash", "nell", "orin", "ada"];
 const initial = dispatchShared({
   op: "create",
@@ -114,8 +114,7 @@ try {
     // A later shared snapshot carries the Talk's unlock into the action
     // beat. Its portrait, name and dismiss button must all render.
     await clearSelection(page);
-    await selectCard(page, "mara", { touch: width === 390 });
-    await readyActionButton(page, "talk").click();
+    await revealPersonCard(page, "mara");
     const done = page.locator("#unlock-ok");
     await done.waitFor({ state: "visible" });
     assert.match(

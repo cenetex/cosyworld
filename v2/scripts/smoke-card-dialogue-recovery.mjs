@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { clearSelection, holdItem, readyActionButton } from "./card-browser-helpers.mjs";
+import { choosePersonCard, clearSelection, holdItem, readyActionButton, revealPersonCard } from "./card-browser-helpers.mjs";
 import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
@@ -145,17 +145,8 @@ try {
       `http://127.0.0.1:${server.address().port}/?table=dialogue-recovery`,
     );
     // Loading a quiet scene is silent. Explicit conversation requests words.
-    const choose = async (id) => {
-      await page.locator(`#hand [data-card="${id}"]`).waitFor({ state: "attached" });
-      await clearSelection(page);
-      await page.evaluate(
-        (cardId) =>
-          document.querySelector(`#hand [data-card="${cardId}"]`)?.click(),
-        id,
-      );
-    };
-    await choose(cast[0]);
-    await readyActionButton(page, "talk").click();
+    await clearSelection(page);
+    await revealPersonCard(page, cast[0]);
     await silentBeat();
     await page.waitForFunction(
       () => document.querySelector("#hand").dataset.cooling === "false",
@@ -181,8 +172,8 @@ try {
     // The next play is available at once. Invalid content also shows a status, and
     // nothing is saved for it.
     mode = "invalid";
-    await choose(cast[1]);
-    await page.locator("#card-actions .card-primary").click();
+    await clearSelection(page);
+    await revealPersonCard(page, cast[1]);
     assert.equal((await state()).turn, before.turn + 1, "the next play runs");
     await silentBeat();
     assert.equal(await page.locator("#story-status").isVisible(), false);
@@ -221,8 +212,8 @@ try {
     assert.equal(await page.locator("#story-status").isVisible(), false);
     await noFailureUi();
     mode = "hang";
-    await choose(cast[2]);
-    await page.locator("#card-actions .card-primary").click();
+    await clearSelection(page);
+    await revealPersonCard(page, cast[2]);
     await page.waitForFunction(
       ({ key, turn }) => JSON.parse(localStorage.getItem(key)).turn > turn,
       { key, turn: failed.turn },
@@ -244,8 +235,8 @@ try {
       (await state()).log.some((e) => e.turn === hung && e.generated),
       false,
     );
-    await choose(cast[3]);
-    await page.locator("#card-actions .card-primary").click();
+    await clearSelection(page);
+    await revealPersonCard(page, cast[3]);
     await ready();
     assert.equal((await state()).turn, hung + 1);
     assert.match(
@@ -259,16 +250,13 @@ try {
       new RegExp(`speaks on turn ${hung + 1}`),
     );
     mode = "slow";
-    await choose(cast[4]);
-    await page.locator("#card-actions .card-primary").click();
+    await clearSelection(page);
+    await revealPersonCard(page, cast[4]);
     const slow = await state();
     const started = Date.now();
-    if (!(await page.locator("#card-actions .card-primary").isVisible())) {
-      await choose(cast[4]);
-    }
-    await page
-      .locator("#card-actions .card-primary")
-      .waitFor({ state: "visible", timeout: 7000 });
+    await clearSelection(page);
+    await choosePersonCard(page, cast[5]);
+    await readyActionButton(page, "talk").waitFor({ timeout: 7000 });
     assert(Date.now() - started < 7500, "the next choice waits only a grace");
     assert.doesNotMatch(
       await page.textContent("#dialogue-text"),
@@ -277,8 +265,8 @@ try {
     // A play made while the line is late lands at once (#3829): the move
     // comes first, and the late line gives way to the new scene's words.
     mode = "ready";
-    await choose(cast[5]);
-    await readyActionButton(page, "talk").click();
+    await clearSelection(page);
+    await revealPersonCard(page, cast[5]);
     await page.waitForFunction(
       ({ key, turn }) => JSON.parse(localStorage.getItem(key)).turn > turn,
       { key, turn: slow.turn },

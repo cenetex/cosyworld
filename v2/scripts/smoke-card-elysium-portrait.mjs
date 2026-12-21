@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import sharp from "sharp";
 import { createServer } from "../card-game/serve.mjs";
 import { profiles } from "../card-game/memory.mjs";
@@ -51,7 +51,7 @@ const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 let browser;
 try {
-  browser = await chromium.launch({ headless: true });
+  browser = await launchCardBrowser();
   for (const width of [390, 1440]) {
     let world = fixture();
     let status = 404,

@@ -1,4 +1,4 @@
-import { selectCard, settleHand } from "./card-browser-helpers.mjs";
+import { choosePersonCard, selectCard, settleHand } from "./card-browser-helpers.mjs";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { launchCardBrowser } from "./card-interaction-browser.mjs";
@@ -115,7 +115,8 @@ try {
           take: "lamp",
           wait: "pond",
         }[kind];
-        await selectCard(page, id);
+        if (kind === "talk") await choosePersonCard(page, id);
+        else await selectCard(page, id);
         const action = page.locator(
           '#card-actions .card-primary:not([data-revealing="true"])',
         );

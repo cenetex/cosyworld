@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { encodeSave } from "../card-game/world.mjs";
 import { recitalPoem } from "../card-game/pack-recital.mjs";
@@ -9,7 +9,7 @@ import { packDefinition } from "../card-game/pack-registry.mjs";
 import { profiles } from "../card-game/memory.mjs";
 import { narrativeContext } from "../card-game/narrative.mjs";
 import { openDoorStart } from "../../test/helpers/open-door.mjs";
-import { selectCard, wordsFellSilent } from "./card-browser-helpers.mjs";
+import { revealPersonCard, wordsFellSilent } from "./card-browser-helpers.mjs";
 
 export async function checkOpeningPoem(browser, origin) {
   const output = new URL("../../output/opening-poem/", import.meta.url);
@@ -133,8 +133,7 @@ export async function checkOpeningPoem(browser, origin) {
           1,
         );
         const speak = async () => {
-          await selectCard(page, "greek-rhapsode", { touch: width < 700 });
-          await page.locator('#card-actions [data-action="talk"]').click();
+          await revealPersonCard(page, "greek-rhapsode");
           await settle();
           assert.equal(
             await wordsFellSilent(page, key),
@@ -191,7 +190,7 @@ if (
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   let browser;
   try {
-    browser = await chromium.launch({ headless: true });
+    browser = await launchCardBrowser();
     await checkOpeningPoem(
       browser,
       `http://127.0.0.1:${server.address().port}`,

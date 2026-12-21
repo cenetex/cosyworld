@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { dispatchShared } from "../card-game/shared-world.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { enableMotives } from "../card-game/motives.mjs";
-import { readyActionButton, selectCard } from "./card-browser-helpers.mjs";
+import { readyActionButton, revealPersonCard, selectCard } from "./card-browser-helpers.mjs";
 import { UNKNOWN_PERSON } from "../card-game/speech-knowledge.mjs";
 import { boardyPack } from "../card-game/boardyai.mjs";
 const entrance = boardyPack.crossings.find(
@@ -22,7 +22,7 @@ assert.equal(
 
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const browser = await chromium.launch({ headless: true });
+const browser = await launchCardBrowser();
 const output = new URL("../../output/card-boardyai/", import.meta.url);
 await mkdir(output, { recursive: true });
 try {
@@ -100,6 +100,7 @@ try {
     };
     // The seeded visit starts after Vale has met Boardy at the pond.
     world.actors.boardyai.place = "pond";
+    world.actors.boardyai.trust.vale = 1;
     world.opening.met.boardyai = startTurn;
     world.packs[boardyPack.id].met.boardyai = startTurn;
     const table = `boardyai-${width}`;
@@ -193,8 +194,7 @@ try {
     });
     await page.keyboard.press("Escape");
     assert.equal(await profile.count(), 0);
-    await selectCard(page, "boardyai");
-    await readyActionButton(page, "talk").click();
+    await revealPersonCard(page, "boardyai");
     await page.waitForFunction(
       ({ key, turn }) => {
         const saved = JSON.parse(localStorage.getItem(key));
@@ -213,14 +213,10 @@ try {
     // Talk carries one quest line, not quest titles. BoardyAI has not met
     // Mara, so his line keeps her unnamed (#1850).
     assert(
-      // Talk now adds "I would be glad of your help." to the want line
-      // (the offer rides in the Talk context, wants-and-arcs.md).
-      told.facts.some((fact) =>
-        fact.startsWith(`I want to see ${UNKNOWN_PERSON}.`),
-      ),
+      told.goal.kind === "want" && told.goal.text.startsWith(`to see ${UNKNOWN_PERSON}`),
       "BoardyAI's Talk context carries his quest",
     );
-    assert(!told.facts.some((fact) => fact.includes("Mara")));
+    assert(!JSON.stringify([told.facts, told.goal]).includes("Mara"));
     assert(!told.facts.some((fact) => fact.startsWith("What I want most now")));
     const settle = async () => {
       for (let i = 0; i < 180; i++) {

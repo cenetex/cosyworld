@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import {
   createWorld,
@@ -12,6 +12,7 @@ import { enableMotives } from "../card-game/motives.mjs";
 import { MAX_DWELL } from "../card-game/world/dwell.mjs";
 import {
   clearSelection,
+  revealPersonCard,
   selectCard,
   wordsFellSilent,
 } from "./card-browser-helpers.mjs";
@@ -24,8 +25,8 @@ const want = (kind, target, since = 0) => ({
   refusals: 0,
 });
 // The Bard wants the place behind the theatre's seeded home door. The door
-// opens to it only while someone carries the mask, so its journey waits on
-// an ordinary item play.
+// opens only for whoever has the mask in hand, so Vale can pass and the
+// Bard stays.
 function fixture() {
   const s = enableMotives(createWorld());
   s.sharedVersion = 1;
@@ -44,20 +45,23 @@ const output = new URL("../../output/card-bard-travel/", import.meta.url);
 await mkdir(output, { recursive: true });
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const browser = await chromium.launch({ headless: true });
+const browser = await launchCardBrowser();
 try {
   for (const [width, height] of [
     [1440, 900],
     [390, 844],
   ]) {
-    // A fresh Bard wants to hear Vale and walks every ordinary step to her.
+    // A fresh Bard wants to be at the courtyard and walks every ordinary step.
     {
       const world = enableMotives(createWorld());
       world.actors.vale.place = "greek-courtyard";
       world.items["greek-water-jar"].holder = "vale";
       world.crossings["pond-greek-harbor"].discovered = true;
       assert.equal(world.actors[singer].place, "greek-harbor");
-      world.actors[singer].want = want("person", "vale");
+      const dawn = 54;
+      world.turn = world.revision = dawn;
+      world.actors[singer].want = want("place", "greek-courtyard", dawn);
+      world.actors[singer].stay = { at: "greek-harbor", until: 1 };
       const key = `cosyworld.reflected-shore.v1.bard-route-${width}`;
       const page = await browser.newPage({
         viewport: { width, height },
@@ -124,21 +128,14 @@ try {
         `http://127.0.0.1:${server.address().port}/?table=bard-route-${width}`,
       );
       await settle();
-      await selectCard(page, "greek-baker");
-      await page.locator('[data-action="talk"]').click();
-      await reachTurn(1);
-      assert.equal((await saved()).actors[singer].place, "greek-road-thebes");
       // Return the water jar: this living deed gives the Bard a verse.
       await clearSelection(page);
       await selectCard(page, "greek-water-jar");
       await selectCard(page, "greek-baker");
       await page.locator('#card-actions [data-action="give"]').click();
-      await reachTurn(2);
-      // The Bard keeps its destination through the dwell, then walks on.
+      await reachTurn(dawn + 1);
       let state = await saved();
       assert.equal(state.actors[singer].place, "greek-road-thebes");
-      const leavesAt = state.actors[singer].dwellUntil;
-      assert.ok(leavesAt > state.turn);
       assert.equal(
         state.packs["greek-drama"].recitals["greek-return-water-jar"].visit,
         null,
@@ -158,19 +155,12 @@ try {
         await wait.click();
         await reachTurn(state.turn + 1);
         state = await saved();
-        if (state.turn < leavesAt)
-          assert.equal(state.actors[singer].place, "greek-road-thebes");
       }
       assert.equal(state.actors[singer].place, "greek-courtyard");
-      assert.deepEqual(state.actors[singer].want, want("person", "vale"));
-      assert.equal(
-        state.packs["greek-drama"].recitals["greek-return-water-jar"].visit,
-        state.turn,
-      );
+      assert.equal(state.actors[singer].want, null);
       const arrivalTurn = state.turn;
       await clearSelection(page);
-      await selectCard(page, singer);
-      await page.locator('#card-actions [data-action="talk"]').click();
+      await revealPersonCard(page, singer);
       await reachTurn(arrivalTurn + 1);
       assert.equal(await wordsFellSilent(page, key), false);
       const poem = requests.at(-1).entities.find((e) => e.id === singer)?.poem;
@@ -312,23 +302,14 @@ try {
     await selectCard(page, "mask");
     await page.locator('#card-actions [data-action="take"]').click();
     await page.waitForFunction(
-      ({ key, singer, door }) =>
-        JSON.parse(localStorage.getItem(key)).actors[singer].place === door,
-      { key, singer, door },
+      (key) => JSON.parse(localStorage.getItem(key)).items.mask.holder === "vale",
+      key,
     );
     let saved = await page.evaluate(
       (key) => JSON.parse(localStorage.getItem(key)),
       key,
     );
-    assert.equal(saved.items.mask.holder, "vale");
-    assert.equal(saved.actors[singer].xp, 1);
-    const met = saved.log.filter(
-      (e) => e.verb === "want_met" && e.actorId === singer,
-    );
-    assert.deepEqual(
-      met.map((e) => e.wantMet),
-      [{ kind: "place", target: door }],
-    );
+    assert.equal(saved.actors[singer].place, "theatre");
     await page.reload();
     await page.waitForSelector('#hand [data-card="vale"]');
     await selectCard(page, door);
@@ -342,13 +323,7 @@ try {
       (key) => JSON.parse(localStorage.getItem(key)),
       key,
     );
-    assert.deepEqual(
-      saved.log
-        .filter((e) => e.verb === "want_met" && e.actorId === singer)
-        .map((e) => e.seq),
-      met.map((e) => e.seq),
-      "the met quest stays recorded once",
-    );
+    assert.equal(saved.actors[singer].place, "theatre");
     await page.screenshot({
       path: new URL(`arrival-${width}.png`, output).pathname,
     });
@@ -356,7 +331,7 @@ try {
     await page.close();
   }
   console.log(
-    "Bard quest to hear Vale, carriage invitation, item-gated travel, arrival and saved history passed at desktop and phone widths.",
+    "Bard walk and verse, carriage invitation, item-gated travel and arrival passed at desktop and phone widths.",
   );
 } finally {
   await browser.close();

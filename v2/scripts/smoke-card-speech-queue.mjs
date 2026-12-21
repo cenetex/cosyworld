@@ -7,7 +7,13 @@ import { createServer } from "../card-game/serve.mjs";
 import { dispatchShared } from "../card-game/shared-world.mjs";
 import { createWorld, encodeSave, addLog, legalActions, play } from "../card-game/world.mjs";
 import { availableCards } from "../card-game/cards.mjs";
-import { selectCard, settleHand, smokeWidths } from "./card-browser-helpers.mjs";
+import {
+  choosePersonCard,
+  revealPersonCard,
+  selectCard,
+  settleHand,
+  smokeWidths,
+} from "./card-browser-helpers.mjs";
 
 const output = new URL("../../output/speech-queue/", import.meta.url);
 const version = "full-card-world/0123456789abcdef";
@@ -153,7 +159,7 @@ try {
     await read(intro);
     await intro.waitForFunction((text) => document.querySelector("#dialogue-text").textContent === text, second.text);
     await read(intro);
-    await selectCard(intro, "moth");
+    await choosePersonCard(intro, "moth");
     await intro.locator('#card-actions [data-action="talk"]').waitFor({ state: "visible" });
     assert.notEqual(await front(intro), late.text, "Unrevealed room speech does not leak into the intro.");
     assert.deepEqual(introErrors, []);
@@ -185,8 +191,7 @@ try {
       });
       await seed(local, "cosyworld.reflected-shore.v1.local-queue", world, stream);
       await open(local, `${origin}/?table=local-queue`);
-      await selectCard(local, "skull");
-      await local.locator('#card-actions [data-action="talk"]:not([data-revealing="true"])').click();
+      await revealPersonCard(local, "skull");
       await local.waitForFunction((text) => document.querySelector("#dialogue-text").textContent === text, text.vale);
       if (stream) await local.evaluate(() => window.finishReply());
       await local.waitForTimeout(500);
