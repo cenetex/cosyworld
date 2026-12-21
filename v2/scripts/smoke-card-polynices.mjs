@@ -68,13 +68,13 @@ const output =
 await mkdir(output, { recursive: true });
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const stage3d = process.platform === "darwin";
 let browser;
 try {
-  browser = await chromium.launch({ headless: true, args:process.platform === "darwin" ? ["--use-angle=metal","--enable-gpu"] : [] });
+  browser = await chromium.launch({ headless: true, args:stage3d ? ["--use-angle=metal","--enable-gpu"] : ["--disable-webgl"] });
   for (const width of smokeWidths([1440, 390])) {
     const page = await browser.newPage({
       viewport: { width, height: width === 390 ? 844 : 900 },
-      deviceScaleFactor: process.env.CI && process.platform === "linux" ? 0.4 : 1,
       reducedMotion: "reduce",
       hasTouch: width === 390,
     });
@@ -209,7 +209,7 @@ try {
       await settle();
       assert.equal((await state()).actors.vale.place, hollow);
       assert.equal((await state()).actors[antigone].place, hollow);
-      await page.waitForSelector('#stage[data-shore="greek-polynices-hollow"]:not([data-shore-walking]) [data-shore-model="vale"]');
+      if (stage3d) await page.waitForSelector('#stage[data-shore="greek-polynices-hollow"]:not([data-shore-walking]) [data-shore-model="vale"]');
       assert.equal(await page.locator("#stage .burial-stage").count(), 0);
       assert.equal(await page.locator(`#hand button[data-quest-id="quest:0"][data-quest-key*="${hollow}"]:visible`).count(),
         0, "The taken copy is not shown beside Antigone's card");

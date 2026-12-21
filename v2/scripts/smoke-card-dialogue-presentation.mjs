@@ -92,7 +92,17 @@ async function open(width, path, route) {
     }
     return until(page, done, "the line is read and the choice can continue");
   };
-  const clickOff = () => page.mouse.click(Math.round(width * 0.3), 140);
+  const clickOff = async () => {
+    for (const part of [0.3, 0.4, 0.5, 0.6, 0.9]) {
+      const x = Math.round(width * part);
+      await page.mouse.move(x, 140);
+      const taken = await page.evaluate(() => new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() =>
+          done(document.querySelector("#stage").style.cursor === "pointer")))));
+      if (!taken) return page.mouse.click(x, 140);
+    }
+    throw new Error("no empty spot in the scene");
+  };
   return { page, tap, shot, choose, waits, readAll, clickOff };
 }
 
