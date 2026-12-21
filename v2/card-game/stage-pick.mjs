@@ -116,7 +116,8 @@ function pickStage(stage, frame, x, y, landmark) {
     if (oval(x, y, r.left + u * r.width, r.top + v * r.height, w * r.width, h * r.height)) return landmark(id);
 }
 
-export function bindStageCards(stage, frame, enabled, preview) {
+export function bindStageCards(stage, frame, enabled, preview, { handCard, choose } = {}) {
+  const pair = id => stage.ownerDocument.body?.dataset.handExpanded === "true" && handCard?.(id)?.dataset.pair;
   let down, hover;
   function target(e) {
     if (stage.matches('[data-combat], [data-sleep], [data-blind], [data-shore-walking], [data-shore-preparing], [data-place-covered="true"], [data-shore-meeting]') ||
@@ -138,7 +139,7 @@ export function bindStageCards(stage, frame, enabled, preview) {
   });
   stage.addEventListener("pointerdown", e => {
     const id = e.isPrimary && e.button === 0 && target(e);
-    down = id && { id, x: e.clientX, y: e.clientY, revision: stage.dataset.presentedRevision };
+    down = id && { id, pair: pair(id), x: e.clientX, y: e.clientY, revision: stage.dataset.presentedRevision };
   });
   stage.addEventListener("pointercancel", () => { down = null; });
   stage.addEventListener("click", e => {
@@ -147,6 +148,8 @@ export function bindStageCards(stage, frame, enabled, preview) {
     if (!start || e.defaultPrevented || start.revision !== stage.dataset.presentedRevision ||
         Math.hypot(start.x - e.clientX, start.y - e.clientY) > 12 || target(e) !== start.id) return;
     e.stopPropagation();
-    preview(start.id);
+    if (start.pair !== pair(start.id)) return;
+    if (start.pair) choose(start.id);
+    else preview(start.id);
   });
 }
