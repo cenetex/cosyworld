@@ -185,6 +185,27 @@ describe("each save failure has its own kind", () => {
     expect(good.fault).toBeUndefined();
   });
 
+  it("reuses readback only for identical encoded successor bytes", () => {
+    const seen = [];
+    const state = { nested: { turn: 5 } };
+    const result = attemptPlay(() => ({ ok: true, state }), {
+      encode: JSON.stringify,
+      read: text => {
+        seen.push(text);
+        if (JSON.parse(text).nested.turn < 0) throw Error("Invalid turn");
+      },
+    });
+    const store = storage();
+    persistSave(store, KEY, state, result.checkedCodec);
+    expect(seen).toEqual([store.getItem(KEY)]);
+    state.nested.turn = -1;
+    expect(() => persistSave(store, KEY, state, result.checkedCodec)).toThrow(
+      expect.objectContaining({ code: "save.invariant.readback" }),
+    );
+    expect(seen).toHaveLength(2);
+    expect(store.writes()).toBe(1);
+  });
+
   it("names unavailable storage apart from an invalid world", () => {
     const full = {
       getItem: () => "last good",

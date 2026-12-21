@@ -179,7 +179,9 @@ export function attemptPlay(step, codec) {
   }
   if (result.ok)
     try {
-      sealSave(result.state, codec);
+      const checked = sealSave(result.state, codec);
+      const { encode, read } = codec;
+      return { ...result, checkedCodec: { encode, read: text => text === checked ? undefined : read(text) } };
     } catch (cause) {
       result = { fault: new SaveFault("transition", "successor", cause) };
     }

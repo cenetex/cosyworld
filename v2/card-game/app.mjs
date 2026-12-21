@@ -548,12 +548,12 @@ const saveCodec = { encode: encodeSave, read: decodeSave };
 function save() {
   return persist(world);
 }
-function persist(next, reset = false) {
+function persist(next, reset = false, codec = saveCodec) {
   if (sharedSession || (saveBlocked && !reset)) return false;
   if (storageBlocked) return reset;
   try {
     const mode = reset ? "reset" : migratingSave ? "migrate" : "play";
-    saved = persistSave(localStorage, SAVE_KEY, next, saveCodec, saved, mode, { clearCache: clearSignedWords });
+    saved = persistSave(localStorage, SAVE_KEY, next, codec, saved, mode, { clearCache: clearSignedWords });
     migratingSave = false;
     rememberLocalUpgrades(next);
     void localBackups?.queue(saved);
@@ -1465,7 +1465,7 @@ function performAction(action, revision) {
       lastPlayAt = performance.now();
       restedChoice = null;
     }
-    save();
+    persist(world, false, result.checkedCodec);
     render();
     if (tarot) restoreHandFocus();
     return;
@@ -1500,7 +1500,7 @@ function performAction(action, revision) {
   lastPlayAt = performance.now();
   keepHeldSelection(heldBefore, action);
   lineSeq = null;
-  const saved = save();
+  const saved = persist(world, false, result.checkedCodec);
   const land = (done = () => {}) => {
     const place = world.actors[currentActor(world)].place;
     const landed = () => { render(); done(); };
