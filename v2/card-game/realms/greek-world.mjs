@@ -1,3 +1,4 @@
+import { landfallView } from "./landfall.mjs";
 import { twinShip } from "./twin-ships.mjs";
 import { aegeanView, buildTown, hasTown, workYard, dock, townSite, corinthCourt } from "./aegean-towns.mjs";
 import { isVault, vaultRoom } from "../landscape/portals.mjs";
@@ -18,7 +19,7 @@ const red = "#a23537",
   gold = "#ffc173",
   ink = "#432841";
 
-export function greekWorld(g, { id, seed, painting = "", night, berthed, berth, atSea }) {
+export function greekWorld(g, { id, seed, painting = "", night, berthed, berth, atSea, landfall }) {
   if (id === "greek-academy" || id.startsWith("greek-academy-")) return academyWorld(g, { id, seed, night });
   const art = atelier(g, samples(seed, id)("stage"));
   const { block, triangle, quad, stroke, column, frieze, turn, roll, stone, cypress, tree, temple } = art;
@@ -221,7 +222,8 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed, berth, 
     }
   }
   if (deck) {
-    if (!alongsideQuay) aegeanView(atelier(g, samples(seed, id)("relief")), name, night);
+    if (!alongsideQuay && !(atSea && landfall && landfallView(art, landfall, night)))
+      aegeanView(atelier(g, samples(seed, id)("relief")), name, night);
     return twinShip(art, g, { id, night, berth: alongsideQuay ? berth ?? [0, 1.66] : null });
   }
   const path = ["#b88d63", "#c0976e", "#ae865f", "#c59c72", "#b58d68"];
