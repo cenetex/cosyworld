@@ -16,6 +16,7 @@ import {
   play,
 } from "../card-game/world.mjs";
 import {
+  choosePersonCard,
   clearSelection,
   closeSettings,
   openSettings,
@@ -218,15 +219,21 @@ async function station() {
   assert.equal(loads, 2);
   await pip.waitFor();
   await settleHand(page);
+  await selectCard(page, "lamp");
+  const lit = await save();
+  assert.equal(lit.items.lamp.lit, true);
+  await page.reload();
+  await pip.waitFor();
+  await settleHand(page);
   const body = await pip.boundingBox();
   await page.mouse.click(body.x + body.width / 2, body.y + body.height * .36);
   await page.locator('#hand [data-card="moth"][aria-pressed="true"]').waitFor();
-  assert.deepEqual(await save(), initial);
+  assert.deepEqual(await save(), lit);
   await page.reload();
   await model.waitFor();
   assert.equal(await page.locator("#shore-toggle").isEnabled(), true);
   assert.equal(await page.locator("#shore-toggle").getAttribute("aria-pressed"), "true");
-  assert.equal((await save()).revision, initial.revision);
+  assert.equal((await save()).revision, lit.revision);
   console.log(
     "Settings, persistence, fallback artwork and phone layout passed.",
   );
@@ -709,6 +716,7 @@ async function meetings() {
       const card = await revealCard(gate, id, { keepSelected: true });
       if (await card.getAttribute("aria-pressed") !== "true") await card.press("Enter");
     }
+    if (kind === "talk") await choosePersonCard(gate, guard);
     await finishActionCaption(gate, kind);
     if (kind === "talk") {
       await gate.waitForSelector('#stage[data-card-shot="face"] [data-card-subject][data-avatar="greek-guard"]');
