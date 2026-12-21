@@ -88,10 +88,16 @@ export function createQuestTable(readInstruction) {
       const requests = tableQuests(world, viewer, ids, { memories: false, readInstruction });
       const reveals = revealCards(world, viewer, ids, requests);
       const faceDown = new Set(reveals.map((r) => r.owner));
-      last = { world, key, table: talksOnly ? reveals : [
-        ...requests.filter((r) => r.quest || !people[r.owner] || !faceDown.has(r.owner) && !ids.includes(r.owner)),
-        ...reveals,
-      ] };
+      const fresh = [], rest = [];
+      for (const entry of requests) {
+        const { owner, quest } = entry;
+        if (!quest && people[owner] && (faceDown.has(owner) || ids.includes(owner))) continue;
+        const want = quest && !quest.holderCard && ownerWant(world, owner);
+        const learned = want && world.knowledge?.known?.[viewer]?.[questFactId(owner, want)];
+        if (learned?.learnedTurn === world.turn && learned.teller === owner) fresh.push(entry);
+        else rest.push(entry);
+      }
+      last = { world, key, table: talksOnly ? reveals : [...fresh, ...rest, ...reveals] };
     }
     return last.table;
   };
@@ -169,7 +175,8 @@ export function syncTableFold(fold, world, table, known, fanned) {
   const quest = table?.quest;
   fold.hidden = !table || fanned;
   if (!table) return;
-  fold.dataset.face = quest?.talk === "locked" || quest?.face === "locked" || quest?.holderCard ? "locked" : quest ? "up" : "down";
+  fold.dataset.face = quest?.talk === "locked" || quest?.face === "locked" ? "locked"
+    : quest?.holderCard ? "invitation" : quest ? "up" : "down";
   if (quest)
     fold.style.setProperty(
       "--tier-color",
@@ -196,7 +203,7 @@ export function questPile({ actor, own, table, picked, selected, listener, dream
     const dream = dreams.includes(id);
     const shown = dreams.length ? dream : id === front;
     return {
-      kind: "quest", chosen: id === picked, open: dream, top: shown, shown,
+      kind: "quest", chosen: id === picked, open: dream, top: shown, shown, fanned: !dreams.length && ids.includes(id),
       under: shown && !dream ? ids.length - 1 : 0,
       next: shown && !dream && ids.length > 1 ? ids[(ids.indexOf(id) + 1) % ids.length] : null,
     };

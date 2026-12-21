@@ -62,6 +62,23 @@ body .card[data-tier].new {
   visibility: visible;
   z-index: 5;
 }
+#hand .raise-lamp {
+  position: absolute;
+  z-index: 5;
+  inset: auto calc(var(--next-frame-overlap, var(--fan-overlap)) + 5px) 30% 5px;
+  min-height: 36px;
+  padding: 4px;
+  color: #ffedc2;
+  background: linear-gradient(#453122, #19161a);
+  border: 1px solid #efb961;
+  border-radius: 7px;
+  box-shadow: 0 0 10px #ffa43e66;
+  font: 600 clamp(11px, calc(var(--card-height) * .055), 15px)/1.1 Georgia, serif;
+  text-wrap: balance;
+}
+body[data-hand-expanded="false"] #hand .raise-lamp {
+  inset-block: max(23px, calc(var(--card-height) * .19)) auto;
+}
 body .card[data-lamp-lock="true"] > .name {
   text-transform: none;
 }
@@ -275,6 +292,35 @@ body .play-dock .hand-wrap #hand.hand > .card-frame:is([data-quest-owner], .want
   inset: var(--quest-inset) auto auto 0;
   width: var(--quest-width);
   height: calc(var(--card-height) / 2);
+}
+#hand .want-card[data-remaining]::after,
+#hand .want-card[data-invitation]::before,
+#hand .quest-fold[data-face="invitation"]::before {
+  position: absolute;
+  z-index: 6;
+  left: 2px;
+  padding: 3px 4px;
+  border-radius: 4px;
+  background: #101d2d;
+  color: #ffe4a8;
+  font: 600 11px/1 system-ui, sans-serif;
+  pointer-events: none;
+}
+#hand .want-card[data-remaining]::after {
+  bottom: 2px;
+  content: "+" attr(data-remaining) " ›";
+}
+#hand .want-card[data-invitation]::before,
+#hand .quest-fold[data-face="invitation"]::before {
+  top: 6%;
+  content: "Help";
+  background: #164544;
+  border: 1px solid #e4c889;
+}
+#hand .quest-fold[data-face="invitation"]::before {
+  left: -8px;
+  writing-mode: vertical-rl;
+  padding: 4px 2px;
 }
 #hand .quest-fold[data-owner]:is([data-face="up"], [data-face="locked"])::before {
   content: "";
