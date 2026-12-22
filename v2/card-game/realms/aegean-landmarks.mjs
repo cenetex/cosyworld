@@ -239,6 +239,68 @@ function coast({ block, stone, temple, column, cypress, tree, turn, stroke, quad
   }
 }
 
+const mortar = ["#b77d66", "#d29c79", "#c48d70", "#dcae86", "#a97362"];
+function coursed(block, x, y, z, w, h, d, n, shift = 0) {
+  for (let i = 0; i < n; i++) {
+    const inset = i % 2 ? .035 : 0;
+    block(x, y + i * h / n, z, w - inset, h / n + .006, d - inset, mortar[(i + shift) % mortar.length], linen, mortar[(i + shift + 2) % mortar.length]);
+  }
+}
+function battlement(block, x, y, z, w, d, merlon = .5) {
+  block(x, y, z, w + .1, .13, d + .1, honey, linen);
+  for (const [side, across, span] of [[1, false, w], [-1, false, w], [1, true, d], [-1, true, d]]) {
+    const count = Math.max(2, Math.round(span / (merlon * 1.9)));
+    for (let i = 0; i < count; i++) {
+      const t = (i + .5) / count - .5;
+      const u = across ? x + side * (w / 2 - .09) : x + t * span;
+      const v = across ? z + t * span : z + side * (d / 2 - .09);
+      block(u, y + .13, v, across ? .18 : merlon * .62, .44, across ? merlon * .62 : .18, ashlar[(i + 1) % 4], linen);
+    }
+  }
+}
+function cityGate({block, cypress, tree, roll}, painting, name) {
+  const z = -4.05, front = z + .75, closed = painting.includes("closed");
+  for (const s of sides) {
+    const x = 2.27 * s;
+    coursed(block, x, .4, z + .25, 1.66, 4.25, 2, 8, s > 0 ? 1 : 0);
+    block(x, 1.62, z + .26, 1.74, .13, 2.08, honey, linen);
+    battlement(block, x, 4.65, z + .25, 1.66, 2);
+    for (const y of [2.25, 3.35]) block(x, y, front + .51, .13, .58, .03, "#2a1d2d", "#2a1d2d", "#3d2a36");
+    coursed(block, 3.32 * s, .4, z - .1, .85, 3.05, .95, 6, 2);
+    coursed(block, 3.32 * s, .4, z - 2.3, .85, 3.05, 3.5, 6, 3);
+    battlement(block, 3.32 * s, 3.45, z - 1.85, .85, 4.4, .46);
+  }
+  block(0, .4, z + .2, .52, 2.3, 1.7, mortar[1], linen, mortar[3]);
+  block(0, 2.66, z + .2, 2.9, .33, 1.76, honey, linen, mortar[0]);
+  coursed(block, 0, 2.99, z + .2, 2.9, 1.15, 1.6, 3, 4);
+  battlement(block, 0, 4.14, z + .2, 2.9, 1.6, .44);
+  for (const s of sides) {
+    block(s * 1.39, .65, front + .06, .1, 2.02, .09, honey, linen);
+    if (closed) for (let j = 0; j < 4; j++) block(s * (.39 + j * .25), .65, z + .2, .24, 2.01, .12, j % 2 ? oak : umber);
+  }
+  if (!/eleusis$/.test(name)) return;
+  for (let j = 0; j < 5; j++) {
+    const w = -6.4 - j * 1.7;
+    for (const s of sides) {
+      const x = s * (1.95 + .25 * roll());
+      if ((j + (s > 0 ? 1 : 0)) % 2) {
+        block(x, .62, w, .82, .42, .7, ashlar[2], linen);
+        for (const u of [-.27, .27]) block(x + u, 1.04, w + .21, .12, .86, .12, linen);
+        block(x, 1.04, w - .05, .66, .86, .32, umber, umber, ashlar[4]);
+        block(x, 1.9, w, .86, .16, .72, honey, linen);
+        block(x, 2.06, w, .5, .14, .68, brick, honey);
+      } else {
+        block(x, .62, w, .5, .2, .4, ashlar[0], linen);
+        block(x, .82, w, .32, 1.05 + .3 * roll(), .1, linen, linen, ashlar[2]);
+      }
+      block(s * 1.5, .6, w, .22, .32, 1.65, ashlar[j % 4], linen);
+      if (j % 2 === 0) cypress(s * (3.05 + .3 * roll()), .6, w - .6, 2.4 + roll() * 1.5);
+    }
+  }
+  tree(-4.6, .62, -1.85, 1.05);
+  tree(5.2, .62, -2.2, .95);
+}
+
 function highway({block, tree, cypress, stone, temple, turn, quad, roll}, name, painting, sail) {
   const pass = /oeta|cithaeron|scythia/.test(name);
   const grove = /colonus|grove|argolid/.test(name);
@@ -267,7 +329,7 @@ function highway({block, tree, cypress, stone, temple, turn, quad, roll}, name, 
   }
   for (const s of sides) {
     if(name==="argolid-road") break;
-    if(!pass && (!coast || s===bend)){
+    if(!pass && !city && (!coast || s===bend)){
       for(let j=0;j<13;j++){
         const d = roll()*2;
         stone(s*(4.13+d),.27,-12.8+j*.86,2.1,1.26+roll(),1.32,["#233e3c","#305035","#3b502c"],2);
@@ -276,15 +338,8 @@ function highway({block, tree, cypress, stone, temple, turn, quad, roll}, name, 
     }
     if(walls) {
       if (city) {
-        const p=(u,h,d)=>[s*(1.21+u+1.18*d),h,-3.91+3.2*d];
-        for (const [h,k,color] of [[.4,2.91,ashlar[1]],[2.91,3.18,umber],[3.18,3.32,linen]]) {
-          quad(p(0,h,0),p(0,h,1),p(0,k,1),p(0,k,0),color);
-          quad(p(0,h,1),p(1.86,h,1),p(1.86,k,1),p(0,k,1),color);
-          quad(p(1.86,h,1),p(1.86,h,0),p(1.86,k,0),p(1.86,k,1),ashlar[0]);
-          quad(p(1.86,h,0),p(0,h,0),p(0,k,0),p(1.86,k,0),color);
-        }
-        quad(p(0,3.32,0),p(0,3.32,1),p(1.86,3.32,1),p(1.86,3.32,0),linen);
-        block(s*1.04,3.1,-3.55,2.08,.28,.8,brick,linen);
+        if (s > 0) cityGate({block, cypress, tree, roll}, painting, name);
+        continue;
       } else {
         block(s*2.14,.4,-3.57,1.86,3.82,.68,"#c47245",linen,ashlar[0]);
         for(let j=-1;j<=1;j++) block(s*2.14+.65*j,4.22,-3.57,.41,.37,.55,ashlar[1],linen);
