@@ -34,6 +34,11 @@ export function steps() {
       check: node("v2/scripts/build-card-images.mjs", "--check"),
     },
     {
+      name: "preload",
+      build: node("v2/scripts/build-card-preload.mjs"),
+      check: node("v2/scripts/build-card-preload.mjs", "--check"),
+    },
+    {
       name: "music",
       build: node("v2/scripts/build-card-music.mjs"),
       check: node("v2/scripts/build-card-music.mjs", "--check"),
