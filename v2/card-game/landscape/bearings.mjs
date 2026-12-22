@@ -44,7 +44,7 @@ district("greek-", [
   ["fates-terrace", -78, 6, -74], ["polynices-hollow", -4.65, -.3, -83],
   ["jocasta-rooms", 51, 4.98, -80.45], ["heracles-altar", -52, 5.1, -90],
   ["road-theban-stair", -37, 2.9, -84], ["road-potters-lane", 80, 1.15, -72],
-  ["road-argos-mycenae", 63, 1.45, -29], ["road-argos-corinth", 94, 2.6, -18],
+  ["road-argos-mycenae", 63, 1.45, -27], ["road-argos-corinth", 94, 2.6, -18],
   ["road-cithaeron-eleusis", 36, 3.3, -123], ["piraeus", 55, 0, -40],
   ["civic-avenue", 72, .86, -52], ["north-gate", 105, .86, -42],
   // The Demos house stands against the Assembly, and the jury house against the

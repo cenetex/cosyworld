@@ -5,7 +5,7 @@
 import forest from "./forest.json" with { type: "json" };
 import life from "./world-life.json" with { type: "json" };
 import {
-  packPeople,
+  packPeople, packPlaces,
   conditionsMet,
   packDefinitions,
   entityActive,
@@ -79,7 +79,6 @@ export const ESCORT_RULES = {
   "greek-ismene": [
     "greek-sanctuary",
     "greek-palace",
-    "greek-road-theban-stair",
     "greek-well",
     "greek-courtyard",
     "greek-gate",
@@ -92,7 +91,9 @@ export function escortBlocksMove(s, id, to) {
   const rule = escortRule(id);
   if (!rule || !s?.actors?.[id] || s.actors[id].fate || s.actors[id].doom) return false;
   const safe = rule === true ? [homeOf(id, s)] : rule;
-  return !safe.includes(s.actors[id].place) || !safe.includes(to);
+  const inside = (place) => safe.includes(place) ||
+    Boolean(packPlaces[place]?.road?.every((end) => safe.includes(end)));
+  return !inside(s.actors[id].place) || !inside(to);
 }
 
 
