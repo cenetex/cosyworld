@@ -278,7 +278,7 @@ try {
           assert.equal(await page.locator(".card-primary").count(), 0);
           // Folding the hand clears targets but preserves the actual held lamp.
           const scene = page.locator("#stage");
-          const outside = { position: { x: 20, y: 80 } };
+          const outside = { position: { x: Math.round(width * .95), y: 84 } };
           if (width === 390) await scene.tap(outside);
           else await scene.click(outside);
           await assertHeldItem("lamp");
