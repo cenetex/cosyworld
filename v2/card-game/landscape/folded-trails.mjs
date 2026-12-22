@@ -52,7 +52,7 @@ const lanes = {
     "greek-road-isthmian-grove": { turns: [[118.4, -33], [114, -43], [109, -57], [110, -75]], rejoin: [118, -93] },
   },
   "greek-heracles-altar": {
-    "greek-palace": { turns: [[-54.6, -80, 5.2], [-54.4, -73, 5], [-52.2, -68.8, 4.55]] },
+    "greek-palace": { turns: [[-54.2, -80, 5.2], [-54, -73, 4.95], [-51.6, -68.9, 4.5]] },
   },
   "greek-palace": {
     "greek-road-theban-stair": { turns: [[-43, -68.6, 3.8], [-40.4, -74, 3.4]] },
