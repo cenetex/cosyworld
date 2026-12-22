@@ -160,8 +160,11 @@ function beforeReturn() {
   delete world.actors.moth.want.lit;
   const before = step(world, "talk", "moth", 0);
   world = step(before.world, "threaten", "moth", 1).world;
-  const talks = (w) =>
-    legalActions(w).some((a) => a.kind === "talk" && a.target === "moth");
+  const talks = (w) => {
+    const ready = structuredClone(w);
+    freshWantTalk(ready, "moth");
+    return legalActions(ready).some((a) => a.kind === "talk" && a.target === "moth");
+  };
   for (let i = 0; i < 10 && !talks(world); i++)
     world = step(world, "wait", null, 2).world;
   for (let i = 0; i < 8; i++) world = step(world, "wait", null, 2).world;
