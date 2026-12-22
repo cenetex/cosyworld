@@ -46,6 +46,7 @@ const GUARD = "greek-guard",
   ALTAR = "greek-argos-sanctuary",
   CROSSROADS = "greek-argolid-road",
   CORINTH = "greek-corinth",
+  SHORE = "greek-road-argos-corinth",
   ROAD = "greek-road-sacred-way",
   DELPHI = "greek-delphi",
   TROEZEN = "greek-troezen",
@@ -89,8 +90,8 @@ function guardingAltar() {
   hold(s, SHOVEL, NURSE);
   s.actors[ARGIVE].place = ALTAR;
   settleGuards(s);
-  expect(isGate(ALTAR, CORINTH)).toBe(true);
-  expect(s.actors[ARGIVE].guarding).toBe(CORINTH);
+  expect(isGate(ALTAR, SHORE)).toBe(true);
+  expect(s.actors[ARGIVE].guarding).toBe(SHORE);
   return s;
 }
 
@@ -233,7 +234,7 @@ describe("at ease or aroused, read from where things are", () => {
     expect(factionMood(s, argos)).toMatchObject({ atEase: true, forbiddenAt: null });
     hold(s, WRIT, "greek-eleusis");
     expect(factionMood(s, argos).forbiddenAt).toBe("greek-eleusis");
-    expect(factionPost(s, ARGIVE)).toEqual({ from: ALTAR, to: CORINTH });
+    expect(factionPost(s, ARGIVE)).toEqual({ from: ALTAR, to: SHORE });
     hold(s, WRIT, CROSSROADS);
     expect(factionMood(s, argos).forbiddenAt).toBe(CROSSROADS);
     factionData.override = REQUESTED;
@@ -274,9 +275,9 @@ describe("at ease or aroused, read from where things are", () => {
         expect(onDuty(s, id)).toBe(false);
         expect(s.actors[id].guarding).toBe(id === ATTIC ? "greek-piraeus" : undefined);
       }
-      expect(exits(s, ALTAR, "vale")).toContain(CORINTH);
+      expect(exits(s, ALTAR, "vale")).toContain(SHORE);
       expect(exits(s, "greek-attic-farm", "vale")).toContain("greek-colonus");
-      expect(siteHolder(s, CORINTH)).toBeNull();
+      expect(siteHolder(s, SHORE)).toBeNull();
       expect(s.actors[GUARD].guarding).toBe(FIELD);
     }
   });
@@ -304,7 +305,7 @@ describe("at ease or aroused, read from where things are", () => {
     const s = lifeWorld({ place: CORINTH });
     const grievance = { other: "vale", kind: "threat", weight: 1, turn: s.turn };
     s.motives.grievances[PELASGUS].push(grievance);
-    expect(factionPost(s, ARGIVE)).toEqual({ from: ALTAR, to: CORINTH });
+    expect(factionPost(s, ARGIVE)).toEqual({ from: ALTAR, to: SHORE });
     grievance.repaired = true;
     expect(guardPost(ARGIVE, s)).toBeNull();
   });
@@ -324,9 +325,9 @@ describe("only gates can be guarded", () => {
 
   it("blocks onward passage at a staffed gate and lets travellers return", () => {
     const s = guardingAltar();
-    expect(guardOf(s, ALTAR, CORINTH, "vale")).toBe(ARGIVE);
-    expect(exits(s, ALTAR, "vale")).not.toContain(CORINTH);
-    expect(exits(s, CORINTH, "vale")).toContain(ALTAR);
+    expect(guardOf(s, ALTAR, SHORE, "vale")).toBe(ARGIVE);
+    expect(exits(s, ALTAR, "vale")).not.toContain(SHORE);
+    expect(exits(s, SHORE, "vale")).toContain(ALTAR);
   });
 
   it("keeps faction standing and pass predicates pure", () => {
@@ -334,8 +335,8 @@ describe("only gates can be guarded", () => {
     const argos = faction("greek-argives");
     expect(factionPass(s, argos, "vale")).toBe(false);
     expect(factionPass(s, argos, "greek-iphis")).toBe(true);
-    expect(factionLets(s, ARGIVE, ALTAR, CORINTH, ALTAR, "vale")).toBe(false);
-    expect(factionLets(s, ARGIVE, ALTAR, CORINTH, CORINTH, "vale")).toBe(true);
+    expect(factionLets(s, ARGIVE, ALTAR, SHORE, ALTAR, "vale")).toBe(false);
+    expect(factionLets(s, ARGIVE, ALTAR, SHORE, SHORE, "vale")).toBe(true);
     expect(factionLets(s, GUARD, GATE, FIELD, GATE, GUARD)).toBe(true);
   });
 });
@@ -409,9 +410,9 @@ describe("dispatch is the guard's own motive", () => {
     expect(row(s, "greek-argives")).toMatchObject({
       atEase: false,
       wantAt: CORINTH,
-      post: { from: ALTAR, to: CORINTH },
+      post: { from: ALTAR, to: SHORE },
     });
-    const away = until(s, (w) => w.actors[ARGIVE].guarding === CORINTH);
+    const away = until(s, (w) => w.actors[ARGIVE].guarding === SHORE);
     const released = reload(hold(structuredClone(away), SHOVEL, GATE));
     expect(row(released, "greek-argives")).toMatchObject({
       atEase: true, post: null,
@@ -422,14 +423,14 @@ describe("dispatch is the guard's own motive", () => {
 
   it("marches to the gate for the missing shovel, then returns home when it is restored", () => {
     const { away, home } = patrol();
-    expect(away.actors[ARGIVE]).toMatchObject({ place: ALTAR, guarding: CORINTH });
-    expect(exits(away, ALTAR, "vale")).not.toContain(CORINTH);
+    expect(away.actors[ARGIVE]).toMatchObject({ place: ALTAR, guarding: SHORE });
+    expect(exits(away, ALTAR, "vale")).not.toContain(SHORE);
     expect(placeText(away, ALTAR)).toMatch(
       /Argive Guard guards the way to Medea’s House in Corinth for the Argives, waiting for Burial Shovel\.$/u,
     );
     expect(home.actors[ARGIVE].place).toBe(CROSSROADS);
     expect(home.actors[ARGIVE].guarding).toBeUndefined();
-    expect(visibleExits(home, ALTAR, "vale")).toContain(CORINTH);
+    expect(visibleExits(home, ALTAR, "vale")).toContain(SHORE);
   });
 
   it("replays the same patrol and return", () => {
@@ -444,10 +445,10 @@ describe("dispatch is the guard's own motive", () => {
     s.actors[ARGIVE].place = CORINTH;
     settleGuards(s);
     expect(s.actors[ARGIVE].guarding).toBeUndefined();
-    expect(exits(s, ALTAR, "vale")).toContain(CORINTH);
+    expect(exits(s, ALTAR, "vale")).toContain(SHORE);
     expect(onDuty(s, ARGIVE)).toBe(true);
-    s = until(s, (w) => w.actors[ARGIVE].guarding === CORINTH);
-    expect(s.actors[ARGIVE]).toMatchObject({ place: ALTAR, guarding: CORINTH });
+    s = until(s, (w) => w.actors[ARGIVE].guarding === SHORE);
+    expect(s.actors[ARGIVE]).toMatchObject({ place: ALTAR, guarding: SHORE });
   });
 
   it("follows the Theban guard's own lure before his post", () => {
@@ -466,20 +467,20 @@ describe("contested sites", () => {
     hold(s, OIL, NURSE);
     s.actors[ATTIC].place = "greek-attic-farm";
     settleGuards(s);
-    expect(siteHolder(s, CORINTH)).toBe(ARGIVE);
-    expect(factionPost(s, ATTIC)?.to).not.toBe(CORINTH);
+    expect(siteHolder(s, SHORE)).toBe(ARGIVE);
+    expect(factionPost(s, ATTIC)?.to).not.toBe(SHORE);
 
     hold(s, SHOVEL, GATE);
     s.actors[ARGIVE].place = CROSSROADS;
     settleGuards(s);
     expect(guardPost(ARGIVE, s)).toBeNull();
     expect(s.actors[ARGIVE].guarding).toBeUndefined();
-    expect(factionPost(s, ATTIC)).toEqual({ from: ALTAR, to: CORINTH });
+    expect(factionPost(s, ATTIC)).toEqual({ from: ALTAR, to: SHORE });
     s.actors[ATTIC].place = ALTAR;
     settleGuards(s);
-    expect(siteHolder(s, CORINTH)).toBe(ATTIC);
-    expect(exits(s, ALTAR, "vale")).not.toContain(CORINTH);
-    expect(exits(s, CORINTH, "vale")).toContain(ALTAR);
+    expect(siteHolder(s, SHORE)).toBe(ATTIC);
+    expect(exits(s, ALTAR, "vale")).not.toContain(SHORE);
+    expect(exits(s, SHORE, "vale")).toContain(ALTAR);
   });
 });
 
@@ -568,11 +569,11 @@ describe("a save written before the guard moves", () => {
     expect(s.actors[GUARD].guarding).toBe(FIELD);
     expect(wait(s).actors[GUARD].guarding).toBe(FIELD);
     s = act(s, "move", { target: ALTAR });
-    expect(exits(s, ALTAR, "vale")).toContain(CORINTH);
+    expect(exits(s, ALTAR, "vale")).toContain(SHORE);
     expect(decodeSave(encodeSave(s)).actors[ARGIVE].guarding).toBeUndefined();
 
     const alert = decodeSave(encodeSave(guardingAltar()));
-    expect(alert.actors[ARGIVE].guarding).toBe(CORINTH);
-    expect(exits(alert, ALTAR, "vale")).not.toContain(CORINTH);
+    expect(alert.actors[ARGIVE].guarding).toBe(SHORE);
+    expect(exits(alert, ALTAR, "vale")).not.toContain(SHORE);
   });
 });

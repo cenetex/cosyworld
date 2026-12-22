@@ -102,10 +102,10 @@ describe("the primary level card", () => {
   });
 
   it("follows a new discovery through familiar stops and records the trip only on return", () => {
-    const s = atPond(1), farm = "greek-argive-farm", yard = "greek-argive-jury", shore = "greek-argos-sanctuary";
+    const s = atPond(1), farm = "greek-argive-farm", yard = "greek-argive-jury", shore = "greek-argos-sanctuary", lane = "greek-road-argos-mycenae";
     s.crossings["pond-greek-harbor"].discovered = true;
     s.actors.vale.place = farm;
-    s.actors.vale.visited.push(farm, yard);
+    s.actors.vale.visited.push(farm, yard, lane);
     const walk = (world, target) => reload(act(world, { kind: "move", target, item: null }));
     const begin = act(s, { kind: "assist", target: farm });
     const known = () => true;
@@ -122,14 +122,14 @@ describe("the primary level card", () => {
     expect(hidden.note).not.toMatch(/Altar|Palace/u);
     const early = walk(familiar, farm);
     expect(playerQuestCards(early)[0]).toMatchObject({ seals: 0, returnTrip: "explore", assisting: farm });
-    const fresh = walk(walk(early, yard), shore);
+    const fresh = walk(walk(walk(early, yard), lane), shore);
     expect(questVerb(fresh, playerQuestCards(fresh)[0])).toBe("Return");
     expect(questCaption(playerQuestCards(fresh)[0])).toBe("Find your way back to The Argive Farmhouse");
-    const almost = walk(fresh, yard);
+    const almost = walk(walk(fresh, lane), yard);
     expect(playerQuestCards(almost)[0].seals).toBe(0);
     const aside = walk(act(almost, "unassist"), farm);
     const retry = act(aside, { kind: "assist", target: farm });
-    expect(playerQuestCards(walk(walk(retry, yard), shore))[0]).toMatchObject({ seals: 0, returnTrip: "explore" });
+    expect(playerQuestCards(walk(walk(walk(retry, yard), lane), shore))[0]).toMatchObject({ seals: 0, returnTrip: "explore" });
     const home = walk(almost, farm);
     expect(playerQuestCards(home)[0]).toMatchObject({ seals: 1, assisting: null });
     expect(characterSheet(home, { known }).accomplishments.at(-1).text)

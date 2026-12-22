@@ -25,6 +25,7 @@ const maiden = "greek-ismene",
   token = "greek-household-token";
 const stops = [
   "palace",
+  "road-theban-stair",
   "well",
   "courtyard",
   "gate",
@@ -342,7 +343,7 @@ it("takes Ismene home one accepted card play at a time, including the gate and t
       expect(world.items[token].holder).toBe(maiden);
     }
   }
-  expect(world.turn).toBe(24);
+  expect(world.turn).toBe(26);
   expect(world.became[maiden]).toBe("greek-tiresias");
   expect(world.items[token].holder).toBe("greek-colonus-keeper");
 });

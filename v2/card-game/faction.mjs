@@ -5,6 +5,7 @@ import {
   packRouteOpen,
   packThings,
 } from "./pack-registry.mjs";
+import { packPlaces } from "./pack-registry.mjs";
 import { grievanceActive } from "./knowledge.mjs";
 import { usedUp } from "./item-use.mjs";
 import { hops } from "./resident-home.mjs";
@@ -216,7 +217,7 @@ export function factionLines(s, place, nameOf) {
     .filter((f) => f.guardAt === place && f.guarding)
     .map(
       (f) =>
-        `${nameOf(f.guard)} guards the way to ${nameOf(f.guarding)} for ${f.name}` +
+        `${nameOf(f.guard)} guards the way to ${nameOf(packPlaces[f.guarding]?.road?.find((end) => end !== f.guardAt) ?? f.guarding)} for ${f.name}` +
         (f.forbiddenAt
           ? `, watching ${nameOf(f.forbids)}.`
           : f.wantHeld

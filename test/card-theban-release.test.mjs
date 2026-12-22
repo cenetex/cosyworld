@@ -91,7 +91,7 @@ const scyllaPlaces = [
 // The Fates' Terrace opens to visitors only once Ismene becomes Tiresias and he is home.
 const openRoads = pack.release.places.filter(
   (id) =>
-    ![...openingPlaces, ...gatedPlaces, ...beyondAjax, ...scyllaPlaces, ...ferryPlaces, ...academyRooms, "greek-fates-terrace"].includes(
+    ![...openingPlaces, ...gatedPlaces, ...beyondAjax, ...scyllaPlaces, ...ferryPlaces, ...academyRooms, "greek-road-academy-passage", "greek-fates-terrace"].includes(
       id,
     ),
 );

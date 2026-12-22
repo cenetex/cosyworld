@@ -8,8 +8,8 @@ export function ismeneOpening(atGate = false) {
   for (const cards of [
     ["road-thebes"], ["courtyard"], ["wine-skin"], ["well"], ["water-jar"],
     ["courtyard"], ["water-jar", "household-token"], ["household-token", "ismene"],
-    ["ismene", "well"], ["ismene", "palace"], ["ismene", "sanctuary"],
-    ...(atGate ? ["palace", "well", "courtyard", "gate"].map(id => ["ismene", id]) : []),
+    ["ismene", "well"], ["ismene", "road-theban-stair"], ["ismene", "palace"], ["ismene", "sanctuary"],
+    ...(atGate ? ["palace", "road-theban-stair", "well", "courtyard", "gate"].map(id => ["ismene", id]) : []),
   ]) {
     const [action] = cardActions(world, cards.map(id => "greek-" + id)).actions;
     const result = action && play(world, action);

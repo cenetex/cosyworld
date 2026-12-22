@@ -4,7 +4,7 @@ import { greekStart } from "./helpers/open-door.mjs";
 import { act, lifeIn, reload } from "./helpers/play.mjs";
 import { tarotOffer } from "../v2/card-game/world/holder-tarot.mjs";
 import { thebanFocus } from "../v2/card-game/world/theban-story.mjs";
-import { createWorld, holdChoice, legalActions, validateWorld } from "../v2/card-game/world.mjs";
+import { createWorld, holdChoice, validateWorld } from "../v2/card-game/world.mjs";
 
 const elder = "greek-elder", guard = "greek-guard", sister = "greek-ismene";
 const seer = "greek-tiresias", antigone = "greek-antigone";
@@ -87,8 +87,8 @@ describe("the hearing for Polynices", () => {
     expect(s.actors.vale.arcana.spread[0].done).toBeUndefined();
     s = bury(at(s, grave, antigone));
     const away = at(s, "greek-courtyard", guard);
-    expect(legalActions(away).some((a) => a.kind === "talk" && a.target === guard)).toBe(false);
-    expect(s.actors.vale.arcana.spread[0].done).toBeUndefined();
+    const heard = act(reload(away), { kind: "talk", target: guard });
+    expect(heard.actors.vale.arcana.spread[0].done).toBeUndefined();
     collect(talk(reload(s), guard, "greek-gate"), 20);
   });
 
