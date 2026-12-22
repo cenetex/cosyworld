@@ -39,6 +39,15 @@ const fans = {
 // `keep` holds the walk as surveyed up to the turn nearest it (from the left
 // end), `rejoin` from the turn nearest it on (to the right end).
 const lanes = {
+  "greek-heracles-altar": {
+    "greek-palace": { turns: [[-54.6, -80, 5.2], [-54.4, -73, 5], [-52.2, -68.8, 4.55]] },
+  },
+  "greek-palace": {
+    "greek-road-theban-stair": { turns: [[-43, -68.6, 3.8], [-40.4, -74, 3.4]] },
+  },
+  "greek-road-theban-stair": {
+    "greek-well": { turns: [[-42, -78, 3.42], [-41.8, -71, 3.36], [-39.4, -67.2, 2.64]] },
+  },
   // Down from the harbour road past the end of the station yard's back wall,
   // then across the front of the yard to the pond: not through the yard.
   "greek-harbor": {
@@ -87,12 +96,14 @@ function layLane(points, { keep, turns, rejoin }) {
     const at = head + f * (tail - head), i = Math.min(tail - 1, Math.floor(at)), w = at - i;
     return points[i][1] * (1 - w) + points[i + 1][1] * w;
   };
+  const levels = turns.every(turn => turn.length > 2) && [from[1], ...turns.map(turn => turn[2]), to[1]];
+  const level = at => levels[Math.floor(at)] + (at % 1) * ((levels[Math.floor(at) + 1] ?? to[1]) - levels[Math.floor(at)]);
   const lane = [];
   for (let k = 1, j = 0; k < n; k++) {
     const s = total * k / n;
     while (along[j + 1] < s) j++;
     const w = (s - along[j]) / (along[j + 1] - along[j] || 1);
-    lane.push([dense[j][0] * (1 - w) + dense[j + 1][0] * w, height(k / n), dense[j][1] * (1 - w) + dense[j + 1][1] * w]);
+    lane.push([dense[j][0] * (1 - w) + dense[j + 1][0] * w, levels ? level((j + w) / 24) : height(k / n), dense[j][1] * (1 - w) + dense[j + 1][1] * w]);
   }
   points.splice(head + 1, tail - head - 1, ...lane);
 }
