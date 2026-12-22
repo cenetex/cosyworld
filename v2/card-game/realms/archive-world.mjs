@@ -21,7 +21,7 @@ const leaf = ["#42694b", "#6b873e", "#a1a753", "#527349", "#295148", "#203d41"];
 const solarCourts = {
   "sun-gate": { stone: peach, wall: sandstone, ring: ["#c4412f", "#e2912f"], pave: [peach, "#ffd3a1", "#ffdbb5", "#efb18e"] },
   "ledger-arcade": { stone: "#8fc0a8", wall: "#a9c79c", ring: [jade, "#1f5550"], pave: ["#cfe0c4", "#e4ecd2", "#bcd4bc", "#dbe3c2"] },
-  "practice-court": { stone: "#d86a4c", wall: "#c9664e", ring: ["#a8382f", linen], pave: ["#e8a684", "#dd9072", "#f0b790", "#d58066"] },
+  "practice-court": { stone: "#d86a4c", wall: "#c9664e", ring: ["#a8382f", linen], pave: ["#e8a684", "#e29c7c", "#f0b790", "#e6a282"], edge: "#e09a80" },
   "cloud-landing": { stone: "#dde6f6", wall: "#b9c8e8", ring: [lapis, "#8fb4e6"], pave: ["#dfe7f5", "#eef2fa", "#cbd8ee", "#d6def0"] },
   "bell-court": { stone: "#b795cc", wall: "#a983bc", ring: [violet, grape], pave: ["#d9c3e2", "#e8d5ea", "#c9b0d8", "#d3bbdc"] },
 };
@@ -435,7 +435,7 @@ export function archiveWorld(g, { id, seed, night, painting = "", berthed = fals
           0.2,
           0.795,
           sandstone,
-          j === 5 || Math.abs(i) === 4 ? "#c9735c" : court.pave[Math.floor(roll() * 4)],
+          j === 5 || Math.abs(i) === 4 ? court.edge ?? "#c9735c" : court.pave[Math.floor(roll() * 4)],
           "#a96562",
         );
     for (let i = 0; i < 128; i++) {
