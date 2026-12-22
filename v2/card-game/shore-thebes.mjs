@@ -5,7 +5,23 @@ import { theban as m, effects } from "./shore-materials.mjs";
 import { roadHeight } from "./shore-escort.mjs";
 import { buildCadmea } from "./shore-cadmea.mjs";
 
-export function buildThebes(kit, state) {
+function facing(kit) {
+  const shades = [1, .83, .91, .74, 1.08, .58];
+  const faces = [[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[4,5,1,0],[3,2,6,7]];
+  const corners = [[-1,1,1],[1,1,1],[1,-1,1],[-1,-1,1],[-1,1,-1],[1,1,-1],[1,-1,-1],[-1,-1,-1]];
+  return { ...kit, box(material, center, size, uv, light = 1, yaw = 0) {
+    if (Math.abs(yaw) > .8) return kit.box(material, center, size, uv, light, yaw);
+    const [x,y,z] = center, [w,h,d] = size, c = Math.cos(yaw), s = Math.sin(yaw);
+    const v = corners.map(([i,j,k]) => [x+(i*w*c+k*d*s)/2, y+j*h/2, z+(k*d*c-i*w*s)/2]);
+    const low = y-h/2 < roadHeight(x)+.9;
+    faces.forEach((face, n) => {
+      if (n !== 1 && !(n === 5 && low)) kit.quad(material, face.map(i => v[i]), uv, light*shades[n]);
+    });
+  } };
+}
+
+export function buildThebes(whole, state) {
+  const kit = facing(whole);
   const { quad, box, beam, cylinder } = kit;
   const { docked, night } = state;
   const rope = night ? "#907050" : "#ba8a55";
@@ -48,13 +64,14 @@ export function buildThebes(kit, state) {
 
   function hillside() {
     quad(m.hills, [[-100, 52, -35], [108, 52, -35], [108, -1, -35], [-100, -1, -35]]);
-    for (const i of [-2, -1, 0, 1, 2]) {
-      const left = 54 * i - 14, right = left + 54;
+    const ends = [[-320, -12], ...[-122, -68, -14, 40, 94, 148].map(x => [x, -34]), [350, -12]];
+    for (let i = -3; i <= 3; i++) {
+      const [[left, near], [right, far]] = ends.slice(i + 3, i + 5);
       const panel = (top, bottom) => [
-        [left, top, -34], [right, top, -34], [right, bottom, -34], [left, bottom, -34],
+        [left, top, near], [right, top, far], [right, bottom, far], [left, bottom, near],
       ];
       const flip = i % 2;
-      const lo = night && i > 0 ? .91 : .41;
+      const lo = night && i > 0 ? .91 : .43;
       const hi = night && i < 0 ? .77 : .97;
       quad("skyline", panel(18, -.01), flip ? [hi, .01, lo, .43] : [lo, .01, hi, .43], 1, effects.sky);
       quad(night ? "#011a50" : "#1861be", panel(52, 18), undefined,
@@ -262,6 +279,27 @@ export function buildThebes(kit, state) {
     line(deck(0.05, 1), [-4.51, 0.94, -3.55], 0.44, 0.033);
   }
 
+  function harbourRoad() {
+    const x = -9, z = -2.05, y = grade(z)+.34;
+    box(m.oak,[x,y+.56,z],[.95,.12,1.45]);
+    for (const s of [-1,1]) {
+      box(m.oak,[x+s*.45,y+.76,z],[.07,.3,1.45],undefined,.9);
+      const hub = [x+s*.58,y+.44,z+.15];
+      const rim = k => [hub[0],hub[1]+.43*Math.sin(k*Math.PI/5),hub[2]+.43*Math.cos(k*Math.PI/5)];
+      for (let k=0;k<10;k++) beam(m.oak,rim(k),rim(k+1),.085,undefined,.75);
+      for (let k=0;k<5;k++) beam(m.oak,rim(k),rim(k+5),.05);
+      beam(m.oak,[x+s*.3,y+.56,z+.7],[x+s*.3,y+.08,z+1.55],.07);
+    }
+    for (const [dx,dz,h] of [[-.2,-.42,.62],[.22,-.2,.52],[-.16,.12,.5]]) amphora(x+dx,y+.62,z+dz,h);
+    const hx = -4.95, hz = -1.7, hy = grade(hz)+.34;
+    box(m.marble,[hx,hy+.12,hz],[.6,.24,.55],undefined,.85);
+    box(m.masonry,[hx,hy+.95,hz],[.3,1.45,.26]);
+    box(m.marble,[hx,hy+1.45,hz],[.66,.13,.2]);
+    box(m.marble,[hx,hy+1.86,hz],[.34,.4,.3]);
+    box(m.roof,[hx,hy+2.09,hz],[.42,.08,.36]);
+    for (const s of [-1,1]) quad(iron,[[hx+s*.08-.03,hy+1.91,hz+.155],[hx+s*.08+.03,hy+1.91,hz+.155],[hx+s*.08+.03,hy+1.87,hz+.155],[hx+s*.08-.03,hy+1.87,hz+.155]]);
+  }
+
   function arcade(x, z, width, rise) {
     const y = grade(z);
     const front = z + 1.27;
@@ -427,5 +465,6 @@ export function buildThebes(kit, state) {
   box(m.marble, [-9.48, 0.711, 2.75], [0.62, 0.143, 1.54]);
   for (const z of [2.24, 3.23])
     box(m.masonry, [-9.48, 0.49, z], [0.47, 0.31, 0.25]);
+  harbourRoad();
   if (docked) ship();
 }
