@@ -319,6 +319,25 @@ function terraces(art) {
     turn(s*(3.43-.31*i),.65+.14*i,-1.81-i*.18,[[0,.14],[.16,.16],[.33,.07],[.48,.17],[.56,0]], [copper,"#afdacb"],10);
 }
 
+function paintedTower({ quad, stroke }, x, h, z) {
+  const at = (u, y, lift = .012) => [x+u, y, z+1.56-.77*(y-.24)/(h-.24)+lift];
+  const band = (a, b, k, lift) => quad(at(-.85,a,lift),at(.85,a,lift),at(.85,b,lift),at(-.85,b,lift),k);
+  for (let j=1, y=.66; y<h-.95; j++, y+=.42) {
+    stroke([at(-.85,y),at(.85,y)],"#7f3c40",1.5);
+    for (let u=j%2 ? -.57 : -.28; u<.85; u+=.57) stroke([at(u,y-.42),at(u,y)],"#7f3c40",1.1);
+  }
+  band(h-.92,h-.82,lime,.014);
+  band(h-.82,h-.46,"#23616b",.014);
+  band(h-.46,h-.36,lime,.014);
+  for (let u=-.66; u<.8; u+=.33) {
+    stroke([at(u-.08,h-.74,.025),at(u,h-.54,.025),at(u+.08,h-.74,.025)],gold,2.2);
+  }
+  for (const u of [-.32,.32]) {
+    quad(at(u-.09,h-1.72,.02),at(u+.09,h-1.72,.02),at(u+.09,h-1.16,.02),at(u-.09,h-1.16,.02),ink);
+    stroke([at(u-.14,h-1.14,.03),at(u+.14,h-1.14,.03)],gold,2.4);
+  }
+}
+
 function camp(art, name, closed) {
   const { block, quad, stroke, roll } = art;
   const troy=name==="troy", trojan=name==="trojan-camp";
@@ -342,6 +361,7 @@ function camp(art, name, closed) {
     }
   }
   if (troy) {
+    for (const s of sides) for (let i=0;i<4;i++) paintedTower(art, s*(1.99+i*1.68), 4.72-.19*i, -3.82);
     gate(art,-3.06,closed,clay,cedar);
     for (const s of sides) {
       for (let j=0;j<6;j++) block(s*2.85,.78+j*.59,-2.38+j*.092,2.89,.061,.12,"#7f3c40");
