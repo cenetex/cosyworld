@@ -172,7 +172,7 @@ function kerb(quad, a, b, c, d, wear, clear) {
 const roadCard = id => /(^|-)road(-|$)|crossroads/.test(id);
 function drawnRoad({ key, start, finish }) {
   if ([start, finish].some(d => d === "sky" || d === "stars")) return true;
-  return key === "greek-athens/greek-civic-avenue" || key.split("/").some(roadCard);
+  return key === "greek-athens/greek-road-potters-lane" || key.split("/").some(roadCard);
 }
 
 // Where no road is laid, the walk goes over the field itself: a strip of the
@@ -250,7 +250,7 @@ function trail(kit, road, surface, seed, grade) {
     along.push(along[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][2] - points[i - 1][2]));
   const total = along.at(-1);
   // The walled road into Athens and the walkways to the Solar Temple stay built.
-  const built = road.key === "greek-athens/greek-civic-avenue" || start === "sky" || finish === "sky";
+  const built = road.key === "greek-athens/greek-road-potters-lane" || start === "sky" || finish === "sky";
   const country = greek && !stars && !river && !dirtRoad && !built && total > 45;
   const outside = i => country && Math.min(along[i], total - along[i]) > 7.5;
   let last;

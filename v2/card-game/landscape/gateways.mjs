@@ -7,13 +7,13 @@ import { smoothStep } from "./surfaces.mjs";
 // scaled and set back on its stage, so its gate moves with it).
 // Each gate opens onto the one route its place's open backdrop names.
 const gates = new Map([
-  ["greek-eleusis-lower-precinct", { z: -3.24, to: new Set(["greek-underworld"]) }],
+  ["greek-eleusis-lower-precinct", { z: -3.24, to: new Set(["greek-road-descent"]) }],
   ["greek-north-gate", { z: -3.8, to: new Set(["greek-city-road-fork"]) }],
   ["greek-mycenae-palace", { z: -2.74 - .72, to: new Set(["greek-argive-jury"]) }],
   ["greek-troy", { z: -3.06, to: new Set(["greek-trojan-camp"]) }],
   // Corinth lies far to the east, so the walk out of the shrine's gate bends
   // gently onto the Corinth road well clear of the stage (`join` units on).
-  ["greek-argos-sanctuary", { x: -.52, z: -3.91 - 1.07, join: 14, to: new Set(["greek-corinth"]) }],
+  ["greek-argos-sanctuary", { x: -.52, z: -3.91 - 1.07, join: 14, to: new Set(["greek-road-argos-corinth"]) }],
 ]);
 
 export function gateway(from, to) {

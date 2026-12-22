@@ -189,6 +189,132 @@ const marks = {
   },
 };
 
+const olive = ["#3f4f46", "#5b6c58", "#7f8d6c", "#a3ab82", "#d5d3a4"];
+const grove = (art, ...places) => places.forEach(([x, z, s]) => art.tree(x, .65, z, s, false, olive));
+
+function greatStone({ block }, x, y, z, w, h, d = 1.5) {
+  block(x, y, z - d / 2, w - .05, h - .04, d, "#66545c", "#b39a88", "#43354a");
+}
+
+function pot({ turn }, x, y, z, s) {
+  turn(x, y, z, [[0, .2 * s], [.3 * s, .34 * s], [.62 * s, .3 * s], [.8 * s, .13 * s, "#432841"],
+    [.95 * s, .19 * s, "#ffc173"], [.95 * s, 0, "#432841"]], ["#a94f37", "#c36a49", "#ae5240"], 10);
+}
+
+function flight({ block }, x, y, z, side, count, rise = .19) {
+  for (let i = 0; i < count; i++)
+    block(x + side * i * .27, y, z, .27, rise * (i + 1), .34, "#e3a86a", i % 3 ? "#ffd99c" : "#fff0c3", "#6f3d30");
+}
+
+function greatSteps(art, from = -3) {
+  for (let tier = 0; tier < 3; tier++) {
+    const z = -3.3 - tier * 1.5, top = .65 + 1.9 * (tier + 1);
+    for (let i = from; i <= 3; i++) {
+      greatStone(art, i * 2.3 + (tier % 2) * 1.1, .65, z, 2.3, top - .65);
+      art.block(i * 2.3 + (tier % 2) * 1.1, top - .2, z + .12, 2.24, .2, .3, "#a58e80", "#e8d2bc", "#66545c");
+    }
+  }
+  flight(art, .25, .65, -3.05, 1, 10);
+  flight(art, 3, 2.55, -4.55, -1, 10);
+  art.block(-2.6, 1.95, -2.75, 1.3, .08, .8, "#a8382f", "#dc7048");
+  for (const x of [-3.2, -2]) art.block(x, .65, -2.45, .07, 1.3, .07, wood);
+  for (let i = 0; i < 3; i++) pot(art, -3 + i * .45, .65, -2.55, .55 + (i % 2) * .25);
+}
+
+function kerb(art, z, h = .5) {
+  for (const s of sides) for (let i = 0; i < 3; i++)
+    greatStone(art, s * (2.5 + i * 1.65), .65, z - i * .12, 1.65, h + (i % 2) * .16, .8);
+}
+
+function greatWall(art, z) {
+  for (let i = -3; i <= 3; i++) {
+    greatStone(art, i * 2.05, .65, z, 2.05, 1.5 + (i & 1) * .3);
+    greatStone(art, i * 2.05 + 1, 2.15 + (i & 1) * .3, z - .2, 2.05, 1.2);
+  }
+}
+
+const lanes = {
+  "road-theban-stair": art => greatSteps(art),
+  "road-assembly-stair"(art) {
+    greatSteps(art, -1);
+    herm(art, 3.7, -2.1);
+    seatStone(art, -3.7, -1.9);
+  },
+  "road-descent"(art) {
+    for (const s of sides) {
+      for (let i = 0; i < 4; i++) greatStone(art, s * 3.9, .65, -.7 - i * 1.6, 2.8, 4.1 - i * .9, 1.6);
+      for (let i = 0; i < 16; i++)
+        art.block(s * 2.32, .65, -1.3 - i * .3, .42, 2.7 - i * .165, .3, "#b98a68", i % 3 ? "#f0cc9a" : "#ffe5b0", "#80554f");
+      fire(art, s * 2.35, -.55, .55);
+    }
+    for (let i = -2; i <= 2; i++) greatStone(art, i * 2.4, .65, -9.4, 2.4, 1.2);
+  },
+  "road-potters-lane"(art) {
+    greatWall(art, -4.1);
+    for (const [x, s] of [[-2.9, 1], [2.9, .75]]) {
+      art.turn(x, .65, -2.7, [[0, .85 * s], [.55 * s, .8 * s], [1.05 * s, .55 * s], [1.35 * s, .2 * s, pitch],
+        [1.7 * s, .17 * s], [1.7 * s, 0, pitch]], ["#a94f37", "#c36a49", "#ae5240"], 14);
+      art.block(x, .65, -2.7 + .84 * s, .42 * s, .46 * s, .08, pitch, "#ff9b3d", pitch, 4);
+    }
+    for (let i = 0; i < 7; i++) pot(art, -1.75 + i * .55, .65, -2.45 - (i % 2) * .4, .5 + (i % 3) * .18);
+  },
+  "road-argos-corinth"(art) {
+    kerb(art, -2.2);
+    grove(art, [-3.3, -4, 1], [2.9, -4.6, 1.15], [.2, -7, .9]);
+  },
+  "road-argos-mycenae"(art) {
+    greatWall(art, -3.8);
+    grove(art, [3.2, -2.5, .8]);
+    for (let i = 0; i < 3; i++) pot(art, -2.9 + i * .5, .65, -2.6, .7 - i * .1);
+  },
+  "road-academy-walk"(art) {
+    kerb(art, -2.8, .8);
+    grove(art, [-2.6, -4.3, 1.1], [1, -5.6, 1], [3.6, -3.9, .9]);
+    seatStone(art, 2.3, -1.9);
+  },
+  "road-academy-passage"(art) {
+    for (const x of [-3.2, -1, 1.2, 3.4])
+      art.turn(x, .65, -3.6, [[0, .82], [.25, .7], [2.4 + (x & 1) * .9, .64], [2.4 + (x & 1) * .9, 0, "#b39a88"]],
+        ["#c9a183", "#a8877a", "#dcb794"], 14);
+    for (let i = -13; i <= 13; i++) {
+      const x = -3.2 + (i % 4 + 3) * 1.467 - 2.2 + .14 * (i % 3), y = .95 + (i + 12) * .08;
+      art.stroke([[x, y, -2.92], [x + .03, y + .5, -2.92]], i % 2 ? "#8a6a66" : "#ffe5b0", 2);
+    }
+    art.block(.1, 2.3, -2.85, 2.1, .07, .9, "#20558b", "#3b79a8");
+    for (const x of [-.9, 1.1]) art.block(x, .65, -2.5, .07, 1.65, .07, wood);
+    seatStone(art, .1, -2.5);
+  },
+  "road-barley-track"(art) {
+    kerb(art, -3.4);
+    for (const s of sides) for (let i = 0; i < 260; i++) {
+      const x = s * (1.55 + art.roll() * art.roll() * 4.4), z = -.9 - art.roll() * 3.2, lean = art.roll() * .14 - .07;
+      const tip = [x + lean, 1 + art.roll() * .55, z], k = i % 3 ? "#e0ad48" : "#f8d97e";
+      art.stroke([[x, .65, z], tip], k, 3);
+      art.stroke([tip, [tip[0] + lean, tip[1] + .17, z]], k, 7);
+    }
+    grove(art, [-2.4, -5.2, 1.1]);
+  },
+  "road-market-track"(art) {
+    kerb(art, -2.7, .7);
+    for (let i = 0; i < 5; i++) pot(art, 2 + i * .42, .65, -1.95, .55 + (i % 2) * .2);
+    art.block(-2.8, 1.05, -2, 1.5, .4, .75, wood, "#9c5a42", pitch);
+    for (const x of [-3.3, -2.3]) art.turn(x, .65, -1.6, [[0, 0, pitch], [0, .34], [.68, .34], [.68, 0, pitch]], [wood], 10);
+    grove(art, [1.6, -5, 1]);
+  },
+  "road-ditch-path"(art) {
+    art.block(0, .652, -2.6, 11, .012, 1.1, pitch);
+    for (let i = -9; i <= 9; i++) if (Math.abs(i) > 2)
+      art.stroke([[i * .42, .66, -3.3], [i * .42 + .25, 1.75 + (i & 1) * .2, -2.9]], wood, 9);
+    greatWall(art, -4.6);
+    fire(art, 2.6, -1.9, .6);
+  },
+};
+export const isLane = name => Object.hasOwn(lanes, name);
+
+function seatStone(art, x, z) {
+  greatStone(art, x, .65, z, 1.2, .42, .5);
+}
+
 export function landmark(art, name) {
-  marks[name]?.(art);
+  (lanes[name] ?? marks[name])?.(art);
 }
