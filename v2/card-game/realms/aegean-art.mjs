@@ -66,19 +66,20 @@ export function atelier({ triangle, stroke, plant }, random) {
       "#aa7766",
       "#eeb88c",
     ];
-    const s = r * 0.26;
-    block(x, y, z, r * 2.89, s, r * 2.89, "#be7860", "#ffddad", "#755467");
+    const s = r * 0.26, q = r * 1.1;
+    block(x, y, z, r * 3.05, s, r * 3.05, "#be7860", "#ffddad", "#755467");
     turn(
       x,
       y,
       z,
       [
-        [s, r * 1.34],
-        [s * 1.35, r * 1.34, "#825761"],
-        [2 * s, r * 1.03, "#ecbf86"],
-        [h - 3 * s, r * 0.82],
-        [h - 2.9 * s, r * 0.94, "#704650"],
-        [h - 2.5 * s, r, "#c99454"],
+        [s, q * 1.3],
+        [s * 1.6, q * 1.32, "#825761"],
+        [2 * s, q * 1.04, "#ecbf86"],
+        [h * .4, q * 1.01],
+        [h - 3 * s, q * 0.79],
+        [h - 2.9 * s, q * 0.94, "#704650"],
+        [h - 2.5 * s, q * 0.9, "#c99454"],
         [h - 1.26 * s, r * 1.34],
         [h - s, r * 1.36, "#643646"],
       ],
@@ -89,14 +90,47 @@ export function atelier({ triangle, stroke, plant }, random) {
       const a = i * 0.266;
       stroke(
         steps(4, (t) => [
-          x + Math.sin(a) * r * (1.03 - t * 0.21),
+          x + Math.sin(a) * q * (1.035 - t * t * 0.245),
           y + s * 2 + t * (h - s * 5),
-          z + Math.cos(a) * r * (1.034 - t * 0.21),
+          z + Math.cos(a) * q * (1.04 - t * t * 0.245),
         ]),
         i < 0 ? "#a46954" : "#fff1b9",
         i === -5 ? 1.75 : 0.89,
       );
     }
+    if (r >= .25) for (const side of [-1, 1])
+      stroke(steps(14, t => {
+        const a = t * tau * 1.6, k = r * .5 * (1 - t * .75);
+        return [x + side * (r * 1.12 + k * Math.sin(a)), y + h - s - r * .42 + k * Math.cos(a), z + r * 1.47];
+      }), "#8b4a4a", 2.6);
+  }
+  function facade(x, y, z, w, h, { pier = "#e8b486", band = "#a94438", field = "#23616b", ground } = {}) {
+    const n = Math.max(1, Math.round(w / 1.45)), k = w / n, l = x - w / 2;
+    const face = (a, b, c, d, color, lift) =>
+      quad([a, b, z + lift], [c, b, z + lift], [c, d, z + lift], [a, d, z + lift], color);
+    block(x, y, z + .06, w, .2, .12, "#8a5a60", "#f1c99a", "#634055");
+    if (ground) face(l, y + .2, l + w, y + h - .28, ground, .004);
+    face(l, y + .2, l + w, y + .2 + h * .2, band, .012);
+    stroke([[l, y + .2 + h * .2, z + .02], [l + w, y + .2 + h * .2, z + .02]], sun, 2.2);
+    for (let i = 0; i < n; i++) {
+      const a = l + i * k + k * .2, b = l + (i + 1) * k - k * .2, c = y + h * .34, d = y + h * .7;
+      face(a, c, b, d, "#4b2c45", .008);
+      face(a + .05, c, b, d - .05, band, .016);
+      stroke([[a, c, z + .02], [b, c, z + .02], [b, d, z + .02]], "#f4bc80", 1.6);
+    }
+    for (let i = 0; i <= n; i++) {
+      const p = l + .09 + i * (w - .18) / n;
+      block(p, y + .2, z + .045, .16, h - .52, .09, pier, "#fff0c3", "#946458");
+      block(p, y + h - .36, z + .06, .26, .08, .12, "#f8d09a");
+    }
+    face(l, y + h - .28, l + w, y + h - .09, field, .02);
+    for (let i = 0; i < n * 3; i++)
+      for (const u of [-.04, .04]) {
+        const p = l + (i + .5) * k / 3 + u;
+        stroke([[p, y + h - .26, z + .03], [p, y + h - .11, z + .03]], sun, 1.5);
+      }
+    block(x, y + h - .09, z + .09, w + .04, .09, .18, "#f8bb79", "#fff0c3", "#7a4a50");
+    stroke([[l, y + h - .1, z + .03], [l + w, y + h - .1, z + .03]], "#342439", 3);
   }
   function frieze(x, y, z, w, scale = 1) {
     const s = scale;
@@ -137,7 +171,13 @@ export function atelier({ triangle, stroke, plant }, random) {
         "#805c6c",
       );
     y += 1.1 * r;
-    block(x, y, z - 1, w, h, 0.3, "#754757");
+    block(x, y, z - 1, w, h, 0.3, z > -8 ? "#d99a72" : "#754757");
+    if (z > -8) {
+      facade(x, y, z - .845, w, h, { pier: "#ffdcae", band: "#bd4f38", ground: "#efbd8a" });
+      block(x, y, z - .79, w / n * .72, h * .76, .08, "#3b2638", "#3b2638", "#3b2638");
+      for (const side of [-1, 1]) block(x + side * w / n * .4, y, z - .76, .09, h * .76, .12, "#e8b486");
+      block(x, y + h * .76, z - .76, w / n * .98, .11, .14, "#f8d09a");
+    }
     for (let i = 0; i < n; i++) column(x + w * ((i + 0.5) / n - 0.5), y, z, h, r);
     frieze(x, y + h, z, w + 0.08, h / 3);
     const t = y + h * 1.12,
@@ -155,6 +195,15 @@ export function atelier({ triangle, stroke, plant }, random) {
       "#713443",
     );
     stroke(roof, sun, 3.2);
+    stroke(roof.map(([a, c, d]) => [a, c - .08, d + .01]), "#4b2c45", 2.4);
+    for (const [a, c, d] of roof) {
+      triangle([a - .13, c, d + .03], [a + .13, c, d + .03], [a, c + .34, d + .03], "#e2995a");
+      stroke([[a - .15, c + .2, d + .04], [a, c + .02, d + .04], [a + .15, c + .2, d + .04]], sun, 2);
+    }
+    for (let i = 0; i <= n * 2; i++) {
+      const a = x + w * (i / (n * 2) - .5);
+      triangle([a - .08, t - .03, b + .09], [a + .08, t - .03, b + .09], [a, t + .15, b + .09], i % 2 ? "#e2995a" : "#b0553e");
+    }
     for (let i = -4; i <= 4; i++) {
       const a = x + i * w * 0.071;
       stroke(
@@ -315,5 +364,5 @@ export function atelier({ triangle, stroke, plant }, random) {
     }
     finish?.();
   }
-  return { roll, block, quad, turn, tree, cypress, stone, column, temple, frieze, stroke, triangle };
+  return { roll, block, quad, turn, tree, cypress, stone, column, temple, frieze, facade, stroke, triangle };
 }
