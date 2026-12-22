@@ -80,17 +80,21 @@ export function greatSteps(art, { x, side, base, rise, run, count, end, back, fr
     stroke([[side * a, y + rise - .015, front + .02], [side * Math.min(end, a + run), y + rise - .015, front + .02]], "#e2bd98", 5.5);
     stroke([[side * a + .015, y, front + .02], [side * a + .015, y + rise - .02, front + .02]], "#c49a7c", 4.5);
   }
-  const climb = flight.rise, tread = climb * run / rise, z = front + flight.width, start = x + flight.from;
-  const at = (u, v, lift = 0) => [side * u, v, z + lift], cut = (u, v, lift = 0) => [side * u, v, front + lift];
+  const start = x + flight.from, climb = flight.rise;
+  slab(art, chipped(roll, x, start, base + .012, base + rise, .07), front + flight.width, flight.width + .1, { ...giant, face: "#574852", lit: "#b89c88" }, .07, 3);
+  carvedFlight(art, { start, end, side, base, climb, tread: climb * run / rise, back: front, width: flight.width, course: rise });
+}
+
+export function carvedFlight({ quad, stroke, roll }, { start, end, side, base, climb, tread, back, width, course, shade = 1.1 }) {
+  const at = (u, v, lift = 0) => [side * u, v, back + width + lift], cut = (u, v, lift = 0) => [side * u, v, back + lift];
   const body = (a, b, top) => {
-    for (let i = 0; base + i * rise < top - .01; i++) {
-      const y = base + i * rise, h = Math.min(top, y + rise);
+    for (let i = 0; base + i * course < top - .01; i++) {
+      const y = base + i * course, h = Math.min(top, y + course);
       quad(at(a, y), at(b, y), at(b, h), at(a, h), i % 2 ? "#6e5a5c" : "#574852");
       if (i) stroke([at(a, y, .005), at(b, y, .005)], ink, 2.6);
     }
   };
-  slab(art, chipped(roll, x, start, base + .012, base + rise, .07), z, flight.width + .1, { ...giant, face: "#574852", lit: "#b89c88" }, .07, 3);
-  const steps = Math.floor((end - start) / tread);
+  const steps = Math.floor((end - start) / tread + .01);
   for (let k = 0; k < steps; k++) {
     const a = start + k * tread, b = k === steps - 1 ? end : a + tread, top = base + (k + 1) * climb, mid = (a + b) / 2;
     const dip = climb * (.26 + roll() * .12), low = top - dip;
@@ -98,12 +102,31 @@ export function greatSteps(art, { x, side, base, rise, run, count, end, back, fr
     quad(at(a, low), at(b, low), cut(b, top - dip * .4), cut(a, top - dip * .4), "#dcb894");
     quad(at(a + tread * .22, low, .003), at(b - tread * .16, low, .003), cut(b - tread * .2, low + .02), cut(a + tread * .26, low + .02), "#f0d0a4");
     quad(cut(a, low - climb), at(a, low - climb), at(a, low), cut(a, top - dip * .4), "#8b6d64");
-    quad(cut(a, top - dip * .4, .006), cut(b, top - dip * .4, .006), cut(b, top + climb * 1.1, .006), cut(a, top + climb * .5, .006), "#30252f");
+    quad(cut(a, top - dip * .4, .006), cut(b, top - dip * .4, .006), cut(b, top + climb * shade, .006), cut(a, top + climb * (shade - .6), .006), "#30252f");
     stroke([at(a, low, .006), at(mid, low - .02, .006), at(b, low, .006)], "#ffdfa8", 3);
     stroke([at(a, low - climb, .006), at(a, low, .006)], "#3a2830", 1.8);
     if (roll() > .45) stroke([at(mid, low - .07, .006), at(mid + (roll() - .5) * .12, low - .2, .006)], giant.stain, 2.2);
-    if (k % 4 === 3) stroke([at(b, base, .006), at(b, base + rise * Math.floor((k + 1) / 4), .006)], ink, 2.4);
+    if (k % 4 === 3) stroke([at(b, base, .006), at(b, Math.min(low, base + course * Math.floor((k + 1) * climb / course)), .006)], ink, 2.4);
   }
+}
+
+export function terrace(art, { from, to, base, heights, z, depth, notch }) {
+  const { quad, stroke, roll } = art, top = base + heights.reduce((s, h) => s + h, 0);
+  const wall = (x0, x1, front) => {
+    const n = Math.max(1, Math.round((x1 - x0) / 3.4)), wide = (x1 - x0) / n;
+    for (let i = 0; i < n; i++) blockCourses(art, { x0: x0 + i * wide, x1: x0 + (i + 1) * wide, base, heights, z: front, depth, turn: i });
+  };
+  if (!notch) return wall(from, to, z);
+  const { left, right, side, width } = notch, steps = Math.round((top - base) / .25), back = z - width;
+  wall(from, left, z);
+  wall(right, to, z);
+  wall(left, right, back);
+  for (const [x, s] of [[left, 1], [right, -1]]) {
+    quad([x, base, back], [x, base, z], [x, top, z], [x, top, back], s * side > 0 ? "#83706c" : "#30252f");
+    stroke([[x, base, z + .01], [x, top, z + .01]], ink, 3);
+  }
+  const start = side > 0 ? left : -right, end = side > 0 ? right : -left;
+  carvedFlight(art, { start, end, side, base, climb: .25, tread: (end - start) / steps, back, width, course: heights[0], shade: 2 + roll() });
 }
 
 export function smallDoor(art, { x = 0, base, z, width, height, open, night }) {

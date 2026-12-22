@@ -98,7 +98,7 @@ function longWalls(kit, points) {
   const n = points.length;
   for (const side of [-1, 1]) {
     let previous;
-    for (let i = Math.round(n * .12); i <= Math.round(n * .88); i++) {
+    for (let i = Math.round(n * .2); i <= Math.round(n * .88); i++) {
       const at = verge(points, i / (n - 1), side * 2.85);
       if (previous) {
         for (let j = 0; j < 3; j++)

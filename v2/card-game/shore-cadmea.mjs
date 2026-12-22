@@ -224,10 +224,11 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
       quad(colour,[p(k,r0),p(k,r1),p(k+1,r1),p(k+1,r0)],undefined,light*(night ? .9 : 1));
     }
   }
+  const lanes = [-27,-39];
   for (let j=0; j<37; j++) {
     const rear = j>=16 && j<26;
     const x = rear ? (j<21 ? -41 : 46) + (j-16)%5*3.6 : j<16 ? -47+j*3.1 : 41+(j-26)*3.2;
-    if (openCourt && Math.abs(x-cx) < 7.5) continue;
+    if (openCourt && Math.abs(x-cx) < 7.5 || lanes.some(at => Math.abs(x-at) < 3.3)) continue;
     const z = rear ? -31+.72*Math.cos(j*23) : roadDepth(x)-10.4-1.8*Math.cos(j*23);
     const h = roadHeight(x) + (rear ? 5.6 : 2.1) + 2.5*Math.sin(j*37)**2;
     const variant = j%4;
@@ -328,8 +329,9 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     box(m.masonry,[x,y-.72,z-.76],[8.94,1.44,gate ? 2.1 : 4.36],undefined,.87);
     for (const s of [-1,1]) {
       const a=x+s*2.94;
-      box(gate ? m.masonry : m.lime,[a,y+h/2-.21,z-.95],[2.91,h+.42,1.68],undefined,.94);
-      box(m.marble,[a,y+.27,z-.096],[2.95,.62,.36],undefined,.83);
+      const trim = i===1 && s>0 ? .46 : 0;
+      box(gate ? m.masonry : m.lime,[a-trim/2,y+h/2-.21,z-.95],[2.91-trim,h+.42,1.68],undefined,.94);
+      box(m.marble,[a-trim/2,y+.27,z-.096],[2.95-trim,.62,.36],undefined,.83);
       if (gate) {
         box(m.masonry,[a,y+h+.64,z-.94],[2.92,1.41,1.74]);
         box(m.roof,[a,y+h+1.34,z-.94],[3.07,.16,1.89]);
@@ -784,7 +786,7 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     }
   }
   for (const n of [-49,-48,-47,-41,-40,-39,-28,-27,-25,-15,-12,-4,4,48,50,51,59,61,69,70]) {
-    if (openCourt && Math.abs(n-cx) < 5.6) continue;
+    if (openCourt && Math.abs(n-cx) < 5.6 || lanes.some(at => Math.abs(n-at) < 2.4)) continue;
     tree(n,roadDepth(n)-6.24-Math.cos(n)*.8,3.2+2.4*Math.sin(n)**2);
   }
   const well=sites[2], p=well.x+.94, z=well.z-3.5;

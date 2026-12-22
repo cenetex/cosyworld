@@ -1,4 +1,4 @@
-import { foldTrail } from "./landscape/folded-trails.mjs";
+import { foldTrail, handLaid } from "./landscape/folded-trails.mjs";
 import forest from "./forest.json" with { type: "json" };
 import { isVault } from "./landscape/portals.mjs";
 import { roadHeight, roadDepth } from "./shore-escort.mjs";
@@ -142,7 +142,7 @@ function portApproach() {
 const shores = /aether|underworld|lemnos|thrace|troy-beach|tauris|aulis|pagasae|sicily|egypt-tomb|scylla|ajax-landing/;
 export function joinedStages(a, b) {
   if (![a, b].every(id => id.startsWith("greek-") && !assigned(id) && !shores.test(id))) return false;
-  if (passage(a, b) !== "path") return false;
+  if (passage(a, b) !== "path" || handLaid(a, b)) return false;
   const p = standing(a), q = standing(b);
   return Math.abs(p[1] - q[1]) < .3 && Math.hypot(p[0] - q[0], p[2] - q[2]) < 18;
 }
