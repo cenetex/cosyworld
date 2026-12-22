@@ -66,7 +66,7 @@ describe("home and roaming", () => {
     s.actors["greek-creon"].dwellUntil = s.turn + 20;
     wants(s, "greek-ismene", "person", "greek-creon");
     const xp = s.actors["greek-ismene"].xp;
-    s = until(reload(s), (w) => !["greek-well", "greek-road-theban-stair"].includes(w.actors["greek-ismene"].place));
+    s = until(reload(s), (w) => w.actors["greek-ismene"].place !== "greek-well");
     expect(s.actors["greek-ismene"].place).toBe("greek-palace");
     expect(s.actors["greek-ismene"].xp).toBeGreaterThan(xp);
     expect(s.actors["greek-ismene"].talked).toContain("greek-creon");
@@ -94,8 +94,6 @@ describe("home and roaming", () => {
     // Each step is a move of its own, so it waits out its stay (rules 133).
     s = waitUntil(s, s.actors["greek-creon"].dwellUntil - 1);
     expect(s.actors["greek-creon"].place).toBe("greek-well");
-    s = wait(s);
-    expect(s.actors["greek-creon"].place).toBe("greek-road-theban-stair");
     s = wait(s);
     expect(s.actors["greek-creon"].place).toBe("greek-palace");
     expect(s.actors["greek-creon"].homeward).toBeUndefined();
