@@ -2,6 +2,7 @@ import { theban as m } from "./shore-materials.mjs";
 import { sites, paths, roadHeight, roadDepth } from "./shore-escort.mjs";
 import { smoothStep, quayHeight as grade } from "./landscape/surfaces.mjs";
 import { cypress } from "./landscape/coast.mjs";
+import { cadmeanWall } from "./landscape/cadmean-wall.mjs";
 import { marketAwning } from "./landscape/street-sets.mjs";
 
 // The upper town's stepped streets: from the courtyard to the palace and the sanctuary.
@@ -228,7 +229,7 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
   for (let j=0; j<37; j++) {
     const rear = j>=16 && j<26;
     const x = rear ? (j<21 ? -41 : 46) + (j-16)%5*3.6 : j<16 ? -47+j*3.1 : 41+(j-26)*3.2;
-    if (openCourt && Math.abs(x-cx) < 7.5 || lanes.some(at => Math.abs(x-at) < 3.3)) continue;
+    if (openCourt && Math.abs(x-cx) < 7.5 || !rear && Math.abs(x-54.5) < 7.5 || lanes.some(at => Math.abs(x-at) < 3.3)) continue;
     const z = rear ? -31+.72*Math.cos(j*23) : roadDepth(x)-10.4-1.8*Math.cos(j*23);
     const h = roadHeight(x) + (rear ? 5.6 : 2.1) + 2.5*Math.sin(j*37)**2;
     const variant = j%4;
@@ -555,17 +556,6 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     brazier(x-2.4,y,z-1.9,1);
   }
   {
-    const {x,y,z} = sites[9];
-    const px = x+2.3, pz = z-2.3;
-    box(m.marble,[px,y+.14,pz],[.95,.28,.8],undefined,.85);
-    box(m.masonry,[px,y+1.05,pz],[.46,1.6,.4]);
-    box(m.frieze,[px,y+1.66,pz],[.5,.16,.44]);
-    box(m.marble,[px,y+1.98,pz],[.56,.14,.48]);
-    cylinder(m.bronze,[px,y+2.05,pz],.34,.16,.02,undefined,1.1,6);
-    for (const [s,h] of [[-1,1.3],[1,.98]])
-      quad(iron,[[px-s*.14,y+h+.07,pz+.205],[px+s*.06,y+h+.07,pz+.205],[px+s*.18,y+h,pz+.205],[px-s*.14,y+h-.07,pz+.205]]);
-  }
-  {
     const {x,y,z} = sites[10];
     for (const [r0,r1,colour] of [[1.62,1.82,"#7b2f2a"],[1.36,1.46,"#2f5560"]]) inlay(x+1,y,z-1.45,r0,r1,colour);
     for (const s of [-1,1]) brazier(x+1+s*2.05,y,z-2.9,1.25);
@@ -716,7 +706,7 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
       for (const d of [-.69,.69]) wall(iron,x+d,h+1.34,z+1.07,.18,.67);
     }
   }
-  for (const i of [1,2,8,9]) {
+  for (const i of [1,2,8]) {
     const site=sites[i], x=site.x, y=site.y, z=site.z;
     for (const side of [-1,1]) {
       const a=x+side*3.72+.69, b=z-1.76;
@@ -785,7 +775,7 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
       quad(m.banner,[at(i,0),at(i+1,0),at(i+1,1),at(i,1)], [i/7,0,(i+1)/7,1],.7+.21*Math.sin(i));
     }
   }
-  for (const n of [-49,-48,-47,-41,-40,-39,-28,-27,-25,-15,-12,-4,4,48,50,51,59,61,69,70]) {
+  for (const n of [-49,-48,-47,-41,-40,-39,-28,-27,-25,-15,-12,-4,4,69,70]) {
     if (openCourt && Math.abs(n-cx) < 5.6 || lanes.some(at => Math.abs(n-at) < 2.4)) continue;
     tree(n,roadDepth(n)-6.24-Math.cos(n)*.8,3.2+2.4*Math.sin(n)**2);
   }
@@ -815,27 +805,5 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     marketAwning({quad,beam},[anchor,base+.215,z-1],2.51,1.94,2.47,side>0?"#2d7884":"#a23a28");
     for (let j=-1; j<=1; j++) jar(anchor+j*.61,base+.215,z+.31,.62+.25*Math.cos(j*2));
   }
-  const street=sites[9], sx=street.x+1, sy=street.y, sz=street.z;
-  box(m.masonry,[sx,sy-.66,sz-4.98],[9.66,1.32,3.77]);
-  box(m.lime,[sx,sy+2.37,sz-6],[9.5,5.56,1.6]);
-  for (let i=0;i<4;i++) {
-    const x=sx-2.57+1.76*i;
-    box(m.oak,[x,sy+1.23,sz-5.17],[1.17,2.63,.14],undefined,.64);
-    box(m.banner,[x,sy+2.63,sz-5.06],[1.25,.39,.11]);
-  }
-  for(let i=0;i<5;i++) {
-    const x=sx-3.45+1.76*i;
-    column(x,street.y-.28,sz-3.56,3.47);
-    if(i%2) jar(x+.44,roadHeight(x),sz-2.82,.83);
-  }
-  const eave=street.y+3.31;
-  pitched(sx,eave,sz-4.24,4.29,1.11,.64);
-  box(m.oak,[sx,eave-.04,sz-3.56],[8.62,.36,.3]);
-  if (night) for (let i=0;i<4;i++) {
-    const x=sx-2.57+1.76*i;
-    beam(iron,[x,eave-.19,sz-3.56],[x,eave-.62,sz-3.56],.035);
-    cylinder(m.bronze,[x,eave-.69,sz-3.56],.12,.17,.042,bronzeUV,1,6);
-    cylinder("#ffc563",[x,eave-.96,sz-3.56],.28,.105,.14,undefined,2.6,6);
-    cylinder(m.bronze,[x,eave-1,sz-3.56],.06,.13,.13,bronzeUV,1,6);
-  }
+  cadmeanWall({quad,box,beam,cylinder,rock}, sites[9], night);
 }
