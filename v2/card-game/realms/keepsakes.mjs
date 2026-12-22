@@ -77,6 +77,7 @@ export function keepsakeModel(id, variant = "") {
   const { triangles, paths } = form;
   let grip;
   if (kind === "button" || kind === "scarf") grip = sewing(form, kind, id);
+  else if (kind === "shard") grip = cluster(form, id);
   else if (kind === "gem" || kind === "shard" || kind === "unfinished-prism") grip = crystal(form, kind, id);
   else if (kind === "orb" || kind === "float") grip = globe(form, kind, id);
   else if (
@@ -208,27 +209,38 @@ function cutStone({triangles, mark, star, ribbon}, gem, tint) {
   star(-.178,.754,.183,.088);
 }
 
+function cluster({ mark, turn, bead, star }, id) {
+  const gem = id.split("-")[1], tint = gems[gem], second = id.endsWith("-2");
+  const light = gem === "opal" ? violet : gem === "amber" ? paper : gem === "emerald" ? leaf : gem === "ruby" ? "#f4707c" : sky;
+  const points = second
+    ? [[-.17, -.33, .86, .14], [.13, .12, .99, .17]]
+    : [[0, .03, 1, .19], [-.2, -.43, .63, .12], [.21, .42, .7, .13]];
+  for (const [x, lean, h, r] of points) {
+    const rows = turn([[.1, r * .72, ink], [h * .7, r, tint], [h, .008, light]], 5,
+      ([a, y, c]) => [x + a + lean * (y - .1) * .55, y, c]);
+    mark(rows.map((row) => row[0]), gleam, 3);
+    mark(rows.map((row) => row[1]), light, 2.4);
+    mark([...rows[1], rows[1][0]], ink, 1.8);
+  }
+  for (const [x, z, r] of [[-.2, .06, .15], [.06, .1, .17], [.24, 0, .12]])
+    bead(x, .09, z, r, gem === "ruby" || second ? "#3b2f42" : "#77708a", .09, r * .8, 7);
+  star(second ? .25 : -.06, .8, .22, .075);
+  return [0, .6, 0];
+}
+
 function crystal(form, kind, id) {
   const { mark, turn, bead, star, ribbon } = form;
   const gem = id.split("-")[1],
     tint = gems[gem] ?? sky,
     prism = kind === "unfinished-prism";
-  const shard = kind === "shard",
-    ruby = gem === "ruby",
+  const ruby = gem === "ruby",
     round = ["opal", "amber"].includes(gem);
-  if (!prism && !shard && ["emerald","sapphire"].includes(gem)) return cutStone(form,gem,tint);
+  if (!prism && ["emerald","sapphire"].includes(gem)) return cutStone(form,gem,tint);
   const colors = prism
     ? [blue, sky, gold, jade, violet, red]
     : [tint, round ? paper : ink, tint, gem === "opal" ? violet : tint, gem === "amber" ? "#ef8d18" : sky];
   const facet = (t) => colors[Math.floor(t * colors.length * 2) % colors.length];
-  const row = shard
-    ? [
-        [0.027, 0.021, ink, 0.042, -0.237],
-        [0.277, 0.18, tint, 0.122, -0.188],
-        [0.715, 0.228, facet, 0.197, 0.097],
-        [0.946, 0.034, tint, 0.033, 0.314],
-      ]
-    : ruby
+  const row = ruby
       ? [
           [0.025, 0.022, ink],
           [0.539, 0.416, facet],
@@ -243,20 +255,19 @@ function crystal(form, kind, id) {
           [0.943, 0.201, facet],
           [0.95, 0.195, tint],
         ];
-  const rings = round && !shard ? bead(0, 0.49, 0, 0.389, tint, 0.45, 0.245, 20) : turn(row, shard ? 5 : 9);
+  const rings = round ? bead(0, 0.49, 0, 0.389, tint, 0.45, 0.245, 20) : turn(row, 9);
   for (const j of [0, 1, rings[0].length - 1])
     mark(
       rings.map((r) => r[j]),
       gleam,
       2.25,
     );
-  for (const r of rings.slice(1, -1)) if (!round || shard) mark([...r, r[0]], ink, 1.8);
-  if (ruby && !shard) {
+  for (const r of rings.slice(1, -1)) if (!round) mark([...r, r[0]], ink, 1.8);
+  if (ruby) {
     for (const d of sides)
       ribbon([[0,.063,.052],[d*.16,.509,.393],[d*.296,.658,.362],[d*.12,.777,.352]],"#ffc5b4",.012);
     ribbon([[-.31,.594,.311],[0,.533,.438],[.294,.596,.347]],"#701a40",.013);
   }
-  if (shard && id.endsWith("-2")) bead(-0.191, 0.163, 0.03, 0.141, ink, 0.133, 0.116, 6);
   if (prism)
     turn([
       [0, 0.264, ink],
@@ -264,7 +275,7 @@ function crystal(form, kind, id) {
       [0.14, 0.124, wood],
       [0.232, 0.219, gold],
     ]);
-  if (round && !shard) {
+  if (round) {
     const amber = gem==="amber";
     const dome=(x,y)=>[x,y,.012+.244*Math.sqrt(Math.max(.03,1-(x/.39)**2-((y-.49)/.451)**2))];
     if(amber) {
@@ -279,7 +290,7 @@ function crystal(form, kind, id) {
       star(...dome(.21,.59),.069);
     }
   }
-  star(shard ? 0.095 : -0.153, 0.638, round ? 0.269 : 0.402, 0.076);
+  star(-0.153, 0.638, round ? 0.269 : 0.402, 0.076);
 }
 
 function globe({ mark, turn, hoop, bead, star, ribbon }, kind, id) {
@@ -564,7 +575,10 @@ function stationery(form, kind) {
           red,
           3.4,
         );
-    circle(0.356, 0.118, 0.062, 0.124, red, 3, 0.37, 3.12);
+    ribbon(series(17, (i) => [-0.24 + i * 0.03, 0.34 + 0.055 * Math.sin(i * 1.45) + (i % 8 === 0 ? 0.08 : 0), 0.072]), red, 0.016);
+    hoop(0.25, 0.57, 0.08, 0.055, 0.016, silver);
+    ribbon([[0.12, 0.64, 0.11], [0.43, 0.49, 0.11]], silver, 0.014);
+    bead(0.12, 0.64, 0.11, 0.04, red);
   } else {
     if (hall || library) {
       seal(0, 0.374, 0.077, 0.141, gold, gleam);
