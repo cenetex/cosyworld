@@ -562,8 +562,9 @@ function survey() {
   const vaults = [...ids].map(id => worldOrigin(routeSite(id)));
   const solar = new Set([...realmPaths.values()].flatMap(({ from, to }) => [from, to]).filter(id => id.startsWith("solar-")));
   const terraces = [...solar].map(id => worldOrigin(routeSite(id)));
-  const stages = [...new Set([...realmPaths.values()].flatMap(({ from, to }) => [from, to]))]
-    .filter(id => id.startsWith("greek-") && routeSite(id).region.streamed).map(id => worldOrigin(routeSite(id)))
+  const views = [...new Set([...realmPaths.values()].flatMap(({ from, to }) => [from, to]))]
+    .filter(id => id.startsWith("greek-") && routeSite(id).region.streamed).map(id => worldOrigin(routeSite(id)));
+  const stages = views
     .reduce((grid, point) => {
       // Each stage is filed in every 32-unit square it could reach.
       for (let a = Math.floor((point[0] - 12) / 32); a <= Math.floor((point[0] + 12) / 32); a++)
@@ -586,7 +587,7 @@ function survey() {
         thebes.push([p.x + base[0], p.y + base[1], p.z + base[2]]);
       }
   }
-  return { fields, roads, clear, cliffs, walks, sights, stages, thebes, districts, cuts, vaults, terraces, grade: junction(roads.values()) };
+  return { fields, roads, clear, cliffs, walks, sights, stages, views, thebes, districts, cuts, vaults, terraces, grade: junction(roads.values()) };
 }
 
 export function solarTerraces() {
@@ -666,6 +667,16 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
     }
     return near;
   }
+  function skyCap(u, v) {
+    let cap = Infinity;
+    for (const [x, y, z] of atlas.views) {
+      const back = z - v;
+      if (back < 4 || back > 60) continue;
+      const aside = Math.max(0, Math.abs(u - x - .9) - 3 - .45 * back);
+      cap = Math.min(cap, y + 2.25 + .18 * back + 1.6 * aside);
+    }
+    return cap;
+  }
   function sightCap(u, v) {
     let cap = Infinity;
     for (let a = Math.floor(u - 2.6); a <= u + 2.6; a++)
@@ -698,7 +709,8 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
       const city = atlas.thebes.reduce((d, [x, , z]) => Math.min(d, Math.hypot(u - x, v - z)), Infinity);
       const keep = Math.max(onStage(u, v), 1 - smoothStep((inlet(u, v) - 1.4) / 1.2), 1 - smoothStep((city - 18) / 14));
       const cap = Math.min(c.cone, sightCap(u, v));
-      h = mix(scarpHeight(roll, c.form, u, v, Math.sqrt(c.dist), c.y, cap), Math.min(c.limit, c.y + riseOf(c, u, v, a, b)), keep);
+      h = Math.min(skyCap(u, v),
+        mix(scarpHeight(roll, c.form, u, v, Math.sqrt(c.dist), c.y, cap), Math.min(c.limit, c.y + riseOf(c, u, v, a, b)), keep));
     }
     raw.set(k, h);
     return h;

@@ -10,7 +10,7 @@ const grades = {
   delphi: { shade: [-.055, .002], light: [-.016, .032], tone: [.8, .06, .04] },
   thessaly: { shade: [.002, -.052], light: [-.014, -.018], tone: [.72, -.02, .05] },
   trachis: { shade: [.034, .004], light: [.036, .046], tone: [.8, .2, -.03] },
-  troy: { shade: [.03, -.004], light: [.01, .012], tone: [.52, .14, .01] },
+  troy: { shade: [.03, -.004], light: [.01, .012], tone: [.7, .14, .01] },
   forest: { shade: [-.012, -.01], light: [.008, .024], tone: [.96, .06, 0] },
   wilderness: { shade: [-.006, -.026], light: [.004, .022], tone: [.92, .06, 0] },
   willows: { shade: [-.026, -.008], light: [-.008, .02], tone: [.9, .06, 0] },

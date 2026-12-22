@@ -227,10 +227,11 @@ function kerb(art, z, h = .5) {
     greatStone(art, s * (2.5 + i * 1.65), .65, z - i * .12, 1.65, h + (i % 2) * .16, .8);
 }
 
-function greatWall(art, z) {
+function greatWall(art, z, tall) {
   for (let i = -3; i <= 3; i++) {
-    greatStone(art, i * 2.05, .65, z, 2.05, 1.5 + (i & 1) * .3);
-    greatStone(art, i * 2.05 + 1, 2.15 + (i & 1) * .3, z - .2, 2.05, 1.2);
+    const scale = tall?.[i + 3] ?? 1, low = (1.5 + (i & 1) * .3) * scale;
+    if (scale) greatStone(art, i * 2.05, .65, z, 2.05, low);
+    if (scale >= 1) greatStone(art, i * 2.05 + 1, .65 + low, z - .2, 2.05, 1.2 * scale);
   }
 }
 
@@ -318,7 +319,7 @@ const lanes = {
     art.block(0, .652, -2.6, 11, .012, 1.1, pitch);
     for (let i = -9; i <= 9; i++) if (Math.abs(i) > 2)
       art.stroke([[i * .42, .66, -3.3], [i * .42 + .25, 1.75 + (i & 1) * .2, -2.9]], wood, 9);
-    greatWall(art, -4.6);
+    greatWall(art, -4.6, [1.45, 1.9, 1.1, .8, 0, .55, 1.6]);
     fire(art, 2.6, -1.9, .6);
   },
 };

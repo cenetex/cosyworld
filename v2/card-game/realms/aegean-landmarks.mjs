@@ -174,12 +174,21 @@ export function parapet(block, x, y, z, w, d) {
   for (const s of sides) block(x+s*(w/2-.05),y,z-.05,.1,.17,d-.1,ashlar[0],linen);
 }
 
+const stacks = {
+  aulis: [[5.4,2.7,1.5],[6.6,1.2,1.1],[11,3.6,1.8]],
+  pagasae: [[9.6,3.6,1.6],[11.3,1.9,1.4]],
+  "troy-beach": [[9.4,4.1,1.4],[10.7,2.2,1.7],[3.6,.7,1.2]],
+  "ajax-landing": [[4.2,1.3,1.2],[8.2,3.4,1.9],[9.7,1.9,1.2]],
+  thrace: [[6.4,3.8,1.3],[11.2,2.4,2.1]],
+};
+
 function coast({ block, stone, temple, column, cypress, tree, turn, stroke, quad, triangle }, name, sail, vessel, night) {
   const west = name === "harbor" || name === "ajax-landing" || name === "thrace";
   const hill = west ? -1 : 1;
-  for (let i=0; i<16; i++) {
+  for (const [x,h,w] of stacks[name] ?? []) stone(x*hill,0,-9.4,w,h,1.8,ashlar,0,true);
+  for (let i=0; i<(stacks[name] ? 0 : 16); i++) {
     const x = 1.7+i*.7, y = Math.min(x*.48,3.64);
-    stone(x*hill,0,-9.4,1.32,y,/^(piraeus|aulis)$/.test(name) ? 1.74 : 2.5,ashlar,0,true);
+    stone(x*hill,0,-9.4,1.32,y,name === "piraeus" ? 1.74 : 2.5,ashlar,0,true);
     if (/harbor|piraeus/.test(name)) {
       const z = -9.34 + .14*Math.sin(i*23), roof = y+.58+.16*Math.cos(i*11);
       block(x*hill,0,z,.71,roof,1.43,ashlar[(i+1)%3],linen,ashlar[0]);
