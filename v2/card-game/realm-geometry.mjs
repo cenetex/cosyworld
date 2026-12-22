@@ -396,7 +396,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       } : mesh;
       for (let i = 0; i < part.lights.length; i += 4) lamps.push([...part.lights.subarray(i, i + 4), cell.phase]);
       rooms.push({
-        part, offset: cell.offset, phase: cell.phase,
+        id: cell.site.id, part, offset: cell.offset, phase: cell.phase,
         vessel: part.moving && { id: set.id, offset: cell.offset, pin: route?.link?.plank?.b },
         current: cell.site.id === site.id,
         departing: cell.site.id === route?.a.id,
@@ -561,15 +561,15 @@ export function sharedRooms(gl) {
       skyTo = current?.realm ?? -1;
       skyFrom = rooms.find(r => r.departing)?.realm ?? -1;
       ship = null;
-      for (const { part, phase, offset, realm, vessel } of rooms) {
+      for (const { id, part, phase, offset, realm, vessel } of rooms) {
         const [v,s] = part.moving ?? [0,0];
         const { vertices, strokes } = part;
         if (v || s) parts.push({ ...paint.mount({
           vertices: vertices.subarray(0,v), strokes: strokes.subarray(0,s),
-        }), phase, offset, realm });
+        }), id, phase, offset, realm });
         const body = { ...paint.mount(v || s ? {
           ...part, vertices: vertices.subarray(v), strokes: strokes.subarray(s),
-        } : part), phase, offset, realm };
+        } : part), id, phase, offset, realm };
         parts.push(body);
         if (vessel) ship = { body, vessel };
       }

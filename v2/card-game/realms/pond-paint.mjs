@@ -6,6 +6,7 @@ import { brush as loadBrush } from "../render/paint.mjs";
 import { flameLights, nearFlames, shade, sunMap } from "./stage-shadows.mjs";
 import { constellations } from "./constellations.mjs";
 import { realmSky } from "./realm-sky.mjs";
+import { stageLighting } from "./stage-meta.mjs";
 const emptySky = new Float32Array(548);
 emptySky[0] = -1;
 const daylight = skyPalette([1, 1, 1], 0, false, false);
@@ -161,6 +162,22 @@ uniform bool preview,figure;
 uniform float visibility;
 uniform int lightCount;
 uniform vec4 lights[4];
+uniform float inside;
+uniform vec4 focal,panes[2];
+uniform vec2 paneSize[2];
+float windowLight(vec3 p, vec3 n, float rise){
+  float lit=0.;
+  for(int i=0;i<2;i++){
+    vec4 pane=panes[i];
+    float t=p.z-pane.z;
+    if(pane.w<=0. || t<.12 || dot(n,vec3(.2,rise,-1.))<=.05)continue;
+    vec2 q=p.xy+vec2(.2,rise)*t-pane.xy, size=paneSize[i];
+    float inside=(1.-smoothstep(size.x-.06,size.x+.06,abs(q.x)))*(1.-smoothstep(size.y-.06,size.y+.06,abs(q.y)));
+    float bars=smoothstep(.025,.07,abs(q.x))*smoothstep(.025,.07,abs(q.y));
+    lit=max(lit,inside*(.35+.65*bars));
+  }
+  return lit;
+}
 out vec4 pixel;
 void main(){
  if(visibility<1. && visibility<=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;
@@ -200,7 +217,8 @@ void main(){
  vec2 uv=axis.y>.64?at.xz:(axis.x>axis.z?at.zy:at.xy);
  uv*=preview?2.:prop?5.:1.;
  float d=1./gl_FragCoord.w;
- float sun=dot(n,normalize(vec3(-.514,.731,.450)));
+ float gold=realm==0||realm==3?0.:smoothstep(.1,.36,warmth)*(1.-smoothstep(.3,.75,darkness));
+ float sun=dot(n,normalize(mix(vec3(-.514,.731,.450),vec3(-.82,.34,.45),gold)));
  float broad=texture(brushMap,uv*vec2(2.7,4.8)/256.).r;
  vec2 drag=timber?(mat==8.?uv.yx:uv):mat2(.92,-.39,.39,.92)*uv;
  drag.y+=(timber?.012:.026)*sin(drag.x*6.+drag.y*2.)+.051*broad;
@@ -219,7 +237,7 @@ void main(){
  bool paved=realm!=0 && realm!=3 && mat<.5 && axis.y>.64 && local.y<.68;
  float key=sun+.28*(daub-.5);
  float light=.57*smoothstep(-.46,-.19,key)+.43*smoothstep(.16,.48,key);
- vec3 c=col*mix(vec3(.74,.73,.82),vec3(1.10,1.06,1.00),light);
+ vec3 c=col*mix(vec3(.74,.74,.85),vec3(1.15,1.08,.97),light);
  if(!prop)c+=col*vec3(.095,.04,-.018)*(1.-smoothstep(.0,.17,abs(key)));
  if(paved){
    bool slabbed=realm<3 && col.r-col.b<.38 && col.r-col.b>.1;
@@ -301,8 +319,8 @@ void main(){
    c*=mix(vec3(1.),cool,min(1.,tone));
  }
  if(realm!=0 && !prop && mat<2.5 && axis.y<.4){
-   float base=(1.-smoothstep(.65,.92,local.y))*step(.65,local.y);
-   c*=1.-.2*base;
+   float base=(1.-smoothstep(.65,1.7,local.y))*step(.65,local.y);
+   c*=1.-vec3(.3,.27,.16)*base*base;
  }
  if(propCount>0 && mat!=7. && axis.y>.46){
    float occlusion=contact(world)*smoothstep(.46,.85,axis.y);
@@ -339,7 +357,7 @@ void main(){
    c=mix(c,vec3(.195,.136,.323),.52*mist);
  } else if(realm!=0){
    float warm=smoothstep(.15,.55,sun);
-   c*=mix(vec3(.879,.912,1.062),vec3(1.087,1.016,.906),warm);
+   c*=mix(vec3(.89,.915,1.06),vec3(1.12,1.035,.89),warm);
    if(!prop && mat<.5){
      float plane=smoothstep(.454,.536,daub+.089*key);
      c+=vec3(.09,.048,-.028)*(plane-.5)*sunlight;
@@ -356,18 +374,47 @@ void main(){
  for(int i=0;i<lightCount;i++){
    vec3 v=lights[i].xyz-rest;
    float r2=dot(v,v);
-   float reach=1.-smoothstep(1.,5.,r2);
+   float reach=1.-smoothstep(1.,5.+9.*darkness,r2);
    float bounce=.28+.72*max(0.,dot(n,v)*inversesqrt(r2+.02));
    float breathe=1.+.06*sin(clock*4.3+(lights[i].x+origin.x)*7.)+.04*sin(clock*9.1+(lights[i].z+origin.z)*5.);
-   float fire=lights[i].w*breathe*(mat==4.?.27:bounce)*reach/(.42+r2);
+   float fire=lights[i].w*breathe*(mat==4.?.27:bounce)*(1.+1.3*darkness)*reach/(.42+r2);
    c+=vec3(1.,.47,.12)*(.28+.48*c)*fire*(.87+.26*daub);
  }
- if(realm!=0 && darkness>0. && (mat<2.5 || mat>4.5))
-   c=flamePools(c,rest,n*sign(dot(n,toEye)),daub,darkness*(1.+.07*sin(clock*5.3+at.x*2.)));
+ vec3 facing=n*sign(dot(n,toEye));
+ bool set=realm!=0 && !prop && (mat<2.5 || mat>4.5);
+ bool indoors=inside>.5;
+ if(set && indoors && darkness>0.)c*=mix(vec3(1.),vec3(.8,.84,.99),darkness);
+ if(set && focal.w>0.){
+   vec2 off=(local.xz-focal.xy)*vec2(.85,1.);
+   float pool=1.-smoothstep(focal.z*.55,focal.z*1.45,length(off)+.35*(broad-.5));
+   float strength=focal.w*(1.-.2*darkness);
+   vec3 dim=realm==3?vec3(.66,.6,.8):mix(vec3(.66,.68,.84),vec3(.82,.84,.95),darkness);
+   if(!indoors && realm!=3)dim=vec3(1.);
+   vec3 sunPool=indoors?vec3(1.2,1.11,.93):vec3(1.14,1.07,.93);
+   vec3 warmPool=realm==3?vec3(1.12,1.14,1.3):mix(sunPool,realm==2?vec3(2.1,1.55,1.):vec3(1.5,1.7,2.),darkness);
+   c*=mix(vec3(1.),mix(dim,warmPool,pool),strength);
+ }
+ if(set && panes[0].w>0.){
+   float night=smoothstep(.35,.8,darkness);
+   float beam=windowLight(local,facing,mix(mix(.55,.38,gold),.75,night));
+   vec3 glow2=mix(mix(vec3(1.85,1.62,1.15),vec3(2.1,1.35,.66),gold),vec3(1.05,1.45,2.2),night);
+   c=c*mix(vec3(1.),glow2,beam)+mix(vec3(.11,.075,.01),vec3(.01,.035,.08),night)*beam;
+ }
+ float lampShare=max(darkness,indoors?.6:0.);
+ if(realm!=0 && lampShare>0. && (mat<2.5 || mat>4.5))
+   c=flamePools(c,rest,facing,daub,lampShare*(1.+.07*sin(clock*5.3+at.x*2.)));
+ if(set && gold>0.){
+   float lit=smoothstep(.05,.5,dot(facing,vec3(-.82,.34,.45)));
+   c*=mix(vec3(1.),mix(indoors?vec3(.82,.72,.95):vec3(.98,.9,1.04),vec3(1.38,1.1,.74),lit),gold*(indoors?.45:1.));
+ }
  if(!prop && realm!=3){
    float farMix=smoothstep(12.,36.,d);
    vec3 distant=mix(c,vec3(dot(c,vec3(.25,.62,.13))),.38);
    c=mix(c,mix(distant,air*vec3(.68,.81,.95),.34),farMix);
+ }
+ if(set && realm!=3 && haze>0.){
+   vec3 veil=mix(air*vec3(.98,1.,1.04),vec3(.93,.93,.95)*sunlight,.3*(1.-darkness));
+   c=mix(c,veil,.5*smoothstep(9.,22.,d)*min(1.,haze)*(1.-.45*darkness));
  }
  float density=realm==3?.82:haze;
  bool pool=axis.y>.9 && local.y<.42;
@@ -534,6 +581,12 @@ function upload(gl, data, layout, instanced = false) {
   };
 }
 
+const noPanes = new Float32Array(8);
+const smoothstep = (from, to, x) => {
+  const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
+
 export function packContacts(source, target) {
   let size = 0;
   for (let i = 0; i < source.length && size < target.length; i += 4) {
@@ -564,6 +617,11 @@ export function painter(gl, sharedDepth = false) {
           "figure",
           "lightCount",
           "lights[0]",
+          "focal",
+          "panes[0]",
+          "paneSize[0]",
+          "inside",
+          "lowSun",
           "flames[0]",
           "lightCenter",
           "castShadows",
@@ -654,7 +712,9 @@ export function painter(gl, sharedDepth = false) {
     const offset = sharedDepth ?
       [Math.round(ex + origin[0]) - origin[0], Math.round(ez + origin[2] - 5) - origin[2]] :
       [0, realm ? -1.5 : 4.2];
-    const castShadows = scenery && shadows.render(parts, offset);
+    const lowSun = realm && realm !== 3 ?
+      smoothstep(.1, .36, palette.warmth) * (1 - smoothstep(.3, .75, palette.sky)) : 0;
+    const castShadows = scenery && shadows.render(parts, offset, 1 + 1.4 * lowSun);
     if (sharedDepth) {
       gl.activeTexture(gl.TEXTURE3);
       gl.bindTexture(gl.TEXTURE_2D, tile);
@@ -706,6 +766,7 @@ export function painter(gl, sharedDepth = false) {
     gl.uniform1i(u.sunDepth,8);
     gl.uniform1i(u.castShadows,Number(castShadows));
     gl.uniform2fv(u.lightCenter,offset);
+    gl.uniform1f(u.lowSun, 1 + 1.4 * lowSun);
     const count = contacts ? packContacts(contacts, supports) : 0;
     gl.uniform1i(u.propCount, count);
     if (count) gl.uniform4fv(u["contacts[0]"], supports, 0, count * 4);
@@ -713,7 +774,7 @@ export function painter(gl, sharedDepth = false) {
     const zeroPose = [0, 0, 0, 0];
     for (const direction of location && skyTo === 0 ? [-1, 1] : [mirror]) {
       gl.uniform1f(u.mirror, direction);
-      for (const { faces, lights, matrix, visibility = 1, offset: site, realm: sky = realm, pose, breath: partBreath = breath, figure: partFigure = !!footprint } of parts) {
+      for (const { faces, id, lights, matrix, visibility = 1, offset: site, realm: sky = realm, pose, breath: partBreath = breath, figure: partFigure = !!footprint } of parts) {
         if (visibility <= 0 || (direction < 0 && sky !== 0)) continue;
         gl.uniform1f(u.visibility, visibility);
         gl.uniform1i(u.realm, sky);
@@ -724,6 +785,17 @@ export function painter(gl, sharedDepth = false) {
         gl.uniformMatrix4fv(u.hull, false, matrix ?? identity);
         if (site) gl.uniform3fv(u.placeOffset, site);
         else gl.uniform3f(u.placeOffset, 0, 0, 0);
+        const mood = id && !matrix ? stageLighting(id) : null;
+        if (mood) {
+          gl.uniform4fv(u.focal, mood.focal);
+          gl.uniform4fv(u["panes[0]"], mood.panes);
+          gl.uniform2fv(u["paneSize[0]"], mood.paneSize);
+          gl.uniform1f(u.inside, mood.inside);
+        } else {
+          gl.uniform1f(u.inside, 0);
+          gl.uniform4f(u.focal, 0, 0, 0, 0);
+          gl.uniform4fv(u["panes[0]"], noPanes);
+        }
         gl.uniform1i(u.lightCount, lights?.length ? Math.min(4, lights.length / 4) : 0);
         if (lights?.length) gl.uniform4fv(u["lights[0]"], lights.subarray(0, 16));
         gl.bindVertexArray(faces.vao);
