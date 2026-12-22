@@ -319,7 +319,6 @@ function terraces(art) {
     turn(s*(3.43-.31*i),.65+.14*i,-1.81-i*.18,[[0,.14],[.16,.16],[.33,.07],[.48,.17],[.56,0]], [copper,"#afdacb"],10);
 }
 
-// Dressed courses, a painted band and slit windows laid on a battered tower face.
 function paintedTower({ quad, stroke }, x, h, z) {
   const at = (u, y, lift = .012) => [x+u, y, z+1.56-.77*(y-.24)/(h-.24)+lift];
   const band = (a, b, k, lift) => quad(at(-.85,a,lift),at(.85,a,lift),at(.85,b,lift),at(-.85,b,lift),k);
