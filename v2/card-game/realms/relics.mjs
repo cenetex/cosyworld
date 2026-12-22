@@ -4,7 +4,7 @@ import { ink, gold, gleam, tau, polar, series } from "./relic-relief.mjs";
 
 const silver = "#c1dce6", jade = "#449b86", blue = "#373c70", wine = "#802f46";
 const copper = "#bc6140", wood = "#7e3b29", green = "#61743e", flax = "#e1b278";
-const lapis = "#2f4a9a", cream = "#eadfc4", coinFace = "#c6d2d6", coinEdge = "#7f8f97";
+const lapis = "#2f4a9a", cream = "#eadfc4", coinFace = "#aab9c6", coinEdge = "#4c586c";
 const recipes = new Map();
 function add(pack, groups) {
   for (const [kind, names] of Object.entries(groups))
@@ -182,7 +182,7 @@ export function relicModel(id) {
     return true;
   }
   function coin(x, y, z, tilt, owl = false) {
-    const r = .2, h = .05, c = Math.cos(tilt), s = Math.sin(tilt);
+    const r = .26, h = .075, c = Math.cos(tilt), s = Math.sin(tilt);
     const place = ([u, v, w]) => [x + u * c - v * s, y + u * s + v * c, z + w];
     turn([[0,.93*r,coinEdge],[.008,r,coinEdge],[h-.008,r,coinEdge],[h,.95*r,coinEdge],
       [h+.007,.86*r,coinEdge],[h,.8*r,coinFace]], 18, place);
@@ -317,19 +317,23 @@ export function relicModel(id) {
     for (let i = 0; i < 5; i++) mark([[-.17+i*.045,.14+i*.105,.262-i*.02],[-.09+i*.045,.11+i*.105,.262-i*.02]], flax, 3);
     grip = [.19,.76,0];
   } else if (kind === "coins") {
-    const step = .058;
-    [[0,0],[.014,-.009],[-.011,.01],[.007,.013]].forEach(([x,z],i) => coin(x,i*step,z,0));
-    coin(.035,4*step+.045,-.01,.42,true);
+    [[0,0],[.02,-.009],[-.015,.01],[.01,.013]].forEach(([x,z],i) => coin(x-.18,i*.082,z,0));
+    const face = (cx, cy, z) => ([u,v,w]) => [cx+u, cy+w, z+v];
+    turn([[0,.25,coinEdge],[.05,.27,coinEdge],[.07,.21,coinFace]], 18, face(.22,.27,.1));
+    for (const d of sign) {
+      turn([[.07,.075,cream],[.09,.06,cream]], 10, face(.22+d*.078,.32,.1));
+      turn([[.09,.03,ink],[.1,.02,ink]], 8, face(.22+d*.078,.32,.1));
+    }
+    plate([[.18,.24],[.26,.24],[.22,.14]], gold, .17, .014);
     grip = [0,0,0];
   } else if (id === "greek-bowstring") {
-    for (const [r, x, z] of [[.3,-.02,0],[.27,.03,.03],[.33,.01,-.03]])
-      ribbon(series(13, i => [x + r * Math.sin(i*tau/12), .36 + r * .8 * Math.cos(i*tau/12), z]), flax, .014);
-    for (const y of [.13,.59]) block(.01,y-.02,0,.035,.07,.065,wine);
-    ribbon([[.27,.33,.05],[.42,.19,.06],[.4,.04,.08]], flax, .014);
-    hoop(.39,.1,.09,.066,.018,flax);
-    ribbon([[-.26,.5,.05],[-.38,.72,.05],[-.3,.83,.05]], flax, .014);
-    hoop(-.25,.87,.05,.066,.018,flax);
-    grip = [0,.64,0];
+    const coil = (x, y, r, n) => series(n + 1, i => [x + r * Math.sin(i*tau/n), y + r * .82 * Math.cos(i*tau/n), 0]);
+    ribbon(coil(0,.37,.29,9), flax, .022);
+    for (const [x,y,r] of [[.03,.38,.25],[-.02,.35,.33]]) mark(coil(x,y,r,20), flax, 3);
+    ribbon([[.27,.3,.03],[.4,.14,.04],...coil(.39,.14,.07,5).slice(3),...coil(.39,.14,.07,5).slice(1,3)], flax, .014);
+    ribbon([[-.26,.5,.03],[-.34,.74,.03],...coil(-.27,.8,.07,5)], flax, .014);
+    for (const y of [.11,.59]) block(0,y,0,.035,.08,.05,wine);
+    grip = [0,.67,0];
   } else if (id === "greek-wool-fillets") {
     for (const [side, color] of [[-1,cream],[1,wine]]) {
       const tail = series(9, i => {
@@ -522,7 +526,9 @@ export function relicModel(id) {
     grip = [-.2,.5,0];
   } else if (kind === "shaft" || kind === "branch") {
     const branch = kind === "branch", leaf = match(/bacchae|sprig|branch/), oar = match(/oar|shovel|tools/);
-    turn([[0,.026,ink],[.067,.039,gold],[.122,.024,wood],[.689,.028,wood],[.736,.04,gold],[.942,.026,wood]],8);
+    const stout = match(/spear|oar|shovel|tools/) ? 1.5 : 1;
+    turn([[0,.026,ink],[.067,.039,gold],[.122,.024,wood],[.689,.028,wood],[.736,.04,gold],[.942,.026,wood]]
+      .map(([y,r,c]) => [y, y < .6 ? r*stout : r, c]), 8);
     const thyrsus = match(/bacchae/);
     if (thyrsus) {
       const cone = turn([[.77,.05,wood],[.81,.11,copper],[.85,.085,wood],[.89,.12,copper],[.93,.08,wood],[.97,.085,copper],[1.03,.012,wood]], 9);
@@ -546,13 +552,13 @@ export function relicModel(id) {
         block(-.112,.783,0,.124,.051,.028,silver);
       }
       turn([[.602,.027,wood],[.707,.121,gold,.027],[.928,.152,silver,.036],[1,.071,silver,.03]],8);
-    } else if (match(/spear/)) turn([[.741,.041,gold],[.809,.069,silver,.036],[1,.005,silver]],6);
+    } else if (match(/spear/)) turn([[.741,.041,gold],[.809,.105,silver,.05],[1,.005,silver]],6);
     else if (match(/heralds/)) {
       for (const d of sign) {
-        const snake = series(17, i => [d*.13*Math.sin(i*tau/11), .4+i*.033, .045*d]);
+        const snake = series(17, i => [d*.085*Math.sin(i*tau/11), .4+i*.033, .045*d]);
         ribbon(snake, d < 0 ? jade : silver, .023);
         bead(snake[16][0],.945,.045*d,.05,d < 0 ? jade : silver,.035,.035,8);
-        plate([[d*.02,.93],[d*.27,1.02],[d*.22,.95],[d*.25,.9],[d*.02,.87]], cream, -.015);
+        plate([[d*.02,.93],[d*.18,1],[d*.15,.95],[d*.17,.91],[d*.02,.87]], cream, -.015);
       }
       bead(0,.965,0,.065,gold,.065,.065,8);
     } else {
