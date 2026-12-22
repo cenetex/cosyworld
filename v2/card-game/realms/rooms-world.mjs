@@ -1248,19 +1248,6 @@ function lakeside(a, id, exit) {
     }
     block(0, 4.12, -3.26, 5.14, 0.34, 0.22, oak);
     shade(0, 3.71, -2.46, 0.38);
-    for (const d of sides) {
-      const x = d * 1.55, dawn = d < 0;
-      panel(x, 1.66, -3.56, 1.62, 2.22, walnut);
-      for (const [y, h, k] of dawn ? [[1.76, .62, "#f29a62"], [2.38, .66, "#ffc782"], [3.04, .74, "#ffe6b0"]]
-        : [[1.76, .62, "#3b3f73"], [2.38, .66, "#2c2e5c"], [3.04, .74, "#201f45"]]) panel(x, y, -3.54, 1.42, h, k, 4);
-      const disc = circle(x + d * .2, dawn ? 2.3 : 3.2, -3.52, dawn ? .34 : .2);
-      for (let i = 0; i < 24; i++) triangle([x + d * .2, dawn ? 2.3 : 3.2, -3.52], disc[i], disc[i + 1], dawn ? "#fff3c4" : "#dfe6ff", 4);
-      if (!dawn) for (let i = 0; i < 26; i++) {
-        const u = x + roll() * 1.3 - .65, v = 1.9 + roll() * 1.8;
-        stroke([[u, v, -3.52], [u + .025, v + .02, -3.52]], paper, 2.6);
-      }
-      panel(x, 2.7, -3.5, .07, 1.1, brass);
-    }
   } else if (pavilion) {
     shade(0, 3.64, -1.96, 0.44);
     table(0, -2.38, 2.11, 0.86, 1.47);
