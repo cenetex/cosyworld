@@ -1149,7 +1149,7 @@
                     },
                     {
                       "kind": "box_opened",
-                      "box": "greek-underworld"
+                      "box": "greek-road-descent"
                     }
                   ]
                 }
@@ -1172,7 +1172,7 @@
                     },
                     {
                       "kind": "box_opened",
-                      "box": "greek-underworld"
+                      "box": "greek-road-descent"
                     }
                   ]
                 }
@@ -8131,7 +8131,7 @@
                 },
                 {
                   "kind": "box_opened",
-                  "box": "greek-underworld"
+                  "box": "greek-road-descent"
                 }
               ]
             }

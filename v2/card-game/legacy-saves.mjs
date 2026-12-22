@@ -211,7 +211,6 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
       reconcileHomecomingBeach(s);
       reconcileMarathonRoad(s);
     }
-    if (greekRevision < 125) reconcileGreekJunctions(s);
     if (greekRevision < 49) {
       reconcileRhesusReports(s.packs["greek-drama"]);
       restoreLysistrataKey(s);
@@ -237,6 +236,11 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     if (greekRevision < 85) reconcileScyllaLanes(s);
     if (greekRevision < 107) delete s.packs["greek-drama"].choices?.["greek-atreid-account"];
     if (greekRevision < 109) delete s.packs["greek-drama"].choices?.["greek-helen-account"];
+    if (greekRevision < 125) {
+      reconcileGreekJunctions(s);
+      forgetRouteEdges(s, new Set(["greek-oedipus-court>greek-heracles-altar", "greek-heracles-altar>greek-oedipus-court"]));
+      if (s.firstLoaf?.walk?.index >= 2) s.firstLoaf.walk.index++;
+    }
   }
   forgetPlaceCards(s, leftHome);
   if (reworked.has("elysium")) settleStrandedWayfinder(s);
@@ -809,6 +813,7 @@ export function reconcileContent(s) {
   delete s.openedRoutes;
   delete s.astray;
   if (s.opened && typeof s.opened === "object" && !Array.isArray(s.opened)) {
+    if (s.opened["greek-underworld"]) s.opened["greek-road-descent"] ??= s.opened["greek-underworld"];
     const boxes = new Set(boxDefs().map((d) => d.id));
     for (const id of Object.keys(s.opened))
       if (!boxes.has(id)) delete s.opened[id];

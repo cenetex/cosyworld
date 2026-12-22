@@ -540,14 +540,14 @@
           "backdrop": "assets/greek-drama/repertoire-greek-eleusis-lower-precinct-night.webp",
           "requires": [{ "kind": "daylight", "phase": "night" }, {"kind": "any", "conditions": [
             {"kind": "holding", "item": "greek-doom-card", "role": "actor"},
-            {"kind": "box_opened", "box": "greek-underworld"}
+            {"kind": "box_opened", "box": "greek-road-descent"}
           ]}]
         },
         {
           "backdrop": "assets/greek-drama/repertoire-greek-eleusis-lower-precinct.webp",
           "requires": [{ "kind": "daylight", "phase": "day" }, {"kind": "any", "conditions": [
             {"kind": "holding", "item": "greek-doom-card", "role": "actor"},
-            {"kind": "box_opened", "box": "greek-underworld"}
+            {"kind": "box_opened", "box": "greek-road-descent"}
           ]}]
         },
         {
@@ -6228,7 +6228,7 @@
       "to": "greek-road-descent",
       "travelerRequires": [{"kind": "any", "conditions": [
         {"kind": "holding", "item": "greek-doom-card", "role": "actor"},
-        {"kind": "box_opened", "box": "greek-underworld"}
+        {"kind": "box_opened", "box": "greek-road-descent"}
       ]}],
       "sealed": {"quest": {"kind": "item", "target": "greek-doom-card"}}
     },
