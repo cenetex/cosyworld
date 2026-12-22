@@ -1,5 +1,6 @@
 import { samples } from "../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
+import { radioDecor } from "./station-decor.mjs";
 
 import { ink, ruby, teal, cream, courtyardWings, brickPier, glasshouse, lockers, booth, labRoof, lunchCounter, cabinet, workbench } from "./ruby-campus.mjs";
 
@@ -116,7 +117,9 @@ function workshop(g, id, seed, night) {
         : ["#6a837b", "#47676a"]
       : ["#a55f46", "#ac6745", "#c27d52", "#a8694b"];
     const h = tiles ? 0.72 : 0.38;
-    for (let i = 0; i * h < 11.4; i++) {
+    const rows = Array.from({ length: Math.ceil(11.4 / h) }, (_, i) => i);
+    for (let i = 1; i * h < 2.6 && id !== "ruby-high-courtyard"; i++) rows.push(-i);
+    for (const i of rows) {
       const z = (id === "ruby-high-science-lab" ? 4.44 : 3.72) - i * h;
       stroke(
         [
@@ -129,16 +132,18 @@ function workshop(g, id, seed, night) {
       const pitch = tiles ? 0.72 : 2.45;
       let j = 0;
       for (
-        let x = -8 + (tiles && !bright ? 0 : (i % 2) * pitch * 0.5);
+        let x = -8 + (tiles && !bright ? 0 : (i & 1) * pitch * 0.5);
         x < 8;
         x += pitch
       ) {
+        const tone = colors[(((i + j++) % colors.length) + colors.length) % colors.length];
+        if (i < 0 && Math.abs(x + pitch / 2) > 4.6) continue;
         quad(
           [x, 0.65, z],
           [x + pitch, 0.65, z],
           [x + pitch, 0.65, z - h],
           [x, 0.65, z - h],
-          colors[(i + j++) % colors.length],
+          tone,
         );
         stroke(
           [
@@ -152,7 +157,7 @@ function workshop(g, id, seed, night) {
           stroke(
             [
               [x, 0.652, z - 0.12],
-              [x + roll() * 1.1, 0.652, z - 0.15],
+              [x + (i < 0 ? 0.55 : roll() * 1.1), 0.652, z - 0.15],
               [x + 1.55, 0.652, z - 0.11],
             ],
             maple,
@@ -884,6 +889,7 @@ function station(a, id, open, exit) {
   };
   room(parlour ? "#c7844d" : teal, false, exit);
   planks(kitchen || dispatch || booth);
+  if (!parlour) radioDecor(a, kitchen ? "kitchen" : dispatch ? "dispatch" : booth ? "booth" : "listening");
   if (kitchen) {
     for (let i = 0; i < 5; i++) {
       const x = 1.06 + i * 0.94;
@@ -1055,7 +1061,7 @@ function station(a, id, open, exit) {
         [w / 2, 0.654 + i * 0.002, -2],
         [w / 2, 0.654 + i * 0.002, t],
         [-w / 2, 0.654 + i * 0.002, t],
-        [ruby, brass, "#8f403e"][i],
+        [ruby, brass, "#8f403e"][i], 17,
       );
     }
     for (const f of sides)
