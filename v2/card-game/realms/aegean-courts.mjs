@@ -311,28 +311,6 @@ const courts = {
       art.triangle([x, y - .08, -1.1], [x + s * .26, y + .02, -1.1], [x + s * .04, y + .14, -1.1], i % 2 ? "#7fa064" : "#5c8650", 2);
     }
   },
-  "mycenae-palace"(art) {
-    const { stroke, triangle } = art;
-    const z = -1.84, hide = "#b9682f";
-    triangle([-1.6, 3.24, z], [1.6, 3.24, z], [0, 4.62, z], "#e8d4b0");
-    stroke([[-1.6, 3.24, z], [0, 4.62, z], [1.6, 3.24, z], [-1.6, 3.24, z]], dark, 4);
-    face(art, 0, 3.3, z + .01, .16, .8, red);
-    face(art, 0, 4.08, z + .02, .3, .1, dark);
-    for (const s of sides) {
-      const at = (u, v) => [s * u, v, z + .03];
-      triangle(at(1.22, 3.34), at(.5, 3.46), at(.3, 3.98), hide);
-      triangle(at(1.22, 3.34), at(.3, 3.98), at(.82, 3.72), hide);
-      disc(art, s * .3, 4.03, z + .04, .15, "#8e4a22");
-      disc(art, s * .26, 4.02, z + .05, .085, hide);
-      stroke([at(.45, 3.8), at(.12, 3.9)], hide, 7);
-      stroke([at(1.02, 3.42), at(.92, 3.28), at(.74, 3.3)], hide, 7);
-      stroke([at(1.2, 3.36), at(1.38, 3.44), at(1.3, 3.7)], hide, 4);
-      for (const y of [1.45, 2.05]) {
-        disc(art, s * 1.18, y, -2.32, .14, gold);
-        disc(art, s * 1.18, y, -2.31, .065, "#2c5a78");
-      }
-    }
-  },
   "argos-palace"(art) {
     const { stroke } = art;
     hearthRoom(art, .65, -4.4, 1.05, 1.55);

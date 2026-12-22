@@ -80,7 +80,7 @@ const chamber = {
     return lens;
   },
 };
-function roomView(distance, height, turn, center) {
+function roomView(distance, height, turn, center, drop) {
   return {
     ...rooms,
     camera(shot, w, h, floor) {
@@ -94,15 +94,16 @@ function roomView(distance, height, turn, center) {
       const aim = group ? -.9 + span * .5 : center + (.14 - center) * narrow;
       const fit = group ? (span + .92) * focal / w + span * .5 * Math.abs(Math.sin(yaw)) : 3.36 * focal / w;
       const range = Math.max(distance, fit);
-      const rise = Math.max(height, 1.91 - .235 * (range - Math.abs(Math.sin(yaw)) * (.9 + aim)));
-      return [aim - range * Math.sin(yaw), mark.y + rise, range * Math.cos(yaw), yaw];
+      const rise = drop ? height : Math.max(height, 1.91 - .235 * (range - Math.abs(Math.sin(yaw)) * (.9 + aim)));
+      const lens = [aim - range * Math.sin(yaw), mark.y + rise, range * Math.cos(yaw), yaw];
+      return drop ? [...lens, 1, drop[1] + (drop[0] - drop[1]) * narrow] : lens;
     },
   };
 }
 
 const views = new Map();
-function frame(names, distance, height, turn, center = 0) {
-  const view = roomView(distance, height, turn, center);
+function frame(names, distance, height, turn, center = 0, drop) {
+  const view = roomView(distance, height, turn, center, drop);
   for (const name of names.split(" ")) views.set(name, view);
 }
 frame("forest-cottage", 2.68, 1.21, .19, -.19);
@@ -137,7 +138,8 @@ greek("olive-press acharnae-stall", 3.31, 1.26, -.21, -.1);
 greek("thinkery demos-house trachis pherae ajax-household", 3.29, 1.23, -.16, -.1);
 greek("academy-workshop academy-gallery academy-porch", 3.34, 1.24, .11, -.12);
 greek("academy academy-court academy-walk colonus", 3.73, 1.32, -.16, .12);
-greek("argos-palace mycenae-palace troy north-gate", 3.54, 1.26, -.22, .15);
+greek("argos-palace troy north-gate", 3.54, 1.26, -.22, .15);
+greek("mycenae-palace", 4.3, .8, -.17, .05, [.092, .17]);
 greek("argos-tomb egypt-tomb ajax-grave", 3.56, 1.27, .07, -.16);
 greek("eleusis eleusis-lower-precinct argos-sanctuary heracles-altar", 3.42, 1.28, .08, -.1);
 greek("underworld aether-bank", 3.77, 1.36, -.1, .16);

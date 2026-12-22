@@ -62,10 +62,10 @@ it.each(["mycenae-palace", "argos-sanctuary", "troy", "eleusis-lower-precinct"])
     const id = "greek-" + name;
     const closed = greek[id].backdrop;
     const open = greek[id].backdrops.find(option => !option.backdrop.includes("closed")).backdrop;
-    const center = name === "argos-sanctuary" ? -.52 : 0;
+    const center = { "argos-sanctuary": -.52, "mycenae-palace": -.75 }[name] ?? 0;
     const leaves = painting => build(id, painting).filter(([a,b,c]) =>
       [a,b,c].every(([x,y,z]) => Math.abs(x - center) < .52 && y < 3.3 && z > -5.3 && z < -2.62) &&
-      Math.max(a[1],b[1],c[1]) - Math.min(a[1],b[1],c[1]) > 2.4);
+      Math.max(a[1],b[1],c[1]) - Math.min(a[1],b[1],c[1]) > 1.9);
     expect(leaves(closed).length).toBeGreaterThan(4);
     expect(leaves(open)).toEqual([]);
   },
@@ -73,7 +73,7 @@ it.each(["mycenae-palace", "argos-sanctuary", "troy", "eleusis-lower-precinct"])
 
 it("keeps local paint on the architecture at different seeds", () => {
   for (const [name, color] of [
-    ["mycenae-palace", "#509285"], ["argos-palace", "#d68833"], ["susa", "#1494a9"],
+    ["mycenae-palace", "#3f4a3a"], ["argos-palace", "#d68833"], ["susa", "#1494a9"],
     ["athens", "#20558b"], ["eleusis-lower-precinct", "#4e344e"], ["corinth", "#763d60"],
   ]) {
     const detail = seed => build("greek-" + name, undefined, seed)

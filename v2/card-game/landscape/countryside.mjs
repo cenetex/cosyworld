@@ -1,6 +1,6 @@
 import { cypress } from "./coast.mjs";
 import { isVault } from "./portals.mjs";
-import { gateway } from "./gateways.mjs";
+import { gateway, standing as standsAt } from "./gateways.mjs";
 import { wayside } from "./waysides.mjs";
 import { routeSite } from "../realm-scenes.mjs";
 import { joinSites, joinedStages, realmPaths, worldOrigin, worldTrails } from "../realm-routes.mjs";
@@ -914,7 +914,9 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
     const [x, y, z] = worldOrigin(site).map((v, i) => v - origin[i]);
     const nearby = greek ? rooms.filter(([u, , v]) => Math.abs(u-x) < 24 && Math.abs(v-z) < 26) : [];
     const floor = !site.region.streamed && floorAt(site.region);
+    const stands = standsAt(site.id);
     return (l, r, low, high, b, f) => {
+      if (stands.some(([west, east, back, front]) => l >= x + west && r <= x + east && b >= z + back && f <= z + front)) return false;
       if (site.id === "forest-cottage" && f < z - .41 && b >= z - 4.25) return false;
       if (site.id === "greek-road-scythia" && b >= z-.32 && high <= y+.66 && low >= y+.44) return false;
       if (berth && l >= x - 4.6 && r <= x + 6 && b >= z - 5.2 && f <= z + 4.7) return false;
