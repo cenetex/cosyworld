@@ -11,6 +11,15 @@ const grades = {
   thessaly: { shade: [.002, -.052], light: [-.014, -.018], tone: [.72, -.02, .05] },
   trachis: { shade: [.034, .004], light: [.036, .046], tone: [.8, .2, -.03] },
   troy: { shade: [.03, -.004], light: [.01, .012], tone: [.52, .14, .01] },
+  forest: { shade: [-.012, -.01], light: [.008, .024], tone: [.96, .06, 0] },
+  wilderness: { shade: [-.006, -.026], light: [.004, .022], tone: [.92, .06, 0] },
+  willows: { shade: [-.026, -.008], light: [-.008, .02], tone: [.9, .06, 0] },
+  lanes: { shade: [-.01, -.022], light: [.008, .028], tone: [.9, .08, -.01] },
+  ruby: { shade: [.014, -.02], light: [.02, .03], tone: [.95, .07, 0] },
+  radio: { shade: [-.008, -.024], light: [.014, .034], tone: [.92, .05, 0] },
+  hoppycat: { shade: [-.004, -.04], light: [.012, .012], tone: [.86, .06, -.02] },
+  solar: { shade: [.012, -.046], light: [.012, .04], tone: [.96, .28, -.07] },
+  elysium: { shade: [-.008, -.04], light: [-.028, -.008], tone: [1.04, .06, 0] },
 };
 const cities = [
   [/^greek-(road-athens-piraeus|piraeus|athens-harbor|road-athens-harbor)$/, "piraeus"],
@@ -25,6 +34,15 @@ const cities = [
   [/^greek-(pherae|pagasae|thetis)$/, "thessaly"],
   [/^greek-(trachis|oeta|road-oeta-pass)$/, "trachis"],
   [/^greek-(troy|greek-camp|trojan-.*|troy-beach|ajax-.*|road-ditch-path)$/, "troy"],
+  [/^(forest-.*|attic)$/, "forest"],
+  [/^wilderness-/, "wilderness"],
+  [/^willows-/, "willows"],
+  [/^(clearing|hill|train|loft|pavilion|glasshouse|belfry|theatre)$/, "lanes"],
+  [/^ruby-high-/, "ruby"],
+  [/^(ratiradio|boardyai)-/, "radio"],
+  [/^hoppycat-/, "hoppycat"],
+  [/^solar-/, "solar"],
+  [/^elysium-/, "elysium"],
 ];
 
 const plain = Object.freeze([0, 0, 0, 0, 1, 0, 0]);
