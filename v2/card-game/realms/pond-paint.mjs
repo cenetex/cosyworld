@@ -110,19 +110,28 @@ vec3 flagstones(vec3 c, vec3 base, vec3 local, vec2 site, vec2 a, float light, f
   float creep=noise(g*2.1+key*17.)+.3*noise(g*13.)+.22*side;
   float tuft=(1.-smoothstep(.02,.045+.09*noise(g*9.),edge))*smoothstep(.76,.96,creep);
   vec3 green=mix(vec3(.2,.27,.13),vec3(.52,.54,.22),noise(g*31.))*(.7+.45*light);
-  c=mix(c,green,.75*near*tuft);
+  c=mix(c,green,.75*near*tuft*step(.01,haze));
   float grit=smoothstep(.74,.84,noise(g*vec2(19.,27.)+key*3.))*smoothstep(.4,.75,noise(g*1.9+key*11.)+.2*side);
   c*=1.-.22*near*grit;
   float chip=smoothstep(.8,.88,noise(g*vec2(23.,31.)+key*29.))*smoothstep(.55,.8,noise(g*2.4));
   c+=vec3(.14,.11,.06)*near*chip*light;
-  if(base.r-base.b<.26){
-    float run=local.x/.42+key*4.;
-    float v=(local.z-1.63)/.34;
+  if(base.r-base.b<.26 && rand(town*7.31+113.7)<.5){
+    float design=floor(rand(town.yx*1.7+19.3)*3.);
+    float depth=rand(town*2.3+7.1);
+    float z=depth<.33?-1.35:depth<.66?-.85:2.2;
+    float v=(local.z-z)/(z<0.?.48:.34);
     float band=step(abs(v-.5),.5);
-    float rule=step(abs(abs(v-.5)-.42),.055);
+    for(int i=0;i<6;i++){
+      if(i>=propCount)break;
+      vec4 foot=contacts[i];
+      if(abs(foot.w-.72)>.001)band*=smoothstep(.6,.95,length((world.xz-foot.xz)*vec2(1.,.8)));
+    }
+    float run=local.x/.42+key*4.;
     float u=abs(fract(run)-.5);
     float diamond=u*1.15+abs(v-.5);
-    float motif=max(step(diamond,.2),step(abs(diamond-.4),.045)*step(abs(v-.5),.33));
+    float rule=step(abs(abs(v-.5)-.42),.055);
+    float motif=design<.5?max(step(diamond,.2),step(abs(diamond-.4),.045)*step(abs(v-.5),.33)):
+      design<1.5?step(abs(v-.5-.2*sin(run*6.28318)),.085):step(abs(abs(v-.5)-.17),.055);
     vec3 field=key<.34?vec3(.66,.3,.22):key<.67?vec3(.21,.37,.53):vec3(.34,.4,.32);
     vec3 inlay=mix(field,vec3(.92,.8,.58),max(rule,motif))*(.62+.5*light)*(1.-.22*smoothstep(.7,1.1,wear));
     c=mix(c,inlay,.82*band*near*(1.-.7*grit));
@@ -213,7 +222,7 @@ void main(){
  vec3 c=col*mix(vec3(.74,.73,.82),vec3(1.10,1.06,1.00),light);
  if(!prop)c+=col*vec3(.095,.04,-.018)*(1.-smoothstep(.0,.17,abs(key)));
  if(paved){
-   bool slabbed=realm<3 && col.r-col.b<.38;
+   bool slabbed=realm<3 && col.r-col.b<.38 && col.r-col.b>.1;
    float row=(3.36-local.z)/.72;
    vec2 a=(slabbed?vec2(local.x/1.19+.5*mod(floor(row),2.)+.5,row):at.xz*vec2(1.08,1.67))+.02*(broad-.5);
    if(!slabbed)a.x+=.5*mod(floor(a.y),2.);
