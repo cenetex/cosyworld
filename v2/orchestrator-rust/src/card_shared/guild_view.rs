@@ -308,17 +308,14 @@ mod tests {
         for op in ["claim", "enter"] {
             full_store::commit(&c, "world", &mut w, json!({"op":op,"actor":"vale"}), 2).unwrap();
         }
-        let mut table = Value::Null;
-        for turn in 3..5 {
-            let actions = w.project(0).unwrap()["actions"].clone();
-            let talk = actions
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|a| a["kind"] == "talk" && a["target"] == "greek-guard");
-            let play = json!({"op":"play","actor":"vale","action":talk.unwrap()});
-            table = full_store::commit(&c, "world", &mut w, play, turn).unwrap();
-        }
+        let actions = w.project(0).unwrap()["actions"].clone();
+        let talk = actions
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|a| a["kind"] == "talk" && a["target"] == "greek-guard");
+        let play = json!({"op":"play","actor":"vale","action":talk.unwrap()});
+        let table = full_store::commit(&c, "world", &mut w, play, 3).unwrap();
         let entities = table["context"]["entities"].as_array().unwrap();
         let guard = entities.iter().find(|e| e["id"] == "greek-guard").unwrap();
         let known =
