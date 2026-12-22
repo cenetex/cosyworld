@@ -314,3 +314,13 @@ it("keeps real town silhouettes across budgets and hides undiscovered towns", ()
   hidden.add("greek-north-gate");
   expect(view().views.some(v => v.id === "greek-north-gate")).toBe(false);
 });
+
+it("kindles dusk lamps with the evening fog and leaves the others steady", () => {
+  const lamps = [[0, 1, 0, 1, "", true], [1, 1, 0, 1, ""]];
+  const at = hour => sceneryLights(lamps, [0, 1, 4], 1, hour).map(([x, , , power]) => [x, power]);
+  expect(at(12)).toEqual([[1, 1]]);
+  const [[, early], [, steady]] = at(18), [[, late]] = at(20);
+  expect(early).toBeGreaterThan(0);
+  expect(late).toBeGreaterThan(early);
+  expect(steady).toBe(1);
+});

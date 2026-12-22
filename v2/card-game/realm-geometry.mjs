@@ -15,6 +15,7 @@ import { geometry, objectModel } from "./realms/pond-world.mjs";
 import { distanceHaze, sceneBuilder, skyFor } from "./realms/stage-meta.mjs";
 import { celestialHorizon } from "./landscape/celestial-horizon.mjs";
 import { hillTowns } from "./landscape/hill-towns.mjs";
+import { fogAt } from "./black-fog.mjs";
 import { lastStone, seesLastStone } from "./landscape/last-stone.mjs";
 import { countryside, solarTerraces } from "./landscape/countryside.mjs";
 import { cloudSea } from "./landscape/clouds.mjs";
@@ -421,6 +422,8 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       }
       for (const [x, y, z, p] of set.night && set.quayLamp ? [...set.lights, [...set.quayLamp, 1.16]] : set.lights)
         lamps.push([x + cell.offset[0], y + cell.offset[1], z + cell.offset[2], p, cell.phase]);
+      if (!set.night) for (const [x, y, z, p] of set.dusk ?? [])
+        lamps.push([x + cell.offset[0], y + cell.offset[1], z + cell.offset[2], p, cell.phase, true]);
     }
   }
   function addPlan(batch, scale, phase, offset = origin) {
@@ -462,13 +465,13 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       if (views.length) hillTowns(kit, views, fixed, walk, style.night);
       celestialHorizon(kit, site, fixed, style);
     }));
-  return { batches, rooms, sampleLights: (camera, t) => sceneryLights(lamps, camera, t) };
+  return { batches, rooms, sampleLights: (camera, t, hour) => sceneryLights(lamps, camera, t, hour) };
 }
 
-export function sceneryLights(lamps, camera, t) {
+export function sceneryLights(lamps, camera, t, hour = 12) {
   const visible = [];
-  for (const [x, y, z, power, phase] of lamps) {
-    const intensity = power * sceneryVisibility(phase, t);
+  for (const [x, y, z, power, phase, dusk] of lamps) {
+    const intensity = power * sceneryVisibility(phase, t) * (dusk ? 2.2 * fogAt(hour) : 1);
     if (intensity > 0) visible.push([x, y, z, intensity]);
   }
   if (visible.length <= 8) return visible;
