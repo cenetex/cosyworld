@@ -97,15 +97,15 @@ describe("a traveler's Minor Arcana chart", () => {
 
   it("distinguishes a return to the scene of a choice from a detour and an uneventful retrace", () => {
     const walk = (world, target) => act(world, a => a.kind === "move" && !a.item && a.target === target);
-    const yard = "greek-argive-jury", farm = "greek-argive-farm", sanctuary = "greek-argos-sanctuary";
+    const yard = "greek-argive-jury", farm = "greek-argive-farm", lane = "greek-road-argos-mycenae";
     const first = walk(appeal(3, true, 3, true), yard);
     const returned = walk(first, farm);
     expect(minorChart(returned)["six-of-bells"]).toBe(10);
     const again = walk(reload(returned), yard);
     expect(minorChart(again)).toEqual(minorChart(returned));
-    const explored = walk(walk(walk(first, sanctuary), yard), farm);
+    const explored = walk(walk(walk(first, lane), yard), farm);
     expect(minorChart(explored)["five-of-moths"]).toBeUndefined();
-    const detour = walk(walk(walk(first, sanctuary), yard), "greek-mycenae-palace");
+    const detour = walk(walk(walk(first, lane), yard), "greek-mycenae-palace");
     expect(minorChart(detour)["five-of-moths"]).toBe(detour.turn);
   });
 
