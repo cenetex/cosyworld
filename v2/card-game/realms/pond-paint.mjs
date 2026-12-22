@@ -110,7 +110,7 @@ vec3 flagstones(vec3 c, vec3 base, vec3 local, vec2 site, vec2 a, float light, f
   float creep=noise(g*2.1+key*17.)+.3*noise(g*13.)+.22*side;
   float tuft=(1.-smoothstep(.02,.045+.09*noise(g*9.),edge))*smoothstep(.76,.96,creep);
   vec3 green=mix(vec3(.2,.27,.13),vec3(.52,.54,.22),noise(g*31.))*(.7+.45*light);
-  c=mix(c,green,.75*near*tuft*step(.01,haze));
+  c=mix(c,green,.75*near*tuft*smoothstep(0.,.75,haze));
   float grit=smoothstep(.74,.84,noise(g*vec2(19.,27.)+key*3.))*smoothstep(.4,.75,noise(g*1.9+key*11.)+.2*side);
   c*=1.-.22*near*grit;
   float chip=smoothstep(.8,.88,noise(g*vec2(23.,31.)+key*29.))*smoothstep(.55,.8,noise(g*2.4));
