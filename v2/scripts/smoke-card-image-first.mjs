@@ -8,6 +8,7 @@ import {
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { launchCardBrowser } from "./card-interaction-browser.mjs";
+import { TAP_GUARD_MS } from "../card-game/card-travel.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import {
   createWorld,
@@ -131,6 +132,7 @@ try {
       for (const id of ids) {
         await selectCard(page, id);
       }
+      await page.waitForTimeout(TAP_GUARD_MS + 16);
       await page.locator("#card-actions .card-primary").click();
       await ready();
     }
@@ -276,7 +278,7 @@ try {
           assert.equal(await page.locator(".card-primary").count(), 0);
           // Folding the hand clears targets but preserves the actual held lamp.
           const scene = page.locator("#stage");
-          const outside = { position: { x: 20, y: 80 } };
+          const outside = { position: { x: Math.round(width * .95), y: 84 } };
           if (width === 390) await scene.tap(outside);
           else await scene.click(outside);
           await assertHeldItem("lamp");
@@ -462,6 +464,7 @@ try {
       );
       await closeSettings(page);
       await selectCard(page, "greek-ship");
+      await page.waitForTimeout(TAP_GUARD_MS + 16);
       await page.locator(".card-primary").click();
       await ready();
       assert.equal((await state()).actors.vale.place, "greek-ship");

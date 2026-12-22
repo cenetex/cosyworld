@@ -1,3 +1,4 @@
+import { lockView, withCardLocks } from "./lock-view.mjs";
 import { itemPrice, mealConflict, SUPPER_WAIT, FAR_BANK, FARE, LANDING, aetherShade, reservedFerry } from "./rules.mjs";
 import { lampLockedWays, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
@@ -45,17 +46,7 @@ const authoredBoxes = (world) => {
     if (!present.has(id)) boxes.push({ id, kind: "way", at, open: false, want: null, goals: [] });
   return boxes;
 };
-// Share one lock projection across a redraw. World objects can change in place between redraws.
-let lockView;
-export function withCardLocks(world, draw) {
-  const previous = lockView;
-  lockView = { world };
-  try {
-    return draw();
-  } finally {
-    lockView = previous;
-  }
-}
+export { withCardLocks };
 
 function handActions(world) {
   return lockView?.world === world

@@ -227,6 +227,16 @@ export function curseOffer(s, actor, source) {
   const card = box && curseOf(s, boxWant(s, box, actor));
   return card ? { card, fate: "death" } : null;
 }
+let cursed = null;
+export function cursedHere(s, actor) {
+  const place = s.actors[actor]?.place;
+  if (cursed?.s === s && cursed.revision === s.revision && cursed.actor === actor && cursed.place === place)
+    return cursed.ids;
+  if (!cursed) Promise.resolve().then(() => { cursed = null; });
+  const ids = new Set(shutBoxesAt(s, place, actor).map((box) => box.id).filter((id) => curseOffer(s, actor, id)));
+  cursed = { s, revision: s.revision, actor, place, ids };
+  return ids;
+}
 export function boxAccepts(s, actor, offer) {
   const take = (box, text, extra = {}) => {
     const action = offer("accept", actor, null, null, text, []);

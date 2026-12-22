@@ -41,7 +41,8 @@ export function saveDiagnostic(fault, { world, action, build } = {}) {
   };
 }
 
-export function sealSave(world, { encode, read }) {
+let readBack;
+export function sealSave(world, { encode, read }, again = false) {
   let text;
   try {
     text = encode(world);
@@ -49,7 +50,8 @@ export function sealSave(world, { encode, read }) {
     throw new SaveFault("invariant", "encode", cause);
   }
   try {
-    read(text);
+    if (!again || readBack?.text !== text || readBack.read !== read) read(text);
+    readBack = { text, read };
   } catch (cause) {
     throw new SaveFault("invariant", "readback", cause);
   }
@@ -67,7 +69,7 @@ export function canAdoptSave(world, next, saved, oldValue) {
 }
 
 export function writeSave(storage, key, world, codec, expected, mode = "play") {
-  const text = sealSave(world, codec);
+  const text = sealSave(world, codec, true);
   try {
     const current = expected === undefined ? storage.getItem(key) : expected;
     if (current !== null && mode !== "reset" && mode !== "migrate" && Number.isSafeInteger(world.revision)) {

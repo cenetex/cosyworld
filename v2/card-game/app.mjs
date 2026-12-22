@@ -14,7 +14,7 @@ import { travelEvent } from "./realm-scenes.mjs";
 import { createCombatTravel } from "./combat-travel.mjs";
 import { CARD_BACK, createHandCards, trackCardHover, handCardBack, stackEdges } from "./hand-cards.mjs";
 import { createActionPanel } from "./action-panel.mjs";
-import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, retiredSave, SAVE_SCHEMA, currentActor, curseOffer, places, people, things, nameOf, rootHolder, fateCardOf, fateName, riteCardOf, landedFateCard, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
+import { radioAudible, holdChoice, listenerDeal, heldItem, groupOn, packToggleBlock, expressionLabel, expressionOf, voiced, enableMotives, retiredSave, SAVE_SCHEMA, currentActor, cursedHere, places, people, things, nameOf, rootHolder, fateCardOf, fateName, riteCardOf, landedFateCard, play, encodeSave, decodeSave, legalActions, seedRun } from "./rules.mjs";
 import { LISTENER, LISTENER_CARD, listenerTableCard } from "./listener-offer-view.mjs";
 import { createFigureFramer } from "./figure-frame.mjs";
 import { createDrawnPortraits, tableItemArt, tablePlaceArt, UNNAMED_ELYSIUM_RESIDENT } from "./card-art.mjs";
@@ -439,7 +439,7 @@ const pipPrelude = () => startingPip && !world.opening;
 // Pip and the Lamp, so both are known cards from the first look.
 const PIP_KNOWN = ["moth", "lamp"];
 const cardIsCovered = (id) => {
-  if (fateCardOf(world, id) || riteCardOf(world, id) || gateBoxLabel(world, id) || curseOffer(world, currentActor(world), id)) return false;
+  if (fateCardOf(world, id) || riteCardOf(world, id) || gateBoxLabel(world, id) || cursedHere(world, currentActor(world)).has(id)) return false;
   const artSeen = isTarotKey(id) ? tarotArtSeen(world, id, encountered) : null;
   if (artSeen !== null) return !artSeen;
   return unmet(world, id) || (pipPrelude()
@@ -2099,7 +2099,7 @@ function renderTable() {
       encountered.delete(id);
   const dealt = availableCards(world).filter((id) => !unmet(world, id)), plays = legalActions(world);
   const shut = new Set(shutBoxes(world).map((box) => box.id));
-  roomLocks = dealt.filter((id) => shut.has(id) && !gateBoxLabel(world, id) && !curseOffer(world, currentActor(world), id));
+  roomLocks = dealt.filter((id) => shut.has(id) && !gateBoxLabel(world, id) && !cursedHere(world, currentActor(world)).has(id));
   if (roomFan === "locks" && roomLocks.length < 2) roomFan = null;
   if (seenAt?.place === placeHere()) for (const id of metSince(world, seenAt.turn)) encountered.delete(id);
   seenAt = { place: placeHere(), turn: world.turn };
@@ -2110,7 +2110,7 @@ function renderTable() {
   if (packPlace !== placeHere() && packPrompt()?.kind === "reveal") restedChoice = null;
   packPlace = placeHere();
   featuredRoomItem = roomItemLead(world, dealt, [pickedQuest(), ...liveQuests.filter((quest) => questVisible(world, quest))], plays, cardIsClosed, featuredRoomItem);
-  const roomCards = pipPrelude() ? ["moth"] : roomCardOrder(dealt, cameFrom(), featuredRoomItem, atHere, stackedPlace, (id) => curseOffer(world, currentActor(world), id));
+  const roomCards = pipPrelude() ? ["moth"] : roomCardOrder(dealt, cameFrom(), featuredRoomItem, atHere, stackedPlace, (id) => cursedHere(world, currentActor(world)).has(id));
   const quests = questEntries().map((entry) => entry.id).filter((id) => !isResidentOffer(id));
   questStack = questPile({
     actor: currentActor(world), own: quests.filter(id => !pack.has(id)), table: tableHand(),

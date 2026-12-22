@@ -81,6 +81,12 @@ export function shoreDensity(width, height, ratio, scale, supersample) {
   return scale * Math.min(target, 1.5, Math.sqrt(pixels / (width * height)));
 }
 
+export function softwareRenderer(gl) {
+  const info = gl?.getExtension?.("WEBGL_debug_renderer_info");
+  return !!info && /swiftshader|llvmpipe|softpipe|basic render|software/iu.test(
+    gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+}
+
 export function writeShoreLights(data, lights, state) {
   data.fill(0, 64, 96);
   for (let i = 0; i < Math.min(8, lights.length); i++) data.set(lights[i], 64 + 4 * i);
@@ -113,7 +119,7 @@ export function createShoreView({
   const button = document.getElementById("shore-toggle");
   const status = document.getElementById("shore-status");
   const canvas = document.getElementById("shore-canvas");
-  const weak = weakDevice({
+  let weak = weakDevice({
     deviceMemory: navigator.deviceMemory,
     hardwareConcurrency: navigator.hardwareConcurrency,
     saveData: navigator.connection?.saveData,
@@ -153,7 +159,7 @@ export function createShoreView({
     clearTimeout(opening);
     stage.removeAttribute("data-shore-preparing");
   }
-  const resolution = shoreResolution(weak);
+  let resolution = shoreResolution(weak);
   const pace = shorePace();
 
   function settings() {
@@ -250,6 +256,10 @@ export function createShoreView({
         if (module._init() !== 1) throw Error("Cannot start WebGL 2");
         gpu = module;
         gpu.sceneData = data;
+        if (!weak && softwareRenderer(canvas.getContext("webgl2"))) {
+          weak = true;
+          resolution = shoreResolution(weak);
+        }
         gpu.ink = (inkPainterChosen() ? inkPainter : stageInk)(canvas.getContext("webgl2"), weak);
         pending = false;
         if (enabled) refresh();

@@ -676,7 +676,7 @@ const files = [
   "portrait-facing.mjs",
   "presentation.mjs",
   "client-view-model.wasm",
-  "cards.mjs",
+  "cards.mjs", "lock-view.mjs",
   "card-tree-layout.mjs",
   "motives.mjs",
   "life.mjs",

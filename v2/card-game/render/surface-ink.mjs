@@ -1,4 +1,4 @@
-import { link } from "./tracing.mjs";
+import { glState, link } from "./tracing.mjs";
 
 function strokeLevel(id, kind, points, grain) {
   if (kind === "face") {
@@ -254,6 +254,7 @@ export function pen(gl) {
     pencil = loc("pencil"),
     glow = loc("glow"),
     blink = loc("blink");
+  const state = glState(gl);
   const floatRT = Boolean(gl.getExtension("EXT_color_buffer_float"));
   const scatter = floatRT ? link(gl, scatterVertex, scatterFragment) : null;
   const scatterRows = scatter && gl.getUniformLocation(scatter, "rows");
@@ -330,7 +331,7 @@ export function pen(gl) {
     }
     let captureFbo = scatter && gl.createFramebuffer();
     if (captureFbo) {
-      const previous = gl.getParameter(gl.FRAMEBUFFER_BINDING);
+      const previous = state.get(gl.FRAMEBUFFER_BINDING);
       gl.bindFramebuffer(gl.FRAMEBUFFER, captureFbo);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
       const complete = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
@@ -342,10 +343,10 @@ export function pen(gl) {
     }
     const flags = [gl.SCISSOR_TEST, gl.DEPTH_TEST, gl.BLEND, gl.CULL_FACE];
     function render() {
-      const program = gl.getParameter(gl.CURRENT_PROGRAM);
-      const previous = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING);
-      const view = gl.getParameter(gl.VIEWPORT), mask = gl.getParameter(gl.COLOR_WRITEMASK);
-      const enabled = flags.map((flag) => gl.isEnabled(flag));
+      const program = state.get(gl.CURRENT_PROGRAM);
+      const previous = state.get(gl.DRAW_FRAMEBUFFER_BINDING);
+      const view = state.get(gl.VIEWPORT), mask = state.get(gl.COLOR_WRITEMASK);
+      const enabled = flags.map((flag) => state.enabled(flag));
       try {
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, captureFbo);
         gl.viewport(0, 0, 256, rows);
@@ -365,7 +366,7 @@ export function pen(gl) {
       }
     }
     function upload() {
-      const alignment = gl.getParameter(gl.UNPACK_ALIGNMENT);
+      const alignment = state.get(gl.UNPACK_ALIGNMENT);
       gl.activeTexture(gl.TEXTURE7);
       try {
         gl.bindSampler(7, null);

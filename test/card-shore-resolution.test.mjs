@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { shoreDensity, shorePace, shoreResolution } from "../v2/card-game/shore-view.mjs";
+import { shoreDensity, shorePace, shoreResolution, softwareRenderer } from "../v2/card-game/shore-view.mjs";
 
 vi.mock("../v2/card-game/depth-parallax-view.mjs", () => ({ renderDepth() {} }));
 
@@ -65,5 +65,17 @@ describe("Shore rendering resolution", () => {
     expect(sample(0)).toBe(0.5);
     for (let i = 0; i < 100; i++) sample(70);
     expect(sample(0)).toBe(0.62);
+  });
+
+  it("knows drawing done without a graphics processor", () => {
+    const context = name => ({
+      getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 1 }),
+      getParameter: () => name,
+    });
+    expect(softwareRenderer(context("ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)"))).toBe(true);
+    expect(softwareRenderer(context("llvmpipe (LLVM 15.0.7, 256 bits)"))).toBe(true);
+    for (const name of ["ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)", "Adreno (TM) 642L", "Mali-G68", "Apple GPU"])
+      expect(softwareRenderer(context(name))).toBe(false);
+    expect(softwareRenderer({ getExtension: () => null })).toBe(false);
   });
 });
