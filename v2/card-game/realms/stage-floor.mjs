@@ -9,17 +9,17 @@ export function floorMarks(stage, elements) {
   const avoid = [], lanes = [];
   const bankLamp = elements.some(el => el.dataset.item === "lamp") &&
     stage.querySelector(":scope > [data-ink-pond]");
-  if (elements.length && cast) {
+  if (elements.length && cast && (w > 700 || bankLamp)) {
     const rect = cast.getBoundingClientRect();
     const left = rect.left - stage.getBoundingClientRect().left;
     for (const el of cast.querySelectorAll(".portrait:not([data-removing])")) {
       const mark = Number.parseFloat(el.style.getPropertyValue("--stage-x"));
       const at = (rect.width * mark) / 100;
-      const x = el.style.left.endsWith("px") ? parseFloat(el.style.left) : at;
-      const shown = el.getAttribute("aria-hidden") !== "true";
-      if (w > 700 ? Number.isFinite(at) : shown && Number.isFinite(x))
-        avoid.push((left + (w > 700 ? at : x)) / w);
-      if (bankLamp && shown && Number.isFinite(x)) lanes.push((left + x) / w);
+      if (Number.isFinite(at) && w > 700) avoid.push((left + at) / w);
+      if (bankLamp && el.getAttribute("aria-hidden") !== "true") {
+        const x = el.style.left.endsWith("px") ? parseFloat(el.style.left) : at;
+        if (Number.isFinite(x)) lanes.push((left + x) / w);
+      }
     }
   }
   return elements
