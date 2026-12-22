@@ -1,3 +1,4 @@
+import { lamp, smallDoor, terrace, washLine } from "./monument-kit.mjs";
 const sides = [-1, 1], tau = 2 * Math.PI;
 const wood = "#6d3f36", pitch = "#3a2634", linen = "#ffe5b0", stone = "#c9a183", red = "#a8382f";
 
@@ -234,7 +235,19 @@ function greatWall(art, z) {
 }
 
 const lanes = {
-  "road-theban-stair": art => greatSteps(art),
+  "road-theban-stair"(art) {
+    const steps = [{ left: -.1, right: 2.7, side: 1 }, { left: .3, right: 3.1, side: -1 }, { left: 1.1, right: 3.9, side: 1 }];
+    steps.forEach((notch, i) => terrace(art, { from: -8.4 + i * .5, to: 8.4 - i * .6, base: .65 + i * 2, heights: [1.1, .9],
+      z: -2.95 - i * 1.15, depth: 1.5, notch: { ...notch, width: .55 } }));
+    terrace(art, { from: -6.6, to: 7, base: 6.65, heights: [1.5, 1.3], z: -6.7, depth: 1.8 });
+    for (let i = 0; i < 9; i++) art.block(-5.9 + i * 1.5, 9.5, -6.8, 1.44, .8, 1.5, i % 4 === 2 ? "#6e4540" : "#96382c", "#c4624a", "#5a2a2c");
+    terrace(art, { from: -5.8, to: 6, base: 10.3, heights: [1.4], z: -6.9, depth: 1.6 });
+    smallDoor(art, { x: -3.35, base: .65, z: -2.8, width: .95, height: 1.75, night: true });
+    lamp(art, 2.95, 3.4, -2.78, true);
+    lamp(art, .05, 5.4, -3.92, true);
+    washLine(art, [-1.7, 3.75, -3.95], [.1, 3.95, -3.95]);
+    for (const [x, y, z, r] of [[-2.4, .65, -2.55, .75], [-1.98, .65, -2.4, .45], [3.3, 2.65, -3.5, .5]]) pot(art, x, y, z, r);
+  },
   "road-assembly-stair"(art) {
     greatSteps(art, -1);
     herm(art, 3.7, -2.1);
