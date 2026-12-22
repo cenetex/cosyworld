@@ -1,7 +1,7 @@
 import { progress, projectFoot } from "./shore-route.mjs";
 import { clamp } from "./math.mjs";
 
-const rampMs = 800, longest = 11000, turnRate = 14 * Math.PI / 180, eye = 1.5;
+const rampMs = 800, longest = 9000, turnRate = 14 * Math.PI / 180, eye = 1.5;
 const samples = 96;
 
 export function walkEase(x, ms) {

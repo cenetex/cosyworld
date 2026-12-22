@@ -576,7 +576,7 @@ export function createShoreView({
       lastSlot: state.actors.reduce((last, actor) => actor.leaving ? last : Math.max(last, actor.slot ?? 0), 0) };
     if (walk && !reduced)
       walk.ms ??= walkTime(x => walkView(x, width, height, level, slots),
-        walkMs(walk.route ?? state.region, walk.leg) + 800);
+        walkMs(walk.route ?? state.region, walk.leg) + 350);
     const x = Math.min(1, Math.max(0, (now - start) / (walk?.ms ?? travelMs)));
     const t = reduced ? 1 : walk ? walkEase(x, walk.ms) : x;
     if (walk) walk.u = progress(t, walk.reverse);
