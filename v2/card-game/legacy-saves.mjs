@@ -211,7 +211,7 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
       reconcileHomecomingBeach(s);
       reconcileMarathonRoad(s);
     }
-    if (greekRevision < 48) reconcileGreekJunctions(s);
+    if (greekRevision < 125) reconcileGreekJunctions(s);
     if (greekRevision < 49) {
       reconcileRhesusReports(s.packs["greek-drama"]);
       restoreLysistrataKey(s);
@@ -604,19 +604,30 @@ function restoreLysistrataKey(s) {
 }
 
 const greekJunctionPaths = [
-  ["athens", "civic-avenue", "city-road-fork", "north-gate", "assembly"],
-  ["athens", "civic-avenue", "city-road-fork", "north-gate", "assembly", "thinkery"],
-  ["athens", "civic-avenue", "road-sacred-way"],
-  ["athens", "civic-avenue", "city-road-fork", "road-athens-piraeus"],
-  ["athens", "civic-avenue", "city-road-fork", "north-gate", "road-athens-marathon"],
-  ["argolid-road", "argos-sanctuary", "corinth"],
-  ["argolid-road", "argos-sanctuary", "argive-jury", "mycenae-palace"],
-  ["argolid-road", "argos-sanctuary", "argive-jury", "argive-farm"],
-  ["eleusis", "eleusis-lower-precinct", "attic-farm"],
-  ["eleusis", "eleusis-lower-precinct", "attic-farm", "colonus"],
-  ["eleusis", "eleusis-lower-precinct", "underworld"],
-  ["greek-camp", "trojan-camp-lane", "ajax-household"],
-  ["greek-camp", "trojan-camp-lane", "ajax-grave"],
+  ["athens", "road-potters-lane", "civic-avenue", "city-road-fork", "north-gate", "road-assembly-stair", "assembly"],
+  ["athens", "road-potters-lane", "civic-avenue", "city-road-fork", "north-gate", "road-assembly-stair", "assembly", "thinkery"],
+  ["athens", "road-potters-lane", "civic-avenue", "road-sacred-way"],
+  ["athens", "road-potters-lane", "civic-avenue", "city-road-fork", "road-athens-piraeus"],
+  ["athens", "road-potters-lane", "civic-avenue", "city-road-fork", "north-gate", "road-athens-marathon"],
+  ["argolid-road", "argos-sanctuary", "road-argos-corinth", "corinth"],
+  ["argolid-road", "argos-sanctuary", "road-argos-mycenae", "argive-jury", "mycenae-palace"],
+  ["argolid-road", "argos-sanctuary", "road-argos-mycenae", "argive-jury", "argive-farm"],
+  ["eleusis", "eleusis-lower-precinct", "road-barley-track", "attic-farm"],
+  ["eleusis", "eleusis-lower-precinct", "road-barley-track", "attic-farm", "colonus"],
+  ["eleusis", "eleusis-lower-precinct", "road-descent", "underworld"],
+  ["greek-camp", "road-ditch-path", "trojan-camp-lane", "ajax-household"],
+  ["greek-camp", "road-ditch-path", "trojan-camp-lane", "ajax-grave"],
+  ["argos-sanctuary", "road-argos-corinth", "corinth"],
+  ["argos-sanctuary", "road-argos-mycenae", "argive-jury"],
+  ["well", "road-theban-stair", "palace"],
+  ["athens", "road-potters-lane", "civic-avenue"],
+  ["north-gate", "road-assembly-stair", "assembly"],
+  ["colonus", "road-academy-walk", "academy"],
+  ["academy-walk", "road-academy-passage", "academy-workshop"],
+  ["eleusis-lower-precinct", "road-barley-track", "attic-farm"],
+  ["eleusis-lower-precinct", "road-descent", "underworld"],
+  ["wine-press", "road-market-track", "acharnae"],
+  ["greek-camp", "road-ditch-path", "trojan-camp-lane"],
 ];
 
 function reconcileGreekJunctions(s) {

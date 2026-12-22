@@ -450,7 +450,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 124,
+      "revision": 125,
       "mythic": {
         "oaths": {
           "contested": [
@@ -567,7 +567,7 @@
         "greek-academy": {
           "name": "The Academy",
           "exits": [
-            "greek-colonus"
+            "greek-road-academy-walk"
           ],
           "backdrop": "assets/greek-drama/academy-entrance.webp",
           "backdrops": [
@@ -644,7 +644,7 @@
           "sanctuary": true,
           "name": "Wittgenstein’s Workshop",
           "exits": [
-            "greek-academy-walk"
+            "greek-road-academy-passage"
           ],
           "backdrop": "assets/greek-drama/academy-workshop.webp",
           "backdrops": [
@@ -700,15 +700,16 @@
           "name": "Theban Market Well",
           "exits": [
             "greek-courtyard",
-            "greek-palace"
+            "greek-road-theban-stair"
           ],
           "backdrop": "assets/greek-drama/market-well-day.webp"
         },
         "greek-palace": {
           "name": "Theban Palace Forecourt",
           "exits": [
-            "greek-well",
-            "greek-sanctuary"
+            "greek-road-theban-stair",
+            "greek-sanctuary",
+            "greek-heracles-altar"
           ],
           "backdrop": "assets/greek-drama/palace-day.webp"
         },
@@ -857,14 +858,14 @@
           "exits": [
             "greek-acropolis",
             "greek-road-athens-eleusis",
-            "greek-civic-avenue"
+            "greek-road-potters-lane"
           ],
           "backdrop": "assets/greek-drama/athens-grand-agora.webp"
         },
         "greek-civic-avenue": {
           "name": "Civic Avenue",
           "exits": [
-            "greek-athens",
+            "greek-road-potters-lane",
             "greek-road-sacred-way",
             "greek-city-road-fork"
           ],
@@ -894,7 +895,7 @@
           "exits": [
             "greek-city-road-fork",
             "greek-road-athens-marathon",
-            "greek-assembly"
+            "greek-road-assembly-stair"
           ],
           "backdrop": "assets/greek-drama/repertoire-greek-north-gate-closed-day.webp",
           "backdrops": [
@@ -946,7 +947,7 @@
         "greek-assembly": {
           "name": "The Assembly Hill",
           "exits": [
-            "greek-north-gate",
+            "greek-road-assembly-stair",
             "greek-demos-house",
             "greek-thinkery"
           ],
@@ -999,7 +1000,7 @@
         "greek-attic-farm": {
           "name": "The Attic Farm",
           "exits": [
-            "greek-eleusis-lower-precinct",
+            "greek-road-barley-track",
             "greek-colonus",
             "greek-wine-press"
           ],
@@ -1054,7 +1055,7 @@
         "greek-acharnae": {
           "name": "Acharnae Market",
           "exits": [
-            "greek-wine-press",
+            "greek-road-market-track",
             "greek-bird-wilderness"
           ],
           "backdrop": "assets/greek-drama/repertoire-greek-acharnae.webp",
@@ -1064,7 +1065,7 @@
           "name": "Wine Press",
           "seed": "A timber press waits over a stone basin. Make wine here after the last wine has been consumed.",
           "exits": [
-            "greek-acharnae",
+            "greek-road-market-track",
             "greek-attic-farm",
             "greek-olive-press"
           ],
@@ -1104,7 +1105,7 @@
           "name": "Colonus Grove",
           "exits": [
             "greek-attic-farm",
-            "greek-academy",
+            "greek-road-academy-walk",
             "greek-road-isthmian-grove"
           ],
           "backdrop": "assets/greek-drama/open-door-colonus.webp",
@@ -1126,8 +1127,8 @@
           "seed": "A bronze door bars the steps into the underworld. Accepting the Death Curse opens it for everyone.",
           "exits": [
             "greek-eleusis",
-            "greek-underworld",
-            "greek-attic-farm"
+            "greek-road-descent",
+            "greek-road-barley-track"
           ],
           "backdrop": "assets/greek-drama/underworld-door-closed-day.webp",
           "backdrops": [
@@ -1219,8 +1220,8 @@
           "name": "Argive Shore Altar",
           "exits": [
             "greek-argolid-road",
-            "greek-argive-jury",
-            "greek-corinth"
+            "greek-road-argos-mycenae",
+            "greek-road-argos-corinth"
           ],
           "backdrop": "assets/greek-drama/suppliants-argive-shore-closed-day.webp",
           "seed": "The conflict of Suppliant Women is unfolding here.",
@@ -1235,7 +1236,7 @@
                 {
                   "kind": "gate_open",
                   "from": "greek-argos-sanctuary",
-                  "to": "greek-corinth"
+                  "to": "greek-road-argos-corinth"
                 }
               ]
             },
@@ -1249,7 +1250,7 @@
                 {
                   "kind": "gate_open",
                   "from": "greek-argos-sanctuary",
-                  "to": "greek-corinth"
+                  "to": "greek-road-argos-corinth"
                 }
               ]
             },
@@ -1391,7 +1392,7 @@
         "greek-corinth": {
           "name": "Medea’s House in Corinth",
           "exits": [
-            "greek-argos-sanctuary",
+            "greek-road-argos-corinth",
             "greek-troezen",
             "greek-road-isthmian-grove"
           ],
@@ -1538,7 +1539,7 @@
           "exits": [
             "greek-troy",
             "greek-ajax-landing",
-            "greek-trojan-camp-lane"
+            "greek-road-ditch-path"
           ],
           "backdrop": "assets/greek-drama/ajax-camp-day.webp",
           "seed": "A named Trojan account, beginning after Ajax’s death."
@@ -1547,7 +1548,7 @@
           "name": "Camp Lane",
           "seed": "The lane forks toward Ajax’s household tent and grave. The third path returns to the main camp.",
           "exits": [
-            "greek-greek-camp",
+            "greek-road-ditch-path",
             "greek-ajax-household",
             "greek-ajax-grave"
           ],
@@ -1652,7 +1653,7 @@
         "greek-underworld": {
           "name": "The Underworld Landing",
           "exits": [
-            "greek-eleusis-lower-precinct",
+            "greek-road-descent",
             "greek-aether-bank"
           ],
           "backdrop": "assets/greek-drama/repertoire-greek-underworld.webp",
@@ -2077,6 +2078,270 @@
           ],
           "backdrop": "assets/greek-drama/troezen-coast-day.webp"
         },
+        "greek-road-argos-corinth": {
+          "name": "The Isthmus Shore Road",
+          "seed": "Giant kerbstones line the shore between the Argive altar and Corinth. Carts keep to the ruts worn beside them.",
+          "exits": [
+            "greek-argos-sanctuary",
+            "greek-corinth"
+          ],
+          "road": [
+            "greek-argos-sanctuary",
+            "greek-corinth"
+          ],
+          "backdrop": "assets/greek-drama/lane-argos-corinth.webp",
+          "backdrops": [
+            {
+              "backdrop": "assets/greek-drama/lane-argos-corinth-night.webp",
+              "requires": [
+                {
+                  "kind": "daylight",
+                  "phase": "night"
+                }
+              ]
+            }
+          ]
+        },
+        "greek-road-argos-mycenae": {
+          "name": "The Mycenae Road",
+          "seed": "The road climbs from the shore altar to the jury yard, past walls no one in Argos remembers building.",
+          "exits": [
+            "greek-argos-sanctuary",
+            "greek-argive-jury"
+          ],
+          "road": [
+            "greek-argos-sanctuary",
+            "greek-argive-jury"
+          ],
+          "backdrop": "assets/greek-drama/lane-argos-mycenae.webp",
+          "backdrops": [
+            {
+              "backdrop": "assets/greek-drama/lane-argos-mycenae-night.webp",
+              "requires": [
+                {
+                  "kind": "daylight",
+                  "phase": "night"
+                }
+              ]
+            }
+          ]
+        },
+        "greek-road-theban-stair": {
+          "name": "The Carved Stair",
+          "seed": "The old steps are too tall to climb. People have cut a narrow stair into their side, from the market well to the palace.",
+          "exits": [
+            "greek-well",
+            "greek-palace"
+          ],
+          "road": [
+            "greek-well",
+            "greek-palace"
+          ],
+          "backdrop": "assets/greek-drama/lane-theban-stair.webp",
+          "backdrops": [
+            {
+              "backdrop": "assets/greek-drama/lane-theban-stair-night.webp",
+              "requires": [
+                {
+                  "kind": "daylight",
+                  "phase": "night"
+                }
+              ]
+            }
+          ]
+        },
+        "greek-road-potters-lane": {
+          "name": "Potters’ Lane",
+          "seed": "Potters have built their kilns against the old stones between the Agora and Civic Avenue.",
+          "exits": [
+            "greek-athens",
+            "greek-civic-avenue"
+          ],
+          "road": [
+            "greek-athens",
+            "greek-civic-avenue"
+          ],
+          "backdrop": "assets/greek-drama/lane-potters-lane.webp",
+          "backdrops": [
+            {
+              "backdrop": "assets/greek-drama/lane-potters-lane-night.webp",
+              "requires": [
+                {
+                  "kind": "daylight",
+                  "phase": "night"
+                }
+              ]
+            }
+          ]
+        },
+        "greek-road-assembly-stair": {
+          "name": "The Assembly Stair",
+          "seed": "Citizens climb to the Assembly by a worn stair cut beside one far too tall for them.",
+          "exits": [
+            "greek-north-gate",
+            "greek-assembly"
+          ],
+          "road": [
+            "greek-north-gate",
+            "greek-assembly"
+          ],
+          "backdrop": "assets/greek-drama/lane-assembly-stair.webp",
+          "backdrops": [
+            {
+              "backdrop": "assets/greek-drama/lane-assembly-stair-night.webp",
+              "requires": [
+                {
+                  "kind": "daylight",
+                  "phase": "night"
+                }
+              ]
+            }
+          ]
+        },
+        "greek-road-academy-walk": {
+          "name": "The Olive Walk",
+          "seed": "A path runs under old olives from Colonus Grove to the Academy.",
+          "exits": [
+            "greek-colonus",
+            "greek-academy"
+          ],
+          "road": [
+            "greek-colonus",
+            "greek-academy"
+          ],
+          "backdrop": "assets/greek-drama/lane-academy-walk.webp",
+          "backdrops": [
+            {
+              "backdrop": "assets/greek-drama/lane-academy-walk-night.webp",
+              "requires": [
+                {
+                  "kind": "daylight",
+                  "phase": "night"
+                }
+              ]
+            }
+          ]
+        },
+        "greek-road-academy-passage": {
+          "name": "The Workshop Passage",
+          "seed": "A short passage leads from the garden walk to the workshop door.",
+          "exits": [
+            "greek-academy-walk",
+            "greek-academy-workshop"
+          ],
+          "road": [
+            "greek-academy-walk",
+            "greek-academy-workshop"
+          ],
+          "backdrop": "assets/greek-drama/lane-academy-passage.webp",
+          "backdrops": [
+            {
+              "backdrop": "assets/greek-drama/lane-academy-passage-night.webp",
+              "requires": [
+                {
+                  "kind": "daylight",
+                  "phase": "night"
+                }
+              ]
+            }
+          ]
+        },
+        "greek-road-barley-track": {
+          "name": "The Barley Track",
+          "seed": "The farm’s barley comes to the precinct by this track.",
+          "exits": [
+            "greek-eleusis-lower-precinct",
+            "greek-attic-farm"
+          ],
+          "road": [
+            "greek-eleusis-lower-precinct",
+            "greek-attic-farm"
+          ],
+          "backdrop": "assets/greek-drama/lane-barley-track.webp",
+          "backdrops": [
+            {
+              "backdrop": "assets/greek-drama/lane-barley-track-night.webp",
+              "requires": [
+                {
+                  "kind": "daylight",
+                  "phase": "night"
+                }
+              ]
+            }
+          ]
+        },
+        "greek-road-descent": {
+          "name": "The Descent",
+          "seed": "The steps go down, each as high as a knee. A smaller stair has been worn into one side.",
+          "exits": [
+            "greek-eleusis-lower-precinct",
+            "greek-underworld"
+          ],
+          "road": [
+            "greek-eleusis-lower-precinct",
+            "greek-underworld"
+          ],
+          "backdrop": "assets/greek-drama/lane-descent.webp",
+          "backdrops": [
+            {
+              "backdrop": "assets/greek-drama/lane-descent-night.webp",
+              "requires": [
+                {
+                  "kind": "daylight",
+                  "phase": "night"
+                }
+              ]
+            }
+          ]
+        },
+        "greek-road-market-track": {
+          "name": "The Market Track",
+          "seed": "Wine and salt pass each other on the track between the press and Acharnae.",
+          "exits": [
+            "greek-wine-press",
+            "greek-acharnae"
+          ],
+          "road": [
+            "greek-wine-press",
+            "greek-acharnae"
+          ],
+          "backdrop": "assets/greek-drama/lane-market-track.webp",
+          "backdrops": [
+            {
+              "backdrop": "assets/greek-drama/lane-market-track-night.webp",
+              "requires": [
+                {
+                  "kind": "daylight",
+                  "phase": "night"
+                }
+              ]
+            }
+          ]
+        },
+        "greek-road-ditch-path": {
+          "name": "The Ditch Path",
+          "seed": "The path follows the camp’s ditch from the ships to the lane where Ajax’s people live.",
+          "exits": [
+            "greek-greek-camp",
+            "greek-trojan-camp-lane"
+          ],
+          "road": [
+            "greek-greek-camp",
+            "greek-trojan-camp-lane"
+          ],
+          "backdrop": "assets/greek-drama/lane-ditch-path.webp",
+          "backdrops": [
+            {
+              "backdrop": "assets/greek-drama/lane-ditch-path-night.webp",
+              "requires": [
+                {
+                  "kind": "daylight",
+                  "phase": "night"
+                }
+              ]
+            }
+          ]
+        },
         "greek-road-saronic": {
           "name": "The Saronic Road",
           "seed": "The road runs west along the gulf from Piraeus Quays to the Argolid Crossroads.",
@@ -2351,8 +2616,7 @@
           "name": "Oedipus’s Palace Forecourt",
           "exits": [
             "greek-cadmea-street",
-            "greek-jocasta-rooms",
-            "greek-heracles-altar"
+            "greek-jocasta-rooms"
           ],
           "backdrop": "assets/greek-drama/repertoire-greek-oedipus-court.webp",
           "seed": "The plague has reached Thebes during Oedipus’s reign."
@@ -2406,7 +2670,7 @@
           "sanctuary": true,
           "name": "Zeus’s Altar in the House of Heracles",
           "exits": [
-            "greek-oedipus-court"
+            "greek-palace"
           ],
           "backdrop": "assets/greek-drama/repertoire-greek-heracles-altar.webp",
           "seed": "In an earlier generation, Lycus holds Thebes while Heracles is away."
@@ -2424,7 +2688,7 @@
         "greek-argive-jury": {
           "name": "The Jury Yard of Argos",
           "exits": [
-            "greek-argos-sanctuary"
+            "greek-road-argos-mycenae"
           ],
           "backdrop": "assets/greek-drama/repertoire-greek-argive-jury.webp",
           "seed": "Argos has convened judgment in the days after Clytemnestra’s death."
@@ -7734,7 +7998,7 @@
         },
         {
           "from": "greek-academy-walk",
-          "to": "greek-academy-workshop",
+          "to": "greek-road-academy-passage",
           "requires": [
             {
               "kind": "academy_open",
@@ -7855,7 +8119,7 @@
         },
         {
           "from": "greek-eleusis-lower-precinct",
-          "to": "greek-underworld",
+          "to": "greek-road-descent",
           "travelerRequires": [
             {
               "kind": "any",
@@ -17888,7 +18152,18 @@
           "greek-aether-bank",
           "greek-aether",
           "greek-aether-asphodel",
-          "greek-aether-reeds"
+          "greek-aether-reeds",
+          "greek-road-argos-corinth",
+          "greek-road-argos-mycenae",
+          "greek-road-theban-stair",
+          "greek-road-potters-lane",
+          "greek-road-assembly-stair",
+          "greek-road-academy-walk",
+          "greek-road-academy-passage",
+          "greek-road-barley-track",
+          "greek-road-descent",
+          "greek-road-market-track",
+          "greek-road-ditch-path"
         ],
         "avatars": [
           "greek-academy-socrates",
@@ -18577,6 +18852,7 @@
           "name": "Earth Beside the Ships",
           "places": [
             "greek-greek-camp",
+            "greek-road-ditch-path",
             "greek-trojan-camp-lane",
             "greek-ajax-landing",
             "greek-ajax-household",
@@ -18785,7 +19061,7 @@
           "posts": [
             {
               "from": "greek-argos-sanctuary",
-              "to": "greek-corinth"
+              "to": "greek-road-argos-corinth"
             }
           ],
           "want": "greek-shovel",
@@ -18812,7 +19088,7 @@
             },
             {
               "from": "greek-argos-sanctuary",
-              "to": "greek-corinth"
+              "to": "greek-road-argos-corinth"
             },
             {
               "from": "greek-road-athens-piraeus",

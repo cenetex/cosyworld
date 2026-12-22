@@ -24,7 +24,7 @@
     "bread": "greek-bread",
     "water": "greek-water-jar",
     "wheat": "greek-wheat",
-    "road": ["greek-courtyard", "greek-well", "greek-palace", "greek-sanctuary"]
+    "road": ["greek-courtyard", "greek-well", "greek-road-theban-stair", "greek-palace", "greek-sanctuary"]
   },
   "sharedWalks": {
     "greek-market-neighbor": {
@@ -34,6 +34,7 @@
         "greek-civic-avenue",
         "greek-city-road-fork",
         "greek-north-gate",
+        "greek-road-assembly-stair",
         "greek-assembly",
         "greek-demos-house"
       ]
@@ -50,7 +51,7 @@
     },
     {
       "from": "greek-argos-sanctuary",
-      "to": "greek-corinth"
+      "to": "greek-road-argos-corinth"
     },
     {
       "from": "greek-attic-farm",
