@@ -1,5 +1,6 @@
 import { samples } from "../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
+import { gladeWood } from "./glade-wood.mjs";
 
 const tau = 2 * Math.PI,
   sides = [-1, 1];
@@ -519,38 +520,33 @@ export function archiveWorld(g, { id, seed, night, painting = "", berthed = fals
   const clearing = name === "clearing",
     tea = name === "halfway-tea-garden";
   if (clearing || tea) {
-    block(0, 0.41, -3, 28, 0.24, 16, leaf[3], "#ae834a");
+    const glade = gladeWood({ triangle, quad, stroke }, samples(seed, id)("glade"));
+    const skip = (count) => { for (let k = 0; k < count; k++) roll(); };
+    block(0, 0.41, -3, 28, 0.24, 16, leaf[3], "#6b5c3a", leaf[3], 17);
+    glade.ground(tea
+      ? (x, z) => 1 - Math.hypot((x - 1.5) * .55, (z + 1.9) * .8)
+      : (x, z) => 1.5 - Math.min(Math.hypot(x * .55, z * .5), Math.abs(x - .3 - .4 * Math.sin(z)) + Math.max(0, -z) * .6));
     for (const s of sides) {
       for (let i = 0; i < 2; i++) tree(s * (4.44 - i * 1.74), 0.65, -0.71 - i * 3.23, 1.41 + i * 0.31);
       for (let j = 0; j < 13; j++) {
         const x = s * (3.46 + roll() * 7),
           z = -roll() * 8;
-        turn(
-          x,
-          0.61,
-          z,
-          [
-            [0, 0.54],
-            [0.88, 0.31],
-            [4.01, 0.246],
-            [7, 0.13],
-          ],
-          [ink, "#523932", "#846546", "#3a3439"],
-          8,
-        );
-        stone(x, 0.5, z, 0.81, 0.21 + roll() * 0.66, 0.62, leaf, 2);
+        skip(29);
+        glade.bole(x, z);
       }
     }
     for (let j = 0; j < 22; j++) {
       const x = j * 0.84 - 9;
-      stone(x, 0.44, -8.35, 1.8, 2.71 + roll() * 3.12, 1.22, leaf, 2);
+      skip(29);
       if (j % 2 === 0) bed(x * 0.37, 0.61, -4.42, 9);
     }
+    glade.behind();
     for (let i = 0; i < 180; i++) {
       const x = (roll() - 0.5) * 10,
         z = 3 - roll() * 10,
-        l = 0.046 + roll() * 0.175;
-      triangle([x - l, 0.666, z], [x, 0.666, z + 0.04], [x + l, 0.666, z - 0.03], leaf[i % 5]);
+        l = 0.018 + roll() * 0.05;
+      triangle([x - l, 0.666, z], [x, 0.666, z + l * .7], [x + l, 0.666, z - l * .4],
+        ["#9a7a3a", "#a8943f", "#667a36", "#8d5a34", "#788a3c"][i % 5], 17);
     }
     for (const d of sides) {
       for (let j = 0; j < 4; j++) {
@@ -574,8 +570,7 @@ export function archiveWorld(g, { id, seed, night, painting = "", berthed = fals
     }
     if (clearing) {
       const x = -1.22;
-      for (let i = 0; i < 35; i++)
-        stone(x + (roll() - 0.5) * 2.24, 0.49, -2 - roll(), 0.56, 0.38 + roll() * 0.56, 0.47, leaf, 2);
+      glade.thicket(x, 0.55, -2.45);
       timber(x, 1.04, -2.68, 1.09, 2, 0.91);
       for (let j = 0; j < 5; j++) block(x, 1.18 + j * 0.091, -2.62, 1.4 - j * 0.078, 0.084, 1.09, oak, brass);
       hoop(x, 2, -2.14, 0.29, gold, 3.42);
