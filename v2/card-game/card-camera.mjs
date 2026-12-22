@@ -125,8 +125,10 @@ export function followCamera(base, point, t, reverse) {
 
 export function cameraMove(duration = 510) {
   let key, from, current, start;
-  return (next, target, now, reduced) => {
-    if (!current || reduced || current.length !== target.length) from = null;
+  const pad = (camera, n) => camera.length < n
+    ? Array.from({ length: n }, (_, i) => camera[i] ?? +(i === 4)) : camera;
+  const move = (next, target, now, reduced) => {
+    if (!current || reduced) from = null;
     else if (key !== next) {
       from = current;
       start = now;
@@ -135,12 +137,18 @@ export function cameraMove(duration = 510) {
     const u = from ? smoothStep((now - start) / duration) : 1;
     if (u === 1) from = null;
     if (!from) return (current = target);
-    current = target.map((n, i) => from[i] + (n - from[i]) * u);
-    if (current.length >= 5) {
-      const turn = target[3] - from[3];
-      current[3] = from[3] + Math.atan2(Math.sin(turn), Math.cos(turn)) * u;
-      current[4] = from[4] * (target[4] / from[4]) ** u;
+    const size = Math.max(from.length, target.length);
+    const a = pad(from, size), b = pad(target, size);
+    current = b.map((n, i) => a[i] + (n - a[i]) * u);
+    if (size >= 5) {
+      const turn = b[3] - a[3];
+      current[3] = a[3] + Math.atan2(Math.sin(turn), Math.cos(turn)) * u;
+      current[4] = a[4] * (b[4] / a[4]) ** u;
     }
     return current;
   };
+  move.shift = (offset) => {
+    current &&= current.map((n, i) => n + (offset[i] ?? 0));
+  };
+  return move;
 }
