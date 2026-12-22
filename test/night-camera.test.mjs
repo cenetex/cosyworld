@@ -19,10 +19,10 @@ it("eases up while still and returns to travel faster, with instant reduced moti
   expect(tilt(true, 0)).toBe(0);
   expect(tilt(true, 825)).toBeCloseTo(.5);
   expect(tilt(true, 1650)).toBe(1);
-  expect(tilt(false, 1835)).toBeCloseTo(.5);
-  expect(tilt(false, 2020)).toBe(0);
-  expect(tilt(true, 2020, true)).toBe(1);
-  expect(tilt(false, 2020, true)).toBe(0);
+  expect(tilt(false, 2050)).toBeCloseTo(.5);
+  expect(tilt(false, 2450)).toBe(0);
+  expect(tilt(true, 2450, true)).toBe(1);
+  expect(tilt(false, 2450, true)).toBe(0);
 });
 
 it.each([[390, 844], [1400, 900], [844, 390]])("frames the stars above the traveller at %i × %i", (w, h) => {

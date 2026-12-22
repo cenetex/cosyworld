@@ -18,6 +18,7 @@ import {
   travelMs,
   walkMs,
 } from "./shore-route.mjs";
+import { walkTime, walkEase, walkShot } from "./walk-camera.mjs";
 import { stageLight } from "./stage-light-view.mjs";
 import { previewSign, realmPlaces, worldOrigin } from "./realm-routes.mjs";
 import { stageInk } from "./stage-ink.mjs";
@@ -421,7 +422,7 @@ export function createShoreView({
       frame = requestAnimationFrame(draw);
   }
   let focus, framing, live = null;
-  const move = cameraMove();
+  const move = cameraMove(900);
   const tilt = nightTilt();
   function figureAt(id) {
     const actor = id && state.actors.find(a => a.id === id && !a.leaving);
@@ -479,15 +480,21 @@ export function createShoreView({
     state.movingLens = camera !== target;
     return camera;
   }
-  function frameScene(base, now, w, h, floor, t) {
+  function walkView(t, w, h, floor, slots) {
+    const path = walk.route ?? state.region, leg = walk.leg;
+    const u = progress(t, walk.reverse);
+    const s = path.streamed || path.paths[leg].follow ? u : cameraBeat(leg, u);
+    const point = path.mark("vale", leg, u, groupClose(w, h, floor));
+    const camera = wideFrame(path.camera({ ...slots, leg, u: s }, w, h, floor), path.mark("vale", leg, s).y, w, h);
+    return { point, camera: walk.route?.kind !== "door" && !walk.route?.link
+      ? followCamera(camera, point, t, walk.reverse) : camera };
+  }
+  function frameScene(base, now, w, h, floor, t, slots) {
     if (walk || (!state.company && stage.hasAttribute("data-combat"))) {
       framing = focus = null;
-      if (walk && !state.reduced && walk.route?.kind !== "door" && !walk.route?.link) {
-        const pivot = (walk.route ?? state.region).mark("vale", walk.leg, walk.u, groupClose(w, h, floor));
-        base = followCamera(base, pivot, t, walk.reverse);
-      }
+      if (walk && !state.reduced) base = walkShot(walkView(t, w, h, floor, slots), t, w, h, floor);
       base[4] ??= 1;
-      return move(walk || null, base, now, !walk || state.reduced || !!walk.route);
+      return move(walk || null, base, now, !walk || state.reduced);
     }
     const cue = state.meeting;
     const fight = cue?.kind === "fight";
@@ -562,8 +569,6 @@ export function createShoreView({
       canvas.width = w;
       canvas.height = h;
     }
-    const t = reduced ? 1 : Math.min(1, Math.max(0, (now - start) / (walk ? (walk.ms ??= walkMs(walk.route ?? state.region, walk.leg)) : travelMs)));
-    if (walk) walk.u = progress(t, walk.reverse);
     const { region, style, site } = state;
     state.deck = gpu.rooms?.motion?.(time);
     const view = walk || site;
@@ -572,10 +577,17 @@ export function createShoreView({
       ? (dockTop - rect.top) / height - 0.03 : 1;
     const goal = Math.max(0.5, Math.min(shoreFloor(height), clear));
     const [level] = raiseFloor(goal, [goal], now, reduced);
+    const slots = { departureSlot: walk?.departureSlot,
+      lastSlot: state.actors.reduce((last, actor) => actor.leaving ? last : Math.max(last, actor.slot ?? 0), 0) };
+    if (walk && !reduced)
+      walk.ms ??= walkTime(x => walkView(x, width, height, level, slots),
+        walkMs(walk.route ?? state.region, walk.leg) + 350);
+    const x = Math.min(1, Math.max(0, (now - start) / (walk?.ms ?? travelMs)));
+    const t = reduced ? 1 : walk ? walkEase(x, walk.ms) : x;
+    if (walk) walk.u = progress(t, walk.reverse);
     const path = walk?.route ?? region;
     const shot = { leg: view.leg, u: path.streamed || path.paths[view.leg].follow ? view.u : cameraBeat(view.leg, view.u) };
-    shot.lastSlot = state.actors.reduce((last, actor) => actor.leaving ? last : Math.max(last, actor.slot ?? 0), 0);
-    shot.departureSlot = walk?.departureSlot;
+    Object.assign(shot, slots);
     const base = wideFrame(path.camera(shot, width, height, level),
       path.mark("vale", shot.leg, shot.u).y, width, height);
     if (!walk && framing?.subject && (framing.w !== width || framing.h !== height)) {
@@ -583,7 +595,7 @@ export function createShoreView({
       else advance(state, null, base, level, t, rect, cast);
     }
     const moving = state.movingLens;
-    const viewCamera = frameScene(base, now, width, height, level, t);
+    const viewCamera = frameScene(base, now, width, height, level, t, slots);
     const mark = path.mark("vale", shot.leg, shot.u);
     const idle = !walk && !state.meeting && !focus && !state.frame && !state.inkShot && !stage.hasAttribute("data-combat");
     const gaze = tilt(idle && state.night && openSky(state.id, stage.dataset.exposure), now, reduced);
@@ -731,7 +743,10 @@ export function createShoreView({
     if (stage.hasAttribute("data-shore-preparing") && models &&
         state.actors.every(({figure}) => !figure.hasAttribute("data-shore-pending")))
       revealOpening();
-    if (walk && t >= 1) land();
+    if (walk && t >= 1) {
+      state.continuous = true;
+      land();
+    }
     cost = performance.now() - t0;
     pace.drew(now);
     if (!reduced) schedule();
@@ -810,6 +825,7 @@ export function createShoreView({
         walk.pool = state.pool;
       }
       if (walk?.route) {
+        move.shift(walk.route.shift);
         walk.origins = new Map(state.actors.map(a => [a.id, placement.get(a.figure)?.point]));
         walk.palette = state.palette;
         walk.haze = state.haze;
