@@ -1,6 +1,7 @@
 import { link } from "./render/tracing.mjs";
 import { stageInk } from "./stage-ink.mjs";
 import { cityGrade } from "./city-grades.mjs";
+import { blackFog, fogUniforms, setFog } from "./black-fog.mjs";
 
 const plain = cityGrade("");
 
@@ -51,7 +52,7 @@ float noise(vec2 p){
   f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
 }
-
+${blackFog}
 vec3 toLinear(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));}
 vec3 toDisplay(vec3 c){c=clamp(c,0.,1.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
 vec3 oklab(vec3 c){
@@ -94,13 +95,18 @@ void main(){
   float near=smoothstep(60.,4.,m);
   float backdrop=sky?1.:(1.-figure)*max(step(id,.3),smoothstep(150.,240.,m));
 
+  vec2 spot=pc/size;
+  float held=sky?0.:lamplit(placeOf(spot,m));
+  float swell=fog.x*(1.-.8*held)*mix(1.,.55,figure)*(.35+.65*near);
+  float press=.35+1.3*noise(pc*.021+vec2(3.,9.));
   float radius=mix(mix(1.,1.6,near),1.8,figure);
   float here=logDepth(pc);
   float jump=0.,change=0.,mean=0.;
   bool mine=id>.7;
   for(int i=0;i<8;i++){
     float a=float(i)*.785398;
-    vec2 q=pc+radius*vec2(cos(a),sin(a));
+    vec2 way=vec2(cos(a),sin(a));
+    vec2 q=pc+radius*(1.+2.4*swell*press*smoothstep(-.35,1.,dot(way,vec2(.6,-.8))))*way;
     float there=logDepth(q);
     jump=max(jump,there-here);
     float other=tag(q);
@@ -114,7 +120,7 @@ void main(){
   float line=max(outline,fold)*(.82+.18*noise(pc*.02+here));
   // Boldest on figures, thinner on walls and ground, gone on far land and the backdrop.
   float reach=(1.-smoothstep(12.,70.,m))*mix(.75,.55,ground);
-  vec2 spot=pc/size;
+  reach=mix(reach,1.,.7*swell*(1.-smoothstep(20.,90.,m)));
   float edge=smoothstep(.35,.72,length((spot-.5)*vec2(size.x/size.y,1.)));
   line=clamp(line*mix(reach,1.,figure)*(1.-backdrop)*(1.-.45*edge),0.,1.);
 
@@ -140,9 +146,14 @@ void main(){
   vec3 painted=display(lab);
   float tooth=noise(pc*.55)+.5*noise(pc*1.7)-.75;
   painted*=1.+.05*tooth*smoothstep(.3,.65,lab.x)*(1.-figure)*(1.-backdrop)*(1.-.5*edge);
-  painted*=1.-mix(.6,.78,figure)*line;
+  float brush=smoothstep(.55,.8,noise(mat2(.86,.5,-.5,.86)*pc*vec2(.014,.17)+9.));
+  painted*=1.-.34*swell*brush*(1.-smoothstep(.2,.55,lab.x))*(1.-figure)*(1.-backdrop);
+  painted=mix(painted*(1.-mix(.6,.78,figure)*line),vec3(.014,.01,.024),swell*line*.85);
+  painted=staged(painted,placeOf(spot,m),m,figure,m>230.);
+  painted=hazed(painted,placeOf(spot,m),m,ground,figure);
+  painted=blackened(mix(seen,painted,fade),spot,m,m>230.,figure,held);
   if(lines)painted=vec3(line);
-  color=vec4(painted,fade);
+  color=vec4(painted,1.);
 }`;
 
 export function inkPainter(gl, weak) {
@@ -207,8 +218,8 @@ export function inkPainter(gl, weak) {
     }
     return null;
   }
-  function draw(x, y, darkness = 0, castPaint = null, grade = plain) {
-    if (failed || darkness >= 1 || !x || !y) return fallback(x, y, darkness, castPaint);
+  function draw(x, y, darkness = 0, castPaint = null, grade = plain, fog = null) {
+    if (failed || (darkness >= 1 && !fog?.fog[0]) || !x || !y) return fallback(x, y, darkness, castPaint);
     const target = sceneTarget(x, y);
     if (!target) {
       const seen = [...pairs.values()].map(({ color }) => sizes.get(color)).filter(Boolean)
@@ -223,7 +234,7 @@ export function inkPainter(gl, weak) {
       gl.colorMask(true, true, true, true);
       if (!program) {
         program = link(gl, screen, paint);
-        uniforms = Object.fromEntries(["frame", "scene", "depth", "lines", "fade", "size", "tint", "tone"]
+        uniforms = Object.fromEntries(["frame", "scene", "depth", "lines", "fade", "size", "tint", "tone", ...fogUniforms]
           .map(name => [name, gl.getUniformLocation(program, name)]));
         copy = gl.createTexture();
         copyFrame = gl.createFramebuffer();
@@ -256,10 +267,11 @@ export function inkPainter(gl, weak) {
         gl.uniform1i(uniforms[name], unit);
       });
       gl.uniform1i(uniforms.lines, Number(linesOnly));
-      gl.uniform1f(uniforms.fade, 1 - darkness);
+      gl.uniform1f(uniforms.fade, Math.max(0, 1 - darkness));
       gl.uniform2f(uniforms.size, x, y);
       gl.uniform4f(uniforms.tint, grade[0], grade[1], grade[2], grade[3]);
       gl.uniform3f(uniforms.tone, grade[4], grade[5], grade[6]);
+      setFog(gl, uniforms, fog, weak);
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
