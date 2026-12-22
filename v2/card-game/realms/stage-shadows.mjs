@@ -35,13 +35,54 @@ float contact(vec3 p){
   for(int i=0;i<6;i++){
     if(i>=propCount)break;
     vec4 foot=contacts[i];
-    vec3 d=(p-foot.xyz-vec3(.08,0.,-.07)*foot.w)/foot.w;
-    float v=length(d*vec3(1.,3.2,1.24));
-    occlusion=max(occlusion,1.-smoothstep(.066,.58,v));
+    vec3 d=(p-foot.xyz)/foot.w;
+    float level=1.-smoothstep(.03,.17,abs(d.y));
+    float core=1.-smoothstep(.08,.46,length(d.xz*vec2(1.,1.35)));
+    vec2 along=vec2(dot(d.xz,vec2(.75,-.66))-.38,dot(d.xz,vec2(.66,.75)));
+    float tail=1.-smoothstep(.25,1.,length(along*vec2(1.35,3.1)));
+    occlusion=max(occlusion,level*max(core,.68*tail));
   }
   return occlusion;
 }
+
+uniform vec4 flames[4];
+vec3 flamePools(vec3 c, vec3 p, vec3 n, float daub, float flicker){
+  float warmth=0.;
+  for(int i=0;i<4;i++){
+    if(flames[i].w<=0.)break;
+    vec3 v=flames[i].xyz-p;
+    float r2=dot(v*vec3(1.,.62,1.),v*vec3(1.,.62,1.));
+    float reach=1.-smoothstep(0.,1.,r2/15.);
+    float facing=.4+.6*max(0.,dot(n,v)*inversesqrt(r2+.05));
+    warmth+=flames[i].w*reach*reach*facing/(.8+.4*r2);
+  }
+  warmth=min(.72,warmth*flicker);
+  return c*(1.+vec3(2.7,1.25,.1)*warmth)+vec3(.24,.105,.015)*warmth*(.5+daub);
+}
 `;
+
+export function flameLights(vertices) {
+  const fires = [];
+  for (let i = 0; i < vertices.length; i += 21) {
+    const kind = vertices[i + 6], r = vertices[i + 3], g = vertices[i + 4], b = vertices[i + 5];
+    if ((kind !== 3 && kind !== 4) || r < .85 || g > .94 || r - b < .34) continue;
+    const at = [0, 1, 2].map((j) => (vertices[i + j] + vertices[i + 7 + j] + vertices[i + 14 + j]) / 3);
+    const u = [0, 1, 2].map((j) => vertices[i + 7 + j] - vertices[i + j]);
+    const v = [0, 1, 2].map((j) => vertices[i + 14 + j] - vertices[i + j]);
+    const area = .5 * Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]);
+    const fire = fires.find((f) => Math.hypot(f.at[0] - at[0], f.at[1] - at[1], f.at[2] - at[2]) < .8);
+    if (!fire) fires.push({ at, area });
+    else {
+      const share = area / (fire.area + area || 1);
+      fire.at = fire.at.map((n, j) => n + (at[j] - n) * share);
+      fire.area += area;
+    }
+  }
+  const lights = new Float32Array(16);
+  fires.filter((f) => f.area > .006).sort((a, b) => b.area - a.area).slice(0, 4)
+    .forEach((f, i) => lights.set([...f.at, Math.min(1, .5 + 2 * Math.sqrt(f.area))], 4 * i));
+  return lights;
+}
 
 const vertex = `#version 300 es
 precision highp float;
@@ -54,6 +95,19 @@ uniform float visibility;
 void main(){
   if(visibility<=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;
 }`;
+
+export function nearFlames(parts, [x, y, z]) {
+  const fires = [];
+  for (const { flames, matrix, visibility = 1 } of parts) {
+    if (!flames || matrix || visibility <= 0) continue;
+    for (let i = 0; i < flames.length && flames[i + 3] > 0; i += 4)
+      fires.push([flames[i], flames[i + 1], flames[i + 2], flames[i + 3] * visibility]);
+  }
+  const reach = ([a, b, c]) => Math.hypot(a - x, b - y, c - z);
+  const lights = new Float32Array(16);
+  fires.sort((a, b) => reach(a) - reach(b)).slice(0, 4).forEach((fire, i) => lights.set(fire, 4 * i));
+  return lights;
+}
 
 export function sunMap(gl) {
   const program = link(gl, vertex, fragment);
