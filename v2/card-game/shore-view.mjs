@@ -669,7 +669,7 @@ export function createShoreView({
       const light = stageLight(stage);
       const palette = state.palette = light.outside;
       state.colorAt(palette, light.hour);
-      const lights = gpu.sampleLights?.(camera, walk ? t : 1) ?? sceneLights(style, camera, time, light.hour);
+      const lights = gpu.sampleLights?.(camera, walk ? t : 1, light.hour) ?? sceneLights(style, camera, time, light.hour);
       const atmosphere = path.link?.form === "mirror" && path.a.id === "pond" ? walk.source : style;
       water.set(atmosphere.water ?? palette.water);
       air.set(atmosphere.air ?? palette.air);
