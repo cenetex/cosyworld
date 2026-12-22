@@ -16,6 +16,15 @@ function roof({ block, quad, triangle, stroke }, x, y, z, width, depth, rise, ti
     block(x, y-.11, z+s*f, width+.1, .11, .13, tile, gold);
   }
   stroke([corner(-1,f), peak(f), corner(1,f)], lime, 3.8);
+  for (const s of [-1, 0, 1]) {
+    const [a, b, c] = s ? corner(s,f) : peak(f);
+    triangle([a-.12,b,c+.08], [a+.12,b,c+.08], [a,b+.32,c+.08], "#e2995a");
+  }
+  for (const s of sides) for (let i = 1; i < 7; i++) {
+    const t = i / 7, a = x + s * width / 2 * (1-t), b = y + rise * t, c = z + f + .03;
+    stroke([[a, b - .03, c], [a, b + .09, c]], i % 2 ? "#e2995a" : "#8e3f39", 5);
+  }
+  stroke([corner(-1,f), peak(f), corner(1,f)].map(([a,b,c]) => [a, b - .09, c + .02]), ink, 2.4);
 }
 
 function seat({ block }, x, z, paint, width = 1.82) {
@@ -80,7 +89,8 @@ function argos(art, name, closed) {
   if (palace) {
     block(0,.62,-5,8.62,h-.38,1,clay);
     block(0,.65,-4.48,2.17,2.69,.1,ink);
-    gate(art,-4.12,false,clay,gold);
+    for (const s of sides) art.facade(s*2.88, .65, -4.5, 2.85, 3.0, { pier: "#ffdcae", band: "#bd4f38", ground: "#eab583" });
+    gate(art,-4.12,false,"#e8a878",gold);
     roof(art,0,h+.21,-4.28,9.26,2.3,.69,clay,ochre);
   }
   if (!shore) tree(1.68,.65,-6.72,1.36);
@@ -98,13 +108,36 @@ function argos(art, name, closed) {
   }
 }
 
+function vine({ triangle, roll }, x, y, i) {
+  const fan = (u, v, z, r, color) => {
+    const at = k => [u+r*Math.cos(k*Math.PI/4), v+r*.82*Math.sin(k*Math.PI/4), z];
+    for (let k=0;k<8;k++) triangle([u,v,z+.02], at(k), at(k+1), color, 2);
+  };
+  for (let j=0;j<4;j++)
+    fan(x+(roll()-.5)*.42, y-roll()*.24, -2.2+j*.014, .1+.07*roll(), ["#14281f","#1d3527","#27442d","#20392a"][j]);
+  if (i%3) return;
+  const u = x+(roll()-.5)*.2;
+  for (let row=0;row<4;row++) for (let k=0;k<4-row;k++)
+    fan(u+(k-(3-row)/2)*.075, y-.3-row*.07, -2.13+row*.004, .047, (row+k)%2 ? "#5c2f5e" : "#7b4174");
+}
+
+function ashlar({ block, quad }, x, y, z, w, h, d, paint, lit, shade) {
+  block(x, y, z, w, h - .07, d, paint, paint, shade);
+  const at = (u, v, c) => [x + u * (w / 2 - c), y + h - .07 + v, z + d / 2 - c];
+  quad(at(-1,0,0), at(1,0,0), at(1,.07,.07), at(-1,.07,.07), lit);
+  quad(at(-1,.07,.07), at(1,.07,.07), [x+w/2-.07,y+h,z-d/2], [x-w/2+.07,y+h,z-d/2], lit);
+}
+
 function eleusis(art, lower, closed) {
-  const { block, turn, stroke, triangle } = art;
+  const { block, turn, stroke, triangle, facade } = art;
   const bronze = "#b57341";
   for (const s of sides) {
     block(s*3.16,.61,-3.52,3.7,2.84,1.39,plum,"#8c5460",ink);
     block(s*3.89,.61,-2.19,1.52,1.58,1.65,"#724351",bronze,plum);
     block(s*3.38,.61,-1.32,2.57,.73,.41,plum,bronze);
+    const paint = { pier: "#c08a6c", band: "#8e3a3e" };
+    facade(s*3.66, .65, -2.82, 2.68, 2.72, paint);
+    block(s*3.38,1.34,-1.32,2.64,.09,.49,"#c08a6c","#f1c99a",bronze);
     const x = s*1.99;
     block(x,1.21,-2.79,.81,1.8,.12,ink);
     for (const u of [-.45,.45]) block(x+u,1.17,-2.68,.083,1.85,.24,bronze);
@@ -116,6 +149,11 @@ function eleusis(art, lower, closed) {
   }
   block(0,3.37,-3.52,10.1,.22,1.69,bronze,gold);
   roof(art,0,3.69,-3.54,10.14,1.99,lower ? .39 : 1.14,plum,ink);
+  if (!lower) for (let i=0;i<16;i++) {
+    const at = (k, r) => [r*Math.sin(k*Math.PI/8), 4.17+r*Math.cos(k*Math.PI/8), -2.52];
+    triangle([0,4.17,-2.52], at(i,.34), at(i+1,.34), i%2 ? gold : "#8e3a3e");
+    stroke([at(i,.4), at(i+1,.4)], "#f8d09a", 2.4);
+  }
   if (lower) gate(art,-3.24,closed,bronze,"#476361");
   else {
     block(0,.65,-3.57,3,2.73,.48,ink);
@@ -178,7 +216,18 @@ function athens(art, name, closed, vessel) {
       }
     }
     block(0,3.11,-3.21,10.12,.27,1.44,lapis,gold);
+    for (let i=-11;i<=11;i++) block(i*.44,2.99,-2.53,.13,.13,.16,cedar,gold);
     roof(art,0,3.49,-3.21,10,1.45,.49,clay,lime);
+    if (market) {
+      for (const s of sides) art.facade(s*2.85,.65,-3.34,3.42,2.46,{ pier: "#f0b880", band: "#a8301f", ground: "#1c6470" });
+      for (let i=0;i<32;i++) {
+        const x = -5.12+i*.32;
+        art.quad([x,3.36,-2.34],[x+.32,3.36,-2.34],[x+.32,3.9,-2.9],[x,3.9,-2.9],i%2 ? "#c65b3a" : "#a2432f");
+        art.triangle([x+.04,3.37,-2.32],[x+.16,3.25,-2.32],[x+.28,3.37,-2.32],"#e2995a");
+        stroke([[x,3.37,-2.32],[x,3.91,-2.89]],"#f4b47a",2.2);
+      }
+      stroke([[-5.12,3.91,-2.89],[5.12,3.91,-2.89]],lime,3);
+    }
     for (let i=-18;i<=18;i++) stroke([[i*.26,3.14,-2.48],[i*.26,3.33,-2.48]],lime,2.6);
     if (!market) tree(-3.83,.65,-2.19,1.08);
     if (name === "demos-house") {
@@ -213,6 +262,8 @@ function house(art, name) {
   block(0,2.94,-3.19,2.16,.2,.36,timber,gold);
   for (const s of sides) {
     const x = s*2.32;
+    art.facade(s*2.62, hearth ? .65 : 1.5, -3.2, 3.1, h - (hearth ? .7 : 1.55), hearth ? { pier: "#ffdcae", band: "#b9452f", ground: "#e8b486" }
+      : { pier: cedar, band: paint, field: "#20558b" });
     if (gallery) {
       block(x,3.06,-2.22,3.68,.24,2.21,cedar,gold);
       block(x,3.3,-3.18,2.73,1.64,.24,fig);
@@ -229,7 +280,7 @@ function house(art, name) {
       else column(u,.65,-1.45,h-.65,.2);
     }
     if (hearth) {
-      for (let j=0;j<6;j++) block(x,.65+j*.45,-3.15,1.9,.42,.27,j%2 ? "#805040" : cedar);
+      seat(art,x,-2.6,"#8e4a3c",1.5);
       block(x,3.17,-2.1,2.81,.23,2.24,timber);
     } else {
       seat(art,x,-2.35,paint);
@@ -369,9 +420,14 @@ export function workYard(art, name) {
   if (name==="colonus") {
     tree(-2.65,.65,-4.32,1.36);
     tree(1.79,.65,-5.68,1.17);
-    for (const x of [-3.62,-1.49,1.02,2.62]) column(x,.65,-2.63,2.74,.13);
+    for (const x of [-3.62,-1.49,1.02,2.62]) column(x,.65,-2.63,2.74,.16);
     for (const s of sides) {
-      block(s*2.26,3.39,-2.63,2.77,.16,.41,"#497767",lime);
+      block(s*2.26,3.39,-2.63,2.77,.2,.41,"#497767",lime);
+      for (let i=-3;i<=3;i++) {
+        const x = s*2.26 + i*.4;
+        block(x,3.59,-2.72,.12,.13,.96,cedar,gold);
+        vine(art, x, 3.64, i);
+      }
       seat(art,s*1.93,-3.32,"#577768");
     }
     return;
@@ -525,9 +581,31 @@ function orchard(art, wine, rows) {
   }
 }
 
+function verge({ quad, triangle, stroke, roll }) {
+  const flat = (a,b,c,d,y,color) => quad([a,y,c],[b,y,c],[b,y,d],[a,y,d],color);
+  const run = (x, z, dx, dz, n) => {
+    for (let i=0;i<n;i++) {
+      const a = x+dx*i, c = z+dz*i, w = dx ? .56 : .34, d = dx ? .34 : .56;
+      if (roll() > .12) {
+        flat(a-w/2,a+w/2,c-d/2,c+d/2,.655,i%2 ? "#a9503d" : "#b9694a");
+        flat(a-w/5,a+w/5,c-d/5,c+d/5,.657,i%2 ? "#f1cc94" : "#2d5f70");
+      }
+      stroke(dx ? [[a-.29,.659,c+d/2],[a+.29,.659,c+d/2]] : [[a-Math.sign(x)*w/2,.659,c-.29],[a-Math.sign(x)*w/2,.659,c+.29]],"#7a5348",2);
+      if (dx || roll() > .55) continue;
+      for (let k=0;k<3;k++) {
+        const u = a+Math.sign(x)*(.26+roll()*.25), v = c+roll()*.4;
+        triangle([u-.06,.65,v],[u+.06,.65,v],[u+(roll()-.5)*.15,.8+roll()*.14,v],k%2 ? "#687e3d" : "#8f9446",2);
+      }
+    }
+  };
+  for (const s of sides) run(s*3.92,-2.7,0,.57,7);
+  run(-3.64,-2.98,.56,0,14);
+}
+
 export function aegeanView(art, name, night, berthed = false) {
   const { block, stroke, quad, roll, cypress }=art;
   edges(art,name);
+  if (hasTown(name) && !/camp|troy|ajax|road|susa/.test(name)) verge(art);
   const ridge = ["#574553","#96685c","#c99166","#f4c780"];
   const islands = ["#495375","#576d86","#718c92","#afb9a4"];
   if (name==="susa") {
@@ -625,6 +703,7 @@ function sanctuary(art) {
   const {block,frieze,column}=art;
   block(0,.64,-5.07,9.43,6.04,.71,"#713e42");
   block(-.34,1.13,-4.58,2.47,4.66,.53,"#3f2939");
+  for (const s of sides) art.facade(-.34+s*3.18, 1.29, -4.71, 3.05, 3.9, { pier: "#c08a6c" });
   for(const s of sides) {
     const x=-.34+s*1.29;
     block(x,1.29,-4.27,.21,4.56,.66,cedar,lime,ink);
@@ -647,6 +726,7 @@ function ionCourt(art) {
     scarp(art,x,-6.39,2.92,6.41+roll()*3.1,["#49344b","#624858","#8b605d","#bd8358"]);
   }
   block(-3.42,.64,-2.43,1.47,4.83,2.33,plum,clay,ink);
+  art.facade(-3.42,.65,-1.26,1.47,3.7,{ pier: "#c08a6c", band: "#8e3a3e" });
   stoa(art,-2.43,-1.52,3,cedar);
   for(const s of sides) stairs(art,.34+2.17*s,-2.78,1.88,6);
   block(.2,.65,-3.51,2.72,.78,2.13,cedar,lime);
@@ -763,8 +843,12 @@ function edges(art,name) {
     shade(art,-1.76,-1.98,4.07,2.69,"#724841");
   }
   if(name==="argive-farm" || name==="attic-farm" || name==="acharnae-stall") {
-    for(let j=0;j<3;j++) for(let i=0;i<4;i++)
-      block(.88+i*.52+j*.12,.65+j*.29,-2.67,.507,.279,.49,"#aa6b43","#dda65a",cedar);
+    for(let j=0;j<3;j++) for(let i=0;i<4-(j>1);i++)
+      ashlar(art,.88+i*.52+j*.18,.65+j*.28,-2.67+.03*((i+j)%2),.49,.27+.02*(i%2),.49,(i+j)%3?"#aa6b43":"#96604a","#dda65a",cedar);
+    for(let i=0;i<11;i++) {
+      const x=.7+i*.21, h=.83+.13*Math.sin(i*2.3);
+      art.triangle([x-.08,.65,-2.37],[x+.08,.65,-2.37],[x+.05*Math.sin(i),h,-2.34],i%2?"#687e3d":"#9a9a44",2);
+    }
     shade(art,-3.51,-2.74,3.17,4.26,"#926044");
     block(-2.29,3.24,-2.85,2.24,.14,.19,cedar);
     block(-2.29,3.38,-2.88,2.41,.16,.78,clay,ochre,ink);

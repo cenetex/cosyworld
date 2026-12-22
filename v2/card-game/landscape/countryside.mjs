@@ -927,6 +927,7 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
       if (!floor && !site.id.startsWith("greek-") &&
           (l > x + 6 || r < x - 6 || f < z - 7 || b > z + 5))
         return blocked(l, r, low, high, b, f);
+      if (site.id === "willows-thicket" && r < x + 6 && high - low < .002 && Math.abs(high - y - .65) < .002) return false;
       if (!blocked(l, r, low, high, b, f, mask)) return false;
       if (floor && high - low < .32) {
         for (let a = Math.floor(l - x); a <= r - x; a++)

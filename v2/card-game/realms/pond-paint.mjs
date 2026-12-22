@@ -3,7 +3,7 @@ const identity = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
 import { amber, skyPalette } from "../stage-palette.mjs";
 import { link, paperContours, tracer } from "../render/tracing.mjs";
 import { brush as loadBrush } from "../render/paint.mjs";
-import { shade, sunMap } from "./stage-shadows.mjs";
+import { flameLights, nearFlames, shade, sunMap } from "./stage-shadows.mjs";
 import { constellations } from "./constellations.mjs";
 import { realmSky } from "./realm-sky.mjs";
 const emptySky = new Float32Array(548);
@@ -134,6 +134,7 @@ void main(){
  bool prop=preview||mat==7.;
  bool timber=mat==1.||mat==8.;
  bool foliage=mat==2.;
+ bool soft=mat==17.;
  if(foliage)n=unit(mix(n,vec3(sin(at.x*.9)*.35,.86,cos(at.z*.9)*.35),.65),vec3(0.,1.,0.));
  vec2 uv=axis.y>.64?at.xz:(axis.x>axis.z?at.zy:at.xy);
  uv*=preview?2.:prop?5.:1.;
@@ -144,7 +145,7 @@ void main(){
  drag.y+=(timber?.012:.026)*sin(drag.x*6.+drag.y*2.)+.051*broad;
  float grain=texture(brushMap,drag*vec2(7.,39.)/256.).r;
  float dry=texture(brushMap,drag*vec2(24.,113.)/256.).r;
- if(!prop && (timber || foliage || (mat<.5 && local.y<.66 && axis.y>.64))){
+ if(!prop && (timber || foliage || ((mat<.5 || soft) && local.y<.66 && axis.y>.64))){
    float fade=smoothstep(5.,14.,d);
    grain=mix(grain,.5,fade);
    dry=mix(dry,.5,fade);
@@ -181,14 +182,22 @@ void main(){
    stone=mix(stone,stone*vec3(.62,.58,.6),crack);
    c=mix(c,stone,.78*(1.-.8*snow)*(1.-smoothstep(9.,18.,d)));
  }
+ if(soft){
+   float near=1.-smoothstep(8.,20.,d);
+   float patchy=noise(uv*1.35+.9*broad)+.45*noise(uv*3.7);
+   c*=mix(vec3(.8,.84,.9),vec3(1.11,1.07,.9),smoothstep(.45,1.,patchy));
+   float tuft=smoothstep(.56,.72,noise(uv*vec2(13.,27.))+.5*(grain-.5));
+   float fleck=smoothstep(.66,.8,noise(uv*31.+7.));
+   c*=1.+near*(.12*fleck-.14*tuft);
+ }
  float stroke=smoothstep(.55,.73,daub)-smoothstep(.56,.78,1.-daub);
  c+=(.043+.116*col)*(.55*stroke+.36*(grain-.5)+.35*(dry-.5))*vec3(1.,.85,.67);
  if(foliage){
    float leaf=smoothstep(.417,.573,.59*broad+.41*grain+.085*n.y);
    float crown=(smoothstep(-.12,.02,key)+smoothstep(.3,.42,key)+.5*smoothstep(.62,.72,key+.1*leaf))/2.5;
-   c*=mix(vec3(.38,.6,.86),vec3(1.54,1.38,.84),.45*leaf+.55*crown);
+   c*=mix(vec3(.38,.6,.86),vec3(1.18,1.26,.92),.45*leaf+.55*crown);
    float rim=1.-smoothstep(.05,.63,abs(dot(n,toEye)));
-   c+=vec3(.31,.218,.06)*smoothstep(.612,.723,daub+.104*rim+.073*sun);
+   c+=vec3(.18,.17,.05)*smoothstep(.612,.723,daub+.104*rim+.073*sun);
    c+=vec3(.16,.15,.06)*rim*rim*smoothstep(-.3,.2,-sun);
    c*=mix(vec3(.81,.88,.96),vec3(1.12,1.05,.96),light);
  }
@@ -262,7 +271,7 @@ void main(){
      float plane=smoothstep(.454,.536,daub+.089*key);
      c+=vec3(.09,.048,-.028)*(plane-.5)*sunlight;
    }
-   if(mat<.5 && local.y<.66){
+   if((mat<.5 || soft) && local.y<.66){
      vec2 ground=at.xz+vec2(at.z*.54,0.);
      float patchiness=noise(ground*.78)+.39*noise(ground*3.3)+.15*broad;
      float shade=.63*(1.-smoothstep(.38,.61,patchiness));
@@ -280,6 +289,8 @@ void main(){
    float fire=lights[i].w*breathe*(mat==4.?.27:bounce)*reach/(.42+r2);
    c+=vec3(1.,.47,.12)*(.28+.48*c)*fire*(.87+.26*daub);
  }
+ if(realm!=0 && darkness>0. && (mat<2.5 || mat>4.5))
+   c=flamePools(c,rest,n*sign(dot(n,toEye)),daub,darkness*(1.+.07*sin(clock*5.3+at.x*2.)));
  if(!prop && realm!=3){
    float farMix=smoothstep(12.,36.,d);
    vec3 distant=mix(c,vec3(dot(c,vec3(.25,.62,.13))),.38);
@@ -303,6 +314,15 @@ void main(){
    vec3 vapor=realm==3?mix(vec3(.244,.35,.59),vec3(.485,.61,.745),drift):mix(pearl,lunar,darkness);
    c=mix(c,realm==3?vapor:mix(air,vapor,.44),density*aerial);
    c=mix(c,vapor,density*layers);
+ }
+ if(realm!=0 && foliage && col.g>col.r)c.r=mix(c.r,min(c.r,c.g*.76),smoothstep(.35,.7,c.g));
+ float peak=max(c.r,max(c.g,c.b));
+ float knee=foliage?.56:.7;
+ if(realm!=0 && peak>knee && (mat<2.5 || mat>4.5)){
+   float over=peak-knee;
+   c*=(knee+(1.-knee)*over/(over+1.2*(1.-knee)))/peak;
+   float luma=dot(c,vec3(.3,.56,.14));
+   c=mix(c,luma*vec3(1.08,.99,.86),(foliage?.12:.3)*smoothstep(0.,.5,over));
  }
  if(mirror<0.){
    float t=gl_FragCoord.y;
@@ -471,6 +491,7 @@ export function painter(gl, sharedDepth = false) {
           "figure",
           "lightCount",
           "lights[0]",
+          "flames[0]",
           "lightCenter",
           "castShadows",
           "sunDepth",
@@ -498,6 +519,7 @@ export function painter(gl, sharedDepth = false) {
       faces,
       edges,
       lights,
+      flames: lights?.length ? null : flameLights(vertices),
       count,
       dispose() {
         faces.dispose();
@@ -614,6 +636,7 @@ export function painter(gl, sharedDepth = false) {
     const count = contacts ? packContacts(contacts, supports) : 0;
     gl.uniform1i(u.propCount, count);
     if (count) gl.uniform4fv(u["contacts[0]"], supports, 0, count * 4);
+    gl.uniform4fv(u["flames[0]"], nearFlames(parts, camera));
     const zeroPose = [0, 0, 0, 0];
     for (const direction of location && skyTo === 0 ? [-1, 1] : [mirror]) {
       gl.uniform1f(u.mirror, direction);
