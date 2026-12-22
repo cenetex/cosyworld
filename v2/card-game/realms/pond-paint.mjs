@@ -95,6 +95,67 @@ const paint =
 ${shade}
 in vec3 world,col;
 flat in float mat;
+vec3 flagstones(vec3 c, vec3 base, vec3 local, vec2 site, vec2 a, float light, float near){
+  vec2 town=floor(site*2.+.5);
+  float key=rand(town*.013+.31);
+  vec2 cell=floor(a), g=local.xz;
+  float pick=rand(cell+town*.37);
+  vec3 tint=pick<.17?vec3(1.02,.87,.78):pick>.84?vec3(.87,.91,.95):vec3(1.);
+  c*=mix(vec3(1.),tint,near);
+  float wear=noise(g*1.3+key*9.)+.5*noise(g*4.1+key*5.);
+  c*=1.-.2*near*smoothstep(.78,1.12,wear);
+  vec2 seam=(.5-abs(fract(a)-.5))*vec2(1.19,.72);
+  float edge=min(seam.x,seam.y);
+  float side=smoothstep(.35,2.3,abs(local.x+.35));
+  float creep=noise(g*2.1+key*17.)+.3*noise(g*13.)+.22*side;
+  float tuft=(1.-smoothstep(.02,.045+.09*noise(g*9.),edge))*smoothstep(.76,.96,creep);
+  vec3 green=mix(vec3(.2,.27,.13),vec3(.52,.54,.22),noise(g*31.))*(.7+.45*light);
+  c=mix(c,green,.75*near*tuft*smoothstep(0.,.75,haze));
+  float grit=smoothstep(.74,.84,noise(g*vec2(19.,27.)+key*3.))*smoothstep(.4,.75,noise(g*1.9+key*11.)+.2*side);
+  c*=1.-.22*near*grit;
+  float chip=smoothstep(.8,.88,noise(g*vec2(23.,31.)+key*29.))*smoothstep(.55,.8,noise(g*2.4));
+  c+=vec3(.14,.11,.06)*near*chip*light;
+  if(base.r-base.b<.26 && rand(town*7.31+113.7)<.5){
+    float design=floor(rand(town.yx*1.7+19.3)*3.);
+    float depth=rand(town*2.3+7.1);
+    float z=depth<.33?-1.35:depth<.66?-.85:2.2;
+    float v=(local.z-z)/(z<0.?.48:.34);
+    float band=step(abs(v-.5),.5);
+    for(int i=0;i<6;i++){
+      if(i>=propCount)break;
+      vec4 foot=contacts[i];
+      if(abs(foot.w-.72)>.001)band*=smoothstep(.6,.95,length((world.xz-foot.xz)*vec2(1.,.8)));
+    }
+    float run=local.x/.42+key*4.;
+    float u=abs(fract(run)-.5);
+    float diamond=u*1.15+abs(v-.5);
+    float rule=step(abs(abs(v-.5)-.42),.055);
+    float motif=design<.5?max(step(diamond,.2),step(abs(diamond-.4),.045)*step(abs(v-.5),.33)):
+      design<1.5?step(abs(v-.5-.2*sin(run*6.28318)),.085):step(abs(abs(v-.5)-.17),.055);
+    vec3 field=key<.34?vec3(.66,.3,.22):key<.67?vec3(.21,.37,.53):vec3(.34,.4,.32);
+    vec3 inlay=mix(field,vec3(.92,.8,.58),max(rule,motif))*(.62+.5*light)*(1.-.22*smoothstep(.7,1.1,wear));
+    c=mix(c,inlay,.82*band*near*(1.-.7*grit));
+  }
+  return c;
+}
+vec3 starFloor(vec3 c, vec2 p, vec2 world, float near){
+  float r=length(p);
+  float ring=floor(r/.46);
+  float turn=atan(p.y,p.x)*(1./6.28318)*(10.+ring*5.)+.37*ring;
+  float pick=rand(vec2(ring,floor(turn))+.5);
+  c*=1.+near*.3*(pick-.5);
+  float joint=min((.5-abs(fract(r/.46)-.5))*.46,(.5-abs(fract(turn)-.5))*r*6.28318/(10.+ring*5.));
+  c=mix(c,vec3(.07,.06,.14),.55*near*(1.-smoothstep(.006,.018,joint))*step(.4,r));
+  float cloud=noise(world*1.1)+.5*noise(world*2.9);
+  float vein=1.-smoothstep(.0,.05,abs(noise(world*1.7+cloud)-.5));
+  c=mix(c,vec3(.42,.46,.78),.3*near*vein*smoothstep(.45,.9,cloud));
+  c+=vec3(.05,.015,.09)*near*smoothstep(.75,1.1,cloud);
+  vec2 q=world*7.;
+  vec2 star=floor(q), off=fract(q)-.5-.5*(vec2(rand(star+2.),rand(star+5.))-.5);
+  float dot1=(1.-smoothstep(.04,.13,length(off)))*step(.86,rand(star+9.));
+  c=mix(c,vec3(.75,.84,1.),.75*near*dot1);
+  return c;
+}
 uniform sampler2D brushMap;
 uniform bool preview,figure;
 uniform float visibility;
@@ -161,8 +222,10 @@ void main(){
  vec3 c=col*mix(vec3(.74,.73,.82),vec3(1.10,1.06,1.00),light);
  if(!prop)c+=col*vec3(.095,.04,-.018)*(1.-smoothstep(.0,.17,abs(key)));
  if(paved){
-   vec2 a=at.xz*vec2(1.08,1.67)+.02*(broad-.5);
-   a.x+=.5*mod(floor(a.y),2.);
+   bool slabbed=realm<3 && col.r-col.b<.38 && col.r-col.b>.1;
+   float row=(3.36-local.z)/.72;
+   vec2 a=(slabbed?vec2(local.x/1.19+.5*mod(floor(row),2.)+.5,row):at.xz*vec2(1.08,1.67))+.02*(broad-.5);
+   if(!slabbed)a.x+=.5*mod(floor(a.y),2.);
    float calm=smoothstep(5.5,13.,d);
    vec2 seam=.5-abs(fract(a)-.5);
    float edge=min(seam.x,seam.y);
@@ -181,7 +244,10 @@ void main(){
    stone+=vec3(.12,.1,.065)*bevel*(1.-crack)*light;
    stone=mix(stone,stone*vec3(.62,.58,.6),crack);
    c=mix(c,stone,.78*(1.-.8*snow)*(1.-smoothstep(9.,18.,d)));
+   if(slabbed && local.y>.6)c=flagstones(c,col,local,at.xz-local.xz,a,light,1.-smoothstep(8.,14.,d));
  }
+ if(realm==3 && (mat<.5 || mat==6.) && axis.y>.9 && local.y>.6 && local.y<.68)
+   c=starFloor(c,local.xz,at.xz,1.-smoothstep(8.,14.,d));
  if(soft){
    float near=1.-smoothstep(8.,20.,d);
    float patchy=noise(uv*1.35+.9*broad)+.45*noise(uv*3.7);
@@ -240,7 +306,14 @@ void main(){
  }
  if(propCount>0 && mat!=7. && axis.y>.46){
    float occlusion=contact(world)*smoothstep(.46,.85,axis.y);
-   c*=1.-vec3(.67,.62,.51)*occlusion;
+   float standing=0.;
+   for(int i=0;i<6;i++){
+     if(i>=propCount)break;
+     vec4 foot=contacts[i];
+     if(foot.w<.6 || abs(world.y-foot.y)>.12)continue;
+     standing=max(standing,1.-smoothstep(.12,.62,length((world.xz-foot.xz)*vec2(1.,1.5))));
+   }
+   c*=1.-vec3(.67,.62,.51)*max(occlusion,.55*standing*smoothstep(.46,.85,axis.y));
  }
  if(realm==0 && !preview && (mat<2.5||mat>4.5)){
    float bank=1.-smoothstep(.06,1.85,abs(world.y));
