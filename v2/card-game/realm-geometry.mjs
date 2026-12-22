@@ -419,7 +419,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
         const vertices = translate(batch.vertices.slice(), 9, cell);
         if (vertices.length) addBatch({ vertices, material: batch.material, source: set.materials[batch.material] }, cell.phase);
       }
-      for (const [x, y, z, p] of set.lights)
+      for (const [x, y, z, p] of set.night && set.quayLamp ? [...set.lights, [...set.quayLamp, 1.16]] : set.lights)
         lamps.push([x + cell.offset[0], y + cell.offset[1], z + cell.offset[2], p, cell.phase]);
     }
   }
