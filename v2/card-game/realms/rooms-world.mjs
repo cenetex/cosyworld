@@ -1,5 +1,6 @@
 import { samples } from "../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
+import { radioDecor } from "./station-decor.mjs";
 
 import { ink, ruby, teal, cream, courtyardWings, brickPier, glasshouse, lockers, booth, labRoof, lunchCounter, cabinet, workbench } from "./ruby-campus.mjs";
 
@@ -884,6 +885,7 @@ function station(a, id, open, exit) {
   };
   room(parlour ? "#c7844d" : teal, false, exit);
   planks(kitchen || dispatch || booth);
+  if (!parlour) radioDecor(a, kitchen ? "kitchen" : dispatch ? "dispatch" : booth ? "booth" : "listening");
   if (kitchen) {
     for (let i = 0; i < 5; i++) {
       const x = 1.06 + i * 0.94;
@@ -1055,7 +1057,7 @@ function station(a, id, open, exit) {
         [w / 2, 0.654 + i * 0.002, -2],
         [w / 2, 0.654 + i * 0.002, t],
         [-w / 2, 0.654 + i * 0.002, t],
-        [ruby, brass, "#8f403e"][i],
+        [ruby, brass, "#8f403e"][i], 17,
       );
     }
     for (const f of sides)
