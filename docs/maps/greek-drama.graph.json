@@ -2687,16 +2687,16 @@
                 },
                 {
                   "op": "atom",
-                  "atom": "box_opened(box=greek-underworld)"
+                  "atom": "box_opened(box=greek-road-descent)"
                 }
               ]
             }
           ]
         },
-        "words": "(the traveler holds Death Curse or The Underworld Landing has been opened in this world)",
-        "ids": "(the traveler holds greek-doom-card or greek-underworld has been opened in this world)",
+        "words": "(the traveler holds Death Curse or The Descent has been opened in this world)",
+        "ids": "(the traveler holds greek-doom-card or greek-road-descent has been opened in this world)",
         "latch": [
-          "box_opened(box=greek-underworld)"
+          "box_opened(box=greek-road-descent)"
         ],
         "live": [
           "holding(item=greek-doom-card,role=actor)"
@@ -2708,7 +2708,7 @@
         },
         "prerequisites": {
           "box": [
-            "greek-underworld"
+            "greek-road-descent"
           ],
           "item": [
             "greek-doom-card"
@@ -27391,7 +27391,7 @@
         "resident:greek-polynices-shade"
       ],
       "route:greek-eleusis-lower-precinct>greek-road-descent": [
-        "box:greek-underworld",
+        "box:greek-road-descent",
         "item:greek-doom-card",
         "resident:undefined"
       ],
@@ -27737,10 +27737,10 @@
       "class": "latch",
       "words": "greek-thebans and greek-argives are at war"
     },
-    "box_opened(box=greek-underworld)": {
+    "box_opened(box=greek-road-descent)": {
       "kind": "box_opened",
       "class": "latch",
-      "words": "greek-underworld has been opened in this world"
+      "words": "greek-road-descent has been opened in this world"
     },
     "choice_unset(key=greek-acharnae-quay-order)": {
       "kind": "choice_unset",
