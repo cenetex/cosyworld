@@ -15,6 +15,7 @@ import { geometry, objectModel } from "./realms/pond-world.mjs";
 import { distanceHaze, sceneBuilder, skyFor } from "./realms/stage-meta.mjs";
 import { celestialHorizon } from "./landscape/celestial-horizon.mjs";
 import { hillTowns } from "./landscape/hill-towns.mjs";
+import { lastStone, seesLastStone } from "./landscape/last-stone.mjs";
 import { countryside, solarTerraces } from "./landscape/countryside.mjs";
 import { cloudSea } from "./landscape/clouds.mjs";
 import { floorMarks, floorMesh, floorSupport } from "./realms/stage-floor.mjs";
@@ -455,6 +456,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   if (aloft && !country) batches.push(...buildTerrain(kit => cloudSea(kit, { terraces: solarTerraces(), seed: style.seed, origin: fixed })));
   if (!batches.length)
     batches.push(...buildTerrain(({ box }) => box("#292439", [0, /^(greek-ship|greek-scylla)$/.test(site.id) ? -2 : 0.25, 0], [6.6, 0.48, 3.8])));
+  if (seesLastStone(site)) batches.push(...buildTerrain(kit => lastStone(kit, fixed, style.night)));
   if (views.length || /^(elysium-|greek-(aether|underworld))/.test(site.id))
     batches.push(...buildTerrain(kit => {
       if (views.length) hillTowns(kit, views, fixed, walk, style.night);
