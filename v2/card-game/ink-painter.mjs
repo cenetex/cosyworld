@@ -1,20 +1,21 @@
 import { link } from "./render/tracing.mjs";
 import { stageInk } from "./stage-ink.mjs";
+import { cityGrade } from "./city-grades.mjs";
+
+const plain = cityGrade("");
 
 // The ink painter: keeps the engine's own hues and adds line, air and grain.
 // Lines are a darker shade of the colour under them, boldest on figures and
-// near; far land and the sky change only in lightness, never in hue.
-// On by default on .dev; ?ink=1 or ?ink=0 overrides; ?ink=lines shows only the
-// lines, as the mask for the colour check (v2/scripts/ink-colour-check.mjs).
+// near; far land and the sky change in lightness, and in hue by city.
+// On by default; ?ink=0 turns it off; ?ink=lines shows only the lines, as the
+// mask for the colour check (v2/scripts/ink-colour-check.mjs).
 export function inkLinesOnly(address = globalThis.location) {
   return new URLSearchParams(address?.search || "").get("ink") === "lines";
 }
 
 export function inkPainterChosen(address = globalThis.location) {
   const asked = new URLSearchParams(address?.search || "").get("ink");
-  if (asked === "1" || asked === "on" || asked === "lines") return true;
-  if (asked === "0" || asked === "off") return false;
-  return address?.hostname === "cosyworld.fly.dev";
+  return asked !== "0" && asked !== "off";
 }
 
 const screen = `#version 300 es
@@ -31,6 +32,8 @@ uniform highp sampler2D frame, scene, depth;
 uniform bool lines;
 uniform float fade;
 uniform vec2 size;
+uniform vec4 tint;
+uniform vec3 tone;
 in vec2 uv;
 out vec4 color;
 
@@ -127,6 +130,13 @@ void main(){
     }
   }
   lab.x+=.07*smoothstep(.1,.5,rim)*(1.-lab.x);
+  float amount=(1.-.65*figure)*(sky?.4:1.);
+  vec2 city=mix(tint.xy,tint.zw,smoothstep(.3,.85,lab.x));
+  city*=1.-.55*smoothstep(.03,.14,dot(lab.yz,city)/max(length(city),.001));
+  float strong=length(lab.yz);
+  vec2 hue=lab.yz*mix(1.,min(1.,(.1+.4*max(0.,strong-.1))/max(strong,.001)),step(.001,dot(abs(tint),vec4(1.))));
+  lab.yz=mix(lab.yz,hue*tone.x+city*smoothstep(0.,.25,lab.x),amount);
+  lab.x+=amount*(tone.y*(lab.x-.62)*lab.x+tone.z*lab.x);
   vec3 painted=display(lab);
   float tooth=noise(pc*.55)+.5*noise(pc*1.7)-.75;
   painted*=1.+.05*tooth*smoothstep(.3,.65,lab.x)*(1.-figure)*(1.-backdrop)*(1.-.5*edge);
@@ -197,7 +207,7 @@ export function inkPainter(gl, weak) {
     }
     return null;
   }
-  function draw(x, y, darkness = 0, castPaint = null) {
+  function draw(x, y, darkness = 0, castPaint = null, grade = plain) {
     if (failed || darkness >= 1 || !x || !y) return fallback(x, y, darkness, castPaint);
     const target = sceneTarget(x, y);
     if (!target) {
@@ -213,7 +223,7 @@ export function inkPainter(gl, weak) {
       gl.colorMask(true, true, true, true);
       if (!program) {
         program = link(gl, screen, paint);
-        uniforms = Object.fromEntries(["frame", "scene", "depth", "lines", "fade", "size"]
+        uniforms = Object.fromEntries(["frame", "scene", "depth", "lines", "fade", "size", "tint", "tone"]
           .map(name => [name, gl.getUniformLocation(program, name)]));
         copy = gl.createTexture();
         copyFrame = gl.createFramebuffer();
@@ -248,6 +258,8 @@ export function inkPainter(gl, weak) {
       gl.uniform1i(uniforms.lines, Number(linesOnly));
       gl.uniform1f(uniforms.fade, 1 - darkness);
       gl.uniform2f(uniforms.size, x, y);
+      gl.uniform4f(uniforms.tint, grade[0], grade[1], grade[2], grade[3]);
+      gl.uniform3f(uniforms.tone, grade[4], grade[5], grade[6]);
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
       gl.drawArrays(gl.TRIANGLES, 0, 3);

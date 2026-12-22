@@ -23,6 +23,7 @@ import { previewSign, realmPlaces, worldOrigin } from "./realm-routes.mjs";
 import { stageInk } from "./stage-ink.mjs";
 import { inkPainter, inkPainterChosen } from "./ink-painter.mjs";
 import { inkShot } from "./ink-shots.mjs";
+import { cityGrade } from "./city-grades.mjs";
 import { weakDevice } from "./depth-parallax.mjs";
 import { renderDepth } from "./depth-parallax-view.mjs";
 import { imageUrl } from "./images.mjs";
@@ -517,7 +518,7 @@ export function createShoreView({
     const { width: w, height: h } = canvas;
     if (!gpu._frame(w, h, data[3], +(data[59]>0))) return fail();
     if (!stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'))
-      gpu.ink(w, h, gpu.darkness, data[15] < 0 ? null : models?.castPaint);
+      gpu.ink(w, h, gpu.darkness, data[15] < 0 ? null : models?.castPaint, gpu.grade);
     return true;
   }
   function draw(now) {
@@ -701,6 +702,9 @@ export function createShoreView({
       data[139] = walk ? t : 1;
       gpu.presented = state;
       gpu.darkness = input.trailDarkness;
+      if (walk) walk.leaving ??= gpu.graded ?? state.id;
+      else gpu.graded = state.id;
+      gpu.grade = cityGrade(state.id, walk ? walk.leaving : state.id, t);
       if (!present()) return;
       state.camera = camera;
       if (canvas.dataset.terrain !== region.id)
