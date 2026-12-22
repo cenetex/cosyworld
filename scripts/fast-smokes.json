@@ -5,9 +5,10 @@
     "jobs": 16,
     "sections": {
       "smoke-card-shore": {
-        "station": 180, "crossings": 380, "coastWalk": 230,
-        "escortWalk": 400, "meetings": 370, "standoff": 235,
-        "mirrorTap": 60, "pairPreview": 120, "trades": 180
+        "station": 300, "crossings": 380, "coastWalk": 230,
+        "escortWalk": 400, "meetings": 150, "standoff": 350,
+        "mirrorTap": 45, "pairPreview": 80, "trades": 130,
+        "figureTap": 180, "moves": 300
       }
     },
     "lanes": 1,

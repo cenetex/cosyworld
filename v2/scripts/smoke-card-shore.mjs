@@ -120,6 +120,17 @@ async function toggle(page) {
   await page.locator("#setting-shore3d").waitFor({ state: "hidden" });
   await closeSettings(page);
 }
+async function pondTable() {
+  const page = await scene();
+  await page.goto(url);
+  await page.locator("#hand .card").first().waitFor();
+  await revealOpening(page);
+  const [vale, pip, keeper] = ["vale", "moth", "keeper"].map(id => page.locator(`[data-shore-model="${id}"]`));
+  await vale.waitFor();
+  await pip.waitFor();
+  const save = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
+  return { page, vale, pip, keeper, save, stage: page.locator("#stage"), gpu: page.locator("#shore-canvas") };
+}
 async function station() {
   await checkTerrainBatches(browser, url);
   const page = await scene();
@@ -223,7 +234,18 @@ async function station() {
   await toggle(page);
   await model.waitFor();
   assert.equal(loads, 2);
-  await pip.waitFor();
+  await page.reload();
+  await model.waitFor();
+  assert.equal(await page.locator("#shore-toggle").isEnabled(), true);
+  assert.equal(await page.locator("#shore-toggle").getAttribute("aria-pressed"), "true");
+  assert.equal((await save()).revision, initial.revision);
+  console.log(
+    "Settings, persistence, fallback artwork and phone layout passed.",
+  );
+  await page.close();
+}
+async function figureTap() {
+  const { page, pip, save } = await pondTable();
   await settleHand(page);
   await selectCard(page, "lamp");
   const lit = await save();
@@ -235,14 +257,11 @@ async function station() {
   await page.mouse.click(body.x + body.width / 2, body.y + body.height * .36);
   await page.locator('#hand [data-card="moth"][aria-pressed="true"]').waitFor();
   assert.deepEqual(await save(), lit);
-  await page.reload();
-  await model.waitFor();
-  assert.equal(await page.locator("#shore-toggle").isEnabled(), true);
-  assert.equal(await page.locator("#shore-toggle").getAttribute("aria-pressed"), "true");
-  assert.equal((await save()).revision, lit.revision);
-  console.log(
-    "Settings, persistence, fallback artwork and phone layout passed.",
-  );
+  await page.close();
+}
+async function moves() {
+  const { page, vale, pip, keeper, save, stage, gpu } = await pondTable();
+  const initial = await save();
   for (const target of ["station", "behind-station", "station", "pond"]) {
     await revealOpening(page);
     await clearSelection(page);
@@ -262,7 +281,7 @@ async function station() {
     if (target === "station") {
       await keeper.waitFor();
       await pip.waitFor();
-      await model.waitFor();
+      await vale.waitFor();
       const station = await gpu.evaluate(measureCast);
       console.log("Station paint", station);
       assert.deepEqual(station.map(actor => actor.id).sort(), ["keeper","moth","vale"]);
@@ -317,6 +336,7 @@ const framing = {
 };
 async function crossings() {
   const walk = await scene();
+  await walk.clock.install();
   await walk.setViewportSize({width:390,height:844});
   await walk.emulateMedia({reducedMotion:"no-preference"});
   await walk.goto(url + "&shore=3d");
@@ -375,28 +395,25 @@ async function crossings() {
     }
   }
   // Sample the same moving frame for both avatars and the surrounding UI.
-  const [crossing] = await Promise.all([
-    walk.waitForFunction(() => {
-      const walkers = [...document.querySelectorAll("#stage [data-traversing][data-shore-model]")];
-      if (walkers.length !== 2) return false;
-      const [vale, pip] = ["vale", "moth"].map(id =>
-        walkers.find(el => el.dataset.shoreModel === id && el.dataset.traversing === id)?.getBoundingClientRect());
-      if (!vale || !pip || vale.x + vale.width / 2 <= pip.x + pip.width / 2 + 35) return false;
-      if (!walkers.every(el => {
-        const box = el.getBoundingClientRect(), center = box.left + box.width / 2;
-        return getComputedStyle(el).visibility === "visible" && center > 60 &&
-          center < innerWidth - 50 && box.height > 80 && box.height < 190;
-      })) return false;
-      const visible = selector => {
-        const el = document.querySelector(selector), box = el.getBoundingClientRect();
-        return getComputedStyle(el).visibility === "visible" && box.width > 0 && box.height > 0;
-      };
-      return { travel: visible("#travel-name"), shots: document.querySelectorAll("[data-shore-shot]").length,
-        dialogue: visible(".dialogue"), away: document.body.dataset.handAway };
-    }),
-    readyActionButton(walk, "move").click(),
-  ]);
-  assert.deepEqual(await crossing.jsonValue(), { travel: true, shots: 0, dialogue: false, away: "true" });
+  const crossing = await stepUntil(walk, "move", () => {
+    const walkers = [...document.querySelectorAll("#stage [data-traversing][data-shore-model]")];
+    if (walkers.length !== 2) return false;
+    const [vale, pip] = ["vale", "moth"].map(id =>
+      walkers.find(el => el.dataset.shoreModel === id && el.dataset.traversing === id)?.getBoundingClientRect());
+    if (!vale || !pip || vale.x + vale.width / 2 <= pip.x + pip.width / 2 + 35) return false;
+    if (!walkers.every(el => {
+      const box = el.getBoundingClientRect(), center = box.left + box.width / 2;
+      return getComputedStyle(el).visibility === "visible" && center > 60 &&
+        center < innerWidth - 50 && box.height > 80 && box.height < 190;
+    })) return false;
+    const visible = selector => {
+      const el = document.querySelector(selector), box = el.getBoundingClientRect();
+      return getComputedStyle(el).visibility === "visible" && box.width > 0 && box.height > 0;
+    };
+    return { travel: visible("#travel-name"), shots: document.querySelectorAll("[data-shore-shot]").length,
+      dialogue: visible(".dialogue"), away: document.body.dataset.handAway };
+  });
+  assert.deepEqual(crossing, { travel: true, shots: 0, dialogue: false, away: "true" });
   await walk.locator("#stage[data-shore-walking]").waitFor({state:"detached"});
   assert.equal(await walk.locator("[data-traversing]").count(),0);
   await walk.locator('[data-shore-model="keeper"]').waitFor();
@@ -611,19 +628,23 @@ async function escortWalk() {
   console.log("Ismene walked to Oedipus before becoming Tiresias in portrait.");
 
 }
-async function playMeeting(page, kind, observed) {
+async function stepUntil(page, kind, observed, step = (clock) => clock.fastForward(64)) {
   const action = readyActionButton(page, kind);
   await action.waitFor();
   await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1200)));
   await action.press("Enter");
-  for (let i = 0; i < 110; i++) {
-    if (kind === "attack") await page.clock.runFor(72);
-    else await page.clock.fastForward(softwareGpu && kind === "trade" ? 128 : 64);
-    if (await page.evaluate(observed)) break;
+  let seen;
+  for (let i = 0; i < 110 && !seen; i++) {
+    await step(page.clock);
+    seen = await page.evaluate(observed);
   }
-  assert(await page.evaluate(observed), kind + " completes the approach and contact");
+  assert(seen, kind + " is seen on the way");
   await page.clock.resume();
+  return seen;
 }
+const playMeeting = (page, kind, observed) => stepUntil(page, kind, observed,
+  (clock) => kind === "attack" ? clock.runFor(72)
+    : clock.fastForward(softwareGpu && kind === "trade" ? 128 : 64));
 const gateSave = encodeSave(ismeneOpening(true));
 async function pairPreview() {
   const phone = await scene(decodeSave(gateSave), undefined, softwareGpu);
@@ -1007,7 +1028,7 @@ async function mirrorTap() {
   assert.equal(await page.evaluate(key => localStorage.getItem(key), key), before);
   await page.close();
 }
-const checks = { mirrorTap, station, crossings, coastWalk, escortWalk, pairPreview, meetings, trades, standoff };
+const checks = { mirrorTap, station, figureTap, moves, crossings, coastWalk, escortWalk, pairPreview, meetings, trades, standoff };
 try {
   browser = await chromium.launch({
     args:

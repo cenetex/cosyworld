@@ -248,7 +248,7 @@ describe("fast check smoke packing", () => {
 
   it("runs every WebGL section once when the shore journey changes", () => {
     const packs = packSmokes(pick("v2/scripts/smoke-card-shore.mjs"), config);
-    const sections = ["mirrorTap", "station", "crossings", "coastWalk", "escortWalk", "pairPreview", "meetings", "trades", "standoff"];
+    const sections = ["mirrorTap", "station", "figureTap", "moves", "crossings", "coastWalk", "escortWalk", "pairPreview", "meetings", "trades", "standoff"];
     expect(split(packs).sort()).toEqual([
       ...config.core, ...sections.map(name => "smoke-card-shore:" + name),
     ].sort());
