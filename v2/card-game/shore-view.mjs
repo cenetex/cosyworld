@@ -429,6 +429,10 @@ export function createShoreView({
     const p = pose?.point && ((state.meeting ? pose.point : pose.home) ?? pose.point);
     return p ? { head: { ...p, y: p.y + pose.metres }, foot: p } : null;
   }
+  const footing = id => {
+    const pose = placement.get(state.actors.find(a => a.id === id && !a.leaving)?.figure);
+    return pose?.point ?? pose?.home;
+  };
   function inkFrame(w, h, floor) {
     if (!inkPainterChosen() || state.frame || state.meeting) return null;
     const cast = state.actors.filter(a => !a.leaving).map(a => a.id);
@@ -710,7 +714,7 @@ export function createShoreView({
         hour: light.hour, time, camera, projection: floorMark.projection,
         mist: dayMist[stage.dataset.exposure] ?? 0, air: palette.air,
         lights: [shadows.subarray(12, 16), ...lights],
-        sky: stage.dataset.exposure !== "underground", star: figureAt(state.traveler)?.foot, origin: data.subarray(136, 139),
+        sky: stage.dataset.exposure !== "underground", star: footing(state.traveler), origin: data.subarray(136, 139),
         sea: /^greek-/.test(state.id) ? .18 : undefined,
       });
       if (!present()) return;

@@ -99,6 +99,7 @@ vec3 staged(vec3 seen,vec3 p,float m,float figure,bool far){
   seen*=1.-dark*front*(1.-figure);
   seen*=1.+(.1+.1*fog.x)*pool*(1.-front)*(1.-figure);
   if(figure>.01){
+    seen*=1.+.22*figure*fog.x;
     vec3 n=normalize(cross(dFdx(p),dFdy(p)));
     float height=clamp((p.y-star.y)/1.8,0.,1.);
     float under=smoothstep(.35,-.6,n.y)*(1.-.75*height);
