@@ -42,7 +42,7 @@ const files = [
   "realms/stage-shadows.mjs",
   "realms/ornament.mjs",
   "realms/keepsakes.mjs",
-  "realms/archive-world.mjs",
+  "realms/archive-world.mjs", "realms/glade-wood.mjs",
   "realms/rooms-world.mjs", "realms/ruby-campus.mjs",
   "realms/woodland-world.mjs",
   "realms/home-world.mjs",
