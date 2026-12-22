@@ -33,6 +33,7 @@ import { buildTerrain, landscapeCache } from "./shore-terrain.mjs";
 import { backdrop as placePainting } from "./scene.mjs";
 import { sceneLights, sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
 import { openSky, nightTilt, skyCamera } from "./night-camera.mjs";
+import { wideFrame } from "./realms/pond-camera.mjs";
 import { cameraMove, cardCamera, followCamera } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
 import { advanceCompany, advanceResidents, companyCast, residentCast, meeting, combatRange, holdsConversation, releaseMeeting } from "./shore-company.mjs";
@@ -434,6 +435,8 @@ export function createShoreView({
   function compose(base, now, w, h, floor) {
     const ink = inkFrame(w, h, floor);
     state.inkShot = !!ink;
+    const inkKey = w > 1.2 * h ? ink?.key : undefined;
+    if (state.inkKey !== inkKey) { state.inkKey = inkKey; posed = null; }
     if (ink) {
       framing = null;
       const camera = move(ink.key, ink.camera, now, state.reduced || !state.continuous);
@@ -567,7 +570,8 @@ export function createShoreView({
     const shot = { leg: view.leg, u: path.streamed || path.paths[view.leg].follow ? view.u : cameraBeat(view.leg, view.u) };
     shot.lastSlot = state.actors.reduce((last, actor) => actor.leaving ? last : Math.max(last, actor.slot ?? 0), 0);
     shot.departureSlot = walk?.departureSlot;
-    const base = path.camera(shot, width, height, level);
+    const base = wideFrame(path.camera(shot, width, height, level),
+      path.mark("vale", shot.leg, shot.u).y, width, height);
     if (!walk && framing?.subject && (framing.w !== width || framing.h !== height)) {
       if (state.company) advanceCompany(state, null, base, level, t, rect, cast, now);
       else advance(state, null, base, level, t, rect, cast);
