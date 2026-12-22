@@ -150,7 +150,13 @@ function civic({ block, turn, tree, cypress, stone, quad, facade, frieze }, name
     for(let i=-2;i<6;i++) stone(i*1.32,.35,-4.48,1.52,1.85+.34*Math.sin(i),1.4,ashlar,0,true);
     stone(-3.21,.33,-3.87,2.7,1.42,1.95,ashlar,0,true);
     seat(-2.02,-2.77);
-    block(.46,.65,-2.57,1.66,1.01,.91,umber,teal);
+    block(.46,.65,-2.57,2.1,.16,1.25,ashlar[0],linen);
+    block(.46,.81,-2.57,1.8,.14,1.05,ashlar[1],linen);
+    block(.46,.95,-2.57,1.42,.6,.82,ashlar[2],linen,ashlar[0]);
+    for (const y of [1.02,1.42]) block(.46,y,-2.57,1.52,.07,.9,brick,honey);
+    for (let i=-2;i<=2;i++) block(.46+i*.26,1.13,-2.14,.11,.25,.03,teal);
+    block(.46,1.55,-2.57,1.66,.11,.98,linen,linen,ashlar[1]);
+    for (const s of sides) block(.46+s*.7,1.66,-2.57,.22,.22,.8,ashlar[2],linen);
     turn(.46,1.66,-2.57,[[0,.23],[.09,.23],[.32,.58],[.36,.58,honey],[.36,.52,linen],[.07,.23,umber]],[oak]);
   }
 }
@@ -246,12 +252,12 @@ function highway({block, tree, cypress, stone, temple, turn, quad, roll}, name, 
     .656+rise*t*t+h,-1.67-10*t];
   for(const s of fork?sides:[bend]) for(let i=0;i<34;i++){
     const band = (a,b,k,h) => quad(road(s,i/34,a,h),road(s,i/34,b,h),road(s,(i+1)/34,b,h),road(s,(i+1)/34,a,h),k);
-    band(-1.23,1.23,"#d9a46b");
+    band(-1.23,1.23,city?"#d9a46b":"#ab8463");
     for(const d of sides) {
       const bank = (j,x) => road(s,j/34,d*x);
       const foot = j => [bank(j,2.81)[0], .31, bank(j,2.81)[2]];
       quad(bank(i,1.23),bank(i+1,1.23),foot(i+1),foot(i),ashlar[i%4]);
-      band(.64*d,.69*d,"#ae754c",.004);
+      band(.64*d,.69*d,"#8c684c",.004);
       if (city) band(1.16*d,1.23*d,linen,.006);
       else if(i%2===1 && (!fork || s===d || i>=12)) {
         const [x,y,z]=road(s,i/34,1.42*d);

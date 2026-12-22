@@ -651,6 +651,8 @@ const files = [
   "landscape/looking-glass.mjs", "landscape/street-sets.mjs",
   "realm-scenes.mjs", "realm-geometry.mjs", "realm-routes.mjs",
   "realms/aegean-landmarks.mjs",
+  "realms/aegean-ground.mjs",
+  "realms/aegean-marks.mjs",
   "realms/aegean-towns.mjs",
   "shore-forest.mjs",
   "shore-thebes.mjs",

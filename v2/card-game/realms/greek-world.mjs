@@ -9,6 +9,7 @@ import { samples } from "../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
 import { aegeanLandmarks, parapet, townWindow } from "./aegean-landmarks.mjs";
 import { academyWorld } from "./academy-world.mjs";
+import { grounds } from "./aegean-ground.mjs";
 
 const marble = ["#d8c2a4", "#dfcba9", "#d3b99a", "#cbb192", "#e3cfb1"];
 const clay = ["#a94f37", "#c36a49", "#ae5240", "#82403e"];
@@ -239,10 +240,13 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed, berth, 
   for (let j = 0; j < 14; j++) {
     const z = 3 - j * slab;
     if (!road && (sea || hereafter) && z < -2.5) break;
+    if (grounds[name]) for (const x of [-6, .1, 6.2])
+      block(x, 0.45, z, 6.1, 0.2, slab, "#7c6258", "#7c6258", "#7c6258");
     for (let i = -7; i <= 7; i++) {
       const x = (i + (j % 2) * 0.5) * 1.19;
       const c = hereafter ? "#6a5975" : floor[Math.floor(roll() * 5)];
       const w = 1.19;
+      if (grounds[name]) continue;
       block(x, 0.45, z, w, 0.2, slab, "#7c6258", c, "#7c6258");
       stroke(
         [

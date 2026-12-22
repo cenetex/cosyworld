@@ -1,0 +1,194 @@
+const sides = [-1, 1], tau = 2 * Math.PI;
+const wood = "#6d3f36", pitch = "#3a2634", linen = "#ffe5b0", stone = "#c9a183", red = "#a8382f";
+
+function mound({ quad, triangle }, x, z, r, h) {
+  const at = (i, k, y) => [x + r * k * Math.cos(i * tau / 14), y, z + r * .5 * k * Math.sin(i * tau / 14)];
+  for (let i = 0; i < 14; i++) {
+    quad(at(i, 1, .65), at(i + 1, 1, .65), at(i + 1, .66, .65 + h * .7), at(i, .66, .65 + h * .7),
+      ["#96704a", "#a98256"][i % 2]);
+    triangle(at(i, .66, .65 + h * .7), at(i + 1, .66, .65 + h * .7), [x, .65 + h, z],
+      ["#77804a", "#8d9250"][i % 2]);
+  }
+}
+
+function fire({ block, triangle }, x, z, size) {
+  for (const s of sides) block(x, .65 + (s > 0 ? .13 : 0), z, s > 0 ? .2 : 1.15, .14, s > 0 ? .9 : .22, wood, "#9c5a42", pitch);
+  for (const [u, h, w, lean, k] of [[-.27, .7, .13, -.1, "#c2462a"], [.25, .85, .14, .12, "#dd5a28"], [-.08, 1.15, .15, .06, "#f4782c"],
+    [.1, .65, .12, -.08, "#ff9b3d"], [-.02, .42, .09, .02, "#ffd46a"]])
+    triangle([x + (u - w) * size, .9, z + h * .03], [x + (u + w) * size, .9, z + h * .03],
+      [x + (u + lean) * size, .9 + h * size, z], k, 4);
+}
+
+function hull({ quad, triangle, stroke }, x, z, s, length) {
+  const at = (t, part, side) => {
+    const beam = .62 * Math.pow(Math.sin(Math.PI * (.08 + .84 * t)), .7);
+    const lift = .55 * Math.pow(1 - t, 3) + .4 * Math.pow(t, 4);
+    const [wide, high] = [[0, .05], [.8, .3], [1, .78]][part];
+    return [x + s * length * t, .66 + high + lift * (part ? 1 : .7), z + side * beam * wide - part * .05];
+  };
+  const n = 10;
+  for (let i = 0; i < n; i++) {
+    const a = i / n, b = (i + 1) / n;
+    quad(at(a, 2, -1), at(b, 2, -1), at(b, 1, -1), at(a, 1, -1), "#5f3a35");
+    quad(at(a, 0, 1), at(b, 0, 1), at(b, 1, 1), at(a, 1, 1), "#7a4432");
+    quad(at(a, 1, 1), at(b, 1, 1), at(b, 2, 1), at(a, 2, 1), i % 2 ? "#b5714a" : "#a9683f");
+    stroke([at(a, 1, 1.03), at(b, 1, 1.03)], pitch, 4);
+    stroke([at(a, 2, 1.02), at(b, 2, 1.02)], "#f0c184", 4.5);
+    stroke([at(a, 2, -1), at(b, 2, -1)], "#e0a86c", 3);
+    if (i > 1 && i < 9) {
+      stroke([at(a, 2, -1), at(a, 1, -.4), at(a, 1, .4), at(a, 2, 1)], "#8a5238", 4);
+      stroke([at(a, 1, 1.04), at(a, 2, 1.04)], "#8a5238", 1.5);
+    }
+  }
+  for (const [end, dir] of [[0, -1], [1, 1]]) {
+    const keel = at(end, 0, 0), rail = at(end, 2, 0);
+    triangle(keel, at(end, 2, 1), at(end, 2, -1), "#8f5538");
+    stroke([keel, rail, [rail[0] + s * dir * .25, rail[1] + .42, rail[2]], [rail[0] + s * dir * .05, rail[1] + .68, rail[2]]], pitch, 9);
+  }
+  const eye = at(.13, 2, 1.06);
+  for (const [r, k] of [[.15, linen], [.07, pitch]])
+    triangle([eye[0] - r, eye[1] - .2, eye[2]], [eye[0] + r, eye[1] - .2, eye[2]], [eye[0], eye[1] - .2 + r, eye[2]], k),
+    triangle([eye[0] - r, eye[1] - .2, eye[2]], [eye[0], eye[1] - .2 - r, eye[2]], [eye[0] + r, eye[1] - .2, eye[2]], k);
+}
+
+function herm({ block, triangle }, x, z, h = 1.6) {
+  block(x, .65, z, .62, .14, .5, "#8a6a66", stone);
+  block(x, .79, z, .34, h, .28, stone, linen, "#9a7670");
+  block(x, .79 + h, z, .4, .34, .34, "#b98d74", linen);
+  triangle([x - .24, 1.13 + h, z + .18], [x + .24, 1.13 + h, z + .18], [x, 1.36 + h, z], "#e8c797");
+}
+
+function flowers({ triangle, roll }, color, n, spread = 3.4) {
+  for (let i = 0; i < n; i++) {
+    const x = (i % 2 ? 1 : -1) * (2.1 + roll() * spread), z = .8 - roll() * 4.6, y = .78 + roll() * .2;
+    triangle([x - .08, y, z], [x + .08, y, z], [x, y + .11, z + .02], color, 2);
+  }
+}
+
+function bush({ stone: rock }, x, z, size, tones) {
+  rock(x, .6, z, size, size * .95, size * .7, tones, 2);
+}
+
+function pine({ block, triangle }, x, z, h, lean) {
+  block(x, .65, z, .13, h * .55, .13, wood);
+  for (let i = 0; i < 4; i++) {
+    const y = .65 + h * (.36 + i * .17), w = h * (.24 - i * .04), u = x + lean * i;
+    triangle([u - w, y, z + .02 * i], [u + w * .9, y + .05, z + .02 * i], [u + lean, y + h * .2, z], i % 2 ? "#35594a" : "#2a4742", 2);
+  }
+}
+
+function bareTree({ stroke }, x, z) {
+  stroke([[x, .65, z], [x - .1, 1.7, z], [x + .25, 2.5, z]], pitch, 13);
+  for (const path of [[[-.1, 1.7], [-.8, 2.3], [-1.1, 2.9]], [[.25, 2.5], [.9, 2.8], [1.3, 2.7]], [[.25, 2.5], [.1, 3.3]]])
+    stroke(path.map(([u, y]) => [x + u, y, z]), pitch, 6);
+}
+
+function tent({ block, quad, triangle, stroke }, x, z, w, h, cloth, band) {
+  const top = .65 + h, f = z + .8, b = z - .8;
+  for (const s of sides) {
+    const eave = x + s * w / 2;
+    quad([eave, .65, f], [eave, .65, b], [x, top, b], [x, top, f], s > 0 ? cloth : linen);
+    for (let i = 1; i < 4; i++) {
+      const t = i / 4;
+      stroke([[x + s * w / 2 * (1 - t), .65 + h * t, f + .01], [x + s * w / 2 * (1 - t), .65 + h * t, b]], band, 5);
+    }
+  }
+  triangle([x - w / 2, .65, f], [x + w / 2, .65, f], [x, top, f], cloth);
+  triangle([x - w * .18, .65, f + .02], [x + w * .18, .65, f + .02], [x, .65 + h * .66, f + .02], pitch);
+  block(x, top, z, .09, .55, .09, wood);
+  triangle([x, top + .55, z], [x, top + .2, z], [x + .65, top + .4, z], band, 2);
+}
+
+const marks = {
+  marathon(art) {
+    mound(art, -2.4, -5.4, 2.9, 3.3);
+    flowers(art, "#d9472f", 46);
+  },
+  "ajax-grave"(art) {
+    mound(art, 1.9, -4.6, 2.2, 1.7);
+    herm(art, 1.9, -3.3, 1.5);
+    flowers(art, "#f2e4c4", 30);
+  },
+  "trojan-camp"(art) {
+    fire(art, -2.6, -1.3, 1);
+    const { triangle, block, stroke } = art;
+    block(1.9, 1.05, -1.8, 1.15, .62, .5, red, "#e8a761", "#7c2b30");
+    stroke([[2.45, 1.67, -1.5], [2.75, 2, -1.5], [2.5, 2.15, -1.5]], "#e8a761", 7);
+    stroke([[1.35, 1.05, -1.5], [.7, .75, -1.3]], wood, 8);
+    const rim = (i, r) => [1.95 + r * Math.cos(i * tau / 10), 1.2 + r * Math.sin(i * tau / 10), -1.45];
+    stroke(Array.from({ length: 11 }, (_, i) => rim(i, .55)), wood, 9);
+    stroke(Array.from({ length: 11 }, (_, i) => rim(i, .55)), "#e8a761", 3);
+    for (let i = 0; i < 5; i++) stroke([rim(i, .55), rim(i + 5, .55)], wood, 4.5);
+    triangle(rim(0, .14), rim(3.3, .14), rim(6.6, .14), "#e8a761");
+  },
+  "trojan-camp-lane"(art) {
+    for (let i = 0; i < 3; i++) for (const s of i ? sides : [-1]) {
+      const x = s * (2.1 - i * .2), z = -1.7 - i * 2.1;
+      art.block(x, .65, z, .12, 1.7, .12, wood);
+      art.triangle([x - .16, 2.35, z + .08], [x + .16, 2.35, z + .08], [x + .03, 2.85, z + .08], "#ff9b3d", 4);
+    }
+  },
+  "ajax-household"(art) {
+    tent(art, -2.9, -3.6, 2.7, 2.2, "#b0533f", "#efb755");
+    fire(art, -2.3, -1.9, .65);
+  },
+  "troy-beach"(art) {
+    fire(art, -2.8, -2, 1.05);
+    for (const [x, z, a] of [[-3.7, -1.1, .2], [2.7, -.9, -.35], [-1.9, -2.5, .5]])
+      art.stroke([[x - .5, .72, z + a * .5], [x, .8, z], [x + .6, .74, z - a * .5]], "#8a6552", 12);
+  },
+  "ajax-landing"(art) {
+    hull(art, 1.5, -1.9, 1, 3.4);
+    art.block(1.2, .65, -1.4, .16, .55, .16, wood, linen);
+    art.stroke([[1.2, 1.05, -1.4], [1.45, .72, -1.5], [1.6, 1.6, -1.7]], "#d6b78a", 2.5);
+  },
+  thrace(art) {
+    pine(art, -4.6, -2.3, 3.4, .22);
+    pine(art, 3.9, -2.4, 2.7, .26);
+    art.block(2.3, .65, -2.2, .38, 1.55, .22, "#7d6a70", "#b9a3a0", "#584a60");
+    art.triangle([2.11, 2.2, -2.08], [2.49, 2.2, -2.08], [2.3, 2.65, -2.1], "#9a868a");
+    for (const y of [1.55, 1.9]) art.stroke([[2.3, y, -2.06], [2.5, y + .18, -2.06], [2.7, y, -2.06]], linen, 3);
+  },
+  "road-sacred-way"(art) {
+    const tones = ["#2c4a38", "#3f6340", "#567a45", "#253d33"];
+    bush(art, 2.7, -2, .75, tones);
+    bush(art, 3.8, -3.3, .9, tones);
+    herm(art, 1.9, -3, 1.2);
+  },
+  "road-royal"(art) {
+    for (const s of sides) {
+      art.block(s * 2.9, .65, -2, .09, 2.6, .09, wood);
+      art.quad([s * 2.9, 3.2, -1.98], [s * 3.65, 3.2, -1.98], [s * 3.65, 2.2, -1.98], [s * 2.9, 2.35, -1.98], red);
+      art.stroke([[s * 3.05, 2.75, -1.96], [s * 3.5, 2.75, -1.96]], "#efb755", 6);
+    }
+  },
+  "argolid-road"(art) { herm(art, 1.75, -2.2, 1.5); flowers(art, "#e8c34d", 30); },
+  "city-road-fork"(art) { herm(art, 1.6, -2, 1.55); flowers(art, linen, 24); },
+  "road-athens-marathon"(art) {
+    herm(art, -2.2, -2.1, 1.2);
+    flowers(art, "#d9472f", 70);
+  },
+  "road-saronic"(art) {
+    const tones = ["#44603f", "#587452", "#73864f", "#33493a"];
+    for (const [x, z, s] of [[-2.7, -1.6, .6], [2.9, -2.4, .7], [3.6, -.9, .5]]) bush(art, x, z, s, tones);
+  },
+  "road-troezen-coast"(art) {
+    herm(art, 2.2, -2.3, 1.15);
+    flowers(art, "#b98bd0", 30);
+  },
+  "road-isthmian-grove"(art) { flowers(art, "#e8c34d", 40); },
+  "road-scythia"(art) { bareTree(art, -2.8, -2); bareTree(art, 3.2, -3.2); },
+  "road-cithaeron-eleusis"(art) {
+    pine(art, -2.7, -2.1, 3, .03);
+    pine(art, 2.9, -3.2, 3.5, -.02);
+  },
+  "bird-wilderness"(art) {
+    const tones = ["#4f6b3c", "#6a8243", "#89964e", "#3a5238"];
+    for (const [x, z, s] of [[-2.9, -2.2, .85], [-3.9, -1.2, .7], [3, -3, 1], [-1.9, -3.6, .7]]) bush(art, x, z, s, tones);
+    flowers(art, "#f2a2a8", 40);
+  },
+};
+
+export function landmark(art, name) {
+  marks[name]?.(art);
+}

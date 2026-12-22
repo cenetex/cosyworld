@@ -1,3 +1,5 @@
+import { grounds, ground } from "./aegean-ground.mjs";
+import { landmark } from "./aegean-marks.mjs";
 const sides = [-1, 1];
 const lime = "#ffebc4", gold = "#efb755", ink = "#352a3e", clay = "#b0553e", cedar = "#78423b";
 const ochre = "#d68833", lapis = "#20558b", copper = "#509285", fig = "#763d60", plum = "#4e344e";
@@ -625,7 +627,7 @@ function verge({ quad, triangle, stroke, roll }) {
 export function aegeanView(art, name, night, berthed = false) {
   const { block, stroke, quad, roll, cypress }=art;
   edges(art,name);
-  if (hasTown(name) && !/camp|troy|ajax|road|susa/.test(name)) verge(art);
+  if (hasTown(name) && !grounds[name] && !/camp|troy|ajax|road|susa/.test(name)) verge(art);
   const ridge = ["#574553","#96685c","#c99166","#f4c780"];
   const islands = ["#495375","#576d86","#718c92","#afb9a4"];
   if (name==="susa") {
@@ -676,12 +678,16 @@ export function aegeanView(art, name, night, berthed = false) {
   if (/^(delphi|ion-court|trachis|oeta|road-oeta-pass)$/.test(name)) {
     for (let i=0;i<5;i++) {
       const x=-7.6+3.7*i;
+      if (/oeta/.test(name) && i>2) continue;
       scarp(art,x,-11.41,3.39,5.26+3.74*roll(),["#433e55","#756277","#9e8582","#dbb58c"]);
       cypress(x,.65,-5.54,3.26+1.97*roll());
     }
   }
   if (/^(wine-press|olive-press|attic-farm|acharnae|acharnae-stall|colonus)$/.test(name))
     orchard(art,/wine|acharnae/.test(name),name==="attic-farm" ? 1 : 3);
+  if (!grounds[name]) return;
+  ground(art, name, /beach|thrace|landing/.test(name) ? -2.9 : name === "areopagus" ? -6.7 : -9.3);
+  landmark(art, name);
 }
 
 function shade({quad},x,z,w,d,paint) {
