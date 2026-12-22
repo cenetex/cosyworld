@@ -61,18 +61,34 @@ function numberedDiadem(g, number) {
   glint([0, prime ? 5.79 : 5.37, -6.3], prime ? .36 : .29, prime ? sun : frost);
 }
 
+const dyes = [
+  ["#345482", "#4789af", "#81c7d9"],
+  ["#6e2f58", "#b04c7a", "#f4a1bc"],
+  ["#225359", "#307670", "#60b696"],
+  ["#774057", "#c46a4e", "#e49652"],
+  ["#513c7a", "#735194", "#a58fe4"],
+];
+const dyeOf = { 8: 3, 13: 0, 19: 4, 21: 2 };
+
+// A place's number alone picks its arrangement and colour, so it never changes.
+function lookOf(number, type) {
+  return { form: number % 4, dye: dyes[(dyeOf[type] + Math.floor(number / 4)) % dyes.length] };
+}
+
+function outline(sides, a) {
+  if (!sides) return 1;
+  const s = tau / sides;
+  return Math.cos(s / 2) / Math.cos(((a % s) + s) % s - s / 2);
+}
+
 function inlay(g, number, type) {
-  const colors = {
-    8: ["#774057", "#c46a4e", "#e49652"],
-    13: ["#345482", "#4789af", "#81c7d9"],
-    19: ["#513c7a", "#735194", "#a58fe4"],
-    21: ["#225359", "#307670", "#60b696"],
-  };
-  const [shade, body, edge] = colors[type];
+  const [shade, body, edge] = dyes[dyeOf[type]];
   const flushHeight = .6508;
   const petals = 8 + (number % 10);
   const { strip } = masonry(g);
   for (let j = 0; j < petals; j++) {
+    // A petal aimed at the lens is cut by the screen edge into a stray triangle.
+    if (Math.cos(j * tau / petals) > .5) continue;
     const path = (side) => along(9, (t) => ring(0, flushHeight, 0, 2.23 + 1.45 * t,
       (j + side * .41 * Math.sin(Math.PI * t) + (t - .5) * .13) * tau / petals));
     const ridge = path(0);
@@ -102,7 +118,12 @@ function frontierLandmark(g, number, type) {
     stroke(lip, sun, 1.35);
   }
 
+  const { form, dye: [shade, body, edge] } = lookOf(number, type);
+
   function goldLoom() {
+    if (form === 1) return wheelLoom();
+    if (form === 2) return tentLoom();
+    if (form === 3) return narrowLooms();
     const angle = .39 * Math.sin(number);
     const height = 2.17 + .19 * tens;
     const shuttle = (u, v, z) => [u, height + v + u * angle, -5.45 + z];
@@ -130,7 +151,7 @@ function frontierLandmark(g, number, type) {
     for (let j=0; j<4; j++) {
       const point = (t,v) => [4.32*(t-.5),4.42+v-.18*j-
         (.36+.24*slope)*Math.sin(Math.PI*t)*(.6+.45*Math.cos((2+tens%3)*tau*t+phase)), -5.56+.1*j];
-      strip(along(30,t=>point(t,0)),along(30,t=>point(t,-.172)),j%2 ? "#954648" : "#e18044");
+      strip(along(30,t=>point(t,0)),along(30,t=>point(t,-.172)),j%2 ? shade : body);
       thread(t=>point(t,-.17),sun,1.63);
     }
     const count = 12 + units;
@@ -153,45 +174,150 @@ function frontierLandmark(g, number, type) {
     thread((t) => shuttle(t * 2.19, -.17 - .94 * Math.sin(Math.PI * t), .24 - .79 * t), jade, 3);
   }
 
-  function starMirrors() {
+  function solid(x, y, z, r, h, tone, n = 6) {
+    const rim = (v) => along(n, (t) => ring(x, v, z, r, tau * t));
+    strip(rim(y), rim(y + h), [tone, shade]);
+    for (let i = 0; i < n; i++) triangle([x, y + h, z], rim(y + h)[i], rim(y + h)[i + 1], slate, 6);
+    stroke(rim(y + h), edge, 2.4);
+  }
+  function upright(x, z, h, r = .19) {
+    const post = (y, w) => along(6, (t) => ring(x, y, z, w, tau * t));
+    strip(post(.64, r * 1.6), post(h, r), [ink, slate, shade]);
+    stroke(post(h, r), gold, 1.7);
+    glint([x, h + .16, z], .15, edge);
+  }
+  function rail(path, drop, tone) {
+    const top = along(30, path);
+    strip(top, top.map(([x, y, z]) => [x, y - drop, z]), tone);
+    stroke(top, gold, 1.8);
+  }
+
+  function wheelLoom() {
+    const at = (r, a, d = 0) => [r * Math.sin(a), 3 + r * Math.cos(a), -5.9 + d];
+    hoop((r, d, a) => at(r, a, d), 2.25, .24, body);
+    const spokes = 14 + units;
+    for (let i = 0; i < spokes; i++) {
+      stroke([at(0, 0), at(2.02, tau * i / spokes)], i % 3 ? edge : sun, 2.4);
+      triangle(at(.1, 0, .05), at(1.5, tau * i / spokes, .05), at(1.5, tau * (i + .45) / spokes, .05),
+        i % 2 ? shade : body, 6);
+    }
+    thread((t) => at(.3 + 1.6 * t, tau * 3 * t + phase, .1), sun, 2.6);
+    for (const s of sides) upright(s * 1.5, -6.1, 1.7, .26);
+    glint(at(0, 0, .2), .34, sun);
+  }
+
+  function tentLoom() {
+    const apex = [0, 4.9, -6], foot = (u) => [2.55 * u, .9, -5.7];
+    const at = (u, v) => foot(u).map((n, i) => n + (apex[i] - n) * v);
+    const count = 14 + units;
+    for (let i = 0; i <= count; i++) stroke([at(2 * i / count - 1, 0), apex], i % 3 ? edge : sun, 2.2);
+    for (let j = 0; j < 4; j++) {
+      const v = .1 + .19 * j + .03 * bend;
+      rail((t) => at((2 * t - 1) * .96, v + .025 * Math.sin(t * tau * 2 + j)), .3, j % 2 ? shade : body);
+    }
+    for (const s of sides) stroke([foot(s * 1.04), apex], gold, 5);
+    glint([0, 5.15, -6], .3, sun);
+  }
+
+  function narrowLooms() {
+    for (let k = -1; k <= 1; k++) {
+      const x = 1.72 * k, high = k ? 3.3 + .6 * slope * k : 4.75;
+      for (const s of sides) upright(x + s * .66, -6 - Math.abs(k) * .5, high, .1);
+      rail((t) => [x + 1.42 * (t - .5), high, -5.9 - Math.abs(k) * .5], .18, shade);
+      for (let i = 0; i < 7; i++)
+        stroke([[x - .5 + i / 6, high - .1, -5.9 - Math.abs(k) * .5], [x - .5 + i / 6, .8, -5.9]], i % 3 ? edge : sun, 2);
+      for (let j = 0; j < 3; j++)
+        rail((t) => [x + 1.1 * (t - .5), high - .55 - .62 * j + (j % 2 ? .18 : -.18) * Math.sin(t * Math.PI), -5.85], .3,
+          (j + k) % 2 ? body : shade);
+    }
+  }
+
+  function mirrorSlots() {
+    if (form === 1) return [[0, 3.55, -6.5, 1.02, 0], [1.8, 2.85, -6.1, .78, .3], [-1.8, 2.85, -6.1, .78, -.3],
+      [2.55, 1.65, -5.6, .55, .5], [-2.55, 1.65, -5.6, .55, -.5]];
+    if (form === 2) return [[0, 3.05, -6.6, 1.72, 0], [2.3, 1.55, -5.1, .46, .5], [-2.3, 1.55, -5.1, .46, -.5]];
+    if (form === 3) return [[0, 2.3, -6, 1, 0], [0, 3.9, -6, .66, 0], [0, 4.87, -6, .32, 0]];
     const count = 2 + tens % 3;
-    for (const s of sides) for (let i = 0; i < count; i++) {
-      const x = s * (1.49 + i * 1.32), y = 3.18 - .25 * i + .43*s*bend, z = -5.78 - i * 1.68;
-      const lean = (.32*slope + .22*s)*s;
-      const yaw = s * (.46 + units * .038 - .11 * i);
+    return sides.flatMap((s) => Array.from({ length: count }, (_, i) => [
+      s * (1.49 + i * 1.32), 3.18 - .25 * i + .43*s*bend, -5.78 - i * 1.68,
+      1.23 - i * .15, s * (.46 + units * .038 - .11 * i),
+    ]));
+  }
+
+  function starMirrors() {
+    const facets = [0, 6, 0, 4][form];
+    for (const [i, [x, y, z, radius, yaw]] of mirrorSlots().entries()) {
+      const s = Math.sign(x);
+      const lean = form ? 0 : (.32*slope + .22*s)*s;
       const mirror = (r, d, a) => {
-        const u = r * (Math.cos(a) + lean * Math.sin(a));
+        const k = r * outline(facets, a) * (facets === 4 ? 1.22 : 1);
+        const u = k * (Math.cos(a) + lean * Math.sin(a));
         return [x + u * Math.cos(yaw) - d * Math.sin(yaw),
-          y + r * 1.42 * Math.sin(a), z + d * Math.cos(yaw) + u * Math.sin(yaw)];
+          y + k * 1.42 * Math.sin(a) * (form === 2 ? .72 : 1), z + d * Math.cos(yaw) + u * Math.sin(yaw)];
       };
-      const radius = 1.23 - i * .15;
-      hoop(mirror, radius, .13, pearl);
+      hoop(mirror, radius, .13, edge);
       for(let j=0;j<6;j++){
         const a = tau*j/6 + phase;
-        triangle(mirror(radius, .01, a-.14), mirror(radius+.16+.12*slope,.08,a),
+        triangle(mirror(radius, .01, a-.14), mirror(radius+.16+.12*slope+(form === 2 ? .3 : 0),.08,a),
           mirror(radius,.01,a+.14), j%2?gold:pearl,6);
       }
       for (let j = 0; j < 24; j++)
         triangle(mirror(0, -.16, 0), mirror(radius - .12, -.16, j * tau / 24),
           mirror(radius - .12, -.16, (j + 1) * tau / 24),
-          ["#538cb0", "#8ccdda", "#5773ac", violet, "#574685", "#416998"][Math.floor(j / 4)], 6);
+          [body, edge, body, shade, shade, body][Math.floor(j / 4)], 6);
       for (let k = 0; k < 3; k++)
         stroke([mirror(radius - .17, -.12, 1.43 + k * .19), mirror(radius - .17, -.12, 3.5 - k * .19)], frost, 2);
-      glint(mirror(0, -.02, 0), .31 - .04 * i, frost);
-      const seat = y - 1.42 * radius;
+      glint(mirror(0, -.02, 0), form ? radius * .25 : .31 - .04 * (i % 4), frost);
+      const seat = y - 1.42 * radius * (form === 2 ? .72 : 1);
+      if (seat < .5 || (form === 3 && i)) continue;
       drum(x, .26, z, .31, seat - .19, slate, 8);
       drum(x, seat - .15, z, .48, .16, bronze, 8);
-      drum(x, .18, z, .66, .21, violet, 8);
+      drum(x, .18, z, .66, .21, shade, 8);
       stroke([[x, .39, z + .31], [x, seat - .15, z + .31]], frost, 2);
     }
-    for (let j = 0; j < 9; j++) drum(0, .36 + j * .20, -4.47 - j * .48, .88, .24, violet, 6);
+    if (form) return;
+    for (let j = 0; j < 9; j++) drum(0, .36 + j * .20, -4.47 - j * .48, .88, .24, shade, 6);
     glint([0, 3.18, -5.7], .55, frost);
   }
 
+  function ringTower() {
+    for (let i = 0; i < 8; i++) {
+      const t = i / 7, r = .45 + 1.7 * Math.abs(Math.cos(Math.PI * t + .3 * bend));
+      hoop((w, d, a) => ring(0, 1 + 3.85 * t + d * .5, -6.4, w, a), r, .16, i % 2 ? body : edge);
+      glint(ring(0, 1 + 3.85 * t, -6.4, r, i * 2.4 + phase), .17);
+    }
+    upright(0, -6.4, 4.95, .2);
+  }
+
+  function ringGate() {
+    for (let i = 0; i < 6; i++)
+      hoop((w, d, a) => [w * Math.sin(a) + .16 * i * bend, 2.95 + w * Math.cos(a) + .1 * i, -5.4 - .7 * i + d],
+        2.3 - .35 * i, .22, [body, shade, edge][i % 3]);
+    for (let i = 0; i < 10 + units; i++)
+      glint([1.4 * Math.sin(i * 2.4), 2.95 + 1.4 * Math.cos(i * 2.4), -5.3 - .3 * i], .12);
+    for (const s of sides) upright(s * 2.55, -5.6, 2.6 + .5 * s * slope, .24);
+  }
+
+  function bowls() {
+    for (const [r, y] of [[2.35, 1.35], [1.5, 2.85], [.82, 4.2]]) {
+      solid(0, y, -6, r, .2, body, 24);
+      solid(0, y - .34, -6, r * .66, .34, edge, 24);
+      for (let i = 0; i < 9; i++) {
+        const a = tau * i / 9 + phase, low = Math.max(.66, y - 1.45);
+        stroke([ring(0, y, -6, r, a), ring(0, low, -6, r * 1.02, a)], frost, 1.6);
+        glint(ring(0, low + .2, -6, r * 1.02, a), .085, edge);
+      }
+    }
+    upright(0, -6, 4.85, .34);
+  }
+
   function spiralWell() {
+    if (form === 1) return ringTower();
+    if (form === 2) return ringGate();
+    if (form === 3) return bowls();
     const turns = 24 + units;
     const mouth = (r, d, a) => ring(0, 1.92 + d, -7, r, a);
-    hoop(mouth, 1.77, .42, violet);
+    hoop(mouth, 1.77, .42, body);
     for (let i = 0; i < 12; i++) {
       const wall = (d, r) => along(4, (t) => mouth(r, d, tau * (i + t) / 12));
       strip(wall(-.13, 1.74), wall(-1.83, 1.37), i % 2 ? "#353575" : "#4d5296");
@@ -210,7 +336,7 @@ function frontierLandmark(g, number, type) {
       const angle = phase + i * 1.15;
       hoop((r, depth, a) => ring(.39*Math.sin(angle),
         3.28 + depth + i*.51 + .34*r*Math.sin(a+angle), -7, r, a),
-        1.72 - i * (.27+.14*bend), .18, violet);
+        1.72 - i * (.27+.14*bend), .18, body);
     }
     for (let i = 0; i < 12; i++) {
       const drop = (h) => ring(0, h, -7, 1.6, i * tau / 12);
@@ -221,7 +347,40 @@ function frontierLandmark(g, number, type) {
     glint([0, 4.69, -7], .27);
   }
 
+
+  function ziggurat() {
+    for (let i = 0; i < 7; i++) {
+      solid(0, .65 + .5 * i, -6.6, 2.8 - .37 * i, .5, i % 2 ? shade : body);
+      for (const s of sides) glint([s * (2.8 - .37 * i) * .5, .9 + .5 * i, -5.65 + .2 * i], .07, sun);
+    }
+    upright(0, -6.6, 4.75, .12);
+  }
+
+  function peaks() {
+    const tops = [3.1 + .5 * bend, 4.7, 2.2 + .5 * slope];
+    for (const [i, h] of tops.entries()) {
+      const x = 1.9 * (i - 1), z = i === 1 ? -7 : -5.8;
+      solid(x, .65, z, .62, h - .65, i === 1 ? body : edge);
+      for (let y = 1.2; y < h - .3; y += .55) solid(x, y, z, .72, .09, shade);
+      glint([x, h + .3, z], .3, sun);
+    }
+    for (const s of sides)
+      thread((t) => [s * 1.9 * t, 4.7 + ((s < 0 ? tops[0] : tops[2]) - 4.7) * t - .6 * Math.sin(Math.PI * t), -7 + 1.2 * t], gold, 3);
+  }
+
+  function helix() {
+    for (let i = 0; i < 20; i++) {
+      const a = i * .62 + phase;
+      solid(1.9 * Math.sin(a), .7 + .21 * i, -6.4 + 1.5 * Math.cos(a), .55, .17, i % 2 ? shade : body);
+    }
+    thread((t) => [1.9 * Math.sin(11.8 * t + phase), 1.5 + 4 * t, -6.4 + 1.5 * Math.cos(11.8 * t + phase)], gold, 2.4);
+    upright(0, -6.4, 4.9, .28);
+  }
+
   function jadeStairs() {
+    if (form === 1) return ziggurat();
+    if (form === 2) return peaks();
+    if (form === 3) return helix();
     const steps = 10 + tens;
     for (const s of sides) {
       const stair = (t) => [s * (3.32 * (1-t) + (.68+.62*bend)*Math.sin(Math.PI*t))
@@ -554,9 +713,10 @@ export function voidWorld(g, { id, seed, painting, scenery }) {
       stroke(tiers.map(([y, r]) => ring(x, y, z, r, a)), a ? bronze : gold, 1.35);
     glint([x, h + .12, z], .13);
   }
-  function halo(x, y, z, radius, tilt, tone = bronze, yaw = 0) {
+  function halo(x, y, z, radius, tilt, tone = bronze, yaw = 0, facets = 0) {
     const point = (r, a) => {
-      const dx = r * Math.cos(a), dy = r * Math.sin(a), dz = Math.sin(tilt) * dy;
+      const k = r * outline(facets, a);
+      const dx = k * Math.cos(a), dy = k * Math.sin(a), dz = Math.sin(tilt) * dy;
       return [x + dx * Math.cos(yaw) - dz * Math.sin(yaw),
         y + Math.cos(tilt) * dy, z + dz * Math.cos(yaw) + dx * Math.sin(yaw)];
     };
@@ -623,16 +783,21 @@ export function voidWorld(g, { id, seed, painting, scenery }) {
     inlay(g, number, type);
     frontierLandmark(g, number, type);
   } else if (type === 3 || type === 13) {
-    for (const s of sides) {
-      const x = s * 1.86 + shift;
-      const p = halo(x, 3.4, -5.6, 1.82, -.19, "#6b6997", -s * .91);
+    const nine = number === 9;
+    for (const [x, y, r] of nine ? [[-1.7, 2.15, 1.05], [1.7, 2.15, 1.05], [0, 4.1, 1.05]]
+      : [[-1.86 + shift, 3.4, 1.82], [1.86 + shift, 3.4, 1.82]]) {
+      const s = Math.sign(x);
+      const facets = nine ? 6 : number === 13 ? 4 : 0;
+      const round = halo(x, y, -5.6, r, -.19, nine ? dyes[1][1] : number === 13 ? dyes[2][1] : "#6b6997", -s * .91, facets);
+      const p = (d, a) => round(d * r / 1.82, a);
       for (let j = 0; j < 36; j++)
         g.triangle(p(0, 0), p(1.7, j * tau / 36), p(1.7, (j + 1) * tau / 36),
-          ["#6079a7", "#8bbbce", "#a2ccd5", "#8892b5"][Math.floor(j / 9)], 6);
+          (nine ? [...dyes[1], dyes[1][1]] : number === 13 ? [...dyes[2], dyes[2][1]]
+            : ["#6079a7", "#8bbbce", "#a2ccd5", "#8892b5"])[Math.floor(j / 9)], 6);
       stroke(along(40, (t) => p(1.57, t * tau)), frost, 2);
       for (let i = 0; i < 5; i++) stroke([p(1.66, .54 + .18 * i), p(1.66, 3.54 - .18 * i)], frost, 1.5);
-      glint([x, 3.36, -5.4], .25, frost);
-      drum(x, .1, -5.6, .51, 1.5);
+      glint([x, y - .04, -5.4], .25, frost);
+      if (y < 4) drum(x, .1, -5.6, .51, y - r - .08);
     }
     const points = number === 13 ? 12 : number === 9 ? 9 : 0;
     if (number !== 9) glint([shift, 3.43, -4.35], .21, frost);
