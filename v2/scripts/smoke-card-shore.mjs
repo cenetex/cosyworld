@@ -121,7 +121,7 @@ async function toggle(page) {
   await closeSettings(page);
 }
 async function pondTable() {
-  const page = await scene();
+  const page = await scene(undefined, undefined, softwareGpu);
   await page.goto(url);
   await page.locator("#hand .card").first().waitFor();
   await revealOpening(page);
@@ -856,7 +856,7 @@ async function trades() {
 
 }
 async function standoff() {
-  const battle = await scene();
+  const battle = await scene(undefined, undefined, softwareGpu);
   await battle.clock.install();
   await battle.goto(url + "&shore=3d");
   await battle.locator('[data-shore-model="moth"]').waitFor();
@@ -928,7 +928,7 @@ async function standoff() {
   );
   assert.equal(await fight.locator("[data-shore-actor]:visible").count(), 2);
   await settleHand(battle);
-  await battle.keyboard.press("Escape");
+  await clearSelection(battle);
   await battle.locator('#hand .card[aria-pressed="true"]').first().waitFor({ state: "detached" });
   await selectCard(battle, "moth");
   const attack = readyActionButton(battle, "attack");
@@ -978,7 +978,7 @@ async function standoff() {
   );
   assert.equal(await covered.locator("#shore-canvas").isVisible(), false);
   await covered.close();
-  const failed = await scene();
+  const failed = await scene(undefined, undefined, softwareGpu);
   await failed.route("**/shore-gpu.wasm", (route) => route.abort());
   await failed.goto(url + "&shore=3d");
   await failed.waitForFunction(() =>
