@@ -630,7 +630,13 @@ function academy(a, id, exit, garden) {
       block(d * 1.34, 1.1, -2.76, .19, 3.04, .24, ruby, brass, walnut);
       block(d * 1.34, 1.05, -2.75, .32, .21, .39, brass, cream);
     }
-    if (night) panel(0, 1.39, -2.958, 2.42, 2.55, "#ffbc5f", 4);
+    if (night) {
+      const moon = circle(.5, 3.22, -2.9, .27);
+      for (let i = 0; i < 24; i++) triangle([.5, 3.22, -2.9], moon[i], moon[i + 1], paper, 4);
+      turn(-.55, 1.29, -2.45, [[0, .07], [.34, .06, paper], [.36, 0, paper]], [], 8);
+      turn(-.55, 1.65, -2.45, [[0, .02], [.08, .065, "#ffbe64"], [.24, 0, "#fff4bf"]], [], 8);
+      light(-.55, 1.8, -2.45, .8);
+    }
     block(0, 1.08, -2.59, 2.53, .21, .62, ruby, "#d04c58", ink);
     block(0, .65, -2.59, 2.45, .43, .55, walnut, maple, oak);
     for (const d of sides) {
@@ -751,6 +757,14 @@ function academy(a, id, exit, garden) {
   frame(0, 2.02, -2.94, 4.72, 1.93);
   if (lunch) {
     lunchCounter(a);
+    for (const [i, k] of [ruby, paper, maple].entries()) {
+      const r = .42 - i * .1, y = 1.91 + i * .2;
+      turn(.66, y, -2.12, [[0, r], [.15, r, k], [.2, r * 1.06, cream], [.2, 0, cream]], [], 14);
+    }
+    turn(.66, 2.51, -2.12, [[0, .075], [.09, .09, ruby], [.15, 0, ruby]], [], 8);
+    turn(-.3, 1.91, -2.15, [[0, .27], [.12, .4, teal], [.38, .4, teal], [.43, .44, brass], [.44, 0, walnut]], [], 14);
+    for (let i = -1; i <= 1; i++) stroke(steps(12, (t) => [-.3 + i * .15 + .08 * Math.sin(t * tau + i),
+      2.4 + t * (.55 + .12 * i), -2.12]), paper, 2.2);
     for (const d of sides) {
       for (let i = 0; i < 4; i++) {
         const u = d * (0.9 + i * 0.394);
@@ -936,6 +950,15 @@ function station(a, id, open, exit) {
     block(-2, 2.45, -2.65, 0.065, 0.065, 0.44, teal);
     block(-2, 2.31, -2.45, 0.065, 0.18, 0.065, teal);
     plant(-3, 1.7, -2.33, 0.33);
+    block(-2.05, 1.74, -3.02, .08, 1.57, .06, maple);
+    block(-2.05, 2.62, -3.02, 4.36, .08, .06, maple);
+    turn(-.6, 1.69, -2.3, [[0, .3], [.09, .43, "#c4683c"], [.3, .45, "#d9803f"], [.5, .3, "#c4683c"], [.55, .12, brass], [.66, .09, walnut], [.67, 0, walnut]], [], 14);
+    const handle = steps(10, (t) => [-.6 - .31 * Math.cos(t * Math.PI), 2.14 + .46 * Math.sin(t * Math.PI), -2.3]);
+    for (let i = 1; i < handle.length; i++) a.pin(handle[i - 1], handle[i], .045, walnut);
+    a.pin([-.98, 1.87, -2.3], [-1.24, 2.3, -2.3], .065, "#d9803f");
+    for (let i = 0; i < 2; i++) stroke(steps(12, (t) => [-1.26 - .2 * t + .08 * Math.sin(t * tau + i), 2.32 + t * (.65 - .2 * i), -2.28]), paper, 2.2);
+    for (const [x, k] of [[.02, ruby], [.36, cream]])
+      turn(x, 1.69, -2.1, [[0, .1], [.24, .13, k], [.25, .1, walnut], [.25, 0, walnut]], [], 10);
     shade(-1.47, 2.82, -3.14, .39, "#df7039");
     a.light(-1.47, 2.79, -3.14, 1.15);
   } else if (dispatch) {
@@ -961,8 +984,12 @@ function station(a, id, open, exit) {
         1.23,
       );
     }
-    panel(0.51, 1.41, -2.81, 2.13, 1.64, twilight);
-    frame(0.51, 1.41, -2.73, 2.13, 1.64);
+    window(0.51, 1.41, 2.13, 1.64, a.night, -2.81);
+    for (const [x, y, w, h] of [[1.26, 1.58, .62, .36], [1.3, 1.94, .46, .28], [.62, 1.58, .34, .22]]) {
+      block(x, y, -2.2, w, h, .42, maple, cream, oak);
+      stroke([[x, y, -1.98], [x, y + h, -1.98]], ruby, 2.6);
+      stroke([[x - w / 2, y + h / 2, -1.98], [x + w / 2, y + h / 2, -1.98]], ruby, 2.6);
+    }
     block(-0.31, 0.65, -2.41, 5.18, 0.93, 1.14, oak, maple);
     for (let i = 0; i < 12; i++)
       block(-2.74 + i * 0.438, 0.65, -1.83, 0.044, 0.89, 0.063, walnut);
@@ -1007,7 +1034,16 @@ function station(a, id, open, exit) {
     }
     for (const d of sides)
       panel(0.53 + d * 0.46, 2.04, -2.32, 0.77, 0.25, brass, 4);
-    panel(-1.87, 3.94, -2.82, 0.74, 0.3, "#fe301e", 4);
+    block(-1.55, 3.78, -2.82, 1.62, .66, .1, ink, brass);
+    panel(-1.55, 3.84, -2.75, 1.48, .54, "#e8392a", 4);
+    const letters = [[[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]], [[0, 0], [0, 1], [1, 0], [1, 1]], null,
+      [[0, 0], [.5, 1], [1, 0], [.8, .4], [.2, .4]], [[.5, 0], [.5, 1]], [[0, 0], [0, 1], [1, 1], [1, .55], [0, .55], [1, 0]]];
+    for (const [i, path] of letters.entries())
+      for (let j = 1; j < (path?.length ?? 0); j++) {
+        const [p, q] = [path[j - 1], path[j]].map(([u, v]) => [-2.2 + i * .23 + u * .15, 3.91 + v * .4, -2.73]);
+        a.pin(p, q, .027, paper, 4);
+      }
+    a.light(-1.55, 4.1, -2.45, .7);
     chair(-3.36, -1.53, teal);
     const boom = [
       [-2.31, 1.58, -1.89],
@@ -1020,13 +1056,13 @@ function station(a, id, open, exit) {
     stroke(boom, brass, 1.5);
     turn(
       -0.21,
-      2.69,
+      2.45,
       -1.89,
       [
-        [0, 0.043],
-        [0.12, 0.153, brass],
-        [0.55, 0.153, ink],
-        [0.73, 0.05, brass],
+        [0, 0.07],
+        [0.18, 0.29, brass],
+        [0.76, 0.29, ink],
+        [1.02, 0.07, brass],
       ],
       [],
       12,
@@ -1034,9 +1070,9 @@ function station(a, id, open, exit) {
     for (let j = 0; j < 7; j++)
       stroke(
         [
-          [-0.35, 2.87 + j * 0.05, -1.77],
-          [-0.21, 2.87 + j * 0.05, -1.72],
-          [-0.07, 2.87 + j * 0.05, -1.77],
+          [-0.48, 2.7 + j * 0.085, -1.66],
+          [-0.21, 2.7 + j * 0.085, -1.58],
+          [0.06, 2.7 + j * 0.085, -1.66],
         ],
         cream,
         1.5,
@@ -1103,7 +1139,18 @@ function station(a, id, open, exit) {
         4,
       );
       plant(0.52, 1.52, -1.76, 0.185);
-    } else radio(-0.59, 1.52, -1.74);
+    } else {
+      radio(-0.59, 1.52, -1.74);
+      const spine = [[-.6, 2, -1.9, .06], [-.82, 2.4, -2.05, .09], [-.6, 2.82, -2.12, .15], [-.12, 3.02, -2, .3], [.12, 3.08, -1.76, .55], [.22, 3.1, -1.52, .9]];
+      const ring = ([x, y, z, r]) => steps(16, (t) => [x + r * Math.cos(t * tau), y + r * Math.sin(t * tau), z]);
+      for (let i = 1; i < spine.length; i++) {
+        const near = ring(spine[i - 1]), far = ring(spine[i]);
+        for (let j = 0; j < 16; j++)
+          quad(near[j], near[j + 1], far[j + 1], far[j], i === spine.length - 1 ? (j % 2 ? brass : "#f0b957") : (j % 2 ? "#a9713a" : brass));
+      }
+      stroke(ring(spine.at(-1)), cream, 3.4);
+      stroke(ring([.2, 3.09, -1.6, .66]), walnut, 2);
+    }
     const x = parlour ? -2.41 : 0.48;
     block(x, 1.51, -1.78, 0.064, 1.39, 0.064, brass);
     shade(x, 2.86, -1.78, 0.46, "#ffbb54", false);

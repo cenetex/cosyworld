@@ -351,6 +351,21 @@ const harbors = [
 ].map(name => worldOrigin({ id: "greek-" + name, region: { streamed: true } }));
 const seaLevel = .18;
 
+function stepping({ rock }, { key, points }, seed) {
+  const roll = samples(seed, key)("mere");
+  let run = .5;
+  for (let i = 1; i < points.length; i++) {
+    const [a, b, c] = points[i - 1], [x, y, z] = points[i];
+    const length = Math.hypot(x - a, z - c);
+    for (; run < length; run += .72) {
+      const t = run / length, top = b + (y - b) * t, n = i * 17 + Math.round(run * 9);
+      rock("#8a8298", [a + (x - a) * t + .2 * (roll(n) - .5), (top - .08) / 2, c + (z - c) * t],
+        [.62 + .28 * roll(n + 1), top + .14, .46 + .2 * roll(n + 2)], undefined, .85 + .3 * roll(n + 3), roll(n + 4) * 6);
+    }
+    run -= length;
+  }
+}
+
 function inlet(x, z) {
   let edge = Infinity;
   for (const [u, , v] of harbors) {
@@ -857,9 +872,13 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
         // along a stone mole on piers, not over a strip of ground in the sea.
         const ends = [road.points[0], road.points.at(-1)];
         const afloat = p => inlet(p[0], p[2]) < 1.02 && !onEnd(ends, p);
-        for (const run of split(road.points, afloat)) {
+        const mere = road.key.split("/").indexOf("pond");
+        const bank = mere < 0 ? null : ends[mere];
+        const wading = p => bank && Math.hypot(p[0] - bank[0], p[2] - bank[2]) < 13;
+        for (const run of split(road.points, p => wading(p) ? "stones" : afloat(p))) {
           const part = { ...road, points: run.points };
-          if (run.on) causeway(kit, part, seed, p => onEnd(ends, p), level, surface, harbourStone);
+          if (run.on === "stones") stepping(kit, part, seed);
+          else if (run.on) causeway(kit, part, seed, p => onEnd(ends, p), level, surface, harbourStone);
           else sward(kit, part, fields, grade, staged, ends);
         }
         kit.phase?.(0);
