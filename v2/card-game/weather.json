@@ -31,7 +31,8 @@
         "greek-palace",
         "greek-oedipus-court",
         "greek-jocasta-rooms",
-        "greek-heracles-altar"
+        "greek-heracles-altar",
+        "greek-road-theban-stair"
       ],
       "open": [
         "greek-gate",
@@ -57,7 +58,10 @@
         "greek-wine-press",
         "greek-olive-press",
         "greek-acharnae-stall",
-        "greek-areopagus"
+        "greek-areopagus",
+        "greek-road-potters-lane",
+        "greek-road-academy-passage",
+        "greek-road-descent"
       ],
       "coast": [
         "greek-piraeus",
@@ -81,7 +85,11 @@
         "greek-attic-farm",
         "greek-academy",
         "greek-academy-court",
-        "greek-marathon"
+        "greek-marathon",
+        "greek-road-assembly-stair",
+        "greek-road-academy-walk",
+        "greek-road-barley-track",
+        "greek-road-market-track"
       ],
       "shelter": [
         "greek-academy-porch",
@@ -104,7 +112,9 @@
     "argolid": {
       "open": [
         "greek-argolid-road",
-        "greek-argos-tomb"
+        "greek-argos-tomb",
+        "greek-road-argos-corinth",
+        "greek-road-argos-mycenae"
       ],
       "coast": [
         "greek-argos-sanctuary",
@@ -158,7 +168,8 @@
       "coast": [
         "greek-greek-camp",
         "greek-troy-beach",
-        "greek-ajax-landing"
+        "greek-ajax-landing",
+        "greek-road-ditch-path"
       ],
       "shelter": [
         "greek-ajax-household"

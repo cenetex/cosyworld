@@ -8,6 +8,7 @@ import { gatedPlace } from "../landscape/gateways.mjs";
 import { samples } from "../landscape/relief.mjs";
 import { atelier } from "./aegean-art.mjs";
 import { aegeanLandmarks, parapet, townWindow } from "./aegean-landmarks.mjs";
+import { isLane } from "./aegean-marks.mjs";
 import { academyWorld } from "./academy-world.mjs";
 import { grounds } from "./aegean-ground.mjs";
 
@@ -268,6 +269,7 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed, berth, 
     }
   }
   aegeanView(atelier(g, samples(seed, id)("relief")), name, night, berthed);
+  if (isLane(name)) return;
   if (hasTown(name)) {
     buildTown(atelier(townSite(g,name), samples(seed, id)("buildings")), name, painting, vessel);
     if (name === "corinth") corinthCourt(art);

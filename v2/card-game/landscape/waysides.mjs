@@ -115,7 +115,7 @@ function longWalls(kit, points) {
 }
 
 export function wayside(kit, { key, points }) {
-  if (key === "greek-athens/greek-civic-avenue") longWalls(kit, points);
+  if (key === "greek-athens/greek-road-potters-lane") longWalls(kit, points);
   if (key === "greek-battlefield/greek-polynices-hollow") hollowGate(kit, verge(points, .53, 0));
   if (key === "clearing/pavilion") arcade(kit, points);
   if (key === "clearing/loft") rigging(kit, verge(points, .19, -2.06));

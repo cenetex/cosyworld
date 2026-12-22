@@ -14,7 +14,7 @@ import { privateView } from "../v2/card-game/learning.mjs";
 import life from "../v2/card-game/world-life.json" with { type: "json" };
 
 lifeIn(true);
-const { baker, elder, guest, bread, water, road: [court, well, palace, home] } = life.firstLoaf;
+const { baker, elder, guest, bread, water, road: [court, well, stair, palace, home] } = life.firstLoaf;
 const wantsCourt = () => {
   const s = greekStart();
   s.actors[elder].want = { kind: "place", target: court, since: 0, refusals: 0 };
@@ -31,8 +31,8 @@ const wait = { kind: "wait" }, supper = { kind: "eat", item: bread, target: null
 const bake = [move(well), talk(elder), take(water), lead(elder, court), give(baker, water), talk(guest), take(bread)];
 const serve = [...bake, talk(baker), give(baker, bread)];
 const quarrel = [...serve, talk(elder), again(elder)];
-const there = [walk(well), walk(palace), walk(home)];
-const back = [walk(palace), walk(well), walk(court), talk(elder), again(elder)];
+const there = [walk(well), walk(stair), walk(palace), walk(home)];
+const back = [walk(palace), walk(stair), walk(well), walk(court), talk(elder), again(elder)];
 const another = [take(water), move(court), talk(baker), give(baker, water), take(bread), move(well)];
 const run = (start, steps) => steps.reduce((s, { again, ...step }) => {
   if (again) earnTalk(s, step.target, "vale");
@@ -135,7 +135,7 @@ it("lets the Elder fetch and feed Ismene while the guide leaves the next loaf un
   expect(fresh.items[bread].holder).toBe(court);
   const dawn = reload(act(run(fresh, [wait]), a => a.sleep));
   expect(dawn.turn).toBe(DAY_TURNS);
-  const ready = run(dawn, [move(well), move(palace), move(home), talk(guest), walk(palace), walk(well), wait]);
+  const ready = run(dawn, [move(well), move(stair), move(palace), move(home), wait, talk(guest), walk(palace), walk(stair), walk(well), wait]);
   expect(ready.log.find(e => e.seq === ready.firstLoaf.welcomed)).toMatchObject({
     actorId: elder, verb: "accompany", targetId: guest, accepted: true, destinationId: court,
   });

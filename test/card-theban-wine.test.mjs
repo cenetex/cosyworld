@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { exits } from "../v2/card-game/world.mjs";
+import { gateHeld } from "../v2/card-game/gate-presence.mjs";
 import { worldLife, homeOf } from "../v2/card-game/resident-home.mjs";
 import { settleThebanWine } from "../v2/card-game/migrations/theban-wine.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
@@ -95,9 +96,10 @@ describe("Creon's Writ for Ismene", () => {
     expect(t.s.items[WRIT].holder).toBe("vale");
     t.move("gate").give("creon-writ", "guard");
     living(() => {
-      for (let i = 0; i < 8 && !out(t); i++) t.act("wait");
+      const held = () => gateHeld(t.s, "greek-gate", "greek-battlefield", "vale");
+      for (let i = 0; i < 8 && held(); i++) t.act("wait");
       expect(t.s.actors[GUARD].place).not.toBe("greek-gate");
-      expect(out(t)).toBe(true);
+      expect(held()).toBeNull();
     });
   });
 });

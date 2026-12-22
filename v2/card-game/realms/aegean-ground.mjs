@@ -18,6 +18,10 @@ export const grounds = {
   areopagus: "grey", "bird-wilderness": "turf", "attic-farm": "straw", "argive-farm": "straw",
   "olive-press": "earth", colonus: "turf", aulis: "sand", pagasae: "sand", tauris: "grey",
   "argos-sanctuary": "sand", assembly: "grey",
+  "road-argos-corinth": "straw", "road-argos-mycenae": "grey", "road-theban-stair": "grey",
+  "road-potters-lane": "earth", "road-assembly-stair": "grey", "road-academy-walk": "turf",
+  "road-academy-passage": "earth", "road-barley-track": "straw", "road-descent": "grey",
+  "road-market-track": "earth", "road-ditch-path": "ash",
 };
 
 function tuft({ triangle, roll }, x, z, color, size = 1) {

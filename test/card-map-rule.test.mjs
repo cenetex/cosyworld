@@ -27,28 +27,30 @@ const TOWNS = {
     "solar-bell-court",
   ],
   "wine-dark-harbor": ["greek-harbor"],
-  argolid: [
+  argos: [
     "greek-argolid-road",
     "greek-argos-sanctuary",
-    "greek-corinth",
-    "greek-troezen",
     "greek-argos-tomb",
     "greek-argos-palace",
-    "greek-mycenae-palace",
-    "greek-argive-farm",
-    "greek-argive-jury",
   ],
+  mycenae: [
+    "greek-mycenae-palace",
+    "greek-argive-jury",
+    "greek-argive-farm",
+  ],
+  corinth: ["greek-corinth", "greek-troezen"],
   thebes: [
     "greek-courtyard",
     "greek-well",
     "greek-gate",
-    "greek-sanctuary",
-    "greek-fates-terrace",
-    "greek-palace",
-    // Outside the walls but still Theban: the gate opens onto it directly,
-    // by a route that needs the guard to hold the decree there. No road.
     "greek-battlefield",
     "greek-polynices-hollow",
+  ],
+  "theban-palace": [
+    "greek-palace",
+    "greek-sanctuary",
+    "greek-heracles-altar",
+    "greek-fates-terrace",
   ],
   cadmea: [
     "greek-cithaeron-shrine",
@@ -56,40 +58,45 @@ const TOWNS = {
     "greek-cadmea-street",
     "greek-oedipus-court",
     "greek-jocasta-rooms",
-    "greek-heracles-altar",
   ],
-  // Athens has three districts. The Sacred Way joins the countryside to the
-  // city, and the Long Walls join the city to its harbour.
-  "athens-countryside": [
-    "greek-eleusis",
-    "greek-eleusis-lower-precinct",
-    "greek-colonus",
-    ACADEMY,
-    ...academyRooms,
+  // Athens is split into districts. Lanes and roads join them.
+  academy: [ACADEMY, ...academyRooms.slice(0, 3)],
+  "academy-workshop": academyRooms.slice(3),
+  "attic-farms": [
     "greek-attic-farm",
-    "greek-acharnae",
+    "greek-colonus",
     "greek-wine-press",
     "greek-olive-press",
+  ],
+  acharnae: [
+    "greek-acharnae",
+    "greek-bird-wilderness",
     "greek-acharnae-stall",
+    "greek-divine-heights",
+  ],
+  eleusis: ["greek-eleusis", "greek-eleusis-lower-precinct"],
+  underworld: [
     "greek-underworld",
     "greek-aether-bank",
     "greek-aether",
     "greek-aether-asphodel",
     "greek-aether-reeds",
-    "greek-bird-wilderness",
-    "greek-divine-heights",
   ],
-  "athens-city": [
+  "athens-agora": [
     "greek-athens",
+    "greek-acropolis",
+    "greek-festival",
+    "greek-areopagus",
+  ],
+  "athens-avenue": [
     "greek-civic-avenue",
     "greek-city-road-fork",
     "greek-north-gate",
+  ],
+  "athens-assembly": [
     "greek-assembly",
-    "greek-acropolis",
-    "greek-thinkery",
     "greek-demos-house",
-    "greek-festival",
-    "greek-areopagus",
+    "greek-thinkery",
     "greek-jury-house",
   ],
   "athens-harbour": ["greek-piraeus"],
@@ -100,8 +107,10 @@ const TOWNS = {
     "greek-troy",
     "greek-greek-camp",
     "greek-trojan-camp",
-    "greek-trojan-camp-lane",
     "greek-ajax-landing",
+  ],
+  "troy-lane": [
+    "greek-trojan-camp-lane",
     "greek-ajax-household",
     "greek-ajax-grave",
   ],
@@ -225,6 +234,12 @@ describe("the map rule", () => {
     const listed = Object.values(TOWNS).flat();
     expect(new Set(listed).size).toBe(listed.length);
     for (const id of listed) expect(live(id), id).toBeTruthy();
+  });
+
+  it("gives no town in Greece more than five places", () => {
+    for (const [name, places] of Object.entries(TOWNS))
+      if (places.some((id) => id.startsWith("greek-")))
+        expect(places.length, name).toBeLessThanOrEqual(5);
   });
 
   it("links places directly only inside a town", () => {

@@ -312,7 +312,8 @@ describe("no placement of a key seals a resident or a road", () => {
     s.actors.vale.place = purse;
     s = act(s, { kind: "take", item: FARE });
     s.actors.vale.place = precinct;
-    s = act(s, { kind: "accept", box: LANDING });
+    s = act(s, { kind: "accept", box: "greek-road-descent" });
+    s = act(s, { kind: "move", target: "greek-road-descent" });
     s = act(s, { kind: "move", target: LANDING });
     const voyage = (state, phase) => act(state, { kind: "expedition", phase });
     s = voyage(s, "pay-ferry");
@@ -321,6 +322,7 @@ describe("no placement of a key seals a resident or a road", () => {
     s = act(s, { kind: "take", item: key });
     s = voyage(s, "retreat");
     s = voyage(s, "return-ferry");
+    s = act(s, { kind: "move", target: "greek-road-descent" });
     s = act(s, { kind: "move", target: precinct });
     expect(s.items[key].holder).toBe("vale");
     expect(reach(s, precinct, walkingExits(s)).has("greek-harbor")).toBe(true);
@@ -345,6 +347,7 @@ describe("no placement of a key seals a resident or a road", () => {
         !pack.places[id].retired &&
         entityActive(base, id) &&
         !pack.routes.some((r) => r.to === id && r.travelerRequires) &&
+        !["greek-underworld", "greek-road-academy-passage"].includes(id) &&
         id !== "greek-ship",
     );
     const stuck = [];

@@ -58,9 +58,11 @@ describe("sealed Greek ways after a commitment", () => {
     const t = seaRoad(traveler(greekStart())).move("road-saronic", CROSSROADS);
     for (const target of [
       ALTAR,
+      "greek-road-argos-corinth",
       "greek-corinth",
       "greek-troezen",
       "greek-corinth",
+      "greek-road-argos-corinth",
       ALTAR,
       CROSSROADS,
     ])

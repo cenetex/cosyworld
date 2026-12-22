@@ -13,7 +13,10 @@ const WINE = "greek-wine-skin", OIL = "greek-oil-flask";
 const ROOMS = ["greek-wine-press", "greek-olive-press"];
 const MAKER = "greek-story-aristophanes-acharnians-first";
 const FARM = "greek-attic-farm", PRESS = ROOMS[0];
-const ordered = (edges) => edges.sort((a, b) => a.join(">").localeCompare(b.join(">")));
+const TRACK = "greek-road-market-track";
+const tracked = ([from, to]) => [from, to].includes(MARKET) && [from, to].includes(PRESS)
+  ? [[from, TRACK], [TRACK, to]] : [[from, to]];
+const ordered = (edges) => edges.flatMap(tracked).sort((a, b) => a.join(">").localeCompare(b.join(">")));
 const removed = ["greek-acharnae-press-wine", "greek-acharnae-press-oil", "greek-press-bread-upkeep", "greek-press-figs-upkeep"];
 function oldSave(world = createWorld(), holder = MARKET) {
   const old = structuredClone(world);
@@ -40,7 +43,7 @@ describe("presses become places without resetting a save", () => {
     expect(pack.revision).toBeGreaterThanOrEqual(80);
     expect(packThings[RETIRED]).toBeUndefined();
     const edges = {
-      [ROOMS[0]]: [MARKET, "greek-attic-farm", ROOMS[1]],
+      [ROOMS[0]]: [TRACK, "greek-attic-farm", ROOMS[1]],
       [ROOMS[1]]: [ROOMS[0]],
     };
     for (const room of ROOMS) {
@@ -199,7 +202,7 @@ describe("presses become places without resetting a save", () => {
   });
   it("keeps current-revision route knowledge unchanged and rejects a current invalid old edge", () => {
     const world = createWorld();
-    world.routeKnowledge.vale = [[MARKET, PRESS], [PRESS, FARM]];
+    world.routeKnowledge.vale = [[MARKET, TRACK], [TRACK, PRESS], [PRESS, FARM]];
     expect(decodeSave(encodeSave(world))).toEqual(world);
     world.routeKnowledge.vale = [[MARKET, FARM]];
     expect(() => decodeSave(JSON.stringify(world))).toThrow(/fresh start/u);

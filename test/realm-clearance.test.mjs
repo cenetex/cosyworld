@@ -26,7 +26,8 @@ function at(id) {
 // The harbour and Piraeus reach the pond aboard the Charybdis, a voyage no one walks.
 const crossings = [
   ["greek-acropolis", "greek-athens"], ["greek-olive-press", "greek-wine-press"],
-  ["greek-eleusis", "greek-eleusis-lower-precinct"], ["greek-eleusis-lower-precinct", "greek-underworld"],
+  ["greek-eleusis", "greek-eleusis-lower-precinct"], ["greek-eleusis-lower-precinct", "greek-road-descent"],
+  ["greek-road-descent", "greek-underworld"],
   ["greek-greek-camp", "greek-trojan-camp-lane"], ["greek-aether", "greek-aether-asphodel"],
   ["greek-aether-asphodel", "greek-aether-bank"], ["greek-cithaeron-shrine", "greek-seven-gates"],
   ["greek-argive-jury", "greek-mycenae-palace"],
@@ -60,7 +61,7 @@ function timeAt(distance) {
 }
 
 // A gated walk is only taken once its gate is open, so check it with the gate open.
-const opened = { "greek-underworld": ["greek-eleusis-lower-precinct"] };
+const opened = { "greek-road-descent": ["greek-eleusis-lower-precinct"] };
 it.each(checks)("keeps feet supported, bodies clear and cameras open from %s to %s", async (from, to) => {
   world.opened = gateway(from, to) ? opened : undefined;
   const previous = from && at(from);

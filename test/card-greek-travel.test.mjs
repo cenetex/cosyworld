@@ -226,6 +226,13 @@ describe("Greek ports and fixed roads", () => {
               section.id === "greek-ajax" && section.places.includes(id),
           ),
         );
+        if (id === "greek-road-descent") w.opened = { ...w.opened, [id]: ["vale"] };
+        if (id === "greek-road-academy-passage") {
+          w.turn = Math.max(w.turn, 4);
+          w.revision = Math.max(w.revision, w.turn);
+          w.academy = ["pip-to-station", "neighbor-to-avenue", "cover-at-agora", "meal-at-marathon"]
+            .map((quest, n) => ({ quest, opened: n + 1 }));
+        }
         const other = road.road.find((end) => end !== from);
         expect(travelCard(ask(w, "vale").world, id).name).toBe(
           `Road to ${pack.places[other].name}`,

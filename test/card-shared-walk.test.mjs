@@ -11,6 +11,7 @@ import { handOver } from "./helpers/greek-objects.mjs";
 
 const neighbor = "greek-market-neighbor", bread = "greek-bread";
 const agora = "greek-athens", avenue = "greek-civic-avenue", fork = "greek-city-road-fork";
+const lane = "greek-road-potters-lane", stair = "greek-road-assembly-stair";
 const gate = "greek-north-gate", guard = "greek-theban-guard";
 const hill = "greek-assembly", house = "greek-demos-house";
 const card = s => playerQuestCards(s).find(c => c.ritual === "walk");
@@ -23,27 +24,27 @@ function market() {
   s.actors.vale.place = agora;
   return s;
 }
-const start = () => walk(handOver(market(), bread), avenue);
+const start = () => walk(walk(handOver(market(), bread), lane), avenue);
 
 describe("the Agora Neighbor's walk", () => {
   it("keeps an ordinary trip ordinary without bread or without the resident's desire", () => {
     const s = market();
     s.actors[neighbor].trust.vale = 2;
-    expect(card(walk(s, avenue))).toBeUndefined();
+    expect(card(walk(s, lane))).toBeUndefined();
     s.actors[neighbor].want = null;
-    expect(card(walk(handOver(s, bread), avenue))).toBeUndefined();
+    expect(card(walk(handOver(s, bread), lane))).toBeUndefined();
   });
 
   it("offers the walk on Talk and starts it only on accepted travel", () => {
     const s = handOver(market(), bread);
     expect(card(s)).toBeUndefined();
     const heard = act(s, { kind: "talk", target: neighbor });
-    expect(questCaption(card(heard))).toMatch(/Civic Avenue.*share.*[Bb]read/);
+    expect(questCaption(card(heard))).toMatch(/Potters’ Lane.*share.*[Bb]read/);
     expect(heard.actors[neighbor].want.walk).toBeUndefined();
     expect(questStep(heard, card(heard), false)?.action).toMatchObject({
-      kind: "accompany", target: neighbor, destination: avenue,
+      kind: "accompany", target: neighbor, destination: lane,
     });
-    expect(card(walk(heard, avenue)).visited).toBe(1);
+    expect(card(walk(heard, lane)).visited).toBe(1);
   });
 
   it("offers one leg at a time, respects the gate, and credits only the shared meal", () => {
@@ -51,10 +52,10 @@ describe("the Agora Neighbor's walk", () => {
     let s = reload(start());
     expect(questCaption(card(s))).toContain("City Road Fork");
     expect(questCaption(card(s), true)).not.toContain("City Road Fork");
-    for (const stop of [fork, gate, hill, house]) {
+    for (const stop of [fork, gate, stair, hill, house]) {
       expect(wantPlace(s, neighbor)).toBe(stop);
       expect(card(s).step.at).toBe(stop);
-      if (stop === hill) {
+      if (stop === stair) {
         expect(questStep(s, card(s), false)).toBeNull();
         s.actors[guardAuthority(s, guard)].trust.vale = 1;
         s = act(s, { kind: "talk", target: guard });
@@ -94,23 +95,25 @@ describe("the Agora Neighbor's walk", () => {
     let s = handOver(market(), bread);
     s.actors[guardAuthority(s, guard)].trust.vale = 1;
     s = act(s, { kind: "talk", target: neighbor });
-    s = walk(s, avenue);
+    s = walk(walk(s, lane), avenue);
     s = reload(act(s, { key: cardPlay(s, [bread]).action.key }));
-    expect(questCaption(card(s))).toMatch(/City Road Fork.*1\/5.*[Ss]hare.*food.*House of Demos/);
+    expect(questCaption(card(s))).toMatch(/City Road Fork.*2\/7.*[Ss]hare.*food.*House of Demos/);
     expect(questCaption(card(s), true)).not.toMatch(/City Road Fork|House of Demos|Agora Neighbor/);
-    expect(card(s).visited).toBe(1);
+    expect(card(s).visited).toBe(2);
+    s = act(s, { kind: "move", target: lane });
     s = act(s, { kind: "move", target: agora });
     s = act(s, { kind: "take", item: cheese });
+    s = act(s, { kind: "move", target: lane });
     s = act(s, { kind: "move", target: avenue });
-    expect(card(s).visited).toBe(1);
+    expect(card(s).visited).toBe(2);
     if (host === neighbor) s = act(s, { key: cardPlay(s, [cheese, neighbor]).action.key });
     expect(s.items[cheese].holder).toBe(host);
-    for (const stop of [fork, gate, hill, house]) {
-      if (stop === hill) s = act(s, { kind: "talk", target: guard });
+    for (const stop of [fork, gate, stair, hill, house]) {
+      if (stop === stair) s = act(s, { kind: "talk", target: guard });
       s = walk(s, stop);
     }
     s = reload(s);
-    expect(card(s)).toMatchObject({ visited: 5, target: cheese });
+    expect(card(s)).toMatchObject({ visited: 7, target: cheese });
     expect(questCaption(card(s))).toMatch(/Share.*food.*Agora Neighbor.*House of Demos/);
     expect(wantMet(s, neighbor, null, { ...eat, item: "greek-wine-skin", actor: "vale", accepted: true })).toBe(false);
     const next = questStep(s, card(s), false)?.action;
@@ -127,14 +130,14 @@ describe("the Agora Neighbor's walk", () => {
 
   it("remembers a detour and counts only shared stops in order, even if arrivals are separate", () => {
     lifeFor(false);
-    let s = reload(walk(start(), agora));
+    let s = reload(walk(walk(start(), lane), agora));
     expect(card(s).step.at).toBe(fork);
-    s = walk(s, avenue);
-    expect(card(s).visited).toBe(1);
+    s = walk(walk(s, lane), avenue);
+    expect(card(s).visited).toBe(2);
     s.actors.vale.place = fork;
     settleWants(s, ["vale"], wantAPI(s));
     expect(s.actors[neighbor].place).toBe(avenue);
-    expect(card(s).visited).toBe(1);
+    expect(card(s).visited).toBe(2);
     s.actors[neighbor].place = fork;
     settleWants(s, [neighbor], wantAPI(s));
     s = reload(s);
@@ -143,7 +146,7 @@ describe("the Agora Neighbor's walk", () => {
     const step = questStep(s, card(s), false);
     expect(step.action).toMatchObject({ kind: "move", target: gate });
     s = act(s, { key: step.action.key });
-    expect(card(s).step.at).toBe(hill);
+    expect(card(s).step.at).toBe(stair);
   });
 
   it("keeps a walk open beyond the stall limit", () => {

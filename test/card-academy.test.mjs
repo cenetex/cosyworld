@@ -26,7 +26,7 @@ const accompany = (world, target, destination) =>
 const enter = (seed) => {
   const world = createWorld({ seed });
   world.actors.vale.place = "greek-colonus";
-  return walk(world, ACADEMY);
+  return walk(walk(world, "greek-road-academy-walk"), ACADEMY);
 };
 const wait = (world) =>
   act(world, (a) => a.kind === "wait" && !a.sleep && !a.guards);
@@ -39,7 +39,7 @@ describe("the Academy's locked quest cards", () => {
     expect(lockWords(world, first)).toMatch(/^Accompany Pip/);
     expect(cardPlay(world, [first]).hint).toMatch(/^Accompany Pip/);
     expect(lockWords(world, later)).toBeNull();
-    expect(exits(world, ACADEMY, "vale")).toEqual(["greek-colonus"]);
+    expect(exits(world, ACADEMY, "vale")).toEqual(["greek-road-academy-walk"]);
     expect(reload(wait(world)).academy).toEqual(world.academy);
     expect(
       new Set([1, 2, 3, 4, 5, 15].map((seed) => enter(seed).academy[0].quest))
@@ -141,12 +141,14 @@ describe("the Academy's locked quest cards", () => {
     const pass = (index, quest, finish) => {
       expect(world.academy[index]).toEqual({ quest });
       const from = index ? roomIds[index - 1] : ACADEMY;
-      expect(lockWords(world, roomIds[index])).toBeTruthy();
+      const lane = index === 3 ? "greek-road-academy-passage" : null;
+      expect(lockWords(world, lane ?? roomIds[index])).toMatch(/^(Accompany|Share|Use|Bring)/);
       world = reload(finish(world));
       expect(world.academy[index].opened).toBe(world.turn);
       world.actors.vale.place = from;
+      if (lane) world = walk(world, lane);
       world = walk(world, roomIds[index]);
-      expect(exits(world, roomIds[index], "vale")).toContain(from);
+      expect(exits(world, roomIds[index], "vale")).toContain(lane ?? from);
     };
     const neighbor = "greek-market-neighbor";
     const meet = (s, person, at) => {
@@ -161,6 +163,8 @@ describe("the Academy's locked quest cards", () => {
     });
     pass(1, "neighbor-to-avenue", (s) => {
       meet(s, neighbor, "greek-athens");
+      s = accompany(s, neighbor, "greek-road-potters-lane");
+      expect(s.academy[1].opened).toBeUndefined();
       return accompany(s, neighbor, "greek-civic-avenue");
     });
     pass(2, "cover-at-agora", (s) => {
@@ -184,8 +188,10 @@ describe("the Academy's locked quest cards", () => {
         "greek-road-athens-eleusis",
         "greek-eleusis",
         "greek-eleusis-lower-precinct",
+        "greek-road-barley-track",
         "greek-attic-farm",
         "greek-colonus",
+        "greek-road-academy-walk",
       ]) {
         s = accompany(s, neighbor, destination);
         expect(s.academy[4].opened).toBeUndefined();

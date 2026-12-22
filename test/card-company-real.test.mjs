@@ -84,7 +84,7 @@ describe("explicit invitations in the shipping content", () => {
     const start = lifeWorld({ place: "greek-courtyard", turn: 60 });
     start.actors["greek-baker"].trust.vale = 2;
     const state = go(
-      invite(start, "greek-baker", "greek-well"),
+      go(invite(start, "greek-baker", "greek-well"), "greek-road-theban-stair"),
       "greek-palace",
     );
     expect(state.actors.vale.place).toBe("greek-palace");

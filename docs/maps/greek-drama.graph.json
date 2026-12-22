@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 124,
+  "revision": 125,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -20,47 +20,52 @@
   "space": {
     "districts": [
       {
+        "id": "d-greek-academy",
+        "name": "The Academy",
+        "places": [
+          "greek-academy",
+          "greek-academy-court",
+          "greek-academy-porch",
+          "greek-academy-walk"
+        ]
+      },
+      {
+        "id": "d-greek-academy-workshop",
+        "name": "Wittgenstein’s Workshop",
+        "places": [
+          "greek-academy-gallery",
+          "greek-academy-workshop"
+        ]
+      },
+      {
+        "id": "d-greek-acharnae",
+        "name": "Acharnae Market",
+        "places": [
+          "greek-acharnae",
+          "greek-acharnae-stall",
+          "greek-bird-wilderness",
+          "greek-divine-heights"
+        ]
+      },
+      {
         "id": "d-greek-acropolis",
         "name": "Acropolis Treasury",
         "places": [
           "greek-acropolis",
           "greek-areopagus",
-          "greek-assembly",
           "greek-athens",
-          "greek-city-road-fork",
-          "greek-civic-avenue",
-          "greek-demos-house",
-          "greek-festival",
-          "greek-jury-house",
-          "greek-north-gate",
-          "greek-thinkery"
+          "greek-festival"
         ]
       },
       {
         "id": "d-greek-aether-bank",
         "name": "The Far Bank",
         "places": [
-          "greek-academy",
-          "greek-academy-court",
-          "greek-academy-gallery",
-          "greek-academy-porch",
-          "greek-academy-walk",
-          "greek-academy-workshop",
-          "greek-acharnae",
-          "greek-acharnae-stall",
           "greek-aether",
           "greek-aether-asphodel",
           "greek-aether-bank",
           "greek-aether-reeds",
-          "greek-attic-farm",
-          "greek-bird-wilderness",
-          "greek-colonus",
-          "greek-divine-heights",
-          "greek-eleusis",
-          "greek-eleusis-lower-precinct",
-          "greek-olive-press",
-          "greek-underworld",
-          "greek-wine-press"
+          "greek-underworld"
         ]
       },
       {
@@ -69,13 +74,37 @@
         "places": [
           "greek-argive-farm",
           "greek-argive-jury",
+          "greek-mycenae-palace"
+        ]
+      },
+      {
+        "id": "d-greek-argolid-road",
+        "name": "The Argolid Crossroads",
+        "places": [
           "greek-argolid-road",
           "greek-argos-palace",
           "greek-argos-sanctuary",
-          "greek-argos-tomb",
-          "greek-corinth",
-          "greek-mycenae-palace",
-          "greek-troezen"
+          "greek-argos-tomb"
+        ]
+      },
+      {
+        "id": "d-greek-assembly",
+        "name": "The Assembly Hill",
+        "places": [
+          "greek-assembly",
+          "greek-demos-house",
+          "greek-jury-house",
+          "greek-thinkery"
+        ]
+      },
+      {
+        "id": "d-greek-attic-farm",
+        "name": "The Attic Farm",
+        "places": [
+          "greek-attic-farm",
+          "greek-colonus",
+          "greek-olive-press",
+          "greek-wine-press"
         ]
       },
       {
@@ -91,11 +120,8 @@
         "places": [
           "greek-battlefield",
           "greek-courtyard",
-          "greek-fates-terrace",
           "greek-gate",
-          "greek-palace",
           "greek-polynices-hollow",
-          "greek-sanctuary",
           "greek-well"
         ]
       },
@@ -105,10 +131,26 @@
         "places": [
           "greek-cadmea-street",
           "greek-cithaeron-shrine",
-          "greek-heracles-altar",
           "greek-jocasta-rooms",
           "greek-oedipus-court",
           "greek-seven-gates"
+        ]
+      },
+      {
+        "id": "d-greek-city-road-fork",
+        "name": "City Road Fork",
+        "places": [
+          "greek-city-road-fork",
+          "greek-civic-avenue",
+          "greek-north-gate"
+        ]
+      },
+      {
+        "id": "d-greek-corinth",
+        "name": "Medea’s House in Corinth",
+        "places": [
+          "greek-corinth",
+          "greek-troezen"
         ]
       },
       {
@@ -127,15 +169,20 @@
         ]
       },
       {
+        "id": "d-greek-eleusis",
+        "name": "Eleusinian Sanctuary",
+        "places": [
+          "greek-eleusis",
+          "greek-eleusis-lower-precinct"
+        ]
+      },
+      {
         "id": "d-greek-greek-camp",
         "name": "The Greek Camp at Troy",
         "places": [
-          "greek-ajax-grave",
-          "greek-ajax-household",
           "greek-ajax-landing",
           "greek-greek-camp",
           "greek-trojan-camp",
-          "greek-trojan-camp-lane",
           "greek-troy"
         ]
       },
@@ -158,6 +205,16 @@
         "name": "Marathon Altar",
         "places": [
           "greek-marathon"
+        ]
+      },
+      {
+        "id": "d-greek-palace",
+        "name": "Theban Palace Forecourt",
+        "places": [
+          "greek-fates-terrace",
+          "greek-heracles-altar",
+          "greek-palace",
+          "greek-sanctuary"
         ]
       },
       {
@@ -213,6 +270,15 @@
         ]
       },
       {
+        "id": "d-greek-trojan-camp-lane",
+        "name": "Camp Lane",
+        "places": [
+          "greek-ajax-grave",
+          "greek-ajax-household",
+          "greek-trojan-camp-lane"
+        ]
+      },
+      {
         "id": "d-greek-troy-beach",
         "name": "The Homecoming Beach",
         "places": [
@@ -225,49 +291,49 @@
         "id": "greek-academy",
         "name": "The Academy",
         "kind": "place",
-        "district": "d-greek-aether-bank"
+        "district": "d-greek-academy"
       },
       {
         "id": "greek-academy-court",
         "name": "Plato’s Court",
         "kind": "place",
-        "district": "d-greek-aether-bank"
+        "district": "d-greek-academy"
       },
       {
         "id": "greek-academy-gallery",
         "name": "Baudrillard’s Gallery",
         "kind": "place",
-        "district": "d-greek-aether-bank"
+        "district": "d-greek-academy-workshop"
       },
       {
         "id": "greek-academy-porch",
         "name": "Socrates’ Porch",
         "kind": "place",
-        "district": "d-greek-aether-bank"
+        "district": "d-greek-academy"
       },
       {
         "id": "greek-academy-walk",
         "name": "Aristotle’s Walk",
         "kind": "place",
-        "district": "d-greek-aether-bank"
+        "district": "d-greek-academy"
       },
       {
         "id": "greek-academy-workshop",
         "name": "Wittgenstein’s Workshop",
         "kind": "place",
-        "district": "d-greek-aether-bank"
+        "district": "d-greek-academy-workshop"
       },
       {
         "id": "greek-acharnae",
         "name": "Acharnae Market",
         "kind": "place",
-        "district": "d-greek-aether-bank"
+        "district": "d-greek-acharnae"
       },
       {
         "id": "greek-acharnae-stall",
         "name": "The Megarian's Market Stall",
         "kind": "place",
-        "district": "d-greek-aether-bank",
+        "district": "d-greek-acharnae",
         "gate": "place:greek-acharnae-stall"
       },
       {
@@ -304,14 +370,14 @@
         "id": "greek-ajax-grave",
         "name": "Ajax’s Grave",
         "kind": "place",
-        "district": "d-greek-greek-camp",
+        "district": "d-greek-trojan-camp-lane",
         "gate": "place:greek-ajax-grave"
       },
       {
         "id": "greek-ajax-household",
         "name": "Ajax’s Household Tent",
         "kind": "place",
-        "district": "d-greek-greek-camp",
+        "district": "d-greek-trojan-camp-lane",
         "gate": "place:greek-ajax-household"
       },
       {
@@ -343,31 +409,31 @@
         "id": "greek-argolid-road",
         "name": "The Argolid Crossroads",
         "kind": "place",
-        "district": "d-greek-argive-jury"
+        "district": "d-greek-argolid-road"
       },
       {
         "id": "greek-argos-palace",
         "name": "Argive Palace Threshold",
         "kind": "place",
-        "district": "d-greek-argive-jury"
+        "district": "d-greek-argolid-road"
       },
       {
         "id": "greek-argos-sanctuary",
         "name": "Argive Shore Altar",
         "kind": "place",
-        "district": "d-greek-argive-jury"
+        "district": "d-greek-argolid-road"
       },
       {
         "id": "greek-argos-tomb",
         "name": "Agamemnon's Tomb",
         "kind": "place",
-        "district": "d-greek-argive-jury"
+        "district": "d-greek-argolid-road"
       },
       {
         "id": "greek-assembly",
         "name": "The Assembly Hill",
         "kind": "place",
-        "district": "d-greek-acropolis"
+        "district": "d-greek-assembly"
       },
       {
         "id": "greek-athens",
@@ -379,7 +445,7 @@
         "id": "greek-attic-farm",
         "name": "The Attic Farm",
         "kind": "place",
-        "district": "d-greek-aether-bank"
+        "district": "d-greek-attic-farm"
       },
       {
         "id": "greek-aulis",
@@ -397,7 +463,7 @@
         "id": "greek-bird-wilderness",
         "name": "The Hoopoe's Thicket",
         "kind": "place",
-        "district": "d-greek-aether-bank"
+        "district": "d-greek-acharnae"
       },
       {
         "id": "greek-cadmea-street",
@@ -420,25 +486,25 @@
         "id": "greek-city-road-fork",
         "name": "City Road Fork",
         "kind": "place",
-        "district": "d-greek-acropolis"
+        "district": "d-greek-city-road-fork"
       },
       {
         "id": "greek-civic-avenue",
         "name": "Civic Avenue",
         "kind": "place",
-        "district": "d-greek-acropolis"
+        "district": "d-greek-city-road-fork"
       },
       {
         "id": "greek-colonus",
         "name": "Colonus Grove",
         "kind": "place",
-        "district": "d-greek-aether-bank"
+        "district": "d-greek-attic-farm"
       },
       {
         "id": "greek-corinth",
         "name": "Medea’s House in Corinth",
         "kind": "place",
-        "district": "d-greek-argive-jury"
+        "district": "d-greek-corinth"
       },
       {
         "id": "greek-courtyard",
@@ -456,13 +522,13 @@
         "id": "greek-demos-house",
         "name": "House of Demos",
         "kind": "place",
-        "district": "d-greek-acropolis"
+        "district": "d-greek-assembly"
       },
       {
         "id": "greek-divine-heights",
         "name": "The Divine Heights",
         "kind": "place",
-        "district": "d-greek-aether-bank"
+        "district": "d-greek-acharnae"
       },
       {
         "id": "greek-egypt-tomb",
@@ -474,19 +540,19 @@
         "id": "greek-eleusis",
         "name": "Eleusinian Sanctuary",
         "kind": "place",
-        "district": "d-greek-aether-bank"
+        "district": "d-greek-eleusis"
       },
       {
         "id": "greek-eleusis-lower-precinct",
         "name": "Lower Precinct",
         "kind": "place",
-        "district": "d-greek-aether-bank"
+        "district": "d-greek-eleusis"
       },
       {
         "id": "greek-fates-terrace",
         "name": "The Fates' Terrace",
         "kind": "place",
-        "district": "d-greek-battlefield"
+        "district": "d-greek-palace"
       },
       {
         "id": "greek-festival",
@@ -516,7 +582,7 @@
         "id": "greek-heracles-altar",
         "name": "Zeus’s Altar in the House of Heracles",
         "kind": "place",
-        "district": "d-greek-cithaeron-shrine"
+        "district": "d-greek-palace"
       },
       {
         "id": "greek-ion-court",
@@ -534,7 +600,7 @@
         "id": "greek-jury-house",
         "name": "The Juror's House",
         "kind": "place",
-        "district": "d-greek-acropolis"
+        "district": "d-greek-assembly"
       },
       {
         "id": "greek-lemnos",
@@ -558,7 +624,7 @@
         "id": "greek-north-gate",
         "name": "North Gate",
         "kind": "place",
-        "district": "d-greek-acropolis"
+        "district": "d-greek-city-road-fork"
       },
       {
         "id": "greek-oedipus-court",
@@ -575,7 +641,7 @@
         "id": "greek-olive-press",
         "name": "Olive Press",
         "kind": "place",
-        "district": "d-greek-aether-bank"
+        "district": "d-greek-attic-farm"
       },
       {
         "id": "greek-pagasae",
@@ -587,7 +653,7 @@
         "id": "greek-palace",
         "name": "Theban Palace Forecourt",
         "kind": "place",
-        "district": "d-greek-battlefield"
+        "district": "d-greek-palace"
       },
       {
         "id": "greek-pherae",
@@ -608,6 +674,31 @@
         "district": "d-greek-battlefield"
       },
       {
+        "id": "greek-road-academy-passage",
+        "name": "The Workshop Passage",
+        "kind": "road"
+      },
+      {
+        "id": "greek-road-academy-walk",
+        "name": "The Olive Walk",
+        "kind": "road"
+      },
+      {
+        "id": "greek-road-argos-corinth",
+        "name": "The Isthmus Shore Road",
+        "kind": "road"
+      },
+      {
+        "id": "greek-road-argos-mycenae",
+        "name": "The Mycenae Road",
+        "kind": "road"
+      },
+      {
+        "id": "greek-road-assembly-stair",
+        "name": "The Assembly Stair",
+        "kind": "road"
+      },
+      {
         "id": "greek-road-athens-eleusis",
         "name": "The Sacred Way",
         "kind": "road"
@@ -623,8 +714,23 @@
         "kind": "road"
       },
       {
+        "id": "greek-road-barley-track",
+        "name": "The Barley Track",
+        "kind": "road"
+      },
+      {
         "id": "greek-road-cithaeron-eleusis",
         "name": "The Eleusis Pass",
+        "kind": "road"
+      },
+      {
+        "id": "greek-road-descent",
+        "name": "The Descent",
+        "kind": "road"
+      },
+      {
+        "id": "greek-road-ditch-path",
+        "name": "The Ditch Path",
         "kind": "road"
       },
       {
@@ -633,8 +739,18 @@
         "kind": "road"
       },
       {
+        "id": "greek-road-market-track",
+        "name": "The Market Track",
+        "kind": "road"
+      },
+      {
         "id": "greek-road-oeta-pass",
         "name": "The Cithaeron–Oeta Pass",
+        "kind": "road"
+      },
+      {
+        "id": "greek-road-potters-lane",
+        "name": "Potters’ Lane",
         "kind": "road"
       },
       {
@@ -658,6 +774,11 @@
         "kind": "road"
       },
       {
+        "id": "greek-road-theban-stair",
+        "name": "The Carved Stair",
+        "kind": "road"
+      },
+      {
         "id": "greek-road-thebes",
         "name": "Theban Harbor Road",
         "kind": "road"
@@ -671,7 +792,7 @@
         "id": "greek-sanctuary",
         "name": "The Hillside Sanctuary",
         "kind": "place",
-        "district": "d-greek-battlefield"
+        "district": "d-greek-palace"
       },
       {
         "id": "greek-scylla",
@@ -723,7 +844,7 @@
         "id": "greek-thinkery",
         "name": "The Thinkery",
         "kind": "place",
-        "district": "d-greek-acropolis"
+        "district": "d-greek-assembly"
       },
       {
         "id": "greek-thrace",
@@ -741,7 +862,7 @@
         "id": "greek-troezen",
         "name": "The Palace Steps at Troezen",
         "kind": "place",
-        "district": "d-greek-argive-jury"
+        "district": "d-greek-corinth"
       },
       {
         "id": "greek-trojan-camp",
@@ -753,7 +874,7 @@
         "id": "greek-trojan-camp-lane",
         "name": "Camp Lane",
         "kind": "place",
-        "district": "d-greek-greek-camp",
+        "district": "d-greek-trojan-camp-lane",
         "gate": "place:greek-trojan-camp-lane"
       },
       {
@@ -784,7 +905,7 @@
         "id": "greek-wine-press",
         "name": "Wine Press",
         "kind": "place",
-        "district": "d-greek-aether-bank"
+        "district": "d-greek-attic-farm"
       },
       {
         "id": "hoppycat-signal-jetty",
@@ -836,9 +957,9 @@
       },
       {
         "from": "greek-academy-walk",
-        "to": "greek-academy-workshop",
+        "to": "greek-road-academy-passage",
         "kind": "route",
-        "gate": "route:greek-academy-walk>greek-academy-workshop"
+        "gate": "route:greek-academy-walk>greek-road-academy-passage"
       },
       {
         "from": "greek-academy-workshop",
@@ -848,7 +969,7 @@
       },
       {
         "from": "greek-academy-workshop",
-        "to": "greek-academy-walk",
+        "to": "greek-road-academy-passage",
         "kind": "exit",
         "gate": null
       },
@@ -860,7 +981,7 @@
       },
       {
         "from": "greek-academy",
-        "to": "greek-colonus",
+        "to": "greek-road-academy-walk",
         "kind": "exit",
         "gate": null
       },
@@ -884,7 +1005,7 @@
       },
       {
         "from": "greek-acharnae",
-        "to": "greek-wine-press",
+        "to": "greek-road-market-track",
         "kind": "exit",
         "gate": null
       },
@@ -999,14 +1120,14 @@
       },
       {
         "from": "greek-argive-jury",
-        "to": "greek-argos-sanctuary",
-        "kind": "exit",
+        "to": "greek-mycenae-palace",
+        "kind": "route",
         "gate": null
       },
       {
         "from": "greek-argive-jury",
-        "to": "greek-mycenae-palace",
-        "kind": "route",
+        "to": "greek-road-argos-mycenae",
+        "kind": "exit",
         "gate": null
       },
       {
@@ -1035,19 +1156,19 @@
       },
       {
         "from": "greek-argos-sanctuary",
-        "to": "greek-argive-jury",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-argos-sanctuary",
         "to": "greek-argolid-road",
         "kind": "exit",
         "gate": null
       },
       {
         "from": "greek-argos-sanctuary",
-        "to": "greek-corinth",
+        "to": "greek-road-argos-corinth",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-argos-sanctuary",
+        "to": "greek-road-argos-mycenae",
         "kind": "exit",
         "gate": null
       },
@@ -1071,7 +1192,7 @@
       },
       {
         "from": "greek-assembly",
-        "to": "greek-north-gate",
+        "to": "greek-road-assembly-stair",
         "kind": "exit",
         "gate": null
       },
@@ -1089,13 +1210,13 @@
       },
       {
         "from": "greek-athens",
-        "to": "greek-civic-avenue",
+        "to": "greek-road-athens-eleusis",
         "kind": "exit",
         "gate": null
       },
       {
         "from": "greek-athens",
-        "to": "greek-road-athens-eleusis",
+        "to": "greek-road-potters-lane",
         "kind": "exit",
         "gate": null
       },
@@ -1107,7 +1228,7 @@
       },
       {
         "from": "greek-attic-farm",
-        "to": "greek-eleusis-lower-precinct",
+        "to": "greek-road-barley-track",
         "kind": "exit",
         "gate": null
       },
@@ -1216,13 +1337,13 @@
       },
       {
         "from": "greek-civic-avenue",
-        "to": "greek-athens",
+        "to": "greek-city-road-fork",
         "kind": "exit",
         "gate": null
       },
       {
         "from": "greek-civic-avenue",
-        "to": "greek-city-road-fork",
+        "to": "greek-road-potters-lane",
         "kind": "exit",
         "gate": null
       },
@@ -1234,13 +1355,13 @@
       },
       {
         "from": "greek-colonus",
-        "to": "greek-academy",
+        "to": "greek-attic-farm",
         "kind": "exit",
         "gate": null
       },
       {
         "from": "greek-colonus",
-        "to": "greek-attic-farm",
+        "to": "greek-road-academy-walk",
         "kind": "exit",
         "gate": null
       },
@@ -1252,7 +1373,7 @@
       },
       {
         "from": "greek-corinth",
-        "to": "greek-argos-sanctuary",
+        "to": "greek-road-argos-corinth",
         "kind": "exit",
         "gate": null
       },
@@ -1325,27 +1446,27 @@
       },
       {
         "from": "greek-eleusis-lower-precinct",
-        "to": "greek-attic-farm",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-eleusis-lower-precinct",
         "to": "greek-eleusis",
         "kind": "exit",
         "gate": null
       },
       {
         "from": "greek-eleusis-lower-precinct",
-        "to": "greek-underworld",
+        "to": "greek-road-barley-track",
         "kind": "exit",
         "gate": null
       },
       {
         "from": "greek-eleusis-lower-precinct",
-        "to": "greek-underworld",
+        "to": "greek-road-descent",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-eleusis-lower-precinct",
+        "to": "greek-road-descent",
         "kind": "route",
-        "gate": "route:greek-eleusis-lower-precinct>greek-underworld"
+        "gate": "route:greek-eleusis-lower-precinct>greek-road-descent"
       },
       {
         "from": "greek-eleusis",
@@ -1397,9 +1518,9 @@
       },
       {
         "from": "greek-greek-camp",
-        "to": "greek-trojan-camp-lane",
+        "to": "greek-road-ditch-path",
         "kind": "exit",
-        "gate": "place:greek-trojan-camp-lane"
+        "gate": null
       },
       {
         "from": "greek-greek-camp",
@@ -1430,7 +1551,7 @@
       },
       {
         "from": "greek-heracles-altar",
-        "to": "greek-oedipus-court",
+        "to": "greek-palace",
         "kind": "exit",
         "gate": null
       },
@@ -1487,13 +1608,13 @@
       },
       {
         "from": "greek-north-gate",
-        "to": "greek-assembly",
+        "to": "greek-city-road-fork",
         "kind": "exit",
         "gate": null
       },
       {
         "from": "greek-north-gate",
-        "to": "greek-city-road-fork",
+        "to": "greek-road-assembly-stair",
         "kind": "exit",
         "gate": null
       },
@@ -1506,12 +1627,6 @@
       {
         "from": "greek-oedipus-court",
         "to": "greek-cadmea-street",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-oedipus-court",
-        "to": "greek-heracles-altar",
         "kind": "exit",
         "gate": null
       },
@@ -1575,13 +1690,19 @@
       },
       {
         "from": "greek-palace",
-        "to": "greek-sanctuary",
+        "to": "greek-heracles-altar",
         "kind": "exit",
         "gate": null
       },
       {
         "from": "greek-palace",
-        "to": "greek-well",
+        "to": "greek-road-theban-stair",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-palace",
+        "to": "greek-sanctuary",
         "kind": "exit",
         "gate": null
       },
@@ -1645,6 +1766,66 @@
         "gate": null
       },
       {
+        "from": "greek-road-academy-passage",
+        "to": "greek-academy-walk",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-academy-passage",
+        "to": "greek-academy-workshop",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-academy-walk",
+        "to": "greek-academy",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-academy-walk",
+        "to": "greek-colonus",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-argos-corinth",
+        "to": "greek-argos-sanctuary",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-argos-corinth",
+        "to": "greek-corinth",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-argos-mycenae",
+        "to": "greek-argive-jury",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-argos-mycenae",
+        "to": "greek-argos-sanctuary",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-assembly-stair",
+        "to": "greek-assembly",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-assembly-stair",
+        "to": "greek-north-gate",
+        "kind": "exit",
+        "gate": null
+      },
+      {
         "from": "greek-road-athens-eleusis",
         "to": "greek-athens",
         "kind": "exit",
@@ -1681,6 +1862,18 @@
         "gate": null
       },
       {
+        "from": "greek-road-barley-track",
+        "to": "greek-attic-farm",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-barley-track",
+        "to": "greek-eleusis-lower-precinct",
+        "kind": "exit",
+        "gate": null
+      },
+      {
         "from": "greek-road-cithaeron-eleusis",
         "to": "greek-cithaeron-shrine",
         "kind": "exit",
@@ -1691,6 +1884,30 @@
         "to": "greek-eleusis",
         "kind": "exit",
         "gate": null
+      },
+      {
+        "from": "greek-road-descent",
+        "to": "greek-eleusis-lower-precinct",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-descent",
+        "to": "greek-underworld",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-ditch-path",
+        "to": "greek-greek-camp",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-ditch-path",
+        "to": "greek-trojan-camp-lane",
+        "kind": "exit",
+        "gate": "place:greek-trojan-camp-lane"
       },
       {
         "from": "greek-road-isthmian-grove",
@@ -1705,6 +1922,18 @@
         "gate": null
       },
       {
+        "from": "greek-road-market-track",
+        "to": "greek-acharnae",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-market-track",
+        "to": "greek-wine-press",
+        "kind": "exit",
+        "gate": null
+      },
+      {
         "from": "greek-road-oeta-pass",
         "to": "greek-seven-gates",
         "kind": "exit",
@@ -1713,6 +1942,18 @@
       {
         "from": "greek-road-oeta-pass",
         "to": "greek-trachis",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-potters-lane",
+        "to": "greek-athens",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-potters-lane",
+        "to": "greek-civic-avenue",
         "kind": "exit",
         "gate": null
       },
@@ -1761,6 +2002,18 @@
       {
         "from": "greek-road-scythia",
         "to": "greek-tauris",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-theban-stair",
+        "to": "greek-palace",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-road-theban-stair",
+        "to": "greek-well",
         "kind": "exit",
         "gate": null
       },
@@ -1946,7 +2199,7 @@
       },
       {
         "from": "greek-trojan-camp-lane",
-        "to": "greek-greek-camp",
+        "to": "greek-road-ditch-path",
         "kind": "exit",
         "gate": null
       },
@@ -1995,7 +2248,7 @@
       },
       {
         "from": "greek-underworld",
-        "to": "greek-eleusis-lower-precinct",
+        "to": "greek-road-descent",
         "kind": "exit",
         "gate": null
       },
@@ -2007,13 +2260,7 @@
       },
       {
         "from": "greek-well",
-        "to": "greek-palace",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-wine-press",
-        "to": "greek-acharnae",
+        "to": "greek-road-theban-stair",
         "kind": "exit",
         "gate": null
       },
@@ -2026,6 +2273,12 @@
       {
         "from": "greek-wine-press",
         "to": "greek-olive-press",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-wine-press",
+        "to": "greek-road-market-track",
         "kind": "exit",
         "gate": null
       },
@@ -2294,9 +2547,9 @@
         "prerequisites": {}
       },
       {
-        "id": "route:greek-academy-walk>greek-academy-workshop",
+        "id": "route:greek-academy-walk>greek-road-academy-passage",
         "kind": "route",
-        "title": "Aristotle’s Walk to Wittgenstein’s Workshop",
+        "title": "Aristotle’s Walk to The Workshop Passage",
         "cond": {
           "op": "and",
           "of": [
@@ -2419,9 +2672,9 @@
         }
       },
       {
-        "id": "route:greek-eleusis-lower-precinct>greek-underworld",
+        "id": "route:greek-eleusis-lower-precinct>greek-road-descent",
         "kind": "route",
-        "title": "Lower Precinct to The Underworld Landing",
+        "title": "Lower Precinct to The Descent",
         "cond": {
           "op": "and",
           "of": [
@@ -2434,16 +2687,16 @@
                 },
                 {
                   "op": "atom",
-                  "atom": "box_opened(box=greek-underworld)"
+                  "atom": "box_opened(box=greek-road-descent)"
                 }
               ]
             }
           ]
         },
-        "words": "(the traveler holds Death Curse or The Underworld Landing has been opened in this world)",
-        "ids": "(the traveler holds greek-doom-card or greek-underworld has been opened in this world)",
+        "words": "(the traveler holds Death Curse or The Descent has been opened in this world)",
+        "ids": "(the traveler holds greek-doom-card or greek-road-descent has been opened in this world)",
         "latch": [
-          "box_opened(box=greek-underworld)"
+          "box_opened(box=greek-road-descent)"
         ],
         "live": [
           "holding(item=greek-doom-card,role=actor)"
@@ -2455,7 +2708,7 @@
         },
         "prerequisites": {
           "box": [
-            "greek-underworld"
+            "greek-road-descent"
           ],
           "item": [
             "greek-doom-card"
@@ -24038,7 +24291,7 @@
         "holder": "greek-tiresias",
         "consumedBy": [],
         "readBy": [
-          "route:greek-eleusis-lower-precinct>greek-underworld"
+          "route:greek-eleusis-lower-precinct>greek-road-descent"
         ]
       },
       {
@@ -27120,7 +27373,7 @@
       "route:greek-academy-porch>greek-academy-court": [
         "place:greek-academy-court"
       ],
-      "route:greek-academy-walk>greek-academy-workshop": [
+      "route:greek-academy-walk>greek-road-academy-passage": [
         "place:greek-academy-workshop"
       ],
       "route:greek-academy-workshop>greek-academy-gallery": [
@@ -27137,8 +27390,8 @@
         "flag:greek-polynices-heard",
         "resident:greek-polynices-shade"
       ],
-      "route:greek-eleusis-lower-precinct>greek-underworld": [
-        "box:greek-underworld",
+      "route:greek-eleusis-lower-precinct>greek-road-descent": [
+        "box:greek-road-descent",
         "item:greek-doom-card",
         "resident:undefined"
       ],
@@ -27484,10 +27737,10 @@
       "class": "latch",
       "words": "greek-thebans and greek-argives are at war"
     },
-    "box_opened(box=greek-underworld)": {
+    "box_opened(box=greek-road-descent)": {
       "kind": "box_opened",
       "class": "latch",
-      "words": "greek-underworld has been opened in this world"
+      "words": "greek-road-descent has been opened in this world"
     },
     "choice_unset(key=greek-acharnae-quay-order)": {
       "kind": "choice_unset",

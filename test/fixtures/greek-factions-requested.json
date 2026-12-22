@@ -56,7 +56,7 @@
       },
       {
         "from": "greek-argos-sanctuary",
-        "to": "greek-corinth"
+        "to": "greek-road-argos-corinth"
       },
       {
         "from": "greek-road-athens-piraeus",
@@ -80,7 +80,7 @@
     "posts": [
       {
         "from": "greek-argos-sanctuary",
-        "to": "greek-corinth"
+        "to": "greek-road-argos-corinth"
       }
     ],
     "want": "greek-shovel",

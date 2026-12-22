@@ -116,8 +116,8 @@ describe("2. two dead, one kit", () => {
     t.s.items["greek-wool-fillets"].holder = "vale";
     t.move("athens", "colonus").drop("wool-fillets").take("olive-branch");
     openGreekGate(t.s);
-    t.move("gate").give("olive-branch", "guard").take("shovel");
-    t.s = handOver(t.s, "greek-wine-skin");
+    t.move("gate").give("olive-branch", "guard");
+    for (const item of ["greek-shovel", "greek-wine-skin"]) t.s = handOver(t.s, item);
     t.give("wine-skin", "guard");
     burial(t);
     expect(t.s.packs["greek-drama"].flags["greek-burial-performed"]).toBe(true);

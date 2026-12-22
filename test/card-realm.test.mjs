@@ -37,7 +37,7 @@ it.each([[1152,720], [390,844], [844,390]])("fits a four-person group in a close
 });
 
 it("maps active locations, exits, crossings and berths without reviving retired roads", () => {
-  expect(realmPlaces.size).toBe(233);
+  expect(realmPlaces.size).toBe(244);
   const known = (id) => canonicalPlace(id) === id && Object.hasOwn(places, id);
   for (const id of Object.keys(places)) expect(realmPlaces.has(id)).toBe(known(id));
   const check = (a, b) => {

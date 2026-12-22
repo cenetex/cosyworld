@@ -8,7 +8,7 @@ const attica = new Set(Object.values(weather.places.attica).flat());
 const passes = [...realmPaths.values()].filter(({ from, to }) => atticaLink(from, to));
 
 it("only carves open Attic paths, leaving ships, interiors and approaches outside Attica alone", () => {
-  expect(passes).toHaveLength(19);
+  expect(passes).toHaveLength(22);
   for (const { from, to } of passes) {
     expect(attica.has(from) && attica.has(to)).toBe(true);
     expect(weather.places.attica.shelter).not.toContain(from);
@@ -60,8 +60,8 @@ it("reserves the longest grades for hilltops and bends the paths at different po
 });
 
 it.each([
-  ["north-gate", "assembly"], ["road-athens-piraeus", "city-road-fork"],
-  ["road-athens-eleusis", "athens"], ["wine-press", "acharnae"],
+  ["north-gate", "road-assembly-stair"], ["road-athens-piraeus", "city-road-fork"],
+  ["road-athens-eleusis", "athens"], ["wine-press", "road-market-track"],
 ])("keeps the short street from %s to %s level from threshold to threshold", (a, b) => {
   const pass = atticaLink("greek-" + a, "greek-" + b);
   const { ends } = cliffWalk(pass, 0, 2, 0);

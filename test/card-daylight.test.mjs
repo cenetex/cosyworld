@@ -164,7 +164,7 @@ describe("day and night in Greece", () => {
     const world = createWorld({ packScopes: { "greek-drama": "full" } });
     const place = "greek-eleusis-lower-precinct", art = `./assets/greek-drama/${file}.webp`;
     world.turn = world.revision = phase === "night" ? DAYLIGHT_TURNS : 0;
-    if (open) world.opened = { ...world.opened, "greek-underworld": ["vale"] };
+    if (open) world.opened = { ...world.opened, "greek-road-descent": ["vale"] };
     expect(world.items["greek-doom-card"].holder).toBe("greek-tiresias");
     world.actors.vale.place = "greek-eleusis";
     expect(placeCardArt(world, place)).toBe(art);
