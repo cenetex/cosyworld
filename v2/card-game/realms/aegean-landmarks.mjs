@@ -82,7 +82,7 @@ function court({ block, turn, frieze, column, stroke, quad, triangle }, painting
   }
 }
 
-function civic({ block, turn, tree, cypress, stone, quad }, name, vessel) {
+function civic({ block, turn, tree, cypress, stone, quad, facade, frieze }, name, vessel) {
   tree(-3.46,.65,-2.31,1.32);
   const seat = (x,z) => {
     for (const s of sides) block(x+s*.86,.65,z,.17,.4,.41,ashlar[0]);
@@ -91,6 +91,8 @@ function civic({ block, turn, tree, cypress, stone, quad }, name, vessel) {
   if (name === "jury-house") {
     block(0,.65,-3.4,14,4,.45,"#dc9664");
     block(0,.65,-3.15,14,.92,.06,brick);
+    for (const s of sides) for (const x of [3, 5.9]) facade(s*x,.65,-3.11,2.9,3.12);
+    frieze(0,3.77,-3.2,14);
     for (let i=-5;i<=5;i++) block(i*.197,.65,-3.06,.19,2.61,.12,i%2?oak:"#8c5136");
     for (const s of sides) block(1.21*s,.65,-3,.23,2.64,.33,ashlar[2]);
     for (const y of [1.18,2.66]) block(0,y,-2.98,2.1,.16,.12,umber,honey);
