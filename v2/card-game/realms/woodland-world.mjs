@@ -169,7 +169,7 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
     const x = (i - 13) * 1.73,
       z = -15 + roll() * 4;
     const h = (alpine ? 5 : 2) + roll() * 3.4;
-    stone(x, 0.03, z - 6, 5, h, 5, alpine ? ice : moss,0,true);
+    if (!willow) stone(x, 0.03, z - 6, 5, h, 5, alpine ? ice : moss,0,true);
     if (alpine || river) pine(x, z, h * 0.9);
     else if (i % 2) tree(x, 0.52, z, h * 0.51);
     else stone(x, 0.36, z, 2, h * 0.55, 1.8, leaf, 2);
