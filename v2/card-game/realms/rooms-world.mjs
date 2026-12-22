@@ -1214,11 +1214,11 @@ function lakeside(a, id, exit) {
     for (const d of sides) {
       const x = d * 2.02;
       block(x, 0.68, -0.46, 0.91, 0.41, 5.91, walnut);
-      block(x, 1.05, -0.46, 0.96, 0.24, 5.91, "#b05a42", "#d98a5c", walnut);
+      block(x, 1.05, -0.46, 0.96, 0.24, 5.91, "#b05a42", "#d98a5c", "#a8553f");
       for (let i = 0; i < 3; i++) {
         const z = -2.42 + i * 1.96;
-        block(x + d * 0.38, 1.23, z, 0.22, 0.86, 1.62, "#b05a42", "#d98a5c", walnut);
-        block(x + d * 0.38, 2.09, z, 0.28, 0.09, 1.7, brass, maple, walnut);
+        block(x + d * 0.38, 1.23, z, 0.22, 0.5, 1.5, "#b05a42", "#d98a5c", "#b86049");
+        block(x + d * 0.38, 1.73, z, 0.28, 0.07, 1.58, brass, maple, brass);
       }
       for (let i = 0; i < 3; i++)
         block(x, 1.22, -3.28 + i * 2.56, 0.98, 0.22, 0.09, walnut, brass);
