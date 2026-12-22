@@ -44,6 +44,10 @@ describe("Registered 3D places", () => {
     expect(sceneLights(night, quay, .4).at(-1)[3]).not.toBe(light.at(-1)[3]);
     expect(sceneLights(night, court, .4)).toBe(night.lights);
     expect(sceneLights(day, quay, 0)).toEqual([]);
+    const [noon, dusk, dark] = [12, 18, 20].map(hour => sceneLights(day, quay, 0, hour).reduce((sum, lamp) => sum + lamp[3], 0));
+    expect(noon).toBe(0);
+    expect(dusk).toBeGreaterThan(0);
+    expect(dark).toBeGreaterThan(dusk);
     expect(JSON.stringify(night)).toEqual(key);
   });
   it("centers the harbor cast under one moon on a wide phone", async () => {
