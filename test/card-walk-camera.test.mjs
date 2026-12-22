@@ -6,7 +6,7 @@ import { projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
 const w = 390, h = 844, floor = shoreFloor(h);
 const shotAt = t => {
   const point = { x: 8 * t, y: 0, z: 0 };
-  return { point, camera: [point.x, 2, 7, .3 * Math.sin(2 * Math.PI * t) ** 3] };
+  return { point, camera: [point.x, 2, 7, .25 * Math.sin(2 * Math.PI * t) ** 3] };
 };
 
 it("eases a walk for at least 0.8 s, turns slowly, and looks up without moving the figure", () => {
