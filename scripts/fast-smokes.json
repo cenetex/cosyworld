@@ -6,7 +6,8 @@
     "sections": {
       "smoke-card-shore": {
         "station": 180, "crossings": 380, "coastWalk": 230,
-        "escortWalk": 400, "meetings": 370, "standoff": 235
+        "escortWalk": 400, "meetings": 370, "standoff": 235,
+        "mirrorTap": 60, "pairPreview": 120, "trades": 180
       }
     },
     "lanes": 1,

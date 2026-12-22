@@ -45,8 +45,10 @@ await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const url = "http://127.0.0.1:" + server.address().port + "/?table=shoretest";
 const key = "cosyworld.reflected-shore.v1.shoretest";
 const errors = [];
-const softwareGpu = process.env.CI && process.platform === "linux";
+const softwareGpu = Boolean(process.env.SHORE_SOFTWARE_GPU || (process.env.CI && process.platform === "linux"));
 const patience = softwareGpu ? 90000 : 20000;
+const stillMs = softwareGpu ? 1500 : 180;
+const guard = "greek-guard", wine = "greek-wine-skin";
 let browser;
 function canvasFitsViewport() {
   const canvas = document.getElementById("shore-canvas");
@@ -68,6 +70,7 @@ async function scene(
     "bell",
     "elysium-wayfinder",
   ],
+  light = false,
 ) {
   const page = await browser.newPage({
     viewport: { width: 960, height: 680 },
@@ -77,7 +80,8 @@ async function scene(
   page.setDefaultTimeout(patience);
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(
-    ({ key, save, seen }) => {
+    ({ key, save, seen, light }) => {
+      if (light) Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 2 });
       const context = HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext = function (type, options) {
         return context.call(
@@ -106,7 +110,7 @@ async function scene(
         JSON.stringify({ enabled: false, volume: 0 }),
       );
     },
-    { key, save: encodeSave(save), seen },
+    { key, save: encodeSave(save), seen, light },
   );
   return page;
 }
@@ -284,7 +288,7 @@ const framing = {
     );
   },
   async settledMarks(tab, frames = 1) {
-    await tab.waitForFunction((frames) => {
+    await tab.waitForFunction(({ frames, stillMs }) => {
       const sample = () => {
         const dock = document.querySelector(".play-dock");
         if (!dock || document.body.dataset.handAway === "true" || dock.dataset.covered === "true")
@@ -304,10 +308,10 @@ const framing = {
         window.shoreSmokeMarks = { value: current, since: performance.now(), frames: 0 };
         return false;
       }
-      if (++previous.frames < frames || performance.now() - previous.since < 180) return false;
+      if (++previous.frames < frames || performance.now() - previous.since < stillMs) return false;
       delete window.shoreSmokeMarks;
       return true;
-    }, frames, { polling: "raf", timeout: patience });
+    }, { frames, stillMs }, { polling: "raf", timeout: patience });
     return this.marks(tab);
   }
 };
@@ -614,15 +618,15 @@ async function playMeeting(page, kind, observed) {
   await action.press("Enter");
   for (let i = 0; i < 110; i++) {
     if (kind === "attack") await page.clock.runFor(72);
-    else await page.clock.fastForward(64);
+    else await page.clock.fastForward(softwareGpu && kind === "trade" ? 128 : 64);
     if (await page.evaluate(observed)) break;
   }
   assert(await page.evaluate(observed), kind + " completes the approach and contact");
   await page.clock.resume();
 }
-async function meetings() {
-  const gateSave = encodeSave(ismeneOpening(true));
-  const phone = await scene(decodeSave(gateSave));
+const gateSave = encodeSave(ismeneOpening(true));
+async function pairPreview() {
+  const phone = await scene(decodeSave(gateSave), undefined, softwareGpu);
   await phone.setViewportSize({width:390, height:844});
   await phone.goto(url + "&shore=3d");
   await phone.waitForSelector('[data-shore-model="vale"]');
@@ -649,12 +653,13 @@ async function meetings() {
     return text.getClientRects().length;
   }), 1, "Antigone fits on a single line in landscape");
   await phone.close();
-  const gate = await scene(decodeSave(gateSave));
+}
+async function meetings() {
+  const gate = await scene(decodeSave(gateSave), undefined, softwareGpu);
   await gate.clock.install();
   await gate.emulateMedia({ reducedMotion: "no-preference" });
   await gate.goto(url + "&shore=3d");
   await revealOpening(gate);
-  const guard = "greek-guard", wine = "greek-wine-skin";
   await gate.waitForFunction(() => document.querySelectorAll("#cast [data-shore-model]").length === 4);
   await gate.evaluate(async () => {
     const { placement } = await import("/card-game/shore-route.mjs");
@@ -777,8 +782,9 @@ async function meetings() {
   await gate.locator('[data-shore-shot]').waitFor({state:'detached'});
   await gate.close();
   console.log("Both actors approached for Talk, Give and Fight. The Wine changed hands once at contact.");
-
-  const trade = await scene(decodeSave(gateSave));
+}
+async function trades() {
+  const trade = await scene(decodeSave(gateSave), undefined, softwareGpu);
   await trade.clock.install();
   await trade.emulateMedia({ reducedMotion: "no-preference" });
   await trade.goto(url + "&shore=3d");
@@ -1001,11 +1007,11 @@ async function mirrorTap() {
   assert.equal(await page.evaluate(key => localStorage.getItem(key), key), before);
   await page.close();
 }
-const checks = { mirrorTap, station, crossings, coastWalk, escortWalk, meetings, standoff };
+const checks = { mirrorTap, station, crossings, coastWalk, escortWalk, pairPreview, meetings, trades, standoff };
 try {
   browser = await chromium.launch({
     args:
-      process.platform === "darwin"
+      process.platform === "darwin" && !softwareGpu
         ? ["--use-angle=metal", "--enable-gpu"]
         : ["--enable-unsafe-swiftshader"],
   });
