@@ -145,6 +145,8 @@ vec3 blackened(vec3 seen,vec2 spot,float m,bool sky,float figure,float held){
   if(fog.x<=.001)return seen;
   float t=fog.y*.05;
   vec2 ray=(spot-vec2(.5,lens.z))/lens.xy;
+  float plain=(eye.y-fog.w)/max(.001,-ray.y);
+  if(sky&&plain<90.){sky=false;m=plain;}
   vec2 ahead=vec2(sin(eye.w),-cos(eye.w)),side=vec2(cos(eye.w),sin(eye.w));
   vec2 way=ahead+side*ray.x;
   float d=min(m,160.);
