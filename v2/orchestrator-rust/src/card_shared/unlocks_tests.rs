@@ -88,6 +88,9 @@ fn stand_beside(c: &Connection, id: &str) {
     let mut w = full_store::world(c, id, now()).unwrap();
     let hidden = w.game["hidden"]["actor"].as_str().unwrap().to_string();
     w.game["actors"]["vale"]["place"] = w.game["actors"][&hidden]["place"].clone();
+    let awake = w.game["actors"][&hidden].as_object_mut().unwrap();
+    awake.remove("sleeping");
+    awake.remove("attend");
     w.game.as_object_mut().unwrap().remove("opening");
     c.execute("DELETE FROM card_full_log WHERE world=?", [id])
         .unwrap();
