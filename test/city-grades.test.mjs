@@ -1,0 +1,36 @@
+import { expect, it } from "vitest";
+import { cityGrade, cityOf } from "../v2/card-game/city-grades.mjs";
+import { inkPainterChosen } from "../v2/card-game/ink-painter.mjs";
+import { packDefinition } from "../v2/card-game/pack-registry.mjs";
+
+const plain = cityGrade("pond");
+const places = Object.keys(packDefinition("greek-drama").places);
+
+it("inks the scene on every host unless the address turns it off", () => {
+  for (const hostname of ["lonelyforest.com", "cosyworld.fly.dev", "localhost"]) {
+    expect(inkPainterChosen({ hostname, search: "" }), hostname).toBe(true);
+    expect(inkPainterChosen({ hostname, search: "?ink=0" }), hostname).toBe(false);
+  }
+});
+
+it("gives every city its own colours and leaves other worlds alone", () => {
+  const seen = new Map();
+  for (const id of places) if (cityOf(id)) seen.set(cityOf(id), cityGrade(id).join());
+  expect(seen.size).toBe(12);
+  expect(new Set(seen.values()).size).toBe(12);
+  for (const id of ["pond", "clearing", "elysium-observatory", "solar-sun-gate"]) expect(cityGrade(id), id).toBe(plain);
+});
+
+it("keeps one city's places in one grade", () => {
+  expect(cityGrade("greek-courtyard")).toEqual(cityGrade("greek-seven-gates"));
+  expect(cityGrade("greek-athens")).toEqual(cityGrade("greek-acropolis"));
+  expect(cityGrade("greek-ion-court")).toEqual(cityGrade("greek-delphi"));
+});
+
+it("eases from one city to the next along the walk", () => {
+  const [from, to] = ["greek-cithaeron", "greek-eleusis"];
+  const a = cityGrade(from), b = cityGrade(to);
+  expect(cityGrade(to, from, 0)).toEqual(a);
+  cityGrade(to, from, 1).forEach((v, i) => expect(v).toBeCloseTo(b[i], 6));
+  cityGrade(to, from, .5).forEach((v, i) => expect(v).toBeCloseTo((a[i] + b[i]) / 2, 6));
+});

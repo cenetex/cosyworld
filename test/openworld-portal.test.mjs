@@ -102,7 +102,7 @@ it("renders the departing camera until the latest landscape is ready", async () 
   const stage = element(), canvas = element(), cast = element();
   const globals = {
     document: { ...element(), body: element(), getElementById: id => id === "shore-canvas" ? canvas : element() },
-    location: { search: "?shore=3d" }, window: {}, addEventListener() {}, devicePixelRatio: 1,
+    location: { search: "?shore=3d&ink=0" }, window: {}, addEventListener() {}, devicePixelRatio: 1,
     requestAnimationFrame(cb) { tick = cb; return 1; }, cancelAnimationFrame() {}, ResizeObserver: class { observe() {} },
   };
   for (const [key, value] of Object.entries(globals)) vi.stubGlobal(key, value);
