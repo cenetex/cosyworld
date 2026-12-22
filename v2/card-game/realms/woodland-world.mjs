@@ -68,7 +68,7 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
       const i = Math.round(t * 7) % 7, s = size * r * (.8 + .4 * trace(i + k, 55));
       return [x + Math.cos(t * tau + k) * s, y, z + Math.sin(t * tau + k) * s * .75];
     });
-    const foot = ring(1, .63), hip = ring(.74, .65 + r * .55), top = [x, .65 + r * .78, z];
+    const foot = ring(1, .63), hip = ring(.74, .65 + Math.min(.07, r * .5)), top = [x, .65 + Math.min(.095, r * .7), z];
     for (let i = 0; i < 7; i++) {
       quad(foot[i], foot[i + 1], hip[i + 1], hip[i], pebbles[(k + (i > 3)) % 3], soft);
       triangle(hip[i], hip[i + 1], top, snow ? ice[1] : mix(pebbles[k % 3], "#c9c0a4", .45), soft);
@@ -727,7 +727,7 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
       );
       continue;
     }
-    if (willow) {
+    if (willow || hill) {
       for (let j = 0; j < 9 && i % 3; j++) {
         const a = x + (roll() - .5) * .34, b = z + roll() * .18, lift = .08 + h * (.5 + .7 * roll());
         const lean = (j - 4) * .032 * verge + (roll() - .5) * .08, tone = ["#4e6b36", "#66803a", "#829043"][j % 3];
