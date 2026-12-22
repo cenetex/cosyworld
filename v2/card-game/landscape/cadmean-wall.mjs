@@ -8,6 +8,7 @@ function street(kit, night) {
   const top = x => 4.55 + Math.max(0, 3.1 - x) * 1.9;
   giantSteps(kit, tones, { x0: -3.8, x1: 2.9, base: 0, count: 3, z: -2.95, run: .52, under: 1.4, notch: { x0: -.1, x1: 1.15 }, seed: 3 });
   giantWall(kit, tones, { x0: -4.5, x1: 3.1, base: 1.5, courses: [1.25, 1, 1.35, 1.1, 1.4, 1.2, 1.3], z: face, depth: 1.8, top, holes: [{ x0: .1, x1: 1.05, y0: 1.5, y1: 3.4 }], seed: 11 });
+  giantWall(kit, tones, { x0: -4.5, x1: -3.75, base: -1.4, courses: [1.5, 1.4], z: face + .1, depth: 1.9, seed: 14 });
   humanDoor(kit, { x: .55, y: 1.5, z: face - .05, w: .95, h: 1.85, night });
   wallStair(kit, tones, { from: [-4.4, 3.4], to: [-1.05, 1.5], z: face });
   humanWindow(kit, { x: 2.2, y: 3.02, z: face + .06, night });
