@@ -82,17 +82,19 @@ function court({ block, turn, frieze, column, stroke, quad, triangle }, painting
   }
 }
 
-function civic({ block, turn, tree, cypress, stone, quad, facade, frieze }, name, vessel) {
+function civic({ block, turn, tree, cypress, stone, quad, triangle, facade, frieze }, name, vessel) {
   tree(-3.46,.65,-2.31,1.32);
   const seat = (x,z) => {
     for (const s of sides) block(x+s*.86,.65,z,.17,.4,.41,ashlar[0]);
     block(x,1.05,z,2.27,.14,.49,ashlar[1],linen);
   };
   if (name === "jury-house") {
-    block(0,.65,-3.4,14,4,.45,"#dc9664");
-    block(0,.65,-3.15,14,.92,.06,brick);
-    for (const s of sides) for (const x of [3, 5.9]) facade(s*x,.65,-3.11,2.9,3.12);
-    frieze(0,3.77,-3.2,14);
+    block(0,.65,-3.4,8.4,3.4,.45,"#dc9664");
+    block(0,.65,-3.15,8.4,.92,.06,brick);
+    for (const s of sides) facade(s*2.75,.65,-3.11,2.7,3.12);
+    frieze(0,3.77,-3.2,8.4);
+    block(0,4.05,-3.3,8.9,.14,.75,brick,honey);
+    triangle([-4.45,4.19,-2.94],[4.45,4.19,-2.94],[0,4.85,-2.94],"#c46a4e");
     for (let i=-5;i<=5;i++) block(i*.197,.65,-3.06,.19,2.61,.12,i%2?oak:"#8c5136");
     for (const s of sides) block(1.21*s,.65,-3,.23,2.64,.33,ashlar[2]);
     for (const y of [1.18,2.66]) block(0,y,-2.98,2.1,.16,.12,umber,honey);
@@ -145,7 +147,7 @@ function civic({ block, turn, tree, cypress, stone, quad, facade, frieze }, name
       block(r*Math.sin(a),.41,-1.42-r*Math.cos(a),1,.59+j*.29,1,ashlar[(j+1)%3],linen);
     }
     turn(0,.65,-2.48,[[0,1.55],[.15,1.55],[.15,1.37],[.31,1.37],[.31,0,linen]],ashlar,32);
-    vessel(0,.96,-2.48,1.25);
+    vessel(0,.65,-2.48,1.25);
   } else {
     for(let i=-2;i<6;i++) stone(i*1.32,.35,-4.48,1.52,1.85+.34*Math.sin(i),1.4,ashlar,0,true);
     stone(-3.21,.33,-3.87,2.7,1.42,1.95,ashlar,0,true);
@@ -262,21 +264,20 @@ function cityGate({block, cypress, tree, roll}, painting, name) {
   const z = -4.05, front = z + .75, closed = painting.includes("closed");
   for (const s of sides) {
     const x = 2.27 * s;
-    coursed(block, x, .4, z + .25, 1.66, 4.25, 2, 8, s > 0 ? 1 : 0);
+    coursed(block, x, .4, z + .25, 1.66, 3.2, 2, 6, s > 0 ? 1 : 0);
     block(x, 1.62, z + .26, 1.74, .13, 2.08, honey, linen);
-    battlement(block, x, 4.65, z + .25, 1.66, 2);
-    for (const y of [2.25, 3.35]) block(x, y, front + .51, .13, .58, .03, "#2a1d2d", "#2a1d2d", "#3d2a36");
-    coursed(block, 3.32 * s, .4, z - .1, .85, 3.05, .95, 6, 2);
-    coursed(block, 3.32 * s, .4, z - 2.3, .85, 3.05, 3.5, 6, 3);
-    battlement(block, 3.32 * s, 3.45, z - 1.85, .85, 4.4, .46);
+    block(x, 3.6, z + .25, 1.8, .18, 2.14, honey, linen);
+    for (const y of [2.25]) block(x, y, front + .51, .13, .58, .03, "#2a1d2d", "#2a1d2d", "#3d2a36");
+    coursed(block, 3.32 * s, .4, z - .1, .85, 2.4, .95, 6, 2);
+    coursed(block, 3.32 * s, .4, z - 2.3, .85, 2.4, 3.5, 6, 3);
+    block(3.32 * s, 2.8, z - 1.85, .97, .14, 4.5, honey, linen);
   }
-  block(0, .4, z + .2, .52, 2.3, 1.7, mortar[1], linen, mortar[3]);
   block(0, 2.66, z + .2, 2.9, .33, 1.76, honey, linen, mortar[0]);
-  coursed(block, 0, 2.99, z + .2, 2.9, 1.15, 1.6, 3, 4);
-  battlement(block, 0, 4.14, z + .2, 2.9, 1.6, .44);
+  coursed(block, 0, 2.99, z + .2, 2.9, .48, 1.6, 2, 4);
+  block(0, 3.47, z + .2, 3, .16, 1.72, honey, linen);
   for (const s of sides) {
     block(s * 1.39, .65, front + .06, .1, 2.02, .09, honey, linen);
-    if (closed) for (let j = 0; j < 4; j++) block(s * (.39 + j * .25), .65, z + .2, .24, 2.01, .12, j % 2 ? oak : umber);
+    if (closed) for (let j = 0; j < 5; j++) block(s * (.135 + j * .27), .65, z + .2, .26, 2.01, .12, j % 2 ? oak : umber);
   }
   if (!/eleusis$/.test(name)) return;
   for (let j = 0; j < 5; j++) {
