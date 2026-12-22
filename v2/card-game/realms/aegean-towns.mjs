@@ -138,7 +138,6 @@ function eleusis(art, lower, closed) {
     const paint = { pier: "#c08a6c", band: "#8e3a3e" };
     facade(s*3.66, .65, -2.82, 2.68, 2.72, paint);
     block(s*3.38,1.34,-1.32,2.64,.09,.49,"#c08a6c","#f1c99a",bronze);
-    facade(s*3.89, .65, -1.36, 1.52, 1.54, paint);
     const x = s*1.99;
     block(x,1.21,-2.79,.81,1.8,.12,ink);
     for (const u of [-.45,.45]) block(x+u,1.17,-2.68,.083,1.85,.24,bronze);
