@@ -1,4 +1,5 @@
 import { effects, theban } from "./shore-materials.mjs";
+import { shoreFocals } from "./realms/stage-meta.mjs";
 const white = [1, 1, 1];
 
 export function rgb(hex) {
@@ -35,8 +36,68 @@ const faces = [
 ];
 const shades = [1, 0.83, 0.91, 0.74, 1.08, 0.58];
 const triangles = [0, 1, 2, 0, 2, 3];
+const masonry = new Set([theban.marble, theban.masonry, theban.lime, theban.pillar].map((m) => m.effect));
+const lerp = (a, b, t) => a.map((n, i) => n + (b[i] - n) * t);
+
+const span = (a, b) => Math.hypot(...delta(b, a));
+const dapple = ([x, , z]) => {
+  const n = 0.5 + 0.25 * (Math.sin(0.62 * x + 0.37 * z) + Math.sin(0.81 * z - 0.29 * x + 1.7));
+  const t = Math.min(1, Math.max(0, (n - 0.27) / 0.16));
+  return lerp([0.86, 0.89, 1.02], [1.1, 1.05, 0.96], t * t * (3 - 2 * t));
+};
+
+const tones = new Float64Array(12);
+function formLight([a, b, c, d], sided) {
+  const ux = d[0] - b[0], uy = d[1] - b[1], uz = d[2] - b[2];
+  const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+  const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+  const length = Math.sqrt(nx * nx + ny * ny + nz * nz);
+  if (!length) return false;
+  if (Math.abs(ny) > 0.6 * length) {
+    if (sided) for (let i = 0; i < 12; i += 3) tones.set([1.02, 1.01, 0.97], i);
+    return sided;
+  }
+  const key = Math.min(1, Math.max(0, 0.5 + (0.45 * Math.abs(nz) - 0.51 * nx) / length));
+  const r = sided ? 0.82 + 0.27 * key : 1, g = sided ? 0.86 + 0.18 * key : 1,
+    blue = sided ? 1.02 - 0.07 * key : 1;
+  const low = Math.min(a[1], b[1], c[1], d[1]);
+  const height = Math.max(a[1], b[1], c[1], d[1]) - low;
+  const deep = Math.min(1, Math.max(0, height - 0.3) / 1.2);
+  for (let i = 0; i < 4; i++) {
+    const t = height ? ((i < 2 ? (i ? b : a) : i === 2 ? c : d)[1] - low) / height : 0;
+    tones[3 * i] = r * (1 + deep * (-0.26 + 0.31 * t));
+    tones[3 * i + 1] = g * (1 + deep * (-0.24 + 0.27 * t));
+    tones[3 * i + 2] = blue * (1 + deep * (-0.11 + 0.1 * t));
+  }
+  return true;
+}
+
+const pooled = new Float64Array(12);
+const dayTones = [[1, 1, 1], [1.15, 1.04, 0.91]], nightTones = [[0.66, 0.7, 0.92], [2.2, 1.5, 0.8]];
+function poolLight(points, pools, night) {
+  const [dark, lit] = night ? nightTones : dayTones, far = night ? 6 : 4;
+  for (let i = 0; i < 4; i++) {
+    const [x, y, z] = points[i];
+    let near = 0;
+    for (let p = 0; p < pools.length; p += 4) {
+      const dx = x - pools[p];
+      if (dx > far || dx < -far) continue;
+      const dz = z - pools[p + 2], dy = night ? (y - pools[p + 1]) * 0.35 : 0;
+      const square = dx * dx + dy * dy + dz * dz;
+      if (square >= far * far) continue;
+      const reach = 1 - Math.min(1, Math.max(0, Math.sqrt(square) - 1) / (far - 1));
+      near = Math.max(near, reach * pools[p + 3]);
+    }
+    const t = near * near * (3 - 2 * near);
+    for (let c = 0; c < 3; c++) pooled[3 * i + c] = dark[c] + (lit[c] - dark[c]) * t;
+  }
+}
 
 export function buildTerrain(build, state = {}) {
+  const lamps = state.lights ?? [];
+  const stops = !state.quayLamp ? lamps : !state.night ? shoreFocals : [...lamps, ...shoreFocals];
+  const pools = stops.length ? Float64Array.from(stops.flatMap(([x, y, z], i) =>
+    [x, y, z, state.quayLamp && state.night && i >= lamps.length ? 0.7 : 1])) : null;
   const batches = new Map(), palette = new Map();
   let phase = 0;
   function quad(
@@ -50,6 +111,21 @@ export function buildTerrain(build, state = {}) {
     if (typeof material === "object") {
       effect = material.effect;
       material = material.color;
+    }
+    if (effect === theban.paving.effect && !pigments) {
+      const [a, b, c, d] = points;
+      const columns = Math.min(8, Math.ceil(span(a, b) / 1.8)),
+        rows = Math.min(8, Math.ceil(span(a, d) / 1.8));
+      if (columns > 1 || rows > 1) {
+        const at = (u, v) => lerp(lerp(a, b, u), lerp(d, c, u), v);
+        for (let i = 0; i < columns; i++)
+          for (let j = 0; j < rows; j++) {
+            const part = [at(i / columns, j / rows), at((i + 1) / columns, j / rows),
+              at((i + 1) / columns, (j + 1) / rows), at(i / columns, (j + 1) / rows)];
+            quad(material, part, rect, brightness, effect, part.map(dapple));
+          }
+        return;
+      }
     }
     const solid = material.startsWith("#");
     const key = solid ? "" : material;
@@ -69,6 +145,11 @@ export function buildTerrain(build, state = {}) {
     }
     const horizon = effect === effects.sky || effect === theban.hills.effect;
     const cornersUV = Array.isArray(rect[0]);
+    const sided = solid && effect === effects.base;
+    const shade = (sided || masonry.has(effect)) && !Array.isArray(brightness) && brightness <= 1.3 &&
+      formLight(points, sided);
+    const lit = pools && !horizon && (shade || effect === theban.paving.effect) && effect !== effects.sky;
+    if (lit) poolLight(points, pools, state.night);
     for (const i of triangles) {
       const k = Array.isArray(brightness) ? brightness[i] : brightness;
       const dye = pigments?.[i] ?? white;
@@ -78,9 +159,9 @@ export function buildTerrain(build, state = {}) {
       data[used++] = point[2];
       data[used++] = cornersUV ? rect[i][0] : rect[i === 1 || i === 2 ? 2 : 0];
       data[used++] = cornersUV ? rect[i][1] : rect[i < 2 ? 1 : 3];
-      data[used++] = color[0] * k * dye[0] * tint[0];
-      data[used++] = color[1] * k * dye[1] * tint[1];
-      data[used++] = color[2] * k * dye[2] * tint[2];
+      data[used++] = color[0] * k * dye[0] * tint[0] * (shade ? tones[3 * i] : 1) * (lit ? pooled[3 * i] : 1);
+      data[used++] = color[1] * k * dye[1] * tint[1] * (shade ? tones[3 * i + 1] : 1) * (lit ? pooled[3 * i + 1] : 1);
+      data[used++] = color[2] * k * dye[2] * tint[2] * (shade ? tones[3 * i + 2] : 1) * (lit ? pooled[3 * i + 2] : 1);
       data[used++] = effect + phase * 64;
     }
     batch.used = used;

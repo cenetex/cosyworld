@@ -87,6 +87,13 @@ export function softwareRenderer(gl) {
     gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
 }
 
+function warmLowSun(shade, { warmth, sky }) {
+  const gold = Math.min(1, Math.max(0, (warmth - .1) / .26)) * Math.max(0, 1 - 1.5 * sky);
+  shade[0] *= 1 + .2 * gold;
+  shade[1] *= 1 - .04 * gold;
+  shade[2] *= 1 - .24 * gold;
+}
+
 export function writeShoreLights(data, lights, state) {
   data.fill(0, 64, 96);
   for (let i = 0; i < Math.min(8, lights.length); i++) data.set(lights[i], 64 + 4 * i);
@@ -656,6 +663,8 @@ export function createShoreView({
         blend(path.a.region.pack === "hub" ? [1, 1, 1] : from.shade, 132);
         data[12] = from.sky + (palette.sky - from.sky) * fade;
       }
+      air[3] = Math.min(.75, air[3] * (1.8 + 1.8 * data[12]));
+      if (region.pack !== "hub") warmLowSun(data.subarray(132, 135), palette);
       if (state.low || (region.streamed && (!walk || walk.route?.a.region.streamed))) water[3] = -1;
       models?.step(now, { lights, shadows, water, air });
       const combat = stage.hasAttribute("data-combat");
@@ -682,6 +691,7 @@ export function createShoreView({
         data[15] = Math.max(-1, Math.min(1, depth / 6)) - 2;
       }
       writeShoreLights(data, lights, state);
+      if (state.night) for (let i = 0; i < Math.min(8, lights.length); i++) data[67 + 4 * i] *= 2.2;
       data[135] = Number(state.company && state.night);
       data.set(state.astro, 140);
       data[139] = walk ? t : 1;

@@ -2,8 +2,9 @@ import { glState, link } from "../render/tracing.mjs";
 
 const projectLight = `
 uniform vec2 lightCenter;
+uniform float lowSun;
 vec3 toLight(vec3 p) {
-  vec2 base=p.xz+p.y*vec2(.52,-.47);
+  vec2 base=p.xz+(p.y-.65*step(1.001,lowSun))*vec2(.52,-.47)*max(1.,lowSun);
   return vec3((base-lightCenter)/7.5,-p.y*.1);
 }`;
 
@@ -52,11 +53,11 @@ vec3 flamePools(vec3 c, vec3 p, vec3 n, float daub, float flicker){
     if(flames[i].w<=0.)break;
     vec3 v=flames[i].xyz-p;
     float r2=dot(v*vec3(1.,.62,1.),v*vec3(1.,.62,1.));
-    float reach=1.-smoothstep(0.,1.,r2/15.);
+    float reach=1.-smoothstep(0.,1.,r2/22.);
     float facing=.4+.6*max(0.,dot(n,v)*inversesqrt(r2+.05));
     warmth+=flames[i].w*reach*reach*facing/(.8+.4*r2);
   }
-  warmth=min(.72,warmth*flicker);
+  warmth=min(.8,1.15*warmth*flicker);
   return c*(1.+vec3(2.7,1.25,.1)*warmth)+vec3(.24,.105,.015)*warmth*(.5+daub);
 }
 `;
@@ -113,6 +114,7 @@ export function sunMap(gl) {
   const program = link(gl, vertex, fragment);
   const center = gl.getUniformLocation(program, "lightCenter");
   const opacity = gl.getUniformLocation(program, "visibility");
+  const stretch = gl.getUniformLocation(program, "lowSun");
   const depth = gl.createTexture(),
     target = gl.createFramebuffer();
   const side = 1024;
@@ -131,16 +133,16 @@ export function sunMap(gl) {
   const ready = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   let last = [],
-    previous, coverage = [];
+    previous, coverage = [], cast = 1;
   return {
     bind() {
       gl.activeTexture(gl.TEXTURE8);
       gl.bindSampler(8, null);
       gl.bindTexture(gl.TEXTURE_2D, depth);
     },
-    render(parts, offset) {
+    render(parts, offset, lowSun = 1) {
       if (!ready) return false;
-      if (previous?.[0] === offset[0] && previous[1] === offset[1] && parts.length === last.length &&
+      if (cast === lowSun && previous?.[0] === offset[0] && previous[1] === offset[1] && parts.length === last.length &&
           parts.every((p, i) => p.faces === last[i] && p.visibility === coverage[i]))
         return true;
       const state = glState(gl);
@@ -160,6 +162,7 @@ export function sunMap(gl) {
         gl.clear(gl.DEPTH_BUFFER_BIT);
         gl.useProgram(program);
         gl.uniform2fv(center, offset);
+        gl.uniform1f(stretch, lowSun);
         for (const { faces, visibility = 1 } of parts) {
           if (visibility <= 0) continue;
           gl.uniform1f(opacity, visibility);
@@ -178,6 +181,7 @@ export function sunMap(gl) {
       last = parts.map(p => p.faces);
       coverage = parts.map(p => p.visibility);
       previous = offset;
+      cast = lowSun;
       return true;
     },
     dispose() {
