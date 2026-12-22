@@ -653,6 +653,7 @@ const files = [
   "realms/aegean-landmarks.mjs",
   "realms/aegean-ground.mjs",
   "realms/aegean-marks.mjs",
+  "realms/aegean-courts.mjs",
   "realms/aegean-towns.mjs",
   "shore-forest.mjs",
   "shore-thebes.mjs",

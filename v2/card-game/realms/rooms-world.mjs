@@ -1251,6 +1251,16 @@ function lakeside(a, id, exit) {
   } else if (pavilion) {
     shade(0, 3.64, -1.96, 0.44);
     table(0, -2.38, 2.11, 0.86, 1.47);
+    for (let i = 0; i < 5; i++) {
+      const x = -2.55 + i * .5, z = i % 2 ? -3.05 : -3.3, next = i % 2 ? -3.3 : -3.05;
+      quad([x, .72, z], [x + .5, .72, next], [x + .5, 2.95, next], [x, 2.95, z], [ruby, paper, teal, "#d9933f", paper][i]);
+      stroke([[x, .72, z], [x, 2.95, z], [x + .5, 2.95, next], [x + .5, .72, next]], walnut, 5);
+      stroke([[x + .08, 1.5, z], [x + .25, 2.2, (z + next) / 2], [x + .42, 1.5, next]], ink, 3);
+    }
+    for (const [x, z, h, r, k] of [[-1.05, -1.5, .42, .24, ruby], [1.15, -1.45, .62, .17, teal], [1.85, -1.25, .28, .3, "#d9933f"]]) {
+      block(x, .65, z, r * .5, h, r * .5, walnut, maple, oak);
+      turn(x, .65 + h, z, [[0, r], [.09, r, k], [.12, r * .6, k], [.13, 0, k]], [k], 11);
+    }
     for (let i = 0; i < 8; i++)
       for (let j = 0; j < 8; j++) {
         const x = (i - 3.5) * 0.151,

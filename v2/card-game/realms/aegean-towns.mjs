@@ -1,5 +1,6 @@
 import { grounds, ground } from "./aegean-ground.mjs";
 import { landmark } from "./aegean-marks.mjs";
+import { court } from "./aegean-courts.mjs";
 const sides = [-1, 1];
 const lime = "#ffebc4", gold = "#efb755", ink = "#352a3e", clay = "#b0553e", cedar = "#78423b";
 const ochre = "#d68833", lapis = "#20558b", copper = "#509285", fig = "#763d60", plum = "#4e344e";
@@ -260,6 +261,15 @@ function house(art, name) {
   block(0,.58,-4.16,8.4,h-.58,1.76,hearth ? "#b7764e" : lime);
   block(0,.65,-3.23,8.4,.85,.16,paint,gold);
   roof(art,0,h,-3.08,9.17,4.17,hearth ? 1.8 : .89,hearth ? cedar : clay,paint);
+  if (hearth) {
+    art.triangle([-4.45,h+.05,-1.1],[4.45,h+.05,-1.1],[0,h+1.76,-1.1],"#d9855a");
+    for (let y=.28; y<1.6; y+=.24) {
+      const w = 4.45*(1-y/1.76);
+      stroke([[-w,h+y,-1.09],[w,h+y,-1.09]],"#7f3433",4.5);
+      stroke([[-w,h+y+.05,-1.08],[w,h+y+.05,-1.08]],"#f4b884",2);
+    }
+    stroke([[-4.5,h+.05,-1.07],[0,h+1.8,-1.07],[4.5,h+.05,-1.07],[-4.5,h+.05,-1.07]],lime,5);
+  }
   block(0,.65,-3.19,1.68,2.28,.19,ink);
   block(0,2.94,-3.19,2.16,.2,.36,timber,gold);
   for (const s of sides) {
@@ -405,6 +415,7 @@ const towns = {
 export const hasTown = name => Object.hasOwn(towns,name);
 export function buildTown(art, name, painting, vessel) {
   towns[name](art,name,painting.includes("closed"),vessel);
+  court(art,name);
 }
 
 function marathon(art) {
@@ -627,6 +638,7 @@ function verge({ quad, triangle, stroke, roll }) {
 export function aegeanView(art, name, night, berthed = false) {
   const { block, stroke, quad, roll, cypress }=art;
   edges(art,name);
+  if (!hasTown(name)) court(art,name);
   if (hasTown(name) && !grounds[name] && !/camp|troy|ajax|road|susa/.test(name)) verge(art);
   const ridge = ["#574553","#96685c","#c99166","#f4c780"];
   const islands = ["#495375","#576d86","#718c92","#afb9a4"];
@@ -686,7 +698,7 @@ export function aegeanView(art, name, night, berthed = false) {
   if (/^(wine-press|olive-press|attic-farm|acharnae|acharnae-stall|colonus)$/.test(name))
     orchard(art,/wine|acharnae/.test(name),name==="attic-farm" ? 1 : 3);
   if (!grounds[name]) return;
-  ground(art, name, /beach|thrace|landing/.test(name) ? -2.9 : name === "areopagus" ? -6.7 : -9.3);
+  ground(art, name, /beach|thrace|landing|aulis|pagasae/.test(name) ? -2.9 : /areopagus|assembly|sanctuary/.test(name) ? -6.7 : -9.3);
   landmark(art, name);
 }
 
