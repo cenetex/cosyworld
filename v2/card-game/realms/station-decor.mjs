@@ -2,36 +2,49 @@ const sleeves = ["#c8503f", "#e6a54a", "#3f8b7d", "#e8d3a0", "#7d4a78", "#4a6ea8
 const ink = "#302236", cream = "#ffe0a1", brass = "#e2a84c", walnut = "#56313a", oak = "#925039";
 const sides = [-1, 1], tau = 2 * Math.PI;
 
-function acoustic({ block, stroke }, x, y, z, k) {
-  block(x, y, z, 0.74, 0.74, 0.1, k, k, ink);
+function slab({ quad, stroke }, [l, r], [y, t], z, k, tag = 0) {
+  quad([l, y, z], [r, y, z], [r, t, z], [l, t, z], k, tag);
+  stroke([[l, y, z + 0.01], [r, y, z + 0.01], [r, t, z + 0.01], [l, t, z + 0.01], [l, y, z + 0.01]], ink, 3);
+}
+
+function acoustic(art, x, y, z, k) {
+  slab(art, [x - 0.37, x + 0.37], [y, y + 0.74], z, k);
   for (let i = 0; i < 4; i++) {
     const d = -0.26 + i * 0.17, across = (x + y) % 2 > 1;
-    const end = (s) => across ? [x + s * 0.31, y + 0.37 + d, z + 0.06] : [x + d, y + 0.37 + s * 0.31, z + 0.06];
-    stroke([end(-1), end(1)], ink, 3);
+    const end = (s) => across ? [x + s * 0.31, y + 0.37 + d, z + 0.02] : [x + d, y + 0.37 + s * 0.31, z + 0.02];
+    art.stroke([end(-1), end(1)], ink, 3);
   }
 }
 
-function sideCase({ block, roll }, d) {
+function sideCase({ quad, stroke, roll }, d) {
   const x = d * 4.78;
-  block(x, 0.65, -2.1, 0.42, 3.1, 1.75, ink);
-  for (const z of [-2.99, -1.21]) block(x - d * 0.05, 0.65, z, 0.54, 3.18, 0.08, oak, brass, walnut);
+  const face = (at, [y, t], [a, b], k) => quad([at, y, a], [at, y, b], [at, t, b], [at, t, a], k);
+  face(x + d * 0.2, [0.65, 3.75], [-2.99, -1.21], walnut);
+  for (const z of [-2.99, -1.21]) quad([x + d * 0.2, 0.65, z], [x - d * 0.3, 0.65, z], [x - d * 0.3, 3.75, z], [x + d * 0.2, 3.75, z], oak);
   for (let shelf = 0; shelf < 4; shelf++) {
     const y = 0.72 + shelf * 0.76;
-    block(x - d * 0.05, y, -2.1, 0.54, 0.08, 1.78, oak, brass, walnut);
-    for (let z = -2.87; z < -1.34; z += 0.13) {
-      const k = sleeves[Math.floor(roll() * sleeves.length)], tape = shelf % 2;
-      block(x - d * 0.22, y + 0.08, z, 0.13, (tape ? 0.3 : 0.52) + roll() * 0.1, 0.105, k, cream, k);
+    face(x - d * 0.31, [y, y + 0.08], [-2.99, -1.21], brass);
+    for (let z = -2.95; z < -1.38; z += 0.16) {
+      const k = sleeves[Math.floor(roll() * sleeves.length)], h = (shelf % 2 ? 0.3 : 0.52) + roll() * 0.1;
+      face(x - d * 0.22, [y + 0.08, y + 0.08 + h], [z, z + 0.13], k);
+      stroke([[x - d * 0.23, y + 0.08, z], [x - d * 0.23, y + 0.08 + h, z]], ink, 1.6);
     }
   }
 }
 
-function poster({ panel, frame, stroke }, x, y, z, w, h, k) {
-  panel(x, y, z, w, h, k, 6);
-  frame(x, y, z + 0.04, w, h, walnut, 0.08);
+function poster(art, x, y, z, w, h, k) {
+  slab(art, [x - w / 2, x + w / 2], [y, y + h], z, k, 6);
   for (const r of [0.12, 0.2, 0.28])
-    stroke(Array.from({ length: 13 }, (_, i) => [x + r * w * 1.3 * Math.cos(i / 12 * Math.PI),
-      y + h * 0.45 + r * w * 1.3 * Math.sin(i / 12 * Math.PI), z + 0.06]), cream, 3);
-  stroke([[x, y + h * 0.12, z + 0.06], [x, y + h * 0.45, z + 0.06]], ink, 5);
+    art.stroke(Array.from({ length: 13 }, (_, i) => [x + r * w * 1.3 * Math.cos(i / 12 * Math.PI),
+      y + h * 0.45 + r * w * 1.3 * Math.sin(i / 12 * Math.PI), z + 0.02]), cream, 3);
+  art.stroke([[x, y + h * 0.12, z + 0.02], [x, y + h * 0.45, z + 0.02]], ink, 5);
+}
+
+function pendant({ triangle, stroke }, x, y, z, k) {
+  const rim = Array.from({ length: 7 }, (_, i) => [x + 0.36 * Math.sin(i * tau / 6), y, z + 0.36 * Math.cos(i * tau / 6)]);
+  for (let i = 0; i < 6; i++) triangle([x, y + 0.3, z], rim[i], rim[i + 1], i % 2 ? k : cream, i % 2 ? 0 : 4);
+  stroke(rim, ink, 3);
+  stroke([[x, y + 0.3, z], [x, 5.4, z]], ink, 3);
 }
 
 function tuner({ block, panel, stroke }, x, y, z, w) {
@@ -104,7 +117,7 @@ export function radioDecor(art, kind) {
   }
   for (const d of sides) {
     const x = d * 2.9, z = kitchen && d > 0 ? -1.15 : -1.75;
-    art.shade(x, 3.5, z, 0.36, d < 0 ? "#df7039" : brass);
+    pendant(art, x, 3.45, z, d < 0 ? "#df7039" : brass);
     art.light(x, 3.3, z, 0.95);
   }
 }

@@ -425,10 +425,10 @@ function meadow(g, random, tint, [clumps, stones]) {
   for (let i = 0; i < 13; i++) {
     const a = Math.PI + (i - 6) * .19, r = .2 + .13 * random(i, 61);
     const [x, , z] = ring(0, 0, 0, 4.66, a);
-    const foot = along(5, (t) => ring(x, .3, z, r, a + t * tau));
-    const top = along(5, (t, j) => ring(x, .69 + .42 * random(i, 62) + .09 * random(i, 63 + j % 5), z, r * .72, a + t * tau));
+    const foot = along(4, (t) => ring(x, .3, z, r, a + t * tau));
+    const top = along(4, (t, j) => ring(x, .69 + .42 * random(i, 62) + .09 * random(i, 63 + j % 4), z, r * .72, a + t * tau));
     strip(foot, top, [ink, "#514a78", "#3b365d"]);
-    for (let j = 0; j < 5; j++) g.triangle(top[j], top[j + 1], [x, top[0][1], z], "#655b91", 6);
+    for (let j = 0; j < 4; j++) g.triangle(top[j], top[j + 1], [x, top[0][1], z], "#655b91", 6);
     g.stroke(top, light, 1.3);
   }
   for (let c = 0; c < clumps; c++) {
@@ -505,7 +505,7 @@ export function voidWorld(g, { id, seed, painting, scenery }) {
     : [8,13,19,21].includes(number) ? 4 : number < 5 ? 5 : 6;
   const glade = district % 4;
   shelter(g, id, number, family);
-  meadow(g, random, facades[family] ?? ["#423d68", "#6a5f9c", "#c9b7f0"], number < 2 ? [3, 2] : frontier ? [5, 3] : [7, 7]);
+  meadow(g, random, facades[family] ?? ["#423d68", "#6a5f9c", "#c9b7f0"], number < 2 ? [2, 1] : [5, 3]);
   for (let i = 0; i < 12; i++) {
     if (i >= 4 && i < 8) continue;
     if (frontier && (i === 0 || i === 11 || i === 2)) continue;

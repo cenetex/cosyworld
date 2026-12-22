@@ -287,10 +287,10 @@ export function archiveWorld(g, { id, seed, night, painting = "", berthed = fals
     ringOf(0.001, 0.5, 0.661, (i) => (i % 2 ? gold : "#e2912f"));
   }
   function urn(x, z, tall) {
-    turn(x, 0.65, z, [[0, 0.26], [0.1, 0.2], [0.34, 0.37], [0.6, 0.3], [0.68, 0.4]], [lapis, "#3b6da8"], 10);
+    turn(x, 0.65, z, [[0, 0.26], [0.1, 0.2], [0.34, 0.37], [0.68, 0.4]], [lapis, "#3b6da8"], 7);
     hoop(x, 1.33, z, 0.4, gold, 2.6, Math.PI / 2);
-    if (tall) turn(x, 1.3, z, [[0, 0.16], [0.3, 0.33], [1.1, 0.22], [1.7, 0.01]], [leaf[0], leaf[4], leaf[3]], 9);
-    else bed(x, 1.25, z, 4);
+    if (tall) turn(x, 1.3, z, [[0, 0.16], [0.3, 0.33], [1.7, 0.01]], [leaf[0], leaf[4], leaf[3]], 7);
+    else turn(x, 1.3, z, [[0, 0.3], [0.25, 0.36], [0.45, 0.01]], [leaf[1], "#e8705a", gold], 7);
   }
   if (solar) {
     sunInlay();
@@ -299,7 +299,7 @@ export function archiveWorld(g, { id, seed, night, painting = "", berthed = fals
       urn(d * 3.75, -3.45, false);
       for (let i = 0; i < 4; i++) {
         const x = d * (5.83 + i * 1.54 + (name === "cloud-landing" ? 4 : 0)), z = -4.94 - i * 1.28 + 1.06;
-        block(x, 1.2, z, 2.5, 0.22, 0.06, lapis, gold);
+        quad([x - 1.25, 1.2, z], [x + 1.25, 1.2, z], [x + 1.25, 1.42, z], [x - 1.25, 1.42, z], lapis);
       }
     }
     for (const d of sides) {
