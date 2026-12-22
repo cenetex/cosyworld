@@ -16,7 +16,7 @@ import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { applyDeathCurse } from "../v2/card-game/world/prophecy.mjs";
 import { act, legal, lifeIn } from "./helpers/play.mjs";
 
-const precinct = "greek-eleusis-lower-precinct", beyond = "greek-underworld";
+const precinct = "greek-eleusis-lower-precinct", beyond = "greek-road-descent";
 const curse = "greek-doom-card", prophet = "greek-tiresias", ismene = "greek-ismene";
 const pack = packDefinition("greek-drama");
 const route = pack.routes.find((r) => r.from === precinct && r.to === beyond);

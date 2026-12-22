@@ -13,11 +13,12 @@ const seat = { actor: "vale", claimed: ["vale"], present: ["vale"] };
 const greek = place => "greek-" + place;
 const road = [
   "cithaeron-shrine", "seven-gates", "road-oeta-pass", "trachis", "oeta", "delphi",
-  "road-sacred-way", "civic-avenue", "city-road-fork", "civic-avenue", "athens",
+  "road-sacred-way", "civic-avenue", "city-road-fork", "civic-avenue", "road-potters-lane", "athens",
   "acropolis", "festival", "acropolis", "areopagus", "acropolis", "athens",
-  "road-athens-eleusis", "eleusis", "eleusis-lower-precinct", "attic-farm",
-  "wine-press", "olive-press", "wine-press", "acharnae", "wine-press", "attic-farm",
-  "eleusis-lower-precinct", "eleusis", "road-cithaeron-eleusis", "cithaeron-shrine",
+  "road-athens-eleusis", "eleusis", "eleusis-lower-precinct", "road-barley-track", "attic-farm",
+  "wine-press", "olive-press", "wine-press", "road-market-track", "acharnae", "road-market-track",
+  "wine-press", "attic-farm",
+  "road-barley-track", "eleusis-lower-precinct", "eleusis", "road-cithaeron-eleusis", "cithaeron-shrine",
 ].map(greek);
 
 function start() {
@@ -103,8 +104,12 @@ it("earns all 21 seals and sleeps for the final level without dealing a tarot", 
   expect(receipts.find(r => r.eventId === personal.eventId)).toMatchObject({ place: root.target });
   expect(root.target).not.toBe(vale().place);
   const travel = target => {
-    const path = routeBetween(game.world, vale().place, target, "vale");
-    for (const place of path.slice(1)) walk(place);
+    let path;
+    while (!(path = routeBetween(game.world, vale().place, target, "vale")) && isNight(game.world)) act("wait");
+    for (const place of path.slice(1)) {
+      while (isNight(game.world) && !available("move", place)) act("wait");
+      walk(place);
+    }
   };
   travel(root.target);
   checkpoint();
@@ -112,7 +117,7 @@ it("earns all 21 seals and sleeps for the final level without dealing a tarot", 
   expect(level()).toBe(20);
 
   travel(road[0]);
-  for (const place of ["cithaeron", "battlefield", "gate", "courtyard", "well", "palace", "sanctuary"].map(greek)) {
+  for (const place of ["cithaeron", "battlefield", "gate", "courtyard", "well", "road-theban-stair", "palace", "sanctuary"].map(greek)) {
     while (isNight(game.world) && !available("move", place)) act("wait");
     if (!available("move", place) && available("talk", "greek-guard")) act("talk", "greek-guard");
     walk(place);

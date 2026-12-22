@@ -93,8 +93,10 @@ it("renews the ruler's existing trust only on a successful traveler audience", (
   s = act(s, { kind: "talk", target: guard });
   expect(s.actors[ruler].contact.vale).toEqual([s.turn, 0]);
   expect(s.actors.vale.talked).not.toContain(ruler);
+  move("greek-road-assembly-stair");
   move("greek-assembly");
   s = decodeSave(encodeSave(s));
+  move("greek-road-assembly-stair");
   move(gate);
   expect(s.gateOpen?.[gate]).toBeUndefined();
   expect(s.actors[ruler].trust.vale).toBe(1);

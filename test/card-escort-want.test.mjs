@@ -109,7 +109,7 @@ describe("the escort is a want", () => {
     run(() => {
       expect(plan(s, "test-ally").action).toMatchObject({ kind: "move", target: MID });
       s.actors["test-ally"].place = MID;
-      expect(plan(s, "test-ally").action).toMatchObject({ kind: "accompany", target: "test-courier", destination: "greek-well" });
+      expect(plan(s, "test-ally").action).toMatchObject({ kind: "accompany", target: "test-courier", destination: "greek-road-theban-stair" });
     });
   });
 

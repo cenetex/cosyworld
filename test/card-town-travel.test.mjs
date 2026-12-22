@@ -41,11 +41,14 @@ describe("local town visits and road history", () => {
         .map(([id]) => id)
         .sort(),
     ).toEqual([
+      "greek-road-academy-walk",
+      "greek-road-assembly-stair",
       "greek-road-athens-eleusis",
       "greek-road-athens-marathon",
       "greek-road-athens-piraeus",
       "greek-road-cithaeron-eleusis",
       "greek-road-isthmian-grove",
+      "greek-road-potters-lane",
       "greek-road-sacred-way",
       "greek-road-saronic",
       "greek-road-troezen-coast",
@@ -53,7 +56,7 @@ describe("local town visits and road history", () => {
     expect(exits(w, "greek-athens", "vale")).toEqual([
       "greek-acropolis",
       "greek-road-athens-eleusis",
-      "greek-civic-avenue",
+      "greek-road-potters-lane",
     ]);
     // The Long Walls are open from either end, with no truce.
     expect(exits(w, "greek-city-road-fork", "vale")).toContain(
@@ -61,7 +64,7 @@ describe("local town visits and road history", () => {
     );
     expect(exits(w, "greek-colonus", "vale")).toEqual([
       "greek-attic-farm",
-      "greek-academy",
+      "greek-road-academy-walk",
       "greek-road-isthmian-grove",
     ]);
     expect(exits(w, "greek-piraeus", "vale")).toEqual([
@@ -71,16 +74,27 @@ describe("local town visits and road history", () => {
     expect(roads.map(([id]) => id).sort()).toEqual([
       "greek-cithaeron",
       "greek-oeta",
+      "greek-road-academy-passage",
+      "greek-road-academy-walk",
+      "greek-road-argos-corinth",
+      "greek-road-argos-mycenae",
+      "greek-road-assembly-stair",
       "greek-road-athens-eleusis",
       "greek-road-athens-marathon",
       "greek-road-athens-piraeus",
+      "greek-road-barley-track",
       "greek-road-cithaeron-eleusis",
+      "greek-road-descent",
+      "greek-road-ditch-path",
       "greek-road-isthmian-grove",
+      "greek-road-market-track",
       "greek-road-oeta-pass",
+      "greek-road-potters-lane",
       "greek-road-royal",
       "greek-road-sacred-way",
       "greek-road-saronic",
       "greek-road-scythia",
+      "greek-road-theban-stair",
       "greek-road-thebes",
       "greek-road-troezen-coast",
     ]);

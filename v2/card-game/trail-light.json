@@ -5,6 +5,19 @@
   "exposedPacks": [
     "wilderness"
   ],
+  "litRoads": [
+    "greek-road-argos-corinth",
+    "greek-road-argos-mycenae",
+    "greek-road-theban-stair",
+    "greek-road-potters-lane",
+    "greek-road-assembly-stair",
+    "greek-road-academy-walk",
+    "greek-road-academy-passage",
+    "greek-road-barley-track",
+    "greek-road-descent",
+    "greek-road-market-track",
+    "greek-road-ditch-path"
+  ],
   "doorways": {
     "behind-station": ["boardyai-parlour", "ratiradio-staff-kitchen"],
     "greek-oedipus-court": ["greek-jocasta-rooms"]

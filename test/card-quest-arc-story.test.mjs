@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { settleHeldItems } from "../v2/card-game/held-item.mjs";
-import { rankOf } from "../v2/card-game/level-tiers.mjs";
+import { isNight, rankOf } from "../v2/card-game/level-tiers.mjs";
 import { packTalkChoice } from "../v2/card-game/pack-registry.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { createWorld, legalActions } from "../v2/card-game/world.mjs";
@@ -22,10 +22,17 @@ const offering = s => choices(s)["greek-atreid-offering"];
 const verdict = s => choices(s)["greek-story-aeschylus-suppliant-women-outcome"];
 const memories = (s, id) => arcMemories(s, "vale").filter(m => m.id === id);
 const talk = (s, target) => act(s, { kind: "talk", target });
-const walk = (s, target) => act(s, { kind: "move", target, item: null });
+const lanes = [[yard, shore, "greek-road-argos-mycenae"], [shore, corinth, "greek-road-argos-corinth"]];
+const laneBetween = (s, to) => lanes.find(([a, b]) => [a, b].includes(to) && [a, b].includes(s.actors.vale.place))?.[2];
+const step = (s, target) => act(s, { kind: "move", target, item: null });
+const walk = (s, target) => {
+  const lane = laneBetween(s, target);
+  return step(lane ? step(s, lane) : s, target);
+};
 const wait = s => act(s, a => a.kind === "wait" && !a.sleep && !a.guards);
 const help = (s, target) => act(s, { kind: "assist", target });
-const escort = s => act(help(s, king), { kind: "accompany", target: king, destination: yard });
+const bring = (s, destination) => act(s, { kind: "accompany", target: king, destination });
+const escort = s => bring(bring(help(s, king), "greek-road-argos-mycenae"), yard);
 
 function scene() {
   const s = createWorld({ seed: 7 });
@@ -205,10 +212,14 @@ describe("the farmhouse and the shore", () => {
       if (s.actors.vale.place === "greek-gate" &&
           !legalActions(s).some(a => a.kind === "move" && a.target === place))
         s = talk(s, "greek-guard");
+      while (isNight(s) && !legalActions(s).some(a => a.kind === "move" && a.target === place))
+        s = wait(s);
       s = walk(s, place);
     }
     const ready = reload(wait(s));
     expect(arcanaLevel(ready, "vale")).toBe(1);
+    Object.assign(ready.actors["greek-baker"], { place: sanctuary,
+      want: { kind: "place", target: "greek-palace", since: ready.turn, refusals: 0 } });
     const interrupted = reload(act(ready, { sleep: true }));
     expect(interrupted.actors.vale.sleeping).toBeUndefined();
     expect(arcanaLevel(interrupted, "vale")).toBe(1);

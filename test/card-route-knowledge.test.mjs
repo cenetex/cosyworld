@@ -19,7 +19,7 @@ describe("route knowledge", () => {
     expect(before).toEqual([WELL, "greek-road-thebes"]);
     expect(learnLane(s, "vale", "greek-piraeus", HARBOR)).toBe(true);
     expect([PALACE, HARBOR].map((to) => firstStep(s, to))).toEqual(before);
-    expect(knownRoute(s, "vale", COURTYARD, PALACE)).toEqual([COURTYARD, WELL, PALACE]);
+    expect(knownRoute(s, "vale", COURTYARD, PALACE)).toEqual([COURTYARD, WELL, "greek-road-theban-stair", PALACE]);
   });
 
   it("remembers the road walked and the exits seen on arrival", () => {

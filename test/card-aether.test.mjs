@@ -42,7 +42,7 @@ describe("the boat and the dead beyond it", () => {
     const seats = ["vale", "mara", "ash", "rue", "tavi", "orin"];
     s.controlledActors = s.presentActors = s.heldActors = seats;
     for (const [i, id] of seats.entries())
-      s.actors[id].place = i < 2 ? LANDING : "greek-eleusis-lower-precinct";
+      s.actors[id].place = i < 2 ? LANDING : "greek-road-descent";
     s.items[FARE].holder = "vale";
     s.opened = { [LANDING]: ["vale"] };
     const fight = {

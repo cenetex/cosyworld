@@ -10,6 +10,7 @@ import {
   academyRooms as rooms,
   academyHomes,
   academyOpen,
+  academyDoor,
 } from "./academy-layout.mjs";
 
 const approaches = [ACADEMY, ...rooms.slice(0, -1)];
@@ -170,7 +171,7 @@ function draw(world, index) {
 }
 
 export function academyQuestText(world, place) {
-  const index = rooms.indexOf(place);
+  const index = rooms.indexOf(academyDoor(place));
   if (index === -1 || !packOn(world, PACK)) return null;
   const offer = world.academy?.[index];
   return offer && !offer.opened ? quests[offer.quest]?.text ?? null : null;

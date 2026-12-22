@@ -75,7 +75,7 @@ describe("physical gate presence", () => {
     expect(routeBetween(s, from, gate, "vale")).toEqual([from, gate]);
     expect(routeBetween(s, from, "greek-assembly", "vale")).toBeUndefined();
     s.actors["greek-theban-guard"].place = COURTYARD;
-    expect(routeBetween(s, from, "greek-assembly", "vale")).toEqual([from, gate, "greek-assembly"]);
+    expect(routeBetween(s, from, "greek-assembly", "vale")).toEqual([from, gate, "greek-road-assembly-stair", "greek-assembly"]);
   });
 
   it.each(life.guardable)("locks $from in either direction for every guard role", ({ from, to }) => {

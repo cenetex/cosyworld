@@ -40,8 +40,10 @@ import {
 import { standAside } from "./helpers/greek-gate.mjs";
 import { stowProvisions } from "./helpers/provisions.mjs";
 import { learnLane } from "../v2/card-game/pack-transport.mjs";
+import { isNight } from "../v2/card-game/level-tiers.mjs";
 
 const AVENUE = "greek-civic-avenue";
+const LANE = "greek-road-potters-lane";
 // The City Road Fork keeps the crossing from the Avenue to the harbor open
 // while four visitors fill the Agora.
 const paths = [["civic-avenue", "city-road-fork", "piraeus", "harbor"]];
@@ -66,7 +68,7 @@ describe("roads around a full Agora", () => {
         for (
           let n = 0;
           n < 32 &&
-          next === "greek-ship" &&
+          (next === "greek-ship" || isNight(world)) &&
           !agoraView(world).actions.some(
             (a) => a.kind === "move" && a.target === next,
           );
@@ -135,7 +137,7 @@ describe("roads around a full Agora", () => {
   );
   it("rejects a stale Agora move and restores the road when someone leaves", () => {
     const world = crowdedAgoraWorld();
-    world.actors.vale.place = AVENUE;
+    world.actors.vale.place = LANE;
     const alone = agoraView(world, ["vale"]);
     const action = alone.actions.find(
       (a) => a.kind === "move" && a.target === "greek-athens",
@@ -150,7 +152,7 @@ describe("roads around a full Agora", () => {
       action,
     });
     expect(rejected.ok).toBe(false);
-    expect(rejected.world.actors.vale.place).toBe(AVENUE);
+    expect(rejected.world.actors.vale.place).toBe(LANE);
     expect(rejected.world.turn).toBe(world.turn);
     const present = agoraVisitors.filter((id) => id !== "tavi");
     const reopened = agoraView(world, present);

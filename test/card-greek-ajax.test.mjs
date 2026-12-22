@@ -35,6 +35,7 @@ import {
 
 const pack = packDefinition("greek-drama");
 const campLane = "greek-trojan-camp-lane";
+const ditchPath = "greek-road-ditch-path";
 const graveRite = (world) => legalActions(world).find((a) => a.kind === "bury" && a.target === "greek-ajax")?.choiceId;
 // A deed is a committed pack choice: its receipt turn and its actor.
 const deed = (world, choice) => ({
@@ -288,18 +289,18 @@ describe("Earth Beside the Ships", () => {
     const grave = "greek-ajax-grave";
     const world = ajaxCamp();
     expect(exits(world, camp).sort()).toEqual(
-      ["greek-troy", landing, campLane].sort(),
+      ["greek-troy", landing, ditchPath].sort(),
     );
     expect(exits(world, landing)).toContain(camp);
     expect(pack.places[tent].name).toContain("Household");
     const walk = (at, target) => playOpenDoor(at, "move", { target });
-    const atLane = walk(world, campLane);
-    expect(exits(atLane, campLane).sort()).toEqual([camp, tent, grave].sort());
+    const atLane = walk(walk(world, ditchPath), campLane);
+    expect(exits(atLane, campLane).sort()).toEqual([ditchPath, tent, grave].sort());
     for (const place of [tent, grave]) {
       const atSite = walk(atLane, place);
       expect(atSite.actors.vale.place).toBe(place);
       expect(exits(atSite, place)).toEqual([campLane]);
-      expect(walk(walk(atSite, campLane), camp).actors.vale.place).toBe(camp);
+      expect(walk(walk(walk(atSite, campLane), ditchPath), camp).actors.vale.place).toBe(camp);
     }
   });
 });
