@@ -21,7 +21,7 @@ export function nightTilt() {
   return (active, now, reduced) => {
     const dt = last == null ? 0 : now - last;
     last = now;
-    t = reduced ? Number(!!active) : clamp(t + dt / (active ? 1650 : -370));
+    t = reduced ? Number(!!active) : clamp(t + dt / (active ? 1650 : -800));
     return smoothStep(t);
   };
 }

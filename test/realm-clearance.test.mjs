@@ -9,6 +9,7 @@ import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { landscapeCache } from "../v2/card-game/shore-terrain.mjs";
 import { cameraBeat, progress, shoreFloor } from "../v2/card-game/shore-route.mjs";
 import { followCamera } from "../v2/card-game/card-camera.mjs";
+import { walkShot } from "../v2/card-game/walk-camera.mjs";
 import { gateway } from "../v2/card-game/landscape/gateways.mjs";
 
 const full = process.env.CW_FULL_REALM === "1";
@@ -93,8 +94,9 @@ it.each(checks)("keeps feet supported, bodies clear and cameras open from %s to 
     for (const [w, h] of [[390, 844], [1280, 850]]) {
       const shot = !walk || route.streamed || route.paths[leg].follow ? u : cameraBeat(leg, u);
       const lens = route.camera({ leg, u: shot }, w, h, shoreFloor(h));
-      const eye = walk && !walk.route?.link && walk.route?.kind !== "door"
+      const follow = walk && !walk.route?.link && walk.route?.kind !== "door"
         ? followCamera(lens, point, t, walk.reverse) : lens;
+      const eye = walk ? walkShot({ camera: follow, point }, t, w, h, shoreFloor(h)) : follow;
       expect(hit([x, y + 1.55, z], eye, t), "camera " + w + " at " + u).toBeUndefined();
     }
   }
