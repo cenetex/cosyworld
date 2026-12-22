@@ -1,5 +1,5 @@
 import { deckPoint } from "./realms/ocean.mjs";
-import { berth } from "./landscape/gangplank.mjs";
+import { berth, plankSpan } from "./landscape/gangplank.mjs";
 import { placement, projectFoot } from "./shore-route.mjs";
 import { atticFrame } from "./realms/looking-glass.mjs";
 
@@ -20,6 +20,26 @@ const paintings = {
   pond: [["attic", .72, .37, .05, .28], ["station", .13, .21, .15, .1]],
   station: [["behind-station", .54, .38, .19, .2], ["pond", .86, .43, .08, .17]],
 };
+
+function onPlank(x, y, project, plank, shift) {
+  const { a, b } = plank;
+  const { across } = plankSpan(plank);
+  const corner = (p, side) => project({
+    x: p[0] + shift[0] + side * across[0], y: p[1] + shift[1], z: p[2] + shift[2] + side * across[2],
+  });
+  const outline = [corner(a, 1), corner(b, 1), corner(b, -1), corner(a, -1)];
+  if (outline.some(p => p.depth <= .45)) return false;
+  let inside = false;
+  for (const [i, start] of outline.entries()) {
+    const end = outline[(i + 1) % 4];
+    const dx = end.left - start.left, dy = end.top - start.top;
+    const u = x - start.left, v = y - start.top;
+    const t = Math.max(0, Math.min(1, (u * dx + v * dy) / (dx * dx + dy * dy || 1)));
+    if (Math.hypot(u - t * dx, v - t * dy) <= 14) return true;
+    if ((start.top > y) !== (end.top > y) && u < dx * v / dy) inside = !inside;
+  }
+  return inside;
+}
 
 export function pickFrame(state, x, y, landmark = id => id) {
   const { camera, width, height, level, actors, region, site, terrain, style } = state;
@@ -45,14 +65,19 @@ export function pickFrame(state, x, y, landmark = id => id) {
   }
   for (const [id, [x, y, z], size] of state.floorPicks ?? [])
     if (hit(project({ x, y, z }), size * .6, size * .6, size * .4)) return id;
+  for (const { site: neighbor, route, offset } of terrain.neighbors ?? []) {
+    if (route.b.id !== site.id || route.link?.form !== "gangway") continue;
+    const shift = offset.map((n, i) => n - route.shift[i]);
+    if (onPlank(x, y, project, route.link.plank, shift)) return landmark(neighbor.id);
+  }
   for (const [id, x, y, z, rx, ry, flag] of landmarks[site.id] ?? [])
     if ((!flag || style[flag]) && hit(project({ x, y, z }), rx, ry)) return landmark(id);
 
   for (const { site: ship, route, offset } of terrain.neighbors ?? []) {
     if (route.b.id !== site.id || route.link?.form !== "gangway" || berth(ship.id, site.id)?.ship !== ship.id) continue;
-    const [x, y, z] = offset;
-    if (hit(project(deckPoint(state.deck, { x: x - 1.9, y: y + 3.48, z: z - .51 })), 2.65, 1) ||
-        hit(project(deckPoint(state.deck, { x, y: y + .62, z })), 5, .66)) return landmark(ship.id);
+    const [ox, oy, oz] = offset;
+    if (hit(project(deckPoint(state.deck, { x: ox - 1.9, y: oy + 3.48, z: oz - .51 })), 2.65, 1) ||
+        hit(project(deckPoint(state.deck, { x: ox, y: oy + .62, z: oz })), 5, .66)) return landmark(ship.id);
   }
   const ways = [];
   function trail(id, route, leg, reverse) {

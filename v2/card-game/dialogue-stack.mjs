@@ -20,7 +20,7 @@ import {
   createTextReveal,
   letterSpans,
 } from "./dialogue.mjs";
-import { describeBeatCards } from "./dialogue-cards.mjs";
+import { describeBeatCards, discoveryCue } from "./dialogue-cards.mjs";
 import { DREAM_TIER, withDream } from "./dream-card.mjs";
 import { firstFoolBeat } from "./first-fool-view.mjs";
 import { setStyle } from "./hand-dock.mjs";
@@ -187,6 +187,7 @@ export function createDialogueStack({
   let stackRendered = { key: null, speaker: null, place: null };
 
   const replyStatus = dialogue.querySelector("#reply-status");
+  const discovery = dialogue.querySelector("#dialogue-discovery");
   const knowledge = dialogue.querySelector("#dialogue-knowledge");
 
   const choiceKey = () =>
@@ -514,6 +515,10 @@ export function createDialogueStack({
     }
     captions.hidden = !front?.actions.length;
     const showFront = Boolean(front);
+    if (discovery) {
+      discovery.textContent = discoveryCue(front, reviewing);
+      discovery.hidden = !discovery.textContent;
+    }
     if (knowledge) knowledge.textContent = reviewing ? "" : describeBeatCards(
       front?.cards, { displayName, cardIsCovered, speaker: front?.speakerId },
     );

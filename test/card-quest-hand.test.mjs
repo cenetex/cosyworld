@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { questing } from "./helpers/first-quest.mjs";
 import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
-import { besideOwners, previewRequest, notBehindOwners, questPile, createQuestTable, tableQuests } from "../v2/card-game/quest-hand.mjs";
+import { syncTableFold, besideOwners, previewRequest, notBehindOwners, questPile, createQuestTable, tableQuests } from "../v2/card-game/quest-hand.mjs";
 import { pickedQuestAction } from "../v2/card-game/quest-action.mjs";
 import { learnTold } from "../v2/card-game/quest-learn.mjs";
 import { levelCards, questCards, offerWords, tarotBack } from "../v2/card-game/quest-card.mjs";
@@ -25,6 +25,20 @@ const gathered = (place = "station") => {
 const play1 = (s, pick) => play(s, legalActions(s).find(pick)).state;
 
 describe("the quest card behind a resident", () => {
+  it("distinguishes unread, locked and revealed cards when the hand folds", () => {
+    const s = gathered();
+    const fold = { dataset: {}, style: { setProperty() {}, removeProperty() {} } };
+    const face = (quest) => {
+      syncTableFold(fold, s, { quest }, () => true, false);
+      return fold.dataset.face;
+    };
+    expect(face(null)).toBe("down");
+    const request = { actor: "vale", offer: "moth", kind: "item", target: "lamp" };
+    expect(face({ ...request, talk: "locked" })).toBe("locked");
+    expect(face({ ...request, holderCard: "arcanum-0" })).toBe("locked");
+    expect(face(request)).toBe("up");
+  });
+
   it("shows only a locked back for both the invitation and the unfinished story", () => {
     const s = talk(gathered("pond"), "moth");
     const invitation = tableQuests(s, "vale", ["moth"])[0].quest;

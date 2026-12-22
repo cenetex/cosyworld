@@ -52,7 +52,7 @@ function carving({ quad, stroke, triangle }, side, paint) {
   stroke([point(5.25,1.76,.02), point(5.25,1.84,.02)], linen, 5);
 }
 
-function rig({ quad, triangle, block, stroke, turn }, scylla, paint, moored) {
+function rig({ quad, block, stroke, turn }, g, scylla, paint, moored) {
   const x = -1.98, z = -1.06, height = moored ? 1.62 : 2.38;
   turn(x, .65, z, [[0,.18],[.16,.18,gold],[.2,.12],[4.36,.068],[4.47,.096,gold]], [cedar, ink, "#9a593a"], 9);
   block(x, 4.35, z, 5.65, .11, .14, cedar, gold);
@@ -60,10 +60,15 @@ function rig({ quad, triangle, block, stroke, turn }, scylla, paint, moored) {
     stroke([[x + side * 2.67, 4.4, z], [x, 5, z], [side * 3.74, 1.03, -.96]], ink, 2.3);
   for (const h of [1.02, 1.15, 3.81, 4.04, 4.46])
     stroke([[x-.12,h,z+.09],[x+.12,h+.04,z+.09]], gold, 2.4);
+  g.beginSail?.(moored ? .34 : 1);
   for (const s of scylla ? [0, .19] : [0]) {
-    const pennant = (u, v) => [x + 1.54*u, 5.1 - s - v + .13*Math.sin(u*5), z+.12*u];
-    triangle(pennant(0,0), pennant(.53,.08), pennant(0,scylla ? .17 : .35), paint);
-    triangle(pennant(0,scylla ? .17 : .35), pennant(.53,.08), pennant(1,.18), paint);
+    const pennant = (u, v) => [
+      x + 1.54*u, 5.1 - s - .18*u - v*(1-u)*(scylla ? .17 : .35) + .09*Math.sin(u*5), z+.12*u,
+    ];
+    for (let i = 0; i < 10; i++) {
+      const a = i / 10, b = (i + 1) / 10;
+      quad(pennant(a,0), pennant(b,0), pennant(b,1), pennant(a,1), paint);
+    }
   }
   const cloth = (u, v) => [
     x + (u - .5) * (5.28 - v * .42) + v * .24,
@@ -88,9 +93,11 @@ function rig({ quad, triangle, block, stroke, turn }, scylla, paint, moored) {
   if (scylla) {
     for (let i = 0; i < 6; i++) {
       const u = .15 + .12*i, v = i === 2 || i === 3 ? .8 : .66;
-      const tip = motif(u+.084,v);
-      triangle(motif(u,.22), motif(u+.1,.22), motif(u+.018,.47), linen);
-      triangle(motif(u+.018,.47), motif(u+.1,.22), tip, linen);
+      const fang = (t, side) => motif(u + .084*t*t + side*.1*(1-t), .22 + (v-.22)*t);
+      for (let j = 0; j < 8; j++) {
+        const a = j / 8, b = (j+1) / 8;
+        quad(fang(a,0), fang(a,1), fang(b,1), fang(b,0), linen);
+      }
     }
   } else {
     const spiral = (i, width) => {
@@ -110,10 +117,10 @@ export function twinShip(art, g, { id, night, berth }) {
   hull(art, paint, gate);
   if (gate !== "stern") carving(art, -1, paint);
   if (gate !== "bow") carving(art, 1, paint);
-  rig(art, scylla, paint, !!berth);
   for (const x of [-3.58, 3.58]) {
     const z = -1.09;
     art.turn(x, .65, z, [[0,.1],[.75,.07],[.79,.16,gold],[1.07,.13,night ? "#fff399" : "#db9047"],[1.19,.04,ink]], [cedar], 8);
     if (night) g.light(x, 1.58, z, .87);
   }
+  rig(art, g, scylla, paint, !!berth);
 }

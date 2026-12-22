@@ -169,7 +169,7 @@ export function syncTableFold(fold, world, table, known, fanned) {
   const quest = table?.quest;
   fold.hidden = !table || fanned;
   if (!table) return;
-  fold.dataset.face = quest?.face === "locked" ? "locked" : quest ? "up" : "down";
+  fold.dataset.face = quest?.talk === "locked" || quest?.face === "locked" || quest?.holderCard ? "locked" : quest ? "up" : "down";
   if (quest)
     fold.style.setProperty(
       "--tier-color",

@@ -36,3 +36,18 @@ it("rocks about each gangplank landing without separating from it", () => {
     expect(new Set(motion.map(ship => afloat(ship,[0,.65,0])[1])).size).toBe(4);
   }
 });
+
+it.each(["greek-scylla", "greek-ship"])("keeps wind on the canvas of %s, clear of the mast and deck", id => {
+  for (const berthed of [true, false]) {
+    const g = geometry();
+    greekWorld(g, { id, seed: 31, berthed, atSea: !berthed });
+    const { vertices, strokes, moving: [v, s], sail } = g.pack();
+    expect(sail.strength).toBe(berthed ? .34 : 1);
+    const cloth = v + sail.vertex * 7, seams = s + sail.edge * 11;
+    expect(vertices[cloth + 1]).toBeCloseTo(5.1);
+    expect(strokes[seams + 1]).toBeGreaterThan(1.7);
+    let lowest = Infinity;
+    for (let i = cloth; i < vertices.length; i += 7) lowest = Math.min(lowest, vertices[i + 1]);
+    expect(lowest).toBeCloseTo(berthed ? 2.58 : 1.82);
+  }
+});

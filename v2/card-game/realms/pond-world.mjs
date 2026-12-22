@@ -31,7 +31,7 @@ export function geometry() {
     lights = [],
     lines = paintBuffer(11),
     palette = new Map();
-  let count = 0, moving;
+  let count = 0, moving, sail;
   const color = (k) => {
     if (typeof k !== "string") return k;
     if (!palette.has(k)) palette.set(k, rgb(k));
@@ -101,6 +101,9 @@ export function geometry() {
     return grip && point(grip);
   }
   return {
+    beginSail(strength) {
+      sail = { vertex: (faces.pack().length - moving[0]) / 7, edge: (lines.pack().length - moving[1]) / 11, strength };
+    },
     beginHull() { moving = [faces.pack().length, lines.pack().length]; },
     triangle,
     stroke,
@@ -113,7 +116,7 @@ export function geometry() {
       lights.push(x, y, z, power);
     },
     pack: () => ({
-      ...(moving && { moving }),
+      ...(moving && { moving, sail }),
       ...(trees.length ? { trees } : {}),
       lights: new Float32Array(lights),
       vertices: faces.pack(),
