@@ -1,0 +1,180 @@
+import { mix, smooth } from "./math.mjs";
+
+const hours = [[0, 1], [4, .92], [6, 0], [15.5, 0], [18, .8], [20, 1], [24, 1]];
+
+export const dayMist = { coast: 1, river: .9, open: .75, grove: .6, court: .3 };
+
+export function fogAt(hour) {
+  const h = ((hour % 24) + 24) % 24;
+  const at = hours.findLastIndex(([start]) => start <= h);
+  const [from, thick] = hours[at], [to, next] = hours[at + 1];
+  return mix(thick, next, smooth((h - from) / (to - from)));
+}
+
+export function fogView({ hour = 12, time = 0, sky = true, star, camera, projection, origin = [0, 0, 0], sea = -99, lights = [], mist = 0, air = [.7, .78, .9] }) {
+  const lamps = new Float32Array(32);
+  for (let i = 0; i < Math.min(8, lights.length); i++) lamps.set(lights[i], 4 * i);
+  return {
+    fog: [fogAt(hour), time, +sky, star?.y ?? camera[1] - 1.7],
+    eye: [camera[0], camera[1], camera[2], camera[3]],
+    lens: projection,
+    origin: [origin[0], origin[2], sea],
+    lamps,
+    mist: [...air.slice(0, 3).map((v, i) => mix(v, [1, .95, .86][i], .75)), mist],
+    star: star ? [star.x, star.y, star.z, 1] : [0, 0, 0, 0],
+  };
+}
+
+export const fogUniforms = ["fog", "eye", "lens", "origin", "lamps", "steps", "mist", "star"];
+
+export function setFog(gl, at, view, weak) {
+  gl.uniform4fv(at.fog, view?.fog ?? [0, 0, 0, 0]);
+  gl.uniform4fv(at.mist, view?.mist ?? [0, 0, 0, 0]);
+  gl.uniform4fv(at.star, view?.star ?? [0, 0, 0, 0]);
+  if (!view) return;
+  gl.uniform4fv(at.eye, view.eye);
+  gl.uniform3fv(at.lens, view.lens);
+  gl.uniform3fv(at.origin, view.origin);
+  gl.uniform1i(at.steps, weak ? 4 : 6);
+  gl.uniform4fv(at.lamps, view.lamps);
+}
+
+export const blackFog = `
+uniform vec3 lens, origin;
+uniform vec4 fog, eye;
+uniform vec4 lamps[8];
+uniform vec4 mist, star;
+uniform int steps;
+
+vec3 placeOf(vec2 spot,float m){
+  vec2 ray=(spot-vec2(.5,lens.z))/lens.xy;
+  float d=min(m,160.);
+  return vec3(eye.x+d*(sin(eye.w)+cos(eye.w)*ray.x),eye.y+d*ray.y,eye.z+d*(sin(eye.w)*ray.x-cos(eye.w)));
+}
+float lamplit(vec3 p){
+  float held=0.;
+  if(fog.x>0.)for(int i=0;i<8;i++){
+    if(lamps[i].w<=0.)continue;
+    vec3 arm=lamps[i].xyz-p;
+    float reach=2.4+2.*min(2.,lamps[i].w);
+    held=max(held,min(1.,lamps[i].w)*exp(-dot(arm,arm)/(reach*reach)));
+  }
+  return held;
+}
+float roll(vec2 p){return .62*noise(p)+.38*noise(p*2.3+7.1);}
+float tendril(vec2 way,float t){
+  vec2 q=vec2(way.x*4.2,way.y*2.1-t);
+  q+=1.7*vec2(roll(q*.9+t),roll(q*.9+vec2(5.2,-t)))-.85;
+  q+=.55*vec2(noise(q*2.7-t),noise(q*2.7+vec2(3.1,t)))-.27;
+  float strand=1.-abs(2.*roll(q*1.3)-1.);
+  float wisp=1.-abs(2.*noise(q*4.6+vec2(t,-2.*t))-1.);
+  return smoothstep(.42,1.,strand*.86+.2*wisp+.1*(noise(q*17.)-.5));
+}
+vec2 roil(vec3 from,vec3 ray,float d,float t){
+  float clear=1.,sheen=0.;
+  for(int i=0;i<steps;i++){
+    float u=(float(i)+.5)/float(steps),s=2.6+30.*u*u,span=30./float(steps)*(.35+2.*u);
+    float inside=clamp((d-s)/span+.5,0.,1.);
+    if(inside<=0.)break;
+    vec3 p=from+ray*s;
+    if(p.y>fog.w+fog.x*3.4+.4)continue;
+    vec2 q=(p.xz+origin.xy)*.55;
+    q+=1.3*vec2(noise(q*.7+t),noise(q*.7+vec2(8.3,-t)))-.65;
+    float swell=roll(q+vec2(0.,1.4*t));
+    float top=fog.w+fog.x*(.25+2.5*swell*swell+.02*s);
+    float thick=smoothstep(.4,-.25,p.y-top)*smoothstep(.2,.52,swell)*smoothstep(-1.2,-.3,p.y-fog.w);
+    float gone=1.-exp(-thick*inside*span*mix(.25,.8,fog.x));
+    sheen+=clear*gone*smoothstep(-.75,.35,p.y-top)*smoothstep(.3,.7,noise(q*2.4+p.y*1.7-t));
+    clear*=1.-gone;
+  }
+  return vec2(1.-clear,sheen);
+}
+vec3 staged(vec3 seen,vec3 p,float m,float figure,bool far){
+  if(star.w<=0.||far)return seen;
+  float subject=(star.x-eye.x)*sin(eye.w)-(star.z-eye.z)*cos(eye.w);
+  float dark=mix(.42,.7,fog.x);
+  float front=smoothstep(subject*.92,subject*.3,m);
+  vec2 off=p.xz-star.xz;
+  float pool=exp(-dot(off,off)/34.);
+  seen*=1.-dark*front*(1.-figure);
+  seen*=1.+(.1+.1*fog.x)*pool*(1.-front)*(1.-figure);
+  if(figure>.01){
+    seen*=1.+.22*figure*fog.x;
+    vec3 n=normalize(cross(dFdx(p),dFdy(p)));
+    float height=clamp((p.y-star.y)/1.8,0.,1.);
+    float under=smoothstep(.35,-.6,n.y)*(1.-.75*height);
+    vec3 warm=mix(vec3(1.,.93,.8),vec3(1.,.66,.36),fog.x);
+    seen+=figure*under*warm*mix(.055,.13,fog.x)*(.35+seen);
+  }
+  return seen;
+}
+vec3 hazed(vec3 seen,vec3 p,float m,float ground,float figure){
+  float strength=mist.w*(1.-smoothstep(0.,.5,fog.x))*(1.-figure);
+  if(strength<=0.||m>400.)return seen;
+  vec2 at=p.xz+origin.xy;
+  float cloud=smoothstep(.42,.68,roll(at*.055+fog.y*vec2(.012,.004)));
+  seen*=1.-.11*cloud*ground*strength;
+  float bank=smoothstep(.36,.66,roll(at*vec2(.05,.13)+fog.y*vec2(.018,0.)));
+  float low=smoothstep(1.5,-1.8,p.y-fog.w)*smoothstep(9.,24.,m);
+  float feet=smoothstep(16.,44.,m)*smoothstep(4.5,.5,abs(p.y-fog.w-1.6-2.4*bank));
+  return mix(seen,mist.rgb,strength*max(low*.5*bank,feet*.62*bank));
+}
+vec2 brine(vec2 pc,vec2 ray,float m,float t){
+  float risen=0.,sheen=0.,early=pow(fog.x,.4);
+  if(origin.z<-9.)return vec2(0.);
+  if(eye.y+min(m,90.)*ray.y-origin.z>47.)return vec2(0.);
+  float side=pc.x+size.x*.05*(roll(pc/size.y*9.+t)-.5);
+  for(int i=0;i<2*steps;i++){
+    float f=(float(i)+.5)/float(2*steps);
+    vec2 q=vec2(side,size.y*(lens.z-.004-.24*f*f));
+    float d=metres(q);
+    if(d>400.||abs(eye.y+d*(q.y/size.y-lens.z)/lens.y-origin.z)>.14)continue;
+    float up=eye.y+min(d,m)*ray.y-origin.z;
+    if(up>early*(.8+min(d,60.)*.3)*1.7)continue;
+    vec2 at=vec2((eye.w+atan(ray.x))*11.,up*.2-1.3*t);
+    at+=1.2*vec2(noise(at*1.4+t),noise(at*1.4+vec2(6.1,-t)))-.6;
+    float plume=roll(at);
+    float top=early*(.8+min(d,60.)*.3)*plume*1.7;
+    float body=smoothstep(top,top*.3,up)*smoothstep(.25,.55,plume+.3*early)*smoothstep(-.03,.01,(pc.y-q.y)/size.y);
+    risen=max(risen,body);
+    sheen=max(sheen,body*(1.-body)*4.*noise(at*3.1));
+  }
+  return vec2(risen,sheen)*smoothstep(0.,.35,early);
+}
+vec3 blackened(vec3 seen,vec2 spot,float m,bool sky,float figure,float held){
+  if(fog.x<=.001)return seen;
+  float t=fog.y*.05;
+  vec2 ray=(spot-vec2(.5,lens.z))/lens.xy;
+  float plain=(eye.y-fog.w)/max(.001,-ray.y);
+  if(sky&&plain<90.){sky=false;m=plain;}
+  vec2 ahead=vec2(sin(eye.w),-cos(eye.w)),side=vec2(cos(eye.w),sin(eye.w));
+  vec2 way=ahead+side*ray.x;
+  float d=min(m,160.);
+  vec3 p=placeOf(spot,m);
+  float glow=dot(seen,vec3(.3,.56,.14)),cap=mix(1.,.2,fog.x);
+  if(sky&&glow>cap)seen*=mix(vec3(1.),cap/glow*vec3(1.08,.88,1.12),.85*smoothstep(0.,.3,fog.x));
+
+  vec2 mass=roil(vec3(eye.x,eye.y,eye.z),vec3(way.x,ray.y,way.y),d,1.6*t);
+  float low=mass.x;
+
+  bool wet=!sky&&abs(p.y-origin.z)<.14;
+  if(wet)seen=mix(seen,dot(seen,vec3(.3,.55,.15))*vec3(.92,.2,.36),.8*pow(fog.x,.4));
+  vec2 sea=brine(spot*size,ray,m,t);
+
+  vec2 bearing=vec2(eye.w+atan(ray.x)+.07*(eye.x+origin.x)+.05*(eye.z+origin.y),ray.y);
+  float strand=tendril(bearing,t);
+  float edge=mix(130.,17.,fog.x)*(.7+.75*roll(bearing*vec2(5.,2.4)+vec2(0.,-t)));
+  float wall=fog.x*smoothstep(edge*.45,edge*1.7,d)*(sky?0.:1.);
+  float reach=.33*fog.x+1.15*sqrt(fog.x)*strand;
+  float climb=fog.z*smoothstep(0.,.2,reach-max(0.,ray.y));
+  wall*=mix(.62,1.,max(climb,1.-fog.z));
+  float dark=max(sky?climb*.97:wall*.93,max(sea.x*.95*(1.-figure*smoothstep(20.,8.,m)),low*mix(.94,.8*smoothstep(1.,.15,p.y-fog.w),figure)));
+
+  dark*=1.-.88*held;
+  dark*=1.-.8*smoothstep(.72,.95,seen.r)*smoothstep(.12,.3,seen.r-seen.b)*smoothstep(.6,.95,fog.x)*smoothstep(.15,.6,p.y-fog.w);
+  float rim=dark*(1.-dark)*4.;
+  vec3 night=vec3(.012,.009,.022)+rim*(.35+.65*strand)*vec3(.045,.022,.085)+held*vec3(.16,.075,.02)
+    +(mass.y+.5*sea.y)*(vec3(.105,.082,.17)+held*vec3(.5,.27,.08));
+  return mix(seen,night,clamp(dark,0.,1.));
+}
+`;

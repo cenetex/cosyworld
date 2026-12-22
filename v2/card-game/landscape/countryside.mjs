@@ -351,6 +351,21 @@ const harbors = [
 ].map(name => worldOrigin({ id: "greek-" + name, region: { streamed: true } }));
 const seaLevel = .18;
 
+function stepping({ rock }, { key, points }, seed) {
+  const roll = samples(seed, key)("mere");
+  let run = .5;
+  for (let i = 1; i < points.length; i++) {
+    const [a, b, c] = points[i - 1], [x, y, z] = points[i];
+    const length = Math.hypot(x - a, z - c);
+    for (; run < length; run += .72) {
+      const t = run / length, top = b + (y - b) * t, n = i * 17 + Math.round(run * 9);
+      rock("#8a8298", [a + (x - a) * t + .2 * (roll(n) - .5), (top - .08) / 2, c + (z - c) * t],
+        [.62 + .28 * roll(n + 1), top + .14, .46 + .2 * roll(n + 2)], undefined, .85 + .3 * roll(n + 3), roll(n + 4) * 6);
+    }
+    run -= length;
+  }
+}
+
 function inlet(x, z) {
   let edge = Infinity;
   for (const [u, , v] of harbors) {
@@ -562,8 +577,9 @@ function survey() {
   const vaults = [...ids].map(id => worldOrigin(routeSite(id)));
   const solar = new Set([...realmPaths.values()].flatMap(({ from, to }) => [from, to]).filter(id => id.startsWith("solar-")));
   const terraces = [...solar].map(id => worldOrigin(routeSite(id)));
-  const stages = [...new Set([...realmPaths.values()].flatMap(({ from, to }) => [from, to]))]
-    .filter(id => id.startsWith("greek-") && routeSite(id).region.streamed).map(id => worldOrigin(routeSite(id)))
+  const views = [...new Set([...realmPaths.values()].flatMap(({ from, to }) => [from, to]))]
+    .filter(id => id.startsWith("greek-") && routeSite(id).region.streamed).map(id => worldOrigin(routeSite(id)));
+  const stages = views
     .reduce((grid, point) => {
       // Each stage is filed in every 32-unit square it could reach.
       for (let a = Math.floor((point[0] - 12) / 32); a <= Math.floor((point[0] + 12) / 32); a++)
@@ -586,7 +602,7 @@ function survey() {
         thebes.push([p.x + base[0], p.y + base[1], p.z + base[2]]);
       }
   }
-  return { fields, roads, clear, cliffs, walks, sights, stages, thebes, districts, cuts, vaults, terraces, grade: junction(roads.values()) };
+  return { fields, roads, clear, cliffs, walks, sights, stages, views, thebes, districts, cuts, vaults, terraces, grade: junction(roads.values()) };
 }
 
 export function solarTerraces() {
@@ -666,6 +682,16 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
     }
     return near;
   }
+  function skyCap(u, v) {
+    let cap = Infinity;
+    for (const [x, y, z] of atlas.views) {
+      const back = z - v;
+      if (back < 4 || back > 60) continue;
+      const aside = Math.max(0, Math.abs(u - x - .9) - 3 - .45 * back);
+      cap = Math.min(cap, y + 2.25 + .18 * back + 1.6 * aside);
+    }
+    return cap;
+  }
   function sightCap(u, v) {
     let cap = Infinity;
     for (let a = Math.floor(u - 2.6); a <= u + 2.6; a++)
@@ -698,7 +724,8 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
       const city = atlas.thebes.reduce((d, [x, , z]) => Math.min(d, Math.hypot(u - x, v - z)), Infinity);
       const keep = Math.max(onStage(u, v), 1 - smoothStep((inlet(u, v) - 1.4) / 1.2), 1 - smoothStep((city - 18) / 14));
       const cap = Math.min(c.cone, sightCap(u, v));
-      h = mix(scarpHeight(roll, c.form, u, v, Math.sqrt(c.dist), c.y, cap), Math.min(c.limit, c.y + riseOf(c, u, v, a, b)), keep);
+      h = Math.min(skyCap(u, v),
+        mix(scarpHeight(roll, c.form, u, v, Math.sqrt(c.dist), c.y, cap), Math.min(c.limit, c.y + riseOf(c, u, v, a, b)), keep));
     }
     raw.set(k, h);
     return h;
@@ -845,9 +872,13 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
         // along a stone mole on piers, not over a strip of ground in the sea.
         const ends = [road.points[0], road.points.at(-1)];
         const afloat = p => inlet(p[0], p[2]) < 1.02 && !onEnd(ends, p);
-        for (const run of split(road.points, afloat)) {
+        const mere = road.key.split("/").indexOf("pond");
+        const bank = mere < 0 ? null : ends[mere];
+        const wading = p => bank && Math.hypot(p[0] - bank[0], p[2] - bank[2]) < 13;
+        for (const run of split(road.points, p => wading(p) ? "stones" : afloat(p))) {
           const part = { ...road, points: run.points };
-          if (run.on) causeway(kit, part, seed, p => onEnd(ends, p), level, surface, harbourStone);
+          if (run.on === "stones") stepping(kit, part, seed);
+          else if (run.on) causeway(kit, part, seed, p => onEnd(ends, p), level, surface, harbourStone);
           else sward(kit, part, fields, grade, staged, ends);
         }
         kit.phase?.(0);

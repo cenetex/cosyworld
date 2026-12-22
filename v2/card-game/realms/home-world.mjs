@@ -417,6 +417,32 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, 
   if (attic) {
     if (!portal) g.model(lookingGlass(!waterGlass), atticFrame.origin, atticFrame.scale);
     window(1.55, 1.62, -2.69, 1.65, 1.94);
+    for (const [i, k] of ["#7c3a46", "#d09a55", "#3f6468", "#dcbc80", "#7c3a46", "#3f6468"].entries()) {
+      const r = 1 - i * .16, at = (t) => [.15 + 1.9 * r * Math.cos(t * 2 * Math.PI), .658 + i * .002, -.2 + 1.2 * r * Math.sin(t * 2 * Math.PI)];
+      for (let j = 0; j < 28; j++) triangle([.15, .658 + i * .002, -.2], at(j / 28), at((j + 1) / 28), k, 17);
+      stroke(arc(36, at), edge, 1.8);
+    }
+    turn(1.62, .65, -1.75, [[0, .5], [.12, .5, "#c98a4b"], [.14, .3, "#713c2f"], [.16, .36, "#3f6468"], [.86, .36, "#4d8288"], [.88, .3, "#3f6468"], [.9, .5, "#713c2f"], [1.02, .5, "#e0a862"], [1.03, 0, "#c98a4b"]], [], 16);
+    for (let j = 0; j < 8; j++)
+      stroke(arc(12, (t) => [1.62 + .365 * Math.sin((t - .5) * 3), .86 + j * .084 + .03 * t, -1.75 + .365 * Math.cos((t - .5) * 3)]), "#9cc4bd", 1.4);
+    stroke([[1.92, 1.3, -1.52], [2.18, .9, -1.2], [1.94, .67, -.9], [1.4, .67, -.95]], "#4d8288", 2.6);
+    for (const [i, k] of ["#7c3a46", "#3f6468", "#a86139"].entries()) {
+      const x = .72 + .05 * Math.sin(3 * i), y = .65 + i * .2;
+      block(x, y, -2.45, .84 - i * .11, .2, .6, k, gold, k);
+      block(x, y + .04, -2.13, .76 - i * .11, .11, .03, "#eee3bc");
+    }
+    turn(.72, 1.25, -2.45, [[0, .17], [.34, .2, "#8f9bb0"], [.4, .15, "#c3ccd8"], [.41, 0, "#c3ccd8"]], [], 12);
+    turn(.72, 1.66, -2.45, [[0, .02], [.07, .06, "#ffbe64"], [.2, 0, "#fff4bf"]], [], 8);
+    g.light(.72, 1.9, -2.3, .7);
+    for (const [i, x] of [.55, 1.05, 2.1].entries()) {
+      const y = 3.7 + .14 * (i % 2);
+      stroke([[x, 4.36, -1.62], [x, y, -1.62]], ink, 2);
+      for (let j = -3; j <= 3; j++) {
+        const tip = [x + j * .085, y - .5 + .04 * Math.abs(j), -1.62 + .03 * (j % 2)];
+        triangle([x - .03, y, -1.62], [x + .03, y, -1.62], tip, ["#6f7d45", "#8a6f8e", "#a8833f"][i]);
+        stroke([[x, y, -1.6], tip], edge, 1.1);
+      }
+    }
     for (const d of [-1, 1]) {
       for (let j = 0; j < 4; j++) {
         const a = d * (2.18 + 0.23 * j);

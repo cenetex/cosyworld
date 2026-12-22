@@ -53,7 +53,7 @@ function carving({ quad, stroke, triangle }, side, paint) {
 }
 
 function rig({ quad, triangle, block, stroke, turn }, scylla, paint, moored) {
-  const x = -1.98, z = -1.06, height = moored ? 1.62 : 2.38;
+  const x = -1.98, z = -1.06, height = moored ? .62 : 2.38;
   turn(x, .65, z, [[0,.18],[.16,.18,gold],[.2,.12],[4.36,.068],[4.47,.096,gold]], [cedar, ink, "#9a593a"], 9);
   block(x, 4.35, z, 5.65, .11, .14, cedar, gold);
   for (const side of [-1, 1])

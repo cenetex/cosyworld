@@ -234,7 +234,13 @@ const courts = {
     }
     stroke(Array.from({ length: 22 }, (_, i) => [.85 + i * .086, .8 + .07 * Math.sin(i * 1.5), -1.3]), "#5fb7c4", 4);
   },
-  acropolis(art) {
+  acropolis(full) {
+    const low = ([x, y, z]) => [x, y > 3.5 ? y - .63 : y, z];
+    const art = {
+      quad: (a, b, c, d, ...paint) => full.quad(low(a), low(b), low(c), low(d), ...paint),
+      triangle: (a, b, c, ...paint) => full.triangle(low(a), low(b), low(c), ...paint),
+      stroke: (path, ...paint) => full.stroke(path.map(low), ...paint),
+    };
     const { triangle, stroke } = art;
     const z = -2.44;
     for (let i = -3.5; i <= 3.5; i++) {
@@ -303,11 +309,11 @@ const courts = {
     }
     hearthRoom(art, .65, -3.07, .68, 1.5);
     block(0, 3.05, -3.04, 2.2, .22, .3, linen, linen, shade);
-    frieze(0, 3.74, -1.3, 7.4, .85);
-    pediment(art, 0, 4.05, -1.14, 3.7, 1.05, "#2c5a78", "#efe0c2");
-    disc(art, 0, 4.55, -1.11, .23, gold);
+    frieze(0, 3.3, -1.3, 7.4, .85);
+    pediment(art, 0, 3.55, -1.14, 3.7, .8, "#2c5a78", "#efe0c2");
+    disc(art, 0, 3.92, -1.11, .23, gold);
     for (const s of sides) for (let i = 0; i < 7; i++) {
-      const x = s * (.4 + i * .28), y = 4.5 - i * .045;
+      const x = s * (.4 + i * .28), y = 3.9 - i * .035;
       art.triangle([x, y - .08, -1.1], [x + s * .26, y + .02, -1.1], [x + s * .04, y + .14, -1.1], i % 2 ? "#7fa064" : "#5c8650", 2);
     }
   },

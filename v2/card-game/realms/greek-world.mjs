@@ -467,7 +467,7 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed, berth, 
     if (!hereafter || grove) tree(side * 3.36, 0.65, -1.72, 1.19);
     if (grove || road) tree(-side * 3.95, 0.65, -1.22, 1.41);
   }
-  if (market || camp) {
+  if ((market || camp) && name !== "festival") {
     for (const a of [-1, 1]) {
       sail(2.61 * a, 0.65, -2, 1.21, true);
       block(2.61 * a, 0.65, -1.14, 2.45, 0.61, 0.69, "#86504a", gold, ink);
