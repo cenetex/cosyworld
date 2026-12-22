@@ -22,6 +22,7 @@ import { stageLight } from "./stage-light-view.mjs";
 import { previewSign, realmPlaces, worldOrigin } from "./realm-routes.mjs";
 import { stageInk } from "./stage-ink.mjs";
 import { inkPainter, inkPainterChosen } from "./ink-painter.mjs";
+import { dayMist, fogView } from "./black-fog.mjs";
 import { inkShot } from "./ink-shots.mjs";
 import { cityGrade } from "./city-grades.mjs";
 import { weakDevice } from "./depth-parallax.mjs";
@@ -428,6 +429,10 @@ export function createShoreView({
     const p = pose?.point && ((state.meeting ? pose.point : pose.home) ?? pose.point);
     return p ? { head: { ...p, y: p.y + pose.metres }, foot: p } : null;
   }
+  const footing = id => {
+    const pose = placement.get(state.actors.find(a => a.id === id && !a.leaving)?.figure);
+    return pose?.point ?? pose?.home;
+  };
   function inkFrame(w, h, floor) {
     if (!inkPainterChosen() || state.frame || state.meeting) return null;
     const cast = state.actors.filter(a => !a.leaving).map(a => a.id);
@@ -518,7 +523,7 @@ export function createShoreView({
     const { width: w, height: h } = canvas;
     if (!gpu._frame(w, h, data[3], +(data[59]>0))) return fail();
     if (!stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])'))
-      gpu.ink(w, h, gpu.darkness, data[15] < 0 ? null : models?.castPaint, gpu.grade);
+      gpu.ink(w, h, gpu.darkness, data[15] < 0 ? null : models?.castPaint, gpu.grade, gpu.fog);
     return true;
   }
   function draw(now) {
@@ -705,6 +710,13 @@ export function createShoreView({
       if (walk) walk.leaving ??= gpu.graded ?? state.id;
       else gpu.graded = state.id;
       gpu.grade = cityGrade(state.id, walk ? walk.leaving : state.id, t);
+      gpu.fog = fogView({
+        hour: light.hour, time, camera, projection: floorMark.projection,
+        mist: dayMist[stage.dataset.exposure] ?? 0, air: palette.air,
+        lights: [shadows.subarray(12, 16), ...lights],
+        sky: stage.dataset.exposure !== "underground", star: footing(state.traveler), origin: data.subarray(136, 139),
+        sea: /^greek-/.test(state.id) ? .18 : undefined,
+      });
       if (!present()) return;
       state.camera = camera;
       if (canvas.dataset.terrain !== region.id)
