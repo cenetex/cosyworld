@@ -44,6 +44,15 @@ function aim([x, y, z], distance, yaw, lens, horizon, center, level) {
   ];
 }
 
+export function wideFrame(camera, ground, w, h) {
+  const wide = smoothStep((w / h - 1.5) / 0.5);
+  if (!wide) return camera;
+  const framed = camera.slice();
+  framed[1] = ground + (camera[1] - ground) * (1 - 0.11 * wide);
+  framed[4] = (camera[4] ?? 1) * (1 + 0.09 * wide);
+  return framed;
+}
+
 export function fixedCamera(shot, aspect, focus = stillLife[shot] ?? mark) {
   const narrow = smoothStep((1.15 - aspect) / 0.72);
   const center = 0.32 + 0.145 * narrow;
