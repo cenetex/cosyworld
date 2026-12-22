@@ -16,7 +16,8 @@ export const grounds = {
   "road-athens-piraeus": "earth", "road-athens-eleusis": "earth", "argolid-road": "straw",
   "city-road-fork": "earth", oeta: "grey", marathon: "turf", "ajax-grave": "turf",
   areopagus: "grey", "bird-wilderness": "turf", "attic-farm": "straw", "argive-farm": "straw",
-  "olive-press": "earth", colonus: "turf",
+  "olive-press": "earth", colonus: "turf", aulis: "sand", pagasae: "sand", tauris: "grey",
+  "argos-sanctuary": "sand", assembly: "grey",
 };
 
 function tuft({ triangle, roll }, x, z, color, size = 1) {
@@ -72,8 +73,4 @@ export function ground(art, name, far) {
   if (kind !== "sand") for (const s of sides) for (let i = 0; i < 3; i++)
     stone(s * (7.9 - i * .25 + roll() * .4), .5, -1.2 - i * 2.4 - (s > 0 ? .8 : 0),
       .66, .5 + roll() * .55, .8, stones);
-  if (/camp|household/.test(name)) for (let i = 0; i < 9; i++) {
-    const x = (roll() - .5) * 3.2, z = 2.6 - i * .6;
-    stroke([[x, .652, z], [x + .14, .652, z - .1]], "#7a5846", 2.6);
-  }
 }

@@ -281,7 +281,19 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
   }
   if (hill || meadow) {
     tree(-1.86, 0.65, -2.29, 1.53, meadow);
-    if (hill) ribbons(-1.54, 3.78, -1.17);
+    if (hill) {
+      ribbons(-1.54, 3.78, -1.17);
+      for (const [x, y, z, w] of [[-4.8, .5, -4.6, 1.7], [-1.6, .35, -5.4, 2.1], [2.2, .55, -4.9, 1.8], [5.4, .4, -4.3, 1.6], [.9, .2, -6.3, 2.4]])
+        for (const [u, k] of [[0, 1], [-.7, .7], [.75, .62]])
+          stone(x + u * w, y, z, w * .62 * k, .75 * k, .7, ["#cdd3e8", "#f4ecec", "#fff8ea", "#b7bfd9"]);
+      for (let i = 0; i < 5; i++)
+        stone(2.05, .6 + i * .27, -2.1, .52 - i * .08, .34, .4 - i * .05, granite);
+      stroke([[2.05, 1.9, -2.1], [2.05, 3.15, -2.1]], "#6b4232", 6);
+      for (let i = 0; i < 3; i++) {
+        const y = 3.1 - i * .3;
+        triangle([2.05, y, -2.08], [2.05, y - .2, -2.08], [2.85 - i * .12, y - .02, -2.02], blush[i % 3], 2);
+      }
+    }
     else
       for (let i = 0; i < 45; i++) {
         const a=roll()*5.2-4, b=.65+roll()*2.74, c=-1.9+roll();
