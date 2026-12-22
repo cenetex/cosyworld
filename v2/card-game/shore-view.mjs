@@ -728,7 +728,7 @@ export function createShoreView({
         mist: dayMist[stage.dataset.exposure] ?? 0, air: palette.air,
         lights: [shadows.subarray(12, 16), ...lights],
         sky: stage.dataset.exposure !== "underground", star: footing(state.traveler), origin: data.subarray(136, 139),
-        sea: /^greek-/.test(state.id) ? .18 : undefined,
+        tidal: /^greek-/.test(state.id) && stage.dataset.exposure !== "underground",
       });
       if (!present()) return;
       state.camera = camera;
