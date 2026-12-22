@@ -368,34 +368,62 @@ function tauris({block,temple}) {
   block(.2,1.27,-3.3,1.42,.14,.86,lime);
 }
 
-function paintedTower({ quad, stroke }, x, h, z) {
-  const at = (u, y, lift = .012) => [x+u, y, z+1.56-.77*(y-.24)/(h-.24)+lift];
-  const band = (a, b, k, lift) => quad(at(-.85,a,lift),at(.85,a,lift),at(.85,b,lift),at(-.85,b,lift),k);
-  for (let j=1, y=.66; y<h-.95; j++, y+=.42) {
-    stroke([at(-.85,y),at(.85,y)],"#7f3c40",1.5);
-    for (let u=j%2 ? -.57 : -.28; u<.85; u+=.57) stroke([at(u,y-.42),at(u,y)],"#7f3c40",1.1);
+const limestone = ["#c7a27a", "#d8b78c", "#b99272", "#e3c89c", "#a88468"];
+function bastion({ block, quad, stroke }, x, h, z, banner) {
+  for (let i = 0; i < 7; i++) {
+    const inset = i % 2 ? .04 : 0;
+    block(x, .12 + i * h / 7, z, 1.71 - inset, h / 7 + .006, 1.56 - inset, limestone[(i + 5 + Math.round(x) % 5) % 5], lime, limestone[(i + 2) % 5]);
   }
-  band(h-.92,h-.82,lime,.014);
-  band(h-.82,h-.46,"#23616b",.014);
-  band(h-.46,h-.36,lime,.014);
-  for (let u=-.66; u<.8; u+=.33) {
-    stroke([at(u-.08,h-.74,.025),at(u,h-.54,.025),at(u+.08,h-.74,.025)],gold,2.2);
+  block(x, h + .12, z, 1.81, .12, 1.66, ochre, lime);
+  for (let j = -1; j <= 1; j++) for (const d of [-.62, .62]) block(x + j * .6, h + .24, z + d, .36, .42, .3, limestone[(j + 4) % 5], lime);
+  if (!banner) return;
+  const f = z + .79, top = h - .25, low = h - 2.35;
+  quad([x - .36, low, f], [x + .36, low, f], [x + .36, top, f], [x - .36, top, f], "#8e2f2c");
+  quad([x - .36, low - .22, f], [x, low, f], [x + .36, low - .22, f], [x + .36, low, f], "#8e2f2c");
+  block(x, top, z + .8, .92, .07, .07, cedar);
+  stroke([[x - .2, low + .9, f + .01], [x, low + 1.25, f + .01], [x + .2, low + .9, f + .01], [x - .2, low + .9, f + .01]], gold, 2.4);
+}
+function tent({ quad, triangle, stroke, block }, x, z, w, d, h, canvas, shade) {
+  const y = .65, f = z + d / 2, b = z - d / 2, eave = y + .38, ridge = y + h, r = w / 2;
+  const at = (u, v, c) => [x + u, v, c];
+  for (const s of sides) {
+    quad(at(s * r, y, f), at(s * r, y, b), at(s * r, eave, b), at(s * r, eave, f), shade);
+    quad(at(s * r, eave, f), at(s * r, eave, b), at(0, ridge, b), at(0, ridge, f), s > 0 ? canvas : shade);
+    const hem = t => [x + s * r * (1 - t), eave + (ridge - eave) * t, 0];
+    const [u0, v0] = hem(.04), [u1, v1] = hem(.16);
+    quad([u0, v0 + .01, f + .005], [u0, v0 + .01, b - .005], [u1, v1 + .01, b - .005], [u1, v1 + .01, f + .005], "#9b3a32");
+    stroke([[x, ridge, f], [x + s * (r + .55), y, f + .45]], "#d9c7a4", 1.1);
   }
-  for (const u of [-.32,.32]) {
-    quad(at(u-.09,h-1.72,.02),at(u+.09,h-1.72,.02),at(u+.09,h-1.16,.02),at(u-.09,h-1.16,.02),ink);
-    stroke([at(u-.14,h-1.14,.03),at(u+.14,h-1.14,.03)],gold,2.4);
+  for (const [c, door] of [[f, true], [b, false]]) {
+    quad(at(-r, y, c), at(r, y, c), at(r, eave, c), at(-r, eave, c), canvas);
+    triangle(at(-r, eave, c), at(r, eave, c), at(0, ridge, c), canvas);
+    quad(at(-r, y, c + .004), at(r, y, c + .004), at(r, y + .13, c + .004), at(-r, y + .13, c + .004), "#9b3a32");
+    if (door) {
+      triangle(at(-w * .14, y, c + .01), at(w * .14, y, c + .01), at(0, y + h * .6, c + .01), "#2b1f2e");
+      for (const s of sides) triangle(at(s * w * .14, y, c + .02), at(s * w * .22, y + .16, c + .02), at(s * w * .04, y + h * .5, c + .02), shade);
+    }
   }
+  block(x, y, f + .02, .06, h + .22, .06, cedar);
+  block(x, y, b - .02, .06, h + .22, .06, cedar);
+  stroke([at(0, ridge + .01, f), at(0, ridge + .01, b)], cedar, 2.2);
 }
 
 function camp(art, name, closed) {
   const { block, quad, stroke, roll } = art;
   const troy=name==="troy", trojan=name==="trojan-camp";
+  const canvas = ["#ead6ad", "#dcbc8e", "#c98e63", "#e4caa0"];
   for (const s of sides) {
     for (let i=0;i<4;i++) {
-      const x=s*(1.99+i*1.68), h=(troy ? 4.72 : 2.4)-.19*i, z=troy ? -3.82 : trojan ? -5.92 : -7.84;
-      block(x,.12,z,1.71,h,1.56,"#994f40",ochre);
-      quad([x-.85,.24,z+1.56],[x+.85,.24,z+1.56],[x+.85,h,z+.79],[x-.85,h,z+.79],i%2 ? "#c87559" : "#b36254");
-      for (let j=-1;j<=1;j++) block(x+j*.56,h+.12,z,.34,.39,1.42,clay);
+      const x=s*(1.99+i*1.68), h=(troy ? 4.72 : 3.67)-.19*i, z=troy ? -3.82 : trojan ? -5.92 : -7.84;
+      if (troy) bastion(art, x, h, z, i % 2 === 0);
+      else {
+        const c = canvas[(i + (s > 0 ? 1 : 0)) % 4];
+        tent(art, x + (roll() - .5) * .2, z - .35 * (i % 2), 1.5, 2.3, 1.55 + .35 * roll(), c, i % 2 ? "#b79068" : "#c4a173");
+        if (i === 1) {
+          block(x + s * .85, .65, z + 1, .07, 3.1, .07, cedar);
+          quad([x + s * .88, 2.2, z + 1], [x + s * 1.6, 2.3, z + 1], [x + s * 1.6, 3.6, z + 1], [x + s * .88, 3.7, z + 1], trojan ? fig : "#8e2f2c");
+        }
+      }
     }
     if (!troy) for (let i=0;i<2;i++) {
       const x=s*(2.67-i*.83+(trojan ? roll()*.8 : 0)), z=-1.66-i*2.58;
@@ -409,7 +437,6 @@ function camp(art, name, closed) {
     }
   }
   if (troy) {
-    for (const s of sides) for (let i=0;i<4;i++) paintedTower(art, s*(1.99+i*1.68), 4.72-.19*i, -3.82);
     gate(art,-3.06,closed,clay,cedar);
     for (const s of sides) {
       block(s*2.32,1.62,-2.28,.71,2.72,.079,fig,ochre);
