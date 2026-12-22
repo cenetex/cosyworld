@@ -234,6 +234,67 @@ const courts = {
     }
     stroke(Array.from({ length: 22 }, (_, i) => [.85 + i * .086, .8 + .07 * Math.sin(i * 1.5), -1.3]), "#5fb7c4", 4);
   },
+  acropolis(art) {
+    const { triangle, stroke } = art;
+    const z = -2.44;
+    for (let i = -3.5; i <= 3.5; i++) {
+      const x = i * 1.012;
+      face(art, x, 4.1, z, .7, .3, Math.abs(i) % 2 === .5 ? "#23616b" : "#a8382f");
+      disc(art, x, 4.31, z + .01, .06, linen);
+      stroke([[x - .2, 4.12, z + .01], [x, 4.27, z + .01], [x + .22, 4.14, z + .01]], linen, 4);
+    }
+    triangle([-3.75, 4.5, z], [3.75, 4.5, z], [0, 5.56, z], "#2b4f66");
+    const stone = "#e4d8bc", shadow = "#b3a48c", drape = "#9c4a3c", p = (u, v, d = .02) => [u, v, z + d];
+    const poly = (paint, points, d) => {
+      for (let i = 1; i < points.length - 1; i++) triangle(p(...points[0], d), p(...points[i], d), p(...points[i + 1], d), paint);
+    };
+    stroke([p(0, 4.53, .01), p(0, 5.08, .01)], "#8a6a45", 7);
+    for (const [u, v] of [[0, 5.24], [-.16, 5.12], [.16, 5.12], [0, 5.08]]) disc(art, u, v, z + .015, .13, "#6f8a58");
+    for (const s of sides) {
+      const at = points => points.map(([u, v]) => [s * u, v]);
+      poly(s < 0 ? drape : stone, at([[.3, 4.52], [.72, 4.52], [.6, 4.98], [.42, 4.98]]), .02);
+      poly(stone, at([[.4, 4.96], [.62, 4.96], [.66, 5.13], [.38, 5.13]]), .03);
+      disc(art, s * .52, 5.21, z + .04, .085, stone);
+      stroke([p(s * .42, 5.07, .05), p(s * .18, 5.0, .05)], stone, 6);
+      poly(stone, at([[1.02, 4.72], [1.6, 4.68], [1.64, 4.88], [1.1, 4.96]]), .02);
+      poly(stone, at([[1.0, 4.82], [1.18, 4.9], [.96, 5.17], [.84, 5.1]]), .03);
+      poly(shadow, at([[.84, 5.12], [.99, 5.16], [.78, 4.93], [.72, 4.98]]), .04);
+      for (const [u, v, w] of [[1.08, 4.76, .94], [1.2, 4.74, 1.26], [1.52, 4.72, 1.5], [1.6, 4.72, 1.72]])
+        stroke([p(s * u, v, .03), p(s * w, 4.53, .03)], shadow, 5);
+      stroke([p(s * 1.62, 4.85, .03), p(s * 1.86, 4.68, .03)], shadow, 6);
+      poly(drape, at([[2.02, 4.52], [2.95, 4.52], [2.6, 4.66], [2.12, 4.72]]), .02);
+      poly(stone, at([[2.0, 4.66], [2.3, 4.66], [2.24, 4.9], [2.06, 4.9]]), .03);
+      disc(art, s * 2.12, 4.97, z + .04, .075, stone);
+      stroke([p(s * 2.6, 4.6, .04), p(s * 3.1, 4.54, .04)], stone, 6);
+    }
+    const bronze = "#a8873e", deep = "#6f5426", d = -3.65;
+    const flat = (paint, points, lift = 0, tag = 0) => {
+      for (let i = 1; i < points.length - 1; i++)
+        triangle([...points[0], d + lift], [...points[i], d + lift], [...points[i + 1], d + lift], paint, tag);
+    };
+    face(art, 0, .82, -3.67, .96, 2.55, "#1f1020");
+    face(art, 0, .82, -3.66, .84, .26, "#6a5058");
+    flat("#8a6a32", [[-.28, 1.08], [.26, 1.08], [.14, 2.02], [-.15, 2.02]], 0);
+    flat(bronze, [[-.15, 2.02], [.14, 2.02], [.2, 2.5], [-.2, 2.5]], .01);
+    for (const u of [-.13, -.03, .07]) stroke([[u * .5, 1.98, d + .02], [u * 1.6, 1.12, d + .02]], deep, 3);
+    flat("#7d3f34", [[-.18, 2.48], [.18, 2.48], [0, 2.2]], .02);
+    disc(art, 0, 2.66, d + .03, .1, "#c2a878");
+    flat(deep, [[-.13, 2.69], [.13, 2.69], [.09, 2.82], [0, 2.86], [-.09, 2.82]], .04);
+    for (let i = 0; i < 7; i++) {
+      const arc = (n, r, y) => [-r * Math.cos(n * Math.PI / 7), y + r * .9 * Math.sin(n * Math.PI / 7)];
+      flat("#b4503c", [arc(i, .2, 2.75), arc(i + 1, .2, 2.75), arc(i + 1, .1, 2.75), arc(i, .1, 2.75)], .05);
+    }
+    stroke([[.18, 2.44, d + .08], [.29, 2.2, d + .08], [.26, 2.36, d + .08]], "#c2a878", 6);
+    flat("#d8c48e", [[.24, 1.08], [.29, 1.08], [.29, 3.0], [.24, 3.0]], .06);
+    flat("#efe0b4", [[.19, 2.98], [.265, 2.92], [.34, 2.98], [.265, 3.26]], .07);
+    disc(art, -.22, 1.62, d + .07, .25, deep);
+    disc(art, -.22, 1.62, d + .08, .19, bronze);
+    disc(art, -.22, 1.62, d + .09, .06, "#d0ae60");
+    for (const u of [-.36, .36]) {
+      face(art, u, 1.06, -3.55, .16, .07, "#4a3038");
+      flat("#e8903a", [[u - .06, 1.13], [u + .06, 1.13], [u, 1.34]], .12, 4);
+    }
+  },
   pherae(art) {
     const { block, frieze } = art;
     for (const s of sides) {
@@ -312,6 +373,76 @@ const courts = {
       }
       spire(art, x + s * 4.4, .65, -3.2, 4.6);
     }
+  },
+  "demos-house"(art) {
+    const teal = "#2f6a68";
+    hearthRoom(art, .65, -3.17, .78, 1.45);
+    for (const s of sides) {
+      art.quad([s * .8, .65, -3.14], [s * 1.04, .65, -2.92], [s * 1.04, 2.55, -2.92], [s * .8, 2.4, -3.14], "#8e3a3e");
+      for (const y of [1.2, 1.95]) disc(art, s * .93, y, -2.9, .055, gold);
+    }
+    art.block(0, 3.0, -2.62, 2.5, .2, .24, linen, linen, shade);
+    pediment(art, 0, 3.52, -2.42, 2.3, 1.3, teal, "#efe0c2");
+    for (let i = 0; i < 14; i++) {
+      const a = i * tau / 14, x = .4 * Math.cos(a), y = 4.08 + .34 * Math.sin(a);
+      art.triangle([x - .08, y, -2.39], [x + .08, y, -2.39], [x - .12 * Math.sin(a), y + .12 * Math.cos(a), -2.39], i % 2 ? "#7fa064" : "#5c8650");
+    }
+    disc(art, 0, 4.08, -2.39, .17, gold);
+  },
+  "ion-court"(art) {
+    const { block, stroke, triangle } = art, x = -.3, z = -3.75;
+    face(art, x, .65, z - .02, 2.9, 3.35, "#c9a27c");
+    arch(art, x, .65, z, .82, 2.35, "#2a1630");
+    for (const s of sides) post(art, x + s * 1.35, .65, z + .12, 3.4, .34);
+    block(x, 4.05, z + .1, 3.4, .42, .6, linen, linen, shade);
+    for (let i = -4; i <= 4; i++) disc(art, x + i * .36, 4.26, z + .42, .12, i % 2 ? red : "#2c5a78");
+    pediment(art, x, 4.47, z + .4, 1.8, 1.05, "#2c5a78", "#efe0c2");
+    disc(art, x, 4.9, z + .43, .2, sun);
+    for (let i = 0; i < 12; i++) {
+      const a = i * tau / 12;
+      stroke([[x + .24 * Math.cos(a), 4.9 + .24 * Math.sin(a), z + .43], [x + .38 * Math.cos(a), 4.9 + .38 * Math.sin(a), z + .43]], sun, 3);
+    }
+    for (const i of [-1, 0, 1])
+      triangle([x - .3 + i * .17 - .1, 2.96, -2.9], [x - .3 + i * .17 + .1, 2.96, -2.9], [x - .3 + i * .18, 3.4 - Math.abs(i) * .14, -2.9], i ? flame : sun, 4);
+  },
+  festival(art) {
+    const { block, stroke, triangle } = art, x = .7, z = -4.1;
+    block(x, .65, z, 3.9, .3, .9, "#c9b394", linen, shade);
+    face(art, x, .95, z, 3.6, 2.55, "#b35f45");
+    for (const [u, r, paint] of [[-1.15, .36, "#2a1630"], [0, .52, "#2f4a6e"], [1.15, .36, "#2a1630"]]) {
+      arch(art, x + u, .95, z + .02, r, 1.5, paint);
+      for (const s of sides)
+        triangle([x + u + s * r * .92, 2.5, z + .04], [x + u + s * r * .1, 2.5, z + .04], [x + u + s * r * .8, 1.2, z + .04], "#a8382f");
+    }
+    for (const u of [-1.72, -.62, .62, 1.72]) post(art, x + u, .95, z + .28, 2.5, .24);
+    block(x, 3.45, z + .2, 3.9, .34, .55, linen, linen, shade);
+    for (let i = -6; i <= 6; i++) face(art, x + i * .28, 3.5, z + .49, .1, .24, "#2c5a78");
+    face(art, x, 3.79, z + .1, 2.6, .9, "#e3a04c");
+    for (const i of [-1, 0, 1]) arch(art, x + i * .78, 3.86, z + .12, .24, .3, "#2f4a6e");
+    pediment(art, x, 4.69, z + .2, 1.55, .78, "#a8382f", "#efe0c2");
+    disc(art, x, 5.0, z + .23, .17, gold);
+    for (const s of sides) for (let i = 0; i < 9; i++) {
+      const u = x + s * (.1 + i * .22), y = 3.36 - Math.sin((i / 8) * Math.PI) * .32;
+      disc(art, u, y, z + .6, .085, i % 3 ? "#5c8650" : "#d9674f");
+    }
+  },
+  "argive-jury"(art) {
+    const { stroke, triangle } = art, x = .3, z = -5.0, bronze = "#d8b060";
+    face(art, x, 1.55, z, 2.3, 1.75, "#2f4a6e");
+    stroke([[x, 1.7, z + .02], [x, 3.0, z + .02]], bronze, 6);
+    stroke([[x - .8, 2.85, z + .02], [x + .8, 2.85, z + .02]], bronze, 6);
+    for (const s of sides) {
+      for (const u of [-.25, .25]) stroke([[x + s * .8, 2.85, z + .02], [x + s * .8 + u, 2.2, z + .02]], bronze, 2);
+      disc(art, x + s * .8, 2.18, z + .03, .26, bronze);
+      face(art, x + s * .8, 2.2, z + .04, .56, .28, "#2f4a6e");
+      post(art, x + s * 2.1, .65, -3.1, 3.05, .3);
+    }
+    disc(art, x, 3.02, z + .03, .1, linen);
+    art.block(x, 3.7, -3.18, 4.7, .3, .4, linen, linen, shade);
+    for (let i = -7; i <= 7; i++) disc(art, x + i * .3, 3.85, -2.96, .09, i % 2 ? red : "#2c5a78");
+    pediment(art, x, 4.0, -3.1, 2.35, 1.2, "#a8382f", "#efe0c2");
+    for (let i = 0; i < 8; i++) disc(art, x + (i - 3.5) * .17, 4.2 + (i % 2) * .08, -3.07, .065, i % 2 ? linen : "#2c2230");
+    triangle([x - .26, 4.42, -3.07], [x + .26, 4.42, -3.07], [x, 4.82, -3.07], gold);
   },
 };
 
