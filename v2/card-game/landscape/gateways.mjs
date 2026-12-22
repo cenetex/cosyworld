@@ -9,7 +9,8 @@ import { smoothStep } from "./surfaces.mjs";
 const gates = new Map([
   ["greek-eleusis-lower-precinct", { z: -3.24, to: new Set(["greek-road-descent"]) }],
   ["greek-north-gate", { z: -3.8, to: new Set(["greek-city-road-fork"]) }],
-  ["greek-mycenae-palace", { z: -2.74 - .72, to: new Set(["greek-argive-jury"]) }],
+  ["greek-mycenae-palace", { x: -.75, z: -2.74 - .72, to: new Set(["greek-argive-jury"]),
+    stands: [[-6.1, 6.1, -5.9, -1.4], [-2.3, -1.2, 1, 1.95]] }],
   ["greek-troy", { z: -3.06, to: new Set(["greek-trojan-camp"]) }],
   // Corinth lies far to the east, so the walk out of the shrine's gate bends
   // gently onto the Corinth road well clear of the stage (`join` units on).
@@ -21,6 +22,8 @@ export function gateway(from, to) {
   if (out?.to.has(to)) return { place: from, ...out };
   if (into?.to.has(from)) return { place: to, ...into };
 }
+
+export const standing = id => gates.get(id)?.stands ?? [];
 
 // The walk between standing point `stand` at the gated place and `far` at the
 // other place, given the gated stage's own origin. Returned from `stand` to `far`.

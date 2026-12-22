@@ -369,7 +369,7 @@ export function joinSites(a, b, wheeled = false) {
       const point = route.mark("vale", 0, u);
       const blend = smoothStep(u);
       const arc = Math.sin(Math.PI * u);
-      const lens = left.map((v, i) => mix(v, right[i], blend));
+      const lens = Array.from({ length: blend === 1 ? right.length : blend ? Math.max(left.length, right.length) : left.length }, (_, i) => mix(left[i] ?? +(i === 4), right[i] ?? +(i === 4), blend));
       lens[0] += point.x - mix(p[0], q[0], blend);
       lens[1] += point.y - mix(p[1], q[1], blend) + 0.23 * arc;
       lens[2] += point.z - mix(p[2], q[2], blend) + (door ? -1.28 : 0.36) * arc;

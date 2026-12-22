@@ -271,7 +271,7 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed, berth, 
   aegeanView(atelier(g, samples(seed, id)("relief")), name, night, berthed);
   if (isLane(name)) return;
   if (hasTown(name)) {
-    buildTown(atelier(townSite(g,name), samples(seed, id)("buildings")), name, painting, vessel);
+    buildTown(atelier(townSite(g,name), samples(seed, id)("buildings")), name, painting, vessel, night);
     if (name === "corinth") corinthCourt(art);
     if (name !== "argive-jury") return;
   }
