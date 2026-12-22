@@ -11,17 +11,19 @@ function add(pack, groups) {
     for (const name of names.split(" ")) recipes.set(pack + name, kind);
 }
 add("greek-", {
-  pot: "water-jar oil-flask ember-pot ash-urn gold-cup pitch-jar antigone-grave-honey wine-skin",
-  disk: "ajax-shield theban-shield argive-shield attic-shield spartan-shield royal-shield oedipus-shield ion-gorgon muster-seal household-token",
+  pot: "water-jar oil-flask ember-pot ash-urn gold-cup pitch-jar antigone-grave-honey", skin: "wine-skin",
+  disk: "ajax-shield theban-shield argive-shield attic-shield spartan-shield royal-shield oedipus-shield ion-gorgon",
+  stamp: "muster-seal", tablet: "household-token",
   coins: "jurors-pay",
   branch: "olive-branch olive-sprig wheat", hoop: "delphi-wreath ion-serpents wool-fillets bowstring",
-  bowl: "hearth-charcoal healing-earth agora-olives figs provisions grapes",
+  bowl: "hearth-charcoal healing-earth agora-olives figs", sack: "provisions", grapes: "grapes",
   bundle: "bread agora-cheese honey-cake", shaft: "guards-spear shovel ajax-tools heralds-wand spare-oar",
   bow: "strung-bow", frame: "creon-writ painting-tiresias doom-card loom ion-weaving shelter-blanket",
 });
 add("greek-story-", {
   frame: "aeschylus-agamemnon-object sophocles-women-of-trachis-object aristophanes-thesmophoria-object",
-  disk: "aeschylus-eumenides-object euripides-hecuba-object aristophanes-wasps-object aristophanes-wealth-object",
+  pebble: "aeschylus-eumenides-object aristophanes-wasps-object", purse: "euripides-hecuba-object",
+  coin: "aristophanes-wealth-object",
   bow: "sophocles-philoctetes-object", key: "aristophanes-lysistrata-object",
   bowl: "euripides-ion-object aristophanes-knights-object aristophanes-wasps-impounded-plate aristophanes-wasps-licked-bowl",
   shaft: "euripides-bacchae-object aristophanes-frogs-chorus-staff",
@@ -127,6 +129,58 @@ export function relicModel(id) {
     turn([[y, w, ink, d], [y + h, w, color, d]], 4,
       ([a, b, c]) => [x + a + c * w / d, b, z + c - a * d / w]);
   }
+  function plate(points, color, z = .1, thick = .026) {
+    const front = points.map(([x, y]) => [x, y, z + thick]);
+    const mid = [0, 1, 2].map(j => front.reduce((n, p) => n + p[j], 0) / front.length);
+    front.forEach((a, i) => {
+      const b = front[(i + 1) % front.length], c = [a[0], a[1], z], d = [b[0], b[1], z];
+      triangles.push([mid, a, b, color], [a, c, d, color], [a, d, b, color], [[mid[0], mid[1], z], d, c, color]);
+    });
+    mark([...front, front[0]], ink, 2.2);
+  }
+  function oval(x, y, rx, ry, color, z, thick) {
+    plate(series(14, i => [x + rx * Math.sin(i * tau / 14), y + ry * Math.cos(i * tau / 14)]), color, z, thick);
+  }
+  function emblem() {
+    const z = .094;
+    if (match(/spartan/)) {
+      plate([[-.23,.25],[-.11,.25],[0,.6],[.11,.25],[.23,.25],[.055,.73],[-.055,.73]], cream, z);
+    } else if (match(/theban/)) {
+      plate([[-.19,.25],[-.13,.21],[.02,.42],[.2,.56],[.2,.69],[.09,.76],[-.02,.69],[-.06,.53]], cream, z);
+      for (const [x, y] of [[.05,.66],[.13,.59],[.02,.54]]) oval(x, y, .024, .024, wood, z + .02);
+    } else if (match(/argive/)) {
+      const snake = series(13, i => {
+        const t = i / 12;
+        return [.15 * Math.sin(t * tau * 1.25), .24 + .45 * t, .12];
+      });
+      ribbon(snake, cream, .038);
+      oval(snake[12][0] + .02, .715, .075, .052, cream, z);
+      oval(snake[12][0] + .045, .725, .015, .015, wine, z + .026);
+    } else if (match(/attic/)) {
+      plate([[-.17,.66],[-.2,.79],[-.07,.72],[.07,.72],[.2,.79],[.17,.66],[.19,.42],[.08,.24],[-.08,.24],[-.19,.42]], cream, z);
+      for (const d of sign) {
+        oval(d * .08, .59, .07, .07, gold, z + .024);
+        oval(d * .08, .59, .028, .028, ink, z + .046);
+      }
+      plate([[-.035,.53],[0,.44],[.035,.53]], copper, z + .026);
+    } else if (match(/royal/)) {
+      plate([[-.22,.33],[.22,.33],[.25,.69],[.11,.53],[0,.76],[-.11,.53],[-.25,.69]], gold, z);
+      for (const x of [-.12, 0, .12]) oval(x, .41, .03, .03, wine, z + .024);
+    } else if (match(/gorgon/)) {
+      for (let i = 0; i < 9; i++) {
+        const a = (i - 4) * .5;
+        ribbon([polar(0,.48,.11,.2,a), polar(0,.48,.11,.28,a + .2), polar(0,.48,.11,.35,a - .03)], jade, .024);
+      }
+      oval(0, .47, .21, .22, gold, z + .01, .04);
+      for (const d of sign) {
+        oval(d * .082, .53, .052, .035, cream, z + .05);
+        oval(d * .082, .53, .019, .022, ink, z + .075);
+      }
+      plate([[-.12,.405],[.12,.405],[.07,.35],[-.07,.35]], ink, z + .05);
+      plate([[-.045,.385],[.045,.385],[.032,.26],[-.032,.26]], wine, z + .072);
+    } else return false;
+    return true;
+  }
   function coin(x, y, z, tilt, owl = false) {
     const r = .2, h = .05, c = Math.cos(tilt), s = Math.sin(tilt);
     const place = ([u, v, w]) => [x + u * c - v * s, y + u * s + v * c, z + w];
@@ -170,6 +224,10 @@ export function relicModel(id) {
       return { triangles, paths, grip };
     }
     const radius = ring < 0 ? .31 : [.306,.212,.117][ring];
+    if (ring < 0 && !compass && emblem()) {
+      for (let i = 0; i < 12; i++) bead(...polar(0,.48,.09,.388,i * tau / 12),.022,gold,.022,.02,6);
+      return { triangles, paths, grip };
+    }
     circle(0,.48,.091,radius, ink, 9);
     circle(0,.48,.092,radius, gold, 6);
     for (let i = 0; i < 24; i++) {
@@ -186,16 +244,105 @@ export function relicModel(id) {
       const rays = match(/spartan/) ? 3 : match(/royal|ion/) ? 8 : match(/attic/) ? 4 : match(/argive/) ? 5 : 6;
       mark(series(2 * rays + 1, i => polar(0,.48,.096,i % 2 ? .12 : .253,i * Math.PI / rays)),gleam,6);
     }
-    if (match(/muster|household|token|ion/)) {
-      hoop(0,.62,.08,.109,.026,match(/ion/) ? jade : gold);
+    if (match(/ajax/)) for (let i = 0; i < 12; i++) bead(...polar(0,.48,.096,.355,i * tau / 12),.032,silver,.032,.025,6);
+    if (match(/token/)) {
+      hoop(0,.62,.08,.109,.026,gold);
       for (const d of sign) mark([[0,.588,.145],[.15*d,.395,.145],[.17*d,.306,.145]],ink,7);
     }
     stone(0,.48,.121,.064,.064,.065,trim);
+  } else if (kind === "stamp") {
+    turn([[0,.3,ink],[.035,.33,wine],[.12,.33,gold],[.15,.27,copper],[.19,.14,copper],[.24,.09,wood],
+      [.52,.075,wood],[.57,.13,gold],[.62,.09,copper]], 16);
+    hoop(0,.73,0,.12,.036,gold);
+    ribbon([[.1,.64,.06],[.27,.48,.13],[.33,.17,.24]], wine, .03);
+    grip = [0,.4,0];
+  } else if (kind === "tablet") {
+    plate([[-.25,.1],[.25,.1],[.29,.17],[.29,.68],[.14,.82],[-.14,.82],[-.29,.68],[-.29,.17]], copper, -.05, .1);
+    plate([[-.17,.22],[.17,.22],[.17,.44],[.22,.44],[0,.62],[-.22,.44],[-.17,.44]], cream, .05);
+    plate([[-.05,.22],[.05,.22],[.05,.37],[-.05,.37]], wood, .076);
+    oval(0,.72,.045,.045,ink,.052,.008);
+    ribbon([[0,.73,.07],[-.13,.95,.02],[0,.98,0],[.13,.91,.02],[0,.73,.07]], flax, .018);
+  } else if (kind === "pebble") {
+    const rock = (x, z, r, h, color, lean) => turn([[0,.6*r,ink,.45*r],[h*.18,.92*r,color,.7*r],[h*.5,r,color,.76*r,lean*.4],
+      [h*.82,.78*r,color,.6*r,lean],[h,.36*r,color,.28*r,lean]], 9, ([a,b,c]) => [x+a,b,z+c]);
+    if (match(/wasps/)) {
+      rock(0,0,.31,.7,"#b9876a",.05);
+      mark(series(17,i => [.03+(.13-i*.006)*Math.sin(i*.75),.4+(.15-i*.007)*Math.cos(i*.75),.255]), wood, 6);
+      for (const [x,z] of [[-.33,.14],[.32,.18]]) rock(x,z,.1,.13,copper,.03);
+    } else {
+      rock(-.17,0,.23,.58,cream,-.06);
+      rock(.21,.08,.2,.46,"#3f4266",.06);
+      oval(-.19,.32,.06,.075,wine,.172,.012);
+      oval(.23,.26,.05,.06,cream,.235,.012);
+    }
+    grip = [0,.24,0];
+  } else if (kind === "purse") {
+    turn([[0,.2,wood],[.06,.31,wine],[.2,.33,wine,.28],[.38,.23,wine,.2],[.5,.09,wine],[.56,.1,wine],
+      [.68,.17,wine,.13]], 12);
+    ribbon([[-.1,.5,.085],[0,.49,.11],[.1,.5,.085]], gold, .024);
+    for (const d of sign) ribbon([[0,.49,.11],[.09*d,.39,.21],[.13*d,.27,.28]], gold, .014);
+    for (const [x,y,z,a] of [[.33,0,.18,0],[.36,.064,.17,.12],[.19,0,.31,0],[-.33,.05,.2,.3]]) {
+      const c = Math.cos(a), t = Math.sin(a);
+      turn([[0,.11,copper],[.05,.12,gold],[.062,.085,gleam]], 12, ([u,v,w]) => [x+u*c-v*t, y+v*c+u*t, z+w]);
+    }
+    grip = [0,.53,0];
+  } else if (kind === "coin") {
+    oval(0,.48,.4,.4,copper,-.06,.1);
+    oval(0,.48,.33,.33,gold,.04,.022);
+    plate([[-.1,.27],[.12,.27],[.07,.38],[.18,.52],[.16,.66],[.03,.74],[-.12,.67],[-.1,.57],[-.19,.49],[-.1,.45]], gleam, .062, .024);
+    oval(-.01,.6,.028,.022,ink,.086,.006);
+    circle(0,.48,.07,.365,gleam,3,-1.8,.3);
+  } else if (kind === "sack") {
+    turn([[0,.28,wood,.18],[.08,.39,flax,.25],[.36,.4,flax,.24],[.5,.33,copper,.19],[.55,.2,wood,.11]], 12);
+    turn([[-.43,.1,wine],[-.37,.14,cream],[.37,.14,cream],[.43,.1,wine]], 10, ([x,y,z]) => [y,.66+x,z]);
+    for (const x of [-.19,.19]) ribbon([[x,.34,.27],[x,.57,.2],[x,.73,.13],[x,.8,.01]], wood, .029);
+    plate([[-.27,.37],[.27,.37],[.2,.25],[0,.19],[-.2,.25]], copper, .25, .016);
+    bead(0,.27,.29,.035,gold,.035,.025,6);
+    ribbon([[.32,.46,.1],[.43,.37,.13]], wood, .016);
+    turn([[.02,.04,wood,.04,.43,.14],[.12,.09,gold,.08,.43,.14],[.23,.035,gold,.035,.43,.14],[.3,.06,copper,.05,.43,.14],[.36,.02,wood,.02,.43,.14]], 10);
+    grip = [0,.8,0];
+  } else if (kind === "grapes") {
+    [[.11,[0]],[.2,[-.1,.1]],[.31,[-.19,0,.19]],[.43,[-.25,-.08,.09,.26]],[.55,[-.19,0,.19]]].forEach(([y,row], i) =>
+      row.forEach((x, j) => bead(x,y,(i+j)%2 ? .05 : -.01,.108,(i+j)%3 ? blue : "#7b4a8e",.108,.108,8)));
+    bead(0,.41,.13,.1,"#7b4a8e",.1,.1,8);
+    ribbon([[0,.6,.03],[.02,.75,.02],[.13,.83,.02]], wood, .022);
+    plate([[.02,.66],[-.12,.63],[-.33,.71],[-.25,.77],[-.32,.88],[-.16,.83],[-.09,.93],[-.02,.8]], green, .02);
+    mark([[.02,.67,.05],[-.24,.8,.05]], gleam, 2);
+    grip = [0,.7,0];
+  } else if (kind === "skin") {
+    turn([[0,.1,ink,.08],[.05,.27,wine,.19],[.2,.36,wine,.24,.02],[.38,.31,wine,.21,.04],[.54,.19,wine,.14,.08],
+      [.68,.085,wood,.08,.14],[.79,.07,wine,.065,.19],[.8,.095,gold,.09,.2],[.85,.09,gold,.085,.21],[.93,.045,wood,.04,.23]], 14);
+    ribbon([[-.27,.14,.12],[-.45,.48,.05],[-.3,.79,.02],[-.06,.84,.02],[.15,.73,.05]], flax, .027);
+    mark([[-.18,.09,.2],[-.02,.3,.26],[.04,.55,.17],[.13,.7,.09]], flax, 3.5);
+    for (let i = 0; i < 5; i++) mark([[-.17+i*.045,.14+i*.105,.262-i*.02],[-.09+i*.045,.11+i*.105,.262-i*.02]], flax, 3);
+    grip = [.19,.76,0];
   } else if (kind === "coins") {
     const step = .058;
     [[0,0],[.014,-.009],[-.011,.01],[.007,.013]].forEach(([x,z],i) => coin(x,i*step,z,0));
     coin(.035,4*step+.045,-.01,.42,true);
     grip = [0,0,0];
+  } else if (id === "greek-bowstring") {
+    for (const [r, x, z] of [[.3,-.02,0],[.27,.03,.03],[.33,.01,-.03]])
+      ribbon(series(13, i => [x + r * Math.sin(i*tau/12), .36 + r * .8 * Math.cos(i*tau/12), z]), flax, .014);
+    for (const y of [.13,.59]) block(.01,y-.02,0,.035,.07,.065,wine);
+    ribbon([[.27,.33,.05],[.42,.19,.06],[.4,.04,.08]], flax, .014);
+    hoop(.39,.1,.09,.066,.018,flax);
+    ribbon([[-.26,.5,.05],[-.38,.72,.05],[-.3,.83,.05]], flax, .014);
+    hoop(-.25,.87,.05,.066,.018,flax);
+    grip = [0,.64,0];
+  } else if (id === "greek-wool-fillets") {
+    for (const [side, color] of [[-1,cream],[1,wine]]) {
+      const tail = series(9, i => {
+        const t = i / 8;
+        return [side * (.04 + .3 * t + .09 * Math.sin(t * tau * 1.5)), .72 - .66 * t, .02 * side];
+      });
+      ribbon(tail, color, .047);
+      ribbon(tail.slice(0, 6).map(([x, y, z]) => [-x * .55, y + .03, z - .06]), color, .036);
+      for (const x of [-.04,0,.04]) ribbon([tail[8], [tail[8][0] + x, .02, tail[8][2]]], color, .012);
+      hoop(side * .13,.77,0,.11,.045,color);
+    }
+    bead(0,.73,.02,.085,gold,.09,.08,8);
+    grip = [0,.73,0];
   } else if (kind === "twin" || kind === "sound" || kind === "hoop") {
     const twin = kind === "twin", wreath = match(/wreath/);
     const r = twin ? .207 : .39, color = twin ? silver : kind === "sound" ? blue :
@@ -217,7 +364,12 @@ export function relicModel(id) {
       for (let i=0;i<8;i++) bead(...polar(0,.44,.052,.389,i*tau/8),i%2 ? .018 : .036,silver);
     }
     if (twin) stone(0,.44,0,.06,.06,.062,gold);
-    if (match(/wool/)) for (const d of sign) block(.14*d,.034,.04,.04,.162,.023,wine);
+    if (match(/serpents/)) for (const d of sign) {
+      bead(d*.11,.81,.02,.12,jade,.085,.085,8);
+      bead(d*.045,.825,.09,.027,wine,.027,.02,6);
+      ribbon([[d*.03,.79,.07],[d*.005,.7,.08]], wine, .012);
+      for (let i=1; i<6; i++) bead(...polar(0,.44,.04,.39,d*(.3+i*.42)),.03,jade,.04,.025,6);
+    }
     grip = twin ? [0,.44,0] : [0,wreath ? .9 : .83,0];
   } else if (kind === "steps") {
     for (let i=0; i<5; i++) {
@@ -282,22 +434,60 @@ export function relicModel(id) {
     });
     mark(band,ink,3.4);
     mark(band,gleam,1.9);
-    if (wide || match(/ash/)) stone(0,top+.03,0,neck,.126,neck,match(/ember/) ? "#ff903a" : match(/ash/) ? ink : gold);
+    if (match(/ash/)) stone(0,top+.03,0,neck,.126,neck,ink);
+    if (match(/ember/)) {
+      for (const [x,y,r,c] of [[-.15,.02,.1,wine],[.14,.03,.11,"#ff903a"],[0,.07,.13,"#ff903a"],[.03,.02,.09,ink]])
+        stone(x,top+y,x*.3,r,r*.7,r,c,7);
+      for (const [x,h] of [[-.11,.17],[.03,.26],[.14,.13]])
+        turn([[top+.04,.055,"#ff903a",.04,x],[top+.04+h*.45,.045,gold,.03,x+.025],[top+.04+h,.004,gleam,.004,x-.02]], 6);
+    }
+    if (match(/honey/)) {
+      stone(0,top+.01,0,neck*.9,.065,neck*.9,gold);
+      ribbon([[.02,top+.04,.03],[.27,top+.27,.05]], wood, .027);
+      for (let i=0; i<3; i++) bead(.21+i*.045,top+.2+i*.041,.05,.07-i*.005,flax,.028,.06,8);
+      for (const [x,len] of [[-.19,.2],[-.05,.11],[.12,.27]]) {
+        const z = Math.sqrt(neck**2 - x*x) + .04;
+        ribbon([[x,top+.01,z],[x,top-len,z+.02]], gold, .024);
+        bead(x,top-len,z+.02,.036,gold,.044,.03,8);
+      }
+    }
+    if (match(/pitch/)) {
+      for (const [x,len] of [[-.1,.3],[.02,.17],[.11,.38]]) {
+        const z = Math.sqrt(Math.max(0,(neck+.04)**2 - x*x)) + .02;
+        ribbon([[x,top+.01,z],[x*1.3,top-len*.5,z+.07],[x*1.5,top-len,z+.1]], ink, .033);
+        bead(x*1.5,top-len,z+.1,.05,ink,.06,.04,8);
+      }
+      ribbon([[-.02,top-.1,0],[-.3,top+.04,.02]], flax, .03);
+    }
     grip = cup ? [0,.26,0] : [0,top*.858,0];
   } else if (kind === "bowl" || kind === "bundle") {
     const flat = match(/plate|bowl/), basket = match(/knights|ion|charcoal/);
     const body = basket ? flax : flat ? blue : copper;
-    if (match(/cheese|wedge/)) {
-      turn([[0,.412,wood],[.47,.412,match(/cheese/) ? gleam : silver]],3);
-      if (match(/cheese/)) for (let i=0; i<4; i++)
-        circle(.026+i*.047,.112+i%2*.146,.412-i*.077,.034,flax,4);
+    if (match(/cheese/)) {
+      turn([[0,.44,copper],[.05,.44,"#f6c945"],[.4,.44,"#f6c945"],[.44,.43,"#ffe48a"]],3);
+      for (const [x,y,z,r] of [[.08,.17,.32,.056],[.2,.3,.11,.042],[.27,.14,-.02,.05]])
+        oval(x,y,r*.75,r,"#a86a22",z+.005,.006);
+      ribbon([[0,.02,.45],[0,.43,.45]], copper, .02);
+    } else if (match(/wedge/)) {
+      turn([[0,.41,ink],[.06,.43,"#8d8fa0"],[.44,.39,"#a9abb8"],[.49,.3,"#c9c7c4"]],3);
+      mark([[-.01,.47,.3],[.08,.34,.36],[.03,.22,.39],[.13,.06,.33]], ink, 5);
+      for (const [x,y,r] of [[-.1,.4,.08],[-.17,.46,.06],[.18,.06,.07]]) stone(x,y,.26,r,r*.5,r*.7,green,7);
     } else if (kind === "bundle") {
       if (match(/cake/)) {
-        turn([[0,.36,wood],[.358,.36,flax],[.396,.378,gold]],20);
-        for (let i=-2; i<=2; i++) stone(i*.105,.408,.022,.065,.088,.065,gold,7);
+        turn([[0,.37,wood],[.05,.4,copper],[.19,.4,flax],[.21,.34,wood],[.23,.39,flax],[.36,.39,flax],[.4,.37,gold]],20);
+        for (let i=0; i<7; i++) {
+          const a = i*tau/7, x = .385*Math.sin(a), z = .385*Math.cos(a);
+          turn([[.4-.1-(i%3)*.05,.012,gold,.012,x*1.04,z*1.04],[.38,.055,gold,.035,x,z],[.41,.04,gold,.03,x*.94,z*.94]],6);
+          bead(x*.6,.43,z*.6,.052,cream,.028,.04,8);
+        }
+        bead(0,.45,0,.085,wine,.07,.085,8);
       } else {
-        stone(0,.271,0,.451,.271,.32,flax,16);
-        for (const x of [-.22,0,.22]) mark([[x-.04,.22,.31],[x,.345,.32],[x+.053,.492,.182]],wood,3);
+        turn([[0,.37,wood],[.07,.45,copper],[.19,.43,"#d9913f"],[.3,.32,"#e6a94f"],[.36,.17,"#eebb62"],[.385,.04,flax]],16);
+        for (let i=0; i<6; i++) {
+          const a = i*tau/6 + .2, at = (r,y) => [r*Math.sin(a), y, r*Math.cos(a)];
+          mark([at(.05,.4),at(.18,.375),at(.33,.31),at(.43,.21)], wood, 6);
+        }
+        bead(0,.385,0,.07,gold,.04,.07,8);
       }
     } else if (match(/plate/)) {
       turn([[0,.11,wood],[.05,.12,ink],[.117,.451,silver],[.153,.471,gold],[.161,.41,blue],[.083,.206,silver]],20);
@@ -306,8 +496,14 @@ export function relicModel(id) {
         [.15,.18,body]],20);
       if (basket) hoop(0,.458,0,.354,.036,wood);
       if (!flat) {
-        const color = match(/charcoal/) ? ink : match(/olives/) ? green : match(/grapes/) ? blue : match(/figs/) ? wine : flax;
-        for (let i=0; i<10; i++) {
+        const color = match(/charcoal/) ? ink : match(/olives/) ? green : match(/figs/) ? wine : match(/earth/) ? "#6e4632" : flax;
+        if (match(/earth/)) {
+          stone(0,.4,0,.31,.19,.3,color,12);
+          stone(-.14,.47,.08,.12,.1,.1,copper,7);
+          ribbon([[.08,.5,.03],[.11,.74,.03],[.19,.85,.03]], green, .018);
+          for (const [x,y,d] of [[.1,.66,-1],[.11,.73,1],[.19,.85,-1]])
+            plate([[x,y],[x+d*.06,y+.07],[x+d*.16,y+.05],[x+d*.08,y-.02]], jade, .025, .012);
+        } else for (let i=0; i<10; i++) {
           const a = i*tau/7, r = i<7 ? .246 : .108;
           stone(r*Math.cos(a),i<7 ? .367 : .49,r*Math.sin(a),.128,.133,.111,color,8);
         }
@@ -316,9 +512,6 @@ export function relicModel(id) {
         const a = i*.202 - 1.414;
         return [.42*Math.sin(a),y+.018*(i%2),.421*Math.cos(a)];
       }),gleam,1.9);
-    }
-    if (match(/grapes/)) {
-      for (const side of sign) stone(side*.111,.623,0,.158,.068,.074,green);
     }
     if (match(/knights/)) stone(0,.532,0,.385,.161,.396,flax);
     grip = [0,basket ? .8 : match(/plate/) ? .119 : .21,0];
@@ -330,7 +523,18 @@ export function relicModel(id) {
   } else if (kind === "shaft" || kind === "branch") {
     const branch = kind === "branch", leaf = match(/bacchae|sprig|branch/), oar = match(/oar|shovel|tools/);
     turn([[0,.026,ink],[.067,.039,gold],[.122,.024,wood],[.689,.028,wood],[.736,.04,gold],[.942,.026,wood]],8);
-    if (branch || leaf) for (let i=0; i<9; i++) {
+    const thyrsus = match(/bacchae/);
+    if (thyrsus) {
+      const cone = turn([[.77,.05,wood],[.81,.11,copper],[.85,.085,wood],[.89,.12,copper],[.93,.08,wood],[.97,.085,copper],[1.03,.012,wood]], 9);
+      for (const j of [1,3,5]) mark([...cone[j], cone[j][0]], ink, 2);
+      const vine = series(17, i => [.075*Math.sin(i*.8), .24+i*.038, .045]);
+      ribbon(vine, green, .014);
+      for (let i=1; i<8; i++) {
+        const [x,y] = vine[i*2], d = x < 0 ? -1 : 1;
+        plate([[x,y],[x+d*.05,y+.085],[x+d*.11,y+.05],[x+d*.19,y+.02],[x+d*.09,y-.01],[x+d*.06,y-.055]], i%2 ? green : jade, .03, .012);
+      }
+      ribbon([[0,.81,.05],[-.13,.69,.08],[-.11,.55,.09]], wine, .022);
+    } else if (branch || leaf) for (let i=0; i<9; i++) {
       const y = .29+i*.064, x = (i%2 ? -1 : 1)*(.216-i*.013);
       const rings = turn([[y,.008,ink,.01,0],[y+.109,.069,leaf ? green : gold,.036,x*.64],[y+.192,.008,leaf ? jade : flax,.005,x]],6);
       mark(rings.map(row => row[0]),gleam,1.3);
@@ -343,7 +547,32 @@ export function relicModel(id) {
       }
       turn([[.602,.027,wood],[.707,.121,gold,.027],[.928,.152,silver,.036],[1,.071,silver,.03]],8);
     } else if (match(/spear/)) turn([[.741,.041,gold],[.809,.069,silver,.036],[1,.005,silver]],6);
-    else hoop(0,.852,0,.106,.032,gold);
+    else if (match(/heralds/)) {
+      for (const d of sign) {
+        const snake = series(17, i => [d*.13*Math.sin(i*tau/11), .4+i*.033, .045*d]);
+        ribbon(snake, d < 0 ? jade : silver, .023);
+        bead(snake[16][0],.945,.045*d,.05,d < 0 ? jade : silver,.035,.035,8);
+        plate([[d*.02,.93],[d*.27,1.02],[d*.22,.95],[d*.25,.9],[d*.02,.87]], cream, -.015);
+      }
+      bead(0,.965,0,.065,gold,.065,.065,8);
+    } else {
+      hoop(0,.852,0,.106,.032,gold);
+      bead(0,.96,0,.055,wine,.055,.055,8);
+      for (const [d,c] of [[-1,wine],[1,blue]])
+        ribbon([[0,.73,.04],[d*.16,.68,.05],[d*.13,.54,.06],[d*.22,.42,.05]], c, .028);
+    }
+    if (match(/olive-branch/)) for (const [x,y] of [[-.09,.42],[.1,.53],[-.07,.66]]) bead(x,y,.05,.05,blue,.064,.048,8);
+    if (match(/olive-sprig/)) {
+      hoop(0,.24,0,.04,.022,cream);
+      for (const d of sign) ribbon([[0,.23,.04],[d*.11,.15,.06],[d*.15,.03,.06]], cream, .025);
+    }
+    if (match(/speaking/)) for (const [x,y] of [[-.14,.53],[.11,.7],[.01,.9]]) {
+      plate(series(10, i => {
+        const a = i*tau/10, r = i%2 ? .032 : .082;
+        return [x+r*Math.sin(a), y+r*Math.cos(a)];
+      }), cream, .055, .016);
+      bead(x,y,.09,.025,gold,.025,.02,6);
+    }
     mark([[-.012,.039,.031],[-.012,.391,.03],[-.012,.743,.04]],gold,1.5);
     grip = [0,.31,0];
   } else if (kind === "frame" && match(/blanket|weaving|agamemnon|thesmophoria/)) {
