@@ -158,6 +158,6 @@ export function coastline(kit, { seed, night, quayLamp }) {
   pave(-16, 16, 4.2, 14.45, 14);
   pave(-16, -4.4, -2, 4.2, 9);
   pave(-16, -4.4, -9.6, -2, 11);
-  for (const x of [-.83, .95, 7.93]) bollard(kit, x, 4.59);
+  for (const x of [-.83, 4.6, 7.93]) bollard(kit, x, 4.59);
   marketTerraces(kit, layer);
 }
