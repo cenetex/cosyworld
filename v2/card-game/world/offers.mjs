@@ -227,7 +227,6 @@ export function curseOffer(s, actor, source) {
   const card = box && curseOf(s, boxWant(s, box, actor));
   return card ? { card, fate: "death" } : null;
 }
-// The table asks this of every card in one tap, so the answer lasts that long.
 let cursed = null;
 export function cursedHere(s, actor) {
   const place = s.actors[actor]?.place;

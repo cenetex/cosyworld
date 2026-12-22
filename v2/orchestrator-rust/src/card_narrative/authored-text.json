@@ -50,6 +50,7 @@
 "v2/card-game/level-tiers.mjs",
 "v2/card-game/life.mjs",
 "v2/card-game/loaded-world.mjs",
+"v2/card-game/lock-view.mjs",
 "v2/card-game/locked-box.mjs",
 "v2/card-game/media-manifest.json",
 "v2/card-game/media.mjs",

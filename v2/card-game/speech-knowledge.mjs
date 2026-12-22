@@ -1,4 +1,4 @@
-import { withCardLocks } from "./cards.mjs";
+import { withCardLocks } from "./lock-view.mjs";
 import { entityActive, matchesChoiceWitness, observableStates, packThings, currentActor, itemPlace, nameOf, places, rootHolder, questsOf, nativeDisclosure } from "./rules.mjs";
 import { found } from "./world/found.mjs";
 import baseProfiles from "./entity-profiles.json" with { type: "json" };
