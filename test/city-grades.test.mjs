@@ -13,12 +13,15 @@ it("inks the scene on every host unless the address turns it off", () => {
   }
 });
 
-it("gives every city its own colours and leaves other worlds alone", () => {
+it("gives every city and world its own colours and leaves the hub plain", () => {
   const seen = new Map();
   for (const id of places) if (cityOf(id)) seen.set(cityOf(id), cityGrade(id).join());
   expect(seen.size).toBe(12);
   expect(new Set(seen.values()).size).toBe(12);
-  for (const id of ["pond", "clearing", "elysium-observatory", "solar-sun-gate"]) expect(cityGrade(id), id).toBe(plain);
+  const worlds = ["forest-oak", "wilderness-mirror-tarn", "willows-camp", "clearing", "ruby-high-library",
+    "ratiradio-broadcast-booth", "hoppycat-signal-jetty", "solar-sun-gate", "elysium-observatory"];
+  expect(new Set(worlds.map(id => cityGrade(id).join())).add(plain.join()).size).toBe(worlds.length + 1);
+  for (const id of ["pond", "station", "behind-station"]) expect(cityGrade(id), id).toBe(plain);
 });
 
 it("keeps one city's places in one grade", () => {
