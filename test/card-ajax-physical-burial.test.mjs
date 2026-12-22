@@ -6,7 +6,7 @@ import { decodeSave, legalActions, play } from "../v2/card-game/world.mjs";
 import { AJAX, AJAX_GRAVE, ajaxCrossing } from "../v2/card-game/world/ajax-grave.mjs";
 import { ajaxGrave } from "./helpers/greek-ajax.mjs";
 import { greekStart } from "./helpers/open-door.mjs";
-import { act, lifeIn, reload } from "./helpers/play.mjs";
+import { act, lifeFor, lifeIn, reload } from "./helpers/play.mjs";
 
 const pack = "greek-drama", camp = "greek-greek-camp", lane = "greek-trojan-camp-lane";
 const tent = "greek-ajax-household", tools = "greek-ajax-tools", linen = "greek-shelter-blanket";
@@ -24,7 +24,7 @@ function reachGrave() {
   s.actors[AJAX].doom = { by: AJAX, turn: 0, remaining: 0 };
   s = act(s, { kind: "take", item: tools });
   expect(s.actors[AJAX].fate).toMatchObject({ state: "shade", place: tent });
-  for (const target of [lane, AJAX_GRAVE]) s = act(s, { kind: "move", target });
+  for (const target of ["greek-road-ditch-path", lane, AJAX_GRAVE]) s = act(s, { kind: "move", target });
   return s;
 }
 
@@ -66,7 +66,9 @@ describe("the physical burial at Troy", () => {
   });
 
   it("retains old preparation receipts and moves a legacy household grave to its named site", () => {
+    lifeFor(true);
     const s = ajaxGrave("appeal", false);
+    lifeFor(false);
     const state = s.packs[pack];
     state.revision = 116;
     state.flags["greek-ajax-grave-prepared"] = true;

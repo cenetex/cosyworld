@@ -64,6 +64,7 @@ describe("one road in Attica", () => {
     const farm = "greek-attic-farm";
     const grove = "greek-colonus";
     const landing = "greek-underworld";
+    const barley = "greek-road-barley-track", descent = "greek-road-descent";
     let local = createWorld();
     local.actors.vale.place = sanctuary;
     expect(local.packs[pack.id].scope).toBe("opening");
@@ -72,22 +73,22 @@ describe("one road in Attica", () => {
       "greek-road-athens-eleusis",
       precinct,
     ]);
-    expect(exits(local, precinct, "vale")).toEqual([sanctuary, farm]);
+    expect(exits(local, precinct, "vale")).toEqual([sanctuary, barley]);
     local.items["greek-doom-card"].holder = "vale";
-    expect(exits(local, precinct, "vale")).toEqual([sanctuary, landing, farm]);
+    expect(exits(local, precinct, "vale")).toEqual([sanctuary, descent, barley]);
     expect(exits(local, farm, "vale")).toEqual([
-      precinct,
+      barley,
       grove,
       "greek-wine-press",
     ]);
     expect(exits(local, grove, "vale")).toEqual([
       farm,
-      "greek-academy",
+      "greek-road-academy-walk",
       "greek-road-isthmian-grove",
     ]);
-    expect(exits(local, landing, "vale")).toEqual([precinct]);
+    expect(exits(local, landing, "vale")).toEqual([descent]);
 
-    const visit = [precinct, landing, precinct, farm, grove, farm, precinct, sanctuary];
+    const visit = [precinct, descent, landing, descent, precinct, barley, farm, grove, farm, barley, precinct, sanctuary];
     for (const target of visit) {
       const move = legalActions(local, "vale").find((action) =>
         action.kind === "move" && action.target === target,

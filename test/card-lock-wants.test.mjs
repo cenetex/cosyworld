@@ -1,4 +1,4 @@
-import { academyRoom } from "../v2/card-game/world/academy-layout.mjs";
+import { academyDoor, academyRoom } from "../v2/card-game/world/academy-layout.mjs";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import "./helpers/still-cast.mjs";
@@ -536,7 +536,7 @@ describe("a lock in a real world shows only what the traveler knows", () => {
     const empty = [];
     for (const def of boxDefs()) {
       if (def.kind === "ship" && !entityActive(s, def.at)) continue;
-      if (def.kind === "way" && academyRoom(def.id)) continue;
+      if (def.kind === "way" && academyRoom(academyDoor(def.id))) continue;
       if (def.route?.travelerRequires?.some((c) => c.kind === "traveler_is" && !c.actors.includes("vale"))) continue;
       if (def.guard && !def.route && !guardOf(s, def.at, def.id, "vale")) continue;
       if (def.kind === "resident" && entityActive(s, def.id)) continue;

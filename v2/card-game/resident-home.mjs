@@ -79,6 +79,7 @@ export const ESCORT_RULES = {
   "greek-ismene": [
     "greek-sanctuary",
     "greek-palace",
+    "greek-road-theban-stair",
     "greek-well",
     "greek-courtyard",
     "greek-gate",

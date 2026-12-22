@@ -367,11 +367,11 @@ it("translates known directions in revision 47 saves and lets travelers leave th
     expect(loaded.packs[greek].revision).toBe(packDefinition(greek).revision);
     expect(loaded.items.bell.holder).toBe("vale");
     expect(loaded.actors.vale.place).toBe(walls);
-    expect(knownRoute(loaded, "vale", agora, walls)).toEqual([agora, avenue, fork, walls]);
+    expect(knownRoute(loaded, "vale", agora, walls)).toEqual([agora, "greek-road-potters-lane", avenue, fork, walls]);
     expect(knownRoute(loaded, "vale", walls, agora)).toBeNull();
     expect(loaded.routeKnowledge.vale).not.toContainEqual([agora, walls]);
     expect(knownRoute(loaded, rhapsode, "greek-argive-farm", "greek-argolid-road")).toEqual([
-      "greek-argive-farm", "greek-argive-jury", "greek-argos-sanctuary", "greek-argolid-road",
+      "greek-argive-farm", "greek-argive-jury", "greek-road-argos-mycenae", "greek-argos-sanctuary", "greek-argolid-road",
     ]);
     expect(loaded.routeKnowledge[rhapsode]).not.toContainEqual(["greek-harbor", "greek-argolid-road"]);
     expect(knownRoute(loaded, rhapsode, "greek-argolid-road", "greek-piraeus")).toEqual([

@@ -11,6 +11,8 @@ export const academyHomes = {
   baudrillard: academyRooms[4],
 };
 export const academyRoom = (place) => academyRooms.includes(place);
+export const academyDoor = (id) =>
+  id === "greek-road-academy-passage" ? academyRooms[3] : id;
 export const academyOpen = (world, place) =>
   academyRoom(place) &&
   Boolean(world.academy?.[academyRooms.indexOf(place)]?.opened);

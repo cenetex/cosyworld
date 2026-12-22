@@ -54,7 +54,7 @@ import { guardOf, guardableList, wayLifted, isGate } from "../resident-guard.mjs
 import { factionLock, factions } from "../faction.mjs";
 import forest from "../forest.json" with { type: "json" };
 import { goalsOf, MOST_GOALS } from "./lock-goals.mjs";
-import { academyRoom } from "./academy-layout.mjs";
+import { academyDoor, academyRoom } from "./academy-layout.mjs";
 import { heldMatch, rootHolder } from "./items.mjs";
 import { sendsOf } from "./watch.mjs";
 import { riverVoyages } from "./aether.mjs";
@@ -400,7 +400,7 @@ const questGoal = ({ kind, target, to }) => ({
 function wantOf(s, def, actor) {
   switch (def.kind) {
     case "way": {
-      if (academyRoom(def.id)) return null;
+      if (academyRoom(academyDoor(def.id))) return null;
       const guarded = def.guard && guardOf(s, def.at, def.id, actor);
       if (def.route?.sealed.quest && !guarded)
         return questGoal(def.route.sealed.quest);

@@ -39,6 +39,7 @@ const PATH = [
   "greek-road-athens-piraeus",
   "greek-city-road-fork",
   "greek-civic-avenue",
+  "greek-road-potters-lane",
   "greek-athens",
   "greek-acropolis",
   COURT,

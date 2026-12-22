@@ -240,6 +240,8 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
       reconcileGreekJunctions(s);
       forgetRouteEdges(s, new Set(["greek-oedipus-court>greek-heracles-altar", "greek-heracles-altar>greek-oedipus-court"]));
       if (s.firstLoaf?.walk?.index >= 2) s.firstLoaf.walk.index++;
+      const shared = s.actors?.["greek-market-neighbor"]?.want;
+      if (shared?.walk) shared.walk += shared.walk < 4 ? 1 : 2;
     }
   }
   forgetPlaceCards(s, leftHome);
