@@ -39,6 +39,18 @@ const fans = {
 // `keep` holds the walk as surveyed up to the turn nearest it (from the left
 // end), `rejoin` from the turn nearest it on (to the right end).
 const lanes = {
+  "greek-argos-sanctuary": {
+    "greek-road-argos-mycenae": { turns: [[56.3, -13.4], [60.4, -16.6], [62.8, -21]] },
+  },
+  "greek-civic-avenue": {
+    "greek-road-potters-lane": { turns: [[76.4, -53.4], [80, -57.6], [81, -65]] },
+  },
+  "greek-road-argos-corinth": {
+    "greek-corinth": { turns: [[99, -23.6], [105, -25.6], [111, -27.2]] },
+  },
+  "greek-corinth": {
+    "greek-road-isthmian-grove": { turns: [[118.4, -33], [114, -43], [109, -57], [110, -75]], rejoin: [118, -93] },
+  },
   "greek-heracles-altar": {
     "greek-palace": { turns: [[-54.6, -80, 5.2], [-54.4, -73, 5], [-52.2, -68.8, 4.55]] },
   },
@@ -107,6 +119,8 @@ function layLane(points, { keep, turns, rejoin }) {
   }
   points.splice(head + 1, tail - head - 1, ...lane);
 }
+
+export const handLaid = (a, b) => Boolean(lanes[a]?.[b] ?? lanes[b]?.[a]);
 
 export function foldTrail(points, left, right, kind) {
   bend(points, left, right, kind);
