@@ -14,7 +14,7 @@ const world = createWorld({ seed: 31 });
 // A gated place is walked through only once its gate is open: draw it open.
 const unbarred = createWorld({ seed: 31 });
 for (const id of gateGuardIds()) if (unbarred.actors[id]) unbarred.actors[id].place = "greek-harbor";
-unbarred.opened = { "greek-underworld": ["greek-eleusis-lower-precinct"] };
+unbarred.opened = { "greek-road-descent": ["greek-eleusis-lower-precinct"] };
 const input = (id) => {
   const state = gatedPlace(id) ? unbarred : world;
   return { id, world: state, painting: backdrop(id, state) };

@@ -61,7 +61,7 @@ function timeAt(distance) {
 }
 
 // A gated walk is only taken once its gate is open, so check it with the gate open.
-const opened = { "greek-underworld": ["greek-eleusis-lower-precinct"] };
+const opened = { "greek-road-descent": ["greek-eleusis-lower-precinct"] };
 it.each(checks)("keeps feet supported, bodies clear and cameras open from %s to %s", async (from, to) => {
   world.opened = gateway(from, to) ? opened : undefined;
   const previous = from && at(from);
