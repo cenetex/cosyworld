@@ -10,7 +10,7 @@ const grades = {
   delphi: { shade: [-.055, .002], light: [-.016, .032], tone: [.8, .06, .04] },
   thessaly: { shade: [.002, -.052], light: [-.014, -.018], tone: [.72, -.02, .05] },
   trachis: { shade: [.034, .004], light: [.036, .046], tone: [.8, .2, -.03] },
-  troy: { shade: [.03, -.004], light: [.01, .012], tone: [.52, .14, .01] },
+  troy: { shade: [.03, -.004], light: [.01, .012], tone: [.7, .14, .01] },
 };
 const cities = [
   [/^greek-(road-athens-piraeus|piraeus|athens-harbor|road-athens-harbor)$/, "piraeus"],
