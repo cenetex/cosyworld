@@ -58,19 +58,6 @@
     "wilderness-snow-brook": {"bearing": "the light by the standing stone at Snow Brook", "found": true},
     "greek-cithaeron-shrine": {"bearing": "the shrine light on Cithaeron", "found": true}
   },
-  "litRoads": [
-    "greek-road-argos-corinth",
-    "greek-road-argos-mycenae",
-    "greek-road-theban-stair",
-    "greek-road-potters-lane",
-    "greek-road-assembly-stair",
-    "greek-road-academy-walk",
-    "greek-road-academy-passage",
-    "greek-road-barley-track",
-    "greek-road-descent",
-    "greek-road-market-track",
-    "greek-road-ditch-path"
-  ],
   "exposed": [
     "greek-battlefield",
     "greek-polynices-hollow",

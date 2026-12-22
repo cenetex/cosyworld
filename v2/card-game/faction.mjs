@@ -3,9 +3,9 @@ import {
   entityActive,
   packDefinitions,
   packRouteOpen,
+  packPlaces,
   packThings,
 } from "./pack-registry.mjs";
-import { packPlaces } from "./pack-registry.mjs";
 import { grievanceActive } from "./knowledge.mjs";
 import { usedUp } from "./item-use.mjs";
 import { hops } from "./resident-home.mjs";
