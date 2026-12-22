@@ -21,8 +21,8 @@ import {
   crowdedAgoraWorld,
 } from "../../test/helpers/greek-capacity.mjs";
 
+const LANE = "greek-road-potters-lane";
 const AVENUE = "greek-civic-avenue";
-const FORK = "greek-city-road-fork";
 
 // This uses five separate passkeys, the HTTP service, Rust seat guard,
 // QuickJS rules, SQLite journal, and a fixture speech provider.
@@ -206,7 +206,7 @@ try {
     assert.equal(result.body.actor, avatar);
     if (avatar === "vale") {
       const saved = crowdedAgoraWorld();
-      saved.actors.vale.place = AVENUE;
+      saved.actors.vale.place = LANE;
       learnLane(saved, "vale", "greek-piraeus", "greek-harbor");
       stowProvisions(saved, "greek-ship");
       assert.equal(result.body.id, worldId);
@@ -290,11 +290,11 @@ try {
   }
   const blocked = await view(vale);
   assert.equal(blocked.world.presentActors.length, 5);
-  assert.equal(blocked.world.actors.vale.place, AVENUE);
+  assert.equal(blocked.world.actors.vale.place, LANE);
   assert.ok(!blocked.exits.includes("greek-athens"));
-  assert.ok(blocked.exits.includes(FORK));
+  assert.ok(blocked.exits.includes(AVENUE));
   const earlier = crowdedAgoraWorld();
-  earlier.actors.vale.place = AVENUE;
+  earlier.actors.vale.place = LANE;
   const oldAction = agoraView(earlier, ["vale"]).actions.find(
     (a) => a.kind === "move" && a.target === "greek-athens",
   );
@@ -327,7 +327,7 @@ try {
     name: "Piraeus connects to the harbor around four present people in Agora",
     passed: true,
   });
-  await move(AVENUE);
+  await move(LANE);
   await command(tavi, { op: "leave" });
   presentPages.delete(tavi);
   const open = await view(vale);
