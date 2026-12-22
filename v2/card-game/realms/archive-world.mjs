@@ -271,7 +271,6 @@ export function archiveWorld(g, { id, seed, night, painting = "", berthed = fals
     for (let j = 0; j + 1 < heights.length; j++)
       for (let i = 0; i < n; i++) quad(ring(j, i), ring(j, i + 1), ring(j + 1, i + 1), ring(j + 1, i), tones[j]);
   }
-  // A tiled sun set into the court: flat on the pavers, so it never blocks a step.
   function sunInlay() {
     const at = (i, r, y = 0.656) => [r * Math.sin((i * tau) / 32), y, r * Math.cos((i * tau) / 32) - 0.9];
     const ringOf = (inner, outer, y, paint) => {
@@ -287,7 +286,6 @@ export function archiveWorld(g, { id, seed, night, painting = "", berthed = fals
     }
     ringOf(0.001, 0.5, 0.661, (i) => (i % 2 ? gold : "#e2912f"));
   }
-  // Glazed lapis urns, each with a clipped cypress or a head of flowers.
   function urn(x, z, tall) {
     turn(x, 0.65, z, [[0, 0.26], [0.1, 0.2], [0.34, 0.37], [0.6, 0.3], [0.68, 0.4]], [lapis, "#3b6da8"], 10);
     hoop(x, 1.33, z, 0.4, gold, 2.6, Math.PI / 2);

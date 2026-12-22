@@ -419,7 +419,6 @@ function shelter(g, id, number, family) {
   }
 }
 
-// Depth of field from the place's own seed: a broken kerb, asphodel and far stones.
 function meadow(g, random, tint, [clumps, stones]) {
   const { drum, strip, glint } = masonry(g);
   const [shade, body, light] = tint;
@@ -450,7 +449,7 @@ function meadow(g, random, tint, [clumps, stones]) {
   }
   for (let i = 0; i < stones; i++) {
     const side = i % 2 ? 1 : -1, far = random(i, 121);
-    const x = side * (3.4 + 2 * random(i, 122) + 6 * far), z = -7.5 - 13 * far - .45 * i;
+    const x = side * (3.6 + 2.4 * random(i, 122) + 6 * far), z = -11 - 10 * far - .45 * i;
     const y = 1.5 + (1.4 + 3.6 * far) * random(i, 123), r = .5 + far + .5 * random(i, 124);
     const rim = (dy, k, n) => along(7, (t, j) =>
       ring(x, Math.max(.05, y + dy), z, r * k * (.8 + .4 * random(i, n + j % 7)), t * tau));

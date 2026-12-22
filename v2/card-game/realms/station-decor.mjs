@@ -11,7 +11,6 @@ function acoustic({ block, stroke }, x, y, z, k) {
   }
 }
 
-// A record and tape case against a side wall, facing into the room.
 function sideCase({ block, roll }, d) {
   const x = d * 4.78;
   block(x, 0.65, -2.1, 0.42, 3.1, 1.75, ink);
