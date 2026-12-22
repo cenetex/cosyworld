@@ -2,7 +2,7 @@ import { projectFoot } from "./shore-route.mjs";
 
 const shots = {
   "greek-sanctuary": {
-    arrival: [1.6, -.7, 3.7, -.5, 1, .12],
+    arrival: [2, -.25, 4.4, -.6, 1, .02],
     tall: [2.7, 1.6, 7.45, -.5, .9, -.1],
     speakers: { "greek-tiresias": [.11, -1.26, 2.65, 0, .8, .25] },
   },
