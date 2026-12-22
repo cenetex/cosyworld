@@ -271,18 +271,54 @@ export function tracer(gl, target) {
   };
 }
 
-const bindings = new WeakMap();
-function tracked(gl) {
-  if (!bindings.has(gl)) {
-    const state = { fbo: gl.getParameter(gl.FRAMEBUFFER_BINDING) };
-    const bind = gl.bindFramebuffer;
-    gl.bindFramebuffer = function (kind, fbo) {
-      if (kind !== gl.READ_FRAMEBUFFER) state.fbo = fbo;
-      return bind.call(this, kind, fbo);
-    };
-    bindings.set(gl, state);
+const states = new WeakMap();
+export function glState(gl) {
+  if (states.has(gl)) return states.get(gl);
+  if (!(globalThis.WebGL2RenderingContext && gl instanceof globalThis.WebGL2RenderingContext)) {
+    return { get: key => gl.getParameter(key), enabled: flag => gl.isEnabled(flag),
+      live: texture => gl.isTexture(texture) };
   }
-  return bindings.get(gl);
+  const values = new Map(), flags = new Map(), deleted = new WeakSet();
+  const watch = (name, note) => {
+    const call = gl[name];
+    gl[name] = function (...args) {
+      note(...args);
+      return call.apply(this, args);
+    };
+  };
+  watch("useProgram", program => values.set(gl.CURRENT_PROGRAM, program));
+  watch("bindFramebuffer", (kind, fbo) => {
+    if (kind !== gl.READ_FRAMEBUFFER) values.set(gl.FRAMEBUFFER_BINDING, fbo);
+  });
+  watch("deleteFramebuffer", fbo => {
+    if (values.get(gl.FRAMEBUFFER_BINDING) === fbo) values.set(gl.FRAMEBUFFER_BINDING, null);
+  });
+  watch("viewport", (...box) => values.set(gl.VIEWPORT, box));
+  watch("colorMask", (...mask) => values.set(gl.COLOR_WRITEMASK, mask));
+  watch("depthMask", write => values.set(gl.DEPTH_WRITEMASK, write));
+  watch("depthFunc", test => values.set(gl.DEPTH_FUNC, test));
+  watch("clearDepth", depth => values.set(gl.DEPTH_CLEAR_VALUE, depth));
+  watch("pixelStorei", (key, value) => values.set(key, value));
+  watch("enable", flag => flags.set(flag, true));
+  watch("disable", flag => flags.set(flag, false));
+  watch("deleteTexture", texture => texture && deleted.add(texture));
+  gl.canvas.addEventListener?.("webglcontextlost", () => {
+    values.clear();
+    flags.clear();
+  });
+  const state = {
+    get(key) {
+      if (!values.has(key)) values.set(key, gl.getParameter(key));
+      return values.get(key);
+    },
+    enabled(flag) {
+      if (!flags.has(flag)) flags.set(flag, gl.isEnabled(flag));
+      return flags.get(flag);
+    },
+    live: texture => !!texture && !deleted.has(texture),
+  };
+  states.set(gl, state);
+  return state;
 }
 
 export function sceneTracer(gl) {
@@ -299,7 +335,7 @@ export function sceneTracer(gl) {
     gl.bindSampler(unit, sampler);
     gl.bindTexture(gl.TEXTURE_2D, texture);
   };
-  const binding = tracked(gl);
+  const state = glState(gl);
   const attachment = point => gl.getFramebufferAttachmentParameter(
     gl.FRAMEBUFFER, point, gl.FRAMEBUFFER_ATTACHMENT_OBJECT_NAME);
   let width, height, paint, depth, previous;
@@ -319,11 +355,11 @@ export function sceneTracer(gl) {
     draw(marks, harbor = false) {
       const mode = harbor ? harborScene : paintedScene;
       const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
-      const target = binding.fbo;
-      const scissor = gl.isEnabled(gl.SCISSOR_TEST), viewport = gl.getParameter(gl.VIEWPORT);
+      const target = state.get(gl.FRAMEBUFFER_BINDING);
+      const scissor = state.enabled(gl.SCISSOR_TEST), viewport = state.get(gl.VIEWPORT);
       try {
         if (w !== width || h !== height || target !== previous ||
-            !gl.isTexture(paint) || !gl.isTexture(depth)) {
+            !state.live(paint) || !state.live(depth)) {
           paint = attachment(gl.COLOR_ATTACHMENT0);
           depth = attachment(gl.DEPTH_ATTACHMENT);
           previous = target;

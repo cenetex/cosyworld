@@ -1,4 +1,4 @@
-import { link } from "../render/tracing.mjs";
+import { glState, link } from "../render/tracing.mjs";
 
 const projectLight = `
 uniform vec2 lightCenter;
@@ -143,11 +143,12 @@ export function sunMap(gl) {
       if (previous?.[0] === offset[0] && previous[1] === offset[1] && parts.length === last.length &&
           parts.every((p, i) => p.faces === last[i] && p.visibility === coverage[i]))
         return true;
-      const framebuffer = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING);
-      const viewport = gl.getParameter(gl.VIEWPORT);
-      const flags = [gl.SCISSOR_TEST, gl.CULL_FACE, gl.BLEND, gl.DEPTH_TEST].map(f => [f, gl.isEnabled(f)]);
-      const mask = gl.getParameter(gl.DEPTH_WRITEMASK), test = gl.getParameter(gl.DEPTH_FUNC);
-      const clearDepth = gl.getParameter(gl.DEPTH_CLEAR_VALUE);
+      const state = glState(gl);
+      const framebuffer = state.get(gl.DRAW_FRAMEBUFFER_BINDING);
+      const viewport = state.get(gl.VIEWPORT);
+      const flags = [gl.SCISSOR_TEST, gl.CULL_FACE, gl.BLEND, gl.DEPTH_TEST].map(f => [f, state.enabled(f)]);
+      const mask = state.get(gl.DEPTH_WRITEMASK), test = state.get(gl.DEPTH_FUNC);
+      const clearDepth = state.get(gl.DEPTH_CLEAR_VALUE);
       try {
         gl.bindFramebuffer(gl.FRAMEBUFFER, target);
         for (const [flag] of flags) gl.disable(flag);
