@@ -1,6 +1,8 @@
 import { expect, it, vi } from "vitest";
 import { createShoreView } from "../v2/card-game/shore-view.mjs";
 import { sharedRooms } from "../v2/card-game/realm-geometry.mjs";
+import { placement } from "../v2/card-game/shore-route.mjs";
+import { project } from "../v2/card-game/realms/pond-camera.mjs";
 
 vi.mock("../v2/card-game/realms/pond-paint.mjs", () => ({
   painter: gl => ({ mount: mesh => ({ ...mesh, dispose() {} }), render: gl.draw, dispose() {} }),
@@ -33,6 +35,32 @@ it("keeps the floor model anchored through detail shots and hides it during acti
       expect(draw({ ...detail, ...shot })).toHaveLength(1);
   } finally {
     rooms.dispose();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("places floor items beside an actor on a phone before any portrait is positioned", () => {
+  const item = { dataset: { item: "greek-shovel" }, offsetWidth: 40, offsetLeft: 90, querySelector: () => null };
+  const stage = { dataset: {}, clientWidth: 390, clientHeight: 844, querySelector: () => null, querySelectorAll: () => [item] };
+  const camera = [0, 2.16, 4.19, 0, 1, .4, .5];
+  const data = new Float32Array(32);
+  data.set([0, 2.16, 4.19, 0, 0, 1, .6], 4);
+  const place = actors => {
+    const gl = { canvas: { dataset: {} }, draw: vi.fn() };
+    const rooms = sharedRooms(gl);
+    rooms.mount([{ current: true, part: { vertices: new Float32Array() } }]);
+    rooms.draw({ id: "greek-gate", actors, region: { streamed: true } }, stage, data, 390, 844, 0);
+    const [[, at]] = JSON.parse(gl.canvas.dataset.floorModels);
+    rooms.dispose();
+    return at;
+  };
+  vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "0" }));
+  try {
+    const [x, y, z] = place([]), figure = {};
+    placement.set(figure, { point: { x, y, z }, presence: 1 });
+    const u = point => project(point, camera, 390 / 844)[0];
+    expect(Math.abs(u(place([{ figure }])) - u([x, y, z]))).toBeGreaterThan(.15);
+  } finally {
     vi.unstubAllGlobals();
   }
 });

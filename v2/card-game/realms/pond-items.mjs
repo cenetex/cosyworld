@@ -315,93 +315,49 @@ function lamp({ turn, arc, mark, tube }) {
   return { grip: [0, 0.991, 0], wick: [0, 0.35, 0] };
 }
 
-function cloth({ panel, mark, tube, triangles }) {
-  const thread = "#d68b54";
-  const surface = (u, v) => {
-    const fold = Math.pow(
-      Math.cos((u * 3.15 + 0.09 * Math.sin(6 * v)) * Math.PI),
-      2,
-    );
-    const x = u - 0.5,
-      z = (v - 0.5) * 0.675 + 0.022 * Math.sin(u * 9);
-    const y = 0.37 + 0.14 * fold + 0.056 * Math.cos(v * 6 + u * 4);
-    return [x, y, z];
-  };
-  const rows = sample(24, (u) => sample(12, (v) => surface(u, v)));
-  for (const [i, row] of rows.entries()) {
-    if (i > 0)
-      for (let j = 1; j < row.length; j++) {
-        const a = rows[i - 1],
-          b = row;
-        panel(
-          a[j - 1],
-          a[j],
-          b[j],
-          b[j - 1],
-          i % 4 === 1 ? "#55404b" : "#3e3243",
-        );
-      }
-    if (i % 2 === 0)
-      mark(row, i % 4 === 0 ? thread : "#99755d", i % 4 === 0 ? 1.17 : 0.72);
-  }
-  for (let j = 0; j <= 12; j++)
-    mark(
-      rows.map((row) => row[j]),
-      j % 3 === 0 ? thread : "#916457",
-      j % 3 === 0 ? 1 : 0.71,
-    );
-  const top = [
-    ...rows[0],
-    ...rows.slice(1).map((row) => row.at(-1)),
-    ...rows.at(-1).slice(0, -1).reverse(),
-    ...rows
-      .slice(1, -1)
-      .reverse()
-      .map((row) => row[0]),
-  ];
-  const layer = (h, d) => top.map(([x, y, z]) => [x * d, h * y, z * d]);
-  let upper = top;
-  for (const [h, d, col] of [
-    [0.84, 0.99, "#302332"],
-    [0.7, 0.941, "#201929"],
-    [0.65, 0.99, "#574049"],
-    [0.42, 1, "#362c3e"],
-    [0.38, 0.9, "#211929"],
-    [0.33, 0.99, "#543743"],
-    [0.09, 1, "#34283a"],
-    [0, 0.95, "#251d2e"],
-  ]) {
-    const lower = layer(h, d);
-    for (let i = 0; i < upper.length; i++) {
-      const j = (i + 1) % upper.length;
-      panel(upper[i], lower[i], lower[j], upper[j], col);
-      if (!h) triangles.push([lower[j], lower[i], [0, 0, 0], col]);
+function cloth({ panel, mark, tube }) {
+  const thread = "#f4d9a0";
+  const slab = (y, h, w, d, turn, color) => {
+    const c = Math.cos(turn), s = Math.sin(turn);
+    const rim = (level, k) => [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) =>
+      [k * (a * w * c + b * d * s), level, k * (b * d * c - a * w * s)]);
+    const low = rim(y, 0.96), middle = rim(y + h * 0.5, 1), high = rim(y + h, 0.95);
+    panel(high[0], high[1], high[2], high[3], color);
+    panel(low[3], low[2], low[1], low[0], "#251d2e");
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      panel(low[i], low[j], middle[j], middle[i], "#2b2133");
+      panel(middle[i], middle[j], high[j], high[i], color);
     }
-    mark(
-      [...upper, upper[0]],
-      h === 0.84 || h === 0.42 || h === 0.09 ? thread : ink,
-      1.35,
-    );
-    upper = lower;
+    for (const ring of [low, middle]) mark([...ring, ring[0]], ink, 1.8);
+    mark([...high, high[0]], "#8f7290", 2);
+    return high;
+  };
+  slab(0, 0.11, 0.46, 0.34, 0.07, "#453650");
+  slab(0.11, 0.1, 0.43, 0.32, -0.08, "#3a2e44");
+  const top = slab(0.21, 0.1, 0.41, 0.3, 0.04, "#4d3c58");
+  const inset = (p, k = 0.86) => [p[0] * k, p[1] + 0.006, p[2] * k];
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    const band = [inset(top[i], 0.9), inset(top[j], 0.9), inset(top[j], 0.76), inset(top[i], 0.76)];
+    panel(band[0], band[1], band[2], band[3], "#e7bd89");
+    panel(band[3], band[2], band[1], band[0], "#e7bd89");
   }
-  for (let i = 1; i < 24; i++) {
-    const [x, y, z] = rows[i].at(-1);
-    tube(
-      [
-        [x, y, z],
-        [x + 0.01, y - 0.035, z + 0.038],
-        [x - 0.004, y - 0.067, z + 0.047],
-        [
-          x + 0.018 * Math.sin(4 * i),
-          y - 0.094 - 0.033 * Math.cos(2 * i),
-          z + 0.034,
-        ],
-      ],
-      0.007,
-      i % 3 ? "#a76e50" : "#563b39",
-    );
+  const lift = (p, h) => [p[0], p[1] + h, p[2]];
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const corner = top[1], edgeA = mix(corner, top[0], 0.62), edgeB = mix(corner, top[2], 0.78);
+  const tip = lift(mix(edgeA, edgeB, 0.5), 0.16);
+  const under = mix(tip, [0, tip[1], 0], 0.45);
+  const flap = [lift(edgeA, 0.012), lift(corner, 0.07), lift(edgeB, 0.012), under];
+  panel(flap[0], flap[1], flap[2], flap[3], "#a0829c");
+  panel(flap[3], flap[2], flap[1], flap[0], "#6d546f");
+  mark([...flap, flap[0]], thread, 2.4);
+  for (let i = 1; i < 10; i++) {
+    const [x, y, z] = mix(top[0], top[1], i / 10);
+    tube([[x, y - 0.04, z + 0.015], [x + 0.008, y - 0.1, z + 0.045], [x - 0.004 + 0.012 * Math.sin(3 * i), y - 0.18, z + 0.05]],
+      0.009, i % 3 ? "#c98b5c" : "#7a4a45");
   }
-  return { grip: surface(0.32, 0.45) };
+  return { grip: [-0.15, top[0][1], 0] };
 }
 
 function bell({ turn, arc, mark }) {

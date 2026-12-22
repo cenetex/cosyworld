@@ -12,8 +12,12 @@ export function propMount(item) {
     return { bone: "Hand.L", scale: .92, rot: [0, Math.PI / 2], offset: [0, 0, 0], weapon: "bow" };
   if (item === "greek-guards-spear")
     return { bone: "Hand.R", scale: 1.24, rot: [0, 0], offset: [0, 0, 0], weapon: "spear" };
-  if (/(?:^|-)(?:staff|spear|oar|wand|shovel|ajax-tools|bacchae-object|willows-paddle)$/.test(item))
+  if (/(?:^|-)(?:oar|shovel|ajax-tools|willows-paddle)$/.test(item))
+    return { bone: "Hand.R", scale: 1.24, rot: [-.26, 0], offset: [0, .06, 0] };
+  if (/(?:^|-)(?:staff|spear|wand|bacchae-object)$/.test(item))
     return { bone: "Hand.R", scale: 1.24, rot: [2.88, 0], offset: [0, .06, 0] };
+  if (item === "greek-heralds-wand")
+    return { bone: "Hand.R", scale: .92, rot: [2.88, 0], offset: [0, .06, 0] };
   if (item === "greek-jurors-pay")
     return { bone: "Grip", scale: .15, rot: [0, 0], offset: [0, 0, 0] };
   return { bone: "Grip", scale: .36, rot: [0, 0], offset: [0, 0, 0] };
@@ -42,7 +46,7 @@ function weaponMatrix(weapon,bone,model,combat) {
   }
   const wrist = model.bone("Hand.L");
   const block = combat?.block ?? 0;
-  const normal = unit([combat ? .42-.29*block : .85,.07,1]);
+  const normal = unit([combat ? .42-.29*block : .45,.07,1]);
   const x = unit(cross(up,normal));
   const at = normal.map((n,i) => .155*n + .32*bone[12+i] + .68*(wrist ?? bone)[12+i]);
   return axes(at,x,cross(normal,x),normal);

@@ -510,6 +510,7 @@ export function sharedRooms(gl) {
     lastState = support = vertices = null;
   }
   function placeItems(stage, state, camera, aspect) {
+    const beside = aspect < 1 && actorLanes(state, camera, aspect);
     clearFloor();
     lastState = state;
     size = aspect;
@@ -520,6 +521,7 @@ export function sharedRooms(gl) {
     const { id, site, region } = state;
     const marks = floorMarks(stage, items).filter((mark) => {
       mark.shape = objectModel(mark.id, mark.variant);
+      if (beside) mark.avoid = beside;
       return mark.shape;
     });
     if (!marks.length) return;
@@ -541,6 +543,14 @@ export function sharedRooms(gl) {
     elements = items.filter((el) => mesh.centers.some(([id]) => id === el.dataset.item));
     for (const el of elements) el.dataset.realmFloor = "";
     gl.canvas.dataset.floorModels = JSON.stringify(mesh.centers);
+  }
+  function actorLanes(state, camera, aspect) {
+    return state.actors.flatMap(({ figure, leaving }) => {
+      const pose = !leaving && placement.get(figure);
+      if (!pose?.point || pose.offscreen) return [];
+      const { x, y, z } = pose.home ?? pose.point;
+      return [project([x, y, z], camera, aspect)[0]];
+    });
   }
   const contacts = new Float32Array(24);
   return {
