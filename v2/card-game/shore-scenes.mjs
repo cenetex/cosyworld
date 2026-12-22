@@ -1,3 +1,5 @@
+import { fogAt } from "./black-fog.mjs";
+import { streetLamps } from "./landscape/cadmean-wall.mjs";
 import { grade, valleySites, valleyPaths } from "./landscape/valley.mjs";
 import { currentActor, exits } from "./rules.mjs";
 import { quayHeight } from "./landscape/surfaces.mjs";
@@ -189,6 +191,8 @@ const coast = {
         : !covered("greek-harbor") &&
           vessel?.phase === "docked" &&
           vessel.dock === "greek-harbor";
+    const here = sites.find(site => site.id === id)?.x ?? 0;
+    const street = streetLamps.map(([x, y, z, power]) => [x + sites[9].x, y + sites[9].y, z + sites[9].z, power]);
     const gate = (name) => {
       const art = id === name ? painting : world.packs && !covered(name) && backdrop(name, world);
       return this.sites[name].slice(2).includes(art);
@@ -208,15 +212,19 @@ const coast = {
             [-10.12, 3.82, -15.42, 0.94],
             ...sites.filter(site => ["greek-sanctuary", "greek-palace", "greek-gate", "greek-seven-gates", "greek-oedipus-court"].includes(site.id))
               .map(({ x, y, z }) => [x + 1, y + 2.22, z - 2.36, .94]),
-          ]
+            ...street,
+          ].sort((a, b) => Math.abs(a[0] - here) - Math.abs(b[0] - here))
         : [],
+      dusk: street,
       seed: world.run?.seed ?? 143,
     };
   },
 };
 
-export function sceneLights(style, camera, time) {
-  const { lights, quayLamp } = style;
+export function sceneLights(style, camera, time, hour = 12) {
+  const { lights, quayLamp, dusk } = style;
+  const lit = !style.night && dusk ? fogAt(hour) : 0;
+  if (lit) return dusk.map(([x, y, z, power]) => [x, y, z, power * 2.2 * lit]);
   if (!quayLamp || !style.night || camera[2] < -5) return lights;
   const flame = 1.16 + 0.045 * Math.sin(3.1 * time) + 0.03 * Math.sin(7.3 * time);
   return [...lights.slice(0, 7), [...quayLamp, flame]];
