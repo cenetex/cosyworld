@@ -51,12 +51,12 @@
       "sha256": "5e43c134375ad3e1"
     },
     "opened": {
-      "turn": 48,
+      "turn": 24,
       "place": "greek-gate",
       "carried": [
         "lamp"
       ],
-      "sha256": "7d5cf42970898bfa"
+      "sha256": "689d35e0aef08acc"
     }
   },
   "greek-before-funeral-dry": {
@@ -129,20 +129,20 @@
       "sha256": "5e43c134375ad3e1"
     },
     "opened": {
-      "turn": 48,
+      "turn": 24,
       "place": "greek-gate",
       "carried": [
         "lamp"
       ],
-      "sha256": "7d5cf42970898bfa"
+      "sha256": "689d35e0aef08acc"
     },
     "battlefield": {
-      "turn": 49,
+      "turn": 25,
       "place": "greek-battlefield",
       "carried": [
         "lamp"
       ],
-      "sha256": "20c7a3c6140a8ec6"
+      "sha256": "d4ec3ae72549b8e5"
     }
   },
   "greek-gate-open-full": {
@@ -197,20 +197,20 @@
       "sha256": "b368a0904b5ec097"
     },
     "opened": {
-      "turn": 48,
+      "turn": 24,
       "place": "greek-gate",
       "carried": [
         "lamp"
       ],
-      "sha256": "2dd13a4b2ccbeeb6"
+      "sha256": "e6be2f1e9ae20967"
     },
     "battlefield": {
-      "turn": 49,
+      "turn": 25,
       "place": "greek-battlefield",
       "carried": [
         "lamp"
       ],
-      "sha256": "4ec377e084ae1b69"
+      "sha256": "4aa3c28fcb5a3369"
     }
   },
   "quest-cards": {
