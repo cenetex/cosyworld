@@ -985,7 +985,7 @@ export function archiveWorld(g, { id, seed, night, painting = "", berthed = fals
   }
   if (!sea) {
     const tone = garden ? jade : loft ? brass : theatre ? "#362349" : "#831d37";
-    block(0, 0.648, -1.36, 2.61, 0.008, 9.17, tone);
+    block(0, 0.648, -1.36, 2.61, 0.008, 9.17, tone, tone, tone, 17);
     for (const a of sides) {
       for (const w of [1.21, 1.27])
         stroke(
