@@ -70,7 +70,6 @@ const dyes = [
 ];
 const dyeOf = { 8: 3, 13: 0, 19: 4, 21: 2 };
 
-// A place's number alone picks its arrangement and colour, so it never changes.
 function lookOf(number, type) {
   return { form: number % 4, dye: dyes[(dyeOf[type] + Math.floor(number / 4)) % dyes.length] };
 }
@@ -87,7 +86,6 @@ function inlay(g, number, type) {
   const petals = 8 + (number % 10);
   const { strip } = masonry(g);
   for (let j = 0; j < petals; j++) {
-    // A petal aimed at the lens is cut by the screen edge into a stray triangle.
     if (Math.cos(j * tau / petals) > .5) continue;
     const path = (side) => along(9, (t) => ring(0, flushHeight, 0, 2.23 + 1.45 * t,
       (j + side * .41 * Math.sin(Math.PI * t) + (t - .5) * .13) * tau / petals));
