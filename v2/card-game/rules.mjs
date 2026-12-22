@@ -47,7 +47,7 @@ export { firstLoafCue, firstLoafFacts } from "./world/first-loaf.mjs";
 export { sharedWalkCards } from "./world/shared-walk.mjs";
 export { shuffleJourney } from "./world/journey-rooms.mjs";
 export { stepGoal } from "./world/lock-goals.mjs";
-export { curseOffer, placeWant } from "./world/offers.mjs";
+export { curseOffer, cursedHere, placeWant } from "./world/offers.mjs";
 export {
   entityLevelOf,
   entityTierOf,

@@ -41,6 +41,7 @@ export function saveDiagnostic(fault, { world, action, build } = {}) {
   };
 }
 
+let readBack;
 export function sealSave(world, { encode, read }) {
   let text;
   try {
@@ -49,7 +50,8 @@ export function sealSave(world, { encode, read }) {
     throw new SaveFault("invariant", "encode", cause);
   }
   try {
-    read(text);
+    if (readBack?.text !== text || readBack.read !== read) read(text);
+    readBack = { text, read };
   } catch (cause) {
     throw new SaveFault("invariant", "readback", cause);
   }
