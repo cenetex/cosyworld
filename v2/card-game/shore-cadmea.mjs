@@ -1,6 +1,6 @@
 import { theban as m } from "./shore-materials.mjs";
 import { sites, paths, roadHeight, roadDepth } from "./shore-escort.mjs";
-import { smoothStep } from "./landscape/surfaces.mjs";
+import { smoothStep, quayHeight as grade } from "./landscape/surfaces.mjs";
 import { cypress } from "./landscape/coast.mjs";
 import { marketAwning } from "./landscape/street-sets.mjs";
 
@@ -521,6 +521,185 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
       if (k%2) cylinder(k%4===1 ? "#d5482e" : "#f4dfa0",[bx+.2,y+.24,bz+.1],.09,.07,.1,undefined,1.1,5);
     }
     jar(edge+.75,y,z-4.5,.95);
+  }
+  const flat = (x0,z0,x1,z1,y,colour,light=1) =>
+    quad(colour,[[x0,y+.004,z0],[x1,y+.004,z0],[x1,y+.004,z1],[x0,y+.004,z1]],undefined,light*(night ? .9 : 1));
+  function brazier(x,y,z,size) {
+    for (let k=0;k<3;k++) {
+      const a = k*2.1+.5;
+      beam(iron,[x+.3*size*Math.cos(a),y,z+.3*size*Math.sin(a)],[x,y+.8*size,z],.055*size);
+    }
+    cylinder(m.bronze,[x,y+.74*size,z],.2*size,.2*size,.36*size,undefined,1,6);
+    for (const [dx,h,r,colour] of [[0,.46,.14,"#e8521c"],[-.14,.28,.09,"#ff8a26"],[.05,.2,.08,"#ffc04a"]])
+      cylinder(colour,[x+dx*size,y+.93*size,z+(colour==="#ffc04a" ? .09 : 0)],h*size,r*size,0,undefined,night ? 2.6 : 1.05,6);
+  }
+  {
+    const {x,y,z} = sites[4];
+    for (const s of [-1,1]) brazier(x+.94+s*2.05,y,z-2.55,1.1);
+  }
+  {
+    const {x,y,z} = sites[8];
+    for (let k=0;k<7;k++) {
+      const a = Math.PI*(k+.5)/7, cx = x+.3-1.75*Math.cos(a), cz = z-.4-1.25*Math.sin(a);
+      inlay(cx,y,cz,.24,.33,"#5a3d28",8);
+      inlay(cx,y,cz,.1,.24,k===6 ? "#9e2f24" : "#b98743",8);
+    }
+    for (const s of [-1,1]) for (let k=0;k<6;k++) {
+      const px = x+.94+s*(2.5+k*.3), pz = z-2.3+.1*Math.sin(k*5);
+      const tip = [px-s*.38,y+1.05+.12*Math.cos(k*3),pz+.2];
+      beam(m.oak,[px,y,pz],tip,.11);
+      cylinder("#e2cfa4",[tip[0],tip[1]-.03,tip[2]],.3,.075,0,undefined,night ? .9 : 1,5);
+    }
+    brazier(x-2.4,y,z-1.9,1);
+  }
+  {
+    const {x,y,z} = sites[9];
+    const px = x+2.3, pz = z-2.3;
+    box(m.marble,[px,y+.14,pz],[.95,.28,.8],undefined,.85);
+    box(m.masonry,[px,y+1.05,pz],[.46,1.6,.4]);
+    box(m.frieze,[px,y+1.66,pz],[.5,.16,.44]);
+    box(m.marble,[px,y+1.98,pz],[.56,.14,.48]);
+    cylinder(m.bronze,[px,y+2.05,pz],.34,.16,.02,undefined,1.1,6);
+    for (const [s,h] of [[-1,1.3],[1,.98]])
+      quad(iron,[[px-s*.14,y+h+.07,pz+.205],[px+s*.06,y+h+.07,pz+.205],[px+s*.18,y+h,pz+.205],[px-s*.14,y+h-.07,pz+.205]]);
+  }
+  {
+    const {x,y,z} = sites[10];
+    for (const [r0,r1,colour] of [[1.62,1.82,"#7b2f2a"],[1.36,1.46,"#2f5560"]]) inlay(x+1,y,z-1.45,r0,r1,colour);
+    for (const s of [-1,1]) brazier(x+1+s*2.05,y,z-2.9,1.25);
+    const ax = x-1.75, az = z-2.45;
+    box(m.marble,[ax,y+.12,az],[1.5,.24,.9],undefined,.85);
+    box(m.masonry,[ax,y+.55,az],[1.05,.64,.6]);
+    box(m.marble,[ax,y+.93,az],[1.26,.13,.76]);
+    for (let k=0;k<5;k++) {
+      const from = [ax-.45+k*.2,y+1.02,az+.3-k*.04], to = [from[0]-.55+k*.25,y+1.3+.14*Math.sin(k*2),az-.1];
+      beam("#6b5138",from,to,.035);
+      for (const [t,colour,r] of [[.24,"#f3ead2",.07],[.55,"#5f7657",.13],[.8,"#6d8562",.14],[1,"#5f7657",.12]]) {
+        const [u,v,w] = from.map((q,i)=>q+(to[i]-q)*t);
+        quad(colour,[[u-r,v,w+.02],[u,v+r*.6,w+.02],[u+r,v,w+.02],[u,v-r*.6,w+.02]],undefined,night ? .9 : 1);
+      }
+    }
+  }
+  const side = (x,z0,z1,y0,y1,mat,light=1) =>
+    quad(mat,[[x,y1,z0],[x,y1,z1],[x,y0,z1],[x,y0,z0]],undefined,light);
+  {
+    const {x,y,z} = sites[1];
+    flat(x+.46,z-3.1,x+1.42,z-1.45,y+.001,"#8e2c2a");
+    for (const at of [.54,1.34]) flat(x+at-.04,z-3.1,x+at+.04,z-1.45,y+.002,"#d9a94e");
+    for (const s of [-1,1]) {
+      const cx = x+.94+s*1.17, cz = z-2.6;
+      box(m.marble,[cx,y+.18,cz],[.7,.36,.85],undefined,.82);
+      box(m.masonry,[cx,y+.6,cz-.14],[.46,.5,.5]);
+      for (const e of [-1,1]) box(m.masonry,[cx+e*.13,y+.55,cz+.27],[.14,.38,.2]);
+      rock({ ...m.masonry, color: "#b9823f" },[cx,y+1.02,cz+.02],[.68,.68,.42],undefined,1,.4);
+      box(m.masonry,[cx,y+1.04,cz+.24],[.34,.34,.16]);
+      for (const e of [-1,1]) {
+        wall("#2b1d18",cx+e*.08,y+1.08,cz+.33,.055,.05);
+        box(m.masonry,[cx+e*.18,y+1.3,cz+.16],[.11,.13,.09]);
+      }
+      wall("#8a5a44",cx,y+.95,cz+.33,.11,.07);
+    }
+  }
+  {
+    const y = grade(-10), ox = -9.95, oz = -12.78;
+    box(m.masonry,[ox,y+.3,oz],[1.3,.6,1.05]);
+    const dome = { ...m.clay, color: "#c98a5c" };
+    for (const [h,lift,r0,r1] of [[.34,.6,.62,.56],[.28,.94,.56,.4],[.2,1.22,.4,.14]])
+      cylinder(dome,[ox,y+lift,oz],h,r0,r1,undefined,1,9);
+    box(m.masonry,[ox-.18,y+1.6,oz-.2],[.22,.5,.22],undefined,.8);
+    for (const [w,h,colour,light,dz] of [[.27,.44,"#2a1712",1,.615],[.2,.24,"#e2561c",1.5,.62],[.11,.14,"#ffb13c",1.6,.625]]) {
+      const at = (u,v) => [ox+u,y+.62+v,oz+dz];
+      quad(colour,[at(-w*.6,h*.7),at(0,h),at(w*.6,h*.7),at(-w,0)],undefined,light);
+      quad(colour,[at(w*.6,h*.7),at(w,0),at(w*.4,0),at(-w,0)],undefined,light);
+    }
+    for (let k=0;k<6;k++)
+      beam(m.oak,[ox-.45+(k%3)*.26+(k>2?.13:0),y+.09+(k>2?.16:0),oz+.55],[ox-.45+(k%3)*.26+(k>2?.13:0),y+.09+(k>2?.16:0),oz+.92],.15);
+    const wx = -14.4, base = grade(-10);
+    side(wx,-16.76,-13.28,base,base+1.2,"#a4553c",night ? .9 : 1);
+    side(wx-.005,-16.76,-13.28,base+1.2,base+1.42,m.frieze);
+    for (const at of [-15.9,-14.2]) {
+      side(wx-.01,at-.34,at+.34,base+1.66,base+2.55,"#3a2620");
+      for (const e of [-1,1]) side(wx-.015,at+e*.36,at+e*.56,base+1.66,base+2.55,"#2f6f7c");
+      box(m.marble,[wx-.06,base+1.62,at],[.16,.1,1.2]);
+    }
+    for (let k=0;k<52;k++) {
+      const u = -16.75+k*.068, h = base+3.04-.1*Math.sin(k*2.7);
+      const leaf = (at,down,r,colour) => quad(colour,[[wx-.04,at+r,down],[wx-.04,at,down+r*1.1],
+        [wx-.04,at-r,down],[wx-.04,at,down-r*1.1]],undefined,night ? .9 : 1);
+      leaf(h+(k%2)*.07,u,.11,k%3 ? "#4f6b3c" : "#678548");
+      if (k%11===4) for (let j=1;j<6;j++) leaf(h-j*.19,u+.05*Math.sin(j*2+k),.085-.006*j,j%2 ? "#678548" : "#4f6b3c");
+    }
+    const fz = -15.05;
+    box(m.marble,[wx-.28,base+.28,fz],[.56,.56,1.1]);
+    side(wx-.02,fz-.2,fz+.2,base+.84,base+1.24,m.bronze);
+    beam("#8fc7d6",[wx-.08,base+.98,fz],[wx-.26,base+.57,fz],.028);
+  }
+  {
+    const {x,z} = sites[5];
+    const ground = u => roadHeight(u);
+    const cx = x-2.1, cz = z-2.9, cy = ground(cx)+.5;
+    const wood = night ? "#4a352b" : "#7a4f35";
+    const rim = (k,r) => [cx+r*Math.cos(k*Math.PI/6),cy+r*Math.sin(k*Math.PI/6),cz];
+    for (let k=0;k<12;k++) if (k!==1) beam(wood,rim(k,.82),rim(k+1,.82),.13);
+    for (let k=0;k<12;k+=2) beam(wood,[cx,cy,cz],rim(k,.8),.07);
+    cylinder(m.bronze,[cx,cy-.1,cz],.2,.14,.14,undefined,1,7);
+    beam(wood,[cx+.1,cy,cz-.1],[cx+2.3,ground(cx+2.3)+.12,cz+.3],.12);
+    box(wood,[cx-.8,ground(cx-.8)+.3,cz+.1],[1.05,.5,.7],undefined,1,.5);
+    for (const [u,h,w] of [[1.9,1.15,.3],[2.5,.8,-.35],[3.1,1.35,.15],[-3.3,.9,-.2]]) {
+      const bx = x+u, bz = z-2.7-.3*Math.cos(u*3);
+      beam(wood,[bx,ground(bx)-.1,bz],[bx+w,ground(bx)+h,bz+.1],.07);
+    }
+    for (const [bx,by,bz] of [[cx-.05,cy+.86,cz],[cx+1.5,ground(cx+1.5)+.42,cz+.22],[x+1.4,ground(x+1.4)+.05,z-2]]) {
+      const part = points => quad("#1b1a22",points.map(([u,v]) => [bx+u,by+v,bz]),undefined,.8);
+      part([[-.13,.14],[.02,.24],[.14,.17],[-.02,.08]]);
+      part([[.1,.2],[.15,.3],[.23,.27],[.29,.24]]);
+      part([[-.08,.17],[-.3,.08],[-.24,.06],[-.04,.1]]);
+      part([[0,.09],[.02,.09],[.02,0],[0,0]]);
+    }
+  }
+  {
+    const {x,y,z} = sites[6];
+    const bx = x-2.5, bz = z-3.2;
+    const bark = night ? "#3b2a26" : "#6f4634";
+    const spine = [[bx,y-.4,bz],[bx-.15,y+1.1,bz],[bx+.3,y+2.2,bz],[bx+1.05,y+2.95,bz]];
+    cylinder(bark,[bx-.05,y-.4,bz],1.6,.3,.17,undefined,1,7);
+    for (let k=2;k<spine.length;k++) beam(bark,spine[k-1],spine[k],.34-.07*k);
+    const limb = (from,u,h) => beam(bark,from,[bx+u,y+h,bz+.12*Math.sin(u*5)],.11);
+    limb(spine[2],.55,3.3);
+    for (const [u,h] of [[1.35,3.15],[2.05,2.85],[1.05,3.5]]) limb(spine[3],u,h);
+    for (const [u,h,w,d] of [[1.35,3.15,1.3,.55],[.55,3.3,1.15,.55],[-.6,2.55,1,.45],[2.05,2.85,.95,.45],[1.05,3.5,.95,.5]])
+      rock({ ...m.needles, color: "#3f6148" },[bx+u,y+h,bz+.12*Math.sin(u*5)],[w*.62,d*1.2,w*.5],undefined,.8+.14*(h-2.5),u*3);
+    beam(bark,spine[1],[bx-.65,y+2.4,bz],.12);
+    limb([bx-.65,y+2.4,bz],-.6,2.55);
+    const px = x+2.1, pz = z-2.8;
+    for (const [h,w,turn] of [[.2,.95,.3],[.55,.7,1.4],[.86,.52,2.2],[1.12,.34,.9]])
+      rock(m.crag,[px,y+h,pz],[w*.6,.42,w*.55],undefined,1,turn);
+  }
+  {
+    const {x,y,z} = sites[7];
+    const p = x-1.3, front = z-6.15;
+    const bark = night ? "#3b2a26" : "#6f4634";
+    for (const s of [-1,1]) {
+      for (let k=0;k<=8;k++) {
+        const u = p+s*(2.18-k*.27), h = y+3-.62*Math.sin(k*Math.PI/8);
+        rock({ ...m.needles, color: "#587743" },[u,h,front-.5],[.22,.3,.18],undefined,1,k*2);
+        if (k%3===2) for (const [du,dh] of [[-.07,-.3],[.07,-.3],[0,-.42]])
+          quad("#6d3a72",[[u+du-.07,h+dh,front-.28],[u+du,h+dh+.08,front-.28],[u+du+.07,h+dh,front-.28],[u+du,h+dh-.08,front-.28]],undefined,night ? .9 : 1);
+      }
+      const tx = p+s*2.75, tz = z-5.4;
+      beam(bark,[tx,y-.1,tz],[tx,y+1.6,tz],.1);
+      for (const [h,r,colour] of [[.46,.15,"#ff6a1e"],[.26,.09,"#ffc04a"]])
+        cylinder(colour,[tx,y+1.58,tz+(r<.1 ? .1 : 0)],h,r,0,undefined,night ? 2.6 : 1.1,6);
+    }
+    const mask = (du,dh,w,h,colour,dz) => quad(colour,[[p+du-w,y+2.34+dh,front+dz],[p+du,y+2.34+dh+h,front+dz],
+      [p+du+w,y+2.34+dh,front+dz],[p+du,y+2.34+dh-h,front+dz]],undefined,night ? .9 : 1);
+    beam(bark,[p,y+2.6,front-.45],[p,y+3.3,front-.45],.05);
+    mask(0,0,.34,.46,"#f0d9a8",-.3);
+    for (const s of [-1,1]) {
+      mask(s*.12,.07,.075,.05,"#3a1f1a",-.29);
+      for (let k=0;k<3;k++) mask(s*(.1+k*.11),.38-k*.11,.09,.1,k%2 ? "#587743" : "#76924f",-.28);
+    }
+    mask(0,-.19,.1,.07,"#8e2c2a",-.29);
   }
   for (let i=0;i<9;i++) {
     const x = 38+i*2.63, z = -23.68+.34*i;
