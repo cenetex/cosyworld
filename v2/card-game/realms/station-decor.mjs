@@ -24,7 +24,7 @@ function sideCase({ quad, stroke, roll }, d) {
   for (let shelf = 0; shelf < 4; shelf++) {
     const y = 0.72 + shelf * 0.76;
     face(x - d * 0.31, [y, y + 0.08], [-2.99, -1.21], brass);
-    for (let z = -2.95; z < -1.38; z += 0.16) {
+    for (let z = -2.95; z < -1.38; z += 0.18) {
       const k = sleeves[Math.floor(roll() * sleeves.length)], h = (shelf % 2 ? 0.3 : 0.52) + roll() * 0.1;
       face(x - d * 0.22, [y + 0.08, y + 0.08 + h], [z, z + 0.13], k);
       stroke([[x - d * 0.23, y + 0.08, z], [x - d * 0.23, y + 0.08 + h, z]], ink, 1.6);

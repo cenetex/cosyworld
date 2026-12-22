@@ -201,7 +201,7 @@ function translate(data, stride, cell, hidden) {
       if (cell.facade) {
         const edge = cell.passage ? 5.15 : 5.14;
         data[j] = Math.max(-edge, Math.min(edge, data[j]));
-        data[j + 2] = Math.min(3.7, data[j + 2]);
+        data[j + 2] = Math.min(data[j + 1] <= .67 ? 6 : 3.7, data[j + 2]);
       }
       data[j] = data[j] * scale + offset[0];
       data[j + 1] += offset[1];
