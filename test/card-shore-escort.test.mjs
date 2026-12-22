@@ -22,11 +22,9 @@ import {
 } from "../v2/card-game/shore-route.mjs";
 
 const maiden = "greek-ismene",
-  token = "greek-household-token",
-  stair = "greek-road-theban-stair";
+  token = "greek-household-token";
 const stops = [
   "palace",
-  "road-theban-stair",
   "well",
   "courtyard",
   "gate",
@@ -326,7 +324,7 @@ it("takes Ismene home one accepted card play at a time, including the gate and t
     expect(world.actors.vale.place).toBe(destination);
     expect(
       shorePlace({ id: destination, painting: backdrop(destination, world) }),
-    ).toBe(destination !== stair);
+    ).toBe(true);
     if (destination === stops.at(-1)) {
       expect(witnessedChange(before, world, () => false)).toMatchObject({
         gift: true,
@@ -344,14 +342,14 @@ it("takes Ismene home one accepted card play at a time, including the gate and t
       expect(world.items[token].holder).toBe(maiden);
     }
   }
-  expect(world.turn).toBe(26);
+  expect(world.turn).toBe(24);
   expect(world.became[maiden]).toBe("greek-tiresias");
   expect(world.items[token].holder).toBe("greek-colonus-keeper");
 });
 
 it("shares the courtyard camera and keeps both walkers framed in both directions", () => {
   let from = "greek-sanctuary";
-  for (const to of stops.filter((id) => id !== stair)) {
+  for (const to of stops) {
     const site = scenes.get(from),
       region = site.region;
     const { leg } = sceneLink(from, to);

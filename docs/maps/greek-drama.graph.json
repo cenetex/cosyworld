@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 125,
+  "revision": 126,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -120,8 +120,11 @@
         "places": [
           "greek-battlefield",
           "greek-courtyard",
+          "greek-fates-terrace",
           "greek-gate",
+          "greek-palace",
           "greek-polynices-hollow",
+          "greek-sanctuary",
           "greek-well"
         ]
       },
@@ -194,6 +197,13 @@
         ]
       },
       {
+        "id": "d-greek-heracles-altar",
+        "name": "Zeus’s Altar in the House of Heracles",
+        "places": [
+          "greek-heracles-altar"
+        ]
+      },
+      {
         "id": "d-greek-lemnos",
         "name": "The Lemnian Cave",
         "places": [
@@ -205,16 +215,6 @@
         "name": "Marathon Altar",
         "places": [
           "greek-marathon"
-        ]
-      },
-      {
-        "id": "d-greek-palace",
-        "name": "Theban Palace Forecourt",
-        "places": [
-          "greek-fates-terrace",
-          "greek-heracles-altar",
-          "greek-palace",
-          "greek-sanctuary"
         ]
       },
       {
@@ -552,7 +552,7 @@
         "id": "greek-fates-terrace",
         "name": "The Fates' Terrace",
         "kind": "place",
-        "district": "d-greek-palace"
+        "district": "d-greek-battlefield"
       },
       {
         "id": "greek-festival",
@@ -582,7 +582,7 @@
         "id": "greek-heracles-altar",
         "name": "Zeus’s Altar in the House of Heracles",
         "kind": "place",
-        "district": "d-greek-palace"
+        "district": "d-greek-heracles-altar"
       },
       {
         "id": "greek-ion-court",
@@ -653,7 +653,7 @@
         "id": "greek-palace",
         "name": "Theban Palace Forecourt",
         "kind": "place",
-        "district": "d-greek-palace"
+        "district": "d-greek-battlefield"
       },
       {
         "id": "greek-pherae",
@@ -792,7 +792,7 @@
         "id": "greek-sanctuary",
         "name": "The Hillside Sanctuary",
         "kind": "place",
-        "district": "d-greek-palace"
+        "district": "d-greek-battlefield"
       },
       {
         "id": "greek-scylla",
@@ -1551,7 +1551,7 @@
       },
       {
         "from": "greek-heracles-altar",
-        "to": "greek-palace",
+        "to": "greek-road-theban-stair",
         "kind": "exit",
         "gate": null
       },
@@ -1690,12 +1690,6 @@
       },
       {
         "from": "greek-palace",
-        "to": "greek-heracles-altar",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-palace",
         "to": "greek-road-theban-stair",
         "kind": "exit",
         "gate": null
@@ -1703,6 +1697,12 @@
       {
         "from": "greek-palace",
         "to": "greek-sanctuary",
+        "kind": "exit",
+        "gate": null
+      },
+      {
+        "from": "greek-palace",
+        "to": "greek-well",
         "kind": "exit",
         "gate": null
       },
@@ -2007,13 +2007,13 @@
       },
       {
         "from": "greek-road-theban-stair",
-        "to": "greek-palace",
+        "to": "greek-heracles-altar",
         "kind": "exit",
         "gate": null
       },
       {
         "from": "greek-road-theban-stair",
-        "to": "greek-well",
+        "to": "greek-palace",
         "kind": "exit",
         "gate": null
       },
@@ -2260,7 +2260,7 @@
       },
       {
         "from": "greek-well",
-        "to": "greek-road-theban-stair",
+        "to": "greek-palace",
         "kind": "exit",
         "gate": null
       },

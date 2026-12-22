@@ -59,7 +59,8 @@ it("keeps both chimney caps and the glass gable visible on arrival at school", a
 });
 
 const junctions = [
-  { from: "greek-palace", to: "greek-heracles-altar" },
+  { from: "greek-road-theban-stair", to: "greek-heracles-altar" },
+  { from: "greek-road-theban-stair", to: "greek-palace" },
   { from: "greek-cithaeron-shrine", to: "greek-road-cithaeron-eleusis" },
   { from: "greek-battlefield", to: "greek-polynices-hollow" },
   { from: "solar-cloud-landing", to: "wilderness-cairn-pass" },

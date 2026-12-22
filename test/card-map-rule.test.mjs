@@ -43,15 +43,12 @@ const TOWNS = {
     "greek-courtyard",
     "greek-well",
     "greek-gate",
-    "greek-battlefield",
-    "greek-polynices-hollow",
-  ],
-  "theban-palace": [
     "greek-palace",
     "greek-sanctuary",
-    "greek-heracles-altar",
-    "greek-fates-terrace",
   ],
+  "theban-field": ["greek-battlefield", "greek-polynices-hollow"],
+  "fates-terrace": ["greek-fates-terrace"],
+  "house-of-heracles": ["greek-heracles-altar"],
   cadmea: [
     "greek-cithaeron-shrine",
     "greek-seven-gates",
@@ -229,6 +226,13 @@ const steps = [
   ),
 ];
 
+const liveGates = packDefinitions.flatMap((pack) => [
+  ...Object.values(pack.factions || {}).flatMap((f) => f.posts || []),
+  ...(pack.routes || []).filter((r) => r.sealed),
+]);
+const gated = (a, b) =>
+  liveGates.some(({ from, to }) => (from === a && to === b) || (from === b && to === a));
+
 describe("the map rule", () => {
   it("declares every town place once, and each one exists", () => {
     const listed = Object.values(TOWNS).flat();
@@ -242,9 +246,9 @@ describe("the map rule", () => {
         expect(places.length, name).toBeLessThanOrEqual(5);
   });
 
-  it("links places directly only inside a town", () => {
+  it("links places directly only inside a town or through a live gate", () => {
     for (const [from, to] of steps)
-      if (live(from) && live(to))
+      if (live(from) && live(to) && !gated(from, to))
         expect(town(to), `${from} -> ${to} crosses towns`).toBe(town(from));
   });
 

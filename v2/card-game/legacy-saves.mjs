@@ -239,10 +239,10 @@ export function upgradeSave(s, { installPacks, laneText = () => null }) {
     if (greekRevision < 125) {
       reconcileGreekJunctions(s);
       forgetRouteEdges(s, new Set(["greek-oedipus-court>greek-heracles-altar", "greek-heracles-altar>greek-oedipus-court"]));
-      if (s.firstLoaf?.walk?.index >= 2) s.firstLoaf.walk.index++;
       const shared = s.actors?.["greek-market-neighbor"]?.want;
       if (shared?.walk) shared.walk += shared.walk < 4 ? 1 : 2;
     }
+    if (greekRevision < 126) settleCarvedStair(s, greekRevision === 125);
   }
   forgetPlaceCards(s, leftHome);
   if (reworked.has("elysium")) settleStrandedWayfinder(s);
@@ -625,7 +625,6 @@ const greekJunctionPaths = [
   ["greek-camp", "road-ditch-path", "trojan-camp-lane", "ajax-grave"],
   ["argos-sanctuary", "road-argos-corinth", "corinth"],
   ["argos-sanctuary", "road-argos-mycenae", "argive-jury"],
-  ["well", "road-theban-stair", "palace"],
   ["athens", "road-potters-lane", "civic-avenue"],
   ["north-gate", "road-assembly-stair", "assembly"],
   ["colonus", "road-academy-walk", "academy"],
@@ -658,6 +657,15 @@ function reconcileGreekJunctions(s) {
     s.routeKnowledge[actor] = kept;
     rememberRoutes(s, actor, learned);
   }
+}
+
+function settleCarvedStair(s, onStair) {
+  const [well, palace, altar, stair] = ["well", "palace", "heracles-altar", "road-theban-stair"].map((id) => "greek-" + id);
+  for (const [actor, edges] of Object.entries(s.routeKnowledge || {}))
+    if (Array.isArray(edges) && edges.some((edge) => edge?.includes?.(well) && edge.includes(stair)))
+      rememberRoutes(s, actor, [[well, palace], [palace, well]]);
+  forgetRouteEdges(s, new Set([[well, stair], [palace, altar]].flatMap(([a, b]) => [`${a}>${b}`, `${b}>${a}`])));
+  if (onStair && s.firstLoaf?.walk?.index >= 2) s.firstLoaf.walk.index--;
 }
 
 function reconcileNorthernRoad(s) {

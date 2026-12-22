@@ -117,7 +117,7 @@ it("earns all 21 seals and sleeps for the final level without dealing a tarot", 
   expect(level()).toBe(20);
 
   travel(road[0]);
-  for (const place of ["cithaeron", "battlefield", "gate", "courtyard", "well", "road-theban-stair", "palace", "sanctuary"].map(greek)) {
+  for (const place of ["cithaeron", "battlefield", "gate", "courtyard", "well", "palace", "sanctuary"].map(greek)) {
     while (isNight(game.world) && !available("move", place)) act("wait");
     if (!available("move", place) && available("talk", "greek-guard")) act("talk", "greek-guard");
     walk(place);
