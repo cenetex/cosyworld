@@ -9,17 +9,17 @@ export function floorMarks(stage, elements) {
   const avoid = [], lanes = [];
   const bankLamp = elements.some(el => el.dataset.item === "lamp") &&
     stage.querySelector(":scope > [data-ink-pond]");
-  if (elements.length && cast && (w > 700 || bankLamp)) {
+  if (elements.length && cast) {
     const rect = cast.getBoundingClientRect();
     const left = rect.left - stage.getBoundingClientRect().left;
     for (const el of cast.querySelectorAll(".portrait:not([data-removing])")) {
       const mark = Number.parseFloat(el.style.getPropertyValue("--stage-x"));
       const at = (rect.width * mark) / 100;
-      if (Number.isFinite(at) && w > 700) avoid.push((left + at) / w);
-      if (bankLamp && el.getAttribute("aria-hidden") !== "true") {
-        const x = el.style.left.endsWith("px") ? parseFloat(el.style.left) : at;
-        if (Number.isFinite(x)) lanes.push((left + x) / w);
-      }
+      const x = el.style.left.endsWith("px") ? parseFloat(el.style.left) : at;
+      const shown = el.getAttribute("aria-hidden") !== "true";
+      if (w > 700 ? Number.isFinite(at) : shown && Number.isFinite(x))
+        avoid.push((left + (w > 700 ? at : x)) / w);
+      if (bankLamp && shown && Number.isFinite(x)) lanes.push((left + x) / w);
     }
   }
   return elements
@@ -69,6 +69,24 @@ function pose(model, at, size, yaw, tilt) {
   };
 }
 
+const actorRoom = aspect => Math.min(0.16, 0.18 * aspect) / aspect;
+
+function besideActors(point, camera, aspect, avoid, height, centers) {
+  const [u, v] = project(point, camera, aspect);
+  const room = actorRoom(aspect);
+  const actor = avoid.find(x => Math.abs(u - x) < room);
+  if (actor === undefined) return point;
+  const side = u < actor ? -1 : 1;
+  for (const next of [actor + side * room, actor - side * room]) {
+    const free = !centers.some(([, other]) => {
+      const [a, b] = project(other, camera, aspect);
+      return Math.hypot((next - a) * aspect, v - b) < height * 0.68;
+    });
+    if (free && next > 0.08 && next < 0.92) return unprojectFloor([next, v], camera, aspect, point[1]) ?? point;
+  }
+  return point;
+}
+
 function openBank(x, lanes, aspect) {
   const narrow = aspect < 1;
   const room = Math.min(0.14 / aspect, 0.126);
@@ -101,7 +119,8 @@ export function floorMesh(marks, target, aspect, place, support) {
       aspect,
       place,
     );
-    const at = support ? support(desired, target, aspect, height, bank ? [] : avoid, centers) : desired;
+    const at = support ? support(desired, target, aspect, height, bank ? [] : avoid, centers)
+      : anchorPoint && aspect < 1 ? besideActors(desired, target, aspect, avoid, height, centers) : desired;
     const size = height / project(at, target, aspect)[2];
     const facing = Math.atan2(target[0] - at[0], target[2] - at[2]);
     const paper = /map|pass|card|sketch|notebook|writ|routes|tag|weaving/.test(id);
@@ -221,7 +240,7 @@ export function floorSupport(vertices, place) {
         )
           clear++;
       }
-      if (avoid.some((x) => Math.abs(u - x) * aspect < 0.16)) clear -= 3;
+      if (avoid.some((x) => Math.abs(u - x) < actorRoom(aspect))) clear -= 3;
       if (
         centers.some(([, point]) => {
           const [a, b] = project(point, camera, aspect);
