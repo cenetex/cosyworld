@@ -14,7 +14,7 @@ export const grounds = {
   "road-saronic": "sand", "road-troezen-coast": "sand", "road-athens-marathon": "turf",
   "road-isthmian-grove": "turf", "road-oeta-pass": "grey", "road-scythia": "grey",
   "road-athens-piraeus": "earth", "road-athens-eleusis": "earth", "argolid-road": "straw",
-  "city-road-fork": "earth", oeta: "grey", marathon: "turf", "ajax-grave": "turf",
+  "city-road-fork": "earth", marathon: "turf", "ajax-grave": "turf",
   areopagus: "grey", "bird-wilderness": "turf", "attic-farm": "straw", "argive-farm": "straw",
   "olive-press": "earth", colonus: "turf", aulis: "sand", pagasae: "sand", tauris: "grey",
   "argos-sanctuary": "sand", assembly: "grey",

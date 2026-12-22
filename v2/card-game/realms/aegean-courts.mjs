@@ -49,14 +49,16 @@ function spire(art, x, y, z, h) {
   face(art, x, y, z, .09, h * .16, "#4a3643");
 }
 
-function hearthRoom(art, y, z, r, spring) {
-  arch(art, 0, y, z, r, spring, "#24121f");
-  art.quad([-r, y, z + .01], [r, y, z + .01], [r * .55, y + .42, z + .01], [-r * .55, y + .42, z + .01], "#6b3430");
-  arch(art, 0, y + .42, z + .02, r * .55, spring - .35, "#45202a");
-  arch(art, 0, y + .42, z + .03, r * .3, .14, "#8e3f30");
-  face(art, 0, y + .36, z + .04, r * .46, .1, "#a8723f");
+function hearthRoom(art, y, z, r, spring, x = 0, fire = true) {
+  const at = (u, v, d) => [x + u, y + v, z + d];
+  arch(art, x, y, z, r, spring, "#24121f");
+  art.quad(at(-r, 0, .01), at(r, 0, .01), at(r * .55, .42, .01), at(-r * .55, .42, .01), "#6b3430");
+  arch(art, x, y + .42, z + .02, r * .55, spring - .35, "#45202a");
+  if (!fire) return;
+  arch(art, x, y + .42, z + .03, r * .3, .14, "#8e3f30");
+  face(art, x, y + .36, z + .04, r * .46, .1, "#a8723f");
   for (const i of [-1, 0, 1])
-    art.triangle([i * r * .11 - .05, y + .46, z + .05], [i * r * .11 + .05, y + .46, z + .05], [i * r * .1, y + .66 - Math.abs(i) * .07, z + .05], i ? sun : flame, 4);
+    art.triangle(at(i * r * .11 - .05, .46, .05), at(i * r * .11 + .05, .46, .05), at(i * r * .1, .66 - Math.abs(i) * .07, .05), i ? sun : flame, 4);
 }
 
 function disc(art, x, y, z, r, paint, tag = 0) {
@@ -231,6 +233,85 @@ const courts = {
       stroke([[1.75, y, -2.02], at(i + .5)], "#a8766e", 1.8);
     }
     stroke(Array.from({ length: 22 }, (_, i) => [.85 + i * .086, .8 + .07 * Math.sin(i * 1.5), -1.3]), "#5fb7c4", 4);
+  },
+  pherae(art) {
+    const { block, frieze } = art;
+    for (const s of sides) {
+      spire(art, s * 4.9, .65, -2.6, 5);
+      post(art, s * .86, .65, -3.04, 2.4, .26);
+    }
+    hearthRoom(art, .65, -3.07, .68, 1.5);
+    block(0, 3.05, -3.04, 2.2, .22, .3, linen, linen, shade);
+    frieze(0, 3.74, -1.3, 7.4, .85);
+    pediment(art, 0, 4.05, -1.14, 3.7, 1.05, "#2c5a78", "#efe0c2");
+    disc(art, 0, 4.55, -1.11, .23, gold);
+    for (const s of sides) for (let i = 0; i < 7; i++) {
+      const x = s * (.4 + i * .28), y = 4.5 - i * .045;
+      art.triangle([x, y - .08, -1.1], [x + s * .26, y + .02, -1.1], [x + s * .04, y + .14, -1.1], i % 2 ? "#7fa064" : "#5c8650", 2);
+    }
+  },
+  "mycenae-palace"(art) {
+    const { stroke, triangle } = art;
+    const z = -1.84, hide = "#b9682f";
+    triangle([-1.6, 3.24, z], [1.6, 3.24, z], [0, 4.62, z], "#e8d4b0");
+    stroke([[-1.6, 3.24, z], [0, 4.62, z], [1.6, 3.24, z], [-1.6, 3.24, z]], dark, 4);
+    face(art, 0, 3.3, z + .01, .16, .8, red);
+    face(art, 0, 4.08, z + .02, .3, .1, dark);
+    for (const s of sides) {
+      const at = (u, v) => [s * u, v, z + .03];
+      triangle(at(1.22, 3.34), at(.5, 3.46), at(.3, 3.98), hide);
+      triangle(at(1.22, 3.34), at(.3, 3.98), at(.82, 3.72), hide);
+      disc(art, s * .3, 4.03, z + .04, .15, "#8e4a22");
+      disc(art, s * .26, 4.02, z + .05, .085, hide);
+      stroke([at(.45, 3.8), at(.12, 3.9)], hide, 7);
+      stroke([at(1.02, 3.42), at(.92, 3.28), at(.74, 3.3)], hide, 7);
+      stroke([at(1.2, 3.36), at(1.38, 3.44), at(1.3, 3.7)], hide, 4);
+      for (const y of [1.45, 2.05]) {
+        disc(art, s * 1.18, y, -2.32, .14, gold);
+        disc(art, s * 1.18, y, -2.31, .065, "#2c5a78");
+      }
+    }
+  },
+  "argos-palace"(art) {
+    const { stroke } = art;
+    hearthRoom(art, .65, -4.4, 1.05, 1.55);
+    for (const s of sides) {
+      art.quad([s * .72, .65, -4.34], [s * .9, .65, -4.34], [s * .96, 2.6, -4.34], [s * .66, 2.6, -4.34], red);
+      face(art, s * .81, 2.6, -4.34, .42, .14, linen);
+    }
+    face(art, 0, 3.62, -3.08, 4.4, .42, "#2c5a78");
+    for (let i = -6; i <= 6; i++) {
+      disc(art, i * .34, 3.83, -3.06, .14, linen);
+      disc(art, i * .34, 3.83, -3.05, .06, red);
+    }
+    pediment(art, 0, 4.08, -3.04, 2.3, 1.1, "#a8382f", "#e3a04c");
+    disc(art, 0, 4.55, -3.01, .22, gold);
+    for (let i = 0; i < 10; i++) {
+      const a = i * tau / 10;
+      stroke([[.26 * Math.cos(a), 4.55 + .26 * Math.sin(a), -3], [.42 * Math.cos(a), 4.55 + .42 * Math.sin(a), -3]], linen, 3);
+    }
+  },
+  delphi(art) {
+    const { stroke, triangle } = art;
+    const x = -.34, z = -4.28, bronze = "#b57a3a";
+    hearthRoom(art, 1.29, z, .96, 2.35, x, false);
+    for (const s of sides) {
+      art.quad([x + s * .96, 1.29, z + .06], [x + s * .66, 1.45, z + .06], [x + s * .66, 3.5, z + .06], [x + s * .96, 3.7, z + .06], bronze);
+      for (const y of [1.8, 2.45, 3.1]) disc(art, x + s * .82, y, z + .07, .05, flame);
+    }
+    for (const s of [-1, 0, 1]) stroke([[x, 2.35, z + .08], [x + s * .24, 1.75, z + .08]], gold, 4);
+    face(art, x, 2.33, z + .09, .56, .12, gold);
+    for (const i of [-1, 1]) stroke(Array.from({ length: 9 }, (_, k) => [x + i * .09 + Math.sin(k * .9 + i) * .08, 2.5 + k * .17, z + .1]), "#cfe0e8", 3 - i);
+    face(art, x, 3.82, -3.86, 2.3, .62, "#e8d0ac");
+    for (const [a, b] of [[[-.2, 4.32], [-.2, 3.94]], [[-.2, 4.32], [.2, 4.32]], [[-.2, 4.13], [.14, 4.13]], [[-.2, 3.94], [.2, 3.94]]])
+      stroke([[x + a[0], a[1], -3.84], [x + b[0], b[1], -3.84]], "#8a5a2a", 6);
+    for (const s of sides) {
+      for (let i = 0; i < 6; i++) {
+        const u = x + s * (.45 + i * .11), v = 3.98 + i * .06;
+        triangle([u, v, -3.83], [u + s * .17, v - .02, -3.83], [u + s * .05, v + .15, -3.83], "#4f7a3c", 2);
+      }
+      spire(art, x + s * 4.4, .65, -3.2, 4.6);
+    }
   },
 };
 
