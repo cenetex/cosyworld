@@ -450,7 +450,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 125,
+      "revision": 126,
       "mythic": {
         "oaths": {
           "contested": [
@@ -700,16 +700,16 @@
           "name": "Theban Market Well",
           "exits": [
             "greek-courtyard",
-            "greek-road-theban-stair"
+            "greek-palace"
           ],
           "backdrop": "assets/greek-drama/market-well-day.webp"
         },
         "greek-palace": {
           "name": "Theban Palace Forecourt",
           "exits": [
-            "greek-road-theban-stair",
+            "greek-well",
             "greek-sanctuary",
-            "greek-heracles-altar"
+            "greek-road-theban-stair"
           ],
           "backdrop": "assets/greek-drama/palace-day.webp"
         },
@@ -2128,14 +2128,14 @@
         },
         "greek-road-theban-stair": {
           "name": "The Carved Stair",
-          "seed": "The old steps are too tall to climb. People have cut a narrow stair into their side, from the market well to the palace.",
+          "seed": "The old steps are too tall to climb. People have cut a narrow stair into their side, from the palace up to the altar.",
           "exits": [
-            "greek-well",
-            "greek-palace"
+            "greek-palace",
+            "greek-heracles-altar"
           ],
           "road": [
-            "greek-well",
-            "greek-palace"
+            "greek-palace",
+            "greek-heracles-altar"
           ],
           "backdrop": "assets/greek-drama/lane-theban-stair.webp",
           "backdrops": [
@@ -2670,7 +2670,7 @@
           "sanctuary": true,
           "name": "Zeus’s Altar in the House of Heracles",
           "exits": [
-            "greek-palace"
+            "greek-road-theban-stair"
           ],
           "backdrop": "assets/greek-drama/repertoire-greek-heracles-altar.webp",
           "seed": "In an earlier generation, Lycus holds Thebes while Heracles is away."

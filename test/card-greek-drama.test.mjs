@@ -459,10 +459,10 @@ describe("Before the Burial", () => {
       expect.arrayContaining([WELL, GATE]),
     );
     expect(exits(world, COURTYARD, "vale")).not.toContain(PALACE);
-    expect(exits(world, WELL, "vale")).toEqual([COURTYARD, STAIR]);
-    expect(exits(world, PALACE, "vale")).toEqual([STAIR, SANCTUARY, "greek-heracles-altar"]);
+    expect(exits(world, WELL, "vale")).toEqual([COURTYARD, PALACE]);
+    expect(exits(world, PALACE, "vale")).toEqual([WELL, SANCTUARY, STAIR]);
     expect(availableCards(world)).not.toContain(PALACE);
-    const there = walk(world, WELL, STAIR, PALACE, SANCTUARY);
+    const there = walk(world, WELL, PALACE, SANCTUARY);
     expect(there.actors.vale.place).toBe(SANCTUARY);
   });
 

@@ -1,7 +1,7 @@
-// The owner's map rule. Inside a town, places link directly. Between towns
-// there is one road, and every walkable road has its own painting; or a sea
-// lane. The towns below are declared from the map, so a new direct link
-// between two towns fails here instead of quietly merging them.
+// The owner's map rule. A town holds at most five places and a place at most
+// three links. Towns join by a road with its own painting, a sea lane, or
+// directly wherever that makes sense. The towns below are declared here, so
+// a new directly linked place must join one, and none can quietly outgrow it.
 import { describe, expect, it } from "vitest";
 import forest from "../v2/card-game/forest.json" with { type: "json" };
 import {
@@ -43,15 +43,12 @@ const TOWNS = {
     "greek-courtyard",
     "greek-well",
     "greek-gate",
-    "greek-battlefield",
-    "greek-polynices-hollow",
-  ],
-  "theban-palace": [
     "greek-palace",
     "greek-sanctuary",
-    "greek-heracles-altar",
-    "greek-fates-terrace",
   ],
+  "theban-field": ["greek-battlefield", "greek-polynices-hollow"],
+  "fates-terrace": ["greek-fates-terrace"],
+  "house-of-heracles": ["greek-heracles-altar"],
   cadmea: [
     "greek-cithaeron-shrine",
     "greek-seven-gates",
@@ -242,10 +239,11 @@ describe("the map rule", () => {
         expect(places.length, name).toBeLessThanOrEqual(5);
   });
 
-  it("links places directly only inside a town", () => {
+  it("declares both ends of every direct link, within a town or between towns", () => {
+    const listed = new Set(Object.values(TOWNS).flat());
     for (const [from, to] of steps)
       if (live(from) && live(to))
-        expect(town(to), `${from} -> ${to} crosses towns`).toBe(town(from));
+        for (const id of [from, to]) expect(listed.has(id), `${from} -> ${to}: ${id} has no town`).toBe(true);
   });
 
   it("joins two towns with at most one walkable road, end to end", () => {

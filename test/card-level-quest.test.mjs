@@ -141,7 +141,7 @@ describe("one level quest per traveler", () => {
     const s = atPond(5);
     s.sharedVersion = 1;
     const a = s.actors.vale;
-    a.place = "greek-road-theban-stair";
+    a.place = "greek-well";
     a.visited.push(a.place);
     a.levelQuest = { level: 3, since: 0, target: "greek-palace", earned: [] };
     const pending = reload(walk(s, "greek-palace"));

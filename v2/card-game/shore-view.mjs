@@ -21,6 +21,7 @@ import {
 import { walkTime, walkEase, walkShot } from "./walk-camera.mjs";
 import { stageLight } from "./stage-light-view.mjs";
 import { previewSign, realmPlaces, worldOrigin } from "./realm-routes.mjs";
+import { seesLastStone } from "./landscape/last-stone.mjs";
 import { stageInk } from "./stage-ink.mjs";
 import { inkPainter, inkPainterChosen } from "./ink-painter.mjs";
 import { dayMist, fogView } from "./black-fog.mjs";
@@ -336,7 +337,7 @@ export function createShoreView({
     const request = (device.request = {});
     device.region = key;
     try {
-      const streamed = region.streamed || trip?.route || neighbors.length ||
+      const streamed = region.streamed || trip?.route || neighbors.length || seesLastStone(site) ||
         local.doors?.jocasta || (site.id === "behind-station" && (local.doors.parlour || local.doors.kitchen));
       let batches, rooms, sampleLights;
       if (streamed) {

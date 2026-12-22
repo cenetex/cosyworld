@@ -212,6 +212,11 @@ function traveler(engine, world, actor = "vale") {
         else standAside(t.world, "move", { target }, actor) && t.act("move", { target });
       return t;
     },
+    seek(id) {
+      for (let i = 0; i < 12 && t.world.actors[id].place !== here(); i++)
+        t.walk(t.world.actors[id].place);
+      return t;
+    },
     recoverShovel() {
       const [item] = rites[2];
       const road = t.world.items[item].holder;
@@ -317,7 +322,7 @@ for (const name of ["local", "shared"])
     t.recoverShovel();
     expect(t.world.items[spade].holder).toBe("vale");
     expect(sameDeed(t.world, done)).toEqual(done);
-    t.act("give", { item: spade, target: mourner });
+    t.seek(mourner).act("give", { item: spade, target: mourner }, 0);
     expect(sameDeed(t.world, done)).toEqual(done);
     for (const [item] of rites)
       if (t.world.items[item].holder !== "vale")

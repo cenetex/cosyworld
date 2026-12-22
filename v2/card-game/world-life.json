@@ -24,7 +24,7 @@
     "bread": "greek-bread",
     "water": "greek-water-jar",
     "wheat": "greek-wheat",
-    "road": ["greek-courtyard", "greek-well", "greek-road-theban-stair", "greek-palace", "greek-sanctuary"]
+    "road": ["greek-courtyard", "greek-well", "greek-palace", "greek-sanctuary"]
   },
   "sharedWalks": {
     "greek-market-neighbor": {

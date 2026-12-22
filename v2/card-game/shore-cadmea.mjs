@@ -228,7 +228,8 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
   const lanes = [-27,-39];
   for (let j=0; j<37; j++) {
     const rear = j>=16 && j<26;
-    const x = rear ? (j<21 ? -41 : 46) + (j-16)%5*3.6 : j<16 ? -47+j*3.1 : 41+(j-26)*3.2;
+    if (rear && j < 21) continue;
+    const x = rear ? 46 + (j-21)*3.6 : j<16 ? -47+j*3.1 : 41+(j-26)*3.2;
     if (openCourt && Math.abs(x-cx) < 7.5 || !rear && Math.abs(x-54.5) < 7.5 || lanes.some(at => Math.abs(x-at) < 3.3)) continue;
     const z = rear ? -31+.72*Math.cos(j*23) : roadDepth(x)-10.4-1.8*Math.cos(j*23);
     const h = roadHeight(x) + (rear ? 5.6 : 2.1) + 2.5*Math.sin(j*37)**2;

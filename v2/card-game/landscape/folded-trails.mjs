@@ -51,14 +51,9 @@ const lanes = {
   "greek-corinth": {
     "greek-road-isthmian-grove": { turns: [[118.4, -33], [114, -43], [109, -57], [110, -75]], rejoin: [118, -93] },
   },
-  "greek-heracles-altar": {
-    "greek-palace": { turns: [[-54.2, -80, 5.2], [-54, -73, 4.95], [-51.6, -68.9, 4.5]] },
-  },
-  "greek-palace": {
-    "greek-road-theban-stair": { turns: [[-43, -68.6, 3.8], [-40.4, -74, 3.4]] },
-  },
   "greek-road-theban-stair": {
-    "greek-well": { turns: [[-42, -78, 3.42], [-41.8, -71, 3.36], [-39.4, -67.2, 2.64]] },
+    "greek-heracles-altar": { turns: [[-50, -86.2, 5.6], [-46.4, -87, 6.4], [-43.6, -88.8, 7.1]] },
+    "greek-palace": { turns: [[-54.4, -80, 5.2], [-54, -73, 4.95], [-51.6, -68.9, 4.5]] },
   },
   // Down from the harbour road past the end of the station yard's back wall,
   // then across the front of the yard to the pond: not through the yard.

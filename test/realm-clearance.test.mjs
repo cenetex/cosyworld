@@ -32,6 +32,8 @@ const crossings = [
   ["greek-greek-camp", "greek-trojan-camp-lane"], ["greek-aether", "greek-aether-asphodel"],
   ["greek-aether-asphodel", "greek-aether-bank"], ["greek-cithaeron-shrine", "greek-seven-gates"],
   ["greek-argive-jury", "greek-mycenae-palace"],
+  ["greek-palace", "greek-well"], ["greek-palace", "greek-road-theban-stair"],
+  ["greek-heracles-altar", "greek-road-theban-stair"],
   ["pond", "greek-ship"], ["greek-harbor", "greek-ship"], ["greek-piraeus", "greek-ship"],
   ["attic", "pond"], ["attic", "forest-cottage"], ["forest-cottage", "loft"], ["behind-station", "boardyai-parlour"],
   ["wilderness-mirror-tarn", "wilderness-whispering-glade"], ["greek-divine-heights", "solar-cloud-landing"],
