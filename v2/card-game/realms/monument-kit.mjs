@@ -80,24 +80,29 @@ export function greatSteps(art, { x, side, base, rise, run, count, end, back, fr
     stroke([[side * a, y + rise - .015, front + .02], [side * Math.min(end, a + run), y + rise - .015, front + .02]], "#e2bd98", 5.5);
     stroke([[side * a + .015, y, front + .02], [side * a + .015, y + rise - .02, front + .02]], "#c49a7c", 4.5);
   }
-  const climb = flight.rise, tread = climb * run / rise, deep = flight.width, z = front + deep + .004;
-  const at = (u, v, lift = 0) => [side * u, v, z + lift];
-  for (let k = 0; k < Math.round((count * rise - flight.from * rise / run) / climb); k++) {
-    const a = x + flight.from + k * tread, b = a + tread + .004, top = base + (k + 1) * climb;
-    if (b > end) break;
-    const from = Math.max(base, top - climb - .22), to = Math.max(base, top - .22), dip = climb * (.34 + roll() * .08);
-    const mid = a + tread * .5, edge = [[a, top], [a + tread * .2, top - dip * .8], [mid, top - dip], [a + tread * .8, top - dip * .8], [b, top]];
-    const under = u => from + (to - from) * (u - a) / (b - a);
-    for (let i = 1; i < edge.length; i++) {
-      const [p, q] = edge[i - 1], [r, t] = edge[i];
-      quad(at(p, under(p)), at(r, under(r)), at(r, t), at(p, q), "#7d5f52");
-      quad(at(p, q, .002), at(r, t, .002), [side * r, t, front], [side * p, q, front], "#e6c093");
+  const climb = flight.rise, tread = climb * run / rise, z = front + flight.width, start = x + flight.from;
+  const at = (u, v, lift = 0) => [side * u, v, z + lift], cut = (u, v, lift = 0) => [side * u, v, front + lift];
+  const body = (a, b, top) => {
+    for (let i = 0; base + i * rise < top - .01; i++) {
+      const y = base + i * rise, h = Math.min(top, y + rise);
+      quad(at(a, y), at(b, y), at(b, h), at(a, h), i % 2 ? "#6e5a5c" : "#574852");
+      if (i) stroke([at(a, y, .005), at(b, y, .005)], ink, 2.6);
     }
-    quad([side * a, from, front], at(a, from), at(a, top), [side * a, top, front], "#b08a70");
-    stroke(edge.map(([p, q]) => at(p, q, .006)), "#ffdfa8", 3.2);
-    stroke(edge.map(([p, q]) => at(p, q - .045, .007)), "#3a2830", 2.6);
-    stroke([at(a, from, .006), at(a, top, .006)], "#4a3038", 1.3);
-    stroke([at(a, from, .006), at(b, to, .006)], "#3a2830", 2);
+  };
+  slab(art, chipped(roll, x, start, base + .012, base + rise, .07), z, flight.width + .1, { ...giant, face: "#574852", lit: "#b89c88" }, .07, 3);
+  const steps = Math.floor((end - start) / tread);
+  for (let k = 0; k < steps; k++) {
+    const a = start + k * tread, b = k === steps - 1 ? end : a + tread, top = base + (k + 1) * climb, mid = (a + b) / 2;
+    const dip = climb * (.26 + roll() * .12), low = top - dip;
+    body(a, b, low);
+    quad(at(a, low), at(b, low), cut(b, top - dip * .4), cut(a, top - dip * .4), "#dcb894");
+    quad(at(a + tread * .22, low, .003), at(b - tread * .16, low, .003), cut(b - tread * .2, low + .02), cut(a + tread * .26, low + .02), "#f0d0a4");
+    quad(cut(a, low - climb), at(a, low - climb), at(a, low), cut(a, top - dip * .4), "#8b6d64");
+    quad(cut(a, top - dip * .4, .006), cut(b, top - dip * .4, .006), cut(b, top + climb * 1.1, .006), cut(a, top + climb * .5, .006), "#30252f");
+    stroke([at(a, low, .006), at(mid, low - .02, .006), at(b, low, .006)], "#ffdfa8", 3);
+    stroke([at(a, low - climb, .006), at(a, low, .006)], "#3a2830", 1.8);
+    if (roll() > .45) stroke([at(mid, low - .07, .006), at(mid + (roll() - .5) * .12, low - .2, .006)], giant.stain, 2.2);
+    if (k % 4 === 3) stroke([at(b, base, .006), at(b, base + rise * Math.floor((k + 1) / 4), .006)], ink, 2.4);
   }
 }
 

@@ -706,7 +706,6 @@ export function aegeanView(art, name, night, berthed = false) {
   }
   if (name==="mycenae-palace") {
     for (const [x,w,h] of [[-4.6,1.3,6.1],[4.7,1.25,5.3]]) scarp(art,x,-5.2,w,h,["#3e3846","#544a54","#6c5d60","#8a7668"]);
-    for (const s of sides) scarp(art,s*2.03,-10.58,.92,s>0?7.73:6.47,ridge);
   }
   if (name==="athens") {
     quarter(art,-1,3,-7.84,"#f1d4a9",night);
