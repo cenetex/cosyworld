@@ -14,17 +14,17 @@ const grades = {
 };
 const cities = [
   [/^greek-(road-athens-piraeus|piraeus|athens-harbor|road-athens-harbor)$/, "piraeus"],
-  [/^greek-(athens|academy.*|civic-avenue|city-road-fork|north-gate|assembly|acropolis|areopagus|demos-house|thinkery|jury-house|festival)$/, "athens"],
-  [/^greek-(attic-farm|acharnae.*|wine-press|olive-press|colonus|marathon|road-(athens|colonus)-(colonus|marathon))$/, "attica"],
-  [/^greek-(eleusis.*|road-(athens|piraeus|colonus|cithaeron)-eleusis)$/, "eleusis"],
-  [/^greek-(harbor|courtyard|well|palace|gate|battlefield|sanctuary|fates-terrace|cithaeron.*|road-thebes|polynices-hollow|cadmea-street|seven-gates|oedipus-court|jocasta-rooms|heracles-altar)$/, "thebes"],
-  [/^greek-(argolid-road|argos-.*|argive-.*|mycenae-.*)$/, "argos"],
+  [/^greek-(athens|academy.*|civic-avenue|city-road-fork|north-gate|assembly|acropolis|areopagus|demos-house|thinkery|jury-house|festival|road-(potters-lane|assembly-stair|academy-walk|academy-passage))$/, "athens"],
+  [/^greek-(attic-farm|acharnae.*|wine-press|olive-press|colonus|marathon|road-market-track|road-(athens|colonus)-(colonus|marathon))$/, "attica"],
+  [/^greek-(eleusis.*|road-(barley-track|descent)|road-(athens|piraeus|colonus|cithaeron)-eleusis)$/, "eleusis"],
+  [/^greek-(harbor|courtyard|well|palace|gate|battlefield|sanctuary|fates-terrace|cithaeron.*|road-thebes|polynices-hollow|cadmea-street|seven-gates|oedipus-court|jocasta-rooms|heracles-altar|road-theban-stair)$/, "thebes"],
+  [/^greek-(argolid-road|argos-.*|argive-.*|mycenae-.*|road-argos-.*)$/, "argos"],
   [/^greek-(corinth|road-isthmian-grove)$/, "corinth"],
   [/^greek-(troezen|road-(troezen-coast|saronic))$/, "troezen"],
   [/^greek-(delphi|ion-court|road-sacred-way)$/, "delphi"],
   [/^greek-(pherae|pagasae|thetis)$/, "thessaly"],
   [/^greek-(trachis|oeta|road-oeta-pass)$/, "trachis"],
-  [/^greek-(troy|greek-camp|trojan-.*|troy-beach|ajax-.*)$/, "troy"],
+  [/^greek-(troy|greek-camp|trojan-.*|troy-beach|ajax-.*|road-ditch-path)$/, "troy"],
 ];
 
 const plain = Object.freeze([0, 0, 0, 0, 1, 0, 0]);

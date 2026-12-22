@@ -26,7 +26,8 @@ function at(id) {
 // The harbour and Piraeus reach the pond aboard the Charybdis, a voyage no one walks.
 const crossings = [
   ["greek-acropolis", "greek-athens"], ["greek-olive-press", "greek-wine-press"],
-  ["greek-eleusis", "greek-eleusis-lower-precinct"], ["greek-eleusis-lower-precinct", "greek-underworld"],
+  ["greek-eleusis", "greek-eleusis-lower-precinct"], ["greek-eleusis-lower-precinct", "greek-road-descent"],
+  ["greek-road-descent", "greek-underworld"],
   ["greek-greek-camp", "greek-trojan-camp-lane"], ["greek-aether", "greek-aether-asphodel"],
   ["greek-aether-asphodel", "greek-aether-bank"], ["greek-cithaeron-shrine", "greek-seven-gates"],
   ["greek-argive-jury", "greek-mycenae-palace"],

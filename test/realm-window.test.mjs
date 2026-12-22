@@ -286,7 +286,7 @@ it("omits the whole hull where the Willowbrook camera crosses the berth", async 
   }
 });
 
-it("clears the whole tree where the academy road crosses the left trunk", async () => {
+it("clears each whole tree where an academy road crosses its trunk", async () => {
   const { site, style, view } = landscape().at("greek-academy");
   const { neighbors, roads } = view();
   const mark = (key, settings, build) => {
@@ -302,7 +302,7 @@ it("clears the whole tree where the academy road crosses the left trunk", async 
   const { rooms } = await prepareRealm(site, style, null, mark, neighbors, roads);
   const { vertices } = rooms.find(room => room.current).part;
   expect(vertices.includes(501)).toBe(false);
-  expect(vertices.includes(502)).toBe(true);
+  expect(vertices.includes(502)).toBe(false);
 });
 
 it("keeps real town silhouettes across budgets and hides undiscovered towns", () => {

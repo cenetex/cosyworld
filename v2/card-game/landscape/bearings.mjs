@@ -42,20 +42,23 @@ street("ruby-high-", "courtyard", "greenhouse", "science-lab");
 const greek = (...line) => street("greek-", ...line);
 district("greek-", [
   ["fates-terrace", -78, 6, -74], ["polynices-hollow", -4.65, -.3, -83],
-  ["jocasta-rooms", 51, 4.98, -80.45], ["heracles-altar", 67, 5.1, -77],
+  ["jocasta-rooms", 51, 4.98, -80.45], ["heracles-altar", -52, 5.1, -90],
+  ["road-theban-stair", -37, 2.9, -84], ["road-potters-lane", 80, 1.15, -72],
+  ["road-argos-mycenae", 63, 1.45, -29], ["road-argos-corinth", 94, 2.6, -18],
   ["road-cithaeron-eleusis", 36, 3.3, -123], ["piraeus", 55, 0, -40],
   ["civic-avenue", 72, .86, -52], ["north-gate", 105, .86, -42],
   // The Demos house stands against the Assembly, and the jury house against the
   // Thinkery, each on its neighbour's own floor, so one walks straight across.
-  ["demos-house", 130.9, .86, -43.2], ["thinkery", 117, .68, -62], ["jury-house", 106.3, .68, -62],
+  ["demos-house", 144.7, .86, -43.2], ["thinkery", 131, .68, -70], ["jury-house", 120.3, .68, -70],
   // The stall lies straight up the market lane, behind Acharnae's own square.
-  ["acharnae-stall", 122.9, 1.13, -157],
+  ["acharnae-stall", 154.34, 1.13, -157],
   // The olive press stands right beside the wine press, on the same floor.
-  ["olive-press", 94.74, 1.13, -142.41],
+  ["olive-press", 110.94, 1.13, -142.41],
   ["academy", 91, 1.65, -91], ["academy-porch", 75, 1.65, -94],
   ["academy-court", 59, 1.65, -98], ["academy-walk", 44, 1.65, -101],
   // The gallery and the workshop share one floor and one colonnade.
-  ["academy-workshop", 29, 1.45, -99], ["academy-gallery", 17.6, 1.45, -99],
+  ["road-academy-walk", 112, 1.8, -106], ["road-academy-passage", 30, 1.5, -100],
+  ["academy-workshop", 15, 1.45, -99], ["academy-gallery", 3.6, 1.45, -99],
   // The Sacred Way runs round the north shore of the Piraeus inlet, not out in its water.
   ["road-sacred-way", 56, 1.4, -65], ["delphi", 39, 2.2, -58],
   ["ion-court", 23, 3.4, -57], ["oeta", 21, 2.65, -49],
@@ -70,15 +73,16 @@ district("greek-", [
   // The Trojan camp lies straight behind Troy's gate, so the opened gate leads into it
   // (its standing point in line with the gate).
   ["troy", -100, .8, -33], ["trojan-camp", -99.1, .5, -50], ["greek-camp", -83, 0.4, -32],
-  ["trojan-camp-lane", -82, 0.3, -14], ["ajax-landing", -69, 0, -45],
+  ["road-ditch-path", -82.5, .35, -18], ["trojan-camp-lane", -82, 0.3, -4], ["ajax-landing", -69, 0, -45],
   // Ajax's household stands straight on down the camp lane, its grave off to the west.
-  ["ajax-household", -82, 0.3, 1], ["ajax-grave", -95, 0.8, -7],
+  ["ajax-household", -82, 0.3, 11], ["ajax-grave", -95, 0.8, 3],
   ["road-royal", -117, 1.1, -44], ["susa", -133, 1.4, -42],
   ["tauris", -54, 0, -28], ["road-scythia", -58, 1.1, -11], ["scythian-crag", -69, 2.4, -23],
-  ["divine-heights", 161, 3.45, -141],
+  ["divine-heights", 170, 3.45, -161],
   // The underworld lies straight behind the Lower Precinct's bronze door, so the
   // opened door leads into it; the rest of the hereafter keeps its place around it.
-  ["underworld", 74.2, .6, -147], ["aether-bank", 59.2, -.1, -155],
+  ["road-descent", 74.2, .9, -147],
+  ["underworld", 74.2, .6, -162], ["aether-bank", 59.2, -.1, -155],
   ["aether", 43.2, -.2, -158], ["aether-asphodel", 52.2, .5, -169], ["aether-reeds", 47.2, -.3, -147],
   ["ship", 18, 0, 4], ["scylla", -51, 0, -46], ["lemnos", -55.5, 0, -54.5],
   ["thrace", -60, 0, -39], ["troy-beach", -67, 0, -35], ["aulis", -43, 0, -31],
@@ -87,11 +91,12 @@ district("greek-", [
 greek("piraeus", "road-athens-piraeus", "city-road-fork");
 greek("piraeus", "road-saronic");
 greek("north-gate", "road-athens-marathon", "marathon");
-greek("north-gate", "assembly");
+greek("north-gate", "road-assembly-stair", "assembly");
+district("greek-", [["road-assembly-stair", 119.5, .86, -41], ["assembly", 134, .86, -42]]);
 greek("road-cithaeron-eleusis", "eleusis", "road-athens-eleusis", "athens", "acropolis", "areopagus");
 greek("acropolis", "festival");
-greek("eleusis", "eleusis-lower-precinct", "attic-farm", "colonus", "road-isthmian-grove");
-greek("attic-farm", "wine-press", "acharnae", "bird-wilderness");
+greek("eleusis", "eleusis-lower-precinct", "road-barley-track", "attic-farm", "colonus", "road-isthmian-grove");
+greek("attic-farm", "wine-press", "road-market-track", "acharnae", "bird-wilderness");
 
 district("hoppycat-", [
   ["signal-jetty", 49, 0, 36], ["settled-light-theatre", 66, .6, 31],

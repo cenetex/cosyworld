@@ -59,7 +59,7 @@ it("keeps both chimney caps and the glass gable visible on arrival at school", a
 });
 
 const junctions = [
-  { from: "greek-oedipus-court", to: "greek-heracles-altar" },
+  { from: "greek-palace", to: "greek-heracles-altar" },
   { from: "greek-cithaeron-shrine", to: "greek-road-cithaeron-eleusis" },
   { from: "greek-battlefield", to: "greek-polynices-hollow" },
   { from: "solar-cloud-landing", to: "wilderness-cairn-pass" },
@@ -242,7 +242,7 @@ it("opens the forecourt onto Jocasta's actual room only when accessible", async 
   expect(collisionProbe(open, z - 12)(...ray)).toBeUndefined();
   const known = () => false;
   const { neighbors, roads } = realmWindow({ ...input(yard.id), traveler: "vale" }, yard, null, known, known);
-  expect(neighbors.map(n => n.site.id)).toContain("greek-heracles-altar");
+  expect(neighbors.map(n => n.site.id)).not.toContain("greek-heracles-altar");
   expect(neighbors.some(n => n.site.id === room.id)).toBe(false);
   const loaded = await prepareRealm(yard, style(yard), null, undefined, neighbors, roads);
   const hit = collisionProbe(loaded, z - 16);

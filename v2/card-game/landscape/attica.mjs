@@ -28,12 +28,12 @@ const farm = ["attic-farm", 0.71, 0.25], port = ["piraeus", 0, 0];
 ridge(port, ["road-athens-piraeus", 0.86, -1], ["city-road-fork", 0.86, -2.3]);
 ridge(["road-saronic", 0.47, 1.4], port);
 ridge(gate, ["road-athens-marathon", 0.66, -1], ["marathon", 0, 0]);
-ridge(gate, ["assembly", 0.86, -3.8]);
+ridge(gate, ["road-assembly-stair", 0.86, -3.2], ["assembly", 0.86, -3.8]);
 ridge(athens, acropolis, ["areopagus", 1.74, -2.12]);
 ridge(["festival", 1.18, -2.67], acropolis);
 ridge(["road-cithaeron-eleusis", 2.65, -4], eleusis, ["road-athens-eleusis", 0.86, -1.2], athens);
-ridge(eleusis, ["eleusis-lower-precinct", 0.51, -1.1], farm, ["colonus", 1.37, -0.48], ["road-isthmian-grove", 1.03, -1.83]);
-ridge(farm, ["wine-press", 0.48, 1.59], ["acharnae", 0.48, 0.09], ["bird-wilderness", 1.32, -1.55]);
+ridge(eleusis, ["eleusis-lower-precinct", 0.51, -1.1], ["road-barley-track", 0.61, -0.4], farm, ["colonus", 1.37, -0.48], ["road-isthmian-grove", 1.03, -1.83]);
+ridge(farm, ["wine-press", 0.48, 1.59], ["road-market-track", 0.48, 0.8], ["acharnae", 0.48, 0.09], ["bird-wilderness", 1.32, -1.55]);
 
 export function atticaLink(a, b) {
   if (!a.startsWith("greek-") || !b.startsWith("greek-")) return;
@@ -424,7 +424,7 @@ export function buildAttica(kit, link, night) {
           h * 0.36, 0.35 - j * 0.049, 0.03, undefined, 1, 8);
     }
   }
-  if (/festival|colonus|eleusis-lower-precinct\/greek-attic-farm/.test(link.key)) {
+  if (/festival|colonus|eleusis-lower-precinct\/greek-road-barley-track/.test(link.key)) {
     const [x, y, z] = link.ends[11 + Math.floor(roll(40) * 17)];
     const w = z - 1.26;
     box("#8a5844", [x, y + 0.5, w - 0.17], [0.84, 1.2, 0.49]);

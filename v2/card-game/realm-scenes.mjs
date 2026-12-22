@@ -149,6 +149,8 @@ greek("lemnos sicily thetis", 3.65, 1.38, -.12, -.11);
 greek("ship scylla", 4.54, 1.63, -.12, -.11);
 greek("oeta acropolis fates-terrace divine-heights marathon scythian-crag bird-wilderness", 4.42, 1.58, .13, .11);
 greek("road-athens-piraeus road-athens-eleusis road-cithaeron-eleusis road-royal road-scythia argolid-road", 3.93, 1.36, -.15, .11);
+greek("road-theban-stair road-assembly-stair road-descent", 3.54, 1.3, .08, -.06);
+greek("road-argos-corinth road-argos-mycenae road-potters-lane road-academy-walk road-academy-passage road-barley-track road-market-track road-ditch-path", 3.6, 1.3, -.14, .08);
 greek("road-sacred-way road-athens-marathon road-isthmian-grove road-oeta-pass road-troezen-coast road-saronic", 4.23, 1.46, .17, -.1);
 
 const cells = new Map([...realmPlaces].map((id) => {
