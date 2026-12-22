@@ -390,6 +390,7 @@ void main(){
    float strength=focal.w*(1.-.2*darkness);
    vec3 dim=realm==3?vec3(.66,.6,.8):mix(vec3(.66,.68,.84),vec3(.82,.84,.95),darkness);
    if(!indoors && realm!=3)dim=vec3(1.);
+   if(indoors && panes[0].w<=0.)dim=mix(dim,vec3(1.),.7);
    vec3 sunPool=indoors?vec3(1.2,1.11,.93):vec3(1.14,1.07,.93);
    vec3 warmPool=realm==3?vec3(1.12,1.14,1.3):mix(sunPool,realm==2?vec3(2.1,1.55,1.):vec3(1.5,1.7,2.),darkness);
    c*=mix(vec3(1.),mix(dim,warmPool,pool),strength);
