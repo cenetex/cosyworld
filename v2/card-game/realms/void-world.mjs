@@ -419,6 +419,54 @@ function shelter(g, id, number, family) {
   }
 }
 
+// Depth of field from the place's own seed: a broken kerb, asphodel and far stones.
+function meadow(g, random, tint, [clumps, stones]) {
+  const { drum, strip, glint } = masonry(g);
+  const [shade, body, light] = tint;
+  for (let i = 0; i < 13; i++) {
+    const a = Math.PI + (i - 6) * .19, r = .2 + .13 * random(i, 61);
+    const [x, , z] = ring(0, 0, 0, 4.66, a);
+    const foot = along(5, (t) => ring(x, .3, z, r, a + t * tau));
+    const top = along(5, (t, j) => ring(x, .69 + .42 * random(i, 62) + .09 * random(i, 63 + j % 5), z, r * .72, a + t * tau));
+    strip(foot, top, [ink, "#514a78", "#3b365d"]);
+    for (let j = 0; j < 5; j++) g.triangle(top[j], top[j + 1], [x, top[0][1], z], "#655b91", 6);
+    g.stroke(top, light, 1.3);
+  }
+  for (let c = 0; c < clumps; c++) {
+    const a = Math.PI + (c - (clumps - 1) / 2) * (1.92 / (clumps - 1)) + .12 * (random(c, 71) - .5);
+    const [cx, , cz] = ring(0, 0, 0, 3.55 + .8 * random(c, 72), a);
+    if (cz > -1.9) continue;
+    const count = 2 + Math.floor(random(c, 73) * 4), tall = .3 + .5 * random(c, 74);
+    for (let j = 0; j < count; j++) {
+      const x = cx + .5 * (random(c, 80 + j) - .5), z = cz + .3 * (random(c, 90 + j) - .5);
+      const h = .65 + tall * (.7 + .5 * random(c, 100 + j)), lean = .2 * (random(c, 110 + j) - .5);
+      g.stroke([[x, .65, z], [x + lean * .3, (.65 + h) / 2, z], [x + lean, h, z]], "#6f9f8c", 2);
+      for (const side of [j % 2 ? -1 : 1]) g.triangle([x, .66, z], [x + side * .2, .93, z], [x + side * .05, .7, z + .05], "#4d7c73", 5);
+      for (let k = 0; k < 2; k++) {
+        const u = x + lean - lean * .15 * k, v = h - .13 * k, w = .055 + .012 * k;
+        g.triangle([u - w, v, z], [u, v + .12, z], [u + w, v, z], k ? light : "#fff4d6", 3);
+      }
+    }
+  }
+  for (let i = 0; i < stones; i++) {
+    const side = i % 2 ? 1 : -1, far = random(i, 121);
+    const x = side * (3.4 + 2 * random(i, 122) + 6 * far), z = -7.5 - 13 * far - .45 * i;
+    const y = 1.5 + (1.4 + 3.6 * far) * random(i, 123), r = .5 + far + .5 * random(i, 124);
+    const rim = (dy, k, n) => along(7, (t, j) =>
+      ring(x, Math.max(.05, y + dy), z, r * k * (.8 + .4 * random(i, n + j % 7)), t * tau));
+    const top = rim(0, 1, 130), under = rim(-.45 * r, .65, 140);
+    strip(top, under, [body, shade, body]);
+    strip(under, along(7, () => [x + .3 * r * (random(i, 125) - .5), Math.max(.04, y - 1.7 * r), z]), [ink, shade]);
+    for (let j = 0; j < 7; j++) g.triangle([x, y, z], top[j], top[j + 1], j % 2 ? "#6c639c" : "#7c72ac", 6);
+    g.stroke(top, light, 2.4);
+    if (random(i, 126) > .45) {
+      drum(x - side * .2 * r, y, z - .2, r * .52, .25 + .3 * r, body, 6);
+      drum(x - side * .2 * r, y + .25 + .3 * r, z - .2, r * .3, .18, light, 5);
+    }
+    if (i % 3 === 0) glint([x + side * .5 * r, y + .3 + .5 * random(i, 127), z], .12, light);
+  }
+}
+
 export function voidWorld(g, { id, seed, painting, scenery }) {
   const { stroke } = g, { drum, glint, strip } = masonry(g);
   const number = voidNumber(id);
@@ -458,6 +506,7 @@ export function voidWorld(g, { id, seed, painting, scenery }) {
     : [8,13,19,21].includes(number) ? 4 : number < 5 ? 5 : 6;
   const glade = district % 4;
   shelter(g, id, number, family);
+  meadow(g, random, facades[family] ?? ["#423d68", "#6a5f9c", "#c9b7f0"], number < 2 ? [3, 2] : frontier ? [5, 3] : [7, 7]);
   for (let i = 0; i < 12; i++) {
     if (i >= 4 && i < 8) continue;
     if (frontier && (i === 0 || i === 11 || i === 2)) continue;
