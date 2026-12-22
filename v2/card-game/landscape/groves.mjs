@@ -10,40 +10,53 @@ function crown({ quad }, x, y, z, size, colors) {
   for (let k = 0; k < 9; k++) {
     const a = k * 2.4 + x,
       reach = k === 8 ? 0 : size * (0.58 + 0.17 * Math.cos(a));
-    const w = size * (k === 8 ? 0.74 : 0.54 + 0.11 * Math.sin(a * 4));
+    const w = size * (k === 8 ? 0.8 : 0.58 + 0.1 * Math.sin(a * 4));
     const center = [
       x + reach * Math.sin(a),
       y + size * (k * 0.113 - 0.24 + 0.16 * Math.cos(k * 4)),
       z + reach * Math.cos(a),
     ];
     const point = (i, r, h) => {
-      const t = a + (i * Math.PI) / 5;
+      const t = a + (i * Math.PI) / 4;
       return [
         center[0] + w * r * Math.sin(t),
         center[1] + w * h,
         center[2] + w * r * Math.cos(t),
       ];
     };
-    const edge = (i) =>
-      point(i, i % 2 ? 0.86 : 1.04, -0.09 + 0.19 * Math.sin(a + (i % 10) * 7));
-    const top = point(0, 0.1, 0.62),
+    const lump = (i) => Math.sin(a * 5 + (i % 8) * 2.3);
+    const rim = (i) => point(i, 1.02 + 0.13 * lump(i), -0.06 + 0.12 * lump(i + 3));
+    const shoulder = (i) => point(i + 0.5, 0.7 + 0.1 * lump(i + 5), 0.43 + 0.07 * lump(i));
+    const top = point(0, 0.1, 0.68),
       bottom = point(1, 0.16, -0.56);
-    for (let i = 0; i < 10; i++) {
-      const u = edge(i),
-        v = edge(i + 1);
-      const sun = 0.94 + 0.24 * Math.cos(a + i * 0.63);
-      quad(foliage(colors[k < 3 ? 1 : 2]), [u, top, v, bottom], undefined, [
-        0.72 * sun,
-        1.15 * sun,
-        0.72 * sun,
-        0.37,
+    const sun = 0.98 + 0.18 * Math.cos(a);
+    const body = foliage(colors[k < 3 ? 0 : 1]),
+      cap = foliage(colors[k < 3 ? 1 : 2]);
+    for (let i = 0; i < 8; i++) {
+      quad(cap, [rim(i), rim(i + 1), shoulder(i), shoulder(i - 1)], undefined, [
+        0.74 * sun,
+        0.74 * sun,
+        1.08 * sun,
+        1.08 * sun,
       ]);
-      const tip = point(i + 0.31, 1.16, -0.29 - 0.22 * Math.cos(2 * i + a));
+      if (i % 2) continue;
+      quad(cap, [shoulder(i - 1), shoulder(i), shoulder(i + 1), top], undefined, [
+        1.04 * sun,
+        1.08 * sun,
+        1.04 * sun,
+        1.3 * sun,
+      ]);
+      quad(body, [rim(i), rim(i + 1), rim(i + 2), bottom], undefined, [
+        0.66,
+        0.7,
+        0.66,
+        0.4,
+      ]);
       quad(
-        foliage(colors[i % 3]),
-        [point(i, 0.68, 0.24), u, tip, v],
+        foliage(colors[(i / 2) % 3]),
+        [rim(i), point(i + 0.45, 1.3, -0.34), rim(i + 1), point(i + 0.55, 1.02, 0.22)],
         undefined,
-        [0.63, 0.84, sun, 0.85],
+        [0.68, 0.9, sun, 1.1],
       );
     }
   }

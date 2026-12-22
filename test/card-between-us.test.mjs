@@ -20,13 +20,13 @@ describe("between us", () => {
   it("tells both directions in the speaker's own words, newest first", () => {
     const world = returnVisitWorld();
     // Vale threatened Pip over the cloth on turn 2; Pip answered over the
-    // Lamp later.
+    // Lamp on turn 7.
     expect(facts(world, "moth")).toEqual([
-      "I threatened Vale over the Lamp, some time ago.",
+      "I threatened Vale over the Lamp, a little while ago.",
       "Vale threatened me over the Black cloth, some time ago.",
     ]);
     expect(facts(world, "vale")).toEqual([
-      "Pip threatened me over the Lamp, some time ago.",
+      "Pip threatened me over the Lamp, a little while ago.",
       "I threatened Pip over the Black cloth, some time ago.",
       "Pip gave me this Black cloth. I'm keeping it.",
     ]);
@@ -87,7 +87,7 @@ describe("between us", () => {
     world.motives.grievances.moth.splice(0, 1);
     // Only the threats remain; Pip's dislikes stay Pip's.
     expect(facts(world, "vale")).toEqual([
-      "Pip threatened me over the Lamp, some time ago.",
+      "Pip threatened me over the Lamp, a little while ago.",
       "Pip gave me this Black cloth. I'm keeping it.",
     ]);
     // Vale's own pestering grievance has no line either.
