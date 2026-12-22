@@ -435,6 +435,8 @@ export function createShoreView({
   function compose(base, now, w, h, floor) {
     const ink = inkFrame(w, h, floor);
     state.inkShot = !!ink;
+    const inkKey = w > 1.2 * h ? ink?.key : undefined;
+    if (state.inkKey !== inkKey) { state.inkKey = inkKey; posed = null; }
     if (ink) {
       framing = null;
       const camera = move(ink.key, ink.camera, now, state.reduced || !state.continuous);
