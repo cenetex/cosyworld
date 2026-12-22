@@ -9,6 +9,16 @@ export const stairRise = .13;
 const stairLegs = paths.slice(0, 3);
 export const onStairs = x => stairLegs.some(({ points }) => x >= points[1][0] && x <= points.at(-2)[0]);
 
+const floorTones = [[0,1.06,.99,.9],[1,.87,.92,1.05],[2,.9,.99,.9],[3,1.08,.92,.8],[4,1.04,.92,.78],
+  [8,1.02,.88,.74],[9,.84,.85,.92],[10,.86,.84,.83]].map(([i,...tone]) => [sites[i].x, tone]);
+function floorTone(x) {
+  const n = floorTones.findIndex(([at]) => at > x);
+  if (n <= 0) return floorTones[n ? floorTones.length-1 : 0][1];
+  const [a, from] = floorTones[n-1], [b, to] = floorTones[n];
+  const t = smoothStep((x-a-3)/(b-a-6));
+  return from.map((v,i) => v+(to[i]-v)*t);
+}
+
 export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, seventhOpen, night, doors}) {
   const openCourt = !!doors?.jocasta;
   const {x: courtX,y: courtY,z: courtZ} = sites.at(-1);
@@ -18,10 +28,12 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     const a = x - w / 2, b = x + w / 2;
     quad(mat, [[a,y+h,z],[b,y+h,z],[b,y,z],[a,y,z]], undefined, light);
   }
+  const kerb = { ...m.paving, color: "#c6a988" };
   function pave(a, b, rural) {
     const [x,y,z] = a, [X,Y,Z] = b;
-    const cross = (near, far, mat, light = 1) =>
-      quad(mat, [[x,y,z+far],[X,Y,Z+far],[X,Y,Z+near],[x,y,z+near]], undefined, light);
+    const cross = (far, near, from, to) =>
+      quad(m.paving, [[x,y,z+far],[X,Y,Z+far],[X,Y,Z+near],[x,y,z+near]], undefined, [from,from,to,to],
+        undefined, [floorTone(x),floorTone(X),floorTone(X),floorTone(x)]);
     const scar = x >= 5 && x < 16;
 
     if (rural) {
@@ -61,14 +73,16 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
         }
       }
     } else {
-      cross(-2.18,-10,m.paving);
-      cross(2.22,-2.18,m.paving);
-      cross(6.6,2.22,m.paving);
+      cross(-10,-3.5,.9,.66);
+      cross(-3.5,-1.9,.66,.98);
+      cross(-1.9,.2,.98,1.06);
+      cross(.2,2.22,1.06,.9);
+      cross(2.22,6.6,.9,.78);
       quad(m.masonry, [[x,y,z+6.6],[X,Y,Z+6.6],[X,-.2,Z+6.6],[x,-.2,z+6.6]], undefined, .72);
     }
     if (!rural && (x < 39 || x >= 46)) for (const dz of [-2.12,2.18]) {
-      beam(m.marble, [x,y,z+dz], [X,Y,Z+dz], .096);
-      beam(iron, [x,y,z+dz-.08], [X,Y,Z+dz-.08], .036);
+      beam(dz < 0 ? m.marble : kerb, [x,y,z+dz], [X,Y,Z+dz], .096);
+      if (dz < 0) beam(iron, [x,y,z+dz-.08], [X,Y,Z+dz-.08], .036);
     }
     if (!rural) return;
     const count = Math.ceil((scar ? 6 : 16) * (X - x));
@@ -129,11 +143,12 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     treads.at(-1).b = right;
     for (const [k, { a, b, y }] of treads.entries()) {
       const z = along((a+b)/2)[1];
-      const flat = (near, far, mat, light = 1) =>
-        quad(mat, [[a,y,z+far],[b,y,z+far],[b,y,z+near],[a,y,z+near]], undefined, light);
-      flat(-2.18,-10,m.paving);
-      flat(2.22,-2.18,m.paving, k % 2 ? .96 : 1.02);
-      flat(6.6,2.22,m.paving);
+      const flat = (far, near, from, to) =>
+        quad(m.paving, [[a,y,z+far],[b,y,z+far],[b,y,z+near],[a,y,z+near]], undefined, [from,from,to,to],
+          undefined, [floorTone(a),floorTone(b),floorTone(b),floorTone(a)]);
+      flat(-10,-2.18,.72,.96);
+      flat(-2.18,2.22,k % 2 ? 1.02 : 1.08,k % 2 ? .96 : 1.02);
+      flat(2.22,6.6,.9,.78);
       quad(m.masonry, [[a,y,z+6.6],[b,y,z+6.6],[b,-.2,z+6.6],[a,-.2,z+6.6]], undefined, .72);
       const next = treads[k+1];
       if (!next) continue;
@@ -145,7 +160,7 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     }
     for (const dz of [-2.12,2.18]) for (const { a, b, y } of treads) {
       const z = along((a+b)/2)[1];
-      beam(m.marble, [a,y,z+dz], [b,y,z+dz], .096);
+      beam(dz < 0 ? m.marble : kerb, [a,y,z+dz], [b,y,z+dz], .096);
     }
   }
   for (const [n, { points }] of paths.entries()) {
@@ -180,6 +195,33 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
       const lo=x-w-.16, hi=x+w+.16, edge=end+side*.17;
       quad(m.roof,[[lo,y+rise,z],[hi,y+rise,z],[hi,y-.08,edge],[lo,y-.08,edge]]);
       box(m.oak,[x,y-.06,end],[2*w+.22,.14,.13]);
+    }
+  }
+  const wear = [[-10,.9],[-3.5,.66],[-1.9,.98],[.2,1.06],[2.22,.9],[6.6,.78]];
+  function shade(dz) {
+    const n = Math.max(1, wear.findIndex(([at]) => at >= dz));
+    const [[a,from],[b,to]] = [wear[n-1], wear[n]];
+    return from+(to-from)*(dz-a)/(b-a);
+  }
+  function slab(wx,y,z,dz,colour) {
+    const row = Math.floor((z+dz-55)*1.67), half = row & 1 ? .5 : 0;
+    const col = Math.floor((wx-15)*1.08+half);
+    const a = (col-half)/1.08+15, b = a+1/1.08, c = row/1.67+55, d = c+1/1.67;
+    quad({ ...m.paving, color: colour },[[a,y+.002,c],[b,y+.002,c],[b,y+.002,d],[a,y+.002,d]],
+      undefined,[shade(c-z),shade(c-z),shade(d-z),shade(d-z)],undefined,Array(4).fill(floorTone(wx)));
+  }
+  for (const [i,repair] of [[0,"#dac29e"],[1,"#cec1ad"],[2,"#c5b492"],[4,"#cfaf89"],[8,"#c9a889"],[9,"#c3b0a0"],[10,"#c6b59f"]]) {
+    const {x,y,z} = sites[i];
+    for (let k=0;k<15;k++) {
+      const u = Math.sin(k*91.7+i)*4375.3, v = Math.sin(k*47.3+i*3)*2873.1;
+      slab(x+(u-Math.floor(u))*2.1-1.05,y,z,(v-Math.floor(v))*4.4-2.2,repair);
+    }
+  }
+  const paints = ["#2f6f7c","#8c3b2c","#5d7446","#3f5a86"];
+  function inlay(cx,y,cz,r0,r1,colour,steps=24,light=1) {
+    for (let k=0;k<steps;k++) {
+      const p = (i,r) => [cx+r*Math.cos(i*2*Math.PI/steps),y+.005,cz+r*.82*Math.sin(i*2*Math.PI/steps)];
+      quad(colour,[p(k,r0),p(k,r1),p(k+1,r1),p(k+1,r0)],undefined,light*(night ? .9 : 1));
     }
   }
   for (let j=0; j<37; j++) {
@@ -225,6 +267,22 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
         box(m.oak,[wx,h-.91,wz+.02],[.045,.86,.03]);
         box(m.oak,[wx,h-.91,wz+.02],[.55,.045,.03]);
       }
+      for (const t of [-1,1]) wall(paints[j%paints.length],wx+t*.36,h-1.34,wz+.03,.15,.86,night ? .9 : 1);
+      wall(m.marble,wx,h-1.44,wz+.035,.74,.09,.9);
+    }
+    if (!rear && (x<4 || x>42)) frontage(x,roadHeight(x),z+1.22,h,j);
+  }
+  function frontage(x,y,z,h,j) {
+    const paint = paints[(j+2)%paints.length];
+    wall(j%3 ? "#a86a45" : "#8f4b39",x,y,z+(j%4===3 ? .15 : .02),3.07,.34,night ? .9 : 1);
+    wall(m.marble,x,y,z+.18,.62,1.32,.82);
+    wall(paint,x,y,z+.2,.46,1.22,night ? .9 : 1);
+    wall(iron,x+.13,y+.62,z+.22,.06,.09);
+    if (j%3) return;
+    const rise = Math.min(1.62,h-y-1.42);
+    for (let k=0;k<4;k++) {
+      const a = x-.66+k*.33;
+      quad(k%2 ? "#e9d3a0" : paint,[[a,y+rise+.2,z+.02],[a+.33,y+rise+.2,z+.02],[a+.33,y+rise-.08,z+.55],[a,y+rise-.08,z+.55]],undefined,night ? .9 : 1);
     }
   }
   function column(x,y,z,h) {
@@ -237,8 +295,8 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
   }
   function jar(x,y,z,size) {
     for (const [lift,h,base,top] of [[0,.52,.14,.3],[.52,.22,.3,.13],[.74,.19,.13,.15],[.93,.07,.18,.18]])
-      cylinder(m.clay,[x,y+lift*size,z],h*size,base*size,top*size);
-    cylinder(iron,[x,y+size,z],.015,.13*size,.13*size);
+      cylinder(m.clay,[x,y+lift*size,z],h*size,base*size,top*size,undefined,1,8);
+    cylinder(iron,[x,y+size,z],.015,.13*size,.13*size,undefined,1,8);
   }
   function tree(x,z,h) {
     cypress({ quad, cylinder }, x, roadHeight(x), z, h);
@@ -299,8 +357,8 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     } else {
       for(let j=0;j<28;j++) {
         const a=j*Math.PI/14;
-        const p=(v,r)=>[site.x+Math.cos(a+v)*r,y+.0035,z+3.11+Math.sin(a+v)*r];
-        quad(j%2?m.banner:m.frieze,[p(0,1.39),p(0,1.61),p(.2244,1.61),p(.2244,1.39)]);
+        const p=(v,r)=>[x+Math.cos(a+v)*r,y+.0035,z+3.11+Math.sin(a+v)*r];
+        quad(j%2?m.banner:m.frieze,[p(0,.98),p(0,1.2),p(.2244,1.2),p(.2244,.98)]);
       }
     }
     door(x,y,z-.2,open);
@@ -363,7 +421,14 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     const shrine = i === 7;
     const p = shrine ? x-1.3 : x+1.1;
     const z = shrine ? depth-3.6 : depth;
+    if(i===0) sanctuary(x,y,depth);
+    if(i===0) {
+      for (const s of [-1,1]) column(p+s*2.18,y-.1,z-3.25,3.32);
+      box(m.frieze,[p,y+3.24,z-3.2],[5.28,.38,1.2]);
+      box(m.marble,[p,y+3.48,z-3.2],[5.4,.1,1.3]);
+    }
     if(i!==6) {
+      if(i!==0) {
       box(m.masonry,[p,y-.59,z-3.31],[5.14,1.18,1.58]);
       for (const s of [-1,1]) column(p+s*2.18,y-.1,z-3.25,3.32);
       box(m.frieze,[p,y+3.24,z-3.2],[5.28,.38,1.2]);
@@ -376,6 +441,7 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
         for (const side of [-1,1]) beam(m.roof,end(side),tip,.15);
         box(m.marble,[p,y+3.46,z-3.19],[5.45,.11,1.31]);
       }
+      }
     }
     for(let j=0;j<16;j++) {
       const a = x-4+j*.6+.35*Math.sin(j*13);
@@ -386,6 +452,75 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
       if(i!==6)rock(m.needles,[a,roadHeight(a)+.17,b-.54],
         [1.34,.49+.59*Math.cos(j*.82)**2,1.19],undefined,1,j);
     }
+  }
+  function olive(x,y,z) {
+    cylinder(m.marble,[x,y,z],.26,.82,.76,undefined,.9,12);
+    cylinder("#6b5138",[x,y+.26,z],.04,.66,.66,undefined,1,12);
+    const bark = night ? "#3b2f2a" : "#7d6048";
+    const fork = [x+.14,y+1.15,z+.02];
+    beam(bark,[x,y+.25,z],fork,.3);
+    for (const [dx,dy,dz] of [[-.85,1.05,.15],[.1,1.45,-.3],[.8,.9,.2]]) {
+      const end = [fork[0]+dx,fork[1]+dy,fork[2]+dz];
+      beam(bark,fork,end,.14);
+      for (const [u,v,w,k] of [[0,.12,0,1],[-.34,-.08,.2,.8],[.36,0,.16,.76],[.02,.42,-.05,.7]]) 
+        rock({ ...m.needles, color: "#6f8a6c" },[end[0]+u,end[1]+v,end[2]+w],[.5*k,.62*k,.46*k],undefined,.9+.3*v,dx*5+u*7);
+    }
+  }
+  function sanctuary(x,y,z) {
+    const altar = x+1.1, back = z-3.25;
+    inlay(altar-.5,y,z-1.05,1.5,1.72,"#a9553a");
+    inlay(altar-.5,y,z-1.05,1.22,1.34,"#2f6470");
+    inlay(altar-.5,y,z-1.05,.34,.52,"#a9553a",12);
+    for (let k=0;k<8;k++) {
+      const a = k*Math.PI/4, dx = Math.cos(a), dz = .82*Math.sin(a);
+      const at = (r,t) => [altar-.5+dx*r-dz*t,y+.007,z-1.05+dz*r+dx*t];
+      quad("#b98a55",[at(.55,0),at(.88,-.14),at(1.19,0),at(.88,.14)],undefined,night ? .9 : 1);
+    }
+    for (let k=0;k<2;k++)
+      box(m.marble,[altar,y+.12+k*.2,back],[2.3-k*.45,.22,1.35-k*.28],undefined,.86);
+    box(m.marble,[altar,y+.77,back],[1.15,.62,.66]);
+    box(m.frieze,[altar,y+.99,back],[1.18,.14,.69]);
+    box(m.marble,[altar,y+1.14,back],[1.36,.12,.82]);
+    for (const s of [-1,1]) {
+      box(m.marble,[altar+s*.56,y+1.3,back],[.22,.22,.72]);
+      const stele = altar+s*1.48;
+      box(m.masonry,[stele,y+.6,back-.1],[.48,1.2,.22]);
+      box(m.banner,[stele,y+1.02,back+.02],[.5,.12,.04]);
+      cylinder(m.marble,[stele,y+1.2,back-.1],.18,.3,.02,undefined,1,4);
+    }
+    cylinder(m.bronze,[altar,y+1.2,back],.18,.17,.34,undefined,1,10);
+    for (const [dx,h,r,colour,light] of [[0,.46,.17,"#ff7a22",1.5],[-.13,.3,.1,"#ff7a22",1.5],[.14,.26,.09,"#ff9d2e",1.6],[0,.24,.09,"#ffd35c",1.7]])
+      cylinder(colour,[altar+dx,y+1.36,back+(colour==="#ffd35c" ? .1 : 0)],h,r,0,undefined,night ? light+1.1 : light,6);
+    olive(x-2.5,y,z-3.1);
+    const edge = x-8;
+    const parapet = (ax,az,bx,bz,level=y) => {
+      const dx = bx-ax, dz = bz-az, w = Math.hypot(dx,dz), yaw = -Math.atan2(dz,dx);
+      box(m.masonry,[(ax+bx)/2,level+.29,(az+bz)/2],[w,.58,.34],undefined,.9,yaw);
+      box(m.marble,[(ax+bx)/2,level+.63,(az+bz)/2],[w+.08,.12,.5],undefined,1,yaw);
+    };
+    parapet(edge,z+6.6,edge,z-.3);
+    parapet(edge,z-2.1,edge,z-5.2);
+    parapet(edge,z-5.2,x-3.55,z-5.2);
+    for (const dz of [-5.2,-2.1,-.3,2.9,6.4]) {
+      box(m.masonry,[edge,y+.46,z+dz],[.56,.92,.56]);
+      cylinder(m.marble,[edge,y+.92,z+dz],.2,.36,.06,undefined,1,4);
+    }
+    for (let k=0;k<6;k++)
+      box(m.marble,[edge-.25-k*.34,y-.16-k*.24,z-1.2],[.38,.26,1.78],undefined,.86);
+    quad(m.masonry,[[edge,y,z-10],[edge,y,z+6.6],[edge,-.2,z+6.6],[edge,-.2,z-10]],undefined,.66);
+    quad(m.marble,[[edge-.04,y-.3,z-10],[edge-.04,y-.3,z+6.6],[edge-.04,y-.48,z+6.6],[edge-.04,y-.48,z-10]],undefined,.72);
+    for (let k=0;k<5;k++) box(m.masonry,[edge-.3,y*.42,z-6.4+k*3.05],[.62,y*.84,.7],undefined,.74);
+    for (let k=0;k<11;k++) {
+      const h = .9+1.7*Math.sin(k*2.3)**2;
+      rock(m.crag,[edge-.8-1.1*Math.cos(k*1.7)**2,.1+h*.3,z-9+k*1.55],[1.7,h,1.3],undefined,.82,k);
+    }
+    for (let k=0;k<6;k++) {
+      const bx = edge+.55, bz = z+5.6-k*1.02;
+      if (bz<z+.2 && bz>z-2.2) continue;
+      rock(m.needles,[bx,y+.08,bz],[.34,.3+.14*Math.sin(k*4)**2,.34],undefined,1,k);
+      if (k%2) cylinder(k%4===1 ? "#d5482e" : "#f4dfa0",[bx+.2,y+.24,bz+.1],.09,.07,.1,undefined,1.1,5);
+    }
+    jar(edge+.75,y,z-4.5,.95);
   }
   for (let i=0;i<9;i++) {
     const x = 38+i*2.63, z = -23.68+.34*i;

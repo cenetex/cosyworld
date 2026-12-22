@@ -147,17 +147,36 @@ export function coastline(kit, { seed, night, quayLamp }) {
         const a = Math.max(x, left),
           b = Math.min(x + width, right);
         if (b - a < 0.025) continue;
-        const sheen = 0.86 + 0.22 * patina(i + 1, row);
+        const worn = 1 - .12 * smoothStep((Math.abs(z - 6.6) - 1) / 4);
+        const sheen = (0.86 + 0.22 * patina(i + 1, row)) * worn;
         if (night && quayLamp && b > quayLamp[0] - 1 && a < quayLamp[0] + 1.7 &&
             end > quayLamp[2] - .6 && z < quayLamp[2] + 1.3)
           lanternPool(kit, slab, a, b - .009, z, end - .009, quayLamp, sheen);
-        else kit.quad(paving, slab(a, b - .009, z, end - .009, 0), undefined, sheen);
+        else kit.quad(paving, slab(a, b - .009, z, end - .009, 0), undefined, sheen, undefined,
+          Array(4).fill([[1,1,1],[1.03,.975,.92],[.95,.975,1.02]][Math.floor(patina(row, i) * 7) % 3]));
       }
     }
   }
   pave(-16, 16, 4.2, 14.45, 14);
   pave(-16, -4.4, -2, 4.2, 9);
   pave(-16, -4.4, -9.6, -2, 11);
+  const lay = (a, b, c, d, colour) => kit.quad(colour,
+    [a, b, c, d].map(([x, z]) => [x, quayHeight(z) + .004, z]), undefined, night ? .9 : 1);
+  lay([-3.6, 5.95], [9, 5.95], [9, 6.03], [-3.6, 6.03], "#6d2a3c");
+  lay([-3.6, 6.55], [9, 6.55], [9, 6.63], [-3.6, 6.63], "#6d2a3c");
+  for (let x = -3.55; x < 8.6; x += .46) {
+    lay([x, 6.5], [x + .2, 6.08], [x + .33, 6.08], [x + .16, 6.5], "#315a72");
+    lay([x + .2, 6.08], [x + .33, 6.08], [x + .46, 6.3], [x + .34, 6.32], "#315a72");
+  }
+  const rack = night ? "#3c302a" : "#77543a", cord = night ? "#6f6250" : "#b89a6b";
+  for (const x of [6.3, 8.5]) kit.beam(rack, [x, .34, 4.75], [x, 1.62, 4.75], .1);
+  kit.beam(rack, [6.2, 1.57, 4.75], [8.6, 1.57, 4.75], .08);
+  for (let i = 0; i <= 10; i++) {
+    const x = 6.4 + i * .2, low = .62 + .16 * Math.sin(i * 1.3);
+    for (const from of [x, x + .2])
+      kit.quad(cord, [[from - .012, 1.55, 4.76], [from + .012, 1.55, 4.76], [x + .112, low, 4.8], [x + .088, low, 4.8]]);
+    if (i % 3 === 1) kit.rock("#b5603a", [x, low + .12, 4.82], [.09, .12, .09], undefined, 1, i);
+  }
   for (const x of [-.83, 4.6, 7.93]) bollard(kit, x, 4.59);
   marketTerraces(kit, layer);
 }
