@@ -272,8 +272,6 @@ export function tracer(gl, target) {
 }
 
 const states = new WeakMap();
-// Asking WebGL for its state waits for the GPU, so a real context is followed
-// as it is set. Anything else is asked each time.
 export function glState(gl) {
   if (states.has(gl)) return states.get(gl);
   if (!(globalThis.WebGL2RenderingContext && gl instanceof globalThis.WebGL2RenderingContext)) {
