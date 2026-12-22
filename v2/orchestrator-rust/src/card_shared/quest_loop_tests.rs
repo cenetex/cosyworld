@@ -112,9 +112,7 @@ fn rules_133_one_want_commits_and_replays_in_the_c_host() {
         world.game["knowledge"]["known"]["vale"]["quest:keeper:bell"]["teller"],
         "keeper"
     );
-    let again = play(&world, |a| a["kind"] == "talk" && a["target"] == "keeper");
-    commit(&mut world, again);
-    assert!(quests(&world).is_empty());
+    assert!(play_missing(&world, |a| a["kind"] == "talk" && a["target"] == "keeper"));
     assert!(play_missing(&world, |a| a["kind"] == "claim" || a["kind"] == "focus"));
 
     let give = play(&world, |a| {

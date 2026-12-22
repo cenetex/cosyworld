@@ -303,20 +303,21 @@ mod tests {
         w.game["actors"]["vale"]["place"] = json!("greek-gate");
         w.game["items"]["greek-creon-writ"]["holder"] = json!("greek-guard");
         w.game["actors"]["greek-guard"]["trust"]["vale"] = json!(1);
+        w.game["items"]["greek-wine-skin"]["holder"] = json!("vale");
         let path = kept(&format!("discord-guild:{GUILD}"), &w);
         let c = store::open(&path).unwrap();
         for op in ["claim", "enter"] {
             full_store::commit(&c, "world", &mut w, json!({"op":op,"actor":"vale"}), 2).unwrap();
         }
         let mut table = Value::Null;
-        for turn in 3..5 {
+        for (turn, kind) in (3..).zip(["talk", "give", "talk"]) {
             let actions = w.project(0).unwrap()["actions"].clone();
-            let talk = actions
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|a| a["kind"] == "talk" && a["target"] == "greek-guard");
-            let play = json!({"op":"play","actor":"vale","action":talk.unwrap()});
+            let action = actions.as_array().unwrap().iter().find(|a| {
+                a["kind"] == kind
+                    && a["target"] == "greek-guard"
+                    && (kind == "talk" || a["item"] == "greek-wine-skin")
+            });
+            let play = json!({"op":"play","actor":"vale","action":action.expect(kind)});
             table = full_store::commit(&c, "world", &mut w, play, turn).unwrap();
         }
         let entities = table["context"]["entities"].as_array().unwrap();
