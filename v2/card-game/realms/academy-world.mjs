@@ -99,11 +99,13 @@ function porch({ block, stroke, column, frieze, tree, quad }) {
   }), ochre, 1.3);
 }
 
-function court({ block, stroke, column, frieze, quad }, night) {
+function court({ block, stroke, column, frieze, facade, quad }, night) {
   for (const side of sides) {
     for (let j = 0; j < 3; j++) column(side * 2.96, .65, -1.48 - 2.1 * j, 3.61, .24);
     block(side * 5.71, 4.26, -3.4, 5.89, .28, 5.89, shadow, cream);
     block(side * 6.61, .65, -6.5, 7, 3.61, .39, ochre);
+    facade(side * 5.3, .65, -6.3, 3.9, 3.55);
+    block(side * 3.22, .65, -5.9, .22, 3.61, .22, "#e8b486", cream, shadow);
   }
   block(0, .65, -6.17, 6.68, 3.61, .4, "#a24139");
   frieze(0, 4.26, -6.03, 18);
