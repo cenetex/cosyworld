@@ -2,6 +2,7 @@
 
 import numpy as np
 from clumps import Coiffure, hairline, vale
+from eyes import rebuild
 from face_shapes import bell
 from geometry import Trim, local, rgb, rings, rot, unit, world
 from neck import carve
@@ -15,10 +16,6 @@ EAR = np.array([
 ])
 EAR_SIDES = 20
 NOSTRILS = slice(2042, 2055), slice(2300, 2313)
-# Upper lashes, then the two loose lashes at each outer corner.
-LASHES = slice(3163, 3212), slice(3766, 3815)
-CREASES = slice(3231, 3250), slice(3834, 3853)
-FLICKS = [slice(a, a + 17) for a in (3269, 3286, 3872, 3889)]
 
 
 def ease(a, b, x):
@@ -59,6 +56,25 @@ def field(q):
             z + 0.12 * cheek - 0.08 * temple + 0.10 * brow - 0.22 * nose + lip + 0.30 * corner + 0.85 * rim - 0.60 * socket,
         ]
     )
+
+
+# Lower edge of the upper lip and upper edge of the lower lip, across the mouth.
+LIP_X = [-2.05, -1.7, -1.4, -1.1, -0.8, -0.5, -0.1, 0.4, 0.7, 1.0, 1.3, 1.6, 1.9, 2.1]
+UPPER = [-5.33, -5.27, -5.32, -5.34, -5.37, -5.38, -5.4, -5.35, -5.31, -5.28, -5.25, -5.18, -5.11, -5.11]
+LOWER = [-5.36, -5.63, -5.76, -6.03, -6.17, -6.25, -6.28, -6.21, -6.1, -5.94, -5.79, -5.51, -5.25, -5.14]
+
+
+def purse(q):
+    """Rest the lips together in one short, level line."""
+    x, y, z = q.T
+    high, low = np.interp(x, LIP_X, UPPER), np.interp(x, LIP_X, LOWER)
+    front = ease(1.5, 5, z)
+    gap = 0.84 * (high - low) * front
+    above, below = ease(high + 1.3, high, y), ease(-9.4, low, y)
+    share = np.clip((high - y) / np.maximum(high - low, 1e-6), 0, 1)
+    mouth = bell(y + 5.5, 1.3) * bell(x, 3) * front
+    lift = gap * (0.68 * below * share - 0.32 * above * (1 - share)) - 0.045 * x * mouth
+    return np.column_stack([x * (1 - 0.12 * mouth), y + lift, z])
 
 
 def ears():
@@ -104,64 +120,16 @@ class Face:
         self.still = np.zeros(len(q), bool)
         self.rest[EARS] = ears()[0]
         self.still[EARS] = True
-        # Keep the irises clear of the curved white behind them.
-        for ball in (slice(2917, 3163), slice(3517, 3766)):
-            self.shift[ball, 2] = 0.07
-        for flick in FLICKS:
-            self.shift[flick] = [-0.3 * np.sign(q[flick.start, 0]), 0, -0.35]
-        for wing in LASHES:
-            x = self.rest[wing, 0]
-            self.shift[wing, 0] = -0.25 * np.sign(x) * np.maximum(0, abs(x) - 5.1)
-            self.shift[wing, 2] = -0.2 * ease(5.1, 5.6, abs(x))
         lower = slice(2669, 2784)
         self.shift[lower, 1] = -0.24 * bell(q[lower, 0], 1.5)
         inside = slice(2438, 2519)
         depth = np.clip((-5.05 - q[inside, 1] - 0.09 * q[inside, 0] ** 2) / 0.7, 0, 1)
         self.shift[inside, 1] = -0.24 * bell(q[inside, 0], 1.5) * depth
-        for part in (*NOSTRILS, *FLICKS):
+        for part in NOSTRILS:
             self.shift[part] += -0.3 * (self.rest[part] - self.rest[part].mean(0))
 
     def __call__(self, q, ids):
-        return np.where(self.still[ids, None], self.rest[ids], field(q) + self.shift[ids])
-
-
-def seal(pattern, body):
-    """Close the outer lashes with the lid, so a blink ends in one clean line."""
-    names = pattern.mesh["extras"]["targetNames"]
-    for name, lash, crease, flicks in zip("RL", LASHES, CREASES, (FLICKS[:2], FLICKS[2:])):
-        entry = pattern.access[body.part["targets"][names.index("Blink." + name)]["POSITION"]]
-        sparse = entry["sparse"]
-        ids = pattern.array(sparse["indices"], "<H", 1).ravel()
-        move = np.zeros((len(body.p), 3))
-        move[ids] = pattern.array(sparse["values"])
-        rest = local(body.p[lash])
-        shut = local(body.p[lash] + move[lash])
-        # The still tip follows the lash beside it.
-        side = abs(rest[:, 0])
-        near = (side > 4.4) & (side < 5) & np.isin(np.r_[lash], ids)
-        fall = (shut - rest)[near].mean(0)
-        tip = ease(4.4, 5.2, side)[:, None]
-        shut += (rest + fall - shut) * tip
-        floor = np.median(shut[(side > 4.1) & (side < 4.7), 1]) - 0.14
-        shut[:, 1] += (floor + 0.35 * (shut[:, 1] - floor) - shut[:, 1]) * tip[:, 0]
-        move[lash] = world(shut) - body.p[lash]
-        # The loose lashes and the open eye's crease fold away behind the lid.
-        for part in (*flicks, crease):
-            hidden = local(body.p[part]).mean(0) * [0.9, 0, 1] + [0, floor, -1.5]
-            move[part] = world(hidden[None]) - body.p[part]
-        # So do the outer ends of the lower rim and waterline beside it.
-        for part in (slice(crease.start - 19, crease.start), slice(crease.stop, crease.stop + 19)):
-            q = local(body.p[part] + move[part])
-            end = ease(4.4, 4.9, abs(q[:, 0]))[:, None]
-            goal = np.column_stack([np.sign(q[:, 0]) * 4.6, 0 * q[:, 1] + floor, q[:, 2] - 1])
-            move[part] = world(q + (goal - q) * end) - body.p[part]
-        ids = np.union1d(ids, np.r_[lash, crease.start - 19 : crease.stop + 19, flicks[0], flicks[1]]).astype("<H")
-        values = move[ids].astype("<f4")
-        sparse["count"] = len(ids)
-        sparse["indices"]["componentType"] = 5123
-        pattern.replace(sparse["indices"], ids)
-        pattern.replace(sparse["values"], values)
-        entry.update(min=np.minimum(values.min(0), 0).tolist(), max=np.maximum(values.max(0), 0).tolist())
+        return np.where(self.still[ids, None], self.rest[ids], purse(field(q) + self.shift[ids]))
 
 
 def paint(body, q):
@@ -181,7 +149,7 @@ def paint(body, q):
     lips = body.section("lips")
     c[lips] += 0.12 * (base * [0.95, 0.62, 0.6] - c[lips])
     for iris in ("irisR", "irisL"):
-        c[body.section(iris)] *= [0.9, 0.62, 1.1]
+        c[body.section(iris)] *= [0.95, 0.85, 0.85]
 
 
 def smooth(body):
@@ -227,7 +195,11 @@ def redraw(pattern, body, refit):
     if extras.get("drawn"):
         return
     refit(body, Face(local(body.p[body.section("face")])), field)
-    seal(pattern, body)
+    # The lips already touch, so the press only needs to firm them.
+    press = pattern.access[body.part["targets"][extras["targetNames"].index("LipPress")]["POSITION"]]
+    pattern.replace(press["sparse"]["values"], 0.4 * pattern.array(press["sparse"]["values"]))
+    for key in ("min", "max"):
+        press[key] = (0.4 * np.array(press[key])).tolist()
     _, normal, faces = ears()
     body.normal[EARS] = normal @ rot.T
     body.color[EARS] = rgb(SKIN) * np.tile(np.repeat(EAR[:, 3:], EAR_SIDES, 0), (2, 1)) ** [0.5, 0.9, 1]
@@ -236,6 +208,7 @@ def redraw(pattern, body, refit):
     body.p[pendant] = world(local(body.p[pendant]) + [0.45, -0.1, -1.9])
     q = local(body.p[body.section("face")])
     paint(body, q)
+    rebuild(pattern, body, SKIN)
     smooth(body)
     tousle(body)
     carve(body)

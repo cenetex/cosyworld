@@ -131,13 +131,13 @@ def sculptor(recipe):
         result = np.column_stack(
             [
                 x * width * (1 + (jaw - 1) * lower + cheek * cheekbone)
-                + x * (wings * nose + (mouth_width - 1) * mouth)
-                + np.tanh(x) * (spacing * eye + 0.8 * max(spacing, 0) * temple),
+                + x * (1.5 * wings * nose + 0.95 * (mouth_width - 1) * mouth)
+                + np.tanh(x) * (1.45 * spacing * eye + 0.8 * max(spacing, 0) * temple),
                 y * height
                 - drop * point
-                + (0.6 * (recipe["lid"] - 1) * (y - 0.14) + 1.4 * slope * eye_x) * eye
-                + (1.25 * (raise_brow + arch * bell(eye_x, 1.42)) + angle * eye_x) * brow
-                + lift * nose
+                + (0.5 * (min(recipe["lid"], 1) - 1) * (y - 0.14) + 0.26 * slope * eye_x) * eye
+                + (1.7 * (raise_brow + 0.7 * arch * bell(eye_x, 2)) + 0.8 * angle * eye_x) * brow
+                + 1.5 * lift * nose
                 + ((thickness - 1) * (y + 5.58) + corner * (abs(x) - 0.8)) * mouth,
                 z
                 + (chin + projection) * point

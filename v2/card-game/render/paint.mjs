@@ -109,26 +109,16 @@ vec3 features(vec3 a){
   if(field==${inks.iris}){
     float r=length(q);
     vec3 hue=a/max(.12,max(a.r,max(a.g,a.b)));
-    float arc=1.-smoothstep(.05,.115,abs(r-.801));
-    float crescent=smoothstep(.02,.64,-q.y+.13*q.x)*(1.-smoothstep(.79,.96,r));
-    vec3 c=mix(plum,a*.96,.42+.58*smoothstep(.12,.56,-q.y));
-    c=mix(c,.11+hue*vec3(1.04,1.12,1.2),crescent*(.62+.34*arc));
-    c*=1.-.38*smoothstep(.28,.72,q.y+.08*x);
-    c+=vec3(.25,.2,.1)*crescent*arc;
-    c*=1.-.45*smoothstep(.1,.6,q.y);
-    c=mix(c,plum,.89*smoothstep(.83,.97,r));
-    return c+vec3(.078,.096,.16)*smoothstep(.22,.38,q.y)*(1.-smoothstep(.5,.64,q.y+.14*q.x));
+    vec3 c=mix(a*1.36,hue*.75,.25)*mix(1.2,.94,smoothstep(-.75,.3,q.y));
+    c*=mix(vec3(1.),vec3(.46,.4,.5),smoothstep(-.1,.65,q.y));
+    return mix(c,mix(plum,a*.4,.45),smoothstep(.8,.95,r));
   }
-  if(field==${inks.pupil}){
-    float sky=smoothstep(.22,.38,q.y)*(1.-smoothstep(.6,.85,q.y+.19*q.x));
-    float pane=spot((q-vec2(-.36,.38))/vec2(.38,.24));
-    return mix(vec3(.048,.022,.04),vec3(.12,.08,.12),sky)+vec3(.16,.13,.12)*pane;
-  }
-  if(field==${inks.spark}) return mix(vec3(1.,.93,.69),vec3(1.,1.,1.),smoothstep(-.5,.42,q.y));
+  if(field==${inks.pupil}) return vec3(.07,.035,.06);
+  if(field==${inks.spark}) return vec3(1.,.985,.94);
   if(field==${inks.white}){
     float shade=smoothstep(-.06,.4,q.y+.63*x*x);
-    vec3 ivory=mix(.6*a+vec3(.4,.36,.29),.5*a+vec3(.2,.13,.13),shade);
-    return ivory*(1.-.34*smoothstep(.2,.8,q.y));
+    vec3 ivory=mix(.6*a+vec3(.42,.39,.34),.6*a+vec3(.26,.21,.23),shade);
+    return ivory*(1.-.16*smoothstep(.3,.8,q.y));
   }
   if(field==${inks.lash}) return mix(vec3(.065,.036,.085),vec3(.23,.102,.127),.57*x);
   if(field==${inks.waterline})return mix(vec3(.52,.27,.26),vec3(.82,.53,.46),1.-x);
@@ -217,7 +207,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
       float laugh=(1.-smoothstep(.5,1.3,smileLine))*smoothstep(-.02,.2,drop)*(1.-smoothstep(.38,.82,drop));
       float bag=(1.-smoothstep(.05,.16,abs(q.y+2.75-.07*(q.x-3.2)*(q.x-3.2))))*smoothstep(1.6,2.4,q.x)*(1.-smoothstep(3.7,4.7,q.x));
       float worry=(1.-smoothstep(.05,.17,abs(abs(q.y-2.35+.05*q.x*q.x-.12*sin(1.7*paper.x))-.42)))*(1.-smoothstep(1.4,3.1,q.x));
-      c*=mix(vec3(1.),vec3(.62,.44,.42),years*cheek*max(.5*laugh,max(.3*bag,.42*worry)));
+      c*=mix(vec3(1.),vec3(.62,.44,.42),years*cheek*max(.5*laugh,max(.3*bag,.18*worry)));
       c=mix(c,c*vec3(.93,.86,.85),years*cheek*smoothstep(.2,1.,spot((q-vec2(3.1,anchor.y+.6))/vec2(1.6,1.7))));
     }
     float outline=(1.-smoothstep(.04,.2,facing))*smoothstep(2.88,4.1,-q.y+.12*q.x);

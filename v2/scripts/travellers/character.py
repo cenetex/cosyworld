@@ -1,6 +1,7 @@
 """Who a face belongs to: its frame, its years and the mouth it rests with."""
 
 import numpy as np
+from eyes import BROW, OUTER, along, top
 from face_shapes import MOUTHS
 
 # How far a frame leaves the soft neutral head.
@@ -12,19 +13,12 @@ MOODS = {
     "warm": (0.0, 0.0, 0.0, 0.4),
     "calm": (-0.18, -0.18, 0.0, 0.9),
     "wry": (-0.26, 0.12, -0.03, 0.7),
-    "stern": (-0.36, -0.36, -0.24, 1),
+    "stern": (-0.36, -0.36, -0.16, 1),
     "sad": (-0.34, -0.34, 0.26, 1),
-    "grim": (-0.42, -0.42, -0.32, 1),
+    "grim": (-0.42, -0.42, -0.22, 1),
 }
 LASHES = slice(3163, 3212), slice(3766, 3815)
-FLICKS = slice(3269, 3303), slice(3872, 3906)
 BROWS = slice(3303, 3384), slice(3906, 3987)
-CREASES = slice(3231, 3250), slice(3834, 3853)
-# Lower edge of the open upper lash, and the middle of the brow.
-LASH_LINE = [1.6, 2.1, 2.7, 3.0, 3.5, 4.5, 4.7, 5.1, 5.35, 5.8], [-0.35, 0.1, 0.63, 0.75, 0.97, 0.97, 0.87, 0.62, 0.32, 0.4]
-BROW_LINE = [1.4, 2, 2.7, 3.5, 4.2, 4.9, 5.5, 6.4], [2.85, 3.05, 3.1, 3.2, 3.2, 3.0, 2.75, 2.3]
-# Half height of a clean brow, from a soft inner end to a thin tail.
-BROW_SHAPE = [1.25, 1.6, 2.1, 2.8, 3.7, 4.6, 5.4, 6.4], [0.13, 0.2, 0.3, 0.37, 0.38, 0.28, 0.15, 0.02]
 
 
 def bell(x, width):
@@ -53,17 +47,15 @@ def traits(recipe):
         "ridge": 0.9 * m + 0.15 * old,
         "drop": 0.46 * m,
         "flat": 0.7 * m,
-        "thick": 0.4 * m,
+        "thick": 0.05 * m,
         "nose": 0.55 * m + 0.35 * old + (0.12 if grown else 0)
         + {"long": 0.45, "straight": 0.15, "low": 0, "upturned": -0.2}[nose],
         "bridge": 0.8 * m + 0.1 * old
         + {"long": 0.2, "straight": 0.35, "low": -0.1, "upturned": 0}[nose],
         "wide": 0.12 * m + (0.25 if nose == "low" else 0),
-        "eye": 0.14 * m * (1 - 0.8 * old),
-        "tilt": 0.3 * m + 0.12 * old + soft * {"winged": 0.22, "almond": 0.05, "open": 0, "hooded": -0.1}[recipe["eyeShape"]],
+        "eye": 0.04 * m,
+        "tilt": {"winged": 0.05, "almond": 0.02, "open": -0.02, "hooded": -0.08}[recipe["eyeShape"]],
         "lash": m,
-        # Full lips part too far at rest.
-        "part": 0.5 if recipe["mouthShape"] == "full" else 0,
         "flank": 0.3 + 0.1 * m,
         "temple": 0.27 * max(0.6, m) * (1 - 0.35 * old),
         "bone": {"diamond": 0.45, "heart": 0.2, "round": 0.25}.get(head, 0) + 0.2 * old,
@@ -89,29 +81,20 @@ def feather(q, ids, t):
         return q
     q = q.copy()
     side, sign = abs(q[:, 0]), np.sign(q[:, 0])
-    if t["lash"]:
-        for part in LASHES:
-            i = (ids >= part.start) & (ids < part.stop)
-            line = np.interp(side[i], *LASH_LINE)
-            q[i, 1] -= 0.62 * t["lash"] * np.maximum(0, q[i, 1] - line - 0.04)
-            q[i, 0] -= sign[i] * 0.75 * t["lash"] * np.maximum(0, side[i] - 5.0)
-        for part in FLICKS:
-            q[(ids >= part.start) & (ids < part.stop), 2] -= 1.5 * min(1, 2 * t["lash"])
+    for part in LASHES:
+        i = (ids >= part.start) & (ids < part.stop)
+        line = top(along(side[i])) - 0.05
+        # Men keep a plain dark lid line without the wing.
+        q[i, 1] -= 0.42 * t["lash"] * np.maximum(0, q[i, 1] - line)
+        wing = np.maximum(0, side[i] - OUTER[0])
+        q[i, 0] -= sign[i] * 0.72 * t["lash"] * wing
+        q[i, 1] -= 0.4 * t["lash"] * wing
     for part in BROWS:
         i = (ids >= part.start) & (ids < part.stop)
-        middle = np.interp(side[i], *BROW_LINE)
-        level = 2.5 + 0.13 * side[i]
-        inner = t["mood"][2] * ease(4.2, 1.6, side[i])
-        # Hold a fuller brow to one clean shape, with its loose inner hairs laid in.
-        clean = min(1, 2.5 * t["lash"])
-        limit = np.interp(side[i], *BROW_SHAPE)
-        hairs = ids[i] >= part.start + 49
-        offset = q[i, 1] - middle
-        held = np.clip(offset, -limit, limit)
-        held = (held + 0.12 * (offset - held)) * np.where(hairs, 0.6, 1)
-        offset += clean * (held - offset)
-        q[i, 2] -= 0.3 * clean * hairs
-        y = middle + (1 + t["thick"]) * offset + t["flat"] * (level - middle) - t["drop"] + inner
+        middle = np.interp(side[i], *BROW)
+        level = 2.66 + 0.1 * side[i]
+        inner = t["mood"][2] * ease(4.4, 1.6, side[i])
+        y = middle + (1 + t["thick"]) * (q[i, 1] - middle) + t["flat"] * (level - middle) - t["drop"] + inner
         # Ride over the fuller skin nearer the eye and the nose bridge.
         moved = np.minimum(1, 2 * abs(y - q[i, 1]))
         q[i, 2] += (0.1 + 0.05 * ease(3, 1.6, side[i])) * moved
@@ -167,8 +150,6 @@ def character(q, t):
     lips = bell(y + 5.6, 1.4) * bell(x, 3) * front
     # Fill the lips outward from the seam, which stays closed.
     dy += t["lips"] * (y + 5.45) * ease(0.1, 0.7, abs(y + 5.45)) * lips
-    gap = y + 5.9
-    dy -= t["part"] * np.clip(gap, -0.5, 0.5) * ease(2.2, 0.9, abs(gap)) * bell(x, 1.7) * front
     right, left, _ = t["mood"]
     corner = bell(y + 5.45, 1.5) * ease(0.35, 2.1, side) * bell(np.maximum(0, side - 2.1), 1.6) * front
     dy += np.where(x < 0, right, left) * corner

@@ -472,7 +472,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     const face = sleepBust
       ? { weights: [.1, .08, .79, .05, .04, .04, 0, 1, 1], nod: 9, gaze: -1.7, tilt: -8 }
       : framing === "portrait" && !resting
-      ? { weights: [.14, .14, .75, .1, .24, .24, turn > 0 ? -.18 : .18, 0, 0] }
+      ? { weights: [.14, .14, .75, .1, .24, .24, turn > -.5 ? -.18 : .18, 0, 0] }
       : !reduced && !resting && !combat && !route?.walking &&
       !route?.reach && !route?.trading && !transfer && !prior && !aim
       ? expressionAt(time, expression, facing, fates, mood, speechLevel) : null;
