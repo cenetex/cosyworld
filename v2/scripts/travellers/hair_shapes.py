@@ -16,7 +16,7 @@ def cut(trim, recipe, tint, rng):
     lift, flick = (0.15, 0.2) if covered else (1.0, 1.0)
     if style == "tonsure":
         receding(do)
-        if recipe.get("fullBeard"):
+        if any(d.endswith("beard") for d in recipe["details"]):
             # Close locks join the band to the beard in front of the ear.
             for sign in (-1, 1):
                 for i in range(2):
@@ -27,6 +27,10 @@ def cut(trim, recipe, tint, rng):
     elif style == "coils":
         do.under()
         do.curls(55, lift=0.75 * lift, size=1.7, width=1.45)
+        if recipe.get("sideCurls"):
+            for i, (theta, phi) in enumerate(((1.35, 0.95), (1.75, 0.8), (1.6, 1.25), (1.95, 1.2), (1.45, 1.55), (1.8, 1.6))):
+                for sign in (-1, 1):
+                    do.comma(sign * theta, phi, sign * (-1) ** i, width=1.4, size=1.75, lift=0.7 * lift, rank=i % 2)
     elif style == "tousled" and not recipe.get("greek"):
         do.under()
         do.curls(48, lift=1.6 * lift, size=2.3, width=1.4, reach=0.1)
@@ -64,12 +68,18 @@ def cut(trim, recipe, tint, rng):
         else:
             do.sweep(-0.35, 1, lift=1.1 * lift)
     elif style == "plait":
-        do.comb(SHOULDER, part=-0.3 if recipe.get("hairVariant", 0) % 2 else 0.3, arch=0.32)
+        crossed = recipe.get("hairVariant", 0) % 2
+        do.comb(SHOULDER, part=-0.3 if crossed else 0.3, arch=0.32)
+        if crossed:
+            # The far side is drawn from the parting back behind the ear.
+            for i in range(5):
+                do.add((-0.28, 0.9 - 0.2 * i), (1.4 + 0.24 * i, 1.72 + 0.14 * i), 2.2, 0.95 + 0.06 * (i % 2), base=0.7,
+                       lift=0.3, bow=-0.1, tail=5, root_width=0.25, back=True)
     elif style == "knot":
         do.comb(KNOT)
         bun(trim, tint)
         if not BANDS.intersection(recipe["details"]):
-            do.sweep(-0.3, 1, lift=0.7 * lift)
+            do.sweep(-0.3, 1, lift=0.7 * lift, aside=recipe.get("fringeAside", 0))
     else:
         raise ValueError(f"Unknown haircut {style}")
     if recipe.get("forelocks"):

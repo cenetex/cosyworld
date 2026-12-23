@@ -10,7 +10,7 @@ import numpy as np
 
 from audit_faces import audit, compare, landmarks, portrait
 from build import HERE, POND, compile_model
-from face_shapes import HEADS, JAWS, NOSES
+from face_shapes import EYES, HEADS, JAWS, NOSES
 from geometry import local, world
 from glb import Pattern
 from portrait import face_warp
@@ -163,6 +163,41 @@ class Faces(unittest.TestCase):
                         self.assertGreater(edge[peak], edge[-1])
                         self.assertGreater(np.diff(edge[: peak + 1]).min(), -0.12)
                         self.assertLess(out[ears].max(), edge[peak] + 0.35)
+
+    def test_far_eye_clears_the_outline(self):
+        """Skin always shows beyond the far eye, from the front to 45 degrees."""
+        faces = {"vale": None, **RECIPES}
+        for family, (width, height, jaw, _, _) in HEADS.items():
+            for lids, (aperture, slope) in EYES.items():
+                for spacing in (-0.24, 0.24):
+                    faces[f"{family}-{lids}-{spacing}"] = dict(
+                        guest(0), headFamily=family, eyeShape=lids, lid=aperture,
+                        eyeSpacing=spacing, face=[width, height, jaw, 1, slope],
+                    )
+        tri = BODY.faces[(BODY.faces < 1922).all(1)].astype(int)
+        a, b = np.unique(np.sort(tri[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), 1), axis=0).T
+        # White, upper lash and loose lashes of each eye.
+        eyes = {
+            -1: np.r_[2784:2917, 3163:3212, 3269:3303],
+            1: np.r_[3384:3517, 3766:3815, 3872:3906],
+        }
+        rest = local(BODY.p[BODY.section("face")])
+        ids = np.arange(len(rest))
+        for name, recipe in faces.items():
+            for stage in (False, True) if recipe else (False,):
+                q = rest
+                if recipe:
+                    q = face_warp(dict(recipe, stageSculpt=stage))(rest, ids)
+                low, high = q[a, 1], q[b, 1]
+                for degrees in (0, 15, 30, 45):
+                    for side, eye in eyes.items():
+                        turn = np.radians(degrees)
+                        out = q @ [side * np.cos(turn), 0, np.sin(turn)]
+                        y = q[eye, 1][:, None]
+                        t = (y - low) / np.where(high == low, 1, high - low)
+                        edge = np.where((t >= 0) & (t <= 1), out[a] + t * (out[b] - out[a]), -99)
+                        with self.subTest(face=name, stage=stage, degrees=degrees, side=side):
+                            self.assertGreater((edge.max(1) - out[eye]).min(), 0.15)
 
     def check_head(self, model, recipe, stage=False):
         face = BODY.section("face")

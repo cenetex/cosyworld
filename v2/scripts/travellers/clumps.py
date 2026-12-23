@@ -185,17 +185,21 @@ class Coiffure:
             theta = (i * 2.39996 + np.pi) % (2 * np.pi) - np.pi
             low = min(edge(theta) - 0.04, 2.35) + reach
             phi = np.arccos(np.cos(start) - (np.cos(start) - np.cos(low)) * (i + 0.5) / count)
-            hand = 1 if self.rng.random() < 0.5 else -1
-            t = np.linspace(0, 1, steps)
-            middle = outward(theta, phi)
-            down = unit(np.array([middle[1] * middle[0], middle[1] ** 2 - 1, middle[1] * middle[2]]) + [0, -1e-6, 0])
-            along = np.cross(middle, down)
-            angle = np.pi * 0.9 - 4.6 * t
-            r = self.near(size, 0.15) * (1.15 - 0.55 * t) / 10
-            ray = unit(middle + np.outer(r * np.cos(angle) * hand, along) - np.outer(r * np.sin(angle), down))
-            rise = 0.75 + lift * np.sin(np.pi * np.minimum(1, 0.12 + 0.8 * t)) + 0.35 * (i % 3)
-            path = CENTRE + ray * (SKULL + rise[:, None])
-            self.lay(path, ray + 0, self.near(width), self.rng.uniform(0.9, 1.08), 0.75, 5, 4, 0.6)
+            self.comma(theta, phi, 1 if self.rng.random() < 0.5 else -1, width=width, size=size, lift=lift,
+                       rank=i % 3, steps=steps)
+
+    def comma(self, theta, phi, hand, *, width, size, lift, rank=0, steps=11):
+        """One round curl centred on a direction."""
+        t = np.linspace(0, 1, steps)
+        middle = outward(theta, phi)
+        down = unit(np.array([middle[1] * middle[0], middle[1] ** 2 - 1, middle[1] * middle[2]]) + [0, -1e-6, 0])
+        along = np.cross(middle, down)
+        angle = np.pi * 0.9 - 4.6 * t
+        r = self.near(size, 0.15) * (1.15 - 0.55 * t) / 10
+        ray = unit(middle + np.outer(r * np.cos(angle) * hand, along) - np.outer(r * np.sin(angle), down))
+        rise = 0.75 + lift * np.sin(np.pi * np.minimum(1, 0.12 + 0.8 * t)) + 0.35 * rank
+        path = CENTRE + ray * (SKULL + rise[:, None])
+        self.lay(path, ray + 0, self.near(width), self.rng.uniform(0.9, 1.08), 0.75, 5, 4, 0.6)
 
     def spiral(self, root, tip, hang, *, width=1.05, size=0.95, turns=2, steps=17, lift=0.9, flare=0.8, phase=0,
                shade=1):
@@ -228,13 +232,16 @@ class Coiffure:
             self.add((a, edge(min(a, 2 * np.pi - a))), target, width * 0.95, 0.88, lift=0.25, tail=7,
                      root_width=0.5, steps=8, sides=5)
 
-    def sweep(self, part, sign, *, lift=1.0, width=1.8):
-        """A side-swept fringe: over the far brow and down past the temple."""
+    def sweep(self, part, sign, *, lift=1.0, width=1.8, aside=0):
+        """A side-swept fringe: over the far brow and down past the temple.
+
+        `aside` draws the tips up and back towards the ear, clear of the eye.
+        """
         self.fringe([
-            ((part - sign * 0.10, 0.50), (sign * 1.12, 1.62), width, -0.10 * sign, 0.5),
-            ((part + sign * 0.02, 0.62), (sign * 1.00, 1.50), width, 0.02 * sign, 0.4),
-            ((part + sign * 0.00, 0.72), (sign * 0.84, 1.36), width * 0.8, 0.10 * sign, 0.3),
-            ((part + sign * 0.05, 0.60), (sign * 1.10, 1.78), width * 0.45, 0.06 * sign, 0.9),
+            ((part - sign * 0.10, 0.50), (sign * (1.12 + aside), 1.62), width, -0.10 * sign, 0.5 - aside),
+            ((part + sign * 0.02, 0.62), (sign * (1.00 + aside), 1.50 - 0.2 * aside), width, 0.02 * sign, 0.4 - aside),
+            ((part + sign * 0.00, 0.72), (sign * (0.84 + aside), 1.36 - 0.3 * aside), width * 0.8, 0.10 * sign, 0.3 - aside),
+            ((part + sign * 0.05, 0.60), (sign * (1.10 + aside), 1.78 - 0.6 * aside), width * 0.45, 0.06 * sign, 0.9 - 2 * aside),
             ((part - sign * 0.05, 0.60), (-sign * 1.03, 1.42), width, 0.18 * sign, 0.3),
             ((part - sign * 0.10, 0.50), (-sign * 1.15, 1.62), width * 0.7, 0.16 * sign, 0.5),
         ], lift=lift, base=0.45, steps=11)
@@ -319,8 +326,8 @@ def vale(do):
             counts=(8, 8, 8))
     # Two overlapping clumps cross the near forehead and two frame the far temple.
     do.fringe([
-        ((part - 0.35, 0.42), (-1.10, 1.66), 2.3, -0.05, 1.7),
-        ((part + 0.05, 0.42), (-0.72, 1.45), 2.4, -0.10, 1.2),
+        ((part - 0.35, 0.42), (-1.22, 1.60), 2.3, -0.03, 1.2),
+        ((part + 0.05, 0.42), (-0.74, 1.43), 2.4, -0.10, 1.2),
         ((part + 0.10, 0.50), (-0.36, 1.32), 1.7, -0.10, 0.9),
         ((part + 0.02, 0.55), (0.10, 1.20), 0.8, 0.05, 0.7),
         ((part + 0.40, 0.42), (0.98, 1.72), 2.1, 0.04, 2.4),

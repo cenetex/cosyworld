@@ -64,6 +64,8 @@ def costume(key):
     )
     if cut == "chlamys":
         recipe["shirt"] = lining
+    if key == "helen":
+        recipe["fringeAside"] = 0.3
     if key == "samael":
         recipe.update(cloth="522764", browShape="low", lid=0.72)
     if key in ("jophiel", "lysander"):

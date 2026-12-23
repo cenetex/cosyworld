@@ -36,7 +36,7 @@ function isBeard({ start, material, rings, stride }, actor, positions) {
   if (material !== 0 || !actor.details?.some((d) => d.endsWith("beard")))
     return false;
   const y = positions[3 * start + 1];
-  if (y < 1.48 || y > 1.643) return false;
+  if (y < 1.48 || y > 1.67) return false;
   return rings === 12 && stride === 6;
 }
 
