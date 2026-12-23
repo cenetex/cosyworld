@@ -238,7 +238,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const world = nodes.map(() => new Float32Array(16));
   const morphs = [], portrait = {}, worn = [];
   const looks = meshes[0].extras?.appearance;
-  let lastWeights, lastView, fold, hidden = null;
+  let lastWeights, lastView, fold, frame, hidden = null;
   const buffers = [], anchorArrays = [];
   function allocate() {
     const buffer = gl.createBuffer();
@@ -351,21 +351,23 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       weights.every((w, i) => i === grip || Math.abs(w - lastWeights[i]) < 5e-4);
     for (const region of morphs)
       if (!(region.hand ? sameHand : sameFace)) region.blendRegion(weights);
-    const folded = fold;
+    const shifted = fold || frame;
     if (!sameFace) {
       if (!view || !lastView || Math.abs(view.yaw - lastView.yaw) > 0.15) hidden = null;
       const shape = view && shapePortrait(portrait.POSITION, portrait.NORMAL, view, looks?.face, looks?.details?.some(d => d.endsWith("beard")), hidden);
       fold = shape?.fold;
+      frame = shape?.frame;
       hidden = shape?.folded ?? null;
       if (shape) noseEdge.set(shape.nose);
       else noseEdge.fill(0);
     }
     for (const region of morphs)
       if (!(region.hand ? sameHand : sameFace)) region.upload();
-    if ((fold || folded) && !(sameFace && sameHand))
+    if ((fold || frame || shifted) && !(sameFace && sameHand))
       for (const item of worn) {
-        const { slot, start, rest, level, front, ear } = item;
+        const { slot, start, rest, level, front, ear, side, framed } = item;
         const points = rest.slice();
+        if (framed) frame?.(points, side, front);
         fold?.(points, level, front, ear);
         if (points.every((v, i) => v === (item.points ?? rest)[i])) continue;
         item.points = points;

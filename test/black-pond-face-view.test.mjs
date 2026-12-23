@@ -403,6 +403,100 @@ it("narrows the far half of face wear with the fold and hides the parts behind i
   model.dispose();
 });
 
+it("keeps a pair of lenses round the eyes and inside the face at every angle", async () => {
+  const { model, pose } = await rig("vale");
+  const [base, normals] = pose(0, { anime: false });
+  const rims = [-1, 1].map((side) => Array.from({ length: 24 }, (_, i) =>
+    [side * 3.65 + 3 * Math.cos((i * Math.PI) / 12), 2.7 * Math.sin((i * Math.PI) / 12), 9.8]));
+  const all = new Float32Array(3 * (portraitEnd + 48));
+  rims.flat().forEach((v, i) => all.set(place(...v), 3 * (portraitEnd + i)));
+  const wear = faceWear(all, [0, 24].map((start) => ({ start: portraitEnd + start, size: 24 })));
+  expect(wear.map(({ side, framed }) => [side, framed])).toEqual([[-1, true], [1, true]]);
+  for (const sign of [-1, 1])
+    for (let degrees = 25; degrees <= 90; degrees += 5) {
+      const yaw = (sign * degrees * Math.PI) / 180, shaped = base.slice();
+      const { fold, frame, folded } = shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 });
+      const edge = Math.max(...Array.from({ length: 1922 }, (_, i) => i)
+        .filter((i) => Math.abs(heights(shaped, i)) < 2.7).map((i) => -sign * sight(shaped, i, yaw)));
+      for (const { start, side, level, front } of wear) {
+        const points = all.slice(3 * start, 3 * (start + 24));
+        frame(points, side, front);
+        fold?.(points, level, front);
+        const lens = rims[0].map((_, i) => sight(points, i, yaw));
+        expect(Math.max(...lens.map((s) => -sign * s))).toBeLessThan(edge + 0.5);
+        if (folded && side === -sign) continue;
+        const white = [2784, 3384].find((i) => side * sight(base, i + 66, 0) > 0);
+        const eye = Array.from({ length: 133 }, (_, i) => sight(shaped, white + i, yaw));
+        expect(Math.min(...lens)).toBeLessThan(Math.min(...eye));
+        expect(Math.max(...lens)).toBeGreaterThan(Math.max(...eye));
+      }
+    }
+  model.dispose();
+});
+
+it.each(humanAvatarIds)("holds %s's far eye through a sway and decides afresh after a jump", async (id) => {
+  const { model, pose } = await rig(id);
+  const turnAt = (degrees) => {
+    let [low, high] = [-2.2, -0.4];
+    if (portraitView(model.skin, low).yaw > portraitView(model.skin, high).yaw) [low, high] = [high, low];
+    for (let i = 0; i < 40; i++) {
+      const middle = (low + high) / 2;
+      if (portraitView(model.skin, middle).yaw < (degrees * Math.PI) / 180) low = middle;
+      else high = middle;
+    }
+    return low;
+  };
+  const shown = (degrees) => {
+    const [ink] = pose(turnAt(degrees));
+    const { yaw } = portraitView(model.skin, turnAt(degrees));
+    const depth = (i) => 100 * toward.reduce((sum, f, k) => sum + (f * Math.cos(yaw) + across[k] * Math.sin(yaw)) * ink[3 * i + k], 0);
+    return depth(2784 + 66) > depth(3384 + 66) - 6;
+  };
+  const jump = (degrees) => {
+    pose(0, { anime: false });
+    return shown(degrees);
+  };
+  const edge = Array.from({ length: 30 }, (_, i) => 30 + i).find((degrees) => !jump(degrees));
+  expect(edge).toBeGreaterThan(30);
+  const sway = (first) => {
+    const seen = [jump(first)];
+    for (const degrees of [edge, edge - 3, edge + 1, edge - 3, edge + 1, edge]) seen.push(shown(degrees));
+    return seen;
+  };
+  expect(new Set(sway(edge - 6))).toEqual(new Set([true]));
+  expect(new Set(sway(edge + 6))).toEqual(new Set([false]));
+  model.dispose();
+});
+
+it.each([["travellers", humanAvatarIds], ["Greeks", Object.keys(greekCast)]])(
+  "points both eyes of all %s the same way while both show",
+  async (_, ids) => {
+    for (const id of ids) {
+      const { model, pose } = await rig(id);
+      for (const eye of [-1, 0, 1]) {
+        const [base, normals] = pose(0, { anime: false, eye });
+        if (sight(base, 2787, 0) > 0) continue;
+        for (const sign of [-1, 1])
+          for (const degrees of [21, 26, 35, 41, 45, 48, 51, 54]) {
+            const yaw = (sign * degrees * Math.PI) / 180, shaped = base.slice();
+            if (shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 }).folded) continue;
+            const [a, b] = [0, 600].map((shift) => {
+              const ends = (start, count) => {
+                const values = Array.from({ length: count }, (_, i) => sight(shaped, start + shift + i, yaw));
+                return [Math.min(...values), Math.max(...values)];
+              };
+              const [white, iris] = [ends(2784, 133), ends(2917, 112)];
+              return [(iris[0] + iris[1]) / 2 - white[0], white[1] - white[0], iris[0] - white[0], white[1] - iris[1]];
+            });
+            expect(Math.abs(a[0] / a[1] - b[0] / b[1]), `${id} ${sign * degrees} ${eye}`).toBeLessThan(0.05);
+            if (!eye) for (const [, wide, ...gaps] of [a, b]) expect(Math.min(...gaps) / wide, `${id} ${sign * degrees}`).toBeGreaterThan(degrees > 45 ? 0.03 : 0.08);
+          }
+      }
+      model.dispose();
+    }
+  },
+);
+
 function eyeAt(points, yaw, shift) {
   const lash = 3163 + (shift && 603), side = -Math.sign(yaw);
   const box = (start, end, axis) => {

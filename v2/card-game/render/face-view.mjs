@@ -95,7 +95,22 @@ function viewAt(angle) {
   return Object.fromEntries(Object.keys(a).map((key) => [key, a[key] + t * (b[key] - a[key])]));
 }
 
-function roundEye(position, parts, yaw, need) {
+function sharedGaze(position) {
+  const sides = eyeParts.map(({ white, iris }) => {
+    const at = (i, axis) => dot(axis, position[3 * i] * 100 + 7.90465064, position[3 * i + 1] * 100 - 163.98259427, position[3 * i + 2] * 100 - 0.22925112);
+    if (at(white + 66, forward) < 4.5) return null;
+    const [a, b] = [at(white + 3, right), at(white + 129, right)];
+    let low = Infinity, high = -Infinity;
+    for (let i = iris[0]; i < iris[1]; i++) {
+      low = Math.min(low, at(i, right));
+      high = Math.max(high, at(i, right));
+    }
+    return (low + high - a - b) / (2 * Math.abs(b - a));
+  }).filter((gaze) => gaze !== null);
+  return sides.reduce((sum, gaze) => sum + gaze, 0) / sides.length;
+}
+
+function roundEye(position, parts, yaw, need, gaze) {
   const view = viewAt(Math.abs(yaw));
   const amount = view.drawn;
   const sin = Math.sin(yaw), cos = Math.cos(yaw);
@@ -107,7 +122,7 @@ function roundEye(position, parts, yaw, need) {
     return [x, x * cos - z * sin, x * sin + z * cos, dot(up, a, b, c), z, i];
   };
   const row = Array.from({ length: 19 }, (_, i) => read(parts.white + 7 * i + 3));
-  if (row[9][4] < 4.5) return 0;
+  if (row[9][4] < 4.5) return;
   const ends = [row[0], row[18]];
   if (ends[0][0] * ends[1][0] < 0 && (ends[1][0] - ends[0][0]) * yaw < 0) ends.reverse();
   const [inner, outer] = ends;
@@ -145,10 +160,10 @@ function roundEye(position, parts, yaw, need) {
     to = from + size;
   }
   const scale = (to - from) / wide;
-  const flat = (x, bend = front) => {
+  const flat = (x) => {
     let along = side * (x - inner[0]);
     if (along > 0 && along < wide) {
-      const t = (along / wide) ** (1 + 1.2 * bend);
+      const t = (along / wide) ** (1 + 1.2 * front);
       along = wide * (t + 0.35 * (1 - t - (1 - t) ** 1.5));
     }
     return side * (from + scale * (along - 0.5 * Math.max(0, along - wide)));
@@ -198,8 +213,9 @@ function roundEye(position, parts, yaw, need) {
   }
   const middle = (low + high) / 2;
   const circle = far ? Math.min(view.iris, (0.72 * (to - from)) / (high - low)) : view.iris;
-  const seat = from + 0.5 * (high - low) * circle + 0.5 * (side * (middle - inner[0]) - 0.45 * wide);
-  const centre = side * ((1 - front) * side * flat(middle, 0) + front * seat);
+  const drift = 0.5 - (0.5 * (high - low) * view.iris + 0.025 * wide) / (view.width * wide);
+  const lead = side * gaze * (1 - 0.5 * view.front) + (far ? 1 : -1) * view.front * drift;
+  const centre = side * ((from + to) / 2 + lead * (to - from));
   const ring = (x) => centre + (x - middle) * circle;
   const opening = read(parts.lids + 60)[3] - read(parts.lids + 186)[3];
   const shut = 1.6 * smooth(0.12, 0.02, opening / wide);
@@ -233,7 +249,37 @@ function roundEye(position, parts, yaw, need) {
   const thin = far ? amount * (1 - scale) : 0;
   for (let i = parts.lash[0]; i < parts.lash[1] - 1; i += 2)
     for (let k = 3 * i; k < 3 * i + 3; k++) position[k + 3] += thin * (position[k] - position[k + 3]);
-  return gone;
+  const eye = (inner[0] + outer[0]) / 2;
+  const outside = far ? (from + to) / 2 + 3.1 * scale : Infinity;
+  const frame = (x, z, back, bridge, rim) => {
+    const tuck = far && !bridge ? 3 * gone : 0;
+    const lift = far ? (rim ? 2 : -2) : 1.1;
+    const s = x * cos - z * sin, d = x * sin + z * cos;
+    const across = side * ((from + to) / 2 - tuck) + scale * (x - eye);
+    const shift = back * (across - s);
+    return [amount * (shift - side * Math.max(0, side * (s + shift) - outside)), back * (amount * (rest + slope * across + lift - d) - 2 * hidden)];
+  };
+  return { gone, side, frame };
+}
+
+function wearFrames(eyes, yaw) {
+  const sin = Math.sin(yaw), cos = Math.cos(yaw);
+  return (points, side, front) => {
+    for (let i = 0; i < points.length; i += 3) {
+      const a = points[i] * 100 + 7.90465064, b = points[i + 1] * 100 - 163.98259427, c = points[i + 2] * 100 - 0.22925112;
+      const x = dot(right, a, b, c), z = dot(forward, a, b, c);
+      const back = Math.max(0, Math.min(1, z / 9.7));
+      let ds = 0, dd = 0;
+      for (const eye of eyes) {
+        const share = side ? +(eye.side === side) : Math.max(0, Math.min(1, 0.5 + (eye.side * x) / 1.5));
+        const [s, d] = eye.frame(x, z, back, !side, front);
+        ds += share * s;
+        dd += share * d;
+      }
+      const dx = cos * ds + sin * dd, dz = cos * dd - sin * ds;
+      for (let k = 0; k < 3; k++) points[i + k] += 0.01 * (right[k] * dx + forward[k] * dz);
+    }
+  };
 }
 
 function farFrame(position, yaw) {
@@ -482,11 +528,12 @@ export function faceWear(positions, spans) {
       continue;
     }
     if (size < 9 || low[0] < -4.2 || high[0] > 4.2 || high[1] < 8.5) continue;
-    worn.push({ start, size, level: (low[0] + high[0]) / 2, front: low[1] > 8 });
+    worn.push({ start, size, level: (low[0] + high[0]) / 2, front: low[1] > 8, side: low[2] * high[2] > 0 ? Math.sign(low[2]) : 0 });
   }
   const rims = worn.filter((item) => !item.ear);
   const level = rims.reduce((sum, item) => sum + item.level, 0) / rims.length;
-  return worn.map((item) => (item.ear ? item : { ...item, level }));
+  const framed = rims.some((item) => item.front);
+  return worn.map((item) => (item.ear ? item : { ...item, level, framed }));
 }
 
 const nostrils = [[2042, 2055], [2300, 2313]];
@@ -676,8 +723,10 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], b
   }
   const outline = easeOutline(position, yaw, visible * smooth(0.2, 0.5, angle), bearded);
   const need = folded == null ? 0.5 : folded ? 0.75 : 0.3 + 0.2 * smooth(0.92, 0.99, angle);
-  const gone = Math.max(...eyeParts.map((parts) => roundEye(position, parts, yaw, need) || 0));
+  const gaze = sharedGaze(position);
+  const eyes = eyeParts.map((parts) => roundEye(position, parts, yaw, need, gaze)).filter(Boolean);
+  const gone = Math.max(0, ...eyes.map((eye) => eye.gone));
   const fold = gone || outline.tuck ? foldFarSide(position, yaw, gone * visible ** 2, outline, bearded) : null;
   hideFarNostril(position, yaw, visible);
-  return { fold, folded: gone > 0, nose: noseContour(position, yaw, visible) };
+  return { fold, frame: wearFrames(eyes, yaw), folded: gone > 0, nose: noseContour(position, yaw, visible) };
 }
