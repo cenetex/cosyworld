@@ -696,7 +696,7 @@ export function aegeanView(art, name, night, berthed = false) {
       if (/oeta/.test(name) && i>2) continue;
       scarp(art,x,-11.41,3.39,5.26+3.74*roll(),["#433e55","#756277","#9e8582","#dbb58c"]);
       const high=3.26+1.97*roll();
-      if (name!=="delphi" || Math.abs(x)>4.6) cypress(x,.65,-5.54,high);
+      if (!/delphi|ion-court/.test(name) || Math.abs(x)>4.6) cypress(x,.65,-5.54,high);
     }
   }
   if (/^(wine-press|olive-press|attic-farm|acharnae|acharnae-stall|colonus)$/.test(name))
@@ -744,7 +744,7 @@ function sacredWay(art) {
 function sanctuary(art) {
   const {block,frieze,column}=art;
   art.room(0,.64,-4.714,9.43,6.04,2.4,[[-.34,.65,2.1,3.9],...sides.flatMap(s => art.panes(-.34+s*3.18,3.05,3.9).map(([u,v,a,b]) => [u,v+.65,a,b]))],
-    { wall: "#a8604e", side: "#713e42", inside: () => art.idol(-.34,.66,-6.5,3.4) });
+    { wall: "#a8604e", side: "#713e42", lit: true, inside: () => art.idol(-.34,.66,-6.5,3.4) });
   for (const s of sides) art.facade(-.34+s*3.18, 1.29, -4.71, 3.05, 3.9, { pier: "#c08a6c", open: true });
   for(const s of sides) {
     const x=-.34+s*1.29;
