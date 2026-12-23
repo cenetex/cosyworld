@@ -71,7 +71,7 @@ function lockLines(mesh, panel, beard, add) {
     lanes.push({ points, shine, shade });
   }
   // Matte hair: each lock gets only its dark contour stroke, so the line layer
-  // adds no lilac, gold or cream highlight strands on top of the hair colour.
+  // adds no highlight strands; the hair shader paints the bronze dashes.
   lanes.sort((a, b) => b.shade - a.shade);
   const dark = smoothRun(mesh.positions, lanes.shift().points);
   const sample = 3 * dark[Math.floor(dark.length / 2)];
@@ -209,7 +209,7 @@ function threadLines(mesh, graph, panel, covered, add) {
         "hair",
         points,
         bright ? 4.5 : 3.1,
-        bright ? "#dbadd9" : "#130e24",
+        bright ? "#b58a62" : "#1a1016",
         bright ? 0.4 : 0.86,
       );
     else
@@ -265,6 +265,19 @@ function pleatLines(mesh, panel, add) {
     used.push(i);
     if (used.length >= Math.ceil(lanes / (wrap ? 3 : 5))) break;
   }
+}
+
+export function laneCoordinates(mesh) {
+  const lanes = new Int8Array(mesh.fibers.length);
+  for (const { start, size, stride, rings, material } of panels(mesh)) {
+    if (!rings || material <= 0) continue;
+    for (let i = 0; i < size; i++) {
+      const angle = (2 * Math.PI * (i % stride)) / stride;
+      const along = Math.floor(i / stride) / (rings - 1);
+      lanes.set([127 * Math.cos(angle), 127 * Math.sin(angle), 254 * along - 127, (start * 37) % 127], 4 * (start + i));
+    }
+  }
+  return lanes;
 }
 
 export function fiberPaths(mesh, actor) {

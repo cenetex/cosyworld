@@ -265,7 +265,9 @@ void main(){
     float wash=field*world[174].w*(1.-smoothstep(46.,110.,z));
     if(wash>.001){
       c=brushWash(c,camera.xyz+anchor+view*z,wash);
-      blur=mix(blur,.62,wash);
+      float rest=wash*smoothstep(.5,1.,world[174].w);
+      c=mix(vec3(dot(c,vec3(.3,.58,.12))),c,1.-.3*rest)*(1.-.34*rest);
+      blur=mix(blur,mix(.62,.8,rest),wash);
     }
   }
   if(world[175].w>0. && mirrorDepth>=0. && z<80. && (water.w<0. || z<plane) &&

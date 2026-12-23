@@ -71,6 +71,21 @@ void main(){
   if(finish==3){pixel=vec4(vec3(.99,.94,.83)*base.a,base.a);return;}
   if(finish==1 && base.a>.001 && base.a<.999){pixel=base;return;}
   vec4 e=texture(edges,uv);
+  float inside=1.;
+  if(finish>=${paintedScene} && (e.w>.5 || (e.z>.3 && base.a>=.6))){
+    vec4 own=vec4(base.rgb,1.);
+    bool drawn=base.a>=.6;
+    inside=float(drawn);
+    for(int i=-2;i<=2;i++){
+      if(i==0) continue;
+      vec4 near=texture(paint,uv+stepUV*tangent(e)*float(i));
+      bool same=near.a>=.6;
+      inside+=float(same);
+      if(same==drawn) own+=vec4(near.rgb,1.);
+    }
+    inside*=.2;
+    base.rgb=own.rgb/own.a;
+  }
   if(finish>=${paintedScene} && (base.a<.6 || !(texture(zmap,uv).r<.99985))){
     vec3 wash=base.rgb;
     float tone=dot(wash,vec3(.28,.58,.14));
@@ -79,6 +94,7 @@ void main(){
     wash=mix(wash,vec3(tone),-.12);
     wash*=mix(vec3(.95,.97,1.06),vec3(1.05,1.01,.94),smoothstep(.28,.74,tone));
     wash*=1.-.14*e.z-.12*e.w;
+    if(e.w>.5) wash=mix(wash,vec3(.05,.035,.05),.9*inside);
     pixel=vec4(wash,base.a);
     return;
   }
@@ -102,10 +118,10 @@ void main(){
   float detail=finish>=${paintedScene} ? .51+.23*luma : .78+.34*luma;
   float line=clamp(max(strength.y*min(pressure,1.),pressure*strength.x*detail),0.,1.);
   if(finish==1 || finish>=${paintedScene})line*=mix(.92,.74,abs(side));
-  vec3 dark=mix(vec3(.068,.058,.098),pigment*vec3(.42,.27,.36),.49);
+  vec3 dark=mix(vec3(.08,.052,.062),pigment*vec3(.42,.27,.36),.49);
   vec3 wash=mix(pigment,vec3(luma),-.044);
   float stepTone=(floor(luma*7.)+smoothstep(.22,.78,fract(luma*7.)))/7.;
-  wash+=vec3(.68*(stepTone-luma))+.027*vec3(.65,.46,.50);
+  wash+=vec3((finish==1?.1:.16)*(stepTone-luma))+.027*vec3(.65,.46,.50);
   wash=mix(wash,sqrt(max(vec3(0.),wash)),.105);
   if(finish==${harborScene}){
     vec2 inward=vec2(tangent(e).y,-tangent(e).x);

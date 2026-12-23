@@ -159,7 +159,7 @@ void main(){
     return;
   }
   vec3 N=n*inversesqrt(max(dot(n,n),1e-8)), L=wick-p;
-  vec3 key=normalize(vec3(-.52,.71,.77));
+  vec3 key=normalize(vec3(.52*keySide,.71,.77));
   float sun=dot(N,key);
   float diffuse=.65*smoothstep(-.09,.05,sun)+.35*smoothstep(.56,.72,sun);
   vec3 toEye=vec3(-ray.xy,1.)-ray.z*p;
@@ -173,7 +173,7 @@ void main(){
   rim=min(rim,pow(max(1e-5,1.-abs(dot(rimN,eye))),2.25));
   vec3 sky=mix(vec3(.97,.94,.96),vec3(.84,.94,1.15),night);
   vec3 albedo=pow(max(base*texture(paint,st).rgb,vec3(.001)),vec3(.455));
-  float warm=lit/(1.+8.*dot(L,L));
+  float warm=lit/(1.+3.*dot(L,L));
   vec3 lampDir=L*inversesqrt(max(dot(L,L),1e-8));
   float facing=dot(N,lampDir);
   vec3 fill=sky*mix(vec3(.29,.34,.435),vec3(.98,.96,.92),diffuse);
@@ -195,14 +195,14 @@ void main(){
   float halo=character ? 0. : rim;
   if(quay) rgb=quayPaint(rgb,albedo,N,rim);
   else if(character){
-    float outer=smoothstep(.62,.86,rim)*smoothstep(.08,.5,N.x);
-    rgb+=outer*mix(vec3(.34,.24,.15),vec3(.15,.23,.36),night);
+    float outer=smoothstep(.55,.85,rim)*smoothstep(.08,.5,-keySide*N.x)*smoothstep(-.35,.05,N.y);
+    rgb+=outer*mix(vec3(.45,.33,.21),vec3(.2,.32,.5),night);
   }else{
     rgb+=rim*(vec3(.19,.28,.40)*max(0.,-N.x)+vec3(.48,.27,.13)*max(0.,N.x))
          *(.55+.47*max(0.,N.y));
     rgb+=vec3(.072,.13,.19)*rim*max(0.,sun+.28);
   }
-  float selectRim=(human && !rigid && !isLamp) ? smoothstep(.45,.85,rim) : rim;
+  float selectRim=(human && !rigid && !isLamp) ? smoothstep(.45+.27*closeup,.85+.1*closeup,rim)*(1.-.5*closeup) : rim;
   rgb+=edgeLight.rgb*edgeLight.w*selectRim*.61;
   if(part==1||isLamp) rgb+=amber*(.081+pow(max(1e-5,N.y),5.)*.42);
   if(isLamp&&base.r>.88) rgb=mix(vec3(.16,.19,.23),albedo*1.32,lit);
@@ -216,11 +216,11 @@ void main(){
     float skyEdge=max(0.,dot(moonlight,N));
     rgb*=mix(vec3(.97,.97,1.02),quay ? vec3(.94,.94,1.) : vec3(.87,.92,1.06),night);
     vec3 edgeHue=mix(vec3(1.,.82,.58),vec3(.61,.79,1.),night);
-    rgb+=edgeHue*skyEdge*(.245*halo+.097*albedo)*(quay ? .55 : 1.);
+    rgb+=edgeHue*skyEdge*(.245*halo+.097*albedo)*(quay ? .55 : 1.)*(character ? 1.-.6*closeup : 1.);
     if(character && (panel==1 || panel==4)){
       float cheek=smoothstep(-.31,.86,dot(N,normalize(vec3(.64,.23,.73))));
       float soft=cheek*(1.-smoothstep(-.33,.46,sun))*smoothstep(.12,.76,dot(N,eye));
-      rgb+=soft*albedo*mix(vec3(.063,.068,.077),vec3(.104,.106,.124),night);
+      rgb+=(1.-.6*closeup)*soft*albedo*mix(vec3(.063,.068,.077),vec3(.104,.106,.124),night);
     }
     vec3 warmSpill=spill(source,N,albedo,rim)+spill(fillLamp,N,albedo,rim);
     rgb+=warmSpill*(quay ? .61 : 1.);
@@ -228,21 +228,25 @@ void main(){
     float bank=step(0.,water.w)*(1.-smoothstep(.08,1.65,rootY+p.y));
     vec3 bounce=mix(air.rgb*.31,mix(water.rgb,air.rgb,.32),bank);
     float underside=smoothstep(-.18,.85,-N.y);
-    rgb+=bounce*(.12+.36*albedo)*(.72*underside+.28*halo)*(quay ? .68 : 1.);
+    rgb+=bounce*(.12+.36*albedo)*(.72*underside+.28*halo)*(quay ? .68 : 1.)*(character ? 1.-.6*closeup : 1.);
     rgb*=mix(vec3(.62,.67,.76),vec3(1.),smoothstep(.0,.21,p.y));
   }
   if(lit>0.) rgb+=lit*amber*glow(light/.079)*.24*step(p.z,wick.z+.14);
   if(keyLight!=0. && !isLamp){
     float face=smoothstep(1.09,1.5,p.y);
-    float key=smoothstep(-.21,.33,dot(N,normalize(vec3(-.58,.44,.74))));
+    float key=smoothstep(-.21,.33,dot(N,normalize(vec3(.58*keySide,.44,.74))));
     vec3 highlight=mix(vec3(1.,.85,.69),vec3(.80,.90,1.),night);
     rgb*=1.+min(0.,keyLight)*.32;
-    rgb+=max(0.,keyLight)*(highlight*albedo*key*(.08+.32*face)
+    rgb+=max(0.,keyLight)*(character ? 1.-.7*closeup : 1.)*(highlight*albedo*key*(.08+.32*face)
       +vec3(.11,.21,.36)*halo*smoothstep(.1,.8,N.x));
   }
   if(!isLamp){
-    vec3 excess=max(rgb-.61,vec3(0.));
-    rgb=min(rgb,vec3(.61))+.37*excess/(.37+excess);
+    float knee=character ? .76 : .61;
+    vec3 excess=max(rgb-knee,vec3(0.));
+    rgb=min(rgb,vec3(knee))+(.98-knee)*excess/(.98-knee+excess);
+    if(presence>=0. && character) rgb*=1.-.2*closeup*night;
+    if(presence>=0. && character) rgb=max(vec3(0.),mix(vec3(dot(rgb,vec3(.28,.58,.14))),rgb,1.+.24*closeup*(1.-night)));
+    if(presence>=0. && character && (panel==1 || panel==4)) rgb*=mix(vec3(1.),mix(vec3(1.08,.85,.74),vec3(1.04,.84,.72),night),closeup);
     if(part==eyeGlint) rgb=max(rgb,vec3(.94,.88,.76));
   }
   float dither=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
@@ -290,7 +294,7 @@ function uniforms(gl) {
       "isLamp",
       "brushMap",
       "human", "harbor",
-      "dusk",
+      "dusk", "closeup", "keySide",
     ].map((name) => [name, gl.getUniformLocation(program, name)]),
   );
   const tile = brush(gl, locations);
@@ -390,7 +394,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     lastTime,
     resetSecondary = true,
     glance = 0, light = 0, speech = 0,
-    faceNow = null, faceMix = 0, headNow = [0, 0, 0];
+    faceNow = null, faceMix = 0, sideNow = null, headNow = [0, 0, 0];
   function renderActor(
     {
       name,
@@ -553,6 +557,9 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     for (let k = 13; k < model.skin.length; k += 16) model.skin[k] -= ground;
     grip[13] -= ground;
     model.ground = ground;
+    const fore = 7 * 16, ahead = (k) => .5138 * model.skin[fore + k] + .1395 * model.skin[fore + 4 + k] + .8465 * model.skin[fore + 8 + k];
+    const aside = Math.max(-1, Math.min(1, 4 * (c * ahead(0) + s * ahead(2)) + .2)) || 0;
+    sideNow = sideNow == null ? aside : sideNow + (aside - sideNow) * settle(.35);
     const accessories = kit(model, id, fates, held);
     const handingOff = transfer || route?.trading || figure?.dataset.offering ||
       !!figure?.closest?.('[data-shore-meeting="give"]');
@@ -612,6 +619,8 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       ];
     }
     const posed = u.poses = (u.poses ?? 0) + 1;
+    const headPixels = (route ? canvasHeight(gl.canvas) * route.projection[1] * rayZ : scale * frame().height) * height * .15;
+    const nearness = Math.max(0, Math.min(1, (headPixels - 70) / 110)) || 0;
     function prepare(mirror) {
       gl.useProgram(u.program);
       gl.uniform1i(u.harbor, harbor);
@@ -621,6 +630,8 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       gl.uniform1i(u.human, human);
       gl.uniform1i(u.resting, resting);
       gl.uniform1f(u.dusk, palette.dusk);
+      gl.uniform1f(u.closeup, nearness);
+      gl.uniform1f(u.keySide, sideNow);
       gl.uniform1f(u.stride, roll ? 0 : strength);
       gl.uniform3f(u.ray, rayX, rayY, rayZ);
       gl.uniform4f(u.view, scale, ratio, center, soles);
