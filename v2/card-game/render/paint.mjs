@@ -154,6 +154,35 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
   float dry=.038*fleck.x+.086*fleck.y;
   vec3 light=mix(shade,key,.77*planeLight+.23*max(0.,ndl));
   vec3 c=albedo*light;
+  float surface=panel==0 ? floor(127.*lane.w+.5) : 0.;
+  bool garment=fibers.w<=0. && surface>.5;
+  float hem=12.7*lane.x, fold=lane.y, grain=.5, speck=.5, pitch=1., fine=0., linen=0., lit=0., deep=0., wear=0.;
+  vec3 fx=dFdx(paper), fy=dFdy(paper), tan=mix(vec3(.76,.55,.33),vec3(.42,.42,.56),dusk);
+  vec2 cut=vec2(dFdx(hem),dFdy(hem)), weave=paper.xy;
+  if(garment){
+    vec3 side=abs(cross(fx,fy));
+    if(side.x>max(side.y,side.z)) weave=paper.zy;
+    else if(side.y>side.z) weave=paper.xz;
+    grain=texture(brushMap,weave*.0052).r;
+    speck=texture(brushMap,weave*.0173+.37).r;
+    pitch=length(fwidth(paper));
+    fine=closeup*(1.-smoothstep(.14,.5,pitch));
+    ndl=dot(N,normalize(vec3(.72*keySide,.46,.52)));
+    float shelter=1.-lane.z;
+    float pale=min(albedo.r,min(albedo.g,albedo.b));
+    linen=surface==2. ? smoothstep(.3,.4,pale)*smoothstep(.55,.65,pale/max(.05,max(albedo.r,albedo.g)))*
+          (1.-smoothstep(.03,.12,albedo.b-albedo.g)) : 0.;
+    float flesh=surface==32. ? 1. : 0.;
+    float crumple=flesh>0. ? .52 : texture(brushMap,vec2(weave.x+.4*weave.y,weave.y)*vec2(.0019,.0008)+.21).r;
+    lit=smoothstep(-.06*flesh,.15+.08*flesh,ndl-.3*fold-.5*shelter+.17*(1.-linen)*(crumple-.52));
+    deep=max(smoothstep(.12,.55,fold),smoothstep(.45,.95,shelter));
+    float low=1.-smoothstep(-95.,-45.,paper.y);
+    wear=mix(.35,.9,low)*(1.-smoothstep(.2,mix(2.2,7.,low),hem))+mix(.1,.45,low)*smoothstep(.1,.6,-fold)+.6*(1.-smoothstep(-120.,-98.,paper.y))-.25*(1.-low);
+    if(surface==64.) wear=.8*(1.-smoothstep(.1,2.,hem))+1.2*(1.-smoothstep(-156.,-148.,paper.y))*smoothstep(-.3,.3,N.y);
+    dry=0.;
+    edge*=.4;
+    rake=0.;
+  }
   if(panel==1||panel==4){
     vec3 egg=dot(hairShell,hairShell)>.01 ? normalize(hairShell*vec3(1.,.72,1.)) : N;
     vec3 F=normalize(mix(N,egg,.94)+vec3(0.,0.,.001));
@@ -199,19 +228,29 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
   }else if(fibers.w>0.){
     ${hairPaint}
   }else if(fibers.w<0.){
-    // Cloth: matte fabric. A soft terminator on the smooth normal, a darker band
-    // for deep folds and a faint cool bounce in shadow; no sheen on crests.
-    ndl=dot(N,sun);
-    float aa=clamp(fwidth(ndl),.012,.14);
-    float lit=smoothstep(-.3-aa,.22+aa,ndl);
-    float fold=smoothstep(-.78-aa,-.38+aa,ndl);
+    // Cloth: matte fabric with one clear light side. lane holds the distance to
+    // the hem in cm, how far the surface bends into a fold, and how open it is.
     float dark=(1.-smoothstep(.22,.53,max(albedo.r,albedo.g)))*
                (1.-smoothstep(.08,.32,abs(albedo.r-albedo.b)));
-    vec3 dye=mix(albedo,albedo*mix(vec3(.88,.95,1.14),mix(vec3(.74,.69,.7),vec3(.68,.73,.9),dusk),closeup),dark);
-    vec3 shadow=mix(vec3(.6,.52,.64),vec3(.46,.47,.68),dusk);
-    vec3 crease=shadow*vec3(.8,.77,.86);
-    c=dye*mix(mix(crease,shadow,fold),key,lit);
-    c+=(1.-.7*closeup)*vec3(.03,.04,.07)*(1.-lit)*smoothstep(.34,.75,N.x);
+    vec3 dye=mix(mix(albedo,vec3(dot(albedo,vec3(.3,.55,.15))),.1)*.86,mix(albedo,vec3(.95,.9,.8),.72),linen);
+    dye*=mix(vec3(1.),mix(vec3(.88,.84,.84),vec3(.78,.83,1.),dusk),dark);
+    vec3 shadow=mix(mix(vec3(.56,.43,.48),vec3(.74,.7,.73),linen),vec3(.42,.42,.6),dusk);
+    c=dye*mix(shadow*mix(vec3(1.),mix(vec3(.68,.64,.68),vec3(.9,.88,.9),linen),deep),key,lit);
+    float dust=fine*smoothstep(.0,.26,.62*speck+.38*grain-.78+.2*wear);
+    vec3 worn=mix(tan*mix(1.,.5,smoothstep(.4,.55,dot(dye,vec3(.3,.55,.15)))),mix(vec3(.66,.58,.48),vec3(.4,.4,.5),dusk),linen);
+    c=mix(c,worn*(.5+.5*lit),(.65-.35*linen)*dust);
+    c*=1.+(.16-.11*linen)*fine*(grain-.5);
+    float rimLine=fine*(1.-smoothstep(.12,.3+pitch,hem))*smoothstep(.3,.55,grain);
+    c=mix(c,mix(tan,c*1.12,linen)*(.55+.45*lit),.6*rimLine);
+    vec3 along=abs(fx*cut.y-fy*cut.x);
+    float run=along.x>max(along.y,along.z) ? paper.x : along.y>along.z ? paper.y : paper.z;
+    float seam=abs(hem-1.15);
+    c*=1.-.2*fine*(1.-smoothstep(.1,.5,seam));
+    float stitch=fine*(1.-smoothstep(.06,.08+pitch,seam))*smoothstep(.12,.2,abs(fract(.75*run)-.5));
+    c=mix(c,mix(tan,vec3(.5,.42,.36),linen)*(.55+.45*lit),(.75-.4*linen)*stitch);
+    float strokes=abs(fract((weave.x+.8*weave.y)*.8+.9*grain)-.5);
+    float hatch=fine*(1.-smoothstep(.08,.1+.8*pitch,strokes))*(1.-lit)*smoothstep(.35,.6,grain);
+    c*=1.-.34*(1.-linen)*hatch;
     float crest=0.;
     if(quality>0 && fibers.w<-.95 && abs(mark.y)<4.){
       float v=abs(mark.y);
@@ -227,19 +266,26 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
       vec3 thread=mix(metal,vec3(1.,.93,.73),crest);
       c=mix(c,thread*(.57+.43*lit),gold*.72);
     }
-    float grit=texture(brushMap,paper.xy*.0026+paper.z*vec2(.0021,-.0013)).r;
-    float blotch=.5*texture(brushMap,mat2(.0031,.0022,-.0045,.0062)*paper.xy+paper.z*.0031).r+.5*texture(brushMap,mat2(.0061,-.0092,.0043,.0028)*paper.xy-paper.z*.004).r;
-    float worn=closeup*smoothstep(.3,.8,blotch);
-    float crestLight=smoothstep(.1,.9,ndl)*(1.-smoothstep(.3,.8,facing));
-    c+=dark*worn*crestLight*mix(vec3(.3,.18,.085),vec3(.09,.11,.17),dusk);
-    c*=1.-.16*dark*closeup*smoothstep(.7,.2,blotch);
-    float weave=abs(fract((paper.x+.8*paper.y+.5*paper.z)*.9+1.6*grit)-.5);
-    float pitch=.9*length(fwidth(paper));
-    float hatch=closeup*(1.-smoothstep(.1,.1+pitch+.05,weave))*(1.-smoothstep(.12,.4,pitch));
-    c*=1.-.34*hatch*(1.-smoothstep(.0,.6,lit))*smoothstep(.4,.6,grit);
-    dry=0.;
-    edge*=.5;
-    rake*=.5;
+  }else if(garment && surface==32.){
+    float jaw=smoothstep(-15.3,-14.1,paper.y+.43*abs(paper.x)-.6*paper.z)*(1.-smoothstep(12.,17.,abs(paper.x)));
+    vec3 warmth=mix(vec3(1.09,.98,.87),vec3(.76,.67,.71),dusk);
+    vec3 shadow=mix(vec3(.76,.55,.52),vec3(.35,.31,.48),dusk);
+    c=albedo*mix(warmth,shadow,max(.85*(1.-lit),jaw));
+  }else if(garment && surface==64.){
+    vec3 hide=mix(albedo,vec3(dot(albedo,vec3(.3,.55,.15))),.25)*vec3(1.13,1.,.86);
+    float wrinkle=abs(texture(brushMap,vec2(paper.x+paper.z,paper.y+.2*paper.x)*vec2(.0014,.0045)).r-.5);
+    c=hide*mix(mix(vec3(.52,.44,.46),vec3(.36,.36,.52),dusk),key,lit)*(1.-.45*deep);
+    float scuff=smoothstep(.0,.2,.5*speck+.5*grain-.8+.36*wear);
+    c=mix(c,tan*(.4+.6*lit),.5*fine*scuff);
+    c*=1.-.4*closeup*smoothstep(.8,2.6,hem)*(1.-smoothstep(.0,.07,wrinkle));
+    float sheen=smoothstep(.72,.98,dot(N,normalize(vec3(.4*keySide,.5,.85))));
+    c+=.13*sheen*(.4+grain)*mix(vec3(1.,.8,.6),vec3(.6,.75,1.),dusk);
+    c=mix(c,tan*(.5+.5*lit),.45*fine*(1.-smoothstep(.1,.25+pitch,hem)));
+    c*=1.-.1*fine*(grain-.5);
+  }else if(garment && surface==96.){
+    float glint=pow(max(1e-4,dot(N,normalize(vec3(.45*keySide,.55,.85)))),28.);
+    c=albedo*mix(mix(vec3(.42,.32,.3),vec3(.3,.3,.42),dusk),key*.92,lit)*(1.-.14*fine*(1.-smoothstep(.2,.45,speck)));
+    c+=.6*glint*mix(vec3(1.,.9,.66),vec3(.7,.82,1.),dusk);
   }else if(part==0){
     float jaw=smoothstep(-15.3,-14.1,paper.y+.43*abs(paper.x)-.6*paper.z);
     float skin=smoothstep(.09,.2,albedo.r-albedo.b)*smoothstep(.36,.42,albedo.b/max(.05,albedo.r))*(1.-smoothstep(-2.,2.,paper.y));
@@ -255,6 +301,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     dry*=.31;
     edge*=.48;
   }
+  if(garment) c*=mix(.8,1.,smoothstep(-160.,-75.,paper.y));
   c+=honey*falloff*(.04+.7*max(dot(N,L),0.))*albedo;
   c*=mix(vec3(1.),vec3(.52,.40,.57),edge);
   return c+bounce*(.24*rake)+dry;

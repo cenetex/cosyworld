@@ -14,7 +14,7 @@
     "eyeShape": "hooded", "eyeSpacing": -0.14, "browShape": "low",
     "noseShape": "low", "mouthShape": "wide", "freckles": false,
     "palette": "clay", "locks": "ringlets", "weave": "reed", "jewel": "amber",
-    "hair": "coils", "hairColor": "66514a", "skin": "975438", "eyes": "482d21",
+    "hair": "coils", "forelocks": true, "fullBeard": true, "hairColor": "66514a", "skin": "975438", "eyes": "482d21",
     "face": [1.13, 1.07, 1.16, 1.18, -0.19], "lid": 0.63, "build": 1.27,
     "cut": "overalls", "cloth": "da6821", "lining": "97412a", "trousers": "df7222", "shirt": "bf4b18",
     "details": ["beard", "ribbing"]
@@ -54,7 +54,7 @@
     "eyeShape": "almond", "eyeSpacing": -0.08, "browShape": "lifted",
     "noseShape": "long", "mouthShape": "small", "freckles": false,
     "palette": "iriswood", "locks": "twists", "weave": "reed",
-    "hair": "queue", "hairColor": "a24d25", "skin": "f2b581", "eyes": "528379",
+    "hair": "queue", "bang": true, "hairColor": "a24d25", "skin": "f2b581", "eyes": "528379",
     "face": [0.92, 1.09, 1.01, 0.98, -0.08], "lid": 0.9, "build": 0.96,
     "cut": "vest", "cloth": "443c67", "lining": "292645", "trousers": "615050", "shirt": "ffedc5",
     "details": ["spectacles", "chain"]

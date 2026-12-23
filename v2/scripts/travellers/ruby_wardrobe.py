@@ -1,7 +1,8 @@
 """Ruby High schoolwear in traveller bind space, in centimetres."""
 
 import numpy as np
-from geometry import local, rgb, world
+from clumps import ribbon, taper
+from geometry import local, rgb, world, unit
 from greek_wardrobe import panel
 from hair_flow import TAIL_LOCKS
 from wardrobe import dye
@@ -11,7 +12,7 @@ FEET = (("L", 17.8, -2.4, [14, 59, -0.3], [6, 98, 0]),
         ("R", -9, 2.4, [-8.6, 59, 4.5], [-8, 98, 0]))
 
 
-def haircut(trim, recipe):
+def haircut(trim, recipe, tags):
     role = recipe["school"]
     tint = rgb(recipe["hairColor"])
     if role == "lyra":
@@ -27,34 +28,25 @@ def haircut(trim, recipe):
             p[:] = world(q)
             if i == 1:
                 colors[:] = rgb("292132")
-        for side in (-1, 1):
-            trim.cord([[8 * side, 4, 5], [8 * side, -3, 6], [9 * side, -14, 8],
-                       [10 * side, -21, 9]], [1.1, 1.9, 1.2, .1], tint)
     if role == "ravi":
         # Rework the silver-tipped coils of the original older traveller.
         for p, _, colors, _, _ in trim.parts:
-            if len(p) == 50:
+            if len(p) == 40:
                 colors[:] = tint * np.clip(colors.mean(1, keepdims=True) * 24, .8, 1.5)
-    if role in ("ruby", "noor"):
-        # Keep a blunt fringe over the brow and long, turned-in locks by the jaw.
-        for side in (-1, 1):
-            for i in range(6):
-                x = side*(9.5+.45*np.sin(i))
-                trim.cord([[x*.8, 5, 5-2*i], [x, 0, 5-2*i],
-                           [x+side*1.2, -10, 4-2*i], [x+side, -15-.21*i, 4-2*i]],
-                          [1.4, 2.1, 2.1, 1.2], tint*(.82+.08*i))
-        for i in range(-4, 5):
-            x = i * 1.7
-            trim.cord([[x * .65, 10, 5], [x * .84, 8, 10.4],
-                       [x, 5, 11.65 - .048*x*x], [x + .4, 3.55 - .06*abs(x), 11.4 - .056*x*x]],
-                      [.8, 1.58, 1.35, .67], tint * (1 + .15 * (i % 3)), flat=.66)
     if role == "sally-science":
-        for i in range(12):
-            t = i*np.pi/11
-            f = np.linspace(0, 1, 12)
-            q = np.column_stack([(11 + 3*f)*np.cos(t) + 1.6*np.cos(11*f+i),
-                                 -1 - f*(21+3*np.sin(i)), -10*np.sin(t) + 2*np.sin(10*f+i)])
-            trim.cord(q, 2.6*(1-f**4)+.1, tint*(.62+.11*(i%7)), n=5)
+        # Loose curls hang from ear to ear behind the neck.
+        f = np.linspace(0, 1, 15)
+        for i in range(11):
+            t = np.pi * (i / 10 * 1.1 - .05)
+            curl = 11*f + 1.9*i
+            out = np.column_stack([np.cos(t) + 0*f, 0*f + .1, -np.sin(t) + 0*f])
+            path = np.column_stack([(7.2 + 4.5*f**.7)*np.cos(t), 1 - f*(23 + 3*np.sin(2*i)), -1 - (7 + 3*f)*np.sin(t)])
+            path += out*(1.1*np.cos(curl)*f**.5)[:, None]
+            path[:, 0] += 1.3*np.sin(curl)*np.sin(t)*f**.5
+            path[:, 2] += 1.3*np.sin(curl)*np.cos(t)*f**.5
+            points, normals, faces = ribbon(path, unit(out), .02 + 2.2*taper(f, tip=2.2, root=.3), .6, 5)
+            tags.setdefault("strand", []).append(len(trim.parts))
+            trim.add(points, normals, faces, tint*(.88 + .06*(i % 3)), "Head")
         trim.loop([0, 7, 0], [12.5, 12], .98, "174045", axis=1)
         for side in (-1, 1):
             x = 4.8 * side
@@ -215,7 +207,7 @@ def knitwear(body, metal, trim, recipe, tags):
 
 def dress(body, metal, trim, recipe, tags):
     role = recipe["school"]
-    haircut(trim, recipe)
+    haircut(trim, recipe, tags)
     body.remove("ties", "bootTopL", "bootTopR")
     metal.remove("boots", "tieBuckle")
     dye(body, "boots", recipe["shoes"])

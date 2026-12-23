@@ -37,12 +37,7 @@ function isBeard({ start, material, rings, stride }, actor, positions) {
     return false;
   const y = positions[3 * start + 1];
   if (y < 1.48 || y > 1.643) return false;
-  if (actor.details.includes("curlybeard"))
-    return (rings === 12 && stride === 6) || (rings === 6 && stride === 8);
-  if (rings === 4 && stride === 6) return true;
-  return actor.greek
-    ? rings === 8 && stride === 5
-    : rings === 6 && (stride === 6 || stride === 8);
+  return rings === 12 && stride === 6;
 }
 
 // Beard panels, so the renderer can shade them as hair rather than skin.
@@ -216,9 +211,9 @@ function threadLines(mesh, graph, panel, covered, add) {
       add(
         "cloth",
         points,
-        bright ? 3.6 : 2.5,
-        bright ? "#ffe5b5" : "#20132b",
-        bright ? 0.35 : 0.64,
+        bright ? 2.4 : 3.4,
+        bright ? "#d9a878" : "#1c1120",
+        bright ? 0.2 : 0.8,
       );
     for (const k of points) {
       covered[k] = 1;
@@ -258,18 +253,18 @@ function pleatLines(mesh, panel, add) {
     add(
       "cloth",
       path,
-      bright ? 4.4 : 3,
-      bright ? "#ffdca4" : "#372035",
-      bright ? 0.46 : 0.63,
+      bright ? 2.6 : 2.4 + (i % 3),
+      bright ? "#e8c896" : "#241520",
+      bright ? 0.2 : 0.8,
     );
     used.push(i);
     if (used.length >= Math.ceil(lanes / (wrap ? 3 : 5))) break;
   }
 }
 
-export function laneCoordinates(mesh) {
+export function laneCoordinates(mesh, parts = panels(mesh)) {
   const lanes = new Int8Array(mesh.fibers.length);
-  for (const { start, size, stride, rings, material } of panels(mesh)) {
+  for (const { start, size, stride, rings, material } of parts) {
     if (!rings || material <= 0) continue;
     for (let i = 0; i < size; i++) {
       const angle = (2 * Math.PI * (i % stride)) / stride;

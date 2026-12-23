@@ -60,7 +60,7 @@ def _paint(rows, direction, normal, strength):
     rows[:, 3] = strength
 
 
-def paint_hair(flow, body, ids, parts, hair_count, recipe):
+def paint_hair(flow, body, ids, parts, hair_count, recipe, strands=()):
     """Fill XYZ with root-to-tip flow and W with sheen. Leave non-hair at zero."""
     first, end = body.sections["hair"]
     cap = body.sections["cap"][1]
@@ -83,8 +83,8 @@ def paint_hair(flow, body, ids, parts, hair_count, recipe):
     loose = hair_loose(parts, hair_count, recipe)
     tie = loose[-2 if style == "plait" else 1][0] if loose else None
     offset = len(ids)
-    for i, (points, normal, _, faces, _) in enumerate(parts[:hair_count]):
-        if i != tie:
+    for i, (points, normal, _, faces, _) in enumerate(parts):
+        if (i < hair_count and i != tie) or i in strands:
             # Trim.cord and Trim.lathe start with triangle (0, 1, ring size).
             sides = int(faces[0, 2])
             path = points.reshape(-1, sides, 3).mean(1)

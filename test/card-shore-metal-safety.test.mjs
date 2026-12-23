@@ -128,7 +128,7 @@ function pierces(a, b, [c, d, e]) {
   return y >= 0 && x + y <= 1 && t >= 0 && t <= 1;
 }
 
-it("keeps Pelasgus's tunic under the right cap with finite outward unit normals", async () => {
+it("keeps Pelasgus's shoulder tabs off the tunic with finite outward unit normals", async () => {
   const bytes = await pelasgus();
   let mesh;
   const gl = new Proxy({}, { get: () => () => ({}) });
@@ -138,27 +138,15 @@ it("keeps Pelasgus's tunic under the right cap with finite outward unit normals"
   const normals = new Float32Array(bytes, n.byteOffset, n.length);
   const cloth = panels(mesh).filter(panel => panel.material < 0 && panel.rings === 9);
   const chest = cloth.find(panel => panel.stride === 64);
-  const cap = cloth.find(panel => panel.stride === 17 && p[3 * panel.start] < 0);
+  const tabs = panels(mesh).filter(({ start, size }) => size > 300 && rest[3*start+1] > 1.4 && [1, 2, 3].every(i => rest[3 * (start+i)] === rest[3 * start]));
+  expect(tabs.map(tab => Math.sign(p[3 * tab.start])).sort()).toEqual([-1, 1]);
   const offsets = panel => Array.from({ length: panel.size }, (_, i) => 3 * (panel.start + i));
-  const shell = offsets(cap);
-  const shoulder = offsets(chest).filter(k => rest[k] < -.15 && rest[k+1] > 1.32);
-  expect(shoulder).toHaveLength(91);
-  for (const k of [...offsets(chest), ...shell]) {
+  for (const k of [...offsets(chest), ...tabs.flatMap(offsets)]) {
     expect(p.subarray(k, k+3).every(Number.isFinite)).toBe(true);
     expect(Math.hypot(n[k], n[k+1], n[k+2])).toBeCloseTo(1, 5);
     expect(n[k]*normals[k] + n[k+1]*normals[k+1] + n[k+2]*normals[k+2]).toBeGreaterThan(0);
   }
-  for (const k of shoulder) {
-    let gap, nearest = Infinity;
-    for (const j of shell) {
-      const x = p[k] - p[j], y = p[k+1] - p[j+1], z = p[k+2] - p[j+2];
-      const distance = x*x + y*y + z*z;
-      if (distance >= nearest) continue;
-      nearest = distance;
-      gap = x*n[j] + y*n[j+1] + z*n[j+2];
-    }
-    expect(gap, "vertex " + k / 3).toBeLessThan(0);
-  }
+  for (const k of tabs.flatMap(offsets)) expect(n[k+1] + Math.sign(p[k+2]) * n[k+2], "vertex " + k / 3).toBeGreaterThan(0);
   function triangles({ start, size }) {
     const faces = [];
     for (let i = 0; i < mesh.indices.length; i += 3) {
@@ -170,7 +158,7 @@ it("keeps Pelasgus's tunic under the right cap with finite outward unit normals"
     return faces;
   }
   const fabric = triangles(chest);
-  for (const panel of cloth.filter(panel => panel.stride === 17)) {
+  for (const panel of tabs) {
     for (const a of triangles(panel)) for (const b of fabric) {
       if (a.lo.some((v, i) => v > b.hi[i] || a.hi[i] < b.lo[i])) continue;
       for (let i = 0; i < 3; i++) {

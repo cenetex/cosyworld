@@ -56,7 +56,7 @@ const files = [
   "void-models.mjs", "assets/void-stage/cast.json", "render/spirits.mjs",
   ...Object.keys(voidCast.sizes).map((name) => `assets/void-stage/${name}.bin`),
   "render/surface-ink.mjs",
-  "render/fiber-paths.mjs", "render/lamp-paths.mjs", "render/portrait-paths.mjs",
+  "render/fiber-paths.mjs", "render/garment-wear.mjs", "render/lamp-paths.mjs", "render/portrait-paths.mjs",
   "greek-stage.mjs", "greek-models.mjs",
   "greek-stage.css", "assets/greek-stage/cast.json",
   ...Object.keys(greekCast.sizes).map((name) => `assets/greek-stage/${name}.bin`),
