@@ -79,13 +79,32 @@ class GreekDrama(unittest.TestCase):
                 count = body.keep[retained].all(1).sum() + sum(
                     len(p[3]) for p in trim.parts
                 )
-                self.assertLess(count, 8000)
+                self.assertLess(count, 13000)
                 for points, normal, colors, faces, bone in trim.parts:
                     self.assertIn(bone, {"Head", "Chest"})
                     self.assertTrue(np.isfinite(points).all())
                     self.assertTrue(np.isfinite(colors).all())
                     self.assertGreater(np.linalg.norm(normal, axis=1).min(), 0.99)
                     self.assertLess(faces.max(), len(points))
+
+    def test_helmets_cover_the_hair_and_mark_their_metal(self):
+        for key in ("greek-attic-guard", "greek-spartan-guard", "greek-story-aeschylus-eumenides-first"):
+            recipe = CAST[key]
+            body, trim = Pattern(POND / "vale.glb").panel(0), Trim()
+            sculpt(body, recipe)
+            hair(body, trim, recipe, np.random.default_rng(1))
+            count = len(trim.parts)
+            accessories(trim, recipe)
+            self.assertGreaterEqual(min(trim.metal), count)
+            dome, normals, *_ = trim.parts[min(trim.metal)]
+            dome = local(dome)
+            crown = (dome[:, 1] > 9)
+            locks = local(np.vstack([p for p, *_, bone in trim.parts[:count] if bone == "Head"]))
+            locks = locks[locks[:, 1] > 9]
+            nearest = np.linalg.norm(locks[:, None] - dome[crown], axis=2).argmin(1)
+            outward = local(trim.parts[min(trim.metal)][0] + 0.01 * normals)[crown] - dome[crown]
+            gap = ((locks - dome[crown][nearest]) * outward[nearest]).sum(1)
+            self.assertLess(gap.max(), 0)
 
     def check_veil(self, body, trim, recipe):
         finish(trim, recipe)

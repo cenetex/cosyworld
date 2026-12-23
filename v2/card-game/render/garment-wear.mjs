@@ -88,6 +88,11 @@ export function garmentWear(mesh, parts, lanes, first) {
   for (const part of parts) {
     const { start, size: length, material } = part;
     if (start < first || material > 0) continue;
+    // Headgear marks its metal, so it shades like the brooches.
+    if (!material && mesh.fibers?.[4 * start + 2] === 127) {
+      kind.fill(surfaces.brass, start, start + length);
+      continue;
+    }
     if (!material && p[3 * start + 1] > 1.55 && part !== neck) continue;
     kind.fill(surfaceOf(average(part), tone, material < 0), start, start + length);
   }

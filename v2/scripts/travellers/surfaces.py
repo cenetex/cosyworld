@@ -6,7 +6,8 @@ from hair_flow import paint_hair
 
 def materials(pattern, body, parts, hair_count, recipe, tags):
     # XYZ carries hair flow or cloth data (left and right bend regions, hem).
-    # W is positive on hair, negative on fabric and zero on everything else.
+    # W is positive on hair, negative on fabric and zero on everything else,
+    # where Z marks worn metal on the head.
     ids = np.unique(body.faces[body.keep[body.faces].all(axis=1)])
     attrs = body.part["attributes"]
     count = pattern.access[attrs["POSITION"]]["count"]
@@ -52,6 +53,8 @@ def materials(pattern, body, parts, hair_count, recipe, tags):
             flow[start:end, 3] = -tags["fabric"][index]
         if index in tags.get("hem", {}):
             flow[start:end, 2] = tags["hem"][index]
+        if index in tags.get("metal", ()):
+            flow[start:end, 2] = 1
         if index in tags.get("apron", ()):
             flow[start:end, 2] = 1
         start = end
