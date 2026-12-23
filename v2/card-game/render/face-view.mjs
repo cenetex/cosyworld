@@ -533,7 +533,7 @@ function noseContour(position, yaw, amount) {
     if (point[2] > 6 && point[0] > -0.6 && point[0] < 2.6) points.push(point);
   }
   const rows = Array.from({ length: noseRows }, (_, k) => {
-    const y = tip - 1.3 + ((4.5 - tip) * k) / (noseRows - 1);
+    const y = tip - 1.1 + (3.6 * k) / (noseRows - 1);
     const reach = points.map(([x, v, z]) => across * x + sin * z - 2 * Math.max(0, Math.abs(v - y) - 0.15) - 0.8 * Math.max(0, x - 1.2 + 0.12 * (y - tip)));
     const best = Math.max(...reach);
     let sum = 0, total = 0;
@@ -544,15 +544,15 @@ function noseContour(position, yaw, amount) {
     });
     return sum / total;
   });
-  const top = 0.45 * tip + (2.4 - 0.45 * tip) * smooth(0.5, 1, angle);
+  const top = tip + 1.3 + 0.9 * smooth(0.4, 0.9, angle);
   for (let pass = 0; pass < 2; pass++) {
     const last = rows.slice();
     for (let k = 1; k < noseRows - 1; k++) rows[k] = (last[k - 1] + 2 * last[k] + last[k + 1]) / 4;
   }
   rows.forEach((x, k) => {
-    const y = tip - 1.3 + ((4.5 - tip) * k) / (noseRows - 1);
-    edge[2 * k] = side * x;
-    edge[2 * k + 1] = strength * smooth(tip - 1.3, tip - 0.5, y) * smooth(top, tip, y);
+    const y = tip - 1.1 + (3.6 * k) / (noseRows - 1);
+    edge[2 * k] = side * (x + (Math.min(x, 0.55) - x) * smooth(tip - 0.1, tip - 0.85, y));
+    edge[2 * k + 1] = strength * smooth(tip - 1.1, tip - 0.7, y) * smooth(top, tip - 0.3, y);
   });
   return edge;
 }

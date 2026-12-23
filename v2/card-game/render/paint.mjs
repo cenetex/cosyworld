@@ -222,19 +222,20 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
       float crow=(1.-smoothstep(.02,.1,reach*min(abs(fan+.5),abs(fan-.05))))*smoothstep(.6,.85,reach)*(1.-smoothstep(1.1,1.7,reach));
       c*=mix(vec3(1.),vec3(.62,.44,.42),years*cheek*max(max(.55*laugh,.4*crow),max(.3*bag,.18*worry)));
     }
-    float outline=(1.-smoothstep(.04,.2,facing))*smoothstep(2.88,4.1,-q.y+.12*q.x);
+    float bridge=min(1.,1.6*spot(vec2(q.x/1.9,(q.y-anchor.x+.1)/1.9)));
+    float outline=(1.-bridge)*(1.-smoothstep(.04,.2,facing))*smoothstep(2.88,4.1,-q.y+.12*q.x);
     c=mix(c,albedo*vec3(.47,.275,.3),.72*outline);
     if(panel==1){
-      float at=clamp((paper.y-anchor.x+1.3)/(4.5-anchor.x),0.,1.)*9.;
+      float at=clamp((paper.y-anchor.x+1.1)/3.6,0.,1.)*9.;
       int row=min(int(at),8);
       vec2 far=mix(noseEdge[row],noseEdge[row+1],at-float(row));
       float reach=(paper.x-far.x)*sign(far.x);
       float slant=max(.22,facing);
-      float pen=.066*far.y/slant, soft=.6*fwidth(paper.x)+.01;
+      float pen=.052*far.y/slant, soft=.6*fwidth(paper.x)+.03;
       float line=smoothstep(-pen-soft,-pen+soft,reach)*(1.-smoothstep(pen-soft,pen+soft,reach));
-      c=mix(c,albedo*vec3(.53,.3,.28),.75*line*smoothstep(0.,.25,far.y));
+      c=mix(c,albedo*shadow,.7*line*far.y);
     }
-    edge*=.33;
+    edge*=.33*(1.-bridge);
     rake=0.;
     dry=0.;
   }else if(panel==2||panel==3){
