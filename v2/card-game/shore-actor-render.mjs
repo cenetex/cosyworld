@@ -50,6 +50,7 @@ void main(){
   mat2 spin=mat2(cos(turn),-sin(turn),sin(turn),cos(turn));
   bool body=part==0 && !rigid && !isLamp;
   paintCoordinates(body);
+  followSkin(100.*(position-restPosition),normal,normalize(transpose(mat3(skin))*vec3(-sin(turn),0.,cos(turn))));
   fibers=body?vec4(mat3(skin)*fibre.xyz,fibre.w):vec4(0.);
   fibers.xz=spin*fibers.xz;
   shellDir=body?mat3(skin)*headOffset():vec3(0.);
@@ -260,7 +261,7 @@ void main(){
     vec3 haze=mix(air.rgb,vec3(1.,.78,.54),.48*max(0.,air.r-air.b));
     rgb=mix(rgb,haze,air.w*smoothstep(7.,44.,d)+.24*mist);
   }
-  pixel=vec4(rgb,1.);
+  pixel=vec4(rgb,panel==4 ? 254./255. : 1.);
 }`;
 
 function uniforms(gl) {
