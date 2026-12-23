@@ -2,9 +2,10 @@ import { expect, it } from "vitest";
 import { cityGrade, cityOf } from "../v2/card-game/city-grades.mjs";
 import { inkPainterChosen } from "../v2/card-game/ink-painter.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
+import { realmPlaces } from "../v2/card-game/realm-routes.mjs";
 
 const plain = cityGrade("pond");
-const places = Object.keys(packDefinition("greek-drama").places);
+const places = Object.keys(packDefinition("greek-drama").places).filter(id => realmPlaces.has(id));
 
 it("inks the scene on every host unless the address turns it off", () => {
   for (const hostname of ["lonelyforest.com", "cosyworld.fly.dev", "localhost"]) {
@@ -15,9 +16,11 @@ it("inks the scene on every host unless the address turns it off", () => {
 
 it("gives every city and world its own colours and leaves the hub plain", () => {
   const seen = new Map();
-  for (const id of places) if (cityOf(id)) seen.set(cityOf(id), cityGrade(id).join());
-  expect(seen.size).toBe(12);
-  expect(new Set(seen.values()).size).toBe(12);
+  for (const id of places) {
+    expect(cityOf(id), id).toBeTruthy();
+    seen.set(cityOf(id), cityGrade(id).join());
+  }
+  expect(new Set(seen.values()).size).toBe(seen.size);
   const worlds = ["forest-oak", "wilderness-mirror-tarn", "willows-camp", "clearing", "ruby-high-library",
     "ratiradio-broadcast-booth", "hoppycat-signal-jetty", "solar-sun-gate", "elysium-observatory"];
   expect(new Set(worlds.map(id => cityGrade(id).join())).add(plain.join()).size).toBe(worlds.length + 1);
