@@ -126,11 +126,13 @@ def sculptor(recipe):
         nose = bell(y + 2.65, 1.32) * bell(x, 1.37) * front
         ridge = bell(y + 1.1, 1.9) * bell(x, 0.97) * front
         mouth = bell(y + 5.58, 1.33) * bell(x, 3.46) * front
+        # Wide-set eyes take the temple out with them.
+        temple = bell(y - 0.7, 2.3) * bell(abs(x) - 6.5, 1.3) * front
         result = np.column_stack(
             [
                 x * width * (1 + (jaw - 1) * lower + cheek * cheekbone)
                 + x * (wings * nose + (mouth_width - 1) * mouth)
-                + spacing * np.tanh(x) * eye,
+                + np.tanh(x) * (spacing * eye + 0.8 * max(spacing, 0) * temple),
                 y * height
                 - drop * point
                 + (0.6 * (recipe["lid"] - 1) * (y - 0.14) + 1.4 * slope * eye_x) * eye
@@ -160,6 +162,10 @@ def sculptor(recipe):
         apple = bell(abs(x) - 4.2, 2.3) * bell(y + 3.1, 1.6) * plane
         chin_round = bell(y + 8.6, 2.1) * bell(abs(x) - 2.6, 2.2) * front
         result[:, 0] *= 1 + CHEEK[3] * bell(y + 5.6, 2.6) * side + (0.07 if recipe["jawShape"] == "strong" else -0.05) * chin_round
+        # Wide jaws already carry the lower cheek that slim ones need.
+        jowl = bell(y + 6.4, 2) * np.clip((abs(x) - 2.4) / 2.4, 0, 1) * np.clip((z + 2) / 4, 0, 1)
+        broad = np.clip((width * jaw - 0.92) / 0.14, 0, 1)
+        result[:, 0] -= 0.42 * broad * np.sign(x) * jowl
         result[:, 0] *= 1 + 0.16 * nose
         result[:, 1] += 0.34 * point * bell(x, 3.2)
         result[:, 2] += (
