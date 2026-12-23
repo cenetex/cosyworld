@@ -78,6 +78,10 @@ LID_DROP = {"mature": 0.15, "old": 0.35}
 # Each actor's facial slots come from this many hashed candidates. See _spread.
 CANDIDATES = 8
 
+# Beards that cover the whole jaw, and hairlines broken by loose curls.
+FULL_BEARDS = {"greek-elder", "greek-academy-socrates", "greek-creon", "greek-ajax", "greek-rhapsode"}
+FORELOCKS = {"greek-elder"}
+
 
 def _appearance(row, choice=0, stage=False):
     actor = row["actor"]
@@ -150,6 +154,8 @@ def _appearance(row, choice=0, stage=False):
             "shirt": WOOL[row["under"]],
             "trousers": "7c4f34",
             "details": details,
+            **({"fullBeard": True} if actor in FULL_BEARDS else {}),
+            **({"forelocks": True} if actor in FORELOCKS else {}),
         },
     )
 

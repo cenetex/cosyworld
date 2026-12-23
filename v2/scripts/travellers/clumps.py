@@ -239,6 +239,23 @@ class Coiffure:
             ((part - sign * 0.10, 0.50), (-sign * 1.15, 1.62), width * 0.7, 0.16 * sign, 0.5),
         ], lift=lift, base=0.45, steps=11)
 
+    def bang(self, part, sign, *, lift=1.0, width=2.1):
+        """A heavy fringe drawn from the parting across one side of the forehead."""
+        self.fringe([
+            ((part, 0.48), (sign * 1.10, 1.66), width, 0.10 * sign, 0.4),
+            ((part, 0.58), (sign * 0.98, 1.48), width, 0.14 * sign, 0.4),
+            ((part, 0.70), (sign * 0.80, 1.33), width * 0.9, 0.16 * sign, 0.4),
+            ((part, 0.62), (sign * 1.06, 1.60), width * 0.4, 0.13 * sign, 0.9),
+            ((part, 0.60), (-sign * 1.05, 1.50), width * 0.85, -0.08 * sign, 0.4),
+            ((part, 0.50), (-sign * 1.15, 1.66), width * 0.6, -0.10 * sign, 0.6),
+        ], lift=lift, base=0.45, steps=11)
+
+    def forelocks(self, lift):
+        """Loose curls that fall over the hairline onto the forehead."""
+        for i, (theta, low) in enumerate(((-0.72, 1.28), (-0.38, 1.24), (-0.05, 1.17), (0.33, 1.26), (0.7, 1.27))):
+            self.add((0.8 * theta + 0.12, 0.62), (theta, low), 1.15, 1.02 + 0.05 * (i % 2), thick=0.7, sides=5, tail=3,
+                     base=0.6, lift=0.8 * lift, curl=0.6, turns=1.3, phase=1.9 * i, flick=0.3, steps=11)
+
     def fall(self, length, *, part=0.1, width=2.3, lift=0.7, flare=1.5, curl=0.5, turns=1.6, count=8,
              frame=1.05, sway=0.5, steps=18, bangs=0):
         """Long hair: curtains from a part, over the temples and down the back."""
@@ -300,14 +317,20 @@ def vale(do):
     do.brow(part, count=4, width=1.0)
     do.shag(part, nape=2.35, side=1.5, width=2.1, lift=1.7, flick=1.5, curl=0.4, sway=0.7, steps=11, wild=11,
             counts=(8, 8, 8))
+    # Two overlapping clumps cross the near forehead and two frame the far temple.
     do.fringe([
-        ((part - 0.1, 0.40), (-0.56, 1.36), 2.0, 0.22, 0.9),
-        ((part - 0.5, 0.40), (-0.92, 1.66), 2.0, 0.14, 1.3),
-        ((part - 0.05, 0.55), (-0.30, 1.16), 0.7, 0.14, 0.8),
-        ((part + 0.1, 0.40), (0.62, 1.30), 1.8, -0.2, 1.6),
-        ((part + 0.5, 0.40), (0.93, 1.62), 2.0, -0.14, 2.2),
-        ((part + 0.05, 0.55), (0.40, 1.10), 0.7, -0.14, 1.1),
+        ((part - 0.35, 0.42), (-1.10, 1.66), 2.3, -0.05, 1.7),
+        ((part + 0.05, 0.42), (-0.72, 1.45), 2.4, -0.10, 1.2),
+        ((part + 0.10, 0.50), (-0.36, 1.32), 1.7, -0.10, 0.9),
+        ((part + 0.02, 0.55), (0.10, 1.20), 0.8, 0.05, 0.7),
+        ((part + 0.40, 0.42), (0.98, 1.72), 2.1, 0.04, 2.4),
+        ((part + 0.10, 0.45), (0.66, 1.44), 2.0, 0.08, 1.6),
     ], lift=1.7, curl=0.3, steps=12)
+    # Tips that break the outline at the nape and crown.
+    for theta, low, turn in ((2.0, 2.0, 1), (2.5, 2.3, -1), (3.1, 2.35, 1), (-2.6, 2.3, 1), (-2.05, 2.05, -1),
+                             (-1.7, 1.0, 1), (1.4, 0.95, -1), (-2.7, 1.1, -1)):
+        do.add((theta, low - 0.8), (theta + 0.2 * turn, low), 1.0, 1.05, lift=1.6, flick=4.5, sway=0.5 * turn,
+               steps=8, sides=4, tail=2)
     left = 4044 - sum(len(p[0]) for p in do.trim.parts)
     # Hidden inside the skull: spend what the labelled range has left over.
     extra = (2 * left) % 3

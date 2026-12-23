@@ -16,6 +16,12 @@ def cut(trim, recipe, tint, rng):
     lift, flick = (0.15, 0.2) if covered else (1.0, 1.0)
     if style == "tonsure":
         receding(do)
+        if recipe.get("fullBeard"):
+            # Close locks join the band to the beard in front of the ear.
+            for sign in (-1, 1):
+                for i in range(2):
+                    do.add((sign * (1.3 - 0.12 * i), 1.3 + 0.1 * i), (sign * (1.2 - 0.12 * i), 1.86), 1.3, 0.95 + 0.05 * i,
+                           lift=0.2, base=-0.3, root_width=0.05, thick=0.35, steps=8, sides=5)
     elif style == "ringlets":
         ponytail(do, lift)
     elif style == "coils":
@@ -53,7 +59,10 @@ def cut(trim, recipe, tint, rng):
         do.fall(23, frame=1.2, lift=0.7 * lift, flare=0.8 if covered else 2.6, curl=0.8, turns=1.9, steps=15, count=7)
     elif style == "queue":
         do.comb(QUEUE, part=-0.35)
-        do.sweep(-0.35, 1, lift=1.1 * lift)
+        if recipe.get("bang"):
+            do.bang(0.35, -1, lift=1.1 * lift)
+        else:
+            do.sweep(-0.35, 1, lift=1.1 * lift)
     elif style == "plait":
         do.comb(SHOULDER, part=-0.3 if recipe.get("hairVariant", 0) % 2 else 0.3, arch=0.32)
     elif style == "knot":
@@ -63,6 +72,8 @@ def cut(trim, recipe, tint, rng):
             do.sweep(-0.3, 1, lift=0.7 * lift)
     else:
         raise ValueError(f"Unknown haircut {style}")
+    if recipe.get("forelocks"):
+        do.forelocks(lift)
 
 
 def short(do, part, *, lift, flick, curl, turns=1, width=2.4, fringe=1.0, wild=0, steps=10, brow=4, counts=(7, 7, 8),
