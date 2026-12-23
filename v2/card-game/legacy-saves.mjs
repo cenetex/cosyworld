@@ -823,7 +823,8 @@ export function reconcileContent(s) {
   delete s.openedRoutes;
   delete s.astray;
   if (s.opened && typeof s.opened === "object" && !Array.isArray(s.opened)) {
-    if (s.opened["greek-underworld"]) s.opened["greek-road-descent"] ??= s.opened["greek-underworld"];
+    for (const [was, road] of [["underworld", "road-descent"], ["corinth", "road-argos-corinth"], ["academy-workshop", "road-academy-passage"]])
+      if (s.opened["greek-" + was]) s.opened["greek-" + road] ??= s.opened["greek-" + was];
     const boxes = new Set(boxDefs().map((d) => d.id));
     for (const id of Object.keys(s.opened))
       if (!boxes.has(id)) delete s.opened[id];

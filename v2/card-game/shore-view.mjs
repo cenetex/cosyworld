@@ -24,7 +24,7 @@ import { previewSign, realmPlaces, worldOrigin } from "./realm-routes.mjs";
 import { seesLastStone } from "./landscape/last-stone.mjs";
 import { stageInk } from "./stage-ink.mjs";
 import { inkPainter, inkPainterChosen } from "./ink-painter.mjs";
-import { dayMist, fogView } from "./black-fog.mjs";
+import { dayMist, fogBetween, fogView } from "./black-fog.mjs";
 import { inkShot } from "./ink-shots.mjs";
 import { cityGrade } from "./city-grades.mjs";
 import { weakDevice } from "./depth-parallax.mjs";
@@ -721,12 +721,13 @@ export function createShoreView({
       data[139] = walk ? t : 1;
       gpu.presented = state;
       gpu.darkness = input.trailDarkness;
-      if (walk) walk.leaving ??= gpu.graded ?? state.id;
-      else gpu.graded = state.id;
-      gpu.grade = cityGrade(state.id, walk ? walk.leaving : state.id, t);
+      const here = { id: state.id, hour: light.hour, mist: dayMist[stage.dataset.exposure] ?? 0 };
+      if (walk) walk.leaving ??= gpu.settled ?? here;
+      else gpu.settled = here;
+      const leaving = walk ? walk.leaving : here;
+      gpu.grade = cityGrade(state.id, leaving.id, t);
       gpu.fog = fogView({
-        hour: light.hour, time, camera, projection: floorMark.projection,
-        mist: dayMist[stage.dataset.exposure] ?? 0, air: palette.air,
+        ...fogBetween(leaving, here, t), time, camera, projection: floorMark.projection, air: palette.air,
         lights: [shadows.subarray(12, 16), ...lights], beacons: gpu.beacons?.(walk ? t : 1),
         sky: stage.dataset.exposure !== "underground", star: footing(state.traveler), origin: data.subarray(136, 139),
         tidal: /^greek-/.test(state.id) && stage.dataset.exposure !== "underground",

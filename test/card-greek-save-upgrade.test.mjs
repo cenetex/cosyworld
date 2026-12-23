@@ -127,6 +127,14 @@ describe("Greek routes retired after revision 34", () => {
   });
 });
 
+it("remembers opened locks whose way now starts with a road", () => {
+  const old = createWorld({ packScopes: { [greek]: "full" } });
+  old.opened = { "greek-underworld": ["vale"], "greek-corinth": ["vale"], "greek-academy-workshop": ["mara"] };
+  expect(decodeSave(JSON.stringify(old)).opened).toEqual({
+    "greek-road-descent": ["vale"], "greek-road-argos-corinth": ["vale"], "greek-road-academy-passage": ["mara"],
+  });
+});
+
 it("gives travelers saved at Aulis a way home on the Scylla", () => {
   const aulis = "greek-aulis", gate = "greek-gate", pagasae = "greek-pagasae";
   const old = createWorld();
