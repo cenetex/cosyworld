@@ -156,6 +156,9 @@ export const LIGHT_TINTS = {
   signal: [1.35, 0.65, 0.56],
 };
 
+export const groundPools = (pools = [], shore) =>
+  shore ? pools.filter((pool) => pool.portable) : pools;
+
 const css = (n) => Number(n.toFixed(3));
 // Match the shader's hard-light grade on its reference midtone.
 function hardLightRgb(tint) {

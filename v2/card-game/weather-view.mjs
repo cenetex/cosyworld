@@ -5,7 +5,7 @@ import {
 } from "./weather-shader.mjs";
 import { blendUniforms, scaresEnabled, SCARES_CHANGE, WEATHER_EASE_MS } from "./transitions.mjs";
 import { onStageLight, stageLight } from "./stage-light-view.mjs";
-import { isNeutral, LIGHT_TINTS } from "./stage-light.mjs";
+import { groundPools, isNeutral, LIGHT_TINTS } from "./stage-light.mjs";
 import { imageUrl } from "./images.mjs";
 
 const live = new Map();
@@ -132,7 +132,7 @@ function onPainting(stage, light) {
   const [x0, y0, x1, y1] = light.sky?.stars || [];
   const moon = light.sky?.moon;
   return {
-    lights: (light.pools || []).map((pool) => ({
+    lights: groundPools(light.pools, stage.dataset.shore).map((pool) => ({
       at: [x(pool.x), y(pool.y), r(pool.r), pool.on],
       tint: LIGHT_TINTS[pool.tint] || LIGHT_TINTS.lamp,
     })),

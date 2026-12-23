@@ -38,21 +38,11 @@ function bollard({ cylinder, beam }, x, z) {
   for (let i = 0; i < 12; i++) bronze(ring(i * Math.PI / 6), ring((i + 1) * Math.PI / 6), .032);
 }
 
-function lanternPool(kit, slab, a, b, z, end, lamp, sheen) {
-  const bounce = ([x, , depth]) => {
-    const dx = (x - lamp[0] - .49) / 1.19;
-    const dz = (depth - lamp[2] - .32) / .81;
-    const k = smoothStep(1 - dx * dx - dz * dz);
-    return [1 + .78 * k, 1 + .31 * k, 1 - .32 * k];
-  };
-  const step = (x, y, i, n) => x + (y - x) * i / n;
-  for (let i = 0; i < 7; i++) {
-    for (let j = 0; j < 4; j++) {
-      const corners = slab(step(a, b, i, 7), step(a, b, i+1, 7),
-        step(z, end, j, 4), step(z, end, j+1, 4), 0);
-      kit.quad(paving, corners, undefined, sheen, undefined, corners.map(bounce));
-    }
-  }
+export function jointAt(x, z, [eyeX, eyeZ], along) {
+  const near = Math.max(1, Math.abs(eyeZ - z)), rise = .62, focal = 720;
+  const across = along ? near : Math.hypot(rise, x - eyeX);
+  const width = Math.min(.09, Math.max(.009, 1.3 * near * across / (rise * focal)));
+  return { width, strength: (.009 / width) ** .62 };
 }
 
 const profile = [[0, 0], [.08, .066], [.25, .095], [.48, .086], [.71, .056], [.9, .026], [1, 0]];
@@ -85,7 +75,7 @@ export function cypress({ quad, cylinder }, x, y, z, h) {
   }
 }
 
-export function coastline(kit, { seed, night, quayLamp }) {
+export function coastline(kit, { seed, night }) {
   const { field, layer } = promontory(seed);
   field.draw(kit, { material: crag, uv: [0, 0, 1, 1], light: 0.92, follow: true });
   scatter(
@@ -126,8 +116,8 @@ export function coastline(kit, { seed, night, quayLamp }) {
     },
   );
   const patina = layer("limestone");
-  const face = night ? "#252c46" : "#80644f";
-  function pave(left, right, back, front, rows) {
+  const grout = night ? [.17, .24, .47] : [.6, .54, .53];
+  function pave(left, right, back, front, rows, eye) {
     const point = (x, z, dy = 0) => [x, quayHeight(z) + dy, z];
     const slab = (a, b, c, d, dy) => [
       point(a, c, dy),
@@ -135,7 +125,6 @@ export function coastline(kit, { seed, night, quayLamp }) {
       point(b, d, dy),
       point(a, d, dy),
     ];
-    kit.quad(face, slab(left, right, back, front, -0.006));
     for (let j = 0; j < rows; j++) {
       const z = back + ((front - back) * j) / rows;
       const end = back + ((front - back) * (j + 1)) / rows;
@@ -146,27 +135,28 @@ export function coastline(kit, { seed, night, quayLamp }) {
         if (x >= right) break;
         const a = Math.max(x, left),
           b = Math.min(x + width, right);
-        if (b - a < 0.025) continue;
         const worn = 1 - .12 * smoothStep((Math.abs(z - 6.6) - 1) / 4);
         const sheen = (0.86 + 0.22 * patina(i + 1, row)) * worn;
-        if (night && quayLamp && b > quayLamp[0] - 1 && a < quayLamp[0] + 1.7 &&
-            end > quayLamp[2] - .6 && z < quayLamp[2] + 1.3)
-          lanternPool(kit, slab, a, b - .009, z, end - .009, quayLamp, sheen);
-        else kit.quad(paving, slab(a, b - .009, z, end - .009, 0), undefined, sheen, undefined,
+        kit.quad(paving, slab(a, b, z, end, 0), undefined, sheen, undefined,
           Array(4).fill([[1,1,1],[1.03,.975,.92],[.95,.975,1.02]][Math.floor(patina(row, i) * 7) % 3]));
+        const joint = (l, r, c, d, { strength }) => kit.quad(paving, slab(l, r, c, d, .002), undefined, sheen, undefined,
+          Array(4).fill(grout.map(tone => 1 + (tone - 1) * strength)));
+        const course = jointAt(b, end, eye, true), side = jointAt(b, (z + end) / 2, eye);
+        joint(a, b, end - course.width, end, course);
+        if (b < right) joint(Math.max(a, b - side.width), b, z, end - course.width, side);
       }
     }
   }
-  pave(-16, 16, 4.2, 14.45, 14);
-  pave(-16, -4.4, -2, 4.2, 9);
-  pave(-16, -4.4, -9.6, -2, 11);
+  pave(-16, 16, 4.2, 14.45, 14, [2, 10.5]);
+  pave(-16, -4.4, -2, 4.2, 9, [2, 10.5]);
+  pave(-16, -4.4, -9.6, -2, 11, [-6.5, -7.8]);
   const lay = (a, b, c, d, colour) => kit.quad(colour,
     [a, b, c, d].map(([x, z]) => [x, quayHeight(z) + .004, z]), undefined, night ? .9 : 1);
   lay([-3.6, 5.95], [9, 5.95], [9, 6.03], [-3.6, 6.03], "#6d2a3c");
   lay([-3.6, 6.55], [9, 6.55], [9, 6.63], [-3.6, 6.63], "#6d2a3c");
   for (let x = -3.55; x < 8.6; x += .46) {
-    lay([x, 6.5], [x + .2, 6.08], [x + .33, 6.08], [x + .16, 6.5], "#315a72");
-    lay([x + .2, 6.08], [x + .33, 6.08], [x + .46, 6.3], [x + .34, 6.32], "#315a72");
+    lay([x, 6.5], [x + .23, 6.08], [x + .36, 6.08], [x + .13, 6.5], "#315a72");
+    lay([x + .23, 6.08], [x + .36, 6.08], [x + .59, 6.5], [x + .46, 6.5], "#315a72");
   }
   const rack = night ? "#3c302a" : "#77543a", cord = night ? "#6f6250" : "#b89a6b";
   for (const x of [6.3, 8.5]) kit.beam(rack, [x, .34, 4.75], [x, 1.62, 4.75], .1);
