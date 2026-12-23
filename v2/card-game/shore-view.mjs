@@ -785,6 +785,14 @@ export function createShoreView({
   });
   const active = () => enabled && !!realmSite(input);
   function refresh() {
+    try {
+      showScene();
+    } catch (error) {
+      console.warn("Could not show 3D scenery", error);
+      fail();
+    }
+  }
+  function showScene() {
     if (!input) return;
     const { id, painting, depth, world, actors, traveler, night, lamp } = input;
     if (!active()) {
