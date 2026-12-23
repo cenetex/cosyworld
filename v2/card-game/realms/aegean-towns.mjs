@@ -2,6 +2,7 @@ import { blockCourses, greatFrame, greatSteps, smallDoor, ladder, emberCurtain, 
 import { grounds, ground } from "./aegean-ground.mjs";
 import { landmark } from "./aegean-marks.mjs";
 import { court } from "./aegean-courts.mjs";
+import { columnTown } from "../landscape/column-town.mjs";
 const sides = [-1, 1];
 const lime = "#ffebc4", gold = "#efb755", ink = "#352a3e", clay = "#b0553e", cedar = "#78423b";
 const ochre = "#d68833", lapis = "#20558b", copper = "#509285", fig = "#763d60", plum = "#4e344e";
@@ -306,9 +307,9 @@ function athens(art, name, closed, vessel) {
 
 function house(art, name) {
   const { block, stroke, tree, quad, column } = art;
-  const gallery = name==="corinth", hearth = name==="trachis";
-  const paint = gallery ? fig : hearth ? "#463439" : "#c46b61";
-  const timber = hearth ? ink : cedar, h = gallery ? 5.19 : hearth ? 3.47 : 3.81;
+  const hearth = name==="trachis";
+  const paint = hearth ? "#463439" : "#c46b61";
+  const timber = hearth ? ink : cedar, h = hearth ? 3.47 : 3.81;
   const span = hearth ? .74 : 1;
   block(0,.58,-4.16,8.4*span,h-.58,1.76,hearth ? "#b7764e" : lime);
   block(0,.65,-3.23,8.4*span,.85,.16,paint,gold);
@@ -328,19 +329,9 @@ function house(art, name) {
     const x = s*2.32*span;
     art.facade(s*2.62*span, hearth ? .65 : 1.5, -3.2, 3.1*span, h - (hearth ? .7 : 1.55), hearth ? { pier: "#ffdcae", band: "#b9452f", ground: "#e8b486" }
       : { pier: cedar, band: paint, field: "#20558b" });
-    if (gallery) {
-      block(x,3.06,-2.22,3.68,.24,2.21,cedar,gold);
-      block(x,3.3,-3.18,2.73,1.64,.24,fig);
-      for (let i=-5;i<=5;i++) block(x+i*.29,3.3,-1.22,.079,.78,.11,cedar);
-      block(x,4.04,-1.22,3.41,.13,.21,fig,gold);
-      for (let i=-7;i<=7;i++) {
-        const u=x+i*.21;
-        stroke([[u,.71,-3.139],[u+.107,1.13,-3.139],[u,1.49,-3.139]],lime,2.7);
-      }
-    }
     for (const i of [-1,1]) {
       const u=x+i*1.16*span;
-      if (hearth || gallery) block(u,.65,-1.41,.24,h-.65,.26,timber);
+      if (hearth) block(u,.65,-1.41,.24,h-.65,.26,timber);
       else column(u,.65,-1.45,h-.65,.2);
     }
     if (hearth) {
@@ -444,7 +435,8 @@ const towns = {
   eleusis: art => eleusis(art,false,false),
   "eleusis-lower-precinct": (art, name, closed) => eleusis(art,true,closed),
   susa, troezen: () => {}, delphi: sanctuary, "ion-court": ionCourt, tauris, "road-sacred-way": sacredWay,
-  corinth: house, trachis: house, pherae: house,
+  corinth: (art, name, closed, vessel, night) => columnTown(art, night),
+  trachis: house, pherae: house,
   athens, acropolis: athens, "demos-house": athens, thinkery: athens,
   "greek-camp": camp, "trojan-camp": camp, "trojan-camp-lane": camp, "ajax-household": camp, troy: camp,
 };
@@ -466,22 +458,6 @@ function marathon(art) {
     const tip=[x+.13,.79+roll()*.58,z];
     triangle([x-.035,.65,z],[x+.035,.65,z],tip,ochre,2);
     stroke([[x,.65,z],tip],gold,1.41);
-  }
-}
-
-export function corinthCourt(art) {
-  const {block,stroke} = art;
-  for (const [x,z,w] of [[-4.39,-2.72,2.24],[2.48,-3.69,.78],[1.99,-6.37,1.75]]) {
-    block(x,0,z,w,3.82,1.14,lime,clay);
-    block(x,.49,z+.59,w,1.14,.09,fig);
-    block(x,2.26,z+.76,w,.14,.93,cedar);
-    block(x,2.99,z+1.19,w,.11,.11,fig);
-    for (let i=0;i<8;i++) {
-      const u=x+(i/7-.5)*w*.94;
-      block(u,2.37,z+1.19,.046,.66,.063,cedar);
-      stroke([[u-.08,.81,z+.64],[u,1.48,z+.64],[u+.08,.81,z+.64]],gold,2.71);
-    }
-    roof(art,x,3.86,z+.31,w+.06,1.82,.42,clay,fig);
   }
 }
 
@@ -568,7 +544,7 @@ const setbacks = {
   "argos-palace": [.85,0,1.17], "argos-sanctuary": [.85,-.52,1.07],
   trachis: [.85,0,1.48], pherae: [.85,-.24,1.46],
   athens: [.85,.22,.59], "demos-house": [.85,0,.71], thinkery: [.86,.12,.73],
-  corinth: [.85,.51,12.45], tauris: [.85,3.42,1.88],
+  tauris: [.85,3.42,1.88],
   "greek-camp": [.85,-2.29,1.32], "trojan-camp": [.85,0,1.02],
   "trojan-camp-lane": [.85,3.29,.46], "ajax-household": [.85,.6,.81],
 };

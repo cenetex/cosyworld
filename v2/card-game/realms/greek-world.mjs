@@ -1,5 +1,5 @@
 import { twinShip } from "./twin-ships.mjs";
-import { aegeanView, buildTown, hasTown, workYard, dock, townSite, corinthCourt } from "./aegean-towns.mjs";
+import { aegeanView, buildTown, hasTown, workYard, dock, townSite } from "./aegean-towns.mjs";
 import { isVault, vaultRoom } from "../landscape/portals.mjs";
 import { restingPlace } from "../rites-hollow.mjs";
 import { burialStep } from "../rites-view.mjs";
@@ -12,6 +12,7 @@ import { isLane } from "./aegean-marks.mjs";
 import { academyWorld } from "./academy-world.mjs";
 import { grounds } from "./aegean-ground.mjs";
 import { slabLamps } from "../landscape/leaning-slab.mjs";
+import { columnFloor } from "../landscape/column-town.mjs";
 
 const marble = ["#d8c2a4", "#dfcba9", "#d3b99a", "#cbb192", "#e3cfb1"];
 const clay = ["#a94f37", "#c36a49", "#ae5240", "#82403e"];
@@ -228,7 +229,7 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed, berth, 
     return twinShip(art, g, { id, night, berth: alongsideQuay ? berth ?? [0, 1.66] : null });
   }
   const path = ["#b88d63", "#c0976e", "#ae865f", "#c59c72", "#b58d68"];
-  const floor = cave ? rock : brush || camp ? path : marble;
+  const floor = cave ? rock : brush || camp ? path : name === "corinth" ? columnFloor : marble;
   const slab = rural ? 0.91 : 0.72;
   if (ledge) {
     // A place lifted on its own rock stands on a taller plinth, walled in dressed courses.
@@ -273,8 +274,7 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed, berth, 
   if (isLane(name)) return;
   if (hasTown(name)) {
     buildTown(atelier(townSite(g,name), samples(seed, id)("buildings")), name, painting, vessel, night);
-    if (name === "corinth") corinthCourt(art);
-    if (name === "troezen" && night) for (const lamp of slabLamps) g.light(...lamp);
+    if (name === "troezen") for (const [x, y, z, power] of slabLamps) night ? g.light(x, y, z, power) : g.lamp?.(x, y, z, power * 3.6);
     if (name !== "argive-jury") return;
   }
   if (isVault(id)) return vaultRoom(g, art, id, vessel);

@@ -18,6 +18,7 @@ import { hillTowns } from "./landscape/hill-towns.mjs";
 import { fogAt } from "./black-fog.mjs";
 import { lastStone, seesLastStone } from "./landscape/last-stone.mjs";
 import { leaningSlab, slabLamps } from "./landscape/leaning-slab.mjs";
+import { giantLamp, giantsSeen, skylineGiant } from "./landscape/skyline-giants.mjs";
 import { countryside, solarTerraces } from "./landscape/countryside.mjs";
 import { cloudSea } from "./landscape/clouds.mjs";
 import { floorMarks, floorMesh, floorSupport } from "./realms/stage-floor.mjs";
@@ -402,8 +403,8 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
         const { night } = set, state = { night, lights: night ? slabLamps : [] };
         for (const batch of cache("slab", { night }, () => buildTerrain(kit => leaningSlab(kit, night), state)))
           addBatch({ vertices: translate(batch.vertices.slice(), 9, cell), material: batch.material }, cell.phase);
-        if (!night) for (const [x, y, z, p] of slabLamps) lamps.push([x + a, y + b, z + c, p * 3.6, cell.phase, true]);
       }
+      for (const [x, y, z, p] of mesh.lamps ?? []) lamps.push([a + x * scale, b + y, c + z * scale, p, cell.phase, !set.night]);
       rooms.push({
         id: cell.site.id, part, offset: cell.offset, phase: cell.phase,
         vessel: part.moving && { id: set.id, offset: cell.offset, pin: route?.link?.plank?.b },
@@ -466,13 +467,22 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   if (aloft && !country) batches.push(...buildTerrain(kit => cloudSea(kit, { terraces: solarTerraces(), seed: style.seed, origin: fixed })));
   if (!batches.length)
     batches.push(...buildTerrain(({ box }) => box("#292439", [0, /^(greek-ship|greek-scylla)$/.test(site.id) ? -2 : 0.25, 0], [6.6, 0.48, 3.8])));
-  if (seesLastStone(site)) batches.push(...buildTerrain(kit => lastStone(kit, fixed, style.night)));
+  const near = giantsSeen(site), left = route ? giantsSeen(route.a) : near, beacons = [];
+  const skyline = [...new Set([...near, ...left])].map(giant => [giant, !near.includes(giant) ? 1 : left.includes(giant) ? 0 : 2]);
+  if (skyline.length || seesLastStone(site)) batches.push(...buildTerrain(kit => {
+    if (seesLastStone(site)) lastStone(kit, fixed, style.night);
+    for (const [giant, phase] of skyline) {
+      kit.phase(phase);
+      skylineGiant(kit, giant, fixed, style.night);
+      beacons.push([giantLamp(giant, fixed), phase]);
+    }
+  }));
   if (views.length || /^(elysium-|greek-(aether|underworld))/.test(site.id))
     batches.push(...buildTerrain(kit => {
       if (views.length) hillTowns(kit, views, fixed, walk, style.night);
       celestialHorizon(kit, site, fixed, style);
     }));
-  return { batches, rooms, sampleLights: (camera, t, hour) => sceneryLights(lamps, camera, t, hour) };
+  return { batches, rooms, beacons: t => beacons.map(([lamp, phase]) => [...lamp, sceneryVisibility(phase, t)]), sampleLights: (camera, t, hour) => sceneryLights(lamps, camera, t, hour) };
 }
 
 export function sceneryLights(lamps, camera, t, hour = 12) {

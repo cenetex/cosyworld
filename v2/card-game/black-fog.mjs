@@ -20,11 +20,16 @@ export function tideAt(hour, height) {
   return { surface, sunk: Math.max(0, above), clear: smooth(within(above / person)), drown: within(-above / 1.6) * fogAt(hour) };
 }
 
-export function fogView({ hour = 12, time = 0, sky = true, star, camera, projection, origin = [0, 0, 0], tidal = false, lights = [], mist = 0, air = [.7, .78, .9] }) {
+export function fogView({ hour = 12, time = 0, sky = true, star, camera, projection, origin = [0, 0, 0], tidal = false, lights = [], beacons = [], mist = 0, air = [.7, .78, .9] }) {
   const lamps = new Float32Array(32);
   const far = ([x, , z]) => star ? Math.hypot(x - star.x, z - star.z) : 0;
   const lit = [...lights].filter(lamp => lamp[3] > 0).sort((a, b) => far(a) - far(b)).slice(0, 8);
   lit.forEach((lamp, i) => lamps.set(lamp, 4 * i));
+  const signs = new Float32Array(8), [ex, ey, ez, yaw] = camera;
+  beacons.slice(0, 2).forEach(([x, y, z, power], i) => {
+    const ahead = Math.sin(yaw) * (x - ex) - Math.cos(yaw) * (z - ez), aside = Math.cos(yaw) * (x - ex) + Math.sin(yaw) * (z - ez);
+    if (ahead > 1) signs.set([.5 + projection[0] * aside / ahead, projection[2] + projection[1] * (y - ey) / ahead, ahead, power * within(2 * fogAt(hour))], 4 * i);
+  });
   const feet = star?.y ?? camera[1] - 1.7;
   const tide = tidal ? tideAt(hour, feet + origin[1]) : { surface: feet, sunk: 0, clear: 0, drown: 0 };
   return {
@@ -34,12 +39,13 @@ export function fogView({ hour = 12, time = 0, sky = true, star, camera, project
     origin: [origin[0], origin[2], tidal ? seaLevel - origin[1] : -99],
     tide: [feet - tide.sunk, tidal ? tide.surface - origin[1] : feet, tide.clear, tide.drown],
     lamps,
+    beacons: signs,
     mist: [...air.slice(0, 3).map((v, i) => mix(v, [1, .95, .86][i], .75)), mist],
     star: star ? [star.x, star.y, star.z, 1] : [0, 0, 0, 0],
   };
 }
 
-export const fogUniforms = ["fog", "eye", "lens", "origin", "lamps", "steps", "mist", "star", "tide"];
+export const fogUniforms = ["fog", "eye", "lens", "origin", "lamps", "steps", "mist", "star", "tide", "beacons"];
 
 export function setFog(gl, at, view, weak) {
   gl.uniform4fv(at.fog, view?.fog ?? [0, 0, 0, 0]);
@@ -52,12 +58,13 @@ export function setFog(gl, at, view, weak) {
   gl.uniform3fv(at.origin, view.origin);
   gl.uniform1i(at.steps, weak ? 4 : 6);
   gl.uniform4fv(at.lamps, view.lamps);
+  gl.uniform4fv(at.beacons, view.beacons);
 }
 
 export const blackFog = `
 uniform vec3 lens, origin;
 uniform vec4 fog, eye;
-uniform vec4 lamps[8];
+uniform vec4 lamps[8], beacons[2];
 uniform vec4 mist, star, tide;
 uniform int steps;
 
@@ -156,6 +163,17 @@ vec2 brine(vec2 pc,vec2 ray,float m,float t){
   }
   return vec2(risen,sheen)*smoothstep(0.,.35,early);
 }
+vec3 beaconed(vec2 spot,float m){
+  vec3 light=vec3(0.);
+  for(int i=0;i<2;i++){
+    vec4 b=beacons[i];
+    if(b.w<=0.||m<b.z-7.)continue;
+    float off=length((spot-b.xy)*size)/size.y,core=max(.0046,.8/b.z);
+    float waver=1.+.09*sin(fog.y*5.3+b.z)+.05*sin(fog.y*12.1);
+    light+=b.w*waver*(exp(-off*off/(core*core))*vec3(1.,.74,.36)+.34*exp(-off/(4.2*core))*vec3(1.,.46,.13));
+  }
+  return light;
+}
 vec3 blackened(vec3 seen,vec2 spot,float m,bool sky,float figure,float held){
   if(fog.x<=.001)return seen;
   float t=fog.y*.05;
@@ -184,7 +202,7 @@ vec3 blackened(vec3 seen,vec2 spot,float m,bool sky,float figure,float held){
   float climb=fog.z*smoothstep(0.,.2,reach-max(0.,ray.y));
   wall*=mix(.62,1.,max(climb,1.-fog.z));
   float crest=tide.y+1.6*(roll(bearing*vec2(9.,3.)+vec2(0.,-t))-.5);
-  wall*=1.-.72*tide.z*smoothstep(crest-.4,crest+2.6,p.y);
+  wall*=1.-.72*tide.z*smoothstep(crest-.4,crest+2.6,p.y)*(1.-.65*smoothstep(95.,150.,d));
   wall=max(wall,sky?0.:.96*tide.z*fog.x*smoothstep(crest+.5,crest-.9,p.y)*smoothstep(7.,16.,d));
   float dark=max(sky?climb*.97:wall*.93,max(sea.x*.95*(1.-figure*smoothstep(20.,8.,m)),low*mix(.94,.8*smoothstep(1.,.15,p.y-tide.x),figure)));
 
@@ -195,6 +213,6 @@ vec3 blackened(vec3 seen,vec2 spot,float m,bool sky,float figure,float held){
   float rim=dark*(1.-dark)*4.;
   vec3 night=vec3(.012,.009,.022)+rim*(.35+.65*strand)*vec3(.045,.022,.085)+held*vec3(.16,.075,.02)
     +(mass.y+.5*sea.y)*(vec3(.105,.082,.17)+held*vec3(.5,.27,.08));
-  return mix(seen,night,clamp(dark,0.,1.));
+  return mix(seen,night,clamp(dark,0.,1.))+beaconed(spot,m);
 }
 `;
