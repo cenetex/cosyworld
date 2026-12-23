@@ -1,7 +1,7 @@
 import { waveShader } from "./ocean.mjs";
 const identity = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
 import { amber, skyPalette } from "../stage-palette.mjs";
-import { link, paperContours, tracer } from "../render/tracing.mjs";
+import { link } from "../render/tracing.mjs";
 import { brush as loadBrush } from "../render/paint.mjs";
 import { flameLights, nearFlames, shade, sunMap } from "./stage-shadows.mjs";
 import { constellations } from "./constellations.mjs";
@@ -15,7 +15,6 @@ precision highp float;
 uniform vec4 eye,frame;
 uniform float clock,glow,mirror,haze,breath;
 uniform int realm;
-uniform bool sharedDepth;
 uniform float darkness,warmth;
 uniform vec3 sunlight,air,water,origin,placeOffset;
 uniform vec4 partPose,wick;
@@ -30,7 +29,7 @@ vec4 clip(vec3 p){
   float c=cos(eye.w),s=sin(eye.w);
   float d=a.x*s-a.z*c;
   return vec4((2.*frame.z-1.)*d+2.*frame.x*(a.x*c+a.z*s)/frame.w,
-    (1.-2.*frame.y)*d+2.*frame.x*a.y, sharedDepth?d-.2:1.001*d-.083,d);
+    (1.-2.*frame.y)*d+2.*frame.x*a.y, d-.2,d);
 }
 vec3 unit(vec3 v,vec3 f){float l=dot(v,v);return l>1e-12?v*inversesqrt(l):f;}
 float rand(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
@@ -205,7 +204,7 @@ void main(){
    float foam=smoothstep(.48,.84,lace+.22*max(wake,wash))*max(wash,wake);
    tint=mix(tint,vec3(.83,.95,.88),foam);
    tint+=vec3(1.,.85,.64)*smoothstep(.982,1.,flash)*smoothstep(.21,.73,chop);
-   pixel=vec4(mix(tint*sunlight,air,smoothstep(9.,55.,length(p))),sharedDepth?.5:1.);
+   pixel=vec4(mix(tint*sunlight,air,smoothstep(9.,55.,length(p))),.5);
    return;
  }
  vec3 axis=abs(n);
@@ -231,7 +230,6 @@ void main(){
  }
  float phase=dot(at,vec3(12.,-9.,6.))+.24*broad;
  float hatchWidth=fwidth(phase);
- if(!sharedDepth && world.y<-.003)discard;
  float daub=.52*broad+.31*grain+.17*dry;
  float snow=mat<.5?smoothstep(.5,.62,min(col.r,min(col.g,col.b)))*smoothstep(-.02,.06,col.b-col.r):0.;
  bool paved=realm!=0 && realm!=3 && mat<.5 && axis.y>.64 && local.y<.68;
@@ -451,7 +449,7 @@ void main(){
    if(noise(vec2(gl_FragCoord.x*.034,t*.49-clock*.76))>.737)discard;
    c=mix(vec3(.034,.082,.162),c*vec3(.83,.98,1.15),.47+.094*glint);
  }
- pixel=vec4(c,sharedDepth?(prop?.55:.5):1.);
+ pixel=vec4(c,prop?.55:.5);
 }`;
 
 const screen = `#version 300 es
@@ -522,7 +520,7 @@ out vec3 col;
 out vec2 edge;
 void main(){
   vec4 p=clip(place(a)),q=clip(place(b));
-  if(min(p.w,q.w)<(sharedDepth?.11:.044)){gl_Position=vec4(0.,0.,2.,1.);return;}
+  if(min(p.w,q.w)<.11){gl_Position=vec4(0.,0.,2.,1.);return;}
   vec2 v=(q.xy/q.w-p.xy/p.w)*size;
   v/=max(.001,length(v));
   bool start=gl_VertexID==0||gl_VertexID==1||gl_VertexID==3;
@@ -531,31 +529,25 @@ void main(){
   vec4 anchor=start?p:q;
   float off=signY*(halfWidth+.73);
   anchor.xy+=(vec2(-v.y,v.x)*off+(start?-.44:.44)*v)*2.*anchor.w/size;
-  if(sharedDepth)anchor.z-=.00017*anchor.w+.00092;
+  anchor.z-=.00017*anchor.w+.00092;
   gl_Position=anchor;
   edge=vec2(off,halfWidth);
   col=pigment*mix(vec3(1.),sunlight,.55);
 }`;
 const penFragment = `#version 300 es
 precision highp float;
-uniform highp sampler2D depthMap;
-uniform float pencil,haze,visibility;
-uniform bool sharedDepth;
+uniform float haze,visibility;
 in vec3 col;
 in vec2 edge;
 out vec4 pixel;
 void main(){
- if(!sharedDepth){
-   float z=texelFetch(depthMap,ivec2(gl_FragCoord.xy),0).r;
-   if(gl_FragCoord.z>z+.00007+min(.003,.00046*gl_FragCoord.w))discard;
- }
  float a=1.-smoothstep(edge.y-.64,edge.y+.64,abs(edge.x));
  float d=1./gl_FragCoord.w;
  float far=smoothstep(14.,28.,d);
  a*=(1.-.66*haze*smoothstep(5.8,11.5,d))*(1.-.78*far);
  float lit=smoothstep(.12,.42,dot(col,vec3(.3,.56,.14)));
  vec3 ink=mix(col,mix(vec3(.17,.12,.26),vec3(.27,.15,.08),lit),.5+.2*far);
- pixel=vec4(mix(ink,vec3(.176,.12,.23),pencil),a*visibility);
+ pixel=vec4(ink,a*visibility);
 }`;
 function upload(gl, data, layout, instanced = false) {
   const vao = gl.createVertexArray(),
@@ -597,20 +589,19 @@ export function packContacts(source, target) {
   return size / 4;
 }
 
-export function painter(gl, sharedDepth = false) {
+export function painter(gl) {
   const supports = new Float32Array(24);
   const skyPass = link(gl, screen, sky),
     lines = link(gl, penVertex, penFragment),
     solid = link(gl, model, paint);
   const tile = loadBrush(gl, { brushMap: gl.getUniformLocation(solid, "brushMap") });
-  const brush = sharedDepth ? null : tracer(gl);
   const shadows = sunMap(gl);
   const uniforms = new Map(
     [skyPass, lines, solid].map((p) => [
       p,
       Object.fromEntries(
         [
-          "sharedDepth", "realm", "darkness", "warmth", "sunlight", "air", "water",
+          "realm", "darkness", "warmth", "sunlight", "air", "water",
           "origin", "placeOffset", "partPose", "hull", "visibility", "skyCover",
           "astrology[0]", "pixelAngle", "brushMap",
           "haze",
@@ -637,9 +628,7 @@ export function painter(gl, sharedDepth = false) {
           "mirror",
           "wick",
           "pressure",
-          "pencil",
           "size",
-          "depthMap",
         ].map((k) => [k, gl.getUniformLocation(p, k)]),
       ),
     ]),
@@ -671,14 +660,12 @@ export function painter(gl, sharedDepth = false) {
       palette = daylight,
       haze = 0,
       contacts,
-      footprint,
       scenery = false,
       time = 0,
       breath = 0,
       glow = 1,
       wick = [0, 5, 0],
       finish = "trace",
-      pencil = false,
       weight = 1,
       mirror = 1,
     },
@@ -690,10 +677,9 @@ export function painter(gl, sharedDepth = false) {
       const u = uniforms.get(program);
       gl.uniform1i(u.realm, realm);
       gl.uniform3fv(u.origin, origin);
-      gl.uniform1i(u.sharedDepth, +sharedDepth);
       gl.uniform1f(u.darkness, palette.sky);
       gl.uniform1f(u.warmth, palette.warmth);
-      gl.uniform3fv(u.sunlight, footprint || (realm && realm !== 3) ? palette.shade : [1, 1, 1]);
+      gl.uniform3fv(u.sunlight, realm && realm !== 3 ? palette.shade : [1, 1, 1]);
       gl.uniform3fv(u.air, palette.air, 0, 3);
       gl.uniform3fv(u.water, palette.water, 0, 3);
       gl.uniform1f(u.haze, haze);
@@ -710,24 +696,20 @@ export function painter(gl, sharedDepth = false) {
     gl.disable(gl.BLEND);
     gl.disable(gl.CULL_FACE);
     gl.depthMask(true);
-    const offset = sharedDepth ?
-      [Math.round(ex + origin[0]) - origin[0], Math.round(ez + origin[2] - 5) - origin[2]] :
-      [0, realm ? -1.5 : 4.2];
+    const offset = [Math.round(ex + origin[0]) - origin[0], Math.round(ez + origin[2] - 5) - origin[2]];
     const lowSun = realm && realm !== 3 ?
       smoothstep(.1, .36, palette.warmth) * (1 - smoothstep(.3, .75, palette.sky)) : 0;
     const castShadows = scenery && shadows.render(parts, offset, 1 + 1.4 * lowSun);
-    if (sharedDepth) {
-      gl.activeTexture(gl.TEXTURE3);
-      gl.bindTexture(gl.TEXTURE_2D, tile);
-      gl.bindSampler(3, null);
-      shadows.bind();
-      gl.activeTexture(gl.TEXTURE0);
-      gl.enable(gl.DEPTH_TEST);
-      gl.depthFunc(gl.LESS);
-    } else brush.begin(w, h);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, tile);
+    gl.bindSampler(3, null);
+    shadows.bind();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LESS);
     gl.bindVertexArray(null);
     if (location) try {
-      if (sharedDepth) gl.depthMask(false);
+      gl.depthMask(false);
       const sky = use(skyPass);
       gl.uniform1i(sky.brushMap, 3);
       gl.uniform1f(sky.pixelAngle, 1 / (h * lens));
@@ -744,11 +726,9 @@ export function painter(gl, sharedDepth = false) {
       else if (skyFrom < 0 || skyTo < 0) {
         gl.depthMask(false);
         horizonPass(Math.max(skyFrom, skyTo), skyFrom < 0 ? skyMix : 1 - skyMix);
-        gl.depthMask(!sharedDepth);
       } else {
         gl.depthMask(false);
         horizonPass(skyFrom, 1);
-        gl.depthMask(!sharedDepth);
         gl.enable(gl.BLEND);
         gl.blendColor(0, 0, 0, skyMix);
         gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
@@ -763,7 +743,6 @@ export function painter(gl, sharedDepth = false) {
     }
     const u = use(solid);
     gl.uniform1i(u.preview, Number(!location));
-    gl.uniform1i(u.figure, Number(!!footprint));
     gl.uniform1i(u.sunDepth,8);
     gl.uniform1i(u.castShadows,Number(castShadows));
     gl.uniform2fv(u.lightCenter,offset);
@@ -775,7 +754,7 @@ export function painter(gl, sharedDepth = false) {
     const zeroPose = [0, 0, 0, 0];
     for (const direction of location && skyTo === 0 ? [-1, 1] : [mirror]) {
       gl.uniform1f(u.mirror, direction);
-      for (const { faces, id, lights, matrix, visibility = 1, offset: site, realm: sky = realm, pose, breath: partBreath = breath, figure: partFigure = !!footprint } of parts) {
+      for (const { faces, id, lights, matrix, visibility = 1, offset: site, realm: sky = realm, pose, breath: partBreath = breath, figure: partFigure = false } of parts) {
         if (visibility <= 0 || (direction < 0 && sky !== 0)) continue;
         gl.uniform1f(u.visibility, visibility);
         gl.uniform1i(u.realm, sky);
@@ -804,22 +783,12 @@ export function painter(gl, sharedDepth = false) {
       }
     }
     gl.bindVertexArray(null);
-    const study = finish === "paths";
-    brush?.finish(
-      study ? paperContours : pencil ? 2 : finish === "paint" ? 0 : 1,
-      weight,
-      footprint,
-    );
     if (finish !== "paint") {
       const pen = use(lines);
       gl.uniform1f(pen.pressure, weight * Math.max(0.76, h / 780));
-      gl.uniform1i(pen.depthMap, sharedDepth ? 3 : 5);
       try {
-        if (sharedDepth) {
-          gl.depthMask(false);
-          gl.colorMask(true, true, true, false);
-        }
-        gl.uniform1f(pen.pencil, Number(pencil || study));
+        gl.depthMask(false);
+        gl.colorMask(true, true, true, false);
         gl.uniform2f(pen.size, w, h);
         gl.enable(gl.BLEND);
         gl.blendFuncSeparate(
@@ -852,7 +821,6 @@ export function painter(gl, sharedDepth = false) {
     dispose() {
       gl.deleteTexture(tile);
       shadows.dispose();
-      brush?.dispose();
       for (const p of uniforms.keys()) gl.deleteProgram(p);
     },
   };

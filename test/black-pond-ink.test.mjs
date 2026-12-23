@@ -9,7 +9,7 @@ import {
 } from "../v2/card-game/render/lamp-paths.mjs";
 import { fiberPaths } from "../v2/card-game/render/fiber-paths.mjs";
 import { packContacts } from "../v2/card-game/realms/pond-paint.mjs";
-import { figureFootprint, sculpture } from "../v2/card-game/render/stage-figures.mjs";
+import { sculpture } from "../v2/card-game/render/stage-figures.mjs";
 import { ribbons } from "../v2/card-game/render/surface-ink.mjs";
 import { shoreRig } from "../v2/card-game/shore-rig.mjs";
 import { it, expect, afterEach, vi } from "vitest";
@@ -107,28 +107,6 @@ it("keeps the chair fixed while the wrist carries the lamp and leaves it grounde
       );
     expect(skin.every(Number.isFinite)).toBe(true);
     expect(skin.slice(15 * 16)).toEqual(rest.slice(15 * 16));
-  }
-});
-
-it("projects contact shade from the supporting vertices at either camera width", () => {
-  const footprint = figureFootprint(new Float32Array([
-    -.3, .01, -.2, 0, 0, 0, 6,
-    .3, .02, .2, 0, 0, 0, 6,
-    1.2, 1.1, .4, 0, 0, 0, 6,
-  ]));
-  const camera = [0, 1, 4, 0, 2, .4, .5];
-  const wide = footprint(camera, 1440 / 900);
-  const narrow = footprint(camera, 390 / 844);
-  expect(wide[0]).toBeCloseTo(.5);
-  expect(wide[1]).toBeCloseTo(.1);
-  expect(wide[2] * 1440 / 900).toBeCloseTo(.21);
-  expect(narrow[2] * 390 / 844).toBeCloseTo(.21);
-  expect(narrow[3]).toBeCloseTo(wide[3]);
-  for (const id of ["listener", "badger", "oak", "ratiradio-raven"]) {
-    const support = figureFootprint(sculpture(id, false).vertices)(camera, 2 / 3);
-    expect(support.every(Number.isFinite), id).toBe(true);
-    expect(support[2]).toBeGreaterThan(support[3]);
-    expect(support[3]).toBeGreaterThan(0);
   }
 });
 
