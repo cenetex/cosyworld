@@ -90,6 +90,7 @@ in vec3 shellDir;
 vec3 hairShell=vec3(0.);
 uniform sampler2D brushMap;
 uniform float dusk, closeup, keySide;
+uniform vec2 noseEdge[10];
 in vec4 lane;
 
 vec2 dryBrush(){
@@ -186,8 +187,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     float jaw=smoothstep(8.1,8.9,-q.y+.44*q.x-.32*paper.z);
     vec2 anchor=-10.*mark;
     float baseY=q.y-anchor.x+.78-.13*q.x*q.x;
-    float across=paper.x+.42*keySide;
-    float nose=smoothstep(.3,.62,spot(vec2(across/1.25,(baseY+.12)/.36)));
+    float nose=smoothstep(.3,.62,spot(vec2((paper.x+.2*keySide)/.98,(baseY+.08)/.18)));
     float lip=smoothstep(.3,.7,spot(vec2(q.x/.95,(q.y-anchor.y+.55)/.2)));
     float turned=1.-smoothstep(-.03,.07,ndl);
     float contour=max(max(turned,.62*fringe),.9*jaw);
@@ -212,6 +212,16 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     }
     float outline=(1.-smoothstep(.04,.2,facing))*smoothstep(2.88,4.1,-q.y+.12*q.x);
     c=mix(c,albedo*vec3(.47,.275,.3),.72*outline);
+    if(panel==1){
+      float at=clamp((paper.y-anchor.x+1.3)/(4.5-anchor.x),0.,1.)*9.;
+      int row=min(int(at),8);
+      vec2 far=mix(noseEdge[row],noseEdge[row+1],at-float(row));
+      float reach=(paper.x-far.x)*sign(far.x);
+      float slant=max(.22,facing);
+      float pen=.066*far.y/slant, soft=.6*fwidth(paper.x)+.01;
+      float line=smoothstep(-pen-soft,-pen+soft,reach)*(1.-smoothstep(pen-soft,pen+soft,reach));
+      c=mix(c,albedo*vec3(.53,.3,.28),.75*line*smoothstep(0.,.25,far.y));
+    }
     edge*=.33;
     rake=0.;
     dry=0.;

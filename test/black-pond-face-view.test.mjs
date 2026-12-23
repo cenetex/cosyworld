@@ -260,6 +260,48 @@ it.each(humanAvatarIds)("keeps %s's irises round and the far eye inside the face
   model.dispose();
 });
 
+it.each(humanAvatarIds)("wraps %s's lids over the edge of both eyes and thins the far lash", async (id) => {
+  const { model, pose } = await rig(id);
+  const forward = [0.51376706, 0.13947167, 0.84651702];
+  for (const angle of [-0.4, -0.2, -0.02]) {
+    for (const blink of [0, 0.5]) {
+      const [ink] = pose(angle, { blink });
+      const { yaw } = portraitView(model.skin, angle);
+      const turned = (a, b) => forward.map((v, k) => a * across[k] + b * v);
+      const axes = [turned(Math.cos(yaw), -Math.sin(yaw)), upright, turned(Math.sin(yaw), Math.cos(yaw))];
+      const at = (i) => axes.map((axis) => 100 * local(ink, i, axis));
+      const width = (lash) => {
+        const [edge, over] = [at(lash + 28), at(lash + 29)];
+        return Math.hypot(over[0] - edge[0], over[1] - edge[1]);
+      };
+      const widths = [3163, 3766].map(width);
+      const [near, far] = yaw < 0 ? widths : widths.reverse();
+      if (Math.abs(yaw) > 0.3) expect(far).toBeLessThan(0.97 * near);
+      for (const [white, lids] of [[2784, 3987], [3384, 4239]]) {
+        const quads = [];
+        for (const lid of [lids, lids + 126])
+          for (let column = 0; column < 20; column++)
+            for (let fold = 0; fold < 5; fold++) {
+              const a = lid + 6 * column + fold;
+              quads.push([a, a + 6, a + 1].map(at), [a + 1, a + 6, a + 7].map(at));
+            }
+        for (let column = 1; column < 18; column++)
+          for (const edge of [0, 6]) {
+            const [x, y, z] = at(white + 7 * column + edge);
+            const cover = Math.max(...quads.map(([a, b, c]) => {
+              const area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+              const u = ((x - a[0]) * (c[1] - a[1]) - (y - a[1]) * (c[0] - a[0])) / area;
+              const v = ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])) / area;
+              return u >= 0 && v >= 0 && u + v <= 1 ? a[2] + u * (b[2] - a[2]) + v * (c[2] - a[2]) : -Infinity;
+            }));
+            expect(cover).toBeGreaterThan(z);
+          }
+      }
+    }
+  }
+  model.dispose();
+});
+
 it.each(humanAvatarIds)("keeps %s's eye corners near level on both sides", async (id) => {
   const { model, pose } = await rig(id);
   const [ink] = pose(0);
@@ -305,7 +347,7 @@ it.each(humanAvatarIds)("folds %s's far side to one clean edge", async (id) => {
   for (const yaw of [-1.05, 1.05]) {
     const side = -Math.sign(yaw);
     const shaped = base.slice();
-    expect(shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 })).toBeTypeOf("function");
+    expect(shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 }).fold).toBeTypeOf("function");
     const height = (i) => 100 * upright.reduce((sum, f, k) => sum + f * (shaped[3 * i + k] - place(0, 0, 0)[k]), 0);
     const wide = (i) => side * 100 * across.reduce((sum, f, k) => sum + f * (base[3 * i + k] - place(0, 0, 0)[k]), 0);
     const ids = Array.from({ length: 1922 }, (_, i) => i).filter((i) => height(i) > -3 && height(i) < 8);
@@ -335,7 +377,7 @@ it("narrows the far half of face wear with the fold and hides the parts behind i
     return [Math.min(...values), Math.max(...values)];
   };
   const shaped = (yaw) => {
-    const fold = shapePortrait(base.slice(), normals.slice(), { yaw, pitch: 0 });
+    const { fold } = shapePortrait(base.slice(), normals.slice(), { yaw, pitch: 0 });
     return wear.map(({ start, size, level, front }) => {
       const points = all.slice(3 * start, 3 * (start + size));
       fold?.(points, level, front);
@@ -367,7 +409,7 @@ it("tucks a far ear and its earring behind the cheek together and without a jump
   const far = Array.from({ length: 2438 }, (_, i) => i).filter((i) => i >= 1922 && sight(base, i, 0) > 5);
   const show = (yaw) => {
     const shaped = base.slice(), points = all.slice(3 * portraitEnd);
-    shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 })?.(points, undefined, undefined, worn.ear);
+    shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 }).fold?.(points, undefined, undefined, worn.ear);
     const cheek = (y) => Math.max(...Array.from({ length: 1922 }, (_, i) => i)
       .filter((i) => Math.abs(heights(shaped, i) - y) < 0.7).map((i) => sight(shaped, i, yaw)));
     return [
@@ -421,5 +463,24 @@ it("loads and turns a model that carries no mesh extras", async () => {
     return data;
   });
   expect(pose(0.5)[0].every(Number.isFinite)).toBe(true);
+  model.dispose();
+});
+
+it.each(humanAvatarIds)("hides %s's far nostril and draws one nose edge on the far side as the head turns", async (id) => {
+  const { model, pose } = await rig(id);
+  pose(-0.55);
+  expect(Math.max(...model.noseEdge.map(Math.abs))).toBeLessThan(0.05);
+  for (const angle of [-1.2, 0]) {
+    const [ink] = pose(angle);
+    const { yaw } = portraitView(model.skin, angle);
+    const [far, near] = [[2042, 2055], [2300, 2313]].sort(
+      (a, b) => Math.sign(yaw) * (local(ink, a[0], across) - local(ink, b[0], across)),
+    );
+    expect(span(ink, ...far, across)).toBeLessThan(0.0001);
+    expect(span(ink, ...near, across)).toBeGreaterThan(0.001);
+    for (let k = 0; k < model.noseEdge.length; k += 2)
+      if (model.noseEdge[k + 1] > 0.1) expect(model.noseEdge[k] * yaw).toBeLessThan(0);
+    expect(Math.max(...model.noseEdge)).toBeGreaterThan(0.5);
+  }
   model.dispose();
 });

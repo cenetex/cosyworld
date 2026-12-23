@@ -2,7 +2,7 @@ import { sculptDrapery } from "./render/drapery.mjs";
 import { secondaryMotion } from "./render/secondary.mjs";
 import { bendJoint } from "./shore-combat.mjs";
 import { foldSkirt, restPose } from "./shore-rest.mjs";
-import { faceWear, portraitEnd, portraitView, shapePortrait } from "./render/face-view.mjs";
+import { faceWear, noseRows, portraitEnd, portraitView, shapePortrait } from "./render/face-view.mjs";
 import { panelEnds, portraitInk } from "./render/portrait-ink.mjs";
 import { sculptLocks } from "./render/sculpt-locks.mjs";
 import { beardSpans, laneCoordinates, panels } from "./render/fiber-paths.mjs";
@@ -337,7 +337,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     }
   }
 
-  const blink = [0, 0];
+  const blink = [0, 0], noseEdge = new Float32Array(2 * noseRows);
   function morph(weights, camera) {
     blink[0] = weights.length >= 9 ? weights[7] : 0;
     blink[1] = weights.length >= 9 ? weights[8] : 0;
@@ -351,14 +351,21 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     for (const region of morphs)
       if (!(region.hand ? sameHand : sameFace)) region.blendRegion(weights);
     const folded = fold;
-    if (!sameFace)
-      fold = view && shapePortrait(portrait.POSITION, portrait.NORMAL, view, looks?.face, looks?.details?.some(d => d.endsWith("beard")));
+    if (!sameFace) {
+      const shape = view && shapePortrait(portrait.POSITION, portrait.NORMAL, view, looks?.face, looks?.details?.some(d => d.endsWith("beard")));
+      fold = shape?.fold;
+      if (shape) noseEdge.set(shape.nose);
+      else noseEdge.fill(0);
+    }
     for (const region of morphs)
       if (!(region.hand ? sameHand : sameFace)) region.upload();
     if ((fold || folded) && !(sameFace && sameHand))
-      for (const { slot, start, rest, level, front, ear } of worn) {
+      for (const item of worn) {
+        const { slot, start, rest, level, front, ear } = item;
         const points = rest.slice();
         fold?.(points, level, front, ear);
+        if (points.every((v, i) => v === (item.points ?? rest)[i])) continue;
+        item.points = points;
         update(slot, 12 * (start - (slot.baseVertex ?? 0)), points);
       }
     if (!sameFace || !sameHand) {
@@ -724,6 +731,6 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     m[13] -= rig.ground;
     return m;
   }
-  const rig = { skin, clips, pose, secondary, draw, soles, dispose, bone, blink, ground: 0, stride: gait?.stride };
+  const rig = { skin, clips, pose, secondary, draw, soles, dispose, bone, blink, noseEdge, ground: 0, stride: gait?.stride };
   return rig;
 }
