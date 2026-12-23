@@ -29,6 +29,7 @@ export function geometry() {
   const faces = paintBuffer(21),
     trees = [],
     lights = [],
+    lamps = [],
     lines = paintBuffer(11),
     palette = new Map();
   let count = 0, moving;
@@ -112,7 +113,9 @@ export function geometry() {
     light(x, y, z, power) {
       lights.push(x, y, z, power);
     },
+    lamp: (...at) => lamps.push(at),
     pack: () => ({
+      ...(lamps.length ? { lamps } : {}),
       ...(moving && { moving }),
       ...(trees.length ? { trees } : {}),
       lights: new Float32Array(lights),

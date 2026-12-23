@@ -90,5 +90,11 @@ export default [
     rules: {
       'no-undef': 'error'
     }
-  }
+  },
+  {
+    files: ['v2/card-game/shore-view.mjs'],
+    rules: {
+      'no-shadow': ['error', { allow: ['key', 'site', 'cast', 'frame', 'pending', 'last', 'approach', 'rest', 'crossing'] }],
+    },
+  },
 ];
