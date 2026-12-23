@@ -211,9 +211,9 @@ function threadLines(mesh, graph, panel, covered, add) {
       add(
         "cloth",
         points,
-        bright ? 3.6 : 2.5,
-        bright ? "#ffe5b5" : "#20132b",
-        bright ? 0.35 : 0.64,
+        bright ? 2.4 : 3.4,
+        bright ? "#d9a878" : "#1c1120",
+        bright ? 0.2 : 0.8,
       );
     for (const k of points) {
       covered[k] = 1;
@@ -253,18 +253,18 @@ function pleatLines(mesh, panel, add) {
     add(
       "cloth",
       path,
-      bright ? 4.4 : 3,
-      bright ? "#ffdca4" : "#372035",
-      bright ? 0.46 : 0.63,
+      bright ? 2.6 : 2.4 + (i % 3),
+      bright ? "#e8c896" : "#241520",
+      bright ? 0.2 : 0.8,
     );
     used.push(i);
     if (used.length >= Math.ceil(lanes / (wrap ? 3 : 5))) break;
   }
 }
 
-export function laneCoordinates(mesh) {
+export function laneCoordinates(mesh, parts = panels(mesh)) {
   const lanes = new Int8Array(mesh.fibers.length);
-  for (const { start, size, stride, rings, material } of panels(mesh)) {
+  for (const { start, size, stride, rings, material } of parts) {
     if (!rings || material <= 0) continue;
     for (let i = 0; i < size; i++) {
       const angle = (2 * Math.PI * (i % stride)) / stride;

@@ -5,7 +5,8 @@ import { foldSkirt, restPose } from "./shore-rest.mjs";
 import { portraitEnd, portraitView, shapePortrait } from "./render/face-view.mjs";
 import { panelEnds, portraitInk } from "./render/portrait-ink.mjs";
 import { sculptLocks } from "./render/sculpt-locks.mjs";
-import { beardSpans, laneCoordinates } from "./render/fiber-paths.mjs";
+import { beardSpans, laneCoordinates, panels } from "./render/fiber-paths.mjs";
+import { garmentWear } from "./render/garment-wear.mjs";
 import { cross, dot } from "./math.mjs";
 
 // The models bake a different shade into each hair lock. Under flat cel
@@ -396,7 +397,11 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     }
     let details, lanes;
     if (fibers) {
-      lanes = laneCoordinates({ indices: rawIndices, fibers: gpuFibers, positions });
+      const mesh = { indices: rawIndices, fibers: gpuFibers, positions };
+      const spans = panels(mesh);
+      lanes = laneCoordinates(mesh, spans);
+      if (part.material === 0 && a.COLOR_0 !== undefined && a.NORMAL !== undefined)
+        garmentWear({ ...mesh, normals: floats(a.NORMAL), colors: floats(a.COLOR_0) }, spans, lanes, portraitEnd);
       const ink = portraitInk(positions, appearance?.hair);
       details = new Uint8Array(ink.length / 3 * 4);
       for (let i = 0, j = 0; i < ink.length; i += 3, j += 4) {
