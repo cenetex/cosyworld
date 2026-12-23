@@ -6,7 +6,6 @@ void main(){
   gl_Position=vec4(2.*uv-1.,0.,1.);
 }`;
 
-export const paperContours = 4;
 const paintedScene = 5, harborScene = 6;
 
 const header = `#version 300 es
@@ -15,7 +14,6 @@ precision highp sampler2D;
 uniform sampler2D paint,zmap,edges;
 uniform vec2 stepUV;
 uniform float width;
-uniform vec4 footprint;
 uniform int finish;
 in vec2 uv;
 out vec4 pixel;
@@ -96,11 +94,6 @@ void main(){
   float alpha=max(base.a,strength.y);
   if(alpha<.01){
     pixel=vec4(0.);
-    if(footprint.z>0.){
-      vec2 q=(uv-footprint.xy)/footprint.zw;
-      float d=dot(q,q);
-      pixel=vec4(.065,.060,.085,1.)*(.28*exp(-3.7*d)+.16*exp(-1.04*d));
-    }
     return;
   }
   vec3 pigment=base.rgb/max(.001,base.a);
@@ -125,13 +118,6 @@ void main(){
     dark=mix(dark,glint,.82*rim);
     wash=mix(wash,pigment,.29);
   }
-  if(finish==2){
-    float hatch=smoothstep(.79,.88,fract((gl_FragCoord.x-.47*gl_FragCoord.y)/6.));
-    wash=vec3(.969,.917,.813)-vec3(.19,.22,.20)*(1.-luma)*(.56+.85*hatch);
-    line=clamp(max(strength.y,1.63*strength.x),0.,1.);
-    dark=vec3(.235,.175,.25);
-  }
-  if(finish==${paperContours}){wash=vec3(.99,.94,.83);dark=vec3(.17,.125,.205);}
   pixel=vec4(mix(wash,dark,line)*alpha,alpha);
 }`;
 
@@ -168,13 +154,11 @@ function pipeline(gl, source) {
     gl.uniform1i(uniform(name), unit);
   const pixel = uniform("stepUV"),
     finish = uniform("finish"),
-    pressure = uniform("width"),
-    footprint = uniform("footprint");
-  const pass = (w, h, mode, weight = 1, support) => {
+    pressure = uniform("width");
+  const pass = (w, h, mode, weight = 1) => {
     gl.useProgram(p);
     gl.uniform2f(pixel, 1 / w, 1 / h);
     gl.uniform1i(finish, mode);
-    if (footprint) gl.uniform4f(footprint, ...(support ?? [0, 0, 0, 0]));
     gl.uniform1f(pressure, weight * Math.min(1.35, Math.max(0.75, h / 980)));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
@@ -258,14 +242,12 @@ export function tracer(gl, target) {
       gl.enable(gl.DEPTH_TEST);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     },
-    finish(mode, weight, support) {
+    finish(mode, weight) {
       for (const flag of [gl.DEPTH_TEST, gl.BLEND, gl.CULL_FACE, gl.SCISSOR_TEST]) gl.disable(flag);
-      if (mode === 1 || mode === 2 || mode === paperContours) {
-        gl.bindFramebuffer(gl.FRAMEBUFFER, lines);
-        field(w, h, mode);
-      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, lines);
+      field(w, h, mode);
       gl.bindFramebuffer(gl.FRAMEBUFFER, target?.framebuffer ?? null);
-      brush(w, h, mode, weight, support);
+      brush(w, h, mode, weight);
       return gl.canvas;
     },
   };
