@@ -47,3 +47,22 @@ it("builds a temple as one closed building with a back, sides and a roof", () =>
   }
   expect(Math.max(...span(2)) - Math.min(...span(2))).toBeGreaterThan(4);
 });
+
+it("opens a real door through a thick wall into a room", () => {
+  const { solids, faces } = draw(art => art.room(0, .65, -3, 4, 3, 2, [[0, 0, 1.4, 2.2]], {
+    wall: "#a8574a", inside: () => art.hearth(0, .656, -4.35, 1),
+  }));
+  expect(solids).toHaveLength(1);
+  expect(solids[0].faces).toHaveLength(faces.length);
+  const nearest = (x, y) => Math.max(...faces.flatMap(([a, b, c]) => {
+    const d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+    const u = ((x - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (y - a[1])) / d;
+    const v = ((b[0] - a[0]) * (y - a[1]) - (x - a[0]) * (b[1] - a[1])) / d;
+    return Math.abs(d) > 1e-6 && u >= 0 && v >= 0 && u + v <= 1 ? [a[2] + u * (b[2] - a[2]) + v * (c[2] - a[2])] : [];
+  }));
+  expect(nearest(1.4, 1.5)).toBeCloseTo(-3);
+  expect(nearest(.6, 2.7)).toBeLessThan(-4.5);
+  expect(nearest(0, 1.2)).toBeLessThan(-4);
+  const jamb = faces.filter(f => f.every(p => Math.abs(p[0] - .7) < 1e-6)).flat().map(p => p[2]);
+  expect(Math.max(...jamb) - Math.min(...jamb)).toBeGreaterThan(.5);
+});

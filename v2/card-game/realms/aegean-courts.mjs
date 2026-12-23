@@ -49,18 +49,6 @@ function spire(art, x, y, z, h) {
   face(art, x, y, z, .09, h * .16, "#4a3643");
 }
 
-function hearthRoom(art, y, z, r, spring, x = 0, fire = true) {
-  const at = (u, v, d) => [x + u, y + v, z + d];
-  arch(art, x, y, z, r, spring, "#24121f");
-  art.quad(at(-r, 0, .01), at(r, 0, .01), at(r * .55, .42, .01), at(-r * .55, .42, .01), "#6b3430");
-  arch(art, x, y + .42, z + .02, r * .55, spring - .35, "#45202a");
-  if (!fire) return;
-  arch(art, x, y + .42, z + .03, r * .3, .14, "#8e3f30");
-  face(art, x, y + .36, z + .04, r * .46, .1, "#a8723f");
-  for (const i of [-1, 0, 1])
-    art.triangle(at(i * r * .11 - .05, .46, .05), at(i * r * .11 + .05, .46, .05), at(i * r * .1, .66 - Math.abs(i) * .07, .05), i ? sun : flame, 4);
-}
-
 function disc(art, x, y, z, r, paint, tag = 0) {
   const at = i => [x + r * Math.cos(i * tau / 8), y + r * Math.sin(i * tau / 8), z];
   for (let i = 0; i < 8; i++) art.triangle([x, y, z], at(i), at(i + 1), paint, tag);
@@ -90,9 +78,6 @@ const courts = {
   eleusis(art) {
     const { block, frieze, stroke, triangle } = art;
     for (const s of sides) spire(art, s * 2.25, .65, -5.3, 5.9);
-    face(art, 0, .9, -3.31, 2.7, 2.35, "#5a2231");
-    hearthRoom(art, .9, -3.3, .92, .98);
-    for (const s of sides) for (let i = 0; i < 3; i++) face(art, s * (1.05 + i * .13), .9, -3.27 + i * .004, .1, 2.35, i % 2 ? "#8e2f3b" : "#b8463f");
     for (const x of [.78, 1.68]) for (const s of sides) {
       post(art, s * x, .93, -2.3, 1.83);
     }
@@ -207,8 +192,6 @@ const courts = {
   },
   trachis(art) {
     const { block, stroke, triangle } = art;
-    face(art, 0, .65, -3.07, 1.5, 2.2, "#c99a72");
-    hearthRoom(art, .65, -3.06, .6, 1.3);
     for (const s of sides) {
       post(art, s * 1.05, .65, -2.85, 2.3, .28);
       face(art, s * 5.6, .65, -4, 2.4, 2.5, "#e8b486");
@@ -307,7 +290,6 @@ const courts = {
       spire(art, s * 4.9, .65, -2.6, 5);
       post(art, s * .86, .65, -3.04, 2.4, .26);
     }
-    hearthRoom(art, .65, -3.07, .68, 1.5);
     block(0, 3.05, -3.04, 2.2, .22, .3, linen, linen, shade);
     frieze(0, 3.3, -1.3, 7.4, .85);
     pediment(art, 0, 3.55, -1.14, 3.7, .8, "#2c5a78", "#efe0c2");
@@ -319,7 +301,6 @@ const courts = {
   },
   "argos-palace"(art) {
     const { stroke } = art;
-    hearthRoom(art, .65, -4.4, 1.05, 1.55);
     for (const s of sides) {
       art.quad([s * .72, .65, -4.34], [s * .9, .65, -4.34], [s * .96, 2.6, -4.34], [s * .66, 2.6, -4.34], red);
       face(art, s * .81, 2.6, -4.34, .42, .14, linen);
@@ -339,7 +320,6 @@ const courts = {
   delphi(art) {
     const { stroke, triangle } = art;
     const x = -.34, z = -4.28, bronze = "#b57a3a";
-    hearthRoom(art, 1.29, z, .96, 2.35, x, false);
     for (const s of sides) {
       art.quad([x + s * .96, 1.29, z + .06], [x + s * .66, 1.45, z + .06], [x + s * .66, 3.5, z + .06], [x + s * .96, 3.7, z + .06], bronze);
       for (const y of [1.8, 2.45, 3.1]) disc(art, x + s * .82, y, z + .07, .05, flame);
@@ -360,7 +340,6 @@ const courts = {
   },
   "demos-house"(art) {
     const teal = "#2f6a68";
-    hearthRoom(art, .65, -3.17, .78, 1.45);
     for (const s of sides) {
       art.quad([s * .8, .65, -3.14], [s * 1.04, .65, -2.92], [s * 1.04, 2.55, -2.92], [s * .8, 2.4, -3.14], "#8e3a3e");
       for (const y of [1.2, 1.95]) disc(art, s * .93, y, -2.9, .055, gold);
@@ -375,8 +354,7 @@ const courts = {
   },
   "ion-court"(art) {
     const { block, stroke, triangle } = art, x = -.3, z = -3.75;
-    face(art, x, .65, z - .02, 2.9, 3.35, "#c9a27c");
-    arch(art, x, .65, z, .82, 2.35, "#2a1630");
+    art.room(x, .65, z - .02, 2.9, 3.35, 2, [[x, .1, 1.64, 2.75]], { wall: "#c9a27c", side: "#8a5a52", inside: () => art.idol(x, .656, z - 1.45, 2.8) });
     for (const s of sides) post(art, x + s * 1.35, .65, z + .12, 3.4, .34);
     block(x, 4.05, z + .1, 3.4, .42, .6, linen, linen, shade);
     for (let i = -4; i <= 4; i++) disc(art, x + i * .36, 4.26, z + .42, .12, i % 2 ? red : "#2c5a78");
@@ -392,9 +370,8 @@ const courts = {
   festival(art) {
     const { block, stroke, triangle } = art, x = .7, z = -4.1;
     block(x, .65, z, 3.9, .3, .9, "#c9b394", linen, shade);
-    face(art, x, .95, z, 3.6, 2.55, "#b35f45");
-    for (const [u, r, paint] of [[-1.15, .36, "#2a1630"], [0, .52, "#2f4a6e"], [1.15, .36, "#2a1630"]]) {
-      arch(art, x + u, .95, z + .02, r, 1.5, paint);
+    art.room(x, .95, z, 3.6, 2.55, 1.6, [[-1.15, .72], [0, 1.04], [1.15, .72]].map(([u, w]) => [x + u, 0, w, 1.9]), { wall: "#b35f45", side: "#7a3f40" });
+    for (const [u, r] of [[-1.15, .36], [0, .52], [1.15, .36]]) {
       for (const s of sides)
         triangle([x + u + s * r * .92, 2.5, z + .04], [x + u + s * r * .1, 2.5, z + .04], [x + u + s * r * .8, 1.2, z + .04], "#a8382f");
     }

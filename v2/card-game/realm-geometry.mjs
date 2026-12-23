@@ -170,7 +170,7 @@ export function trimmed(solids, cell) {
     for (let step = 1; step < 13; step++) for (const side of [0, 1, 4, 5]) {
       const less = box.slice();
       less[side] += (box[side ^ 1] - box[side]) * step / 16;
-      if (!shut(less)) return [{ ...solid, less }];
+      if (!shut(less)) return [{ ...solid, less, from: box }];
     }
     return [solid];
   });
@@ -244,8 +244,11 @@ function translate(data, stride, cell, hidden, solids) {
         else outside = false;
       } else outside = false;
       if (less) {
-        data[j] = Math.max(less[0], Math.min(less[1], data[j]));
-        data[j + 2] = Math.max(less[4], Math.min(less[5], data[j + 2]));
+        const { from } = met;
+        for (const [k, a, b] of [[j, 0, 1], [j + 2, 4, 5]]) {
+          const share = (data[k] - from[a]) / (from[b] - from[a]);
+          data[k] = less[a] + Math.max(0, Math.min(1, share)) * (less[b] - less[a]);
+        }
       }
       if (mask) {
         x = Math.min(x, data[j]);

@@ -171,11 +171,13 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed, berth, 
   // Moored alongside a quay, the ship brings no shore of its own: the harbour is all around it.
   const alongsideQuay = deck && berthed;
   const skyline = !alongsideQuay && (!rural || (!road && grove) || (name === "ship" && !atSea && !painting.includes("at-sea")));
+  const nave = !rural && !walled && !market && !gatedPlace(id);
   if (skyline && !hasTown(name) && !/^(assembly|marathon|colonus|acharnae|acharnae-stall|olive-press|wine-press|attic-farm)$/.test(name)) {
     for (let i = 0; i < 64; i++) {
       const x = roll() * 27 - 13.5,
         z = -15 + roll() * 7;
       const h = 0.95 + roll() * 0.82 + Math.sin(x * 0.54) * 0.67 - (z + 8) * 0.14;
+      if (nave && Math.abs(x) < 4.6 && z > -13) continue;
       block(x, 0, z, 1.14, h, 1.02, marble[i % 5], gold, "#985960");
       const tile = clay[i % 4];
       if (i % 3 === 0) {
@@ -291,7 +293,7 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed, berth, 
     }
   }
   // No temple stands in the way behind a gate that the road goes through.
-  if (!rural && !walled && !market && !gatedPlace(id))
+  if (nave)
     temple(roll() * 2 - 1, 0.66, -6.2, 5.4 + roll() * 1.6, 3.5 + roll() * 0.46, 6);
   if (walled) {
     for (const a of [-1, 1]) {
