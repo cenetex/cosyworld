@@ -102,6 +102,9 @@ vec2 dryBrush(){
   return vec2(wash,.86*pigment)*near;
 }
 
+float deepSkin(vec3 a){return 1.-smoothstep(.34,.58,dot(a,vec3(.3,.55,.15)));}
+vec3 skinTone(vec3 a){return a*mix(vec3(1.),vec3(1.04,1.16,1.16),deepSkin(a));}
+
 vec3 features(vec3 a){
   vec2 q=mark*2.-1.;
   float x=abs(q.x);
@@ -194,21 +197,30 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     if(panel==1) contour=max(contour,max(.85*nose,.65*lip));
     vec3 warmth=mix(vec3(1.09,.98,.87),vec3(.76,.67,.71),dusk);
     vec3 shadow=mix(vec3(.76,.55,.52),vec3(.35,.31,.48),dusk);
+    float deep=deepSkin(albedo);
+    albedo=skinTone(albedo);
+    shadow=mix(shadow,shadow*vec3(.95,1.1,1.12),deep);
     c=albedo*mix(warmth*(.95+.07*ndl),shadow,contour);
     if(bare){
       vec3 scalp=albedo*mix(warmth,light,.73)+.14*albedo*max(0.,ndl);
       c=mix(c,scalp,smoothstep(2.3,5.8,q.y));
     }
     float blush=spot((q-vec2(4.1,-2.5))/vec2(2.2,1.25))*cheek+.55*spot((paper.xy-vec2(0.,anchor.x+.9))/vec2(1.1,.8))*cheek;
-    c*=mix(vec3(1.),vec3(1.03,.74,.66),flush*min(1.,blush));
+    c*=mix(vec3(1.),mix(vec3(1.03,.74,.66),vec3(1.05,.99,.98),deep),flush*min(1.,blush));
+    vec2 apple=mat2(.9,-.44,.44,.9)*(q-vec2(4.4,-2.1));
+    float glow=spot(apple/vec2(2.1,1.))+.5*spot((paper.xy-vec2(1.6*keySide,4.4))/vec2(2.9,1.5));
+    c*=1.+mix(vec3(.05),vec3(.25,.31,.43),deep)*glow*cheek*(1.-.8*contour)*(panel==1?1.:0.);
     if(years>0. && panel==1){
-      float drop=(anchor.x-1.1-q.y)/(anchor.x-anchor.y+1.1);
-      float smileLine=abs(q.x-1.5-1.05*sqrt(clamp(drop,0.,1.)))/(.1+.16*drop);
-      float laugh=(1.-smoothstep(.5,1.3,smileLine))*smoothstep(-.02,.2,drop)*(1.-smoothstep(.38,.82,drop));
+      float drop=(anchor.x-.75-q.y)/(anchor.x-anchor.y-.2);
+      float side=q.x-1.5-1.75*pow(clamp(drop,0.,1.2),.85);
+      float laugh=max(1.-smoothstep(.03,.13,abs(side)),.5*(1.-smoothstep(0.,.8,-side))*step(side,0.));
+      laugh*=smoothstep(-.02,.3,drop)*(1.-smoothstep(.55,1.05,drop));
       float bag=(1.-smoothstep(.05,.16,abs(q.y+2.75-.07*(q.x-3.2)*(q.x-3.2))))*smoothstep(1.6,2.4,q.x)*(1.-smoothstep(3.7,4.7,q.x));
       float worry=(1.-smoothstep(.05,.17,abs(abs(q.y-2.35+.05*q.x*q.x-.12*sin(1.7*paper.x))-.42)))*(1.-smoothstep(1.4,3.1,q.x));
-      c*=mix(vec3(1.),vec3(.62,.44,.42),years*cheek*max(.5*laugh,max(.3*bag,.18*worry)));
-      c=mix(c,c*vec3(.93,.86,.85),years*cheek*smoothstep(.2,1.,spot((q-vec2(3.1,anchor.y+.6))/vec2(1.6,1.7))));
+      vec2 corner=q-vec2(5.5,-.1);
+      float reach=length(corner), fan=atan(corner.y,corner.x);
+      float crow=(1.-smoothstep(.02,.1,reach*min(abs(fan+.5),abs(fan-.05))))*smoothstep(.6,.85,reach)*(1.-smoothstep(1.1,1.7,reach));
+      c*=mix(vec3(1.),vec3(.62,.44,.42),years*cheek*max(max(.55*laugh,.4*crow),max(.3*bag,.18*worry)));
     }
     float outline=(1.-smoothstep(.04,.2,facing))*smoothstep(2.88,4.1,-q.y+.12*q.x);
     c=mix(c,albedo*vec3(.47,.275,.3),.72*outline);
@@ -262,7 +274,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     float jaw=smoothstep(-15.3,-14.1,paper.y+.43*abs(paper.x)-.6*paper.z)*(1.-smoothstep(12.,17.,abs(paper.x)));
     vec3 warmth=mix(vec3(1.09,.98,.87),vec3(.76,.67,.71),dusk);
     vec3 shadow=mix(vec3(.76,.55,.52),vec3(.35,.31,.48),dusk);
-    c=albedo*mix(warmth,shadow,max(.85*(1.-lit),jaw));
+    c=skinTone(albedo)*mix(warmth,shadow,max(.85*(1.-lit),jaw));
   }else if(garment && surface==64.){
     vec3 hide=mix(albedo,vec3(dot(albedo,vec3(.3,.55,.15))),.25)*vec3(1.13,1.,.86);
     float wrinkle=abs(texture(brushMap,vec2(paper.x+paper.z,paper.y+.2*paper.x)*vec2(.0014,.0045)).r-.5);
@@ -292,7 +304,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     vec3 warmth=mix(vec3(1.09,.98,.87),vec3(.76,.67,.71),dusk);
     vec3 shadow=mix(vec3(.76,.55,.52),vec3(.35,.31,.48),dusk);
     float turned=1.-smoothstep(-.1,.14,ndl);
-    c=mix(c,albedo*mix(warmth,shadow,max(.75*turned,jaw)),max(neck,.8*skin));
+    c=mix(c,skinTone(albedo)*mix(warmth,shadow,max(.75*turned,jaw)),max(neck,.8*skin));
     dry*=1.-max(skin,neck);
   }else if(part==1){
     c=albedo*(key+.18*smoothstep(.54,.82,ndl));

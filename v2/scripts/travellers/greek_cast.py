@@ -79,6 +79,20 @@ LID_DROP = {"mature": 0.15, "old": 0.35}
 # Each actor's facial slots come from this many hashed candidates. See _spread.
 CANDIDATES = 8
 
+# Small differences every stage face draws for itself, on top of its slots.
+OWN = {
+    "thick": (-0.26, -0.08, 0.08, 0.24),
+    "flat": (-0.3, 0, 0.25),
+    "open": (-0.07, 0, 0.05),
+    "eye": (-0.01, 0.02, 0.05),
+    "iris": (-0.05, 0, 0.03),
+    "mouth": (-0.32, 0, 0.32),
+    "long": (-0.25, 0, 0.25),
+    "jaw": (-0.12, 0, 0.12),
+    "tilt": (-0.05, 0, 0.05),
+    "lips": (-0.12, 0, 0.12),
+}
+
 # Hairlines broken by loose curls.
 FORELOCKS = {"greek-elder"}
 
@@ -142,6 +156,10 @@ def _appearance(row, choice=0, stage=False):
         shape["face"][2] = round(max(shape["face"][2], 0.98 * m) + 0.05 * m, 3)
     if stage:
         shape["relief"] = RELIEF
+        shape["shape"] = {k: pick("own196-" + k, v) for k, v in OWN.items()}
+        for part in (row.get("own") or "").split():
+            key, value = part.split(":")
+            shape["shape"][key] = float(value)
         if age in LID_DROP:
             shape.update(lidDrop=LID_DROP[age], freckles=False)
     return greek_costume(

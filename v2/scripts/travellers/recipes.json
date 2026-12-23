@@ -11,7 +11,7 @@
     "details": ["rosette", "hoops", "sash"]
   },
   "ash": {
-    "frame": "man", "mood": "warm", "shape": {"wide": 0.6, "jaw": 0.2, "drop": -0.2, "long": -0.2},
+    "frame": "man", "mood": "smile", "shape": {"wide": 0.8, "jaw": 0.2, "drop": -0.2, "long": -0.2, "thick": -0.1, "flat": -0.35, "droop": -0.08, "open": 0.2, "eye": -0.03, "tilt": 0.08, "bone": 0.2},
     "version": 3, "headFamily": "square", "jawShape": "strong", "age": "mature",
     "eyeShape": "hooded", "eyeSpacing": -0.14, "browShape": "low",
     "noseShape": "low", "mouthShape": "wide", "freckles": false,
@@ -22,7 +22,7 @@
     "details": ["beard", "ribbing"]
   },
   "nell": {
-    "frame": "woman", "mood": "smile", "shape": {"long": 0.2, "nose": 0.35, "bridge": 0.2, "bone": 0.35, "hollow": 0.15},
+    "frame": "woman", "mood": "smile", "shape": {"long": 0.2, "nose": 0.35, "bridge": 0.2, "bone": 0.35, "hollow": 0.15, "eye": -0.07},
     "version": 3, "headFamily": "diamond", "jawShape": "soft", "age": "old",
     "eyeShape": "hooded", "eyeSpacing": 0.23, "browShape": "soft",
     "noseShape": "straight", "mouthShape": "wide", "freckles": false,
@@ -55,7 +55,7 @@
     "details": ["braid", "studs"]
   },
   "orin": {
-    "frame": "man", "mood": "warm", "shape": {"thick": -0.62, "drop": -0.1, "long": 0.7, "nose": 0.4, "jaw": -0.45, "chin": -0.15, "hollow": 0.35},
+    "frame": "man", "mood": "warm", "shape": {"thick": -0.35, "drop": -0.1, "long": 0.7, "nose": 0.4, "jaw": -0.45, "chin": -0.15, "hollow": 0.35},
     "version": 3, "headFamily": "square", "jawShape": "soft", "age": "adult",
     "eyeShape": "almond", "eyeSpacing": -0.08, "browShape": "lifted",
     "noseShape": "long", "mouthShape": "small", "freckles": false,
