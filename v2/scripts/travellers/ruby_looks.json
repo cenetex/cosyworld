@@ -1,5 +1,6 @@
 {
   "ruby-high-lyra": {
+    "frame": "girl", "mood": "calm",
     "headFamily": "heart", "jawShape": "short", "age": "young",
     "eyeShape": "open", "eyeSpacing": 0.07, "browShape": "soft",
     "noseShape": "upturned", "mouthShape": "small", "freckles": true,
@@ -10,6 +11,7 @@
     "shirt": "e4e6f2", "shoes": "f8f6ff", "details": ["spectacles"]
   },
   "ruby-high-sami": {
+    "frame": "lad", "mood": "wry",
     "headFamily": "diamond", "jawShape": "soft", "age": "young",
     "eyeShape": "hooded", "eyeSpacing": -0.12, "browShape": "low",
     "noseShape": "long", "mouthShape": "small", "freckles": false,
@@ -20,6 +22,7 @@
     "shirt": "343239", "shoes": "403b3d", "details": ["studs"]
   },
   "ruby-high-ravi": {
+    "frame": "lad", "mood": "smile",
     "headFamily": "round", "jawShape": "strong", "age": "young",
     "eyeShape": "open", "eyeSpacing": 0.16, "browShape": "lifted",
     "noseShape": "low", "mouthShape": "wide", "freckles": false,
@@ -30,6 +33,7 @@
     "shirt": "fff9ef", "shoes": "f6f5ef", "details": []
   },
   "ruby-high-indra": {
+    "frame": "girl", "mood": "calm",
     "headFamily": "heart", "jawShape": "pointed", "age": "young",
     "eyeShape": "almond", "eyeSpacing": 0.04, "browShape": "arched",
     "noseShape": "straight", "mouthShape": "bow", "freckles": false,
@@ -40,6 +44,7 @@
     "shirt": "fffaf6", "shoes": "282333", "details": ["spectacles"]
   },
   "ruby-high-mika": {
+    "frame": "girl", "mood": "smile",
     "headFamily": "square", "jawShape": "short", "age": "young",
     "eyeShape": "open", "eyeSpacing": 0.19, "browShape": "lifted",
     "noseShape": "upturned", "mouthShape": "full", "freckles": true,
@@ -50,6 +55,7 @@
     "shirt": "fffdf5", "shoes": "e4f2ef", "details": []
   },
   "ruby-high-noor": {
+    "frame": "girl", "mood": "stern",
     "headFamily": "diamond", "jawShape": "pointed", "age": "young",
     "eyeShape": "winged", "eyeSpacing": -0.15, "browShape": "arched",
     "noseShape": "straight", "mouthShape": "small", "freckles": false,
@@ -60,6 +66,7 @@
     "shirt": "26202b", "shoes": "241d29", "details": ["studs"]
   },
   "ruby-high-ruby": {
+    "frame": "woman", "mood": "warm",
     "headFamily": "round", "jawShape": "soft", "age": "adult",
     "eyeShape": "almond", "eyeSpacing": 0.07, "browShape": "arched",
     "noseShape": "upturned", "mouthShape": "bow", "freckles": false,
@@ -70,6 +77,7 @@
     "shirt": "2a2028", "shoes": "d85970", "details": ["spectacles"]
   },
   "ruby-high-sally-science": {
+    "frame": "woman", "mood": "smile",
     "headFamily": "heart", "jawShape": "soft", "age": "adult",
     "eyeShape": "open", "eyeSpacing": 0.13, "browShape": "lifted",
     "noseShape": "low", "mouthShape": "full", "freckles": true,
@@ -80,6 +88,7 @@
     "shirt": "118781", "shoes": "266e72", "details": []
   },
   "ruby-high-professor-edward": {
+    "frame": "man", "mood": "calm",
     "headFamily": "square", "jawShape": "strong", "age": "old",
     "eyeShape": "hooded", "eyeSpacing": -0.08, "browShape": "soft",
     "noseShape": "long", "mouthShape": "wide", "freckles": false,

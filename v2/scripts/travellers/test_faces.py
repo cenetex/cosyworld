@@ -9,14 +9,23 @@ from pathlib import Path
 import numpy as np
 
 from audit_faces import audit, compare, landmarks, portrait
-from build import HERE, POND, compile_model
+from build import GAME, HERE, POND, compile_model
+from character import FRAMES, MOODS
 from face_shapes import EYES, HEADS, JAWS, NOSES
 from geometry import local, world
 from glb import Pattern
+from greek_cast import greek_cast
 from portrait import face_warp
 from residents import resident
 
 RECIPES = json.loads((HERE / "recipes.json").read_text())
+GREEKS = {
+    name: recipe
+    for name, recipe in greek_cast(next(
+        p for p in json.loads((GAME / "packs.json").read_text())["packs"] if p["id"] == "greek-drama"
+    )["avatars"]).items()
+    if "cyclops" not in recipe["details"]
+}
 MASTER = Pattern(POND / "vale.glb")
 BODY = MASTER.panel(0)
 PAIRS = [(242, 8638), (3001, 8599)]
@@ -138,7 +147,7 @@ class Faces(unittest.TestCase):
 
     def test_far_contour(self):
         """Turned away, the cheek peaks once and tapers cleanly to the chin."""
-        faces = {"vale": None, **RECIPES}
+        faces = {"vale": None, **RECIPES, **GREEKS}
         for family in HEADS:
             for jaw in JAWS:
                 faces[f"{family}-{jaw}"] = dict(guest(0), headFamily=family, jawShape=jaw)
@@ -160,13 +169,51 @@ class Faces(unittest.TestCase):
                     edge = np.array(edge)
                     with self.subTest(face=name, degrees=degrees, side=side):
                         peak = 6 + edge[6:].argmax()
-                        self.assertGreater(edge[peak], edge[-1])
-                        self.assertGreater(np.diff(edge[: peak + 1]).min(), -0.12)
+                        # The stage cast exaggerates every slot, brows and jaws too.
+                        level, dip = (0.02, 0.34) if name in GREEKS else (0, 0.12)
+                        self.assertGreater(edge[6:-1].max(), edge[-1] - level)
+                        self.assertGreater(np.diff(edge[: peak + 1]).min(), -dip)
                         self.assertLess(out[ears].max(), edge[peak] + 0.35)
+
+    def test_frames_and_moods(self):
+        """The same slots read as different people under each frame and mood."""
+        rest = local(BODY.p[BODY.section("face")])
+        base = dict(guest(0), headFamily="square", noseShape="straight", mouthShape="small", age="adult")
+
+        def shape(**kw):
+            return face_warp(dict(base, stageSculpt=True, **kw))(rest)
+
+        plain, woman, lad, man = (shape(), *(shape(frame=f) for f in ("woman", "lad", "man")))
+        chin = [q[:1922, 1].min() for q in (woman, lad, man)]
+        self.assertGreater(chin[0], chin[1])
+        self.assertGreater(chin[1], chin[2])
+        brow = [q[3906:3987, 1].mean() for q in (woman, lad, man)]
+        self.assertGreater(brow[0], brow[1])
+        self.assertGreater(brow[1], brow[2])
+        eye = [np.ptp(q[3384:3517], axis=0)[:2] for q in (woman, man)]
+        self.assertTrue((eye[1] < eye[0]).all())
+        bridge = (abs(rest[:1922, 0]) < 0.6) & (abs(rest[:1922, 1] + 0.6) < 0.8) & (rest[:1922, 2] > 5)
+        self.assertGreater(man[:1922][bridge, 2].mean(), woman[:1922][bridge, 2].mean() + 0.2)
+        for q in (woman, lad, man):
+            self.assertGreater(np.sqrt(((q - plain)[:1922] ** 2).sum(1)).max(), 0.1)
+        lips = slice(2600, 2784)
+        corner = np.where(rest[lips, 0] > 1.6)[0]
+        lift = {m: shape(frame="man", mood=m)[lips][corner, 1].mean() for m in MOODS}
+        self.assertGreater(lift["smile"], lift["warm"])
+        self.assertGreater(lift["warm"], lift["calm"])
+        self.assertGreater(lift["calm"], lift["stern"])
+        # Every named role says who it is, and the stage does not share one mouth.
+        for name, recipe in {**RECIPES, **GREEKS}.items():
+            with self.subTest(face=name):
+                self.assertIn(recipe["frame"], FRAMES)
+                self.assertIn(recipe["mood"], MOODS)
+        moods = [r["mood"] for r in GREEKS.values()]
+        self.assertGreater(len(set(moods)), 5)
+        self.assertLess(max(moods.count(m) for m in set(moods)), len(moods) / 3)
 
     def test_far_eye_clears_the_outline(self):
         """Skin always shows beyond the far eye, from the front to 45 degrees."""
-        faces = {"vale": None, **RECIPES}
+        faces = {"vale": None, **RECIPES, **GREEKS}
         for family, (width, height, jaw, _, _) in HEADS.items():
             for lids, (aperture, slope) in EYES.items():
                 for spacing in (-0.24, 0.24):

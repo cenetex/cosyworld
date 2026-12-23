@@ -142,7 +142,7 @@ class GreekDrama(unittest.TestCase):
         faces = {json.dumps(r, sort_keys=True): r for r in CAST.values()}
         rows = [portrait(points, {"face": [1, 1, 1, 1, 0], "lid": 1})]
         rows += [portrait(points, dict(r, stageSculpt=True)) for r in faces.values()]
-        self.assertEqual(compare(np.array(rows), 1.1)[0], 0)
+        self.assertEqual(compare(np.array(rows), 1.2)[0], 0)
         # Other packs that borrow the Greek look keep their original draw.
         row = {"actor": "fate-x", "age": "old", "build": "100", "skin": "tan",
                "hair": "loose", "dye": "ash", "cut": "peplos", "cloth": "sand",
