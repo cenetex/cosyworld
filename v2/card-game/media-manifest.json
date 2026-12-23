@@ -1,6 +1,6 @@
 {
   "assets/fate-stage/shared.bin": "b7063f1893f029932590dd9eb1bcf2d3b9dd40a70152453e1a6f8ad44a7edd85",
-  "assets/fate-stage/fate-blind.bin": "776b24aa3b42463e8cd14cc0322a1d05298b7b82f85a55ad7c0459dcd5232353",
+  "assets/fate-stage/fate-blind.bin": "2cfbf2f5fb04b89c0995d74f2d5363b4823eb9279794eab1c06f250fa2f33113",
   "assets/fate-stage/fate-death.bin": "7b38e9b68977bba042af572289b71532b4b7dc33c6da08c806f44fb945f75d4d",
   "assets/fate-stage/fate-exile.bin": "c7511b2951bf75f122c739b16295aac0a506cdb02d881b49c1010f8c62d289dc",
   "assets/fate-stage/fate-mad.bin": "ccda9e9132e6c1ee27f3ec53546e5984e5c1461ed597e88c56b2e5015f402a6d",
@@ -234,9 +234,7 @@
   "assets/greek-stage/greek-tiresias.bin": "16de701c1e14a081eb50c03aba0368c2225d03cd2208a1f0337f4e3b5f794769",
   "assets/greek-stage/greek-tiresias-exile.bin": "06f99b2555f735563a227469011719499fc0920bd9ce80290d5453ca9e2df70a",
   "assets/black-pond/cast/lamp.glb": "68dd1a9df1de7583f0bea461293bb3d6d3cf1ad5a6794c2d5a8ba4e33ec8fa88",
-  "assets/black-pond/cast/blindfold.glb": "e528c2290c2a436df311762ed85afe2b11d30fa8dead80c2f067c47218cfbbb8",
   "assets/black-pond/cast/walking-staff.glb": "c901fa262199cebb0fa8492ee9818d5973023ee9e8bd9447a9dba45c9d68a8f8",
-  "assets/black-pond/cast/mouth-wrap.glb": "5f965beca9f89990a2d80b7b2d01cc08ad1540cfb0ced16cbb203177337bfb30",
   "assets/black-pond/cast/pip.glb": "ae1260069e169dea6ff2f6bb5588f070c3ae874a62592066477e145aff6e3359",
   "assets/black-pond/cast/keeper.glb": "34e77be862d72d240b59eb27ec302a2b654004511637c65299a924996927ba19",
   "assets/black-pond/vale.glb": "916b287bd6a14181a661dde9451f3924d1e72c81e11dfa512e12d5be3510bc2b",

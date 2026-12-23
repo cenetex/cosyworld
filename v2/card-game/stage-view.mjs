@@ -488,6 +488,7 @@ export function createStageView({
             prop: preview?.dataset.item,
             lit: preview?.dataset.lit === "true",
             shade: Boolean(image.dataset.shade),
+            fates: actorFates(view, id),
             combat: guardingHere || Boolean(figure.dataset.combatArt),
           },
         });

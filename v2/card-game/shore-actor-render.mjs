@@ -3,7 +3,7 @@ import { portraitCenter } from "./render/seated.mjs";
 import { actorHeight, placement, playable } from "./shore-route.mjs";
 import { expressionTrack } from "./live-expression.mjs";
 import { shoreRig } from "./shore-rig.mjs";
-import { accessoryKit } from "./shore-accessories.mjs";
+import { accessoryKit, wornAccessories } from "./shore-accessories.mjs";
 import { propKit } from "./shore-props.mjs";
 import { brush, paintVertex, paintFragment } from "./render/paint.mjs";
 import { pen, strokePart } from "./render/surface-ink.mjs";
@@ -537,10 +537,12 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       }
       if (!transfer && figure.dataset.offering) lamp = false;
     }
+    const bust = !route && framing === "portrait";
+    const wearing = wornAccessories(id, fates, held || bust);
+    model.dress(wearing);
     const grip = model.pose(time, name, prior, mix, resting ? null : acting, reach, {
       turn, ray: route?.ray, portraitWeights: faceWeights, faceMix, eyeWeights: eyes,
     }, climb);
-    const bust = !route && framing === "portrait";
     if (resting) {
       resetSecondary = true;
     } else {
@@ -561,7 +563,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     const fore = 7 * 16, ahead = (k) => .5138 * model.skin[fore + k] + .1395 * model.skin[fore + 4 + k] + .8465 * model.skin[fore + 8 + k];
     const aside = Math.max(-1, Math.min(1, 4 * (c * ahead(0) + s * ahead(2)) + .2)) || 0;
     sideNow = sideNow == null ? aside : sideNow + (aside - sideNow) * settle(.35);
-    const accessories = kit(model, id, fates, held);
+    const accessories = kit(model, wearing);
     const handingOff = transfer || route?.trading || figure?.dataset.offering ||
       !!figure?.closest?.('[data-shore-meeting="give"]');
     const mountedProps = propsKit(model, grip, handingOff ? props.filter(p => p.slot === "shield") : props, combat);
@@ -677,8 +679,9 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       }
       model.draw(u.part, u.vertexOffset);
       for (const worn of accessories) {
-        wear(worn);
-        worn.rig.draw(u.part);
+        if (worn.matrix) wear(worn);
+        else gl.uniform1i(u.rigid, 0);
+        worn.draw(u.part, u.vertexOffset);
       }
       for (const prop of mountedProps) {
         wear(prop);
@@ -705,7 +708,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       ink.draw(style, size, h);
       for (const worn of accessories.concat(mountedProps)) {
         prepare(false);
-        wear(worn);
+        if (worn.matrix) wear(worn);
         worn.ink.capture(u.part);
         worn.ink.draw(style, size, h);
       }

@@ -115,3 +115,42 @@ it("paints busts into an offscreen frame on the shared scene context and restore
   shareContext();
   expect(calls).toContainEqual(["deleteFramebuffer", "frame"]);
 });
+
+it("repaints a bust when a curse lands or lifts", async () => {
+  const speaker = { ...node({ entity: "nell", kind: "avatar" }), append: vi.fn() }, figure = node();
+  const context = () => ({
+    createRadialGradient: () => ({ addColorStop() {} }), fillRect() {}, drawImage() {},
+    createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData() {},
+  });
+  const gl = new Proxy({ canvas: { addEventListener() {} }, FRAMEBUFFER_COMPLETE: 1 }, {
+    get: (t, k) => t[k] ?? (k === "isContextLost" ? () => false : k === "getError" ? () => 0
+      : k === "checkFramebufferStatus" ? () => 1 : k === "getParameter" ? () => [0, 0, 0, 0] : () => ({})),
+  });
+  vi.stubGlobal("requestAnimationFrame", (draw) => draw());
+  vi.stubGlobal("document", {
+    hidden: false,
+    getElementById: (id) => (id === "speaker-portrait" ? speaker : null),
+    createElement: () => ({ dataset: {}, setAttribute() {}, getContext: (kind) => (kind === "2d" ? context() : null), addEventListener() {} }),
+    addEventListener() {},
+  });
+  const painted = [];
+  portrait.create = () => Object.assign(({ fates }) => painted.push(fates), { dispose() {} });
+  const { castPortraits, shareContext, shareModel } = await import("../v2/card-game/cast-portraits.mjs");
+  shareContext(gl);
+  shareModel(figure, "nell", new ArrayBuffer(3));
+  const show = async (fates) => {
+    castPortraits([{ actor: { id: "nell", presence: "present" }, figure, state: { fates } }], false, "pond");
+    await settle();
+  };
+  const free = {}, mute = { mute: true }, both = { mute: true, blind: true };
+  for (const fates of [free, mute, both]) {
+    speaker.append.mockClear();
+    await show(fates);
+    expect(painted.at(-1)).toBe(fates);
+    expect(speaker.append).toHaveBeenCalledOnce();
+  }
+  await show(free);
+  expect(speaker.append).toHaveBeenCalledTimes(2);
+  expect(painted).toEqual([free, mute, both]);
+  shareContext();
+});

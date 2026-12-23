@@ -7,6 +7,7 @@ import { panelEnds, portraitInk } from "./render/portrait-ink.mjs";
 import { sculptLocks } from "./render/sculpt-locks.mjs";
 import { beardSpans, laneCoordinates, panels } from "./render/fiber-paths.mjs";
 import { garmentWear } from "./render/garment-wear.mjs";
+import { wrapKit } from "./shore-wraps.mjs";
 import { cross, dot } from "./math.mjs";
 
 // The models bake a different shade into each hair lock. Under flat cel
@@ -238,7 +239,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const world = nodes.map(() => new Float32Array(16));
   const morphs = [], portrait = {}, worn = [];
   const looks = meshes[0].extras?.appearance;
-  let lastWeights, lastView, fold, frame, hidden = null;
+  let lastWeights, lastView, fold, frame, hidden = null, wrapped = null, redress = false;
   const buffers = [], anchorArrays = [];
   function allocate() {
     const buffer = gl.createBuffer();
@@ -347,7 +348,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     const sameHand = Math.abs((lastWeights ? lastWeights[grip] : 0) - weights[grip]) < 5e-4;
     const sameView = (!view && !lastView) ||
       (Boolean(view && lastView) && Math.abs(view.yaw - lastView.yaw) < 1e-3 && Math.abs(view.pitch - lastView.pitch) < 1e-3);
-    const sameFace = Boolean(lastWeights) && sameView &&
+    const sameFace = Boolean(lastWeights) && !redress && sameView &&
       weights.every((w, i) => i === grip || Math.abs(w - lastWeights[i]) < 5e-4);
     for (const region of morphs)
       if (!(region.hand ? sameHand : sameFace)) region.blendRegion(weights);
@@ -360,19 +361,24 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       hidden = shape?.folded ?? null;
       if (shape) noseEdge.set(shape.nose);
       else noseEdge.fill(0);
+      if (portrait.POSITION) wrapped?.fit(portrait.POSITION);
     }
     for (const region of morphs)
       if (!(region.hand ? sameHand : sameFace)) region.upload();
-    if ((fold || frame || shifted) && !(sameFace && sameHand))
+    if ((fold || frame || shifted || redress) && !(sameFace && sameHand))
       for (const item of worn) {
         const { slot, start, rest, level, front, ear, side, framed } = item;
         const points = rest.slice();
-        if (framed) frame?.(points, side, front);
-        fold?.(points, level, front, ear);
+        if (!ear && wrapped?.bare) points.forEach((_, i) => (points[i] = points[i % 3]));
+        else {
+          if (framed) frame?.(points, side, front);
+          fold?.(points, level, front, ear);
+        }
         if (points.every((v, i) => v === (item.points ?? rest)[i])) continue;
         item.points = points;
         update(slot, 12 * (start - (slot.baseVertex ?? 0)), points);
       }
+    redress = false;
     if (!sameFace || !sameHand) {
       if (!lastWeights || lastWeights.length !== weights.length) lastWeights = new Float32Array(weights.length);
       if (!sameHand) lastWeights[grip] = weights[grip];
@@ -532,6 +538,11 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         }
       });
     }
+    if (part.targets && part.material === 0 && fibers && a.JOINTS_0 !== undefined)
+      wrapped = wrapKit(gl, {
+        positions, fibers: gpuFibers, indices: rawIndices,
+        joints: bytes(accessors[a.JOINTS_0]), names: joints.map(i => nodes[i].name),
+      }, bodySlots[0], update);
     if (visitPart) {
       const grip = accessors[part.targets?.at(-1)?.POSITION]?.sparse;
       const slotGroups = split ? [faceSlots, bodySlots] : [faceSlots];
@@ -724,7 +735,12 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       return position;
     }];
   });
+  function dress(names) {
+    redress = wrapped?.dress(names) || redress;
+    return wrapped?.worn ?? [];
+  }
   function dispose() {
+    wrapped?.dispose();
     for (const b of buffers) gl.deleteBuffer(b);
     for (const { vao } of parts) gl.deleteVertexArray(vao);
     for (const vao of anchorArrays) gl.deleteVertexArray(vao);
@@ -736,6 +752,6 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     m[13] -= rig.ground;
     return m;
   }
-  const rig = { skin, clips, pose, secondary, draw, soles, dispose, bone, blink, noseEdge, ground: 0, stride: gait?.stride };
+  const rig = { skin, clips, pose, secondary, draw, dress, soles, dispose, bone, blink, noseEdge, ground: 0, stride: gait?.stride };
   return rig;
 }

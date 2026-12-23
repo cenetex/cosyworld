@@ -3,6 +3,7 @@ import { greekCast, greekVariants } from "./greek-models.mjs";
 import { modelFamily } from "./stage-cast.mjs";
 import { voidSeed } from "./void-models.mjs";
 import { storyPortrait } from "./greek-stage.mjs";
+import { wornAccessories } from "./shore-accessories.mjs";
 
 const sources = new WeakMap();
 const tiles = new Map(), retryAt = new Map();
@@ -40,9 +41,10 @@ export function castPortraits(models, hidden, place) {
         actor.presence !== "present" || actor.movement?.kind === "leave" || storyPortrait(actor)) continue;
     if (!pondRig(role) && !Object.hasOwn(greekCast, role) && !Object.hasOwn(greekVariants, role) && !modelFamily(role) && voidSeed(role) == null) continue;
     const asleep = rest === "Sleep";
-    const shade = Boolean(state.shade);
-    const key = role + (asleep ? "/rest" : "") + (shade ? "/shade" : "") + (place === "greek-harbor" ? "/quay" : "");
-    subjects.push({ figure, key, id, role, asleep, shade, place });
+    const shade = Boolean(state.shade), { fates } = state;
+    const worn = wornAccessories(role, fates, true);
+    const key = role + (asleep ? "/rest" : "") + (shade ? "/shade" : "") + (place === "greek-harbor" ? "/quay" : "") + worn.map(name => "/" + name).join("");
+    subjects.push({ figure, key, id, role, asleep, shade, place, fates });
   }
   refresh();
 }
@@ -133,7 +135,7 @@ function schedule() {
   }
 }
 
-async function render({ role, asleep, shade, place }, bytes) {
+async function render({ role, asleep, shade, place, fates }, bytes) {
   const { createPortrait } = await import("./shore-actor-render.mjs");
   const gl = shared ?? scratchContext();
   if (gl.isContextLost()) throw Error("Portrait context lost");
@@ -145,7 +147,7 @@ async function render({ role, asleep, shade, place }, bytes) {
   }
   const restore = frame && bindFrame(gl, frame);
   try {
-    draw({ ...portraitPose(role, asleep), place, shade });
+    draw({ ...portraitPose(role, asleep), place, shade, fates });
     if (gl.isContextLost() || gl.getError()) throw Error("Portrait unavailable");
     const tile = makeCanvas(320, 480);
     const ctx = tile.getContext("2d");
