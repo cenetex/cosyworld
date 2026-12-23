@@ -173,7 +173,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     linen=surface==2. ? smoothstep(.3,.4,pale)*smoothstep(.55,.65,pale/max(.05,max(albedo.r,albedo.g)))*
           (1.-smoothstep(.03,.12,albedo.b-albedo.g)) : 0.;
     float flesh=surface==32. ? 1. : 0.;
-    float crumple=flesh>0. ? .52 : texture(brushMap,vec2(weave.x+.4*weave.y,weave.y)*vec2(.0019,.0008)+.21).r;
+    float crumple=flesh>0. || surface==97. ? .52 : texture(brushMap,vec2(weave.x+.4*weave.y,weave.y)*vec2(.0019,.0008)+.21).r;
     lit=smoothstep(-.06*flesh,.15+.08*flesh,ndl-.3*fold-.5*shelter+.17*(1.-linen)*(crumple-.52));
     deep=max(smoothstep(.12,.55,fold),smoothstep(.45,.95,shelter));
     float low=1.-smoothstep(-95.,-45.,paper.y);
@@ -286,6 +286,13 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     float glint=pow(max(1e-4,dot(N,normalize(vec3(.45*keySide,.55,.85)))),28.);
     c=albedo*mix(mix(vec3(.42,.32,.3),vec3(.3,.3,.42),dusk),key*.92,lit)*(1.-.14*fine*(1.-smoothstep(.2,.45,speck)));
     c+=.6*glint*mix(vec3(1.,.9,.66),vec3(.7,.82,1.),dusk);
+  }else if(garment && surface==97.){
+    // Polished plate: a dark ground, a warm middle and one broad window of light.
+    float shine=dot(N,normalize(vec3(.45*keySide,.5,.8)));
+    float ground=1.-smoothstep(-.32,-.02,N.y+.25*shine);
+    c=albedo*mix(mix(vec3(.44,.33,.32),vec3(.3,.3,.42),dusk),key*.9,lit)*(1.-.22*ground);
+    c*=1.+.24*smoothstep(.7,.93,shine);
+    c+=.2*smoothstep(.94,.99,shine)*mix(vec3(1.,.88,.62),vec3(.7,.82,1.),dusk);
   }else if(part==0){
     float jaw=smoothstep(-15.3,-14.1,paper.y+.43*abs(paper.x)-.6*paper.z);
     float skin=smoothstep(.09,.2,albedo.r-albedo.b)*smoothstep(.36,.42,albedo.b/max(.05,albedo.r))*(1.-smoothstep(-2.,2.,paper.y));

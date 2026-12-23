@@ -1,4 +1,4 @@
-const surfaces = { cloth: 1, linen: 2, skin: 32, leather: 64, brass: 96 };
+const surfaces = { cloth: 1, linen: 2, skin: 32, leather: 64, brass: 96, bronze: 97 };
 const reach = 0.127, cell = 0.04;
 const rays = [[1, .35, 0], [-1, .35, 0], [0, .35, 1], [0, .35, -1], [.6, 1, .5], [-.6, 1, .5], [.6, 1, -.5], [-.6, 1, -.5]]
   .map(([x, y, z]) => { const n = Math.sqrt(x * x + y * y + z * z); return [x / n, y / n, z / n]; });
@@ -88,9 +88,9 @@ export function garmentWear(mesh, parts, lanes, first) {
   for (const part of parts) {
     const { start, size: length, material } = part;
     if (start < first || material > 0) continue;
-    // Headgear marks its metal, so it shades like the brooches.
+    // Headgear marks its metal, so it shades as clean plate.
     if (!material && mesh.fibers?.[4 * start + 2] === 127) {
-      kind.fill(surfaces.brass, start, start + length);
+      kind.fill(surfaces.bronze, start, start + length);
       continue;
     }
     if (!material && p[3 * start + 1] > 1.55 && part !== neck) continue;

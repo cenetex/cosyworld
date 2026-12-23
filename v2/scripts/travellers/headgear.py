@@ -129,7 +129,7 @@ def helmet(trim, recipe, hair):
     tone = {"gilded": "c08a3c", "pilos": "a98a5e", "plain": "a0743e"}.get(kind, BRONZE)
     edge = RIM
     brimmed = kind == "pilos"
-    grow = np.array([1.75, 1.9, 1.7])
+    grow = np.array([1.75, 1.9, 1.7]) if brimmed else np.array([1.15, 1.7, 1.35])
     if brimmed:
         rim = [0, 0.6, 1.3, 1.9, pi], [1.24, 1.27, 1.38, 1.5, 1.56]
     else:
@@ -144,7 +144,7 @@ def helmet(trim, recipe, hair):
     def swell(theta, phi):
         low = around(theta, *rim)
         behind = ease(1.7, 2.5, np.abs(np.arctan2(np.sin(theta), np.cos(theta))))
-        flare = 0.55 * (1 - behind) * ease(low - 0.3, low, phi) + 1.7 * behind * ease(low - 0.45, low + 0.05, phi) ** 1.4
+        flare = 0.15 * (1 - behind) * ease(low - 0.3, low, phi) + 0.8 * behind * ease(low - 0.45, low + 0.05, phi) ** 1.4
         if brimmed:
             flare = 2.6 * ease(low - 0.1, low + 0.02, phi)
         ridge = 0.55 * np.exp(-((np.sin(phi) * np.sin(theta) / 0.055) ** 2)) * (kind == "ridge") * ease(1.35, 1.0, phi)
@@ -159,7 +159,7 @@ def helmet(trim, recipe, hair):
     lower = mark + (low - mark) * np.linspace(1, 0.06, 5)[:, None]
     upper = mark * np.sin(np.linspace(1.5, 0.012, 10))[:, None] / np.sin(1.5)
     # The band stands proud of the bowl with one clean step between them.
-    out = np.r_[np.full(5, 0.42), np.zeros(10)][:, None]
+    out = np.r_[np.full(5, 0.32), np.zeros(10)][:, None]
     phi = np.concatenate([lower, upper])
     grid = shell.at(a, phi, out)
     shade = np.ones(grid.shape[:2])
@@ -169,8 +169,8 @@ def helmet(trim, recipe, hair):
     metal.append(sheet(trim, shell.at(a, mark + (low - mark) * inside, 0.12), "5d4028", flip=True))
     loop = np.r_[a, a[0]]
     start = len(trim.parts)
-    trim.cord(shell.at(loop, shell.rim(loop), 0.42), 0.3, edge, n=5)
-    trim.cord(shell.at(loop, line(loop), 0.38), 0.2, edge, n=4)
+    trim.cord(shell.at(loop, shell.rim(loop), 0.32), 0.27, edge, n=5)
+    trim.cord(shell.at(loop, line(loop), 0.3), 0.2, edge, n=4)
     if kind in ("engraved", "gilded"):
         # A second ridge follows the band between two rosettes.
         t = np.linspace(-1.02, 1.02, 30)
@@ -198,12 +198,21 @@ def helmet(trim, recipe, hair):
 
 def jowl(recipe):
     """How far out a strap or cheek guard lies at a height and depth."""
-    w, _, jaw = recipe["face"][:3]
+    w = recipe["face"][0]
+    rows = np.linspace(-11, 4, 61)
+    # Widths at the ear, the cheekbone and beside the mouth, down the face.
+    at = [np.interp(rows, [-11, -9, -7, -5, -3, -1, 2, 4], v) for v in (
+        [3.6, 4.6, 5.9, 7.2, 8.4, 8.8, 9.0, 9.1],
+        [3.9, 5.0, 6.1, 7.05, 7.95, 8.3, 8.5, 8.6],
+        [3.7, 4.5, 5.3, 6.0, 6.9, 7.35, 7.4, 7.4],
+    )]
+    for _ in range(2):
+        at = [np.convolve(np.pad(v, 4, "edge"), np.ones(9) / 9, "valid") for v in at]
 
     def x(y, z):
-        base = np.interp(y, [-10, -8, -5.5, -2, 2], [6.6, 7.5, 8.6, 9.3, 9.9])
-        base = base * (1 + (jaw - 1) * 0.6 * ease(1, -5, y))
-        return w * base * np.sqrt(np.maximum(0.05, 1 - ((z + 1.2) / 11.2) ** 2))
+        ear, bone, lip = (np.interp(y, rows, v) for v in at)
+        f = np.clip(z / 3, -1, 2.4)
+        return w * (ear + f * (2 * bone - 1.5 * ear - 0.5 * lip) + f * f * (0.5 * ear - bone + 0.5 * lip))
 
     return x
 
@@ -215,7 +224,7 @@ def tuck(parts, w, h, inside, x):
             continue
         q = local(points)
         y, z = q[:, 1] / h, q[:, 2]
-        limit = x(y, z) - 0.3
+        limit = x(y, z) - 0.25
         over = np.abs(q[:, 0]) - (limit - 0.9)
         flat = limit - 0.9 + 0.9 * (1 - np.exp(-np.maximum(over, 0) / 0.9))
         hold = inside(y, z) * (over > 0) * (np.abs(q[:, 0]) > 3 * w)
@@ -399,12 +408,12 @@ def hat(trim, recipe, hair):
     # The chin cord drops in front of the ears and ties under the jaw.
     x = jowl(recipe)
     t = np.linspace(0, 1, 16)
-    y = 3.4 - 14.0 * t
-    z = 3.4 - 1.2 * np.sin(pi * t) + 1.4 * t**2
+    y = 3.4 - 12.6 * t
+    z = 3.4 - 1.0 * np.sin(pi * t) - 0.6 * t**2
     inside = lambda yy, zz: 0.8 * np.exp(-(((zz - np.interp(-yy, -y, z)) / 0.6) ** 2)) * ease(-9, -7, yy)
     tuck(hair + beards(trim), w, h, inside, x)
     for sign in (-1, 1):
-        reach = (x(y, z) + 0.05) * np.sqrt(np.maximum(0, 1 - ease(0.66, 1.0, t) ** 1.5))
+        reach = (x(y, z) - 0.42 * w) * np.sqrt(np.maximum(0, 1 - ease(0.78, 1.0, t) ** 1.5))
         trim.cord(np.stack([sign * reach, h * y, z], -1), 0.2, "5a3a26", n=5)
 
 
@@ -448,7 +457,11 @@ def seat(recipe):
     """The line a band follows: hairline at the brow, under the bun behind."""
     tied = recipe["hair"] in ("knot", "queue", "ringlets")
     front, side, back = (0.98, 1.38, 2.0) if tied else (1.0, 1.28, 1.6)
-    return Shell(recipe["face"], np.array([1.15, 1.0, 0.3]), ([0, 0.6, 1.5, pi], [front, front + 0.06, side, back]))
+    rim = [0, 0.6, 1.5, pi], [front, front + 0.06, side, back]
+    if recipe["hair"] == "tonsure":
+        # A bald head has no hair to fill the gap at the temples.
+        return Shell(recipe["face"], np.zeros(3), rim, lambda theta, phi: around(theta, [0, 0.8, 1.6, pi], [0.25, 0.25, -0.35, 0.1]))
+    return Shell(recipe["face"], np.array([1.15, 1.0, 0.3]), rim)
 
 
 def fillet(trim, recipe, hair):
