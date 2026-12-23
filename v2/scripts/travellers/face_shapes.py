@@ -73,7 +73,7 @@ def features(pick):
 
 
 # Cheek centre offset and drop, depth and outline gain.
-CHEEK = (4.5, 4.9, 0.62, 0.06)
+CHEEK = (4.5, 5.2, 0.56, 0.04)
 # Depth of the plane the nose rises from, and the height it settles at.
 NOSE = (9.7, 0.62)
 
@@ -133,8 +133,8 @@ def sculptor(recipe):
                 + spacing * np.tanh(x) * eye,
                 y * height
                 - drop * point
-                + ((recipe["lid"] - 1) * (y - 0.14) + slope * eye_x) * eye
-                + (raise_brow + arch * bell(eye_x, 1.42) + angle * eye_x) * brow
+                + (0.6 * (recipe["lid"] - 1) * (y - 0.14) + 1.4 * slope * eye_x) * eye
+                + 1.25 * (raise_brow + arch * bell(eye_x, 1.42) + angle * eye_x) * brow
                 + lift * nose
                 + ((thickness - 1) * (y + 5.58) + corner * (abs(x) - 0.8)) * mouth,
                 z
@@ -159,12 +159,12 @@ def sculptor(recipe):
         puff = bell(abs(x) - CHEEK[0], 2.6) * bell(y + CHEEK[1], 2.4) * plane
         apple = bell(abs(x) - 4.2, 2.3) * bell(y + 3.1, 1.6) * plane
         chin_round = bell(y + 8.6, 2.1) * bell(abs(x) - 2.6, 2.2) * front
-        result[:, 0] *= 1 + CHEEK[3] * bell(y + 5.6, 2.6) * side + 0.07 * chin_round
+        result[:, 0] *= 1 + CHEEK[3] * bell(y + 5.6, 2.6) * side + (0.07 if recipe["jawShape"] == "strong" else -0.05) * chin_round
         result[:, 0] *= 1 + 0.16 * nose
         result[:, 1] += 0.34 * point * bell(x, 3.2)
         result[:, 2] += (
             (CHEEK[2] + cheek) * puff
-            + 0.22 * apple
+            + 0.12 * apple
             + 0.14 * chin_round
             + 0.10 * bell(y + 6.95, 1.1) * bell(x, 2.6) * front
             - 0.22 * ridge

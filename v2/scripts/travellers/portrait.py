@@ -4,6 +4,7 @@ import greek_hair
 import greek_headwear
 import hair_shapes
 import numpy as np
+from drawn import smooth
 from face_shapes import bell, sculptor
 from geometry import local, rgb, rot, unit, world
 from hair_flow import BRAID_STRANDS, TAIL_LOCKS
@@ -87,29 +88,19 @@ def face_warp(recipe):
     return warp
 
 
-def sculpt(body, recipe):
+def refit(body, warp, field=None):
     """Fit expression targets along with the face, in portrait-local centimetres."""
-    body.remove("pendant")
-    age = age_factor(recipe)
-    cyclops = "cyclops" in recipe["details"]
-    if cyclops and (
-        body.sections["irisR"] != [2917, 3029]
-        or body.sections["irisL"] != [3517, 3629]
-        or body.sections["eyelids"] != [3987, 4491]
-    ):
-        raise ValueError("Cyclops eye islands require the labelled Vale pattern")
-
-    warp = face_warp(recipe)
+    field = field or warp
     face = body.section("face")
     q = local(body.p[face])
     jac = np.stack(
-        [(warp(q + d * 0.001) - warp(q - d * 0.001)) / 0.002 for d in np.eye(3)], axis=1
+        [(field(q + d * 0.001) - field(q - d * 0.001)) / 0.002 for d in np.eye(3)], axis=1
     )
 
     def normals(n, ids):
         return unit(np.linalg.solve(jac[ids], (n @ rot)[..., None])[..., 0] @ rot.T)
 
-    new = world(warp(q))
+    new = world(warp(q, np.arange(len(q))))
     adjusted = normals(body.normal[face], slice(None))
     for target in body.part["targets"][:-1]:
         for attr, i in target.items():
@@ -128,8 +119,24 @@ def sculpt(body, recipe):
                 delta[:] = normals(body.normal[ids] + delta, ids) - adjusted[ids]
     body.p[face] = new
     body.normal[face] = adjusted
+
+
+def sculpt(body, recipe):
+    body.remove("pendant")
+    age = age_factor(recipe)
+    cyclops = "cyclops" in recipe["details"]
+    if cyclops and (
+        body.sections["irisR"] != [2917, 3029]
+        or body.sections["irisL"] != [3517, 3629]
+        or body.sections["eyelids"] != [3987, 4491]
+    ):
+        raise ValueError("Cyclops eye islands require the labelled Vale pattern")
+
+    refit(body, face_warp(recipe))
+    smooth(body)
     droop = recipe.get("lidDrop")
     if droop:
+        face = body.section("face")
         # Rest with the upper lids part way down, as heavy, older lids do. The
         # blink targets keep the remainder so a full blink still closes exactly.
         names = body.pattern.mesh["extras"]["targetNames"]
@@ -159,13 +166,6 @@ def sculpt(body, recipe):
         # Fade out the pattern's baked fringe shadow above the eyebrows.
         c[skin] += (rgb(recipe["skin"]) - c[skin]) * np.clip((height - 2.3) / 1.5, 0, 1)
     if age:
-        section = body.section("complexion")
-        x, y, z = local(body.p[section]).T
-        eyes = bell(abs(x) - 3.46, 2.0) * bell(y + 1.52, 0.47)
-        folds = bell(abs(x) - 2.22 + 0.37 * (y + 4), 0.36) * bell(y + 5, 1.76)
-        c[section] *= (1 - age * np.clip(z / 6, 0, 1) * (0.29 * eyes + 0.25 * folds))[
-            :, None
-        ]
         c[body.section("lips")] *= 0.86
     for side in ["L", "R"]:
         c[body.section("iris" + side)] *= rgb(recipe["eyes"]) / rgb("703f24")
@@ -298,9 +298,9 @@ def accessories(trim, recipe):
     w, h = recipe["face"][:2]
     for sign in [-1, 1]:
         if "hoops" in details:
-            trim.loop([sign * 8.89 * w, -5.48 * h, 2.69], [1.04, 1.84], 0.205, gold)
+            trim.loop([sign * 8.25 * w, -5.48 * h, 2.69], [1.04, 1.84], 0.205, gold)
         if "studs" in details:
-            trim.bead([sign * 8.73 * w, -4.19 * h, 3.09], [0.56] * 3, gold)
+            trim.bead([sign * 8.12 * w, -4.19 * h, 2.8], [0.56] * 3, gold)
         if "spectacles" in details:
             trim.loop(
                 [sign * 3.65 * w, 0.1, 9.85],

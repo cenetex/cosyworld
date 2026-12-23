@@ -76,7 +76,7 @@ class LockFinish(unittest.TestCase):
             self.assertEqual(added, [])
             return
         self.assertGreater(len(added), 0)
-        self.assertLessEqual(sum(len(p[3]) for p in added), 650)
+        self.assertLessEqual(sum(len(p[3]) for p in added), 780)
         for points, normals, colors, faces, joint in added:
             self.assertEqual(joint, "Head")
             self.assertTrue(np.isfinite(points).all())

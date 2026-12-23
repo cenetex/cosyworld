@@ -1,7 +1,8 @@
 """Optional face-framing locks, swept in portrait-local centimetres."""
 
 import numpy as np
-from geometry import Trim, rgb
+from drawn import SKULL, lock, outward
+from geometry import Trim, rgb, rot, world
 from hair_flow import hair_loose
 
 STEPS = {"wisps": 9, "ringlets": 16, "twists": 15}
@@ -22,7 +23,7 @@ COVERED = {
 }
 
 
-def _strand(trim, path, width, dye, value, sides=5):
+def _strand(trim, path, width, dye, value, sides=4):
     """A dark root, a broad highlight on the bend and a fine tapered tip."""
     t = np.linspace(0, 1, len(path))
     radius = 0.035 + width * np.sin(0.48 + 2.66 * t) ** 0.76
@@ -40,10 +41,9 @@ def _vale(trim, dye):
     t = np.linspace(0, 1, 9)
     arch = np.sin(np.pi * t)
     for i in range(2):
-        x = -1.8 + 2.12 * arch - (1.35 + i * 2.35) * t
-        y = 8.5 - 5.55 * t + 0.94 * i * t
-        z = 8.4 + 2.47 * t + 1.42 * arch
-        _strand(trim, np.column_stack([x, y, z]), 0.64 - i * 0.21, dye, 2.15 - i, 4)
+        ray = outward(0.1 - (0.6 + 0.3 * i) * t, 0.66 + (0.42 + 0.06 * i) * t)
+        path = [0, 1, -1.2] + ray * (SKULL + 1.5 + 0.8 * arch[:, None])
+        _strand(trim, path, 0.42 - i * 0.14, dye, 1.4)
 
 
 def _forelock(trim, dye, w, h, glasses):
@@ -55,6 +55,24 @@ def _forelock(trim, dye, w, h, glasses):
         y = (8.7 - drop * t + 0.58 * i * arch) * h
         z = 6.9 + 3.32 * arch + 2.46 * t - i * 0.35
         _strand(trim, np.column_stack([x, y, z]), 0.94 - 0.43 * i, dye, 1.55 + i)
+
+
+def _flyaways(trim, dye, w, h, part):
+    rows = [
+        (theta / 2, 0.8, theta, 1.2 + abs(theta) / 3, 2.6, 1.2, 0.8, 0.05, 1, 6, 3, 0)
+        for theta in (-1.45, -1.12, 1.12, 1.45)
+    ]
+    for i in range(5):
+        theta = part * (1.8 + 2.7 * (i + 0.5) / 5)
+        tip = (0.75, 1.5, 1.1, 1.9)[i % 4]
+        sway = 0.16 * (-1) ** i
+        rows.append((theta, tip - 0.8, theta + sway, tip, 0.62, 2, 2.6 + i % 3, sway, 1, 7, 3, 0))
+    for guide in rows:
+        points, normals, faces = lock(guide)
+        color = np.tile(np.minimum(dye * 0.9, 1), (len(points), 1))
+        trim.parts.append(
+            (world(points * [w, h, 1]), normals @ rot.T, color, faces, "Head")
+        )
 
 
 def finish(trim, recipe):
@@ -77,6 +95,8 @@ def finish(trim, recipe):
     glasses = "spectacles" in details
     if kind == "wisps" and not details & COVERED:
         _forelock(locks, dye, w * part, h, glasses)
+    if not details & COVERED:
+        _flyaways(locks, dye, w, h, part)
 
     short = recipe["hair"] in ("short", "crop", "coils")
     t = np.linspace(0, 1, STEPS[kind])

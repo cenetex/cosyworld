@@ -68,9 +68,10 @@ def comb(cord, shape, tint, rng, style):
     bob = style == "bob"
     t = np.linspace(0, 1, 12 if bob else 10)
     arch = np.sin(t * pi)
+    count = 10 if bob else 15
     for sign in (-1, 1):
-        for i in range(10):
-            a = (i + 0.4) / 10 * pi
+        for i in range(count):
+            a = (i + 0.4) / count * pi
             if bob and i < 2:
                 continue
             # A crown part, temple sheets, then an inward curl at the jaw.
@@ -93,10 +94,11 @@ def comb(cord, shape, tint, rng, style):
                 # Draw the sides back into the tie, keeping glasses uncovered.
                 z -= (6.5 * t**2) * (1 + cos(a))
                 y += 1.82 * arch * max(cos(a), 0) - 1.3 * t * cos(a)
-            path = np.column_stack([x * w, y * h, z])
+            ridge = 1.06 if i % 3 == 1 else 0.98
+            path = np.column_stack([x * w, y * h, z]) * ridge
             cord(
                 path,
-                0.12 + (2.36 if bob else 1.86) * np.sin(0.28 + 2.84 * t) ** 0.54,
+                0.12 + (2.36 if bob else 1.4) * (1.1 if i % 3 == 1 else 0.86) * np.sin(0.28 + 2.84 * t) ** 0.54,
                 tint * rng.uniform(0.76, 1.23),
                 n=6 if bob else 5,
                 flat=0.82,
