@@ -339,13 +339,13 @@ export function createShoreView({
     try {
       const streamed = region.streamed || trip?.route || neighbors.length || seesLastStone(site) ||
         local.doors?.jocasta || (site.id === "behind-station" && (local.doors.parlour || local.doors.kitchen));
-      let batches, rooms, sampleLights;
+      let batches, rooms, sampleLights, beacons;
       if (streamed) {
         const realm = await import("./realm-geometry.mjs");
         if (device !== gpu || device.request !== request) return;
         let count = neighbors.length;
         do {
-          ({batches, rooms, sampleLights} = await realm.prepareRealm(site, local, trip, cache, neighbors.slice(0, count), roads, terrain.views));
+          ({batches, rooms, sampleLights, beacons} = await realm.prepareRealm(site, local, trip, cache, neighbors.slice(0, count), roads, terrain.views));
           if (device !== gpu || device.request !== request) return;
           if (batches.length <= 16 && batches.every(b => b.vertices.length <= 200000 * 9)) break;
         } while (--count >= 0);
@@ -369,6 +369,7 @@ export function createShoreView({
       if (device !== gpu || device.request !== request) return;
       device.rooms?.mount(rooms ?? []);
       device.sampleLights = sampleLights;
+      device.beacons = beacons;
       device._clear_terrain();
       for (let i = 0; i < batches.length; i++) {
         const { vertices } = batches[i],
@@ -726,7 +727,7 @@ export function createShoreView({
       gpu.fog = fogView({
         hour: light.hour, time, camera, projection: floorMark.projection,
         mist: dayMist[stage.dataset.exposure] ?? 0, air: palette.air,
-        lights: [shadows.subarray(12, 16), ...lights],
+        lights: [shadows.subarray(12, 16), ...lights], beacons: gpu.beacons?.(walk ? t : 1),
         sky: stage.dataset.exposure !== "underground", star: footing(state.traveler), origin: data.subarray(136, 139),
         tidal: /^greek-/.test(state.id) && stage.dataset.exposure !== "underground",
       });

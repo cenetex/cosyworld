@@ -34,7 +34,7 @@ function boulder(quad, place, { width, height, depth, turn, tones, pocks = 0 }) 
   return at;
 }
 
-function crag(quad, place, tones) {
+export function crag(quad, place, tones) {
   const rows = [[summit, 11, 6], [summit - 3.4, 13.5, 8], [10.5, 19, 11], [4, 26, 15], [-6, 34, 21]];
   const columns = 9;
   const point = (r, k) => {
@@ -51,12 +51,11 @@ function crag(quad, place, tones) {
   }
 }
 
-function giantSteps(quad, at, c, tones, night) {
-  const dark = night ? .16 : .24, low = .7, tall = 3.5;
+export function cutStairs(quad, at, c, tones, night, flights, tall = 3.5, steps = 8) {
+  const dark = night ? .16 : .24, low = .7;
   const patch = (color, points, z, tone) => quad(color, points.map(([a, b]) => at(a, b, z)), undefined, tone);
-  const flights = [[6.2, -1.4, 7.6], [-6.4, 1, 7.2], [4.6, -1.2, 6.2]];
   for (const [i, [from, to, half]] of flights.entries()) {
-    const floor = low + i * tall, way = Math.sign(to - from), steps = 8, run = (to - from) / steps;
+    const floor = low + i * tall, way = Math.sign(to - from), run = (to - from) / steps;
     const ledge = a => floor + tall + .22 * Math.sin(a * 1.1 + i * 2.6) - .012 * a * a;
     for (let a = -half; a < half - .1; a += 1.9) {
       const b = Math.min(half, a + 1.9), chip = Math.sin(a * 3.7 + i * 5) > .55 ? .3 : 0;
@@ -72,7 +71,7 @@ function giantSteps(quad, at, c, tones, night) {
   }
 }
 
-function shrine({ quad, box, cylinder }, place, [x, y], night) {
+export function shrine({ quad, box, cylinder }, place, [x, y], night) {
   const at = (a, b, c) => place(x + a, y + b, c + 3.1);
   box(theban.lime, at(0, .9, 0), [2.6, 2.8, 2.2], undefined, night ? 1 : 1.3);
   for (const s of [-1, 1])
@@ -93,6 +92,6 @@ export function lastStone(kit, fixed, night) {
   for (const [x, y, z, width, height, turn] of [[-5.4, summit - .5, 2.6, 2.5, 3.7, .12], [-2.9, summit - .4, 3.2, 1.8, 2.1, -.2],
     [15.5, 14.4, 3, 5.2, 6.5, .24], [22, 8, 6, 4.2, 5.2, -.3], [28, 2.4, 9, 3.2, 4, .16]])
     boulder(quad, seat(x, y, z), { width, height, depth: width * .7, turn, tones, pocks: x });
-  giantSteps(quad, onStone, 5.25, tones, night);
+  cutStairs(quad, onStone, 5.25, tones, night, [[6.2, -1.4, 7.6], [-6.4, 1, 7.2], [4.6, -1.2, 6.2]]);
   shrine(kit, place, [3.3, summit + 13.3], night);
 }
