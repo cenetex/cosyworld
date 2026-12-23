@@ -4,7 +4,7 @@
     "eyeShape": "open", "eyeSpacing": 0.07, "browShape": "soft",
     "noseShape": "upturned", "mouthShape": "small", "freckles": true,
     "face": [1.02, 0.95, 0.90, 0.88, -0.08], "lid": 1.05, "build": 0.93,
-    "palette": "mist", "hair": "queue", "locks": "wisps",
+    "palette": "mist", "hair": "queue", "bang": true, "locks": "wisps",
     "hairColor": "ff8192", "skin": "ffc5a4", "eyes": "754452",
     "cut": "short", "cloth": "cdd1df", "lining": "8288a2", "trousers": "343c63",
     "shirt": "e4e6f2", "shoes": "f8f6ff", "details": ["spectacles"]
@@ -24,7 +24,7 @@
     "eyeShape": "open", "eyeSpacing": 0.16, "browShape": "lifted",
     "noseShape": "low", "mouthShape": "wide", "freckles": false,
     "face": [1.09, 0.97, 1.10, 1.29, 0.05], "lid": 1.12, "build": 1.10,
-    "palette": "crimson", "hair": "coils", "locks": "ringlets",
+    "palette": "crimson", "forelocks": true, "hair": "coils", "locks": "ringlets",
     "hairColor": "251921", "skin": "914329", "eyes": "48271f",
     "cut": "short", "cloth": "951332", "lining": "4e1428", "trousers": "d5ab72",
     "shirt": "fff9ef", "shoes": "f6f5ef", "details": []

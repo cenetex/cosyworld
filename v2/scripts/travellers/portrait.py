@@ -44,11 +44,19 @@ def base_warp(recipe):
 def face_warp(recipe):
     base = base_warp(recipe)
     age = age_factor(recipe)
-    cyclops = "cyclops" in recipe.get("details", ())
+    details = recipe.get("details", ())
+    cyclops = "cyclops" in details
+    # Old lids sit lower at the outer corner. Bearded faces keep narrow eyes.
+    bearded = any(d.endswith("beard") for d in details)
+    narrow = 0 if cyclops else 0.24 * age + 0.13 * bearded
 
     def warp(q, ids=None):
         result = base(q)
         x, y, z = q.T
+        if narrow:
+            aperture = np.clip((z - 2) * 0.26, 0, 1) * bell(y - 0.1, 2) * bell(abs(x) - 3.5, 3.4)
+            result[:, 1] -= narrow * (y - 0.1) * aperture
+            result[:, 1] -= 0.10 * age * np.maximum(0, abs(x) - 3) * aperture
         if age:
             front = np.clip((z - 2) * 0.26, 0, 1)
             cheek = bell(y + 5.6, 3.8)
@@ -65,6 +73,13 @@ def face_warp(recipe):
             )
         if ids is None:
             ids = np.arange(len(q))
+        if bearded and not cyclops:
+            # Trim the lash wing back to the corner of the eye.
+            for start in (3163, 3766):
+                wing = (ids >= start) & (ids < start + 49)
+                result[wing, 0] -= np.sign(x[wing]) * 0.7 * np.maximum(0, abs(x[wing]) - 5.0)
+            for start in (3269, 3872):
+                result[(ids >= start) & (ids < start + 34), 2] -= 1.2
         if recipe.get("freckles") is False:
             # Recess the two freckle panels without renumbering lid and lip anchors.
             spots = ((ids >= 2055) & (ids < 2180)) | ((ids >= 2313) & (ids < 2438))
@@ -177,7 +192,6 @@ def hair(body, trim, recipe, rng):
     tint = rgb(recipe["hairColor"])
     w, h = recipe["face"][:2]
     start, end = body.sections["hair"]
-    hat = "straw" in recipe["details"]
     if not recipe.get("greek") and style not in (
         "tonsure",
         "crop",
@@ -189,39 +203,25 @@ def hair(body, trim, recipe, rng):
         "queue",
     ):
         raise ValueError(f"Unknown haircut {style}")
-    # A Greek knot is swept up into the bun, so the master's hanging nape
-    # locks would read as a bob under it. Keep only the scalp cap.
-    updo = recipe.get("greek") and style == "knot"
-    layer = "cap" if style in ("crop", "coils") or updo else "nape"
-    stop = body.sections[layer][1]
+    # Keep only the scalp cap. Every haircut supplies its own clumps.
+    stop = body.sections["cap"][1]
     body.keep[stop:end] = False
     section = slice(start, stop)
     scale = [w, h, 1]
     q = local(body.p[section]) * scale
     body.p[section] = world(q)
     body.normal[section] = unit(body.normal[section] @ rot / scale) @ rot.T
-    body.color[section] = (
-        np.clip(body.color[section].mean(axis=1)[:, None] / 0.016, 0.38, 1.16) * tint
-    )
+    body.color[section] = 0.7 * tint
     # Each resident picks one of four reusable profiles. Only the crown and
     # fringe vary. The tail and braid keep their original attachment points.
     variant = recipe.get("hairVariant", 0)
     if variant >= 2:
         rng = np.random.default_rng(rng.integers(2**32))
-    cord = hair_shapes.sweep(trim, recipe)
-    if recipe.get("greek") or style == "tonsure":
-        if style == "tonsure":
-            body.remove("hair")
-        greek_hair.crown(trim, recipe, tint, rng, cord)
-    elif hat:
-        hair_shapes.under_brim(cord, (w, h), tint)
-    elif style in ("crop", "coils"):
-        hair_shapes.crop(cord, (w, h), tint, rng, style == "coils")
-    elif style in ("tousled", "ringlets"):
-        hair_shapes.curls(cord, (w, h), tint, rng, style == "ringlets")
-    elif style in ("queue", "bob"):
-        hair_shapes.comb(cord, (w, h), tint, rng, style)
-    if variant % 2:
+    if style == "tonsure":
+        body.remove("hair")
+    hair_shapes.cut(trim, recipe, tint, rng)
+    # The braid always hangs over the same shoulder, so only its parting swaps.
+    if variant % 2 and style != "plait":
         for points, normals, _, faces, _ in trim.parts:
             q = local(points)
             q[:, 0] *= -1
@@ -234,9 +234,9 @@ def hair(body, trim, recipe, rng):
         trim.bead([0, y, -10], [5, 5.5, 4], tint)
         trim.loop([0, y, -11], [4.9, 5.3], 0.68, "ce4b33" if top else "493044")
         for i in range(TAIL_LOCKS):
-            f = np.linspace(0, 1, 15)
+            f = np.linspace(0, 1, 19 if top else 15)
             t = 2 * pi * i / TAIL_LOCKS
-            curve = t + f * (14 if top else 6)
+            curve = t + f * (12 if top else 5)
             trim.cord(
                 np.column_stack(
                     [
@@ -246,26 +246,27 @@ def hair(body, trim, recipe, rng):
                     ]
                 ),
                 (0.035 if recipe.get("stageSculpt") else 0.12) + 1.9 * (1 - f) ** 0.61,
-                tint * rng.uniform(0.62, 1.5),
+                tint * rng.uniform(0.84, 1.14),
                 n=5,
             )
     if style == "plait":
         # The loose end lies over the jacket and follows the chest.
-        f = np.linspace(0, 1, 37)
+        f = np.linspace(0, 1, 48)
         for i in range(BRAID_STRANDS):
-            t = 2 * pi * i / BRAID_STRANDS + f * 23
+            # Three strands cross over and under in turn, as a real plait does.
+            t = 2 * pi * i / BRAID_STRANDS + f * 18
             trim.cord(
                 np.column_stack(
                     [
-                        -15 + 2 * np.cos(t) - 2 * f,
+                        -15 + 2.3 * np.sin(t) * (1 - 0.35 * f) - 2 * f,
                         158 - 38 * f,
-                        5 + 10 * np.sin(f * 1.87) + 1.68 * np.sin(t),
+                        5 + 10 * np.sin(f * 1.87) + 1.15 * np.sin(2 * t),
                     ]
                 ),
-                2.32 - 0.75 * f,
-                tint * (0.57 + 0.18 * i),
+                2.0 - 0.75 * f,
+                tint * (0.86 + 0.07 * i),
                 "Chest",
-                7,
+                8,
             )
         trim.bead([-17, 119, 15], [2.6, 2.9, 2.4], "946424", "Chest")
         trim.cord(
@@ -298,9 +299,9 @@ def accessories(trim, recipe):
     w, h = recipe["face"][:2]
     for sign in [-1, 1]:
         if "hoops" in details:
-            trim.loop([sign * 8.25 * w, -5.48 * h, 2.69], [1.04, 1.84], 0.205, gold)
+            trim.loop([sign * 8.0 * w, -6.3 * h, 0.9], [1.04, 1.84], 0.205, gold)
         if "studs" in details:
-            trim.bead([sign * 8.12 * w, -4.19 * h, 2.8], [0.56] * 3, gold)
+            trim.bead([sign * 8.1 * w, -4.35 * h, 1.0], [0.56] * 3, gold)
         if "spectacles" in details:
             trim.loop(
                 [sign * 3.65 * w, 0.1, 9.85],
@@ -319,28 +320,9 @@ def accessories(trim, recipe):
                 gold,
             )
         if "beard" in details and not recipe.get("greek"):
-            # Swept, salt-and-pepper curls leave the lip seam visible.
-            f = np.linspace(0, 1, 6)
-            for i in range(13):
-                u = (i + 0.5) / 13
-                x = 8.24 * w * np.sin(1.39 * u)
-                lock = np.column_stack([
-                    sign * (x * (1 - 0.24 * f**2) + 0.33 * np.sin(7 * f + i)),
-                    (-7.25 + 4.5 * u**2) * h - (5.25 - 0.8 * u + 0.45 * cos(4 * i)) * f,
-                    7.62 - 4.97 * u**3 + 1.44 * np.sin(3.5 * f) - 1.72 * f**3,
-                ])
-                trim.cord(lock, [0.44, 1.32, 1.51, 1.39, 0.97, 0.13],
-                          ["796557", "a08d82", "67534a", "88756b"][i % 4])
-            trim.cord(
-                [
-                    [0, -4.82, 9.82],
-                    [sign * 1.76, -4.78, 10.02],
-                    [sign * 3.67, -5.56, 9.16],
-                    [sign * 4.99, -6.27, 7.87],
-                ],
-                [0.41, 0.82, 0.72, 0.13],
-                "5a4034",
-            )
+            if sign > 0:
+                jaw = recipe["face"][2]
+                greek_hair.clumps(trim, w, h, jaw, rgb("8a776c"), 3.4, 0.35, 0.45, full=recipe.get("fullBeard"))
     if "spectacles" in details:
         trim.cord(
             [[-0.75 * w, 0.6, 9.85], [0, 0.96, 10.31], [0.75 * w, 0.6, 9.85]],
