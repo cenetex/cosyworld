@@ -645,7 +645,7 @@ const files = [
   "shore-terrain.mjs",
   "shore-scenes.mjs",
   "landscape/bearings.mjs",
-  "landscape/countryside.mjs", "landscape/hill-towns.mjs", "landscape/last-stone.mjs", "landscape/giant-ruins.mjs", "landscape/ruin-homes.mjs", "landscape/cadmean-wall.mjs", "landscape/celestial-horizon.mjs",
+  "landscape/countryside.mjs", "landscape/hill-towns.mjs", "landscape/last-stone.mjs", "landscape/skyline-giants.mjs", "landscape/giant-ruins.mjs", "landscape/ruin-homes.mjs", "landscape/cadmean-wall.mjs", "landscape/celestial-horizon.mjs",
   "landscape/clouds.mjs", "landscape/causeway.mjs", "landscape/scarps.mjs", "landscape/gangplank.mjs", "landscape/gateways.mjs",
   "landscape/spiral.mjs", "landscape/folded-trails.mjs", "landscape/portals.mjs", "landscape/waysides.mjs", "landscape/rain-court.mjs",
   "landscape/attica.mjs",
