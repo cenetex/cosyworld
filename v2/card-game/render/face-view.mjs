@@ -81,7 +81,7 @@ const margin = 0.35;
 const views = [
   { turn: 0, drawn: 0, width: 1, far: 1, iris: 1, front: 0, sweep: 0 },
   { turn: 25, drawn: 1, width: 1.14, far: 0.91, iris: 0.98, front: 0, sweep: 0 },
-  { turn: 42, drawn: 1, width: 0.88, far: 0.73, iris: 0.85, front: 0, sweep: 0 },
+  { turn: 42, drawn: 1, width: 0.88, far: 0.73, iris: 0.87, front: 0, sweep: 0 },
   { turn: 62, drawn: 1, width: 0.69, far: 0.52, iris: 0.7, front: 1, sweep: 0.16 },
   { turn: 90, drawn: 1, width: 0.64, far: 0.2, iris: 0.64, front: 1, sweep: 0.13 },
   { turn: 118, drawn: 0, width: 0.64, far: 0.2, iris: 0.64, front: 1, sweep: 0.13 },
