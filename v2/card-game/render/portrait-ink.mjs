@@ -47,7 +47,7 @@ export function portraitInk(positions, hair) {
     if (i === panelEnds.skin) i = panelEnds.eyes;
     bytes[3 * i] = nose;
     bytes[3 * i + 1] = lip;
-    if (hair === "tonsure") bytes[3 * i + 2] = scalpInk;
+    if (hair === "tonsure" && i < panelEnds.skin) bytes[3 * i + 2] = scalpInk;
   }
   for (const [name, start, end] of fields) {
     let left = Infinity,
