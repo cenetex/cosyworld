@@ -168,13 +168,14 @@ export function columnTown(art, night) {
   }
   house(art, { x: x - .5, y: top + .95, z: z + 1.4, w: 3, h: 2.6, d: 1.9, wall: plum, tile: "#4e344e", roof: "gable", seed: 1, night });
 
-  const pulley = [1.3, 5.35, -4.5], arm = t => mix([2.7, 4.75, -7], pulley, t);
+  const pulley = [1.65, 5.35, -4.5], arm = t => mix([2.7, 4.75, -7], pulley, t);
   kit.beam(hearth.oakLit, arm(0), arm(1.04), .08);
   kit.beam(hearth.oakLit, [2.8, 3.8, -6.8], arm(.55), .055);
   art.turn(pulley[0], pulley[1] - .3, pulley[2], [[0, .1], [.05, .17], [.12, .17], [.17, .1]], [hearth.oakLit], 10);
   cord(art, [pulley, [2.2, 7.1, -5.6]]);
-  basket(art, [1.3, floor, -2.6], pulley);
-  stool(art, [2.5, floor, -2.45]);
+  basket(art, [2, floor, -2.7], pulley);
+  stool(art, [3.1, floor, -2.5]);
+  lantern(art, [2.72, floor + .04, -2.3], .8);
   const [lx, ly, lz] = arm(.5);
   lantern(art, [lx, 2.85, lz], 1.2, true);
   block(lx, 4.4, lz, .035, ly - 4.4, .02, "#4b3540");
@@ -204,5 +205,5 @@ export function columnTown(art, night) {
   shaft(art, { x: 5.2, z: -3.9, r: .55, top: 1.25, drums: 1, seed: 5, flutes: 8, broken: .2 });
   for (const [a, c, s] of [[-4.3, -4, .55], [-7.7, -3.6, .7]]) stone(a, floor - .1, c, s, s * .8, s * .7, salmon, 0, true);
   jug(kit, [-4.5, floor, -3.2], .6);
-  for (const p of [[1.8, 2.8, -5.3, 1.1], [1.6, 1.6, -2.2, .8], [3.4, 7.6, -5.6, 1], [2.2, 5, -18.6, .9], [15.5, 4.4, -15, 1], [-9, 6.5, -14, .9]]) light(...p);
+  for (const p of [[2.2, 2.95, -5.75, 1.1], [2.72, .85, -2.3, .8], [3.4, 7.6, -5.6, 1], [2.2, 5, -18.6, .9], [15.5, 4.4, -15, 1], [-9, 6.5, -14, .9]]) light(...p);
 }
