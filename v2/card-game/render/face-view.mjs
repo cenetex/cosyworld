@@ -137,7 +137,7 @@ function roundEye(position, parts, yaw) {
     const end = Math.max(Math.min(...edges) - margin, natural[1] - 0.2);
     const start = bridge(side) + 0.3 * margin;
     const full = view.far * wide;
-    gone = +(end - start < 0.57 * full);
+    gone = +(end - start < 0.5 * full);
     const size = Math.max(0.56 * full, Math.min(full, end - start));
     to = Math.min(end, (natural[0] + natural[1] + size) / 2);
     from = Math.min(Math.max(start, to - size), end - size);
@@ -363,7 +363,7 @@ function foldFarSide(position, yaw, amount, { tuck, rim }, bearded) {
     if (x < 0 || z < -2) continue;
     const share = amount * (bearded ? smooth(-5.6, -4.4, y) : smooth(-10.6, -9.4, y)) * smooth(9.6, 8.2, y);
     if (!share) continue;
-    const limit = profile(y) - 0.2 * Math.max(0, (rests(i, x) ? 4.4 : x) - 0.4);
+    const limit = profile(y) - 0.2 * Math.max(0, (rests(i, x) ? 4 : x) - 0.4);
     move(position, i, -share * smooth(0, 0.5, x) * Math.max(0, s - limit),
       -(i < panelEnds.skin || i >= panelEnds.lips ? 3 : 2) * (share * smooth(0.4, 1.4, x) + (i < panelEnds.lips ? 0 : sunk)));
   }
@@ -372,7 +372,7 @@ function foldFarSide(position, yaw, amount, { tuck, rim }, bearded) {
       if (ear.side !== side) return;
       let limit = Infinity;
       for (let y = ear.low; y <= ear.high; y += 0.5)
-        limit = Math.min(limit, rim(y) - amount * Math.max(0, rim(y) - profile(y) + 0.7));
+        limit = Math.min(limit, rim(y) - amount * Math.max(0, rim(y) - profile(y) + 0.8));
       const across = -Math.max(tuck, amount) * Math.max(0, ear.x * cos + ear.z * sin - limit);
       for (let i = 0; i < points.length / 3; i++) move(points, i, across, 0);
       return;
