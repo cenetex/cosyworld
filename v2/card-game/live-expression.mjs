@@ -4,9 +4,10 @@ const ease = (from, to, f, span) => from + (to - from) * smooth(clamp(f / span))
 
 export function lineMood(text = "") {
   if (/\b(sorry|dead|grave|loss|gone|weep|ash|alone|forgive)\b/i.test(text)) return "grief";
-  if (/!|\b(stop|dare|warn|blade|blood|sworn|never|enemy)\b/i.test(text)) return "tense";
+  const warm = /\b(welcome|glad|friend|thanks?|stay|share|home|please|kind)\b/i.test(text);
+  if (/\b(stop|dare|warn|blade|blood|sworn|never|enemy)\b/i.test(text) || (!warm && /!/.test(text))) return "tense";
   if (/[?…]|\.{3}|\b(careful|wait|quiet|doubt|hide)\b/i.test(text)) return "guarded";
-  if (/\b(welcome|glad|friend|thanks?|stay|share|home|please|kind)\b/i.test(text)) return "warm";
+  if (warm) return "warm";
   return "neutral";
 }
 
