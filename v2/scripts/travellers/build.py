@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from cloth import crisp, drape_master
 from drawn import redraw
 from finery import VALE, pieces
 from garments import bind_loose
@@ -42,6 +43,9 @@ def compile_model(source, file, name, recipe, *, embellish=None, stage_sculpt=Fa
     # Fit cast-specific pieces before binding, packing and checking the mesh budget.
     if embellish is not None:
         embellish(body, metal, trim, recipe, tags)
+    held = {i for i, _ in tags["loose"]}.union(tags.get("strand", ()), tags["fabric"] if recipe.get("greek") else ())
+    for i in set(range(hair_count, len(trim.parts))) - held:
+        trim.parts[i] = crisp(trim.parts[i])
     count = body.build(trim.parts) + metal.build()
     count += (
         pattern.access[pattern.doc["meshes"][1]["primitives"][0]["indices"]]["count"]
@@ -68,6 +72,11 @@ def master(source, file, *, stage_sculpt=False):
     redraw(pattern, body, refit)
     finish(trim, dict(VALE, hair="tousled", hairColor="2b2335", face=[1, 1]))
     extras = pattern.mesh["extras"]
+    if extras["drawn"] < 2:
+        metal = pattern.panel(1)
+        drape_master(body, metal)
+        metal.build()
+        extras["drawn"] = 2
     extras["baseVertices"] = int(body.keep.sum())
     extras["pieces"] = pieces(VALE)
     body.build(trim.parts)

@@ -1,7 +1,9 @@
 from math import cos, pi, sin
 
 import numpy as np
+from cloth import fit
 from geometry import rgb, unit
+from greek_wardrobe import panel
 
 gold = "e0a64e"
 hide = "6c3829"
@@ -115,6 +117,7 @@ def tailor(body, brass, trim, recipe):
             f[brass.section("bracelet")] = 0
         x += (x + 0.035) * f * (width - 1)
         z += z * f * (width - 1)
+    fit(body, recipe)
     if recipe.get("stageSculpt") and cut in ("short", "tails", "vest", "uniform"):
         for panel in (body, brass):
             flare(panel, "lapels", 1.39, 1.56, .17, .014)
@@ -131,34 +134,11 @@ def tailor(body, brass, trim, recipe):
         brass.remove("shirt", "tieBuckle")
         body.remove("ties")
     if cut == "apron":
+        legs = body.section("trousers")
+        body.keep[legs] &= body.p[legs, 1] < 0.47
         tags["apron"].append(len(trim.parts))
-        trim.lathe(
-            [
-                (52, 32, 25, 2),
-                (64, 30, 23, 2),
-                (74, 27, 21, 2),
-                (84, 24, 19, 2),
-                (94, 21, 15, 1),
-                (100, 17, 13, 0),
-                (110, 13, 11, 0),
-            ],
-            coat,
-            "Drape",
-            32,
-            [-1, 0, 0],
-            0.065,
-        )
-        mark(0.43)
-        tags["apron"].append(len(trim.parts))
-        trim.lathe(
-            [(53, 32.3, 25.4, 2), (54, 32.2, 25.3, 2)],
-            dark,
-            "Drape",
-            32,
-            [-1, 0, 0],
-            0.065,
-        )
-        mark(0.43)
+        tags["apron"].append(len(trim.parts) + 1)
+        wrap(trim, coat, pants, width)
     if "garden" in details:
         trim.lathe(
             [(106, 15, 13.4, 0), (111, 15.2, 13.6, 0)], hide, "Drape", 20, [-3, 0, 0]
@@ -329,6 +309,23 @@ def tailor(body, brass, trim, recipe):
     return tags
 
 
+def wrap(trim, cloth, linen, width):
+    """Tuck a pointed apron round a longer linen underskirt."""
+    t = np.arange(40) * pi / 20
+    v = np.array([0, 0.025, 0.07, 0.25, 0.45, 0.65, 0.85, 1])[:, None]
+    for part in range(2):
+        dip = [a * np.maximum(0, np.cos(t - b)) ** k for a, b, k in ((25, 4.2, 9), (13, 6, 5), (14, 2.2, 4))]
+        hem = 61 - np.max(dip, axis=0) if part else 27 + 5 * np.sin(t) + 2.5 * np.sin(3 * t + 1) + 1.5 * np.sin(7 * t)
+        y = hem + (107 - hem) * v
+        fall = np.clip((107 - y) / 80, 0, 1)
+        fold = np.cos(9 * t + 1.2 * np.sin(2 * t) + 2 * fall)
+        r = 14 + 16 * np.minimum(fall * 1.5, 1) ** 0.9 + part * (1.2 + 1.5 * fall) + fold * (0.3 + 1.8 * fall)
+        back = 9 * fall**2 * np.maximum(0, np.sin(t))
+        points = np.stack([4 * fall - 2 + r * width * np.cos(t), y, 1.5 * fall - back - 0.9 * r * np.sin(t)], -1)
+        dye = rgb(cloth if part else linen) * (0.95 + 0.14 * fold[..., None])
+        panel(trim, points, dye, "Drape", True)
+
+
 def bib(trim, coat, width):
     for sign in [-1, 1]:
         x = -5 + sign * 10 * width
@@ -351,6 +348,8 @@ def bib(trim, coat, width):
         [
             (111, 14 * width, 11 * width, 0),
             (120, 14 * width, 12 * width, 0),
+            (127, 14.8 * width, 12.2 * width, 0),
+            (128.6, 14.9 * width, 12.3 * width, 0),
             (130, 15 * width, 12.3 * width, 0),
         ],
         coat,
