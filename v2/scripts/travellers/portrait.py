@@ -330,10 +330,12 @@ def accessories(trim, recipe):
             gold,
         )
     if "straw" in details:
+        crown = len(trim.parts)
         trim.lathe(
             [
-                (4, 22, 19, 0),
-                (4.55, 22.4, 19.1, 0),
+                (4, 27, 24, 0),
+                (4.55, 27.4, 24.1, 0),
+                (5.4, 19, 17, 0),
                 (6.65, 12.3, 12.1, 0),
                 (12, 10.9, 11.5, 0),
                 (15, 7, 7, 0),
@@ -344,16 +346,21 @@ def accessories(trim, recipe):
             fold=0.025,
         )
         trim.lathe([(6.73, 12.85, 12.77, 0), (8.9, 12.28, 12.56, 0)], "784428", n=24)
-        for r in [15, 18, 21]:
+        for r in [16, 19, 22, 25]:
             trim.loop(
-                [0, 4.5 + (22 - r) * 0.214, 0],
-                [r - 2, r],
+                [0, 4.45 + (27 - r) * 0.125, 0],
+                [r - 1, r - 3],
                 0.16,
                 "ffcf6f",
                 axis=1,
                 steps=36,
                 n=4,
             )
+        for p, *_ in trim.parts[crown:]:
+            q = local(p)
+            reach = np.clip(np.hypot(q[:, 0], q[:, 2]) - 13, 0, 14) / 14
+            q[:, 1] += 2.6 * reach * np.sin(3 * np.arctan2(q[:, 2], q[:, 0]) + 0.6) - 1.5 * reach
+            p[:] = world(q)
     if "rosette" in details:
         temple = -9.64 * w
         for t in np.arange(6) * pi / 3:
