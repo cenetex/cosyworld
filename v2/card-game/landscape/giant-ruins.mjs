@@ -1,5 +1,5 @@
 const sides = [-1, 1];
-const chance = (...n) => {
+export const chance = (...n) => {
   const v = Math.sin(n.reduce((s, k, i) => s + k * (12.9898 + i * 65.23), 4.1)) * 43758.5453;
   return v - Math.floor(v);
 };

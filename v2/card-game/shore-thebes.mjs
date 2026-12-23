@@ -4,11 +4,9 @@ import { quayHeight as grade } from "./landscape/surfaces.mjs";
 import { theban as m, effects } from "./shore-materials.mjs";
 import { roadHeight } from "./shore-escort.mjs";
 import { buildCadmea } from "./shore-cadmea.mjs";
+import { corners, faces, shades } from "./shore-terrain.mjs";
 
 function facing(kit) {
-  const shades = [1, .83, .91, .74, 1.08, .58];
-  const faces = [[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[4,5,1,0],[3,2,6,7]];
-  const corners = [[-1,1,1],[1,1,1],[1,-1,1],[-1,-1,1],[-1,1,-1],[1,1,-1],[1,-1,-1],[-1,-1,-1]];
   return { ...kit, box(material, center, size, uv, light = 1, yaw = 0) {
     if (Math.abs(yaw) > .8) return kit.box(material, center, size, uv, light, yaw);
     const [x,y,z] = center, [w,h,d] = size, c = Math.cos(yaw), s = Math.sin(yaw);

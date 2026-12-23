@@ -1,7 +1,9 @@
 import { expect, it } from "vitest";
-import { fixedCamera, mark, project, unprojectFloor } from "../v2/card-game/realms/pond-camera.mjs";
+import { mark, project, unprojectFloor } from "../v2/card-game/realms/pond-camera.mjs";
 import { roomCamera } from "../v2/card-game/realm-routes.mjs";
 import { projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
+
+const pondCamera = aspect => [-0.7478, aspect < 1 ? 1.8491 : 1.3005, 10.4597, -0.012, aspect < 1 ? 0.842 : 1.23, 0.409, aspect < 1 ? 0.4247 : 0.365];
 
 function liveCamera(aspect) {
   const h = 720, w = Math.round(h * aspect), floor = shoreFloor(h);
@@ -20,7 +22,7 @@ it("keeps authored prop marks on the ground at every stage aspect and camera yaw
   for (const aspect of [0.46, 1.52, 2.3]) {
     for (const place of ["pond", "attic", "willows-landing", "elysium-void-002"]) {
       const pond = place === "pond";
-      const camera = pond ? fixedCamera("stage", aspect) : liveCamera(aspect);
+      const camera = pond ? pondCamera(aspect) : liveCamera(aspect);
       const ground = pond ? mark[1] : 0.65;
       for (const point of [
         [0.11, 0.76],
@@ -62,7 +64,7 @@ it("grounds each catalog solid and its strokes after rotating and tilting", () =
 }, 15000);
 
 it("leaves the lamp anchored on the bank and lights only its actual wick", () => {
-  const camera = fixedCamera("stage", 0.46);
+  const camera = pondCamera(0.46);
   const render = (lit) => floorMesh([prop("lamp", 0.92, lit)], camera, 0.46, "pond");
   const lit = render(true),
     dark = render(false);
@@ -121,7 +123,7 @@ it.each([
   [1440 / 900, [0.69, 0.2, 0.41]],
   [390 / 844, [5 / 6, 1 / 6, 0.5]],
 ])("finds space for the pond lamp between the wings and cloak at aspect %s", (aspect, lanes) => {
-  const camera = fixedCamera("stage", aspect);
+  const camera = pondCamera(aspect);
   const lamp = { ...prop("lamp", 0.22, true), lanes };
   const oil = prop("oil", 0.72);
   const support = floorSupport(new Float32Array(), "pond");

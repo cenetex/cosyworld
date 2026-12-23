@@ -16,7 +16,7 @@ const cross = ([a, b, c], [x, y, z]) => [
   a * y - b * x,
 ];
 const unit = (a) => scale(a, 1 / Math.hypot(...a));
-const corners = [
+export const corners = [
   [-1, 1, 1],
   [1, 1, 1],
   [1, -1, 1],
@@ -26,7 +26,7 @@ const corners = [
   [1, -1, -1],
   [-1, -1, -1],
 ];
-const faces = [
+export const faces = [
   [0, 1, 2, 3],
   [5, 4, 7, 6],
   [4, 0, 3, 7],
@@ -34,7 +34,7 @@ const faces = [
   [4, 5, 1, 0],
   [3, 2, 6, 7],
 ];
-const shades = [1, 0.83, 0.91, 0.74, 1.08, 0.58];
+export const shades = [1, 0.83, 0.91, 0.74, 1.08, 0.58];
 const triangles = [0, 1, 2, 0, 2, 3];
 const masonry = new Set([theban.marble, theban.masonry, theban.lime, theban.pillar].map((m) => m.effect));
 const lerp = (a, b, t) => a.map((n, i) => n + (b[i] - n) * t);

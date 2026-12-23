@@ -1,9 +1,7 @@
 import { rgb } from "../shore-terrain.mjs";
-import { lookingGlass } from "./looking-glass.mjs";
 import { keepsakeModel } from "./keepsakes.mjs";
 import { relicModel } from "./relics.mjs";
 import { itemModel } from "./pond-items.mjs";
-import { stillLife } from "./pond-camera.mjs";
 
 function paintBuffer(stride) {
   let data = new Float32Array(stride * 64), used = 0;
@@ -127,35 +125,4 @@ export function geometry() {
 
 export function objectModel(id, variant = "") {
   return relicModel(id) ?? keepsakeModel(id, variant) ?? itemModel(id);
-}
-
-export function objectMesh(id, solo = false, variant = "") {
-  const g = geometry();
-  let grip;
-  if (id === "glass") g.model(lookingGlass());
-  else {
-    const size = { cloth: 0.345, oil: 0.257, lamp: 0.368 }[id];
-    const origin = solo ? [0, 0, 0] : stillLife[id];
-    grip = g.model(
-      objectModel(id, variant),
-      origin,
-      solo ? 1 : size,
-      id === "cloth" ? -0.37 : 0.14,
-    );
-    if (!solo)
-      for (let i = 0; i < 18; i++) {
-        const pt = (t) => [
-          origin[0] + size * 0.42 * Math.sin(t),
-          0.143,
-          origin[2] + size * 0.3 * Math.cos(t),
-        ];
-        g.triangle(
-          [origin[0], 0.143, origin[2]],
-          pt(i * 0.35),
-          pt((i + 1) * 0.35),
-          "#18192b",
-        );
-      }
-  }
-  return { ...g.pack(), grip };
 }
