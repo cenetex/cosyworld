@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from drawn import redraw
 from finery import VALE, pieces
 from garments import bind_loose
 from geometry import Trim
@@ -11,7 +12,7 @@ from glb import Pattern
 from hair_flow import hair_loose
 from lock_finish import finish
 from locomotion import clear_hip, prepare
-from portrait import accessories, hair, sculpt
+from portrait import accessories, hair, refit, sculpt
 from regalia import adorn
 from surfaces import materials
 from wardrobe import tailor
@@ -64,6 +65,7 @@ def compile_model(source, file, name, recipe, *, embellish=None, stage_sculpt=Fa
 def master(source, file, *, stage_sculpt=False):
     pattern = Pattern(source)
     body, trim = pattern.panel(0), Trim()
+    redraw(pattern, body, refit)
     finish(trim, dict(VALE, hair="tousled", hairColor="2b2335", face=[1, 1]))
     extras = pattern.mesh["extras"]
     extras["baseVertices"] = int(body.keep.sum())
