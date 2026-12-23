@@ -60,21 +60,23 @@ async function rig(id, edit = (data) => data) {
     const smile = controls.smile ?? 0;
     const blink = controls.blink ?? 0;
     const eye = controls.eye ?? 0;
+    const brow = controls.brow ?? 0;
     const hasWeights =
       controls.smile !== undefined ||
       controls.blink !== undefined ||
+      controls.brow !== undefined ||
       controls.eye !== undefined;
     const combat = controls.gaze ? { Head: [0, controls.gaze * 25, 0] } : null;
     const camera = {
       turn: controls.anime === false ? -2.62 : angle,
       ...(hasWeights
-        ? { portraitWeights: [smile, smile * 0.84, 0, 0.63 * smile + 0.07 * blink, 0, 0, -eye, blink, blink] }
+        ? { portraitWeights: [smile, smile * 0.84, 0, 0.63 * smile + 0.07 * blink, brow, brow, -eye, blink, blink] }
         : {}),
     };
     model.pose(0, "Idle", null, 1, combat, null, camera);
     return uploads.slice();
   }
-  return { model, pose };
+  return { model, pose, data };
 }
 
 function distance(a, b, [start, end]) {
@@ -611,5 +613,140 @@ it.each(humanAvatarIds)("hides %s's far nostril and draws one nose edge on the f
       if (model.noseEdge[k + 1] > 0.1) expect(model.noseEdge[k] * yaw).toBeLessThan(0);
     expect(Math.max(...model.noseEdge)).toBeGreaterThan(0.5);
   }
+  model.dispose();
+});
+
+const faces = [...humanAvatarIds, "greek-creon", "greek-tiresias", "greek-spartan-guard"];
+
+function skinTriangles(data) {
+  const size = data.readUInt32LE(12);
+  const json = JSON.parse(data.toString("utf8", 20, 20 + size));
+  const indices = json.accessors[json.meshes[0].primitives[0].indices];
+  const view = json.bufferViews[indices.bufferView];
+  const start = 28 + size + (view.byteOffset ?? 0) + (indices.byteOffset ?? 0);
+  return Array.from({ length: indices.count / 3 }, (_, i) => [0, 1, 2].map((k) => data.readUInt16LE(start + 6 * i + 2 * k)))
+    .filter((ids) => ids.every((i) => i < 1922));
+}
+
+function aboveSkin(points, triangles, yaw, start) {
+  const at = (i) => {
+    const [x, y, z] = [across, upright, toward].map((axis) =>
+      100 * axis.reduce((sum, f, k) => sum + f * (points[3 * i + k] - place(0, 0, 0)[k]), 0));
+    return [x * Math.cos(yaw) - z * Math.sin(yaw), y, x * Math.sin(yaw) + z * Math.cos(yaw)];
+  };
+  const mix = (a, b, t) => a.map((v, k) => v + t * (b[k] - v));
+  const samples = [];
+  for (let k = 0; k < 26; k++)
+    for (const row of [0, 1]) {
+      const [a, b, c, d] = [0, 3, 1, 4].map((n) => at(start + 3 * k + row + n));
+      samples.push(a, b, c, d, mix(b, c, 0.5), mix(a, b, 0.5), mix(a, c, 0.5));
+    }
+  const box = [0, 1].map((k) => [Math.min(...samples.map((p) => p[k])), Math.max(...samples.map((p) => p[k]))]);
+  let least = Infinity;
+  for (const [a, b, c] of triangles.map((ids) => ids.map(at))) {
+    if ([0, 1].some((k) => Math.max(a[k], b[k], c[k]) < box[k][0] || Math.min(a[k], b[k], c[k]) > box[k][1])) continue;
+    const area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    if (Math.abs(area) < 1e-9) continue;
+    for (const [x, y, z] of samples) {
+      const u = ((x - a[0]) * (c[1] - a[1]) - (y - a[1]) * (c[0] - a[0])) / area;
+      const v = ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])) / area;
+      if (u >= 0 && v >= 0 && u + v <= 1) least = Math.min(least, z - a[2] - u * (b[2] - a[2]) - v * (c[2] - a[2]));
+    }
+  }
+  return least;
+}
+
+it("keeps every raised far brow in one piece in front of the skin", async () => {
+  const cut = [];
+  for (const id of [...humanAvatarIds, ...Object.keys(greekCast)]) {
+    const { model, pose, data } = await rig(id);
+    const triangles = skinTriangles(data);
+    const [rest] = pose(0, { anime: false });
+    for (const degrees of [-41, -26, -21, 21, 26, 41])
+      for (const brow of [0, 0.5, 0.8, 1]) {
+        const angle = (degrees * Math.PI) / 180 - 0.5435;
+        const [ink] = pose(angle, { brow });
+        const { yaw } = portraitView(model.skin, angle);
+        const start = yaw < 0 ? 3906 : 3303;
+        if (aboveSkin(rest, triangles, 0, start) < -2) continue;
+        const clear = aboveSkin(ink, triangles, yaw, start);
+        if (clear > -2 && !(clear > 0)) cut.push([id, degrees, brow, clear]);
+      }
+    model.dispose();
+  }
+  expect(cut).toEqual([]);
+}, 120000);
+
+it.each(faces)("tapers %s's far brow to a point and hides it once the far side folds", async (id) => {
+  const { model, pose } = await rig(id);
+  const [base, normals] = pose(0, { anime: false });
+  for (const yaw of [-0.72, 0.72]) {
+    const shaped = base.slice(), side = -Math.sign(yaw), start = side > 0 ? 3906 : 3303;
+    shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 });
+    const thick = Array.from({ length: 27 }, (_, k) =>
+      100 * Math.abs(local(shaped, start + 3 * k + 2, upright) - local(shaped, start + 3 * k, upright)));
+    const long = side * (sight(shaped, start + 79, yaw) - sight(shaped, start + 1, yaw));
+    const most = Math.max(...thick);
+    expect(most).toBeLessThan(0.8 * long);
+    expect(thick.indexOf(most)).toBeLessThan(13);
+    expect(thick[25]).toBeLessThan(0.3 * most);
+  }
+  for (const yaw of [-1.5, -1.1, 1.1, 1.5]) {
+    const shaped = base.slice(), side = -Math.sign(yaw), start = side > 0 ? 3906 : 3303;
+    shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 });
+    for (let i = start; i < start + 81; i++) {
+      const level = local(shaped, i, upright);
+      let edge = -Infinity;
+      for (let k = 0; k < 1922; k++)
+        if (Math.abs(local(shaped, k, upright) - level) < 0.006) edge = Math.max(edge, side * sight(shaped, k, yaw));
+      expect(side * sight(shaped, i, yaw)).toBeLessThan(edge - 0.5);
+    }
+  }
+  model.dispose();
+});
+
+it.each(humanAvatarIds)("gives each of %s's lips one soft bulge in profile", async (id) => {
+  const { model, pose } = await rig(id);
+  const [base, normals] = pose(0, { anime: false });
+  for (const yaw of [-1.5, -1.2, 1.2, 1.5]) {
+    const shaped = base.slice(), side = -Math.sign(yaw);
+    shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 });
+    for (const [start, end] of [[2600, 2669], [2669, 2735]]) {
+      const points = Array.from({ length: end - start }, (_, i) =>
+        [100 * local(shaped, start + i, upright), side * sight(shaped, start + i, yaw)]);
+      const [low, high] = [Math.min, Math.max].map((pick) => pick(...points.map(([y]) => y)));
+      const line = Array.from({ length: 8 }, (_, k) => {
+        const y = low + ((high - low) * (k + 0.5)) / 8;
+        return Math.max(...points.filter(([v]) => Math.abs(v - y) < (high - low) / 12).map(([, s]) => s));
+      }).filter(Number.isFinite);
+      const peak = line.indexOf(Math.max(...line));
+      line.forEach((s, k) => {
+        if (k && k <= peak) expect(s).toBeGreaterThan(line[k - 1] - 0.06);
+        if (k > peak) expect(s).toBeLessThan(line[k - 1] + 0.06);
+      });
+    }
+  }
+  model.dispose();
+});
+
+it("lets a large far earring hang and tucks a small one away with the ear", async () => {
+  const { model, pose } = await rig("vale");
+  const [base, normals] = pose(0, { anime: false });
+  let tucked = 0;
+  for (const yaw of [-0.4, -0.5, -0.6, -0.9, -1.2]) {
+    const { fold } = shapePortrait(base.slice(), normals.slice(), { yaw, pitch: 0 });
+    const [stud, hoop] = [1.2, 4].map((tall) => {
+      const all = new Float32Array(3 * (portraitEnd + 24));
+      for (let i = 0; i < 24; i++)
+        all.set(place(8.5 + 0.4 * Math.cos(i), -4.4 - (tall * i) / 23, 0.7), 3 * (portraitEnd + i));
+      const [{ level, front, ear }] = faceWear(all, [{ start: portraitEnd, size: 24 }]);
+      const points = all.slice(3 * portraitEnd), rest = points.slice();
+      fold?.(points, level, front, ear);
+      return Math.max(...points.map((v, i) => 100 * Math.abs(v - rest[i])));
+    });
+    expect(hoop).toBe(0);
+    tucked = Math.max(tucked, stud);
+  }
+  expect(tucked).toBeGreaterThan(0.2);
   model.dispose();
 });
