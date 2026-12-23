@@ -289,7 +289,6 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     c=albedo*mix(mix(vec3(.42,.32,.3),vec3(.3,.3,.42),dusk),key*.92,lit)*(1.-.14*fine*(1.-smoothstep(.2,.45,speck)));
     c+=.6*glint*mix(vec3(1.,.9,.66),vec3(.7,.82,1.),dusk);
   }else if(garment && surface==97.){
-    // Polished plate: a dark ground, a warm middle and one broad window of light.
     float shine=dot(N,normalize(vec3(.45*keySide,.5,.8)));
     float ground=1.-smoothstep(-.32,-.02,N.y+.25*shine);
     c=albedo*mix(mix(vec3(.44,.33,.32),vec3(.3,.3,.42),dusk),key*.9,lit)*(1.-.22*ground);

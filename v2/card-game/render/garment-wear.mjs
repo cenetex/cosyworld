@@ -88,7 +88,6 @@ export function garmentWear(mesh, parts, lanes, first) {
   for (const part of parts) {
     const { start, size: length, material } = part;
     if (start < first || material > 0) continue;
-    // Headgear marks its metal, so it shades as clean plate.
     if (!material && mesh.fibers?.[4 * start + 2] === 127) {
       kind.fill(surfaces.bronze, start, start + length);
       continue;
