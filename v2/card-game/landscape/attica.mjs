@@ -142,7 +142,7 @@ const stone = color => ({ ...theban.crag, color });
 const limestone = ["#89636a", "#b47f6a", "#c99675", "#d6a380", "#e0ba91", "#a66f64"].map(stone);
 const rimStone = stone("#f5ca98");
 
-function crag({ quad }, link, random) {
+function crag({ quad }, link, random, open) {
   const crest = random(2) * 5;
   const frequency = 0.21 + random(13) * 0.21;
   const cuts = link.ends.map(([x, y, z], i) => {
@@ -163,6 +163,7 @@ function crag({ quad }, link, random) {
     const left = cuts[i], right = cuts[i + 1];
     for (let j = 0; j < left.cut.length - 1; j++) {
       const l = left.cut[j], r = right.cut[j], p = left.cut[j + 1], q = right.cut[j + 1];
+      if (open && !open([p, q, r, l])) break;
       const sun = 0.72 + 0.34 * (r[2] - l[2]) + 0.23 * (p[2] - l[2]) + 0.14 * random(i, j);
       const tone = limestone[(j + Math.floor(i / 7)) % limestone.length];
       quad(tone, [p, q, r, l], undefined, [sun + 0.2, sun + 0.16, sun, sun - 0.03]);
@@ -374,7 +375,7 @@ function footway({ box }, link) {
   }
 }
 
-export function buildAttica(kit, link, night) {
+export function buildAttica(kit, link, night, open) {
   if (link.rise === 0) return street(kit, link, night);
   if (link.stair) {
     footway(kit, link);
@@ -384,7 +385,7 @@ export function buildAttica(kit, link, night) {
   const { rock, quad, cylinder, box } = kit;
   const random = samples(0, link.key);
   const roll = random("rubble"), thyme = random("thyme");
-  const cuts = crag(kit, link, random("faults"));
+  const cuts = crag(kit, link, random("faults"), open);
   for (const [i, [x, y, z]] of link.ends.entries()) {
     const { cut, front } = cuts[i];
     const clear = depth => !link.ends.some(([a, , c]) => Math.abs(x - a) < .85 && Math.abs(c - depth) < .85);

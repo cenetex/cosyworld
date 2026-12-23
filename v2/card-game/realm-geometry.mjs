@@ -480,8 +480,14 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   if (route && !overland(route) && route.kind !== "cliff")
     for (const batch of buildTerrain(kit => bridge(kit, cells, route))) addPlan(batch, route.link?.scale, temporary);
   for (const { link, offset, phase } of cliffs) {
-    for (const batch of buildTerrain(kit => buildAttica(kit, link, style.night))) {
-      const vertices = translate(batch.vertices, 9, { offset, preview: true, mask: country.setback(link, offset) });
+    const mask = country.setback(link, offset);
+    const open = points => {
+      const span = k => points.map(p => p[k] + offset[k]);
+      const [x, y, z] = [span(0), span(1), span(2)];
+      return !mask(Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y), Math.min(...z), Math.max(...z));
+    };
+    for (const batch of buildTerrain(kit => buildAttica(kit, link, style.night, open))) {
+      const vertices = translate(batch.vertices, 9, { offset, preview: true, mask });
       if (vertices.length) addBatch({ vertices, material: batch.material }, phase);
     }
   }
