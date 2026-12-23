@@ -9,6 +9,7 @@ import numpy as np
 from character import character, feather, traits
 from clumps import loft, pad, under_band
 from drawn import NOSTRILS, smooth
+from eyes import CENTRE
 from face_shapes import bell, sculptor
 from geometry import local, rgb, rot, unit, world
 from hair_flow import BRAID_STRANDS, TAIL_LOCKS
@@ -62,7 +63,7 @@ def face_warp(recipe):
     cyclops = "cyclops" in details
     # Old lids sit lower at the outer corner. Bearded faces keep narrow eyes.
     trimmed = bearded(recipe)
-    narrow = 0 if cyclops else 0.24 * age + 0.13 * trimmed
+    narrow = 0 if cyclops else 0.13 * age + 0.04 * trimmed
     person = None if cyclops else traits(recipe)
 
     def shape(q, ids=None):
@@ -115,7 +116,7 @@ def face_warp(recipe):
             result[left, 2] -= 5
             result[right, 0] = (x[right] + 3.58) * 1.52
             result[right, 1] = 0.68 + y[right] * 1.44
-            result[right, 2] = z[right] - 0.48 * (x[right] + 3.58) + 1.96
+            result[right, 2] = z[right] - 0.48 * (x[right] + 3.58) + 2.7
         return result
 
     if not person:
@@ -126,6 +127,14 @@ def face_warp(recipe):
     tip, *base_y = shape(NOSE_BASE, marks)[:, 1]
     lift = tip - 0.86 - np.mean(base_y)
 
+    # Narrow lids cover the iris. They do not squash it.
+    discs = []
+    for sign, ranges in ((-1, ((2917, 3163),)), (1, ((3517, 3706), (3709, 3766)))):
+        cross = np.array([[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) + CENTRE * [sign, 1]
+        cross = shape(np.column_stack([cross, np.full(5, 8.0)]), np.zeros(5, int))[:, :2]
+        stretch = abs(cross[1, 0] - cross[2, 0]) / (cross[3, 1] - cross[4, 1])
+        discs += [(*span, cross[0], stretch) for span in ranges]
+
     def warp(q, ids=None):
         result = shape(q, ids)
         ids = np.arange(len(q)) if ids is None else ids
@@ -133,6 +142,9 @@ def face_warp(recipe):
             i = (ids >= part.start) & (ids < part.stop)
             result[i, 1] += lift
             result[i, 2] += np.where(lift > 0, 0.85, 0.6) * lift
+        for start, stop, middle, stretch in discs:
+            i = (ids >= start) & (ids < stop)
+            result[i, :2] = middle + (result[i, :2] - middle) * [stretch**-0.4, stretch**0.6]
         return result
 
     return warp
@@ -220,7 +232,7 @@ def sculpt(body, recipe):
         c[body.section("lips")] *= 0.86
     for side in ["L", "R"]:
         c[body.section("iris" + side)] *= rgb(recipe["eyes"]) / rgb("703f24")
-        c[body.section("brow" + side)] = rgb(recipe["hairColor"]) * 0.36
+        c[body.section("brow" + side)] = rgb(recipe["hairColor"]) * 0.44
 
 
 def hair(body, trim, recipe, rng):

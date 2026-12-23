@@ -133,7 +133,7 @@ class GreekDrama(unittest.TestCase):
                 u = (x * ey - y * ex) / det
                 v = (y * dx - x * dy) / det
                 behind = z - u * dz - v * ez > 0.25
-            hit = (u >= 0) & (v >= 0) & (u + v <= 1) & behind
+            hit = (u >= -1e-9) & (v >= -1e-9) & (u + v <= 1 + 1e-9) & behind
             self.assertTrue(hit.any(axis=1).all())
 
     def test_distinct_faces(self):

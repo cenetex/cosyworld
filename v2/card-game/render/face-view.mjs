@@ -1,4 +1,4 @@
-import { fields, panelEnds } from "./portrait-ink.mjs";
+import { panelEnds } from "./portrait-ink.mjs";
 
 const right = [0.85208807, 0.03199454, -0.52241964];
 const up = [-0.09994666, 0.98970905, -0.10240441];
@@ -41,10 +41,6 @@ function bell(u) {
 }
 
 export const portraitEnd = panelEnds.lids;
-const pupils = fields.filter(([name]) => name === "pupil");
-const tails = fields.filter(
-  ([name, lo]) => name === "lash" && lo > 3250 && (lo < 3350 || lo > 3850),
-);
 
 function lipCurve(position) {
   const seam = 3 * 2504;
@@ -66,7 +62,7 @@ function lipCurve(position) {
   };
 }
 
-export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], lid = 1) {
+export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
   const angle = Math.abs(yaw);
   const visible = 1 - smooth(1.66, 2.15, angle);
   if (!visible) return;
@@ -75,13 +71,10 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], l
   const profile = visible * smooth(0.78, 1.48, angle);
   const occlude = visible * smooth(0.88, 1.17, angle);
   const low = visible * Math.max(-1, Math.min(1, -pitch / 0.48));
-  const [width, height, jawWidth = 1, , tilt = 0] = Array.isArray(face) ? face : [1, 1];
+  const [width, height, jawWidth = 1] = Array.isArray(face) ? face : [1, 1];
   const square = smooth(0.87, 1.17, jawWidth);
   const jawTaper = 0.12 - 0.04 * square;
   const cheekDepth = 0.16 + 0.18 * smooth(1.16, 0.89, height);
-  const narrow = Math.max(0, 0.86 - lid);
-  const eyeLift = 0.22 + 0.07 * smooth(0.16, -0.18, tilt) + 0.26 * narrow;
-  const slant = 0.145 + 0.56 * Math.max(0, tilt) + 0.42 * Math.min(0, tilt);
 
   const { bend, scale } = lipCurve(position);
 
@@ -97,33 +90,9 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], l
     let dz = visible * cheekDepth * cheek + turn * 0.28 * nearCheek;
     if (y > -3.1) {
       const eye = bell((y - 0.25) / 3.35);
-      const socket =
-        eye * smooth(0.22, 1.45, radius) * smooth(7.6, 5.8, radius);
-      const wing = smooth(5.15, 6.3, radius);
       const near = smooth(0.4, 2, x) * eye;
       const far = smooth(-0.3, -2.4, x) * eye;
-      const opening =
-        socket * (visible * 0.12 + turn * 0.07 * smooth(0, 1.8, x));
-      const arch = bell((radius - 2.95) / 2.25);
-      const outerDrop = smooth(3.4, 5.9, radius);
-      const innerLift = smooth(3.0, 1.3, radius);
-      const upperDome = bell((radius - 2.95) / 2.1) * smooth(-0.15, 0.95, y);
-      const lowerRound = bell((radius - 3.25) / 2.1) * smooth(0.1, -0.85, y);
-      dx += opening * Math.sign(a) * (1.22 * (radius - 3.35) + 0.16 * wing);
-      dy +=
-        visible *
-          socket *
-          (-slant * (radius - 3.15) -
-            0.2 * outerDrop +
-            0.09 * innerLift +
-            (0.24 + 0.22 * narrow) * upperDome -
-            (0.2 + 0.18 * narrow) * lowerRound) +
-        opening * (0.9 * arch - 0.48 * wing) +
-        (opening + (eyeLift - 0.12) * socket * visible) * y;
-      dz +=
-        profile * 0.31 * (5.25 - x) * near -
-        0.76 * occlude * far -
-        visible * socket * (0.18 + 0.12 * arch);
+      dz += profile * 0.31 * (5.25 - x) * near - 0.5 * occlude * far;
     }
     if (radius < 1.95) {
       const nose = bell(x / 1.95) * bell((y + 2.55) / 2.7);
@@ -208,28 +177,5 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], l
     if (length > 1e-12)
       for (let k = 0; k < 3; k++)
         normal[i + k] = (right[k] * dx + up[k] * dy + forward[k] * dz) / length;
-  }
-
-  const pinch = visible * 0.19;
-  for (const [, first, end] of pupils) {
-    for (let axis = 0; axis < 3; axis++) {
-      const origin = position[3 * first + axis];
-      for (let i = 3 * first + axis; i < 3 * end; i += 3)
-        position[i] += pinch * (origin - position[i]);
-    }
-  }
-  for (const [, first, end] of tails) {
-    for (let i = 3 * first; i < 3 * end; i += 3) {
-      const rx = dot(
-        right,
-        position[i] * 100 + 7.90465064,
-        position[i + 1] * 100 - 163.98259427,
-        position[i + 2] * 100 - 0.22925112,
-      );
-      const tip = smooth(4.85, 5.85, Math.abs(rx) / width);
-      const drop = -0.36 * visible * tip * 0.01;
-      const pull = -0.1 * visible * Math.sign(rx) * tip * 0.01;
-      for (let k = 0; k < 3; k++) position[i + k] += up[k] * drop + right[k] * pull;
-    }
   }
 }
