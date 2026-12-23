@@ -4,7 +4,7 @@ from math import cos, pi, sin
 
 import numpy as np
 from clumps import CENTRE, SKULL, ease, ribbon, taper
-from geometry import rgb, unit
+from geometry import local, rgb, unit
 
 
 def brows(trim, w, h, tint):
@@ -27,6 +27,59 @@ def brows(trim, w, h, tint):
             tint * 1.29,
             n=6,
         )
+
+
+class Lip:
+    """The finished skin round the mouth, for hair that grows from it."""
+
+    def __init__(self, body):
+        q = local(body.p)
+        lips = q[body.section("lips")]
+        self.corner = 0.92 * abs(lips[:, 0]).max()
+        x = np.linspace(-self.corner, self.corner, 13)
+        self.x = x
+        self.top = np.array([lips[abs(lips[:, 0] - a) < 0.3, 1].max() for a in x])
+        faces = body.faces[(body.faces < body.sections["complexion"][1]).all(1)
+                           | ((body.faces >= body.sections["lips"][0]) & (body.faces < body.sections["lips"][1])).all(1)]
+        near = q[faces]
+        middle = near.mean(1)
+        self.skin = near[(middle[:, 2] > 2) & (abs(middle[:, 0]) < 8) & (middle[:, 1] < -2) & (middle[:, 1] > -13)]
+
+    def line(self, x):
+        """Upper edge of the lip, levelled past the corners and across the bow."""
+        return np.interp(x, self.x, np.convolve(np.pad(self.top, 1, mode="edge"), [0.25, 0.5, 0.25], "valid"))
+
+    def front(self, x, y):
+        """Depth of the skin straight behind each point."""
+        a, b, c = self.skin.transpose(1, 0, 2)
+        u, v = (b - a)[:, :2], (c - a)[:, :2]
+        d = u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0]
+        keep = abs(d) > 1e-9
+        a, b, c, u, v, d = (k[keep] for k in (a, b, c, u, v, d))
+        p = np.column_stack([x, y])[:, None] - a[:, :2]
+        s = (p[..., 0] * v[:, 1] - p[..., 1] * v[:, 0]) / d
+        t = (u[:, 0] * p[..., 1] - u[:, 1] * p[..., 0]) / d
+        z = a[:, 2] + s * (b - a)[:, 2] + t * (c - a)[:, 2]
+        return np.where((s > -0.01) & (t > -0.01) & (s + t < 1.01), z, -np.inf).max(1)
+
+
+def moustache(trim, w, h, tint, *, reach=4.4, drop=2.9, width=0.72):
+    """Two locks that meet under the nose, lie on the lip and run into the beard."""
+    lip = trim.lip
+    f = np.linspace(0, 1, 12)
+    for sign in (-1, 1):
+        x = sign * w * (-0.25 + (reach + 0.25) * f)
+        y = lip.line(np.clip(x, -lip.corner, lip.corner)) + 0.42 - h * drop * f**3.2
+        size = 0.02 + width * taper(f, tip=2.2, root=0.75, full=0.3)
+        # Rest on the highest skin under the width of the lock.
+        z = np.max([lip.front(x, y + k * size) for k in (-0.6, 0, 0.6)], axis=0)
+        seen = np.isfinite(z)
+        z = np.interp(f, f[seen], z[seen])
+        z = np.convolve(np.pad(z, 1, mode="edge"), [0.25, 0.5, 0.25], "valid")
+        path = np.column_stack([x, y, z + 0.12 + 0.6 * f**2])
+        out = np.column_stack([sign * 0.75 * f, 0.3 * (1 - f), 1 + 0 * f])
+        points, normals, faces = ribbon(path, unit(out), size, 0.5)
+        trim.add(points, normals, faces, tint, "Head")
 
 
 def beard(trim, recipe, kind):
@@ -105,13 +158,5 @@ def clumps(trim, w, h, jaw, tint, length, close, curl, shape=0):
     for i in range(5):
         u = (i - 2) / 3.1
         lock(u, 0.9 * fall(u), 0.7 * wide, 0.6, 1.02, -0.4 * (-1) ** i)
-    f = np.linspace(0, 1, 12)
-    for sign in (-1, 1):
-        path = np.column_stack([
-            sign * w * (0.15 + 5.1 * f), h * (-4.45 - 0.2 * f - 2.6 * f**2.2 + (0.9 * f**6 if curl else 0)),
-            9.35 + 0.5 * np.sin(pi * f) - 1.7 * f**2,
-        ])
-        out = np.column_stack([sign * 0.6 * f, 0.35 + 0 * f, 1 + 0 * f])
-        points, normals, faces = ribbon(path, unit(out), 0.02 + 0.85 * taper(f, tip=1.2, root=0.6), 0.5)
-        trim.add(points, normals, faces, tint * 0.95, "Head")
+    moustache(trim, w, h, tint * 0.95)
     trim.hair.update(range(first, len(trim.parts)))

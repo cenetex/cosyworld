@@ -61,14 +61,14 @@ def tight(do, lift):
     do.fill(lambda a: rim(a) - 0.12 + 0.07 * (abs(a) < 0.9), lambda a, b, i: do.snail(a, b, (-1) ** i, width=1.6, size=1.4, lift=0.2 * lift, steps=6))
 
 
-def flowing(do, lift, wave=0.2):
+def flowing(do, lift, wave=0.2, *, low=None, most=16):
     """Fill bare scalp with locks that follow the sweep to the nape."""
     def draw(a, b, i):
         side = 1 if a > 0 else -1
         do.add((a - 0.42 * side, max(0.15, b - 0.2)), (a + 0.42 * side, b + 0.22), do.near(1.9, 0.08), 0.92 + 0.07 * (i % 2), lift=0.3 * lift,
                base=float(surface(a, b, do.loft)) + 0.25, root_width=0.4, tail=2.6, curl=wave, phase=i, steps=8, sides=5)
 
-    do.fill(lambda a: rim(a) - 0.12, draw, most=16)
+    do.fill(low or (lambda a: rim(a) - 0.12), draw, most=most)
 
 
 def roots(do, part, lift, *, count=9, line=edge, long=0.5):
@@ -123,6 +123,7 @@ def fringed(do, lift):
     for i, (theta, low) in enumerate(((-0.7, 1.22), (-0.42, 1.17), (-0.12, 1.13), (0.2, 1.16), (0.5, 1.15), (0.76, 1.24))):
         do.add((0.75 * theta + 0.12, 0.45), (theta, low), 1.25, 1.02 + 0.05 * (i % 2), lift=0.9 * lift, base=0.6 * lift, settle=1.1, bow=0.1,
                flick=0.35, tail=2.4, root_width=0.4, steps=10)
+    flowing(do, lift, 0.1, most=10)
 
 
 def curtained(do, lift, part):
@@ -156,6 +157,30 @@ def thinning(do, lift):
         for i in range(2):
             do.add((sign * (0.98 + 0.1 * i), 1.0 - 0.2 * i), (sign * (1.95 + 0.2 * i), 1.5 - 0.15 * i), 1.6, 0.95 + 0.05 * i, lift=0.7 * lift,
                    base=0.1, settle=1.1, flick=0.7, root_width=0.25, curl=0.25, steps=10)
+    flowing(do, lift, low=lambda a: np.minimum(rim(a), receded(turned(a))) - 0.12)
+
+
+def close(do, lift):
+    """An old man's short cut: flat on top, clipped at the sides, high at the temples."""
+    sides(do, lift=0.05, width=1.5, burns=False)
+
+    def low(theta):
+        return np.minimum(rim(theta) - 0.1, receded(turned(theta)) - 0.06)
+
+    def angles(ray):
+        return np.arctan2(ray[0], ray[2]), np.arctan2(np.hypot(ray[0], ray[2]), ray[1])
+
+    def lock(theta, phi, i):
+        # The top is brushed back; the sides fall back and down.
+        middle = outward(theta, phi)
+        flow = np.array([0.25 * np.sin(2.4 * i), 0, -1]) - [0, 1.3 * ease(0.75, 1.25, phi), 0]
+        along = unit(flow - middle * (middle @ flow))
+        do.add(angles(unit(middle - 0.17 * along)), angles(unit(middle + 0.24 * along)), do.near(1.45, 0.1), 0.95 + 0.05 * (i % 3), thick=0.34,
+               lift=0.15 * lift, base=float(surface(theta, phi, do.loft)) + 0.12, root_width=0.45, tail=2.6, steps=6, sides=5)
+
+    for i, (theta, phi) in enumerate(do.scatter(58, low)):
+        lock(theta, phi, i)
+    do.fill(low, lock, most=16)
 
 
 def receded(theta):
@@ -305,6 +330,8 @@ def dress(do, recipe, tint, lift):
         fringed(do, lift)
     elif name == "curtain":
         curtained(do, lift, part)
+    elif name == "close":
+        close(do, lift)
     elif name == "thin":
         thinning(do, lift)
     elif name == "club":

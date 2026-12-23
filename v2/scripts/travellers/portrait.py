@@ -225,6 +225,7 @@ def sculpt(body, recipe):
 
 def hair(body, trim, recipe, rng):
     style = recipe["hair"]
+    trim.lip = greek_hair.Lip(body)
     tint = rgb(recipe["hairColor"])
     w, h = recipe["face"][:2]
     start, end = body.sections["hair"]
@@ -245,7 +246,7 @@ def hair(body, trim, recipe, rng):
     section = slice(start, stop)
     scale = [w, h, 1]
     q = local(body.p[section])
-    if recipe.get("coif") == "thin":
+    if recipe.get("coif") in ("thin", "close"):
         q = coiffures.recede(q)
     lifted = loft(recipe)
     q = pad(q, lifted)

@@ -2,12 +2,12 @@
 
 import numpy as np
 from clumps import Coiffure, loft
-from coiffures import dress, sides
+from coiffures import dress, flowing, sides
 
 COVERED = {"straw", "helm", "crest", "cap", "brim", "wings", "scarf", "veil"}
 BANDS = COVERED | {"headband", "laurel", "diadem", "crown", "serpents"}
 FITTED = {"helm", "crest", "cap", "brim", "wings"}
-CROPS = {"curls", "tight", "swept", "fringe", "curtain", "thin"}
+CROPS = {"curls", "tight", "swept", "fringe", "curtain", "thin", "close"}
 QUEUE, KNOT, SHOULDER = (np.pi, 2.05), (np.pi, 1.5), (-2.5, 2.1)
 
 
@@ -36,7 +36,7 @@ def cut(trim, recipe, tint, rng):
         ponytail(do, lift)
     elif style == "coils":
         sides(do, burns=False, rows=1)
-        do.curls(42, lift=0.4 * lift, size=2.1, width=2.0, steps=9)
+        do.curls(42, lift=0.4 * lift, size=2.1, width=2.0, steps=9, fill=34, gap=0.2)
     elif style == "tousled" and not recipe.get("greek"):
         do.under()
         do.curls(40, lift=1.0 * lift, size=2.9, width=2.1, reach=0.3, steps=11, spring=0.45)
@@ -48,7 +48,7 @@ def cut(trim, recipe, tint, rng):
         short(do, -0.2, lift=1.3 * lift, flick=flick, curl=0.6, wild=4)
     elif style == "crop" and not recipe.get("greek"):
         sides(do, burns=False, rows=1)
-        do.curls(52, lift=0.3 * lift, size=1.7, width=1.7, steps=8)
+        do.curls(46, lift=0.3 * lift, size=1.7, width=1.7, steps=8, fill=28, gap=0.2, brow=0.14)
     elif style == "crop":
         do.under(2.4, 2.2)
         short(do, 0.35, lift=0.25 * lift, flick=0.1, curl=0.4, width=1.9, fringe=0.9)
@@ -60,6 +60,9 @@ def cut(trim, recipe, tint, rng):
         # Winged roles leave little of the triangle budget for hair.
         short(do, 0.25, lift=1.1 * lift, flick=0.7 * flick, curl=0.7, turns=1.4, steps=10, width=2.5, brow=3,
               counts=(5, 6, 6), sides=5)
+        if BANDS.intersection(recipe["details"]) and not covered:
+            # A band flattens the locks and opens gaps between them.
+            flowing(do, lift, 0.3, most=12)
     elif recipe.get("school") in ("ruby", "noor"):
         do.fall(17, part=-0.2, width=2.6, lift=1.1, flare=-0.7, curl=0.25, turns=1, bangs=6, steps=16)
     elif style == "bob":

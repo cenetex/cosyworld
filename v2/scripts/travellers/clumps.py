@@ -241,7 +241,8 @@ class Coiffure:
                 return
             draw(float(theta[spot]), float(phi[spot]), k)
 
-    def curls(self, count, *, width=1.15, size=1.7, lift=0.9, reach=0.0, steps=11, spring=0.15, fill=26):
+    def curls(self, count, *, width=1.15, size=1.7, lift=0.9, reach=0.0, steps=11, spring=0.15, fill=26, gap=0.4,
+              brow=0.07):
         """Round comma curls over the whole scalp, each a clear C on the surface."""
         def low(theta):
             return trim_line(theta) - 0.1 + reach * ease(0.9, 1.3, abs(theta))
@@ -249,7 +250,9 @@ class Coiffure:
         for i, (theta, phi) in enumerate(self.scatter(count, low)):
             self.snail(theta, phi, 1 if self.rng.random() < 0.5 else -1, width=width, size=size,
                        lift=lift + spring * (i % 3), steps=steps)
-        self.fill(lambda a: low(a) + 0.07 * (abs(a) < 0.9), lambda a, b, i: self.snail(a, b, (-1) ** i, width=0.85 * width, size=0.75 * size, lift=0.6 * lift, steps=7), most=fill)
+        self.fill(lambda a: low(a) + brow * (abs(a) < 0.9),
+                  lambda a, b, i: self.snail(a, b, (-1) ** i, width=0.85 * width, size=0.75 * size, lift=0.6 * lift, steps=7),
+                  most=fill, gap=gap)
 
     def comma(self, theta, phi, hand, *, width, size, lift, rank=0, steps=11):
         """One round curl centred on a direction."""
@@ -397,7 +400,7 @@ def lay_cap(theta, phi, inner):
 
 # How far each full haircut lifts the scalp cap, so no gap opens under it.
 LOFT = {"coils": 1.0, "tousled": 1.3, "crop": 0.4, "curls": 1.0, "tight": 0.4, "swept": 1.1, "fringe": 0.5,
-        "curtain": 0.9, "thin": 0.3}
+        "curtain": 0.9, "thin": 0.3, "close": 0.1}
 
 
 def loft(recipe):
