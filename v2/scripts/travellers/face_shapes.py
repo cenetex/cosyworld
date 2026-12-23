@@ -166,6 +166,10 @@ def sculptor(recipe):
         jowl = bell(y + 6.4, 2) * np.clip((abs(x) - 2.4) / 2.4, 0, 1) * np.clip((z + 2) / 4, 0, 1)
         broad = np.clip((width * jaw - 0.92) / 0.14, 0, 1)
         result[:, 0] -= 0.42 * broad * np.sign(x) * jowl
+        # The widest run straight from cheek to jaw with no dip between.
+        square = np.clip((width * jaw - 1.2) / 0.1, 0, 1)
+        fill = 0.3 * bell(y + 4.8, 0.9) - 0.12 * bell(y + 6.8, 1.2)
+        result[:, 0] += square * fill * np.sign(x) * np.clip((abs(x) - 2.4) / 2.4, 0, 1) * plane
         result[:, 0] *= 1 + 0.16 * nose
         result[:, 1] += 0.34 * point * bell(x, 3.2)
         result[:, 2] += (

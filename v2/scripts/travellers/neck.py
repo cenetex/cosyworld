@@ -54,6 +54,14 @@ def hits(origin, way, a, b, c):
     return t[row, best], best, np.stack([1 - u - v, u, v], -1)[row, best]
 
 
+def soften(grid, times=4):
+    """Average each ring vertex with its neighbours."""
+    for _ in range(times):
+        rows = np.concatenate([grid[:1], grid, grid[-1:]])
+        grid = (grid * 2 + np.roll(grid, 1, 1) + np.roll(grid, -1, 1) + rows[:-2] + rows[2:]) / 6
+    return grid
+
+
 def carve(body):
     part = body.section("neck")
     old = body.p[part] * 100
@@ -79,8 +87,11 @@ def carve(body):
     crest = shown * np.select([side == 3, side == 4, side == 2], [1, 0.55, -0.5], 0)
     # Slim below the jaw, then run out along the shoulder line.
     slim = 1 - 0.12 * ease(144.5, 149, y) - 0.05 * bell(y - 151.5, 2.5)
+    # Fill the old pit between the collarbones, which cast a hard shadow.
+    pit = reach.reshape(len(ROWS), SIDES, 1)
+    level = np.maximum(pit, soften(pit, 10)).ravel()
+    reach = reach + (level - reach) * ease(149, 147, y) * ease(5.5, 3, side)
     flare = 0.9 * bell(y - 147, 2.2) * ease(3.5, 7, side) * ease(12.5, 9, side)
-    notch = bell(y - 144.8, 1.3) * (side <= 1)
     reach = reach * slim + flare + 0.34 * crest
     p = origin + reach[:, None] * way
 
@@ -111,15 +122,12 @@ def carve(body):
     # The painted light has a hard edge, so the chest needs calm normals.
     normal = unit(normal)
     grid = normal[:GRID].reshape(len(ROWS), SIDES, 3)
-    calm = grid.copy()
-    for _ in range(4):
-        rows = np.concatenate([calm[:1], calm, calm[-1:]])
-        calm = unit(calm * 2 + np.roll(calm, 1, 1) + np.roll(calm, -1, 1) + rows[:-2] + rows[2:])
-    normal[:GRID] = (grid + (calm - grid) * ease(149, 145.5, ROWS)[:, None, None]).reshape(-1, 3)
+    chest = ease(149, 145.5, ROWS)[:, None, None]
+    normal[:GRID] = (grid + (unit(soften(grid)) - grid) * chest).reshape(-1, 3)
 
-    # Lines: a soft groove ahead of each muscle and a hollow at the notch.
+    # Lines: a soft groove ahead of each muscle.
     groove = shown * np.select([side == 2, side == 3], [1, -0.25], 0)
-    dark = 0.30 * groove + 0.08 * notch
+    dark = 0.30 * groove
     skin = tint.max(0)
     tint = skin * (tint / skin) ** 0.7 * (1 - dark[:, None] * [0.75, 1.1, 1.1])
     base = np.r_[:GRID, 0, [GRID - 1] * (len(old) - GRID - 1)]
