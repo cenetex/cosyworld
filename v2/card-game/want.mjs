@@ -203,7 +203,6 @@ export const slotsUsed = (a) => {
   return held.length - fetches + (fetches ? 1 : 0) + tarotsHeld(a);
 };
 export const questsOf = (s, id) => heldOf(s.actors[id]);
-export const questRewardsOf = () => [];
 export const closedKey = questTerms;
 // A met want with nothing to follow leaves its resident content: no want
 // until it next rests (a resident's day, a Sleep). Any want it takes ends

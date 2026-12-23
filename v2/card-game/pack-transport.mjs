@@ -132,8 +132,6 @@ export const laneBetween = (t, from, to) =>
       (!lane.oneWay && lane.from === to && lane.to === from),
   ) ?? null;
 const laneGate = (t, from, to) => laneBetween(t, from, to)?.opensWith ?? null;
-export const laneGated = (from, to) =>
-  Object.values(transports).some((t) => laneGate(t, from, to));
 // The authored conditions that open a gated lane, or null.
 export const laneConditions = (from, to) =>
   Object.values(transports)

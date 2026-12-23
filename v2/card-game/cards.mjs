@@ -75,12 +75,6 @@ function shutBox(world, id) {
   const actor = currentActor(world), here = world.actors[actor].place;
   if (id !== here && lampLockedWays(world, actor, id).length) return lampBox(id, here);
 }
-// An undiscovered resident can wait as an existing locked card, without
-// becoming an active actor or receiving plays before its requirements hold.
-export const sealedAvatar = (world, id) => {
-  const box = shutBox(world, id);
-  return box?.kind === "resident" ? { at: box.at } : null;
-};
 
 export function availableCards(world) {
   // Owners, routes and actions read the same table many times during one draw.

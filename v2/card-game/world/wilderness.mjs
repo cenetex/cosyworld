@@ -48,7 +48,6 @@ export { settleGraveObols } from "./grave-obols.mjs";
 import { findSanctuaries, isWildSanctuary, placeSanctuaries, validFoundSanctuaries } from "./wild-sanctuaries.mjs";
 
 const WILDERNESS = "wilderness";
-export const EXPEDITION_VERB = "expedition";
 export const MAX_WILDERNESS_DEPTH = 3;
 export const PROVISIONS_ID = "greek-provisions";
 export const MYRTO_ID = "greek-shipmaster";

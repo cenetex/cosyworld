@@ -44,10 +44,6 @@ function guardData() {
         !humanAvatar(id),
     )])].sort();
 }
-export const guardableWays = (place) => {
-  guardData();
-  return [...(guardable.get(place) || [])];
-};
 export const isGuardable = (from, to) => {
   guardData();
   return Boolean(guardable.get(from)?.has(to));

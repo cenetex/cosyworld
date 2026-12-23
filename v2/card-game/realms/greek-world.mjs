@@ -291,47 +291,29 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed, berth, 
     }
   }
   // No temple stands in the way behind a gate that the road goes through.
-  if (!rural && !house && !walled && !market && !gatedPlace(id))
+  if (!rural && !walled && !market && !gatedPlace(id))
     temple(roll() * 2 - 1, 0.66, -6.2, 4.9 + roll() * 2.1, 2.79 + roll() * 0.46, 6);
-  if (house || walled) {
-    const high = house ? 6 : 3.37;
-    const bays = name === "argos-palace" ? 2 : 3;
-    const width = 2 * bays + .1;
+  if (walled) {
     for (const a of [-1, 1]) {
-      const sections = bays === 2 ? 2 : 1;
-      for (let j = 0; j < sections; j++)
-        block(a * (1.14 + width * (j + .5) / sections), 0, -4, width / sections, high, .65,
-          house ? "#d7905e" : "#bf845c", gold, "#875360");
-      for (let j = 0; j < (bays === 2 ? 2 : 5); j++) column(a * (1.39 + j * 2), 0.65, -3.25, high - 0.64, 0.205);
-      for (let j = 0; j < bays; j++) {
+      block(a * 4.19, 0, -4, 6.1, 3.37, .65, "#bf845c", gold, "#875360");
+      for (let j = 0; j < 5; j++) column(a * (1.39 + j * 2), 0.65, -3.25, 2.73, 0.205);
+      for (let j = 0; j < 3; j++) {
         const x = a * (2.27 + j * 2);
         block(x, 0.73, -3.48, 1.24, 2.37, 0.09, accent);
         for (let i = 0; i < 7; i++)
-          block(x, 0.91 + i * 0.305, -3.35, 1, 0.07, 0.18, house ? "#68353a" : gold);
-        if (house)
-          for (let i = 0; i < 10; i++)
-            block(
-              x + roll() - 0.5,
-              1 + 0.305 * (i % 6),
-              -3.31,
-              0.093,
-              0.145 + roll() * 0.08,
-              0.175,
-              marble[i % 5],
-            );
+          block(x, 0.91 + i * 0.305, -3.35, 1, 0.07, 0.18, gold);
       }
     }
-    frieze(0, 3.21, -3.37, bays === 2 ? 10.6 : 15);
-    if (house) block(0, 3.55, -4, 15, 4, 0.72, red);
+    frieze(0, 3.21, -3.37, 15);
     if (painting.includes("closed"))
       for (let i = 0; i < 14; i++)
         block((i - 6.5) * 0.17, 0.64, -3.8, 0.164, 2.68, 0.24, i % 2 ? "#784032" : "#672f2b");
   }
-  if (porch || house) {
+  if (porch) {
     for (const a of [-1, 1]) {
       column(2.78 * a, 0.65, -0.89, 3.38, 0.265);
       column(4.09 * a, 0.65, -0.89, 3.38, 0.265);
-      if (!house) column(2.76 * a, 0.65, -3.21, 3.38, 0.244);
+      column(2.76 * a, 0.65, -3.21, 3.38, 0.244);
     }
     frieze(0, 4.03, -0.89, 11, 1.31);
     block(0, 4.5, -0.88, 11, 1, 0.85, "#8f412f");

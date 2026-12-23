@@ -248,9 +248,12 @@ try {
     await ready();
     await selectCard(page, "attic");
     await page.locator("#card-actions .card-primary").click();
+    await page.waitForFunction(
+      (key) => JSON.parse(localStorage.getItem(key)).actors.vale.place === "attic",
+      key,
+    );
     await ready();
     await page.keyboard.press("Escape");
-    assert.equal((await state()).actors.vale.place, "attic");
     assert.equal(
       await card("attic").locator(".name").textContent(),
       "Mirror attic",
