@@ -17,6 +17,7 @@ import { celestialHorizon } from "./landscape/celestial-horizon.mjs";
 import { hillTowns } from "./landscape/hill-towns.mjs";
 import { fogAt } from "./black-fog.mjs";
 import { lastStone, seesLastStone } from "./landscape/last-stone.mjs";
+import { leaningSlab, slabLamps } from "./landscape/leaning-slab.mjs";
 import { countryside, solarTerraces } from "./landscape/countryside.mjs";
 import { cloudSea } from "./landscape/clouds.mjs";
 import { floorMarks, floorMesh, floorSupport } from "./realms/stage-floor.mjs";
@@ -397,6 +398,12 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
         lights: translate(mesh.lights.slice(), 4, cell),
       } : mesh;
       for (let i = 0; i < part.lights.length; i += 4) lamps.push([...part.lights.subarray(i, i + 4), cell.phase]);
+      if (set.id === "greek-troezen") {
+        const { night } = set, state = { night, lights: night ? slabLamps : [] };
+        for (const batch of cache("slab", { night }, () => buildTerrain(kit => leaningSlab(kit, night), state)))
+          addBatch({ vertices: translate(batch.vertices.slice(), 9, cell), material: batch.material }, cell.phase);
+        if (!night) for (const [x, y, z, p] of slabLamps) lamps.push([x + a, y + b, z + c, p * 3.6, cell.phase, true]);
+      }
       rooms.push({
         id: cell.site.id, part, offset: cell.offset, phase: cell.phase,
         vessel: part.moving && { id: set.id, offset: cell.offset, pin: route?.link?.plank?.b },

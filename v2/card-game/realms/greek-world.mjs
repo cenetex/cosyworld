@@ -11,6 +11,7 @@ import { aegeanLandmarks, parapet, townWindow } from "./aegean-landmarks.mjs";
 import { isLane } from "./aegean-marks.mjs";
 import { academyWorld } from "./academy-world.mjs";
 import { grounds } from "./aegean-ground.mjs";
+import { slabLamps } from "../landscape/leaning-slab.mjs";
 
 const marble = ["#d8c2a4", "#dfcba9", "#d3b99a", "#cbb192", "#e3cfb1"];
 const clay = ["#a94f37", "#c36a49", "#ae5240", "#82403e"];
@@ -273,6 +274,7 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed, berth, 
   if (hasTown(name)) {
     buildTown(atelier(townSite(g,name), samples(seed, id)("buildings")), name, painting, vessel, night);
     if (name === "corinth") corinthCourt(art);
+    if (name === "troezen" && night) for (const lamp of slabLamps) g.light(...lamp);
     if (name !== "argive-jury") return;
   }
   if (isVault(id)) return vaultRoom(g, art, id, vessel);
