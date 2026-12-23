@@ -1,14 +1,12 @@
 import { expect, it } from "vitest";
 import { packOf, places, things } from "../v2/card-game/rules.mjs";
 import { inkRegion } from "../v2/card-game/greek-stage.mjs";
-import { geometry, landscape, objectMesh } from "../v2/card-game/realms/pond-world.mjs";
+import { geometry, objectMesh } from "../v2/card-game/realms/pond-world.mjs";
 import { sceneBuilder, skyFor } from "../v2/card-game/realms/stage-meta.mjs";
 
 function build(id, painting = places[id].backdrop || "") {
-  const draw = sceneBuilder(id);
-  if (!draw) return landscape(31);
   const g = geometry();
-  draw(g, { id, seed: 31, painting });
+  sceneBuilder(id)(g, { id, seed: 31, painting });
   return g.pack();
 }
 
@@ -28,7 +26,7 @@ it("routes every playable place to a fixed stage builder", () => {
   for (const id of Object.keys(places)) {
     expect(inkRegion(id, packOf(id)?.id), id).toBeTruthy();
     expect(sceneBuilder(id) === null, id).toBe(id === "pond");
-    checkMesh(id, build(id));
+    if (id !== "pond") checkMesh(id, build(id));
   }
 }, 45000);
 
@@ -57,7 +55,6 @@ it("keeps hearth, lantern and window light with the fixtures in their own rooms"
       expect(nearest, id).toBeLessThan(0.92);
     }
   }
-  expect(build("pond").lights).toHaveLength(0);
   expect(objectMesh("lamp", true).lights).toHaveLength(0);
 });
 

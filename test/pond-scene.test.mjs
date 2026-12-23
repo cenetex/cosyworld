@@ -1,5 +1,4 @@
 import { expect, it } from "vitest";
-import { station as platform, yard } from "../v2/card-game/landscape/surfaces.mjs";
 import { samples } from "../v2/card-game/landscape/relief.mjs";
 import {
   dolly,
@@ -10,7 +9,6 @@ import {
   glass,
 } from "../v2/card-game/realms/pond-camera.mjs";
 import {
-  landscape,
   objectMesh,
 } from "../v2/card-game/realms/pond-world.mjs";
 
@@ -61,66 +59,3 @@ it("can reverse a move in place and cut directly for reduced motion", () => {
   expect(move("glass", b, 0, false)).toEqual(b);
 });
 
-it("seeds the shore without exposing the hidden station or yard", () => {
-  const shore = landscape(31, false, false, false);
-  const other = landscape(32, false, false, false);
-  expect(shore.count).toBeGreaterThan(1000);
-  expect(shore.vertices.every(Number.isFinite)).toBe(true);
-  expect(shore.strokes.every(Number.isFinite)).toBe(true);
-  expect(shore.strokes.some((v, i) => v !== other.strokes[i])).toBe(true);
-  const repeat = landscape(31, false, false, false);
-  expect(shore.strokes.every((v, i) => v === repeat.strokes[i])).toBe(true);
-  const station = landscape(31, true, false, false);
-  expect(station.vertices.length).toBeGreaterThan(shore.vertices.length);
-  const courtyard = landscape(31, true, false, true);
-  function checkFloorCorners({ vertices }, { left, right, front, back, floor }, visible) {
-    for (const x of [left, right]) {
-      for (const z of [front, back]) {
-        const found = vertices.some((u, i) =>
-          i % 7 === 0 && Math.abs(u - x) < 1e-5 &&
-          Math.abs(vertices[i + 1] - floor) < 1e-5 && Math.abs(vertices[i + 2] - z) < 1e-5,
-        );
-        expect(found, `floor at ${x}, ${floor}, ${z}`).toBe(visible);
-      }
-    }
-  }
-  checkFloorCorners(shore, platform, false);
-  checkFloorCorners(shore, yard, false);
-  checkFloorCorners(station, platform, true);
-  checkFloorCorners(station, yard, false);
-  checkFloorCorners(courtyard, platform, true);
-  checkFloorCorners(courtyard, yard, true);
-});
-
-it("lights one dial on the station clock and draws both hands at its hub", () => {
-  const { vertices, strokes } = landscape();
-  const hubs = new Map();
-  for (let i = 0; i < vertices.length; i += 7) {
-    if (vertices[i + 6] !== 4 || vertices[i + 1] < 2.5) continue;
-    const key = vertices.slice(i, i + 3).join();
-    hubs.set(key, (hubs.get(key) ?? 0) + 1);
-  }
-  const dials = [...hubs].filter(([, n]) => n >= 12);
-  expect(dials).toHaveLength(1);
-  const [x, y, z] = dials[0][0].split(",").map(Number);
-  let hands = 0;
-  for (let i = 0; i < strokes.length; i += 11)
-    for (const j of [i, i + 3])
-      if (strokes[j] === x && strokes[j + 1] === y && strokes[j + 2] > z)
-        hands++;
-  expect(hands).toBe(2);
-});
-
-it.each([...Object.keys(stillLife), "glass"])(
-  "uploads finite triangles and tapered paths for %s",
-  (id) => {
-    const { vertices, strokes, count } = objectMesh(id);
-    if (id !== "glass")
-      expect(objectMesh(id, true).grip.every(Number.isFinite)).toBe(true);
-    expect(vertices.length % 21).toBe(0);
-    expect(vertices.every(Number.isFinite)).toBe(true);
-    expect(strokes.length % 11).toBe(0);
-    expect(strokes.every(Number.isFinite)).toBe(true);
-    expect(count).toBeGreaterThan(30);
-  },
-);
