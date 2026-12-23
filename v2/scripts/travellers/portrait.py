@@ -5,9 +5,9 @@ import greek_hair
 import greek_headwear
 import hair_shapes
 import numpy as np
-from character import character, feather, pale, traits
+from character import character, feather, traits
 from clumps import loft, pad
-from drawn import smooth
+from drawn import NOSTRILS, smooth
 from face_shapes import bell, sculptor
 from geometry import local, rgb, rot, unit, world
 from hair_flow import BRAID_STRANDS, TAIL_LOCKS
@@ -49,6 +49,11 @@ def bearded(recipe):
     return any(d.endswith("beard") for d in recipe.get("details", ()))
 
 
+# The tip that places the painted nose shadow, then the middle of each nostril.
+NOSE_TIP = 665
+NOSE_BASE = np.array([[0, -2.4, 10.59], [-0.8, -3.32, 9.9], [0.8, -3.32, 9.9]])
+
+
 def face_warp(recipe):
     base = base_warp(recipe)
     age = age_factor(recipe)
@@ -59,7 +64,7 @@ def face_warp(recipe):
     narrow = 0 if cyclops else 0.24 * age + 0.13 * trimmed
     person = None if cyclops else traits(recipe)
 
-    def warp(q, ids=None):
+    def shape(q, ids=None):
         if ids is None:
             ids = np.arange(len(q))
         q = feather(q, ids, person)
@@ -110,6 +115,23 @@ def face_warp(recipe):
             result[right, 0] = (x[right] + 3.58) * 1.52
             result[right, 1] = 0.68 + y[right] * 1.44
             result[right, 2] = z[right] - 0.48 * (x[right] + 3.58) + 1.96
+        return result
+
+    if not person:
+        return shape
+    # The nose shadow is painted a fixed way below the tip. Bring the nostrils up
+    # or down the nose to sit in it, so the base of the nose reads as one mark.
+    marks = np.array([NOSE_TIP, *(part.start for part in NOSTRILS)])
+    tip, *base_y = shape(NOSE_BASE, marks)[:, 1]
+    lift = tip - 0.86 - np.mean(base_y)
+
+    def warp(q, ids=None):
+        result = shape(q, ids)
+        ids = np.arange(len(q)) if ids is None else ids
+        for part in NOSTRILS:
+            i = (ids >= part.start) & (ids < part.stop)
+            result[i, 1] += lift
+            result[i, 2] += np.where(lift > 0, 0.85, 0.6) * lift
         return result
 
     return warp
@@ -184,10 +206,6 @@ def sculpt(body, recipe):
         body.normal[face] = unit(body.normal[face])
     throat(body, min(1, 0.7 * bearded(recipe) + 0.5 * (recipe.get("jawShape") == "strong")))
     c = body.color
-    person = None if cyclops else traits(recipe)
-    if person:
-        skin = body.section("complexion")
-        c[skin] *= pale(local(body.p[skin]), person)
     tone = rgb(recipe["skin"]) / rgb("e9a77a")
     for slot in ["neck", "hands", "complexion", "eyelids", "linerL", "linerR"]:
         c[body.section(slot)] *= tone

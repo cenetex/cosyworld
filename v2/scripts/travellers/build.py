@@ -62,6 +62,9 @@ def compile_model(source, file, name, recipe, *, embellish=None, stage_sculpt=Fa
     prepare(pattern, trim.parts, recipe, tags)
     if stage_sculpt and recipe["cut"] != "seated":
         clear_hip(pattern)
+    if recipe.get("neck"):
+        head = pattern.doc["skins"][0]["joints"][pattern.joints.index("Head")]
+        pattern.doc["nodes"][head]["translation"][1] += 0.01 * recipe["neck"]
     if len(pattern.doc["skins"][0]["joints"]) > 48:
         raise ValueError("Traveller exceeds the WebGL skin palette")
     pattern.save(file, name, appearance)

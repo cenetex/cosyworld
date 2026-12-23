@@ -8,7 +8,8 @@ from portrait import face_warp
 
 EARRINGS = ("amber", "tide", "lyre", "eclipse")
 HEADPIECES = ("palmette", "astrolabe")
-EAR_CONFLICTS = {"hoops", "studs", "satyr", "veil"}
+# A cheek guard covers the ear.
+EAR_CONFLICTS = {"hoops", "studs", "satyr", "veil", "helm", "crest"}
 CROWN_CONFLICTS = {
     "straw",
     "veil",
