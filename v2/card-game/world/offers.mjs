@@ -27,10 +27,8 @@ import { boxDefs, boxIdOpen, boxWant, creditOpened, shutBoxesAt } from "./boxes.
 import { coordinateEntityActive } from "./elysium-coordinates.mjs";
 import { nameOf, people, places, theName, things } from "./catalog.mjs";
 
-export const OFFER_KINDS = ["box", "resident", "home", "listener", "place"];
 export const offerId = (kind, source) =>
   kind === "place" ? `${PLACE_FROM}${source}` : `quest:${kind === "resident" ? "from" : kind}:${source}`;
-export const isOfferId = (id) => typeof id === "string" && id.startsWith("quest:");
 
 const boxQuest = (s, { kind, target, step, lit }) => ({
   kind,

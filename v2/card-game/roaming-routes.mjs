@@ -46,20 +46,6 @@ export const visibleRouteEdges = (place) =>
   authoredRouteEdges().filter(
     (edge) => edge[0] === place && !retiredStep(edge),
   );
-export const witnessedRouteEdges = (world, actor) =>
-  world.log
-    .filter(
-      (e) =>
-        e.verb === "move" &&
-        (e.actorId === actor || e.witnesses?.includes(actor)) &&
-        e.fromLocationId &&
-        e.locationId &&
-        authoredRouteEdges().some(
-          ([from, to]) => from === e.fromLocationId && to === e.locationId,
-        ),
-    )
-    .map((e) => [e.fromLocationId, e.locationId]);
-
 const edgeKey = ([from, to]) => `${from}>${to}`;
 export function rememberRoutes(world, actor, edges) {
   const knowledge = (world.routeKnowledge ??= {});

@@ -166,7 +166,6 @@ export const voiced = (world, id, profile) => {
   return expression && profile ? { ...profile, expression } : profile;
 };
 export const unbelieved = (world, id) => fateTraits(world, id).unbelieved === true;
-export const formSenses = (world, id) => fateTraits(world, id).senses ?? [];
 
 const laidOf = (form, gift) =>
   Array.isArray(form?.lays)

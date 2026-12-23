@@ -78,7 +78,7 @@ export function keepsakeModel(id, variant = "") {
   let grip;
   if (kind === "button" || kind === "scarf") grip = sewing(form, kind, id);
   else if (kind === "shard") grip = cluster(form, id);
-  else if (kind === "gem" || kind === "shard" || kind === "unfinished-prism") grip = crystal(form, kind, id);
+  else if (kind === "gem" || kind === "unfinished-prism") grip = crystal(form, kind, id);
   else if (kind === "orb" || kind === "float") grip = globe(form, kind, id);
   else if (
     kind.endsWith("compass") ||

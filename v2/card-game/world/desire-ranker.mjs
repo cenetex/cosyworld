@@ -40,7 +40,6 @@ export function factionMemo(s) {
   };
   return m;
 }
-export const actorFaction = (s, actor, fm = factionMemo(s)) => fm.actor(actor);
 export const actorRoleKey = (s, actor, fm = factionMemo(s)) => fm.role(fm.actor(actor));
 
 function placeFactionInfo(s, placeId, fm = factionMemo(s)) {
@@ -58,7 +57,6 @@ function placeFactionInfo(s, placeId, fm = factionMemo(s)) {
   const fac = bestF ?? list.find((f) => f.shieldHome === placeId || f.posts?.some((p) => p.from === placeId || p.to === placeId)) ?? null;
   return { faction: fac, role: fm.role(fac) };
 }
-export const placeFaction = (s, placeId, fm = factionMemo(s)) => fm.place(placeId).faction;
 export const placeRoleKey = (s, placeId, fm = factionMemo(s)) => fm.place(placeId).role;
 
 function itemFactionInfo(s, itemId, fm = factionMemo(s)) {
