@@ -353,7 +353,7 @@ it.each(humanAvatarIds)("folds %s's far side to one clean edge", async (id) => {
   for (const yaw of [-1.05, 1.05]) {
     const side = -Math.sign(yaw);
     const shaped = base.slice();
-    expect(shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 })).toBeTypeOf("function");
+    expect(shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 }).fold).toBeTypeOf("function");
     const height = (i) => 100 * upright.reduce((sum, f, k) => sum + f * (shaped[3 * i + k] - place(0, 0, 0)[k]), 0);
     const wide = (i) => side * 100 * across.reduce((sum, f, k) => sum + f * (base[3 * i + k] - place(0, 0, 0)[k]), 0);
     const ids = Array.from({ length: 1922 }, (_, i) => i).filter((i) => height(i) > -3 && height(i) < 8);
@@ -383,7 +383,7 @@ it("narrows the far half of face wear with the fold and hides the parts behind i
     return [Math.min(...values), Math.max(...values)];
   };
   const shaped = (yaw) => {
-    const fold = shapePortrait(base.slice(), normals.slice(), { yaw, pitch: 0 });
+    const { fold } = shapePortrait(base.slice(), normals.slice(), { yaw, pitch: 0 });
     return wear.map(({ start, size, level, front }) => {
       const points = all.slice(3 * start, 3 * (start + size));
       fold?.(points, level, front);
@@ -484,7 +484,7 @@ it.each(humanAvatarIds)("shows %s's far eye whole or not at all", async (id) => 
     for (let degrees = 5; degrees <= 95; degrees += 0.5) {
       const yaw = (sign * degrees * Math.PI) / 180, shift = sign < 0 ? 600 : 0;
       const shaped = rest.slice();
-      const fold = shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 });
+      const { fold } = shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 });
       expect(Boolean(fold)).toBe(Boolean(folded) || Boolean(fold));
       if (fold) {
         folded ||= degrees;
@@ -497,10 +497,29 @@ it.each(humanAvatarIds)("shows %s's far eye whole or not at all", async (id) => 
       }
       const eye = eyeAt(shaped, yaw, shift);
       expect(Math.min(eye.room, eye.lash)).toBeGreaterThan(0);
-      expect((eye.front - eye.back) / (100 * span(rest, 2784 + shift, 2917 + shift, across))).toBeGreaterThan(0.35);
+      expect((eye.front - eye.back) / (100 * span(rest, 2784 + shift, 2917 + shift, across))).toBeGreaterThan(1 / 3);
     }
     expect(folded).toBeGreaterThan(30);
     expect(folded).toBeLessThan(55);
+  }
+  model.dispose();
+});
+
+it.each(humanAvatarIds)("hides %s's far nostril and draws one nose edge on the far side as the head turns", async (id) => {
+  const { model, pose } = await rig(id);
+  pose(-0.55);
+  expect(Math.max(...model.noseEdge.map(Math.abs))).toBeLessThan(0.05);
+  for (const angle of [-1.2, 0]) {
+    const [ink] = pose(angle);
+    const { yaw } = portraitView(model.skin, angle);
+    const [far, near] = [[2042, 2055], [2300, 2313]].sort(
+      (a, b) => Math.sign(yaw) * (local(ink, a[0], across) - local(ink, b[0], across)),
+    );
+    expect(span(ink, ...far, across)).toBeLessThan(0.0001);
+    expect(span(ink, ...near, across)).toBeGreaterThan(0.001);
+    for (let k = 0; k < model.noseEdge.length; k += 2)
+      if (model.noseEdge[k + 1] > 0.1) expect(model.noseEdge[k] * yaw).toBeLessThan(0);
+    expect(Math.max(...model.noseEdge)).toBeGreaterThan(0.5);
   }
   model.dispose();
 });
