@@ -819,9 +819,9 @@ export function createShoreView({
     if (!state || moved || state.reduced !== reducedMotion.matches) {
       start = 0;
       walk?.finish?.();
-      const move = moved && canWalk && state.traveler === traveler && world.turn === state.turn + 1 &&
+      const journey = moved && canWalk && state.traveler === traveler && world.turn === state.turn + 1 &&
         travelEvent(world, traveler, state.id, id);
-      walk = crossing(state, site, move, reducedMotion.matches || stage.hasAttribute("data-combat"));
+      walk = crossing(state, site, journey, reducedMotion.matches || stage.hasAttribute("data-combat"));
       if (walk) {
         walk.tint = state.tint;
         walk.pool = state.pool;
