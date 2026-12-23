@@ -1,107 +1,107 @@
-actor,age,build,skin,hair,dye,cut,cloth,under,details,frame,mood,draw
-greek-academy-socrates,old,109,tawny,tonsure,silver,himation,ochre,cream,curlybeard broadnose heavybrow,man,wry,7
-greek-academy-plato,old,101,olive,wave swept,ivory,himation,slate,cream,longbeard headband,man,calm,6
-greek-academy-aristotle,mature,101,bronze,wave tight,chestnut,himation,olive,rust,shortbeard,man,calm,2
-greek-antigone,young,93,olive,loose,ebony,peplos,linen,oxblood,veil,girl,sad,4
-greek-ismene,young,91,fair,plait,honey,peplos,ivory,iris,veil studs,girl,calm,0
-greek-creon,mature,111,tawny,wave curls,ash,himation,black,linen,beard diadem,man,stern,5
-greek-theban-guard,adult,98,olive,knot club,chestnut,chlamys,tyrian,linen,headband,woman,stern,1
-greek-attic-guard,adult,104,tan,short fringe,dark,chlamys,lapis,linen,helm shortbeard,man,calm,3
-greek-argive-guard,mature,107,bronze,short fringe,ash,chlamys,moss,umber,helm shortbeard,man,stern,2
-greek-spartan-guard,adult,111,tawny,short fringe,dark,chlamys,scarlet,cream,crest beard,man,stern,4
-greek-oedipus-guard,adult,103,olive,wave curls,chestnut,chlamys,ivory,lapis,shortbeard headband,man,calm,6
-greek-guard,mature,109,tan,short curls,ash,chlamys,ochre,brown,helm shortbeard,man,wry,6
-greek-baker,mature,105,tawny,knot chignon,dark,peplos,rust,linen,headband,woman,smile,1
-greek-elder,old,93,bronze,short thin,silver,himation,ochre,brown,shortbeard,man,sad,6
-greek-shipmaster,adult,97,bronze,crop tight,ebony,chlamys,sea,linen,,woman,wry,4
-greek-rhapsode,young,94,olive,queue,dark,himation,umber,linen,shortbeard,lad,warm,6
-greek-market-neighbor,mature,112,dark,knot sakkos,ash,peplos,navy,terracotta,,woman,warm,1
-greek-temple-attendant,mature,100,tan,tonsure,dark,himation,plum,ivory,shortbeard,man,calm,1
-greek-ferryman,mature,92,cool,short thin,ash,himation,black,umber,shortbeard,man,grim,7
-greek-menelaus-egypt,mature,110,tawny,short swept,ash,chlamys,cream,sand,beard,man,sad,4
-greek-electra-aeschylus,young,93,olive,short fringe,dark,peplos,umber,oxblood,headband,girl,stern,3
-greek-orestes-aeschylus,young,97,tawny,wave curtain,dark,chlamys,ochre,olive,,lad,sad,6
-greek-cilissa,old,105,olive,knot,silver,peplos,brown,rust,scarf,woman,warm,1
-greek-aethra,old,98,fair,knot,ivory,peplos,cream,olive,veil,woman,sad,3
-greek-adrastus,mature,106,olive,wave swept,ash,himation,oxblood,linen,shortbeard diadem,man,sad,5
-greek-argive-mother,mature,97,olive,knot coronet,ash,peplos,navy,brown,,woman,sad,4
-greek-iphis,old,93,tan,short thin,ivory,himation,brown,linen,shortbeard,man,sad,7
-greek-theseus,mature,110,olive,wave swept,dark,himation,lapis,ivory,beard diadem,man,calm,1
-greek-quay-host,adult,100,tan,knot chignon,chestnut,peplos,rust,cream,headband,woman,smile,2
-greek-colonus-keeper,mature,107,bronze,wave tight,dark,himation,slate,linen,beard diadem,man,stern,2
-greek-tiresias,old,94,fair,loose,ivory,himation,iris,cream,longbeard clouded,man,calm,6
-greek-marathon-keeper,adult,108,tan,wave curls,dark,himation,oxblood,ivory,headband,man,calm,3
-greek-household-witness,adult,96,olive,knot,dark,peplos,cream,slate,scarf,woman,calm,3
-greek-ajax,adult,115,bronze,tousled,chestnut,chlamys,oxblood,linen,beard,man,stern,0
-greek-ajax-tecmessa,young,93,fair,knot chignon,dark,peplos,ivory,navy,,girl,sad,4
-greek-ajax-teucer,adult,103,olive,short curls,dark,chlamys,rust,linen,shortbeard,man,stern,5
-greek-odysseus,mature,102,tan,wave swept,ash,chlamys,slate,ivory,beard cap,man,wry,7
-greek-eteocles,young,103,tawny,wave curtain,dark,himation,black,ivory,shortbeard diadem,lad,stern,3
-greek-polynices-shade,young,99,ghost,short curtain,ghost,chlamys,mist,smoke,shade,lad,sad,4
-greek-patroclus,young,94,olive,crop curls,copper,chlamys,saffron,turquoise,,lad,warm,7
-greek-story-aeschylus-persians-first,mature,98,tan,loose,ebony,peplos,crimson,gold,crown studs veil,woman,stern,3
-greek-story-aeschylus-persians-second,adult,96,dark,short tight,dark,chlamys,ochre,rust,cap shortbeard,man,sad,3
-greek-story-aeschylus-seven-thebes-first,young,98,tawny,wave fringe,dark,chlamys,umber,rust,headband,lad,calm,4
-greek-story-aeschylus-seven-thebes-second,mature,102,olive,knot,ash,peplos,ochre,umber,scarf,woman,sad,1
-greek-story-aeschylus-suppliant-women-first,mature,111,tawny,wave swept,ash,himation,olive,linen,beard diadem,man,calm,5
-greek-story-aeschylus-suppliant-women-second,young,94,dark,loose,dark,peplos,linen,terracotta,veil headband,girl,sad,0
-greek-story-aeschylus-prometheus-bound-first,young,91,olive,loose,ebony,peplos,saffron,umber,horns,girl,sad,1
-greek-story-aeschylus-prometheus-bound-second,young,95,cool,loose ribbon,teal,peplos,sea,mist,studs,girl,warm,7
-greek-story-aeschylus-agamemnon-first,mature,105,olive,knot coronet,ebony,peplos,tyrian,oxblood,diadem,woman,wry,6
-greek-story-aeschylus-agamemnon-second,young,91,tan,loose,ebony,peplos,slate,cream,headband,girl,sad,7
-greek-story-aeschylus-eumenides-first,adult,101,bronze,knot,dark,chlamys,ivory,gold,crest,woman,calm,2
-greek-story-aeschylus-eumenides-second,mature,98,cool,loose,ebony,peplos,plum,black,serpents,woman,grim,6
-greek-story-sophocles-women-of-trachis-first,adult,98,fair,knot topknot,copper,peplos,ochre,rust,headband,woman,calm,1
-greek-story-sophocles-women-of-trachis-second,adult,94,tan,wave curtain,dark,chlamys,rust,sand,brim,man,wry,7
-greek-story-sophocles-philoctetes-first,mature,94,bronze,tousled,ash,chiton,olive,cream,beard,man,grim,7
-greek-story-euripides-alcestis-first,mature,103,olive,tonsure,ash,chiton,cream,rust,shortbeard,man,sad,4
-greek-story-euripides-alcestis-second,mature,115,tawny,wave curls,chestnut,chiton,oxblood,ochre,beard,man,smile,0
-greek-story-euripides-medea-first,old,90,tan,knot,silver,peplos,ivory,iris,veil,woman,sad,7
-greek-story-euripides-medea-second,adult,99,olive,knot chignon,dark,peplos,black,gold,laurel,woman,stern,0
-greek-story-euripides-hippolytus-first,old,92,olive,knot,silver,peplos,slate,mist,scarf,woman,calm,3
-greek-story-euripides-andromache-first,adult,93,olive,plait,dark,peplos,slate,linen,,woman,sad,4
-greek-story-euripides-andromache-second,old,97,tawny,wave thin,ivory,himation,sand,cream,longbeard,man,calm,2
-greek-story-euripides-hecuba-first,old,94,bronze,loose,silver,peplos,brown,plum,veil,woman,grim,1
-greek-story-euripides-hecuba-second,mature,114,olive,wave tight,chestnut,himation,crimson,ivory,beard diadem,man,stern,6
-greek-story-euripides-heracles-first,old,92,olive,short thin,silver,himation,brown,sand,shortbeard,man,calm,7
-greek-story-euripides-heracles-second,adult,97,olive,knot chignon,chestnut,peplos,ochre,cream,,woman,calm,5
-greek-story-euripides-trojan-women-second,adult,103,bronze,short fringe,dark,chlamys,sand,linen,helm,man,calm,0
-greek-story-euripides-tauris-first,young,92,fair,knot topknot,chestnut,peplos,navy,ivory,headband,girl,calm,1
-greek-story-euripides-tauris-second,young,101,tawny,crop curls,dark,chlamys,umber,slate,,lad,warm,2
-greek-story-euripides-ion-first,old,93,olive,knot,ivory,peplos,umber,linen,veil laurel,woman,warm,7
-greek-story-euripides-ion-second,mature,103,tan,knot chignon,chestnut,peplos,rust,ivory,diadem,woman,sad,3
-greek-story-euripides-phoenician-women-first,old,98,olive,knot coronet,silver,peplos,linen,crimson,,woman,sad,1
-greek-story-euripides-orestes-second,old,111,tawny,short swept,ivory,himation,rust,ivory,shortbeard diadem,man,stern,4
-greek-story-euripides-bacchae-first,old,92,tan,tonsure,ivory,himation,plum,linen,longbeard laurel,man,warm,2
-greek-story-euripides-bacchae-second,young,100,olive,crop fringe,dark,chlamys,scarlet,linen,diadem,lad,stern,1
-greek-story-euripides-iphigenia-at-aulis-second,young,111,fair,wave curls,honey,chlamys,sea,linen,headband,lad,stern,6
-greek-story-euripides-rhesus-first,adult,98,tan,short tight,dark,chlamys,umber,slate,cap,man,sad,3
-greek-story-euripides-rhesus-second,adult,112,bronze,short tight,ebony,chlamys,oxblood,brown,crest shortbeard,man,calm,6
-greek-story-euripides-cyclops-first,old,115,tawny,tonsure,ivory,chiton,cream,ochre,satyr longbeard,man,smile,4
-greek-story-euripides-cyclops-second,adult,115,bronze,tousled,dark,chiton,black,brown,cyclops beard,man,grim,4
-greek-story-aristophanes-acharnians-first,mature,110,tawny,crop tight,ash,chiton,rust,navy,shortbeard,man,wry,6
-greek-story-aristophanes-acharnians-second,mature,104,olive,short fringe,dark,chlamys,lapis,linen,cap beard,man,wry,7
-greek-story-aristophanes-knights-first,old,114,fair,short close,ivory,himation,saffron,cream,,man,smile,0
-greek-story-aristophanes-knights-second,adult,109,tan,tonsure,ebony,chiton,linen,lapis,shortbeard,man,smile,1
-greek-story-aristophanes-clouds-first,old,90,tan,tousled,ivory,himation,umber,linen,beard,man,sad,1
-greek-story-aristophanes-clouds-second,mature,104,tan,short fringe,ash,himation,rust,ivory,headband,man,stern,7
-greek-story-aristophanes-wasps-first,old,92,bronze,tonsure,silver,himation,black,ochre,,man,wry,4
-greek-story-aristophanes-wasps-second,young,99,fair,short fringe,dark,himation,olive,linen,,lad,calm,5
-greek-story-aristophanes-peace-first,adult,112,tawny,wave curls,dark,chiton,saffron,moss,beard laurel,man,warm,1
-greek-story-aristophanes-peace-second,young,91,olive,short fringe,chestnut,chlamys,ivory,cream,wings,lad,wry,5
-greek-story-aristophanes-birds-first,mature,101,tawny,crop curls,dark,himation,rust,cream,beard,man,wry,2
-greek-story-aristophanes-birds-second,mature,95,tan,short curtain,chestnut,chlamys,brown,rust,feathers beard,man,calm,4
-greek-story-aristophanes-lysistrata-first,adult,105,olive,knot coronet,dark,peplos,cream,tyrian,laurel,woman,stern,4
-greek-story-aristophanes-lysistrata-second,adult,108,bronze,crop tight,dark,peplos,linen,crimson,,woman,smile,4
-greek-story-aristophanes-thesmophoria-first,old,101,fair,wave,silver,peplos,red,cream,headband,woman,wry,4
-greek-story-aristophanes-thesmophoria-second,old,92,olive,tonsure,ash,himation,plum,linen,,man,warm,4
-greek-story-aristophanes-frogs-first,old,115,bronze,wave thin,silver,himation,navy,cream,longbeard,man,stern,6
-greek-story-aristophanes-frogs-second,old,95,olive,tonsure,ash,himation,slate,linen,beard,man,wry,6
-greek-story-aristophanes-assemblywomen-first,adult,104,olive,knot,dark,peplos,slate,ivory,cap,woman,calm,5
-greek-story-aristophanes-assemblywomen-second,mature,105,tawny,short thin,ash,chlamys,slate,cream,beard,man,calm,7
-greek-story-aristophanes-wealth-first,old,114,tawny,tonsure,silver,chlamys,rust,linen,beard,man,warm,3
-greek-story-aristophanes-wealth-second,mature,95,olive,short swept,ebony,himation,plum,linen,shortbeard,man,wry,7
-greek-marathon-alcmene,old,104,tan,knot chignon,silver,peplos,oxblood,linen,,woman,stern,1
-greek-piraeus-pilot,mature,114,tawny,wave swept,ash,chlamys,sea,linen,beard brim,man,calm,0
-greek-pagasae-pilot,mature,103,bronze,short close,silver,chlamys,lapis,linen,,man,warm,4
-greek-shieldless-guard,mature,98,bronze,short fringe,ash,chlamys,brown,umber,shortbeard helm,man,sad,4
+actor,age,build,skin,hair,dye,cut,cloth,under,details,frame,mood,own,draw
+greek-academy-socrates,old,109,tawny,tonsure,silver,himation,ochre,cream,curlybeard broadnose heavybrow,man,wry,,7
+greek-academy-plato,old,101,olive,wave swept,ivory,himation,slate,cream,longbeard headband,man,calm,,6
+greek-academy-aristotle,mature,101,bronze,wave tight,chestnut,himation,olive,rust,shortbeard,man,calm,,2
+greek-antigone,young,93,olive,loose,ebony,peplos,linen,oxblood,veil,girl,sad,,4
+greek-ismene,young,91,fair,plait,honey,peplos,ivory,iris,veil studs,girl,calm,,0
+greek-creon,mature,111,tawny,wave curls,ash,himation,black,linen,curlybeard diadem,man,stern,thick:0.12 flat:0.2 open:-0.05 long:-0.35 jaw:0.2 chin:0.2 eye:0.03 mouth:0.2 temple:0.1 bridge:-0.25,5
+greek-theban-guard,adult,98,olive,knot club,chestnut,chlamys,tyrian,linen,headband,woman,stern,,1
+greek-attic-guard,adult,104,tan,short fringe,dark,chlamys,lapis,linen,helm shortbeard,man,calm,,3
+greek-argive-guard,mature,107,bronze,short fringe,ash,chlamys,moss,umber,helm shortbeard,man,stern,,2
+greek-spartan-guard,adult,111,tawny,short fringe,dark,chlamys,scarlet,cream,crest shortbeard,man,stern,,4
+greek-oedipus-guard,adult,103,olive,wave curls,chestnut,chlamys,ivory,lapis,shortbeard headband,man,calm,,6
+greek-guard,mature,109,tan,short curls,ash,chlamys,ochre,brown,helm shortbeard,man,wry,,6
+greek-baker,mature,105,tawny,knot chignon,dark,peplos,rust,linen,headband,woman,smile,,1
+greek-elder,old,93,bronze,short thin,silver,himation,ochre,brown,shortbeard,man,sad,,6
+greek-shipmaster,adult,97,bronze,crop tight,ebony,chlamys,sea,linen,,woman,wry,,4
+greek-rhapsode,young,94,olive,queue,dark,himation,umber,linen,shortbeard,lad,warm,,6
+greek-market-neighbor,mature,112,dark,knot sakkos,ash,peplos,navy,terracotta,,woman,warm,,1
+greek-temple-attendant,mature,100,tan,tonsure,dark,himation,plum,ivory,shortbeard,man,calm,,1
+greek-ferryman,mature,92,cool,short thin,ash,himation,black,umber,shortbeard,man,grim,,7
+greek-menelaus-egypt,mature,110,tawny,short swept,ash,chlamys,cream,sand,beard,man,sad,,4
+greek-electra-aeschylus,young,93,olive,short fringe,dark,peplos,umber,oxblood,headband,girl,stern,,3
+greek-orestes-aeschylus,young,97,tawny,wave curtain,dark,chlamys,ochre,olive,,lad,sad,,6
+greek-cilissa,old,105,olive,knot,silver,peplos,brown,rust,scarf,woman,warm,,1
+greek-aethra,old,98,fair,knot,ivory,peplos,cream,olive,veil,woman,sad,,3
+greek-adrastus,mature,106,olive,wave swept,ash,himation,oxblood,linen,shortbeard diadem,man,sad,,5
+greek-argive-mother,mature,97,olive,knot coronet,ash,peplos,navy,brown,,woman,sad,,4
+greek-iphis,old,93,tan,short thin,ivory,himation,brown,linen,shortbeard,man,sad,,7
+greek-theseus,mature,110,olive,wave swept,dark,himation,lapis,ivory,beard diadem,man,calm,thick:-0.1 flat:-0.3 open:0.06 long:0.1 mouth:0,1
+greek-quay-host,adult,100,tan,knot chignon,chestnut,peplos,rust,cream,headband,woman,smile,,2
+greek-colonus-keeper,mature,107,bronze,wave tight,dark,himation,slate,linen,beard diadem,man,stern,,2
+greek-tiresias,old,94,fair,loose,ivory,himation,iris,cream,longbeard clouded,man,calm,,6
+greek-marathon-keeper,adult,108,tan,wave curls,dark,himation,oxblood,ivory,headband,man,calm,,3
+greek-household-witness,adult,96,olive,knot,dark,peplos,cream,slate,scarf,woman,calm,,3
+greek-ajax,adult,115,bronze,tousled,chestnut,chlamys,oxblood,linen,beard,man,stern,,0
+greek-ajax-tecmessa,young,93,fair,knot chignon,dark,peplos,ivory,navy,,girl,sad,,4
+greek-ajax-teucer,adult,103,olive,short curls,dark,chlamys,rust,linen,shortbeard,man,stern,,5
+greek-odysseus,mature,102,tan,wave swept,pepper,chlamys,slate,ivory,beard cap,man,wry,thick:-0.05 flat:-0.45 open:0.02 long:0.35 jaw:-0.35 nose:0.25 eye:0 mouth:-0.2,7
+greek-eteocles,young,103,tawny,wave curtain,dark,himation,black,ivory,shortbeard diadem,lad,stern,,3
+greek-polynices-shade,young,99,ghost,short curtain,ghost,chlamys,mist,smoke,shade,lad,sad,,4
+greek-patroclus,young,94,olive,crop curls,copper,chlamys,saffron,turquoise,,lad,warm,,7
+greek-story-aeschylus-persians-first,mature,98,tan,loose,ebony,peplos,crimson,gold,crown studs veil,woman,stern,,3
+greek-story-aeschylus-persians-second,adult,96,dark,short tight,dark,chlamys,ochre,rust,cap shortbeard,man,sad,,3
+greek-story-aeschylus-seven-thebes-first,young,98,tawny,wave fringe,dark,chlamys,umber,rust,headband,lad,calm,,4
+greek-story-aeschylus-seven-thebes-second,mature,102,olive,knot,ash,peplos,ochre,umber,scarf,woman,sad,,1
+greek-story-aeschylus-suppliant-women-first,mature,111,tawny,wave swept,ash,himation,olive,linen,beard diadem,man,calm,,5
+greek-story-aeschylus-suppliant-women-second,young,94,dark,loose,dark,peplos,linen,terracotta,veil headband,girl,sad,,0
+greek-story-aeschylus-prometheus-bound-first,young,91,olive,loose,ebony,peplos,saffron,umber,horns,girl,sad,,1
+greek-story-aeschylus-prometheus-bound-second,young,95,cool,loose ribbon,teal,peplos,sea,mist,studs,girl,warm,,7
+greek-story-aeschylus-agamemnon-first,mature,105,olive,knot coronet,ebony,peplos,tyrian,oxblood,diadem,woman,wry,,6
+greek-story-aeschylus-agamemnon-second,young,91,tan,loose,ebony,peplos,slate,cream,headband,girl,sad,,7
+greek-story-aeschylus-eumenides-first,adult,101,bronze,knot,dark,chlamys,ivory,gold,crest,woman,calm,,2
+greek-story-aeschylus-eumenides-second,mature,98,cool,loose,ebony,peplos,plum,black,serpents,woman,grim,,6
+greek-story-sophocles-women-of-trachis-first,adult,98,fair,knot topknot,copper,peplos,ochre,rust,headband,woman,calm,,1
+greek-story-sophocles-women-of-trachis-second,adult,94,tan,wave curtain,dark,chlamys,rust,sand,brim,man,wry,,7
+greek-story-sophocles-philoctetes-first,mature,94,bronze,tousled,ash,chiton,olive,cream,beard,man,grim,,7
+greek-story-euripides-alcestis-first,mature,103,olive,tonsure,ash,chiton,cream,rust,shortbeard,man,sad,,4
+greek-story-euripides-alcestis-second,mature,115,tawny,wave curls,chestnut,chiton,oxblood,ochre,beard,man,smile,,0
+greek-story-euripides-medea-first,old,90,tan,knot,silver,peplos,ivory,iris,veil,woman,sad,,7
+greek-story-euripides-medea-second,adult,99,olive,knot chignon,dark,peplos,black,gold,laurel,woman,stern,,0
+greek-story-euripides-hippolytus-first,old,92,olive,knot,silver,peplos,slate,mist,scarf,woman,calm,,3
+greek-story-euripides-andromache-first,adult,93,olive,plait,dark,peplos,slate,linen,,woman,sad,,4
+greek-story-euripides-andromache-second,old,97,tawny,wave thin,ivory,himation,sand,cream,longbeard,man,calm,,2
+greek-story-euripides-hecuba-first,old,94,bronze,loose,silver,peplos,brown,plum,veil,woman,grim,,1
+greek-story-euripides-hecuba-second,mature,114,olive,wave tight,chestnut,himation,crimson,ivory,beard diadem,man,stern,,6
+greek-story-euripides-heracles-first,old,92,olive,short thin,silver,himation,brown,sand,shortbeard,man,calm,,7
+greek-story-euripides-heracles-second,adult,97,olive,knot chignon,chestnut,peplos,ochre,cream,,woman,calm,,5
+greek-story-euripides-trojan-women-second,adult,103,bronze,short fringe,dark,chlamys,sand,linen,helm,man,calm,,0
+greek-story-euripides-tauris-first,young,92,fair,knot topknot,chestnut,peplos,navy,ivory,headband,girl,calm,,1
+greek-story-euripides-tauris-second,young,101,tawny,crop curls,dark,chlamys,umber,slate,,lad,warm,,2
+greek-story-euripides-ion-first,old,93,olive,knot,ivory,peplos,umber,linen,veil laurel,woman,warm,,7
+greek-story-euripides-ion-second,mature,103,tan,knot chignon,chestnut,peplos,rust,ivory,diadem,woman,sad,,3
+greek-story-euripides-phoenician-women-first,old,98,olive,knot coronet,silver,peplos,linen,crimson,,woman,sad,,1
+greek-story-euripides-orestes-second,old,111,tawny,short swept,ivory,himation,rust,ivory,shortbeard diadem,man,stern,,4
+greek-story-euripides-bacchae-first,old,92,tan,tonsure,ivory,himation,plum,linen,longbeard laurel,man,warm,,2
+greek-story-euripides-bacchae-second,young,100,olive,crop fringe,dark,chlamys,scarlet,linen,diadem,lad,stern,,1
+greek-story-euripides-iphigenia-at-aulis-second,young,111,fair,wave curls,honey,chlamys,sea,linen,headband,lad,stern,,6
+greek-story-euripides-rhesus-first,adult,98,tan,short tight,dark,chlamys,umber,slate,cap,man,sad,,3
+greek-story-euripides-rhesus-second,adult,112,bronze,short tight,ebony,chlamys,oxblood,brown,crest shortbeard,man,calm,,6
+greek-story-euripides-cyclops-first,old,115,tawny,tonsure,ivory,chiton,cream,ochre,satyr longbeard,man,smile,,4
+greek-story-euripides-cyclops-second,adult,115,bronze,tousled,dark,chiton,black,brown,cyclops beard,man,grim,,4
+greek-story-aristophanes-acharnians-first,mature,110,tawny,crop tight,ash,chiton,rust,navy,shortbeard,man,wry,,6
+greek-story-aristophanes-acharnians-second,mature,104,olive,short fringe,dark,chlamys,lapis,linen,cap beard,man,wry,,7
+greek-story-aristophanes-knights-first,old,114,fair,short close,ivory,himation,saffron,cream,,man,smile,,0
+greek-story-aristophanes-knights-second,adult,109,tan,tonsure,ebony,chiton,linen,lapis,shortbeard,man,smile,,1
+greek-story-aristophanes-clouds-first,old,90,tan,tousled,ivory,himation,umber,linen,beard,man,sad,,1
+greek-story-aristophanes-clouds-second,mature,104,tan,short fringe,ash,himation,rust,ivory,headband,man,stern,,7
+greek-story-aristophanes-wasps-first,old,92,bronze,tonsure,silver,himation,black,ochre,,man,wry,,4
+greek-story-aristophanes-wasps-second,young,99,fair,short fringe,dark,himation,olive,linen,,lad,calm,,5
+greek-story-aristophanes-peace-first,adult,112,tawny,wave curls,dark,chiton,saffron,moss,beard laurel,man,warm,,1
+greek-story-aristophanes-peace-second,young,91,olive,short fringe,chestnut,chlamys,ivory,cream,wings,lad,wry,,5
+greek-story-aristophanes-birds-first,mature,101,tawny,crop curls,dark,himation,rust,cream,beard,man,wry,,2
+greek-story-aristophanes-birds-second,mature,95,tan,short curtain,chestnut,chlamys,brown,rust,feathers beard,man,calm,,4
+greek-story-aristophanes-lysistrata-first,adult,105,olive,knot coronet,dark,peplos,cream,tyrian,laurel,woman,stern,,4
+greek-story-aristophanes-lysistrata-second,adult,108,bronze,crop tight,dark,peplos,linen,crimson,,woman,smile,,4
+greek-story-aristophanes-thesmophoria-first,old,101,fair,wave,silver,peplos,red,cream,headband,woman,wry,,4
+greek-story-aristophanes-thesmophoria-second,old,92,olive,tonsure,ash,himation,plum,linen,,man,warm,,4
+greek-story-aristophanes-frogs-first,old,115,bronze,wave thin,silver,himation,navy,cream,longbeard,man,stern,,6
+greek-story-aristophanes-frogs-second,old,95,olive,tonsure,ash,himation,slate,linen,beard,man,wry,,6
+greek-story-aristophanes-assemblywomen-first,adult,104,olive,knot,dark,peplos,slate,ivory,cap,woman,calm,,5
+greek-story-aristophanes-assemblywomen-second,mature,105,tawny,short thin,ash,chlamys,slate,cream,beard,man,calm,,7
+greek-story-aristophanes-wealth-first,old,114,tawny,tonsure,silver,chlamys,rust,linen,beard,man,warm,,3
+greek-story-aristophanes-wealth-second,mature,95,olive,short swept,ebony,himation,plum,linen,shortbeard,man,wry,,7
+greek-marathon-alcmene,old,104,tan,knot chignon,silver,peplos,oxblood,linen,,woman,stern,,1
+greek-piraeus-pilot,mature,114,tawny,wave swept,ash,chlamys,sea,linen,beard brim,man,calm,,0
+greek-pagasae-pilot,mature,103,bronze,short close,silver,chlamys,lapis,linen,,man,warm,,4
+greek-shieldless-guard,mature,98,bronze,short fringe,ash,chlamys,brown,umber,shortbeard helm,man,sad,,4
