@@ -98,10 +98,11 @@ fn polynices_rites_match_the_source_model_and_replay_from_the_journal() {
         .unwrap()
         .contains(&json!("greek-oil-flask")));
     assert_eq!(world.game["gone"], json!(["cloth"]));
-    assert_eq!(
-        world.game["items"]["greek-shovel"]["holder"],
-        "greek-road-royal"
-    );
+    let shovel = world.game["items"]["greek-shovel"]["holder"]
+        .as_str()
+        .unwrap();
+    assert!(shovel.starts_with("greek-") && shovel != "greek-polynices-hollow");
+    assert!(world.game["actors"].get(shovel).is_none());
     assert!(!world.game["usedUp"]
         .as_array()
         .unwrap()

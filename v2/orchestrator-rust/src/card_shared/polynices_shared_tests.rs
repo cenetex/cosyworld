@@ -121,6 +121,7 @@ fn independent_funerals_share_a_chain_keep_their_deliveries_and_replay_without_c
         play(&tx, &a, &mut first, 1, json!({"kind":"wait","sleep":null}));
     }
     for place in [
+        "greek-road-descent",
         "greek-eleusis-lower-precinct",
         "greek-eleusis",
         "greek-road-cithaeron-eleusis",
