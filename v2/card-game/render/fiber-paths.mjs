@@ -37,12 +37,7 @@ function isBeard({ start, material, rings, stride }, actor, positions) {
     return false;
   const y = positions[3 * start + 1];
   if (y < 1.48 || y > 1.643) return false;
-  if (actor.details.includes("curlybeard"))
-    return (rings === 12 && stride === 6) || (rings === 6 && stride === 8);
-  if (rings === 4 && stride === 6) return true;
-  return actor.greek
-    ? rings === 8 && stride === 5
-    : rings === 6 && (stride === 6 || stride === 8);
+  return rings === 12 && stride === 6;
 }
 
 // Beard panels, so the renderer can shade them as hair rather than skin.

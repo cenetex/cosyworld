@@ -27,27 +27,11 @@ def haircut(trim, recipe):
             p[:] = world(q)
             if i == 1:
                 colors[:] = rgb("292132")
-        for side in (-1, 1):
-            trim.cord([[8 * side, 4, 5], [8 * side, -3, 6], [9 * side, -14, 8],
-                       [10 * side, -21, 9]], [1.1, 1.9, 1.2, .1], tint)
     if role == "ravi":
         # Rework the silver-tipped coils of the original older traveller.
         for p, _, colors, _, _ in trim.parts:
-            if len(p) == 50:
+            if len(p) == 40:
                 colors[:] = tint * np.clip(colors.mean(1, keepdims=True) * 24, .8, 1.5)
-    if role in ("ruby", "noor"):
-        # Keep a blunt fringe over the brow and long, turned-in locks by the jaw.
-        for side in (-1, 1):
-            for i in range(6):
-                x = side*(9.5+.45*np.sin(i))
-                trim.cord([[x*.8, 5, 5-2*i], [x, 0, 5-2*i],
-                           [x+side*1.2, -10, 4-2*i], [x+side, -15-.21*i, 4-2*i]],
-                          [1.4, 2.1, 2.1, 1.2], tint*(.82+.08*i))
-        for i in range(-4, 5):
-            x = i * 1.7
-            trim.cord([[x * .65, 10, 5], [x * .84, 8, 10.4],
-                       [x, 5, 11.65 - .048*x*x], [x + .4, 3.55 - .06*abs(x), 11.4 - .056*x*x]],
-                      [.8, 1.58, 1.35, .67], tint * (1 + .15 * (i % 3)), flat=.66)
     if role == "sally-science":
         for i in range(12):
             t = i*np.pi/11
