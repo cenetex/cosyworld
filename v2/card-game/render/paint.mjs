@@ -123,7 +123,7 @@ vec3 features(vec3 a){
   if(field==${inks.lash}) return mix(vec3(.065,.036,.085),vec3(.23,.102,.127),.57*x);
   if(field==${inks.waterline})return mix(vec3(.52,.27,.26),vec3(.82,.53,.46),1.-x);
   if(field==${inks.crease})return a*vec3(.98,.9,.87);
-  if(field==${inks.brow})return a*vec3(.79,.72,.87)+.027;
+  if(field==${inks.brow})return a*vec3(.8,.74,.76)+.02;
   if(field==${inks.mouth})return mix(vec3(.174,.076,.107),vec3(.5,.153,.19),smoothstep(.44,.93,-q.y)*(1.-x));
   if(field==${inks.teeth})return mix(a,vec3(.58,.255,.205),.19+.55*x);
   if(field==${inks.upperLip})return a*vec3(1.12,1.22,1.28);

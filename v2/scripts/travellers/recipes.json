@@ -44,7 +44,7 @@
     "details": ["hood", "pouch"]
   },
   "rue": {
-    "frame": "woman", "mood": "calm", "neck": 1.3, "shape": {"long": 0.45, "nose": 0.3, "bridge": 0.45, "bone": 0.9, "hollow": 0.6, "eye": 0.03, "temple": 0.08},
+    "frame": "woman", "mood": "calm", "neck": 1.3, "shape": {"long": 0.45, "nose": 0.3, "bridge": 0.45, "bone": 0.5, "hollow": 0.3, "eye": 0.03, "temple": 0.08},
     "version": 3, "headFamily": "diamond", "jawShape": "pointed", "age": "adult",
     "eyeShape": "winged", "eyeSpacing": -0.15, "browShape": "arched",
     "noseShape": "low", "mouthShape": "full", "freckles": false,

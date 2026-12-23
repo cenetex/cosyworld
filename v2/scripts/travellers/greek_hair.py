@@ -63,7 +63,7 @@ class Lip:
         return np.where((s > -0.01) & (t > -0.01) & (s + t < 1.01), z, -np.inf).max(1)
 
 
-def moustache(trim, w, h, tint, *, reach=4.4, drop=2.9, width=0.72, curl=0):
+def moustache(trim, w, h, tint, *, reach=4.4, drop=1.5, width=0.72, curl=0):
     """Two locks that meet under the nose, lie on the lip and run into the beard."""
     lip = trim.lip
     f = np.linspace(0, 1, 12)

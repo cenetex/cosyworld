@@ -6,8 +6,8 @@ from geometry import local, rgb, rot, unit, world
 # Inner and outer corner of the open eye, on the neutral head.
 INNER, OUTER = np.array([1.46, -0.2]), np.array([5.44, 0.02])
 RISE, FALL = 1.32, 0.98
-IRIS, PUPIL = 1.17, 0.5
-CENTRE = np.array([3.42, 0.02])
+IRIS, PUPIL = 1.17, 0.55
+CENTRE = np.array([3.42, 0.1])
 SHUT = 0.62
 COLUMNS = 21
 # Labelled ranges on the right side. The left copies start 600 or 603 later.
@@ -179,7 +179,7 @@ def draw(ball, skin):
         out[name] = q, strip(COLUMNS, 6), np.stack([px, cy, cz], -1).reshape(-1, 3) - q
 
     s = np.linspace(0.015, 0.96, 24)
-    weight = 0.1 + 0.5 * ease(0.05, 0.78, s) - 0.3 * ease(0.8, 1, s)
+    weight = 0.16 + 0.48 * ease(0.02, 0.6, s) - 0.36 * ease(0.7, 1, s)
     edge = np.column_stack([across(s), top(s) - 0.05])
     slope = np.gradient(edge, axis=0)
     slope = slope * ease(-0.1, 0.25, s)[:, None] + np.array([1, 0]) * 0.02

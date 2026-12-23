@@ -47,7 +47,7 @@ def traits(recipe):
         "ridge": 0.9 * m + 0.15 * old,
         "drop": 0.46 * m,
         "flat": 0.7 * m,
-        "thick": 0.05 * m,
+        "thick": 0.05 * m - 0.25 * old,
         "nose": 0.55 * m + 0.35 * old + (0.12 if grown else 0)
         + {"long": 0.45, "straight": 0.15, "low": 0, "upturned": -0.2}[nose],
         "bridge": 0.8 * m + 0.1 * old
@@ -132,14 +132,14 @@ def character(q, t):
     away = np.hypot((side - 3.5) / 3.2, (y - 0.1) / 2.6)
     eye = ease(1.18, 0.74, away) * front
     # Keep skin beyond the far eye when the brow and nose come forward.
-    dx += t["temple"] * bell(y + 0.6, 2.4) * bell(side - 6.1, 0.75) * ease(1, 4, z)
+    dx += (t["temple"] + 0.3 * t["bone"]) * bell(y + 0.6, 2.4) * bell(side - 6.1, 0.75) * ease(1, 4, z)
     dx -= 0.75 * t["eye"] * (side - 3.5) * eye
     dy -= 1.15 * t["eye"] * (y - 0.1) * eye
     dy += 0.5 * t["tilt"] * np.clip(side - 3, -2, 3) * eye
 
-    bone = bell(y + 2.4, 1.5) * bell(side - 5.6, 1.9) * front
-    dx += 0.5 * t["bone"] * bone
-    dz += 0.5 * t["bone"] * bone
+    bone = bell(y + 2.6, 2.6) * bell(side - 5.4, 2.2) * front
+    dx += 0.26 * t["bone"] * bone
+    dz += 0.26 * t["bone"] * bone
     # Sink the cheek inside the outline, so the far side still runs clean.
     hollow = bell(y + 4.8, 1.5) * bell(side - 4, 1.3) * front
     dz -= 0.45 * t["hollow"] * hollow

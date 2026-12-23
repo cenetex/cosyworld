@@ -117,10 +117,18 @@ it("keeps the mouth toward the camera on either profile and eases through eye oc
     }
     expect(depth / (end - start)).toBeGreaterThan(0.003);
   }
+  const centre = local(rest, 2504, across) + 0.003;
   let [prev] = pose(0.25);
   for (let i = 1; i <= 60; i++) {
-    const [next] = pose(0.25 + i / 100);
-    expect(distance(prev, next, panels.face)).toBeLessThan(0.0005);
+    const angle = 0.25 + i / 100;
+    const [next] = pose(angle);
+    let moved = 0;
+    for (let k = 3 * panels.face[0]; k < 3 * panels.face[1]; k += 3) {
+      if (local(rest, k / 3, across) > centre) continue;
+      const [x, y, z] = [0, 1, 2].map((n) => next[k + n] - prev[k + n]);
+      moved = Math.max(moved, Math.abs(x * Math.cos(angle) + z * Math.sin(angle)), Math.abs(y));
+    }
+    expect(moved).toBeLessThan(0.0006);
     prev = next;
   }
   model.dispose();
@@ -222,6 +230,32 @@ it("models the cheekbone without changing the rear of the skull", async () => {
   const depth = (i) => local(shaped, i, forward) - local(base, i, forward);
   expect(depth(528)).toBeGreaterThan(0.0015);
   expect(depth(624)).toBe(0);
+  model.dispose();
+});
+
+it.each(humanAvatarIds)("keeps %s's irises round and the far eye inside the face as the head turns", async (id) => {
+  const { model, pose } = await rig(id);
+  const forward = [0.51376706, 0.13947167, 0.84651702];
+  for (const angle of [-0.95, -0.2, -0.02]) {
+    const [ink] = pose(angle);
+    const { yaw } = portraitView(model.skin, angle);
+    expect(Math.abs(yaw)).toBeGreaterThan(0.3);
+    const screen = across.map((v, k) => v * Math.cos(yaw) - forward[k] * Math.sin(yaw));
+    const side = -Math.sign(yaw);
+    for (const [start, end, white] of [[2917, 3029, 2784], [3517, 3629, 3384]]) {
+      const shape = span(ink, start, end, screen) / span(ink, start, end, upright);
+      const far = side * local(ink, white + 129, across) > side * local(ink, white + 3, across);
+      expect(shape).toBeGreaterThan(far ? 0.55 : 0.85);
+      expect(shape).toBeLessThan(1.15);
+      if (!far) continue;
+      const level = local(ink, white + 66, upright);
+      let edge = -Infinity, eye = -Infinity;
+      for (let i = 0; i < 1922; i++)
+        if (Math.abs(local(ink, i, upright) - level) < 0.0075) edge = Math.max(edge, side * local(ink, i, screen));
+      for (let i = white; i < white + 133; i++) eye = Math.max(eye, side * local(ink, i, screen));
+      expect(edge - eye).toBeGreaterThan(0.001);
+    }
+  }
   model.dispose();
 });
 

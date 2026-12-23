@@ -255,6 +255,24 @@ class Faces(unittest.TestCase):
                         with self.subTest(face=name, stage=stage, degrees=degrees, side=side):
                             self.assertGreater((edge.max(1) - out[eye]).min(), 0.15)
 
+    def test_cheek_has_no_shelf(self):
+        """At three quarters the cheek runs on from the eye socket."""
+        tri = BODY.faces[(BODY.faces < 1922).all(1)].astype(int)
+        a, b = np.unique(np.sort(tri[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), 1), axis=0).T
+        rest = local(BODY.p[BODY.section("face")])
+        turn = np.radians(35)
+        for name, recipe in {**RECIPES, **GREEKS}.items():
+            q = face_warp(dict(recipe, stageSculpt=name in GREEKS))(rest, np.arange(len(rest)))
+            out = q @ [np.cos(turn), 0, np.sin(turn)]
+            low, high = q[a, 1], q[b, 1]
+
+            def edge(y):
+                t = (y - low) / np.where(high == low, 1, high - low)
+                return np.where((t >= 0) & (t <= 1), out[a] + t * (out[b] - out[a]), -99).max()
+
+            with self.subTest(face=name):
+                self.assertLess(max(map(edge, range(-5, 0))) - edge(0), 0.75)
+
     def check_head(self, model, recipe, stage=False):
         face = BODY.section("face")
         extras = model.mesh["extras"]

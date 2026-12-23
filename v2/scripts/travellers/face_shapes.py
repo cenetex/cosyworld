@@ -130,7 +130,7 @@ def sculptor(recipe):
         temple = bell(y - 0.7, 2.3) * bell(abs(x) - 6.5, 1.3) * front
         result = np.column_stack(
             [
-                x * width * (1 + (jaw - 1) * lower + cheek * cheekbone)
+                x * width * (1 + (jaw - 1) * lower + 0.65 * cheek * cheekbone)
                 + x * (1.5 * wings * nose + 0.95 * (mouth_width - 1) * mouth)
                 + np.tanh(x) * (1.45 * spacing * eye + 0.8 * max(spacing, 0) * temple),
                 y * height
@@ -141,7 +141,7 @@ def sculptor(recipe):
                 + ((thickness - 1) * (y + 5.58) + corner * (abs(x) - 0.8)) * mouth,
                 z
                 + (chin + projection) * point
-                + cheek * 3 * cheekbone
+                + cheek * 1.3 * cheekbone
                 + bridge * ridge
                 + tip * nose
                 + (thickness - 1) * mouth,
