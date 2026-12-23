@@ -322,7 +322,7 @@ def accessories(trim, recipe):
         if "beard" in details and not recipe.get("greek"):
             if sign > 0:
                 jaw = recipe["face"][2]
-                greek_hair.clumps(trim, w, h, jaw, rgb("8a776c"), 3.4, 0.35, 0.45, full=recipe.get("fullBeard"))
+                greek_hair.clumps(trim, w, h, jaw, rgb("8a776c"), 3.4, 0.35, 0.45)
     if "spectacles" in details:
         trim.cord(
             [[-0.75 * w, 0.6, 9.85], [0, 0.96, 10.31], [0.75 * w, 0.6, 9.85]],
