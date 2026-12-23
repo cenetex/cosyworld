@@ -4,8 +4,8 @@ import { backdrop } from "../v2/card-game/scene.mjs";
 import { realmSite } from "../v2/card-game/realm-scenes.mjs";
 import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 
-it("lights a stage's hanging lamps at dusk and leaves them out at noon", async () => {
-  const world = createWorld({ seed: 31 }), id = "greek-corinth", never = () => false;
+it.each(["greek-corinth", "greek-troezen"])("lights the hanging lamps of %s at dusk and leaves them out at noon", async id => {
+  const world = createWorld({ seed: 31 }), never = () => false;
   world.actors.vale.place = id;
   const input = { id, world, painting: backdrop(id, world, never), traveler: "vale" };
   const site = realmSite(input), local = site.region.describe(input, never, never);
