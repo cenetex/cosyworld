@@ -18,8 +18,8 @@ MOODS = {
     "grim": (-0.42, -0.42, -0.22, 1),
 }
 # How far each lid shape and rest mouth opens the eye.
-LIDS = {"open": 0.07, "winged": 0.0, "almond": -0.03, "hooded": -0.12}
-SQUINT = {"smile": 0.05, "calm": 0.02, "wry": 0.05, "stern": 0.1, "grim": 0.14}
+LIDS = {"open": 0.07, "winged": 0.0, "almond": -0.03, "hooded": -0.08}
+SQUINT = {"smile": 0.05, "calm": 0.02, "wry": 0.04, "stern": 0.05, "grim": 0.08}
 # Flatness and weight of a grown man's brow, then the weight of a soft one.
 RIDGES = {"soft": (0.45, -0.08, -0.05), "low": (0.8, 0.16, 0.1), "lifted": (0.35, -0.25, -0.12), "arched": (0.15, 0.08, 0.04)}
 DISCS = slice(2917, 3163), slice(3517, 3706), slice(3706, 3766)
@@ -62,11 +62,11 @@ def traits(recipe):
         "bridge": 0.8 * m + 0.1 * old
         + {"long": 0.2, "straight": 0.35, "low": -0.1, "upturned": 0}[nose],
         "wide": 0.08 * m + (0.12 if nose == "low" else 0),
-        "eye": 0.06 * m + 0.07 * old - 0.03 * young,
-        "open": LIDS[lids] - 0.1 * m - SQUINT.get(mood, 0) - (0 if recipe.get("relief") else 0.16 * old),
+        "eye": 0.04 * m + 0.06 * old - 0.03 * young,
+        "open": LIDS[lids] - 0.02 * m - SQUINT.get(mood, 0) - (0 if recipe.get("relief") else 0.16 * old),
         "droop": 0.12 * old + (0.08 if lids == "hooded" else 0),
         "mouth": 0,
-        "iris": 0.03 * young - 0.07 * m - 0.07 * old,
+        "iris": 0.03 * young - 0.04 * m - 0.05 * old,
         "tilt": {"winged": 0.05, "almond": 0.02, "open": -0.02, "hooded": -0.08}[lids],
         "lash": m + 0.6 * (1 - m) * old,
         "flank": 0.3 + 0.1 * m,
@@ -84,7 +84,7 @@ def traits(recipe):
         t.update(drop=0, flat=0, thick=0)
     # Lids that already rest low close no further than a third of the way.
     rest = 0.5 * (min(recipe["lid"], 1) - 1) - (0.41 if recipe.get("relief") else 0.13) * old
-    t["open"] = max(t["open"], -0.46 - rest)
+    t["open"] = max(t["open"], 0.08 * m - 0.46 - rest)
     right, left, brow, level = MOODS[mood]
     lift = level * 1.2 * max(0, MOUTHS[recipe["mouthShape"]][1]) * (recipe.get("relief") or 1)
     t["mood"] = max(-0.6, right - lift), max(-0.6, left - lift), brow
@@ -117,7 +117,7 @@ def feather(q, ids, t):
         y = middle + (1 + t["thick"]) * (q[i, 1] - middle) + t["flat"] * (level - middle) - t["drop"] + inner
         # Ride over the fuller skin nearer the eye and the nose bridge.
         moved = np.minimum(1, 2 * abs(y - q[i, 1]))
-        q[i, 2] += (0.1 + 0.05 * ease(3, 1.6, side[i])) * moved
+        q[i, 2] += (0.1 + 0.05 * ease(3, 1.6, side[i])) * moved + 0.4 * t["drop"]
         q[i, 1] = y
     return q
 

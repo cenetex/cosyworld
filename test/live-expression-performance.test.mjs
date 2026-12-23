@@ -4,7 +4,8 @@ import { derivePerformance, expressionTrack, lineMood } from "../v2/card-game/li
 it("reads whole words and gives solemn cues priority over urgency and hesitation", () => {
   expect(lineMood("Sorry, my friend!")).toBe("grief");
   expect(lineMood("Stop, please?")).toBe("tense");
-  expect(lineMood("Welcome!")).toBe("tense");
+  expect(lineMood("Welcome!")).toBe("warm");
+  for (const text of ["Look out!", "Stop, my friend!"]) expect(lineMood(text)).toBe("tense");
   for (const text of ["Wait", "Home?", "…", "..."]) expect(lineMood(text)).toBe("guarded");
   expect(lineMood("Thank you.")).toBe("warm");
   expect(lineMood("The waves wash over the sand.")).toBe("neutral");
@@ -49,7 +50,8 @@ it("waits quietly and reflects the line in the listener and speaker", () => {
     expect(read("warm")[0]).toBeGreaterThan(normal[0]);
     for (const mood of ["guarded", "tense", "grief"]) {
       expect(read(mood)[0]).toBeLessThan(normal[0]);
-      expect(read(mood)[4]).toBeGreaterThan(normal[4]);
+      if (mood === "tense") expect(read(mood)[4]).toBeLessThan(0);
+      else expect(read(mood)[4]).toBeGreaterThan(normal[4]);
     }
   }
 });

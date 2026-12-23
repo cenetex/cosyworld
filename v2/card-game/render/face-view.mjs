@@ -271,6 +271,26 @@ function soften(line, passes) {
   return line;
 }
 
+function liftBrow(position, start, { sin, cos, local, move }, share) {
+  const depth = ([x, , z]) => z * cos - x * sin;
+  const now = Array.from({ length: 81 }, (_, k) => local(start + k));
+  const [low, high] = [Math.min, Math.max].map((pick) => pick(...now.map(([, y]) => y)));
+  let lift = 0;
+  for (let i = 0; i < 1922; i++) {
+    const point = local(i), [, y, z, s] = point;
+    if (z < 0 || y < low - 0.6 || y > high + 0.6) continue;
+    const gap = (k) => Math.abs(now[3 * k + 1][3] - s);
+    let near = 0;
+    for (let k = 1; k < 27; k++) if (gap(k) < gap(near)) near = k;
+    if (gap(near) > 0.5) continue;
+    const [a, , b] = now.slice(3 * near, 3 * near + 3);
+    const t = Math.max(0, Math.min(1, (y - a[1]) / (b[1] - a[1] || 1)));
+    const off = Math.max(0, gap(near) - 0.1) + Math.max(0, a[1] - y, y - b[1]);
+    lift = Math.max(lift, depth(point) + 0.18 - depth(a) - t * (depth(b) - depth(a)) - 0.6 * off);
+  }
+  if (lift < 1.5) for (let k = 0; k < 81; k++) move(position, start + k, 0, share * lift);
+}
+
 function easeBrow(position, { side, sin, cos, local, move }, rim, amount) {
   const start = side > 0 ? 3906 : 3303;
   const row = Array.from({ length: 27 }, (_, k) => local(start + 3 * k + 1));
@@ -280,14 +300,24 @@ function easeBrow(position, { side, sin, cos, local, move }, rim, amount) {
   const arch = row.map(([x, y]) => y - inner[1] - ((outer[1] - inner[1]) * (x - inner[0])) / wide);
   const mean = arch.reduce((sum, h) => sum + h, 0) / 27;
   const depth = ([x, , z]) => z * cos - x * sin;
+  const thick = row.map((_, k) => local(start + 3 * k + 2)[1] - local(start + 3 * k)[1]);
+  const heights = Array.from({ length: 81 }, (_, k) => local(start + k)[1]);
+  const heavy = Math.max(...thick.map(Math.abs));
+  const full = Math.min(heavy, 0.3 * span + 0.36 * heavy);
+  const slim = amount * smooth(0.25, 0.6, flat);
   row.forEach((point, k) => {
     const t = k / 26, s = inner[3] + span * t * (1.5 - 0.5 * t);
     let n = row.findIndex((other) => other[3] >= s);
     if (n < 0) n = row.reduce((best, other, i) => (other[3] > row[best][3] ? i : best), 0);
-    const drop = amount * flat * (arch[k] - mean) * 0.01;
+    const drop = amount * flat * (0.75 * (arch[k] - mean) + 0.6 * (outer[1] - inner[1]) * (t - 0.5));
+    const stroke = full * Math.sqrt(1 - Math.max(0, 1 - t / 0.16) ** 2) * (1 - t) ** 0.8;
+    const thin = slim * (1 - stroke / Math.max(0.01, Math.abs(thick[k])));
     for (let i = start + 3 * k; i < start + 3 * k + 3; i++) {
-      move(position, i, amount * (s - point[3]), amount * (depth(row[n]) + 1.2 * flat * flat - depth(point)));
-      for (let a = 0; a < 3; a++) position[3 * i + a] -= up[a] * drop;
+      const from = slim ? local(i) : point;
+      move(position, i, amount * (s - point[3] - slim * (from[3] - point[3])),
+        amount * (depth(row[n]) + 1.2 * flat * flat - depth(point) - slim * (depth(from) - depth(point))));
+      const fall = 0.01 * (drop + thin * (heights[i - start] - point[1]));
+      for (let a = 0; a < 3; a++) position[3 * i + a] -= up[a] * fall;
     }
   });
 }
@@ -308,9 +338,11 @@ function easeOutline(position, yaw, amount, bearded) {
     for (let i = Math.max(0, k - 13); i < k; i++)
       for (let j = k + 1; j < 28 && j < k + 14; j++)
         hull = Math.max(hull, lean[i] + ((lean[j] - lean[i]) * (k - i)) / (j - i));
-    return hull - Math.min(hull - value, 0.35 * bell((0.5 * k - 10) / 2.6));
+    const level = 0.5 * k - 10, dip = 0.75 * bell((level + 6.3) / 2.8);
+    return hull - Math.min(hull - value, 0.35 * bell(level / 2.6) + dip * (hull - value));
   });
-  const [from, to] = [curve(edge, -10), curve(soften(line, 2), -10)];
+  const [from, to] = [curve(edge, -10), curve(soften(line.map((value, k) =>
+    (k < 5 ? value - 0.7 * Math.max(0, value - line[5] + 0.07 * (5 - k) ** 2) : value)), 2), -10)];
   const ear = [];
   let peek = 0;
   for (let i = 0; i < panelEnds.lids; i++) {
@@ -322,14 +354,35 @@ function easeOutline(position, yaw, amount, bearded) {
       continue;
     }
     const share = amount * smooth(1, 2.4, x) * smooth(-4, -1, z) * smooth(-3.5, -0.5, s - from(y)) *
-      (bearded ? smooth(-4.4, -2.4, y) : smooth(-10, -8.5, y)) * smooth(5, 3.5, y);
+      (bearded ? smooth(-4.4, -2.4, y) : smooth(-11.5, -10, y)) * smooth(5, 3.5, y);
     if (share) move(position, i, share * (to(y) - from(y)), 0);
   }
   const tuck = amount * smooth(1.4, 0.4, peek);
   const rim = (y) => from(y) + amount * (to(y) - from(y)) - 0.15;
   easeBrow(position, frame, rim, amount);
+  for (const start of [3303, 3906]) liftBrow(position, start, frame, smooth(0, 0.25, amount));
   if (tuck) for (const [i, s, y] of ear) move(position, i, -tuck * Math.max(0, s - rim(y)), 0);
   return { tuck, rim };
+}
+
+function lipLine(local, profile, sin, cos) {
+  const [x, seam, z] = local(2504), root = profile(seam), level = z * cos - x * sin - 0.1;
+  const [upper, lower] = [[2600, 2669], [2669, 2735]].map(([start, end], k) => {
+    const points = Array.from({ length: end - start }, (_, i) => local(start + i)).filter(([x]) => Math.abs(x) < 1);
+    const rim = (k ? Math.min : Math.max)(...points.map(([, y]) => y)), close = seam + (k ? 0.05 : -0.05);
+    const out = Math.max(...points.map(([, y, , s]) => s - Math.min(profile(y), root)));
+    return (y) => {
+      const u = Math.max(0, Math.min(1, (y - rim) / (close - rim))), on = rim + u * (close - rim);
+      const swell = Math.sin(Math.PI * (0.8 * u) ** (k ? 0.8 : 1.1));
+      return [Math.min(profile(on), root) - 0.15 * (1 - u) ** 3 + 0.85 * out * swell, on - y, level];
+    };
+  });
+  return (i, y) => {
+    if (i < 2600) return [Math.min(upper(seam)[0], lower(seam)[0]) - 0.05, 0, level - 0.1];
+    if (i < 2669) return upper(y);
+    const [edge, ...rest] = lower(y);
+    return [edge - (i < 2735 ? 0 : 0.12), ...rest];
+  };
 }
 
 function foldFarSide(position, yaw, amount, { tuck, rim }, bearded) {
@@ -358,14 +411,27 @@ function foldFarSide(position, yaw, amount, { tuck, rim }, bearded) {
   });
   const profile = curve(line, -10);
   const sunk = smooth(0.6, 0.75, amount);
+  const lip = lipLine(local, profile, sin, cos);
+  const brow = side > 0 ? 3906 : 3303;
   for (let i = 0; i < panelEnds.lids; i++) {
     const [x, y, z, s] = local(i);
+    if (i >= panelEnds.skin && i < panelEnds.lips) {
+      const [edge, rise, level] = lip(i, y), far = smooth(0.1, 0.4, x);
+      move(position, i, amount * (Math.min(0, edge - s) + far * Math.max(0, edge - s)),
+        amount * far * (level - z * cos + x * sin));
+      for (let k = 0; k < 3; k++) position[3 * i + k] += 0.01 * amount * far * rise * up[k];
+      continue;
+    }
+    if (i >= brow && i < brow + 81) {
+      move(position, i, -amount * Math.max(0, s - profile(y) + 2), -3 * amount);
+      continue;
+    }
     if (x < 0 || z < -2) continue;
     const share = amount * (bearded ? smooth(-5.6, -4.4, y) : smooth(-10.6, -9.4, y)) * smooth(9.6, 8.2, y);
     if (!share) continue;
     const limit = profile(y) - 0.2 * Math.max(0, (rests(i, x) ? 4 : x) - 0.4);
     move(position, i, -share * smooth(0, 0.5, x) * Math.max(0, s - limit),
-      -(i < panelEnds.skin || i >= panelEnds.lips ? 3 : 2) * (share * smooth(0.4, 1.4, x) + (i < panelEnds.lips ? 0 : sunk)));
+      -3 * (share * smooth(0.4, 1.4, x) + (i < panelEnds.lips ? 0 : sunk)));
   }
   return (points, level, front, ear) => {
     if (ear) {
@@ -373,7 +439,7 @@ function foldFarSide(position, yaw, amount, { tuck, rim }, bearded) {
       let limit = Infinity;
       for (let y = ear.low; y <= ear.high; y += 0.5)
         limit = Math.min(limit, rim(y) - amount * Math.max(0, rim(y) - profile(y) + 0.8));
-      const across = -Math.max(tuck, amount) * Math.max(0, ear.x * cos + ear.z * sin - limit);
+      const across = -smooth(3.6, 2.4, ear.high - ear.low) * Math.max(tuck, amount) * Math.max(0, ear.x * cos + ear.z * sin - limit);
       for (let i = 0; i < points.length / 3; i++) move(points, i, across, 0);
       return;
     }
@@ -467,7 +533,7 @@ function noseContour(position, yaw, amount) {
     if (point[2] > 6 && point[0] > -0.6 && point[0] < 2.6) points.push(point);
   }
   const rows = Array.from({ length: noseRows }, (_, k) => {
-    const y = tip - 1.3 + ((4.5 - tip) * k) / (noseRows - 1);
+    const y = tip - 1.1 + (3.6 * k) / (noseRows - 1);
     const reach = points.map(([x, v, z]) => across * x + sin * z - 2 * Math.max(0, Math.abs(v - y) - 0.15) - 0.8 * Math.max(0, x - 1.2 + 0.12 * (y - tip)));
     const best = Math.max(...reach);
     let sum = 0, total = 0;
@@ -478,15 +544,15 @@ function noseContour(position, yaw, amount) {
     });
     return sum / total;
   });
-  const top = 0.45 * tip + (2.4 - 0.45 * tip) * smooth(0.5, 1, angle);
+  const top = tip + 1.3 + 0.9 * smooth(0.4, 0.9, angle);
   for (let pass = 0; pass < 2; pass++) {
     const last = rows.slice();
     for (let k = 1; k < noseRows - 1; k++) rows[k] = (last[k - 1] + 2 * last[k] + last[k + 1]) / 4;
   }
   rows.forEach((x, k) => {
-    const y = tip - 1.3 + ((4.5 - tip) * k) / (noseRows - 1);
-    edge[2 * k] = side * x;
-    edge[2 * k + 1] = strength * smooth(tip - 1.3, tip - 0.5, y) * smooth(top, tip, y);
+    const y = tip - 1.1 + (3.6 * k) / (noseRows - 1);
+    edge[2 * k] = side * (x + (Math.min(x, 0.55) - x) * smooth(tip - 0.1, tip - 0.85, y));
+    edge[2 * k + 1] = strength * smooth(tip - 1.1, tip - 0.7, y) * smooth(top, tip - 0.3, y);
   });
   return edge;
 }

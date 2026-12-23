@@ -4,9 +4,10 @@ const ease = (from, to, f, span) => from + (to - from) * smooth(clamp(f / span))
 
 export function lineMood(text = "") {
   if (/\b(sorry|dead|grave|loss|gone|weep|ash|alone|forgive)\b/i.test(text)) return "grief";
-  if (/!|\b(stop|dare|warn|blade|blood|sworn|never|enemy)\b/i.test(text)) return "tense";
+  const warm = /\b(welcome|glad|friend|thanks?|stay|share|home|please|kind)\b/i.test(text);
+  if (/\b(stop|dare|warn|blade|blood|sworn|never|enemy)\b/i.test(text) || (!warm && /!/.test(text))) return "tense";
   if (/[?…]|\.{3}|\b(careful|wait|quiet|doubt|hide)\b/i.test(text)) return "guarded";
-  if (/\b(welcome|glad|friend|thanks?|stay|share|home|please|kind)\b/i.test(text)) return "warm";
+  if (warm) return "warm";
   return "neutral";
 }
 
@@ -93,12 +94,17 @@ export function expressionTrack(id) {
     } else if (dt <= 0 || dt > 0.5 || fates?.mute) lastOpening = 0;
     const opening = speaking ? lastOpening : lastOpening * (1 - clamp(dt / 0.14));
     let smile = speaking ? 0.26 + 0.25 * stress : focus ? 0.44 : 0.12;
+    let squint = 0;
     let brow = speaking ? 0.18 + 0.61 * stress : focus ? 0.28 : waiting ? 0.22 : 0.16 + 0.19 * stress;
     if (speaking || reacting) {
       if (mood === "warm") {
         smile += reacting ? 0.24 : 0.1;
         brow += 0.04;
-      } else if (mood === "tense" || mood === "guarded" || mood === "grief") {
+      } else if (mood === "tense") {
+        smile *= 0.3;
+        brow = -0.2 - 0.24 * stress;
+        squint = 0.3;
+      } else if (mood === "guarded" || mood === "grief") {
         smile *= mood === "grief" ? 0.35 : 0.5;
         brow += mood === "grief" ? 0.12 : 0.16;
       }
@@ -111,7 +117,7 @@ export function expressionTrack(id) {
     weights[0] = smile;
     weights[1] = smile * 0.84;
     weights[2] = 0.79 - 1.76 * opening;
-    weights[3] = 0.63 * smile + 0.07 * blink;
+    weights[3] = 1.15 * smile + squint + 0.07 * blink;
     weights[4] = brow + 0.3 * wild - 0.08 * blink;
     weights[5] = brow * (0.89 + 0.11 * direction) - 0.08 * blink;
     weights[6] = -eye;

@@ -305,7 +305,7 @@ def rebuild(pattern, body, skin_tone):
             if name in ("lower", "rim"):
                 s = along(abs(points[:, 0]))
                 near = np.tile(np.linspace(1, 0, 6), COLUMNS) if name == "lower" else 1
-                rise = np.column_stack([0 * s, 0.24 * np.sin(np.pi * s) * near, 0 * s])
+                rise = np.column_stack([0 * s, 0.75 * np.sin(np.pi * s) * near, 0 * s])
                 moves["CheekLift"][at] = world(points + rise) - p
             if name == "brow":
                 key = "Brow." + "RL"[left]
