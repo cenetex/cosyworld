@@ -165,5 +165,9 @@ def greek_costume(row, recipe):
         ):
             if value:
                 recipe[key] = value
-        return recipe
-    return finish("greek-drama", actor, recipe)
+    else:
+        recipe = finish("greek-drama", actor, recipe)
+    if "coif" in recipe:
+        # A dressed head already has its own face-framing locks.
+        recipe.pop("locks", None)
+    return recipe

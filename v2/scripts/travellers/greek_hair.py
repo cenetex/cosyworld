@@ -33,13 +33,15 @@ def beard(trim, recipe, kind):
     """Broad layered clumps grow from the jaw and close to a soft point."""
     w, h, jaw = recipe["face"][:3]
     tint = rgb(recipe["hairColor"])
+    # Round, square, pointed or forked, by the man.
+    shape = recipe.get("hairVariant", 0) if recipe.get("greek") else 0
     clumps(trim, w, h, jaw, tint, *{
         "shortbeard": (2.0, 0.3, 0), "beard": (5.2, 0.5, 0), "longbeard": (10.5, 0.72, 0),
         "curlybeard": (6.2, 0.4, 0.7),
-    }[kind])
+    }[kind], shape)
 
 
-def clumps(trim, w, h, jaw, tint, length, close, curl):
+def clumps(trim, w, h, jaw, tint, length, close, curl, shape=0):
     t = np.linspace(0, 1, 12)
     arch = np.sin(pi * t)
     # Long beards gather to the chin; the others spread and round the jaw.
@@ -51,13 +53,13 @@ def clumps(trim, w, h, jaw, tint, length, close, curl):
         # The sideburn drops from the hair in front of the ear and turns
         # along the edge of the jaw.
         low = 0.12 * length
-        x = np.interp(t, [0, 0.2, 0.4, 0.6, 0.8, 1], [7.5, 7.7, 7.6, 7.1, 6.3, 5.3])
-        y = np.interp(t, [0, 1], [1.4, -8.2 - low])
-        z = np.interp(t, [0, 0.4, 0.6, 0.8, 1], [2.3, 2.1, 2.3, 3.0, 4.2 + low])
+        x = np.interp(t, [0, 0.2, 0.4, 0.6, 0.8, 1], [7.2, 7.6, 7.6, 7.1, 6.3, 5.3])
+        y = np.interp(t, [0, 1], [2.1, -8.2 - low])
+        z = np.interp(t, [0, 0.4, 0.6, 0.8, 1], [2.9, 2.2, 2.3, 3.0, 4.2 + low])
         x = x * (1 + (jaw - 1) * 0.6 * ease(1, -5, y))
         path = np.column_stack([sign * w * x, h * y, z])
         out = np.column_stack([sign + 0 * t, -0.25 * t, 0.25 + 0.3 * t])
-        points, normals, faces = ribbon(path, unit(out), 0.02 + 2.05 * taper(t, full=0.25, tip=2.8, root=0.8), 0.38)
+        points, normals, faces = ribbon(path, unit(out), 0.02 + 2.0 * taper(t, full=0.42, tip=2.8, root=0.3), 0.38)
         trim.add(points, normals, faces, tint * 0.88, "Head")
 
     def lock(u, reach, width, proud, shade, sway):
@@ -81,21 +83,28 @@ def clumps(trim, w, h, jaw, tint, length, close, curl):
         hold = cheek * ease(0.35, 0.7, abs(u)) * ease(-9, -7, path[:, 1] / h) * ease(0, 0.2, t)
         path = (CENTRE + ray * np.maximum(1, hold / near)[:, None] * SKULL) * [w, h, 1]
         out = unit(np.column_stack([np.sin(a), 0.1 + 0 * a, np.cos(a) + 0.2]))
-        size = bulk * width * taper(t, tip=2.4, root=0.4 - 0.25 * abs(u) ** 3)
+        size = bulk * width * taper(t, tip=2.0, root=0.4 - 0.32 * ease(0.3, 0.6, abs(u)), full=0.25 + 0.2 * abs(u))
         points, normals, faces = ribbon(path, out, 0.02 + size, 0.5)
         trim.add(points, normals, faces, tint * shade, "Head")
 
-    wide = 1.35 + 0.55 * min(1, length / 5)
+    def fall(u):
+        a = abs(u)
+        return length * [1 - side * a, 0.88 - 0.35 * side * a, 1.18 - 1.7 * side * a,
+                         0.78 + 0.5 * np.sin(pi * min(1, 1.7 * a)) - side * a][shape]
+
+    if length > 2.5:
+        close *= [1.1, 0.6, 1.6, 0.4][shape]
+    wide = 1.6 + 0.55 * min(1, length / 5)
     # The jaw to the ears, then the chin, then proud locks on top.
-    count = 11 if 2.5 < length < 8 else 9
+    count = 9
     for sign in (-1, 1):
         edge(sign)
     for i in range(1, count - 1):
         u = 2 * i / (count - 1) - 1
-        lock(u, length * (1 - side * abs(u)) * (1 + 0.12 * (-1) ** i), wide, 0, 0.86 + 0.05 * (i % 2), 0.3 * (-1) ** i)
-    for i in range(4):
-        u = (i - 1.5) / 2.6
-        lock(u, 0.7 * length * (1 - 0.5 * abs(u)), 0.65 * wide, 0.6, 1.02, -0.4 * (-1) ** i)
+        lock(u, fall(u) * (1 + 0.05 * (-1) ** i), wide, 0, 0.86 + 0.05 * (i % 2), 0.3 * (-1) ** i)
+    for i in range(5):
+        u = (i - 2) / 3.1
+        lock(u, 0.9 * fall(u), 0.7 * wide, 0.6, 1.02, -0.4 * (-1) ** i)
     f = np.linspace(0, 1, 12)
     for sign in (-1, 1):
         path = np.column_stack([

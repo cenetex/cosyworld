@@ -23,6 +23,15 @@ def edge(theta):
     return np.interp(np.abs(theta), AROUND, EDGE)
 
 
+# Close hair stops above the ear and drops behind it to the nape.
+RIM = ([0, 0.45, 0.7, 0.9, 1.1, 1.3, 1.5, 1.62, 1.8, 2.1, np.pi],
+       [0.92, 0.97, 1.12, 1.40, 1.50, 1.46, 1.62, 2.02, 2.40, 2.52, 2.56])
+
+
+def trim_line(theta):
+    return np.interp(np.abs(theta), *RIM)
+
+
 def ease(a, b, x):
     t = np.clip((x - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)
@@ -32,8 +41,11 @@ def outward(theta, phi):
     return np.stack([np.sin(phi) * np.sin(theta), np.cos(phi), np.sin(phi) * np.cos(theta)], -1)
 
 
-def ribbon(path, out, width, thick=0.42, sides=6):
-    """Sweep a lens-shaped section that lies flat against the head."""
+def ribbon(path, out, width, thick=0.42, sides=6, lens=0.6):
+    """Sweep a lens-shaped section that lies flat against the head.
+
+    A higher `lens` rounds the shading across the lock.
+    """
     path = np.asarray(path, float)
     flow = unit(np.gradient(path, axis=0))
     out = unit(out - flow * (out * flow).sum(1, keepdims=True))
@@ -46,7 +58,8 @@ def ribbon(path, out, width, thick=0.42, sides=6):
     u, v = np.sin(angle)[None, :, None], np.cos(angle)[None, :, None]
     ring = out[:, None] * u * thick + across[:, None] * v
     points = path[:, None] + ring * np.asarray(width).reshape(-1, 1, 1)
-    normals = unit(out[:, None] * (u + 0.35) + across[:, None] * v * 0.75)
+    # Shade the lock as one soft band; its silhouette supplies the edge.
+    normals = unit(out[:, None] * (u + 1.35 - lens) + across[:, None] * v * lens)
     return points.reshape(-1, 3), normals.reshape(-1, 3), rings(sides, len(path))
 
 
@@ -56,7 +69,7 @@ def taper(t, full=0.25, tip=3.2, root=0.5):
 
 
 def guide(root, tip, *, lift=0.8, flick=0, sway=0, hang=0, flare=0, curl=0, turns=1.2,
-          bow=0, base=0, phase=0, steps=12, back=False):
+          bow=0, base=0, settle=0, phase=0, steps=12, back=False):
     """A path over the scalp between two directions, then an optional free fall."""
     a, b = outward(*root), outward(*tip)
     angle = max(np.arccos(np.clip(a @ b, -1, 1)), 1e-3)
@@ -75,7 +88,7 @@ def guide(root, tip, *, lift=0.8, flick=0, sway=0, hang=0, flare=0, curl=0, turn
         turn = np.arctan2(x, z)
         ray = outward(turn, np.minimum(np.arccos(np.clip(y, -1, 1)), edge(turn) + 0.05))
     # Rise off the scalp through the middle; the tip settles or flicks away.
-    rise = 0.25 + base * ease(0, 0.3, t) + lift * np.sin(np.pi * np.minimum(t * 0.98, 1)) ** 0.8 + flick * t**3
+    rise = 0.25 + base * ease(0, 0.3, t) * (1 - settle * ease(0.45, 1, t)) + lift * np.sin(np.pi * np.minimum(t * 0.98, 1)) ** 0.8 + flick * t**3
     path = CENTRE + ray * (SKULL + rise[:, None])
     path[:, 1] -= drop
     flat = unit(b * [1, 0, 1])
@@ -105,18 +118,23 @@ class Coiffure:
     def __init__(self, trim, shape, tint, rng):
         self.trim, self.rng, self.tint = trim, rng, tint
         self.scale = np.array([*shape, 1.0])
+        self.loft = 0
 
     def add(self, root, tip, width, shade=1, thick=0.42, sides=6, tail=3.2, root_width=0.5, **flow):
         path, out = guide(root, tip, **flow)
         self.lay(path, out, width, shade, thick, sides, tail, root_width)
 
-    def lay(self, path, out, width, shade=1, thick=0.42, sides=6, tail=3.2, root_width=0.5):
+    def lay(self, path, out, width, shade=1, thick=0.42, sides=6, tail=3.2, root_width=0.5, lens=0.6):
         path = seat(path, self.scale)
         t = np.linspace(0, 1, len(path))
         points, normals, faces = ribbon(
-            path, out, 0.02 + width * taper(t, tip=tail, root=root_width), thick, sides
+            path, out, 0.02 + width * taper(t, tip=tail, root=root_width), thick, sides, lens
         )
         self.trim.add(points, normals, faces, self.tint * shade, "Head")
+
+    def spread(self, path, out, width, thick):
+        """A ribbon fitted to the head without tucking its root away."""
+        return ribbon(path * [self.scale[0], 1, 1], out, width, thick, 6)
 
     def near(self, value, spread=0.12):
         return value * self.rng.uniform(1 - spread, 1 + spread)
@@ -150,7 +168,7 @@ class Coiffure:
                      curl=curl, turns=turns, phase=1.7 * i, steps=steps)
 
     def shag(self, part, *, nape=2.45, side=1.6, width=2.3, lift=1, flick=0.8, curl=0.25, turns=1, sway=0.3,
-             counts=(8, 9, 9), steps=11, sides=6, wild=0):
+             counts=(8, 9, 9), steps=11, sides=6, wild=0, ear=0.55):
         """Short layers: nape, sides and crown each overlap the row below."""
         rows = ((1.45, nape, 1.4, 0.88), (0.85, 2.05, 1.1, 0.95), (0.16, 1.45, 0.75, 1.02))
         for row, ((top, low, start, shade), count) in enumerate(zip(rows, counts)):
@@ -158,7 +176,7 @@ class Coiffure:
                 theta = part + start + (2 * np.pi - 2 * start) * (i + 0.5 * (row % 2) * (count > 1) * 0.5) / (count - 0.75)
                 theta = (theta + np.pi) % (2 * np.pi) - np.pi
                 hand = np.sign(theta - part) or 1
-                down = min(low, np.interp(abs(theta), [0.5, 0.9, 1.05, 1.35, 1.6, 1.9], [1.2, 1.45, side, side, side + 0.55, low]))
+                down = min(low, np.interp(abs(theta), [0.5, 0.9, 1.05, 1.35, 1.6, 1.9], [1.2, 1.45, side, side, side + ear, low]))
                 down += self.rng.uniform(-0.1, 0.1)
                 # A few tips turn out hard; the rest lie down.
                 turned = flick * (2.4 if (i + row) % 4 == 1 else 0.7)
@@ -183,10 +201,10 @@ class Coiffure:
         """Round comma curls over the whole scalp, each a clear C on the surface."""
         for i in range(count):
             theta = (i * 2.39996 + np.pi) % (2 * np.pi) - np.pi
-            low = min(edge(theta) - 0.04, 2.35) + reach
+            low = trim_line(theta) - 0.06 + reach * ease(0.9, 1.3, abs(theta))
             phi = np.arccos(np.cos(start) - (np.cos(start) - np.cos(low)) * (i + 0.5) / count)
-            self.comma(theta, phi, 1 if self.rng.random() < 0.5 else -1, width=width, size=size, lift=lift,
-                       rank=i % 3, steps=steps)
+            self.snail(theta, phi, 1 if self.rng.random() < 0.5 else -1, width=width, size=size,
+                       lift=lift + 0.15 * (i % 3), steps=steps)
 
     def comma(self, theta, phi, hand, *, width, size, lift, rank=0, steps=11):
         """One round curl centred on a direction."""
@@ -200,6 +218,20 @@ class Coiffure:
         rise = 0.75 + lift * np.sin(np.pi * np.minimum(1, 0.12 + 0.8 * t)) + 0.35 * rank
         path = CENTRE + ray * (SKULL + rise[:, None])
         self.lay(path, ray + 0, self.near(width), self.rng.uniform(0.9, 1.08), 0.75, 5, 4, 0.6)
+
+    def snail(self, theta, phi, hand, *, width, size, lift, steps=10):
+        """A closed curl: the outer coil hugs the scalp and winds up to its eye."""
+        t = np.linspace(0, 1, steps)
+        middle = outward(theta, phi)
+        down = unit(np.array([middle[1] * middle[0], middle[1] ** 2 - 1, middle[1] * middle[2]]) + [0, -1e-6, 0])
+        along = np.cross(middle, down)
+        angle = self.rng.uniform(1.6, 3.6) - 5.2 * t
+        r = self.near(size, 0.12) * (1.1 - 0.85 * t) / 10
+        ray = unit(middle + np.outer(r * np.cos(angle) * hand, along) - np.outer(r * np.sin(angle), down))
+        rise = surface(theta, phi, self.loft) + 0.1 + lift * ease(0, 0.6, t)
+        path = CENTRE + ray * (SKULL + rise[:, None])
+        shade = self.rng.uniform(0.92, 1.06) * (0.72 + 0.38 * t)
+        self.lay(path, ray + 0, self.near(width, 0.08), np.repeat(shade, 5)[:, None], 0.6, 5, 3, 0.6, 1.1)
 
     def spiral(self, root, tip, hang, *, width=1.05, size=0.95, turns=2, steps=17, lift=0.9, flare=0.8, phase=0,
                shade=1):
@@ -216,21 +248,21 @@ class Coiffure:
         for sign in (-1, 1):
             for i in range(rows):
                 f = (i + 0.35) / rows
-                a = part + (sign * 1.3 - part) * f
+                a = part + (sign * 1.5 - part) * f
                 self.add((a, edge(a) + 0.03), target, self.near(width), self.rng.uniform(0.93, 1.03), tail=7,
                          root_width=0.25, lift=lift * (1.25 - 0.6 * f), base=0.4 + 0.2 * (i % 2), steps=steps, bow=over(a), back=True)
             for i in range(rows - 2 if fine else 0):
                 f = (i + 1.0) / rows
-                a = part + (sign * 1.3 - part) * f
+                a = part + (sign * 1.5 - part) * f
                 self.add((a, edge(a) + 0.01), target, self.near(width * 0.42), 1.1, tail=7, thick=0.6,
                          root_width=0.3, lift=lift * (1.1 - 0.4 * f), base=0.65, steps=steps, sides=4, bow=over(a), back=True)
         for i in range(3):
             self.add((part + 0.5 * (i - 1), 0.62), target, width * 1.15, 0.97, tail=7, root_width=0.2,
                      lift=lift * 0.8, base=0.4 + 0.1 * i, steps=steps - 2, bow=arch)
         for i in range(nape):
-            a = np.pi + (i - (nape - 1) / 2) * 3.1 / (nape - 1)
+            a = np.pi + (i - (nape - 1) / 2) * 3.35 / (nape - 1)
             self.add((a, edge(min(a, 2 * np.pi - a))), target, width * 0.95, 0.88, lift=0.25, tail=7,
-                     root_width=0.5, steps=8, sides=5)
+                     root_width=0.8, steps=8, sides=5)
 
     def sweep(self, part, sign, *, lift=1.0, width=1.8, aside=0):
         """A side-swept fringe: over the far brow and down past the temple.
@@ -277,10 +309,12 @@ class Coiffure:
             for i in range(count):
                 f = i / (count - 1)
                 theta = part * (1 - f) + sign * (frame + (np.pi - 0.15 - frame) * f)
-                drop = length * self.rng.uniform(0.88, 1.08) * (0.8 + 0.2 * f)
+                # Neighbours lean together and end at different heights.
+                pair = (-1) ** i
+                drop = length * (1 + 0.17 * np.sin(2.4 * i + sign) + 0.05 * pair) * (0.8 + 0.2 * f)
                 self.add(line(f), (theta, 1.6), width,
-                         self.rng.uniform(0.88, 1.04) - 0.1 * f, lift=lift, base=0.3 * (i % 2), bow=-0.16 * sign * (1 - f) ** 2, hang=drop, flare=flare,
-                         sway=sign * sway, curl=curl, turns=turns, phase=1.7 * i, steps=steps)
+                         self.rng.uniform(0.88, 1.04) - 0.1 * f, lift=lift, base=0.3 * (i % 2), bow=-0.16 * sign * (1 - f) ** 2, hang=drop, flare=1.6 * abs(flare) if i % 3 == 1 else 0.7 * flare,
+                         tail=2.0, sway=(sign * 0.6 + 0.9 * pair) * sway, curl=curl, turns=turns, phase=1.7 * i, steps=steps)
             for i in range(4):
                 f = (i + 0.5) / 4
                 theta = sign * (frame + 0.12 + (2.6 - frame) * f)
@@ -302,6 +336,47 @@ FRONT = [0.88, 0.90, 0.95, 0.98, 1.01, 1.025, 0.98, 0.92, 0.91, 0.90]
 BACK = [0.87, 0.87, 0.88, 0.89, 0.90, 0.89, 0.88, 0.85, 0.83, 0.80]
 
 
+def scalp(theta, phi, inner):
+    """The cap's radius, as a share of SKULL."""
+    behind = ease(1.2, 2.4, abs(theta))
+    skin = np.interp(phi, DOWN, FRONT) * (1 - behind) + np.interp(phi, DOWN, BACK) * behind
+    return np.maximum(skin + 0.015 + 0.03 * inner, 0.96 * inner)
+
+
+def lay_cap(theta, phi, inner):
+    ray = outward(theta, phi)
+    return CENTRE + ray * SKULL * scalp(theta, phi, inner)[:, None], unit(ray / SKULL)
+
+
+# How far each full haircut lifts the scalp cap, so no gap opens under it.
+LOFT = {"coils": 1.0, "tousled": 1.3, "crop": 0.4, "curls": 1.0, "tight": 0.4, "swept": 1.1, "fringe": 0.5,
+        "curtain": 0.9, "thin": 0.3}
+
+
+def loft(recipe):
+    covered = {"straw", "helm", "crest", "cap", "brim", "wings", "scarf", "veil"}.intersection(recipe["details"])
+    if covered or recipe["hair"] == "tousled" and recipe.get("greek") and not recipe.get("coif"):
+        return 0
+    return LOFT.get(recipe.get("coif") or recipe["hair"] if recipe.get("coif") or not recipe.get("greek") else None, 0)
+
+
+def swell(theta, phi, amount):
+    return amount * ease(1, 0.72, phi / edge(theta))
+
+
+def surface(theta, phi, amount):
+    """How far the padded cap stands off SKULL under a lock, in centimetres."""
+    return 10 * (scalp(theta, phi, ease(1, 0.75, phi / edge(theta))) - 1) + swell(theta, phi, amount)
+
+
+def pad(q, amount):
+    """Raise the middle of the scalp cap to meet a full haircut."""
+    x, y, z = ((q - CENTRE) / SKULL).T
+    ray = np.stack([x, y, z], -1)
+    ray /= np.linalg.norm(ray, axis=1, keepdims=True)
+    return q + ray * swell(np.arctan2(x, z), np.arctan2(np.hypot(x, z), y), amount)[:, None]
+
+
 def hairline(q):
     """Refit the scalp cap so its rim meets the skin on one smooth curve."""
     x, y, z = ((q - CENTRE) / SKULL).T
@@ -310,19 +385,15 @@ def hairline(q):
     t = phi / np.interp(side, *CAP)
     t = np.where(t > 0.96, 1, t)
     phi = t * edge(theta)
-    behind = ease(1.2, 2.4, side)
-    skin = np.interp(phi, DOWN, FRONT) * (1 - behind) + np.interp(phi, DOWN, BACK) * behind
-    inner = ease(1, 0.75, t)
-    ray = outward(theta, phi)
-    return CENTRE + ray * SKULL * np.maximum(skin + 0.015 + 0.03 * inner, 0.96 * inner)[:, None], unit(ray / SKULL)
+    return lay_cap(theta, phi, ease(1, 0.75, t))
 
 
 def vale(do):
     """Black, tousled and parted off centre, filling the master's 4,044 vertices."""
     part = -0.05
-    do.under(2.35, 2.2, 0.8)
+    do.under(2.35, 2.2, 0.8, start=1.62)
     do.brow(part, count=4, width=1.0)
-    do.shag(part, nape=2.35, side=1.5, width=2.1, lift=1.7, flick=1.5, curl=0.4, sway=0.7, steps=11, wild=11,
+    do.shag(part, nape=2.35, side=1.45, ear=0.3, width=2.1, lift=1.7, flick=1.5, curl=0.4, sway=0.7, steps=11, wild=11,
             counts=(8, 8, 8))
     # Two overlapping clumps cross the near forehead and two frame the far temple.
     do.fringe([
@@ -338,6 +409,15 @@ def vale(do):
                              (-1.7, 1.0, 1), (1.4, 0.95, -1), (-2.7, 1.1, -1)):
         do.add((theta, low - 0.8), (theta + 0.2 * turn, low), 1.0, 1.05, lift=1.6, flick=4.5, sway=0.5 * turn,
                steps=8, sides=4, tail=2)
+    # Fine split ends: a flick at the crown, pairs at the temples and the nape.
+    for theta, low, turn, high, wide in (
+        (0.35, 0.62, 1, 2.2, 0.62), (0.15, 0.5, -1, 1.6, 0.5), (1.25, 1.0, 1, 5.0, 0.55), (1.45, 1.2, -1, 4.6, 0.5),
+        (1.2, 1.35, 1, 4.2, 0.5), (1.55, 1.75, 1, 3.6, 0.5), (1.85, 2.2, 1, 3.0, 0.5), (-1.9, 1.35, -1, 4.6, 0.55),
+        (-2.2, 1.6, 1, 5.0, 0.5), (-1.75, 2.2, -1, 2.2, 0.5), (-2.0, 2.4, 1, 2.6, 0.5), (-2.9, 0.75, 1, 4.6, 0.55),
+        (2.75, 1.45, -1, 4.6, 0.5), (-0.95, 1.55, -1, 1.6, 0.45),
+    ):
+        do.add((theta - 0.25 * turn, low - 0.62), (theta + 0.15 * turn, low), wide, 1.12, lift=1.7, flick=high, sway=0.7 * turn,
+               bow=0.12 * turn, steps=8, sides=4, tail=1.7)
     left = 4044 - sum(len(p[0]) for p in do.trim.parts)
     # Hidden inside the skull: spend what the labelled range has left over.
     extra = (2 * left) % 3
