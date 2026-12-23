@@ -57,7 +57,7 @@ def sandals(trim, skin, leather, long_skirt):
         trim.lathe([(9, 4.3, 4, 0), (11.5, 4.2, 4, 0)], leather, shin, 12, offset)
         trim.cord(
             [[x, 5, z], [x, 11, z], [x - 0.4 * sign, 19, z]],
-            [3.5, 3.7, 4.3],
+            [3.5, 3.6, 3.5],
             skin,
             shin,
             12,
@@ -77,12 +77,13 @@ def sandals(trim, skin, leather, long_skirt):
         trim.cord(
             [
                 [x, 16, z],
-                [x, 25, z - 0.8],
-                [x - sign, 36, z - 0.8],
-                knee + [0, -12, -1],
+                [x, 22, z - 0.4],
+                [x + 0.3 * sign, 31, z - 1.9],
+                [x - 0.5 * sign, 40, z - 2.6],
+                knee + [0.4 * sign, -10, -1.4],
                 knee,
             ],
-            [4.1, 4.6, 5.65, 6.4, 5.45],
+            [3.6, 3.6, 4.9, 6.1, 5.2, 5.1],
             skin,
             shin,
             12,
@@ -298,7 +299,7 @@ def pleats(trim, profile, recipe, cloth, skirt=False):
         d[-2] += 0.72
     if not skirt:
         # Gather the pleats into a smooth, continuous neckline.
-        depth[-3:] *= np.array([[0.45], [0.12], [0]])
+        depth[-3:] *= np.array([[0.2], [0.12], [0]])
         width = np.maximum(width, np.where(y >= 145, 1, 0))
     # Return to the shared shoulder span above the chest.
     span = width + (1 - width) * np.clip((y - 129) / 10, 0, 1)
@@ -312,11 +313,10 @@ def pleats(trim, profile, recipe, cloth, skirt=False):
     )
     color = rgb(cloth) * (0.92 + fold[:, :, None] * 0.115)
     if skirt:
-        color[1:6] = rgb(recipe["lining"])
-        color[[1, 5]] = rgb(recipe["trim"])
-        color[3, ::2] = rgb(recipe["trim"])
+        color[:6] = rgb(recipe["trim"])
+        color[2:4] = rgb(recipe["lining"])
     else:
-        color[-2] = rgb(recipe["trim"])
+        color[-2:] = rgb(recipe["trim"])
     panel(trim, points, color, "Drape" if skirt else "Chest", True)
 
 
@@ -328,7 +328,7 @@ def mantle(trim, recipe):
     # Fan out behind the shoulders. The hem is lower on the gathered side.
     u, v = np.meshgrid(
         np.linspace(-1, 1, 37),
-        [0, 0.025, 0.04, 0.064, 0.08, 0.13, 0.32, 0.55, 0.74, 0.9, 1],
+        [0, 0.026, 0.036, 0.066, 0.08, 0.13, 0.32, 0.55, 0.74, 0.9, 1],
     )
     wave = np.sin(u * 29 + 2 * v) + 0.5 * np.sin(u * 13 - 3 * v)
     hem = 34 - 13 * u if long else 79 + 9 * u * u
@@ -352,10 +352,10 @@ def mantle(trim, recipe):
         y += fall**2 * (2.4 * trough + 1.6 * np.sin(2.2 * u + 0.4))
         shade = shade * (0.95 + 0.09 * trough * fall + 0.05 * (1 - fall))
     colors = color * shade[:, :, None]
-    colors[[1, 3]] = edge
+    colors[:2] = edge
     panel(trim, np.stack([x, y, z], axis=-1)[:, ::-1], colors[:, ::-1], "Chest")
     # The chlamys crosses the collarbones. The himation wraps the opposite hip.
-    u, v = np.meshgrid(np.linspace(0, 1, 25), np.linspace(0, 1, 19))
+    u, v = np.meshgrid(np.linspace(0, 1, 25), [0, 0.05, *np.linspace(0.07, 1, 17)])
     wave = np.sin(v * 19 + u * 1.8)
     if recipe.get("stageSculpt"):
         slack = np.sin(np.pi * u)
@@ -368,7 +368,7 @@ def mantle(trim, recipe):
     clearance = 11.9 if long else 10.4
     z = 7.55 + arch * (clearance + 15 * (recipe["build"] - 1)) + wave * 1.1
     colors = color * (0.89 + 0.18 * wave[:, :, None])
-    colors[0] = edge
+    colors[:2] = edge
     panel(trim, np.stack([x, y, z], axis=-1), colors, "Chest")
     # Run the wrap over the shoulders to the back.
     for side in [1] if long else [-1, 1]:
@@ -441,7 +441,7 @@ def dress(body, metal, trim, recipe):
     height, r, d = (15, 32, 22) if long else (66, 25, 17)
     profile = [
         (height + dy, r - 0.12 * dy, d - 0.06 * dy, 2)
-        for dy in (0, 1, 1.5, 3.4, 5.2, 5.7, 6.3)
+        for dy in (0, 1, 1.2, 3.1, 3.3, 5.5, 5.7)
     ]
     if long:
         profile.extend([(34, 30, 20, 2), (56, 28, 19, 2)])
@@ -460,15 +460,15 @@ def dress(body, metal, trim, recipe):
         shoulders = [
             (138, 18, 12, -6),
             (142, 17.2, 10.6, -6),
-            (144.4, 15.4, 10.5, -6),
+            (145, 14.3, 10.3, -6),
             (145.8, 13.2, 10, -6),
         ]
     pleats(
         trim,
         [
-            (109, 13, 11, -3),
-            (113, 16, 13, -3),
-            (118, 15, 12, -4),
+            (110, 13, 11, -3),
+            (112, 17.4, 14.4, -3),
+            (118, 16, 13, -4),
             (129, 16, 13, -5),
             *shoulders,
             (146.4, 11, 9, -6),
@@ -483,14 +483,13 @@ def dress(body, metal, trim, recipe):
     elif long:
         borders["drape"] = len(trim.parts)
         # The folded top of a peplos hangs above the girdle.
-        u, v = np.meshgrid(np.linspace(-1, 1, 35), np.linspace(0, 1, 14))
+        u, v = np.meshgrid(np.linspace(-1, 1, 35), [0, 0.06, *np.linspace(0.08, 1, 12)])
         fold = np.cos(16 * u + v * 2)
         x = -5 + u * (17 - 3 * v)
         y = 116 + 24 * v + (1 - v) * 4 * u + 5 * u * u
         z = (17.5 + 1.1 * fold - 1.9 * v) * np.sqrt(1 - 0.65 * u * u) * width
         colors = rgb(cloth) * (0.93 + 0.13 * fold[:, :, None])
-        colors[0] = rgb(recipe["lining"])
-        colors[1] = rgb(gold)
+        colors[:2] = rgb(gold)
         panel(trim, np.stack([x, y, z], axis=-1), colors, "Chest")
     woven = {i: 0.69 for i in range(start, len(trim.parts))}
     woven.update(sleeves)
