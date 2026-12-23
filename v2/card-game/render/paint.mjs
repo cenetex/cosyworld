@@ -161,7 +161,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     vec2 q=vec2(abs(paper.x),paper.y);
     float cheek=smoothstep(1.,7.,paper.z);
     bool bare=field==${scalpInk};
-    float fringe=bare ? 0. : smoothstep(1.75,2.2,q.y+.157*q.x-.31*sin(1.14*paper.x+1.3));
+    float fringe=bare ? 0. : smoothstep(1.7,4.6,q.y+.3*q.x-.22*sin(1.14*paper.x+1.3));
     float jaw=smoothstep(8.1,8.9,-q.y+.44*q.x-.32*paper.z);
     vec2 anchor=-10.*mark;
     float baseY=q.y-anchor.x+.78-.13*q.x*q.x;
@@ -169,7 +169,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     float nose=smoothstep(.3,.62,spot(vec2(across/1.25,(baseY+.12)/.36)));
     float lip=smoothstep(.3,.7,spot(vec2(q.x/.95,(q.y-anchor.y+.55)/.2)));
     float turned=1.-smoothstep(-.03,.07,ndl);
-    float contour=max(max(turned,.85*fringe),.9*jaw);
+    float contour=max(max(turned,.62*fringe),.9*jaw);
     if(panel==1) contour=max(contour,max(.85*nose,.65*lip));
     vec3 warmth=mix(vec3(1.09,.98,.87),vec3(.76,.67,.71),dusk);
     vec3 shadow=mix(vec3(.76,.55,.52),vec3(.35,.31,.48),dusk);
@@ -185,7 +185,8 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
       float smileLine=abs(q.x-1.5-1.05*sqrt(clamp(drop,0.,1.)))/(.1+.16*drop);
       float laugh=(1.-smoothstep(.5,1.3,smileLine))*smoothstep(-.02,.2,drop)*(1.-smoothstep(.38,.82,drop));
       float bag=(1.-smoothstep(.05,.16,abs(q.y+2.75-.07*(q.x-3.2)*(q.x-3.2))))*smoothstep(1.6,2.4,q.x)*(1.-smoothstep(3.7,4.7,q.x));
-      c*=mix(vec3(1.),vec3(.62,.44,.42),years*cheek*max(.62*laugh,.6*bag));
+      float worry=(1.-smoothstep(.05,.17,abs(abs(q.y-2.35+.05*q.x*q.x-.12*sin(1.7*paper.x))-.42)))*(1.-smoothstep(1.4,3.1,q.x));
+      c*=mix(vec3(1.),vec3(.62,.44,.42),years*cheek*max(.5*laugh,max(.3*bag,.42*worry)));
       c=mix(c,c*vec3(.93,.86,.85),years*cheek*smoothstep(.2,1.,spot((q-vec2(3.1,anchor.y+.6))/vec2(1.6,1.7))));
     }
     float outline=(1.-smoothstep(.04,.2,facing))*smoothstep(2.88,4.1,-q.y+.12*q.x);
@@ -241,7 +242,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     rake*=.5;
   }else if(part==0){
     float jaw=smoothstep(-15.3,-14.1,paper.y+.43*abs(paper.x)-.6*paper.z);
-    float skin=smoothstep(.09,.2,albedo.r-albedo.b)*smoothstep(.36,.42,albedo.b/max(.05,albedo.r));
+    float skin=smoothstep(.09,.2,albedo.r-albedo.b)*smoothstep(.36,.42,albedo.b/max(.05,albedo.r))*(1.-smoothstep(-2.,2.,paper.y));
     float neck=smoothstep(-34.,-27.,paper.y)*(1.-smoothstep(-4.,0.,paper.y))*
                (1.-smoothstep(12.,17.,abs(paper.x)))*smoothstep(.09,.2,albedo.r-albedo.b);
     vec3 warmth=mix(vec3(1.09,.98,.87),vec3(.76,.67,.71),dusk);
