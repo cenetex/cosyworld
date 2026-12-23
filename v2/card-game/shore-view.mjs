@@ -38,7 +38,7 @@ import { backdrop as placePainting } from "./scene.mjs";
 import { sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
 import { openSky, nightTilt, skyCamera } from "./night-camera.mjs";
 import { wideFrame } from "./realms/pond-camera.mjs";
-import { cameraMove, cardCamera, followCamera } from "./card-camera.mjs";
+import { cameraMove, cardCamera, closeUpPush, followCamera } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
 import { advanceCompany, advanceResidents, companyCast, residentCast, meeting, combatRange, holdsConversation, releaseMeeting } from "./shore-company.mjs";
 const key = "cosyworld.shore3d";
@@ -425,6 +425,7 @@ export function createShoreView({
   }
   let focus, framing, live = null;
   const move = cameraMove(900);
+  let held = null;
   const tilt = nightTilt();
   function figureAt(id) {
     const actor = id && state.actors.find(a => a.id === id && !a.leaving);
@@ -480,7 +481,14 @@ export function createShoreView({
     target[4] ??= 1;
     const camera = move(frame, target, now, state.reduced || !state.continuous);
     state.movingLens = camera !== target;
-    return camera;
+    if (state.movingLens || frame?.kind !== "face" || state.reduced || !state.continuous) {
+      held = null;
+      return camera;
+    }
+    if (held?.target !== target) held = { target, start: now };
+    const push = closeUpPush((now - held.start) / 1000);
+    state.movingLens = now - held.start < 4500;
+    return [...target.slice(0, 4), target[4] * push];
   }
   function walkView(t, w, h, floor, slots) {
     const path = walk.route ?? state.region, leg = walk.leg;

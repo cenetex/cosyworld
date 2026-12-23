@@ -99,12 +99,12 @@ export function cardCamera(base, shot, a, b, w, h, floor) {
   const hands = shot.kind === "hands";
   const pip = shot.subject === "moth";
   const side = shot.side ?? (shot.left ? -1 : 1);
-  const scale = hands ? .45 : shot.kind === "reaction" ? .73 : pip ? .81 : 1.04;
+  const scale = hands ? .45 : shot.kind === "reaction" ? .73 : pip ? .81 : 1.24;
   const pixels = Math.min(h * (h < 480 ? scale * .65 : scale), w * (hands ? .87 : pip ? 1.22 : 1.46));
-  const top = h < 480 ? 30 : Math.max(65, h * (w < h ? .135 : pip ? .082 : .108));
+  const top = h < 480 ? 30 : Math.max(65, h * (w < h ? .135 : pip ? .082 : .088));
   const yaw = base[3] + (hands ? .1 : .165) * side;
   const range = hands ? 3.15 : 2.48 * (shot.kind === "face" ? portraitLens : 1);
-  const offset = side * (w < h ? .04 : .104) * w / pixels;
+  const offset = side * (w < h ? .04 : .084) * w / pixels;
   const c = Math.cos(yaw), s = Math.sin(yaw);
   const camera = [a.x - s * range - c * offset, a.y, a.z + c * range - s * offset, yaw];
   const lens = projectFoot(a, camera, w, h, floor);
@@ -122,6 +122,8 @@ export function followCamera(base, point, t, reverse) {
   return [point.x + c * x - s * z, base[1], point.z + c * z + s * x,
     base[3] + angle, 1 - .12 * weight];
 }
+
+export const closeUpPush = (elapsed, seconds = 4.5) => 1 + .04 * (1 - (1 - clamp(elapsed / seconds, 0, 1)) ** 2);
 
 export function cameraMove(duration = 510) {
   let key, from, current, start;

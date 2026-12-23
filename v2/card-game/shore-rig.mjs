@@ -3,9 +3,9 @@ import { secondaryMotion } from "./render/secondary.mjs";
 import { bendJoint } from "./shore-combat.mjs";
 import { foldSkirt, restPose } from "./shore-rest.mjs";
 import { portraitEnd, portraitView, shapePortrait } from "./render/face-view.mjs";
-import { portraitInk } from "./render/portrait-ink.mjs";
+import { panelEnds, portraitInk } from "./render/portrait-ink.mjs";
 import { sculptLocks } from "./render/sculpt-locks.mjs";
-import { beardSpans } from "./render/fiber-paths.mjs";
+import { beardSpans, laneCoordinates } from "./render/fiber-paths.mjs";
 import { cross, dot } from "./math.mjs";
 
 // The models bake a different shade into each hair lock. Under flat cel
@@ -27,6 +27,24 @@ function evenHair(colors, fibers, amount = 0.9) {
     if (!g) continue;
     for (let c = 0; c < size; c++)
       colors[size * i + c] += amount * (g.sum[c] / g.n - colors[size * i + c]);
+  }
+}
+
+function evenSkin(colors, size) {
+  const tones = new Map();
+  const end = Math.min(panelEnds.skin, colors.length / size);
+  for (let i = 0; i < end; i++) {
+    const key = Math.round(50 * colors[size * i]) + "," + Math.round(50 * colors[size * i + 1]);
+    const tone = tones.get(key) ?? { first: i, n: 0 };
+    tone.n++;
+    tones.set(key, tone);
+  }
+  const { first } = [...tones.values()].reduce((a, b) => (b.n > a.n ? b : a), { first: 0, n: 0 });
+  const main = [0, 1, 2].map(c => colors[size * first + c]);
+  for (let i = 0; i < end; i++) {
+    const depth = colors[size * i + 1] / Math.max(1e-4, main[1]);
+    const pull = 0.92 * Math.min(1, Math.max(0, (depth - 0.3) / 0.25));
+    for (let c = 0; c < 3; c++) colors[size * i + c] += pull * (main[c] - colors[size * i + c]);
   }
 }
 
@@ -371,16 +389,21 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       if (beards.length) gpuFibers = fibers.slice();
       for (const { start, size } of beards)
         for (let i = start; i < start + size; i++) gpuFibers.set([0, -127, 0, 1], 4 * i);
-      if (a.COLOR_0 !== undefined) evenHair(floats(a.COLOR_0), gpuFibers);
+      if (a.COLOR_0 !== undefined) {
+        evenHair(floats(a.COLOR_0), gpuFibers);
+        evenSkin(floats(a.COLOR_0), floats(a.COLOR_0).length / (positions.length / 3));
+      }
     }
-    let details;
+    let details, lanes;
     if (fibers) {
+      lanes = laneCoordinates({ indices: rawIndices, fibers: gpuFibers, positions });
       const ink = portraitInk(positions, appearance?.hair);
       details = new Uint8Array(ink.length / 3 * 4);
       for (let i = 0, j = 0; i < ink.length; i += 3, j += 4) {
         details[j] = ink[i];
         details[j+1] = ink[i+1];
         details[j+2] = ink[i+2];
+        details[j+3] = { old: 255, mature: 90 }[appearance?.age] ?? 0;
       }
     }
     const vertexCount = positions.length / 3;
@@ -427,6 +450,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         bind(6, (embroidery ?? positions).subarray(3 * startVertex, 3 * (startVertex + count)), 3, gl.FLOAT);
         bind(7, details.subarray(4 * startVertex, 4 * (startVertex + count)), 4, gl.UNSIGNED_BYTE);
         bind(8, gpuFibers.subarray(4 * startVertex, 4 * (startVertex + count)), 4, gl.BYTE, true);
+        bind(9, lanes.subarray(4 * startVertex, 4 * (startVertex + count)), 4, gl.BYTE, true);
       }
       attributes.forEach((name, location) => {
         const index = part.attributes[name];

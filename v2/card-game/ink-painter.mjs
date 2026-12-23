@@ -101,7 +101,7 @@ void main(){
   float press=.35+1.3*noise(pc*.021+vec2(3.,9.));
   float radius=mix(mix(1.,1.6,near),1.8,figure);
   float here=logDepth(pc);
-  float jump=0.,change=0.,mean=0.;
+  float jump=0.,change=0.,mean=0.,round=0.;
   bool mine=id>.7;
   for(int i=0;i<8;i++){
     float a=float(i)*.785398;
@@ -111,11 +111,12 @@ void main(){
     jump=max(jump,there-here);
     float other=tag(q);
     // A change of object counts only at a figure's edge.
-    if(mine||other>.7)change=max(change,abs(other-id));
+    if(mine||other>.7){change=max(change,abs(other-id));round+=.125*step(.05,abs(other-id));}
     mean+=there;
   }
   float crease=abs(mean/8.-here);
   float outline=max(smoothstep(.06,.09,jump),smoothstep(.035,.05,change));
+  if(round>0.)outline*=smoothstep(.02,.4,round);
   float fold=.35*smoothstep(.008,.014,crease)*(1.-outline)*(1.-ground)*(1.-figure);
   float line=max(outline,fold)*(.82+.18*noise(pc*.02+here));
   // Boldest on figures, thinner on walls and ground, gone on far land and the backdrop.

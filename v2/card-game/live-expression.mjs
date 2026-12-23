@@ -53,14 +53,14 @@ export function expressionTrack(id) {
   const face = { weights, nod: 0, tilt: 0, gaze: 0 };
   const eyesOut = { eye: 0, lid: 0, blink: 0 };
   let lastOpening = 0, lastTime = 0;
-  function sampleEyes(time, facing, fates, hold = 1.85, base = 0.49, smile = 0) {
+  function sampleEyes(time, facing, fates, hold = 1.85, base = 0.34, smile = 0) {
     const t = time * pace + 4.8 * offset;
     const direction = facing === "left" ? -1 : 1;
     const wild = fates?.mad || fates?.raving ? 1 : 0;
     const blink = (1 - wild) * blinkTrack(time, period, 2.75 * offset);
     const micro = 0.05 * (2 * hash(Math.floor(t * 3.1), 5) - 1);
     const eye = direction * Math.max(0.02, base - 0.3 * fixation(t, hold, 0.08, 3) + micro) * (1 - 0.15 * blink);
-    const lid = fates?.blind ? 1 : (1 - wild) * Math.min(1, blink + (1 - blink) * 0.08 * smile);
+    const lid = fates?.blind ? 1 : (1 - wild) * Math.min(1, blink + (1 - blink) * (0.1 + 0.08 * smile));
     eyesOut.eye = eye;
     eyesOut.lid = lid;
     eyesOut.blink = blink;
@@ -93,7 +93,7 @@ export function expressionTrack(id) {
     } else if (dt <= 0 || dt > 0.5 || fates?.mute) lastOpening = 0;
     const opening = speaking ? lastOpening : lastOpening * (1 - clamp(dt / 0.14));
     let smile = speaking ? 0.26 + 0.25 * stress : focus ? 0.44 : 0.12;
-    let brow = speaking ? 0.18 + 0.61 * stress : focus ? 0.56 : waiting ? 0.22 : 0.16 + 0.19 * stress;
+    let brow = speaking ? 0.18 + 0.61 * stress : focus ? 0.28 : waiting ? 0.22 : 0.16 + 0.19 * stress;
     if (speaking || reacting) {
       if (mood === "warm") {
         smile += reacting ? 0.24 : 0.1;
@@ -104,8 +104,8 @@ export function expressionTrack(id) {
       }
     }
     const hold = speaking ? 1.35 : focus ? 2.2 : 1.85;
-    const base = speaking ? 0.33 : waiting ? 0.42 : 0.49;
-    const gaze = direction * (base - 0.3 * fixation(t, hold, 0.6, 3));
+    const base = speaking ? 0.33 : waiting ? 0.36 : 0.34;
+    const gaze = direction * (base - 0.3 * fixation(t - 0.1, hold, 0.6, 3));
     const wild = fates?.mad || fates?.raving ? 1 : 0;
     const { eye, lid, blink } = sampleEyes(time, facing, fates, hold, base, smile);
     weights[0] = smile;
