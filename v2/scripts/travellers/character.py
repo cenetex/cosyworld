@@ -64,11 +64,11 @@ def traits(recipe):
         "lash": m,
         # Full lips part too far at rest.
         "part": 0.5 if recipe["mouthShape"] == "full" else 0,
-        "flank": 0.3 + 0.12 * m + 0.1 * old,
-        "temple": 0.24 * max(0.6, m) * (1 - 0.35 * old),
+        "flank": 0.3 + 0.1 * m,
+        "temple": 0.27 * max(0.6, m) * (1 - 0.35 * old),
         "bone": {"diamond": 0.45, "heart": 0.2, "round": 0.25}.get(head, 0) + 0.2 * old,
-        "hollow": 0.2 * m + 0.7 * old,
-        "jowl": 0.45 * old,
+        "hollow": 0.2 * m + 0.42 * old,
+        "jowl": 0.3 * old,
         "lips": -0.22 * m - 0.28 * old
         + soft * {"full": 0.06, "bow": 0.05, "wide": 0, "small": -0.15}[recipe["mouthShape"]],
     }
@@ -114,7 +114,7 @@ def feather(q, ids, t):
         y = middle + (1 + t["thick"]) * offset + t["flat"] * (level - middle) - t["drop"] + inner
         # Ride over the fuller skin nearer the eye and the nose bridge.
         moved = np.minimum(1, 2 * abs(y - q[i, 1]))
-        q[i, 2] += (0.1 + 0.12 * ease(3, 1.6, side[i])) * moved
+        q[i, 2] += (0.1 + 0.05 * ease(3, 1.6, side[i])) * moved
         q[i, 1] = y
     return q
 
@@ -139,7 +139,7 @@ def character(q, t):
     # Spread the bridge into the cheek, so its far side is not hidden at three quarters.
     bridge = ease(3.3, 0, side) * ease(3.4, 1.6, y) * ease(-3.2, 0.4, y) * front
     dz += 0.6 * t["bridge"] * bridge
-    dz += t["flank"] * bell(side - 1.9, 1.1) * bell(y + 1.0, 1.4) * front
+    dz += t["flank"] * bell(side - 1.9, 1.1) * bell(y + 1.1, 1.25) * front
     tip = bell(y + 3, 1.6) * bell(x, 1.9) * front
     dy -= 0.75 * t["nose"] * tip
     dz += 0.35 * t["nose"] * bell(y + 2.7, 1.2) * bell(x, 1.2) * front

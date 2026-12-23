@@ -211,6 +211,15 @@ class Faces(unittest.TestCase):
         self.assertGreater(len(set(moods)), 5)
         self.assertLess(max(moods.count(m) for m in set(moods)), len(moods) / 3)
 
+    def test_nose_reads_as_one_base(self):
+        """The nostrils sit in the shadow that is painted below the nose tip."""
+        head = local(BODY.p[:2438])
+        for name, recipe in {**RECIPES, **GREEKS}.items():
+            with self.subTest(face=name):
+                q = face_warp(dict(recipe, stageSculpt=True))(head, np.arange(2438))
+                marks = np.r_[2042:2055, 2300:2313]
+                self.assertLess(abs(q[665, 1] - 0.9 - q[marks, 1].mean()), 0.12)
+
     def test_far_eye_clears_the_outline(self):
         """Skin always shows beyond the far eye, from the front to 45 degrees."""
         faces = {"vale": None, **RECIPES, **GREEKS}
