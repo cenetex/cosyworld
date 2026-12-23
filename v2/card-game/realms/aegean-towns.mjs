@@ -705,7 +705,7 @@ export function aegeanView(art, name, night, berthed = false) {
     orchard(art,/wine|acharnae/.test(name),name==="attic-farm" ? 1 : 3);
   if (!grounds[name]) return;
   ground(art, name, /beach|thrace|landing|aulis|pagasae/.test(name) ? -2.9 : /areopagus|assembly|sanctuary/.test(name) ? -6.7 : -9.3);
-  landmark(art, name);
+  landmark(art, name, night);
 }
 
 function shade({quad},x,z,w,d,paint) {

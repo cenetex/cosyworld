@@ -3,7 +3,6 @@ import { buildTerrain, rgb } from "../v2/card-game/shore-terrain.mjs";
 import { theban, effects as shoreEffects } from "../v2/card-game/shore-materials.mjs";
 
 import {
-  sceneLights,
   sceneLink,
   sceneRegistry,
   scenes,
@@ -30,25 +29,12 @@ const world = {
 };
 
 describe("Registered 3D places", () => {
-  it("lights the mooring after dark without evicting the inland lanterns or rebuilding the coast", () => {
+  it("describes the same coast from every place, so its night is built once", () => {
     const style = night => coast.describe({ id: harbor, world, night }, known);
     const day = style(false);
     const night = style(true);
-    const key = JSON.stringify(night);
-    const quay = coast.camera(scenes.get(harbor), 1672, 941, shoreFloor(941));
-    const court = coast.camera(scenes.get("greek-courtyard"), 1672, 941, shoreFloor(941));
-    const light = sceneLights(night, quay, 0);
-    expect(light).toHaveLength(8);
-    expect(light.at(-1).slice(0, 3)).toEqual(night.quayLamp);
-    expect(sceneLights(night, quay, 0)).toEqual(light);
-    expect(sceneLights(night, quay, .4).at(-1)[3]).not.toBe(light.at(-1)[3]);
-    expect(sceneLights(night, court, .4)).toBe(night.lights);
-    expect(sceneLights(day, quay, 0)).toEqual([]);
-    const [noon, dusk, dark] = [12, 18, 20].map(hour => sceneLights(day, quay, 0, hour).reduce((sum, lamp) => sum + lamp[3], 0));
-    expect(noon).toBe(0);
-    expect(dusk).toBeGreaterThan(0);
-    expect(dark).toBeGreaterThan(dusk);
-    expect(JSON.stringify(night)).toEqual(key);
+    expect(day.lights).toEqual([]);
+    expect(coast.describe({ id: "greek-courtyard", world, night: true }, known).lights).toEqual(night.lights);
   });
   it("centers the harbor cast under one moon on a wide phone", async () => {
     const floor = shoreFloor(390);

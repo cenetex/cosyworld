@@ -35,7 +35,7 @@ import { cardActions } from "./cards.mjs";
 import { realmSite, crossing, offeredRoute, isCompany, travelEvent, realmWindow, belowWaterline } from "./realm-scenes.mjs";
 import { buildTerrain, landscapeCache } from "./shore-terrain.mjs";
 import { backdrop as placePainting } from "./scene.mjs";
-import { sceneLights, sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
+import { sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
 import { openSky, nightTilt, skyCamera } from "./night-camera.mjs";
 import { wideFrame } from "./realms/pond-camera.mjs";
 import { cameraMove, cardCamera, followCamera } from "./card-camera.mjs";
@@ -670,7 +670,7 @@ export function createShoreView({
       const light = stageLight(stage);
       const palette = state.palette = light.outside;
       state.colorAt(palette, light.hour);
-      const lights = gpu.sampleLights?.(camera, walk ? t : 1, light.hour) ?? sceneLights(style, camera, time, light.hour);
+      const lights = gpu.sampleLights?.(camera, walk ? t : 1, light.hour, time) ?? style.lights;
       const atmosphere = path.link?.form === "mirror" && path.a.id === "pond" ? walk.source : style;
       water.set(atmosphere.water ?? palette.water);
       air.set(atmosphere.air ?? palette.air);
@@ -714,8 +714,8 @@ export function createShoreView({
         const depth = path.mark("vale", shot.leg, shot.u).z - path.link.z;
         data[15] = Math.max(-1, Math.min(1, depth / 6)) - 2;
       }
-      writeShoreLights(data, lights, state);
-      if (state.night) for (let i = 0; i < Math.min(8, lights.length); i++) data[67 + 4 * i] *= 2.2;
+      const lamps = state.night ? lights.map(at => at.with(3, at[3] * 2.2)) : lights;
+      writeShoreLights(data, lamps, state);
       data[135] = Number(state.company && state.night);
       data.set(state.astro, 140);
       data[139] = walk ? t : 1;
@@ -728,7 +728,7 @@ export function createShoreView({
       gpu.grade = cityGrade(state.id, leaving.id, t);
       gpu.fog = fogView({
         ...fogBetween(leaving, here, t), time, camera, projection: floorMark.projection, air: palette.air,
-        lights: [shadows.subarray(12, 16), ...lights], beacons: gpu.beacons?.(walk ? t : 1),
+        lights: [shadows.subarray(12, 16), ...lamps], beacons: gpu.beacons?.(walk ? t : 1),
         sky: stage.dataset.exposure !== "underground", star: footing(state.traveler), origin: data.subarray(136, 139),
         tidal: /^greek-/.test(state.id) && stage.dataset.exposure !== "underground",
       });
