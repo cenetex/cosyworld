@@ -1,4 +1,4 @@
-export function panels({ indices, fibers, positions }) {
+export function panels({ indices, fibers, positions }, least = 9) {
   const count = positions.length / 3;
   const spans = new Int32Array(count),
     width = new Uint16Array(count);
@@ -19,7 +19,7 @@ export function panels({ indices, fibers, positions }) {
     const size = i - start + 1;
     const stride = width[start];
     const rings = stride > 2 && size % stride === 0 ? size / stride : 0;
-    if (size >= 9)
+    if (size >= least)
       result.push({
         start,
         size,

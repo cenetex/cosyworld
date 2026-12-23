@@ -126,7 +126,7 @@ class Face:
         depth = np.clip((-5.05 - q[inside, 1] - 0.09 * q[inside, 0] ** 2) / 0.7, 0, 1)
         self.shift[inside, 1] = -0.24 * bell(q[inside, 0], 1.5) * depth
         for part in NOSTRILS:
-            self.shift[part] += -0.3 * (self.rest[part] - self.rest[part].mean(0))
+            self.shift[part] += (self.rest[part] - self.rest[part].mean(0)) * [-0.35, -0.5, -0.4] + [0, 0, 0.1]
 
     def __call__(self, q, ids):
         return np.where(self.still[ids, None], self.rest[ids], purse(field(q) + self.shift[ids]))

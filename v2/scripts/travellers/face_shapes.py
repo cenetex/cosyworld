@@ -75,7 +75,7 @@ def features(pick):
 # Cheek centre offset and drop, depth and outline gain.
 CHEEK = (4.5, 5.2, 0.40, 0.03)
 # Depth of the plane the nose rises from, and the height it settles at.
-NOSE = (9.7, 0.62)
+NOSE = (9.7, 0.68)
 
 
 def bell(x, width):
@@ -178,6 +178,7 @@ def sculptor(recipe):
             + 0.14 * chin_round
             + 0.10 * bell(y + 6.95, 1.1) * bell(x, 2.6) * front
             - 0.22 * ridge
+            - 0.2 * bell(y - 0.3, 1.1) * bell(x, 0.9) * front
         )
         # Saturate what stands proud of the face so the nose ends in a dome.
         proud = np.maximum(result[:, 2] - NOSE[0], 0)
