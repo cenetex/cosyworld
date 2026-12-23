@@ -181,32 +181,6 @@ def hinge(pattern, sign, root):
     return bone
 
 
-def blindfold(trim, recipe):
-    w = recipe["face"][0]
-    t, f = np.meshgrid(np.linspace(-np.pi, np.pi, 49), np.linspace(-1, 1, 9))
-    pleat = np.sin(9 * f + 2.2 * t)
-    y = 0.46 + 2.48 * f - 0.83 * np.sin(t) + 0.4 * np.cos(3 * t)
-    x = (10.15 * w + 0.27 * pleat) * np.sin(t)
-    z = (11.45 + 0.29 * pleat) * np.cos(t) + np.exp(-18 * t * t) * (1.15 - 0.72 * f)
-    color = rgb("fff1d8") * (0.86 + 0.18 * pleat[..., None])
-    color[[0, -1]] = rgb("cb904c")
-    panel(trim, np.stack([x, y, z], axis=2), color, "Head")
-    for side in (-1, 1):
-        trim.bead([side * 10.2 * w, 1, -1], [1.72, 1.76, 1.9], "e8b256")
-        trim.cord(
-            [
-                [side * 10 * w, 1, -2],
-                [side * 12 * w, -4, -6],
-                [side * 12 * w, -11, -10],
-                [side * 17 * w, -18, -12],
-                [side * 15 * w, -24, -14],
-            ],
-            [1.2, 1.96, 2.4, 2, 0.13],
-            "efdfc1",
-            flat=0.4,
-        )
-
-
 def wrap(trim, recipe, tags, drop, bias):
     """Sweep a second cloth diagonally over the walkable Greek skirt."""
     dye, thread = rgb(recipe["lining"]), rgb(recipe["trim"])
@@ -345,8 +319,6 @@ def fit(body, metal, trim, recipe, tags):
         bone = hinge(body.pattern, sign, root)
         membrane(trim, key, sign, bone, root, True)
         membrane(trim, key, sign, bone, root, False)
-    if key == "blind":
-        blindfold(trim, recipe)
     if key == "exile":
         oar(trim)
         windswept(trim, recipe, 38, tags)

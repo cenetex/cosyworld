@@ -3,7 +3,7 @@ import { seenAs } from "./player-fate-art.mjs";
 import { shoreRig } from "./shore-rig.mjs";
 import { strokePart } from "./render/surface-ink.mjs";
 
-const mounts = { blindfold: "Head", "walking-staff": "Hand.R", "mouth-wrap": "Head" };
+const mounts = { "walking-staff": "Hand.R" };
 const has = (curses, ...names) => names.some(name => Object.hasOwn(curses, name));
 
 export function actorFates(world, id) {
@@ -23,23 +23,20 @@ export function actorFates(world, id) {
 
 export function wornAccessories(id, fates, held) {
   const worn = [];
-  if (fates?.blind && id !== "fate-blind") worn.push("blindfold");
+  if (fates?.blind || id === "fate-blind") worn.push("blindfold");
   if ((fates?.blind || fates?.exile) && !held && id !== "fate-exile") worn.push("walking-staff");
   if (fates?.mute && id !== "fate-mute") worn.push("mouth-wrap");
   return worn;
 }
 
-function outline({ positions }, staff) {
+function outline({ positions }) {
   const best = new Map();
   for (let i = 0; i < positions.length / 3; i++) {
-    const x = positions[3 * i], y = positions[3 * i + 1], z = positions[3 * i + 2];
-    const bin = staff ? Math.round(10 * y) : Math.round(8 * Math.atan2(x, z) / Math.PI);
-    const reach = staff ? x : Math.hypot(x, z) - Math.abs(y) * .2;
-    if (!(best.get(bin)?.[1] >= reach)) best.set(bin, [i, reach]);
+    const x = positions[3 * i], bin = Math.round(10 * positions[3 * i + 1]);
+    if (!(best.get(bin)?.[1] >= x)) best.set(bin, [i, x]);
   }
   const points = [...best].sort(([a], [b]) => a - b).map(([, [i]]) => i);
-  if (!staff) points.push(points[0]);
-  return [{ kind: "lamp", id: "accessory", points, width: staff ? 2.2 : 1.8, color: "#4a2a22", opacity: .86 }];
+  return [{ kind: "lamp", id: "accessory", points, width: 2.2, color: "#4a2a22", opacity: .86 }];
 }
 
 function orientStaff(matrix) {
@@ -62,24 +59,31 @@ export function accessoryKit(gl, bind, onReady) {
       .then(async bytes => {
         const parts = [];
         const rig = await shoreRig(gl, bytes, (material, _vao, mesh) => {
-          parts.push(strokePart(material, mesh, outline(mesh, name === "walking-staff")));
+          parts.push(strokePart(material, mesh, outline(mesh)));
         });
         if (disposed) return rig.dispose();
         ready.set(name, { rig, ink: bind(parts) });
         onReady?.();
       }, () => {});
   }
-  function mounted(model, id, fates, held) {
+  const inks = new Map();
+  function mounted(model, names) {
     const worn = [];
-    for (const name of wornAccessories(id, fates, held)) {
+    for (const name of names) {
+      if (!mounts[name]) continue;
       if (!ready.has(name)) load(name);
-      const raw = ready.get(name) && model.bone(mounts[name]);
-      if (raw) worn.push({ ...ready.get(name), matrix: name === "walking-staff" ? orientStaff(raw) : raw });
+      const kit = ready.get(name), raw = kit && model.bone(mounts[name]);
+      if (raw) worn.push({ ink: kit.ink, draw: kit.rig.draw, matrix: orientStaff(raw) });
+    }
+    for (const wrap of model.dress(names)) {
+      if (!inks.has(wrap)) inks.set(wrap, bind(wrap.strokes()));
+      worn.push({ ink: inks.get(wrap), draw: wrap.draw });
     }
     return worn;
   }
   mounted.dispose = () => {
     disposed = true;
+    for (const ink of inks.values()) ink.dispose();
     for (const kit of ready.values()) {
       kit?.rig.dispose();
       kit?.ink.dispose();

@@ -32,7 +32,7 @@ it("reads fates for accessories and resolves story forms to 3D models", async ()
   expect(fates).toMatchObject({ blind: true, mute: true, mad: false, doomed: false });
   expect(actorFates(world, "nobody")).toBeNull();
   expect(wornAccessories("greek-colonus-keeper", fates, null)).toEqual(["blindfold", "walking-staff", "mouth-wrap"]);
-  expect(wornAccessories("fate-blind", fates, "lamp")).toEqual(["mouth-wrap"]);
+  expect(wornAccessories("fate-blind", fates, "lamp")).toEqual(["blindfold", "mouth-wrap"]);
   for (const form of ["blind", "exile"]) {
     const actor = { id: "greek-colonus-keeper", pose: "speak", cutout: `./assets/greek-drama/oedipus-${form}.webp` };
     expect(stageRole(actor, world).role).toBe("greek-colonus-keeper-exile");

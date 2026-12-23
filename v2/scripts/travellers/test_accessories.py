@@ -16,7 +16,7 @@ class Accessories(unittest.TestCase):
         doc = json.loads(data[20 : 20 + length])
         extras = doc["asset"]["extras"]
         self.assertEqual(extras["units"], "m")
-        self.assertEqual(extras["anchor"], "Hand" if name == "walking-staff" else "Head")
+        self.assertEqual(extras["anchor"], "Hand")
         blob = data[28 + length :]
         self.assertEqual(struct.unpack_from("<I4s", data, 20 + length), (len(blob), b"BIN\0"))
         self.assertEqual(doc["buffers"], [{"byteLength": len(blob)}])
@@ -48,12 +48,6 @@ class Accessories(unittest.TestCase):
         return points
 
     def test_local_meshes(self):
-        for name in ("blindfold", "mouth-wrap"):
-            points = self.mesh(name)
-            self.assertLess(abs(points).max(), 0.30)
-            front = points[points[:, 2] > 0.065, 1]
-            self.assertGreater(len(front), 0)
-            self.assertEqual(np.median(front) < 0.055, name == "mouth-wrap")
         staff = self.mesh("walking-staff")
         self.assertAlmostEqual(staff[:, 1].min(), -0.982, delta=0.015)
         self.assertGreater(staff[:, 1].max(), 0.1)

@@ -6,24 +6,11 @@ from pathlib import Path
 
 import numpy as np
 from build import POND
-from fate_pack import blindfold
 from geometry import Trim, rgb, unit
 from glb import Pattern
 from greek_wardrobe import panel
 
 OUTPUT = POND / "cast"
-
-
-def mouth_wrap(trim):
-    t, f = np.meshgrid(np.arange(48) * np.pi / 24, np.linspace(-1, 1, 11))
-    front = np.maximum(0, np.cos(t))
-    fold = np.cos(8 * f + 1.6 * np.sin(2 * t))
-    y = -3.5 - 2.4 * front + (1.45 + 0.6 * front) * f
-    width = 9.8 + 0.7 * f + 0.16 * fold
-    depth = 10.35 + 0.38 * f + 0.16 * fold + 0.65 * front**12 * f**4
-    color = rgb("faebcf") * (0.87 + 0.13 * fold[..., None])
-    color[[0, -1]] = rgb("c9ab85")
-    panel(trim, np.stack([width * np.sin(t), y, depth * np.cos(t)], -1), color, "Head", True)
 
 
 def staff(trim):
@@ -106,15 +93,9 @@ def save(directory, key, trim):
 
 def build(directory=OUTPUT):
     directory.mkdir(parents=True, exist_ok=True)
-    eyes, mouth, cane = Trim(), Trim(), Trim()
-    blindfold(eyes, {"face": [1, 1]})
-    for values in eyes.parts[0][:3]:
-        grid = values.reshape(9, 49, 3)
-        grid[:, [0, -1]] = grid[:, [0, -1]].mean(1, keepdims=True)
-    mouth_wrap(mouth)
+    cane = Trim()
     staff(cane)
-    for key, trim in [("blindfold", eyes), ("mouth-wrap", mouth), ("walking-staff", cane)]:
-        save(directory, key, trim)
+    save(directory, "walking-staff", cane)
 
 
 if __name__ == "__main__":
