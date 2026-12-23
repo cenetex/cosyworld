@@ -1,5 +1,5 @@
 import { giantBlock, giantWall, moved, rubble, ruinTones } from "./giant-ruins.mjs";
-import { hearth, humanDoor, humanWindow, jug, lampLight, pottedGreen, washing } from "./ruin-homes.mjs";
+import { hearth, hollow, humanDoor, humanWindow, jug, lampLight, pottedGreen, washing } from "./ruin-homes.mjs";
 
 const floor = .65, toe = 5, slope = .64, thick = 1.9, back = -9.2;
 const mint = { day: "#bccab6", night: "#20222e", deep: "#6f8583" };
@@ -64,10 +64,14 @@ function stump(kit, tones, x, z, r, lift = 0) {
   for (const [d, s] of [[-.45, .34], [.35, .42]]) kit.box(tones.stone, [x + d * r, top + .1 + lift, z + r * .55], [s * 1.5, .3, .5], undefined, 1.05 * tones.k, d * .4);
 }
 
-function house({ box, quad }, { x0, x1, z, h, depth = 2, wall, band, lean = 0, tile, night }) {
+function house(kit, { x0, x1, z, h, depth = 2, wall, band, lean = 0, tile, night }, doors, panes = []) {
+  const { box, quad } = kit;
   const x = (x0 + x1) / 2, w = x1 - x0, k = night ? .62 : 1.15;
-  box(wall, [x, h / 2, z - depth / 2], [w, h, depth], undefined, k);
-  if (band) box(band, [x, .22, z - depth / 2 + .02], [w + .03, .44, depth], undefined, k);
+  hollow(kit, { x0, x1, y: 0, z, h, depth, wall, night, k }, [...doors, ...panes]);
+  for (const o of doors) humanDoor(kit, { z, night, deep: true, ...o });
+  for (const o of panes) humanWindow(kit, { z, night, deep: true, ...o });
+  const [first] = doors, gap = [first.x - first.w / 2 - .18, first.x + first.w / 2 + .18];
+  if (band) for (const [a, b] of [[x0, gap[0]], [gap[1], x1]]) if (b - a > .02) box(band, [(a + b) / 2, .22, z], [b - a + .03, .44, .05], undefined, k);
   if (!tile) return box(wall, [x, h + .06, z - depth / 2], [w + .16, .16, depth + .2], undefined, 1.12 * k);
   const [l, r] = [h + .1 + Math.max(0, lean), h + .1 + Math.max(0, -lean)];
   quad(tile, [[x0 - .15, l + .3, z - depth], [x1 + .15, r + .3, z - depth], [x1 + .15, r, z + .3], [x0 - .15, l, z + .3]], undefined, 1.1 * k);
@@ -81,25 +85,18 @@ function house({ box, quad }, { x0, x1, z, h, depth = 2, wall, band, lean = 0, t
 
 function village(kit, night) {
   const { box, quad, beam } = kit, k = night ? .62 : 1;
-  house(kit, { x0: -5.9, x1: -4.15, z: -4, h: 4.15, wall: paints.brick, band: paints.cream, night });
-  humanDoor(kit, { x: -4.75, y: 0, z: -4, w: .85, h: 1.75, night, paint: paints.teal, open: .3 });
-  humanDoor(kit, { x: -5.1, y: 2.35, z: -4, w: .75, h: 1.5, night, paint: paints.ochre });
+  house(kit, { x0: -5.9, x1: -4.15, z: -4, h: 4.15, wall: paints.brick, band: paints.cream, night }, [{ x: -4.75, y: 0, w: .85, h: 1.75, paint: paints.teal, open: .3 }, { x: -5.1, y: 2.35, w: .75, h: 1.5, paint: paints.ochre }]);
   box(hearth.oakLit, [-5, 2.28, -3.62], [1.9, .1, .85], undefined, k);
   for (const x of [-5.9, -5.45, -5, -4.55, -4.1]) beam(hearth.oak, [x, 2.3, -3.24], [x, 2.95, -3.24], .06);
   beam(hearth.oakLit, [-5.95, 2.96, -3.24], [-4.05, 2.96, -3.24], .08);
 
-  house(kit, { x0: -3.75, x1: -1.95, z: -4.7, h: 2.25, wall: paints.cream, tile: paints.teal, lean: .55, night });
-  humanDoor(kit, { x: -3.25, y: 0, z: -4.7, w: .8, h: 1.65, night, paint: paints.sage, open: .75 });
-  humanWindow(kit, { x: -2.4, y: 1.05, z: -4.7, w: .5, h: .6, night, paint: paints.brick });
+  house(kit, { x0: -3.75, x1: -1.95, z: -4.7, h: 2.25, wall: paints.cream, tile: paints.teal, lean: .55, night }, [{ x: -3.25, y: 0, w: .8, h: 1.65, paint: paints.sage, open: .75 }], [{ x: -2.4, y: 1.05, w: .5, h: .6, paint: paints.brick }]);
 
-  house(kit, { x0: -.7, x1: 1.5, z: -4.1, h: 1.86, wall: paints.mint, band: paints.brick, tile: paints.brick, lean: .75, night });
+  house(kit, { x0: -.7, x1: 1.5, z: -4.1, h: 1.86, wall: paints.mint, band: paints.brick, tile: paints.brick, lean: .75, night }, [{ x: .5, y: .14, w: .92, h: 1.62, paint: paints.brick, open: .32 }], [{ x: -.28, y: 1.02, w: .44, h: .62, paint: paints.teal }]);
   box(paints.cream, [.55, .07, -3.78], [1.7, .14, .7], undefined, k);
-  humanDoor(kit, { x: .5, y: .14, z: -4.1, w: .92, h: 1.62, night, paint: paints.brick, open: .32 });
-  humanWindow(kit, { x: -.28, y: 1.02, z: -4.1, w: .44, h: .62, night, paint: paints.teal });
   quad(paints.brick, [[-.49, 1.64, -4.07], [-.24, 1.64, -4.07], [-.34, 1.02, -4.07], [-.5, 1.02, -4.07]], undefined, night ? 1.2 : 1);
 
-  house(kit, { x0: 1.8, x1: 2.8, z: -4.3, h: .88, wall: paints.ochre, tile: hearth.oak, lean: .3, depth: 1.4, night });
-  humanDoor(kit, { x: 2.25, y: 0, z: -4.3, w: .56, h: .78, night, paint: paints.sage, open: .5 });
+  house(kit, { x0: 1.8, x1: 2.8, z: -4.3, h: .88, wall: paints.ochre, tile: hearth.oak, lean: .3, depth: 1.4, night }, [{ x: 2.25, y: 0, w: .56, h: .78, paint: paints.sage, open: .5 }]);
 }
 
 function dailyLife(kit, night) {

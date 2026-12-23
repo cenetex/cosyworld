@@ -34,7 +34,7 @@ export function atelier({ triangle, stroke, plant, solid, lamp }, random) {
     }
     finish?.();
   }
-  function turn(x, y, z, profile, paint, n = 16) {
+  function turn(x, y, z, profile, paint, n = 16, tag = 0) {
     let prev;
     for (const [height, radius, k] of profile) {
       const ring = steps(n, (a) => [
@@ -44,7 +44,7 @@ export function atelier({ triangle, stroke, plant, solid, lamp }, random) {
       ]);
       if (prev)
         for (let i = 0; i < n; i++)
-          quad(prev[i], prev[i + 1], ring[i + 1], ring[i], k || paint[i % paint.length]);
+          quad(prev[i], prev[i + 1], ring[i + 1], ring[i], k || paint[i % paint.length], tag);
       prev = ring;
     }
     return prev;
@@ -117,12 +117,12 @@ export function atelier({ triangle, stroke, plant, solid, lamp }, random) {
         return [x + side * (r * 1.12 + k * Math.sin(a)), y + h - s - r * .42 + k * Math.cos(a), z + r * 1.47];
       }), "#8b4a4a", 2.6);
   }
-  function room(x, y, front, w, h, depth, openings, { wall, side = wall, top = wall, lining = "#6a3f45", thick = .56, inside }) {
+  function room(x, y, front, w, h, depth, openings, { wall, side = wall, top = wall, lining = "#6a3f45", thick = .56, inside, lit }) {
     const l = x - w / 2, r = x + w / 2, t = y + h, back = front - depth, inner = front - thick;
     const finish = grouped ? null : solid?.([l, r, y, t, back, front]);
-    const panel = (a, b, c, d, k, z = front) => b - a > .001 && d - c > .001 && quad([a, c, z], [b, c, z], [b, d, z], [a, d, z], k);
-    const shut = (at, from, to, low, high, k, s) => quad([at, low, s > 0 ? from : to], [at, low, s > 0 ? to : from], [at, high, s > 0 ? to : from], [at, high, s > 0 ? from : to], k);
-    const flat = (a, b, near, far, v, k, up) => up ? quad([a, v, near], [b, v, near], [b, v, far], [a, v, far], k) : quad([a, v, far], [b, v, far], [b, v, near], [a, v, near], k);
+    const panel = (a, b, c, d, k, z = front, tag) => b - a > .001 && d - c > .001 && quad([a, c, z], [b, c, z], [b, d, z], [a, d, z], k, tag);
+    const shut = (at, from, to, low, high, k, s, tag) => quad([at, low, s > 0 ? from : to], [at, low, s > 0 ? to : from], [at, high, s > 0 ? to : from], [at, high, s > 0 ? from : to], k, tag);
+    const flat = (a, b, near, far, v, k, up, tag) => up ? quad([a, v, near], [b, v, near], [b, v, far], [a, v, far], k, tag) : quad([a, v, far], [b, v, far], [b, v, near], [a, v, near], k, tag);
     let at = l;
     for (const [u, sill, width, height] of openings.toSorted((a, b) => a[0] - b[0])) {
       const a = u - width / 2, b = u + width / 2, c = y + sill, d = Math.min(t, c + height);
@@ -143,14 +143,14 @@ export function atelier({ triangle, stroke, plant, solid, lamp }, random) {
     quad([r, y, back], [l, y, back], [l, t, back], [r, t, back], side);
     flat(l, r, front, back, t, top, true);
     const base = Math.max(y, .65) + .006, rear = back + .12;
-    const fade = ["#8f6353", "#6b4648", "#4c313d", "#382637"], deep = i => front - .01 + (rear - front) * (i / 4) ** 1.2;
-    for (let i = 0; i < 4; i++) flat(l + .12, r - .12, deep(i), deep(i + 1), base, fade[i], true);
-    flat(l + .12, r - .12, inner, rear, t - .08, "#2c1d2e", false);
-    panel(l + .12, r - .12, base, t, "#3a2536", rear);
-    panel(l + .12, r - .12, base, base + h * .28, "#54283a", rear + .006);
+    const glow = lit ? 4 : 0, fade = lit ? ["#7a4a35", "#5c3329", "#432422", "#331b20"] : ["#8f6353", "#6b4648", "#4c313d", "#382637"], deep = i => front - .01 + (rear - front) * (i / 4) ** 1.2;
+    for (let i = 0; i < 4; i++) flat(l + .12, r - .12, deep(i), deep(i + 1), base, fade[i], true, glow);
+    flat(l + .12, r - .12, inner, rear, t - .08, lit ? "#241219" : "#2c1d2e", false, glow);
+    panel(l + .12, r - .12, base, t, lit ? "#2c1620" : "#3a2536", rear, glow);
+    panel(l + .12, r - .12, base, base + h * .28, lit ? "#4a2224" : "#54283a", rear + .006, glow);
     for (const [u, s] of [[l + .12, 1], [r - .12, -1]]) {
-      shut(u, inner, (inner + rear) / 2, base, t, lining, s);
-      shut(u, (inner + rear) / 2, rear, base, t, "#472d3c", s);
+      shut(u, inner, (inner + rear) / 2, base, t, lit ? "#4f2a28" : lining, s, glow);
+      shut(u, (inner + rear) / 2, rear, base, t, lit ? "#381d23" : "#472d3c", s, glow);
     }
     const alone = !grouped;
     grouped = true;
@@ -229,8 +229,11 @@ export function atelier({ triangle, stroke, plant, solid, lamp }, random) {
     whole([x - w * .6, x + w * .6, y, y + h * 1.3 + w * .15, z - depth - .5, z + .6], () => sanctum(x, y, z, w, h, n, depth));
   }
   function idol(x, y, z, h) {
-    block(x, y, z, h * .42, h * .2, h * .34, "#7a4a50", "#e8c196", "#5b3942");
-    turn(x, y + h * .2, z, [[0, .17], [.08, .19], [.4, .12], [.52, .15], [.6, .06], [.64, .085], [.72, .08], [.78, .02]].map(([v, r]) => [v * h, r * h]), ["#a8703a", "#8a5434", "#c48c48"], 9);
+    const rear = z - Math.min(.38, h * .24);
+    for (const [r, k, d] of [[.62, "#4a2320", .02], [.46, "#6b321f", .03], [.32, "#8e4722", .04]])
+      quad([x - r * h, y, rear + d], [x + r * h, y, rear + d], [x + r * h * .7, y + h * .5 + r * h, rear + d], [x - r * h * .7, y + h * .5 + r * h, rear + d], k, 4);
+    block(x, y, z, h * .42, h * .2, h * .34, "#5c3329", "#a8703a", "#43241f", 4);
+    turn(x, y + h * .2, z, [[0, .17], [.08, .19], [.4, .12], [.52, .15], [.6, .06], [.64, .085], [.72, .08], [.78, .02]].map(([v, r]) => [v * h, r * h]), ["#96602f", "#6f4026", "#4c2a20", "#341c1c", "#341c1c", "#341c1c", "#4c2a20", "#7c4a29", "#a56c34"], 9, 4);
     for (const s of [-1, 1]) {
       block(x + s * h * .36, y, z + .1, .09, h * .3, .09, "#6d3f36");
       triangle([x + s * h * .36 - .09, y + h * .3, z + .12], [x + s * h * .36 + .09, y + h * .3, z + .12], [x + s * h * .36, y + h * .46, z + .12], "#ffb14e", 4);
@@ -246,7 +249,7 @@ export function atelier({ triangle, stroke, plant, solid, lamp }, random) {
     y += 1.1 * r;
     const antis = n < 4, inner = antis ? w * .94 : w - 2.1 * bay, cella = depth - (antis ? 1.1 : 1.9);
     const door = Math.min(bay * 1.25, h * .5), high = h * .78;
-    room(x, y, z - 1, inner, h, cella, [[x, 0, door, high]], { wall: near ? "#efbd8a" : "#c08a76", side: "#b0745f" });
+    room(x, y, z - 1, inner, h, cella, [[x, 0, door, high]], { wall: near ? "#efbd8a" : "#c08a76", side: "#b0745f", lit: true });
     for (const side of [-1, 1]) block(x + side * (door / 2 + .08), y, z - .96, .16, high, .16, "#f3cf9c", "#fff0c3", "#a86f5c");
     block(x, y + high, z - .93, door + .5, .16, .26, "#f8d09a", "#fff0c3", "#a86f5c");
     if (near) {

@@ -10,12 +10,47 @@ export function lampLight({ box, cylinder, beam }, [x, y, z], night, hang = .4) 
   box(hearth.iron, [x, y + .245, z], [.12, .02, .12]);
 }
 
-export function humanDoor({ quad, box, beam }, { x, y, z, w = 1.05, h = 1.9, night, open = .62, paint = hearth.madder }) {
+export function hollow({ quad, box }, { x0, x1, y, z, h, depth, wall, night, k = 1, thick = .34 }, holes) {
+  const t = y + h, back = z - depth, inner = z - thick, rear = back + .1;
+  const cuts = (ends, i) => [...new Set([...ends, ...holes.flatMap(o => i ? [o.y, Math.min(t, o.y + o.h)] : [o.x - o.w / 2, o.x + o.w / 2])])].toSorted((a, b) => a - b);
+  const face = (a, b, c, d, at, color, light) => quad(color, [[a, d, at], [b, d, at], [b, c, at], [a, c, at]], undefined, light);
+  const side = (x, n, near, far, c, d, color, light) => { const [p, q] = n > 0 ? [near, far] : [far, near]; quad(color, [[x, d, p], [x, d, q], [x, c, q], [x, c, p]], undefined, light); };
+  const level = (a, b, near, far, v, up, color, light) => { const [p, q] = up ? [far, near] : [near, far]; quad(color, [[a, v, p], [b, v, p], [b, v, q], [a, v, q]], undefined, light); };
+  const xs = cuts([x0, x1], 0), ys = cuts([y, t], 1);
+  for (let i = 1; i < xs.length; i++) for (let j = 1; j < ys.length; j++) {
+    const u = (xs[i - 1] + xs[i]) / 2, v = (ys[j - 1] + ys[j]) / 2;
+    if (!holes.some(o => Math.abs(u - o.x) < o.w / 2 && v > o.y && v < o.y + o.h)) face(xs[i - 1], xs[i], ys[j - 1], ys[j], z, wall, k);
+  }
+  side(x0, -1, z, back, y, t, wall, .8 * k);
+  side(x1, 1, z, back, y, t, wall, .72 * k);
+  face(x1, x0, y, t, back, wall, .6 * k);
+  level(x0, x1, z, back, t, true, wall, k);
+  for (const o of holes) {
+    const a = o.x - o.w / 2, b = o.x + o.w / 2, top = Math.min(t, o.y + o.h);
+    side(a, 1, z, inner, o.y, top, wall, .62 * k);
+    side(b, -1, z, inner, o.y, top, wall, .74 * k);
+    level(a, b, z, inner, top, false, wall, .5 * k);
+    level(a, b, z, inner, o.y + .004, true, wall, 1.05 * k);
+  }
+  const [l, r] = [x0 + .08, x1 - .08], warm = night ? 1.25 : 1, tone = night ? ["#c8702f", "#a5562c", "#8a4426", "#74351f"] : ["#3a2430", "#54343a", "#7a4f47", "#2a1b29"];
+  face(l, r, y, t, rear, tone[0], warm);
+  side(l, 1, inner, rear, y, t, tone[1], warm);
+  side(r, -1, inner, rear, y, t, tone[1], warm);
+  level(l, r, z, rear, y + .008, true, tone[2], warm);
+  level(l, r, inner, rear, t - .05, false, tone[3], warm);
+  for (const o of holes) {
+    const shelf = o.y + o.h * .52, a = Math.max(l, o.x - .35), b = Math.min(r, o.x + .45);
+    box(hearth.oak, [(a + b) / 2, shelf, rear + .1], [b - a, .05, .2]);
+    for (const [u, s] of [[.25, .16], [.62, .22]]) box(hearth.clay, [a + (b - a) * u, shelf + .02 + s / 2, rear + .1], [s * .8, s, .14]);
+  }
+}
+
+export function humanDoor({ quad, box, beam }, { x, y, z, w = 1.05, h = 1.9, night, open = .62, paint = hearth.madder, deep }) {
   const face = (a, b, c, d, dz, color, light) => quad(color, [[a, d, z + dz], [b, d, z + dz], [b, c, z + dz], [a, c, z + dz]], undefined, light);
   const l = x - w / 2, r = x + w / 2;
-  face(l, r, y, y + h, .02, night ? "#c8702f" : "#5a3230", night ? 1.25 : 1);
-  if (night) face(l + .12, r - .3, y, y + h * .8, .025, "#f0a24c", 1.5);
-  face(l + .1, l + .46, y + .5, y + .62, .03, night ? "#6b3428" : "#38242c", 1);
+  if (!deep) face(l, r, y, y + h, .02, night ? "#c8702f" : "#5a3230", night ? 1.25 : 1);
+  if (night && !deep) face(l + .12, r - .3, y, y + h * .8, .025, "#f0a24c", 1.5);
+  if (!deep) face(l + .1, l + .46, y + .5, y + .62, .03, night ? "#6b3428" : "#38242c", 1);
   for (const s of sides) box(hearth.oak, [x + s * (w / 2 + .09), y + h / 2, z + .08], [.18, h, .24]);
   box(hearth.oakLit, [x, y + h + .09, z + .1], [w + .62, .18, .3]);
   const wide = w * (1 - open);
@@ -24,9 +59,9 @@ export function humanDoor({ quad, box, beam }, { x, y, z, w = 1.05, h = 1.9, nig
   beam(hearth.iron, [r - wide + .06, y + h * .48, z + .13], [r - wide + .06, y + h * .54, z + .15], .04);
 }
 
-export function humanWindow({ quad, box }, { x, y, z, w = .6, h = .75, night, lit = true, paint = hearth.woad }) {
+export function humanWindow({ quad, box }, { x, y, z, w = .6, h = .75, night, lit = true, paint = hearth.woad, deep }) {
   const glow = night && lit;
-  quad(glow ? "#f3a94f" : "#3a2830", [[x - w / 2, y + h, z + .02], [x + w / 2, y + h, z + .02], [x + w / 2, y, z + .02], [x - w / 2, y, z + .02]], undefined, glow ? 1.7 : 1);
+  if (!deep) quad(glow ? "#f3a94f" : "#3a2830", [[x - w / 2, y + h, z + .02], [x + w / 2, y + h, z + .02], [x + w / 2, y, z + .02], [x - w / 2, y, z + .02]], undefined, glow ? 1.7 : 1);
   box(hearth.oak, [x, y + h / 2, z + .04], [.045, h, .04]);
   for (const t of [-.05, h + .05]) box(hearth.oakLit, [x, y + t, z + .08], [w + .26, .1, .2]);
   for (const s of sides) box(paint, [x + s * (w * .5 + .17), y + h / 2, z + .07], [.3, h, .05]);

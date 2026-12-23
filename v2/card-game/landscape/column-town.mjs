@@ -1,6 +1,6 @@
 import { rgb } from "../shore-terrain.mjs";
 import { chance } from "./giant-ruins.mjs";
-import { hearth, humanDoor, humanWindow, jug, washing } from "./ruin-homes.mjs";
+import { hearth, hollow, humanDoor, humanWindow, jug, washing } from "./ruin-homes.mjs";
 
 const tau = Math.PI * 2, sides = [-1, 1], floor = .65;
 const salmon = ["#de9079", "#d3836f", "#e79f86", "#cb7a6d"], raw = "#f3bfa0", groove = "#9c5560", ink = "#352a3e";
@@ -64,7 +64,6 @@ function capital({ quad, triangle, turn }, { x, y, z, r, half, high, seed }) {
 
 function house(art, { x, y, z, w, h, d, wall = lime, tile = teal, roof = "gable", door = -.2, seed, night }) {
   const { block, quad, triangle } = art, kit = toolsOf(art), front = z + d / 2, top = y + h, a = x - w / 2 - .18, b = x + w / 2 + .18;
-  block(x, y, z, w, h, d, wall, wall, lit(wall, .72));
   block(x, y, front - .02, w + .04, .22, .1, lit(tile, .8));
   if (roof === "gable") {
     for (const s of sides) triangle([a + .18, top, z + s * d / 2], [b - .18, top, z + s * d / 2], [x, top + w * .3, z + s * d / 2], wall);
@@ -77,8 +76,10 @@ function house(art, { x, y, z, w, h, d, wall = lime, tile = teal, roof = "gable"
     for (const u of [-.3, .34]) block(x + u * w, top + .16, z, .3 + .2 * chance(seed, u), .34, .36, hearth.clay);
   }
   const s = Math.min(1, h / 2.1);
-  humanDoor(kit, { x: x + door * w, y, z: front, w: .78 * s, h: 1.5 * s, night, open: .5, paint: seed % 2 ? hearth.madder : hearth.woad });
-  humanWindow(kit, { x: x + (door < 0 ? .28 : -.28) * w, y: y + h * .46, z: front, w: .52 * s, h: .56 * s, night, paint: tile });
+  const way = { x: x + door * w, y, z: front, w: .78 * s, h: 1.5 * s, night, deep: true }, pane = { x: x + (door < 0 ? .28 : -.28) * w, y: y + h * .46, z: front, w: .52 * s, h: .56 * s, night, deep: true };
+  hollow(kit, { x0: x - w / 2, x1: x + w / 2, y, z: front, h, depth: d, wall, night }, [way, pane]);
+  humanDoor(kit, { ...way, open: .5, paint: seed % 2 ? hearth.madder : hearth.woad });
+  humanWindow(kit, { ...pane, paint: tile });
 }
 
 function lantern({ block, stroke }, [x, y, z], s = 1, sway) {

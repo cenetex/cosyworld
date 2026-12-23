@@ -194,10 +194,13 @@ const courts = {
     const { block, stroke, triangle } = art;
     for (const s of sides) {
       post(art, s * 1.05, .65, -2.85, 2.3, .28);
-      face(art, s * 5.6, .65, -4, 2.4, 2.5, "#e8b486");
-      face(art, s * 5.6, .65, -3.99, 2.4, .6, "#b9452f");
-      for (const u of [-.55, .55]) face(art, s * 5.6 + u, 1.7, -3.98, .5, .8, "#4a2c3e");
-      pediment(art, s * 5.6, 3.15, -3.9, 1.45, .7, "#c46a4e", "#78423b");
+      art.room(s * 5.6, .65, -4, 2.4, 2.5, 1.3, [-.55, .55].map(u => [s * 5.6 + u, 1.05, .5, .8]), {
+        wall: "#e8b486", side: "#a8674a", thick: .4,
+        inside: () => {
+          for (const d of sides) art.quad([s * 5.6 + d * 1.4, 3.12, -3.9], [s * 5.6 + d * 1.4, 3.12, -5.35], [s * 5.6, 3.92, -5.35], [s * 5.6, 3.92, -3.9], d > 0 ? "#8e3f39" : "#aa4d42");
+          pediment(art, s * 5.6, 3.15, -3.9, 1.45, .7, "#c46a4e", "#78423b");
+        },
+      });
     }
     block(0, 2.95, -2.85, 2.6, .24, .36, linen, linen, shade);
     pediment(art, 0, 3.19, -2.66, 1.3, .5, "#23616b", "#a8382f");
@@ -354,7 +357,7 @@ const courts = {
   },
   "ion-court"(art) {
     const { block, stroke, triangle } = art, x = -.3, z = -3.75;
-    art.room(x, .65, z - .02, 2.9, 3.35, 2, [[x, .1, 1.64, 2.75]], { wall: "#c9a27c", side: "#8a5a52", inside: () => art.idol(x, .656, z - 1.45, 2.8) });
+    art.room(x, .65, z - .02, 2.9, 3.35, 1.35, [[x, .1, 1.64, 2.75]], { wall: "#c9a27c", side: "#8a5a52", lit: true, inside: () => art.idol(x, .656, z - .8, 2.8) });
     for (const s of sides) post(art, x + s * 1.35, .65, z + .12, 3.4, .34);
     block(x, 4.05, z + .1, 3.4, .42, .6, linen, linen, shade);
     for (let i = -4; i <= 4; i++) disc(art, x + i * .36, 4.26, z + .42, .12, i % 2 ? red : "#2c5a78");
