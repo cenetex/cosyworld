@@ -132,13 +132,28 @@ export function wearer({ positions, indices, fibers, joints, names }) {
     if (size === 389) kind.fill(6, start, start + size);
     if (rings === 12 && stride === 6 && head[joints[4 * start]]) kind.fill(3, start, start + size);
   }
+  const surface = [[], []];
+  for (let t = 0; t < indices.length; t += 3) if (kind[indices[t]] === 1 || kind[indices[t]] === 6)
+    surface[kind[indices[t]] === 1 ? 0 : 1].push(indices[t], indices[t + 1], indices[t + 2]);
+  const scalp = cover(field(), positions, surface[0]), neck = cover(field(), positions, surface[1]);
+  const clear = (i) => {
+    const [x, y, z] = at(i), theta = atan2(x, z - axisZ);
+    return hypot(x, z - axisZ) - max(sample(scalp, theta, y), sample(neck, theta, y));
+  };
+  const anchors = [];
+  for (const { start, size, stride, rings } of spans) {
+    if (start < panelEnds.lids || (kind[start] !== 3 && kind[start] !== 4)) continue;
+    const ids = Array.from({ length: size }, (_, k) => start + k);
+    const swings = ids.some((i) => kind[i] === 4);
+    if (!swings && ids.some((i) => clear(i) < 2)) continue;
+    kind.fill(4, start, start + size);
+    if (rings) anchors.push(...(swings ? ids.slice(0, stride) : ids).map(at));
+  }
   const groups = [[], [], [], [], [], [], []];
   for (let t = 0; t < indices.length; t += 3) groups[kind[indices[t]]].push(indices[t], indices[t + 1], indices[t + 2]);
-  const scalp = cover(field(), positions, groups[1]);
   let base = tip[1] - 0.7;
   const lip = sample(scalp, 0, seam[1] + 1);
   while (base > seam[1] + 1.4 && sample(scalp, 0, base) > lip + 0.45) base -= 0.1;
-  const neck = cover(field(), positions, groups[6]);
   const hair = cover(field(), positions, groups[3]);
   const tail = cover(field(), positions, groups[4]);
   const drape = [groups[5], groups[6]].reduce((grid, group) => cover(grid, positions, group), field());
@@ -150,8 +165,8 @@ export function wearer({ positions, indices, fibers, joints, names }) {
     strands.push(i);
     polar.push(atan2(x, z - axisZ), y, hypot(x, z - axisZ));
   }
-  const ends = new Float32Array(strands.length).fill(-Infinity), roots = new Float32Array(strands.length).fill(Infinity);
-  for (const { start, size, material } of spans) {
+  const locks = [], room = Float32Array.from(strands, clear);
+  for (const { start, size, stride, rings, material } of spans) {
     if (material <= 0 && kind[start] !== 3) continue;
     let low = Infinity, high = -Infinity;
     for (let i = start; i < start + size; i++) {
@@ -159,10 +174,7 @@ export function wearer({ positions, indices, fibers, joints, names }) {
       low = min(low, y);
       high = max(high, y);
     }
-    for (let i = start; i < start + size; i++) if (where[i] >= 0) {
-      ends[where[i]] = low;
-      roots[where[i]] = high;
-    }
+    if (where[start] >= 0) locks.push({ from: where[start], to: where[start] + size, low, high, beard: material < 2 && rings === 12 && stride === 6 });
   }
   const links = new Set();
   for (let t = 0; t < groups[3].length; t++) {
@@ -173,7 +185,7 @@ export function wearer({ positions, indices, fibers, joints, names }) {
   return {
     marks: { eye: eyes.reduce((sum, [, y]) => sum + y, 0) / eyes.length, brow, base, tip: tip[1], seam: seam[1], foot: foot[1] },
     skin: Uint16Array.from(groups[1]), scalp, ears: Uint8Array.from(kind.subarray(0, panelEnds.lids), (k) => k === 2),
-    neck, hair, tail, drape, strands: Uint16Array.from(strands), edges, ends, roots, polar: Float32Array.from(polar), positions,
+    neck, hair, tail, drape, strands: Uint16Array.from(strands), edges, locks, room, anchors, where, hairs: groups[3], polar: Float32Array.from(polar), positions,
   };
 }
 
@@ -280,7 +292,7 @@ export function tie(head, name) {
       for (let j = 0; j < across; j++) {
         const k = i * across + j, theta = columns[j];
         const taut = row[j] + 0.6 * (tight[j] - row[j]) + cloth;
-        const loose = max(0, sample(head.hair, theta, heights[k]) - taut);
+        const loose = max(0, sample(lying, theta, heights[k]) - taut);
         const room = 0.12 + 3.1 * smooth(0.95, 2.1, abs(theta));
         radius[k] = taut + room * (1 - exp(-loose / room));
       }
@@ -322,26 +334,54 @@ export function tie(head, name) {
   };
   const place = (theta, y) => reach(...locate(theta, y));
 
-  function gap(theta, y) {
-    const span = line(theta);
+  function gap(theta, y, span = line(theta)) {
     const upper = heightAt(span, 1), lower = heightAt(span, -1);
     return max(y - upper, lower - y);
   }
 
-  const bound = new Uint8Array(head.strands.length);
+  const count = head.strands.length, bound = new Uint8Array(count), ends = new Float32Array(count).fill(-Infinity);
+  const raised = Float32Array.from({ length: count }, (_, i) => head.polar[3 * i + 1]), loose = new Float32Array(count), beard = new Uint8Array(count);
+  const spans = Array.from({ length: count }, (_, i) => line(head.polar[3 * i]));
   for (let k = 0; k < head.edges.length; k += 2) {
     const [a, b] = head.edges.subarray(k, k + 2);
-    const [at, y] = head.polar.subarray(3 * a), over = head.polar[3 * b + 1];
-    const span = line(at);
+    const y = head.polar[3 * a + 1], over = head.polar[3 * b + 1], span = spans[a];
     if (min(y, over) < span.centre + span.half + 0.3 && max(y, over) > span.centre - span.half - 0.3) bound[a] = bound[b] = 1;
   }
-  bound.forEach((_, i) => {
-    const span = line(head.polar[3 * i]), low = head.ends[i] > heightAt(span, -1) - 1.3, high = head.roots[i] < heightAt(span, 1) + 2.2;
-    if (low || high) bound[i] = low && high ? 4 : low ? 2 : 3;
+  const jaw = line(0).centre < head.marks.tip;
+  const tied = head.anchors.filter(([x, y, z]) => y > heightAt(line(atan2(x, z - axisZ)), -1) + 0.4).map(([x, y, z]) => [atan2(x, z - axisZ), y, hypot(x, z - axisZ)]);
+  const nearest = (i) => {
+    const theta = head.polar[3 * i], y = head.polar[3 * i + 1], r = head.polar[3 * i + 2];
+    return Math.sqrt(tied.reduce((least, [a, b, c]) => min(least, (y - b) ** 2 + r * r + c * c - 2 * r * c * cos(theta - a)), Infinity));
+  };
+  const long = head.locks.map((lock) => {
+    let space = Infinity, under = 0, over = 0;
+    if (lock.beard) return 0;
+    for (let i = lock.from; i < lock.to; i++) {
+      const span = spans[i];
+      under = max(under, heightAt(span, -1) - lock.low);
+      over = max(over, lock.high - heightAt(span, 1));
+      if (gap(0, head.polar[3 * i + 1], span) < 1) space = min(space, head.room[i]);
+    }
+    return over > 0 && under > 5.5 && space < Infinity ? space : 0;
   });
+  const hanging = long.filter((space) => space > 0), airy = hanging.reduce((sum, space) => sum + space, 0) > 3 * hanging.length;
+  head.locks.forEach((lock, k) => {
+    const falls = airy && long[k] > 1.2;
+    for (let i = lock.from; i < lock.to; i++) {
+      const span = spans[i], low = heightAt(span, -1);
+      ends[i] = lock.low;
+      loose[i] = falls ? 1 : tied.length ? smooth(6, 3.5, nearest(i)) : 0;
+      beard[i] = lock.beard ? 1 : 0;
+      const short = !lock.beard && lock.low > low - 1.3, late = lock.high < heightAt(span, 1) + 2.2 && (!lock.beard || raised[i] > span.centre);
+      if (short || late) bound[i] = short && late ? 4 : short ? 2 : 3;
+      const lift = low + 1.6 - lock.high;
+      if (jaw && lock.beard && lift > 0 && lift < 4.2) raised[i] += lift * ((raised[i] - lock.low) / (lock.high - lock.low)) ** 1.3;
+    }
+  });
+  const lying = loose.some((v) => v >= 0.5) ? cover(field(), head.positions, head.hairs.filter((_, t) => loose[head.where[head.hairs[t - (t % 3)]]] < 0.5)) : head.hair;
 
-  function lean(theta, y, slope, hold = 0, end = Infinity) {
-    const d = gap(theta, y), span = line(theta);
+  function lean(theta, y, slope, hold = 0, end = Infinity, span = line(theta)) {
+    const d = gap(theta, y, span);
     const hang = y < span.centre ? smooth(5, 12, span.centre - span.half - end) : 0;
     if (d > 24) return [Infinity, Infinity];
     if (hold > 3 || (hold > 1 && (y < span.centre) === (hold === 2))) return [-0.6, -Infinity];
@@ -356,14 +396,22 @@ export function tie(head, name) {
   }
 
   const grip = Array.from(bound, (hold, i) => {
-    const [theta, y] = head.polar.subarray(3 * i);
-    const [offset, most] = lean(theta, y, 1.25, hold, head.ends[i]);
-    return offset < Infinity ? [...locate(theta, y), offset, most, sample(head.scalp, theta, y) + 0.35] : null;
+    const theta = head.polar[3 * i], y = raised[i];
+    const bare = max(sample(head.scalp, theta, y), sample(head.neck, theta, y)), d = gap(theta, y, spans[i]);
+    if (d > 24) return null;
+    if (loose[i] === 1) return d < 3 ? [...locate(theta, y), Infinity, 0, 0, 0.3 - 0.5 * max(0, d)] : null;
+    const [offset, most] = lean(theta, y, 1.25, hold, ends[i], spans[i]);
+    const below = jaw && beard[i] && d > -0.9 && d < 3 && y < spans[i].centre, least = below && d > 0 ? bare + 0.6 * smooth(-0.3, 0.6, d) * smooth(3, 1.5, d) : 0;
+    const over = below ? 0.43 * smooth(-0.1, 0.5, d) - 0.25 - 1.2 * max(0, d - 0.9) : -Infinity;
+    return offset < Infinity ? [...locate(theta, y), offset, most, sample(head.scalp, theta, y) + 0.35 + 0.35 * smooth(1.6, 2.2, abs(wrapped(theta))), over, least] : null;
   });
-  function hold(i) {
-    if (!grip[i]) return Infinity;
-    const [a, b, s, t, offset, most, least] = grip[i], edge = reach(a, b, s, t);
-    return max(edge + offset, min(least, edge + most));
+  function hold(i, r) {
+    if (!grip[i]) return r;
+    const [a, b, s, t, offset, most, bare, over, least] = grip[i], edge = reach(a, b, s, t);
+    if (offset === Infinity) return max(r, edge + over);
+    const limit = max(edge + offset, min(bare, edge + most));
+    const held = r > limit - 0.2 ? limit - 0.2 * exp(-max(0, r - limit + 0.2) / 1.5) : r;
+    return max(held + loose[i] * (r - held), least, edge + over);
   }
 
   const ceiling = max(...heights) + 2, bottom = min(...heights) - 2;
@@ -390,7 +438,7 @@ export function tie(head, name) {
     name, glasses: !!spec.glasses, position, normal, rest: position.slice(),
     color: Float32Array.from(colors), lanes: Int8Array.from(lanes), indices: Uint16Array.from(faces), paths,
     band: size,
-    hold,
+    hold, raised,
     fit(face) {
       measure(face);
       lay(position, normal);
@@ -433,7 +481,7 @@ export function tie(head, name) {
         const t = i / (count - 1), h = -0.35 - length * t;
         const shift = lean * (0.35 + 1.5 * t ** 0.8 + 0.25 * sin(5 * t + which));
         const theta = turn + shift / reach, level = y + h;
-        const free = sample(head.hair, theta, level), press = limit(theta, level, 1.2);
+        const free = sample(lying, theta, level), press = limit(theta, level, 1.2);
         const under = max(min(free, press + 0.2), sample(head.drape, theta, level), sample(skin, theta, level));
         reach = max(reach - 0.5 * (length / count), under + 0.4);
         return [reach, shift, h];
@@ -486,15 +534,17 @@ function facing(points, normals, n, w, start, closed) {
 export function pressHair(head, pieces, points, first) {
   let moved = false;
   head.strands.forEach((i, n) => {
-    const theta = head.polar[3 * n], y = head.polar[3 * n + 1], r = head.polar[3 * n + 2];
-    let most = Infinity;
-    for (const piece of pieces) most = min(most, piece.hold(n));
+    const theta = head.polar[3 * n], start = head.polar[3 * n + 1], from = head.polar[3 * n + 2];
+    let r = from, y = start;
+    for (const piece of pieces) {
+      r = piece.hold(n, r);
+      y += piece.raised[n] - start;
+    }
     const k = 3 * (i - first);
     let [a, b, c] = head.positions.subarray(3 * i, 3 * i + 3);
-    if (r > most - 0.2) {
-      const s = (most - 0.2 * exp(-max(0, r - most + 0.2) / 1.5)) / r;
-      const x = r * sin(theta), z = r * cos(theta);
-      [a, b, c] = [0, 1, 2].map((q) => 0.01 * (origin[q] + right[q] * x * s + up[q] * y + forward[q] * (axisZ + z * s)));
+    if (r !== from || y !== start) {
+      const x = r * sin(theta), z = axisZ + r * cos(theta);
+      [a, b, c] = [0, 1, 2].map((q) => 0.01 * (origin[q] + right[q] * x + up[q] * y + forward[q] * z));
     }
     if (abs(points[k] - a) + abs(points[k + 1] - b) + abs(points[k + 2] - c) < 2e-5) return;
     points[k] = a;
