@@ -47,7 +47,8 @@ def face_warp(recipe):
     details = recipe.get("details", ())
     cyclops = "cyclops" in details
     # Old lids sit lower at the outer corner. Bearded faces keep narrow eyes.
-    narrow = 0 if cyclops else 0.24 * age + 0.13 * ("beard" in details)
+    bearded = any(d.endswith("beard") for d in details)
+    narrow = 0 if cyclops else 0.24 * age + 0.13 * bearded
 
     def warp(q, ids=None):
         result = base(q)
@@ -72,6 +73,13 @@ def face_warp(recipe):
             )
         if ids is None:
             ids = np.arange(len(q))
+        if bearded and not cyclops:
+            # Trim the lash wing back to the corner of the eye.
+            for start in (3163, 3766):
+                wing = (ids >= start) & (ids < start + 49)
+                result[wing, 0] -= np.sign(x[wing]) * 0.7 * np.maximum(0, abs(x[wing]) - 5.0)
+            for start in (3269, 3872):
+                result[(ids >= start) & (ids < start + 34), 2] -= 1.2
         if recipe.get("freckles") is False:
             # Recess the two freckle panels without renumbering lid and lip anchors.
             spots = ((ids >= 2055) & (ids < 2180)) | ((ids >= 2313) & (ids < 2438))
@@ -305,9 +313,9 @@ def accessories(trim, recipe):
     w, h = recipe["face"][:2]
     for sign in [-1, 1]:
         if "hoops" in details:
-            trim.loop([sign * 8.3 * w, -6.1 * h, 1.4], [1.04, 1.84], 0.205, gold)
+            trim.loop([sign * 8.0 * w, -6.3 * h, 0.9], [1.04, 1.84], 0.205, gold)
         if "studs" in details:
-            trim.bead([sign * 8.4 * w, -4.4 * h, 1.5], [0.56] * 3, gold)
+            trim.bead([sign * 8.1 * w, -4.35 * h, 1.0], [0.56] * 3, gold)
         if "spectacles" in details:
             trim.loop(
                 [sign * 3.65 * w, 0.1, 9.85],
