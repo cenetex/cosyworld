@@ -361,18 +361,6 @@ function tauris({block,temple,stroke}) {
   block(0,1.34,-1.96,2.66,.15,.85,lime);
 }
 
-function terraces(art) {
-  const { block } = art;
-  for (let i=-2;i<=2;i++) {
-    const x=i*2.05,h=2.7-.25*i;
-    block(x,.08,-4.88,2.08,h,2.54,lime);
-    block(x,.65,-3.55,.75,1.62,.16,cedar);
-    block(x,2.27,-3.53,.99,.13,.22,ochre,lime);
-    roof(art,x,.09+h,-4.86,2.16,2.72,.45,clay,lime);
-  }
-  for (let i=0;i<3;i++) block(0,.65+i*.14,-2.87,7-i*.6,.14,2.24-i*.35,"#c99a72",lime);
-}
-
 function paintedTower({ quad, stroke }, x, h, z) {
   const at = (u, y, lift = .012) => [x+u, y, z+1.56-.77*(y-.24)/(h-.24)+lift];
   const band = (a, b, k, lift) => quad(at(-.85,a,lift),at(.85,a,lift),at(.85,b,lift),at(-.85,b,lift),k);
@@ -446,7 +434,7 @@ const towns = {
   "mycenae-palace": (art, name, closed, vessel, night) => mycenae(art, closed, night, vessel),
   eleusis: art => eleusis(art,false,false),
   "eleusis-lower-precinct": (art, name, closed) => eleusis(art,true,closed),
-  susa, troezen: terraces, delphi: sanctuary, "ion-court": ionCourt, tauris, "road-sacred-way": sacredWay,
+  susa, troezen: () => {}, delphi: sanctuary, "ion-court": ionCourt, tauris, "road-sacred-way": sacredWay,
   corinth: (art, name, closed, vessel, night) => columnTown(art, night),
   trachis: house, pherae: house,
   athens, acropolis: athens, "demos-house": athens, thinkery: athens,
@@ -556,7 +544,7 @@ const setbacks = {
   "argos-palace": [.85,0,1.17], "argos-sanctuary": [.85,-.52,1.07],
   trachis: [.85,0,1.48], pherae: [.85,-.24,1.46],
   athens: [.85,.22,.59], "demos-house": [.85,0,.71], thinkery: [.86,.12,.73],
-  tauris: [.85,3.42,1.88], troezen: [.85,0,.86],
+  tauris: [.85,3.42,1.88],
   "greek-camp": [.85,-2.29,1.32], "trojan-camp": [.85,0,1.02],
   "trojan-camp-lane": [.85,3.29,.46], "ajax-household": [.85,.6,.81],
 };
