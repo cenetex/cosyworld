@@ -17,7 +17,6 @@ import { celestialHorizon } from "./landscape/celestial-horizon.mjs";
 import { hillTowns } from "./landscape/hill-towns.mjs";
 import { fogAt } from "./black-fog.mjs";
 import { lastStone, seesLastStone } from "./landscape/last-stone.mjs";
-import { leaningSlab, slabLamps } from "./landscape/leaning-slab.mjs";
 import { giantLamp, giantsSeen, skylineGiant } from "./landscape/skyline-giants.mjs";
 import { countryside, solarTerraces } from "./landscape/countryside.mjs";
 import { cloudSea } from "./landscape/clouds.mjs";
@@ -399,9 +398,9 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
         lights: translate(mesh.lights.slice(), 4, cell),
       } : mesh;
       for (let i = 0; i < part.lights.length; i += 4) lamps.push([...part.lights.subarray(i, i + 4), cell.phase]);
-      if (set.id === "greek-troezen") {
-        const { night } = set, state = { night, lights: night ? slabLamps : [] };
-        for (const batch of cache("slab", { night }, () => buildTerrain(kit => leaningSlab(kit, night), state)))
+      if (mesh.stone) {
+        const { build, lights } = mesh.stone, { night } = set;
+        for (const batch of cache(build.name, { night }, () => buildTerrain(kit => build(kit, night), { night, lights: night ? lights : [] })))
           addBatch({ vertices: translate(batch.vertices.slice(), 9, cell), material: batch.material }, cell.phase);
       }
       for (const [x, y, z, p] of mesh.lamps ?? []) lamps.push([a + x * scale, b + y, c + z * scale, p, cell.phase, !set.night]);
@@ -428,10 +427,10 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
         const vertices = translate(batch.vertices.slice(), 9, cell);
         if (vertices.length) addBatch({ vertices, material: batch.material, source: set.materials[batch.material] }, cell.phase);
       }
-      for (const [x, y, z, p] of set.night && set.quayLamp ? [...set.lights, [...set.quayLamp, 1.16]] : set.lights)
-        lamps.push([x + cell.offset[0], y + cell.offset[1], z + cell.offset[2], p, cell.phase]);
-      if (!set.night) for (const [x, y, z, p] of set.dusk ?? [])
-        lamps.push([x + cell.offset[0], y + cell.offset[1], z + cell.offset[2], p, cell.phase, true]);
+      const lit = ([x, y, z, p], ...kind) => lamps.push([x + cell.offset[0], y + cell.offset[1], z + cell.offset[2], p, cell.phase, ...kind]);
+      for (const lamp of set.lights) lit(lamp);
+      if (!set.night) for (const lamp of set.dusk ?? []) lit(lamp, true);
+      else if (set.quayLamp) lit([...set.quayLamp, 1.16], false, true);
     }
   }
   function addPlan(batch, scale, phase, offset = origin) {
@@ -482,13 +481,14 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       if (views.length) hillTowns(kit, views, fixed, walk, style.night);
       celestialHorizon(kit, site, fixed, style);
     }));
-  return { batches, rooms, beacons: t => beacons.map(([lamp, phase]) => [...lamp, sceneryVisibility(phase, t)]), sampleLights: (camera, t, hour) => sceneryLights(lamps, camera, t, hour) };
+  return { batches, rooms, beacons: t => beacons.map(([lamp, phase]) => [...lamp, sceneryVisibility(phase, t)]), sampleLights: (camera, t, hour, time) => sceneryLights(lamps, camera, t, hour, time) };
 }
 
-export function sceneryLights(lamps, camera, t, hour = 12) {
+export function sceneryLights(lamps, camera, t, hour = 12, time = 0) {
   const visible = [];
-  for (const [x, y, z, power, phase, dusk] of lamps) {
-    const intensity = power * sceneryVisibility(phase, t) * (dusk ? 2.2 * fogAt(hour) : 1);
+  for (const [x, y, z, power, phase, dusk, flicker] of lamps) {
+    const flame = flicker ? 1 + .04 * Math.sin(3.1 * time) + .026 * Math.sin(7.3 * time) : 1;
+    const intensity = power * sceneryVisibility(phase, t) * flame * (dusk ? 2.2 * fogAt(hour) : 1);
     if (intensity > 0) visible.push([x, y, z, intensity]);
   }
   if (visible.length <= 8) return visible;

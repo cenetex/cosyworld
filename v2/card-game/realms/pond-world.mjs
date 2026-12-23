@@ -32,7 +32,7 @@ export function geometry() {
     lamps = [],
     lines = paintBuffer(11),
     palette = new Map();
-  let count = 0, moving;
+  let count = 0, moving, stone;
   const color = (k) => {
     if (typeof k !== "string") return k;
     if (!palette.has(k)) palette.set(k, rgb(k));
@@ -114,8 +114,10 @@ export function geometry() {
       lights.push(x, y, z, power);
     },
     lamp: (...at) => lamps.push(at),
+    stone(build, lights) { stone = { build, lights }; },
     pack: () => ({
       ...(lamps.length ? { lamps } : {}),
+      ...(stone && { stone }),
       ...(moving && { moving }),
       ...(trees.length ? { trees } : {}),
       lights: new Float32Array(lights),

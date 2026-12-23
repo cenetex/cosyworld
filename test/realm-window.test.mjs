@@ -324,3 +324,13 @@ it("kindles dusk lamps with the evening fog and leaves the others steady", () =>
   expect(late).toBeGreaterThan(early);
   expect(steady).toBe(1);
 });
+
+it("wavers only the open flame, a little, and never puts it out", () => {
+  const lamps = [[0, 1, 0, 1, "", false, true], [1, 1, 0, 1, ""]];
+  const powers = Array.from({ length: 60 }, (_, i) => sceneryLights(lamps, [0, 1, 4], 1, 23, i / 6).map(light => light[3]));
+  expect(new Set(powers.map(([flame]) => flame)).size).toBeGreaterThan(30);
+  for (const [flame, still] of powers) {
+    expect(Math.abs(flame - 1)).toBeLessThan(.07);
+    expect(still).toBe(1);
+  }
+});
