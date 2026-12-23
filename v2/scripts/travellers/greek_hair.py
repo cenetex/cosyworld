@@ -63,13 +63,13 @@ class Lip:
         return np.where((s > -0.01) & (t > -0.01) & (s + t < 1.01), z, -np.inf).max(1)
 
 
-def moustache(trim, w, h, tint, *, reach=4.4, drop=2.9, width=0.72):
+def moustache(trim, w, h, tint, *, reach=4.4, drop=2.9, width=0.72, curl=0):
     """Two locks that meet under the nose, lie on the lip and run into the beard."""
     lip = trim.lip
     f = np.linspace(0, 1, 12)
     for sign in (-1, 1):
         x = sign * w * (-0.25 + (reach + 0.25) * f)
-        y = lip.line(np.clip(x, -lip.corner, lip.corner)) + 0.42 - h * drop * f**3.2
+        y = lip.line(np.clip(x, -lip.corner, lip.corner)) + 0.42 - h * drop * f**3.2 + h * curl * f**5
         size = 0.02 + width * taper(f, tip=2.2, root=0.75, full=0.3)
         # Rest on the highest skin under the width of the lock.
         z = np.max([lip.front(x, y + k * size) for k in (-0.6, 0, 0.6)], axis=0)

@@ -147,6 +147,7 @@ GREEK_ACCENTS = {
     "greek-ismene": ("tide", "twists", None),
     "greek-creon": ("sun", "wisps", None),
     "greek-shipmaster": ("tide", "wisps", "tide"),
+    "greek-pagasae-pilot": ("tide", None, None),
     "greek-rhapsode": ("reed", "twists", "lyre"),
     "greek-story-aeschylus-eumenides-first": ("sun", "wisps", None),
     "greek-story-aeschylus-eumenides-second": ("vine", "wisps", None),

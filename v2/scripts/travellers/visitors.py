@@ -238,7 +238,7 @@ def costume(body, metal, trim, recipe, tags):
             trim.bead([-13+i*7, 104, 16.5], [3.7, 2.47, .83], "9d6537", "Hips")
             trim.bead([-13+i*7, 103, 17.5], [.69]*3, GILT, "Hips")
     if short == "willows-swede":
-        moustache(trim, *recipe["face"][:2], rgb("844020"), reach=4.3, drop=.75, width=.8)
+        moustache(trim, *recipe["face"][:2], rgb("844020"), reach=4.5, drop=.6, width=.85, curl=2.1)
     if short in ("staticwashere", "mira-meraki"):
         trim.cord([[-11, 146, 6], [-9, 141, 10], [-5, 130, 12], [0, 141, 10],
                    [1, 146, 6]], .34, "b1b3bc" if short == "staticwashere" else GILT, "Chest")
