@@ -50,9 +50,10 @@ it("replaces whole face and anchor buffers and preserves the rest of each vertex
   const ink = portraitInk(mesh.positions, mesh.appearance.hair);
   const details = Uint8Array.from([...face[7].data, ...body[7].data]);
   expect(details).toHaveLength(ink.length / 3 * 4);
-  const years = { old: 255, mature: 90 }[mesh.appearance.age] ?? 0;
+  const years = { old: 254, mature: 90 }[mesh.appearance.age] ?? 0;
   expect(years).toBeGreaterThan(0);
-  expect(details.every((v, i) => v === (i % 4 === 3 ? years : ink[i - Math.floor(i / 4)]))).toBe(true);
+  const traits = years + (mesh.appearance.frame === "man");
+  expect(details.every((v, i) => v === (i % 4 === 3 ? traits : ink[i - Math.floor(i / 4)]))).toBe(true);
 
   function pose(x, jaw) {
     uploads.length = 0;
