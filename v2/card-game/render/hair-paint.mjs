@@ -42,7 +42,7 @@ export const hairPaint = `
       c=mix(c,c*mix(vec3(.34,.29,.36),vec3(.66,.6,.62),fair),combed*pen);
       c*=1.-.35*(1.-.6*fair)*combed*smoothstep(.1,.95,-lane.z);
       float gleam=smoothstep(.55,.8,thin)*smoothstep(.45,.68,dash)*smoothstep(.0,.6,lockLight)*lit;
-      vec3 bronze=mix(vec3(.78,.5,.27),vec3(.16,.2,.32),dusk)*(1.-.8*fair);
+      vec3 bronze=mix(vec3(.78,.5,.27),vec3(.16,.2,.32),dusk)*(1.-.82*smoothstep(.1,.32,albedo.g)*(1.-smoothstep(.06,.2,albedo.r-albedo.b)));
       c+=combed*gleam*bronze*(.3+.9*albedo);
       c+=combed*bronze*.42*smoothstep(.5,.85,lockLight)*(1.-smoothstep(.12,.42,side))*smoothstep(.3,.6,dash);
     }
