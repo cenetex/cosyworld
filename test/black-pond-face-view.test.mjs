@@ -17,9 +17,9 @@ const panels = JSON.parse(
   bytes.toString("utf8", 20, 20 + bytes.readUInt32LE(12)),
 ).meshes[0].extras.panels;
 
-async function rig(id) {
+async function rig(id, edit = (data) => data) {
   vi.stubGlobal("createImageBitmap", async () => ({ close() {} }));
-  const data = readFileSync(new URL(id + ".glb", base));
+  const data = edit(readFileSync(new URL(id + ".glb", base)));
   const noop = () => {};
   const uploads = [];
   let tracking = false;
@@ -350,5 +350,76 @@ it("narrows the far half of face wear with the fold and hides the parts behind i
   expect(lens[1] - lens[0]).toBeGreaterThan(0.2 * (rest[1] - rest[0]));
   expect(temple[1]).toBeLessThan(lens[0]);
   expect(shaped(1)[0]).toEqual(all.slice(3 * portraitEnd, 3 * (portraitEnd + 24)));
+  model.dispose();
+});
+
+const heights = (points, i) =>
+  100 * upright.reduce((sum, f, k) => sum + f * (points[3 * i + k] - place(0, 0, 0)[k]), 0);
+
+it("tucks a far ear and its earring behind the cheek together and without a jump", async () => {
+  const { model, pose } = await rig("vale");
+  const [base, normals] = pose(0, { anime: false });
+  const gem = Array.from({ length: 12 }, (_, i) => [7.6 + 0.5 * Math.cos(i), -4.8 + 0.5 * Math.sin(i), 1]);
+  const all = new Float32Array(3 * (portraitEnd + 12));
+  gem.forEach((v, i) => all.set(place(...v), 3 * (portraitEnd + i)));
+  const [worn] = faceWear(all, [0, 3, 6, 9].map((start) => ({ start: portraitEnd + start, size: 3 })));
+  expect(worn).toMatchObject({ start: portraitEnd, size: 12, ear: { side: 1 } });
+  const far = Array.from({ length: 2438 }, (_, i) => i).filter((i) => i >= 1922 && sight(base, i, 0) > 5);
+  const show = (yaw) => {
+    const shaped = base.slice(), points = all.slice(3 * portraitEnd);
+    shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 })?.(points, undefined, undefined, worn.ear);
+    const cheek = (y) => Math.max(...Array.from({ length: 1922 }, (_, i) => i)
+      .filter((i) => Math.abs(heights(shaped, i) - y) < 0.7).map((i) => sight(shaped, i, yaw)));
+    return [
+      Math.max(...far.map((i) => sight(shaped, i, yaw) - cheek(heights(shaped, i)))),
+      Math.max(...gem.map((_, i) => sight(points, i, yaw))) - cheek(-4.8),
+    ];
+  };
+  let last = show(-0.1);
+  expect(last[0]).toBeGreaterThan(1);
+  expect(last[1]).toBeGreaterThan(1);
+  for (let yaw = -0.12; yaw > -1.5; yaw -= 0.02) {
+    const next = show(yaw);
+    next.forEach((value, k) => expect(Math.abs(value - last[k])).toBeLessThan(0.6));
+    if (yaw < -0.55) next.forEach((value) => expect(value).toBeLessThan(0.1));
+    last = next;
+  }
+  model.dispose();
+});
+
+it.each(humanAvatarIds)("runs %s's far cheek to the chin in one curve", async (id) => {
+  const { model, pose } = await rig(id);
+  const [base, normals] = pose(0, { anime: false });
+  const yaw = -0.6, shaped = base.slice();
+  shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 });
+  const edge = (y) => Math.max(...Array.from({ length: 1922 }, (_, i) => i)
+    .map((i) => sight(shaped, i, yaw) - 1.5 * Math.max(0, Math.abs(heights(shaped, i) - y) - 0.35)));
+  for (const y of [-3, -4, -5]) expect(edge(y)).toBeGreaterThan((edge(y - 1.5) + edge(y + 1.5)) / 2 - 0.25);
+  expect(edge(-2) - edge(0)).toBeLessThan(0.6);
+  model.dispose();
+});
+
+it.each(humanAvatarIds)("sets %s's lips forward of the hollow above the chin near profile", async (id) => {
+  const { model, pose } = await rig(id);
+  const [base, normals] = pose(0, { anime: false });
+  const yaw = -1.1, shaped = base.slice();
+  shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 });
+  const front = (lo, hi) => Math.max(...Array.from({ length: 2784 }, (_, i) => i)
+    .filter((i) => heights(shaped, i) > lo && heights(shaped, i) < hi).map((i) => sight(shaped, i, yaw)));
+  const seam = heights(shaped, 2504), deep = seam - heights(shaped, 0);
+  const hollow = front(seam - 0.45 * deep, seam - 0.3 * deep);
+  expect(front(seam - 0.15 * deep, seam + 0.15 * deep)).toBeGreaterThan(hollow + 0.1);
+  expect(front(seam - 0.9 * deep, seam - 0.55 * deep)).toBeGreaterThan(hollow - 0.1);
+  model.dispose();
+});
+
+it("loads and turns a model that carries no mesh extras", async () => {
+  const { model, pose } = await rig("vale", (data) => {
+    const at = data.indexOf('"extras":{"targetNames"');
+    expect(at).toBeGreaterThan(0);
+    data.write('"absent"', at);
+    return data;
+  });
+  expect(pose(0.5)[0].every(Number.isFinite)).toBe(true);
   model.dispose();
 });

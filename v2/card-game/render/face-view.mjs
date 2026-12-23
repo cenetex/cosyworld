@@ -164,7 +164,7 @@ function roundEye(position, parts, yaw, amount) {
   return gone;
 }
 
-function foldFarSide(position, yaw, amount) {
+function farFrame(position, yaw) {
   const sin = Math.sin(yaw), cos = Math.cos(yaw), side = yaw < 0 ? 1 : -1;
   const local = (i, points = position) => {
     const a = points[3 * i] * 100 + 7.90465064;
@@ -173,13 +173,104 @@ function foldFarSide(position, yaw, amount) {
     const x = dot(right, a, b, c), z = dot(forward, a, b, c);
     return [side * x, dot(up, a, b, c), z, side * (x * cos - z * sin)];
   };
+  const move = (points, i, across, dd) => {
+    const ds = side * across;
+    const dx = cos * ds + sin * dd, dz = cos * dd - sin * ds;
+    for (let n = 0; n < 3; n++) points[3 * i + n] += (right[n] * dx + forward[n] * dz) * 0.01;
+  };
+  return { side, sin: Math.abs(sin), cos, local, move };
+}
+
+function curve(values, floor) {
+  return (y) => {
+    const at = Math.max(0, Math.min(values.length - 1.001, (y - floor) * 2)), k = Math.floor(at);
+    return values[k] + (at - k) * (values[k + 1] - values[k]);
+  };
+}
+
+function rests(i, x) {
+  return i >= 1922 && i < panelEnds.skin && x > 5;
+}
+
+const reachOut = (y, s, k) => s - 1.5 * Math.max(0, Math.abs(y - 0.5 * k + 10) - 0.35);
+
+function soften(line, passes) {
+  for (; passes; passes--)
+    line = line.map((v, k) => (line[Math.max(0, k - 1)] + 2 * v + line[Math.min(line.length - 1, k + 1)]) / 4);
+  return line;
+}
+
+function easeBrow(position, { side, sin, cos, local, move }, rim, amount) {
+  const start = side > 0 ? 3906 : 3303;
+  const row = Array.from({ length: 27 }, (_, k) => local(start + 3 * k + 1));
+  const [inner, outer] = [row[0], row[26]], wide = outer[0] - inner[0];
+  const span = Math.max(0, Math.min(rim(outer[1]) - inner[3], cos * wide));
+  const flat = 1 - span / wide;
+  const arch = row.map(([x, y]) => y - inner[1] - ((outer[1] - inner[1]) * (x - inner[0])) / wide);
+  const mean = arch.reduce((sum, h) => sum + h, 0) / 27;
+  const depth = ([x, , z]) => z * cos - x * sin;
+  row.forEach((point, k) => {
+    const t = k / 26, s = inner[3] + span * t * (1.5 - 0.5 * t);
+    let n = row.findIndex((other) => other[3] >= s);
+    if (n < 0) n = row.reduce((best, other, i) => (other[3] > row[best][3] ? i : best), 0);
+    const drop = amount * flat * (arch[k] - mean) * 0.01;
+    for (let i = start + 3 * k; i < start + 3 * k + 3; i++) {
+      move(position, i, amount * (s - point[3]), amount * (depth(row[n]) + 1.2 * flat * flat - depth(point)));
+      for (let a = 0; a < 3; a++) position[3 * i + a] -= up[a] * drop;
+    }
+  });
+}
+
+function easeOutline(position, yaw, amount, bearded) {
+  const frame = farFrame(position, yaw), { local, move } = frame;
+  const edge = new Array(31).fill(-Infinity);
+  for (let i = 0; i < 1922; i++) {
+    const [x, y, z, s] = local(i);
+    if (x < 2 || z < -3) continue;
+    for (let k = 0; k < 31; k++) edge[k] = Math.max(edge[k], reachOut(y, s, k));
+  }
+  const line = edge.map((value, k) => {
+    let hull = value;
+    for (let i = Math.max(0, k - 13); i < k; i++)
+      for (let j = k + 1; j < 28 && j < k + 14; j++)
+        hull = Math.max(hull, edge[i] + ((edge[j] - edge[i]) * (k - i)) / (j - i));
+    return hull - Math.min(hull - value, 0.35 * bell((0.5 * k - 10) / 2.6));
+  });
+  const [from, to] = [curve(edge, -10), curve(soften(line, 2), -10)];
+  const ear = [];
+  let peek = 0;
+  for (let i = 0; i < panelEnds.lids; i++) {
+    const [x, y, z, s] = local(i);
+    if (x < 0 || z < -4) continue;
+    if (rests(i, x)) {
+      ear.push([i, s, y]);
+      peek = Math.max(peek, s - from(y) - amount * (to(y) - from(y)));
+      continue;
+    }
+    const share = amount * smooth(1, 2.4, x) * smooth(-4, -1, z) * smooth(-3.5, -0.5, s - from(y)) *
+      (bearded ? smooth(-4.4, -2.4, y) : smooth(-10, -8.5, y)) * smooth(5, 3.5, y);
+    if (share) move(position, i, share * (to(y) - from(y)), 0);
+  }
+  const tuck = amount * smooth(1.4, 0.4, peek);
+  const rim = (y) => from(y) + amount * (to(y) - from(y)) - 0.15;
+  easeBrow(position, frame, rim, amount);
+  if (tuck) for (const [i, s, y] of ear) move(position, i, -tuck * Math.max(0, s - rim(y)), 0);
+  return { tuck, rim };
+}
+
+function foldFarSide(position, yaw, amount, { tuck, rim }, bearded) {
+  const { side, sin, cos, local, move } = farFrame(position, yaw);
   const middle = [];
   for (let i = 0; i < 1922; i++) {
     const point = local(i);
     if (point[2] > 2 && Math.abs(point[0]) < 1.6) middle.push(point);
   }
-  const line = Array.from({ length: 34 }, (_, k) => {
-    const level = 0.5 * k - 6, reach = 1 + 0.6 * smooth(-2, 1, level);
+  const jaw = soften(Array.from({ length: 15 }, (_, k) =>
+    Math.max(...middle.map(([x, y, , s]) => reachOut(y, s, k) - Math.max(0, Math.abs(x) - 0.8)))), 1);
+  const line = Array.from({ length: 42 }, (_, k) => {
+    const level = 0.5 * k - 10, reach = 1 + 0.6 * smooth(-2, 1, level);
+    const lower = smooth(-3.2, -5.4, level);
+    if (lower === 1) return jaw[k];
     const sum = [0, 0, 0, 0, 0, 0, 0, 0, 0];
     for (const [x, y, , s] of middle) {
       const u = x - 0.3, v = y - level;
@@ -188,28 +279,30 @@ function foldFarSide(position, yaw, amount) {
     }
     const [n, u, v, uu, uv, vv, s, us, vs] = sum;
     const a = uu * vv - uv * uv, b = uv * v - u * vv, c = u * uv - uu * v;
-    return (a * s + b * us + c * vs) / (a * n + b * u + c * v);
+    const fit = (a * s + b * us + c * vs) / (a * n + b * u + c * v);
+    return lower ? fit + lower * (jaw[k] - fit) : fit;
   });
-  const profile = (y) => {
-    const at = Math.max(0, Math.min(32.999, (y + 6) * 2)), k = Math.floor(at);
-    return line[k] + (at - k) * (line[k + 1] - line[k]);
-  };
-  const move = (points, i, across, dd) => {
-    const ds = side * across;
-    const dx = cos * ds + sin * dd, dz = cos * dd - sin * ds;
-    for (let n = 0; n < 3; n++) points[3 * i + n] += (right[n] * dx + forward[n] * dz) * 0.01;
-  };
+  const profile = curve(line, -10);
   const sunk = smooth(0.6, 0.75, amount);
   for (let i = 0; i < panelEnds.lids; i++) {
     const [x, y, z, s] = local(i);
     if (x < 0 || z < -2) continue;
-    const share = amount * smooth(-5.6, -4.4, y) * smooth(9.6, 8.2, y);
+    const share = amount * (bearded ? smooth(-5.6, -4.4, y) : smooth(-10.6, -9.4, y)) * smooth(9.6, 8.2, y);
     if (!share) continue;
     const limit = profile(y) - 0.2 * Math.max(0, x - 0.4);
     move(position, i, -share * smooth(0, 0.5, x) * Math.max(0, s - limit),
-      -3 * (share * smooth(0.4, 1.4, x) + (i < panelEnds.lips ? 0 : sunk)));
+      -(i < panelEnds.skin || i >= panelEnds.lips ? 3 : 2) * (share * smooth(0.4, 1.4, x) + (i < panelEnds.lips ? 0 : sunk)));
   }
-  return (points, level, front) => {
+  return (points, level, front, ear) => {
+    if (ear) {
+      if (ear.side !== side) return;
+      let limit = Infinity;
+      for (let y = ear.low; y <= ear.high; y += 0.5)
+        limit = Math.min(limit, rim(y) - amount * Math.max(0, rim(y) - profile(y) + 0.2));
+      const across = -Math.max(tuck, amount) * Math.max(0, ear.x * cos + ear.z * sin - limit);
+      for (let i = 0; i < points.length / 3; i++) move(points, i, across, 0);
+      return;
+    }
     const edge = profile(level) - (front ? 0 : 0.5);
     for (let i = 0; i < points.length / 3; i++) {
       const [x, , , s] = local(i, points);
@@ -220,33 +313,49 @@ function foldFarSide(position, yaw, amount) {
 }
 
 export function faceWear(positions, spans) {
-  const worn = [];
-  for (const { start, size } of spans) {
+  const worn = [], ears = [];
+  for (const { start, size, material = 0 } of spans) {
     if (start < portraitEnd) continue;
-    const low = [Infinity, Infinity], high = [-Infinity, -Infinity];
+    const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
     for (let i = start; i < start + size; i++) {
       const a = positions[3 * i] * 100 + 7.90465064;
       const b = positions[3 * i + 1] * 100 - 163.98259427;
       const c = positions[3 * i + 2] * 100 - 0.22925112;
-      [dot(up, a, b, c), dot(forward, a, b, c)].forEach((v, k) => {
+      [dot(up, a, b, c), dot(forward, a, b, c), dot(right, a, b, c)].forEach((v, k) => {
         low[k] = Math.min(low[k], v);
         high[k] = Math.max(high[k], v);
       });
     }
-    if (low[0] < -4.2 || high[0] > 4.2 || high[1] < 8.5) continue;
+    const side = Math.sign(low[2]), out = Math.max(high[2], -low[2]);
+    if (!material && side * high[2] > 0 && Math.min(Math.abs(low[2]), Math.abs(high[2])) > 5 && out < 12 &&
+        low[0] > -13 && high[0] < -2.5 && low[1] > -2 && high[1] < 3.5) {
+      let ear = ears.find((item) => item.side === side);
+      if (!ear) ears.push((ear = { side, low: Infinity, high: -Infinity, x: 0, z: -Infinity }));
+      ear.low = Math.min(ear.low, low[0]);
+      ear.high = Math.max(ear.high, high[0]);
+      ear.x = Math.max(ear.x, out);
+      ear.z = Math.max(ear.z, high[1]);
+      const last = worn.at(-1);
+      if (last?.ear === ear && start - last.start - last.size < 4) last.size = start + size - last.start;
+      else worn.push({ start, size, ear });
+      continue;
+    }
+    if (size < 9 || low[0] < -4.2 || high[0] > 4.2 || high[1] < 8.5) continue;
     worn.push({ start, size, level: (low[0] + high[0]) / 2, front: low[1] > 8 });
   }
-  const level = worn.reduce((sum, item) => sum + item.level, 0) / worn.length;
-  return worn.map((item) => ({ ...item, level }));
+  const rims = worn.filter((item) => !item.ear);
+  const level = rims.reduce((sum, item) => sum + item.level, 0) / rims.length;
+  return worn.map((item) => (item.ear ? item : { ...item, level }));
 }
 
-export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
+export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], bearded = false) {
   const angle = Math.abs(yaw);
   const visible = 1 - smooth(1.66, 2.15, angle);
   if (!visible) return;
   const side = yaw < 0 ? -1 : 1;
   const turn = visible * smooth(0.06, 1.54, angle);
   const profile = visible * smooth(0.78, 1.48, angle);
+  const muzzle = bearded ? 0 : visible * smooth(0.6, 0.95, angle);
   const occlude = visible * smooth(0.88, 1.17, angle);
   const low = visible * Math.max(-1, Math.min(1, -pitch / 0.48));
   const [width, height, jawWidth = 1] = Array.isArray(face) ? face : [1, 1];
@@ -255,6 +364,8 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
   const cheekDepth = 0.16 + 0.06 * smooth(1.16, 0.89, height);
 
   const { bend, scale } = lipCurve(position);
+  const [seam, tip] = [2504, 0].map((i) =>
+    dot(up, position[3 * i] * 100 + 7.90465064, position[3 * i + 1] * 100 - 163.98259427, position[3 * i + 2] * 100 - 0.22925112));
 
   function warp(a, b, c, out) {
     const x = (side * a) / width,
@@ -287,6 +398,7 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
         x * smooth(-1, 1, x) * bell(x / 6) * bell((y + 5.55) / 2.85);
       const lip = bell((y + 5.55) / 2.15) * bell(x / 5.6);
       const smileArc = 0.14 * smooth(0.07, 1.86, radius);
+      const below = (seam - b) / (seam - tip);
       const lipX = Math.abs(a) * scale;
       const round = bend * (0.87 - lipX) * bell(lipX / 3.35);
       const dip = center * bell((y + 6.95) / 1.1);
@@ -302,6 +414,7 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
       dz +=
         turn * (-0.04 * dip - 0.59 * corner - 0.06 * mouth) +
         profile * (0.2 * jaw - 0.07 * chin) +
+        muzzle * bell(x / 3.4) * (0.42 * bell(below / 0.46) - 0.16 * bell((below - 0.37) / 0.27) + 0.28 * bell((below - 0.76) / 0.42)) +
         visible * (0.08 * lip - 0.05 * dip + 0.18 * jaw);
     }
     out[0] = a + front * dx;
@@ -357,6 +470,7 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
         normal[i + k] = (right[k] * dx + up[k] * dy + forward[k] * dz) / length;
   }
   const rounding = visible * smooth(0.02, 0.3, angle) * (1 - smooth(0.85, 1.15, angle));
+  const outline = easeOutline(position, yaw, visible * smooth(0.2, 0.5, angle), bearded);
   const gone = Math.max(...eyeParts.map((parts) => roundEye(position, parts, yaw, rounding) || 0));
-  if (gone) return foldFarSide(position, yaw, gone * visible);
+  if (gone || outline.tuck) return foldFarSide(position, yaw, gone * visible ** 2, outline, bearded);
 }

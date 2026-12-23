@@ -236,6 +236,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const mesh = nodes.findIndex(node => node.mesh === 0);
   const world = nodes.map(() => new Float32Array(16));
   const morphs = [], portrait = {}, worn = [];
+  const looks = meshes[0].extras?.appearance;
   let lastWeights, lastView, fold;
   const buffers = [], anchorArrays = [];
   function allocate() {
@@ -351,13 +352,13 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       if (!(region.hand ? sameHand : sameFace)) region.blendRegion(weights);
     const folded = fold;
     if (!sameFace)
-      fold = view && shapePortrait(portrait.POSITION, portrait.NORMAL, view, meshes[0].extras.appearance?.face);
+      fold = view && shapePortrait(portrait.POSITION, portrait.NORMAL, view, looks?.face, looks?.details?.some(d => d.endsWith("beard")));
     for (const region of morphs)
       if (!(region.hand ? sameHand : sameFace)) region.upload();
     if ((fold || folded) && !(sameFace && sameHand))
-      for (const { slot, start, rest, level, front } of worn) {
+      for (const { slot, start, rest, level, front, ear } of worn) {
         const points = rest.slice();
-        fold?.(points, level, front);
+        fold?.(points, level, front, ear);
         update(slot, 12 * (start - (slot.baseVertex ?? 0)), points);
       }
     if (!sameFace || !sameHand) {
@@ -406,7 +407,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       const mesh = { indices: rawIndices, fibers: gpuFibers, positions };
       const spans = panels(mesh);
       lanes = laneCoordinates(mesh, spans);
-      if (part.material === 0) wear = faceWear(positions, spans);
+      if (part.material === 0) wear = faceWear(positions, panels(mesh, 3));
       if (part.material === 0 && a.COLOR_0 !== undefined && a.NORMAL !== undefined)
         garmentWear({ ...mesh, normals: floats(a.NORMAL), colors: floats(a.COLOR_0) }, spans, lanes, portraitEnd);
       const ink = portraitInk(positions, appearance?.hair);
