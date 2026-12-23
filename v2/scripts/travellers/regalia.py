@@ -74,7 +74,7 @@ def _cut(trim, center, size, outline, color, turn=0):
 
 def _earrings(trim, recipe, jewel):
     # Use the same deformation as the skin, including the jaw at the lobes.
-    ears = np.array([[-8.05, -4.4, 0.9], [8.05, -4.4, 0.9]])
+    ears = np.array([[-8.05, -4.4, 0.7], [8.05, -4.4, 0.7]])
     face = recipe.get("face", (1, 1))
     if len(face) == 2:
         ears[:, :2] *= face

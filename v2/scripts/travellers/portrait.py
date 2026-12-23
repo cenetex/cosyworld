@@ -8,6 +8,7 @@ from drawn import smooth
 from face_shapes import bell, sculptor
 from geometry import local, rgb, rot, unit, world
 from hair_flow import BRAID_STRANDS, TAIL_LOCKS
+from neck import throat
 
 
 def age_factor(recipe):
@@ -41,14 +42,18 @@ def base_warp(recipe):
     return warp
 
 
+def bearded(recipe):
+    return any(d.endswith("beard") for d in recipe.get("details", ()))
+
+
 def face_warp(recipe):
     base = base_warp(recipe)
     age = age_factor(recipe)
     details = recipe.get("details", ())
     cyclops = "cyclops" in details
     # Old lids sit lower at the outer corner. Bearded faces keep narrow eyes.
-    bearded = any(d.endswith("beard") for d in details)
-    narrow = 0 if cyclops else 0.24 * age + 0.13 * bearded
+    trimmed = bearded(recipe)
+    narrow = 0 if cyclops else 0.24 * age + 0.13 * trimmed
 
     def warp(q, ids=None):
         result = base(q)
@@ -73,7 +78,7 @@ def face_warp(recipe):
             )
         if ids is None:
             ids = np.arange(len(q))
-        if bearded and not cyclops:
+        if trimmed and not cyclops:
             # Trim the lash wing back to the corner of the eye.
             for start in (3163, 3766):
                 wing = (ids >= start) & (ids < start + 49)
@@ -170,6 +175,7 @@ def sculpt(body, recipe):
                         max=np.maximum(delta.max(0), 0).tolist(),
                     )
         body.normal[face] = unit(body.normal[face])
+    throat(body, min(1, 0.7 * bearded(recipe) + 0.5 * (recipe.get("jawShape") == "strong")))
     c = body.color
     tone = rgb(recipe["skin"]) / rgb("e9a77a")
     for slot in ["neck", "hands", "complexion", "eyelids", "linerL", "linerR"]:
@@ -322,7 +328,7 @@ def accessories(trim, recipe):
         if "beard" in details and not recipe.get("greek"):
             if sign > 0:
                 jaw = recipe["face"][2]
-                greek_hair.clumps(trim, w, h, jaw, rgb("8a776c"), 3.4, 0.35, 0.45)
+                greek_hair.clumps(trim, w, h, jaw, np.maximum(rgb("8a776c"), rgb(recipe["hairColor"])), 3.4, 0.35, 0.45)
     if "spectacles" in details:
         trim.cord(
             [[-0.75 * w, 0.6, 9.85], [0, 0.96, 10.31], [0.75 * w, 0.6, 9.85]],
