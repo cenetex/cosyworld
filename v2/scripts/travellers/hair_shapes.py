@@ -36,10 +36,10 @@ def cut(trim, recipe, tint, rng):
         ponytail(do, lift)
     elif style == "coils":
         sides(do, burns=False, rows=1)
-        do.curls(58, lift=0.4 * lift, size=2.1, width=2.0, steps=9)
+        do.curls(42, lift=0.4 * lift, size=2.1, width=2.0, steps=9)
     elif style == "tousled" and not recipe.get("greek"):
         do.under()
-        do.curls(58, lift=0.45 * lift, size=2.4, width=2.4, reach=0.3, steps=9)
+        do.curls(40, lift=1.0 * lift, size=2.9, width=2.1, reach=0.3, steps=11, spring=0.45)
         for i, theta in enumerate((-1.0, -0.62, -0.2, 0.25, 0.68, 1.02)):
             do.spiral((0.8 * theta, 0.6), (theta, 1.12 + 0.36 * abs(theta) + 0.08 * (i % 2)), 0.8, size=0.7, turns=1.4,
                       steps=12, lift=1.8 * lift, phase=1.9 * i)
@@ -48,7 +48,7 @@ def cut(trim, recipe, tint, rng):
         short(do, -0.2, lift=1.3 * lift, flick=flick, curl=0.6, wild=4)
     elif style == "crop" and not recipe.get("greek"):
         sides(do, burns=False, rows=1)
-        do.curls(68, lift=0.3 * lift, size=1.7, width=1.7, steps=8)
+        do.curls(52, lift=0.3 * lift, size=1.7, width=1.7, steps=8)
     elif style == "crop":
         do.under(2.4, 2.2)
         short(do, 0.35, lift=0.25 * lift, flick=0.1, curl=0.4, width=1.9, fringe=0.9)
@@ -109,7 +109,7 @@ def short(do, part, *, lift, flick, curl, turns=1, width=2.4, fringe=1.0, wild=0
 def ponytail(do, lift):
     """Curls drawn up to a high tie, with corkscrews loose at brow and temple."""
     do.comb((np.pi, 0.95), part=0.3, lift=0.3, rows=5, steps=8, nape=6, fine=False)
-    do.curls(30, lift=0.9 * lift, size=2.0, width=1.65, steps=10)
+    do.curls(20, lift=0.9 * lift, size=2.0, width=1.65, steps=8, fill=12)
     for sign in (-1, 1):
         for i, (tip, low, hang) in enumerate(((0.45, 1.16, 0.5), (0.78, 1.28, 1.5), (1.02, 1.45, 5.5))):
             do.spiral((0.3 + sign * 0.15 * i, 0.55), (0.12 + sign * tip, low), hang * (1 if lift > 0.5 else 0.6),

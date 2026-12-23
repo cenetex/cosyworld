@@ -119,6 +119,7 @@ class Coiffure:
         self.trim, self.rng, self.tint = trim, rng, tint
         self.scale = np.array([*shape, 1.0])
         self.loft = 0
+        self.laid = []
 
     def add(self, root, tip, width, shade=1, thick=0.42, sides=6, tail=3.2, root_width=0.5, **flow):
         path, out = guide(root, tip, **flow)
@@ -127,6 +128,7 @@ class Coiffure:
     def lay(self, path, out, width, shade=1, thick=0.42, sides=6, tail=3.2, root_width=0.5, lens=0.6):
         path = seat(path, self.scale)
         t = np.linspace(0, 1, len(path))
+        self.laid.append(np.column_stack([path, width * taper(t, tip=tail, root=root_width)]))
         points, normals, faces = ribbon(
             path, out, 0.02 + width * taper(t, tip=tail, root=root_width), thick, sides, lens
         )
@@ -197,14 +199,57 @@ class Coiffure:
             self.add((theta, low - 0.75), (theta + 0.3 * hand, low), width * 0.32, 1.08, lift=lift, flick=3.0 * flick,
                      sway=0.5 * hand, curl=curl, phase=i, steps=9, sides=4, tail=2)
 
-    def curls(self, count, *, width=1.15, size=1.7, lift=0.9, reach=0.0, steps=11, start=0.0):
+    def scatter(self, count, low):
+        """Evenly spaced directions above a line that depends on the turn."""
+        i = np.arange(2400)
+        theta = (i * 2.39996 + np.pi) % (2 * np.pi) - np.pi
+        phi = np.arccos(1 - 1.95 * (i + 0.5) / len(i))
+        keep = phi < low(theta)
+        theta, phi = theta[keep], phi[keep]
+        rays = outward(theta, phi) * SKULL
+        picks = [0]
+        far = np.linalg.norm(rays - rays[0], axis=1)
+        while len(picks) < count:
+            picks.append(int(far.argmax()))
+            far = np.minimum(far, np.linalg.norm(rays - rays[picks[-1]], axis=1))
+        return list(zip(theta[picks], phi[picks], strict=True))
+
+    def fill(self, low, draw, *, most=26, gap=0.4):
+        """Draw small locks over the widest bare spots of the scalp."""
+        i = np.arange(1500)
+        theta = (i * 2.39996 + np.pi) % (2 * np.pi) - np.pi
+        phi = np.arccos(1 - 1.95 * (i + 0.5) / len(i))
+        keep = phi < low(theta)
+        theta, phi = theta[keep], phi[keep]
+        spots = (CENTRE + outward(theta, phi) * (SKULL + self.loft)) * self.scale
+        bare = np.full(len(spots), 99.0)
+        done = 0
+        for k in range(most + 1):
+            new = np.vstack(self.laid[done:])
+            done = len(self.laid)
+            # A buried root covers nothing.
+            v = (new[:, :3] / self.scale - CENTRE) / SKULL
+            down = np.arctan2(np.hypot(v[:, 0], v[:, 2]), v[:, 1])
+            rise = 10 * (np.linalg.norm(v, axis=1) - 1)
+            new = new[rise > surface(np.arctan2(v[:, 0], v[:, 2]), down, self.loft)]
+            if not len(new):
+                continue
+            far = np.linalg.norm(spots[:, None] - new[None, :, :3], axis=2) - 0.7 * new[:, 3]
+            bare = np.minimum(bare, far.min(1))
+            spot = int(bare.argmax())
+            if bare[spot] < gap or k == most:
+                return
+            draw(float(theta[spot]), float(phi[spot]), k)
+
+    def curls(self, count, *, width=1.15, size=1.7, lift=0.9, reach=0.0, steps=11, spring=0.15, fill=26):
         """Round comma curls over the whole scalp, each a clear C on the surface."""
-        for i in range(count):
-            theta = (i * 2.39996 + np.pi) % (2 * np.pi) - np.pi
-            low = trim_line(theta) - 0.06 + reach * ease(0.9, 1.3, abs(theta))
-            phi = np.arccos(np.cos(start) - (np.cos(start) - np.cos(low)) * (i + 0.5) / count)
+        def low(theta):
+            return trim_line(theta) - 0.1 + reach * ease(0.9, 1.3, abs(theta))
+
+        for i, (theta, phi) in enumerate(self.scatter(count, low)):
             self.snail(theta, phi, 1 if self.rng.random() < 0.5 else -1, width=width, size=size,
-                       lift=lift + 0.15 * (i % 3), steps=steps)
+                       lift=lift + spring * (i % 3), steps=steps)
+        self.fill(lambda a: low(a) + 0.07 * (abs(a) < 0.9), lambda a, b, i: self.snail(a, b, (-1) ** i, width=0.85 * width, size=0.75 * size, lift=0.6 * lift, steps=7), most=fill)
 
     def comma(self, theta, phi, hand, *, width, size, lift, rank=0, steps=11):
         """One round curl centred on a direction."""
@@ -228,7 +273,9 @@ class Coiffure:
         angle = self.rng.uniform(1.6, 3.6) - 5.2 * t
         r = self.near(size, 0.12) * (1.1 - 0.85 * t) / 10
         ray = unit(middle + np.outer(r * np.cos(angle) * hand, along) - np.outer(r * np.sin(angle), down))
-        rise = surface(theta, phi, self.loft) + 0.1 + lift * ease(0, 0.6, t)
+        # Follow the scalp under every point, so no side of the curl sinks in.
+        under = surface(np.arctan2(ray[:, 0], ray[:, 2]), np.arccos(np.clip(ray[:, 1], -1, 1)), self.loft)
+        rise = np.maximum(under, surface(theta, phi, self.loft) - 0.3) + 0.2 + lift * ease(0, 0.6, t)
         path = CENTRE + ray * (SKULL + rise[:, None])
         shade = self.rng.uniform(0.92, 1.06) * (0.72 + 0.38 * t)
         self.lay(path, ray + 0, self.near(width, 0.08), np.repeat(shade, 5)[:, None], 0.6, 5, 3, 0.6, 1.1)
@@ -375,6 +422,19 @@ def pad(q, amount):
     ray = np.stack([x, y, z], -1)
     ray /= np.linalg.norm(ray, axis=1, keepdims=True)
     return q + ray * swell(np.arctan2(x, z), np.arctan2(np.hypot(x, z), y), amount)[:, None]
+
+
+def under_band(q, shell):
+    """Keep the scalp cap inside a band, as the band only presses the locks."""
+    v = q - CENTRE
+    long = np.linalg.norm(v, axis=1)
+    ray = v / long[:, None]
+    e = v / SKULL
+    theta, phi = np.arctan2(e[:, 0], e[:, 2]), np.arctan2(np.hypot(e[:, 0], e[:, 2]), e[:, 1])
+    past = np.abs(phi - shell.rim(theta))
+    room = 1 / np.linalg.norm(ray / shell.radii, axis=1) - 0.75
+    hold = ease(0.4, 0.16, past)
+    return q + ray * (hold * np.minimum(0, room - long))[:, None]
 
 
 def hairline(q):

@@ -49,16 +49,44 @@ def cropped(do, lift):
     for i, (theta, low, hand) in enumerate(((-0.62, 1.16, 1), (-0.3, 1.12, -1), (0.02, 1.05, 1), (0.36, 1.13, 1), (0.68, 1.18, -1))):
         do.add((0.8 * theta + 0.1 * hand, 0.66), (theta, low), 1.35, 1.0 + 0.05 * (i % 2), thick=0.55, tail=2.6, base=0.7,
                lift=0.9 * lift, bow=0.12 * hand, curl=0.35, turns=1, phase=1.9 * i, flick=0.5, steps=10)
+    flowing(do, lift, 0.35)
 
 
 def tight(do, lift):
     """Small round curls over the whole head, trimmed clear of the ears."""
     sides(do, lift=0.05, width=1.2, rows=1)
     count = 48
+    for i, (theta, phi) in enumerate(do.scatter(count, lambda a: rim(a) - 0.12)):
+        do.snail(theta, phi, 1 if i % 3 else -1, width=1.9, size=1.85, lift=0.35 * lift, steps=7)
+    do.fill(lambda a: rim(a) - 0.12 + 0.07 * (abs(a) < 0.9), lambda a, b, i: do.snail(a, b, (-1) ** i, width=1.6, size=1.4, lift=0.2 * lift, steps=6))
+
+
+def flowing(do, lift, wave=0.2):
+    """Fill bare scalp with locks that follow the sweep to the nape."""
+    def draw(a, b, i):
+        side = 1 if a > 0 else -1
+        do.add((a - 0.42 * side, max(0.15, b - 0.2)), (a + 0.42 * side, b + 0.22), do.near(1.9, 0.08), 0.92 + 0.07 * (i % 2), lift=0.3 * lift,
+               base=float(surface(a, b, do.loft)) + 0.25, root_width=0.4, tail=2.6, curl=wave, phase=i, steps=8, sides=5)
+
+    do.fill(lambda a: rim(a) - 0.12, draw, most=16)
+
+
+def roots(do, part, lift, *, count=9, line=edge, long=0.5):
+    """Short locks that lift straight off the hairline and hide the cap's rim."""
     for i in range(count):
-        theta = float(turned(2.39996 * i))
-        phi = np.arccos(1 - (1 - np.cos(rim(theta) - 0.1)) * (i + 0.5) / count)
-        do.snail(theta, phi, 1 if i % 3 else -1, width=1.95, size=1.8, lift=0.35 * lift, steps=7)
+        a = part + 1.05 * (2 * i / (count - 1) - 1) * (1 - 0.1 * abs(part))
+        side = np.sign(a - part + 0.01)
+        do.add((a, line(a) + 0.03), (a + 0.3 * side, line(a) - long), do.near(1.9, 0.08), 0.96 + 0.06 * (i % 2), lift=0.35 * lift,
+               base=0.75 * lift + 0.15, root_width=0.8, tail=3, steps=7, sides=5)
+
+
+def flanks(do, lift, *, count=5):
+    """Locks over the ear that follow the sweep from the temple to the nape."""
+    for sign in (-1, 1):
+        for i in range(count):
+            f = i / (count - 1)
+            do.add((sign * (0.95 + 0.35 * f), 1.2 - 0.62 * f), (sign * (2.0 + 0.55 * f), 1.72 - 0.3 * f), do.near(2.0, 0.08), 0.9 + 0.07 * (i % 2),
+                   lift=0.35 * lift, base=do.loft * 0.9 + 0.1, settle=0.3, root_width=0.4, tail=3.2, curl=0.2, phase=i, steps=9, sides=5)
 
 
 def swept(do, lift, part):
@@ -73,14 +101,14 @@ def swept(do, lift, part):
             do.add((a, edge(a) - 0.02 - start), (tip, 1.62 - 0.12 * row + 0.1 * (i % 2)), do.near(width, 0.08), shade + 0.05 * (i % 2),
                    lift=(1.0 - 0.45 * abs(a)) * lift, base=base * lift, settle=1.1, root_width=0.35, tail=3.4, back=True,
                    curl=0.42, turns=1.5, phase=0.9 * i + row, steps=13)
-    # Fine strands ride the big waves, and two break forward at the parting.
+    # Fine strands ride the big waves.
     for i in range(5):
         a = part + 0.8 * (2 * i / 4 - 1)
         do.add((a, edge(a) - 0.12), (np.sign(a - part + 0.01) * (2.2 + 0.5 * (1 - abs(a))), 1.35), 0.6, 1.12, lift=0.8 * lift,
                base=0.9 * lift, settle=1.1, root_width=0.3, back=True, curl=0.42, turns=1.5, phase=0.9 * i, steps=12, sides=4)
-    for sign, low in ((-1, 1.16), (1, 1.10)):
-        do.add((part + 0.1 * sign, 0.72), (part + 0.42 * sign, low), 0.7, 1.05, base=0.8 * lift, settle=1.1, lift=0.5 * lift, bow=-0.15 * sign,
-               flick=0.6, tail=2, steps=10, sides=5)
+    roots(do, part, lift)
+    flanks(do, lift, count=4)
+    flowing(do, lift)
 
 
 def fringed(do, lift):
@@ -150,11 +178,15 @@ def clubbed(do, lift, tint):
     target = (np.pi, 2.0)
     do.comb(target, part=0.15, lift=0.6 * lift, rows=5, nape=5)
     knot(do, [0, -4.2, -10.6], [2.6, 2.4, 2.3], petals=4, tint=tint)
-    for i in range(5):
-        a = (i - 2) * 0.5
-        t = np.linspace(0, 1, 9)
-        path = np.column_stack([1.2 * a + 2.2 * a * t, -5.5 - (6.5 - abs(a)) * t, -11.2 - 1.2 * np.sin(2.4 * t)])
-        do.lay(path, np.tile([0.3 * a, 0.1, -1.0], (9, 1)), 1.15, 0.95 + 0.04 * (i % 2), 0.6, 5, 2.2, 0.6)
+    # The bound ends roll under into one soft, round club.
+    do.trim.bead([0, -7.6 * do.scale[1], -11.0], [2.3, 2.5, 1.9], 0.8 * tint, n=10)
+    for i in range(6):
+        a = 2 * np.pi * i / 6
+        t = np.linspace(0, 1, 10)
+        ring = 0.35 + 2.4 * np.sin(np.pi * (0.12 + 0.88 * t)) ** 0.8
+        path = np.column_stack([ring * np.sin(a), (-5.0 - 5.4 * t) * do.scale[1], -11.0 - 0.85 * ring * np.cos(a)])
+        out = np.tile([np.sin(a), 0, -np.cos(a)], (10, 1))
+        do.trim.add(*do.spread(path, out, 1.35 * np.sin(np.pi * (0.2 + 0.72 * t)) ** 0.6, 0.45), tint * (0.94 + 0.07 * (i % 2)), "Head")
 
 
 def knot(do, centre, radii, *, petals=6, tint, turn=2.0, axis=(0, 0.1, -1)):
