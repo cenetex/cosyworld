@@ -42,6 +42,8 @@ class Trim:
 
     def __init__(self):
         self.parts = []
+        # Parts outside the haircut that still shade as hair, such as beards.
+        self.hair = set()
 
     def add(self, p, normal, faces, color, bone):
         p = p.reshape(-1, 3)
