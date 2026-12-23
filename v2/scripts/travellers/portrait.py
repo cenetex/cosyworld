@@ -44,11 +44,18 @@ def base_warp(recipe):
 def face_warp(recipe):
     base = base_warp(recipe)
     age = age_factor(recipe)
-    cyclops = "cyclops" in recipe.get("details", ())
+    details = recipe.get("details", ())
+    cyclops = "cyclops" in details
+    # Old lids sit lower at the outer corner. Bearded faces keep narrow eyes.
+    narrow = 0 if cyclops else 0.24 * age + 0.13 * ("beard" in details)
 
     def warp(q, ids=None):
         result = base(q)
         x, y, z = q.T
+        if narrow:
+            aperture = np.clip((z - 2) * 0.26, 0, 1) * bell(y - 0.1, 2) * bell(abs(x) - 3.5, 3.4)
+            result[:, 1] -= narrow * (y - 0.1) * aperture
+            result[:, 1] -= 0.10 * age * np.maximum(0, abs(x) - 3) * aperture
         if age:
             front = np.clip((z - 2) * 0.26, 0, 1)
             cheek = bell(y + 5.6, 3.8)
@@ -298,9 +305,9 @@ def accessories(trim, recipe):
     w, h = recipe["face"][:2]
     for sign in [-1, 1]:
         if "hoops" in details:
-            trim.loop([sign * 8.25 * w, -5.48 * h, 2.69], [1.04, 1.84], 0.205, gold)
+            trim.loop([sign * 8.3 * w, -6.1 * h, 1.4], [1.04, 1.84], 0.205, gold)
         if "studs" in details:
-            trim.bead([sign * 8.12 * w, -4.19 * h, 2.8], [0.56] * 3, gold)
+            trim.bead([sign * 8.4 * w, -4.4 * h, 1.5], [0.56] * 3, gold)
         if "spectacles" in details:
             trim.loop(
                 [sign * 3.65 * w, 0.1, 9.85],
