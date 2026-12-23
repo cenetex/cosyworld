@@ -21,11 +21,11 @@ const panels = JSON.parse(
 const loadGreek = greekModels((file) =>
   new Response(readFileSync(new URL("../v2/card-game/" + file, import.meta.url))));
 
-async function rig(id) {
+async function rig(id, edit = (data) => data) {
   vi.stubGlobal("createImageBitmap", async () => ({ close() {} }));
-  const data = Object.hasOwn(greekCast, id)
+  const data = edit(Object.hasOwn(greekCast, id)
     ? Buffer.from(await loadGreek(id))
-    : readFileSync(new URL(id + ".glb", base));
+    : readFileSync(new URL(id + ".glb", base)));
   const noop = () => {};
   const uploads = [];
   let tracking = false;
@@ -476,7 +476,26 @@ it.each([["travellers", humanAvatarIds], ["Greeks", Object.keys(greekCast)]])(
   },
 );
 
+const over = (face, [x, y, z]) => {
+  const turns = face.map(([a, b], k) => {
+    const [c, d] = face[(k + 1) % 3];
+    return (c - a) * (y - b) - (d - b) * (x - a);
+  });
+  const area = turns[0] + turns[1] + turns[2];
+  if (!area || turns.some((turn) => turn * area < 0)) return false;
+  return face.reduce((sum, point, k) => sum + (turns[(k + 1) % 3] / area) * point[2], 0) > z;
+};
+
 it.each(humanAvatarIds)("shows %s's far eye whole or not at all", async (id) => {
+  const file = readFileSync(new URL(id + ".glb", base));
+  const list = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)));
+  const { count, bufferView } = list.accessors[list.meshes[0].primitives[0].indices];
+  const start = 28 + file.readUInt32LE(12) + (list.bufferViews[bufferView].byteOffset ?? 0);
+  const skin = [];
+  for (let k = 0; k < count; k += 3) {
+    const face = [0, 1, 2].map((j) => file.readUInt16LE(start + 2 * (k + j)));
+    if (Math.max(...face) < 1922) skin.push(face);
+  }
   const { model, pose } = await rig(id);
   const [rest, normals] = pose(0, { anime: false });
   for (const sign of [-1, 1]) {
@@ -484,17 +503,17 @@ it.each(humanAvatarIds)("shows %s's far eye whole or not at all", async (id) => 
     for (let degrees = 5; degrees <= 95; degrees += 0.5) {
       const yaw = (sign * degrees * Math.PI) / 180, shift = sign < 0 ? 600 : 0;
       const shaped = rest.slice();
-      const { fold } = shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 });
-      expect(Boolean(fold)).toBe(Boolean(folded) || Boolean(fold));
-      if (fold) {
+      shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 });
+      const depth = (i) => 100 * toward.reduce((sum, f, k) => sum + (f * Math.cos(yaw) + across[k] * Math.sin(yaw)) * shaped[3 * i + k], 0);
+      const flat = Array.from({ length: 2917 + shift }, (_, i) => [sight(shaped, i, yaw), 100 * local(shaped, i, upright), depth(i)]);
+      const eyeball = Array.from({ length: 133 }, (_, i) => flat[2784 + shift + i]);
+      const covered = eyeball.filter((point) => skin.some((face) => over(face.map((i) => flat[i]), point))).length / 133;
+      if (folded || covered > 0.5) {
         folded ||= degrees;
-        const depth = (i) => 100 * toward.reduce((sum, f, k) => sum + (f * Math.cos(yaw) + across[k] * Math.sin(yaw)) * shaped[3 * i + k], 0);
-        const middle = 2784 + shift + 66;
-        const skin = Array.from({ length: 1922 }, (_, i) => i).filter((i) =>
-          Math.hypot(sight(shaped, i, yaw) - sight(shaped, middle, yaw), 100 * (local(shaped, i, upright) - local(shaped, middle, upright))) < 1);
-        expect(Math.max(...skin.map(depth)) - depth(middle)).toBeGreaterThan(2);
+        expect(covered).toBe(1);
         continue;
       }
+      expect(covered).toBeLessThan(0.12);
       const eye = eyeAt(shaped, yaw, shift);
       expect(Math.min(eye.room, eye.lash)).toBeGreaterThan(0);
       expect((eye.front - eye.back) / (100 * span(rest, 2784 + shift, 2917 + shift, across))).toBeGreaterThan(1 / 3);
@@ -502,6 +521,77 @@ it.each(humanAvatarIds)("shows %s's far eye whole or not at all", async (id) => 
     expect(folded).toBeGreaterThan(30);
     expect(folded).toBeLessThan(55);
   }
+  model.dispose();
+});
+
+const heights = (points, i) =>
+  100 * upright.reduce((sum, f, k) => sum + f * (points[3 * i + k] - place(0, 0, 0)[k]), 0);
+
+it("tucks a far ear and its earring behind the cheek together and without a jump", async () => {
+  const { model, pose } = await rig("vale");
+  const [base, normals] = pose(0, { anime: false });
+  const gem = Array.from({ length: 12 }, (_, i) => [7.6 + 0.5 * Math.cos(i), -4.8 + 0.5 * Math.sin(i), 1]);
+  const all = new Float32Array(3 * (portraitEnd + 12));
+  gem.forEach((v, i) => all.set(place(...v), 3 * (portraitEnd + i)));
+  const [worn] = faceWear(all, [0, 3, 6, 9].map((start) => ({ start: portraitEnd + start, size: 3 })));
+  expect(worn).toMatchObject({ start: portraitEnd, size: 12, ear: { side: 1 } });
+  const far = Array.from({ length: 2438 }, (_, i) => i).filter((i) => i >= 1922 && sight(base, i, 0) > 5);
+  const show = (yaw) => {
+    const shaped = base.slice(), points = all.slice(3 * portraitEnd);
+    shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 }).fold?.(points, undefined, undefined, worn.ear);
+    const cheek = (y) => Math.max(...Array.from({ length: 1922 }, (_, i) => i)
+      .filter((i) => Math.abs(heights(shaped, i) - y) < 0.7).map((i) => sight(shaped, i, yaw)));
+    return [
+      Math.max(...far.map((i) => sight(shaped, i, yaw) - cheek(heights(shaped, i)))),
+      Math.max(...gem.map((_, i) => sight(points, i, yaw))) - cheek(-4.8),
+    ];
+  };
+  let last = show(-0.1);
+  expect(last[0]).toBeGreaterThan(1);
+  expect(last[1]).toBeGreaterThan(1);
+  for (let yaw = -0.12; yaw > -1.5; yaw -= 0.02) {
+    const next = show(yaw);
+    next.forEach((value, k) => expect(Math.abs(value - last[k])).toBeLessThan(0.6));
+    if (yaw < -0.55) next.forEach((value) => expect(value).toBeLessThan(0.1));
+    last = next;
+  }
+  model.dispose();
+});
+
+it.each(humanAvatarIds)("runs %s's far cheek to the chin in one curve", async (id) => {
+  const { model, pose } = await rig(id);
+  const [base, normals] = pose(0, { anime: false });
+  const yaw = -0.6, shaped = base.slice();
+  shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 });
+  const edge = (y) => Math.max(...Array.from({ length: 1922 }, (_, i) => i)
+    .map((i) => sight(shaped, i, yaw) - 1.5 * Math.max(0, Math.abs(heights(shaped, i) - y) - 0.35)));
+  for (const y of [-3, -4, -5]) expect(edge(y)).toBeGreaterThan((edge(y - 1.5) + edge(y + 1.5)) / 2 - 0.25);
+  expect(edge(-2) - edge(0)).toBeLessThan(0.6);
+  model.dispose();
+});
+
+it.each(humanAvatarIds)("sets %s's lips forward of the hollow above the chin near profile", async (id) => {
+  const { model, pose } = await rig(id);
+  const [base, normals] = pose(0, { anime: false });
+  const yaw = -1.1, shaped = base.slice();
+  shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 });
+  const front = (lo, hi) => Math.max(...Array.from({ length: 2784 }, (_, i) => i)
+    .filter((i) => heights(shaped, i) > lo && heights(shaped, i) < hi).map((i) => sight(shaped, i, yaw)));
+  const seam = heights(shaped, 2504), deep = seam - heights(shaped, 0);
+  const hollow = front(seam - 0.45 * deep, seam - 0.3 * deep);
+  expect(front(seam - 0.15 * deep, seam + 0.15 * deep)).toBeGreaterThan(hollow + 0.1);
+  expect(front(seam - 0.9 * deep, seam - 0.55 * deep)).toBeGreaterThan(hollow - 0.1);
+  model.dispose();
+});
+
+it("loads and turns a model that carries no mesh extras", async () => {
+  const { model, pose } = await rig("vale", (data) => {
+    const at = data.indexOf('"extras":{"targetNames"');
+    expect(at).toBeGreaterThan(0);
+    data.write('"absent"', at);
+    return data;
+  });
+  expect(pose(0.5)[0].every(Number.isFinite)).toBe(true);
   model.dispose();
 });
 
