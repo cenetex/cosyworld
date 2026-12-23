@@ -11,7 +11,7 @@ const berths = new Map([
   // The Scylla's docks: each berth is clear of the dock's own rocks, sheds and boats.
   ["greek-pagasae", { offset: [-4, -0.15, -6], quay: [[-4, -1], [-4, -2.55]], deck: astern }],
   ["greek-thrace", { offset: [4, -0.15, -6], quay: [[4, -1], [4, -2.55]], deck: astern }],
-  ["greek-tauris", { offset: [0, -0.15, -8.8], quay: [[0, -1], [0, -2.55]], deck: astern }],
+  ["greek-tauris", { offset: [-4.5, -0.15, -8.8], quay: [[-3.9, -1], [-3.9, -2.55]], deck: astern }],
   ["greek-ajax-landing", { offset: [4, -0.15, -6], quay: [[4, -1], [4, -2.55]], deck: astern }],
   ["greek-troy-beach", { offset: [-4.2, -0.15, -6], quay: [[-4.2, -1], [-4.2, -2.55]], deck: astern }],
   // Aulis: the ship lies behind the waiting tents' quay, clear of their pennant posts.

@@ -1,8 +1,8 @@
 const sun = "#ffdfa2";
 const tau = Math.PI * 2;
 const steps = (n, fn) => Array.from({ length: n + 1 }, (_, i) => fn(i / n, i));
-export function atelier({ triangle, stroke, plant, lamp }, random) {
-  let index = 0;
+export function atelier({ triangle, stroke, plant, solid, lamp }, random) {
+  let index = 0, grouped = false;
   const roll = () => random(index++);
   function quad(a, b, c, d, k, tag = 0) {
     triangle(a, b, c, k, tag);
@@ -19,6 +19,7 @@ export function atelier({ triangle, stroke, plant, lamp }, random) {
       c = [r, t, f],
       d = [l, t, b],
       e = [r, t, b];
+    const finish = grouped || t <= .66 ? null : solid?.([l, r, y, t, b, f]);
     quad([l, y, f], [r, y, f], c, a, k, tag);
     quad([l, y, b], [l, y, f], a, d, side, tag);
     quad([r, y, f], [r, y, b], e, c, side, tag);
@@ -31,6 +32,7 @@ export function atelier({ triangle, stroke, plant, lamp }, random) {
       stroke([rim(0.07, 1), [x, t - 0.009, f + 0.003], rim(0.89, 1)], "#cf996f", 1.07);
       if (h > 0.52) stroke([rim(1, 0.05), [r - 0.009, y + h * 0.42, f], rim(1, 0.97)], "#b27b64", 1.32);
     }
+    finish?.();
   }
   function turn(x, y, z, profile, paint, n = 16) {
     let prev;
@@ -47,7 +49,18 @@ export function atelier({ triangle, stroke, plant, lamp }, random) {
     }
     return prev;
   }
+  function whole(box, build) {
+    if (grouped) return build();
+    const finish = solid?.(box, true);
+    grouped = true;
+    build();
+    grouped = false;
+    finish?.();
+  }
   function column(x, y, z, h, r) {
+    whole([x - r, x + r, y, y + h, z - r, z + r], () => shaft(x, y, z, h, r));
+  }
+  function shaft(x, y, z, h, r) {
     const marble = [
       "#ffdfa2",
       "#f3c08c",
@@ -156,44 +169,51 @@ export function atelier({ triangle, stroke, plant, lamp }, random) {
       );
     }
   }
-  function temple(x, y, z, w, h, n) {
-    const r = (w / n) * 0.155;
-    for (let i = 0; i < 3; i++)
-      block(
-        x,
-        y + i * r * 0.37,
-        z,
-        w + ((0.7 - i * 0.2) * w) / n,
-        r * 0.38,
-        2.1 - i * 0.31,
-        "#c79175",
-        "#f9d49e",
-        "#805c6c",
-      );
-    y += 1.1 * r;
-    block(x, y, z - 1, w, h, 0.3, z > -8 ? "#d99a72" : "#754757");
-    if (z > -8) {
-      facade(x, y, z - .845, w, h, { pier: "#ffdcae", band: "#bd4f38", ground: "#efbd8a" });
-      block(x, y, z - .79, w / n * .72, h * .76, .08, "#3b2638", "#3b2638", "#3b2638");
-      for (const side of [-1, 1]) block(x + side * w / n * .4, y, z - .76, .09, h * .76, .12, "#e8b486");
-      block(x, y + h * .76, z - .76, w / n * .98, .11, .14, "#f8d09a");
+  function temple(x, y, z, w, h, n, depth = Math.min(1.2 * w, 5.6)) {
+    whole([x - w * .6, x + w * .6, y, y + h * 1.3 + w * .15, z - depth - .5, z + .6], () => sanctum(x, y, z, w, h, n, depth));
+  }
+  function sanctum(x, y, z, w, h, n, depth) {
+    const bay = w / n, r = Math.min(h / 10.5, bay * .25), s = h / 3, near = z > -8;
+    const middle = z - depth / 2, back = z - depth, eave = y + 1.1 * r + h * 1.125, ridge = eave + w * .15;
+    for (let i = 0; i < 3; i++) {
+      const out = (.95 - i * .22) * bay;
+      block(x, y + i * r * .37, middle, w + out, r * .38, depth + out, "#c79175", "#f9d49e", "#805c6c");
     }
-    for (let i = 0; i < n; i++) column(x + w * ((i + 0.5) / n - 0.5), y, z, h, r);
-    frieze(x, y + h, z, w + 0.08, h / 3);
-    const t = y + h * 1.12,
-      b = z + 0.12 * h;
-    const roof = [
-      [x - w * 0.55, t, b],
-      [x, t + w * 0.143, b],
-      [x + w * 0.55, t, b],
-    ];
-    triangle(...roof, "#aa4d42");
-    triangle(
-      [x - w * 0.45, t + 0.06, b + 0.01],
-      [x, t + w * 0.12, b + 0.01],
-      [x + w * 0.45, t + 0.06, b + 0.01],
-      "#713443",
-    );
+    y += 1.1 * r;
+    const antis = n < 4, inner = antis ? w * .94 : w - 2.1 * bay, cella = depth - (antis ? 1.1 : 1.9);
+    block(x, y, z - 1 - cella / 2, inner, h, cella, near ? "#d99a72" : "#754757", undefined, "#9a6358");
+    if (near) facade(x, y, z - .99, inner, h, { pier: "#ffdcae", band: "#bd4f38", ground: "#efbd8a" });
+    block(x, y, z - .97, bay * .8, h * .76, .1, "#3b2638", "#3b2638", "#3b2638");
+    for (const side of [-1, 1]) block(x + side * bay * .45, y, z - .93, .1, h * .76, .14, "#e8b486");
+    block(x, y + h * .76, z - .93, bay * 1.1, .12, .16, "#f8d09a");
+    const flank = antis ? 0 : Math.max(2, Math.round((depth - bay) / (bay * 1.15)));
+    if (antis) for (const side of [-1, 1]) block(x + side * w * .43, y, z - .5, w * .09, h, 1.1, "#efbd8a", "#fff0c3", "#c79175");
+    for (let i = 0; i < n; i++) column(x + w * ((i + .5) / n - .5), y, z, h, r);
+    for (const side of [-1, 1]) {
+      const at = x + side * (w - bay) / 2;
+      for (let i = 1; i <= flank; i++) column(at, y, z - i * (depth - bay * .5) / flank, h, r);
+      block(at, y + h, middle, .64 * s, .36 * s, depth - .1, "#562f44", "#f4bc80", "#562f44");
+      block(at, y + h + .09 * s, middle, .68 * s, .185 * s, depth, "#23616b");
+      for (const a of [0, .325]) block(at, y + h + a * s, middle, .79 * s, .05 * s, depth + .1, "#f8bb79");
+    }
+    block(x, y + h, back + bay * .5, w, .36 * s, .64 * s, "#562f44");
+    frieze(x, y + h, z, w + .08, s);
+    const f = z + .16 * h, rear = back - .1;
+    const gable = (d, u = 1, lift = 0) => [[x - w * .55 * u, eave + lift, d], [x, eave + (ridge - eave) * u + lift, d], [x + w * .55 * u, eave + lift, d]];
+    const [left, top, right] = gable(f), [endLeft, endTop, endRight] = gable(rear);
+    quad(left, right, endRight, endLeft, "#643646");
+    quad(left, endLeft, endTop, top, "#aa4d42");
+    quad(right, top, endTop, endRight, "#8e3f39");
+    triangle(endRight, endTop, endLeft, "#713443");
+    triangle(left, top, right, "#aa4d42");
+    triangle(...gable(f + .01, .82, .05), "#713443");
+    for (let i = 0, rows = Math.ceil(depth / .42); i <= rows; i++) {
+      const d = f + (rear - f) * i / rows, rib = i % 3 ? "#6f2f35" : "#e2995a";
+      for (const edge of [left, right]) stroke([[edge[0], eave + .012, d], [x, ridge + .012, d]], rib, 1.6);
+    }
+    for (const edge of [left, right]) stroke([[edge[0], eave, f], [edge[0], eave, rear]], sun, 3);
+    stroke([top, endTop], "#e2995a", 5);
+    const roof = [left, top, right];
     stroke(roof, sun, 3.2);
     stroke(roof.map(([a, c, d]) => [a, c - .08, d + .01]), "#4b2c45", 2.4);
     for (const [a, c, d] of roof) {
@@ -202,22 +222,17 @@ export function atelier({ triangle, stroke, plant, lamp }, random) {
     }
     for (let i = 0; i <= n * 2; i++) {
       const a = x + w * (i / (n * 2) - .5);
-      triangle([a - .08, t - .03, b + .09], [a + .08, t - .03, b + .09], [a, t + .15, b + .09], i % 2 ? "#e2995a" : "#b0553e");
+      triangle([a - .08, eave - .03, f + .02], [a + .08, eave - .03, f + .02], [a, eave + .15, f + .02], i % 2 ? "#e2995a" : "#b0553e");
     }
     for (let i = -4; i <= 4; i++) {
-      const a = x + i * w * 0.071;
-      stroke(
-        [
-          [a - 0.09, t + 0.09, b + 0.02],
-          [a, t + w * (0.106 - 0.016 * Math.abs(i)), b + 0.02],
-          [a + 0.09, t + 0.09, b + 0.02],
-        ],
-        "#efac5b",
-        2.75,
-      );
+      const a = x + i * w * .071;
+      stroke([[a - .09, eave + .09, f + .02], [a, eave + w * (.106 - .016 * Math.abs(i)), f + .02], [a + .09, eave + .09, f + .02]], "#efac5b", 2.75);
     }
   }
-  function stone(x, y, z, w, h, d, colors, tag = 0, anchored = false) {
+  function stone(x, y, z, w, h, d, ...finish) {
+    whole([x - w * .7, x + w * .7, y, y + h, z - d * .7, z + d * .7], () => rock(x, y, z, w, h, d, ...finish));
+  }
+  function rock(x, y, z, w, h, d, colors, tag = 0, anchored = false) {
     const n = 9;
     const ring = steps(n - 1, (t) => [
       x + w * Math.cos(tau * t) * (0.68 + 0.25 * roll()),

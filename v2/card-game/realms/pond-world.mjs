@@ -23,6 +23,7 @@ function paintBuffer(stride) {
 export function geometry() {
   const faces = paintBuffer(21),
     trees = [],
+    solids = [],
     lights = [],
     lamps = [],
     lines = paintBuffer(11),
@@ -105,6 +106,10 @@ export function geometry() {
       const vertex = faces.pack().length, stroke = lines.pack().length;
       return () => trees.push({ x, y, z, r, h, vertex, stroke, vertexEnd: faces.pack().length, strokeEnd: lines.pack().length });
     },
+    solid(box, whole) {
+      const vertex = faces.pack().length, stroke = lines.pack().length;
+      return () => solids.push({ box, whole, vertex, stroke, vertexEnd: faces.pack().length, strokeEnd: lines.pack().length });
+    },
     light(x, y, z, power) {
       lights.push(x, y, z, power);
     },
@@ -115,6 +120,7 @@ export function geometry() {
       ...(stone && { stone }),
       ...(moving && { moving }),
       ...(trees.length ? { trees } : {}),
+      ...(solids.length ? { solids } : {}),
       lights: new Float32Array(lights),
       vertices: faces.pack(),
       strokes: lines.pack(),
