@@ -51,10 +51,13 @@ out vec3 paper;
 flat out int panel;
 out vec3 shellDir;
 vec3 headOffset(){return 100.*restPosition-vec3(-7.90465,163.98259,.22925);}
+const mat3 face=mat3(.852088,.031995,-.522420,
+              -.099947,.989709,-.102404,
+               .513767,.139472,.846517);
+void followSkin(vec3 moved,vec3 facing,vec3 toEye){
+  if(panel==4) paper+=(moved-toEye*dot(moved,facing)/max(.3,dot(toEye,facing)))*face;
+}
 void paintCoordinates(bool body){
-  mat3 face=mat3(.852088,.031995,-.522420,
-                -.099947,.989709,-.102404,
-                 .513767,.139472,.846517);
   paper=(100.*restPosition-vec3(-7.90465,163.98259,.22925))*face;
   mark=details.xy/255.;
   lane=body?lanes:vec4(0.);
@@ -194,7 +197,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     float lip=smoothstep(.3,.7,spot(vec2(q.x/.95,(q.y-anchor.y+.55)/.2)));
     float turned=1.-smoothstep(-.03,.07,ndl);
     float contour=max(max(turned,.62*fringe),.9*jaw);
-    if(panel==1) contour=max(contour,max(.85*nose,.65*lip));
+    contour=max(contour,max(.85*nose,.65*lip));
     vec3 warmth=mix(vec3(1.09,.98,.87),vec3(.76,.67,.71),dusk);
     vec3 shadow=mix(vec3(.76,.55,.52),vec3(.35,.31,.48),dusk);
     float deep=deepSkin(albedo);
@@ -209,8 +212,8 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     c*=mix(vec3(1.),mix(vec3(1.03,.74,.66),vec3(1.05,.99,.98),deep),flush*min(1.,blush));
     vec2 apple=mat2(.9,-.44,.44,.9)*(q-vec2(4.4,-2.1));
     float glow=spot(apple/vec2(2.1,1.))+.5*spot((paper.xy-vec2(1.6*keySide,4.4))/vec2(2.9,1.5));
-    c*=1.+mix(vec3(.05),vec3(.25,.31,.43),deep)*glow*cheek*(1.-.8*contour)*(panel==1?1.:0.);
-    if(years>0. && panel==1){
+    c*=1.+mix(vec3(.05),vec3(.25,.31,.43),deep)*glow*cheek*(1.-.8*contour);
+    if(years>0.){
       float drop=(anchor.x-.75-q.y)/(anchor.x-anchor.y-.2);
       float side=q.x-1.5-1.75*pow(clamp(drop,0.,1.2),.85);
       float laugh=max(1.-smoothstep(.03,.13,abs(side)),.5*(1.-smoothstep(0.,.8,-side))*step(side,0.));

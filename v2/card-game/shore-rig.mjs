@@ -42,7 +42,8 @@ function evenSkin(colors, size) {
   }
   const { first } = [...tones.values()].reduce((a, b) => (b.n > a.n ? b : a), { first: 0, n: 0 });
   const main = [0, 1, 2].map(c => colors[size * first + c]);
-  for (let i = 0; i < end; i++) {
+  for (let i = 0; i < colors.length / size && i < panelEnds.lids; i++) {
+    if (i === end) i = Math.max(end, panelEnds.eyes);
     const depth = colors[size * i + 1] / Math.max(1e-4, main[1]);
     const pull = 0.92 * Math.min(1, Math.max(0, (depth - 0.3) / 0.25));
     for (let c = 0; c < 3; c++) colors[size * i + c] += pull * (main[c] - colors[size * i + c]);
@@ -237,7 +238,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const world = nodes.map(() => new Float32Array(16));
   const morphs = [], portrait = {}, worn = [];
   const looks = meshes[0].extras?.appearance;
-  let lastWeights, lastView, fold;
+  let lastWeights, lastView, fold, hidden = null;
   const buffers = [], anchorArrays = [];
   function allocate() {
     const buffer = gl.createBuffer();
@@ -352,8 +353,10 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       if (!(region.hand ? sameHand : sameFace)) region.blendRegion(weights);
     const folded = fold;
     if (!sameFace) {
-      const shape = view && shapePortrait(portrait.POSITION, portrait.NORMAL, view, looks?.face, looks?.details?.some(d => d.endsWith("beard")));
+      if (!view || !lastView || Math.abs(view.yaw - lastView.yaw) > 0.15) hidden = null;
+      const shape = view && shapePortrait(portrait.POSITION, portrait.NORMAL, view, looks?.face, looks?.details?.some(d => d.endsWith("beard")), hidden);
       fold = shape?.fold;
+      hidden = shape?.folded ?? null;
       if (shape) noseEdge.set(shape.nose);
       else noseEdge.fill(0);
     }

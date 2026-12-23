@@ -81,8 +81,8 @@ const margin = 0.35;
 const views = [
   { turn: 0, drawn: 0, width: 1, far: 1, iris: 1, front: 0, sweep: 0 },
   { turn: 25, drawn: 1, width: 1.14, far: 0.91, iris: 0.98, front: 0, sweep: 0 },
-  { turn: 45, drawn: 1, width: 0.92, far: 0.71, iris: 0.82, front: 0.55, sweep: 0.06 },
-  { turn: 60, drawn: 1, width: 0.7, far: 0.5, iris: 0.7, front: 1, sweep: 0.16 },
+  { turn: 42, drawn: 1, width: 0.88, far: 0.75, iris: 0.85, front: 0, sweep: 0 },
+  { turn: 62, drawn: 1, width: 0.69, far: 0.52, iris: 0.7, front: 1, sweep: 0.16 },
   { turn: 90, drawn: 1, width: 0.64, far: 0.2, iris: 0.64, front: 1, sweep: 0.13 },
   { turn: 118, drawn: 0, width: 0.64, far: 0.2, iris: 0.64, front: 1, sweep: 0.13 },
 ];
@@ -95,7 +95,7 @@ function viewAt(angle) {
   return Object.fromEntries(Object.keys(a).map((key) => [key, a[key] + t * (b[key] - a[key])]));
 }
 
-function roundEye(position, parts, yaw) {
+function roundEye(position, parts, yaw, need) {
   const view = viewAt(Math.abs(yaw));
   const amount = view.drawn;
   const sin = Math.sin(yaw), cos = Math.cos(yaw);
@@ -124,7 +124,8 @@ function roundEye(position, parts, yaw) {
   const bridge = (away) => Math.max(...skin.map(([x, s, , y]) =>
     away * s - 4 * Math.max(0, Math.abs(y - row[9][3]) - 0.65) - 4 * Math.max(0, Math.abs(x) - 0.6)));
   let from = natural[0] - 0.1 * front * wide;
-  from += front * Math.max(0, margin + view.sweep * wide - bridge(-side) - from);
+  const rim = margin - bridge(-side);
+  from = Math.max(rim, from + front * Math.max(0, rim + view.sweep * wide - from));
   let to = from + view.width * wide;
   if (far) {
     const edges = [-Infinity, -Infinity, -Infinity];
@@ -137,16 +138,19 @@ function roundEye(position, parts, yaw) {
     const end = Math.max(Math.min(...edges) - margin, natural[1] - 0.2);
     const start = bridge(side) + 0.3 * margin;
     const full = view.far * wide;
-    gone = +(end - start < 0.5 * full);
+    gone = +(end - start < need * full);
     const size = Math.max(0.56 * full, Math.min(full, end - start));
     to = Math.min(end, (natural[0] + natural[1] + size) / 2);
     from = Math.min(Math.max(start, to - size), end - size);
     to = from + size;
   }
   const scale = (to - from) / wide;
-  const flat = (x) => {
+  const flat = (x, bend = front) => {
     let along = side * (x - inner[0]);
-    if (along > 0 && along < wide) along = wide * (along / wide) ** (1 + 1.9 * front);
+    if (along > 0 && along < wide) {
+      const t = (along / wide) ** (1 + 1.2 * bend);
+      along = wide * (t + 0.35 * (1 - t - (1 - t) ** 1.5));
+    }
     return side * (from + scale * (along - 0.5 * Math.max(0, along - wide)));
   };
   const near = skin.filter(([x, , , y]) =>
@@ -194,12 +198,9 @@ function roundEye(position, parts, yaw) {
   }
   const middle = (low + high) / 2;
   const circle = far ? Math.min(view.iris, (0.72 * (to - from)) / (high - low)) : view.iris;
-  const seat = from + (0.35 * (high - low) * circle + 0.5 * (side * (middle - inner[0]) - 0.45 * wide));
-  const centre = side * ((1 - front) * side * flat(middle) + front * seat);
-  const ring = (x) => {
-    const s = side * (centre + (x - middle) * circle);
-    return side * (s + front * Math.max(0, from + 0.02 - s));
-  };
+  const seat = from + 0.5 * (high - low) * circle + 0.5 * (side * (middle - inner[0]) - 0.45 * wide);
+  const centre = side * ((1 - front) * side * flat(middle, 0) + front * seat);
+  const ring = (x) => centre + (x - middle) * circle;
   const opening = read(parts.lids + 60)[3] - read(parts.lids + 186)[3];
   const shut = 1.6 * smooth(0.12, 0.02, opening / wide);
   const draw = ([start, end], layer, find) => {
@@ -226,9 +227,9 @@ function roundEye(position, parts, yaw) {
       place(i, layer, (x) => flat(x) - side * reach * wide * free, 1, 1, rise);
     }
   };
-  sweep(parts.crease, 0.36, 0);
-  draw(parts.rim, 0.4, flat);
-  sweep(parts.lash, 0.6, far ? 0 : view.sweep);
+  sweep(parts.crease, 0.42, 0);
+  draw(parts.rim, 0.48, flat);
+  sweep(parts.lash, 0.8, far ? 0 : view.sweep);
   const thin = far ? amount * (1 - scale) : 0;
   for (let i = parts.lash[0]; i < parts.lash[1] - 1; i += 2)
     for (let k = 3 * i; k < 3 * i + 3; k++) position[k + 3] += thin * (position[k] - position[k + 3]);
@@ -557,7 +558,7 @@ function noseContour(position, yaw, amount) {
   return edge;
 }
 
-export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], bearded = false) {
+export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], bearded = false, folded = null) {
   const angle = Math.abs(yaw);
   const visible = 1 - smooth(1.66, 2.15, angle);
   if (!visible) return;
@@ -583,9 +584,9 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], b
     const front = smooth(2, 5.6, c);
     const cheek = bell((radius - 4.1) / 4) * bell((y + 2.9) / 3.9);
     const nearCheek = x > 0 ? cheek : 0;
-    let dx = side * turn * 0.22 * nearCheek;
+    let dx = side * (turn - profile) * 0.22 * nearCheek;
     let dy = turn * 0.14 * nearCheek;
-    let dz = visible * cheekDepth * cheek + turn * 0.28 * nearCheek;
+    let dz = visible * cheekDepth * (1 - profile) * cheek + (turn - profile) * 0.28 * nearCheek;
     if (radius < 1.95) {
       const nose = bell(x / 1.95) * bell((y + 2.55) / 2.7);
       dz += (0.05 * turn + 0.06 * visible) * nose;
@@ -674,8 +675,9 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], b
         normal[i + k] = (right[k] * dx + up[k] * dy + forward[k] * dz) / length;
   }
   const outline = easeOutline(position, yaw, visible * smooth(0.2, 0.5, angle), bearded);
-  const gone = Math.max(...eyeParts.map((parts) => roundEye(position, parts, yaw) || 0));
+  const need = folded == null ? 0.5 : folded ? 0.75 : 0.3 + 0.2 * smooth(0.92, 0.99, angle);
+  const gone = Math.max(...eyeParts.map((parts) => roundEye(position, parts, yaw, need) || 0));
   const fold = gone || outline.tuck ? foldFarSide(position, yaw, gone * visible ** 2, outline, bearded) : null;
   hideFarNostril(position, yaw, visible);
-  return { fold, nose: noseContour(position, yaw, visible) };
+  return { fold, folded: gone > 0, nose: noseContour(position, yaw, visible) };
 }

@@ -43,7 +43,8 @@ export function portraitInk(positions, hair) {
     return Math.round(Math.min(255, Math.max(0, -25.5 * y)));
   }
   const nose = height(665), lip = height(2759);
-  for (let i = 0; i < lips[0][1]; i++) {
+  for (let i = 0; i < panelEnds.lids; i++) {
+    if (i === panelEnds.skin) i = panelEnds.eyes;
     bytes[3 * i] = nose;
     bytes[3 * i + 1] = lip;
     if (hair === "tonsure") bytes[3 * i + 2] = scalpInk;

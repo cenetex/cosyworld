@@ -22,20 +22,21 @@ out vec4 pixel;
 const gradient =
   header +
   `
-vec3 sampleAt(vec2 delta){
+vec4 sampleAt(vec2 delta){
   vec2 q=uv+delta*stepUV;
   vec4 c=texture(paint,q);
   float z=texture(zmap,q).r;
-  if(finish>=${paintedScene}) return vec3(dot(c.rgb,vec3(.28,.58,.14)),
-    -.35*log(max(1.-z,.0001)),z<.99985?step(.6,c.a):0.);
-  return vec3(dot(c.rgb,vec3(.28,.58,.14)),z,c.a);
+  float lid=step(.99,c.a)*step(c.a,.9985);
+  if(finish>=${paintedScene}) return vec4(dot(c.rgb,vec3(.28,.58,.14)),
+    -.35*log(max(1.-z,.0001)),z<.99985?step(.6,c.a):0.,lid);
+  return vec4(dot(c.rgb,vec3(.28,.58,.14)),z,c.a,lid);
 }
 void main(){
-  vec3 l=sampleAt(vec2(-1,0)),r=sampleAt(vec2(1,0));
-  vec3 b=sampleAt(vec2(0,-1)),t=sampleAt(vec2(0,1));
-  vec3 c=sampleAt(vec2(0));
+  vec4 l=sampleAt(vec2(-1,0)),r=sampleAt(vec2(1,0));
+  vec4 b=sampleAt(vec2(0,-1)),t=sampleAt(vec2(0,1));
+  vec4 c=sampleAt(vec2(0));
   vec2 wash=vec2(r.x-l.x,t.x-b.x);
-  vec2 contour=vec2(r.y-l.y,t.y-b.y);
+  vec2 contour=vec2(r.y-l.y,t.y-b.y)*step(l.w+r.w+b.w+t.w+c.w,.5);
   vec2 cut=vec2(r.z-l.z,t.z-b.z);
   float outer=max(abs(c.z-l.z),max(abs(c.z-r.z),max(abs(c.z-b.z),abs(c.z-t.z))));
   float mark=max(smoothstep(.003,.022,length(contour))*.85,.74*smoothstep(.088,.46,length(wash)));
@@ -69,7 +70,7 @@ void main(){
   vec4 base=texture(paint,uv);
   if(finish==0){pixel=base;return;}
   if(finish==3){pixel=vec4(vec3(.99,.94,.83)*base.a,base.a);return;}
-  if(finish==1 && base.a>.001 && base.a<.999){pixel=base;return;}
+  if(finish==1 && base.a>.001 && base.a<.99){pixel=base;return;}
   vec4 e=texture(edges,uv);
   float inside=1.;
   if(finish>=${paintedScene} && (e.w>.5 || (e.z>.3 && base.a>=.6))){
