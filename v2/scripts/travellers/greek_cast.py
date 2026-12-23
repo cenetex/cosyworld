@@ -5,6 +5,7 @@ from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
+from character import FRAMES
 from face_shapes import features
 from finery import greek_costume
 
@@ -129,6 +130,14 @@ def _appearance(row, choice=0, stage=False):
         for a, b, blend in zip(face, shape["face"], scale, strict=True)
     ]
     shape["lid"] = round(lid * (0.24 + 0.76 * shape["lid"]), 3)
+    frame = row.get("frame")
+    if frame:
+        shape.update(frame=frame, mood=row["mood"])
+        m = FRAMES[frame]
+        # Hair, beards and hats all follow these three, so they still fit.
+        shape["face"][0] = round(shape["face"][0] - 0.04 * m, 3)
+        shape["face"][1] = round(shape["face"][1] + 0.075 * m, 3)
+        shape["face"][2] = round(max(shape["face"][2], 0.98 * m) + 0.05 * m, 3)
     if stage:
         shape["relief"] = RELIEF
         if age in LID_DROP:
@@ -215,7 +224,7 @@ def variant_recipe(base, key):
     )
     recipe.pop("jewel", None)
     if key == "greek-ajax-mad":
-        recipe.update(hairVariant=1, locks="ringlets")
+        recipe.update(hairVariant=1, locks="ringlets", mood="grim")
     else:
         recipe.pop("weave", None)
     if key == "greek-colonus-keeper-exile":

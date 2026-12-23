@@ -4,6 +4,7 @@ import greek_hair
 import greek_headwear
 import hair_shapes
 import numpy as np
+from character import character, feather, pale, traits
 from drawn import smooth
 from face_shapes import bell, sculptor
 from geometry import local, rgb, rot, unit, world
@@ -54,9 +55,15 @@ def face_warp(recipe):
     # Old lids sit lower at the outer corner. Bearded faces keep narrow eyes.
     trimmed = bearded(recipe)
     narrow = 0 if cyclops else 0.24 * age + 0.13 * trimmed
+    person = None if cyclops else traits(recipe)
 
     def warp(q, ids=None):
+        if ids is None:
+            ids = np.arange(len(q))
+        q = feather(q, ids, person)
         result = base(q)
+        if person:
+            result += character(q, person)
         x, y, z = q.T
         if narrow:
             aperture = np.clip((z - 2) * 0.26, 0, 1) * bell(y - 0.1, 2) * bell(abs(x) - 3.5, 3.4)
@@ -76,9 +83,7 @@ def face_warp(recipe):
                     - 0.46 * bell(abs(x) - 4.6, 1.45) * bell(y + 3.65, 1.68)
                 )
             )
-        if ids is None:
-            ids = np.arange(len(q))
-        if trimmed and not cyclops:
+        if trimmed and not cyclops and not person:
             # Trim the lash wing back to the corner of the eye.
             for start in (3163, 3766):
                 wing = (ids >= start) & (ids < start + 49)
@@ -177,6 +182,10 @@ def sculpt(body, recipe):
         body.normal[face] = unit(body.normal[face])
     throat(body, min(1, 0.7 * bearded(recipe) + 0.5 * (recipe.get("jawShape") == "strong")))
     c = body.color
+    person = None if cyclops else traits(recipe)
+    if person:
+        skin = body.section("complexion")
+        c[skin] *= pale(local(body.p[skin]), person)
     tone = rgb(recipe["skin"]) / rgb("e9a77a")
     for slot in ["neck", "hands", "complexion", "eyelids", "linerL", "linerR"]:
         c[body.section(slot)] *= tone

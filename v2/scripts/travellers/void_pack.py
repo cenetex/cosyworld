@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 from build import GAME, HERE, POND, compile_model
+from character import FRAMES
 from geometry import rgb
 from greek_pack import build_pack
 from greek_wardrobe import panel
@@ -63,7 +64,11 @@ def compile_cast(directory, export):
             raise ValueError(f"{actor} shares guest {seed} with {owners[seed]}")
         owners[seed] = actor
         guest = f"guest-{seed}"
-        looks[actor] = resident(recipes, "shore", guest, version=4)
+        looks[actor] = dict(
+            resident(recipes, "shore", guest, version=4),
+            frame=tuple(FRAMES)[digest[4] % len(FRAMES)],
+            mood=("warm", "calm", "wry", "stern", "sad", "smile")[digest[5] % 6],
+        )
         models[actor] = export / (actor + ".glb")
         actors[actor] = {"model": actor, "seed": seed}
     accents = capelets(looks)

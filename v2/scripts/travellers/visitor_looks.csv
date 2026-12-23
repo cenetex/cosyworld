@@ -1,17 +1,17 @@
-id,age,build,headFamily,jawShape,eyeShape,eyeSpacing,browShape,noseShape,mouthShape,skin,eyes,hair,hairVariant,hairColor,locks,palette,cut,cloth,lining,shirt,trousers,shoes,details
-wittgenstein,mature,95,diamond,strong,hooded,-0.12,low,long,small,d79f75,706256,coils,0,543c32,wisps,umber,vest,82603e,543b2a,f4dfbc,554941,483029,
-baudrillard,old,109,round,soft,almond,0.13,arched,straight,wide,e3a680,695452,tonsure,0,b3a695,wisps,slate,vest,493e3c,27242b,e5d4bc,413a3b,392626,spectacles
-willows-swede,mature,113,square,strong,hooded,0.09,low,long,wide,d78450,647448,tousled,1,b36a31,wisps,clay,vest,75442a,44271d,f4ddbc,53352a,795034,
-willows-vodnik,old,115,round,short,hooded,0.19,soft,low,full,b47349,588978,bob,1,877d6e,twists,moss,tails,3d4935,182e2e,70452e,594533,553726,beard brim
-ratiradio-rati,adult,94,heart,soft,almond,0.08,lifted,upturned,bow,f9b875,427b67,tousled,2,603620,wisps,linen,vest,ebd1ad,ad8360,fff1d1,49362d,79472f,
-boardyai,adult,103,round,short,open,0.04,lifted,straight,bow,efae63,155799,crop,0,684121,,umber,vest,4d4638,272525,fff3d4,4e483c,783d23,
-hoppycat-penny-vellum,young,93,round,pointed,open,0.18,lifted,upturned,bow,ffcd8b,4d8046,bob,1,7c9a60,wisps,navy,tails,184476,112e4f,fff1cd,385448,6e3e29,spectacles wings
-hoppycat-mira-meraki,adult,98,heart,soft,almond,0.1,arched,low,full,ae542c,875224,ringlets,0,15242a,ringlets,lapis,tails,214975,122746,5d3525,817641,70371e,hoops
-hoppycat-hoppy-cat,young,95,heart,short,open,0.13,lifted,upturned,full,f1a56e,845025,bob,2,169345,wisps,lagoon,vest,0e5bbe,08347b,4e92e1,27446c,235287,
-hoppycat-fable,young,90,round,soft,open,0.17,soft,straight,bow,ffbf94,276093,ringlets,2,aa3d1f,ringlets,clay,vest,f6b695,d0846a,ffceb1,47251d,21181c,studs
-hoppycat-phase-two,adult,96,heart,pointed,winged,0.04,arched,long,small,fbc29b,236793,bob,0,389eff,twists,sea,tails,4fafff,17458e,fcf5ed,23243c,1b2033,
-hoppycat-arc,adult,96,diamond,soft,hooded,-0.14,low,straight,small,f6b686,9d3c2e,tousled,0,e6d7dd,twists,navy,vest,182453,0c152e,fff6eb,171c37,211820,chain
-hoppycat-staticwashere,adult,105,square,pointed,winged,-0.1,low,straight,wide,d98a4d,155b99,tousled,3,1355f4,wisps,black,vest,242332,14131c,15151e,25202a,19151c,chain studs
-hoppycat-solwashere,adult,94,diamond,pointed,winged,-0.11,arched,long,bow,efa77f,6c268f,tousled,2,492052,ringlets,tyrian,tails,552387,2d144b,332445,301d43,28172f,spectacles chain
-hoppycat-ledger-opus,adult,97,heart,strong,almond,-0.12,arched,straight,wide,f8b398,a4453b,bob,0,ff9ab4,wisps,black,vest,24212b,160f1e,e55522,221e27,221a21,spectacles
-hoppycat-ledger-sonnet,adult,93,round,soft,open,-0.1,soft,upturned,small,f1aa75,7f3728,tousled,1,b898c5,twists,black,vest,292730,181520,f06929,211d25,1b1722,spectacles
+id,age,build,headFamily,jawShape,eyeShape,eyeSpacing,browShape,noseShape,mouthShape,skin,eyes,hair,hairVariant,hairColor,locks,palette,cut,cloth,lining,shirt,trousers,shoes,details,frame,mood
+wittgenstein,mature,95,diamond,strong,hooded,-0.12,low,long,small,d79f75,706256,coils,0,543c32,wisps,umber,vest,82603e,543b2a,f4dfbc,554941,483029,,man,stern
+baudrillard,old,109,round,soft,almond,0.13,arched,straight,wide,e3a680,695452,tonsure,0,b3a695,wisps,slate,vest,493e3c,27242b,e5d4bc,413a3b,392626,spectacles,man,wry
+willows-swede,mature,113,square,strong,hooded,0.09,low,long,wide,d78450,647448,tousled,1,b36a31,wisps,clay,vest,75442a,44271d,f4ddbc,53352a,795034,,man,calm
+willows-vodnik,old,115,round,short,hooded,0.19,soft,low,full,b47349,588978,bob,1,877d6e,twists,moss,tails,3d4935,182e2e,70452e,594533,553726,beard brim,man,wry
+ratiradio-rati,adult,94,heart,soft,almond,0.08,lifted,upturned,bow,f9b875,427b67,tousled,2,603620,wisps,linen,vest,ebd1ad,ad8360,fff1d1,49362d,79472f,,woman,warm
+boardyai,adult,103,round,short,open,0.04,lifted,straight,bow,efae63,155799,crop,0,684121,,umber,vest,4d4638,272525,fff3d4,4e483c,783d23,,lad,warm
+hoppycat-penny-vellum,young,93,round,pointed,open,0.18,lifted,upturned,bow,ffcd8b,4d8046,bob,1,7c9a60,wisps,navy,tails,184476,112e4f,fff1cd,385448,6e3e29,spectacles wings,girl,calm
+hoppycat-mira-meraki,adult,98,heart,soft,almond,0.1,arched,low,full,ae542c,875224,ringlets,0,15242a,ringlets,lapis,tails,214975,122746,5d3525,817641,70371e,hoops,woman,warm
+hoppycat-hoppy-cat,young,95,heart,short,open,0.13,lifted,upturned,full,f1a56e,845025,bob,2,169345,wisps,lagoon,vest,0e5bbe,08347b,4e92e1,27446c,235287,,girl,smile
+hoppycat-fable,young,90,round,soft,open,0.17,soft,straight,bow,ffbf94,276093,ringlets,2,aa3d1f,ringlets,clay,vest,f6b695,d0846a,ffceb1,47251d,21181c,studs,girl,warm
+hoppycat-phase-two,adult,96,heart,pointed,winged,0.04,arched,long,small,fbc29b,236793,bob,0,389eff,twists,sea,tails,4fafff,17458e,fcf5ed,23243c,1b2033,,woman,stern
+hoppycat-arc,adult,96,diamond,soft,hooded,-0.14,low,straight,small,f6b686,9d3c2e,tousled,0,e6d7dd,twists,navy,vest,182453,0c152e,fff6eb,171c37,211820,chain,man,calm
+hoppycat-staticwashere,adult,105,square,pointed,winged,-0.1,low,straight,wide,d98a4d,155b99,tousled,3,1355f4,wisps,black,vest,242332,14131c,15151e,25202a,19151c,chain studs,man,wry
+hoppycat-solwashere,adult,94,diamond,pointed,winged,-0.11,arched,long,bow,efa77f,6c268f,tousled,2,492052,ringlets,tyrian,tails,552387,2d144b,332445,301d43,28172f,spectacles chain,lad,calm
+hoppycat-ledger-opus,adult,97,heart,strong,almond,-0.12,arched,straight,wide,f8b398,a4453b,bob,0,ff9ab4,wisps,black,vest,24212b,160f1e,e55522,221e27,221a21,spectacles,woman,calm
+hoppycat-ledger-sonnet,adult,93,round,soft,open,-0.1,soft,upturned,small,f1aa75,7f3728,tousled,1,b898c5,twists,black,vest,292730,181520,f06929,211d25,1b1722,spectacles,girl,wry
