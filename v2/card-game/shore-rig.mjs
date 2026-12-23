@@ -2,7 +2,7 @@ import { sculptDrapery } from "./render/drapery.mjs";
 import { secondaryMotion } from "./render/secondary.mjs";
 import { bendJoint } from "./shore-combat.mjs";
 import { foldSkirt, restPose } from "./shore-rest.mjs";
-import { portraitEnd, portraitView, shapePortrait } from "./render/face-view.mjs";
+import { noseRows, portraitEnd, portraitView, shapePortrait } from "./render/face-view.mjs";
 import { panelEnds, portraitInk } from "./render/portrait-ink.mjs";
 import { sculptLocks } from "./render/sculpt-locks.mjs";
 import { beardSpans, laneCoordinates, panels } from "./render/fiber-paths.mjs";
@@ -336,7 +336,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     }
   }
 
-  const blink = [0, 0];
+  const blink = [0, 0], noseEdge = new Float32Array(2 * noseRows);
   function morph(weights, camera) {
     blink[0] = weights.length >= 9 ? weights[7] : 0;
     blink[1] = weights.length >= 9 ? weights[8] : 0;
@@ -349,8 +349,9 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       weights.every((w, i) => i === grip || Math.abs(w - lastWeights[i]) < 5e-4);
     for (const region of morphs)
       if (!(region.hand ? sameHand : sameFace)) region.blendRegion(weights);
+    if (!sameFace) noseEdge.fill(0);
     if (view && !sameFace)
-      shapePortrait(portrait.POSITION, portrait.NORMAL, view, meshes[0].extras.appearance?.face);
+      noseEdge.set(shapePortrait(portrait.POSITION, portrait.NORMAL, view, meshes[0].extras.appearance?.face) ?? []);
     for (const region of morphs)
       if (!(region.hand ? sameHand : sameFace)) region.upload();
     if (!sameFace || !sameHand) {
@@ -713,6 +714,6 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     m[13] -= rig.ground;
     return m;
   }
-  const rig = { skin, clips, pose, secondary, draw, soles, dispose, bone, blink, ground: 0, stride: gait?.stride };
+  const rig = { skin, clips, pose, secondary, draw, soles, dispose, bone, blink, noseEdge, ground: 0, stride: gait?.stride };
   return rig;
 }

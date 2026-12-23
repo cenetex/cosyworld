@@ -287,3 +287,22 @@ it("shapes a face with the plain recipe when a model carries no usable face numb
   }
   model.dispose();
 });
+
+it.each(humanAvatarIds)("hides %s's far nostril and draws one nose edge on the far side as the head turns", async (id) => {
+  const { model, pose } = await rig(id);
+  pose(-0.55);
+  expect(Math.max(...model.noseEdge.map(Math.abs))).toBeLessThan(0.05);
+  for (const angle of [-1.2, 0]) {
+    const [ink] = pose(angle);
+    const { yaw } = portraitView(model.skin, angle);
+    const [far, near] = [[2042, 2055], [2300, 2313]].sort(
+      (a, b) => Math.sign(yaw) * (local(ink, a[0], across) - local(ink, b[0], across)),
+    );
+    expect(span(ink, ...far, across)).toBeLessThan(0.0001);
+    expect(span(ink, ...near, across)).toBeGreaterThan(0.001);
+    for (let k = 0; k < model.noseEdge.length; k += 2)
+      if (model.noseEdge[k + 1] > 0.1) expect(model.noseEdge[k] * yaw).toBeLessThan(0);
+    expect(Math.max(...model.noseEdge)).toBeGreaterThan(0.5);
+  }
+  model.dispose();
+});
