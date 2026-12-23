@@ -11,7 +11,6 @@ import {
   TRIAL_LIMIT,
   learningIntent,
 } from "./adaptive-learning.mjs";
-export const LEARNING_LIMIT = 8;
 const kinds = ["ask", "accompany"];
 const keyOf = (a) =>
   [a.kind, a.target, a.item || "", a.destination || ""].join(":");

@@ -103,29 +103,6 @@ export function validRecitals(world, pack) {
   });
 }
 
-// Older schema-seven saves retain their choices. Their first later journey
-// introduces the singer when the traveler is known. Pruned deeds keep their
-// verse with an unknown traveler until another known deed brings the song.
-export function upgradeRecitals(world, packs) {
-  for (const pack of packs) {
-    const state = world.packs?.[pack.id];
-    if (!pack.recital || !state || state.recitals !== undefined) continue;
-    state.recitals = {};
-    for (const v of pack.recital.verses) {
-      if (!Object.hasOwn(state.receipts || {}, v.choice)) continue;
-      const event = world.log?.find(
-        (e) => e.choiceId === v.choice && e.packId === pack.id,
-      );
-      state.recitals[v.choice] = {
-        actor: Object.hasOwn(world.actors, event?.actorId)
-          ? event.actorId
-          : null,
-        visit: null,
-      };
-    }
-  }
-}
-
 // The earned poem as world facts: its title and whose deeds it holds.
 export function recitalContext(world, packs, actor) {
   const pack = packs.find((p) => p.recital?.actor === actor);

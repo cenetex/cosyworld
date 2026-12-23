@@ -87,14 +87,6 @@ export function riteNeeds(s, place, rite, shade = null) {
   return [...(GREEK[rite]?.spent ?? []), ...(GREEK[rite]?.kept ?? [])].flat();
 }
 
-// Every rite at once: kept for callers that ask whether a whole burial could happen here.
-export function riteAt(s, place) {
-  const steps = RITES.map((rite) => riteStepAt(s, place, rite));
-  return steps.every(Boolean)
-    ? { spent: steps.flatMap((x) => x.spent), kept: steps.flatMap((x) => x.kept) }
-    : null;
-}
-
 const RITE_WORDS = { anoint: "anoints", shroud: "shrouds", bury: "buries" };
 
 export const shadesAt = (s, place) =>

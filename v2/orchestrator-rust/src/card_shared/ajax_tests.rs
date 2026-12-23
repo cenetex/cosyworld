@@ -148,7 +148,11 @@ fn ajax_appeal_custody_spoken_accounts_and_second_carrier_replay_from_the_journa
     let (path, c, id, mut world) = fixture();
     assert_eq!(world.version, engine::version());
     assert!(world.game["packs"]["greek-drama"]["receipts"]["greek-ajax-bury-appeal"].is_null());
-    for target in ["greek-trojan-camp-lane", "greek-greek-camp"] {
+    for target in [
+        "greek-trojan-camp-lane",
+        "greek-road-ditch-path",
+        "greek-greek-camp",
+    ] {
         play(
             &c,
             &id,
@@ -165,7 +169,11 @@ fn ajax_appeal_custody_spoken_accounts_and_second_carrier_replay_from_the_journa
         &[("kind", "talk"), ("target", "greek-odysseus")],
     );
     for actor in [0, 1] {
-        for target in ["greek-trojan-camp-lane", "greek-ajax-grave"] {
+        for target in [
+            "greek-road-ditch-path",
+            "greek-trojan-camp-lane",
+            "greek-ajax-grave",
+        ] {
             play(
                 &c,
                 &id,
@@ -207,7 +215,11 @@ fn ajax_appeal_custody_spoken_accounts_and_second_carrier_replay_from_the_journa
         "appeal"
     );
     for actor in [0, 1] {
-        for target in ["greek-trojan-camp-lane", "greek-greek-camp"] {
+        for target in [
+            "greek-trojan-camp-lane",
+            "greek-road-ditch-path",
+            "greek-greek-camp",
+        ] {
             play(
                 &c,
                 &id,
@@ -253,6 +265,7 @@ fn ajax_appeal_custody_spoken_accounts_and_second_carrier_replay_from_the_journa
         "greek-delphi",
         "greek-road-sacred-way",
         "greek-civic-avenue",
+        "greek-road-potters-lane",
         "greek-athens",
         "greek-road-athens-eleusis",
         "greek-eleusis",

@@ -182,14 +182,14 @@ const stacks = {
   thrace: [[6.4,3.8,1.3],[11.2,2.4,2.1]],
 };
 
-function coast({ block, stone, temple, column, cypress, tree, turn, stroke, quad, triangle }, name, sail, vessel, night) {
-  const west = name === "harbor" || name === "ajax-landing" || name === "thrace";
+function coast({ block, stone, temple, cypress, tree, turn, stroke, quad, triangle }, name, sail, vessel, night) {
+  const west = name === "ajax-landing" || name === "thrace";
   const hill = west ? -1 : 1;
   for (const [x,h,w] of stacks[name] ?? []) stone(x*hill,0,-9.4,w,h,1.8,ashlar,0,true);
   for (let i=0; i<(stacks[name] ? 0 : 16); i++) {
     const x = 1.7+i*.7, y = Math.min(x*.48,3.64);
     stone(x*hill,0,-9.4,1.32,y,name === "piraeus" ? 1.74 : 2.5,ashlar,0,true);
-    if (/harbor|piraeus/.test(name)) {
+    if (name === "piraeus") {
       const z = -9.34 + .14*Math.sin(i*23), roof = y+.58+.16*Math.cos(i*11);
       block(x*hill,0,z,.71,roof,1.43,ashlar[(i+1)%3],linen,ashlar[0]);
       block(x*hill,roof,z,.76,.08,1.52,brick);
@@ -198,20 +198,9 @@ function coast({ block, stone, temple, column, cypress, tree, turn, stroke, quad
       if (i%3 === 1) cypress(x*hill,.1,-7.58,y+1.16);
     }
   }
-  if (/^(athens-harbor|harbor)$/.test(name)) block(5.54*hill,0,-10.22,5.08,3.84,2.28,ashlar[0],linen);
-  if (name === "athens-harbor") {
-    temple(5.5,3.8,-10,4.27,1.35,6);
-    for(let i=0;i<16;i++) column(-2+i*.73,.32,-7,1.4,.095);
-    block(3.46,1.72,-7,11.87,.24,.81,brick,linen);
-  } else if (name === "harbor" || name === "ajax-landing") {
-    const wall = name === "ajax-landing";
-    if(wall) {
-      block(-4.64,1.78,-9,5.86,1.32,2,ashlar[1]);
-      for (const x of [-7.32,-2.03]) block(x,0,-8.4,1.55,3.52,2.17,ashlar[0],linen);
-    } else {
-      temple(-5.62,3.84,-10,4.46,1.49,6);
-      for (let j=0;j<9;j++) block(-3.18,.65,-1.91-.39*j,1.63,.18+j*.16,.48,ashlar[0],linen);
-    }
+  if (name === "ajax-landing") {
+    block(-4.64,1.78,-9,5.86,1.32,2,ashlar[1]);
+    for (const x of [-7.32,-2.03]) block(x,0,-8.4,1.55,3.52,2.17,ashlar[0],linen);
     tree(-4.46,.65,-1.63,1.1);
   } else if (name==="aulis") {
     for (const x of [-5.88,-3.21]) {
@@ -255,18 +244,6 @@ function coursed(block, x, y, z, w, h, d, n, shift = 0) {
   for (let i = 0; i < n; i++) {
     const inset = i % 2 ? .035 : 0;
     block(x, y + i * h / n, z, w - inset, h / n + .006, d - inset, mortar[(i + shift) % mortar.length], linen, mortar[(i + shift + 2) % mortar.length]);
-  }
-}
-function battlement(block, x, y, z, w, d, merlon = .5) {
-  block(x, y, z, w + .1, .13, d + .1, honey, linen);
-  for (const [side, across, span] of [[1, false, w], [-1, false, w], [1, true, d], [-1, true, d]]) {
-    const count = Math.max(2, Math.round(span / (merlon * 1.9)));
-    for (let i = 0; i < count; i++) {
-      const t = (i + .5) / count - .5;
-      const u = across ? x + side * (w / 2 - .09) : x + t * span;
-      const v = across ? z + t * span : z + side * (d / 2 - .09);
-      block(u, y + .13, v, across ? .18 : merlon * .62, .44, across ? merlon * .62 : .18, ashlar[(i + 1) % 4], linen);
-    }
   }
 }
 function cityGate({block, cypress, tree, roll}, painting, name) {
@@ -367,7 +344,6 @@ function highway({block, tree, cypress, stone, temple, turn, quad, roll}, name, 
     }
   }
   if(coast) sail(-bend*4,.26,-11.98,1.18,false);
-  if(name==="road-north") temple(-3.17,.65,-6.14,4.31,1.92,4);
   if(name==="road-royal") for(const s of sides) {
     block(2.14*s,1.13,-3.17,.93,2.91,.16,brick);
     block(2.14*s,3.08,-3.04,.66,.61,.13,honey);
@@ -387,7 +363,6 @@ function highway({block, tree, cypress, stone, temple, turn, quad, roll}, name, 
     if(name==="argolid-road") tree(0,.65,-5.94,.92);
     else tree(bend*3.32,.65,-1.29,1.23,flower);
     if(flower) for(let j=0;j<4;j++) tree(-4.15,.65,-3.26-j*2.1,1.17);
-    if(name==="road-athens-colonus") block(-2.06,.65,-2.56,1.85,.47,.66,ashlar[0],linen);
   }
 }
 
@@ -395,7 +370,7 @@ export function aegeanLandmarks(art, name, painting, vessel, sail, road, night) 
   if (road) highway(art,name,painting,sail);
   else if (name === "jocasta-rooms") court(art, painting, vessel);
   else if (/^(argive-jury|jury-house|areopagus|assembly)$/.test(name)) civic(art,name,vessel);
-  else if (/^(athens-harbor|harbor|piraeus|aulis|pagasae|ajax-landing|thrace|troy-beach)$/.test(name))
+  else if (/^(piraeus|aulis|pagasae|ajax-landing|thrace|troy-beach)$/.test(name))
     coast(art,name,sail,vessel,night);
   else return false;
   return true;

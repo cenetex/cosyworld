@@ -41,49 +41,6 @@ export function installLife(s, include = () => true) {
   for (const id of Object.keys(s.actors))
     if (include(id)) s.life.actors[id] ??= newLife();
 }
-// The first lives stored each experience as a "kind:other:pair:place" key.
-function fromKey(s, e) {
-  const [, other, pair, place] = e.key.split(":");
-  return {
-    other: e.kind === "care" ? null : other && other !== "self" ? other : null,
-    item:
-      e.kind === "care" && s.items?.[other]
-        ? other
-        : pair
-          ? pair.split("+")[0]
-          : null,
-    place: place || null,
-  };
-}
-// Earlier lives kept hopes, rest phases and quest collections. Only what was
-// lived through carries over.
-export function migrateLife(s) {
-  const old = s.life;
-  if (!old || old.version === LIFE_VERSION) return;
-  s.life = { version: LIFE_VERSION, actors: {} };
-  for (const [id, life] of Object.entries(old.actors || {})) {
-    if (!s.actors[id]) continue;
-    s.life.actors[id] = {
-      experiences: (life.experiences || [])
-        .filter((e) => experienceKinds.includes(e?.kind))
-        .map((e) => ({
-          ...e,
-          ...(typeof e.key === "string" ? fromKey(s, e) : {}),
-        }))
-        .map(({ kind, turn, other, item, place }) => ({
-          kind,
-          turn,
-          // Early saves left empty fields out.
-          other: other ?? null,
-          item: item ?? null,
-          place: place ?? null,
-        })),
-      attachments: life.attachments || {},
-      company: life.company || {},
-    };
-  }
-}
-
 export function keepReason(s, actor, item) {
   const attachment = lifeOf(s, actor)?.attachments[item];
   if (!attachment || rootOwner(s, item) !== actor) return null;

@@ -27,7 +27,6 @@ const SOUNDS = {
     ["noise", "lowpass", 1400, 500, 0.1, 0.002, 0.06],
   ],
 };
-export const CARD_SOUNDS = Object.freeze(Object.keys(SOUNDS));
 let shared = null;
 export const shareCardSounds = (card) => { shared = card; };
 export const playCardLift = () => shared?.("lift") ?? false;
