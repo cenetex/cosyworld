@@ -19,7 +19,9 @@ def _border(trim, tags, palette):
     for index in tags.get("apron", ()):
         n = trim.parts[index][3][0, 2]
         cloth = trim.parts[index][2].reshape(-1, n, 3)
-        cloth[0], cloth[1], cloth[1, ::2] = edge, base, thread
+        cloth[0] *= 0.72
+        if index != tags["apron"][0]:
+            cloth[1, np.arange(n) % 3 > 0] = thread
     for border, index in tags.get("borders", {}).items():
         _, _, colors, faces, _ = trim.parts[index]
         # Both the closed tubes and the open drapes start with triangle (0,1,n).
@@ -29,8 +31,6 @@ def _border(trim, tags, palette):
             cloth[-2:] = thread
         elif border == "hood":
             cloth[0], cloth[2] = edge, thread
-        elif border == "rib":
-            cloth[0], cloth[1], cloth[2] = base, thread, edge
         elif border in ("cape", "drape"):
             cloth[:2] = thread
             if border == "cape":

@@ -1,9 +1,9 @@
 from math import cos, pi, sin
 
 import numpy as np
-from cloth import fit
-from geometry import rgb, unit
-from greek_wardrobe import panel
+from cloth import fit, settle
+from geometry import Trim, rgb, unit
+from greek_wardrobe import panel, sandals
 
 gold = "e0a64e"
 hide = "6c3829"
@@ -80,13 +80,13 @@ def tailor(body, brass, trim, recipe):
         body.remove("pocket", "hipFlaps")
         brass.remove("pocket")
         panel = body.p[body.section("coat")]
-        rate = {"short": 0.20, "tails": 0.78, "vest": 0.64}[cut]
+        rate = {"short": 0.20, "tails": 0.78, "vest": 0.9}[cut]
         f = np.maximum(0, 1.13 - panel[:, 1])
         panel[:, 1] += f * (1 - rate)
         panel[:, [0, 2]] *= 1 - f[:, None] * (1 - rate) * 0.88
         if cut == "tails":
             panel[:, 1] -= np.maximum(0, -panel[:, 2]) * np.clip(f * 2, 0, 0.9)
-    if cut == "short":
+    if cut == "short" and recipe.get("school"):
         body.remove("bootTopL", "bootTopR")
         for slot in ["shinsL", "shinsR"]:
             shin = body.section(slot)
@@ -102,6 +102,9 @@ def tailor(body, brass, trim, recipe):
                 [x, y, z],
             )
             mark(0.47)
+        brass.remove("boots")
+    elif cut == "short":
+        shorts(body, trim, pants, recipe["skin"], mark)
         brass.remove("boots")
     for panel in [body, brass]:
         x, y, z = panel.p.T
@@ -121,7 +124,7 @@ def tailor(body, brass, trim, recipe):
     if recipe.get("stageSculpt") and cut in ("short", "tails", "vest", "uniform"):
         for panel in (body, brass):
             flare(panel, "lapels", 1.39, 1.56, .17, .014)
-        bottom = {"short": .96, "tails": .40, "vest": .61, "uniform": .31}[cut]
+        bottom = {"short": .96, "tails": .40, "vest": .44, "uniform": .31}[cut]
         flare(body, "coat", 1.11, bottom, .095, .036)
     if cut != "uniform" or recipe.get("stageSculpt"):
         free_hand(trim, recipe)
@@ -136,8 +139,8 @@ def tailor(body, brass, trim, recipe):
     if cut == "apron":
         legs = body.section("trousers")
         body.keep[legs] &= body.p[legs, 1] < 0.47
-        tags["apron"].append(len(trim.parts))
-        tags["apron"].append(len(trim.parts) + 1)
+        tags["apron"] += range(len(trim.parts), len(trim.parts) + 3)
+        tags["fabric"].update(dict.fromkeys(tags["apron"], 0.43))
         wrap(trim, coat, pants, width)
     if "garden" in details:
         trim.lathe(
@@ -159,75 +162,26 @@ def tailor(body, brass, trim, recipe):
         trim.bead([-13, 98, 16], [6, 4, 1], "99502c", "Hips")
         trim.bead([-13, 96, 17], [1] * 3, gold, "Hips")
     if "hood" in details:
-        for h in [0, 3, 6]:
-            trim.cord(
-                [
-                    [-20, 148 + h, -7],
-                    [-21, 145 + h, 4],
-                    [-15, 139 + h, 13],
-                    [-6, 137 + h, 16],
-                    [4, 141 + h, 13],
-                    [8, 146 + h, 2],
-                    [5, 148 + h, -9],
-                ],
-                [2.9, 3.1, 2.75, 2.16, 2.5, 3.0, 2.9] if recipe.get("stageSculpt") else 2.62,
-                dark if h == 0 else coat,
-                "Chest",
-                8,
-            )
-            mark(0.78, border="hood")
-        trim.bead([3, 146, 15], [2.4, 2.4, 1.34], gold, "Chest")
-        trim.cord(
-            [
-                [-5, 144, -9],
-                [-25, 143, -15],
-                [-34, 137, -20],
-                [-43, 133, -21],
-                [-53, 136, -19],
-                [-61, 136, -16],
-                [-67, 131, -14],
-                [-70, 125, -12],
-            ],
-            [5, 5.1, 5.2, 4.8, 4.6, 4.4, 3, 0.35],
-            coat,
-            "Chest",
-            7,
-            0.42,
-        )
-        mark(0.78, "Scarf.L")
-        trim.cord(
-            [[-11, 143, -11], [-22, 136, -17], [-37, 124, -17], [-54, 122, -18]],
-            [5, 6, 4, 0.35],
-            dark,
-            "Chest",
-            7,
-            0.45,
-        )
-        mark(0.78, "Scarf.R")
+        scarf(trim, coat, dark, mark)
     if "sash" in details:
-        trim.lathe(
-            [(105, 17, 16, -1), (109, 17.5, 15, -1), (115, 16, 14, -1)],
-            dark,
-            "Hips",
-            20,
-            [-3, 0, 0],
-            0.035,
-        )
+        body.remove("ties", "belt")
+        brass.remove("tieBuckle", "belt")
+        sash(trim, dark, width)
         mark(0.88, border="sash")
         for i in range(2):
             tag = "Sash.L" if i else "Sash.R"
             trim.cord(
                 [[4, 111, 15], [9 + i * 4, 99, 16], [10 + i * 7, 77 + i * 9, 18]],
-                [4, 3, 1.8],
+                [2.2, 3.4, 2.6],
                 coat,
                 "Hips",
-                6,
-                0.43,
+                8,
+                0.36,
             )
             mark(0.88, tag)
             trim.bead([10 + i * 7, 77 + i * 9, 18], [1.9, 3, 1.9], gold, "Hips")
             mark(loose=tag)
-        trim.loop([4, 111, 15], [3.6, 3.6], 0.69, gold, "Hips")
+        trim.loop([4, 111, 16], [2.9, 3.2], 0.5, gold, "Hips")
     if "braid" in details:
         faceted = cut == "uniform" and recipe.get("stageSculpt")
         for h in [119, 126, 133]:
@@ -262,6 +216,9 @@ def tailor(body, brass, trim, recipe):
         trim.lathe(
             [(106, 19, 15.8, 0), (111, 19.3, 15.5, 0)], hide, "Hips", 20, [-3, 0, 0]
         )
+        for x, bone in ((14.6, "Thigh.L"), (-8.8, "Thigh.R")):
+            patch(trim, body, [x, 67], rgb("94744c"), bone)
+            mark(0.47)
         trim.loop([-3, 109, 16], [5, 3.75], 0.82, gold, "Hips", steps=10)
         trim.cord(
             [
@@ -276,16 +233,10 @@ def tailor(body, brass, trim, recipe):
             "ffb95e",
             "Spine",
         )
-        for y in [143, 145, 147, 149]:
-            trim.lathe(
-                [(y - 1, 12, 11, 0), (y, 13, 12, 0), (y + 1, 12, 11, 0)],
-                shirt,
-                "Chest",
-                20,
-                [-6, 0, 0],
-                0.044,
-            )
-            mark(0.46, border="rib")
+        roll = [(141, 14, 12.5, 0), (145, 14, 12.6, 0), (148.5, 13, 11.6, 0), (149.4, 11.6, 10.4, 0), (147.5, 10.4, 9.2, 0)]
+        ribs = np.tile(rgb(shirt) * [[1.2], [0.72]], (24 * len(roll), 1))
+        trim.lathe(roll, ribs, "Chest", 48, [-6, 0, 0])
+        mark(0.46)
     if "bow" in details:
         trim.cord(
             [[-13, 145, 1], [-8, 140, 11], [-3, 137, 13], [2, 144, 4]],
@@ -309,20 +260,89 @@ def tailor(body, brass, trim, recipe):
     return tags
 
 
+def patch(trim, body, centre, color, bone):
+    """Sew a square of worn cloth on the front of a trouser leg."""
+    leg = np.isin(np.arange(len(body.p)), np.arange(*body.sections["trousers"]))
+    cloth = body.p[body.faces[leg[body.faces].all(1)]][..., [0, 2, 1]] * 100
+    x, y = np.meshgrid(centre[0] + np.linspace(-6, 6, 7), centre[1] + np.linspace(-7, 7, 7))
+    z = settle(x, y, cloth) + 0.6
+    panel(trim, np.stack([x, y, z], -1), color, bone)
+
+
+def shorts(body, trim, pants, skin, mark):
+    """Cut wide shorts over bare knees, ribbed socks and laced boots."""
+    body.remove("bootTopL", "bootTopR")
+    for slot in ("trousers", "shinsL", "shinsR"):
+        region = body.section(slot)
+        low, high = (0.66, 2) if slot == "trousers" else (0, 0.24)
+        body.keep[region] &= (body.p[region, 1] > low) & (body.p[region, 1] < high)
+    bare = Trim()
+    sandals(bare, skin, hide, False)
+    trim.parts += [p for p in bare.parts if p[4][:4] in ("Shin", "Thig") and p[0][:, 1].max() < 0.66]
+    for side, knee, shin in (("L", 14.5, [17.8, 0, -2.4]), ("R", -8.8, [-9, 0, 2.4])):
+        trim.lathe(
+            [(-8, 10.6, 10.4, 0.5), (-6, 10.5, 10.3, 0.5), (0, 10.1, 10.2, 0), (14, 8.9, 9.5, -1), (14, 4, 4, -1)],
+            pants, "Thigh." + side, 20, [knee, 60, 1.5], 0.05,
+        )
+        mark(0.47)
+        rib = np.tile(rgb("ebd6ab") * [[1], [0.62]], (12, 1))
+        sock = [(20.5, 5.4), (27, 5.6), (33, 6.2), (33.4, 6.8), (28, 7.3), (27.6, 6.6)]
+        trim.lathe([(y, r, r, -1) for y, r in sock], np.tile(rib, (6, 1)), "Shin." + side, 24, shin)
+        trim.lathe([(18, 6.6, 6.6, 0), (24, 7.2, 7.2, 0), (24.4, 6, 6, 0)], hide, "Shin." + side, 14, shin)
+        for y in (12, 15.5, 19, 22):
+            trim.cord(shin + np.array([[-3.4, y, 5.6], [0, y + 1, 7.3], [3.4, y, 5.6]]), 0.42, gold, "Shin." + side, 5)
+
+
+def sash(trim, dark, width):
+    t, v = np.arange(28) * pi / 14, np.linspace(0, 1, 11)[:, None]
+    fold = np.cos(v * 19 + 0.8 * np.sin(2 * t + 1)) * np.sin(pi * v) ** 0.5
+    r = np.stack([(16.3 + 0.9 * fold) * np.cos(t), (14.9 + fold) * -np.sin(t)], -1) * width
+    y = 104 + 12 * v + 0.8 * np.sin(t + 2)
+    silk = rgb(dark) * (1 + 0.25 * fold[..., None])
+    panel(trim, np.stack([r[..., 0] - 3, y, r[..., 1]], -1), silk, "Hips", True)
+
+
+def scarf(trim, coat, dark, mark):
+    """Wind soft cloth round the neck and stream two ragged tails behind."""
+    t = np.arange(36) * pi / 18
+    v = np.array([0, 0.05, 0.06, 0.11, 0.12, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1])[:, None]
+    fold = np.cos(v * 21 + 1.6 * np.sin(t + 0.6) + 0.7 * np.sin(3 * t)) * np.sin(pi * v) ** 0.4
+    r = 9 * v**1.6 + 17 * (1 - v**1.6) + 1.5 * fold
+    front = np.maximum(0, -np.sin(t))
+    y = 137 + 14.5 * v - (1 - v) * (7 * front**2 - 1.3 * np.sin(4 * t)) - 2.5 * front * v
+    points = np.stack([-6.5 + r * np.cos(t), y, 1.5 - 0.95 * r * np.sin(t)], -1)
+    panel(trim, points, (rgb(dark) + rgb(coat)) * (0.56 + 0.12 * fold[..., None]), "Chest", True)
+    mark(0.78, border="hood")
+    w = np.linspace(-1, 1, 9)
+    for tag, color, path in (
+        ("Scarf.L", coat, [[-14, 144, -11], [-28, 143, -17], [-42, 136, -21], [-57, 137, -19], [-71, 127, -14]]),
+        ("Scarf.R", dark, [[-13, 141, -12], [-24, 134, -18], [-37, 122, -19], [-49, 121, -18], [-60, 111, -16]]),
+    ):
+        u = np.linspace(0, 1, 15)[:, None]
+        x, y, z = (np.interp(u, np.linspace(0, 1, 5), axis) for axis in np.array(path).T)
+        half = 4 + 5 * np.sin(pi * np.minimum(u * 1.3, 0.8)) - 1.5 * u
+        ripple = np.sin(4 * w + 9 * u)
+        tear = u**7 * np.array([5, -2, 3, -4, 2, -5, 1, -3, 4])
+        points = np.stack([x + tear, y + half * w + 1.2 * np.sin(8 * u), z + 2.2 * ripple * (0.4 + u)], -1)
+        panel(trim, points, rgb(color) * (1.05 + 0.2 * ripple[..., None]), "Chest")
+        mark(0.78, tag)
+
+
 def wrap(trim, cloth, linen, width):
-    """Tuck a pointed apron round a longer linen underskirt."""
+    """Tuck two uneven, pointed apron layers round a gathered linen underskirt."""
     t = np.arange(40) * pi / 20
-    v = np.array([0, 0.025, 0.07, 0.25, 0.45, 0.65, 0.85, 1])[:, None]
-    for part in range(2):
-        dip = [a * np.maximum(0, np.cos(t - b)) ** k for a, b, k in ((25, 4.2, 9), (13, 6, 5), (14, 2.2, 4))]
-        hem = 61 - np.max(dip, axis=0) if part else 27 + 5 * np.sin(t) + 2.5 * np.sin(3 * t + 1) + 1.5 * np.sin(7 * t)
+    v = np.array([0, 0.03, 0.045, 0.25, 0.45, 0.65, 0.85, 1])[:, None]
+    for part, hem in enumerate((27, 61, 79)):
+        turn = t + 1.9 * (part - 1)
+        dip = [a * np.maximum(0, np.cos(turn - b)) ** k for a, b, k in ((25, 4.2, 9), (13, 6, 5), (14, 2.2, 4))]
+        hem = hem - np.max(dip, axis=0) if part else hem + 5 * np.sin(t) + 2.5 * np.sin(3 * t + 1) + 1.5 * np.sin(7 * t)
         y = hem + (107 - hem) * v
         fall = np.clip((107 - y) / 80, 0, 1)
-        fold = np.cos(9 * t + 1.2 * np.sin(2 * t) + 2 * fall)
-        r = 14 + 16 * np.minimum(fall * 1.5, 1) ** 0.9 + part * (1.2 + 1.5 * fall) + fold * (0.3 + 1.8 * fall)
+        fold = np.cos((9 if part else 12) * t + 1.2 * np.sin(2 * t) + 2 * fall)
+        r = 14 + 16 * np.minimum(fall * 1.5, 1) ** 0.9 + part * (0.8 + 2 * fall) + fold * (0.3 + 1.3 * fall)
         back = 9 * fall**2 * np.maximum(0, np.sin(t))
         points = np.stack([4 * fall - 2 + r * width * np.cos(t), y, 1.5 * fall - back - 0.9 * r * np.sin(t)], -1)
-        dye = rgb(cloth if part else linen) * (0.95 + 0.14 * fold[..., None])
+        dye = (rgb(cloth) if part else rgb(linen) * [1.25, 1.45, 1.7]) * (0.95 + 0.14 * fold[..., None])
         panel(trim, points, dye, "Drape", True)
 
 
