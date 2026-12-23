@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
 import { greekModels } from "../v2/card-game/greek-models.mjs";
 import { pressHair, tie, wearer, wraps } from "../v2/card-game/render/head-wraps.mjs";
+import { panels } from "../v2/card-game/render/fiber-paths.mjs";
 import { panelEnds } from "../v2/card-game/render/portrait-ink.mjs";
 import { shoreRig } from "../v2/card-game/shore-rig.mjs";
 
@@ -72,6 +73,42 @@ it("presses hair only while a band is worn", async () => {
   expect(pressHair(head, pieces, hair, first)).toBe(false);
   expect(pressHair(head, [], hair, first)).toBe(true);
   expect(Math.max(...hair.map((v, i) => Math.abs(v - rest[i])))).toBeLessThan(1e-4);
+  rig.dispose();
+});
+
+const tails = ["orin", "nell", "mara", "greek-baker"];
+it.each([...people, ...tails])("keeps ties, ornaments and hanging tails of %s in shape", async (id) => {
+  const { mesh, rig } = await open(id), head = wearer(mesh);
+  const parts = panels(mesh).filter(({ start }) => start >= panelEnds.lids);
+  const moves = new Set(head.strands);
+  const onHead = (i) => mesh.names[mesh.joints[4 * i]] === "Head";
+  for (const { start, size, stride, rings } of parts) {
+    const ids = Array.from({ length: size }, (_, k) => start + k);
+    const beard = rings === 12 && stride === 6, hair = mesh.fibers[4 * start + 3] > 0 || beard;
+    if (!hair || !ids.every(onHead)) expect(ids.some((i) => moves.has(i))).toBe(false);
+  }
+  const first = head.strands[0], rest = mesh.positions.slice(3 * first), hair = rest.slice();
+  pressHair(head, Object.keys(wraps).map((name) => tie(head, name)), hair, first);
+  const changed = Array.from({ length: hair.length / 3 }, (_, k) => k).filter((k) => [0, 1, 2].some((q) => hair[3 * k + q] !== rest[3 * k + q]));
+  expect(changed.length).toBeGreaterThan(0);
+  expect(changed.every((k) => moves.has(k + first))).toBe(true);
+  rig.dispose();
+});
+
+it.each(["orin", "nell"])("leaves the gather of the tail of %s full", async (id) => {
+  const { mesh, rig } = await open(id), head = wearer(mesh);
+  const first = head.strands[0], hair = mesh.positions.slice(3 * first);
+  pressHair(head, [tie(head, "mouth-wrap")], hair, first);
+  const point = (i) => [0, 1, 2].map((q) => along(mesh.positions, i, [[0.8520, 0.0318, -0.5226], up, forward][q]) * 100);
+  const near = [...head.strands].filter((i) => {
+    const [x, y, z] = point(i);
+    return head.anchors.some(([a, b, c]) => Math.hypot(x - a, y - b, z - c) < 1);
+  });
+  expect(near.length).toBeGreaterThan(0);
+  for (const i of near) {
+    const [a, b] = [mesh.positions.subarray(3 * i, 3 * i + 3), hair.subarray(3 * (i - first), 3 * (i - first) + 3)];
+    expect(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])).toBeLessThan(0.02);
+  }
   rig.dispose();
 });
 
