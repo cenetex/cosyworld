@@ -46,7 +46,7 @@ out vec4 lane;
 uniform int vertexOffset;
 out vec2 mark;
 flat out int field;
-flat out float years;
+flat out float years, flush;
 out vec3 paper;
 flat out int panel;
 out vec3 shellDir;
@@ -59,7 +59,9 @@ void paintCoordinates(bool body){
   mark=details.xy/255.;
   lane=body?lanes:vec4(0.);
   field=int(details.z);
-  years=details.w/255.;
+  float man=mod(details.w,2.);
+  years=(details.w-man)/254.;
+  flush=mix(.62,.26,man);
   panel=0;
   if(!body) return;
   int id=gl_VertexID+vertexOffset;
@@ -81,7 +83,7 @@ void paintCoordinates(){paintCoordinates(part==0);}
 export const paintFragment = `
 in vec2 mark;
 flat in int field;
-flat in float years;
+flat in float years, flush;
 in vec3 paper;
 flat in int panel;
 in vec3 shellDir;
@@ -208,7 +210,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
       c=mix(c,scalp,smoothstep(2.3,5.8,q.y));
     }
     float blush=spot((q-vec2(4.1,-2.5))/vec2(2.2,1.25))*cheek+.55*spot((paper.xy-vec2(0.,anchor.x+.9))/vec2(1.1,.8))*cheek;
-    c*=mix(vec3(1.),vec3(1.03,.74,.66),.62*min(1.,blush));
+    c*=mix(vec3(1.),vec3(1.03,.74,.66),flush*min(1.,blush));
     if(years>0. && panel==1){
       float drop=(anchor.x-1.1-q.y)/(anchor.x-anchor.y+1.1);
       float smileLine=abs(q.x-1.5-1.05*sqrt(clamp(drop,0.,1.)))/(.1+.16*drop);
