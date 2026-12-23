@@ -397,6 +397,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
         lights: translate(mesh.lights.slice(), 4, cell),
       } : mesh;
       for (let i = 0; i < part.lights.length; i += 4) lamps.push([...part.lights.subarray(i, i + 4), cell.phase]);
+      for (const [x, y, z, p] of mesh.lamps ?? []) lamps.push([a + x * scale, b + y, c + z * scale, p, cell.phase, !set.night]);
       rooms.push({
         id: cell.site.id, part, offset: cell.offset, phase: cell.phase,
         vessel: part.moving && { id: set.id, offset: cell.offset, pin: route?.link?.plank?.b },

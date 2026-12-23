@@ -1,7 +1,7 @@
 const sun = "#ffdfa2";
 const tau = Math.PI * 2;
 const steps = (n, fn) => Array.from({ length: n + 1 }, (_, i) => fn(i / n, i));
-export function atelier({ triangle, stroke, plant }, random) {
+export function atelier({ triangle, stroke, plant, lamp }, random) {
   let index = 0;
   const roll = () => random(index++);
   function quad(a, b, c, d, k, tag = 0) {
@@ -364,5 +364,5 @@ export function atelier({ triangle, stroke, plant }, random) {
     }
     finish?.();
   }
-  return { roll, block, quad, turn, tree, cypress, stone, column, temple, frieze, facade, stroke, triangle };
+  return { roll, block, quad, turn, tree, cypress, stone, column, temple, frieze, facade, stroke, triangle, light: (...at) => lamp?.(...at) };
 }
