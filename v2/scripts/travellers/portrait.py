@@ -220,7 +220,8 @@ def hair(body, trim, recipe, rng):
     if style == "tonsure":
         body.remove("hair")
     hair_shapes.cut(trim, recipe, tint, rng)
-    if variant % 2:
+    # The braid always hangs over the same shoulder, so only its parting swaps.
+    if variant % 2 and style != "plait":
         for points, normals, _, faces, _ in trim.parts:
             q = local(points)
             q[:, 0] *= -1
@@ -233,9 +234,9 @@ def hair(body, trim, recipe, rng):
         trim.bead([0, y, -10], [5, 5.5, 4], tint)
         trim.loop([0, y, -11], [4.9, 5.3], 0.68, "ce4b33" if top else "493044")
         for i in range(TAIL_LOCKS):
-            f = np.linspace(0, 1, 15)
+            f = np.linspace(0, 1, 19 if top else 15)
             t = 2 * pi * i / TAIL_LOCKS
-            curve = t + f * (11 if top else 5)
+            curve = t + f * (12 if top else 5)
             trim.cord(
                 np.column_stack(
                     [
@@ -250,10 +251,10 @@ def hair(body, trim, recipe, rng):
             )
     if style == "plait":
         # The loose end lies over the jacket and follows the chest.
-        f = np.linspace(0, 1, 37)
+        f = np.linspace(0, 1, 48)
         for i in range(BRAID_STRANDS):
             # Three strands cross over and under in turn, as a real plait does.
-            t = 2 * pi * i / BRAID_STRANDS + f * 21
+            t = 2 * pi * i / BRAID_STRANDS + f * 18
             trim.cord(
                 np.column_stack(
                     [
@@ -265,7 +266,7 @@ def hair(body, trim, recipe, rng):
                 2.0 - 0.75 * f,
                 tint * (0.86 + 0.07 * i),
                 "Chest",
-                7,
+                8,
             )
         trim.bead([-17, 119, 15], [2.6, 2.9, 2.4], "946424", "Chest")
         trim.cord(

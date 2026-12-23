@@ -1,7 +1,8 @@
 """Ruby High schoolwear in traveller bind space, in centimetres."""
 
 import numpy as np
-from geometry import local, rgb, world
+from clumps import ribbon, taper
+from geometry import local, rgb, world, unit
 from greek_wardrobe import panel
 from hair_flow import TAIL_LOCKS
 from wardrobe import dye
@@ -11,7 +12,7 @@ FEET = (("L", 17.8, -2.4, [14, 59, -0.3], [6, 98, 0]),
         ("R", -9, 2.4, [-8.6, 59, 4.5], [-8, 98, 0]))
 
 
-def haircut(trim, recipe):
+def haircut(trim, recipe, tags):
     role = recipe["school"]
     tint = rgb(recipe["hairColor"])
     if role == "lyra":
@@ -33,12 +34,19 @@ def haircut(trim, recipe):
             if len(p) == 40:
                 colors[:] = tint * np.clip(colors.mean(1, keepdims=True) * 24, .8, 1.5)
     if role == "sally-science":
-        for i in range(12):
-            t = i*np.pi/11
-            f = np.linspace(0, 1, 12)
-            q = np.column_stack([(11 + 3*f)*np.cos(t) + 1.6*np.cos(11*f+i),
-                                 -1 - f*(21+3*np.sin(i)), -10*np.sin(t) + 2*np.sin(10*f+i)])
-            trim.cord(q, 2.6*(1-f**4)+.1, tint*(.62+.11*(i%7)), n=5)
+        # Loose curls hang from ear to ear behind the neck.
+        f = np.linspace(0, 1, 15)
+        for i in range(11):
+            t = np.pi * (i / 10 * 1.1 - .05)
+            curl = 11*f + 1.9*i
+            out = np.column_stack([np.cos(t) + 0*f, 0*f + .1, -np.sin(t) + 0*f])
+            path = np.column_stack([(7.2 + 4.5*f**.7)*np.cos(t), 1 - f*(23 + 3*np.sin(2*i)), -1 - (7 + 3*f)*np.sin(t)])
+            path += out*(1.1*np.cos(curl)*f**.5)[:, None]
+            path[:, 0] += 1.3*np.sin(curl)*np.sin(t)*f**.5
+            path[:, 2] += 1.3*np.sin(curl)*np.cos(t)*f**.5
+            points, normals, faces = ribbon(path, unit(out), .02 + 2.2*taper(f, tip=2.2, root=.3), .6, 5)
+            tags.setdefault("strand", []).append(len(trim.parts))
+            trim.add(points, normals, faces, tint*(.88 + .06*(i % 3)), "Head")
         trim.loop([0, 7, 0], [12.5, 12], .98, "174045", axis=1)
         for side in (-1, 1):
             x = 4.8 * side
@@ -199,7 +207,7 @@ def knitwear(body, metal, trim, recipe, tags):
 
 def dress(body, metal, trim, recipe, tags):
     role = recipe["school"]
-    haircut(trim, recipe)
+    haircut(trim, recipe, tags)
     body.remove("ties", "bootTopL", "bootTopR")
     metal.remove("boots", "tieBuckle")
     dye(body, "boots", recipe["shoes"])

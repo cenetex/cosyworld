@@ -3,7 +3,7 @@
 from math import cos, pi, sin
 
 import numpy as np
-from clumps import ease, ribbon, taper
+from clumps import CENTRE, SKULL, ease, ribbon, taper
 from geometry import rgb, unit
 
 
@@ -45,20 +45,28 @@ def clumps(trim, w, h, jaw, tint, length, close, curl):
 
     def lock(u, reach, width, proud, shade, sway):
         # Clumps by the ear run forward along the jaw; the chin falls straight.
-        slide = u * (1 - 0.42 * abs(u) * t)
-        a = 1.4 * slide
+        slide = u * (1 - 0.3 * abs(u) * t**1.5)
+        a = 1.4 * slide * (1 - 0.05 * abs(u))
         x = 7.9 * w * np.sin(a) * (1 + (jaw - 1) * 0.6)
-        y = -6.9 + 5.6 * abs(u) ** 2.2
+        y = -6.9 + 7.6 * abs(u) ** 2.6
         z = 7.6 * np.cos(a) + 1.4 * abs(slide) + proud - 0.7 * (1 - ease(0, 0.2, t))
         fall = (2.4 + 2.6 * abs(u) ** 2 + reach) * t
         wave = 2 * pi * 1.4 * t + 2.6 * u
         path = np.column_stack([
-            x * (1 - close * t**1.5) + sway * np.sin(2 * pi * t) + curl * t**0.5 * np.sin(wave),
+            x * (1 - close * (1 - 0.6 * abs(u)) * t**1.5) + sway * np.sin(2 * pi * t) + curl * t**0.5 * np.sin(wave),
             h * (y - fall),
-            z + (0.5 + 0.07 * reach) * arch - 1.2 * t**2 + 0.6 * curl * np.cos(wave),
+            z + (0.5 + 0.07 * reach) * arch + 0.5 * abs(u) ** 3 - 1.2 * t**2 + 0.6 * curl * np.cos(wave),
         ])
+        # Lay the sideburns on the cheek; only the lower half hangs free.
+        ray = (path / [w, h, 1] - CENTRE) / SKULL
+        near = np.linalg.norm(ray, axis=1)
+        hold = 1.05 * (1 + 0.6 * (jaw - 1)) * ease(0.35, 0.7, abs(u)) * ease(-9, -7, path[:, 1] / h) * ease(0, 0.2, t)
+        path = (CENTRE + ray * np.maximum(1, hold / near)[:, None] * SKULL) * [w, h, 1]
         out = unit(np.column_stack([np.sin(a), 0.1 + 0 * a, np.cos(a) + 0.2]))
-        points, normals, faces = ribbon(path, out, 0.02 + width * taper(t, tip=2.4, root=0.4), 0.34)
+        # Sideburns start thin under the hair and swell along the jaw.
+        root = 0.4 - 0.25 * abs(u) ** 3
+        size = width * (1 - 0.3 * abs(u) ** 3) * taper(t, full=0.25 + 0.35 * abs(u) ** 3, tip=2.4, root=root)
+        points, normals, faces = ribbon(path, out, 0.02 + size, 0.34)
         trim.add(points, normals, faces, tint * shade, "Head")
 
     wide = 1.35 + 0.55 * min(1, length / 5)
@@ -76,5 +84,5 @@ def clumps(trim, w, h, jaw, tint, length, close, curl):
             9.35 + 0.5 * np.sin(pi * f) - 1.7 * f**2,
         ])
         out = np.column_stack([sign * 0.6 * f, 0.35 + 0 * f, 1 + 0 * f])
-        points, normals, faces = ribbon(path, unit(out), 0.02 + 0.85 * taper(f, tip=2, root=0.6), 0.55)
+        points, normals, faces = ribbon(path, unit(out), 0.02 + 0.85 * taper(f, tip=1.2, root=0.6), 0.5)
         trim.add(points, normals, faces, tint * 0.95, "Head")

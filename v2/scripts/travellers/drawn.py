@@ -3,7 +3,7 @@
 import numpy as np
 from clumps import Coiffure, hairline, vale
 from face_shapes import bell
-from geometry import Trim, local, rgb, rot, unit, world
+from geometry import Trim, local, rgb, rings, rot, unit, world
 
 SKIN = "eeb48c"
 EARS = np.r_[1922:2042, 2180:2300]
@@ -151,8 +151,8 @@ def tousle(body):
     faces = [body.faces[~inside.any(1)]]
     dye = body.color[start:end].mean(0)
     cap = body.section("cap")
-    q = local(body.p[cap])
-    body.p[cap] = world(hairline(q))
+    q, normal = hairline(local(body.p[cap]))
+    body.p[cap], body.normal[cap] = world(q), normal @ rot.T
     body.color[cap] = dye * 0.7
     trim = Trim()
     vale(Coiffure(trim, (1, 1), dye, np.random.default_rng(7)))
