@@ -117,7 +117,63 @@ export function atelier({ triangle, stroke, plant, solid, lamp }, random) {
         return [x + side * (r * 1.12 + k * Math.sin(a)), y + h - s - r * .42 + k * Math.cos(a), z + r * 1.47];
       }), "#8b4a4a", 2.6);
   }
-  function facade(x, y, z, w, h, { pier = "#e8b486", band = "#a94438", field = "#23616b", ground } = {}) {
+  function room(x, y, front, w, h, depth, openings, { wall, side = wall, top = wall, lining = "#6a3f45", thick = .56, inside }) {
+    const l = x - w / 2, r = x + w / 2, t = y + h, back = front - depth, inner = front - thick;
+    const finish = grouped ? null : solid?.([l, r, y, t, back, front]);
+    const panel = (a, b, c, d, k, z = front) => b - a > .001 && d - c > .001 && quad([a, c, z], [b, c, z], [b, d, z], [a, d, z], k);
+    const shut = (at, from, to, low, high, k, s) => quad([at, low, s > 0 ? from : to], [at, low, s > 0 ? to : from], [at, high, s > 0 ? to : from], [at, high, s > 0 ? from : to], k);
+    const flat = (a, b, near, far, v, k, up) => up ? quad([a, v, near], [b, v, near], [b, v, far], [a, v, far], k) : quad([a, v, far], [b, v, far], [b, v, near], [a, v, near], k);
+    let at = l;
+    for (const [u, sill, width, height] of openings.toSorted((a, b) => a[0] - b[0])) {
+      const a = u - width / 2, b = u + width / 2, c = y + sill, d = Math.min(t, c + height);
+      panel(at, a, y, t, wall);
+      panel(a, b, y, c, wall);
+      panel(a, b, d, t, wall);
+      shut(a, front, inner, c, d, side, 1);
+      shut(b, front, inner, c, d, side, -1);
+      flat(a, b, front, inner, d, side, false);
+      if (sill > .02) flat(a, b, front, inner, c, "#f4d0a0", true);
+      stroke([[a, c, front + .004], [a, d, front + .004], [b, d, front + .004], [b, c, front + .004]], "#342439", 2);
+      stroke([[a, d, inner], [a, c, inner], [b, c, inner], [b, d, inner]], "#4a2c3e", 1.4);
+      at = b;
+    }
+    panel(at, r, y, t, wall);
+    shut(l, back, front, y, t, side, -1);
+    shut(r, back, front, y, t, side, 1);
+    quad([r, y, back], [l, y, back], [l, t, back], [r, t, back], side);
+    flat(l, r, front, back, t, top, true);
+    const base = Math.max(y, .65) + .006, rear = back + .12;
+    const fade = ["#8f6353", "#6b4648", "#4c313d", "#382637"], deep = i => front - .01 + (rear - front) * (i / 4) ** 1.2;
+    for (let i = 0; i < 4; i++) flat(l + .12, r - .12, deep(i), deep(i + 1), base, fade[i], true);
+    flat(l + .12, r - .12, inner, rear, t - .08, "#2c1d2e", false);
+    panel(l + .12, r - .12, base, t, "#3a2536", rear);
+    panel(l + .12, r - .12, base, base + h * .28, "#54283a", rear + .006);
+    for (const [u, s] of [[l + .12, 1], [r - .12, -1]]) {
+      shut(u, inner, (inner + rear) / 2, base, t, lining, s);
+      shut(u, (inner + rear) / 2, rear, base, t, "#472d3c", s);
+    }
+    const alone = !grouped;
+    grouped = true;
+    inside?.();
+    if (alone) grouped = false;
+    finish?.();
+  }
+  function hearth(x, y, z, size = 1) {
+    block(x, y, z, size, .3, size * .62, "#6b4648", "#b57a5c", "#43293a");
+    for (const s of [-1, 1]) block(x + s * size * .6, y, z - .12, size * .2, 1.25 * size, size * .4, "#6f4847", "#a8705a", "#4c313d");
+    block(x, y + 1.25 * size, z - .12, size * 1.5, .2, size * .5, "#8f6353", "#b57a5c", "#4c313d");
+    block(x, y, z - .32, size * 1.2, 1.3 * size, .1, "#54303a", "#6b4648", "#3a2536");
+    block(x, y + 1.25 * size + .2, z - .2, size * 1.06, .8 * size, size * .3, "#5f3d44", "#6b4648", "#3a2536");
+    for (const [r, k, z0] of [[.5, "#6e3428", .1], [.36, "#a34a27", .11], [.2, "#d8762f", .12]])
+      quad([x - r * size, y + .3, z - .22 + z0], [x + r * size, y + .3, z - .22 + z0], [x + r * .6 * size, y + .3 + r * 1.7 * size, z - .22 + z0], [x - r * .6 * size, y + .3 + r * 1.7 * size, z - .22 + z0], k, 4);
+    for (const [u, v, k] of [[-.2, .42, "#ff9a3c"], [.02, .62, "#ffd98a"], [.2, .36, "#ff9a3c"]])
+      triangle([x + (u - .13) * size, y + .3, z + .08], [x + (u + .13) * size, y + .3, z + .08], [x + u * size * .8, y + .3 + v * size, z + .06], k, 4);
+  }
+  function panes(x, w, h) {
+    const n = Math.max(1, Math.round(w / 1.45)), k = w / n;
+    return Array.from({ length: n }, (_, i) => [x - w / 2 + (i + .5) * k, h * .34, k * .6, h * .36]);
+  }
+  function facade(x, y, z, w, h, { pier = "#e8b486", band = "#a94438", field = "#23616b", ground, open } = {}) {
     const n = Math.max(1, Math.round(w / 1.45)), k = w / n, l = x - w / 2;
     const face = (a, b, c, d, color, lift) =>
       quad([a, b, z + lift], [c, b, z + lift], [c, d, z + lift], [a, d, z + lift], color);
@@ -125,7 +181,7 @@ export function atelier({ triangle, stroke, plant, solid, lamp }, random) {
     if (ground) face(l, y + .2, l + w, y + h - .28, ground, .004);
     face(l, y + .2, l + w, y + .2 + h * .2, band, .012);
     stroke([[l, y + .2 + h * .2, z + .02], [l + w, y + .2 + h * .2, z + .02]], sun, 2.2);
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < n && !open; i++) {
       const a = l + i * k + k * .2, b = l + (i + 1) * k - k * .2, c = y + h * .34, d = y + h * .7;
       face(a, c, b, d, "#4b2c45", .008);
       face(a + .05, c, b, d - .05, band, .016);
@@ -172,6 +228,14 @@ export function atelier({ triangle, stroke, plant, solid, lamp }, random) {
   function temple(x, y, z, w, h, n, depth = Math.min(1.2 * w, 5.6)) {
     whole([x - w * .6, x + w * .6, y, y + h * 1.3 + w * .15, z - depth - .5, z + .6], () => sanctum(x, y, z, w, h, n, depth));
   }
+  function idol(x, y, z, h) {
+    block(x, y, z, h * .42, h * .2, h * .34, "#7a4a50", "#e8c196", "#5b3942");
+    turn(x, y + h * .2, z, [[0, .17], [.08, .19], [.4, .12], [.52, .15], [.6, .06], [.64, .085], [.72, .08], [.78, .02]].map(([v, r]) => [v * h, r * h]), ["#a8703a", "#8a5434", "#c48c48"], 9);
+    for (const s of [-1, 1]) {
+      block(x + s * h * .36, y, z + .1, .09, h * .3, .09, "#6d3f36");
+      triangle([x + s * h * .36 - .09, y + h * .3, z + .12], [x + s * h * .36 + .09, y + h * .3, z + .12], [x + s * h * .36, y + h * .46, z + .12], "#ffb14e", 4);
+    }
+  }
   function sanctum(x, y, z, w, h, n, depth) {
     const bay = w / n, r = Math.min(h / 10.5, bay * .25), s = h / 3, near = z > -8;
     const middle = z - depth / 2, back = z - depth, eave = y + 1.1 * r + h * 1.125, ridge = eave + w * .15;
@@ -181,11 +245,14 @@ export function atelier({ triangle, stroke, plant, solid, lamp }, random) {
     }
     y += 1.1 * r;
     const antis = n < 4, inner = antis ? w * .94 : w - 2.1 * bay, cella = depth - (antis ? 1.1 : 1.9);
-    block(x, y, z - 1 - cella / 2, inner, h, cella, near ? "#d99a72" : "#754757", undefined, "#9a6358");
-    if (near) facade(x, y, z - .99, inner, h, { pier: "#ffdcae", band: "#bd4f38", ground: "#efbd8a" });
-    block(x, y, z - .97, bay * .8, h * .76, .1, "#3b2638", "#3b2638", "#3b2638");
-    for (const side of [-1, 1]) block(x + side * bay * .45, y, z - .93, .1, h * .76, .14, "#e8b486");
-    block(x, y + h * .76, z - .93, bay * 1.1, .12, .16, "#f8d09a");
+    const door = Math.min(bay * 1.25, h * .5), high = h * .78;
+    room(x, y, z - 1, inner, h, cella, [[x, 0, door, high]], { wall: near ? "#efbd8a" : "#c08a76", side: "#b0745f" });
+    for (const side of [-1, 1]) block(x + side * (door / 2 + .08), y, z - .96, .16, high, .16, "#f3cf9c", "#fff0c3", "#a86f5c");
+    block(x, y + high, z - .93, door + .5, .16, .26, "#f8d09a", "#fff0c3", "#a86f5c");
+    if (near) {
+      for (const side of [-1, 1]) block(x + side * (inner + door + .5) / 4, y, z - .97, (inner - door) / 2 - .3, h * .2, .08, "#bd4f38", "#f1c99a", "#7a3238");
+      idol(x, y, z - cella - .35, high * .8);
+    }
     const flank = antis ? 0 : Math.max(2, Math.round((depth - bay) / (bay * 1.15)));
     if (antis) for (const side of [-1, 1]) block(x + side * w * .43, y, z - .5, w * .09, h, 1.1, "#efbd8a", "#fff0c3", "#c79175");
     for (let i = 0; i < n; i++) column(x + w * ((i + .5) / n - .5), y, z, h, r);
@@ -379,5 +446,5 @@ export function atelier({ triangle, stroke, plant, solid, lamp }, random) {
     }
     finish?.();
   }
-  return { roll, block, quad, turn, tree, cypress, stone, column, temple, frieze, facade, stroke, triangle, light: (...at) => lamp?.(...at) };
+  return { roll, block, quad, turn, tree, cypress, stone, column, temple, frieze, facade, room, panes, hearth, idol, stroke, triangle, light: (...at) => lamp?.(...at) };
 }

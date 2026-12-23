@@ -142,9 +142,8 @@ function argos(art, name, closed) {
   const h = palace ? 3.88 : 3.32;
   if (shore) gate(art,-3.91,closed,cedar,ochre);
   if (palace) {
-    block(0,.62,-5,8.62,h-.38,1,clay);
-    block(0,.65,-4.48,2.17,2.69,.1,ink);
-    for (const s of sides) art.facade(s*2.88, .65, -4.5, 2.85, 3.0, { pier: "#ffdcae", band: "#bd4f38", ground: "#eab583" });
+    art.room(0,.62,-4.5,8.62,h-.38,2,[[0,.03,2.1,2.69],...sides.flatMap(s => art.panes(s*2.88,2.85,3).map(([u,v,a,b]) => [u,v+.03,a,b]))],{ wall: "#eab583", side: "#a8674a", top: clay, inside: () => art.hearth(0,.656,-5.85,1.2) });
+    for (const s of sides) art.facade(s*2.88, .65, -4.5, 2.85, 3.0, { pier: "#ffdcae", band: "#bd4f38", open: true });
     gate(art,-4.12,false,"#e8a878",gold);
     roof(art,0,h+.21,-4.28,9.26,2.3,.69,clay,ochre);
   }
@@ -211,7 +210,7 @@ function eleusis(art, lower, closed) {
   }
   if (lower) gate(art,-3.24,closed,bronze,"#476361");
   else {
-    block(0,.65,-3.57,3,2.73,.48,ink);
+    art.room(0,.9,-3.33,2.7,2.48,2,[[0,0,1.3,2.05]],{ wall: "#8e3a3e", side: "#6b3440", inside: () => art.hearth(0,.91,-4.55,.95) });
     for (let i=0;i<3;i++) block(0,.65+i*.16,-2.95,3.31-i*.21,.16,1.59-i*.45,plum,gold);
   }
   for (let i=-6;i<6;i++) {
@@ -274,7 +273,10 @@ function athens(art, name, closed, vessel) {
     for (let i=-11;i<=11;i++) block(i*.44,2.99,-2.53,.13,.13,.16,cedar,gold);
     roof(art,0,3.49,-3.21,10,1.45,.49,clay,lime);
     if (market) {
-      for (const s of sides) art.facade(s*2.85,.65,-3.34,3.42,2.46,{ pier: "#f0b880", band: "#a8301f", ground: "#1c6470" });
+      for (const s of sides) {
+        art.room(s*2.85,.65,-3.34,3.42,2.46,1.8,art.panes(s*2.85,3.42,2.46),{ wall: "#2a7580", side: "#174f5a" });
+        art.facade(s*2.85,.65,-3.34,3.42,2.46,{ pier: "#f0b880", band: "#a8301f", open: true });
+      }
       for (let i=0;i<32;i++) {
         const x = -5.12+i*.32;
         art.quad([x,3.36,-2.34],[x+.32,3.36,-2.34],[x+.32,3.9,-2.9],[x,3.9,-2.9],i%2 ? "#c65b3a" : "#a2432f");
@@ -286,8 +288,7 @@ function athens(art, name, closed, vessel) {
     for (let i=-18;i<=18;i++) stroke([[i*.26,3.14,-2.48],[i*.26,3.33,-2.48]],lime,2.6);
     if (!market) tree(-3.83,.65,-2.19,1.08);
     if (name === "demos-house") {
-      block(0,.65,-3.39,2.08,2.44,.16,cedar);
-      for (let i=0;i<7;i++) block((i-3)*.29,.65,-3.27,.27,2.39,.12,i%2 ? fig : clay);
+      art.room(0,.65,-3.3,2.4,2.46,2,[[0,0,1.5,2.2]],{ wall: "#a8574a", side: "#7a3f40", inside: () => art.hearth(0,.656,-4.6,1) });
     } else if (market) {
       for (const s of sides) {
         const x = s*2.71;
@@ -311,8 +312,10 @@ function house(art, name) {
   const paint = hearth ? "#463439" : "#c46b61";
   const timber = hearth ? ink : cedar, h = hearth ? 3.47 : 3.81;
   const span = hearth ? .74 : 1;
-  block(0,.58,-4.16,8.4*span,h-.58,1.76,hearth ? "#b7764e" : lime);
-  block(0,.65,-3.23,8.4*span,.85,.16,paint,gold);
+  const low = hearth ? .65 : 1.5, tall = h - (hearth ? .7 : 1.55), wide = 3.1*span, half = 4.2*span;
+  art.room(0,.65,-3.28,8.4*span,h-.65,2,[[0,0,1.4,2.28],...sides.flatMap(s => art.panes(s*2.62*span,wide,tall).map(([u,v,a,b]) => [u,low-.65+v,a,b]))],
+    { wall: hearth ? "#e8b486" : lime, side: "#b0745f", top: "#b7764e", inside: () => art.hearth(0,.656,-4.6,1) });
+  for (const s of sides) block(s*(half+.84)/2,.65,-3.23,half-.84,hearth ? .3 : .85,.16,paint,gold);
   roof(art,0,h,-3.08,9.17*span,4.17,hearth ? 1.8 : .89,hearth ? cedar : clay,paint);
   if (hearth) {
     art.triangle([-4.45*span,h+.05,-1.1],[4.45*span,h+.05,-1.1],[0,h+1.76,-1.1],"#d9855a");
@@ -323,12 +326,12 @@ function house(art, name) {
     }
     stroke([[-4.5*span,h+.05,-1.07],[0,h+1.8,-1.07],[4.5*span,h+.05,-1.07],[-4.5*span,h+.05,-1.07]],lime,5);
   }
-  block(0,.65,-3.19,1.68,2.28,.19,ink);
-  block(0,2.94,-3.19,2.16,.2,.36,timber,gold);
+  for (const s of sides) block(s*.78,.65,-3.2,.16,2.28,.22,timber,gold);
+  block(0,2.93,-3.19,2.16,.2,.36,timber,gold);
   for (const s of sides) {
     const x = s*2.32*span;
-    art.facade(s*2.62*span, hearth ? .65 : 1.5, -3.2, 3.1*span, h - (hearth ? .7 : 1.55), hearth ? { pier: "#ffdcae", band: "#b9452f", ground: "#e8b486" }
-      : { pier: cedar, band: paint, field: "#20558b" });
+    art.facade(s*2.62*span, hearth ? .65 : 1.5, -3.2, 3.1*span, h - (hearth ? .7 : 1.55), { open: true, ...(hearth ? { pier: "#ffdcae", band: "#b9452f" }
+      : { pier: cedar, band: paint, field: "#20558b" }) });
     for (const i of [-1,1]) {
       const u=x+i*1.16*span;
       if (hearth) block(u,.65,-1.41,.24,h-.65,.26,timber);
@@ -418,11 +421,9 @@ function camp(art, name, closed) {
 function farmhouse(art, name, closed, vessel) {
   const { block, cypress, roll } = art;
   for (const x of [-2.59,2.59]) cypress(x,.65,-4.83,3.87+roll());
-  block(0,.56,-4.64,4.64,2.72,1.94,"#efb879",lime,cedar);
+  art.room(0,.56,-3.67,4.64,2.72,2,[[-.62,.09,1.2,2.2],[1.11,1.13,.86,.93]],{ wall: "#efb879", top: lime, side: "#a8674a", inside: () => art.hearth(-.62,.656,-5,.8) });
   roof(art,0,3.33,-4.26,5.27,3.09,.91,clay,ochre);
-  block(-.62,.65,-3.61,1.31,2.23,.18,ink);
   block(-.62,2.87,-3.58,1.54,.17,.28,cedar,gold);
-  block(1.11,1.69,-3.59,.82,.93,.22,ink);
   for (const side of sides) {
     block(1.11+side*.64,1.69,-3.56,.41,.93,.14,"#637045");
     block(side*2.18,.65,-2.92,.17,2.68,.17,cedar,ochre);
@@ -694,7 +695,8 @@ export function aegeanView(art, name, night, berthed = false) {
       const x=-7.6+3.7*i;
       if (/oeta/.test(name) && i>2) continue;
       scarp(art,x,-11.41,3.39,5.26+3.74*roll(),["#433e55","#756277","#9e8582","#dbb58c"]);
-      cypress(x,.65,-5.54,3.26+1.97*roll());
+      const high=3.26+1.97*roll();
+      if (name!=="delphi" || Math.abs(x)>4.6) cypress(x,.65,-5.54,high);
     }
   }
   if (/^(wine-press|olive-press|attic-farm|acharnae|acharnae-stall|colonus)$/.test(name))
@@ -741,9 +743,9 @@ function sacredWay(art) {
 }
 function sanctuary(art) {
   const {block,frieze,column}=art;
-  block(0,.64,-5.07,9.43,6.04,.71,"#713e42");
-  block(-.34,1.13,-4.58,2.47,4.66,.53,"#3f2939");
-  for (const s of sides) art.facade(-.34+s*3.18, 1.29, -4.71, 3.05, 3.9, { pier: "#c08a6c" });
+  art.room(0,.64,-4.714,9.43,6.04,2.4,[[-.34,.65,2.1,3.9],...sides.flatMap(s => art.panes(-.34+s*3.18,3.05,3.9).map(([u,v,a,b]) => [u,v+.65,a,b]))],
+    { wall: "#a8604e", side: "#713e42", inside: () => art.idol(-.34,.66,-6.5,3.4) });
+  for (const s of sides) art.facade(-.34+s*3.18, 1.29, -4.71, 3.05, 3.9, { pier: "#c08a6c", open: true });
   for(const s of sides) {
     const x=-.34+s*1.29;
     block(x,1.29,-4.27,.21,4.56,.66,cedar,lime,ink);
