@@ -65,14 +65,15 @@ it("places floor items beside an actor on a phone before any portrait is positio
   }
 });
 
+const updateCast = vi.hoisted(() => vi.fn());
 const frames = [];
 const gpu = {
   _init: () => 1, _add_batch: () => 1, _clear_terrain: vi.fn(),
   _frame() { frames.push(this.sceneData[4]); return 1; },
 };
 vi.mock("../v2/card-game/shore-gpu.mjs", () => ({ default: async () => gpu }));
-vi.mock("../v2/card-game/shore-actors.mjs", () => ({ createShoreActors: () => ({ step() {}, update() {}, render() {} }) }));
-vi.mock("../v2/card-game/stage-ink.mjs", () => ({ stageInk: () => () => {} }));
+vi.mock("../v2/card-game/shore-actors.mjs", () => ({ createShoreActors: () => ({ step() {}, update: updateCast, render() {} }) }));
+vi.mock("../v2/card-game/stage-ink.mjs", () => ({ stageInk: () => Object.assign(() => {}, { dispose() {} }) }));
 vi.mock("../v2/card-game/depth-parallax-view.mjs", () => ({ renderDepth() {} }));
 vi.mock("../v2/card-game/stage-light-view.mjs", async original => ({
   ...await original(), stageLight: () => ({ outside: { water: [0, 0, 0, 0], air: [0, 0, 0, 0], shade: [1, 1, 1], sky: 1 } }),
@@ -82,16 +83,17 @@ vi.mock("../v2/card-game/realm-scenes.mjs", () => ({
   isCompany: () => false, belowWaterline: () => false,
 }));
 
-it("renders the departing camera until the latest landscape is ready", async () => {
-  const build = ({ box }) => box("#ffffff", [0, 0, 0], [1, 1, 1]);
-  function next(x, loading) {
-    const id = String(x);
-    const region = {
-      id, load: async () => loading, describe: () => ({ id, lights: [] }), paths: [{ follow: true }],
-      mark: () => ({ x, y: 0, z: 0 }), camera: () => [x, 2, 5, 0],
-    };
-    return { world: { turn: x, run: { seed: 15 } }, id, actors: () => [], site: { id, leg: 0, u: 1, region } };
-  }
+const build = ({ box }) => box("#ffffff", [0, 0, 0], [1, 1, 1]);
+function next(x, loading) {
+  const id = String(x);
+  const region = {
+    id, load: async () => loading, describe: () => ({ id, lights: [] }), paths: [{ follow: true }],
+    mark: () => ({ x, y: 0, z: 0 }), camera: () => [x, 2, 5, 0],
+  };
+  return { world: { turn: x, run: { seed: 15 } }, id, actors: () => [], site: { id, leg: 0, u: 1, region } };
+}
+
+function shoreScene() {
   let tick;
   const element = () => ({
     dataset: {}, style: { setProperty() {}, removeProperty() {} }, getContext: () => ({}),
@@ -106,8 +108,14 @@ it("renders the departing camera until the latest landscape is ready", async () 
     requestAnimationFrame(cb) { tick = cb; return 1; }, cancelAnimationFrame() {}, ResizeObserver: class { observe() {} },
   };
   for (const [key, value] of Object.entries(globals)) vi.stubGlobal(key, value);
+  const renderScene = vi.fn();
+  const view = createShoreView({ stage, cast, renderScene, reducedMotion: { ...element(), matches: false }, getSelected: () => [] });
+  return { stage, canvas, view, renderScene, tick: now => tick(now) };
+}
+
+it("renders the departing camera until the latest landscape is ready", async () => {
   try {
-    const view = createShoreView({ stage, cast, reducedMotion: { ...element(), matches: false }, getSelected: () => [] });
+    const { stage, canvas, view, tick } = shoreScene();
     view.render(next(1, build));
     await vi.waitFor(() => expect(gpu.ready).toBe(true));
     tick(performance.now());
@@ -128,6 +136,29 @@ it("renders the departing camera until the latest landscape is ready", async () 
     expect(frames.at(-1)).toBe(3);
     expect(stage.dataset.shore).toBe("3");
   } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it("puts the 3D cast away when a scene cannot be shown", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    const { stage, canvas, view, renderScene, tick } = shoreScene();
+    gpu.ready = false;
+    view.render(next(1, build));
+    await vi.waitFor(() => expect(gpu.ready).toBe(true));
+    await vi.waitFor(() => expect(updateCast).toHaveBeenCalled());
+    tick(performance.now() + 100);
+    expect(stage.dataset.shore).toBe("1");
+    const broken = next(2, build);
+    broken.site.region.describe = () => { throw Error("broken scene"); };
+    view.render(broken);
+    expect(updateCast).toHaveBeenLastCalledWith(null);
+    expect(canvas.hidden).toBe(true);
+    expect(stage.dataset.shore).toBeUndefined();
+    await vi.waitFor(() => expect(renderScene).toHaveBeenCalledTimes(1));
+  } finally {
+    warn.mockRestore();
     vi.unstubAllGlobals();
   }
 });
