@@ -3,6 +3,7 @@ import { expect, it, afterEach, vi } from "vitest";
 import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
 import { shoreRig } from "../v2/card-game/shore-rig.mjs";
 import {
+  faceWear,
   portraitEnd,
   portraitView,
   shapePortrait,
@@ -285,5 +286,69 @@ it("shapes a face with the plain recipe when a model carries no usable face numb
     expect(() => shapePortrait(shaped, normals.slice(), { yaw: 0.4, pitch: 0 }, face)).not.toThrow();
     expect(shaped).toEqual(plain);
   }
+  model.dispose();
+});
+
+const toward = [0.51376706, 0.13947167, 0.84651702];
+const place = (x, y, z) =>
+  [-0.0790465064, 1.6398259427, 0.0022925112].map((v, k) => v + 0.01 * (across[k] * x + upright[k] * y + toward[k] * z));
+
+function sight(points, i, yaw) {
+  const [x, , z] = [across, upright, toward].map((axis) =>
+    100 * axis.reduce((sum, f, k) => sum + f * (points[3 * i + k] - place(0, 0, 0)[k]), 0));
+  return x * Math.cos(yaw) - z * Math.sin(yaw);
+}
+
+it.each(humanAvatarIds)("folds %s's far side to one clean edge", async (id) => {
+  const { model, pose } = await rig(id);
+  const [base, normals] = pose(0, { anime: false });
+  for (const yaw of [-1.05, 1.05]) {
+    const side = -Math.sign(yaw);
+    const shaped = base.slice();
+    expect(shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 })).toBeTypeOf("function");
+    const height = (i) => 100 * upright.reduce((sum, f, k) => sum + f * (shaped[3 * i + k] - place(0, 0, 0)[k]), 0);
+    const wide = (i) => side * 100 * across.reduce((sum, f, k) => sum + f * (base[3 * i + k] - place(0, 0, 0)[k]), 0);
+    const ids = Array.from({ length: 1922 }, (_, i) => i).filter((i) => height(i) > -3 && height(i) < 8);
+    const middle = ids.filter((i) => Math.abs(wide(i)) < 0.5);
+    for (const i of ids.filter((i) => wide(i) > 1)) {
+      const near = middle.filter((k) => Math.abs(height(k) - height(i)) < 1.6);
+      if (!near.length) continue;
+      expect(side * sight(shaped, i, yaw)).toBeLessThan(Math.max(...near.map((k) => side * sight(shaped, k, yaw))) + 0.15);
+    }
+  }
+  model.dispose();
+});
+
+it("narrows the far half of face wear with the fold and hides the parts behind it", async () => {
+  const { model, pose } = await rig("vale");
+  const [base, normals] = pose(0, { anime: false });
+  const ring = Array.from({ length: 24 }, (_, i) => [3.5 + 2.8 * Math.cos((i * Math.PI) / 12), 2.5 * Math.sin((i * Math.PI) / 12), 9.8]);
+  const arm = Array.from({ length: 12 }, (_, i) => [6.5 + 0.2 * i, 0.4, 9.8 - 0.8 * i]);
+  const hat = Array.from({ length: 12 }, (_, i) => [i - 6, 6 + (i % 2), 11]);
+  const all = new Float32Array(3 * (portraitEnd + 48));
+  [...ring, ...arm, ...hat].forEach((v, i) => all.set(place(...v), 3 * (portraitEnd + i)));
+  const spans = [[0, 24], [24, 12], [36, 12]].map(([start, size]) => ({ start: portraitEnd + start, size }));
+  const wear = faceWear(all, spans);
+  expect(wear.map(({ start, front }) => [start - portraitEnd, front])).toEqual([[0, true], [24, false]]);
+  const width = (points, yaw) => {
+    const values = Array.from({ length: points.length / 3 }, (_, i) => sight(points, i, yaw));
+    return [Math.min(...values), Math.max(...values)];
+  };
+  const shaped = (yaw) => {
+    const fold = shapePortrait(base.slice(), normals.slice(), { yaw, pitch: 0 });
+    return wear.map(({ start, size, level, front }) => {
+      const points = all.slice(3 * start, 3 * (start + size));
+      fold?.(points, level, front);
+      return points;
+    });
+  };
+  for (const yaw of [-0.5, 0, 0.5])
+    shaped(yaw).forEach((points, k) => expect(points).toEqual(all.slice(3 * wear[k].start, 3 * (wear[k].start + wear[k].size))));
+  const rest = width(all.slice(3 * portraitEnd, 3 * (portraitEnd + 24)), -1);
+  const [lens, temple] = shaped(-1).map((points) => width(points, -1));
+  expect(lens[1] - lens[0]).toBeLessThan(0.4 * (rest[1] - rest[0]));
+  expect(lens[1] - lens[0]).toBeGreaterThan(0.2 * (rest[1] - rest[0]));
+  expect(temple[1]).toBeLessThan(lens[0]);
+  expect(shaped(1)[0]).toEqual(all.slice(3 * portraitEnd, 3 * (portraitEnd + 24)));
   model.dispose();
 });
