@@ -49,10 +49,10 @@ def traits(recipe):
         "flat": 0.7 * m,
         "thick": 0.05 * m - 0.25 * old,
         "nose": 0.55 * m + 0.35 * old + (0.12 if grown else 0)
-        + {"long": 0.45, "straight": 0.15, "low": 0, "upturned": -0.2}[nose],
+        + {"long": 0.45, "straight": 0.15, "low": 0.35, "upturned": 0.05}[nose],
         "bridge": 0.8 * m + 0.1 * old
         + {"long": 0.2, "straight": 0.35, "low": -0.1, "upturned": 0}[nose],
-        "wide": 0.12 * m + (0.25 if nose == "low" else 0),
+        "wide": 0.08 * m + (0.12 if nose == "low" else 0),
         "eye": 0.04 * m,
         "tilt": {"winged": 0.05, "almond": 0.02, "open": -0.02, "hooded": -0.08}[recipe["eyeShape"]],
         "lash": m,
@@ -121,11 +121,11 @@ def character(q, t):
     dz += 0.5 * t["ridge"] * brow
     # Spread the bridge into the cheek, so its far side is not hidden at three quarters.
     bridge = ease(3.3, 0, side) * ease(3.4, 1.6, y) * ease(-3.2, 0.4, y) * front
-    dz += 0.6 * t["bridge"] * bridge
+    dz += 0.6 * t["bridge"] * bridge * (1 - 0.5 * bell(y - 0.3, 1.2) * bell(x, 1))
     dz += t["flank"] * bell(side - 1.9, 1.1) * bell(y + 1.1, 1.25) * front
     tip = bell(y + 3, 1.6) * bell(x, 1.9) * front
     dy -= 0.75 * t["nose"] * tip
-    dz += 0.35 * t["nose"] * bell(y + 2.7, 1.2) * bell(x, 1.2) * front
+    dz += (0.24 + 0.24 * t["nose"]) * bell(y + 2.7, 1.2) * bell(x, 1.2) * front
     dx += t["wide"] * bell(y + 3, 1.1) * bell(side - 1.1, 0.9) * front
 
     # Scale the whole eye about its centre, easing out over the skin.

@@ -265,6 +265,75 @@ export function faceWear(positions, spans) {
   return worn.map((item) => ({ ...item, level }));
 }
 
+const nostrils = [[2042, 2055], [2300, 2313]];
+
+function hideFarNostril(position, yaw, amount) {
+  const hidden = amount * smooth(0.12, 0.42, Math.abs(yaw));
+  if (!hidden) return;
+  for (const [start, end] of nostrils) {
+    const middle = [0, 1, 2].map((k) => {
+      let sum = 0;
+      for (let i = start; i < end; i++) sum += position[3 * i + k];
+      return sum / (end - start);
+    });
+    const x = dot(right, middle[0] * 100 + 7.90465064, middle[1] * 100 - 163.98259427, middle[2] * 100 - 0.22925112);
+    if (x * yaw > 0) continue;
+    for (let i = start; i < end; i++)
+      for (let k = 0; k < 3; k++)
+        position[3 * i + k] += hidden * (middle[k] - position[3 * i + k] - 0.01 * forward[k]);
+  }
+}
+
+export const noseRows = 10;
+
+function noseTip(position) {
+  const i = 3 * 665;
+  return dot(up, position[i] * 100 + 7.90465064, position[i + 1] * 100 - 163.98259427, position[i + 2] * 100 - 0.22925112);
+}
+
+function noseContour(position, yaw, amount) {
+  const edge = new Float32Array(2 * noseRows);
+  const angle = Math.abs(yaw), sin = Math.sin(angle), cos = Math.cos(angle), side = yaw < 0 ? 1 : -1;
+  const strength = amount * smooth(0.25, 0.6, angle);
+  if (!strength) return edge;
+  const local = (i) => {
+    const a = position[3 * i] * 100 + 7.90465064;
+    const b = position[3 * i + 1] * 100 - 163.98259427;
+    const c = position[3 * i + 2] * 100 - 0.22925112;
+    return [side * dot(right, a, b, c), dot(up, a, b, c), dot(forward, a, b, c)];
+  };
+  const tip = noseTip(position);
+  const across = Math.min(cos, 0.9 * sin);
+  const points = [];
+  for (let i = 0; i < 1922; i++) {
+    const point = local(i);
+    if (point[2] > 6 && point[0] > -0.6 && point[0] < 2.6) points.push(point);
+  }
+  const rows = Array.from({ length: noseRows }, (_, k) => {
+    const y = tip - 1.3 + ((4.5 - tip) * k) / (noseRows - 1);
+    const reach = points.map(([x, v, z]) => across * x + sin * z - 2 * Math.max(0, Math.abs(v - y) - 0.15) - 0.8 * Math.max(0, x - 1.2 + 0.12 * (y - tip)));
+    const best = Math.max(...reach);
+    let sum = 0, total = 0;
+    points.forEach(([x], i) => {
+      const w = Math.exp((reach[i] - best) / 0.06);
+      sum += w * x;
+      total += w;
+    });
+    return sum / total;
+  });
+  const top = 0.45 * tip + (2.4 - 0.45 * tip) * smooth(0.5, 1, angle);
+  for (let pass = 0; pass < 2; pass++) {
+    const last = rows.slice();
+    for (let k = 1; k < noseRows - 1; k++) rows[k] = (last[k - 1] + 2 * last[k] + last[k + 1]) / 4;
+  }
+  rows.forEach((x, k) => {
+    const y = tip - 1.3 + ((4.5 - tip) * k) / (noseRows - 1);
+    edge[2 * k] = side * x;
+    edge[2 * k + 1] = strength * smooth(tip - 1.3, tip - 0.5, y) * smooth(top, tip, y);
+  });
+  return edge;
+}
+
 export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
   const angle = Math.abs(yaw);
   const visible = 1 - smooth(1.66, 2.15, angle);
@@ -280,6 +349,7 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
   const cheekDepth = 0.16 + 0.06 * smooth(1.16, 0.89, height);
 
   const { bend, scale } = lipCurve(position);
+  const tip = noseTip(position) / height;
 
   function warp(a, b, c, out) {
     const x = (side * a) / width,
@@ -302,6 +372,7 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
       dz += (0.05 * turn + 0.06 * visible) * nose;
       dy -= 0.19 * low * nose;
     }
+    dz -= 0.6 * turn * smooth(0.5, 1.5, -x) * bell((x + 1.5) / 2.2) * bell((y - tip - 0.3) / 2.2);
     if (y < -2.7) {
       const chin = bell((y + 9.6) / 4.6);
       const jaw = smooth(-4.7, -9.9, y);
@@ -383,5 +454,7 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
   }
   const rounding = visible * smooth(0.02, 0.3, angle) * (1 - smooth(0.82, 1.2, angle));
   const gone = Math.max(...eyeParts.map((parts) => roundEye(position, parts, yaw, rounding) || 0));
-  if (gone) return foldFarSide(position, yaw, gone * visible);
+  const fold = gone ? foldFarSide(position, yaw, gone * visible) : null;
+  hideFarNostril(position, yaw, visible);
+  return { fold, nose: noseContour(position, yaw, visible) };
 }

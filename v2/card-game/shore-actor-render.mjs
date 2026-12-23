@@ -294,7 +294,7 @@ function uniforms(gl) {
       "isLamp",
       "brushMap",
       "human", "harbor",
-      "dusk", "closeup", "keySide",
+      "dusk", "closeup", "keySide", "noseEdge",
     ].map((name) => [name, gl.getUniformLocation(program, name)]),
   );
   const tile = brush(gl, locations);
@@ -632,6 +632,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       gl.uniform1f(u.dusk, palette.dusk);
       gl.uniform1f(u.closeup, nearness);
       gl.uniform1f(u.keySide, sideNow);
+      gl.uniform2fv(u.noseEdge, model.noseEdge);
       gl.uniform1f(u.stride, roll ? 0 : strength);
       gl.uniform3f(u.ray, rayX, rayY, rayZ);
       gl.uniform4f(u.view, scale, ratio, center, soles);
