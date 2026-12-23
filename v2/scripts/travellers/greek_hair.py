@@ -54,7 +54,7 @@ def clumps(trim, w, h, jaw, tint, length, close, curl, shape=0):
         # along the edge of the jaw.
         low = 0.12 * length
         x = np.interp(t, [0, 0.2, 0.4, 0.6, 0.8, 1], [7.2, 7.6, 7.6, 7.1, 6.3, 5.3])
-        y = np.interp(t, [0, 1], [2.1, -8.2 - low])
+        y = np.interp(t, [0, 1], [2.05, -8.2 - low])
         z = np.interp(t, [0, 0.4, 0.6, 0.8, 1], [2.9, 2.2, 2.3, 3.0, 4.2 + low])
         x = x * (1 + (jaw - 1) * 0.6 * ease(1, -5, y))
         path = np.column_stack([sign * w * x, h * y, z])

@@ -4,9 +4,10 @@ import coiffures
 import greek_hair
 import greek_headwear
 import hair_shapes
+import headgear
 import numpy as np
 from character import character, feather, traits
-from clumps import loft, pad
+from clumps import loft, pad, under_band
 from drawn import NOSTRILS, smooth
 from face_shapes import bell, sculptor
 from geometry import local, rgb, rot, unit, world
@@ -248,6 +249,8 @@ def hair(body, trim, recipe, rng):
         q = coiffures.recede(q)
     lifted = loft(recipe)
     q = pad(q, lifted)
+    if lifted and {"headband", "diadem", "laurel"}.intersection(recipe["details"]):
+        q = under_band(q, headgear.seat(recipe))
     q *= scale
     body.p[section] = world(q)
     body.normal[section] = unit(body.normal[section] @ rot / scale) @ rot.T
