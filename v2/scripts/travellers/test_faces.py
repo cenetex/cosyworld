@@ -136,6 +136,34 @@ class Faces(unittest.TestCase):
                             # The chin never leads the lip root.
                             self.assertLess(q[5, 2], q[4, 2] - 0.6)
 
+    def test_far_contour(self):
+        """Turned away, the cheek peaks once and tapers cleanly to the chin."""
+        faces = {"vale": None, **RECIPES}
+        for family in HEADS:
+            for jaw in JAWS:
+                faces[f"{family}-{jaw}"] = dict(guest(0), headFamily=family, jawShape=jaw)
+        skin = local(BODY.p[:1922])
+        ears = np.r_[1922:2042, 2180:2300]
+        levels = np.linspace(-7.6, 0.2, 14)
+        for name, recipe in faces.items():
+            head = local(BODY.p[:2438])
+            if recipe:
+                head = face_warp(dict(recipe, stageSculpt=True))(head, np.arange(2438))
+            for degrees in (35, 45):
+                for side in (-1, 1):
+                    turn = np.radians(degrees)
+                    out = head @ [side * np.cos(turn), 0, np.sin(turn)]
+                    edge = []
+                    for y in levels * (recipe["face"][1] if recipe else 1):
+                        band = abs(head[: len(skin), 1] - y) < 0.55
+                        edge.append(out[: len(skin)][band].max())
+                    edge = np.array(edge)
+                    with self.subTest(face=name, degrees=degrees, side=side):
+                        peak = 6 + edge[6:].argmax()
+                        self.assertGreater(edge[peak], edge[-1])
+                        self.assertGreater(np.diff(edge[: peak + 1]).min(), -0.12)
+                        self.assertLess(out[ears].max(), edge[peak] + 0.35)
+
     def check_head(self, model, recipe, stage=False):
         face = BODY.section("face")
         extras = model.mesh["extras"]

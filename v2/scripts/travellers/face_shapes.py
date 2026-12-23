@@ -73,7 +73,7 @@ def features(pick):
 
 
 # Cheek centre offset and drop, depth and outline gain.
-CHEEK = (4.5, 5.2, 0.56, 0.04)
+CHEEK = (4.5, 5.2, 0.40, 0.03)
 # Depth of the plane the nose rises from, and the height it settles at.
 NOSE = (9.7, 0.62)
 
@@ -134,7 +134,7 @@ def sculptor(recipe):
                 y * height
                 - drop * point
                 + (0.6 * (recipe["lid"] - 1) * (y - 0.14) + 1.4 * slope * eye_x) * eye
-                + 1.25 * (raise_brow + arch * bell(eye_x, 1.42) + angle * eye_x) * brow
+                + (1.25 * (raise_brow + arch * bell(eye_x, 1.42)) + angle * eye_x) * brow
                 + lift * nose
                 + ((thickness - 1) * (y + 5.58) + corner * (abs(x) - 0.8)) * mouth,
                 z

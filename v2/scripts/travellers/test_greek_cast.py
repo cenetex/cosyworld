@@ -90,7 +90,7 @@ class GreekDrama(unittest.TestCase):
     def check_veil(self, body, trim, recipe):
         finish(trim, recipe)
         head = [p for p, *_, bone in trim.parts if bone == "Head"]
-        locks = local(np.vstack([body.p[body.section("nape")], *head]))
+        locks = local(np.vstack([body.p[body.section("cap")], *head]))
         cloth = Trim()
         drape(cloth, recipe, *recipe["face"][:2])
         if recipe["hair"] == "plait":
