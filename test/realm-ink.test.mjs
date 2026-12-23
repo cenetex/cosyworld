@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
-import { geometry, objectMesh } from "../v2/card-game/realms/pond-world.mjs";
+import { geometry, objectModel } from "../v2/card-game/realms/pond-world.mjs";
 import { greekWorld } from "../v2/card-game/realms/greek-world.mjs";
 import { project } from "../v2/card-game/realms/pond-camera.mjs";
 
@@ -37,9 +37,9 @@ it("shows the actual berth, deck and closed gates instead of revealing a route e
 it.each(["greek-household-token", "greek-loom", "elysium-wayfinder", "elysium-ring-outer"])(
   "projects %s onto either a hand or the platform",
   (id) => {
-    const mesh = objectMesh(id, true);
-    expect(mesh.count).toBeGreaterThan(0);
-    const [x, y] = project(mesh.grip, [0, 0.48, 2.45, 0, 2.14, 0.5, 0.5], 1);
+    const g = geometry(), grip = g.model(objectModel(id));
+    expect(g.pack().count).toBeGreaterThan(0);
+    const [x, y] = project(grip, [0, 0.48, 2.45, 0, 2.14, 0.5, 0.5], 1);
     expect(Math.min(x, y)).toBeGreaterThan(0);
     expect(Math.max(x, y)).toBeLessThan(1);
   },

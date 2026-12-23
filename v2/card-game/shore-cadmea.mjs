@@ -425,27 +425,23 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     const shrine = i === 7;
     const p = shrine ? x-1.3 : x+1.1;
     const z = shrine ? depth-3.6 : depth;
-    if(i===0) sanctuary(x,y,depth);
-    if(i===0) {
+    if(i!==6) {
       for (const s of [-1,1]) column(p+s*2.18,y-.1,z-3.25,3.32);
       box(m.frieze,[p,y+3.24,z-3.2],[5.28,.38,1.2]);
+    }
+    if(i===0) {
+      sanctuary(x,y,depth);
       box(m.marble,[p,y+3.48,z-3.2],[5.4,.1,1.3]);
     }
-    if(i!==6) {
-      if(i!==0) {
+    if(shrine) {
       box(m.masonry,[p,y-.59,z-3.31],[5.14,1.18,1.58]);
-      for (const s of [-1,1]) column(p+s*2.18,y-.1,z-3.25,3.32);
-      box(m.frieze,[p,y+3.24,z-3.2],[5.28,.38,1.2]);
       for(let j=0;j<3;j++)box(m.marble,[p,y+.118+j*.237,z-3.21],[2.43-j*.31,.24,1.44-j*.19],undefined,.88);
       jar(p,y+.711,z-3.12,.85);
-      if (shrine) {
-        const tip=[p,y+4.18,z-2.54];
-        const end=s=>[p+s*2.75,y+3.42,z-2.54];
-        quad(m.lime,[tip,tip,end(1),end(-1)]);
-        for (const side of [-1,1]) beam(m.roof,end(side),tip,.15);
-        box(m.marble,[p,y+3.46,z-3.19],[5.45,.11,1.31]);
-      }
-      }
+      const tip=[p,y+4.18,z-2.54];
+      const end=s=>[p+s*2.75,y+3.42,z-2.54];
+      quad(m.lime,[tip,tip,end(1),end(-1)]);
+      for (const side of [-1,1]) beam(m.roof,end(side),tip,.15);
+      box(m.marble,[p,y+3.46,z-3.19],[5.45,.11,1.31]);
     }
     for(let j=0;j<16;j++) {
       const a = x-4+j*.6+.35*Math.sin(j*13);

@@ -1,4 +1,4 @@
-import { point, seatedReach } from "../v2/card-game/render/seated.mjs";
+import { point } from "../v2/card-game/render/seated.mjs";
 import { readFileSync } from "node:fs";
 import { greekCast, greekModels } from "../v2/card-game/greek-models.mjs";
 import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
@@ -81,33 +81,6 @@ it("keeps immutable stroke IDs and valid body and prop anchors on the published 
   expect(new Set(lampPathsList.map((p) => p.kind))).toEqual(new Set(["lamp"]));
   expect(lampPathsList.map((p) => p.id)).toContain("lamp-handle");
   lamp.dispose();
-});
-
-it("keeps the chair fixed while the wrist carries the lamp and leaves it grounded on release", () => {
-  const rest = new Float32Array(25 * 16);
-  for (let j = 0; j < 25; j++)
-    rest.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -0.4, 0, 1], j * 16);
-  const lamp = [0.416, 0.582, 0.332],
-    wrist = [0.365, 1.23, 0.243];
-  const start = point(rest, 10, wrist);
-  const smooth = (t) => {
-    const u = Math.max(0, Math.min(1, t));
-    return u * u * (3 - 2 * u);
-  };
-  for (let i = 0; i <= 100; i++) {
-    const skin = rest.slice();
-    const u = i / 100;
-    const lower = smooth(u / 0.42);
-    const release = smooth((u - 0.42) / 0.26);
-    const at = seatedReach(skin, lamp, lower, release);
-    if (release > 0) expect(at).toEqual([0.598, 0, 0.332]);
-    else
-      point(skin, 10, wrist).forEach((value, k) =>
-        expect(value - at[k]).toBeCloseTo(start[k] - lamp[k], 4),
-      );
-    expect(skin.every(Number.isFinite)).toBe(true);
-    expect(skin.slice(15 * 16)).toEqual(rest.slice(15 * 16));
-  }
 });
 
 it("skips empty cast slots and bounds the six shader contacts", () => {

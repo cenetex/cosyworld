@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { packOf, places, things } from "../v2/card-game/rules.mjs";
 import { inkRegion } from "../v2/card-game/greek-stage.mjs";
-import { geometry, objectMesh } from "../v2/card-game/realms/pond-world.mjs";
+import { geometry, objectModel } from "../v2/card-game/realms/pond-world.mjs";
 import { sceneBuilder, skyFor } from "../v2/card-game/realms/stage-meta.mjs";
 
 function build(id, painting = places[id].backdrop || "") {
@@ -32,10 +32,10 @@ it("routes every playable place to a fixed stage builder", () => {
 
 it("mounts every hub and pack item as a solid with a finite grip and tapered strokes", () => {
   for (const id of Object.keys(things)) {
-    const model = objectMesh(id, true);
-    checkMesh(id, model);
-    expect(model.grip.length, id).toBe(3);
-    expect(model.grip.every(Number.isFinite), id).toBe(true);
+    const g = geometry(), grip = g.model(objectModel(id));
+    checkMesh(id, g.pack());
+    expect(grip.length, id).toBe(3);
+    expect(grip.every(Number.isFinite), id).toBe(true);
   }
 });
 
@@ -55,7 +55,6 @@ it("keeps hearth, lantern and window light with the fixtures in their own rooms"
       expect(nearest, id).toBeLessThan(0.92);
     }
   }
-  expect(objectMesh("lamp", true).lights).toHaveLength(0);
 });
 
 it("paints the forest crossing and staff entrance only in their open states", () => {

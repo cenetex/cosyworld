@@ -1,14 +1,11 @@
 import { rgb } from "../shore-terrain.mjs";
+import { chance } from "./giant-ruins.mjs";
 import { hearth, humanDoor, humanWindow, jug, washing } from "./ruin-homes.mjs";
 
 const tau = Math.PI * 2, sides = [-1, 1], floor = .65;
 const salmon = ["#de9079", "#d3836f", "#e79f86", "#cb7a6d"], raw = "#f3bfa0", groove = "#9c5560", ink = "#352a3e";
 const rope = "#d9b886", plum = "#763d60", teal = "#2f8587", lime = "#ffe9c6";
 export const columnFloor = ["#dba88c", "#e4b697", "#d49c85", "#c99080", "#e9c1a0"];
-const chance = (...n) => {
-  const v = Math.sin(n.reduce((s, k, i) => s + k * (12.9898 + i * 65.23), 4.1)) * 43758.5453;
-  return v - Math.floor(v);
-};
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const lit = (color, light) => light === 1 ? color : rgb(color).map(v => Math.min(1, v * light));
 
