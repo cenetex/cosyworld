@@ -350,6 +350,8 @@ const harbors = [
   "piraeus", "aulis", "pagasae", "ajax-landing", "thrace", "troy-beach", "ship", "scylla",
 ].map(name => worldOrigin({ id: "greek-" + name, region: { streamed: true } }));
 const seaLevel = .18;
+export const dryGround = (h, shore) =>
+  shore >= 1.18 && Math.abs(h - seaLevel) < .16 ? seaLevel + .16 : h;
 
 function stepping({ rock }, { key, points }, seed) {
   const roll = samples(seed, key)("mere");
@@ -757,7 +759,7 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
       const shore = inlet(a * step, b * step);
       const shelf = mix(-1.14, .46, smoothStep((shore - .59) / .46));
       cell.sky = aloft(u, v);
-      const h = mix(mix(Math.min(land, shelf), land, smoothStep((shore - 1) / .42)), level - 10, cell.sky);
+      const h = dryGround(mix(mix(Math.min(land, shelf), land, smoothStep((shore - 1) / .42)), level - 10, cell.sky), shore);
       // Greek ground is nudged off the lattice so scarps don't run in rows.
       const jitter = cell.steep ? 1.1 : cell.sky ? 0 : .8;
       cell.point = [u + jitter * (roll(a + 101, b) - .5), h, v + jitter * (roll(a, b + 101) - .5)];

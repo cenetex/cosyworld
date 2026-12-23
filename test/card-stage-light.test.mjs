@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   GENTLE,
+  groundPools,
   hourOf,
   isNeutral,
   lightAt,
@@ -177,4 +178,12 @@ describe("stage light pools", () => {
         expect(LIGHT_TINTS[pool.tint]).toBeDefined();
       }
   });
+});
+
+it("keeps a painting's own lamp pools off the 3D ground", () => {
+  const painted = placeLight("greek-road-thebes").lights, held = { x: 40, y: 50, portable: true };
+  expect(painted.length).toBeGreaterThan(0);
+  expect(groundPools([held, ...painted], "greek-road-thebes")).toEqual([held]);
+  expect(groundPools([held, ...painted])).toHaveLength(1 + painted.length);
+  expect(groundPools()).toEqual([]);
 });

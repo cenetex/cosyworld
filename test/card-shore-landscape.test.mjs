@@ -7,7 +7,9 @@ import {
   scatter,
 } from "../v2/card-game/landscape/relief.mjs";
 import { pondBasin } from "../v2/card-game/landscape/pond.mjs";
-import { promontory } from "../v2/card-game/landscape/coast.mjs";
+import { coastline, jointAt, promontory } from "../v2/card-game/landscape/coast.mjs";
+import { dryGround } from "../v2/card-game/landscape/countryside.mjs";
+import { theban } from "../v2/card-game/shore-materials.mjs";
 import {
   forestHeight,
   station,
@@ -227,3 +229,43 @@ it.each(["pond", "greek-harbor", "wilderness-mossy-crossroads"])(
             }
   },
 );
+
+describe("harbor paving", () => {
+  const eye = [2, 10.5], rise = .62, focal = 720;
+
+  it("keeps every paving joint at least a pixel wide from the quay camera", () => {
+    for (let z = 5; z < 9; z += .3) {
+      const near = eye[1] - z;
+      const course = jointAt(0, z, eye, true);
+      expect(course.width * rise * focal / near ** 2).toBeGreaterThanOrEqual(1);
+      for (let x = -3; x <= 7; x++) {
+        const side = jointAt(x, z, eye);
+        expect(side.width * rise * focal / (near * Math.hypot(rise, x - eye[0]))).toBeGreaterThanOrEqual(1);
+        expect(side.strength).toBeLessThanOrEqual(1);
+      }
+    }
+    expect(jointAt(0, 5, eye, true).strength).toBeLessThan(jointAt(0, 9, eye, true).strength);
+  });
+
+  it("lays whole slabs and leaves the lamp pool to the lamp", () => {
+    const quads = [];
+    const kit = new Proxy({}, { get: (_, name) => name === "quad"
+      ? (material, points, uv, light, effect, pigments) => quads.push({ material, points, pigments }) : () => {} });
+    coastline(kit, { seed: 23, night: true });
+    const paving = quads.filter(q => q.material === theban.paving && q.points.every(([, , z]) => z >= 4.2));
+    expect(Math.max(...paving.flatMap(q => q.pigments.flat()))).toBeLessThan(1.05);
+    const area = paving.filter(q => q.points[0][1] === .34)
+      .reduce((sum, { points: [a, b, , d] }) => sum + (b[0] - a[0]) * (d[2] - a[2]), 0);
+    expect(area).toBeCloseTo(32 * 10.25, 5);
+  });
+});
+
+it("keeps dry ground out of the band the night sea stains red", () => {
+  for (let h = -1; h < 1; h += .01) {
+    const dry = dryGround(h, 2);
+    expect(Math.abs(dry - .18)).toBeGreaterThan(.14);
+    expect(dry - h).toBeGreaterThanOrEqual(0);
+    expect(dry - h).toBeLessThan(.42);
+    expect(dryGround(h, 1)).toBe(h);
+  }
+});
