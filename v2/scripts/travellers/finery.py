@@ -147,6 +147,7 @@ GREEK_ACCENTS = {
     "greek-ismene": ("tide", "twists", None),
     "greek-creon": ("sun", "wisps", None),
     "greek-shipmaster": ("tide", "wisps", "tide"),
+    "greek-pagasae-pilot": ("tide", None, None),
     "greek-rhapsode": ("reed", "twists", "lyre"),
     "greek-story-aeschylus-eumenides-first": ("sun", "wisps", None),
     "greek-story-aeschylus-eumenides-second": ("vine", "wisps", None),
@@ -165,5 +166,9 @@ def greek_costume(row, recipe):
         ):
             if value:
                 recipe[key] = value
-        return recipe
-    return finish("greek-drama", actor, recipe)
+    else:
+        recipe = finish("greek-drama", actor, recipe)
+    if "coif" in recipe:
+        # A dressed head already has its own face-framing locks.
+        recipe.pop("locks", None)
+    return recipe

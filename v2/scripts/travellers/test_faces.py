@@ -9,14 +9,23 @@ from pathlib import Path
 import numpy as np
 
 from audit_faces import audit, compare, landmarks, portrait
-from build import HERE, POND, compile_model
+from build import GAME, HERE, POND, compile_model
+from character import FRAMES, MOODS
 from face_shapes import EYES, HEADS, JAWS, NOSES
 from geometry import local, world
 from glb import Pattern
+from greek_cast import greek_cast
 from portrait import face_warp
 from residents import resident
 
 RECIPES = json.loads((HERE / "recipes.json").read_text())
+GREEKS = {
+    name: recipe
+    for name, recipe in greek_cast(next(
+        p for p in json.loads((GAME / "packs.json").read_text())["packs"] if p["id"] == "greek-drama"
+    )["avatars"]).items()
+    if "cyclops" not in recipe["details"]
+}
 MASTER = Pattern(POND / "vale.glb")
 BODY = MASTER.panel(0)
 PAIRS = [(242, 8638), (3001, 8599)]
@@ -138,7 +147,7 @@ class Faces(unittest.TestCase):
 
     def test_far_contour(self):
         """Turned away, the cheek peaks once and tapers cleanly to the chin."""
-        faces = {"vale": None, **RECIPES}
+        faces = {"vale": None, **RECIPES, **GREEKS}
         for family in HEADS:
             for jaw in JAWS:
                 faces[f"{family}-{jaw}"] = dict(guest(0), headFamily=family, jawShape=jaw)
@@ -160,13 +169,60 @@ class Faces(unittest.TestCase):
                     edge = np.array(edge)
                     with self.subTest(face=name, degrees=degrees, side=side):
                         peak = 6 + edge[6:].argmax()
-                        self.assertGreater(edge[peak], edge[-1])
-                        self.assertGreater(np.diff(edge[: peak + 1]).min(), -0.12)
+                        # The stage cast exaggerates every slot, brows and jaws too.
+                        level, dip = (0.02, 0.34) if name in GREEKS else (0, 0.12)
+                        self.assertGreater(edge[6:-1].max(), edge[-1] - level)
+                        self.assertGreater(np.diff(edge[: peak + 1]).min(), -dip)
                         self.assertLess(out[ears].max(), edge[peak] + 0.35)
+
+    def test_frames_and_moods(self):
+        """The same slots read as different people under each frame and mood."""
+        rest = local(BODY.p[BODY.section("face")])
+        base = dict(guest(0), headFamily="square", noseShape="straight", mouthShape="small", age="adult")
+
+        def shape(**kw):
+            return face_warp(dict(base, stageSculpt=True, **kw))(rest)
+
+        plain, woman, lad, man = (shape(), *(shape(frame=f) for f in ("woman", "lad", "man")))
+        chin = [q[:1922, 1].min() for q in (woman, lad, man)]
+        self.assertGreater(chin[0], chin[1])
+        self.assertGreater(chin[1], chin[2])
+        brow = [q[3906:3987, 1].mean() for q in (woman, lad, man)]
+        self.assertGreater(brow[0], brow[1])
+        self.assertGreater(brow[1], brow[2])
+        eye = [np.ptp(q[3384:3517], axis=0)[:2] for q in (woman, man)]
+        self.assertTrue((eye[1] < eye[0]).all())
+        bridge = (abs(rest[:1922, 0]) < 0.6) & (abs(rest[:1922, 1] + 0.6) < 0.8) & (rest[:1922, 2] > 5)
+        self.assertGreater(man[:1922][bridge, 2].mean(), woman[:1922][bridge, 2].mean() + 0.2)
+        for q in (woman, lad, man):
+            self.assertGreater(np.sqrt(((q - plain)[:1922] ** 2).sum(1)).max(), 0.1)
+        lips = slice(2600, 2784)
+        corner = np.where(rest[lips, 0] > 1.6)[0]
+        lift = {m: shape(frame="man", mood=m)[lips][corner, 1].mean() for m in MOODS}
+        self.assertGreater(lift["smile"], lift["warm"])
+        self.assertGreater(lift["warm"], lift["calm"])
+        self.assertGreater(lift["calm"], lift["stern"])
+        # Every named role says who it is, and the stage does not share one mouth.
+        for name, recipe in {**RECIPES, **GREEKS}.items():
+            with self.subTest(face=name):
+                self.assertIn(recipe["frame"], FRAMES)
+                self.assertIn(recipe["mood"], MOODS)
+        moods = [r["mood"] for r in GREEKS.values()]
+        self.assertGreater(len(set(moods)), 5)
+        self.assertLess(max(moods.count(m) for m in set(moods)), len(moods) / 3)
+
+    def test_nose_reads_as_one_base(self):
+        """The nostrils sit in the shadow that is painted below the nose tip."""
+        head = local(BODY.p[:2438])
+        for name, recipe in {**RECIPES, **GREEKS}.items():
+            with self.subTest(face=name):
+                q = face_warp(dict(recipe, stageSculpt=True))(head, np.arange(2438))
+                marks = np.r_[2042:2055, 2300:2313]
+                self.assertLess(abs(q[665, 1] - 0.9 - q[marks, 1].mean()), 0.12)
 
     def test_far_eye_clears_the_outline(self):
         """Skin always shows beyond the far eye, from the front to 45 degrees."""
-        faces = {"vale": None, **RECIPES}
+        faces = {"vale": None, **RECIPES, **GREEKS}
         for family, (width, height, jaw, _, _) in HEADS.items():
             for lids, (aperture, slope) in EYES.items():
                 for spacing in (-0.24, 0.24):
@@ -198,6 +254,24 @@ class Faces(unittest.TestCase):
                         edge = np.where((t >= 0) & (t <= 1), out[a] + t * (out[b] - out[a]), -99)
                         with self.subTest(face=name, stage=stage, degrees=degrees, side=side):
                             self.assertGreater((edge.max(1) - out[eye]).min(), 0.15)
+
+    def test_cheek_has_no_shelf(self):
+        """At three quarters the cheek runs on from the eye socket."""
+        tri = BODY.faces[(BODY.faces < 1922).all(1)].astype(int)
+        a, b = np.unique(np.sort(tri[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), 1), axis=0).T
+        rest = local(BODY.p[BODY.section("face")])
+        turn = np.radians(35)
+        for name, recipe in {**RECIPES, **GREEKS}.items():
+            q = face_warp(dict(recipe, stageSculpt=name in GREEKS))(rest, np.arange(len(rest)))
+            out = q @ [np.cos(turn), 0, np.sin(turn)]
+            low, high = q[a, 1], q[b, 1]
+
+            def edge(y):
+                t = (y - low) / np.where(high == low, 1, high - low)
+                return np.where((t >= 0) & (t <= 1), out[a] + t * (out[b] - out[a]), -99).max()
+
+            with self.subTest(face=name):
+                self.assertLess(max(map(edge, range(-5, 0))) - edge(0), 0.75)
 
     def check_head(self, model, recipe, stage=False):
         face = BODY.section("face")

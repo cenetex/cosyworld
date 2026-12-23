@@ -28,6 +28,10 @@ LOOKS = {
     "lysander": "107 tan wave honey himation ochre f8deba ringlets sun",
     "helen": "95 olive knot chestnut peplos linen 94382d twists reed",
 }
+FACES = {
+    "samael": "woman stern", "chamuel": "lad calm", "jophiel": "man smile", "flit": "girl smile",
+    "hermia": "woman calm", "demetrius": "lad stern", "lysander": "man wry", "helen": "woman sad",
+}
 # Tip, middle feathers, shadow, spread, length.
 WINGS = {
     "samael": ("d799e5", "874a9f", "411c5d", 1.06, 1.00),
@@ -51,6 +55,7 @@ def costume(key):
             "cloth": cloth,
             "under": "cream",
             "details": "",
+            **dict(zip(("frame", "mood"), FACES[key].split(), strict=True)),
         }
     )
     recipe.pop("jewel", None)

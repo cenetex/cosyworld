@@ -350,8 +350,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     for (const region of morphs)
       if (!(region.hand ? sameHand : sameFace)) region.blendRegion(weights);
     if (view && !sameFace)
-      shapePortrait(portrait.POSITION, portrait.NORMAL, view, meshes[0].extras.appearance?.face,
-        meshes[0].extras.appearance?.lid);
+      shapePortrait(portrait.POSITION, portrait.NORMAL, view, meshes[0].extras.appearance?.face);
     for (const region of morphs)
       if (!(region.hand ? sameHand : sameFace)) region.upload();
     if (!sameFace || !sameHand) {
@@ -408,7 +407,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         details[j] = ink[i];
         details[j+1] = ink[i+1];
         details[j+2] = ink[i+2];
-        details[j+3] = { old: 255, mature: 90 }[appearance?.age] ?? 0;
+        details[j+3] = ({ old: 254, mature: 90 }[appearance?.age] ?? 0) + (appearance?.frame === "man");
       }
     }
     const vertexCount = positions.length / 3;

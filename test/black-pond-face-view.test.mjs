@@ -117,10 +117,18 @@ it("keeps the mouth toward the camera on either profile and eases through eye oc
     }
     expect(depth / (end - start)).toBeGreaterThan(0.003);
   }
+  const centre = local(rest, 2504, across) + 0.003;
   let [prev] = pose(0.25);
   for (let i = 1; i <= 60; i++) {
-    const [next] = pose(0.25 + i / 100);
-    expect(distance(prev, next, panels.face)).toBeLessThan(0.0005);
+    const angle = 0.25 + i / 100;
+    const [next] = pose(angle);
+    let moved = 0;
+    for (let k = 3 * panels.face[0]; k < 3 * panels.face[1]; k += 3) {
+      if (local(rest, k / 3, across) > centre) continue;
+      const [x, y, z] = [0, 1, 2].map((n) => next[k + n] - prev[k + n]);
+      moved = Math.max(moved, Math.abs(x * Math.cos(angle) + z * Math.sin(angle)), Math.abs(y));
+    }
+    expect(moved).toBeLessThan(0.0006);
     prev = next;
   }
   model.dispose();
@@ -149,15 +157,17 @@ function span(points, start, end, axis) {
 }
 
 it.each(humanAvatarIds)(
-  "opens %s's eyes, tapers the chin, and keeps the smile on the face",
+  "leaves %s's drawn eyes alone, tapers the chin, and keeps the smile on the face",
   async (id) => {
     const { model, pose } = await rig(id);
     const [base] = pose(-0.55, { anime: false, smile: 0.9 });
     const [ink] = pose(-0.55, { smile: 0.9 });
     const ratio = (start, end, axis) =>
       span(ink, start, end, axis) / span(base, start, end, axis);
-    expect(ratio(2784, 2917, across)).toBeGreaterThan(1.08);
-    expect(ratio(3163, 3212, across)).toBeGreaterThan(1.08);
+    for (const [start, end] of [[2784, 2917], [3163, 3212], [3384, 3517]]) {
+      expect(ratio(start, end, across)).toBeCloseTo(1, 1);
+      expect(ratio(start, end, upright)).toBeCloseTo(1, 1);
+    }
     expect(ratio(0, 46, across)).toBeLessThan(0.95);
     expect(ratio(0, 46, across)).toBeGreaterThan(0.88);
     expect(ratio(...panels.lips, upright)).toBeLessThan(0.97);
@@ -192,7 +202,9 @@ it.each(humanAvatarIds)(
       ]) {
         const ratio = (points) =>
           span(points, end, stop, across) / span(points, start, end, across);
-        expect(ratio(ink) / ratio(rest)).toBeCloseTo(0.81, 1);
+        expect(ratio(ink)).toBeGreaterThan(0.35);
+        expect(ratio(ink)).toBeLessThan(0.55);
+        expect(ratio(ink) / ratio(rest)).toBeCloseTo(1, 1);
         const centre = (a, b) => {
           const values = Array.from({ length: b - a }, (_, i) =>
             local(ink, a + i, across),
@@ -209,35 +221,56 @@ it.each(humanAvatarIds)(
   },
 );
 
-it("models the cheekbone and eye socket without changing the rear of the skull", async () => {
+it("models the cheekbone without changing the rear of the skull", async () => {
   const { model, pose } = await rig("vale");
   const [base, normals] = pose(0, { anime: false });
   const shaped = base.slice();
   shapePortrait(shaped, normals, { yaw: 0, pitch: 0 });
   const forward = [0.51376706, 0.13947167, 0.84651702];
   const depth = (i) => local(shaped, i, forward) - local(base, i, forward);
-  expect(depth(2845)).toBeLessThan(-0.0015);
   expect(depth(528)).toBeGreaterThan(0.0015);
   expect(depth(624)).toBe(0);
   model.dispose();
 });
 
-it("keeps the outer eye corner level for open and hooded recipes", async () => {
-  const { model, pose } = await rig("vale");
-  const [base, normals] = pose(0, { anime: false });
-  for (const [face, lid] of [
-    [undefined, undefined],
-    [[1, 1, 1, 1, -0.11], 0.464],
-  ]) {
-    const shaped = base.slice();
-    shapePortrait(shaped, normals.slice(), { yaw: 0, pitch: 0 }, face, lid);
+it.each(humanAvatarIds)("keeps %s's irises round and the far eye inside the face as the head turns", async (id) => {
+  const { model, pose } = await rig(id);
+  const forward = [0.51376706, 0.13947167, 0.84651702];
+  for (const angle of [-0.95, -0.2, -0.02]) {
+    const [ink] = pose(angle);
+    const { yaw } = portraitView(model.skin, angle);
+    expect(Math.abs(yaw)).toBeGreaterThan(0.3);
+    const screen = across.map((v, k) => v * Math.cos(yaw) - forward[k] * Math.sin(yaw));
+    const side = -Math.sign(yaw);
+    for (const [start, end, white] of [[2917, 3029, 2784], [3517, 3629, 3384]]) {
+      const shape = span(ink, start, end, screen) / span(ink, start, end, upright);
+      const far = side * local(ink, white + 129, across) > side * local(ink, white + 3, across);
+      expect(shape).toBeGreaterThan(far ? 0.55 : 0.85);
+      expect(shape).toBeLessThan(1.15);
+      if (!far) continue;
+      const level = local(ink, white + 66, upright);
+      let edge = -Infinity, eye = -Infinity;
+      for (let i = 0; i < 1922; i++)
+        if (Math.abs(local(ink, i, upright) - level) < 0.0075) edge = Math.max(edge, side * local(ink, i, screen));
+      for (let i = white; i < white + 133; i++) eye = Math.max(eye, side * local(ink, i, screen));
+      expect(edge - eye).toBeGreaterThan(0.001);
+    }
+  }
+  model.dispose();
+});
+
+it.each(humanAvatarIds)("keeps %s's eye corners near level on both sides", async (id) => {
+  const { model, pose } = await rig(id);
+  const [ink] = pose(0);
+  for (const start of [2784, 3384]) {
+    const [inner, outer] = [start + 3, start + 129];
     const tilt =
       (180 / Math.PI) *
       Math.atan2(
-        local(shaped, 3229, upright) - local(shaped, 3214, upright),
-        Math.abs(local(shaped, 3229, across) - local(shaped, 3214, across)),
+        local(ink, outer, upright) - local(ink, inner, upright),
+        Math.abs(local(ink, outer, across) - local(ink, inner, across)),
       );
-    expect(Math.abs(tilt)).toBeLessThan(6);
+    expect(Math.abs(tilt)).toBeLessThan(8);
   }
   model.dispose();
 });

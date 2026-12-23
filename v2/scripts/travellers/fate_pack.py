@@ -27,6 +27,11 @@ LOOKS = {
     "raving": "mature 97 olive plait ash linen 3d435f wisps tide",
 }
 
+MOODS = {
+    "blind": "calm", "death": "stern", "exile": "sad",
+    "mad": "wry", "mute": "warm", "raving": "smile",
+}
+
 # Fan outlines in cm. Trace the outer edge from the thorax up to the tip and
 # down to the trailing corner. Different aspect ratios survive in silhouette.
 WINGS = {
@@ -83,6 +88,8 @@ def costume(key):
             "cloth": cloth,
             "under": "cream",
             "details": "hoops" if key == "mute" else "studs",
+            "frame": "girl" if key == "mad" else "woman",
+            "mood": MOODS[key],
         }
     )
     recipe.pop("jewel", None)

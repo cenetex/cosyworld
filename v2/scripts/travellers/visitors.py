@@ -10,6 +10,7 @@ import numpy as np
 from build import GAME, HERE, POND, compile_model
 from face_shapes import EYES, HEADS, JAWS, MOUTHS
 from geometry import local, rgb, unit, world
+from greek_hair import moustache
 from greek_pack import build_pack
 from greek_wardrobe import panel
 from wardrobe import dye
@@ -237,9 +238,7 @@ def costume(body, metal, trim, recipe, tags):
             trim.bead([-13+i*7, 104, 16.5], [3.7, 2.47, .83], "9d6537", "Hips")
             trim.bead([-13+i*7, 103, 17.5], [.69]*3, GILT, "Hips")
     if short == "willows-swede":
-        for side in (-1, 1):
-            trim.cord([[0, -4.8, 9.4], [2*side, -4.85, 9.7], [4.7*side, -5.4, 8.9]],
-                      [.45, .88, .2], "844020")
+        moustache(trim, *recipe["face"][:2], rgb("844020"), reach=4.5, drop=.6, width=.85, curl=2.1)
     if short in ("staticwashere", "mira-meraki"):
         trim.cord([[-11, 146, 6], [-9, 141, 10], [-5, 130, 12], [0, 141, 10],
                    [1, 146, 6]], .34, "b1b3bc" if short == "staticwashere" else GILT, "Chest")

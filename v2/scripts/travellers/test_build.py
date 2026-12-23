@@ -46,10 +46,10 @@ class Casting(unittest.TestCase):
                 shut[ids] += pattern.array(entry["values"])
                 lash = local(shut[upper : upper + 49])
                 rim = local(shut[lower : lower + 19])
-                # Loose lashes hide behind the closed lid.
+                # The unused points stay buried behind the closed lid.
                 offset = upper - 3163
-                spikes = local(shut[3269 + offset : 3303 + offset])
-                self.assertLess(spikes[:, 2].max(), lash[:, 2].min())
+                spare = local(shut[3250 + offset : 3303 + offset])
+                self.assertLess(spare[:, 2].max(), lash[:, 2].min())
                 for x, y, _ in rim:
                     near = abs(lash[:, 0] - x) < 0.4
                     self.assertLess(lash[near, 1].min(), y + 0.12)

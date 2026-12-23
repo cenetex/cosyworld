@@ -5,6 +5,7 @@ from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
+from character import FRAMES
 from face_shapes import features
 from finery import greek_costume
 
@@ -88,6 +89,8 @@ def _appearance(row, choice=0, stage=False):
     age, cut = row["age"], row["cut"]
     build = int(row["build"]) * 0.01
     details = row["details"].split()
+    # A second word names the way the hair is dressed.
+    hair, _, coif = row["hair"].partition(" ")
     width = 1 + (build - 1) * 0.57 + (seed[0] / 255 - 0.5) * 0.1
     jaw = 1 + (build - 1) * 0.95 + (seed[1] / 255 - 0.5) * 0.14
     length, lid = {
@@ -98,7 +101,7 @@ def _appearance(row, choice=0, stage=False):
     }[age]
     eyes = ("55331d", "46231b", "5b4730", "70482a", "43605d", "633e2d")[seed[2] % 6]
     if "clouded" in details or "shade" in details:
-        eyes = "adcdd5"
+        eyes = "8db4c2"
     trim = (
         "e5b657" if {"diadem", "crest", "crown", "laurel"} & set(details) else "bd894e"
     )
@@ -129,6 +132,14 @@ def _appearance(row, choice=0, stage=False):
         for a, b, blend in zip(face, shape["face"], scale, strict=True)
     ]
     shape["lid"] = round(lid * (0.24 + 0.76 * shape["lid"]), 3)
+    frame = row.get("frame")
+    if frame:
+        shape.update(frame=frame, mood=row["mood"])
+        m = FRAMES[frame]
+        # Hair, beards and hats all follow these three, so they still fit.
+        shape["face"][0] = round(shape["face"][0] - 0.04 * m, 3)
+        shape["face"][1] = round(shape["face"][1] + 0.075 * m, 3)
+        shape["face"][2] = round(max(shape["face"][2], 0.98 * m) + 0.05 * m, 3)
     if stage:
         shape["relief"] = RELIEF
         if age in LID_DROP:
@@ -142,7 +153,7 @@ def _appearance(row, choice=0, stage=False):
             "age": age,
             "build": round(build, 2),
             "eyes": eyes,
-            "hair": row["hair"],
+            "hair": hair,
             "hairColor": DYE[row["dye"]],
             "hairVariant": seed[6] % 4,
             "skin": SKIN[row["skin"]],
@@ -153,17 +164,20 @@ def _appearance(row, choice=0, stage=False):
             "shirt": WOOL[row["under"]],
             "trousers": "7c4f34",
             "details": details,
+            **({"coif": coif} if coif else {}),
             **({"forelocks": True} if actor in FORELOCKS else {}),
         },
     )
 
 
 def _spread(rows):
-    """Choose each actor's slot draw to stand apart from Vale and the cast so far.
+    """Keep each saved slot draw, and give a new actor one that stands apart.
 
-    Actors are taken in sheet order, so appending a row never changes an
-    earlier face. Distance is the audit's projected-landmark measure.
+    A saved draw holds when the head shapes change. Distance is the audit's
+    projected-landmark measure.
     """
+    if all(row["draw"] for row in rows):
+        return {row["actor"]: int(row["draw"]) for row in rows}
     from audit_faces import landmarks, portrait
     from build import POND
     from glb import Pattern
@@ -174,13 +188,13 @@ def _spread(rows):
     for row in rows:
         faces = [
             portrait(points, dict(_appearance(row, c, stage=True), stageSculpt=True))
-            for c in range(CANDIDATES)
+            for c in ([int(row["draw"])] if row["draw"] else range(CANDIDATES))
         ]
         gaps = [min(np.linalg.norm(f - other) for other in chosen) for f in faces]
         # Farthest from everyone so far; ties keep the earliest draw.
-        best = max(range(CANDIDATES), key=lambda c: (gaps[c], -c))
+        best = max(range(len(faces)), key=lambda c: (gaps[c], -c))
         chosen.append(faces[best])
-        picks[row["actor"]] = best
+        picks[row["actor"]] = int(row["draw"] or best)
     return picks
 
 
@@ -192,7 +206,7 @@ def greek_cast(avatars):
         .open(encoding="utf8", newline="") as source
     ):
         looks = {row["actor"]: row for row in csv.DictReader(source)}
-    picks = _spread(looks.values())
+    picks = _spread(list(looks.values()))
     return {
         actor: _appearance(looks[key], picks[key], stage=True)
         for actor, key in ((a, IDENTITIES.get(a, a)) for a in avatars)
@@ -215,7 +229,7 @@ def variant_recipe(base, key):
     )
     recipe.pop("jewel", None)
     if key == "greek-ajax-mad":
-        recipe.update(hairVariant=1, locks="ringlets")
+        recipe.update(hairVariant=1, locks="ringlets", mood="grim")
     else:
         recipe.pop("weave", None)
     if key == "greek-colonus-keeper-exile":

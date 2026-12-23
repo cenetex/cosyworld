@@ -1,5 +1,6 @@
 {
   "mara": {
+    "frame": "woman", "mood": "warm", "shape": {"lips": 0.12, "eye": -0.05},
     "version": 3, "headFamily": "heart", "jawShape": "pointed", "age": "adult",
     "eyeShape": "almond", "eyeSpacing": 0.13, "browShape": "arched",
     "noseShape": "upturned", "mouthShape": "full", "freckles": false,
@@ -10,16 +11,18 @@
     "details": ["rosette", "hoops", "sash"]
   },
   "ash": {
+    "frame": "man", "mood": "warm", "shape": {"wide": 0.6, "jaw": 0.2, "drop": -0.2, "long": -0.2},
     "version": 3, "headFamily": "square", "jawShape": "strong", "age": "mature",
     "eyeShape": "hooded", "eyeSpacing": -0.14, "browShape": "low",
     "noseShape": "low", "mouthShape": "wide", "freckles": false,
     "palette": "clay", "locks": "ringlets", "weave": "reed", "jewel": "amber",
-    "hair": "coils", "forelocks": true, "sideCurls": true, "hairColor": "66514a", "skin": "975438", "eyes": "482d21",
+    "hair": "coils", "forelocks": true, "hairColor": "66514a", "skin": "975438", "eyes": "482d21",
     "face": [1.13, 1.07, 1.16, 1.18, -0.19], "lid": 0.63, "build": 1.27,
     "cut": "overalls", "cloth": "da6821", "lining": "97412a", "trousers": "df7222", "shirt": "bf4b18",
     "details": ["beard", "ribbing"]
   },
   "nell": {
+    "frame": "woman", "mood": "smile", "shape": {"long": 0.2, "nose": 0.35, "bridge": 0.2, "bone": 0.35, "hollow": 0.15},
     "version": 3, "headFamily": "diamond", "jawShape": "soft", "age": "old",
     "eyeShape": "hooded", "eyeSpacing": 0.23, "browShape": "soft",
     "noseShape": "straight", "mouthShape": "wide", "freckles": false,
@@ -30,6 +33,7 @@
     "details": ["straw", "garden"]
   },
   "tavi": {
+    "frame": "lad", "mood": "smile", "shape": {"long": -0.6, "nose": -0.4, "bridge": -0.4, "chin": -0.25, "jaw": -0.1, "lash": -0.3, "eye": -0.16},
     "version": 3, "headFamily": "round", "jawShape": "short", "age": "young",
     "eyeShape": "open", "eyeSpacing": 0.21, "browShape": "lifted",
     "noseShape": "upturned", "mouthShape": "bow", "freckles": true,
@@ -40,6 +44,7 @@
     "details": ["hood", "pouch"]
   },
   "rue": {
+    "frame": "woman", "mood": "calm", "neck": 1.3, "shape": {"long": 0.45, "nose": 0.3, "bridge": 0.45, "bone": 0.5, "hollow": 0.3, "eye": 0.03, "temple": 0.08},
     "version": 3, "headFamily": "diamond", "jawShape": "pointed", "age": "adult",
     "eyeShape": "winged", "eyeSpacing": -0.15, "browShape": "arched",
     "noseShape": "low", "mouthShape": "full", "freckles": false,
@@ -50,6 +55,7 @@
     "details": ["braid", "studs"]
   },
   "orin": {
+    "frame": "man", "mood": "warm", "shape": {"thick": -0.62, "drop": -0.1, "long": 0.7, "nose": 0.4, "jaw": -0.45, "chin": -0.15, "hollow": 0.35},
     "version": 3, "headFamily": "square", "jawShape": "soft", "age": "adult",
     "eyeShape": "almond", "eyeSpacing": -0.08, "browShape": "lifted",
     "noseShape": "long", "mouthShape": "small", "freckles": false,
@@ -60,6 +66,7 @@
     "details": ["spectacles", "chain"]
   },
   "ada": {
+    "frame": "woman", "mood": "warm", "shape": {"long": -0.3, "chin": 0.2, "nose": -0.25, "jowl": 0.4},
     "version": 3, "headFamily": "heart", "jawShape": "soft", "age": "mature",
     "eyeShape": "almond", "eyeSpacing": -0.16, "browShape": "soft",
     "noseShape": "straight", "mouthShape": "wide", "freckles": false,

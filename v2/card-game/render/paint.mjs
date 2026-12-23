@@ -46,7 +46,7 @@ out vec4 lane;
 uniform int vertexOffset;
 out vec2 mark;
 flat out int field;
-flat out float years;
+flat out float years, flush;
 out vec3 paper;
 flat out int panel;
 out vec3 shellDir;
@@ -59,7 +59,9 @@ void paintCoordinates(bool body){
   mark=details.xy/255.;
   lane=body?lanes:vec4(0.);
   field=int(details.z);
-  years=details.w/255.;
+  float man=mod(details.w,2.);
+  years=(details.w-man)/254.;
+  flush=mix(.62,.26,man);
   panel=0;
   if(!body) return;
   int id=gl_VertexID+vertexOffset;
@@ -81,7 +83,7 @@ void paintCoordinates(){paintCoordinates(part==0);}
 export const paintFragment = `
 in vec2 mark;
 flat in int field;
-flat in float years;
+flat in float years, flush;
 in vec3 paper;
 flat in int panel;
 in vec3 shellDir;
@@ -107,31 +109,21 @@ vec3 features(vec3 a){
   if(field==${inks.iris}){
     float r=length(q);
     vec3 hue=a/max(.12,max(a.r,max(a.g,a.b)));
-    float arc=1.-smoothstep(.05,.115,abs(r-.801));
-    float crescent=smoothstep(.02,.64,-q.y+.13*q.x)*(1.-smoothstep(.79,.96,r));
-    vec3 c=mix(plum,a*.96,.42+.58*smoothstep(.12,.56,-q.y));
-    c=mix(c,.11+hue*vec3(1.04,1.12,1.2),crescent*(.62+.34*arc));
-    c*=1.-.38*smoothstep(.28,.72,q.y+.08*x);
-    c+=vec3(.25,.2,.1)*crescent*arc;
-    c*=1.-.45*smoothstep(.1,.6,q.y);
-    c=mix(c,plum,.89*smoothstep(.83,.97,r));
-    return c+vec3(.078,.096,.16)*smoothstep(.22,.38,q.y)*(1.-smoothstep(.5,.64,q.y+.14*q.x));
+    vec3 c=mix(a*1.36,hue*.75,.25)*mix(1.2,.94,smoothstep(-.75,.3,q.y));
+    c*=mix(vec3(1.),vec3(.46,.4,.5),smoothstep(-.1,.65,q.y));
+    return mix(c,mix(plum,a*.4,.45),smoothstep(.8,.95,r));
   }
-  if(field==${inks.pupil}){
-    float sky=smoothstep(.22,.38,q.y)*(1.-smoothstep(.6,.85,q.y+.19*q.x));
-    float pane=spot((q-vec2(-.36,.38))/vec2(.38,.24));
-    return mix(vec3(.048,.022,.04),vec3(.12,.08,.12),sky)+vec3(.16,.13,.12)*pane;
-  }
-  if(field==${inks.spark}) return mix(vec3(1.,.93,.69),vec3(1.,1.,1.),smoothstep(-.5,.42,q.y));
+  if(field==${inks.pupil}) return vec3(.07,.035,.06);
+  if(field==${inks.spark}) return vec3(1.,.985,.94);
   if(field==${inks.white}){
     float shade=smoothstep(-.06,.4,q.y+.63*x*x);
-    vec3 ivory=mix(.6*a+vec3(.4,.36,.29),.5*a+vec3(.2,.13,.13),shade);
-    return ivory*(1.-.34*smoothstep(.2,.8,q.y));
+    vec3 ivory=mix(.6*a+vec3(.42,.39,.34),.6*a+vec3(.26,.21,.23),shade);
+    return ivory*(1.-.16*smoothstep(.3,.8,q.y));
   }
   if(field==${inks.lash}) return mix(vec3(.065,.036,.085),vec3(.23,.102,.127),.57*x);
   if(field==${inks.waterline})return mix(vec3(.52,.27,.26),vec3(.82,.53,.46),1.-x);
   if(field==${inks.crease})return a*vec3(.98,.9,.87);
-  if(field==${inks.brow})return a*vec3(.79,.72,.87)+.027;
+  if(field==${inks.brow})return a*vec3(.8,.74,.76)+.02;
   if(field==${inks.mouth})return mix(vec3(.174,.076,.107),vec3(.5,.153,.19),smoothstep(.44,.93,-q.y)*(1.-x));
   if(field==${inks.teeth})return mix(a,vec3(.58,.255,.205),.19+.55*x);
   if(field==${inks.upperLip})return a*vec3(1.12,1.22,1.28);
@@ -173,7 +165,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     linen=surface==2. ? smoothstep(.3,.4,pale)*smoothstep(.55,.65,pale/max(.05,max(albedo.r,albedo.g)))*
           (1.-smoothstep(.03,.12,albedo.b-albedo.g)) : 0.;
     float flesh=surface==32. ? 1. : 0.;
-    float crumple=flesh>0. ? .52 : texture(brushMap,vec2(weave.x+.4*weave.y,weave.y)*vec2(.0019,.0008)+.21).r;
+    float crumple=flesh>0. || surface==97. ? .52 : texture(brushMap,vec2(weave.x+.4*weave.y,weave.y)*vec2(.0019,.0008)+.21).r;
     lit=smoothstep(-.06*flesh,.15+.08*flesh,ndl-.3*fold-.5*shelter+.17*(1.-linen)*(crumple-.52));
     deep=max(smoothstep(.12,.55,fold),smoothstep(.45,.95,shelter));
     float low=1.-smoothstep(-95.,-45.,paper.y);
@@ -208,14 +200,14 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
       c=mix(c,scalp,smoothstep(2.3,5.8,q.y));
     }
     float blush=spot((q-vec2(4.1,-2.5))/vec2(2.2,1.25))*cheek+.55*spot((paper.xy-vec2(0.,anchor.x+.9))/vec2(1.1,.8))*cheek;
-    c*=mix(vec3(1.),vec3(1.03,.74,.66),.62*min(1.,blush));
+    c*=mix(vec3(1.),vec3(1.03,.74,.66),flush*min(1.,blush));
     if(years>0. && panel==1){
       float drop=(anchor.x-1.1-q.y)/(anchor.x-anchor.y+1.1);
       float smileLine=abs(q.x-1.5-1.05*sqrt(clamp(drop,0.,1.)))/(.1+.16*drop);
       float laugh=(1.-smoothstep(.5,1.3,smileLine))*smoothstep(-.02,.2,drop)*(1.-smoothstep(.38,.82,drop));
       float bag=(1.-smoothstep(.05,.16,abs(q.y+2.75-.07*(q.x-3.2)*(q.x-3.2))))*smoothstep(1.6,2.4,q.x)*(1.-smoothstep(3.7,4.7,q.x));
       float worry=(1.-smoothstep(.05,.17,abs(abs(q.y-2.35+.05*q.x*q.x-.12*sin(1.7*paper.x))-.42)))*(1.-smoothstep(1.4,3.1,q.x));
-      c*=mix(vec3(1.),vec3(.62,.44,.42),years*cheek*max(.5*laugh,max(.3*bag,.42*worry)));
+      c*=mix(vec3(1.),vec3(.62,.44,.42),years*cheek*max(.5*laugh,max(.3*bag,.18*worry)));
       c=mix(c,c*vec3(.93,.86,.85),years*cheek*smoothstep(.2,1.,spot((q-vec2(3.1,anchor.y+.6))/vec2(1.6,1.7))));
     }
     float outline=(1.-smoothstep(.04,.2,facing))*smoothstep(2.88,4.1,-q.y+.12*q.x);
@@ -286,6 +278,12 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     float glint=pow(max(1e-4,dot(N,normalize(vec3(.45*keySide,.55,.85)))),28.);
     c=albedo*mix(mix(vec3(.42,.32,.3),vec3(.3,.3,.42),dusk),key*.92,lit)*(1.-.14*fine*(1.-smoothstep(.2,.45,speck)));
     c+=.6*glint*mix(vec3(1.,.9,.66),vec3(.7,.82,1.),dusk);
+  }else if(garment && surface==97.){
+    float shine=dot(N,normalize(vec3(.45*keySide,.5,.8)));
+    float ground=1.-smoothstep(-.32,-.02,N.y+.25*shine);
+    c=albedo*mix(mix(vec3(.44,.33,.32),vec3(.3,.3,.42),dusk),key*.9,lit)*(1.-.22*ground);
+    c*=1.+.24*smoothstep(.7,.93,shine);
+    c+=.2*smoothstep(.94,.99,shine)*mix(vec3(1.,.88,.62),vec3(.7,.82,1.),dusk);
   }else if(part==0){
     float jaw=smoothstep(-15.3,-14.1,paper.y+.43*abs(paper.x)-.6*paper.z);
     float skin=smoothstep(.09,.2,albedo.r-albedo.b)*smoothstep(.36,.42,albedo.b/max(.05,albedo.r))*(1.-smoothstep(-2.,2.,paper.y));

@@ -43,7 +43,9 @@ def compile_model(source, file, name, recipe, *, embellish=None, stage_sculpt=Fa
     # Fit cast-specific pieces before binding, packing and checking the mesh budget.
     if embellish is not None:
         embellish(body, metal, trim, recipe, tags)
-    held = trim.hair.union((i for i, _ in tags["loose"]), tags.get("strand", ()), tags["fabric"] if recipe.get("greek") else ())
+    tags["fabric"].update(trim.cloth)
+    tags["metal"] = trim.metal
+    held = trim.hair.union(trim.metal, (i for i, _ in tags["loose"]), tags.get("strand", ()), tags["fabric"] if recipe.get("greek") else ())
     for i in set(range(hair_count, len(trim.parts))) - held:
         trim.parts[i] = crisp(trim.parts[i])
     count = body.build(trim.parts) + metal.build()
@@ -60,6 +62,9 @@ def compile_model(source, file, name, recipe, *, embellish=None, stage_sculpt=Fa
     prepare(pattern, trim.parts, recipe, tags)
     if stage_sculpt and recipe["cut"] != "seated":
         clear_hip(pattern)
+    if recipe.get("neck"):
+        head = pattern.doc["skins"][0]["joints"][pattern.joints.index("Head")]
+        pattern.doc["nodes"][head]["translation"][1] += 0.01 * recipe["neck"]
     if len(pattern.doc["skins"][0]["joints"]) > 48:
         raise ValueError("Traveller exceeds the WebGL skin palette")
     pattern.save(file, name, appearance)

@@ -1,10 +1,15 @@
 from math import cos, pi, sin
 
+import coiffures
 import greek_hair
 import greek_headwear
 import hair_shapes
+import headgear
 import numpy as np
-from drawn import smooth
+from character import character, feather, traits
+from clumps import loft, pad, under_band
+from drawn import NOSTRILS, smooth
+from eyes import CENTRE
 from face_shapes import bell, sculptor
 from geometry import local, rgb, rot, unit, world
 from hair_flow import BRAID_STRANDS, TAIL_LOCKS
@@ -46,6 +51,11 @@ def bearded(recipe):
     return any(d.endswith("beard") for d in recipe.get("details", ()))
 
 
+# The tip that places the painted nose shadow, then the middle of each nostril.
+NOSE_TIP = 665
+NOSE_BASE = np.array([[0, -2.4, 10.59], [-0.8, -3.32, 9.9], [0.8, -3.32, 9.9]])
+
+
 def face_warp(recipe):
     base = base_warp(recipe)
     age = age_factor(recipe)
@@ -53,10 +63,16 @@ def face_warp(recipe):
     cyclops = "cyclops" in details
     # Old lids sit lower at the outer corner. Bearded faces keep narrow eyes.
     trimmed = bearded(recipe)
-    narrow = 0 if cyclops else 0.24 * age + 0.13 * trimmed
+    narrow = 0 if cyclops else 0.13 * age + 0.04 * trimmed
+    person = None if cyclops else traits(recipe)
 
-    def warp(q, ids=None):
+    def shape(q, ids=None):
+        if ids is None:
+            ids = np.arange(len(q))
+        q = feather(q, ids, person)
         result = base(q)
+        if person:
+            result += character(q, person)
         x, y, z = q.T
         if narrow:
             aperture = np.clip((z - 2) * 0.26, 0, 1) * bell(y - 0.1, 2) * bell(abs(x) - 3.5, 3.4)
@@ -76,9 +92,7 @@ def face_warp(recipe):
                     - 0.46 * bell(abs(x) - 4.6, 1.45) * bell(y + 3.65, 1.68)
                 )
             )
-        if ids is None:
-            ids = np.arange(len(q))
-        if trimmed and not cyclops:
+        if trimmed and not cyclops and not person:
             # Trim the lash wing back to the corner of the eye.
             for start in (3163, 3766):
                 wing = (ids >= start) & (ids < start + 49)
@@ -102,7 +116,35 @@ def face_warp(recipe):
             result[left, 2] -= 5
             result[right, 0] = (x[right] + 3.58) * 1.52
             result[right, 1] = 0.68 + y[right] * 1.44
-            result[right, 2] = z[right] - 0.48 * (x[right] + 3.58) + 1.96
+            result[right, 2] = z[right] - 0.48 * (x[right] + 3.58) + 2.7
+        return result
+
+    if not person:
+        return shape
+    # The nose shadow is painted a fixed way below the tip. Bring the nostrils up
+    # or down the nose to sit in it, so the base of the nose reads as one mark.
+    marks = np.array([NOSE_TIP, *(part.start for part in NOSTRILS)])
+    tip, *base_y = shape(NOSE_BASE, marks)[:, 1]
+    lift = tip - 0.86 - np.mean(base_y)
+
+    # Narrow lids cover the iris. They do not squash it.
+    discs = []
+    for sign, ranges in ((-1, ((2917, 3163),)), (1, ((3517, 3706), (3709, 3766)))):
+        cross = np.array([[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) + CENTRE * [sign, 1]
+        cross = shape(np.column_stack([cross, np.full(5, 8.0)]), np.zeros(5, int))[:, :2]
+        stretch = abs(cross[1, 0] - cross[2, 0]) / (cross[3, 1] - cross[4, 1])
+        discs += [(*span, cross[0], stretch) for span in ranges]
+
+    def warp(q, ids=None):
+        result = shape(q, ids)
+        ids = np.arange(len(q)) if ids is None else ids
+        for part in NOSTRILS:
+            i = (ids >= part.start) & (ids < part.stop)
+            result[i, 1] += lift
+            result[i, 2] += np.where(lift > 0, 0.85, 0.6) * lift
+        for start, stop, middle, stretch in discs:
+            i = (ids >= start) & (ids < stop)
+            result[i, :2] = middle + (result[i, :2] - middle) * [stretch**-0.4, stretch**0.6]
         return result
 
     return warp
@@ -190,11 +232,12 @@ def sculpt(body, recipe):
         c[body.section("lips")] *= 0.86
     for side in ["L", "R"]:
         c[body.section("iris" + side)] *= rgb(recipe["eyes"]) / rgb("703f24")
-        c[body.section("brow" + side)] = rgb(recipe["hairColor"]) * 0.36
+        c[body.section("brow" + side)] = rgb(recipe["hairColor"]) * 0.44
 
 
 def hair(body, trim, recipe, rng):
     style = recipe["hair"]
+    trim.lip = greek_hair.Lip(body)
     tint = rgb(recipe["hairColor"])
     w, h = recipe["face"][:2]
     start, end = body.sections["hair"]
@@ -214,10 +257,17 @@ def hair(body, trim, recipe, rng):
     body.keep[stop:end] = False
     section = slice(start, stop)
     scale = [w, h, 1]
-    q = local(body.p[section]) * scale
+    q = local(body.p[section])
+    if recipe.get("coif") in ("thin", "close"):
+        q = coiffures.recede(q)
+    lifted = loft(recipe)
+    q = pad(q, lifted)
+    if lifted and {"headband", "diadem", "laurel"}.intersection(recipe["details"]):
+        q = under_band(q, headgear.seat(recipe))
+    q *= scale
     body.p[section] = world(q)
     body.normal[section] = unit(body.normal[section] @ rot / scale) @ rot.T
-    body.color[section] = 0.7 * tint
+    body.color[section] = (0.52 if lifted else 0.7) * tint
     # Each resident picks one of four reusable profiles. Only the crown and
     # fringe vary. The tail and braid keep their original attachment points.
     variant = recipe.get("hairVariant", 0)
@@ -246,7 +296,7 @@ def hair(body, trim, recipe, rng):
             trim.cord(
                 np.column_stack(
                     [
-                        cos(t) * (3 + 5 * f) + 2.3 * np.sin(curve),
+                        cos(t) * (3 + (5 * f if top else 3.4 * np.sin(2.6 * f))) + (2.3 if top else 1.2) * np.sin(curve),
                         y + 3 * sin(t) - f * rng.uniform(12, 21),
                         -10 - 5 * f + 2 * np.cos(curve),
                     ]
@@ -298,6 +348,7 @@ def hair(body, trim, recipe, rng):
 
 
 def accessories(trim, recipe):
+    coiffures.wrap(trim, recipe)
     details = recipe["details"]
     if recipe.get("greek"):
         greek_headwear.headwear(trim, recipe)
@@ -337,30 +388,35 @@ def accessories(trim, recipe):
         )
     if "straw" in details:
         crown = len(trim.parts)
+        # A wide brim turns up into a smooth, low dome.
+        dome = np.linspace(0, 1.53, 7)
         trim.lathe(
             [
                 (4, 27, 24, 0),
                 (4.55, 27.4, 24.1, 0),
-                (5.4, 19, 17, 0),
-                (6.65, 12.3, 12.1, 0),
-                (12, 10.9, 11.5, 0),
-                (15, 7, 7, 0),
-                (15.4, 0.07, 0.07, 0),
+                (4.9, 22.5, 20, 0),
+                (5.35, 17.8, 16.2, 0),
+                (5.9, 14.2, 13.6, 0),
+                (6.6, 12.5, 12.5, 0),
+                *((7.2 + 8.3 * sin(a), 12.1 * cos(a), 12.2 * cos(a), 0) for a in dome),
             ],
             "db9e40",
             n=32,
-            fold=0.025,
         )
-        trim.lathe([(6.73, 12.85, 12.77, 0), (8.9, 12.28, 12.56, 0)], "784428", n=24)
-        for r in [16, 19, 22, 25]:
+        trim.lathe(
+            [(6.5, 12.6, 12.6, 0), (6.7, 12.95, 12.95, 0), (8.6, 12.55, 12.65, 0), (8.8, 12.1, 12.2, 0)],
+            "784428",
+            n=32,
+        )
+        for r in [18, 21.5, 25]:
             trim.loop(
                 [0, 4.45 + (27 - r) * 0.125, 0],
                 [r - 1, r - 3],
                 0.16,
                 "ffcf6f",
                 axis=1,
-                steps=36,
-                n=4,
+                steps=30,
+                n=3,
             )
         for p, *_ in trim.parts[crown:]:
             q = local(p)
