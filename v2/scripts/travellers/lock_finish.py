@@ -1,11 +1,11 @@
 """Optional face-framing locks, swept in portrait-local centimetres."""
 
 import numpy as np
-from drawn import SKULL, lock, outward
-from geometry import Trim, rgb, rot, world
+from clumps import SKULL, guide, outward, ribbon, seat, taper
+from geometry import Trim, rgb
 from hair_flow import hair_loose
 
-STEPS = {"wisps": 9, "ringlets": 16, "twists": 15}
+STEPS = {"wisps": 12, "ringlets": 18, "twists": 14}
 COVERED = {
     "straw",
     "helm",
@@ -46,35 +46,6 @@ def _vale(trim, dye):
         _strand(trim, path, 0.42 - i * 0.14, dye, 1.4)
 
 
-def _forelock(trim, dye, w, h, glasses):
-    t = np.linspace(0, 1, 10)
-    arch = np.sin(np.pi * t)
-    for i in range(2):
-        x = (-0.55 + (6.47 + 1.59 * i) * t - 1.8 * t**4) * w
-        drop = 5.04 if glasses else 5.73
-        y = (8.7 - drop * t + 0.58 * i * arch) * h
-        z = 6.9 + 3.32 * arch + 2.46 * t - i * 0.35
-        _strand(trim, np.column_stack([x, y, z]), 0.94 - 0.43 * i, dye, 1.55 + i)
-
-
-def _flyaways(trim, dye, w, h, part):
-    rows = [
-        (theta / 2, 0.8, theta, 1.2 + abs(theta) / 3, 2.6, 1.2, 0.8, 0.05, 1, 6, 3, 0)
-        for theta in (-1.45, -1.12, 1.12, 1.45)
-    ]
-    for i in range(5):
-        theta = part * (1.8 + 2.7 * (i + 0.5) / 5)
-        tip = (0.75, 1.5, 1.1, 1.9)[i % 4]
-        sway = 0.16 * (-1) ** i
-        rows.append((theta, tip - 0.8, theta + sway, tip, 0.62, 2, 2.6 + i % 3, sway, 1, 7, 3, 0))
-    for guide in rows:
-        points, normals, faces = lock(guide)
-        color = np.tile(np.minimum(dye * 0.9, 1), (len(points), 1))
-        trim.parts.append(
-            (world(points * [w, h, 1]), normals @ rot.T, color, faces, "Head")
-        )
-
-
 def finish(trim, recipe):
     """Add static hair before the moving tail or braid, preserving its bindings."""
     if not recipe or recipe.get("locks") is None or recipe["hair"] == "tonsure":
@@ -93,41 +64,24 @@ def finish(trim, recipe):
     details = set(recipe["details"])
     part = -1 if recipe.get("hairVariant", 0) % 2 else 1
     glasses = "spectacles" in details
-    if kind == "wisps" and not details & COVERED:
-        _forelock(locks, dye, w * part, h, glasses)
-    if not details & COVERED:
-        _flyaways(locks, dye, w, h, part)
 
+    # One soft lock and a finer one ahead of each ear, rooted below hat rims.
     short = recipe["hair"] in ("short", "crop", "coils")
-    t = np.linspace(0, 1, STEPS[kind])
-    bend = np.sin(np.pi * t)
-    # Keep the root inside the scalp and below hat rims. Stagger the tips,
-    # sweeping past the ears and leaving the front of spectacles clear.
+    curl, turns = {"wisps": (0.25, 0.8), "ringlets": (0.75, 1.7), "twists": (0.5, 1.2)}[kind]
+    curl *= 0.5 if short else 1
+    # Glasses push the roots back under the swept hair, clear of the arms.
+    back, high = (0.3, 1.72) if glasses else (0, 1.42)
     for sign in (-1, 1):
-        drop = (6.15 if short else 9.05) + sign * part * 1.04
-        x = 5.72 + 2.68 * t + 1.96 * bend
-        y = 2.80 - drop * t
-        z = 4.72 + 1.63 * bend
-        if glasses:
-            x += 3.48 * (1 - np.exp(-24 * t)) * (1 - t) ** 1.32
-        for i, value in enumerate((2.18, 0.73)):
-            if kind == "wisps":
-                turn = 6.18 * t + 1.05 * i
-                dx = 0.88 * np.sin(turn) + i * 1.49
-                dz = 0.95 * np.cos(turn) - i * 1.45
-                width = 0.85 - 0.38 * i
-            elif kind == "ringlets":
-                turn = 14.7 * t + 0.63 * sign * part + i
-                dx = 1.04 * np.sin(turn) + 1.34 * i
-                dz = 1.21 * np.cos(turn) - 0.78 * i
-                width = 0.92 - 0.28 * i
-            else:
-                turn = 14.6 * t + np.pi * i
-                dx = 0.62 * np.sin(turn)
-                dz = 0.62 * np.cos(turn)
-                width = 0.78
-            path = np.column_stack(
-                [sign * w * (x + dx * t**0.5), h * (y + i * t), z + dz * t**0.5]
+        hang = (3.2 if short else 6.6) + 0.8 * sign * part
+        for i in range(2):
+            path, out = guide(
+                (sign * (1.12 + back + 0.16 * i), high), (sign * (1.16 + 0.16 * i), high + 0.2),
+                lift=0.9, hang=hang * (1 - 0.25 * i), flare=0.8 + 0.5 * i,
+                sway=0.4 * sign, curl=curl, turns=turns, phase=0.3 * i, steps=STEPS[kind],
             )
-            _strand(locks, path, width, dye, value)
+            path = seat(path, np.array([w, h, 1.0]))
+            t = np.linspace(0, 1, len(path))
+            width = 0.02 + (0.55 if i else 1.05) * taper(t, tip=2.2)
+            points, normals, faces = ribbon(path, out, width, 0.5, 5)
+            locks.add(points, normals, faces, np.minimum(dye * (1.05 - 0.1 * i), 0.9), "Head")
     trim.parts[insert:insert] = locks.parts

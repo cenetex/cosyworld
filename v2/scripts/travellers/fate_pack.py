@@ -3,6 +3,7 @@
 import argparse
 import json
 import tempfile
+from clumps import ribbon, taper
 from pathlib import Path
 
 import numpy as np
@@ -238,21 +239,22 @@ def wrap(trim, recipe, tags, drop, bias):
     panel(trim, np.stack([x, y, z], axis=2), color, "Drape", True)
 
 
-def windswept(trim, recipe, reach):
+def windswept(trim, recipe, reach, tags):
     """Loose spirals trailing the temple curls in the terrace wind."""
     dye = rgb(recipe["hairColor"])
-    t = np.linspace(0, 1, 19)
-    for i in range(11):
-        phase = 1.92 * i + (17 + i % 4) * t
-        x = -4 - reach * (0.58 + 0.038 * i) * t + 2.8 * np.sin(phase)
-        y = 8 - i - (11 + 3 * (i % 4)) * t - 4 * t * t + 2.96 * np.cos(phase)
-        z = -6 - 4 * t + 1.72 * np.cos(phase + 2)
-        trim.cord(
-            np.column_stack([x, y, z]),
-            0.08 + (1 - t) ** 0.66 * 1.84,
-            dye * (0.72 + 0.34 * (i % 4)),
-            n=5,
-        )
+    t = np.linspace(0, 1, 16)
+    for i in range(7):
+        row = i - 3
+        phase = 1.1 * i + 9 * t
+        path = np.column_stack([
+            -5.5 - (reach * (0.62 + 0.09 * (i % 4)) + 3) * t + 1.3 * np.sin(phase) * t,
+            1.5 - 1.7 * row - (5 + 2.2 * (i % 3)) * t**1.4 + 2.1 * np.sin(phase) * t**0.6,
+            -5.5 - 0.5 * abs(row) - 3 * t + 1.2 * np.cos(phase) * t,
+        ])
+        out = np.column_stack([0 * t - 0.25, 0 * t + 0.2, 0 * t + (1 if i % 2 else -1)])
+        points, normals, faces = ribbon(path, unit(out), 0.02 + 1.75 * taper(t, tip=1.7, root=0.45), 0.55, 5)
+        tags.setdefault("strand", []).append(len(trim.parts))
+        trim.add(points, normals, faces, dye * (0.88 + 0.07 * (i % 3)), "Head")
 
 
 def oar(trim):
@@ -340,11 +342,11 @@ def fit(body, metal, trim, recipe, tags):
         blindfold(trim, recipe)
     if key == "exile":
         oar(trim)
-        windswept(trim, recipe, 38)
+        windswept(trim, recipe, 38, tags)
     else:
         charm(trim, recipe)
     if key == "mad":
-        windswept(trim, recipe, 19)
+        windswept(trim, recipe, 19, tags)
     drop, bias = {
         "blind": (49, 24),
         "death": (43, -18),

@@ -238,7 +238,7 @@ def fit(body, metal, trim, recipe, tags):
     if key in ("jophiel", "lysander"):
         blue_sash(trim, tags)
     if key == "hermia":
-        windswept(trim, recipe, 23)
+        windswept(trim, recipe, 23, tags)
     posture(body.pattern, 0.16 if key in ("chamuel", "demetrius") else -0.092, 0, 0.13)
 
 

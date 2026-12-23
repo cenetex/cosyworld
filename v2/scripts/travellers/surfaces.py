@@ -13,7 +13,7 @@ def materials(pattern, body, parts, hair_count, recipe, tags):
     flow = np.zeros((count, 4), dtype=float)
     if len(ids) + sum(len(part[0]) for part in parts) != count:
         raise ValueError("Material guides must match the compiled vertex order")
-    paint_hair(flow, body, ids, parts, hair_count, recipe)
+    paint_hair(flow, body, ids, parts, hair_count, recipe, tags.get("strand", ()))
     cut = recipe["cut"] if recipe else "coat"
     woven = 0.44 if cut in ("apron", "overalls", "seated") else 1.0
     for slot in (
