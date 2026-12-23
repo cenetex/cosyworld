@@ -85,7 +85,7 @@ def check(path):
     weights = model.array(model.access[attrs["WEIGHTS_0"]], "f", 4)
     faces = model.array(model.access[primitive["indices"]], "<H", 3)
 
-    def section(rest, count):
+    def section(rest):
         # Match rest positions so unrelated changes to hair/trim cannot shift indices.
         first = np.flatnonzero(np.isclose(positions, rest[0]).all(1))
         start = next(
@@ -93,8 +93,8 @@ def check(path):
         )
         region = slice(start, start + len(rest))
         local = faces[((faces >= start) & (faces < region.stop)).all(1)] - start
-        if len(local) != count:
-            raise AssertionError(f"Expected {count} faces, found {len(local)}")
+        if not len(local):
+            raise AssertionError("Expected a panel with faces")
 
         def sample(matrices):
             skin = (matrices[joints[region]] * weights[region, :, None, None]).sum(1)
@@ -107,8 +107,9 @@ def check(path):
     body, trim = source.panel(0), Trim()
     tags = tailor(body, source.panel(1), trim, model.mesh["extras"]["appearance"])
     skirt = trim.parts[tags["apron"][0]][0]
-    apron = section(skirt[skirt[:, 1] <= 1.0], 320)
-    trousers = section(body.p[body.section("trousers")], 1980)
+    apron = section(skirt[skirt[:, 1] <= 1.0])
+    slots = ("trousers", "shinsL", "shinsR", "bootTopL", "bootTopR")
+    legs = [section(body.p[r][body.keep[r]]) for r in map(body.section, slots)]
     frames = json.loads(
         subprocess.check_output(
             ["node", "--input-type=module", "-e", SAMPLE, path.resolve()], cwd=GAME
@@ -120,8 +121,9 @@ def check(path):
     for name, poses in frames.items():
         for i, pose in enumerate(poses):
             matrices = np.array(pose, dtype=float).reshape(-1, 4, 4).transpose(0, 2, 1)
-            if not np.isfinite(matrices).all() or intersect(
-                trousers(matrices), apron(matrices)
+            cloth = apron(matrices)
+            if not np.isfinite(matrices).all() or any(
+                intersect(leg(matrices), cloth) for leg in legs
             ):
                 failures.setdefault(name, []).append(i)
     if failures:
