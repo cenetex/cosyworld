@@ -78,7 +78,26 @@ const eyeParts = [0, 600].map((shift) => {
 
 const margin = 0.35;
 
-function roundEye(position, parts, yaw, amount) {
+const views = [
+  { turn: 0, drawn: 0, width: 1, far: 1, iris: 1, front: 0, sweep: 0 },
+  { turn: 25, drawn: 1, width: 1.1, far: 0.91, iris: 0.97, front: 0, sweep: 0 },
+  { turn: 45, drawn: 1, width: 0.92, far: 0.71, iris: 0.9, front: 0.25, sweep: 0 },
+  { turn: 60, drawn: 1, width: 0.72, far: 0.5, iris: 0.66, front: 0.9, sweep: 0.16 },
+  { turn: 90, drawn: 1, width: 0.64, far: 0.2, iris: 0.58, front: 1, sweep: 0.13 },
+  { turn: 118, drawn: 0, width: 0.64, far: 0.2, iris: 0.58, front: 1, sweep: 0.13 },
+];
+
+function viewAt(angle) {
+  const turn = Math.min(118, (180 / Math.PI) * angle);
+  const next = Math.max(1, views.findIndex((view) => turn <= view.turn));
+  const [a, b] = [views[next - 1], views[next]];
+  const t = smooth(a.turn, b.turn, turn);
+  return Object.fromEntries(Object.keys(a).map((key) => [key, a[key] + t * (b[key] - a[key])]));
+}
+
+function roundEye(position, parts, yaw) {
+  const view = viewAt(Math.abs(yaw));
+  const amount = view.drawn;
   const sin = Math.sin(yaw), cos = Math.cos(yaw);
   const read = (i) => {
     const a = position[3 * i] * 100 + 7.90465064;
@@ -88,38 +107,46 @@ function roundEye(position, parts, yaw, amount) {
     return [x, x * cos - z * sin, x * sin + z * cos, dot(up, a, b, c), z, i];
   };
   const row = Array.from({ length: 19 }, (_, i) => read(parts.white + 7 * i + 3));
-  const [inner, outer] = [row[0], row[18]];
+  if (row[9][4] < 4.5) return 0;
+  const ends = [row[0], row[18]];
+  if (ends[0][0] * ends[1][0] < 0 && (ends[1][0] - ends[0][0]) * yaw < 0) ends.reverse();
+  const [inner, outer] = ends;
   let gone = 0;
   const side = Math.sign(outer[0] - inner[0]), wide = Math.abs(outer[0] - inner[0]);
   const far = side * yaw < 0;
+  const front = far ? 0 : view.front;
   const skin = [];
   for (let i = 0; i < 1922; i++) {
     const point = read(i);
     if (Math.abs(point[3] - row[9][3]) < 2.6 && point[4] > 0) skin.push(point);
   }
   const natural = [side * inner[1], side * outer[1]];
-  let [from, to] = [natural[0], Math.max(natural[1], natural[0] + cos * wide)];
+  const bridge = (away) => Math.max(...skin.map(([x, s, , y]) =>
+    away * s - 4 * Math.max(0, Math.abs(y - row[9][3]) - 0.65) - 4 * Math.max(0, Math.abs(x) - 0.6)));
+  let from = natural[0] - 0.1 * front * wide;
+  from += front * Math.max(0, margin + view.sweep * wide - bridge(-side) - from);
+  let to = from + view.width * wide;
   if (far) {
     const edges = [-Infinity, -Infinity, -Infinity];
-    let bridge = -Infinity;
-    for (const [x, s, , y] of skin) {
+    for (const [, s, , y] of skin) {
       const level = y - row[9][3];
       const reach = (from, limit) => 4 * Math.max(0, Math.abs(from) - limit);
       for (let k = 0; k < 3; k++)
         edges[k] = Math.max(edges[k], side * s - reach(level - 0.8 * (k - 1), 0.65));
-      bridge = Math.max(bridge, side * s - reach(level, 0.65) - reach(x, 0.6));
     }
     const end = Math.max(Math.min(...edges) - margin, natural[1] - 0.2);
-    const start = bridge + 0.3 * margin;
-    gone = smooth(0.56, 0.46, (end - start) / (cos * wide));
-    const size = Math.max(0.68 * cos * wide, Math.min(cos * wide, end - start));
+    const start = bridge(side) + 0.3 * margin;
+    const full = view.far * wide;
+    gone = smooth(0.56, 0.55, (end - start) / full);
+    const size = Math.max(0.56 * full, Math.min(full, end - start));
     to = Math.min(end, (natural[0] + natural[1] + size) / 2);
     from = Math.min(Math.max(start, to - size), end - size);
     to = from + size;
   }
   const scale = (to - from) / wide;
   const flat = (x) => {
-    const along = side * (x - inner[0]);
+    let along = side * (x - inner[0]);
+    if (along > 0 && along < wide) along = wide * (along / wide) ** (1 + 1.5 * front);
     return side * (from + scale * (along - 0.5 * Math.max(0, along - wide)));
   };
   const near = skin.filter(([x, , , y]) =>
@@ -150,13 +177,14 @@ function roundEye(position, parts, yaw, amount) {
     const sink = 0.01 * amount * (1 - gone) ** 2 * smooth(1.7, 1.25, reach(point, creaseTop)) * Math.max(0, d - rest - slope * s + 0.15);
     for (let k = 0; k < 3; k++) position[3 * i + k] -= sink * (right[k] * sin + forward[k] * cos);
   }
-  const place = (i, layer, find, share = 1, cover = 1) => {
+  const hidden = gone ? 5 * amount : 0;
+  const place = (i, layer, find, share = 1, cover = 1, rise = 0) => {
     const [x, s, d] = read(i);
     const across = s + share * (find(x) - s);
     const ds = amount * (across - s);
-    const dd = amount * cover * (rest + slope * across + layer - d) + (1 - cover) * slope * ds;
+    const dd = amount * cover * (rest + slope * across + layer - d) + (1 - cover) * slope * ds - hidden;
     const dx = cos * ds + sin * dd, dz = cos * dd - sin * ds;
-    for (let k = 0; k < 3; k++) position[3 * i + k] += (right[k] * dx + forward[k] * dz) * 0.01;
+    for (let k = 0; k < 3; k++) position[3 * i + k] += (right[k] * dx + forward[k] * dz + up[k] * amount * rise) * 0.01;
   };
   let low = Infinity, high = -Infinity;
   for (let i = parts.iris[0]; i < parts.iris[1]; i++) {
@@ -165,8 +193,13 @@ function roundEye(position, parts, yaw, amount) {
     high = Math.max(high, x);
   }
   const middle = (low + high) / 2;
-  const circle = Math.min(0.35 * cos + 0.65, (0.72 * (to - from)) / (high - low));
-  const ring = (x) => flat(middle) + (x - middle) * circle;
+  const circle = far ? Math.min(view.iris, (0.72 * (to - from)) / (high - low)) : view.iris;
+  const seat = from + (0.45 * (high - low) * circle + 0.5 * (side * (middle - inner[0]) - 0.45 * wide));
+  const centre = side * ((1 - front) * side * flat(middle) + front * seat);
+  const ring = (x) => {
+    const s = side * (centre + (x - middle) * circle);
+    return side * (s + front * Math.max(0, from + 0.02 - s));
+  };
   const opening = read(parts.lids + 60)[3] - read(parts.lids + 186)[3];
   const shut = 1.6 * smooth(0.12, 0.02, opening / wide);
   const draw = ([start, end], layer, find) => {
@@ -180,9 +213,22 @@ function roundEye(position, parts, yaw, amount) {
     const fold = i % 6;
     place(parts.lids + i, 0.33, flat, 1 - 0.2 * fold * gone, fold < 5 ? 1 : 0);
   }
-  draw(parts.crease, 0.36, flat);
+  const sweep = ([start, end], layer, reach) => {
+    const edge = Array.from({ length: (end - start) >> 1 }, (_, k) => read(start + 2 * k));
+    const bend = 0.3 * wide;
+    const off = ([x]) => Math.abs(side * (x - inner[0]) - bend);
+    const top = edge.reduce((a, b) => (off(b) < off(a) ? b : a))[3];
+    for (let i = start; i < end; i++) {
+      const [x, , , y] = read(i);
+      const free = Math.max(0, 1 - (side * (x - inner[0])) / bend);
+      const root = edge[Math.min(edge.length - 1, (i - start) >> 1)][3];
+      const rise = front * smooth(0, 0.3, free) * (top - root - free * (y - root));
+      place(i, layer, (x) => flat(x) - side * reach * wide * free, 1, 1, rise);
+    }
+  };
+  sweep(parts.crease, 0.36, 0);
   draw(parts.rim, 0.4, flat);
-  draw(parts.lash, 0.6, flat);
+  sweep(parts.lash, 0.6, far ? 0 : view.sweep);
   const thin = far ? amount * (1 - scale) : 0;
   for (let i = parts.lash[0]; i < parts.lash[1] - 1; i += 2)
     for (let k = 3 * i; k < 3 * i + 3; k++) position[k + 3] += thin * (position[k] - position[k + 3]);
@@ -272,7 +318,6 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
   const side = yaw < 0 ? -1 : 1;
   const turn = visible * smooth(0.06, 1.54, angle);
   const profile = visible * smooth(0.78, 1.48, angle);
-  const occlude = visible * smooth(0.88, 1.17, angle);
   const low = visible * Math.max(-1, Math.min(1, -pitch / 0.48));
   const [width, height, jawWidth = 1] = Array.isArray(face) ? face : [1, 1];
   const square = smooth(0.87, 1.17, jawWidth);
@@ -291,12 +336,6 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
     let dx = side * turn * 0.22 * nearCheek;
     let dy = turn * 0.14 * nearCheek;
     let dz = visible * cheekDepth * cheek + turn * 0.28 * nearCheek;
-    if (y > -3.1) {
-      const eye = bell((y - 0.25) / 3.35);
-      const near = smooth(0.4, 2, x) * eye;
-      const far = smooth(-0.3, -2.4, x) * eye;
-      dz += profile * 0.31 * (5.25 - x) * near - 0.5 * occlude * far;
-    }
     if (radius < 1.95) {
       const nose = bell(x / 1.95) * bell((y + 2.55) / 2.7);
       dz += (0.05 * turn + 0.06 * visible) * nose;
@@ -381,7 +420,6 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1]) {
       for (let k = 0; k < 3; k++)
         normal[i + k] = (right[k] * dx + up[k] * dy + forward[k] * dz) / length;
   }
-  const rounding = visible * smooth(0.02, 0.3, angle) * (1 - smooth(0.82, 1.2, angle));
-  const gone = Math.max(...eyeParts.map((parts) => roundEye(position, parts, yaw, rounding) || 0));
+  const gone = Math.max(...eyeParts.map((parts) => roundEye(position, parts, yaw) || 0));
   if (gone) return foldFarSide(position, yaw, gone * visible);
 }

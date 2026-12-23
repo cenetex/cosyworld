@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, it, afterEach, vi } from "vitest";
 import { humanAvatarIds } from "../v2/card-game/human-cast.mjs";
+import { greekCast, greekModels } from "../v2/card-game/greek-models.mjs";
 import { shoreRig } from "../v2/card-game/shore-rig.mjs";
 import {
   faceWear,
@@ -17,9 +18,14 @@ const panels = JSON.parse(
   bytes.toString("utf8", 20, 20 + bytes.readUInt32LE(12)),
 ).meshes[0].extras.panels;
 
+const loadGreek = greekModels((file) =>
+  new Response(readFileSync(new URL("../v2/card-game/" + file, import.meta.url))));
+
 async function rig(id) {
   vi.stubGlobal("createImageBitmap", async () => ({ close() {} }));
-  const data = readFileSync(new URL(id + ".glb", base));
+  const data = Object.hasOwn(greekCast, id)
+    ? Buffer.from(await loadGreek(id))
+    : readFileSync(new URL(id + ".glb", base));
   const noop = () => {};
   const uploads = [];
   let tracking = false;
@@ -392,5 +398,109 @@ it("narrows the far half of face wear with the fold and hides the parts behind i
   expect(lens[1] - lens[0]).toBeGreaterThan(0.2 * (rest[1] - rest[0]));
   expect(temple[1]).toBeLessThan(lens[0]);
   expect(shaped(1)[0]).toEqual(all.slice(3 * portraitEnd, 3 * (portraitEnd + 24)));
+  model.dispose();
+});
+
+function eyeAt(points, yaw, shift) {
+  const lash = 3163 + (shift && 603), side = -Math.sign(yaw);
+  const box = (start, end, axis) => {
+    const values = Array.from({ length: end - start }, (_, i) => axis(start + i));
+    return [Math.min(...values), Math.max(...values)];
+  };
+  const wide = (i) => side * sight(points, i, yaw);
+  const high = (i) => 100 * local(points, i, upright);
+  const white = 2784 + shift, iris = 2917 + shift;
+  const [back, front] = box(white, white + 133, wide);
+  const open = Array.from({ length: 19 }, (_, k) => [wide(white + 7 * k + 3), high(white + 7 * k + 6) - high(white + 7 * k)]);
+  const outline = (level) => {
+    let edge = -Infinity;
+    for (let i = 0; i < 1922; i++) if (Math.abs(high(i) - level) < 0.75) edge = Math.max(edge, wide(i));
+    return edge;
+  };
+  const tip = Array.from({ length: 49 }, (_, i) => lash + i).reduce((a, b) => (wide(b) > wide(a) ? b : a));
+  const size = ([a, b]) => b - a;
+  return {
+    back,
+    front,
+    room: outline(high(white + 66)) - front,
+    lash: outline(high(tip)) - wide(tip),
+    sweep: wide(tip) - front,
+    iris: size(box(iris, iris + 112, wide)) / size(box(iris, iris + 112, high)),
+    seat: front - box(iris, iris + 112, wide)[1],
+    blunt: Math.max(...open.filter(([s]) => s > front - 0.1 * (front - back)).map(([, h]) => h)) /
+      Math.max(...open.map(([, h]) => h)),
+  };
+}
+
+it.each([["travellers", humanAvatarIds], ["Greeks", Object.keys(greekCast)]])(
+  "turns the eyes of all %s smoothly from the front to a true profile",
+  async (_, ids) => {
+    for (const [index, id] of ids.entries()) {
+      const { model, pose } = await rig(id);
+      const [rest] = pose(-0.55, { anime: false });
+      const straddles = sight(rest, 2787, 0) > 0;
+      const shown = straddles ? [0] : [0, 600];
+      const widths = shown.map((shift) => 100 * span(rest, 2784 + shift, 2917 + shift, across));
+      const last = {};
+      const [start, end] = straddles || ids === humanAvatarIds ? [-2.14, 1.05] : index % 2 ? [-2.14, -0.55] : [-0.55, 1.05];
+      for (let turn = start; turn < end; turn += Math.PI / 36) {
+        const [ink] = pose(turn);
+        const { yaw } = portraitView(model.skin, turn);
+        const steep = Math.abs(yaw) * (180 / Math.PI);
+        if (steep > 95) continue;
+        shown.forEach((shift, k) => {
+          if (!straddles && shift !== (yaw < 0 ? 0 : 600)) return;
+          const eye = eyeAt(ink, yaw, shift), key = [shift, Math.sign(yaw)], where = `${id} ${steep.toFixed(0)} ${shift}`;
+          const width = (eye.front - eye.back) / widths[k];
+          expect(eye.room, where).toBeGreaterThan(0);
+          if (!straddles) expect(eye.lash, where).toBeGreaterThan(0);
+          const before = last[key];
+          if (before) {
+            expect(Math.abs(width - before.width), where).toBeLessThan(0.12);
+            expect(Math.abs(eye.front - before.front), where).toBeLessThan(1.2);
+            expect(Math.abs(eye.iris - before.iris), where).toBeLessThan(0.18);
+          }
+          last[key] = { ...eye, width };
+          if (steep < 65 || straddles) return;
+          expect(width, where).toBeLessThan(0.72);
+          expect(width, where).toBeGreaterThan(0.5);
+          expect(eye.iris, where).toBeGreaterThan(0.4);
+          expect(eye.iris, where).toBeLessThan(0.75);
+          expect(eye.blunt, where).toBeGreaterThan(0.75);
+          expect(Math.abs(eye.seat), where).toBeLessThan(0.3);
+          expect(eye.sweep, where).toBeGreaterThan(0.15);
+        });
+      }
+      model.dispose();
+    }
+  },
+);
+
+it.each(humanAvatarIds)("shows %s's far eye whole or not at all", async (id) => {
+  const { model, pose } = await rig(id);
+  const [rest, normals] = pose(0, { anime: false });
+  for (const sign of [-1, 1]) {
+    let folded = 0;
+    for (let degrees = 5; degrees <= 95; degrees += 0.5) {
+      const yaw = (sign * degrees * Math.PI) / 180, shift = sign < 0 ? 600 : 0;
+      const shaped = rest.slice();
+      const fold = shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 });
+      expect(Boolean(fold)).toBe(Boolean(folded) || Boolean(fold));
+      if (fold) {
+        folded ||= degrees;
+        const depth = (i) => 100 * toward.reduce((sum, f, k) => sum + (f * Math.cos(yaw) + across[k] * Math.sin(yaw)) * shaped[3 * i + k], 0);
+        const middle = 2784 + shift + 66;
+        const skin = Array.from({ length: 1922 }, (_, i) => i).filter((i) =>
+          Math.hypot(sight(shaped, i, yaw) - sight(shaped, middle, yaw), 100 * (local(shaped, i, upright) - local(shaped, middle, upright))) < 1);
+        expect(Math.max(...skin.map(depth)) - depth(middle)).toBeGreaterThan(2);
+        continue;
+      }
+      const eye = eyeAt(shaped, yaw, shift);
+      expect(Math.min(eye.room, eye.lash)).toBeGreaterThan(0);
+      expect((eye.front - eye.back) / (100 * span(rest, 2784 + shift, 2917 + shift, across))).toBeGreaterThan(0.35);
+    }
+    expect(folded).toBeGreaterThan(30);
+    expect(folded).toBeLessThan(55);
+  }
   model.dispose();
 });
