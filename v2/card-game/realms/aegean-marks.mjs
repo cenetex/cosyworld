@@ -3,12 +3,16 @@ const sides = [-1, 1], tau = 2 * Math.PI;
 const wood = "#6d3f36", pitch = "#3a2634", linen = "#ffe5b0", stone = "#c9a183", red = "#a8382f";
 
 function mound({ quad, triangle }, x, z, r, h) {
-  const at = (i, k, y) => [x + r * k * Math.cos(i * tau / 14), y, z + r * .5 * k * Math.sin(i * tau / 14)];
-  for (let i = 0; i < 14; i++) {
-    quad(at(i, 1, .65), at(i + 1, 1, .65), at(i + 1, .66, .65 + h * .7), at(i, .66, .65 + h * .7),
-      ["#96704a", "#a98256"][i % 2]);
-    triangle(at(i, .66, .65 + h * .7), at(i + 1, .66, .65 + h * .7), [x, .65 + h, z],
-      ["#77804a", "#8d9250"][i % 2]);
+  const rings = [0, .2, .42, .64, .84], sides = 18;
+  const at = (i, ring) => {
+    const k = Math.cos(rings[ring] * Math.PI / 2) * (1 + .03 * Math.sin(i * 7 % sides));
+    return [x + r * k * Math.cos(i * tau / sides), .65 + h * Math.sin(rings[ring] * Math.PI / 2), z + r * .6 * k * Math.sin(i * tau / sides)];
+  };
+  for (let i = 0; i < sides; i++) {
+    for (let ring = 0; ring < rings.length - 1; ring++)
+      quad(at(i, ring), at((i + 1) % sides, ring), at((i + 1) % sides, ring + 1), at(i, ring + 1),
+        ["#96704a", "#8f7a49", "#86804a", "#8d9250"][ring]);
+    triangle(at(i, 4), at((i + 1) % sides, 4), [x, .65 + h, z], "#8d9250");
   }
 }
 
@@ -20,12 +24,12 @@ function fire({ block, triangle }, x, z, size) {
       [x + (u + lean) * size, .9 + h * size, z], k, 4);
 }
 
-function hull({ quad, triangle, stroke }, x, z, s, length) {
+function hull({ quad, triangle, stroke }, x, z, s, length, base = .66, size = 1) {
   const at = (t, part, side) => {
     const beam = .62 * Math.pow(Math.sin(Math.PI * (.08 + .84 * t)), .7);
     const lift = .55 * Math.pow(1 - t, 3) + .4 * Math.pow(t, 4);
     const [wide, high] = [[0, .05], [.8, .3], [1, .78]][part];
-    return [x + s * length * t, .66 + high + lift * (part ? 1 : .7), z + side * beam * wide - part * .05];
+    return [x + s * length * t, base + (high + lift * (part ? 1 : .7)) * size, z + (side * beam * wide - part * .05) * size];
   };
   const n = 10;
   for (let i = 0; i < n; i++) {
@@ -44,7 +48,10 @@ function hull({ quad, triangle, stroke }, x, z, s, length) {
   for (const [end, dir] of [[0, -1], [1, 1]]) {
     const keel = at(end, 0, 0), rail = at(end, 2, 0);
     triangle(keel, at(end, 2, 1), at(end, 2, -1), "#8f5538");
-    stroke([keel, rail, [rail[0] + s * dir * .25, rail[1] + .42, rail[2]], [rail[0] + s * dir * .05, rail[1] + .68, rail[2]]], pitch, 9);
+    stroke([keel, rail], pitch, 9);
+    const curl = [[0, -.06, .16], [.17, .24, .12], [.21, .47, .09], [.1, .64, .07], [-.06, .66, .02]]
+      .map(([u, v, w]) => [[u - w, v], [u + w * .5, v + w * .4]].map(([a, b]) => [rail[0] + s * dir * a * size, rail[1] + b * size, z + .05 * size]));
+    for (let i = 0; i < 4; i++) quad(curl[i][0], curl[i][1], curl[i + 1][1], curl[i + 1][0], "#7a4432");
   }
   const eye = at(.13, 2, 1.06);
   for (const [r, k] of [[.15, linen], [.07, pitch]])
@@ -102,7 +109,7 @@ function tent({ block, quad, triangle, stroke }, x, z, w, h, cloth, band) {
 
 const marks = {
   marathon(art) {
-    mound(art, -2.4, -5.4, 2.9, 3.3);
+    mound(art, -2, -6, 3.5, 2.6);
     flowers(art, "#d9472f", 46);
   },
   "ajax-grave"(art) {
@@ -142,6 +149,10 @@ const marks = {
     hull(art, 1.5, -1.9, 1, 3.4);
     art.block(1.2, .65, -1.4, .16, .55, .16, wood, linen);
     art.stroke([[1.2, 1.05, -1.4], [1.45, .72, -1.5], [1.6, 1.6, -1.7]], "#d6b78a", 2.5);
+  },
+  pagasae(art) {
+    for (let i = 0; i < 4; i++) art.block(2.7 + i * .95, .79, -5.3, .2, .26, 2, wood, "#9c5a42", pitch);
+    hull(art, 1.95, -5.3, 1, 4.4, .79, 1.7);
   },
   thrace(art) {
     pine(art, -4.6, -2.3, 3.4, .22);

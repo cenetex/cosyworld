@@ -153,7 +153,29 @@ function stationHall({ box, quad }, { offset: [x, y, z], style: { doors } }) {
   }
 }
 
-function translate(data, stride, cell, hidden) {
+export function trimmed(solids, cell) {
+  const { mask, ledge, offset: [a, b, c] } = cell, scale = roomScale(cell.site.id);
+  const limit = ledge ? 5.15 : Infinity, within = x => Math.max(-limit, Math.min(limit, x));
+  return solids?.flatMap(solid => {
+    const [l, r, y, t, back, front] = solid.box;
+    const box = [a + within(l) * scale, a + within(r) * scale, b + y, b + t, c + back * scale, c + front * scale];
+    const shut = k => mask(k[0], k[1], k[2], k[3], k[4], k[5]);
+    const met = solid.whole ? shut(box) : [0, 1, 2, 3, 4, 5].some(side => {
+      const face = box.slice();
+      face[side ^ 1] = box[side];
+      return shut(face);
+    });
+    if (!met) return [];
+    if (solid.whole) return [solid];
+    for (let step = 1; step < 13; step++) for (const side of [0, 1, 4, 5]) {
+      const less = box.slice();
+      less[side] += (box[side ^ 1] - box[side]) * step / 16;
+      if (!shut(less)) return [{ ...solid, less }];
+    }
+    return [solid];
+  });
+}
+function translate(data, stride, cell, hidden, solids) {
   const { offset, side, edge } = cell;
   const scale = stride !== 9 ? roomScale(cell.site.id) : 1;
   const p = cell.preview ? null : location(cell.site);
@@ -162,7 +184,8 @@ function translate(data, stride, cell, hidden) {
   // Terrain sends quads to the Wasm indexer. Ink uses triangles, strokes and lights.
   const size = stride === 9 ? 54 : stride === 7 ? 21 : stride;
   const points = stride === 11 ? 2 : size / step;
-  let end = 0, next = 0;
+  let end = 0, next = 0, near = 0;
+  const [first, last] = stride === 7 ? ["vertex", "vertexEnd"] : ["stroke", "strokeEnd"];
   for (let i = 0; i < data.length; i += size) {
     const tree = hidden?.[next];
     if (tree && i === (stride === 7 ? tree.vertex : tree.stroke)) {
@@ -170,11 +193,14 @@ function translate(data, stride, cell, hidden) {
       next++;
       continue;
     }
+    while (solids?.[near]?.[last] <= i) near++;
+    const met = solids?.[near]?.[first] <= i ? solids[near] : null, less = met?.less;
+    if (met && !less) continue;
     const backdrop = stride === 9 && (data[i + 8] === effects.sky || data[i + 8] === theban.hills.effect);
     if (backdrop && cell.horizon < 0) continue;
     if (backdrop && cell.horizon && !cell.phase)
       for (let j = i + 8; j < i + size; j += step) data[j] += 64 * cell.horizon;
-    const mask = !backdrop && cell.mask;
+    const mask = !backdrop && !met && cell.mask;
     let outside = !!side || cell.back != null || !!cell.partition,
       front = !!side && !!p && !cell.passage,
       high = false;
@@ -217,6 +243,10 @@ function translate(data, stride, cell, hidden) {
         if (direction * (data[j] - seam) > 0) data[j] = seam;
         else outside = false;
       } else outside = false;
+      if (less) {
+        data[j] = Math.max(less[0], Math.min(less[1], data[j]));
+        data[j + 2] = Math.max(less[4], Math.min(less[5], data[j + 2]));
+      }
       if (mask) {
         x = Math.min(x, data[j]);
         y = Math.min(y, data[j + 1]);
@@ -391,10 +421,11 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       const [a, b, c] = cell.offset, scale = roomScale(set.id);
       const hidden = cell.mask && mesh.trees?.filter(({ x, y, z, r, h }) =>
         cell.mask(a + (x-r)*scale, a + (x+r)*scale, b + y, b + y + h, c + (z-r)*scale, c + (z+r)*scale));
+      const solids = cell.mask && trimmed(mesh.solids, cell);
       const part = cell.partition || roomScale(set.id) !== 1 || cell.facade || cell.mask || cell.ledge || cell.plaza || cell.side || cell.preview || cell.offset !== origin ? {
         ...mesh,
-        vertices: translate(mesh.vertices.slice(), 7, cell, hidden),
-        strokes: translate(mesh.strokes.slice(), 11, cell, hidden),
+        vertices: translate(mesh.vertices.slice(), 7, cell, hidden, solids),
+        strokes: translate(mesh.strokes.slice(), 11, cell, hidden, solids),
         lights: translate(mesh.lights.slice(), 4, cell),
       } : mesh;
       for (let i = 0; i < part.lights.length; i += 4) lamps.push([...part.lights.subarray(i, i + 4), cell.phase]);

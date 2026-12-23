@@ -182,7 +182,7 @@ const stacks = {
   thrace: [[6.4,3.8,1.3],[11.2,2.4,2.1]],
 };
 
-function coast({ block, stone, temple, cypress, tree, turn, stroke, quad, triangle }, name, sail, vessel, night) {
+function coast({ block, stone, cypress, tree, turn, stroke, quad, triangle }, name, sail, vessel, night) {
   const west = name === "ajax-landing" || name === "thrace";
   const hill = west ? -1 : 1;
   for (const [x,h,w] of stacks[name] ?? []) stone(x*hill,0,-9.4,w,h,1.8,ashlar,0,true);
@@ -224,8 +224,7 @@ function coast({ block, stone, temple, cypress, tree, turn, stroke, quad, triang
     if (name==="thrace") for(let i=0;i<4;i++) stone(-3-i,0,-5,1.52,3+i*.8,1.51,ashlar,0,true);
   } else if (name==="pagasae") {
     block(4.12,0,-5.66,4.72,.79,3.61,ashlar[0],linen);
-    temple(4, .79, -5.73, 3.8, 1.98, 4);
-    for(let i=0;i<3;i++) cypress(2.27+i*.52,.68,-6.37,2.63+i*.37);
+    for(let i=0;i<6;i++) vessel(2.15+i*.42+i%3*.07,.79,-4.2+i%2*.16,.5+i%3*.1);
   } else if (name==="troy-beach") {
     for(let i=-16;i<=16;i++) {
       const t=i/17;

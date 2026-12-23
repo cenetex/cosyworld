@@ -11,6 +11,7 @@ const sites = {
   troy: "gate", susa: "palace", tauris: "temple", corinth: "columns",
   troezen: "port", academy: "court", "seven-gates": "gate",
 };
+const grown = 1.8;
 const surface = id => id.startsWith("greek-") && !/^greek-(underworld|aether|eleusis-lower|jocasta)/.test(id);
 
 export function outlook(site, visited, covered, closed, locate) {
@@ -35,8 +36,8 @@ function village({ box, quad, cylinder }, { form, familiar }, x, y, z, night, fa
   const lime = far ? "#cbc5bc" : "#edce9e";
   const clay = form === "palace" ? "#438995" : far ? "#926a70" : "#ad5b42";
   const base = form === "terrace" ? 5.2 : form === "temple" ? 4.4 : form === "farm" ? 1.05 : 2.15;
-  const wall = (tone, a, b, c, width, h, d) => box(tone,[x+a,y+base+b+h/2,z+c],[width,h,d]);
-  const point = (a,b,c) => [x+a,y+base+b,z+c];
+  const wall = (tone, a, b, c, width, h, d) => box(tone,[x+a*grown,y+base+(b+h/2)*grown,z+c*grown],[width*grown,h*grown,d*grown]);
+  const point = (a,b,c) => [x+a*grown,y+base+b*grown,z+c*grown];
   for (let i=-4; i<=4; i++) {
     const h = -.052*i*i*(1+base*.39);
     const k = i*1.53;
@@ -52,7 +53,7 @@ function village({ box, quad, cylinder }, { form, familiar }, x, y, z, night, fa
   wall(cliff,0,-.74,0,8,.86,3);
   if (form === "columns") {
     for (const [i, [a, h, r]] of [[-3, 2.6, .5], [-.7, 5, .85], [1.7, 1.9, .5], [3.6, 3.3, .55]].entries()) {
-      cylinder(far ? "#a58a92" : "#d3836f", point(a, 0, 0), h, r, r * .92, undefined, 1, 9);
+      cylinder(far ? "#a58a92" : "#d3836f", point(a, 0, 0), h * grown, r * grown, r * .92 * grown, undefined, 1, 9);
       wall(lime, a, h, 0, r * 3.2, .3, r * 3);
       wall(i === 1 ? "#763d60" : lime, a, h + .3, 0, r * 2, r * 1.7, r * 2);
       wall(clay, a, h + .3 + r * 1.7, 0, r * 2.4, .16, r * 2.4);
@@ -83,7 +84,7 @@ function village({ box, quad, cylinder }, { form, familiar }, x, y, z, night, fa
     for (const s of [-1,1])
       quad(clay,[point(s*width,h+.24,1.14),point(0,h+1.23,1.14),point(0,h+1.23,-1),point(s*width,h+.24,-1)]);
     if(!far) for(const a of [-4.24,4.66,5.23])
-      cylinder("#365e61",point(a,-.75,.86),3.6+Math.sin(a*3),.47,.027,undefined,1,5);
+      cylinder("#365e61",point(a,-.75,.86),(3.6+Math.sin(a*3))*grown,.47*grown,.027,undefined,1,5);
   }
 }
 

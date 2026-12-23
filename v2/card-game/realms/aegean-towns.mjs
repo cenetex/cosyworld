@@ -188,11 +188,11 @@ function eleusis(art, lower, closed) {
   const bronze = "#b57341";
   for (const s of sides) {
     block(s*3.16,.61,-3.52,3.7,2.84,1.39,plum,"#8c5460",ink);
-    block(s*3.89,.61,-2.19,1.52,1.58,1.65,"#724351",bronze,plum);
-    block(s*3.38,.61,-1.32,2.57,.73,.41,plum,bronze);
+    block(s*3.72,.61,-2.3,1.9,.52,1.3,"#724351",bronze,plum);
+    block(s*3.38,.61,-1.94,2.57,.3,.5,plum,bronze);
     const paint = { pier: "#c08a6c", band: "#8e3a3e" };
     facade(s*3.66, .65, -2.82, 2.68, 2.72, paint);
-    block(s*3.38,1.34,-1.32,2.64,.09,.49,"#c08a6c","#f1c99a",bronze);
+    block(s*3.38,.91,-1.94,2.64,.07,.54,"#c08a6c","#f1c99a",bronze);
     const x = s*1.99;
     block(x,1.21,-2.79,.81,1.8,.12,ink);
     for (const u of [-.45,.45]) block(x+u,1.17,-2.68,.083,1.85,.24,bronze);
@@ -349,16 +349,20 @@ function house(art, name) {
   else tree(4.31,.65,-1.96,.94,true);
 }
 
-function tauris({block,temple,stroke}) {
-  block(0,0,-3.11,6.79,1.67,2.44,"#807689",lime);
-  temple(0,1.67,-3.11,5.84,3.2,6);
-  for (const s of sides) block(s*3.12,5.46,-3.11,.14,.26,.18,plum);
-  for (let j=0;j<14;j++) {
-    const u=6.79*(j/14-.5);
-    stroke([[u,.65,-1.88],[u+.32,1.67,-1.88]],"#b7acab",2.1);
+function tauris({block,temple}) {
+  const x=3.9, back=-10.7;
+  for (let tier=0;tier<3;tier++) {
+    const front=-4.4-tier*.36, y=.65+tier*.36;
+    for (const s of sides) for (let i=0;i<2;i++) {
+      const w=(2.35-tier*.12)/2;
+      block(x+s*(.72+w*(i+.5)),y-(tier ? 0 : .65),(front+back)/2,w-.03,.36+(tier ? 0 : .65),front-back,i%2 ? "#807689" : "#8d8192","#c9bdb8","#665c74");
+    }
+    for (let k=0;k<2;k++)
+      block(x,y-(tier ? 0 : .65),(front-.18*k+back)/2,1.42,.18*(k+1)+(tier ? 0 : .65),front-.18*k-back,"#b29d95",lime,"#8a5f58");
   }
-  block(0,.65,-1.96,2.34,.69,.71,plum);
-  block(0,1.34,-1.96,2.66,.15,.85,lime);
+  temple(x,1.73,-6.3,5,3.5,4,3.9);
+  block(.2,.65,-3.3,1.2,.62,.7,plum);
+  block(.2,1.27,-3.3,1.42,.14,.86,lime);
 }
 
 function paintedTower({ quad, stroke }, x, h, z) {
@@ -515,14 +519,6 @@ export function dock(art, name, berthed = false) {
       }
       roof(art,x,2.68,-5.71,1.87,3.55,.76,copper,"#77b59d");
     }
-  } else if (name==="pagasae") {
-    block(.48,0,-10.37,3.68,1.07,2.79,cedar,lime);
-    temple(.48,1.07,-10.37,3.16,2.81,4);
-    for (let i=0;i<5;i++) {
-      const x=-.84+i*.54;
-      const rib = (u,v) => [x+u,1.08+v,-8.64+u*.47];
-      for (const s of sides) quad(rib(0,0),rib(.15*s,.09),rib(.34*s,.82),rib(.28*s,.86),cedar);
-    }
   } else if (name==="aulis") {
     for (const x of [-3.21,-1.36]) {
       block(x,.51,-1.79,.11,1.14,.11,cedar);
@@ -544,7 +540,6 @@ const setbacks = {
   "argos-palace": [.85,0,1.17], "argos-sanctuary": [.85,-.52,1.07],
   trachis: [.85,0,1.48], pherae: [.85,-.24,1.46],
   athens: [.85,.22,.59], "demos-house": [.85,0,.71], thinkery: [.86,.12,.73],
-  tauris: [.85,3.42,1.88],
   "greek-camp": [.85,-2.29,1.32], "trojan-camp": [.85,0,1.02],
   "trojan-camp-lane": [.85,3.29,.46], "ajax-household": [.85,.6,.81],
 };
@@ -558,6 +553,7 @@ export function townSite(g,name) {
     triangle: (a,b,c,...paint) => g.triangle(point(a),point(b),point(c),...paint),
     stroke: (path,...paint) => g.stroke(path.map(point),...paint),
     plant: (u,y,z,r,h) => g.plant?.(...point([u,y,z]),width*r,h),
+    solid: ([l,r,y,t,b,f],whole) => g.solid?.([x+l*width,x+r*width,y,t,b-back,f-back],whole),
   };
 }
 

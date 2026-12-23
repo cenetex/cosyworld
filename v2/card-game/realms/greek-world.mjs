@@ -201,7 +201,7 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed, berth, 
         block(x, -.3, -13, 6.2, 2.42, 3.7, "#ad8980", marble[2], "#735668");
         block(x, 2.12, -13, 4.82, .88, 2.9, marble[2], marble[1], "#956d67");
       }
-      temple(x, 3, -13, 4.4, 1.74, 6);
+      temple(x, 3, -13, 5.6, 3.3, 6);
     }
   }
   if (!road && !deck && (sea || hereafter)) {
@@ -292,7 +292,7 @@ export function greekWorld(g, { id, seed, painting = "", night, berthed, berth, 
   }
   // No temple stands in the way behind a gate that the road goes through.
   if (!rural && !walled && !market && !gatedPlace(id))
-    temple(roll() * 2 - 1, 0.66, -6.2, 4.9 + roll() * 2.1, 2.79 + roll() * 0.46, 6);
+    temple(roll() * 2 - 1, 0.66, -6.2, 5.4 + roll() * 1.6, 3.5 + roll() * 0.46, 6);
   if (walled) {
     for (const a of [-1, 1]) {
       block(a * 4.19, 0, -4, 6.1, 3.37, .65, "#bf845c", gold, "#875360");

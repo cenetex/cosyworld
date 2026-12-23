@@ -23,7 +23,8 @@ export function gateway(from, to) {
   if (into?.to.has(from)) return { place: to, ...into };
 }
 
-const posts = new Map([["greek-corinth", [[.6, 8, -11.6, -1.6], [10, 22, -19, -11.5], [-13, -8, -18, -13], [-8.6, -4, -6.6, -2.8]]]]);
+const posts = new Map([["greek-corinth", [[.6, 8, -11.6, -1.6], [10, 22, -19, -11.5], [-13, -8, -18, -13], [-8.6, -4, -6.6, -2.8]]],
+  ["greek-pagasae", [[1.2, 7, -7.5, -3.7]]]]);
 export const standing = id => gates.get(id)?.stands ?? posts.get(id) ?? [];
 
 // The walk between standing point `stand` at the gated place and `far` at the
