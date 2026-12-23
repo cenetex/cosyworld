@@ -14,7 +14,7 @@
     "eyeShape": "hooded", "eyeSpacing": -0.14, "browShape": "low",
     "noseShape": "low", "mouthShape": "wide", "freckles": false,
     "palette": "clay", "locks": "ringlets", "weave": "reed", "jewel": "amber",
-    "hair": "coils", "forelocks": true, "sideCurls": true, "hairColor": "66514a", "skin": "975438", "eyes": "482d21",
+    "hair": "coils", "forelocks": true, "hairColor": "66514a", "skin": "975438", "eyes": "482d21",
     "face": [1.13, 1.07, 1.16, 1.18, -0.19], "lid": 0.63, "build": 1.27,
     "cut": "overalls", "cloth": "da6821", "lining": "97412a", "trousers": "df7222", "shirt": "bf4b18",
     "details": ["beard", "ribbing"]

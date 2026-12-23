@@ -1,9 +1,11 @@
 from math import cos, pi, sin
 
+import coiffures
 import greek_hair
 import greek_headwear
 import hair_shapes
 import numpy as np
+from clumps import loft, pad
 from drawn import smooth
 from face_shapes import bell, sculptor
 from geometry import local, rgb, rot, unit, world
@@ -214,10 +216,15 @@ def hair(body, trim, recipe, rng):
     body.keep[stop:end] = False
     section = slice(start, stop)
     scale = [w, h, 1]
-    q = local(body.p[section]) * scale
+    q = local(body.p[section])
+    if recipe.get("coif") == "thin":
+        q = coiffures.recede(q)
+    lifted = loft(recipe)
+    q = pad(q, lifted)
+    q *= scale
     body.p[section] = world(q)
     body.normal[section] = unit(body.normal[section] @ rot / scale) @ rot.T
-    body.color[section] = 0.7 * tint
+    body.color[section] = (0.52 if lifted else 0.7) * tint
     # Each resident picks one of four reusable profiles. Only the crown and
     # fringe vary. The tail and braid keep their original attachment points.
     variant = recipe.get("hairVariant", 0)
@@ -246,7 +253,7 @@ def hair(body, trim, recipe, rng):
             trim.cord(
                 np.column_stack(
                     [
-                        cos(t) * (3 + 5 * f) + 2.3 * np.sin(curve),
+                        cos(t) * (3 + (5 * f if top else 3.4 * np.sin(2.6 * f))) + (2.3 if top else 1.2) * np.sin(curve),
                         y + 3 * sin(t) - f * rng.uniform(12, 21),
                         -10 - 5 * f + 2 * np.cos(curve),
                     ]
@@ -298,6 +305,7 @@ def hair(body, trim, recipe, rng):
 
 
 def accessories(trim, recipe):
+    coiffures.wrap(trim, recipe)
     details = recipe["details"]
     if recipe.get("greek"):
         greek_headwear.headwear(trim, recipe)

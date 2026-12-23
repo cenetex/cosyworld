@@ -88,6 +88,8 @@ def _appearance(row, choice=0, stage=False):
     age, cut = row["age"], row["cut"]
     build = int(row["build"]) * 0.01
     details = row["details"].split()
+    # A second word names the way the hair is dressed.
+    hair, _, coif = row["hair"].partition(" ")
     width = 1 + (build - 1) * 0.57 + (seed[0] / 255 - 0.5) * 0.1
     jaw = 1 + (build - 1) * 0.95 + (seed[1] / 255 - 0.5) * 0.14
     length, lid = {
@@ -142,7 +144,7 @@ def _appearance(row, choice=0, stage=False):
             "age": age,
             "build": round(build, 2),
             "eyes": eyes,
-            "hair": row["hair"],
+            "hair": hair,
             "hairColor": DYE[row["dye"]],
             "hairVariant": seed[6] % 4,
             "skin": SKIN[row["skin"]],
@@ -153,6 +155,7 @@ def _appearance(row, choice=0, stage=False):
             "shirt": WOOL[row["under"]],
             "trousers": "7c4f34",
             "details": details,
+            **({"coif": coif} if coif else {}),
             **({"forelocks": True} if actor in FORELOCKS else {}),
         },
     )

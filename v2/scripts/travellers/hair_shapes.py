@@ -1,20 +1,30 @@
 """Choose the clumps for each haircut, in head-local centimetres."""
 
 import numpy as np
-from clumps import Coiffure
+from clumps import Coiffure, loft
+from coiffures import dress, sides
 
 COVERED = {"straw", "helm", "crest", "cap", "brim", "wings", "scarf", "veil"}
 BANDS = COVERED | {"headband", "laurel", "diadem", "crown", "serpents"}
+FITTED = {"helm", "crest", "cap", "brim", "wings"}
+CROPS = {"curls", "tight", "swept", "fringe", "curtain", "thin"}
 QUEUE, KNOT, SHOULDER = (np.pi, 2.05), (np.pi, 1.5), (-2.5, 2.1)
 
 
 def cut(trim, recipe, tint, rng):
     """Low, close clumps go under hats and veils; bare heads get full height."""
     do = Coiffure(trim, recipe["face"][:2], tint, rng)
+    do.loft = loft(recipe)
     style = recipe["hair"]
     covered = COVERED.intersection(recipe["details"])
     lift, flick = (0.15, 0.2) if covered else (1.0, 1.0)
-    if style == "tonsure":
+    if recipe.get("coif"):
+        # Fitted hats and helmets leave only the trimmed sides in view.
+        if FITTED.intersection(recipe["details"]) and recipe["coif"] in CROPS:
+            sides(do, lift=0.1)
+        else:
+            dress(do, recipe, tint, 0.45 if covered else 1.0)
+    elif style == "tonsure":
         receding(do)
         if any(d.endswith("beard") for d in recipe["details"]):
             # Close locks join the band to the beard in front of the ear.
@@ -25,15 +35,11 @@ def cut(trim, recipe, tint, rng):
     elif style == "ringlets":
         ponytail(do, lift)
     elif style == "coils":
-        do.under()
-        do.curls(55, lift=0.75 * lift, size=1.7, width=1.45)
-        if recipe.get("sideCurls"):
-            for i, (theta, phi) in enumerate(((1.35, 0.95), (1.75, 0.8), (1.6, 1.25), (1.95, 1.2), (1.45, 1.55), (1.8, 1.6))):
-                for sign in (-1, 1):
-                    do.comma(sign * theta, phi, sign * (-1) ** i, width=1.4, size=1.75, lift=0.7 * lift, rank=i % 2)
+        sides(do, burns=False, rows=1)
+        do.curls(58, lift=0.4 * lift, size=2.1, width=2.0, steps=9)
     elif style == "tousled" and not recipe.get("greek"):
         do.under()
-        do.curls(48, lift=1.6 * lift, size=2.3, width=1.4, reach=0.1)
+        do.curls(58, lift=0.45 * lift, size=2.4, width=2.4, reach=0.3, steps=9)
         for i, theta in enumerate((-1.0, -0.62, -0.2, 0.25, 0.68, 1.02)):
             do.spiral((0.8 * theta, 0.6), (theta, 1.12 + 0.36 * abs(theta) + 0.08 * (i % 2)), 0.8, size=0.7, turns=1.4,
                       steps=12, lift=1.8 * lift, phase=1.9 * i)
@@ -41,9 +47,8 @@ def cut(trim, recipe, tint, rng):
         do.under()
         short(do, -0.2, lift=1.3 * lift, flick=flick, curl=0.6, wild=4)
     elif style == "crop" and not recipe.get("greek"):
-        do.brow(0.3, count=6, width=0.85, lift=0.15)
-        do.under(2.4, 2.2)
-        do.curls(66, lift=0.35 * lift, size=1.35, width=1.05, steps=8)
+        sides(do, burns=False, rows=1)
+        do.curls(68, lift=0.3 * lift, size=1.7, width=1.7, steps=8)
     elif style == "crop":
         do.under(2.4, 2.2)
         short(do, 0.35, lift=0.25 * lift, flick=0.1, curl=0.4, width=1.9, fringe=0.9)
@@ -56,9 +61,9 @@ def cut(trim, recipe, tint, rng):
         short(do, 0.25, lift=1.1 * lift, flick=0.7 * flick, curl=0.7, turns=1.4, steps=10, width=2.5, brow=3,
               counts=(5, 6, 6), sides=5)
     elif recipe.get("school") in ("ruby", "noor"):
-        do.fall(17, part=-0.2, width=2.6, lift=1.1, flare=0.4, curl=0.25, turns=1, bangs=6, steps=16)
+        do.fall(17, part=-0.2, width=2.6, lift=1.1, flare=-0.7, curl=0.25, turns=1, bangs=6, steps=16)
     elif style == "bob":
-        do.fall(8.5, part=-0.3, width=2.7, lift=1.3 * lift, flare=0.6, curl=0.6, turns=1.2, bangs=5, steps=16)
+        do.fall(8.5, part=-0.3, width=2.7, lift=1.3 * lift, flare=-1.3, curl=0.6, turns=1.2, bangs=5, steps=16)
     elif style == "loose":
         do.fall(23, frame=1.2, lift=0.7 * lift, flare=0.8 if covered else 2.6, curl=0.8, turns=1.9, steps=15, count=7)
     elif style == "queue":
@@ -104,7 +109,7 @@ def short(do, part, *, lift, flick, curl, turns=1, width=2.4, fringe=1.0, wild=0
 def ponytail(do, lift):
     """Curls drawn up to a high tie, with corkscrews loose at brow and temple."""
     do.comb((np.pi, 0.95), part=0.3, lift=0.3, rows=5, steps=8, nape=6, fine=False)
-    do.curls(27, lift=1.2 * lift, size=2.0, width=1.35, steps=10)
+    do.curls(30, lift=0.9 * lift, size=2.0, width=1.65, steps=10)
     for sign in (-1, 1):
         for i, (tip, low, hang) in enumerate(((0.45, 1.16, 0.5), (0.78, 1.28, 1.5), (1.02, 1.45, 5.5))):
             do.spiral((0.3 + sign * 0.15 * i, 0.55), (0.12 + sign * tip, low), hang * (1 if lift > 0.5 else 0.6),
