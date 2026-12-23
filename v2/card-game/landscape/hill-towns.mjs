@@ -8,7 +8,7 @@ const sites = {
   athens: "court", "civic-avenue": "court", "north-gate": "gate",
   "wine-press": "farm", "olive-press": "farm", "attic-farm": "farm",
   marathon: "farm", colonus: "farm", acharnae: "farm", pherae: "court",
-  troy: "gate", susa: "palace", tauris: "temple", corinth: "court",
+  troy: "gate", susa: "palace", tauris: "temple", corinth: "columns",
   troezen: "port", academy: "court", "seven-gates": "gate",
 };
 const surface = id => id.startsWith("greek-") && !/^greek-(underworld|aether|eleusis-lower|jocasta)/.test(id);
@@ -50,6 +50,16 @@ function village({ box, quad, cylinder }, { form, familiar }, x, y, z, night, fa
     wall(familiar && night ? "#ffc869" : "#525069",k,h+.46,.52,.36,.63,.06);
   }
   wall(cliff,0,-.74,0,8,.86,3);
+  if (form === "columns") {
+    for (const [i, [a, h, r]] of [[-3, 2.6, .5], [-.7, 5, .85], [1.7, 1.9, .5], [3.6, 3.3, .55]].entries()) {
+      cylinder(far ? "#a58a92" : "#d3836f", point(a, 0, 0), h, r, r * .92, undefined, 1, 9);
+      wall(lime, a, h, 0, r * 3.2, .3, r * 3);
+      wall(i === 1 ? "#763d60" : lime, a, h + .3, 0, r * 2, r * 1.7, r * 2);
+      wall(clay, a, h + .3 + r * 1.7, 0, r * 2.4, .16, r * 2.4);
+      wall(familiar && night ? "#ffc869" : "#525069", a, h + .5, r, .3, .5, .06);
+    }
+    return;
+  }
   if (form==="port") {
     for (const a of [-2.4,-.9,.43,2.23]) {
       const h=4.1+Math.sin(a*3);
