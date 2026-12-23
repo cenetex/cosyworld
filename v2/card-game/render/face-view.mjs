@@ -80,11 +80,11 @@ const margin = 0.35;
 
 const views = [
   { turn: 0, drawn: 0, width: 1, far: 1, iris: 1, front: 0, sweep: 0 },
-  { turn: 25, drawn: 1, width: 1.14, far: 0.91, iris: 0.97, front: 0, sweep: 0 },
-  { turn: 45, drawn: 1, width: 0.92, far: 0.71, iris: 0.9, front: 0.25, sweep: 0 },
-  { turn: 60, drawn: 1, width: 0.72, far: 0.5, iris: 0.66, front: 0.9, sweep: 0.16 },
-  { turn: 90, drawn: 1, width: 0.64, far: 0.2, iris: 0.58, front: 1, sweep: 0.13 },
-  { turn: 118, drawn: 0, width: 0.64, far: 0.2, iris: 0.58, front: 1, sweep: 0.13 },
+  { turn: 25, drawn: 1, width: 1.14, far: 0.91, iris: 0.98, front: 0, sweep: 0 },
+  { turn: 45, drawn: 1, width: 0.92, far: 0.71, iris: 0.82, front: 0.55, sweep: 0.06 },
+  { turn: 60, drawn: 1, width: 0.7, far: 0.5, iris: 0.7, front: 1, sweep: 0.16 },
+  { turn: 90, drawn: 1, width: 0.64, far: 0.2, iris: 0.64, front: 1, sweep: 0.13 },
+  { turn: 118, drawn: 0, width: 0.64, far: 0.2, iris: 0.64, front: 1, sweep: 0.13 },
 ];
 
 function viewAt(angle) {
@@ -137,7 +137,7 @@ function roundEye(position, parts, yaw) {
     const end = Math.max(Math.min(...edges) - margin, natural[1] - 0.2);
     const start = bridge(side) + 0.3 * margin;
     const full = view.far * wide;
-    gone = smooth(0.58, 0.45, (end - start) / full);
+    gone = +(end - start < 0.57 * full);
     const size = Math.max(0.56 * full, Math.min(full, end - start));
     to = Math.min(end, (natural[0] + natural[1] + size) / 2);
     from = Math.min(Math.max(start, to - size), end - size);
@@ -146,7 +146,7 @@ function roundEye(position, parts, yaw) {
   const scale = (to - from) / wide;
   const flat = (x) => {
     let along = side * (x - inner[0]);
-    if (along > 0 && along < wide) along = wide * (along / wide) ** (1 + 1.5 * front);
+    if (along > 0 && along < wide) along = wide * (along / wide) ** (1 + 1.9 * front);
     return side * (from + scale * (along - 0.5 * Math.max(0, along - wide)));
   };
   const near = skin.filter(([x, , , y]) =>
@@ -177,7 +177,7 @@ function roundEye(position, parts, yaw) {
     const sink = 0.01 * amount * (1 - gone) ** 2 * smooth(1.7, 1.25, reach(point, creaseTop)) * Math.max(0, d - rest - slope * s + 0.15);
     for (let k = 0; k < 3; k++) position[3 * i + k] -= sink * (right[k] * sin + forward[k] * cos);
   }
-  const hidden = gone > 0.02 ? 6 * amount : 0;
+  const hidden = 6 * gone * amount;
   const place = (i, layer, find, share = 1, cover = 1, rise = 0) => {
     const [x, s, d] = read(i);
     const across = s + share * (find(x) - s);
@@ -194,7 +194,7 @@ function roundEye(position, parts, yaw) {
   }
   const middle = (low + high) / 2;
   const circle = far ? Math.min(view.iris, (0.72 * (to - from)) / (high - low)) : view.iris;
-  const seat = from + (0.45 * (high - low) * circle + 0.5 * (side * (middle - inner[0]) - 0.45 * wide));
+  const seat = from + (0.35 * (high - low) * circle + 0.5 * (side * (middle - inner[0]) - 0.45 * wide));
   const centre = side * ((1 - front) * side * flat(middle) + front * seat);
   const ring = (x) => {
     const s = side * (centre + (x - middle) * circle);
@@ -363,7 +363,7 @@ function foldFarSide(position, yaw, amount, { tuck, rim }, bearded) {
     if (x < 0 || z < -2) continue;
     const share = amount * (bearded ? smooth(-5.6, -4.4, y) : smooth(-10.6, -9.4, y)) * smooth(9.6, 8.2, y);
     if (!share) continue;
-    const limit = profile(y) - 0.2 * Math.max(0, x - 0.4);
+    const limit = profile(y) - 0.2 * Math.max(0, (rests(i, x) ? 4.4 : x) - 0.4);
     move(position, i, -share * smooth(0, 0.5, x) * Math.max(0, s - limit),
       -(i < panelEnds.skin || i >= panelEnds.lips ? 3 : 2) * (share * smooth(0.4, 1.4, x) + (i < panelEnds.lips ? 0 : sunk)));
   }
@@ -372,7 +372,7 @@ function foldFarSide(position, yaw, amount, { tuck, rim }, bearded) {
       if (ear.side !== side) return;
       let limit = Infinity;
       for (let y = ear.low; y <= ear.high; y += 0.5)
-        limit = Math.min(limit, rim(y) - amount * Math.max(0, rim(y) - profile(y) + 0.2));
+        limit = Math.min(limit, rim(y) - amount * Math.max(0, rim(y) - profile(y) + 0.7));
       const across = -Math.max(tuck, amount) * Math.max(0, ear.x * cos + ear.z * sin - limit);
       for (let i = 0; i < points.length / 3; i++) move(points, i, across, 0);
       return;
