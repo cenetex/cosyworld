@@ -1,6 +1,7 @@
 import hashes from "./media-manifest.json" with { type: "json" };
 
 const base = new URL("./", import.meta.url);
+const plain = new URL(base.href.replace(/\/build\/[0-9a-f]{16}\/$/u, "/"));
 const resolved = new Map();
 
 function defaultAssetBase() {
@@ -33,7 +34,7 @@ export function mediaUrl(source, assetBase = defaultAssetBase()) {
     const ext = dot >= 0 ? path.slice(dot + 1).toLowerCase() : "";
     value = `${cdn}/sha256/${hash}${ext ? `.${ext}` : ""}${url.hash}`;
   } else {
-    const target = new URL(path, base);
+    const target = new URL(path, plain);
     target.search = url.search;
     target.hash = url.hash;
     target.searchParams.set("v", hash);
