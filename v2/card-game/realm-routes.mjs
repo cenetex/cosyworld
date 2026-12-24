@@ -9,7 +9,7 @@ import { worldOrigin as compass } from "./landscape/bearings.mjs";
 import { sceneLink, scenes } from "./shore-scenes.mjs";
 import { bearing, countryRoad, cutTrack, exitWalk, inView, laneAngle, legWalk, roadShot } from "./landscape/cuts.mjs";
 import { gather, placeSets } from "./landscape/sets.mjs";
-import { roadSets } from "./landscape/road-sets.mjs";
+import { roadCamera, roadSets } from "./landscape/road-sets.mjs";
 import { berth, berthShift, gangplank } from "./landscape/gangplank.mjs";
 import { gateway, throughGate } from "./landscape/gateways.mjs";
 import { bankHeight, quayHeight, smoothStep } from "./landscape/surfaces.mjs";
@@ -394,6 +394,10 @@ function cutTrip(a, b, kind) {
     },
     camera({ u, departureSlot, lastSlot }, w, h, floor) {
       if (u >= film.cuts.at(-1)) return b.region.camera({ ...b, lastSlot }, w, h, floor);
+      if (road && u >= film.cuts[0]) {
+        const finder = { w, h, project: (point, eye) => projectFoot(point, eye, w, h, floor) };
+        return roadCamera(road, finder)(0, film.point(u));
+      }
       return a.region.camera({ ...a, lastSlot: departureSlot }, w, h, floor).map((v, i) => v + (shift[i] ?? 0));
     },
   };
