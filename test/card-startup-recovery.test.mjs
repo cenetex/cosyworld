@@ -76,21 +76,63 @@ beforeEach(() => {
   mocks.intro.mockResolvedValue();
   mocks.logo.mockReturnValue({});
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  mocks.app.mockReset();
+  mocks.intro.mockReset();
+});
+function startStubs({ online = true, tries = new Map(), blocked = false } = {}) {
+  const stopped = () => { throw new Error("blocked"); };
+  vi.stubGlobal("sessionStorage", {
+    getItem: blocked ? stopped : (key) => tries.get(key) ?? null,
+    setItem: blocked ? stopped : (key, value) => tries.set(key, value),
+    removeItem: blocked ? stopped : (key) => tries.delete(key),
+  });
+  const probe = vi.fn(async () => {
+    if (!online) throw new Error("offline");
+    return { ok: true };
+  });
+  vi.stubGlobal("fetch", probe);
+  vi.stubGlobal("addEventListener", vi.fn());
+  vi.stubGlobal("PerformanceObserver", undefined);
+  document.documentElement = { dataset: {} };
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.useFakeTimers();
+  return { probe, tries };
+}
+const start = async () => {
+  const opened = import("../v2/card-game/start.mjs");
+  await vi.dynamicImportSettled();
+  await vi.runAllTimersAsync();
+  await opened;
+};
+const failTable = () =>
+  mocks.app.mockImplementation(() => {
+    throw new Error("table failed");
+  });
+
 it.each(["local service", "table import"])(
-  "releases startup ownership after failed %s",
+  "loads the page again by itself after failed %s, then offers Try again",
   async (stage) => {
+    const { tries } = startStubs();
     if (stage === "local service")
       mocks.local.mockRejectedValue(new Error("offline"));
-    else
-      mocks.app.mockImplementation(() => {
-        throw new Error("table failed");
-      });
-    await import("../v2/card-game/entry.mjs");
+    else failTable();
+    for (let loads = 1; loads <= 3; loads++) {
+      vi.resetModules();
+      await start();
+      expect(reload).toHaveBeenCalledTimes(loads);
+      expect(elements.get("speech-row").hidden).toBe(true);
+    }
+    vi.resetModules();
+    await start();
+    expect(reload).toHaveBeenCalledTimes(3);
+    expect(tries.size).toBe(0);
     expect(document.body.inert).toBe(false);
     if (stage === "local service") expect(mocks.intro).not.toHaveBeenCalled();
     else expect(mocks.intro.mock.calls[0][0].signal.aborted).toBe(true);
-    expect(elements.get("speech-row").hidden).toBe(false);
     expect(elements.get("speech-row").parentElement.hidden).toBe(false);
     expect(toolbar.hidden).toBe(true);
     expect(elements.get("dialogue-text").textContent).toBe("Try again");
@@ -101,10 +143,44 @@ it.each(["local service", "table import"])(
       ([name]) => name === "click",
     )[1];
     click({ preventDefault() {}, stopImmediatePropagation() {} });
-    expect(reload).toHaveBeenCalledOnce();
+    expect(reload).toHaveBeenCalledTimes(4);
     expect(retry.disabled).toBe(true);
   },
 );
+
+it("keeps the page while the server is out of reach, and loads when online", async () => {
+  const { probe } = startStubs({ online: false });
+  failTable();
+  await start();
+  expect(probe).toHaveBeenCalledTimes(3);
+  expect(reload).not.toHaveBeenCalled();
+  expect(elements.get("dialogue-text").textContent).toBe("Try again");
+  const [name, online] = globalThis.addEventListener.mock.calls[0];
+  expect(name).toBe("online");
+  online();
+  expect(reload).toHaveBeenCalledOnce();
+});
+
+it("never loops when the browser cannot count its tries", async () => {
+  startStubs({ blocked: true });
+  failTable();
+  await start();
+  expect(reload).not.toHaveBeenCalled();
+  expect(elements.get("dialogue-text").textContent).toBe("Try again");
+});
+
+it("loads again when the files stop arriving, but never once the table has them", async () => {
+  startStubs();
+  const { startTable } = await import("../v2/card-game/start.mjs");
+  void startTable(() => new Promise(() => {}));
+  await vi.runAllTimersAsync();
+  expect(reload).toHaveBeenCalledOnce();
+  document.documentElement.dataset.tableLoaded = "";
+  void startTable(() => new Promise(() => {}));
+  await vi.runAllTimersAsync();
+  expect(reload).toHaveBeenCalledOnce();
+});
+
 it("releases a successful boot without cancelling its title", async () => {
   await import("../v2/card-game/entry.mjs");
   expect(document.body.inert).toBe(false);

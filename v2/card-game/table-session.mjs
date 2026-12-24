@@ -6,6 +6,8 @@ import { pipEntry } from "./pip-landing.mjs";
 import { isEmbedPage } from "./embed.mjs";
 
 export async function openTableSession(href, connect = connectSharedWorld) {
+  if (globalThis.document?.documentElement)
+    document.documentElement.dataset.tableLoaded = "";
   const params = new URL(href).searchParams;
   const embedded = isEmbedPage(href);
   const tableName = params.get("table");
