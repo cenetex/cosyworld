@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { chromium, webkit } from "playwright";
+import { webkit } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { addLog, createWorld, encodeSave, holdChoice } from "../card-game/world.mjs";
 import { enableMotives } from "../card-game/motives.mjs";
@@ -10,8 +11,7 @@ import { humanAvatarIds } from "../card-game/human-cast.mjs";
 import { actionLabel, readyActionButton, smokeWidths } from "./card-browser-helpers.mjs";
 
 const browserName = process.env.CARD_BROWSER || "chromium";
-const browserType = { chromium, webkit }[browserName];
-assert(browserType, `Unknown CARD_BROWSER: ${browserName}`);
+assert(["chromium", "webkit"].includes(browserName), `Unknown CARD_BROWSER: ${browserName}`);
 const output = new URL(
   `../../output/card-holder-collapse${browserName === "chromium" ? "" : `-${browserName}`}/`,
   import.meta.url,
@@ -19,7 +19,7 @@ const output = new URL(
 await mkdir(output, { recursive: true });
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const browser = await browserType.launch({ headless: true });
+const browser = browserName === "webkit" ? await webkit.launch({ headless: true }) : await launchCardBrowser();
 try {
   for (const width of smokeWidths([1440, 1900, 390])) {
     for (const reducedMotion of ["no-preference", "reduce"]) {

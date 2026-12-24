@@ -227,6 +227,13 @@ try {
       await page.setViewportSize({ width, height });
       await page.waitForTimeout(150);
       const where = `${place} at ${width}x${height} during a beat`;
+      await page.waitForFunction(() => {
+        const boxes = JSON.stringify([...document.querySelectorAll("#stage, #hand .card, #cast .portrait img, .stage-figure")]
+          .map((el) => el.getBoundingClientRect()));
+        const still = window.beatBoxes === boxes;
+        window.beatBoxes = boxes;
+        return still;
+      }, null, { polling: 100 });
       const m = await page.evaluate(() => {
         const shown = (el) =>
           el.getClientRects().length > 0 &&

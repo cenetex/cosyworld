@@ -322,7 +322,7 @@
     "@media (max-height: 640px) and (min-width: 701px) | body .dialogue { bottom: calc(var(--dock-height)+4px); padding: 4px 10px }",
     "@media (max-height: 640px) | :root { --card-height: 176px; --card-width: 128px; --dock-height: 144px }",
     "@media (max-height: 740px) | .dialogue { bottom: 7px; padding: 5px 10px }",
-    "@media (max-width: 480px) | #hand .card .name { font-family: \"Arial Narrow\",system-ui,sans-serif; font-size: max(12px,var(--label-size)); letter-spacing: -0.025em; padding: 6px calc(3px+var(--art-inset,0px)) 1.5em 3px; text-transform: none }",
+    "@media (max-width: 480px) | #hand .card .name { font-family: \"Arial Narrow\",system-ui,sans-serif; font-size: max(12px,var(--label-size)); letter-spacing: -0.025em; padding: 6px max(3px,var(--art-inset,0px)) 1.5em 3px; text-transform: none }",
     "@media (max-width: 480px) | #hand>.card-frame { max-width: calc(var(--card-height) * 2 / 3) }",
     "@media (max-width: 480px) | .play-dock { padding-inline: 0 }",
     "@media (max-width: 480px) | .stage:not([data-combat=\"true\"])~.play-dock #hand .card:not([data-unrevealed=\"true\"]) .name { opacity: 1 }",

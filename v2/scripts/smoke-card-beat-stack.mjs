@@ -19,6 +19,8 @@ import { holdQuest } from "../card-game/want.mjs";
 import { questFor } from "../card-game/talk-quest.mjs";
 import { SPEECH_OCCASIONS } from "../card-game/speech-occasions.mjs";
 import {
+  choosePersonCard,
+  readyActionButton,
   stackHits,
   settleHand,
   selectCard,
@@ -268,6 +270,16 @@ try {
       );
       const front = () => page.locator("#speaker").textContent();
       const words = () => page.locator("#dialogue-text").textContent();
+      const tapWhileWriting = (words, target) => page.waitForFunction(
+        ([words, target]) => {
+          const caption = document.querySelector("#beat-captions [data-primary].inscribe");
+          if (!caption?.textContent.includes(words)) return false;
+          document.querySelector(target).click();
+          return true;
+        },
+        [words, target],
+      );
+      const writing = motion !== "reduce" && !itemReplies;
       const readItemReply = async (action) => {
         await page.waitForFunction(
           (text) =>
@@ -295,10 +307,8 @@ try {
         );
       };
       // Talk to Pip: Vale's beat arrives in front, then Pip's in front of it.
-      await page.locator('#hand [data-card="moth"]').click();
-      await page
-        .locator('#card-actions .card-primary:not([data-revealing="true"])')
-        .click();
+      await choosePersonCard(page, "moth");
+      await readyActionButton(page, "talk").click();
       await page
         .waitForFunction(
           () => document.querySelector("#dialogue-text").textContent.length > 0,
@@ -542,6 +552,7 @@ try {
         .evaluate((text) => getComputedStyle(text).font);
       const dropReply = "I set the bell down beside the pond.";
       itemReply = dropReply;
+      const dropTap = writing && tapWhileWriting("put down", "#beat-behind");
       await page
         .locator(
           '#card-actions [data-action="drop"]:not([data-revealing="true"])',
@@ -549,10 +560,9 @@ try {
         .click();
       await page.keyboard.press("Escape");
       if (itemReplies) await readItemReply(/put down/u);
-      else if (motion !== "reduce") {
-        await page.locator("#beat-captions [data-primary].inscribe").waitFor();
+      else if (writing) {
         // A tap on the prior card goes Back even while the result is typing.
-        await behind.evaluate((button) => button.click());
+        await dropTap;
         assert.equal(await front(), "Pip");
         assert.equal(await words(), lines.moth);
         await page.locator("#live-line").click();
@@ -583,6 +593,7 @@ try {
       await selectCard(page, "pond");
       await page.locator('#hand [data-card="bell"]').waitFor();
       await selectCard(page, "bell");
+      const takeTap = writing && tapWhileWriting("took", "#speech-row");
       await page
         .locator(
           '#card-actions [data-action="take"]:not([data-revealing="true"])',
@@ -593,10 +604,7 @@ try {
       await page.waitForFunction(() =>
         /took/u.test(document.querySelector("#beat-captions").textContent),
       );
-      if (motion !== "reduce" && !itemReplies) {
-        await page.locator("#beat-captions [data-primary].inscribe").waitFor();
-        await page.locator("#speech-row").evaluate((card) => card.click());
-      }
+      await takeTap;
       assert.match(
         await page.locator("#beat-captions").textContent(),
         /Vale took the Bell/u,
@@ -658,26 +666,23 @@ try {
       );
       await page.reload();
       const npcCaption = page.locator("#beat-captions [data-primary]");
-      await page.waitForFunction(() => {
+      const arrived = await page.waitForFunction(() => {
         const captions = document.querySelector("#beat-captions");
-        return document.querySelector("#speaker").textContent === "Pip" &&
-          captions.querySelector("[data-primary]")?.textContent ===
-            "Pip squared up to Vale over something." &&
-          captions.querySelectorAll(".beat-caption").length === 2;
-      });
-      if (motion !== "reduce") {
-        assert.equal(
-          await page
-            .locator("#dialogue-advance")
-            .getAttribute("data-revealing"),
-          "true",
-        );
-        // Current action inscriptions use letters, never a clipped wipe.
-        const pen = await npcCaption.evaluate((item) => ({
+        const item = captions.querySelector("[data-primary]");
+        if (document.querySelector("#speaker").textContent !== "Pip" ||
+            item?.textContent !== "Pip squared up to Vale over something." ||
+            captions.querySelectorAll(".beat-caption").length !== 2) return false;
+        return {
+          revealing: document.querySelector("#dialogue-advance").dataset.revealing,
           clip: getComputedStyle(item).clipPath,
           steps: getComputedStyle(item).animationTimingFunction,
           letters: item.querySelectorAll(".speech-letter").length,
-        }));
+        };
+      });
+      if (motion !== "reduce") {
+        // Current action inscriptions use letters, never a clipped wipe.
+        const pen = await arrived.jsonValue();
+        assert.equal(pen.revealing, "true");
         assert.equal(pen.clip, "none", JSON.stringify(pen));
         assert.doesNotMatch(pen.steps, /steps/, JSON.stringify(pen));
         assert.ok(pen.letters > 3, JSON.stringify(pen));

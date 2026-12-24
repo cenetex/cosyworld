@@ -249,6 +249,7 @@ try {
       dialogHeight: dialog.height,
       dialogBottom: dialog.bottom,
       cardTop: card.top,
+      cardBottom: card.bottom,
       labelBottom: label.bottom,
       dialogTop: dialog.top,
       height: innerHeight,
@@ -256,7 +257,8 @@ try {
     };
   });
   assert(compact.dialogHeight <= 100, "A short reply keeps the compact box");
-  assert(compact.dialogBottom <= compact.cardTop + 2, "The speech box sits clear above the resting hand");
+  assert(compact.dialogBottom <= compact.height && compact.dialogBottom >= compact.height - 16, "The speech box sits at the foot of the screen");
+  assert(compact.cardBottom <= compact.dialogTop + 2, "The resting hand sits clear above the speech box");
   assert(
     compact.labelBottom <= compact.height + 1,
     "Resting card names stay visible on screen",

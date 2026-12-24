@@ -158,7 +158,7 @@ try {
         `http://127.0.0.1:${server.address().port}/?table=voice-${width}`,
       );
       await wake(page);
-      await page.waitForSelector("#dialogue-text .speech-letter");
+      await page.waitForSelector("#dialogue-text:not(:empty)");
       assert.equal(await page.locator("#speaker").innerText(), "Vale");
       // A new game asks the model for Vale's first line: no action, Vale alone.
       const first = await page.locator("#dialogue-text").textContent();
