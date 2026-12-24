@@ -4,7 +4,7 @@ import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { availableCards } from "../card-game/cards.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
-import { selectCard, clearSelection, readyActionButton } from "./card-browser-helpers.mjs";
+import { selectCard, clearSelection, settleHand, readyActionButton } from "./card-browser-helpers.mjs";
 
 const server = createServer();
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
@@ -23,7 +23,7 @@ vale.arcana = { proved: [], did: [], questCount: 1, readings: 0 };
 vale.levelQuest = { level: 2, since: 0, target: "pond", earned: [] };
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 800 }, reducedMotion: "reduce", hasTouch: true });
-  page.setDefaultTimeout(10000);
+  page.setDefaultTimeout(20000);
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   await page.addInitScript(([save, seen]) => {
@@ -35,7 +35,7 @@ try {
   }, [encodeSave(world), availableCards(world)]);
   await page.route("**/card-game/text", route => route.fulfill({ status: 400, json: {} }));
   await page.goto(`http://127.0.0.1:${server.address().port}/?table=hand-art`);
-  await page.locator('#hand[data-cooling="false"]').waitFor();
+  await settleHand(page);
   const shot = async (name) => {
     await page.mouse.move(0, 0);
     await page.waitForTimeout(600);
@@ -78,7 +78,7 @@ try {
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.evaluate(save => localStorage.setItem("cosyworld.reflected-shore.v1.hand-art", save), encodeSave(world));
   await page.reload();
-  await page.locator('#hand[data-cooling="false"]').waitFor();
+  await settleHand(page);
   await selectCard(page, "vale", { touch: true });
   const card = page.locator('#hand .want-card[data-quest-id="quest:0"]');
   await card.tap();

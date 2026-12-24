@@ -17,7 +17,10 @@ const output = new URL("../../output/stage-fill/", import.meta.url);
 await mkdir(output, { recursive: true });
 
 // Every place an open-door save can stand Vale in, without a journey.
-const seeds = Object.keys(places).flatMap((place) => {
+const [part, parts] = (process.argv[2] || process.env.STAGE_FILL_SHARD || "0/1").split("/").map(Number);
+assert(part >= 0 && part < parts, `Unknown stage fill part ${part}/${parts}`);
+const mine = Object.keys(places).filter((_, index) => index % parts === part);
+const seeds = mine.flatMap((place) => {
   const world = openDoorStart();
   for (const crossing of Object.values(world.crossings)) crossing.discovered = true;
   world.actors.vale.place = place;
@@ -39,7 +42,7 @@ for (const required of [
   "greek-harbor",
   "willows-camp",
   "forest-cottage",
-])
+].filter((place) => mine.includes(place)))
   assert(
     seeds.some(([place]) => place === required),
     `${required} is staged`,
@@ -50,9 +53,7 @@ await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({ headless: true });
 try {
-  const [shard, shards] = (process.env.STAGE_FILL_SHARD || "0/1").split("/").map(Number);
   for (const [index, [place, save]] of seeds.entries()) {
-    if (index % shards !== shard) continue;
     const page = await browser.newPage({
       viewport: { width: 1440, height: 900 },
       reducedMotion: "reduce",
