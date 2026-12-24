@@ -82,6 +82,24 @@ it.each(stairs)("keeps the walker's feet on the %s giant stair, with giant steps
   expect(height(a[2] - 1.2) - height(a[2] + 1.2)).toBeGreaterThan(0.8);
 });
 
+it.each(stairs)("runs every giant step of the %s stair as one ledge, eight metres or more", (_, link) => {
+  const { walk, pieces } = built(link);
+  const { faces, low, height } = walk.plan;
+  for (const [k, face] of faces.entries()) {
+    const spans = pieces
+      .filter(({ center, size }) => Math.abs(center[1] + size[1] / 2 - low - height * (k + 1)) < 1e-6 && center[2] + size[2] / 2 >= face - 0.8)
+      .map(({ center, size }) => [center[0] - size[0] / 2, center[0] + size[0] / 2])
+      .sort((a, b) => a[0] - b[0]);
+    let longest = 0, from = spans[0][0], to = from;
+    for (const [a, b] of spans) {
+      if (a > to + 0.02) from = a;
+      to = Math.max(to, b);
+      longest = Math.max(longest, to - from);
+    }
+    expect(longest, `giant step ${k + 1}`).toBeGreaterThanOrEqual(8);
+  }
+});
+
 it.each(stairs)("leaves nothing hanging on the %s giant stair", (_, link) => {
   expect(grounded(built(link).pieces)).toEqual([]);
 });
