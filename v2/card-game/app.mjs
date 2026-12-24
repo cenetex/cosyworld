@@ -1820,7 +1820,7 @@ stageView = createStageView({
   getPerformance: () => ({ busy: cardsCooling || (localWordsPending() && narrator.awaitingReply),
     beat: dialogueStack?.getFrontBeat() ?? null,
     voice: $("speech-row").dataset.voice === "playing",
-    revealing: !reveal.pageComplete && !$("dialogue-text").hidden && Boolean($("dialogue-text").textContent.trim()) }),
+    complete: reveal.complete, revealing: !reveal.pageComplete && !$("dialogue-text").hidden && Boolean($("dialogue-text").textContent.trim()) }),
 });
 dialogueStack = createDialogueStack({
   dialogue: document.querySelector(".dialogue"),

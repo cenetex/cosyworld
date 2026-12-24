@@ -42,16 +42,18 @@ import {
   sharedNextLine,
   sharedSpeechState,
 } from "./shared.mjs";
+import { lineFacts } from "./talk-shots.mjs";
 import { hiddenFor } from "./unlock-view.mjs";
 
-export function frontBeatOf(front, viewer, shown = true) {
+export function frontBeatOf(front, viewer, shown = true, facts = null) {
   if (!front || !shown) return null;
   const line = front.line || null;
   if (!line && !front.silent) return null;
   const text = line?.text ?? "";
   const speaker = front.speakerId ?? line?.actorId ?? null;
-  const partner = line?.targetId ?? null;
+  const partner = line?.targetId ?? facts?.listener ?? null;
   return {
+    ...(facts?.notable && { notable: facts.notable, ...(facts.mood && { mood: facts.mood }) }),
     speaker,
     listener: speaker === viewer ? partner : partner ?? viewer ?? null,
     text,
@@ -616,7 +618,7 @@ export function createDialogueStack({
       );
     }
     if (sharedSession) renderRoomStatus(sharedSession);
-    frontBeat.update(frontBeatOf(front, viewer, showFront));
+    frontBeat.update(frontBeatOf(front, viewer, showFront, lineFacts(world, front?.line)));
     animateStack(direction, ghost);
     syncPhase();
   }
