@@ -544,6 +544,19 @@ function survey() {
       }
     }
   }
+  for (const { from, to } of realmPaths.values()) {
+    if (!berth(from, to)) continue;
+    const route = joinSites(routeSite(from), routeSite(to));
+    const count = Math.ceil(route.mark("vale", 0, 0).length * 1.6);
+    for (const [id, [x, y, z]] of [[from, route.shift], [to, [0, 0, 0]]]) {
+      const k = districtKey(routeSite(id)), [a, b, c] = worldOrigin(routeSite(id));
+      if (!districts.has(k)) districts.set(k, new Map());
+      for (let i = 0; i <= count; i++) {
+        const p = route.mark("vale", 0, i / count);
+        reserve(districts.get(k), p.x - x + a, p.y - y + b, p.z - z + c, .5, 1.9);
+      }
+    }
+  }
   for (const id of ["greek-jocasta-rooms", "ruby-high-cafeteria", "ruby-high-courtyard"]) {
     const [x, y, z] = worldOrigin(routeSite(id));
     for (let a = Math.floor((x - 5.3) / step); a <= Math.ceil((x + 5.3) / step); a++)
