@@ -347,6 +347,7 @@ try {
         await page.keyboard.press("Enter");
         assert.deepEqual(await selected(), []);
         assert.equal(await open(), "true", "a keyboard deselect keeps it open");
+        await settleHand();
         if (width === 390)
           await page.locator("#hand").tap({ position: { x: 4, y: 4 } });
         else await page.locator("#hand").click({ position: { x: 4, y: 4 } });
