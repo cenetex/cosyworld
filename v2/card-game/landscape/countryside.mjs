@@ -469,7 +469,8 @@ function survey() {
       for (let i = 0; i <= count; i++) {
         const u = i / count, p = route.mark("vale", 0, u);
         const side = at && route.cuts.filter(cut => u >= cut).length;
-        if (at && !route.open[side] && !routeSite(!side ? a : side < route.cuts.length ? route.road.site.id : b).region.streamed) continue;
+        if (route.road && route.cuts.filter(cut => u >= cut).length === 1) continue;
+        if (at && !route.open[side] && !routeSite(!side ? a : b).region.streamed) continue;
         const eye = route.camera({ leg: 0, u }, 390, 844, 0.74);
         // Wider screens frame the walk from other spots; keep land under those
         // lines too.
@@ -492,7 +493,6 @@ function survey() {
       const targets = [clear];
       const sites = [from, to];
       if (kind === "gangway" && (from === "greek-harbor" || from === "greek-piraeus")) sites.push("pond");
-      if (at && !shown) sites.push(...[joinSites(routeSite(from), routeSite(to)).road?.site.id].filter(Boolean));
       for (const id of sites) {
         const k = districtKey(routeSite(id));
         if (!districts.has(k)) districts.set(k, new Map());
@@ -656,8 +656,8 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
   const phases = new Map();
   const halves = joins.flatMap(join => join.route?.link?.cut && !join.half
     ? [join.route.a.id, join.route.b.id].map(half => ({ ...join, half })) : [join]);
-  const roads = halves.map(({ route, ids, half, phase = 0 }) => {
-    const [from, to] = (ids ?? [route.a.id, route.b.id]).slice().sort();
+  const roads = halves.map(({ route, half, phase = 0 }) => {
+    const [from, to] = [route.a.id, route.b.id].sort();
     const key = from + "/" + to;
     phases.set(key, phase);
     const fixed = atlas.roads.get(half ? key + "/" + half : key);

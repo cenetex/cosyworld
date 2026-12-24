@@ -8,13 +8,19 @@ const joined = new Set([
 ]);
 const country = new Set(["greek-athens/greek-road-athens-eleusis", "greek-attic-farm/greek-wine-press"]);
 const lands = ["elysium-", "solar-"];
-const roadShots = new Map();
+const roadShots = new Map([
+  ["greek-corinth/greek-road-isthmian-grove", { set: "olive-lane" }],
+  ["greek-areopagus/greek-road-troezen-coast", { set: "coast-road" }],
+  ["greek-cithaeron-shrine/greek-road-cithaeron-eleusis", { set: "pine-pass" }],
+  ["greek-athens/greek-road-potters-lane", { set: "olive-lane", view: "other" }],
+]);
 const pair = (a, b) => [a, b].sort().join("/");
 
 export const inView = (a, b) => joined.has(pair(a, b)) || !!gateway(a, b) ||
   lands.some(land => a.startsWith(land) && b.startsWith(land));
 export const countryRoad = (a, b) => country.has(pair(a, b));
 export const roadShot = (a, b) => roadShots.get(pair(a, b));
+export const roadLinks = () => [...roadShots.keys()];
 
 const reach = 8.5, behind = 1.3, turn = 2.2;
 const degrees = Math.PI / 180;

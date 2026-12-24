@@ -630,6 +630,7 @@ const files = [
   "transitions.mjs",
   "weather-shader.mjs",
   "landscape/surfaces.mjs",
+  "landscape/road-sets.mjs",
   "landscape/relief.mjs",
   "landscape/pond.mjs",
   "landscape/lilies.mjs",

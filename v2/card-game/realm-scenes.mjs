@@ -336,10 +336,6 @@ export function realmWindow(input, site, walk, covered, closed, limit = 4) {
     entering: before.has(cellKey(site)) ? 0 : 2,
   } : null;
   if (route?.continuous) trip.leaving = trip.entering = 0;
-  if (route?.road) {
-    const { id } = route.road.site;
-    route.road.style = routeSite(id).region.describe({ ...input, id, painting: backdrop(id, input.world, covered) }, covered, closed);
-  }
   const merged = new Map();
   const mounted = new Set([cellKey(from), cellKey(site)]);
   const neighbors = [];

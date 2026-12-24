@@ -29,9 +29,9 @@ import { stagePalette } from "./stage-light-view.mjs";
 import { fadePalette } from "./stage-palette.mjs";
 import { smoothStep } from "./landscape/surfaces.mjs";
 import { placement } from "./shore-route.mjs";
-import { routeSite } from "./realm-scenes.mjs";
+import { roadSets } from "./landscape/road-sets.mjs";
 
-const origin = [0, 0, 0];
+const origin = [0, 0, 0], moonlight = 1.7;
 const location = (site) => site.region.mark("vale", site.leg, site.u);
 const centered = (site) => site.region.streamed ? 0 : location(site).x;
 function attachRooms(cells) {
@@ -349,11 +349,6 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   for (const cell of cells) if (cell.preview) cell.phase = temporary;
   const route = walk?.route;
   const joins = [], cliffs = [];
-  if (route?.road) {
-    const { site: { id }, offset, style: look, exits: ways } = route.road;
-    if (look) cells.push({ site: routeSite(id), style: look, offset, phase: 3 });
-    for (const next of ways) joins.push({ ids: [id, next], half: id });
-  }
   if (overland(route)) joins.push({ route, offset: origin });
   else if (route?.kind === "cliff") cliffs.push({ link: route.link, offset: origin });
   for (const next of roads) {
@@ -481,6 +476,15 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       batch.vertices[i + 2] = batch.vertices[i + 2] * scale + offset[2];
     }
     addBatch(batch, phase);
+  }
+  if (route?.road) {
+    const { set, offset } = route.road;
+    for (const batch of buildTerrain(kit => roadSets[set].build(kit, style.night))) {
+      if (style.night) for (let i = 0; i < batch.vertices.length; i += 9)
+        for (const k of [5, 6, 7]) batch.vertices[i + k] *= moonlight;
+      addPlan(batch, 1, 3, offset);
+    }
+    for (const [x, y, z, power] of roadSets[set].lights) if (style.night) lamps.push([x + offset[0], y, z + offset[2], power, 3]);
   }
   if (court) for (const batch of buildTerrain(kit => rainCourt(kit, [0, court[1], 0], style.night)))
     addPlan(batch, roomScale(radio.site.id), 0, court);

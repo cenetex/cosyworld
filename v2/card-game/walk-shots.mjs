@@ -85,7 +85,7 @@ function roadside(view, middle, next, yaw, pixels, rise) {
     eye[2] + .4 * (point.z - middle.z), yaw, 1, eye[5]];
 }
 
-export function directWalk({ length, visit = 0, kind, gate, cuts, figures = [], place, rests, view, own, sight = { blocks: () => false, tears: () => false } }) {
+export function directWalk({ length, visit = 0, kind, gate, cuts, figures = [], place, rests, view, own, painted, sight = { blocks: () => false, tears: () => false } }) {
   const during = (shot, k) => shotAt({ shots: [{ ...shot, start: 0 }], length }, k * shot.ms);
   function look(shot, camera) {
     const at = k => place(during(shot, k).s);
@@ -160,9 +160,14 @@ export function directWalk({ length, visit = 0, kind, gate, cuts, figures = [], 
     const leaving = first && [...leave ? pushes.map(far => ending(leave, far)) : [], ...cutaways(first, 0)];
     const arriving = [...pushes.map(far => ending(arrive, far)), ...cutaways(arrive, 1)];
     let before = first ? choose(leaving, ({ cost }) => cost) : still[0];
-    const after = choose(arriving, option => option.cost + (road ? 0 : jars(before, option)));
+    let after = choose(arriving, option => option.cost + (road ? 0 : jars(before, option)));
     if (first && !road && jars(before, after)) before = choose(leaving, option => option.cost + jars(option, after));
     if (leave && !road && !gate && before.side * after.side < 0) return direct(walkPlan(length, 2, null, null, cuts));
+    const middle = road && painted && look(road, painted);
+    if (middle) {
+      if (first) before = choose(leaving, option => option.cost + jars(option, middle));
+      after = choose(arriving, option => option.cost + jars(middle, option));
+    }
     if (first) Object.assign(first, { camera: before.camera, cut: before.cut });
     if (gateway) {
       const sill = place(during(gateway, 1).s), eye = before.camera(1, sill), goal = place(1);
@@ -170,14 +175,18 @@ export function directWalk({ length, visit = 0, kind, gate, cuts, figures = [], 
     }
     Object.assign(arrive, { camera: after.camera, cut: true });
     if (!road) return plan;
+    if (middle) {
+      Object.assign(road, { camera: painted, cut: true });
+      return plan;
+    }
     const given = own && choose([chosen(road, own)], option => jars(before, option) + jars(option, after));
     const goal = view.w < view.h ? .35 : .75, small = Math.min(before.ends[1].pixels, after.ends[0].pixels);
     const stops = roadStops(cuts), options = stops.flatMap(center => aside({ ...road, center }, small, [[1.1, 1.4], [1.5, 1.4], [1.7, 2.9]]));
-    const middle = given?.clean ? given : options.length && choose(options, option =>
+    const chosenRoad = given?.clean ? given : options.length && choose(options, option =>
       jars(before, option) + jars(option, after) + Math.abs(Math.abs(option.side) - goal) +
       .4 * Math.abs(option.yaw) / 65 + Math.abs(option.shot.center - stops[0]) + .2 * (option.rise > 2));
-    if (!middle.clean) return direct(walkPlan(length, 1, null, null, cuts));
-    Object.assign(road, { center: middle.shot.center, camera: middle.camera, cut: true });
+    if (!chosenRoad.clean) return direct(walkPlan(length, 1, null, null, cuts));
+    Object.assign(road, { center: chosenRoad.shot.center, camera: chosenRoad.camera, cut: true });
     return plan;
   }
   return direct(walkPlan(length, visit, kind, gate, cuts));
