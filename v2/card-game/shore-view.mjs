@@ -38,7 +38,7 @@ import { wideFrame } from "./realms/pond-camera.mjs";
 import { createTalk, facing, talkAxis, talkCamera, talkPair } from "./talk-shots.mjs";
 import { cameraMove, cardCamera, closeUpPush } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
-import { advanceCompany, advanceResidents, companyCast, residentCast, meeting, combatRange, holdsConversation, releaseMeeting } from "./shore-company.mjs";
+import { advanceCompany, advanceResidents, bystanders, companyCast, residentCast, meeting, combatRange, holdsConversation, releaseMeeting } from "./shore-company.mjs";
 const key = "cosyworld.shore3d";
 export { shorePlace };
 export { shoreCamera };
@@ -536,7 +536,8 @@ export function createShoreView({
     return [...camera.slice(0, 4), camera[4] * push];
   }
   function setOut(w, h, floor, slots) {
-    walk.plan = { w, h, ...planTrip(walk, state.region, { w, h, floor, slots }, gpu.scenery) };
+    const figures = bystanders(state, walk, groupClose(w, h, floor));
+    walk.plan = { w, h, ...planTrip(walk, state.region, { w, h, floor, slots, figures }, gpu.scenery) };
     stage.dispatchEvent(new CustomEvent("shore-set-out", { detail: { ms: walk.plan.ms } }));
   }
   function frameScene(base, now, w, h, floor) {

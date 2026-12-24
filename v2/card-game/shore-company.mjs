@@ -366,6 +366,17 @@ export function residentCast(previous, state, input, scenes, closed) {
   return remote;
 }
 
+export function bystanders(state, trip, close) {
+  const walking = id => id === state.traveler || id === trip.companion || (!state.company && trip.from.has(id));
+  const near = state.actors.filter(actor => !walking(actor.id)).map(actor => actor.leaving
+    ? actor.origin ?? placement.get(actor.figure)?.point : companyHome(state.site, actor, close));
+  const far = state.residents.filter(actor => !walking(actor.id)).map(actor => {
+    const { x, z } = companyHome(actor.remote.site, actor, close), [dx, , dz] = actor.remote.offset;
+    return { x: x + dx, z: z + dz };
+  });
+  return [...near, ...far].filter(Boolean);
+}
+
 export function advanceResidents(state, camera, floor, t, rect) {
   const { width, height } = rect;
   const close = groupClose(width, height, floor);

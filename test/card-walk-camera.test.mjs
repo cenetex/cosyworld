@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { cameraMove } from "../v2/card-game/card-camera.mjs";
 import { shoreFloor } from "../v2/card-game/shore-route.mjs";
 import { shotAt, walkPlan, wholePlan } from "../v2/card-game/walk-plan.mjs";
-import { differs, directWalk, drift, turningMs, viewfinder } from "../v2/card-game/walk-shots.mjs";
+import { differs, directWalk, drift, hides, turningMs, viewfinder } from "../v2/card-game/walk-shots.mjs";
 import { effects } from "../v2/card-game/shore-materials.mjs";
 import { walkSight } from "../v2/card-game/walk-sight.mjs";
 
@@ -14,19 +14,46 @@ it("spends screen time by familiarity and keeps short walks whole", () => {
   expect(names(walkPlan(40))).toEqual(["leave", "road", "arrive"]);
   expect(names(walkPlan(40, 1))).toEqual(["leave", "arrive"]);
   expect(names(walkPlan(40, 2))).toEqual(["arrive"]);
-  expect(names(walkPlan(7))).toEqual(["leave", "arrive"]);
+  for (const length of [7, 8, 14]) expect(names(walkPlan(length))).toEqual(["leave", "arrive"]);
   for (const visit of [0, 1, 2]) expect(names(walkPlan(4, visit))).toEqual(["whole"]);
-  for (const kind of ["door", "gangway", "mirror"]) expect(names(walkPlan(15, 0, kind))).toEqual(["whole"]);
   for (const [visit, least, most] of [[0, 5000, 7000], [1, 2800, 3400], [2, 1200, 2000]])
-    for (const length of [12, 40, 200]) {
+    for (const length of [16, 40, 200]) {
       expect(walkPlan(length, visit).ms).toBeGreaterThanOrEqual(least);
       expect(walkPlan(length, visit).ms).toBeLessThanOrEqual(most);
     }
 });
 
+it("shows the road only when it leaves a real distance out", () => {
+  for (let length = 5; length < 30; length += .5) {
+    const plan = walkPlan(length);
+    if (!names(plan).includes("road")) continue;
+    const walked = film(plan).reduce((sum, { s, shot }, i, all) =>
+      sum + (all[i + 1]?.shot === shot ? all[i + 1].s - s : 0), 0) * length;
+    expect(length - walked).toBeGreaterThan(8);
+  }
+});
+
+const gates = [["door", 6.4, [3.2, 3.2]], ["mirror", 19.4, [5.7, 5.7]], ["mirror", 19.4, [13.7, 13.7]],
+  ["gangway", 9, [1.9, 5.2]], ["gangway", 13, [6.6, 7.8]]];
+it("cuts at the gate of a door, mirror or gangway", () => {
+  for (const [kind, length, gate] of gates) {
+    for (const visit of [0, 1]) {
+      const plan = walkPlan(length, visit, kind, gate);
+      expect(names(plan)).toHaveLength(2);
+      expect(plan.ms).toBeGreaterThan(2500);
+      expect(plan.ms).toBeLessThan(4300);
+      const before = film(plan).filter(({ shot }) => shot === plan.shots[0]).at(-1);
+      expect(Math.abs(before.s * length - gate[0])).toBeLessThan(.4);
+      expect(shotAt(plan, plan.shots[1].start).s * length).toBeGreaterThanOrEqual(gate[1] - .75);
+    }
+    expect(names(walkPlan(length, 2, kind, gate))).toEqual(["arrive"]);
+  }
+});
+
 it("walks at a natural pace, at full speed through each cut, on any length of road", () => {
   const plans = [4, 7, 9, 12, 40, 200].flatMap(length => [0, 1, 2].map(visit => walkPlan(length, visit)));
-  for (const plan of [...plans, wholePlan(15), wholePlan(8, 9000)]) {
+  for (const plan of [...plans, wholePlan(15), wholePlan(8, 9000),
+    ...gates.map(([kind, length, gate]) => walkPlan(length, 0, kind, gate))]) {
     const frames = film(plan);
     const pace = i => (frames[i + 1].s - frames[i].s) * plan.length / .02;
     for (let i = 0; i + 1 < frames.length; i++) {
@@ -42,7 +69,7 @@ it("walks at a natural pace, at full speed through each cut, on any length of ro
     }
     expect(shotAt(plan, plan.ms).s).toBeCloseTo(1);
     expect(shotAt(plan, plan.ms)).toMatchObject({ gait: 0, blend: 1 });
-    if (names(plan)[0] !== "arrive") expect(shotAt(plan, 0)).toMatchObject({ s: 0, gait: 0, blend: 0 });
+    if (!["arrive", "gate"].includes(names(plan)[0])) expect(shotAt(plan, 0)).toMatchObject({ s: 0, gait: 0, blend: 0 });
   }
 });
 
@@ -82,6 +109,26 @@ it.each([[1440, 900], [390, 844], [844, 390]])("frames, separates and keeps the 
       } else if (last) expect(Math.abs(now.yaw - last.yaw) * 20).toBeLessThan(heading(15));
       last = now;
     }
+  }
+});
+
+it("shows only the arrival when no two shots can keep one direction", () => {
+  const view = viewfinder(1440, 900, shoreFloor(900));
+  const bend = s => s < .5 ? { x: 40 * s, y: 0, z: 0 } : { x: 40 * (1 - s), y: 0, z: 0 };
+  const rest = [-.6, 1.6, 6, 0, 1, 0], wall = { blocks: ([x]) => Math.abs(x) > 1.5, tears: () => false };
+  const plan = directWalk({ length: 40, visit: 1, place: bend, rests: [rest, rest], view, sight: wall });
+  expect(names(plan)).toEqual(["arrive"]);
+});
+
+it("chooses a view that a bystander does not cover", () => {
+  expect(hides({ x: 0, z: 3 }, [0, 1.6, 6], { x: 0, z: 0 })).toBe(true);
+  expect(hides({ x: 1, z: 3 }, [0, 1.6, 6], { x: 0, z: 0 })).toBe(false);
+  expect(hides({ x: 0, z: -2 }, [0, 1.6, 6], { x: 0, z: 0 })).toBe(false);
+  const view = viewfinder(1440, 900, shoreFloor(900)), trip = road(0, 40);
+  const figures = [{ x: 19.5, z: 3 }, { x: 20.5, z: 3 }];
+  for (const { shot, k, s } of film(directWalk({ ...trip, view, figures }), 200).filter(({ shot }) => shot.name === "road")) {
+    const point = trip.place(s), eye = shot.camera(k, point, s);
+    expect(figures.some(figure => hides(figure, eye, point))).toBe(false);
   }
 });
 
