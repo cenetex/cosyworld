@@ -84,7 +84,6 @@ try {
         if (width === 390) await card(id).tap();
         else await card(id).click();
       }
-      // A bare click lands on no figure or landmark as the camera moves.
       const tapSky = () => page.locator("#stage").dispatchEvent("click");
       // Vale's things lie in a stack beside it; its top card fans it (#2256).
       const fanVale = async () => {
@@ -562,7 +561,6 @@ try {
         // Another tab's save is not this player's action: a raised hand
         // stays raised with its choice, its cards and its scroll (#1883).
         await tap("bell");
-        // A rested held card first opens its details; the next tap lowers it.
         if ((await selected()).includes("bell")) await tap("bell");
         await tap("vale");
         assert.equal(await handExpanded(), "true");
