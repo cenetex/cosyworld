@@ -139,7 +139,7 @@ greek("thinkery demos-house trachis pherae ajax-household", 3.29, 1.23, -.16, -.
 greek("academy-workshop academy-gallery academy-porch", 3.34, 1.24, .11, -.12);
 greek("academy academy-court academy-walk colonus", 3.73, 1.32, -.16, .12);
 greek("argos-palace troy north-gate", 3.54, 1.26, -.22, .15);
-greek("mycenae-palace", 4.3, .8, -.17, .05, [.092, .17]);
+greek("mycenae-palace", 9, .5, -.17, -.1, [.27, .33]);
 greek("argos-tomb egypt-tomb ajax-grave", 3.56, 1.27, .07, -.16);
 greek("eleusis eleusis-lower-precinct argos-sanctuary heracles-altar", 3.42, 1.28, .08, -.1);
 greek("underworld aether-bank", 3.77, 1.36, -.1, .16);

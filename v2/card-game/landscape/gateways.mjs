@@ -10,7 +10,7 @@ const gates = new Map([
   ["greek-eleusis-lower-precinct", { z: -3.24, to: new Set(["greek-road-descent"]) }],
   ["greek-north-gate", { z: -3.8, to: new Set(["greek-city-road-fork"]) }],
   ["greek-mycenae-palace", { x: -.75, z: -2.74 - .72, to: new Set(["greek-argive-jury"]),
-    stands: [[-6.1, 6.1, -5.9, -1.4], [-2.3, -1.2, 1, 1.95]] }],
+    stands: [[-6.1, 6.1, -5.9, -1.4], [-5, -4, -1.1, -.25]] }],
   ["greek-troy", { z: -3.06, to: new Set(["greek-trojan-camp"]) }],
   // Corinth lies far to the east, so the walk out of the shrine's gate bends
   // gently onto the Corinth road well clear of the stage (`join` units on).

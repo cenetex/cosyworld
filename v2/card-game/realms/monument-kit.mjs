@@ -161,26 +161,6 @@ export function ladder({ stroke }, { x, base, z, height, lean = .35, width = .46
   for (let t = .3 / height; t < .98; t += .3 / height) stroke([rail(-1, t), rail(1, t)], human.timberLit, 6);
 }
 
-export function emberCurtain({ quad, stroke }, { x, base, z, height, left, right, width }) {
-  const hues = ["#ff9e3c", "#f8842f", "#ea6c28", "#d05724", "#a8421f"];
-  for (const [side, inner] of [[-1, left], [1, right]]) {
-    const near = t => {
-      const i = Math.min(inner.length - 2, Math.floor(t * (inner.length - 1))), u = t * (inner.length - 1) - i;
-      return inner[i] + (inner[i + 1] - inner[i]) * u;
-    };
-    const edge = (t, i) => x + side * (near(t) + (width - near(t)) * i / 4);
-    for (let j = 0; j < 8; j++) {
-      const t0 = j / 8, t1 = (j + 1) / 8;
-      for (let i = 0; i < 4; i++)
-        quad([edge(t0, i), base + height * t0, z], [edge(t0, i + 1), base + height * t0, z],
-          [edge(t1, i + 1), base + height * t1, z], [edge(t1, i), base + height * t1, z],
-          hues[Math.min(4, Math.floor(j / 2) + i % 2)], 4);
-    }
-    for (let i = 0; i <= 4; i++)
-      stroke(range(9).map(j => [edge(j / 8, i), base + height * j / 8, z + .01]), "#8a3a22", i ? 2 : 3.2);
-  }
-}
-
 export function greatJarHome(art, { x, base, z, radius, height, night }) {
   const { turn, block, stroke, triangle } = art;
   const shape = [[0, .55], [.18, .86], [.42, 1], [.62, .97], [.8, .74], [.9, .46], [.98, .52], [1, .5]];
