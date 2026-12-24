@@ -17,7 +17,6 @@ import {
 } from "../v2/card-game/landscape/surfaces.mjs";
 import { buildTerrain } from "../v2/card-game/shore-terrain.mjs";
 import { scenes } from "../v2/card-game/shore-scenes.mjs";
-import { progress } from "../v2/card-game/shore-route.mjs";
 import { onStairs, stairRise } from "../v2/card-game/shore-cadmea.mjs";
 
 const known = () => false;
@@ -205,28 +204,22 @@ it.each(["pond", "greek-harbor", "wilderness-mossy-crossroads"])(
     for (const leg of region.paths.keys())
       for (const actor of ["vale", "keeper", "moth"])
         for (const close of [0, 1])
-          for (const reverse of [true, false])
-            for (let i = 0; i <= 64; i++) {
-              const p = region.mark(
-                actor,
-                leg,
-                progress(i / 64, reverse),
-                close,
+          for (let i = 0; i <= 64; i++) {
+            const p = region.mark(actor, leg, i / 64, close);
+            const stair =
+              id === "pond" &&
+              p.x >= station.stepLeft &&
+              p.x <= station.stepRight &&
+              [station.front, station.toe].some(
+                (edge) => Math.abs(p.z - edge) < 0.081,
               );
-              const stair =
-                id === "pond" &&
-                p.x >= station.stepLeft &&
-                p.x <= station.stepRight &&
-                [station.front, station.toe].some(
-                  (edge) => Math.abs(p.z - edge) < 0.081,
-                );
-              // Thebes' upper town climbs in steps: a foot on the walk's slope is within half a step of a tread.
-              const steps = id === "greek-harbor" && onStairs(p.x);
-              expect(
-                Math.abs(height(p) - p.y),
-                [actor, leg, i, close, reverse].join("/"),
-              ).toBeLessThan(stair ? 0.074 : steps ? stairRise / 2 + 0.035 : 0.007);
-            }
+            // Thebes' upper town climbs in steps: a foot on the walk's slope is within half a step of a tread.
+            const steps = id === "greek-harbor" && onStairs(p.x);
+            expect(
+              Math.abs(height(p) - p.y),
+              [actor, leg, i, close].join("/"),
+            ).toBeLessThan(stair ? 0.074 : steps ? stairRise / 2 + 0.035 : 0.007);
+          }
   },
 );
 

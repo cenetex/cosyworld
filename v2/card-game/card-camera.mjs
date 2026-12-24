@@ -113,16 +113,6 @@ export function cardCamera(base, shot, a, b, w, h, floor) {
   return camera;
 }
 
-export function followCamera(base, point, t, reverse) {
-  if (t <= 0 || t >= 1) return base;
-  const weight = Math.sin(Math.PI * t) ** 2;
-  const angle = (reverse ? -.069 : .069) * weight;
-  const c = Math.cos(angle), s = Math.sin(angle);
-  const x = base[0] - point.x, z = base[2] - point.z;
-  return [point.x + c * x - s * z, base[1], point.z + c * z + s * x,
-    base[3] + angle, 1 - .12 * weight];
-}
-
 export const closeUpPush = (elapsed, seconds = 4.5) => 1 + .04 * (1 - (1 - clamp(elapsed / seconds, 0, 1)) ** 2);
 
 export function cameraMove(duration = 510) {

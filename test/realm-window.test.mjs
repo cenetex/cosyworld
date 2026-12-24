@@ -1,6 +1,7 @@
 import { theban } from "../v2/card-game/shore-materials.mjs";
 import { createHash } from "node:crypto";
-import { prepareRealm, sceneryLights, sceneryVisibility } from "../v2/card-game/realm-geometry.mjs";
+import { prepareRealm, sceneryLights } from "../v2/card-game/realm-geometry.mjs";
+import { sceneryVisibility } from "../v2/card-game/walk-sight.mjs";
 import { expect, it } from "vitest";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";

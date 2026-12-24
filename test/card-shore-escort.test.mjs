@@ -50,6 +50,7 @@ function castAt(id, ids, width = 1100, height = 700) {
   const frame = (now, trip = false, t = 1) => {
     const shot = trip ? { leg: trip.leg, u: t } : state.site;
     const eye = region.camera(shot, rect.width, rect.height, floor);
+    if (trip) trip.step = { s: t, u: trip.reverse ? 1 - t : t, gait: 1, done: t >= 1 };
     advanceCompany(state, trip, eye, floor, t, rect, cast, now);
     return actors.map(a => placement.get(a.figure));
   };

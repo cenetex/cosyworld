@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { cardCamera, cardShot, cameraMove, followCamera } from "../v2/card-game/card-camera.mjs";
+import { cardCamera, cardShot, cameraMove } from "../v2/card-game/card-camera.mjs";
 import { projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
 
 const world = { actors: { vale: {place: "well"}, elder: {place: "well"} } };
@@ -76,19 +76,6 @@ it.each([[390,844], [1280,800], [844,390]])("balances staggered speakers at %i x
       expect(p.left / w).toBeGreaterThan(.24);
       expect(p.left / w).toBeLessThan(.76);
     }
-  }
-});
-
-it("tracks around the traveler without a sideways jump or a turn at the endpoints", () => {
-  const pivot = {x:2, y:.22, z:3};
-  const base = [-.4,1.4,6,.38,1];
-  const position = c => projectFoot(pivot, c, 1240, 760, shoreFloor(760));
-  for (const back of [true,false]) {
-    for (const t of [0,1]) expect(followCamera(base,pivot,t,back)).toEqual(base);
-    const half = followCamera(base,pivot,.5,back);
-    expect(Math.sign(half[3] - base[3])).toBe(back ? -1 : 1);
-    expect(position(half).ray[0]).toBeCloseTo(position(base).ray[0]);
-    expect(position(half).pixels).toBeLessThan(position(base).pixels);
   }
 });
 
