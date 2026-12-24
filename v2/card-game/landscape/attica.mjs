@@ -1,4 +1,5 @@
 import { cornice, theban } from "../shore-materials.mjs";
+import { buildCarvedWay } from "./carved-stair.mjs";
 import { buildGiantStair, giantStair } from "./giant-stair.mjs";
 import { samples } from "./relief.mjs";
 import { smoothStep } from "./surfaces.mjs";
@@ -389,6 +390,7 @@ function footway({ box }, link) {
 const stairs = (kit, link, night) => link.giant ? buildGiantStair(kit, link) : terracedRock(kit, link, night);
 
 export function buildAttica(kit, link, night, open) {
+  if (link.carved) return buildCarvedWay(kit, link);
   if (link.rise === 0) return street(kit, link, night);
   if (link.stair) {
     footway(kit, link);

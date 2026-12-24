@@ -1,4 +1,5 @@
 import { atticaLink, cliffWalk } from "./attica.mjs";
+import { carvedLink, carvedWay } from "./carved-stair.mjs";
 import { theban } from "../shore-materials.mjs";
 import { marketAwning, pottery } from "./street-sets.mjs";
 import { quayHeight, smoothStep } from "./surfaces.mjs";
@@ -52,7 +53,7 @@ span("pond", "attic", "mirror");
 
 export function terrace(a, b) {
   const start = rooms[a], end = rooms[b];
-  if (!start || !end) return atticaLink(a, b);
+  if (!start || !end) return carvedLink(a, b) ?? atticaLink(a, b);
   const sign = Math.sign(end[0] - start[0]) || Math.sign(end[2] - start[2]);
   const plan = links.get(sign > 0 ? a + "/" + b : b + "/" + a);
   if (!plan) return;
@@ -88,6 +89,7 @@ export function worldFlight(link, center, y, z, id) {
 }
 
 export function flights(link, center, y, z) {
+  if (link.carved) return carvedWay(link, center, y, z);
   if (link.form === "cliff") return cliffWalk(link, center, y, z);
   const { halfSpan: r, form, sign } = link;
   const rise = sign * link.rise, depth = sign * link.depth;

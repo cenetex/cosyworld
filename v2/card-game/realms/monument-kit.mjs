@@ -117,7 +117,7 @@ export function terrace(art, { from, to, base, heights, z, depth, notch }) {
     for (let i = 0; i < n; i++) blockCourses(art, { x0: x0 + i * wide, x1: x0 + (i + 1) * wide, base, heights, z: front, depth, turn: i });
   };
   if (!notch) return wall(from, to, z);
-  const { left, right, side, width } = notch, steps = Math.round((top - base) / .25), back = z - width;
+  const { left, right, side, width, from: low, to: high, steps } = notch, back = z - width;
   wall(from, left, z);
   wall(right, to, z);
   wall(left, right, back);
@@ -125,8 +125,8 @@ export function terrace(art, { from, to, base, heights, z, depth, notch }) {
     quad([x, base, back], [x, base, z], [x, top, z], [x, top, back], s * side > 0 ? "#83706c" : "#30252f");
     stroke([[x, base, z + .01], [x, top, z + .01]], ink, 3);
   }
-  const start = side > 0 ? left : -right, end = side > 0 ? right : -left;
-  carvedFlight(art, { start, end, side, base, climb: .25, tread: (end - start) / steps, back, width, course: heights[0], shade: 2 + roll() });
+  const start = side > 0 ? low : -high, end = side > 0 ? high : -low;
+  carvedFlight(art, { start, end, side, base, climb: (top - base) / steps, tread: (end - start) / steps, back, width, course: heights[0], shade: 3 + roll() });
 }
 
 export function smallDoor(art, { x = 0, base, z, width, height, open, night }) {
