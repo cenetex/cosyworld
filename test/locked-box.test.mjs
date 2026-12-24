@@ -34,13 +34,13 @@ describe("locked boxes", () => {
     s.actors.vale.place = "greek-harbor";
     const before = JSON.stringify(s);
     expect(lockedQuest(s, "greek-provisions", () => true)).toEqual({
-      text: "Bring Bread to the Wine-Dark Harbor",
+      text: "Bring Bread here",
       cards: [],
     });
     // A box lies where it is kept: the bread, in the courtyard.
     s.actors.vale.place = "greek-courtyard";
     expect(lockedQuest(s, "greek-bread", () => true)).toEqual({
-      text: "Bring Water to Theban Courtyard",
+      text: "Bring Water here",
       cards: [],
     });
     expect(lockedQuest(s, "greek-creon-writ")).toBeNull();
@@ -198,7 +198,7 @@ describe("locked boxes", () => {
     world.packs["greek-drama"].scope = "full";
     world.actors.vale.place = "greek-courtyard";
     expect(lockedQuest(world, "greek-bread", () => true)).toEqual({
-      text: "Bring Water to Theban Courtyard",
+      text: "Bring Water here",
       cards: [],
     });
   });
@@ -209,7 +209,7 @@ describe("locked boxes", () => {
     world.actors.vale.place = "greek-ship";
     world.transports["greek-ship"].dock = "greek-harbor";
     expect(lockedQuest(world, "greek-piraeus", () => true)).toEqual({
-      text: "Lay Travel Provisions in the Charybdis",
+      text: "Lay Travel Provisions here",
       cards: [],
     });
   });
