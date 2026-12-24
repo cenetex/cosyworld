@@ -16,7 +16,7 @@ CORE = np.array([0, 1.6, -0.3])
 
 # Where hair begins, measured around the head: brow, temple, sideburn, ear, nape.
 AROUND = [0, 0.45, 0.7, 0.85, 0.95, 1.03, 1.2, 1.35, 1.45, 1.65, 1.95, np.pi]
-EDGE = [0.92, 0.97, 1.12, 1.33, 1.50, 1.60, 1.58, 1.75, 2.1, 2.4, 2.52, 2.55]
+EDGE = [0.92, 0.97, 1.12, 1.33, 1.50, 1.60, 1.58, 1.68, 1.88, 2.34, 2.52, 2.55]
 
 
 def edge(theta):
@@ -462,7 +462,7 @@ def hairline(q):
 def vale(do):
     """Black, tousled and parted off centre, filling the master's 4,044 vertices."""
     part = -0.05
-    do.under(2.35, 2.2, 0.8, start=1.62)
+    do.under(2.35, 2.2, 0.8, start=1.76)
     do.brow(part, count=3, width=1.3)
     do.shag(part, nape=2.4, side=1.42, ear=0.12, width=2.4, lift=1.7, flick=1.3, curl=0.35, sway=0.6, steps=13, wild=0,
             counts=(7, 7, 7))

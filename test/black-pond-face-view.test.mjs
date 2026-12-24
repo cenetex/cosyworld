@@ -680,6 +680,21 @@ it.each(humanAvatarIds)("sets %s's lips forward of the hollow above the chin nea
   model.dispose();
 });
 
+it.each(humanAvatarIds)("draws %s's outline from lip to chin as one calm line in profile", async (id) => {
+  const { model, pose } = await rig(id);
+  const [base, normals] = pose(0, { anime: false });
+  for (const yaw of [-1.5, 1.5]) {
+    const shaped = base.slice();
+    shapePortrait(shaped, normals.slice(), { yaw, pitch: 0 });
+    const at = (i) => [heights(shaped, i), sight(shaped, i, yaw)];
+    const [top, lip] = at(2634), [low, chin] = at(132), [middle, hollow] = at(238);
+    const line = lip + (chin - lip) * (top - middle) / (top - low);
+    expect(line - hollow).toBeLessThan(0.5);
+    expect(lip - at(437)[1]).toBeLessThan(0.45);
+  }
+  model.dispose();
+});
+
 it("loads and turns a model that carries no mesh extras", async () => {
   const { model, pose } = await rig("vale", (data) => {
     const at = data.indexOf('"extras":{"targetNames"');

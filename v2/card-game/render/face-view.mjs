@@ -605,6 +605,26 @@ function noseContour(position, yaw, amount) {
   return edge;
 }
 
+const midline = [502, 473, 437, 428, 2634, 2767, 2727, 238, 224, 193, 165, 132];
+
+function calmOutline(points, amount) {
+  const [base, lip, chin] = [points[0], points[4], points.at(-1)];
+  const knots = points.map((point, i) => {
+    if (i === 4 || i === 5) return [point.b, 0];
+    const above = point.y > lip.y, [from, to] = above ? [base, lip] : [lip, chin];
+    const chord = from.z + (to.z - from.z) * Math.max(0, Math.min(1, (point.y - from.y) / (to.y - from.y)));
+    const goal = above ? chord : Math.min(chord, Math.max(point.z, chin.z + 0.08));
+    return [point.b, 0.62 * amount * (goal - point.z)];
+  }).sort((a, b) => b[0] - a[0]);
+  return (b) => {
+    for (let k = 1; k < knots.length; k++) {
+      const [high, start] = knots[k - 1], [low, end] = knots[k];
+      if (b <= high && b > low) return start + (end - start) * smooth(high, low, b);
+    }
+    return 0;
+  };
+}
+
 export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], bearded = false, folded = null) {
   const angle = Math.abs(yaw);
   const visible = 1 - smooth(1.66, 2.15, angle);
@@ -624,6 +644,8 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], b
   const [seam, foot] = [2504, 0].map((i) =>
     dot(up, position[3 * i] * 100 + 7.90465064, position[3 * i + 1] * 100 - 163.98259427, position[3 * i + 2] * 100 - 0.22925112));
   const tip = noseTip(position) / height;
+
+  let calm = null;
 
   function warp(a, b, c, out) {
     const x = (side * a) / width,
@@ -657,7 +679,7 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], b
       const dip = center * bell((y + 6.95) / 1.1);
       dx +=
         side * turn * 0.85 * (1 - narrow) * mouth -
-        a * 0.3 * narrow * bell(x / 4.6) * bell((y + 5.55) / 2.4) -
+        a * 0.27 * narrow * bell(x / 4.6) * smooth(2.7, 0.9, Math.abs(b - seam)) -
         a * (jawTaper * visible + 0.04 * turn) * chin;
       dy +=
         visible *
@@ -668,8 +690,9 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], b
       dz +=
         turn * (-0.04 * dip - 0.59 * (1 - 0.75 * narrow) * corner - 0.06 * mouth) +
         profile * (0.2 * jaw - 0.07 * chin) +
-        muzzle * bell(x / 3.4) * (0.42 * bell(below / 0.46) - 0.16 * bell((below - 0.37) / 0.27) + 0.2 * bell((below - 0.76) / 0.42)) +
+        muzzle * bell(x / 3.4) * (0.3 * bell(below / 0.46) - 0.16 * bell((below - 0.37) / 0.27) + 0.24 * bell((below - 0.76) / 0.42)) +
         visible * (0.08 * lip - 0.05 * dip + 0.18 * jaw);
+      if (calm) dz += bell(x / 2.5) * calm(b);
     }
     out[0] = a + front * dx;
     out[1] = b + front * dy;
@@ -679,6 +702,14 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], b
   const p = [0, 0, 0],
     u = [0, 0, 0],
     v = [0, 0, 0];
+  if (muzzle) {
+    calm = calmOutline(midline.map((i) => {
+      const at = [position[3 * i] * 100 + 7.90465064, position[3 * i + 1] * 100 - 163.98259427, position[3 * i + 2] * 100 - 0.22925112];
+      const b = dot(up, ...at);
+      warp(dot(right, ...at), b, dot(forward, ...at), p);
+      return { b, y: p[1], z: p[2] };
+    }), muzzle);
+  }
   const step = 0.001;
   for (let i = 0; i < position.length; i += 3) {
     const a = position[i] * 100 + 7.90465064;
