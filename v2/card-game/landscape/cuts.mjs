@@ -18,41 +18,43 @@ export const inView = (a, b) => joined.has(pair(a, b)) || !!gateway(a, b) ||
 export const countryRoad = (a, b) => country.has(pair(a, b));
 export const roadShot = (a, b) => roadShots.get(pair(a, b));
 
-const reach = 8.5, behind = 1.3;
+const reach = 8.5, behind = 1.3, turn = 2.2;
+const degrees = Math.PI / 180;
+const lanes = [-28, 0, 28, 54].map(angle => angle * degrees);
 
-export function exitWalk(stand, sign, heading, mouth) {
-  if (mouth) return Array.from({ length: 15 }, (_, i) => {
-    const t = i / 14;
-    return [stand[0] + sign * 4.6 * smoothStep((t - .4) / .6), stand[1], stand[2] + 7.6 * t];
-  });
-  const drift = Math.max(-3.6, Math.min(1.1, reach * heading));
+export function laneAngle(rank, compass, taken) {
+  const free = lanes.filter(lane => !taken.some(angle => Math.abs(angle - lane) < 23 * degrees));
+  if (compass.length === 1) return free.reduce((a, b) => Math.abs(b) < Math.abs(a) ? b : a);
+  const miss = from => compass.reduce((sum, angle, i) => sum + Math.abs(free[from + i] - angle), 0);
+  let best = 0;
+  for (let from = 1; from + compass.length <= free.length; from++) if (miss(from) < miss(best)) best = from;
+  return free[best + rank];
+}
+
+export const bearing = points => {
+  const from = points[0], to = points.find(p => Math.hypot(p[0] - from[0], p[2] - from[2]) > 1.2) ?? points.at(-1);
+  return Math.atan2(to[2] - from[2], Math.abs(to[0] - from[0]));
+};
+
+const ease = s => s < .6 ? s : s < 1.4 ? s - (s - .6) ** 2 / 1.6 : 1;
+
+export function exitWalk(stand, sign, angle, mouth) {
+  const depth = Math.max(-1.5, Math.min(2.8, turn * Math.tan(angle)));
   return Array.from({ length: 15 }, (_, i) => {
     const t = i / 14;
-    return [stand[0] + sign * reach * t, stand[1], stand[2] + drift * smoothStep((t - .15) / .85)];
+    return mouth ?
+      [stand[0] + sign * 4.6 * smoothStep((t - .4) / .6), stand[1], stand[2] + (7.6 + 1.3 * depth) * t] :
+      [stand[0] + sign * reach * t, stand[1], stand[2] + depth * ease(reach * t / turn)];
   });
 }
 
-export function walkOut(points) {
-  const { track, length } = strip(points);
+export function legWalk(region, { leg, reverse }, home) {
+  const at = t => region.mark("vale", leg, reverse ? 1 - t : t);
+  const span = Math.min(1, reach / at(0).length);
   return Array.from({ length: 15 }, (_, i) => {
-    const { x, y, z } = track.mark("vale", 0, Math.min(1, reach / length) * i / 14);
-    return [x, y, z];
+    const { x, y, z } = at(span * i / 14);
+    return [x + home[0], y + home[1], z + home[2]];
   });
-}
-
-export function streetExit(region, legs, home, sign) {
-  let best;
-  for (const { leg, reverse } of legs) {
-    const at = t => region.mark("vale", leg, reverse ? 1 - t : t);
-    const span = Math.min(1, reach / at(0).length);
-    const points = Array.from({ length: 15 }, (_, i) => {
-      const { x, y, z } = at(span * i / 14);
-      return [x + home[0], y + home[1], z + home[2]];
-    });
-    const lean = (points.at(-1)[0] - points[0][0]) * sign;
-    if (!best || lean > best.lean) best = { points, lean };
-  }
-  return best.points;
 }
 
 const strip = points => {
@@ -89,10 +91,10 @@ export function cutShots(shots) {
       const { part, i, t } = at(u), p = point("vale", u);
       const lens = part.camera(w, h, floor, i ? last : first), rest = part.track.mark("vale", 0, +(i > 0 && i === parts.length - 1));
       const away = parts.length === 1 ? 0 : !i ? smoothStep(t) : i === parts.length - 1 ? 1 - smoothStep(t) : 1;
-      const { left, pixels } = projectFoot(rest, lens, w, h, floor);
+      const { left, pixels, depth } = projectFoot(rest, lens, w, h, floor);
       const edge = (part.side > 0 ? w - left : left) / Math.max(1, pixels);
       const pan = part.pan ?? Math.max(.2, 1 - (edge + .2) / reach);
-      lens[0] += (p.x - rest.x) * pan;
+      lens[0] += (p.x - rest.x) * pan + (part.side * Math.max(0, .3 - edge) + Math.tan(lens[3]) * depth) * away;
       lens[1] += (p.y - rest.y) * pan;
       lens[2] += (p.z - rest.z) * (p.z > rest.z ? 1 : pan);
       lens[3] *= 1 - away;

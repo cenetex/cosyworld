@@ -7,7 +7,7 @@ import { trailRoutes, groupClose, projectFoot } from "./shore-route.mjs";
 import { terrace, worldFlight, onLadder, crossingCamera } from "./landscape/terraces.mjs";
 import { worldOrigin as compass } from "./landscape/bearings.mjs";
 import { sceneLink, scenes } from "./shore-scenes.mjs";
-import { countryRoad, cutShots, exitWalk, inView, roadShot, streetExit, walkOut } from "./landscape/cuts.mjs";
+import { bearing, countryRoad, cutShots, exitWalk, inView, laneAngle, legWalk, roadShot } from "./landscape/cuts.mjs";
 import { gather, placeSets } from "./landscape/sets.mjs";
 import { berth, berthShift, gangplank } from "./landscape/gangplank.mjs";
 import { gateway, throughGate } from "./landscape/gateways.mjs";
@@ -191,36 +191,67 @@ function flush(a, b) {
 
 export const joinedStages = flush;
 
-function waysOut(id) {
-  return [...realmPaths.values()].filter(({ from, to, kind }) => (from === id || to === id) &&
-    ["cliff", "path"].includes(kind) && !assigned(from) && !assigned(to) && !gateway(from, to) && !cutLink(from, to)).map(({ from, to }) => {
-    const next = from === id ? to : from, route = () => joinSites(site(id), site(next));
-    return { end: heading(next).map((v, i) => v - heading(id)[i]), walk() {
-      const { paths, origin } = route();
-      return walkOut(paths[0].points.map(p => p.map((v, i) => v + origin[i])));
-    } };
-  });
+const linked = id => [...realmPaths.values()].flatMap(({ from, to, kind }) =>
+  from === id ? [{ next: to, kind }] : to === id ? [{ next: from, kind }] : []);
+
+function ownWalk(id, next, kind) {
+  const here = assigned(id), leg = here && sceneLink(id, next);
+  if (leg) return legWalk(here.region, leg, anchor(here));
+  if (cutLink(id, next) || !["cliff", "path"].includes(kind) || here || assigned(next) || gateway(id, next)) return null;
+  const { paths, origin } = joinSites(site(id), site(next));
+  return paths[0].points.map(p => p.map((v, i) => v + origin[i]));
 }
 const site = id => ({ id, region: { streamed: true, mark: () => ({ x: -.9, y: .65, z: 0 }) }, leg: 0, u: 0 });
 
-function exitTo(id, target) {
-  const p = heading(id), q = heading(target), sign = direction(p, q);
-  const slope = (q[2] - p[2]) / Math.max(1, Math.abs(q[0] - p[0]));
-  const site = assigned(id);
-  const way = !site && waysOut(id).find(link => link.end[0] * sign > 0);
-  if (way) return way.walk();
-  if (!site) return exitWalk(standing(id), sign, slope, isVault(id));
-  const legs = site.region.paths.flatMap(({ from, to }) => from === id ? [to] : to === id ? [from] : []).map(next => sceneLink(id, next));
-  return streetExit(site.region, legs, anchor(site), sign);
+const slope = (id, next) => {
+  const p = heading(id), q = heading(next);
+  return (q[2] - p[2]) / Math.max(1, Math.abs(q[0] - p[0]));
+};
+
+const water = .18;
+const lean = (points, sign) => (points.at(-1)[0] - points[0][0]) * sign;
+
+function streetLeg(id, target) {
+  const { region } = assigned(id), sign = direction(heading(id), heading(target));
+  const legs = region.paths.flatMap(({ from, to }) => from === id ? [to] : to === id ? [from] : []).map(next => sceneLink(id, next));
+  const walk = leg => legWalk(region, leg, anchor(assigned(id)));
+  return legs.sort((a, b) => lean(walk(b), sign) - lean(walk(a), sign))[0];
+}
+
+function streetExit(id, target) {
+  const chosen = streetLeg(id, target);
+  const peers = linked(id).filter(({ next }) =>
+    cutLink(id, next) && !sceneLink(id, next) && streetLeg(id, next).leg === chosen.leg);
+  if (peers.length > 1 && mark(assigned(id)).y > water) return null;
+  return legWalk(assigned(id).region, chosen, anchor(assigned(id)));
+}
+
+const exitTo = (id, target) => exitFrom(id, target).points;
+
+function exitFrom(id, target) {
+  const sign = direction(heading(id), heading(target));
+  const own = ownWalk(id, target);
+  if (own) return { points: own, floor: !!assigned(id) };
+  const street = assigned(id) && streetExit(id, target);
+  if (street) return { points: street, floor: true };
+  const peers = [], taken = [];
+  for (const { next, kind } of linked(id)) {
+    const walk = ownWalk(id, next, kind);
+    if (walk) {
+      if (Math.sign(lean(walk, 1)) === sign) taken.push(bearing(walk));
+    } else if (cutLink(id, next) && routeSign(id, next) === sign) peers.push(next);
+  }
+  peers.sort((a, b) => slope(id, a) - slope(id, b) || a.localeCompare(b));
+  return { points: exitWalk(standing(id), sign, laneAngle(peers.indexOf(target), peers.map(next => Math.atan(slope(id, next))), taken), isVault(id)), floor: false };
 }
 
 function* exitTrails() {
   for (const { from, to, kind, voyage } of realmPaths.values()) {
     if (!cutLink(from, to)) continue;
     for (const [id, target] of [[from, to], [to, from]]) {
-      const points = exitTo(id, target), sign = Math.sign(points.at(-1)[0] - points[0][0]) || 1;
+      const { points, floor } = exitFrom(id, target), sign = Math.sign(points.at(-1)[0] - points[0][0]) || 1;
       if (sign < 0) points.reverse();
-      yield { from, to, kind, points, sign, at: id, floor: !!assigned(id), ...(voyage && { voyage }) };
+      yield { from, to, kind, points, sign, at: id, floor, ...(voyage && { voyage }) };
     }
   }
 }
@@ -318,7 +349,9 @@ function cutTrip(a, b, kind) {
   const origin = worldOrigin(b), shift = worldOrigin(a).map((v, i) => v - origin[i]);
   const local = points => points.map(p => p.map((v, i) => v - origin[i]));
   const view = (site, by) => (w, h, floor, lastSlot) => site.region.camera({ ...site, lastSlot }, w, h, floor).map((v, i) => v + (by[i] ?? 0));
-  const shots = [{ points: local(exitTo(a.id, b.id)), camera: view(a, shift) }];
+  const out = exitFrom(a.id, b.id), back = exitFrom(b.id, a.id);
+  const open = (id, { floor }) => !floor || (assigned(id) && mark(assigned(id)).y <= water);
+  const shots = [{ points: local(out.points), camera: view(a, shift), open: open(a.id, out) }];
   const through = roadShot(a.id, b.id);
   let road;
   if (through) {
@@ -337,13 +370,13 @@ function cutTrip(a, b, kind) {
     });
     road = { site, offset: by, exits };
   }
-  shots.push({ points: local(exitTo(b.id, a.id).reverse()), camera: view(b, zero) });
+  shots.push({ points: local(back.points.reverse()), camera: view(b, zero), open: open(b.id, back) });
   const film = cutShots(shots);
   const points = shots.flatMap(shot => shot.points);
   const lane = site => site.region.seat ? site.region.seat(1).x - site.region.seat(0).x : 1.13;
   return {
     a, b, kind, shift, origin, road, continuous: false,
-    sign: routeSign(a.id, b.id), cuts: film.cuts,
+    sign: routeSign(a.id, b.id), cuts: film.cuts, open: shots.map(shot => !!shot.open),
     link: { form: "path", cut: true, ends: points, decks: [], rise: points.at(-1)[1] - points[0][1] },
     paths: [{ from: a.id, to: b.id, points, follow: true }],
     mark(id, leg, u, close = 0) {

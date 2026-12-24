@@ -469,7 +469,7 @@ function survey() {
       for (let i = 0; i <= count; i++) {
         const u = i / count, p = route.mark("vale", 0, u);
         const side = at && route.cuts.filter(cut => u >= cut).length;
-        if (at && !routeSite(!side ? a : side < route.cuts.length ? route.road.site.id : b).region.streamed) continue;
+        if (at && !route.open[side] && !routeSite(!side ? a : side < route.cuts.length ? route.road.site.id : b).region.streamed) continue;
         const eye = route.camera({ leg: 0, u }, 390, 844, 0.74);
         // Wider screens frame the walk from other spots; keep land under those
         // lines too.
