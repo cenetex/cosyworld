@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { bindStageCards, pickFrame } from "../v2/card-game/stage-pick.mjs";
 import { routeSite } from "../v2/card-game/realm-scenes.mjs";
 import { joinSites } from "../v2/card-game/realm-routes.mjs";
-import { actorHeight, groupClose, placement, shoreFloor } from "../v2/card-game/shore-route.mjs";
+import { actorHeight, groupClose, placement, projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
 import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { effects } from "../v2/card-game/shore-materials.mjs";
 
@@ -56,8 +56,10 @@ it("uses the rendered hand, body, floor and road across packs", () => {
   expect(pickFrame(library, 627, 471)).toBe("cloth");
   const cottage = frame("forest-cottage", ["vale"]);
   const site = routeSite("forest-garden");
-  cottage.terrain.roads.push({ site, route: joinSites(site, cottage.site) });
-  expect(pickFrame(cottage, 1154, 555)).toBe(site.id);
+  const route = joinSites(site, cottage.site);
+  cottage.terrain.roads.push({ site, route });
+  const { left, top } = projectFoot(route.mark("vale", 0, .8), cottage.camera, 1280, 720, cottage.level);
+  expect(pickFrame(cottage, left, top)).toBe(site.id);
 });
 
 it("shows water in the glass only after the room goes dark", async () => {

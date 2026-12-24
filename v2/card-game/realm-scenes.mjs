@@ -1,5 +1,5 @@
 import { shrineLights } from "./world/soul-shrine.mjs";
-import { realmPaths, realmPlaces, roomCamera, passage, joinSites } from "./realm-routes.mjs";
+import { cutLink, mapOrigin, realmPaths, realmPlaces, roomCamera, passage, joinSites } from "./realm-routes.mjs";
 import { outlook } from "./landscape/hill-towns.mjs";
 import { berth } from "./landscape/gangplank.mjs";
 import { groupClose, projectFoot } from "./shore-route.mjs";
@@ -278,7 +278,7 @@ function neighborhood(input, site, covered, closed, limit) {
   const neighbors = [];
   for (const cell of roads) {
     const key = cellKey(cell.site);
-    if (mounted.has(key)) continue;
+    if (mounted.has(key) || cell.route.link?.cut) continue;
     neighbors.push(cell);
     mounted.add(key);
   }
@@ -287,7 +287,7 @@ function neighborhood(input, site, covered, closed, limit) {
     for (const base of neighbors) {
       if (!base.site.region.streamed || covered(base.site.id) || base.route.kind !== "path") continue;
       for (const id of known(base.site)) {
-        if (mounted.has(id) || covered(id) || passage(id, base.site.id) !== "path") continue;
+        if (mounted.has(id) || covered(id) || passage(id, base.site.id) !== "path" || cutLink(id, base.site.id)) continue;
         const cell = visit(id);
         if (!cell?.site.region.streamed) continue;
         const route = joinSites(cell.site, base.site);
@@ -336,6 +336,10 @@ export function realmWindow(input, site, walk, covered, closed, limit = 4) {
     entering: before.has(cellKey(site)) ? 0 : 2,
   } : null;
   if (route?.continuous) trip.leaving = trip.entering = 0;
+  if (route?.road) {
+    const { id } = route.road.site;
+    route.road.style = routeSite(id).region.describe({ ...input, id, painting: backdrop(id, input.world, covered) }, covered, closed);
+  }
   const merged = new Map();
   const mounted = new Set([cellKey(from), cellKey(site)]);
   const neighbors = [];
@@ -365,6 +369,12 @@ export function realmWindow(input, site, walk, covered, closed, limit = 4) {
     doorways.push({ ...cell, offset: cell.offset.map((v, i) => v + (route?.shift[i] ?? 0)) });
   }
   const views = new Map(arrival.views.map(v => [v.id,v]));
+  if (route?.link?.cut) {
+    const by = mapOrigin(site).map((n, i) => n - mapOrigin(from)[i] + route.shift[i]);
+    for (const v of departure.views ?? []) if (!closed(v.id) && !covered(v.id))
+      views.set("left " + v.id, { ...v, x: v.x + by[0], y: v.y + by[1], z: v.z + by[2], back: route.shift[2] });
+    return { trip, views: [...views.values()], neighbors, roads: [...merged.values()], doorways };
+  }
   for (const v of departure.views ?? [])
     if (!closed(v.id) && !covered(v.id) && !views.has(v.id)) views.set(v.id,v);
   return { trip, views: [...views.values()], neighbors, roads: [...merged.values()], doorways };

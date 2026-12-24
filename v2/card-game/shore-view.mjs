@@ -770,7 +770,8 @@ export function createShoreView({
       data[139] = walk ? t : 1;
       gpu.presented = state;
       gpu.darkness = input.trailDarkness;
-      const here = { id: state.id, hour: light.hour, mist: dayMist[stage.dataset.exposure] ?? 0 };
+      const here = { id: state.id, hour: light.hour, mist: dayMist[stage.dataset.exposure] ?? 0,
+        sky: stage.dataset.exposure !== "underground", tidal: /^greek-/.test(state.id) };
       if (walk) walk.leaving ??= gpu.settled ?? here;
       else gpu.settled = here;
       const leaving = walk ? walk.leaving : here;
@@ -778,8 +779,7 @@ export function createShoreView({
       gpu.fog = fogView({
         ...fogBetween(leaving, here, t), time, camera, projection: floorMark.projection, air: palette.air,
         lights: [shadows.subarray(12, 16), ...lamps], beacons: gpu.beacons?.(walk ? t : 1),
-        sky: stage.dataset.exposure !== "underground", star: footing(state.traveler), origin: data.subarray(136, 139),
-        tidal: /^greek-/.test(state.id) && stage.dataset.exposure !== "underground",
+        star: footing(state.traveler), origin: data.subarray(136, 139),
       });
       if (!present()) return;
       state.camera = camera;
@@ -896,6 +896,7 @@ export function createShoreView({
         walk.origins = new Map(state.actors.map(a => [a.id, placement.get(a.figure)?.point]));
         walk.palette = state.palette;
         walk.haze = state.haze;
+        walk.paint = state.paint;
       }
     }
     const company = isCompany(site) || !!walk?.route;
@@ -937,7 +938,7 @@ export function createShoreView({
         : null,
       region: walk?.trail ?? region,
       site,
-      style, local: style, terrain, low: belowWaterline(terrain), departureHaze: walk?.haze,
+      style, local: style, terrain, low: belowWaterline(terrain), departureHaze: walk?.haze, departurePaint: walk?.paint,
       preview,
       actors: visible, departure: walk?.departure,
       traveler,

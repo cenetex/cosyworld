@@ -35,8 +35,8 @@ it("only builds stair treads for rooms on distinct floors", () => {
     expect(Math.abs(link.rise)).toBeGreaterThan(2);
     stairs.push(link.form);
   }
-  // The Acropolis stairs: from the agora, the festival ground and down to the Areopagus.
-  expect(stairs.sort()).toEqual(["cliff", "cliff", "cliff", "garret", "spiral", "stair"]);
+  // The Acropolis stairs (from the agora, the festival ground and down to the Areopagus) and the carved Theban one.
+  expect(stairs.sort()).toEqual(["cliff", "cliff", "cliff", "cliff", "garret", "spiral", "stair"]);
 });
 
 it("keeps both chimney caps and the glass gable visible on arrival at school", async () => {
@@ -76,7 +76,7 @@ it.each([...routes, ...junctions])("keeps the walk between $from and $to visible
     const route = joinSites(a, b);
     const minZ = Math.min(...route.paths[0].points.map(point => point[2])) - 20;
     const hit = collisionProbe(await prepareRealm(b, style(b), { route, source: style(a) }), minZ);
-    expect(route.link.decks.length).toBeGreaterThan(1);
+    if (!route.cuts) expect(route.link.decks.length).toBeGreaterThan(1);
     for (let i = 0; i <= 60; i++) {
       const u = i / 60;
       const { x, y, z, climb } = route.mark("vale", 0, u);

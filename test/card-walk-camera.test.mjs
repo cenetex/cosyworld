@@ -132,6 +132,19 @@ it("chooses a view that a bystander does not cover", () => {
   }
 });
 
+it("moves the camera off a large thing close to the lens", () => {
+  const view = viewfinder(390, 844, shoreFloor(844)), trip = road(0, 40);
+  const face = [[-2, 0], [2, 0], [2, 1.2], [-2, 0], [2, 1.2], [-2, 1.2]];
+  const rooms = [{ phase: 0, part: { vertices: Float32Array.from(face.flatMap(([x, y]) => [38.5 + x, y, 7, 0, 0, 0, 0])) } }];
+  const sight = walkSight({ rooms }, [0, 1].map(trip.place));
+  const share = sight => film(directWalk({ ...trip, visit: 2, view, sight }), 200).reduce((most, { s, k, shot }) => {
+    const point = trip.place(s), eye = shot.camera(k, point, s), ahead = view.foreground(eye, point);
+    return Math.max(most, ahead.filter(at => walkSight({ rooms }, [trip.place(1)]).blocks(eye, at, 1)).length / ahead.length);
+  }, 0);
+  expect(share()).toBeGreaterThan(.12);
+  expect(share(sight)).toBeLessThan(.12);
+});
+
 it("moves the road shot off a hidden stretch, and drops it when no view is clear", () => {
   const view = viewfinder(1440, 900, shoreFloor(900)), trip = road(0, 40);
   const direct = rooms => directWalk({ ...trip, view, sight: walkSight({ rooms }, [0, .34, .42, .5, .58, .66, 1].map(trip.place)) });

@@ -1,4 +1,5 @@
 import { cypress } from "./coast.mjs";
+import { berth } from "./gangplank.mjs";
 import { isVault } from "./portals.mjs";
 import { gateway, standing as standsAt } from "./gateways.mjs";
 import { wayside } from "./waysides.mjs";
@@ -228,7 +229,7 @@ function sward(kit, road, fields, grade, staged, ends = [road.points[0], road.po
 function trail(kit, road, surface, seed, grade) {
   const { quad } = kit;
   const { points, start, finish } = road;
-  wayside(kit, road);
+  if (!road.at) wayside(kit, road);
   const roll = samples(seed, road.key)("stones");
   const clearOfJunction = ([x,,z]) => Math.hypot(x-points[0][0], z-points[0][2]) > 3.3 &&
     Math.hypot(x-points.at(-1)[0], z-points.at(-1)[2]) > 3.3;
@@ -346,9 +347,12 @@ function grove({ cylinder, quad, rock }, x, y, z, region, h, roll) {
   }
 }
 
-const harbors = [
-  "piraeus", "aulis", "pagasae", "ajax-landing", "thrace", "troy-beach", "ship", "scylla",
-].map(name => worldOrigin({ id: "greek-" + name, region: { streamed: true } }));
+const harbors = [...realmPaths.values()].flatMap(({ from, to }) => {
+  const moored = berth(from, to), site = moored && { id: moored.dock, region: { streamed: true } };
+  if (!moored || !/^(greek|hoppycat)-/.test(moored.dock) || moored.dock === "greek-harbor") return [];
+  const dock = worldOrigin(site), [x, , z] = moored.offset;
+  return [moored.pier ? [dock[0] + x, dock[1], dock[2] + z + 13] : dock];
+}).concat(["ship", "scylla"].map(name => worldOrigin({ id: "greek-" + name, region: { streamed: true } })));
 const seaLevel = .18;
 export const dryGround = (h, shore) =>
   shore >= 1.18 && Math.abs(h - seaLevel) < .16 ? seaLevel + .16 : h;
@@ -419,6 +423,7 @@ function floorAt(region) {
   return heights;
 }
 
+const roadId = ({ key, at }) => at ? key + "/" + at : key;
 let atlas;
 function survey() {
   const fields = new Map(), roads = new Map(), clear = new Map(), cliffs = new Map(), walks = new Map();
@@ -446,21 +451,25 @@ function survey() {
       }
     }
   }
-  for (const { from, to, kind, points, sign, link, voyage } of corridors()) {
-    const startLand = landscape(from), endLand = landscape(to);
+  const filmed = new Set();
+  for (const { from, to, kind, points, sign, link, voyage, at, floor } of corridors()) {
+    const startLand = landscape(at ?? from), endLand = landscape(at ?? to);
     const mask = new Map();
-    const road = { key: from + "/" + to, start: district(from), finish: district(to),
-      points: sign > 0 ? points : [...points].reverse(), ...(voyage && { voyage }) };
-    if (kind !== "cliff") roads.set(road.key, road);
-    for (const [x, y, z] of points) {
+    const road = { key: from + "/" + to, start: district(at ?? from), finish: district(at ?? to),
+      points: sign > 0 ? points : [...points].reverse(), ...((voyage || floor) && { voyage: true }), ...(at && { at }) };
+    if (kind !== "cliff") roads.set(roadId(road), road);
+    if (!floor) for (const [x, y, z] of points) {
       reserve(mask, x, y, z, .76, 3.7);
       if (kind !== "cliff") reserve(walks, x, y, z, .76, 3.7);
     }
-    for (const [a, b] of [[from, to], [to, from]]) {
+    const film = from + "/" + to, shown = at && (filmed.has(film) || !filmed.add(film));
+    if (!shown) for (const [a, b] of [[from, to], [to, from]]) {
       const route = joinSites(routeSite(a), routeSite(b)), offset = route.origin;
       const count = Math.ceil(route.mark("vale", 0, 0).length * 1.6);
       for (let i = 0; i <= count; i++) {
         const u = i / count, p = route.mark("vale", 0, u);
+        const side = at && route.cuts.filter(cut => u >= cut).length;
+        if (at && !route.open[side] && !routeSite(!side ? a : side < route.cuts.length ? route.road.site.id : b).region.streamed) continue;
         const eye = route.camera({ leg: 0, u }, 390, 844, 0.74);
         // Wider screens frame the walk from other spots; keep land under those
         // lines too.
@@ -483,6 +492,7 @@ function survey() {
       const targets = [clear];
       const sites = [from, to];
       if (kind === "gangway" && (from === "greek-harbor" || from === "greek-piraeus")) sites.push("pond");
+      if (at && !shown) sites.push(...[joinSites(routeSite(from), routeSite(to)).road?.site.id].filter(Boolean));
       for (const id of sites) {
         const k = districtKey(routeSite(id));
         if (!districts.has(k)) districts.set(k, new Map());
@@ -508,7 +518,7 @@ function survey() {
       if (last && i + 1 < points.length && Math.hypot(x - last[0], z - last[2]) < 1.28) continue;
       last = points[i];
       const first = (i * 2 < points.length) === (sign > 0);
-      const region = district(first ? from : to);
+      const region = district(at ?? (first ? from : to));
       const form = first ? startLand : endLand;
       const u = Math.round(x / step), v = Math.round(z / step);
       for (let a = u - reach; a <= u + reach; a++) {
@@ -531,6 +541,19 @@ function survey() {
             cell.cone = Math.min(cell.cone, cone);
           }
         }
+      }
+    }
+  }
+  for (const { from, to } of realmPaths.values()) {
+    if (!berth(from, to)) continue;
+    const route = joinSites(routeSite(from), routeSite(to));
+    const count = Math.ceil(route.mark("vale", 0, 0).length * 1.6);
+    for (const [id, [x, y, z]] of [[from, route.shift], [to, [0, 0, 0]]]) {
+      const k = districtKey(routeSite(id)), [a, b, c] = worldOrigin(routeSite(id));
+      if (!districts.has(k)) districts.set(k, new Map());
+      for (let i = 0; i <= count; i++) {
+        const p = route.mark("vale", 0, i / count);
+        reserve(districts.get(k), p.x - x + a, p.y - y + b, p.z - z + c, .5, 1.9);
       }
     }
   }
@@ -575,7 +598,7 @@ function survey() {
         cell.dist = 0;
       }
     }
-  const ids = new Set([...roads.keys()].flatMap(key => key.split("/")).filter(isVault));
+  const ids = new Set([...roads.values()].flatMap(road => road.key.split("/")).filter(isVault));
   const vaults = [...ids].map(id => worldOrigin(routeSite(id)));
   const solar = new Set([...realmPaths.values()].flatMap(({ from, to }) => [from, to]).filter(id => id.startsWith("solar-")));
   const terraces = [...solar].map(id => worldOrigin(routeSite(id)));
@@ -631,11 +654,13 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
   }
   for (const point of approaches) sample(point, point.phase);
   const phases = new Map();
-  const roads = joins.map(({ route, phase = 0 }) => {
-    const [from, to] = [route.a.id, route.b.id].sort();
+  const halves = joins.flatMap(join => join.route?.link?.cut && !join.half
+    ? [join.route.a.id, join.route.b.id].map(half => ({ ...join, half })) : [join]);
+  const roads = halves.map(({ route, ids, half, phase = 0 }) => {
+    const [from, to] = (ids ?? [route.a.id, route.b.id]).slice().sort();
     const key = from + "/" + to;
     phases.set(key, phase);
-    const fixed = atlas.roads.get(key);
+    const fixed = atlas.roads.get(half ? key + "/" + half : key);
     if (fixed) return fixed;
     const points = route.paths[0].points.map(p => add(p, route.origin));
     if (route.a.id !== from) points.reverse();
@@ -869,7 +894,7 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
       }
       if (!drawnRoad(road)) {
         // What stands along the way still stands there, on the land itself.
-        wayside(kit, road);
+        if (!road.at) wayside(kit, road);
         // Where the walk leaves a harbour stage over the water, it goes out
         // along a stone mole on piers, not over a strip of ground in the sea.
         const ends = [road.points[0], road.points.at(-1)];
@@ -935,14 +960,13 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
     kit.phase?.(0);
   }
   const rooms = atlas.vaults.map(point => point.map((v, i) => v - origin[i]));
-  const crossesBerth = phases.has("greek-well/wilderness-willowbrook-bridge");
   function clearance(site) {
     if (isVault(site.id)) return;
     const globalMask = site.id === "greek-road-athens-piraeus" || site.id === "solar-practice-court";
     const mask = globalMask ? clear : atlas.districts.get(districtKey(site));
     const greek = site.region.streamed && site.id.startsWith("greek-");
     const shared = sharedPlazas.has(site.id);
-    const berth = site.region.id === "theban-coast" && !crossesBerth;
+    const berth = site.region.id === "theban-coast";
     if (!mask && !greek) return;
     const [x, y, z] = worldOrigin(site).map((v, i) => v - origin[i]);
     const nearby = greek ? rooms.filter(([u, , v]) => Math.abs(u-x) < 24 && Math.abs(v-z) < 26) : [];
@@ -996,5 +1020,5 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
   // Only the walking corridors, without the camera lines: what a terrace
   // floor must still give way to.
   const walkway = (l, r, low, high, b, f) => blocked(l, r, low, high, b, f, atlas.walks);
-  return { blocked, clearance, crossesBerth, draw, setback, walkway };
+  return { blocked, clearance, draw, setback, walkway };
 }

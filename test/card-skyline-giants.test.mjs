@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { fogView } from "../v2/card-game/black-fog.mjs";
 import { giantLamp, giantsSeen, skylineGiant } from "../v2/card-game/landscape/skyline-giants.mjs";
-import { realmPlaces, worldOrigin } from "../v2/card-game/realm-routes.mjs";
+import { mapOrigin as worldOrigin, realmPlaces } from "../v2/card-game/realm-routes.mjs";
 import { routeSite as site } from "../v2/card-game/realm-scenes.mjs";
 import { buildTerrain } from "../v2/card-game/shore-terrain.mjs";
 
