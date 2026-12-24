@@ -1,15 +1,9 @@
 import { clamp, hash, smooth } from "./math.mjs";
+import { lineMood } from "./feelings.mjs";
+
+export { lineMood };
 
 const ease = (from, to, f, span) => from + (to - from) * smooth(clamp(f / span));
-
-export function lineMood(text = "") {
-  if (/\b(sorry|dead|grave|loss|gone|weep|ash|alone|forgive)\b/i.test(text)) return "grief";
-  const warm = /\b(welcome|glad|friend|thanks?|stay|share|home|please|kind)\b/i.test(text);
-  if (/\b(stop|dare|warn|blade|blood|sworn|never|enemy)\b/i.test(text) || (!warm && /!/.test(text))) return "tense";
-  if (/[?…]|\.{3}|\b(careful|wait|quiet|doubt|hide)\b/i.test(text)) return "guarded";
-  if (warm) return "warm";
-  return "neutral";
-}
 
 export function derivePerformance({
   busy = false, beat = null, revealing = false, voice = false, holdUntil = 0, now = 0, complete = false,
@@ -23,7 +17,8 @@ export function derivePerformance({
   else if (speaker && (silent || now < holdUntil)) phase = "hold";
   else if (busy) phase = "approach";
   return { phase, speaker, listener, typing: phase === "speaking", silent, mood, holdUntil,
-    ...(beat?.key && { line: { key: beat.key, notable: beat.notable ?? null, complete, busy } }) };
+    ...(beat?.key && { line: { key: beat.key, notable: beat.notable ?? null, complete, busy,
+      ...(beat.reaction && { reaction: beat.reaction }), ...(beat.strength && { strength: beat.strength }) } }) };
 }
 
 export function blinkPulse(age) {
@@ -44,6 +39,17 @@ function fixation(t, hold, span, salt) {
   const k = Math.floor(t / hold);
   return ease(hash(k - 1, salt), hash(k, salt), t - k * hold, span);
 }
+
+const FACES = {
+  warm: { smile: [.82, .78], cheek: .95, brow: [.55, .55], lid: .2 },
+  amused: { smile: [1.15, .45], cheek: .6, brow: [1, .1], lid: .06 },
+  guarded: { smile: [-.2, -.05], cheek: .3, brow: [-.55, .3], lid: .46, side: .26 },
+  angry: { smile: [-.4, -.4], cheek: .35, brow: [-1, -1], lid: .16, lips: .95 },
+  afraid: { smile: [-.55, -.55], cheek: 0, brow: [.95, .95], lid: -.2, lips: .1, side: .16 },
+  sad: { smile: [-1, -1], cheek: 0, brow: [1.15, 1.15], lid: .34 },
+  shocked: { smile: [.05, .05], cheek: 0, brow: [1.45, 1.45], lid: -.5, lips: -3 },
+};
+const FULL = { slight: .7, clear: 1, strong: 1.15 };
 
 export function expressionTrack(id) {
   let seed = 0;
@@ -68,7 +74,7 @@ export function expressionTrack(id) {
     eyesOut.blink = blink;
     return eyesOut;
   }
-  function sample(time, role, facing, fates, mood = "neutral", speechLevel = null, look = null) {
+  function sample(time, role, facing, fates, mood = "calm", speechLevel = null, look = null, strength = "clear") {
     if (!role) return null;
     const t = time * pace + 4.8 * offset;
     const direction = facing === "left" ? -1 : 1;
@@ -95,44 +101,35 @@ export function expressionTrack(id) {
     } else if (dt <= 0 || dt > 0.5 || fates?.mute) lastOpening = 0;
     const opening = speaking ? lastOpening : lastOpening * (1 - clamp(dt / 0.14));
     let smile = speaking ? 0.26 + 0.25 * stress : focus ? 0.44 : 0.12;
-    let squint = 0;
     let brow = speaking ? 0.18 + 0.61 * stress : focus ? 0.28 : waiting ? 0.22 : 0.16 + 0.19 * stress;
-    if (speaking || reacting) {
-      if (mood === "warm") {
-        smile += reacting ? 0.24 : 0.1;
-        brow += 0.04;
-      } else if (mood === "tense") {
-        smile *= 0.3;
-        brow = -0.2 - 0.24 * stress;
-        squint = 0.3;
-      } else if (mood === "guarded" || mood === "grief") {
-        smile *= mood === "grief" ? 0.35 : 0.5;
-        brow += mood === "grief" ? 0.12 : 0.16;
-      }
-    }
+    const wild = fates?.mad || fates?.raving ? 1 : 0;
+    const felt = !wild && (speaking || reacting) ? FACES[mood] : null;
     const hold = speaking ? 1.35 : focus ? 2.2 : 1.85;
     const base = speaking ? 0.33 : waiting ? 0.36 : 0.34;
     const gaze = direction * (base - 0.3 * fixation(t - 0.1, hold, 0.6, 3));
-    const wild = fates?.mad || fates?.raving ? 1 : 0;
     const { eye, lid, blink } = sampleEyes(time, facing, fates, hold, base, smile);
     weights[0] = smile;
     weights[1] = smile * 0.84;
     weights[2] = 0.79 - 1.76 * opening;
-    weights[3] = 1.15 * smile + squint + 0.07 * blink;
+    weights[3] = 1.15 * smile + 0.07 * blink;
     weights[4] = brow + 0.3 * wild - 0.08 * blink;
     weights[5] = brow * (0.89 + 0.11 * direction) - 0.08 * blink;
     weights[6] = -eye;
     weights[7] = weights[8] = lid;
+    if (felt) {
+      const k = FULL[strength] ?? 1, lift = speaking ? .12 * (stress - .5) : 0;
+      weights[0] = felt.smile[0] * k + lift;
+      weights[1] = felt.smile[1] * k + lift;
+      weights[2] = (felt.lips == null ? .79 : .79 + (felt.lips - .79) * (speaking ? .3 : k)) - 1.76 * opening;
+      weights[3] = felt.cheek * k + .07 * blink;
+      weights[4] = felt.brow[0] * k + lift - .08 * blink;
+      weights[5] = felt.brow[1] * k + lift - .08 * blink;
+      if (fates?.mute) weights[2] = .79;
+      if (!fates?.blind) weights[7] = weights[8] = Math.max(blink, felt.lid * k);
+    }
     if (look != null) {
-      const hurt = mood === "grief" ? .72 : mood === "tense" ? .3 : 0;
-      weights[0] -= hurt;
-      weights[1] -= hurt;
       weights[3] = Math.max(0, weights[3]);
-      if (mood === "grief") {
-        weights[4] += .3;
-        weights[5] += .3;
-      }
-      weights[6] = -look;
+      weights[6] = -look - (felt?.side ?? 0) * Math.sign(look || 1);
       face.nod = face.tilt = face.gaze = 0;
       return face;
     }
@@ -140,7 +137,7 @@ export function expressionTrack(id) {
     face.nod = speaking
       ? 4.2 * beat * (envelope ? 0.35 + 0.65 * lastOpening : pause)
       : nod * Math.pow(stress, 4);
-    const tilt = reacting && mood === "grief" ? -3.2 : -1.6;
+    const tilt = reacting && mood === "sad" ? -3.2 : -1.6;
     face.tilt = direction * (speaking ? 2.8 * Math.sin(2.13 * t) : tilt) + 4.5 * wild * Math.sin(0.9 * t);
     face.gaze = gaze;
     return face;

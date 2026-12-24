@@ -154,13 +154,13 @@ export function withSignatures(context, storage = localStorage) {
 
 export const signedRequest =
   (send) =>
-  async (context, signal, progress = () => {}) =>
+  async (context, signal, progress = () => {}, feel) =>
     rememberSigned(
       await send(withSignatures(context), signal, (entries) => {
         // A validated streamed line may outlive its aborted transport.
         rememberSigned({ entries });
         progress(entries);
-      }),
+      }, feel),
     );
 
 // Every kept envelope, once each: a save shared into a new world sends them

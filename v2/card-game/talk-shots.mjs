@@ -2,43 +2,47 @@ import { clamp } from "./math.mjs";
 import { projectFoot } from "./shore-route.mjs";
 import { twoShot } from "./card-camera.mjs";
 import { talkPose } from "./talk-poses.mjs";
+import { pickFor, sharedFeeling } from "./feelings.mjs";
 
 export const OPEN_MS = 650;
 export const REACT_MS = 320;
 export const STILL_MS = 1100;
 export const AWAY_MS = 750;
-const GRACE_MS = 450;
-const MOODS = { refusal: "tense", gift: "warm", meeting: "warm" };
-const REACTIONS = { refusal: "grief", question: "guarded", gift: "warm", meeting: "warm" };
+const GAIN = { slight: .9, clear: 1, strong: 1.14 };
 
 const metOn = (world, id) => world.opening?.met?.[id] ??
   Object.values(world.packs ?? {}).find(pack => pack.met?.[id] != null)?.met[id];
 
-export function lineFacts(world, line) {
+export function lineFacts(world, line, shared = null) {
   if (!line?.actorId) return null;
   const speaker = line.actorId;
   const play = (world.log ?? []).findLast(e => e.turn === line.turn && e.kind === "action" && !e.generated &&
     e.actorId && e.targetId && (e.actorId === speaker || e.targetId === speaker));
   const listener = play ? play.actorId === speaker ? play.targetId : play.actorId : null;
   const met = listener && [speaker, listener].some(id => metOn(world, id) === line.turn);
-  const notable = play?.accepted === false && play.targetId === speaker ? "refusal"
+  const asked = play?.targetId === speaker;
+  const threat = ["threaten", "attack"].includes(play?.verb) ? asked ? "threatened" : "threat" : null;
+  const notable = play?.accepted === false && asked ? "refusal"
     : play?.accepted === true && (play.verb === "give" || play.verb === "trade") ? "gift"
     : /[?？]["'”’)\s]*$/u.test(line.text ?? "") ? "question"
     : met ? "meeting" : null;
-  return { listener, notable, mood: MOODS[notable] };
+  const fact = threat ?? (play?.accepted === true && asked && notable !== "gift" ? "granted" : notable);
+  const { feeling, reaction, strength } = pickFor({ ...line, feeling: sharedFeeling(shared, line) }, fact);
+  return { listener, notable, mood: feeling, reaction, strength };
 }
 
 export function talkShot({ now, opened, first, second, speaker = null, listener = null, began = null, shown = null,
-  silent = false, notable = null, walking = false, reduced = false, last = null }) {
+  silent = false, notable = null, strength = "clear", walking = false, reduced = false, last = null }) {
   const both = last?.kind === "both" ? last : { kind: "both", subject: second, partner: first };
   if (!speaker || walking) return speaker || !last ? both : last;
   if (silent) return last ?? both;
   const quick = reduced || began - opened < 120;
   if (!quick && last?.kind === "both" && now < opened + OPEN_MS) return last;
-  const reacting = notable && listener && shown != null && now >= shown + (reduced ? STILL_MS : REACT_MS);
-  const next = reacting ? { kind: "reaction", subject: listener, partner: speaker }
-    : { kind: "speaker", subject: speaker, partner: listener };
-  return last && last.kind !== "both" && last.subject === next.subject ? last : next;
+  const reacting = (notable || strength === "strong") && listener && shown != null && now >= shown + (reduced ? STILL_MS : REACT_MS);
+  const next = reacting ? { kind: "reaction", subject: listener, partner: speaker, strength }
+    : { kind: "speaker", subject: speaker, partner: listener, strength };
+  if (!last || last.kind === "both" || last.subject !== next.subject) return next;
+  return reduced || last.strength === strength ? last : { ...last, strength, eased: true };
 }
 
 export function talkPair(perf, frame, present) {
@@ -48,6 +52,9 @@ export function talkPair(perf, frame, present) {
   return pair && pair[0] !== pair[1] && pair.every(id => present.includes(id)) ? pair : null;
 }
 
+const PLAIN = ["calm", "guarded"];
+const felt = ({ mood = "calm", line }) => ({ mood, reaction: line.reaction ?? "calm", strength: line.strength ?? "clear" });
+
 export function createTalk() {
   const lastPose = new Map();
   let talk = null, faced = null, heard = null;
@@ -56,10 +63,12 @@ export function createTalk() {
     lastPose.set(id, next.name);
     return next;
   }
+  const tone = () => !PLAIN.includes(talk.mood) ? talk.mood
+    : ["refusal", "question"].includes(talk.notable) ? talk.notable : talk.mood;
   function start([first, second], now) {
     faced = [first, second];
     talk = { first, second, opened: now, line: null, last: null, speaker: null, listener: null,
-      began: null, shown: null, spoke: false, silent: false, notable: null, mood: "neutral",
+      began: null, shown: null, spoke: false, silent: false, notable: null, mood: "calm",
       poses: { [first]: pose(first, "open", "wait"), [second]: pose(second, "open", "wait") } };
   }
   return {
@@ -74,20 +83,28 @@ export function createTalk() {
         heard = line.key;
         const speaker = perf.speaker, listener = pair.find(id => id !== speaker);
         const notable = silent ? null : line.notable;
-        Object.assign(talk, { line: line.key, speaker, listener, silent, notable, mood: perf.mood,
+        Object.assign(talk, { line: line.key, speaker, listener, silent, notable, ...felt(perf),
           began: now, shown: null, spoke: false });
-        const tone = notable === "refusal" || notable === "question" ? notable : "speak";
-        if (!silent) talk.poses = { [speaker]: pose(speaker, line.key, tone), [listener]: pose(listener, line.key, "listen") };
+        if (silent) talk.strength = talk.last?.strength;
+        else talk.poses = { [speaker]: pose(speaker, line.key, tone()), [listener]: pose(listener, line.key, "listen") };
+      } else if (line && line.key === talk.line && !talk.silent) {
+        const { mood } = talk;
+        Object.assign(talk, felt(perf));
+        if (mood !== talk.mood) talk.poses = { ...talk.poses, [talk.speaker]: pose(talk.speaker, line.key, tone()) };
       }
       talk.spoke ||= phase === "speaking" && talk.speaker != null;
       if (talk.speaker && talk.shown == null && line?.complete && phase !== "speaking" &&
-          (reduced || talk.spoke || now - talk.began > 60)) talk.shown = now;
+          (reduced || talk.spoke || now - talk.began > 60)) {
+        talk.shown = now;
+        if (!talk.silent && !PLAIN.includes(talk.reaction))
+          talk.poses = { ...talk.poses, [talk.listener]: pose(talk.listener, talk.line, talk.reaction) };
+      }
       const shot = talk.last = talkShot({ ...talk, now, walking, reduced });
-      return { ...talk, shot, due: reduced && talk.notable && talk.shown != null && shot.kind === "speaker" ? talk.shown + STILL_MS - now : null,
+      return { ...talk, shot, due: reduced && (talk.notable || talk.strength === "strong") && talk.shown != null && shot.kind === "speaker" ? talk.shown + STILL_MS - now : null,
         away: talk.speaker && !reduced && talk.shown == null && now < talk.began + AWAY_MS ? talk.speaker : null };
     },
-    mood: id => !talk?.speaker ? "neutral" : id === talk.speaker ? talk.mood
-      : talk.shown == null ? "neutral" : REACTIONS[talk.notable] ?? "neutral",
+    mood: id => !talk?.speaker || (id !== talk.speaker && talk.shown == null) ? "calm"
+      : id === talk.speaker ? talk.mood : talk.reaction,
   };
 }
 
@@ -113,7 +130,8 @@ export function talkCamera(base, shot, a, b, w, h, floor, human = true) {
   const yaw = axis - side * (close ? .82 : .72);
   const tall = w < h * .75, low = h < 480;
   const scale = human ? close ? 1.5 : 1.18 : close ? .96 : .8;
-  const pixels = Math.min(h * scale * (low ? .7 : 1), w * scale * (tall ? 1.6 : 1.18));
+  const near = GAIN[shot.strength] ?? 1;
+  const pixels = near * Math.min(h * scale * (low ? .7 : 1), w * scale * (tall ? 1.6 : 1.18));
   const top = low ? 30 : Math.max(tall ? 84 : 65, h * (close ? .1 : .115));
   const range = close ? 2.7 : 3;
   const offset = -side * (tall ? .03 : .075) * w / pixels;

@@ -24,6 +24,7 @@
 "v2/card-game/expression.mjs",
 "v2/card-game/faction-schema.mjs",
 "v2/card-game/faction.mjs",
+"v2/card-game/feelings.mjs",
 "v2/card-game/forest.json",
 "v2/card-game/gate-presence.mjs",
 "v2/card-game/generic-nouns.json",

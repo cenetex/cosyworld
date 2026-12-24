@@ -653,3 +653,14 @@ fn in_flight_slots_are_per_client_and_released_on_drop() {
     drop(other);
     assert_eq!(in_flight.count(b), 0);
 }
+
+#[test]
+fn legacy_null_hope_is_accepted_but_never_forwarded() {
+    let mut value = serde_json::to_value(&context().entities[0]).unwrap();
+    value["hope"] = Value::Null;
+    let entity: Entity = serde_json::from_value(value.clone()).unwrap();
+    let output = serde_json::to_value(entity).unwrap();
+    assert!(output.get("hope").is_none());
+    value["hope"] = json!({"wish": "To rest.", "next": "Wait."});
+    assert!(serde_json::from_value::<Entity>(value).is_err());
+}

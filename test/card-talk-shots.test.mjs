@@ -1,11 +1,12 @@
 import { expect, it } from "vitest";
 import { createTalk, facing, lineFacts, talkAxis, talkCamera, talkPair, talkShot, OPEN_MS, REACT_MS, STILL_MS } from "../v2/card-game/talk-shots.mjs";
+import { FEELINGS } from "../v2/card-game/feelings.mjs";
 import { talkPose } from "../v2/card-game/talk-poses.mjs";
 import { projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
 
 const pair = ["ash", "birch"];
 const line = (key, speaker, extra = {}) => ({ phase: "speaking", speaker, listener: pair.find(id => id !== speaker),
-  silent: false, mood: "neutral", line: { key, notable: null, complete: false, busy: true, ...extra } });
+  silent: false, mood: "calm", line: { key, notable: null, complete: false, busy: true, ...extra } });
 const shown = (perf) => ({ ...perf, phase: "hold", line: { ...perf.line, complete: true } });
 const wait = { phase: "approach", speaker: null, listener: null, silent: false };
 const see = ({ shot }) => [shot.kind, shot.subject];
@@ -77,7 +78,7 @@ it("glances away as a line starts and returns before it ends", () => {
 });
 
 it("never gives a person the same pose twice in a row", () => {
-  for (const tone of ["speak", "question", "refusal", "listen", "wait"]) {
+  for (const tone of [...FEELINGS, "question", "refusal", "listen", "wait"]) {
     let last;
     for (let i = 0; i < 40; i++) {
       const next = talkPose("ash", `line-${i}`, tone, last);
@@ -101,7 +102,7 @@ it("finds the pair from the line first and then from the played cards", () => {
 it("reads the committed play before the words", () => {
   const play = (extra) => ({ log: [{ turn: 4, kind: "action", actorId: "ash", targetId: "birch", ...extra }] });
   const said = (actorId, text = "Well.") => ({ actorId, text, turn: 4 });
-  expect(lineFacts(play({ verb: "ask", accepted: false }), said("birch", "Why?"))).toMatchObject({ listener: "ash", notable: "refusal", mood: "tense" });
+  expect(lineFacts(play({ verb: "ask", accepted: false }), said("birch", "Why?"))).toMatchObject({ listener: "ash", notable: "refusal", mood: "guarded", reaction: "sad" });
   expect(lineFacts(play({ verb: "ask", accepted: false }), said("ash")).notable).toBeNull();
   expect(lineFacts(play({ verb: "give", accepted: true }), said("birch")).notable).toBe("gift");
   expect(lineFacts(play({ verb: "talk" }), said("ash", "Is it so?”"))).toMatchObject({ listener: "birch", notable: "question" });
@@ -143,4 +144,41 @@ it.each(views)("keeps each face in frame, on its own side, and inside one line a
 it("chooses a shot from plain facts alone", () => {
   expect(talkShot({ now: 0, opened: 0, first: "ash", second: "birch" })).toEqual({ kind: "both", subject: "birch", partner: "ash" });
   expect(talkShot({ now: 5000, opened: 0, first: "ash", second: "birch", speaker: "ash", began: 4000, walking: true }).kind).toBe("both");
+});
+
+it("gives a plain line a reaction shot only when the feeling is strong", () => {
+  for (const strength of ["slight", "clear", "strong"]) {
+    const talk = createTalk(), perf = line("1", "ash", { strength, reaction: "afraid" });
+    talk.update({ perf, pair, now: 0 });
+    talk.update({ perf: shown(perf), pair, now: 5000 });
+    const { shot } = talk.update({ perf: shown(perf), pair, now: 5000 + REACT_MS });
+    expect(shot.kind).toBe(strength === "strong" ? "reaction" : "speaker");
+    expect(talk.mood("birch")).toBe("afraid");
+  }
+});
+
+it("moves once from the facts to a later pick inside the same shot", () => {
+  const talk = createTalk(), first = line("1", "ash", { strength: "clear", reaction: "calm" });
+  const before = talk.update({ perf: first, pair, now: 0 });
+  const perf = { ...first, mood: "sad", line: { ...first.line, strength: "strong", reaction: "shocked" } };
+  const after = talk.update({ perf, pair, now: 250 });
+  expect(talk.mood("ash")).toBe("sad");
+  expect(talk.mood("birch")).toBe("calm");
+  expect(after.poses.ash.name).not.toBe(before.poses.ash.name);
+  expect(after.poses.birch).toBe(before.poses.birch);
+  expect(after.shot).toMatchObject({ kind: "speaker", subject: "ash", strength: "strong", eased: true });
+  const again = talk.update({ perf, pair, now: 300 });
+  expect(again.shot).toBe(after.shot);
+  expect(again.poses).toBe(after.poses);
+});
+
+it("takes a pick from the line, or from the shared scene, over the facts", () => {
+  const world = { log: [{ turn: 4, kind: "action", actorId: "ash", targetId: "birch", verb: "ask", accepted: false }] };
+  const said = { seq: 9, actorId: "birch", text: "No.", turn: 4 };
+  const feeling = { feeling: "amused", strength: "strong" };
+  expect(lineFacts(world, { ...said, feeling })).toMatchObject({ notable: "refusal", mood: "amused", reaction: "sad", strength: "strong" });
+  expect(lineFacts(world, said, { history: [{ lines: [{ ...said, feeling }] }] }).mood).toBe("amused");
+  const threat = { log: [{ ...world.log[0], verb: "threaten", accepted: undefined }] };
+  expect(lineFacts(threat, { ...said, actorId: "ash" })).toMatchObject({ mood: "angry", reaction: "afraid", strength: "strong" });
+  expect(lineFacts(threat, said)).toMatchObject({ mood: "guarded", reaction: "angry" });
 });
