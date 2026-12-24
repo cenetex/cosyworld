@@ -57,124 +57,119 @@ pub(super) struct TurnOutcome {
     pub(super) observations: Vec<observations::Observation>,
 }
 
+fn play_word(kind: &str) -> bool {
+    (1..=24).contains(&kind.len()) && kind.bytes().all(|b| b.is_ascii_lowercase() || b == b'_')
+}
+
+#[cfg(test)]
 pub(super) fn valid_outcome(outcome: &TurnOutcome) -> bool {
+    outcome_fault(outcome).is_none()
+}
+
+pub(super) fn outcome_fault(outcome: &TurnOutcome) -> Option<&'static str> {
     let card = &outcome.card;
     let avatars: BTreeSet<_> = outcome.avatars.iter().map(|a| a.id.as_str()).collect();
     let items: BTreeSet<_> = outcome.items.iter().map(|i| i.id.as_str()).collect();
-    matches!(
-        card.kind.as_str(),
-        "arrive"
-            | "wait"
-            | "move"
-            | "course"
-            | "accompany"
-            | "talk"
-            | "ask"
-            | "take"
-            | "drop"
-            | "give"
-            | "trade"
-            | "eat"
-            | "read"
-            | "light"
-            | "snuff"
-            | "ring"
-            | "bury"
-            | "refuel"
-            | "cover"
-            | "threaten"
-            | "guard"
-            | "attack"
-            | "choose"
-    ) && card
-        .target
-        .as_ref()
-        .is_none_or(|id| profiles().get(id).is_some())
-        && card.item.as_ref().is_none_or(|id| kind(id, "item"))
-        && card.receive.as_ref().is_none_or(|id| kind(id, "item"))
-        && card
-            .destination
-            .as_ref()
-            .is_none_or(|id| kind(id, "location"))
-        && if card.kind == "accompany" {
-            card.accepted.is_some()
-                && card.destination.is_some()
+    super::scene_check::first_fault(&[
+        ("outcome_card", &|| {
+            play_word(&card.kind)
                 && card
                     .target
                     .as_ref()
-                    .is_some_and(|id| kind(id, "avatar") && id != "vale")
-        } else if card.kind == "ask" {
-            card.destination.is_none()
+                    .is_none_or(|id| profiles().get(id).is_some())
+                && card.item.as_ref().is_none_or(|id| kind(id, "item"))
+                && card.receive.as_ref().is_none_or(|id| kind(id, "item"))
                 && card
-                    .target
+                    .destination
                     .as_ref()
-                    .is_some_and(|id| kind(id, "avatar") && id != "vale")
-                && card.item.is_some()
-        } else if matches!(card.kind.as_str(), "give" | "trade" | "eat") {
-            // Every offer carries its recorded answer. A refusal moves
-            // nothing, and the cast says why.
-            card.destination.is_none()
-        } else {
-            card.accepted.is_none() && card.destination.is_none()
-        }
-        && card
-            .want_met
-            .as_ref()
-            .is_none_or(|want| match want.kind.as_str() {
-                "item" => kind(&want.target, "item"),
-                "place" => kind(&want.target, "location"),
-                "person" => kind(&want.target, "avatar"),
-                _ => false,
-            })
+                    .is_none_or(|id| kind(id, "location"))
+                && if card.kind == "accompany" {
+                    card.accepted.is_some()
+                        && card.destination.is_some()
+                        && card
+                            .target
+                            .as_ref()
+                            .is_some_and(|id| kind(id, "avatar") && id != "vale")
+                } else if card.kind == "ask" {
+                    card.destination.is_none()
+                        && card
+                            .target
+                            .as_ref()
+                            .is_some_and(|id| kind(id, "avatar") && id != "vale")
+                        && card.item.is_some()
+                } else if matches!(card.kind.as_str(), "give" | "trade" | "eat") {
+                    // Every offer carries its recorded answer. A refusal moves
+                    // nothing, and the cast says why.
+                    card.destination.is_none()
+                } else {
+                    card.accepted.is_none() && card.destination.is_none()
+                }
+                && card
+                    .want_met
+                    .as_ref()
+                    .is_none_or(|want| match want.kind.as_str() {
+                        "item" => kind(&want.target, "item"),
+                        "place" => kind(&want.target, "location"),
+                        "person" => kind(&want.target, "avatar"),
+                        _ => false,
+                    })
+        }),
         // Any player avatar can act: a non-Vale local world opens at that
         // avatar's home with Vale nowhere in the scene (#1763).
-        && (1..=8).contains(&outcome.avatars.len())
-        && outcome.talk_from.as_ref().is_none_or(|speaker| {
-            outcome.avatars.first().is_some_and(|listener| {
-                &listener.id != speaker && avatars.contains(speaker.as_str())
+        ("outcome_cast", &|| {
+            (1..=8).contains(&outcome.avatars.len())
+                && outcome.talk_from.as_ref().is_none_or(|speaker| {
+                    outcome.avatars.first().is_some_and(|listener| {
+                        &listener.id != speaker && avatars.contains(speaker.as_str())
+                    })
+                })
+                && avatars.len() == outcome.avatars.len()
+                && avatars.iter().all(|id| kind(id, "avatar"))
+        }),
+        ("outcome_items", &|| {
+            outcome.items.len() <= 24
+                && items.len() == outcome.items.len()
+                && items.iter().all(|id| kind(id, "item"))
+                && outcome.items.iter().all(|item| {
+                    profiles().get(&item.holder).is_some()
+                        && item.holder != item.id
+                        && kind(&item.location, "location")
+                })
+        }),
+        ("outcome_avatars", &|| {
+            outcome.avatars.iter().all(|avatar| {
+                kind(&avatar.location, "location")
+                    && avatar.holding.len() <= 4
+                    && avatar.holding.iter().collect::<BTreeSet<_>>().len() == avatar.holding.len()
+                    && avatar.holding.iter().all(|id| kind(id, "item"))
+                    && avatar.held_item.as_ref().is_none_or(|id| {
+                        avatar.holding.contains(id)
+                            && outcome.items.iter().any(|item| {
+                                &item.id == id
+                                    && item.holder == avatar.id
+                                    && item.location == avatar.location
+                            })
+                    })
+                    && avatar.travel.as_ref().is_none_or(|travel| {
+                        kind(&travel.from, "location")
+                            && travel.to == avatar.location
+                            && travel.from != travel.to
+                            && travel.companions.len() <= 2
+                            && travel.companions.iter().collect::<BTreeSet<_>>().len()
+                                == travel.companions.len()
+                            && travel.companions.iter().all(|id| {
+                                id != &avatar.id
+                                    && outcome.avatars.iter().any(|other| {
+                                        &other.id == id
+                                            && other.travel.as_ref().is_some_and(|trip| {
+                                                trip.from == travel.from
+                                                    && trip.to == travel.to
+                                                    && trip.companions.contains(&avatar.id)
+                                            })
+                                    })
+                            })
+                    })
             })
-        })
-        && avatars.len() == outcome.avatars.len()
-        && avatars.iter().all(|id| kind(id, "avatar"))
-        && outcome.items.len() <= 24
-        && items.len() == outcome.items.len()
-        && items.iter().all(|id| kind(id, "item"))
-        && outcome.items.iter().all(|item| {
-            profiles().get(&item.holder).is_some()
-                && item.holder != item.id
-                && kind(&item.location, "location")
-        })
-        && outcome.avatars.iter().all(|avatar| {
-            kind(&avatar.location, "location")
-                && avatar.holding.len() <= 4
-                && avatar.holding.iter().collect::<BTreeSet<_>>().len() == avatar.holding.len()
-                && avatar.holding.iter().all(|id| kind(id, "item"))
-                && avatar.held_item.as_ref().is_none_or(|id| {
-                    avatar.holding.contains(id)
-                        && outcome.items.iter().any(|item| {
-                            &item.id == id
-                                && item.holder == avatar.id
-                                && item.location == avatar.location
-                        })
-                })
-                && avatar.travel.as_ref().is_none_or(|travel| {
-                    kind(&travel.from, "location")
-                        && travel.to == avatar.location
-                        && travel.from != travel.to
-                        && travel.companions.len() <= 2
-                        && travel.companions.iter().collect::<BTreeSet<_>>().len()
-                            == travel.companions.len()
-                        && travel.companions.iter().all(|id| {
-                            id != &avatar.id
-                                && outcome.avatars.iter().any(|other| {
-                                    &other.id == id
-                                        && other.travel.as_ref().is_some_and(|trip| {
-                                            trip.from == travel.from
-                                                && trip.to == travel.to
-                                                && trip.companions.contains(&avatar.id)
-                                        })
-                                })
-                        })
-                })
-        })
+        }),
+    ])
 }

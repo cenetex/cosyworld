@@ -80,9 +80,9 @@ mod knowledge;
 mod observations;
 #[path = "card_narrative/outcome.rs"]
 mod outcome;
-use outcome::{valid_outcome, TurnOutcome};
+use outcome::TurnOutcome;
 #[cfg(test)]
-use outcome::{AvatarOutcome, CardOutcome, ItemOutcome, Travel};
+use outcome::{valid_outcome, AvatarOutcome, CardOutcome, ItemOutcome, Travel};
 #[path = "card_narrative/perception.rs"]
 mod perception;
 #[path = "card_narrative/person.rs"]
@@ -108,8 +108,13 @@ mod route_policy;
 mod scene;
 use scene::{
     answered, entity, known, leaving, recent_own_lines, reflection_due, transcript_sections,
-    voiced, witnessed, DREAMS,
+    voiced, witnessed,
 };
+#[path = "card_narrative/scene_check.rs"]
+mod scene_check;
+use scene_check::fault;
+#[cfg(test)]
+use scene_check::valid;
 #[path = "card_narrative/senses.rs"]
 mod senses;
 pub(crate) use reflections::shared as shared_reflections;
@@ -479,124 +484,6 @@ struct Context {
     #[serde(skip)]
     elysium_introducer: Option<String>,
 }
-fn valid(context: &Context) -> bool {
-    valid_context(context, false)
-}
-
-fn valid_context(context: &Context, private: bool) -> bool {
-    let ids: BTreeSet<_> = context.entities.iter().map(|e| e.id.as_str()).collect();
-    context.turn <= context.revision
-        && context.revision <= 9_007_199_254_740_991
-        && context
-            .action
-            .as_ref()
-            .is_none_or(|text| bounded(text, 650))
-        && kind(&context.location, "location")
-        && ids.contains(context.location.as_str())
-        && (1..=8).contains(&context.entities.len())
-        && ids.len() == context.entities.len()
-        && context.covered.iter().all(|id| ids.contains(id.as_str()))
-        && knowledge::valid_concealed(&context.concealed)
-        && context.outcome.as_ref().is_none_or(valid_outcome)
-        && elysium::valid_coordinates(context)
-        && observations::valid(context)
-        && knowledge::valid(context)
-        && context
-            .occasion
-            .as_deref()
-            .is_none_or(|name| voice_metrics::occasion_label(name).is_some())
-        && context.events.len() <= 8
-        && context.events.iter().all(|text| bounded(text, 650))
-        && context.conversation.len() <= conversation::CHAT_LINES
-        && context.conversation.iter().all(|line| {
-            kind(&line.actor_id, "avatar")
-                && bounded(&line.text, 400)
-                && line
-                    .witnesses
-                    .as_ref()
-                    .is_none_or(|ids| ids.len() <= 64 && ids.iter().all(|id| kind(id, "avatar")))
-        })
-        && context.speakers.len() <= 3
-        && (!context.speakers.is_empty()
-            || context.scenery
-            || context.focus.is_some()
-            || (private && !context.residents.is_empty()))
-        && reflections::valid_residents(context, &ids)
-        && context.speakers.iter().collect::<BTreeSet<_>>().len() == context.speakers.len()
-        && context
-            .speakers
-            .iter()
-            .all(|id| kind(id, "avatar") && ids.contains(id.as_str()))
-        && context
-            .focus
-            .as_ref()
-            .is_none_or(|id| kind(id, "item") && ids.contains(id.as_str()))
-        && context
-            .resting
-            .as_ref()
-            .is_none_or(|id| context.speakers.first() == Some(id))
-        && context
-            .rest
-            .as_deref()
-            .is_none_or(|rest| rest == "long" && context.resting.is_some())
-        && context
-            .dream
-            .as_deref()
-            .is_none_or(|dream| DREAMS.contains(&dream) && context.rest.as_deref() == Some("long"))
-        && context.entities.iter().all(|e| {
-            profiles().get(&e.id).is_some()
-                && recital::valid(&e.id, e.poem.as_ref(), context.turn)
-                && e.facts.len() <= 16
-                && e.facts.iter().all(|s| bounded(s, 240))
-                && e.place_evidence.as_ref().is_none_or(|deeds| {
-                    kind(&e.id, "avatar")
-                        && deeds.len() <= 8
-                        && deeds.iter().all(|d| bounded(d, 400))
-                        && deeds.join("\n").chars().count() <= 1200
-                })
-                && between::valid(context, e)
-                && senses::valid(e)
-                && senses::seed_valid(e)
-                && e.perception
-                    .as_ref()
-                    .is_none_or(|p| kind(&e.id, "avatar") && perception::valid(context, p))
-                && e.recall
-                    .as_ref()
-                    .is_none_or(|r| kind(&e.id, "avatar") && recall::valid(context, &e.id, r))
-                && e.previous.as_ref().is_none_or(|s| bounded(s, 400))
-                && e.inner_life.as_ref().is_none_or(|life| {
-                    kind(&e.id, "avatar")
-                        && life.persona.as_ref().is_none_or(|text| bounded(text, 600))
-                        && [&life.thoughts, &life.dreams].iter().all(|moments| {
-                            moments.len() <= 4
-                                && moments.iter().enumerate().all(|(index, m)| {
-                                    m.turn <= context.turn
-                                        && bounded(&m.text, 400)
-                                        && (index == 0 || moments[index - 1].turn < m.turn)
-                                })
-                        })
-                })
-                && e.memories.len() <= 8
-                && e.memories.iter().all(|m| {
-                    m.turn <= context.turn
-                        && m.seq
-                            .is_none_or(|seq| seq > 0 && seq <= 9_007_199_254_740_991)
-                        && ["event", "expression"].contains(&m.kind.as_str())
-                        && bounded(&m.text, 650)
-                })
-                && if kind(&e.id, "avatar") {
-                    e.desire.as_ref().is_some_and(|d| {
-                        d.items.len() <= 3
-                            && d.avatars.len() <= 2
-                            && d.items.iter().all(|id| kind(id, "item"))
-                            && d.avatars.iter().all(|id| kind(id, "avatar") && id != &e.id)
-                            && d.location.as_ref().is_none_or(|id| kind(id, "location"))
-                    })
-                } else {
-                    e.desire.is_none()
-                }
-        })
-}
 
 fn error(status: StatusCode, message: &str) -> Response {
     refusal(status, message, "10")
@@ -684,7 +571,8 @@ async fn generate(
             "Open the card game on this site.",
         );
     }
-    if !valid(&context) {
+    if let Some(part) = fault(&context, false) {
+        voice_scenes::invalid("table", part);
         return refuse("invalid", StatusCode::BAD_REQUEST, untrusted::SCENE_ERROR);
     }
     // `peer` is already the derived client address (see

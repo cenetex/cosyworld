@@ -710,7 +710,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
           items: goal?.kind === "item" ? [goal.target] : [],
           location: goal?.kind === "place" ? goal.target : null,
           avatars:
-            goal?.kind === "person" && known.includes(goal.target)
+            goal?.kind === "person" && goal.target !== id && known.includes(goal.target)
               ? [goal.target]
               : [],
         };
