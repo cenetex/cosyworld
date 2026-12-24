@@ -2158,12 +2158,6 @@
       {
         "from": "greek-trachis",
         "to": "greek-oeta",
-        "kind": "exit",
-        "gate": null
-      },
-      {
-        "from": "greek-trachis",
-        "to": "greek-oeta",
         "kind": "route",
         "gate": "route:greek-trachis>greek-oeta"
       },

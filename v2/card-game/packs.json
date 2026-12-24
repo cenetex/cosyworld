@@ -1421,7 +1421,6 @@
         "greek-trachis": {
           "name": "House at Trachis",
           "exits": [
-            "greek-oeta",
             "greek-pherae",
             "greek-road-oeta-pass"
           ],

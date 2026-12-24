@@ -253,7 +253,8 @@ export function lockWords(world, id, known = () => false, limit = Infinity) {
       return questCaption(quest, false, questVerb(world, quest), known);
     },
   );
-  return text || gateBoxLabel(world, id) || LOCKED_BOX;
+  const sky = box.weather ? `${box.weather[0].toUpperCase()}${box.weather.slice(1)} has shut the ${packPlaces[id]?.road ? "road" : "way"}. ` : "";
+  return text ? sky + text : gateBoxLabel(world, id) || LOCKED_BOX;
 }
 export const sealedReason = lockWords;
 function barredWay(world, actor, to, known) {

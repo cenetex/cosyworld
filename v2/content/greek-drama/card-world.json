@@ -771,7 +771,7 @@
     },
     "greek-trachis": {
       "name": "House at Trachis",
-      "exits": ["greek-oeta", "greek-pherae", "greek-road-oeta-pass"],
+      "exits": ["greek-pherae", "greek-road-oeta-pass"],
       "backdrop": "assets/greek-drama/book-two-trachis-day.webp",
       "seed": "The conflict of Women of Trachis is unfolding here."
     },
