@@ -668,7 +668,7 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], b
       dz +=
         turn * (-0.04 * dip - 0.59 * (1 - 0.75 * narrow) * corner - 0.06 * mouth) +
         profile * (0.2 * jaw - 0.07 * chin) +
-        muzzle * bell(x / 3.4) * (0.42 * bell(below / 0.46) - 0.16 * bell((below - 0.37) / 0.27) + 0.16 * bell((below - 0.76) / 0.42)) +
+        muzzle * bell(x / 3.4) * (0.42 * bell(below / 0.46) - 0.16 * bell((below - 0.37) / 0.27) + 0.2 * bell((below - 0.76) / 0.42)) +
         visible * (0.08 * lip - 0.05 * dip + 0.18 * jaw);
     }
     out[0] = a + front * dx;

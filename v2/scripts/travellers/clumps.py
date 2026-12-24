@@ -188,14 +188,14 @@ class Coiffure:
                 down = min(low, np.interp(abs(theta), [0.5, 0.9, 1.05, 1.35, 1.6, 1.9], [1.2, 1.45, side, side, side + ear, low]))
                 down += self.rng.uniform(-0.1, 0.1)
                 # A few tips turn out hard; the rest lie down.
-                turned = flick * (2.4 if (i + row) % 4 == 1 else 0.7)
+                turned = flick * ((2.4, 2.4, 1.2)[row] if (i + row) % 4 == 1 else 0.7)
                 self.add((theta - hand * 0.12, min(top, down - 0.7)), (theta + hand * 0.16, down), self.near(width),
                          shade * self.rng.uniform(0.95, 1.05), lift=lift * (0.55 + 0.3 * row), flick=turned,
                          sway=hand * sway, curl=curl, turns=turns, phase=1.9 * i + row, steps=steps, sides=sides)
         # Two locks close the crown behind the parting.
         for hand in (-1, 1):
             self.add((part + 0.7 * hand, 0.45), (np.pi - 0.45 * hand, 1.1), width * 1.2, 0.98, lift=0.7 * lift, base=0.2,
-                     flick=flick, root_width=0.25, sway=0.4 * hand, curl=curl, turns=turns, steps=steps)
+                     flick=0.4 * flick, root_width=0.25, sway=0.4 * hand, curl=curl, turns=turns, steps=steps)
         # One lock falls across the parting so the crown stays round.
         self.add((part - 0.9, 0.3), (part + 0.35, 0.92), width * 0.8, 1.04, lift=0.5 * lift, base=0.4, flick=0.3 * flick,
                  bow=0.1, curl=curl, turns=turns, steps=steps, sides=5)
@@ -479,8 +479,8 @@ def vale(do):
     # Tips that break the outline at the nape and crown.
     for theta, low, turn, high, wide in (
         (2.0, 2.05, 1, 3.6, 1.3), (2.55, 2.35, -1, 3.6, 1.3), (3.1, 2.4, 1, 3.4, 1.4), (-2.6, 2.35, 1, 3.6, 1.3),
-        (-2.05, 2.1, -1, 3.6, 1.3), (-1.7, 1.2, 1, 5.0, 1.0), (1.45, 1.15, -1, 5.0, 1.0), (-2.7, 1.35, -1, 5.0, 1.0),
-        (2.5, 1.2, 1, 5.0, 1.0), (3.0, 0.8, -1, 5.0, 1.0),
+        (-2.05, 2.1, -1, 3.6, 1.3), (-1.7, 1.2, 1, 2.4, 1.3), (1.45, 1.15, -1, 2.4, 1.3), (-2.7, 1.35, -1, 2.4, 1.3),
+        (2.5, 1.2, 1, 2.4, 1.3), (3.0, 0.8, -1, 2.4, 1.3),
     ):
         do.add((theta - 0.12 * turn, low - 0.8), (theta + 0.18 * turn, low), wide, 1.05, lift=1.6, flick=high,
                sway=0.5 * turn, steps=10, sides=4, tail=2)
