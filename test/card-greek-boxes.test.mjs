@@ -128,7 +128,7 @@ describe("the Greek pack's locked boxes", () => {
         },
       };
       expect(isLockedBox(w, id), id).toBe(true);
-      expect(lockText(w, id), id).toMatch(/^(Bring .+ to|Lay .+ in) .+/u);
+      expect(lockText(w, id), id).toMatch(/^(Bring .+ (to .+|here)|Lay .+ (in .+|here))/u);
     }
     // Marathon starts with a conversation. The blanket gates the rest of the tale.
     expect(pack.avatars["greek-marathon-keeper"].requires).toBeUndefined();

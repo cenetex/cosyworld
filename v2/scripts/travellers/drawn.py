@@ -12,7 +12,7 @@ EARS = np.r_[1922:2042, 2180:2300]
 # Ear loops from the root to the hollow: size, height, lift, tint.
 EAR = np.array([
     (0.82, -1.5, 0, 1), (1, -0.25, 0, 1), (0.97, 0.16, 0, 1),
-    (0.8, 0.2, 0.05, 1), (0.62, 0, 0.25, 0.4), (0.3, -0.12, 0.3, 0.3),
+    (0.77, 0.2, 0.05, 1), (0.69, 0, 0.14, 0.2), (0.32, -0.08, 0.3, 0.62),
 ])
 EAR_SIDES = 20
 NOSTRILS = slice(2042, 2055), slice(2300, 2313)
@@ -29,10 +29,10 @@ def field(q):
     side = abs(x)
     front = ease(1.5, 5, z)
     taper = ease(-1.5, -4.5, y) - 1.1 * ease(-5, -8, y)
-    back = np.maximum(0, 6.8 - z)
+    back = np.maximum(0, 7.4 - z)
     # A full lower cheek with a soft corner beside the mouth.
     corner = bell(y + 6.6, 1.9) * ease(2.2, 4.6, side) * ease(-2, 2, z)
-    lift = 0.17 * ease(-4.5, -9.5, y) * back**2 / (back + 2)
+    lift = (0.16 + 0.12 * ease(-4, -0.5, z)) * ease(-4.5, -9.5, y) * back**2 / (back + 2)
     outer = ease(4, 6.4, side) * ease(-1, 3, z)
     cheek = bell(y + 2.7, 1.7) * outer
     temple = bell(y - 0.4, 1.5) * outer
@@ -174,7 +174,7 @@ def tousle(body):
     cap = body.section("cap")
     q, normal = hairline(local(body.p[cap]))
     body.p[cap], body.normal[cap] = world(q), normal @ rot.T
-    body.color[cap] = dye * 0.7
+    body.color[cap] = dye * 0.82
     trim = Trim()
     vale(Coiffure(trim, (1, 1), dye, np.random.default_rng(7)))
     at = start

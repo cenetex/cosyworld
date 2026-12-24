@@ -165,7 +165,7 @@ describe("Tea beneath the oak", () => {
     // The shut way lies in the hand as a locked box with its reason.
     expect(availableCards(world)).toContain(TRAIL);
     expect(isLockedBox(world, TRAIL)).toBe(true);
-    expect(lockText(world, TRAIL)).toMatch(/Wolfprint Charm.*Old Oak/u);
+    expect(lockText(world, TRAIL)).toMatch(/Wolfprint Charm here/u);
     world = move(world, GARDEN);
     world = wait(world);
     world = move(world, TRAIL);

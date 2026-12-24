@@ -4,7 +4,6 @@ import { bendJoint } from "./shore-combat.mjs";
 import { foldSkirt, restPose } from "./shore-rest.mjs";
 import { faceWear, noseRows, portraitEnd, portraitView, shapePortrait } from "./render/face-view.mjs";
 import { panelEnds, portraitInk } from "./render/portrait-ink.mjs";
-import { sculptLocks } from "./render/sculpt-locks.mjs";
 import { beardSpans, laneCoordinates, panels } from "./render/fiber-paths.mjs";
 import { garmentWear } from "./render/garment-wear.mjs";
 import { wrapKit } from "./shore-wraps.mjs";
@@ -400,9 +399,6 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     const positions = floats(a.POSITION);
     const indices = accessors[part.indices];
     const rawIndices = new Uint16Array(buffer, offset(indices), indices.count);
-    if (fibers && part.material === 0) {
-      sculptLocks(positions, floats(a.NORMAL), fibers, rawIndices, appearance);
-    }
     const embroidery = fibers && sculptDrapery({
       positions, normals: floats(a.NORMAL), colors: floats(a.COLOR_0), fibers, appearance,
       indices: rawIndices,

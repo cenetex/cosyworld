@@ -35,37 +35,37 @@ function scars({ roll, stroke }, x0, x1, y0, y1, z) {
   }
 }
 
-function greatBlock(art, { x0, x1, y0, y1, z, depth }) {
-  const face = giant.faces[Math.floor(art.roll() * giant.faces.length)];
+function greatBlock(art, { x0, x1, y0, y1, z, depth, tones = giant }) {
+  const face = tones.faces[Math.floor(art.roll() * tones.faces.length)];
   const front = z + (art.roll() - .5) * .08;
-  slab(art, chipped(art.roll, x0 + .025, x1 - .025, y0 + .02, y1 - .02, .11), front, depth, { ...giant, face });
+  slab(art, chipped(art.roll, x0 + .025, x1 - .025, y0 + .02, y1 - .02, .11), front, depth, { ...tones, face });
   scars(art, x0, x1, y0, y1, front);
 }
 
-export function blockCourses(art, { x0, x1, base, heights, z, depth = 1.15, turn = 0 }) {
+export function blockCourses(art, { x0, x1, base, heights, z, depth = 1.15, turn = 0, tones = giant }) {
   let y = base;
   heights.forEach((h, row) => {
-    art.quad([x0 + .02, y, z - .16], [x1 - .02, y, z - .16], [x1 - .02, y + h, z - .16], [x0 + .02, y + h, z - .16], giant.dark);
+    art.quad([x0 + .02, y, z - .16], [x1 - .02, y, z - .16], [x1 - .02, y + h, z - .16], [x0 + .02, y + h, z - .16], tones.dark);
     const span = x1 - x0;
     const cuts = span > 3.2 ? [x0, x0 + span * (((row + turn) % 2 ? .36 : .64) + (art.roll() - .5) * .12), x1] : [x0, x1];
-    for (let i = 1; i < cuts.length; i++) greatBlock(art, { x0: cuts[i - 1], x1: cuts[i], y0: y, y1: y + h, z, depth });
+    for (let i = 1; i < cuts.length; i++) greatBlock(art, { x0: cuts[i - 1], x1: cuts[i], y0: y, y1: y + h, z, depth, tones });
     y += h;
   });
-  art.quad([x0, y, z - .16], [x1, y, z - .16], [x1, y, z - depth], [x0, y, z - depth], giant.side);
+  art.quad([x0, y, z - .16], [x1, y, z - .16], [x1, y, z - depth], [x0, y, z - depth], tones.side);
 }
 
-export function greatFrame(art, { x: cx, width, height, jamb, lintel, reach, z, depth, base }) {
+export function greatFrame(art, { x: cx, width, height, jamb, lintel, reach, z, depth, base, tones = giant }) {
   const half = width / 2, out = half + jamb, top = base + height, l = out + reach;
   for (const s of sides) {
     const pts = [[s * half, base], [s * out, base], [s * (out - .08), base + height], [s * (half - .08), base + height]]
       .map(([u, v]) => [cx + u, v]);
-    slab(art, s > 0 ? pts : [pts[1], pts[0], pts[3], pts[2]], z, depth, giant, .12, 3);
+    slab(art, s > 0 ? pts : [pts[1], pts[0], pts[3], pts[2]], z, depth, tones, .12, 3);
     for (let i = 0; i < 22; i++) {
       const u = cx + s * (half + .05 + art.roll() * .16), y = base + .7 + art.roll() * .8;
-      art.stroke([[u, y, z + .01], [u + s * .015, y + .2, z + .01]], giant.worn, 3 + art.roll() * 4);
+      art.stroke([[u, y, z + .01], [u + s * .015, y + .2, z + .01]], tones.worn, 3 + art.roll() * 4);
     }
   }
-  slab(art, chipped(art.roll, cx - l, cx + l, top + .02, top + lintel, .2), z + .12, depth + .2, giant, .14, 3.4);
+  slab(art, chipped(art.roll, cx - l, cx + l, top + .02, top + lintel, .2), z + .12, depth + .2, tones, .14, 3.4);
   art.stroke([[cx - l + .25, top + lintel * .34, z + .13], [cx + l - .25, top + lintel * .34, z + .13]], ink, 2);
 }
 
@@ -161,26 +161,6 @@ export function ladder({ stroke }, { x, base, z, height, lean = .35, width = .46
   for (let t = .3 / height; t < .98; t += .3 / height) stroke([rail(-1, t), rail(1, t)], human.timberLit, 6);
 }
 
-export function emberCurtain({ quad, stroke }, { x, base, z, height, left, right, width }) {
-  const hues = ["#ff9e3c", "#f8842f", "#ea6c28", "#d05724", "#a8421f"];
-  for (const [side, inner] of [[-1, left], [1, right]]) {
-    const near = t => {
-      const i = Math.min(inner.length - 2, Math.floor(t * (inner.length - 1))), u = t * (inner.length - 1) - i;
-      return inner[i] + (inner[i + 1] - inner[i]) * u;
-    };
-    const edge = (t, i) => x + side * (near(t) + (width - near(t)) * i / 4);
-    for (let j = 0; j < 8; j++) {
-      const t0 = j / 8, t1 = (j + 1) / 8;
-      for (let i = 0; i < 4; i++)
-        quad([edge(t0, i), base + height * t0, z], [edge(t0, i + 1), base + height * t0, z],
-          [edge(t1, i + 1), base + height * t1, z], [edge(t1, i), base + height * t1, z],
-          hues[Math.min(4, Math.floor(j / 2) + i % 2)], 4);
-    }
-    for (let i = 0; i <= 4; i++)
-      stroke(range(9).map(j => [edge(j / 8, i), base + height * j / 8, z + .01]), "#8a3a22", i ? 2 : 3.2);
-  }
-}
-
 export function greatJarHome(art, { x, base, z, radius, height, night }) {
   const { turn, block, stroke, triangle } = art;
   const shape = [[0, .55], [.18, .86], [.42, 1], [.62, .97], [.8, .74], [.9, .46], [.98, .52], [1, .5]];
@@ -212,6 +192,26 @@ export function washLine({ stroke, quad, roll }, from, to, sag = .28) {
     quad([b[0], b[1] - drop, b[2] + .01], [a[0], a[1] - drop * .86, a[2] + .01], [a[0], a[1], a[2] + .01], [b[0], b[1], b[2] + .01], c);
     stroke([[a[0], a[1] - drop * .86, a[2] + .02], [b[0], b[1] - drop, b[2] + .02]], "#4a3038", 1.6);
   });
+}
+
+export function emberCurtain({ quad, stroke }, { x, base, z, height, left, right, width }) {
+  const hues = ["#ff9e3c", "#f8842f", "#ea6c28", "#d05724", "#a8421f"];
+  for (const [side, inner] of [[-1, left], [1, right]]) {
+    const near = t => {
+      const i = Math.min(inner.length - 2, Math.floor(t * (inner.length - 1))), u = t * (inner.length - 1) - i;
+      return inner[i] + (inner[i + 1] - inner[i]) * u;
+    };
+    const edge = (t, i) => x + side * (near(t) + (width - near(t)) * i / 4);
+    for (let j = 0; j < 8; j++) {
+      const t0 = j / 8, t1 = (j + 1) / 8;
+      for (let i = 0; i < 4; i++)
+        quad([edge(t0, i), base + height * t0, z], [edge(t0, i + 1), base + height * t0, z],
+          [edge(t1, i + 1), base + height * t1, z], [edge(t1, i), base + height * t1, z],
+          hues[Math.min(4, Math.floor(j / 2) + i % 2)], 4);
+    }
+    for (let i = 0; i <= 4; i++)
+      stroke(range(9).map(j => [edge(j / 8, i), base + height * j / 8, z + .01]), "#8a3a22", i ? 2 : 3.2);
+  }
 }
 
 export function brokenPillar(art, { x, base, z, radius, height }) {

@@ -107,6 +107,10 @@ vec2 dryBrush(){
 }
 
 float deepSkin(vec3 a){return 1.-smoothstep(.34,.58,dot(a,vec3(.3,.55,.15)));}
+float neckShade(vec3 p){
+  float side=sqrt(p.x*p.x+7.)-2.65, back=max(0.,4.-p.z);
+  return p.y-.3*side-.3*back*back/(back+3.);
+}
 vec3 skinTone(vec3 a){return a*mix(vec3(1.),vec3(1.04,1.16,1.16),deepSkin(a));}
 
 vec3 features(vec3 a){
@@ -238,7 +242,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
       float line=smoothstep(-pen-soft,-pen+soft,reach)*(1.-smoothstep(pen-soft,pen+soft,reach));
       c=mix(c,albedo*shadow,.7*line*far.y);
     }
-    edge*=.33*(1.-bridge);
+    edge=.33*(1.-bridge)*(1.-smoothstep(.02,.15,facing));
     rake=0.;
     dry=0.;
   }else if(panel==2||panel==3){
@@ -285,7 +289,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
       c=mix(c,thread*(.57+.43*lit),gold*.72);
     }
   }else if(garment && surface==32.){
-    float jaw=smoothstep(-15.3,-14.1,paper.y+.43*abs(paper.x)-.6*paper.z)*(1.-smoothstep(12.,17.,abs(paper.x)));
+    float jaw=smoothstep(-15.2,-14.5,neckShade(paper))*(1.-smoothstep(12.,17.,abs(paper.x)));
     vec3 warmth=mix(vec3(1.09,.98,.87),vec3(.76,.67,.71),dusk);
     vec3 shadow=mix(vec3(.76,.55,.52),vec3(.35,.31,.48),dusk);
     c=skinTone(albedo)*mix(warmth,shadow,max(.85*(1.-lit),jaw));
@@ -311,7 +315,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     c*=1.+.24*smoothstep(.7,.93,shine);
     c+=.2*smoothstep(.94,.99,shine)*mix(vec3(1.,.88,.62),vec3(.7,.82,1.),dusk);
   }else if(part==0){
-    float jaw=smoothstep(-15.3,-14.1,paper.y+.43*abs(paper.x)-.6*paper.z);
+    float jaw=smoothstep(-15.2,-14.5,neckShade(paper));
     float skin=smoothstep(.09,.2,albedo.r-albedo.b)*smoothstep(.36,.42,albedo.b/max(.05,albedo.r))*(1.-smoothstep(-2.,2.,paper.y));
     float neck=smoothstep(-34.,-27.,paper.y)*(1.-smoothstep(-4.,0.,paper.y))*
                (1.-smoothstep(12.,17.,abs(paper.x)))*smoothstep(.09,.2,albedo.r-albedo.b);

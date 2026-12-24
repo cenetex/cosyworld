@@ -1,7 +1,7 @@
 {
   "pack": "greek-drama",
   "name": "The Wine-Dark Sea",
-  "revision": 126,
+  "revision": 127,
   "entry": "greek-harbor",
   "entries": [
     {
@@ -2158,8 +2158,8 @@
       {
         "from": "greek-trachis",
         "to": "greek-oeta",
-        "kind": "exit",
-        "gate": null
+        "kind": "route",
+        "gate": "route:greek-trachis>greek-oeta"
       },
       {
         "from": "greek-trachis",
@@ -2467,6 +2467,57 @@
         ],
         "live": [],
         "prerequisites": {}
+      },
+      {
+        "id": "route:greek-trachis>greek-oeta",
+        "kind": "route",
+        "title": "House at Trachis to The Oeta Road",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "not",
+                  "of": [
+                    {
+                      "op": "atom",
+                      "atom": "weather(condition=rain,place=greek-oeta)"
+                    }
+                  ]
+                },
+                {
+                  "op": "atom",
+                  "atom": "item_at(item=greek-provisions,place=greek-trachis)"
+                }
+              ]
+            }
+          ]
+        },
+        "words": "(not (The Oeta Road has rain weather) or Travel Provisions lies at House at Trachis)",
+        "ids": "(not (greek-oeta has rain weather) or greek-provisions lies at greek-trachis)",
+        "latch": [],
+        "live": [
+          "item_at(item=greek-provisions,place=greek-trachis)",
+          "weather(condition=rain,place=greek-oeta)"
+        ],
+        "follows": "live",
+        "seal": {
+          "kind": "item",
+          "target": "greek-provisions"
+        },
+        "prerequisites": {
+          "item": [
+            "greek-bread",
+            "greek-figs",
+            "greek-grapes",
+            "greek-provisions",
+            "greek-water-jar",
+            "greek-wheat",
+            "greek-wine-skin"
+          ]
+        }
       },
       {
         "id": "route:greek-academy>greek-academy-porch",
@@ -24282,7 +24333,8 @@
           "act:greek-helen-egypt-passage",
           "act:greek-helen-troy-passage",
           "lane:greek-ship:greek-harbor>greek-piraeus",
-          "resident:greek-patroclus"
+          "resident:greek-patroclus",
+          "route:greek-trachis>greek-oeta"
         ]
       },
       {
@@ -27399,6 +27451,11 @@
         "place:greek-fates-terrace",
         "resident:undefined"
       ],
+      "route:greek-trachis>greek-oeta": [
+        "item:greek-provisions",
+        "place:greek-trachis",
+        "resident:undefined"
+      ],
       "route:greek-underworld>greek-aether-bank": [
         "item:greek-jurors-pay",
         "resident:undefined"
@@ -29122,6 +29179,11 @@
       "class": "live",
       "words": "greek-provisions lies at greek-ship"
     },
+    "item_at(item=greek-provisions,place=greek-trachis)": {
+      "kind": "item_at",
+      "class": "live",
+      "words": "greek-provisions lies at greek-trachis"
+    },
     "item_at(item=greek-shelter-blanket,place=greek-ajax-grave)": {
       "kind": "item_at",
       "class": "live",
@@ -29446,6 +29508,11 @@
       "kind": "visited",
       "class": "latch",
       "words": "the traveler has been to greek-aether-reeds"
+    },
+    "weather(condition=rain,place=greek-oeta)": {
+      "kind": "weather",
+      "class": "live",
+      "words": "greek-oeta has rain weather"
     }
   },
   "conditionKinds": [
@@ -29479,6 +29546,7 @@
     "talked",
     "traveler_is",
     "trusted",
-    "visited"
+    "visited",
+    "weather"
   ]
 }

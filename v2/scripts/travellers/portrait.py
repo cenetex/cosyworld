@@ -267,7 +267,7 @@ def hair(body, trim, recipe, rng):
     q *= scale
     body.p[section] = world(q)
     body.normal[section] = unit(body.normal[section] @ rot / scale) @ rot.T
-    body.color[section] = (0.52 if lifted else 0.7) * tint
+    body.color[section] = (0.66 if lifted else 0.8) * tint
     # Each resident picks one of four reusable profiles. Only the crown and
     # fringe vary. The tail and braid keep their original attachment points.
     variant = recipe.get("hairVariant", 0)

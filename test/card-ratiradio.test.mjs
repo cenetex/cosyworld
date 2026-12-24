@@ -352,9 +352,9 @@ it("draws every locked way and the sealed Raven as a box that says what opens it
   const s = fixture();
   const expected = [
     ["staff-kitchen", "dispatch-window", /Red Beanie/u],
-    ["dispatch-window", "listening-room", /Thermos.*Dispatch Window/u],
+    ["dispatch-window", "listening-room", /Thermos here/u],
     ["listening-room", "broadcast-booth", /Raven Figurine/u],
-    ["listening-room", "raven", /Glass.*Listening Room/u],
+    ["listening-room", "raven", /Glass here/u],
   ];
   for (const [from, card, reason] of expected) {
     s.actors.vale.place = id(from);

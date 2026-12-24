@@ -188,6 +188,15 @@ body:not([data-dream-reading]) .stage:not([data-place-covered="true"]) > .stage-
     var(--tod-shade, #808080);
   mix-blend-mode: hard-light;
 }
+.stage[data-weather="rain"]:not([data-exposure="underground"], [data-indoors], [data-place-covered="true"], [data-shore-dry]) > .stage-grade {
+  display: block;
+}
+.stage[data-weather="rain"]:not([data-exposure="underground"], [data-indoors], [data-shore-dry]) > .stage-grade::before {
+  background:
+    linear-gradient(rgb(120 126 148) 14%, rgb(120 126 148 / 0.25) 24%, rgb(146 128 156 / 0.16) 60%),
+    rgb(128 128 128 / var(--tod-desat, 0));
+  mix-blend-mode: color;
+}
 @keyframes scene-rain {
   to {
     transform: translate(-10px, 39px);

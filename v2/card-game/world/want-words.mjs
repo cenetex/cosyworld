@@ -39,7 +39,7 @@ export const joinWants = (wants, say) =>
 export function wantWords(
   want,
   known = () => true,
-  { approach = null, cards = TABLE } = {},
+  { approach = null, cards = TABLE, here = null } = {},
 ) {
   if (!want) return "nothing in particular";
   if (want.kind === "connect") return "introduce two people";
@@ -51,9 +51,11 @@ export function wantWords(
         : UNKNOWN[cards.kind(id)];
   const list = (ids) => [...new Set(ids.map(name))].join(", ");
   const near = (word, id) =>
-    id == null || known(id) || cards.kind(id) !== "place"
-      ? `${word} ${name(id, "place")}`
-      : name(id);
+    id != null && id === here
+      ? "here"
+      : id == null || known(id) || cards.kind(id) !== "place"
+        ? `${word} ${name(id, "place")}`
+        : name(id);
   const step = want.step,
     what = want.tag && want.kind === "item" ? `something ${want.tag}` : name(want.target, want.kind),
     cold = want.target != null && !want.tag && !known(want.target),

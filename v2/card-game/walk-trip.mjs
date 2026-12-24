@@ -1,4 +1,5 @@
 import { wideFrame } from "./realms/pond-camera.mjs";
+import { roadCamera } from "./landscape/road-sets.mjs";
 import { groupClose } from "./shore-route.mjs";
 import { shotAt, wholePlan } from "./walk-plan.mjs";
 import { directWalk, loweredEye, roadStops, turningMs, viewfinder } from "./walk-shots.mjs";
@@ -34,9 +35,10 @@ export function planTrip(walk, region, { w, h, floor, slots, figures }, scenery,
     return best * length / 160;
   });
   const own = roadView(walk.route?.link, place);
+  const painted = walk.route?.road && roadCamera(walk.route.road, view);
   const sight = scenery && walkSight(scenery, [...[0, 1, ...roadStops(cuts), ...gate?.map(at => at / length) ?? []].map(place),
     ...own ? [own.eye, own.aim].map(([x, , z]) => ({ x, z })) : []]);
-  let plan = directWalk({ length, visit, kind: walk.route?.kind, gate, cuts, figures, place, rests: [follow(0), follow(1)], view, own, sight });
+  let plan = directWalk({ length, visit, kind: walk.route?.kind, gate, cuts, figures, place, rests: [follow(0), follow(1)], view, own, painted, sight });
   if (plan.shots[0].name !== "whole") return plan;
   plan = wholePlan(length, turningMs(s => follow(s)[3], plan), plan.shots[0].pace);
   plan.shots[0].camera = (k, point, s) => loweredEye(follow(s), point, s, view);

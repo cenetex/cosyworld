@@ -450,7 +450,7 @@
       "schemaVersion": 1,
       "id": "greek-drama",
       "packId": "cosyworld.greek-drama",
-      "revision": 126,
+      "revision": 127,
       "mythic": {
         "oaths": {
           "contested": [
@@ -1421,7 +1421,6 @@
         "greek-trachis": {
           "name": "House at Trachis",
           "exits": [
-            "greek-oeta",
             "greek-pherae",
             "greek-road-oeta-pass"
           ],
@@ -7948,6 +7947,36 @@
         }
       },
       "routes": [
+        {
+          "from": "greek-trachis",
+          "to": "greek-oeta",
+          "requires": [
+            {
+              "kind": "any",
+              "conditions": [
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "weather",
+                    "place": "greek-oeta",
+                    "condition": "rain"
+                  }
+                },
+                {
+                  "kind": "item_at",
+                  "item": "greek-provisions",
+                  "place": "greek-trachis"
+                }
+              ]
+            }
+          ],
+          "sealed": {
+            "quest": {
+              "kind": "item",
+              "target": "greek-provisions"
+            }
+          }
+        },
         {
           "from": "greek-academy",
           "to": "greek-academy-porch",
