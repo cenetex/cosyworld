@@ -159,6 +159,18 @@ it("never shows the edge of a painted sky from the road", () => {
   expect(sight.tears(camera, view.skyline(camera), .5)).toBe(false);
 });
 
+it("uses a link's own road view only when it frames the walker", () => {
+  const view = viewfinder(1280, 800, shoreFloor(800)), trip = road(0, 40);
+  const eyeOf = own => {
+    const { shot } = film(directWalk({ ...trip, view, own })).find(frame => frame.shot.name === "road");
+    return shot.camera(0, trip.place(shot.center), shot.center).slice(0, 3);
+  };
+  const own = { eye: [19, 3, 14], aim: [20, 1, 0], lens: 1.2, center: .5 };
+  expect(eyeOf(own)).toEqual(own.eye);
+  const lost = { ...own, eye: [60, 3, 14], aim: [60, 1, 0] };
+  expect(eyeOf(lost)).not.toEqual(lost.eye);
+});
+
 it("gives a long turn enough time to stay slow", () => {
   const plan = wholePlan(5), yaw = s => heading(90) * s;
   const slow = wholePlan(5, turningMs(yaw, plan));

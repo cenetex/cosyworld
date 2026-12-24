@@ -26,7 +26,18 @@ export function viewfinder(w, h, floor) {
       return [s + side * c, rise, side * s - c].map(v => 400 * v);
     }));
   }
-  return { w, h, project, seen, skyline };
+  function foreground(camera, point, across = 6, down = 6) {
+    const [x, y, z, yaw] = camera, c = Math.cos(yaw), s = Math.sin(yaw);
+    const { left, top, depth, pixels } = project({ x: x + s, y, z: z - c }, camera), scale = pixels * depth;
+    const near = .6 * Math.hypot(point.x - x, point.z - z), low = point.y + .3 - y;
+    return Array.from({ length: across * down }, (_, i) => {
+      const side = ((i % across + .5) / across * w - left) / scale;
+      const rise = (top - (Math.floor(i / across) + .5) / down * h) / scale;
+      const far = rise * near < low ? Math.max(0, low / rise) : near;
+      return [x + far * (s + side * c), y + far * rise, z + far * (side * s - c)];
+    });
+  }
+  return { w, h, project, seen, skyline, foreground };
 }
 
 export function hides({ x, z }, eye, point) {
@@ -74,7 +85,7 @@ function roadside(view, middle, next, yaw, pixels, rise) {
     eye[2] + .4 * (point.z - middle.z), yaw, 1, eye[5]];
 }
 
-export function directWalk({ length, visit = 0, kind, gate, cuts, figures = [], place, rests, view, sight = { blocks: () => false, tears: () => false } }) {
+export function directWalk({ length, visit = 0, kind, gate, cuts, figures = [], place, rests, view, own, sight = { blocks: () => false, tears: () => false } }) {
   const during = (shot, k) => shotAt({ shots: [{ ...shot, start: 0 }], length }, k * shot.ms);
   function look(shot, camera) {
     const at = k => place(during(shot, k).s);
@@ -96,11 +107,21 @@ export function directWalk({ length, visit = 0, kind, gate, cuts, figures = [], 
     const { s, blend } = during(shot, k), point = place(s), eye = camera(k, point);
     return [.75, 1.55].every(up => !sight.blocks(eye, [point.x, point.y + up, point.z], blend));
   });
+  const looms = ({ shot, camera }) => 30 * Math.max(0, [0, .5, 1].reduce((sum, k) => {
+    const { s, blend } = during(shot, k), point = place(s), eye = camera(k, point), ahead = view.foreground(eye, point);
+    return sum + ahead.filter(at => sight.blocks(eye, at, blend)).length / ahead.length;
+  }, 0) / 3 - .04);
   const jars = (a, b) => 5 * !differs(a.ends[1], b.ends[0]) + 5 * (a.side * b.side < 0);
   function choose(options, taste) {
-    const ranked = options.map(option => ({ option, cost: taste(option) + 20 * lost(option) + 4 * masked(option) }))
+    const ranked = options.map(option => ({ option, cost: taste(option) + 20 * lost(option) + 8 * masked(option) }))
       .sort((a, b) => a.cost - b.cost);
-    const best = ranked.slice(0, 40).find(({ option }) => open(option));
+    let best;
+    for (const { option, cost } of ranked.slice(0, 40)) {
+      if (cost >= best?.total) break;
+      if (!open(option)) continue;
+      const total = cost + looms(option);
+      if (!best || total < best.total) best = { option, cost, total };
+    }
     return { ...(best ?? ranked[0]).option, clean: best?.cost < 5 };
   }
   function ending(shot, far) {
@@ -118,6 +139,11 @@ export function directWalk({ length, visit = 0, kind, gate, cuts, figures = [], 
     }));
     const whole = views.filter(({ camera }) => !sight.tears(camera(.5, at), view.skyline(camera(.5, at)), during(shot, .5).blend));
     return whole.length || shot.name === "road" ? whole : views;
+  }
+  function chosen(shot, { eye: [x, y, z], aim: [a, b, c], lens, center }) {
+    const camera = [x, y, z, Math.atan2(a - x, z - c), lens, 0];
+    camera[5] = .5 - view.project({ x: a, y: b, z: c }, camera).top / view.h;
+    return look({ ...shot, center }, () => [...camera]);
   }
   function direct(plan) {
     const { shots } = plan;
@@ -144,9 +170,10 @@ export function directWalk({ length, visit = 0, kind, gate, cuts, figures = [], 
     }
     Object.assign(arrive, { camera: after.camera, cut: true });
     if (!road) return plan;
+    const given = own && choose([chosen(road, own)], option => jars(before, option) + jars(option, after));
     const goal = view.w < view.h ? .35 : .75, small = Math.min(before.ends[1].pixels, after.ends[0].pixels);
     const stops = roadStops(cuts), options = stops.flatMap(center => aside({ ...road, center }, small, [[1.1, 1.4], [1.5, 1.4], [1.7, 2.9]]));
-    const middle = options.length && choose(options, option =>
+    const middle = given?.clean ? given : options.length && choose(options, option =>
       jars(before, option) + jars(option, after) + Math.abs(Math.abs(option.side) - goal) +
       .4 * Math.abs(option.yaw) / 65 + Math.abs(option.shot.center - stops[0]) + .2 * (option.rise > 2));
     if (!middle.clean) return direct(walkPlan(length, 1, null, null, cuts));

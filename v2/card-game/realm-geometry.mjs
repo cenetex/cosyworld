@@ -486,8 +486,9 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   if (route && !overland(route) && route.kind !== "cliff")
     for (const batch of buildTerrain(kit => bridge(kit, cells, route))) addPlan(batch, route.link?.scale, temporary);
   for (const { link, offset, phase } of cliffs) {
-    const mask = country.setback(link, offset);
+    const mask = !(link.giant || link.via?.giant) && country.setback(link, offset);
     const open = points => {
+      if (!mask) return true;
       const span = k => points.map(p => p[k] + offset[k]);
       const [x, y, z] = [span(0), span(1), span(2)];
       return !mask(Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y), Math.min(...z), Math.max(...z));
