@@ -1,4 +1,5 @@
 import { samples } from "./relief.mjs";
+import { stairPath } from "./stair-path.mjs";
 import { smoothStep } from "./surfaces.mjs";
 
 const giantRise = 0.96, stepsPerGiant = 6, tread = 0.32;
@@ -20,17 +21,7 @@ export function giantStair(link, center, y, z) {
   for (let k = giants - 2; k >= 0; k--) faces[k] = faces[k + 1] + depths[k % 2];
   const drift = Math.max(0, Math.min(lean, (2 * r - first - run - apron) / Math.ceil(giants / 2)));
   const flights = faces.map((_, k) => ({ a: first + drift * Math.floor(k / 2) + (k % 2) * (run + drift) - r, d: k % 2 ? -1 : 1 }));
-  const points = [[-r, 0, lowZ]], steps = [];
-  const to = (u, h, d, stepped = false) => {
-    const [a, b, c] = points.at(-1);
-    const length = Math.hypot(u - a, h - b, d - c);
-    if (length < 1e-6) return;
-    const count = stepped ? 1 : Math.max(1, Math.ceil(length / 0.8));
-    for (let i = 1; i <= count; i++) {
-      points.push([a + (u - a) * i / count, b + (h - b) * i / count, c + (d - c) * i / count]);
-      steps.push(stepped);
-    }
-  };
+  const { points, to, lay } = stairPath([-r, 0, lowZ]);
   const hairpin = (u, h, d, near, far, bulge = reach) => {
     const mid = (near + far) / 2;
     for (let i = 1; i <= 7; i++) {
@@ -65,8 +56,7 @@ export function giantStair(link, center, y, z) {
   hairpin(end, level, d, faces.at(-1) - turn, faces.at(-1) - rear, crest);
   to(r - 0.2, level, highZ - 0.3);
   to(r, level, highZ);
-  const ends = points.map(([u, h, d]) => [center + side * u, low + h, d]);
-  const decks = steps.map((stepped, i) => ({ a: ends[i], b: ends[i + 1], stepped }));
+  const { ends, decks } = lay(([u, h, d]) => [center + side * u, low + h, d]);
   if (side < 0) {
     ends.reverse();
     decks.reverse();
