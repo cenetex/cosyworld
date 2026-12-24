@@ -105,7 +105,11 @@ pub(super) async fn generate(
             context.speakers.insert(0, id);
         }
     }
-    if !(same_origin(&headers) && valid_context(&context, true)) {
+    if !same_origin(&headers) {
+        return StatusCode::BAD_REQUEST.into_response();
+    }
+    if let Some(part) = fault(&context, true) {
+        voice_scenes::invalid("reflections", part);
         return StatusCode::BAD_REQUEST.into_response();
     }
     // One request at a time per client, and a per-client screening limit,
@@ -123,8 +127,12 @@ pub(super) async fn generate(
     }) {
         return StatusCode::TOO_MANY_REQUESTS.into_response();
     }
-    let Ok(context) = super::screened(context).await else {
-        return StatusCode::BAD_REQUEST.into_response();
+    let context = match super::screened(context).await {
+        Ok(context) => context,
+        Err(failure) => {
+            super::voice_scenes::invalid("reflections", failure.label());
+            return StatusCode::BAD_REQUEST.into_response();
+        }
     };
     let (Some(config), Ok(models)) = (state.ai.as_ref(), state.character_models.as_ref()) else {
         return StatusCode::SERVICE_UNAVAILABLE.into_response();

@@ -52,6 +52,7 @@ struct Totals {
     scenes: BTreeMap<&'static str, BTreeMap<&'static str, u64>>,
     speakers: BTreeMap<&'static str, u64>,
     refused: BTreeMap<&'static str, u64>,
+    invalid: BTreeMap<&'static str, u64>,
     shared: BTreeMap<&'static str, u64>,
 }
 
@@ -59,6 +60,7 @@ static TOTALS: Mutex<Totals> = Mutex::new(Totals {
     scenes: BTreeMap::new(),
     speakers: BTreeMap::new(),
     refused: BTreeMap::new(),
+    invalid: BTreeMap::new(),
     shared: BTreeMap::new(),
 });
 
@@ -77,6 +79,7 @@ pub(super) fn snapshot() -> Value {
                 "by_path": t.scenes,
                 "speakers": t.speakers,
                 "refused": t.refused,
+                "invalid_parts": t.invalid,
                 "shared_plays": t.shared,
             })
         },
@@ -92,6 +95,18 @@ pub(super) fn refused(reason: &'static str) {
         outcome = "refused",
         reason,
         "card voice scene"
+    );
+}
+
+pub(super) fn invalid(path: &'static str, part: &'static str) {
+    add(|t| *t.invalid.entry(part).or_default() += 1);
+    tracing::warn!(
+        feature = "card_voice",
+        path,
+        outcome = "refused",
+        reason = "invalid",
+        part,
+        "card scene failed its check"
     );
 }
 

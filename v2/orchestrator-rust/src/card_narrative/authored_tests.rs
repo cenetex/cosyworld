@@ -301,3 +301,32 @@ fn the_blur_phrases_are_the_file_the_card_game_reads() {
     assert_eq!(file, blurs());
     assert_eq!(file.len(), 4);
 }
+
+#[test]
+fn a_long_speech_heard_told_and_remembered_fits_one_request() {
+    let shared = |text: &&String| {
+        text.ends_with('.')
+            && [Field::Action, Field::Events, Field::Memories]
+                .iter()
+                .all(|&f| catalog().plain[f as usize].atoms.contains(*text))
+    };
+    let atoms = &catalog().plain[Field::Action as usize].atoms;
+    let mut lines: Vec<&String> = atoms.iter().filter(shared).collect();
+    lines.sort_by_key(|line| std::cmp::Reverse(line.len()));
+    let short = lines.iter().rev().find(|line| line.len() > 20).unwrap();
+    for long in lines.iter().take(12) {
+        let said = format!("{long} {short}");
+        let mut budget = Budget::new();
+        for (text, field) in [
+            (said.clone(), Field::Action),
+            (said.clone(), Field::Events),
+            (format!("World: {said}"), Field::Memories),
+        ] {
+            assert_eq!(
+                matched(&text, false, field, &mut budget),
+                Ok(true),
+                "{text}"
+            );
+        }
+    }
+}
