@@ -72,14 +72,16 @@ function showRetry() {
 }
 
 export async function startTable(open) {
+  let stall = false;
   const watch = /^\/make\/?$/u.test(location.pathname) ? null : stalled();
   try {
+    watch?.failed.catch(() => (stall = true));
     await Promise.race([open(), watch?.failed].filter(Boolean));
     tries(0);
   } catch (error) {
     console.error("Could not open the table", error);
     document.body.inert = true;
-    for (let n = tries(); n < START_DELAYS_MS.length; n++) {
+    for (let n = tries(); !(stall && n) && n < START_DELAYS_MS.length; n++) {
       await wait(START_DELAYS_MS[n]);
       if (await reachable()) {
         if (tries(n + 1) === n + 1) return location.reload();

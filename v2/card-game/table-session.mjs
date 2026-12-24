@@ -7,7 +7,7 @@ import { isEmbedPage } from "./embed.mjs";
 
 export async function openTableSession(href, connect = connectSharedWorld) {
   if (globalThis.document?.documentElement)
-    document.documentElement.dataset.tableLoaded = "";
+    document.documentElement.dataset.tableLoaded = "true";
   const params = new URL(href).searchParams;
   const embedded = isEmbedPage(href);
   const tableName = params.get("table");
