@@ -236,6 +236,7 @@ export function createShoreView({
     stage.style.removeProperty("--shore-ground");
     delete canvas.dataset.terrain;
     delete stage.dataset.shoreWalking;
+    delete stage.dataset.shoreDry;
     delete stage.dataset.shoreTarget;
     models?.update(null);
   }
@@ -771,10 +772,13 @@ export function createShoreView({
       gpu.presented = state;
       gpu.darkness = input.trailDarkness;
       const here = { id: state.id, hour: light.hour, mist: dayMist[stage.dataset.exposure] ?? 0,
-        sky: stage.dataset.exposure !== "underground", tidal: /^greek-/.test(state.id) };
+        sky: stage.dataset.exposure !== "underground", tidal: /^greek-/.test(state.id),
+        wet: stage.dataset.weather === "rain" };
       if (walk) walk.leaving ??= gpu.settled ?? here;
       else gpu.settled = here;
       const leaving = walk ? walk.leaving : here;
+      // The stage already holds the next place's weather; rain waits for the cut.
+      stage.toggleAttribute("data-shore-dry", !!walk && t < .5 && here.wet && !leaving.wet);
       gpu.grade = cityGrade(state.id, leaving.id, t);
       gpu.fog = fogView({
         ...fogBetween(leaving, here, t), time, camera, projection: floorMark.projection, air: palette.air,

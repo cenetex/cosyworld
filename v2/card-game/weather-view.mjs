@@ -200,7 +200,8 @@ function animate(layer, weather, ease) {
             : 0,
       };
       state.shown = uniforms;
-      if (!renderer.draw(uniforms, time, true)) return lost();
+      const dry = stage.hasAttribute("data-shore-dry");
+      if (!renderer.draw(dry ? { ...uniforms, rain: 0, cloud: 0, mist: 0 } : uniforms, time, true)) return lost();
       const { rain, cloud, mist } = uniforms;
       if (
         !reducedMotion.matches &&

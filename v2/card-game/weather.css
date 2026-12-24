@@ -190,10 +190,10 @@ body:not([data-dream-reading]) .stage:not([data-place-covered="true"]) > .stage-
 }
 /* Rain takes the blue out of the sky: hue only, so the painting keeps its
    light and dark, and faces below the sky keep their colour. */
-.stage[data-weather="rain"]:not([data-exposure="underground"], [data-indoors], [data-place-covered="true"]) > .stage-grade {
+.stage[data-weather="rain"]:not([data-exposure="underground"], [data-indoors], [data-place-covered="true"], [data-shore-dry]) > .stage-grade {
   display: block;
 }
-.stage[data-weather="rain"]:not([data-exposure="underground"], [data-indoors]) > .stage-grade::before {
+.stage[data-weather="rain"]:not([data-exposure="underground"], [data-indoors], [data-shore-dry]) > .stage-grade::before {
   background:
     linear-gradient(rgb(120 126 148) 14%, rgb(120 126 148 / 0.25) 24%, rgb(146 128 156 / 0.16) 60%),
     rgb(128 128 128 / var(--tod-desat, 0));
