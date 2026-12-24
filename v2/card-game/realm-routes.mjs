@@ -9,6 +9,7 @@ import { worldOrigin as compass } from "./landscape/bearings.mjs";
 import { sceneLink, scenes } from "./shore-scenes.mjs";
 import { bearing, countryRoad, cutTrack, exitWalk, inView, laneAngle, legWalk, roadShot } from "./landscape/cuts.mjs";
 import { gather, placeSets } from "./landscape/sets.mjs";
+import { roadCamera, roadSets } from "./landscape/road-sets.mjs";
 import { berth, berthShift, gangplank } from "./landscape/gangplank.mjs";
 import { gateway, throughGate } from "./landscape/gateways.mjs";
 import { bankHeight, quayHeight, smoothStep } from "./landscape/surfaces.mjs";
@@ -78,7 +79,7 @@ export function cutLink(a, b) {
 
 const lands = [/^greek-(aether|underworld)/, /^(greek-|theban)/, /^solar-/, /^hoppycat-/, /^willows-/, /^wilderness-/, /^elysium-/];
 const landOf = keys => (lands.findIndex(land => land.test(keys[0])) + 1 || 5.5);
-let shifts;
+let shifts, roadShifts;
 function settle() {
   const spots = new Map(), joins = [];
   for (const id of realmPlaces) {
@@ -88,7 +89,18 @@ function settle() {
   }
   for (const { from, to, voyage } of realmPaths.values())
     if (!voyage && !berth(from, to) && !cutLink(from, to)) joins.push([plot(stageOf(from)), plot(stageOf(to))]);
-  return placeSets(gather(spots.keys(), joins), key => spots.get(key), landOf);
+  const placed = placeSets(gather(spots.keys(), joins), key => spots.get(key), landOf);
+  const south = Math.min(...[...placed].flatMap(([key, shift]) => spots.get(key).map(p => p[2] + shift[2])));
+  const extent = name => roadSets[name].extent;
+  const roads = placeSets(Object.keys(roadSets).map(name => [name]), extent, () => 1);
+  const north = Math.max(...[...roads].flatMap(([name, shift]) => extent(name).map(p => p[2] + shift[2])));
+  roadShifts = new Map([...roads].map(([name, [x, y, z]]) => [name, [x, y, z + south - north - apart]]));
+  return placed;
+}
+const apart = 320;
+export function roadOrigin(name) {
+  shifts ??= settle();
+  return roadShifts.get(name);
 }
 function shiftOf(id) {
   shifts ??= settle();
@@ -354,13 +366,10 @@ function cutTrip(a, b, kind) {
   const through = roadShot(a.id, b.id);
   let road;
   if (through) {
-    const way = Math.sign(heading(b.id)[0] - heading(a.id)[0]) || 1;
-    const ways = [...realmPaths.values()].flatMap(({ from, to }) => from === through ? [to] : to === through ? [from] : []);
-    const side = s => ways.find(id => cutLink(through, id) && routeSign(through, id) === s);
-    const exits = [side(-way), side(way)];
-    const site = { id: through, region: { streamed: true } };
-    shots.push({ points: local([...exitTo(through, exits[0]).reverse(), ...exitTo(through, exits[1]).slice(1)]) });
-    road = { site, offset: worldOrigin(site).map((v, i) => v - origin[i]), exits };
+    const [x, , z] = roadOrigin(through.set), offset = [x - origin[0], 0, z - origin[2]];
+    const points = roadSets[through.set].path.map(p => p.map((v, i) => v + offset[i]));
+    shots.push({ points: routeSign(a.id, b.id) > 0 ? points : points.reverse() });
+    road = { set: through.set, view: through.view ?? "main", offset };
   }
   shots.push({ points: local(back.points.reverse()), open: open(b.id, back) });
   const film = cutTrack(shots.map(shot => shot.points));
@@ -385,6 +394,10 @@ function cutTrip(a, b, kind) {
     },
     camera({ u, departureSlot, lastSlot }, w, h, floor) {
       if (u >= film.cuts.at(-1)) return b.region.camera({ ...b, lastSlot }, w, h, floor);
+      if (road && u >= film.cuts[0]) {
+        const finder = { w, h, project: (point, eye) => projectFoot(point, eye, w, h, floor) };
+        return roadCamera(road, finder)(0, film.point(u));
+      }
       return a.region.camera({ ...a, lastSlot: departureSlot }, w, h, floor).map((v, i) => v + (shift[i] ?? 0));
     },
   };
