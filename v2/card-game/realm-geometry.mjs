@@ -25,6 +25,7 @@ import { floorMarks, floorMesh, floorSupport } from "./realms/stage-floor.mjs";
 import { project, unprojectFloor } from "./realms/pond-camera.mjs";
 import { painter } from "./realms/pond-paint.mjs";
 import { stagePalette } from "./stage-light-view.mjs";
+import { fadePalette } from "./stage-palette.mjs";
 import { smoothStep } from "./landscape/surfaces.mjs";
 import { placement } from "./shore-route.mjs";
 import { routeSite } from "./realm-scenes.mjs";
@@ -682,7 +683,7 @@ export function sharedRooms(gl) {
         w,
         h,
         {
-          palette: stagePalette(stage),
+          palette: fadePalette(state.departurePaint, state.paint = stagePalette(stage), skyMix),
           astro: state.astro,
           origin: data.subarray(136, 139),
           realm: Math.max(0, skyTo), skyFrom, skyTo, skyMix,

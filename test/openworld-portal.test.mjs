@@ -8,7 +8,7 @@ import { backdrop } from "../v2/card-game/scene.mjs";
 import { isNight } from "../v2/card-game/daylight.mjs";
 import { realmPaths } from "../v2/card-game/realm-routes.mjs";
 import { cityGrade, cityOf } from "../v2/card-game/city-grades.mjs";
-import { dayMist, fogAt } from "../v2/card-game/black-fog.mjs";
+import { dayMist, fogAt, fogBetween } from "../v2/card-game/black-fog.mjs";
 import { hourOf, lightAt, scenePalette } from "../v2/card-game/stage-light.mjs";
 import { realmSite } from "../v2/card-game/realm-scenes.mjs";
 
@@ -185,7 +185,8 @@ it("blends skies and haze from departure through the first landed frame", () => 
   const gl = { canvas: { dataset: {} }, draw: vi.fn() };
   const rooms = sharedRooms(gl);
   const stage = { dataset: { shoreWalking: "" }, querySelectorAll: () => [] };
-  const state = { id: "greek-jocasta-rooms", actors: [], departureHaze: 1 };
+  const night = scenePalette(lightAt(0));
+  const state = { id: "greek-jocasta-rooms", actors: [], departureHaze: 1, departurePaint: night };
   const data = new Float32Array(140);
   const draw = t => {
     data[139] = t;
@@ -194,13 +195,22 @@ it("blends skies and haze from departure through the first landed frame", () => 
   };
   const target = { part: {}, current: true, realm: 1, phase: 2 };
   rooms.mount([{ departing: true, realm: 4, part: {}, phase: 1 }, target]);
-  expect(draw(0)).toMatchObject({ skyFrom: 4, skyTo: 1, skyMix: 0, haze: 1 });
+  expect(draw(0)).toMatchObject({ skyFrom: 4, skyTo: 1, skyMix: 0, haze: 1, palette: night });
   expect(draw(.5)).toMatchObject({ skyMix: .5, haze: .5 });
-  expect(draw(1)).toMatchObject({ skyTo: 1, skyMix: 1, haze: 0 });
+  expect(gl.draw.mock.lastCall[4].palette.sky).toBeCloseTo((night.sky + state.paint.sky) / 2);
+  expect(draw(1)).toMatchObject({ skyTo: 1, skyMix: 1, haze: 0, palette: state.paint });
+  expect(state.paint.sky).toBeLessThan(night.sky);
   rooms.mount([target]);
   expect(draw(1)).toMatchObject({ skyTo: 1, skyMix: 1, haze: 0 });
   expect(draw(0)).toMatchObject({ skyFrom: -1, skyMix: 0 });
   rooms.dispose();
+});
+
+it("keeps the open sky and the tide of the place being left until halfway", () => {
+  const cave = { hour: 9, mist: 0, sky: false, tidal: true }, shore = { ...cave, sky: true };
+  expect(fogBetween(cave, shore, 0)).toMatchObject({ sky: false, tidal: false });
+  expect(fogBetween(cave, shore, 1)).toMatchObject({ sky: true, tidal: true });
+  expect(fogBetween(shore, cave, .4)).toMatchObject({ sky: true, tidal: true });
 });
 
 function paintScene(gl, w, h) {

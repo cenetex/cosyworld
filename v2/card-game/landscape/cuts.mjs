@@ -18,7 +18,7 @@ export const inView = (a, b) => joined.has(pair(a, b)) || !!gateway(a, b) ||
 export const countryRoad = (a, b) => country.has(pair(a, b));
 export const roadShot = (a, b) => roadShots.get(pair(a, b));
 
-const reach = 8.5, turn = 2.2;
+const reach = 8.5, behind = 1.3, turn = 2.2;
 const degrees = Math.PI / 180;
 const lanes = [-28, 0, 28, 54].map(angle => angle * degrees);
 
@@ -64,15 +64,16 @@ const strip = points => {
 
 export function cutTrack(pieces) {
   let length = 0;
-  const parts = pieces.map(points => {
-    const part = { start: length, ...strip(points) };
-    length += part.length;
+  const parts = pieces.map((points, i) => {
+    const part = { start: length, from: i ? behind : 0, ...strip(points) };
+    length += part.length - part.from;
     return part;
   });
   const at = u => {
     const d = Math.max(0, Math.min(1, u)) * length;
     const i = Math.max(0, parts.findLastIndex(part => d >= part.start));
-    return { i, part: parts[i], d: d - parts[i].start, t: (d - parts[i].start) / parts[i].length };
+    const part = parts[i], walked = d - part.start;
+    return { i, part, d: walked + part.from, t: walked / (part.length - part.from) };
   };
   return {
     cuts: parts.slice(1).map(part => part.start / length),

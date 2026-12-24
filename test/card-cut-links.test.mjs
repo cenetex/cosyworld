@@ -1,7 +1,10 @@
 import { expect, it } from "vitest";
 import { cutLink, joinSites, mapOrigin, realmPaths, realmPlaces, routeSign, worldOrigin } from "../v2/card-game/realm-routes.mjs";
 import { routeSite } from "../v2/card-game/realm-scenes.mjs";
-import { projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
+import { groupClose, shoreFloor } from "../v2/card-game/shore-route.mjs";
+import { planTrip, tripAt } from "../v2/card-game/walk-trip.mjs";
+import { walkPlan } from "../v2/card-game/walk-plan.mjs";
+import { viewfinder } from "../v2/card-game/walk-shots.mjs";
 import { gather, placeSets } from "../v2/card-game/landscape/sets.mjs";
 
 const links = [...realmPaths.values()].filter(p => cutLink(p.from, p.to) && !p.voyage);
@@ -44,16 +47,31 @@ it("leaves by one side and comes in by the other, on every cut", () => {
   }
 });
 
-it("films the traveller in every shot, on a phone and a wide screen", () => {
+it("films the traveller in every frame and changes ground only with the shot", () => {
   for (const [a, b] of trips) {
-    const route = joinSites(routeSite(a), routeSite(b)), edges = [0, ...route.cuts, 1];
-    for (const [w, h] of [[390, 844], [1280, 850]]) for (let i = 1; i < edges.length; i++) {
-      const seen = Array.from({ length: 21 }, (_, k) => {
-        const u = edges[i - 1] + (edges[i] - edges[i - 1]) * (k + .01) / 20.02, floor = shoreFloor(h);
-        const { left, depth } = projectFoot(route.mark("vale", 0, u), route.camera({ leg: 0, u }, w, h, floor), w, h, floor);
-        return depth > 0 && left > 0 && left < w;
-      }).filter(Boolean).length;
-      expect(seen, a + "/" + b + " shot " + i + " at " + w).toBeGreaterThanOrEqual(11);
+    const route = joinSites(routeSite(a), routeSite(b)), walk = { route, leg: 0, reverse: false };
+    const ground = u => route.cuts.filter(cut => u >= cut).length;
+    for (const [w, h] of [[1440, 900], [390, 844], [844, 390]]) for (const visit of [0, 1, 2]) {
+      const floor = shoreFloor(h), view = viewfinder(w, h, floor), close = groupClose(w, h, floor), name = [a, b, w, visit].join(" ");
+      const plan = planTrip(walk, null, { w, h, floor, slots: { departureSlot: 0, lastSlot: 0 }, figures: [] }, undefined, visit);
+      expect(plan.ms, name).toBeLessThan(route.road ? 7000 : 4500);
+      for (const shot of plan.shots) {
+        const frames = Array.from({ length: 21 }, (_, i) => tripAt(walk, plan, shot.start + shot.ms * Math.min(i / 20, .9999)));
+        expect(new Set(frames.map(({ u }) => ground(u))).size, name).toBe(1);
+        for (const { k, s, u, blend } of frames) {
+          const point = route.mark("vale", 0, u, close);
+          expect(view.seen(shot.camera(k, point, s), point), name).toBe(true);
+          if (shot.name !== "road") expect(blend, name).toBe(+(ground(u) > 0));
+        }
+      }
     }
+  }
+});
+
+it("shows the ground between only when a link asks for it", () => {
+  for (const [a, b] of trips) {
+    const route = joinSites(routeSite(a), routeSite(b));
+    const names = walkPlan(route.mark("vale", 0, 0).length, 0, route.kind, null, route.cuts).shots.map(shot => shot.name);
+    expect(names, a + "/" + b).toEqual(route.road ? ["leave", "road", "arrive"] : ["leave", "arrive"]);
   }
 });

@@ -23,6 +23,13 @@ export function skyPalette(sun, sky, coast, indoors, warmth = Math.max(0, sun[0]
   };
 }
 
+export function fadePalette(from, to, k) {
+  if (!from || k >= 1) return to;
+  if (k <= 0) return from;
+  const fade = (a, b) => Array.isArray(b) ? b.map((v, i) => mix(a[i], v, k)) : typeof b === "number" ? mix(a, b, k) : b;
+  return Object.fromEntries(Object.entries(to).map(([name, value]) => [name, fade(from[name], value)]));
+}
+
 export function castPalette(night, warmth = 0) {
   return {
     night,
