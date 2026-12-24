@@ -1,5 +1,6 @@
 const room = 60, edge = 20, sight = 40, width = 1300;
 const stage = [9, 7];
+const grid = 5;
 
 export function gather(keys, joins) {
   const parent = new Map([...keys].map(k => [k, k]));
@@ -46,6 +47,9 @@ export function placeSets(sets, spots, land) {
     }
     front += deep + 2 * sight;
   }
-  for (const shift of shifts.values()) shift[2] -= front / 2;
+  for (const shift of shifts.values()) {
+    shift[2] -= front / 2;
+    for (const i of [0, 2]) shift[i] = grid * Math.round(shift[i] / grid);
+  }
   return shifts;
 }
