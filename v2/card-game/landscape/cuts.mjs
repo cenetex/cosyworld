@@ -1,6 +1,6 @@
 import { gateway } from "./gateways.mjs";
 import { smoothStep } from "./surfaces.mjs";
-import { projectFoot, trailRoutes } from "../shore-route.mjs";
+import { trailRoutes } from "../shore-route.mjs";
 
 const joined = new Set([
   "greek-palace/greek-road-theban-stair", "greek-heracles-altar/greek-road-theban-stair",
@@ -18,7 +18,7 @@ export const inView = (a, b) => joined.has(pair(a, b)) || !!gateway(a, b) ||
 export const countryRoad = (a, b) => country.has(pair(a, b));
 export const roadShot = (a, b) => roadShots.get(pair(a, b));
 
-const reach = 8.5, behind = 1.3, turn = 2.2;
+const reach = 8.5, turn = 2.2;
 const degrees = Math.PI / 180;
 const lanes = [-28, 0, 28, 54].map(angle => angle * degrees);
 
@@ -62,43 +62,24 @@ const strip = points => {
   return { track, length: track.mark("vale", 0, 0).length };
 };
 
-export function cutShots(shots) {
-  const parts = shots.map(({ points, camera, pan }, i) => {
-    const { track, length } = strip(points);
-    const across = Math.sign(points.at(-1)[0] - points[0][0]) || 1;
-    return { track, length, camera, pan, side: i ? -across : across, from: i ? behind : 0 };
+export function cutTrack(pieces) {
+  let length = 0;
+  const parts = pieces.map(points => {
+    const part = { start: length, ...strip(points) };
+    length += part.length;
+    return part;
   });
-  let total = 0;
-  for (const part of parts) {
-    part.start = total;
-    total += part.length - part.from;
-  }
   const at = u => {
-    const d = Math.max(0, Math.min(1, u)) * total;
-    const i = Math.max(0, parts.findLastIndex(p => d >= p.start));
-    const part = parts[i];
-    return { part, i, d: d - part.start + part.from, t: (d - part.start) / (part.length - part.from) };
-  };
-  const point = (id, u, close, lag = 0) => {
-    const { part, d } = at(u);
-    return { ...part.track.mark(id, 0, Math.max(0, d - lag) / part.length, close), length: total };
+    const d = Math.max(0, Math.min(1, u)) * length;
+    const i = Math.max(0, parts.findLastIndex(part => d >= part.start));
+    return { i, part: parts[i], d: d - parts[i].start, t: (d - parts[i].start) / parts[i].length };
   };
   return {
-    length: total,
-    cuts: parts.slice(1).map(p => p.start / total),
-    at, point,
-    lens(u, w, h, floor, first, last) {
-      const { part, i, t } = at(u), p = point("vale", u);
-      const lens = part.camera(w, h, floor, i ? last : first), rest = part.track.mark("vale", 0, +(i > 0 && i === parts.length - 1));
-      const away = parts.length === 1 ? 0 : !i ? smoothStep(t) : i === parts.length - 1 ? 1 - smoothStep(t) : 1;
-      const { left, pixels, depth } = projectFoot(rest, lens, w, h, floor);
-      const edge = (part.side > 0 ? w - left : left) / Math.max(1, pixels);
-      const pan = part.pan ?? Math.max(.2, 1 - (edge + .2) / reach);
-      lens[0] += (p.x - rest.x) * pan + (part.side * Math.max(0, .3 - edge) + Math.tan(lens[3]) * depth) * away;
-      lens[1] += (p.y - rest.y) * pan;
-      lens[2] += (p.z - rest.z) * (p.z > rest.z ? 1 : pan);
-      lens[3] *= 1 - away;
-      return lens;
+    cuts: parts.slice(1).map(part => part.start / length),
+    at,
+    point(u, close, lag = 0) {
+      const { part, d } = at(u);
+      return { ...part.track.mark("vale", 0, Math.max(0, d - lag) / part.length, close), length };
     },
   };
 }

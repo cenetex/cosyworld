@@ -7,7 +7,7 @@ import { trailRoutes, groupClose, projectFoot } from "./shore-route.mjs";
 import { terrace, worldFlight, onLadder, crossingCamera } from "./landscape/terraces.mjs";
 import { worldOrigin as compass } from "./landscape/bearings.mjs";
 import { sceneLink, scenes } from "./shore-scenes.mjs";
-import { bearing, countryRoad, cutShots, exitWalk, inView, laneAngle, legWalk, roadShot } from "./landscape/cuts.mjs";
+import { bearing, countryRoad, cutTrack, exitWalk, inView, laneAngle, legWalk, roadShot } from "./landscape/cuts.mjs";
 import { gather, placeSets } from "./landscape/sets.mjs";
 import { berth, berthShift, gangplank } from "./landscape/gangplank.mjs";
 import { gateway, throughGate } from "./landscape/gateways.mjs";
@@ -348,10 +348,9 @@ export function worldTrails() {
 function cutTrip(a, b, kind) {
   const origin = worldOrigin(b), shift = worldOrigin(a).map((v, i) => v - origin[i]);
   const local = points => points.map(p => p.map((v, i) => v - origin[i]));
-  const view = (site, by) => (w, h, floor, lastSlot) => site.region.camera({ ...site, lastSlot }, w, h, floor).map((v, i) => v + (by[i] ?? 0));
   const out = exitFrom(a.id, b.id), back = exitFrom(b.id, a.id);
   const open = (id, { floor }) => !floor || (assigned(id) && mark(assigned(id)).y <= water);
-  const shots = [{ points: local(out.points), camera: view(a, shift), open: open(a.id, out) }];
+  const shots = [{ points: local(out.points), open: open(a.id, out) }];
   const through = roadShot(a.id, b.id);
   let road;
   if (through) {
@@ -360,18 +359,11 @@ function cutTrip(a, b, kind) {
     const side = s => ways.find(id => cutLink(through, id) && routeSign(through, id) === s);
     const exits = [side(-way), side(way)];
     const site = { id: through, region: { streamed: true } };
-    const by = worldOrigin(site).map((v, i) => v - origin[i]);
-    shots.push({
-      points: local([...exitTo(through, exits[0]).reverse(), ...exitTo(through, exits[1]).slice(1)]), pan: .82,
-      camera: (w, h, floor) => {
-        const lens = roomCamera({ x: -.9 + by[0], y: .65 + by[1], z: by[2] }, w, h, floor);
-        return [lens[0] - .9 - 8.5 * way * .82, lens[1] + .5, lens[2] + 1.6, 0];
-      },
-    });
-    road = { site, offset: by, exits };
+    shots.push({ points: local([...exitTo(through, exits[0]).reverse(), ...exitTo(through, exits[1]).slice(1)]) });
+    road = { site, offset: worldOrigin(site).map((v, i) => v - origin[i]), exits };
   }
-  shots.push({ points: local(back.points.reverse()), camera: view(b, zero), open: open(b.id, back) });
-  const film = cutShots(shots);
+  shots.push({ points: local(back.points.reverse()), open: open(b.id, back) });
+  const film = cutTrack(shots.map(shot => shot.points));
   const points = shots.flatMap(shot => shot.points);
   const lane = site => site.region.seat ? site.region.seat(1).x - site.region.seat(0).x : 1.13;
   return {
@@ -380,18 +372,21 @@ function cutTrip(a, b, kind) {
     link: { form: "path", cut: true, ends: points, decks: [], rise: points.at(-1)[1] - points[0][1] },
     paths: [{ from: a.id, to: b.id, points, follow: true }],
     mark(id, leg, u, close = 0) {
-      const lead = film.point("vale", u, close);
+      const lead = film.point(u, close);
       if (id === "vale") return lead;
       const { i, t } = film.at(u), last = i === shots.length - 1;
       const rest = !i ? 1 - smoothStep(t / .25) : last ? smoothStep((t - .75) / .25) : 0;
-      const point = film.point("vale", u, close, .92 * (1 - rest));
+      const point = film.point(u, close, .92 * (1 - rest));
       const side = id === "keeper" ? 1 : -1;
       point.x += side * (lane(i ? b : a) - (i ? 0 : .44 * close)) * rest;
       const { points } = shots[i], toward = points.at(-1)[2] > points[0][2] ? -1 : 1;
       point.z += toward * (.42 * (1 - rest) + .66 * Math.sin(Math.PI * rest));
       return point;
     },
-    camera: ({ u, departureSlot, lastSlot }, w, h, floor) => film.lens(u, w, h, floor, departureSlot, lastSlot),
+    camera({ u, departureSlot, lastSlot }, w, h, floor) {
+      if (u >= film.cuts.at(-1)) return b.region.camera({ ...b, lastSlot }, w, h, floor);
+      return a.region.camera({ ...a, lastSlot: departureSlot }, w, h, floor).map((v, i) => v + (shift[i] ?? 0));
+    },
   };
 }
 

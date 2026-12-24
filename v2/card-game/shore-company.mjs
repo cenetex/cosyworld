@@ -433,7 +433,8 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       const side = home.x < homes.get(pair[1 - facing]).x ? -1 : 1;
       pose = { point: home, restTurn: -side * 1.18 - 0.34 };
     }
-    if (actor.leaving || (trip?.finish && !traveler)) {
+    const parting = actor.leaving && !(step && id === state.traveler);
+    if (parting || (trip?.finish && !traveler)) {
       const point = actor.origin ?? prior?.point ?? home;
       pose = actor.exit
         ? sideWalk(actor, point, camera, rect, floor, now)
@@ -467,7 +468,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       pose = sideWalk(actor, home, camera, rect, floor, now);
     }
     let point = pose?.point ?? home;
-    if (trip?.route && actor.leaving && actor.origin) {
+    if (trip?.route && parting && actor.origin) {
       const [x,y,z] = trip.route.shift;
       point.x = actor.localOrigin.x + x;
       point.y = actor.localOrigin.y + y;

@@ -7,6 +7,8 @@ const turnRate = 14 * degrees, apart = 30 * degrees, grown = 1.4, tall = 1.78;
 const beats = [0, .25, .5, .75, 1], glances = [0, .125, .25, .375, .5, .625, .75, .875, 1];
 const turns = [-65, -52, -39, -26, -13, 0, 13, 26, 39, 52, 65];
 export const roadCenters = [.5, .42, .58, .34, .66];
+export const roadStops = cuts => !cuts ? roadCenters :
+  cuts.length > 1 ? roadCenters.map(at => cuts[0] + (cuts[1] - cuts[0]) * at) : [];
 
 export function viewfinder(w, h, floor) {
   const project = (point, camera) => projectFoot(point, camera, w, h, floor);
@@ -72,7 +74,7 @@ function roadside(view, middle, next, yaw, pixels, rise) {
     eye[2] + .4 * (point.z - middle.z), yaw, 1, eye[5]];
 }
 
-export function directWalk({ length, visit = 0, kind, gate, figures = [], place, rests, view, sight = { blocks: () => false, tears: () => false } }) {
+export function directWalk({ length, visit = 0, kind, gate, cuts, figures = [], place, rests, view, sight = { blocks: () => false, tears: () => false } }) {
   const during = (shot, k) => shotAt({ shots: [{ ...shot, start: 0 }], length }, k * shot.ms);
   function look(shot, camera) {
     const at = k => place(during(shot, k).s);
@@ -134,7 +136,7 @@ export function directWalk({ length, visit = 0, kind, gate, figures = [], place,
     let before = first ? choose(leaving, ({ cost }) => cost) : still[0];
     const after = choose(arriving, option => option.cost + (road ? 0 : jars(before, option)));
     if (first && !road && jars(before, after)) before = choose(leaving, option => option.cost + jars(option, after));
-    if (leave && !road && !gate && before.side * after.side < 0) return direct(walkPlan(length, 2));
+    if (leave && !road && !gate && before.side * after.side < 0) return direct(walkPlan(length, 2, null, null, cuts));
     if (first) Object.assign(first, { camera: before.camera, cut: before.cut });
     if (gateway) {
       const sill = place(during(gateway, 1).s), eye = before.camera(1, sill), goal = place(1);
@@ -143,15 +145,15 @@ export function directWalk({ length, visit = 0, kind, gate, figures = [], place,
     Object.assign(arrive, { camera: after.camera, cut: true });
     if (!road) return plan;
     const goal = view.w < view.h ? .35 : .75, small = Math.min(before.ends[1].pixels, after.ends[0].pixels);
-    const options = roadCenters.flatMap(center => aside({ ...road, center }, small, [[1.1, 1.4], [1.5, 1.4], [1.7, 2.9]]));
+    const stops = roadStops(cuts), options = stops.flatMap(center => aside({ ...road, center }, small, [[1.1, 1.4], [1.5, 1.4], [1.7, 2.9]]));
     const middle = options.length && choose(options, option =>
       jars(before, option) + jars(option, after) + Math.abs(Math.abs(option.side) - goal) +
-      .4 * Math.abs(option.yaw) / 65 + Math.abs(option.shot.center - .5) + .2 * (option.rise > 2));
-    if (!middle.clean) return direct(walkPlan(length, 1));
+      .4 * Math.abs(option.yaw) / 65 + Math.abs(option.shot.center - stops[0]) + .2 * (option.rise > 2));
+    if (!middle.clean) return direct(walkPlan(length, 1, null, null, cuts));
     Object.assign(road, { center: middle.shot.center, camera: middle.camera, cut: true });
     return plan;
   }
-  return direct(walkPlan(length, visit, kind, gate));
+  return direct(walkPlan(length, visit, kind, gate, cuts));
 }
 
 export function loweredEye(camera, point, s, view) {
