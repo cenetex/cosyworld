@@ -131,7 +131,14 @@ it("closes every world loop, including shore, valley, Theban and streamed crossi
 });
 
 it("aligns traversed and distant trails, including the Void seats", () => {
-  for (const { from, to, points } of worldTrails()) {
+  for (const { from, to, points, at } of worldTrails()) {
+    if (at) {
+      const route = joinSites(site(at), site(at === from ? to : from));
+      const walked = route.link.ends.slice(0, points.length).map(p => p.map((v, i) => v + route.origin[i]));
+      const exit = Math.hypot(...walked[0].map((v, i) => v - points[0][i])) < 1e-6 ? points : [...points].reverse();
+      exit.forEach((p, i) => p.forEach((v, j) => expect(walked[i][j], at).toBeCloseTo(v, 8)));
+      continue;
+    }
     for (const [a, b] of [[from, to], [to, from]]) {
       const { origin, link } = joinSites(site(a), site(b));
       expect(link.ends.length).toBe(points.length);

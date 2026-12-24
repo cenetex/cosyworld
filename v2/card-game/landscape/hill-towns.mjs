@@ -1,4 +1,4 @@
-import { worldOrigin } from "../realm-routes.mjs";
+import { mapOrigin as worldOrigin } from "../realm-routes.mjs";
 
 const sites = {
   acropolis: "temple", delphi: "terrace", "ion-court": "terrace",
@@ -91,11 +91,12 @@ function village({ box, quad, cylinder }, { form, familiar }, x, y, z, night, fa
 export function hillTowns(kit, views, fixed, walk, night) {
   const [u,v,w] = fixed;
   let rear = 0;
-  if (walk?.route) for(let i=0;i<=32;i++)
+  if (walk?.route && !walk.route.link?.cut) for(let i=0;i<=32;i++)
     rear = Math.min(rear, walk.route.mark("vale",0,i/32).z);
   for (const view of views) {
+    const back = view.back ?? 0;
     const x = view.x-u, y = view.y-v, z = view.z-w-11;
-    if (z > rear-8) continue;
-    village(kit,view,x,y,z,night,z < -32);
+    if (z - back > rear-8) continue;
+    village(kit,view,x,y,z,night,z - back < -32);
   }
 }

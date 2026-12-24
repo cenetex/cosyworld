@@ -2,7 +2,7 @@ import forest from "../v2/card-game/forest.json" with { type: "json" };
 import { it, expect } from "vitest";
 import { places, crossings, transports } from "../v2/card-game/rules.mjs";
 import { canonicalPlace, packDefinitions } from "../v2/card-game/pack-registry.mjs";
-import { realmPlaces, realmPaths, passage, joinSites } from "../v2/card-game/realm-routes.mjs";
+import { cutLink, realmPlaces, realmPaths, passage, joinSites } from "../v2/card-game/realm-routes.mjs";
 
 import { offeredRoute, realmSite, crossing, realmWindow } from "../v2/card-game/realm-scenes.mjs";
 import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
@@ -72,6 +72,7 @@ it("keeps both ends, roads, and scenery opaque through depth portals in either d
   const doors = ["door", "mirror", "garret", "ladder", "campus", "spiral", "threshold"];
   const vaults = ["greek-lemnos", "greek-sicily", "greek-egypt-tomb", "greek-argos-tomb", "greek-scythian-crag"];
   for (const { from, to, kind } of realmPaths.values()) {
+    if (cutLink(from, to)) continue;
     if (!doors.includes(kind) && !vaults.includes(from) && !vaults.includes(to)) continue;
     for (const [a, b] of [[from, to], [to, from]]) {
       const previous = { id: a, site: site(a), actors: [] };
@@ -133,7 +134,7 @@ it("has a camera and reversible metre-scale joins for every mapped pair", () => 
       back = joinSites(b, a);
     const start = mark(a).map((x, i) => x + path.shift[i]);
     const end = mark(b);
-    for (const u of [0, 0.25, 0.5, 0.75, 1]) {
+    for (const u of path.cuts ? [0, 1] : [0, 0.25, 0.5, 0.75, 1]) {
       const here = xyz(path.mark("vale", 0, u));
       const there = xyz(back.mark("vale", 0, 1 - u));
       for (const i of [0, 1, 2]) {

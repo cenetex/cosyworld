@@ -2,7 +2,7 @@ import { floatHull, afloat } from "./realms/ocean.mjs";
 import { votiveShrine } from "./votive-shrine.mjs";
 import { roomScale } from "./landscape/terraces.mjs";
 import { rainCourt } from "./landscape/rain-court.mjs";
-import { realmPaths, routeSign, worldOrigin } from "./realm-routes.mjs";
+import { mapOrigin, realmPaths, routeSign, worldOrigin } from "./realm-routes.mjs";
 import { buildAttica, byCliff } from "./landscape/attica.mjs";
 import { homeWorld } from "./realms/home-world.mjs";
 import { roomsWorld } from "./realms/rooms-world.mjs";
@@ -26,6 +26,7 @@ import { painter } from "./realms/pond-paint.mjs";
 import { stagePalette } from "./stage-light-view.mjs";
 import { smoothStep } from "./landscape/surfaces.mjs";
 import { placement } from "./shore-route.mjs";
+import { routeSite } from "./realm-scenes.mjs";
 
 const origin = [0, 0, 0];
 const location = (site) => site.region.mark("vale", site.leg, site.u);
@@ -345,6 +346,11 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   for (const cell of cells) if (cell.preview) cell.phase = temporary;
   const route = walk?.route;
   const joins = [], cliffs = [];
+  if (route?.road) {
+    const { site: { id }, offset, style: look, exits: ways } = route.road;
+    if (look) cells.push({ site: routeSite(id), style: look, offset, phase: 3 });
+    for (const next of ways) joins.push({ ids: [id, next], half: id });
+  }
   if (overland(route)) joins.push({ route, offset: origin });
   else if (route?.kind === "cliff") cliffs.push({ link: route.link, offset: origin });
   for (const next of roads) {
@@ -352,7 +358,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
     const offset = next.offset.map((n, i) => n - next.route.shift[i]);
     if (next.route.link?.form === "cliff") {
       cliffs.push({ link: next.route.link, offset, phase: next.phase });
-    } else if (overland(next.route)) joins.push({ route: next.route, offset, phase: next.phase });
+    } else if (overland(next.route)) joins.push({ route: next.route, offset, phase: next.phase, half: next.route.link.cut && next.route.b.id });
     else continue;
     if (mount) cells.push({ site: next.site, style: next.style, offset: next.offset, phase: next.scenery });
   }
@@ -506,19 +512,22 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   if (aloft && !country) batches.push(...buildTerrain(kit => cloudSea(kit, { terraces: solarTerraces(), seed: style.seed, origin: fixed })));
   if (!batches.length)
     batches.push(...buildTerrain(({ box }) => box("#292439", [0, /^(greek-ship|greek-scylla)$/.test(site.id) ? -2 : 0.25, 0], [6.6, 0.48, 3.8])));
+  const outlookFrom = mapOrigin(site), leftFrom = route?.link?.cut && mapOrigin(route.a).map((n, i) => n - route.shift[i]);
   const near = giantsSeen(site), left = route ? giantsSeen(route.a) : near, beacons = [];
-  const skyline = [...new Set([...near, ...left])].map(giant => [giant, !near.includes(giant) ? 1 : left.includes(giant) ? 0 : 2]);
-  if (skyline.length || seesLastStone(site)) batches.push(...buildTerrain(kit => {
-    if (seesLastStone(site)) lastStone(kit, fixed, style.night);
-    for (const [giant, phase] of skyline) {
+  const skyline = leftFrom ? [...near.map(giant => [giant, 2, outlookFrom]), ...left.map(giant => [giant, 1, leftFrom])] :
+    [...new Set([...near, ...left])].map(giant => [giant, !near.includes(giant) ? 1 : left.includes(giant) ? 0 : 2, outlookFrom]);
+  const stones = [seesLastStone(site) && outlookFrom, leftFrom && seesLastStone(route.a) && leftFrom].filter(Boolean);
+  if (skyline.length || stones.length) batches.push(...buildTerrain(kit => {
+    for (const from of stones) lastStone(kit, from, style.night);
+    for (const [giant, phase, from] of skyline) {
       kit.phase(phase);
-      skylineGiant(kit, giant, fixed, style.night);
-      beacons.push([giantLamp(giant, fixed), phase]);
+      skylineGiant(kit, giant, from, style.night);
+      beacons.push([giantLamp(giant, from), phase]);
     }
   }));
   if (views.length || /^(elysium-|greek-(aether|underworld))/.test(site.id))
     batches.push(...buildTerrain(kit => {
-      if (views.length) hillTowns(kit, views, fixed, walk, style.night);
+      if (views.length) hillTowns(kit, views, outlookFrom, walk, style.night);
       celestialHorizon(kit, site, fixed, style);
     }));
   return { batches, rooms, beacons: t => beacons.map(([lamp, phase]) => [...lamp, sceneryVisibility(phase, t)]), sampleLights: (camera, t, hour, time) => sceneryLights(lamps, camera, t, hour, time) };
