@@ -203,8 +203,11 @@ export function createShoreView({
         stage.dataset.shoreMeeting = cue.kind;
         body.handAway = "true";
       }
+      if (cue.over && !stage.hasAttribute("data-combat") && !walk) delete body.handAway;
+      else if (cue.kind === "talk") body.handAway = "true";
     } else if (stage.dataset.shoreMeeting) {
       delete stage.dataset.shoreMeeting;
+      if (stage.dataset.shoreShot === "talk" && !state?.talk) delete stage.dataset.shoreShot;
       if (!stage.hasAttribute("data-combat") && !walk) delete body.handAway;
     }
   }
@@ -1105,8 +1108,12 @@ export function createShoreView({
       const cue = state.meeting;
       if (cue?.kind === "talk") {
         if (holdsConversation(perf)) {
+          cue.over = false;
           if (performance.now() < cue.back) cue.back = Infinity;
-        } else if (wasTalking) releaseMeeting(cue, performance.now(), 900);
+        } else if (wasTalking) {
+          cue.over = true;
+          releaseMeeting(cue, performance.now(), 900);
+        }
       }
       schedule();
     },
