@@ -485,9 +485,9 @@ describe("The Willows", () => {
     const words = () => lockWords(world, "pond", () => true);
     expect(availableCards(world)).toContain("pond");
     expect(canoe(world)).toBe(false);
-    expect(words()).toMatch(/Lay Worn Paddle.*River Landing.*give the Swede's Map to the Swede/i);
+    expect(words()).toMatch(/Lay Worn Paddle here.*give the Swede's Map to the Swede/i);
     world.items[MAP].holder = "willows-swede";
-    expect(words()).toBe("Lay Worn Paddle in River Landing");
+    expect(words()).toBe("Lay Worn Paddle here");
     bringBack(world, PADDLE, "willows-landing");
     expect(words()).toBe("carry a lamp");
     expect(canoe(world)).toBe(false);
