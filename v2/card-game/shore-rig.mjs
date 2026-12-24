@@ -735,8 +735,8 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       return position;
     }];
   });
-  function dress(names) {
-    redress = wrapped?.dress(names) || redress;
+  function dress(names, turn) {
+    redress = wrapped?.dress(names, turn) || redress;
     return wrapped?.worn ?? [];
   }
   function dispose() {

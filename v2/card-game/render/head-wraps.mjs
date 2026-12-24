@@ -5,6 +5,7 @@ const origin = [-7.90465064, 163.98259427, 0.22925112];
 const right = [0.85208807, 0.03199454, -0.52241964];
 const up = [-0.09994666, 0.98970905, -0.10240441];
 const forward = [0.51376706, 0.13947167, 0.84651702];
+export const headFrame = { origin, right, up, forward };
 const { PI, sin, cos, exp, floor, hypot, max, min, abs, atan2 } = Math;
 
 const turns = 96, step = 0.4, floorY = -26, levels = 90;
