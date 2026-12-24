@@ -228,7 +228,9 @@ const isWayTop = (card) =>
 // Open a covered top through its descriptor, then fan the ways.
 async function fanWays(page, frame) {
   for (let i = 0; i < 3 && (await wayTop(page).count()); i++) {
-    await tapCard(wayTop(page).last());
+    const id = await wayTop(page).last().getAttribute("data-card", { timeout: 1000 }).catch(() => null);
+    if (!id) continue;
+    await tapCard(page.locator(`#hand [data-card="${id}"]`));
     if (await page.locator("#card-actions [data-open-box]").count())
       await page.locator("#card-actions [data-open-box]").click();
     await page.waitForFunction(

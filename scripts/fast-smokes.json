@@ -9,6 +9,10 @@
         "escortWalk": 400, "meetings": 150, "standoff": 350,
         "mirrorTap": 45, "pairPreview": 80, "trades": 130,
         "figureTap": 180, "moves": 300
+      },
+      "smoke-card-stage-fill": {
+        "0/8": 110, "1/8": 110, "2/8": 110, "3/8": 110,
+        "4/8": 110, "5/8": 110, "6/8": 110, "7/8": 110
       }
     },
     "lanes": 1,
@@ -49,6 +53,9 @@
       "smoke-card-dialogue-timing": 133,
       "smoke-card-exit": 72,
       "smoke-card-figure-settle": 115,
+      "smoke-card-holder-collapse@1440": 90,
+      "smoke-card-holder-collapse@1900": 90,
+      "smoke-card-holder-collapse@390": 90,
       "smoke-card-stage-gestures": 20,
       "smoke-card-find-hidden": 9,
       "smoke-card-hosted-voices": 35,
