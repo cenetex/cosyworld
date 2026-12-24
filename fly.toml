@@ -16,6 +16,7 @@ primary_region = "sjc"
   # Finish HTTP drain before Fly escalates the initial deploy signal.
   COSYWORLD_SHUTDOWN_DRAIN_MS = "3000"
   COSYWORLD_GENERATED_ASSET_DIR = "/data/generated"
+  COSYWORLD_BUILD_ARCHIVE = "/data/builds"
   COSYWORLD_WEBAUTHN_RP_ID = "cosyworld.fly.dev"
   COSYWORLD_WEBAUTHN_ORIGIN = "https://cosyworld.fly.dev"
   # .dev is for existing passkey holders: no sign-ups, no signed-out play.

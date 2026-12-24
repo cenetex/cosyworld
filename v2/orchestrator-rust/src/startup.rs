@@ -53,6 +53,11 @@ pub(super) async fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
     let _ai_readiness = start_ai_readiness_scheduler(state.ai_config.as_ref().clone());
     routes::start_authoring_jobs(&state);
+    tokio::task::spawn_blocking(|| {
+        if let Err(error) = cosyworld_orchestrator::card_assets::keep_build() {
+            tracing::warn!(%error, "could not keep this build's page files for open tabs");
+        }
+    });
 
     let report = serve(state, boot_started, drain_budget).await?;
     info!(

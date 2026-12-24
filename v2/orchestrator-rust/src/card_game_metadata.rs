@@ -89,7 +89,7 @@ mod tests {
                 .await
                 .unwrap();
             let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
-            assert_eq!(&bytes[..], include_bytes!("../../card-game/index.html"));
+            assert_eq!(&bytes[..], super::super::stamped_page().as_bytes());
             for url in meta["card_game"]["catalogs"].as_object().unwrap().values() {
                 let url = url.as_str().unwrap();
                 let response = router
