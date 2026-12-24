@@ -70,7 +70,7 @@ export const cityOf = (id) => cities.find(([places]) => places.test(id))?.[1] ??
 function gradeFor(id) {
   if (!found.has(id)) {
     const grade = grades[cityOf(id)];
-    found.set(id, grade ? [...grade.shade, ...grade.light, ...grade.tone] : plain);
+    found.set(id, grade ? [...grade.shade.map((v) => v * .4), ...grade.light, ...grade.tone] : plain);
   }
   return found.get(id);
 }

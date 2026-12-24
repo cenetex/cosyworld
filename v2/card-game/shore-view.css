@@ -23,15 +23,15 @@
   width: 100%;
   height: 100%;
   z-index: -2;
-  filter: var(--weather-light, none);
+  filter: var(--shore-light, none);
   pointer-events: none;
 }
+.stage[data-weather="cloud"] { --shore-light: brightness(0.96); }
+.stage[data-weather="rain"] { --shore-light: brightness(0.92) saturate(0.95); }
+.stage[data-weather="mist"] { --shore-light: brightness(0.95) saturate(0.95); }
 .stage[data-shore-shot="talk"]:not([data-combat]) {
   & > #shore-canvas {
     filter: none;
-  }
-  &:is([data-weather="mist"], [data-weather="rain"], [data-weather="cloud"]) > #shore-canvas {
-    filter: brightness(0.97) saturate(0.8);
   }
   & > .scene-shade {
     background: linear-gradient(#07061d44, transparent 9%, transparent 80%, #07071891);

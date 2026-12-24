@@ -13,6 +13,7 @@ describe("Shore rendering resolution", () => {
     expect(desktop(.5, true)).toBe(desktop(.5, false));
     expect(desktop(1, false)).toBeCloseTo(Math.sqrt(1250000 / (1672 * 941)));
     expect(shoreDensity(390, 844, 3, .62, false)).toBe(.62 * 1.5);
+    expect(shoreDensity(393, 695, 3, 1, true)).toBe(2);
   });
 
   it("restores detail one step at a time after a slowdown", () => {
