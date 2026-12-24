@@ -55,6 +55,20 @@ it.each(["vale", "mara", "nell", "ash", "greek-tiresias", "greek-creon", "greek-
   rig.dispose();
 });
 
+it.each(["vale", "mara", "ash", "greek-creon"])("arches the veil over %s without a corner", async (id) => {
+  const { mesh, rig } = await open(id);
+  const [veil] = curseSet(gauge(mesh), wearer(mesh), ["mourning-veil"]), spots = heads(veil);
+  const edge = veil.paths.find((path) => path.id.startsWith("veil-edge-")).points.map((i) => spots[i]);
+  const bends = edge.slice(1, -1).flatMap((p, i) => {
+    if (p[1] < 6) return [];
+    const [a, b] = [[edge[i], p], [p, edge[i + 2]]].map(([from, to]) => to.map((v, k) => v - from[k]));
+    return Math.acos(Math.min(1, a.reduce((sum, v, k) => sum + v * b[k], 0) / (Math.hypot(...a) * Math.hypot(...b))));
+  });
+  expect(bends.length).toBeGreaterThan(8);
+  expect(Math.max(...bends)).toBeLessThan(0.4);
+  rig.dispose();
+});
+
 it("puts curse wear on a live rig and lets go of the hair when the curse lifts", async () => {
   const { rig, slot } = await open("mara");
   const pose = () => rig.pose(0, "Idle", null, 1, null, null, { turn: 0.2, portraitWeights: null });
