@@ -23,6 +23,20 @@ export function skyPalette(sun, sky, coast, indoors, warmth = Math.max(0, sun[0]
   };
 }
 
+// Overcast rain: a grey cloud sky and horizon, no low sun, and softer
+// shadows. The night share never drops, so a wet night stays night.
+export function rainPalette(palette) {
+  const tone = (day, night) => day.map((v, i) => mix(v, night[i], palette.sky));
+  return {
+    ...palette,
+    sky: Math.max(palette.sky, 0.22),
+    warmth: 0,
+    air: tone([0.74, 0.76, 0.79, 0.1], [0.16, 0.2, 0.32, 0.18]),
+    water: tone([0.2, 0.34, 0.44, 1.3], [0.05, 0.09, 0.18, 0.95]),
+    shade: palette.shade.map((v, i) => Math.min(v, 1) * [0.9, 0.94, 1][i]),
+  };
+}
+
 export function castPalette(night, warmth = 0) {
   return {
     night,

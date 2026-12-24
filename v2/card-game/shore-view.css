@@ -27,7 +27,7 @@
   pointer-events: none;
 }
 .stage[data-weather="cloud"] { --shore-light: brightness(0.96); }
-.stage[data-weather="rain"] { --shore-light: brightness(0.92) saturate(0.95); }
+.stage[data-weather="rain"] { --shore-light: saturate(0.82) brightness(0.96) contrast(1.06); }
 .stage[data-weather="mist"] { --shore-light: brightness(0.95) saturate(0.95); }
 .stage[data-shore-shot="talk"]:not([data-combat]) {
   & > #shore-canvas {
