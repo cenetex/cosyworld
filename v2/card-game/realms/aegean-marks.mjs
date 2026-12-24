@@ -1,4 +1,5 @@
 import { carvedStair } from "../landscape/carved-stair.mjs";
+import { civicStair } from "../landscape/civic-stair.mjs";
 import { lamp, smallDoor, terrace, washLine } from "./monument-kit.mjs";
 const sides = [-1, 1], tau = 2 * Math.PI;
 const wood = "#6d3f36", pitch = "#3a2634", linen = "#ffe5b0", stone = "#c9a183", red = "#a8382f";
@@ -214,24 +215,25 @@ function pot({ turn }, x, y, z, s) {
     [.95 * s, .19 * s, "#ffc173"], [.95 * s, 0, "#432841"]], ["#a94f37", "#c36a49", "#ae5240"], 10);
 }
 
-function flight({ block }, x, y, z, side, count, rise = .19) {
-  for (let i = 0; i < count; i++)
-    block(x + side * i * .27, y, z, .27, rise * (i + 1), .34, "#e3a86a", i % 3 ? "#ffd99c" : "#fff0c3", "#6f3d30");
-}
-
-function greatSteps(art, from = -3) {
-  for (let tier = 0; tier < 3; tier++) {
-    const z = -3.3 - tier * 1.5, top = .65 + 1.9 * (tier + 1);
-    for (let i = from; i <= 3; i++) {
-      greatStone(art, i * 2.3 + (tier % 2) * 1.1, .65, z, 2.3, top - .65);
-      art.block(i * 2.3 + (tier % 2) * 1.1, top - .2, z + .12, 2.24, .2, .3, "#a58e80", "#e8d2bc", "#66545c");
+function civicSteps(art) {
+  const { flights, floor, riser, tread, steps, left, right, back } = civicStair;
+  const pale = ["#e3c6a2", "#d6b694"], shade = "#8f6d62", lit = "#fbe3bd";
+  const slab = (x0, x1, top, front, deep, color) => art.block((x0 + x1) / 2, floor, front - deep / 2, x1 - x0, top - floor, deep, shade, color, shade);
+  const tier = (x0, x1, top, front, deep) => {
+    slab(x0, x1, top, front, deep, "#cfae93");
+    art.block((x0 + x1) / 2, top - .08, front - .06, x1 - x0 + .04, .08, .14, lit, lit, shade);
+  };
+  for (const [f, { z, base }] of flights.entries()) {
+    for (let s = 0; s < steps; s++) for (const [x0, x1] of [[left, -.7], [-.7, right]])
+        slab(x0, x1, base + (s + 1) * riser, z - s * tread, tread, pale[s % 2]);
+    for (let s = 0; s < steps; s += 5) for (const [x0, x1] of [[-5.1, left], [right, 5.1]]) {
+      tier(x0, x1, base + s * riser + .42, z - s * tread + .02, 2 * tread);
+      tier(x0, x1, base + s * riser + .84, z - (s + 2) * tread + .02, 3 * tread);
     }
+    if (!f) slab(left, right, base + steps * riser, z - steps * tread, z - steps * tread - flights[1].z, "#dcbc9a");
   }
-  flight(art, .25, .65, -3.05, 1, 10);
-  flight(art, 3, 2.55, -4.55, -1, 10);
-  art.block(-2.6, 1.95, -2.75, 1.3, .08, .8, "#a8382f", "#dc7048");
-  for (const x of [-3.2, -2]) art.block(x, .65, -2.45, .07, 1.3, .07, wood);
-  for (let i = 0; i < 3; i++) pot(art, -3 + i * .45, .65, -2.55, .55 + (i % 2) * .25);
+  const top = floor + 2 * steps * riser;
+  slab(-5.1, 5.1, top, back, 2, "#d9bc9c");
 }
 
 function kerb(art, z, h = .5) {
@@ -264,9 +266,9 @@ const lanes = {
     for (const [x, y, z, r] of [[-2.4, .65, -2.55, .75], [-1.98, .65, -2.4, .45], [5.6, 2.65, -3.6, .5]]) pot(art, x, y, z, r);
   },
   "road-assembly-stair"(art) {
-    greatSteps(art, -1);
-    herm(art, 3.7, -2.1);
-    seatStone(art, -3.7, -1.9);
+    civicSteps(art);
+    herm(art, 3.7, -1.2);
+    seatStone(art, -4.6, -0.4);
   },
   "road-descent"(art) {
     for (const s of sides) {

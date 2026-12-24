@@ -35,8 +35,8 @@ it("only builds stair treads for rooms on distinct floors", () => {
     expect(Math.abs(link.rise)).toBeGreaterThan(2);
     stairs.push(link.form);
   }
-  // The Acropolis stairs (from the agora, the festival ground and down to the Areopagus) and the carved Theban one.
-  expect(stairs.sort()).toEqual(["cliff", "cliff", "cliff", "cliff", "garret", "spiral", "stair"]);
+  // The Acropolis stairs (from the agora, the festival ground and down to the Areopagus), the Assembly stair and the carved Theban one.
+  expect(stairs.sort()).toEqual(["cliff", "cliff", "cliff", "cliff", "cliff", "garret", "spiral", "stair"]);
 });
 
 it("keeps both chimney caps and the glass gable visible on arrival at school", async () => {
