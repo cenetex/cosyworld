@@ -73,11 +73,20 @@ float rainSheet(vec2 q, float density, float stretch, float speed, float seed) {
   float r2 = hash(column * 13.7 + cell * 1.31 + seed);
   float f = fract(y);
   float x = fract(p.x) - 0.5 + (r2 - 0.5) * 0.7;
-  float width = 0.035 + 0.025 * r;
-  float soft = max(width, pixel * 0.9);
-  float body = (1.0 - smoothstep(0.0, soft, abs(x))) * (width / soft);
-  float tail = smoothstep(0.0, 0.04, f) * pow(1.0 - f, 2.5);
-  return body * tail * step(r2, 0.42);
+  float soft = pixel * 0.7;
+  float body = 1.0 - smoothstep(0.045 - soft, 0.045 + soft, abs(x));
+  float tail = smoothstep(0.0, 0.03, f) * (1.0 - smoothstep(0.25, 0.75, f));
+  return body * tail * step(r2, 0.5);
+}
+
+float splash(vec2 st, float scale) {
+  vec2 g = st * vec2(scale, scale * 2.6);
+  vec2 id = floor(g);
+  float phase = hash2(id);
+  float life = fract(u_time * (1.1 + phase) + phase * 7.0);
+  vec2 d = (fract(g) - vec2(0.3 + 0.4 * hash2(id + 3.7), 0.5)) * vec2(1.0, 1.7);
+  float ring = 1.0 - smoothstep(0.02, 0.09, abs(length(d) - 0.06 - life * 0.34));
+  return ring * (1.0 - life * life) * step(0.62, phase);
 }
 
 void main() {
@@ -105,9 +114,10 @@ void main() {
   }
 
   // Cloud shadow drifts slowly across the scene and gathers overhead.
-  if (u_cloud > 0.0) {
+  float overcast = u_cloud * (1.0 - clamp(u_rain * 3.0, 0.0, 1.0));
+  if (overcast > 0.0) {
     float c = fbm(st * 1.4 + vec2(u_time * 0.018, u_time * 0.004));
-    float shade = u_cloud * (0.25 + 0.55 * smoothstep(0.35, 0.8, c));
+    float shade = overcast * (0.25 + 0.55 * smoothstep(0.35, 0.8, c));
     shade *= mix(0.55, 1.0, smoothstep(0.1, 1.0, uv.y));
     vec3 tone = mix(vec3(0.16, 0.19, 0.27), vec3(0.04, 0.05, 0.09), u_dark);
     color = tone * shade + color * (1.0 - shade);
@@ -115,32 +125,26 @@ void main() {
   }
 
   // Rain falls in three parallax sheets, thickened by passing gusts.
+  float wet = clamp(u_rain * 1.6, 0.0, 1.0);
+  float ground = 1.0 - smoothstep(0.34, 0.52, uv.y);
   if (u_rain > 0.0) {
-    float s = sin(u_slant);
-    float co = cos(u_slant);
+    float s = sin(u_slant + 0.1);
+    float co = cos(u_slant + 0.1);
     vec2 q = mat2(co, s, -s, co) * st;
-    float gust = smoothstep(0.25, 0.85,
-      fbm(vec2(q.x * 0.9 + u_time * 0.35, q.y * 0.3 + u_time * 0.1)));
-    float far = rainSheet(q, 58.0, 4.0, 5.5, 3.1);
-    float mid = rainSheet(q + 0.37, 34.0, 4.5, 4.2, 7.9);
-    float near = rainSheet(q + 0.71, 17.0, 5.0, 3.1, 1.7);
-    float streaks = far * 0.35 + mid * 0.6 + near * 0.95;
-    streaks *= u_rain * mix(0.55, 1.15, gust);
-    float haze = u_rain * (0.08 + 0.14 * gust) * (1.0 - 0.5 * uv.y);
-    vec3 hazeTone = mix(vec3(0.58, 0.64, 0.72), vec3(0.18, 0.22, 0.3), u_dark);
-    color = hazeTone * haze + color * (1.0 - haze);
-    alpha = haze + alpha * (1.0 - haze);
-    // Splashes flicker as flattened rings across the lower ground.
-    vec2 g = vec2(st.x * 26.0, uv.y * 70.0);
-    vec2 id = floor(g);
-    float phase = hash2(id);
-    float life = fract(u_time * (1.1 + phase) + phase * 7.0);
-    vec2 centre = vec2(0.2 + 0.6 * hash2(id + 3.7), 0.5);
-    vec2 d = (fract(g) - centre) * vec2(1.0, 2.6);
-    float ring = (1.0 - smoothstep(0.0, 0.07, abs(length(d) - life * 0.42))) * (1.0 - life);
-    streaks += ring * step(0.86, phase) * (1.0 - smoothstep(0.04, 0.32, uv.y)) * 1.4;
-    vec3 dropTone = mix(vec3(0.86, 0.91, 0.96), vec3(0.74, 0.81, 0.92), u_dark);
-    float drop = clamp(streaks * mix(0.75, 0.62, u_dark), 0.0, 0.9);
+    float gust = noise(vec2(q.x * 1.6 + u_time * 0.5, q.y * 0.4 + u_time * 0.15));
+    float strength = mix(0.55, 1.0, wet) * mix(0.8, 1.1, gust) * mix(0.6, 1.0, u_hard);
+    float far = rainSheet(q, 62.0, 2.4, 6.5, 3.1) * 0.4;
+    float mid = rainSheet(q + 0.37, 36.0, 2.8, 4.8, 7.9) * 0.62;
+    float near = rainSheet(q + 0.71, 17.0, 3.2, 3.6, 1.7) * 0.85;
+    float sheen = smoothstep(0.62, 0.9, noise(vec2(st.x * 9.0, uv.y * 46.0 + noise(st * 7.0 + u_time * 0.4))));
+    sheen *= ground * wet * 0.14 * u_hard;
+    color = mix(color, mix(vec3(0.82, 0.83, 0.88), vec3(0.45, 0.52, 0.7), u_dark), sheen);
+    alpha = sheen + alpha * (1.0 - sheen);
+    float rings = ground * max(splash(st, 17.0) * (1.0 - smoothstep(0.2, 0.36, uv.y)),
+      splash(st + 3.1, 31.0) * smoothstep(0.2, 0.36, uv.y) * 0.8);
+    float streaks = max(max(far, mid), max(near, rings * 0.75));
+    float drop = clamp(streaks * strength, 0.0, 0.9);
+    vec3 dropTone = mix(vec3(0.9, 0.95, 1.0), vec3(0.72, 0.82, 1.0), u_dark);
     color = dropTone * drop + color * (1.0 - drop);
     alpha = drop + alpha * (1.0 - drop);
   }
@@ -204,6 +208,8 @@ void main() {
     float pool = l.w * (1.0 - smoothstep(0.0, l.z, d));
     grade = mix(grade, u_lightTint[i], pool * pool * (3.0 - 2.0 * pool));
   }
+  grade *= mix(vec3(1.0), vec3(0.88, 0.9, 0.99), wet);
+  grade *= mix(vec3(1.0), vec3(0.83, 0.82, 0.9), wet * ground);
   const float mid = 0.42;
   vec3 target = mid * grade * (1.0 - alpha) + color;
   vec3 layer = mix(target / (2.0 * mid),
@@ -219,9 +225,9 @@ const exposures = {
   coast: { rain: 1, slant: 0.32, mistHeight: 0.75, tint: [0.75, 0.81, 0.86] },
   open: { rain: 0.9, slant: 0.2, mistHeight: 0.6, tint: [0.76, 0.8, 0.84] },
   court: { rain: 0.9, slant: 0.12, mistHeight: 0.5, tint: [0.74, 0.78, 0.84] },
-  grove: { rain: 0.5, slant: 0.06, mistHeight: 0.62, tint: [0.74, 0.8, 0.76] },
+  grove: { rain: 0.65, slant: 0.06, mistHeight: 0.62, tint: [0.74, 0.8, 0.76] },
   shelter: {
-    rain: 0.22,
+    rain: 0.7,
     slant: 0.1,
     mistHeight: 0.3,
     tint: [0.72, 0.77, 0.83],
@@ -257,9 +263,7 @@ export function weatherUniforms(weather, night, grade = NEUTRAL) {
         ? weather?.exposure === "shelter"
           ? 0.35
           : 0.95
-        : condition === "rain"
-          ? 0.3
-          : condition === "cloud"
+        : condition === "cloud"
             ? 0.12
             : 0,
     mistHeight: place.mistHeight,

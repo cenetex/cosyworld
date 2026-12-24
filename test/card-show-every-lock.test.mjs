@@ -142,10 +142,10 @@ describe("Greek ways between the districts are plain roads", () => {
 describe("Greek residents are locked boxes on their own present things", () => {
   // Each opens while its thing is at its post, nothing else (open-door-rework).
   const rows = [
-    ["greek-aethra", "greek-eleusis", "greek-oil-flask", /^Bring Olive Oil to Eleusinian Sanctuary$/u],
-    ["greek-argive-mother", "greek-eleusis", "greek-ash-urn", /^Bring the Funeral Urn to Eleusinian Sanctuary$/u],
-    ["greek-iphis", "greek-eleusis", "greek-ash-urn", /^Bring the Funeral Urn to Eleusinian Sanctuary$/u],
-    ["greek-household-witness", "greek-eleusis", "greek-ash-urn", /^Bring the Funeral Urn to Eleusinian Sanctuary$/u],
+    ["greek-aethra", "greek-eleusis", "greek-oil-flask", /^Bring Olive Oil here$/u],
+    ["greek-argive-mother", "greek-eleusis", "greek-ash-urn", /^Bring the Funeral Urn here$/u],
+    ["greek-iphis", "greek-eleusis", "greek-ash-urn", /^Bring the Funeral Urn here$/u],
+    ["greek-household-witness", "greek-eleusis", "greek-ash-urn", /^Bring the Funeral Urn here$/u],
   ];
   for (const [who, place, thing, reason] of rows)
     it(`${who} lies sealed at ${place} until ${thing} is there`, () => {
@@ -192,10 +192,10 @@ describe("Lonely Forest ways are drawn locked", () => {
     // The oak path follows the charm: open while it lies at the Oak, shut
     // again when it is carried away.
     s = at(world(), "forest-oak");
-    lockedBox(s, trail, /^Bring Wolfprint Charm to Old Oak/u);
+    lockedBox(s, trail, /^Bring Wolfprint Charm here/u);
     s.items["forest-wolfprint-charm"].holder = "forest-oak";
     openBox(s, trail);
     s.items["forest-wolfprint-charm"].holder = "forest-trail";
-    lockedBox(s, trail, /^Bring Wolfprint Charm to Old Oak/u);
+    lockedBox(s, trail, /^Bring Wolfprint Charm here/u);
   });
 });

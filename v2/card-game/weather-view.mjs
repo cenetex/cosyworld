@@ -161,7 +161,9 @@ function animate(layer, weather, ease) {
     if (!renderer) return;
     state = { renderer, frame: 0, start: performance.now(), since: 0 };
     const resize = () => {
-      const scale = state.weather ? Math.min(devicePixelRatio || 1, 1) : 0.5;
+      const scale = state.weather
+        ? Math.min(devicePixelRatio || 1, state.weather.condition === "rain" ? 1.5 : 1)
+        : 0.5;
       canvas.width = Math.max(1, Math.round(layer.clientWidth * scale));
       canvas.height = Math.max(1, Math.round(layer.clientHeight * scale));
     };
@@ -175,8 +177,8 @@ function animate(layer, weather, ease) {
       const idle = !state.weather && !flashing && (!light || isNeutral(light));
       canvas.style.visibility = idle ? "hidden" : "";
       if (idle) return;
-      if (state.scaled !== Boolean(state.weather)) {
-        state.scaled = Boolean(state.weather);
+      if (state.scaled !== state.weather?.condition) {
+        state.scaled = state.weather?.condition;
         resize();
       }
       const time = reducedMotion.matches ? 17.3 : (now - state.start) / 1000;
@@ -198,7 +200,8 @@ function animate(layer, weather, ease) {
             : 0,
       };
       state.shown = uniforms;
-      if (!renderer.draw(uniforms, time, true)) return lost();
+      const dry = stage.hasAttribute("data-shore-dry");
+      if (!renderer.draw(dry ? { ...uniforms, rain: 0, cloud: 0, mist: 0 } : uniforms, time, true)) return lost();
       const { rain, cloud, mist } = uniforms;
       if (
         !reducedMotion.matches &&
@@ -267,7 +270,7 @@ export function flashStage(stage, strength, ms, delay = 0) {
 // Stage scenery and place cards use the same resolved location weather.
 // Set the element's data-time-of-day first so night tones apply on cards. A
 // change at the same place eases in; a new place starts on its own sky.
-export function renderWeather(element, weather, { ease = false, ambience = null } = {}) {
+export function renderWeather(element, weather, { ease = false, ambience = null, indoors = false } = {}) {
   let layer = element.querySelector(":scope > .weather-layer");
   const stage = element.classList.contains("stage");
   for (const [key, value] of [
@@ -275,6 +278,7 @@ export function renderWeather(element, weather, { ease = false, ambience = null 
     ["weatherRegion", weather?.region],
     ["weatherVariant", weather?.variant],
     ["exposure", weather?.exposure],
+    ["indoors", indoors && "true"],
   ])
     if (value) element.dataset[key] = value;
     else delete element.dataset[key];
@@ -290,11 +294,11 @@ export function renderWeather(element, weather, { ease = false, ambience = null 
   }
   if (stage) {
     renderAmbience(element, ambience);
-    animate(layer, weather, ease);
+    animate(layer, indoors ? null : weather, ease);
     return;
   }
   const night = element.dataset.timeOfDay === "night";
-  const still = weatherStill(weather, night);
+  const still = !indoors && weatherStill(weather, night);
   if (still) {
     layer.dataset.shader = "webgl";
     layer.style.backgroundImage = `url("${still}")`;

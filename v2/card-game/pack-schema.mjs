@@ -1104,7 +1104,7 @@ export function packProblems(
             "met",
             "knows",
             "talked",
-            "daylight",
+            "daylight", "weather",
             "drawn",
             "chance",
             "upgraded", "visited",

@@ -453,6 +453,7 @@ export function questCaption(
         ? `Hold ${shown("cloth") ? inSentence("cloth") : "something"} at ${shown(want.target) ? inSentence(want.target) : "an unknown place"}; keep ${shown("lamp") ? theName("lamp") : "a light"} burning on the ground`
         : bankRopeClue(want, shown) ?? wantWords(want, shown, {
           cards: SPOKEN,
+          here: quest.here,
           // The accessible goal names the same verb as the place card, including
           // places whose name is known but which this avatar has not visited yet.
           approach:

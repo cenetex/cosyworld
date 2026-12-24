@@ -71,6 +71,10 @@ const CUT = [
   ["greek-aulis", "greek-gate"],
 ];
 
+const joins = (from, to) =>
+  places[from].exits.includes(to) ||
+  Boolean(packDefinition("greek-drama").routes.some((r) => r.from === from && r.to === to));
+
 describe("purposeful Greek roads", () => {
   it("joins distant towns by one road, never a direct link", () => {
     // A retired place's one exit names the place that took it in.
@@ -84,8 +88,8 @@ describe("purposeful Greek roads", () => {
     for (const [road, a, b] of ROADS) {
       expect(places[road].road).toEqual([a, b]);
       expect(places[road].exits).toEqual([a, b]);
-      expect(places[a].exits).toContain(road);
-      expect(places[b].exits).toContain(road);
+      expect(joins(a, road), `${a} -> ${road}`).toBe(true);
+      expect(joins(b, road), `${b} -> ${road}`).toBe(true);
       expect(town[a], `${a} and ${b} are separate towns`).not.toBe(town[b]);
       const between = Object.keys(places).filter(
         (id) =>

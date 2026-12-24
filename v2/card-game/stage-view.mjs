@@ -298,6 +298,7 @@ export function createStageView({
     const authored = placeLight(scene.locationId);
     renderWeather(stage, scene.weather, {
       ease: stayed,
+      indoors: Boolean(source?.interior),
       ambience: blind || sleepLight.hold ? null : authored.ambience,
     });
     renderGraveMarks(
