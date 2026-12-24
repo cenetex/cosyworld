@@ -72,7 +72,7 @@ function roadside(view, middle, next, yaw, pixels, rise) {
     eye[2] + .4 * (point.z - middle.z), yaw, 1, eye[5]];
 }
 
-export function directWalk({ length, visit = 0, kind, gate, figures = [], place, rests, view, sight = { blocks: () => false, tears: () => false } }) {
+export function directWalk({ length, visit = 0, kind, gate, figures = [], place, rests, view, own, sight = { blocks: () => false, tears: () => false } }) {
   const during = (shot, k) => shotAt({ shots: [{ ...shot, start: 0 }], length }, k * shot.ms);
   function look(shot, camera) {
     const at = k => place(during(shot, k).s);
@@ -117,6 +117,11 @@ export function directWalk({ length, visit = 0, kind, gate, figures = [], place,
     const whole = views.filter(({ camera }) => !sight.tears(camera(.5, at), view.skyline(camera(.5, at)), during(shot, .5).blend));
     return whole.length || shot.name === "road" ? whole : views;
   }
+  function chosen(shot, { eye: [x, y, z], aim: [a, b, c], lens, center }) {
+    const camera = [x, y, z, Math.atan2(a - x, z - c), lens, 0];
+    camera[5] = .5 - view.project({ x: a, y: b, z: c }, camera).top / view.h;
+    return look({ ...shot, center }, () => [...camera]);
+  }
   function direct(plan) {
     const { shots } = plan;
     if (shots[0].name === "whole") return plan;
@@ -142,9 +147,10 @@ export function directWalk({ length, visit = 0, kind, gate, figures = [], place,
     }
     Object.assign(arrive, { camera: after.camera, cut: true });
     if (!road) return plan;
+    const given = own && choose([chosen(road, own)], option => jars(before, option) + jars(option, after));
     const goal = view.w < view.h ? .35 : .75, small = Math.min(before.ends[1].pixels, after.ends[0].pixels);
     const options = roadCenters.flatMap(center => aside({ ...road, center }, small, [[1.1, 1.4], [1.5, 1.4], [1.7, 2.9]]));
-    const middle = options.length && choose(options, option =>
+    const middle = given?.clean ? given : options.length && choose(options, option =>
       jars(before, option) + jars(option, after) + Math.abs(Math.abs(option.side) - goal) +
       .4 * Math.abs(option.yaw) / 65 + Math.abs(option.shot.center - .5) + .2 * (option.rise > 2));
     if (!middle.clean) return direct(walkPlan(length, 1));

@@ -13,7 +13,8 @@ const lifted = new Map([["acropolis", 6], ["areopagus", 2.4]]);
 // The festival ground below the Acropolis climbs to it by the agora's own stair:
 // one way up the rock, as at a real citadel, rather than a second stair across it.
 const approaches = new Map([["greek-festival/greek-acropolis", ["greek-athens", "greek-acropolis"]]]);
-const giants = new Set(["greek-athens/greek-acropolis"]);
+const climbView = { eye: [1.15, 1.85, 23], aim: [-4.55, -4.15, 5.9], at: [-4.3, -6.95, 10.7], lens: 1.2 };
+const giants = new Map([["greek-athens/greek-acropolis", { giant: true, view: climbView }]]);
 const lift = id => lifted.get(id) ?? 0;
 export const liftOf = id => lift(id.replace(/^greek-/, ""));
 function ridge(...places) {
@@ -50,7 +51,7 @@ export function atticaLink(a, b) {
   return {
     form: "cliff", key, sign, halfSpan, width: 2 * halfSpan + 10.3,
     rise: cut.rise * sign, depth: cut.depth * sign, flights,
-    ...(giants.has(key) && { giant: true }),
+    ...giants.get(key),
     ...(via && { via: atticaLink(...via) }),
   };
 }
@@ -379,8 +380,9 @@ function footway({ box }, link) {
   // Paving along the foot of the rock to the stair.
   for (const [i, { a, b }] of link.decks.slice(0, link.approach).entries()) {
     const length = Math.hypot(b[0] - a[0], b[2] - a[2]);
-    box(i % 2 ? theban.paving : "#c9a983", [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 0.1, (a[2] + b[2]) / 2],
-      [1.3, 0.2, length + 0.02]);
+    box(i % 2 ? theban.paving : "#c9a983", [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 0.22, (a[2] + b[2]) / 2],
+      [Math.abs(b[0] - a[0]) + 1.3 * Math.abs(b[2] - a[2]) / length + 0.02, 0.44,
+        Math.abs(b[2] - a[2]) + 1.3 * Math.abs(b[0] - a[0]) / length + 0.02]);
   }
 }
 

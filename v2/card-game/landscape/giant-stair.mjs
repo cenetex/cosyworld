@@ -63,6 +63,7 @@ export function giantStair(link, center, y, z) {
   }
   const { a, d } = flights.at(-1), end = a + d * run;
   hairpin(end, level, d, faces.at(-1) - turn, faces.at(-1) - rear, crest);
+  to(r - 0.2, level, highZ - 0.3);
   to(r, level, highZ);
   const ends = points.map(([u, h, d]) => [center + side * u, low + h, d]);
   const decks = steps.map((stepped, i) => ({ a: ends[i], b: ends[i + 1], stepped }));
