@@ -1,4 +1,5 @@
 import {
+  readyActionButton,
   selectCard,
   clearSelection,
   revealCard,
@@ -133,7 +134,7 @@ try {
         await selectCard(page, id);
       }
       await page.waitForTimeout(TAP_GUARD_MS + 16);
-      await page.locator("#card-actions .card-primary").click();
+      await readyActionButton(page).click();
       await ready();
     }
     async function art() {
@@ -465,7 +466,7 @@ try {
       await closeSettings(page);
       await selectCard(page, "greek-ship");
       await page.waitForTimeout(TAP_GUARD_MS + 16);
-      await page.locator(".card-primary").click();
+      await readyActionButton(page).click();
       await ready();
       assert.equal((await state()).actors.vale.place, "greek-ship");
       assert.equal(await card("pond").count(), 0);

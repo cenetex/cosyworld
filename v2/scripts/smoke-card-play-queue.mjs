@@ -230,7 +230,7 @@ try {
           await heldReply();
           queue = [];
           await page.waitForTimeout(600);
-          await page.locator("#card-actions .card-primary").click();
+          await readyActionButton(page).click();
           for (let attempt = 0; attempt < 50 && plays.length < 2; attempt++)
             await page.waitForTimeout(100);
           assert.equal(plays.length, 2);
