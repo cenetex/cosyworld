@@ -26,6 +26,17 @@
   filter: var(--weather-light, none);
   pointer-events: none;
 }
+.stage[data-shore-shot="talk"]:not([data-combat]) {
+  & > #shore-canvas {
+    filter: none;
+  }
+  &:is([data-weather="mist"], [data-weather="rain"], [data-weather="cloud"]) > #shore-canvas {
+    filter: brightness(0.97) saturate(0.8);
+  }
+  & > .scene-shade {
+    background: linear-gradient(#07061d44, transparent 9%, transparent 80%, #07071891);
+  }
+}
 .stage:is([data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"]))
   #shore-canvas {
   visibility: hidden;

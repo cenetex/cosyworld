@@ -15,6 +15,7 @@ function subjects(state, combat) {
     const { actorId, targetId, winnerId, loserId, front } = state.beat;
     return [actorId ?? winnerId ?? front?.[0], targetId ?? loserId ?? front?.[1]];
   }
+  if (state.talk) return [state.talk.shot.subject, state.talk.shot.partner];
   if (meeting) return [meeting.first, meeting.second];
   if (frame?.subject) return [frame.subject, reactionPartner(state, frame) ??
     (frame.kind === "line" ? performance?.listener : undefined)];
@@ -49,7 +50,7 @@ function face(actor, overlay, rect) {
 
 export function writeShoreFocus(data, state, rect, combat, travel, gaze, fromPool) {
   const [a, b] = subjects(state, combat);
-  const active = combat || state.meeting || state.frame?.subject || state.line ||
+  const active = combat || state.talk || state.meeting || state.frame?.subject || state.line ||
     (state.performance?.speaker && state.performance.phase !== "idle");
   const wide = state.frame?.kind === "vista" || state.frame?.kind === "detail";
   const away = travel == null ? 0 : Math.sin(Math.PI * travel) ** 2;

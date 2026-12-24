@@ -100,6 +100,8 @@ export function combatRange(beat) {
   return reach + (beat.outcome === "guarded" ? .29 : 0);
 }
 
+export const talkReach = 2.6;
+
 export function meeting(actors, first, second, kind, start, speed = 1, beat = null) {
   const pair = [first, second].map((id) =>
     actors.find((a) => a.id === id && !a.leaving),
@@ -126,6 +128,7 @@ export function meeting(actors, first, second, kind, start, speed = 1, beat = nu
     duration,
     kind,
     ...(beat ? { gap: combatRange(beat), weapon: beat.weapon, guarded: beat.outcome === "guarded" } : {}),
+    still: kind === "talk" && distance(...points) <= talkReach,
     back: end + { talk: Infinity, give: 2250, trade: 3090, fight: Infinity }[kind],
   };
 }
@@ -200,10 +203,15 @@ function trade(pose, cue, elapsed, first, middle, side) {
   };
 }
 
-function gather(actors, homes, cue, now, close, perf = null) {
+function gather(actors, homes, cue, now, close) {
   const a = homes.get(cue.first),
     b = homes.get(cue.second);
   if (!a || !b || now >= cue.back + cue.duration) return;
+  if (cue.still) return new Map(actors.filter(({ id }) => homes.has(id)).map(({ id }) => {
+    const home = homes.get(id), side = Math.sign(home.x - (a.x + b.x) / 2) || (id === cue.first ? -1 : 1);
+    const partner = id === cue.first || id === cue.second;
+    return [id, { point: home, ...(partner && { restTurn: -side * 1.18 - .34 }) }];
+  }));
   const combat = cue.kind === "fight";
   const back = now >= cue.back;
   const u = Math.max(
@@ -253,11 +261,6 @@ function gather(actors, homes, cue, now, close, perf = null) {
           ? -step * smooth(elapsed / lunge)
           : (cue.guarded ? .035 : .105) * smooth((elapsed - recoil) / hitStop);
         pose.point.x += side * reach * settle;
-      }
-      if (!combat && !back && u === 1) {
-        pose.nod = !perf?.typing ? 0
-          : perf.speaker === id ? 0.35 * (0.5 + 0.5 * Math.sin(now / 260))
-          : perf.listener === id ? 0.18 * (0.5 + 0.5 * Math.sin(now / 520)) : 0;
       }
     } else pose.restTurn = -side * 1.1 - 0.2;
     poses.set(id, pose);
@@ -404,7 +407,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     actors.some(a => !a.leaving && a.slot === 1 && a.rest === "Sleep");
   const gathering =
     !trip && state.meeting
-      ? gather(actors, homes, state.meeting, now, close, state.performance)
+      ? gather(actors, homes, state.meeting, now, close)
       : null;
   if (!gathering) state.meeting = null;
   const pair = !trip && !gathering && state.frame?.kind === "pair" && state.frame.subject && state.frame.partner

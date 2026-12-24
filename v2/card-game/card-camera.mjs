@@ -36,7 +36,7 @@ export function selectionShot(world, viewer, ids, holderOf = () => null, play = 
 const portraitLens = 1.16;
 const stageRange = 3.1;
 
-function twoShot(base, a, b, w, h, floor, bias = 0, tight = false) {
+export function twoShot(base, a, b, w, h, floor, bias = 0, tight = false) {
   const dx = b.x - a.x, dz = b.z - a.z;
   const axis = Math.atan2(dz, dx) - base[3];
   const angle = Math.atan(Math.tan(axis));

@@ -35,10 +35,11 @@ it("releases the pair on a silent beat while keeping spoken lines in frame", () 
   expect(holdsConversation(null)).toBe(false);
 });
 
-it("holds a talk at the marks until the exchange is released", () => {
-  const { state, frame } = castAt("greek-gate", ["vale", "greek-antigone", guard]);
+it("walks up once when the pair stands too far apart to talk", () => {
+  const { state, frame } = castAt("greek-gate", ["vale", "greek-antigone", "greek-ismene", guard]);
   const initial = frame(0);
   const cue = state.meeting = meeting(state.actors, "vale", guard, "talk", 0);
+  expect(cue.still).toBe(false);
   expect(cue.back).toBe(Infinity);
   const held = frame(cue.duration + 60000);
   expect(held[0].walking).toBe(false);
@@ -46,22 +47,26 @@ it("holds a talk at the marks until the exchange is released", () => {
   releaseMeeting(cue, cue.duration + 60000, 900);
   expect(cue.back).toBe(cue.duration + 60900);
   expect(releaseMeeting({ ...cue, back: 5 }, 0).back).toBe(5);
-  expect(frame(cue.back + cue.duration / 2)[2].walking).toBe(true);
   expect(frame(cue.back + cue.duration).map(a => a.point)).toEqual(initial.map(a => a.point));
 });
 
-it("keeps still while the reply is pending and nods only while the line types", () => {
+it("keeps people who are close enough on their own feet for the whole talk", () => {
   const { state, frame } = castAt("greek-gate", ["vale", guard]);
-  frame(0);
+  const initial = frame(0).map(a => a.point);
   const cue = state.meeting = meeting(state.actors, "vale", guard, "talk", 0);
-  state.performance = { phase: "approach", speaker: guard, listener: "vale", typing: false, silent: false, mood: "calm" };
-  expect(frame(cue.duration + 900).map(p => p.nod)).toEqual([0, 0]);
-  state.performance = { ...state.performance, phase: "speaking", typing: true };
-  const [listener, speaker] = frame(cue.duration + 1300);
-  expect(speaker.nod).toBeGreaterThan(0);
-  expect(speaker.nod).toBeLessThanOrEqual(.35);
-  expect(listener.nod).toBeGreaterThan(0);
-  expect(listener.nod).toBeLessThanOrEqual(.18);
+  expect(cue.still).toBe(true);
+  for (const phase of ["approach", "speaking", "hold"]) {
+    state.performance = { phase, speaker: guard, listener: "vale", typing: phase === "speaking", silent: false, mood: "calm" };
+    for (const now of [1, cue.duration / 2, cue.duration, cue.duration + 1300]) {
+      const pair = frame(now);
+      expect(pair.map(a => a.point)).toEqual(initial);
+      expect(pair.map(a => [a.walking, a.nod])).toEqual([[false, 0], [false, 0]]);
+      expect(pair[0].restTurn).toBeGreaterThan(0);
+      expect(pair[1].restTurn).toBeLessThan(0);
+    }
+  }
+  releaseMeeting(cue, cue.duration + 1300, 900);
+  expect(frame(cue.back + cue.duration / 2).map(a => a.point)).toEqual(initial);
 });
 
 it("turns a selected pair toward each other before anyone walks", () => {

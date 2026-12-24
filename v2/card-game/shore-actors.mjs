@@ -231,7 +231,7 @@ function sculptedPortrait(stage, id, ready, sceneGL, getSculptPaint, live) {
       const speaking = current.expression === "speak" || current.typing;
       const swing = !motion || current.rest || id === "listener" ? 0
         : route.walking ? 0.084 * Math.sin(11 * t)
-        : speaking ? 0.064 * Math.sin(4 * t)
+        : speaking && !route.talk ? 0.064 * Math.sin(4 * t)
         : 0;
       const baseTurn = route.walking ? route.turn : route.restTurn ?? (current.facing === "left" ? -1 : 1) * angle;
       const turn = baseTurn + swing;

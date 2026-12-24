@@ -360,6 +360,7 @@ function illuminate(gl, u, route, { lights, shadows, air, water }) {
   );
 }
 
+const degrees = 180 / Math.PI;
 export const greekHead = [9, -25, 0];
 
 export function shoreStrokes(id, material, mesh) {
@@ -394,7 +395,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
   let lastTurn,
     lastTime,
     resetSecondary = true,
-    glance = 0, light = 0, speech = 0,
+    glance = 0, light = 0, speech = 0, still = 0, paused = 0, lastYaw = null, posture = {},
     faceNow = null, faceMix = 0, sideNow = null, headNow = [0, 0, 0];
   function renderActor(
     {
@@ -462,6 +463,9 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     const settle = (tau) => snap ? 1 : 1 - Math.exp(-seconds / tau);
     lastTime = now;
     const eyeTime = prior ? prior.time : time;
+    const talk = !resting && !combat && !route?.walking && !route?.reach ? route?.talk : null;
+    if (route?.anchored && lastYaw != null && lastTurn != null) lastTurn += route.yaw - lastYaw;
+    lastYaw = route?.yaw ?? null;
     const aim = !combat && !route?.walking && !reduced ? preview || 0 : 0;
     glance += (aim - glance) * ease;
     light += ((route?.keyLight ?? 0) - light) * ease;
@@ -469,14 +473,16 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     const settled = route ? 1 - Math.max(strength, Math.abs(glance)) : 0;
     const greek = id.startsWith("greek-");
     const pitch = greek ? greekHead[0] : playable(id) && !roll ? 11 : id === "moth" ? 5 : 2;
-    const look = greek ? greekHead[1] : id === "moth" ? 19 : playable(id) && turn < 0 ? -10 : 0;
+    const lean = greek ? greekHead[1] : id === "moth" ? 19 : playable(id) && turn < 0 ? -10 : 0;
+    const turnedHead = talk ? talk.head * (talk.away ? .35 : 1) * degrees : 0;
+    const look = talk ? Math.max(-.5, Math.min(.5, talk.eyes * (talk.away ? -1.3 : 1.7))) : null;
     const face = sleepBust
       ? { weights: [.1, .08, .79, .05, .04, .04, 0, 1, 1], nod: 9, gaze: -1.7, tilt: -8 }
       : framing === "portrait" && !resting
       ? { weights: [.14, .14, .75, .1, .24, .24, turn > -.5 ? -.18 : .18, 0, 0] }
       : !reduced && !resting && !combat && !route?.walking &&
       !route?.reach && !route?.trading && !transfer && !prior && !aim
-      ? expressionAt(time, expression, facing, fates, mood, speechLevel) : null;
+      ? expressionAt(time, talk?.role ?? expression, facing, fates, talk?.mood ?? mood, speechLevel, look) : null;
     const goal = face?.weights;
     if (goal) faceNow = faceNow && faceMix > 0
       ? faceNow.map((w, i) => w + (goal[i] - w) * settle(0.12)) : goal.slice();
@@ -484,26 +490,47 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     const faceWeights = faceMix > 0.005 ? faceNow : undefined;
     const eyes = (!face || faceMix < 0.995) && !reduced && !resting && !sleepBust && framing !== "portrait"
       ? expressionAt.eyes(eyeTime, facing, fates) : null;
-    const beat = speech > .005 ? speech * (.5 + .5 * Math.sin(now / 530)) : 0;
+    const beat = speech > .005 && !talk ? speech * (.5 + .5 * Math.sin(now / 530)) : 0;
     let acting =
       combat ||
       (face || settled > 0 || Math.abs(glance) > 0.005 || beat
         ? {
             Head: [
               pitch * settled - 3 * Math.abs(glance) + 10 * (route?.nod || 0) + (face?.nod ?? 0),
-              look * settled - 23 * glance + 7 * (face?.gaze ?? 0),
+              lean * settled - 23 * glance + 7 * (face?.gaze ?? 0),
               face?.tilt ?? 0,
             ],
-            Chest: [1.6 * speech * Math.sin(now / 410), -5 * glance, 0],
+            Chest: [1.6 * (talk ? 0 : speech) * Math.sin(now / 410), -5 * glance, 0],
             ...(beat && { "Forearm.R": [-9 * beat, 0, 2.5 * beat] }),
           }
         : null);
+    if (talk?.pose || Object.keys(posture).length) {
+      const goals = talk?.pose?.angles ?? {}, breath = talk && !reduced ? .5 * Math.sin(now / 760) : 0;
+      for (const bone of new Set([...Object.keys(posture), ...Object.keys(goals)])) {
+        if (bone === "tilt") continue;
+        const now3 = posture[bone] ?? [0, 0, 0], to = goals[bone] ?? [0, 0, 0];
+        posture[bone] = now3.map((a, i) => a + (to[i] - a) * settle(.11));
+        if (!goals[bone] && posture[bone].every(a => Math.abs(a) < .05)) delete posture[bone];
+      }
+      const chest = posture.Chest ?? [0, 0, 0];
+      acting = { ...acting, ...posture, Chest: [chest[0] + breath, chest[1], chest[2]],
+        Head: talk ? [pitch + talk.pitch * degrees + (talk.away ? 3 : 0), (human ? greekHead[1] : lean) + turnedHead, goals.tilt ?? 0] : acting?.Head ?? [0, 0, 0] };
+    }
     if (!combat) {
       const target = acting?.Head ?? [0, 0, 0];
       headNow = headNow.map((a, i) => a + (target[i] - a) * settle(0.15));
       if (acting) acting.Head = headNow;
       else if (headNow.some((a) => Math.abs(a) > 0.05)) acting = { Head: headNow };
     }
+    still += ((talk ? 1 : 0) - still) * settle(.18);
+    if (still < .002) still = 0;
+    if (talk) paused += rawDt;
+    if (paused > time) paused = 0;
+    if (still && !prior && !reduced && !route?.walking && !resting && !combat) {
+      prior = { name, time: time - paused };
+      time = 0;
+      mix = still;
+    } else if (!prior && /Idle$/.test(name)) time -= paused;
     const near = (a, b) => b + Math.atan2(Math.sin(a - b), Math.cos(a - b));
     if (!resting && route?.walking) {
       const empty = !carrying && model.clips.has("Walk Empty");

@@ -482,6 +482,7 @@ const files = [
   "black-fog.mjs",
   "city-grades.mjs",
   "ink-shots.mjs",
+  "talk-shots.mjs", "talk-poses.mjs",
   "live-expression.mjs", "math.mjs",
   "ismene-scene.mjs",
   "rites-mesh.mjs",

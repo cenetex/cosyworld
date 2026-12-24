@@ -12,7 +12,7 @@ export function lineMood(text = "") {
 }
 
 export function derivePerformance({
-  busy = false, beat = null, revealing = false, voice = false, holdUntil = 0, now = 0,
+  busy = false, beat = null, revealing = false, voice = false, holdUntil = 0, now = 0, complete = false,
 } = {}) {
   const silent = Boolean(beat?.silent);
   const speaker = beat?.speaker || null;
@@ -22,7 +22,8 @@ export function derivePerformance({
   if (speaker && !silent && (revealing || voice)) phase = "speaking";
   else if (speaker && (silent || now < holdUntil)) phase = "hold";
   else if (busy) phase = "approach";
-  return { phase, speaker, listener, typing: phase === "speaking", silent, mood, holdUntil };
+  return { phase, speaker, listener, typing: phase === "speaking", silent, mood, holdUntil,
+    ...(beat?.key && { line: { key: beat.key, notable: beat.notable ?? null, complete, busy } }) };
 }
 
 export function blinkPulse(age) {
@@ -67,7 +68,7 @@ export function expressionTrack(id) {
     eyesOut.blink = blink;
     return eyesOut;
   }
-  function sample(time, role, facing, fates, mood = "neutral", speechLevel = null) {
+  function sample(time, role, facing, fates, mood = "neutral", speechLevel = null, look = null) {
     if (!role) return null;
     const t = time * pace + 4.8 * offset;
     const direction = facing === "left" ? -1 : 1;
@@ -75,7 +76,7 @@ export function expressionTrack(id) {
     const focus = role === "focus";
     const waiting = role === "anticipate";
     const reacting = role === "react";
-    const beat = Math.sin(4.13 * t + 0.54 * Math.sin(2.7 * t));
+    const beat = look != null ? 0 : Math.sin(4.13 * t + 0.54 * Math.sin(2.7 * t));
     const stress = smooth(clamp(0.54 + 0.58 * beat));
     const pause = smooth(clamp(1.6 + 1.95 * Math.sin(2.97 * t)));
     const syllable = 0.5 + 0.5 * Math.sin(21.7 * t + 1.12 * Math.sin(7.5 * t));
@@ -122,6 +123,19 @@ export function expressionTrack(id) {
     weights[5] = brow * (0.89 + 0.11 * direction) - 0.08 * blink;
     weights[6] = -eye;
     weights[7] = weights[8] = lid;
+    if (look != null) {
+      const hurt = mood === "grief" ? .72 : mood === "tense" ? .3 : 0;
+      weights[0] -= hurt;
+      weights[1] -= hurt;
+      weights[3] = Math.max(0, weights[3]);
+      if (mood === "grief") {
+        weights[4] += .3;
+        weights[5] += .3;
+      }
+      weights[6] = -look;
+      face.nod = face.tilt = face.gaze = 0;
+      return face;
+    }
     const nod = waiting ? 0.6 : reacting ? 1.5 : 2.8;
     face.nod = speaking
       ? 4.2 * beat * (envelope ? 0.35 + 0.65 * lastOpening : pause)
