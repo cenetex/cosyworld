@@ -11,7 +11,7 @@ import { createServer } from "../card-game/serve.mjs";
 import { encodeSave, places, validateWorld } from "../card-game/world.mjs";
 import { openDoorStart } from "../../test/helpers/open-door.mjs";
 import { stowProvisions } from "../../test/helpers/provisions.mjs";
-import { selectCard } from "./card-browser-helpers.mjs";
+import { revealOpening, selectCard } from "./card-browser-helpers.mjs";
 
 const output = new URL("../../output/stage-fill/", import.meta.url);
 await mkdir(output, { recursive: true });
@@ -50,7 +50,9 @@ await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({ headless: true });
 try {
+  const [shard, shards] = (process.env.STAGE_FILL_SHARD || "0/1").split("/").map(Number);
   for (const [index, [place, save]] of seeds.entries()) {
+    if (index % shards !== shard) continue;
     const page = await browser.newPage({
       viewport: { width: 1440, height: 900 },
       reducedMotion: "reduce",
@@ -211,6 +213,11 @@ try {
         await page.waitForTimeout(30);
       }
       await page.keyboard.press("Escape");
+      // The wait can unlock cards, whose closed pack holds the hand open.
+      if (await page.locator("#card-actions [data-pack]").count()) {
+        await revealOpening(page);
+        await page.keyboard.press("Escape");
+      }
     }
     assert.equal(await page.evaluate(() => document.body.dataset.place), place);
     for (const [width, height] of [

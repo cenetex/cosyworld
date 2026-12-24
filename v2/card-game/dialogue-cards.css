@@ -30,6 +30,9 @@ body .beat-stack > #action-beat[data-card-tap]:has(button[data-tap-verb]:enabled
   min-height: 28px;
   padding-bottom: 6px;
 }
+#action-beat[data-card-tap]:has(button[data-tap-verb]:enabled) .action-beat-cards {
+  margin-bottom: calc(var(--dialogue-height) - var(--beat-peek) - 96px);
+}
 #action-beat[data-card-tap] button::before { content: ""; position: absolute; inset: 0; }
 #speech-hint[data-advance] {
   font-size: 0;

@@ -27,7 +27,7 @@ export function unprojectFloor([x, y], camera, aspect, ground) {
 }
 
 export function wideFrame(camera, ground, w, h) {
-  const wide = smoothStep((w / h - 1.5) / 0.5);
+  const wide = smoothStep((w / h - 1.5) / 0.5) * smoothStep((h - 390) / 170);
   if (!wide) return camera;
   const framed = camera.slice();
   framed[1] = ground + (camera[1] - ground) * (1 - 0.11 * wide);

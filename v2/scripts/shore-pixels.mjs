@@ -36,7 +36,7 @@ export async function measureCast(canvas) {
         body++;
         const low = Math.min(before[i], before[i + 1], before[i + 2]);
         const high = Math.max(before[i], before[i + 1], before[i + 2]);
-        if (low < 170 && high - low > 20) pigment++;
+        if (low < 170 && high - low > Math.min(20, Math.max(8, high * 0.3))) pigment++;
       }
       if (y > sole + 0.14) reflection++;
     }

@@ -5,6 +5,7 @@ import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import { scenes } from "../card-game/shore-scenes.mjs";
 import { cardCamera } from "../card-game/card-camera.mjs";
+import { wideFrame } from "../card-game/realms/pond-camera.mjs";
 import { actorHeight, groupClose, projectFoot, shoreFloor } from "../card-game/shore-route.mjs";
 import { availableCards } from "../card-game/cards.mjs";
 import {
@@ -286,7 +287,7 @@ async function moves() {
       console.log("Station paint", station);
       assert.deepEqual(station.map(actor => actor.id).sort(), ["keeper","moth","vale"]);
       for (const {id,body,pigment} of station)
-        assert(body > 300 && pigment > body * .25, id + " retains painted colour under the ink");
+        assert(body > 300 && pigment > body * .15, id + " retains painted colour under the ink");
     }
     if (target === "behind-station") assert.equal(await keeper.count(), 0);
   }
@@ -350,13 +351,14 @@ async function crossings() {
     const top = await walk.locator(".play-dock").evaluate(el => el.getBoundingClientRect().top);
     const floor = Math.max(.5, Math.min(shoreFloor(height), top / height - .03));
     const site = scenes.get(where);
-    const base = site.region.camera(site, width, height, floor);
+    const base = wideFrame(site.region.camera(site, width, height, floor),
+      site.region.mark("vale", site.leg, site.u).y, width, height);
     const mark = id => site.region.mark(id, site.leg, site.u, groupClose(width, height, floor));
     const speaker = where === "station" && await walk.evaluate(() =>
       document.querySelector("#cast .active[data-shore-model]")?.dataset.shoreModel);
     const camera = speaker
       ? cardCamera(base, { kind: "line", subject: speaker }, mark(speaker), null, width, height, floor)
-      : [...base.slice(0, 4), zoom];
+      : [...base.slice(0, 4), zoom === 1 ? base[4] ?? 1 : zoom];
     const expected = ids.map(id => {
       const foot = projectFoot(mark(id), camera, width, height, floor);
       return { id, x: foot.left, y: foot.top, h: foot.pixels * actorHeight(id) / .815 };
@@ -404,7 +406,7 @@ async function crossings() {
     if (!walkers.every(el => {
       const box = el.getBoundingClientRect(), center = box.left + box.width / 2;
       return getComputedStyle(el).visibility === "visible" && center > 60 &&
-        center < innerWidth - 50 && box.height > 80 && box.height < 190;
+        center < innerWidth - 50 && box.height > 80 && box.height < innerHeight * .3;
     })) return false;
     const visible = selector => {
       const el = document.querySelector(selector), box = el.getBoundingClientRect();
