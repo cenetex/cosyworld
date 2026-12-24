@@ -32,7 +32,7 @@ def field(q):
     back = np.maximum(0, 7.4 - z)
     # A full lower cheek with a soft corner beside the mouth.
     corner = bell(y + 6.6, 1.9) * ease(2.2, 4.6, side) * ease(-2, 2, z)
-    lift = 0.28 * ease(-4.5, -9.5, y) * back**2 / (back + 2)
+    lift = (0.16 + 0.12 * ease(-4, -0.5, z)) * ease(-4.5, -9.5, y) * back**2 / (back + 2)
     outer = ease(4, 6.4, side) * ease(-1, 3, z)
     cheek = bell(y + 2.7, 1.7) * outer
     temple = bell(y - 0.4, 1.5) * outer
