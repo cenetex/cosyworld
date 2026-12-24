@@ -535,8 +535,16 @@ export function boxWant(s, box, actor = currentActor(s)) {
 
 // --- The list ---------------------------------------------------------------
 
+const weatherShut = (s, def) =>
+  (def.route?.requires || [])
+    .flatMap((c) => (c.kind === "any" ? c.conditions : [c]))
+    .find((c) => c.condition?.kind === "weather" && c.kind === "not" && conditionMet(s, c.condition, null))
+    ?.condition.condition;
+
 function boxFor(s, def, actor, open) {
+  const weather = !open && weatherShut(s, def);
   return {
+    ...(weather ? { weather } : {}),
     id: def.id,
     kind: def.kind,
     at: def.at,

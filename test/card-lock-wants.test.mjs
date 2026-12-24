@@ -15,7 +15,7 @@ import { inSentence } from "../v2/card-game/combat-beats.mjs";
 import { factions } from "../v2/card-game/faction.mjs";
 import { settleGuardShields } from "../v2/card-game/guard-shields.mjs";
 import { guardOf, isGate } from "../v2/card-game/resident-guard.mjs";
-import { boxDefs, goalsFor } from "../v2/card-game/world/boxes.mjs";
+import { boxDefs, boxMet, goalsFor } from "../v2/card-game/world/boxes.mjs";
 import { lockWords } from "../v2/card-game/cards.mjs";
 import { curseOffer } from "../v2/card-game/rules.mjs";
 import { questCaption } from "../v2/card-game/quest-card.mjs";
@@ -540,6 +540,7 @@ describe("a lock in a real world shows only what the traveler knows", () => {
       if (def.route?.travelerRequires?.some((c) => c.kind === "traveler_is" && !c.actors.includes("vale"))) continue;
       if (def.guard && !def.route && !guardOf(s, def.at, def.id, "vale")) continue;
       if (def.kind === "resident" && entityActive(s, def.id)) continue;
+      if (def.route && !def.guard && boxMet(s, def, "vale")) continue;
       const goalsOfBox = goalsFor(s, def, "vale").slice(0, MOST_GOALS);
       if (!goalsOfBox.length) empty.push(`${def.kind}:${def.at}>${def.id}`);
       for (const goal of goalsOfBox) {

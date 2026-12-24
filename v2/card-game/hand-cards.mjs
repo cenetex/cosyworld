@@ -1,5 +1,5 @@
 import { followQuests, sideQuest } from "./hand-dock.mjs";
-import { riteCardOf } from "./rules.mjs";
+import { placeLightSource, riteCardOf } from "./rules.mjs";
 import { lampCharge } from "./lamp-charge.mjs";
 import {
   createQuestEntries,
@@ -570,7 +570,9 @@ export function createHandCards({
       if (!locked && focus)
         img.style.objectPosition = `${focus.x ?? 50}% ${focus.y ?? 50}%`;
       graphic.dataset.timeOfDay = sceneLightPhase(id, world.turn);
-      renderWeather(graphic, locationWeather(world, id));
+      renderWeather(graphic, locationWeather(world, id), {
+        indoors: Boolean(placeLightSource(world, id)?.interior),
+      });
       if (restPlace(world, currentActor(world), id)) el.dataset.sanctuary = "true";
       el.dataset.locationVariant = locationVariant(world, id);
       const src = locationOverlay(world, id);

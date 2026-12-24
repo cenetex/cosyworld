@@ -106,12 +106,23 @@ for (const target of targets) {
     if (etag) return;
     const expected = (await readFile(local)).subarray(offset);
     let actual = bytes;
-    if (file === "index.html")
-      actual = Buffer.from(
-        actual
-          .toString()
-          .replaceAll(`${url.origin}/`, "https://lonelyforest.com/"),
+    if (file === "index.html") {
+      const page = actual.toString();
+      const builds = new Set(page.match(/\.\/build\/[0-9a-f]{16}\//gu));
+      assert.equal(builds.size, 1, `${url}: modules from one build`);
+      const [build] = builds;
+      const entry = new URL(`/card-game/${build.slice(2)}entry.mjs`, base);
+      const { response: stamped, bytes: module } = await download(entry, { timeout: 30_000 });
+      assert.equal(stamped.status, 200, `${entry}: status`);
+      assert.match(stamped.headers.get("cache-control"), /immutable/u, `${entry}: caching`);
+      assert(
+        module.equals(await readFile(new URL("../card-game/entry.mjs", import.meta.url))),
+        `${entry}: differs from this release`,
       );
+      actual = Buffer.from(
+        page.replaceAll(build, "./").replaceAll(`${url.origin}/`, "https://lonelyforest.com/"),
+      );
+    }
     assert(actual.equals(expected), `${url}: differs from this release`);
     if (file.endsWith(".mp3")) {
       const { response: range, bytes: prefix } = await download(url, {

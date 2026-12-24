@@ -4,6 +4,8 @@
   & > .stage-grade::before { opacity: .25; }
   & > .stage-grade::after, & > .weather-layer[data-shader] { opacity: .5; }
   & > .stage-figures::before { display: none; }
+  &[data-weather="rain"]:not([data-shore-dry]) > .weather-layer[data-shader] { opacity: .8; }
+  &[data-weather="rain"]:not([data-indoors], [data-shore-dry]) > .stage-grade::before { opacity: .9; }
 }
 
 .stage[data-rite-acting] ~ .play-dock:not(:has(:focus-visible)) {

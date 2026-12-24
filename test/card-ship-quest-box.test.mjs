@@ -51,15 +51,15 @@ it("shows an uncalled ship as a shut box at the near end of its crossing", () =>
     open: false,
   });
   expect(lockWords(s, SHIP, all)).toBe(
-    "Lay the lit Lamp in Black pond and hold Black cloth",
+    "Lay the lit Lamp here and hold Black cloth",
   );
-  expect(lockCaption(s, SHIP, all)).toBe("Lay the lit Lamp in Black pond");
+  expect(lockCaption(s, SHIP, all)).toBe("Lay the lit Lamp here");
   expect(inspectClosedCards(s, [SHIP], null, all, all)).toMatchObject({
-    text: "Lay the lit Lamp in Black pond and hold Black cloth",
+    text: "Lay the lit Lamp here and hold Black cloth",
     status: "Locked",
   });
   expect(lockWords(s, SHIP, (id) => id !== "cloth")).toBe(
-    "Lay the lit Lamp in Black pond and find something",
+    "Lay the lit Lamp here and find something",
   );
   for (const dock of transports[call.transport].docks.filter(
     (d) => d !== call.from,
@@ -76,17 +76,17 @@ it("words only what is still unmet", () => {
   const dark = atDock({ lamp: call.from });
   dark.items.lamp.lit = false;
   expect(lockWords(dark, SHIP, all)).toBe(
-    "Lay the lit Lamp in Black pond and hold Black cloth",
+    "Lay the lit Lamp here and hold Black cloth",
   );
   const carried = hold(atDock(), "cloth");
-  expect(lockWords(carried, SHIP, all)).toBe("Lay the lit Lamp in Black pond");
+  expect(lockWords(carried, SHIP, all)).toBe("Lay the lit Lamp here");
   const beside = atDock({ cloth: "moth" });
   beside.actors.moth.heldItem = "cloth";
   expect(lockWords(beside, SHIP, all)).toBe(
-    "Lay the lit Lamp in Black pond and hold Black cloth",
+    "Lay the lit Lamp here and hold Black cloth",
   );
   beside.actors.moth.place = call.from;
-  expect(lockWords(beside, SHIP, all)).toBe("Lay the lit Lamp in Black pond");
+  expect(lockWords(beside, SHIP, all)).toBe("Lay the lit Lamp here");
 });
 
 it("shows its quest with no Accept, and doing what it says calls the ship", () => {

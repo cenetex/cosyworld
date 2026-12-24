@@ -10,6 +10,7 @@ import {
   scenePalette,
   tintShade,
 } from "./stage-light.mjs";
+import { rainPalette } from "./stage-palette.mjs";
 
 // Eases the stage's time of day between committed turns. The grade is CSS
 // custom properties on the stage (style.css "Time of day").
@@ -213,7 +214,7 @@ export function renderStageLight(
   stage.style.setProperty("--trail-darkness", String(trailDarkness));
   state.followLayout();
   const lit = pools.map((pool) => Number(Boolean(pool.on)));
-  const key = JSON.stringify([place, interior, underground, pools, sky, windows, tint, ambient, lamp, trailDarkness]);
+  const key = JSON.stringify([place, interior, underground, pools, sky, windows, tint, ambient, lamp, trailDarkness, stage.dataset.weather]);
   if (state.turn === turn && state.strength === strength && state.key === key)
     return;
   const shown = state.shown ?? { turn, strength, lit };
@@ -253,6 +254,7 @@ export function renderStageLight(
     light.sky = sky;
     light.palette = scenePalette(light, state.options);
     light.outside = interior ? scenePalette(light, { place }) : light.palette;
+    if (stage.dataset.weather === "rain") light.outside = rainPalette(light.outside);
     stage.style.setProperty("--ink-figure", light.palette.figure);
     state.ambientPools = pools.map((pool, i) => ({
       ...pool,

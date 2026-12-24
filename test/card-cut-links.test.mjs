@@ -1,10 +1,12 @@
 import { expect, it } from "vitest";
-import { cutLink, joinSites, mapOrigin, realmPaths, realmPlaces, routeSign, worldOrigin } from "../v2/card-game/realm-routes.mjs";
+import { cutLink, joinSites, mapOrigin, realmPaths, realmPlaces, roadOrigin, routeSign, worldOrigin } from "../v2/card-game/realm-routes.mjs";
 import { routeSite } from "../v2/card-game/realm-scenes.mjs";
 import { groupClose, shoreFloor } from "../v2/card-game/shore-route.mjs";
 import { planTrip, tripAt } from "../v2/card-game/walk-trip.mjs";
 import { walkPlan } from "../v2/card-game/walk-plan.mjs";
-import { viewfinder } from "../v2/card-game/walk-shots.mjs";
+import { drift, viewfinder } from "../v2/card-game/walk-shots.mjs";
+import { roadLinks, roadShot } from "../v2/card-game/landscape/cuts.mjs";
+import { roadSets } from "../v2/card-game/landscape/road-sets.mjs";
 import { gather, placeSets } from "../v2/card-game/landscape/sets.mjs";
 
 const links = [...realmPaths.values()].filter(p => cutLink(p.from, p.to) && !p.voyage);
@@ -73,5 +75,58 @@ it("shows the ground between only when a link asks for it", () => {
     const route = joinSites(routeSite(a), routeSite(b));
     const names = walkPlan(route.mark("vale", 0, 0).length, 0, route.kind, null, route.cuts).shots.map(shot => shot.name);
     expect(names, a + "/" + b).toEqual(route.road ? ["leave", "road", "arrive"] : ["leave", "arrive"]);
+  }
+});
+
+const sizes = [[1440, 900], [390, 844], [844, 390]];
+
+it("names a painted set only on a link that is filmed by cuts", () => {
+  for (const key of roadLinks()) {
+    const [a, b] = key.split("/"), named = roadShot(a, b);
+    expect(cutLink(a, b), key).toBe(true);
+    expect(roadSets[named.set].views[named.view ?? "main"], key).toBeTruthy();
+    expect(realmPlaces.has(named.set), key).toBe(false);
+  }
+});
+
+it("keeps every painted road away from every place and every other road", () => {
+  const places = [...realmPlaces].map(id => {
+    const site = routeSite(id), at = site.region.mark("vale", site.leg, site.u), o = worldOrigin(site);
+    return { id, x: at.x + o[0], z: at.z + o[2] };
+  });
+  const roads = Object.entries(roadSets).map(([name, set]) => {
+    const [x, , z] = roadOrigin(name), along = i => set.extent.map(p => p[i] + (i ? z : x));
+    return { name, x: along(0), z: set.extent.map(p => p[2] + z) };
+  });
+  const gap = (a, [low, high]) => Math.max(low - a, a - high, 0);
+  for (const road of roads) {
+    for (const p of places) expect(Math.max(gap(p.x, road.x), gap(p.z, road.z)), road.name + "/" + p.id).toBeGreaterThan(75);
+    for (const other of roads) if (other !== road)
+      expect(Math.max(road.x[0] - other.x[1], other.x[0] - road.x[1], road.z[0] - other.z[1], other.z[0] - road.z[1]), road.name + "/" + other.name).toBeGreaterThan(30);
+  }
+});
+
+it("shows the walker large enough on a painted road and never turns them round", () => {
+  for (const key of roadLinks()) for (const [a, b] of [key.split("/"), key.split("/").reverse()]) {
+    const route = joinSites(routeSite(a), routeSite(b)), walk = { route, leg: 0, reverse: false };
+    for (const [w, h] of sizes) {
+      const floor = shoreFloor(h), view = viewfinder(w, h, floor), close = groupClose(w, h, floor), name = [a, b, w].join(" ");
+      const plan = planTrip(walk, null, { w, h, floor, slots: { departureSlot: 0, lastSlot: 0 }, figures: [] }, undefined, 0);
+      expect(plan.shots.map(shot => shot.name), name).toEqual(["leave", "road", "arrive"]);
+      const sides = plan.shots.map(shot => {
+        const at = k => tripAt(walk, plan, shot.start + shot.ms * k);
+        const point = k => route.mark("vale", 0, at(k).u, close);
+        const camera = shot.camera(at(.5).k, point(.5), at(.5).s);
+        return drift(point(.4), point(.6), camera[3]);
+      });
+      expect(Math.min(...sides) * Math.max(...sides), name).toBeGreaterThanOrEqual(0);
+      const road = plan.shots[1];
+      for (const k of [0, .5, .999]) {
+        const step = tripAt(walk, plan, road.start + road.ms * k), point = route.mark("vale", 0, step.u, close);
+        const tall = 1.55 * view.project(point, road.camera(step.k, point, step.s)).pixels / h;
+        expect(tall, name).toBeGreaterThan(.1);
+        expect(tall, name).toBeLessThan(.25);
+      }
+    }
   }
 });
