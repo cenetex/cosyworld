@@ -126,7 +126,7 @@ fn auth_mutation_routes() -> Router<AppState> {
             "/auth/discord/unlink",
             post(crate::account_auth::discord_unlink),
         )
-        .layer(middleware::from_fn(auth_rate_limit))
+        .route_layer(middleware::from_fn(auth_rate_limit))
 }
 
 const AUTH_MUTATION_PER_MIN: crate::rate_limit::RateLimit = crate::rate_limit::RateLimit {
@@ -312,7 +312,8 @@ async fn shutdown_admission(
     request: Request,
     next: Next,
 ) -> Response {
-    if !shutdown.is_draining() || request.uri().path() == "/health/live" {
+    let path = request.uri().path();
+    if !shutdown.is_draining() || path == "/health/live" || path.starts_with("/card-game/build/") {
         return next.run(request).await;
     }
 
@@ -595,6 +596,33 @@ mod tests {
             .headers()
             .get(header::ACCESS_CONTROL_ALLOW_ORIGIN)
             .is_none());
+    }
+
+    #[tokio::test]
+    async fn missing_paths_and_static_files_never_spend_the_sign_in_limit() {
+        let app = card_app(ShutdownSubscription::idle());
+        let peer: SocketAddr = "198.51.100.89:4444".parse().unwrap();
+        for (method, uri, expected) in [
+            ("GET", "/missing.mjs", StatusCode::NOT_FOUND),
+            ("GET", "/card-game/missing.mjs", StatusCode::NOT_FOUND),
+            ("GET", "/card-game/entry.mjs", StatusCode::OK),
+            ("POST", "/auth/logout", StatusCode::OK),
+        ] {
+            let hits = match method {
+                "GET" => AUTH_MUTATION_PER_MIN.max_hits + 5,
+                _ => 1,
+            };
+            for _ in 0..hits {
+                let mut req = Request::builder()
+                    .method(method)
+                    .uri(uri)
+                    .body(Body::empty())
+                    .unwrap();
+                req.extensions_mut().insert(ConnectInfo(peer));
+                let status = app.clone().oneshot(req).await.unwrap().status();
+                assert_eq!(status, expected, "{method} {uri}");
+            }
+        }
     }
 
     #[tokio::test]

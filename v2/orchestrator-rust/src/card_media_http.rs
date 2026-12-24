@@ -6,7 +6,7 @@ use axum::{
 };
 
 const REVALIDATE: &str = "public, no-cache";
-const IMMUTABLE: &str = "public, max-age=31536000, immutable";
+pub(super) const IMMUTABLE: &str = "public, max-age=31536000, immutable";
 
 use cosyworld_orchestrator::card_assets::is_media;
 

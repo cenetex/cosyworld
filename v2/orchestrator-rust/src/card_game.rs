@@ -140,6 +140,7 @@ pub(super) fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/privacy", get(|| async { serve("privacy.html") }))
         .route("/download", get(download))
         .route("/card-game/radio", get(radio::now_playing))
+        .route("/card-game/build/{build}/{*path}", get(build_asset))
         .route("/card-game/{*path}", get(asset))
 }
 
@@ -152,12 +153,38 @@ async fn download() -> Response {
     (StatusCode::FOUND, [(header::LOCATION, DOWNLOAD_URL)]).into_response()
 }
 
+fn modules_from_build(page: &str, build: &str) -> String {
+    page.split_inclusive('\n')
+        .map(|line| {
+            if line.contains(r#"<link rel="modulepreload""#)
+                || line.contains(r#"<script type="module""#)
+            {
+                line.replacen(r#"="./"#, &format!(r#"="./build/{build}/"#), 1)
+            } else {
+                line.to_owned()
+            }
+        })
+        .collect()
+}
+
+#[cfg(test)]
+fn stamped_page() -> String {
+    modules_from_build(
+        include_str!("../../card-game/index.html"),
+        cosyworld_orchestrator::card_assets::build_id(),
+    )
+}
+
 async fn index(uri: Uri, headers: HeaderMap) -> Response {
     let budget = narrative::client_budget_ms();
     let Some((_, page)) = cosyworld_orchestrator::card_assets::get("index.html") else {
         return StatusCode::NOT_FOUND.into_response();
     };
-    let mut page = String::from_utf8_lossy(&page).replacen(
+    let mut page = modules_from_build(
+        &String::from_utf8_lossy(&page),
+        cosyworld_orchestrator::card_assets::build_id(),
+    )
+    .replacen(
         r#"name="cosy-story-budget-ms" content="30000""#,
         &format!(r#"name="cosy-story-budget-ms" content="{budget}""#),
         1,
@@ -269,6 +296,35 @@ async fn asset(
     )
 }
 
+async fn build_asset(
+    Path((build, path)): Path<(String, String)>,
+    RawQuery(query): RawQuery,
+    method: Method,
+    headers: HeaderMap,
+) -> Response {
+    use cosyworld_orchestrator::card_assets::{from_build, BuildFile};
+    let plain = match query.as_deref() {
+        Some(query) => format!("/card-game/{path}?{query}"),
+        None => format!("/card-game/{path}"),
+    };
+    let found = tokio::task::spawn_blocking(move || from_build(&build, &path)).await;
+    let mut response = match found {
+        Ok(Some(BuildFile::Text(content_type, bytes, etag))) => {
+            media_http::serve(content_type, bytes, etag, None, &method, &headers)
+        }
+        Ok(Some(BuildFile::Media)) => return Redirect::temporary(&plain).into_response(),
+        Ok(None) => {
+            return (StatusCode::NOT_FOUND, [(header::CACHE_CONTROL, "no-store")]).into_response()
+        }
+        Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+    };
+    response.headers_mut().insert(
+        header::CACHE_CONTROL,
+        header::HeaderValue::from_static(media_http::IMMUTABLE),
+    );
+    response
+}
+
 fn serve(path: &str) -> Response {
     let Some((content_type, bytes)) = cosyworld_orchestrator::card_assets::get(path) else {
         return StatusCode::NOT_FOUND.into_response();
@@ -313,6 +369,53 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn every_module_the_page_names_comes_from_one_build() {
+        let build = cosyworld_orchestrator::card_assets::build_id();
+        let base = format!("./build/{build}/");
+        let page = to_bytes(request("/", "GET").await.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let page = String::from_utf8(page.to_vec()).unwrap();
+        let mut modules = 0;
+        for line in page.lines().filter(|line| {
+            line.contains(r#"rel="modulepreload""#) || line.contains(r#"<script type="module""#)
+        }) {
+            assert!(line.contains(&base), "{line}");
+            modules += 1;
+        }
+        assert!(modules > 100);
+        assert!(page.contains(r#"href="./style.css""#));
+
+        for path in ["entry.mjs", "media-manifest.json", "client-view-model.wasm"] {
+            let stamped = request(&format!("/card-game/build/{build}/{path}"), "GET").await;
+            assert_eq!(stamped.status(), StatusCode::OK, "{path}");
+            assert_eq!(
+                stamped.headers()[header::CACHE_CONTROL],
+                "public, max-age=31536000, immutable"
+            );
+            let plain = request(&format!("/card-game/{path}"), "GET").await;
+            assert_eq!(plain.headers()[header::CACHE_CONTROL], "public, no-cache");
+            assert_eq!(
+                to_bytes(stamped.into_body(), usize::MAX).await.unwrap(),
+                to_bytes(plain.into_body(), usize::MAX).await.unwrap()
+            );
+        }
+        let art = request(
+            &format!("/card-game/build/{build}/assets/pond.png?v=1"),
+            "GET",
+        )
+        .await;
+        assert_eq!(art.status(), StatusCode::TEMPORARY_REDIRECT);
+        assert_eq!(
+            art.headers()[header::LOCATION],
+            "/card-game/assets/pond.png?v=1"
+        );
+        let gone = request("/card-game/build/0123456789abcdef/entry.mjs", "GET").await;
+        assert_eq!(gone.status(), StatusCode::NOT_FOUND);
+        assert_eq!(gone.headers()[header::CACHE_CONTROL], "no-store");
+    }
+
+    #[tokio::test]
     async fn the_root_page_is_the_card_table_and_classic_is_retired() {
         let root = request("/", "GET").await;
         assert_eq!(root.status(), StatusCode::OK);
@@ -322,7 +425,7 @@ mod tests {
         );
         assert_eq!(root.headers()[header::CACHE_CONTROL], "no-store");
         let root_body = to_bytes(root.into_body(), usize::MAX).await.unwrap();
-        assert_eq!(&root_body[..], include_bytes!("../../card-game/index.html"));
+        assert_eq!(&root_body[..], stamped_page().as_bytes());
         let response = request("/?table=release-check", "GET").await;
         assert_eq!(response.status(), StatusCode::OK);
         let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
@@ -335,12 +438,10 @@ mod tests {
 
     #[tokio::test]
     async fn pip_card_aliases_serve_the_current_table() {
-        let expected = std::str::from_utf8(include_bytes!("../../card-game/index.html"))
-            .unwrap()
-            .replace(
-                r#"name="twitter:player" content="https://lonelyforest.com/embed""#,
-                r#"name="twitter:player" content="https://lonelyforest.com/embed/pip""#,
-            );
+        let expected = stamped_page().replace(
+            r#"name="twitter:player" content="https://lonelyforest.com/embed""#,
+            r#"name="twitter:player" content="https://lonelyforest.com/embed/pip""#,
+        );
         for path in ["/pip", "/pip/", "/pip?utm_source=card"] {
             for method in ["GET", "HEAD"] {
                 let response = request(path, method).await;

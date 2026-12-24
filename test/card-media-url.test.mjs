@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { mediaUrl } from "../v2/card-game/media.mjs";
 import hashes from "../v2/card-game/media-manifest.json" with { type: "json" };
 
@@ -13,6 +16,25 @@ describe("card media URLs", () => {
     expect(new URL(relative).searchParams.get("v")).toBe(
       hashes["assets/station.png"],
     );
+  });
+  it("shares art between builds when its module comes from a build folder", async () => {
+    const temporary = realpathSync(mkdtempSync(join(tmpdir(), "card-build-")));
+    const game = join(temporary, "card-game");
+    const build = join(game, "build", "0123456789abcdef");
+    try {
+      for (const file of ["media.mjs", "media-manifest.json"])
+        cpSync(new URL(file, root), join(build, file));
+      const built = await import(pathToFileURL(join(build, "media.mjs")).href);
+      const hash = hashes["assets/station.png"];
+      const shared = `${pathToFileURL(join(game, "assets/station.png")).href}?v=${hash}`;
+      for (const source of [
+        "./assets/station.png",
+        pathToFileURL(join(build, "assets/station.png")).href,
+      ])
+        expect(built.mediaUrl(source)).toBe(shared);
+    } finally {
+      rmSync(temporary, { recursive: true, force: true });
+    }
   });
   it("versions music and keeps playback fragments and other query values", () => {
     const url = new URL(

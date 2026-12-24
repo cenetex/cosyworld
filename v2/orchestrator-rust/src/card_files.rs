@@ -9,6 +9,10 @@ use std::{
     sync::{Mutex, OnceLock},
 };
 
+#[path = "card_builds.rs"]
+mod builds;
+pub use builds::{build_id, from_build, keep_build, BuildFile};
+
 #[derive(Deserialize)]
 struct Manifest {
     sha256: String,
@@ -239,7 +243,7 @@ pub fn text(key: &str) -> &'static str {
 mod tests {
     use super::*;
 
-    fn release(files: &[(&str, &[u8], &str)]) -> PathBuf {
+    pub(super) fn release(files: &[(&str, &[u8], &str)]) -> PathBuf {
         static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let root = std::env::temp_dir().join(format!("card-files-{}-{n}", std::process::id()));
