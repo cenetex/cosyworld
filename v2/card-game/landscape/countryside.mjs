@@ -947,14 +947,13 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
     kit.phase?.(0);
   }
   const rooms = atlas.vaults.map(point => point.map((v, i) => v - origin[i]));
-  const crossesBerth = false;
   function clearance(site) {
     if (isVault(site.id)) return;
     const globalMask = site.id === "greek-road-athens-piraeus" || site.id === "solar-practice-court";
     const mask = globalMask ? clear : atlas.districts.get(districtKey(site));
     const greek = site.region.streamed && site.id.startsWith("greek-");
     const shared = sharedPlazas.has(site.id);
-    const berth = site.region.id === "theban-coast" && !crossesBerth;
+    const berth = site.region.id === "theban-coast";
     if (!mask && !greek) return;
     const [x, y, z] = worldOrigin(site).map((v, i) => v - origin[i]);
     const nearby = greek ? rooms.filter(([u, , v]) => Math.abs(u-x) < 24 && Math.abs(v-z) < 26) : [];
@@ -1008,5 +1007,5 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
   // Only the walking corridors, without the camera lines: what a terrace
   // floor must still give way to.
   const walkway = (l, r, low, high, b, f) => blocked(l, r, low, high, b, f, atlas.walks);
-  return { blocked, clearance, crossesBerth, draw, setback, walkway };
+  return { blocked, clearance, draw, setback, walkway };
 }

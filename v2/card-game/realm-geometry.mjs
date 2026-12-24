@@ -236,6 +236,13 @@ function translate(data, stride, cell, hidden, solids) {
       data[j] = data[j] * scale + offset[0];
       data[j + 1] += offset[1];
       data[j + 2] = data[j + 2] * scale + offset[2];
+      if (less) {
+        const { from } = met;
+        for (const [k, a, b] of [[j, 0, 1], [j + 2, 4, 5]]) {
+          const share = (data[k] - from[a]) / (from[b] - from[a]);
+          data[k] = less[a] + Math.max(0, Math.min(1, share)) * (less[b] - less[a]);
+        }
+      }
       if (cell.back != null && data[j + 2] < cell.back) data[j + 2] = cell.back;
       else if (side && (data[j] - edge) * side > 0) data[j] = edge;
       else if (cell.partition) {
@@ -244,13 +251,6 @@ function translate(data, stride, cell, hidden, solids) {
         if (direction * (data[j] - seam) > 0) data[j] = seam;
         else outside = false;
       } else outside = false;
-      if (less) {
-        const { from } = met;
-        for (const [k, a, b] of [[j, 0, 1], [j + 2, 4, 5]]) {
-          const share = (data[k] - from[a]) / (from[b] - from[a]);
-          data[k] = less[a] + Math.max(0, Math.min(1, share)) * (less[b] - less[a]);
-        }
-      }
       if (mask) {
         x = Math.min(x, data[j]);
         y = Math.min(y, data[j + 1]);
@@ -401,7 +401,6 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   const country = (joins.length || cliffs.length || offshore) && countryside(joins, fixed, style.seed, approaches, aloft);
   if (country) for (const cell of cells) {
     cell.mask = country.clearance(cell.site);
-    if (country.crossesBerth && cell.style.docked) cell.style = { ...cell.style, docked: false };
     cell.ledge = byCliff(cell.site.id) && !cell.style.berthed;
     // Solar terraces float: nothing at or under their floor can block a view.
     cell.aloft = cell.site.id.startsWith("solar-") && country.walkway;

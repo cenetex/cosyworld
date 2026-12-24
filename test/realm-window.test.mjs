@@ -271,14 +271,16 @@ it("keeps the entire docked ship and leaves no countryside above water under its
   }
 });
 
-it("clears each whole tree where an academy road crosses its trunk", async () => {
-  const { site, style, view } = landscape().at("greek-academy");
+it("clears each whole tree where a fork road crosses its trunk", async () => {
+  const { site, style, view } = landscape().at("greek-city-road-fork");
   const { neighbors, roads } = view();
+  let crossed = 0;
   const mark = (key, settings, build) => {
     const batches = build();
     if (key === "room" && settings.id === site.id) {
       const [{ vertices, trees }] = batches;
-      for (const tree of trees.filter(t => t.z === -2.86 && t.x > 0)) {
+      for (const tree of trees.filter(t => t.z === -2.28)) {
+        crossed++;
         for (let i = tree.vertex + 6; i < tree.vertexEnd; i += 7) vertices[i] = 502;
       }
     }
@@ -286,6 +288,7 @@ it("clears each whole tree where an academy road crosses its trunk", async () =>
   };
   const { rooms } = await prepareRealm(site, style, null, mark, neighbors, roads);
   const { vertices } = rooms.find(room => room.current).part;
+  expect(crossed).toBe(2);
   expect(vertices.includes(502)).toBe(false);
 });
 

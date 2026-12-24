@@ -21,7 +21,7 @@ it("ends the cottage boards before the garden, above the grass in both direction
       edge = Math.max(edge, boards[i] - p.x);
       gap = Math.min(gap, Math.abs(boards[i + 1] - p.y));
     }
-    expect(edge).toBeLessThan(5.5);
+    expect(edge).toBeLessThan(5);
     expect(gap).toBeGreaterThan(0.001);
     expect(batches.length).toBeLessThanOrEqual(16);
     expect(batches.every(b => b.vertices.length <= 200000 * 9)).toBe(true);
