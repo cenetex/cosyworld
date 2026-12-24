@@ -2411,8 +2411,7 @@ document.addEventListener("click", (e) => {
     restedChoice = null;
     renderActions();
   }
-  if (within(".play-dock, .card-frame, dialog, .topbar, .dialogue, .world-menu")) return;
-  foldHand();
+  if (!within(".play-dock, .card-frame, dialog, .topbar, .dialogue, .world-menu")) foldHand();
 });
 function foldHand() {
   stageView.frameCard(null);
