@@ -80,7 +80,7 @@ const chamber = {
     return lens;
   },
 };
-function roomView(distance, height, turn, center, drop) {
+function roomView(distance, height, turn, center, drop, zoom = [1, 1]) {
   return {
     ...rooms,
     camera(shot, w, h, floor) {
@@ -96,14 +96,14 @@ function roomView(distance, height, turn, center, drop) {
       const range = Math.max(distance, fit);
       const rise = drop ? height : Math.max(height, 1.91 - .235 * (range - Math.abs(Math.sin(yaw)) * (.9 + aim)));
       const lens = [aim - range * Math.sin(yaw), mark.y + rise, range * Math.cos(yaw), yaw];
-      return drop ? [...lens, 1, drop[1] + (drop[0] - drop[1]) * narrow] : lens;
+      return drop ? [...lens, zoom[1] + (zoom[0] - zoom[1]) * narrow, drop[1] + (drop[0] - drop[1]) * narrow] : lens;
     },
   };
 }
 
 const views = new Map();
-function frame(names, distance, height, turn, center = 0, drop) {
-  const view = roomView(distance, height, turn, center, drop);
+function frame(names, distance, height, turn, center = 0, drop, zoom) {
+  const view = roomView(distance, height, turn, center, drop, zoom);
   for (const name of names.split(" ")) views.set(name, view);
 }
 frame("forest-cottage", 2.68, 1.21, .19, -.19);
@@ -139,7 +139,7 @@ greek("thinkery demos-house trachis pherae ajax-household", 3.29, 1.23, -.16, -.
 greek("academy-workshop academy-gallery academy-porch", 3.34, 1.24, .11, -.12);
 greek("academy academy-court academy-walk colonus", 3.73, 1.32, -.16, .12);
 greek("argos-palace troy north-gate", 3.54, 1.26, -.22, .15);
-greek("mycenae-palace", 9, .5, -.17, -.1, [.27, .33]);
+greek("mycenae-palace", 2.6, .5, -.12, 0, [.26, .31], [1, .82]);
 greek("argos-tomb egypt-tomb ajax-grave", 3.56, 1.27, .07, -.16);
 greek("eleusis eleusis-lower-precinct argos-sanctuary heracles-altar", 3.42, 1.28, .08, -.1);
 greek("underworld aether-bank", 3.77, 1.36, -.1, .16);
