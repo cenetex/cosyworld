@@ -85,7 +85,7 @@ export function shoreDensity(width, height, ratio, scale, supersample) {
   const boost = supersample && width > 600 ? 2 * scale - 1 : 0;
   const pixels = 1250000 + 1950000 * boost;
   const target = Math.max(ratio, 1.43 * boost);
-  return scale * Math.min(target, 1.5, Math.sqrt(pixels / (width * height)));
+  return scale * Math.min(target, supersample ? 2 : 1.5, Math.sqrt(pixels / (width * height)));
 }
 
 export function softwareRenderer(gl) {

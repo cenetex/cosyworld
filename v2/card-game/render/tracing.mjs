@@ -73,7 +73,7 @@ void main(){
   if(finish==1 && base.a>.001 && base.a<.99){pixel=base;return;}
   vec4 e=texture(edges,uv);
   float inside=1.;
-  if(finish>=${paintedScene} && (e.w>.5 || (e.z>.3 && base.a>=.6))){
+  if(finish>=${paintedScene} && e.w>.5){
     vec4 own=vec4(base.rgb,1.);
     bool drawn=base.a>=.6;
     inside=float(drawn);
