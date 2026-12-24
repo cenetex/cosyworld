@@ -1,4 +1,4 @@
-import { sceneryVisibility } from "../../v2/card-game/realm-geometry.mjs";
+import { sceneryVisibility } from "../../v2/card-game/walk-sight.mjs";
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = ([x, y, z], [u, v, w]) => [y * w - z * v, z * u - x * w, x * v - y * u];

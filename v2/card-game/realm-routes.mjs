@@ -477,6 +477,9 @@ export function joinSites(a, b, wheeled = false) {
     link = causeway(p, q, sign, kind, surveyed);
     points = sign > 0 ? link.ends : [...link.ends].reverse();
   }
+  const gate = moored ? (moored.ship === b.id ? [link.plank.a, link.plank.b] : [link.plank.b, link.plank.a])
+    : door ? Array(2).fill(points.at(entering ? 2 : -3)) : link?.form === "mirror" ? Array(2).fill(points.reduce((a, b) =>
+      Math.abs(b[2] - link.z) < Math.abs(a[2] - link.z) ? b : a)) : null;
   // Where the walk passes through a gate, the camera lines up behind the traveller to follow through it.
   const gated = !link || link.form === "path" ? gateway(a.id, b.id) : null;
   const doorway = gated && (() => {
@@ -501,6 +504,7 @@ export function joinSites(a, b, wheeled = false) {
     continuous: portals.has(kind) || !!moored || isVault(a.id) || isVault(b.id),
     sign,
     link,
+    gate,
     shift,
     origin,
     paths,

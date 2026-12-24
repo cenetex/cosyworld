@@ -116,7 +116,7 @@ function shoreScene(search = "?shore=3d&ink=0", gl = {}) {
     dataset: {}, style: { setProperty() {}, removeProperty() {} }, getContext: () => gl,
     getBoundingClientRect: () => ({ width: 960, height: 640, left: 0, top: 0 }),
     children: [], matches: () => false, hasAttribute: name => marks.has(name), querySelector() {}, querySelectorAll: () => [],
-    addEventListener() {}, toggleAttribute: (name, on) => { marks[on ? "add" : "delete"](name); },
+    addEventListener() {}, dispatchEvent() {}, toggleAttribute: (name, on) => { marks[on ? "add" : "delete"](name); },
     setAttribute: name => { marks.add(name); }, removeAttribute: name => { marks.delete(name); },
   });
   const stage = element(), canvas = element(), cast = element();

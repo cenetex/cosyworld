@@ -16,6 +16,7 @@ import { distanceHaze, sceneBuilder, skyFor } from "./realms/stage-meta.mjs";
 import { celestialHorizon } from "./landscape/celestial-horizon.mjs";
 import { hillTowns } from "./landscape/hill-towns.mjs";
 import { fogAt } from "./black-fog.mjs";
+import { sceneryVisibility } from "./walk-sight.mjs";
 import { lastStone, seesLastStone } from "./landscape/last-stone.mjs";
 import { giantLamp, giantsSeen, skylineGiant } from "./landscape/skyline-giants.mjs";
 import { countryside, solarTerraces } from "./landscape/countryside.mjs";
@@ -546,13 +547,6 @@ export function sceneryLights(lamps, camera, t, hour = 12, time = 0) {
   const strongest = visible.slice(0, 8);
   for (const light of strongest) light[3] *= smoothStep((weight(light) / cutoff - 1) * 8);
   return strongest;
-}
-
-export function sceneryVisibility(phase, progress) {
-  if (phase === 1) return 1 - smoothStep((progress - .55) / .4);
-  if (phase === 2) return smoothStep((progress - .05) / .4);
-  if (phase === 3) return smoothStep((Math.min(progress, 1 - progress) - .02) / .22);
-  return 1;
 }
 
 export function sharedRooms(gl) {

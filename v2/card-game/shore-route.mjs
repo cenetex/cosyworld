@@ -83,13 +83,6 @@ export function actorHeight(id) {
 const legs = [0, 1].map((leg) =>
   Object.fromEntries(Object.keys(heights).map((id) => [id, survey(leg, id)])),
 );
-export const travelMs = 9000;
-export function walkMs(path, leg) {
-  const length = path?.mark?.("vale", leg, 0)?.length;
-  if (!Number.isFinite(length)) return travelMs;
-  if (length <= 29) return Math.min(5600, Math.max(1600, Math.round(600 + 175 * length)));
-  return Math.round(5600 + (travelMs - 5600) * (1 - Math.exp((29 - length) / 60)));
-}
 export const placement = new WeakMap();
 const residentMarks = new WeakMap();
 
@@ -153,17 +146,6 @@ export function mark(id, leg, u, close = 0, escort = false) {
   };
 }
 
-export function progress(t, reverse) {
-  const hold = 0.043,
-    ramp = 0.113;
-  const v = Math.max(0, Math.min(t, 1 - t) - hold);
-  const edge = Math.min(1, v / ramp);
-  const distance =
-    (edge ** 3 * (1 - 0.5 * edge) * ramp + Math.max(0, v - ramp)) /
-    (1 - 2 * hold - ramp);
-  return t < 0.5 === reverse ? 1 - distance : distance;
-}
-
 export function shoreFloor(height) {
   return (
     0.48 +
@@ -200,17 +182,6 @@ export function shoreCamera(position) {
       (leg ? 1.46 * smooth(u / 0.18) * (1 - smooth((u - 0.25) / 0.35)) : 0),
     mix(a[3], b[3], u) - bend * 0.15 + bend * (x - mix(a[0], b[0], u)) * 0.071,
   ];
-}
-
-export function cameraBeat(leg, u) {
-  const open = leg ? 0.055 : 0.075,
-    close = 0.955;
-  const t = Math.min(1, Math.max(0, (u - open) / (close - open)));
-  const edge = Math.min(t, 1 - t),
-    ramp = 0.085;
-  const distance =
-    (edge < ramp ? (edge * edge) / (2 * ramp) : edge - ramp / 2) / (1 - ramp);
-  return t < 0.5 ? distance : 1 - distance;
 }
 
 export function frameCamera(camera, w, h, floor, trip) {
@@ -388,7 +359,7 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
   const x0 = area.left + area.width * 0.5 - left,
     y0 = area.top - top;
   const at = state.site;
-  const moving = trip && t < 1;
+  const step = trip?.step?.done === false && trip.step;
   const rigged = new Set(
     state.actors.filter(({ id }) => sceneRig(id, false)).map(({ figure }) => figure),
   );
@@ -408,14 +379,10 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
     const lane = lead ? "vale" : id === "boardyai" ? "keeper" : guest ? lanes[seat] ?? "vale" : id;
     if (figure.hasAttribute("data-shore-extra")) delete figure.dataset.shoreExtra;
     const walking =
-      moving &&
+      step &&
       (lead || id === trip.companion || (trip.from.has(id) && pose === "walk"));
     const leg = walking ? trip.leg : at.leg;
-    const beat =
-      walking && !lead ? Math.max(0, (t - 0.028) / 0.972) : t;
-    const u = walking
-      ? progress(state.region.paths[leg].follow ? t : beat, trip.reverse)
-      : at.u;
+    const u = walking ? step.u : at.u;
     const point = state.region.mark(lane, leg, u, close, walking && !lead);
     if (seat >= lanes.length) {
       extra ??= backRow(state.region, at, rect, floor, close);
@@ -431,18 +398,15 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
     const target = projectFoot(point, camera, width, height, floor);
     const metres = actorHeight(id);
     const scale = (target.pixels * metres) / (height * 0.52 * 0.815);
-    const stride = walking
-      ? smooth(beat / 0.115) * smooth((1 - beat) / 0.1)
-      : 0;
     const reverse = walking && trip.reverse;
     const distance = point.length * (reverse ? 1 - u : u);
     const duration = playable(id) ? 28 / 24 : 1;
-    const step = id === "moth" ? 0.76 : playable(id) ? 0.9 : 0.86;
+    const tread = id === "moth" ? 0.76 : playable(id) ? 0.9 : 0.86;
     const presence = 1;
     placement.set(figure, {
       presence,
       distance,
-      time: (duration * distance) / (step * 1.26),
+      time: (duration * distance) / (tread * 1.26),
       turn: point.heading + target.yaw + (reverse ? Math.PI : 0),
       ray: target.ray,
       projection: target.projection,
@@ -450,14 +414,14 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
       yaw: target.yaw,
       metres,
       feet: placement.get(figure)?.feet,
-      stride,
-      pivot: smooth(beat / 0.088) * smooth((1 - beat) / 0.091),
+      stride: walking ? step.gait : 0,
+      pivot: walking ? step.gait : 0,
       walking,
     });
     if (walking && !figure.dataset.traversing) figure.dataset.traversing = id;
     else if (!walking) delete figure.dataset.traversing;
     if (!figure.dataset.grounded) figure.dataset.grounded = id;
-    if (moving && !walking)
+    if (step && !walking)
       figure.style.setProperty("--foot-presence", presence.toFixed(3));
     else figure.style.removeProperty("--foot-presence");
     figure.style.setProperty("--foot-x", (target.left - x0).toFixed(2) + "px");
@@ -479,7 +443,7 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
       const foot = projectFoot(mark, camera, width, height, floor);
       const leaving = figure.hasAttribute("data-shore-leaving") || trip?.finish;
       const visibility = leaving ? 1 - smooth((t - .1) / .32) :
-        moving ? smooth((t - .54) / .32) : 1;
+        step ? smooth((t - .54) / .32) : 1;
       figure.dataset.grounded = figure.dataset.avatar;
       figure.dataset.shoreExtra = "";
       figure.style.setProperty("--foot-presence", foot.pixels > 0 ? visibility.toFixed(3) : "0");

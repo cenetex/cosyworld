@@ -6,10 +6,7 @@ import { backdrop } from "../v2/card-game/scene.mjs";
 import { buildTerrain } from "../v2/card-game/shore-terrain.mjs";
 import {
   advance,
-  walkMs,
-  travelMs,
   placement,
-  progress,
   trailRoutes,
   groupClose,
   projectFoot,
@@ -139,7 +136,6 @@ it("walks only connected valley trails in either direction, with matching rest c
     const route = trip.trail ?? valley;
     expect(trip.reverse).toBe(!back.reverse);
     expect(route.mark("vale", trip.leg, 0).length).toBeCloseTo(dist[i][j], 5);
-    expect(walkMs(route, trip.leg)).toBeLessThanOrEqual(travelMs);
     for (const [at, u] of [[a, +trip.reverse], [b, +!trip.reverse]]) {
       const camera = route.camera({ leg: trip.leg, u }, 390, 844, shoreFloor(844));
       const rest = valley.camera(scenes.get(at), 390, 844, shoreFloor(844));
@@ -264,14 +260,14 @@ it("keeps travelling companions inside a narrow phone frame through the full wal
   for (const leg of valley.paths.keys())
     for (const reverse of [true, false]) {
       for (let i = 0; i < 20; i++) {
-        const t = i / 20;
+        const t = i / 20, u = reverse ? 1 - t : t;
         const camera = valley.camera(
-          { leg, u: progress(t, reverse) },
+          { leg, u },
           width,
           height,
           floor,
         );
-        advance(state, { leg, from, reverse }, camera, floor, t, rect, cast);
+        advance(state, { leg, from, reverse, step: { s: t, u, gait: 1, done: false } }, camera, floor, t, rect, cast);
         for (const { figure } of actors) {
           const foot = projectFoot(
             placement.get(figure).point,
