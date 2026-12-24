@@ -777,7 +777,6 @@ export function createShoreView({
       if (walk) walk.leaving ??= gpu.settled ?? here;
       else gpu.settled = here;
       const leaving = walk ? walk.leaving : here;
-      // The stage already holds the next place's weather; rain waits for the cut.
       stage.toggleAttribute("data-shore-dry", !!walk && t < .5 && here.wet && !leaving.wet);
       gpu.grade = cityGrade(state.id, leaving.id, t);
       gpu.fog = fogView({

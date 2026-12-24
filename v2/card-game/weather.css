@@ -188,8 +188,6 @@ body:not([data-dream-reading]) .stage:not([data-place-covered="true"]) > .stage-
     var(--tod-shade, #808080);
   mix-blend-mode: hard-light;
 }
-/* Rain takes the blue out of the sky: hue only, so the painting keeps its
-   light and dark, and faces below the sky keep their colour. */
 .stage[data-weather="rain"]:not([data-exposure="underground"], [data-indoors], [data-place-covered="true"], [data-shore-dry]) > .stage-grade {
   display: block;
 }

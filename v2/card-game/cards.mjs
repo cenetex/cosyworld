@@ -249,12 +249,12 @@ export function lockWords(world, id, known = () => false, limit = Infinity) {
       // The locked card itself cannot explain how to open it.
       .filter((goal) => goal.target !== id).slice(0, limit),
     (goal) => {
-      const quest = { actor, ...goal };
+      const quest = { actor, ...goal, here: world.actors[actor]?.place };
       return questCaption(quest, false, questVerb(world, quest), known);
     },
   );
   const sky = box.weather ? `${box.weather[0].toUpperCase()}${box.weather.slice(1)} has shut the ${packPlaces[id]?.road ? "road" : "way"}. ` : "";
-  return text ? sky + text : gateBoxLabel(world, id) || LOCKED_BOX;
+  return text ? (sky ? `${sky}${text}.` : text) : gateBoxLabel(world, id) || LOCKED_BOX;
 }
 export const sealedReason = lockWords;
 function barredWay(world, actor, to, known) {

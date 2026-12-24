@@ -49,6 +49,8 @@ describe("a road the weather shuts", () => {
     expect(sealedWays(wet, "vale").map((way) => way.to)).toContain(route.to);
     expect(lockWords(wet, route.to, () => true))
       .toMatch(new RegExp(`^${sky.condition} has shut the `, "iu"));
+    if (food.place === route.from)
+      expect(lockWords(wet, route.to, () => true)).toMatch(/ here\.$/u);
 
     const fed = decodeSave(JSON.stringify(lay(wet, food)));
     expect(exits(fed, route.from, "vale")).toContain(route.to);

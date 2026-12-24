@@ -79,7 +79,6 @@ float rainSheet(vec2 q, float density, float stretch, float speed, float seed) {
   return body * tail * step(r2, 0.5);
 }
 
-// Rings where drops land, in cells that shrink toward the far ground.
 float splash(vec2 st, float scale) {
   vec2 g = st * vec2(scale, scale * 2.6);
   vec2 id = floor(g);
@@ -114,8 +113,7 @@ void main() {
     alpha = lit;
   }
 
-  // Cloud shadow drifts slowly across the scene and gathers overhead. Rain
-  // greys the whole light instead, so wet scenes keep their contrast.
+  // Cloud shadow drifts slowly across the scene and gathers overhead.
   float overcast = u_cloud * (1.0 - clamp(u_rain * 3.0, 0.0, 1.0));
   if (overcast > 0.0) {
     float c = fbm(st * 1.4 + vec2(u_time * 0.018, u_time * 0.004));
@@ -126,8 +124,7 @@ void main() {
     alpha = shade + alpha * (1.0 - shade);
   }
 
-  // Rain falls in three parallax sheets, thickened by passing gusts, over
-  // rings on a sheen of wet ground.
+  // Rain falls in three parallax sheets, thickened by passing gusts.
   float wet = clamp(u_rain * 1.6, 0.0, 1.0);
   float ground = 1.0 - smoothstep(0.34, 0.52, uv.y);
   if (u_rain > 0.0) {
@@ -211,7 +208,6 @@ void main() {
     float pool = l.w * (1.0 - smoothstep(0.0, l.z, d));
     grade = mix(grade, u_lightTint[i], pool * pool * (3.0 - 2.0 * pool));
   }
-  // Wet weather cools the light, and the ground darkens where water lies.
   grade *= mix(vec3(1.0), vec3(0.88, 0.9, 0.99), wet);
   grade *= mix(vec3(1.0), vec3(0.83, 0.82, 0.9), wet * ground);
   const float mid = 0.42;
