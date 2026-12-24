@@ -1,5 +1,6 @@
 import { atticaLink, cliffWalk } from "./attica.mjs";
-import { carvedLink, carvedWay } from "./carved-stair.mjs";
+import { carvedStair } from "./carved-stair.mjs";
+import { civicStair } from "./civic-stair.mjs";
 import { theban } from "../shore-materials.mjs";
 import { marketAwning, pottery } from "./street-sets.mjs";
 import { quayHeight, smoothStep } from "./surfaces.mjs";
@@ -51,9 +52,20 @@ span("forest-cottage", "loft", "ladder");
 span("attic", "forest-cottage", "garret");
 span("pond", "attic", "mirror");
 
+const authored = [carvedStair, civicStair];
+export const authoredSites = new Set(authored.map(stair => stair.site));
+
+export function authoredLink(a, b) {
+  for (const stair of authored) {
+    const { site, top, rise, depth, halfSpan, view } = stair;
+    const sign = a === site && b === top ? 1 : b === site && a === top ? -1 : 0;
+    if (sign) return { form: "cliff", authored: stair, key: site + "/" + top, sign, halfSpan, rise: rise * sign, depth: depth * sign, view };
+  }
+}
+
 export function terrace(a, b) {
   const start = rooms[a], end = rooms[b];
-  if (!start || !end) return carvedLink(a, b) ?? atticaLink(a, b);
+  if (!start || !end) return authoredLink(a, b) ?? atticaLink(a, b);
   const sign = Math.sign(end[0] - start[0]) || Math.sign(end[2] - start[2]);
   const plan = links.get(sign > 0 ? a + "/" + b : b + "/" + a);
   if (!plan) return;
@@ -89,7 +101,7 @@ export function worldFlight(link, center, y, z, id) {
 }
 
 export function flights(link, center, y, z) {
-  if (link.carved) return carvedWay(link, center, y, z);
+  if (link.authored) return link.authored.way(link, center, y, z);
   if (link.form === "cliff") return cliffWalk(link, center, y, z);
   const { halfSpan: r, form, sign } = link;
   const rise = sign * link.rise, depth = sign * link.depth;

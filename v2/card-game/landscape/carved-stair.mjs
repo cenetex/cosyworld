@@ -2,11 +2,16 @@ import { theban } from "../shore-materials.mjs";
 import { stairPath } from "./stair-path.mjs";
 
 const floor = 0.65, rise = 2, width = 0.85, steps = 12, tread = 0.32, foot = -0.2, bulge = 0.55, head = foot + steps * tread;
-const stand = [-0.9, floor, 0];
+
+const view = { eye: [-12.2, 0, 7.3], aim: [-13, -1.45, -3.9], at: [-12.7, -1, -3.9], lens: 1.2 };
 
 export const carvedStair = {
   site: "greek-road-theban-stair",
   top: "greek-heracles-altar",
+  halfSpan: 6,
+  view,
+  way: carvedWay,
+  build: buildCarvedWay,
   run: 17, rise: 6, depth: -4, width, steps, head, foot,
   approach: [[0.2, 0], [1.3, 0], [1.3, -1.2], [-0.6, -2.2], [-1, -2.8]],
   arrival: [[-3.6, 0.8], [-2.6, 2.2]],
@@ -17,17 +22,10 @@ export const carvedStair = {
   ].map((flight, i) => ({ ...flight, base: floor + i * rise })),
 };
 
-const view = { eye: [-12.2, 0, 7.3], aim: [-13, -1.45, -3.9], at: [-12.7, -1, -3.9], lens: 1.2 };
-
-export function carvedLink(a, b) {
-  const { site, top, rise, depth } = carvedStair;
-  const sign = a === site && b === top ? 1 : b === site && a === top ? -1 : 0;
-  if (sign) return { form: "cliff", carved: true, key: site + "/" + top, sign, halfSpan: 6, rise: rise * sign, depth: depth * sign, view };
-}
 
 const at = h => ([u, d]) => [u, h, d];
 
-export function carvedWay(link, center, y, z) {
+function carvedWay(link, center, y, z) {
   const { run, depth, flights } = carvedStair;
   const { points, to, lay } = stairPath(at(floor)(carvedStair.approach[0]));
   const top = floor + carvedStair.rise;
@@ -53,12 +51,12 @@ export function carvedWay(link, center, y, z) {
   to(run - 5.1, top, depth - 1.6);
   for (const [u, d] of carvedStair.arrival) to(run + u, top, depth + d);
   const { ends, decks } = lay(([u, h, d]) => [center - run / 2 + u, y - carvedStair.rise / 2 - floor + h, z - depth / 2 + d]);
-  return { center, y, z, ends, decks, stand };
+  return { center, y, z, ends, decks };
 }
 
 const courses = ["#4f434c", "#594a51", "#463b46"];
 
-export function buildCarvedWay({ box }, link) {
+function buildCarvedWay({ box }, link) {
   const { run, rise: climb, depth } = carvedStair;
   const at = (u, h, d) => [link.center - run / 2 + u, link.y - climb / 2 - floor + h, link.z - depth / 2 + d];
   const top = floor + climb;

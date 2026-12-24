@@ -49,7 +49,7 @@ district("greek-", [
   ["civic-avenue", 72, .86, -52], ["north-gate", 105, .86, -42],
   // The Demos house stands against the Assembly, and the jury house against the
   // Thinkery, each on its neighbour's own floor, so one walks straight across.
-  ["demos-house", 144.7, .86, -43.2], ["thinkery", 131, .68, -70], ["jury-house", 120.3, .68, -70],
+  ["demos-house", 144.7, 4.46, -53.2], ["thinkery", 131, .68, -70], ["jury-house", 120.3, .68, -70],
   // The stall lies straight up the market lane, behind Acharnae's own square.
   ["acharnae-stall", 154.34, 1.13, -157],
   // The olive press stands right beside the wine press, on the same floor.
@@ -92,7 +92,7 @@ greek("piraeus", "road-athens-piraeus", "city-road-fork");
 greek("piraeus", "road-saronic");
 greek("north-gate", "road-athens-marathon", "marathon");
 greek("north-gate", "road-assembly-stair", "assembly");
-district("greek-", [["road-assembly-stair", 119.5, .86, -41], ["assembly", 134, .86, -42]]);
+district("greek-", [["road-assembly-stair", 119.5, .86, -41], ["assembly", 134, 4.46, -52]]);
 greek("road-cithaeron-eleusis", "eleusis", "road-athens-eleusis", "athens", "acropolis", "areopagus");
 greek("acropolis", "festival");
 greek("eleusis", "eleusis-lower-precinct", "road-barley-track", "attic-farm", "colonus", "road-isthmian-grove");

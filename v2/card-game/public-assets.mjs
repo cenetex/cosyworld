@@ -647,7 +647,7 @@ const files = [
   "landscape/countryside.mjs", "landscape/hill-towns.mjs", "landscape/last-stone.mjs", "landscape/skyline-giants.mjs", "landscape/leaning-slab.mjs", "landscape/giant-ruins.mjs", "landscape/ruin-homes.mjs", "landscape/cadmean-wall.mjs", "landscape/celestial-horizon.mjs", "landscape/column-town.mjs",
   "landscape/clouds.mjs", "landscape/causeway.mjs", "landscape/scarps.mjs", "landscape/gangplank.mjs", "landscape/gateways.mjs",
   "landscape/spiral.mjs", "landscape/folded-trails.mjs", "landscape/portals.mjs", "landscape/waysides.mjs", "landscape/rain-court.mjs",
-  "landscape/attica.mjs", "landscape/cuts.mjs", "landscape/sets.mjs", "landscape/carved-stair.mjs", "landscape/giant-stair.mjs", "landscape/stair-path.mjs",
+  "landscape/attica.mjs", "landscape/cuts.mjs", "landscape/sets.mjs", "landscape/carved-stair.mjs", "landscape/civic-stair.mjs", "landscape/giant-stair.mjs", "landscape/stair-path.mjs",
   "landscape/terraces.mjs", "landscape/stairway.mjs", "landscape/hillside.mjs",
   "landscape/looking-glass.mjs", "landscape/street-sets.mjs",
   "realm-scenes.mjs", "realm-geometry.mjs", "realm-routes.mjs",
