@@ -448,7 +448,7 @@ body[data-hand-expanded="true"] #hand[aria-busy="false"] .card[data-pair]::after
   #hand .card .name {
     font-size: max(12px, var(--label-size));
     font-family: "Arial Narrow", system-ui, sans-serif;
-    padding: 6px max(3px, var(--art-inset, 0px)) 1.5em 3px;
+    padding: 6px max(3px, calc(var(--art-inset, 0px) - 2px)) 1.5em 2px;
     letter-spacing: -0.025em;
     text-transform: none;
   }

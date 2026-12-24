@@ -449,7 +449,7 @@ try {
         });
         snapshot.history[0].lines.push(snapshot.world.log.at(-1));
       }
-      await shared.evaluate(() => globalThis.syncReply());
+      await shared.evaluate(() => { void globalThis.syncReply(); });
       await shared.waitForFunction(
         () =>
           document.querySelector("#speech-hint").textContent ===
