@@ -1,3 +1,4 @@
+import { carvedStair } from "./landscape/carved-stair.mjs";
 import { floatHull, afloat } from "./realms/ocean.mjs";
 import { votiveShrine } from "./votive-shrine.mjs";
 import { roomScale } from "./landscape/terraces.mjs";
@@ -395,7 +396,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   const aloft = site.id.startsWith("solar-");
   const country = (joins.length || cliffs.length || offshore) && countryside(joins, fixed, style.seed, approaches, aloft);
   if (country) for (const cell of cells) {
-    cell.mask = country.clearance(cell.site);
+    cell.mask = cell.site.id === carvedStair.site ? undefined : country.clearance(cell.site);
     if (country.crossesBerth && cell.style.docked) cell.style = { ...cell.style, docked: false };
     cell.ledge = byCliff(cell.site.id) && !cell.style.berthed;
     // Solar terraces float: nothing at or under their floor can block a view.
@@ -481,7 +482,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   if (route && !overland(route) && route.kind !== "cliff")
     for (const batch of buildTerrain(kit => bridge(kit, cells, route))) addPlan(batch, route.link?.scale, temporary);
   for (const { link, offset, phase } of cliffs) {
-    const mask = !(link.giant || link.via?.giant) && country.setback(link, offset);
+    const mask = !(link.giant || link.via?.giant || link.carved) && country.setback(link, offset);
     const open = points => {
       if (!mask) return true;
       const span = k => points.map(p => p[k] + offset[k]);

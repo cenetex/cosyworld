@@ -52,7 +52,6 @@ const lanes = {
     "greek-road-isthmian-grove": { turns: [[118.4, -33], [114, -43], [109, -57], [110, -75]], rejoin: [118, -93] },
   },
   "greek-road-theban-stair": {
-    "greek-heracles-altar": { turns: [[-50, -86.2, 5.6], [-46.4, -87, 6.4], [-43.6, -88.8, 7.1]] },
     "greek-palace": { turns: [[-54.4, -80, 5.2], [-54, -73, 4.95], [-51.6, -68.9, 4.5]] },
   },
   // Down from the harbour road past the end of the station yard's back wall,
