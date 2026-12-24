@@ -36,6 +36,8 @@ mod dedupe;
 mod elysium;
 #[path = "full_elysium_models.rs"]
 pub(super) mod elysium_models;
+#[path = "full_feeling.rs"]
+mod feeling;
 #[path = "full_guild.rs"]
 pub(super) mod guild;
 #[path = "full_installs.rs"]
@@ -1100,17 +1102,12 @@ async fn voice_work(state: &AppState, id: &str, work: Work) -> Result<()> {
         super::full_speech::generate(state, work.actor, &work.context, introduction.as_ref()).await;
     let s = state.clone();
     let wid = id.to_string();
-    let after = lines
-        .as_ref()
-        .ok()
-        .cloned()
-        .map(|lines| (work.clone(), lines));
+    let after = lines.clone().ok().map(|lines| (work.clone(), lines));
     match tokio::task::spawn_blocking(move || publish(&s, &wid, work, lines)).await {
         Ok(Ok(published)) => {
-            if published {
-                if let Some((work, lines)) = after {
-                    reflect::spawn(state.clone(), id.to_string(), work, &lines);
-                }
+            if let (true, Some((work, lines))) = (published, after) {
+                feeling::spawn(state.clone(), id.to_string(), &work, lines.clone());
+                reflect::spawn(state.clone(), id.to_string(), work, &lines);
             }
             Ok(())
         }

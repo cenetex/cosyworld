@@ -982,14 +982,14 @@ const narrator = createNarrator({
   early: true,
   limit: (context) => markWaking(world, context, (id) => coveredCards.has(id)),
   // Remembered words go back with the envelopes the service signed them with.
-  request: signedRequest((context, signal, progress) =>
-    requestNarrative(elysiumPortrait.withIntroduction(context), signal, progress),
+  request: signedRequest((context, signal, progress, feel) =>
+    requestNarrative(elysiumPortrait.withIntroduction(context), signal, progress, feel),
   ),
   // Thoughts, persona and dreams come after the line, so they never delay it.
   // A level quest's dream waits on it (sleep-view.mjs).
   reflect: sleepView.reflect(
     signedRequest((context, signal) =>
-      requestNarrative(context, signal, () => {}, "/card-game/reflections"),
+      requestNarrative(context, signal, () => {}, null, "/card-game/reflections"),
     ),
   ),
   silent: () => {

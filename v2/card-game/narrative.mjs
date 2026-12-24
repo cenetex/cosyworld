@@ -9,17 +9,21 @@ import {
   knowsPackChoice,
 } from "./speech-knowledge.mjs";
 import { found } from "./world/found.mjs";
+import { canonicalFate } from "./world/fates.mjs";
 import { betweenUs } from "./between-us.mjs";
 import { listenerOf, perception } from "./perception.mjs";
 import { placeEvidence } from "./place-evidence.mjs";
 import { battleEvents, battleFacts } from "./battle-context.mjs";
 import { moodFact } from "./mood.mjs";
+import { bondsOf, keepFeeling } from "./feelings.mjs";
 
 const SENSES = ["blind"];
 export function sensesOf(world, id) {
   const senses = fateTraits(world, id).senses ?? packPeople[id]?.senses ?? [];
   return senses.filter((sense) => SENSES.includes(sense));
 }
+const cursesOf = (world, id) => [...new Set([...sensesOf(world, id),
+  ...Object.keys(world.actors[id]?.curses ?? {}).map(canonicalFate)])];
 export const seedOf = (world, id) => {
   const form = solarForm(world, id);
   if (form?.name) return `In this mortal form I am ${form.name === "Helen" ? "Helen of Troy, also called Helena" : form.name}.`;
@@ -559,6 +563,8 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
         : null),
     events,
     conversation,
+    ...(speakers.length && { bonds: bondsOf(world, [...new Set([currentActor(world), played?.targetId, ...speakers])]
+      .filter((id) => world.actors[id]), cursesOf) }),
     ...(elysiumCoordinate && { elysiumCoordinate }),
     ...(played?.verb === "talk" && world.elysiumEncounters?.[played.targetId]?.scatteredAt
       ? { elysiumTokenScattered: true }
@@ -1023,8 +1029,13 @@ export async function requestNarrative(
   context,
   signal,
   progress = () => {},
+  feel = null,
   path = "/card-game/text",
 ) {
+  const stream = new AbortController();
+  const stop = () => stream.abort(signal.reason);
+  signal?.addEventListener("abort", stop, { once: true });
+  if (signal?.aborted) stop();
   const response = await fetch(path, {
     method: "POST",
     headers: {
@@ -1032,7 +1043,7 @@ export async function requestNarrative(
       Accept: "text/event-stream",
     },
     body: JSON.stringify(context),
-    signal,
+    signal: stream.signal,
   });
   if (!response.ok) {
     const wait = Number(response.headers.get("retry-after"));
@@ -1055,17 +1066,9 @@ export async function requestNarrative(
   let buffer = "",
     text = "",
     bytes = 0;
-  try {
+  const spoken = () => text.split("\n").slice(0, -1).map((line) => JSON.parse(line));
+  const next = async () => {
     while (true) {
-      const { value, done } = await reader.read();
-      if (done) throw new Error("Story stream ended early.");
-      bytes += value.length;
-      if (bytes > 256 * 1024)
-        throw new Error("Story stream exceeded its limit.");
-      buffer = (buffer + decoder.decode(value, { stream: true })).replace(
-        /\r\n/g,
-        "\n",
-      );
       let end;
       while ((end = buffer.indexOf("\n\n")) >= 0) {
         const frame = buffer.slice(0, end);
@@ -1080,28 +1083,51 @@ export async function requestNarrative(
         if (event.type === "error")
           throw new Error("Story generation was interrupted.");
         if (event.type === "complete") return event;
+        if (event.type === "feeling") {
+          const said = spoken().find((entry) => entry.id === event.id);
+          if (said) feel?.({ id: said.id, turn: context.turn, text: said.text.trim(), pick: event.pick });
+        }
         if (event.type === "delta" && typeof event.text === "string") {
           text += event.text;
           if (text.length > 16 * 1024)
             throw new Error("Story text exceeded its limit.");
           // The service sends a whole validated line followed by a newline.
-          const entries = text
-            .split("\n")
-            .slice(0, -1)
-            .map((line) => JSON.parse(line));
           progress(
-            entries.filter((entry) => context.speakers.includes(entry.id)),
+            spoken().filter((entry) => context.speakers.includes(entry.id)),
           );
         }
       }
+      const { value, done } = await reader.read();
+      if (done) throw new Error("Story stream ended early.");
+      bytes += value.length;
+      if (bytes > 256 * 1024)
+        throw new Error("Story stream exceeded its limit.");
+      buffer = (buffer + decoder.decode(value, { stream: true })).replace(
+        /\r\n/g,
+        "\n",
+      );
     }
+  };
+  const close = () => void reader.cancel().catch(() => {});
+  let late = false;
+  try {
+    const complete = await next();
+    late = Boolean(feel);
+    return complete;
   } finally {
-    void reader.cancel().catch(() => {});
+    if (late) {
+      signal?.removeEventListener("abort", stop);
+      const timer = setTimeout(close, 4_000);
+      void next().catch(() => {}).finally(() => {
+        clearTimeout(timer);
+        close();
+      });
+    } else close();
   }
 }
 
 // Bound each transport even when an aborted stream takes time to settle.
-async function boundedRequest(request, context, signal, progress, timeout, onAttempt) {
+async function boundedRequest(request, context, signal, progress, timeout, onAttempt, feel) {
   const timeoutError = new Error("Story request timed out.");
   if (timeout <= 0) throw timeoutError;
   const attempt = new AbortController();
@@ -1124,7 +1150,7 @@ async function boundedRequest(request, context, signal, progress, timeout, onAtt
       stopped,
       request(context, attempt.signal, (entries) => {
         if (!attempt.signal.aborted) progress(entries);
-      }),
+      }, feel),
     ]);
   } finally {
     clearTimeout(timer);
@@ -1200,6 +1226,10 @@ export function createNarrator({
     replyAttempt = null,
     controller,
     reflectionController;
+  const feel = (said) => {
+    const next = keepFeeling(getWorld(), said);
+    if (next) apply(next, { reflection: true });
+  };
 
   function reflectScene(context, version) {
     if (reflect) {
@@ -1261,6 +1291,7 @@ export function createNarrator({
             replyAttempt = attempt;
             replyChanged();
           },
+          feel,
         );
         if (version !== ticket) return;
         if (early)

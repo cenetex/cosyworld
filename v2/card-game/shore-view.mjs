@@ -461,7 +461,7 @@ export function createShoreView({
       pose.anchored = true;
       if (!talk) continue;
       const { id } = actor;
-      pose.talk = { ...turn, pose: talk.poses[id], away: talk.away === id, mood: talks.mood(id),
+      pose.talk = { ...turn, pose: talk.poses[id], away: talk.away === id, mood: talks.mood(id), strength: talk.strength,
         role: id === talk.speaker && live?.typing ? "speak" : "react" };
       pose.keyLight = id === talk.shot.subject ? .87 : i < 0 ? 0 : .42;
     }
@@ -521,18 +521,19 @@ export function createShoreView({
     }
     const target = framing?.target ?? base;
     target[4] ??= 1;
-    const cut = shot ? shot.kind !== "both" : cutFrom !== null && cutFrom === frame;
+    const cut = shot ? shot.kind !== "both" && !shot.eased : cutFrom !== null && cutFrom === frame;
     if (!shot && !cut) cutFrom = null;
     const camera = move(frame, target, now, state.reduced || !state.continuous || cut);
     state.movingLens = camera !== target;
-    if (state.movingLens || !["face", "speaker", "reaction"].includes(frame?.kind) || state.reduced || !state.continuous) {
+    const still = shot?.eased && held;
+    if ((state.movingLens && !still) || !["face", "speaker", "reaction"].includes(frame?.kind) || state.reduced || !state.continuous) {
       held = null;
       return camera;
     }
-    if (held?.target !== target) held = { target, start: now };
+    if (held?.target !== target && !still) held = { target, start: now };
     const push = closeUpPush((now - held.start) / 1000);
-    state.movingLens = now - held.start < 4500;
-    return [...target.slice(0, 4), target[4] * push];
+    state.movingLens ||= now - held.start < 4500;
+    return [...camera.slice(0, 4), camera[4] * push];
   }
   function walkView(t, w, h, floor, slots) {
     const path = walk.route ?? state.region, leg = walk.leg;

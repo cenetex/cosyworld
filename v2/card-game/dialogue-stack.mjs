@@ -53,7 +53,8 @@ export function frontBeatOf(front, viewer, shown = true, facts = null) {
   const speaker = front.speakerId ?? line?.actorId ?? null;
   const partner = line?.targetId ?? facts?.listener ?? null;
   return {
-    ...(facts?.notable && { notable: facts.notable, ...(facts.mood && { mood: facts.mood }) }),
+    ...(facts && { ...(facts.notable && { notable: facts.notable }),
+      mood: facts.mood, reaction: facts.reaction, strength: facts.strength }),
     speaker,
     listener: speaker === viewer ? partner : partner ?? viewer ?? null,
     text,
@@ -618,7 +619,7 @@ export function createDialogueStack({
       );
     }
     if (sharedSession) renderRoomStatus(sharedSession);
-    frontBeat.update(frontBeatOf(front, viewer, showFront, lineFacts(world, front?.line)));
+    frontBeat.update(frontBeatOf(front, viewer, showFront, lineFacts(world, front?.line, sharedSession?.state)));
     animateStack(direction, ghost);
     syncPhase();
   }

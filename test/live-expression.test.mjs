@@ -111,12 +111,12 @@ it("keeps blinks and saccades active through track.eyes and respects blind/mad f
 it("drives mouth opening from speechLevel when provided and falls back when null", () => {
   const track = expressionTrack("mara");
   let open = 0.79;
-  for (let i = 0; i < 8; i++) open = track(i * 0.04, "speak", "right", {}, "neutral", 0.9).weights[2];
+  for (let i = 0; i < 8; i++) open = track(i * 0.04, "speak", "right", {}, "calm", 0.9).weights[2];
   expect(open).toBeLessThan(-0.4);
   let closed = open;
-  for (let i = 8; i < 20; i++) closed = track(i * 0.04, "speak", "right", {}, "neutral", 0).weights[2];
+  for (let i = 8; i < 20; i++) closed = track(i * 0.04, "speak", "right", {}, "calm", 0).weights[2];
   expect(closed).toBeGreaterThan(0.6);
-  expect(expressionTrack("mara")(0.5, "speak", "right", { mute: true }, "neutral", 0.9).weights[2]).toBeCloseTo(0.79, 5);
-  const fallback = expressionTrack("mara")(0.7, "speak", "left", {}, "neutral", null).weights[2];
+  expect(expressionTrack("mara")(0.5, "speak", "right", { mute: true }, "calm", 0.9).weights[2]).toBeCloseTo(0.79, 5);
+  const fallback = expressionTrack("mara")(0.7, "speak", "left", {}, "calm", null).weights[2];
   expect(fallback).toBe(expressionTrack("mara")(0.7, "speak", "left").weights[2]);
 });

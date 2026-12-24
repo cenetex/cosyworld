@@ -482,7 +482,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       ? { weights: [.14, .14, .75, .1, .24, .24, turn > -.5 ? -.18 : .18, 0, 0] }
       : !reduced && !resting && !combat && !route?.walking &&
       !route?.reach && !route?.trading && !transfer && !prior && !aim
-      ? expressionAt(time, talk?.role ?? expression, facing, fates, talk?.mood ?? mood, speechLevel, look) : null;
+      ? expressionAt(time, talk?.role ?? expression, facing, fates, talk?.mood ?? mood, speechLevel, look, talk?.strength) : null;
     const goal = face?.weights;
     if (goal) faceNow = faceNow && faceMix > 0
       ? faceNow.map((w, i) => w + (goal[i] - w) * settle(0.12)) : goal.slice();
@@ -507,14 +507,14 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     if (talk?.pose || Object.keys(posture).length) {
       const goals = talk?.pose?.angles ?? {}, breath = talk && !reduced ? .5 * Math.sin(now / 760) : 0;
       for (const bone of new Set([...Object.keys(posture), ...Object.keys(goals)])) {
-        if (bone === "tilt") continue;
+        if (bone === "tilt" || bone === "bow") continue;
         const now3 = posture[bone] ?? [0, 0, 0], to = goals[bone] ?? [0, 0, 0];
         posture[bone] = now3.map((a, i) => a + (to[i] - a) * settle(.11));
         if (!goals[bone] && posture[bone].every(a => Math.abs(a) < .05)) delete posture[bone];
       }
       const chest = posture.Chest ?? [0, 0, 0];
       acting = { ...acting, ...posture, Chest: [chest[0] + breath, chest[1], chest[2]],
-        Head: talk ? [pitch + talk.pitch * degrees + (talk.away ? 3 : 0), (human ? greekHead[1] : lean) + turnedHead, goals.tilt ?? 0] : acting?.Head ?? [0, 0, 0] };
+        Head: talk ? [pitch + talk.pitch * degrees + (talk.away ? 3 : 0) + (goals.bow ?? 0), (human ? greekHead[1] : lean) + turnedHead, goals.tilt ?? 0] : acting?.Head ?? [0, 0, 0] };
     }
     if (!combat) {
       const target = acting?.Head ?? [0, 0, 0];

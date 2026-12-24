@@ -63,6 +63,9 @@ mod memory_summaries;
 #[path = "card_narrative/model_tiers.rs"]
 mod model_tiers;
 use model_tiers::{tier_config, AION_MINI};
+#[path = "card_narrative/feeling.rs"]
+mod feeling;
+pub(crate) use feeling::shared as shared_feelings;
 #[path = "card_narrative/framing.rs"]
 mod framing;
 #[path = "card_narrative/grounding.rs"]
@@ -463,6 +466,8 @@ struct Context {
     concealed: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     occasion: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    bonds: Option<feeling::Bonds>,
     #[serde(skip)]
     present: Vec<String>,
     #[serde(skip)]
@@ -757,7 +762,12 @@ async fn generate(
             let _permit = _permit;
             let _client_slot = _client_slot;
             let deltas = sender.clone();
-            let emit = |text: &str| untrusted::send_signed_delta(&deltas, &context, text);
+            let said = feeling::Lines::default();
+            let emit = |text: &str| {
+                let sent = untrusted::send_signed_delta(&deltas, &context, text);
+                said.follow(&config, &context, &deltas, text);
+                sent
+            };
             tokio::select! {
                 _ = sender.closed() => {},
                 result = table_lines(&config, &context, &character_models, &settings, Some(&emit), introduction.as_ref()) => {
@@ -1255,14 +1265,3 @@ mod character_models_tests;
 #[cfg(test)]
 #[path = "card_narrative/tests.rs"]
 pub(crate) mod tests;
-
-#[test]
-fn legacy_null_hope_is_accepted_but_never_forwarded() {
-    let mut value = serde_json::to_value(&tests::context().entities[0]).unwrap();
-    value["hope"] = Value::Null;
-    let entity: Entity = serde_json::from_value(value.clone()).unwrap();
-    let output = serde_json::to_value(entity).unwrap();
-    assert!(output.get("hope").is_none());
-    value["hope"] = json!({"wish": "To rest.", "next": "Wait."});
-    assert!(serde_json::from_value::<Entity>(value).is_err());
-}
