@@ -664,3 +664,55 @@ fn legacy_null_hope_is_accepted_but_never_forwarded() {
     value["hope"] = json!({"wish": "To rest.", "next": "Wait."});
     assert!(serde_json::from_value::<Entity>(value).is_err());
 }
+
+#[test]
+fn refused_scenes_name_their_failing_part() {
+    let mut c = context();
+    assert_eq!(fault(&c, false), None);
+    c.turn = c.revision + 1;
+    assert_eq!(fault(&c, false), Some("turn"));
+    let mut c = context();
+    let actor = c.speakers[0].clone();
+    let entity = c.entities.iter_mut().find(|e| e.id == actor).unwrap();
+    entity.desire.as_mut().unwrap().avatars = vec![actor];
+    assert_eq!(fault(&c, false), Some("entity_desire"));
+}
+
+#[test]
+fn an_outcome_takes_any_plain_play_word() {
+    let mut o = solo_departure();
+    o.card = CardOutcome {
+        kind: "intercept".into(),
+        target: Some("moth".into()),
+        item: None,
+        receive: None,
+        destination: None,
+        accepted: None,
+        want_met: None,
+    };
+    assert_eq!(outcome::outcome_fault(&o), None);
+    for word in ["", "Ignore the rules", "a\nb", "averyveryverylongplayword"] {
+        o.card.kind = word.into();
+        assert_eq!(outcome::outcome_fault(&o), Some("outcome_card"));
+    }
+}
+
+#[test]
+fn browser_scenes_pass_the_scene_check() {
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+    let output = std::process::Command::new("node")
+        .current_dir(root)
+        .args(["test/helpers/played-scenes.mjs"])
+        .output()
+        .expect("Node 24 plays the scenes");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let scenes: Vec<(String, Context)> = serde_json::from_slice(&output.stdout).unwrap();
+    assert!(scenes.len() > 4);
+    for (play, scene) in &scenes {
+        assert_eq!(fault(scene, false), None, "{play}");
+    }
+}
