@@ -2395,6 +2395,7 @@ document.addEventListener("keydown", (e) => {
 // Outside taps fold the row and clear targets while keeping the held item.
 // Dialogue, controls and dialogs handle their own taps.
 document.addEventListener("click", (e) => {
+  if (document.body.dataset.handAway) return;
   const within = selector => e.composedPath().some(el => el instanceof Element && el.matches(selector));
   if (rowCollapsed) {
     // A dock tap reopens a folded hand with a held item. Ignore the action that just played.

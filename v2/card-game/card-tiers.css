@@ -455,12 +455,12 @@ body[data-hand-expanded="true"] #hand[aria-busy="false"] .card[data-pair]::after
   .stage:not([data-combat="true"]) ~ .play-dock #hand .card:not([data-unrevealed="true"]) .name {
     opacity: 1;
   }
-  body[data-hand-expanded="false"] .dialogue:has(+ .play-dock:not([data-selected="true"])) {
-    bottom: calc(var(--dock-height) + 2px);
+  body[data-dialogue-over="true"][data-hand-expanded] {
+    --resting-dock: calc(var(--dialogue-cover, 0px) + max(132px, 35vw) + 12px);
   }
   body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand {
     --resting-show: 1;
-    height: calc(var(--card-height) + var(--hand-top) + 12px);
+    height: calc(var(--dialogue-cover, 0px) + var(--card-height) + var(--hand-top) + 12px);
   }
 }
 

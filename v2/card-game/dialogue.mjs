@@ -164,17 +164,15 @@ export function letterSpans(text) {
 // Paints a reveal's frames onto its letter spans, wherever they sit (inside
 // links too). The newest letter carries the caret; a tap fades the rest in
 // together; a line already read shows at once. Once whole, the spans fold
-// back into plain text, and `rest` keeps the last letter with its caret.
-export function createRevealPainter(root, { caret = true, rest = false } = {}) {
+// back into plain text.
+export function createRevealPainter(root, { caret = true } = {}) {
   let glyphs = [],
     shown = 0,
     painted = false,
     timer = null;
   const fold = () => {
     timer = null;
-    const kept = rest ? glyphs.at(-1) : null;
-    for (const glyph of glyphs)
-      if (glyph !== kept) glyph.replaceWith(glyph.textContent);
+    for (const glyph of glyphs) glyph.replaceWith(glyph.textContent);
     root.normalize();
     glyphs = [];
   };
@@ -197,7 +195,7 @@ export function createRevealPainter(root, { caret = true, rest = false } = {}) {
       shown = next;
       painted = true;
       root.dataset.revealing = String(!complete);
-      if (caret && (rest || !complete))
+      if (caret && !complete)
         glyphs[shown - 1]?.classList.add("cursor");
       if (!complete || timer) return;
       const fade = { instant: 0, finish: REVEAL_FINISH_MS }[

@@ -49,6 +49,10 @@ body .beat-stack > #action-beat[data-card-tap]:has(button[data-destructive]:enab
   border-color: var(--danger);
   box-shadow: 0 0 14px #d6534466, inset 0 0 14px #f6694824;
 }
+body .beat-stack > #action-beat[data-card-tap]:has(button[data-blocked]) {
+  border-color: var(--beat-divider);
+  box-shadow: 0 10px 35px #08091470;
+}
 #speech-row:has(#dialogue-advance:focus-visible),
 #action-beat[data-card-tap]:has(button:focus-visible) {
   outline: 2px solid var(--gold);

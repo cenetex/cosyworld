@@ -79,8 +79,8 @@
   mix-blend-mode: screen;
 }
 @media (max-height: 560px) {
-  .stage[data-shore-shot="talk"] ~ .dialogue { translate: 0 var(--dock-height); }
-  .stage[data-shore-shot="talk"] ~ .play-dock { translate: 0 100%; }
+  .stage[data-shore-shot="talk"]:not([data-shore-meeting]) ~ .dialogue { --dock-height: 4px; }
+  .stage[data-shore-shot="talk"]:not([data-shore-meeting]) ~ .play-dock { translate: 0 100%; }
 }
 .stage[data-shore-shot="shoulder"][data-combat] #cast[data-battle] {
   & .portrait:not([data-battle-row="front"]) { visibility: hidden; }

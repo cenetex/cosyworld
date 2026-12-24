@@ -110,8 +110,6 @@ try {
             speech.left >= frame.right,
           overHand:
             document.body.dataset.dialogueOver === "true" &&
-            (width > 480 || document.body.dataset.handExpanded === "true" ||
-              document.querySelector(".play-dock").dataset.selected === "true") &&
             matchMedia("(min-height: 641px)").matches,
           labelAbove: label.bottom <= speech.top + 1,
           topsShown: speech.top - frame.top,
@@ -132,6 +130,25 @@ try {
         assert(fit.labelAbove, `${where}: the dialogue covers a card name`);
         assert(fit.topsShown >= 60, `${where}: only ${fit.topsShown}px of the cards show`);
       } else assert(fit.speechClear, `${where}: the dialogue covers the hand`);
+      const away = await page.evaluate(async () => {
+        const raised = document.body.dataset.handExpanded;
+        document.body.dataset.handAway = "true";
+        document.querySelector("#stage").click();
+        await new Promise((done) => setTimeout(done, 400));
+        const speech = document.getElementById("speech-row").getBoundingClientRect();
+        const card = document.querySelector("#hand .card");
+        card.focus();
+        const result = {
+          foot: innerHeight - speech.bottom,
+          reachable: document.activeElement === card,
+          kept: document.body.dataset.handExpanded === raised,
+        };
+        delete document.body.dataset.handAway;
+        return result;
+      });
+      assert(away.foot >= 0 && away.foot <= 40, `${where}: the dialogue floats ${away.foot}px up with the hand away`);
+      assert(!away.reachable, `${where}: a hidden card takes focus`);
+      assert(away.kept, `${where}: a tap on the scene folds the hidden hand`);
       assert.deepEqual(errors, [], `${where}: page errors`);
       await page.screenshot({ path: new URL(`${name}.png`, output).pathname });
     } finally {

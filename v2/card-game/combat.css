@@ -297,11 +297,16 @@
   translate: 0 100%;
 }
 .play-dock {
-  transition: translate 280ms ease-in-out;
+  transition: translate 280ms ease-in-out, visibility 280ms;
 }
 /* After a loss it stays away until the new place's hand is dealt. */
 body[data-hand-away="true"] .play-dock {
   translate: 0 100%;
+  visibility: hidden;
+}
+body[data-hand-away="true"] .dialogue {
+  --dock-height: 4px;
+  transition: bottom 280ms ease-in-out, opacity 280ms ease-in-out;
 }
 /* The beat card steps out of the fight too: its strip would cover the
    fighters' feet and still read the beat from before the fight. The caption

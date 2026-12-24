@@ -13,7 +13,7 @@ export function createSpeechText({
   sceneCards,
   repage,
 }) {
-  const painter = createRevealPainter(text, { rest: true });
+  const painter = createRevealPainter(text);
   let pageKey = null,
     glyphs = [],
     lines = [],

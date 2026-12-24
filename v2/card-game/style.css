@@ -531,16 +531,8 @@ main {
   position: absolute;
   left: 100%;
   bottom: 0;
-  width: 0.5em;
-  border-bottom: 2px solid var(--gold);
-  animation: speech-blink 0.9s steps(1) infinite;
-}
-[data-revealing="true"] .speech-letter.cursor::after {
-  width: 0;
   height: 1em;
-  border-bottom: 0;
   border-left: 2px solid var(--gold);
-  animation: none;
 }
 .speech-hint {
   display: block;
@@ -579,11 +571,6 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .thinking-orbit {
     animation: none;
-  }
-}
-@keyframes speech-blink {
-  50% {
-    opacity: 0;
   }
 }
 dialog {
