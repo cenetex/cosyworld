@@ -308,7 +308,7 @@ function terracedRock(kit, link, night) {
     const [a, b] = raised ? (gate < 0 ? [x - inside, x + r + 0.7] : [x - r - 0.7, x + inside]) : [x - r - 0.7, x + r + 0.7];
     const mid = (a + b) / 2, width = b - a;
     const tone = limestone[(k * 2 + 1) % limestone.length];
-    rock(tone, [mid, (floor + foot) / 2, behind + depth / 2], [width, floor - foot, depth], undefined, 1, k);
+    box(tone, [mid, (floor + foot) / 2, behind + depth / 2], [width, floor - foot, depth]);
     // Dressed courses on the retaining wall.
     const base = levels[k] - step - 0.4;
     for (let h = floor - 0.42, c = 0; h > (raised ? base : foot + 6); h -= 0.42, c++)
@@ -324,7 +324,7 @@ function terracedRock(kit, link, night) {
   }
   // The summit behind the top flight, walled like the citadel it carries.
   const crest = top - tread - 0.12, rear = top - 5.4;
-  rock(limestone[4], [x, (high + foot) / 2 - 0.03, (crest + rear) / 2], [2 * r + 1.4, high - foot - 0.06, crest - rear], undefined, 1, 31);
+  box(limestone[4], [x, (high + foot) / 2 - 0.03, (crest + rear) / 2], [2 * r + 1.4, high - foot - 0.06, crest - rear]);
   for (let h = high - 0.47, c = 0; h > high - step - 0.3; h -= 0.42, c++)
     box(c % 2 ? theban.masonry : "#c79b72", [x, h + 0.2, crest + 0.03], [2 * r + 1.3, 0.38, 0.08], undefined, 0.94);
   box(theban.marble, [x, high - 0.03, crest - 0.06], [2 * r + 1.36, 0.06, 0.2]);
@@ -338,7 +338,7 @@ function terracedRock(kit, link, night) {
   const side = climbing ? 1 : -1, lane = x + side * (r - 0.5);
   if (summit[2] > top + tread) {
     const near = summit[2] + 0.7, far = top;
-    rock(limestone[3], [lane, (high + foot) / 2 - 0.03, (near + far) / 2], [1.9, high - foot - 0.06, near - far], undefined, 1, 41);
+    box(limestone[3], [lane, (high + foot) / 2 - 0.03, (near + far) / 2], [1.9, high - foot - 0.06, near - far]);
     for (let h = high - 0.47, c = 0; h > low; h -= 0.42, c++)
       box(c % 2 ? theban.masonry : "#c79b72", [lane, h + 0.2, near + 0.03], [1.86, 0.38, 0.08], undefined, 0.94);
   }
