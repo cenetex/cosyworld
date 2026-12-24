@@ -3,10 +3,10 @@ import { advanceResidents, companyHome, residentCast } from "../v2/card-game/sho
 import { scenes } from "../v2/card-game/shore-scenes.mjs";
 import { routeSite } from "../v2/card-game/realm-scenes.mjs";
 import { placement, groupClose } from "../v2/card-game/shore-route.mjs";
-import { worldOrigin } from "../v2/card-game/realm-routes.mjs";
+import { cutLink, worldOrigin } from "../v2/card-game/realm-routes.mjs";
 
-const ridge = routeSite("greek-cithaeron-shrine");
-const pass = routeSite("greek-road-cithaeron-eleusis");
+const ridge = routeSite("greek-battlefield");
+const pass = routeSite("greek-polynices-hollow");
 const guard = "greek-spartan-guard";
 const actor = { id: guard, slot: 1, facing: "left" };
 const input = {
@@ -19,15 +19,17 @@ const state = {
 };
 const open = () => false;
 
-it.each([[960,680], [390,844]])("anchors the same resident from an adjoining region and on arrival at %i × %i", (width, height) => {
+it.each([[960,680], [390,844]])("anchors the same resident from a region in view and on arrival at %i × %i", (width, height) => {
   const residents = residentCast(null, state, input, scenes, open);
   const next = residentCast({ residents }, state, input, scenes, open);
   expect(next).toHaveLength(1);
   expect(next[0].figure).toBe(residents[0].figure);
   expect(next[0]).toMatchObject({ lamp: false, lit: false });
   const home = companyHome(pass, actor, groupClose(width, height, .84));
+  expect(cutLink(ridge.id, pass.id)).toBe(false);
+  const camera = ["x","y","z"].map((k, i) => home[k] + state.terrain.neighbors[0].offset[i] + [0, 2, 8][i]);
   for (const t of [0,.25,.5,.95,1]) {
-    advanceResidents({ residents }, [32,6,-15,0], .84, t, { width, height });
+    advanceResidents({ residents }, [...camera, 0], .84, t, { width, height });
     const pose = placement.get(residents[0].figure);
     expect(pose.presence).toBe(1);
     for (const [i,k] of ["x","y","z"].entries())

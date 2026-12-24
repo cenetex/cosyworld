@@ -13,7 +13,8 @@ export function fogAt(hour) {
 
 export function fogBetween(from, to, t) {
   const passed = (to.hour - from.hour + 36) % 24 - 12;
-  return { hour: from.hour + passed * smooth(t), mist: mix(from.mist, to.mist, smooth(t)) };
+  const { sky = true, tidal = false } = t < .5 ? from : to;
+  return { hour: from.hour + passed * smooth(t), mist: mix(from.mist, to.mist, smooth(t)), sky, tidal: tidal && sky };
 }
 
 const seaLevel = .18, tideRise = 3.9, person = 1.8;

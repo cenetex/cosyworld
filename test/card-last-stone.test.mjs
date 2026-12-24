@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { buildTerrain } from "../v2/card-game/shore-terrain.mjs";
 import { lastStone, seesLastStone } from "../v2/card-game/landscape/last-stone.mjs";
-import { worldOrigin } from "../v2/card-game/realm-routes.mjs";
+import { mapOrigin as worldOrigin } from "../v2/card-game/realm-routes.mjs";
 import { routeSite as site } from "../v2/card-game/realm-scenes.mjs";
 
 const bounds = fixed => {

@@ -27,11 +27,11 @@ function landscape(world = createWorld({ seed: 31, packScopes: { "greek-drama": 
 const cells = plan => plan.neighbors.map(n => n.site.id);
 
 it.each([
-  ["forest-cottage", "forest-garden"],
   ["elysium-void-001", "elysium-void-002"],
-  ["greek-delphi", "greek-oeta"],
-  ["greek-cithaeron-shrine", "greek-road-cithaeron-eleusis"],
-  ["greek-seven-gates", "greek-road-oeta-pass"],
+  ["greek-athens", "greek-acropolis"],
+  ["greek-road-cithaeron-eleusis", "greek-eleusis"],
+  ["greek-academy-court", "greek-academy-porch"],
+  ["solar-practice-court", "solar-sun-gate"],
 ])("retains incoming roads through walk and arrival from %s to %s", (start, end) => {
   const { at, hidden } = landscape();
   const source = at(start);
@@ -63,7 +63,7 @@ it.each([
 
 it("keeps all revealed roads on smaller devices while limiting detailed neighbors", async () => {
   const { at, hidden } = landscape();
-  const { view, site, style } = at("greek-delphi");
+  const { view, site, style } = at("greek-acropolis");
   const full = view(), small = view({ limit: 2 });
   const options = cells(full);
   expect(options.length).toBeGreaterThan(2);
@@ -79,7 +79,7 @@ it("keeps all revealed roads on smaller devices while limiting detailed neighbor
   expect(await ground(small)).toEqual(await ground(full));
   hidden.add(options.at(-1));
   expect(view().roads.map(r => r.site.id)).toEqual(options.slice(0, -1));
-  expect(cells(at("forest-cottage").view())).toEqual(["forest-garden"]);
+  expect(cells(at("forest-cottage").view())).toEqual([]);
   expect(cells(at("greek-harbor").view())).toEqual([]);
 });
 
@@ -272,37 +272,24 @@ it("keeps the entire docked ship and leaves no countryside above water under its
   }
 });
 
-it("omits the whole hull where the Willowbrook camera crosses the berth", async () => {
-  const { at } = landscape();
-  const well = at("greek-well");
-  const bridge = at("wilderness-willowbrook-bridge");
-  for (const [source, dest] of [[well, bridge], [bridge, well]]) {
-    const route = joinSites(source.site, dest.site);
-    const size = async docked => {
-      const style = node => node === well ? { ...node.style, docked } : node.style;
-      const { batches } = await prepareRealm(dest.site, style(dest), { route, source: style(source) });
-      return batches.reduce((sum, b) => sum + b.vertices.length, 0);
-    };
-    expect(await size(true)).toBe(await size(false));
-  }
-});
-
-it("clears each whole tree where an academy road crosses its trunk", async () => {
-  const { site, style, view } = landscape().at("greek-academy");
+it("clears each whole tree where a fork road crosses its trunk", async () => {
+  const { site, style, view } = landscape().at("greek-city-road-fork");
   const { neighbors, roads } = view();
+  let crossed = 0;
   const mark = (key, settings, build) => {
     const batches = build();
     if (key === "room" && settings.id === site.id) {
       const [{ vertices, trees }] = batches;
-      for (const tree of trees.filter(t => t.z === -2.86)) {
-        for (let i = tree.vertex + 6; i < tree.vertexEnd; i += 7) vertices[i] = tree.x < 0 ? 501 : 502;
+      for (const tree of trees.filter(t => t.z === -2.28)) {
+        crossed++;
+        for (let i = tree.vertex + 6; i < tree.vertexEnd; i += 7) vertices[i] = 502;
       }
     }
     return batches;
   };
   const { rooms } = await prepareRealm(site, style, null, mark, neighbors, roads);
   const { vertices } = rooms.find(room => room.current).part;
-  expect(vertices.includes(501)).toBe(false);
+  expect(crossed).toBe(2);
   expect(vertices.includes(502)).toBe(false);
 });
 

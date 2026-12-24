@@ -43,7 +43,9 @@ function throughGate(length, [near, far]) {
   return [leave, { name: "arrive", ms: rest * metres + pullUp * (1 - 2 / Math.PI) }];
 }
 
-export function walkPlan(length, visit = 0, kind, gate) {
+export function walkPlan(length, visit = 0, kind, gate, cuts) {
+  if (cuts) return finish(visits[visit].filter(([name]) => name !== "road" || cuts.length > 1)
+    .map(([name, ms]) => ({ name, ms, pace: PACE })), length);
   if (strollMs(length, PACE) <= unbroken) return wholePlan(length);
   const cut = visit < 2 && gate && shotsByKind[kind];
   const shots = (cut ? cut(length, gate) : visits[visit].map(([name, ms]) => ({ name, ms })))

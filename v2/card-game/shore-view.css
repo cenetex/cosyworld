@@ -221,10 +221,12 @@
   & #cast .portrait[data-grounded]:not([data-traversing]) {
     opacity: var(--foot-presence, 0);
   }
-  & #cast .portrait:not([data-grounded]),
-  & .stage-figures {
+  & #cast .portrait:not([data-grounded]) {
     opacity: 0;
   }
+}
+.stage[data-shore][data-shore-walking] .stage-figures {
+  opacity: 0;
 }
 @media (min-width: 701px) {
   .stage[data-shore]:not([data-shore-company])[data-combat]

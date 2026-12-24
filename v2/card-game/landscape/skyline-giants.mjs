@@ -1,4 +1,4 @@
-import { worldOrigin } from "../realm-routes.mjs";
+import { mapOrigin as worldOrigin } from "../realm-routes.mjs";
 import { theban } from "../shore-materials.mjs";
 import { crag, cutStairs, shrine } from "./last-stone.mjs";
 
