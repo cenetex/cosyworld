@@ -612,6 +612,7 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], b
   const side = yaw < 0 ? -1 : 1;
   const turn = visible * smooth(0.06, 1.54, angle);
   const profile = visible * smooth(0.78, 1.48, angle);
+  const narrow = visible * smooth(0.8, 1.2, angle);
   const muzzle = bearded ? 0 : visible * smooth(0.6, 0.95, angle);
   const low = visible * Math.max(-1, Math.min(1, -pitch / 0.48));
   const [width, height, jawWidth = 1] = Array.isArray(face) ? face : [1, 1];
@@ -655,7 +656,8 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], b
       const round = bend * (0.87 - lipX) * bell(lipX / 3.35);
       const dip = center * bell((y + 6.95) / 1.1);
       dx +=
-        side * turn * 0.85 * mouth -
+        side * turn * 0.85 * (1 - narrow) * mouth -
+        a * 0.3 * narrow * bell(x / 4.6) * bell((y + 5.55) / 2.4) -
         a * (jawTaper * visible + 0.04 * turn) * chin;
       dy +=
         visible *
@@ -664,9 +666,9 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], b
         turn * 0.21 * mouth +
         low * (0.31 * mouth - 0.22 * chin);
       dz +=
-        turn * (-0.04 * dip - 0.59 * corner - 0.06 * mouth) +
+        turn * (-0.04 * dip - 0.59 * (1 - 0.75 * narrow) * corner - 0.06 * mouth) +
         profile * (0.2 * jaw - 0.07 * chin) +
-        muzzle * bell(x / 3.4) * (0.42 * bell(below / 0.46) - 0.16 * bell((below - 0.37) / 0.27) + 0.28 * bell((below - 0.76) / 0.42)) +
+        muzzle * bell(x / 3.4) * (0.42 * bell(below / 0.46) - 0.16 * bell((below - 0.37) / 0.27) + 0.16 * bell((below - 0.76) / 0.42)) +
         visible * (0.08 * lip - 0.05 * dip + 0.18 * jaw);
     }
     out[0] = a + front * dx;

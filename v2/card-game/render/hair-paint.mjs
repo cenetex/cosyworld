@@ -1,17 +1,18 @@
 // Anime-style hair: flat matte cel bands lit on a smooth head-shaped shell, so
 // the whole hairdo reads as one shape instead of a pile of faceted clumps. Up
-// close, pen strands and broken bronze dashes follow each lock. `hairShell` is the posed direction
+// close, a few strand lines and one highlight band cross the locks. `hairShell` is the posed direction
 // from the head centre (set by the caller; zero falls back to the lock normal).
 export const hairPaint = `
     vec3 flow=fibers.xyz/max(.001,length(fibers.xyz));
-    float detail=float(quality>0);
     vec3 hairSun=normalize(mix(vec3(.62*keySide,.74,.53),vec3(.78*keySide,.65,.33),dusk));
     vec3 shell=dot(hairShell,hairShell)>.01 ? normalize(hairShell) : N;
     float near=1.-smoothstep(15.,28.,length(paper*vec3(1.,.87,1.)));
     float beard=1.-step(.03,fibers.w);
     vec3 S=normalize(mix(N,shell,.86*near)+vec3(0.,.75,.45)*beard);
     float lockLight=dot(N,hairSun);
-    float tone=dot(S,hairSun)+(.07+.3*closeup)*lockLight+.3*beard;
+    float combed=closeup*step(.2,dot(lane.xy,lane.xy));
+    float seed=fract(.618034*floor(127.*lane.w+.5));
+    float tone=dot(S,hairSun)+(.07+.08*closeup)*lockLight+.3*beard+combed*(.22*(seed-.5)-.14*lane.y*lane.y);
     float aa=clamp(fwidth(tone),.012,.16);
     float lit=smoothstep(-.08-aa,-.08+aa,tone);
     float deep=smoothstep(-.5-aa,-.5+aa,tone);
@@ -29,22 +30,32 @@ export const hairPaint = `
     float side=abs(N.z);
     float gap=1.-smoothstep(.04,.34,side);
     c=mix(c,c*vec3(.8,.77,.88),.3*gap*near);
-    float spread=length(fwidth(lane.xy));
-    float combed=closeup*step(.2,dot(lane.xy,lane.xy))*(1.-smoothstep(.06,.17,spread));
     if(combed>0.){
-      float turn=.159155*atan(lane.y,lane.x+.0001);
-      float seed=floor(127.*lane.w+.5);
-      float thick=textureLod(brushMap,vec2(13.*turn+7.*seed,1.6*lane.z+11.*seed)/256.,0.).r;
-      float thin=textureLod(brushMap,vec2(31.*turn+5.*seed,2.6*lane.z+3.*seed)/256.,0.).r;
-      float dash=textureLod(brushMap,vec2(3.*turn+13.*seed,3.*lane.z+17.*seed)/256.,0.).r;
-      float pen=max(1.-smoothstep(.16,.36,thick),.8*(1.-smoothstep(.12,.32,thin)));
-      c+=.05*combed*lit*(1.-fair)*mix(vec3(1.1,.92,.78),vec3(.6,.75,1.2),dusk);
-      c=mix(c,c*mix(vec3(.34,.29,.36),vec3(.66,.6,.62),fair),combed*pen);
-      c*=1.-.35*(1.-.6*fair)*combed*smoothstep(.1,.95,-lane.z);
-      float gleam=smoothstep(.55,.8,thin)*smoothstep(.45,.68,dash)*smoothstep(.0,.6,lockLight)*lit;
-      vec3 bronze=mix(vec3(.78,.5,.27),vec3(.16,.2,.32),dusk)*(1.-.82*smoothstep(.1,.32,albedo.g)*(1.-smoothstep(.06,.2,albedo.r-albedo.b)));
-      c+=combed*gleam*bronze*(.3+.9*albedo);
-      c+=combed*bronze*.42*smoothstep(.5,.85,lockLight)*(1.-smoothstep(.12,.42,side))*smoothstep(.3,.6,dash);
+      float along=.5+.5*lane.z;
+      vec2 pixel=vec2(clamp(fwidth(lane.y),.004,.5),clamp(fwidth(along),.002,.5));
+      float crest=step(0.,lane.x);
+      c+=.04*combed*lit*(1.-fair)*mix(vec3(1.1,.9,.76),vec3(.65,.78,1.2),dusk);
+      float strands=0.;
+      for(int i=0;i<3;i++){
+        float k=float(i), pick=fract(seed+.37*k);
+        float middle=(.62*(k-1.)+.3*(pick-.5))*(.72+.28*along);
+        float from=i==1 ? .42+.2*pick : .04+.1*pick, to=i==1 ? 1.02 : .5+.35*pick;
+        float part=clamp((along-from)/(to-from),0.,1.);
+        float pen=.055*sin(3.14159*part)*step(from,along)*step(along,to);
+        strands=max(strands,clamp((pen-abs(lane.y-middle))/pixel.x+.5,0.,1.)*smoothstep(0.,.02,pen));
+      }
+      strands*=crest*(1.-smoothstep(.12,.3,pixel.x));
+      float seam=smoothstep(.62,.98,abs(lane.y));
+      c=mix(c,c*mix(vec3(.5,.45,.52),vec3(.72,.66,.7),fair),combed*max(.8*strands,.75*seam));
+      c*=1.-.3*(1.-.6*fair)*combed*smoothstep(.45,.0,along);
+      float peak=sqrt(max(0.,1.-lane.y*lane.y))-.25;
+      float combing=smoothstep(.15,.75,length(cross(flow,shell).xz));
+      float ring=abs(shell.y-.68-.08*(seed-.5)-.05*lane.y)-.055*peak*(.35+.9*seed)*combing;
+      float ringAA=clamp(fwidth(shell.y),.004,.05);
+      float glint=mix(smoothstep(.8,.86,lockLight)*smoothstep(0.,.3,peak),1.-smoothstep(-ringAA,ringAA,ring),near);
+      glint*=crest*lit*(1.-beard)*smoothstep(-.25,.35,dot(shell,normalize(vec3(.5*keySide,.35,.8))))*(1.-.8*strands);
+      vec3 gloss=mix(vec3(.13,.1,.085),vec3(.08,.1,.17),dusk)+albedo*mix(.26,.14,fair);
+      c+=combed*glint*gloss*(1.-.55*fair);
     }
     edge*=.3;
     dry=0.;
