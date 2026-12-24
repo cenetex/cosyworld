@@ -7,18 +7,14 @@ import {
   groupClose,
   placement,
   playable,
-  cameraBeat,
   castLights,
   clearRoute,
-  progress,
   projectFoot,
   sceneRig,
   shoreFloor,
   shoreCamera,
-  travelMs,
-  walkMs,
 } from "./shore-route.mjs";
-import { walkTime, walkEase, walkShot } from "./walk-camera.mjs";
+import { planTrip, tripAt } from "./walk-trip.mjs";
 import { stageLight } from "./stage-light-view.mjs";
 import { previewSign, realmPlaces, worldOrigin } from "./realm-routes.mjs";
 import { seesLastStone } from "./landscape/last-stone.mjs";
@@ -40,7 +36,7 @@ import { sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
 import { openSky, nightTilt, skyCamera } from "./night-camera.mjs";
 import { wideFrame } from "./realms/pond-camera.mjs";
 import { createTalk, facing, talkAxis, talkCamera, talkPair } from "./talk-shots.mjs";
-import { cameraMove, cardCamera, closeUpPush, followCamera } from "./card-camera.mjs";
+import { cameraMove, cardCamera, closeUpPush } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
 import { advanceCompany, advanceResidents, companyCast, residentCast, meeting, combatRange, holdsConversation, releaseMeeting } from "./shore-company.mjs";
 const key = "cosyworld.shore3d";
@@ -375,6 +371,7 @@ export function createShoreView({
       device.rooms?.mount(rooms ?? []);
       device.sampleLights = sampleLights;
       device.beacons = beacons;
+      device.scenery = { batches, rooms };
       device._clear_terrain();
       for (let i = 0; i < batches.length; i++) {
         const { vertices } = batches[i],
@@ -538,21 +535,15 @@ export function createShoreView({
     state.movingLens ||= now - held.start < 4500;
     return [...camera.slice(0, 4), camera[4] * push];
   }
-  function walkView(t, w, h, floor, slots) {
-    const path = walk.route ?? state.region, leg = walk.leg;
-    const u = progress(t, walk.reverse);
-    const s = path.streamed || path.paths[leg].follow ? u : cameraBeat(leg, u);
-    const point = path.mark("vale", leg, u, groupClose(w, h, floor));
-    const camera = wideFrame(path.camera({ ...slots, leg, u: s }, w, h, floor), path.mark("vale", leg, s).y, w, h);
-    return { point, camera: walk.route?.kind !== "door" && !walk.route?.link
-      ? followCamera(camera, point, t, walk.reverse) : camera };
+  function setOut(w, h, floor, slots) {
+    walk.plan = { w, h, ...planTrip(walk, state.region, { w, h, floor, slots }, gpu.scenery) };
+    stage.dispatchEvent(new CustomEvent("shore-set-out", { detail: { ms: walk.plan.ms } }));
   }
-  function frameScene(base, now, w, h, floor, t, slots) {
+  function frameScene(base, now, w, h, floor) {
     if (walk || (!state.company && stage.hasAttribute("data-combat"))) {
       framing = focus = null;
-      if (walk && !state.reduced) base = walkShot(walkView(t, w, h, floor, slots), t, w, h, floor);
       base[4] ??= 1;
-      return move(walk || null, base, now, !walk || state.reduced);
+      return move(walk || null, base, now, !walk || state.reduced || !!walk.step.shot.cut);
     }
     const cue = state.meeting;
     const fight = cue?.kind === "fight";
@@ -637,24 +628,21 @@ export function createShoreView({
     const [level] = raiseFloor(goal, [goal], now, reduced);
     const slots = { departureSlot: walk?.departureSlot,
       lastSlot: state.actors.reduce((last, actor) => actor.leaving ? last : Math.max(last, actor.slot ?? 0), 0) };
-    if (walk && !reduced)
-      walk.ms ??= walkTime(x => walkView(x, width, height, level, slots),
-        walkMs(walk.route ?? state.region, walk.leg) + 350);
-    const x = Math.min(1, Math.max(0, (now - start) / (walk?.ms ?? travelMs)));
-    const t = reduced ? 1 : walk ? walkEase(x, walk.ms) : x;
-    if (walk) walk.u = progress(t, walk.reverse);
+    if (walk && (walk.plan?.w !== width || walk.plan.h !== height)) setOut(width, height, goal, slots);
+    const step = walk && (walk.step = tripAt(walk, walk.plan, reduced ? Infinity : now - start));
+    const t = step ? step.blend : 1;
     const path = walk?.route ?? region;
-    const shot = { leg: view.leg, u: path.streamed || path.paths[view.leg].follow ? view.u : cameraBeat(view.leg, view.u) };
-    Object.assign(shot, slots);
-    const base = wideFrame(path.camera(shot, width, height, level),
-      path.mark("vale", shot.leg, shot.u).y, width, height);
+    const shot = { leg: view.leg, u: step ? step.u : view.u, ...slots };
+    const base = step
+      ? step.shot.camera(step.k, path.mark("vale", shot.leg, shot.u, groupClose(width, height, level)), step.s)
+      : wideFrame(path.camera(shot, width, height, level), path.mark("vale", shot.leg, shot.u).y, width, height);
     if (!walk && framing?.subject && (framing.w !== width || framing.h !== height)) {
       if (state.company) advanceCompany(state, null, base, level, t, rect, cast, now);
       else advance(state, null, base, level, t, rect, cast);
     }
     const moving = state.movingLens;
     converse(now);
-    const viewCamera = frameScene(base, now, width, height, level, t, slots);
+    const viewCamera = frameScene(base, now, width, height, level);
     const mark = path.mark("vale", shot.leg, shot.u);
     const idle = !walk && !state.talk && !state.meeting && !focus && !state.frame && !state.inkShot && !stage.hasAttribute("data-combat");
     const gaze = tilt(idle && state.night && openSky(state.id, stage.dataset.exposure), now, reduced);
@@ -716,7 +704,7 @@ export function createShoreView({
           }
         }
       }
-      if (!walk || t >= 1) {
+      if (!walk || step.done) {
         const top = floorMark.top;
         stage.style.setProperty("--shore-ground", top.toFixed(2) + "px");
       }
@@ -738,7 +726,7 @@ export function createShoreView({
       data.set(region.pack === "hub" ? [1, 1, 1] : palette.shade, 132);
       if (walk?.route && path.kind !== "mirror") {
         const from = walk.palette ?? palette;
-        const fade = walk.u * walk.u * (3 - 2 * walk.u);
+        const fade = t * t * (3 - 2 * t);
         const blend = (source, index) => source.forEach((v, i) => {
           data[index + i] = v + (data[index + i] - v) * fade;
         });
@@ -806,7 +794,7 @@ export function createShoreView({
     if (stage.hasAttribute("data-shore-preparing") && models &&
         state.actors.every(({figure}) => !figure.hasAttribute("data-shore-pending")))
       revealOpening();
-    if (walk && t >= 1) {
+    if (walk && step.done) {
       state.continuous = true;
       land();
     }
@@ -838,13 +826,19 @@ export function createShoreView({
     stage.removeAttribute("data-shore-walking");
   }
   stage.addEventListener("click", () => {
-    if (walk && start && performance.now() - start > 600) stage.dispatchEvent(new Event("shore-land"));
+    if (walk) stage.dispatchEvent(new Event("shore-land"));
   });
   stage.addEventListener("shore-land", () => {
-    if (!walk || walk.finish) return;
+    if (!walk) return;
     land();
     schedule();
   });
+  const arrivals = new Map();
+  function visitTo(id) {
+    const key = [state.seed, state.traveler, id].join("/"), count = arrivals.get(key) ?? 0;
+    arrivals.set(key, count + 1);
+    return !state.visited.includes(id) ? 0 : count < 3 ? 1 : 2;
+  }
   const active = () => enabled && !!realmSite(input);
   function refresh() {
     try {
@@ -892,6 +886,7 @@ export function createShoreView({
         travelEvent(world, traveler, state.id, id);
       walk = crossing(state, site, journey, reducedMotion.matches || stage.hasAttribute("data-combat"));
       if (walk) {
+        walk.visit = visitTo(id);
         walk.tint = state.tint;
         walk.pool = state.pool;
       }
@@ -945,6 +940,7 @@ export function createShoreView({
       preview,
       actors: visible, departure: walk?.departure,
       traveler,
+      visited: world.actors?.[traveler]?.visited ?? [],
       night,
       lamp,
       reduced: reducedMotion.matches,
@@ -1033,8 +1029,8 @@ export function createShoreView({
     if (!link) return;
     const { tint, pool } = state;
     state = { ...state, id: detail.to, ...stageColors(detail.to, state.night), site: scenes.get(detail.to) };
-    start = performance.now();
-    const crossing = { ...link, tint, pool, companion: detail.companion, from: new Set([detail.companion]), finish: detail.finish };
+    start = 0;
+    const crossing = { ...link, tint, pool, visit: visitTo(detail.to), companion: detail.companion, from: new Set([detail.companion]), finish: detail.finish };
     walk = crossing;
     delete stage.dataset.shoreTarget;
     stage.setAttribute("data-shore-walking", "");

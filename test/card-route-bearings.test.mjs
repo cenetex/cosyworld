@@ -7,7 +7,7 @@ import { sceneLink } from "../v2/card-game/shore-scenes.mjs";
 import { realmSite, crossing } from "../v2/card-game/realm-scenes.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
 import { berth } from "../v2/card-game/landscape/gangplank.mjs";
-import { cameraBeat, projectFoot, shoreFloor, walkMs, travelMs } from "../v2/card-game/shore-route.mjs";
+import { projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
 
 const world = createWorld({ opening: true, seed: 143 });
 const site = id => realmSite({ id, world, painting: backdrop(id, world), traveler: "vale" });
@@ -68,25 +68,6 @@ it("keeps the party on the sloping stones at Delphi", () => {
       }
     }
   }
-});
-
-it("matches walking pace across local spans and eases longer journeys into a bounded travelling shot", () => {
-  const speeds = [...realmPaths.values()].map(({ from, to }) => {
-    const a = site(from), b = site(to), local = shared(a, b);
-    const path = local ? a.region : joinSites(a, b);
-    const leg = local?.leg ?? 0;
-    const ms = walkMs(path, leg);
-    expect(ms).toBeGreaterThanOrEqual(1600);
-    expect(ms).toBeLessThanOrEqual(travelMs);
-    const length = path.mark("vale", leg, 0).length;
-    if (length > 29) {
-      expect(ms).toBeGreaterThanOrEqual(5600);
-      return null;
-    }
-    return length / ms;
-  }).filter(Boolean);
-  expect(speeds.length).toBeGreaterThan(100);
-  expect(Math.max(...speeds) / Math.min(...speeds)).toBeLessThan(1.5);
 });
 
 it("closes every world loop, including shore, valley, Theban and streamed crossings", () => {
@@ -163,8 +144,7 @@ it("follows Vale out of the harbor in portrait without losing the first steps", 
   const { region, leg } = site("greek-harbor");
   for (let i = 0; i <= 64; i++) {
     const t = i / 64, floor = shoreFloor(844);
-    const u = region.paths[leg].follow ? t : cameraBeat(leg, t);
-    const camera = region.camera({ leg, u }, 390, 844, floor);
+    const camera = region.camera({ leg, u: t }, 390, 844, floor);
     const foot = projectFoot(region.mark("vale", leg, t), camera, 390, 844, floor);
     expect(foot.left).toBeGreaterThan(40);
     expect(foot.left).toBeLessThan(350);

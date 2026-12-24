@@ -5,7 +5,6 @@ import {
   sceneRig,
   groupClose,
   placement,
-  progress,
   projectFoot,
 } from "./shore-route.mjs";
 import { smoothStep as smooth } from "./landscape/surfaces.mjs";
@@ -397,7 +396,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
   const { site, region, actors } = state;
   const close = groupClose(width, height, floor);
   const homes = new Map();
-  const moving = trip && t < 1;
+  const step = trip?.step?.done === false && trip.step;
   for (const actor of actors) {
     if (actor.leaving) continue;
     const p = companyHome(site, actor, close);
@@ -428,8 +427,8 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       pose = actor.exit
         ? sideWalk(actor, point, camera, rect, floor, now)
         : { point };
-    } else if (moving && traveler) {
-      const u = progress(t, trip.reverse);
+    } else if (step && traveler) {
+      const { u, s, gait } = step;
       const point = (trip.route ?? region).mark(id === state.traveler ? "vale" : "keeper", trip.leg, u, close);
       if (trip.route && id !== state.traveler) {
         const gap = Math.min(.09, .28 / point.length);
@@ -447,9 +446,9 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
         point,
         walking: true,
         turn: point.heading + (trip.reverse ? Math.PI : 0),
-        distance: point.length * (trip.reverse ? 1 - u : u),
-        stride: smooth(t / 0.115) * smooth((1 - t) / 0.1),
-        pivot: smooth(t / 0.088) * smooth((1 - t) / 0.091),
+        distance: point.length * s,
+        stride: gait,
+        pivot: gait,
       };
     } else if (gathering) {
       actor.arrival = null;
@@ -465,7 +464,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     }
     if (state.deck) {
       const { offset: [x,,z], id: ship } = state.deck;
-      const aboard = moving && traveler && trip.route?.link?.plank
+      const aboard = step && traveler && trip.route?.link?.plank
         ? Math.abs((point.x-x)/5.12)**2.8 + ((point.z-z)/1.87)**2 <= 1
         : (actor.leaving ? trip?.route?.a.id : site.id) === ship;
       if (aboard) point = deckPoint(state.deck, point);

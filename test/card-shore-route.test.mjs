@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { scenes } from "../v2/card-game/shore-scenes.mjs";
 import {
   advance,
-  cameraBeat,
   castLights,
   placement,
   mark,
@@ -10,7 +9,6 @@ import {
   footfall,
   frameCamera,
   groupClose,
-  progress,
   projectFoot,
   shoreCamera,
 } from "../v2/card-game/shore-route.mjs";
@@ -49,20 +47,6 @@ describe("3D shore paths", () => {
       ).toBe(true);
       expect(yard.at(-1).x).toBeLessThan(-10);
       expect(yard.at(-1).y).toBeCloseTo(0.32);
-    }
-  });
-
-  it("holds position while turning and eases through the halfway point", () => {
-    for (const reverse of [true, false]) {
-      expect(progress(0.04, reverse)).toBe(progress(0, reverse));
-      expect(progress(0.96, reverse)).toBe(progress(1, reverse));
-      expect(progress(0.5, reverse)).toBeCloseTo(0.5);
-      const positions = route.map((t) => progress(t, reverse));
-      const steps = positions
-        .slice(1)
-        .map((p, i) => (reverse ? positions[i] - p : p - positions[i]));
-      expect(Math.min(...steps)).toBeGreaterThanOrEqual(0);
-      expect(Math.max(...steps)).toBeLessThan(0.013);
     }
   });
 
@@ -109,14 +93,6 @@ describe("3D shore paths", () => {
     }
   });
 
-  it("holds each composition while the walkers turn, then eases into travel", () => {
-    for (const leg of [0, 1]) {
-      expect(cameraBeat(leg, 0.05)).toBe(0);
-      expect(cameraBeat(leg, 0.96)).toBe(1);
-      const walk = route.map((u) => cameraBeat(leg, u));
-      expect(walk).toEqual([...walk].sort((a, b) => a - b));
-    }
-  });
   it("frames Vale above the hand with room for the mirror", () => {
     for (const [w, h] of [
       [1280, 760],
@@ -153,12 +129,6 @@ describe("3D shore paths", () => {
     expect(wing.left - wing.pixels * 0.86).toBeGreaterThan(6);
     expect(rim.left).toBeLessThan(w - 6);
   });
-  it("reverses each journey along the same route", () => {
-    for (const t of route)
-      expect(progress(t, true)).toBeCloseTo(progress(1 - t, false));
-    expect(progress(0, false)).toBe(0);
-    expect(progress(1, false)).toBe(1);
-  });
 
   it.each([
     [390, 844],
@@ -193,11 +163,11 @@ describe("3D shore paths", () => {
       }
       for (const u of route) {
         const camera = frameCamera(
-          shoreCamera(leg + cameraBeat(leg, u)),
+          shoreCamera(leg + u),
           w,
           h,
           0.48,
-          { leg, u: cameraBeat(leg, u), pair: true },
+          { leg, u: u, pair: true },
           1,
         );
         for (const companion of [true, false]) {
@@ -245,9 +215,10 @@ it("separates the lead from human and spirit escorts through both bends, in eith
     for (const leg of [0, 1]) for (const reverse of [false, true]) {
       const trip = { leg, reverse, from: new Set(ids) };
       const gaps = route.slice(0, -1).flatMap(t => {
+        trip.step = { s: t, u: reverse ? 1 - t : t, gait: 1, done: false };
         const poses = frame(trip, t);
         const lead = poses[ids.indexOf("mara")];
-        expect(lead.point).toEqual(mark("vale", leg, progress(t, reverse), 1));
+        expect(lead.point).toEqual(mark("vale", leg, trip.step.u, 1));
         return poses.filter(p => p !== lead).map(({ point }) =>
           Math.hypot(point.x - lead.point.x, point.z - lead.point.z));
       });
