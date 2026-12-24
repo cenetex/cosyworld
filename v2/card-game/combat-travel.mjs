@@ -1,5 +1,5 @@
 import { showChange } from "./ismene-scene.mjs";
-import { travelMs } from "./shore-route.mjs";
+import { TAP_GUARD_MS } from "./card-travel.mjs";
 import { createCombatView } from "./combat-view.mjs";
 import { settle } from "./figure-settle.mjs";
 import { count } from "./metrics.mjs";
@@ -153,12 +153,26 @@ export function createCombatTravel({
   }
 
   const TRAVEL_HOLD = 700,
-    TRAVEL_WAIT = 4000;
+    TRAVEL_WAIT = 4000,
+    LOAD_WAIT = 13000,
+    WALK_SPARE = 1500;
   let travelShown = Promise.resolve(),
     revealTravel = () => {};
   let changing;
+  function walkLimit(stop, wait) {
+    let timer = setTimeout(stop, wait);
+    const setOut = ({ detail }) => {
+      clearTimeout(timer);
+      timer = setTimeout(stop, detail.ms + WALK_SPARE);
+    };
+    stage.addEventListener("shore-set-out", setOut);
+    return () => {
+      clearTimeout(timer);
+      stage.removeEventListener("shore-set-out", setOut);
+    };
+  }
   async function finishEscort(escort, signal) {
-    let timer;
+    let release;
     let resolve;
     const promise = new Promise(done => { resolve = done; });
     const detail = { ...escort, finish: resolve };
@@ -172,10 +186,10 @@ export function createCombatTravel({
     };
     try {
       signal.addEventListener("abort", stop, { once: true });
-      timer = setTimeout(stop, travelMs + 300);
+      release = walkLimit(stop, LOAD_WAIT);
       await promise;
     } finally {
-      clearTimeout(timer);
+      release?.();
       signal.removeEventListener("abort", stop);
     }
   }
@@ -280,7 +294,7 @@ export function createCombatTravel({
     arrive();
     const walking = () => stage.hasAttribute("data-shore-walking");
     const crossing = walking();
-    let timer, observer;
+    let release, observer;
     const hold = new Promise(resolve => {
       if (!crossing) return setTimeout(resolve, TRAVEL_HOLD);
       observer = new MutationObserver(() => {
@@ -291,12 +305,14 @@ export function createCombatTravel({
     const images = [backdrop, ...stage.querySelectorAll(".stage-figure, #cast img")];
     await Promise.race([
       Promise.all([hold, ...images.map(img => img.decode().catch(() => {}))]),
-      new Promise(resolve => { timer = setTimeout(resolve, TRAVEL_WAIT + (crossing ? travelMs : 0)); }),
+      new Promise(resolve => { release = walkLimit(resolve, crossing ? LOAD_WAIT : TRAVEL_WAIT); }),
     ]);
-    clearTimeout(timer);
+    release();
     observer?.disconnect();
     if (mine !== getTrip()) return;
     if (crossing && walking()) stage.dispatchEvent(new Event("shore-land"));
+    if (crossing) await new Promise(resolve => { setTimeout(resolve, TAP_GUARD_MS); });
+    if (mine !== getTrip()) return;
     if (crossingShore) delete document.body.dataset.handAway;
     travelVeil.classList.remove("travelling");
     await Promise.allSettled(travelVeil.getAnimations().map((a) => a.finished));
