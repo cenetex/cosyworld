@@ -234,7 +234,7 @@ try {
       // The lamp out, the pond is open: go to Pip.
       await clearSelection(page);
       await selectCard(page, "pond");
-      await page.locator("#card-actions .card-primary").click();
+      await readyActionButton(page).click();
       await t.ready();
       assert.equal((await t.state()).actors.vale.place, "pond");
       assert.equal(await offerCards(page).count(), 0, "no offer before Pip is heard");

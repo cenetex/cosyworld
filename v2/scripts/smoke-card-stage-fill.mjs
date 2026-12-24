@@ -11,7 +11,7 @@ import { createServer } from "../card-game/serve.mjs";
 import { encodeSave, places, validateWorld } from "../card-game/world.mjs";
 import { openDoorStart } from "../../test/helpers/open-door.mjs";
 import { stowProvisions } from "../../test/helpers/provisions.mjs";
-import { revealOpening, selectCard } from "./card-browser-helpers.mjs";
+import { readyActionButton, revealOpening, selectCard } from "./card-browser-helpers.mjs";
 
 const output = new URL("../../output/stage-fill/", import.meta.url);
 await mkdir(output, { recursive: true });
@@ -203,7 +203,7 @@ try {
     if (await page.locator(".dialogue").evaluate((el) => el.hidden)) {
       await page.setViewportSize({ width: 390, height: 844 });
       await selectCard(page, place);
-      await page.locator("#card-actions .card-primary").click();
+      await readyActionButton(page).click();
       const waited = Date.now() + 20000;
       while (
         Date.now() < waited &&

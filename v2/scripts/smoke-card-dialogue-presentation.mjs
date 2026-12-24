@@ -93,6 +93,16 @@ async function open(width, path, route) {
     return until(page, done, "the line is read and the choice can continue");
   };
   const clickOff = async () => {
+    await page.waitForFunction(() => {
+      const spots = [...document.querySelectorAll("#cast .portrait")].map((el) => {
+        const box = el.getBoundingClientRect();
+        return [el.dataset.avatar, box.left, box.top];
+      });
+      const before = window.castSpots;
+      window.castSpots = spots;
+      return before?.length === spots.length && spots.every(([id, x, y], i) =>
+        before[i][0] === id && Math.hypot(before[i][1] - x, before[i][2] - y) < 4);
+    }, null, { polling: 250 });
     for (const part of [0.3, 0.4, 0.5, 0.6, 0.9]) {
       const x = Math.round(width * part);
       await page.mouse.move(x, 140);

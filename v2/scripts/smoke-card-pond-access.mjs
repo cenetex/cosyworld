@@ -1,4 +1,4 @@
-import { selectCard } from "./card-browser-helpers.mjs";
+import { selectCard, readyActionButton } from "./card-browser-helpers.mjs";
 import assert from "node:assert/strict";
 import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
@@ -165,7 +165,7 @@ try {
     );
     const waitHere = async () => {
       await selectCard(page, "pond");
-      await page.locator("#card-actions .card-primary").click();
+      await readyActionButton(page).click();
       await ready();
       await page.keyboard.press("Escape");
     };
@@ -247,7 +247,7 @@ try {
     );
     await ready();
     await selectCard(page, "attic");
-    await page.locator("#card-actions .card-primary").click();
+    await readyActionButton(page).click();
     await page.waitForFunction(
       (key) => JSON.parse(localStorage.getItem(key)).actors.vale.place === "attic",
       key,
@@ -306,7 +306,7 @@ try {
     await ready();
     await opened("pond");
     await selectCard(page, "pond");
-    await page.locator("#card-actions .card-primary").click();
+    await readyActionButton(page).click();
     await ready();
     assert.equal((await state()).actors.vale.place, "pond");
     assert.deepEqual(errors, []);
