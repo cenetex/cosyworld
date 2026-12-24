@@ -1,4 +1,5 @@
 import { cornice, theban } from "../shore-materials.mjs";
+import { buildGiantStair, giantStair } from "./giant-stair.mjs";
 import { samples } from "./relief.mjs";
 import { smoothStep } from "./surfaces.mjs";
 
@@ -12,6 +13,7 @@ const lifted = new Map([["acropolis", 6], ["areopagus", 2.4]]);
 // The festival ground below the Acropolis climbs to it by the agora's own stair:
 // one way up the rock, as at a real citadel, rather than a second stair across it.
 const approaches = new Map([["greek-festival/greek-acropolis", ["greek-athens", "greek-acropolis"]]]);
+const giants = new Set(["greek-athens/greek-acropolis"]);
 const lift = id => lifted.get(id) ?? 0;
 export const liftOf = id => lift(id.replace(/^greek-/, ""));
 function ridge(...places) {
@@ -48,6 +50,7 @@ export function atticaLink(a, b) {
   return {
     form: "cliff", key, sign, halfSpan, width: 2 * halfSpan + 10.3,
     rise: cut.rise * sign, depth: cut.depth * sign, flights,
+    ...(giants.has(key) && { giant: true }),
     ...(via && { via: atticaLink(...via) }),
   };
 }
@@ -61,7 +64,6 @@ function switchback(link, center, y, z) {
   const rise = sign * link.rise, depth = sign * link.depth;
   const start = [center - r, y - rise / 2, z - depth / 2];
   const end = [center + r, y + rise / 2, z + depth / 2];
-  if (link.via) return byway(link, start, end, center, y, z);
   // The top flight runs along the high place's own edge; the lower ones stand out in front.
   const row = k => rise > 0 ? end[2] + (n - 1 - k) * rowGap : start[2] + k * rowGap;
   const inset = 1.05, turn = rowGap / 2;
@@ -93,15 +95,21 @@ function switchback(link, center, y, z) {
     }
   }
   ease(end, 4);
-  return { center, y, z, ends, decks, flights: n, rows: Array.from({ length: n }, (_, k) => row(k)) };
+  return { center, y, z, ends, decks, flights: n, rows: Array.from({ length: n }, (_, k) => row(k)), join: 4 };
 }
 
+const climb = (link, center, y, z) => (link.giant ? giantStair : switchback)(link, center, y, z);
+
 // Walk along the foot of the rock to another place's stair, then climb it.
-function byway(link, start, end, center, y, z) {
+function byway(link, center, y, z) {
+  const { halfSpan, sign } = link;
+  const rise = sign * link.rise, depth = sign * link.depth;
+  const start = [center - halfSpan, y - rise / 2, z - depth / 2];
+  const end = [center + halfSpan, y + rise / 2, z + depth / 2];
   const via = link.via, r = via.halfSpan;
-  const stair = switchback(via, end[0] - r, end[1] - via.rise / 2, end[2] - via.depth / 2);
+  const stair = climb(via, end[0] - r, end[1] - via.rise / 2, end[2] - via.depth / 2);
   // Bend round the stair's own foot onto the first flight, so the corner is a curve, not a kink.
-  const foot = stair.ends[0], join = 4, landing = stair.ends[join], ends = [start], decks = [];
+  const { join } = stair, foot = stair.bend ?? stair.ends[0], landing = stair.ends[join], ends = [start], decks = [];
   const count = Math.max(8, Math.ceil(Math.hypot(foot[0] - start[0], foot[2] - start[2]) / 0.8));
   for (let i = 1; i <= count; i++) {
     const t = i / count, u = smoothStep(t);
@@ -118,7 +126,8 @@ function byway(link, start, end, center, y, z) {
 }
 
 export function cliffWalk(link, center, y, z) {
-  if (link.flights) return switchback(link, center, y, z);
+  if (link.via) return byway(link, center, y, z);
+  if (link.flights) return climb(link, center, y, z);
   const { halfSpan, sign, key } = link;
   const random = samples(0, key)("shelf");
   const rise = sign * link.rise, depth = sign * link.depth;
@@ -375,13 +384,16 @@ function footway({ box }, link) {
   }
 }
 
+const stairs = (kit, link, night) => link.giant ? buildGiantStair(kit, link) : terracedRock(kit, link, night);
+
 export function buildAttica(kit, link, night, open) {
   if (link.rise === 0) return street(kit, link, night);
   if (link.stair) {
     footway(kit, link);
-    return terracedRock(kit, { ...link, ...link.stair, key: link.via.key, halfSpan: link.via.halfSpan }, night);
+    const { key, halfSpan, giant } = link.via;
+    return stairs(kit, { ...link, ...link.stair, key, halfSpan, giant }, night);
   }
-  if (link.flights) return terracedRock(kit, link, night);
+  if (link.flights) return stairs(kit, link, night);
   const { rock, quad, cylinder, box } = kit;
   const random = samples(0, link.key);
   const roll = random("rubble"), thyme = random("thyme");

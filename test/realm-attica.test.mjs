@@ -36,7 +36,7 @@ it.each(passes)("gives $from and $to the same ledge and the same two level thres
     if (!pass.flights) {
       expect(stepped).toBe(false);
       expect(Math.abs(b[1] - a[1]) / (b[0] - a[0])).toBeLessThan(0.26);
-    } else expect(Math.abs(b[1] - a[1]) / Math.hypot(b[0] - a[0], b[2] - a[2])).toBeLessThan(stepped ? 0.45 : 0.26);
+    } else expect(Math.abs(b[1] - a[1]) / Math.hypot(b[0] - a[0], b[2] - a[2])).toBeLessThan(stepped ? 0.5 : 0.26);
   }
   const [{ vertices }] = buildTerrain(kit => buildAttica(kit, { ...pass, ...walk }, true));
   const ys = vertices.filter((_, i) => i % 9 === 1);
