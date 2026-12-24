@@ -22,9 +22,9 @@ use std::sync::{Mutex, OnceLock};
 /// Nested templates: "I witnessed this …: {log text}", whose sentences name
 /// people and things.
 const DEPTH: u8 = 3;
-/// Matching steps one request may spend: about 16 ms in a release build. The
+/// Matching steps one request may spend: about 12 ms in a release build. The
 /// heaviest of 1,874 scenes from random play needs 57,608 from a cold cache.
-pub(super) const REQUEST_STEPS: usize = 160_000;
+pub(super) const REQUEST_STEPS: usize = 120_000;
 /// Characters of rules-built text one request may quote. The largest
 /// captured honest scene quotes under 10,000.
 pub(super) const REQUEST_CHARS: usize = 24 * 1024;
