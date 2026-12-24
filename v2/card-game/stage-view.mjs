@@ -348,9 +348,7 @@ export function createStageView({
         ...worldLocations.places,
       },
     });
-    const resident = staging.paintedResident;
-    const home = id.startsWith("solar-") && resident && !cardIsCovered(resident) ? resident : null;
-    const anchored = renderResident(view, id, home);
+    const anchored = renderResident(view, id);
     renderFloorItems(staging.floorItems);
     cast.dataset.layout = staging.layout;
     cast.dataset.count = String(staging.actors.length);
@@ -615,7 +613,7 @@ export function createStageView({
     const astro = starField(world, currentActor(world));
     shore.render({
       id, painting, world, night, trailDarkness, astro, traveler: currentActor(world),
-      upgrade, resident: resident && !home,
+      upgrade, resident: staging.paintedResident,
       oak: id === "forest-oak" && !cardIsCovered("oak") && view.actors.oak?.place === id,
       frame,
       speaker: !frame || world.actors[speaking]?.place === id ? speaking : null,

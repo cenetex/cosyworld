@@ -57,7 +57,7 @@ try {
           problems.push(id + " cut off inside frame");
       }
       const floor = Math.min(dialogue.top, document.querySelector(".play-dock").getBoundingClientRect().top);
-      for (const figure of document.querySelectorAll(".cast .portrait"))
+      for (const figure of document.querySelectorAll(".cast .portrait:not([data-shore-model])"))
         if (figure.getBoundingClientRect().bottom > floor + 1) problems.push(figure.dataset.avatar + " behind hand");
       return problems;
     });

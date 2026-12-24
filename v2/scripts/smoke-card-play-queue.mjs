@@ -192,6 +192,7 @@ try {
           );
         // Waiting plays have no chips (owner, 2026-11-01).
         assert.equal(await page.locator(".shared-play-avatar").count(), 0);
+        await page.waitForTimeout(600);
         await play.click();
         assert.equal(await page.locator("#card-actions button").count(), 0);
         await noThinking();

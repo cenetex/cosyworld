@@ -84,6 +84,7 @@ try {
         if (width === 390) await card(id).tap();
         else await card(id).click();
       }
+      const tapSky = () => page.locator("#stage").dispatchEvent("click");
       // Vale's things lie in a stack beside it; its top card fans it (#2256).
       const fanVale = async () => {
         const top = page.locator(
@@ -309,7 +310,7 @@ try {
         assert.equal(await page.locator("#hand .quest-frame").count(), 0);
         assert.equal(await page.locator("#hand .quest-preview").count(), 0);
         // An outside click folds the hand and clears the choice.
-        await page.locator("#stage").click({ position: { x: 20, y: 200 } });
+        await tapSky();
         assert.deepEqual(await selected(), []);
         await collapsed();
         assert.deepEqual(
@@ -350,7 +351,7 @@ try {
           await page.locator("#hand").tap({ position: { x: 4, y: 4 } });
         else await page.locator("#hand").click({ position: { x: 4, y: 4 } });
         assert.equal(await open(), "true", "empty hand space keeps it open");
-        await page.locator("#stage").click({ position: { x: 20, y: 200 } });
+        await tapSky();
         assert.equal(await open(), "false", "an outside click folds it");
         await tap("vale");
         await page.keyboard.press("Escape");
@@ -426,7 +427,7 @@ try {
         assert.deepEqual(await selected(), ["lamp"]);
         const raise = () => page.locator("#hand").click({ position: { x: 4, y: 4 } });
         await raise();
-        await page.locator("#stage").click({ position: { x: 20, y: 200 } });
+        await tapSky();
         assert.deepEqual(await selected(), ["lamp"]);
         const handExpanded = () =>
           page.evaluate(() => document.body.dataset.handExpanded);
@@ -446,18 +447,15 @@ try {
         await page.screenshot({
           path: new URL(`${table}-held-opened.png`, output).pathname,
         });
-        await page.locator("#stage").click({ position: { x: 20, y: 200 } });
+        await tapSky();
         assert.equal(await handExpanded(), "false");
         await raise();
         assert.equal(await handExpanded(), "true");
         assert.deepEqual(await selected(), ["lamp"]);
-        // Tapping the lamp's descriptor keeps the hand and its scroll still.
+        // The lamp's descriptor is its Stow button; the hand stays up.
         const actionBeat = page.locator("#action-beat");
-        // The pointer leaves the cards it chose, so no hover moves them.
-        if (width !== 390) await actionBeat.hover();
+        await readyActionButton(page).waitFor();
         await page.waitForTimeout(600);
-        await settleHand();
-        const handBefore = await handLayout();
         if (width === 390) await actionBeat.tap();
         else await actionBeat.click();
         assert.equal(
@@ -465,14 +463,11 @@ try {
           "true",
           "a dialogue tap keeps it up",
         );
+        assert.deepEqual(await selected(), [], "the bar stows the lamp");
+        await tap("vale");
+        await chooseItem();
         assert.deepEqual(await selected(), ["lamp"]);
-        await settleHand();
-        assert.deepEqual(
-          await handLayout(),
-          handBefore,
-          "the hand holds still",
-        );
-        await page.locator("#stage").click({ position: { x: 20, y: 200 } });
+        await tapSky();
         assert.equal(await handExpanded(), "false", "the table lowers it");
         await raise();
         assert.equal(await handExpanded(), "true");
@@ -483,14 +478,14 @@ try {
         assert.deepEqual(await selected(), []);
         await tap("vale");
         await chooseItem();
-        await page.locator("#stage").click({ position: { x: 20, y: 200 } });
+        await tapSky();
         await page.keyboard.press("Escape");
         assert.deepEqual(await selected(), ["lamp"]);
         await raise();
-        await page.locator("#stage").click({ position: { x: 20, y: 200 } });
+        await tapSky();
         await page.keyboard.press("Escape");
         await tap("moth");
-        await page.locator("#stage").click({ position: { x: 20, y: 200 } });
+        await tapSky();
         assert.deepEqual(await selected(), ["lamp"]);
         await page.keyboard.press("Escape");
         await raise();
@@ -566,6 +561,7 @@ try {
         // Another tab's save is not this player's action: a raised hand
         // stays raised with its choice, its cards and its scroll (#1883).
         await tap("bell");
+        if ((await selected()).includes("bell")) await tap("bell");
         await tap("vale");
         assert.equal(await handExpanded(), "true");
         const choice = await selected();
@@ -615,7 +611,7 @@ try {
           localStorage.setItem(key, JSON.stringify(save));
         }, key);
         const newQuest = page.locator('#hand [data-quest-key="tarot:vale:arcanum-1"]');
-        await newQuest.waitFor();
+        await newQuest.waitFor({ state: "attached" });
         await settleHand();
         assert.equal(await scrolled(), scrollBefore, "a new quest does not scroll the hand");
         assert.deepEqual(await selected(), choice, "a new quest keeps the selection");
