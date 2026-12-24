@@ -657,7 +657,7 @@ const files = [
   "realms/aegean-marks.mjs",
   "realms/aegean-courts.mjs",
   "realms/aegean-towns.mjs",
-  "realms/monument-kit.mjs",
+  "realms/monument-kit.mjs", "realms/lion-gate.mjs",
   "shore-forest.mjs",
   "shore-thebes.mjs",
   "shore-materials.mjs",

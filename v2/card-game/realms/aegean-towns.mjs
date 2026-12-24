@@ -1,4 +1,5 @@
-import { blockCourses, greatFrame, greatSteps, smallDoor, ladder, emberCurtain, greatJarHome, washLine, brokenPillar } from "./monument-kit.mjs";
+import { brokenPillar } from "./monument-kit.mjs";
+import { lionGate } from "./lion-gate.mjs";
 import { grounds, ground } from "./aegean-ground.mjs";
 import { landmark } from "./aegean-marks.mjs";
 import { court } from "./aegean-courts.mjs";
@@ -53,87 +54,6 @@ function gate({ block, stroke }, z, closed, paint, metal) {
       stroke([[x,h+.04,z+.123],[x,h+.1,z+.123]],lime,3.1);
     }
   }
-}
-
-function lions(art, seam, y, s, z) {
-  const { triangle, quad, stroke } = art;
-  const at = (u, v, d = 0) => [seam + u * s, y + v * s, z + d];
-  const peak = [at(-1.22, 0), at(1.22, 0), at(0, 1.55)];
-  triangle(...peak, "#9c8573");
-  stroke([...peak, peak[0]], "#241b2a", 4); stroke([at(-1.02, .09, .004), at(0, 1.39, .004), at(1.02, .09, .004)], "#c2a88c", 2.4);
-  quad(at(-.22, .07, .01), at(.22, .07, .01), at(.18, .17, .01), at(-.18, .17, .01), "#d9bd94");
-  quad(at(-.07, .17, .012), at(.07, .17, .012), at(.1, .98, .012), at(-.1, .98, .012), "#c96a45");
-  quad(at(-.18, .98, .014), at(.18, .98, .014), at(.18, 1.1, .014), at(-.18, 1.1, .014), "#d9bd94");
-  for (const side of sides) {
-    const p = (u, v, d = .02) => at(side * u, v, d);
-    const hide = (pts, color = "#d7ae72") => {
-      for (let i = 1; i < pts.length - 1; i++) triangle(p(...pts[0]), p(...pts[i]), p(...pts[i + 1]), color);
-      stroke([...pts, pts[0]].map(q => p(q[0], q[1], .026)), "#4a2c30", 1.5);
-    };
-    hide([[.95, .1], [.8, .14], [.58, .5], [.72, .56]], "#b98a5c");
-    hide([[.96, .2], [.72, .4], [.45, .72], [.25, .88], [.34, .98], [.58, .9], [.86, .62], [1.02, .34]]);
-    hide([[.27, .85], [.14, .2], [.25, .18], [.42, .75]]);
-    hide([[.2, .84], [.18, 1.02], [.3, 1.12], [.45, 1.05], [.46, .9], [.34, .8]], "#c08550");
-    stroke([p(.99, .3, .03), p(1.08, .2, .03), p(.97, .1, .03), p(.7, .12, .03)], "#c08550", 5);
-  }
-}
-
-function mycenae(art, closed, night, vessel) {
-  const { block, quad, stroke } = art;
-  const F = .65, H = 6, W = 3.1, z = -3.12, cx = -.75, jamb = .72, half = W / 2, lintel = .85 + H * .09;
-  const left = cx - half - jamb, right = cx + half + jamb;
-  const heights = [1.45, 1.75, 1.3, 1.7, 1.45, 1.6];
-  const ends = [[-5.25, -5.25, -4.7, -5.0, -4.0, -3.6], [5.25, 4.9, 5.05, 4.2, 4.45, 3.3]];
-  for (const [side, inner] of [[0, left + .06], [1, right - .06]]) {
-    let y = F;
-    heights.forEach((h, i) => {
-      const end = ends[side][i];
-      blockCourses(art, { x0: side ? inner : end, x1: side ? end : inner, base: y, heights: [h], z, depth: 1.2, turn: i + side });
-      y += h;
-    });
-  }
-  greatFrame(art, { x: cx, width: W, height: H, jamb, lintel, reach: .55, z: z + .17, depth: 1.35, base: F });
-  blockCourses(art, { x0: left, x1: right, base: F + H + lintel, heights: [1.35, 1.2], z, depth: 1.2 });
-  const back = -3.5, door = 1.34, lift = 2.3, bronze = "#2c3d38", bronzeLit = "#4c6256", bronzeSide = "#1f2b2b";
-  for (const s of sides)
-    block(cx + s * (half + door / 2) / 2, F, back - .1, half - door / 2 + .02, lift, .14, bronze, bronzeLit, bronzeSide);
-  block(cx, F + lift, back - .1, W, H - lift, .14, bronze, bronzeLit, bronzeSide);
-  const scale = 1.12, crest = F + 2.95;
-  for (let i = 0; i < 4; i++) for (const s of i ? sides : [1]) {
-    const x = s * i * half / 4;
-    const low = Math.abs(x) < door / 2 ? F + lift : F;
-    const under = crest - .08, over = crest + Math.max(0, 1.62 * scale * (1 - Math.abs(x) / (1.22 * scale))) + .08;
-    const runs = Math.abs(x) < 1.22 * scale ? [[low, under], [over, F + H]] : [[low, F + H]];
-    for (const [a, b] of runs) if (b > a) stroke([[cx + x, a, back - .024], [cx + x, b, back - .024]], i ? "#172422" : "#101a1a", i ? 2.2 : 5);
-  }
-  for (const y of [2.3, H - .28]) {
-    for (const s of sides) block(cx + s * (half + door / 2) / 2, F + y - .11, back - .02, half - door / 2, .22, .03, "#3f4a3a", "#7d8a5c");
-    for (let x = door / 2 + .22; x < half - .12; x += .34)
-      for (const s of sides) block(cx + s * x, F + y - .07, back - .005, .14, .14, .05, "#7a7048", "#b3a066", "#3f3d35");
-  }
-  lions(art, cx, crest, scale, back);
-  smallDoor(art, { x: cx, base: F, z: back + .14, width: door - .2, height: 2.02, open: !closed, night });
-  if (!closed) {
-    emberCurtain(art, { x: cx, base: F, z: back + .1, height: 2.02, width: door / 2 - .08, left: [.32, .38, .3, .3, .3, .31, .31, .28, .01], right: [.26, .27, .27, .27, .27, .27, .27, .26, .02] });
-    block(cx, F + 1.96, back + .12, door - .2, .07, .04, "#ffb04c", "#ffd57a", "#e07a30", 4);
-    quad([cx - .55, .657, -3.2], [cx + .55, .657, -3.2], [cx + .95, .657, -2.05], [cx - 1.0, .657, -2.05], "#c47a45");
-    quad([cx - .34, .66, -3.2], [cx + .34, .66, -3.2], [cx + .52, .66, -2.5], [cx - .55, .66, -2.5], "#ee9c50");
-  }
-  greatSteps(art, { x: cx + half - .36, side: 1, base: F, rise: .5, run: .54, count: 7, end: 5.0, back: z - .2, front: -2.02,
-    flight: { rise: .25, width: .28, from: .62 } });
-  for (const [x, r] of [[5, .28], [4.75, .18]]) block(x, F, -1.55, r * 1.6, r, r, "#51434d", "#83706c", "#382d3b");
-  greatJarHome(art, { x: left - .92, base: F, z: -2.62, radius: .8, height: 1.9, night });
-  washLine(art, [left - .02, F + 2.86, z + .24], [left - 1.9, F + 2.62, -2.6]);
-  washLine(art, [right - .1, F + 3.16, z + .24], [3.55, F + 3.42, -2.05], .36);
-  const ledge = left - .55;
-  ladder(art, { x: ledge + .2, base: F + 2.0, z: z + .3, height: 1.95, lean: .1 });
-  block(ledge - .05, F + 3.88, z + .1, 1.0, .09, .3, "#a5603a", "#d99456", "#6f3d30");
-  for (const [x, y, v, size] of [[cx - .9, 0, -2.5, .46], [cx - 1.18, 0, -2.8, .28], [left - 1.95, 0, -2.3, .62], [cx + half + .5, 1, -2.3, .36],
-    [ledge - .36, 3.97, z + .12, .34], [ledge - .06, 3.97, z + .14, .24], [-3.7, 3.7, z + .14, .3], [3.1, 4, z + .14, .24]]) vessel(x, F + y, v, size);
-  brokenPillar(art, { x: -1.65, base: F, z: 1.3, radius: .23, height: 4.6 });
-  quad([-4.9, .655, .75], [-1.0, .655, 1.3], [-.4, .655, 3.4], [-5.2, .655, 3.4], "#66505a");
-  quad([-1.0, .655, 1.3], [1.1, .655, 1.05], [2.0, .655, 3.4], [-.4, .655, 3.4], "#715a5c");
-  quad([1.1, .655, 1.05], [5.2, .655, .5], [5.2, .655, 3.4], [2.0, .655, 3.4], "#66505a");
 }
 
 function argos(art, name, closed) {
@@ -463,7 +383,7 @@ const towns = {
   "argive-farm": farmhouse,
   marathon,
   "argos-palace": argos, "argos-sanctuary": argos,
-  "mycenae-palace": (art, name, closed, vessel, night) => mycenae(art, closed, night, vessel),
+  "mycenae-palace": (art, name, closed, vessel, night) => lionGate(art, closed, night, vessel),
   eleusis: art => eleusis(art,false,false),
   "eleusis-lower-precinct": (art, name, closed) => eleusis(art,true,closed),
   susa, troezen: () => {}, delphi: sanctuary, "ion-court": ionCourt, tauris, "road-sacred-way": sacredWay,
@@ -689,9 +609,6 @@ export function aegeanView(art, name, night, berthed = false) {
         art.triangle([x-.21,1.39,-1.49],[x+.28,1.39,-1.52],tip,i%2?"#3b8667":"#94ac5e");
       }
     }
-  }
-  if (name==="mycenae-palace") {
-    for (const [x,w,h] of [[-4.6,1.3,6.1],[4.7,1.25,5.3]]) scarp(art,x,-5.2,w,h,["#3e3846","#544a54","#6c5d60","#8a7668"]);
   }
   if (name==="athens") {
     quarter(art,-1,3,-7.84,"#f1d4a9",night);

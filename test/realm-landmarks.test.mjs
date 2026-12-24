@@ -62,9 +62,10 @@ it.each(["mycenae-palace", "argos-sanctuary", "troy", "eleusis-lower-precinct"])
     const id = "greek-" + name;
     const closed = greek[id].backdrop;
     const open = greek[id].backdrops.find(option => !option.backdrop.includes("closed")).backdrop;
-    const center = { "argos-sanctuary": -.52, "mycenae-palace": -.75 }[name] ?? 0;
+    const center = { "argos-sanctuary": -.52, "mycenae-palace": .6 }[name] ?? 0;
+    const [rear, front] = name === "mycenae-palace" ? [-7.9, -6.6] : [-5.3, -2.62];
     const leaves = painting => build(id, painting).filter(([a,b,c]) =>
-      [a,b,c].every(([x,y,z]) => Math.abs(x - center) < .52 && y < 3.3 && z > -5.3 && z < -2.62) &&
+      [a,b,c].every(([x,y,z]) => Math.abs(x - center) < .52 && y < 3.3 && z > rear && z < front) &&
       Math.max(a[1],b[1],c[1]) - Math.min(a[1],b[1],c[1]) > 1.9);
     expect(leaves(closed).length).toBeGreaterThan(4);
     expect(leaves(open)).toEqual([]);
