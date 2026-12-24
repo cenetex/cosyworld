@@ -66,7 +66,7 @@ function cypress(kit, x, y, z, h, colors = ["#1c4a38", "#356b40", "#12302c"]) {
   mass(kit, [x, y + h * .08, z], h * .13, h * .92, flame, colors, x);
 }
 
-function olive(kit, x, y, z, s, turn = 0) {
+function olive(kit, x, y, z, s, turn = 0, crowns = 7) {
   const at = (dx, dy, dz = 0) => [x + (dx * Math.cos(turn) - dz * Math.sin(turn)) * s, y + dy * s, z + (dx * Math.sin(turn) + dz * Math.cos(turn)) * s];
   const wood = "#7a604e";
   kit.beam(wood, at(.05, -.1), at(-.14, .62), .34 * s);
@@ -74,7 +74,7 @@ function olive(kit, x, y, z, s, turn = 0) {
   kit.beam(wood, at(-.14, .58), at(.18, 1.16), .24 * s);
   for (const [tip, wide] of [[[-.82, 1.55, .1], .14], [[.86, 1.5, -.1], .13], [[.12, 1.9, 0], .13]])
     kit.beam(wood, at(.14, 1.08), at(...tip), wide * s);
-  for (const [i, [dx, dy, dz, w]] of [[-.86, 1.62, .1, .66], [.9, 1.56, -.14, .62], [.1, 1.94, 0, .76], [-.34, 1.82, -.4, .55], [.42, 1.72, .42, .5], [-1.28, 1.36, -.2, .4], [1.3, 1.3, .1, .36]].entries())
+  for (const [i, [dx, dy, dz, w]] of [[-.86, 1.62, .1, .66], [.9, 1.56, -.14, .62], [.1, 1.94, 0, .76], [-.34, 1.82, -.4, .55], [.42, 1.72, .42, .5], [-1.28, 1.36, -.2, .4], [1.3, 1.3, .1, .36]].slice(0, crowns).entries())
     mass(kit, at(dx, dy - .28, dz), w * s, w * .95 * s, puff, [["#6f8a5c", "#9db07a", "#44624f"], ["#82985f", "#b9c488", "#527058"]][i % 2], i * 2.1 + x);
 }
 
@@ -279,7 +279,7 @@ function oliveLane(kit, night) {
   for (let row = 0; row < 3; row++) for (let i = -8; i <= 8; i++) {
     const x = i * 3.1 + (row % 2) * 1.5 + chance(i, row), z = [-4.9, -11.6, -18.4][row] - chance(row, i);
     if (row === 0 && x > -1.2 && x < 9) continue;
-    olive(kit, x, height(x, z) - .08, z, .8 + .3 * chance(i, row, 3), i + row);
+    olive(kit, x, height(x, z) - .08, z, .8 + .3 * chance(i, row, 3), i + row, row ? 3 : 5);
   }
   for (let i = 0; i < 44; i++) {
     const x = -38 + 76 * chance(i, 61), z = -23 - 15 * chance(i, 62);
