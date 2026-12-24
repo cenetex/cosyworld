@@ -20,7 +20,7 @@ export const roadShot = (a, b) => roadShots.get(pair(a, b));
 
 const reach = 8.5, behind = 1.3, turn = 2.2;
 const degrees = Math.PI / 180;
-const lanes = [-35, 0, 28, 54].map(angle => angle * degrees);
+const lanes = [-28, 0, 28, 54].map(angle => angle * degrees);
 
 export function laneAngle(rank, compass, taken) {
   const free = lanes.filter(lane => !taken.some(angle => Math.abs(angle - lane) < 23 * degrees));
