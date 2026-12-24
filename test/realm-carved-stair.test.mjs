@@ -1,12 +1,13 @@
 import { expect, it } from "vitest";
 import { buildAttica } from "../v2/card-game/landscape/attica.mjs";
-import { carvedLink, carvedStair, carvedWay } from "../v2/card-game/landscape/carved-stair.mjs";
+import { carvedStair } from "../v2/card-game/landscape/carved-stair.mjs";
+import { authoredLink } from "../v2/card-game/landscape/terraces.mjs";
 import { worldOrigin } from "../v2/card-game/landscape/bearings.mjs";
 import { buildTerrain } from "../v2/card-game/shore-terrain.mjs";
 import { collisionProbe } from "./helpers/realm-collision.mjs";
 
-const link = carvedLink(carvedStair.site, carvedStair.top);
-const walk = carvedWay(link, 0, 0, 0);
+const link = authoredLink(carvedStair.site, carvedStair.top);
+const walk = carvedStair.way(link, 0, 0, 0);
 const flights = walk.decks.reduce((all, deck, i) => {
   if (!deck.stepped) return all;
   if (!walk.decks[i - 1].stepped) all.push([]);
