@@ -539,7 +539,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     }
     const bust = !route && framing === "portrait";
     const wearing = wornAccessories(id, fates, held || bust);
-    model.dress(wearing);
+    model.dress(wearing, bust ? turn > .2 : null);
     const grip = model.pose(time, name, prior, mix, resting ? null : acting, reach, {
       turn, ray: route?.ray, portraitWeights: faceWeights, faceMix, eyeWeights: eyes,
     }, climb);
