@@ -457,94 +457,129 @@ function oar(fit, back, right) {
   return shape.finish("carried-oar", "Chest");
 }
 
-const seamCount = 97, crownRows = 11, fallRows = 15;
+const seamCount = 96, crownRows = 14, fallRows = 24, rings = 24, rounds = 108;
+const apex = 0.62, lip = 1.02, lipEnd = 1.5;
+
+function veilRim(h) {
+  const top = outward(0, apex), low = outward(lip, lipEnd), slope = (top[2] - low[2]) / (top[1] - low[1]);
+  const side = range(41, (i) => {
+    const turn = (PI / 2) * (i / 40), y = mix(low[1], top[1], cos(turn)), z = low[2] + slope * (y - low[1]);
+    const theta = atan2(sqrt(max(0, 1 - y * y - z * z)), z);
+    return [i ? theta : 0, (acos(y) / mix(1.72, lipEnd, 1 - smooth(lip, 2.4, theta))) * (crownRows - 1)];
+  }).concat(range(fallRows, (k) => [lip, crownRows + k]));
+  const flat = side.map(([theta, d]) => [d * sin(theta), d * cos(theta)]), run = [0];
+  for (let i = 1; i < flat.length; i++) run.push(run[i - 1] + (i < 41 ? 2.2 : 1) * hypot(flat[i][0] - flat[i - 1][0], flat[i][1] - flat[i - 1][1]));
+  const quarter = rounds / 4, half = range(quarter + 1, (k) => {
+    const want = (run.at(-1) * k) / quarter, i = min(run.length - 2, run.findLastIndex((r) => r <= want)), t = (want - run[i]) / (run[i + 1] - run[i]);
+    return [mix(flat[i][0], flat[i + 1][0], t), mix(flat[i][1], flat[i + 1][1], t)];
+  });
+  const hem = range(2 * quarter - 1, (k) => { const theta = mix(lip, TAU - lip, (k + 1) / (2 * quarter)); return [(h - 1) * sin(theta), (h - 1) * cos(theta)]; });
+  const loop = [...half, ...hem, ...half.slice(1).reverse().map(([x, z]) => [-x, z])];
+  for (let pass = 0; pass < 6; pass++) {
+    const old = loop.map((p) => [...p]);
+    for (const corner of [quarter, 3 * quarter]) for (let k = corner - 4; k <= corner + 4; k++) loop[k] = [0, 1].map((n) => mix(old[k][n], (old[k - 1][n] + old[k + 1][n]) / 2, 0.7));
+  }
+  return loop;
+}
 
 function veil(fit, head) {
   const { hair, brim, rim, column } = fit, h = crownRows + fallRows;
-  const pole = outward(0, brim ? 0.5 : 0.66), lip = 1.02;
   const seat = brim ? (theta) => edgeAt(rim, theta) : null;
   const inner = (theta, phi) => min(...[-1, 0, 1].flatMap((a) => [-1, 0].map((b) => fit.head.reach(theta + 0.09 * a, phi + 0.09 * b, fit.head.field)))) - 1.3;
   const shade = (theta) => max(...[0.05, 0.14, 0.23].map((d) => fit.head.reach(theta, seat(theta) - d, fit.head.field))) - 2.2;
-  const seams = range(seamCount, (j) => -1 + (2 * j) / (seamCount - 1));
+  const seams = range(seamCount, (j) => -PI + (TAU * j) / seamCount);
   const sheet = range(h, () => []), capped = range(h, () => []);
-  seams.forEach((u, j) => {
-    const front = abs(u) ** 3, theta = PI + u * (PI - lip), end = outward(theta, mix(1.72, 1.5, front));
-    const angle = acos(clamp(dot(pole, end), -1, 1)) || 1e-3;
+  const dome = range(12, (i) => { const all = range(24, (k) => hair.reach((TAU * k) / 24, 0.05 * i, hair.clear)); return 0.5 * max(...all) + all.reduce((a, b) => a + b) / 48; });
+  const over = (theta, phi) => {
+    const top = min(10, phi / 0.05), at = floor(top), flat = mix(dome[at], dome[at + 1], top - at);
+    const r = max(mix(flat, hair.reach(theta, phi, hair.clear), smooth(0.1, 0.55, phi)), hair.reach(theta, phi, hair.cover) - 0.5), open = smooth(0.7, 0.95, phi) * smooth(1.05, 0.85, abs(theta));
+    if (!open) return r;
+    return mix(r, mix(hair.reach(-lip, phi, hair.clear), hair.reach(lip, phi, hair.clear), 0.5 + theta / (2 * lip)), open);
+  };
+  seams.forEach((theta, j) => {
+    const front = 1 - smooth(lip, 2.4, abs(theta)), end = mix(1.72, lipEnd, front);
     let last;
     for (let i = 0; i < crownRows; i++) {
-      const t = mix(0.03, 1, (i / (crownRows - 1)) ** 0.8);
-      const ray = unit(add(scale(pole, sin(angle * (1 - t))), end, sin(angle * t))), turn = atan2(ray[0], ray[2]), phi = acos(ray[1]);
-      let r = hair.reach(turn, phi, hair.cover) + 0.9;
-      if (seat && phi < seat(turn)) capped[i][j] = r = min(hair.reach(turn, phi) + 0.4, inner(turn, min(phi, seat(turn) - 0.1)));
-      else if (seat && phi < seat(turn) + 0.5) capped[i][j] = r = min(r, shade(turn) + 9 * (phi - seat(turn)));
+      const phi = max(0.004, (end * i) / (crownRows - 1)), ray = outward(theta, phi);
+      let r = over(theta, phi) + 0.9;
+      if (seat && phi < seat(theta)) capped[i][j] = r = min(hair.reach(theta, phi) + 0.4, inner(theta, min(phi, seat(theta) - 0.1)));
+      else if (seat && phi < seat(theta) + 0.5) capped[i][j] = r = min(r, shade(theta) + 9 * (phi - seat(theta)));
       last = headToWorld(add(skull, ray, r));
       sheet[i][j] = last;
     }
-    const landing = atan2(last[0] - axis[0], last[2] - axis[1]), hem = mix(121, 137, front) + 1.6 * cos(5 * u), drop = (last[1] - hem) / fallRows;
-    const goal = PI + u * (PI - 0.62), shift = wrapped(goal - landing);
+    const landing = atan2(last[0] - axis[0], last[2] - axis[1]), hem = mix(121, 134, front) + 1.2 * cos(5 * theta), drop = (last[1] - hem) / fallRows;
+    const goal = abs(theta) < lip ? (theta * 0.62) / lip : Math.sign(theta) * mix(0.62, PI, (abs(theta) - lip) / (PI - lip)), shift = wrapped(goal - landing);
     const need = range(fallRows, (k) => {
       const y = last[1] - drop * (k + 1), at = landing + shift * smooth(158, hem + 4, y);
-      return { y, at, r: min(fit.wide ? 40 : 27, column.reach(at, y) + 1.1) };
+      return { y, at, r: min(fit.wide ? 40 : 27, column.reach(at, y) + 2.1) };
     });
     let r = hypot(last[0] - axis[0], last[2] - axis[1]);
     for (let k = fallRows - 2; k >= 0; k--) need[k].r = max(need[k].r, need[k + 1].r - 1.5 * drop);
     need.forEach((step, k) => {
-      r = max(step.r, r - 0.22 * drop);
+      r = max(step.r, r - 0.3 * drop);
       sheet[crownRows + k][j] = [axis[0] + r * sin(step.at), step.y, axis[1] + r * cos(step.at)];
     });
   });
+  const middle = (i, p) => i < crownRows ? headToWorld(skull) : [axis[0], p[1], axis[1]];
   const pushed = sheet.map((row) => row.map((p) => [...p]));
-  for (let pass = 0; pass < 8; pass++) {
+  for (let pass = 0; pass < 26; pass++) {
     const old = sheet.map((row) => row.slice());
     for (let i = 1; i < h; i++) for (let j = 0; j < seamCount; j++) {
-      const side = between(old[i][max(0, j - 1)], old[i][min(seamCount - 1, j + 1)], 0.5), upright = i < h - 1 ? between(old[i - 1][j], old[i + 1][j], 0.5) : old[i][j];
-      const p = j && j < seamCount - 1 ? between(old[i][j], between(side, upright, 0.5), 0.6) : between(old[i][j], upright, 0.5);
-      const centre = i < crownRows ? headToWorld(skull) : [axis[0], p[1], axis[1]];
-      const ray = sub(p, centre), least = hypot(...sub(pushed[i][j], centre)) - (j && j < seamCount - 1 ? 0.25 : 1), r = hypot(...ray);
+      const side = between(old[i][(j + seamCount - 1) % seamCount], old[i][(j + 1) % seamCount], 0.5), upright = i < h - 1 ? between(old[i - 1][j], old[i + 1][j], 0.5) : old[i][j];
+      const p = between(old[i][j], between(side, upright, 0.5), 0.6), centre = middle(i, p);
+      const ray = sub(p, centre), least = hypot(...sub(pushed[i][j], centre)) - (i < crownRows ? 0.25 : 0.4), r = hypot(...ray);
       sheet[i][j] = capped[i][j] ? add(centre, ray, min(1, capped[i][j] / r)) : r < least ? add(centre, ray, least / r) : p;
     }
   }
-  const wave = (u, i) => {
-    const s = 4.1 * abs(u) + 0.35 * sin(9 * u) + 0.02 * i * sin(3 * u);
-    return 0.5 + 0.5 * cos(TAU * s);
-  };
+  const wave = (theta, d) => 0.5 + 0.5 * cos(TAU * (1.8 * (abs(theta) - lip) + 0.3 * sin(3 * theta) + 0.012 * d * sin(theta)));
   const cloth = new Shape(false), base = rgb("2b2632"), lightRow = rgb("6a6178");
-  const deep = (i) => smooth(3, h - 1, i);
-  const folded = sheet.map((row, i) => row.map((p, j) => {
-    const centre = i < crownRows ? headToWorld(skull) : [axis[0], p[1], axis[1]];
-    return add(p, unit(sub(p, centre)), (capped[i][j] ? 0 : 0.15 + 1.75 * deep(i)) * wave(seams[j], i) ** 1.4);
+  const deep = (d) => smooth(5, 0.8 * h, d);
+  const rimLine = veilRim(h), heart = [0, -2.5];
+  const spots = range(rings, (i) => rimLine.map(([x, z]) => {
+    const t = mix(0.002, 1, i / (rings - 1)), a = mix(heart[0], x, t), b = mix(heart[1], z, t);
+    return { theta: atan2(a, b), d: min(h - 1, hypot(a, b)) };
   }));
+  const folded = spots.map((row) => row.map((spot) => {
+    const { theta, d } = spot, i = min(h - 2, floor(d)), v = d - i, x = ((theta + PI) / TAU) * seamCount, j = floor(x) % seamCount, n = (j + 1) % seamCount, u = x - floor(x);
+    const p = between(between(sheet[i][j], sheet[i][n], u), between(sheet[i + 1][j], sheet[i + 1][n], u), v), centre = middle(d, p);
+    spot.capped = capped[i][j] || capped[i + 1][j] || capped[i][n];
+    return add(p, unit(sub(p, centre)), (spot.capped ? 0 : 0.15 + 1.75 * deep(d)) * wave(theta, d) ** 1.4);
+  }));
+  const quarter = rounds / 4;
+  for (let pass = 0; pass < 5 && !seat; pass++) for (const row of folded.slice(-2)) {
+    const old = row.slice();
+    for (let k = -15; k <= 15; k++) row[(k + rounds) % rounds] = between(old[(k + rounds) % rounds], between(old[(k + rounds - 1) % rounds], old[(k + rounds + 1) % rounds], 0.5), 0.6);
+  }
   const start = cloth.grid(folded, [1, 1, 1], {
+    closed: true,
     away: (p) => sub(p, [axis[0], min(p[1], 158), axis[1]]),
-    look: (i, j) => ({
-      fold: (0.5 - wave(seams[j], i)) * (0.25 + 1.2 * deep(i)), shelter: 0.5 * deep(i) * (1 - wave(seams[j], i)),
-      sheer: true, lean: smooth(160, 143, folded[i][j][1]),
-    }),
+    look: (i, j) => {
+      const { theta, d } = spots[i][j], w = wave(theta, d);
+      return { fold: (0.5 - w) * 1.45 * deep(d), shelter: 0.5 * deep(d) * (1 - w), sheer: true, lean: smooth(160, 143, folded[i][j][1]) };
+    },
   });
-  for (let i = 0; i < h; i++) for (let j = 0; j < seamCount; j++) {
-    const crest = wave(seams[j], i) ** 2 * (0.15 + 0.5 * deep(i)), c = between(base, lightRow, crest);
-    cloth.colors.splice(3 * (start + i * seamCount + j), 3, ...c);
-  }
-  const edge = [...range(h, (i) => [h - 1 - i, 0]), ...range(h, (i) => [i, seamCount - 1])].filter(([i]) => i);
-  const shown = ([i, j]) => { if (!seat) return true; const q = sub(worldToHead(folded[i][j]), skull); return acos(q[1] / hypot(...q)) > seat(atan2(q[0], q[2])) + 0.1; };
-  const runs = [edge.slice(0, h - 1), edge.slice(h - 1)].map((run) => run.filter(shown));
-  const hems = seat ? runs : [runs.flat()];
-  for (const run of hems) {
+  spots.forEach((row, i) => row.forEach(({ theta, d }, j) => {
+    cloth.colors.splice(3 * (start + i * rounds + j), 3, ...between(base, lightRow, 0.06 + wave(theta, d) ** 2 * 0.6 * deep(d)));
+  }));
+  const rimAt = rings - 1;
+  const shown = (j) => { if (!seat) return true; const q = sub(worldToHead(folded[rimAt][j]), skull); return acos(q[1] / hypot(...q)) > seat(atan2(q[0], q[2])) + 0.1; };
+  const loop = range(rounds + 1, (k) => (k + 2 * quarter) % rounds), gap = loop.findIndex((j) => !shown(j));
+  const runs = gap < 0 ? [loop] : [loop.slice(0, gap), loop.slice(loop.findLastIndex((j) => !shown(j)) + 1)];
+  for (const run of runs) {
     if (run.length < 2) continue;
-    const at = cloth.cord(run.map(([i, j]) => folded[i][j]), 0.34, "cdbf9f", { sides: 5 });
-    run.forEach(([i, j], k) => { for (let s = 0; s < 5; s++) cloth.weights[at + 5 * k + s] = smooth(160, 143, folded[i][j][1]); });
-    cloth.stroke("veil-edge-" + at, run.map(([i, j]) => start + i * seamCount + j), 1.7);
+    const at = cloth.cord(run.map((j) => folded[rimAt][j]), 0.3, "b9ac90", { sides: 4 });
+    run.forEach((j, k) => { for (let s = 0; s < 4; s++) cloth.weights[at + 4 * k + s] = smooth(160, 143, folded[rimAt][j][1]); });
+    cloth.stroke("veil-edge-" + at, run.map((j) => start + rimAt * rounds + j), 1.7);
   }
-  cloth.stroke("veil-hem", range(seamCount, (j) => start + (h - 1) * seamCount + j), 1.7);
   for (let k = 0; k < 14; k++) {
-    const j = Math.round(((k + 0.5) / 14) * (seamCount - 1)), from = 9 + (k * 5) % 6;
-    cloth.stroke("veil-fold-" + k, range(h - 1 - from, (i) => start + (from + i) * seamCount + j), 1.3, 0.45);
+    const j = quarter + 2 + Math.round((k / 13) * (2 * quarter - 4)), from = 9 + (k * 5) % 6;
+    cloth.stroke("veil-fold-" + k, range(rings - 1 - from, (i) => start + (from + i) * rounds + j), 1.3, 0.45);
   }
   const reach = new Shell(skull);
   const spread = (visit) => {
-    for (let i = 0; i < h; i++) for (let j = 0; j < seamCount - 1; j++) for (const [a, b] of [[0, 0], [0.5, 0], [0, 0.5], [0.5, 0.5]]) {
-      const n = min(h - 1, i + 1);
-      visit(between(between(folded[i][j], folded[i][j + 1], a), between(folded[n][j], folded[n][j + 1], a), b));
+    for (let i = 0; i < rings; i++) for (let j = 0; j < rounds; j++) for (const [a, b] of [[0, 0], [0.5, 0], [0, 0.5], [0.5, 0.5]]) {
+      const n = min(rings - 1, i + 1), m = (j + 1) % rounds;
+      visit(between(between(folded[i][j], folded[i][m], a), between(folded[n][j], folded[n][m], a), b));
     }
   };
   spread((p) => reach.put(...worldToHead(p)));
