@@ -16,7 +16,15 @@ export function viewfinder(w, h, floor) {
     return depth > .6 && left - half > .04 * w && left + half < .96 * w &&
       top - tall * pixels > .02 * h && top < .97 * h;
   }
-  return { w, h, project, seen };
+  function skyline(camera) {
+    const [x, y, z, yaw] = camera, c = Math.cos(yaw), s = Math.sin(yaw);
+    const { left, depth, pixels } = project({ x: x + s, y, z: z - c }, camera);
+    return [0, .25, .5, .75, 1].flatMap(at => [.12, .5].map(rise => {
+      const side = (at * w - left) / (pixels * depth);
+      return [s + side * c, rise, side * s - c].map(v => 400 * v);
+    }));
+  }
+  return { w, h, project, seen, skyline };
 }
 
 export const differs = (a, b) =>
@@ -58,7 +66,7 @@ function roadside(view, middle, next, yaw, pixels, rise) {
     eye[2] + .4 * (point.z - middle.z), yaw, 1, eye[5]];
 }
 
-export function directWalk({ length, visit = 0, kind, place, rests, view, sight = () => false }) {
+export function directWalk({ length, visit = 0, kind, place, rests, view, sight = { blocks: () => false, tears: () => false } }) {
   const during = (shot, k) => shotAt({ shots: [{ ...shot, start: 0 }], length }, k * shot.ms);
   function look(shot, camera) {
     const at = k => place(during(shot, k).s);
@@ -74,7 +82,7 @@ export function directWalk({ length, visit = 0, kind, place, rests, view, sight 
   }).length;
   const open = ({ shot, camera }) => glances.every(k => {
     const { s, blend } = during(shot, k), point = place(s), eye = camera(k, point);
-    return [.75, 1.55].every(up => !sight(eye, [point.x, point.y + up, point.z], blend));
+    return [.75, 1.55].every(up => !sight.blocks(eye, [point.x, point.y + up, point.z], blend));
   });
   const jars = (a, b) => 5 * !differs(a.ends[1], b.ends[0]) + 5 * (a.side * b.side < 0);
   function choose(options, taste) {
@@ -92,7 +100,7 @@ export function directWalk({ length, visit = 0, kind, place, rests, view, sight 
     return turns.flatMap(yaw => sizes.map(([size, rise]) => {
       const camera = roadside(view, at, next, yaw * degrees, small / size, rise);
       return { yaw, rise, ...look(shot, (k, point) => camera(point)) };
-    }));
+    })).filter(({ camera }) => !sight.tears(camera(.5, at), view.skyline(camera(.5, at)), during(shot, .5).blend));
   }
   function direct(plan) {
     const { shots } = plan;
@@ -115,7 +123,7 @@ export function directWalk({ length, visit = 0, kind, place, rests, view, sight 
     if (!road) return plan;
     const goal = view.w < view.h ? .35 : .75, small = Math.min(before.ends[1].pixels, after.ends[0].pixels);
     const options = roadCenters.flatMap(center => aside({ ...road, center }, small, [[1.1, 1.4], [1.5, 1.4], [1.7, 2.9]]));
-    const middle = choose(options, option =>
+    const middle = options.length && choose(options, option =>
       jars(before, option) + jars(option, after) + Math.abs(Math.abs(option.side) - goal) +
       .4 * Math.abs(option.yaw) / 65 + Math.abs(option.shot.center - .5) + .2 * (option.rise > 2));
     if (!middle.clean) return direct(walkPlan(length, 1));

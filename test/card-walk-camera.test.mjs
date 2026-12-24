@@ -3,6 +3,7 @@ import { cameraMove } from "../v2/card-game/card-camera.mjs";
 import { shoreFloor } from "../v2/card-game/shore-route.mjs";
 import { shotAt, walkPlan, wholePlan } from "../v2/card-game/walk-plan.mjs";
 import { differs, directWalk, drift, turningMs, viewfinder } from "../v2/card-game/walk-shots.mjs";
+import { effects } from "../v2/card-game/shore-materials.mjs";
 import { walkSight } from "../v2/card-game/walk-sight.mjs";
 
 const names = plan => plan.shots.map(shot => shot.name);
@@ -88,15 +89,27 @@ it("moves the road shot off a hidden stretch, and drops it when no view is clear
   const view = viewfinder(1440, 900, shoreFloor(900)), trip = road(0, 40);
   const direct = rooms => directWalk({ ...trip, view, sight: walkSight({ rooms }, [0, .34, .42, .5, .58, .66, 1].map(trip.place)) });
   const wall = [slab(20, 1, 2)], sight = walkSight({ rooms: wall }, [trip.place(.5)]);
-  expect(sight([20, 1.4, 6], [20, 1.5, 0], .5)).toBe(true);
-  expect(sight([20, 1.4, 6], [26, 1.5, 0], .5)).toBe(false);
+  expect(sight.blocks([20, 1.4, 6], [20, 1.5, 0], .5)).toBe(true);
+  expect(sight.blocks([20, 1.4, 6], [26, 1.5, 0], .5)).toBe(false);
   const plan = direct(wall);
   expect(names(plan)).toEqual(["leave", "road", "arrive"]);
   for (const { s, k, shot, blend } of film(plan, 100)) {
     const point = trip.place(s), eye = shot.camera(k, point, s);
-    expect(sight(eye, [point.x, 1.55, point.z], blend)).toBe(false);
+    expect(sight.blocks(eye, [point.x, 1.55, point.z], blend)).toBe(false);
   }
   expect(names(direct([slab(20, 1, 14), slab(20, -1, 14)]))).toEqual(["leave", "arrive"]);
+});
+
+it("never shows the edge of a painted sky from the road", () => {
+  const view = viewfinder(390, 844, shoreFloor(844)), trip = road(90, 40);
+  const quad = [[-60, 0], [60, 0], [60, 160], [-60, 0], [60, 160], [-60, 160]];
+  const batches = [{ vertices: Float32Array.from(quad.flatMap(([x, y]) => [x, y, -60, 0, 0, 0, 0, 0, effects.sky])) }];
+  const sight = walkSight({ batches }, [trip.place(.5)]);
+  const tears = (x, yaw) => sight.tears([x, 1.5, 10], view.skyline([x, 1.5, 10, yaw, 1, 0]), .5);
+  expect([tears(0, 0), tears(60, 0), tears(200, 0)]).toEqual([false, true, false]);
+  const { shot, k } = film(directWalk({ ...trip, view, sight })).find(frame => frame.shot.name === "road");
+  const camera = shot.camera(k, trip.place(shot.center));
+  expect(sight.tears(camera, view.skyline(camera), .5)).toBe(false);
 });
 
 it("gives a long turn enough time to stay slow", () => {

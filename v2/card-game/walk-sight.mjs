@@ -1,4 +1,5 @@
 import { smoothStep } from "./landscape/surfaces.mjs";
+import { effects } from "./shore-materials.mjs";
 
 export function sceneryVisibility(phase, progress) {
   if (phase === 1) return 1 - smoothStep((progress - .55) / .4);
@@ -9,7 +10,7 @@ export function sceneryVisibility(phase, progress) {
 
 export function walkSight({ rooms = [], batches = [] }, points, reach = 11) {
   const cells = new Map(), key = (a, b) => a * 65536 + b;
-  const near = new Set();
+  const near = new Set(), sky = [];
   for (const { x, z } of points)
     for (let a = Math.floor(x - reach); a <= x + reach; a++)
       for (let b = Math.floor(z - reach); b <= z + reach; b++) near.add(key(a, b));
@@ -18,6 +19,10 @@ export function walkSight({ rooms = [], batches = [] }, points, reach = 11) {
   function gather(data, stride, phase) {
     for (let i = 0; i < data.length; i += 3 * stride) {
       const j = i + stride, k = j + stride;
+      if (stride === 9 && data[i + 8] % 64 === effects.sky) {
+        sky.push({ data, i, j, k, phase: Math.floor(data[i + 8] / 64) });
+        continue;
+      }
       const left = Math.max(x0, Math.min(data[i], data[j], data[k])), right = Math.min(x1, Math.max(data[i], data[j], data[k]));
       const back = Math.max(z0, Math.min(data[i + 2], data[j + 2], data[k + 2]));
       const front = Math.min(z1, Math.max(data[i + 2], data[j + 2], data[k + 2]));
@@ -52,7 +57,7 @@ export function walkSight({ rooms = [], batches = [] }, points, reach = 11) {
     const t = (fx * qx + fy * qy + fz * qz) / det;
     return t > 0 && t < 1 && sceneryVisibility(phase, blend) >= .5;
   }
-  return ([ox, oy, oz], [tx, ty, tz], blend) => {
+  function blocks([ox, oy, oz], [tx, ty, tz], blend) {
     const dx = tx - ox, dy = ty - oy, dz = tz - oz;
     const steps = Math.ceil(4 * Math.hypot(dx, dz));
     let last;
@@ -63,5 +68,10 @@ export function walkSight({ rooms = [], batches = [] }, points, reach = 11) {
       if (cells.get(cell)?.some(face => crosses(face, ox, oy, oz, dx, dy, dz, blend))) return true;
     }
     return false;
-  };
+  }
+  function tears([x, y, z], rays, blend) {
+    const painted = rays.filter(([dx, dy, dz]) => sky.some(face => crosses(face, x, y, z, dx, dy, dz, blend))).length;
+    return painted > 0 && painted < rays.length;
+  }
+  return { blocks, tears };
 }
