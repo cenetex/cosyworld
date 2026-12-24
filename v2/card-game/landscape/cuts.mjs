@@ -8,9 +8,7 @@ const joined = new Set([
 ]);
 const country = new Set(["greek-athens/greek-road-athens-eleusis", "greek-attic-farm/greek-wine-press"]);
 const lands = ["elysium-", "solar-"];
-const roadShots = new Map([
-  ["greek-corinth/greek-road-isthmian-grove", "greek-road-oeta-pass"],
-]);
+const roadShots = new Map();
 const pair = (a, b) => [a, b].sort().join("/");
 
 export const inView = (a, b) => joined.has(pair(a, b)) || !!gateway(a, b) ||
