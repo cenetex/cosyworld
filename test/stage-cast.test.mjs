@@ -9,6 +9,7 @@ import { voidSeed } from "../v2/card-game/void-models.mjs";
 import { companyRig, pondRig, sceneRig } from "../v2/card-game/shore-route.mjs";
 import { modelFamily, stageFiles, stageRecipe } from "../v2/card-game/stage-cast.mjs";
 import { sculpted, sculpture } from "../v2/card-game/render/stage-figures.mjs";
+import { limbOf, stir } from "../v2/card-game/render/rest-life.mjs";
 import { stageRole, storyPortrait } from "../v2/card-game/greek-stage.mjs";
 
 const ids = Object.keys(people);
@@ -103,5 +104,25 @@ it("builds complete finite triangle and ink buffers for both poses of every scul
         expect(buffer.every(Number.isFinite), id).toBe(true);
       }
     }
+  }
+});
+
+it("gives living figures matching joints, a blink and a still pose when motion is off", () => {
+  const living = ids.filter(sculpted).flatMap((id) => [false, true].map((asleep) => sculpture(id, asleep))).filter((m) => m.life);
+  expect(living.length).toBeGreaterThan(0);
+  for (const { vertices, flesh, strokes, limbs, life } of living) {
+    expect(flesh.length).toBe(vertices.length / 7 * 4);
+    expect(limbs.length).toBe(strokes.length / 11);
+    const known = Object.keys(life.joints).map((name) => limbOf[name]);
+    for (let i = 3; i < flesh.length; i += 4) if (flesh[i]) expect(known).toContain(flesh[i]);
+    const joints = new Float32Array(56), lid = 8 * limbOf.eyes - 1;
+    expect(stir(life, 3, joints, { still: true })).toBe(0);
+    const calm = [...joints];
+    stir(life, 9, joints, { still: true });
+    expect([...joints]).toEqual(calm);
+    expect(calm[lid]).toBe(1);
+    const lids = Array.from({ length: 300 }, (_, i) => { stir(life, i / 20, joints); return joints[lid]; });
+    expect(Math.min(...lids)).toBeLessThan(0.4);
+    expect([...joints].every(Number.isFinite)).toBe(true);
   }
 });

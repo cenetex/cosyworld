@@ -35,7 +35,7 @@ const files = [
   "cast-portraits.mjs", "cast-portraits.css",
   "render/stage-figures.mjs", "render/woodland-figures.mjs",
   "render/archive-figures.mjs",
-  "render/figure-mesh.mjs", "render/brass-figures.mjs",
+  "render/figure-mesh.mjs", "render/supple-mesh.mjs", "render/rest-life.mjs", "render/forest-face.mjs", "render/forest-host.mjs", "render/forest-beasts.mjs", "render/brass-figures.mjs",
   "realms/stage-meta.mjs",
   "realms/river-world.mjs",
   "realms/stage-floor.mjs",

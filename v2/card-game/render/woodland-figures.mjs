@@ -6,8 +6,6 @@ const ink = "#211c31",
 const sides = [-1, 1];
 const steps = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n, i));
 const coats = {
-  skull: ["#584641", "#8b6f55", "#372e39", "#ead3b5"],
-  whiskerwind: ["#e78231", "#ffbc53", "#a9562d", "#fff2d0"],
   badger: ["#666471", "#817d80", "#282337", "#efe5d0"],
   "wilderness-briar-boar": ["#4c3836", "#79523c", "#322632", "#ac7962"],
   "wilderness-frost-stalker": ["#92beda", "#cce6e5", "#467199", "#f1ffff"],
@@ -35,20 +33,19 @@ function beast(id, g, sleep) {
   const { tube, oval, line } = g,
     [fur, warm, shadow, cream] = coats[id];
   const boar = id.endsWith("boar"),
-    cat = id === "whiskerwind",
     badger = id === "badger",
     ice = id.endsWith("stalker");
-  const restingHip = boar ? 0.36 : cat ? 0.296 : 0.27;
-  const hip = sleep ? restingHip : badger ? 0.29 : cat ? 0.365 : 0.575;
-  const h = hip + (sleep ? 0.055 : cat ? 0.53 : badger ? 0.17 : boar ? 0.02 : 0.34);
-  const front = cat ? 0.21 : badger ? 0.37 : 0.485;
-  const length = cat ? 0.36 : badger ? 0.51 : 0.625;
-  const breadth = boar ? 0.33 : cat ? 0.235 : 0.262;
+  const restingHip = boar ? 0.36 : 0.27;
+  const hip = sleep ? restingHip : badger ? 0.29 : 0.575;
+  const h = hip + (sleep ? 0.055 : badger ? 0.17 : boar ? 0.02 : 0.34);
+  const front = badger ? 0.37 : 0.485;
+  const length = badger ? 0.51 : 0.625;
+  const breadth = boar ? 0.33 : 0.262;
   oval(
     [0, hip, -0.048],
-    [breadth, boar ? 0.36 : cat ? 0.296 : 0.27, length],
+    [breadth, boar ? 0.36 : 0.27, length],
     fur,
-    [cat && !sleep ? -0.53 : 0, 0, 0],
+    [0, 0, 0],
     22,
   );
   oval([0, (h + hip) * 0.5, front * 0.58], [breadth * 1.04, boar ? 0.345 : 0.289, 0.306], warm, [], 20);
@@ -56,8 +53,8 @@ function beast(id, g, sleep) {
     Math.sin(t * 3.6) * (0.42 + 0.06 * Math.cos(t * 4)),
     boar
       ? hip + 0.08 + Math.sin(t * 8) * 0.085
-      : Math.max(0.085, hip * (1 - t * 1.95)) + (cat ? 0.32 : 0.105) * t ** 4,
-    -0.38 - length * 0.78 * Math.sin(2.2 * t) + t * t * (cat || sleep ? 0.9 : 0.34),
+      : Math.max(0.085, hip * (1 - t * 1.95)) + 0.105 * t ** 4,
+    -0.38 - length * 0.78 * Math.sin(2.2 * t) + t * t * (sleep ? 0.9 : 0.34),
   ]);
   tube(
     tail,
@@ -92,7 +89,7 @@ function beast(id, g, sleep) {
   const mask = (x, y, z) => [x, h + y, front + z];
   oval(mask(0, 0, 0), [0.242, 0.226, 0.21], fur, [0.08, 0, 0], 22);
   for (const s of sides) {
-    const ear = badger ? 0.233 : boar ? 0.26 : cat ? 0.319 : 0.36;
+    const ear = badger ? 0.233 : boar ? 0.26 : 0.36;
     tube(
       [mask(0.13 * s, 0.101, -0.049), mask(0.174 * s, 0.21, -0.048), mask(0.216 * s, ear, -0.076)],
       [0.104, 0.079, badger ? 0.048 : 0.003],
@@ -135,21 +132,20 @@ function beast(id, g, sleep) {
     eye(
       g,
       mask(0.107 * s, 0.028, 0.183),
-      cat ? 0.045 : 0.032,
+      0.032,
       s,
       sleep,
-      ice ? "#80f5ff" : cat ? "#88be9d" : gold,
+      ice ? "#80f5ff" : gold,
     );
-    if (!boar) oval(mask(0.058 * s, -0.063, cat ? 0.163 : 0.221), [0.091, 0.077, cat ? 0.068 : 0.104], cream);
+    if (!boar) oval(mask(0.058 * s, -0.063, 0.221), [0.091, 0.077, 0.104], cream);
   }
   if (boar) oval(mask(0, -0.055, 0.243), [0.141, 0.098, 0.14], warm, [-0.09, 0, 0], 18);
-  const snout = cat ? 0.237 : boar ? 0.402 : 0.363;
-  if (!cat)
-    tube(
-      [mask(0, 0.12, 0.14), mask(0, 0.002, 0.221), mask(0, -0.044, 0.316)],
-      [0.066, 0.087, 0.058],
-      badger ? cream : fur,
-    );
+  const snout = boar ? 0.402 : 0.363;
+  tube(
+    [mask(0, 0.12, 0.14), mask(0, 0.002, 0.221), mask(0, -0.044, 0.316)],
+    [0.066, 0.087, 0.058],
+    badger ? cream : fur,
+  );
   oval(
     mask(0, -0.039, snout - 0.027),
     boar ? [0.119, 0.083, 0.067] : [0.061, 0.036, 0.039],
@@ -194,18 +190,6 @@ function beast(id, g, sleep) {
           1.2,
         );
     }
-    if (cat)
-      for (let j = 0; j < 3; j++) {
-        line(
-          steps(38, (t) => [
-            s * (0.257 + 0.156 * Math.sin(8 * t + j) + 0.08 * t),
-            0.064 + t * 0.766,
-            -0.41 + 0.31 * Math.cos(9 * t + j),
-          ]),
-          "#ffda78",
-          2.1,
-        );
-      }
   }
   if (boar || ice)
     for (let i = 0; i < 15; i++) {

@@ -71,10 +71,12 @@ function survey(leg, id) {
 }
 
 const heights = { vale: 1.78, moth: 1.69, keeper: 1.97 };
+const creatures = { rati: 1.66, whiskerwind: 1.44, skull: 1.62 };
 const maiden = "greek-ismene";
 export function actorHeight(id) {
   if (playable(id)) return id === "ada" ? 1.43 : heights.vale;
   if (Object.hasOwn(heights, id)) return heights[id];
+  if (Object.hasOwn(creatures, id)) return creatures[id];
   if (id === maiden) return 1.7;
   if (id === "greek-antigone") return 1.66;
   if (id === "greek-creon" || id.endsWith("-guard")) return 1.84;

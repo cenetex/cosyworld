@@ -6,13 +6,12 @@ const cast = {
   "hoppycat-patch-fern": ["hare", "#c08b52", "#ffe5b2", "#23725e", "#90ae47", "#426e3a"],
   "hoppycat-lumen-facet": ["fox", "#aba8bf", "#f6f0e0", "#28588d", "#b79752", "#5092b5"],
   "hoppycat-nix-fermata": ["bat", "#544c60", "#726173", "#39303e", "#80bf55", "#c74227"],
-  rati: ["mouse", "#d59571", "#ffe3bf", "#cb7932", "#854725", "#344563"],
 };
 const sides = [-1,1];
 const arc = (n, point) => Array.from({length:n+1}, (_,i) => point(i/n));
 
 function portrait({oval, line, tube, ring}, [kind, fur, muzzle, , iris], h, asleep) {
-  const mouse = kind === "mouse", hare = kind === "hare", fox = kind === "fox";
+  const hare = kind === "hare", fox = kind === "fox";
   const bat = kind === "bat", cat = kind === "cat", otter = kind === "otter";
   const roll = asleep ? (bat || otter ? -.27 : .23) : (hare || cat ? -.07 : .05);
   const tilt = asleep ? .29 : -.05;
@@ -26,26 +25,17 @@ function portrait({oval, line, tube, ring}, [kind, fur, muzzle, , iris], h, asle
   const lock = (points,r,k,n=7) => tube(points.map(at),r,k,n);
   const stroke = (points,k,w) => line(points.map(at),k,w);
 
-  shape([0,0,0],[otter ? .238 : .208,.196,.183],mouse ? muzzle : fur,0,24);
+  shape([0,0,0],[otter ? .238 : .208,.196,.183],fur,0,24);
   if (cat) {
     shape([.085,.077,.084],[.112,.105,.091],"#3b2b36",.36);
     shape([-.03,.033,.147],[.047,.14,.04],muzzle,-.13);
   }
-  if (mouse) {
-    shape([0,.086,-.1],[.24,.164,.18],plum);
-    for (const s of sides) for (let j=0;j<4;j++) {
-      const hair = arc(14,t=>[s*(.185+.026*j+.036*Math.cos(t*12+j)),.152-.57*t,
-        .06-.079*j+.036*Math.sin(t*12+j)]);
-      lock(hair,[.052,...Array(13).fill(.034),.005],j%2 ? "#653738" : "#4a2c31");
-      stroke(hair.map(([x,y,z])=>[x,y,z+.031]),"#b76b45",1.85);
-    }
-  }
   for (const s of sides) {
-    if (mouse || otter || hare) {
-      const p = hare ? [s*.128,.306,-.052] : [s*(mouse?.202:.182),otter?.113:.17,-.03];
+    if (otter || hare) {
+      const p = hare ? [s*.128,.306,-.052] : [s*.182,otter?.113:.17,-.03];
       const rot = -s*(hare ? s===1 ? .32 : .57 : .25);
       const sizes = hare ? [.079,.233,.052] : otter ? [.058,.057,.032] : [.132,.139,.053];
-      shape(p,sizes,mouse ? "#925143" : fur, rot,16);
+      shape(p,sizes,fur, rot,16);
       shape([p[0],p[1],p[2]+.027],[sizes[0]*.74,sizes[1]*.83,sizes[2]*.64],
         otter ? "#4e302d" : "#ef9980",rot);
     } else {
@@ -89,7 +79,7 @@ function portrait({oval, line, tube, ring}, [kind, fur, muzzle, , iris], h, asle
       shape([eye+.011,-.011,.195],[.005,.005,.004],paper,0,6);
     }
     stroke([[s*.051,.082,.16],[s*.087,.097,.138],[s*.132,.076,.119]],plum,2.7);
-    const depth = mouse || fox || otter ? .177 : .156;
+    const depth = fox || otter ? .177 : .156;
     shape([.047*s,-.067,depth],[.078,.057,.058],muzzle,-.13*s,16);
     for (let j=0;j<3;j++) {
       const y=-.047-.016*j;
@@ -97,27 +87,27 @@ function portrait({oval, line, tube, ring}, [kind, fur, muzzle, , iris], h, asle
         j===1 ? paper : "#805745",1.05);
     }
   }
-  const tip = mouse || fox || otter ? .237 : .214;
+  const tip = fox || otter ? .237 : .214;
   shape([0,-.041,tip],[otter?.034:.025,.018,.017],otter||fox ? ink : "#954747");
   lock([[-.044,-.088,tip-.014],[0,-.103,tip-.02],[.048,-.084,tip-.017]],[.002,.007,.001],ink);
   if (!asleep) {
     shape([0,-.104,tip-.04],[.035,.021,.016],ink);
     shape([0,-.112,tip-.031],[.021,.011,.014],"#e88470");
   }
-  if (fox || mouse || bat) for(let i=0;i<5;i++) {
+  if (fox || bat) for(let i=0;i<5;i++) {
     const x=.043*(i-2);
     lock([[x,.123,.097],[x+.029,.187,.102],[x-.034,.221+.019*(i%3),.024]],
-      [.048,.042,.001],mouse ? (i%2?plum:"#743f32") : i%2 ? fur : fox ? "#cbc1bc" : "#665774");
+      [.048,.042,.001],i%2 ? fur : fox ? "#cbc1bc" : "#665774");
   }
 }
 
-function dress({face, line},h,asleep,k,mouse) {
+function dress({face, line},h,asleep,k) {
   let previous;
   for (const [j, [height,width,depth]] of [
     [h+.235,.133,.123],[h+.064,.202,.169],
     [asleep?.342:h-.16,asleep?.307:.259,asleep?.331:.215],
-    [asleep?.174:mouse?.205:.378,.304,asleep?.323:.267],
-    [asleep?.149:mouse?.164:.341,.318,asleep?.311:.273],
+    [asleep?.174:.378,.304,asleep?.323:.267],
+    [asleep?.149:.341,.318,asleep?.311:.273],
   ].entries()) {
     const band = arc(36,t=>{
       const a=t*Math.PI*2;
@@ -126,14 +116,14 @@ function dress({face, line},h,asleep,k,mouse) {
         (depth+fold)*Math.cos(a)+(asleep?.027*j:0)];
     });
     if(previous) for(let i=0;i<36;i++) {
-      const tint = j===4 ? (mouse?silk:brass) : mouse && Math.cos(i*Math.PI/18)>.49 ? paper : k;
+      const tint = j===4 ? brass : k;
       face(previous[i],band[i],band[i+1],tint);
       face(band[i+1],previous[i+1],previous[i],tint);
     }
-    if(j===3) line(band,mouse?saddle:brass,2);
+    if(j===3) line(band,brass,2);
     if(!asleep && j===3) for(const i of [3,6,30,33]) {
       const [x,y,z]=band[i];
-      line([[x,y,z],[x*.847,y+.114,z*.86],[x*.756,y+.2,z*.78]],mouse?saddle:brass,1.4);
+      line([[x,y,z],[x*.847,y+.114,z*.86],[x*.756,y+.2,z*.78]],brass,1.4);
     }
     previous=band;
   }
@@ -158,13 +148,8 @@ function wings({tube,face,line}, h, asleep) {
 }
 
 function tail({tube}, kind, h, asleep, fur, muzzle) {
-  const mouse=kind==="mouse", fox=kind==="fox", otter=kind==="otter";
+  const fox=kind==="fox", otter=kind==="otter";
   if (kind==="hare") return;
-  if(mouse) {
-    const path = arc(22,t=>[.132+.394*Math.sin(t*1.7),h-.015-(asleep?.096:.21)*Math.sin(t*5.1),-.115-.085*Math.sin(t*4)]);
-    tube(path,path.map((_,i)=>.021-.00072*i),"#e09076");
-    return;
-  }
   const s=fox || otter || kind==="bat" ? -1 : 1;
   const curl=asleep ? [[.05*s,.15,-.104],[.25*s,.11,-.15],[.382*s,.099,.041],
     [.369*s,.094,.212],[.281*s,.095,.353],[.17*s,.094,.429],[.044*s,.093,.461]]
@@ -263,23 +248,21 @@ export function archiveFigure(id, tools, asleep) {
   if (!spec) return;
   const [kind,fur,muzzle,cloth,,scarf]=spec;
   const {oval,tube,ring,line}=tools;
-  const mouse=kind==="mouse", fox=kind==="fox", hare=kind==="hare";
+  const fox=kind==="fox", hare=kind==="hare";
   const cat=kind==="cat", otter=kind==="otter", bat=kind==="bat";
   const h=asleep?.152:.649;
   const cuffs=fox || hare ? silk : cloth;
-  const paw=mouse ? "#f7c396" : otter ? "#51302c" : bat ? "#665870" : muzzle;
+  const paw=otter ? "#51302c" : bat ? "#665870" : muzzle;
   if (bat) wings(tools,h,asleep);
   tail(tools,kind,h,asleep,fur,muzzle);
   const hip=asleep?-.033:0;
-  oval([0,h,hip],[.193,.15,.143],mouse||hare?cloth:cat?muzzle:bat||fox?plum:fur);
+  oval([0,h,hip],[.193,.15,.143],hare?cloth:cat?muzzle:bat||fox?plum:fur);
   oval([0,h+.211,0],[otter?.217:.192,.29,.158],cloth,[],20);
-  if(hare || mouse || fox) dress(tools,h,asleep,cloth,mouse);
-  if(cat || mouse) oval([0,h+.217,.068],[.102,.268,.111],mouse ? paper : muzzle);
-  if (!mouse) {
-    ring([0,h+.125,0],[.199,.17],.021,saddle,[Math.PI/2,0,0]);
-    ring([0,h+.129,.192],[.026,.021],.005,brass);
-    satchel(tools,h,asleep,kind);
-  }
+  if(hare || fox) dress(tools,h,asleep,cloth);
+  if(cat) oval([0,h+.217,.068],[.102,.268,.111],muzzle);
+  ring([0,h+.125,0],[.199,.17],.021,saddle,[Math.PI/2,0,0]);
+  ring([0,h+.129,.192],[.026,.021],.005,brass);
+  satchel(tools,h,asleep,kind);
   oval([0,h+.473,.002],[.114,.11,.101],fur);
   if (fox) for (const s of sides) {
     tube([[s*.106,h+.45,.105],[s*.099,h+.38,.15],[s*.028,h+.349,.159]],
@@ -291,7 +274,7 @@ export function archiveFigure(id, tools, asleep) {
     const knee=asleep ? [s*.116,cat||bat?.313:otter?.242:.221,.242] : [s*.119,.351,s*.038];
     const ankle=asleep ? [s*.127,.103,.314] : [s*.147,.109,s*.051];
     const foot=[ankle[0],asleep?.087:.073,ankle[2]+(asleep?.037:.047)];
-    const boots=mouse || hare || fox;
+    const boots=hare || fox;
     const trouser=bat||fox?"#493e4b":cat&&s>0?ink:fur;
     tube([[s*.088,h,hip],knee,ankle],[.101,.083,.061],trouser,12);
     oval(knee,[.082,.086,.089],trouser);
@@ -326,7 +309,6 @@ export function archiveFigure(id, tools, asleep) {
       waving ? [s*.288,h+.247,.065] : [s*.243,h+.172,.074];
     const hand=asleep ? [s*.072,h+(cat||bat?.252:.217),.303]
       : waving ? [.403,h+.373,.185]
-      : mouse ? [s*.069,h+.18,.232]
       : fox && s<0 ? [-.263,h+.238,.292]
       : s>0 ? [.267,h+.143,.283] : [-.247,h+.088,.172];
     tube([shoulder,elbow,hand],[.099,.079,.056],cuffs,12);
@@ -353,7 +335,7 @@ export function archiveFigure(id, tools, asleep) {
       oval([-.137,h+.428+.032*j,.148],[.058,.024,.017],moss,[0,0,-.39*j],10);
       line([[-.17,h+.427+.046*j,.17],[-.104,h+.419,.176]],"#b0ce5e",1.7);
     }
-    if(mouse || hare) {
+    if(hare) {
       const end=asleep?.17:h-.114;
       tube([[.152,h+.46,.009],[.253,h+.296,-.106],[.326,end+.133,-.129],[.42,end,-.073]],
         [.06,.061,.054,.067],scarf);
@@ -364,7 +346,6 @@ export function archiveFigure(id, tools, asleep) {
   accessory(tools,kind,h,asleep);
   portrait(tools,spec,h,asleep);
   if(asleep) return [.08,h+.224,.34];
-  if(mouse) return [0,h+.18,.275];
   if(cat || hare) return [.403,h+.373,.224];
   return [.268,h+.147,.32];
 }
