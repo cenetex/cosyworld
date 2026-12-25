@@ -1,5 +1,6 @@
 import { clamp } from "./math.mjs";
 import { projectFoot } from "./shore-route.mjs";
+import { hides } from "./walk-shots.mjs";
 import { smoothStep } from "./landscape/surfaces.mjs";
 
 export function cardShot(world, viewer, id, holder, play) {
@@ -102,7 +103,7 @@ export function cardCamera(base, shot, a, b, w, h, floor) {
   const scale = hands ? .45 : shot.kind === "reaction" ? .73 : pip ? .81 : 1.24;
   const pixels = Math.min(h * (h < 480 ? scale * .65 : scale), w * (hands ? .87 : pip ? 1.22 : 1.46));
   const top = h < 480 ? 30 : Math.max(65, h * (w < h ? .135 : pip ? .082 : .088));
-  const yaw = base[3] + (hands ? .1 : .165) * side;
+  const yaw = base[3] + (hands ? .1 : shot.swing ?? .165) * side;
   const range = hands ? 3.15 : 2.48 * (shot.kind === "face" ? portraitLens : 1);
   const offset = side * (w < h ? .04 : .084) * w / pixels;
   const c = Math.cos(yaw), s = Math.sin(yaw);
@@ -111,6 +112,19 @@ export function cardCamera(base, shot, a, b, w, h, floor) {
   camera[1] += (top - lens.top) / pixels;
   camera[4] = pixels / lens.pixels;
   return camera;
+}
+
+export function faceCamera(base, shot, a, b, w, h, floor, others) {
+  const side = shot.side ?? 1;
+  const first = cardCamera(base, shot, a, b, w, h, floor);
+  if (shot.kind !== "face" || !a) return first;
+  const open = camera => !others.some(p => hides(p, camera, a));
+  if (open(first)) return first;
+  for (const swing of [.165, .5]) for (const way of [side, -side]) {
+    const camera = cardCamera(base, { ...shot, side: way, swing }, a, b, w, h, floor);
+    if (open(camera)) return camera;
+  }
+  return first;
 }
 
 export const closeUpPush = (elapsed, seconds = 4.5) => 1 + .04 * (1 - (1 - clamp(elapsed / seconds, 0, 1)) ** 2);

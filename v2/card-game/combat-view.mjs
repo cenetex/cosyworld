@@ -727,7 +727,7 @@ export function createCombatView({
         beats.some(({ actorId, targetId }) => actorId === "moth" || targetId === "moth")
       )
         preparation.push(preloadPipCombat());
-      await waitForScene(preparation, 1500);
+      if (!stage.hasAttribute("data-shore-company")) await waitForScene(preparation, 1500);
       if (mine !== portraitRun) return false;
       speed = combatSpeed();
       stage.style.setProperty("--combat-speed", String(speed));

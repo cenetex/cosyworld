@@ -37,7 +37,7 @@ import { sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
 import { openSky, nightTilt, skyCamera } from "./night-camera.mjs";
 import { wideFrame } from "./realms/pond-camera.mjs";
 import { createTalk, facing, talkAxis, talkCamera, talkPair } from "./talk-shots.mjs";
-import { cameraMove, cardCamera, closeUpPush } from "./card-camera.mjs";
+import { cameraMove, closeUpPush, faceCamera } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
 import { advanceCompany, advanceResidents, bystanders, companyCast, residentCast, meeting, fightMarks, fightRange, holdsConversation, releaseMeeting } from "./shore-company.mjs";
 const key = "cosyworld.shore3d";
@@ -559,7 +559,8 @@ export function createShoreView({
       posed = null;
       framing = { frame, w, h, floor, subject: pending ? null : frame.subject,
         target: shot && !pending ? talkCamera(base, shot, a, b, w, h, floor, shot.subject !== "moth" && !sculpted(shot.subject))
-          : cardCamera(base, {...frame, side}, a, b, w, h, floor) };
+          : faceCamera(base, {...frame, side}, a, b, w, h, floor,
+            state.actors.filter(o => !o.leaving && o.id !== frame.subject).map(o => head(o.id)).filter(Boolean)) };
       if (shot && a && b) axis = talkAxis(base, a, b);
     }
     const target = framing?.target ?? base;
