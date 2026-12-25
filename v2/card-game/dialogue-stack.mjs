@@ -13,7 +13,7 @@ import {
   pinGhost,
   releaseGhosts,
 } from "./card-ghost.mjs";
-import { TAP_GUARD_MS } from "./card-travel.mjs";
+import { createTapGuard } from "./card-travel.mjs";
 import { nameLetters } from "./card-names.mjs";
 import {
   createRevealPainter,
@@ -866,18 +866,18 @@ export function createDialogueStack({
   }
 
   liveLine.onclick = showLiveChoice;
-  let lastTap = -Infinity, lastWasAction = false;
+  const tapGuard = createTapGuard();
+  document.addEventListener("click", (event) => {
+    if (!dialogue.contains(event.target)) tapGuard.clear();
+  }, true);
   dialogue.addEventListener(
     "click",
     (event) => {
       if (event.detail && event.target.closest("#action-beat, #speech-row")) {
-        const action = Boolean(event.target.closest("#action-beat"));
-        if ((action || lastWasAction) && event.timeStamp - lastTap < TAP_GUARD_MS) {
+        if (tapGuard.refuses(event.timeStamp, Boolean(event.target.closest("#action-beat")))) {
           event.preventDefault();
           return event.stopPropagation();
         }
-        lastWasAction = action;
-        lastTap = event.timeStamp;
       }
       if (!event.target.closest("#speech-row")) return;
       if (sleepView.dreamTap !== null) {
