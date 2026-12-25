@@ -115,6 +115,7 @@ export function createActionPanel({
   releaseImages,
   selectionBlocked,
   commitAction,
+  preparePlay,
   showItemView,
   uncover,
   choiceKey,
@@ -620,6 +621,7 @@ export function createActionPanel({
     else delete actionBeat.dataset.talkReward;
     actionBeat.style.setProperty("--tier-color", rarest.color);
     const revision = world.revision;
+    if (only && !refused) preparePlay(only);
     renderPlayButton(
       row,
       only && {
