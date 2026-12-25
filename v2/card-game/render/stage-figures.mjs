@@ -37,6 +37,12 @@ export function sculpture(id, asleep) {
   return { ...g.pack(), grip };
 }
 
+export function leafShape(size = 1) {
+  const g = figureMesh();
+  g.oval([0, 0, 0], [0.035 * size, 0.008 * size, 0.058 * size], size > 1 ? "#93a744" : "#b9812f", [0.5, 0, 0.3], 6);
+  return g.pack();
+}
+
 function begin(id, asleep) {
   const key = id + Number(Boolean(asleep));
   if (!kept.has(key)) kept.set(key, { work: shaping(id, asleep), waiting: new Set() });

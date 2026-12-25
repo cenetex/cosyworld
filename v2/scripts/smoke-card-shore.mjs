@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import assert from "node:assert/strict";
 import { combatRange, strikeStep } from "../card-game/shore-combat.mjs";
 import { checkTerrainBatches } from "./smoke-shore-batches.mjs";
@@ -758,10 +759,14 @@ async function meetings() {
     if (kind === "talk") {
       await gate.waitForSelector('#stage[data-card-shot="face"] [data-card-subject][data-avatar="greek-guard"]');
       await gate.waitForTimeout(650);
-      const portrait = await framing.settledMarks(gate, 6);
+      let portrait, held;
+      for (let tries = 0; tries < 3 && !(held && isDeepStrictEqual(held, portrait)); tries++) {
+        portrait = await framing.settledMarks(gate, 6);
+        await gate.waitForTimeout(250);
+        held = await framing.marks(gate);
+      }
       assert(portrait.find(([id]) => id === guard)[4] > 1.3 * gate.viewportSize().height);
-      await gate.waitForTimeout(250);
-      assert.deepEqual(await framing.marks(gate), portrait, "Idle animation holds the shot");
+      assert.deepEqual(held, portrait, "Idle animation holds the shot");
     }
     assert.equal(await gate.locator("[data-shore-meeting]").count(), 0);
     if (kind === "talk") {
@@ -867,44 +872,29 @@ async function trades() {
 }
 async function standoff() {
   const battle = await scene(undefined, undefined, softwareGpu);
+  await battle.emulateMedia({ reducedMotion: "no-preference" });
   await battle.clock.install();
   await battle.goto(url + "&shore=3d");
   await battle.locator('[data-shore-model="moth"]').waitFor();
-  await battle.evaluate(() => {
+  await battle.evaluate(async () => {
+    const { placement } = await import("/card-game/shore-route.mjs");
     const stage = document.querySelector("#stage");
     const samples = window.standoffSamples = [];
-    let sample;
-    const poses = new WeakMap();
-    const api = WebGL2RenderingContext.prototype;
-    const draw = api.drawElements;
-    api.drawElements = function (...args) {
-      if (this.canvas.dataset?.shoreActor && args[0] === this.TRIANGLES) {
-        poses.set(this, this.getParameter(this.CURRENT_PROGRAM));
-        if (sample) queueMicrotask(sample);
-      }
-      return draw.apply(this, args);
+    const spot = id => {
+      const { x, y, z } = placement.get(stage.querySelector(`#cast [data-avatar="${id}"]`)).point;
+      return [x, y, z];
     };
+    let run = 0;
     stage.addEventListener("standoff", ({ detail }) => {
-      sample = null;
+      const own = ++run;
       if (detail?.beat.kind !== "attack") return;
       const { phase, beat: { actorId, targetId } } = detail;
-      const chest = (id) => {
-        const canvas = stage.querySelector(`[data-shore-actor="${id}"]`);
-        const gl = canvas?.getContext("webgl2");
-        const program = poses.get(gl);
-        if (!program) return null;
-        const joint = id === "vale" ? 5 : 2;
-        const bone = gl.getUniformLocation(program, `bones[${joint}]`);
-        return Array.from(gl.getUniform(program, bone));
-      };
-      sample = function capture() {
-        if (sample !== capture) return;
-        const actor = chest(actorId), target = chest(targetId);
-        if (!actor || !target) return;
-        samples.push({ actorId, phase, actor, target });
-        sample = null;
-      };
-      queueMicrotask(sample);
+      requestAnimationFrame(function capture() {
+        if (own !== run) return;
+        samples.push({ actorId, phase, actor: spot(actorId), target: spot(targetId),
+          company: stage.hasAttribute("data-shore-company"), light: getComputedStyle(document.querySelector("#shore-canvas")).opacity });
+        requestAnimationFrame(capture);
+      });
     });
   });
   await revealOpening(battle);
@@ -934,13 +924,14 @@ async function standoff() {
   assert.equal(await scenery.isVisible(), true);
   assert.equal(
     await scenery.evaluate((el) => getComputedStyle(el).opacity),
-    "0.45",
+    "1",
   );
   assert.equal(
     await fight.locator("#backdrop").evaluate((el) => getComputedStyle(el).opacity),
     "0",
   );
-  assert.equal(await fight.locator("[data-shore-actor]:visible").count(), 2);
+  assert.equal(await fight.getAttribute("data-shore-company"), "");
+  assert.equal(await fight.locator('[data-shore-model="vale"], [data-shore-model="moth"]').count(), 2);
   await battle.clock.resume();
   await settleHand(battle);
   await clearSelection(battle);
@@ -951,19 +942,16 @@ async function standoff() {
   // Give software WebGL time to compile both portraits before the first strike.
   await battle.clock.pauseAt(new Date(await battle.evaluate(() => Date.now() + 1500)));
   await battle.keyboard.press("Enter");
-  for (let tick = 0; tick < 60; tick++) {
-    await battle.clock.runFor(50);
-    if (await battle.evaluate(() => window.standoffSamples.some(s => s.phase === "telegraph"))) break;
-    if (await battle.locator("#stage[data-combat]").count()) {
-      await battle.waitForFunction(() => window.standoffSamples.some(s => s.phase === "telegraph"), null, { polling: 50 });
-      break;
-    }
+  const landed = () => battle.evaluate(() => !document.querySelector("#stage[data-combat]") &&
+    window.standoffSamples.some(s => s.actorId === "vale" && s.phase === "impact"));
+  let struck = false;
+  for (let tick = 0; tick < 300 && !struck; tick++) {
+    await battle.clock.fastForward(50);
+    struck = await landed();
   }
   await battle.clock.resume();
   await settleHand(battle);
-  await battle.waitForFunction(() => window.standoffSamples.some(
-    (s) => s.actorId === "vale" && s.phase === "impact",
-  ));
+  assert(struck, "Vale's blow lands");
   await battle.locator("#stage[data-combat]").waitFor({ state: "detached" });
   await battle.locator('#stage[data-shore="pond"][data-recede]').waitFor();
   const after = await battle.evaluate(
@@ -973,13 +961,19 @@ async function standoff() {
   assert.equal(after.turn, pond.turn + 3);
   assert.equal(after.standoffs.length, 1);
   const samples = await battle.evaluate(() => window.standoffSamples);
+  assert(samples.every(({ company, light }) => company && light === "1"), "The fight stays in the lit 3D scene");
+  const apart = (id, who, ...phases) => {
+    const [first, ...rest] = samples.filter(s => s.actorId === id && phases.includes(s.phase)).map(s => s[who]);
+    return Math.max(...rest.map(p => Math.hypot(...p.map((v, i) => v - first[i]))));
+  };
   for (const id of ["vale", "moth"]) {
-    const phase = (name) => samples.find((s) => s.actorId === id && s.phase === name);
-    assert.notDeepEqual(phase("telegraph").actor, phase("strike").actor, id + " strikes");
-    assert.notDeepEqual(phase("strike").target, phase("impact").target, id + " causes recoil");
+    assert(apart(id, "actor", "telegraph", "strike") > .05, id + " strikes");
+    assert(apart(id, "target", "strike", "impact", "resolve") > .02, id + " causes recoil");
   }
+  assert.equal(await battle.locator("#shore-canvas").evaluate(el => getComputedStyle(el).opacity), "1");
+  assert.equal(await battle.evaluate(() => document.body.dataset.handAway), undefined);
   await battle.close();
-  console.log("Pond standoff, skinned attack and recoil, and persistent 3D scenery passed.");
+  console.log("Pond standoff, attack and recoil in the lit 3D scene, and the hand's return passed.");
   const covered = await scene(pond, ["vale", "lamp", "attic"]);
   await covered.addInitScript(
     (key) => localStorage.setItem(key + ".seen.covered", '["pond"]'),

@@ -10,6 +10,8 @@ import {
 import { smoothStep as smooth } from "./landscape/surfaces.mjs";
 import { roadHeight } from "./shore-escort.mjs";
 import { combatRange, strikeStep } from "./shore-combat.mjs";
+import { beastBody } from "./beast-combat.mjs";
+import { sculpted } from "./render/figure-views.mjs";
 import { mix } from "./math.mjs";
 import { isWithdrawn, isHeldAtPlace, beastLairOf } from "./rules.mjs";
 
@@ -32,6 +34,23 @@ function stanceTurn(actor, home, intruder, direction) {
   if (actor.stance === "out") return Math.PI;
   return actor.stance === "beast" && intruder && intruder !== home
     ? Math.atan2(intruder.x - home.x, intruder.z - home.z) : undefined;
+}
+
+function closeRanks(cast, site, world, walking) {
+  for (const { challenger, defender, location } of world?.standoffs ?? []) {
+    if (location !== site.id) continue;
+    const pair = [challenger, defender].map(id => cast.find(a => a.id === id)).sort((a, b) => a?.slot - b?.slot);
+    if (!pair.every(Boolean)) continue;
+    const [near, far] = pair, next = near.slot % 4 === 3 ? near.slot - 1 : near.slot + 1;
+    if (far.slot === next) continue;
+    const other = cast.find(a => a.slot === next);
+    if (other) other.slot = far.slot;
+    far.slot = next;
+    for (const actor of [far, other]) {
+      const from = walking && placement.get(actor?.figure)?.point;
+      if (from && !actor.arrival) actor.arrival = { from: { ...from } };
+    }
+  }
 }
 
 export function companyCast(
@@ -76,6 +95,7 @@ export function companyCast(
     occupied.add(slot);
     actor.slot = slot;
   }
+  closeRanks(cast, site, world, same && !reduced && !crossing && !previous.fought);
   for (const actor of old.values()) {
     if (reduced) break;
     const { figure } = actor;
@@ -96,7 +116,9 @@ export function companyCast(
 }
 
 const bearsShield = actor => !!(actor?.combatProps ?? actor?.props)?.some(p => p.slot === "shield");
-export const fightRange = (actors, beat) => combatRange(beat, bearsShield(actors.find(a => a.id === beat.targetId)));
+export const bodyOf = id => beastBody(id, sculpted(id));
+export const fightRange = (actors, beat) => combatRange(beat, bearsShield(actors.find(a => a.id === beat.targetId)),
+  bodyOf(beat.actorId), bodyOf(beat.targetId));
 
 function foeSide(beat, points, actors) {
   if (beat.kind !== "intercept") return;
@@ -214,6 +236,13 @@ export function fightMarks(homes, cue) {
   const a = homes.get(cue.first), b = homes.get(cue.second);
   if (!a || !b) return;
   const middle = at(a, b, .5), gap = cue.gap ?? 1.06, marks = new Map();
+  const tree = [a, b].find(p => p.open);
+  if (tree) {
+    for (const [id, home] of homes) marks.set(id, { ...home });
+    const id = tree === a ? cue.second : cue.first;
+    const x = tree.x + tree.open[0] * gap, z = tree.z + tree.open[1] * gap;
+    return marks.set(id, { ...homes.get(id), x, y: cue.ground?.(x, z) ?? tree.y, z });
+  }
   const lane = middle.z;
   const clear = { [-1]: gap / 2 + 1.35, 1: gap / 2 + 1.35 };
   const sideOf = (id, home) => home.x < middle.x || (home.x === middle.x && id === cue.first) ? -1 : 1;
@@ -226,6 +255,7 @@ export function fightMarks(homes, cue) {
     clear[side] = out + .75;
     marks.set(id, { ...home, x: middle.x + side * out, z: Math.min(home.z, lane - 1.05) });
   }
+  if (cue.ground) for (const mark of marks.values()) mark.y = cue.ground(mark.x, mark.z);
   return marks;
 }
 
@@ -255,6 +285,7 @@ function gather(actors, homes, cue, now, close) {
     if (!home) continue;
     const side = home.x < middle.x || (home.x === middle.x && id === cue.first) ? -1 : 1;
     const partner = id === cue.first || id === cue.second;
+    const open = combat && partner && (a.open ?? b.open), axis = open ? home.open ? [0, 0] : open : [side, 0];
     const target = marks ? marks.get(id) : { ...home };
     if (!marks && partner) {
       target.x = middle.x + (side * gap) / 2;
@@ -277,13 +308,14 @@ function gather(actors, homes, cue, now, close) {
     if (combat) {
       const start = cue.from.get(id) ?? home, length = distance(start, target);
       pose.pivot *= Math.min(1, 2 * length);
-      if (side * (target.x - start.x) > 0) {
+      if (axis[0] * (target.x - start.x) + axis[1] * (target.z - start.z) > 0) {
         pose.turn += Math.PI;
         pose.distance = length - pose.distance;
       }
     }
     if (partner) {
-      pose.restTurn = combat ? (cue.toward ?? -side) * Math.PI / 2 : -side * 1.32 - .38;
+      pose.restTurn = home.open ? Math.atan2(...open) : open ? Math.atan2(-open[0], -open[1])
+        : combat ? (cue.toward ?? -side) * Math.PI / 2 : -side * 1.32 - .38;
       if (trading) {
         pose.restTurn = -side * 1.45 - .30;
         trade(pose, cue, now - cue.start - cue.duration, id === cue.first, middle, side);
@@ -300,7 +332,8 @@ function gather(actors, homes, cue, now, close) {
         const reach = id === hit.actor
           ? -step * smooth(elapsed / lunge)
           : (cue.guarded ? .035 : .16) * smooth((elapsed - recoil) / hitStop);
-        pose.point.x += side * reach * settle;
+        pose.point.x += axis[0] * reach * settle;
+        pose.point.z += axis[1] * reach * settle;
       }
     } else pose.restTurn = -side * 1.1 - 0.2;
     poses.set(id, pose);
@@ -311,7 +344,7 @@ function gather(actors, homes, cue, now, close) {
 function sideWalk(actor, home, camera, rect, floor, now) {
   const motion = actor.exit ?? actor.arrival;
   const foot = projectFoot(home, camera, rect.width, rect.height, floor);
-  const edge = {
+  const edge = motion.from ?? {
     ...home,
     x: home.x + (rect.width + 0.65 * foot.pixels - foot.left) / foot.pixels,
   };
@@ -326,7 +359,13 @@ function sideWalk(actor, home, camera, rect, floor, now) {
   return pose;
 }
 
+export const sceneryFigure = id => ({
+  dataset: { shoreModel: id }, style: { setProperty() {} }, classList: { contains: () => false },
+  hasAttribute: () => false, matches: () => false, getAttribute: () => null, closest: () => null, querySelector: () => null,
+});
+
 export function companyHome(site, actor, close) {
+  if (actor.home) return { ...actor.home };
   const { region } = site;
   if (!region.streamed && region.pack !== "greek-drama") {
     const lane = ["vale", "moth", "keeper"].includes(actor.id) ? actor.id : actor.id === "boardyai" ? "keeper" : actor.slot ? "keeper" : "vale";

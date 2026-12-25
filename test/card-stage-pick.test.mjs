@@ -1,5 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { bindStageCards, pickFrame } from "../v2/card-game/stage-pick.mjs";
+import { lastTap } from "../v2/card-game/early-tap.mjs";
 import { routeSite } from "../v2/card-game/realm-scenes.mjs";
 import { joinSites } from "../v2/card-game/realm-routes.mjs";
 import { actorHeight, groupClose, placement, projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
@@ -100,4 +101,29 @@ it("previews only a stable tap, even when the painted mirror is cropped", () => 
   expect(enabled).toHaveBeenLastCalledWith("pond", true);
   expect(preview).toHaveBeenCalledExactlyOnceWith("pond");
   expect(e.stopPropagation).toHaveBeenCalledTimes(1);
+});
+
+it("answers a tap made before the scene can be picked, unless something happened since", () => {
+  const page = new EventTarget();
+  const stage = Object.assign(new EventTarget(), {
+    ownerDocument: page, dataset: { presentedRevision: "3" }, style: { getPropertyValue: () => "" },
+    matches: () => false, contains: node => node === scene,
+    querySelector: () => ({ dataset: { place: "attic" }, getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }) }),
+    querySelectorAll: () => [],
+  });
+  page.querySelector = () => null;
+  const scene = { closest: () => null }, card = {};
+  const tap = target => page.dispatchEvent(Object.defineProperty(
+    Object.assign(new Event("click"), { clientX: 54, clientY: 34 }), "target", { value: target }));
+  const late = act => {
+    const early = lastTap(stage), chosen = vi.fn();
+    act();
+    bindStageCards(stage, () => null, () => true, chosen, early());
+    stage.dataset.presentedRevision = "3";
+    return chosen.mock.calls.flat();
+  };
+  expect(late(() => tap(scene))).toEqual(["pond"]);
+  expect(late(() => {})).toEqual([]);
+  expect(late(() => { tap(scene); tap(card); })).toEqual([]);
+  expect(late(() => { tap(scene); stage.dataset.presentedRevision = "4"; })).toEqual([]);
 });

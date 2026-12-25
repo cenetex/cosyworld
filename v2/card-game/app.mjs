@@ -1,7 +1,7 @@
 import { createPlayAhead } from "./play-ahead.mjs";
 import { afterPaint, onceSet, whenIdle } from "./after-paint.mjs";
 import { createDrawSteps } from "./draw-steps.mjs";
-import { loadedShore, loadShore, whenShore } from "./shore-late.mjs";
+import { lastTap } from "./early-tap.mjs"; import { loadedShore, loadShore, whenShore } from "./shore-late.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder } from "./mystery-view.mjs";
@@ -2003,7 +2003,7 @@ function renderLog(open = $("history-dialog").open) {
     memories: selected => memoriesSection(inner, sheet.accomplishments, { selected, art: placeArt, itemArt: cardArt }),
   });
 }
-const clearHover = trackCardHover($("hand"), $("settings-hand"));
+const clearHover = trackCardHover($("hand"), $("settings-hand")), earlyTap = lastTap($("stage"));
 whenShore(({ bindStageCards }) => bindStageCards($("stage"), stageView.pickFrame, (id, landmark) =>
   !selectionBlocked() && !reviewing && !sleepView.sleeper && !pack.running &&
   $("stage").dataset.presentedRevision === String(world.revision) && !sightKind(id) &&
@@ -2022,7 +2022,7 @@ whenShore(({ bindStageCards }) => bindStageCards($("stage"), stageView.pickFrame
   render();
   handCard(id)?.focus({ preventScroll: true });
   revealHandCard(id);
-}));
+}, earlyTap()));
 function render() { return withCardLocks(world, () => renderTable()); }
 function renderTable(finish = renderScene) {
   elysiumPortrait.sync(world);

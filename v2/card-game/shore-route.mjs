@@ -335,7 +335,7 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
   const at = state.site;
   const step = trip?.step?.done === false && trip.step;
   const rigged = new Set(
-    state.actors.filter(({ id }) => sceneRig(id, false)).map(({ figure }) => figure),
+    state.actors.filter(({ id, fighting }) => sceneRig(id, fighting)).map(({ figure }) => figure),
   );
   const guests = [...cast.children].filter(
     el => el.dataset.avatar && !rigged.has(el),
@@ -345,10 +345,10 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
   const traveler = state.traveler ?? "vale";
   const close = groupClose(width, height, floor);
   let next = 0, extra;
-  for (const { figure, id, pose } of state.actors) {
-    if (!sceneRig(id, false)) continue;
+  for (const { figure, id, pose, fighting } of state.actors) {
+    if (!sceneRig(id, fighting)) continue;
     const lead = id === traveler;
-    const guest = (playable(id) || sculpted(id)) && !lead;
+    const guest = (playable(id) || sculpted(id) || (fighting && !pondRig(id))) && !lead;
     const seat = guest ? next++ : -1;
     const lane = lead ? "vale" : id === "boardyai" ? "keeper" : guest ? lanes[seat] ?? "vale" : id;
     if (figure.hasAttribute("data-shore-extra")) delete figure.dataset.shoreExtra;
