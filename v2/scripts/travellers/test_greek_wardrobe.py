@@ -48,7 +48,7 @@ class GreekWardrobe(unittest.TestCase):
                     self.assertLess(
                         triangles + pattern.access[lamp["indices"]]["count"] // 3, 40000
                     )
-                    self.assertEqual(len(pattern.joints), 21)
+                    self.assertEqual(pattern.joints, Pattern(POND / "vale.glb").joints)
                     weights = pattern.array(body.attrs[4], "f", 4)
                     np.testing.assert_allclose(weights.sum(1), 1, atol=1e-5)
 

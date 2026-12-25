@@ -4,7 +4,7 @@ import { actorHeight, placement, playable } from "./shore-route.mjs";
 import { expressionTrack } from "./live-expression.mjs";
 import { shoreRig } from "./shore-rig.mjs";
 import { accessoryKit, wornAccessories } from "./shore-accessories.mjs";
-import { propKit } from "./shore-props.mjs";
+import { propKit, propMount } from "./shore-props.mjs";
 import { brush, paintVertex, paintFragment } from "./render/paint.mjs";
 import { pen, prepen, strokePart } from "./render/surface-ink.mjs";
 import { spiritPaths } from "./render/spirits.mjs";
@@ -574,6 +574,11 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     const bust = !route && framing === "portrait";
     const wearing = wornAccessories(id, fates, held || bust);
     model.dress(wearing, bust ? turn > .2 : null);
+    const handingOff = transfer || route?.trading || figure?.dataset.offering ||
+      !!figure?.closest?.('[data-shore-meeting="give"]');
+    const shown = handingOff ? props.filter(p => p.slot === "shield") : props;
+    model.holding.R = !resting && (wearing.includes("walking-staff") || shown.some(p => propMount(p.item).bone === "Hand.R"));
+    model.holding.L = !resting && shown.some(p => propMount(p.item).bone !== "Hand.R");
     const grip = model.pose(time, name, prior, mix, resting ? null : acting, reach, {
       turn, ray: route?.ray, portraitWeights: faceWeights, faceMix, eyeWeights: eyes,
     }, climb, planted ? { weight: planted, grade: steps.grade, feet: steps.feet.map(foot => {
@@ -602,9 +607,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     const aside = Math.max(-1, Math.min(1, 4 * (c * ahead(0) + s * ahead(2)) + .2)) || 0;
     sideNow = sideNow == null ? aside : sideNow + (aside - sideNow) * settle(.35);
     const accessories = kit(model, wearing);
-    const handingOff = transfer || route?.trading || figure?.dataset.offering ||
-      !!figure?.closest?.('[data-shore-meeting="give"]');
-    const mountedProps = propsKit(model, grip, handingOff ? props.filter(p => p.slot === "shield") : props, combat);
+    const mountedProps = propsKit(model, grip, shown, combat);
     renderActor.hasHeld = mountedProps.hasHeld || mountedProps.some(p => p.item === held);
     if (!route && !bust && mountedProps.some(p => p.bone === "Hand.R"))
       framing = Math.min(framing, combat ? .64 : .76);

@@ -47,7 +47,7 @@ export function accessoryKit(gl, bind, onReady) {
     for (const name of names) {
       if (!mounts[name]) continue;
       if (!ready.has(name)) load(name);
-      const kit = ready.get(name), raw = kit && model.bone(mounts[name]);
+      const kit = ready.get(name), raw = kit && (model.bone("Hold.R") ?? model.bone(mounts[name]));
       if (raw) worn.push({ ink: kit.ink, draw: kit.rig.draw, matrix: orientStaff(raw) });
     }
     for (const wrap of model.dress(names)) {

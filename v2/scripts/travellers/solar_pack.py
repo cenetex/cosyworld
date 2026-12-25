@@ -178,11 +178,11 @@ def gaiters(trim, key):
             knee = [14, 59, -0.3] if side == "L" else [-8.6, 59, 4.5]
             trim.lathe(
                 [
-                    (-21, 6.6, 6.8, 0),
-                    (-18, 6.9, 7.0, 0),
-                    (-16, 8.62, 8.4, 0),
-                    (-13, 8, 8, 0),
-                    (-9, 9.1, 8.8, 0),
+                    (-21, 6.6, 6.8, -4.6),
+                    (-18, 6.9, 7.0, -4.5),
+                    (-16, 8.3, 8.4, -4.2),
+                    (-13, 8, 8.2, -3.6),
+                    (-9, 8.7, 8.6, -2.4),
                     (0, 8.8, 8.8, 0),
                 ],
                 color,
@@ -191,6 +191,8 @@ def gaiters(trim, key):
                 knee,
                 fold=0.085,
             )
+            hem = trim.parts[-1][0]
+            hem[:, 0] += 0.01 * (x - 0.5 * sign - knee[0]) * np.clip((knee[1] - hem[:, 1] * 100) / 18, 0, 1.1)
             trim.bead(knee, [8.9, 9, 8.9], color, thigh, 14)
             trim.lathe(
                 [(-1, 8.9, 8.9, 0), (7, 9.2, 9.4, 0), (16, 8.2, 8.2, 0)],
@@ -200,7 +202,7 @@ def gaiters(trim, key):
                 knee,
                 fold=0.065,
             )
-            trim.loop(np.array(knee) - [0, 19, 0], [7.1, 7.2], 0.72, "a16a37", shin, axis=1)
+            trim.loop([x - 0.5 * sign, 40, knee[2] - 4.5], [7.1, 7.2], 0.72, "a16a37", shin, axis=1)
         t = np.linspace(0, 1, 26)
         for turn in (-1, 1):
             a = 3 * np.pi * t * turn + (np.pi if turn < 0 else 0)
