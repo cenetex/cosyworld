@@ -120,3 +120,16 @@ it("draws the bow to the cheek, looses and recovers without dropping the bow arm
   expect(sample(absorbed)("Hand.L")[2]).toBeLessThan(front - .04);
   rig.dispose();
 });
+
+it("holds a landed blow before settling and keeps an idle spear upright", () => {
+  const { pose, duration, hold } = cue("moth", "resolve");
+  expect(pose).toBe("ready");
+  const from = combatJoints("moth", "hit", false), to = combatJoints("moth", pose, false);
+  const motion = { start: 0, duration, hold, from, to };
+  expect(sampleJoints(motion, duration * hold * .9).Chest).toEqual(from.Chest);
+  expect(sampleJoints(motion, duration)).toBe(to);
+  const spear = ["any-spear"];
+  expect(combatJoints("greek-guard", "ready", false, spear).level).toBe(0);
+  expect(combatJoints("greek-guard", "attack", false, spear, "spear").level).toBe(1);
+  expect(combatJoints("greek-guard", "attack", false, [], "unarmed").level).toBe(0);
+});

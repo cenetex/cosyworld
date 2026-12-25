@@ -709,7 +709,8 @@ async function meetings() {
       const shot = stage.dataset.shoreShot;
       if (shot && !shots[shot]) {
         const [a,b] = pair.map(el => el.getBoundingClientRect());
-        if (shot === "shoulder" && a.height > b.height * 1.3) shots.shoulder = true;
+        if (shot === "fight" && Math.min(a.x + a.width / 2, b.x + b.width / 2) > 0 &&
+            Math.max(a.x + a.width / 2, b.x + b.width / 2) < innerWidth) shots.fight = true;
         if (shot === "talk" && !traversing() &&
             a.x+a.width/2 > innerWidth*.12 && b.x+b.width/2 < innerWidth*.88 &&
             a.x+a.width/2 < innerWidth*.48 && b.x+b.width/2 > innerWidth*.52) shots.talk = true;
@@ -765,9 +766,9 @@ async function meetings() {
       await playMeeting(gate, kind, () =>
         window.meetingShots.talk && window.exchangeTest.walking.includes("talk"));
     } else if (kind === "attack") {
-      await gate.evaluate(() => { delete window.meetingShots.shoulder; });
+      await gate.evaluate(() => { delete window.meetingShots.fight; });
       await playMeeting(gate, kind, () =>
-        window.meetingShots.shoulder && window.exchangeTest.strikes.length === 4);
+        window.meetingShots.fight && window.exchangeTest.strikes.length === 4);
     } else if (kind === "give") {
       await playMeeting(gate, kind, () => window.exchangeTest.wine.includes("guard"));
     } else await readyActionButton(gate, kind).click();

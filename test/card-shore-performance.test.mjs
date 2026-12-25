@@ -93,8 +93,8 @@ it("only animates speech while a line is typing", () => {
 });
 
 it.each([
-  ["spear", "hit", 2.25, 2.04], ["bow", "hit", 2.6, 2.6],
-  ["spear", "guarded", 2.54, 2.33], [undefined, "hit", 1.06, .82],
+  ["spear", "hit", 2.12, 1.91], ["bow", "hit", 2.6, 2.6],
+  ["spear", "guarded", 2.33, 2.12], [undefined, "hit", 1.06, .82],
 ])("sets the reach for %s against a %s", (weapon, outcome, ready, contact) => {
   const { state, frame } = castAt("greek-gate", ["vale", guard]);
   frame(0);
@@ -108,4 +108,14 @@ it.each([
   cue.strike = { actor: "vale", timing: BEAT_MS, start: cue.duration, scale: 1 };
   expect(gap(BEAT_MS.recoil)).toBeCloseTo(contact);
   expect(gap(1000)).toBeCloseTo(ready);
+});
+
+it("turns a guard and the one behind them to the foe", () => {
+  const { state, frame } = castAt("greek-gate", ["vale", "greek-antigone", guard]);
+  frame(0);
+  const cue = state.meeting = meeting(state.actors, "greek-antigone", "vale", "fight", 0, 1,
+    { kind: "intercept", actorId: "greek-antigone", targetId: "vale", resolve: { vale: 4, "greek-antigone": 4, [guard]: 4 } });
+  const [ward, shield, foe] = frame(cue.duration + 1);
+  expect(ward.restTurn).toBeCloseTo(shield.restTurn);
+  expect(Math.sign(ward.restTurn)).toBe(Math.sign(foe.home.x - ward.point.x));
 });

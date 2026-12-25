@@ -47,13 +47,15 @@ function balance(pose, { id, held }) {
 }
 
 const smooth = t => t * t * (3 - 2 * t);
-const channels = ["thrust", "block", "draw", "load", "reach", "aim", "bind", "loose"];
+const channels = ["thrust", "block", "draw", "load", "reach", "aim", "bind", "loose", "level", "drop"];
 
 export function combatJoints(id, stance, held, mounts = [], weapon) {
-  const shield = mounts.includes("Forearm.L");
+  const shield = mounts.includes("Forearm.L"), armed = !!weapon;
   weapon ??= mounts.includes("Hand.L") ? "bow" : mounts.some(key => key.endsWith("-spear"))
     ? "spear" : shield ? "shield" : "unarmed";
   const bow = weapon === "bow", spear = weapon === "spear";
+  const level = +(spear && armed);
+  held ||= mounts.includes("Grip");
   const load = stance === "threaten", guard = stance === "guard";
   const [lean, twist, nod, upper, lower, off, elbow, wings, knees, shift] =
     bow && (load || stance === "attack") ? [3, -37, -3, 64, 153, 86, 103, 16, 9, 0] :
@@ -69,7 +71,7 @@ export function combatJoints(id, stance, held, mounts = [], weapon) {
   const tilt = shift * rad * (id === "keeper" ? 0.76 : 1);
   const drop = height * (Math.cos(knees * rad) * Math.cos(tilt) - 1);
   const pose = {
-    weapon, shield, loose: +(bow && strike), thrust: +strike, block: +guard, load: +load, bind: 0,
+    weapon, shield, level, drop: 0, loose: +(bow && strike), thrust: +strike, block: +guard, load: +load, bind: 0,
     draw: +(bow && load), release: bow && strike ? 1 : -1, aim: +(bow && (load || strike)),
     reach: +(braced && !pip && id !== "keeper"),
     Hips: [0, 0, 0, drop, height * Math.sin(tilt)],
@@ -136,6 +138,8 @@ export function combatCue(id, { beat, phase, blend, timing }) {
     if (target)
       return cue(beat.outcome === "guarded" ? "guard" : "hit", timing.hitStop);
   }
+  if (phase === "resolve" && beat.kind === "attack" && target && beat.outcome !== "guarded")
+    return { ...cue("ready", timing.back * 1.5), hold: .3 };
   if (phase === "resolve" && beat.kind === "attack" && (actor || target))
     return cue(
       target && beat.outcome === "guarded" ? "guard" : "ready",
@@ -148,7 +152,8 @@ export function combatCue(id, { beat, phase, blend, timing }) {
 
 export function sampleJoints(cue, now) {
   if (!cue || !cue.duration || now >= cue.start + cue.duration) return cue?.to;
-  const t = Math.max(0, (now - cue.start) / cue.duration);
+  const { hold = 0 } = cue;
+  const t = Math.max(0, ((now - cue.start) / cue.duration - hold) / (1 - hold));
   const target = targets.get(cue.to);
   const stance = target?.stance;
   const attack = stance === "attack";
