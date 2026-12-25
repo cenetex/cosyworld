@@ -139,40 +139,35 @@ try {
         await page.locator(".action-beat-cards [data-recipe]").count(),
         expected.recipe ? 1 : 0,
       );
-      const canAccept = legalActions(world).some((a) => a.kind === "accept" && a.box === id && !a.curse);
-      const button = page.locator(canAccept ? '#card-actions [data-action="accept"]' : '#card-actions [data-blocked="gate"]');
-      if (canAccept) {
-        assert(await button.isEnabled());
-        assert.match(await button.getAttribute("aria-label"), /^Accept quest\. /u);
-      } else {
-        assert.equal(await button.count(), 1);
-        assert.equal(await button.textContent(), "");
-        assert(await button.isDisabled());
-        assert.equal(
-          await button.getAttribute("aria-label"),
-          `Locked. ${expected.text}`,
-        );
-        assert.equal(await button.getAttribute("data-tap-verb"), null);
-        assert.equal(
-          await page.locator("#action-beat").getAttribute("data-card-tap"),
-          "",
-        );
-        assert.equal(
-          await button.evaluate((n) => getComputedStyle(n.parentElement).display),
-          "contents",
-          "no separate button row",
-        );
-        await button.click({ force: true });
-        await button.dispatchEvent("click");
-        await page.locator(`#hand [data-card="${id}"]`).focus();
-        await page.keyboard.press("Enter");
-        await page.keyboard.press("Enter");
-        assert.equal(await button.textContent(), "");
-        assert.equal(
-          await page.locator('#card-actions [data-action="gate"]').count(),
-          0,
-        );
-      }
+      assert(!legalActions(world).some((a) => a.kind === "accept" && a.box === id && !a.curse), "a box asks for no Accept");
+      const button = page.locator('#card-actions [data-blocked="gate"]');
+      assert.equal(await button.count(), 1);
+      assert.equal(await button.textContent(), "");
+      assert(await button.isDisabled());
+      assert.equal(
+        await button.getAttribute("aria-label"),
+        `Locked. ${expected.text}`,
+      );
+      assert.equal(await button.getAttribute("data-tap-verb"), null);
+      assert.equal(
+        await page.locator("#action-beat").getAttribute("data-card-tap"),
+        "",
+      );
+      assert.equal(
+        await button.evaluate((n) => getComputedStyle(n.parentElement).display),
+        "contents",
+        "no separate button row",
+      );
+      await button.click({ force: true });
+      await button.dispatchEvent("click");
+      await page.locator(`#hand [data-card="${id}"]`).focus();
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Enter");
+      assert.equal(await button.textContent(), "");
+      assert.equal(
+        await page.locator('#card-actions [data-action="gate"]').count(),
+        0,
+      );
       const fits = await text.evaluate((n) => {
         const r = document.createRange();
         r.selectNodeContents(n);
@@ -243,11 +238,7 @@ try {
       );
       if (id === "willows-paddle") {
         assert.equal(expected.text, "Lay a rope at the Crumbling Bank");
-        await button.click();
-        await page.waitForFunction((key) => {
-          const w = JSON.parse(localStorage.getItem(key));
-          return w.actors.vale.want?.from === "quest:box:willows-paddle";
-        }, key);
+        assert.equal(after.quests.vale.want, null, "a tapped box gives no quest");
       }
       assert.deepEqual(errors, []);
       await page.close();
