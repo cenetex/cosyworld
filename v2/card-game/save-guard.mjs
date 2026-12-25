@@ -45,6 +45,8 @@ let readBack;
 export function sealSave(world, { encode, read }, again = false) {
   let text;
   try {
+    if (again && readBack?.read === read && JSON.stringify(world) === readBack.text)
+      return readBack.text;
     text = encode(world);
   } catch (cause) {
     throw new SaveFault("invariant", "encode", cause);
@@ -58,6 +60,12 @@ export function sealSave(world, { encode, read }, again = false) {
   return text;
 }
 
+let lastWritten;
+const headOf = (text) => {
+  if (lastWritten?.text === text) return lastWritten.head;
+  const { run, revision } = JSON.parse(text);
+  return { run, revision };
+};
 const sameRun = (a, b) =>
   a.run?.seed === b.run?.seed && a.run?.id === b.run?.id;
 
@@ -73,7 +81,7 @@ export function writeSave(storage, key, world, codec, expected, mode = "play") {
   try {
     const current = expected === undefined ? storage.getItem(key) : expected;
     if (current !== null && mode !== "reset" && mode !== "migrate" && Number.isSafeInteger(world.revision)) {
-      const stored = JSON.parse(current);
+      const stored = headOf(current);
       if (!sameRun(world, stored) || !Number.isSafeInteger(stored.revision) ||
           stored.revision > world.revision ||
           (stored.revision === world.revision && expected === undefined && current !== text))
@@ -98,6 +106,7 @@ export function writeSave(storage, key, world, codec, expected, mode = "play") {
   } catch (cause) {
     throw faultOf(cause, "storage", "write");
   }
+  lastWritten = { text, head: { run: world.run && { ...world.run }, revision: world.revision } };
   return text;
 }
 

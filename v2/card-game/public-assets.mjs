@@ -507,6 +507,8 @@ const files = [
   "world/catalog.mjs",
   "world/create.mjs",
   "world/install.mjs",
+  "world/choice-index.mjs",
+  "world/reads.mjs",
   "world/resident-life.mjs",
   "world/boxes.mjs",
   "world/arcana.mjs",

@@ -1124,7 +1124,7 @@ async function persistHeldChoice(item) {
     holdingChoice = false;
     selectionRevision = world.revision;
     queueDiscoveries();
-    render();
+    if (sharedSession) render();
   }
 }
 function heldSelection() {

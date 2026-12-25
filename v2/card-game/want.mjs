@@ -1,3 +1,4 @@
+import { withReads } from "./world/reads.mjs";
 import { keepsOriginalHome } from "./world/tarot-stories.mjs";
 import { rememberHelp, shareWithHolder } from "./world/holder-tarot.mjs";
 import { BOARDY, connectedHumans } from "./boardyai.mjs";
@@ -388,7 +389,9 @@ export function shieldlessWant(s, id) {
     .sort((a, b) => hops(here, a.at) - hops(here, b.at) || a.f.shield.localeCompare(b.f.shield));
   return open.length ? newWant("item", open[0].f.shield, s.turn) : null;
 }
-export function stagedNext(s, id, previous = null) {
+export const stagedNext = (s, id, previous = null) =>
+  withReads(() => readStagedNext(s, id, previous));
+function readStagedNext(s, id, previous) {
   const shield = shieldlessWant(s, id);
   if (shield) return shield;
   const crown = crownWant(s, id) ?? heirloomWant(s, id);
@@ -454,14 +457,9 @@ export function installWants(s) {
 // With `wide`, nothing near is left, so anyone known and anything they hold
 // counts, seen or not and wherever they are: a want may be a mystery a while.
 // A resident's pursuit needs a way there, so it keeps to the known.
-export function wantCandidates(
-  s,
-  actor,
-  api,
-  previous = null,
-  wide = false,
-  anywhere = false,
-) {
+export const wantCandidates = (s, actor, api, previous = null, wide = false, anywhere = false) =>
+  withReads(() => readWantCandidates(s, actor, api, previous, wide, anywhere));
+function readWantCandidates(s, actor, api, previous, wide, anywhere) {
   const a = s.actors[actor];
   const carried = api.carried(actor);
   // Something valued at the minimum is never wanted.

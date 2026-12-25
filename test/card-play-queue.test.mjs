@@ -36,6 +36,23 @@ describe("plays queued during dialogue", () => {
     expect(queue.flush()).toBe(false);
   });
 
+  it("redraws only for a play that has to wait", () => {
+    let ready = true;
+    const changed = vi.fn(), perform = vi.fn();
+    const queue = createPlayQueue({ ready: () => ready, play: perform, changed });
+    queue.submit({ key: "now" }, 4);
+    expect(perform).toHaveBeenCalledExactlyOnceWith({ key: "now" }, 4);
+    expect(changed).not.toHaveBeenCalled();
+    expect(queue.pending).toBe(null);
+    ready = false;
+    queue.submit({ key: "later" }, 5);
+    expect(changed).toHaveBeenCalledTimes(1);
+    ready = true;
+    queue.flush();
+    expect(perform).toHaveBeenCalledTimes(2);
+    expect(changed).toHaveBeenCalledTimes(2);
+  });
+
   it("allows a queued play to be replaced or cleared as a pairing changes", () => {
     let ready = false;
     const perform = vi.fn();

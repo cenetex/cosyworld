@@ -448,8 +448,12 @@ export function createPlayQueue({ ready, play, changed = () => {} }) {
   }
   return {
     submit(action, revision) {
+      const waited = pending;
       pending = { action, revision };
-      if (!flush()) changed(pending);
+      if (!ready(action)) return changed(pending);
+      if (waited) return void flush();
+      pending = null;
+      play(action, revision);
     },
     flush,
     clear,

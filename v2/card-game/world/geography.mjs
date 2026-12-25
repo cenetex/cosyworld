@@ -36,6 +36,7 @@ import { coordinateScenery } from "./elysium-coordinates.mjs";
 import { isNight } from "../level-tiers.mjs";
 import { carriesTravelLamp } from "./items.mjs";
 import { lampNeeded, pathIsLit } from "./trail-light.mjs";
+import { factOf, withReads } from "./reads.mjs";
 import { advance, approachTrail, returnTrail, sheltered } from "./return-trail.mjs";
 import { expeditionLightRoutes, expeditionLocksExits, isWildernessRoom, wildernessDoor, wildernessGateExits, wildernessScenery } from "./wilderness.mjs";
 import { isHeldAtPlace } from "./mythic-odyssey.mjs";
@@ -157,6 +158,11 @@ function unassistedExits(s, here, open, actor) {
   });
 }
 function travelExits(s, place, actor, previous, withGuide, light, allowTrailGate = light || !isNight(s)) {
+  const key = `${place}|${actor}|${previous}|${withGuide}|${light}|${allowTrailGate}|${homeVoyage}`;
+  return withReads(() => factOf(s, "exits", key, () =>
+    readTravelExits(s, place, actor, previous, withGuide, light, allowTrailGate))).slice();
+}
+function readTravelExits(s, place, actor, previous, withGuide, light, allowTrailGate) {
   if (expeditionLocksExits(s, place, actor) || (actor && isHeldAtPlace(s, place, actor))) return [];
   const ways = [...ordinaryExits(s, place, actor, previous, withGuide)];
   // A guardable way, and the way back through it (rules 100).

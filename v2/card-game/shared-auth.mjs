@@ -21,7 +21,7 @@ export async function request(path, body, headers = {}) {
       ...(body === undefined ? {} : { "Content-Type": "application/json" }),
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(path === "/auth/account" ? 6000 : 15000),
   });
   const result = await response.json().catch((error) => {
     if (path === "/auth/account" && response.status === 404)

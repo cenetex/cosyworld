@@ -2,6 +2,20 @@ export const TRAVEL_MS = 420;
 export const TRAVEL_EASE = "cubic-bezier(.45,0,.2,1)";
 export const TRAVEL_LAYER = 9;
 export const TAP_GUARD_MS = 250;
+export function createTapGuard() {
+  let last = -Infinity, acted = false;
+  return {
+    refuses(at, action) {
+      if ((action || acted) && at - last < TAP_GUARD_MS) return true;
+      last = at;
+      acted = action;
+      return false;
+    },
+    clear() {
+      last = -Infinity;
+    },
+  };
+}
 export const DISSOLVE_MS = 440;
 export const DISSOLVE_STAGGER_MS = 40;
 export const DISSOLVE_EASE = "cubic-bezier(.4,0,.6,1)";

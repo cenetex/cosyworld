@@ -124,6 +124,8 @@ const RULES = [
   "world/catalog.mjs",
   "world/create.mjs",
   "world/install.mjs",
+  "world/choice-index.mjs",
+  "world/reads.mjs",
   "world/resident-life.mjs",
   "world/geography.mjs",
   "world/trail-light.mjs",
