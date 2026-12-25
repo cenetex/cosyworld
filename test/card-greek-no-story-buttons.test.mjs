@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
-import { decodeSave, legalActions, play } from "../v2/card-game/world.mjs";
+import { lastPlayerTalk } from "../v2/card-game/conversation.mjs";
+import { decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
 import { greekStart, traveler } from "./helpers/open-door.mjs";
 import { endStandoff } from "./helpers/standoff.mjs";
 import "./helpers/still-cast.mjs";
@@ -90,10 +91,13 @@ describe("Greek story choices are plain plays", () => {
     const choiceId = `${stem}-first-answer`;
     const t = traveler(greekStart()).move("harbor", "troezen").talk(`${stem}-first`);
     t.act("talk", { target: `${stem}-first` });
-    const old = structuredClone(t.s);
+    const old = decodeSave(encodeSave(t.s));
     const turn = old.packs["greek-drama"].receipts[choiceId];
     expect(turn).toBe(old.turn);
     const entry = old.log.findLast((e) => e.verb === "talk" && e.turn === turn);
+    expect(lastPlayerTalk(old, "vale", `${stem}-first`)).toEqual({
+      actorId: "vale", turn, seq: entry.seq, locationId: "greek-troezen",
+    });
     Object.assign(entry, {
       verb: "choose",
       packId: "greek-drama",
@@ -104,6 +108,9 @@ describe("Greek story choices are plain plays", () => {
     old.conversations = old.conversations.map((row) =>
       row.company === entry.seq ? { ...row, company: row.seq } : row,
     );
+    expect(() => decodeSave(JSON.stringify(old)))
+      .toThrow(expect.objectContaining({ check: "conversations" }));
+    for (const row of old.conversations) delete row.last;
     const loaded = decodeSave(JSON.stringify(old));
     expect(loaded.log.find((e) => e.seq === entry.seq)).toMatchObject({
       verb: "choose",
@@ -111,5 +118,6 @@ describe("Greek story choices are plain plays", () => {
       targetId: `${stem}-first`,
     });
     expect(loaded.packs["greek-drama"].choices[`${stem}-outcome`]).toBe("first");
+    expect(decodeSave(encodeSave(loaded))).toEqual(loaded);
   });
 });

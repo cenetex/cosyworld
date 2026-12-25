@@ -115,6 +115,7 @@ it.each(scenes)(
       Object.assign(gift, { verb: "give", itemId: prop, accepted: true });
       old.conversations = old.conversations.flatMap((row) => {
         if (row.seq === gift.seq) return [];
+        delete row.last;
         if (row.company === gift.seq) row.company = row.seq;
         return [row];
       });
