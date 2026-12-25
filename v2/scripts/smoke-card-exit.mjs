@@ -192,19 +192,19 @@ try {
       "kept",
       "Vale keeps his node",
     );
-    // Ghosts are released: many plays keep few nodes beyond the shown caption's.
+    // Ghosts are released: many plays keep few nodes that left the page.
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Performance.enable");
-    const nodes = async () => {
+    const left = async () => {
       await cdp.send("HeapProfiler.collectGarbage");
       const { metrics } = await cdp.send("Performance.getMetrics");
-      const caption = await page.evaluate(() => {
-        const walk = document.createTreeWalker(document.querySelector("#beat-captions"));
-        let shown = 0;
-        while (walk.nextNode()) shown++;
-        return shown;
+      const live = await page.evaluate(() => {
+        const walk = document.createTreeWalker(document);
+        let count = 1;
+        while (walk.nextNode()) count++;
+        return count;
       });
-      return metrics.find((metric) => metric.name === "Nodes").value - caption;
+      return metrics.find((metric) => metric.name === "Nodes").value - live;
     };
     const trip = async () => {
       for (const place of ["behind-station", "station"]) {
@@ -217,10 +217,27 @@ try {
     await settled();
     await ready();
     await trip();
-    const start = await nodes();
+    await page.evaluate(() => {
+      window.fallen = [];
+      new MutationObserver((records) => {
+        for (const { addedNodes } of records)
+          for (const node of addedNodes)
+            if (node.classList?.contains("beat-ghost"))
+              window.fallen.push(new WeakRef(node));
+      }).observe(document.querySelector(".play-dock"), { childList: true, subtree: true });
+    });
+    const start = await left();
     for (let i = 0; i < 5; i++) await trip();
-    const grown = (await nodes()) - start;
+    let grown, kept;
+    for (let i = 0; i < 90; i++) {
+      grown = (await left()) - start;
+      kept = await page.evaluate(() => window.fallen.filter((ghost) => ghost.deref()).length);
+      if (grown < 60 && !kept) break;
+      await page.waitForTimeout(1000);
+    }
+    assert(await page.evaluate(() => window.fallen.length) >= 10, "cards fall on every trip");
     await cdp.detach();
+    assert.equal(kept, 0, "every ghost is released");
     assert(grown < 60, `Falling ghosts are released: ${grown} nodes kept`);
     // Another tab's world in this one's place shows no exit.
     await watch();
