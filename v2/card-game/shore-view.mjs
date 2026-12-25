@@ -345,6 +345,7 @@ export function createShoreView({
     if (streamed) {
       const realm = await import("./realm-geometry.mjs");
       current();
+      if (!device.rooms) realm.warmRooms(canvas.getContext("webgl2"));
       let count = neighbors.length;
       do {
         made = await realm.prepareRealm(site, local, trip, cache, neighbors.slice(0, count), roads, terrain.views, breathe);

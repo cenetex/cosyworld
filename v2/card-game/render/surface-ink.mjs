@@ -1,4 +1,4 @@
-import { glState, link } from "./tracing.mjs";
+import { glState, link, prelink } from "./tracing.mjs";
 
 function strokeLevel(id, kind, points, grain) {
   if (kind === "face") {
@@ -238,6 +238,10 @@ export function strokePart(material, mesh, paths) {
     count: ids.length,
     paths: paths.map(path => ({ ...path, points: path.points.map(i => index.get(i)) })),
   };
+}
+
+export function prepen(gl) {
+  prelink(gl, [vertex, fragment], [scatterVertex, scatterFragment]);
 }
 
 export function pen(gl) {

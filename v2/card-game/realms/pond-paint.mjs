@@ -1,7 +1,7 @@
 import { waveShader } from "./ocean.mjs";
 const identity = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
 import { amber, skyPalette } from "../stage-palette.mjs";
-import { link } from "../render/tracing.mjs";
+import { link, prelink } from "../render/tracing.mjs";
 import { brush as loadBrush } from "../render/paint.mjs";
 import { flameLights, nearFlames, shade, sunMap } from "./stage-shadows.mjs";
 import { constellations } from "./constellations.mjs";
@@ -589,7 +589,12 @@ export function packContacts(source, target) {
   return size / 4;
 }
 
+export function prepainter(gl) {
+  prelink(gl, [screen, sky], [penVertex, penFragment], [model, paint]);
+}
+
 export function painter(gl) {
+  prepainter(gl);
   const supports = new Float32Array(24);
   const skyPass = link(gl, screen, sky),
     lines = link(gl, penVertex, penFragment),

@@ -138,24 +138,38 @@ void main(){
   pixel=vec4(mix(wash,dark,line)*alpha,alpha);
 }`;
 
-export function link(gl, vert, source, feedback) {
+const started = new WeakMap();
+function begin(gl, vert, source, feedback) {
   const p = gl.createProgram();
-  for (const [type, text] of [
-    [gl.VERTEX_SHADER, vert],
-    [gl.FRAGMENT_SHADER, source],
-  ]) {
+  const shaders = [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, source]].map(([type, text]) => {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, text);
     gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
-      throw Error(gl.getShaderInfoLog(shader));
     gl.attachShader(p, shader);
-    gl.deleteShader(shader);
-  }
+    return shader;
+  });
   if (feedback) gl.transformFeedbackVaryings(p, [feedback], gl.INTERLEAVED_ATTRIBS);
   gl.linkProgram(p);
+  return { p, shaders };
+}
+
+export function prelink(gl, ...sources) {
+  if (!started.has(gl)) {
+    started.set(gl, new Map());
+    gl.canvas.addEventListener?.("webglcontextlost", () => started.delete(gl));
+  }
+  const waiting = started.get(gl);
+  for (const [vert, source, feedback] of sources)
+    if (!waiting.has(vert + source)) waiting.set(vert + source, begin(gl, vert, source, feedback));
+}
+
+export function link(gl, vert, source, feedback) {
+  const waiting = started.get(gl), made = waiting?.get(vert + source);
+  waiting?.delete(vert + source);
+  const { p, shaders } = made ?? begin(gl, vert, source, feedback);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS))
-    throw Error(gl.getProgramInfoLog(p));
+    throw Error([gl.getProgramInfoLog(p), ...shaders.map(shader => gl.getShaderInfoLog(shader))].filter(Boolean).join("\n"));
+  for (const shader of shaders) gl.deleteShader(shader);
   gl.useProgram(p);
   return p;
 }
@@ -179,14 +193,22 @@ function pipeline(gl, source) {
     gl.uniform1f(pressure, weight * Math.min(1.35, Math.max(0.75, h / 980)));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
-  pass.dispose = () => gl.deleteProgram(p);
   return pass;
+}
+
+const tracers = new WeakMap();
+function tracing(gl) {
+  if (!tracers.has(gl)) {
+    prelink(gl, [screen, gradient], [screen, stroke]);
+    tracers.set(gl, { field: pipeline(gl, gradient), brush: pipeline(gl, stroke) });
+    gl.canvas.addEventListener?.("webglcontextlost", () => tracers.delete(gl));
+  }
+  return tracers.get(gl);
 }
 
 export function tracer(gl, target) {
   const source = gl.getParameter(gl.CURRENT_PROGRAM);
-  const field = pipeline(gl, gradient),
-    brush = pipeline(gl, stroke);
+  const { field, brush } = tracing(gl);
   const surface = gl.createFramebuffer(),
     lines = gl.createFramebuffer();
   const layers = [gl.createTexture(), gl.createTexture(), gl.createTexture()];
@@ -246,8 +268,6 @@ export function tracer(gl, target) {
   }
   return {
     dispose() {
-      field.dispose();
-      brush.dispose();
       for (const layer of layers) gl.deleteTexture(layer);
       gl.deleteFramebuffer(surface);
       gl.deleteFramebuffer(lines);
@@ -368,7 +388,7 @@ export function glState(gl) {
 }
 
 export function sceneTracer(gl) {
-  const field = pipeline(gl, gradient), brush = pipeline(gl, stroke);
+  const { field, brush } = tracing(gl);
   const lines = gl.createFramebuffer(), painted = gl.createFramebuffer();
   const edges = gl.createTexture(), color = gl.createTexture();
   const nearest = gl.createSampler();
@@ -443,8 +463,6 @@ export function sceneTracer(gl) {
       }
     },
     dispose() {
-      field.dispose();
-      brush.dispose();
       gl.deleteSampler(nearest);
       gl.deleteTexture(color);
       gl.deleteTexture(edges);

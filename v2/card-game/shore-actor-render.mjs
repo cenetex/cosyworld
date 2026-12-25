@@ -6,11 +6,11 @@ import { shoreRig } from "./shore-rig.mjs";
 import { accessoryKit, wornAccessories } from "./shore-accessories.mjs";
 import { propKit } from "./shore-props.mjs";
 import { brush, paintVertex, paintFragment } from "./render/paint.mjs";
-import { pen, strokePart } from "./render/surface-ink.mjs";
+import { pen, prepen, strokePart } from "./render/surface-ink.mjs";
 import { spiritPaths } from "./render/spirits.mjs";
 import { characterPaths } from "./render/portrait-paths.mjs";
 import { lampPaths } from "./render/lamp-paths.mjs";
-import { link, tracer } from "./render/tracing.mjs";
+import { link, prelink, tracer } from "./render/tracing.mjs";
 
 const vertex = `#version 300 es
 precision highp float;
@@ -374,6 +374,10 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
   const height = actorHeight(id);
   const human = id !== "moth" && id !== "keeper", limbed = id !== "moth";
   const parts = [];
+  if (!shaders.has(gl)) {
+    prelink(gl, [vertex, fragment, "inkPosition"]);
+    prepen(gl);
+  }
   const model = await shoreRig(gl, bytes, (material, _vao, mesh) => {
     const paths = shoreStrokes(id, material, mesh);
     if (paths.length) parts.push(strokePart(material, mesh, paths));

@@ -24,7 +24,7 @@ import { countryside, solarTerraces, surveyLand } from "./landscape/countryside.
 import { cloudSea } from "./landscape/clouds.mjs";
 import { floorMarks, floorMesh, floorSupport } from "./realms/stage-floor.mjs";
 import { project, unprojectFloor } from "./realms/pond-camera.mjs";
-import { painter } from "./realms/pond-paint.mjs";
+import { painter, prepainter } from "./realms/pond-paint.mjs";
 import { stagePalette } from "./stage-light-view.mjs";
 import { fadePalette } from "./stage-palette.mjs";
 import { smoothStep } from "./landscape/surfaces.mjs";
@@ -562,6 +562,8 @@ export function sceneryLights(lamps, camera, t, hour = 12, time = 0) {
   for (const light of strongest) light[3] *= smoothStep((weight(light) / cutoff - 1) * 8);
   return strongest;
 }
+
+export const warmRooms = prepainter;
 
 export function sharedRooms(gl) {
   const paint = painter(gl, true);
