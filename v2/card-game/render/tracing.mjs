@@ -270,6 +270,49 @@ export function tracer(gl, target) {
   };
 }
 
+function skipEmptyBinds(gl) {
+  const empty = new Set();
+  let unit = gl.getParameter(gl.ACTIVE_TEXTURE);
+  const { activeTexture, bindTexture, bindSampler } = gl;
+  const still = (key, value) => {
+    if (value) empty.delete(key);
+    else if (empty.has(key)) return true;
+    else empty.add(key);
+    return false;
+  };
+  gl.activeTexture = next => activeTexture.call(gl, unit = next);
+  gl.bindTexture = (kind, texture) => still(65536 * kind + unit, texture) || bindTexture.call(gl, kind, texture);
+  gl.bindSampler = (slot, sampler) => still(slot, sampler) || bindSampler.call(gl, slot, sampler);
+  return empty;
+}
+
+function rememberComplete(gl, watch, current) {
+  const names = new WeakMap(), parts = new WeakMap(), complete = new Set();
+  let count = 0;
+  const name = piece => names.get(piece) ?? (names.set(piece, ++count), count);
+  const attach = (kind, point, _, piece, level = 0) => {
+    const fbo = kind !== gl.READ_FRAMEBUFFER && current();
+    if (!fbo) return;
+    if (!parts.has(fbo)) parts.set(fbo, new Map());
+    parts.get(fbo).set(point, piece ? name(piece) + ":" + level : "");
+  };
+  watch("framebufferTexture2D", attach);
+  watch("framebufferRenderbuffer", (kind, point, target, piece) => attach(kind, point, target, piece));
+  for (const change of ["texImage2D", "texStorage2D", "renderbufferStorage", "deleteTexture", "deleteRenderbuffer"])
+    watch(change, () => complete.clear());
+  const check = gl.checkFramebufferStatus;
+  gl.checkFramebufferStatus = kind => {
+    const fbo = kind !== gl.READ_FRAMEBUFFER && current();
+    if (!fbo) return check.call(gl, kind);
+    const key = name(fbo) + "/" + [...parts.get(fbo) ?? []].join();
+    if (complete.has(key)) return gl.FRAMEBUFFER_COMPLETE;
+    const status = check.call(gl, kind);
+    if (status === gl.FRAMEBUFFER_COMPLETE) complete.add(key);
+    return status;
+  };
+  return complete;
+}
+
 const states = new WeakMap();
 export function glState(gl) {
   if (states.has(gl)) return states.get(gl);
@@ -301,7 +344,11 @@ export function glState(gl) {
   watch("enable", flag => flags.set(flag, true));
   watch("disable", flag => flags.set(flag, false));
   watch("deleteTexture", texture => texture && deleted.add(texture));
+  const empty = skipEmptyBinds(gl);
+  const complete = rememberComplete(gl, watch, () => values.get(gl.FRAMEBUFFER_BINDING));
   gl.canvas.addEventListener?.("webglcontextlost", () => {
+    empty.clear();
+    complete.clear();
     values.clear();
     flags.clear();
   });
