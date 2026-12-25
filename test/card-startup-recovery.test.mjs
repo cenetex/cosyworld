@@ -93,7 +93,7 @@ function startStubs({ online = true, tries = new Map(), blocked = false } = {}) 
   });
   const probe = vi.fn(async () => {
     if (!online) throw new Error("offline");
-    return { ok: true };
+    return { ok: true, arrayBuffer: async () => {} };
   });
   vi.stubGlobal("fetch", probe);
   vi.stubGlobal("addEventListener", vi.fn());
@@ -166,6 +166,16 @@ it("keeps the page while the server is out of reach, and loads when online", asy
   const [name, online] = globalThis.addEventListener.mock.calls[0];
   expect(name).toBe("online");
   online();
+  expect(reload).toHaveBeenCalledOnce();
+});
+
+it("asks for each file again before it loads, so a kept bad answer is replaced", async () => {
+  const { probe } = startStubs();
+  document.querySelectorAll = (selector) =>
+    selector.startsWith("link") ? [{ href: "http://localhost/a.mjs" }] : [];
+  failTable();
+  await start();
+  expect(probe.mock.calls.map(([url]) => url)).toContain("http://localhost/a.mjs");
   expect(reload).toHaveBeenCalledOnce();
 });
 

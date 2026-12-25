@@ -111,14 +111,20 @@ for (const target of targets) {
       const builds = new Set(page.match(/\.\/build\/[0-9a-f]{16}\//gu));
       assert.equal(builds.size, 1, `${url}: modules from one build`);
       const [build] = builds;
-      const entry = new URL(`/card-game/${build.slice(2)}entry.mjs`, base);
-      const { response: stamped, bytes: module } = await download(entry, { timeout: 30_000 });
-      assert.equal(stamped.status, 200, `${entry}: status`);
-      assert.match(stamped.headers.get("cache-control"), /immutable/u, `${entry}: caching`);
       assert(
-        module.equals(await readFile(new URL("../card-game/entry.mjs", import.meta.url))),
-        `${entry}: differs from this release`,
+        page.includes(`<script type="module" src="${build}start.mjs"></script>`),
+        `${url}: starts from its build`,
       );
+      for (const name of ["start.mjs", "entry.mjs"]) {
+        const module = new URL(`/card-game/${build.slice(2)}${name}`, base);
+        const { response: stamped, bytes: source } = await download(module, { timeout: 30_000 });
+        assert.equal(stamped.status, 200, `${module}: status`);
+        assert.match(stamped.headers.get("cache-control"), /immutable/u, `${module}: caching`);
+        assert(
+          source.equals(await readFile(new URL(`../card-game/${name}`, import.meta.url))),
+          `${module}: differs from this release`,
+        );
+      }
       actual = Buffer.from(
         page.replaceAll(build, "./").replaceAll(`${url.origin}/`, "https://lonelyforest.com/"),
       );
