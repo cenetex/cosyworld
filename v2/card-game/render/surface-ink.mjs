@@ -417,12 +417,10 @@ export function pen(gl) {
         if (!used || !(scale > 0) || !(h > 0)) return;
         const { width, height } = s.frame ?? gl.canvas;
         gl.useProgram(pipeline);
-        if (!s.perspective) {
-          gl.activeTexture(gl.TEXTURE7);
-          gl.bindSampler(7, null);
-          gl.bindTexture(gl.TEXTURE_2D, texture);
-          gl.activeTexture(gl.TEXTURE0);
-        }
+        gl.activeTexture(gl.TEXTURE7);
+        gl.bindSampler(7, null);
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.activeTexture(gl.TEXTURE0);
         gl.uniform2f(viewport, width, height);
         gl.uniform1f(
           pressure,
@@ -450,7 +448,7 @@ export function pen(gl) {
         );
         gl.bindVertexArray(null);
         gl.disable(gl.BLEND);
-        if (!s.perspective) release();
+        release();
       },
       dispose() {
         gl.deleteBuffer(vertices);

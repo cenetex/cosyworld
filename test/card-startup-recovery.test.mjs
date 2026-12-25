@@ -173,7 +173,7 @@ it("keeps the page while the server is out of reach, and loads when online", asy
 it("asks for each file again before it loads, so a kept bad answer is replaced", async () => {
   const { probe } = startStubs();
   document.querySelectorAll = (selector) =>
-    selector.startsWith("link") ? [{ href: "http://localhost/a.mjs" }] : [];
+    selector.startsWith("link") ? [{ href: "http://localhost/a.mjs", sheet: { cssRules: [1] } }] : [];
   failTable();
   await start();
   expect(probe.mock.calls.map(([url]) => url)).toContain("http://localhost/a.mjs");
@@ -185,6 +185,36 @@ it("never loops when the browser cannot count its tries", async () => {
   failTable();
   await start();
   expect(reload).not.toHaveBeenCalled();
+  expect(elements.get("dialogue-text").textContent).toBe("Try again");
+});
+
+it("counts a lost or hanging style sheet as a lost file, and never opens an unstyled table", async () => {
+  const { startTable } = await (startStubs(), import("../v2/card-game/start.mjs"));
+  const link = {
+    href: "http://localhost/style.css",
+    sheet: null,
+    addEventListener: vi.fn(),
+    remove: vi.fn(),
+  };
+  document.querySelectorAll = (selector) =>
+    selector.includes('"stylesheet"') ? [link] : [];
+  const open = vi.fn();
+  void startTable(open);
+  await vi.runAllTimersAsync();
+  expect(reload).toHaveBeenCalledOnce();
+  void startTable(open);
+  await vi.advanceTimersByTimeAsync(0);
+  link.addEventListener.mock.calls.findLast(([name]) => name === "error")[1]();
+  await vi.runAllTimersAsync();
+  expect(reload).toHaveBeenCalledTimes(2);
+  expect(link.remove).not.toHaveBeenCalled();
+  sessionStorage.setItem("cosyworld.start-tries", "3");
+  void startTable(open);
+  await vi.advanceTimersByTimeAsync(0);
+  link.addEventListener.mock.calls.findLast(([name]) => name === "load")[1]();
+  await vi.runAllTimersAsync();
+  expect(link.remove).toHaveBeenCalledOnce();
+  expect(open).not.toHaveBeenCalled();
   expect(elements.get("dialogue-text").textContent).toBe("Try again");
 });
 

@@ -55,7 +55,6 @@ export function spiritPaths(id, part, { positions }) {
       for (const i of [144, 468]) {
         mark("rim", i + 80, 20, 1, 2.9, dark);
         mark("iris", i + 140, 11, 1, 2.9, dark);
-        mark("honey", i + 171, 9, 1, 3.6, sun);
       }
   } else if (part === 0) {
     for (const side of [0, 408]) {
