@@ -168,10 +168,25 @@ function follow(mesh, graph, panel, seed, covered) {
     : [];
 }
 
+function foldInk({ colors }, { start, size }, dark) {
+  const cloth = Array.from({ length: size }, (_, k) => colors.subarray(3 * (start + k), 3 * (start + k) + 3))
+    .sort((a, b) => Math.min(...a) - Math.min(...b))[Math.floor(size * 0.75)];
+  if (Math.min(...cloth) < 0.3) return [1, dark, 0.8];
+  const shade = [0.58, 0.49, 0.56].map((v, j) => Math.round(255 * v * Math.min(1, cloth[j]) ** (1 / 2.2)));
+  return [0.8, "#" + shade.map((v) => v.toString(16).padStart(2, "0")).join(""), 0.75];
+}
+
+function reach(positions, points) {
+  let sum = 0;
+  const along = points.map((p, i) => i ? sum += Math.hypot(...[0, 1, 2].map((k) => positions[3 * p + k] - positions[3 * points[i - 1] + k])) : 0);
+  return along.map((v) => v / (sum || 1));
+}
+
 function threadLines(mesh, graph, panel, covered, add) {
   const { start, size, material } = panel;
   const { positions, normals } = mesh;
   const hair = material > 0;
+  const [weight, ink, depth] = hair ? [] : foldInk(mesh, panel, "#1c1120");
   const darkLock = hair && Math.sin(start * 1.79) < 0.08;
   const seeds = [];
   for (let i = start; i < start + size; i++) {
@@ -211,9 +226,9 @@ function threadLines(mesh, graph, panel, covered, add) {
       add(
         "cloth",
         points,
-        bright ? 2.4 : 3.4,
-        bright ? "#d9a878" : "#1c1120",
-        bright ? 0.2 : 0.8,
+        bright ? 2.4 : 3.4 * weight,
+        bright ? "#d9a878" : ink,
+        bright ? 0.2 : depth,
       );
     for (const k of points) {
       covered[k] = 1;
@@ -229,6 +244,7 @@ function pleatLines(mesh, panel, add) {
   const lanes = wrap ? rings : stride;
   const count = wrap ? stride : rings;
   const across = wrap ? stride : 1;
+  const [weight, ink, depth] = foldInk(mesh, panel, "#241520");
   const parts = [];
   for (let i = 1; i < lanes - 1; i++) {
     let bend = 0;
@@ -250,13 +266,17 @@ function pleatLines(mesh, panel, add) {
     const bright = bend > 0;
     const trim = wrap ? i % 4 : i % 2;
     const path = smoothRun(mesh.positions, points.slice(trim, count - (i % 3)));
-    add(
-      "cloth",
-      path,
-      bright ? 2.6 : 2.4 + (i % 3),
-      bright ? "#e8c896" : "#241520",
-      bright ? 0.2 : 0.8,
-    );
+    const whole = !wrap && !bright && path.length >= 0.6 * count;
+    const cut = whole ? reach(mesh.positions, path).findIndex((t) => t > 0.38 + 0.1 * (i % 3)) : path.length;
+    for (const [k, run] of [path.slice(0, cut), path.slice(cut)].entries())
+      add(
+        "cloth",
+        run,
+        bright ? 2.6 : (2.4 + ((i + k) % 3)) * weight,
+        bright ? "#e8c896" : ink,
+        bright ? 0.2 : depth,
+        whole && reach(mesh.positions, run),
+      );
     used.push(i);
     if (used.length >= Math.ceil(lanes / (wrap ? 3 : 5))) break;
   }
@@ -281,7 +301,7 @@ export function fiberPaths(mesh, actor) {
   const covered = new Uint8Array(graph.length);
   const parts = panels(mesh);
   let remaining = 1940;
-  function add(kind, points, width, color, opacity) {
+  function add(kind, points, width, color, opacity, along) {
     if (points.length < 3 || points.length > remaining) return;
     remaining -= points.length;
     const id =
@@ -294,7 +314,7 @@ export function fiberPaths(mesh, actor) {
       points.at(-1);
     const peak = 0.34 + 0.08 * (points[0] % 5);
     const pressure = points.map((_, i) => {
-      const t = i / (points.length - 1);
+      const t = along ? along[i] : i / (points.length - 1);
       const u = t < peak ? t / peak : (1 - t) / (1 - peak);
       return 0.08 + 0.92 * Math.sin(Math.PI * 0.5 * u) ** 1.5;
     });
