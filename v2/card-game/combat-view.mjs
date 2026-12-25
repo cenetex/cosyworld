@@ -588,7 +588,8 @@ export function createCombatView({
     if (phase === "telegraph") {
       pushIn();
       const actor = fighter(beat.actorId);
-      keepBelowCaption(add(actor, svgIcon(beat.kind)));
+      if (!stage.hasAttribute("data-shore-company"))
+        keepBelowCaption(add(actor, svgIcon(beat.kind)));
       stageExchange(beat, Object.keys(beat.resolve || {}));
       for (const el of stage.querySelectorAll("#cast > [data-battle-row]"))
         for (const move of el.getAnimations())
