@@ -83,7 +83,19 @@ export function planTrip(walk, region, { w, h, floor, slots, figures }, scenery,
   return plan;
 }
 
+export function hurryTrip(walk, elapsed) {
+  const taps = walk.taps ??= [];
+  if (taps.length < 3) taps.push(elapsed);
+}
+
 export function tripAt(walk, plan, ms) {
+  if (walk.taps) {
+    const elapsed = ms, ramp = 300;
+    for (const tap of walk.taps) {
+      const t = Math.max(0, elapsed - tap);
+      ms += t < ramp ? t * t / (2 * ramp) : t - ramp / 2;
+    }
+  }
   const step = shotAt(plan, ms);
   const q = plan.steps ? plan.steps.vale.paced(step.s) : step.s;
   return { ...step, q, u: walk.reverse ? 1 - q : q, done: ms >= plan.ms };

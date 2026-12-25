@@ -78,7 +78,7 @@ const updateCast = vi.hoisted(() => vi.fn());
 const clock = vi.hoisted(() => ({}));
 const frames = [], shots = [];
 const gpu = {
-  _init: () => 1, _add_batch: () => 1, _clear_terrain: vi.fn(),
+  _init: () => 1, _add_batch: () => 1, _clear_terrain: vi.fn(), _release_scene: vi.fn(),
   _frame(w, h) {
     frames.push(this.sceneData[4]);
     shots.push({ fog: this.fog, grade: this.grade, lamps: this.sceneData.slice(64, 96) });
@@ -120,16 +120,16 @@ function shoreScene(search = "?shore=3d&ink=0", gl = {}) {
     addEventListener() {}, dispatchEvent() {}, toggleAttribute: (name, on) => { marks[on ? "add" : "delete"](name); },
     setAttribute: name => { marks.add(name); }, removeAttribute: name => { marks.delete(name); },
   });
-  const stage = element(), canvas = element(), cast = element();
+  const stage = element(), canvas = element(), cast = element(), button = element();
   const globals = {
-    document: { ...element(), body: element(), getElementById: id => id === "shore-canvas" ? canvas : element() },
+    document: { ...element(), body: element(), getElementById: id => id === "shore-canvas" ? canvas : id === "shore-toggle" ? button : element() },
     location: { search }, window: {}, addEventListener() {}, devicePixelRatio: 1,
     requestAnimationFrame(cb) { tick = cb; return 1; }, cancelAnimationFrame() {}, ResizeObserver: class { observe() {} },
   };
   for (const [key, value] of Object.entries(globals)) vi.stubGlobal(key, value);
   const renderScene = vi.fn();
   const view = createShoreView({ stage, cast, renderScene, reducedMotion: { ...element(), matches: false }, getSelected: () => [], cardIsCovered: open, cardIsClosed: open });
-  return { stage, canvas, view, renderScene, tick: now => tick(now) };
+  return { stage, canvas, view, renderScene, button, tick: now => tick(now) };
 }
 
 it("renders the departing camera until the latest landscape is ready", async () => {
@@ -154,6 +154,34 @@ it("renders the departing camera until the latest landscape is ready", async () 
     tick(performance.now() + 200);
     expect(frames.at(-1)).toBe(3);
     expect(stage.dataset.shore).toBe("3");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it("drops the landscape and render targets when disabled and rebuilds on return", async () => {
+  try {
+    const { canvas, view, button, tick } = shoreScene();
+    const input = next(5, build);
+    gpu.ready = false;
+    view.render(input);
+    await vi.waitFor(() => expect(gpu.ready).toBe(true));
+    tick(performance.now());
+    expect(gpu.scenery.batches.length).toBeGreaterThan(0);
+    button.onclick();
+    view.render(input);
+    view.render(input);
+    expect(gpu._release_scene).toHaveBeenCalledTimes(1);
+    expect(gpu.scenery).toBeNull();
+    expect(gpu.landforms).toBeNull();
+    expect(canvas.width).toBe(1);
+    button.onclick();
+    view.render(input);
+    await vi.waitFor(() => expect(gpu.ready).toBe(true));
+    tick(performance.now() + 200);
+    expect(gpu.scenery.batches.length).toBeGreaterThan(0);
+    expect(canvas.width).toBeGreaterThan(1);
+    expect(canvas.hidden).toBe(false);
   } finally {
     vi.unstubAllGlobals();
   }
