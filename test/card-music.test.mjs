@@ -120,7 +120,7 @@ describe("songs that follow the player", () => {
     music.setStarted(true);
     await advance(1000);
     expect(new URL(audio.src).pathname).toMatch(/attic-1\.mp3$/);
-    expect(new URL(audio.src).searchParams.get("v")).toMatch(/^[a-f0-9]{64}$/);
+    expect(new URL(audio.src).searchParams.get("v")).toMatch(/^[a-f0-9]{16}$/);
     expect(audio.paused).toBe(false);
   });
 

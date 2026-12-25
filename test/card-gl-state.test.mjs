@@ -30,7 +30,33 @@ it("follows state as it is set and asks WebGL only once for it", () => {
   expect(state.live(paint)).toBe(true);
   gl.deleteTexture(paint);
   expect(state.live(paint)).toBe(false);
-  expect(gl.getParameter).toHaveBeenCalledTimes(1);
+  expect(gl.getParameter.mock.calls.filter(([key]) => key === "program")).toHaveLength(1);
   expect(gl.isEnabled).toHaveBeenCalledTimes(1);
   expect(glState(gl)).toBe(state);
+});
+
+it("skips only a repeated empty bind on the same unit", () => {
+  class Context {}
+  vi.stubGlobal("WebGL2RenderingContext", Context);
+  const gl = new Context(), bound = vi.fn();
+  for (const name of ["useProgram", "bindFramebuffer", "deleteFramebuffer", "viewport", "colorMask", "depthMask",
+    "depthFunc", "clearDepth", "pixelStorei", "enable", "disable", "deleteTexture", "activeTexture", "bindSampler"])
+    gl[name] = () => {};
+  let lose;
+  Object.assign(gl, { getParameter: () => 0, bindTexture: bound,
+    canvas: { addEventListener: (_, call) => { lose = call; } } });
+  glState(gl);
+  const paint = {};
+  gl.bindTexture(1, null);
+  gl.bindTexture(1, null);
+  expect(bound).toHaveBeenCalledTimes(1);
+  gl.activeTexture(3);
+  gl.bindTexture(1, null);
+  gl.bindTexture(1, paint);
+  gl.bindTexture(1, paint);
+  gl.bindTexture(1, null);
+  expect(bound).toHaveBeenCalledTimes(5);
+  lose();
+  gl.bindTexture(1, null);
+  expect(bound).toHaveBeenCalledTimes(6);
 });
