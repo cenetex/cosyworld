@@ -6,6 +6,7 @@ import { courseToward, transportPlace, VOYAGE } from "../pack-transport.mjs";
 import { places } from "./catalog.mjs";
 import { homeless } from "./forms.mjs";
 import { exits, visibleExits, sailingHome } from "./geography.mjs";
+import { forgetReads, withReads } from "./reads.mjs";
 
 // Geography identifies resources beyond the attic; each real trip keeps its gates.
 export const atticInterior = (() => {
@@ -34,7 +35,9 @@ function afterGateTalk(s, here, actor) {
   const guard = gate && gateGuard(s, here, gate.to, actor);
   if (!guard) return s;
   const preview = { ...s, gateOpen: { ...s.gateOpen } };
-  return openGateOnTalk(preview, actor, guard) ? preview : s;
+  const opened = openGateOnTalk(preview, actor, guard);
+  forgetReads(preview);
+  return opened ? preview : s;
 }
 
 export function movesTo(world, actor, to) {
@@ -65,7 +68,9 @@ export function movesTo(world, actor, to) {
 
 // Places an actor can route to now, for drawing a next want.
 // A resident kept to a range searches only within it (rules 100).
-export function reachable(s, actor, within = null) {
+export const reachable = (s, actor, within = null) =>
+  withReads(() => readReachable(s, actor, within));
+function readReachable(s, actor, within) {
   const from = s.actors[actor].place,
     seen = new Set([from]),
     queue = [from],
@@ -99,7 +104,9 @@ function readRouteBetween(s, from, target, actor = null, ways = exits) {
   return nearestRoute(s, from, [target], actor, ways);
 }
 
-export function nearestRoute(s, from, targets, actor = null, ways = exits) {
+export const nearestRoute = (s, from, targets, actor = null, ways = exits) =>
+  withReads(() => readNearestRoute(s, from, targets, actor, ways));
+function readNearestRoute(s, from, targets, actor, ways) {
   const queue = [from],
     parent = new Map([[from, null]]);
   let levelEnd = 1, best = -1;
@@ -118,7 +125,10 @@ export function nearestRoute(s, from, targets, actor = null, ways = exits) {
     if (best >= 0) continue;
     const prev = parent.get(here);
     const world = hasActor && (prev || s.actors[actor].place !== here) ? projected : s;
-    if (world === projected && hasActor) arriveAt(projectedActor, prev ?? undefined, here);
+    if (world === projected && hasActor) {
+      arriveAt(projectedActor, prev ?? undefined, here);
+      forgetReads(projected);
+    }
     const previous = prev ?? (transportPlace(here) ? VOYAGE : null);
     for (const next of ways(afterGateTalk(world, here, actor), here, actor, previous))
       if (!parent.has(next)) {

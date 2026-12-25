@@ -1,3 +1,4 @@
+import { withReads } from "./reads.mjs";
 import { dormant, entityActive, neverBack, packOf, packPeople, transports } from "../pack-registry.mjs";
 import { packDiscovered, runHash } from "../pack-rules.mjs";
 import { usedUp } from "../item-use.mjs";
@@ -74,7 +75,8 @@ export function freshBoxQuest(before, source, actor) {
 
 export const placeMet = (s, place) =>
   s.placeMet && Object.hasOwn(s.placeMet, place) ? s.placeMet[place] : [];
-export function looseThings(s) {
+export const looseThings = (s) => withReads(() => readLooseThings(s));
+function readLooseThings(s) {
   const wanted = new Set(
     Object.entries(s.actors)
       .filter(([id]) => !humanAvatar(id))

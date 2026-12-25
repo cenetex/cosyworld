@@ -11,6 +11,8 @@ import { restForGood } from "./world/for-good.mjs";
 import { bindSoul } from "./world/astrology.mjs";
 import { legacyChoiceText } from "./world/history.mjs";
 import { hasSpaceForItems } from "./world/items.mjs";
+import { factOf } from "./world/reads.mjs";
+import { choicesBy } from "./world/choice-index.mjs";
 import { isWineStock, wineProductionReady } from "./wine-production.mjs";
 import { makePeace, peaceKeys, validPeace } from "./world/factions.mjs";
 import compiled from "./packs.json" with { type: "json" };
@@ -472,7 +474,12 @@ function rootOf(world, id) {
 }
 // A lock view shows cards without evaluating their own requires, appearance
 // or section conditions. Exits, residents and plays still use entityActive.
+const LIVE_KINDS = ["live", "shown", "authority"];
 function entityLive(world, id, lockView, ignoreGuardReadiness = false) {
+  return factOf(world, LIVE_KINDS[lockView ? 1 : ignoreGuardReadiness ? 2 : 0], id, () =>
+    readEntityLive(world, id, lockView, ignoreGuardReadiness));
+}
+function readEntityLive(world, id, lockView, ignoreGuardReadiness) {
   if (world.items?.[id]) {
     const holder = rootOf(world, id);
     if (!coordinateEntityActive(world, holder)) return false;
@@ -642,10 +649,12 @@ export const burialPlace = (world, id) => {
 };
 export function homeUnlockedByShade(world, place) {
   if (!place || !world?.actors) return false;
-  for (const id in world.actors) {
-    if (world.actors[id]?.fate?.heard && burialPlace(world, id) === place) return true;
-  }
-  return false;
+  return factOf(world, "shadeHomes", "", () => {
+    const homes = new Set();
+    for (const id in world.actors)
+      if (world.actors[id]?.fate?.heard) homes.add(burialPlace(world, id));
+    return homes;
+  }).has(place);
 }
 
 let routeIdx = null;
@@ -958,16 +967,10 @@ function departure(world, actor, to) {
 }
 // A resident that left keeps its record, hidden by its own requires.
 export const departed = (pack, state, id) =>
-  (pack.choices || []).some(
-    (c) => c.on === "depart" && c.subject === id && owns(state.receipts, c.id),
-  );
+  choicesBy(pack, "depart", id).some((c) => owns(state.receipts, c.id));
 export const spentByChoice = (world, id) =>
   packDefinitions.some((pack) =>
-    (pack.choices || []).some(
-      (c) =>
-        owns(packState(world, pack.id)?.receipts, c.id) &&
-        c.effects.some((e) => e.kind === "retire_item" && e.item === id),
-    ),
+    choicesBy(pack, "retire_item", id).some((c) => owns(packState(world, pack.id)?.receipts, c.id)),
   );
 const lootSets = new WeakMap();
 const lootItems = (pack) => {
@@ -993,11 +996,8 @@ export function neverBack(world, id) {
   if (thing.locked) return neverBack(world, thing.locked.by);
   if (thing.home && !thing.startsUsed) return false;
   return !packDefinitions.some((pack) =>
-    (pack.choices || []).some(
-      (c) =>
-        !c.archived &&
-        (c.repeats || !owns(packState(world, pack.id)?.receipts, c.id)) &&
-        c.effects.some((e) => e.kind === "drop_item" && e.item === id),
+    choicesBy(pack, "drop_item", id).some(
+      (c) => !c.archived && (c.repeats || !owns(packState(world, pack.id)?.receipts, c.id)),
     ),
   );
 }

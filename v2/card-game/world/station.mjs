@@ -10,6 +10,7 @@ import { crossingOpen } from "../pack-rules.mjs";
 import { movedStationDoors, stationExits, stationExitOrder, validStationExitOrder } from "../station-exits.mjs";
 import { reflectionsFrom, sensesFor } from "./senses.mjs";
 import { places } from "./catalog.mjs";
+import { factOf, withReads } from "./reads.mjs";
 
 export const baseExits = (_s, place) => places[place].exits;
 const stationCrossings = crossings.filter((c) => c.from === "station");
@@ -26,7 +27,9 @@ export const stationTargets = [
     ),
   ]),
 ];
-export function stationCandidates(s) {
+export const stationCandidates = (s) =>
+  withReads(() => factOf(s, "station", "", () => readStationCandidates(s))).slice();
+function readStationCandidates(s) {
   const actors = [
     null,
     ...Object.keys(s.actors).filter(

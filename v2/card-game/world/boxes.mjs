@@ -59,6 +59,7 @@ import { heldMatch, rootHolder } from "./items.mjs";
 import { sendsOf } from "./watch.mjs";
 import { riverVoyages } from "./aether.mjs";
 import { visibleExits } from "./geography.mjs";
+import { factOf, withReads } from "./reads.mjs";
 import { sensesFor } from "./senses.mjs";
 import { packBoxes } from "./pack-hooks.mjs";
 import { dawnFlaskBox } from "../lamp-refuel.mjs";
@@ -185,7 +186,8 @@ const hubDefs = () =>
     .map((route) => ({ kind: "hub", at: route.from, id: route.to, route }));
 
 /** Every box the content can lock, with the facts that lock it. */
-export const boxDefs = (s) => [
+export const boxDefs = (s) => factOf(s, "boxDefs", "", () => readBoxDefs(s));
+const readBoxDefs = (s) => [
   ...wayDefs().values(),
   ...itemDefs().map((d) => s && packThings[d.id].locked ? { ...d, by: makerOf(s, d.id), at: craftPlace(s, d.id) } : d),
   ...residentDefs(),
@@ -560,7 +562,9 @@ function boxFor(s, def, actor, open) {
  * open or shut. A resident, made thing or lane is listed only while shut: once
  * open it is a card like any other.
  */
-export function boxesAt(s, place, actor = currentActor(s)) {
+export const boxesAt = (s, place, actor = currentActor(s)) =>
+  withReads(() => factOf(s, "boxes", `${place}|${actor}`, () => readBoxesAt(s, place, actor))).slice();
+function readBoxesAt(s, place, actor) {
   if (!place || !entityActive(s, place)) return [];
   const out = [];
   const seen = new Set();
@@ -665,7 +669,8 @@ export function creditOpened(before, next, actor, completeQuest) {
   const was = asActor(before),
     clock = { ...was, turn: next.turn };
   const paid = [];
-  for (const def of boxDefs()) {
+  const shut = withReads(() => boxDefs().filter((def) => !stood(before, actor, def) && !boxMet(was, def, actor)));
+  for (const def of shut) {
     // The post he guards is where the traveller already stands: the bar seen
     // from the far side is the same lock, and pays on the card beyond.
     if (def.guard && !def.route && def.id === def.guard.post) continue;
@@ -673,8 +678,7 @@ export function creditOpened(before, next, actor, completeQuest) {
     // Opening a way back into a place the avatar has already stood in pays
     // nothing: the mirror to the attic does not pay Vale for coming home
     // (owner proposal, 2026-11-11).
-    if (stood(before, actor, def)) continue;
-    if (boxMet(was, def, actor) || !boxMet(next, def, actor)) continue;
+    if (!boxMet(next, def, actor)) continue;
     // A box that opens as the hour turns is not opened by the play.
     if (boxMet(clock, def, actor)) continue;
     const together = placesOf(lockConditions(def), "humans_at");

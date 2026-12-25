@@ -68,6 +68,7 @@ export function observatoryCoordinates(world, actor) {
 }
 
 export function coordinateEntityActive(world, id) {
+  if (typeof id !== "string" || !id.startsWith("elysium-")) return true;
   const number = numberOf(coordinateEntityRoom(id));
   return number === null || voidRoomOpen(world, number);
 }

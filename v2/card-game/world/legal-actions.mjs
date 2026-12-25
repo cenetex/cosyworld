@@ -58,6 +58,7 @@ import { buryOffers } from "./burial.mjs";
 import { cutOffers } from "./fate-cards.mjs";
 import { strikeWords } from "./bow.mjs";
 import { baseExits } from "./station.mjs";
+import { factOf, withReads } from "./reads.mjs";
 import {
   canTrade as canTradeIn,
   expects,
@@ -92,7 +93,7 @@ export function withPlanningReads(fn) {
   const previousReads = planReads;
   planReads = new WeakMap();
   try {
-    return fn();
+    return withReads(fn);
   } finally {
     planReads = previousReads;
   }
@@ -146,7 +147,9 @@ function threatOffer(actor, target, item, cards = []) {
     `${nameOf(actor)} threatens ${nameOf(target)}${item ? ` over ${theName(item)}` : ""}.`, cards);
 }
 
-export function legalActions(s, actor = currentActor(s)) {
+export const legalActions = (s, actor = currentActor(s)) =>
+  withReads(() => factOf(s, "actions", `${actor}|${Boolean(planReads)}|${offstage}`, () => readLegalActions(s, actor))).slice();
+function readLegalActions(s, actor) {
   if (
     !s.actors[actor] ||
     !entityActive(s, actor)

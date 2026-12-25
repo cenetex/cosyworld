@@ -1,3 +1,4 @@
+import { withoutReads } from "./world/reads.mjs";
 import { runHash } from "./run-hash.mjs";
 import { heldItem } from "./held-item.mjs";
 import { wildernessCrossing } from "./world/journey-rooms.mjs";
@@ -115,7 +116,7 @@ function matchingStock(s, target, predicate) {
     if (checkingStock.has(id)) return false;
     checkingStock.add(id);
     try {
-      return entityActive(s, id);
+      return withoutReads(() => entityActive(s, id));
     } finally {
       checkingStock.delete(id);
     }
