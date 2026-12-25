@@ -14,6 +14,8 @@ export function propMount(item) {
     return { bone: "Hand.R", scale: 1.24, rot: [2.88, 0], offset: [0, .06, 0] };
   if (item === "greek-heralds-wand")
     return { bone: "Hand.R", scale: .92, rot: [2.88, 0], offset: [0, .06, 0] };
+  if (/-orb$/.test(item))
+    return { bone: "Grip", scale: .23, rot: [0, 0], offset: [0, .1, -.02], palm: true };
   if (item === "greek-jurors-pay")
     return { bone: "Grip", scale: .15, rot: [0, 0], offset: [0, 0, 0] };
   return { bone: "Grip", scale: .36, rot: [0, 0], offset: [0, 0, 0] };

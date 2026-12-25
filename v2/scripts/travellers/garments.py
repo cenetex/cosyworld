@@ -187,10 +187,11 @@ def bind_loose(pattern, parts, hair_loose, recipe, garment_loose):
                     if part[4] == "Drape":
                         region = bones[offsets[i] : offsets[i] + len(part[0])]
                         region[region == parent] = joint
-        pattern.doc["skins"][0].setdefault("extras", {})["apronFit"] = {
-            "hips": index("Hips"),
-            "controls": controls,
-        }
+        if "school" not in recipe:
+            pattern.doc["skins"][0].setdefault("extras", {})["apronFit"] = {
+                "hips": index("Hips"),
+                "controls": controls,
+            }
     if motions or garment_loose["apron"]:
         pattern.replace(pattern.access[attrs["JOINTS_0"]], bones)
         pattern.replace(pattern.access[attrs["WEIGHTS_0"]], weights)

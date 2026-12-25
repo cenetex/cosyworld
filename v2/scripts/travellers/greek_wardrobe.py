@@ -66,12 +66,15 @@ def sandals(trim, skin, leather, long_skirt):
         # The long skirt masks the thighs so they cannot poke through on a stride.
         if long_skirt:
             trim.cord(
-                [[x, 16, z], [x, 29, z], [x - sign * 2, 46, z]],
-                [4.15, 4.75, 5.6],
+                [[x, 16, z], [x, 29, z], [x - sign * 2, 46, z], [x - sign * 3.4, 57, z + 2]],
+                [4.15, 4.75, 5.6, 5.2],
                 skin,
                 shin,
                 12,
             )
+            knee = np.array([x - sign * 3.7, 59, z + 2.2])
+            trim.bead(knee, [5.3, 5.3, 5.4], skin, "Thigh." + side, 12)
+            trim.cord([knee, [knee[0] - sign * 3, 80, 1]], [5.3, 6.4], skin, "Thigh." + side, 10)
             continue
         knee = np.array([14, 59, -0.3] if side == "L" else [-8.6, 59, 4.5])
         hip = [6, 98, 0] if side == "L" else [-8, 98, 0]
