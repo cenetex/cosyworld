@@ -19,9 +19,9 @@ class Locomotion(unittest.TestCase):
     def test_free_hand_clears_the_hip(self):
         with tempfile.TemporaryDirectory() as folder:
             file = Path(folder, "vale.glb")
-            master(POND / "vale.glb", file, stage_sculpt=True)
+            master(POND / "vale.glb", file)
             baked = file.read_bytes()
-            master(file, file, stage_sculpt=True)
+            master(file, file)
             self.assertEqual(baked, file.read_bytes())
             poses = json.loads(subprocess.check_output(
                 ["node", "--input-type=module", "-e", SAMPLE, file], cwd=GAME

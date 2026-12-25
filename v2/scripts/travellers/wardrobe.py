@@ -126,8 +126,7 @@ def tailor(body, brass, trim, recipe):
             flare(panel, "lapels", 1.39, 1.56, .17, .014)
         bottom = {"short": .96, "tails": .40, "vest": .44, "uniform": .31}[cut]
         flare(body, "coat", 1.11, bottom, .095, .036)
-    if cut != "uniform" or recipe.get("stageSculpt"):
-        free_hand(trim, recipe)
+    free_hand(trim, recipe)
     if cut == "seated":
         body.remove("trousers", "boots", "belt")
         brass.remove("boots", "belt")
