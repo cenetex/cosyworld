@@ -1,3 +1,4 @@
+import { breather } from "./shore-terrain.mjs";
 import { sculptDrapery } from "./render/drapery.mjs";
 import { secondaryMotion } from "./render/secondary.mjs";
 import { bendJoint } from "./shore-combat.mjs";
@@ -461,7 +462,9 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const skirts = [];
   const apron = nodes.some(node => node.name === "Apron.Thigh.L");
   const robe = meshes[0].extras?.appearance?.cut === "peplos";
-  const parts = meshes[0].primitives.flatMap(part => {
+  const parts = [], breathe = breather();
+  for (const part of meshes[0].primitives) {
+    await breathe();
     const a = part.attributes;
     const appearance = meshes[0].extras?.appearance;
     const fibre = accessors[a._FIBER];
@@ -473,6 +476,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       positions, normals: floats(a.NORMAL), colors: floats(a.COLOR_0), fibers, appearance,
       indices: rawIndices,
     });
+    if (embroidery) await breathe();
     // Beards are built from body panels; hand the GPU a copy that marks them
     // as hair growing downwards, so they get the hair shader, not skin brush.
     let gpuFibers = fibers;
@@ -491,10 +495,13 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       const mesh = { indices: rawIndices, fibers: gpuFibers, positions };
       const spans = panels(mesh);
       lanes = laneCoordinates(mesh, spans);
+      await breathe();
       if (part.material === 0) wear = faceWear(positions, panels(mesh, 3));
       if (part.material === 0 && a.COLOR_0 !== undefined && a.NORMAL !== undefined)
-        garmentWear({ ...mesh, normals: floats(a.NORMAL), colors: floats(a.COLOR_0) }, spans, lanes, portraitEnd);
+        for (const _ of garmentWear({ ...mesh, normals: floats(a.NORMAL), colors: floats(a.COLOR_0) }, spans, lanes, portraitEnd)) await breathe();
+      await breathe();
       const ink = portraitInk(positions, appearance?.hair);
+      await breathe();
       details = new Uint8Array(ink.length / 3 * 4);
       for (let i = 0, j = 0; i < ink.length; i += 3, j += 4) {
         details[j] = ink[i];
@@ -609,6 +616,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         positions, fibers: gpuFibers, indices: rawIndices,
         joints: bytes(accessors[a.JOINTS_0]), names: joints.map(i => nodes[i].name),
       }, bodySlots[0], update);
+    await breathe();
     if (visitPart) {
       const grip = accessors[part.targets?.at(-1)?.POSITION]?.sparse;
       const slotGroups = split ? [faceSlots, bodySlots] : [faceSlots];
@@ -624,10 +632,10 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         indices: rawIndices,
       });
     }
-    return built.map(({ vao, indices: partIndices, vertexOffset }) => ({
+    parts.push(...built.map(({ vao, indices: partIndices, vertexOffset }) => ({
       vao, material: part.material, indices: partIndices, vertexOffset,
-    }));
-  });
+    })));
+  }
 
   function sample(name, time) {
     if (wheels && !clips.has(name)) name = name.startsWith("Walk") ? "Roll" : "Idle";

@@ -1,3 +1,4 @@
+import { inSteps } from "./shore-terrain.mjs";
 import { theban as m } from "./shore-materials.mjs";
 import { sites, paths, roadHeight, roadDepth } from "./shore-escort.mjs";
 import { smoothStep, quayHeight as grade } from "./landscape/surfaces.mjs";
@@ -20,7 +21,7 @@ function floorTone(x) {
   return from.map((v,i) => v+(to[i]-v)*t);
 }
 
-export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, seventhOpen, night, doors}) {
+export const buildCadmea = inSteps(function* ({quad, box, beam, cylinder, rock, grid}, {cityOpen, seventhOpen, night, doors}) {
   const openCourt = !!doors?.jocasta;
   const {x: courtX,y: courtY,z: courtZ} = sites.at(-1);
   const cx = courtX+1;
@@ -165,6 +166,7 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     }
   }
   for (const [n, { points }] of paths.entries()) {
+    yield;
     if (n < 3) {
       // Level stretches beside the stair, at each end.
       for (let j = 1; j < points.length; j++) {
@@ -227,6 +229,7 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
   }
   const lanes = [-27,-39];
   for (let j=0; j<37; j++) {
+    if (j % 6 === 0) yield;
     const rear = j>=16 && j<26;
     if (rear && j < 21) continue;
     const x = rear ? 46 + (j-21)*3.6 : j<16 ? -47+j*3.1 : 41+(j-26)*3.2;
@@ -398,6 +401,7 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     }
   }
   facade(1,false);
+  yield;
   facade(4,cityOpen);
   facade(8,seventhOpen);
   box(m.masonry,[cx,courtY-.94,courtZ-4.63],[11.4,1.88,3.8]);
@@ -409,6 +413,7 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
       box(m.masonry,[cx+s*4.6,courtY+2.52,courtZ-8.06],[1.3,4.18,3.8]);
     }
   } else box(m.lime,[cx,courtY+2.48,courtZ-5.31],[11.2,6.3,1.72]);
+  yield;
   door(cx,courtY+.45,courtZ-4.16,openCourt);
   for(const side of [-1,1]) {
     box(m.banner,[cx+side*3.12,courtY+2.24,courtZ-4.33],[1.09,3.73,.16]);
@@ -803,4 +808,4 @@ export function buildCadmea({quad, box, beam, cylinder, rock, grid}, {cityOpen, 
     for (let j=-1; j<=1; j++) jar(anchor+j*.61,base+.215,z+.31,.62+.25*Math.cos(j*2));
   }
   cadmeanWall({quad,box,beam,cylinder,rock}, sites[9], night);
-}
+});
