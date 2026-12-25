@@ -13,6 +13,8 @@ const locations = Object.fromEntries(
   ),
 );
 
+export const exposureOf = id => locations[id]?.exposure;
+
 export function regionWeather(world, region) {
   const cycle = weather.cycles[region];
   if (!cycle) return null;

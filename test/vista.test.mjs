@@ -1,0 +1,71 @@
+import { expect, it } from "vitest";
+import { outdoors } from "../v2/card-game/night-camera.mjs";
+import { effects } from "../v2/card-game/shore-materials.mjs";
+import { shoreFloor } from "../v2/card-game/shore-route.mjs";
+import { findVistas, surveyScene, tasteOf } from "../v2/card-game/vista.mjs";
+import { directWalk, viewfinder } from "../v2/card-game/walk-shots.mjs";
+import { exposureOf } from "../v2/card-game/weather.mjs";
+
+const face = (a, b, c, d) => [a, b, c, a, c, d];
+const wall = (x, z, wide, high) => face([x - wide, 0, z], [x + wide, 0, z], [x + wide, high, z], [x - wide, high, z]);
+const ground = face([-60, 0, 60], [60, 0, 60], [60, 0, -60], [-60, 0, -60]);
+const room = (corners, phase = 0) => ({ phase, part: { vertices: Float32Array.from(corners.flatMap(p => [...p, 0, 0, 0, 0])) } });
+const point = { x: 0, y: 0, z: 0 }, before = { x: -1, y: 0, z: 0 }, rest = [-.6, 1.6, 6, 0, 1, 0];
+const sizes = [[1440, 900], [390, 844]];
+const film = async (scene, id, [w, h]) => {
+  const view = viewfinder(w, h, shoreFloor(h));
+  return { view, shots: await findVistas(await surveyScene(scene, point), { id, point, before, rest, view }) };
+};
+const ruin = { rooms: [room([...ground, ...wall(-3, -8, 5, 7), ...wall(9, -20, 3, 14)])] };
+
+it.each(sizes)("keeps the traveller whole, small and in frame at %i by %i", async (...size) => {
+  for (const id of ["a", "b", "c", "d"]) {
+    const { view, shots } = await film(ruin, id, size);
+    expect(shots.length).toBeGreaterThan(2);
+    for (const { camera } of shots) {
+      expect(view.seen(camera, point)).toBe(true);
+      expect(1.78 * view.project(point, camera).pixels / size[1]).toBeLessThan(.3);
+    }
+  }
+});
+
+it.each(sizes)("never films from behind a wall at %i by %i", async (...size) => {
+  const { shots } = await film({ rooms: [room([...ground, ...wall(0, 3, 30, 9)])] }, "a", size);
+  for (const { camera: [x, , z] } of shots) expect(z < 3 || Math.abs(x) > 30).toBe(true);
+});
+
+it("gives places in one landscape different shots, the same way every time", async () => {
+  const best = async id => (await film(ruin, id, sizes[0])).shots[0];
+  const looks = await Promise.all(["a", "b", "c", "d", "e", "f"].map(best));
+  expect(new Set(looks.map(({ name, size, yaw }) => [name, size, yaw].join())).size).toBeGreaterThan(2);
+  expect(await best("a")).toEqual(looks[0]);
+  expect(new Set(["up", "through", "across", "over"].map(tasteOf("a"))).size).toBe(4);
+});
+
+it("leaves scenery that the arrival has not reached out of the survey", async () => {
+  const count = async phase => (await surveyScene({ rooms: [room(ground, phase)] }, point)).length;
+  expect(await count(1)).toBe(0);
+  expect(await count(3)).toBe(0);
+  expect(await count(2)).toBe(await count(0));
+});
+
+it("marks painted sky so that a shot can keep its edge out", async () => {
+  const vertices = Float32Array.from(wall(0, -40, 9, 20).flatMap(p => [...p, 0, 0, 1, 1, 1, effects.sky]));
+  const splats = await surveyScene({ batches: [{ vertices }] }, point);
+  expect(splats.length).toBeGreaterThan(0);
+  for (let i = 3; i < splats.length; i += 4) expect(splats[i]).toBeLessThan(0);
+});
+
+it("opens an arrival on the found shot and picks another on the next visit", async () => {
+  const { view, shots } = await film(ruin, "a", sizes[0]);
+  const place = s => ({ x: 40 * (s - 1), y: 0, z: 0 });
+  const last = visit => directWalk({ length: 40, visit, place, rests: [[-40.6, 1.6, 6, 0, 1, 0], rest], view, vistas: shots }).shots.at(-1);
+  expect(last(0).vista).toBe(true);
+  expect(shots.map(s => s.camera)).toContainEqual(last(0).camera(1, point, 1));
+  expect(last(1).camera(1, point, 1)).not.toEqual(last(0).camera(1, point, 1));
+});
+
+it("films only places under open air this way", () => {
+  expect(["greek-delphi", "greek-mycenae-palace", "solar-sun-gate"].every(id => outdoors(id, exposureOf(id)))).toBe(true);
+  expect(["greek-jocasta-rooms", "forest-cottage", "ruby-high-library"].some(id => outdoors(id, exposureOf(id)))).toBe(false);
+});

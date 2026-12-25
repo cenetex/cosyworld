@@ -15,6 +15,9 @@ import {
 } from "./shore-route.mjs";
 import { createFightCamera } from "./combat-shots.mjs";
 import { strikeStep } from "./shore-combat.mjs";
+import { exposureOf } from "./weather.mjs";
+import { findVistas, surveyScene } from "./vista.mjs";
+import { viewfinder } from "./walk-shots.mjs";
 import { hurryTrip, planTrip, tripAt, tripSteps } from "./walk-trip.mjs";
 import { stageLight } from "./stage-light-view.mjs";
 import { previewSign, realmPlaces, worldOrigin } from "./realm-routes.mjs";
@@ -34,7 +37,7 @@ import { realmSite, crossing, offeredRoute, isCompany, travelEvent, realmWindow,
 import { breather, growRegion, landscapeCache } from "./shore-terrain.mjs";
 import { backdrop as placePainting } from "./scene.mjs";
 import { sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
-import { openSky, nightTilt, skyCamera } from "./night-camera.mjs";
+import { openSky, outdoors, nightTilt, skyCamera } from "./night-camera.mjs";
 import { wideFrame } from "./realms/pond-camera.mjs";
 import { createTalk, facing, talkAxis, talkCamera, talkPair } from "./talk-shots.mjs";
 import { cameraMove, closeUpPush, faceCamera } from "./card-camera.mjs";
@@ -384,8 +387,20 @@ export function createShoreView({
         return materialImage(imageUrl(source));
       }),
     );
+    if (trip && outdoors(site.id, exposureOf(site.id))) made.vistas = await arrivalVistas(made, trip, site, breathe);
     current();
     return made;
+  }
+  async function arrivalVistas(made, trip, site, breathe) {
+    const { width: w, height: h } = stage.getBoundingClientRect();
+    if (!w || !h || reducedMotion.matches) return null;
+    const path = trip.route, floor = shoreFloor(h), close = groupClose(w, h, floor);
+    const [end, before] = [1, .97].map(q => trip.reverse ? 1 - q : q);
+    const at = u => path.mark("vale", trip.leg, u, close), point = at(end);
+    const rest = wideFrame(path.camera({ leg: trip.leg, u: end, departureSlot: 0, lastSlot: 0 }, w, h, floor), point.y, w, h);
+    const splats = await surveyScene(made, point, breathe);
+    return { w, h, shots: await findVistas(splats, { id: site.id, point, before: at(before),
+      rest, view: viewfinder(w, h, floor) }, breathe) };
   }
   function prepareAhead(device, site, local, terrain) {
     const key = landscapeKey(site, local, terrain);
@@ -416,7 +431,7 @@ export function createShoreView({
       device.rooms?.mount(rooms ?? []);
       device.sampleLights = sampleLights;
       device.beacons = beacons;
-      device.scenery = { batches, rooms };
+      device.scenery = { batches, rooms, vistas: made.vistas };
       device._clear_terrain();
       for (let i = 0; i < batches.length; i++) {
         const { vertices } = batches[i],
@@ -478,7 +493,7 @@ export function createShoreView({
   let held = null;
   const tilt = nightTilt();
   const talks = createTalk();
-  let axis = 0, cutFrom = null, reactTimer;
+  let axis = 0, cutFrom = null, landed = false, reactTimer;
   function converse(now) {
     const cue = state.meeting;
     const here = state.actors.filter(a => !a.leaving && a.pose !== "sleep" && placement.get(a.figure)?.point).map(a => a.id);
@@ -595,6 +610,8 @@ export function createShoreView({
       base[4] ??= 1;
       return move(walk || null, base, now, !walk || state.reduced || !!walk.step.shot.cut);
     }
+    if (landed) move(null, [...base.slice(0, 4), base[4] ?? 1, base[5] ?? 0], now, true);
+    landed = false;
     if (state.meeting?.kind !== "fight") return compose(base, now, w, h, floor);
     base[4] ??= 1;
     base = move(null, base, now, true);
@@ -839,6 +856,7 @@ export function createShoreView({
     releaseResidents();
     if (state.company) state.actors = state.actors.filter(a => !a.leaving);
     walk.finish?.();
+    landed = !!walk.step?.shot.vista;
     const changed = changesOnLanding(), keep = keepsScenery();
     if (walk.trail) state.region = state.site.region;
     walk = false;

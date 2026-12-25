@@ -9,6 +9,10 @@ const clearings = new Set([
   "solar-sun-gate", "solar-practice-court", "solar-cloud-landing", "solar-bell-court",
 ]);
 
+export function outdoors(id, exposure) {
+  return exposure ? exposure !== "shelter" && !/rooms|tomb/.test(id) : openSky(id);
+}
+
 export function openSky(id, exposure) {
   if (exposure === "underground" || exposure === "shelter") return false;
   if (placeLight(id).sky != null) return !!placeLight(id).sky;
