@@ -163,6 +163,12 @@ export function prelink(gl, ...sources) {
     if (!waiting.has(vert + source)) waiting.set(vert + source, begin(gl, vert, source, feedback));
 }
 
+export async function linked(gl) {
+  const status = gl.getExtension?.("KHR_parallel_shader_compile")?.COMPLETION_STATUS_KHR;
+  const busy = () => [...started.get(gl)?.values() ?? []].some(({ p }) => gl.getProgramParameter(p, status) === false);
+  for (let i = 0; status && i < 120 && busy(); i++) await new Promise(done => setTimeout(done, 16));
+}
+
 export function link(gl, vert, source, feedback) {
   const waiting = started.get(gl), made = waiting?.get(vert + source);
   waiting?.delete(vert + source);

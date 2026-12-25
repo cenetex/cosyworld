@@ -43,6 +43,17 @@ const key = "cosyworld.shore3d";
 export { shorePlace };
 export { shoreCamera };
 
+async function materialImage(url) {
+  try {
+    const reply = await fetch(url);
+    if (reply.ok) return await createImageBitmap(await reply.blob(), { premultiplyAlpha: "none" });
+  } catch {}
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  return img;
+}
+
 export function shoreResolution(weak) {
   const levels = weak ? [0.62, 0.5] : [1, 0.8, 0.64, 0.5];
   let level = 0, slow = 0, stableMs = 0;
@@ -287,7 +298,8 @@ export function createShoreView({
     if (device.rooms || device.pendingItems || !stage.querySelector('#floor-items .floor-item[data-covered="false"]')) return;
     device.pendingItems = true;
     try {
-      const {sharedRooms} = await import("./realm-geometry.mjs");
+      const {sharedRooms, warmRooms} = await import("./realm-geometry.mjs");
+      await warmRooms(canvas.getContext("webgl2"));
       if (device === gpu && state && !device.rooms) {
         device.rooms = sharedRooms(canvas.getContext("webgl2"));
         schedule();
@@ -363,9 +375,7 @@ export function createShoreView({
         if (!material) return null;
         const source = texture ?? local.materials[material];
         if (!source) throw Error("Missing material " + material);
-        const reply = await fetch(imageUrl(source));
-        if (!reply.ok) throw Error("Could not load material " + material);
-        return createImageBitmap(await reply.blob(), { premultiplyAlpha: "none" });
+        return materialImage(imageUrl(source));
       }),
     );
     current();
@@ -410,8 +420,8 @@ export function createShoreView({
         if (
           !device._add_batch(
             vertices.length / 9,
-            img?.width ?? 0,
-            img?.height ?? 0,
+            img?.naturalWidth ?? img?.width ?? 0,
+            img?.naturalHeight ?? img?.height ?? 0,
           )
         )
           throw Error("Terrain batch failed");

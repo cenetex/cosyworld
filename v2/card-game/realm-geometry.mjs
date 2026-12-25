@@ -25,6 +25,7 @@ import { cloudSea } from "./landscape/clouds.mjs";
 import { floorMarks, floorMesh, floorSupport } from "./realms/stage-floor.mjs";
 import { project, unprojectFloor } from "./realms/pond-camera.mjs";
 import { painter, prepainter } from "./realms/pond-paint.mjs";
+import { linked } from "./render/tracing.mjs";
 import { stagePalette } from "./stage-light-view.mjs";
 import { fadePalette } from "./stage-palette.mjs";
 import { smoothStep } from "./landscape/surfaces.mjs";
@@ -563,7 +564,10 @@ export function sceneryLights(lamps, camera, t, hour = 12, time = 0) {
   return strongest;
 }
 
-export const warmRooms = gl => prepainter(gl);
+export function warmRooms(gl) {
+  prepainter(gl);
+  return linked(gl);
+}
 
 export function sharedRooms(gl) {
   const paint = painter(gl, true);
