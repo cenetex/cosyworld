@@ -232,7 +232,7 @@ try {
     assert.ok(await visible.locator(".quest-head").isHidden());
     const top = visible.locator("button");
     assert.equal(await top.getAttribute("data-unrevealed"), "false");
-    assert.match(await top.locator(".card-back").getAttribute("src"), /tarot-back\.webp/u);
+    assert.match(await top.locator(".card-back").getAttribute("src"), /tarot-back\.(?:avif|webp)/u);
     assert.ok(await top.evaluate(card => {
       const owner = document.querySelector('#hand [data-card="vale"]');
       return card.offsetWidth >= 44 && Math.abs(card.offsetWidth * 2 - owner.offsetWidth) <= 1 &&
@@ -366,7 +366,7 @@ try {
     });
     await page.screenshot({ path: new URL(`pip-${width}.png`, output).pathname });
     const offer = page.locator('#hand .want-card[data-quest-id="offer:moth"]');
-    assert.match(await offer.locator(".card-back").getAttribute("src"), /tarot-back\.webp/u);
+    assert.match(await offer.locator(".card-back").getAttribute("src"), /tarot-back\.(?:avif|webp)/u);
     const target = offer;
     if (motion === "no-preference") await page.evaluate(() => {
       const observer = new MutationObserver(() => {
@@ -443,7 +443,7 @@ try {
     assert.ok(foldBox.every((d, i) => Math.abs(d * 2 - valeBox[i]) <= 1), "the folded quest is half size");
     assert.match(
       await fold.evaluate((el) => getComputedStyle(el).backgroundImage),
-      /tarot-back\.webp/u,
+      /tarot-back\.(?:avif|webp)/u,
     );
     assert.equal(await fold.getAttribute("aria-hidden"), "true");
     const vale = page.locator('#hand [data-card="vale"]');

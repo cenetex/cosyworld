@@ -67,6 +67,35 @@ describe("card image streaming", () => {
     }
   });
 
+  it.each([[true, 2], [false, 2], [true, 0]])("uses AVIF only where the browser reads it (%s, %i px)", async (decodes, naturalWidth) => {
+    class Picture {
+      naturalWidth = naturalWidth;
+      decode() {
+        return decodes ? Promise.resolve() : Promise.reject(new Error("unsupported"));
+      }
+    }
+    vi.resetModules();
+    vi.stubGlobal("Image", Picture);
+    try {
+      const { imageUrl: url } = await import("../v2/card-game/images.mjs");
+      const reads = decodes && naturalWidth === 2;
+      const drawn = Object.entries(variants.images).filter(([, { avif }]) => avif);
+      expect(drawn.length).toBeGreaterThan(0);
+      for (const [source, image] of drawn)
+        for (const size of ["stage", "card", "phone"]) {
+          const file = (reads && image.avif.files[image[size] === image.stage ? "stage" : size]?.path) || image[size];
+          const made = new URL(url(`./${source}`, size));
+          expect(made.pathname.endsWith(file)).toBe(true);
+          expect(made.searchParams.get("v")).toBe(sha256(await bytes(file)).slice(0, 16));
+        }
+      const plain = Object.entries(variants.images).find(([, { avif }]) => !avif);
+      expect(url(`./${plain[0]}`)).toContain(plain[1].stage);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.resetModules();
+    }
+  });
+
   it("publishes every variant and preloads no unused portrait", async () => {
     const files = new Set(publicAssets.map(({ file }) => file));
     for (const image of Object.values(variants.images)) {

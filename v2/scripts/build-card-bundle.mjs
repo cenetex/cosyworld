@@ -36,7 +36,17 @@ export function bundleAssets(folder = join(root, "bundle")) {
 const slim = {
   "image-variants.json": ({ images }) => ({
     images: Object.fromEntries(
-      Object.entries(images).map(([file, { stage, card, phone }]) => [file, { stage, card, phone }]),
+      Object.entries(images).map(([file, { stage, card, phone, avif }]) => [
+        file,
+        {
+          stage,
+          card,
+          phone,
+          ...(avif && {
+            avif: { files: Object.fromEntries(Object.entries(avif.files).map(([size, { path }]) => [size, { path }])) },
+          }),
+        },
+      ]),
     ),
   }),
 };

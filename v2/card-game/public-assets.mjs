@@ -838,8 +838,8 @@ for (const portrait of Object.keys(discordFaces)) {
 }
 for (const back of ["assets/arcana/tarot-back.png", "assets/arcana/tarot-back-locked.png"])
   if (!files.includes(back)) files.push(back);
-for (const { stage, card, phone } of Object.values(imageVariants.images))
-  for (const file of [stage, card, phone])
+for (const { stage, card, phone, avif } of Object.values(imageVariants.images))
+  for (const file of [stage, card, phone, ...Object.values(avif?.files ?? {}).map(({ path }) => path)])
     if (file && !files.includes(file)) files.push(file);
 const types = {
   bin: "application/octet-stream",
@@ -853,6 +853,7 @@ const types = {
   jpg: "image/jpeg",
   svg: "image/svg+xml",
   webp: "image/webp",
+  avif: "image/avif",
   mp3: "audio/mpeg",
   m4a: "audio/mp4",
 };

@@ -212,7 +212,7 @@ try {
       fold.size.every((d) => Math.abs(d) <= 1),
       `${width} fold size ${fold.size}`,
     );
-    assert.match(fold.back, /tarot-back\.webp/u, `${width} fold shows the card back`);
+    assert.match(fold.back, /tarot-back\.(?:avif|webp)/u, `${width} fold shows the card back`);
     assert.equal(fold.lineWidth, "2px", `${width} fold line`);
     assert.equal(fold.line, true, `${width} fold line in its tier colour`);
     assert.notEqual(fold.glow, "none", `${width} fold glows`);
