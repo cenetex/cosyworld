@@ -359,6 +359,11 @@ function sideWalk(actor, home, camera, rect, floor, now) {
   return pose;
 }
 
+export const sceneryFigure = id => ({
+  dataset: { shoreModel: id }, style: { setProperty() {} }, classList: { contains: () => false },
+  hasAttribute: () => false, matches: () => false, getAttribute: () => null, closest: () => null, querySelector: () => null,
+});
+
 export function companyHome(site, actor, close) {
   if (actor.home) return { ...actor.home };
   const { region } = site;
