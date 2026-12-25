@@ -7,6 +7,7 @@ import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import { scenes } from "../card-game/shore-scenes.mjs";
 import { cardCamera } from "../card-game/card-camera.mjs";
+import { TAP_GUARD_MS } from "../card-game/card-travel.mjs";
 import { wideFrame } from "../card-game/realms/pond-camera.mjs";
 import { actorHeight, groupClose, projectFoot, shoreFloor } from "../card-game/shore-route.mjs";
 import { availableCards } from "../card-game/cards.mjs";
@@ -903,6 +904,7 @@ async function standoff() {
   await readyActionButton(battle, "ask").click();
   await settleHand(battle);
   const advance = battle.locator("#dialogue-advance");
+  await battle.waitForTimeout(TAP_GUARD_MS + 16);
   if (await advance.isVisible()) await advance.click();
   const threaten = readyActionButton(battle, "threaten");
   assert.equal(await threaten.textContent(), "Threaten Pip for Black cloth");

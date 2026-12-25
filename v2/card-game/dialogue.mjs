@@ -1,3 +1,4 @@
+import { wakeContext } from "./audio-wake.mjs";
 export const REVEAL_FADE_MS = 60,
   REVEAL_FINISH_MS = 150;
 const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
@@ -223,12 +224,17 @@ export function createSpeechSounds({
     voices.clear();
   }
   return {
+    prepare() {
+      if (!enabled) return;
+      try {
+        context ||= makeContext();
+      } catch {}
+    },
     unlock() {
       if (!enabled) return;
       try {
         context ||= makeContext();
-        if (context.state === "suspended")
-          void context.resume().catch(() => {});
+        void wakeContext(context);
       } catch {
         /* Text remains available when audio is unavailable. */
       }

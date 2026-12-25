@@ -721,3 +721,34 @@ it("keeps an expired deadline callback asynchronous during a render", () => {
   timers.shift().run();
   expect(callback).toHaveBeenCalledTimes(1);
 });
+
+it.each(["suspended", "interrupted"])("wakes a sound context made early and %s, inside each touch", async (state) => {
+  const context = { state, resume: vi.fn(() => Promise.reject(new Error("no touch yet"))) };
+  const makeContext = vi.fn(() => context);
+  const voice = createSpeechSounds({ makeContext });
+  voice.prepare();
+  expect(makeContext).toHaveBeenCalledTimes(1);
+  expect(context.resume).not.toHaveBeenCalled();
+  voice.unlock();
+  expect(context.resume).toHaveBeenCalledTimes(1);
+  await Promise.resolve();
+  context.resume = vi.fn(() => {
+    context.state = "running";
+    return Promise.resolve();
+  });
+  voice.unlock();
+  expect(context.resume).toHaveBeenCalledTimes(1);
+  voice.unlock();
+  expect(context.resume).toHaveBeenCalledTimes(1);
+  expect(makeContext).toHaveBeenCalledTimes(1);
+});
+
+it("makes no early sound context while voices are off or audio is missing", () => {
+  const makeContext = vi.fn(() => { throw new Error("no audio"); });
+  const voice = createSpeechSounds({ makeContext });
+  voice.setEnabled(false);
+  voice.prepare();
+  expect(makeContext).not.toHaveBeenCalled();
+  voice.setEnabled(true);
+  expect(() => (voice.prepare(), voice.unlock())).not.toThrow();
+});

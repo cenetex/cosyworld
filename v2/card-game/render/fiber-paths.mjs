@@ -76,9 +76,13 @@ function lockLines(mesh, panel, beard, add) {
 
 function links({ indices, positions, fibers }) {
   const graph = new Array(positions.length / 3);
+  const join = (a, b) => {
+    const near = (graph[a] ??= []);
+    if (!near.includes(b)) near.push(b);
+  };
   function connect(a, b) {
-    (graph[a] ??= new Set()).add(b);
-    (graph[b] ??= new Set()).add(a);
+    join(a, b);
+    join(b, a);
   }
   for (let i = 0; i < indices.length; i += 3) {
     const a = indices[i],
@@ -99,21 +103,20 @@ function unit(pos, a, b) {
   const length = Math.hypot(x, y, z) || 1;
   return [x / length, y / length, z / length];
 }
-function dot(a, b) {
-  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+function lean(pos, a, b, x, y, z) {
+  const u = pos[b * 3] - pos[a * 3],
+    v = pos[b * 3 + 1] - pos[a * 3 + 1],
+    w = pos[b * 3 + 2] - pos[a * 3 + 2];
+  const length = Math.hypot(u, v, w) || 1;
+  return (u / length) * x + (v / length) * y + (w / length) * z;
 }
 
 function smoothRun(positions, points) {
   let best = [],
     start = 0;
   for (let i = 2; i < points.length; i++) {
-    if (
-      dot(
-        unit(positions, points[i - 2], points[i - 1]),
-        unit(positions, points[i - 1], points[i]),
-      ) > 0.14
-    )
-      continue;
+    const [x, y, z] = unit(positions, points[i - 1], points[i]);
+    if (lean(positions, points[i - 2], points[i - 1], x, y, z) > 0.14) continue;
     if (i - start > best.length) best = points.slice(start, i);
     start = i - 1;
   }
@@ -144,10 +147,9 @@ function follow(mesh, graph, panel, seed, covered) {
           points.includes(k)
         )
           continue;
-        const v = unit(positions, i, k);
-        const alignment = dot(guide, v) * direction;
+        const alignment = lean(positions, i, k, guide[0], guide[1], guide[2]) * direction;
         if (alignment < 0.18) continue;
-        const smoothness = last ? dot(last, v) : alignment;
+        const smoothness = last ? lean(positions, i, k, last[0], last[1], last[2]) : alignment;
         if (smoothness < 0.48) continue;
         const value = 0.4 * alignment + 0.6 * smoothness;
         if (value > score) {
@@ -169,8 +171,12 @@ function follow(mesh, graph, panel, seed, covered) {
 }
 
 function foldInk({ colors }, { start, size }, dark) {
-  const cloth = Array.from({ length: size }, (_, k) => colors.subarray(3 * (start + k), 3 * (start + k) + 3))
-    .sort((a, b) => Math.min(...a) - Math.min(...b))[Math.floor(size * 0.75)];
+  const least = new Float64Array(size);
+  for (let k = 0, at = 3 * start; k < size; k++, at += 3)
+    least[k] = Math.min(colors[at], colors[at + 1], colors[at + 2]);
+  const order = Uint32Array.from(least, (_, k) => k).sort((a, b) => least[a] - least[b] || a - b);
+  const pick = 3 * (start + order[Math.floor(size * 0.75)]);
+  const cloth = colors.subarray(pick, pick + 3);
   if (Math.min(...cloth) < 0.3) return [1, dark, 0.8];
   const shade = [0.58, 0.49, 0.56].map((v, j) => Math.round(255 * v * Math.min(1, cloth[j]) ** (1 / 2.2)));
   return [0.8, "#" + shade.map((v) => v.toString(16).padStart(2, "0")).join(""), 0.75];
@@ -197,8 +203,8 @@ function threadLines(mesh, graph, panel, covered, add) {
     const shine = 0.18 * x + 0.62 * y + 0.76 * z;
     let curl = 0;
     if (!hair) {
-      for (const j of graph[i]) curl -= dot(unit(positions, i, j), [x, y, z]);
-      curl /= graph[i].size;
+      for (const j of graph[i]) curl -= lean(positions, i, j, x, y, z);
+      curl /= graph[i].length;
     }
     const facing = darkLock ? 0.78 * x - 0.44 * y + 0.43 * z : shine;
     const priority = hair ? facing : Math.abs(curl) + 0.1 * z;
@@ -251,10 +257,8 @@ function pleatLines(mesh, panel, add) {
     const points = [];
     for (let j = 0; j < count; j++) {
       const a = start + i * across + j * (wrap ? 1 : stride);
-      const normal = mesh.normals.subarray(3 * a, 3 * a + 3);
-      bend -=
-        dot(unit(mesh.positions, a, a - across), normal) +
-        dot(unit(mesh.positions, a, a + across), normal);
+      const x = mesh.normals[3 * a], y = mesh.normals[3 * a + 1], z = mesh.normals[3 * a + 2];
+      bend -= lean(mesh.positions, a, a - across, x, y, z) + lean(mesh.positions, a, a + across, x, y, z);
       points.push(a);
     }
     parts.push({ i, points, bend });

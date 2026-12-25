@@ -317,3 +317,4 @@ export { enableMythicWrath, slightWarrior, isWithdrawn, triggerGriefFlip, vengea
 export { addSeaGrudge, homeAnchorOf, isHeldAtPlace, odysseyNarrativeFacts, seaLaneBlockedByGrudge, setHomeAnchor, setRetentiveHold } from "./world/mythic-odyssey.mjs";
 export { beastLairOf, beastTargetInLair, labyrinthNarrativeFacts, mazeBlocksExit, registerBeast, registerMaze, registerTribute, threadDesireForItem, tributeDesireForPlace } from "./world/mythic-labyrinth.mjs";
 export { lookLine, talkCard, talkLock } from "./world/talk-cards.mjs";
+export { withReads } from "./world/reads.mjs";

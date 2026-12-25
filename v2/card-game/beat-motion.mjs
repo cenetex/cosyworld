@@ -34,10 +34,11 @@ export function createBeatMotion({
   // dialog closes, Chromium can resolve a Web Animation's target from a style
   // cached while the page was inert, and the card stops taking clicks.
   function playMotion(card, motion) {
+    const moving = "motion" in card.dataset;
     delete card.dataset.motion;
     if (!motion) return;
     // Restyling the card ends the old motion; no layout is needed for that.
-    void getComputedStyle(card).animationName;
+    if (moving) void getComputedStyle(card).animationName;
     card.dataset.motion = motion;
   }
   for (const card of [front, behind, panel]) {
