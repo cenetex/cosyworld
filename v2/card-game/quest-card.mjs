@@ -195,10 +195,11 @@ export function assistCard(world, viewer, offer) {
 }
 
 export function ownerCard(world, viewer, owner) {
-  const place = places[owner] && placeWant(world, owner),
-    want = place || ownerWant(world, owner),
-    card = want && (place || revealed(world, owner, want, viewer)) && questFor(world, owner, want);
-  const factId = !place && want ? questFactId(owner, want) : null;
+  const place = places[owner] && placeWant(world, owner);
+  const want = place || ownerWant(world, owner);
+  if (!want) return null;
+  const card = (place || revealed(world, owner, want, viewer)) && questFor(world, owner, want);
+  const factId = place ? null : questFactId(owner, want);
   const staged = factId && factId !== legacyQuestFactId(owner, want.target);
   const completed = !place && !world.actors[owner].want && world.actors[owner].completedQuest;
   const berth = completed && world.actors[viewer]?.place === want.target &&
