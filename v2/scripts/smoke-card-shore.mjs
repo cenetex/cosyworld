@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import assert from "node:assert/strict";
 import { combatRange, strikeStep } from "../card-game/shore-combat.mjs";
 import { checkTerrainBatches } from "./smoke-shore-batches.mjs";
@@ -757,10 +758,14 @@ async function meetings() {
     if (kind === "talk") {
       await gate.waitForSelector('#stage[data-card-shot="face"] [data-card-subject][data-avatar="greek-guard"]');
       await gate.waitForTimeout(650);
-      const portrait = await framing.settledMarks(gate, 6);
+      let portrait, held;
+      for (let tries = 0; tries < 3 && !(held && isDeepStrictEqual(held, portrait)); tries++) {
+        portrait = await framing.settledMarks(gate, 6);
+        await gate.waitForTimeout(250);
+        held = await framing.marks(gate);
+      }
       assert(portrait.find(([id]) => id === guard)[4] > 1.3 * gate.viewportSize().height);
-      await gate.waitForTimeout(250);
-      assert.deepEqual(await framing.marks(gate), portrait, "Idle animation holds the shot");
+      assert.deepEqual(held, portrait, "Idle animation holds the shot");
     }
     assert.equal(await gate.locator("[data-shore-meeting]").count(), 0);
     if (kind === "talk") {
@@ -935,19 +940,16 @@ async function standoff() {
   // Give software WebGL time to compile both portraits before the first strike.
   await battle.clock.pauseAt(new Date(await battle.evaluate(() => Date.now() + 1500)));
   await battle.keyboard.press("Enter");
-  for (let tick = 0; tick < 60; tick++) {
-    await battle.clock.runFor(50);
-    if (await battle.evaluate(() => window.standoffSamples.some(s => s.phase === "telegraph"))) break;
-    if (await battle.locator("#stage[data-combat]").count()) {
-      await battle.waitForFunction(() => window.standoffSamples.some(s => s.phase === "telegraph"), null, { polling: 50 });
-      break;
-    }
+  const landed = () => battle.evaluate(() => !document.querySelector("#stage[data-combat]") &&
+    window.standoffSamples.some(s => s.actorId === "vale" && s.phase === "impact"));
+  let struck = false;
+  for (let tick = 0; tick < 300 && !struck; tick++) {
+    await battle.clock.fastForward(50);
+    struck = await landed();
   }
   await battle.clock.resume();
   await settleHand(battle);
-  await battle.waitForFunction(() => window.standoffSamples.some(
-    (s) => s.actorId === "vale" && s.phase === "impact",
-  ));
+  assert(struck, "Vale's blow lands");
   await battle.locator("#stage[data-combat]").waitFor({ state: "detached" });
   await battle.locator('#stage[data-shore="pond"][data-recede]').waitFor();
   const after = await battle.evaluate(

@@ -91,7 +91,7 @@ function pickStage(stage, frame, x, y, landmark) {
     if (oval(x, y, r.left + u * r.width, r.top + v * r.height, w * r.width, h * r.height)) return landmark(id);
 }
 
-export function bindStageCards(stage, frame, enabled, preview) {
+export function bindStageCards(stage, frame, enabled, preview, early) {
   let down, hover;
   function target(e) {
     if (stage.matches('[data-combat], [data-sleep], [data-blind], [data-shore-walking], [data-shore-preparing], [data-place-covered="true"], [data-shore-meeting]') ||
@@ -124,4 +124,6 @@ export function bindStageCards(stage, frame, enabled, preview) {
     e.stopPropagation();
     preview(start.id);
   });
+  const missed = early && target(early);
+  if (missed) preview(missed);
 }

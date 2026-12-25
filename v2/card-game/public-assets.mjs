@@ -72,6 +72,7 @@ const files = [
   ),
   "blind-view.mjs",
   "bow-art.mjs",
+  "early-tap.mjs",
   "pip-paperdoll.mjs",
   "pip-paperdoll.css",
   ...pipFrameAssets,
