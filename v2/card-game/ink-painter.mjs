@@ -203,6 +203,7 @@ export function inkPainter(gl, weak) {
     for (const [key, pair] of pairs) if (pair.color === value || pair.depth === value) pairs.delete(key);
   });
 
+  let proven = null;
   let program, copy, copyFrame, sampler, uniforms, width = 0, height = 0, failed = false;
   // window.cosyworldInk says what the painter is doing, for checking on .dev.
   const status = globalThis.cosyworldInk = { on: true, state: "waiting for the scene", reason: "" };
@@ -229,7 +230,8 @@ export function inkPainter(gl, weak) {
       return fallback(x, y, darkness, castPaint);
     }
     try {
-      for (let i = 0; i < 8 && gl.getError() !== gl.NO_ERROR; i++);
+      const fresh = proven !== target.color || width !== x || height !== y;
+      for (let i = 0; fresh && i < 8 && gl.getError() !== gl.NO_ERROR; i++);
       gl.bindVertexArray(null);
       for (const off of [gl.SCISSOR_TEST, gl.DEPTH_TEST, gl.CULL_FACE, gl.STENCIL_TEST]) gl.disable(off);
       gl.colorMask(true, true, true, true);
@@ -276,7 +278,8 @@ export function inkPainter(gl, weak) {
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      const error = gl.getError();
+      const error = fresh ? gl.getError() : gl.NO_ERROR;
+      proven = target.color;
       if (error !== gl.NO_ERROR) throw Error(`WebGL error ${error} while painting`);
       report("painting");
     } catch (error) {

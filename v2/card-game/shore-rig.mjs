@@ -433,13 +433,17 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     if ((fold || frame || shifted || redress) && !(sameFace && sameHand))
       for (const item of worn) {
         const { slot, start, rest, level, front, ear, side, framed } = item;
-        const points = rest.slice();
+        const points = item.spare ??= rest.slice(), seen = item.points ?? rest;
+        points.set(rest);
         if (!ear && wrapped?.bare) points.forEach((_, i) => (points[i] = points[i % 3]));
         else {
           if (framed) frame?.(points, side, front);
           fold?.(points, level, front, ear);
         }
-        if (points.every((v, i) => v === (item.points ?? rest)[i])) continue;
+        let same = 0;
+        while (same < points.length && points[same] === seen[same]) same++;
+        if (same === points.length) continue;
+        item.spare = item.points;
         item.points = points;
         update(slot, 12 * (start - (slot.baseVertex ?? 0)), points);
       }
