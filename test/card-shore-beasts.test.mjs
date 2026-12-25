@@ -99,6 +99,19 @@ it.each([[390, 844], [1440, 900]])("fits a long body at %i × %i", (w, h) => {
   }
 });
 
+it("keeps a light body in a tall frame when a blow throws it back", () => {
+  const [w, h] = [390, 844], floor = shoreFloor(h), light = beastBody("whiskerwind", true);
+  for (const side of [-1, 1]) {
+    const a = { x: side * .55, y: 0, z: 0, body: light }, b = { x: -side * .55, y: 0, z: 0, body: beastBody("nobody", false) };
+    const camera = frameFight({ kind: "hit" }, a, b, w, h, floor);
+    camera[4] *= 1.16;
+    const mid = projectFoot(a, camera, w, h, floor).left, back = projectFoot({ ...a, x: a.x + side * (light.flung + .45) }, camera, w, h, floor).left;
+    expect(back).toBeGreaterThan(0);
+    expect(back).toBeLessThan(w);
+    expect(Math.sign(back - mid)).toBe(side);
+  }
+});
+
 it("walks up to a rooted foe on its open side and films from behind", () => {
   const open = [.6, .8], tree = { x: 4, y: 1, z: -3, open }, person = { x: 7, y: 0, z: 4 };
   const marks = fightMarks(new Map([["a", person], ["tree", tree], ["c", { x: 0, y: 0, z: 0 }]]),

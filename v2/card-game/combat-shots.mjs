@@ -60,12 +60,13 @@ export function frameFight(shot, a, b, w, h, floor, { yaw, range } = {}, view = 
   range ??= look.ranges[0];
   const thrown = (a.body?.flung ?? 0) + Math.max(0, (a.body?.front ?? 0) - .16);
   const c = Math.cos(yaw), s = Math.sin(yaw);
+  const behind = (a.body?.back ?? 0) + (a.body?.flung ?? 0) + .1 - (tail + thrown) / 2;
   const gap = Math.hypot(b.x - a.x, b.z - a.z);
   const across = side * ((b.x - a.x) * c + (b.z - a.z) * s);
   const long = tall && !tail && !rear && across > 1.3;
   const room = shot.kind === "set" ? Math.max(gap, shot.spread ?? 0) + 1.5 + tail + rear
     : shot.kind === "wind" ? (tall ? 1.25 : 2.5) + tail * 1.4
-      : (long ? 2.05 : across + (tall ? 1.2 : 1.6)) + tail + rear * .5 + thrown;
+      : (long ? 2.05 : across + (tall ? 1.2 : 1.6)) + tail + rear * .5 + thrown * 1.4;
   const high = h * (shot.kind === "set" ? .5 : shot.kind === "wind" ? tall ? .64 : .82 : tall ? .56 : .7) / 1.78;
   const pixels = Math.min(w / room, high);
   const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 };
@@ -73,7 +74,7 @@ export function frameFight(shot, a, b, w, h, floor, { yaw, range } = {}, view = 
   const at = shot.kind === "set" ? mid : a;
   const point = { x: at.x + (b.x - a.x) * slide, y: at.y, z: at.z + (b.z - a.z) * slide };
   const lead = shot.kind === "set" ? 0 : shot.kind === "wind" ? tall && tail ? -.06 : tall ? Math.max(-.08, Math.min(.07, (across - .5) * pixels / w - .5)) : .13
-    : long ? .15 : Math.min(across * pixels / (2 * w), .5 - .6 * pixels / w);
+    : long ? .15 : Math.min(across * pixels / (2 * w), .5 - Math.max(.6, 1.16 * behind) * pixels / w);
   const left = .5 - side * lead;
   const foot = tall ? .72 : shot.kind === "wind" && !tail ? .97 : .87;
   const camera = [point.x - s * range, point.y + eyes, point.z + c * range, yaw, 1, 0];
