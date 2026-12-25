@@ -723,6 +723,7 @@ export function createCombatView({
         portraits.face(actorId, coveredId || targetId);
         portraits.face(targetId, actorId);
       }
+      if (stage.dataset.shore) stage.dispatchEvent(new CustomEvent("shore-stage", { detail: { beats } }));
       const preparation = [portraits.prepare(beats)];
       if (
         beats.some(({ actorId, targetId }) => actorId === "moth" || targetId === "moth")

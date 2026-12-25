@@ -61,16 +61,19 @@ const channels = ["thrust", "block", "draw", "load", "reach", "aim", "bind", "lo
 const surface = (outcome, shielded) => outcome === "guarded" ? shielded ? .56 : .38 : shielded ? .42 : .16;
 export const strikeStep = weapon => weapon === "bow" ? 0 : weapon === "spear" ? .21 : .24;
 
-export function combatRange({ weapon, outcome }, shielded = false) {
+export function combatRange({ weapon, outcome }, shielded = false, own = null, foe = null) {
+  const deep = foe ? Math.max(0, foe.front - surface("hit", false)) : 0;
+  if (own?.style) return own.reach + strikeStep(weapon) + surface(outcome, shielded) + deep;
+  if (deep) return combatRange({ weapon, outcome }, shielded) + deep;
   const guarded = outcome === "guarded";
   if (weapon === "bow") return guarded ? 2.89 : 2.6;
   if (weapon === "spear") return 2.12 + (guarded ? shielded ? .42 : .21 : 0);
   return .66 + strikeStep(weapon) + surface(outcome, shielded);
 }
 
-export function strikeMark(distance, own, head, outcome, shielded) {
+export function strikeMark(distance, own, head, outcome, shielded, front = 0) {
   const chest = head - (shielded ? .4 : outcome === "guarded" ? .14 : .28);
-  return [Math.max(chest, Math.min(head, own - .42)), distance - surface(outcome, shielded)];
+  return [Math.max(chest, Math.min(head, own - .42)), distance - surface(outcome, shielded) - Math.max(0, front - surface("hit", false))];
 }
 
 export function combatJoints(id, stance, held, mounts = [], weapon) {

@@ -7,7 +7,7 @@ import { flameLights, nearFlames, shade, sunMap } from "./stage-shadows.mjs";
 import { constellations } from "./constellations.mjs";
 import { realmSky } from "./realm-sky.mjs";
 import { stageLighting } from "./stage-meta.mjs";
-import { stir } from "../render/rest-life.mjs";
+import { limbNames, stir } from "../render/rest-life.mjs";
 const emptySky = new Float32Array(548);
 emptySky[0] = -1;
 const daylight = skyPalette([1, 1, 1], 0, false, false);
@@ -22,7 +22,7 @@ uniform vec4 partPose,wick;
 uniform mat4 hull;
 uniform bool living;
 uniform float lift;
-uniform vec4 joints[14];
+uniform vec4 joints[22];
 vec3 bend(vec3 q,int part,float lag){
   vec4 pivot=joints[2*part-2],turn=joints[2*part-1];
   vec3 v=q-pivot.xyz;
@@ -43,7 +43,7 @@ vec3 place(vec3 q,float limb){
     if(part==2)q=bend(q,2,2.4);
     else if(part>0){
       if(part!=1)q=bend(q,part,0.);
-      if(part!=3)q=bend(q,1,0.);
+      if(part!=3 && part<9)q=bend(q,1,0.);
     }
     q.y+=lift*smoothstep(.05,.3,q.y);
   }
@@ -701,11 +701,11 @@ export function painter(gl) {
       ),
     ]),
   );
-  const joints = new Float32Array(56);
-  function bestir(u, life, still, talk) {
+  const joints = new Float32Array(8 * limbNames.length);
+  function bestir(u, life, still, talk, act) {
     gl.uniform1i(u.living, Number(!!life));
     if (!life) return;
-    gl.uniform1f(u.lift, stir(life, performance.now() / 1000, joints, { still, talk }));
+    gl.uniform1f(u.lift, stir(life, performance.now() / 1000, joints, { still, talk, act }));
     gl.uniform4fv(u["joints[0]"], joints);
   }
   function mount({ vertices, strokes, flesh, limbs, life, count, lights }) {
@@ -830,7 +830,7 @@ export function painter(gl) {
     const zeroPose = [0, 0, 0, 0];
     for (const direction of location && skyTo === 0 ? [-1, 1] : [mirror]) {
       gl.uniform1f(u.mirror, direction);
-      for (const { faces, id, lights, matrix, visibility = 1, offset: site, realm: sky = realm, pose, breath: partBreath = breath, figure: partFigure = false, life, talk } of parts) {
+      for (const { faces, id, lights, matrix, visibility = 1, offset: site, realm: sky = realm, pose, breath: partBreath = breath, figure: partFigure = false, life, talk, act } of parts) {
         if (visibility <= 0 || (direction < 0 && sky !== 0)) continue;
         gl.uniform1f(u.visibility, visibility);
         gl.uniform1i(u.realm, sky);
@@ -855,7 +855,7 @@ export function painter(gl) {
         gl.uniform1i(u.lightCount, lights?.length ? Math.min(4, lights.length / 4) : 0);
         if (lights?.length) gl.uniform4fv(u["lights[0]"], lights.subarray(0, 16));
         gl.bindVertexArray(faces.vao);
-        bestir(u, life, !partBreath, talk);
+        bestir(u, life, !partBreath, talk, act);
         gl.drawArrays(gl.TRIANGLES, 0, faces.count);
         if (!life || direction < 0) continue;
         gl.uniform1f(u.outline, 1);
@@ -878,9 +878,9 @@ export function painter(gl) {
           gl.ONE,
           gl.ONE_MINUS_SRC_ALPHA,
         );
-        for (const { edges, matrix, visibility = 1, pose, breath: partBreath = breath, life, talk } of parts) {
+        for (const { edges, matrix, visibility = 1, pose, breath: partBreath = breath, life, talk, act } of parts) {
           if (visibility <= 0) continue;
-          bestir(pen, life, !partBreath, talk);
+          bestir(pen, life, !partBreath, talk, act);
           gl.uniform1f(pen.breath, partBreath);
           gl.uniform4fv(pen.partPose, pose ?? zeroPose);
           gl.uniformMatrix4fv(pen.hull, false, matrix ?? identity);
