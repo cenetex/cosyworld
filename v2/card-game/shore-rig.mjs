@@ -739,10 +739,11 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         foot.set(basis);
       }
     } else if (!rest && combat?.reach && !reach && named.Head >= 0) {
-      const { weapon, shield, draw, loose, thrust, load, block, bind, aim, drop = 0 } = combat;
+      const { weapon, shield, draw, loose, thrust, load, block, bind, aim, mark, FistR, ElbowR, FistL } = combat;
       const head = world[named.Head];
-      const arm = (chain, x, y, z, pole) => {
+      const arm = (chain, x, y, z, pole, hit = 0) => {
         const target = [x * scale, head[13] + y * scale, z * scale];
+        if (hit) for (const [i, k] of [[0, 1], [1, 2]]) target[k] += (mark[i] - target[k]) * hit;
         limb(chain, { target, weight: combat.reach, pole }, () => palm(chain), chain === left ? 1 : -1);
       };
       if (weapon === "bow") {
@@ -752,10 +753,10 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       } else {
         if (shield) arm(left, .16 - .2 * block, -.46 + .31 * block, .36 + .17 * block - .11 * bind, [.14,-.27,0]);
         if (weapon === "spear")
-          arm(right, -.24 + .15 * thrust, -.4 + .19 * load + .17 * thrust,
-            .27 - .36 * load + .53 * thrust, [-.21,-.2,0]);
-        else if (weapon === "unarmed" || weapon === "shield")
-          arm(right, -.17 + .13 * thrust, -.19 + .12 * thrust - drop, .28 - .23 * load + .54 * thrust, [-.22,-.28,0]);
+          arm(right, -.24 + .15 * thrust, -.4 - .02 * load + .17 * thrust,
+            .27 - .36 * load + .53 * thrust, [-.21,-.2,-.25 * load]);
+        else if (FistR) arm(right, ...FistR, ElbowR, mark ? thrust : 0);
+        if (FistL) arm(left, ...FistL, [.13, -.25, 0]);
       }
     } else if (!rest) {
       limb(left, reach, socket, 1);

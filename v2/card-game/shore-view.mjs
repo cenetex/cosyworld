@@ -14,6 +14,7 @@ import {
   shoreCamera,
 } from "./shore-route.mjs";
 import { createFightCamera } from "./combat-shots.mjs";
+import { strikeStep } from "./shore-combat.mjs";
 import { planTrip, tripAt, tripSteps } from "./walk-trip.mjs";
 import { stageLight } from "./stage-light-view.mjs";
 import { previewSign, realmPlaces, worldOrigin } from "./realm-routes.mjs";
@@ -38,7 +39,7 @@ import { wideFrame } from "./realms/pond-camera.mjs";
 import { createTalk, facing, talkAxis, talkCamera, talkPair } from "./talk-shots.mjs";
 import { cameraMove, cardCamera, closeUpPush } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
-import { advanceCompany, advanceResidents, bystanders, companyCast, residentCast, meeting, fightMarks, fightRange, strikeStep, holdsConversation, releaseMeeting } from "./shore-company.mjs";
+import { advanceCompany, advanceResidents, bystanders, companyCast, residentCast, meeting, fightMarks, fightRange, holdsConversation, releaseMeeting } from "./shore-company.mjs";
 const key = "cosyworld.shore3d";
 export { shorePlace };
 export { shoreCamera };

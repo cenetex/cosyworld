@@ -7,7 +7,10 @@ import {
   bendJoint,
   combatCue,
   combatJoints,
+  combatRange,
   sampleJoints,
+  strikeMark,
+  strikeStep,
 } from "../v2/card-game/shore-combat.mjs";
 
 const attack = { kind: "attack", actorId: "keeper", targetId: "moth" };
@@ -132,4 +135,41 @@ it("holds a landed blow before settling and keeps an idle spear upright", () => 
   expect(combatJoints("greek-guard", "ready", false, spear).level).toBe(0);
   expect(combatJoints("greek-guard", "attack", false, spear, "spear").level).toBe(1);
   expect(combatJoints("greek-guard", "attack", false, [], "unarmed").level).toBe(0);
+});
+
+it("lands the fist on tall, short, guarded and shielded targets", async () => {
+  const load = greekModels(path =>
+    new Response(readFileSync(new URL("../v2/card-game/" + path, import.meta.url))));
+  for (const [id, metres] of [["greek-guard", 1.84], ["greek-antigone", 1.68]]) {
+    const rig = await shoreRig(new Proxy({}, { get: () => () => {} }), await load(id), null, metres);
+    const fist = () => {
+      const hand = rig.bone("Hand.R");
+      return [0, 1, 2].map(i => hand[12 + i] + .095 * hand[4 + i]);
+    };
+    rig.pose(0, "Ground Idle", null, 1, combatJoints(id, "ready", false));
+    const own = rig.bone("Head")[13];
+    for (const outcome of ["hit", "guarded"]) for (const shielded of [false, true]) for (const head of [1.1, 1.36, 1.6]) {
+      const blow = combatJoints(id, "attack", false, [], "unarmed");
+      const gap = combatRange({ weapon: "unarmed", outcome }, shielded) - strikeStep("unarmed");
+      blow.mark = strikeMark(gap, own, head, outcome, shielded);
+      rig.pose(0, "Ground Idle", null, 1, blow);
+      const [, y, z] = fist();
+      expect(Math.hypot(y - blow.mark[0], z - blow.mark[1]), [id, outcome, shielded, head].join(" ")).toBeLessThan(.09);
+    }
+    rig.pose(0, "Ground Idle", null, 1, combatJoints(id, "threaten", false));
+    expect(fist()[2]).toBeLessThan(0);
+    const lead = rig.bone("Hand.L")[14];
+    expect(lead).toBeGreaterThan(.25);
+    rig.dispose();
+  }
+});
+
+it("folds a body and jolts a shield on the same blow", () => {
+  const body = combatJoints("greek-guard", "hit", false, []);
+  const shield = combatJoints("greek-guard", "hit", false, ["Forearm.L"]);
+  expect(body.Chest[0]).toBeGreaterThan(20);
+  expect(shield.Chest[0]).toBeLessThan(-15);
+  expect(shield.bind).toBe(1);
+  expect(body.FistL).toBeDefined();
+  expect(shield.FistL).toBeUndefined();
 });
