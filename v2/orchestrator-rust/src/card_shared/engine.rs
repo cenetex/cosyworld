@@ -402,10 +402,16 @@ mod tests {
 
     #[test]
     fn play_can_finish_when_the_default_read_budget_is_exhausted() -> Result<()> {
-        let world = reduce(json!({"op":"create", "seed":249003}))?["world"].clone();
+        let start = reduce(json!({"op":"create", "seed":249003}))?;
+        let wait = start["actions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|action| action["kind"] == "wait")
+            .unwrap();
         let request = json!({
             "op":"play", "actor":"vale", "claimed":["vale"], "present":["vale"],
-            "world":world, "action":{"kind":"wait"}
+            "world":start["world"], "action":wait, "trusted":true
         });
         sandbox::TEST_TIMEOUT.set(Some(Duration::from_nanos(1)));
         let result = reduce(request);
@@ -413,7 +419,7 @@ mod tests {
         let next = result?;
         assert_eq!(
             next["world"]["turn"].as_u64(),
-            Some(world["turn"].as_u64().unwrap() + 1)
+            Some(start["world"]["turn"].as_u64().unwrap() + 1)
         );
         Ok(())
     }
