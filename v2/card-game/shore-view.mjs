@@ -15,10 +15,10 @@ import {
 } from "./shore-route.mjs";
 import { createFightCamera } from "./combat-shots.mjs";
 import { strikeStep } from "./shore-combat.mjs";
-import { exposureOf } from "./weather.mjs";
+import { exposureOf } from "./rules.mjs";
 import { findVistas, surveyScene } from "./vista.mjs";
 import { viewfinder } from "./walk-shots.mjs";
-import { hurryTrip, planTrip, tripAt, tripSteps } from "./walk-trip.mjs";
+import { hurryTrip, planTrip, tripAt, tripCourse, tripSteps } from "./walk-trip.mjs";
 import { stageLight } from "./stage-light-view.mjs";
 import { previewSign, realmPlaces, worldOrigin } from "./realm-routes.mjs";
 import { seesLastStone } from "./landscape/last-stone.mjs";
@@ -42,7 +42,7 @@ import { wideFrame } from "./realms/pond-camera.mjs";
 import { createTalk, facing, talkAxis, talkCamera, talkPair } from "./talk-shots.mjs";
 import { cameraMove, closeUpPush, faceCamera } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
-import { advanceCompany, advanceResidents, bodyOf, bystanders, companyCast, residentCast, meeting, fightMarks, fightRange, holdsConversation, releaseMeeting, sceneryFigure } from "./shore-company.mjs";
+import { advanceCompany, advanceResidents, bodyOf, bystanders, companionEnds, companyCast, residentCast, meeting, fightMarks, fightRange, holdsConversation, releaseMeeting, sceneryFigure } from "./shore-company.mjs";
 const key = "cosyworld.shore3d";
 export { shorePlace };
 export { shoreCamera };
@@ -335,7 +335,8 @@ export function createShoreView({
         const local = next.region.describe(visit, cardIsCovered, cardIsClosed);
         if (!weak) {
           const trip = crossing(state, next, { verb: "move", actorId: traveler }, false);
-          return prepareAhead(device, next, local, realmWindow(visit, next, trip, cardIsCovered, cardIsClosed));
+          prepareAhead(device, next, local, realmWindow(visit, next, trip, cardIsCovered, cardIsClosed));
+          return trip && !trip.route ? scout(device, next, trip, () => state === scene && gpu === device && !walk) : null;
         }
         if (!next.region.streamed) return;
         const realm = await import("./realm-geometry.mjs");
@@ -394,7 +395,7 @@ export function createShoreView({
   async function arrivalVistas(made, trip, site, breathe) {
     const { width: w, height: h } = stage.getBoundingClientRect();
     if (!w || !h || reducedMotion.matches) return null;
-    const path = trip.route, floor = shoreFloor(h), close = groupClose(w, h, floor);
+    const path = trip.route ?? trip.trail ?? site.region, floor = shoreFloor(h), close = groupClose(w, h, floor);
     const [end, before] = [1, .97].map(q => trip.reverse ? 1 - q : q);
     const at = u => path.mark("vale", trip.leg, u, close), point = at(end);
     const rest = wideFrame(path.camera({ leg: trip.leg, u: end, departureSlot: 0, lastSlot: 0 }, w, h, floor), point.y, w, h);
@@ -403,8 +404,17 @@ export function createShoreView({
       rest, view: viewfinder(w, h, floor) }, breathe) };
   }
   function filmable() {
-    const { scenery } = gpu;
-    return scenery?.vistas && scenery.vistas.id !== state.id ? { ...scenery, vistas: null } : scenery;
+    const { scenery, scouted } = gpu, own = walk.route ? scenery?.vistas : scouted;
+    return scenery && { ...scenery, vistas: own?.id === state.id && (walk.route || own.from === walk.departure?.id) ? own : null };
+  }
+  async function scout(device, site, trip, wanted) {
+    const from = trip.departure.id, { width: w, height: h } = stage.getBoundingClientRect(), known = device.scouted;
+    if (!outdoors(site.id, exposureOf(site.id)) || known?.id === site.id && known.from === from && known.w === w && known.h === h) return;
+    await device.loading;
+    const made = await device.prepared?.work ?? device.scenery;
+    const breathe = breather(() => { if (!wanted()) throw Error("The traveller has moved on"); }, { idle: true });
+    const vistas = wanted() && made && await arrivalVistas(made, trip, site, breathe).catch(() => null);
+    if (vistas && wanted()) device.scouted = { ...vistas, from };
   }
   function prepareAhead(device, site, local, terrain) {
     const key = landscapeKey(site, local, terrain);
@@ -680,9 +690,12 @@ export function createShoreView({
     const slots = { departureSlot: walk?.departureSlot,
       lastSlot: state.actors.reduce((last, actor) => actor.leaving ? last : Math.max(last, actor.slot ?? 0), 0) };
     if (walk && (walk.plan?.w !== width || walk.plan.h !== height)) {
-      const footed = walk.footed;
-      walk.footed = { width, height, goal, steps: footed?.width === width && footed.height === height && footed.goal === goal
-        ? footed.steps : tripSteps(walk, region, { w: width, h: height, floor: goal }, gpu.scenery) };
+      const footed = walk.footed, frame = { w: width, h: height, floor: goal };
+      if (footed?.width !== width || footed.height !== height || footed.goal !== goal) {
+        walk.course = tripCourse(walk, region, frame, gpu.scenery,
+          bystanders(state, walk, groupClose(width, height, goal)), companionEnds(state, walk, groupClose(width, height, goal)));
+        walk.footed = { width, height, goal, steps: tripSteps(walk, region, frame, gpu.scenery) };
+      }
       if (!footed && !reduced && !start) return schedule();
       setOut(width, height, goal, slots, walk.footed.steps);
     }
@@ -693,7 +706,7 @@ export function createShoreView({
     }
     const step = walk && (walk.step = tripAt(walk, walk.plan, reduced ? Infinity : now - start));
     const t = step ? step.blend : 1;
-    const path = walk?.route ?? region;
+    const path = walk?.course ?? walk?.route ?? region;
     const shot = { leg: view.leg, u: step ? step.u : view.u, ...slots };
     const base = step
       ? step.shot.camera(step.k, path.mark("vale", shot.leg, shot.u, groupClose(width, height, level)), step.s)
@@ -944,9 +957,9 @@ export function createShoreView({
         walk.tint = state.tint;
         walk.pool = state.pool;
       }
+      if (walk) walk.origins = new Map(state.actors.map(a => [a.id, placement.get(a.figure)?.point]));
       if (walk?.route) {
         move.shift(walk.route.shift);
-        walk.origins = new Map(state.actors.map(a => [a.id, placement.get(a.figure)?.point]));
         walk.palette = state.palette;
         walk.haze = state.haze;
         walk.paint = state.paint;
@@ -1008,7 +1021,7 @@ export function createShoreView({
     };
     state.residents = residentCast(previous, state, input, scenes, cardIsClosed);
     stage.toggleAttribute("data-shore-walking", !!walk);
-    prepareLandscape(gpu, site, style, terrain);
+    gpu.loading = prepareLandscape(gpu, site, style, terrain);
     if (!walk && (!weak || !terrain.neighbors.some(c => c.site.id === outgoing) && terrain.trip?.route.a.id !== outgoing))
       approach(gpu, outgoing, preview);
     if (!region.streamed && !walk?.route) prepareItems(gpu);

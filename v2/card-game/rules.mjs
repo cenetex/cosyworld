@@ -318,3 +318,4 @@ export { addSeaGrudge, homeAnchorOf, isHeldAtPlace, odysseyNarrativeFacts, seaLa
 export { beastLairOf, beastTargetInLair, labyrinthNarrativeFacts, mazeBlocksExit, registerBeast, registerMaze, registerTribute, threadDesireForItem, tributeDesireForPlace } from "./world/mythic-labyrinth.mjs";
 export { lookLine, talkCard, talkLock } from "./world/talk-cards.mjs";
 export { withReads } from "./world/reads.mjs";
+export { exposureOf } from "./weather.mjs";
