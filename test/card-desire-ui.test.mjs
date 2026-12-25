@@ -11,7 +11,14 @@ import {
 import { sourceOffers } from "../v2/card-game/world/assist-offers.mjs";
 import { minorForWant } from "../v2/card-game/world/minor-want.mjs";
 import { validateWorld } from "../v2/card-game/world.mjs";
-import { act } from "./helpers/play.mjs";
+import { availableCards } from "../v2/card-game/cards.mjs";
+import { tableQuests } from "../v2/card-game/quest-hand.mjs";
+import { act, reload } from "./helpers/play.mjs";
+
+function restoredOffer(world, owner) {
+  const saved = reload(world);
+  return tableQuests(saved, "vale", availableCards(saved)).find(card => card.owner === owner)?.quest;
+}
 
 const entityFacts = (world, id, isCovered = null) =>
   narrativeContext(world, null, isCovered).entities.find((e) => e.id === id)?.facts ?? [];
@@ -49,11 +56,13 @@ describe("unified neural desire help offers and narrator surfacing", () => {
     expect(clothOffer?.want).toMatchObject({ kind: "item", target: "cloth", step: { verb: "bring", at: "station" } });
     expect(minorForWant(clothOffer.want, { kind: "item" })?.suit).toBe("Lamp");
 
+    expect(restoredOffer(world, "cloth")).toMatchObject({ offer: "cloth", step: clothOffer.want.step });
     world = act(world, { kind: "assist", target: "cloth" });
     expect(() => validateWorld(world)).not.toThrow();
 
     const placeWorld = createWorld({ opening: false, seed: 17 });
     placeWorld.actors.vale.place = "station";
+    placeWorld.actors.vale.arcana = { proved: [], did: [], questCount: 3, readings: 0 };
     placeWorld.actors.vale.visited = ["attic", "station", "behind-station", "pond"];
     placeWorld.actors.moth.trust.vale = 1;
     placeWorld.items.bell.holder = "behind-station";
@@ -65,6 +74,8 @@ describe("unified neural desire help offers and narrator surfacing", () => {
     const stationOffer = sourceOffers(placeWorld, "vale").find((o) => o.kind === "place" && o.source === "station");
     expect(stationOffer?.want).toMatchObject({ kind: "place", target: "station", step: { verb: "lay", items: ["bell"] } });
     expect(minorForWant(stationOffer.want, { kind: "place" })?.suit).toBe("Lamp");
+
+    expect(restoredOffer(placeWorld, "station")).toMatchObject({ offer: "station", step: stationOffer.want.step });
 
     const giveWorld = createWorld({ opening: false, seed: 17 });
     giveWorld.actors.vale.place = "pond";
