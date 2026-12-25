@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { publicAssets } from "../card-game/public-assets.mjs";
+import { bundleAssets } from "./build-card-bundle.mjs";
 
 const manifestPath = new URL(
   "../card-game/media-manifest.json",
@@ -61,7 +62,7 @@ const media = Object.fromEntries(
         contentType === "model/gltf-binary" ||
         contentType === "application/octet-stream",
     )
-    .map((asset) => [asset.file, measured.get(asset).hash]),
+    .map((asset) => [asset.file, measured.get(asset).hash.slice(0, 16)]),
 );
 const manifest = `${JSON.stringify(media, null, 2)}\n`;
 if (check || manifestOut || releaseOut) {
@@ -74,6 +75,7 @@ const assets = publicAssets.map((asset) => ({
   ...asset,
   ...measured.get(asset),
 }));
+if (manifestOut || releaseOut) assets.push(...bundleAssets());
 const identity = hash(JSON.stringify(assets.map(({ file, hash }) => [file, hash])));
 
 const isMedia = (type) =>

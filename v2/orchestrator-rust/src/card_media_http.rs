@@ -76,10 +76,9 @@ pub(super) fn serve(
 ) -> Response {
     let media = is_media(content_type);
     let bytes: Bytes = bytes.into();
-    let immutable = query.and_then(|value| value.strip_prefix("v="))
-        == etag
-            .strip_prefix('"')
-            .and_then(|value| value.strip_suffix('"'));
+    let immutable = query
+        .and_then(|value| value.strip_prefix("v="))
+        .is_some_and(|value| value.len() >= 16 && etag.trim_matches('"').starts_with(value));
     let mut response = Response::new(Body::empty());
     let headers = response.headers_mut();
     headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(content_type));

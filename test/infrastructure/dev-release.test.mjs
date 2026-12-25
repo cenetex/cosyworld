@@ -221,6 +221,7 @@ describe("a .dev release without an image", () => {
           .map((file) => [file, "{}"]),
       ),
       "v2/scripts/build-card-shared-engine.mjs": "",
+      "v2/scripts/build-card-bundle.mjs": "export const bundleAssets = () => [];\n",
       "fly.toml": "app = 'cosyworld'\n",
     });
     run(origin, "node", "v2/scripts/build-card-assets.mjs", "--release", join(root, "out"));

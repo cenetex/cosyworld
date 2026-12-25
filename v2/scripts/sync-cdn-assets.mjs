@@ -42,7 +42,7 @@ export function stageCdnAssets(
     const body = offset ? raw.subarray(offset) : raw;
     const hash = sha256(body);
     const ext = extensionOf(asset.file);
-    const key = `sha256/${hash}${ext ? `.${ext}` : ""}`;
+    const key = `sha256/${hash.slice(0, 16)}${ext ? `.${ext}` : ""}`;
     fileCount += 1;
     let record = objects.get(key);
     if (!record) {

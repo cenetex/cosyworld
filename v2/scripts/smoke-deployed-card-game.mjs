@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { setTimeout } from "node:timers/promises";
@@ -30,6 +31,8 @@ async function download(url, { headers, timeout }) {
   }
 }
 
+const head = (page) =>
+  page.replace(/^ *<(?:link rel="(?:stylesheet|modulepreload|preload)"|script type="module").*\n/gmu, "");
 const targets = process.argv.slice(2);
 const known =
   process.env.COSYWORLD_SMOKE_MANIFEST &&
@@ -104,7 +107,7 @@ for (const target of targets) {
       `${url}: content type`,
     );
     if (etag) return;
-    const expected = (await readFile(local)).subarray(offset);
+    let expected = (await readFile(local)).subarray(offset);
     let actual = bytes;
     if (file === "index.html") {
       const page = actual.toString();
@@ -112,9 +115,27 @@ for (const target of targets) {
       assert.equal(builds.size, 1, `${url}: modules from one build`);
       const [build] = builds;
       assert(
-        page.includes(`<script type="module" src="${build}start.mjs"></script>`),
+        page.includes(`<script type="module" src="${build}bundle/start.mjs"></script>`),
         `${url}: starts from its build`,
       );
+      const names = page.match(/(?<=\.\/build\/[0-9a-f]{16}\/)bundle\/[\w.-]+/gu);
+      assert(names.length > 3, `${url}: names its bundle`);
+      for (const name of names) {
+        const module = new URL(`/card-game/${build.slice(2)}${name}`, base);
+        const { response: packed, bytes: body } = await download(module, {
+          headers: { "accept-encoding": "br" },
+          timeout: 30_000,
+        });
+        assert.equal(packed.status, 200, `${module}: status`);
+        assert.match(packed.headers.get("cache-control"), /immutable/u, `${module}: caching`);
+        assert.equal(packed.headers.get("content-encoding"), "br", `${module}: compression`);
+        if (known)
+          assert.equal(
+            createHash("sha256").update(body).digest("hex"),
+            known[`card-game/${name}`]?.sha256,
+            `${module}: differs from this release`,
+          );
+      }
       for (const name of ["start.mjs", "entry.mjs"]) {
         const module = new URL(`/card-game/${build.slice(2)}${name}`, base);
         const { response: stamped, bytes: source } = await download(module, { timeout: 30_000 });
@@ -126,8 +147,9 @@ for (const target of targets) {
         );
       }
       actual = Buffer.from(
-        page.replaceAll(build, "./").replaceAll(`${url.origin}/`, "https://lonelyforest.com/"),
+        head(page.replaceAll(build, "./").replaceAll(`${url.origin}/`, "https://lonelyforest.com/")),
       );
+      expected = Buffer.from(head(expected.toString()));
     }
     assert(actual.equals(expected), `${url}: differs from this release`);
     if (file.endsWith(".mp3")) {
