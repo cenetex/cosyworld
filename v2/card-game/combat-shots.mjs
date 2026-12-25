@@ -30,26 +30,52 @@ export function fightShot(cue, now, last = null) {
   return pair("wind", actorId, targetId);
 }
 
+const giant = {
+  set: { yaws: [.42, -.42, .62, -.62, .22], ranges: [5.6, 4.6], high: .21 },
+  wind: { yaws: [.62, -.62, .42, -.42], ranges: [4.4, 3.6], high: .29 },
+  hit: { yaws: [.42, -.42, .62, -.62, .22], ranges: [5.2, 4.2], high: .24 },
+};
+
+function frameGiant(shot, person, tree, w, h, floor, { yaw, range } = {}, view = viewfinder(w, h, floor)) {
+  const look = giant[shot.kind], turn = yaw ?? look.yaws[0], angle = Math.atan2(-tree.open[0], tree.open[1]) + turn;
+  range ??= look.ranges[0];
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const pixels = h * look.high / 1.78;
+  const camera = [person.x - s * range, person.y + eyes, person.z + c * range, angle, 1, 0];
+  camera[4] = pixels / view.project(person, camera).pixels;
+  const off = -Math.sign(turn) * .14 * w / pixels;
+  camera[0] -= c * off;
+  camera[2] -= s * off;
+  camera[5] = .84 - view.project(person, camera).top / h;
+  return camera;
+}
+
 export function frameFight(shot, a, b, w, h, floor, { yaw, range } = {}, view = viewfinder(w, h, floor)) {
+  if (a.open || b.open) return a.open ? frameGiant(shot, b, a, w, h, floor, { yaw, range }, view)
+    : frameGiant(shot, a, b, w, h, floor, { yaw, range }, view);
   const look = looks[shot.kind], tall = w < h;
   const side = Math.sign(b.x - a.x) || 1;
+  const [tail, rear] = [a, b].map(p => Math.max(0, (p.body?.back ?? 0) - .45));
   yaw = shot.kind === "set" ? yaw ?? look.yaws[0] : -side * (yaw ?? look.yaws[0]);
   range ??= look.ranges[0];
+  const thrown = (a.body?.flung ?? 0) + Math.max(0, (a.body?.front ?? 0) - .16);
   const c = Math.cos(yaw), s = Math.sin(yaw);
   const gap = Math.hypot(b.x - a.x, b.z - a.z);
   const across = side * ((b.x - a.x) * c + (b.z - a.z) * s);
-  const long = tall && across > 1.3;
-  const room = shot.kind === "set" ? Math.max(gap, shot.spread ?? 0) + 1.5
-    : shot.kind === "wind" ? tall ? 1.25 : 2.5
-      : long ? 2.05 : across + (tall ? 1.2 : 1.6);
+  const long = tall && !tail && !rear && across > 1.3;
+  const room = shot.kind === "set" ? Math.max(gap, shot.spread ?? 0) + 1.5 + tail + rear
+    : shot.kind === "wind" ? (tall ? 1.25 : 2.5) + tail * 1.4
+      : (long ? 2.05 : across + (tall ? 1.2 : 1.6)) + tail + rear * .5 + thrown;
   const high = h * (shot.kind === "set" ? .5 : shot.kind === "wind" ? tall ? .64 : .82 : tall ? .56 : .7) / 1.78;
   const pixels = Math.min(w / room, high);
   const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 };
-  const point = shot.kind === "set" ? mid : a;
-  const lead = shot.kind === "set" ? 0 : shot.kind === "wind" ? tall ? Math.max(-.08, Math.min(.07, (across - .5) * pixels / w - .5)) : .13
+  const slide = (shot.kind === "set" ? (rear - tail) / 2 : shot.kind === "wind" ? -.2 * tail : -(tail + thrown) / 2) / (gap || 1);
+  const at = shot.kind === "set" ? mid : a;
+  const point = { x: at.x + (b.x - a.x) * slide, y: at.y, z: at.z + (b.z - a.z) * slide };
+  const lead = shot.kind === "set" ? 0 : shot.kind === "wind" ? tall && tail ? -.06 : tall ? Math.max(-.08, Math.min(.07, (across - .5) * pixels / w - .5)) : .13
     : long ? .15 : Math.min(across * pixels / (2 * w), .5 - .6 * pixels / w);
   const left = .5 - side * lead;
-  const foot = tall ? .72 : shot.kind === "wind" ? .97 : .87;
+  const foot = tall ? .72 : shot.kind === "wind" && !tail ? .97 : .87;
   const camera = [point.x - s * range, point.y + eyes, point.z + c * range, yaw, 1, 0];
   camera[4] = pixels / view.project(point, camera).pixels;
   const off = (left - .5) * w / pixels;
@@ -60,15 +86,15 @@ export function frameFight(shot, a, b, w, h, floor, { yaw, range } = {}, view = 
 }
 
 function choose(shot, a, b, w, h, floor, sight, others) {
-  const { yaws, ranges } = looks[shot.kind];
+  const { yaws, ranges } = a.open || b.open ? giant[shot.kind] : looks[shot.kind];
   const view = viewfinder(w, h, floor);
   let best;
   for (const [i, range] of ranges.entries()) for (const [j, yaw] of yaws.entries()) {
     const taste = i * 1.5 + j;
     if (taste >= best?.cost) continue;
     const camera = frameFight(shot, a, b, w, h, floor, { yaw, range }, view);
-    const unseen = [a, b].reduce((sum, p, n) => sum + [.75, 1.25, 1.6].filter(up =>
-      sight?.blocks(camera, [p.x, p.y + up, p.z], 1)).length * (n && shot.kind === "wind" ? .3 : 1), 0);
+    const unseen = [a, b].reduce((sum, p, n) => sum + [[.35, .5], [.75, 1], [1.25, 1], [1.6, 1]].reduce((n, [up, weight]) =>
+      n + weight * +!!sight?.blocks(camera, [p.x, p.y + up, p.z], 1), 0) * (p.open ? 0 : n && shot.kind === "wind" ? .3 : 1), 0);
     const masked = others.filter(p => [a, b].some(q => hides(p, camera, q))).length;
     const ahead = sight ? view.foreground(camera, a) : [];
     const loom = ahead.filter(at => sight.blocks(camera, at, 1)).length / (ahead.length || 1);

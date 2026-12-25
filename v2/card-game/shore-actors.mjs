@@ -4,10 +4,11 @@ import { modelFamily } from "./stage-cast.mjs";
 import { voidModels, voidSeed } from "./void-models.mjs";
 import { shareContext, shareModel, unshareModel } from "./cast-portraits.mjs";
 import { combatCue, combatJoints, sampleJoints, strikeMark, strikeStep } from "./shore-combat.mjs";
+import { beastBody, beastHull, beastLimbs, beastMotion, beastStance, fallingLeaves } from "./beast-combat.mjs";
 import { propMount } from "./shore-props.mjs";
 import { placement, playable, sceneRig, companyRig } from "./shore-route.mjs";
 import { linked, sceneTracer } from "./render/tracing.mjs";
-import { figureView, sculpted, shape } from "./render/stage-figures.mjs";
+import { figureView, leafShape, sculpted, shape } from "./render/stage-figures.mjs";
 import { painter, prepainter } from "./realms/pond-paint.mjs";
 import { stagePalette } from "./stage-light-view.mjs";
 import { liveCue } from "./greek-stage.mjs";
@@ -20,7 +21,7 @@ function markOf(figure, { beat, phase, blend }) {
     .map(el => placement.get(el));
   if (!own?.point || !foe?.head) return;
   return strikeMark(Math.hypot(foe.point.x - own.point.x, foe.point.z - own.point.z) -
-    (phase === "strike" && blend ? strikeStep(beat.weapon) : 0), own.head?.[1] ?? 1.5, foe.head[1], beat.outcome, foe.shielded);
+    (phase === "strike" && blend ? strikeStep(beat.weapon) : 0), own.head?.[1] ?? 1.5, foe.head[1], beat.outcome, foe.shielded, foe.front);
 }
 async function fetchModel(name, signal) {
   if (voidSeed(name) != null) return (voidCast ??= voidModels())(name,signal);
@@ -47,7 +48,7 @@ function visibleActor(stage, state, id) {
   const actor = state?.actors.find((a) => a.id === id);
   if (
     !actor || actor.illustrated ||
-    (!actor.remote && !stage.contains(actor.figure)) ||
+    (!actor.remote && !actor.scenery && !stage.contains(actor.figure)) ||
     stage.matches('[data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"])') ||
     !(actor.pose === "sleep" && actor.rest) &&
       !["listen", "speak", "walk", "threaten", "attack", "guard"].includes(actor.pose)
@@ -162,7 +163,27 @@ function sample(current, now, combat, toward) {
 }
 
 function sculptedPortrait(stage, id, ready, sceneGL, getSculptPaint, live) {
-  let figure, current, mounted, company = false, seen, stopped = false;
+  let figure, current, mounted, company = false, seen, stopped = false, cue, leaf;
+  const shakes = [];
+  const body = beastBody(id, true), lifetime = new AbortController();
+
+  function standoff({ detail }) {
+    if (!current || !company) return;
+    if (!detail) {
+      cue = null;
+      return;
+    }
+    const next = combatCue(id, detail), now = performance.now();
+    if (!next) return;
+    if (body.style === "rooted" && detail.phase === "impact" && detail.blend) {
+      const { actorId, targetId } = detail.beat, foe = actorId === id ? targetId : targetId === id && actorId;
+      const under = seen.scenery && [...stage.querySelectorAll("[data-avatar]")].find(el => el.dataset.avatar === foe);
+      if (foe) shakes.push({ at: now, point: placement.get(under)?.point ?? placement.get(figure)?.point });
+    }
+    const from = beastMotion(body.style, cue, now) ?? beastStance(body.style, "ready");
+    cue = { start: now, duration: next.duration, hold: next.hold, pose: next.pose, from };
+  }
+  stage.addEventListener?.("standoff", standoff, { signal: lifetime.signal });
 
   function hide() {
     if (figure) {
@@ -187,6 +208,7 @@ function sculptedPortrait(stage, id, ready, sceneGL, getSculptPaint, live) {
     if (!model || !paint) return mounted;
     mounted?.mesh.dispose();
     mounted = { asleep, mesh: paint.mount(model), paint };
+    if (body.style === "rooted") leaf ??= paint.mount(leafShape(seen.scenery ? 2 : 1));
     return mounted;
   }
 
@@ -215,7 +237,9 @@ function sculptedPortrait(stage, id, ready, sceneGL, getSculptPaint, live) {
     dispose() {
       if (stopped) return;
       stopped = true;
+      lifetime.abort();
       hide();
+      leaf?.dispose();
       mounted?.mesh.dispose();
       mounted = null;
     },
@@ -225,7 +249,7 @@ function sculptedPortrait(stage, id, ready, sceneGL, getSculptPaint, live) {
       if (
         !route ||
         route.offscreen ||
-        (!seen.remote && !stage.contains(figure)) ||
+        (!seen.remote && !seen.scenery && !stage.contains(figure)) ||
         (!seen.leaving && figure.getAttribute("aria-hidden") === "true") ||
         figure.classList.contains("entering")
       )
@@ -240,8 +264,12 @@ function sculptedPortrait(stage, id, ready, sceneGL, getSculptPaint, live) {
         : route.walking ? 0.084 * Math.sin(11 * t)
         : speaking && !route.talk ? 0.064 * Math.sin(4 * t)
         : 0;
-      const baseTurn = route.walking ? route.turn : route.restTurn ?? (current.facing === "left" ? -1 : 1) * angle;
+      const baseTurn = route.walking ? route.turn - (route.yaw ?? 0) : route.restTurn != null ? route.restTurn - (route.yaw ?? 0) : (current.facing === "left" ? -1 : 1) * angle;
       const turn = baseTurn + swing;
+      const legs = !!target.mesh.life?.joints.fore;
+      const act = cue && !current.rest ? beastMotion(body.style, cue, now) : null;
+      const matrix = act && beastHull(route.point, turn, act, legs);
+      if (company) Object.assign(route, { head: [0, body.high, 0], front: body.front });
       const breath = motion && current.rest !== "Repose" && id !== "listener" && id !== "hoppycat-glim-twice"
         ? 0.009 * Math.sin(t * (current.rest ? 1.34 : 2.12)) : 0;
       if (figure.hasAttribute("data-shore-pending")) delete figure.dataset.shorePending;
@@ -261,8 +289,11 @@ function sculptedPortrait(stage, id, ready, sceneGL, getSculptPaint, live) {
           talk: speaking && motion,
           figure: true,
           visibility: route.presence ?? 1,
+          ...(act && { matrix, act: beastLimbs(act, legs) }),
         };
-        target.paint.render([part], camera, sceneGL.canvas.width, sceneGL.canvas.height, {
+        while (shakes.length && now - shakes[0].at > 3000) shakes.shift();
+        const falling = shakes.flatMap(shake => fallingLeaves(shake.point, now - shake.at, !!seen.scenery));
+        target.paint.render([...(seen.scenery ? [] : [part]), ...falling.map(pose => ({ ...leaf, pose, figure: true }))], camera, sceneGL.canvas.width, sceneGL.canvas.height, {
           palette: stagePalette(stage),
           origin: data.subarray(136, 139),
           wick: data[31] ? data.subarray(28, 31) : null,
@@ -525,7 +556,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id, live = (
     const { signal } = lifetime;
     resources ??= Promise.all([
       import("./shore-actor-render.mjs"),
-      fetchModel(role !== id && companyRig(role) ? role : sceneRig(id, company), signal),
+      fetchModel(role !== id && companyRig(role) ? role : sceneRig(id, true), signal),
     ]);
     const [module, bytes] = await resources;
     if (!signal.aborted) {
@@ -721,8 +752,8 @@ export function createShoreActors(stage, ready, gl, getSpeechLevel = () => null)
       const moved = state?.place !== room;
       room = state?.place;
       const active = new Set();
-      for (const { id, role = id, remote } of state?.actors ?? []) {
-        if (!sceneRig(id, company || remote)) continue;
+      for (const { id, role = id, remote, fighting } of state?.actors ?? []) {
+        if (!sceneRig(id, (company && !state.staged) || remote || fighting)) continue;
         active.add(id);
         if (layers.get(id)?.role === role && !(moved && layers.get(id).dead())) continue;
         layers.get(id)?.dispose();

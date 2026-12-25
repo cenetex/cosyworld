@@ -1,7 +1,7 @@
 import { streetLamps } from "./landscape/cadmean-wall.mjs";
 import { grade, greatTree, valleySites, valleyPaths } from "./landscape/valley.mjs";
 import { currentActor, exits } from "./rules.mjs";
-import { quayHeight } from "./landscape/surfaces.mjs";
+import { forestHeight, quayHeight } from "./landscape/surfaces.mjs";
 import { frameCamera, groupClose, mark, projectFoot, shoreCamera, trailRoutes } from "./shore-route.mjs";
 import { paths as inland, sites, roadHeight } from "./shore-escort.mjs";
 import { backdrop } from "./scene.mjs";
@@ -79,6 +79,7 @@ const forest = {
     { from: "station", to: "behind-station" },
   ],
   mark,
+  ground: forestHeight,
   camera(shot, w, h, floor) {
     return frameCamera(shoreCamera(shot.leg + shot.u), w, h, floor, shot);
   },
@@ -225,6 +226,9 @@ const valley = {
   sites: Object.fromEntries(valleySites.map(({ id, art }) => [id, [art]])),
   paths: valleyPaths,
   ...trailRoutes(valleyPaths),
+  ground: (_, z) => grade(z),
+  rooted: (place, id) => place === "forest-oak" && id === "oak"
+    ? { x: greatTree.x - .2, y: grade(greatTree.z + 2.1), z: greatTree.z + 2.1, open: [.16, .987] } : null,
   load: async () => (await import("./shore-valley.mjs")).buildValley,
   describe({ id, world, night }, covered) {
     const seen = valleySites
