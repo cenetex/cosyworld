@@ -269,7 +269,7 @@ export function validateWorld(s) {
   const parts = {
     "item-cycle": () => validItemCycle(s),
     "elysium-encounters": () => validElysiumEncounters(s),
-    conversations: () => validConversations(s),
+    conversations: () => validConversations(s, places),
     "held-items": () => validHeldItems(s),
     opened: () => validOpened(s),
     "place-met": () => validPlaceMet(s) && validPlaceCard(s),

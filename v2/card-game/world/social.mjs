@@ -1,3 +1,4 @@
+import { lastPlayerTalk } from "../conversation.mjs";
 import forest from "../forest.json" with { type: "json" };
 import { elysiumModelTalked, isElysiumModel, isElysiumModelToken, keepsElysiumToken } from "../elysium-models.mjs";
 import { gateGuardIds, gatePost, kingTrusts } from "../gate-presence.mjs";
@@ -456,7 +457,7 @@ function freshPackTalk(world, actor, target, entry) {
           p.factId === told.topicId &&
           p.speaker === target &&
           p.listener === actor &&
-          p.eventSeq === entry.seq,
+          (!entry || p.eventSeq === entry.seq),
       )
     );
   const pack = packDefinitions.find((p) => p.id === told.packId);
@@ -478,7 +479,7 @@ function talkOpen(world, actor, target, here, entry) {
       kingTrusts(world, target, actor)) ||
     freshPackTalk(world, actor, target, entry) ||
     relayTalkOpen(world, actor, target) ||
-    Boolean(
+    Boolean(entry &&
       recitalContext(world, packDefinitions, target)?.stanzas?.some(
         (s) => s.turn > entry.turn,
       ),
@@ -546,10 +547,13 @@ const lastTalk = (world, actor, target) => (world.log || []).findLast(
 
 // News since actor last talked with target; a place or day alone isn't news.
 export function somethingToSay(world, actor, target) {
-  const entry = lastTalk(world, actor, target), here = world.actors[actor]?.place;
-  return !entry || talkOpen(world, actor, target, here, entry) || (world.log || []).some((e) =>
+  const entry = lastTalk(world, actor, target) ?? lastPlayerTalk(world, actor, target);
+  if (!entry && !controlledByHuman(world, actor)) return true;
+  const here = world.actors[actor]?.place;
+  if (talkOpen(world, actor, target, here, entry)) return true;
+  return Boolean(entry && (world.log || []).some((e) =>
     !e.generated && e.seq > entry.seq && e.actorId === target && e.fromLocationId &&
-    e.fromLocationId !== e.locationId && e.locationId === here && here !== entry.locationId);
+    e.fromLocationId !== e.locationId && e.locationId === here && here !== entry.locationId));
 }
 
 function talkNews(world, actor, target, entry) {

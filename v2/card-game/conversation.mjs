@@ -1,8 +1,13 @@
+import { controlledByHuman } from "./human-cast.mjs";
 import { grievanceActive } from "./knowledge.mjs";
 // A direct Talk belongs to its two participants. Its first event survives
 // quest draws, retellings and the rolling scene history.
 const conversationOf = (s, a, b) =>
   (s.conversations || []).find((c) => c.actors.includes(a) && c.actors.includes(b) && a !== b);
+export const lastPlayerTalk = (s, actor, other) => {
+  const last = conversationOf(s, actor, other)?.last;
+  return last?.actorId === actor ? last : null;
+};
 export function talkedDirectly(s, actor, other, before) {
   const first = conversationOf(s, actor, other);
   return Boolean(first && (before === undefined || first.seq < before));
@@ -44,6 +49,10 @@ export function recordConversation(s, event, current = true) {
     row = { actors, seq: event.seq, turn: event.turn };
     (s.conversations ??= []).push(row);
   }
+  if (controlledByHuman(s, event.actorId)) {
+    const { actorId, turn, seq, locationId } = event;
+    row.last = { actorId, turn, seq, locationId };
+  }
   if (current) {
     row.company = event.seq;
     spendTalk(row, event.actorId);
@@ -62,7 +71,20 @@ export function installConversations(s) {
   s.conversations = [];
   for (const event of s.log || []) recordConversation(s, event, false);
 }
-export function validConversations(s) {
+function validLast(s, c, places) {
+  const last = c.last;
+  if (last === undefined) return true;
+  if (!last || Object.keys(last).sort().join() !== "actorId,locationId,seq,turn" ||
+      !c.actors.includes(last.actorId) || !Number.isSafeInteger(last.turn) ||
+      last.turn < c.turn || last.turn > s.turn || !Number.isSafeInteger(last.seq) ||
+      last.seq < c.seq || last.seq > s.eventSeq ||
+      typeof last.locationId !== "string" || (places && !Object.hasOwn(places, last.locationId))) return false;
+  const source = s.log.find(e => e.seq === last.seq);
+  return !source || (source.verb === "talk" && source.kind === "action" && !source.generated &&
+    source.actorId === last.actorId && c.actors.includes(source.targetId) &&
+    source.locationId === last.locationId && source.turn === last.turn);
+}
+export function validConversations(s, places) {
   const rows = s.conversations;
   if (rows === undefined) return true;
   const seen = new Set(),
@@ -74,7 +96,7 @@ export function validConversations(s) {
       if (
         !c ||
         Object.keys(c)
-          .filter((k) => k !== "company" && k !== "earned")
+          .filter((k) => k !== "company" && k !== "earned" && k !== "last")
           .sort()
           .join() !== "actors,seq,turn" ||
         !Array.isArray(c.actors) ||
@@ -87,7 +109,7 @@ export function validConversations(s) {
         !Number.isSafeInteger(c.turn) ||
         c.turn < 0 ||
         c.turn > s.turn ||
-        !validEarned(c) ||
+        !validEarned(c) || !validLast(s, c, places) ||
         (c.company !== undefined &&
           (!Number.isSafeInteger(c.company) ||
             c.company < c.seq ||
