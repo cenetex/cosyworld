@@ -151,4 +151,5 @@ export async function startTable(open) {
   }
 }
 
+document.documentElement.dataset.starting = "true";
 await startTable(() => import("./entry.mjs"));

@@ -236,6 +236,29 @@ it("loads again once when the files stop arriving, but never once the table has 
   expect(console.error).not.toHaveBeenCalled();
 });
 
+it("loads again when the start file itself never runs, at most three times", async () => {
+  const kept = new Map(), root = { dataset: {} }, again = vi.fn();
+  vi.useFakeTimers();
+  vi.stubGlobal("document", { documentElement: root });
+  vi.stubGlobal("location", { reload: again });
+  vi.stubGlobal("sessionStorage", {
+    getItem: (key) => kept.get(key) ?? null,
+    setItem: (key, value) => kept.set(key, value),
+    removeItem: (key) => kept.delete(key),
+  });
+  const load = async () => {
+    vi.resetModules();
+    await import("../v2/card-game/start-guard.mjs");
+    vi.advanceTimersByTime(15_000);
+  };
+  for (let i = 0; i < 5; i++) await load();
+  expect(again).toHaveBeenCalledTimes(3);
+  root.dataset.starting = "true";
+  await load();
+  expect(again).toHaveBeenCalledTimes(3);
+  expect(kept.size).toBe(0);
+  vi.useRealTimers();
+});
 it("releases a successful boot without cancelling its title", async () => {
   await import("../v2/card-game/entry.mjs");
   expect(document.body.inert).toBe(false);
