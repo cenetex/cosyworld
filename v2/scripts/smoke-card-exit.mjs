@@ -7,6 +7,7 @@ import {
   pinSeed,
   readyActionButton,
   selectCard,
+  smokeWidths,
 } from "./card-browser-helpers.mjs";
 
 // Cards leaving the hand fall as inert ghosts from where they lay while the
@@ -29,10 +30,8 @@ const meeting = () => {
   return s;
 };
 try {
-  for (const [width, height] of [
-    [390, 844],
-    [1440, 900],
-  ]) {
+  for (const width of smokeWidths([390, 1440])) {
+    const height = width === 390 ? 844 : 900;
     const page = await browser.newPage({ viewport: { width, height } });
     page.setDefaultTimeout(90000);
     const errors = [];
@@ -136,7 +135,7 @@ try {
       );
     };
     await page.goto(
-      `http://127.0.0.1:${server.address().port}/?table=exit-${width}`,
+      `http://127.0.0.1:${server.address().port}/?shore=painted&table=exit-${width}`,
     );
     await ready();
     assert.equal(await page.locator(".card-exits > *").count(), 0);
