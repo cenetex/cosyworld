@@ -215,7 +215,7 @@ export function fightMarks(homes, cue) {
   if (!a || !b) return;
   const middle = at(a, b, .5), gap = cue.gap ?? 1.06, marks = new Map();
   const lane = middle.z;
-  const clear = { [-1]: gap / 2 + .95, 1: gap / 2 + .95 };
+  const clear = { [-1]: gap / 2 + 1.35, 1: gap / 2 + 1.35 };
   const sideOf = (id, home) => home.x < middle.x || (home.x === middle.x && id === cue.first) ? -1 : 1;
   for (const id of [cue.first, cue.second])
     marks.set(id, { ...homes.get(id), x: middle.x + sideOf(id, homes.get(id)) * gap / 2, y: middle.y, z: lane });

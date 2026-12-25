@@ -81,7 +81,7 @@ it("moves everyone else clear of the fight", () => {
     expect(a.z).toBe(b.z);
     const others = ["near", "far", "edge"].map(id => marks.get(id));
     for (const p of others) {
-      expect(p.x < a.x || p.x > b.x).toBe(true);
+      expect(Math.max(a.x - p.x, p.x - b.x)).toBeGreaterThan(1.3);
       expect(p.z).toBeLessThanOrEqual(a.z - 1);
     }
     const line = others.map(p => p.x).sort((p, q) => p - q);
