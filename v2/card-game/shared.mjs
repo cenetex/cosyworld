@@ -76,6 +76,7 @@ export const updatingDelay = (attempt) => Math.min(2000 * 2 ** attempt, 30000);
 // The panel's words cross into new ones, and an opened world fades the
 // panel out over its table, which it stops holding at once.
 const PANEL_FADE_MS = 200;
+const FOLLOW_MS = [150, 350];
 function fadePanelOut() {
   if (!modal?.open) return;
   modal.close();
@@ -282,6 +283,16 @@ export async function connectSharedWorld(id) {
     }
   };
   let timer = setInterval(sync, 1000);
+  const follow = async (key) => {
+    for (const wait of FOLLOW_MS) {
+      if (state.queue?.find((entry) => entry.id === key)?.status !== "waiting") return;
+      await new Promise((resolve) => setTimeout(resolve, wait));
+      if (stopped) return;
+      clearInterval(timer);
+      timer = setInterval(sync, 1000);
+      await sync();
+    }
+  };
   window.addEventListener("pagehide", () => {
     stopped = true;
     clearInterval(timer);
@@ -315,10 +326,12 @@ export async function connectSharedWorld(id) {
     showLink: () => showLink(id),
     async play(action, key = crypto.randomUUID(), revealed = undefined) {
       try {
-        return await command({
+        const value = await command({
           op: "play", key, action,
           revealed: revealed?.filter((id) => Object.hasOwn(profiles, id)),
         });
+        void follow(key);
+        return value;
       } catch (error) {
         if (isDuplicateRefusal(error)) {
           const current = await command();

@@ -225,3 +225,32 @@ describe("resume the play already at the table", () => {
     );
   });
 });
+
+describe("an accepted play still in the queue", () => {
+  const waiting = (now) => ({
+    ...snapshot(1, now),
+    queue: [{ id: "queued-play", actor: "vale", status: "waiting" }],
+  });
+  afterEach(() => vi.useRealTimers());
+  it("is asked about again well before the next poll", async () => {
+    const { connection, fetch, respond } = await session();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    fetch.mockResolvedValueOnce(respond(waiting(1001)));
+    await connection.play({}, "queued-play");
+    fetch.mockResolvedValueOnce(respond(snapshot(2, 1002)));
+    await vi.advanceTimersByTimeAsync(400);
+    expect(connection.state.world).toEqual(after.world);
+    const asked = fetch.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(fetch.mock.calls).toHaveLength(asked);
+  });
+  it("is asked about at most twice", async () => {
+    const { connection, fetch, respond } = await session();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    fetch.mockImplementation(async () => respond(waiting(1001)));
+    await connection.play({}, "queued-play");
+    const asked = fetch.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(fetch.mock.calls).toHaveLength(asked + 2);
+  });
+});
