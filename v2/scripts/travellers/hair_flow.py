@@ -2,9 +2,16 @@
 
 import numpy as np
 from geometry import local, rot, unit
+from spikes import BLADES, bundle, settings
 
 TAIL_LOCKS = 14
 BRAID_STRANDS = 3
+COVERED = {"straw", "helm", "crest", "cap", "brim", "wings", "scarf", "veil"}
+
+
+def spiky(recipe):
+    """Whether the free blades are worn. Hats and coiffures leave no room."""
+    return bool(recipe) and recipe["hair"] == "spiky" and not recipe.get("coif") and COVERED.isdisjoint(recipe["details"])
 
 
 def hair_loose(parts, hair_count, recipe):
@@ -14,11 +21,16 @@ def hair_loose(parts, hair_count, recipe):
         size, group = TAIL_LOCKS + 2, "tail"
     elif style == "plait":
         size, group = BRAID_STRANDS + 2, "braid"
+    elif spiky(recipe) and settings(recipe)["sway"]:
+        size, group = BLADES, "spikes"
     else:
         return []
     if not size <= hair_count <= len(parts):
         raise ValueError(f"Incomplete {group} assembly")
-    return [(i, group) for i in range(hair_count - size, hair_count)]
+    loose = range(hair_count - size, hair_count)
+    if group == "spikes":
+        return [(i, bundle(local(parts[i][0]).reshape(-1, parts[i][3][0, 2], 3).mean(1))) for i in loose]
+    return [(i, group) for i in loose]
 
 
 def _locks(body, first, end):
@@ -81,7 +93,7 @@ def paint_hair(flow, body, ids, parts, hair_count, recipe, strands=()):
         _paint(flow[split:stop], directions[used - cap], body.normal[used], sheen)
 
     loose = hair_loose(parts, hair_count, recipe)
-    tie = loose[-2 if style == "plait" else 1][0] if loose else None
+    tie = loose[-2 if style == "plait" else 1][0] if style in ("plait", "queue", "ringlets") else None
     offset = len(ids)
     for i, (points, normal, _, faces, _) in enumerate(parts):
         if (i < hair_count and i != tie) or i in strands:

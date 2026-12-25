@@ -1,6 +1,7 @@
 """Skinning for the shared garments. Positions are in glTF metres."""
 
 import numpy as np
+from spikes import settings
 
 
 def drape(joints, p):
@@ -123,6 +124,16 @@ def bind_loose(pattern, parts, hair_loose, recipe, garment_loose):
                 y = parts[i][0][:, 1]
                 u = np.interp(y, [1.19, 1.39, 1.46, 1.56], [1, 0.5, 0.5, 0])
                 weight(i, [index("Head"), parent, tip], u)
+        elif tag.startswith("Spikes"):
+            # One stiff spring a side. Each blade bends from where it leaves the scalp.
+            parent = index("Head")
+            paths = np.array([_path(parts[i]) for i in indices])
+            steps = paths.shape[1]
+            joint = spring(tag, parent, paths[:, steps // 3].mean(0), paths[:, -1].mean(0),
+                           0.16 * settings(recipe)["sway"], shoulder, 0.03)
+            bend = 0.92 * np.clip(np.linspace(-0.5, 1, steps), 0, 1) ** 1.3
+            for i in indices:
+                weight(i, [parent, joint], np.repeat(bend, parts[i][3][0, 2]))
         else:
             path = _path(parts[first])
             sides = parts[first][3][0, 2]
