@@ -18,7 +18,8 @@ function roadView(link, place) {
   return { eye: from, aim: to, lens, center };
 }
 
-function footing(path, leg, reverse, close, length, scenery) {
+export function tripSteps({ route, leg, reverse }, region, { w, h, floor }, scenery) {
+  const path = route ?? region, close = groupClose(w, h, floor), length = path.mark("vale", leg, 0).length;
   const turned = reverse ? Math.PI : 0;
   const walker = id => q => {
     const p = path.mark(id, leg, reverse ? 1 - q : q, close);
@@ -33,11 +34,10 @@ function footing(path, leg, reverse, close, length, scenery) {
   return vale && { vale, keeper };
 }
 
-export function planTrip(walk, region, { w, h, floor, slots, figures }, scenery, visit = walk.visit) {
+export function planTrip(walk, region, { w, h, floor, slots, figures }, scenery, visit = walk.visit, steps = tripSteps(walk, region, { w, h, floor }, scenery)) {
   const path = walk.route ?? region, { leg, reverse } = walk;
   const view = viewfinder(w, h, floor), close = groupClose(w, h, floor);
   const span = path.mark("vale", leg, 0).length;
-  const steps = footing(path, leg, reverse, close, span, scenery);
   const along = s => {
     const q = steps ? steps.vale.paced(s) : s;
     return reverse ? 1 - q : q;

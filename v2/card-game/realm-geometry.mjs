@@ -563,7 +563,7 @@ export function sceneryLights(lamps, camera, t, hour = 12, time = 0) {
   return strongest;
 }
 
-export const warmRooms = prepainter;
+export const warmRooms = gl => prepainter(gl);
 
 export function sharedRooms(gl) {
   const paint = painter(gl, true);

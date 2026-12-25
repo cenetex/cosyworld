@@ -14,7 +14,7 @@ import {
   shoreFloor,
   shoreCamera,
 } from "./shore-route.mjs";
-import { planTrip, tripAt } from "./walk-trip.mjs";
+import { planTrip, tripAt, tripSteps } from "./walk-trip.mjs";
 import { stageLight } from "./stage-light-view.mjs";
 import { previewSign, realmPlaces, worldOrigin } from "./realm-routes.mjs";
 import { seesLastStone } from "./landscape/last-stone.mjs";
@@ -565,9 +565,9 @@ export function createShoreView({
     state.movingLens ||= now - held.start < 4500;
     return [...camera.slice(0, 4), camera[4] * push];
   }
-  function setOut(w, h, floor, slots) {
+  function setOut(w, h, floor, slots, steps) {
     const figures = bystanders(state, walk, groupClose(w, h, floor));
-    walk.plan = { w, h, ...planTrip(walk, state.region, { w, h, floor, slots, figures }, gpu.scenery) };
+    walk.plan = { w, h, ...planTrip(walk, state.region, { w, h, floor, slots, figures }, gpu.scenery, walk.visit, steps) };
     stage.dispatchEvent(new CustomEvent("shore-set-out", { detail: { ms: walk.plan.ms } }));
   }
   function frameScene(base, now, w, h, floor) {
@@ -634,7 +634,6 @@ export function createShoreView({
       }
       return;
     }
-    if (walk && !start) start = now;
     const scale = resolution(reduced ? 0 : elapsed, walk);
     if (!reduced) time += Math.min(elapsed, 100) / 1000;
     last = now;
@@ -645,10 +644,6 @@ export function createShoreView({
     const density = shoreDensity(width, height, devicePixelRatio, scale, !weak);
     const w = Math.round(width * density),
       h = Math.round(height * density);
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
     const { region, style, site } = state;
     state.deck = gpu.rooms?.motion?.(time);
     const view = walk || site;
@@ -659,7 +654,18 @@ export function createShoreView({
     const [level] = raiseFloor(goal, [goal], now, reduced);
     const slots = { departureSlot: walk?.departureSlot,
       lastSlot: state.actors.reduce((last, actor) => actor.leaving ? last : Math.max(last, actor.slot ?? 0), 0) };
-    if (walk && (walk.plan?.w !== width || walk.plan.h !== height)) setOut(width, height, goal, slots);
+    if (walk && (walk.plan?.w !== width || walk.plan.h !== height)) {
+      const footed = walk.footed;
+      walk.footed = { width, height, goal, steps: footed?.width === width && footed.height === height && footed.goal === goal
+        ? footed.steps : tripSteps(walk, region, { w: width, h: height, floor: goal }, gpu.scenery) };
+      if (!footed && !reduced && !start) return schedule();
+      setOut(width, height, goal, slots, walk.footed.steps);
+    }
+    if (walk && !start) start = now;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
     const step = walk && (walk.step = tripAt(walk, walk.plan, reduced ? Infinity : now - start));
     const t = step ? step.blend : 1;
     const path = walk?.route ?? region;
