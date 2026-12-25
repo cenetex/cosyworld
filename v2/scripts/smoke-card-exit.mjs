@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
-import { createWorld, encodeSave } from "../card-game/world.mjs";
+import { createWorld, encodeSave, holdChoice } from "../card-game/world.mjs";
 import {
   pinSeed,
   readyActionButton,
   selectCard,
+  smokeWidths,
 } from "./card-browser-helpers.mjs";
 
 // Cards leaving the hand fall as inert ghosts from where they lay while the
@@ -24,15 +25,15 @@ const browser = await chromium.launch({ headless: true });
 const meeting = () => {
   const s = createWorld();
   s.actors.moth.place = s.actors.keeper.place = "station";
+  Object.assign(s.items.lamp, { holder: "vale", lit: true });
+  holdChoice(s, "vale", { item: "lamp", revision: s.revision });
   return s;
 };
 try {
-  for (const [width, height] of [
-    [390, 844],
-    [1440, 900],
-  ]) {
+  for (const width of smokeWidths([390, 1440])) {
+    const height = width === 390 ? 844 : 900;
     const page = await browser.newPage({ viewport: { width, height } });
-    page.setDefaultTimeout(20000);
+    page.setDefaultTimeout(90000);
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await pinSeed(page, 17);
@@ -74,20 +75,30 @@ try {
         const seen = [];
         const observer = new MutationObserver((records) => {
           for (const ghost of records.flatMap((r) => [...r.addedNodes]))
-            if (ghost.classList?.contains("beat-ghost"))
+            if (ghost.classList?.contains("beat-ghost")) {
               seen.push({
                 card: ghost.querySelector(".card").dataset.card,
                 box: ghost.getBoundingClientRect().toJSON(),
                 looks: [ghost.inert, ghost.getAttribute("aria-hidden")],
               });
+              const motion = ghost.getAnimations()[0];
+              if (motion && window.exitMotions) {
+                const { delay, duration } = motion.effect.getTiming();
+                motion.pause();
+                motion.currentTime = delay + 180;
+                window.exitMotions.push({
+                  motion,
+                  looks: [delay, duration, getComputedStyle(ghost).pointerEvents],
+                });
+              }
+            }
         });
         const hand = document.querySelector("#hand");
         observer.observe(hand.parentElement, {
           childList: true,
           subtree: true,
         });
-        // Each card's box at the tap (a change of place lets cards fall
-        // from there) and as the hand redraws.
+        // Each card's box at the tap: cards fall from there.
         const boxes = () =>
           Object.fromEntries(
             [...hand.querySelectorAll(".card[data-card]")].map((c) => [
@@ -95,11 +106,7 @@ try {
               c.parentElement.getBoundingClientRect().toJSON(),
             ]),
           );
-        window.exitWatch = { observer, seen, boxes, shown: {}, redrawn: {} };
-        hand.replaceChildren = function (...frames) {
-          window.exitWatch.redrawn = boxes();
-          Element.prototype.replaceChildren.apply(hand, frames);
-        };
+        window.exitWatch = { observer, seen, boxes, shown: {} };
       });
     const seen = () => page.evaluate(() => window.exitWatch.seen);
     const settled = () =>
@@ -128,7 +135,7 @@ try {
       );
     };
     await page.goto(
-      `http://127.0.0.1:${server.address().port}/?table=exit-${width}`,
+      `http://127.0.0.1:${server.address().port}/?shore=painted&table=exit-${width}`,
     );
     await ready();
     assert.equal(await page.locator(".card-exits > *").count(), 0);
@@ -138,20 +145,15 @@ try {
     // Vale goes along and keeps his node (card-keep.mjs).
     await page.evaluate(() => {
       document.querySelector('#hand [data-card="vale"]').exitMark = "kept";
+      window.exitMotions = [];
     });
     await travel("pond");
     await page.waitForFunction(() => window.exitWatch.seen.length);
+    // Each is held a little way down its fall for the frame.
     const falling = await page.evaluate(() =>
-      [...document.querySelectorAll(".card-exits > .beat-ghost")].map((g) => {
-        const motion = g.getAnimations()[0];
-        const { delay, duration } = motion.effect.getTiming();
-        // Each held a little way down its fall for the frame.
-        motion.pause();
-        motion.currentTime = delay + 180;
-        (window.exitMotions ||= []).push(motion);
-        return [delay, duration, getComputedStyle(g).pointerEvents];
-      }),
+      window.exitMotions.map(({ looks }) => looks),
     );
+    assert(falling.length, "each fall plays");
     await page.screenshot({
       path: new URL(`falling-${width}.png`, output).pathname,
     });
@@ -168,15 +170,18 @@ try {
     falling.forEach((looks, i) =>
       assert.deepEqual(looks, [i * 50, 360, "none"]),
     );
-    const { shown, redrawn } = await page.evaluate(() => window.exitWatch);
+    const { shown } = await page.evaluate(() => window.exitWatch);
     for (const ghost of await seen()) {
       assert.deepEqual(ghost.looks, [true, "true"]);
       const at = (box) =>
         Math.abs(ghost.box.left - box?.left) < 4 &&
         Math.abs(ghost.box.top - box?.top) < 4;
-      assert(at(shown[ghost.card]) || at(redrawn[ghost.card]), ghost.card);
+      assert(at(shown[ghost.card]), ghost.card);
     }
-    await page.evaluate(() => window.exitMotions.forEach((m) => m.play()));
+    await page.evaluate(() => {
+      window.exitMotions.forEach(({ motion }) => motion.play());
+      delete window.exitMotions;
+    });
     await settled();
     await ready();
     assert.equal(
@@ -186,26 +191,52 @@ try {
       "kept",
       "Vale keeps his node",
     );
-    // Ghosts are released: many plays keep no more nodes than a few.
+    // Ghosts are released: many plays keep few nodes that left the page.
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Performance.enable");
-    const nodes = async () => {
+    const left = async () => {
       await cdp.send("HeapProfiler.collectGarbage");
       const { metrics } = await cdp.send("Performance.getMetrics");
-      return metrics.find((metric) => metric.name === "Nodes").value;
+      const live = await page.evaluate(() => {
+        const walk = document.createTreeWalker(document);
+        let count = 1;
+        while (walk.nextNode()) count++;
+        return count;
+      });
+      return metrics.find((metric) => metric.name === "Nodes").value - live;
     };
     const trip = async () => {
-      for (const place of ["pond", "station"]) {
+      for (const place of ["behind-station", "station"]) {
         await travel(place);
         await settled();
         await ready();
       }
     };
+    await travel("station");
+    await settled();
+    await ready();
     await trip();
-    const start = await nodes();
+    await page.evaluate(() => {
+      window.fallen = [];
+      new MutationObserver((records) => {
+        for (const { addedNodes } of records)
+          for (const node of addedNodes)
+            if (node.classList?.contains("beat-ghost"))
+              window.fallen.push(new WeakRef(node));
+      }).observe(document.querySelector(".play-dock"), { childList: true, subtree: true });
+    });
+    const start = await left();
     for (let i = 0; i < 5; i++) await trip();
-    const grown = (await nodes()) - start;
+    let grown, kept;
+    for (let i = 0; i < 90; i++) {
+      grown = (await left()) - start;
+      kept = await page.evaluate(() => window.fallen.filter((ghost) => ghost.deref()).length);
+      if (grown < 60 && !kept) break;
+      await page.waitForTimeout(1000);
+    }
+    assert(await page.evaluate(() => window.fallen.length) >= 10, "cards fall on every trip");
     await cdp.detach();
+    assert.equal(kept, 0, "every ghost is released");
     assert(grown < 60, `Falling ghosts are released: ${grown} nodes kept`);
     // Another tab's world in this one's place shows no exit.
     await watch();

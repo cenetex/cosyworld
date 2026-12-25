@@ -71,10 +71,12 @@ function survey(leg, id) {
 }
 
 const heights = { vale: 1.78, moth: 1.69, keeper: 1.97 };
+const creatures = { rati: 1.66, whiskerwind: 1.44, skull: 1.62 };
 const maiden = "greek-ismene";
 export function actorHeight(id) {
   if (playable(id)) return id === "ada" ? 1.43 : heights.vale;
   if (Object.hasOwn(heights, id)) return heights[id];
+  if (Object.hasOwn(creatures, id)) return creatures[id];
   if (id === maiden) return 1.7;
   if (id === "greek-antigone") return 1.66;
   if (id === "greek-creon" || id.endsWith("-guard")) return 1.84;
@@ -543,7 +545,13 @@ export function trailRoutes(paths) {
     const close = groupClose(w, h, floor);
     const p = position(leg, u);
     const bend = Math.sin(Math.PI * u);
-    const [side, rise, reach] = paths[leg].eye ?? [0.75, 1.26, 3.7];
+    const [side, rise, near] = paths[leg].eye ?? [0.75, 1.26, 3.7];
+    let reach = near, lift = 0;
+    for (const { x, z, back, up } of paths[leg].vistas ?? []) {
+      const share = (1 - close) * (1 - smooth(Math.hypot(p.x - x, p.z - z) / 3));
+      reach += back * share;
+      lift += up * share;
+    }
     let offset = side * (1 - 0.8 * close);
     const depart = paths[leg].departureX;
     if (depart != null) {
@@ -577,7 +585,7 @@ export function trailRoutes(paths) {
     }
     return [
       p.x + offset,
-      p.y + rise + 0.25 * bend,
+      p.y + rise + lift + 0.25 * bend,
       p.z + reach + 1.17 * bend,
       0,
     ];

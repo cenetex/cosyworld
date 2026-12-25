@@ -30,7 +30,7 @@ learnTold(pond, "moth", "vale");
 await mkdir(output, { recursive: true });
 
 async function personalReturn(name) {
-  const farm = "greek-argive-farm", yard = "greek-argive-jury", shore = "greek-argos-sanctuary";
+  const farm = "greek-argive-farm", yard = "greek-argive-jury", road = "greek-road-argos-mycenae", shore = "greek-argos-sanctuary";
   const electra = "greek-electra-aeschylus", orestes = "greek-orestes-aeschylus";
   const king = "greek-story-aeschylus-suppliant-women-first", cheese = "greek-agora-cheese";
   const recipient = name === "Electra" ? electra : orestes;
@@ -57,9 +57,11 @@ async function personalReturn(name) {
   take("give", recipient, a => a.item === cheese);
   take("wait", null, a => !a.sleep && !a.guards);
   take("move", yard, a => !a.item);
+  take("move", road, a => !a.item);
   take("move", shore, a => !a.item);
   take("talk", king);
   take("assist", king);
+  take("accompany", king, a => a.destination === road);
   take("accompany", king, a => a.destination === yard);
   const { personal } = s.actors.vale.levelQuest;
   assert.equal(personal.want.target, farm);

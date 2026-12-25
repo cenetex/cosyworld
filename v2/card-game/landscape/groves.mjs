@@ -1,19 +1,19 @@
 import { bark, foliage } from "../shore-materials.mjs";
 import { scatter } from "./relief.mjs";
-import { clearance, grade, trailDistance } from "./valley.mjs";
+import { clearance, grade, greatTree, trailDistance } from "./valley.mjs";
 
 const green = ["#234d46", "#467238", "#93b64a"];
 const pink = ["#a04460", "#ec8696", "#ffd2c4"];
 const willow = ["#3b6955", "#7b9e44", "#b8c657"];
 
-function crown({ quad }, x, y, z, size, colors) {
-  for (let k = 0; k < 9; k++) {
+export function crown({ quad }, x, y, z, size, colors, lumps = 9) {
+  for (let k = 0; k < lumps; k++) {
     const a = k * 2.4 + x,
-      reach = k === 8 ? 0 : size * (0.58 + 0.17 * Math.cos(a));
-    const w = size * (k === 8 ? 0.8 : 0.58 + 0.1 * Math.sin(a * 4));
+      reach = k === lumps - 1 ? 0 : size * (0.58 + 0.17 * Math.cos(a));
+    const w = size * (k === lumps - 1 ? 0.8 : 0.58 + 0.1 * Math.sin(a * 4));
     const center = [
       x + reach * Math.sin(a),
-      y + size * (k * 0.113 - 0.24 + 0.16 * Math.cos(k * 4)),
+      y + size * (k * 0.113 * 9 / lumps - 0.24 + 0.16 * Math.cos(k * 4)),
       z + reach * Math.cos(a),
     ];
     const point = (i, r, h) => {
@@ -276,7 +276,6 @@ function conifer(kit, { x, y, z }, h, snow) {
 const featured = [
   [-3.58, 8.45, 1.2],
   [-15.63, 9.37, 1.12],
-  [-11.57, 17.5, 1.48, ["#914336", "#e78637", "#ffcc5c"]],
   [-25.28, 20.9, 1.55],
   [9.77, 8.25, 1.04, willow],
   [8.67, 7.73, 0.94, pink],
@@ -288,8 +287,10 @@ const reserves = [
   [-18.8, -6, 3.8],
   [3.3, -1.6, 2],
   [-3.4, -1.6, 2],
+  [greatTree.x, greatTree.z, 7],
 ];
 function trees(kit, { layer, field, climateAt, lotDistance }, shade) {
+  shade(greatTree.x, greatTree.z + 1, greatTree.spread * 0.8);
   for (const [x, z, size, colors] of featured) {
     shade(x, z, 2.8 * size);
     const root = field.surface(x, z);
@@ -508,7 +509,8 @@ export function groves(kit, land) {
         d > 5.4 ||
         lotDistance(x, z) < 0.12 ||
         land.doorDistance(x, z) < 0.75 ||
-        slope > 1.3
+        slope > 1.3 ||
+        Math.hypot(x - greatTree.x, z - greatTree.z) < 3.4
       )
         return;
       const { biome } = climateAt(x, z);

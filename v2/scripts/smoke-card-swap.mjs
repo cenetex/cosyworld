@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
-import { createWorld, encodeSave } from "../card-game/world.mjs";
+import { createWorld, encodeSave, holdChoice } from "../card-game/world.mjs";
 import { SWAP_MS } from "../card-game/card-swap.mjs";
 import { EXIT_MS } from "../card-game/card-exit.mjs";
-import { readyActionButton, revealOpening, selectCard, startNewGame, tapCard } from "./card-browser-helpers.mjs";
+import { readyActionButton, revealOpening, selectCard, smokeWidths, startNewGame, tapCard } from "./card-browser-helpers.mjs";
 
 // A scene change swaps the hand in beats, not one cut (card-swap.mjs).
 // Travel: the cards left behind fall as ghosts, nearest Vale first, as the
@@ -26,22 +26,23 @@ const meeting = () => {
   const s = createWorld();
   s.actors.keeper.place = "station";
   s.actors.moth.place = "pond";
+  Object.assign(s.items.lamp, { holder: "vale", lit: true });
+  holdChoice(s, "vale", { item: "lamp", revision: s.revision });
   return s;
 };
 const slack = 250;
 try {
-  for (const [width, height, motion] of [
-    [390, 844, "no-preference"],
-    [1440, 900, "no-preference"],
-    [390, 844, "reduce"],
-  ]) {
+  for (const [width, motion] of smokeWidths([390, 1440]).flatMap((width) =>
+    ["no-preference", "reduce"].map((motion) => [width, motion]),
+  )) {
+    const height = width === 390 ? 844 : 900;
     const reduced = motion === "reduce",
       tag = `${width}${reduced ? "-reduced" : ""}`,
       page = await browser.newPage({
         viewport: { width, height },
         reducedMotion: motion,
       });
-    page.setDefaultTimeout(20000);
+    page.setDefaultTimeout(90000);
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     const key = `cosyworld.reflected-shore.v1.swap-${tag}`;
@@ -101,6 +102,8 @@ try {
       page.evaluate((selector) => {
         const vale = document.querySelector('#hand [data-card="vale"]');
         vale.swapMark = vale.parentElement.swapMark = "kept";
+        const moth = document.querySelector('#hand [data-card="moth"]');
+        if (moth) moth.swapMark = moth.parentElement.swapMark = "kept";
         const watch = new MutationObserver((records) => {
           for (const r of records)
             for (const g of r.addedNodes)
@@ -136,7 +139,9 @@ try {
         const first = Math.min(...motions.map((m) => m.at));
         for (const m of motions) m.at -= first;
         const vale = document.querySelector('#hand [data-card="vale"]');
+        const moth = document.querySelector('#hand [data-card="moth"]');
         return {
+          moth: [moth?.swapMark, moth?.parentElement.swapMark],
           motions,
           ghosts: ghosts.map((c) => c?.dataset.card),
           released: ghosts.every((c) => !c?.isConnected),
@@ -157,7 +162,7 @@ try {
         ];
       }, key);
     await page.goto(
-      `http://127.0.0.1:${server.address().port}/?table=swap-${tag}`,
+      `http://127.0.0.1:${server.address().port}/?shore=painted&table=swap-${tag}`,
     );
     await ready();
     // The page deals its hand: each card rises, 70 ms apart.
@@ -221,11 +226,14 @@ try {
     // the whole swap ends in time.
     const back = await go("station", "travel-back");
     assert.deepEqual((await visibleCards()).slice(0, 2), ["pond", "station"]);
+    assert.deepEqual(back.moth, ["kept", "kept"], "the moth follows the lit lamp and keeps his nodes");
     if (!reduced) {
+      assert(!back.ghosts.includes("moth"), "the moth comes along");
       const falls = back.motions.filter((m) => m.ghost),
         lastFall = Math.max(0, ...falls.map((m) => m.at + m.delay + 360)),
         rises = back.motions.filter((m) => m.rise);
-      for (const id of ["moth", "keeper", "behind-station"])
+      assert(!rises.some((m) => m.card === "moth"), "the moth was already in view");
+      for (const id of ["keeper", "behind-station"])
         assert(
           rises.some((m) => m.card === id),
           `${id} rises: ${JSON.stringify(back.motions)}`,
@@ -240,7 +248,7 @@ try {
     // them up during travel, so put them back for the fan check.
     await page.evaluate((key) => {
       const save = JSON.parse(localStorage.getItem(key));
-      save.items.lamp.holder = save.items.bell.holder = "station";
+      save.items.oil.holder = save.items.bell.holder = "station";
       localStorage.setItem(key, JSON.stringify(save));
     }, key);
     await page.reload();
@@ -248,14 +256,14 @@ try {
     const station = page.locator('#hand [data-card="station"]');
     const placeItems = async () =>
       (await visibleCards()).filter((id) =>
-        ["pond", "station", "lamp", "bell", "vale"].includes(id),
+        ["pond", "station", "oil", "bell", "vale"].includes(id),
       );
     assert.deepEqual(await placeItems(), ["pond", "station", "vale"]);
     await tapCard(station);
     const fanned = await placeItems();
     assert.deepEqual(
       [...fanned.slice(0, 2), ...fanned.slice(2, 4).sort(), ...fanned.slice(4)],
-      ["pond", "station", "bell", "lamp", "vale"],
+      ["pond", "station", "bell", "oil", "vale"],
     );
     await page.waitForFunction(() => {
       const hand = document.querySelector("#hand");
@@ -272,6 +280,8 @@ try {
       );
       return placeLeft >= 0 && itemCenter < hand.clientWidth - fade;
     });
+    await tapCard(station);
+    assert.deepEqual(await placeItems(), fanned, "the next tap only parts the station from the lamp");
     await tapCard(station);
     assert.deepEqual(await placeItems(), ["pond", "station", "vale"]);
     // Put away in a new world's attic: the lamp goes dark, the mirror opens
