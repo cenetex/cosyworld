@@ -7,6 +7,7 @@ import { flameLights, nearFlames, shade, sunMap } from "./stage-shadows.mjs";
 import { constellations } from "./constellations.mjs";
 import { realmSky } from "./realm-sky.mjs";
 import { stageLighting } from "./stage-meta.mjs";
+import { stir } from "../render/rest-life.mjs";
 const emptySky = new Float32Array(548);
 emptySky[0] = -1;
 const daylight = skyPalette([1, 1, 1], 0, false, false);
@@ -19,7 +20,33 @@ uniform float darkness,warmth;
 uniform vec3 sunlight,air,water,origin,placeOffset;
 uniform vec4 partPose,wick;
 uniform mat4 hull;
-vec3 place(vec3 q){
+uniform bool living;
+uniform float lift;
+uniform vec4 joints[14];
+vec3 bend(vec3 q,int part,float lag){
+  vec4 pivot=joints[2*part-2],turn=joints[2*part-1];
+  vec3 v=q-pivot.xyz;
+  float far=length(v),k=pivot.w>0.?smoothstep(0.,pivot.w,far):1.;
+  vec3 a=turn.xyz*k;
+  if(lag>0.)a=vec3(.35*turn.z*sin(turn.x-lag*far),turn.y*sin(turn.x-lag*far),0.)*k;
+  v.y*=turn.w;
+  if(part==4)v.xz*=1.+.09*(1.-turn.w);
+  vec3 c=cos(a),s=sin(a);
+  v.yz=vec2(v.y*c.x-v.z*s.x,v.z*c.x+v.y*s.x);
+  v.xz=vec2(v.x*c.y+v.z*s.y,v.z*c.y-v.x*s.y);
+  v.xy=vec2(v.x*c.z-v.y*s.z,v.y*c.z+v.x*s.z);
+  return pivot.xyz+v;
+}
+vec3 place(vec3 q,float limb){
+  if(living){
+    int part=int(limb+.5);
+    if(part==2)q=bend(q,2,2.4);
+    else if(part>0){
+      if(part!=1)q=bend(q,part,0.);
+      if(part!=3)q=bend(q,1,0.);
+    }
+    q.y+=lift*smoothstep(.05,.3,q.y);
+  }
   q.y+=breath*smoothstep(.03,.78,q.y);
   float c=cos(partPose.w),s=sin(partPose.w);
   return (hull*vec4(vec3(c*q.x+s*q.z,q.y,c*q.z-s*q.x)+partPose.xyz,1.)).xyz;
@@ -46,10 +73,21 @@ const model =
 layout(location=0) in vec3 position;
 layout(location=1) in vec3 pigment;
 layout(location=2) in float kind;
-out vec3 world,col;
+layout(location=3) in vec4 flesh;
+uniform float outline;
+out vec3 world,col,skin;
 flat out float mat;
 void main(){
-  world=place(position);
+  float limb=flesh.w*127.;
+  world=place(position,limb);
+  skin=vec3(0.);
+  if(living){
+    skin=normalize(place(position+.004*flesh.xyz,limb)-world);
+    if(outline>0.){
+      float d=max(.3,dot(world-eye.xyz,vec3(sin(eye.w),0.,-cos(eye.w))));
+      world+=skin*(kind==3.?-.02:outline*min(.012,.0011*d+.0012));
+    }
+  }
   if(kind==16.)world.y+=${waveShader};
   col=pigment;
   mat=kind;
@@ -93,7 +131,8 @@ const paint =
   common +
   `
 ${shade}
-in vec3 world,col;
+uniform float outline;
+in vec3 world,col,skin;
 flat in float mat;
 vec3 flagstones(vec3 c, vec3 base, vec3 local, vec2 site, vec2 a, float light, float near){
   vec2 town=floor(site*2.+.5);
@@ -180,10 +219,15 @@ float windowLight(vec3 p, vec3 n, float rise){
 out vec4 pixel;
 void main(){
  if(visibility<1. && visibility<=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;
+ if(outline>0.){
+   if(mat==3. || dot(skin,eye.xyz-world)>0.)discard;
+   pixel=vec4(mix(col*vec3(.2,.15,.2),vec3(.09,.05,.08),.35)*(1.-.4*darkness),.55);
+   return;
+ }
  vec3 rest=transpose(mat3(hull))*(world-hull[3].xyz);
  vec3 at=rest+origin;
  vec3 local=rest-placeOffset;
- vec3 n=unit(cross(dFdx(world),dFdy(world)),vec3(0,1,0));
+ vec3 n=unit(living?skin:cross(dFdx(world),dFdy(world)),vec3(0,1,0));
  vec3 toEye=unit(eye.xyz-world,vec3(0,1,0));
  if(mat==16.) {
    vec2 p=local.xz;
@@ -228,14 +272,19 @@ void main(){
    grain=mix(grain,.5,fade);
    dry=mix(dry,.5,fade);
  }
+ if(living){
+   grain=mix(.5,grain,.25);
+   dry=mix(.5,dry,.25);
+ }
  float phase=dot(at,vec3(12.,-9.,6.))+.24*broad;
  float hatchWidth=fwidth(phase);
- float daub=.52*broad+.31*grain+.17*dry;
+ float daub=.52*(living?mix(.5,broad,.3):broad)+.31*grain+.17*dry;
  float snow=mat<.5?smoothstep(.5,.62,min(col.r,min(col.g,col.b)))*smoothstep(-.02,.06,col.b-col.r):0.;
  bool paved=realm!=0 && realm!=3 && mat<.5 && axis.y>.64 && local.y<.68;
  float key=sun+.28*(daub-.5);
  float light=.57*smoothstep(-.46,-.19,key)+.43*smoothstep(.16,.48,key);
- vec3 c=col*mix(vec3(.74,.74,.85),vec3(1.15,1.08,.97),light);
+ if(living)light=.62*smoothstep(-.16,-.09,key)+.38*smoothstep(.3,.42,key);
+ vec3 c=col*mix(living?vec3(.6,.57,.72):vec3(.74,.74,.85),vec3(1.15,1.08,.97),light);
  if(!prop)c+=col*vec3(.095,.04,-.018)*(1.-smoothstep(.0,.17,abs(key)));
  if(paved){
    bool slabbed=realm<3 && col.r-col.b<.38 && col.r-col.b>.1;
@@ -292,6 +341,7 @@ void main(){
    vec3 view=toEye;
    float edge=1.-smoothstep(.06,.47,abs(dot(view,n)));
    float glint=dot(n,unit(view+normalize(vec3(-.54,.77,.36)),n));
+   if(living){edge*=.55;glint=0.;}
    c+=edge*mix(vec3(.065,.064,.14),vec3(.26,.137,.048),light);
    c+=vec3(.29,.213,.128)*smoothstep(.91,.985,glint+.065*(grain-.5));
    if(figure){
@@ -514,12 +564,13 @@ layout(location=0) in vec3 a;
 layout(location=1) in vec3 b;
 layout(location=2) in vec3 pigment;
 layout(location=3) in vec2 thickness;
+layout(location=4) in float limb;
 uniform vec2 size;
 uniform float pressure;
 out vec3 col;
 out vec2 edge;
 void main(){
-  vec4 p=clip(place(a)),q=clip(place(b));
+  vec4 p=clip(place(a,limb)),q=clip(place(b,limb));
   if(min(p.w,q.w)<.11){gl_Position=vec4(0.,0.,2.,1.);return;}
   vec2 v=(q.xy/q.w-p.xy/p.w)*size;
   v/=max(.001,length(v));
@@ -549,7 +600,7 @@ void main(){
  vec3 ink=mix(col,mix(vec3(.17,.12,.26),vec3(.27,.15,.08),lit),.5+.2*far);
  pixel=vec4(ink,a*visibility);
 }`;
-function upload(gl, data, layout, instanced = false) {
+function upload(gl, data, layout, instanced = false, extra) {
   const vao = gl.createVertexArray(),
     buffer = gl.createBuffer();
   gl.bindVertexArray(vao);
@@ -563,6 +614,16 @@ function upload(gl, data, layout, instanced = false) {
     if (instanced) gl.vertexAttribDivisor(i, 1);
     offset += n;
   });
+  const more = extra && gl.createBuffer();
+  if (more) {
+    const at = layout.length;
+    gl.bindBuffer(gl.ARRAY_BUFFER, more);
+    gl.bufferData(gl.ARRAY_BUFFER, extra, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(at);
+    if (instanced) gl.vertexAttribPointer(at, 1, gl.UNSIGNED_BYTE, false, 0, 0);
+    else gl.vertexAttribPointer(at, 4, gl.BYTE, true, 0, 0);
+    if (instanced) gl.vertexAttribDivisor(at, 1);
+  }
   gl.bindVertexArray(null);
   return {
     vao,
@@ -570,6 +631,7 @@ function upload(gl, data, layout, instanced = false) {
     dispose() {
       gl.deleteVertexArray(vao);
       gl.deleteBuffer(buffer);
+      if (more) gl.deleteBuffer(more);
     },
   };
 }
@@ -607,6 +669,7 @@ export function painter(gl) {
       Object.fromEntries(
         [
           "realm", "darkness", "warmth", "sunlight", "air", "water",
+          "living", "lift", "joints[0]", "outline",
           "origin", "placeOffset", "partPose", "hull", "visibility", "skyCover",
           "astrology[0]", "pixelAngle", "brushMap",
           "haze",
@@ -638,10 +701,18 @@ export function painter(gl) {
       ),
     ]),
   );
-  function mount({ vertices, strokes, count, lights }) {
-    const faces = upload(gl, vertices, [3, 3, 1]),
-      edges = upload(gl, strokes, [3, 3, 3, 2], true);
+  const joints = new Float32Array(56);
+  function bestir(u, life, still, talk) {
+    gl.uniform1i(u.living, Number(!!life));
+    if (!life) return;
+    gl.uniform1f(u.lift, stir(life, performance.now() / 1000, joints, { still, talk }));
+    gl.uniform4fv(u["joints[0]"], joints);
+  }
+  function mount({ vertices, strokes, flesh, limbs, life, count, lights }) {
+    const faces = upload(gl, vertices, [3, 3, 1], false, flesh),
+      edges = upload(gl, strokes, [3, 3, 3, 2], true, limbs);
     return {
+      ...(life && { life }),
       faces,
       edges,
       lights,
@@ -759,7 +830,7 @@ export function painter(gl) {
     const zeroPose = [0, 0, 0, 0];
     for (const direction of location && skyTo === 0 ? [-1, 1] : [mirror]) {
       gl.uniform1f(u.mirror, direction);
-      for (const { faces, id, lights, matrix, visibility = 1, offset: site, realm: sky = realm, pose, breath: partBreath = breath, figure: partFigure = false } of parts) {
+      for (const { faces, id, lights, matrix, visibility = 1, offset: site, realm: sky = realm, pose, breath: partBreath = breath, figure: partFigure = false, life, talk } of parts) {
         if (visibility <= 0 || (direction < 0 && sky !== 0)) continue;
         gl.uniform1f(u.visibility, visibility);
         gl.uniform1i(u.realm, sky);
@@ -784,7 +855,12 @@ export function painter(gl) {
         gl.uniform1i(u.lightCount, lights?.length ? Math.min(4, lights.length / 4) : 0);
         if (lights?.length) gl.uniform4fv(u["lights[0]"], lights.subarray(0, 16));
         gl.bindVertexArray(faces.vao);
+        bestir(u, life, !partBreath, talk);
         gl.drawArrays(gl.TRIANGLES, 0, faces.count);
+        if (!life || direction < 0) continue;
+        gl.uniform1f(u.outline, 1);
+        gl.drawArrays(gl.TRIANGLES, 0, faces.count);
+        gl.uniform1f(u.outline, 0);
       }
     }
     gl.bindVertexArray(null);
@@ -802,8 +878,9 @@ export function painter(gl) {
           gl.ONE,
           gl.ONE_MINUS_SRC_ALPHA,
         );
-        for (const { edges, matrix, visibility = 1, pose, breath: partBreath = breath } of parts) {
+        for (const { edges, matrix, visibility = 1, pose, breath: partBreath = breath, life, talk } of parts) {
           if (visibility <= 0) continue;
+          bestir(pen, life, !partBreath, talk);
           gl.uniform1f(pen.breath, partBreath);
           gl.uniform4fv(pen.partPose, pose ?? zeroPose);
           gl.uniformMatrix4fv(pen.hull, false, matrix ?? identity);

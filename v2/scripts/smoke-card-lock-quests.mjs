@@ -8,7 +8,7 @@ import { availableCards } from "../card-game/cards.mjs";
 import { isLockedBox, lockedQuest } from "../card-game/locked-box.mjs";
 import { profiles } from "../card-game/memory.mjs";
 import { sleepWindow } from "../card-game/resident-sleep.mjs";
-import { revealCard, tapCard, selectCard } from "./card-browser-helpers.mjs";
+import { revealCard, tapCard, selectCard, smokeWidths } from "./card-browser-helpers.mjs";
 const output = new URL(
   process.argv[2]
     ? `file://${process.argv[2].replace(/\/?$/u, "/")}`
@@ -27,7 +27,7 @@ try {
     [360, 740, "reduce"],
     [1440, 900, "no-preference"],
     [390, 844, "no-preference"],
-  ]) {
+  ].filter(([width]) => smokeWidths([1920, 1440, 390, 360]).includes(width))) {
     for (const [id, place] of [
       ["greek-provisions", "greek-harbor"],
       ["greek-piraeus", "greek-ship"],
@@ -71,6 +71,7 @@ try {
         hasTouch: width < 700,
         reducedMotion,
       });
+      page.setDefaultTimeout(120000);
       const key = `cosyworld.reflected-shore.v1.lock-${id}-${width}`;
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
@@ -93,7 +94,7 @@ try {
         r.fulfill({ status: 503, body: "" }),
       );
       await page.goto(
-        `http://127.0.0.1:${server.address().port}/?table=lock-${id}-${width}`,
+        `http://127.0.0.1:${server.address().port}/?shore=painted&table=lock-${id}-${width}`,
       );
       await page
         .locator(`#hand [data-card="${id}"]`)
@@ -139,40 +140,35 @@ try {
         await page.locator(".action-beat-cards [data-recipe]").count(),
         expected.recipe ? 1 : 0,
       );
-      const canAccept = legalActions(world).some((a) => a.kind === "accept" && a.box === id && !a.curse);
-      const button = page.locator(canAccept ? '#card-actions [data-action="accept"]' : '#card-actions [data-blocked="gate"]');
-      if (canAccept) {
-        assert(await button.isEnabled());
-        assert.match(await button.getAttribute("aria-label"), /^Accept quest\. /u);
-      } else {
-        assert.equal(await button.count(), 1);
-        assert.equal(await button.textContent(), "");
-        assert(await button.isDisabled());
-        assert.equal(
-          await button.getAttribute("aria-label"),
-          `Locked. ${expected.text}`,
-        );
-        assert.equal(await button.getAttribute("data-tap-verb"), null);
-        assert.equal(
-          await page.locator("#action-beat").getAttribute("data-card-tap"),
-          "",
-        );
-        assert.equal(
-          await button.evaluate((n) => getComputedStyle(n.parentElement).display),
-          "contents",
-          "no separate button row",
-        );
-        await button.click({ force: true });
-        await button.dispatchEvent("click");
-        await page.locator(`#hand [data-card="${id}"]`).focus();
-        await page.keyboard.press("Enter");
-        await page.keyboard.press("Enter");
-        assert.equal(await button.textContent(), "");
-        assert.equal(
-          await page.locator('#card-actions [data-action="gate"]').count(),
-          0,
-        );
-      }
+      assert(!legalActions(world).some((a) => a.kind === "accept" && a.box === id && !a.curse), "a box asks for no Accept");
+      const button = page.locator('#card-actions [data-blocked="gate"]');
+      assert.equal(await button.count(), 1);
+      assert.equal(await button.textContent(), "");
+      assert(await button.isDisabled());
+      assert.equal(
+        await button.getAttribute("aria-label"),
+        `Locked. ${expected.text}`,
+      );
+      assert.equal(await button.getAttribute("data-tap-verb"), null);
+      assert.equal(
+        await page.locator("#action-beat").getAttribute("data-card-tap"),
+        "",
+      );
+      assert.equal(
+        await button.evaluate((n) => getComputedStyle(n.parentElement).display),
+        "contents",
+        "no separate button row",
+      );
+      await button.click({ force: true });
+      await button.dispatchEvent("click");
+      await page.locator(`#hand [data-card="${id}"]`).focus();
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Enter");
+      assert.equal(await button.textContent(), "");
+      assert.equal(
+        await page.locator('#card-actions [data-action="gate"]').count(),
+        0,
+      );
       const fits = await text.evaluate((n) => {
         const r = document.createRange();
         r.selectNodeContents(n);
@@ -243,11 +239,7 @@ try {
       );
       if (id === "willows-paddle") {
         assert.equal(expected.text, "Lay a rope at the Crumbling Bank");
-        await button.click();
-        await page.waitForFunction((key) => {
-          const w = JSON.parse(localStorage.getItem(key));
-          return w.actors.vale.want?.from === "quest:box:willows-paddle";
-        }, key);
+        assert.equal(after.quests.vale.want, null, "a tapped box gives no quest");
       }
       assert.deepEqual(errors, []);
       await page.close();

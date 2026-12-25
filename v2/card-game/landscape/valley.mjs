@@ -17,7 +17,7 @@ const positions = {
   "wilderness-snow-brook": [0, -25],
   "wilderness-frostpine-ridge": [16, -25],
   "forest-trail": [0, 24],
-  "forest-oak": [-9, 18],
+  "forest-oak": [-8.4, 25],
   "forest-garden": [-17.3, 27.55],
   "forest-cottage": [-22, 25],
 };
@@ -33,6 +33,8 @@ export const valleySites = Object.entries(positions).map(([id, [x, z]]) => {
   };
 });
 
+export const greatTree = { x: -9.1, z: 19.4, spread: 10, girth: 2.6 };
+const vistas = [{ x: positions["forest-oak"][0], z: positions["forest-oak"][1], back: 3.6, up: 1.3 }];
 const crossroads = "wilderness-mossy-crossroads",
   bridge = "wilderness-willowbrook-bridge";
 function curl([x, z], [a, b], bend) {
@@ -65,9 +67,9 @@ const bends = [
     [...curl([0, 1.5], [7.5, 1.5], -.16), [7.5, 1.5]]],
   [bridge, "wilderness-mirror-tarn", [[16, 11], ...curl([16, 11], [16, 1.5], .44)]],
   [crossroads, "forest-trail", [[0.92, 14], [1.42, 17], [0.55, 20]]],
-  arc("forest-trail", "forest-oak", .17),
-  arc("forest-oak", "forest-garden", -.41),
-  arc("forest-trail", "forest-garden", -.57),
+  arc("forest-trail", "forest-oak", .3),
+  arc("forest-oak", "forest-garden", -.5),
+  arc("forest-trail", "forest-garden", -.25),
   ["wilderness-ferns-hollow", "wilderness-sunken-archway", [[-14, 7.5], [-13.9, 5.5]]],
   ["wilderness-heather-rise", "wilderness-highland-monolith", [[-16, -17], [-16.5, -19], [-13.3, -22]]],
   ["wilderness-mirror-tarn", "wilderness-cairn-pass", [[17.6, -3], [18, -6.5], [16.1, -11]]],
@@ -118,7 +120,7 @@ function trails() {
       }
       points.push([x, grade(z), z]);
     }
-    paths.push({ from, to, points, follow: true, eye: [0.3, 1.75, 4.25] });
+    paths.push({ from, to, points, follow: true, eye: [0.3, 1.75, 4.25], vistas });
   }
   for (const { id } of valleySites)
     for (const exit of (wild.places[id] ?? forest.places[id]).exits)

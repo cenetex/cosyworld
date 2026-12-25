@@ -53,8 +53,12 @@ export function createPlayAhead(open = start) {
       }, 30);
     },
     take(world, action, actor, receipts) {
-      if (!asked?.saved || !same(asked, question(world, action, actor, receipts))) return null;
-      return { ok: true, state: JSON.parse(asked.saved), saved: asked.saved };
+      try {
+        if (!asked?.saved || !same(asked, question(world, action, actor, receipts))) return null;
+        return { ok: true, state: JSON.parse(asked.saved), saved: asked.saved };
+      } catch {
+        return null;
+      }
     },
   };
 }
