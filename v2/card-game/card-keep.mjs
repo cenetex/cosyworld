@@ -66,11 +66,20 @@ function syncAttributes(node, like) {
 }
 
 // Brings `node` to look like `like`, which has its shape, keeping its nodes.
+function dropStalePortrait(card, like) {
+  if (["unrevealed", "locked", "sleeping"].every((name) => card.dataset?.[name] === like.dataset?.[name])) return;
+  for (const part of [...card.querySelectorAll("*")]) {
+    if (isBust(part)) part.remove();
+    else for (const mark of PORTRAIT_MARKS) part.removeAttribute(mark);
+  }
+}
+
 function morph(node, like, syncImage) {
   if (node.nodeType !== Node.ELEMENT_NODE) {
     if (node.data !== like.data) node.data = like.data;
     return node;
   }
+  dropStalePortrait(node, like);
   syncAttributes(node, like);
   if (node.nodeName === "IMG") syncImage?.(node, like);
   const parts = drawnParts(like);
@@ -78,17 +87,8 @@ function morph(node, like, syncImage) {
   return node;
 }
 
-function dropStalePortrait(card, like) {
-  if (["unrevealed", "locked", "sleeping"].every((name) => card.dataset[name] === like.dataset[name])) return;
-  for (const part of [...card.querySelectorAll("*")]) {
-    if (isBust(part)) part.remove();
-    else for (const mark of PORTRAIT_MARKS) part.removeAttribute(mark);
-  }
-}
-
 // Brings a kept frame to its new look, keeping its card button's node.
 export function morphFrame(was, frame, syncImage) {
-  dropStalePortrait(cardIn(was), cardIn(frame));
   if (sameShape(was, frame)) return morph(was, frame, syncImage);
   syncAttributes(was, frame);
   const card = cardIn(frame),
