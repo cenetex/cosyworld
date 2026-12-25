@@ -17,8 +17,9 @@ function seated(breath, scale, tucked, wheels, robe) {
     "UpperArm.L": [wheels ? -14 : robe ? -107 : tucked ? -113 : -67, 0, 0],
     "Forearm.L": [wheels ? 19 : robe ? 24 : tucked ? 25 : -29, -73, 1],
     "Hand.L": [wheels ? 27 : 43, -8, 24],
-    "UpperArm.R": [wheels ? -16 : robe || tucked ? -87 : -43, 0, -9],
-    "Forearm.R": [wheels ? -34 : robe || tucked ? -18 : -38, 37, 0],
+    "UpperArm.R": wheels ? [-16, 0, -9] : robe ? [-62, 0, -9] : tucked ? [-59, 22, -4] : [-43, 0, -9],
+    "Forearm.R": wheels ? [-34, 37, 0] : robe ? [-24, 37, 0] : tucked ? [-60, 4, -64] : [-38, 37, 0],
+    ...(!wheels && !robe && tucked && { "Hand.R": [-59, 1, -33] }),
     "Wing.L": [-10, 24, -14],
     "Wing.R": [-10, -24, 14],
   };

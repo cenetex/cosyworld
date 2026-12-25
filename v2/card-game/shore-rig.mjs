@@ -8,6 +8,7 @@ import { panelEnds, portraitInk } from "./render/portrait-ink.mjs";
 import { beardSpans, laneCoordinates, panels } from "./render/fiber-paths.mjs";
 import { garmentWear } from "./render/garment-wear.mjs";
 import { wrapKit } from "./shore-wraps.mjs";
+import { handMotion } from "./shore-hands.mjs";
 import { cross, dot } from "./math.mjs";
 
 // The models bake a different shade into each hair lock. Under flat cel
@@ -92,6 +93,12 @@ function aim(matrix, from, to) {
 }
 
 const wristFree = Math.PI * 7 / 18, wristGive = Math.PI / 18;
+
+function armPoints(ids, names) {
+  if (!ids) return undefined;
+  const arm = names.map(name => /^(UpperArm|Forearm|Hand|Fingers|Tips|Thumb)\./.test(name));
+  return Uint8Array.from({ length: ids.length / 4 }, (_, i) => +arm[ids[4 * i]]);
+}
 
 function palmLine(m, positions, ids, joint) {
   const sum = [0, 0, 0];
@@ -290,7 +297,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const grip = nodes.findIndex(node => node.name === (handle?.socket ?? "LampGrip"));
   const [left, right] = ["L", "R"].map(side =>
     ["UpperArm", "Forearm", "Hand"].map(name => nodes.findIndex(node => node.name === name+"."+side)));
-  const named = Object.fromEntries(["Head", "Chest", "Forearm.L", "Forearm.R", "Hand.L", "Hand.R"]
+  const named = Object.fromEntries(["Head", "Chest", "Forearm.L", "Forearm.R", "Hand.L", "Hand.R", "Hold.R"]
     .map(name => [name, nodes.findIndex(node => node.name === name)]));
   const wrists = [left, right].flatMap(([, elbow, hand]) => {
     const joint = joints.indexOf(hand);
@@ -528,7 +535,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       await breathe();
       if (part.material === 0) wear = faceWear(positions, panels(mesh, 3));
       if (part.material === 0 && a.COLOR_0 !== undefined && a.NORMAL !== undefined)
-        for (const _ of garmentWear({ ...mesh, normals: floats(a.NORMAL), colors: floats(a.COLOR_0) }, spans, lanes, portraitEnd)) await breathe();
+        for (const _ of garmentWear({ ...mesh, limb: armPoints(accessors[a.JOINTS_0] && bytes(accessors[a.JOINTS_0]), joints.map(i => nodes[i].name)), normals: floats(a.NORMAL), colors: floats(a.COLOR_0) }, spans, lanes, portraitEnd)) await breathe();
       await breathe();
       const ink = portraitInk(positions, appearance?.hair);
       await breathe();
@@ -689,6 +696,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     return m;
   }
 
+  const hands = handMotion(nodes), holding = { L: false, R: false };
   const mixes = { rotation: new Float64Array(4), translation: new Float64Array(3), scale: new Float64Array(3) };
   function pose(seconds, name = "Idle", prior = null, mix = 1, combat, reach, camera, climb, steps) {
     if (!joints.length) return null;
@@ -709,8 +717,9 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       const v = current(i, path, fallback);
       return previous ? blend(previous(i, path, fallback), v, mix, path === "rotation", mixes[path]) : v;
     }
+    hands.set(rest ? null : jointsPose, holding, morphs.length ? (rest?.weights ?? value(mesh, "weights", meshes[0].weights)).at(-1) : 0);
     function visit(i, parent) {
-      transform(value(i, "rotation", identity), value(i, "translation", zero),
+      transform(hands.rotation(i) ?? value(i, "rotation", identity), value(i, "translation", zero),
         value(i, "scale", unit), local);
       if (parent) product(parent, local, world[i]);
       else world[i].set(local);
@@ -861,6 +870,6 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     m[13] -= rig.ground;
     return m;
   }
-  const rig = { skin, clips, pose, secondary, draw, dress, soles, dispose, bone, blink, noseEdge, ground: 0, stride: gait?.stride };
+  const rig = { holding, skin, clips, pose, secondary, draw, dress, soles, dispose, bone, blink, noseEdge, ground: 0, stride: gait?.stride };
   return rig;
 }

@@ -13,8 +13,8 @@ TIRE = 0.34
 RIM = 0.28
 START = -0.41
 PUSH = 10 / FRAMES
-REACH = {"L": [0.3636, RIM + 0.018], "R": [0.379, RIM + 0.028]}
-PALMS = {"L": [0.432, 1.25, 0.265], "R": [-0.167, 0.978, 0.118]}
+REACH = {"L": [0.3636, RIM + 0.018], "R": [0.3636, RIM + 0.018]}
+PALMS = {"L": [0.432, 1.25, 0.265], "R": [-0.1096, 0.883, 0.2069]}
 
 
 def clear_hip(pattern):
@@ -121,7 +121,7 @@ def stroke(rest, phase):
         )
         direction = np.array([s * 0.36, -0.9, 0.16])
         offset = PALMS[side] - centers[hand]
-        thumb = [0, 1, 0] if s == 1 else [1, 0, 0]
+        thumb = [0, 1, 0] if s == 1 else [-0.457, 0.229, 0.86]
         pose[hand] = (
             spin(0, angle)
             @ palm_basis(direction, [0, 0, 1])
