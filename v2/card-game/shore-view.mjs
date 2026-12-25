@@ -15,7 +15,7 @@ import {
 } from "./shore-route.mjs";
 import { createFightCamera } from "./combat-shots.mjs";
 import { strikeStep } from "./shore-combat.mjs";
-import { exposureOf } from "./weather.mjs";
+import { exposureOf } from "./rules.mjs";
 import { findVistas, surveyScene } from "./vista.mjs";
 import { viewfinder } from "./walk-shots.mjs";
 import { hurryTrip, planTrip, tripAt, tripSteps } from "./walk-trip.mjs";
