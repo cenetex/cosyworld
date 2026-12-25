@@ -165,7 +165,7 @@ const freshWorld = () =>
   );
 let world = sharedSession
     ? { ...sharedSession.state.world, playerActorId: sharedSession.state.actor }
-    : freshWorld(),
+    : null,
   selected = [],
   expandedHolders = new Set(),
   saveBlocked = false,
@@ -290,9 +290,7 @@ const localBackups =
 let openingTable = true;
 // In-app browsers and WebViews can block storage outright. The table then
 // plays a fresh world in this tab instead of refusing every card.
-let storageBlocked = false,
-  migratedRunSeed = false;
-let saved = null, migratingSave = false;
+let storageBlocked = false, migratedRunSeed = false, saved = null, migratingSave = false;
 try {
   await localBackups?.restore();
   try {
@@ -303,7 +301,7 @@ try {
   const retired = saved && retiredSave(saved);
   if (retired) {
     migratingSave = true;
-    world = carryUpgrades(world, retired);
+    world = carryUpgrades(freshWorld(), retired);
     rememberLocalUpgrades(world);
   } else if (saved) {
     openingTable = false;
@@ -314,8 +312,10 @@ try {
       enableMotives(seedRun(restored, newRunSeed())),
     );
   }
+  world ??= freshWorld();
 } catch (error) {
   openingTable = false;
+  world ??= freshWorld();
   const fault = loadFault(error, saved);
   reportSaveFault(fault);
   blockSave(`${fault.message} It is kept until you start a new game.`);

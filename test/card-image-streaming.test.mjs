@@ -24,9 +24,9 @@ describe("card image streaming", () => {
     expect(card.pathname.endsWith(variant.card)).toBe(true);
     expect(card.pathname).not.toBe(stage.pathname);
     expect(stage.searchParams.get("v")).toBe(
-      sha256(await bytes(variant.stage)),
+      sha256(await bytes(variant.stage)).slice(0, 16),
     );
-    expect(card.searchParams.get("v")).toBe(sha256(await bytes(variant.card)));
+    expect(card.searchParams.get("v")).toBe(sha256(await bytes(variant.card)).slice(0, 16));
     expect(card.searchParams.get("view")).toBe("hand");
     expect(card.hash).toBe("#face");
     expect(imageUrl(card.href, "card")).toBe(card.href);

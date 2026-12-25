@@ -56,10 +56,10 @@ describe("CDN asset staging", () => {
     );
 
     const manifest = JSON.parse(readFileSync(summary.manifestPath, "utf8"));
-    const webpKey = `sha256/${sha256(webp)}.webp`;
-    const binKey = `sha256/${sha256(bin)}.bin`;
-    const fullMp3Key = `sha256/${sha256(mp3)}.mp3`;
-    const streamMp3Key = `sha256/${sha256(mp3Audio)}.mp3`;
+    const webpKey = `sha256/${sha256(webp).slice(0, 16)}.webp`;
+    const binKey = `sha256/${sha256(bin).slice(0, 16)}.bin`;
+    const fullMp3Key = `sha256/${sha256(mp3).slice(0, 16)}.mp3`;
+    const streamMp3Key = `sha256/${sha256(mp3Audio).slice(0, 16)}.mp3`;
 
     expect(manifest[webpKey].files).toEqual(["assets/a.webp", "assets/b.webp"]);
     expect(manifest[binKey].contentType).toBe("application/octet-stream");

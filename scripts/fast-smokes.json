@@ -146,7 +146,7 @@
       ]
     },
     {
-      "paths": "^v2/card-game/(start|entry|title-intro)\\.mjs$",
+      "paths": "^v2/card-game/(start|entry|title-intro)\\.mjs$|^v2/scripts/build-card-bundle\\.mjs$",
       "smokes": ["smoke-card-startup-recovery"]
     },
     {
@@ -380,7 +380,7 @@
     "rules": [
       {
         "about": "Public card files are generated from the asset list.",
-        "paths": "^v2/scripts/build-card-assets\\.mjs$|^v2/card-game/public-assets\\.mjs$",
+        "paths": "^v2/scripts/build-card-(assets|bundle)\\.mjs$|^v2/card-game/public-assets\\.mjs$",
         "modules": ["card_game.rs"]
       },
       {

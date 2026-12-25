@@ -156,9 +156,7 @@ async fn download() -> Response {
 fn modules_from_build(page: &str, build: &str) -> String {
     page.split_inclusive('\n')
         .map(|line| {
-            if line.contains(r#"<link rel="modulepreload""#)
-                || line.contains(r#"<script type="module""#)
-            {
+            if line.contains(r#"="./bundle/"#) || line.contains(r#"<script type="module""#) {
                 line.replacen(r#"="./"#, &format!(r#"="./build/{build}/"#), 1)
             } else {
                 line.to_owned()
@@ -169,15 +167,16 @@ fn modules_from_build(page: &str, build: &str) -> String {
 
 #[cfg(test)]
 fn stamped_page() -> String {
+    let (_, page) = cosyworld_orchestrator::card_assets::get("bundle/index.html").unwrap();
     modules_from_build(
-        include_str!("../../card-game/index.html"),
+        std::str::from_utf8(&page).unwrap(),
         cosyworld_orchestrator::card_assets::build_id(),
     )
 }
 
 async fn index(uri: Uri, headers: HeaderMap) -> Response {
     let budget = narrative::client_budget_ms();
-    let Some((_, page)) = cosyworld_orchestrator::card_assets::get("index.html") else {
+    let Some((_, page)) = cosyworld_orchestrator::card_assets::get("bundle/index.html") else {
         return StatusCode::NOT_FOUND.into_response();
     };
     let mut page = modules_from_build(
@@ -307,12 +306,31 @@ async fn build_asset(
         Some(query) => format!("/card-game/{path}?{query}"),
         None => format!("/card-game/{path}"),
     };
-    let found = tokio::task::spawn_blocking(move || from_build(&build, &path)).await;
+    let brotli = headers
+        .get(header::ACCEPT_ENCODING)
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(|value| value.split(',').any(|name| name.trim() == "br"));
+    let found = tokio::task::spawn_blocking(move || {
+        brotli
+            .then(|| from_build(&build, &format!("{path}.br")))
+            .flatten()
+            .map(|file| (file, true))
+            .or_else(|| from_build(&build, &path).map(|file| (file, false)))
+    })
+    .await;
     let mut response = match found {
-        Ok(Some(BuildFile::Text(content_type, bytes, etag))) => {
-            media_http::serve(content_type, bytes, etag, None, &method, &headers)
+        Ok(Some((BuildFile::Text(content_type, bytes, etag), packed))) => {
+            let mut response =
+                media_http::serve(content_type, bytes, etag, None, &method, &headers);
+            if packed {
+                response.headers_mut().insert(
+                    header::CONTENT_ENCODING,
+                    header::HeaderValue::from_static("br"),
+                );
+            }
+            response
         }
-        Ok(Some(BuildFile::Media)) => return Redirect::temporary(&plain).into_response(),
+        Ok(Some((BuildFile::Media, _))) => return Redirect::temporary(&plain).into_response(),
         Ok(None) => {
             return (StatusCode::NOT_FOUND, [(header::CACHE_CONTROL, "no-store")]).into_response()
         }
@@ -378,13 +396,49 @@ mod tests {
         let page = String::from_utf8(page.to_vec()).unwrap();
         let mut modules = 0;
         for line in page.lines().filter(|line| {
-            line.contains(r#"rel="modulepreload""#) || line.contains(r#"<script type="module""#)
+            [
+                r#"rel="modulepreload""#,
+                r#"rel="stylesheet""#,
+                r#"<script type="module""#,
+            ]
+            .iter()
+            .any(|tag| line.contains(tag))
         }) {
             assert!(line.contains(&base), "{line}");
+            let (_, rest) = line.split_once(&base).unwrap();
+            let name = rest.split('"').next().unwrap();
+            let packed = router::<()>()
+                .oneshot(
+                    Request::builder()
+                        .uri(format!("/card-game/build/{build}/{name}"))
+                        .header(header::ACCEPT_ENCODING, "gzip, deflate, br, zstd")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(packed.status(), StatusCode::OK, "{name}");
+            assert_eq!(packed.headers()[header::CONTENT_ENCODING], "br", "{name}");
+            let plain = request(&format!("/card-game/build/{build}/{name}"), "GET").await;
+            assert!(!plain.headers().contains_key(header::CONTENT_ENCODING));
+            assert_eq!(
+                plain.headers()[header::CONTENT_TYPE],
+                packed.headers()[header::CONTENT_TYPE]
+            );
+            let size = |body| to_bytes(body, usize::MAX);
+            assert!(
+                size(packed.into_body()).await.unwrap().len()
+                    < size(plain.into_body()).await.unwrap().len()
+                    || name.contains("chunk"),
+                "{name}"
+            );
             modules += 1;
         }
-        assert!(modules > 100);
-        assert!(page.contains(r#"href="./style.css""#));
+        assert!(modules > 3);
+        let (_, body) = include_str!("../../card-game/index.html")
+            .split_once("<body")
+            .unwrap();
+        assert!(page.ends_with(body));
 
         for path in [
             "start.mjs",

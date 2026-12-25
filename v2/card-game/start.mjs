@@ -1,6 +1,6 @@
 const KEY = "cosyworld.start-tries";
 export const START_DELAYS_MS = [600, 2500, 7000];
-export const START_STALL_MS = 35_000;
+export const START_STALL_MS = 60_000;
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

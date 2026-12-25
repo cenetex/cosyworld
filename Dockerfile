@@ -62,7 +62,8 @@ RUN npm install --no-save --no-package-lock --no-audit --no-fund esbuild@0.25.11
 RUN --mount=type=bind,source=v2/card-game,target=/app/v2/card-game \
   --mount=type=bind,source=v2/scripts,target=/app/v2/scripts \
   mkdir -p v2/orchestrator-rust/src/card_shared \
-  && node v2/scripts/build-card-shared-engine.mjs
+  && node v2/scripts/build-card-shared-engine.mjs \
+  && node v2/scripts/build-card-bundle.mjs /app/bundle
 
 # The public card-game files and their manifest, read by the server at startup.
 # Images and audio form their own layer, which only art changes rebuild.
@@ -70,13 +71,14 @@ FROM node:24.11.0-bookworm-slim AS assets
 
 WORKDIR /app
 COPY v2/card-game /app/v2/card-game
-COPY v2/scripts/build-card-assets.mjs /app/v2/scripts/build-card-assets.mjs
+COPY v2/scripts/build-card-assets.mjs v2/scripts/build-card-bundle.mjs /app/v2/scripts/
 COPY v2/orchestrator-rust/src/card_shared/*.json v2/orchestrator-rust/src/card_shared/*.js \
   /app/v2/orchestrator-rust/src/card_shared/
 COPY --from=rules /app/v2/orchestrator-rust/src/card_shared/engine.js \
   /app/v2/orchestrator-rust/src/card_shared/engine.js
 COPY v2/orchestrator-rust/src/card_narrative/authored-text.json \
   /app/v2/orchestrator-rust/src/card_narrative/
+COPY --from=rules /app/bundle /app/v2/card-game/bundle
 RUN node v2/scripts/build-card-assets.mjs --release /out
 
 FROM debian:bookworm-slim AS runtime

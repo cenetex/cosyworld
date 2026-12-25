@@ -8,6 +8,7 @@ deploy/*
 !v2/
 !v2/scripts/
 !v2/scripts/build-card-assets.mjs
+!v2/scripts/build-card-bundle.mjs
 !v2/scripts/build-card-shared-engine.mjs
 !v2/scripts/shared-content-input.mjs
 !v2/card-game/
@@ -20,5 +21,6 @@ deploy/*
 !v2/orchestrator-rust/src/
 !v2/orchestrator-rust/src/**
 
+v2/card-game/bundle*/
 v2/orchestrator-rust/target/
 v2/orchestrator-rust/.runtime/
