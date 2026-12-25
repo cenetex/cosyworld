@@ -79,6 +79,10 @@ describe("a play worked out before the tap", () => {
     const none = createPlayAhead(() => { throw new Error("no workers"); });
     none.prepare(world, action, "vale", []);
     expect(none.take(world, action, "vale", [])).toBe(null);
+    const cut = desk();
+    cut.ahead.prepare(world, action, "vale", []);
+    cut.answer('{"revision":');
+    expect(cut.ahead.take(world, action, "vale", [])).toBe(null);
     const { worker, answer, ahead } = desk();
     ahead.prepare(world, action, "vale", []);
     answer('{"revision":2}');
