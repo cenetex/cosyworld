@@ -167,9 +167,14 @@ function animate(layer, weather, ease) {
       canvas.width = Math.max(1, Math.round(layer.clientWidth * scale));
       canvas.height = Math.max(1, Math.round(layer.clientHeight * scale));
     };
-    const draw = () => {
+    const draw = tick => {
       state.frame = 0;
       if (!layer.isConnected || document.hidden) return;
+      if (tick - state.tick < state.pace) {
+        state.frame = requestAnimationFrame(draw);
+        return;
+      }
+      state.tick = tick;
       const light = stageLight(stage);
       const now = performance.now();
       const flash = state.flash ? (now - state.flash.at) / state.flash.ms : 1;
@@ -206,8 +211,10 @@ function animate(layer, weather, ease) {
       if (
         !reducedMotion.matches &&
         (progress < 1 || rain + cloud + mist > 0 || flashing)
-      )
+      ) {
+        state.pace = progress < 1 || rain > 0 || flashing ? 14 : 31;
         state.frame = requestAnimationFrame(draw);
+      }
     };
     state.draw = draw;
     const mode = () => stage.hasAttribute("data-shore") ? "shore"
