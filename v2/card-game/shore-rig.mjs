@@ -374,7 +374,9 @@ export async function shoreRig(gl, buffer, visitPart, height) {
           if (framed) frame?.(points, side, front);
           fold?.(points, level, front, ear);
         }
-        if (points.every((v, i) => v === seen[i])) continue;
+        let same = 0;
+        while (same < points.length && points[same] === seen[same]) same++;
+        if (same === points.length) continue;
         item.spare = item.points;
         item.points = points;
         update(slot, 12 * (start - (slot.baseVertex ?? 0)), points);
