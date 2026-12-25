@@ -11,12 +11,13 @@ from garments import bind_loose
 from geometry import Trim
 from glb import Pattern
 from hair_flow import hair_loose
+from limbs import remake
 from lock_finish import finish
 from locomotion import clear_hip, prepare
 from portrait import accessories, hair, refit, sculpt
 from regalia import adorn
 from surfaces import materials
-from wardrobe import free_hand, tailor
+from wardrobe import tailor
 from weaves import decorate
 
 HERE = Path(__file__).resolve().parent
@@ -54,7 +55,7 @@ def compile_model(source, file, name, recipe, *, embellish=None, stage_sculpt=Fa
         // 3
     )
     if count >= 40000:
-        raise ValueError(f"{name} exceeds the pond triangle budget")
+        raise ValueError(f"{name} exceeds the pond triangle budget: {count}")
     materials(pattern, body, trim.parts, hair_count, recipe, tags)
     bind_loose(
         pattern, trim.parts, hair_loose(trim.parts, hair_count, recipe), recipe, tags
@@ -79,12 +80,12 @@ def master(source, file):
         metal = pattern.panel(1)
         drape_master(body, metal)
         metal.build()
-        extras["drawn"] = 2
+    if extras["drawn"] < 3:
+        remake(pattern, body)
+        extras["drawn"] = 3
     extras["baseVertices"] = int(body.keep.sum())
     extras["pieces"] = pieces(VALE)
     hair_count = len(trim.parts)
-    skin = np.median(body.color[body.section("hands")], axis=0)
-    free_hand(trim, {"skin": skin, "stageSculpt": True})
     body.build(trim.parts)
     materials(pattern, body, trim.parts, hair_count, None, {})
     prepare(pattern, trim.parts, None, {})

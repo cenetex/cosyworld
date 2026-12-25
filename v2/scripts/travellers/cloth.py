@@ -6,8 +6,8 @@ from face_shapes import bell
 from geometry import unit
 
 LEGS = {1: ([36, 59, 98], [17.8, 14, 6], [-2.4, -0.3, 0]), -1: ([36, 59, 98], [-9, -8.6, -8], [2.4, 4.5, 0])}
-RIGHT = [-19.7, 137.1, 0], [-24, 114.6, 3.1], [-18.7, 102.6, 11.2]
-ARMS = {"R": RIGHT, "L": ([7.7, 140.9, 0], [16, 118.6, 4.4], [27, 119, 16])}
+RIGHT = [-19.7, 137.1, 0], [-24, 114.6, 3.1], [-14.7, 93.6, 17.3]
+ARMS = {"R": RIGHT, "L": ([7.7, 140.9, 0], [16, 118.6, 4.4], [36.5, 123, 24.3])}
 FITS = {"tails": 1.62, "overalls": 1.22, "short": 1.3, "uniform": 0.9, "apron": 0.84}
 
 
@@ -53,12 +53,37 @@ def legs(relief):
     return warp
 
 
-def slouch(y, a, r):
-    """Stack folds over the boot, break them at the knee and drag them at the hip."""
-    boot = bell(y - 47, 8) * (1.2 + 1.1 * np.sin(y * 0.6 + 1.8 * np.sin(a)))
-    knee = bell(y - 63, 8) * (0.4 + 0.7 * np.sin(y * 0.5 + 1.9 * np.cos(a)))
-    hip = bell(y - 84, 9) * (0.4 + 0.8 * np.sin(y * 0.45 - 2.2 * np.cos(a)))
-    return (boot + knee + hip) * ease(37, 43, y)
+def gather(y, a):
+    """Two or three broken folds over the boot, a crease behind the knee and a long drag down the front."""
+    boot = bell(y - 48, 7) * (0.75 + 0.45 * np.sin(a - 0.5)) * np.cos(2 * np.pi * y / 7.2 + 0.9 * np.cos(a))
+    knee = bell(y - 63, 6) * np.clip(-np.sin(a), 0, 1) ** 1.5 * np.cos(2 * np.pi * y / 6.6)
+    drag = 0.35 * np.sin(2 * a + 0.13 * y) * bell(y - 72, 16)
+    return 0.8 * boot + 0.6 * knee + drag
+
+
+def press(body):
+    """Iron both trouser legs to one smooth shape below the hip, then lay in a few folds."""
+    region = body.section("trousers")
+    q = body.p[region] * 100
+    x, y, z = q.T
+    amount = ease(92, 76, y)
+    shape = np.interp(y, [32, 37, 41, 46, 52, 60, 68, 78, 92], [5.3, 5.6, 7.3, 7.9, 7.4, 7.2, 7.5, 8, 8.5])
+    for side, (heights, xs, zs) in LEGS.items():
+        dx, dz = (x - np.interp(y, heights, xs)) * side, z - np.interp(y, heights, zs)
+        r, a = np.maximum(np.hypot(dx, dz), 1e-3), np.arctan2(dz, dx)
+        fit = shape + gather(y, a) * ease(37, 43, y) - 0.45 * np.sin(a) * bell(y - 48, 14)
+        scale = np.where((x - 3.5) * side > 0, 1 + amount * (fit / r - 1), 1)
+        q[:, 0] += side * dx * (scale - 1)
+        q[:, 2] += dz * (scale - 1)
+    start, end = body.sections["trousers"]
+    faces = body.faces[((body.faces >= start) & (body.faces < end)).all(1)] - start
+    corners = q[faces]
+    flat = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+    smooth = np.zeros_like(q)
+    for corner in faces.T:
+        np.add.at(smooth, corner, flat)
+    body.normal[region] = unit(body.normal[region] * (1 - amount[:, None]) + unit(smooth) * amount[:, None])
+    body.p[region] = q * 0.01
 
 
 def arm(side, relief):
@@ -94,11 +119,7 @@ def drape_master(body, brass):
     """Give the shared pattern its folds. Every fitted outfit inherits them."""
     for panel, slot in ((body, "coat"), (body, "piping"), (brass, "brooch")):
         bend(panel, slot, swing)
-    bend(body, "trousers", legs(slouch))
-    for side in "LR":
-        fold = arm(side, lambda d, a, r: bell(d, 13) * (0.7 + 1.7 * np.cos(d * 0.75 + 1.3 * np.sin(a) ** 2)))
-        bend(body, "sleeve" + side, fold)
-        bend(body, "cuff" + side, arm(side, lambda d, a, r: 0.14 * r + 0.5 * np.sin(3 * a)))
+    press(body)
 
 
 def fit(body, recipe):
@@ -108,7 +129,7 @@ def fit(body, recipe):
     bend(body, "trousers", legs(lambda y, a, r: full * r * ease(98, 72, y) * ease(hem - 5, hem + 8, y)))
     if recipe["cut"] == "tails":
         for side in "LR":
-            bend(body, "cuff" + side, arm(side, lambda d, a, r: 0.24 * r + 0.8 * np.sin(4 * a)))
+            bend(body, "cuff" + side, arm(side, lambda d, a, r: 0.16 * r))
 
 
 def settle(x, z, cloth):

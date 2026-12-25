@@ -3,15 +3,15 @@ const reach = 0.127, cell = 0.04;
 const rays = [[1, .35, 0], [-1, .35, 0], [0, .35, 1], [0, .35, -1], [.6, 1, .5], [-.6, 1, .5], [.6, 1, -.5], [-.6, 1, -.5]]
   .map(([x, y, z]) => { const n = Math.sqrt(x * x + y * y + z * z); return [x / n, y / n, z / n]; });
 
-function surfaceOf([r, g, b], skin, cloth) {
+function surfaceOf([r, g, b], skin, cloth, limb) {
   if (cloth) return Math.min(r, g, b) > 0.58 * Math.max(r, g) && Math.min(r, g, b) > 110 && b < g + 12 ? surfaces.linen : surfaces.cloth;
   const scale = r / skin[0];
-  if (scale > .8 && scale < 1.25 && Math.abs(g - scale * skin[1]) + Math.abs(b - scale * skin[2]) < 0.06 * r) return surfaces.skin;
+  if (scale > .8 && scale < 1.25 && Math.abs(g - scale * skin[1]) + Math.abs(b - scale * skin[2]) < (limb ? 0.12 : 0.06) * r) return surfaces.skin;
   if (r > 170 && g > 0.62 * r && g < 0.85 * r && b < 0.6 * r) return surfaces.brass;
   return r < 150 && r >= g && g > 0.5 * r && b < 1.05 * r ? surfaces.leather : 0;
 }
 
-function borders({ indices, positions: p }, kind, distance) {
+function borders({ indices, positions: p }, kind, distance, limb) {
   const mask = (1 << 18) - 1;
   const keys = new Float64Array(mask + 1).fill(-1), seen = new Int32Array(mask + 1);
   const faces = new Float32Array(indices.length);
@@ -38,7 +38,7 @@ function borders({ indices, positions: p }, kind, distance) {
       const other = seen[slot] - 1;
       if (other < 0) continue;
       const bend = faces[t] * faces[other] + faces[t + 1] * faces[other + 1] + faces[t + 2] * faces[other + 2];
-      seen[slot] = bend < 0.15 ? 1 << 30 : 0;
+      seen[slot] = bend < 0.15 && !limb[i] ? 1 << 30 : 0;
     }
   }
   for (const slot of open) if (seen[slot]) {
@@ -47,17 +47,17 @@ function borders({ indices, positions: p }, kind, distance) {
   }
 }
 
-function shelter({ positions: p, normals: n }, kind) {
+function shelter({ positions: p, normals: n }, kind, limb) {
   const [w, h, d] = [64, 56, 48];
   const filled = new Uint8Array(w * h * d);
   const at = (x, y, z) => {
     const i = Math.floor(x / cell) + w / 2, j = Math.floor(y / cell) + 2, k = Math.floor(z / cell) + d / 2;
     return i < 0 || j < 0 || k < 0 || i >= w || j >= h || k >= d ? 0 : i + w * (j + h * k);
   };
-  for (let i = 0; i < p.length; i += 3) filled[at(p[i], p[i + 1], p[i + 2])] = 1;
+  for (let i = 0; i < p.length; i += 3) if (!limb[i / 3]) filled[at(p[i], p[i + 1], p[i + 2])] = 1;
   filled[0] = 0;
   return i => {
-    if (!kind[i]) return 1;
+    if (!kind[i] || limb[i]) return 1;
     let sum = 0, hidden = 0;
     for (const [x, y, z] of rays) {
       const facing = x * n[3*i] + y * n[3*i+1] + z * n[3*i+2];
@@ -76,7 +76,7 @@ function shelter({ positions: p, normals: n }, kind) {
 export function* garmentWear(mesh, parts, lanes, first) {
   const { indices, positions: p, normals: n, colors } = mesh;
   const count = p.length / 3, size = colors.length / count;
-  const kind = new Uint8Array(count);
+  const kind = new Uint8Array(count), limb = mesh.limb ?? new Uint8Array(count);
   const average = ({ start, size: length }) => {
     const mean = [0, 0, 0];
     for (let i = start; i < start + length; i++)
@@ -93,11 +93,11 @@ export function* garmentWear(mesh, parts, lanes, first) {
       continue;
     }
     if (!material && p[3 * start + 1] > 1.55 && part !== neck) continue;
-    kind.fill(surfaceOf(average(part), tone, material < 0), start, start + length);
+    kind.fill(surfaceOf(average(part), tone, material < 0, limb[start]), start, start + length);
   }
   const distance = new Float32Array(count).fill(reach);
   yield;
-  borders(mesh, kind, distance);
+  borders(mesh, kind, distance, limb);
   yield;
   for (const { start, size: length } of parts) {
     let edge = 0;
@@ -123,7 +123,7 @@ export function* garmentWear(mesh, parts, lanes, first) {
     bend[i] += (n[3*i] * x + n[3*i+1] * y + n[3*i+2] * z) / (length * length);
     links[i]++;
   }
-  const light = shelter(mesh, kind);
+  const light = shelter(mesh, kind, limb);
   for (let i = first; i < count; i++) {
     if (i % 2048 === 0) yield;
     if (!kind[i]) continue;

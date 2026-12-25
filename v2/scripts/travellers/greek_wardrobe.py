@@ -1,6 +1,7 @@
 """Cut Greek tunics and mantles on the shared traveller rig. Lengths are cm."""
 
 import numpy as np
+from cloth import ARMS
 from geometry import rgb, rings, unit
 
 
@@ -180,8 +181,8 @@ def arms(trim, skin, build, gold, recipe):
     """Fit the exposed upper arms between the neck and existing animated hands."""
     seams = {}
     for side, shoulder, elbow, wrist in [
-        ("R", [-19.7, 137.1, 0], [-24, 114.6, 3.1], [-18.7, 102.6, 11.2]),
-        ("L", [7.7, 140.9, 0], [16, 118.6, 4.4], [36.5, 123, 24.3]),
+        ("R", *ARMS["R"]),
+        ("L", *ARMS["L"]),
     ]:
         upper = "UpperArm." + side
         s, e, w = map(np.asarray, (shoulder, elbow, wrist))
@@ -431,7 +432,7 @@ def dress(body, metal, trim, recipe):
     # before fitting the exposed arms and wrist bands. Keep all hand keys.
     hand = body.section("hands")
     x, y, _ = body.p[hand].T
-    body.keep[hand] &= (x > 0.314) | ((x < 0) & (y < 1.032))
+    body.keep[hand] &= (x > 0.314) | ((x < 0) & (y < 0.976))
     sleeves = arms(trim, skin, width, gold, recipe)
     if "satyr" in recipe["details"]:
         satyr_legs(trim, skin)

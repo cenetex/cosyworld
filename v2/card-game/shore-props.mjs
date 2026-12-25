@@ -171,7 +171,8 @@ export function propKit(gl, bind) {
       if (!entry) continue;
       const bone = entry.bone === "Grip" ? grip : model.bone(entry.bone);
       if (!bone) continue;
-      const matrix = entry.weapon ? weaponMatrix(entry.weapon,bone,model,combat) : bone;
+      const matrix = entry.weapon ? weaponMatrix(entry.weapon,bone,model,combat)
+        : entry.bone === "Hand.R" ? model.bone("Hold.R") ?? bone : bone;
       parts.push({ ...entry, matrix });
       if (entry.weapon === "bow" && (item === "greek-strung-bow" || combat?.weapon === "bow"))
         archery(parts,model,matrix,combat,cached);
