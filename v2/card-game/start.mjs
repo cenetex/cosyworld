@@ -48,13 +48,46 @@ function watchFiles() {
   };
 }
 
+const parsed = () =>
+  document.readyState === "loading" &&
+  new Promise((resolve) =>
+    document.addEventListener("DOMContentLoaded", resolve, { once: true }),
+  );
+
+const hasStyles = ({ sheet }) => {
+  try {
+    return sheet.cssRules.length > 0;
+  } catch {
+    return false;
+  }
+};
+
+const styled = () =>
+  Promise.all(
+    [...document.querySelectorAll('link[rel="stylesheet"]')].map(
+      (link) =>
+        new Promise((resolve, reject) => {
+          const settle = () =>
+            hasStyles(link)
+              ? resolve()
+              : reject(new Error(`${link.href} did not arrive.`));
+          if (link.sheet) return settle();
+          link.addEventListener("load", settle, { once: true });
+          link.addEventListener("error", settle, { once: true });
+          if (performance.getEntriesByName(link.href).length) setTimeout(settle);
+        }),
+    ),
+  );
+
 const answers = (url, options) =>
   fetch(url, { ...options, signal: AbortSignal.timeout(8000) })
     .then((response) => response.arrayBuffer().then(() => response.ok))
     .catch(() => false);
 
 async function fetchAgain(files) {
-  for (const link of document.querySelectorAll('link[rel="modulepreload"]'))
+  for (const link of document.querySelectorAll(
+    'link[rel="modulepreload"], link[rel="stylesheet"]',
+  ))
     files.add(link.href);
   if (!(await answers(location.href, { cache: "no-store" }))) return false;
   await Promise.all([...files].map((file) => answers(file)));
@@ -62,6 +95,8 @@ async function fetchAgain(files) {
 }
 
 function showRetry() {
+  for (const link of document.querySelectorAll('link[rel="stylesheet"]'))
+    if (!hasStyles(link)) link.remove();
   const row = document.getElementById("speech-row");
   const retry = document.getElementById("dialogue-advance");
   if (!row || !retry) return;
@@ -92,7 +127,12 @@ export async function startTable(open) {
   const watch = watchFiles();
   try {
     watch.failed.catch(() => (stall = true));
-    await Promise.race([open(), watch.failed]);
+    const ready = async () => {
+      await parsed();
+      await styled();
+      return open();
+    };
+    await Promise.race([ready(), watch.failed]);
     tries(0);
   } catch (error) {
     console.error("Could not open the table", error);

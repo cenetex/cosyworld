@@ -115,7 +115,7 @@ for (const target of targets) {
       assert.equal(builds.size, 1, `${url}: modules from one build`);
       const [build] = builds;
       assert(
-        page.includes(`<script type="module" src="${build}bundle/start.mjs"></script>`),
+        page.includes(`<script type="module" async fetchpriority="high" src="${build}bundle/start.mjs"></script>`),
         `${url}: starts from its build`,
       );
       const names = page.match(/(?<=\.\/build\/[0-9a-f]{16}\/)bundle\/[\w.-]+/gu);
