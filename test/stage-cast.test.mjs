@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { people } from "../v2/card-game/rules.mjs";
 import { publicAssets } from "../v2/card-game/public-assets.mjs";
 import { createWorld } from "../v2/card-game/world.mjs";
@@ -125,4 +125,17 @@ it("gives living figures matching joints, a blink and a still pose when motion i
     expect(Math.min(...lids)).toBeLessThan(0.4);
     expect([...joints].every(Number.isFinite)).toBe(true);
   }
+});
+
+it("shapes a living figure in small steps, keeps it, and says when it is ready", async () => {
+  const id = ids.find((name) => sculpted(name) && sculpture(name, false).life);
+  vi.resetModules();
+  const { shape, sculpture: build } = await import("../v2/card-game/render/stage-figures.mjs");
+  let told = 0;
+  expect(shape(id, false, () => told++)).toBeNull();
+  await vi.waitFor(() => expect(told).toBe(1), { timeout: 20000 });
+  const model = shape(id, false);
+  expect(model.vertices.length).toBeGreaterThan(0);
+  expect(shape(id, false)).toBe(model);
+  expect(build(id, false)).toBe(model);
 });

@@ -101,7 +101,7 @@ function cushions(kit, path, size, every = 1, from = 1) {
   }
 }
 
-function rootwork(kit, ground, { x, z }) {
+function* rootwork(kit, ground, { x, z }) {
   const spreads = [[0.2, 3.5, 0.42, 0.25], [-0.42, 4.3, 0.55, -0.35], [-0.98, 5.1, 0.62, 0.3], [1.18, 5, 0.66, -0.25], [1.75, 5.3, 0.55, 0.35], [-gate, 5.4, 0.6, -0.3], [2.4, 4, 0.5, 0.2], [-2.3, 4.1, 0.52, 0.25], [3.1, 3.5, 0.5, -0.2], [-0.72, 4.2, 0.34, 0.5], [1.45, 4, 0.36, -0.55]];
   for (const [i, [angle, reach, thick, bend]] of spreads.entries()) {
     const points = steps(5, (t) => {
@@ -111,13 +111,14 @@ function rootwork(kit, ground, { x, z }) {
     });
     const path = limb(kit, points, [thick * 1.25, thick * 0.95, thick * 0.72, thick * 0.5, thick * 0.32, 0.05], { rows: 10, n: 8, low: 0.4 });
     cushions(kit, path, 0.42 * thick + 0.1, 2, 1 + (i % 3));
+    yield;
   }
   const over = (a, r, h) => { const px = x + r * Math.sin(a), pz = z + r * Math.cos(a); return [px, ground(px, pz) + h, pz]; };
   const bridge = limb(kit, [over(1.0, 2.2, 2.3), over(1.12, 3.4, 2.75), over(1.2, 4.5, 1.9), over(1.16, 5.1, 0.8), over(1.1, 5.3, -0.3)], [0.5, 0.4, 0.34, 0.33, 0.42], { rows: 12, n: 8, low: 0.4 });
   cushions(kit, bridge, 0.34, 2, 1);
 }
 
-function countenance(kit, at, night) {
+function* countenance(kit, at, night) {
   for (const s of [-1, 1]) {
     const eye = (u, v, lift) => at((s * (socket.x + socket.w * u)) / 2.3, face + socket.y - 0.02 + socket.h * v + 0.16 * u * socket.w, lift);
     const loop = (k, lift, squash = 1) => Array.from({ length: 13 }, (_, i) => { const a = i * Math.PI / 6; return eye(k * Math.cos(a), k * squash * Math.sin(a) * (Math.sin(a) > 0 ? 0.78 : 1), lift); });
@@ -131,6 +132,7 @@ function countenance(kit, at, night) {
     cushions(kit, ridge, 0.2, 2, 3);
     limb(kit, [lid(0.2, 0.24, 0.24), lid(0.6, 0.1, 0.24), lid(1.05, 0.28, 0.2), lid(1.4, 0.62, 0.12)], [0.05, 0.085, 0.09, 0.03], { rows: 7, n: 6 });
     limb(kit, [lid(0.08, -0.5, 0.34), lid(0.42, -0.62, 0.32), lid(0.85, -0.95, 0.24), lid(1.05, -1.5, 0.16), lid(0.92, -2.1, 0.12)], [0.09, 0.16, 0.14, 0.11, 0.04], { rows: 9, n: 7 });
+    yield;
   }
   for (const [x, long, way] of [[-0.62, 2.5, -0.3], [-0.3, 3, 0.16], [0.05, 2.7, -0.2], [0.36, 2.4, 0.22], [0.66, 1.7, 0.12]])
     limb(kit, steps(4, (t) => at((x + way * Math.sin(t * 5) * 0.5) / 2.3 + 0.08 * way * t, face - 1.12 - long * t, 0.13 - 0.05 * t)), [0.12, 0.15, 0.13, 0.1, 0.03], { rows: 9, n: 6 });
@@ -189,7 +191,11 @@ export const oakLantern = [greatTree.x + 2.15, 3.35, greatTree.z + 2.5];
 
 const fires = [[greatTree.x + 1.35, 1.9, greatTree.z + 2.3, 3.4], [...oakLantern, 3], [greatTree.x, 5, greatTree.z + 3.4, 3.2]];
 
-export function greatOak(plain, land, { night }) {
+export function greatOak(kit, land, state) {
+  for (const part of raiseOak(kit, land, state)) void part;
+}
+
+export function* raiseOak(plain, land, { night }) {
   const kit = { ...plain, dusk: night };
   const { x, z } = greatTree, ground = (u, v) => land.field.surface(u, v)?.y ?? 0.38;
   const low = ground(x, z + 2.6), at = trunkPoint(x, low, z);
@@ -197,15 +203,20 @@ export function greatOak(plain, land, { night }) {
   const levels = [-0.6, 0, 0.5, 1.1, 1.9, 2.8, 3.8, 4.8, 5.7, 6.5, 7.2, 7.9, 8.8];
   const middle = [x, 0, z], out = (_, p) => [p[0] - middle[0], 0, p[2] - middle[2]];
   sheet(kit, levels.map((h) => around.map((a) => at(a, h, 0, false))), () => wood, low, out);
+  yield;
   const near = steps(34, (t) => -wide + 2 * wide * t), heights = [...steps(11, (t) => -0.6 + 2.9 * t), ...steps(25, (t) => 2.44 + 3.7 * t), 6.6, 7.2, 7.9, 8.8];
   sheet(kit, heights.map((h) => near.map((a) => at(a, h))), (i, j) => {
     const h = (heights[i] + (heights[i + 1] ?? 8.8)) / 2, u = 2.3 * (near[j] + near[j + 1]) / 2;
     return h < 2.9 && arch(u, h) < 0.86 ? cave : wood;
   }, low, out, (i, j) => Math.max(0.5, 1 + 1.15 * carve(2.3 * near[j], heights[i])));
-  rootwork(kit, ground, greatTree);
-  countenance(kit, at, night);
+  yield;
+  yield* rootwork(kit, ground, greatTree);
+  yield;
+  yield* countenance(kit, at, night);
+  yield;
   voices(kit, at);
   hollow(kit, at, night, oakLantern);
+  yield;
   const top = (a, r, h) => [x + 0.2 + r * Math.sin(a), low + h, z + r * Math.cos(a)];
   for (const [i, a] of [0.55, -0.6, 1.5, -1.55, 2.4, -2.45, 3.3].entries()) {
     const wave = 0.18 * (i % 2 ? 1 : -1), tip = 7.2 + 0.7 * Math.sin(i * 2);
@@ -213,9 +224,13 @@ export function greatOak(plain, land, { night }) {
     const elbow = path[4].slice(0, 3);
     cushions(kit, path, 0.42, 2, 1);
     for (const s of [-1, 1]) limb(kit, [elbow, add(elbow, [1.3 * Math.sin(a + 0.9 * s), 0.9, 1.3 * Math.cos(a + 0.9 * s)]), add(elbow, [2.8 * Math.sin(a + 0.7 * s), 2.1, 2.8 * Math.cos(a + 0.7 * s)])], [0.3, 0.2, 0.06], { rows: 4, n: 6 });
+    yield;
   }
   const clusters = [[0, 0, 15.2, 4.1], [0.9, 3.6, 13.6, 3.6], [-2.2, 3.8, 13.7, 3.8]];
   for (let i = 0; i < 8; i++) clusters.push([i * 2 * Math.PI / 8 + 0.35, 6.7 + 0.7 * Math.sin(i * 2.6), 10.4 + 0.75 * Math.cos(i * 1.9), 3.25 + 0.3 * Math.sin(i * 4)]);
-  for (const [i, [a, r, h, size]] of clusters.entries()) crown(kit, ...top(a, r, h), size, leaves[i % 3], 7);
+  for (const [i, [a, r, h, size]] of clusters.entries()) {
+    crown(kit, ...top(a, r, h), size, leaves[i % 3], 7);
+    if (i % 3 === 2) yield;
+  }
   for (const [a, r, h, size] of [[0.72, 4.4, 7.3, 1.3], [-0.78, 4.7, 7.5, 1.4], [-0.05, 5.6, 8.9, 1.4], [1.35, 5.4, 7.2, 1.3], [-1.4, 5.7, 7.4, 1.3]]) crown(kit, ...top(a, r, h), size, leaves[1], 7);
 }

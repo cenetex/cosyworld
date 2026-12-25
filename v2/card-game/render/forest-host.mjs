@@ -56,7 +56,7 @@ function head(g, center, asleep) {
     g.on(s < 0 ? limbOf.earRight : limbOf.earLeft, () =>
       ear(g, at(s * 0.2, 0.148, -0.03), [0.122, 0.128], [-0.08, s * 0.42, -s * 0.2], fur, pink, { turned }));
   }
-  g.on(limbOf.mouth, () => g.ball(at(0, -0.09, 0.188), [0.026, 0.02, 0.014], "#7b2c34", [], 10, { tag: 3 }));
+  g.on(limbOf.mouth, () => g.ball(at(0, -0.086, 0.182), [0.032, 0.031, 0.024], "#7b2c34", [], 10, { tag: 3 }));
   g.ball(at(0, 0.036, -0.042), [0.216, 0.196, 0.186], hair, [], 20);
   const lock = (points, w, k, options) => g.lock(points.map((p) => at(...p)), w, k, { n: 7, rows: 7, flat: 0.5, ...options });
   for (const [points, w, k] of [

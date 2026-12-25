@@ -57,6 +57,7 @@ function kittenHead(g, center, asleep) {
   }, [], 26);
   g.ball(at(0, -0.062, 0.13), [0.071, 0.045, 0.056], cream, [], 14);
   g.ball(at(0, -0.036, 0.184), [0.0165, 0.0115, 0.01], "#d97f78", [], 8);
+  g.on(limbOf.mouth, () => g.ball(at(0, -0.079, 0.166), [0.024, 0.026, 0.02], "#8a3038", [], 10, { tag: 3 }));
   for (const s of sides) {
     g.on(limbOf.eyes, () => eye(g, front, s, { x: 0.089, y: 0.012, w: 0.05, h: 0.052, slant: 0.12, iris: "#3fb9b4", deep: "#165d6c", iw: 0.84, tall: 0.98, gaze: -0.06, weight: 0.24, wing: 0.22, glint: "#f2fffb", asleep }));
     g.line([at(0, -0.05, 0.19), at(0, -0.066, 0.186), at(s * 0.018, -0.079, 0.181), at(s * 0.04, -0.072, 0.171), at(s * 0.05, -0.06, 0.163)], "#6b3426", 1.8);
@@ -220,6 +221,6 @@ function standingWolf(g) {
   g.on(limbOf.head, () => wolfHead(g, [0, 1.36, 0.58], false));
   return {
     grip: [0, 1.265, 0.9],
-    life: { shift: 3.1, sway: 0.1, pace: 0.9, head: [0.06, 0, 0], joints: { head: [0, 1.22, 0.48, 0], tail: [0, 0.92, -0.6, 0.7], eyes: [0, 1.392, 0.58, 0], earLeft: [0.1, 1.46, 0.55, 0], earRight: [-0.1, 1.46, 0.55, 0], mouth: [0, 1.25, 0.82, 0] } },
+    life: { shift: 3.1, sway: 0.1, pace: 0.9, head: [0.06, 0.32, 0], joints: { head: [0, 1.22, 0.48, 0], tail: [0, 0.92, -0.6, 0.7], eyes: [0, 1.392, 0.58, 0], earLeft: [0.1, 1.46, 0.55, 0], earRight: [-0.1, 1.46, 0.55, 0], mouth: [0, 1.25, 0.82, 0] } },
   };
 }

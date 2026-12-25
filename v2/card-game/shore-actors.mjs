@@ -6,9 +6,9 @@ import { shareContext, shareModel, unshareModel } from "./cast-portraits.mjs";
 import { combatCue, combatJoints, sampleJoints } from "./shore-combat.mjs";
 import { propMount } from "./shore-props.mjs";
 import { placement, playable, sceneRig, companyRig } from "./shore-route.mjs";
-import { sceneTracer } from "./render/tracing.mjs";
-import { figureView, sculpted, sculpture } from "./render/stage-figures.mjs";
-import { painter } from "./realms/pond-paint.mjs";
+import { linked, sceneTracer } from "./render/tracing.mjs";
+import { figureView, sculpted, shape } from "./render/stage-figures.mjs";
+import { painter, prepainter } from "./realms/pond-paint.mjs";
 import { stagePalette } from "./stage-light-view.mjs";
 import { liveCue } from "./greek-stage.mjs";
 
@@ -174,11 +174,11 @@ function sculptedPortrait(stage, id, ready, sceneGL, getSculptPaint, live) {
   }
 
   function mountSculpture() {
-    const paint = getSculptPaint();
     const asleep = Boolean(current.rest);
-    if (!paint || (mounted && mounted.asleep === asleep)) return mounted;
+    if (mounted && mounted.asleep === asleep) return mounted;
+    const model = shape(id, asleep, ready), paint = getSculptPaint();
+    if (!model || !paint) return mounted;
     mounted?.mesh.dispose();
-    const model = sculpture(id, asleep);
     mounted = { asleep, mesh: paint.mount(model), paint };
     return mounted;
   }
@@ -251,6 +251,7 @@ function sculptedPortrait(stage, id, ready, sceneGL, getSculptPaint, live) {
           pose: [x, y, z, turn],
           offset: [x, y, z],
           breath,
+          talk: speaking && motion,
           figure: true,
           visibility: route.presence ?? 1,
         };
@@ -624,8 +625,19 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id, live = (
 export function createShoreActors(stage, ready, gl, getSpeechLevel = () => null) {
   const trace = gl && sceneTracer(gl);
   if (gl) shareContext(gl);
-  let sculptPaint;
-  const getSculptPaint = () => (sculptPaint ??= gl && painter(gl, true));
+  let sculptPaint, linking;
+  const getSculptPaint = () => {
+    if (sculptPaint || !gl) return sculptPaint;
+    if (!linking) {
+      linking = { done: false };
+      prepainter(gl);
+      linked(gl).then(() => {
+        linking.done = true;
+        ready?.();
+      });
+    }
+    return linking.done ? (sculptPaint = painter(gl, true)) : null;
+  };
   let lamp;
   const prop = () => (lamp ??= fetchModel("lamp").catch((error) => {
     lamp = null;

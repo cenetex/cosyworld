@@ -4,7 +4,7 @@ import { watershed } from "./landscape/watershed.mjs";
 import { landmarks } from "./landscape/landmarks.mjs";
 import { hamlets } from "./landscape/hamlets.mjs";
 import { groves } from "./landscape/groves.mjs";
-import { greatOak } from "./landscape/great-oak.mjs";
+import { raiseOak } from "./landscape/great-oak.mjs";
 
 export const buildValley = inSteps(function* (kit, state) {
   const land = watershed(state.seed);
@@ -30,7 +30,7 @@ export const buildValley = inSteps(function* (kit, state) {
   }
   const pigment = groves(kit, land);
   yield;
-  greatOak(kit, land, state);
+  yield* raiseOak(kit, land, state);
   yield;
   yield* land.field.steps(kit, {
     material: "earth",
