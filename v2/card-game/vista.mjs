@@ -162,6 +162,7 @@ export async function findVistas(splats, { id, point, before, rest, view }, brea
       }
       crest.push(top / rows);
     }
+    if (painted > 1 && painted < share.sky) return Infinity;
     const all = columns * rows, mean = crest.reduce((sum, n) => sum + n) / columns;
     const relief = Math.sqrt(crest.reduce((sum, n) => sum + (n - mean) ** 2, 0) / columns);
     const mix = ["near", "mid", "far", "sky"].reduce((sum, kind) => sum + Math.abs(share[kind] / all - style[kind]), 0);
@@ -170,7 +171,7 @@ export async function findVistas(splats, { id, point, before, rest, view }, brea
     return mix + style.base + style.cut * cut / columns - 1.6 * relief + .5 * crowd / around + 4 * empty / all + 1.2 * sunk / all +
       2.5 * middle / all + jump + .3 * taste(name) + 1.5 * Math.abs(size - favoured) +
       .25 * (Math.sin(yaw - rest[3]) * leaning < 0) +
-      (painted > 1 && painted < .97 * share.sky ? 1.5 : 0) + 2 * Math.max(0, share.sky / all - .42) + .4 * (1 - Math.cos(turn));
+      2 * Math.max(0, share.sky / all - .42) + .4 * (1 - Math.cos(turn));
   }
   const found = [];
   for (const name of names) {
