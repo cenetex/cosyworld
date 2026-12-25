@@ -547,9 +547,9 @@ async function escortWalk() {
     sample();
   });
   const playCards = async (kind, ...cards) => {
+    if (kind === "give") await escort.emulateMedia({ reducedMotion: "no-preference" });
     await clearSelection(escort);
     for (const id of cards) await selectCard(escort, id);
-    if (kind === "give") await escort.emulateMedia({ reducedMotion: "no-preference" });
     await playReadyAction(escort, kind);
   };
   for (const place of ["palace","well","courtyard","gate","battlefield","cithaeron",
