@@ -108,7 +108,7 @@ export function courtyard(kit, doors) {
     step(tools, x, radius);
   }
   roof(tools);
-  arcade(tools, open.parlour || open.kitchen);
+  arcade(tools, doors?.entering);
   things(tools);
   sideWall(tools);
 }
