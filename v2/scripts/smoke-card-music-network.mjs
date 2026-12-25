@@ -179,7 +179,7 @@ try {
     start,
   );
   assert.equal(requests[0].file, "pond-1.mp3");
-  assert.match(requests[0].version, /^[a-f0-9]{64}$/);
+  assert.match(requests[0].version, /^[a-f0-9]{16}$/);
   assert.match(requests[0].range, /^bytes=/);
 
   await page.evaluate(() => music.setHidden(true));

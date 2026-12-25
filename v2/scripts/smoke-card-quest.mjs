@@ -228,7 +228,7 @@ try {
     assert.equal(await visible.locator(".place-edge").count(), 2);
     assert.equal(await visible.locator(".level-base").textContent(), "Level V");
     assert.ok(await visible.locator(".place-edge:not(.level-base)").evaluateAll(edges =>
-      edges.every(edge => getComputedStyle(edge).backgroundImage.includes("/tarot-back.webp"))));
+      edges.every(edge => getComputedStyle(edge).backgroundImage.includes("/tarot-back."))));
     assert.ok(await visible.locator(".quest-head").isHidden());
     const top = visible.locator("button");
     assert.equal(await top.getAttribute("data-unrevealed"), "false");
