@@ -64,7 +64,7 @@ primary_region = "sjc"
   processes = ["app"]
 
   [[http_service.checks]]
-    interval = "30s"
-    timeout = "5s"
+    interval = "5s"
+    timeout = "4s"
     method = "GET"
     path = "/health"

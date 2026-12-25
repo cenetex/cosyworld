@@ -13,7 +13,7 @@ fi
 
 # Fly mounts /data after the image is built: own it as root, then drop root.
 if [ "$(id -u)" -eq 0 ]; then
-  chown -R cosyworld:cosyworld /data
+  find /data \( ! -user cosyworld -o ! -group cosyworld \) -exec chown -h cosyworld:cosyworld {} +
   exec gosu cosyworld "$@"
 fi
 
