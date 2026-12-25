@@ -706,13 +706,13 @@ export function createShoreView({
     ) {
       if (state.company) {
         advanceCompany(state, walk, camera, level, t, rect, cast, now);
-        showMeeting(state.meeting);
         if (state.actors.some(a => a.gone)) {
           for (const a of state.actors) if (a.gone) dropFigure(a.figure);
           state.actors = state.actors.filter(a => !a.gone);
           updateModels();
         }
       } else advance(state, walk, camera, level, t, rect, cast);
+      showMeeting(state.company ? state.meeting : null);
       if (!walk && !fighting) {
         faceEachOther(camera[3]);
         const subject = framing?.subject;

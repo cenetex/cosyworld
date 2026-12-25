@@ -51,7 +51,7 @@
 }
 .stage[data-recede] > .backdrop,
 .stage[data-recede] > canvas[data-depth],
-.stage[data-recede] > #shore-canvas {
+.stage[data-recede][data-combat] > #shore-canvas {
   opacity: 0.45;
 }
 @media (prefers-reduced-motion: reduce) {
