@@ -29,6 +29,7 @@ export function createCombatTravel({
   cardColours,
   sightKind = () => null,
   sightText = (text) => text,
+  fighterArt,
   sightKey = () => "",
   canWalkExpedition = () => false,
   cardFace,
@@ -61,6 +62,7 @@ export function createCombatTravel({
       // The loss screen's full-art cards: the hand's card faces, inert.
       cardColours,
       sightText,
+      fighterArt,
       cardFace,
       reducedMotion,
       revealLine: (seq) => {
@@ -72,6 +74,7 @@ export function createCombatTravel({
   function endCombat() {
     combatRun++;
     delete document.body.dataset.handAway;
+    delete stage.dataset.fight;
     clearCombatCues();
     combatView?.cleanup();
     travelVeil.classList.remove("fainting");
@@ -86,6 +89,7 @@ export function createCombatTravel({
     const mine = ++combatRun;
     const view = combatStage();
     for (const beat of beats) combatHeld.add(beat.seq);
+    stage.dataset.fight = "true";
     setCombatCue(true);
     music.cue("battle");
     setCovering(true);
@@ -103,6 +107,7 @@ export function createCombatTravel({
       (beat) => beat.kind === "defeat" && beat.viewerLost,
     );
     if (defeat || death) {
+      delete stage.dataset.fight;
       // The hand stays away until the new place's hand is dealt (render).
       document.body.dataset.handAway = "true";
       if (!(await showLoss(view, mine, () => death ? view.defeat(null, death) : view.defeat(defeat)))) return;
@@ -146,6 +151,7 @@ export function createCombatTravel({
     const release = combatRelease;
     combatRelease = null;
     combatView.cleanup();
+    delete stage.dataset.fight;
     combatHeld.clear();
     handBack();
     setCovering(false);

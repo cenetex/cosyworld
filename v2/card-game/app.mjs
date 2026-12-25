@@ -1595,7 +1595,7 @@ const {
   syncHandDrop,
   updateCardCooldown,
   renderLog: () => renderLog(),
-  pauseSpeech,
+  pauseSpeech, fighterArt: (id) => cardIsCovered(id) || sightKind(id) ? null : tablePortrait(id),
   setCovering: (value) => { covering = value; }, handBack: () => { lastPlayAt = performance.now(); },
   bumpTrip: () => ++trip,
   getTrip: () => trip,
