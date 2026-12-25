@@ -13,6 +13,7 @@ import { combatRange, strikeStep } from "./shore-combat.mjs";
 import { beastBody } from "./beast-combat.mjs";
 import { sculpted } from "./render/figure-views.mjs";
 import { mix } from "./math.mjs";
+import { stepAround } from "./walk-around.mjs";
 import { isWithdrawn, isHeldAtPlace, beastLairOf } from "./rules.mjs";
 
 const distance = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
@@ -341,7 +342,7 @@ function gather(actors, homes, cue, now, close) {
   return poses;
 }
 
-function sideWalk(actor, home, camera, rect, floor, now) {
+function sideWalk(actor, home, camera, rect, floor, now, homes, actors) {
   const motion = actor.exit ?? actor.arrival;
   const foot = projectFoot(home, camera, rect.width, rect.height, floor);
   const edge = motion.from ?? {
@@ -352,6 +353,19 @@ function sideWalk(actor, home, camera, rect, floor, now) {
   const duration = Math.min(2600, 400 + 510 * distance(home, edge));
   const u = Math.min(1, Math.max(0, now - (motion.start ?? now)) / duration);
   const pose = actor.exit ? walk(home, edge, u) : walk(edge, home, u);
+  const span = [rect.width, rect.height].join();
+  if (motion.span !== span) {
+    const [a, b] = actor.exit ? [home, edge] : [edge, home];
+    const others = actors.filter(o => o !== actor && !o.leaving && homes.has(o.id));
+    const partner = motion.from && others.find(o => o.arrival?.from && distance(o.arrival.from, home) < .3);
+    const stand = others.filter(o => o !== partner).map(o => homes.get(o.id));
+    motion.course = stepAround(a, b, stand, partner && (q => at(partner.arrival.from, homes.get(partner.id), q)));
+    motion.span = span;
+  }
+  if (motion.course && u < 1) {
+    const { x, y, z, heading, gone } = motion.course.mark("vale", 0, smooth(u));
+    Object.assign(pose, { point: { ...pose.point, x, y, z }, turn: heading, distance: gone });
+  }
   if (u === 1) {
     if (actor.exit) actor.gone = true;
     else actor.arrival = null;
@@ -518,11 +532,11 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     if (parting || (trip?.finish && !traveler)) {
       const point = actor.origin ?? prior?.point ?? home;
       pose = actor.exit
-        ? sideWalk(actor, point, camera, rect, floor, now)
+        ? sideWalk(actor, point, camera, rect, floor, now, homes, actors)
         : { point };
     } else if (step && traveler) {
       const { u, q = step.s, gait } = step;
-      const point = (trip.route ?? region).mark(id === state.traveler ? "vale" : "keeper", trip.leg, u, close);
+      const point = (trip.course ?? trip.route ?? region).mark(id === state.traveler ? "vale" : "keeper", trip.leg, u, close);
       if (trip.route && id !== state.traveler) {
         const gap = Math.min(.09, .28 / point.length);
         if (u < gap || 1 - u < gap) {
@@ -541,7 +555,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
         point,
         walking: true,
         turn: point.heading + (trip.reverse ? Math.PI : 0),
-        distance: point.length * q,
+        distance: point.gone == null ? point.length * q : trip.reverse ? point.whole - point.gone : point.gone,
         steps,
         stride: gait,
         pivot: gait,
@@ -549,7 +563,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     } else if (gathering) {
       actor.arrival = null;
     } else if (!trip && actor.arrival) {
-      pose = sideWalk(actor, home, camera, rect, floor, now);
+      pose = sideWalk(actor, home, camera, rect, floor, now, homes, actors);
     }
     let point = pose?.point ?? home;
     if (trip?.route && parting && actor.origin) {

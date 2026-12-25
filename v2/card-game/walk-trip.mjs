@@ -5,6 +5,7 @@ import { PACE, shotAt, wholePlan } from "./walk-plan.mjs";
 import { directWalk, loweredEye, roadStops, turningMs, viewfinder } from "./walk-shots.mjs";
 import { walkSight } from "./walk-sight.mjs";
 import { footfalls } from "./walk-steps.mjs";
+import { walkAround } from "./walk-around.mjs";
 
 function roadView(link, place) {
   const data = link?.view ?? link?.via?.view;
@@ -18,8 +19,16 @@ function roadView(link, place) {
   return { eye: from, aim: to, lens, center };
 }
 
-export function tripSteps({ route, leg, reverse }, region, { w, h, floor }, scenery) {
-  const path = route ?? region, close = groupClose(w, h, floor), length = path.mark("vale", leg, 0).length;
+export function tripCourse(walk, region, { w, h, floor }, scenery, figures) {
+  const path = walk.route ?? region, close = groupClose(w, h, floor), { leg } = walk;
+  const count = Math.ceil(path.mark("vale", leg, 0).length / .8);
+  const marks = Array.from({ length: count + 1 }, (_, i) => path.mark("vale", leg, i / count, close));
+  const sight = scenery ? walkSight(scenery, marks, 3) : null;
+  return walkAround(path, { leg, close, figures, companion: !!walk.companion, sight });
+}
+
+export function tripSteps({ route, course, leg, reverse }, region, { w, h, floor }, scenery) {
+  const path = course ?? route ?? region, close = groupClose(w, h, floor), length = path.mark("vale", leg, 0).length;
   const turned = reverse ? Math.PI : 0;
   const walker = id => q => {
     const p = path.mark(id, leg, reverse ? 1 - q : q, close);
@@ -35,7 +44,7 @@ export function tripSteps({ route, leg, reverse }, region, { w, h, floor }, scen
 }
 
 export function planTrip(walk, region, { w, h, floor, slots, figures }, scenery, visit = walk.visit, steps = tripSteps(walk, region, { w, h, floor }, scenery)) {
-  const path = walk.route ?? region, { leg, reverse } = walk;
+  const path = walk.course ?? walk.route ?? region, { leg, reverse } = walk;
   const view = viewfinder(w, h, floor), close = groupClose(w, h, floor);
   const span = path.mark("vale", leg, 0).length;
   const along = s => {

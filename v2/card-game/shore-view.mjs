@@ -18,7 +18,7 @@ import { strikeStep } from "./shore-combat.mjs";
 import { exposureOf } from "./rules.mjs";
 import { findVistas, surveyScene } from "./vista.mjs";
 import { viewfinder } from "./walk-shots.mjs";
-import { hurryTrip, planTrip, tripAt, tripSteps } from "./walk-trip.mjs";
+import { hurryTrip, planTrip, tripAt, tripCourse, tripSteps } from "./walk-trip.mjs";
 import { stageLight } from "./stage-light-view.mjs";
 import { previewSign, realmPlaces, worldOrigin } from "./realm-routes.mjs";
 import { seesLastStone } from "./landscape/last-stone.mjs";
@@ -690,9 +690,11 @@ export function createShoreView({
     const slots = { departureSlot: walk?.departureSlot,
       lastSlot: state.actors.reduce((last, actor) => actor.leaving ? last : Math.max(last, actor.slot ?? 0), 0) };
     if (walk && (walk.plan?.w !== width || walk.plan.h !== height)) {
-      const footed = walk.footed;
-      walk.footed = { width, height, goal, steps: footed?.width === width && footed.height === height && footed.goal === goal
-        ? footed.steps : tripSteps(walk, region, { w: width, h: height, floor: goal }, gpu.scenery) };
+      const footed = walk.footed, frame = { w: width, h: height, floor: goal };
+      if (footed?.width !== width || footed.height !== height || footed.goal !== goal) {
+        walk.course = tripCourse(walk, region, frame, gpu.scenery, bystanders(state, walk, groupClose(width, height, goal)));
+        walk.footed = { width, height, goal, steps: tripSteps(walk, region, frame, gpu.scenery) };
+      }
       if (!footed && !reduced && !start) return schedule();
       setOut(width, height, goal, slots, walk.footed.steps);
     }
@@ -703,7 +705,7 @@ export function createShoreView({
     }
     const step = walk && (walk.step = tripAt(walk, walk.plan, reduced ? Infinity : now - start));
     const t = step ? step.blend : 1;
-    const path = walk?.route ?? region;
+    const path = walk?.course ?? walk?.route ?? region;
     const shot = { leg: view.leg, u: step ? step.u : view.u, ...slots };
     const base = step
       ? step.shot.camera(step.k, path.mark("vale", shot.leg, shot.u, groupClose(width, height, level)), step.s)
