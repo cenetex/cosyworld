@@ -397,6 +397,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     keeper: [1, 0.24, 0.41],
   }[id] ?? [1, 0.83, 0.53];
   let lastTurn,
+    lastLap,
     lastTime,
     resetSecondary = true,
     glance = 0, light = 0, speech = 0, still = 0, paused = 0, lastYaw = null, posture = {},
@@ -579,6 +580,12 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     const shown = handingOff ? props.filter(p => p.slot === "shield") : props;
     model.holding.R = !resting && (wearing.includes("walking-staff") || shown.some(p => propMount(p.item).bone === "Hand.R"));
     model.holding.L = !resting && shown.some(p => propMount(p.item).bone !== "Hand.R");
+    model.holding.palm = +(!resting && shown.some(p => propMount(p.item).palm));
+    if (roll) {
+      const lap = +!(resting || lamp || held || reach || transfer || route?.trading || model.holding.L);
+      model.holding.empty += (lap - model.holding.empty) * (lastLap == null ? 1 : settle(.2));
+      lastLap = lap;
+    }
     const grip = model.pose(time, name, prior, mix, resting ? null : acting, reach, {
       turn, ray: route?.ray, portraitWeights: faceWeights, faceMix, eyeWeights: eyes,
     }, climb, planted ? { weight: planted, grade: steps.grade, feet: steps.feet.map(foot => {

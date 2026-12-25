@@ -27,6 +27,11 @@ it.each([
   expect(objectModel(item).triangles.length).toBeGreaterThan(0);
 });
 
+it("rests an orb on an open palm", () => {
+  expect(propMount("wilderness-fire-orb")).toMatchObject({ bone: "Grip", palm: true });
+  expect(propMount("greek-gold-cup").palm).toBeUndefined();
+});
+
 it("keeps the guard's shield separate from the held item and the lamp", () => {
   const world = { items: { [shield]: { holder: guard }, [spear]: { holder: guard } } };
   expect(actorProps(world, guard, spear)).toEqual([worn, held]);
