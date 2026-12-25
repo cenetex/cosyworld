@@ -6,7 +6,10 @@ use std::{
     fs,
     path::{Component, Path, PathBuf},
     process::Command,
-    sync::{Mutex, OnceLock},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Mutex, OnceLock,
+    },
 };
 
 #[path = "card_builds.rs"]
@@ -36,6 +39,13 @@ struct File {
     etag: String,
     path: PathBuf,
     bytes: Option<Bytes>,
+    broken: AtomicBool,
+}
+
+impl File {
+    fn intact(&self, body: &[u8]) -> bool {
+        format!("{:x}", Sha256::digest(body)) == self.entry.sha256
+    }
 }
 
 pub struct Store {
@@ -77,26 +87,30 @@ impl Store {
             let path = locate(inside(entry.source.as_deref().unwrap_or(&key))?)?;
             let memory = entry.content_type.as_deref().is_some_and(|t| !is_media(t));
             let mut bytes = None;
-            if entry.source.is_none() && (verify || memory) {
+            if entry.source.is_none() && memory {
                 let body = fs::read(&path).map_err(|e| format!("{key}: {e}"))?;
-                if verify
-                    && (body.len() != entry.size
-                        || format!("{:x}", Sha256::digest(&body)) != entry.sha256)
-                {
-                    return Err(format!("{key} does not match manifest.json"));
-                }
-                bytes = memory.then(|| Bytes::from(body));
+                bytes = Some(Bytes::from(body));
             }
-            let etag = format!("\"{}\"", entry.sha256);
-            files.insert(
-                key,
-                File {
-                    entry,
-                    etag,
-                    path,
-                    bytes,
-                },
-            );
+            let size = match &bytes {
+                Some(body) => body.len() as u64,
+                None if verify && entry.source.is_none() => fs::metadata(&path)
+                    .map_err(|e| format!("{key}: {e}"))?
+                    .len(),
+                None => entry.size as u64,
+            };
+            let file = File {
+                etag: format!("\"{}\"", entry.sha256),
+                entry,
+                path,
+                bytes,
+                broken: AtomicBool::new(false),
+            };
+            let listed = size == file.entry.size as u64
+                && file.bytes.as_ref().is_none_or(|body| file.intact(body));
+            if verify && !listed {
+                return Err(format!("{key} does not match manifest.json"));
+            }
+            files.insert(key, file);
         }
         Ok(Self {
             sha256: manifest.sha256,
@@ -104,9 +118,27 @@ impl Store {
         })
     }
 
+    pub fn verify(&self) -> Result<(), String> {
+        let mut wrong = Vec::new();
+        for (key, file) in &self.files {
+            if file.bytes.is_some() || file.entry.source.is_some() {
+                continue;
+            }
+            if !fs::read(&file.path).is_ok_and(|body| file.intact(&body)) {
+                file.broken.store(true, Ordering::Relaxed);
+                wrong.push(key.as_str());
+            }
+        }
+        if wrong.is_empty() {
+            return Ok(());
+        }
+        wrong.sort_unstable();
+        Err(format!("{} does not match manifest.json", wrong.join(", ")))
+    }
+
     fn public(&self, path: &str) -> Option<&File> {
         let file = self.files.get(&format!("card-game/{path}"))?;
-        file.entry.content_type.is_some().then_some(file)
+        (file.entry.content_type.is_some() && !file.broken.load(Ordering::Relaxed)).then_some(file)
     }
 
     pub fn get(&self, path: &str) -> Option<(&str, Bytes)> {
@@ -207,6 +239,10 @@ pub fn load() -> Result<&'static Store, String> {
         .map_err(Clone::clone)
 }
 
+pub fn verify() -> Result<(), String> {
+    load()?.verify()
+}
+
 pub fn manifest_sha256() -> &'static str {
     &store().sha256
 }
@@ -291,14 +327,40 @@ mod tests {
     #[test]
     fn a_file_that_differs_from_the_manifest_stops_startup() {
         let root = release(&[("assets/song.mp3", b"song", "audio/mpeg")]);
-        fs::write(root.join("card-game/assets/song.mp3"), b"sung").unwrap();
-        let error = Store::open(&root).err().unwrap();
-        assert_eq!(
-            error,
-            "card-game/assets/song.mp3 does not match manifest.json"
-        );
+        let wrong = "card-game/assets/song.mp3 does not match manifest.json";
+        fs::write(root.join("card-game/assets/song.mp3"), b"longer song").unwrap();
+        assert_eq!(Store::open(&root).err().unwrap(), wrong);
         fs::remove_dir_all(&root).unwrap();
         assert!(Store::open(&root).is_err());
+    }
+
+    #[test]
+    fn a_code_file_with_other_bytes_of_the_same_size_stops_startup() {
+        let root = release(&[("app.mjs", b"export {};", "text/javascript; charset=utf-8")]);
+        fs::write(root.join("card-game/app.mjs"), b"import {};").unwrap();
+        assert_eq!(
+            Store::open(&root).err().unwrap(),
+            "card-game/app.mjs does not match manifest.json"
+        );
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn the_full_check_names_a_changed_media_file_and_stops_serving_it() {
+        let root = release(&[
+            ("assets/song.mp3", b"song", "audio/mpeg"),
+            ("assets/tune.mp3", b"tune", "audio/mpeg"),
+        ]);
+        let store = Store::open(&root).unwrap();
+        assert_eq!(store.verify(), Ok(()));
+        fs::write(root.join("card-game/assets/song.mp3"), b"sung").unwrap();
+        assert_eq!(
+            store.verify().unwrap_err(),
+            "card-game/assets/song.mp3 does not match manifest.json"
+        );
+        assert!(store.get("assets/song.mp3").is_none());
+        assert_eq!(&store.get("assets/tune.mp3").unwrap().1[..], b"tune");
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

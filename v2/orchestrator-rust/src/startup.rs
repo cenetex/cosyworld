@@ -25,6 +25,7 @@ pub(super) async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let boot_started = Instant::now();
     if std::env::args().nth(1).as_deref() == Some("--check-assets") {
         check_assets()?;
+        cosyworld_orchestrator::card_assets::verify().map_err(deployment_config_error)?;
         println!("{}", cosyworld_orchestrator::card_assets::manifest_sha256());
         return Ok(());
     }
@@ -53,6 +54,16 @@ pub(super) async fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
     let _ai_readiness = start_ai_readiness_scheduler(state.ai_config.as_ref().clone());
     routes::start_authoring_jobs(&state);
+    std::thread::spawn(|| {
+        let started = Instant::now();
+        match cosyworld_orchestrator::card_assets::verify() {
+            Ok(()) => info!(
+                elapsed_ms = started.elapsed().as_millis() as u64,
+                "every card asset checked"
+            ),
+            Err(error) => tracing::error!(%error, "card assets are damaged and not served"),
+        }
+    });
     tokio::task::spawn_blocking(|| {
         if let Err(error) = cosyworld_orchestrator::card_assets::keep_build() {
             tracing::warn!(%error, "could not keep this build's page files for open tabs");
