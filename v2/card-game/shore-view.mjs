@@ -30,7 +30,7 @@ import { imageUrl } from "./images.mjs";
 import { cardActions } from "./cards.mjs";
 
 import { realmSite, crossing, offeredRoute, isCompany, travelEvent, realmWindow, belowWaterline } from "./realm-scenes.mjs";
-import { buildTerrain, landscapeCache } from "./shore-terrain.mjs";
+import { breather, growRegion, landscapeCache } from "./shore-terrain.mjs";
 import { backdrop as placePainting } from "./scene.mjs";
 import { sceneLink, scenes, shorePlace } from "./shore-scenes.mjs";
 import { openSky, nightTilt, skyCamera } from "./night-camera.mjs";
@@ -229,7 +229,7 @@ export function createShoreView({
       gpu.rooms = null;
     }
     if (!enabled) gpu?.ink.dispose();
-    if (gpu) gpu.landforms = null;
+    if (gpu) gpu.landforms = gpu.prepared = null;
     delete stage.dataset.shore;
     delete stage.dataset.shoreCompany;
     showMeeting(null);
@@ -304,19 +304,21 @@ export function createShoreView({
     const warm = async () => {
       if (state !== scene || gpu !== device || walk) return;
       try {
-        const visit = { ...input, id: target, painting: placePainting(target, input.world, cardIsCovered),
+        const { world, traveler } = input, actor = world.actors?.[traveler];
+        const visited = [...new Set([...actor?.visited ?? [], target])];
+        const there = { ...world, actors: { ...world.actors, [traveler]: { ...actor, place: target, visited } } };
+        const visit = { ...input, id: target, world: there, painting: placePainting(target, there, cardIsCovered),
           overlay: null, upgrade: null, resident: null };
         const next = realmSite(visit);
-        if (!next || (!next.region.streamed && scene.region === next.region)) return;
+        if (!next) return;
         const local = next.region.describe(visit, cardIsCovered, cardIsClosed);
-        if (next.region.streamed) {
-          const realm = await import("./realm-geometry.mjs");
-          if (state === scene && device === gpu) realm.prepareNeighbor(next, local, sign, device.landforms);
-        } else if (!weak) {
-          const build = await next.region.load();
-          if (state === scene && device === gpu)
-            device.landforms(next.region.id, local, () => buildTerrain(build, local));
+        if (!weak) {
+          const trip = crossing(state, next, { verb: "move", actorId: traveler }, false);
+          return prepareAhead(device, next, local, realmWindow(visit, next, trip, cardIsCovered, cardIsClosed));
         }
+        if (!next.region.streamed) return;
+        const realm = await import("./realm-geometry.mjs");
+        if (state === scene && device === gpu) realm.prepareNeighbor(next, local, sign, device.landforms);
       } catch (error) {
         console.warn("Could not prepare adjoining scenery", error);
       }
@@ -325,50 +327,76 @@ export function createShoreView({
     else setTimeout(warm, 80);
   }
 
-  async function prepareLandscape(device, site, local, terrain) {
+  const landscapeKey = ({ region }, local, { trip, neighbors, roads, views }) => region.id + JSON.stringify([
+    local, views, trip?.source, trip?.route?.a.id, trip?.route?.b.id, trip?.route?.link?.form,
+    trip?.entering, trip?.leaving,
+    roads.map(({ site, route, phase }) => [site.id, route.b.id, phase || 0]),
+    neighbors.map(({ site, route, style, scenery }) => [site.id, route.b.id, style, scenery || 0]),
+  ]);
+  async function buildLandscape(device, site, local, terrain, fresh, ahead = {}) {
     const { trip, neighbors, roads } = terrain;
     const { region } = site;
-    const key = region.id + JSON.stringify([
-      local, terrain.views, trip?.source, trip?.route?.a.id, trip?.route?.b.id, trip?.route?.link?.form,
-      trip?.entering, trip?.leaving,
-      roads.map(({ site, route, phase }) => [site.id, route.b.id, phase || 0]),
-      neighbors.map(({ site, route, style, scenery }) => [site.id, route.b.id, style, scenery || 0]),
-    ]);
     const cache = device.landforms ??= landscapeCache(weak ? 12 * 1024 * 1024 : undefined);
+    const current = () => { if (!fresh()) throw Error("Scenery is out of date"); };
+    const breathe = breather(current, ahead);
+    const streamed = region.streamed || trip?.route || neighbors.length || seesLastStone(site) ||
+      local.doors?.jocasta || (site.id === "behind-station" && (local.doors.parlour || local.doors.kitchen));
+    let made;
+    if (streamed) {
+      const realm = await import("./realm-geometry.mjs");
+      current();
+      let count = neighbors.length;
+      do {
+        made = await realm.prepareRealm(site, local, trip, cache, neighbors.slice(0, count), roads, terrain.views, breathe);
+        current();
+        if (made.batches.length <= 16 && made.batches.every(b => b.vertices.length <= 200000 * 9)) break;
+      } while (--count >= 0);
+      made.share = realm.sharedRooms;
+    } else {
+      const build = await region.load();
+      current();
+      made = { batches: await growRegion(cache, region.id, local, build, breathe) };
+    }
+    made.layers = await Promise.all(
+      made.batches.map(async ({ material, source: texture }) => {
+        if (!material) return null;
+        const source = texture ?? local.materials[material];
+        if (!source) throw Error("Missing material " + material);
+        const img = new Image();
+        img.src = imageUrl(source);
+        await img.decode();
+        return img;
+      }),
+    );
+    current();
+    return made;
+  }
+  function prepareAhead(device, site, local, terrain) {
+    const key = landscapeKey(site, local, terrain);
+    if (device.region === key || device.prepared?.key === key) return;
+    const ahead = device.prepared = { key, idle: true };
+    ahead.work = buildLandscape(device, site, local, terrain, () => device === gpu && device.prepared === ahead, ahead).catch(() => null);
+  }
+  const settled = () => realmWindow(input, state.site, null, cardIsCovered, cardIsClosed, weak ? 2 : 4);
+  const keepsScenery = () => walk.route?.continuous && (walk.route.link?.form === "gangway" ||
+    !state.terrain.neighbors.some(n => n.route.link?.form === "gangway" && n.route.b.id === state.id));
+  const changesOnLanding = () => !!walk.route || state.terrain.roads.some(r => r.phase || r.scenery);
+
+  async function prepareLandscape(device, site, local, terrain) {
+    const key = landscapeKey(site, local, terrain);
     if (device.region === key) return;
     const request = (device.request = {});
+    const fresh = () => device === gpu && device.request === request;
     device.region = key;
+    const ahead = device.prepared?.key === key ? device.prepared : null;
+    if (ahead) ahead.idle = false;
+    else device.prepared = null;
     try {
-      const streamed = region.streamed || trip?.route || neighbors.length || seesLastStone(site) ||
-        local.doors?.jocasta || (site.id === "behind-station" && (local.doors.parlour || local.doors.kitchen));
-      let batches, rooms, sampleLights, beacons;
-      if (streamed) {
-        const realm = await import("./realm-geometry.mjs");
-        if (device !== gpu || device.request !== request) return;
-        let count = neighbors.length;
-        do {
-          ({batches, rooms, sampleLights, beacons} = await realm.prepareRealm(site, local, trip, cache, neighbors.slice(0, count), roads, terrain.views));
-          if (device !== gpu || device.request !== request) return;
-          if (batches.length <= 16 && batches.every(b => b.vertices.length <= 200000 * 9)) break;
-        } while (--count >= 0);
-        device.rooms ??= realm.sharedRooms(canvas.getContext("webgl2"));
-      } else {
-        const build = await region.load();
-        if (device !== gpu || device.request !== request) return;
-        batches = cache(region.id, local, () => buildTerrain(build, local));
-      }
-      const layers = await Promise.all(
-        batches.map(async ({ material, source: texture }) => {
-          if (!material) return null;
-          const source = texture ?? local.materials[material];
-          if (!source) throw Error("Missing material " + material);
-          const img = new Image();
-          img.src = imageUrl(source);
-          await img.decode();
-          return img;
-        }),
-      );
-      if (device !== gpu || device.request !== request) return;
+      const made = await ahead?.work ?? await buildLandscape(device, site, local, terrain, fresh);
+      if (!fresh()) return;
+      if (device.prepared === ahead) device.prepared = null;
+      const { batches, rooms, layers, sampleLights, beacons } = made;
+      if (made.share) device.rooms ??= made.share(canvas.getContext("webgl2"));
       device.rooms?.mount(rooms ?? []);
       device.sampleLights = sampleLights;
       device.beacons = beacons;
@@ -394,9 +422,10 @@ export function createShoreView({
         updateModels();
       }
       device.request = null;
+      if (walk && changesOnLanding() && !keepsScenery()) prepareAhead(device, state.site, state.local, settled());
       schedule();
     } catch (error) {
-      if (device === gpu && device.request === request) {
+      if (fresh()) {
         device._clear_terrain();
         console.warn("Could not prepare 3D scenery", error);
         fail();
@@ -810,16 +839,14 @@ export function createShoreView({
     releaseResidents();
     if (state.company) state.actors = state.actors.filter(a => !a.leaving);
     walk.finish?.();
-    const streamed = !!walk.route;
-    const keep = walk.route?.continuous && (walk.route.link?.form === "gangway" ||
-      !state.terrain.neighbors.some(n => n.route.link?.form === "gangway" && n.route.b.id === state.id));
+    const changed = changesOnLanding(), keep = keepsScenery();
     if (walk.trail) state.region = state.site.region;
     walk = false;
-    if (streamed || state.terrain.roads.some(r => r.phase || r.scenery)) {
+    if (changed) {
       state.company = isCompany(state.site);
       stage.toggleAttribute("data-shore-company", state.company);
       posed = null;
-      state.terrain = realmWindow(input, state.site, null, cardIsCovered, cardIsClosed, weak ? 2 : 4);
+      state.terrain = settled();
       state.low = belowWaterline(state.terrain);
       if (!keep) prepareLandscape(gpu, state.site, state.local, state.terrain);
     }
@@ -953,7 +980,7 @@ export function createShoreView({
     state.residents = residentCast(previous, state, input, scenes, cardIsClosed);
     stage.toggleAttribute("data-shore-walking", !!walk);
     prepareLandscape(gpu, site, style, terrain);
-    if (!walk && !terrain.neighbors.some(c => c.site.id === outgoing) && terrain.trip?.route.a.id !== outgoing)
+    if (!walk && (!weak || !terrain.neighbors.some(c => c.site.id === outgoing) && terrain.trip?.route.a.id !== outgoing))
       approach(gpu, outgoing, preview);
     if (!region.streamed && !walk?.route) prepareItems(gpu);
     if (!models && !modelLoading) {

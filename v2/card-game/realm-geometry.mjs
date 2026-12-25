@@ -11,7 +11,7 @@ import { atticWater } from "./landscape/looking-glass.mjs";
 import { stairway } from "./landscape/stairway.mjs";
 import { berth, drawGangplank } from "./landscape/gangplank.mjs";
 import { effects, theban } from "./shore-materials.mjs";
-import { buildTerrain } from "./shore-terrain.mjs";
+import { buildTerrain, growRegion, growTerrain } from "./shore-terrain.mjs";
 import { geometry, objectModel } from "./realms/pond-world.mjs";
 import { distanceHaze, sceneBuilder, skyFor } from "./realms/stage-meta.mjs";
 import { celestialHorizon } from "./landscape/celestial-horizon.mjs";
@@ -20,7 +20,7 @@ import { fogAt } from "./black-fog.mjs";
 import { sceneryVisibility } from "./walk-sight.mjs";
 import { lastStone, seesLastStone } from "./landscape/last-stone.mjs";
 import { giantLamp, giantsSeen, skylineGiant } from "./landscape/skyline-giants.mjs";
-import { countryside, solarTerraces } from "./landscape/countryside.mjs";
+import { countryside, solarTerraces, surveyLand } from "./landscape/countryside.mjs";
 import { cloudSea } from "./landscape/clouds.mjs";
 import { floorMarks, floorMesh, floorSupport } from "./realms/stage-floor.mjs";
 import { project, unprojectFloor } from "./realms/pond-camera.mjs";
@@ -339,7 +339,7 @@ for (const { from, to, kind } of realmPaths.values()) {
   if (!exits.has(to)) exits.set(to, routeSign(to, from));
 }
 
-export async function prepareRealm(site, style, walk, cache = (_, __, build) => build(), neighbors = [], roads = neighbors, views = []) {
+export async function prepareRealm(site, style, walk, cache = (_, __, build) => build(), neighbors = [], roads = neighbors, views = [], breathe = () => {}) {
   if (!walk) {
     const mooring = neighbors.find(n => n.route.link?.form === "gangway" && n.route.b.id === site.id);
     if (mooring) walk = { route: mooring.route, source: mooring.style, leaving: 0, entering: 0 };
@@ -396,6 +396,8 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
     [route.a, route.b].every(end => end.region.streamed && end.id.startsWith("greek-"));
   if (offshore) for (const [x, y, z] of route.paths[0].points) approaches.push([x + fixed[0], y + fixed[1], z + fixed[2]]);
   const aloft = site.id.startsWith("solar-");
+  if (joins.length || cliffs.length || offshore) await surveyLand(breathe);
+  await breathe();
   const country = (joins.length || cliffs.length || offshore) && countryside(joins, fixed, style.seed, approaches, aloft);
   if (country) for (const cell of cells) {
     cell.mask = authoredSites.has(cell.site.id) ? undefined : country.clearance(cell.site);
@@ -418,6 +420,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
     batches.push(batch);
   }
   for (const cell of cells) {
+    await breathe();
     const { region } = cell.site,
       set = cell.style;
     if (region.streamed) {
@@ -460,7 +463,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       const build = await region.load();
       const berth = region.id === "reflected-shore" && cells.some(c => c.site.id === "greek-ship");
       const bank = campus || berth ? { ...terrain, campus, berth } : terrain;
-      for (const batch of cache(region.id, bank, () => buildTerrain(build, bank))) {
+      for (const batch of await growRegion(cache, region.id, bank, build, breathe)) {
         const vertices = translate(batch.vertices.slice(), 9, cell);
         if (vertices.length) addBatch({ vertices, material: batch.material, source: set.materials[batch.material] }, cell.phase);
       }
@@ -470,6 +473,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       else if (set.quayLamp) lit([...set.quayLamp, 1.16], false, true);
     }
   }
+  await breathe();
   function addPlan(batch, scale, phase, offset = origin) {
     if (scale) for (let i = 0; i < batch.vertices.length; i += 9) {
       batch.vertices[i] = batch.vertices[i] * scale + offset[0];
@@ -492,6 +496,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   if (route && !overland(route) && route.kind !== "cliff")
     for (const batch of buildTerrain(kit => bridge(kit, cells, route))) addPlan(batch, route.link?.scale, temporary);
   for (const { link, offset, phase } of cliffs) {
+    await breathe();
     const mask = !(link.giant || link.via?.giant || link.authored) && country.setback(link, offset);
     const open = points => {
       if (!mask) return true;
@@ -506,7 +511,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   }
   if (country) {
     const size = 33000 * 54;
-    for (const { vertices, material } of buildTerrain(country.draw)) {
+    for (const { vertices, material } of await growTerrain(country.steps, breathe)) {
       for (let i = 0; i < vertices.length; i += 9) {
         vertices[i] -= fixed[0];
         vertices[i + 1] -= fixed[1];
@@ -516,6 +521,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
         batches.push({ material, vertices: vertices.subarray(i, i + size) });
     }
   }
+  await breathe();
   if (aloft && !country) batches.push(...buildTerrain(kit => cloudSea(kit, { terraces: solarTerraces(), seed: style.seed, origin: fixed })));
   if (!batches.length)
     batches.push(...buildTerrain(({ box }) => box("#292439", [0, /^(greek-ship|greek-scylla)$/.test(site.id) ? -2 : 0.25, 0], [6.6, 0.48, 3.8])));
@@ -532,6 +538,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       beacons.push([giantLamp(giant, from), phase]);
     }
   }));
+  await breathe();
   if (views.length || /^(elysium-|greek-(aether|underworld))/.test(site.id))
     batches.push(...buildTerrain(kit => {
       if (views.length) hillTowns(kit, views, outlookFrom, walk, style.night);

@@ -1,3 +1,4 @@
+import { inSteps } from "./shore-terrain.mjs";
 import { samples } from "./landscape/relief.mjs";
 import { coastline, cypress } from "./landscape/coast.mjs";
 import { quayHeight as grade } from "./landscape/surfaces.mjs";
@@ -18,7 +19,7 @@ function facing(kit) {
   } };
 }
 
-export function buildThebes(whole, state) {
+export const buildThebes = inSteps(function* (whole, state) {
   const kit = facing(whole);
   const { quad, box, beam, cylinder } = kit;
   const { docked, night } = state;
@@ -446,12 +447,17 @@ export function buildThebes(whole, state) {
   }
   hillside();
   upperCity();
+  yield;
   waterfront();
+  yield;
   moorings();
   arcade(-12.18, -0.46, 5.02, 2.44);
   arcade(-12.11, -4.12, 5.13, 3.54);
+  yield;
   courtyard();
+  yield;
   buildCadmea(kit, state);
+  yield;
   for (const [x, z, h] of [
     [-9.95, 1.21, 5.25], [-10.71, 1.76, 4.02], [-9.39, -3.02, 5.94],
     [-12.98, -18.31, 6.4], [-9.33, -17.86, 4.11], [-5.05, -4.58, 4.44],
@@ -465,4 +471,4 @@ export function buildThebes(whole, state) {
     box(m.masonry, [-9.48, 0.49, z], [0.47, 0.31, 0.25]);
   harbourRoad();
   if (docked) ship();
-}
+});
