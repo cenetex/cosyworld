@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createWorld, encodeSave } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { accountSessionStorage } from "../v2/card-game/account-reset-storage.mjs";
+import { matchesRefusal } from "../v2/card-game/shared-table.mjs";
+import { profiles } from "../v2/card-game/rules.mjs";
 import { connectSharedWorld } from "../v2/card-game/shared.mjs";
 
 // The Rust snapshot keeps the rules label in World.version and the game revision inside world.
@@ -253,4 +255,30 @@ describe("an accepted play still in the queue", () => {
     await vi.advanceTimersByTimeAsync(5000);
     expect(fetch.mock.calls).toHaveLength(asked + 2);
   });
+});
+
+it("matches repeated refusals and cancellations by play even if the wording does not change", () => {
+  const play = { key: "second", notice: "Same reason" };
+  expect(matchesRefusal({ notice_play: "second", notice: play.notice }, play)).toBe(true);
+  expect(matchesRefusal({ notice_play: "first", notice: "Other" }, play)).toBe(false);
+  expect(matchesRefusal({ notice_play: "second", notice: null }, play)).toBe(true);
+  expect(matchesRefusal({ notice: "Other" }, play)).toBe(true);
+});
+
+it("keeps the entire revealed catalog in compact and legacy shared plays", async () => {
+  const cards = Object.keys(profiles);
+  const { connection, fetch, respond } = await session({ ...snapshot(1), reveal_groups: true });
+  const wait = before.actions.find((action) => action.kind === "wait");
+  fetch.mockResolvedValueOnce(respond(snapshot(2)));
+  await connection.play(wait, "all", cards);
+  const compact = fetch.mock.calls.at(-1)[1].body;
+  const flat = Object.entries(JSON.parse(compact).revealed)
+    .flatMap(([prefix, suffixes]) => suffixes.map((suffix) => prefix + suffix));
+  expect(flat.sort()).toEqual([...cards].sort());
+  fetch.mockResolvedValueOnce(respond(snapshot(2)));
+  await connection.play(wait, "again", cards);
+  const legacy = fetch.mock.calls.at(-1)[1].body;
+  expect(JSON.parse(legacy).revealed).toEqual(cards);
+  expect(Buffer.byteLength(compact)).toBeLessThan(Buffer.byteLength(legacy));
+  expect(Buffer.byteLength(legacy)).toBeLessThan(32 * 1024);
 });

@@ -8,7 +8,16 @@ const digest = async (text) =>
     (byte) => byte.toString(16).padStart(2, "0"),
   ).join("");
 
-function apply(state, patches) {
+function apply(state, patches, copies) {
+  function writable(parent, key) {
+    const value = parent[key];
+    if (!value || typeof value !== "object") throw new Error("The sync path needs a fresh view.");
+    if (copies.has(value)) return value;
+    const copy = Array.isArray(value) ? value.slice() : { ...value };
+    copies.add(copy);
+    parent[key] = copy;
+    return copy;
+  }
   for (const patch of patches) {
     if (
       !Array.isArray(patch.path) ||
@@ -24,7 +33,7 @@ function apply(state, patches) {
     const parent = patch.path.slice(0, -1).reduce((value, key) => {
       if (!Object.hasOwn(value, key))
         throw new Error("The sync path needs a fresh view.");
-      return value[key];
+      return writable(value, key);
     }, state);
     if (patch.op === "set") parent[key] = patch.value;
     else if (patch.op === "remove") {
@@ -44,7 +53,7 @@ function apply(state, patches) {
         !Array.isArray(patch.items)
       )
         throw new Error("The sync list needs a fresh view.");
-      target.splice(patch.start, patch.delete, ...patch.items);
+      writable(parent, key).splice(patch.start, patch.delete, ...patch.items);
     } else throw new Error("The sync change needs a fresh view.");
   }
   return state;
@@ -64,10 +73,19 @@ export function createSharedSync(request) {
       return nextRev < curRev;
     return next.now < state.now;
   };
+  function snapshot(next) {
+    if (state && state.world?.revision === next.world?.revision) {
+      for (const key of ["world", "claimed", "present"]) {
+        if (Object.hasOwn(next, key) && JSON.stringify(state[key]) === JSON.stringify(next[key]))
+          next[key] = state[key];
+      }
+    }
+    return next;
+  }
   async function receive(value) {
     if (!value.sync) {
       if (isOlder(value)) return state;
-      state = value;
+      state = snapshot(value);
       head = undefined;
       return state;
     }
@@ -86,7 +104,7 @@ export function createSharedSync(request) {
         (head?.stream === next.stream && next.sequence < head.sequence)
       )
         return state;
-      state = value.state;
+      state = snapshot(value.state);
       head = next;
       return state;
     }
@@ -100,7 +118,7 @@ export function createSharedSync(request) {
       throw new Error("The sync chain needs a fresh view.");
     if (next.sequence < head.sequence) return state;
     let position = head;
-    let changed;
+    const changed = { ...state }, copies = new WeakSet();
     for (const event of value.events) {
       if (event.sequence <= position.sequence) continue;
       if (
@@ -112,8 +130,7 @@ export function createSharedSync(request) {
         )) !== event.hash
       )
         throw new Error("The sync chain needs a fresh view.");
-      changed ??= structuredClone(state);
-      apply(changed, JSON.parse(event.payload));
+      apply(changed, JSON.parse(event.payload), copies);
       position = {
         stream: next.stream,
         sequence: event.sequence,
@@ -122,7 +139,6 @@ export function createSharedSync(request) {
     }
     if (position.sequence !== next.sequence || position.hash !== next.hash)
       throw new Error("The sync chain needs a fresh view.");
-    changed ??= { ...state };
     changed.now = value.now;
     if (isOlder(changed)) return state;
     state = changed;
