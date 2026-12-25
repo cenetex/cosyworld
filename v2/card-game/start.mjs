@@ -111,8 +111,4 @@ export async function startTable(open) {
   }
 }
 
-try {
-  if (Object.keys(localStorage).some((key) => key.includes("reflected-shore")))
-    for (const link of document.querySelectorAll('link[rel="cosy-later"]')) link.rel = "modulepreload";
-} catch {}
 await startTable(() => import("./entry.mjs"));

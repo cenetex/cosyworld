@@ -2697,7 +2697,7 @@ if (storageBlocked) showUnsaved((unsaved = UNSAVED_NOTICE));
 nameTitleWaker(pipPrelude() ? "Pip" : nameOf(currentActor(world)), pipPrelude() ? "moth" : currentActor(world));
 // Persist a legacy run's assigned identity before speech can be heard.
 if (migratedRunSeed || (startingPip && openingTable)) save();
-if (!openingTable || sharedSession) await loadShore();
+if (placeHere()?.startsWith("greek-")) await loadShore();
 resumeScene();
 // The title's turn (or Escape past it) is this avatar's reveal.
 onTitleWake(() => {
