@@ -449,6 +449,7 @@ const files = [
   "rati-palette.css",
   "style.css",
   "start.mjs",
+  "start-guard.mjs",
   "entry.mjs",
   "authoring-entry.mjs",
   "authoring-sample.mjs",
