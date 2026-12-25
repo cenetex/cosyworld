@@ -5,6 +5,8 @@ import { PACE, shotAt, wholePlan } from "./walk-plan.mjs";
 import { directWalk, loweredEye, roadStops, turningMs, viewfinder } from "./walk-shots.mjs";
 import { walkSight } from "./walk-sight.mjs";
 import { footfalls } from "./walk-steps.mjs";
+import { walkAround } from "./walk-around.mjs";
+import { smooth } from "./math.mjs";
 
 function roadView(link, place) {
   const data = link?.view ?? link?.via?.view;
@@ -18,8 +20,27 @@ function roadView(link, place) {
   return { eye: from, aim: to, lens, center };
 }
 
-export function tripSteps({ route, leg, reverse }, region, { w, h, floor }, scenery) {
-  const path = route ?? region, close = groupClose(w, h, floor), length = path.mark("vale", leg, 0).length;
+function escorted(path, { leg, reverse }, { from, to }) {
+  return { ...path, mark(id, at, u, ...rest) {
+    const point = path.mark(id, at, u, ...rest), gap = Math.min(.45, 2.4 / point.length), q = reverse ? 1 - u : u;
+    const [end, near] = q < .5 ? [from, q] : [to, 1 - q];
+    if (id !== "keeper" || at !== leg || !end || near >= gap) return point;
+    const [seat, share] = [path.mark(id, at, u < .5 ? 0 : 1, ...rest), 1 - smooth(near / gap)];
+    for (const axis of ["x", "y", "z"]) point[axis] += (end[axis] - seat[axis]) * share;
+    return point;
+  } };
+}
+
+export function tripCourse(walk, region, { w, h, floor }, scenery, figures, ends) {
+  const whole = walk.route ?? region, path = ends ? escorted(whole, walk, ends) : whole, close = groupClose(w, h, floor), { leg } = walk;
+  const count = Math.ceil(path.mark("vale", leg, 0).length / .8);
+  const marks = Array.from({ length: count + 1 }, (_, i) => path.mark("vale", leg, i / count, close));
+  const sight = scenery ? walkSight(scenery, marks, 3) : null;
+  return walkAround(path, { leg, close, figures, companion: !!walk.companion, sight }) ?? (ends ? path : null);
+}
+
+export function tripSteps({ route, course, leg, reverse }, region, { w, h, floor }, scenery) {
+  const path = course ?? route ?? region, close = groupClose(w, h, floor), length = path.mark("vale", leg, 0).length;
   const turned = reverse ? Math.PI : 0;
   const walker = id => q => {
     const p = path.mark(id, leg, reverse ? 1 - q : q, close);
@@ -35,7 +56,7 @@ export function tripSteps({ route, leg, reverse }, region, { w, h, floor }, scen
 }
 
 export function planTrip(walk, region, { w, h, floor, slots, figures }, scenery, visit = walk.visit, steps = tripSteps(walk, region, { w, h, floor }, scenery)) {
-  const path = walk.route ?? region, { leg, reverse } = walk;
+  const path = walk.course ?? walk.route ?? region, { leg, reverse } = walk;
   const view = viewfinder(w, h, floor), close = groupClose(w, h, floor);
   const span = path.mark("vale", leg, 0).length;
   const along = s => {
