@@ -71,7 +71,7 @@ export async function bundleFiles() {
   const [code, style] = await Promise.all([
     build({
       ...shared,
-      entryPoints: ["start.mjs"],
+      entryPoints: ["start.mjs", "play-worker.mjs"],
       splitting: true,
       metafile: true,
       format: "esm",
@@ -79,7 +79,7 @@ export async function bundleFiles() {
       outdir: "bundle",
       outExtension: { ".js": ".mjs" },
       chunkNames: "[name]-[hash]",
-      define: { "import.meta.url": BASE },
+      define: { "import.meta.url": BASE, "import.meta.worker": '"./bundle/play-worker.mjs"' },
       banner: { js: `const ${BASE}=new URL("../module",import.meta.url).href;` },
       plugins: [parsedJson],
     }),

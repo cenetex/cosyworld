@@ -190,7 +190,8 @@ export function attemptPlay(step, codec) {
   }
   if (result.ok)
     try {
-      sealSave(result.state, codec);
+      if (result.saved) readBack = { text: result.saved, read: codec.read };
+      else result.saved = sealSave(result.state, codec);
     } catch (cause) {
       result = { fault: new SaveFault("transition", "successor", cause) };
     }

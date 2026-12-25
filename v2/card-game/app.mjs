@@ -1,3 +1,4 @@
+import { createPlayAhead } from "./play-ahead.mjs";
 import { loadedShore, loadShore, whenShore } from "./shore-late.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
@@ -1431,6 +1432,9 @@ function changeAtTable(before, after) {
   if (reviewing || sleepView.sleeper || sightKey()) return null;
   return witnessedChange(before, after, cardIsCovered);
 }
+const playAhead = createPlayAhead();
+const asked = (action) => [world, action, currentActor(world), elysiumPortrait.ready(world)];
+const preparePlay = (action) => playAhead.soon(() => !saveBlocked && !sharedSession && asked(action));
 function performAction(action, revision) {
   if (saveBlocked || sharedSession) return;
   if (revision !== world.revision) {
@@ -1441,7 +1445,7 @@ function performAction(action, revision) {
     }
     revision = world.revision;
   }
-  const result = attemptPlay(() => play(world, action, revision, currentActor(world), elysiumPortrait.ready(world)), saveCodec);
+  const result = attemptPlay(() => playAhead.take(...asked(action)) ?? play(world, action, revision, currentActor(world), elysiumPortrait.ready(world)), saveCodec);
   if (!result.ok) {
     if (result.fault) reportSaveFault(result.fault, action);
     else count("error.rules_reject");
@@ -1469,10 +1473,12 @@ function performAction(action, revision) {
     if (tarot) restoreHandFocus();
     return;
   }
+  turning = true;
   reveal.finish();
   speechSounds.stop();
   narrator.invalidate();
   exchange.cancel();
+  turning = false;
   storyStatus = "pending";
   thinkingStartedAt = performance.now();
   const from = world.actors[currentActor(world)].place;
@@ -1480,6 +1486,7 @@ function performAction(action, revision) {
   const beats = combatBeats(world, result.state, { viewer: currentActor(world), place: from });
   const death = deathAt(world, result.state, from);
   const change = changeAtTable(world, result.state);
+  if (beats.length || death || change) renderScene();
   cancelTravel();
   world = result.state;
   rememberWait(action, selected.join("+"));
@@ -1546,7 +1553,7 @@ $("card-actions").addEventListener("click", () =>
   }),
 );
 
-let covering = false,
+let covering = false, turning = false,
   trip = 0;
 const {
   combatHeld,
@@ -1778,6 +1785,7 @@ actionPanel = createActionPanel({
   releaseImages: (root) => dialogueStack.releaseImages(root),
   selectionBlocked,
   commitAction,
+  preparePlay,
   showItemView,
   uncover,
   choiceKey: () => dialogueStack.choiceKey(),
@@ -1953,7 +1961,7 @@ sharedTable = createSharedTable({
 });
 function renderScene() {
   elysiumPortrait.sync(world);
-  if (covering) return;
+  if (covering || turning) return;
   releaseListenerCard();
   const visibleText = readTableText(cardIsCovered);
   sleepView.observe(world, currentActor(world));
