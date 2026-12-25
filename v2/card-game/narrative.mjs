@@ -1348,8 +1348,8 @@ export function createNarrator({
       while (pending) {
         const { action, version, remaining } = pending;
         pending = null;
-        const asked = getWorld();
-        const quiet = limit(narrativeContext(asked, action, isCovered, remaining));
+        const beheldWorld = getWorld();
+        const quiet = limit(narrativeContext(beheldWorld, action, isCovered, remaining));
         const cast = typeof remaining === "object" ? remaining : {
           speakers: quiet.speakers, scenery: quiet.scenery, focus: quiet.focus,
         };
@@ -1371,7 +1371,7 @@ export function createNarrator({
           if (held)
             await retryPause(controller.signal, holdUntil - Date.now());
           if (version !== ticket) continue;
-          const context = !held && getWorld() === asked ? quiet : limit(
+          const context = !held && getWorld() === beheldWorld ? quiet : limit(
             narrativeContext(getWorld(), action, isCovered, remaining),
           );
           started(context);
