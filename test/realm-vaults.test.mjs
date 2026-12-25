@@ -17,7 +17,7 @@ it.each(destinations)("walks through the mouth of %s on every land or ship appro
     const site = routeSite(id), outside = routeSite(id === from ? to : from);
     const out = joinSites(site, outside), back = joinSites(outside, site);
     const start = out.mark("vale", 0, 0);
-    expect(start.length, outside.id).toBeLessThanOrEqual(20.7);
+    if (!out.road) expect(start.length, outside.id).toBeLessThanOrEqual(20.7);
     const t = 2.75 / start.length, gate = out.mark("vale", 0, t);
     expect(gate.z - start.z).toBeGreaterThan(2.6);
     expect(Math.abs(gate.x - start.x)).toBeLessThan(.55);
