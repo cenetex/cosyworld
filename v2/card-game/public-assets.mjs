@@ -443,6 +443,7 @@ const files = [
   "metrics.mjs",
   "rati-palette.css",
   "style.css",
+  "start.mjs",
   "entry.mjs",
   "authoring-entry.mjs",
   "authoring-sample.mjs",

@@ -146,7 +146,7 @@
       ]
     },
     {
-      "paths": "^v2/card-game/(entry|title-intro)\\.mjs$",
+      "paths": "^v2/card-game/(start|entry|title-intro)\\.mjs$",
       "smokes": ["smoke-card-startup-recovery"]
     },
     {

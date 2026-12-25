@@ -85,33 +85,8 @@ try {
     if (toolbar) toolbar.hidden = false;
   }
 } catch (error) {
-  // A failed module cannot safely be evaluated again in this document.
-  // Retry reloads the page, preserving its URL and saved world.
   startup.abort();
-  console.error("Could not open the table", error);
-  const row = document.getElementById("speech-row");
-  const retry = document.getElementById("dialogue-advance");
-  if (row && retry) {
-    for (const button of document.querySelectorAll("button"))
-      button.disabled = true;
-    document.getElementById("speaker").textContent =
-      "The table could not open.";
-    document.getElementById("dialogue-text").textContent = "Try again";
-    row.hidden = retry.hidden = false;
-    if (row.parentElement) row.parentElement.hidden = false;
-    retry.disabled = false;
-    retry.setAttribute("aria-label", "Try again");
-    retry.addEventListener(
-      "click",
-      (event) => {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        retry.disabled = true;
-        location.reload();
-      },
-      { capture: true, once: true },
-    );
-  }
+  throw error;
 } finally {
   // The Pip box keeps the table inert until it is opened (title-intro.mjs).
   document.body.inert = redirecting || Boolean(document.querySelector('.title-intro[data-held="true"]'));

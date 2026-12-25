@@ -10,7 +10,7 @@ const browser = await chromium.launch({
 });
 try {
   for (const width of [1440, 390]) {
-    for (const stage of ["table", "local"]) {
+    for (const stage of ["table", "local", "module"]) {
       const page = await browser.newPage({
         viewport: { width, height: 900 },
         reducedMotion: "reduce",
@@ -27,9 +27,16 @@ try {
       const target =
         stage === "table"
           ? "**/card-game/app.mjs"
-          : "**/card-game/local-service.mjs";
+          : stage === "module"
+            ? "**/card-game/page-fade.mjs"
+            : "**/card-game/local-service.mjs";
+      let loads = 0;
+      page.on("request", (request) => {
+        if (request.isNavigationRequest()) loads += 1;
+      });
       await page.route(target, async (route) => {
-        if (stage === "table") {
+        if (stage === "module") await route.abort();
+        else if (stage === "table") {
           await new Promise((resolve) => setTimeout(resolve, 250));
           await route.fulfill({
             contentType: "text/javascript",
@@ -46,6 +53,7 @@ try {
       const retry = page.locator("#dialogue-advance");
       await retry.waitFor({ state: "visible" });
       assert.equal((await retry.textContent()).trim(), "Try again");
+      assert.equal(loads, 4, "three quiet loads come before Try again");
       assert.equal(await retry.getAttribute("aria-label"), "Try again");
       assert.equal(await page.evaluate(() => document.body.inert), false);
       assert.equal(await page.locator(".title-intro").count(), 0);
@@ -71,6 +79,10 @@ try {
         await page.evaluate(() => localStorage.getItem("startup-kept")),
         "saved data",
       );
+      await page.route(target, (route) => route.abort(), { times: 1 });
+      await page.reload({ waitUntil: "commit" });
+      await page.locator("#hand .card").first().waitFor();
+      assert.equal(loads, 7, "one lost file heals with one quiet load");
       assert.deepEqual(errors, []);
       console.log(`${stage} startup failure/retry passed at ${width}px`);
       await page.close();
