@@ -460,6 +460,13 @@ export function residentCast(previous, state, input, scenes, closed) {
   return remote;
 }
 
+export function companionEnds(state, trip, close) {
+  const actor = state.company && state.actors.find(a => a.id === trip.companion && !a.leaving);
+  if (!actor) return null;
+  const from = trip.origins?.get(actor.id), [x, y, z] = trip.route?.shift ?? [0, 0, 0];
+  return { from: from && { x: from.x + x, y: from.y + y, z: from.z + z }, to: companyHome(state.site, actor, close) };
+}
+
 export function bystanders(state, trip, close) {
   const walking = id => id === state.traveler || id === trip.companion || (!state.company && trip.from.has(id));
   const near = state.actors.filter(actor => !walking(actor.id)).map(actor => actor.leaving
@@ -537,7 +544,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     } else if (step && traveler) {
       const { u, q = step.s, gait } = step;
       const point = (trip.course ?? trip.route ?? region).mark(id === state.traveler ? "vale" : "keeper", trip.leg, u, close);
-      if (trip.route && id !== state.traveler) {
+      if (trip.route && !trip.course && id !== state.traveler) {
         const gap = Math.min(.09, .28 / point.length);
         if (u < gap || 1 - u < gap) {
           const start = u < gap;

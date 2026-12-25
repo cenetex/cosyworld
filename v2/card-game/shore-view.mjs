@@ -42,7 +42,7 @@ import { wideFrame } from "./realms/pond-camera.mjs";
 import { createTalk, facing, talkAxis, talkCamera, talkPair } from "./talk-shots.mjs";
 import { cameraMove, closeUpPush, faceCamera } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
-import { advanceCompany, advanceResidents, bodyOf, bystanders, companyCast, residentCast, meeting, fightMarks, fightRange, holdsConversation, releaseMeeting, sceneryFigure } from "./shore-company.mjs";
+import { advanceCompany, advanceResidents, bodyOf, bystanders, companionEnds, companyCast, residentCast, meeting, fightMarks, fightRange, holdsConversation, releaseMeeting, sceneryFigure } from "./shore-company.mjs";
 const key = "cosyworld.shore3d";
 export { shorePlace };
 export { shoreCamera };
@@ -692,7 +692,8 @@ export function createShoreView({
     if (walk && (walk.plan?.w !== width || walk.plan.h !== height)) {
       const footed = walk.footed, frame = { w: width, h: height, floor: goal };
       if (footed?.width !== width || footed.height !== height || footed.goal !== goal) {
-        walk.course = tripCourse(walk, region, frame, gpu.scenery, bystanders(state, walk, groupClose(width, height, goal)));
+        walk.course = tripCourse(walk, region, frame, gpu.scenery,
+          bystanders(state, walk, groupClose(width, height, goal)), companionEnds(state, walk, groupClose(width, height, goal)));
         walk.footed = { width, height, goal, steps: tripSteps(walk, region, frame, gpu.scenery) };
       }
       if (!footed && !reduced && !start) return schedule();
@@ -956,9 +957,9 @@ export function createShoreView({
         walk.tint = state.tint;
         walk.pool = state.pool;
       }
+      if (walk) walk.origins = new Map(state.actors.map(a => [a.id, placement.get(a.figure)?.point]));
       if (walk?.route) {
         move.shift(walk.route.shift);
-        walk.origins = new Map(state.actors.map(a => [a.id, placement.get(a.figure)?.point]));
         walk.palette = state.palette;
         walk.haze = state.haze;
         walk.paint = state.paint;

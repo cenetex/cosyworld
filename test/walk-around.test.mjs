@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { stepAround, walkAround } from "../v2/card-game/walk-around.mjs";
+import { tripCourse } from "../v2/card-game/walk-trip.mjs";
 
 const road = { mark: (id, leg, u) => ({ x: 10 * u, y: 0, z: id === "vale" ? 0 : .7, length: 10, heading: Math.PI / 2 }) };
 const track = (path, id = "vale", n = 400) => Array.from({ length: n + 1 }, (_, i) => path.mark(id, 0, i / n));
@@ -52,4 +53,13 @@ it("lets two people swap places without walking through each other", () => {
 it("plans the same walk every time", () => {
   const plan = () => track(walkAround(road, { leg: 0, figures: row }));
   expect(plan()).toEqual(plan());
+});
+
+it.each([false, true])("brings a companion from their own spot to their own spot (reverse: %s)", reverse => {
+  const from = { x: reverse ? 11 : -1, y: 0, z: .4 }, to = { x: reverse ? 0 : 10, y: 0, z: -1.2 }, seated = { x: reverse ? 0 : 10, y: 0, z: .7 };
+  const path = tripCourse({ route: road, leg: 0, reverse, companion: "mate" }, road, { w: 1440, h: 900, floor: .8 }, null, [seated], { from, to });
+  const points = track(path, "keeper");
+  if (reverse) points.reverse();
+  for (const [point, end] of [[points[0], from], [points.at(-1), to]]) for (const axis of ["x", "z"]) expect(point[axis]).toBeCloseTo(end[axis]);
+  expect(gap(points, seated)).toBeGreaterThan(.45);
 });
