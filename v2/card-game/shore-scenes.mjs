@@ -1,5 +1,5 @@
 import { streetLamps } from "./landscape/cadmean-wall.mjs";
-import { grade, valleySites, valleyPaths } from "./landscape/valley.mjs";
+import { grade, greatTree, valleySites, valleyPaths } from "./landscape/valley.mjs";
 import { currentActor, exits } from "./rules.mjs";
 import { quayHeight } from "./landscape/surfaces.mjs";
 import { frameCamera, groupClose, mark, projectFoot, shoreCamera, trailRoutes } from "./shore-route.mjs";
@@ -244,6 +244,7 @@ const valley = {
         ["wilderness-cairn-pass", 18.53, grade(-15.8) + 1.81, -15.8],
         ["wilderness-frostpine-ridge", 13.8, grade(-26.7) + 1.72, -26.7],
         ["forest-cottage", -19.14, 2.18, 22.49],
+        ["forest-oak", greatTree.x + 1.5, 1.8, greatTree.z + 1.9],
       ]
         .filter(([key]) => seen.includes(key))
         .map(([, x, y, z]) => [x, y, z, night ? 1.3 : 0.21]),
@@ -282,7 +283,7 @@ export function valleyJourney(from, to) {
   while (pending.size) {
     const [id, leg] = [...pending].reduce((a, b) => a[1].length <= b[1].length ? a : b);
     if (id === end) {
-      const journey = { from: start, to: end, points: leg.points, eye: valley.paths[0].eye, follow: true };
+      const journey = { from: start, to: end, points: leg.points, eye: valley.paths[0].eye, vistas: valley.paths[0].vistas, follow: true };
       const paths = [...valley.paths, journey];
       return {
         leg: paths.length - 1,
