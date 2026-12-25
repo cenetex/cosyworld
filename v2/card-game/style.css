@@ -1737,12 +1737,9 @@ body .cast[data-count] {
   .play-dock {
     padding-inline: 16px;
   }
-  .hand {
-    --fan-overlap: calc(var(--card-height) * 0.2);
-  }
-  #hand.showing-pack {
-    --fan-overlap: clamp(0px, var(--card-height) * 2 / 3 - 6.625rem, var(--card-height) * 0.2);
-  }
+  .hand { --fan-overlap: calc(var(--card-height) * 0.2); }
+  #hand.showing-pack { --fan-overlap: clamp(0px, var(--card-height) * 2 / 3 - 6.625rem, var(--card-height) * 0.2); }
+  #settings-hand { --fan-overlap: clamp(0px, var(--card-height) * 2 / 3 - 7.25rem, var(--card-height) * 0.2); }
   body .cast {
     top: 54px;
     width: 98%;

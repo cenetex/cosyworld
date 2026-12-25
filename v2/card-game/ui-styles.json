@@ -330,6 +330,7 @@
     "@media (max-width: 480px) | body[data-hand-expanded=\"false\"] .play-dock:not([data-selected=\"true\"]) #hand { --resting-show: 1; height: calc(var(--dialogue-cover,0px)+var(--card-height)+var(--hand-top)+12px) }",
     "@media (max-width: 480px) | body[data-hand-expanded] #hand.hand { --card-height: max(132px,35vw); --fan-overlap: 1.6vw; --hand-inline: 4vw }",
     "@media (max-width: 700px) | #hand.showing-pack { --fan-overlap: clamp(0px,var(--card-height) * 2 / 3 - 6.625rem,var(--card-height) * 0.2) }",
+    "@media (max-width: 700px) | #settings-hand { --fan-overlap: clamp(0px,var(--card-height) * 2 / 3 - 7.25rem,var(--card-height) * 0.2) }",
     "@media (max-width: 700px) | #settings-screen[data-layout=\"tree\"] #settings-hand { --card-height: 144px; gap: 20px 4px; grid-template-columns: repeat(12,minmax(0,1fr)); padding: 12px 4px }",
     "@media (max-width: 700px) | #settings-screen[data-layout=\"tree\"] .card-frame { grid-column: var(--tree-phone-column) / span var(--tree-phone-span); grid-row: var(--tree-phone-row) }",
     "@media (max-width: 700px) | #settings-screen[data-layout=\"tree\"] .card-frame[data-ancestor=\"true\"] { --card-height: 106px }",

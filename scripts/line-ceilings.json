@@ -4,7 +4,7 @@
   "ceilings": {
     "v2/card-game/app.mjs": 2722,
     "v2/card-game/pack-schema.mjs": 1972,
-    "v2/card-game/style.css": 3508,
+    "v2/card-game/style.css": 3505,
     "v2/card-game/world.mjs": 1335,
     "v2/orchestrator-rust/src/account_auth.rs": 1752,
     "v2/orchestrator-rust/src/ai_gateway.rs": 1284,
