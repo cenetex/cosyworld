@@ -28,6 +28,7 @@ import {
   inSentence,
   lossTimes,
   outcomeWord,
+  resultText,
   telegraphText,
 } from "./combat-beats.mjs";
 
@@ -157,6 +158,7 @@ export function createCombatView({
   let animations = [],
     added = [],
     speed = 1,
+    rate = 1,
     cut = null,
     portraitRun = 0,
     pipStrikeTimer;
@@ -169,7 +171,7 @@ export function createCombatView({
   const bodyOf = (el) => el?.querySelector(".portrait-body") || el;
   const portraits = createCombatPortraits(fighter);
   const track = (animation) => {
-    animation.playbackRate = speed;
+    animation.playbackRate = rate;
     animations.push(animation);
     return animation;
   };
@@ -243,10 +245,13 @@ export function createCombatView({
     word.dataset.tone = tone;
     word.textContent = text;
     word.setAttribute("aria-hidden", "true");
-    animate(
+    const from = word.getBoundingClientRect(), edge = stage.getBoundingClientRect();
+    const spill = Math.max(edge.left + 8 - from.left, 0) + Math.min(edge.right - 8 - from.right, 0);
+    if (spill) word.style.marginLeft = `${spill * word.offsetWidth / from.width}px`;
+    const rise = animate(
       word,
       reduced()
-        ? [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1 }]
+        ? [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.9 }, { opacity: 0 }]
         : [
             { opacity: 0, translate: "-50% 6px" },
             { opacity: 1, translate: "-50% -8px", offset: 0.2 },
@@ -255,6 +260,7 @@ export function createCombatView({
           ],
       { duration: BEAT_MS.word + 200, easing: "ease-out", fill: "forwards" },
     );
+    if (rise) rise.playbackRate = speed;
   };
   // Painted effect stills (#1920) over a fighter: a hit burst sized by the
   // recorded damage, brace shields and lunge trails. Each fades in and out;
@@ -296,7 +302,9 @@ export function createCombatView({
   });
   const DEPTHS = ["foreground", "middle", "back"];
   const stageExchange = (beat, combatants) => {
-    const els = combatants.map(fighter).filter(Boolean);
+    const watching = [...stage.querySelectorAll("#cast > .portrait:not(.departed)")]
+      .map((el) => el.dataset.avatar);
+    const els = [...new Set([...combatants, ...watching])].map(fighter).filter(Boolean);
     if (els.length < 2) return;
     slots ??= els
       .map(slotOf)
@@ -378,6 +386,19 @@ export function createCombatView({
     }
     slots = null;
     delete stage.querySelector("#cast")?.dataset.battle;
+  };
+
+  const keepBelowCaption = (icon) => {
+    let pushed = 0;
+    const follow = () => {
+      if (!icon?.isConnected) return;
+      const box = icon.getBoundingClientRect();
+      const drawn = box.width / icon.offsetWidth || 1;
+      const next = Math.max(0, (caption.getBoundingClientRect().bottom + 6 - box.top) / drawn + pushed);
+      if (Math.abs(next - pushed) > 0.5) icon.style.marginTop = `${pushed = next}px`;
+      requestAnimationFrame(follow);
+    };
+    follow();
   };
 
   const pushIn = () => {
@@ -539,7 +560,7 @@ export function createCombatView({
     const flash = 0.25 + 0.12 * Math.min(3, beat.damage || 0);
     if (
       scaresEnabled() &&
-      !flashStage(stage, flash, 180 / speed, BEAT_MS.hitStop / speed)
+      !flashStage(stage, flash, 180 / rate, BEAT_MS.hitStop / rate)
     )
       animate(
         body,
@@ -560,14 +581,19 @@ export function createCombatView({
   };
   const pip = (id, role, key, duration) => renderPipCombatFrame(fighter(id), role, key, duration);
   const apply = (beat, phase, { skipped = false, scale = 1 } = {}) => {
+    rate = 1 / scale;
     const blend = !skipped && !reduced() ? scale : 0;
     // A tapped-through beat lands silently.
     if (!skipped) sound(combatSound(beat, phase), combatSoundSeed(beat, phase));
     if (phase === "telegraph") {
       pushIn();
       const actor = fighter(beat.actorId);
-      add(actor, svgIcon(beat.kind));
+      if (!stage.hasAttribute("data-shore-company"))
+        keepBelowCaption(add(actor, svgIcon(beat.kind)));
       stageExchange(beat, Object.keys(beat.resolve || {}));
+      for (const el of stage.querySelectorAll("#cast > [data-battle-row]"))
+        for (const move of el.getAnimations())
+          if (move.transitionProperty) move.playbackRate = rate;
       if (beat.kind === "attack")
         fighter(beat.coveredId || beat.targetId)?.classList.add("combat-aim");
       pose(beat.actorId, beat.kind === "attack" ? "threaten" : beat.kind);
@@ -580,7 +606,8 @@ export function createCombatView({
       return;
     }
     if (phase === "strike") {
-      strike(beat);
+      if (skipped) pose(beat.actorId, "attack");
+      else strike(beat);
       if (blend && beat.actorId === "moth") {
         pipStrikeTimer = setTimeout(
           () => pip(beat.actorId, "strike", 2, PIP_STRIKE_BLEND_MS * blend),
@@ -600,7 +627,7 @@ export function createCombatView({
         guarded || reduced() || skipped ? 2 : 1,
       );
       // Text before effect: the rules line lands as the hit lands.
-      setCaption(beat.text);
+      setCaption(resultText(beat));
       revealLine(beat.seq);
       showResolve(beat.targetId, beat.resolveAfter, beat.resolveBefore);
       floatWord(beat.targetId, outcomeWord(beat), beat.outcome);
@@ -615,7 +642,7 @@ export function createCombatView({
         );
         return;
       }
-      setCaption(beat.text);
+      setCaption(resultText(beat));
       revealLine(beat.seq);
       pose(beat.actorId, beat.kind);
       if (beat.kind === "guard" || beat.kind === "intercept")
@@ -640,7 +667,17 @@ export function createCombatView({
       );
     }
   };
+  const looking = () => document.querySelector("dialog[open], .world-menu:popover-open");
+  const watched = () => new Promise((resolve) => {
+    if (!looking()) return resolve();
+    const run = portraitRun, timer = setInterval(() => {
+      if (looking() && run === portraitRun) return;
+      clearInterval(timer);
+      resolve();
+    }, 100);
+  });
   const runner = createBeatRunner({
+    ready: watched,
     approach(beat, scale) {
       if (reduced() || !stage.hasAttribute("data-shore-company")) return;
       const detail = { beat, scale };
@@ -691,14 +728,14 @@ export function createCombatView({
         beats.some(({ actorId, targetId }) => actorId === "moth" || targetId === "moth")
       )
         preparation.push(preloadPipCombat());
-      await waitForScene(preparation, 1500);
+      if (!stage.hasAttribute("data-shore-company")) await waitForScene(preparation, 1500);
       if (mine !== portraitRun) return false;
       speed = combatSpeed();
       stage.style.setProperty("--combat-speed", String(speed));
       const onKey = (event) => {
         if (
           (event.key === " " || event.key === "Enter") &&
-          !document.querySelector("dialog[open], .world-menu:popover-open")
+          !looking()
         ) {
           event.preventDefault();
           finishBeat();
@@ -719,13 +756,19 @@ export function createCombatView({
       const { title, changes } = summary;
       announce.textContent = sightText([title, ...changes.map((c) => c.text)].join(" "));
       const mine = portraitRun;
+      await watched();
+      if (mine !== portraitRun) return;
       await faint();
       // A cleanup during the fade (a cancelled scene) shows no loss screen.
       if (mine !== portraitRun) return;
       loss = playLoss({
         veil,
         beat,
-        summary,
+        summary: {
+          ...summary,
+          title: sightText(title),
+          changes: changes.map((change) => ({ ...change, text: sightText(change.text) })),
+        },
         cardFace,
         cardColours,
         speed,
@@ -735,6 +778,7 @@ export function createCombatView({
       loss = null;
     },
     async release() {
+      rate = speed;
       ghost?.remove();
       ghost = null;
       setCaption("");

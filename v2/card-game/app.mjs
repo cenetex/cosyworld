@@ -1516,7 +1516,7 @@ function performAction(action, revision) {
     else landed();
     queueDiscoveries();
   };
-  if (beats.length) presentCombat(beats, land);
+  if (beats.length) presentCombat(beats, land, death);
   else if (death) presentDeath(death, land);
   else land();
   narrator.changed(action);
@@ -1582,7 +1582,7 @@ const {
   setCombatCue,
   setLossCue,
   clearCombatCues,
-  cardColours, sightKind, sightText, sightKey,
+  cardColours, sightKind, sightKey, sightText: (text) => readTableText(cardIsCovered)(text),
   canWalkExpedition: (from, to) => loadedShore()?.travelEvent(world, currentActor(world), from, to)?.verb === "expedition" && !cardIsClosed(to),
   cardFace: (id) => {
     const face = card(id).querySelector(".card").cloneNode(true);
@@ -1596,7 +1596,7 @@ const {
   updateCardCooldown,
   renderLog: () => renderLog(),
   pauseSpeech,
-  setCovering: (value) => { covering = value; },
+  setCovering: (value) => { covering = value; }, handBack: () => { lastPlayAt = performance.now(); },
   bumpTrip: () => ++trip,
   getTrip: () => trip,
   clearSwapFrom: () => { swapFrom = null; },
@@ -1936,7 +1936,7 @@ sharedTable = createSharedTable({
   setStoryStatus: (value) => { storyStatus = value; },
   setLastPlayAt: (value) => { lastPlayAt = value; },
   isCovering: () => covering,
-  hasCombatRelease,
+  hasCombatRelease, getTravelShown,
   avatarKnown,
   selfKnown,
   cardIsCovered,
