@@ -663,7 +663,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id, live = (
 }
 
 export function createShoreActors(stage, ready, gl, getSpeechLevel = () => null) {
-  const trace = gl && sceneTracer(gl);
+  let trace = gl && sceneTracer(gl);
   if (gl) shareContext(gl);
   let sculptPaint, linking;
   const getSculptPaint = () => {
@@ -736,7 +736,7 @@ export function createShoreActors(stage, ready, gl, getSpeechLevel = () => null)
           gl.colorMask(true, true, true, true);
         }
         if (!mirror) {
-          castPaint = trace.draw(() => {
+          castPaint = (trace ??= sceneTracer(gl)).draw(() => {
             for (const draw of draws) draw.strokes();
           }, harbor);
         }
@@ -747,6 +747,11 @@ export function createShoreActors(stage, ready, gl, getSpeechLevel = () => null)
       }
     },
     update(state) {
+      if (!state) {
+        trace?.dispose();
+        trace = castPaint = scene = null;
+        draws = [];
+      }
       company = !!state?.company;
       harbor = state?.place === "greek-harbor";
       const moved = state?.place !== room;

@@ -456,6 +456,13 @@ static void release_film(void) {
   width = height = 0;
 }
 
+EMSCRIPTEN_KEEPALIVE void release_scene(void) {
+  clear_terrain();
+  release_cast(&people[0], &bindings.views[0]);
+  release_cast(&people[1], &bindings.views[2]);
+  release_film();
+}
+
 static int focus(int w, int h) {
   if (sg_query_pipeline_state(lens) != SG_RESOURCESTATE_VALID ||
       sg_query_sampler_state(sample.samplers[0]) != SG_RESOURCESTATE_VALID)

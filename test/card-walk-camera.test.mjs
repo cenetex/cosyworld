@@ -4,11 +4,28 @@ import { shoreFloor } from "../v2/card-game/shore-route.mjs";
 import { shotAt, walkPlan, wholePlan } from "../v2/card-game/walk-plan.mjs";
 import { differs, directWalk, drift, hides, turningMs, viewfinder } from "../v2/card-game/walk-shots.mjs";
 import { effects } from "../v2/card-game/shore-materials.mjs";
+import { hurryTrip, tripAt } from "../v2/card-game/walk-trip.mjs";
 import { walkSight } from "../v2/card-game/walk-sight.mjs";
 
 const names = plan => plan.shots.map(shot => shot.name);
 const film = (plan, step = 20) =>
   Array.from({ length: Math.floor(plan.ms / step) + 1 }, (_, i) => ({ ms: i * step, ...shotAt(plan, i * step) }));
+
+it("eases each tap into a faster walk and keeps the arrival", () => {
+  const plan = wholePlan(8), walk = {};
+  const at = ms => tripAt(walk, plan, ms);
+  const before = at(1000);
+  hurryTrip(walk, 1000);
+  expect(at(1000)).toEqual(before);
+  expect(at(1001).k).toBeCloseTo(1001 / plan.ms, 6);
+  expect(at(1300).k).toBeCloseTo(1450 / plan.ms);
+  for (let i = 0; i < 8; i++) hurryTrip(walk, 1300);
+  expect(at(1600).k).toBeCloseTo(2350 / plan.ms);
+  expect(at(1600).done).toBe(false);
+  expect(at(plan.ms / 2)).toMatchObject({ done: true, u: 1 });
+  expect(tripAt({}, plan, plan.ms / 2).done).toBe(false);
+  expect(tripAt({ reverse: true }, plan, Infinity)).toMatchObject({ done: true, u: 0 });
+});
 
 it("spends screen time by familiarity and keeps short walks whole", () => {
   expect(names(walkPlan(40))).toEqual(["leave", "road", "arrive"]);

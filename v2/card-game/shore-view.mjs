@@ -15,7 +15,7 @@ import {
 } from "./shore-route.mjs";
 import { createFightCamera } from "./combat-shots.mjs";
 import { strikeStep } from "./shore-combat.mjs";
-import { planTrip, tripAt, tripSteps } from "./walk-trip.mjs";
+import { hurryTrip, planTrip, tripAt, tripSteps } from "./walk-trip.mjs";
 import { stageLight } from "./stage-light-view.mjs";
 import { previewSign, realmPlaces, worldOrigin } from "./realm-routes.mjs";
 import { seesLastStone } from "./landscape/last-stone.mjs";
@@ -240,7 +240,12 @@ export function createShoreView({
       gpu.rooms.dispose();
       gpu.rooms = null;
     }
-    if (!enabled) gpu?.ink.dispose();
+    if (!enabled && gpu?.scenery) {
+      gpu.ink.dispose();
+      gpu._release_scene();
+      gpu.scenery = gpu.sampleLights = gpu.beacons = gpu.settled = null;
+      canvas.width = canvas.height = 1;
+    }
     if (gpu) gpu.landforms = gpu.prepared = null;
     delete stage.dataset.shore;
     delete stage.dataset.shoreCompany;
@@ -437,7 +442,6 @@ export function createShoreView({
       schedule();
     } catch (error) {
       if (fresh()) {
-        device._clear_terrain();
         console.warn("Could not prepare 3D scenery", error);
         fail();
       }
@@ -853,7 +857,7 @@ export function createShoreView({
     stage.removeAttribute("data-shore-walking");
   }
   stage.addEventListener("click", () => {
-    if (walk) stage.dispatchEvent(new Event("shore-land"));
+    if (walk && !reducedMotion.matches) hurryTrip(walk, start ? performance.now() - start : 0);
   });
   stage.addEventListener("shore-land", () => {
     if (!walk) return;

@@ -217,6 +217,9 @@
 .stage[data-shore] #cast .portrait[data-shore-extra]:not(.departed) {
   opacity: var(--foot-presence, 1);
 }
+.stage[data-shore-walking] {
+  cursor: pointer;
+}
 .stage[data-shore]:not([data-shore-company])[data-shore-walking] {
   & #cast .portrait[data-grounded]:not([data-traversing]) {
     opacity: var(--foot-presence, 0);
