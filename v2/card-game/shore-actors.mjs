@@ -3,7 +3,7 @@ import { portraitHeads } from "./shore-focus.mjs";
 import { modelFamily } from "./stage-cast.mjs";
 import { voidModels, voidSeed } from "./void-models.mjs";
 import { shareContext, shareModel, unshareModel } from "./cast-portraits.mjs";
-import { combatCue, combatJoints, sampleJoints } from "./shore-combat.mjs";
+import { combatCue, combatJoints, sampleJoints, strikeMark, strikeStep } from "./shore-combat.mjs";
 import { propMount } from "./shore-props.mjs";
 import { placement, playable, sceneRig, companyRig } from "./shore-route.mjs";
 import { sceneTracer } from "./render/tracing.mjs";
@@ -15,7 +15,13 @@ import { liveCue } from "./greek-stage.mjs";
 const traveller = id => playable(id) || companyRig(id);
 let residents, voidCast, sizer;
 const sizes = new WeakMap();
-const headOf = figure => placement.get(figure)?.head?.[1] ?? 1.6;
+function markOf(figure, { beat, phase, blend }) {
+  const [own, foe] = [figure, figure.closest("#stage")?.querySelector(`[data-avatar="${CSS.escape(beat.targetId ?? "")}"]`)]
+    .map(el => placement.get(el));
+  if (!own?.point || !foe?.head) return;
+  return strikeMark(Math.hypot(foe.point.x - own.point.x, foe.point.z - own.point.z) -
+    (phase === "strike" && blend ? strikeStep(beat.weapon) : 0), own.head?.[1] ?? 1.5, foe.head[1], beat.outcome, foe.shielded);
+}
 async function fetchModel(name, signal) {
   if (voidSeed(name) != null) return (voidCast ??= voidModels())(name,signal);
   if (modelFamily(name)) {
@@ -507,7 +513,7 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id, live = (
           impact: detail.phase === "impact",
         };
         if (cue.impact && cue.to.weapon === "bow") cue.to.release = 1;
-        if (next.pose === "attack") cue.to.drop = Math.min(.3, Math.max(0, headOf(figure) - headOf(stage.querySelector(`[data-avatar="${CSS.escape(detail.beat.targetId ?? "")}"]`))));
+        if (next.pose === "attack") cue.to.mark = markOf(figure, detail);
         if (cue.impact && next.pose === "guard") cue.to.bind = 1;
       } else if (detail.phase !== "telegraph") return;
     }

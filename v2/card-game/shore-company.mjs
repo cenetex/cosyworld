@@ -9,6 +9,7 @@ import {
 } from "./shore-route.mjs";
 import { smoothStep as smooth } from "./landscape/surfaces.mjs";
 import { roadHeight } from "./shore-escort.mjs";
+import { combatRange, strikeStep } from "./shore-combat.mjs";
 import { mix } from "./math.mjs";
 import { isWithdrawn, isHeldAtPlace, beastLairOf } from "./rules.mjs";
 
@@ -94,12 +95,6 @@ export function companyCast(
   return cast;
 }
 
-export function combatRange({ weapon, outcome }, shielded = true) {
-  const reach = weapon === "bow" ? 2.6 : weapon === "spear" ? 2.12 : 1.06;
-  return reach + (outcome === "guarded" ? (weapon === "spear" ? .42 : .29) * (shielded ? 1 : .5) : 0);
-}
-
-export const strikeStep = weapon => weapon === "bow" ? 0 : weapon === "spear" ? .21 : .24;
 const bearsShield = actor => !!(actor?.combatProps ?? actor?.props)?.some(p => p.slot === "shield");
 export const fightRange = (actors, beat) => combatRange(beat, bearsShield(actors.find(a => a.id === beat.targetId)));
 
@@ -548,6 +543,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       climb: point.climb,
       steps: pose?.steps,
       metres,
+      shielded: bearsShield(actor),
       offscreen,
       presence,
       ray: foot.ray,
