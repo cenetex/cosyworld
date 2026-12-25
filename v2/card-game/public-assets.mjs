@@ -668,7 +668,7 @@ const files = [
   "shore-escort.mjs",
   "card-camera.mjs",
   "shore-company.mjs",
-  "shore-view.mjs", "walk-plan.mjs", "walk-shots.mjs", "walk-sight.mjs", "walk-steps.mjs", "walk-trip.mjs", "night-camera.mjs", "star-field.mjs", "votive-shrine.mjs",
+  "shore-view.mjs", "shore-late.mjs", "shore-entry.mjs", "shore-wear.mjs", "shore-gear.mjs", "render/figure-views.mjs", "walk-plan.mjs", "walk-shots.mjs", "walk-sight.mjs", "walk-steps.mjs", "walk-trip.mjs", "night-camera.mjs", "star-field.mjs", "votive-shrine.mjs",
   "shore-view.css",
   "shore-gpu.mjs",
   "shore-gpu.wasm",
