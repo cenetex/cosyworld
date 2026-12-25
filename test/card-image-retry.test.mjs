@@ -160,11 +160,11 @@ describe("card-keep broken image recovery", () => {
       const oldFrame = wrap(broken), newFrame = wrap(fresh);
       expect(sameFace(oldFrame, newFrame)).toBe(false);
       expect(keepFrames([oldFrame], [newFrame]).changed).toHaveLength(1);
-      morphFrame(broken, fresh);
+      morphFrame(oldFrame, newFrame);
       expect(broken.src).toBe("/card-game/assets/informer.webp?v=abc&_r=1");
       broken.naturalWidth = 512;
       expect(sameFace(oldFrame, newFrame)).toBe(true);
-      morphFrame(broken, fresh);
+      morphFrame(oldFrame, newFrame);
       expect(broken.src).toBe("/card-game/assets/informer.webp?v=abc&_r=1");
     } finally {
       vi.unstubAllGlobals();
