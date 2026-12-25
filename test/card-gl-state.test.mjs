@@ -88,24 +88,16 @@ it("uses a program that was started early once and reads its status late", () =>
   expect(count(gl, "linkProgram")).toBe(3);
 });
 
-<<<<<<< HEAD
-it("binds the stroke poses for a portrait after the scene has cleared their unit", () => {
-=======
 it.each([
   ["a portrait", { frame: { width: 40, height: 60 } }],
   ["a scene", { perspective: true, headPixels: 80 }],
 ])("binds the stroke poses for %s after the scene has cleared their unit", (_, view) => {
->>>>>>> claude/scene-ink
   const gl = recorder();
   const path = { id: "brow", kind: "face", points: [0, 1, 2], width: 2, color: "#102030" };
   const ink = pen(gl)([{ material: 0, vao: {}, count: 3, paths: [path] }]);
   const poses = gl.calls.filter(([k, , texture]) => k === "bindTexture" && texture).at(-1)[2];
   gl.calls.length = 0;
-<<<<<<< HEAD
-  ink.draw({ frame: { width: 40, height: 60 }, weight: 1, glow: 0, pencil: false }, 50, 60);
-=======
   ink.draw({ ...view, weight: 1, glow: 0, pencil: false }, 50, 60);
->>>>>>> claude/scene-ink
   const drawn = gl.calls.findIndex(([k]) => k === "drawElements");
   const units = gl.calls.map(([k, ...args]) => k === "bindTexture" ? args[1] : undefined);
   expect(units.slice(0, drawn).filter(t => t !== undefined)).toEqual([poses]);
