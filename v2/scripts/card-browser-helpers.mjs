@@ -390,9 +390,14 @@ export async function selectCard(
   // A touch tap at the card's exposed top (#2668) or at its visible part.
   const press = async (card) => {
     if (touch && exposedTop) return tapCard(card, { touch: true });
-    const position = await visibleSpot(card);
-    if (touch) await card.tap({ position });
-    else await card.click({ position });
+    for (let tries = 2; ; tries--) {
+      const options = { position: await visibleSpot(card), ...(tries && { timeout: 4000 }) };
+      try {
+        return await (touch ? card.tap(options) : card.click(options));
+      } catch (error) {
+        if (!tries || error.name !== "TimeoutError") throw error;
+      }
+    }
   };
   const frame = page.locator(`#hand [data-card="${id}"]`).locator("..");
   const wasSelected =
