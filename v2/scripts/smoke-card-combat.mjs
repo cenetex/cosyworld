@@ -553,6 +553,16 @@ try {
       [true, "1", "rgb(0, 0, 0)"],
       "The scene has faded to black",
     );
+    assert.ok(
+      await page.evaluate(() => {
+        const depth = (el) => Number(getComputedStyle(el).zIndex) || 0;
+        for (const el of document.querySelectorAll("#cast > .portrait"))
+          el.style.setProperty("--foot-depth", "100");
+        return [...document.querySelectorAll("#cast > .portrait")]
+          .every((el) => depth(el) < depth(document.querySelector("#travel")));
+      }),
+      "The black covers every fighter and its resolve",
+    );
     await page.screenshot({
       path: new URL(`defeat-${opponent}-${width}-${motion}.png`, output)
         .pathname,
@@ -713,6 +723,43 @@ try {
     report.passed = true;
     await page.close();
   }
+  const save = fixture("moth");
+  save.standoffs[0].resolve = { vale: 4, moth: 4 };
+  const key = "cosyworld.reflected-shore.v1.combat-second-tap";
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  await page.addInitScript(({ key, save }) => {
+    localStorage.setItem(key, save);
+    localStorage.setItem("cosyworld.dialogue.sound", "off");
+  }, { key, save: encodeSave(save) });
+  await page.route("**/card-game/text*", (route) => route.fulfill({ json: { revision: save.revision, entries: [] } }));
+  await page.goto(`http://127.0.0.1:${server.address().port}/?table=combat-second-tap`);
+  await page.locator('#hand .card[data-card="moth"]').waitFor();
+  await clearSelection(page);
+  await selectCard(page, "moth");
+  const turn = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)).turn, key);
+  await page.locator("#card-actions button[data-action]:not([disabled])").first().waitFor();
+  const before = await turn();
+  await page.evaluate(() => {
+    let fought = false;
+    const look = () => {
+      const fighting = document.querySelector("#stage").dataset.combat === "true";
+      fought ||= fighting;
+      const next = document.querySelector("#card-actions button[data-action]:not([disabled])");
+      if (fought && !fighting && !next) document.querySelector("#speech-row").click();
+      if (!fought || fighting || !next) return requestAnimationFrame(look);
+      next.click();
+      window.secondTap = true;
+    };
+    look();
+  });
+  await page.locator("#card-actions button[data-action]:not([disabled])").first().click();
+  await page.waitForFunction(() => window.secondTap);
+  await page.waitForTimeout(700);
+  assert.equal(await turn(), before + 1, "A tap as the hand returns is not a new play");
+  await page.locator("#card-actions button[data-action]:not([disabled])").first().evaluate((button) => button.click());
+  await page.waitForFunction(({ key, turn }) => JSON.parse(localStorage.getItem(key)).turn === turn, { key, turn: before + 2 });
+  results.push({ secondTap: "ignored" });
+  await page.close();
 } finally {
   await browser.close();
   server.close();

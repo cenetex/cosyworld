@@ -39,6 +39,7 @@ export function createCombatTravel({
   renderLog,
   pauseSpeech,
   setCovering,
+  handBack,
   bumpTrip,
   getTrip,
   clearSwapFrom,
@@ -146,6 +147,7 @@ export function createCombatTravel({
     combatRelease = null;
     combatView.cleanup();
     combatHeld.clear();
+    handBack();
     setCovering(false);
     setCombatCue(false);
     renderLog();

@@ -1596,7 +1596,7 @@ const {
   updateCardCooldown,
   renderLog: () => renderLog(),
   pauseSpeech,
-  setCovering: (value) => { covering = value; },
+  setCovering: (value) => { covering = value; }, handBack: () => { lastPlayAt = performance.now(); },
   bumpTrip: () => ++trip,
   getTrip: () => trip,
   clearSwapFrom: () => { swapFrom = null; },
