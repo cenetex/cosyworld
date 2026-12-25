@@ -40,9 +40,9 @@ import * as cardCamera from "./card-camera.mjs";
 import * as liveExpression from "./live-expression.mjs";
 import { tableHolder } from "./mystery-view.mjs";
 import { createBurial } from "./rites-view.mjs";
-import { actorFates } from "./shore-accessories.mjs";
-import { actorProps, stageProps } from "./shore-props.mjs";
-import { createShoreView } from "./shore-view.mjs";
+import { actorFates } from "./shore-wear.mjs";
+import { actorProps, stageProps } from "./shore-gear.mjs";
+import { createLateShore } from "./shore-late.mjs";
 import { renderWeather } from "./weather-view.mjs";
 
 export function frameShot(world, viewer, ids, play, cardIsClosed) {
@@ -124,7 +124,7 @@ export function createStageView({
   getSpeechLevel = () => null,
   getPerformance = () => ({}),
 }) {
-  const shore = createShoreView({
+  const shore = createLateShore({
     renderScene,
     stage, cast, backdrop, reducedMotion, cardIsCovered, cardIsClosed, getSelected, dropFigure, getSpeechLevel,
   });

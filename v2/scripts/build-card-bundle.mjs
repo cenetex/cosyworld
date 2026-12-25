@@ -10,6 +10,7 @@ const START = '    <script type="module" src="./start.mjs"></script>\n';
 const HEAD = `    <link rel="stylesheet" href="./bundle/style.css" />
     <link rel="preload" as="fetch" href="/auth/account" crossorigin />
 `;
+const LATER = ["shore-entry.mjs", "shore-gpu.mjs", "shore-actors.mjs", "shore-actor-render.mjs", "realm-geometry.mjs"];
 const BASE = "cosyModuleBase";
 const TYPES = {
   ".mjs": "text/javascript; charset=utf-8",
@@ -35,7 +36,17 @@ export function bundleAssets(folder = join(root, "bundle")) {
 const slim = {
   "image-variants.json": ({ images }) => ({
     images: Object.fromEntries(
-      Object.entries(images).map(([file, { stage, card, phone }]) => [file, { stage, card, phone }]),
+      Object.entries(images).map(([file, { stage, card, phone, avif }]) => [
+        file,
+        {
+          stage,
+          card,
+          phone,
+          ...(avif && {
+            avif: { files: Object.fromEntries(Object.entries(avif.files).map(([size, { path }]) => [size, { path }])) },
+          }),
+        },
+      ]),
     ),
   }),
 };
@@ -79,12 +90,18 @@ export async function bundleFiles() {
   ]);
   const { outputs } = code.metafile;
   const named = (entry) => Object.keys(outputs).find((file) => outputs[file].entryPoint === entry);
-  const needed = new Set([named("entry.mjs"), named("app.mjs")]);
-  for (const file of needed)
-    for (const { path, kind } of outputs[file].imports) if (kind === "import-statement") needed.add(path);
+  const reached = (entries) => {
+    const found = new Set(entries.map(named));
+    for (const file of found)
+      for (const { path, kind } of outputs[file].imports) if (kind === "import-statement") found.add(path);
+    return found;
+  };
+  const needed = reached(["entry.mjs", "app.mjs"]);
+  const later = reached(LATER).difference(needed);
   if (outputs[named("start.mjs")].imports.some(({ kind }) => kind === "import-statement"))
     throw new Error("The start module must load alone, so it can retry the other files.");
-  const links = [...needed].map((file) => `    <link rel="modulepreload" href="./${file}" />\n`);
+  const link = (rel) => (file) => `    <link rel="${rel}" href="./${file}" />\n`;
+  const links = [...[...needed].map(link("modulepreload")), ...[...later].map(link("cosy-later"))];
   const files = new Map(code.outputFiles.map(({ path, contents }) => [basename(path), Buffer.from(contents)]));
   files.set("style.css", Buffer.from(style.outputFiles[0].contents));
   let placed = false;

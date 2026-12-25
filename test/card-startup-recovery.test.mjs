@@ -30,6 +30,7 @@ vi.mock("../v2/card-game/title-logo.mjs", () => ({
 vi.mock("../v2/card-game/page-fade.mjs", () => ({ arrivePage() {} }));
 vi.mock("../v2/card-game/build-info.mjs", () => ({ showBuildInfo() {} }));
 vi.mock("../v2/card-game/shared-auth.mjs", () => ({
+  START_WAIT_MS: 6000,
   membersLock: mocks.lock,
   request: mocks.account,
 }));

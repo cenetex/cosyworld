@@ -1,27 +1,10 @@
 import { objectModel } from "./realms/pond-world.mjs";
 import { strokePart } from "./render/surface-ink.mjs";
-import { kiteArt } from "./kite-art.mjs";
 import { cross, geometry, sub, unit } from "./rites-mesh.mjs";
-import { activeWeapon, shieldOfGuard, variantOf, wearsShield } from "./rules.mjs";
+import { propMount } from "./shore-gear.mjs";
 import { rgb } from "./shore-terrain.mjs";
 
-export function propMount(item) {
-  if (item.endsWith("-shield") || item === "greek-ion-gorgon")
-    return { bone: "Forearm.L", scale: .66, rot: [0, 0], offset: [0, 0, 0], weapon: "shield" };
-  if (item === "greek-strung-bow" || item === "greek-story-sophocles-philoctetes-object")
-    return { bone: "Hand.L", scale: .92, rot: [0, Math.PI / 2], offset: [0, 0, 0], weapon: "bow" };
-  if (item === "greek-guards-spear")
-    return { bone: "Hand.R", scale: 1.24, rot: [0, 0], offset: [0, 0, 0], weapon: "spear" };
-  if (/(?:^|-)(?:oar|shovel|ajax-tools|willows-paddle)$/.test(item))
-    return { bone: "Hand.R", scale: 1.24, rot: [-.26, 0], offset: [0, .06, 0] };
-  if (/(?:^|-)(?:staff|spear|wand|bacchae-object)$/.test(item))
-    return { bone: "Hand.R", scale: 1.24, rot: [2.88, 0], offset: [0, .06, 0] };
-  if (item === "greek-heralds-wand")
-    return { bone: "Hand.R", scale: .92, rot: [2.88, 0], offset: [0, .06, 0] };
-  if (item === "greek-jurors-pay")
-    return { bone: "Grip", scale: .15, rot: [0, 0], offset: [0, 0, 0] };
-  return { bone: "Grip", scale: .36, rot: [0, 0], offset: [0, 0, 0] };
-}
+export { actorProps, propMount, stageProps } from "./shore-gear.mjs";
 
 const palm = (hand, depth = .095) => [0,1,2].map(i => hand[12+i] + depth * hand[4+i]);
 const toward = (a,b,t) => a.map((v,i) => v + (b[i]-v)*t);
@@ -81,25 +64,6 @@ function bowPart(item,mesh) {
     mesh.rod([0,0,.77],[0,0,.87],.037,.001,0xd6edfa,5);
     for (const y of [-.036,.036]) mesh.tri([0,0,.025],[0,y,.01],[0,0,.15],0xf9b549);
   }
-}
-
-export function actorProps(world, id, held) {
-  const props = [];
-  const shield = wearsShield(world, id) && shieldOfGuard(id);
-  if (shield) props.push({ item: shield, variant: "", slot: "shield" });
-  if (held && held !== "lamp" && held !== shield)
-    props.push({ item: held, variant: kiteArt(world, held) ?? variantOf(world, held) ?? "", slot: "held" });
-  return props;
-}
-
-export function stageProps(world, id, held, covered) {
-  const all = actorProps(world, id, held);
-  const props = all.filter(({ item }) => !covered(item));
-  if (props.length === all.length) return { props };
-  const weapon = activeWeapon(world, id);
-  const combatProps = all.filter(p => props.includes(p) || p.slot === "shield" ||
-    (weapon && propMount(p.item).weapon === weapon));
-  return { props, combatProps };
 }
 
 function centroid(triangles) {

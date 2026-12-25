@@ -1,4 +1,4 @@
-import { bindStageCards } from "./stage-pick.mjs";
+import { loadedShore, loadShore, whenShore } from "./shore-late.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder } from "./mystery-view.mjs";
@@ -10,7 +10,6 @@ import { createBlindView, unknownSight } from "./blind-view.mjs";
 import { createDialogueStack } from "./dialogue-stack.mjs";
 import { createSharedTable } from "./shared-table.mjs";
 import { witnessedChange } from "./ismene-scene.mjs";
-import { travelEvent } from "./realm-scenes.mjs";
 import { createCombatTravel } from "./combat-travel.mjs";
 import { CARD_BACK, createHandCards, trackCardHover, handCardBack, stackEdges } from "./hand-cards.mjs";
 import { createActionPanel } from "./action-panel.mjs";
@@ -1577,7 +1576,7 @@ const {
   setLossCue,
   clearCombatCues,
   cardColours, sightKind, sightText, sightKey,
-  canWalkExpedition: (from, to) => travelEvent(world, currentActor(world), from, to)?.verb === "expedition" && !cardIsClosed(to),
+  canWalkExpedition: (from, to) => loadedShore()?.travelEvent(world, currentActor(world), from, to)?.verb === "expedition" && !cardIsClosed(to),
   cardFace: (id) => {
     const face = card(id).querySelector(".card").cloneNode(true);
     face.disabled = false;
@@ -1993,7 +1992,7 @@ function renderLog(open = $("history-dialog").open) {
   });
 }
 const clearHover = trackCardHover($("hand"), $("settings-hand"));
-bindStageCards($("stage"), stageView.pickFrame, (id, landmark) =>
+whenShore(({ bindStageCards }) => bindStageCards($("stage"), stageView.pickFrame, (id, landmark) =>
   !selectionBlocked() && !reviewing && !sleepView.sleeper && !pack.running &&
   $("stage").dataset.presentedRevision === String(world.revision) && !sightKind(id) &&
   handCard(id) && (!cardIsCovered(id) || (landmark && places[id])), id => {
@@ -2011,7 +2010,7 @@ bindStageCards($("stage"), stageView.pickFrame, (id, landmark) =>
   render();
   handCard(id)?.focus({ preventScroll: true });
   revealHandCard(id);
-});
+}));
 function render() {
   return withCardLocks(world, renderTable);
 }
@@ -2698,6 +2697,7 @@ if (storageBlocked) showUnsaved((unsaved = UNSAVED_NOTICE));
 nameTitleWaker(pipPrelude() ? "Pip" : nameOf(currentActor(world)), pipPrelude() ? "moth" : currentActor(world));
 // Persist a legacy run's assigned identity before speech can be heard.
 if (migratedRunSeed || (startingPip && openingTable)) save();
+if (placeHere()?.startsWith("greek-")) await loadShore();
 resumeScene();
 // The title's turn (or Escape past it) is this avatar's reveal.
 onTitleWake(() => {

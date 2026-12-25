@@ -94,6 +94,45 @@ function poolLight(points, pools, night) {
 }
 
 export function buildTerrain(build, state = {}) {
+  const { kit, finish } = terrainKit(state);
+  build(kit, state);
+  return finish();
+}
+
+export function breather(check, pace = {}) {
+  const start = () => performance.now() + 6;
+  let until = start();
+  return async () => {
+    if (performance.now() < until) return;
+    await new Promise(resume => {
+      if (pace.idle && globalThis.requestIdleCallback) globalThis.requestIdleCallback(resume, { timeout: 100 });
+      else setTimeout(resume);
+    });
+    until = start();
+    check?.();
+  };
+}
+
+export function inSteps(steps) {
+  const build = (kit, state) => {
+    const work = steps(kit, state);
+    while (!work.next().done);
+  };
+  return Object.assign(build, { steps });
+}
+
+export async function growTerrain(steps, breathe, state = {}) {
+  const { kit, finish } = terrainKit(state), work = steps(kit, state);
+  while (!work.next().done) await breathe();
+  return finish();
+}
+
+export async function growRegion(cache, id, state, build, breathe) {
+  const grown = build.steps && !cache.holds?.(id, state) && await growTerrain(build.steps, breathe, state);
+  return cache(id, state, () => grown || buildTerrain(build, state));
+}
+
+function terrainKit(state) {
   const lamps = state.lights ?? [];
   const stops = !state.quayLamp ? lamps : !state.night ? shoreFocals : [...lamps, ...shoreFocals];
   const pools = stops.length ? Float64Array.from(stops.flatMap(([x, y, z], i) =>
@@ -274,20 +313,22 @@ export function buildTerrain(build, state = {}) {
       prior = next;
     }
   }
-  build({ quad, box, beam, cylinder, grid, rock, phase(value) { phase = value; } }, state);
-  return Array.from(batches, ([material, { data, used }]) => {
+  const kit = { quad, box, beam, cylinder, grid, rock, phase(value) { phase = value; } };
+  const finish = () => Array.from(batches, ([material, { data, used }]) => {
     const vertices = data.subarray(0, used);
     for (let i = 0; i < used; i++)
       if (!Number.isFinite(vertices[i])) throw Error("Invalid terrain batch " + material);
     return { material, vertices };
   });
+  return { kit, finish };
 }
 
 export function landscapeCache(limit = 24 * 1024 * 1024) {
   const recent = new Map();
   let used = 0;
-  return (id, style, generate) => {
-    const key = id + JSON.stringify(style);
+  const name = (id, style) => id + JSON.stringify(style);
+  const keep = (id, style, generate) => {
+    const key = name(id, style);
     const found = recent.get(key);
     if (found) {
       recent.delete(key);
@@ -308,4 +349,6 @@ export function landscapeCache(limit = 24 * 1024 * 1024) {
     used += size;
     return parts;
   };
+  keep.holds = (id, style) => recent.has(name(id, style));
+  return keep;
 }

@@ -1,4 +1,4 @@
-import { glState, link } from "./tracing.mjs";
+import { glState, link, prelink } from "./tracing.mjs";
 
 function strokeLevel(id, kind, points, grain) {
   if (kind === "face") {
@@ -240,6 +240,10 @@ export function strokePart(material, mesh, paths) {
   };
 }
 
+export function prepen(gl) {
+  prelink(gl, [vertex, fragment], [scatterVertex, scatterFragment]);
+}
+
 export function pen(gl) {
   const pipeline = link(gl, vertex, fragment);
   const loc = (key) => gl.getUniformLocation(pipeline, key);
@@ -265,7 +269,12 @@ export function pen(gl) {
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  gl.activeTexture(gl.TEXTURE0);
+  const release = () => {
+    gl.activeTexture(gl.TEXTURE7);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.activeTexture(gl.TEXTURE0);
+  };
+  release();
   const scatterVao = scatter && gl.createVertexArray();
   if (scatter) {
     gl.bindVertexArray(scatterVao);
@@ -327,7 +336,7 @@ export function pen(gl) {
         gl.FLOAT,
         zeros,
       );
-      gl.activeTexture(gl.TEXTURE0);
+      release();
     }
     let captureFbo = scatter && gl.createFramebuffer();
     if (captureFbo) {
@@ -408,6 +417,12 @@ export function pen(gl) {
         if (!used || !(scale > 0) || !(h > 0)) return;
         const { width, height } = s.frame ?? gl.canvas;
         gl.useProgram(pipeline);
+        if (!s.perspective) {
+          gl.activeTexture(gl.TEXTURE7);
+          gl.bindSampler(7, null);
+          gl.bindTexture(gl.TEXTURE_2D, texture);
+          gl.activeTexture(gl.TEXTURE0);
+        }
         gl.uniform2f(viewport, width, height);
         gl.uniform1f(
           pressure,
@@ -435,6 +450,7 @@ export function pen(gl) {
         );
         gl.bindVertexArray(null);
         gl.disable(gl.BLEND);
+        if (!s.perspective) release();
       },
       dispose() {
         gl.deleteBuffer(vertices);

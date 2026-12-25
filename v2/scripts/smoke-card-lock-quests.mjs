@@ -127,7 +127,7 @@ try {
       assert.equal(await images.count(), 1);
       assert.match(
         await images.first().getAttribute("src"),
-        /card-back-locked(?:[.-]card)?\.webp/u,
+        /card-back-locked(?:[.-]card)?\.(?:avif|webp)/u,
       );
       assert.deepEqual(
         await images.evaluateAll((nodes) =>

@@ -1,6 +1,6 @@
 import { modelFamily } from "./stage-cast.mjs";
 import { voidSeed } from "./void-models.mjs";
-import { sculpted } from "./render/stage-figures.mjs";
+import { sculpted } from "./render/figure-views.mjs";
 import cast from "./shared-cast.json" with { type: "json" };
 import { forestHeight, smoothStep as smooth } from "./landscape/surfaces.mjs";
 import { mix } from "./math.mjs";
