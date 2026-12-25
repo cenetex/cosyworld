@@ -74,7 +74,8 @@ export function planTrip(walk, region, { w, h, floor, slots, figures }, scenery,
   }).sort((a, b) => a.center - b.center);
   const sight = scenery && walkSight(scenery, [...[0, 1, ...stops, ...gate?.map(at => at / length) ?? []].map(place),
     ...own ? [own.eye, own.aim].map(([x, , z]) => ({ x, z })) : []]);
-  let plan = directWalk({ length, visit, kind: walk.route?.kind, gate, cuts, stops, figures, place, rests: [follow(0), follow(1)], view, own, painted, climb, sight });
+  let plan = directWalk({ length, visit, kind: walk.route?.kind, gate, cuts, stops, figures, place, rests: [follow(0), follow(1)], view, own, painted, climb, sight,
+    vistas: scenery?.vistas?.w === w && scenery.vistas.h === h ? scenery.vistas.shots : [] });
   plan.steps = steps;
   if (plan.shots[0].name !== "whole") return plan;
   plan = wholePlan(length, turningMs(s => follow(s)[3], plan), plan.shots[0].pace);

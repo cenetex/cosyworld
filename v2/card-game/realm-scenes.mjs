@@ -331,7 +331,7 @@ export function realmWindow(input, site, walk, covered, closed, limit = 4) {
   const departure = moored?.ship === from.id ? adrift : walk.surroundings ?? neighborhood(input, from, covered, closed, limit);
   const before = mountedAt(from, departure), after = mountedAt(site, arrival);
   const trip = route ? {
-    route, source: walk.source,
+    route, source: walk.source, leg: walk.leg, reverse: walk.reverse,
     leaving: after.has(cellKey(from)) ? 0 : 1,
     entering: before.has(cellKey(site)) ? 0 : 2,
   } : null;
