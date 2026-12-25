@@ -1595,7 +1595,7 @@ const {
   syncHandDrop,
   updateCardCooldown,
   renderLog: () => renderLog(),
-  pauseSpeech, fighterArt: (id) => cardIsCovered(id) || sightKind(id) ? null : tablePortrait(id),
+  pauseSpeech,
   setCovering: (value) => { covering = value; },
   bumpTrip: () => ++trip,
   getTrip: () => trip,

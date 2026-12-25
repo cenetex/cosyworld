@@ -466,7 +466,6 @@ const files = [
   "combat-beats.mjs",
   "combat-view.mjs",
   "combat-backdrop.mjs",
-  "combat-recruits.mjs",
   "defeat-view.mjs",
   "combat-portraits.mjs",
   "table-session.mjs",

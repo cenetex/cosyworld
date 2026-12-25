@@ -1,5 +1,4 @@
 import { atticOpening, selectLamp } from "./fixtures/card-attic-opening.mjs";
-import { fightersIn, missingFighters } from "../v2/card-game/combat-recruits.mjs";
 import { describe, it, expect } from "vitest";
 import { nameOf } from "../v2/card-game/world.mjs";
 import { act } from "./helpers/play.mjs";
@@ -453,19 +452,5 @@ describe("the loss screen", () => {
     for (const step of ["faint", "wake", "out"])
       expect(reduced[step]).toBe(REDUCED_FADE_MS);
     expect(reduced.read).toBe(LOSS_MS.read);
-  });
-});
-
-describe("fighters the painted stage left out", () => {
-  const beats = [
-    { actorId: "one", targetId: "two", coveredId: "three" },
-    { actorId: "two", targetId: "one", coveredId: null },
-  ];
-  it("lists each fighter once", () => {
-    expect(fightersIn(beats)).toEqual(["one", "two", "three"]);
-  });
-  it("draws only those who are missing and have art to show", () => {
-    const art = (id) => (id === "three" ? null : `${id}.webp`);
-    expect(missingFighters(beats, (id) => id === "one", art)).toEqual([{ id: "two", source: "two.webp" }]);
   });
 });

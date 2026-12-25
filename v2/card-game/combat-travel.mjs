@@ -29,7 +29,6 @@ export function createCombatTravel({
   cardColours,
   sightKind = () => null,
   sightText = (text) => text,
-  fighterArt,
   sightKey = () => "",
   canWalkExpedition = () => false,
   cardFace,
@@ -61,7 +60,6 @@ export function createCombatTravel({
       // The loss screen's full-art cards: the hand's card faces, inert.
       cardColours,
       sightText,
-      fighterArt,
       cardFace,
       reducedMotion,
       revealLine: (seq) => {

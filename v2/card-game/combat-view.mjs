@@ -9,7 +9,6 @@ import { flashStage } from "./weather-view.mjs";
 import { playLoss } from "./defeat-view.mjs";
 import { combatSound, combatSoundSeed } from "./combat-sfx.mjs";
 import { recedeBackdrop } from "./combat-backdrop.mjs";
-import { drawRecruit, missingFighters } from "./combat-recruits.mjs";
 import {
   clearPipCombatFrame,
   preloadPipCombat,
@@ -153,7 +152,6 @@ export function createCombatView({
   cardFace,
   cardColours,
   sightText = (text) => text,
-  fighterArt = () => null,
   // Plays a fight sound by name and seed (sfx.mjs).
   sound = () => {},
 }) {
@@ -170,8 +168,6 @@ export function createCombatView({
   // Painted stage residents keep their sprite; their beats use the caption.
   const fighter = (id) =>
     id ? stage.querySelector(`#cast [data-avatar="${CSS.escape(id)}"]`) : null;
-  const standing = (id) =>
-    fighter(id) ?? stage.querySelector(`.stage-figure[data-resident="${CSS.escape(id)}"]`);
   const bodyOf = (el) => el?.querySelector(".portrait-body") || el;
   const portraits = createCombatPortraits(fighter);
   const track = (animation) => {
@@ -706,10 +702,6 @@ export function createCombatView({
     },
     async play(beats) {
       const mine = ++portraitRun;
-      const cast = stage.querySelector("#cast"), beside = cast?.querySelector(".portrait");
-      if (beside && !stage.hasAttribute("data-shore-company"))
-        for (const recruit of missingFighters(beats, standing, fighterArt))
-          add(cast, drawRecruit(recruit, beside));
       for (const { actorId, targetId, coveredId } of beats) {
         portraits.face(actorId, coveredId || targetId);
         portraits.face(targetId, actorId);
