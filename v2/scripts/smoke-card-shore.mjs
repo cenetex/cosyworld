@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { combatRange, strikeStep } from "../card-game/shore-combat.mjs";
 import { checkTerrainBatches } from "./smoke-shore-batches.mjs";
 import { measureCast } from "./shore-pixels.mjs";
 import { chromium } from "playwright";
@@ -801,10 +802,11 @@ async function meetings() {
   for (const i of [0, 2]) {
     const strike = strikes[i], impact = strikes[i + 1];
     assert.equal(impact.actor, strike.actor);
-    assert(Math.abs(strike.distance - 1.06) < .01, strike.actor + " starts at unarmed range");
-    assert(Math.abs(impact.distance - .82) < .02, strike.actor + " lands within arm's reach");
-    assert(strike.separation < .65, strike.actor + " starts the strike within reach");
-    assert(impact.separation < .55 && impact.separation < strike.separation,
+    const reach = combatRange({ weapon: "unarmed", outcome: "hit" }, strike.actor === "vale"), extra = reach - 1.06;
+    assert(Math.abs(strike.distance - reach) < .01, strike.actor + " starts at unarmed range");
+    assert(Math.abs(impact.distance - reach + strikeStep("unarmed")) < .02, strike.actor + " lands within arm's reach");
+    assert(strike.separation < .65 + extra, strike.actor + " starts the strike within reach");
+    assert(impact.separation < .55 + extra && impact.separation < strike.separation,
       strike.actor + " closes the gap at impact");
   }
   await gate.locator('[data-shore-shot]').waitFor({state:'detached'});
@@ -915,14 +917,17 @@ async function standoff() {
   const threaten = readyActionButton(battle, "threaten");
   assert.equal(await threaten.textContent(), "Threaten Pip for Black cloth");
   assert.equal(
-    await battle.locator(".action-beat-text").textContent(),
+    await battle.locator("#action-beat .action-beat-text").textContent(),
     "Pip doesn't trust Vale enough yet. This starts a standoff.",
   );
   await threaten.focus();
   await battle.waitForTimeout(500);
+  await battle.clock.pauseAt(new Date(await battle.evaluate(() => Date.now() + 500)));
   await battle.keyboard.press("Enter");
   const fight = battle.locator("#stage[data-combat][data-recede]");
-  await fight.locator("#combat-caption:not([hidden])").waitFor();
+  const caption = fight.locator("#combat-caption:not([hidden])");
+  for (let tick = 0; tick < 120 && !await caption.isVisible(); tick++) await battle.clock.runFor(50);
+  assert.equal(await caption.isVisible(), true);
   const scenery = fight.locator("#shore-canvas");
   assert.equal(await scenery.isVisible(), true);
   assert.equal(
@@ -934,6 +939,7 @@ async function standoff() {
     "0",
   );
   assert.equal(await fight.locator("[data-shore-actor]:visible").count(), 2);
+  await battle.clock.resume();
   await settleHand(battle);
   await clearSelection(battle);
   await battle.locator('#hand .card[aria-pressed="true"]').first().waitFor({ state: "detached" });
