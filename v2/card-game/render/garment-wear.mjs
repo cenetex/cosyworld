@@ -73,7 +73,7 @@ function shelter({ positions: p, normals: n }, kind) {
   };
 }
 
-export function garmentWear(mesh, parts, lanes, first) {
+export function* garmentWear(mesh, parts, lanes, first) {
   const { indices, positions: p, normals: n, colors } = mesh;
   const count = p.length / 3, size = colors.length / count;
   const kind = new Uint8Array(count);
@@ -96,7 +96,9 @@ export function garmentWear(mesh, parts, lanes, first) {
     kind.fill(surfaceOf(average(part), tone, material < 0), start, start + length);
   }
   const distance = new Float32Array(count).fill(reach);
+  yield;
   borders(mesh, kind, distance);
+  yield;
   for (const { start, size: length } of parts) {
     let edge = 0;
     for (let i = start; i < start + length; i++) edge += distance[i] === 0;
@@ -111,6 +113,7 @@ export function garmentWear(mesh, parts, lanes, first) {
     pairs[end++] = indices[t % 3 === 2 ? t - 2 : t + 1];
   }
   for (let pass = 0; pass < 3; pass++) for (let t = 0; t < end; t += 2) {
+    if (!t) yield;
     const i = pairs[t], j = pairs[t + 1];
     const x = p[3*j] - p[3*i], y = p[3*j+1] - p[3*i+1], z = p[3*j+2] - p[3*i+2];
     const length = Math.sqrt(x * x + y * y + z * z);
@@ -122,6 +125,7 @@ export function garmentWear(mesh, parts, lanes, first) {
   }
   const light = shelter(mesh, kind);
   for (let i = first; i < count; i++) {
+    if (i % 2048 === 0) yield;
     if (!kind[i]) continue;
     const curve = links[i] ? bend[i] / links[i] / 25 : 0;
     lanes.set([1000 * distance[i], 127 * Math.max(-1, Math.min(1, curve)) || 0, 127 * light(i), kind[i]], 4 * i);

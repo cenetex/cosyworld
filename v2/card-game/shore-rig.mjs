@@ -498,7 +498,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       await breathe();
       if (part.material === 0) wear = faceWear(positions, panels(mesh, 3));
       if (part.material === 0 && a.COLOR_0 !== undefined && a.NORMAL !== undefined)
-        garmentWear({ ...mesh, normals: floats(a.NORMAL), colors: floats(a.COLOR_0) }, spans, lanes, portraitEnd);
+        for (const _ of garmentWear({ ...mesh, normals: floats(a.NORMAL), colors: floats(a.COLOR_0) }, spans, lanes, portraitEnd)) await breathe();
       await breathe();
       const ink = portraitInk(positions, appearance?.hair);
       await breathe();
