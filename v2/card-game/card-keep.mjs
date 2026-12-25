@@ -16,6 +16,10 @@ const keyOf = (frame) => `${cardOf(frame)}@${frame.dataset.holder ?? ""}`;
 const cardIn = (frame) =>
   frame.querySelector(":scope > .card:is([data-card], [data-quest-entry])");
 
+const PORTRAIT_MARKS = ["data-portrait-ready", "data-portrait-missing"];
+const isBust = (node) => node.nodeName === "CANVAS" && node.dataset?.castBust !== undefined;
+const drawnParts = (node) => [...node.childNodes].filter((child) => !isBust(child));
+
 // Whether two frames show the same card the same way. Whether a card takes
 // taps and the row's fan are set on the drawn row, so they never count.
 export function sameFace(a, b) {
@@ -24,7 +28,11 @@ export function sameFace(a, b) {
     const copy = frame.cloneNode(true);
     copy.removeAttribute("style");
     for (const part of [copy, ...copy.querySelectorAll("*")]) {
-      part.removeAttribute("disabled");
+      if (isBust(part)) {
+        part.remove();
+        continue;
+      }
+      for (const mark of ["disabled", ...PORTRAIT_MARKS]) part.removeAttribute(mark);
       if (part.nodeName === "IMG") {
         const src = part.getAttribute?.("src");
         if (src) part.setAttribute("src", stripRetryParam(src));
@@ -35,14 +43,15 @@ export function sameFace(a, b) {
   return x.isEqualNode(y);
 }
 
-const sameShape = (a, b) =>
-  a.nodeName === b.nodeName &&
-  a.childNodes.length === b.childNodes.length &&
-  [...a.childNodes].every((child, i) => sameShape(child, b.childNodes[i]));
+function sameShape(a, b) {
+  const [x, y] = [a, b].map(drawnParts);
+  return a.nodeName === b.nodeName && x.length === y.length &&
+    x.every((child, i) => sameShape(child, y[i]));
+}
 
 function syncAttributes(node, like) {
   for (const { name } of [...node.attributes])
-    if (!like.hasAttribute(name)) node.removeAttribute(name);
+    if (!like.hasAttribute(name) && !PORTRAIT_MARKS.includes(name)) node.removeAttribute(name);
   for (const { name, value } of like.attributes) {
     if (name === "style") continue;
     if (node.nodeName === "IMG" && name === "src") {
@@ -64,7 +73,8 @@ function morph(node, like, syncImage) {
   }
   syncAttributes(node, like);
   if (node.nodeName === "IMG") syncImage?.(node, like);
-  node.childNodes.forEach((child, i) => morph(child, like.childNodes[i], syncImage));
+  const parts = drawnParts(like);
+  drawnParts(node).forEach((child, i) => morph(child, parts[i], syncImage));
   return node;
 }
 

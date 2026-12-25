@@ -170,4 +170,50 @@ describe("card-keep broken image recovery", () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it("keeps a card whose live portrait was painted after it was drawn", () => {
+    vi.stubGlobal("Node", { ELEMENT_NODE: 1 });
+    try {
+      const node = (nodeName, attrs = {}, childNodes = [], dataset = {}) => ({
+        nodeName, nodeType: 1, dataset, childNodes, style: { getPropertyValue: () => "" },
+        get attributes() { return Object.entries(attrs).map(([name, value]) => ({ name, value })); },
+        hasAttribute: (name) => name in attrs,
+        getAttribute: (name) => attrs[name] ?? null,
+        setAttribute: (name, value) => { attrs[name] = value; },
+        removeAttribute: (name) => { delete attrs[name]; },
+        remove() { this.parent.childNodes.splice(this.parent.childNodes.indexOf(this), 1); },
+        querySelectorAll(sel) {
+          const all = this.childNodes.flatMap((child) => [child, ...child.querySelectorAll("*")]);
+          return sel === "*" ? all : [];
+        },
+        querySelector() { return this.childNodes[0]; },
+        cloneNode() {
+          const copy = node(nodeName, { ...attrs }, childNodes.map((child) => child.cloneNode()), dataset);
+          for (const child of copy.childNodes) child.parent = copy;
+          return copy;
+        },
+        isEqualNode(other) { return JSON.stringify(this.look()) === JSON.stringify(other.look()); },
+        look() { return [nodeName, attrs, childNodes.map((child) => child.look())]; },
+      });
+      const frame = (label, bust) => {
+        const art = node("SPAN", bust ? { "data-portrait-ready": "" } : {},
+          [node("I"), ...(bust ? [bust] : [])]);
+        return node("DIV", {}, [node("BUTTON", { label }, [art], { card: "vale" })]);
+      };
+      const bust = node("CANVAS", {}, [], { castBust: "vale" });
+      const was = frame("here", bust), same = frame("here"), moved = frame("there");
+      expect(sameFace(was, same)).toBe(true);
+      const { frames, changed } = keepFrames([was], [moved]);
+      expect(frames[0]).toBe(was);
+      expect(changed).toEqual([[was, moved]]);
+      morphFrame(was, moved);
+      const [button] = was.childNodes, [art] = button.childNodes;
+      expect(button.getAttribute("label")).toBe("there");
+      expect(art.childNodes.includes(bust)).toBe(true);
+      expect(art.hasAttribute("data-portrait-ready")).toBe(true);
+      expect(sameFace(frame("here", node("CANVAS")), same)).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
