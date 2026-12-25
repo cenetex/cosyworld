@@ -218,7 +218,9 @@ function pot({ turn }, x, y, z, s) {
 function civicSteps(art) {
   const { flights, floor, riser, tread, steps, left, right, back } = civicStair;
   const pale = ["#e3c6a2", "#d6b694"], shade = "#8f6d62", lit = "#fbe3bd";
-  const slab = (x0, x1, top, front, deep, color) => art.block((x0 + x1) / 2, floor, front - deep / 2, x1 - x0, top - floor, deep, shade, color, shade);
+  const slab = (x0, x1, top, front, deep, color, foot = front < -9 ? top - 1.3 : floor + .02 * (front < -3.3)) => {
+    art.block((x0 + x1) / 2, foot, front - deep / 2, x1 - x0, top - foot, deep, shade, color, shade);
+  };
   const tier = (x0, x1, top, front, deep) => {
     slab(x0, x1, top, front, deep, "#cfae93");
     art.block((x0 + x1) / 2, top - .08, front - .06, x1 - x0 + .04, .08, .14, lit, lit, shade);

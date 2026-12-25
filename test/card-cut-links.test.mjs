@@ -108,6 +108,7 @@ it("keeps every painted road away from every place and every other road", () => 
 
 it("shows the walker large enough on a painted road and never turns them round", () => {
   for (const key of roadLinks()) for (const [a, b] of [key.split("/"), key.split("/").reverse()]) {
+    if (roadSets[roadShot(a, b).set].climb) continue;
     const route = joinSites(routeSite(a), routeSite(b)), walk = { route, leg: 0, reverse: false };
     for (const [w, h] of sizes) {
       const floor = shoreFloor(h), view = viewfinder(w, h, floor), close = groupClose(w, h, floor), name = [a, b, w].join(" ");
@@ -129,4 +130,58 @@ it("shows the walker large enough on a painted road and never turns them round",
       }
     }
   }
+});
+
+const climbs = roadLinks().map(key => key.split("/")).filter(([a, b]) => roadSets[roadShot(a, b).set].climb);
+const filmed = (a, b, [w, h], visit) => {
+  const route = joinSites(routeSite(a), routeSite(b)), walk = { route, leg: 0, reverse: false };
+  const floor = shoreFloor(h), view = viewfinder(w, h, floor), close = groupClose(w, h, floor);
+  const plan = planTrip(walk, null, { w, h, floor, slots: { departureSlot: 0, lastSlot: 0 }, figures: [] }, undefined, visit);
+  const at = (shot, k, id = "vale") => {
+    const step = tripAt(walk, plan, shot.start + shot.ms * k), point = route.mark(id, 0, step.u, close);
+    return { point, tall: 1.55 * view.project(route.mark("vale", 0, step.u, close), shot.camera(step.k, point, step.s)).pixels / h };
+  };
+  return { route, plan, at };
+};
+
+it("films a climb far, near and over the edge, and less of it each time", () => {
+  for (const link of climbs) for (const [a, b] of [link, [...link].reverse()]) for (const size of sizes) {
+    const up = b === roadShot(a, b).top, name = [a, b, size].join(" ");
+    const [first, second, third] = [0, 1, 2].map(visit => filmed(a, b, size, visit));
+    expect(first.plan.shots.length, name).toBe(4);
+    expect(second.plan.shots.length, name).toBe(2);
+    expect(third.plan.shots.length, name).toBe(1);
+    expect(second.plan.ms, name).toBeLessThan(.6 * first.plan.ms);
+    const shots = first.plan.shots.slice(0, 3), far = shots[up ? 0 : 2], near = shots[1], edge = shots[up ? 2 : 0];
+    expect(first.at(far, .5).tall, name).toBeGreaterThan(.07);
+    expect(first.at(far, .5).tall, name).toBeLessThan(.16);
+    expect(first.at(near, .5).tall, name).toBeGreaterThan(.2);
+    expect(first.at(near, .5).point.climb.weight, name).toBe(1);
+    const ends = [0, .999].map(k => first.at(edge, k).point);
+    expect(ends.filter(p => p.climb?.weight === 1).length, name).toBe(1);
+    expect(ends.filter(p => !p.climb).length, name).toBe(1);
+  }
+});
+
+it("climbs at a hand over hand pace, facing the wall, with a companion on holds of their own", () => {
+  for (const link of climbs) for (const [a, b] of [link, [...link].reverse()]) {
+    const { plan, at } = filmed(a, b, sizes[0], 0);
+    for (const shot of plan.shots.slice(0, 3)) {
+      const [from, to] = [.45, .55].map(k => at(shot, k).point), friend = at(shot, .5, "keeper").point;
+      if (from.climb?.weight !== 1 || to.climb?.weight !== 1) continue;
+      const speed = Math.abs(to.y - from.y) / (.0001 * shot.ms);
+      expect(speed).toBeGreaterThan(.3);
+      expect(speed).toBeLessThan(.7);
+      expect(Math.cos(from.heading)).toBeCloseTo(-1);
+      expect(Math.abs(friend.x - from.x)).toBeGreaterThan(.8);
+    }
+  }
+});
+
+it("looks from the top of a climb to where no place stands", () => {
+  const far = Math.max(...[...realmPlaces].map(id => {
+    const site = routeSite(id);
+    return site.region.mark("vale", site.leg, site.u).z + worldOrigin(site)[2];
+  }));
+  for (const [a, b] of climbs) expect(roadOrigin(roadShot(a, b).set)[2]).toBeGreaterThan(far + 75);
 });
