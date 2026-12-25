@@ -645,7 +645,7 @@ const files = [
   "landscape/watershed.mjs",
   "landscape/hamlets.mjs",
   "landscape/landmarks.mjs",
-  "landscape/groves.mjs",
+  "landscape/groves.mjs", "landscape/great-oak.mjs",
   "shore-valley.mjs",
   "shore-terrain.mjs",
   "shore-scenes.mjs",
