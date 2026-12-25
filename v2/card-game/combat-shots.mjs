@@ -40,13 +40,13 @@ export function frameFight(shot, a, b, w, h, floor, { yaw, range } = {}, view = 
   const across = side * ((b.x - a.x) * c + (b.z - a.z) * s);
   const long = tall && across > 1.3;
   const room = shot.kind === "set" ? Math.max(gap, shot.spread ?? 0) + 1.5
-    : shot.kind === "wind" ? tall ? 1.4 : 2.5
+    : shot.kind === "wind" ? tall ? 1.25 : 2.5
       : long ? 2.05 : across + (tall ? 1.2 : 1.6);
   const high = h * (shot.kind === "set" ? .5 : shot.kind === "wind" ? tall ? .64 : .82 : tall ? .56 : .7) / 1.78;
   const pixels = Math.min(w / room, high);
   const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 };
   const point = shot.kind === "set" ? mid : a;
-  const lead = shot.kind === "set" ? 0 : shot.kind === "wind" ? tall ? .16 : .13
+  const lead = shot.kind === "set" ? 0 : shot.kind === "wind" ? tall ? Math.max(-.08, Math.min(.07, (across - .5) * pixels / w - .5)) : .13
     : long ? .15 : Math.min(across * pixels / (2 * w), .5 - .6 * pixels / w);
   const left = .5 - side * lead;
   const foot = tall ? .72 : shot.kind === "wind" ? .97 : .87;
