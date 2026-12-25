@@ -386,7 +386,12 @@ mod tests {
         assert!(modules > 100);
         assert!(page.contains(r#"href="./style.css""#));
 
-        for path in ["entry.mjs", "media-manifest.json", "client-view-model.wasm"] {
+        for path in [
+            "start.mjs",
+            "entry.mjs",
+            "media-manifest.json",
+            "client-view-model.wasm",
+        ] {
             let stamped = request(&format!("/card-game/build/{build}/{path}"), "GET").await;
             assert_eq!(stamped.status(), StatusCode::OK, "{path}");
             assert_eq!(
