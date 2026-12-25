@@ -4,6 +4,7 @@ import { shoreRig } from "../v2/card-game/shore-rig.mjs";
 import { combatJoints, sampleJoints } from "../v2/card-game/shore-combat.mjs";
 import { talkPose } from "../v2/card-game/talk-poses.mjs";
 import { packedModels } from "../v2/card-game/greek-models.mjs";
+import { handShapes } from "../v2/card-game/shore-hands.mjs";
 import { propMount } from "../v2/card-game/shore-gear.mjs";
 
 const game = new URL("../v2/card-game/", import.meta.url);
@@ -35,11 +36,13 @@ function hands(buffer) {
   const bind = array(doc.skins[0].inverseBindMatrices, Float32Array, 16);
   return sides.map(side => {
     const [, fore, hand] = arms(side).map(name => names.indexOf(name));
-    const own = [];
+    const parts = ["Hand", "Fingers", "Tips", "Thumb"].map(name => names.indexOf(name + "." + side));
+    const own = [], closing = [];
     for (let i = 0; i < points.length / 3; i++) {
       let held = 0;
-      for (let k = 0; k < 4; k++) if (joints[4 * i + k] === hand) held += weights[4 * i + k];
+      for (let k = 0; k < 4; k++) if (parts.includes(joints[4 * i + k])) held += weights[4 * i + k];
       if (held > .9) own.push(Array.from(points.subarray(3 * i, 3 * i + 3)));
+      if (held > .9 && joints[4 * i] === parts[2]) closing.push(Array.from(points.subarray(3 * i, 3 * i + 3)));
     }
     const joint = id => {
       const m = bind.subarray(16 * id, 16 * id + 16);
@@ -48,22 +51,49 @@ function hands(buffer) {
     const wrist = joint(hand), far = own.map(p => Math.hypot(...p.map((v, i) => v - wrist[i])));
     const tips = own.filter((_, i) => far[i] > .8 * Math.max(...far));
     const tip = [0, 1, 2].map(i => tips.reduce((sum, p) => sum + p[i], 0) / tips.length);
-    return { side, fore, hand, elbow: joint(fore), wrist, tip, reach: Math.max(0, ...far) };
+    return { side, fore, hand, elbow: joint(fore), wrist, tip, reach: Math.max(0, ...far), arm: Math.hypot(...joint(fore).map((v, i) => v - wrist[i])), closing, last: parts[2] };
   });
 }
 
+function place(skin, id, [x, y, z]) {
+  const m = skin.subarray(16 * id, 16 * id + 16);
+  return [0, 1, 2].map(i => m[i] * x + m[4 + i] * y + m[8 + i] * z + m[12 + i]);
+}
+
 function bent({ fore, hand, elbow, wrist, tip }, skin) {
-  const place = (id, [x, y, z]) => {
-    const m = skin.subarray(16 * id, 16 * id + 16);
-    return [0, 1, 2].map(i => m[i] * x + m[4 + i] * y + m[8 + i] * z + m[12 + i]);
-  };
-  const [a, b, c] = [place(fore, elbow), place(hand, wrist), place(hand, tip)];
+  const [a, b, c] = [place(skin, fore, elbow), place(skin, hand, wrist), place(skin, hand, tip)];
   const line = b.map((v, i) => v - a[i]), palm = c.map((v, i) => v - b[i]);
   return Math.acos(line.reduce((sum, v, i) => sum + v * palm[i], 0) / Math.hypot(...line) / Math.hypot(...palm)) * 180 / Math.PI;
 }
 
 it.each(people)("gives %s two whole hands", async (_, load) => {
   for (const { reach } of hands(await load())) expect(reach).toBeGreaterThan(.12);
+});
+
+it.each(people)("gives %s two arms of one build", async (_, load) => {
+  const [left, right] = hands(await load());
+  for (const part of ["reach", "arm"]) {
+    const ratio = right[part] / left[part];
+    expect(ratio, part).toBeGreaterThan(.8);
+    expect(ratio, part).toBeLessThan(1.25);
+  }
+});
+
+it.each(people)("lets %s open and close each hand", async (_, load) => {
+  const buffer = await load(), both = hands(buffer), rig = await shoreRig(gl, buffer);
+  const lampInHand = !rig.clips.has("Ground Idle");
+  for (const hand of both.filter(({ side }) => side === "R" || !lampInHand)) {
+    const span = shape => {
+      rig.pose(0, "Ground Idle", null, 1, { ["Grasp." + hand.side]: handShapes[shape] });
+      const wrist = place(rig.skin, hand.hand, hand.wrist);
+      const far = hand.closing.map(point => Math.hypot(...place(rig.skin, hand.last, point).map((v, i) => v - wrist[i])));
+      return far.reduce((sum, v) => sum + v, 0) / far.length;
+    };
+    const [open, grip, fist] = ["open", "grip", "fist"].map(span);
+    expect(grip).toBeLessThan(.85 * open);
+    expect(fist).toBeLessThan(.7 * open);
+  }
+  rig.dispose();
 });
 
 const tones = ["calm", "warm", "amused", "guarded", "angry", "afraid", "sad", "shocked", "question", "refusal", "listen", "wait"];
