@@ -16,9 +16,39 @@ const browser = await chromium.launch({
   headless: true,
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
 });
+const cardShows = async (page, seen, step) => {
+  const card = page.locator("#hand .card").first();
+  try {
+    await card.waitFor();
+  } catch (error) {
+    const state = await Promise.race([
+      page.evaluate(() => ({
+        ready: document.readyState,
+        tries: sessionStorage.getItem("cosyworld.start-tries"),
+        opened: document.documentElement.dataset.tableLoaded === "true",
+        inert: document.body?.inert,
+        intro: document.querySelector(".title-intro")?.dataset.phase,
+        cards: document.querySelectorAll("#hand .card").length,
+        line: document.querySelector("#speech-row")?.innerText.replace(/\s+/gu, " ").trim(),
+        sheets: [...document.querySelectorAll('link[rel="stylesheet"]')].map(
+          (link) => `${link.getAttribute("href")} ${link.sheet ? "in" : "missing"}`,
+        ),
+      })),
+      new Promise((resolve) => setTimeout(resolve, 5000, "the page does not answer")),
+    ]).catch((failure) => failure.message);
+    console.error(
+      `No card ${step}: ${JSON.stringify(
+        { state, loads: seen.loads, pending: [...seen.pending.values()], console: seen.console.slice(-20) },
+        null,
+        2,
+      )}`,
+    );
+    throw error;
+  }
+};
 try {
   for (const width of [1440, 390]) {
-    for (const stage of ["table", "local", "module", "bundle"]) {
+    for (const stage of ["table", "local", "module", "bundle", "style"]) {
       const page = await browser.newPage({
         viewport: { width, height: 900 },
         reducedMotion: "reduce",
@@ -39,13 +69,19 @@ try {
             ? "**/card-game/page-fade.mjs"
             : stage === "bundle"
               ? "**/card-game/bundle/app-*.mjs"
+              : stage === "style"
+              ? "**/card-game/bundle/style.css"
               : "**/card-game/local-service.mjs";
-      let loads = 0;
+      const seen = { loads: 0, pending: new Map(), console: [] };
       page.on("request", (request) => {
-        if (request.isNavigationRequest()) loads += 1;
+        if (request.isNavigationRequest()) seen.loads += 1;
+        seen.pending.set(request, new URL(request.url()).pathname);
       });
+      for (const end of ["requestfinished", "requestfailed"])
+        page.on(end, (request) => seen.pending.delete(request));
+      page.on("console", (message) => seen.console.push(`${message.type()} ${message.text()}`));
       await page.route(target, async (route) => {
-        if (stage === "module" || stage === "bundle") await route.abort();
+        if (["module", "bundle", "style"].includes(stage)) await route.abort();
         else if (stage === "table") {
           await new Promise((resolve) => setTimeout(resolve, 250));
           await route.fulfill({
@@ -58,13 +94,13 @@ try {
             body: 'export async function setupLocalService() { throw new Error("Injected local failure"); }',
           });
       });
-      const { port } = (stage === "bundle" ? bundled : server).address();
+      const { port } = (["bundle", "style"].includes(stage) ? bundled : server).address();
       const url = `http://127.0.0.1:${port}/?intro=1`;
       await page.goto(url);
       const retry = page.locator("#dialogue-advance");
       await retry.waitFor({ state: "visible" });
       assert.equal((await retry.textContent()).trim(), "Try again");
-      assert.equal(loads, 4, "three quiet loads come before Try again");
+      assert.equal(seen.loads, 4, "three quiet loads come before Try again");
       assert.equal(await retry.getAttribute("aria-label"), "Try again");
       assert.equal(await page.evaluate(() => document.body.inert), false);
       assert.equal(await page.locator(".title-intro").count(), 0);
@@ -81,7 +117,7 @@ try {
         page.keyboard.press("Enter"),
       ]);
       assert.equal(page.url(), url);
-      await page.locator("#hand .card").first().waitFor();
+      await cardShows(page, seen, "after Try again");
       await page.keyboard.press("Escape");
       await page.waitForFunction(
         () => !document.body.inert && !document.querySelector(".title-intro"),
@@ -90,10 +126,12 @@ try {
         await page.evaluate(() => localStorage.getItem("startup-kept")),
         "saved data",
       );
-      await page.route(target, (route) => route.abort(), { times: 1 });
+      let lost = 0;
+      await page.route(target, (route) => (lost++ ? route.continue() : route.abort()));
       await page.reload({ waitUntil: "commit" });
-      await page.locator("#hand .card").first().waitFor();
-      assert.equal(loads, 7, "one lost file heals with one quiet load");
+      await cardShows(page, seen, "after one lost file");
+      assert(lost > 1, "the lost file is asked for again");
+      assert.equal(seen.loads, 7, "one lost file heals with one quiet load");
       assert.deepEqual(errors, []);
       console.log(`${stage} startup failure/retry passed at ${width}px`);
       await page.close();

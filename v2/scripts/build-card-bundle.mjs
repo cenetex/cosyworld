@@ -6,7 +6,7 @@ import { brotliCompressSync, constants } from "node:zlib";
 
 const root = fileURLToPath(new URL("../card-game/", import.meta.url));
 const SHEET = / *<link rel="stylesheet" href="\.\/([^"]+)" \/>\n/g;
-const START = '    <script type="module" src="./start.mjs"></script>\n';
+const START = '    <script type="module" async fetchpriority="high" src="./start.mjs"></script>\n';
 const HEAD = `    <link rel="stylesheet" href="./bundle/style.css" />
     <link rel="preload" as="fetch" href="/auth/account" crossorigin />
 `;
