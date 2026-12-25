@@ -195,10 +195,10 @@ describe("card-keep broken image recovery", () => {
         isEqualNode(other) { return JSON.stringify(this.look()) === JSON.stringify(other.look()); },
         look() { return [nodeName, attrs, childNodes.map((child) => child.look())]; },
       });
-      const frame = (label, bust) => {
+      const frame = (label, bust, state = {}) => {
         const art = node("SPAN", bust ? { "data-portrait-ready": "" } : {},
           [node("I"), ...(bust ? [bust] : [])]);
-        return node("DIV", {}, [node("BUTTON", { label }, [art], { card: "vale" })]);
+        return node("DIV", {}, [node("BUTTON", { label }, [art], { card: "vale", ...state })]);
       };
       const bust = node("CANVAS", {}, [], { castBust: "vale" });
       const was = frame("here", bust), same = frame("here"), moved = frame("there");
@@ -212,6 +212,14 @@ describe("card-keep broken image recovery", () => {
       expect(art.childNodes.includes(bust)).toBe(true);
       expect(art.hasAttribute("data-portrait-ready")).toBe(true);
       expect(sameFace(frame("here", node("CANVAS")), same)).toBe(false);
+      for (const state of [{ locked: "true" }, { unrevealed: "true" }, { sleeping: "true" }]) {
+        const face = node("CANVAS", {}, [], { castBust: "vale" }), shown = frame("here", face);
+        const [cover] = shown.childNodes[0].childNodes;
+        face.parent = cover;
+        morphFrame(shown, frame("covered", null, state));
+        expect(cover.childNodes.includes(face)).toBe(false);
+        expect(cover.hasAttribute("data-portrait-ready")).toBe(false);
+      }
     } finally {
       vi.unstubAllGlobals();
     }
