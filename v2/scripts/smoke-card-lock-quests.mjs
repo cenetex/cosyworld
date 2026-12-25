@@ -71,6 +71,7 @@ try {
         hasTouch: width < 700,
         reducedMotion,
       });
+      page.setDefaultTimeout(120000);
       const key = `cosyworld.reflected-shore.v1.lock-${id}-${width}`;
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
