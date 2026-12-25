@@ -27,6 +27,7 @@ import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { levelOf, newWant, travels } from "../v2/card-game/want.mjs";
 import forest from "../v2/card-game/forest.json" with { type: "json" };
 import { homeOf } from "../v2/card-game/world/home.mjs";
+import { settleStandoffs } from "../v2/card-game/world/standoffs.mjs";
 import { homeOf as residentHome } from "../v2/card-game/resident-home.mjs";
 import { humanAvatar, humanAvatarIds, humanAvatars } from "../v2/card-game/human-cast.mjs";
 import {
@@ -213,6 +214,21 @@ describe("card standoffs", () => {
     expect(fightersOf(c)).toEqual(["vale", "keeper"]);
     expect(c.steppedBack.vale).toBe(false);
     validateWorld(s);
+  });
+  it("keeps a beaten fighter out of the battle until their peace ends", () => {
+    const s = melee();
+    s.standoffs[0].resolve.moth = 1;
+    const beaten = act(s, "attack", "moth");
+    beaten.actors.moth.place = "station";
+    const fighting = () => fightersOf(standoffFor(beaten, "vale"));
+    const ends = beaten.peaceUntil.moth;
+    for (; beaten.turn < ends; beaten.turn++) {
+      settleStandoffs(beaten, () => {});
+      expect(fighting()).toEqual(["vale", "keeper"]);
+      expect(beaten.peaceUntil.moth).toBe(ends);
+    }
+    settleStandoffs(beaten, () => {});
+    expect(fighting()).toEqual(["vale", "keeper", "moth"]);
   });
   it("ends a standoff when the demanded item is handed over", () => {
     const s = meeting();

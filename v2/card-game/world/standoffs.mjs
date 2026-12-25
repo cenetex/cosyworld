@@ -98,6 +98,8 @@ export function leaveStandoff(s, c, id) {
   if (over) closeStandoff(s, c);
   return over;
 }
+const isBeaten = (s, id) =>
+  s.peaceUntil[id] > s.turn && s.actors[id].beatenAt + 3 > s.turn;
 const sharedBystanderJoins = (s, c, id) =>
   humanPresent(s, id) && (!sharedEnabled(s) || [c.challenger, c.defender].includes(id));
 const fightsHere = (s, c, id) =>
@@ -347,7 +349,7 @@ export function settleStandoffs(s, addLog) {
     for (const id of actorIds)
       if (
         entityActive(s, id) && !Object.hasOwn(c.resolve, id) &&
-        s.actors[id].place === c.location && !standoffFor(s, id) &&
+        s.actors[id].place === c.location && !standoffFor(s, id) && !isBeaten(s, id) &&
         !fightersOf(c).some((other) => inRansomTruce(s, id, other)) &&
         fightsHere(s, c, id) && (!controlledByHuman(s, id) || sharedBystanderJoins(s, c, id))
       )

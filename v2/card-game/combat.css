@@ -292,8 +292,11 @@
 /* While the beats play, the locked hand tucks down to a strip of card tops,
    so it covers neither the fighters' feet nor the impact; it rises back to
    where the player left it as the beats end. */
-.stage[data-combat="true"] ~ .play-dock {
+.stage:is([data-combat="true"], [data-fight="true"]) ~ .play-dock {
   translate: 0 calc(100% - 44px);
+}
+.stage[data-fight="true"] ~ .play-dock {
+  visibility: visible;
 }
 /* On the loss screen's black it leaves altogether. */
 .stage[data-combat="true"]:has(.defeat-reveal) ~ .play-dock {
@@ -314,7 +317,7 @@ body[data-hand-away="true"] .dialogue {
 /* The beat card steps out of the fight too: its strip would cover the
    fighters' feet and still read the beat from before the fight. The caption
    carries the fight, and the card returns with the speech that follows. */
-body .stage[data-combat="true"] ~ .dialogue.beat-stack[data-dropped="true"] {
+body .stage:is([data-combat="true"], [data-fight="true"]) ~ .dialogue.beat-stack[data-dropped="true"] {
   opacity: 0;
 }
 

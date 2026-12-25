@@ -9,6 +9,7 @@ import { flashStage } from "./weather-view.mjs";
 import { playLoss } from "./defeat-view.mjs";
 import { combatSound, combatSoundSeed } from "./combat-sfx.mjs";
 import { recedeBackdrop } from "./combat-backdrop.mjs";
+import { drawRecruit, markOf, missingFighters, placesBehind } from "./combat-recruits.mjs";
 import {
   clearPipCombatFrame,
   preloadPipCombat,
@@ -152,6 +153,7 @@ export function createCombatView({
   cardFace,
   cardColours,
   sightText = (text) => text,
+  fighterArt = () => null,
   // Plays a fight sound by name and seed (sfx.mjs).
   sound = () => {},
 }) {
@@ -168,6 +170,8 @@ export function createCombatView({
   // Painted stage residents keep their sprite; their beats use the caption.
   const fighter = (id) =>
     id ? stage.querySelector(`#cast [data-avatar="${CSS.escape(id)}"]`) : null;
+  const standing = (id) =>
+    fighter(id) ?? stage.querySelector(`.stage-figure[data-resident="${CSS.escape(id)}"]`);
   const bodyOf = (el) => el?.querySelector(".portrait-body") || el;
   const portraits = createCombatPortraits(fighter);
   const track = (animation) => {
@@ -719,12 +723,22 @@ export function createCombatView({
     },
     async play(beats) {
       const mine = ++portraitRun;
+      let recruited = [];
+      const marks = [...stage.querySelectorAll("#cast > .portrait:not(.departed)")].map(markOf);
+      if (marks.length && !stage.hasAttribute("data-shore-company")) {
+        const recruits = missingFighters(beats, standing, fighterArt);
+        recruited = placesBehind(marks, recruits.length).map((mark, i) =>
+          add(stage.querySelector("#cast"), drawRecruit(recruits[i], mark)));
+      }
       for (const { actorId, targetId, coveredId } of beats) {
         portraits.face(actorId, coveredId || targetId);
         portraits.face(targetId, actorId);
       }
       if (stage.dataset.shore) stage.dispatchEvent(new CustomEvent("shore-stage", { detail: { beats } }));
-      const preparation = [portraits.prepare(beats)];
+      const preparation = [
+        portraits.prepare(beats),
+        ...recruited.map((figure) => figure.querySelector("img").decode().catch(() => {})),
+      ];
       if (
         beats.some(({ actorId, targetId }) => actorId === "moth" || targetId === "moth")
       )

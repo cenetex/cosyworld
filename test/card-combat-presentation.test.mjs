@@ -1,4 +1,5 @@
 import { atticOpening, selectLamp } from "./fixtures/card-attic-opening.mjs";
+import { fightersIn, missingFighters, placesBehind } from "../v2/card-game/combat-recruits.mjs";
 import { describe, it, expect } from "vitest";
 import { nameOf } from "../v2/card-game/world.mjs";
 import { act } from "./helpers/play.mjs";
@@ -452,5 +453,28 @@ describe("the loss screen", () => {
     for (const step of ["faint", "wake", "out"])
       expect(reduced[step]).toBe(REDUCED_FADE_MS);
     expect(reduced.read).toBe(LOSS_MS.read);
+  });
+});
+
+describe("fighters the painted stage left out", () => {
+  const beats = [
+    { actorId: "one", targetId: "two", coveredId: "three" },
+    { actorId: "two", targetId: "one", coveredId: null },
+  ];
+  it("lists each fighter once", () => {
+    expect(fightersIn(beats)).toEqual(["one", "two", "three"]);
+  });
+  it("draws only those who are missing and have art to show", () => {
+    const art = (id) => (id === "three" ? null : `${id}.webp`);
+    expect(missingFighters(beats, (id) => id === "one", art)).toEqual([{ id: "two", source: "two.webp" }]);
+  });
+  it("stands them smaller, between those already on the stage", () => {
+    const marks = [{ x: 20, floor: 0, size: 100 }, { x: 80, floor: 5, size: 90 }, { x: 50, floor: 2, size: 80 }];
+    const behind = placesBehind(marks, 2);
+    expect(behind.map(({ x }) => x)).toEqual([35, 65]);
+    for (const { floor, size } of behind) {
+      expect(floor).toBeGreaterThan(5);
+      expect(size).toBeLessThan(80);
+    }
   });
 });
