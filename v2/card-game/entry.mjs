@@ -3,7 +3,7 @@ import { INVITE_KEY, PLAYING_KEY } from "./avatar-world.mjs";
 import { setupLocalService } from "./local-service.mjs";
 import { showBuildInfo } from "./build-info.mjs";
 import { arrivePage } from "./page-fade.mjs";
-import { membersLock, request } from "./shared-auth.mjs";
+import { START_WAIT_MS, membersLock, request } from "./shared-auth.mjs";
 import { playTitleIntro, titleIntroWanted } from "./title-intro.mjs";
 import { logoSite, showToolbarLogo, worldLogo } from "./title-logo.mjs";
 import { pipEntry } from "./pip-landing.mjs";
@@ -28,7 +28,7 @@ try {
   // A missing account route is permanent for this page. Other errors can retry.
   const account =
     !local &&
-    (await request("/auth/account").catch((error) =>
+    (await request("/auth/account", undefined, {}, START_WAIT_MS).catch((error) =>
       error.status === 404 ? null : undefined,
     ));
   // A members-only test server shows its sign-in lock instead of the table.
