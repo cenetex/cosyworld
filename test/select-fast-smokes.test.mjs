@@ -80,6 +80,7 @@ describe("fast check smoke selection", () => {
       "smoke-card-quest-offers@1440",
       "smoke-card-quest-offers@390",
       "smoke-card-locked-box",
+      "smoke-card-lock-quests",
     ]);
   });
 
@@ -204,7 +205,7 @@ describe("fast check time budget", () => {
 
   it("lists every smoke measured over budget, and the list only shrinks", () => {
     expect(packing.overBudget.toSorted()).toEqual(over.toSorted());
-    expect(packing.overBudget.length).toBeLessThanOrEqual(5);
+    expect(packing.overBudget.length).toBeLessThanOrEqual(4);
   });
 
   it("keeps the core fast", () => {

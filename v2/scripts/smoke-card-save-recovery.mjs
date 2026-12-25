@@ -92,6 +92,7 @@ async function run(width, fault) {
   );
   await page.addInitScript(
     ({ key, save, seen }) => {
+      delete window.Worker;
       if (!sessionStorage.getItem("seeded")) {
         sessionStorage.setItem("seeded", "1");
         localStorage.setItem(key, save);
