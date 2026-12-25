@@ -372,7 +372,7 @@ export function shoreStrokes(id, material, mesh) {
 export async function createPortrait(gl, id, bytes, onReady, target) {
   const frame = () => target ?? { width: gl.drawingBufferWidth, height: gl.drawingBufferHeight };
   const height = actorHeight(id);
-  const human = id !== "moth" && id !== "keeper";
+  const human = id !== "moth" && id !== "keeper", limbed = id !== "moth";
   const parts = [];
   const model = await shoreRig(gl, bytes, (material, _vao, mesh) => {
     const paths = shoreStrokes(id, material, mesh);
@@ -452,9 +452,9 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       name = carrying ? "Idle" : "Ground Idle";
     }
     if (!resting && Number.isFinite(route?.restTurn)) turn = route.restTurn;
-    const climb = human && !roll && route?.walking && route.climb?.weight && !resting && !combat
+    const climb = limbed && !roll && route?.walking && route.climb?.weight && !resting && !combat
       ? { ...route.climb, carrying } : null;
-    const steps = human && !roll && !climb && !resting && !combat && route?.walking && route.steps?.weight > 0 ? route.steps : null;
+    const steps = limbed && !roll && !climb && !resting && !combat && route?.walking && route.steps?.weight > 0 ? route.steps : null;
     const planted = steps ? steps.weight * route.stride : 0;
     const walking = 1 - (climb?.weight ?? 0);
     const strength = resting ? 0 : (route?.stride ?? 0) * walking;

@@ -1,5 +1,5 @@
 import { wideFrame } from "./realms/pond-camera.mjs";
-import { roadCamera } from "./landscape/road-sets.mjs";
+import { climbShots, roadCamera } from "./landscape/road-sets.mjs";
 import { groupClose } from "./shore-route.mjs";
 import { PACE, shotAt, wholePlan } from "./walk-plan.mjs";
 import { directWalk, loweredEye, roadStops, turningMs, viewfinder } from "./walk-shots.mjs";
@@ -26,7 +26,8 @@ function footing(path, leg, reverse, close, length, scenery) {
   };
   const count = Math.ceil(length / .8), marks = Array.from({ length: count + 1 }, (_, i) => walker("vale")(i / count));
   if (!marks.some((p, i) => i && Math.abs(p.y - marks[i - 1].y) > .1)) return null;
-  const sight = walkSight(scenery, marks, 1.6);
+  if (!scenery && !marks.some(p => p.climb)) return null;
+  const sight = walkSight(scenery ?? {}, marks, 1.6);
   const ground = p => sight.floor(p.x, p.z, p.y + .34, p.y - .45);
   const [vale, keeper] = ["vale", "keeper"].map(id => footfalls(walker(id), ground, length));
   return vale && { vale, keeper };
@@ -36,7 +37,7 @@ export function planTrip(walk, region, { w, h, floor, slots, figures }, scenery,
   const path = walk.route ?? region, { leg, reverse } = walk;
   const view = viewfinder(w, h, floor), close = groupClose(w, h, floor);
   const span = path.mark("vale", leg, 0).length;
-  const steps = scenery && footing(path, leg, reverse, close, span, scenery);
+  const steps = footing(path, leg, reverse, close, span, scenery);
   const along = s => {
     const q = steps ? steps.vale.paced(s) : s;
     return reverse ? 1 - q : q;
@@ -58,10 +59,22 @@ export function planTrip(walk, region, { w, h, floor, slots, figures }, scenery,
   const filmed = center => steps ? steps.vale.filmed(center, 2 * PACE) : center;
   if (own) own.center = filmed(own.center);
   const stops = [...new Set([...roadStops(cuts).map(filmed), ...roadStops(cuts)])];
-  const painted = walk.route?.road && roadCamera(walk.route.road, view);
+  const road = walk.route?.road, high = road && climbShots(road, view), painted = road && !high && roadCamera(road, view);
+  const climb = high?.map(({ at: [x, y, z], ...shot }) => {
+    const gap = u => {
+      const p = path.mark("vale", leg, u, close);
+      return Math.hypot(p.x - x, p.y - y, p.z - z);
+    };
+    let best = cuts[0];
+    for (let i = 0; i <= 400; i++) {
+      const u = cuts[0] + (cuts[1] - cuts[0]) * i / 400;
+      if (gap(u) < gap(best)) best = u;
+    }
+    return { ...shot, center: steps.vale.spent(reverse ? 1 - best : best) };
+  }).sort((a, b) => a.center - b.center);
   const sight = scenery && walkSight(scenery, [...[0, 1, ...stops, ...gate?.map(at => at / length) ?? []].map(place),
     ...own ? [own.eye, own.aim].map(([x, , z]) => ({ x, z })) : []]);
-  let plan = directWalk({ length, visit, kind: walk.route?.kind, gate, cuts, stops, figures, place, rests: [follow(0), follow(1)], view, own, painted, sight });
+  let plan = directWalk({ length, visit, kind: walk.route?.kind, gate, cuts, stops, figures, place, rests: [follow(0), follow(1)], view, own, painted, climb, sight });
   plan.steps = steps;
   if (plan.shots[0].name !== "whole") return plan;
   plan = wholePlan(length, turningMs(s => follow(s)[3], plan), plan.shots[0].pace);

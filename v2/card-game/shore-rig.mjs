@@ -90,13 +90,13 @@ function aim(matrix, from, to) {
   }
 }
 
-function ladderPose({ height, pitch, weight, carrying }) {
+function ladderPose({ height, pitch, weight, carrying, lean = .32, top = 8 }) {
   const step = height / pitch;
-  const sway = Math.cos(Math.PI * step);
+  const sway = Math.cos(Math.PI * step), bow = lean / .32;
   const angles = {
     Hips: [0, 0, 0, -.035 * weight, .045 * weight],
-    Spine: [34 * weight, -6 * sway * weight, 0],
-    Head: [-46 * weight, 0, 0],
+    Spine: [34 * bow * weight, -6 * sway * weight, 0],
+    Head: [-46 * bow * weight, 0, 0],
   };
   if (carrying) angles["UpperArm.L"] = [-34 * weight, 0, 0];
   function goal(side, hand) {
@@ -104,11 +104,11 @@ function ladderPose({ height, pitch, weight, carrying }) {
     const offset = (side > 0) === hand ? 1 : 0;
     const rung = 2 * Math.floor((phase - offset) / 2) + offset;
     const u = Math.min(1, phase - rung);
-    const start = Math.min(8, rung + (hand ? 5 : 0));
-    const span = Math.min(2, 8 - start);
+    const start = Math.min(top, rung + (hand ? 5 : 0));
+    const span = Math.min(2, top - start);
     const lift = span ? Math.sin(Math.PI * u) ** 2 : 0;
     const y = (start + span * u * u * (3 - 2 * u)) * pitch - height;
-    const z = .22 + .32 * y - .105 * lift;
+    const z = .22 + lean * y - .105 * lift;
     if (hand) {
       const release = Math.min(1, Math.max(0, (y - .56) / .38));
       return { target: [side * .205, y, z], weight: weight * release };

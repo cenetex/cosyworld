@@ -70,7 +70,8 @@ function pacing(slow, length) {
     }
     return best;
   }
-  return { effort: whole, paced, filmed };
+  const spent = q => effort[Math.round(clamp(q) * count)] / whole;
+  return { effort: whole, paced, spent, filmed };
 }
 
 function planting(marks, heights, runs, along) {

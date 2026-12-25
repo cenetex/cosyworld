@@ -3,6 +3,7 @@ import { chance, giantBlock, giantWall, ruinTones } from "./giant-ruins.mjs";
 import { humanDoor, humanWindow } from "./ruin-homes.mjs";
 
 const feet = .65, soil = .62, reach = 7;
+const smoothing = t => ramp(0, 1, t);
 const mix = (a, b, t) => a + (b - a) * t;
 const ramp = (from, to, x) => {
   const t = Math.max(0, Math.min(1, (x - from) / (to - from)));
@@ -299,7 +300,98 @@ function oliveLane(kit, night) {
   }
 }
 
+const wall = { foot: [0, feet, 0], pitch: .255, rungs: 55, lean: .2, beside: 1.1 };
+const tall = wall.pitch * wall.rungs, crest = feet + tall, brow = -wall.lean * tall;
+const faceAt = y => -.22 - wall.lean * (y - feet);
+
+const sconces = [[-.85, 18], [2.2, 42]].map(([x, rung]) => {
+  const y = feet + rung * wall.pitch;
+  return [x, y, faceAt(y) + .55];
+});
+
+function cragFace(kit, night) {
+  lamps(kit, posts["crag-face"].slice(0, -sconces.length), night);
+  for (const [x, y, z] of sconces) {
+    kit.beam("#4a3330", [x, y + .3, z - .75], [x, y + .3, z], .07);
+    kit.box(night ? "#ffcb6a" : "#e8b25c", [x, y, z], [.2, .28, .2], undefined, night ? 2.4 : 1);
+    kit.box("#4a3330", [x, y + .2, z], [.3, .08, .3]);
+  }
+  const sea = -7, tones = ruinTones({ day: "#b0a09c", night: "#6f6c88", deep: "#5b4f62" }, night);
+  const shore = (x, z) => soil + .3 * chance(Math.round(x), Math.round(z)) * ramp(1, 2.2, Math.abs(x)) - 8 * ramp(9, 15, z + .8 * Math.sin(x / 2.3));
+  land(kit, { x0: -44, x1: 44, z0: -4, z1: 17, step: 1.1, height: shore,
+    color: (x, y, z) => blend(["#8c8a92", "#7f8a62", "#a59a78", "#b5a58c"], patch(x, z)) });
+  const left = -1.3, right = 2.4, courses = [2.4, 2.2, 2.35, 2.1, 2.45, 2.54];
+  let y = feet - .02;
+  for (const [row, h] of courses.entries()) {
+    const top = y + h, joint = left + 1 + 1.6 * chance(row, 77);
+    for (const [x0, x1] of [[left, joint], [joint, right]]) {
+      const at = (x, up) => [x, up, faceAt(up) - .11], hue = .9 + .16 * chance(row, x0);
+      kit.quad(tones.stone, [at(x0 + .025, top - .025), at(x1 - .025, top - .025), at(x1 - .025, y + .025), at(x0 + .025, y + .025)], undefined, hue);
+      kit.quad(tones.deep, [at(x0 - .6, top), at(x1 + .6, top), at(x1 + .6, y), at(x0 - .6, y)].map(([x, up, z]) => [x, up, z - .05]));
+    }
+    const z = faceAt(top) + .3;
+    for (const side of [-1, 1]) for (let from = side > 0 ? right : -left, i = 0; from < 24; i++) {
+      const to = from + 2.6 + 2.4 * chance(row, i, side), [x0, x1] = side > 0 ? [from, to] : [-to, -from];
+      giantBlock(kit, tones, { x0: x0 + .03, x1: x1 - .03, y0: y + .02, y1: top - .02, z: z + .3 * (chance(row, i, side + 5) - .4), depth: 4, seed: 200 + row * 19 + i * 3 + side });
+      from = to;
+    }
+    y = top;
+  }
+  const hold = night ? "#84788a" : "#cdb8a2";
+  for (const x of [0, wall.beside]) for (let k = 1; k < wall.rungs; k++) {
+    const up = feet + k * wall.pitch, z = faceAt(up), a = x - .44 + .17 * chance(k, x, 1), b = x + .44 - .17 * chance(k, x, 2);
+    const hue = .92 + .16 * chance(k, x, 3), back = z - .16, low = up - .06;
+    kit.quad(tones.deep, [[a, up + .11, back + .055], [b, up + .11, back + .055], [b, up, back + .055], [a, up, back + .055]], undefined, .8);
+    kit.quad(hold, [[a - .03, up, back], [b + .03, up, back], [b - .03, up, z], [a + .03, up, z]], undefined, 1.12 * hue);
+    kit.quad(hold, [[a + .03, up, z], [b - .03, up, z], [b - .06, low, z - .02], [a + .06, low, z - .02]], undefined, .92 * hue);
+    kit.quad(tones.deep, [[a + .06, low, z - .02], [b - .06, low, z - .02], [b - .02, up - .17, z - .135], [a + .02, up - .17, z - .135]], undefined, .55);
+  }
+  const rim = (x0, x1, front, i) => {
+    const up = crest + .012, hue = .94 + .14 * chance(i, 71), g = .02;
+    kit.quad(hold, [[x0 + g, up, brow - 1.15], [x1 - g, up, brow - 1.15], [x1 - g, up, front], [x0 + g, up, front]], undefined, 1.06 * hue);
+    kit.quad(hold, [[x0 + g, up, front], [x1 - g, up, front], [x1 - g, up - .2, front - .02], [x0 + g, up - .2, front - .02]], undefined, .86 * hue);
+  };
+  rim(left, .55, brow - .22, 1);
+  rim(.55, right, brow - .22, 2);
+  for (const side of [-1, 1]) for (let from = side > 0 ? right : -left, i = 0; from < 24; i++) {
+    const to = from + 1.4 + 1.2 * chance(i, side, 73);
+    rim(...(side > 0 ? [from, to] : [-to, -from]), brow + .26, i * 2 + side);
+    from = to;
+  }
+  const floor = crest + .005;
+  const pave = (x, z) => Math.abs(x) < 2.4 || z > brow - 1.1 ? floor : floor + .25 * ramp(2.4, 5, Math.abs(x)) * chance(Math.round(x), Math.round(z), 9);
+  land(kit, { x0: -24, x1: 24, z0: brow - 26, z1: brow - .37, step: 1, height: pave,
+    color: (x, at, z) => z > brow - 2.4 + 1.2 * chance(Math.round(x), 5) ? blend(["#b9a99c", "#cdbba4", "#a99a98"], patch(x * 2, z)) : blend(["#a7a08f", "#8f9a62", "#b8ab7c", "#c9b68a"], patch(x + 4, z)) });
+  const stone = "#a4989c", strata = ["#a4949a", "#7d7488", "#b8a69e"];
+  for (const [x, z, w, top] of [[-29, -6, 7, 11], [30, -7, 8, 18], [-44, -10, 11, 17], [47, -12, 11, 12]])
+    cliff(kit, x, z, sea, top, w, strata, "#7f8a5c");
+  for (const [x, z, h, w] of [[-7.6, brow - 6, 5.2, .95], [7.4, brow - 5.5, 6.6, 1], [11.6, brow - 6.5, 3.1, 1]])
+    for (let k = 0; k < Math.ceil(h / 1.3); k++)
+      kit.cylinder(tones.stone, [x, crest + k * 1.3, z], Math.min(1.26, h - k * 1.3), w, w * .97, undefined, 1.06 - .1 * (k % 2), 10);
+  giantBlock(kit, tones, { x0: 5.8, x1: 13.2, y0: crest + 6.6, y1: crest + 7.8, z: brow - 4.6, depth: 1.9, seed: 340 });
+  kit.cylinder(tones.stone, [11.6, crest + 3.1, brow - 6.5], 3.5, 1, .95, undefined, .98, 10);
+  const ledge = feet + courses[0] + courses[1] - .02;
+  giantBlock(kit, tones, { x0: 5.4, x1: 10.8, y0: ledge - .7, y1: ledge, z: faceAt(ledge) + 2.6, depth: 3, seed: 350 });
+  hut(kit, [6.1, ledge, faceAt(ledge) + 1.4], 1.9, 1.25, "#e8d9bd", night);
+  hut(kit, [8.6, ledge, faceAt(ledge) + 1.3], 1.4, .95, "#cfa98a", night);
+  const high = feet + courses.slice(0, 4).reduce((a, b) => a + b) - .02;
+  giantBlock(kit, tones, { x0: -9.6, x1: -5.2, y0: high - .7, y1: high, z: faceAt(high) + 2.4, depth: 3, seed: 351 });
+  hut(kit, [-8.4, high, faceAt(high) + 1.2], 1.8, 1.15, "#d9c3a6", night);
+  for (const [x, z, w, h] of [[-3.2, 1.2, 1.5], [3.4, 1.4, 1.8, 1.5], [-5.6, 2.8, 2.4], [6.4, 3.4, 2.1], [-3.4, 5.2, 1], [4.6, 6.2, 1.4], [10, 4, 3], [-10, 3.6, 3.2]])
+    boulder(kit, stone, x, shore(x, z) - .25, z, w, h);
+  for (const [x, z, w] of [[-3.1, brow - 1.4, .8], [3.5, brow - 1.8, 1.1], [-5, brow - 3.4, 1.4], [4.4, brow - 7, .9]]) boulder(kit, stone, x, floor - .1, z, w);
+  for (let i = 0; i < 90; i++) {
+    const up = i % 2, x = (chance(i, 81) - .5) * (up ? 16 : 22), z = up ? brow - 1 - 9 * chance(i, 82) : .8 + 7 * chance(i, 82);
+    if (Math.abs(x) < 1.7) continue;
+    tuft(kit, x, up ? floor : shore(x, z) - .02, z, .5 + .5 * chance(i, 83), ["#8f9a55", "#c9b46c", "#66794c"]);
+  }
+  for (const [x, z, h] of [[-9.5, 1.6, 4], [-11, 2, 3], [12.6, 1.8, 4.4]]) cypress(kit, x, shore(x, z) - .1, z, h, ["#24504a", "#47705a", "#1b3c42"]);
+  for (const [x, z, h, w] of [[-13, 27, 8.4, 2.3], [-17, 30, 5, 1.7], [-3, 34, 6.4, 2.2], [36, 33, 9.4, 3]]) cliff(kit, x, z, sea, sea + h, w, ["#8a7a80", "#665f74", "#9c8a86"], "#6f8046");
+  range(kit, [[-60, 24, 30], [-24, 18, 26], [38, 21, 30], [72, 27, 32]], { z: -58, base: sea, rock: "#5f6f92", seed: 420 });
+}
+
 const posts = {
+  "crag-face": [[-2.5, 2.1, 1.1], [2.7, crest + 1.5, brow - .6], [-3.4, crest + 1.5, brow - .8], [8.2, 6.6, faceAt(5) + 1.9], [-6.2, 11.1, faceAt(9.7) + 1.8], ...sconces],
   "pine-pass": [[-2.4, 2.1, -1.6], [2.1, 2.1, -2], [4, 5.5, -3], [7.2, 4.2, -3.4], [-6.5, 2.1, -1.8], [-3.8, 2, -6]],
   "coast-road": [[-2.5, 2.1, -1.3], [2.4, 2.1, -1.4], [6, 3.6, -12.6], [9.6, 3.6, -12.6], [-9, 2.1, -1.2], [8, 2.1, -1.4]],
   "olive-lane": [[-2.2, 2.1, -1.7], [2.3, 2.1, -1.8], [4, 4.6, -5.6], [6.7, 4.4, -6], [-7.5, 2.4, -6], [9.5, 2.1, -1.8]],
@@ -328,6 +420,50 @@ export const roadSets = {
     other: { wide: { ...framing.wide, eye: [-2.6, 3.7, 8.7] }, tall: { ...framing.tall, eye: [-1.7, 4, 8] } },
   }),
 };
+
+const step = rung => [0, feet + rung * wall.pitch, -wall.lean * rung * wall.pitch];
+const above = (rung, [x, y, z]) => step(rung).map((v, i) => v + [x, y, z][i]);
+roadSets["crag-face"] = {
+  build: cragFace,
+  behind: true,
+  lights: posts["crag-face"].map(at => [...at, 2]),
+  extent: [[-60, 0, -75], [60, 0, 100]],
+  climb: wall,
+  path: [...[4.6, 3.4, 2.2, 1.1].map(z => [0, feet, z]), ...Array.from({ length: wall.rungs + 1 }, (_, i) => step(i)),
+    ...[1, 2, 3, 4, 5, 6].map(d => [0, crest, brow - d])],
+  shots: [
+    { ms: 1400, key: true, at: step(13), follow: .2,
+      wide: { eye: [-7, 1.5, 12.5], aim: [1.6, 7.9, -1], lens: 1 }, tall: { eye: [-4.6, 1.5, 8.4], aim: [.3, 7, -1], lens: 1 } },
+    { ms: 1300, at: step(34), follow: .8,
+      wide: { eye: above(34, [-2.6, 1.2, 1.7]), aim: above(34, [.35, 1, 0]), lens: 1 }, tall: { eye: above(34, [-2.6, 1.2, 1.9]), aim: above(34, [0, 1, 0]), lens: 1 } },
+    { ms: 1900, at: [0, crest, brow - .3], follow: .15,
+      wide: { eye: [-2.5, crest + 2.7, brow - 4.5], aim: [.5, crest + .9, brow], lens: 1 }, tall: { eye: [-1.5, crest + 3, brow - 4.7], aim: [.1, crest + 1, brow], lens: 1 } },
+  ],
+};
+roadSets["crag-face"].views = { main: roadSets["crag-face"].shots[0] };
+
+export function onWall({ set: name, offset }, point) {
+  const { foot, pitch, rungs, lean } = roadSets[name].climb;
+  const height = point.y - foot[1] - offset[1], near = foot[2] + offset[2] - point.z;
+  const weight = smoothing((near + .47) / .47) * smoothing((lean * pitch * rungs + .48 - near) / .48);
+  if (!weight) return point;
+  point.climb = { weight, height, pitch, lean, top: rungs };
+  const away = point.heading - Math.PI;
+  point.heading -= Math.atan2(Math.sin(away), Math.cos(away)) * weight;
+  return point;
+}
+
+export function climbShots({ set: name, offset }, finder) {
+  const add = p => p.map((v, i) => v + offset[i]);
+  return roadSets[name].shots?.map(({ ms, key, at, follow, ...views }) => {
+    const { eye, aim, lens: held } = views[finder.w < finder.h ? "tall" : "wide"], from = add(eye), to = add(aim), mid = add(at);
+    const lens = held * (key && finder.w > finder.h && finder.h < 500 ? 1.3 : 1);
+    const camera = [...from, Math.atan2(to[0] - from[0], from[2] - to[2]), lens, 0];
+    camera[5] = .5 - finder.project({ x: to[0], y: to[1], z: to[2] }, camera).top / finder.h;
+    return { name: "road", ms, key, cut: true, at: mid,
+      camera: (k, point) => camera.map((v, i) => i < 3 ? v + follow * (point[["x", "y", "z"][i]] - mid[i]) : v) };
+  });
+}
 
 export function roadCamera({ set: name, offset: [x, y, z], view }, finder) {
   const { eye, aim, lens: held } = roadSets[name].views[view][finder.w < finder.h ? "tall" : "wide"];

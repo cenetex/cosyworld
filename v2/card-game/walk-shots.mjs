@@ -85,7 +85,7 @@ function roadside(view, middle, next, yaw, pixels, rise) {
     eye[2] + .4 * (point.z - middle.z), yaw, 1, eye[5]];
 }
 
-export function directWalk({ length, visit = 0, kind, gate, cuts, stops = roadStops(cuts), figures = [], place, rests, view, own, painted, sight = { blocks: () => false, tears: () => false } }) {
+export function directWalk({ length, visit = 0, kind, gate, cuts, stops = roadStops(cuts), figures = [], place, rests, view, own, painted, climb, sight = { blocks: () => false, tears: () => false } }) {
   const during = (shot, k) => shotAt({ shots: [{ ...shot, start: 0 }], length }, k * shot.ms);
   function look(shot, camera) {
     const at = k => place(during(shot, k).s);
@@ -163,6 +163,12 @@ export function directWalk({ length, visit = 0, kind, gate, cuts, stops = roadSt
     let after = choose(arriving, option => option.cost + (road ? 0 : jars(before, option)));
     if (first && !road && jars(before, after)) before = choose(leaving, option => option.cost + jars(option, after));
     if (leave && !road && !gate && before.side * after.side < 0) return direct(walkPlan(length, 2, null, null, cuts));
+    if (climb) {
+      const last = road && look(shots.at(-2), shots.at(-2).camera);
+      after = choose(arriving, option => option.cost + (last ? jars(last, option) : 0));
+      Object.assign(arrive, { camera: after.camera, cut: true });
+      return plan;
+    }
     const middle = road && painted && look(road, painted);
     if (middle) {
       if (first) before = choose(leaving, option => option.cost + jars(option, middle));
@@ -189,7 +195,7 @@ export function directWalk({ length, visit = 0, kind, gate, cuts, stops = roadSt
     Object.assign(road, { center: chosenRoad.shot.center, camera: chosenRoad.camera, cut: true });
     return plan;
   }
-  return direct(walkPlan(length, visit, kind, gate, cuts));
+  return direct(walkPlan(length, visit, kind, gate, cuts, climb));
 }
 
 export function loweredEye(camera, point, s, view) {
