@@ -23,14 +23,14 @@ function weaponMatrix(weapon,bone,model,combat) {
     const hand = palm(bone,.045);
     const advance = combat?.weapon === "spear" ? combat.thrust : 0;
     const level = combat?.weapon === "spear" ? combat.level ?? 1 : 0;
-    const ready = toward([-.4,1,.12],[0,.26,1],level);
-    const aim = unit(toward(ready,sub([0,1.26,2.04],hand),advance));
+    const ready = toward(combat ? [-.12,1,-.38] : [-.4,1,.12],[0,.26,1],level);
+    const aim = unit(toward(ready,sub([0,combat?.mark?.[0] ?? 1.26,2.04],hand),advance));
     const side = unit(cross(up,aim)).map(v => v*.75);
     return axes(hand,side,aim.map(v => v*1.51),cross(side,aim));
   }
   const wrist = model.bone("Hand.L");
   const block = combat?.block ?? 0;
-  const normal = unit([combat ? .42-.29*block : .45,.07,1]);
+  const normal = unit([combat ? .42-.29*block : .45,.07+.42*(combat?.bind ?? 0),1]);
   const x = unit(cross(up,normal));
   const at = normal.map((n,i) => .155*n + .32*bone[12+i] + .68*(wrist ?? bone)[12+i]);
   return axes(at,x,cross(normal,x),normal);
