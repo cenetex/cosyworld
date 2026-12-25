@@ -267,7 +267,7 @@ try {
       assert.deepEqual(await pipGroup(page), ["offer:moth shown", "moth shown"], "it fans left of Pip");
       assert.equal(await fold.isVisible(), false);
       assert.equal(await offer.getAttribute("data-unrevealed"), "true", "face down");
-      assert.match(await offer.locator(".card-back").getAttribute("src"), /tarot-back\.webp/u);
+      assert.match(await offer.locator(".card-back").getAttribute("src"), /tarot-back\.(?:avif|webp)/u);
       await tapCard(offer);
       const talk = page.locator('#card-actions [data-action="talk"][data-revealing="false"]');
       assert.equal(await talk.textContent(), "Reveal");
@@ -283,7 +283,7 @@ try {
       assert.ok(await offer.locator(".card-back").isHidden());
       assert.ok(await offer.isHidden());
       assert.equal(await fold.getAttribute("data-face"), "up");
-      assert.match(await fold.evaluate(el => getComputedStyle(el).backgroundImage), /tarot-back\.webp/u);
+      assert.match(await fold.evaluate(el => getComputedStyle(el).backgroundImage), /tarot-back\.(?:avif|webp)/u);
       assert.equal(await offer.getAttribute("aria-pressed"), "false", "a Talk opens no offer by itself");
       await t.ready();
       await openOffer();
@@ -502,7 +502,7 @@ try {
         recordOf(await t.state(), "vale").spread.map((slot) => [slot.card, slot.face]),
         [["arcanum-0", "reward"]],
       );
-      assert.match(await back.getAttribute("src"), /tarot-back\.webp/u);
+      assert.match(await back.getAttribute("src"), /tarot-back\.(?:avif|webp)/u);
       await page.waitForFunction(() => !document.querySelector("#hand [data-revealing]"));
       await page.emulateMedia({ reducedMotion: "reduce" });
       assert.equal(await tarot.getAttribute("data-unrevealed"), "false");
@@ -708,8 +708,8 @@ try {
       await go(gate);
       assert.equal((await t.state()).actors.vale.place, gate);
       assert.equal(await fold.getAttribute("data-face"), "down", "it lies face down on arrival");
-      assert.match(await card.locator(".card-back").getAttribute("src"), /tarot-back\.webp/u);
-      assert.match(await fold.evaluate(el => getComputedStyle(el).backgroundImage), /tarot-back\.webp/u);
+      assert.match(await card.locator(".card-back").getAttribute("src"), /tarot-back\.(?:avif|webp)/u);
+      assert.match(await fold.evaluate(el => getComputedStyle(el).backgroundImage), /tarot-back\.(?:avif|webp)/u);
       assert.ok(await card.evaluate((el, id) => el.parentElement.offsetLeft <
         document.querySelector(`#hand [data-card="${id}"]`).parentElement.offsetLeft, gate), "it fans left of the place");
       assert.equal(await card.getAttribute("data-unrevealed"), "true");

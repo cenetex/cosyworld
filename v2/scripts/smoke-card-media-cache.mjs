@@ -17,7 +17,8 @@ const audioBytes = original.subarray(streams[originalPath].offset);
 const imageBytes = readFileSync(
   new URL(`../card-game/${imagePath}`, import.meta.url),
 );
-const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const fullHash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const digest = (bytes) => fullHash(bytes).slice(0, 16);
 assert.equal(digest(audioBytes), hashes[audioPath]);
 assert.equal(digest(imageBytes), hashes[imagePath]);
 const mediaPaths = new Set([
@@ -117,7 +118,7 @@ async function loadMedia(page) {
           const hash = Array.from(
             new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
             (byte) => byte.toString(16).padStart(2, "0"),
-          ).join("");
+          ).join("").slice(0, 16);
           if (hash !== new URL(url).searchParams.get("v"))
             throw new Error("Media hash changed.");
           return [kind, { url, bytes: bytes.byteLength, hash }];
@@ -312,7 +313,7 @@ try {
         return { status: response.status, etag: response.headers.get("etag") };
       }, unversioned);
       assert.equal(first.status, 200);
-      assert.equal(first.etag, `"${hashes[imagePath]}"`);
+      assert.equal(first.etag, `"${fullHash(imageBytes)}"`);
       phase = `${prefix}:unversioned-repeat`;
       const validated = await page.evaluate(async (url) => {
         const response = await fetch(url);
@@ -348,7 +349,7 @@ try {
         },
         {
           path: `${origin}/card-game/${audioPath}`,
-          hash: hashes[audioPath],
+          hash: fullHash(audioBytes),
           length: audioBytes.length,
         },
       );

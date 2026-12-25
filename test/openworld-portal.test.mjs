@@ -14,6 +14,7 @@ import { realmSite } from "../v2/card-game/realm-scenes.mjs";
 
 vi.mock("../v2/card-game/realms/pond-paint.mjs", () => ({
   painter: gl => ({ mount: mesh => ({ ...mesh, dispose() {} }), render: gl.draw, dispose() {} }),
+  prepainter() {},
 }));
 
 it("keeps the floor model anchored through detail shots and hides it during action", () => {

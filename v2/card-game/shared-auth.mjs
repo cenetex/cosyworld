@@ -5,12 +5,13 @@ const decode = (value) =>
   Uint8Array.from(atob(value.replaceAll("-", "+").replaceAll("_", "/")), (c) =>
     c.charCodeAt(0),
   );
+export const START_WAIT_MS = 6000;
 const encode = (value) =>
   btoa(String.fromCharCode(...new Uint8Array(value)))
     .replaceAll("+", "-")
     .replaceAll("/", "_")
     .replaceAll("=", "");
-export async function request(path, body, headers = {}) {
+export async function request(path, body, headers = {}, wait = 15000) {
   const response = await fetch(path, {
     method: body === undefined ? "GET" : "POST",
     credentials: "same-origin",
@@ -21,7 +22,7 @@ export async function request(path, body, headers = {}) {
       ...(body === undefined ? {} : { "Content-Type": "application/json" }),
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    signal: AbortSignal.timeout(path === "/auth/account" ? 6000 : 15000),
+    signal: AbortSignal.timeout(wait),
   });
   const result = await response.json().catch((error) => {
     if (path === "/auth/account" && response.status === 404)
@@ -112,7 +113,7 @@ export async function passkey(register = false) {
 export async function membersLock(account) {
   if (!account) {
     try {
-      account = await request("/auth/account");
+      account = await request("/auth/account", undefined, {}, START_WAIT_MS);
     } catch {
       return false;
     }

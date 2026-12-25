@@ -20,6 +20,19 @@ const settings = Object.freeze({
   effort: 6,
   phoneSize: 960,
 });
+const opening = Object.freeze({
+  "assets/card-back.webp": 52,
+  "assets/card-back-locked.webp": 52,
+  "assets/arcana/tarot-back.png": 60,
+  "assets/attic/attic-lit.webp": 60,
+  "assets/attic/attic-doused.webp": 60,
+  "assets/pond.png": 60,
+  "assets/station.png": 60,
+  "assets/lamp-card.png": 60,
+  "assets/lamp-card-doused.webp": 60,
+  "assets/shared/characters/vale.png": 70,
+  ...Object.fromEntries(titleLogos.logos.map(({ transparent }) => [transparent, 60])),
+});
 const encodeKeys = ["quality", "alphaQuality", "cardWidth", "effort"];
 const pick = (value) =>
   JSON.stringify(encodeKeys.map((key) => value?.[key] ?? null));
@@ -39,12 +52,12 @@ const files = publicAssets
       !file.startsWith("assets/faces/"),
   )
   .sort();
-const pathFor = (source, size) => {
+const pathFor = (source, size, type = "webp") => {
   const extension = source.split(".").at(-1);
   const name = source
     .replace(/^assets\//, "")
     .slice(0, -(extension.length + 1));
-  return `assets/optimized/${size}/${extension}/${name}.webp`;
+  return `assets/optimized/${size}/${extension}/${name}.${type}`;
 };
 async function writeChanged(file, body) {
   const target = new URL(file, root);
@@ -225,6 +238,12 @@ async function build() {
       phone: phone.path,
       phoneHash: hash(phone.body),
     };
+    if (opening[file])
+      records[file].avif = await avifVariants(file, source, sourceHash, {
+        stage: stageBody,
+        card: cardBody,
+        phone: phone.body,
+      });
   }
 }
 // A painting larger than phoneSize gets a smaller stage for narrow screens:
@@ -271,12 +290,48 @@ async function phoneVariant(
   if (metadata.hasAlpha && fresh) await sameAlpha(source, body, phoneFit);
   return { path, body };
 }
+async function avifVariants(file, source, sourceHash, bodies) {
+  const quality = opening[file];
+  const saved = old?.images?.[file];
+  if (saved?.sourceHash === sourceHash && saved.avif?.quality === quality && !reencode) {
+    const current = await Promise.all(
+      Object.entries(saved.avif.files).map(async ([size, record]) => {
+        try {
+          return (
+            record.path === pathFor(file, size, "avif") &&
+            hash(await readFile(new URL(record.path, root))) === record.hash
+          );
+        } catch {
+          return false;
+        }
+      }),
+    );
+    if (current.every(Boolean)) return saved.avif;
+  }
+  if (check) throw new Error(`Image AVIF output changed: ${file}`);
+  const made = {};
+  for (const [size, webp] of Object.entries(bodies)) {
+    if (size !== "stage" && webp === bodies.stage) continue;
+    const { width, height } = await sharp(webp).metadata();
+    const body = await sharp(source)
+      .resize({ width, height, fit: "fill" })
+      .avif({ quality, effort: settings.effort })
+      .toBuffer();
+    if (body.length >= webp.length) continue;
+    const path = pathFor(file, size, "avif");
+    await writeChanged(path, body);
+    made[size] = { path, hash: hash(body) };
+  }
+  return { quality, files: made };
+}
 await Promise.all(Array.from({ length: 2 }, build));
 const expectedOptimized = new Set();
-for (const record of Object.values(records))
+for (const record of Object.values(records)) {
   for (const key of ["stage", "card", "phone"])
     if (record[key]?.startsWith("assets/optimized/"))
       expectedOptimized.add(record[key]);
+  for (const { path } of Object.values(record.avif?.files ?? {})) expectedOptimized.add(path);
+}
 async function walkOptimized(relDir) {
   let entries;
   try {

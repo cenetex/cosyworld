@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { glState } from "../v2/card-game/render/tracing.mjs";
+import { glState, link, prelink } from "../v2/card-game/render/tracing.mjs";
+import { pen } from "../v2/card-game/render/surface-ink.mjs";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -59,4 +60,43 @@ it("skips only a repeated empty bind on the same unit", () => {
   lose();
   gl.bindTexture(1, null);
   expect(bound).toHaveBeenCalledTimes(6);
+});
+
+const recorder = (own = {}) => {
+  let made = 0;
+  const calls = [], canvas = { width: 40, height: 60, addEventListener() {} };
+  return new Proxy({ canvas, calls, ...own }, { get: (t, k) => {
+    if (k in t) return t[k];
+    if (/^[A-Z0-9_]+$/.test(k)) return k;
+    return (...args) => {
+      calls.push([k, ...args]);
+      if (k === "getProgramParameter" || k === "getExtension") return true;
+      return /^create/.test(k) ? { id: ++made } : k === "getParameter" ? 0 : undefined;
+    };
+  } });
+};
+const count = (gl, name) => gl.calls.filter(([k]) => k === name).length;
+
+it("uses a program that was started early once and reads its status late", () => {
+  const gl = recorder();
+  prelink(gl, ["v", "a"], ["v", "b"]);
+  prelink(gl, ["v", "a"]);
+  expect([count(gl, "linkProgram"), count(gl, "getProgramParameter")]).toEqual([2, 0]);
+  const first = link(gl, "v", "a");
+  expect([count(gl, "linkProgram"), count(gl, "getProgramParameter")]).toEqual([2, 1]);
+  expect(link(gl, "v", "a")).not.toBe(first);
+  expect(count(gl, "linkProgram")).toBe(3);
+});
+
+it("binds the stroke poses for a portrait after the scene has cleared their unit", () => {
+  const gl = recorder();
+  const path = { id: "brow", kind: "face", points: [0, 1, 2], width: 2, color: "#102030" };
+  const ink = pen(gl)([{ material: 0, vao: {}, count: 3, paths: [path] }]);
+  const poses = gl.calls.filter(([k, , texture]) => k === "bindTexture" && texture).at(-1)[2];
+  gl.calls.length = 0;
+  ink.draw({ frame: { width: 40, height: 60 }, weight: 1, glow: 0, pencil: false }, 50, 60);
+  const drawn = gl.calls.findIndex(([k]) => k === "drawElements");
+  const units = gl.calls.map(([k, ...args]) => k === "bindTexture" ? args[1] : undefined);
+  expect(units.slice(0, drawn).filter(t => t !== undefined)).toEqual([poses]);
+  expect(units.slice(drawn).filter(t => t !== undefined)).toEqual([null]);
 });

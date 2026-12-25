@@ -44,7 +44,7 @@ async function checkImage(page, selector, source, width) {
     ),
   );
   assert.ok(
-    result.src.includes(source.split("/").at(-1).replace(".png", ".webp")),
+    result.src.includes(source.split("/").at(-1).replace(".png", ".avif")),
   );
 }
 try {

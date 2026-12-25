@@ -3,7 +3,7 @@ import { greekCast, greekVariants } from "./greek-models.mjs";
 import { modelFamily } from "./stage-cast.mjs";
 import { voidSeed } from "./void-models.mjs";
 import { storyPortrait } from "./greek-stage.mjs";
-import { wornAccessories } from "./shore-accessories.mjs";
+import { wornAccessories } from "./shore-wear.mjs";
 
 const sources = new WeakMap();
 const tiles = new Map(), retryAt = new Map();

@@ -424,8 +424,28 @@ function floorAt(region) {
 }
 
 const roadId = ({ key, at }) => at ? key + "/" + at : key;
-let atlas;
-function survey() {
+let atlas, mapping;
+function chart() {
+  try {
+    mapping ??= survey();
+    const { done, value } = mapping.next();
+    if (done) atlas = value;
+  } catch (error) {
+    mapping = null;
+    throw error;
+  }
+}
+function mapped() {
+  while (!atlas) chart();
+  return atlas;
+}
+export async function surveyLand(breathe) {
+  while (!atlas) {
+    chart();
+    await breathe();
+  }
+}
+function* survey() {
   const fields = new Map(), roads = new Map(), clear = new Map(), cliffs = new Map(), walks = new Map();
   // How high land may stand under each camera's line to the walk.
   const sights = new Map();
@@ -453,6 +473,7 @@ function survey() {
   }
   const filmed = new Set();
   for (const { from, to, kind, points, sign, link, voyage, at, floor } of corridors()) {
+    yield;
     const startLand = landscape(at ?? from), endLand = landscape(at ?? to);
     const mask = new Map();
     const road = { key: from + "/" + to, start: district(at ?? from), finish: district(at ?? to),
@@ -544,6 +565,7 @@ function survey() {
       }
     }
   }
+  yield;
   for (const { from, to } of realmPaths.values()) {
     if (!berth(from, to)) continue;
     const route = joinSites(routeSite(from), routeSite(to));
@@ -557,6 +579,7 @@ function survey() {
       }
     }
   }
+  yield;
   for (const id of ["greek-jocasta-rooms", "ruby-high-cafeteria", "ruby-high-courtyard"]) {
     const [x, y, z] = worldOrigin(routeSite(id));
     for (let a = Math.floor((x - 5.3) / step); a <= Math.ceil((x + 5.3) / step); a++)
@@ -630,14 +653,13 @@ function survey() {
   return { fields, roads, clear, cliffs, walks, sights, stages, views, thebes, districts, cuts, vaults, terraces, grade: junction(roads.values()) };
 }
 
+let heights = {};
 export function solarTerraces() {
-  atlas ??= survey();
-  return atlas.terraces;
+  return mapped().terraces;
 }
 
 export function countryside(joins, origin, seed, approaches = [], aloftView = false) {
-  atlas ??= survey();
-  const { grade, clear } = atlas;
+  const { grade, clear } = mapped();
   const fields = new Map(), roll = samples(seed, "country")("uplands");
   function sample([x, , z], phase = 0) {
     const i = Math.round(x / step), j = Math.round(z / step);
@@ -739,7 +761,8 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
   const isSteep = c => c?.region === "greek" && steepForm(c.form);
   // Greek scarp heights come from the shared atlas alone, never from which
   // cells this view happens to hold, so ground stays put when roads change.
-  const raw = new Map(), settled = new Map();
+  if (heights.seed !== seed) heights = { seed, raw: new Map(), settled: new Map() };
+  const { raw, settled } = heights;
   function scarpAt(a, b) {
     const k = key(a, b);
     if (raw.has(k)) return raw.get(k);
@@ -771,8 +794,10 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
   }
   const slopeAt = (a, b) => Math.max(0, ...ring.slice(0, 4).map(([i, j]) => scarp(a + i, b + j))
     .filter(n => n != null).map(n => Math.abs(n - scarp(a, b)) / step));
-  function draw(kit) {
+  function* steps(kit) {
+    let count = 0;
     for (const cell of fields.values()) {
+      if (++count % 64 === 0) yield;
       const { u, v, a, b, y, region } = cell;
       cell.steep = isSteep(cell);
       const d = Math.sqrt(cell.dist);
@@ -809,11 +834,13 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
       }
     }
     for (const cell of fields.values()) {
+      if (++count % 256 === 0) yield;
       if (!cell.steep || cell.sand) continue;
       cell.slope = slopeAt(cell.a, cell.b);
       cell.color = rockTone(cell.color, cell.slope, cell.u, cell.v);
     }
     for (const [k, cell] of fields) {
+      if (++count % 64 === 0) yield;
       const { u, v, a, b, region, sand } = cell;
       if (cell.sky > .02 || cell.slope > 1.25) continue;
       if (sand && cell.wet && cell.form === "coast" && cell.dist>63 && roll(a,b+21)>.968 && !reserved(u-3,u+4,-1,5,v-3,v+3)) {
@@ -867,6 +894,7 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
       return runs.filter(run => run.points.length > 1);
     };
     for (const road of roads) {
+      yield;
       // A voyage between two docks is sailed: the sea between them stays open water.
       if (road.voyage) continue;
       kit.phase?.(phases.get(road.key));
@@ -932,8 +960,10 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
       } else trail(kit, road, surface, seed, grade);
       kit.phase?.(0);
     }
+    yield;
     if (aloftSea) cloudSea(kit, { terraces, seed });
     for (const [k, p] of fields) {
+      if (++count % 64 === 0) yield;
       const q = fields.get(k + 1), r = fields.get(k + 65537), s = fields.get(k + 65536);
       if (!q || !r || !s) continue;
       const corners = [p, q, r, s];
@@ -958,6 +988,10 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
         undefined, corners.map(c => c.color));
     }
     kit.phase?.(0);
+  }
+  function draw(kit) {
+    const work = steps(kit);
+    while (!work.next().done);
   }
   const rooms = atlas.vaults.map(point => point.map((v, i) => v - origin[i]));
   function clearance(site) {
@@ -1020,5 +1054,5 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
   // Only the walking corridors, without the camera lines: what a terrace
   // floor must still give way to.
   const walkway = (l, r, low, high, b, f) => blocked(l, r, low, high, b, f, atlas.walks);
-  return { blocked, clearance, draw, setback, walkway };
+  return { blocked, clearance, draw, steps, setback, walkway };
 }

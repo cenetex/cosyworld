@@ -1,4 +1,4 @@
-import { link } from "./render/tracing.mjs";
+import { link, prelink } from "./render/tracing.mjs";
 import { stageInk } from "./stage-ink.mjs";
 import { cityGrade } from "./city-grades.mjs";
 import { blackFog, fogUniforms, setFog } from "./black-fog.mjs";
@@ -161,6 +161,7 @@ export function inkPainter(gl, weak) {
   const fallback = stageInk(gl, weak);
   const linesOnly = inkLinesOnly();
   if (!gl) return fallback;
+  prelink(gl, [screen, paint]);
   // Note the scene's own colour and depth targets as the renderer makes them.
   const sizes = new WeakMap(), targets = new Map();
   let bound = null, frame = null;

@@ -16,8 +16,9 @@ const coordinateRoom = (resident) =>
     : null;
 export const isCoordinateResident = (id) =>
   numberOf(coordinateRoom(id)) > 7;
+const inElysium = (id) => typeof id === "string" && id.startsWith("elysium-");
 function coordinateEntityRoom(id) {
-  if (typeof id !== "string" || !id.startsWith("elysium-")) return null;
+  if (!inElysium(id)) return null;
   return frontierEntityRoom(id) ?? (numberOf(id) ? id : packDefinition("elysium").avatars[id]?.home);
 }
 
@@ -68,7 +69,7 @@ export function observatoryCoordinates(world, actor) {
 }
 
 export function coordinateEntityActive(world, id) {
-  if (typeof id !== "string" || !id.startsWith("elysium-")) return true;
+  if (!inElysium(id)) return true;
   const number = numberOf(coordinateEntityRoom(id));
   return number === null || voidRoomOpen(world, number);
 }

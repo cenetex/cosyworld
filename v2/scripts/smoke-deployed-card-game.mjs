@@ -32,7 +32,7 @@ async function download(url, { headers, timeout }) {
 }
 
 const head = (page) =>
-  page.replace(/^ *<(?:link rel="(?:stylesheet|modulepreload|preload)"|script type="module").*\n/gmu, "");
+  page.replace(/^ *<(?:link rel="(?:stylesheet|modulepreload|preload|cosy-later)"|script type="module").*\n/gmu, "");
 const targets = process.argv.slice(2);
 const known =
   process.env.COSYWORLD_SMOKE_MANIFEST &&

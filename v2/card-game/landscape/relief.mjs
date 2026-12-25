@@ -85,7 +85,7 @@ export function heightField({ left, right, back, front, step }, elevation) {
   // With `follow`, each cell is split along the diagonal its colours and
   // heights change least across, so paths and banks run as smooth slants
   // instead of square steps.
-  function draw({ quad }, { material, uv, light = 1, pigment, follow = false }) {
+  function* steps({ quad }, { material, uv, light = 1, pigment, follow = false }) {
     const vertex = (i, j) => [i * step, y(i, j), j * step];
     const swatches = pigment && [];
     const tones = new Float64Array(heights.length);
@@ -112,6 +112,7 @@ export function heightField({ left, right, back, front, step }, elevation) {
     };
     const apart = (p, q) => Math.hypot(...p.map((n, k) => n - q[k]));
     for (let j = back; j < front; j++) {
+      yield;
       for (let i = left; i < right; i++) {
         const points = corners(vertex, i, j);
         if (points.every(([, h]) => h < -0.002)) continue;
@@ -137,7 +138,11 @@ export function heightField({ left, right, back, front, step }, elevation) {
       }
     }
   }
-  return { surface, draw };
+  function draw(kit, style) {
+    const work = steps(kit, style);
+    while (!work.next().done);
+  }
+  return { surface, draw, steps };
 }
 
 export function tile([a, b, c, d], i, j) {
