@@ -21,9 +21,9 @@ export function handMotion(nodes) {
       const reach = pose?.reach ?? 0, bow = pose?.weapon === "bow", spear = pose?.weapon === "spear";
       for (const side of ["L", "R"]) {
         const rest = held?.[side] ? handShapes.grip : handShapes.relaxed;
-        const ready = side === "L" ? (bow ? handShapes.grip : handShapes.fist) : bow || spear ? handShapes.grip : handShapes.fist;
-        const asked = pose?.["Grasp." + side];
-        for (let i = 0; i < 3; i++) shape[side][i] = asked?.[i] ?? rest[i] + (ready[i] - rest[i]) * reach;
+        const full = held?.[side] || bow || spear && side === "R";
+        const ready = full ? handShapes.grip : handShapes.fist;
+        for (let i = 0; i < 3; i++) shape[side][i] = pose?.["Grasp." + side]?.[i] ?? rest[i] + (ready[i] - rest[i]) * reach;
       }
     },
     rotation(i) {
