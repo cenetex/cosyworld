@@ -96,6 +96,29 @@ it.each(people)("lets %s open and close each hand", async (_, load) => {
   rig.dispose();
 });
 
+it.each(people)("hangs the hands of %s by the thighs, palms in", async (_, load) => {
+  const rig = await shoreRig(gl, await load());
+  if (rig.clips.has("Ground Idle")) for (const time of [0, 1.5]) {
+    rig.pose(time, "Ground Idle");
+    for (const [side, inward] of [["R", 1], ["L", -1]]) {
+      const m = rig.bone("Hand." + side), along = k => m.slice(4 * k, 4 * k + 3).map((v, _, all) => v / Math.hypot(...all));
+      expect(along(1)[1]).toBeLessThan(-.9);
+      expect(along(2)[0] * inward).toBeGreaterThan(.75);
+      expect(along(2)[1]).toBeLessThan(.2);
+    }
+  }
+  rig.dispose();
+});
+
+it("opens a seated hand once it lets go of the lamp", async () => {
+  const buffer = await people.find(([name]) => name === "ada")[1](), rig = await shoreRig(gl, buffer);
+  const palm = () => { rig.pose(0, "Idle"); return rig.bone("Hand.L").slice(8, 11); };
+  expect(palm()[1]).toBeGreaterThan(.3);
+  rig.holding.empty = 1;
+  expect(palm()[1]).toBeLessThan(-.8);
+  rig.dispose();
+});
+
 const tones = ["calm", "warm", "amused", "guarded", "angry", "afraid", "sad", "shocked", "question", "refusal", "listen", "wait"];
 const talks = tones.flatMap(tone => {
   const found = new Map();

@@ -103,7 +103,7 @@ def school_legs(body, trim, recipe, tags):
         calf = np.array([[x, 6, z], [x, 14, z], [x + .2*lean, 24, z - .9], [x + .3*lean, 33, z - 2.1],
                          [x - .5*lean, 40, z - 2.4], np.array(knee) + [.4*lean, -10, -1.4], knee])
         girth = [3.8, 3.5, 4, 5.1, 5.7, 5, 4.9]
-        cover = {"lyra": 45, "ruby": 37, "indra": 14, "mika": 6}[role]
+        cover = {"lyra": 45, "ruby": 37, "indra": 14, "mika": 10}[role]
         rise = np.unique([cover, *calf[calf[:, 1] > cover, 1]])
         trim.cord(np.column_stack([np.interp(rise, calf[:, 1], calf[:, i]) for i in range(3)]),
                   np.interp(rise, calf[:, 1], girth), skin, shin, 12)
@@ -124,7 +124,7 @@ def school_legs(body, trim, recipe, tags):
             continue
         sock = "f4f4ff" if role == "lyra" else trousers
         hem = {"lyra": 48, "ruby": 40, "indra": 19}[role]
-        rise = np.linspace(7, hem, 7)
+        rise = np.linspace(10, hem, 7)
         path = np.column_stack([np.interp(rise, calf[:, 1], calf[:, i]) for i in range(3)])
         snug = np.interp(rise, calf[:, 1], girth) + .42
         snug[-1] += .25
