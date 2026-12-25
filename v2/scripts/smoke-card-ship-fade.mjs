@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
-import { decodeSave, encodeSave } from "../card-game/world.mjs";
+import { decodeSave, encodeSave, legalActions } from "../card-game/world.mjs";
 import { profiles } from "../card-game/memory.mjs";
 import { isCourse, moveTransport, setCourse, summonTransport } from "../card-game/pack-transport.mjs";
 import { stowProvisions } from "../../test/helpers/provisions.mjs";
@@ -14,6 +14,7 @@ import { openDoorStart } from "../../test/helpers/open-door.mjs";
 import {
   readyActionButton,
   revealCard,
+  clearSelection,
   selectCard,
 } from "./card-browser-helpers.mjs";
 
@@ -120,7 +121,7 @@ try {
         requestAnimationFrame(tick);
       });
     const wait = async () => {
-      await page.keyboard.press("Escape");
+      await clearSelection(page);
       await selectCard(page, "mara");
       // Repeating the same choice offers Sleep. Lower and reselect Mara
       // through the card controls to restore a single-turn Wait.
@@ -134,7 +135,9 @@ try {
       // revealing finishes the words; only a ready button plays Wait.
       const action = readyActionButton(page, "wait").first();
       await action.waitFor();
-      const label = (await ship()).dock === away ? "Wait for ship" : "Wait";
+      const now = decodeSave(await page.evaluate((key) => localStorage.getItem(key), key));
+      const label = legalActions(now, "mara").some((a) => a.kind === "wait" && a.waitingForShip)
+        ? "Wait for ship" : "Wait";
       assert.equal(await action.getAttribute("aria-label"), label);
       await action.click();
       // Settled: the hand shows the play's revision, the overlay has no fade
@@ -280,10 +283,13 @@ try {
       stowProvisions(next, vessel);
       assert(isCourse(next, vessel, destination, bard));
       setCourse(next, vessel, destination);
+      next.revision = 1 + Number(await page.locator("#hand").getAttribute("data-presented-revision"));
       await page.evaluate(({ key, newValue }) => {
         localStorage.setItem(key, newValue);
         window.dispatchEvent(new StorageEvent("storage", { key, newValue }));
       }, { key, newValue: encodeSave(next) });
+      await page.waitForFunction((revision) =>
+        document.querySelector("#hand").dataset.presentedRevision === String(revision), next.revision);
     }
     for (let n = 0; n < 32 && (await ship()).dock === place; n++)
       fade = await wait();
