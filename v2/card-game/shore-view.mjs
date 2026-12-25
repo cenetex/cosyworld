@@ -399,8 +399,12 @@ export function createShoreView({
     const at = u => path.mark("vale", trip.leg, u, close), point = at(end);
     const rest = wideFrame(path.camera({ leg: trip.leg, u: end, departureSlot: 0, lastSlot: 0 }, w, h, floor), point.y, w, h);
     const splats = await surveyScene(made, point, breathe);
-    return { w, h, shots: await findVistas(splats, { id: site.id, point, before: at(before),
+    return { id: site.id, w, h, shots: await findVistas(splats, { id: site.id, point, before: at(before),
       rest, view: viewfinder(w, h, floor) }, breathe) };
+  }
+  function filmable() {
+    const { scenery } = gpu;
+    return scenery?.vistas && scenery.vistas.id !== state.id ? { ...scenery, vistas: null } : scenery;
   }
   function prepareAhead(device, site, local, terrain) {
     const key = landscapeKey(site, local, terrain);
@@ -601,7 +605,7 @@ export function createShoreView({
   }
   function setOut(w, h, floor, slots, steps) {
     const figures = bystanders(state, walk, groupClose(w, h, floor));
-    walk.plan = { w, h, ...planTrip(walk, state.region, { w, h, floor, slots, figures }, gpu.scenery, walk.visit, steps) };
+    walk.plan = { w, h, ...planTrip(walk, state.region, { w, h, floor, slots, figures }, filmable(), walk.visit, steps) };
     stage.dispatchEvent(new CustomEvent("shore-set-out", { detail: { ms: walk.plan.ms } }));
   }
   function frameScene(base, now, w, h, floor) {
