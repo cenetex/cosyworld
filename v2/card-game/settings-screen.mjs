@@ -75,6 +75,7 @@ function readSettings(tip, packs) {
     signedIn: Boolean(hostedVoices().state.signed_in),
     shared: Boolean(named("Sign out")),
     backup: $("local-settings").hidden ? null : words("local-save-status"),
+    otherSave: $("local-export")?.dataset.other,
     newGame: !$("new-game").hidden,
     table: words("table-slot"),
     build: words("build-info"),
@@ -85,6 +86,7 @@ function readSettings(tip, packs) {
 }
 
 const runs = {
+  exportOther: () => $("local-export").dispatchEvent(new Event("export-other")),
   privacy: () => open("/privacy"),
   download: () => open("/download"),
   volume: ({ value }) => {

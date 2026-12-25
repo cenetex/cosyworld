@@ -193,8 +193,8 @@ function dealt(s) {
         bench("scroll"),
         true,
         "",
-        [act("Save backup", "#local-export")],
-        { info: s.backup },
+        [act("Save backup", "#local-export"), ...(s.otherSave ? [act("Export other save", "exportOther")] : [])],
+        { info: s.backup || s.otherSave },
       ),
     s.backup !== null &&
       card("restore", "Restore backup", bench("scroll"), true, "", [

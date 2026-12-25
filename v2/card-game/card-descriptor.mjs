@@ -11,7 +11,7 @@ function node(tag, text, className) {
 }
 const artwork = new WeakMap();
 const nativeActions = new WeakMap();
-const actionButton = (label, index) =>
+export const actionButton = (label, index) =>
   node("button", label, index ? "card-action" : "card-primary");
 export const playButtonLabel = (button) =>
   nativeActions.get(button)?.label ?? button.textContent;

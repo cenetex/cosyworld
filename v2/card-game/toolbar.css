@@ -623,3 +623,19 @@ body.local-app #shared-worlds-button {
   color: #d2cbc1;
   cursor: pointer;
 }
+
+body:has(> #local-settings) > :is(main, .topbar) { display: none; }
+body > #local-settings {
+  margin: auto;
+  width: min(28rem, 94vw);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  font-size: .9rem;
+  color: var(--muted);
+}
+body > #local-settings h3 { grid-column: 1 / -1; margin: 0; font: 2rem Georgia, serif; color: var(--gold); }
+body > #local-settings button { padding-inline: 8px; }
+body > #local-settings button:nth-of-type(odd) { color: var(--ink); }
