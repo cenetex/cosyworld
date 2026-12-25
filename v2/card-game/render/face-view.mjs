@@ -741,7 +741,9 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], b
 
   let calm = null;
 
-  function warp(a, b, c, out) {
+  const at = new Float64Array(3);
+  function warp(out) {
+    const a = at[0], b = at[1], c = at[2];
     const front = smooth(2, 5.6, c);
     if (!front) {
       out[0] = a;
@@ -799,14 +801,13 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], b
     out[2] = c + front * dz;
   }
 
-  const p = [0, 0, 0],
-    u = [0, 0, 0],
-    v = [0, 0, 0];
+  const p = new Float64Array(3), u = new Float64Array(3), v = new Float64Array(3);
   if (muzzle) {
     calm = calmOutline(midline.map((i) => {
-      const at = [position[3 * i] * 100 + 7.90465064, position[3 * i + 1] * 100 - 163.98259427, position[3 * i + 2] * 100 - 0.22925112];
-      const b = dot(up, ...at);
-      warp(dot(right, ...at), b, dot(forward, ...at), p);
+      const raw = [position[3 * i] * 100 + 7.90465064, position[3 * i + 1] * 100 - 163.98259427, position[3 * i + 2] * 100 - 0.22925112];
+      const b = dot(up, ...raw);
+      at.set([dot(right, ...raw), b, dot(forward, ...raw)]);
+      warp(p);
       return { b, y: p[1], z: p[2] };
     }), muzzle);
   }
@@ -819,7 +820,10 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], b
     const y = dot(up, a, b, c);
     if (z <= 2 || y > 3.6 * height) continue;
     const x = dot(right, a, b, c);
-    warp(x, y, z, p);
+    at[0] = x;
+    at[1] = y;
+    at[2] = z;
+    warp(p);
     if (p[0] === x && p[1] === y && p[2] === z) continue;
     for (let k = 0; k < 3; k++)
       position[i + k] +=
@@ -835,13 +839,14 @@ export function shapePortrait(position, normal, { yaw, pitch }, face = [1, 1], b
     const tx = Math.abs(n) > Math.abs(m) ? n : m;
     const ty = Math.abs(n) > Math.abs(m) ? 0 : -l;
     const tz = Math.abs(n) > Math.abs(m) ? -l : 0;
-    warp(x + step * tx, y + step * ty, z + step * tz, u);
-    warp(
-      x + step * (m * tz - n * ty),
-      y + step * (n * tx - l * tz),
-      z + step * (l * ty - m * tx),
-      v,
-    );
+    at[0] = x + step * tx;
+    at[1] = y + step * ty;
+    at[2] = z + step * tz;
+    warp(u);
+    at[0] = x + step * (m * tz - n * ty);
+    at[1] = y + step * (n * tx - l * tz);
+    at[2] = z + step * (l * ty - m * tx);
+    warp(v);
     for (let k = 0; k < 3; k++) {
       u[k] -= p[k];
       v[k] -= p[k];
