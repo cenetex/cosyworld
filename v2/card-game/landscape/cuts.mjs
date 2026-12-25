@@ -12,6 +12,7 @@ const roadShots = new Map([
   ["greek-corinth/greek-road-isthmian-grove", { set: "olive-lane" }],
   ["greek-areopagus/greek-road-troezen-coast", { set: "coast-road" }],
   ["greek-cithaeron-shrine/greek-road-cithaeron-eleusis", { set: "pine-pass" }],
+  ["greek-road-scythia/greek-scythian-crag", { set: "crag-face", top: "greek-scythian-crag" }],
   ["greek-athens/greek-road-potters-lane", { set: "olive-lane", view: "other" }],
 ]);
 const pair = (a, b) => [a, b].sort().join("/");

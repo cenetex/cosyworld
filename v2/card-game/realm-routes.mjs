@@ -9,7 +9,7 @@ import { worldOrigin as compass } from "./landscape/bearings.mjs";
 import { sceneLink, scenes } from "./shore-scenes.mjs";
 import { bearing, countryRoad, cutTrack, exitWalk, inView, laneAngle, legWalk, roadShot } from "./landscape/cuts.mjs";
 import { gather, placeSets } from "./landscape/sets.mjs";
-import { roadCamera, roadSets } from "./landscape/road-sets.mjs";
+import { onWall, roadCamera, roadSets } from "./landscape/road-sets.mjs";
 import { berth, berthShift, gangplank } from "./landscape/gangplank.mjs";
 import { gateway, throughGate } from "./landscape/gateways.mjs";
 import { bankHeight, quayHeight, smoothStep } from "./landscape/surfaces.mjs";
@@ -92,9 +92,14 @@ function settle() {
   const placed = placeSets(gather(spots.keys(), joins), key => spots.get(key), landOf);
   const south = Math.min(...[...placed].flatMap(([key, shift]) => spots.get(key).map(p => p[2] + shift[2])));
   const extent = name => roadSets[name].extent;
-  const roads = placeSets(Object.keys(roadSets).map(name => [name]), extent, () => 1);
-  const north = Math.max(...[...roads].flatMap(([name, shift]) => extent(name).map(p => p[2] + shift[2])));
-  roadShifts = new Map([...roads].map(([name, [x, y, z]]) => [name, [x, y, z + south - north - apart]]));
+  const north = Math.max(...[...placed].flatMap(([key, shift]) => spots.get(key).map(p => p[2] + shift[2])));
+  roadShifts = new Map();
+  for (const behind of [false, true]) {
+    const roads = placeSets(Object.keys(roadSets).filter(name => !!roadSets[name].behind === behind).map(name => [name]), extent, () => 1);
+    const depths = [...roads].flatMap(([name, shift]) => extent(name).map(p => p[2] + shift[2]));
+    const move = behind ? north + apart - Math.min(...depths) : south - apart - Math.max(...depths);
+    for (const [name, [x, y, z]] of roads) roadShifts.set(name, [x, y, z + move]);
+  }
   return placed;
 }
 const apart = 320;
@@ -368,7 +373,8 @@ function cutTrip(a, b, kind) {
   if (through) {
     const [x, , z] = roadOrigin(through.set), offset = [x - origin[0], 0, z - origin[2]];
     const points = roadSets[through.set].path.map(p => p.map((v, i) => v + offset[i]));
-    shots.push({ points: routeSign(a.id, b.id) > 0 ? points : points.reverse() });
+    const onward = through.top ? b.id === through.top : routeSign(a.id, b.id) > 0;
+    shots.push({ points: onward ? points : points.reverse() });
     road = { set: through.set, view: through.view ?? "main", offset };
   }
   shots.push({ points: local(back.points.reverse()), open: open(b.id, back) });
@@ -382,8 +388,14 @@ function cutTrip(a, b, kind) {
     paths: [{ from: a.id, to: b.id, points, follow: true }],
     mark(id, leg, u, close = 0) {
       const lead = film.point(u, close);
+      const { i, t } = film.at(u), wall = i === 1 && road && roadSets[road.set].climb;
+      if (wall) {
+        const point = id === "vale" ? lead : film.point(u, close, .92);
+        if (id !== "vale") point.x += (id === "keeper" ? 1 : -1) * wall.beside;
+        return onWall(road, point);
+      }
       if (id === "vale") return lead;
-      const { i, t } = film.at(u), last = i === shots.length - 1;
+      const last = i === shots.length - 1;
       const rest = !i ? 1 - smoothStep(t / .25) : last ? smoothStep((t - .75) / .25) : 0;
       const point = film.point(u, close, .92 * (1 - rest));
       const side = id === "keeper" ? 1 : -1;

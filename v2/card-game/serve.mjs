@@ -126,6 +126,7 @@ function embedPlayerPath(pathname, searchParams) {
 export function createServer({
   assetRoot = new URL("./", import.meta.url),
   assetList = publicAssets,
+  page = "index.html",
 } = {}) {
   const assets = new Map(
     assetList.map(({ file, contentType, source = file, offset = 0 }) => {
@@ -134,13 +135,13 @@ export function createServer({
       return [`/${file}`, { file, contentType, source, offset }];
     }),
   );
-  assets.set("/", assets.get("/index.html"));
-  assets.set("/pip", assets.get("/index.html"));
-  assets.set("/pip/", assets.get("/index.html"));
-  assets.set("/embed", assets.get("/index.html"));
-  assets.set("/embed/", assets.get("/index.html"));
-  assets.set("/embed/pip", assets.get("/index.html"));
-  assets.set("/embed/pip/", assets.get("/index.html"));
+  assets.set("/", assets.get(`/${page}`));
+  assets.set("/pip", assets.get(`/${page}`));
+  assets.set("/pip/", assets.get(`/${page}`));
+  assets.set("/embed", assets.get(`/${page}`));
+  assets.set("/embed/", assets.get(`/${page}`));
+  assets.set("/embed/pip", assets.get(`/${page}`));
+  assets.set("/embed/pip/", assets.get(`/${page}`));
   assets.set("/privacy", assets.get("/privacy.html"));
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");
@@ -156,7 +157,7 @@ export function createServer({
     const authoring = pathname === "/make" || pathname === "/make/";
     const embedded = pathname === "/embed" || pathname.startsWith("/embed/");
     const path = authoring
-      ? "/index.html"
+      ? `/${page}`
       : pathname.startsWith("/card-game/")
         ? pathname.slice("/card-game".length)
         : pathname;
@@ -252,7 +253,7 @@ export function createServer({
             : playPolicy,
         "Referrer-Policy": "no-referrer",
       };
-      if (asset.file === "index.html") {
+      if (asset.file === page) {
         const source = await handle.readFile();
         if (asset.offset > source.length)
           throw new RangeError("The public asset offset exceeds its source.");
@@ -283,7 +284,7 @@ export function createServer({
       const media = isMedia(asset.contentType);
       headers.ETag = media ? etag : `W/${etag}`;
       headers["Cache-Control"] =
-        url.search === `?v=${hash}`
+        /^\?v=[0-9a-f]{16,}$/u.test(url.search) && hash.startsWith(url.search.slice(3))
           ? "public, max-age=31536000, immutable"
           : "public, no-cache";
       if (media) headers["Accept-Ranges"] = "bytes";
@@ -340,7 +341,9 @@ export function createServer({
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const port = Number(process.env.COSYWORLD_CARD_PORT || 4177);
-  const server = createServer();
+  const page = process.env.COSYWORLD_CARD_BUNDLE === "1" ? "bundle/index.html" : undefined;
+  const { bundleAssets } = page ? await import("../scripts/build-card-bundle.mjs") : {};
+  const server = createServer({ page, assetList: page && [...publicAssets, ...bundleAssets()] });
   server.on("error", (error) => {
     console.error(error.message);
     process.exitCode = 1;

@@ -92,7 +92,7 @@ describe("card media URLs", () => {
     for (const path of ["assets/station.png", "assets/music/station-1.mp3"]) {
       const bytes = readFileSync(new URL(path, root));
       expect(hashes[path]).toBe(
-        createHash("sha256").update(bytes).digest("hex"),
+        createHash("sha256").update(bytes).digest("hex").slice(0, 16),
       );
     }
   });

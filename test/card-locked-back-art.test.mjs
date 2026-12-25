@@ -57,7 +57,7 @@ test("the native locked lid and both responsive copies have current published ha
     assert.equal(bytes.length, record.bytes);
     assert.equal(digest, record.sha256);
     assert.equal(digest, entry[`${size}Hash`]);
-    assert.equal(digest, media[record.file]);
+    assert.equal(digest.slice(0, 16), media[record.file]);
     assert.equal(
       publicAssets.filter(({ file }) => file === record.file).length,
       1,

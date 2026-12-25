@@ -440,7 +440,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
         ? sideWalk(actor, point, camera, rect, floor, now)
         : { point };
     } else if (step && traveler) {
-      const { u, s, gait } = step;
+      const { u, q = step.s, gait } = step;
       const point = (trip.route ?? region).mark(id === state.traveler ? "vale" : "keeper", trip.leg, u, close);
       if (trip.route && id !== state.traveler) {
         const gap = Math.min(.09, .28 / point.length);
@@ -454,11 +454,14 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
           }
         }
       }
+      const steps = trip.plan?.steps?.[id === state.traveler ? "vale" : "keeper"]?.at?.(q);
+      if (steps) point.y = mix(point.y, steps.y, steps.weight);
       pose = {
         point,
         walking: true,
         turn: point.heading + (trip.reverse ? Math.PI : 0),
-        distance: point.length * s,
+        distance: point.length * q,
+        steps,
         stride: gait,
         pivot: gait,
       };
@@ -496,6 +499,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     placement.set(figure, {
       point, home,
       climb: point.climb,
+      steps: pose?.steps,
       metres,
       offscreen,
       presence,
@@ -513,7 +517,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       stride: pose?.stride ?? 0,
       pivot: pose?.pivot ?? 0,
       distance: pose?.distance,
-      time: ((pose?.distance ?? 0) * (28 / 24)) / (stride * 1.26),
+      time: (28 / 24) * (pose?.steps ? pose.steps.phase / 2 + .27 : (pose?.distance ?? 0) / (stride * 1.26)),
       turn: (pose?.turn ?? 0) + foot.yaw,
       nod: pose?.nod ?? (watching ? 1.95 : 0),
       keyLight: resting && actor.slot !== 1 ? (actor.slot < 3 ? -.45 : -.85) : 0,

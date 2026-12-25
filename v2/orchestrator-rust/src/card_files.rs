@@ -155,6 +155,7 @@ fn source_tree() -> Result<Store, String> {
         }
     };
     node("build-card-shared-engine.mjs", &[])?;
+    node("build-card-bundle.mjs", &[])?;
     let output = node("build-card-assets.mjs", &["--manifest", "-"])?;
     Store::parse(&root, &String::from_utf8_lossy(&output.stdout), false)
 }
@@ -177,7 +178,8 @@ fn store() -> &'static Store {
     load().unwrap_or_else(|error| panic!("Card assets: {error}"))
 }
 
-const SERVER: [&str; 10] = [
+const SERVER: [&str; 11] = [
+    "card-game/bundle/index.html",
     "card-game/senses.json",
     "card-game/generic-nouns.json",
     "card-game/unfound-blurs.json",
@@ -305,7 +307,7 @@ mod tests {
         let error = checked(Store::open(&root).unwrap()).err();
         assert_eq!(
             error.as_deref(),
-            Some("manifest.json does not list card-game/senses.json")
+            Some("manifest.json does not list card-game/bundle/index.html")
         );
         fs::remove_dir_all(&root).unwrap();
     }
