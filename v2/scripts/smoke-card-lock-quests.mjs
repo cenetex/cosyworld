@@ -8,7 +8,7 @@ import { availableCards } from "../card-game/cards.mjs";
 import { isLockedBox, lockedQuest } from "../card-game/locked-box.mjs";
 import { profiles } from "../card-game/memory.mjs";
 import { sleepWindow } from "../card-game/resident-sleep.mjs";
-import { revealCard, tapCard, selectCard } from "./card-browser-helpers.mjs";
+import { revealCard, tapCard, selectCard, smokeWidths } from "./card-browser-helpers.mjs";
 const output = new URL(
   process.argv[2]
     ? `file://${process.argv[2].replace(/\/?$/u, "/")}`
@@ -27,7 +27,7 @@ try {
     [360, 740, "reduce"],
     [1440, 900, "no-preference"],
     [390, 844, "no-preference"],
-  ]) {
+  ].filter(([width]) => smokeWidths([1920, 1440, 390, 360]).includes(width))) {
     for (const [id, place] of [
       ["greek-provisions", "greek-harbor"],
       ["greek-piraeus", "greek-ship"],
@@ -94,7 +94,7 @@ try {
         r.fulfill({ status: 503, body: "" }),
       );
       await page.goto(
-        `http://127.0.0.1:${server.address().port}/?table=lock-${id}-${width}`,
+        `http://127.0.0.1:${server.address().port}/?shore=painted&table=lock-${id}-${width}`,
       );
       await page
         .locator(`#hand [data-card="${id}"]`)

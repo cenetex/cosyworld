@@ -5,7 +5,7 @@ import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave, holdChoice } from "../card-game/world.mjs";
 import { SWAP_MS } from "../card-game/card-swap.mjs";
 import { EXIT_MS } from "../card-game/card-exit.mjs";
-import { readyActionButton, revealOpening, selectCard, startNewGame, tapCard } from "./card-browser-helpers.mjs";
+import { readyActionButton, revealOpening, selectCard, smokeWidths, startNewGame, tapCard } from "./card-browser-helpers.mjs";
 
 // A scene change swaps the hand in beats, not one cut (card-swap.mjs).
 // Travel: the cards left behind fall as ghosts, nearest Vale first, as the
@@ -32,12 +32,10 @@ const meeting = () => {
 };
 const slack = 250;
 try {
-  for (const [width, height, motion] of [
-    [390, 844, "no-preference"],
-    [1440, 900, "no-preference"],
-    [390, 844, "reduce"],
-    [1440, 900, "reduce"],
-  ]) {
+  for (const [width, motion] of smokeWidths([390, 1440]).flatMap((width) =>
+    ["no-preference", "reduce"].map((motion) => [width, motion]),
+  )) {
+    const height = width === 390 ? 844 : 900;
     const reduced = motion === "reduce",
       tag = `${width}${reduced ? "-reduced" : ""}`,
       page = await browser.newPage({
@@ -164,7 +162,7 @@ try {
         ];
       }, key);
     await page.goto(
-      `http://127.0.0.1:${server.address().port}/?table=swap-${tag}`,
+      `http://127.0.0.1:${server.address().port}/?shore=painted&table=swap-${tag}`,
     );
     await ready();
     // The page deals its hand: each card rises, 70 ms apart.
