@@ -1,7 +1,7 @@
 import { afterPaint } from "./after-paint.mjs";
 
-export function createDrawSteps({ hand, scene, later = afterPaint }) {
-  let owed = null;
+export function createDrawSteps({ hand, scene, all, walks, walking, sign, later = afterPaint }) {
+  let owed = null, shown;
   function next(part) {
     owed = part;
     later(() => owed === part && run());
@@ -9,14 +9,20 @@ export function createDrawSteps({ hand, scene, later = afterPaint }) {
   function run() {
     const part = owed;
     owed = null;
-    if (part === "hand") inSteps();
+    if (part === "hand") hand(() => sign() !== shown && next("scene"));
     else if (part === "scene") scene();
   }
   function inSteps() {
     hand(() => next("scene"));
   }
   return {
-    handNext: () => next("hand"),
+    setOff() {
+      if (!walks()) return all();
+      scene();
+      if (!walking()) return all();
+      shown = sign();
+      next("hand");
+    },
     inSteps,
     settle() {
       while (owed) run();

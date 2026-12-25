@@ -623,7 +623,7 @@ let holdingChoice = false;
 const localWordsPending = () => !sharedSession && storyStatus === "pending";
 const playQueue = createPlayQueue({
   ready: (action) =>
-    performance.now() >= swapEnd && !playAhead.holds(world, action) &&
+    performance.now() >= swapEnd && !(action.kind === "move" && playAhead.holds(world, action)) &&
     (!sharedSession || (!sharedTable.isSharedSending() && !sharedTable.ownSharedQueued())) &&
     !selectionBlocked() &&
     !document.hidden &&
@@ -664,7 +664,7 @@ let lastHandFocus,
   handFocusOwed = false;
 function updateCardCooldown() {
   syncHandDrop();
-  $("hand").dataset.cooling = String(cardsCooling);
+  $("hand").dataset.cooling = String(cardsCooling || Boolean(playQueue.pending));
   $("hand").setAttribute("aria-busy", String(selectionBlocked()));
   $("card-actions").setAttribute("aria-busy", String(selectionBlocked()));
   for (const button of document.querySelectorAll(
@@ -1507,7 +1507,7 @@ function settlePlay(action, from, heldBefore, { beats, death, change }) {
     const landed = () => { render(); done(); };
     if (saved && change) presentChange(change, landed);
     else if (place !== from)
-      travel(place, setOff, () => { drawSteps.inSteps(); done(); }, beats.some(beat => beat.kind === "defeat" && beat.viewerLost));
+      travel(place, drawSteps.setOff, () => { drawSteps.inSteps(); done(); }, beats.some(beat => beat.kind === "defeat" && beat.viewerLost));
     else landed();
     queueDiscoveries();
   };
@@ -1549,13 +1549,12 @@ $("card-actions").addEventListener("click", () =>
 
 let covering = false, turning = false, trip = 0;
 const drawSteps = createDrawSteps({
-  hand: (finish) => withCardLocks(world, () => renderTable(finish)), scene: () => renderScene(),
+  hand: (finish) => withCardLocks(world, () => renderTable(finish)), scene: () => renderScene(), all: () => render(),
+  walks: () => $("travel").hasAttribute("data-shore-walk") && !reducedMotion.matches,
+  walking: () => $("stage").hasAttribute("data-shore-walking"),
+  sign: () => JSON.stringify([world.revision, [...encountered], [...coveredCards], featuredRoomItem, listenerCardHeld, selected,
+    rowCollapsed, questOpen, restedChoice, packPrompt()?.kind, document.body.dataset.handExpanded]),
 });
-function setOff() {
-  if ($("travel").hasAttribute("data-shore-walk") && !reducedMotion.matches) renderScene();
-  if (!$("stage").hasAttribute("data-shore-walking")) return render();
-  drawSteps.handNext();
-}
 const {
   combatHeld,
   hasCombatRelease,
