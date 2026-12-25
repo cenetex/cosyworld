@@ -1,11 +1,10 @@
-import { inSteps } from "./shore-terrain.mjs";
 import { samples } from "./landscape/relief.mjs";
 import { coastline, cypress } from "./landscape/coast.mjs";
 import { quayHeight as grade } from "./landscape/surfaces.mjs";
 import { theban as m, effects } from "./shore-materials.mjs";
 import { roadHeight } from "./shore-escort.mjs";
 import { buildCadmea } from "./shore-cadmea.mjs";
-import { corners, faces, shades } from "./shore-terrain.mjs";
+import { corners, faces, inSteps, shades } from "./shore-terrain.mjs";
 
 function facing(kit) {
   return { ...kit, box(material, center, size, uv, light = 1, yaw = 0) {
@@ -456,7 +455,7 @@ export const buildThebes = inSteps(function* (whole, state) {
   yield;
   courtyard();
   yield;
-  buildCadmea(kit, state);
+  yield* buildCadmea.steps(kit, state);
   yield;
   for (const [x, z, h] of [
     [-9.95, 1.21, 5.25], [-10.71, 1.76, 4.02], [-9.39, -3.02, 5.94],

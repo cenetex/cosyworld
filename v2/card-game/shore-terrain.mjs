@@ -99,18 +99,17 @@ export function buildTerrain(build, state = {}) {
   return finish();
 }
 
-export function breather(check, pace) {
+export function breather(check, pace = {}) {
   const start = () => performance.now() + 6;
   let until = start();
   return async () => {
     if (performance.now() < until) return;
     await new Promise(resume => {
       if (pace.idle && globalThis.requestIdleCallback) globalThis.requestIdleCallback(resume, { timeout: 100 });
-      else if (globalThis.scheduler?.yield) globalThis.scheduler.yield().then(resume);
       else setTimeout(resume);
     });
     until = start();
-    check();
+    check?.();
   };
 }
 
