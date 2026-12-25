@@ -65,7 +65,6 @@ function syncAttributes(node, like) {
   }
 }
 
-// Brings `node` to look like `like`, which has its shape, keeping its nodes.
 function dropStalePortrait(card, like) {
   if (["unrevealed", "locked", "sleeping"].every((name) => card.dataset?.[name] === like.dataset?.[name])) return;
   for (const part of [...card.querySelectorAll("*")]) {
@@ -74,6 +73,7 @@ function dropStalePortrait(card, like) {
   }
 }
 
+// Brings `node` to look like `like`, which has its shape, keeping its nodes.
 function morph(node, like, syncImage) {
   if (node.nodeType !== Node.ELEMENT_NODE) {
     if (node.data !== like.data) node.data = like.data;
