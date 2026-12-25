@@ -362,10 +362,9 @@ export function createShoreView({
         if (!material) return null;
         const source = texture ?? local.materials[material];
         if (!source) throw Error("Missing material " + material);
-        const img = new Image();
-        img.src = imageUrl(source);
-        await img.decode();
-        return img;
+        const reply = await fetch(imageUrl(source));
+        if (!reply.ok) throw Error("Could not load material " + material);
+        return createImageBitmap(await reply.blob(), { premultiplyAlpha: "none" });
       }),
     );
     current();
@@ -410,8 +409,8 @@ export function createShoreView({
         if (
           !device._add_batch(
             vertices.length / 9,
-            img?.naturalWidth ?? 0,
-            img?.naturalHeight ?? 0,
+            img?.width ?? 0,
+            img?.height ?? 0,
           )
         )
           throw Error("Terrain batch failed");
