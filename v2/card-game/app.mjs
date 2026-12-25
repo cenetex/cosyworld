@@ -1,5 +1,6 @@
 import { createPlayAhead } from "./play-ahead.mjs";
 import { afterPaint, onceSet, whenIdle } from "./after-paint.mjs";
+import { createDrawSteps } from "./draw-steps.mjs";
 import { loadedShore, loadShore, whenShore } from "./shore-late.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
@@ -614,8 +615,7 @@ async function prepareScene() {
 }
 function selectionBlocked() {
   return (
-    saveBlocked || pipLeaving || holdingChoice ||
-    covering ||
+    saveBlocked || pipLeaving || holdingChoice || covering || drawSteps.handOwed ||
     Boolean(sharedSession && !sharedTable.hasPlace())
   );
 }
@@ -1434,6 +1434,7 @@ onceSet($("stage"), "data-shore", () => whenIdle(() => {
 const preparePlay = (action) => playAhead.soon(() => !saveBlocked && !sharedSession && asked(action));
 function performAction(action, revision) {
   if (saveBlocked || sharedSession) return;
+  drawSteps.settle();
   if (revision !== world.revision) {
     if (tappedTurn.get(action) !== world.turn || !stillLegal(action)) {
       restedChoice = null;
@@ -1447,9 +1448,7 @@ function performAction(action, revision) {
     if (result.fault) reportSaveFault(result.fault, action);
     else count("error.rules_reject");
     if (result.fault && worldStuck()) {
-      blockSave(
-        "This world cannot take another turn. It is kept until you start a new game.",
-      );
+      blockSave("This world cannot take another turn. It is kept until you start a new game.");
       render();
       return;
     }
@@ -1508,11 +1507,11 @@ function settlePlay(action, from, heldBefore, { beats, death, change }) {
     const landed = () => { render(); done(); };
     if (saved && change) presentChange(change, landed);
     else if (place !== from)
-      travel(place, setOff, () => { renderInSteps(); done(); }, beats.some(beat => beat.kind === "defeat" && beat.viewerLost));
+      travel(place, setOff, () => { drawSteps.inSteps(); done(); }, beats.some(beat => beat.kind === "defeat" && beat.viewerLost));
     else landed();
     queueDiscoveries();
   };
-  if (beats.length) presentCombat(beats, land); else if (death) presentDeath(death, land); else land();
+  if (beats.length) presentCombat(beats, land, death); else if (death) presentDeath(death, land); else land();
   if (place === from) narrator.changed(action);
   else afterPaint(() => turn === world.turn && narrator.changed(action));
   restoreHandFocus();
@@ -1548,16 +1547,14 @@ $("card-actions").addEventListener("click", () =>
   }),
 );
 
-let covering = false, turning = false,
-  trip = 0;
-const nextStep = (draw, at = trip) => afterPaint(() => at === trip && draw());
-function renderInSteps() {
-  withCardLocks(world, () => renderTable(() => nextStep(renderScene)));
-}
+let covering = false, turning = false, trip = 0;
+const drawSteps = createDrawSteps({
+  hand: (finish) => withCardLocks(world, () => renderTable(finish)), scene: () => renderScene(),
+});
 function setOff() {
   if ($("travel").hasAttribute("data-shore-walk") && !reducedMotion.matches) renderScene();
   if (!$("stage").hasAttribute("data-shore-walking")) return render();
-  nextStep(renderInSteps);
+  drawSteps.handNext();
 }
 const {
   combatHeld,
@@ -1586,7 +1583,7 @@ const {
   setCombatCue,
   setLossCue,
   clearCombatCues,
-  cardColours, sightKind, sightText, sightKey,
+  cardColours, sightKind, sightKey, sightText: (text) => readTableText(cardIsCovered)(text),
   canWalkExpedition: (from, to) => loadedShore()?.travelEvent(world, currentActor(world), from, to)?.verb === "expedition" && !cardIsClosed(to),
   cardFace: (id) => {
     const face = card(id).querySelector(".card").cloneNode(true);
@@ -1600,7 +1597,7 @@ const {
   updateCardCooldown,
   renderLog: () => renderLog(),
   pauseSpeech,
-  setCovering: (value) => { covering = value; },
+  setCovering: (value) => { covering = value; }, handBack: () => { lastPlayAt = performance.now(); },
   bumpTrip: () => ++trip,
   getTrip: () => trip,
   clearSwapFrom: () => { swapFrom = null; },
@@ -1940,7 +1937,7 @@ sharedTable = createSharedTable({
   setStoryStatus: (value) => { storyStatus = value; },
   setLastPlayAt: (value) => { lastPlayAt = value; },
   isCovering: () => covering,
-  hasCombatRelease,
+  hasCombatRelease, getTravelShown,
   avatarKnown,
   selfKnown,
   cardIsCovered,
@@ -1965,7 +1962,9 @@ sharedTable = createSharedTable({
 });
 function renderScene() {
   elysiumPortrait.sync(world);
-  if (!covering && !turning) withCardLocks(world, drawScene);
+  if (covering || turning) return;
+  drawSteps.drawn("scene");
+  withCardLocks(world, drawScene);
 }
 function drawScene() {
   releaseListenerCard();
@@ -2039,6 +2038,7 @@ function renderTable(finish = renderScene) {
   ringHeard();
   music.setRadio(radioAudible(world, currentActor(world)));
   if (covering) return;
+  drawSteps.drawn("hand");
   sleepView.observe(world, currentActor(world));
   readView.observe(world, currentActor(world));
   music.setRoom(placeHere(), locationDaylight(world, placeHere())?.phase || "day");

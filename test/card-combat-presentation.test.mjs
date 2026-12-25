@@ -16,6 +16,7 @@ import {
   lossTimes,
   REDUCED_FADE_MS,
   outcomeWord,
+  resultText,
   sequencePlan,
   telegraphText,
   theName,
@@ -202,6 +203,28 @@ describe("combat beats from structured rule fields", () => {
     expect(summary.cards).toEqual(["moth", "lamp", "oil"]);
     expect(isCombatLine(after.log[1], "vale")).toBe(true);
   });
+  const blow = (extra) => ({
+    verb: "attack", actorId: "moth", targetId: "keeper", locationId: "pond", fromLocationId: "pond",
+    text: "Pip attacks The keeper. The keeper loses 1 resolve.", damage: 1, resolveBefore: 4, resolveAfter: 3, outcome: "hit", ...extra,
+  });
+  it("shows only the blows the viewer saw", () => {
+    const beats = combatBeats(before, log([blow({ witnesses: ["vale"] }), blow({ witnesses: ["moth", "keeper"] })]), { viewer: "vale" });
+    expect(beats.map((b) => b.seq)).toEqual([11]);
+  });
+  it("counts a fighter who joined in this same play", () => {
+    const [hit] = combatBeats(before, log([blow()]), { viewer: "vale" });
+    expect(hit.resolve).toEqual({ moth: 4, keeper: 3 });
+  });
+  it("writes a name inside a sentence in lower case only after its start", () => {
+    const [hit] = combatBeats(before, log([blow()]), { viewer: "vale" });
+    expect(resultText(hit)).toBe("Pip attacks the keeper. The keeper loses 1 resolve.");
+  });
+  it("does not say a fallen player was driven off when they never left", () => {
+    const after = log([blow({ targetId: "vale", resolveBefore: 1, resolveAfter: 0, outcome: "yield" })]);
+    after.actors.vale.place = "pond";
+    const beats = combatBeats(before, after, { viewer: "vale" });
+    expect(defeatSummary(beats.at(-1)).title).toBe("Pip beat you.");
+  });
   it("reads a guarded hit and a retreat move", () => {
     const after = log([
       {
@@ -242,32 +265,84 @@ describe("beat timing", () => {
     ]);
   });
 
-  it("finishing a beat still applies every phase in order", async () => {
-    const applied = [],
-      waits = [];
+  const paced = (options = {}) => {
+    const applied = [], waits = [];
     const runner = createBeatRunner({
-      apply: (beat, phase, { skipped }) =>
-        applied.push(`${beat.kind}:${phase}:${skipped}`),
+      apply: (beat, phase, { skipped }) => applied.push(`${beat.kind}:${phase}:${skipped}`),
       delay: (ms, done) => {
-        waits.push(done);
+        waits.push({ ms, done });
         return { cancel() {} };
       },
+      ...options,
     });
+    return { applied, waits, runner, turn: () => new Promise((r) => setTimeout(r, 0)) };
+  };
+
+  it("a tap lands the blow and holds its result until the next tap", async () => {
+    const { applied, waits, runner, turn } = paced();
     const run = runner.run([{ kind: "attack" }, { kind: "defeat" }]);
-    await Promise.resolve();
+    await turn();
     expect(applied).toEqual(["attack:telegraph:false"]);
     runner.finishBeat();
-    await new Promise((r) => setTimeout(r, 0));
+    await turn();
     expect(applied).toEqual([
       "attack:telegraph:false",
       "attack:strike:true",
-      "attack:impact:true",
-      "attack:resolve:true",
-      "defeat:beaten:false",
+      "attack:impact:false",
     ]);
-    // The defeat beat runs at its own pace again.
-    waits.at(-1)();
+    runner.finishBeat();
+    await turn();
+    expect(applied.slice(3)).toEqual(["attack:resolve:true", "defeat:beaten:false"]);
+    waits.at(-1).done();
+    await turn();
+    expect(waits.at(-1).ms).toBeGreaterThan(0);
+    runner.finishBeat();
     expect(await run).toBe(true);
+  });
+
+  it("a tap on the walk in lands the same blow", async () => {
+    const { applied, runner, turn } = paced({ approach: () => 900 });
+    void runner.run([{ kind: "attack" }]);
+    await turn();
+    expect(applied).toEqual([]);
+    runner.finishBeat();
+    await turn();
+    expect(applied.at(-1)).toBe("attack:impact:false");
+  });
+
+  it("makes each later blow of a chain shorter and keeps its result longest", () => {
+    const chain = sequencePlan(Array.from({ length: 6 }, () => ({ kind: "attack" })));
+    const lengths = chain.plans.map((p) => p.duration);
+    for (let i = 1; i < lengths.length; i++)
+      expect(lengths[i]).toBeLessThanOrEqual(lengths[i - 1] + 1e-6);
+    expect(lengths.at(-1)).toBeLessThan(lengths[0] / 1.8);
+    expect(chain.total).toBeLessThanOrEqual(BEAT_MS.budget + 1e-6);
+    expect(chain.breath).toBeGreaterThan(0);
+    const last = chain.plans.at(-1), impact = last.steps.find((s) => s.phase === "impact").at;
+    expect(last.duration - impact + chain.breath).toBeGreaterThan(400);
+  });
+
+  it("gives the blow that fells someone its full result", () => {
+    const chain = sequencePlan([{ kind: "attack" }, { kind: "attack" }, { kind: "attack" }, { kind: "attack", outcome: "yield" }]);
+    const result = ({ duration, steps }) => duration - steps.find((s) => s.phase === "impact").at;
+    expect(result(chain.plans[3])).toBeCloseTo(result(chain.plans[0]));
+    expect(result(chain.plans[3])).toBeGreaterThan(result(chain.plans[2]));
+  });
+
+  it("goes straight to the black when the viewer has fallen", () => {
+    expect(sequencePlan([{ kind: "defeat", viewerLost: true }]).breath).toBe(0);
+    expect(sequencePlan([{ kind: "defeat" }]).breath).toBeGreaterThan(0);
+  });
+
+  it("waits before each beat while the player looks elsewhere", async () => {
+    let back;
+    const { applied, runner, turn } = paced({ ready: () => new Promise((r) => { back = r; }) });
+    void runner.run([{ kind: "attack" }]);
+    await turn();
+    expect(applied).toEqual([]);
+    back();
+    await turn();
+    expect(applied).toEqual(["attack:telegraph:false"]);
   });
 
   it("cancel stops the remaining beats", async () => {

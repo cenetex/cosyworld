@@ -9,6 +9,7 @@ import {
 } from "./shore-route.mjs";
 import { smoothStep as smooth } from "./landscape/surfaces.mjs";
 import { roadHeight } from "./shore-escort.mjs";
+import { combatRange, strikeStep } from "./shore-combat.mjs";
 import { mix } from "./math.mjs";
 import { isWithdrawn, isHeldAtPlace, beastLairOf } from "./rules.mjs";
 
@@ -94,9 +95,15 @@ export function companyCast(
   return cast;
 }
 
-export function combatRange(beat) {
-  const reach = beat.weapon === "bow" ? 2.6 : beat.weapon === "spear" ? 2.25 : 1.06;
-  return reach + (beat.outcome === "guarded" ? .29 : 0);
+const bearsShield = actor => !!(actor?.combatProps ?? actor?.props)?.some(p => p.slot === "shield");
+export const fightRange = (actors, beat) => combatRange(beat, bearsShield(actors.find(a => a.id === beat.targetId)));
+
+function foeSide(beat, points, actors) {
+  if (beat.kind !== "intercept") return;
+  const foe = actors.find(a => !a.leaving && a.id !== beat.actorId && a.id !== beat.targetId &&
+    Object.hasOwn(beat.resolve ?? {}, a.id));
+  const point = foe && (placement.get(foe.figure)?.home ?? placement.get(foe.figure)?.point);
+  if (point) return Math.sign(point.x - (points[0].x + points[1].x) / 2) || 1;
 }
 
 export const talkReach = 2.6;
@@ -126,7 +133,8 @@ export function meeting(actors, first, second, kind, start, speed = 1, beat = nu
     start,
     duration,
     kind,
-    ...(beat ? { gap: combatRange(beat), weapon: beat.weapon, guarded: beat.outcome === "guarded" } : {}),
+    ...(beat ? { gap: fightRange(actors, beat), weapon: beat.weapon, guarded: beat.outcome === "guarded",
+      toward: foeSide(beat, points, actors) } : {}),
     still: kind === "talk" && distance(...points) <= talkReach,
     back: end + { talk: Infinity, give: 2250, trade: 3090, fight: Infinity }[kind],
   };
@@ -202,6 +210,25 @@ function trade(pose, cue, elapsed, first, middle, side) {
   };
 }
 
+export function fightMarks(homes, cue) {
+  const a = homes.get(cue.first), b = homes.get(cue.second);
+  if (!a || !b) return;
+  const middle = at(a, b, .5), gap = cue.gap ?? 1.06, marks = new Map();
+  const lane = middle.z;
+  const clear = { [-1]: gap / 2 + 1.35, 1: gap / 2 + 1.35 };
+  const sideOf = (id, home) => home.x < middle.x || (home.x === middle.x && id === cue.first) ? -1 : 1;
+  for (const id of [cue.first, cue.second])
+    marks.set(id, { ...homes.get(id), x: middle.x + sideOf(id, homes.get(id)) * gap / 2, y: middle.y, z: lane });
+  const others = [...homes].filter(([id]) => !marks.has(id))
+    .sort(([, p], [, q]) => Math.abs(p.x - middle.x) - Math.abs(q.x - middle.x));
+  for (const [id, home] of others) {
+    const side = sideOf(id, home), out = Math.max(Math.abs(home.x - middle.x), clear[side]);
+    clear[side] = out + .75;
+    marks.set(id, { ...home, x: middle.x + side * out, z: Math.min(home.z, lane - 1.05) });
+  }
+  return marks;
+}
+
 function gather(actors, homes, cue, now, close) {
   const a = homes.get(cue.first),
     b = homes.get(cue.second);
@@ -213,37 +240,50 @@ function gather(actors, homes, cue, now, close) {
   }));
   const combat = cue.kind === "fight";
   const back = now >= cue.back;
-  const u = Math.max(
+  const u = cue.duration ? Math.max(
     0,
     Math.min(1, (now - (back ? cue.back : cue.start)) / cue.duration),
-  );
+  ) : 1;
   const middle = at(a, b, 0.5);
   const gift = cue.kind === "give";
   const trading = cue.kind === "trade";
   const gap = trading ? .76 : gift ? .94 : combat ? cue.gap ?? 1.06 : Math.min(Math.abs(a.x - b.x) * .79, 1.02);
+  const marks = combat && fightMarks(homes, cue);
   const poses = new Map();
   for (const { id } of actors) {
     const home = homes.get(id);
     if (!home) continue;
     const side = home.x < middle.x || (home.x === middle.x && id === cue.first) ? -1 : 1;
     const partner = id === cue.first || id === cue.second;
-    const target = { ...home };
-    if (partner) {
+    const target = marks ? marks.get(id) : { ...home };
+    if (!marks && partner) {
       target.x = middle.x + (side * gap) / 2;
-      target.z = middle.z + (combat ? 0.58 : 0.45) - 0.14 * close;
+      target.z = middle.z + 0.45 - 0.14 * close;
       target.y = middle.y;
-    } else if (Math.abs(home.x - middle.x) < gap / 2 + 0.7) {
+    } else if (!marks && Math.abs(home.x - middle.x) < gap / 2 + 0.7) {
       target.x = middle.x + side * (gap / 2 + 0.83);
       target.z -= 0.45;
     }
+    if (marks && !partner) {
+      poses.set(id, { point: target, restTurn: -side * 1.1 - .2 });
+      continue;
+    }
     const pose = walk(
-      back ? home : (cue.from.get(id) ?? home),
+      back ? home : cue.regroup ? target : (cue.from.get(id) ?? home),
       target,
       u,
       back,
     );
+    if (combat) {
+      const start = cue.from.get(id) ?? home, length = distance(start, target);
+      pose.pivot *= Math.min(1, 2 * length);
+      if (side * (target.x - start.x) > 0) {
+        pose.turn += Math.PI;
+        pose.distance = length - pose.distance;
+      }
+    }
     if (partner) {
-      pose.restTurn = combat ? -side * Math.PI / 2 : -side * 1.32 - .38;
+      pose.restTurn = combat ? (cue.toward ?? -side) * Math.PI / 2 : -side * 1.32 - .38;
       if (trading) {
         pose.restTurn = -side * 1.45 - .30;
         trade(pose, cue, now - cue.start - cue.duration, id === cue.first, middle, side);
@@ -254,11 +294,12 @@ function gather(actors, homes, cue, now, close) {
       if (hit && u === 1 && !back) {
         const elapsed = (now - hit.start) / hit.scale;
         const { lunge, recoil, hitStop, back: recover } = hit.timing;
-        const settle = 1 - smooth((elapsed - recoil - hitStop) / recover);
-        const step = cue.weapon === "bow" ? 0 : cue.weapon === "spear" ? .21 : .24;
+        const linger = id === hit.actor || cue.guarded ? 0 : 120;
+        const settle = 1 - smooth((elapsed - recoil - hitStop - linger) / recover);
+        const step = strikeStep(cue.weapon);
         const reach = id === hit.actor
           ? -step * smooth(elapsed / lunge)
-          : (cue.guarded ? .035 : .105) * smooth((elapsed - recoil) / hitStop);
+          : (cue.guarded ? .035 : .16) * smooth((elapsed - recoil) / hitStop);
         pose.point.x += side * reach * settle;
       }
     } else pose.restTurn = -side * 1.1 - 0.2;
@@ -420,6 +461,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       ? gather(actors, homes, state.meeting, now, close)
       : null;
   if (!gathering) state.meeting = null;
+  const fighting = state.meeting?.kind === "fight";
   const pair = !trip && !gathering && state.frame?.kind === "pair" && state.frame.subject && state.frame.partner
     ? [state.frame.subject, state.frame.partner] : null;
   for (const actor of actors) {
@@ -501,6 +543,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       climb: point.climb,
       steps: pose?.steps,
       metres,
+      shielded: bearsShield(actor),
       offscreen,
       presence,
       ray: foot.ray,
@@ -521,7 +564,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       turn: (pose?.turn ?? 0) + foot.yaw,
       nod: pose?.nod ?? (watching ? 1.95 : 0),
       keyLight: resting && actor.slot !== 1 ? (actor.slot < 3 ? -.45 : -.85) : 0,
-      restTurn: pose?.restTurn ?? stanceTurn(actor, home, homes.get(state.traveler), direction) ??
+      restTurn: (fighting && pose?.restTurn != null ? pose.restTurn + foot.yaw : pose?.restTurn) ?? stanceTurn(actor, home, homes.get(state.traveler), direction) ??
         direction * (watching ? 1.24 : 1),
       feet: prior?.feet,
     });

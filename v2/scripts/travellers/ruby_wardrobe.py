@@ -99,13 +99,19 @@ def school_legs(body, trim, recipe, tags):
     for side, x, z, knee, hip in FEET:
         shin, thigh = "Shin." + side, "Thigh." + side
         skin = recipe["skin"]
-        middle = np.array([x, 11, z]) * .34 + np.array(knee) * .66
-        trim.cord([[x, 6, z], [x, 14, z], middle, knee], [3.9, 3.8, 5.35, 4.9], skin, shin, 12)
+        lean = 1 if side == "L" else -1
+        calf = np.array([[x, 6, z], [x, 14, z], [x + .2*lean, 24, z - .9], [x + .3*lean, 33, z - 2.1],
+                         [x - .5*lean, 40, z - 2.4], np.array(knee) + [.4*lean, -10, -1.4], knee])
+        girth = [3.8, 3.5, 4, 5.1, 5.7, 5, 4.9]
+        cover = {"lyra": 45, "ruby": 37, "indra": 14, "mika": 10}[role]
+        rise = np.unique([cover, *calf[calf[:, 1] > cover, 1]])
+        trim.cord(np.column_stack([np.interp(rise, calf[:, 1], calf[:, i]) for i in range(3)]),
+                  np.interp(rise, calf[:, 1], girth), skin, shin, 12)
         trim.bead(knee, [5.05] * 3, skin, thigh, 12)
         hem = {"lyra": 73, "indra": 60, "ruby": 67, "mika": 60}[role]
         lining = np.array(knee) + (np.array(hip)-knee)*(hem-59)/39
-        trim.cord([knee, lining], [5, 5.9], skin, thigh, 12)
-        trim.cord([lining, hip], [6.1, 8.6], trousers, thigh, 12)
+        trim.cord([knee, np.array(knee)*.5 + lining*.5, lining], [5, 5.7, 6.2], skin, thigh, 12)
+        trim.cord([lining, hip], [6.5, 8.6], trousers, thigh, 12)
         if role == "mika":
             leg = np.array(knee)
             trim.cord([leg, leg+[0, 3, 0], hip, np.array(hip)+[0, 2, 0]],
@@ -118,9 +124,11 @@ def school_legs(body, trim, recipe, tags):
             continue
         sock = "f4f4ff" if role == "lyra" else trousers
         hem = {"lyra": 48, "ruby": 40, "indra": 19}[role]
-        top = np.array([x, 9, z]) * (1-(hem-9)/50) + np.array(knee) * ((hem-9)/50)
-        trim.cord([[x, 7, z], [x, 14, z], top-[0, 2, 0], top],
-                  [4.3, 4.4, 5.99, 5.77], sock, shin, 14)
+        rise = np.linspace(10, hem, 7)
+        path = np.column_stack([np.interp(rise, calf[:, 1], calf[:, i]) for i in range(3)])
+        snug = np.interp(rise, calf[:, 1], girth) + .42
+        snug[-1] += .25
+        trim.cord(path, snug, sock, shin, 14)
         if role == "ruby":
             trim.lathe([(7, 5.5, 6, 0), (24, 5.9, 6, 0), (25, 6, 6.1, 0)],
                        recipe["shoes"], shin, 12, [x, 0, z])

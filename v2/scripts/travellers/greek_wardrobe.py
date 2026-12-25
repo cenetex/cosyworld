@@ -1,6 +1,7 @@
 """Cut Greek tunics and mantles on the shared traveller rig. Lengths are cm."""
 
 import numpy as np
+from cloth import ARMS
 from geometry import rgb, rings, unit
 
 
@@ -65,12 +66,15 @@ def sandals(trim, skin, leather, long_skirt):
         # The long skirt masks the thighs so they cannot poke through on a stride.
         if long_skirt:
             trim.cord(
-                [[x, 16, z], [x, 29, z], [x - sign * 2, 46, z]],
-                [4.15, 4.75, 5.6],
+                [[x, 16, z], [x, 29, z], [x - sign * 2, 46, z], [x - sign * 3.4, 57, z + 2]],
+                [4.15, 4.75, 5.6, 5.2],
                 skin,
                 shin,
                 12,
             )
+            knee = np.array([x - sign * 3.7, 59, z + 2.2])
+            trim.bead(knee, [5.3, 5.3, 5.4], skin, "Thigh." + side, 12)
+            trim.cord([knee, [knee[0] - sign * 3, 80, 1]], [5.3, 6.4], skin, "Thigh." + side, 10)
             continue
         knee = np.array([14, 59, -0.3] if side == "L" else [-8.6, 59, 4.5])
         hip = [6, 98, 0] if side == "L" else [-8, 98, 0]
@@ -180,8 +184,8 @@ def arms(trim, skin, build, gold, recipe):
     """Fit the exposed upper arms between the neck and existing animated hands."""
     seams = {}
     for side, shoulder, elbow, wrist in [
-        ("R", [-19.7, 137.1, 0], [-24, 114.6, 3.1], [-18.7, 102.6, 11.2]),
-        ("L", [7.7, 140.9, 0], [16, 118.6, 4.4], [36.5, 123, 24.3]),
+        ("R", *ARMS["R"]),
+        ("L", *ARMS["L"]),
     ]:
         upper = "UpperArm." + side
         s, e, w = map(np.asarray, (shoulder, elbow, wrist))
@@ -431,7 +435,7 @@ def dress(body, metal, trim, recipe):
     # before fitting the exposed arms and wrist bands. Keep all hand keys.
     hand = body.section("hands")
     x, y, _ = body.p[hand].T
-    body.keep[hand] &= (x > 0.314) | ((x < 0) & (y < 1.032))
+    body.keep[hand] &= (x > 0.314) | ((x < 0) & (y < 0.976))
     sleeves = arms(trim, skin, width, gold, recipe)
     if "satyr" in recipe["details"]:
         satyr_legs(trim, skin)

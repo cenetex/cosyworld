@@ -39,6 +39,7 @@ export function createCombatTravel({
   renderLog,
   pauseSpeech,
   setCovering,
+  handBack,
   bumpTrip,
   getTrip,
   clearSwapFrom,
@@ -79,7 +80,7 @@ export function createCombatTravel({
     combatRelease = null;
     release?.();
   }
-  async function presentCombat(beats, land) {
+  async function presentCombat(beats, land, death = null) {
     if (beats.some((beat) => beat.kind === "defeat" && beat.viewerLost))
       count("defeat");
     const mine = ++combatRun;
@@ -92,17 +93,21 @@ export function createCombatTravel({
       combatRelease = resolve;
     });
     updateCardCooldown();
-    await view.play(beats);
+    try {
+      await view.play(beats);
+    } catch (error) {
+      console.warn("Could not present the fight", error);
+    }
     if (mine !== combatRun) return;
     const defeat = beats.find(
       (beat) => beat.kind === "defeat" && beat.viewerLost,
     );
-    if (defeat) {
+    if (defeat || death) {
       // The hand stays away until the new place's hand is dealt (render).
       document.body.dataset.handAway = "true";
-      if (!(await showLoss(view, mine, () => view.defeat(defeat)))) return;
+      if (!(await showLoss(view, mine, () => death ? view.defeat(null, death) : view.defeat(defeat)))) return;
     }
-    await finishLoss(view, mine, Boolean(defeat), land);
+    await finishLoss(view, mine, Boolean(defeat || death), land);
   }
   // The loss screen's song comes in on the black after three beats of
   // silence (music-cues.mjs). Leaving the loss screen fades it out fully
@@ -142,6 +147,7 @@ export function createCombatTravel({
     combatRelease = null;
     combatView.cleanup();
     combatHeld.clear();
+    handBack();
     setCovering(false);
     setCombatCue(false);
     renderLog();

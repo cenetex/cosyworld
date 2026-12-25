@@ -35,7 +35,6 @@ def tailor(body, brass, trim, recipe):
     if recipe.get("greek"):
         from greek_wardrobe import dress
 
-        free_hand(trim, recipe)
         return dress(body, brass, trim, recipe)
 
     tags = {"fabric": {}, "loose": [], "apron": [], "wheels": {}}
@@ -126,7 +125,6 @@ def tailor(body, brass, trim, recipe):
             flare(panel, "lapels", 1.39, 1.56, .17, .014)
         bottom = {"short": .96, "tails": .40, "vest": .44, "uniform": .31}[cut]
         flare(body, "coat", 1.11, bottom, .095, .036)
-    free_hand(trim, recipe)
     if cut == "seated":
         body.remove("trousers", "boots", "belt")
         brass.remove("boots", "belt")
@@ -264,7 +262,7 @@ def patch(trim, body, centre, color, bone):
     leg = np.isin(np.arange(len(body.p)), np.arange(*body.sections["trousers"]))
     cloth = body.p[body.faces[leg[body.faces].all(1)]][..., [0, 2, 1]] * 100
     x, y = np.meshgrid(centre[0] + np.linspace(-6, 6, 7), centre[1] + np.linspace(-7, 7, 7))
-    z = settle(x, y, cloth) + 0.6
+    z = settle(x, y, cloth) + 0.8
     panel(trim, np.stack([x, y, z], -1), color, bone)
 
 
@@ -457,62 +455,3 @@ def chair(trim, cloth, tags):
     bar([[-31, 34, 0], [31, 34, 0]], 2.1, gold)
     for z in range(42, 57, 4):
         bar([[-20, 4, z], [20, 4, z]], 2, hide)
-
-
-def free_hand(trim, recipe):
-    color = recipe["skin"]
-    if recipe.get("stageSculpt"):
-        hand = "Hand.R"
-        trim.lathe(
-            [
-                (-4.8, 0.35, 0.28, 0.48),
-                (-3.1, 3.14, 1.58, 0.47),
-                (-1.3, 3.58, 2.12, 0.25),
-                (0.8, 3.34, 2.44, 0),
-                (3.3, 2.55, 2.14, -0.24),
-                (4.9, 1.82, 1.55, -0.55),
-            ],
-            color, hand, 8, [-16.7, 97.8, 11.8],
-        )
-        for i, (length, curl, width) in enumerate(
-            [(4.45, 1.96, 0.81), (5.74, 1.64, 0.93), (6.25, 1.28, 1), (5.88, 0.88, 0.97)]
-        ):
-            x = -19.01 + 1.55 * i
-            y = 96.1 + 0.25 * i
-            drift = 1.38 - 0.18 * i
-            trim.cord(
-                [
-                    [x, y, 12.24],
-                    [x + 0.38 * drift, y - length * 0.44, 12.68],
-                    [x + 0.82 * drift, y - length * 0.87, 12.68 - 0.43 * curl],
-                    [x + drift, y - length, 12.68 - curl],
-                ],
-                np.array([0.94, 0.84, 0.73, 0.39]) * width,
-                color, hand,
-            )
-        trim.cord(
-            [[-15.3, 99.6, 12.2], [-13.48, 97.48, 13.69], [-12.66, 95.14, 13.22]],
-            [1.47, 1.07, 0.59], color, hand,
-        )
-        return
-    trim.bead([-16.7, 97.8, 11.8], [3.55, 4.9, 2.67], color, "Hand.R")
-    for i in range(4):
-        x = -18.9 + 1.54 * i
-        y = 90.5 + abs(1.3 - i) * 0.94
-        trim.cord(
-            [
-                [x, 97, 12.4],
-                [x + 0.48, 94, 13],
-                [x + 1, y, 12.8],
-                [x + 1.38, y - 0.34, 11.15],
-            ],
-            [0.92, 0.88, 0.77, 0.38],
-            color,
-            "Hand.R",
-        )
-    trim.cord(
-        [[-14.5, 100, 12], [-13.5, 98, 14], [-12, 96, 14.1]],
-        [1.35, 1.14, 0.61],
-        color,
-        "Hand.R",
-    )

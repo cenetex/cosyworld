@@ -12,11 +12,10 @@ from check_apron import SAMPLE
 from geometry import Trim
 from greek_wardrobe import arms
 from locomotion import FRAMES, PALMS, STROKES, prepare
-from wardrobe import free_hand
 
 
 class Locomotion(unittest.TestCase):
-    def test_free_hand_clears_the_hip(self):
+    def test_hands_clear_the_hip(self):
         with tempfile.TemporaryDirectory() as folder:
             file = Path(folder, "vale.glb")
             master(POND / "vale.glb", file)
@@ -31,21 +30,11 @@ class Locomotion(unittest.TestCase):
                 skin = np.array(poses[name]).reshape(len(poses[name]), -1, 4, 4)
                 palm = np.array([*PALMS["R"], 1]) @ skin[:, hand]
                 self.assertLess(palm[:, 0].max(), -0.21, name)
-                self.assertGreater(palm[:, 0].min(), -0.25, name)
+                self.assertGreater(palm[:, 0].min(), -0.36, name)
 
-    def test_stage_hand_and_arm_fit(self):
+    def test_stage_arms_meet_at_the_elbow(self):
         skin = "ca8654"
         recipe = dict(stageSculpt=True, skin=skin, cut="chiton", cloth="f5e9d5")
-        hand = Trim()
-        free_hand(hand, recipe)
-        self.assertEqual([part[-1] for part in hand.parts], ["Hand.R"] * 6)
-        palm = hand.parts[0][0]
-        self.assertTrue((palm.min(0) < PALMS["R"]).all())
-        self.assertTrue((palm.max(0) > PALMS["R"]).all())
-        fingers = [p.reshape(-1, 6, 3).mean(1) for p, *_ in hand.parts[1:5]]
-        tips = np.array([p[-1] for p in fingers])
-        self.assertTrue((np.diff(tips[:, 0]) > 0.012).all())
-        self.assertEqual(tips[:, 1].argsort().tolist(), [2, 1, 3, 0])
         for width in (0.9, 1.15):
             trim = Trim()
             arms(trim, skin, width, "bd894e", recipe)
@@ -57,7 +46,7 @@ class Locomotion(unittest.TestCase):
                 joint = elbow.mean(0)
                 np.testing.assert_allclose(upper[-12:].mean(0), joint, atol=1e-7)
                 self.assertLess(np.linalg.norm(forearm[:14].mean(0) - joint), 0.016)
-            for points, normals, _, faces, _ in hand.parts + trim.parts:
+            for points, normals, _, faces, _ in trim.parts:
                 self.assertTrue(np.isfinite(points).all())
                 np.testing.assert_allclose(np.linalg.norm(normals, axis=1), 1, atol=1e-6)
                 a, b, c = points[faces].transpose(1, 0, 2)

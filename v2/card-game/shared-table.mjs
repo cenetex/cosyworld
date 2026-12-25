@@ -47,6 +47,7 @@ export function createSharedTable({
   setLastPlayAt,
   isCovering,
   hasCombatRelease,
+  getTravelShown,
   avatarKnown,
   selfKnown,
   cardIsCovered,
@@ -81,6 +82,7 @@ export function createSharedTable({
   let sharedSending = false;
   let sharedRefusal = null;
   let sharedWorldKey = "";
+  let nextShared = null;
 
   const readerState = () =>
     sharedReadingState(sharedSession.state, selfKnown());
@@ -297,6 +299,15 @@ export function createSharedTable({
       leavePage(() => location.reload());
       return;
     }
+    if (!clockOnly && (nextShared || hasCombatRelease())) {
+      if (!nextShared) getTravelShown().then(() => {
+        const next = nextShared;
+        nextShared = null;
+        adoptShared(next);
+      });
+      nextShared = value;
+      return;
+    }
     const key = clockOnly
       ? sharedWorldKey
       : JSON.stringify([value.actor, value.world, value.present, value.claimed]);
@@ -382,7 +393,7 @@ export function createSharedTable({
           done();
         }
       };
-      if (beats.length) presentCombat(beats, land);
+      if (beats.length) presentCombat(beats, land, death);
       else if (death) presentDeath(death, land);
       else if (!hasCombatRelease()) land();
       if (alreadyOpen) {

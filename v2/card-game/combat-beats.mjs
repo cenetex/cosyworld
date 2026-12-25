@@ -85,6 +85,13 @@ export function telegraphText(beat) {
   return `${who} ${beat.weapon === "spear" ? "pierces" : beat.weapon === "bow" ? "looses an arrow at" : beat.turnsOn ? "turns on" : "strikes"} ${aimed}`;
 }
 
+export const resultText = (beat) =>
+  beat.front.reduce((text, id) => {
+    const [first, ...rest] = text.split(nameOf(id));
+    return rest.reduce((out, part) =>
+      out + (/[a-z,] $/u.test(out) ? inSentence(id) : nameOf(id)) + part, first);
+  }, beat.text ?? "");
+
 // The beats of every standoff line after `sinceSeq` that the viewer saw from
 // `place` (the viewer's place before the play).
 export function combatBeats(before, after, { viewer, place, sinceSeq } = {}) {
@@ -107,6 +114,7 @@ export function combatBeats(before, after, { viewer, place, sinceSeq } = {}) {
     if (!COMBAT_VERBS.includes(entry.verb)) continue;
     const at = entry.locationId || entry.fromLocationId;
     if (at !== here && entry.fromLocationId !== here) continue;
+    if (Array.isArray(entry.witnesses) && !isCombatLine(entry, viewer)) continue;
     const actorId = entry.actorId,
       targetId = entry.targetId,
       coveredId = entry.coveredId || null;
@@ -130,6 +138,7 @@ export function combatBeats(before, after, { viewer, place, sinceSeq } = {}) {
       pool[actorId] = entry.resolveBefore ?? MAX_RESOLVE;
       pool[targetId] = MAX_RESOLVE;
     }
+    for (const id of base.front) pool[id] ??= MAX_RESOLVE;
     if (entry.verb === "intercept") sides.set(actorId, targetId);
     if (entry.verb !== "attack") {
       beats.push({ ...base, resolve: { ...pool } });
@@ -211,7 +220,7 @@ function defeatBeat(before, after, attack, fresh, { viewer, here }) {
 // caption (kind, sentence). Its cards are the winner and what was lost.
 export function defeatSummary(beat) {
   return {
-    title: `${nameOf(beat.winnerId)} drove you off.`,
+    title: `${nameOf(beat.winnerId)} ${beat.moved === false ? "beat you" : "drove you off"}.`,
     changes: [
       ...beat.droppedItemIds.map((id) => ({
         kind: "drop",
@@ -282,59 +291,67 @@ export const BEAT_MS = Object.freeze({
   hitStop: 100,
   drain: 350,
   word: 800,
+  result: 450,
+  shortest: 260,
   beaten: 520,
+  breath: 350,
   budget: 3000,
 });
+const QUICKEN = 0.62;
+const QUICKEST = 0.3;
+const landing = (beat, phase) =>
+  phase === "beaten" || phase === (beat.kind === "attack" ? "impact" : "resolve");
 
-export function beatPlan(beat) {
+export function beatPlan(beat, order = 0) {
   const t = BEAT_MS;
-  if (beat.kind === "attack") {
-    const impact = t.telegraph + t.recoil;
-    return {
-      steps: [
-        { at: 0, phase: "telegraph" },
-        { at: t.telegraph, phase: "strike" },
-        { at: impact, phase: "impact" },
-        { at: impact + t.hitStop, phase: "resolve" },
-      ],
-      duration: t.telegraph + t.lunge + t.hold + t.back + t.hitStop,
-    };
-  }
+  const felling = ["yield", "sent-home"].includes(beat.outcome);
+  const pace = Math.max(felling ? QUICKEN : QUICKEST, QUICKEN ** order);
   if (beat.kind === "defeat")
     return {
-      steps: [{ at: 0, phase: "beaten" }],
+      windup: pace,
+      steps: [{ at: 0, phase: "beaten", scale: 1 }],
       duration: t.beaten,
     };
+  const attack = beat.kind === "attack";
+  const land = (t.telegraph + (attack ? t.recoil : 0)) * pace;
+  const full = attack ? t.result : beat.kind === "threaten" ? 560 : t.beaten - 160;
+  const read = felling ? full : Math.max(t.shortest, full * Math.sqrt(pace));
+  const settle = read / full;
   return {
+    windup: pace,
     steps: [
-      { at: 0, phase: "telegraph" },
-      { at: t.telegraph, phase: "resolve" },
+      { at: 0, phase: "telegraph", scale: pace },
+      ...(attack ? [
+        { at: t.telegraph * pace, phase: "strike", scale: pace },
+        { at: land, phase: "impact", scale: settle },
+        { at: land + t.hitStop * settle, phase: "resolve", scale: settle },
+      ] : [{ at: land, phase: "resolve", scale: settle }]),
     ],
-    duration: t.telegraph + (beat.kind === "threaten" ? 560 : 360),
+    duration: land + read,
   };
 }
 
-// Plans for a whole play, compressed to stay inside the budget at 1×, then
-// divided by the chosen speed.
 export function sequencePlan(beats, { speed = 1 } = {}) {
-  const plans = beats.map((beat) => ({ beat, ...beatPlan(beat) }));
-  const total = plans.reduce((sum, p) => sum + p.duration, 0);
-  const scale = (total > BEAT_MS.budget ? BEAT_MS.budget / total : 1) / speed;
+  let order = 0;
+  const plans = beats.map((beat) => ({ beat, ...beatPlan(beat, beat.kind === "defeat" ? order : order++) }));
+  const last = beats.at(-1);
+  const breath = !last || (last.kind === "defeat" && last.viewerLost) ? 0 : BEAT_MS.breath;
+  const total = plans.reduce((sum, p) => sum + p.duration, breath);
+  const scale = Math.min(1, BEAT_MS.budget / total) / speed;
   return {
     scale,
     total: total * scale,
+    breath: breath * scale,
     plans: plans.map((p) => ({
       beat: p.beat,
+      windup: p.windup * scale,
       duration: p.duration * scale,
-      steps: p.steps.map((step) => ({ ...step, at: step.at * scale })),
+      steps: p.steps.map((step) => ({ ...step, at: step.at * scale, scale: step.scale * scale })),
     })),
   };
 }
 
-// Run beats through `apply(beat, phase, info)`. finishBeat() lands the
-// current beat at once: every remaining phase still applies, so outcome text
-// is never skipped. cancel() stops after the current call.
-export function createBeatRunner({ apply, delay, approach }) {
+export function createBeatRunner({ apply, delay, approach, ready }) {
   let skip = null,
     skipping = false,
     cancelled = false;
@@ -351,22 +368,28 @@ export function createBeatRunner({ apply, delay, approach }) {
     async run(beats, options = {}) {
       cancelled = false;
       const plan = sequencePlan(beats, options);
-      for (const { beat, steps, duration } of plan.plans) {
+      for (const { beat, steps, duration, windup } of plan.plans) {
+        if (cancelled) return false;
+        if (ready) await ready();
         if (cancelled) return false;
         skipping = false;
-        const walk = approach?.(beat, plan.scale);
+        const walk = approach?.(beat, windup);
         if (walk) await wait(walk);
         if (cancelled) return false;
         let at = 0;
-        for (const step of steps) {
-          await wait(step.at - at);
+        for (const { phase, at: due, scale } of steps) {
+          await wait(due - at);
           if (cancelled) return false;
-          at = step.at;
-          apply(beat, step.phase, { skipped: skipping, scale: plan.scale });
+          at = due;
+          if (landing(beat, phase)) skipping = false;
+          apply(beat, phase, { skipped: skipping, scale });
         }
         await wait(duration - at);
         skip = null;
       }
+      skipping = false;
+      if (!cancelled) await wait(plan.breath);
+      skip = null;
       return !cancelled;
     },
     finishBeat() {
