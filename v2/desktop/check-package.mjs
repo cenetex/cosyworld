@@ -5,6 +5,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { publicAssets } from "../card-game/public-assets.mjs";
+import { bundleAssets } from "../scripts/build-card-bundle.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const source = (file) => new URL(`../card-game/${file}`, import.meta.url);
@@ -23,6 +24,7 @@ for (const asset of publicAssets) {
   );
   assets.push([asset.file, hash(bytes)]);
 }
+for (const { file, hash } of bundleAssets()) assets.push([file, hash]);
 const manifest = {
   version: pkg.version,
   sharedRulesVersion: `full-card-world/${hash(rules).slice(0, 16)}`,

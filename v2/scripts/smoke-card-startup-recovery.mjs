@@ -1,16 +1,24 @@
 // Fault the real entry flow, then retry in a clean document with the same URL.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { publicAssets } from "../card-game/public-assets.mjs";
 import { createServer } from "../card-game/serve.mjs";
+import { bundleAssets, writeBundle } from "./build-card-bundle.mjs";
+await writeBundle();
 const server = createServer();
-await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const bundled = createServer({
+  page: "bundle/index.html",
+  assetList: [...publicAssets, ...bundleAssets()],
+});
+for (const each of [server, bundled])
+  await new Promise((resolve) => each.listen(0, "127.0.0.1", resolve));
 const browser = await chromium.launch({
   headless: true,
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
 });
 try {
   for (const width of [1440, 390]) {
-    for (const stage of ["table", "local", "module"]) {
+    for (const stage of ["table", "local", "module", "bundle"]) {
       const page = await browser.newPage({
         viewport: { width, height: 900 },
         reducedMotion: "reduce",
@@ -29,13 +37,15 @@ try {
           ? "**/card-game/app.mjs"
           : stage === "module"
             ? "**/card-game/page-fade.mjs"
-            : "**/card-game/local-service.mjs";
+            : stage === "bundle"
+              ? "**/card-game/bundle/app-*.mjs"
+              : "**/card-game/local-service.mjs";
       let loads = 0;
       page.on("request", (request) => {
         if (request.isNavigationRequest()) loads += 1;
       });
       await page.route(target, async (route) => {
-        if (stage === "module") await route.abort();
+        if (stage === "module" || stage === "bundle") await route.abort();
         else if (stage === "table") {
           await new Promise((resolve) => setTimeout(resolve, 250));
           await route.fulfill({
@@ -48,7 +58,8 @@ try {
             body: 'export async function setupLocalService() { throw new Error("Injected local failure"); }',
           });
       });
-      const url = `http://127.0.0.1:${server.address().port}/?intro=1`;
+      const { port } = (stage === "bundle" ? bundled : server).address();
+      const url = `http://127.0.0.1:${port}/?intro=1`;
       await page.goto(url);
       const retry = page.locator("#dialogue-advance");
       await retry.waitFor({ state: "visible" });
@@ -90,5 +101,6 @@ try {
   }
 } finally {
   await browser.close();
-  await new Promise((resolve) => server.close(resolve));
+  for (const each of [server, bundled])
+    await new Promise((resolve) => each.close(resolve));
 }

@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { bundleAssets, writeBundle } from "../v2/scripts/build-card-bundle.mjs";
 import { publicAssets } from "../v2/card-game/public-assets.mjs";
 import { createServer } from "../v2/card-game/serve.mjs";
 
@@ -27,7 +29,8 @@ describe("one public card asset list", () => {
     }
   });
 
-  it("keeps the media hashes current and builds the manifest the same way twice", () => {
+  it("keeps the media hashes current and builds the manifest the same way twice", async () => {
+    await writeBundle(fileURLToPath(new URL("bundle", root)));
     expect(() =>
       execFileSync(process.execPath, [
         "v2/scripts/build-card-assets.mjs",
@@ -47,9 +50,10 @@ describe("one public card asset list", () => {
     const first = build("a.json");
     expect(build("b.json")).toBe(first);
     const { sha256, files } = JSON.parse(first);
-    const listed = publicAssets.map(({ file }) => `card-game/${file}`);
+    const assets = [...publicAssets, ...bundleAssets()];
+    const listed = assets.map(({ file }) => `card-game/${file}`);
     expect(Object.keys(files).filter((key) => files[key].type)).toEqual(listed);
-    const pairs = publicAssets.map(({ file }, i) => [
+    const pairs = assets.map(({ file }, i) => [
       file,
       files[listed[i]].sha256,
     ]);
