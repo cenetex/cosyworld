@@ -5,6 +5,7 @@ from math import cos, pi, sin
 import numpy as np
 from clumps import CENTRE, SKULL, ease, ribbon, taper
 from geometry import local, rgb, unit
+from neck import hits
 
 
 def brows(trim, w, h, tint):
@@ -63,6 +64,33 @@ class Lip:
         return np.where((s > -0.01) & (t > -0.01) & (s + t < 1.01), z, -np.inf).max(1)
 
 
+class Jaw:
+    """The finished chin and jaw, so that beard locks lie on each man's own face."""
+
+    CORE = np.array([0, -5.5, 2.0])
+
+    def __init__(self, body):
+        q = local(body.p)
+        faces = body.faces[(body.faces < body.sections["complexion"][1]).all(1)]
+        near = q[faces]
+        middle = near.mean(1)
+        self.skin = near[(middle[:, 1] < -2) & (middle[:, 2] > -2)].transpose(1, 0, 2)
+        chin = q[body.section("complexion")]
+        self.low = chin[(abs(chin[:, 0]) < 2) & (chin[:, 2] > 4), 1].min()
+
+    def rest(self, path, clear):
+        """Move a lock out along the rays from the jaw's core until it clears the skin."""
+        way = path - self.CORE
+        reach = np.linalg.norm(way, axis=1)
+        way = way / reach[:, None]
+        skin, *_ = hits(np.broadcast_to(self.CORE, way.shape), way, *self.skin)
+        push = np.where(skin > 0, np.maximum(0, skin + clear - reach), 0)
+        # Spread each push along the lock, so that it bends instead of kinking.
+        wide = np.pad(push, 1, mode="edge")
+        wide = np.maximum(push, 0.7 * np.maximum(wide[:-2], wide[2:]))
+        return path + way * wide[:, None]
+
+
 def moustache(trim, w, h, tint, *, reach=4.4, drop=1.5, width=0.72, curl=0):
     """Two locks that meet under the nose, lie on the lip and run into the beard."""
     lip = trim.lip
@@ -70,6 +98,9 @@ def moustache(trim, w, h, tint, *, reach=4.4, drop=1.5, width=0.72, curl=0):
     for sign in (-1, 1):
         x = sign * w * (-0.25 + (reach + 0.25) * f)
         y = lip.line(np.clip(x, -lip.corner, lip.corner)) + 0.42 - h * drop * f**3.2 + h * curl * f**5
+        if trim.jaw:
+            # A wide smile lifts the corners of the mouth, so the lock rides higher there.
+            y += 0.36 * np.exp(-((abs(x) - lip.corner) / 1.7) ** 2)
         size = 0.02 + width * taper(f, tip=2.2, root=0.75, full=0.3)
         # Rest on the highest skin under the width of the lock.
         z = np.max([lip.front(x, y + k * size) for k in (-0.6, 0, 0.6)], axis=0)
@@ -101,6 +132,7 @@ def clumps(trim, w, h, jaw, tint, length, close, curl, shape=0):
     long = length > 8
     bulk, turn, side = (1.1, 0.3, 0.75) if long else (1.3, 0.1, 0.5)
     first = len(trim.parts)
+    skin = trim.jaw
 
     def edge(sign):
         # The sideburn drops from the hair in front of the ear and turns
@@ -122,7 +154,9 @@ def clumps(trim, w, h, jaw, tint, length, close, curl, shape=0):
         x = 7.9 * w * np.sin(a) * (1 + (jaw - 1) * 0.6)
         y = -6.9 + 6.6 * abs(u) ** 2.6
         z = 7.6 * np.cos(a) + 1.4 * abs(slide) - 0.8 * abs(u) ** 3 + proud - 0.7 * (1 - ease(0, 0.2, t))
-        fall = (2.4 + 2.6 * abs(u) ** 2 + reach) * t
+        # A long chin draws the front locks down with it.
+        chin = max(0, h * (y - 2.4 - reach) - skin.low + 1.8) / h * ease(0.8, 0.2, abs(u))
+        fall = (2.4 + 2.6 * abs(u) ** 2 + reach + chin) * t
         wave = 2 * pi * 1.4 * t + 2.6 * u
         path = np.column_stack([
             x * (1 - close * (1 - 0.6 * abs(u)) * t**1.5) + sway * np.sin(2 * pi * t) + curl * t**0.5 * np.sin(wave),
@@ -135,6 +169,7 @@ def clumps(trim, w, h, jaw, tint, length, close, curl, shape=0):
         cheek = max(1.1, 1.05 * (1 + 0.6 * (jaw - 1)))
         hold = cheek * ease(0.35, 0.7, abs(u)) * ease(-9, -7, path[:, 1] / h) * ease(0, 0.2, t)
         path = (CENTRE + ray * np.maximum(1, hold / near)[:, None] * SKULL) * [w, h, 1]
+        path = skin.rest(path, 0.8 * ease(0, 0.2, t) - 0.4 + 0.5 * proud)
         out = unit(np.column_stack([np.sin(a), 0.1 + 0 * a, np.cos(a) + 0.2]))
         size = bulk * width * taper(t, tip=2.0, root=0.4 - 0.32 * ease(0.3, 0.6, abs(u)), full=0.25 + 0.2 * abs(u))
         points, normals, faces = ribbon(path, out, 0.02 + size, 0.5)

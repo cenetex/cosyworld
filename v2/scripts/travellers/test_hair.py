@@ -9,7 +9,9 @@ from build import HERE, POND
 from geometry import Trim, local
 from glb import Pattern
 from greek_cast import greek_cast
+from greek_hair import Jaw
 from hair_flow import hair_loose, paint_hair
+from neck import hits
 from portrait import accessories, hair, sculpt
 from residents import HEADWEAR, STYLES, resident
 
@@ -99,6 +101,30 @@ class Hair(unittest.TestCase):
                     t = ((c - a) * q).sum(1) / det
                 beyond = (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1)
                 self.assertTrue(beyond.any(1).all())
+
+    def test_beards_cover_every_chin(self):
+        bearded = greek_cast([
+            "greek-guard", "greek-iphis", "greek-adrastus",
+            "greek-academy-aristotle", "greek-oedipus-guard", "greek-argive-guard",
+        ])
+        side, down = np.meshgrid(np.linspace(-0.3, 0.3, 7), np.linspace(0.4, 0.8, 9))
+        way = np.stack([np.sin(side) * np.cos(down), -np.sin(down), np.cos(side) * np.cos(down)], -1).reshape(-1, 3)
+        core = np.broadcast_to(Jaw.CORE, way.shape)
+        for actor, row in bearded.items():
+            with self.subTest(actor=actor):
+                recipe = dict(row, stageSculpt=True)
+                body = Pattern(POND / "vale.glb").panel(0)
+                sculpt(body, recipe)
+                trim = Trim()
+                hair(body, trim, recipe, np.random.default_rng(0))
+                accessories(trim, recipe)
+                locks = [local(trim.parts[i][0])[trim.parts[i][3]] for i in sorted(trim.hair)]
+                skin, *_ = hits(core, way, *trim.jaw.skin)
+                beard, *_ = hits(core, way, *np.concatenate(locks).transpose(1, 0, 2))
+                level = core[:, 1] + skin * way[:, 1]
+                front = (skin > 0) & (level < -8.8) & (level > trim.jaw.low + 0.6)
+                self.assertGreater(front.sum(), 10)
+                self.assertGreater((beard - skin)[front].min(), 0.1)
 
     def test_previous_recipes(self):
         # Fingerprint of the four original haircuts and their old slot choices.
