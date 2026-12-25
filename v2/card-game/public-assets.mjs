@@ -324,6 +324,7 @@ const files = [
   "mystery-view.mjs",
   "hand-state.mjs",
   "hand-dock.mjs",
+  "after-paint.mjs",
   "play-ahead.mjs",
   "play-worker.mjs",
   "hand-drag.mjs",

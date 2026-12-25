@@ -223,6 +223,12 @@ export function createSpeechSounds({
     voices.clear();
   }
   return {
+    prepare() {
+      if (!enabled) return;
+      try {
+        context ||= makeContext();
+      } catch {}
+    },
     unlock() {
       if (!enabled) return;
       try {

@@ -244,6 +244,7 @@ export function hauntScene(stage, place, { reduced, url = (s) => s }) {
   clearTimeout(haunt.timer);
   haunt.ghost?.remove();
   haunt.ghost = null;
+  if (reduced || !uncannyAt(place) || !scaresEnabled()) return;
   const images = stageImages(stage);
   const choice = apparitionFor({
     sources: images.map((img) => img.dataset.source),

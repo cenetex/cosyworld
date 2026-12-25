@@ -1,4 +1,5 @@
 import { createPlayAhead } from "./play-ahead.mjs";
+import { afterPaint, onceSet, whenIdle } from "./after-paint.mjs";
 import { loadedShore, loadShore, whenShore } from "./shore-late.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
@@ -138,15 +139,8 @@ import {
   lampLitHere,
 } from "./scene.mjs";
 import {
-  availableCards,
-  gateBoxLabel,
-  settledChoice,
-  invitationPartner,
-  shutBoxes,
-  withCardLocks,
-  sealedReason, LAMP_LOCK,
-  unmet,
-  metSince,
+  availableCards, gateBoxLabel, settledChoice, invitationPartner, shutBoxes,
+  withCardLocks, sealedReason, LAMP_LOCK, unmet, metSince,
 } from "./cards.mjs";
 const $ = (id) => document.getElementById(id);
 const {
@@ -628,10 +622,9 @@ function selectionBlocked() {
 let holdingChoice = false;
 const localWordsPending = () => !sharedSession && storyStatus === "pending";
 const playQueue = createPlayQueue({
-  ready: () =>
-    performance.now() >= swapEnd &&
-    (!sharedSession ||
-      (!sharedTable.isSharedSending() && !sharedTable.ownSharedQueued())) &&
+  ready: (action) =>
+    performance.now() >= swapEnd && !playAhead.holds(world, action) &&
+    (!sharedSession || (!sharedTable.isSharedSending() && !sharedTable.ownSharedQueued())) &&
     !selectionBlocked() &&
     !document.hidden &&
     !document.querySelector("dialog[open], .world-menu:popover-open"),
@@ -1432,8 +1425,12 @@ function changeAtTable(before, after) {
   if (reviewing || sleepView.sleeper || sightKey()) return null;
   return witnessedChange(before, after, cardIsCovered);
 }
-const playAhead = createPlayAhead();
+const playAhead = createPlayAhead(undefined, () => playQueue.flush());
 const asked = (action) => [world, action, currentActor(world), elysiumPortrait.ready(world)];
+onceSet($("stage"), "data-shore", () => whenIdle(() => {
+  speechSounds.prepare();
+  if (!saveBlocked && !sharedSession) playAhead.warm(...asked(legalActions(world).find((action) => action.kind === "wait")));
+}));
 const preparePlay = (action) => playAhead.soon(() => !saveBlocked && !sharedSession && asked(action));
 function performAction(action, revision) {
   if (saveBlocked || sharedSession) return;
@@ -1489,37 +1486,35 @@ function performAction(action, revision) {
   if (beats.length || death || change) renderScene();
   cancelTravel();
   world = result.state;
+  reviewing = false;
+  withCardLocks(world, () => settlePlay(action, from, heldBefore, { beats, death, change }));
+}
+function settlePlay(action, from, heldBefore, { beats, death, change }) {
   rememberWait(action, selected.join("+"));
   music.setRadio(radioAudible(world, currentActor(world)));
-  music.setRoom(
-    world.actors[currentActor(world)].place,
-    locationDaylight(world, world.actors[currentActor(world)].place)?.phase ||
-      "day",
-  );
+  music.setRoom(placeHere(), locationDaylight(world, placeHere())?.phase || "day");
   music.setStarted(musicHasStarted());
   music.unlock();
   hum.setStarted(musicHasStarted());
   humRoom();
   hum.unlock();
-  reviewing = false;
   exchange.begin();
   lastPlayAt = performance.now();
   keepHeldSelection(heldBefore, action);
   lineSeq = null;
   const saved = save();
+  const { turn } = world, { place } = world.actors[currentActor(world)];
   const land = (done = () => {}) => {
-    const place = world.actors[currentActor(world)].place;
     const landed = () => { render(); done(); };
     if (saved && change) presentChange(change, landed);
     else if (place !== from)
-      travel(place, render, landed, beats.some(beat => beat.kind === "defeat" && beat.viewerLost));
+      travel(place, setOff, () => { renderInSteps(); done(); }, beats.some(beat => beat.kind === "defeat" && beat.viewerLost));
     else landed();
     queueDiscoveries();
   };
-  if (beats.length) presentCombat(beats, land);
-  else if (death) presentDeath(death, land);
-  else land();
-  narrator.changed(action);
+  if (beats.length) presentCombat(beats, land); else if (death) presentDeath(death, land); else land();
+  if (place === from) narrator.changed(action);
+  else afterPaint(() => turn === world.turn && narrator.changed(action));
   restoreHandFocus();
 }
 // A play leaves keyboard focus with the hand, never in the dialogue stack.
@@ -1555,6 +1550,15 @@ $("card-actions").addEventListener("click", () =>
 
 let covering = false, turning = false,
   trip = 0;
+const nextStep = (draw, at = trip) => afterPaint(() => at === trip && draw());
+function renderInSteps() {
+  withCardLocks(world, () => renderTable(() => nextStep(renderScene)));
+}
+function setOff() {
+  if ($("travel").hasAttribute("data-shore-walk") && !reducedMotion.matches) renderScene();
+  if (!$("stage").hasAttribute("data-shore-walking")) return render();
+  nextStep(renderInSteps);
+}
 const {
   combatHeld,
   hasCombatRelease,
@@ -1961,7 +1965,9 @@ sharedTable = createSharedTable({
 });
 function renderScene() {
   elysiumPortrait.sync(world);
-  if (covering || turning) return;
+  if (!covering && !turning) withCardLocks(world, drawScene);
+}
+function drawScene() {
   releaseListenerCard();
   const visibleText = readTableText(cardIsCovered);
   sleepView.observe(world, currentActor(world));
@@ -2019,10 +2025,8 @@ whenShore(({ bindStageCards }) => bindStageCards($("stage"), stageView.pickFrame
   handCard(id)?.focus({ preventScroll: true });
   revealHandCard(id);
 }));
-function render() {
-  return withCardLocks(world, renderTable);
-}
-function renderTable() {
+function render() { return withCardLocks(world, () => renderTable()); }
+function renderTable(finish = renderScene) {
   elysiumPortrait.sync(world);
   if (questOpen && !questEntry(questOpen)) questOpen = false;
   clearHover();
@@ -2030,12 +2034,7 @@ function renderTable() {
   renderPlayers();
   music.setStarted(musicHasStarted());
   syncMusicCue();
-  recedeBackdrop(
-    $("stage"),
-    "standoff",
-    battleMusicDue(world, currentActor(world)),
-    { instant: covering },
-  );
+  recedeBackdrop($("stage"), "standoff", battleMusicDue(world, currentActor(world)), { instant: covering });
   hum.setStarted(musicHasStarted());
   ringHeard();
   music.setRadio(radioAudible(world, currentActor(world)));
@@ -2359,7 +2358,7 @@ function renderTable() {
     delete document.body.dataset.handAway;
     dealHand();
   }
-  renderScene();
+  finish();
   renderLog();
   updateCardCooldown();
   if (turned)
