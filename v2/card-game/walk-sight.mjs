@@ -69,9 +69,20 @@ export function walkSight({ rooms = [], batches = [] }, points, reach = 11) {
     }
     return false;
   }
+  function floor(x, z, top, bottom) {
+    let best;
+    for (const { data: m, i, j, k } of cells.get(key(Math.floor(x), Math.floor(z))) ?? []) {
+      const ax = m[i] - x, az = m[i + 2] - z, bx = m[j] - x, bz = m[j + 2] - z, cx = m[k] - x, cz = m[k + 2] - z;
+      const u = bx * cz - bz * cx, v = cx * az - cz * ax, w = ax * bz - az * bx, sum = u + v + w;
+      if (Math.abs(sum) < 1e-8 || (u < 0 || v < 0 || w < 0) && (u > 0 || v > 0 || w > 0)) continue;
+      const y = (u * m[i + 1] + v * m[j + 1] + w * m[k + 1]) / sum;
+      if (y <= top && y >= bottom && !(y <= best)) best = y;
+    }
+    return best;
+  }
   function tears([x, y, z], rays, blend) {
     const painted = rays.filter(([dx, dy, dz]) => sky.some(face => crosses(face, x, y, z, dx, dy, dz, blend))).length;
     return painted > 0 && painted < rays.length;
   }
-  return { blocks, tears };
+  return { blocks, tears, floor };
 }

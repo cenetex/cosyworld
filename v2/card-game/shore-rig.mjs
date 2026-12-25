@@ -118,6 +118,44 @@ function ladderPose({ height, pitch, weight, carrying }) {
   return { angles, goal, carrying };
 }
 
+const leaning = (base, extra) => {
+  const all = { ...base };
+  for (const [bone, angles] of Object.entries(extra)) all[bone] = angles.map((v, i) => v + (base?.[bone]?.[i] ?? 0));
+  return all;
+};
+
+function stepPose({ weight, grade }) {
+  const up = Math.max(0, grade), down = Math.max(0, -grade);
+  return { Spine: [(9 * up - 2 * down) * weight, 0, 0], Head: [(8 * down - 4 * up) * weight, 0, 0] };
+}
+
+const ball = .1, flat = new Float32Array(12);
+
+function restFoot(m, positions, ids, joint, scale) {
+  const basis = new Float32Array(12);
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) basis[4 * i + j] = m[4 * j + i] * scale;
+  const ankle = [0, 1, 2].map(j => -(m[12] * m[4 * j] + m[13] * m[4 * j + 1] + m[14] * m[4 * j + 2]));
+  let count = 0, x = 0, z = 0, low = Infinity;
+  for (let i = 0; i < positions.length / 3; i++) if (positions[3 * i + 1] < .028 && ids[4 * i] === joint) {
+    count++;
+    x += positions[3 * i];
+    z += positions[3 * i + 2];
+    low = Math.min(low, positions[3 * i + 1]);
+  }
+  return count ? { basis, ankle: [ankle[0] - x / count, ankle[1] - low, ankle[2] - z / count].map(v => v * scale) } : null;
+}
+
+function flatFoot(rest, { yaw, pitch }, out) {
+  const c = Math.cos(yaw), s = Math.sin(yaw), a = Math.cos(pitch), b = Math.sin(pitch);
+  for (let i = 0; i < 12; i += 4) {
+    const x = rest[i], y = rest[i + 1] * a - rest[i + 2] * b, z = rest[i + 1] * b + rest[i + 2] * a;
+    out[i] = x * c + z * s;
+    out[i + 1] = y;
+    out[i + 2] = z * c - x * s;
+  }
+  return out;
+}
+
 function reachFor(shoulder, elbow, hand, { target, weight, pole: preferred }, update, sign) {
   const origin = position(shoulder);
   const upper = delta(position(elbow), origin);
@@ -236,6 +274,34 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const rootScale = scale === 1 ? null : transform(identity, zero, [scale, scale, scale]);
   const mesh = nodes.findIndex(node => node.mesh === 0);
   const world = nodes.map(() => new Float32Array(16));
+  const flats = legs.map((leg, i) => {
+    const joint = joints.indexOf(leg[2]);
+    if (joint < 0) return null;
+    const { POSITION, JOINTS_0 } = meshes[0].primitives[0].attributes;
+    return restFoot(bind.subarray(16 * joint, 16 * joint + 16), floats(POSITION), bytes(accessors[JOINTS_0]), joint, scale);
+  });
+  function tread({ weight, feet }, limb) {
+    const goals = feet.map(({ at, yaw, pitch }, i) => {
+      if (!flats[i]) return null;
+      const [x, y, z] = flats[i].ankle, c = Math.cos(pitch), s = Math.sin(pitch), front = z - ball;
+      const h = y * c - front * s, d = ball + y * s + front * c;
+      return { target: [at[0] + x * Math.cos(yaw) + d * Math.sin(yaw), at[1] + h, at[2] + d * Math.cos(yaw) - x * Math.sin(yaw)], weight, pole: [(i ? -.12 : .12) + Math.sin(yaw), 0, Math.cos(yaw)] };
+    });
+    let drop = 0;
+    for (const [i, goal] of goals.entries()) if (goal) {
+      const [hip, knee, ankle] = legs[i].map(joint => position(world[joint]));
+      const long = .985 * (Math.hypot(...delta(knee, hip)) + Math.hypot(...delta(ankle, knee)));
+      const across = Math.min(long, Math.hypot(goal.target[0] - hip[0], goal.target[2] - hip[2]));
+      drop = Math.max(drop, hip[1] - goal.target[1] - Math.sqrt(long ** 2 - across ** 2));
+    }
+    for (const m of world) m[13] -= drop * weight;
+    for (const [i, goal] of goals.entries()) if (goal) {
+      const foot = world[legs[i][2]], loose = foot.slice(0, 12);
+      limb(legs[i], goal, () => foot, i ? -1 : 1);
+      flatFoot(flats[i].basis, feet[i], flat);
+      for (let k = 0; k < 12; k++) foot[k] = loose[k] + (flat[k] - loose[k]) * weight;
+    }
+  }
   const morphs = [], portrait = {}, worn = [];
   const looks = meshes[0].extras?.appearance;
   let lastWeights, lastView, fold, frame, hidden = null, wrapped = null, redress = false;
@@ -582,14 +648,15 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   }
 
   const mixes = { rotation: new Float64Array(4), translation: new Float64Array(3), scale: new Float64Array(3) };
-  function pose(seconds, name = "Idle", prior = null, mix = 1, combat, reach, camera, climb) {
+  function pose(seconds, name = "Idle", prior = null, mix = 1, combat, reach, camera, climb, steps) {
     if (!joints.length) return null;
     const rest = name === "Sleep" || name === "Repose"
       ? restPose(name, seconds, clips, meshes[0], scale, apron || robe) : null;
     const current = rest ? sample(rest.clip, 0) : sample(name, seconds);
     const previous = !rest && prior && mix < 1 ? sample(prior.name, prior.time) : null;
     const ladder = !rest && !wheels && climb?.weight ? ladderPose(climb) : null;
-    const jointsPose = ladder?.angles ?? (rest?.recline && combat ? { ...rest.angles, ...combat } : rest?.angles ?? combat);
+    const treading = !rest && !wheels && !ladder && steps?.weight ? steps : null;
+    const jointsPose = ladder?.angles ?? (treading && leaning(combat, stepPose(treading))) ?? (rest?.recline && combat ? { ...rest.angles, ...combat } : rest?.angles ?? combat);
     for (const fit of skirts) fit(name === "Sleep");
     function value(i, path, fallback) {
       if (rest && nodes[i].name?.startsWith("Eye.")) {
@@ -618,6 +685,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         return position(gripAt());
       }, side);
     }
+    if (treading) tread(treading, limb);
     if (ladder) {
       for (const [i, leg] of legs.entries()) {
         const side = i ? -1 : 1, arm = i ? right : left;

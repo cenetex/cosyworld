@@ -1,9 +1,10 @@
 import { wideFrame } from "./realms/pond-camera.mjs";
 import { roadCamera } from "./landscape/road-sets.mjs";
 import { groupClose } from "./shore-route.mjs";
-import { shotAt, wholePlan } from "./walk-plan.mjs";
+import { PACE, shotAt, wholePlan } from "./walk-plan.mjs";
 import { directWalk, loweredEye, roadStops, turningMs, viewfinder } from "./walk-shots.mjs";
 import { walkSight } from "./walk-sight.mjs";
+import { footfalls } from "./walk-steps.mjs";
 
 function roadView(link, place) {
   const data = link?.view ?? link?.via?.view;
@@ -17,16 +18,35 @@ function roadView(link, place) {
   return { eye: from, aim: to, lens, center };
 }
 
+function footing(path, leg, reverse, close, length, scenery) {
+  const turned = reverse ? Math.PI : 0;
+  const walker = id => q => {
+    const p = path.mark(id, leg, reverse ? 1 - q : q, close);
+    return { ...p, heading: p.heading + turned };
+  };
+  const count = Math.ceil(length / .8), marks = Array.from({ length: count + 1 }, (_, i) => walker("vale")(i / count));
+  if (!marks.some((p, i) => i && Math.abs(p.y - marks[i - 1].y) > .1)) return null;
+  const sight = walkSight(scenery, marks, 1.6);
+  const ground = p => sight.floor(p.x, p.z, p.y + .34, p.y - .45);
+  const [vale, keeper] = ["vale", "keeper"].map(id => footfalls(walker(id), ground, length));
+  return vale && { vale, keeper };
+}
+
 export function planTrip(walk, region, { w, h, floor, slots, figures }, scenery, visit = walk.visit) {
   const path = walk.route ?? region, { leg, reverse } = walk;
   const view = viewfinder(w, h, floor), close = groupClose(w, h, floor);
-  const along = s => reverse ? 1 - s : s;
+  const span = path.mark("vale", leg, 0).length;
+  const steps = scenery && footing(path, leg, reverse, close, span, scenery);
+  const along = s => {
+    const q = steps ? steps.vale.paced(s) : s;
+    return reverse ? 1 - q : q;
+  };
   const place = s => path.mark("vale", leg, along(s), close);
   const follow = s => {
     const u = along(s);
     return wideFrame(path.camera({ ...slots, leg, u }, w, h, floor), path.mark("vale", leg, u).y, w, h);
   };
-  const { length } = path.mark("vale", leg, 0);
+  const length = steps?.vale.effort ?? span;
   const cuts = walk.route?.cuts;
   const gate = walk.route?.gate?.map(([x, , z]) => {
     const gap = i => Math.hypot(place(i / 160).x - x, place(i / 160).z - z);
@@ -35,17 +55,23 @@ export function planTrip(walk, region, { w, h, floor, slots, figures }, scenery,
     return best * length / 160;
   });
   const own = roadView(walk.route?.link, place);
+  const filmed = center => steps ? steps.vale.filmed(center, 2 * PACE) : center;
+  if (own) own.center = filmed(own.center);
+  const stops = [...new Set([...roadStops(cuts).map(filmed), ...roadStops(cuts)])];
   const painted = walk.route?.road && roadCamera(walk.route.road, view);
-  const sight = scenery && walkSight(scenery, [...[0, 1, ...roadStops(cuts), ...gate?.map(at => at / length) ?? []].map(place),
+  const sight = scenery && walkSight(scenery, [...[0, 1, ...stops, ...gate?.map(at => at / length) ?? []].map(place),
     ...own ? [own.eye, own.aim].map(([x, , z]) => ({ x, z })) : []]);
-  let plan = directWalk({ length, visit, kind: walk.route?.kind, gate, cuts, figures, place, rests: [follow(0), follow(1)], view, own, painted, sight });
+  let plan = directWalk({ length, visit, kind: walk.route?.kind, gate, cuts, stops, figures, place, rests: [follow(0), follow(1)], view, own, painted, sight });
+  plan.steps = steps;
   if (plan.shots[0].name !== "whole") return plan;
   plan = wholePlan(length, turningMs(s => follow(s)[3], plan), plan.shots[0].pace);
+  plan.steps = steps;
   plan.shots[0].camera = (k, point, s) => loweredEye(follow(s), point, s, view);
   return plan;
 }
 
 export function tripAt(walk, plan, ms) {
   const step = shotAt(plan, ms);
-  return { ...step, u: walk.reverse ? 1 - step.s : step.s, done: ms >= plan.ms };
+  const q = plan.steps ? plan.steps.vale.paced(step.s) : step.s;
+  return { ...step, q, u: walk.reverse ? 1 - q : q, done: ms >= plan.ms };
 }

@@ -454,8 +454,11 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     if (!resting && Number.isFinite(route?.restTurn)) turn = route.restTurn;
     const climb = human && !roll && route?.walking && route.climb?.weight && !resting && !combat
       ? { ...route.climb, carrying } : null;
+    const steps = human && !roll && !climb && !resting && !combat && route?.walking && route.steps?.weight > 0 ? route.steps : null;
+    const planted = steps ? steps.weight * route.stride : 0;
     const walking = 1 - (climb?.weight ?? 0);
     const strength = resting ? 0 : (route?.stride ?? 0) * walking;
+    const stretch = strength * (1 - planted);
     const rawDt = lastTime == null ? 0 : (now - lastTime) / 1000;
     const seconds = Math.min(0.12, Math.max(0, rawDt));
     const snap = reduced || lastTime == null;
@@ -569,7 +572,11 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     model.dress(wearing, bust ? turn > .2 : null);
     const grip = model.pose(time, name, prior, mix, resting ? null : acting, reach, {
       turn, ray: route?.ray, portraitWeights: faceWeights, faceMix, eyeWeights: eyes,
-    }, climb);
+    }, climb, planted ? { weight: planted, grade: steps.grade, feet: steps.feet.map(foot => {
+      const angle = turn - route.yaw, dx = foot.x - route.point.x, dz = foot.z - route.point.z;
+      return { pitch: foot.pitch, yaw: foot.heading - angle,
+        at: [dx * Math.cos(angle) - dz * Math.sin(angle), foot.y - route.point.y, dz * Math.cos(angle) + dx * Math.sin(angle)] };
+    }) } : null);
     if (resting) {
       resetSecondary = true;
     } else {
@@ -583,7 +590,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     let center = 0.5, soles = route ? 0.88 : resting ? 0.94 : 0.908;
     const left = model.soles[0](),
       right = model.soles[1]();
-    const ground = resting ? 0 : Math.min(left[1], right[1]) * walking;
+    const ground = resting ? 0 : Math.min(left[1], right[1]) * walking * (1 - planted);
     for (let k = 13; k < model.skin.length; k += 16) model.skin[k] -= ground;
     grip[13] -= ground;
     model.ground = ground;
@@ -611,7 +618,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       else renderActor.head = [center + side * scale / ratio, soles - (hy + rayY * forward) * scale, height * scale];
     }
     function contact(location, [x, y, z]) {
-      if (!roll) z *= 1 + 0.26 * strength;
+      if (!roll) z *= 1 + 0.26 * stretch;
       gl.uniform3f(location, c * x + s * z, y - ground, c * z - s * x);
     }
 
@@ -631,7 +638,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
         sine = Math.sin(heading);
       const feet = (route.feet ??= new Float32Array(8));
       const write = (i, [x, y, z]) => {
-        if (!roll) z *= 1 + 0.26 * strength;
+        if (!roll) z *= 1 + 0.26 * stretch;
         feet[i] = route.point.x + cosine * x + sine * z;
         feet[i + 1] = route.point.z + cosine * z - sine * x;
         feet[i + 2] = y - ground;
@@ -663,7 +670,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       gl.uniform1f(u.closeup, nearness);
       gl.uniform1f(u.keySide, sideNow);
       gl.uniform2fv(u.noseEdge, model.noseEdge);
-      gl.uniform1f(u.stride, roll ? 0 : strength);
+      gl.uniform1f(u.stride, roll ? 0 : stretch);
       gl.uniform3f(u.ray, rayX, rayY, rayZ);
       gl.uniform4f(u.view, scale, ratio, center, soles);
       gl.uniform4f(u.edgeLight, ...accent, Number(!!selected));

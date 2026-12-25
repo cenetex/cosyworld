@@ -85,7 +85,7 @@ function roadside(view, middle, next, yaw, pixels, rise) {
     eye[2] + .4 * (point.z - middle.z), yaw, 1, eye[5]];
 }
 
-export function directWalk({ length, visit = 0, kind, gate, cuts, figures = [], place, rests, view, own, painted, sight = { blocks: () => false, tears: () => false } }) {
+export function directWalk({ length, visit = 0, kind, gate, cuts, stops = roadStops(cuts), figures = [], place, rests, view, own, painted, sight = { blocks: () => false, tears: () => false } }) {
   const during = (shot, k) => shotAt({ shots: [{ ...shot, start: 0 }], length }, k * shot.ms);
   function look(shot, camera) {
     const at = k => place(during(shot, k).s);
@@ -181,7 +181,7 @@ export function directWalk({ length, visit = 0, kind, gate, cuts, figures = [], 
     }
     const given = own && choose([chosen(road, own)], option => jars(before, option) + jars(option, after));
     const goal = view.w < view.h ? .35 : .75, small = Math.min(before.ends[1].pixels, after.ends[0].pixels);
-    const stops = roadStops(cuts), options = stops.flatMap(center => aside({ ...road, center }, small, [[1.1, 1.4], [1.5, 1.4], [1.7, 2.9]]));
+    const options = stops.flatMap(center => aside({ ...road, center }, small, [[1.1, 1.4], [1.5, 1.4], [1.7, 2.9]]));
     const chosenRoad = given?.clean ? given : options.length && choose(options, option =>
       jars(before, option) + jars(option, after) + Math.abs(Math.abs(option.side) - goal) +
       .4 * Math.abs(option.yaw) / 65 + Math.abs(option.shot.center - stops[0]) + .2 * (option.rise > 2));
