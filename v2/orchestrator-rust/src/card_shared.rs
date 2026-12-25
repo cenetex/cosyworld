@@ -240,6 +240,9 @@ pub(super) fn gateway_user(state: &AppState, h: &HeaderMap, mutation: bool) -> R
     user(state, h, mutation)
 }
 fn admit(user: &str) -> Result<()> {
+    admit_request(user, "shared")
+}
+fn admit_request(user: &str, bucket: &str) -> Result<()> {
     use crate::rate_limit::{RateLimit, RateLimiter};
     use std::{
         sync::Mutex,
@@ -251,7 +254,7 @@ fn admit(user: &str) -> Result<()> {
         .lock()
         .map_err(sql_error)?;
     if limits.allow(
-        format!("shared:{user}"),
+        format!("{bucket}:{user}"),
         RateLimit {
             max_hits: 120,
             window: Duration::from_secs(60),

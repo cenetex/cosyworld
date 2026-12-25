@@ -152,3 +152,37 @@ describe("shared event sync", () => {
     expect((await sync()).world.revision).toBe(2);
   });
 });
+
+it("copies only patched paths and never changes prior views", async () => {
+  const initial = snapshot({ ...state, world: { revision: 1, actors: { vale: { hp: 5 }, rue: { hp: 4 } } } });
+  const change = event(head, [
+    { op: "splice", path: ["queue"], start: 0, delete: 0, items: ["one"] },
+    { op: "splice", path: ["queue"], start: 1, delete: 0, items: ["two"] },
+  ]);
+  const update = event(position(change), [
+    { op: "set", path: ["world", "actors", "vale", "hp"], value: 3 },
+    ...patches(2),
+  ]);
+  const sync = createSharedSync(vi.fn().mockResolvedValueOnce(initial)
+    .mockResolvedValueOnce(delta([change])).mockResolvedValueOnce(delta([update])));
+  const first = await sync(), queued = await sync(), next = await sync();
+  expect(first.queue).toEqual([]);
+  expect(queued.queue).toEqual(["one", "two"]);
+  expect(queued.world).toBe(first.world);
+  expect(next.queue).toBe(queued.queue);
+  expect(next.world.actors.rue).toBe(first.world.actors.rue);
+  expect(next.world.actors.vale.hp).toBe(3);
+  expect(first.world.actors.vale.hp).toBe(5);
+});
+
+it("discards partial changes when a later patch is invalid", async () => {
+  const broken = event(head, [
+    ...patches(8),
+    { op: "remove", path: ["missing"] },
+  ]);
+  const sync = createSharedSync(vi.fn().mockResolvedValueOnce(snapshot())
+    .mockResolvedValueOnce(delta([broken])).mockResolvedValueOnce(delta([], head)));
+  const prior = await sync();
+  expect((await sync()).world).toBe(prior.world);
+  expect(prior.world.revision).toBe(1);
+});

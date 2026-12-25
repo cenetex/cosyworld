@@ -602,13 +602,16 @@ pub(super) fn snapshot_world(
         )
         .optional()
         .map_err(sql_error)?;
-    let recent:Option<String>=c.query_row("SELECT result FROM card_full_plays WHERE world=? AND actor=? AND status IN ('failed','cancelled') ORDER BY created DESC LIMIT 1",params![id,a],|r|r.get(0)).optional().map_err(sql_error)?;
+    let recent: Option<(String, String)> = c.query_row(
+        "SELECT id,result FROM card_full_plays WHERE world=? AND actor=? AND user=? AND status IN ('failed','cancelled') ORDER BY created DESC,rowid DESC LIMIT 1",
+        params![id,a,user], |r| Ok((r.get(0)?, r.get(1)?))).optional().map_err(sql_error)?;
     let notice = recent
-        .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+        .as_ref()
+        .and_then(|(_, s)| serde_json::from_str::<Value>(s).ok())
         .and_then(|s| s["error"].as_str().map(str::to_owned));
     let notice_code = notice.as_deref().and_then(super::refusal_code);
     Ok(
-        json!({"id":id,"mode":mode,"expiresAt":expires,"version":w.version,"actor":actor_id(a),"music_started":music_started,"claimed":w.claimed,"bound":bound,"holders":holders,"owner":owner,"present":w.present,"world":projected["world"],"actions":projected["actions"],"exits":projected["exits"],"queue":if here{queue}else{vec![]},"history":history,"nudge":nudge.filter(|a|*a<8).map(actor_id),"now":now,"notice":notice,"notice_code":notice_code}),
+        json!({"id":id,"mode":mode,"expiresAt":expires,"version":w.version,"actor":actor_id(a),"music_started":music_started,"claimed":w.claimed,"bound":bound,"holders":holders,"owner":owner,"present":w.present,"world":projected["world"],"actions":projected["actions"],"exits":projected["exits"],"queue":if here{queue}else{vec![]},"history":history,"nudge":nudge.filter(|a|*a<8).map(actor_id),"now":now,"notice":notice,"notice_code":notice_code,"notice_play":recent.map(|r| r.0),"reveal_groups":true}),
     )
 }
 pub(super) struct PlayRequest<'a> {
@@ -626,8 +629,41 @@ pub(super) fn take_revealed(command: &mut Value) -> Option<Value> {
     command.as_object_mut()?.remove("revealed")
 }
 
+pub(super) fn pending_plays(c: &Connection, id: &str) -> Result<bool> {
+    c.query_row("SELECT EXISTS(SELECT 1 FROM card_full_plays WHERE world=? AND status IN ('waiting','retry'))",[id], |r| r.get(0)).map_err(sql_error)
+}
+
+pub(super) const COMMAND_BYTES: usize = 32 * 1024;
+const MAX_REVEALS: usize = 1024;
+
+pub(super) fn read_reveals<'de, D: serde::Deserializer<'de>>(
+    d: D,
+) -> std::result::Result<Option<Vec<String>>, D::Error> {
+    use serde::{de::Error, Deserialize};
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Reveals {
+        List(Vec<String>),
+        Groups(std::collections::BTreeMap<String, Vec<String>>),
+    }
+    match Option::<Reveals>::deserialize(d)? {
+        None => Ok(None),
+        Some(Reveals::List(ids)) => Ok(Some(ids)),
+        Some(Reveals::Groups(groups)) => {
+            let mut ids = Vec::new();
+            for (prefix, suffixes) in groups {
+                if prefix.len() >= 128 || ids.len() + suffixes.len() > MAX_REVEALS {
+                    return Err(D::Error::custom("Choose valid revealed cards."));
+                }
+                ids.extend(suffixes.iter().map(|suffix| format!("{prefix}{suffix}")));
+            }
+            Ok(Some(ids))
+        }
+    }
+}
+
 fn valid_reveal(ids: &[String]) -> bool {
-    ids.len() <= 512
+    ids.len() <= MAX_REVEALS
         && ids
             .iter()
             .all(|id| id.len() < 128 && crate::routes::card_game::narrative::known_card(id))
@@ -818,6 +854,62 @@ mod tests {
         let void: Value =
             serde_json::from_str(&trim_narrative(&scene, "elysium-void-001", true)).unwrap();
         assert_eq!(void, json!({"events":[{"verb":"drop"}]}));
+        drop(c);
+        let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
+    fn play_wire_accepts_the_entire_catalog_and_keeps_validating_ids() {
+        use super::super::full::Command;
+        let ids: Vec<_> = crate::routes::card_game::narrative::shared_profiles()
+            .as_object()
+            .unwrap()
+            .keys()
+            .cloned()
+            .collect();
+        let wire =
+            json!({"op":"play","key":"play-wire-0001","action":{"kind":"wait"},"revealed":ids});
+        assert!(wire.to_string().len() < COMMAND_BYTES);
+        let play: Command = serde_json::from_value(wire).unwrap();
+        assert!(valid_reveal(play.revealed.as_ref().unwrap()));
+        let grouped = |cards: Value| {
+            serde_json::from_value::<Command>(json!({"op":"play","revealed":cards}))
+                .unwrap()
+                .revealed
+                .unwrap()
+        };
+        let decoded = grouped(json!({"":["vale"],"greek-":["antigone","ismene"]}));
+        assert!(valid_reveal(&decoded));
+        assert_eq!(decoded, ["vale", "greek-antigone", "greek-ismene"]);
+        assert!(!valid_reveal(&grouped(json!({"v":["ale"],"":["vale"]}))));
+        assert!(!valid_reveal(&grouped(json!({"greek-":["missing"]}))));
+    }
+
+    #[test]
+    fn polling_preserves_play_budget_and_identifies_the_latest_failure() {
+        use super::super::{admit, admit_request, full_tests};
+        let user = crate::random_hex(12);
+        for _ in 0..120 {
+            admit_request(&user, "shared-view").unwrap();
+        }
+        assert!(admit_request(&user, "shared-view").is_err());
+        admit(&user).unwrap();
+        let (path, mut c, id) = full_tests::fixture();
+        full_tests::claim(&mut c, &id, 0);
+        assert!(!pending_plays(&c, &id).unwrap());
+        for play in ["one", "two"] {
+            c.execute("INSERT INTO card_full_plays(id,world,actor,user,room,command,status,created) VALUES(?,?,0,'user0','station','{}','waiting',1)",params![play,id]).unwrap();
+            assert!(pending_plays(&c, &id).unwrap());
+            c.execute(
+                "UPDATE card_full_plays SET status='failed',result=? WHERE id=?",
+                params![json!({"error":"Same refusal"}).to_string(), play],
+            )
+            .unwrap();
+            assert!(!pending_plays(&c, &id).unwrap());
+            let view = snapshot(&c, &id, "user0", super::super::now()).unwrap();
+            assert_eq!(view["notice_play"], play);
+            assert_eq!(view["notice"], "Same refusal");
+        }
         drop(c);
         let _ = std::fs::remove_file(path);
     }

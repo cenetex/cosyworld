@@ -168,6 +168,17 @@ async function showLink(id, name = null) {
     }),
   );
 }
+function revealCards(revealed, grouped) {
+  const cards = revealed?.filter((id) => Object.hasOwn(profiles, id));
+  if (!grouped || !cards || cards.length < 32) return cards;
+  const groups = Object.create(null);
+  for (const id of cards) {
+    const prefix = id.slice(0, id.lastIndexOf("-") + 1);
+    (groups[prefix] ??= []).push(id.slice(prefix.length));
+  }
+  return groups;
+}
+
 export async function connectSharedWorld(id) {
   ensureSharedStyle();
   const worldRequest = createSharedSync((command, headers) =>
@@ -328,7 +339,7 @@ export async function connectSharedWorld(id) {
       try {
         const value = await command({
           op: "play", key, action,
-          revealed: revealed?.filter((id) => Object.hasOwn(profiles, id)),
+          revealed: revealCards(revealed, state.reveal_groups),
         });
         void follow(key);
         return value;

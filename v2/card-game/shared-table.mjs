@@ -24,6 +24,11 @@ import {
 import { renderPlayers } from "./toolbar.mjs";
 import { hiddenFor, unlockedSince } from "./unlock-view.mjs";
 
+export const matchesRefusal = (value, play) =>
+  Object.hasOwn(value, "notice_play")
+    ? value.notice_play === play.key
+    : Boolean(value.notice && value.notice !== play.notice);
+
 export function createSharedTable({
   sharedSession,
   elysiumPortrait,
@@ -81,7 +86,7 @@ export function createSharedTable({
   let sharedPlay = null;
   let sharedSending = false;
   let sharedRefusal = null;
-  let sharedWorldKey = "";
+  let sharedView = null;
   let nextShared = null;
 
   const readerState = () =>
@@ -141,11 +146,11 @@ export function createSharedTable({
       if (next !== state) showSharedPlay(next);
     } else if (value.history?.some((scene) => scene.play === key))
       showSharedPlay("played");
-    else if (state === "uncertain") return false;
-    else if (refusal && refusal !== sharedPlay.notice) {
-      showSharedPlay("rejected", refusal);
+    else if (matchesRefusal(value, sharedPlay)) {
+      showSharedPlay("rejected", refusal, refusal ? value.notice_code : "stale");
       return true;
-    } else showSharedPlay("played");
+    } else if (state !== "uncertain" && state !== "playing") showSharedPlay("uncertain");
+    else if (state === "playing") showSharedPlay("played");
     return false;
   }
 
@@ -308,16 +313,15 @@ export function createSharedTable({
       nextShared = value;
       return;
     }
-    const key = clockOnly
-      ? sharedWorldKey
-      : JSON.stringify([value.actor, value.world, value.present, value.claimed]);
-    if (key !== sharedWorldKey) {
+    if (!clockOnly && (!sharedView || ["actor", "world", "present", "claimed"].some(
+      (field) => value[field] !== sharedView[field],
+    ))) {
       const prevWorld = getWorld();
       const previousActor = currentActor(prevWorld);
       const from = prevWorld.actors[previousActor].place;
       const before = lastSeq(prevWorld);
       const next = sharedWorld(value);
-      const alreadyOpen = Boolean(sharedWorldKey);
+      const alreadyOpen = Boolean(sharedView);
       // A table that is already open shows the standoff beats it receives.
       const beats =
         alreadyOpen && !hasCombatRelease() && next.turn > prevWorld.turn
@@ -343,7 +347,7 @@ export function createSharedTable({
         if (nextHeld) filtered.push(nextHeld);
         setSelected(filtered);
       }
-      sharedWorldKey = key;
+      sharedView = value;
       if (found)
         showActionBeat({
           cards: [{ src: `./${found.image}` }],

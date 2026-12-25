@@ -94,7 +94,7 @@ pub(super) fn router() -> Router<AppState> {
         )
         .route(
             "/card-game/shared/worlds/{id}/command",
-            post(command).layer(DefaultBodyLimit::max(8192)),
+            post(command).layer(DefaultBodyLimit::max(store::COMMAND_BYTES)),
         )
         .route(
             "/discord/world",
@@ -289,29 +289,20 @@ pub(super) fn found(
     Ok(id)
 }
 async fn view(State(state): State<AppState>, Path(id): Path<String>, h: HeaderMap) -> Response {
-    let worker = state.clone();
-    let wid = id.clone();
     let result = blocking(move || {
-        let state = worker;
-        let id = wid;
         valid_id(&id)?;
         let u = user(&state, &h, false)?;
-        admit(&u)?;
-        logged(&id, || {
-            view_as(
-                &state,
-                &id,
-                &u,
-                h.get(super::sync::HEADER).and_then(|v| v.to_str().ok()),
-            )
-        })
+        super::admit_request(&u, "shared-view")?;
+        let cursor = h.get(super::sync::HEADER).and_then(|v| v.to_str().ok());
+        let mut c = db(&state)?;
+        store::schema(&c)?;
+        let value = logged(&id, || view_prepared(&state, &mut c, &id, &u, cursor))?;
+        if store::pending_plays(&c, &id)? {
+            kick(state, id);
+        }
+        Ok(value)
     })
     .await;
-    if result.as_ref().is_ok_and(|v: &Value| {
-        v["actor"].is_string() || v["state"]["actor"].is_string() || v["sync"]["kind"] == "events"
-    }) {
-        kick(state, id);
-    }
     reply(result)
 }
 #[derive(Debug, Deserialize)]
@@ -326,7 +317,7 @@ pub(super) struct Command {
     pub target: Option<String>,
     #[serde(default)]
     pub key: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "store::read_reveals")]
     pub revealed: Option<Vec<String>>,
     // Accepted from older clients; a claim leaves other worlds (#1846).
     #[serde(default, rename = "move")]
@@ -381,6 +372,7 @@ fn logged(id: &str, f: impl FnOnce() -> Result<Value>) -> Result<Value> {
     }
     result
 }
+#[cfg(test)]
 pub(super) fn view_as(state: &AppState, id: &str, u: &str, cursor: Option<&str>) -> Result<Value> {
     let mut c = db(state)?;
     store::schema(&c)?;
