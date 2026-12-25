@@ -388,6 +388,19 @@ export function createCombatView({
     delete stage.querySelector("#cast")?.dataset.battle;
   };
 
+  const keepBelowCaption = (icon) => {
+    let pushed = 0;
+    const follow = () => {
+      if (!icon?.isConnected) return;
+      const box = icon.getBoundingClientRect();
+      const drawn = box.width / icon.offsetWidth || 1;
+      const next = Math.max(0, (caption.getBoundingClientRect().bottom + 6 - box.top) / drawn + pushed);
+      if (Math.abs(next - pushed) > 0.5) icon.style.marginTop = `${pushed = next}px`;
+      requestAnimationFrame(follow);
+    };
+    follow();
+  };
+
   const pushIn = () => {
     if (cut) return;
     stage.dataset.combat = "true";
@@ -575,8 +588,11 @@ export function createCombatView({
     if (phase === "telegraph") {
       pushIn();
       const actor = fighter(beat.actorId);
-      add(actor, svgIcon(beat.kind));
+      keepBelowCaption(add(actor, svgIcon(beat.kind)));
       stageExchange(beat, Object.keys(beat.resolve || {}));
+      for (const el of stage.querySelectorAll("#cast > [data-battle-row]"))
+        for (const move of el.getAnimations())
+          if (move.transitionProperty) move.playbackRate = rate;
       if (beat.kind === "attack")
         fighter(beat.coveredId || beat.targetId)?.classList.add("combat-aim");
       pose(beat.actorId, beat.kind === "attack" ? "threaten" : beat.kind);
