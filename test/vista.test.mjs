@@ -56,6 +56,16 @@ it("marks painted sky so that a shot can keep its edge out", async () => {
   for (let i = 3; i < splats.length; i += 4) expect(splats[i]).toBeLessThan(0);
 });
 
+it.each(sizes)("never shows where a painted sky stops at %i by %i", async (...[w, h]) => {
+  const panel = wall(0, -40, 9, 20), vertices = Float32Array.from(panel.flatMap(p => [...p, 0, 0, 1, 1, 1, effects.sky]));
+  const { view, shots } = await film({ rooms: [room(ground)], batches: [{ vertices }] }, "a", [w, h]);
+  expect(shots.length).toBeGreaterThan(0);
+  for (const { camera } of shots) for (const y of [4, 8, 12]) {
+    const { left, top, depth } = view.project({ x: 0, y, z: -40 }, camera);
+    expect(depth > 0 && left > .1 * w && left < .9 * w && top > .1 * h && top < .6 * h).toBe(false);
+  }
+});
+
 it("opens an arrival on the found shot and picks another on the next visit", async () => {
   const { view, shots } = await film(ruin, "a", sizes[0]);
   const place = s => ({ x: 40 * (s - 1), y: 0, z: 0 });

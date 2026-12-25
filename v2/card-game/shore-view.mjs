@@ -335,7 +335,8 @@ export function createShoreView({
         const local = next.region.describe(visit, cardIsCovered, cardIsClosed);
         if (!weak) {
           const trip = crossing(state, next, { verb: "move", actorId: traveler }, false);
-          return prepareAhead(device, next, local, realmWindow(visit, next, trip, cardIsCovered, cardIsClosed));
+          prepareAhead(device, next, local, realmWindow(visit, next, trip, cardIsCovered, cardIsClosed));
+          return trip && !trip.route ? scout(device, next, trip, () => state === scene && gpu === device && !walk) : null;
         }
         if (!next.region.streamed) return;
         const realm = await import("./realm-geometry.mjs");
@@ -394,7 +395,7 @@ export function createShoreView({
   async function arrivalVistas(made, trip, site, breathe) {
     const { width: w, height: h } = stage.getBoundingClientRect();
     if (!w || !h || reducedMotion.matches) return null;
-    const path = trip.route, floor = shoreFloor(h), close = groupClose(w, h, floor);
+    const path = trip.route ?? trip.trail ?? site.region, floor = shoreFloor(h), close = groupClose(w, h, floor);
     const [end, before] = [1, .97].map(q => trip.reverse ? 1 - q : q);
     const at = u => path.mark("vale", trip.leg, u, close), point = at(end);
     const rest = wideFrame(path.camera({ leg: trip.leg, u: end, departureSlot: 0, lastSlot: 0 }, w, h, floor), point.y, w, h);
@@ -403,8 +404,17 @@ export function createShoreView({
       rest, view: viewfinder(w, h, floor) }, breathe) };
   }
   function filmable() {
-    const { scenery } = gpu;
-    return scenery?.vistas && scenery.vistas.id !== state.id ? { ...scenery, vistas: null } : scenery;
+    const { scenery, scouted } = gpu, own = walk.route ? scenery?.vistas : scouted;
+    return scenery && { ...scenery, vistas: own?.id === state.id && (walk.route || own.from === walk.departure?.id) ? own : null };
+  }
+  async function scout(device, site, trip, wanted) {
+    const from = trip.departure.id, { width: w, height: h } = stage.getBoundingClientRect(), known = device.scouted;
+    if (!outdoors(site.id, exposureOf(site.id)) || known?.id === site.id && known.from === from && known.w === w && known.h === h) return;
+    await device.loading;
+    const made = await device.prepared?.work ?? device.scenery;
+    const breathe = breather(() => { if (!wanted()) throw Error("The traveller has moved on"); }, { idle: true });
+    const vistas = wanted() && made && await arrivalVistas(made, trip, site, breathe).catch(() => null);
+    if (vistas && wanted()) device.scouted = { ...vistas, from };
   }
   function prepareAhead(device, site, local, terrain) {
     const key = landscapeKey(site, local, terrain);
@@ -1008,7 +1018,7 @@ export function createShoreView({
     };
     state.residents = residentCast(previous, state, input, scenes, cardIsClosed);
     stage.toggleAttribute("data-shore-walking", !!walk);
-    prepareLandscape(gpu, site, style, terrain);
+    gpu.loading = prepareLandscape(gpu, site, style, terrain);
     if (!walk && (!weak || !terrain.neighbors.some(c => c.site.id === outgoing) && terrain.trip?.route.a.id !== outgoing))
       approach(gpu, outgoing, preview);
     if (!region.streamed && !walk?.route) prepareItems(gpu);
