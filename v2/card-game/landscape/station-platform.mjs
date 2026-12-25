@@ -1,11 +1,11 @@
 import { station } from "./surfaces.mjs";
-import { wall } from "./bank.mjs";
-import { effects } from "../shore-materials.mjs";
 import { tile } from "./relief.mjs";
+import { effects } from "../shore-materials.mjs";
+import { railway } from "./station-line.mjs";
+import { waitingRoom } from "./station-house.mjs";
+import { arc, board, brass, chance, fret, glow, iron, oak, pick, turnedPost, unlit } from "./station-timber.mjs";
 
-const plank = [0.146, 0.664, 0.89, 0.966];
-const oak = [0.091, 0.238, 0.112, 0.509];
-const cedar = [0.712, 0.171, 0.753, 0.533];
+const planks = ["#80492f", "#6f3f2d", "#8a5534", "#63382b", "#784530", "#5a352e"];
 
 export function foundation(
   grid,
@@ -23,191 +23,216 @@ export function foundation(
     light,
   );
 }
-function stationClock({quad, box}) {
-  const bronze = "#b76c36", brass = "#edb668", iron = "#393343";
-  const x = -5.29, y = 2.86, z = -3.84;
-  const ray = (i, r, a = i * Math.PI / 6) => [r * Math.sin(a), r * Math.cos(a)];
-  const point = (i, r, d = 0) => {
-    const [u, v] = ray(i,r);
-    return [x + u, y + v, z + d];
-  };
-  const uv = (i) => {
-    const [u,v] = ray(i,.5);
-    return [.5+u,.5-v];
-  };
-  box(iron,[x,3.33,z-.18],[.08,.32,.32]);
-  box(brass,[x,3.242,z-.08],[.16,.09,.19]);
-  for (let i = 0; i < 12; i++) {
-    const a = point(i,.37), b = point(i+1,.37);
-    const p = point(i,.31), q = point(i+1,.31);
-    quad(iron,[a,b,point(i+1,.37,-.16),point(i,.37,-.16)]);
-    quad(bronze,[a,b,q,p],undefined, i<5 ? .85 : 1.17);
-    quad("#e3be81",[p,q,[x,y,z],[x,y,z]], [uv(i),uv(i+1),[.5,.5],[.5,.5]], 1, effects.clock);
-    const r = i%3 ? .245 : .212;
-    quad(iron,[point(i-.064,.295,.008),point(i+.064,.295,.008),
-      point(i+.064,r,.008),point(i-.064,r,.008)]);
-  }
-  box(iron,[x,y,z+.01],[.055,.055,.017]);
-  for (const [start,s] of [[-7.99,1],[-2.57,-1]]) {
-    const arch = (j,r,d) => {
-      const [u,v] = ray(j*.375, r);
-      return [start+s*(1.43-v),2.05+1.01*u,-4.08+d];
-    };
-    for (let j=0;j<8;j++) {
-      quad(iron,[arch(j,1.44,0),arch(j+1,1.44,0),arch(j+1,1.33,0),arch(j,1.33,0)]);
-      quad(bronze,[arch(j,1.34,.01),arch(j+1,1.34,.01),arch(j+1,1.29,.01),arch(j,1.29,.01)]);
-    }
-    for (let j=1;j<6;j++){
-      const a=arch(j,1.39,0), b=arch(j+.25,1.39,0);
-      quad(bronze,[a,b,[b[0],3.42,b[2]],[a[0],3.42,a[2]]]);
+
+function boards({ quad }, left, right, back, front, y, row) {
+  const count = Math.round((front - back) / 0.172), depth = (front - back) / count;
+  quad("#1a121c", [[left, y - 0.006, back], [right, y - 0.006, back], [right, y - 0.006, front], [left, y - 0.006, front]]);
+  for (let j = 0; j < count; j++) {
+    const a = back + depth * j, b = a + depth - 0.009;
+    let x = left, i = 0;
+    while (x < right - 0.01) {
+      let end = x + (i ? 1.25 : 0.4) + 1.4 * chance(j + row, i);
+      if (end > right - 0.35) end = right;
+      const wear = 0.84 + 0.3 * chance(j + row, i + 20);
+      quad(board(pick(planks, j + row, i + 40)),
+        [[x, y, a], [x, y, b], [end - 0.007, y, b], [end - 0.007, y, a]],
+        [[0, 0], [1, 0], [1, 1], [0, 1]], wear);
+      x = end;
+      i++;
     }
   }
 }
-export function platform({ quad, box, beam, grid }) {
-  const timber = (p, size, k = 1) => box("station", p, size, oak, k);
-  const post = (x, z) => timber([x, 2.04, z], [0.18, 3.39, 0.19]);
-  stationClock({quad,box});
-  foundation(grid, "station", station, plank, 1.05);
-  timber(
-    [
-      (station.left + station.right) / 2,
-      station.floor - 0.152,
-      station.front - 0.055,
-    ],
-    [station.right - station.left, 0.304, 0.11],
-    0.86,
-  );
-  timber(
-    [
-      (station.stepLeft + station.stepRight) / 2,
-      station.step - 0.085,
-      (station.front + station.toe) / 2,
-    ],
-    [station.stepRight - station.stepLeft, 0.17, station.toe - station.front],
-    1.33,
-  );
+
+function deck(kit) {
+  const { box } = kit;
+  const { left, right, back, front, floor, step, stepLeft, stepRight, toe } = station;
+  boards(kit, left, right, back, front, floor, 0);
+  boards(kit, stepLeft, stepRight, front, toe, step, 60);
+  const nose = oak("#9a6a48");
+  box(nose, [(left + right) / 2, floor - 0.036, front - 0.026], [right - left, 0.069, 0.05]);
+  box(nose, [(stepLeft + stepRight) / 2, step - 0.034, toe - 0.026], [stepRight - stepLeft, 0.065, 0.05]);
+  box("#171019", [(left + right) / 2, 0.42, front - 0.13], [right - left, 0.27, 0.04]);
+  box("#171019", [right - 0.13, 0.42, (front + back) / 2], [0.04, 0.27, front - back]);
+  for (let x = left + 0.1, i = 0; x < right - 0.04; x += 0.19, i++)
+    if (x < stepLeft - 0.08 || x > stepRight + 0.08)
+      box(oak(pick(planks, i, 3)), [x, 0.425 + 0.01 * chance(i, 4), front - 0.075], [0.165, 0.23, 0.032]);
+  for (let x = stepLeft + 0.1, i = 0; x < stepRight - 0.04; x += 0.19, i++)
+    box(oak(pick(planks, i, 5)), [x, 0.362, toe - 0.075], [0.165, 0.075, 0.032]);
+  for (let z = back + 0.1, i = 0; z < front - 0.04; z += 0.19, i++)
+    box(oak(pick(planks, i, 6)), [right - 0.045, 0.425, z], [0.032, 0.23, 0.165]);
+  for (const x of [left + 0.12, -7.3, stepLeft, stepRight, -3.57, right - 0.12])
+    box("#6f6271", [x, 0.37, (x === stepLeft || x === stepRight ? toe : front) - 0.045], [0.2, 0.11, 0.075]);
+  box(oak("#3f2a2c"), [(left + right) / 2, 0.46, back + 0.04], [right - left, 0.28, 0.07]);
+}
+
+function stationClock({ quad, box, beam }) {
+  const x = -5.29, y = 2.86, z = -3.84, deep = 0.075;
+  const at = (i, r, d) => [x + r * Math.sin(i * Math.PI / 12), y + r * Math.cos(i * Math.PI / 12), z + d];
+  const ring = (material, inner, outer, a, b, k = 1) => {
+    for (let i = 0; i < 24; i++)
+      quad(material, [at(i, outer, a), at(i + 1, outer, a), at(i + 1, inner, b), at(i, inner, b)], undefined,
+        k * (1 + 0.24 * Math.cos((i - 20) * Math.PI / 12)));
+  };
+  ring(iron, 0.375, 0.375, deep, -deep);
+  for (const side of [1, -1]) {
+    ring("#4a3a48", 0.34, 0.375, side * deep, side * (deep + 0.022));
+    ring(brass, 0.305, 0.34, side * (deep + 0.022), side * deep, 1.1);
+    const uv = (i) => [0.5 + side * 0.5 * Math.sin(i * Math.PI / 12), 0.5 - 0.5 * Math.cos(i * Math.PI / 12)];
+    for (let i = 0; i < 24; i++) {
+      const face = [at(i, 0.308, side * deep), at(i + 1, 0.308, side * deep), at(0, 0, side * deep), at(0, 0, side * deep)];
+      quad(glow("#ecc685"), face, [uv(i), uv(i + 1), [0.5, 0.5], [0.5, 0.5]]);
+    }
+    const lift = side * (deep + 0.006);
+    for (let i = 0; i < 12; i++) {
+      const long = i % 3 ? 0.245 : 0.215, wide = i % 3 ? 0.05 : 0.09;
+      quad(iron, [at(2 * i - wide, 0.288, lift), at(2 * i + wide, 0.288, lift), at(2 * i + wide, long, lift), at(2 * i - wide, long, lift)]);
+    }
+    beam(iron, [x, y, z + lift * 1.04], [x + side * 0.12, y + 0.17, z + lift * 1.04], 0.016);
+    box(brass, [x, y, z + lift * 1.1], [0.045, 0.045, 0.016]);
+  }
+  box(brass, [x, y + 0.392, z], [0.14, 0.035, 0.13]);
+  box(iron, [x, y + 0.455, z], [0.05, 0.1, 0.05]);
+  box(brass, [x, y - 0.4, z], [0.05, 0.06, 0.05]);
+  box(iron, [x, 3.365, -3.95], [0.055, 0.045, 0.34]);
+  box(iron, [x, 3.14, -4.09], [0.15, 0.62, 0.03]);
+  arc(beam, iron, [x, 2.88, -4.07], [x, 3.26, -4.07], [x, 3.35, -3.87], 0.032, 8);
+  arc(beam, iron, [x, 3.33, -3.84], [x, 3.22, -3.67], [x, 3.33, -3.7], 0.022, 6);
+  arc(beam, iron, [x, 3.02, -4.07], [x, 3.0, -3.9], [x, 3.12, -3.97], 0.02, 6);
+  for (const s of [-1, 1]) box(brass, [x + s * 0.05, 3.38, -4.085], [0.022, 0.022, 0.012]);
+}
+
+const ridge = [-5.48, 4.71];
+const eaves = [[-9.1, 3.43], [-1.77, 3.43]];
+const front = 0.16, rear = -4.83;
+
+function shingles({ quad }, x, y, side) {
+  const at = (t, z, lift) => [x + (ridge[0] - x) * t, y + (ridge[1] - y) * t + lift, z];
+  for (let row = 0; row < 11; row++) {
+    const low = row / 11, high = Math.min(1, (row + 1.15) / 11);
+    let z = front + (row % 2) * 0.14, i = 0;
+    while (z > rear) {
+      const a = Math.min(front, z), b = Math.max(rear, z - 0.29);
+      const color = oak(pick(["#4b3750", "#3f3049", "#573f52", "#44364f"], row + side * 20, i));
+      const tail = 0.02 * chance(row, i + side * 30);
+      if (a - b > 0.02)
+        quad(color, [at(low - tail, a, 0.085), at(low - tail, b + 0.014, 0.085), at(high, b + 0.014, 0.04), at(high, a, 0.04)]);
+      z -= 0.29;
+      i++;
+    }
+  }
+}
+
+function canopy(kit) {
+  const { box, beam, quad } = kit;
+  eaves.forEach(([x, y], side) => {
+    const sign = side ? 1 : -1;
+    const at = (t, z, lift = 0) => [x + (ridge[0] - x) * t, y + (ridge[1] - y) * t + lift, z];
+    shingles(kit, x, y, side);
+    quad(oak("#3b2630"), [at(0, front, 0.035), at(0, rear, 0.035), at(1, rear, 0.035), at(1, front, 0.035)]);
+    for (let j = 0; j < 8; j++)
+      beam(oak("#8a5a3c"), at(0, 0.06 - 0.688 * j, -0.035), at(1, 0.06 - 0.688 * j, -0.035), 0.085);
+    for (const t of [0.14, 0.38, 0.62, 0.86])
+      beam(oak("#684336"), at(t, front, 0.01), at(t, rear, 0.01), 0.06);
+    box(oak("#8a5a3c"), [x, 3.39, (front + rear) / 2], [0.11, 0.13, front - rear]);
+    fret(kit, oak("#95603c"), [x + sign * 0.05, front], [x + sign * 0.05, rear], 3.34, 0.22);
+    for (const z of [front + 0.03, rear - 0.03]) {
+      beam(oak("#a66d45"), at(0, z, 0.06), at(1, z, 0.06), 0.13);
+      beam(oak("#5c3a30"), at(0, z, -0.045), at(1, z, -0.045), 0.055);
+      for (let i = 0; i < 24; i++) {
+        const a = at((i + 0.1) / 24, z, -0.06), b = at((i + 0.9) / 24, z, -0.06), m = at((i + 0.5) / 24, z, -0.2);
+        quad(oak("#95603c"), [a, b, m, m]);
+      }
+    }
+  });
+  beam(oak("#70452f"), [ridge[0], ridge[1] - 0.06, front], [ridge[0], ridge[1] - 0.06, rear], 0.13);
+  beam("#6c5a6c", [ridge[0], ridge[1] + 0.11, front], [ridge[0], ridge[1] + 0.11, rear], 0.085);
+  for (const z of [front + 0.03, rear - 0.03]) {
+    box(oak("#a66d45"), [ridge[0], ridge[1] + 0.05, z], [0.09, 0.42, 0.09]);
+    box(brass, [ridge[0], ridge[1] + 0.3, z], [0.07, 0.07, 0.07], undefined, 1, 0.7);
+  }
+}
+
+function trusses(kit) {
+  const { box, beam } = kit;
+  const wood = oak("#70452f"), light = oak("#8a5638");
+  for (const z of [-0.71, -4.21]) {
+    box(wood, [-5.43, 3.48, z], [6.54, 0.2, 0.19]);
+    box(light, [-5.43, 3.595, z], [6.62, 0.045, 0.23]);
+    box(wood, [ridge[0], 4.08, z], [0.14, 1.02, 0.12]);
+    for (const s of [-1, 1]) {
+      beam(wood, [ridge[0], 3.66, z], [ridge[0] + s * 1.55, 4.06, z], 0.095);
+      beam(wood, [ridge[0] + s * 1.55, 3.6, z], [ridge[0] + s * 1.55, 4.1, z], 0.085);
+      arc(beam, light, [ridge[0] + s * 0.08, 3.98, z], [ridge[0] + s * 0.62, 3.94, z], [ridge[0] + s * 0.66, 3.62, z], 0.055);
+    }
+  }
+  fret(kit, oak("#95603c"), [-7.9, -0.71], [-2.66, -0.71], 3.38, 0.19);
+}
+
+function transom({ box }) {
+  const z = -4.16, frame = oak("#6e4434"), slim = oak("#54352f");
+  for (const y of [3.64, 4.04]) box(frame, [-5.42, y, z], [5.72 - (y > 4 ? 1.1 : 0), 0.065, 0.07]);
+  for (let x = -7.72; x <= -3.1; x += 0.23) box(slim, [x, 3.84, z], [0.03, 0.42, 0.04]);
+  for (const x of [-7.99, -6.3, -4.6, -2.9]) box(frame, [x, 3.83, z], [0.085, 0.48, 0.08]);
+  box(slim, [-5.42, 3.845, z], [5.1, 0.025, 0.035]);
+}
+
+function supports(kit) {
+  const { beam, box } = kit;
+  const wood = oak("#80503a");
   for (const x of [-7.99, -2.57]) {
+    const inward = x < -5 ? 1 : -1;
     for (const z of [-0.71, -4.21]) {
-      post(x, z);
-      timber([x, 0.744, z], [0.264, 0.302, 0.256], 0.82);
-      beam(
-        "station",
-        [x, 2.58, z],
-        [x + (x < -5 ? -0.88 : 0.88), 3.5, z],
-        0.141,
-        oak,
-      );
+      turnedPost(kit, x, z, station.floor, 3.39);
+      for (const [dx, dz] of [[inward, 0], [0, z < -2 ? 1 : -1]]) {
+        const at = (u, y) => [x + dx * u, y, z + dz * u];
+        arc(beam, wood, at(0.07, 2.66), at(0.12, 3.3), at(0.82, 3.37), 0.085, 8);
+        beam(wood, at(0.06, 3.33), at(0.36, 3.06), 0.045);
+        box(brass, at(0.36, 3.07), [0.075, 0.075, 0.075], undefined, 0.85);
+      }
     }
-    timber([x, 3.56, -2.4], [0.195, 0.28, 4.92]);
-  }
-  for (const z of [-0.69, -4.21]) {
-    timber([-5.43, 3.48, z], [6.54, 0.22, 0.208]);
-    beam("station", [-5.48, 4.68, z], [-8.98, 3.39, z], 0.155, oak, 0.84);
-    beam("station", [-5.48, 4.68, z], [-1.91, 3.39, z], 0.155, oak, 0.84);
-  }
-  for (const x of [-9.1, -1.77]) {
-    quad(
-      "yard",
-      [
-        [-5.48, 4.71, -4.83],
-        [x, 3.43, -4.83],
-        [x, 3.43, 0.16],
-        [-5.48, 4.71, 0.16],
-      ],
-      [0.4, 0.192, 0.615, 0.271],
-      0.93,
-    );
-    timber([x, 3.39, -2.335], [0.18, 0.155, 5.05]);
-  }
-  wall(
-    quad,
-    "station",
-    -8.73,
-    -2.08,
-    -4.16,
-    3.43,
-    4.04,
-    [0.333, 0, 0.725, 0.104],
-    0.95,
-  );
-  wall(
-    quad,
-    "station",
-    -8.38,
-    -6.36,
-    -4.19,
-    0.605,
-    3.56,
-    [0.181, 0.064, 0.365, 0.555],
-    1.12,
-  );
-  quad(
-    "station",
-    [
-      [-8.28, 3.45, 0.05],
-      [-8.28, 3.45, -4.22],
-      [-8.28, 0.32, -4.22],
-      [-8.28, 0.32, 0.05],
-    ],
-    [0.006, 0.094, 0.19, 0.677],
-    1.1,
-  );
-  quad(
-    "yard",
-    [
-      [-8.47, 3.45, -4.22],
-      [-8.47, 3.45, 0.05],
-      [-8.47, 0.32, 0.05],
-      [-8.47, 0.32, -4.22],
-    ],
-    [0.696, 0.438, 0.84, 0.674],
-    0.78,
-  );
-  for (const z of [-0.03, -2.44, -4.2])
-    timber([-8.37, 1.933, z], [0.27, 3.23, 0.151]);
-  timber([-7.4, 1.074, -3.6], [1.66, 0.085, 0.47], 1.43);
-  timber([-7.4, 1.29, -3.8], [1.66, 0.332, 0.09], 1.21);
-  for (const x of [-8.04, -6.76])
-    timber([x, 0.835, -3.58], [0.084, 0.466, 0.33], 0.81);
-  timber([-6.11, 0.487, -10.95], [2.2, 0.241, 13.26]);
-  timber([-6.34, 3.23, -10.95], [2.77, 0.167, 13.26]);
-  for (let i = 0; i < 6; i++) {
-    const z = -4.89 - 2.21 * i;
-    timber([-5.31, 1.88, z], [.18, 2.58, .19]);
-    wall(quad, "#ab672d", -5.46,-5.16,z+.104,2.96,3.15);
-  }
-  for (const x of [-4.71, -3.51])
-    box(
-      "station",
-      [x, 0.384, -11.44],
-      [0.062, 0.114, 14.73],
-      [0.591, 0.432, 0.605, 0.504],
-      1.65,
-    );
-  for (let i = 0; i < 26; i++) {
-    const z = -4.304 - 0.53 * i;
-    wall(quad,"station",-5,-3.22,z,.318,.386,oak,.7);
-    quad("station",[[-5,.386,z-.133],[-3.22,.386,z-.133],[-3.22,.386,z],[-5,.386,z]],oak,.81);
+    box(oak("#70452f"), [x, 3.5, -2.46], [0.17, 0.16, 3.5]);
   }
 }
-export function lampPost({ box, beam }, [x, y, z]) {
-  if (z > 1)
-    box("station", [x, (y + 0.165) / 2, z], [0.079, y - 0.343, 0.079], cedar);
-  box("#ffc776", [x, y, z], [0.125, 0.222, 0.125], undefined, 1.13);
-  for (const side of [-1, 1]) {
-    box("station", [x, y + 0.135 * side, z], [0.2, 0.044, 0.2], oak);
-    beam(
-      "station",
-      [x + 0.09 * side, y + 0.16, z],
-      [x, y + 0.232, z],
-      0.04,
-      oak,
-    );
-    box(
-      "station",
-      [x + 0.074 * side, y, z + 0.073],
-      [0.017, 0.229, 0.017],
-      oak,
-    );
+
+function lampBrackets({ box, beam }) {
+  arc(beam, iron, [-8.24, 3.2, -3.41], [-7.3, 3.34, -3.41], [-7.23, 3.08, -3.41], 0.032, 8);
+  arc(beam, iron, [-8.24, 2.75, -3.41], [-8.18, 3.18, -3.41], [-7.7, 3.23, -3.41], 0.026, 6);
+  box(iron, [-8.22, 3.0, -3.41], [0.03, 0.55, 0.1]);
+  arc(beam, iron, [-2.62, 3.22, -4.12], [-2.66, 3.3, -3.92], [-2.69, 3.1, -3.88], 0.03, 6);
+  box(iron, [-5.69, 2.83, -5], [0.014, 0.68, 0.014]);
+}
+
+export function platform(kit) {
+  deck(kit);
+  waitingRoom(kit);
+  supports(kit);
+  trusses(kit);
+  transom(kit);
+  canopy(kit);
+  lampBrackets(kit);
+  stationClock(kit);
+  railway(kit, lampPost);
+}
+
+export function lampPost(kit, [x, y, z]) {
+  const { box, beam, quad, cylinder } = kit;
+  if (z > 1) {
+    cylinder(iron, [x, 0.02, z], 0.2, 0.09, 0.06, undefined, 1, 8);
+    cylinder(oak("#4c3134"), [x, 0.22, z], y - 0.4, 0.052, 0.034, undefined, 1, 8);
   }
+  const low = y - 0.13, high = y + 0.12;
+  for (const [dx, dz] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
+    const at = (u, h, r) => [x + dz * u + dx * r, h, z - dx * u + dz * r];
+    const tone = dz > 0 ? 1.08 : 0.9;
+    quad(glow("#ffc474"), [at(-0.085, high, 0.085), at(0.085, high, 0.085), at(0.058, low, 0.058), at(-0.058, low, 0.058)],
+      unlit, [tone, tone, tone * 1.2, tone * 1.2], effects.clock);
+    beam(iron, at(0.087, high, 0.087), at(0.06, low, 0.06), 0.018);
+    beam(iron, at(0, high, 0.092), at(0, low, 0.065), 0.009);
+    quad("#3d3048", [at(-0.125, high + 0.005, 0.125), at(0.125, high + 0.005, 0.125), at(0.028, high + 0.11, 0.028), at(-0.028, high + 0.11, 0.028)],
+      undefined, tone);
+  }
+  box(iron, [x, high + 0.005, z], [0.245, 0.022, 0.245]);
+  box(iron, [x, low - 0.012, z], [0.15, 0.028, 0.15]);
+  box(brass, [x, low - 0.05, z], [0.045, 0.05, 0.045]);
+  box(brass, [x, high + 0.13, z], [0.04, 0.05, 0.04]);
 }
