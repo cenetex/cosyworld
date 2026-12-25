@@ -212,6 +212,9 @@
   color: #b8d2e8;
 }
 
+.travel:is(.fainting, .waking) {
+  z-index: 200;
+}
 /* The loss screen on the black (defeat-view.mjs): the winner's and the lost
    things' full-art cards, at most hand size and narrower to fit the row,
    with the words written under them. The row gives up height first. */
