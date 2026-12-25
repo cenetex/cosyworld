@@ -15,6 +15,7 @@ import { liveCue } from "./greek-stage.mjs";
 const traveller = id => playable(id) || companyRig(id);
 let residents, voidCast, sizer;
 const sizes = new WeakMap();
+const headOf = figure => placement.get(figure)?.head?.[1] ?? 1.6;
 async function fetchModel(name, signal) {
   if (voidSeed(name) != null) return (voidCast ??= voidModels())(name,signal);
   if (modelFamily(name)) {
@@ -498,13 +499,15 @@ function portrait(stage, id, prop, ready, sceneGL, rigReady, role = id, live = (
         cue = {
           start,
           duration: next.duration,
+          hold: next.hold,
           from: sampleJoints(cue, start) ?? standing,
           to: combatJoints(id, next.pose, current.lamp, current.mounts,
             detail.beat.actorId === id && detail.beat.kind === "attack"
               ? detail.beat.weapon ?? "unarmed" : undefined),
           impact: detail.phase === "impact",
         };
-        if (cue.impact && cue.to.weapon === "bow") cue.to.release = -1;
+        if (cue.impact && cue.to.weapon === "bow") cue.to.release = 1;
+        if (next.pose === "attack") cue.to.drop = Math.min(.3, Math.max(0, headOf(figure) - headOf(stage.querySelector(`[data-avatar="${CSS.escape(detail.beat.targetId ?? "")}"]`))));
         if (cue.impact && next.pose === "guard") cue.to.bind = 1;
       } else if (detail.phase !== "telegraph") return;
     }

@@ -82,7 +82,7 @@
   .stage[data-shore-shot="talk"]:not([data-shore-meeting]) ~ .dialogue { --dock-height: 4px; }
   .stage[data-shore-shot="talk"]:not([data-shore-meeting]) ~ .play-dock { translate: 0 100%; }
 }
-.stage[data-shore-shot="shoulder"][data-combat] #cast[data-battle] {
+.stage[data-shore-shot="fight"][data-combat] #cast[data-battle] {
   & .portrait:not([data-battle-row="front"]) { visibility: hidden; }
   & .combat-word { top: 44%; }
   & .combat-pips {

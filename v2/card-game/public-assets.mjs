@@ -674,7 +674,7 @@ const files = [
   "shore-gpu.wasm",
   "shore-actors.mjs", "shore-focus.mjs",
   "shore-route.mjs",
-  "shore-combat.mjs",
+  "shore-combat.mjs", "combat-shots.mjs",
   "shore-rig.mjs", "shore-rest.mjs",
   "shore-actor-render.mjs",
   "shore-accessories.mjs", "shore-wraps.mjs",
