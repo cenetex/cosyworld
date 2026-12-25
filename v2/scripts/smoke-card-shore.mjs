@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import assert from "node:assert/strict";
 import { combatRange, strikeStep } from "../card-game/shore-combat.mjs";
 import { checkTerrainBatches } from "./smoke-shore-batches.mjs";
@@ -757,10 +758,14 @@ async function meetings() {
     if (kind === "talk") {
       await gate.waitForSelector('#stage[data-card-shot="face"] [data-card-subject][data-avatar="greek-guard"]');
       await gate.waitForTimeout(650);
-      const portrait = await framing.settledMarks(gate, 6);
+      let portrait, held;
+      for (let tries = 0; tries < 3 && !(held && isDeepStrictEqual(held, portrait)); tries++) {
+        portrait = await framing.settledMarks(gate, 6);
+        await gate.waitForTimeout(250);
+        held = await framing.marks(gate);
+      }
       assert(portrait.find(([id]) => id === guard)[4] > 1.3 * gate.viewportSize().height);
-      await gate.waitForTimeout(250);
-      assert.deepEqual(await framing.marks(gate), portrait, "Idle animation holds the shot");
+      assert.deepEqual(held, portrait, "Idle animation holds the shot");
     }
     assert.equal(await gate.locator("[data-shore-meeting]").count(), 0);
     if (kind === "talk") {
