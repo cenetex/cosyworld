@@ -164,7 +164,11 @@ pub(super) fn source(version: &str) -> Option<&'static str> {
     })
 }
 fn op_timeout(op: Option<&str>) -> Option<Duration> {
-    matches!(op, Some("upgrade" | "migrate")).then_some(Duration::from_secs(10))
+    match op {
+        Some("upgrade" | "migrate") => Some(Duration::from_secs(10)),
+        Some("play") => Some(Duration::from_secs(8)),
+        _ => None,
+    }
 }
 fn reduce_source(
     version: &str,
@@ -397,10 +401,29 @@ mod tests {
     }
 
     #[test]
-    fn upgrade_and_migrate_use_a_longer_deadline_than_interactive_plays() {
+    fn play_can_finish_when_the_default_read_budget_is_exhausted() -> Result<()> {
+        let world = reduce(json!({"op":"create", "seed":249003}))?["world"].clone();
+        let request = json!({
+            "op":"play", "actor":"vale", "claimed":["vale"], "present":["vale"],
+            "world":world, "action":{"kind":"wait"}
+        });
+        sandbox::TEST_TIMEOUT.set(Some(Duration::from_nanos(1)));
+        let result = reduce(request);
+        sandbox::TEST_TIMEOUT.set(None);
+        let next = result?;
+        assert_eq!(
+            next["world"]["turn"].as_u64(),
+            Some(world["turn"].as_u64().unwrap() + 1)
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn interactive_plays_stay_below_the_migration_deadline() {
         assert_eq!(op_timeout(Some("upgrade")), Some(Duration::from_secs(10)));
         assert_eq!(op_timeout(Some("migrate")), Some(Duration::from_secs(10)));
-        assert_eq!(op_timeout(Some("play")), None);
+        assert_eq!(op_timeout(Some("play")), Some(Duration::from_secs(8)));
+        assert_eq!(op_timeout(Some("heartbeat")), None);
         assert_eq!(op_timeout(Some("view")), None);
         assert_eq!(op_timeout(None), None);
     }
