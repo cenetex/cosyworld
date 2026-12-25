@@ -2,12 +2,13 @@ import { tarotFocusOn } from "../v2/card-game/world/tarot-stories.mjs";
 import "./helpers/still-cast.mjs";
 import { describe, expect, it } from "vitest";
 import {
-  createWorld,
+  addLog, createWorld, decodeSave, encodeSave,
   legalActions,
   play,
   residentOffer,
   validateWorld,
 } from "../v2/card-game/world.mjs";
+import { earnTalk } from "../v2/card-game/conversation.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { actionCaption } from "../v2/card-game/beats.mjs";
 import { priorRefusal, talkCard } from "../v2/card-game/rules.mjs";
@@ -258,4 +259,28 @@ describe("a refusal says why", () => {
     const tarot = tarotFocusOn(holdingBring, "vale", "moth");
     expect(talkCard(holdingBring, "vale", "moth").state).toBe(tarot ? "open" : "none");
   });
+});
+
+it("does not reopen a spent Talk when unrelated events fill the log", () => {
+  const target = "greek-academy-socrates";
+  const initial = beside(target, 3);
+  const talk = s => legalActions(s).find(a => a.kind === "talk" && a.target === target);
+  const state = play(initial, talk(initial)).state;
+  expect(talk(state)).toBeUndefined();
+  for (let i = 0; i < 100; i++)
+    addLog(state, "World", "Wait", { kind: "action", verb: "wait", actorId: "moth" });
+  expect(state.log.some(e => e.verb === "talk" && e.targetId === target)).toBe(false);
+  const loaded = decodeSave(encodeSave(state));
+  expect(talkCard(loaded, "vale", target).state).toBe("none");
+  expect(talk(loaded)).toBeUndefined();
+  const legacy = structuredClone(loaded);
+  for (const row of legacy.conversations) delete row.last;
+  expect(talk(decodeSave(encodeSave(legacy)))).toBeUndefined();
+  const moved = structuredClone(loaded);
+  const fromLocationId = moved.actors[target].place;
+  moved.actors.vale.place = moved.actors[target].place = "station";
+  addLog(moved, "World", "Move", { kind: "action", verb: "move", actorId: target, fromLocationId });
+  expect(talkCard(moved, "vale", target).state).toBe("open");
+  earnTalk(loaded, target, "vale");
+  expect(talk(loaded)).toBeDefined();
 });
