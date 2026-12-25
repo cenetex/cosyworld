@@ -106,7 +106,7 @@ export function createCombatPortraits(fighter) {
     return { figure, ...originals.get(figure) };
   };
   const restore = (figure, original) => {
-    original.image.src = original.src;
+    if (original.image.getAttribute("src") !== original.src) original.image.src = original.src;
     original.image.dataset.source = original.source;
     fitPose(original.image, original.source);
     original.image.dataset.flip = original.imageFlip;
@@ -126,7 +126,7 @@ export function createCombatPortraits(fighter) {
           [beat.targetId, "guard"],
         ]) {
           const original = capture(id);
-          if (!original) continue;
+          if (!original || original.figure.dataset.shoreModel) continue;
           const source = combatPortrait(
             id,
             pose,

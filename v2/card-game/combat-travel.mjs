@@ -29,6 +29,7 @@ export function createCombatTravel({
   cardColours,
   sightKind = () => null,
   sightText = (text) => text,
+  fighterArt,
   sightKey = () => "",
   canWalkExpedition = () => false,
   cardFace,
@@ -60,6 +61,7 @@ export function createCombatTravel({
       // The loss screen's full-art cards: the hand's card faces, inert.
       cardColours,
       sightText,
+      fighterArt,
       cardFace,
       reducedMotion,
       revealLine: (seq) => {
@@ -79,7 +81,7 @@ export function createCombatTravel({
     combatRelease = null;
     release?.();
   }
-  async function presentCombat(beats, land) {
+  async function presentCombat(beats, land, death = null) {
     if (beats.some((beat) => beat.kind === "defeat" && beat.viewerLost))
       count("defeat");
     const mine = ++combatRun;
@@ -92,17 +94,21 @@ export function createCombatTravel({
       combatRelease = resolve;
     });
     updateCardCooldown();
-    await view.play(beats);
+    try {
+      await view.play(beats);
+    } catch (error) {
+      console.warn("Could not present the fight", error);
+    }
     if (mine !== combatRun) return;
     const defeat = beats.find(
       (beat) => beat.kind === "defeat" && beat.viewerLost,
     );
-    if (defeat) {
+    if (defeat || death) {
       // The hand stays away until the new place's hand is dealt (render).
       document.body.dataset.handAway = "true";
-      if (!(await showLoss(view, mine, () => view.defeat(defeat)))) return;
+      if (!(await showLoss(view, mine, () => death ? view.defeat(null, death) : view.defeat(defeat)))) return;
     }
-    await finishLoss(view, mine, Boolean(defeat), land);
+    await finishLoss(view, mine, Boolean(defeat || death), land);
   }
   // The loss screen's song comes in on the black after three beats of
   // silence (music-cues.mjs). Leaving the loss screen fades it out fully
