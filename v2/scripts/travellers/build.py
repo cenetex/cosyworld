@@ -16,7 +16,7 @@ from locomotion import clear_hip, prepare
 from portrait import accessories, hair, refit, sculpt
 from regalia import adorn
 from surfaces import materials
-from wardrobe import tailor
+from wardrobe import free_hand, tailor
 from weaves import decorate
 
 HERE = Path(__file__).resolve().parent
@@ -60,8 +60,6 @@ def compile_model(source, file, name, recipe, *, embellish=None, stage_sculpt=Fa
         pattern, trim.parts, hair_loose(trim.parts, hair_count, recipe), recipe, tags
     )
     prepare(pattern, trim.parts, recipe, tags)
-    if stage_sculpt and recipe["cut"] != "seated":
-        clear_hip(pattern)
     if recipe.get("neck"):
         head = pattern.doc["skins"][0]["joints"][pattern.joints.index("Head")]
         pattern.doc["nodes"][head]["translation"][1] += 0.01 * recipe["neck"]
@@ -71,7 +69,7 @@ def compile_model(source, file, name, recipe, *, embellish=None, stage_sculpt=Fa
     print(f"{name}: {count:,} triangles, {file.stat().st_size:,} bytes")
 
 
-def master(source, file, *, stage_sculpt=False):
+def master(source, file):
     pattern = Pattern(source)
     body, trim = pattern.panel(0), Trim()
     redraw(pattern, body, refit)
@@ -84,11 +82,13 @@ def master(source, file, *, stage_sculpt=False):
         extras["drawn"] = 2
     extras["baseVertices"] = int(body.keep.sum())
     extras["pieces"] = pieces(VALE)
+    hair_count = len(trim.parts)
+    skin = np.median(body.color[body.section("hands")], axis=0)
+    free_hand(trim, {"skin": skin, "stageSculpt": True})
     body.build(trim.parts)
-    materials(pattern, body, trim.parts, len(trim.parts), None, {})
+    materials(pattern, body, trim.parts, hair_count, None, {})
     prepare(pattern, trim.parts, None, {})
-    if stage_sculpt:
-        clear_hip(pattern)
+    clear_hip(pattern)
     pattern.save(file, "Vale", None)
 
 
@@ -108,7 +108,7 @@ if __name__ == "__main__":
     recipes = json.loads(args.recipes.read_text())
     if set(recipes) != set(names) - {"vale"}:
         parser.error("Provide exactly one recipe per visiting traveller")
-    master(args.source, args.output / "vale.glb", stage_sculpt=args.stage_sculpt)
+    master(args.source, args.output / "vale.glb")
     for actor, recipe in recipes.items():
         compile_model(
             args.output / "vale.glb",

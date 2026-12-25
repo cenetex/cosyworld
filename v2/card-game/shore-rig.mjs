@@ -91,6 +91,29 @@ function aim(matrix, from, to) {
   }
 }
 
+const wristFree = Math.PI * 7 / 18, wristGive = Math.PI / 18;
+
+function palmLine(m, positions, ids, joint) {
+  const sum = [0, 0, 0];
+  let count = 0;
+  for (let i = 0; i < positions.length / 3; i++) if (ids[4 * i] === joint) {
+    count++;
+    for (let k = 0; k < 3; k++) sum[k] += positions[3 * i + k];
+  }
+  return count && [0, 1, 2].map(i => m[i] * sum[0] / count + m[4 + i] * sum[1] / count + m[8 + i] * sum[2] / count + m[12 + i]);
+}
+
+function easeWrist(hand, line, straight) {
+  const forward = direction(line);
+  const palm = direction([0, 1, 2].map(i => hand[i] * straight[0] + hand[4 + i] * straight[1] + hand[8 + i] * straight[2]));
+  const bend = Math.acos(Math.max(-1, Math.min(1, dot(forward, palm))));
+  if (bend <= wristFree) return false;
+  const side = direction(palm.map((v, i) => v - forward[i] * dot(forward, palm)));
+  const angle = wristFree + wristGive * (1 - Math.exp((wristFree - bend) / wristGive));
+  aim(hand, palm, forward.map((v, i) => v * Math.cos(angle) + side[i] * Math.sin(angle)));
+  return true;
+}
+
 function ladderPose({ height, pitch, weight, carrying, lean = .32, top = 8 }) {
   const step = height / pitch;
   const sway = Math.cos(Math.PI * step), bow = lean / .32;
@@ -269,6 +292,13 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     ["UpperArm", "Forearm", "Hand"].map(name => nodes.findIndex(node => node.name === name+"."+side)));
   const named = Object.fromEntries(["Head", "Chest", "Forearm.L", "Forearm.R", "Hand.L", "Hand.R"]
     .map(name => [name, nodes.findIndex(node => node.name === name)]));
+  const wrists = [left, right].flatMap(([, elbow, hand]) => {
+    const joint = joints.indexOf(hand);
+    if (joint < 0) return [];
+    const { POSITION, JOINTS_0 } = meshes[0].primitives[0].attributes;
+    const straight = palmLine(bind.subarray(16 * joint, 16 * joint + 16), floats(POSITION), bytes(accessors[JOINTS_0]), joint);
+    return straight ? [{ elbow, hand, straight }] : [];
+  });
   const legs = ["L", "R"].map(side =>
     ["Thigh", "Shin", "Foot"].map(name => nodes.findIndex(node => node.name === name+"."+side)));
   const scale = height ? height / accessors[meshes[0].primitives[0].attributes.POSITION].max[1] : 1;
@@ -731,6 +761,9 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       limb(left, reach, socket, 1);
       limb(right, reach?.receive, palm, -1);
     }
+    for (const { elbow, hand, straight } of wrists)
+      if (easeWrist(world[hand], delta(position(world[hand]), position(world[elbow])), straight))
+        for (const child of nodes[hand].children ?? []) visit(child, world[hand]);
     if (rest?.recline) {
       const floor = transform(identity, [0, rest.height * scale, 0], unit);
       bendJoint(floor, [-90, -67, 0]);
