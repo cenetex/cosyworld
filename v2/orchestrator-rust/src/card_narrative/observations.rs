@@ -128,6 +128,63 @@ pub(super) fn consistent(text: &str, context: &Context) -> bool {
     })
 }
 
+pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool {
+    definitions().iter().all(|d| {
+        if super::kind(&d.entity, "item")
+            && !super::custody::visible_item(context, speaker, &d.entity)
+        {
+            return true;
+        }
+        d.current(context).is_none_or(|value| {
+            matches_state(text, d, value) && !(d.id == "lamp-flame" && value && asks_to_light(text))
+        })
+    })
+}
+
+fn asks_to_light(text: &str) -> bool {
+    let text = text.to_lowercase().replace('’', "'");
+    let mut lamp = false;
+    text.split(['.', '!', '?', ';', '\n']).any(|sentence| {
+        let words: Vec<_> = sentence
+            .split(|c: char| !c.is_alphabetic() && c != '\'')
+            .filter(|w| !w.is_empty())
+            .collect();
+        lamp |= words.contains(&"lamp");
+        if words.iter().any(|w| {
+            matches!(
+                *w,
+                "if" | "when" | "once" | "later" | "tomorrow" | "after" | "unless" | "before"
+            )
+        }) {
+            return false;
+        }
+        sentence.split([',', ':', '—']).any(|clause| {
+            let words: Vec<_> = clause.split_whitespace().collect();
+            let request = match words.as_slice() {
+                ["can" | "will" | "would" | "could", "you", body @ ..]
+                | ["shall" | "should" | "can", "i", body @ ..]
+                | ["let", "me", body @ ..]
+                | ["i", "can", body @ ..]
+                | ["i'll" | "please", body @ ..] => body,
+                body => body,
+            };
+            let Some(object) = request.strip_prefix(&["light"]) else {
+                return false;
+            };
+            matches!(
+                object,
+                ["lamp"]
+                    | ["the" | "my" | "your" | "this" | "that", "lamp"]
+                    | [
+                        "the" | "my" | "your" | "this" | "that",
+                        "lamp",
+                        "now" | "please"
+                    ]
+            ) || (lamp && object == ["it"])
+        })
+    })
+}
+
 // A bounded check for direct present-tense claims authored by the pack.
 // General English scope rules preserve questions, memories and wishes.
 fn matches_state(text: &str, definition: &Definition, current: bool) -> bool {
@@ -226,6 +283,51 @@ fn matches_state(text: &str, definition: &Definition, current: bool) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn talk_follows_the_visible_flame_and_current_inventory() {
+        use super::super::{tests, Check, Part};
+        let mut scene = tests::context();
+        let mut outcome = tests::solo_departure();
+        outcome.card.kind = "talk".into();
+        outcome.card.target = Some("moth".into());
+        outcome.avatars[1].location = "station".into();
+        outcome.avatars[1].travel = None;
+        outcome.avatars[1].held_item = Some("lamp".into());
+        outcome.items[0].location = "station".into();
+        outcome.observations.push(Observation {
+            id: "lamp-flame".into(),
+            value: true,
+        });
+        scene.outcome = Some(outcome);
+        let check = Check::new(&scene, &scene.entities[0], Part::Line);
+        for line in [
+            "The lamp is out.",
+            "Shall I light the lamp?",
+            "You hesitate with the Lamp. I ask you: will you light it?",
+        ] {
+            assert_eq!(check.verdict(line, true), Err("observable_state"), "{line}");
+        }
+        for line in ["I have the lamp.", "I'll trade my lamp for the cloth."] {
+            assert_eq!(check.verdict(line, true), Err("custody"), "{line}");
+        }
+        for line in [
+            "Is the lamp lit?",
+            "You have the lamp.",
+            "I had the lamp.",
+            "If it goes out, will you light the lamp?",
+            "Do I have the lamp?",
+            "I'll trade my lamp if I get it back.",
+        ] {
+            assert!(check.verdict(line, true).is_ok(), "{line}");
+        }
+        scene.covered.push("lamp".into());
+        assert!(talk_matches("Light the lamp.", &scene, "vale"));
+        scene.covered.clear();
+        scene.outcome.as_mut().unwrap().observations[0].value = false;
+        assert!(talk_matches("Light the lamp.", &scene, "vale"));
+        assert!(!talk_matches("The lamp is burning.", &scene, "moth"));
+    }
 
     #[test]
     fn place_claims_require_the_visible_scene_and_match_its_state() {

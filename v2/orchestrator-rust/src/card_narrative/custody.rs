@@ -386,6 +386,26 @@ fn transfer_claim<'a>(
     None
 }
 
+fn claimed_item(statement: &str) -> Option<(bool, &str)> {
+    let (who, rest) = statement.split_once(' ')?;
+    let own = matches!(who, "i" | "i've" | "i'll");
+    let verbs: &[&str] = match who {
+        "i" | "you" => &["have ", "hold ", "carry "],
+        "i've" | "you've" => &["got "],
+        "i'll" => &["trade ", "give you ", "offer "],
+        _ => return None,
+    };
+    let rest = rest.trim_start_matches("still ");
+    let thing = verbs.iter().find_map(|v| rest.strip_prefix(v))?;
+    Some((
+        own,
+        thing
+            .strip_prefix("the ")
+            .or_else(|| thing.strip_prefix(if own { "my " } else { "your " }))
+            .unwrap_or(thing),
+    ))
+}
+
 // Check explicit present custody statements against the resolved world.
 // Historical accounts and questions keep their separate meanings.
 pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
@@ -410,6 +430,11 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
         if missing.is_some_and(|item| undertaking(statement, item, outcome.card.kind != "trade")) {
             return false;
         }
+        let direct = (outcome.card.kind == "talk"
+            && !statement.contains(" if ")
+            && !statement.contains(" when "))
+        .then(|| claimed_item(statement))
+        .flatten();
         for item in &outcome.items {
             if transfer_claim(statement, &item.id, context, speaker).is_some_and(|claimed| {
                 holder(outcome, &item.id).is_some_and(|actual| actual != claimed)
@@ -455,7 +480,21 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
                     }
                 }
             }
-            let claimed = if possession.is_some_and(|tail| starts_word(tail, "mine"))
+            let claims = |own| {
+                direct.is_some_and(|(mine, thing)| {
+                    mine == own
+                        && thing.strip_prefix(label).is_some_and(|tail| {
+                            tail.chars().all(|c| !c.is_alphanumeric())
+                                || tail.starts_with([',', '—'])
+                                || matches!(
+                                    tail.split_whitespace().next(),
+                                    Some("for" | "in" | "with" | "now" | "and")
+                                )
+                        })
+                })
+            };
+            let claimed = if claims(true)
+                || possession.is_some_and(|tail| starts_word(tail, "mine"))
                 || [
                     format!("i am holding the {label}"),
                     format!("i'm holding the {label}"),
@@ -466,7 +505,8 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
                 .any(|prefix| starts_word(statement, prefix))
             {
                 Some(speaker)
-            } else if possession.is_some_and(|tail| starts_word(tail, "yours"))
+            } else if claims(false)
+                || possession.is_some_and(|tail| starts_word(tail, "yours"))
                 || [
                     format!("you are holding the {label}"),
                     format!("you're holding the {label}"),

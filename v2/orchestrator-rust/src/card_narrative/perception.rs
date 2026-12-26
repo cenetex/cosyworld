@@ -164,11 +164,14 @@ fn states(context: &Context, id: &str, listener: Option<&str>) -> Vec<String> {
         let Some(item) = outcome.items.iter().find(|i| i.id == entity) else {
             continue;
         };
-        let whose = if item.holder == id {
+        if !custody::visible_item(context, id, entity) {
+            continue;
+        }
+        let whose = if item.holder == context.location {
+            "The".to_string()
+        } else if item.holder == id {
             "My".to_string()
-        } else if Some(item.holder.as_str()) == listener
-            && custody::visible_holder(context, id, entity).is_some()
-        {
+        } else if Some(item.holder.as_str()) == listener {
             format!("{}'s", name(&item.holder))
         } else {
             continue;
