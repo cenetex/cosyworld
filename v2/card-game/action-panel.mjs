@@ -131,10 +131,10 @@ export function createActionPanel({
 
   const masked = (id) => id && sightKind(id);
   function tradeReveal(world, quest) {
-    if (quest?.step?.verb !== "trade") return null;
+    if (quest?.step?.verb !== "trade" || pack.running) return null;
     const cards = availableCards(world);
     return [quest.target, quest.step.for].find(id => cards.includes(id) && cardIsCovered(id) &&
-      !masked(id) && !sealedReason(world, id) && !pack.has(id) && hiddenFor(world, quest.actor)?.id !== id);
+      !masked(id) && !sealedReason(world, id) && hiddenFor(world, quest.actor)?.id !== id);
   }
   function blindScene() {
     const world = getWorld();
