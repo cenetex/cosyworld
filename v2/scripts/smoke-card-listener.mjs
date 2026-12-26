@@ -76,7 +76,7 @@ async function turnAndCollect(page, touch = false) {
   const preview = page.locator('#action-beat [data-kind="arcanum"] > img');
   await preview.waitFor();
   const back = await held.locator(".card-back").getAttribute("src");
-  assert.match(back, /tarot-back-locked/u);
+  assert.match(back, /tarot-back\.(?:avif|webp)/u);
   assert.equal(await preview.getAttribute("src"), back);
   await preview.evaluate((img) => img.decode());
 

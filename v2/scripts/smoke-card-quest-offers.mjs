@@ -480,7 +480,7 @@ try {
       assert.equal(await heading(), "The Listener dealt you a card");
       assert.equal(await page.locator("[data-drop-quest]").count(), 0);
       assert.equal(await tarot.getAttribute("aria-label"), "Reveal");
-      assert.match(await back.getAttribute("src"), /tarot-back-locked\.webp/u);
+      assert.match(await back.getAttribute("src"), /tarot-back\.(?:avif|webp)/u);
       assert.notEqual(await back.evaluate((el) => getComputedStyle(el).display), "none");
       assert.doesNotMatch(await surfaces(page), /arcanum-0|The Fool/iu);
       await t.layout();
@@ -496,7 +496,7 @@ try {
       await page.emulateMedia({ reducedMotion: "no-preference" });
       await Promise.all([
         page.waitForFunction(() =>
-          /tarot-back-locked/u.test(document.querySelector("#hand .want-card > .reveal-lid")?.src ?? ""),
+          /tarot-back\.(?:avif|webp)/u.test(document.querySelector("#hand .want-card > .reveal-lid")?.src ?? ""),
         ),
         turn.click(),
       ]);
