@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { combatPortrait } from "../v2/card-game/combat-portraits.mjs";
 import { uncannyVariant } from "../v2/card-game/transitions.mjs";
+import { woodlandWorld } from "../v2/card-game/realms/woodland-world.mjs";
 import { summonTransport } from "../v2/card-game/pack-transport.mjs";
 import {
   createWorld,
@@ -949,4 +950,16 @@ describe("The Willows", () => {
     expect(vodnik.want).toEqual({ kind: "item", target: PIPE, minTrust: 1 });
     expect(portrait(VODNIK)).toBe("./assets/willows/vodnik.webp");
   });
+});
+
+it("keeps the Willows the same shape by night as by day", () => {
+  for (const id of ["willows-landing", "willows-camp", "willows-thicket", "willows-bank"]) {
+    const lines = night => {
+      let count = 0;
+      const g = { triangle: () => {}, stroke: points => count += points.length - 1, light() {}, lamp() {} };
+      woodlandWorld(g, { id, seed: 23, night });
+      return count;
+    };
+    expect(lines(true), id).toBe(lines(false));
+  }
 });
