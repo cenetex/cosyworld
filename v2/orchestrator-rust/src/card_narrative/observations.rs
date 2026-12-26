@@ -599,6 +599,23 @@ pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool
                 question.contains("lamp") && question.contains("light ")
             });
         let lower = text.to_lowercase();
+        if enough_for_talk(context, speaker, oil)
+            && lower
+                .replace('’', "'")
+                .split(['.', '?', '!', ';'])
+                .any(|part| {
+                    part.contains("lamp")
+                        && part.contains("out of oil")
+                        && (part.contains("because")
+                            || part.contains("check if")
+                            || part.contains("check whether"))
+                        && !["not out", "isn't out", "once ", "later", "when ", "was "]
+                            .iter()
+                            .any(|word| part.contains(word))
+                })
+        {
+            return false;
+        }
         if !matches!(oil, Oil::Empty)
             && (lower.contains("empty lamp")
                 || lower.contains("once it's filled")
