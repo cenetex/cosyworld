@@ -132,12 +132,7 @@ import { createPagedReveal } from "./speech-pages.mjs";
 import { createSpeechText } from "./speech-text.mjs";
 import { hiddenFor } from "./unlock-view.mjs";
 import {
-  currentScene,
-  isSceneText,
-  nextSpeaker,
-  selectedHandItem,
-  packBack,
-  lampLitHere,
+  currentScene, isSceneText, nextSpeaker, selectedHandItem, packBack, lampLitHere,
 } from "./scene.mjs";
 import {
   availableCards, gateBoxLabel, settledChoice, invitationPartner, shutBoxes,
@@ -145,8 +140,7 @@ import {
 } from "./cards.mjs";
 const $ = (id) => document.getElementById(id);
 const {
-  tableName,
-  startingPack,
+  tableName, startingPack,
   startingPip, embedded,
   sharedWorldId,
   sharedSession,
@@ -392,6 +386,7 @@ let openingHeld = false;
 let shownQuests = [],
   seenEventSeq = null,
   questOpen = false,
+  questFan = null,
   questFresh = false,
   avatarFan = null,
   roomFan = null,
@@ -1225,6 +1220,7 @@ function syncHandStack(frame, id) {
   const part = roomStack(id) ?? avatarStack(id);
   if (!part) return;
   syncStackFrame(frame, part);
+  if (part.kind === "quest") return stackEdges(frame, part.under, TAROT_BACK);
   stackEdges(frame, part.under, sightKind(id) ? CARD_BACK : part.kind === "locks" ? LOCKED_BACK : packBack(id, CARD_BACK));
 }
 // A chosen item moves to the front of the inventory, behind any landed curses.
@@ -1330,6 +1326,7 @@ const {
 const packPrompt = () => sleepView.reading || document.body.dataset.cardSpread ? null : pendingPackPrompt();
 function choose(id) {
   if (finishCardReveal(id) || selectionBlocked()) return;
+  questFan = null;
   if (reviewing) dialogueStack.returnToLive();
   const fated = fateCardOf(world, id);
   if (fated) {
@@ -1406,6 +1403,7 @@ function commitAction(action, revision, renderedAt = -Infinity) {
   if (playQueue.pending?.action.key === action.key) return;
   if (questOpen && (action.kind === "talk" || (action.kind === "wait" && pickedQuest()?.unheard))) {
     questOpen = false;
+    questFan = null;
     selectCards([action.target ?? placeHere()]);
   }
   restedChoice = dialogueStack.choiceKey();
@@ -1553,7 +1551,7 @@ const drawSteps = createDrawSteps({
   walks: () => $("travel").hasAttribute("data-shore-walk") && !reducedMotion.matches,
   walking: () => $("stage").hasAttribute("data-shore-walking"),
   sign: () => JSON.stringify([world.revision, [...encountered], [...coveredCards], featuredRoomItem, listenerCardHeld, selected,
-    rowCollapsed, questOpen, restedChoice, packPrompt()?.kind, document.body.dataset.handExpanded]),
+    rowCollapsed, questOpen, questFan, restedChoice, packPrompt()?.kind, document.body.dataset.handExpanded]),
 });
 const {
   combatHeld,
@@ -1722,6 +1720,7 @@ const {
   questEntry,
   entryIdOf,
   avatarStack,
+  fanQuests: () => { questFan = questStack.group; },
   syncHandStack,
   packTell,
   packTucked,
@@ -2116,8 +2115,9 @@ function renderTable(finish = renderScene) {
   const quests = questEntries().map((entry) => entry.id).filter((id) => !isResidentOffer(id));
   questStack = questPile({
     actor: currentActor(world), own: quests.filter(id => !pack.has(id)), table: tableHand(),
-    picked: questOpen, selected: rowCollapsed ? [] : selected, listener: LISTENER_CARD, dreams: dreamHand,
+    picked: questOpen, selected: rowCollapsed ? [] : selected, listener: LISTENER_CARD, dreams: dreamHand, fan: questFan,
   });
+  questFan = questStack.fanned;
   if (questShown(foldQuest())) questFresh = false;
   const handCards = dreaming ? dreamHand : besideOwners(
     packHand(chosenFirst(handWithQuest(roomCards, world, quests))), tableHand(),
@@ -2141,8 +2141,7 @@ function renderTable(finish = renderScene) {
     saveBlocked,
     rowCollapsed,
     shownQuests.map((q) => q.key),
-    questOpen,
-    questFresh,
+    questOpen, questFan, questFresh,
     avatarFan,
     roomFan,
   ]);
@@ -2416,6 +2415,7 @@ document.addEventListener("click", (e) => {
   if (!within(".play-dock, .card-frame, dialog, .topbar, .dialogue, .world-menu")) foldHand();
 });
 function foldHand() {
+  questFan = null;
   stageView.frameCard(null);
   dropQueuedPlay();
   const next = transitionFoldHand(shownHeld());

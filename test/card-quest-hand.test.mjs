@@ -112,15 +112,48 @@ describe("the player's quest cards in the hand", () => {
     actor: "vale", own: ids, picked: false, selected: ["vale"], table: [], ...options,
   });
 
-  it("keeps every real card visible and in order regardless of selection", () => {
-    for (const picked of [false, ...ids]) {
-      const at = pile({ picked });
+  it("shows only the top of a stack until opened and leaves single cards direct", () => {
+    const closed = pile();
+    expect(ids.filter(id => closed(id).shown)).toEqual(ids.slice(0, 1));
+    expect(closed(ids[0])).toMatchObject({ under: 2, expandable: true, chosen: false, open: false });
+    expect(closed(ids[1])).toMatchObject({ under: 0, expandable: false, shown: false });
+    const single = pile({ own: ids.slice(0, 1) });
+    expect(single(ids[0])).toMatchObject({ shown: true, under: 0, expandable: false });
+    expect(single.group).toBeNull();
+  });
+
+  it("fans real siblings without selecting, and stays open when a selected card is lowered", () => {
+    let fan = pile().group;
+    for (const picked of [false, ...ids, false]) {
+      const at = pile({ picked, fan });
+      fan = at.fanned;
       expect(ids.filter(id => at(id).shown)).toEqual(ids);
       ids.forEach((id, index) => expect(at(id)).toMatchObject({
-        chosen: id === picked, index, count: ids.length, under: 0, next: null,
+        chosen: id === picked, index, count: ids.length, under: 0, open: true, expandable: index === 0,
       }));
     }
     expect(ids.some(id => pile({ selected: [] })(id).shown)).toBe(false);
+  });
+
+  it("refolds on a new group or holder, and preserves the chosen Major through its turn", () => {
+    const fan = pile().group;
+    expect(pile({ selected: [], fan }).fanned).toBeNull();
+    expect(pile({ own: ids.slice(1), fan }).fanned).toBeNull();
+    expect(pile({ selected: ["moth"], table: [
+      { id: "offer:moth", owner: "moth" }, { id: "offer:moth:talk", owner: "moth" },
+    ], fan })("offer:moth")).toMatchObject({ under: 1, open: false });
+    const turned = pile({ own: ["quest:0", "tarot:vale:arcanum-0"], picked: "tarot:vale:arcanum-0", fan });
+    expect(turned("tarot:vale:arcanum-0")).toMatchObject({ chosen: true, shown: true, open: true });
+  });
+
+  it("puts the Listener's offer on top and keeps the dream choice spread open", () => {
+    const listener = "offer:listener";
+    const table = [listener + ":talk", listener].map(id => ({ id, owner: "listener" }));
+    const at = pile({ table, listener, selected: [] });
+    expect(at(listener)).toMatchObject({ shown: true, under: 1, expandable: true });
+    expect(at(listener + ":talk").shown).toBe(false);
+    const dreams = pile({ dreams: ids });
+    expect(ids.every(id => dreams(id).shown && !dreams(id).expandable)).toBe(true);
   });
 
   it("keeps an expanded inventory and arrival requests tucked until their own card is chosen", () => {
