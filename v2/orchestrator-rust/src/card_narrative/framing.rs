@@ -260,7 +260,7 @@ pub(super) fn echoes_reply(heard: &str, reply: &str, from: &str, to: &str) -> bo
         if cue.len() >= 2
             && cue.iter().any(|w| !listed(LIGHT, Some(w)))
             && cue == opening(reply, from)
-            && (cue.iter().any(|w| w == "you")
+            && (cue.len() == 2 && cue.iter().any(|w| w == "you")
                 || cue.len() >= 3 && cue == words(addressed(reply, from)))
         {
             return true;

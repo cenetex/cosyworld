@@ -1153,9 +1153,21 @@ mod tests {
                 "Perfect, Vale. Keep me company, and I’ll mind the Lamp.",
             )
             .unwrap();
-            let next: Context =
+            let mut next: Context =
                 serde_json::from_value(serde_json::to_value(next).unwrap()).unwrap();
             assert!(reopens(&next, &next.entities[0], again));
+            for (actor, words) in [
+                ("vale", "Hear that ticking?"),
+                ("moth", "The clock sounds hungry."),
+                ("vale", "So do you."),
+                ("moth", "I could eat a timetable."),
+            ] {
+                next = with_line(&next, actor, words).unwrap();
+            }
+            let chat = super::super::chat(&next, &next.entities[0], Part::Line);
+            assert!(!chat.join(" ").contains("Shall we walk"));
+            assert!(focus(&next, &next.entities[0], "moth").contains("agreed to walk"));
+            assert!(focus(&next, &next.entities[3], "vale").contains("agreed to walk"));
             let check = Check::new(&next, &next.entities[0], Part::Line);
             assert_eq!(check.for_publication(again, true), Err("repeat"));
             let reply = with_line(&next, "vale", "I'll lead.").unwrap();
