@@ -192,7 +192,7 @@ function checkReturn(t, method, consequence) {
 }
 
 it("gives Pip the authored follow-on, which waits for a player at the pond", () => {
-  const then = forest.people.moth.want.then;
+  const { before: _, ...then } = forest.people.moth.want.then;
   const [item] = then.step.items;
   const t = table();
   enterPond(t);
