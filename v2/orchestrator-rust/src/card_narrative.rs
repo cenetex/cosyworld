@@ -1082,7 +1082,7 @@ async fn speak_with_delivery(
                     capability: link.capability,
                     system: &prompt.system,
                     user: &prompt.user,
-                    temperature: route_policy::RoutePlan::temperature(part, attempt),
+                    temperature: check.temperature(attempt),
                     max_tokens: plan.max_tokens(link, part, attempt),
                     timeout,
                     max_attempts: 1,
