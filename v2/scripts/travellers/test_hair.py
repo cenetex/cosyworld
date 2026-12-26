@@ -3,22 +3,90 @@
 import json
 import unittest
 from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
-from build import HERE, POND
+from build import HERE, POND, compile_model
 from geometry import Trim, local
 from glb import Pattern
 from greek_cast import greek_cast
 from greek_hair import Jaw
-from hair_flow import hair_loose, paint_hair
+from hair_flow import hair_loose, paint_hair, spiky
 from neck import hits
 from portrait import accessories, hair, sculpt
 from residents import HEADWEAR, STYLES, resident
+from spikes import BLADES, settings
 
 RECIPES = json.loads((HERE / "recipes.json").read_text())
 
 
+SPRINGS = {"Spikes.L", "Spikes.R", "Spikes.Back"}
+
+
+def spiked(look, **changes):
+    return dict(RECIPES["rue"], hair="spiky", details=[], spikes=look, stageSculpt=True, **changes)
+
+
+def blades(recipe):
+    """The free blades as rings, with the head they grow from."""
+    body, trim = Pattern(POND / "vale.glb").panel(0), Trim()
+    sculpt(body, recipe)
+    hair(body, trim, recipe, np.random.default_rng(0))
+    return np.array([local(p[0]).reshape(-1, p[3][0, 2], 3) for p in trim.parts[-BLADES:]])
+
+
 class Hair(unittest.TestCase):
+    def test_spikes_follow_their_settings(self):
+        tips = {k: blades(spiked(look))[:, -1].mean(1) for k, look in {
+            "plain": {}, "right": {"sweep": -1}, "left": {"sweep": 1}, "tall": {"rise": 1.2},
+            "short": {"length": 0.5}, "long": {"length": 1.3}}.items()}
+        middle = {k: v.mean(0) for k, v in tips.items()}
+        self.assertLess(middle["right"][0], middle["plain"][0] - 4)
+        self.assertGreater(middle["left"][0], middle["plain"][0] + 4)
+        self.assertGreater(middle["tall"][1], middle["plain"][1] + 3)
+        reach = {k: np.linalg.norm(v, axis=1).mean() for k, v in tips.items()}
+        self.assertLess(reach["short"] + 3, reach["long"])
+        for look in ({"sweep": 2}, {"length": 0}, {"colour": 1}):
+            with self.assertRaises(ValueError):
+                settings({"spikes": look})
+
+    def test_spikes_stay_smooth_and_off_the_face(self):
+        for sweep in (-1, 0, 1):
+            for rise in (-0.5, 0.45, 1.2):
+                rings = blades(spiked({"sweep": sweep, "rise": rise, "length": 1.3}))
+                path = rings.mean(2)
+                step = np.diff(path, axis=1)
+                step /= np.linalg.norm(step, axis=2, keepdims=True)
+                self.assertGreater((step[:, 1:] * step[:, :-1]).sum(2).min(), 0.6)
+                # Neighbouring rings keep their orientation, so no blade is twisted.
+                wide = rings[:, 1:-2, 0] - rings[:, 1:-2, 3]
+                wide /= np.linalg.norm(wide, axis=2, keepdims=True)
+                self.assertGreater((wide[:, 1:] * wide[:, :-1]).sum(2).min(), 0.6)
+                x, y, z = path[:, 4:].reshape(-1, 3).T
+                self.assertFalse(((abs(x) < 6) & (y < 4) & (z > 7)).any())
+
+    def test_spikes_sway_from_still_roots(self):
+        with TemporaryDirectory() as folder:
+            for sway, hat, springs in ((1, [], 3), (0, [], 0), (1, ["straw"], 0)):
+                recipe = dict(spiked({"sway": sway}), details=hat)
+                file = Path(folder, "spiky.glb")
+                compile_model(POND / "vale.glb", file, "Spiky", recipe)
+                pattern = Pattern(file)
+                names = {pattern.joints[s["joint"]] for s in pattern.doc["skins"][0]["extras"].get("secondary", [])}
+                self.assertEqual(len(names & SPRINGS), springs)
+                self.check_guides(recipe)
+                if not springs:
+                    continue
+                attrs = pattern.mesh["primitives"][0]["attributes"]
+                bones = pattern.array(pattern.access[attrs["JOINTS_0"]], "B", 4)
+                weights = pattern.array(pattern.access[attrs["WEIGHTS_0"]], "<f", 4)
+                free = np.isin(bones, [pattern.joints.index(n) for n in SPRINGS]) & (weights > 0)
+                self.assertTrue(free.any())
+                # The head keeps a share of every blade, so wraps still find it.
+                self.assertTrue((bones[free.any(1), 0] == pattern.joints.index("Head")).all())
+                self.assertLess(weights[free].max(), 0.93)
+
     def test_guides(self):
         for actor, recipe in {"vale": None, **RECIPES}.items():
             with self.subTest(actor=actor):
@@ -47,6 +115,9 @@ class Hair(unittest.TestCase):
         elif style in ("queue", "ringlets"):
             self.assertEqual([group for _, group in loose], ["tail"] * 16)
             tie = count - 15
+        elif spiky(recipe) and settings(recipe)["sway"]:
+            self.assertEqual([i for i, _ in loose], list(range(count - BLADES, count)))
+            self.assertLessEqual({group for _, group in loose}, SPRINGS)
         else:
             self.assertEqual(loose, [])
 

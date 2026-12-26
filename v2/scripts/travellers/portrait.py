@@ -245,6 +245,7 @@ def hair(body, trim, recipe, rng):
     if not recipe.get("greek") and style not in (
         "tonsure",
         "crop",
+        "spiky",
         "coils",
         "tousled",
         "ringlets",

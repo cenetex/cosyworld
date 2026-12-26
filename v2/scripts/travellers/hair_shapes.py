@@ -3,8 +3,9 @@
 import numpy as np
 from clumps import Coiffure, loft
 from coiffures import dress, flowing, sides
+from hair_flow import COVERED, spiky
+from spikes import fringe, settings, spikes
 
-COVERED = {"straw", "helm", "crest", "cap", "brim", "wings", "scarf", "veil"}
 BANDS = COVERED | {"headband", "laurel", "diadem", "crown", "serpents"}
 FITTED = {"helm", "crest", "cap", "brim", "wings"}
 CROPS = {"curls", "tight", "swept", "fringe", "curtain", "thin", "close"}
@@ -55,6 +56,12 @@ def cut(trim, recipe, tint, rng):
     elif style == "short":
         do.under()
         short(do, 0.3, lift=0.8 * lift, flick=0.6 * flick, curl=0.3, wild=2)
+    elif style == "spiky":
+        do.under()
+        sides(do, burns=False, rows=1)
+        do.brow(settings(recipe)["part"], count=4, width=1.3)
+        if not covered:
+            fringe(do, settings(recipe))
     elif style == "wave":
         do.under()
         # Winged roles leave little of the triangle budget for hair.
@@ -92,6 +99,8 @@ def cut(trim, recipe, tint, rng):
         raise ValueError(f"Unknown haircut {style}")
     if recipe.get("forelocks"):
         do.forelocks(lift)
+    if spiky(recipe):
+        spikes(do, settings(recipe))
 
 
 def short(do, part, *, lift, flick, curl, turns=1, width=2.4, fringe=1.0, wild=0, steps=10, brow=4, counts=(7, 7, 8),

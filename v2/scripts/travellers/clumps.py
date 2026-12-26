@@ -407,7 +407,7 @@ def lay_cap(theta, phi, inner):
 
 
 # How far each full haircut lifts the scalp cap, so no gap opens under it.
-LOFT = {"coils": 1.0, "tousled": 1.3, "crop": 0.4, "curls": 1.0, "tight": 0.4, "swept": 1.1, "fringe": 0.5,
+LOFT = {"spiky": 1.0, "coils": 1.0, "tousled": 1.3, "crop": 0.4, "curls": 1.0, "tight": 0.4, "swept": 1.1, "fringe": 0.5,
         "curtain": 0.9, "thin": 0.3, "close": 0.1}
 
 
@@ -415,7 +415,7 @@ def loft(recipe):
     covered = {"straw", "helm", "crest", "cap", "brim", "wings", "scarf", "veil"}.intersection(recipe["details"])
     if covered or recipe["hair"] == "tousled" and recipe.get("greek") and not recipe.get("coif"):
         return 0
-    return LOFT.get(recipe.get("coif") or recipe["hair"] if recipe.get("coif") or not recipe.get("greek") else None, 0)
+    return LOFT.get(recipe.get("coif") or recipe["hair"] if recipe.get("coif") or recipe["hair"] == "spiky" or not recipe.get("greek") else None, 0)
 
 
 def swell(theta, phi, amount):
