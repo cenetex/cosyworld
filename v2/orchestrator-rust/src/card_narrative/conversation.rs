@@ -256,6 +256,25 @@ pub(super) fn heard<'a>(context: &'a Context, entity: &Entity) -> Option<&'a Spo
     if context.no_fresh_opener || custody::exchange(context, &entity.id) {
         return None;
     }
+    if let Some(partner) = context
+        .outcome
+        .as_ref()
+        .filter(|o| {
+            o.card.kind == "talk"
+                && !context.channel
+                && entity.id == super::grounding::acting_avatar(context)
+        })
+        .and_then(|o| o.card.target.as_deref())
+    {
+        return context
+            .conversation
+            .iter()
+            .rev()
+            .find(|line| {
+                witnessed(entity, line) && (line.actor_id == partner || line.actor_id == entity.id)
+            })
+            .filter(|line| line.actor_id == partner);
+    }
     answered(context, entity).or_else(|| {
         context
             .conversation
@@ -625,16 +644,30 @@ pub(super) fn strategy(fact: &str) -> bool {
 /// 20 lines, with no assistant voice or echo. It must stay a command: "What
 /// you write is what you say aloud." did not work.
 pub(super) const SAY_ALOUD: &str = "Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something.";
+pub(super) const OPEN_TALK: &str = "Speak directly to them. Ask one specific question or make an offer based on what you know. Leave their answer to them. One short sentence.";
+pub(super) const ANSWER_TALK: &str = "Reply aloud to the person who spoke. Answer in your own words. Bring up your own need or condition, even if you disagree. If unsure, ask. One or two short sentences.";
 const NANO_DELIVERY: &str = "Say your line. If delivery matters, you can start with (I whisper.), (I sigh.), or (I laugh.).";
 pub(super) const FOLLOW_UP: &str =
     "You wait a moment. What do you add to what you just said? One short sentence.";
 
 /// Who I am, then the one command, for a speaking voice. A body-language or
 /// emoji voice keeps its own reply shape.
-fn system(entity: &Entity) -> String {
+fn system(context: &Context, entity: &Entity) -> String {
     let voice = super::system_voice(entity, Part::Line);
     if voice.starts_with("You are ") {
-        format!("{voice} {SAY_ALOUD}")
+        let actor = super::grounding::acting_avatar(context);
+        let talk = context.outcome.as_ref().filter(|o| {
+            !context.channel
+                && context.elysium_introducer.is_none()
+                && o.card.kind == "talk"
+                && (actor == entity.id || o.card.target.as_deref() == Some(&entity.id))
+        });
+        let cue = match talk {
+            Some(_) if heard(context, entity).is_some() => ANSWER_TALK,
+            Some(_) if actor == entity.id => OPEN_TALK,
+            _ => SAY_ALOUD,
+        };
+        format!("{voice} {cue}")
     } else {
         voice
     }
@@ -650,7 +683,7 @@ pub(super) fn messages(context: &Context, entity: &Entity) -> super::Prompt {
     let mut system = if lone {
         super::system_voice(entity, Part::Line)
     } else {
-        system(entity)
+        system(context, entity)
     };
     if context.shared_voice_delivery
         && entity.id != super::grounding::acting_avatar(context)
@@ -761,6 +794,27 @@ mod tests {
         outcome.card.target = Some("moth".into());
         assert!(valid(&c));
         c
+    }
+
+    #[test]
+    fn a_talk_answers_the_partner_and_keeps_bystanders_in_memory() {
+        let mut c = talk();
+        c.entities[0].perception = Some(Default::default());
+        let c = with_line(&c, "keeper", "Did the boat leave?").unwrap();
+        let opener = messages(&c, &c.entities[0]);
+        assert!(opener.system.ends_with(OPEN_TALK));
+        assert!(opener.assistant.contains("Did the boat leave?"));
+        assert!(!opener.user.contains("Did the boat leave?"));
+        let c = with_line(&c, "vale", "Do you need a light?").unwrap();
+        let reply = messages(&c, &c.entities[3]);
+        assert!(reply.system.ends_with(ANSWER_TALK));
+        assert!(reply.user.contains("Do you need a light?"));
+        assert!(!reply.assistant.contains("Do you need a light?"));
+        let c = with_line(&c, "moth", "Can I borrow yours?").unwrap();
+        let c = with_line(&c, "keeper", "Time to go.").unwrap();
+        let follow_up = messages(&c, &c.entities[0]);
+        assert!(follow_up.system.ends_with(ANSWER_TALK));
+        assert!(follow_up.user.contains("Can I borrow yours?"));
     }
 
     #[test]

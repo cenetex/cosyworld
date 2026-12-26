@@ -46,6 +46,7 @@ export { canonicalFate } from "./world/fates.mjs";
 export { askPrice, itemPrice, quotedPayment, mealConflict, SUPPER_WAIT } from "./world/social.mjs";
 export { firstLoafCue, firstLoafFacts } from "./world/first-loaf.mjs";
 export { sharedWalkCards } from "./world/shared-walk.mjs";
+export { woodlandClue } from "./world/wilderness-spread.mjs";
 export { shuffleJourney } from "./world/journey-rooms.mjs";
 export { stepGoal } from "./world/lock-goals.mjs";
 export { curseOffer, cursedHere, placeWant } from "./world/offers.mjs";
@@ -216,7 +217,6 @@ export {
 } from "./resident-guard.mjs";
 export { drawnTo, staysFor } from "./world/drawn.mjs";
 export { sceneOf } from "./world/desire.mjs";
-export { woodlandClue } from "./world/wilderness-spread.mjs";
 export { dialogueCast, sceneChanges, speechMemories } from "./scene-cast.mjs";
 export {
   SPEECH_OCCASIONS,

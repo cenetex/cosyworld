@@ -81,7 +81,11 @@ async fn a_saved_recital_without_an_author_can_still_talk() {
     stanza.author_id = None;
     stanza.author_name = "an earlier traveler".into();
     let seen = Arc::new(Mutex::new(Vec::new()));
-    let (address, server) = serve(plain_provider(seen.clone(), |_, stem| stem_reply(stem))).await;
+    let (address, server) = serve(plain_provider(seen.clone(), |_, stem| match stem {
+        "Vale:" => "Who wrote that verse?".into(),
+        _ => stem_reply(stem),
+    }))
+    .await;
     let app = router_with_models::<()>(
         Arc::new(Some(test_config(address))),
         Ok(BTreeMap::new()),

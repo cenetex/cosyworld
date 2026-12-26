@@ -1,4 +1,4 @@
-import { travelPreview, wildernessNote } from "./wilderness-spread-view.mjs";
+import { travelPreview, wildernessClue } from "./wilderness-spread-view.mjs";
 import { AJAX, AJAX_GRAVE, ajaxBuriedAtGrave, ajaxCrossing, POLYNICES_GRAVE, polynicesRitual } from "./rules.mjs";
 import { showActionBeatNote } from "./action-beat-note.mjs";
 import {
@@ -830,8 +830,12 @@ export function createActionPanel({
     const note = document.querySelector(".action-beat-note");
     const travel = travelPreview(world, questAction?.action ?? play, heading, shownText);
     let noteText = travel?.note ?? guide?.note ?? context?.note ?? "";
-    if (!travel && !noteText && !closed && !rested && !price && chosen.length === 1)
-      noteText = wildernessNote(world, actor, viewed) || questReminder(world, actor, chosen[0], visible);
+    let clueHeading = "";
+    if (!travel && !noteText && !closed && !rested && !price && chosen.length === 1) {
+      const clue = wildernessClue(world, actor, viewed, held ? "Stow" : playLabel(play, world));
+      if (clue?.heading) clueHeading = shownText(clue.heading);
+      else noteText = clue?.note || questReminder(world, actor, chosen[0], visible);
+    }
     if (!closed && (viewed === AJAX_GRAVE || viewed === AJAX) && !masked(viewed) &&
         world.actors[actor].place === AJAX_GRAVE && world.actors[AJAX]?.fate?.state === "shade")
       noteText = "Bring Linen and the Camp’s Grave Tools here, then choose Bury on Ajax.";
@@ -861,7 +865,7 @@ export function createActionPanel({
       note: shownText(noteText),
       profileFor: !rested && !closed && !masked(viewed) && viewed,
     });
-    const text = travel?.objective ? "" : abandonQuest ? "Discard this quest?" : sentence;
+    const text = travel?.objective ? "" : abandonQuest ? "Discard this quest?" : clueHeading || sentence;
     heading.hidden = !text;
     writeActionMessage(
       heading.lastElementChild,
@@ -882,7 +886,9 @@ export function createActionPanel({
           selectionName,
           minor?.title,
           travel?.objective ?? travel?.note ?? context?.note,
-          shownText(lockShown?.text) || readout || shownText(hint),
+          clueHeading
+            ? `${clueHeading} ${held ? "Stow" : readout}`
+            : shownText(lockShown?.text) || readout || shownText(hint),
         ]
           .filter(Boolean)
           .join(". ")

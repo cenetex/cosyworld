@@ -360,9 +360,9 @@ export function closeRepaired(s, fact) {
 }
 // Tastes steer valuations only; a liking stated in the prompt became the
 // avatar's whole voice (#1665), so speech hears what happened instead.
-export function motiveFacts(s, actor, limit = 6) {
+export function motiveFacts(s, actor, limit = 6, listener = null) {
   return [
-    ...(lifeOf(s, actor) ? [lifeFacts(s, actor).join(" ").slice(0, 240)] : []),
+    ...(lifeOf(s, actor) ? [lifeFacts(s, actor, listener).join(" ").slice(0, 240)] : []),
     ...activeGrievances(s, actor)
       .slice(-limit)
       .reverse()

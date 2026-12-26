@@ -686,8 +686,14 @@ fn later_arrivals_only_hear_lines_they_witnessed() {
 #[tokio::test]
 async fn a_talk_target_answers_the_actors_line_from_this_turn() {
     let seen = Arc::new(Mutex::new(Vec::<Value>::new()));
-    let provider = plain_provider(seen.clone(), |_, stem| match stem {
-        "Vale:" => "The clock stopped again, Pip.".into(),
+    let attempts = Arc::new(AtomicU8::new(0));
+    const OFFER: &str = "I'll stay with you till the wicks go low.";
+    let provider = plain_provider(seen.clone(), move |_, stem| match stem {
+        "Vale:" => format!("{OFFER} Pip, {OFFER}"),
+        "Pip:" if attempts.fetch_add(1, Ordering::SeqCst) == 0 => {
+            "I'll stay with Vale till the wicks go low.".into()
+        }
+        "Pip:" => "Then tell me a story while we wait.".into(),
         _ => stem_reply(stem),
     });
     let (address, server) = serve(provider).await;
@@ -707,6 +713,14 @@ async fn a_talk_target_answers_the_actors_line_from_this_turn() {
     card.kind = "talk".into();
     card.target = Some("moth".into());
     let ids = vec!["vale".to_string(), "moth".into()];
+    let published = Mutex::new(Vec::new());
+    let emit = |line: &str| {
+        published
+            .lock()
+            .unwrap()
+            .push(serde_json::from_str::<Value>(line).unwrap());
+        true
+    };
     let local = complete_selected(
         &test_config(address),
         &c,
@@ -714,11 +728,17 @@ async fn a_talk_target_answers_the_actors_line_from_this_turn() {
         &VoiceSettings::hosted(),
         &ids,
         false,
-        None,
+        Some(&emit),
     )
     .await
     .unwrap();
     assert_eq!(local["entries"].as_array().unwrap().len(), 2);
+    assert_eq!(local["entries"][0]["text"], OFFER);
+    assert_eq!(
+        local["entries"][1]["text"],
+        "Then tell me a story while we wait."
+    );
+    assert_eq!(published.lock().unwrap().len(), 2);
     shared_lines(
         &test_config(address),
         &serde_json::to_value(&c).unwrap(),
@@ -730,15 +750,51 @@ async fn a_talk_target_answers_the_actors_line_from_this_turn() {
     .unwrap();
     let requests = seen.lock().unwrap();
     let pip: Vec<_> = requests.iter().filter(|r| stem_of(r) == "Pip:").collect();
-    assert_eq!(pip.len(), 2);
+    assert_eq!(pip.len(), 3);
     for request in pip {
         let heard = turn_of(request, "user");
-        assert_eq!(
-            heard,
-            "Vale says, \u{201c}The clock stopped again, Pip.\u{201d}"
-        );
+        assert_eq!(heard, format!("Vale says, “{OFFER}”"));
     }
     server.abort();
+}
+
+#[test]
+fn talk_keeps_a_qualification_a_changed_promise_and_a_fresh_sentence() {
+    let mut c = context();
+    c.outcome = Some(solo_departure());
+    let card = &mut c.outcome.as_mut().unwrap().card;
+    card.kind = "talk".into();
+    card.target = Some("moth".into());
+    c.entities[3]
+        .facts
+        .push("If Vale asked me for Black cloth, I would refuse to give it.".into());
+    c.entities[3].previous = Some("Last time I waited all night.".into());
+    let heard =
+        conversation::with_line(&c, "vale", "I'll stay with you till the wicks go low.").unwrap();
+    let check = Check::new(&heard, entity(&heard, "moth"), Part::Line);
+    let say = |text| check.verdict_with_delivery(text, true).map(|reply| reply.0);
+    for text in [
+        "I'll stay with Vale till the wicks go low if the rain holds.",
+        "I won't stay with Vale till the wicks go low.",
+        "I'll stay with Vale till the wicks go low?",
+        "No. No.",
+    ] {
+        assert_eq!(say(text).as_deref(), Ok(text), "{text}");
+    }
+    assert_eq!(
+        say("Yes, I'll lend you the Black cloth, Vale."),
+        Err("refused gift")
+    );
+    assert!(say("Only if I get the lamp in return.").is_ok());
+    assert_eq!(say("Last time I waited all night."), Err("repeat"));
+    assert_eq!(
+        say("I’ll stay with Vale till the wicks go low."),
+        Err("repeat")
+    );
+    assert_eq!(
+        say("I’ll stay with Vale till the wicks go low. Tell me a story.").as_deref(),
+        Ok("Tell me a story.")
+    );
 }
 
 /// #2016: a fact said in the speaker's own words is speech, not a

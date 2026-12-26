@@ -2561,10 +2561,7 @@ function openingWordsDue() {
 // first words, the silent beat "…" shows, and stays "…" after a reload.
 function showOpeningSilence() {
   if (!openingWordsDue()) return;
-  silence = {
-    turn: world.turn,
-    lines: silentLines(world, [currentActor(world)]),
-  };
+  silence = { turn: world.turn, lines: silentLines(world, [currentActor(world)]) };
   lineSeq = null;
   exchange.begin();
   render();
@@ -2627,7 +2624,10 @@ function resumeScene({ otherTab = false } = {}) {
     exchange.begin();
     render();
     exchange.load(remaining.length ? remaining : line ? [line] : []);
-  } else render();
+  } else {
+    if (!saveBlocked && pipPrelude() && pipHeard(world)) silence = { turn: world.turn, lines: silentLines(world, ["moth"]) };
+    render();
+  }
 }
 function ownPlayInFlight() {
   if (playQueue.pending) return true;

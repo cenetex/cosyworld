@@ -350,7 +350,9 @@ export function createDialogueStack({
       front: dreaming?.front,
     });
     const beats = dreamt.beats.map((beat) => revealedBeat(beat, visibleText));
-    const liveIndex = beats.length - 1;
+    // A play without a caption leaves the previous turn in history until its reply arrives.
+    const awaitingBeat = !shared && exchange.preparing && beats.at(-1)?.turn < world.turn;
+    const liveIndex = awaitingBeat ? beats.length : beats.length - 1;
     let frontIndex = -1;
     if (reviewing) {
       const reviewBeat = getReviewBeat();
@@ -367,8 +369,7 @@ export function createDialogueStack({
     const behind = frontIndex > 0 ? beats[frontIndex - 1] : null;
     const behindLive = reviewing && (frontIndex < liveIndex || choiceInStack());
     stackView = { beats, frontIndex, liveIndex };
-    // A new front beat moves the stack: forward when it is later, back when
-    // earlier. Measured before the cards change.
+    // Measure the direction of the move before the cards change.
     const frontKey = front?.key ?? null;
     let direction = null;
     if (frontKey !== stackRendered.key) {
