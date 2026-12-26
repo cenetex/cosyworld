@@ -288,9 +288,20 @@ fn assumes_flame(text: &str, heard: Option<&str>) -> bool {
                 let heat = !sentence.contains("in here")
                     && matches!(*state, "warm" | "hot" | "heated" | "scalding");
                 let glow = matches!(*state, "glow" | "light") && before.ends_with(&["lamp", "s"]);
-                let illuminates =
-                    matches!(*state, "lights" | "illuminates") && !after.starts_with(&["itself"]);
-                if !burning && !heat && !glow && !illuminates {
+                let illuminates = matches!(*state, "lights" | "illuminates" | "glows" | "shines")
+                    && !after.starts_with(&["itself"]);
+                let appears = before.last() == Some(&"flame")
+                    && matches!(
+                        *state,
+                        "rises"
+                            | "flickers"
+                            | "appears"
+                            | "dances"
+                            | "catches"
+                            | "burns"
+                            | "springs"
+                    );
+                if !burning && !heat && !glow && !illuminates && !appears {
                     return false;
                 }
                 let Some(subject) = before
@@ -356,7 +367,8 @@ fn assumes_flame(text: &str, heard: Option<&str>) -> bool {
                 {
                     return false;
                 }
-                (illuminates && predicate.is_empty())
+                appears
+                    || (illuminates && predicate.is_empty())
                     || predicate
                         .iter()
                         .any(|w| matches!(*w, "is" | "s" | "feels" | "too" | "getting"))
@@ -889,6 +901,12 @@ mod tests {
             "I'll hand you a spare wick from my pocket. Want it?",
             "Where's the key to the box?",
             "I have a spare match.",
+            "The lamp's glass is cool against my palm. I strike the flint. A steady flame rises.",
+            "I strike a match.",
+            "I strike the flint.",
+            "A steady flame rises.",
+            "The flame flickers.",
+            "Cloth stays, lamp glows—let’s go.",
         ] {
             assert_eq!(check.verdict(line, true), Err("observable_state"), "{line}");
         }
@@ -906,6 +924,10 @@ mod tests {
             "The glass isn't hot.",
             "Let's check the wick.",
             "Could we find a spare wick?",
+            "Could we find some flint?",
+            "Once the flame rises, let's go.",
+            "What if the flame flickers?",
+            "Once the lamp glows, we'll see.",
             "I'm carrying the lamp.",
         ] {
             assert!(check.verdict(line, true).is_ok(), "{line}");

@@ -73,8 +73,41 @@ pub(super) fn hand_item<'a>(context: &'a Context, speaker: &str) -> Option<&'a s
     .then_some(item.as_str())
 }
 
+fn packed<'a>(context: &'a Context, speaker: &str) -> Vec<&'a str> {
+    let Some(scene) = context.outcome.as_ref().filter(|o| o.card.kind == "talk") else {
+        return Vec::new();
+    };
+    let Some(avatar) = scene.avatars.iter().find(|a| a.id == speaker) else {
+        return Vec::new();
+    };
+    avatar
+        .holding
+        .iter()
+        .filter(|id| {
+            avatar.held_item.as_ref() != Some(*id)
+                && !context.concealed.contains(id)
+                && !context.covered.contains(id)
+                && holder(scene, id).is_none_or(|owner| owner == speaker)
+        })
+        .map(String::as_str)
+        .collect()
+}
+
 pub(super) fn hand(context: &Context, speaker: &str) -> Option<String> {
-    hand_item(context, speaker).map(|item| format!("I'm holding {}.", person::the(&name(item))))
+    let held = hand_item(context, speaker)
+        .map(|item| format!("I'm holding {}.", person::the(&name(item))));
+    let stowed: Vec<_> = packed(context, speaker)
+        .into_iter()
+        .map(|id| person::the(&name(id)))
+        .collect();
+    if stowed.is_empty() {
+        return held;
+    }
+    let note = format!("I have {} packed away.", person::list(&stowed));
+    Some(match held {
+        Some(line) => format!("{line} {note}"),
+        None => note,
+    })
 }
 
 pub(super) fn attributes_held_item_to_listener(
@@ -479,6 +512,35 @@ fn already_received(statement: &str, label: &str, pronoun: bool, own: bool) -> b
     .any(|tail| tail.chars().all(|c| !c.is_alphanumeric()))
 }
 
+fn claims_in_hand(clause: &str, label: &str) -> bool {
+    let clause = clause.trim();
+    let holding = ["i hold ", "i'm holding ", "i am holding "];
+    let lead = holding
+        .iter()
+        .chain(["i have ", "i've got ", "i carry ", "i keep "].iter())
+        .find(|&&s| clause.starts_with(s))
+        .copied()
+        .unwrap_or("");
+    let subject = clause[lead.len()..]
+        .trim_start_matches("the ")
+        .trim_start_matches("my ");
+    let Some(tail) = subject.strip_prefix(label) else {
+        return false;
+    };
+    if holding.contains(&lead) && tail.chars().all(|c| !c.is_alphanumeric()) {
+        return true;
+    }
+    let place = tail
+        .strip_prefix(" is")
+        .or_else(|| tail.strip_prefix("'s"))
+        .unwrap_or(tail);
+    [" in my hand", " in my hands"].iter().any(|word| {
+        place
+            .strip_prefix(word)
+            .is_some_and(|end| !end.starts_with(char::is_alphanumeric))
+    })
+}
+
 // Check explicit present custody statements against the resolved world.
 // Historical accounts and questions keep their separate meanings.
 pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
@@ -492,6 +554,7 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
             && holder(outcome, item).is_some_and(|owner| owner != speaker))
         .then_some(item)
     });
+    let stowed = packed(context, speaker);
     let mut previous = None;
     for sentence in text.split_inclusive(['.', '!', '?', ';', '\n']) {
         if sentence.trim_end().ends_with('?') {
@@ -512,6 +575,17 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
             .iter()
             .any(|word| super::mentions(statement, word))
         {
+            if !stowed.is_empty()
+                && !["was", "were", "would", "could", "might"]
+                    .iter()
+                    .any(|w| super::mentions(statement, w))
+                && stowed.iter().any(|id| {
+                    let label = name(id).to_lowercase().replace('’', "'");
+                    claims_in_hand(statement, label.strip_prefix("the ").unwrap_or(&label))
+                })
+            {
+                return false;
+            }
             statement
                 .split([',', '—'])
                 .flat_map(|clause| clause.split(" and "))
@@ -922,6 +996,52 @@ mod tests {
                 )
                 .is_ok());
         }
+    }
+
+    #[test]
+    fn talk_distinguishes_packed_items_from_whats_in_hand() {
+        let mut c = tests::context();
+        let mut scene = tests::solo_departure();
+        scene.card.kind = "talk".into();
+        scene.card.target = Some("moth".into());
+        scene.avatars[0].holding.push("bell".into());
+        scene.avatars[2].holding.retain(|id| id != "bell");
+        scene.items[3].holder = "vale".into();
+        scene.items[3].location = "station".into();
+        scene.avatars[1].held_item = Some("lamp".into());
+        c.outcome = Some(scene);
+        let line = "The Bell in my hand is cold. I haven’t touched it in hours.";
+        let vale = entity(&c, "vale");
+        let prompt = messages(&c, vale, Part::Line).assistant;
+        assert!(prompt.contains("I have the Bell packed away."), "{prompt}");
+        assert!(Check::new(&c, vale, Part::Line)
+            .for_publication(line, true)
+            .is_err());
+        for claim in [
+            line,
+            "The Bell’s in my hand.",
+            "I have the Bell in my hands.",
+            "I'm holding the Bell.",
+        ] {
+            assert!(!consistent(claim, &c, "vale"), "{claim}");
+        }
+        for claim in [
+            "I have the Bell.",
+            "Is the Bell in my hand?",
+            "I’ll put the Bell in my hand.",
+            "If I have the Bell in my hand, I'll ring it.",
+            "The Bell in my hand was cold yesterday.",
+            "I have the Bell in my handbag.",
+        ] {
+            assert!(consistent(claim, &c, "vale"), "{claim}");
+        }
+        assert!(consistent("I have the Lamp in my hand.", &c, "moth"));
+        assert!(!consistent("The Black cloth is in my hand.", &c, "moth"));
+        c.concealed.push("cloth".into());
+        assert_eq!(hand(&c, "moth").as_deref(), Some("I'm holding the Lamp."));
+        c.outcome.as_mut().unwrap().avatars[0].held_item = Some("bell".into());
+        assert_eq!(hand(&c, "vale").as_deref(), Some("I'm holding the Bell."));
+        assert!(consistent("The Bell is in my hand.", &c, "vale"));
     }
 
     #[test]

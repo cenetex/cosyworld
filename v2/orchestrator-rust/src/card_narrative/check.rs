@@ -54,6 +54,8 @@ impl<'a> Check<'a> {
             return system.into();
         }
         let cue = match rejection {
+            Some("observable_state") if !self.context.no_fresh_opener && self.answered.is_some() =>
+                "Answer in a few words with your own reaction. Leave out new objects and actions.",
             Some("observable_state") => "Use only your current observations. Leave unverified claims out.",
             Some("custody") => "Only describe what you can see. Possession alone says nothing about how it changed hands.",
             Some("refused gift") => "Keep what you are unwilling to give.",
