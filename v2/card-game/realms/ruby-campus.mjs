@@ -211,7 +211,7 @@ function maple({ tree, triangle }, x, z, size) {
   }
 }
 
-export function glasshouse(a, exit) {
+export function glasshouse(a) {
   const { quad, stroke, pin, roll, block, night } = a;
   for (const d of sides) {
     for (let i = 0; i < 6; i++) {
@@ -228,7 +228,6 @@ export function glasshouse(a, exit) {
       }
       pin([x, y, z], [x, y - .76, z], .014, teal);
     }
-    for (const z of d === exit ? [-1.31] : [-1.31, 1.64]) roundEnd(a, 2.17 * d, 1.26, z, .31);
     block(d * 3.86, 4.08, -.74, .14, .15, 6.84, teal, mint);
   }
 }
