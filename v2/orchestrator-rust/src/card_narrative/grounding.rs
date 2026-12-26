@@ -197,7 +197,8 @@ pub(super) fn unsupported_object(context: &Context, speaker: &str, text: &str) -
                     .any(|w| TRADE.contains(w));
             let prop = match *word {
                 "wick" | "glass" => spare && offering,
-                "box" | "match" | "key" => definite || offering,
+                "flint" | "match" if prior.contains(&"strike") && !sentence.ends_with('?') => true,
+                "box" | "match" | "key" | "flint" => definite || offering,
                 "oil" => false,
                 _ => {
                     offering
