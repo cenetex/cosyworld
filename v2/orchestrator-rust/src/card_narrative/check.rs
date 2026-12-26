@@ -142,7 +142,6 @@ impl<'a> Check<'a> {
         published.map_or_else(|_| Vec::new(), |(_, flags)| flags)
     }
 
-    /// Flag by default; only system talk, leaks, and empty or oversize replies block.
     #[cfg(test)]
     pub(super) fn verdict(
         &self,
@@ -412,6 +411,19 @@ impl<'a> Check<'a> {
         if !bounded(&kept, self.limit) {
             return Err("shape");
         }
+        if let Some(target) = self
+            .context
+            .outcome
+            .as_ref()
+            .filter(|o| avatar && self.part == Part::Line && o.card.kind == "talk")
+            .and_then(|o| o.card.target.as_deref())
+        {
+            if kept_said.is_empty() {
+                kept_said.push(text);
+            }
+            self.trim_talk_echoes(target, &mut kept_said)?;
+            kept = kept_said.join(" ");
+        }
         flag(
             !observations::consistent(&kept, self.context),
             "observable_state",
@@ -548,6 +560,63 @@ impl<'a> Check<'a> {
         flag(inner && !first_person(&kept), "third person");
         flag(inner && invents_item(&kept, &self.known), "unknown item");
         Ok((kept, flags, delivery))
+    }
+
+    fn trim_talk_echoes(
+        &self,
+        target: &str,
+        sentences: &mut Vec<&str>,
+    ) -> Result<(), &'static str> {
+        let actor = grounding::acting_avatar(self.context);
+        let listener = name(if actor == self.entity.id {
+            target
+        } else {
+            actor
+        });
+        let mut seen = BTreeSet::new();
+        for line in &self.recent {
+            seen.insert((line.ends_with('?'), plain_words(line)));
+        }
+        if let Some(heard) = self
+            .answered
+            .as_deref()
+            .filter(|_| target == self.entity.id)
+        {
+            // The same statement with the speaker's name in place of "you" is still an echo.
+            let speaker = plain_words(&listener);
+            for line in heard.split_inclusive(['.', '!', '?', '…']) {
+                let words = plain_words(line);
+                if line.ends_with('?') {
+                    seen.insert((true, words));
+                    continue;
+                }
+                let named = words
+                    .iter()
+                    .flat_map(|w| {
+                        if w == "you" {
+                            speaker.as_slice()
+                        } else {
+                            std::slice::from_ref(w)
+                        }
+                    })
+                    .cloned()
+                    .collect::<Vec<_>>();
+                seen.insert((false, named));
+                seen.insert((false, words));
+            }
+        }
+        sentences.retain(|s| {
+            let body = s
+                .split_once(',')
+                .filter(|(who, _)| who.trim().eq_ignore_ascii_case(&listener))
+                .map_or(*s, |(_, body)| body);
+            let key = plain_words(body);
+            key.len() < 5 || seen.insert((s.ends_with('?'), key))
+        });
+        if sentences.is_empty() {
+            return Err("repeat");
+        }
+        Ok(())
     }
 
     /// Whether a sentence is about someone else: "he", "her", "they" or
