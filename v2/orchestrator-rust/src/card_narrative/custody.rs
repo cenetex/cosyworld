@@ -404,19 +404,36 @@ fn transfer_claim<'a>(
 }
 
 fn claimed_item(statement: &str) -> Option<(bool, &str)> {
-    let (who, rest) = statement.split_once(' ')?;
-    let own = matches!(who, "i" | "i've" | "i'll");
+    let clause = statement
+        .trim()
+        .trim_start_matches("and ")
+        .trim_start_matches("but ");
+    let (who, rest) = clause.split_once(' ')?;
+    let own = matches!(who, "i" | "i've" | "i'll" | "i'm");
+    let rest = rest.trim_start_matches("still ");
     let verbs: &[&str] = match who {
-        "i" | "you" if statement.contains(" in your hand") || statement.contains(" in my hand") => {
-            &["got ", "have ", "hold ", "carry "]
+        "i" | "you"
+            if rest.starts_with("got ")
+                && (rest.contains(" in your hand") || rest.contains(" in my hand")) =>
+        {
+            &["got "]
         }
-        "i" | "you" => &["have ", "hold ", "carry "],
+        "i" => &["have ", "hold ", "carry ", "keep ", "am keeping "],
+        "i'm" => &["keeping "],
+        "you" => &["have ", "hold ", "carry "],
         "i've" | "you've" => &["got "],
         "i'll" => &["trade ", "give you ", "offer "],
         _ => return None,
     };
-    let rest = rest.trim_start_matches("still ");
-    let thing = verbs.iter().find_map(|v| rest.strip_prefix(v))?;
+    let verb = verbs.iter().find(|&&v| rest.starts_with(v))?;
+    let thing = &rest[verb.len()..];
+    if verb.contains("keep")
+        && ["in mind", "in sight", "in view"]
+            .iter()
+            .any(|p| super::mentions(thing, p))
+    {
+        return None;
+    }
     Some((
         own,
         thing
@@ -488,11 +505,22 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
         if missing.is_some_and(|item| undertaking(statement, item, outcome.card.kind != "trade")) {
             return false;
         }
-        let direct = (outcome.card.kind == "talk"
-            && !statement.contains(" if ")
-            && !statement.contains(" when "))
-        .then(|| claimed_item(statement))
-        .flatten();
+        let direct: Vec<_> = if outcome.card.kind == "talk"
+            && ![
+                "if", "when", "once", "unless", "suppose", "imagine", "plan", "said", "told",
+            ]
+            .iter()
+            .any(|word| super::mentions(statement, word))
+        {
+            statement
+                .split([',', '—'])
+                .flat_map(|clause| clause.split(" and "))
+                .flat_map(|clause| clause.split(" but "))
+                .filter_map(claimed_item)
+                .collect()
+        } else {
+            Vec::new()
+        };
         let mut named = Vec::new();
         for item in &outcome.items {
             if transfer_claim(statement, &item.id, context, speaker).is_some_and(|claimed| {
@@ -555,7 +583,7 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
                 }
             }
             let claims = |own| {
-                direct.is_some_and(|(mine, thing)| {
+                direct.iter().any(|&(mine, thing)| {
                     mine == own
                         && thing.strip_prefix(label).is_some_and(|tail| {
                             tail.chars().all(|c| !c.is_alphanumeric())
@@ -742,6 +770,25 @@ mod tests {
             .unwrap()
             .holder = "vale".into();
         c.outcome = Some(outcome);
+        for line in [
+            "I keep the Black cloth, I keep the Lamp, and I keep the road.",
+            "I have the Black cloth and I still keep the Lamp.",
+            "I'm keeping the Lamp for now.",
+            "I keep this Lamp.",
+        ] {
+            assert!(!consistent(line, &c, "vale"), "{line}");
+        }
+        for line in [
+            "I keep the Black cloth, and you have the Lamp.",
+            "If you pass it back, I keep the lamp.",
+            "I'll keep the lamp.",
+            "Here's the plan, I keep the lamp and you lead.",
+            "I keep the Lamp in sight.",
+            "You keep the lamp.",
+            "Do I keep the lamp?",
+        ] {
+            assert!(consistent(line, &c, "vale"), "{line}");
+        }
         for line in [
             "You gave me this Lamp; I’ll take it from you and try to light it.",
             "I will take the Lamp from you.",
