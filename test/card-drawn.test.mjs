@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 
-// An invented post, thing and friend: the rule holds for anyone.
 vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
   const real = await importOriginal();
   const { companyPacks } = await import("./helpers/company-world.mjs");

@@ -1,8 +1,3 @@
-// A post is a desire too, and it can lose. Seeing the wanted thing in
-// someone's hand draws a resident, posted or not: it accepts their Invite,
-// follows when they leave, and does not walk home. That ends when the desire
-// is met, the thing is out of sight, or DRAWN_TURNS have passed. Then the
-// post wins until the thing has been out of sight.
 import { controlledByHuman } from "../human-cast.mjs";
 import { heldItem } from "../held-item.mjs";
 import { residentAsleep } from "../resident-sleep.mjs";
@@ -18,8 +13,6 @@ import { exits } from "./geography.mjs";
 import { routeBetween } from "./routing.mjs";
 import { standoffFor } from "./standoffs.mjs";
 
-// The person here with the wanted thing in hand. Someone who wants to keep it
-// is a rival, not company.
 function bearerOf(s, id) {
   const want = wantOf(s, id), a = s.actors[id];
   if (want?.kind !== "item" || want.step?.verb === "give" || want.walk !== undefined ||
@@ -41,11 +34,8 @@ export function drawnTo(s, id) {
   const since = s.actors[id]?.drawnAt;
   return since !== undefined && s.turn - since >= DRAWN_TURNS ? null : bearerOf(s, id);
 }
-// Whether a role still keeps this resident here when `by` asks it along.
 export const staysFor = (s, id, by) => staysByRole(s, id) && drawnTo(s, id) !== by;
 
-// Who walks after `actor` as they leave for `to`. Boarding a ship needs an
-// Invite, and no one follows to where there is no way home.
 export function followersOf(s, actor, to) {
   if (transportPlace(to)) return [];
   const here = s.actors[actor].place;
@@ -57,8 +47,6 @@ export function followersOf(s, actor, to) {
   }).sort();
 }
 
-// `drawnAt` is the turn the thing came into sight. Once it is gone, a posted
-// resident does not linger where it was led.
 export function settleDrawn(s) {
   for (const [id, a] of Object.entries(s.actors)) {
     if (bearerOf(s, id)) a.drawnAt ??= s.turn;

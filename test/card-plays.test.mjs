@@ -102,7 +102,6 @@ describe("playing the world through cards", () => {
     const xp = s.actors.moth.xp;
     s = cards(s, "moth", "pond");
     expect(s.actors.moth.place).toBe("pond");
-    // The lit lamp is Pip's want: the walk in its light meets it.
     expect(s.actors.moth.xp).toBeGreaterThan(xp);
     s = cards(s, "lamp", "moth");
     expect(s.items.lamp.holder).toBe("moth");

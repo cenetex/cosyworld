@@ -138,8 +138,6 @@ export function homeOf(id, world) {
     const friend = world.actors[next.withActor]?.place;
     return watchDrink(world, id)?.step.at ?? world.actors[id].want?.step?.at ?? (friend && friend !== resident.home ? friend : next.place);
   }
-  // With the thing it wants in hand, a posted resident's place is where, and
-  // with whom, it means to share it.
   const want = world?.actors[id]?.want;
   if (want?.kind === "item" && want.step?.verb === "eat" && world.items[want.target]?.holder === id && anchored(id, world)) {
     const there = want.step.at ?? world.actors[want.step.with]?.place;
@@ -221,8 +219,6 @@ export function onDuty(s, id) {
   const post = factionPost(s, id);
   return Boolean(post) && homeOf(id, s) === post.from && s.actors[id].place !== post.from;
 }
-// While what it wants stays in sight, a resident is not walking home
-// (world/drawn.mjs settles `drawnAt`).
 export const DRAWN_TURNS = 12;
 export const drawnAway = (s, id) => {
   const since = s.actors[id]?.drawnAt;

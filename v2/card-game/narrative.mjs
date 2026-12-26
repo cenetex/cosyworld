@@ -432,7 +432,6 @@ function talkGoal(world, id, heard) {
       ? want.step.to : null;
     return { kind: "taken", text: wantWords(want) + (to ? whereIs(to) : "") };
   }
-  // The voice hears the whole desire, not only the step in hand.
   const scene = heard ? sceneOf(world, id) : null;
   const said = heard && wantFact({ ...world, actors: { ...world.actors, [id]: { ...world.actors[id], want: scene } } }, id, nameOf);
   if (typeof said !== "string" || !said.startsWith("I want ")) return null;
