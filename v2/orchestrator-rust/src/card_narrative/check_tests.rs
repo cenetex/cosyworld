@@ -686,7 +686,7 @@ fn later_arrivals_only_hear_lines_they_witnessed() {
 #[tokio::test]
 async fn a_talk_target_answers_the_actors_line_from_this_turn() {
     let seen = Arc::new(Mutex::new(Vec::<Value>::new()));
-    let attempts = AtomicU8::new(0);
+    let attempts = Arc::new(AtomicU8::new(0));
     const OFFER: &str = "I'll stay with you till the wicks go low.";
     let provider = plain_provider(seen.clone(), move |_, stem| match stem {
         "Vale:" => format!("{OFFER} Pip, {OFFER}"),
