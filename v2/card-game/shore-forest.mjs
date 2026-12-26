@@ -1,4 +1,5 @@
 import { effects } from "./shore-materials.mjs";
+import { inSteps } from "./shore-terrain.mjs";
 import { buildBank, wall } from "./landscape/bank.mjs";
 import { lampPost, platform } from "./landscape/station-platform.mjs";
 import { courtyard } from "./landscape/station-yard.mjs";
@@ -20,8 +21,9 @@ function reflection({ quad }) {
   }
 }
 
-export function buildShore(kit, state) {
+export const buildShore = inSteps(function* (kit, state) {
   buildBank(kit, state);
+  yield;
   if (state.ship)
     wall(
       kit.quad,
@@ -37,6 +39,8 @@ export function buildShore(kit, state) {
     );
   if (state.mirror) reflection(kit);
   if (state.station) platform(kit);
+  yield;
   if (state.back) courtyard(kit, state.doors);
+  yield;
   for (const light of state.lights.slice(0, 7)) lampPost(kit, light);
-}
+});
