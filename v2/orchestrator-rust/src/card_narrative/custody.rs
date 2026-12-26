@@ -770,6 +770,8 @@ mod tests {
             .unwrap()
             .holder = "vale".into();
         c.outcome = Some(outcome);
+        assert!(consistent("I keep the lamp.", &c, "moth"));
+        assert!(!consistent("I keep the lamp.", &c, "vale"));
         for line in [
             "I keep the Black cloth, I keep the Lamp, and I keep the road.",
             "I have the Black cloth and I still keep the Lamp.",

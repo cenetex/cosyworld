@@ -265,7 +265,14 @@ pub(super) fn lines(context: &Context, entity: &Entity, p: &Perception) -> Vec<(
     );
     if !context.concealed.contains(&context.location) {
         if observations::light_plan(context, id).is_some() {
-            pinned.push(format!("We're at {}.", name(&context.location)));
+            let detail = (context.location == "station" && entity.senses.is_empty())
+                .then(|| anchor(&context.location))
+                .flatten()
+                .and_then(|line| {
+                    line.rsplit_once("; ")
+                        .map(|(_, detail)| sentence(detail.into()))
+                });
+            pinned.push(detail.unwrap_or_else(|| format!("We're at {}.", name(&context.location))));
         } else {
             pinned.extend(anchor(&context.location));
         }
