@@ -86,7 +86,6 @@ function clock(world, night) {
   world.revision = Math.max(world.revision, world.turn);
   return world;
 }
-// Most of these start with the pipe on the island, as a Willows world does.
 function shore(options) {
   const world = createWorld(options);
   world.items[PIPE].holder = pack.items[PIPE].holder;
