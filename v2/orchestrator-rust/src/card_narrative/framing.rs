@@ -377,6 +377,7 @@ mod tests {
 
     /// System talk and leaks: blocked, then resampled.
     const BLOCKED: &[(&str, &str)] = &[
+        ("I give the Lamp to Pip.", "observable_state"),
         ("As an AI, I love lamps.", "assistant"),
         ("As a language model, I cannot hold a lamp.", "assistant"),
         ("Certainly! Here is Pip's line.", "assistant"),
@@ -428,7 +429,6 @@ mod tests {
         ("Vale smiles and lifts the lamp.", "self-narration"),
         ("Vale nods slowly.", "self-narration"),
         ("\"Come closer,\" Vale whispers.", "self-narration"),
-        ("I give the Lamp to Pip.", "stage action"),
         ("What I know: the clock stopped.", "echoed brief"),
         (
             "If it fits the conversation, I'd say the clock stopped.",
