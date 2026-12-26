@@ -363,6 +363,76 @@ pub(super) fn light_plan(context: &Context, speaker: &str) -> Option<&'static st
     }
 }
 
+fn premature_refill(text: &str, context: &Context, speaker: &str) -> bool {
+    let lower = text.to_lowercase().replace('’', "'");
+    let mut lamp = super::custody::hand_item(context, speaker) == Some("lamp")
+        || context
+            .entities
+            .iter()
+            .find(|e| e.id == speaker)
+            .and_then(|e| super::answered(context, e))
+            .is_some_and(|line| super::mentions(&line.text.to_lowercase(), "lamp"));
+    lower.split(['.', '?', '!', ';']).any(|sentence| {
+        lamp |= super::mentions(sentence, "lamp");
+        if [
+            "when it runs out",
+            "when it's empty",
+            "when the lamp is empty",
+            "once it's empty",
+            "if it runs out",
+            "if it's empty",
+            "once it runs out",
+            "when it needs",
+            "if it needs",
+            "if we run out",
+            "when we run out",
+        ]
+        .iter()
+        .any(|s| sentence.contains(s))
+        {
+            return false;
+        }
+        sentence.split(" but ").any(|clause| {
+            let words: Vec<_> = clause
+                .split(|c: char| !c.is_alphabetic() && c != '\'')
+                .filter(|w| !w.is_empty())
+                .collect();
+            words.iter().enumerate().any(|(i, verb)| {
+                if !matches!(
+                    *verb,
+                    "fill"
+                        | "refill"
+                        | "refuel"
+                        | "top"
+                        | "pour"
+                        | "add"
+                        | "topping"
+                        | "refilling"
+                        | "filling"
+                ) {
+                    return false;
+                }
+                let before = &words[..i];
+                let object = &words[i + 1..];
+                if matches!(*verb, "top" | "topping")
+                    && !object.contains(&"up")
+                    && !object.contains(&"off")
+                {
+                    return false;
+                }
+                let denied = before.iter().rev().take(5).any(|w| {
+                    w.ends_with("n't") || matches!(*w, "no" | "not" | "never" | "without")
+                });
+                !denied
+                    && (object.contains(&"lamp")
+                        || (lamp && object.contains(&"it"))
+                        || object.contains(&"oil") && matches!(*verb, "add" | "pour")
+                        || object.is_empty() && matches!(*verb, "refuel" | "refill"))
+            })
+        })
+    })
+}
+
 fn redundant_fuel_plan(text: &str, context: &Context, speaker: &str) -> bool {
     let lower = text.to_lowercase().replace('’', "'");
     let flask = super::custody::visible_item(context, speaker, "oil");
@@ -410,6 +480,7 @@ pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool
                 question.contains("lamp") && question.contains("light ")
             });
         if !oil.matches(text, holds, lighting)
+            || !matches!(oil, Oil::Empty) && premature_refill(text, context, speaker)
             || fuel_satisfied(context, speaker) && redundant_fuel_plan(text, context, speaker)
         {
             return false;
@@ -708,6 +779,10 @@ mod tests {
         outcome.items[2].location = "station".into();
         for line in [
             trade,
+            "Can you fill the lamp with oil now so it's ready when it gets dark?",
+            "I can fill the lamp when I need it.",
+            "Will you top up the lamp?",
+            "Pour some oil into the lamp.",
             "You know the lamp's unlit, right? Can I get you the oil flask or would you rather I light it for you?",
             "I’d love the oil flask, please.",
             "Will you trade me your oil flask for this black cloth?",
@@ -721,6 +796,8 @@ mod tests {
         }
         for line in [
             "We don't need to trade for oil.",
+            "There is no need to fill the lamp.",
+            "I can refill the lamp when it's empty.",
             "The lamp’s already got oil, and it needs darkness to light.",
             "The keeper has the oil flask.",
             "I want to leave, the lamp has oil.",
@@ -731,6 +808,13 @@ mod tests {
         ] {
             assert!(talk_matches(line, &c, "vale"), "{line}");
         }
+        let next =
+            super::super::conversation::with_line(&c, "vale", "Will you fill the lamp?").unwrap();
+        assert!(!talk_matches(
+            "I'll fill it once it's dark, not now.",
+            &next,
+            "moth"
+        ));
         c.entities[2].facts.clear();
         assert!(talk_matches(trade, &c, "vale"));
         c.entities[2].facts = vec!["Running low on oil; unlit.".into()];
@@ -739,6 +823,7 @@ mod tests {
         assert!(talk_matches(trade, &c, "vale"));
         assert!(!talk_matches("The lamp has oil.", &c, "vale"));
         assert!(talk_matches("The lamp needs oil.", &c, "moth"));
+        assert!(talk_matches("Will you fill the lamp with oil?", &c, "moth"));
         c.entities[2].facts = vec!["Has oil; unlit.".into()];
         c.covered.push("lamp".into());
         assert!(talk_matches(trade, &c, "vale"));
