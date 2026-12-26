@@ -95,7 +95,7 @@ export function buildBank(kit, state) {
   // The reeds by the bank part where a walk or the ship's gangplank comes through them.
   shore(kit, basin.layer, state);
   waterLilies(kit.quad, basin.layer("lilies"), edge);
-  depths(kit, basin.layer("depths"));
+  if (state.mirror) depths(kit, basin.layer("depths"));
   const rushes = basin.layer("rushes");
   for (let i = 0; i < 22; i++) {
     const x = -2.3 + rushes(i, 0) * 0.9,
