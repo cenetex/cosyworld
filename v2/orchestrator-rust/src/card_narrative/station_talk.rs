@@ -61,12 +61,48 @@ fn decision(line: &str) -> Option<Decision> {
     }
 }
 
-fn discussed(context: &Context, entity: &Entity, topic: Decision) -> bool {
+fn settled(context: &Context, entity: &Entity, topic: Decision) -> bool {
     context.conversation.iter().any(|line| {
         context.speakers.contains(&line.actor_id)
             && super::witnessed(entity, line)
-            && decision(&line.text).as_ref() == Some(&topic)
+            && line
+                .text
+                .split_inclusive(['.', '?', '!', ';'])
+                .any(|clause| {
+                    let lower = clause.to_lowercase().replace('’', "'");
+                    !clause.ends_with('?')
+                        && decision(clause).as_ref() == Some(&topic)
+                        && [
+                            "i'll",
+                            "i will",
+                            "i want to",
+                            "i'd like to",
+                            "i'm going to",
+                            "you go first",
+                            "you lead",
+                        ]
+                        .iter()
+                        .any(|term| mentions(&lower, term))
+                        && !["if", "unless", "maybe", "might"]
+                            .iter()
+                            .any(|term| mentions(&lower, term))
+                })
     })
+}
+
+pub(in super::super) fn needs_contribution(context: &Context, entity: &Entity) -> bool {
+    context.location == "station"
+        && !context.channel
+        && !context.no_fresh_opener
+        && context.outcome.as_ref().is_some_and(|o| {
+            o.card.kind == "talk"
+                && o.card.target.as_ref() == Some(&entity.id)
+                && o.observations.iter().any(|v| v.id == "lamp-flame")
+        })
+        && entity
+            .desire
+            .as_ref()
+            .is_some_and(|wish| wish.lit == Some(true))
 }
 
 pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
@@ -94,14 +130,15 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
         Some(_) => "You're at the station. No route is in sight. ".into(),
         None => String::new(),
     };
-    if observations::stowed_lamp(context, id) {
-        direction.push_str("Answer from your own plans and preferences. You cannot inspect other people's belongings. Leave equipment, fuel and bargains out of your answer. ");
+    let stowed = observations::stowed_lamp(context, id);
+    if stowed {
+        direction
+            .push_str("You cannot inspect other people's belongings. Keep to your own plans. ");
+    } else if ready {
+        direction.push_str("The lamp is unlit here. Leave the equipment details unspoken. ");
+    } else {
         return direction;
     }
-    if !ready {
-        return direction;
-    }
-    direction.push_str("Use current holdings over old offers. Leave the automatic lighting and other equipment details unspoken. Speak about your plans or feelings. ");
     let owns = super::already_have(context, entity, "lamp");
     let asked = grounding::acting_avatar(context) != id;
     let wants = entity
@@ -114,22 +151,25 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
         .any(|l| l.actor_id == other && super::witnessed(entity, l));
     let holds = custody::visible_holder(context, id, "lamp") == Some(other);
     let intent = match (asked, owns, wants) {
-        (true, true, true) if discussed(context, entity, Decision::Lead) =>
+        (true, true, true) if settled(context, entity, Decision::Lead) =>
             "Respect any agreement about who goes first. Answer with one personal reason or concern. ",
-        (true, true, true) => "The handoff is over. Decide who should lead and why. ",
-        (true, false, true) => "You want to carry it yourself. Give a personal reason beyond wanting light. ",
-        (true, _, _) => "Answer from your own plans. A place you hope to reach may have no visible path yet. ",
-        (false, _, _) if holds && discussed(context, entity, Decision::Lead) =>
+        (true, true, true) => "You have the lamp. Decide who should lead and explain what you hope to do along the way. ",
+        (true, false, true) => "You want to carry the lamp. Say what that would let you do, or ask your companion for something specific on the walk. ",
+        (true, _, _) => "Use your own plans. If the place you want is out of sight, say what you are trying to find out. ",
+        (false, _, _) if holds && settled(context, entity, Decision::Lead) =>
             "Your companion has the lamp now. Leave the walking order settled. Ask what they hope to find or what worries them. ",
         (false, _, _) if prior && holds =>
-            "Your companion has the lamp now. The handoff is over. Offer to go first or ask who should lead. ",
+            "Your companion has the lamp now. Ask what they need from you on the walk. ",
         (false, _, _) if holds =>
             "Your companion has the lamp. Ask where they want to take it. ",
-        (false, true, _) if other == "moth" && !prior => "Find out whether they want to carry the lamp. ",
+        (false, true, _) if other == "moth" && !prior => "Ask what they would do with the lamp. Let them choose for themselves. ",
         (false, true, _) if other == "moth" => "You still have the lamp. Make a direct offer to hand it over, without another question. ",
         (false, _, _) if prior => "Build on their answer. Offer a specific way to help without repeating a settled question. ",
-        (false, _, _) => "Ask an open question about their plans, without suggesting a destination. ",
+        (false, _, _) => "Ask what matters to them here. Give them room to choose. ",
     };
+    if needs_contribution(context, entity) {
+        direction.push_str("Begin with your own reason, worry, or request. Skip the yes or no. ");
+    }
     direction.push_str(intent);
     direction
 }
@@ -312,7 +352,7 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
     if opener
         && text.split_inclusive(['.', '!', '?']).any(|sentence| {
             sentence.ends_with('?')
-                && decision(sentence).is_some_and(|topic| discussed(context, entity, topic))
+                && decision(sentence).is_some_and(|topic| settled(context, entity, topic))
         })
     {
         return true;
@@ -329,6 +369,133 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
 mod tests {
     use super::super::super::tests::{context, solo_departure};
     use super::*;
+
+    fn lamp_talk() -> Context {
+        let mut c = context();
+        c.entities[0].desire.as_mut().unwrap().items.clear();
+        c.entities[1].facts = vec!["Paths visible now: Behind the Station.".into()];
+        c.entities[2].facts = vec!["Has oil; unlit.".into()];
+        c.entities[3].desire.as_mut().unwrap().lit = Some(true);
+        let mut scene = solo_departure();
+        scene.card.kind = "talk".into();
+        scene.card.target = Some("moth".into());
+        scene.avatars[0].holding = vec!["lamp".into()];
+        scene.avatars[1].holding = vec!["cloth".into()];
+        scene.avatars[1].location = "station".into();
+        scene.avatars[1].travel = None;
+        scene.items[0].location = "station".into();
+        scene.items[0].holder = "vale".into();
+        scene.items[1].location = "station".into();
+        scene.observations.push(observations::Observation {
+            id: "lamp-flame".into(),
+            value: false,
+        });
+        c.outcome = Some(scene);
+        c
+    }
+
+    #[test]
+    fn a_flame_cannot_be_sustained_before_it_exists() {
+        use super::super::super::{Check, Part};
+        let mut c = lamp_talk();
+        let mut keeper = lamp_talk();
+        keeper.entities[3].id = "keeper".into();
+        keeper.entities[3].desire = None;
+        keeper.speakers[1] = "keeper".into();
+        let scene = keeper.outcome.as_mut().unwrap();
+        scene.card.target = Some("keeper".into());
+        scene.avatars[2].location = "station".into();
+        let reply =
+            super::super::with_line(&keeper, "vale", "What will you do with the lamp?").unwrap();
+        let check = Check::new(&reply, &reply.entities[3], Part::Line);
+        assert!(check
+            .for_publication("I plan to keep it burning through the dark.", true)
+            .is_err());
+        for hand in [None, Some("lamp".into())] {
+            c.outcome.as_mut().unwrap().avatars[0].held_item = hand;
+            let vale = Check::new(&c, &c.entities[0], Part::Line);
+            for line in [
+                "I'm keeping the lamp lit for you. What are you planning to do with it?",
+                "Can you keep the lamp burning?",
+                "How long will the lamp stay lit?",
+                "I'll keep this little lamp alight.",
+                "Shall we follow the lamp's glow?",
+                "The lamp lights the path. Shall we go?",
+            ] {
+                assert!(vale.for_publication(line, true).is_err(), "{line}");
+            }
+            let next =
+                super::super::with_line(&c, "vale", "What are you planning to do with the lamp?")
+                    .unwrap();
+            let pip = Check::new(&next, &next.entities[3], Part::Line);
+            for line in [
+                "I plan to keep it burning through the dark.",
+                "It’s already lit.",
+                "I'll keep it lit for us.",
+            ] {
+                assert!(pip.for_publication(line, true).is_err(), "{line}");
+            }
+            for line in [
+                "Once it lights, I'll keep it burning.",
+                "I want it lit so I can see my way.",
+                "I’ll keep it close while you lead.",
+            ] {
+                assert!(pip.for_publication(line, true).is_ok(), "{line}");
+            }
+        }
+        c.outcome.as_mut().unwrap().observations[0].value = true;
+        c.entities[2].facts = vec!["Has oil; lit.".into()];
+        let vale = Check::new(&c, &c.entities[0], Part::Line);
+        assert!(vale
+            .for_publication("Can you keep the lamp burning?", true)
+            .is_ok());
+    }
+
+    #[test]
+    fn a_reply_adds_a_choice_or_a_reason() {
+        use super::super::super::{Check, Part};
+        let c = lamp_talk();
+        for (ask, echo) in [
+            ("Would you like to carry the lamp?", "I’ll carry the lamp."),
+            (
+                "Do you want to lead, or should I go first?",
+                "I'll lead with the Lamp.",
+            ),
+            (
+                "You want to carry the lamp?",
+                "Yes, I want to carry the lamp.",
+            ),
+            ("Would you like to lead, Pip?", "I'd like to lead."),
+            ("Would you like to carry the lamp?", "I can carry it."),
+            ("Will you carry the lamp?", "Yes. I will carry the lamp."),
+            (
+                "I'm walking behind the station. You want to carry the lamp?",
+                "I'll hold the lamp.",
+            ),
+        ] {
+            let next = super::super::with_line(&c, "vale", ask).unwrap();
+            let pip = Check::new(&next, &next.entities[3], Part::Line);
+            assert!(pip.for_publication(echo, true).is_err(), "{echo}");
+            for answer in [
+                "If you stay close.",
+                "I’d rather have both hands free.",
+                "I can carry it. Will you walk beside me?",
+            ] {
+                assert!(pip.for_publication(answer, true).is_ok(), "{answer}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_question_is_not_a_decision() {
+        let c = lamp_talk();
+        let next = super::super::with_line(&c, "vale", "Would you like to lead?").unwrap();
+        assert!(!settled(&next, &next.entities[3], Decision::Lead));
+        let next = super::super::with_line(&next, "moth", "I'll lead if you want me to.").unwrap();
+        assert!(!settled(&next, &next.entities[0], Decision::Lead));
+        let next = super::super::with_line(&next, "moth", "I'll lead. Stay close.").unwrap();
+        assert!(settled(&next, &next.entities[0], Decision::Lead));
+    }
 
     #[test]
     fn a_stowed_lamp_constrains_plans_without_disclosing_its_fuel() {

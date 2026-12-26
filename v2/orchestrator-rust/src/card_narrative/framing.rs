@@ -139,9 +139,35 @@ pub(super) fn reports_listener(text: &str, listener: &str) -> bool {
         })
 }
 
-pub(super) fn echoes_reply(heard: &str, reply: &str, from: &str, to: &str) -> bool {
-    const LIGHT: &str = "i me my mine i'm i'll i've i'd you your yours you're you'll you've you'd \
+const LIGHT: &str = "i me my mine i'm i'll i've i'd you your yours you're you'll you've you'd \
         we us our we're we'll the an a it it's is am are do and hey oh thanks thank just please sure know";
+
+pub(super) fn adds_to(heard: &str, reply: &str, from: &str, to: &str) -> bool {
+    let known: Vec<_> = [heard, from, to].into_iter().flat_map(words).collect();
+    let carried = known
+        .iter()
+        .any(|w| matches!(w.as_str(), "lamp" | "carry" | "hold"));
+    let order = known
+        .iter()
+        .any(|w| matches!(w.as_str(), "lead" | "follow" | "first" | "ahead"));
+    const ACK: &str =
+        "this that its for with of to so yes yeah sure okay well now then too really \
+        can could would will want like love happy glad rather prefer";
+    words(reply).iter().any(|word| {
+        let same = known.contains(word)
+            || listed(LIGHT, Some(word))
+            || listed(ACK, Some(word))
+            || carried && listed("carry carrying take hold holding lamp", Some(word))
+            || order
+                && listed(
+                    "go going first ahead lead leading follow way lamp",
+                    Some(word),
+                );
+        !same
+    })
+}
+
+pub(super) fn echoes_reply(heard: &str, reply: &str, from: &str, to: &str) -> bool {
     const QUALIFIED: &str =
         "no not never cannot neither but except unless if instead wrong actually";
     let answer = words(reply);

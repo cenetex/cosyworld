@@ -247,41 +247,108 @@ impl Oil {
     }
 }
 
-fn assumes_flame(text: &str) -> bool {
+fn assumes_flame(text: &str, heard: Option<&str>) -> bool {
+    let lamp = |word: &str| matches!(word, "lamp" | "glass" | "wick" | "flame");
+    let mut topic = heard.is_some_and(|line| {
+        line.to_lowercase()
+            .split(|c: char| !c.is_alphabetic())
+            .any(lamp)
+    });
     let lower = text.to_lowercase().replace('’', "'");
-    let mut part = false;
     lower
         .split_inclusive(['.', '!', '?', ';', '\n'])
         .any(|sentence| {
             let words: Vec<_> = sentence
                 .split(|c: char| !c.is_alphabetic())
-                .filter(|w| !w.is_empty())
+                .filter(|s| !s.is_empty())
                 .collect();
-            let any = |list: &str| list.split_whitespace().any(|w| words.contains(&w));
-            let subject = any("lamp glass wick oil");
-            let refers = part && words.contains(&"it");
-            part = subject;
-            if any("when once might could may maybe was said not isn never will")
-                || (any("if") && !sentence.contains("see if"))
-            {
+            let named = words.iter().any(|w| lamp(w));
+            let refers = topic && words.contains(&"it");
+            topic = named || refers;
+            if !topic {
                 return false;
             }
-            let ongoing = words.windows(2).any(|pair| {
-                matches!(
-                    pair,
-                    ["stays" | "stay" | "keep" | "still", "lit"]
-                        | ["stays" | "keep" | "still", "burning"]
-                )
-            });
-            (ongoing && (subject || refers || any("flame wick")))
-                || (subject || refers)
-                    && !sentence.ends_with('?')
-                    && words.windows(2).any(|pair| {
-                        matches!(pair[0], "is" | "s" | "feels" | "too" | "still" | "getting")
-                            && "hot warm scalding heated heating burning glowing"
-                                .split_whitespace()
-                                .any(|word| word == pair[1])
+            words.iter().enumerate().any(|(index, state)| {
+                let before = &words[..index];
+                let after = &words[index + 1..];
+                let burning = matches!(*state, "lit" | "alight" | "burning" | "glowing" | "aflame");
+                let heat = !sentence.contains("in here")
+                    && matches!(*state, "warm" | "hot" | "heated" | "scalding");
+                let glow = matches!(*state, "glow" | "light") && before.ends_with(&["lamp", "s"]);
+                let illuminates =
+                    matches!(*state, "lights" | "illuminates") && !after.starts_with(&["itself"]);
+                if !burning && !heat && !glow && !illuminates {
+                    return false;
+                }
+                let Some(subject) = before
+                    .iter()
+                    .rposition(|w| lamp(w) || (*w == "it" && topic))
+                else {
+                    return false;
+                };
+                let prefix = &before[..subject];
+                let predicate = &before[subject + 1..];
+                let qualified = before.iter().any(|w| {
+                    matches!(
+                        *w,
+                        "once"
+                            | "until"
+                            | "when"
+                            | "unless"
+                            | "after"
+                            | "whether"
+                            | "yesterday"
+                            | "was"
+                            | "were"
+                            | "said"
+                            | "never"
+                            | "not"
+                            | "isn"
+                    )
+                }) || (before.contains(&"if")
+                    && !before.windows(2).any(|w| w == ["see", "if"]));
+                if qualified {
+                    return false;
+                }
+                let ongoing = prefix
+                    .iter()
+                    .rev()
+                    .take(5)
+                    .any(|w| matches!(*w, "keep" | "keeps" | "keeping" | "kept"))
+                    || predicate.iter().any(|w| {
+                        matches!(
+                            *w,
+                            "stay" | "stays" | "still" | "remain" | "remains" | "already"
+                        )
+                    });
+                if ongoing && burning || glow {
+                    return true;
+                }
+                if sentence.ends_with('?')
+                    || before.iter().any(|w| {
+                        matches!(
+                            *w,
+                            "will"
+                                | "might"
+                                | "maybe"
+                                | "could"
+                                | "may"
+                                | "wish"
+                                | "hope"
+                                | "want"
+                                | "like"
+                                | "need"
+                        )
                     })
+                {
+                    return false;
+                }
+                (illuminates && predicate.is_empty())
+                    || predicate
+                        .iter()
+                        .any(|w| matches!(*w, "is" | "s" | "feels" | "too" | "getting"))
+                    || (predicate.is_empty() && after.first() == Some(&"now"))
+            })
         })
 }
 
@@ -398,7 +465,7 @@ pub(super) fn light_plan(context: &Context, speaker: &str) -> Option<&'static st
         }
         Oil::Low => Some("The lamp is low. It can only be refilled when empty."),
         Oil::Present => Some(
-            "The lamp already has oil in it. It lights itself in a dark room when carried in hand.",
+            "The lamp is unlit now. The lamp already has oil in it. It lights itself in a dark room when carried in hand.",
         ),
     }
 }
@@ -508,6 +575,12 @@ pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool
     if unsupported_temperature(text, context, speaker) {
         return false;
     }
+    let heard = context
+        .entities
+        .iter()
+        .find(|e| e.id == speaker)
+        .and_then(|e| super::conversation::heard(context, e))
+        .map(|line| line.text.as_str());
     let stowed = stowed_lamp(context, speaker);
     let fuel = if stowed {
         oil_fact(context, speaker)
@@ -554,7 +627,9 @@ pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool
         }
     }
     definitions().iter().all(|d| {
-        let check_item = (stowed && d.id == "lamp-flame")
+        let check_item = (d.id == "lamp-flame"
+            && !context.covered.contains(&d.entity)
+            && !context.concealed.contains(&d.entity))
             || super::custody::visible_item(context, speaker, &d.entity);
         if super::kind(&d.entity, "item") && !check_item {
             return true;
@@ -565,7 +640,7 @@ pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool
                     && if value {
                         asks_to_light(text)
                     } else {
-                        assumes_flame(text)
+                        assumes_flame(text, heard)
                     })
         })
     })
