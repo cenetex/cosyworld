@@ -155,11 +155,19 @@ pub(super) fn agrees(clause: &str) -> bool {
             | "of course"
             | "all right"
             | "sounds good"
+            | "i'd love to"
     )
 }
 
 pub(super) fn adds_to(heard: &str, reply: &str, from: &str, to: &str) -> bool {
-    if heard.ends_with('?') && agrees(&reply.trim_end_matches(['.', '!']).to_lowercase()) {
+    if heard.ends_with('?')
+        && agrees(
+            &reply
+                .trim_end_matches(['.', '!'])
+                .to_lowercase()
+                .replace('’', "'"),
+        )
+    {
         return true;
     }
     let known: Vec<_> = [heard, from, to].into_iter().flat_map(words).collect();
@@ -262,6 +270,35 @@ fn same_point(previous: &[String], next: &[String], lead: &[String]) -> bool {
     repeats(&anchors(next), false) || (lead.len() < next.len() && repeats(&anchors(lead), true))
 }
 
+fn repeats_phrases(prior: &[String], draft: &[String], names: &[String]) -> bool {
+    if qualified(draft) {
+        return false;
+    }
+    let filler = "aye agreed yes yeah good lovely okay ours together to for of go";
+    let keep =
+        |w: &&str| !names.iter().any(|n| n == *w) && !filler.split_whitespace().any(|f| f == *w);
+    let before: Vec<_> = anchors(prior).into_iter().filter(keep).collect();
+    let next: Vec<_> = anchors(draft).into_iter().filter(keep).collect();
+    if next.len() < 2
+        || !next
+            .windows(2)
+            .any(|pair| before.windows(2).any(|old| pair == old))
+    {
+        return false;
+    }
+    if let [.., article, _] = draft {
+        if listed("the my your our", Some(article))
+            && next.last().is_some_and(|w| !before.contains(w))
+        {
+            return false;
+        }
+    }
+    let same = next.iter().filter(|w| before.contains(w)).count();
+    let fresh = next.len() - same;
+    fresh == 0
+        || same >= 3 && fresh <= same / 2 + usize::from(draft.first().is_some_and(|w| agrees(w)))
+}
+
 pub(super) fn recycles(recent: &[String], sentence: &str, listener: &str, answering: bool) -> bool {
     let first = match sentence.split_once(';') {
         Some((_, tail)) if qualified(&words(tail)) || tail.ends_with('?') => return false,
@@ -269,6 +306,14 @@ pub(super) fn recycles(recent: &[String], sentence: &str, listener: &str, answer
         None => sentence,
     };
     let draft = words(addressed(first, listener));
+    if !answering && !sentence.trim_end_matches('.').contains(['?', ';', '.']) && !recent.is_empty()
+    {
+        let history: Vec<_> = recent.iter().flat_map(|line| words(line)).collect();
+        let whole = words(addressed(sentence, listener));
+        if repeats_phrases(&history, &whole, &words(listener)) {
+            return true;
+        }
+    }
     if draft.len() < 4 {
         return false;
     }
@@ -325,15 +370,21 @@ pub(super) fn recycles(recent: &[String], sentence: &str, listener: &str, answer
         })
 }
 
-pub(super) fn short_assent(heard: &str, reply: &str) -> Option<String> {
+pub(super) fn short_assent(heard: &str, reply: &str, from: &str, to: &str) -> Option<String> {
     if !heard.ends_with('?') || heard.matches('?').count() != 1 || reply.contains('?') {
         return None;
     }
-    let (answer, rest) = reply.split_once([',', '—', '–'])?;
-    if !agrees(&answer.to_lowercase()) {
+    let (answer, rest) = reply.split_once([',', '—', '–', '.'])?;
+    let lead = answer.to_lowercase().replace('’', "'");
+    if !agrees(&lead) {
         return None;
     }
-    let question = words(heard);
+    let rest = rest
+        .trim()
+        .split_once(['—', '–', '.', ','])
+        .filter(|(who, _)| who.trim().eq_ignore_ascii_case(from))
+        .map_or(rest, |(_, tail)| tail);
+    let question = words(addressed(heard, to));
     let start = question
         .windows(2)
         .position(|pair| pair == ["shall", "we"] || pair == ["can", "we"])?;
@@ -400,6 +451,9 @@ pub(super) fn echoes_reply(heard: &str, reply: &str, from: &str, to: &str) -> bo
         .any(|part| part.len() > 1 && part.iter().all(|w| !said.contains(w)))
     {
         return false;
+    }
+    if !heard.contains('?') && repeats_phrases(&words(heard), &answer, &names) {
+        return true;
     }
     let answer = content(answer);
     if said.len() < 3 || answer.len() < 3 {
@@ -532,6 +586,55 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     #[test]
+    fn a_bargain_cannot_be_reassembled_from_earlier_lines() {
+        assert!(super::adds_to(
+            "Shall we walk?",
+            "I’d love to.",
+            "Vale",
+            "Pip"
+        ));
+        let history = [
+            "Pip, I'm still drawn to interesting routes and a decent bargain.".into(),
+            "Fair bargains suit me, Pip. Behind the station, then.".into(),
+        ];
+        let stale = |s| super::recycles(&history, s, "Pip", false);
+        assert!(stale("A fair bargain and an interesting route."));
+        assert!(stale(
+            "Pip, the plan stands: behind the station, fair bargain."
+        ));
+        assert!(!stale("A fair bargain, if the price is a song."));
+        assert!(!stale("Fair bargains? The clock charges by the minute."));
+        assert!(!stale("Behind the station the clock runs backwards."));
+        let echo = |line| super::echoes_reply(&history[0], line, "Vale", "Pip");
+        assert!(echo(
+            "Agreed, Vale—interesting routes, fair bargains, and we’ll keep ours."
+        ));
+        assert!(!echo(
+            "Interesting routes cost shoe leather. My wings go free."
+        ));
+        assert!(!echo("Agreed."));
+        assert_eq!(
+            super::short_assent(
+                "Pip, shall we walk behind the station?",
+                "I’d love to, Vale—let’s walk behind the station.",
+                "Vale",
+                "Pip"
+            )
+            .as_deref(),
+            Some("I’d love to.")
+        );
+        let mut c = context();
+        let mut scene = solo_departure();
+        scene.card.kind = "talk".into();
+        scene.card.target = Some("moth".into());
+        c.outcome = Some(scene);
+        let check = Check::new(&c, &c.entities[3], Part::Line);
+        assert!(check
+            .for_publication("Then the plan stands,", true)
+            .is_err());
+    }
+
+    #[test]
     fn repeated_banter_is_detected_across_contractions_and_punctuation() {
         let vale = "That clock keeps better time than the station keeps promises, Pip.";
         let pip = "Then let’s trust the clock—and light my lamp before it gets smug.";
@@ -612,14 +715,21 @@ mod tests {
     fn assent_keeps_a_new_detail_but_drops_a_copy_of_the_question() {
         let offer = "Shall we check behind the station for a dark room?";
         assert_eq!(
-            super::short_assent(offer, "Yes—let’s check behind the station for a dark room.")
-                .as_deref(),
+            super::short_assent(
+                offer,
+                "Yes—let’s check behind the station for a dark room.",
+                "Vale",
+                "Pip"
+            )
+            .as_deref(),
             Some("Yes.")
         );
         assert_eq!(
             super::short_assent(
                 "Shall we follow the keeper behind the station?",
-                "Yes, let’s follow them behind the station."
+                "Yes, let’s follow them behind the station.",
+                "Vale",
+                "Pip"
             )
             .as_deref(),
             Some("Yes.")
@@ -630,7 +740,10 @@ mod tests {
             "Yes, let's check behind the station if it's safe.",
             "No, let's check behind the station.",
         ] {
-            assert!(super::short_assent(offer, answer).is_none(), "{answer}");
+            assert!(
+                super::short_assent(offer, answer, "Vale", "Pip").is_none(),
+                "{answer}"
+            );
         }
     }
 

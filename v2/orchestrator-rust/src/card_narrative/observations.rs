@@ -290,7 +290,13 @@ fn assumes_flame(text: &str, heard: Option<&str>, in_hand: bool) -> bool {
                     || matches!(*state, "bright" | "shining")
                         && matches!(before.last(), Some(&("lamp" | "flame" | "it")));
                 let heat = !sentence.contains("in here")
-                    && matches!(*state, "warm" | "hot" | "heated" | "scalding");
+                    && (matches!(*state, "warm" | "hot" | "heated" | "scalding")
+                        || matches!(*state, "heat" | "warmth")
+                            && before.last() == Some(&"s")
+                            && matches!(
+                                after.first(),
+                                Some(&("is" | "feels" | "remains" | "seems"))
+                            ));
                 let glow = matches!(*state, "glow" | "light") && before.ends_with(&["lamp", "s"]);
                 let illuminates = matches!(*state, "lights" | "illuminates" | "glows" | "shines")
                     && !after.starts_with(&["itself"]);
@@ -381,7 +387,7 @@ fn assumes_flame(text: &str, heard: Option<&str>, in_hand: bool) -> bool {
         })
 }
 
-fn unsupported_temperature(text: &str, context: &Context, speaker: &str) -> bool {
+fn unsupported_item_condition(text: &str, context: &Context, speaker: &str) -> bool {
     let Some(outcome) = &context.outcome else {
         return false;
     };
@@ -400,14 +406,17 @@ fn unsupported_temperature(text: &str, context: &Context, speaker: &str) -> bool
         {
             return false;
         }
-        let heat = ["warm", "hot", "warms", "heats", "scalding"]
+        let condition = ["warm", "hot", "warms", "heats", "scalding", "damp", "wet"]
             .into_iter()
             .find(|w| super::mentions(line, w));
-        let Some(heat) = heat else { return false };
+        let Some(condition) = condition else {
+            return false;
+        };
         let claim = ["is ", "'s ", "feels ", "still ", "gets ", "it "]
             .iter()
-            .any(|lead| line.contains(&format!("{lead}{heat}")));
-        if !claim || line.contains("in here") {
+            .any(|lead| line.contains(&format!("{lead}{condition}")));
+        let moisture = matches!(condition, "damp" | "wet");
+        if (!claim && !moisture) || line.contains("in here") {
             return false;
         }
         let mut named = false;
@@ -417,12 +426,21 @@ fn unsupported_temperature(text: &str, context: &Context, speaker: &str) -> bool
                 continue;
             };
             if !super::mentions(line, noun)
-                || !super::custody::visible_item(context, speaker, &item.id)
+                || !moisture && !super::custody::visible_item(context, speaker, &item.id)
             {
                 continue;
             }
             named = true;
-            if item.id == "lamp" && lit {
+            if moisture
+                && !line.contains(&format!("{condition} {noun}"))
+                && !line.contains(&format!("{condition} {name}"))
+                && ![" is ", " feels ", " still ", "'s "]
+                    .iter()
+                    .any(|verb| line.contains(&format!("{noun}{verb}{condition}")))
+            {
+                continue;
+            }
+            if item.id == "lamp" && lit && !moisture {
                 continue;
             }
             let supported = context
@@ -430,7 +448,7 @@ fn unsupported_temperature(text: &str, context: &Context, speaker: &str) -> bool
                 .iter()
                 .filter(|e| e.id == item.id)
                 .flat_map(|e| &e.facts)
-                .any(|f| super::mentions(&f.to_lowercase(), heat));
+                .any(|f| super::mentions(&f.to_lowercase(), condition));
             if !supported {
                 return true;
             }
@@ -601,7 +619,7 @@ fn redundant_fuel_plan(text: &str, context: &Context, speaker: &str) -> bool {
 }
 
 pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool {
-    if unsupported_temperature(text, context, speaker) {
+    if unsupported_item_condition(text, context, speaker) {
         return false;
     }
     let heard = context
@@ -911,6 +929,12 @@ mod tests {
         let mut hidden = scene.clone();
         hidden.covered.push("lamp".into());
         assert!(talk_matches(keep, &hidden, "vale"));
+        hidden.covered.push("cloth".into());
+        assert!(!talk_matches(
+            "The Black cloth is damp, Pip.",
+            &hidden,
+            "vale"
+        ));
         let mut lit = scene.clone();
         lit.outcome.as_mut().unwrap().observations[0].value = true;
         assert!(talk_matches(keep, &lit, "vale"));
@@ -927,6 +951,9 @@ mod tests {
             "Lead on, but keep that lamp bright.",
             "Stay close, Vale—I’ll keep the lamp bright.",
             "The lamp is warm.",
+            "The lamp’s warmth is faint.",
+            "Damp cloth—a nuisance in this light.",
+            "The black cloth is wet.",
             "The black cloth is warm.",
             "I hold it up and it warms, but I don't know what else it does.",
             "Yeah, it's warm in my hands.",
@@ -947,6 +974,10 @@ mod tests {
             "Is the glass hot?",
             "Is the black cloth warm?",
             "I like warm light.",
+            "I miss the lamp’s warmth.",
+            "Is the cloth damp?",
+            "If the cloth is damp, leave it.",
+            "The air is damp. Keep the cloth safe.",
             "I have a warm place for the lamp.",
             "I want a warm lamp.",
             "It's hot in here.",

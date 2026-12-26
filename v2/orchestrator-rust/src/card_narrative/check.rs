@@ -209,6 +209,9 @@ impl<'a> Check<'a> {
             && kind(&self.entity.id, "avatar")
             && self.expression == expression::Mode::Speech
         {
+            if self.entity.poem.is_none() && result.0.trim_end().ends_with(',') {
+                return Err("talk narration");
+            }
             for reason in &result.1 {
                 match *reason {
                     "repeat" | "echoed brief" => return Err("repeat"),
@@ -540,11 +543,14 @@ impl<'a> Check<'a> {
             self.trim_talk_echoes(target, &mut kept_said)?;
             kept = kept_said.join(" ");
             if target == self.entity.id && !self.context.channel {
-                if let Some(answer) = self
-                    .answered
-                    .as_deref()
-                    .and_then(|line| framing::short_assent(line, &kept))
-                {
+                if let Some(answer) = self.answered.as_deref().and_then(|line| {
+                    framing::short_assent(
+                        line,
+                        &kept,
+                        &name(grounding::acting_avatar(self.context)),
+                        &name(target),
+                    )
+                }) {
                     kept = answer;
                 }
             }

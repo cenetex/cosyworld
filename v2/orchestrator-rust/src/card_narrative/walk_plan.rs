@@ -21,7 +21,11 @@ fn route(action: &str) -> bool {
     matches!(
         verb,
         "fancy a walk" | "ready for a walk" | "take a walk" | "walk"
-    ) || (verb != act || directed) && matches!(verb, "go" | "come" | "head")
+    ) || (directed || verb != act)
+        && matches!(
+            verb,
+            "go" | "come" | "head" | "wander" | "stroll" | "venture" | "hike"
+        )
         || directed && verb.starts_with("take ") && verb.ends_with(" path")
 }
 
@@ -49,8 +53,9 @@ pub(super) fn invitation(clause: &str) -> bool {
         || act
             .strip_prefix("i'll ")
             .or_else(|| act.strip_prefix("i will "))
+            .or_else(|| act.strip_prefix("i'm ready to "))
             .and_then(|line| line.strip_suffix(" with you"))
-            .is_some_and(route)
+            .is_some_and(|movement| matches!(movement, "come" | "go") || route(movement))
 }
 
 pub(super) fn departure(clause: &str) -> bool {
@@ -62,8 +67,8 @@ pub(super) fn departure(clause: &str) -> bool {
         )
 }
 
-pub(super) fn accepts(clause: &str, line: &str) -> bool {
-    if line.contains('?')
+fn unqualified(line: &str) -> bool {
+    !(line.contains('?')
         || conditional(line)
         || [
             "no",
@@ -76,8 +81,24 @@ pub(super) fn accepts(clause: &str, line: &str) -> bool {
             "changed my mind",
         ]
         .iter()
-        .any(|w| mentions(line, w))
-    {
+        .any(|w| mentions(line, w)))
+}
+
+pub(super) fn follow_on(line: &str, listener: &str) -> bool {
+    unqualified(line)
+        && line.split(['.', '!', ';', '—', '–']).skip(1).any(|part| {
+            let part = part.trim();
+            let act = part.strip_suffix(&format!(", {listener}")).unwrap_or(part);
+            (act.starts_with("let's ") || act.starts_with("i'll ") || act.starts_with("i will "))
+                && invitation(act)
+        })
+}
+
+pub(super) fn accepts(clause: &str, line: &str, listener: &str) -> bool {
+    if follow_on(line, listener) {
+        return true;
+    }
+    if !unqualified(line) {
         return false;
     }
     let act = clause.strip_prefix("then ").unwrap_or(clause);
@@ -107,6 +128,10 @@ mod tests {
                 "Yes—let’s walk behind the station together.",
             ),
             ("Ready for a walk?", "Lead on, Vale."),
+            (
+                "Good call, Pip. I’ll come with you.",
+                "Thanks, Vale. Let’s go behind the station together.",
+            ),
             (
                 "Want to walk behind the station with me, Pip?",
                 "Aye, Vale. I’d like that—let’s walk together.",
@@ -138,6 +163,7 @@ mod tests {
                 "I’d love that too, Pip—let’s walk behind the station.",
                 "The lamp’s ready; let’s see what’s behind the station.",
                 "Want to walk behind the station together, Pip?",
+                "I’m ready to walk behind the station with you.",
             ] {
                 assert_eq!(
                     check.for_publication(repeat, true),
@@ -163,6 +189,39 @@ mod tests {
                 assert!(!reopens(&next, &next.entities[0], changed), "{changed}");
             }
         }
+    }
+
+    #[test]
+    fn a_destination_can_be_proposed_by_the_listener() {
+        let c = lamp_talk();
+        let asked = with_line(&c, "vale", "Where shall we wander next, Pip?").unwrap();
+        let offer = with_line(&asked, "moth", "Let’s wander behind the station, Vale.").unwrap();
+        let agreed = with_line(
+            &offer,
+            "vale",
+            "Sounds good, Pip—I’ll walk behind the station with you.",
+        )
+        .unwrap();
+        assert!(reopens(
+            &agreed,
+            &agreed.entities[3],
+            "Lovely, Vale. Let’s go behind the station together."
+        ));
+        assert!(reopens(
+            &agreed,
+            &agreed.entities[0],
+            "Shall we walk behind the station together, Pip?"
+        ));
+        assert!(!reopens(
+            &agreed,
+            &agreed.entities[0],
+            "Let’s stash the lamp behind the station."
+        ));
+        assert!(!reopens(
+            &agreed,
+            &agreed.entities[0],
+            "Shall we wander to the pond?"
+        ));
     }
 
     #[test]

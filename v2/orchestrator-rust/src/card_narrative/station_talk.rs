@@ -232,14 +232,7 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
             topic == Decision::Company && matches!(head, "ready" | "i'm ready" | "i am ready");
         let asking = topic == Decision::Company && clause.ends_with('?');
         let proposal_in_line = invites(clause, topic)
-            || (topic == Decision::Company
-                && answer.is_none()
-                && !text.contains('?')
-                && text
-                    .split(['.', '!', ';', '—', '–'])
-                    .skip(1)
-                    .map(str::trim)
-                    .any(|part| part.starts_with("let's ") && walk_invitation(part)));
+            || (topic == Decision::Company && answer.is_none() && walk_plan::follow_on(&text, who));
         let scope = if answer.is_some() || asking || proposal_in_line {
             text.as_str()
         } else {
@@ -272,7 +265,7 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
             state = Plan::Declined;
         } else if topic == Decision::Company
             && answer.is_some()
-            && walk_plan::accepts(clause, &text)
+            && walk_plan::accepts(clause, &text, who)
         {
             state = Plan::Agreed;
         } else if proposal_in_line {
@@ -453,6 +446,12 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
         Some(_) => "You're at the station. No route is in sight. ".into(),
         None => String::new(),
     };
+    direction.push_str(match id {
+        "vale" => "Keep the tone wry and curious. ",
+        "moth" => "Keep the tone prim and playful. ",
+        "keeper" => "Keep the tone measured. ",
+        _ => "",
+    });
     let holds =
         entity.senses.is_empty() && custody::visible_holder(context, id, "lamp") == Some(other);
     let in_hand = custody::hand_item(context, id) == Some("lamp");
@@ -474,7 +473,7 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
         }
     }
     if together {
-        direction.push_str("You've agreed to walk together. Leave the route settled. ");
+        direction.push_str("Skip the invitation and recap (already agreed to walk together). ");
     }
     if pending_request(context, entity) {
         direction.push_str("Answer their request directly. You can decline. ");
@@ -489,7 +488,6 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
         if asked && grounding::acting_avatar(context) == entity.id {
             direction.push_str("Skip the name and the question this time. ");
         }
-        let mut settled = together;
         for (topic, subject) in [
             (Decision::Darkness, "looking for a dark place"),
             (Decision::Lead, "walking order"),
@@ -503,8 +501,7 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
             }
             let cue = match plan(context, entity, topic) {
                 Plan::Agreed if topic == Decision::Darkness => {
-                    direction.push_str("You both chose to look for darkness. ");
-                    settled = true;
+                    direction.push_str("Skip proposing the search for darkness you both chose. ");
                     continue;
                 }
                 _ if context.no_fresh_opener => continue,
@@ -515,9 +512,6 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
                 Plan::Open => continue,
             };
             direction.push_str(&format!("{cue} {subject}. "));
-        }
-        if settled {
-            direction.push_str("The plan stands. Skip invitations. ");
         }
     }
     direction
