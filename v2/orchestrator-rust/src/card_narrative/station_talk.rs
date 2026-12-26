@@ -105,6 +105,55 @@ pub(in super::super) fn needs_contribution(context: &Context, entity: &Entity) -
             .is_some_and(|wish| wish.lit == Some(true))
 }
 
+pub(in super::super) fn pending_request(context: &Context, entity: &Entity) -> bool {
+    if context.location != "station"
+        || context.channel
+        || context.no_fresh_opener
+        || grounding::acting_avatar(context) != entity.id
+    {
+        return false;
+    }
+    let Some(card) = context
+        .outcome
+        .as_ref()
+        .map(|o| &o.card)
+        .filter(|c| c.kind == "talk")
+    else {
+        return false;
+    };
+    let mut lines = context
+        .conversation
+        .iter()
+        .rev()
+        .filter(|l| super::witnessed(entity, l));
+    let Some(last) = lines.next() else {
+        return false;
+    };
+    if card.target.as_ref() != Some(&last.actor_id)
+        || lines.next().is_none_or(|l| l.actor_id != entity.id)
+        || last
+            .signed
+            .as_ref()
+            .is_some_and(|s| context.turn.saturating_sub(s.claims.turn) > 2)
+    {
+        return false;
+    }
+    last.text
+        .to_lowercase()
+        .replace('’', "'")
+        .split_inclusive(['.', '!', '?', ';'])
+        .any(|part| {
+            let part = part.trim();
+            part.starts_with("please ")
+                || part.starts_with("i'd like you to ")
+                || part.starts_with("i need you to ")
+                || (part.ends_with('?')
+                    && ["will you", "can you", "could you", "would you"]
+                        .iter()
+                        .any(|term| mentions(part, term)))
+        })
+}
+
 pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
     let id = entity.id.as_str();
     let ready = observations::fuel_satisfied(context, id)
@@ -130,6 +179,10 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
         Some(_) => "You're at the station. No route is in sight. ".into(),
         None => String::new(),
     };
+    if pending_request(context, entity) {
+        direction.push_str("Answer their request directly. Say what you can do, or explain why you decline. Add a practical detail of your own. ");
+        return direction;
+    }
     let stowed = observations::stowed_lamp(context, id);
     if stowed {
         direction
@@ -349,6 +402,13 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
         return true;
     }
     let opener = grounding::acting_avatar(context) == entity.id;
+    if pending_request(context, entity) {
+        return text
+            .trim_start()
+            .split_inclusive(['.', '!', '?'])
+            .next()
+            .is_some_and(|s| s.ends_with('?'));
+    }
     if opener
         && text.split_inclusive(['.', '!', '?']).any(|sentence| {
             sentence.ends_with('?')
@@ -484,6 +544,46 @@ mod tests {
                 assert!(pip.for_publication(answer, true).is_ok(), "{answer}");
             }
         }
+    }
+
+    #[test]
+    fn answer_a_request_after_the_handoff_instead_of_asking_it_back() {
+        use super::super::super::{Check, Part};
+        let c = lamp_talk();
+        let mut c = super::super::with_line(&c, "vale", "What will you do with it?").unwrap();
+        let scene = c.outcome.as_mut().unwrap();
+        scene.avatars[0].holding.clear();
+        scene.avatars[1].holding = vec!["lamp".into()];
+        scene.avatars[1].held_item = Some("lamp".into());
+        scene.items[0].holder = "moth".into();
+        let next =
+            super::super::with_line(&c, "moth", "Would you help me keep it steady?").unwrap();
+        let mut next = super::super::super::untrusted::signed(&next);
+        next.turn += 2;
+        let vale = Check::new(&next, &next.entities[0], Part::Line);
+        assert!(vale
+            .for_publication(
+                "Pip, can I help you keep the lamp steady on the walk behind the station?",
+                true
+            )
+            .is_err());
+        assert!(vale
+            .for_publication("I'll walk on your left so you can lean on me.", true)
+            .is_ok());
+        let system = super::super::system(&next, &next.entities[0]);
+        assert!(system.contains("Answer their request"));
+        assert!(!system.contains("Ask what they need"));
+        assert!(super::super::user(&next, &next.entities[0]).contains("Would you help"));
+        for (who, text) in [("vale", "I'll help."), ("keeper", "Who is there?")] {
+            let later = super::super::with_line(&next, who, text).unwrap();
+            assert!(
+                !super::super::system(&later, &later.entities[0]).contains("Answer their request")
+            );
+        }
+        let past = super::super::with_line(&c, "moth", "I already asked you to help.").unwrap();
+        assert!(!super::super::system(&past, &past.entities[0]).contains("Answer their request"));
+        next.turn += 1;
+        assert!(!super::super::system(&next, &next.entities[0]).contains("Answer their request"));
     }
 
     #[test]

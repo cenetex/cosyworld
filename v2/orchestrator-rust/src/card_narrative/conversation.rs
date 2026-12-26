@@ -423,6 +423,7 @@ fn alone(context: &Context, entity: &Entity) -> String {
 
 fn revisiting(context: &Context, entity: &Entity, line: &SpokenLine) -> bool {
     !context.channel
+        && !station_talk::pending_request(context, entity)
         && entity.id == super::grounding::acting_avatar(context)
         && context
             .outcome
