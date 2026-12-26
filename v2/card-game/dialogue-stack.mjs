@@ -706,7 +706,7 @@ export function createDialogueStack({
   // forward when it leaves; reduced motion crossfades. The hand never moves.
   function syncDialogueShown() {
     dialogue.hidden = Boolean(document.querySelector("#travel.travelling[data-shore-walk]")) ||
-      (speechRow.hidden && actionPanelEl.hidden);
+      (speechRow.hidden && actionPanelEl.hidden && dialogue.dataset.behind !== "true");
     syncLayering();
   }
 

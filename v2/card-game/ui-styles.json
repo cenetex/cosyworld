@@ -174,6 +174,7 @@
     ".beat-stack { --beat-deeper: translateY(calc(-2 * var(--beat-peek))) scale(calc(var(--beat-behind-scale) * var(--beat-behind-scale))); --beat-slot: translateY(calc(-1 * var(--beat-peek))) scale(var(--beat-behind-scale)) }",
     ".beat-stack { --cue-height: 24px }",
     ".beat-stack:has(>#reply-status:not([hidden]))>.action-panel:not([hidden]) { padding-bottom: 20px }",
+    ".beat-stack:not([data-action=\"true\"]):has(>#speech-row[hidden])>#beat-behind { align-items: center; inset: auto; min-height: 48px; position: relative; transform: scale(var(--beat-behind-scale)); width: 100% }",
     ".beat-stack:not([data-action=\"true\"])>#speech-row[data-beat=\"action\"] .beat-caption[data-primary] .beat-icon { display: none }",
     ".beat-stack:not([data-action=\"true\"])>#speech-row[data-beat=\"action\"] .beat-caption[data-primary] { color: #f2e3c4; display: block; font: var(--action-font); overflow-wrap: anywhere; white-space: normal }",
     ".beat-stack:not([data-action=\"true\"])>#speech-row[data-beat=\"action\"] .beat-caption[data-primary][data-named] .card-name:first-child { color: inherit; font-weight: 700 }",
