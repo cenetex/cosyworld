@@ -1,6 +1,5 @@
-import { woodlandClue } from "./world/wilderness-spread.mjs";
 import { imageUrl } from "./images.mjs";
-import { FARE, FAR_BANK, currentActor, nameOf, packMedia, theName, wildernessSpread } from "./rules.mjs";
+import { FARE, FAR_BANK, currentActor, nameOf, packMedia, theName, wildernessSpread, woodlandClue } from "./rules.mjs";
 
 export function wildernessNote(world, actor, card) {
   const spread = world.wilderness?.active?.[actor]?.spread;
