@@ -80,7 +80,10 @@
     },
     "forest-trail": {
       "sky": 1,
-      "grade": 0.25
+      "grade": 0.25,
+      "stars": [20, 0, 78, 22],
+      "moon": [37, 15, 2.4],
+      "lights": [{ "x": 70, "y": 46, "r": 0.34, "tint": "lamp" }]
     },
     "forest-oak": {
       "sky": 1

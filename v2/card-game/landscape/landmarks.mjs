@@ -261,6 +261,26 @@ function gardenDrain({ quad, rock, cylinder }, field, running) {
       quad("#8ad6de", [on(x - 0.45, z - 0.1, 0.0068), on(x + 0.4, z - 0.22, 0.0068), on(x + 0.45, z + 0.12, 0.0068), on(x - 0.3, z + 0.22, 0.0068)], undefined, 1.1);
 }
 
+// A wolf's prints up the trail: flat, dark by day and pale under the moon.
+function pawprints({ quad }, field, night) {
+  const color = night ? "#8d9fd8" : "#4a2f1f";
+  const blot = (x, z, w, d) => {
+    const at = (u, v) => [x + u * w, field.surface(x + u * w, z + v * d).y + 0.005, z + v * d];
+    const rim = [[0, -1], [0.87, -0.5], [0.87, 0.5], [0, 1], [-0.87, 0.5], [-0.87, -0.5]].map(([u, v]) => at(u, v));
+    for (const i of [0, 2, 4]) quad(color, [at(0, 0), rim[i], rim[i + 1], rim[(i + 2) % 6]], undefined, night ? 1.15 : 1);
+  };
+  const walk = [[-0.9, 27.6], [-0.35, 26.4], [0.45, 25.4], [1, 24.2], [1.05, 22.8], [0.75, 21.4], [0.55, 20], [1, 18.6]];
+  for (let i = 1; i < walk.length; i++) {
+    const [ax, az] = walk[i - 1], [bx, bz] = walk[i];
+    for (let j = 0; j < 2; j++) {
+      const x = ax + ((bx - ax) * j) / 2 + (j ? 0.2 : -0.2), z = az + ((bz - az) * j) / 2;
+      blot(x, z + 0.04, 0.13, 0.11);
+      for (const [u, v] of [[-0.15, -0.09], [-0.055, -0.17], [0.055, -0.17], [0.15, -0.09]])
+        blot(x + u, z + v, 0.043, 0.052);
+    }
+  }
+}
+
 export function landmarks(kit, { field }, { seen, lights, night, drained }) {
   const known = (key) => seen.includes("wilderness-" + key);
   for (const light of lights) lantern(kit, light, night);
@@ -286,6 +306,7 @@ export function landmarks(kit, { field }, { seen, lights, night, drained }) {
   }
   if (known("sunken-archway")) arch(kit, field);
   if (known("mirror-tarn")) boat(kit);
+  if (seen.includes("forest-trail")) pawprints(kit, field, night);
   if (seen.includes("forest-garden")) {
     gardenDrain(kit, field, drained);
     teaTable(kit, -17.92, 23.32);

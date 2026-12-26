@@ -249,6 +249,7 @@ const valley = {
         ["wilderness-cairn-pass", 18.53, grade(-15.8) + 1.81, -15.8],
         ["wilderness-frostpine-ridge", 13.8, grade(-26.7) + 1.72, -26.7],
         ["forest-cottage", -19.14, 2.18, 22.49],
+        ["forest-trail", 2.3, grade(23.3) + 1.8, 23.3],
         ["forest-oak", greatTree.x + 1.5, 1.8, greatTree.z + 1.9],
       ]
         .filter(([key]) => seen.includes(key))
