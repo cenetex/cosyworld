@@ -549,8 +549,8 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
   const pair = played?.verb === "talk" ? [played.actorId, played.targetId] : null;
   const otherTalks = pair && new Set(world.log
     .filter(e => e.kind === "action" && e.verb === "talk" &&
-      e.actorId === played.actorId && e.targetId !== played.targetId)
-    .map(e => e.turn));
+      !(pair.includes(e.actorId) && pair.includes(e.targetId)))
+    .flatMap(e => [`${e.turn}:${e.actorId}`, `${e.turn}:${e.targetId}`]));
   const conversation = beforeFirstLight
     ? []
     : world.log
@@ -559,7 +559,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
             entry.generated &&
             entry.kind === "dialogue" &&
             !entry.silent &&
-            !otherTalks?.has(entry.turn) &&
+            !otherTalks?.has(`${entry.turn}:${entry.actorId}`) &&
             (!pair || pair.every(id => id === entry.actorId || (entry.witnesses ?? entry.cast)?.includes(id))) &&
             (!isLegacyElysiumLine(entry) || legacyElysiumName(entry.text)) &&
             profiles[entry.actorId]?.kind === "avatar" &&
