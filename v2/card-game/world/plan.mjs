@@ -568,7 +568,12 @@ export function plannedActions(s, actor) {
 // One legal step toward a place; a roamer never steps where its way home ends.
 export function stepToward(s, actor, target, reads = planningReadsFor(s)) {
   const known = s.routeKnowledge?.[actor];
-  if (wanders(s, actor)) return { action: wayHome(s, actor, toward(s, actor, target, reads), homeRoute) };
+  if (wanders(s, actor)) {
+    const step = toward(s, actor, target, reads);
+    const departs = packPeople[actor]?.wantsInOrder && stagedWants(s, actor).some((e) =>
+      e.open && e.when.length && e.want.kind === "place" && e.want.target === target);
+    return { action: departs ? step || null : wayHome(s, actor, step, homeRoute) };
+  }
   if (!known) return { action: toward(s, actor, target, reads) || null };
   const here = s.actors[actor].place;
   const open = (from, to, previous) =>
