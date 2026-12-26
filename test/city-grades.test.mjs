@@ -3,8 +3,10 @@ import { cityGrade, cityOf } from "../v2/card-game/city-grades.mjs";
 import { inkPainterChosen } from "../v2/card-game/ink-painter.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { realmPlaces } from "../v2/card-game/realm-routes.mjs";
+import { sceneBuilder, skyFor } from "../v2/card-game/realms/stage-meta.mjs";
 
 const plain = cityGrade("pond");
+const woodland = sceneBuilder("willows-camp");
 const places = Object.keys(packDefinition("greek-drama").places).filter(id => realmPlaces.has(id));
 
 it("inks the scene on every host unless the address turns it off", () => {
@@ -39,4 +41,12 @@ it("eases from one city to the next along the walk", () => {
   expect(cityGrade(to, from, 0)).toEqual(a);
   cityGrade(to, from, 1).forEach((v, i) => expect(v).toBeCloseTo(b[i], 6));
   cityGrade(to, from, .5).forEach((v, i) => expect(v).toBeCloseTo((a[i] + b[i]) / 2, 6));
+});
+
+it("drains the Willows and clouds its sky by day, and leaves night and other woods as they were", () => {
+  const day = cityGrade("willows-camp"), night = cityGrade("willows-camp", "willows-camp", 1, true);
+  expect(day[4]).toBeLessThan(night[4]);
+  expect(cityGrade("forest-oak")).toEqual(cityGrade("forest-oak", "forest-oak", 1, true));
+  expect(skyFor(woodland, false, "willows-camp")).not.toBe(skyFor(woodland, false, "forest-oak"));
+  expect(skyFor(woodland, true, "willows-camp")).toBe(skyFor(woodland, true, "forest-oak"));
 });

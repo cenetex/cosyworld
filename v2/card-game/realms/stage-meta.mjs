@@ -20,12 +20,12 @@ export function sceneBuilder(id) {
   throw Error("Missing stage for " + id);
 }
 
-export function skyFor(build, night) {
+export function skyFor(build, night, id = "") {
   if (!build) return 0;
   if (build === voidWorld) return 3;
   if (build === riverWorld) return 2;
   if (build === greekWorld) return night ? 2 : 1;
-  return night ? 5 : 4;
+  return night ? 5 : id.startsWith("willows-") ? 6 : 4;
 }
 
 const openCourts = new Set([

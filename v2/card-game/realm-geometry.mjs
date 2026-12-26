@@ -483,7 +483,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
         vessel: part.moving && { id: set.id, offset: cell.offset, pin: route?.link?.plank?.b },
         current: cell.site.id === site.id,
         departing: cell.site.id === route?.a.id,
-        realm: skyFor(build, set.night || (set.id === "attic" && !set.lit)),
+        realm: skyFor(build, set.night || (set.id === "attic" && !set.lit), set.id),
       });
     } else {
       const station = cell.site.id === "behind-station";

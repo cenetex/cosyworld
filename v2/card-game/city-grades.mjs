@@ -23,6 +23,7 @@ const grades = {
   forest: { shade: [-.012, -.01], light: [.008, .024], tone: [.96, .06, 0] },
   wilderness: { shade: [-.006, -.026], light: [.004, .022], tone: [.92, .06, 0] },
   willows: { shade: [-.026, -.008], light: [-.008, .02], tone: [.9, .06, 0] },
+  drear: { shade: [-.028, .004], light: [-.016, .012], tone: [.6, .03, .012] },
   lanes: { shade: [-.01, -.022], light: [.008, .028], tone: [.9, .08, -.01] },
   ruby: { shade: [.014, -.02], light: [.02, .03], tone: [.95, .07, 0] },
   radio: { shade: [-.008, -.024], light: [.014, .034], tone: [.92, .05, 0] },
@@ -67,16 +68,17 @@ const plain = Object.freeze([0, 0, 0, 0, 1, 0, 0]);
 const found = new Map();
 export const cityOf = (id) => cities.find(([places]) => places.test(id))?.[1] ?? null;
 
-function gradeFor(id) {
-  if (!found.has(id)) {
-    const grade = grades[cityOf(id)];
-    found.set(id, grade ? [...grade.shade.map((v) => v * .4), ...grade.light, ...grade.tone] : plain);
+function gradeFor(id, night) {
+  const city = cityOf(id), mood = city === "willows" && !night ? "drear" : city;
+  if (!found.has(mood)) {
+    const grade = grades[mood];
+    found.set(mood, grade ? [...grade.shade.map((v) => v * .4), ...grade.light, ...grade.tone] : plain);
   }
-  return found.get(id);
+  return found.get(mood);
 }
 
-export function cityGrade(id, from = id, u = 1) {
-  const to = gradeFor(id), start = gradeFor(from);
+export function cityGrade(id, from = id, u = 1, night = false) {
+  const to = gradeFor(id, night), start = gradeFor(from, night);
   if (to === start) return to;
   const t = Math.min(1, Math.max(0, u)), fade = t * t * (3 - 2 * t);
   return to.map((v, i) => start[i] + (v - start[i]) * fade);

@@ -112,6 +112,25 @@ vec3 highlands(vec2 p){
   }
   return townHorizon(c,p);
 }
+vec3 sallow(vec2 p){
+  float dab=skyBrush(p+vec2(clock*.004,0.))-.5;
+  float bank=cloud(vec2(p.x*2.4+dab*.4,p.y*13.));
+  vec3 c=mix(vec3(.94,.93,.8),vec3(.74,.79,.73),smoothstep(.04,.4,p.y+.05*dab));
+  c=mix(c,vec3(.64,.69,.66),.65*smoothstep(.46,.68,bank));
+  c=mix(c,vec3(.97,.97,.88),.45*smoothstep(.52,.3,bank)*smoothstep(.02,.12,p.y));
+  c=mix(c,vec3(1.,.73,.5),.5*smoothstep(.1,.42,warmth));
+  c=mix(c,vec3(.13,.15,.2),.8*darkness);
+  for(int i=0;i<3;i++){
+    float f=float(i);
+    float ridge=.094-.04*f+.13*(cloud(vec2(p.x*7.+f*9.,3.))-.45)+.02*(noise(vec2(p.x*75.,f*5.))-.5);
+    if(p.y<ridge){
+      vec3 scrub=mix(vec3(.57,.62,.54),vec3(.24,.3,.25),f*.5)*(.93+.14*noise(p*vec2(130.,60.)));
+      float low=smoothstep(.01,.09,ridge-p.y);
+      c=mix(scrub*sunlight,c,.5*low*(1.-.6*darkness));
+    }
+  }
+  return c;
+}
 vec3 aegean(vec2 p) {
   vec3 c=daybreak(p,false);
   c=birds(skyLight(c,p,79.,length(p-vec2(.192,.17)),.031),p);
