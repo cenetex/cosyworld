@@ -119,7 +119,8 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
     {
         return false;
     }
-    grounding::acting_avatar(context) == entity.id
+    let opener = grounding::acting_avatar(context) == entity.id;
+    opener
         && !text.contains('?')
         && !lower.contains("let's")
         && !lower.contains("i'll ")
