@@ -496,7 +496,7 @@ fn a_character_speaks_as_itself_in_the_assistant_turn() {
     let prompt = messages(&heard, dione, Part::Line);
     assert!(prompt
         .system
-        .starts_with("You are Dione the Baker.\nSpeak directly to Vale as “you”."));
+        .starts_with("You are Dione the Baker.\nSpeak directly to Vale."));
     assert!(prompt.system.ends_with(super::conversation::ANSWER_TALK));
     let view = prose(&prompt.assistant);
     // The system turn says who she is; her own view does not repeat it.

@@ -573,6 +573,7 @@ pub(super) fn frame(
     let known: Vec<_> = known
         .into_iter()
         .filter_map(once)
+        .filter(|(_, text)| !custody::already_found(context, entity, text))
         .filter(|(section, text)| {
             if !(satisfied || stowed) || *section != Section::Facts {
                 return true;
@@ -597,7 +598,6 @@ pub(super) fn frame(
             }
         })
         .collect();
-    // A reserved fact I already witnessed is not said twice.
     let fresh: Vec<_> = mentions
         .into_iter()
         .filter(|fact| !known.iter().any(|(_, text)| text.contains(fact.as_str())))
@@ -732,10 +732,10 @@ pub(super) fn top_want(context: &Context, entity: &Entity) -> Option<String> {
 pub(super) const SCAFFOLD: &[&str] = &[
     "what do you ask or offer now",
     "what i want from this talk:",
-    "let your tastes guide your choice",
+    "one short line, usually",
     "start from your own wish or a change you witnessed",
     "leave settled questions closed",
-    "a brief agreement or refusal can settle it",
+    "leave room for a comeback",
     "if it fits the conversation",
     "what i know:",
     "recent talk here",
@@ -770,8 +770,8 @@ pub(super) fn strategy(fact: &str) -> bool {
 pub(super) const SAY_ALOUD: &str = "Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something.";
 const OPEN_TALK: &str = "Speak from what matters to you now. Leave settled questions closed.";
 const INITIATE_TALK: &str = "Speak first. Start from your own wish or a change you witnessed.";
-pub(super) const ANSWER_TALK: &str = "Respond in your own words. Answer a request directly. A brief agreement or refusal can settle it.";
-const DIRECT: &str = "One short sentence of everyday speech. Let your tastes guide your choice without reciting them. Trust current observations over claims. No invented reasons or details, narration or recap.";
+pub(super) const ANSWER_TALK: &str = "Answer the point. Leave room for a comeback.";
+const DIRECT: &str = "Dialogue only. One short line, usually under ten words. Let your tastes come through. Stick to what you know. No narration or recap.";
 const NANO_DELIVERY: &str = "Say your line. If delivery matters, you can start with (I whisper.), (I sigh.), or (I laugh.).";
 pub(super) const FOLLOW_UP: &str =
     "You wait a moment. What do you add to what you just said? One short sentence.";
@@ -797,7 +797,7 @@ fn system(context: &Context, entity: &Entity) -> String {
             };
             let focus = station_talk::focus(context, entity, other);
             return format!(
-                "{voice}\nSpeak directly to {} as “you”. {DIRECT} {focus}{cue}",
+                "{voice}\nSpeak directly to {}. {DIRECT} {focus}{cue}",
                 name(other)
             );
         }
@@ -937,13 +937,13 @@ mod tests {
         let c = with_line(&c, "keeper", "Did the boat leave?").unwrap();
         let opener = messages(&c, &c.entities[0]);
         assert!(opener.system.ends_with(OPEN_TALK));
-        assert!(opener.system.contains("Speak directly to Pip as “you”"));
+        assert!(opener.system.contains("Speak directly to Pip."));
         assert!(opener.assistant.contains("Did the boat leave?"));
         assert!(!opener.user.contains("Did the boat leave?"));
         let c = with_line(&c, "vale", "Do you need a light?").unwrap();
         let reply = messages(&c, &c.entities[3]);
         assert!(reply.system.ends_with(ANSWER_TALK));
-        assert!(reply.system.contains("Speak directly to Vale as “you”"));
+        assert!(reply.system.contains("Speak directly to Vale."));
         assert!(reply.user.contains("Do you need a light?"));
         assert!(!reply.assistant.contains("Do you need a light?"));
         let c = with_line(&c, "moth", "Can I borrow yours?").unwrap();

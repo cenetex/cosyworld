@@ -284,6 +284,18 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
     } else if !in_hand && visible && super::already_have(context, entity, "lamp") {
         direction.push_str("Your lamp is packed away. ");
     }
+    if entity.senses.is_empty()
+        && super::heard(context, entity).is_some_and(|line| {
+            line.text.contains('?') && mentions(&line.text.to_lowercase(), "lamp")
+        })
+    {
+        if !visible {
+            direction.push_str("You can't see the lamp. Don't guess its condition. ");
+        } else if let Some(oil) = observations::lamp_oil(context, id) {
+            direction.push_str(oil.fact());
+            direction.push(' ');
+        }
+    }
     if pending_request(context, entity) {
         direction.push_str("Answer their request directly. You can decline. ");
     } else if !context.no_fresh_opener {
@@ -816,6 +828,46 @@ mod tests {
         assert!(plan(&next, &next.entities[0], Decision::Lead) == Plan::Declined);
         let next = super::super::with_line(&next, "vale", "I'll lead.").unwrap();
         assert!(focus(&next, &next.entities[0], "moth").contains("your proposal"));
+    }
+
+    #[test]
+    fn a_question_about_the_lamp_establishes_the_subject_without_disclosing_fuel() {
+        let mut c = super::super::with_line(
+            &lamp_talk(),
+            "vale",
+            "Can you tell whether the lamp needs anything?",
+        )
+        .unwrap();
+        for visible in [false, true] {
+            c.outcome.as_mut().unwrap().avatars[0].held_item = visible.then(|| "lamp".into());
+            assert_eq!(
+                custody::already_found(&c, &c.entities[3], "I can ask Vale where to find Lamp."),
+                visible
+            );
+            for (fact, needs) in [("Has oil; unlit.", false), ("Empty; unlit.", true)] {
+                c.entities[2].facts = vec![fact.into()];
+                for answer in [
+                    "It needs oil, obviously.",
+                    "Needs oil.",
+                    "Yes, it needs a little oil.",
+                    "Needs more oil.",
+                ] {
+                    assert_eq!(
+                        observations::talk_matches(answer, &c, "moth"),
+                        visible && needs,
+                        "{answer}"
+                    );
+                }
+                let prompt = focus(&c, &c.entities[3], "vale");
+                assert_eq!(prompt.contains("can't see the lamp"), !visible);
+                assert_eq!(prompt.contains("oil"), visible);
+                assert_eq!(
+                    observations::talk_matches("It has oil.", &c, "moth"),
+                    visible && !needs
+                );
+                assert!(observations::talk_matches("I can't tell.", &c, "moth"));
+            }
+        }
     }
 
     #[test]
