@@ -37,6 +37,38 @@ pub(in super::super) fn paths(context: &Context, entity: &Entity) -> Option<Vec<
     )
 }
 
+#[derive(PartialEq)]
+enum Decision {
+    Carry,
+    Lead,
+}
+
+fn decision(line: &str) -> Option<Decision> {
+    let lower = line.to_lowercase();
+    if ["lead", "follow", "go first", "go ahead"]
+        .iter()
+        .any(|term| mentions(&lower, term))
+    {
+        Some(Decision::Lead)
+    } else if mentions(&lower, "lamp")
+        && ["carry", "hold", "take"]
+            .iter()
+            .any(|verb| mentions(&lower, verb))
+    {
+        Some(Decision::Carry)
+    } else {
+        None
+    }
+}
+
+fn discussed(context: &Context, entity: &Entity, topic: Decision) -> bool {
+    context.conversation.iter().any(|line| {
+        context.speakers.contains(&line.actor_id)
+            && super::witnessed(entity, line)
+            && decision(&line.text).as_ref() == Some(&topic)
+    })
+}
+
 pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
     let id = entity.id.as_str();
     let ready = observations::fuel_satisfied(context, id)
@@ -65,7 +97,7 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
     if !ready {
         return direction;
     }
-    direction.push_str("The lamp is off and ready for darkness. Trust current possessions over earlier offers. Skip greetings, rules and recaps. ");
+    direction.push_str("The lamp needs only darkness to shine. Current holdings override old offers. Leave out bargains, equipment advice and recaps. ");
     let owns = super::already_have(context, entity, "lamp");
     let asked = grounding::acting_avatar(context) != id;
     let wants = entity
@@ -78,15 +110,19 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
         .any(|l| l.actor_id == other && super::witnessed(entity, l));
     let holds = custody::visible_holder(context, id, "lamp") == Some(other);
     let intent = match (asked, owns, wants) {
+        (true, true, true) if discussed(context, entity, Decision::Lead) =>
+            "Respect any agreement about who goes first. Answer with one personal reason or concern. ",
         (true, true, true) => "The handoff is over. Decide who should lead and why. ",
         (true, false, true) => "You want to carry it yourself. Give a personal reason beyond wanting light. ",
         (true, _, _) => "Answer from your own plans. A place you hope to reach may have no visible path yet. ",
+        (false, _, _) if holds && discussed(context, entity, Decision::Lead) =>
+            "Your companion has the lamp now. Leave the walking order settled. Ask what they hope to find or what worries them. ",
         (false, _, _) if prior && holds =>
             "Your companion has the lamp now. The handoff is over. Offer to lead or follow. ",
         (false, _, _) if holds =>
             "Your companion has the lamp. Ask where they want to take it. ",
         (false, true, _) if other == "moth" && !prior => "Find out whether they want to carry the lamp. ",
-        (false, true, _) if other == "moth" => "You still have the lamp. Respond to what they asked for with a specific offer. ",
+        (false, true, _) if other == "moth" => "You still have the lamp. Make a direct offer to hand it over, without another question. ",
         (false, _, _) if prior => "Build on their answer. Offer a specific way to help without repeating a settled question. ",
         (false, _, _) => "Ask an open question about their plans, without suggesting a destination. ",
     };
@@ -228,6 +264,12 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
         return true;
     }
     let opener = grounding::acting_avatar(context) == entity.id;
+    if opener
+        && text.contains('?')
+        && decision(text).is_some_and(|topic| discussed(context, entity, topic))
+    {
+        return true;
+    }
     opener
         && !text.contains('?')
         && !lower.contains("let's")
@@ -282,6 +324,15 @@ mod tests {
         ] {
             assert!(!unsupported(&c, pip, line), "{line}");
         }
+        let next = super::super::with_line(&c, "moth", "I'll follow with the lamp.").unwrap();
+        let vale = &next.entities[0];
+        assert!(focus(&next, vale, "moth").contains("walking order settled"));
+        assert!(unsupported(
+            &next,
+            vale,
+            "Should I lead or would you like to?"
+        ));
+        assert!(!unsupported(&next, vale, "What do you hope to find there?"));
         c.entities[2].facts = vec!["Empty; unlit.".into()];
         assert!(!focus(&c, &c.entities[3], "vale").contains("lights itself"));
     }
