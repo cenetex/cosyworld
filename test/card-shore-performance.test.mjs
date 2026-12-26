@@ -35,38 +35,31 @@ it("releases the pair on a silent beat while keeping spoken lines in frame", () 
   expect(holdsConversation(null)).toBe(false);
 });
 
-it("walks up once when the pair stands too far apart to talk", () => {
-  const { state, frame } = castAt("greek-gate", ["vale", "greek-antigone", "greek-ismene", guard]);
-  const initial = frame(0);
-  const cue = state.meeting = meeting(state.actors, "vale", guard, "talk", 0);
-  expect(cue.still).toBe(false);
-  expect(cue.back).toBe(Infinity);
-  const held = frame(cue.duration + 60000);
-  expect(held[0].walking).toBe(false);
-  expect(held[0].point.x).toBeGreaterThan(initial[0].point.x);
-  releaseMeeting(cue, cue.duration + 60000, 900);
-  expect(cue.back).toBe(cue.duration + 60900);
-  expect(releaseMeeting({ ...cue, back: 5 }, 0).back).toBe(5);
-  expect(frame(cue.back + cue.duration).map(a => a.point)).toEqual(initial.map(a => a.point));
-});
-
-it("keeps people who are close enough on their own feet for the whole talk", () => {
-  const { state, frame } = castAt("greek-gate", ["vale", guard]);
+it.each([
+  ["side by side", ["vale", guard]],
+  ["with others between them", ["vale", "greek-antigone", "greek-ismene", guard]],
+])("keeps everyone on their own feet for the whole talk, %s", (_, ids) => {
+  const { state, frame } = castAt("greek-gate", ids);
   const initial = frame(0).map(a => a.point);
   const cue = state.meeting = meeting(state.actors, "vale", guard, "talk", 0);
-  expect(cue.still).toBe(true);
+  expect(cue.back).toBe(Infinity);
   for (const phase of ["approach", "speaking", "hold"]) {
     state.performance = { phase, speaker: guard, listener: "vale", typing: phase === "speaking", silent: false, mood: "calm" };
-    for (const now of [1, cue.duration / 2, cue.duration, cue.duration + 1300]) {
-      const pair = frame(now);
-      expect(pair.map(a => a.point)).toEqual(initial);
-      expect(pair.map(a => [a.walking, a.nod])).toEqual([[false, 0], [false, 0]]);
+    for (const now of [1, cue.duration / 2, cue.duration, cue.duration + 60000]) {
+      const cast = frame(now), pair = [cast[0], cast.at(-1)];
+      expect(cast.map(a => a.point)).toEqual(initial);
+      expect(cast.some(a => a.walking)).toBe(false);
+      expect(pair.map(a => a.nod)).toEqual([0, 0]);
       expect(pair[0].restTurn).toBeGreaterThan(0);
       expect(pair[1].restTurn).toBeLessThan(0);
     }
   }
-  releaseMeeting(cue, cue.duration + 1300, 900);
+  releaseMeeting(cue, cue.duration + 60000, 900);
+  expect(cue.back).toBe(cue.duration + 60900);
+  expect(releaseMeeting({ ...cue, back: 5 }, 0).back).toBe(5);
   expect(frame(cue.back + cue.duration / 2).map(a => a.point)).toEqual(initial);
+  expect(frame(cue.back + cue.duration).map(a => a.point)).toEqual(initial);
+  expect(state.meeting).toBeNull();
 });
 
 it("turns a selected pair toward each other before anyone walks", () => {

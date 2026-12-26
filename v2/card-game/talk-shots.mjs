@@ -32,9 +32,9 @@ export function lineFacts(world, line, shared = null) {
 }
 
 export function talkShot({ now, opened, first, second, speaker = null, listener = null, began = null, shown = null,
-  silent = false, notable = null, strength = "clear", walking = false, reduced = false, last = null }) {
+  silent = false, notable = null, strength = "clear", reduced = false, last = null }) {
   const both = last?.kind === "both" ? last : { kind: "both", subject: second, partner: first };
-  if (!speaker || walking) return speaker || !last ? both : last;
+  if (!speaker) return last ?? both;
   if (silent) return last ?? both;
   const quick = reduced || began - opened < 120;
   if (!quick && last?.kind === "both" && now < opened + OPEN_MS) return last;
@@ -74,7 +74,7 @@ export function createTalk() {
   return {
     get faced() { return faced; },
     forget() { talk = faced = null; },
-    update({ perf, pair, now, reduced = false, blocked = false, walking = false }) {
+    update({ perf, pair, now, reduced = false, blocked = false }) {
       const { phase, silent, line } = perf ?? {};
       const running = phase === "approach" || phase === "speaking" || (phase === "hold" && (!silent || line?.busy));
       if (blocked || !pair || !running) return (talk = null);
@@ -99,7 +99,7 @@ export function createTalk() {
         if (!talk.silent && !PLAIN.includes(talk.reaction))
           talk.poses = { ...talk.poses, [talk.listener]: pose(talk.listener, talk.line, talk.reaction) };
       }
-      const shot = talk.last = talkShot({ ...talk, now, walking, reduced });
+      const shot = talk.last = talkShot({ ...talk, now, reduced });
       return { ...talk, shot, due: reduced && (talk.notable || talk.strength === "strong") && talk.shown != null && shot.kind === "speaker" ? talk.shown + STILL_MS - now : null,
         away: talk.speaker && !reduced && talk.shown == null && now < talk.began + AWAY_MS ? talk.speaker : null };
     },

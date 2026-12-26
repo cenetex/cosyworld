@@ -514,8 +514,7 @@ export function createShoreView({
     const here = state.actors.filter(a => !a.leaving && a.pose !== "sleep" && placement.get(a.figure)?.point).map(a => a.id);
     const wasTalking = state.talk;
     state.talk = talks.update({ perf: live, pair: talkPair(live, state.frame, here), now, reduced: state.reduced,
-      blocked: !!walk || !state.company || stage.hasAttribute("data-combat") || (cue && cue.kind !== "talk"),
-      walking: cue?.kind === "talk" && !cue.still && now < cue.start + cue.duration });
+      blocked: !!walk || !state.company || stage.hasAttribute("data-combat") || (cue && cue.kind !== "talk") });
     clearTimeout(reactTimer);
     if (state.talk?.due != null) reactTimer = setTimeout(schedule, state.talk.due + 20);
     if (wasTalking && !state.talk) cutFrom = state.frame;
@@ -573,7 +572,7 @@ export function createShoreView({
     const shot = state.talk?.shot;
     const frame = shot ?? state.frame ?? state.line;
     if (!frame) framing = null;
-    else if (frame !== framing?.frame || (state.meeting && !state.meeting.still && (frame.kind === "pair" || frame.kind === "both")) || framing.w !== w || framing.h !== h || Math.abs(framing.floor - floor) > .001) {
+    else if (frame !== framing?.frame || (state.meeting && state.meeting.kind !== "talk" && (frame.kind === "pair" || frame.kind === "both")) || framing.w !== w || framing.h !== h || Math.abs(framing.floor - floor) > .001) {
       const head = id => {
         const actor = state.actors.find(a => a.id === id && !a.leaving);
         const pose = actor && placement.get(actor.figure);
