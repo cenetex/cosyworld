@@ -765,6 +765,9 @@ fn talk_keeps_a_qualification_a_changed_promise_and_a_fresh_sentence() {
     let card = &mut c.outcome.as_mut().unwrap().card;
     card.kind = "talk".into();
     card.target = Some("moth".into());
+    c.entities[3]
+        .facts
+        .push("If Vale asked me for Black cloth, I would refuse to give it.".into());
     c.entities[3].previous = Some("Last time I waited all night.".into());
     let heard =
         conversation::with_line(&c, "vale", "I'll stay with you till the wicks go low.").unwrap();
@@ -778,6 +781,11 @@ fn talk_keeps_a_qualification_a_changed_promise_and_a_fresh_sentence() {
     ] {
         assert_eq!(say(text).as_deref(), Ok(text), "{text}");
     }
+    assert_eq!(
+        say("Yes, I'll lend you the Black cloth, Vale."),
+        Err("refused gift")
+    );
+    assert!(say("Only if I get the lamp in return.").is_ok());
     assert_eq!(say("Last time I waited all night."), Err("repeat"));
     assert_eq!(
         say("I’ll stay with Vale till the wicks go low."),

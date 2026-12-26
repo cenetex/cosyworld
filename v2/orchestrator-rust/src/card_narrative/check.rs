@@ -423,6 +423,9 @@ impl<'a> Check<'a> {
             }
             self.trim_talk_echoes(target, &mut kept_said)?;
             kept = kept_said.join(" ");
+            if !promise::kept(&kept, self.context, &self.entity.id) {
+                return Err("refused gift");
+            }
         }
         flag(
             !observations::consistent(&kept, self.context),
