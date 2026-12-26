@@ -69,14 +69,32 @@ jobs:
         run: npm run check:pack-revisions -- --base "$BASE" --head HEAD
       - name: Check UI inventory
         run: npm run check:ui
+      - name: Check PR invariants for related tests
+        env:
+          CI: true
+        run: |
+          git diff --name-only "$BASE" HEAD > "$RUNNER_TEMP/changed.txt"
+          selection="$(node scripts/select-unit-tests.mjs "$RUNNER_TEMP/changed.txt")"
+          test -n "$selection"
+          if [ "$selection" != "none" ] && [ "$selection" != "full" ]; then
+            npx vitest run \
+              test/card-lamp-oil.test.mjs \
+              test/card-map-rule.test.mjs \
+              test/infrastructure/rules-facade.test.mjs \
+              test/card-ui-inventory.test.mjs
+          fi
       - name: Check test guards
+        if: inputs.dev_base == ''
         run: npm run check:test-guards
       - name: Lint JavaScript
+        if: inputs.dev_base == ''
         run: npm run lint
       - name: Check generated outputs
+        if: inputs.dev_base == ''
         run: npm run regen:check
 
   unit:
+    if: inputs.dev_base == ''
     name: PR unit tests (${{ matrix.shard }}/4)
     runs-on: ${{ vars.FAST_CHECK_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
@@ -98,7 +116,6 @@ jobs:
         env:
           PR_BASE: ${{ inputs.dev_base || github.event.pull_request.base.sha }}
           SHARD: ${{ matrix.shard }}/4
-          SHARD_NUM: ${{ matrix.shard }}
         run: |
           if [ -z "$PR_BASE" ] && git rev-parse --verify HEAD^2 >/dev/null 2>&1; then
             base="$(git rev-parse HEAD^1)"
@@ -108,13 +125,6 @@ jobs:
           git diff --name-only "$base" HEAD > "$RUNNER_TEMP/changed.txt"
           mapfile -t files < <(node scripts/select-unit-tests.mjs "$RUNNER_TEMP/changed.txt")
           echo "Unit tests: ${files[*]}"
-          if [ "$SHARD_NUM" = "1" ] && [ "${files[0]}" != "none" ] && [ "${files[0]}" != "full" ]; then
-            npx vitest run \
-              test/card-lamp-oil.test.mjs \
-              test/card-map-rule.test.mjs \
-              test/infrastructure/rules-facade.test.mjs \
-              test/card-ui-inventory.test.mjs
-          fi
           case "${files[0]}" in
             none) ;;
             full) npx vitest run --shard="$SHARD" ;;
@@ -130,9 +140,16 @@ jobs:
     steps:
       - name: Require PR guards and unit tests
         env:
-          REQUIRED: ${{ needs.guards.result }} ${{ needs.unit.result }}
+          GUARDS_RESULT: ${{ needs.guards.result }}
+          UNIT_RESULT: ${{ needs.unit.result }}
           DEV_BASE: ${{ inputs.dev_base }}
           DEV_RESULT: ${{ needs.dev.result }}
         run: |
-          if [ -n "$DEV_BASE" ]; then test "$DEV_RESULT" = success; fi
-          for result in $REQUIRED; do test "$result" = success; done
+          test "$GUARDS_RESULT" = success
+          if [ -n "$DEV_BASE" ]; then
+            test "$DEV_RESULT" = success
+            test "$UNIT_RESULT" = skipped
+          else
+            test "$UNIT_RESULT" = success
+            test "$DEV_RESULT" = skipped
+          fi
