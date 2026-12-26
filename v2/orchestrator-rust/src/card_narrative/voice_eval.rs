@@ -94,12 +94,22 @@ pub(super) fn report() -> Value {
     let mut talk: Vec<u64> = Vec::new();
     let mut talk_sections: BTreeMap<&str, u64> = BTreeMap::new();
     let mut per_case = Vec::new();
+    let export = std::env::var_os("COSYWORLD_VOICE_PROMPTS_OUT");
+    let mut prompts = Vec::new();
     for (name, context, lines) in &cases {
         let mut voices = Map::new();
         for id in voiced(context) {
             let heard = scene_for(context, lines, &id);
             let context = heard.as_ref().unwrap_or(context);
             let entity = entity(context, &id);
+            if export.is_some() && kind(&id, "avatar") {
+                let p = messages(context, entity, Part::Line);
+                let view = crate::ai_gateway::led(&p.lead, &prose(&p.assistant));
+                let turns =
+                    crate::ai_gateway::chat_messages(&p.system, &view, json!(p.user), false);
+                prompts.push(json!({"case":name,"speaker":id,"messages":turns,
+                  "temperature":Check::new(context,entity,Part::Line).temperature(0)}));
+            }
             let budget =
                 Budget::measure(&idiolect(entity, Part::Line), context, entity, Part::Line);
             all.push(budget.total());
@@ -121,6 +131,9 @@ pub(super) fn report() -> Value {
             voices.insert(id, json!(budget.total()));
         }
         per_case.push(json!({"case": name, "tokens": voices}));
+    }
+    if let Some(file) = export {
+        std::fs::write(file, serde_json::to_vec_pretty(&prompts).unwrap()).unwrap();
     }
     let mean = |sums: &BTreeMap<&str, u64>, n: usize| -> Value {
         sums.iter()

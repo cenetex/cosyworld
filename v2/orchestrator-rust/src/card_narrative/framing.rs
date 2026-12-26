@@ -143,6 +143,23 @@ const LIGHT: &str = "i me my mine i'm i'll i've i'd you your yours you're you'll
         we us our we're we'll the an a it it's is am are do and hey oh thanks thank just please sure know";
 
 pub(super) fn adds_to(heard: &str, reply: &str, from: &str, to: &str) -> bool {
+    if heard.ends_with('?')
+        && !reply.ends_with('?')
+        && matches!(
+            reply.trim_end_matches(['.', '!']).to_lowercase().as_str(),
+            "yes"
+                | "yeah"
+                | "no"
+                | "okay"
+                | "sure"
+                | "please"
+                | "of course"
+                | "all right"
+                | "no thanks"
+        )
+    {
+        return true;
+    }
     let known: Vec<_> = [heard, from, to].into_iter().flat_map(words).collect();
     let carried = known
         .iter()

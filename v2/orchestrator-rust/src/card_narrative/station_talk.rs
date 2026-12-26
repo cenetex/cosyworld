@@ -95,6 +95,7 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
         {
             state = Plan::Declined;
         } else if topic == Decision::Company && clause.ends_with("walk with me?") {
+            state = Plan::Proposed { mine };
             proposal = Some((mine, false));
         } else if clause.contains('?') || ["if", "unless", "maybe", "might"].iter().any(|w| has(w))
         {
@@ -616,6 +617,30 @@ mod tests {
                 assert!(pip.for_publication(answer, true).is_ok(), "{answer}");
             }
         }
+    }
+
+    #[test]
+    fn a_short_answer_can_settle_a_request() {
+        use super::super::super::{Check, Part};
+        let c = lamp_talk();
+        let mut next = super::super::with_line(&c, "vale", "Will you walk with me?").unwrap();
+        let pip = Check::new(&next, &next.entities[3], Part::Line);
+        for word in ["Yes.", "No.", "Of course.", "All right."] {
+            assert!(pip.for_publication(word, true).is_ok(), "{word}");
+        }
+        assert!(pip
+            .system_for_attempt("Talk.", Some("repeat"))
+            .contains("own answer"));
+        assert_eq!(pip.system_for_attempt("Talk.", None), "Talk.");
+        next.no_fresh_opener = true;
+        let pip = Check::new(&next, &next.entities[3], Part::Line);
+        assert!(super::super::super::answered(&next, &next.entities[3]).is_none());
+        assert!(pip
+            .system_for_attempt("Talk.", Some("repeat"))
+            .contains("Speak first"));
+        assert!(!pip
+            .system_for_attempt("Talk.", Some("observable_state"))
+            .contains("oil"));
     }
 
     #[test]

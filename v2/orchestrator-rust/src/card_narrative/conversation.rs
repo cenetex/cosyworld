@@ -1041,8 +1041,7 @@ mod tests {
         assert_ne!(top_want(&c, &c.entities[3]).as_deref(), Some("the Lamp"));
     }
 
-    #[test]
-    fn a_request_for_light_survives_a_handoff_until_the_lamp_burns() {
+    fn lamp_received() -> Context {
         let mut c = talk();
         c.entities[0].perception = Some(Default::default());
         c.entities[2].facts = vec!["Has oil; unlit.".into()];
@@ -1059,6 +1058,12 @@ mod tests {
         assert!(valid(&c));
         c.entities[0].desire.as_mut().unwrap().items.clear();
         c.outcome.as_mut().unwrap().avatars[1].held_item = Some("lamp".into());
+        c
+    }
+
+    #[test]
+    fn a_request_for_light_survives_a_handoff_until_the_lamp_burns() {
+        let mut c = lamp_received();
         let vale = messages(&c, &c.entities[0]);
         assert!(
             vale.assistant.contains("lights itself in a dark room"),
@@ -1094,44 +1099,29 @@ mod tests {
 
     #[test]
     fn only_an_active_want_replaces_the_speakers_need_for_light() {
-        let mut c = talk();
+        let mut c = lamp_received();
+        let pond = "the Lamp laid in Black pond";
         let pip = &mut c.entities[3];
-        let desire = pip.desire.as_mut().unwrap();
-        desire.location = None;
-        desire.lit = Some(true);
+        pip.desire.as_mut().unwrap().location = None;
         pip.goal = Some(Goal {
             kind: GoalKind::Want,
             text: "the Lamp".into(),
-            after: Some("I want the Lamp laid in Black pond.".into()),
+            after: Some(pond.into()),
         });
-        assert!(!messages(&c, &c.entities[3])
-            .assistant
-            .contains("laid in Black pond"));
-        c.outcome
-            .as_mut()
-            .unwrap()
-            .observations
-            .push(super::super::observations::Observation {
-                id: "lamp-flame".into(),
-                value: true,
-            });
+        let view = |c: &Context, i: usize| messages(c, &c.entities[i]).assistant;
+        assert!(!view(&c, 3).contains(pond));
+        c.outcome.as_mut().unwrap().observations[0].value = true;
         assert!(goal(&c, &c.entities[3], Part::Line).is_none());
         let pip = &mut c.entities[3];
         let desire = pip.desire.as_mut().unwrap();
         desire.items.clear();
         desire.lit = None;
         desire.location = Some("pond".into());
-        pip.goal = Some(Goal {
-            kind: GoalKind::Want,
-            text: "the Lamp laid in Black pond".into(),
-            after: None,
-        });
-        let pip = messages(&c, &c.entities[3]);
-        assert!(pip.assistant.contains("the Lamp laid in Black pond"));
-        assert!(!pip.assistant.contains("I want it lit"));
-        assert!(!messages(&c, &c.entities[0])
-            .assistant
-            .contains("laid in Black pond"));
+        let want = pip.goal.as_mut().unwrap();
+        want.text = want.after.take().unwrap();
+        assert!(view(&c, 3).contains(pond));
+        assert!(!view(&c, 3).contains("I want it lit"));
+        assert!(!view(&c, 0).contains(pond));
         c.entities[3].goal = None;
         assert!(goal(&c, &c.entities[3], Part::Line)
             .unwrap()
