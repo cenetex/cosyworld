@@ -681,7 +681,7 @@ describe("a lock's want is the play of the choice it traces to", () => {
       ]),
     );
     expect([...traced.values()].map(({ choice }) => choice.on)).toEqual(
-      expect.arrayContaining(["give", "meet", "talk", "wait"]),
+      expect.arrayContaining(["give", "meet", "talk"]),
     );
   });
 

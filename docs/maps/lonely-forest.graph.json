@@ -812,15 +812,21 @@
             {
               "op": "atom",
               "atom": "flag(key=forest-welcomed,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "actor_at(actors=whiskerwind,place=forest-oak)"
             }
           ]
         },
-        "words": "forest-welcomed is set",
-        "ids": "forest-welcomed is set",
+        "words": "forest-welcomed is set and the traveler is at Old Oak Tree",
+        "ids": "forest-welcomed is set and the traveler is at forest-oak",
         "latch": [
           "flag(key=forest-welcomed,value=true)"
         ],
-        "live": [],
+        "live": [
+          "actor_at(actors=whiskerwind,place=forest-oak)"
+        ],
         "prerequisites": {
           "act": [
             "forest-stay-for-tea"
@@ -829,9 +835,9 @@
             "forest-welcomed"
           ]
         },
-        "at": "forest-garden",
-        "subject": "forest-garden",
-        "on": "wait",
+        "at": "forest-oak",
+        "subject": "oak",
+        "on": "talk",
         "sets": [
           "forest-path-cleared"
         ],
@@ -2266,7 +2272,14 @@
         "retires": []
       }
     ],
-    "wants": [],
+    "wants": [
+      {
+        "avatar": "whiskerwind",
+        "kind": "person",
+        "target": "oak",
+        "items": []
+      }
+    ],
     "flags": {
       "forest-button-ada-hidden": {
         "kind": "latch",
@@ -2977,8 +2990,8 @@
     "needs": {
       "act:forest-clear-drain": [
         "flag:forest-welcomed",
-        "place:forest-garden",
-        "resident:forest-garden"
+        "place:forest-oak",
+        "resident:oak"
       ],
       "act:forest-hear-walkers-oak": [
         "flag:forest-homecoming-shared",
@@ -3313,10 +3326,18 @@
         "flag:forest-homecoming-shared",
         "place:forest-cottage",
         "resident:rati"
+      ],
+      "want:whiskerwind": [
+        "resident:whiskerwind"
       ]
     }
   },
   "atoms": {
+    "actor_at(actors=whiskerwind,place=forest-oak)": {
+      "kind": "actor_at",
+      "class": "live",
+      "words": "the traveler is at forest-oak"
+    },
     "flag(key=forest-button-ada-hidden,value=true)": {
       "kind": "flag",
       "class": "latch",
@@ -3639,6 +3660,7 @@
     }
   },
   "conditionKinds": [
+    "actor_at",
     "flag",
     "holding",
     "item_near",

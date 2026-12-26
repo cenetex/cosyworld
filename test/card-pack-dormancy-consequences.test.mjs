@@ -95,8 +95,15 @@ for (const ending of ["keep", "give"])
     };
     talk("rati");
     talk("rati");
+    run.goPlace(oak);
+    for (let i = 0; i < 96 && !forest(run.world).flags["forest-path-cleared"]; i++) {
+      const ready = run.world.actors.whiskerwind.place === oak &&
+        legalActions(run.world).some((a) => a.kind === "talk" && a.target === "oak");
+      if (ready) run.step("talk", { target: "oak" });
+      else run.step("wait");
+    }
+    expect(forest(run.world).flags["forest-path-cleared"]).toBe(true);
     run.goPlace(garden);
-    run.step("wait");
     talk("skull");
     run.goPlace(trail);
     run.step("take", { item: charm });

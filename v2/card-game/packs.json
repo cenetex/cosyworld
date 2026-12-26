@@ -301,6 +301,30 @@
           "home": "clearing",
           "anchored": true,
           "standoffs": false,
+          "wants": [
+            {
+              "want": {
+                "kind": "place",
+                "target": "clearing",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "cloth"
+                  ]
+                }
+              },
+              "when": [
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "item_at",
+                    "item": "cloth",
+                    "place": "clearing"
+                  }
+                }
+              ]
+            }
+          ],
           "seed": "Grumpy Badger, a badger of the clearing.",
           "tastes": {
             "likes": "Warm moss and an uninterrupted nap",
@@ -22806,7 +22830,22 @@
           },
           "bonds": {
             "oak": 2
-          }
+          },
+          "wants": [
+            {
+              "want": {
+                "kind": "person",
+                "target": "oak"
+              },
+              "when": [
+                {
+                  "kind": "flag",
+                  "key": "forest-path-cleared",
+                  "value": false
+                }
+              ]
+            }
+          ]
         },
         "oak": {
           "name": "Oak",
@@ -23233,15 +23272,22 @@
       "choices": [
         {
           "id": "forest-clear-drain",
-          "subject": "forest-garden",
-          "at": "forest-garden",
-          "text": "Vale cleared the garden drain.",
-          "textTemplate": "{actor} cleared the garden drain.",
+          "subject": "oak",
+          "at": "forest-oak",
+          "text": "Root eased off the garden drain for Whiskerwind.",
+          "textTemplate": "{actor} brought Whiskerwind to Oak, and Root eased off the garden drain.",
           "requires": [
             {
               "kind": "flag",
               "key": "forest-welcomed",
               "value": true
+            },
+            {
+              "kind": "actor_at",
+              "actors": [
+                "whiskerwind"
+              ],
+              "place": "forest-oak"
             }
           ],
           "effects": [
@@ -23251,7 +23297,7 @@
               "value": true
             }
           ],
-          "on": "wait"
+          "on": "talk"
         },
         {
           "id": "forest-mark-pawprints",
