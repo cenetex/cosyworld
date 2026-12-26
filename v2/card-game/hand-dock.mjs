@@ -56,11 +56,10 @@ export function createHandDock({
     const neighbor = (owner
       ? hand.querySelector(`[data-card="${owner}"]`)?.closest(".card-frame")
       : hand.querySelector(`.want-frame[data-holder="${id}"]:not([hidden])`)) ?? nextFrame;
-    const inset = el => el.dataset.layers ? Math.max(0, parseFloat(getComputedStyle(el).marginLeft) || 0) : 0;
-    let left = frame.offsetLeft - hand.offsetLeft - inset(frame);
+    let left = frame.offsetLeft - hand.offsetLeft;
     let right = frame.offsetLeft - hand.offsetLeft + frame.offsetWidth;
     if (neighbor && !neighbor.hidden) {
-      const start = neighbor.offsetLeft - hand.offsetLeft - inset(neighbor);
+      const start = neighbor.offsetLeft - hand.offsetLeft;
       const end = Math.max(right, neighbor.offsetLeft - hand.offsetLeft + neighbor.offsetWidth);
       if (end - Math.min(left, start) <= hand.clientWidth - margin * 2) {
         left = Math.min(left, start);
@@ -80,7 +79,16 @@ export function createHandDock({
   // The fan: each shown card leans by its distance from the row's middle.
   function fanHand() {
     const shown = [...hand.children].filter((frame) => !frame.hidden);
-    const holders = new Set(shown.filter(sideQuest).map(f => f.dataset.holder));
+    const holders = Map.groupBy(shown.filter(sideQuest), f => f.dataset.holder);
+    for (const fan of holders.values()) {
+      fan.forEach((frame, i) => {
+        if (fan.length > 1) {
+          frame.dataset.fanCount = String(fan.length);
+          setStyle(frame.style, "--fan-count", String(fan.length));
+          setStyle(frame.style, "--fan-position", String(i - (fan.length - 1) / 2));
+        } else delete frame.dataset.fanCount;
+      });
+    }
     const narrow = shown.map(narrowFrame);
     const overlap = i => narrow[i] || narrow[i - 1] ? "0px" : null;
     shown.forEach((frame, i) => {
