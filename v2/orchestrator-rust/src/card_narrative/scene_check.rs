@@ -161,6 +161,10 @@ fn entity_fault(context: &Context, e: &Entity) -> Option<&'static str> {
             if kind(&e.id, "avatar") {
                 e.desire.as_ref().is_some_and(|d| {
                     d.items.len() <= 3
+                        && (d.lit.is_none()
+                            || (d.items == ["lamp"]
+                                && !context.concealed.contains(&d.items[0])
+                                && !context.covered.contains(&d.items[0])))
                         && d.avatars.len() <= 2
                         && d.items.iter().all(|id| kind(id, "item"))
                         && d.avatars.iter().all(|id| kind(id, "avatar") && id != &e.id)

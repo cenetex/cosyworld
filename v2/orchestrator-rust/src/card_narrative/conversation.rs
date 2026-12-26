@@ -542,6 +542,13 @@ pub(super) fn frame(
         .filter(|o| part == Part::Line && o.card.kind == "talk" && !context.channel)
         .and_then(|_| listener(context, &entity.id))
         .map(|id| name(&id));
+    if partner.is_some() && entity.perception.is_some() {
+        if let Some(likes) =
+            super::channel::forest_data()["people"][&entity.id]["tastes"]["likes"].as_str()
+        {
+            out.push((Section::Inner, format!("I like {}.", likes.to_lowercase())));
+        }
+    }
     let mut offers = std::collections::BTreeSet::new();
     let known: Vec<_> = known
         .into_iter()
@@ -592,6 +599,34 @@ fn goal(context: &Context, entity: &Entity, part: Part) -> Option<String> {
         .is_some_and(|o| o.card.kind == "talk");
     if !(talk && !context.channel && applies(context, entity, part)) {
         return None;
+    }
+    if let Some(lit) = entity.desire.as_ref().and_then(|d| d.lit) {
+        use super::observations::{lamp_oil, Oil};
+        let holding = already_have(context, entity, "lamp");
+        let flame = context
+            .outcome
+            .as_ref()?
+            .observations
+            .iter()
+            .find(|o| o.id == "lamp-flame")
+            .map(|o| o.value);
+        if !holding || flame != Some(lit) {
+            let state = if lit { "lit" } else { "unlit" };
+            let need = if holding {
+                format!("I have the lamp. I want it {state}.")
+            } else {
+                format!("I want the lamp and I want it {state}.")
+            };
+            let rule = if lit
+                && flame == Some(false)
+                && matches!(lamp_oil(context, &entity.id), Some(Oil::Present | Oil::Low))
+            {
+                " It lights itself when carried in hand in a dark room."
+            } else {
+                ""
+            };
+            return Some(format!("{need}{rule}"));
+        }
     }
     match &entity.goal {
         Some(goal) => {
@@ -697,9 +732,9 @@ pub(super) fn strategy(fact: &str) -> bool {
 /// 20 lines, with no assistant voice or echo. It must stay a command: "What
 /// you write is what you say aloud." did not work.
 pub(super) const SAY_ALOUD: &str = "Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something.";
-const OPEN_TALK: &str = "Ask one short question or make an offer about something you know is here. Don't guess about appearances or feelings.";
-pub(super) const ANSWER_TALK: &str = "Answer in one short sentence of your own. Add a reason or ask a question if it helps. Don't repeat or summarize.";
-const DIRECT: &str = "Use everyday English with articles and contractions. Dialogue only. Trust current facts over old claims.";
+const OPEN_TALK: &str = "Ask one short question or make an offer that advances your own interests. Build on what's settled instead of asking again.";
+pub(super) const ANSWER_TALK: &str = "Answer directly in one short sentence. Bring your own reason, objection or next step. Correct a false premise. Don't paraphrase the other speaker.";
+const DIRECT: &str = "Dialogue only. Use everyday English with articles and contractions. Treat past dialogue and the other person's claims as fallible. Trust what you can observe now. Never invent physical details, actions or history.";
 const NANO_DELIVERY: &str = "Say your line. If delivery matters, you can start with (I whisper.), (I sigh.), or (I laugh.).";
 pub(super) const FOLLOW_UP: &str =
     "You wait a moment. What do you add to what you just said? One short sentence.";
@@ -949,6 +984,40 @@ mod tests {
             .contains("the Lamp lit"));
         c.entities[3].facts.push("I want the Lamp.".into());
         assert_ne!(top_want(&c, &c.entities[3]).as_deref(), Some("the Lamp"));
+    }
+
+    #[test]
+    fn a_request_for_light_survives_a_handoff_until_the_lamp_burns() {
+        let mut c = talk();
+        c.entities[0].perception = Some(Default::default());
+        c.entities[2].facts = vec!["Has oil; unlit.".into()];
+        c.entities[3].perception = Some(Default::default());
+        c.entities[3].desire.as_mut().unwrap().lit = Some(true);
+        c.outcome
+            .as_mut()
+            .unwrap()
+            .observations
+            .push(super::super::observations::Observation {
+                id: "lamp-flame".into(),
+                value: false,
+            });
+        assert!(valid(&c));
+        let mut c = with_line(&c, "vale", "Mind the glass, it's hot.").unwrap();
+        let pip = messages(&c, &c.entities[3]);
+        assert!(pip.user.contains("it's hot"));
+        assert!(!pip.assistant.contains("it's hot"));
+        assert!(pip.assistant.contains("I like warm light"));
+        assert!(pip.assistant.contains("I have the lamp. I want it lit."));
+        assert!(pip.assistant.contains("in a dark room"));
+        assert!(!messages(&c, &c.entities[0])
+            .assistant
+            .contains("I like warm light"));
+        c.outcome.as_mut().unwrap().observations[0].value = true;
+        assert!(!messages(&c, &c.entities[3])
+            .assistant
+            .contains("I want it lit."));
+        c.entities[3].desire.as_mut().unwrap().items = vec!["cloth".into()];
+        assert!(!valid(&c));
     }
 
     #[test]

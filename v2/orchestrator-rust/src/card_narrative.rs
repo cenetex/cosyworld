@@ -317,6 +317,8 @@ fn router_with_models<S: Clone + Send + Sync + 'static>(
 #[serde(deny_unknown_fields)]
 struct Desire {
     items: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    lit: Option<bool>,
     location: Option<String>,
     avatars: Vec<String>,
 }
