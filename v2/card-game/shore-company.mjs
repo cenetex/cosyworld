@@ -537,7 +537,6 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       : null;
   if (!gathering) state.meeting = null;
   const fighting = state.meeting?.kind === "fight";
-  // Two people fill the shot, so anyone standing past its edge fades rather than leaving a stray arm.
   const framed = state.talk?.shot ?? state.frame;
   const shot = !trip && !fighting && framed?.subject && framed.partner ? framed : null;
   const pair = !trip && !gathering && state.frame?.kind === "pair" && state.frame.subject && state.frame.partner
