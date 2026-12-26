@@ -68,9 +68,16 @@ pub(super) fn append_blocks(
             .map(|text| (Section::Memories, text))
             .collect(),
     };
+    let plan = observations::light_plan(context, id);
+    let satisfied = plan.is_some() && observations::fuel_satisfied(context, id);
+    let relevant = |line: &str| !satisfied || !line.contains(&name("oil"));
     let directions = custody::facts(context, id)
         .into_iter()
-        .chain(observations::lamp_oil(context, id).map(|oil| oil.fact().to_string()))
+        .filter(|line| relevant(line))
+        .chain(
+            plan.or_else(|| observations::lamp_oil(context, id).map(|oil| oil.fact()))
+                .map(str::to_owned),
+        )
         .chain(super::dialogue_memory::observations(context, entity))
         .map(|line| (Section::Directions, line));
     let present: Vec<_> = custody::carrying(context, entity)
@@ -257,7 +264,11 @@ pub(super) fn lines(context: &Context, entity: &Entity, p: &Perception) -> Vec<(
             }),
     );
     if !context.concealed.contains(&context.location) {
-        pinned.extend(anchor(&context.location));
+        if observations::light_plan(context, id).is_some() {
+            pinned.push(format!("We're at {}.", name(&context.location)));
+        } else {
+            pinned.extend(anchor(&context.location));
+        }
     }
     // "Between us" may already tell a deed ("Pip threatened me…").
     let between = super::between::lines(context, entity);
@@ -313,6 +324,9 @@ pub(super) fn lines(context: &Context, entity: &Entity, p: &Perception) -> Vec<(
             .map(|to| (0, format!("The way to {} starts here.", name(to)))),
     );
     let last = match &listener {
+        Some(l) if observations::light_plan(context, id).is_some() => {
+            format!("I'm talking with {}.", name(l))
+        }
         Some(l) => match profiles()[l.as_str()]["pronouns"].as_str() {
             Some(p) => format!(
                 "{} is right here; I'm talking with {}.",

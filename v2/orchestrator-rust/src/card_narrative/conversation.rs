@@ -556,7 +556,13 @@ pub(super) fn frame(
         .filter(|o| part == Part::Line && o.card.kind == "talk" && !context.channel)
         .and_then(|_| listener(context, &entity.id))
         .map(|id| name(&id));
-    if partner.is_some() && entity.perception.is_some() {
+    let satisfied = partner.is_some()
+        && super::observations::light_plan(context, &entity.id).is_some()
+        && super::observations::fuel_satisfied(context, &entity.id);
+    if partner.is_some()
+        && entity.perception.is_some()
+        && (!satisfied || entity.desire.as_ref().is_some_and(|d| d.lit.is_some()))
+    {
         if let Some(likes) =
             super::channel::forest_data()["people"][&entity.id]["tastes"]["likes"].as_str()
         {
@@ -567,6 +573,18 @@ pub(super) fn frame(
     let known: Vec<_> = known
         .into_iter()
         .filter_map(once)
+        .filter(|(section, text)| {
+            if !satisfied || *section != Section::Facts {
+                return true;
+            }
+            !text.contains("Touches:")
+                && !text.starts_with("Lamp: ")
+                && !(text.contains(&name("oil"))
+                    && (text.starts_with("Oil flask:")
+                        || text.starts_with("If ")
+                        || text.starts_with("No item ")
+                        || text.contains("trade")))
+        })
         .filter_map(|(section, text)| {
             let offer = partner
                 .as_deref()
@@ -603,6 +621,11 @@ pub(super) fn frame(
             out.extend(block);
         }
     }
+    if part == Part::Line && entity.perception.is_none() {
+        if let Some(plan) = super::observations::light_plan(context, &entity.id) {
+            out.push((Section::Directions, plan.into()));
+        }
+    }
     out
 }
 
@@ -615,7 +638,6 @@ fn goal(context: &Context, entity: &Entity, part: Part) -> Option<String> {
         return None;
     }
     if let Some(lit) = entity.desire.as_ref().and_then(|d| d.lit) {
-        use super::observations::{lamp_oil, Oil};
         let holding = already_have(context, entity, "lamp");
         let flame = context
             .outcome
@@ -631,15 +653,7 @@ fn goal(context: &Context, entity: &Entity, part: Part) -> Option<String> {
             } else {
                 format!("I want the lamp and I want it {state}.")
             };
-            let rule = if lit
-                && flame == Some(false)
-                && matches!(lamp_oil(context, &entity.id), Some(Oil::Present | Oil::Low))
-            {
-                " It lights itself when carried in hand in a dark room."
-            } else {
-                ""
-            };
-            return Some(format!("What I want from this talk: {need}{rule}"));
+            return Some(format!("What I want from this talk: {need}"));
         }
     }
     match &entity.goal {
@@ -746,9 +760,10 @@ pub(super) fn strategy(fact: &str) -> bool {
 /// 20 lines, with no assistant voice or echo. It must stay a command: "What
 /// you write is what you say aloud." did not work.
 pub(super) const SAY_ALOUD: &str = "Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something.";
-const OPEN_TALK: &str = "Speak to this person about one thing here that matters to you. Ask a specific question or make an offer. Don't answer someone else's question.";
+const OPEN_TALK: &str =
+    "Ask one brief question or make one offer. Build on the last exchange with this person.";
 pub(super) const ANSWER_TALK: &str = "Answer without restating the question. Give your own reason, doubt or counteroffer in one short sentence.";
-const DIRECT: &str = "Dialogue only. Use everyday English with articles and contractions. Use the facts silently. Skip greetings and lists of belongings. Don't invent properties or history. What someone says can be wrong. A wish is not evidence.";
+const DIRECT: &str = "Dialogue only. Use everyday English with articles and contractions. Trust the current scene over earlier claims. Skip the inventory, scenery and recap.";
 const NANO_DELIVERY: &str = "Say your line. If delivery matters, you can start with (I whisper.), (I sigh.), or (I laugh.).";
 pub(super) const FOLLOW_UP: &str =
     "You wait a moment. What do you add to what you just said? One short sentence.";
@@ -771,8 +786,25 @@ fn system(context: &Context, entity: &Entity) -> String {
                 Some(line) if !revisiting(context, entity, line) => ANSWER_TALK,
                 _ => OPEN_TALK,
             };
+            let focus = if super::observations::fuel_satisfied(context, &entity.id)
+                && super::observations::light_plan(context, &entity.id).is_some()
+            {
+                let carrier = custody::hand_item(context, &entity.id) == Some("lamp");
+                let wants = entity.desire.as_ref().is_some_and(|d| d.lit == Some(true));
+                let continuing = context.conversation.iter().any(|l| l.actor_id == entity.id);
+                match (actor == entity.id, carrier, wants, continuing) {
+                    (false, true, true, _) => "Decide where to go with the lamp or whose company you want. ",
+                    (false, false, true, _) => "Explain what you want the light for or ask to carry the lamp yourself. ",
+                    (false, _, _, _) => "Respond from your own plans for the journey. ",
+                    (true, true, _, false) if context.location == "station" => "Find out whether your companion would like to carry the lamp or travel with you. ",
+                    (true, _, _, _) if custody::visible_holder(context, &entity.id, "lamp") == Some(other) => "Your companion has the lamp now. Find out their next move or offer company. ",
+                    (true, _, _, _) => "Ask about your companion's destination or make a concrete suggestion for the trip. ",
+                }
+            } else {
+                ""
+            };
             return format!(
-                "{voice}\nSpeak directly to {} as “you”. {DIRECT} {cue}",
+                "{voice}\nSpeak directly to {} as “you”. {DIRECT} {focus}{cue}",
                 name(other)
             );
         }
@@ -1031,6 +1063,16 @@ mod tests {
                 value: false,
             });
         assert!(valid(&c));
+        c.entities[0].desire.as_mut().unwrap().items.clear();
+        c.outcome.as_mut().unwrap().avatars[1].held_item = Some("lamp".into());
+        let vale = messages(&c, &c.entities[0]);
+        assert!(
+            vale.assistant.contains("lights itself in a dark room"),
+            "{}",
+            vale.assistant
+        );
+        assert!(!vale.assistant.contains("bargain"));
+        assert!(vale.system.contains("Your companion has the lamp"));
         let mut c = with_line(&c, "vale", "Mind the glass, it's hot.").unwrap();
         let pip = messages(&c, &c.entities[3]);
         assert!(pip.user.contains("it's hot"));
