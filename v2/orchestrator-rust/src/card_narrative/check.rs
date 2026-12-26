@@ -429,7 +429,9 @@ impl<'a> Check<'a> {
             if !custody::consistent(&kept, self.context, &self.entity.id) {
                 return Err("custody");
             }
-            if kept_said.iter().any(|s| framing::narrates_talk(s)) {
+            let unfinished = kept.ends_with(['-', '–', '—', '‐', '‑'])
+                && plain_words(&kept) == plain_words(&name(target));
+            if unfinished || kept_said.iter().any(|s| framing::narrates_talk(s)) {
                 return Err("talk narration");
             }
         }

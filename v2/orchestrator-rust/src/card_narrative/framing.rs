@@ -182,7 +182,23 @@ pub(super) fn narrates_talk(sentence: &str) -> bool {
         .iter()
         .any(|tag| lead == *tag || lead.ends_with(&format!(" {tag}")))
     });
+    let action = [
+        "i look at ",
+        "i gesture ",
+        "they gesture ",
+        "he gestures ",
+        "she gestures ",
+        "i hand ",
+        "i pass you ",
+        "i pour ",
+        "i empty ",
+        "i light the ",
+        "i light my ",
+    ]
+    .iter()
+    .any(|prefix| s.starts_with(prefix));
     tag || gesture(sentence)
+        || action
         || [
             "i am handing you ",
             "i'm handing you ",
