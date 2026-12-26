@@ -107,7 +107,7 @@ export function revealCard(button, options = {}) {
     animations.push(
       button.animate(glowFrames(color, plan), { duration: revealMs(plan), easing: "ease-in-out" }),
     );
-    if (plan.lift && (!button.dataset.want || button.dataset.want === "arcanum"))
+    if (plan.lift && !button.dataset.want)
       animations.push(
         button.animate(
           [

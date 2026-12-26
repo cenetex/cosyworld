@@ -45,6 +45,10 @@ async function waitingForReading(page) {
 }
 
 async function turnAndCollect(page, touch = false) {
+  const size = (card) => card.evaluate((el) => [el.offsetWidth, el.offsetHeight]);
+  const shot = (face) => page.screenshot({
+    path: `output/card-listener/${face}-${page.viewportSize().width}.png`,
+  });
   const offer = listenerCard(page);
   await offer.waitFor();
   assert.equal(await offer.locator("..").getAttribute("data-holder"), "listener");
@@ -54,6 +58,8 @@ async function turnAndCollect(page, touch = false) {
   assert.match(await offeredBack.getAttribute("src"), /tarot-back-locked/u);
   await offeredBack.evaluate((img) => img.decode());
   await page.locator('#cast [data-avatar="listener"] img[data-source*="listener-offering"]').waitFor();
+  const talk = page.locator('#hand .want-card[data-quest-id="offer:listener:talk"]');
+  assert.deepEqual(await size(offer), await size(talk), "the Listener offers a small quest card");
   if ((await offer.getAttribute("aria-pressed")) !== "true") await tapCard(offer, { touch });
   const accept = readyActionButton(page, "accept");
   await accept.waitFor();
@@ -71,10 +77,17 @@ async function turnAndCollect(page, touch = false) {
   const front = page.locator('#hand .want-card[data-quest-id="quest:0"]');
   assert.equal(await front.isVisible(), true, "the level card stays beside the dealt card");
   await held.waitFor();
+  await shot("dealt");
+  assert.deepEqual(await size(held), await size(front), "the dealt Major matches the level quest");
+  await tapCard(front, { touch });
+  assert.equal(await front.getAttribute("aria-pressed"), "true");
+  const raisedSize = await size(front);
   if ((await held.getAttribute("aria-pressed")) !== "true") await tapCard(held, { touch });
   assert.equal(await held.locator("..").getAttribute("data-holder"), "vale");
   const preview = page.locator('#action-beat [data-kind="arcanum"] > img');
   await preview.waitFor();
+  assert.equal(await held.getAttribute("aria-pressed"), "true");
+  assert.deepEqual(await size(held), raisedSize, "the selected Major matches the selected level quest");
   const back = await held.locator(".card-back").getAttribute("src");
   assert.match(back, /tarot-back\.(?:avif|webp)/u);
   assert.equal(await preview.getAttribute("src"), back);
@@ -94,6 +107,9 @@ async function turnAndCollect(page, touch = false) {
   assert.match(await art.getAttribute("src"), /arcanum-0/u);
   await art.evaluate((img) => img.decode());
   await button.waitFor();
+  await page.locator("#hand [data-revealing]").first().waitFor({ state: "detached" });
+  await shot("reward");
+  assert.deepEqual(await size(reward), raisedSize, "the revealed Major stays quest-sized");
   assert.equal(await actionLabel(button), "Collect");
   await press();
   await reward.waitFor({ state: "detached" });

@@ -8,7 +8,7 @@ export function setStyle(style, name, value) {
   } else if (style.getPropertyValue(name) !== value)
     style.setProperty(name, value);
 }
-export const sideQuest = (frame) => Boolean(frame?.dataset.want && frame.dataset.want !== "arcanum");
+export const sideQuest = (frame) => Boolean(frame?.dataset.want);
 const narrowFrame = (frame) => Boolean(
   sideQuest(frame) ||
   frame?.querySelector(":scope > .card.fate-card"),
@@ -16,7 +16,7 @@ const narrowFrame = (frame) => Boolean(
 
 const followers = new WeakMap();
 export function followQuests(hand) {
-  for (const quest of hand.querySelectorAll(".want-frame:not([hidden], [data-want=arcanum])")) {
+  for (const quest of hand.querySelectorAll(".want-frame:not([hidden])")) {
     const owner = hand.querySelector(`[data-card="${quest.dataset.holder}"]`)?.closest(".card-frame");
     const motion = owner?.getAnimations().find(a => a.effect.getKeyframes().some(k => k.translate));
     const old = followers.get(quest);
