@@ -189,14 +189,11 @@ pub(super) fn echoes_reply(heard: &str, reply: &str, from: &str, to: &str) -> bo
     if heard.contains('?') {
         return said.len() >= 5
             && answer.len() >= 5
-            && answer.iter().filter(|w| !said.contains(w)).count() <= 1
             && same >= 3
-            && !answer.iter().any(|w| {
-                matches!(
-                    w.as_str(),
-                    "because" | "first" | "later" | "tomorrow" | "after" | "before"
-                )
-            });
+            && !listed("what where who which when why how", said.first())
+            && answer
+                .iter()
+                .all(|w| said.contains(w) || listed("with yes of to", Some(w)));
     }
     same >= 3
         && same * 2 >= said.len()
