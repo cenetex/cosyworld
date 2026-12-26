@@ -92,7 +92,7 @@ dialog.ismene-scene {
     opacity: 0;
     transition: opacity .46s;
   }
-  &:is([data-card-shot="face"], [data-card-shot="reaction"], [data-card-shot="hands"]) .scene-shade::after {
+  &:is([data-air-shot="face"], [data-air-shot="reaction"], [data-air-shot="hands"]) .scene-shade::after {
     opacity: 1;
   }
   & [data-card-detail][data-covered="false"] {

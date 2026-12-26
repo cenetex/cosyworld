@@ -40,7 +40,7 @@ it("keeps the floor model anchored through detail shots and hides it during acti
     expect(draw(detail, true)).toHaveLength(2);
     expect(draw(detail)[1].vertices.length).toBeGreaterThan(0);
     expect(gl.canvas.dataset.floorModels).toBe(anchors);
-    for (const shot of [{ combat: "" }, { shoreWalking: "" }, { shoreShot: "talk" }, { cardShot: "pair" }])
+    for (const shot of [{ combat: "" }, { shoreWalking: "" }, { shoreShot: "talk" }, { airShot: "pair" }])
       expect(draw({ ...detail, ...shot })).toHaveLength(1);
   } finally {
     rooms.dispose();

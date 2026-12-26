@@ -703,9 +703,9 @@ export function sharedRooms(gl) {
         if (p?.point && p.presence > 0.2) contacts.set([p.point.x, p.point.y, p.point.z, 0.72], 4 * i);
       }
       const camera = [...data.subarray(4, 8), data[9], 1 - data[10], 0.5];
-      const { cardShot, shoreShot, combat, shoreWalking } = stage.dataset;
+      const { cardShot, airShot, shoreShot, combat, shoreWalking } = stage.dataset;
       const showFloor = shoreShot == null && combat == null && shoreWalking == null &&
-        (!cardShot || cardShot === "detail" || cardShot === "vista");
+        !airShot;
       if (showFloor && !state.movingLens && (lastState !== state || size !== w / h)) {
         if (cardShot !== "detail" || lastState?.id !== state.id || size !== w / h) floorCamera = camera;
         placeItems(stage, state, floorCamera, w / h);

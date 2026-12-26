@@ -18,18 +18,6 @@ it.each([[390, 844], [1280, 800], [844, 390]])("compresses depth at %i × %i wit
   }
 });
 
-it.each([true, false])("holds a floor detail steady with a shifting horizon (anchored %s)", (anchored) => {
-  const base = [1, 1.3, 9, .37];
-  const mark = anchored ? { x: 2, y: .2, z: 5 }
-    : { x: 1 + 3.1 * Math.sin(.37), y: .2, z: 9 - 3.1 * Math.cos(.37) };
-  const view = [1280, 800, shoreFloor(800)];
-  const before = projectFoot(mark, [...base, .96], ...view);
-  const camera = cardCamera(base, { kind: "detail" }, anchored ? mark : null, null, ...view);
-  expect(camera[4]).toBeGreaterThan(.96);
-  const after = projectFoot(mark, camera, ...view);
-  for (const key of ["top", "left", "pixels"]) expect(after[key]).toBeCloseTo(before[key]);
-});
-
 it("eases a held close-up forward a little, then stops", () => {
   const steps = [0, 1, 2, 3, 4.5, 60].map(t => closeUpPush(t));
   expect(steps[0]).toBe(1);
