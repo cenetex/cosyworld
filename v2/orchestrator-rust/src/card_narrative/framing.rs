@@ -271,13 +271,25 @@ pub(super) fn recycles(recent: &[String], sentence: &str, listener: &str, answer
     if draft.len() < 4 {
         return false;
     }
-    if !answering && !sentence.ends_with('?') {
+    if !sentence.ends_with('?') {
         let whole = words(addressed(sentence, listener));
         if recent
             .iter()
             .flat_map(|s| s.split_inclusive(['.', '!', '?', '…']))
             .any(|old| {
-                !old.ends_with('?') && same_point(&words(addressed(old, listener)), &whole, &draft)
+                let earlier = words(addressed(old, listener));
+                if old.ends_with('?') || qualified(&earlier) || qualified(&whole) {
+                    return false;
+                }
+                if let (Some(i), Some(j)) = (
+                    earlier.iter().position(|w| w == "let's"),
+                    whole.iter().position(|w| w == "let's"),
+                ) {
+                    if same_point(&earlier[i..], &whole[j..], &whole[j..]) {
+                        return true;
+                    }
+                }
+                !answering && same_point(&earlier, &whole, &draft)
             })
         {
             return true;
@@ -582,6 +594,17 @@ mod tests {
         ] {
             assert!(!stale(fresh), "{fresh}");
         }
+    }
+
+    #[test]
+    fn a_fresh_address_does_not_reset_a_joint_proposal() {
+        let recent = ["Lovely, Vale—let’s ask the keeper how to light my lamp.".into()];
+        let repeats = |s| super::recycles(&recent, s, "Vale", true);
+        assert!(repeats("Let’s ask the keeper to light my lamp, Vale."));
+        assert!(!repeats("Let’s ask the keeper to ring the bell, Vale."));
+        assert!(!repeats(
+            "Let’s ask the keeper to light my lamp if it gets dark."
+        ));
     }
 
     #[test]
