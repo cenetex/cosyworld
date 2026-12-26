@@ -256,12 +256,14 @@
     "ruby-high-library-card": {
       "name": "Library Card",
       "text": "A green Ruby High library card. A better source may still be on the next shelf.",
+      "reservedUntil": [{"kind": "not", "condition": {"kind": "item_at", "item": "ruby-high-library-card", "place": "ruby-high-courtyard"}}],
       "holder": "ruby-high-courtyard",
       "art": "assets/ruby-high/library-card.webp"
     },
     "ruby-high-lab-flask": {
       "name": "Lab Flask",
       "text": "A clean glass flask, marked for observations first and guesses second.",
+      "reservedUntil": [{"kind": "not", "condition": {"kind": "item_at", "item": "ruby-high-lab-flask", "place": "ruby-high-greenhouse"}}],
       "holder": "ruby-high-greenhouse",
       "art": "assets/ruby-high/lab-flask.webp"
     },
@@ -275,6 +277,7 @@
       "name": "Notebook",
       "tags": ["written"],
       "text": "An open school notebook of lists, diagrams and questions. Unfinished thoughts still count.",
+      "reservedUntil": [{"kind": "not", "condition": {"kind": "item_at", "item": "ruby-high-notebook", "place": "ruby-high-science-lab"}}],
       "holder": "ruby-high-science-lab",
       "art": "assets/ruby-high/notebook.webp"
     }
