@@ -5,6 +5,8 @@
 //! turn is only the line I answer. No cue ("Vale:") and no scene scaffold
 //! reach it, so a chat-tuned model answers a person, the view stays out of
 //! the reply, and the words are stable across attempts.
+#[path = "station_talk.rs"]
+pub(super) mod station_talk;
 use super::{
     answered, custody, kind, name, names, person, profiles, senses, waking, witnessed, Context,
     Entity, Envelope, Part, Reflection, Section,
@@ -763,7 +765,7 @@ pub(super) const SAY_ALOUD: &str = "Reply with only what you say aloud, in one o
 const OPEN_TALK: &str =
     "Ask one brief question or make one offer. Build on the last exchange with this person.";
 pub(super) const ANSWER_TALK: &str = "Answer without restating the question. Give your own reason, doubt or counteroffer in one short sentence.";
-const DIRECT: &str = "Dialogue only. Use everyday English with articles and contractions. Trust the current scene over earlier claims. Skip the inventory, scenery and recap.";
+const DIRECT: &str = "Dialogue only. Use everyday English with articles and contractions. Use only known facts. Never invent a place, object or past event. No narration or recap.";
 const NANO_DELIVERY: &str = "Say your line. If delivery matters, you can start with (I whisper.), (I sigh.), or (I laugh.).";
 pub(super) const FOLLOW_UP: &str =
     "You wait a moment. What do you add to what you just said? One short sentence.";
@@ -786,23 +788,7 @@ fn system(context: &Context, entity: &Entity) -> String {
                 Some(line) if !revisiting(context, entity, line) => ANSWER_TALK,
                 _ => OPEN_TALK,
             };
-            let focus = if super::observations::fuel_satisfied(context, &entity.id)
-                && super::observations::light_plan(context, &entity.id).is_some()
-            {
-                let carrier = custody::hand_item(context, &entity.id) == Some("lamp");
-                let wants = entity.desire.as_ref().is_some_and(|d| d.lit == Some(true));
-                let continuing = context.conversation.iter().any(|l| l.actor_id == entity.id);
-                match (actor == entity.id, carrier, wants, continuing) {
-                    (false, true, true, _) => "Decide where to go with the lamp or whose company you want. ",
-                    (false, false, true, _) => "Explain what you want the light for or ask to carry the lamp yourself. ",
-                    (false, _, _, _) => "Respond from your own plans for the journey. ",
-                    (true, true, _, false) if context.location == "station" => "Find out whether your companion would like to carry the lamp or travel with you. ",
-                    (true, _, _, _) if custody::visible_holder(context, &entity.id, "lamp") == Some(other) => "Your companion has the lamp now. Find out their next move or offer company. ",
-                    (true, _, _, _) => "Ask about your companion's destination or make a concrete suggestion for the trip. ",
-                }
-            } else {
-                ""
-            };
+            let focus = station_talk::focus(context, entity, other);
             return format!(
                 "{voice}\nSpeak directly to {} as “you”. {DIRECT} {focus}{cue}",
                 name(other)

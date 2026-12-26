@@ -181,7 +181,9 @@ impl<'a> Check<'a> {
                     _ => {}
                 }
             }
-            if self.unfamiliar_name(&result.0) {
+            if self.unfamiliar_name(&result.0)
+                || conversation::station_talk::unsupported(self.context, self.entity, &result.0)
+            {
                 return Err("observable_state");
             }
         }
@@ -397,7 +399,11 @@ impl<'a> Check<'a> {
         while let Some((i, c)) = chars.next() {
             if matches!(c, '.' | '!' | '?' | '\u{2026}') {
                 let next = chars.peek().map(|(_, n)| *n);
-                if next.is_none_or(|n| n.is_whitespace() || quotes.contains(&n)) {
+                if next.is_none_or(|n| {
+                    n.is_whitespace()
+                        || quotes.contains(&n)
+                        || (matches!(c, '?' | '!') && n.is_uppercase())
+                }) {
                     let end = i + c.len_utf8();
                     let sentence = text[start..end].trim().trim_matches(quotes);
                     if !sentence.is_empty() {
@@ -713,7 +719,7 @@ impl<'a> Check<'a> {
                 .filter(|(who, _)| who.trim().eq_ignore_ascii_case(&listener))
                 .map_or(*s, |(_, body)| body);
             let words = key(body);
-            words.1.len() < (if words.0 { 4 } else { 5 }) || seen.insert(words)
+            words.1.len() < 3 || seen.insert(words)
         });
         if sentences.is_empty() {
             return Err("repeat");
