@@ -210,6 +210,10 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
   --quest-pose: var(--quest-peek);
   --tucked: var(--quest-shift);
 }
+#hand > .want-frame:not([data-want="arcanum"], [data-fan-count])[data-raised="false"]:has(> [data-unrevealed="false"]) {
+  --quest-peek: none;
+  --tucked: 0px;
+}
 /* Bring the open quest over its owner's left edge as it turns upright. */
 #hand > .want-frame:not([data-want="arcanum"], [data-fan-count])[data-raised="true"]:has(~ [data-quest-owner]:not([hidden])) {
   --frame-width: max(64px, var(--quest-width));
@@ -251,7 +255,7 @@ body .play-dock .hand-wrap #hand.hand > .card-frame:is([data-quest-owner], .want
   content: attr(data-seals);
   right: 2px;
 }
-#hand .want-card > .level-base, #hand .want-frame[data-seals]::after {
+#hand .want-card > .quest-level.level-base, #hand .want-frame[data-seals]::after {
   position: absolute;
   bottom: 2px;
   z-index: 3;
@@ -264,14 +268,14 @@ body .play-dock .hand-wrap #hand.hand > .card-frame:is([data-quest-owner], .want
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
-#hand .want-card > .level-base {
+#hand .want-card > .quest-level.level-base {
   left: 50%;
   translate: -50%;
   white-space: nowrap;
   font: bold 9px/1 Georgia, serif;
   color: #f4db9d;
 }
-#hand .want-frame[data-seals] .level-base {
+#hand .want-frame[data-seals] .quest-level.level-base {
   bottom: 19px;
 }
 #hand .quest-fold {

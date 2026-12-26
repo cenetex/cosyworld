@@ -849,7 +849,7 @@ export function createHandCards({
     if (quest.phase) frame.dataset.phase = quest.phase;
     if (seals) frame.dataset.seals = seals;
     if (quest.seals !== undefined && !quest.maxLevel && (quest.layers || quest.assisting || quest.phase === "personal")) {
-      const level = node("span", levelLabel(quest), "level-base");
+      const level = node("span", levelLabel(quest), "quest-level level-base");
       level.setAttribute("aria-hidden", "true");
       el.append(level);
     }
