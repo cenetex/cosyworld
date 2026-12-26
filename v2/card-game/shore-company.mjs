@@ -142,6 +142,7 @@ export function meeting(actors, first, second, kind, start, speed = 1, beat = nu
   const points = pair.map((a) => placement.get(a.figure)?.point);
   if (points.some((p) => !p)) return;
   const duration = kind === "talk" ? 760 :
+    handover(kind) ? Math.max(700, Math.min(2600, 400 + 510 * (distance(...points) - 0.9))) :
     Math.max(760, Math.min(1650, 540 + 255 * distance(...points))) / speed;
   const from = new Map(
     actors.map((a) => [a.id, placement.get(a.figure)?.point]),
@@ -185,6 +186,8 @@ function walk(from, to, u, returning = false) {
   };
 }
 
+const handover = kind => kind === "give" || kind === "trade";
+
 function offer(pose, cue, elapsed, giver, middle) {
   pose.offering = giver && elapsed < 1910;
   if (elapsed < 1150)
@@ -195,13 +198,13 @@ function offer(pose, cue, elapsed, giver, middle) {
   pose.reach = {
     x: middle.x,
     y: middle.y + 1.21,
-    z: pose.point.z + 0.045,
+    z: middle.z + 0.045,
     weight: lift * (1 - lower),
     hold: giver ? 1 - smooth((elapsed - 1650) / 540) : smooth(elapsed / 480),
   };
 }
 
-function trade(pose, cue, elapsed, first, middle, side) {
+function trade(pose, cue, elapsed, first, middle, [fx, fz]) {
   if (elapsed < 1210) {
     pose.transfer = {
       giver: true,
@@ -210,19 +213,22 @@ function trade(pose, cue, elapsed, first, middle, side) {
     };
   }
   if (elapsed < -430 || elapsed > 3510) return;
-  const pass = direction => ({
-    x: middle.x - direction * .096,
-    y: middle.y + (direction < 0 ? 1.12 : 1.415),
-    z: pose.point.z + direction * .11,
-  });
-  const chest = { x: pose.point.x - side * .22, y: pose.point.y + 1.24, z: pose.point.z };
+  const pass = own => {
+    const to = own ? 1 : -1;
+    return {
+      x: middle.x + to * (fx * .096 + fz * .11),
+      y: middle.y + (own === first ? 1.12 : 1.415),
+      z: middle.z + to * (fz * .096 - fx * .11),
+    };
+  };
+  const chest = { x: pose.point.x + fx * .22, y: pose.point.y + 1.24, z: pose.point.z + fz * .22 };
   const reach = smooth((elapsed - (first ? 60 : 200)) / 690) *
     (1 - smooth((elapsed - 1450) / 610));
   pose.reach = {
-    ...at(chest, pass(side), reach),
+    ...at(chest, pass(true), reach),
     weight: smooth((elapsed + 430) / 400) * (1 - smooth((elapsed - 3090) / 420)),
     receive: {
-      ...at(pass(-side), chest, smooth((elapsed - 1660) / 610)),
+      ...at(pass(false), chest, smooth((elapsed - 1660) / 610)),
       weight: smooth((elapsed - (first ? 310 : 180)) / 690) *
         (1 - smooth((elapsed - 2490) / 570)),
     },
@@ -257,7 +263,46 @@ export function fightMarks(homes, cue) {
   return marks;
 }
 
-function gather(actors, homes, cue, now, close) {
+const approaches = [0, .35, .7, 1.05, 1.4];
+
+function besideOf(from, host, gap, others) {
+  if (Math.abs(distance(from, host) - gap) < .13) return from;
+  const side = Math.sign(from.x - host.x) || -1;
+  const spots = approaches.map(turn => ({ ...host,
+    x: host.x + side * Math.cos(turn) * gap, z: host.z + Math.sin(turn) * gap }));
+  const room = spot => Math.min(Infinity, ...others.map(p => distance(spot, p)));
+  return spots.find(spot => room(spot) >= .8) ?? spots.reduce((a, b) => room(b) > room(a) + .05 ? b : a);
+}
+
+function exchange(actors, homes, cue, now) {
+  const a = homes.get(cue.first), b = homes.get(cue.second);
+  const giving = cue.kind === "give", back = now >= cue.back;
+  const others = actors.filter(({ id, leaving }) => !leaving && id !== cue.first && id !== cue.second && homes.has(id))
+    .map(({ id }) => homes.get(id));
+  const target = besideOf(a, b, giving ? .94 : .76, others);
+  const u = Math.max(0, Math.min(1, (now - (back ? cue.back : cue.start)) / cue.duration));
+  const from = back ? target : cue.from.get(cue.first) ?? a, to = back ? a : target;
+  const key = [back, from.x, from.z, to.x, to.z].join();
+  if (cue.path?.key !== key) cue.path = { key, course: stepAround(from, to, others) };
+  const pose = walk(from, to, u);
+  if (cue.path.course && u < 1) {
+    const { x, y, z, heading, gone } = cue.path.course.mark("vale", 0, smooth(u));
+    Object.assign(pose, { point: { ...pose.point, x, y, z }, turn: heading, distance: gone });
+  }
+  const middle = at(target, b, .5), gap = distance(target, b) || 1, elapsed = now - cue.start - cue.duration;
+  const poses = new Map(actors.filter(({ id }) => homes.has(id)).map(({ id }) => [id, { point: homes.get(id) }]));
+  poses.set(cue.first, pose);
+  for (const id of [cue.first, cue.second]) {
+    const first = id === cue.first, part = poses.get(id), turned = first ? 1 : -1;
+    const toward = [turned * (b.x - target.x) / gap, turned * (b.z - target.z) / gap];
+    part.restTurn = Math.atan2(...toward) * .84 - .38;
+    if (giving && !back) offer(part, cue, elapsed, first, middle);
+    if (!giving) trade(part, cue, elapsed, first, middle, toward);
+  }
+  return poses;
+}
+
+function gather(actors, homes, cue, now) {
   const a = homes.get(cue.first),
     b = homes.get(cue.second);
   if (!a || !b || now >= cue.back + cue.duration) return;
@@ -266,74 +311,47 @@ function gather(actors, homes, cue, now, close) {
     const partner = id === cue.first || id === cue.second;
     return [id, { point: home, ...(partner && { restTurn: -side * 1.18 - .34 }) }];
   }));
-  const combat = cue.kind === "fight";
+  if (handover(cue.kind)) return exchange(actors, homes, cue, now);
   const back = now >= cue.back;
   const u = cue.duration ? Math.max(
     0,
     Math.min(1, (now - (back ? cue.back : cue.start)) / cue.duration),
   ) : 1;
   const middle = at(a, b, 0.5);
-  const gift = cue.kind === "give";
-  const trading = cue.kind === "trade";
-  const gap = trading ? .76 : gift ? .94 : cue.gap ?? 1.06;
-  const marks = combat && fightMarks(homes, cue);
+  const marks = fightMarks(homes, cue);
   const poses = new Map();
   for (const { id } of actors) {
     const home = homes.get(id);
     if (!home) continue;
     const side = home.x < middle.x || (home.x === middle.x && id === cue.first) ? -1 : 1;
-    const partner = id === cue.first || id === cue.second;
-    const open = combat && partner && (a.open ?? b.open), axis = open ? home.open ? [0, 0] : open : [side, 0];
-    const target = marks ? marks.get(id) : { ...home };
-    if (!marks && partner) {
-      target.x = middle.x + (side * gap) / 2;
-      target.z = middle.z + 0.45 - 0.14 * close;
-      target.y = middle.y;
-    } else if (!marks && Math.abs(home.x - middle.x) < gap / 2 + 0.7) {
-      target.x = middle.x + side * (gap / 2 + 0.83);
-      target.z -= 0.45;
-    }
-    if (marks && !partner) {
+    const target = marks.get(id);
+    if (id !== cue.first && id !== cue.second) {
       poses.set(id, { point: target, restTurn: -side * 1.1 - .2 });
       continue;
     }
-    const pose = walk(
-      back ? home : cue.regroup ? target : (cue.from.get(id) ?? home),
-      target,
-      u,
-      back,
-    );
-    if (combat) {
-      const start = cue.from.get(id) ?? home, length = distance(start, target);
-      pose.pivot *= Math.min(1, 2 * length);
-      if (axis[0] * (target.x - start.x) + axis[1] * (target.z - start.z) > 0) {
-        pose.turn += Math.PI;
-        pose.distance = length - pose.distance;
-      }
+    const open = a.open ?? b.open, axis = open ? home.open ? [0, 0] : open : [side, 0];
+    const start = cue.from.get(id) ?? home, length = distance(start, target);
+    const pose = walk(back ? home : cue.regroup ? target : start, target, u, back);
+    pose.pivot *= Math.min(1, 2 * length);
+    if (axis[0] * (target.x - start.x) + axis[1] * (target.z - start.z) > 0) {
+      pose.turn += Math.PI;
+      pose.distance = length - pose.distance;
     }
-    if (partner) {
-      pose.restTurn = home.open ? Math.atan2(...open) : open ? Math.atan2(-open[0], -open[1])
-        : combat ? (cue.toward ?? -side) * Math.PI / 2 : -side * 1.32 - .38;
-      if (trading) {
-        pose.restTurn = -side * 1.45 - .30;
-        trade(pose, cue, now - cue.start - cue.duration, id === cue.first, middle, side);
-      }
-      if (gift && !back)
-        offer(pose, cue, now - cue.start - cue.duration, id === cue.first, middle);
-      const hit = cue.strike;
-      if (hit && u === 1 && !back) {
-        const elapsed = (now - hit.start) / hit.scale;
-        const { lunge, recoil, hitStop, back: recover } = hit.timing;
-        const linger = id === hit.actor || cue.guarded ? 0 : 120;
-        const settle = 1 - smooth((elapsed - recoil - hitStop - linger) / recover);
-        const step = strikeStep(cue.weapon);
-        const reach = id === hit.actor
-          ? -step * smooth(elapsed / lunge)
-          : (cue.guarded ? .035 : .16) * smooth((elapsed - recoil) / hitStop);
-        pose.point.x += axis[0] * reach * settle;
-        pose.point.z += axis[1] * reach * settle;
-      }
-    } else pose.restTurn = -side * 1.1 - 0.2;
+    pose.restTurn = home.open ? Math.atan2(...open) : open ? Math.atan2(-open[0], -open[1])
+      : (cue.toward ?? -side) * Math.PI / 2;
+    const hit = cue.strike;
+    if (hit && u === 1 && !back) {
+      const elapsed = (now - hit.start) / hit.scale;
+      const { lunge, recoil, hitStop, back: recover } = hit.timing;
+      const linger = id === hit.actor || cue.guarded ? 0 : 120;
+      const settle = 1 - smooth((elapsed - recoil - hitStop - linger) / recover);
+      const step = strikeStep(cue.weapon);
+      const reach = id === hit.actor
+        ? -step * smooth(elapsed / lunge)
+        : (cue.guarded ? .035 : .16) * smooth((elapsed - recoil) / hitStop);
+      pose.point.x += axis[0] * reach * settle;
+      pose.point.z += axis[1] * reach * settle;
+    }
     poses.set(id, pose);
   }
   return poses;
@@ -515,7 +533,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     actors.some(a => !a.leaving && a.slot === 1 && a.rest === "Sleep");
   const gathering =
     !trip && state.meeting
-      ? gather(actors, homes, state.meeting, now, close)
+      ? gather(actors, homes, state.meeting, now)
       : null;
   if (!gathering) state.meeting = null;
   const fighting = state.meeting?.kind === "fight";
