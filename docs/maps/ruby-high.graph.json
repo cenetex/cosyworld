@@ -255,6 +255,12 @@
         "items": []
       },
       {
+        "avatar": "ruby-high-sami",
+        "kind": "place",
+        "target": "ruby-high-cafeteria",
+        "items": []
+      },
+      {
         "avatar": "ruby-high-ravi",
         "kind": "item",
         "target": "ruby-high-lab-flask",
@@ -285,6 +291,12 @@
         "items": []
       },
       {
+        "avatar": "ruby-high-ruby",
+        "kind": "person",
+        "target": "ruby-high-sami",
+        "items": []
+      },
+      {
         "avatar": "ruby-high-sally-science",
         "kind": "item",
         "target": "ruby-high-lab-flask",
@@ -292,9 +304,11 @@
       },
       {
         "avatar": "ruby-high-professor-edward",
-        "kind": "item",
-        "target": "ruby-high-library-card",
-        "items": []
+        "kind": "place",
+        "target": "ruby-high-library",
+        "items": [
+          "ruby-high-library-card"
+        ]
       }
     ],
     "flags": {},
@@ -369,6 +383,8 @@
         "resident:ruby-high-noor"
       ],
       "want:ruby-high-professor-edward": [
+        "item:ruby-high-library-card",
+        "place:ruby-high-library",
         "resident:ruby-high-professor-edward"
       ],
       "want:ruby-high-ravi": [
@@ -381,6 +397,7 @@
         "resident:ruby-high-sally-science"
       ],
       "want:ruby-high-sami": [
+        "place:ruby-high-cafeteria",
         "resident:ruby-high-sami"
       ]
     }
