@@ -675,13 +675,14 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
       }
   }
   for (const point of approaches) sample(point, point.phase);
-  const phases = new Map();
+  const phases = new Map(), hidden = new Set();
   const halves = joins.flatMap(join => join.route?.link?.cut && !join.half
     ? [join.route.a.id, join.route.b.id].map(half => ({ ...join, half })) : [join]);
-  const roads = halves.map(({ route, half, phase = 0 }) => {
+  const roads = halves.map(({ route, half, phase = 0, unseen }) => {
     const [from, to] = [route.a.id, route.b.id].sort();
     const key = from + "/" + to;
     phases.set(key, phase);
+    if (unseen) hidden.add(key);
     const fixed = atlas.roads.get(half ? key + "/" + half : key);
     if (fixed) return fixed;
     const points = route.paths[0].points.map(p => add(p, route.origin));
@@ -896,7 +897,7 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
     for (const road of roads) {
       yield;
       // A voyage between two docks is sailed: the sea between them stays open water.
-      if (road.voyage) continue;
+      if (road.voyage || hidden.has(road.key)) continue;
       kit.phase?.(phases.get(road.key));
       const sky = [road.start, road.finish].filter(d => d === "sky").length;
       const stars = [road.start, road.finish].filter(d => d === "stars").length;

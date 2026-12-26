@@ -225,6 +225,8 @@ export function offeredRoute(id, selected, closed, actions) {
 }
 
 const openGround = kind => ["path", "cliff", "gangway", "stars"].includes(kind);
+export const overland = route => !!route && (route.link?.form === "path" || (!route.link && route.kind === "path"));
+const crossesLand = route => overland(route) || route.link?.form === "cliff";
 const cellKey = site => site.region.streamed ? site.id : site.region.id;
 
 const approaches = new Map();
@@ -273,12 +275,19 @@ function neighborhood(input, site, covered, closed, limit) {
     }
   }
   const moored = cell => Number(cell.route.link?.form === "gangway");
+  if (site.region.streamed && !roads.some(cell => moored(cell) || crossesLand(cell.route)))
+    for (const id of approaches.get(site.id) ?? []) {
+      const cell = visit(id);
+      if (!cell) continue;
+      const route = joinSites(cell.site, site);
+      if (crossesLand(route)) roads.push({ ...cell, route, offset: route.shift, distance: route.mark("vale", 0, 0).length, unseen: true });
+    }
   roads.sort((a, b) => moored(b) - moored(a) || a.distance - b.distance || a.site.id.localeCompare(b.site.id) ||
     a.route.b.id.localeCompare(b.route.b.id));
   const neighbors = [];
   for (const cell of roads) {
     const key = cellKey(cell.site);
-    if (mounted.has(key) || cell.route.link?.cut) continue;
+    if (cell.unseen || mounted.has(key) || cell.route.link?.cut) continue;
     neighbors.push(cell);
     mounted.add(key);
   }
@@ -342,17 +351,18 @@ export function realmWindow(input, site, walk, covered, closed, limit = 4) {
   const active = route && roadKey(route);
   function include(cell, phase, shift) {
     const key = roadKey(cell.route);
-    if (key === active || closed(cell.site.id)) return;
+    if (key === active || (cell.unseen ? moored : closed(cell.site.id))) return;
     const shared = merged.get(key);
     if (shared) {
       shared.phase = 0;
+      shared.unseen &&= cell.unseen;
       return;
     }
     const offset = shift ? cell.offset.map((v, i) => v + shift[i]) : cell.offset;
     const next = { ...cell, phase: route?.continuous ? 0 : phase, offset };
     merged.set(key, next);
     const id = cellKey(cell.site);
-    if (mounted.has(id) || !(before.has(id) || after.has(id))) return;
+    if (cell.unseen || mounted.has(id) || !(before.has(id) || after.has(id))) return;
     next.scenery = route?.continuous ? 0 : !before.has(id) ? 2 : !after.has(id) ? 1 : 0;
     neighbors.push(next);
     mounted.add(id);
