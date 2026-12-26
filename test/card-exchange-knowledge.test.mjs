@@ -176,3 +176,43 @@ it("Dione's wheat offer during Talk is conditional and does not transfer the gra
   expect(knowledge(world, "greek-baker")).toContain(
     "If Vale asked me for Grain, I would agree to give it.");
 });
+
+const PASS = "ruby-high-hall-pass";
+const wantsPass = () => ({kind: "item", target: PASS, since: 0, refusals: 0});
+const takes = (world, id, hidden = null) =>
+  narrativeContext(world, null, hidden).entities.find((e) => e.id === id)?.facts
+    .filter((f) => /offered me|My hands are full/.test(f)) || [];
+function talkedHoldingPass(want = null) {
+  let world = encounter();
+  world.items[PASS].holder = "vale";
+  world.actors.vale.heldItem = PASS;
+  if (want) world.actors.keeper.want = want;
+  world = act(world, {kind: "talk", target: "keeper"});
+  world.actors.keeper.place = world.actors.vale.place;
+  expect(narrativeContext(world).speakers).toContain("keeper");
+  return world;
+}
+
+it("tells a speaker whether it would take what its listener holds, as the Give answers", () => {
+  for (const want of [null, wantsPass()]) {
+    const world = talkedHoldingPass(want);
+    expect(takes(world, "keeper")).toEqual([
+      `If Vale offered me ${nameOf(PASS)}, I would ${want ? "" : "not "}take it.`]);
+    expect(answer(act(world, {kind: "give", item: PASS, target: "keeper"}), "give")).toBe(Boolean(want));
+  }
+});
+
+it("says full hands cannot take even a wanted thing", () => {
+  const world = talkedHoldingPass(wantsPass());
+  for (const item of ["oil", "bell", "greek-household-token"]) world.items[item].holder = "keeper";
+  expect(takes(world, "keeper")).toEqual([
+    `My hands are full, so I can't take ${nameOf(PASS)} from Vale now.`]);
+  expect(legalActions(world).some((a) =>
+    a.kind === "give" && a.item === PASS && a.target === "keeper")).toBe(false);
+});
+
+it("names no covered thing and decides nothing for a player", () => {
+  const world = talkedHoldingPass();
+  expect(takes(world, "keeper", (id) => id === PASS).join(" ")).not.toContain(nameOf(PASS));
+  expect(takes(world, "vale")).toEqual([]);
+});
