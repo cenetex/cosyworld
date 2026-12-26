@@ -549,7 +549,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
   const pair = played?.verb === "talk" ? [played.actorId, played.targetId] : null;
   const otherTalks = pair && new Set(world.log
     .filter(e => e.kind === "action" && e.verb === "talk" &&
-      !(pair.includes(e.actorId) && pair.includes(e.targetId)))
+      e.actorId === played.actorId && e.targetId !== played.targetId)
     .map(e => e.turn));
   const conversation = beforeFirstLight
     ? []
