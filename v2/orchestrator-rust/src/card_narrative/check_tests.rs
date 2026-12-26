@@ -768,6 +768,24 @@ fn talk_keeps_a_qualification_a_changed_promise_and_a_fresh_sentence() {
     c.entities[3]
         .facts
         .push("If Vale asked me for Black cloth, I would refuse to give it.".into());
+    c.entities[0].previous = Some("You got that black cloth in your hand. What does it do?".into());
+    let opener = Check::new(&c, &c.entities[0], Part::Line);
+    assert_eq!(
+        opener.clean(
+            "You got that black cloth in your hand. What does it do now?",
+            true
+        ),
+        Err("repeat")
+    );
+    assert_eq!(
+        opener
+            .clean(
+                "You got that black cloth in your hand. Could I borrow it?",
+                true
+            )
+            .as_deref(),
+        Ok("Could I borrow it?")
+    );
     c.entities[3].previous = Some("Last time I waited all night.".into());
     let heard =
         conversation::with_line(&c, "vale", "I'll stay with you till the wicks go low.").unwrap();

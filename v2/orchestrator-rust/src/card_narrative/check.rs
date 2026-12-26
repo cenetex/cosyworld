@@ -602,8 +602,17 @@ impl<'a> Check<'a> {
             actor
         });
         let mut seen = BTreeSet::new();
+        let key = |line: &str| {
+            let mut words = plain_words(line);
+            if words.len() >= 5 && line.ends_with('?') && words.last().is_some_and(|w| w == "now") {
+                words.pop();
+            }
+            (line.ends_with('?'), words)
+        };
         for line in &self.recent {
-            seen.insert((line.ends_with('?'), plain_words(line)));
+            for sentence in line.split_inclusive(['.', '!', '?', '…']) {
+                seen.insert(key(sentence));
+            }
         }
         if let Some(heard) = self
             .answered
@@ -638,8 +647,8 @@ impl<'a> Check<'a> {
                 .split_once(',')
                 .filter(|(who, _)| who.trim().eq_ignore_ascii_case(&listener))
                 .map_or(*s, |(_, body)| body);
-            let key = plain_words(body);
-            key.len() < 5 || seen.insert((s.ends_with('?'), key))
+            let words = key(body);
+            words.1.len() < (if words.0 { 4 } else { 5 }) || seen.insert(words)
         });
         if sentences.is_empty() {
             return Err("repeat");
