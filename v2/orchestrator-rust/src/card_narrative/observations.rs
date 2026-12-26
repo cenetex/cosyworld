@@ -279,7 +279,40 @@ fn assumes_flame(text: &str, heard: Option<&str>, in_hand: bool) -> bool {
                     && words.windows(2).any(|pair| {
                         pair[0] == "it" && matches!(pair[1], "lit" | "alight" | "burning")
                     });
+            let beam = topic || named || in_hand;
             topic = named || refers;
+            if beam
+                && !words.iter().any(|w| {
+                    matches!(
+                        *w,
+                        "when"
+                            | "once"
+                            | "if"
+                            | "after"
+                            | "no"
+                            | "not"
+                            | "without"
+                            | "until"
+                            | "might"
+                            | "could"
+                            | "would"
+                            | "will"
+                            | "never"
+                            | "isn"
+                    )
+                })
+                && (words
+                    .windows(2)
+                    .any(|w| matches!(w, ["the" | "its" | "s", "beam"]))
+                    || words.windows(2).any(|w| {
+                        matches!(
+                            w,
+                            ["lamp", "showing" | "reveals" | "illuminating" | "casting"]
+                        )
+                    }))
+            {
+                return true;
+            }
             if !topic {
                 return false;
             }
@@ -952,6 +985,9 @@ mod tests {
             "Stay close, Vale—I’ll keep the lamp bright.",
             "The lamp is warm.",
             "The lamp’s warmth is faint.",
+            "Quite right, Vale. I’ll keep the beam politely downward.",
+            "What’s that lamp showing you, Pip?",
+            "Let’s see what the lamp reveals.",
             "Damp cloth—a nuisance in this light.",
             "The black cloth is wet.",
             "The black cloth is warm.",
@@ -975,6 +1011,9 @@ mod tests {
             "Is the black cloth warm?",
             "I like warm light.",
             "I miss the lamp’s warmth.",
+            "Once it's lit, keep the beam low.",
+            "What might the lamp reveal?",
+            "The lamp has no beam.",
             "Is the cloth damp?",
             "If the cloth is damp, leave it.",
             "The air is damp. Keep the cloth safe.",
