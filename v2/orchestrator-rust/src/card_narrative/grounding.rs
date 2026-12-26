@@ -161,6 +161,63 @@ fn has_claim(sentence: &str, verb: &str, label: &str) -> bool {
     })
 }
 
+pub(super) fn unsupported_object(context: &Context, speaker: &str, text: &str) -> bool {
+    let Some(outcome) = &context.outcome else {
+        return false;
+    };
+    let wants = entity(context, speaker)
+        .desire
+        .iter()
+        .flat_map(|d| &d.items);
+    let names = |id: &str, noun: &str| mentions(&name(id).to_lowercase(), noun);
+    let lower = text.to_lowercase().replace('’', "'");
+    lower.split_inclusive(['.', '!', '?', ';']).any(|sentence| {
+        let words: Vec<_> = sentence
+            .split(|c: char| !c.is_alphabetic())
+            .filter(|w| !w.is_empty())
+            .collect();
+        const QUALIFIED: &str = "if maybe might could unless wish hope said without not don";
+        if QUALIFIED.split_whitespace().any(|w| words.contains(&w)) {
+            return false;
+        }
+        words.iter().enumerate().any(|(i, word)| {
+            let prior = &words[..i];
+            let spare = matches!(prior.last(), Some(&"extra" | &"spare" | &"another"));
+            let definite = matches!(
+                prior.last(),
+                Some(&"the" | &"my" | &"your" | &"this" | &"that")
+            );
+            const TRADE: &[&str] = &["hand", "give", "offer", "have", "got", "carry", "trade"];
+            let offering = !sentence.ends_with('?')
+                && prior
+                    .iter()
+                    .rev()
+                    .take(4)
+                    .take_while(|w| !matches!(**w, "to" | "for" | "and" | "but"))
+                    .any(|w| TRADE.contains(w));
+            let prop = match *word {
+                "wick" | "glass" => spare && offering,
+                "box" | "match" | "key" => definite || offering,
+                "oil" => false,
+                _ => {
+                    offering
+                        && (definite || spare || matches!(prior.last(), Some(&"a" | &"an")))
+                        && !generic_noun(word)
+                        && item_names()
+                            .iter()
+                            .any(|(_, label)| label.split_whitespace().last() == Some(*word))
+                }
+            };
+            prop && !outcome.items.iter().any(|item| {
+                names(&item.id, word)
+                    && (!offering
+                        || item.holder == speaker
+                        || custody::visible_item(context, speaker, &item.id))
+            }) && (offering || !wants.clone().any(|id| names(id, word)))
+        })
+    })
+}
+
 pub(super) fn false_claims(context: &Context, speaker: &str, text: &str) -> Vec<String> {
     const HOLD: &[&str] = &[
         "i have ",
@@ -196,7 +253,13 @@ pub(super) fn false_claims(context: &Context, speaker: &str, text: &str) -> Vec<
         .action
         .iter()
         .chain(context.events.iter())
-        .chain(entity.memories.iter().map(|m| &m.text))
+        .chain(
+            entity
+                .memories
+                .iter()
+                .filter(|m| m.kind == "event")
+                .map(|m| &m.text),
+        )
         .chain(entity.facts.iter())
         .map(|t| t.to_lowercase().replace('\u{2019}', "'"))
         .collect();
@@ -214,6 +277,12 @@ pub(super) fn false_claims(context: &Context, speaker: &str, text: &str) -> Vec<
             continue;
         }
         let s = format!(" {}", sentence.to_lowercase().replace('\u{2019}', "'"));
+        if ["if", "when", "wish", "thought", "said", "unless"]
+            .iter()
+            .any(|word| mentions(&s, word))
+        {
+            continue;
+        }
         for (id, label) in item_names() {
             if !s.contains(label.as_str()) {
                 continue;

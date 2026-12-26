@@ -411,19 +411,20 @@ impl<'a> Check<'a> {
         if !bounded(&kept, self.limit) {
             return Err("shape");
         }
-        if let Some(target) = self
+        let talk = self
             .context
             .outcome
             .as_ref()
-            .filter(|o| avatar && self.part == Part::Line && o.card.kind == "talk")
-            .and_then(|o| o.card.target.as_deref())
-        {
+            .filter(|o| avatar && self.part == Part::Line && o.card.kind == "talk");
+        if let Some(target) = talk.and_then(|o| o.card.target.as_deref()) {
             if kept_said.is_empty() {
                 kept_said.push(text);
             }
             self.trim_talk_echoes(target, &mut kept_said)?;
             kept = kept_said.join(" ");
-            if !observations::talk_matches(&kept, self.context, &self.entity.id) {
+            if !observations::talk_matches(&kept, self.context, &self.entity.id)
+                || grounding::unsupported_object(self.context, &self.entity.id, &kept)
+            {
                 return Err("observable_state");
             }
             if !promise::kept(&kept, self.context, &self.entity.id) {
@@ -458,10 +459,11 @@ impl<'a> Check<'a> {
             !recital::consistent(&kept, &self.entity.id, self.entity.poem.as_ref()),
             "story_outcome",
         );
-        flag(
-            !grounding::false_claims(self.context, &self.entity.id, &kept).is_empty(),
-            "false_claim",
-        );
+        let false_claim = !grounding::false_claims(self.context, &self.entity.id, &kept).is_empty();
+        if false_claim && talk.is_some() {
+            return Err("custody");
+        }
+        flag(false_claim, "false_claim");
         let lower = kept.to_lowercase();
         if framing::assistant(&kept) {
             return Err("assistant");
