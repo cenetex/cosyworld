@@ -2,6 +2,17 @@ use super::{conditional, mentions};
 
 fn route(action: &str) -> bool {
     let direction = " behind the station";
+    if let Some((movement, tail)) = action.split_once(direction) {
+        if (tail.is_empty() || tail.starts_with(" for "))
+            && (movement.starts_with("follow ")
+                || matches!(
+                    movement,
+                    "walk" | "check" | "look" | "explore" | "see what's" | "see what lies"
+                ))
+        {
+            return true;
+        }
+    }
     let directed = action.contains(direction);
     let act = action.replace(direction, "");
     let verb = act
@@ -11,11 +22,7 @@ fn route(action: &str) -> bool {
         verb,
         "fancy a walk" | "ready for a walk" | "take a walk" | "walk"
     ) || (verb != act || directed) && matches!(verb, "go" | "come" | "head")
-        || directed
-            && (matches!(
-                verb,
-                "check" | "look" | "explore" | "see what's" | "see what lies"
-            ) || verb.starts_with("take ") && verb.ends_with(" path"))
+        || directed && verb.starts_with("take ") && verb.ends_with(" path")
 }
 
 pub(super) fn invitation(clause: &str) -> bool {
@@ -94,6 +101,10 @@ mod tests {
                 "Yes—let’s walk behind the station together.",
             ),
             ("Ready for a walk?", "Lead on, Vale."),
+            (
+                "Shall we follow the keeper behind the station?",
+                "Yes, let’s follow them behind the station.",
+            ),
         ] {
             let offered = with_line(&c, "vale", question).unwrap();
             let next = with_line(&offered, "moth", answer).unwrap();

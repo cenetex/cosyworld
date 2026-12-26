@@ -539,6 +539,15 @@ impl<'a> Check<'a> {
             }
             self.trim_talk_echoes(target, &mut kept_said)?;
             kept = kept_said.join(" ");
+            if target == self.entity.id && !self.context.channel {
+                if let Some(answer) = self
+                    .answered
+                    .as_deref()
+                    .and_then(|line| framing::short_assent(line, &kept))
+                {
+                    kept = answer;
+                }
+            }
             if target == self.entity.id
                 && self.answered.as_deref().is_some_and(|heard| {
                     let from = name(grounding::acting_avatar(self.context));

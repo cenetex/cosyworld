@@ -312,6 +312,40 @@ pub(super) fn recycles(recent: &[String], sentence: &str, listener: &str, answer
         })
 }
 
+pub(super) fn short_assent(heard: &str, reply: &str) -> Option<String> {
+    if !heard.ends_with('?') || heard.matches('?').count() != 1 || reply.contains('?') {
+        return None;
+    }
+    let (answer, rest) = reply.split_once([',', '—', '–'])?;
+    if !agrees(&answer.to_lowercase()) {
+        return None;
+    }
+    let question = words(heard);
+    let start = question
+        .windows(2)
+        .position(|pair| pair == ["shall", "we"] || pair == ["can", "we"])?;
+    let offer = &question[start + 2..];
+    let echo = words(rest);
+    let action = echo.strip_prefix(&["let's".to_string()])?;
+    if action.len() < 3 || offer.first() != action.first() || qualified(offer) || qualified(action)
+    {
+        return None;
+    }
+    if offer != action {
+        let pronoun = action.iter().position(|word| word == "them")?;
+        let suffix = &action[pronoun + 1..];
+        if suffix.len() < 2
+            || !offer.starts_with(&action[..pronoun])
+            || !offer.ends_with(suffix)
+            || offer.len() < action.len()
+            || offer.contains(&"or".to_owned())
+        {
+            return None;
+        }
+    }
+    Some(format!("{answer}."))
+}
+
 pub(super) fn echoes_reply(heard: &str, reply: &str, from: &str, to: &str) -> bool {
     let answer = words(reply);
     if qualified(&answer) {
@@ -547,6 +581,32 @@ mod tests {
             "You’ll wait by the clock?",
         ] {
             assert!(!stale(fresh), "{fresh}");
+        }
+    }
+
+    #[test]
+    fn assent_keeps_a_new_detail_but_drops_a_copy_of_the_question() {
+        let offer = "Shall we check behind the station for a dark room?";
+        assert_eq!(
+            super::short_assent(offer, "Yes—let’s check behind the station for a dark room.")
+                .as_deref(),
+            Some("Yes.")
+        );
+        assert_eq!(
+            super::short_assent(
+                "Shall we follow the keeper behind the station?",
+                "Yes, let’s follow them behind the station."
+            )
+            .as_deref(),
+            Some("Yes.")
+        );
+        for answer in [
+            "Yes, let's check behind the station after dark.",
+            "Yes—let's check behind the station. I'll lead.",
+            "Yes, let's check behind the station if it's safe.",
+            "No, let's check behind the station.",
+        ] {
+            assert!(super::short_assent(offer, answer).is_none(), "{answer}");
         }
     }
 
