@@ -207,6 +207,10 @@ impl<'a> Check<'a> {
                 "custody",
             );
             flag(
+                promise::asks_unwanted(&text, self.context, &self.entity.id),
+                "unwanted_ask",
+            );
+            flag(
                 self.entity.previous.as_deref() == Some(text.as_str()),
                 "repeat",
             );
@@ -419,6 +423,10 @@ impl<'a> Check<'a> {
             !custody::consistent(&kept, self.context, &self.entity.id)
                 || !promise::kept(&kept, self.context, &self.entity.id),
             "custody",
+        );
+        flag(
+            promise::asks_unwanted(&kept, self.context, &self.entity.id),
+            "unwanted_ask",
         );
         flag(
             !recital::consistent(&kept, &self.entity.id, self.entity.poem.as_ref()),
