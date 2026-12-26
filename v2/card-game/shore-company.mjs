@@ -537,6 +537,8 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       : null;
   if (!gathering) state.meeting = null;
   const fighting = state.meeting?.kind === "fight";
+  const framed = state.talk?.shot ?? state.frame;
+  const shot = !trip && !fighting && framed?.subject && framed.partner ? framed : null;
   const pair = !trip && !gathering && state.frame?.kind === "pair" && state.frame.subject && state.frame.partner
     ? [state.frame.subject, state.frame.partner] : null;
   for (const actor of actors) {
@@ -610,7 +612,9 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
     const direction = actor.slot === 0 ? .79 : -.97;
     const transition = state.terrain?.trip;
     const offscreen = foot.depth <= 0.45;
-    const presence = offscreen ? 0 : !trip?.route || traveler ? 1 : actor.leaving
+    const beyond = shot && id !== shot.subject && id !== shot.partner
+      ? Math.max(-foot.left, foot.left - width) / foot.pixels / Math.max(1, metres / 1.7) : -Infinity;
+    const presence = offscreen ? 0 : shot ? 1 - smooth((beyond + .08) / .08) : !trip?.route || traveler ? 1 : actor.leaving
       ? transition?.leaving ? 1 - smooth((t - .55) / .4) : 1
       : transition?.entering ? smooth((t - .05) / .4) : 1;
     placement.set(figure, {
