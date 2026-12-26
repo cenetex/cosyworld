@@ -897,7 +897,7 @@ export function createHandCards({
     if (owner) {
       const entry = tableQuest(owner);
       syncTableFold(fold, world, entry, known, entry && avatarStack(entry.id)?.shown);
-      fold.style.setProperty("--card-back", cardBackImage(tarotBack(fold.dataset.face)));
+      fold.style.setProperty("--card-back", cardBackImage(fold.dataset.face === "locked" ? TAROT_LOCKED_BACK : TAROT_BACK));
       return;
     }
     const quest = foldQuest();
