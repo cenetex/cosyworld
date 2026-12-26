@@ -312,6 +312,46 @@ fn unsupported_temperature(text: &str, context: &Context, speaker: &str) -> bool
     })
 }
 
+fn redundant_fuel_plan(text: &str, context: &Context, speaker: &str) -> bool {
+    let lower = text.to_lowercase().replace('’', "'");
+    let listener = super::conversation::listener(context, speaker);
+    if context.entities.iter().any(|e| {
+        (e.id == speaker || Some(&e.id) == listener.as_ref())
+            && e.desire
+                .as_ref()
+                .is_some_and(|d| d.items.iter().any(|i| i == "oil"))
+    }) {
+        return false;
+    }
+    let flask = super::custody::visible_item(context, speaker, "oil");
+    lower.split(['.', '!', '?', ';', '\n']).any(|sentence| {
+        let mut mentioned = false;
+        sentence.split([',', ':', '—']).flat_map(|s| s.split(" but ")).any(|line| {
+            let words: Vec<_> = line
+                .split(|c: char| !c.is_alphabetic() && c != '\'')
+                .filter(|w| !w.is_empty())
+                .collect();
+            let any = |list: &str| list.split_whitespace().any(|w| words.contains(&w));
+            let direct = any("oil fuel") || flask && any("flask");
+            let refers = mentioned && any("it") && any("get fetch trade swap");
+            mentioned = direct;
+            if !(direct || refers) || words.iter().any(|w| w.ends_with("n't"))
+                || any("no not never without spare extra reserve backup later journey olive said thought")
+                || line.contains("enough oil") || line.contains("oil left") {
+                return false;
+            }
+            if refers || line.contains("flask is yours") || line.contains("oil please") {
+                return true;
+            }
+            let Some(index) = words.iter().position(|w| matches!(*w, "oil" | "fuel" | "flask")) else {return false};
+            let before = &words[..index];
+            const EXCHANGE: &str = "trade swap exchange bargain buy sell pay get fetch give bring lend borrow offer find take ask pass hand share love want refill fill pour";
+            before.iter().rev().take_while(|w| !matches!(**w, "and"|"has"|"holds"|"contains"|"got"|"with"))
+                .any(|w| EXCHANGE.split_whitespace().any(|verb| verb == *w))
+        })
+    })
+}
+
 pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool {
     if unsupported_temperature(text, context, speaker) {
         return false;
@@ -327,7 +367,9 @@ pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool
                 let question = line.text.to_lowercase();
                 question.contains("lamp") && question.contains("light ")
             });
-        if !oil.matches(text, holds, lighting) {
+        if !oil.matches(text, holds, lighting)
+            || matches!(oil, Oil::Present) && redundant_fuel_plan(text, context, speaker)
+        {
             return false;
         }
     }
@@ -614,10 +656,43 @@ mod tests {
         let next = super::super::conversation::with_line(&c, "vale", question).unwrap();
         assert!(!talk_matches("Not yet, I need oil first.", &next, "moth"));
         assert!(talk_matches("I need oil for the journey.", &next, "moth"));
+        let trade = "Would you like me to trade the black cloth to the keeper for the oil flask?";
+        assert!(talk_matches(trade, &c, "vale"));
+        c.entities[0].desire.as_mut().unwrap().items.clear();
+        for line in [
+            trade,
+            "You know the lamp's unlit, right? Can I get you the oil flask or would you rather I light it for you?",
+            "I’d love the oil flask, please.",
+            "Then trade me the Black cloth, and the Oil flask is yours; I’m not sure what bargain you had in mind, so I won’t hand it over without one.",
+            "Yes, please—the oil flask is with the keeper, and the black cloth should get it. I’d still need the lamp lit afterward.",
+        ] {
+            for speaker in ["moth", "vale"] {
+                assert!(!talk_matches(line, &c, speaker), "{line}");
+            }
+        }
+        for line in [
+            "We don't need to trade for oil.",
+            "The lamp’s already got oil, and it needs darkness to light.",
+            "The keeper has the oil flask.",
+            "I want to leave, the lamp has oil.",
+            "I want to go now that the lamp has oil.",
+            "I have the oil flask, if you need it.",
+            "Would you trade the lamp for my cloth?",
+            "Could you get some spare oil for later?",
+        ] {
+            assert!(talk_matches(line, &c, "vale"), "{line}");
+        }
+        c.entities[2].facts.clear();
+        assert!(talk_matches(trade, &c, "vale"));
+        c.entities[2].facts = vec!["Running low on oil; unlit.".into()];
+        assert!(talk_matches(trade, &c, "vale"));
         c.entities[2].facts = vec!["Empty; unlit.".into()];
+        assert!(talk_matches(trade, &c, "vale"));
         assert!(!talk_matches("The lamp has oil.", &c, "vale"));
         assert!(talk_matches("The lamp needs oil.", &c, "moth"));
+        c.entities[2].facts = vec!["Has oil; unlit.".into()];
         c.covered.push("lamp".into());
+        assert!(talk_matches(trade, &c, "vale"));
         assert!(lamp_oil(&c, "moth").is_none());
     }
 
