@@ -1,20 +1,18 @@
+import { woodlandClue } from "./world/wilderness-spread.mjs";
 import { imageUrl } from "./images.mjs";
-import { FARE, FAR_BANK, crossings, currentActor, nameOf, packMedia, wildernessSpread } from "./rules.mjs";
+import { FARE, FAR_BANK, currentActor, nameOf, packMedia, theName, wildernessSpread } from "./rules.mjs";
+
+export function wildernessNote(world, actor, card) {
+  const spread = world.wilderness?.active?.[actor]?.spread;
+  if (!spread || !card || ![world.actors[actor].place, spread.key, spread.monster].includes(card)) return "";
+  return woodlandClue(world, actor);
+}
 
 function expedition(deal) {
-  const crossing = crossings.find(({ id }) => id === deal.lock);
-  const carving = crossing?.scenery?.carving;
-  if (!carving) return false;
-  const choices = [
-    ["Opening room", nameOf(deal.room), packMedia(deal.room, "backdrop")],
-    ["Lock", crossing.scenery.cardName, deal.unlocked ? carving.open : carving.shut],
-    ["Prize", nameOf(deal.prize), packMedia(deal.prize)],
-  ];
-  const key = nameOf(deal.key);
-  const message = deal.unlocked ? "The passage stands open." : deal.monster
-    ? `The ${key} opens the door. ${nameOf(deal.monster)} carries it between the clearings.`
-    : `The ${key} opens the door. Search ${nameOf(deal.otherRoom)}.`;
-  return { title: "Wilderness expedition", choices, message };
+  return {
+    title: "Wilderness expedition",
+    choices: [["Level 1", `Find ${theName(deal.prize)}`, packMedia(deal.prize)]],
+  };
 }
 
 function fare() {
@@ -31,10 +29,10 @@ function fare() {
 export function travelPreview(world, action, heading, shownText) {
   if (!action || action.actor !== currentActor(world)) return null;
   const deal = action.phase === "enter" && wildernessSpread(world, action.actor);
-  const preview = action.phase === "pay-ferry" ? fare() : deal?.atDoor && expedition(deal);
+  const preview = action.phase === "pay-ferry" ? fare() : deal?.atDoor && !deal.claimed && expedition(deal);
   if (!preview) return null;
   const cards = document.createElement("div");
-  cards.dataset.wildernessSpread = "";
+  cards.dataset.wildernessSpread = action.phase;
   cards.setAttribute("role", "group");
   cards.setAttribute("aria-label", preview.title);
   for (const [role, title, art] of preview.choices) {
@@ -52,5 +50,7 @@ export function travelPreview(world, action, heading, shownText) {
     cards.append(card);
   }
   heading.before(cards);
-  return shownText(preview.message);
+  return preview.message
+    ? { note: shownText(preview.message) }
+    : { objective: shownText(preview.choices[0].slice(0, 2).join(": ")) };
 }

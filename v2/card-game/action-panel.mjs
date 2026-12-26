@@ -1,4 +1,4 @@
-import { travelPreview } from "./wilderness-spread-view.mjs";
+import { travelPreview, wildernessNote } from "./wilderness-spread-view.mjs";
 import { AJAX, AJAX_GRAVE, ajaxBuriedAtGrave, ajaxCrossing, POLYNICES_GRAVE, polynicesRitual } from "./rules.mjs";
 import { showActionBeatNote } from "./action-beat-note.mjs";
 import {
@@ -545,7 +545,6 @@ export function createActionPanel({
               noPlay ||
               ""
             ).replace(/\b(the|an?) (?:the|an?) /giu, "$1 "));
-    heading.hidden = !sentence;
     const play = !closed && !packAsk && !refused && only;
     // A Talk card keeps the conversation's own context card.
     const context = play?.kind === "talk" && !play.phase && (!questShown || questShown.unheard) &&
@@ -820,9 +819,9 @@ export function createActionPanel({
     }
     const note = document.querySelector(".action-beat-note");
     const travel = travelPreview(world, questAction?.action ?? play, heading, shownText);
-    let noteText = travel ?? guide?.note ?? context?.note ?? "";
-    if (!noteText && !closed && !rested && !price && chosen.length === 1)
-      noteText = questReminder(world, actor, chosen[0], visible);
+    let noteText = travel?.note ?? guide?.note ?? context?.note ?? "";
+    if (!travel && !noteText && !closed && !rested && !price && chosen.length === 1)
+      noteText = wildernessNote(world, actor, viewed) || questReminder(world, actor, chosen[0], visible);
     if (!closed && (viewed === AJAX_GRAVE || viewed === AJAX) && !masked(viewed) &&
         world.actors[actor].place === AJAX_GRAVE && world.actors[AJAX]?.fate?.state === "shade")
       noteText = "Bring Linen and the Camp’s Grave Tools here, then choose Bury on Ajax.";
@@ -852,7 +851,8 @@ export function createActionPanel({
       note: shownText(noteText),
       profileFor: !rested && !closed && !masked(viewed) && viewed,
     });
-    const text = abandonQuest ? "Discard this quest?" : sentence;
+    const text = travel?.objective ? "" : abandonQuest ? "Discard this quest?" : sentence;
+    heading.hidden = !text;
     writeActionMessage(
       heading.lastElementChild,
       text,
@@ -871,7 +871,7 @@ export function createActionPanel({
       ? [
           selectionName,
           minor?.title,
-          travel ?? context?.note,
+          travel?.objective ?? travel?.note ?? context?.note,
           shownText(lockShown?.text) || readout || shownText(hint),
         ]
           .filter(Boolean)
