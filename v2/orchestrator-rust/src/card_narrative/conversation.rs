@@ -744,6 +744,7 @@ pub(super) fn top_want(context: &Context, entity: &Entity) -> Option<String> {
 /// Words no prompt holds any more, or mechanics a learning fact holds,
 /// lowercased: a reply holding one reads a scaffold back, whatever its case.
 pub(super) const SCAFFOLD: &[&str] = &[
+    "what do you ask or offer now",
     "if it fits the conversation",
     "what i know:",
     "recent talk here",

@@ -262,6 +262,8 @@ pub(super) fn narrates_talk(sentence: &str) -> bool {
         .any(|tag| lead == *tag || lead.ends_with(&format!(" {tag}")))
     });
     let action = [
+        "i ask, ",
+        "i ask if ",
         "i look at ",
         "i gesture ",
         "they gesture ",

@@ -97,7 +97,7 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
     if !ready {
         return direction;
     }
-    direction.push_str("The lamp needs only darkness to shine. Current holdings override old offers. Leave out bargains, equipment advice and recaps. ");
+    direction.push_str("Use current holdings over old offers. Leave the automatic lighting and other equipment details unspoken. Speak about your plans or feelings. ");
     let owns = super::already_have(context, entity, "lamp");
     let asked = grounding::acting_avatar(context) != id;
     let wants = entity
@@ -118,7 +118,7 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
         (false, _, _) if holds && discussed(context, entity, Decision::Lead) =>
             "Your companion has the lamp now. Leave the walking order settled. Ask what they hope to find or what worries them. ",
         (false, _, _) if prior && holds =>
-            "Your companion has the lamp now. The handoff is over. Offer to lead or follow. ",
+            "Your companion has the lamp now. The handoff is over. Offer to go first or ask who should lead. ",
         (false, _, _) if holds =>
             "Your companion has the lamp. Ask where they want to take it. ",
         (false, true, _) if other == "moth" && !prior => "Find out whether they want to carry the lamp. ",
@@ -131,9 +131,17 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
 }
 
 pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &str) -> bool {
-    let Some(routes) = paths(context, entity) else {
+    if context.location != "station"
+        || context.channel
+        || context
+            .outcome
+            .as_ref()
+            .is_none_or(|o| o.card.kind != "talk")
+    {
         return false;
-    };
+    }
+    let paths = paths(context, entity);
+    let routes = paths.as_deref().unwrap_or_default();
     let lower = text.to_lowercase().replace('’', "'");
     let words: Vec<_> = lower
         .split(|c: char| !c.is_alphabetic())
@@ -167,28 +175,37 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
                 .iter()
                 .any(|e| mentions(&name(&e.id).to_lowercase(), noun))
     };
-    if words.windows(3).any(|w| {
-        matches!(
-            w[0],
-            "to" | "toward" | "towards" | "through" | "past" | "at" | "into" | "from" | "across"
-        ) && w[1] == "the"
-            && !known(w[2])
-            && !matches!(
-                w[2],
-                "dark"
-                    | "light"
-                    | "other"
-                    | "same"
-                    | "next"
-                    | "two"
-                    | "end"
-                    | "way"
-                    | "path"
-                    | "first"
-                    | "last"
-                    | "moment"
-            )
-    }) {
+    if paths.is_some()
+        && words.windows(3).any(|w| {
+            matches!(
+                w[0],
+                "to" | "toward"
+                    | "towards"
+                    | "through"
+                    | "past"
+                    | "at"
+                    | "into"
+                    | "from"
+                    | "across"
+            ) && w[1] == "the"
+                && !known(w[2])
+                && !matches!(
+                    w[2],
+                    "dark"
+                        | "light"
+                        | "other"
+                        | "same"
+                        | "next"
+                        | "two"
+                        | "end"
+                        | "way"
+                        | "path"
+                        | "first"
+                        | "last"
+                        | "moment"
+                )
+        })
+    {
         return true;
     }
     if !observations::fuel_satisfied(context, &entity.id)
@@ -201,6 +218,28 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
     } else {
         custody::visible_holder(context, &entity.id, "lamp")
     };
+    if holder.is_some_and(|who| who != entity.id)
+        && lower.split(['.', '!', '?', ';']).any(|part| {
+            let held = part
+                .trim()
+                .strip_prefix("i'm holding ")
+                .or_else(|| part.trim().strip_prefix("i'm carrying "))
+                .or_else(|| part.trim().strip_prefix("i have "));
+            held.is_some_and(|item| {
+                matches!(
+                    item.trim(),
+                    "the lamp" | "the empty lamp" | "the unlit lamp" | "your lamp"
+                )
+            })
+        })
+    {
+        return true;
+    }
+    if (lower.contains("i'll lead") && lower.contains("or you can follow"))
+        || (lower.contains("you lead") && lower.contains("or i can follow"))
+    {
+        return true;
+    }
     if holder == Some("moth")
         && context
             .outcome
@@ -265,8 +304,10 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
     }
     let opener = grounding::acting_avatar(context) == entity.id;
     if opener
-        && text.contains('?')
-        && decision(text).is_some_and(|topic| discussed(context, entity, topic))
+        && text.split_inclusive(['.', '!', '?']).any(|sentence| {
+            sentence.ends_with('?')
+                && decision(sentence).is_some_and(|topic| discussed(context, entity, topic))
+        })
     {
         return true;
     }
@@ -324,6 +365,25 @@ mod tests {
         ] {
             assert!(!unsupported(&c, pip, line), "{line}");
         }
+        let mut no_map = super::super::with_line(&c, "vale", "Will you carry the lamp?").unwrap();
+        no_map.entities[1].facts.clear();
+        for line in [
+            "I'll carry the lamp if you light it first.",
+            "I'll take it if you light it first.",
+        ] {
+            assert!(unsupported(&no_map, &no_map.entities[3], line), "{line}");
+        }
+        let vale = &no_map.entities[0];
+        assert!(unsupported(
+            &no_map,
+            vale,
+            "I'm holding the Empty lamp. Are you ready?"
+        ));
+        assert!(unsupported(
+            &no_map,
+            vale,
+            "I'll lead, or you can follow. Which do you want?"
+        ));
         let next = super::super::with_line(&c, "moth", "I'll follow with the lamp.").unwrap();
         let vale = &next.entities[0];
         assert!(focus(&next, vale, "moth").contains("walking order settled"));
@@ -333,6 +393,7 @@ mod tests {
             "Should I lead or would you like to?"
         ));
         assert!(!unsupported(&next, vale, "What do you hope to find there?"));
+        assert!(!unsupported(&next, vale, "I’ll lead. What worries you?"));
         c.entities[2].facts = vec!["Empty; unlit.".into()];
         assert!(!focus(&c, &c.entities[3], "vale").contains("lights itself"));
     }
