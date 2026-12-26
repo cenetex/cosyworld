@@ -155,11 +155,19 @@ pub(super) fn agrees(clause: &str) -> bool {
             | "of course"
             | "all right"
             | "sounds good"
+            | "i'd love to"
     )
 }
 
 pub(super) fn adds_to(heard: &str, reply: &str, from: &str, to: &str) -> bool {
-    if heard.ends_with('?') && agrees(&reply.trim_end_matches(['.', '!']).to_lowercase()) {
+    if heard.ends_with('?')
+        && agrees(
+            &reply
+                .trim_end_matches(['.', '!'])
+                .to_lowercase()
+                .replace('’', "'"),
+        )
+    {
         return true;
     }
     let known: Vec<_> = [heard, from, to].into_iter().flat_map(words).collect();
@@ -368,7 +376,7 @@ pub(super) fn short_assent(heard: &str, reply: &str, from: &str, to: &str) -> Op
     }
     let (answer, rest) = reply.split_once([',', '—', '–', '.'])?;
     let lead = answer.to_lowercase().replace('’', "'");
-    if !agrees(&lead) && lead != "i'd love to" {
+    if !agrees(&lead) {
         return None;
     }
     let rest = rest
@@ -579,6 +587,12 @@ mod tests {
 
     #[test]
     fn a_bargain_cannot_be_reassembled_from_earlier_lines() {
+        assert!(super::adds_to(
+            "Shall we walk?",
+            "I’d love to.",
+            "Vale",
+            "Pip"
+        ));
         let history = [
             "Pip, I'm still drawn to interesting routes and a decent bargain.".into(),
             "Fair bargains suit me, Pip. Behind the station, then.".into(),

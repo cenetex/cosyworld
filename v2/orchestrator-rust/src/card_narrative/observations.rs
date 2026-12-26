@@ -409,7 +409,9 @@ fn unsupported_item_condition(text: &str, context: &Context, speaker: &str) -> b
         let condition = ["warm", "hot", "warms", "heats", "scalding", "damp", "wet"]
             .into_iter()
             .find(|w| super::mentions(line, w));
-        let Some(condition) = condition else { return false };
+        let Some(condition) = condition else {
+            return false;
+        };
         let claim = ["is ", "'s ", "feels ", "still ", "gets ", "it "]
             .iter()
             .any(|lead| line.contains(&format!("{lead}{condition}")));
@@ -424,7 +426,7 @@ fn unsupported_item_condition(text: &str, context: &Context, speaker: &str) -> b
                 continue;
             };
             if !super::mentions(line, noun)
-                || !super::custody::visible_item(context, speaker, &item.id)
+                || !moisture && !super::custody::visible_item(context, speaker, &item.id)
             {
                 continue;
             }
@@ -927,6 +929,12 @@ mod tests {
         let mut hidden = scene.clone();
         hidden.covered.push("lamp".into());
         assert!(talk_matches(keep, &hidden, "vale"));
+        hidden.covered.push("cloth".into());
+        assert!(!talk_matches(
+            "The Black cloth is damp, Pip.",
+            &hidden,
+            "vale"
+        ));
         let mut lit = scene.clone();
         lit.outcome.as_mut().unwrap().observations[0].value = true;
         assert!(talk_matches(keep, &lit, "vale"));
