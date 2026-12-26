@@ -53,7 +53,7 @@ register(
   "hoppycat-",
   "red-thread-spool name-tag unfinished-prism context-seed concordance-compass meraki-brush loop-token fermata-clapper halfway-cup sketch",
 );
-register("willows-", "paddle rope map pipe");
+register("willows-", "paddle rope map pipe tarp");
 register("forest-", "wolfprint-charm");
 register("ratiradio-", "station-key red-beanie thermos raven-figurine glass portable-radio");
 register("wilderness-", "moss-locket tarn-compass cairn-idol sunken-astrolabe frostpine-crown");
@@ -119,6 +119,7 @@ export function keepsakeModel(id, variant = "") {
   else if (kind === "red-beanie" || kind === "frostpine-crown") grip = headwear(form, kind);
   else if (kind === "portable-radio" || kind === "lunch-tray") grip = boxed(form, kind);
   else if (kind === "shears") grip = shears(form);
+  else if (kind === "tarp") grip = folded(form);
   return { triangles, paths, grip: grip ?? [0, 0.5, 0] };
 }
 
@@ -897,6 +898,13 @@ function ring({ mark, turn, hoop, circle, bead, star, loop }, kind) {
     bead(0, 0.414, 0.061, 0.068, gold);
   }
   return [0, rope ? 0.699 : 0.874, 0];
+}
+
+function folded({ box, mark }) {
+  for (let i = 0; i < 3; i++) box(0, 0.1 + i * 0.11, 0, 0.45 - i * 0.02, 0.1, 0.2, jade);
+  for (const d of sides)
+    mark([[0.22 * d, 0.1, 0.206], [0.22 * d, 0.43, 0.206], [0.22 * d, 0.43, -0.206]], flax, 8);
+  return [0, 0.43, 0];
 }
 
 function pipe({ mark, turn }) {
