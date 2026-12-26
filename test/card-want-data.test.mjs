@@ -14,6 +14,7 @@ import {
   tradeDecision,
   valueOf,
 } from "../v2/card-game/motives.mjs";
+import { act } from "./helpers/play.mjs";
 
 const hub = ["vale", "moth", "keeper"];
 const keepsPlayObject = (id) =>
@@ -239,5 +240,27 @@ describe("want data", () => {
     ).toMatchSnapshot();
     expect(Object.keys(tastes).slice(0, 3)).toEqual(hub);
     expect(decisions()).toMatchSnapshot();
+  });
+});
+
+describe("things that wait for a traveler", () => {
+  const waiting = Object.entries(packThings).filter(([id, thing]) =>
+    id.startsWith("ruby-high-") && thing.reservedUntil);
+
+  it.each([1, 23, 77])("stay where they start while the traveler only waits, seed %i", (seed) => {
+    let s = createWorld({ seed, opening: false });
+    s.crossings["station-ruby-high-courtyard"].discovered = true;
+    for (let turn = 0; turn < 30; turn++) s = act(s, { kind: "wait" });
+    expect(waiting.length).toBeGreaterThanOrEqual(3);
+    for (const [id, thing] of waiting) expect(s.items[id].holder, id).toBe(thing.holder);
+  });
+
+  it("can each be taken where they lie", () => {
+    for (const [id, thing] of waiting) {
+      const s = createWorld({ seed: 23, opening: false });
+      s.crossings["station-ruby-high-courtyard"].discovered = true;
+      s.actors.vale.place = thing.holder;
+      expect(act(s, { kind: "take", item: id }).items[id].holder).toBe("vale");
+    }
   });
 });
