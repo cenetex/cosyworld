@@ -20,7 +20,7 @@ const mix = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(
   parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t,
 ).toString(16).padStart(2, "0")).join("");
 
-export function woodlandWorld(g, { id, seed, painting = "", oak, night }) {
+export function woodlandWorld(g, { id, seed, painting = "", oak, night, tent }) {
   const { block, triangle, quad, turn, stroke, stone, roll, tree, light } = atelier(
     g,
     samples(seed, id)("woodland"),
@@ -531,7 +531,22 @@ export function woodlandWorld(g, { id, seed, painting = "", oak, night }) {
         );
     }
   }
-  if (camp) {
+  if (camp && !tent) {
+    const pole = (from, to) => stroke([from, to], "#b98a54", 11);
+    pole([-.65, 3.18, -1.8], [-.65, 3.18, -4.7]);
+    for (const z of [-1.8, -4.7])
+      for (const s of [-1, 1]) pole([-.65 + .95 * s, .6, z], [-.65 - .14 * s, 3.42, z]);
+    const bedroll = (x, w, r, k) => {
+      const at = (end, i) => [x + end * w / 2, .65 + r + Math.sin(i * tau / 9) * r, -1.55 + Math.cos(i * tau / 9) * r];
+      for (let i = 0; i < 9; i++) {
+        quad(at(-1, i), at(1, i), at(1, i + 1), at(-1, i + 1), k);
+        for (const end of [-1, 1]) triangle([x + end * w / 2, .65 + r, -1.55], at(end, i), at(end, i + 1), i % 2 ? "#4c5c40" : "#8f9c70");
+      }
+    };
+    bedroll(.3, 1.3, .21, "#76905f");
+    for (const x of [-.05, .65]) bedroll(x, .13, .23, "#d9a560");
+  }
+  if (camp && tent) {
     for (const s of [-1, 1]) {
       quad(
         [-0.65, 3.18, -1.8],
@@ -561,6 +576,8 @@ export function woodlandWorld(g, { id, seed, painting = "", oak, night }) {
       [1, 0.65, -1.9],
       painting.includes("pressure") ? "#6b2f32" : "#3c2531",
     );
+  }
+  if (camp) {
     turn(
       fireX,
       1,

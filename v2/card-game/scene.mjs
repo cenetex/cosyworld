@@ -1,6 +1,6 @@
 import { aetherShade, wildernessDoorOpen } from "./rules.mjs";
 import { solarForm } from "./solar-forms.mjs";
-import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, LISTENER, sceneChanges, corpseAt, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine, isForm, packOf, artBack, artShape } from "./rules.mjs";
+import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, LISTENER, sceneChanges, corpseAt, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine, isForm, packOf, artBack, artShape, packThings } from "./rules.mjs";
 
 import { daylightBackdrop, locationDaylight } from "./daylight.mjs";
 import { avatarImage } from "./scarves.mjs";
@@ -637,7 +637,8 @@ export function sceneStaging(
   // Things lying in this place rest on the floor behind the cast. The hand
   // keeps every one of them; the stage shows only the first few.
   const lying = items
-    .filter((item) => item.holder === locationId && entityActive(world, item.id) && !floorCovered(item.id));
+    .filter((item) => item.holder === locationId && entityActive(world, item.id) && !floorCovered(item.id) &&
+      packThings[item.id]?.builds !== locationId);
   const lead = lying.findIndex(({ id }) => id === floorLead);
   if (lead > 0) lying.unshift(...lying.splice(lead, 1));
   lying.length = Math.min(lying.length, FLOOR_SPOTS.wide.length);

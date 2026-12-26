@@ -424,7 +424,7 @@ function readStagedNext(s, id, previous) {
     )
     .map((entry) => ({
       ...entry,
-      rank: mixed(runHash(s, `staged:${id}:${entry.index}:${day}`)),
+      rank: packPeople[id]?.wantsInOrder ? entry.index : mixed(runHash(s, `staged:${id}:${entry.index}:${day}`)),
     }))
     .sort(stagedOrder);
   return entries.length ? heldWant(s, entries[0].want) : fallback;

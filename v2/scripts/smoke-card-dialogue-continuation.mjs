@@ -19,11 +19,13 @@ try {
     world.actors.vale.place = "attic";
     world.items.cloth.holder = "vale";
     Object.assign(world.items.lamp, { holder: "attic", lit: true, fuel: 12 });
-    for (const [kind, target] of [["move", "forest-cottage"], ["talk", "rati"], ["move", "forest-garden"], ["wait"], ["move", "forest-trail"]]) {
+    for (const [kind, target] of [["move", "forest-cottage"], ["talk", "rati"], ["move", "forest-garden"], ["move", "forest-oak"], ["talk", "oak"], ["move", "forest-garden"], ["move", "forest-trail"]]) {
+      if (target === "oak") world.actors.whiskerwind.place = "forest-oak";
       const action = legalActions(world).find((a) => a.kind === kind && (!target || a.target === target));
       assert.ok(action, `${kind} ${target}`);
       world = play(world, action).state;
     }
+    world.actors.skull.place = "forest-trail";
     world.items.lamp.holder = "vale";
     world.actors.vale.heldItem = "lamp";
     addLog(world, "Vale", "I have arrived.", { generated: true, kind: "dialogue", actorId: "vale", entityId: "vale", locationId: "forest-trail" });

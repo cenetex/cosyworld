@@ -1,7 +1,7 @@
 {
   "pack": "willows",
   "name": "The Willows",
-  "revision": 13,
+  "revision": 14,
   "entry": "willows-landing",
   "entries": [
     {
@@ -402,8 +402,44 @@
     "wants": [
       {
         "avatar": "willows-swede",
+        "kind": "place",
+        "target": "willows-camp",
+        "items": [
+          "willows-rope"
+        ]
+      },
+      {
+        "avatar": "willows-swede",
+        "kind": "place",
+        "target": "willows-landing",
+        "items": [
+          "willows-paddle"
+        ]
+      },
+      {
+        "avatar": "willows-swede",
+        "kind": "place",
+        "target": "willows-camp",
+        "items": [
+          "willows-tarp"
+        ]
+      },
+      {
+        "avatar": "willows-swede",
+        "kind": "item",
+        "target": "willows-pipe",
+        "items": []
+      },
+      {
+        "avatar": "willows-swede",
         "kind": "item",
         "target": "willows-map",
+        "items": []
+      },
+      {
+        "avatar": "willows-swede",
+        "kind": "place",
+        "target": "pond",
         "items": []
       },
       {
@@ -440,6 +476,13 @@
         "id": "willows-rope",
         "name": "Rope",
         "holder": "willows-camp",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "willows-tarp",
+        "name": "Tarp",
+        "holder": "willows-thicket",
         "consumedBy": [],
         "readBy": []
       },
@@ -496,6 +539,12 @@
         "resident:willows-vodnik"
       ],
       "want:willows-swede": [
+        "item:willows-paddle",
+        "item:willows-rope",
+        "item:willows-tarp",
+        "place:pond",
+        "place:willows-camp",
+        "place:willows-landing",
         "resident:willows-swede"
       ],
       "want:willows-vodnik": [

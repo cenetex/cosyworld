@@ -53,7 +53,7 @@ register(
   "hoppycat-",
   "red-thread-spool name-tag unfinished-prism context-seed concordance-compass meraki-brush loop-token fermata-clapper halfway-cup sketch",
 );
-register("willows-", "paddle rope map pipe");
+register("willows-", "paddle rope map pipe tarp");
 register("forest-", "wolfprint-charm");
 register("ratiradio-", "station-key red-beanie thermos raven-figurine glass portable-radio");
 register("wilderness-", "moss-locket tarn-compass cairn-idol sunken-astrolabe frostpine-crown");
@@ -118,6 +118,7 @@ export function keepsakeModel(id, variant = "") {
   else if (kind === "mask" || kind === "cairn-idol" || kind === "raven-figurine") grip = figurine(form, kind);
   else if (kind === "red-beanie" || kind === "frostpine-crown") grip = headwear(form, kind);
   else if (kind === "portable-radio" || kind === "lunch-tray") grip = boxed(form, kind);
+  else if (kind === "tarp") grip = foldedTarp(form);
   else if (kind === "shears") grip = shears(form);
   return { triangles, paths, grip: grip ?? [0, 0.5, 0] };
 }
@@ -897,6 +898,22 @@ function ring({ mark, turn, hoop, circle, bead, star, loop }, kind) {
     bead(0, 0.414, 0.061, 0.068, gold);
   }
   return [0, rope ? 0.699 : 0.874, 0];
+}
+
+function foldedTarp({ box, mark, ribbon, sheet, bead }) {
+  const waxed = ["#45432f", "#565339", "#6b6646"], thread = "#b98f55";
+  for (const [i, color] of waxed.entries()) {
+    const y = i * .118, w = .46 - i * .012, d = .31 - i * .01;
+    box(.008 * (i % 2 ? 1 : -1), y, 0, w, .104, d, color);
+    ribbon([[-w + .02, y + .083, d + .004], [0, y + .078, d + .006], [w - .02, y + .083, d + .004]], thread, .007);
+    mark([[-w, y + .104, d], [w, y + .104, d]], gleam, 2.6);
+  }
+  const flap = sheet((u, v) => [
+    .06 + .34 * u, .345 + .035 * v + .08 * Math.sin(Math.PI * u) * v, .29 - (.36 - .1 * u) * v,
+  ], "#8a8259", .024, 8, 4);
+  mark(series(9, i => flap(i / 8, .1)), thread, 3);
+  for (const u of [.12, .88]) bead(...flap(u, .16, .012), .02, gold);
+  return [0, .3, 0];
 }
 
 function pipe({ mark, turn }) {

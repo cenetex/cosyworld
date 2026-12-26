@@ -14309,6 +14309,15 @@
       "phone": "assets/optimized/phone/png/willows/rope.webp",
       "phoneHash": "5ec3279b3fde683f9b7b67da07a4fff64e64f259afcd91f69106e2367d1c3179"
     },
+    "assets/willows/sheet.png": {
+      "sourceHash": "8eedda5b40290ae4ed32d2af1ad1a2a9dac9f3bf7a80701558d21b19fc60a4f0",
+      "stage": "assets/optimized/stage/png/willows/sheet.webp",
+      "stageHash": "210e29baa2f68e38eb572913cb556a753d35b034a0a9aab40b7315eab675694e",
+      "card": "assets/optimized/card/png/willows/sheet.webp",
+      "cardHash": "b84f6f237a9589fce610c2fc882c132a1eb7e654387c2bd618083b697622e540",
+      "phone": "assets/optimized/phone/png/willows/sheet.webp",
+      "phoneHash": "4b6289309542eb88194984b2a7d3ea0edbc70526aa9892f794d01c8fa6e0bbea"
+    },
     "assets/willows/swede-listening-uncanny.webp": {
       "sourceHash": "1a4438993356470e6ca0d1ff9199ceeae3d0ecc9ea9091c689993ab132763cba",
       "stage": "assets/willows/swede-listening-uncanny.webp",
