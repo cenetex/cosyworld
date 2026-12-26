@@ -4,7 +4,7 @@ import { DEPTH_MONSTERS, WILDERNESS_MONSTER_IDS } from "./wilderness-monsters.mj
 import { changeWatchHolder } from "./watch.mjs";
 import {
   dealWoodland, describeWoodland, dropWoodlandKey, isWoodlandCarrier, openWoodland,
-  reservedWoodlandPrize, settleWoodland, startWoodland, validWoodland, woodlandDoor, woodlandPlays,
+  reservedWoodlandPrize, settleWoodland, startWoodland, validWoodland, woodlandClue, woodlandDoor, woodlandPlays,
 } from "./wilderness-spread.mjs";
 import { journeyRooms, wildernessCrossing, wildernessStarterDoor, wildernessStarterOrb } from "./journey-rooms.mjs";
 export { journeyRooms } from "./journey-rooms.mjs";
@@ -738,6 +738,8 @@ export function wildernessScenery(s, place, actor) {
       } else {
         lines.push(`Depth ${layer.depth} clearing — the way is clear.`);
       }
+      const clue = woodlandClue(s, actor);
+      if (clue) lines.push(clue);
     }
   }
   const owner = markedTrail(s, place);
@@ -1109,7 +1111,8 @@ export function applyWildernessAction(s, a, { transfer }) {
     markCrossed(s, from, a.target);
     const layer = journey.stops[0];
     moveActor(s, actor, layer.room);
-    return `${who} enters ${nameOf(layer.room)} (Depth 1).${arriveAtStop(s, actor, layer)}`;
+    const arrival = `${who} enters ${nameOf(layer.room)} (Depth 1).${arriveAtStop(s, actor, layer)}`;
+    return [arrival, woodlandClue(s, actor)].filter(Boolean).join(" ");
   }
 
   const leader = rescue?.owner ?? actor;
@@ -1123,7 +1126,7 @@ export function applyWildernessAction(s, a, { transfer }) {
       return `${nameOf(layer.monster)} is already fighting in another clearing.`;
     }
     if (!s.standoffs.some((c) => c.location === layer.room)) openWildStandoff(s, actor, monster, layer.room);
-    return `${who} steps forward to fight ${nameOf(layer.monster)}!`;
+    return `${who} steps forward to fight ${nameOf(monster)}!`;
   }
 
   if (a.phase === "backtrack") {
@@ -1134,7 +1137,7 @@ export function applyWildernessAction(s, a, { transfer }) {
   }
   if (a.phase === "unlock-carving") {
     openWoodland(s, exp);
-    return `${who} opens the carving with ${theName(exp.spread.key)}. ${theName(exp.spread.prize)} lies in the clearing.`;
+    return `${who} opens the carving with ${theName(exp.spread.key)}. ${woodlandClue(s, actor)}`;
   }
   if (a.phase === "descend") {
     const nextDepth = layer.depth + 1;

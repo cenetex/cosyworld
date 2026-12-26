@@ -54,6 +54,15 @@ describe("action captions", () => {
     });
     expect(tapPrompt("Give", false)).toEqual({ hint: "Finish", label: "Finish reading" });
   });
+  it("shows the wilderness objective once and keeps the full accessible label", () => {
+    for (const [phase, label, verb] of [
+      ["engage-carrier", "Fight Scree Harpy for the Frostpine Crown", "Fight"],
+      ["unlock-carving", "Open the Earth Door carving with the Frostpine Crown", "Open"],
+    ]) {
+      const action = { kind: "expedition", phase, label };
+      expect(tapPrompt(actionTapVerb(action, label), true, label)).toEqual({ hint: verb, label });
+    }
+  });
   it("reads a move by its fixed verb", () => {
     const move = { kind: "move", target: "attic" };
     expect(actionTapVerb(move, "Travel")).toBe("Travel");

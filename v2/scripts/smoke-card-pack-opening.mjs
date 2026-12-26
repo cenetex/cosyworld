@@ -42,7 +42,6 @@ import {
   instantScrollIntoView,
   labelProblems,
   playReadyAction,
-  raiseFromPile,
   selectCard,
   settleHand,
   tapCard,
@@ -730,7 +729,7 @@ const tarotFaces = (page) =>
   await playReadyAction(page, "give");
   await settleHand(page);
   const offer = page.locator('#hand .want-card[aria-label="Accept spread from the Listener"]');
-  await raiseFromPile(page, "listener", offer);
+  await offer.waitFor();
   assert.deepEqual(
     await tarotFaces(page),
     [],

@@ -25,15 +25,14 @@ const gathered = (place = "station") => {
 const play1 = (s, pick) => play(s, legalActions(s).find(pick)).state;
 
 describe("the quest card behind a resident", () => {
-  it("shows only a locked back for both the invitation and the unfinished story", () => {
+  it("shows the playable invitation and keeps the unfinished story locked", () => {
     const s = talk(gathered("pond"), "moth");
     const invitation = tableQuests(s, "vale", ["moth"])[0].quest;
     const accepted = play1(s, a => a.kind === "accept" && a.holder === "moth");
     const held = levelCards(accepted, "vale").find(q => q.target === "arcanum-0");
-    for (const q of [invitation, held]) {
-      expect(q.instruction).toContain("Pip");
-      expect(questSceneView(s, q, () => true)).toEqual({ kind: "arcanum", art: tarotBack("locked") });
-    }
+    expect(questSceneView(s, invitation, () => true)).toMatchObject({ kind: "person", target: "moth", verb: "Help" });
+    expect(questSceneView(s, held, () => true)).toEqual({ kind: "arcanum", art: tarotBack("locked") });
+    expect(createQuestTable()(s, "vale", ["moth"])[0].quest.target).toBe("lamp");
   });
 
   it("previews how to learn a request without learning or accepting it", () => {
@@ -42,6 +41,10 @@ describe("the quest card behind a resident", () => {
     expect(offerWords(quest)).toBe("Wait here to learn what’s missing");
     expect(quest.target).toBe(entry.owner);
     expect(entry.quest).toBeNull();
+    const wait = { actor: "vale", kind: "wait" };
+    const other = [{ ...wait, sleep: true }, { ...wait, guards: true }, { ...wait, actor: "moth" }];
+    expect(pickedQuestAction(quest, other)).toBeNull();
+    expect(pickedQuestAction(quest, [...other, wait])).toMatchObject({ action: wait, tap: "Reveal" });
   });
 
   it("offers Talk only for the unheard resident and their legal conversation", () => {
@@ -54,7 +57,7 @@ describe("the quest card behind a resident", () => {
     const pick = pickedQuestAction(quest, legal);
     expect(pick).toMatchObject({ tap: "Reveal", action: { kind: "talk", target: entry.owner } });
     expect(pickedQuestAction(quest, legal.filter(a => a.key !== pick.action.key))).toBeNull();
-    expect(pickedQuestAction({ ...quest, kind: "place" }, legal)).toBeNull();
+    expect(pickedQuestAction({ ...quest, kind: "place" }, [pick.action])).toBeNull();
     const greeting = pickedQuestAction({ ...quest, key: `offer:${entry.owner}:talk` }, legal);
     expect(greeting.action.requestOwner).toBeUndefined();
     expect(pick.action.requestOwner).toBe(entry.owner);
@@ -109,12 +112,13 @@ describe("the player's quest cards in the hand", () => {
     actor: "vale", own: ids, picked: false, selected: ["vale"], table: [], ...options,
   });
 
-  it("keeps exactly one face up as the stack cycles, including after reselecting the top", () => {
+  it("keeps every real card visible and in order regardless of selection", () => {
     for (const picked of [false, ...ids]) {
       const at = pile({ picked });
-      const top = picked || ids[0];
-      expect(ids.filter(id => at(id).shown)).toEqual([top]);
-      expect(at(top)).toMatchObject({ top: true, under: 2, open: false, next: ids[(ids.indexOf(top) + 1) % ids.length] });
+      expect(ids.filter(id => at(id).shown)).toEqual(ids);
+      ids.forEach((id, index) => expect(at(id)).toMatchObject({
+        chosen: id === picked, index, count: ids.length, under: 0, next: null,
+      }));
     }
     expect(ids.some(id => pile({ selected: [] })(id).shown)).toBe(false);
   });

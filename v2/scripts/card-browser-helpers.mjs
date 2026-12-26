@@ -447,20 +447,13 @@ export async function playReadyAction(page, kind) {
   const action = await finishActionCaption(page, kind);
   await action.click();
 }
-export async function raiseFromPile(page, holder, card) {
-  await card.waitFor({ state: "attached" });
-  const pile = page.locator(`#hand .want-frame[data-holder="${holder}"]`);
-  for (let i = 2 * (await pile.count()); i > 0 && !(await card.isVisible()); i--)
-    await tapCard(page.locator(`#hand .want-frame[data-holder="${holder}"]:not([hidden]) > .want-card`).first());
-  await card.waitFor();
-}
 export async function choosePersonCard(page, person) {
   const card = page.locator(
     `#hand .want-frame:is([data-quest-id="offer:${person}:talk"], [data-quest-id="offer:${person}"]) > .want-card[data-unrevealed="true"]`,
   );
   if ((await page.locator(`#hand [data-card="${person}"]`).getAttribute("aria-pressed")) !== "true")
     await selectCard(page, person);
-  await raiseFromPile(page, person, card);
+  await card.waitFor();
   if ((await card.getAttribute("aria-pressed")) !== "true") await tapCard(card);
   return card;
 }
@@ -596,7 +589,7 @@ export function labelProblems({
         problems.push(`${id} has the wrong lock label`);
       continue;
     }
-    if (card.dataset.unrevealed === "true" || card.matches('.want-card:not([data-want="arcanum"])[data-picked="false"]')) {
+    if (card.dataset.unrevealed === "true") {
       if (shown.length) problems.push(`${id} face-down card shows a label`);
       continue;
     }

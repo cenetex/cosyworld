@@ -22,12 +22,12 @@ const walk = (s, target) => act(s, { kind: "move", target, item: null });
 const help = (s, target) => act(s, { kind: "assist", target });
 
 describe("a traveler's level arc", () => {
-  it("folds large stacks without losing the count or counting the active card twice", () => {
+  it("shows seals without adding cards to the fan", () => {
     const stack = { phase: "helping", required: 21, seals: 3, layers: 18 };
-    expect(questFan(stack)).toEqual({ seals: "3/21", layers: 18, depth: 4 });
+    expect(questFan(stack)).toEqual({ seals: "3/21" });
     expect(questFan({ ...stack, layers: undefined, assisting: "moth" })).toEqual(questFan(stack));
     expect(questLabel(stack, false, "Help Pip")).toContain("3 of 21 seals");
-    expect(questFan({ ...stack, seals: 20, layers: 1 })).toEqual({ seals: "20/21", layers: 1, depth: 1 });
+    expect(questFan({ ...stack, seals: 20, layers: 1 })).toEqual({ seals: "20/21" });
   });
 
   it("exposes the cause, a single legal play, and then the need for fresh rest", () => {
@@ -41,12 +41,12 @@ describe("a traveler's level arc", () => {
     expect(step.note).toMatch(/0 of 2 seals .*station/iu);
     expect(pickedQuestAction(active, choices, helping.revision, null, step).action.kind).toBe("unassist");
     const first = walk(helping, "station");
-    expect(questFan(playerQuestCards(first)[0])).toEqual({ seals: "1/2", layers: 1, depth: 1 });
+    expect(questFan(playerQuestCards(first)[0])).toEqual({ seals: "1/2" });
     const s = reload(walk(walk(help(first, "station"), "pond"), "station"));
     const [goal] = playerQuestCards(s);
     expect(goal).toMatchObject({ phase: "personal", target: "behind-station", seals: 2, required: 2 });
     expect(goal.layers).toBeUndefined();
-    expect(questFan(goal)).toEqual({ depth: 1 });
+    expect(questFan(goal)).toEqual({});
     expect(questHeading(goal)).toBe("Personal");
     expect(questCaption(goal)).toMatch(/^Return to .*station/iu);
     expect(questCaption(goal, true)).not.toMatch(/station/iu);

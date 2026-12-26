@@ -34,3 +34,20 @@
   [data-wilderness-spread] strong { font-size: 12px; }
   [data-wilderness-spread] small { font-size: 10px; }
 }
+
+[data-wilderness-spread="enter"] { margin: 0; }
+[data-wilderness-spread="enter"] figure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 18px);
+  background: none;
+  text-align: left;
+}
+[data-wilderness-spread="enter"] img {
+  width: auto;
+  height: clamp(52px, 9dvh, 82px);
+  filter: drop-shadow(0 2px 6px #0009);
+}
+[data-wilderness-spread="enter"] small { font-size: 13px; }
+[data-wilderness-spread="enter"] strong { font-size: clamp(17px, 2vw, 23px); }

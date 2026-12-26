@@ -1,5 +1,5 @@
 import stories from "./arc-stories.json" with { type: "json" };
-import { STARTER, currentActor, earnedTrust, carried, heldItem, nameOf, theName, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, tarotLevels, unlockedOf, homeOf } from "./rules.mjs";
+import { STARTER, firstFoolSlot, currentActor, earnedTrust, carried, heldItem, nameOf, theName, standoffFor, humanAvatar, levelOf, arcanaCards, recordOf, tarotLevels, unlockedOf, homeOf } from "./rules.mjs";
 import { MINOR_ARCANA, MINOR_RANKS, MINOR_SUITS, minorCard, minorChart, minorProgress, copiesForLevel, accomplishments, foolInscription, memoryMinor, receiptMinor } from "./rules.mjs";
 import { avatarImage } from "./scarves.mjs";
 import { playerGraveArt, playerShadeArt } from "./player-fate-art.mjs";
@@ -20,6 +20,7 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
   const actor = currentActor(world), person = world.actors[actor];
   const minors = minorChart(world, actor);
   const level = levelOf(world, actor), record = recordOf(world, actor);
+  const first = firstFoolSlot(world, actor, record);
   const owned = new Set(unlockedOf(world, actor));
   const spread = new Map(record.spread.filter((slot, index) => index !== withheldTarot && !(slot.dream && (slot.face === "down" || slot.face === "locked"))).map((slot) => [slot.card, slot]));
   const ids = Object.keys(arcanaCards).sort((a, b) => arcanaCards[a].number - arcanaCards[b].number);
@@ -42,6 +43,7 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
     const collected = owned.has(id) ? face(id) : null;
     if (collected) cards.push(collected);
     if (!slot) return collected ? { ...collected, state: "collected" } : { state: "unknown" };
+    if (slot === first && slot.face === "down") return { state: "unlocked", art: TAROT_BACK };
     if (["down", "locked"].includes(slot.face))
       return { state: "locked", art: TAROT_LOCKED_BACK };
     if (!collected && !known(`tarot:${actor}:${id}`))
@@ -130,12 +132,12 @@ export function characterSheet(world, { known = () => false, withheldTarot, capt
       key: quest.key,
       ...reading(revealedMinor(quest, visible)),
       ...(quest.phase ? { detail: caption(questDetail(quest, visible)) } : {}),
-      picture: quest.layers || (quest.kind === "arcanum" && !known(quest.key) && !owned.has(quest.target))
+      picture: quest.kind === "arcanum" && !quest.turnable && !known(quest.key) && !owned.has(quest.target)
         ? { kind: "arcanum", art: tarotBack(quest.face, quest.dream) }
         : questCardView(quest, scene, visible),
       heading: quest.offer ? label(quest.offer, "A request")
         : quest.choice ? questHeading(quest)
-        : quest.turnable ? "Turn over a tarot card"
+        : quest.turnable ? "Reveal"
         : quest.face === "down" ? "Unlock a tarot card"
         : quest.face === "locked" ? "New tarot quest"
         : quest.face === "reward" ? "Ready to collect"

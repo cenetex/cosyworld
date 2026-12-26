@@ -188,14 +188,12 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
 /* Requests fan left of their owner. Readings keep their full-size art. */
 #hand > .want-frame:not([data-want="arcanum"]) {
   --frame-width: var(--quest-width);
-  height: calc(var(--card-height) / 2);
+  --quest-height: calc(var(--card-height) / 2);
+  height: auto;
   align-self: flex-start;
   top: var(--quest-inset);
   margin-right: var(--quest-gap);
-  --quest-depth: 0;
-  --quest-angle: min(4deg, 16deg / max(1, var(--quest-depth)));
-  --layers-width: calc(var(--level-width, 0px) + min(var(--quest-depth), 4) * var(--card-height) * 0.031 + var(--quest-depth) * 2px);
-  margin-left: var(--layers-width);
+  margin-left: 0;
   rotate: 0deg;
   transform-origin: right top;
   filter: none;
@@ -204,24 +202,25 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
    Each fan step leans 1.2 degrees around a pivot at 120% of the card height. */
 #hand > .card-frame:not([hidden]) ~ .want-frame:not([data-want="arcanum"]) {
   --lean: calc(clamp(0, var(--fan-at) - 1, 4) * var(--card-height) * .025);
-  margin-left: calc(5px + var(--lean) + var(--layers-width) - var(--tucked, 0px));
+  margin-left: calc(5px + var(--lean) - var(--tucked, 0px));
 }
-/* The level edge shares the tap, so more of the tarot back can stay tucked. */
-#hand :is(.want-frame[data-level-base], .quest-fold:not(:empty)) {
-  --quest-shift: calc(var(--quest-width) * .4);
-  --quest-peek: translateX(var(--quest-shift)) rotate(-9deg);
+#hand .quest-fold:not(:empty) {
   --quest-rim: 18px;
-  --level-width: var(--quest-rim);
 }
 #hand > .want-frame:not([data-want="arcanum"])[data-raised="false"] {
   --quest-pose: var(--quest-peek);
   --tucked: var(--quest-shift);
 }
+#hand > .want-frame:not([data-want="arcanum"], [data-fan-count])[data-raised="false"]:has(> [data-unrevealed="false"]) {
+  --frame-width: max(56px, var(--quest-width));
+  --quest-peek: none;
+  --tucked: 0px;
+}
 /* Bring the open quest over its owner's left edge as it turns upright. */
-#hand > .want-frame:not([data-want="arcanum"])[data-raised="true"]:has(~ [data-quest-owner]:not([hidden])) {
+#hand > .want-frame:not([data-want="arcanum"], [data-fan-count])[data-raised="true"]:has(~ [data-quest-owner]:not([hidden])) {
   --frame-width: max(64px, var(--quest-width));
-  height: clamp(var(--card-height) / 2, 96px, var(--card-height) - var(--quest-top, 29px));
-  --tucked: calc(var(--quest-gap) + var(--quest-width) / 2);
+  --quest-height: clamp(var(--card-height) / 2, 96px, var(--card-height) - var(--quest-top, 29px));
+  --tucked: calc(var(--quest-gap) + var(--frame-width) / 2);
   --quest-pose: translate(var(--tucked), calc(var(--quest-top, 29px) - var(--quest-inset)));
   z-index: 4;
 }
@@ -229,9 +228,16 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
 #hand > [data-quest-owner] > .card .name {
   padding-right: 10px;
 }
-#hand .want-frame:not([data-want="arcanum"])[data-raised="false"] > .place-edge {
-  pointer-events: auto;
-  cursor: pointer;
+#hand > .want-frame[data-fan-count]:not([data-want="arcanum"])[data-raised] {
+  --frame-width: clamp(56px, (100vw - var(--card-width) - 60px) / var(--fan-count), var(--quest-width));
+  --tucked: 0px;
+  --quest-peek: rotate(clamp(-2deg, var(--fan-position) * 3deg, 2deg));
+  margin-inline: 2px 5px;
+  transform-origin: center bottom;
+}
+#hand > .want-frame[data-fan-count]:not([data-want="arcanum"])[data-raised="true"] {
+  --quest-height: max(96px, var(--card-height) / 2);
+  --quest-pose: translateY(-8px);
 }
 #hand:has(> [data-quest-owner]) {
   scroll-snap-type: none;
@@ -247,16 +253,14 @@ body .play-dock .hand-wrap #hand.hand > .card-frame:is([data-quest-owner], .want
 #hand .want-frame:not([data-want="arcanum"])[data-raised="true"] > .want-card {
   outline-color: #fff4d4;
 }
-#hand .want-frame:not([data-want="arcanum"]) > .place-edge {
-  transform-origin: 50% 90%;
-  box-shadow: 0 1px 3px #0006;
-}
 #hand .want-frame[data-seals]::after {
   content: attr(data-seals);
+  right: 2px;
+}
+#hand .want-card > .quest-level.level-base, #hand .want-frame[data-seals]::after {
   position: absolute;
-  bottom: 3px;
-  left: 3px;
-  z-index: 2;
+  bottom: 2px;
+  z-index: 3;
   padding: 2px 4px;
   border: 1px solid #d9bb8699;
   border-radius: 5px;
@@ -266,8 +270,15 @@ body .play-dock .hand-wrap #hand.hand > .card-frame:is([data-quest-owner], .want
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
-#hand .want-frame:not([data-want="arcanum"])[data-raised="false"] .want-card > :not(.card-back) {
-  visibility: hidden;
+#hand .want-card > .quest-level.level-base {
+  left: 50%;
+  translate: -50%;
+  white-space: nowrap;
+  font: bold 9px/1 Georgia, serif;
+  color: #f4db9d;
+}
+#hand .want-frame[data-seals] .quest-level.level-base {
+  bottom: 19px;
 }
 #hand .quest-fold {
   background: var(--card-back) center / cover no-repeat, #181612;
@@ -280,17 +291,32 @@ body .play-dock .hand-wrap #hand.hand > .card-frame:is([data-quest-owner], .want
   transform: translateX(calc(-1 * var(--quest-rim)));
   background: linear-gradient(to right, #141724 var(--quest-rim), transparent var(--quest-rim)), var(--card-back) center / cover no-repeat, #181612;
 }
-#hand .want-frame:not([data-want="arcanum"]) > :is(.card, .place-edge),
+#hand .want-frame:not([data-want="arcanum"]) > .card,
 #hand .quest-fold {
   border-radius: 7px;
 }
+#hand .want-frame:not([data-want="arcanum"]) > .want-card {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-height: var(--quest-height);
+}
 #hand .want-frame:not([data-want="arcanum"]) .quest-head {
+  position: relative;
+  flex: none;
   justify-content: center;
   text-align: center;
   padding: 6px 1px 14px;
   font-size: clamp(10px, calc(var(--card-height) * 0.052), 12px);
+  line-height: 1.1;
   letter-spacing: 0;
   gap: 0;
+}
+#hand .want-frame:has(.quest-level.level-base) .quest-head {
+  margin-bottom: 6px;
+}
+#hand .want-frame[data-seals] .quest-head {
+  margin-bottom: 23px;
 }
 #hand .want-frame:not([data-want="arcanum"]) .quest-screen {
   top: 32%;
@@ -354,29 +380,14 @@ body .beat-action[data-card-tap] #card-actions button[data-talk-reward][data-tie
   color: var(--tier-color);
 }
 @media (prefers-reduced-motion: no-preference) {
-  #hand .want-frame:not([hidden], [data-want="arcanum"])[data-raised="false"] {
+  #hand .want-frame:not([hidden], [data-want="arcanum"], [data-fan-count])[data-raised="false"] {
     animation: quest-fan 190ms cubic-bezier(.2, .6, .25, 1);
-  }
-  #hand .want-frame:not([data-want="arcanum"])[data-raised="true"] .want-card:not([data-revealing]) .quest-screen {
-    animation: quest-uncover 200ms cubic-bezier(.25, .05, .2, 1);
-  }
-  #hand .want-frame:not([data-want="arcanum"])[data-raised="true"] .quest-head {
-    animation: quest-caption 120ms 65ms ease-out backwards;
   }
 }
 @keyframes quest-fan {
   from { transform: translateX(calc(100% + var(--quest-gap) - var(--quest-rim, 8px))) rotate(0deg); opacity: .35; }
   to { transform: var(--quest-peek); opacity: 1; }
 }
-@keyframes quest-uncover {
-  0% { opacity: 0; transform: perspective(300px) rotateY(-32deg); }
-  78% { opacity: 1; transform: perspective(300px) rotateY(2deg); }
-  100% { transform: perspective(300px) rotateY(0deg); }
-}
-@keyframes quest-caption {
-  from { opacity: 0; }
-}
-
 /* The Lamp's charges: three moons along its foot, full or a crescent. */
 .lamp-charge {
   position: absolute;

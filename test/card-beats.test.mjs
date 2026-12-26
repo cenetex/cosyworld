@@ -6,6 +6,7 @@ import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 import { encodeSave } from "../v2/card-game/world.mjs";
 import { act } from "./helpers/play.mjs";
 import { earnTalk } from "../v2/card-game/conversation.mjs";
+import { silentLines } from "../v2/card-game/narrative.mjs";
 import { questCards } from "../v2/card-game/quest-card.mjs";
 import { questStep } from "../v2/card-game/quest-step.mjs";
 import { summonTransport } from "../v2/card-game/pack-transport.mjs";
@@ -476,20 +477,22 @@ describe("combat beats from the rules", () => {
       expect(beat.cards).toMatchObject([{ kind: "want", id: "lamp", owner: "moth", dir: "receive" }]);
   });
 
-  it("shows the card on the first silent Talk and only the caption on a repeat", () => {
+  it("waits for the reply and keeps fresh cards on a silent reply without a Talk caption", () => {
     const start = createWorld();
     start.actors.moth.place = "station";
     start.actors.keeper.want = null;
     start.items.lamp.holder = "keeper";
     const talked = act(start, { kind: "talk", target: "moth" });
-    const beats = sceneBeats(talked);
-    const quietTalk = beats.at(-1);
-    expect(quietTalk.actions[0].text).toBe("Vale chats with Pip.");
+    const silentReply = (world) => sceneBeats({
+      ...world, log: [...world.log, ...silentLines(world, ["moth"])],
+    }).at(-1);
+    const quietTalk = silentReply(talked);
+    expect(quietTalk).toMatchObject({ speakerId: "moth", silent: true, actions: [] });
     expect(quietTalk.cards).toMatchObject([{ kind: "want", id: "lamp", owner: "moth", fresh: true }]);
     expect(talked.knowledge.known.vale["quest:moth:lamp"]).toMatchObject({ teller: "moth" });
     earnTalk(talked, "moth", "vale");
-    const again = sceneBeats(act(talked, { kind: "talk", target: "moth" })).at(-1);
-    expect(again.actions[0].text).toBe("Vale chats with Pip.");
+    const again = silentReply(act(talked, { kind: "talk", target: "moth" }));
+    expect(again.actions).toEqual([]);
     expect(again.cards).toBeUndefined();
   });
 });

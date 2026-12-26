@@ -1,5 +1,5 @@
 import { solarForm } from "./solar-forms.mjs";
-import { houseOf, houses, soulBearer, spiritRequest, askPrice, firstLoafFacts, AJAX, firstTrust, aetherShade, ajaxOfferingReceipts, dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, canonicalFate, voiced, foresight, itemDesireOf, placeDesireOf, itemRoleKey, placeRoleKey, oathNarrativeFacts, wrathNarrativeFacts, odysseyNarrativeFacts, labyrinthNarrativeFacts, wantWords, asideWant, withReads } from "./rules.mjs";
+import { houseOf, houses, soulBearer, spiritRequest, askPrice, firstLoafFacts, AJAX, firstTrust, aetherShade, ajaxOfferingReceipts, dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, expects, hasSpace, isDoomCard, ownsGuardShield, packGiveChoice, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, canonicalFate, voiced, foresight, itemDesireOf, placeDesireOf, itemRoleKey, placeRoleKey, oathNarrativeFacts, wrathNarrativeFacts, odysseyNarrativeFacts, labyrinthNarrativeFacts, wantWords, asideWant, withReads } from "./rules.mjs";
 import { locationDaylight, nightLightDescription } from "./daylight.mjs";
 import { waySaid } from "./branch-ways.mjs";
 import {
@@ -264,6 +264,29 @@ function exchangeFacts(world, speaker, played) {
       facts.push(`No item ${nameOf(partner)} is showing me would make me trade ${nameOf(item)} now.`);
     return facts;
   });
+}
+
+function takeFacts(world, speaker, played) {
+  const player = currentActor(world);
+  const partner = played?.targetId === speaker ? played.actorId
+    : speaker === player ? played?.targetId : player;
+  const here = world.actors[speaker]?.place;
+  if (
+    !world.actors[partner] || partner === speaker || world.actors[partner].place !== here ||
+    world.actors[speaker]?.sleeping || world.actors[partner].sleeping
+  ) return [];
+  const item = heldItem(world, partner);
+  if (!item || world.items[item].holder !== partner || !entityActive(world, item) ||
+      isDoomCard(item) || ownsGuardShield(partner, item) ||
+      world.standoffs.some((fight) => fight.location === here)) return [];
+  const give = { kind: "give", actor: partner, item, target: speaker };
+  const choice = packGiveChoice(world, give);
+  if (!choice && !hasSpace(world, speaker, item))
+    return [`My hands are full, so I can't take ${nameOf(item)} from ${nameOf(partner)} now.`];
+  if (controlledByHuman(world, speaker) || residentAvatar(world, speaker)) return [];
+  return [choice || expects(world, give)
+    ? `If ${nameOf(partner)} offered me ${nameOf(item)}, I would take it.`
+    : `If ${nameOf(partner)} offered me ${nameOf(item)}, I would not take it.`];
 }
 
 function quietAlone(world, cast, state) {
@@ -612,6 +635,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
         ...labyrinthNarrativeFacts(world, id),
         ...wrathNarrativeFacts(world, id, nameOf),
         ...(kind === "avatar" && !beforeFirstLight ? exchangeFacts(world, id, played) : []),
+        ...(kind === "avatar" && !beforeFirstLight && speakers.includes(id) ? takeFacts(world, id, played) : []),
         null,
         ...(id === BOARDY ? boardyFacts(world, nameOf) : []),
         ...(temperament ? [temperament] : []),

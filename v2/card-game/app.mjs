@@ -61,7 +61,7 @@ import {
 } from "./card-entry.mjs";
 import {
   LOCKED_BACK,
-  TAROT_LOCKED_BACK,
+  TAROT_BACK,
   createLockedBoxes,
   isLockedBox,
 } from "./locked-box.mjs";
@@ -1404,9 +1404,9 @@ function commitAction(action, revision, renderedAt = -Infinity) {
   if (selectionBlocked()) return;
   if (renderedAt >= lastPlayAt && performance.now() - lastPlayAt < SETTLE_MS) return;
   if (playQueue.pending?.action.key === action.key) return;
-  if (questOpen && action.kind === "talk") {
+  if (questOpen && (action.kind === "talk" || (action.kind === "wait" && pickedQuest()?.unheard))) {
     questOpen = false;
-    selectCards([action.target]);
+    selectCards([action.target ?? placeHere()]);
   }
   restedChoice = dialogueStack.choiceKey();
   restedRevision = world.revision;
@@ -2108,9 +2108,6 @@ function renderTable(finish = renderScene) {
   if (roomFan === "locks" && roomLocks.length < 2) roomFan = null;
   if (seenAt?.place === placeHere()) for (const id of metSince(world, seenAt.turn)) encountered.delete(id);
   seenAt = { place: placeHere(), turn: world.turn };
-  const payment = pickedQuest()?.step?.for;
-  if (payment && dealt.includes(payment) && !sightKind(payment) && hiddenFor(world, currentActor(world))?.id !== payment)
-    uncover(payment, { batch: true });
   packSync([...dealt, ...tarotKeys()], shut, roomLocks);
   if (packPlace !== placeHere() && packPrompt()?.kind === "reveal") restedChoice = null;
   packPlace = placeHere();
@@ -2299,7 +2296,7 @@ function renderTable(finish = renderScene) {
     );
     showQuests(opening || Boolean(handed));
     if (newOffer) $("discovery-announcement").textContent = `${newOffer.quest.caption}.`;
-    if (turned) void turnCard(handCard(entryIdOf(turned)), { lid: imageUrl(TAROT_LOCKED_BACK, "card"), tier: "rare" });
+    if (turned) void turnCard(handCard(entryIdOf(turned)), { lid: imageUrl(TAROT_BACK, "card"), tier: "rare" });
     // Measure all destinations before moving any cards so the browser lays out the row once.
     const moves = [];
     if (animate)

@@ -268,8 +268,7 @@ export function actionCaption(
       const gesture = actorGestures && targetGestures ? `${a} and ${t} exchange gestures.`
         : actorGestures ? `${a} gestures to ${t}.`
         : targetGestures ? `${t} gestures to ${a}.` : null;
-      if (gesture) return caption("✋", gesture);
-      return caption("💬", `${a} chats with ${t}.`);
+      return gesture ? caption("✋", gesture) : null;
     }
     case "take":
       return caption("✋", `${a} took ${the(entry.itemId)}.`);

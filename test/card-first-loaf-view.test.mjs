@@ -32,7 +32,7 @@ it("keeps the cue and level quest in one fan, and leaves a pending reward in fro
   expect(own).toEqual(["quest:first-loaf", "quest:0"]);
   expect(own.every(isQuestId)).toBe(true);
   const stack = questPile({ actor: "vale", own, table: [], selected: ["vale"] });
-  expect(stack(own[0])).toMatchObject({ shown: true, next: own[1] });
+  expect(own.every(id => stack(id).shown)).toBe(true);
   const reward = { face: "reward", index: 0 };
   expect(liveQuestCards(s, [reward])).toMatchObject([{ seals: 0 }, reward, { ritual: "first-loaf" }]);
   expect(characterSheet(s).quests.find(q => q.key === cue(s).key)?.heading).toBe("First Loaf");
