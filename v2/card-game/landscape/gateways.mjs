@@ -23,8 +23,12 @@ export function gateway(from, to) {
   if (into?.to.has(from)) return { place: to, ...into };
 }
 
+// A Willows set is drawn round its own walk: the tent, fire, canoe, trees and
+// reeds on both sides of the lane stay, and only the lane itself is cleared.
+const island = [[-7.5, 7.5, -6, -.35], [-7.5, 7.5, .35, 4]];
 const posts = new Map([["greek-corinth", [[.6, 8, -11.6, -1.6], [10, 22, -19, -11.5], [-13, -8, -18, -13], [-8.6, -4, -6.6, -2.8]]],
-  ["greek-pagasae", [[1.2, 7, -7.5, -3.7]]]]);
+  ["greek-pagasae", [[1.2, 7, -7.5, -3.7]]],
+  ...["landing", "camp", "thicket", "bank"].map(place => ["willows-" + place, island])]);
 export const standing = id => gates.get(id)?.stands ?? posts.get(id) ?? [];
 
 // The walk between standing point `stand` at the gated place and `far` at the
