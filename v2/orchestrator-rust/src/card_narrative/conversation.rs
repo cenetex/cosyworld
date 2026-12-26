@@ -644,8 +644,8 @@ pub(super) fn strategy(fact: &str) -> bool {
 /// 20 lines, with no assistant voice or echo. It must stay a command: "What
 /// you write is what you say aloud." did not work.
 pub(super) const SAY_ALOUD: &str = "Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something.";
-pub(super) const OPEN_TALK: &str = "Speak directly to them. Ask one specific question or make an offer based on what you know. Leave their answer to them. One short sentence.";
-pub(super) const ANSWER_TALK: &str = "Reply aloud to the person who spoke. Answer in your own words. Bring up your own need or condition, even if you disagree. If unsure, ask. One or two short sentences.";
+pub(super) const OPEN_TALK: &str = "Reply with only what you say aloud. Ask them one short, direct question about what they need or something you can see. No narration.";
+pub(super) const ANSWER_TALK: &str = "Reply with only what you say aloud. Answer them directly, then say what you need or why. Use your own words and what you know. Two short sentences at most. No narration.";
 const NANO_DELIVERY: &str = "Say your line. If delivery matters, you can start with (I whisper.), (I sigh.), or (I laugh.).";
 pub(super) const FOLLOW_UP: &str =
     "You wait a moment. What do you add to what you just said? One short sentence.";

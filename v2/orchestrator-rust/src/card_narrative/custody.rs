@@ -432,6 +432,29 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
                 tail.strip_prefix(word)
                     .is_some_and(|rest| rest.chars().next().is_none_or(|c| !c.is_alphanumeric()))
             };
+            if outcome.card.kind == "talk" && statement.contains(" in ") {
+                let subject = statement.strip_prefix("the ").unwrap_or(statement);
+                let at_hand = [label, item.id.as_str()]
+                    .into_iter()
+                    .filter(|word| starts_word(label, word))
+                    .find_map(|word| {
+                        subject.strip_prefix(word).and_then(|tail| {
+                            tail.strip_prefix(" is ")
+                                .or_else(|| tail.strip_prefix("'s "))
+                        })
+                    });
+                if let Some(place) = at_hand {
+                    let place = place.split_once(", ").map_or(place, |(_, tail)| tail);
+                    for avatar in &outcome.avatars {
+                        let who = name(&avatar.id).to_lowercase().replace('’', "'");
+                        if starts_word(place, &format!("in {who}'s hands"))
+                            && holder(outcome, &item.id).is_some_and(|id| id != avatar.id)
+                        {
+                            return false;
+                        }
+                    }
+                }
+            }
             let claimed = if possession.is_some_and(|tail| starts_word(tail, "mine"))
                 || [
                     format!("i am holding the {label}"),
@@ -577,9 +600,10 @@ mod tests {
             .replace("greek-household-token", "greek-wheat");
         let c: Context = serde_json::from_str(&json).unwrap();
         let check = Check::new(&c, entity(&c, "greek-baker"), Part::Line);
-        assert!(check
-            .flags("I place the Grain in Vale’s hands.")
-            .contains(&"custody"));
+        assert_eq!(
+            check.verdict("I place the Grain in Vale’s hands.", true),
+            Err("custody")
+        );
         assert!(consistent(
             "I'd give you the Grain if you asked.",
             &c,
@@ -599,7 +623,11 @@ mod tests {
                 "I give the Household Token to you.",
                 "I pass the Household Token to Vale.",
             ] {
-                assert!(check.flags(line).contains(&"custody"), "{kind}: {line}");
+                if kind == "talk" {
+                    assert_eq!(check.verdict(line, true), Err("custody"), "{line}");
+                } else {
+                    assert!(check.flags(line).contains(&"custody"), "{kind}: {line}");
+                }
             }
             for line in [
                 "I'd give you the Household Token if you asked.",

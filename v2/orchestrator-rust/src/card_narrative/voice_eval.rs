@@ -509,13 +509,9 @@ fn a_character_speaks_as_itself_in_the_assistant_turn() {
         prompt.user,
         "Vale says, \u{201c}Good evening, Dione. What are you baking?\u{201d}"
     );
-    // A wrong custody claim about Vale's oil is flagged and published; the
-    // view read back across its facts is an echo.
     let check = Check::new(&heard, dione, Part::Line);
     for claim in ["I'm holding the Olive Oil.", "The Olive Oil is mine."] {
-        let (text, flags) = check.verdict(claim, true).unwrap();
-        assert_eq!(text, claim);
-        assert!(flags.contains(&"custody"), "{claim}");
+        assert_eq!(check.verdict(claim, true), Err("custody"), "{claim}");
     }
     let echo = "I smell bread cooling under a cloth; one place at the table is empty. \
                 I ask Vale for the Olive Oil.";
