@@ -111,9 +111,7 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
                 Plan::Proposed { mine }
             };
             proposal = Some((mine, my_role));
-        } else if answer.is_some()
-            && ["yes", "agreed", "of course", "sounds good"].contains(&clause)
-        {
+        } else if answer.is_some() && super::super::framing::agrees(clause) {
             state = Plan::Agreed;
         } else if relevant {
             state = Plan::Open;
@@ -627,6 +625,13 @@ mod tests {
         let pip = Check::new(&next, &next.entities[3], Part::Line);
         for word in ["Yes.", "No.", "Of course.", "All right."] {
             assert!(pip.for_publication(word, true).is_ok(), "{word}");
+            let end = super::super::with_line(&next, "moth", word).unwrap();
+            let expected = if word == "No." {
+                Plan::Declined
+            } else {
+                Plan::Agreed
+            };
+            assert!(plan(&end, &end.entities[0], Decision::Company) == expected);
         }
         assert!(pip
             .system_for_attempt("Talk.", Some("repeat"))

@@ -568,14 +568,13 @@ pub(super) fn frame(
             out.push((Section::Inner, format!("I like {}.", likes.to_lowercase())));
         }
     }
-    let handoff = satisfied && station_talk::paths(context, entity).is_some()
-        || super::observations::stowed_lamp(context, &entity.id);
+    let stowed = super::observations::stowed_lamp(context, &entity.id);
     let mut offers = std::collections::BTreeSet::new();
     let known: Vec<_> = known
         .into_iter()
         .filter_map(once)
         .filter(|(section, text)| {
-            if !(satisfied || handoff) || *section != Section::Facts {
+            if !(satisfied || stowed) || *section != Section::Facts {
                 return true;
             }
             !text.contains("Touches:")
@@ -592,7 +591,7 @@ pub(super) fn frame(
                 .filter(|_| section == Section::Facts)
                 .and_then(|who| person::talk_fact(&text, who));
             match offer {
-                Some(_) if handoff => None,
+                Some(fact) if stowed && fact.contains(&name("lamp")) => None,
                 Some(fact) => offers.insert(fact.clone()).then_some((section, fact)),
                 None => Some((section, text)),
             }

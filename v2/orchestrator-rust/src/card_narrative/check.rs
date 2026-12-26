@@ -54,10 +54,9 @@ impl<'a> Check<'a> {
             return system.into();
         }
         let cue = match rejection {
-            Some("observable_state") => observations::light_plan(self.context, &self.entity.id)
-                .unwrap_or("Stick to what you know firsthand. Leave uncertain details out."),
+            Some("observable_state") => "Use only your current observations. Leave unverified claims out.",
             Some("custody") => "Only describe what you can see. Possession alone says nothing about how it changed hands.",
-            Some("refused gift") => "Respect the refusal. Leave that exchange closed.",
+            Some("refused gift") => "Keep what you are unwilling to give.",
             Some("talk narration") => "Say only your own spoken words.",
             Some("repeat") if self.context.no_fresh_opener => "Speak first about your own wish.",
             Some("repeat") if self.answered.is_some() || conversation::station_talk::pending_request(self.context,self.entity) => "Give your own answer without repeating the question.",
