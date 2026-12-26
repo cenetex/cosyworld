@@ -27,6 +27,44 @@ pub(super) fn the(thing: &str) -> String {
     }
 }
 
+pub(super) fn talk_fact(text: &str, partner: &str) -> Option<String> {
+    let item = |label: &str| match label.strip_prefix("my ") {
+        Some(thing) if the(thing) == thing => thing.to_string(),
+        Some(_) => label.to_string(),
+        None => the(label),
+    };
+    let text = text.strip_suffix('.')?;
+    if let Some(offer) = text.strip_prefix("I would trade ") {
+        let (mine, price) = offer.split_once(" for ")?;
+        return Some(format!("I'd trade {} for {}.", item(mine), item(price)));
+    }
+    if let Some(offer) = text.strip_prefix("I would accept ") {
+        let (price, mine) = offer
+            .strip_suffix(" now")?
+            .split_once(&format!(" from {partner} in trade for "))?;
+        return Some(format!("I'd trade {} for {}.", item(mine), item(price)));
+    }
+    if let Some(request) = text.strip_prefix(&format!("If {partner} asked me for ")) {
+        let (thing, intent) = request.split_once(", I would ")?;
+        let thing = item(thing);
+        return match intent {
+            "agree to give it" => Some(format!("I'd give {partner} {thing} if they asked.")),
+            "refuse to give it" => Some(format!("I won't give {thing} away.")),
+            _ => None,
+        };
+    }
+    if let Some(gift) = text.strip_prefix(&format!("If {partner} offered me ")) {
+        let (thing, intent) = gift.split_once(", I would ")?;
+        let thing = item(thing);
+        return match intent {
+            "take it" => Some(format!("I'd take {thing} if {partner} offered it.")),
+            "not take it" => Some(format!("I wouldn't take {thing} from {partner}.")),
+            _ => None,
+        };
+    }
+    None
+}
+
 /// "A", "A and B", "A, B and C".
 pub(super) fn list(parts: &[String]) -> String {
     match parts {
@@ -285,6 +323,27 @@ pub(super) fn fact(text: &str, id: &str, scene: bool) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn talk_keeps_existing_articles_and_distinct_terms() {
+        for (fact, said) in [
+            (
+                "I would trade my The Tin Ledger for Pip's Seal.",
+                "I'd trade The Tin Ledger for Pip's Seal.",
+            ),
+            (
+                "If Vale offered me Oil flask, I would not take it.",
+                "I wouldn't take the Oil flask from Vale.",
+            ),
+            (
+                "I would trade my Seal for something I can't make out.",
+                "I'd trade my Seal for something I can't make out.",
+            ),
+        ] {
+            assert_eq!(talk_fact(fact, "Vale").as_deref(), Some(said));
+        }
+        assert!(talk_fact("If Pip offered me Lamp, I would take it.", "Vale").is_none());
+    }
 
     #[test]
     fn rules_text_reads_in_the_speakers_first_person() {
