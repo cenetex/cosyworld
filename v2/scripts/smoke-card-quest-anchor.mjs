@@ -4,7 +4,7 @@ import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
 import { learnTold } from "../card-game/quest-learn.mjs";
 import { availableCards } from "../card-game/cards.mjs";
-import { clearSelection, selectCard, tapCard } from "./card-browser-helpers.mjs";
+import { clearSelection, fanQuests, selectCard, tapCard } from "./card-browser-helpers.mjs";
 
 const world = createWorld({ opening: false, seed: 17 });
 world.actors.vale.place = world.actors.moth.place = "pond";
@@ -39,7 +39,7 @@ try {
       const tracked = window.tracked = { worst: 0, samples: 0, states: {} };
       const reachByOwner = new Map();
       const sample = () => {
-        for (const el of document.querySelectorAll("#hand .quest-fold:not([hidden]), #hand .want-frame:not([hidden], [data-want=arcanum]) > .want-card")) {
+        for (const el of document.querySelectorAll("#hand .quest-fold:not([hidden]), #hand .want-frame:not([hidden]) > .want-card")) {
           const fold = el.classList.contains("quest-fold");
           const frame = el.parentElement;
           const owner = fold ? frame.querySelector(":scope > .card") : document.querySelector(`#hand [data-card="${frame.dataset.holder}"]`);
@@ -63,7 +63,8 @@ try {
             continue;
           }
           const inset = fold ? el.offsetTop : q.top - o.top - pose.m42;
-          const gap = fold ? pose.m41 : o.left - q.right + pose.m41 + pose.m21 * el.offsetHeight;
+          const right = fold ? q.right : Math.max(q.right, ...Array.from(frame.querySelectorAll(".place-edge"), e => e.getBoundingClientRect().right));
+          const gap = fold ? pose.m41 : o.left - right + pose.m41 + pose.m21 * el.offsetHeight;
           const rim = el.dataset.owner ? 8 : 18;
           const reach = reachByOwner.get(owner.dataset.card) ?? rim;
           const horizontal = !fold ? Math.abs(gap - 4) : el.getAnimations().length
@@ -95,7 +96,6 @@ try {
       await selectCard(page, id, { touch });
       const small = page.locator(`#hand .want-card[data-quest-id="${quest}"]`);
       await small.waitFor();
-      await page.waitForTimeout(460);
       const shown = page.locator("#hand .want-frame:not([hidden]) > .want-card");
       const checkFan = async () => {
         assert.equal(await shown.count(), id === "moth" ? 2 : 1);
@@ -109,6 +109,21 @@ try {
             el.offsetWidth >= 44 && hit(rect.left + rect.width / 2) === el && hit(o.left + 8) === owner;
         })), id + " and each quest have distinct touch targets");
       };
+      const checkStack = async () => {
+        assert.equal(await shown.count(), 1);
+        assert.equal(await small.getAttribute("aria-expanded"), "false");
+        assert.ok(await small.locator("..").locator(".place-edge").first().isVisible());
+      };
+      if (id === "moth") {
+        await checkStack();
+        const actions = () => page.locator("#card-actions button").evaluateAll(buttons => buttons.map(b => b.dataset.action));
+        const before = await actions();
+        await fanQuests(page, id, { touch });
+        assert.equal(await small.getAttribute("aria-expanded"), "true");
+        assert.equal(await page.locator('#hand .want-card[aria-pressed="true"]').count(), 0);
+        assert.deepEqual(await actions(), before, "opening the stack does not choose a quest action");
+      }
+      await page.waitForTimeout(460);
       await checkFan();
       assert.ok(await small.locator(".quest-head").isVisible());
       const name = page.locator(`#hand [data-card="${id}"] > .name`);
@@ -138,12 +153,23 @@ try {
       }), "the upright quest owns the overlap and leaves the owner's name and tap target clear");
       await tapCard(small, { touch });
       assert.equal(await small.getAttribute("aria-pressed"), "false");
+      if (id === "moth") assert.equal(await shown.count(), 2, "deselecting leaves the fan open");
       assert.equal(await page.locator('#hand .want-card[aria-pressed="true"]').count(), 0);
       await tapCard(small, { touch });
       assert.equal(await small.getAttribute("aria-pressed"), "true");
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       await clearSelection(page);
       await page.waitForTimeout(420);
+      if (id === "moth") {
+        await selectCard(page, id, { touch });
+        await checkStack();
+        const edge = small.locator("..").locator(".place-edge").first();
+        const box = await edge.boundingBox();
+        if (touch) await edge.tap({ position: { x: box.width - 3, y: 18 } });
+        else await small.press("Enter");
+        assert.equal(await shown.count(), 2);
+        assert.equal(await small.getAttribute("aria-pressed"), "false");
+      }
     }
     const result = await page.evaluate(() => window.tracked);
     console.log(width, result);

@@ -179,6 +179,7 @@ export function createHandCards({
   questEntry,
   entryIdOf,
   avatarStack,
+  fanQuests,
   syncHandStack,
   packTell,
   packTucked,
@@ -812,7 +813,16 @@ export function createHandCards({
         : covered ? [] : questFace(quest, verb)),
     );
     el.addEventListener("click", () => {
-      if (selectionBlocked()) return;
+      if (selectionBlocked() || frame.hidden || !el.isConnected) return;
+      if (frame.dataset.expanded === "false") {
+        dropQueuedPlay();
+        setRowCollapsed(false);
+        fanQuests();
+        render();
+        el.focus({ preventScroll: true });
+        revealHandCard(id);
+        return;
+      }
       finishCardReveal(el.dataset.questKey);
       if (dreamChoice) {
         if (!el.isConnected || !dreamReady()) return;
@@ -848,6 +858,9 @@ export function createHandCards({
       } else openQuest(id);
     });
     const frame = node("div", undefined, "card-frame want-frame");
+    frame.addEventListener("click", event => {
+      if (event.target.matches(".place-edge") && frame.dataset.expanded === "false") el.click();
+    });
     frame.dataset.want = quest.kind;
     const { seals } = questFan(quest);
     if (quest.phase) frame.dataset.phase = quest.phase;
@@ -900,7 +913,7 @@ export function createHandCards({
     const { owner } = fold.dataset;
     if (owner) {
       const entry = tableQuest(owner);
-      syncTableFold(fold, world, entry, known, entry && avatarStack(entry.id)?.shown);
+      syncTableFold(fold, world, entry, known, entry && avatarStack(entry.id)?.count);
       fold.style.setProperty("--card-back", cardBackImage(fold.dataset.face === "locked" ? TAROT_LOCKED_BACK : TAROT_BACK));
       return;
     }

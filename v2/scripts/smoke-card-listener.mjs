@@ -9,6 +9,7 @@ import {
   actionLabel,
   choosePersonCard,
   readyActionButton,
+  fanQuests,
   selectCard,
   tapCard,
 } from "./card-browser-helpers.mjs";
@@ -58,6 +59,7 @@ async function turnAndCollect(page, touch = false) {
   assert.match(await offeredBack.getAttribute("src"), /tarot-back-locked/u);
   await offeredBack.evaluate((img) => img.decode());
   await page.locator('#cast [data-avatar="listener"] img[data-source*="listener-offering"]').waitFor();
+  await fanQuests(page, "listener", { touch });
   const talk = page.locator('#hand .want-card[data-quest-id="offer:listener:talk"]');
   assert.deepEqual(await size(offer), await size(talk), "the Listener offers a small quest card");
   if ((await offer.getAttribute("aria-pressed")) !== "true") await tapCard(offer, { touch });
@@ -74,6 +76,7 @@ async function turnAndCollect(page, touch = false) {
   assert.equal(await held.getAttribute("aria-pressed"), "false", "the dealt card waits for a tap");
   await selectCard(page, "vale", { touch });
   if (await questFold(page).isVisible()) await tapCard(questFold(page), { touch });
+  await fanQuests(page, "vale", { touch });
   const front = page.locator('#hand .want-card[data-quest-id="quest:0"]');
   assert.equal(await front.isVisible(), true, "the level card stays beside the dealt card");
   await held.waitFor();
@@ -235,6 +238,8 @@ async function checkPaidSpread(browser, origin) {
   }));
   await page.goto(`${origin}/?table=listener-sale`);
   const offer = listenerCard(page);
+  await offer.waitFor();
+  await fanQuests(page, "listener", { touch: true });
   await tapCard(offer, { touch: true });
   await page.locator("#action-beat").getByText("Give the Listener something to keep for good", { exact: true }).waitFor();
   assert.equal(await offer.getAttribute("data-ready"), "false");
@@ -248,6 +253,7 @@ async function checkPaidSpread(browser, origin) {
   assert.ok(sale.actors.vale.arcana.paid);
   assert.equal(sale.actors.vale.arcana.spread?.length ?? 0, 0);
   assert.equal(await ready.locator("..").getAttribute("data-holder"), "listener");
+  await fanQuests(page, "listener", { touch: true });
   if ((await ready.getAttribute("aria-pressed")) !== "true") await tapCard(ready, { touch: true });
   const accept = readyActionButton(page, "accept");
   await accept.waitFor();
@@ -320,9 +326,12 @@ try {
     response.resolve();
     await read(page, words.vale);
     await waitingForReading(page);
-    const advance = page.locator("#dialogue-advance");
-    const continueReading = () =>
-      width === 390 ? advance.tap() : advance.click();
+    const advance = page.locator('#dialogue-advance[aria-label="Continue to the next beat"]');
+    const continueReading = async () => {
+      await advance.waitFor();
+      await page.waitForTimeout(TAP_GUARD_MS);
+      return width === 390 ? advance.tap() : advance.click();
+    };
     await continueReading();
     await read(page, words.listener);
     assert.equal(

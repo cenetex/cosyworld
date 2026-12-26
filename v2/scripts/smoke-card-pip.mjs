@@ -6,7 +6,7 @@ import { createServer } from "../card-game/serve.mjs";
 import { createLandingWorld } from "../card-game/pack-landing.mjs";
 import { decodeSave, encodeSave } from "../card-game/world.mjs";
 import { SAVE_BASE, PLAYING_KEY } from "../card-game/avatar-world.mjs";
-import { choosePersonCard, openPack, pinSeed, readyActionButton, revealPersonCard } from "./card-browser-helpers.mjs";
+import { choosePersonCard, fanQuests, openPack, pinSeed, readyActionButton, revealPersonCard } from "./card-browser-helpers.mjs";
 
 async function continueFromPip(page) {
   const next = page.locator('#dialogue-advance[aria-label="Continue to the next beat"]');
@@ -73,6 +73,7 @@ async function walkToGivenLamp(browser, base) {
   assert.equal(decodeSave(await page.evaluate((key) => localStorage.getItem(key), key)).items.lamp.lit, false);
   await travel("pond", "Black pond");
   await choose("moth");
+  await fanQuests(page, "moth");
   await page.locator('#hand [data-quest-id="offer:moth"] > .want-card[data-unrevealed="false"]').click();
   if (await page.locator('#hand [data-card="cloth"]').getAttribute("data-unrevealed") === "true") {
     const reveal = page.locator('#card-actions [data-open-box="cloth"]:not([data-revealing="true"])');

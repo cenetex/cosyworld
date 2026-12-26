@@ -11,6 +11,7 @@ import {
   choosePersonCard,
   clearSelection,
   readyActionButton,
+  fanQuests,
   selectCard,
   tapCard,
 } from "./card-browser-helpers.mjs";
@@ -141,6 +142,7 @@ async function personalReturn(name) {
   await page.screenshot({ path: new URL(`minor-chart${suffix}-320.png`, output).pathname });
   await page.locator('[data-close="history-dialog"]').click();
   await selectCard(page, "vale", { touch: true });
+  await fanQuests(page, "vale", { touch: true });
   const goal = page.locator('#hand .want-frame[data-phase="personal"]');
   await goal.waitFor();
   assert.equal(await goal.locator(".level-base").textContent(), "Level II");
@@ -378,6 +380,8 @@ try {
         document.documentElement.style.removeProperty("font-size");
       }, previous);
     }
+    await fanQuests(page, "moth", { touch: width < 700 });
+    await page.screenshot({ path: new URL(`pip-fan-${width}.png`, output).pathname });
     const target = offer;
     if (motion === "no-preference") await page.evaluate(() => {
       const observer = new MutationObserver(() => {

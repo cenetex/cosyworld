@@ -37,6 +37,7 @@ import { createPipWorld } from "../card-game/pip-landing.mjs";
 import { deck } from "../card-game/world/arcana.mjs";
 import {
   clearSelection,
+  fanQuests,
   focusedHandCard,
   holdItem,
   instantScrollIntoView,
@@ -729,6 +730,7 @@ const tarotFaces = (page) =>
   await playReadyAction(page, "give");
   await settleHand(page);
   const offer = page.locator('#hand .want-card[aria-label="Accept spread from the Listener"]');
+  await fanQuests(page, "listener");
   await offer.waitFor();
   assert.deepEqual(
     await tarotFaces(page),
@@ -742,6 +744,7 @@ const tarotFaces = (page) =>
   );
   await settleHand(page);
   await selectCard(page, "vale");
+  await fanQuests(page, "vale");
   await page.waitForFunction(() => {
     const known = [...document.querySelectorAll('#hand .want-card[data-face="up"]')];
     return known.length === 2 && known.every((card) => card.dataset.unrevealed === "false");

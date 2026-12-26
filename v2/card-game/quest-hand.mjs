@@ -182,26 +182,32 @@ export function syncTableFold(fold, world, table, known, fanned) {
   else fold.style.removeProperty("--tier-color");
 }
 
-export function questPile({ actor, own, table, picked, selected, listener, dreams = [] }) {
+export function questPile({ actor, own, table, picked, selected, listener, dreams = [], fan = null }) {
   const groups = new Map();
   if (own.length) groups.set(actor, [...own]);
   for (const { id, beside, owner } of table) {
     const holder = beside ?? owner;
     if (!groups.has(holder)) groups.set(holder, []);
-    groups.get(holder).push(id);
+    if (id === listener) groups.get(holder).unshift(id);
+    else groups.get(holder).push(id);
   }
   const automatic = table.find(t => t.id === listener);
   const chosen = [...groups.keys()].find(owner => groups.get(owner).includes(picked));
   const visible = selected.findLast(owner => groups.has(owner));
   const holder = chosen ?? visible ?? automatic?.beside ?? automatic?.owner;
   const ids = dreams.length ? dreams : groups.get(holder) ?? [];
-  return (id) => {
-    const index = ids.indexOf(id), shown = index >= 0;
+  const group = !dreams.length && ids.length > 1 ? JSON.stringify([holder, ...ids]) : null;
+  const fanned = group && (chosen || fan === group) ? group : null;
+  const at = (id) => {
+    const index = ids.indexOf(id), top = index === 0;
+    const open = index >= 0 && Boolean(dreams.length || fanned);
     return {
-      kind: "quest", chosen: id === picked, open: shown && Boolean(dreams.length), top: index === 0, shown,
-      index, count: shown ? ids.length : 0, under: 0, next: null,
+      kind: "quest", chosen: id === picked, open, top, shown: top || open,
+      index, count: index >= 0 ? ids.length : 0, under: top && !open ? ids.length - 1 : 0,
+      expandable: top && Boolean(group),
     };
   };
+  return Object.assign(at, { group, fanned });
 }
 export function rememberedQuests(world, viewer) {
   return recalled(world, viewer).flatMap((id) => {
