@@ -427,9 +427,9 @@ impl<'a> Check<'a> {
                 return Err("refused gift");
             }
             if !custody::consistent(&kept, self.context, &self.entity.id) {
-                return Err("talk custody");
+                return Err("custody");
             }
-            if (broken && kept == text) || kept_said.iter().any(|s| framing::narrates_talk(s)) {
+            if kept_said.iter().any(|s| framing::narrates_talk(s)) {
                 return Err("talk narration");
             }
         }

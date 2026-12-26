@@ -600,9 +600,10 @@ mod tests {
             .replace("greek-household-token", "greek-wheat");
         let c: Context = serde_json::from_str(&json).unwrap();
         let check = Check::new(&c, entity(&c, "greek-baker"), Part::Line);
-        assert!(check
-            .flags("I place the Grain in Vale’s hands.")
-            .contains(&"custody"));
+        assert_eq!(
+            check.verdict("I place the Grain in Vale’s hands.", true),
+            Err("custody")
+        );
         assert!(consistent(
             "I'd give you the Grain if you asked.",
             &c,
@@ -622,7 +623,11 @@ mod tests {
                 "I give the Household Token to you.",
                 "I pass the Household Token to Vale.",
             ] {
-                assert!(check.flags(line).contains(&"custody"), "{kind}: {line}");
+                if kind == "talk" {
+                    assert_eq!(check.verdict(line, true), Err("custody"), "{line}");
+                } else {
+                    assert!(check.flags(line).contains(&"custody"), "{kind}: {line}");
+                }
             }
             for line in [
                 "I'd give you the Household Token if you asked.",

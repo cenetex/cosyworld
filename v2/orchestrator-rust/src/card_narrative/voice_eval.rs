@@ -511,7 +511,7 @@ fn a_character_speaks_as_itself_in_the_assistant_turn() {
     );
     let check = Check::new(&heard, dione, Part::Line);
     for claim in ["I'm holding the Olive Oil.", "The Olive Oil is mine."] {
-        assert_eq!(check.verdict(claim, true), Err("talk custody"), "{claim}");
+        assert_eq!(check.verdict(claim, true), Err("custody"), "{claim}");
     }
     let echo = "I smell bread cooling under a cloth; one place at the table is empty. \
                 I ask Vale for the Olive Oil.";

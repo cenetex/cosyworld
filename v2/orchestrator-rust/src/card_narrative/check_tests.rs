@@ -949,7 +949,7 @@ fn talk_is_speech_and_respects_the_hands_in_the_scene() {
         "The oil's right there, in Pip's hands.",
         "The Oil flask is in Pip’s hands.",
     ] {
-        assert_eq!(check.verdict(line, true), Err("talk custody"), "{line}");
+        assert_eq!(check.verdict(line, true), Err("custody"), "{line}");
     }
     for line in [
         "The Lamp is in Pip’s hands.",
