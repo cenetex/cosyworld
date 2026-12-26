@@ -501,15 +501,17 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
   if (id.endsWith("pass") || id.endsWith("monolith"))
     for (let j = 0; j < 7; j++)
       stone(-1.6, 0.53 + j * 0.24, -1.59, 0.82 - j * 0.094, 0.467, 0.56 - j * 0.05, rock);
+  // The camp's fire sits back from the walk that comes in along its front.
+  const [fireX, fireZ] = camp ? [1.9, -2.25] : [1.47, -1.24];
   if (/glade|monolith|tarn|camp/.test(id)) {
     for (let i = 0; i < 15; i++) {
       const a = (tau * i) / 15;
-      stone(1.47 + Math.cos(a) * 0.58, 0.6, -1.24 + Math.sin(a) * 0.46, 0.17, 0.25, 0.17, granite);
+      stone(fireX + Math.cos(a) * 0.58, 0.6, fireZ + Math.sin(a) * 0.46, 0.17, 0.25, 0.17, granite);
       if (camp)
         triangle(
-          [1.34, 0.68, -1.18],
-          [1.67, 0.68, -1.23],
-          [1.36 + roll() * 0.38, 0.95 + roll() * 0.36, -1.2 + roll() * 0.4],
+          [fireX - .13, 0.68, fireZ + .06],
+          [fireX + .2, 0.68, fireZ + .01],
+          [fireX - .11 + roll() * 0.38, 0.95 + roll() * 0.36, fireZ + .04 + roll() * 0.4],
           i % 2 ? "#ff5728" : "#ffcd5e",
           4,
         );
@@ -533,7 +535,7 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
       stroke(
         [
           [-0.65, 3.18, -1.8],
-          [-0.65 + 2.23 * s, 0.65, -1.32],
+          [-0.65 + 2.23 * s, 0.65, -1.68],
         ],
         shade,
         2,
@@ -546,9 +548,9 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
       painting.includes("pressure") ? "#6b2f32" : "#3c2531",
     );
     turn(
-      1.47,
+      fireX,
       1,
-      -1.24,
+      fireZ,
       [
         [0, 0.03],
         [0.02, 0.22],
@@ -559,11 +561,11 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
       ],
       ["#34313c", "#494049", "#27243b"],
     );
-    block(1.47, 1.42, -1.24, 0.43, 0.04, 0.35, "#bf5029");
+    block(fireX, 1.42, fireZ, 0.43, 0.04, 0.35, "#bf5029");
     stroke(
       [
-        [1.35, 1.43, -1.24],
-        [0.87, 2.01, -1.24],
+        [fireX - .12, 1.43, fireZ],
+        [fireX - .6, 2.01, fireZ],
       ],
       "#c88247",
       9,
