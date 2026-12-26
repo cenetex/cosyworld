@@ -741,6 +741,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
         const goal = want && stepGoal(world, want, id);
         desire = {
           items: goal?.kind === "item" ? [goal.target] : [],
+          ...(partner && goal?.kind === "item" && goal.target === "lamp" && typeof goal.lit === "boolean" && { lit: goal.lit }),
           location: goal?.kind === "place" ? goal.target : null,
           avatars:
             goal?.kind === "person" && goal.target !== id && known.includes(goal.target)
