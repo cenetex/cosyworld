@@ -264,12 +264,14 @@ try {
       assert.equal(await talk.textContent(), "Reveal");
       assert.equal(await offer.getAttribute("data-unrevealed"), "true");
       await talk.click();
-      await page.waitForFunction(
-        () =>
-          document.querySelector('#hand .want-frame[data-quest-id="offer:moth"] > .want-card')?.dataset
-            .unrevealed === "false",
+      await page.waitForFunction(() =>
+        document.querySelector('#speech-row[data-beat="speech"] #dialogue-text')?.checkVisibility() &&
+        document.querySelector('#hand .want-frame[data-quest-id="offer:moth"] > .want-card[data-unrevealed="false"]')?.checkVisibility(),
       );
-      assert.equal(await page.locator("#speech-row").isVisible(), true, "it turns while Pip speaks");
+      await page.locator('#dialogue-advance[aria-label="Continue to the next beat"]').press("Enter");
+      await page.locator('#speech-row[data-beat="speech"]:has(#speaker-portrait[data-entity="moth"]) #dialogue-text').waitFor();
+      assert.ok(await offer.locator(".quest-head").isVisible(), "the request is face up while Pip speaks");
+      await page.screenshot({ path: new URL(`offer-speaking-${width}.png`, output).pathname });
       await pipStory(page).waitFor();
       assert.ok(await offer.locator(".card-back").isHidden());
       assert.ok(await offer.isVisible());

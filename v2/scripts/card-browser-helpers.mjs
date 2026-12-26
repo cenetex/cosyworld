@@ -447,12 +447,19 @@ export async function playReadyAction(page, kind) {
   const action = await finishActionCaption(page, kind);
   await action.click();
 }
+export async function fanQuests(page, holder, { touch = false } = {}) {
+  const top = page.locator(
+    `#hand .want-frame[data-holder="${holder}"]:not([hidden]) > .want-card[aria-expanded="false"]`,
+  );
+  if (await top.isVisible()) await tapCard(top, { touch });
+}
 export async function choosePersonCard(page, person) {
   const card = page.locator(
     `#hand .want-frame:is([data-quest-id="offer:${person}:talk"], [data-quest-id="offer:${person}"]) > .want-card[data-unrevealed="true"]`,
   );
   if ((await page.locator(`#hand [data-card="${person}"]`).getAttribute("aria-pressed")) !== "true")
     await selectCard(page, person);
+  await fanQuests(page, person);
   await card.waitFor();
   if ((await card.getAttribute("aria-pressed")) !== "true") await tapCard(card);
   return card;
