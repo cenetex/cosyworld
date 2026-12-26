@@ -232,14 +232,7 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
             topic == Decision::Company && matches!(head, "ready" | "i'm ready" | "i am ready");
         let asking = topic == Decision::Company && clause.ends_with('?');
         let proposal_in_line = invites(clause, topic)
-            || (topic == Decision::Company
-                && answer.is_none()
-                && !text.contains('?')
-                && text
-                    .split(['.', '!', ';', '—', '–'])
-                    .skip(1)
-                    .map(str::trim)
-                    .any(|part| part.starts_with("let's ") && walk_invitation(part)));
+            || (topic == Decision::Company && answer.is_none() && walk_plan::follow_on(&text, who));
         let scope = if answer.is_some() || asking || proposal_in_line {
             text.as_str()
         } else {
@@ -272,7 +265,7 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
             state = Plan::Declined;
         } else if topic == Decision::Company
             && answer.is_some()
-            && walk_plan::accepts(clause, &text)
+            && walk_plan::accepts(clause, &text, who)
         {
             state = Plan::Agreed;
         } else if proposal_in_line {
