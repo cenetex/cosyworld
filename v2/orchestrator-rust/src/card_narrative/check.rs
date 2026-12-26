@@ -41,24 +41,27 @@ impl<'a> Check<'a> {
     pub(super) fn system_for_attempt<'s>(
         &self,
         system: &'s str,
-        attempt: u8,
+        rejection: Option<&'static str>,
     ) -> std::borrow::Cow<'s, str> {
-        if attempt == 0
-            || self.part != Part::Line
-            || self.context.location != "station"
+        if self.part != Part::Line
             || self.context.channel
-            || !self.context.outcome.as_ref().is_some_and(|o| {
-                o.card.kind == "talk" && o.observations.iter().any(|v| v.id == "lamp-flame")
-            })
+            || self
+                .context
+                .outcome
+                .as_ref()
+                .is_none_or(|o| o.card.kind != "talk")
         {
             return system.into();
         }
-        let cue = if conversation::station_talk::pending_request(self.context, self.entity) {
-            "Start by accepting or declining in a statement. Leave out questions."
-        } else if conversation::station_talk::needs_contribution(self.context, self.entity) {
-            "Give one specific reason for your choice or ask for help you personally want. Omit words of agreement and the other speaker's suggestion."
-        } else {
-            "Keep it personal. Ask one open question about the other person's hopes or answer with a preference of your own. Skip descriptions of the scene and equipment."
+        let cue = match rejection {
+            Some("observable_state") => "Use only your current observations. Leave unverified claims out.",
+            Some("custody") => "Only describe what you can see. Possession alone says nothing about how it changed hands.",
+            Some("refused gift") => "Keep what you are unwilling to give.",
+            Some("talk narration") => "Say only your own spoken words.",
+            Some("repeat") if self.context.no_fresh_opener => "Speak first about your own wish.",
+            Some("repeat") if self.answered.is_some() || conversation::station_talk::pending_request(self.context,self.entity) => "Give your own answer without repeating the question.",
+            Some("repeat") => "Leave settled matters closed. Say what you want now.",
+            _ => return system.into(),
         };
         format!("{system} {cue}").into()
     }
