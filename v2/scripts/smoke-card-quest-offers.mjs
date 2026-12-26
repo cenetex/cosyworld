@@ -485,7 +485,7 @@ try {
       assert.doesNotMatch(await surfaces(page), /arcanum-0|The Fool/iu);
       await t.layout();
       await t.shot("level-up");
-      await inspectAlbum("locked", /tarot-back-locked\.webp/u);
+      await inspectAlbum("unlocked", /tarot-back\.(?:avif|webp)/u);
       await page.reload();
       await t.ready();
       await showTarot();
