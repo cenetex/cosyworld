@@ -146,6 +146,7 @@ pub(super) fn agrees(clause: &str) -> bool {
     matches!(
         clause,
         "yes"
+            | "aye"
             | "yeah"
             | "okay"
             | "sure"

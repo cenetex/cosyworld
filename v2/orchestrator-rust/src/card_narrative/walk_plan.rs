@@ -44,7 +44,8 @@ pub(super) fn invitation(clause: &str) -> bool {
     ] {
         act = act.strip_prefix(prefix).unwrap_or(act);
     }
-    route(act)
+    matches!(act, "take the path" | "take the trail" | "take the tunnel")
+        || route(act)
         || act
             .strip_prefix("i'll ")
             .or_else(|| act.strip_prefix("i will "))
@@ -106,6 +107,14 @@ mod tests {
                 "Yes—let’s walk behind the station together.",
             ),
             ("Ready for a walk?", "Lead on, Vale."),
+            (
+                "Want to walk behind the station with me, Pip?",
+                "Aye, Vale. I’d like that—let’s walk together.",
+            ),
+            (
+                "A warm draft beats the main platform, Pip. Let’s take the tunnel.",
+                "Aye, Vale. Tunnel it is—lead the way.",
+            ),
             (
                 "I’ll walk behind the station with you, Pip.",
                 "Lovely, Vale—let’s ask the keeper how to light my lamp.",
