@@ -779,6 +779,8 @@ async function meetings() {
         window.meetingShots.fight && window.exchangeTest.strikes.length === 4);
     } else if (kind === "give") {
       await playMeeting(gate, kind, () => window.exchangeTest.wine.includes("guard"));
+    } else if (kind === "threaten") {
+      await playMeeting(gate, kind, () => window.exchangeTest.walking.includes("fight"));
     } else await readyActionButton(gate, kind).click();
     if (["talk","give","threaten","attack"].includes(kind)) {
       await gate.waitForSelector("[data-shore-meeting]");
