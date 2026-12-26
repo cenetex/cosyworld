@@ -132,7 +132,7 @@ it("restores Pip's light condition on reload and only records fulfillment for th
 
   const deliveredLit = reload(act(world, handoff));
   expect(deliveredLit.items.lamp).toMatchObject({ holder: "moth", lit: true });
-  expect(deliveredLit.actors.moth.want).toBeNull();
+  expect(deliveredLit.actors.moth.want).not.toMatchObject({ kind: "item", target: "lamp" });
   expect(questCards(deliveredLit)).toEqual([]);
   const give = entryFor(deliveredLit, "give", "lamp");
   const fact = factFor(deliveredLit, give);

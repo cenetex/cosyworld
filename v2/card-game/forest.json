@@ -80,7 +80,13 @@
       },
       "home": "pond",
       "values": { "lamp": 12, "oil": 3, "bell": 1, "cloth": 6 },
-      "want": { "kind": "item", "target": "lamp", "lit": true, "tradeFor": "cloth" },
+      "want": {
+        "kind": "item",
+        "target": "lamp",
+        "lit": true,
+        "tradeFor": "cloth",
+        "then": { "kind": "place", "target": "pond", "step": { "verb": "lay", "items": ["lamp"] } }
+      },
       "grievances": [
         { "kind": "light", "on": [{ "kind": "snuff" }], "reason": "{actor} spoiled Pip's light." }
       ]
