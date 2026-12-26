@@ -181,26 +181,25 @@ describe("deploy workflow", () => {
   });
 
   it("reuses checks only for the first attempt of a scheduled no-op", () => {
-    const plan = job("dev-plan", "dev-checks-base");
+    const plan = job("dev-plan", "dev-checks");
     expect(plan).toContain("reuse: ${{ steps.scheduled.outputs.reuse }}");
     expect(plan).toContain("if: github.event_name == 'schedule' && github.run_attempt == '1' && steps.impact.outputs.deploy == 'false'");
     expect(plan).toContain("node scripts/main-checks-for-commit.mjs --scheduled");
-    for (const checks of [job("dev-checks-base", "dev-checks"), job("dev-checks", "dev-image")]) {
-      expect(checks).toContain("if: needs.dev-plan.result == 'success' && needs.dev-plan.outputs.reuse != 'true'");
-    }
+    expect(plan).toContain("id: checked\n        if: steps.scheduled.outputs.reuse != 'true'");
+    expect(job("dev-checks", "dev-image")).toContain("if: needs.dev-plan.result == 'success' && needs.dev-plan.outputs.reuse != 'true'");
   });
 
   it("builds and checks in parallel and rolls out whether or not the checks pass", () => {
     const checks = job("dev-checks", "dev-image");
-    expect(checks).toContain("needs: [dev-plan, dev-checks-base]\n    if: needs.dev-plan.result == 'success'");
+    expect(checks).toContain("needs: dev-plan\n    if: needs.dev-plan.result == 'success'");
     expect(checks).toContain("cancel-in-progress: false");
     expect(checks).toContain("uses: ./.github/workflows/fast-check.yml");
-    expect(checks).toContain("base: ${{ needs.dev-checks-base.outputs.base }}");
-    const base = job("dev-checks-base", "dev-checks");
-    expect(base).toContain("if: needs.dev-plan.result == 'success'");
-    expect(base).toContain("base: ${{ steps.checked.outputs.base || needs.dev-plan.outputs.base }}");
-    expect(base).toContain("node scripts/last-dev-rollout.mjs --checked");
-    expect(job("dev-plan", "dev-checks-base")).not.toContain("--checked");
+    expect(checks).toContain("base: ${{ needs.dev-plan.outputs.checks-base }}");
+    expect(workflow).not.toContain("dev-checks-base");
+    const plan = job("dev-plan", "dev-checks");
+    expect(plan).toContain("checks-base: ${{ steps.checked.outputs.base || steps.impact.outputs.base }}");
+    expect(plan).toContain("node scripts/last-dev-rollout.mjs --checked");
+    expect(plan.indexOf("id: checked")).toBeGreaterThan(plan.indexOf("id: scheduled"));
     expect(job("dev-deploy", "release-owner")).toContain("needs: [dev-plan, dev-image]\n");
     expect(job("dev-deploy", "release-owner")).not.toContain("dev-checks");
     const called = readFileSync(
@@ -210,6 +209,24 @@ describe("deploy workflow", () => {
     expect(called).toMatch(/^on:\n  workflow_call:\n/m);
     expect(called).not.toContain("pull_request");
     expect(called).toContain("name: All checks\n    if: ${{ !cancelled() }}");
+  });
+
+  it("keeps both shell gates strict on the lightweight runner", () => {
+    const pr = readFileSync(new URL("../../.github/workflows/pr-check.yml", import.meta.url), "utf8");
+    for (const [workflow, job] of [[checksWorkflow, "fast"], [pr, "all"]]) {
+      const gate = workflow.split("\n  " + job + ":")[1];
+      expect(gate).toContain("runs-on: ${{ vars.FAST_CHECK_RUNNER || 'ubuntu-slim' }}");
+      expect(gate).not.toContain("uses:");
+    }
+    const script = checksWorkflow.split("Verify all fast-check jobs passed")[1].split("run: |")[1];
+    const passed = (required, rust) => spawnSync("bash", ["-ec", script], {
+      env: { REQUIRED: required, RUST: rust },
+    }).status === 0;
+    expect(passed("success success", "success skipped")).toBe(true);
+    for (const result of ["failure", "cancelled", "skipped"])
+      expect(passed("success " + result, "success")).toBe(false);
+    expect(passed("success", "success failure")).toBe(false);
+    expect(passed("success", "cancelled")).toBe(false);
   });
 
   it("runs the .dev plan and rollout on the Fly runners only when DEV_DEPLOY_RUNNER is fly", () => {
@@ -551,7 +568,7 @@ describe("deploy workflow", () => {
   });
 
   it("skips docs-only deploys and reuses release compilation work", () => {
-    const dev = job("dev-plan", "dev-checks-base");
+    const dev = job("dev-plan", "dev-checks");
     expect(dev).toContain("scripts/plan-dev-deploy.sh");
     expect(dockerfile).toContain("id=cosyworld-release-target-v1");
     expect(dockerfile).toContain(
