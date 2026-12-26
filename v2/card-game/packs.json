@@ -22649,6 +22649,7 @@
           "text": "The Swede's worn briar pipe, cold, with sand in the bowl.",
           "persona": "The Swede's well-used briar pipe. He let it fall somewhere on the island and misses it. Given back at his fire, it wins his trust.",
           "holder": "willows-landing",
+          "scatterOutside": true,
           "art": "assets/willows/pipe.png"
         }
       },
