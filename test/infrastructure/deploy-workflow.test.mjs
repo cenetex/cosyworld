@@ -180,6 +180,16 @@ describe("deploy workflow", () => {
     expect(workflow).not.toContain("recovery_capture");
   });
 
+  it("reuses checks only for the first attempt of a scheduled no-op", () => {
+    const plan = job("dev-plan", "dev-checks-base");
+    expect(plan).toContain("reuse: ${{ steps.scheduled.outputs.reuse }}");
+    expect(plan).toContain("if: github.event_name == 'schedule' && github.run_attempt == '1' && steps.impact.outputs.deploy == 'false'");
+    expect(plan).toContain("node scripts/main-checks-for-commit.mjs --scheduled");
+    for (const checks of [job("dev-checks-base", "dev-checks"), job("dev-checks", "dev-image")]) {
+      expect(checks).toContain("if: needs.dev-plan.result == 'success' && needs.dev-plan.outputs.reuse != 'true'");
+    }
+  });
+
   it("builds and checks in parallel and rolls out whether or not the checks pass", () => {
     const checks = job("dev-checks", "dev-image");
     expect(checks).toContain("needs: [dev-plan, dev-checks-base]\n    if: needs.dev-plan.result == 'success'");

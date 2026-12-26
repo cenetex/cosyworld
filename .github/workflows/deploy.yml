@@ -53,6 +53,7 @@ jobs:
       server: ${{ steps.path.outputs.server }}
       deploy: ${{ steps.impact.outputs.deploy }}
       base: ${{ steps.impact.outputs.base }}
+      reuse: ${{ steps.scheduled.outputs.reuse }}
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -88,6 +89,11 @@ jobs:
           sed -n 's/^commit=/serving_commit=/p' <<< "$serving" >> "$GITHUB_OUTPUT"
           base="$(sed -n 's/^commit=//p' <<< "$serving")"
           bash scripts/plan-dev-deploy.sh "${base:-$(node scripts/last-dev-rollout.mjs)}" >> "$GITHUB_OUTPUT"
+
+      - name: Check for a passing main run before repeating scheduled checks
+        id: scheduled
+        if: github.event_name == 'schedule' && github.run_attempt == '1' && steps.impact.outputs.deploy == 'false'
+        run: node scripts/main-checks-for-commit.mjs --scheduled | tee -a "$GITHUB_OUTPUT" >> "$GITHUB_STEP_SUMMARY"
 
       # COSYWORLD_DEV_RELEASES=off builds an image for every change.
       - name: Choose between a new image and a release on the volume
@@ -125,7 +131,7 @@ jobs:
   dev-checks-base:
     name: Find where main's checks last passed
     needs: dev-plan
-    if: needs.dev-plan.result == 'success'
+    if: needs.dev-plan.result == 'success' && needs.dev-plan.outputs.reuse != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -150,7 +156,7 @@ jobs:
   dev-checks:
     name: Check main
     needs: [dev-plan, dev-checks-base]
-    if: needs.dev-plan.result == 'success'
+    if: needs.dev-plan.result == 'success' && needs.dev-plan.outputs.reuse != 'true'
     concurrency:
       group: deploy-${{ github.repository }}-dev-checks
       cancel-in-progress: false

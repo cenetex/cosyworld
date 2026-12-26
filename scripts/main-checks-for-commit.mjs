@@ -59,6 +59,23 @@ export function commitVerdict(trains) {
   return { verdict: "missing", run: null };
 }
 
+export function scheduledProof(trains, sha) {
+  for (const { run, jobs } of trains) {
+    if (run.head_branch !== "main" || run.head_sha !== sha) continue;
+    if (run.status !== "completed" || run.conclusion !== "success") return null;
+    const checks = jobs.filter((job) => job.name?.startsWith(CHECKS_PREFIX));
+    if (!checks.length && run.event === "schedule") continue;
+    if (
+      latest(checks, `${CHECKS_PREFIX}All checks`)?.conclusion === "success" &&
+      latest(checks, PLAN_JOB)?.conclusion === "success" &&
+      checks.some((job) => job.name.startsWith(`${CHECKS_PREFIX}Browser smokes (`) && job.conclusion === "success") &&
+      trainVerdict(run, checks) === "passed"
+    ) return run;
+    return null;
+  }
+  return null;
+}
+
 async function api(route) {
   const base = process.env.GITHUB_API_URL || "https://api.github.com";
   const response = await fetch(`${base}${route}`, {
@@ -104,6 +121,11 @@ async function main() {
   const sha = process.env.GITHUB_SHA;
   if (!repo || !process.env.GH_TOKEN || !sha)
     throw new Error("GH_REPO, GH_TOKEN and GITHUB_SHA are required");
+  if (process.argv.includes("--scheduled")) {
+    const proof = scheduledProof(await trainsFor(repo, sha), sha);
+    console.log(proof ? `reuse=true\nrun=${proof.html_url}` : "reuse=false");
+    return;
+  }
   const waitMs = Number(process.env.MAIN_CHECKS_WAIT_SECS ?? 2700) * 1000;
   const until = Date.now() + waitMs;
   for (;;) {
