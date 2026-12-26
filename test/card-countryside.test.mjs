@@ -75,3 +75,12 @@ it("lights every open Willows stage at night with a source of its own", async ()
     }
   }
 });
+
+it("lights the camp's own walls from the fire after dark", async () => {
+  const site = realmSite({ id: "willows-camp", world, painting: backdrop("willows-camp", world), traveler: "vale" });
+  for (const night of [false, true]) {
+    const local = { ...site.region.describe(input(site.id), () => false), night };
+    const { rooms } = await prepareRealm(site, local);
+    expect(rooms[0].part.lights.length > 0, `night ${night}`).toBe(night);
+  }
+});
