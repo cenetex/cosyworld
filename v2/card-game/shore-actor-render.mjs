@@ -482,8 +482,9 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     const greek = id.startsWith("greek-");
     const pitch = greek ? greekHead[0] : playable(id) && !roll ? 11 : id === "moth" ? 5 : 2;
     const lean = greek ? greekHead[1] : id === "moth" ? 19 : playable(id) && turn < 0 ? -10 : 0;
+    const notice = !talk && !resting && !combat && !reduced && !route?.walking && !route?.reach ? route?.notice : null;
     const turnedHead = talk ? talk.head * (talk.away ? .35 : 1) * degrees : 0;
-    const look = talk ? Math.max(-.5, Math.min(.5, talk.eyes * (talk.away ? -1.3 : 1.7))) : null;
+    const look = talk ? Math.max(-.5, Math.min(.5, talk.eyes * (talk.away ? -1.3 : 1.7))) : notice ? Math.max(-.5, Math.min(.5, 1.7 * notice.eyes)) : null;
     const face = sleepBust
       ? { weights: [.1, .08, .79, .05, .04, .04, 0, 1, 1], nod: 9, gaze: -1.7, tilt: -8 }
       : framing === "portrait" && !resting
@@ -523,6 +524,10 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       const chest = posture.Chest ?? [0, 0, 0];
       acting = { ...acting, ...posture, Chest: [chest[0] + breath, chest[1], chest[2]],
         Head: talk ? [pitch + talk.pitch * degrees + (talk.away ? 3 : 0) + (goals.bow ?? 0), (human ? greekHead[1] : lean) + turnedHead, goals.tilt ?? 0] : acting?.Head ?? [0, 0, 0] };
+    }
+    if (notice) {
+      const head = acting?.Head ?? [0, 0, 0], chest = acting?.Chest ?? [0, 0, 0];
+      acting = { ...acting, Head: [head[0], head[1] + notice.head * degrees, head[2]], Chest: [chest[0] - 5 * notice.back, chest[1] + .2 * notice.head * degrees, chest[2] - 5 * notice.lean] };
     }
     if (!combat) {
       const target = acting?.Head ?? [0, 0, 0];

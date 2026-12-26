@@ -42,6 +42,7 @@ import { wideFrame } from "./realms/pond-camera.mjs";
 import { createTalk, facing, talkAxis, talkCamera, talkPair } from "./talk-shots.mjs";
 import { cameraMove, closeUpPush, faceCamera } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
+import { noticePassersby } from "./bystander-notice.mjs";
 import { advanceCompany, advanceResidents, bodyOf, bystanders, companionEnds, companyCast, residentCast, meeting, fightMarks, fightRange, holdsConversation, releaseMeeting, sceneryFigure } from "./shore-company.mjs";
 const key = "cosyworld.shore3d";
 export { shorePlace };
@@ -774,6 +775,7 @@ export function createShoreView({
         stage.style.setProperty("--shore-ground", top.toFixed(2) + "px");
       }
       advanceResidents(state, camera, level, t, rect);
+      noticePassersby(state);
       posed = state;
       state.width = width;
       state.height = height;
