@@ -422,6 +422,14 @@ impl<'a> Check<'a> {
             }
             self.trim_talk_echoes(target, &mut kept_said)?;
             kept = kept_said.join(" ");
+            if target == self.entity.id
+                && self.answered.as_deref().is_some_and(|heard| {
+                    let from = name(grounding::acting_avatar(self.context));
+                    framing::echoes_reply(heard, &kept, &from, &name(target))
+                })
+            {
+                return Err("repeat");
+            }
             if !observations::talk_matches(&kept, self.context, &self.entity.id)
                 || grounding::unsupported_object(self.context, &self.entity.id, &kept)
             {

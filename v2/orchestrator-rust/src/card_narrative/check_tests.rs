@@ -788,6 +788,10 @@ fn talk_keeps_a_qualification_a_changed_promise_and_a_fresh_sentence() {
     assert!(say("Only if I get the lamp in return.").is_ok());
     assert_eq!(say("Last time I waited all night."), Err("repeat"));
     assert_eq!(
+        say("Thanks, Vale. I'll stay with you till the wicks go low too."),
+        Err("repeat")
+    );
+    assert_eq!(
         say("I’ll stay with Vale till the wicks go low."),
         Err("repeat")
     );
