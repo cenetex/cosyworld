@@ -768,9 +768,8 @@ pub(super) fn strategy(fact: &str) -> bool {
 pub(super) const SAY_ALOUD: &str = "Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something.";
 const OPEN_TALK: &str = "Speak from what matters to you now. Leave settled questions closed.";
 const INITIATE_TALK: &str = "Speak first. Start from your own wish or a change you witnessed.";
-pub(super) const ANSWER_TALK: &str =
-    "Answer the point with a choice or a twist of your own. Leave room for a comeback.";
-const DIRECT: &str = "Dialogue only. One short line, usually under ten words. Find a fresh angle on one detail you know. Dry wit welcome. No narration or recap.";
+pub(super) const ANSWER_TALK: &str = "Answer their point with your own view or choice.";
+const DIRECT: &str = "Dialogue only. One short line, usually under ten words. Use only what you know. Wit is optional. No narration or recap.";
 const NANO_DELIVERY: &str = "Say your line. If delivery matters, you can start with (I whisper.), (I sigh.), or (I laugh.).";
 pub(super) const FOLLOW_UP: &str =
     "You wait a moment. What do you add to what you just said? One short sentence.";
@@ -795,8 +794,9 @@ fn system(context: &Context, entity: &Entity) -> String {
                 _ => OPEN_TALK,
             };
             let focus = station_talk::focus(context, entity, other);
+            let recent = super::perception::talk_focus(context, entity);
             return format!(
-                "{voice}\nSpeak directly to {}. {DIRECT} {focus}{cue}",
+                "{voice}\nSpeak directly to {}. {DIRECT} {focus}{recent}{cue}",
                 name(other)
             );
         }

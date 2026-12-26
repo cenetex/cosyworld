@@ -136,6 +136,63 @@ pub(super) fn anchor(place: &str) -> Option<String> {
         .then(|| first.to_string())
 }
 
+fn used_detail(context: &Context, entity: &Entity, detail: &str) -> bool {
+    if context.channel
+        || context
+            .outcome
+            .as_ref()
+            .is_none_or(|o| o.card.kind != "talk")
+    {
+        return false;
+    }
+    let detail = detail.to_lowercase();
+    let overlaps = |line: &str| {
+        let text = line.to_lowercase();
+        detail
+            .split(|c: char| !c.is_alphabetic())
+            .filter(|w| w.chars().count() >= 5)
+            .any(|w| super::mentions(&text, w))
+    };
+    if super::conversation::heard(context, entity)
+        .is_some_and(|line| line.text.contains('?') && overlaps(&line.text))
+    {
+        return false;
+    }
+    context
+        .conversation
+        .iter()
+        .rev()
+        .filter(|line| super::witnessed(entity, line))
+        .take(super::conversation::CHAT_LINES)
+        .any(|line| line.actor_id == entity.id && overlaps(&line.text))
+}
+
+pub(super) fn talk_focus(context: &Context, entity: &Entity) -> &'static str {
+    let mut seen = context
+        .conversation
+        .iter()
+        .rev()
+        .filter(|line| super::witnessed(entity, line))
+        .take(super::conversation::CHAT_LINES);
+    if !seen.any(|line| line.actor_id == entity.id) {
+        return "";
+    }
+    if entity
+        .perception
+        .as_ref()
+        .is_some_and(|p| !p.changes.is_empty())
+    {
+        return "React to the change you just noticed. ";
+    }
+    if !context.concealed.contains(&context.location)
+        && entity.senses.is_empty()
+        && anchor(&context.location).is_some_and(|detail| used_detail(context, entity, &detail))
+    {
+        return "You've mentioned the setting. Focus on the person this time. ";
+    }
+    "Revisit an earlier thought only to add something. "
+}
+
 /// "Pip, a moth" from the seed "Pip, a moth.", articles lowered.
 fn who(context: &Context, id: &str) -> String {
     let seed = context
@@ -269,9 +326,15 @@ pub(super) fn lines(context: &Context, entity: &Entity, p: &Perception) -> Vec<(
                     line.rsplit_once("; ")
                         .map(|(_, detail)| sentence(detail.into()))
                 });
-            pinned.push(detail.unwrap_or_else(|| format!("We're at {}.", name(&context.location))));
+            pinned.push(
+                detail
+                    .filter(|detail| !used_detail(context, entity, detail))
+                    .unwrap_or_else(|| format!("We're at {}.", name(&context.location))),
+            );
         } else {
-            pinned.extend(anchor(&context.location));
+            pinned.extend(
+                anchor(&context.location).filter(|detail| !used_detail(context, entity, detail)),
+            );
         }
     }
     // "Between us" may already tell a deed ("Pip threatened me…").
@@ -372,6 +435,42 @@ pub(super) fn lines(context: &Context, entity: &Entity, p: &Perception) -> Vec<(
 mod tests {
     use super::super::{tests::context, valid, Part};
     use super::*;
+
+    #[test]
+    fn a_place_detail_can_return_for_a_question_after_the_speaker_has_used_it() {
+        use super::super::conversation::{messages, with_line};
+        let mut c = context();
+        c.focus = None;
+        c.scenery = false;
+        c.outcome = Some(super::super::tests::solo_departure());
+        let o = c.outcome.as_mut().unwrap();
+        o.card.kind = "talk".into();
+        o.card.target = Some("moth".into());
+        o.avatars[1].location = "station".into();
+        o.avatars[1].travel = None;
+        for item in &mut o.items {
+            if item.holder == "moth" {
+                item.location = "station".into();
+            }
+        }
+        c.entities[0].perception = Some(Default::default());
+        let cue = |c: &Context| messages(c, &c.entities[0]);
+        assert!(cue(&c).assistant.contains("clock face ticks"));
+        let mut used = with_line(&c, "vale", "The timetable keeps secrets.").unwrap();
+        let view = cue(&used);
+        assert!(view.assistant.contains("The timetable keeps secrets."));
+        assert!(!view.assistant.contains("clock face ticks"));
+        assert!(view.system.contains("Focus on the person"));
+        let question = with_line(&used, "moth", "Where is the clock?").unwrap();
+        assert!(cue(&question).assistant.contains("clock face ticks"));
+        let mut changed = used.clone();
+        changed.events = vec!["Pip takes the Lamp.".into()];
+        changed.entities[0].perception.as_mut().unwrap().changes = vec![0];
+        assert!(cue(&changed).system.contains("React to the change"));
+        used.conversation[0].witnesses = Some(vec!["moth".into()]);
+        assert!(cue(&used).assistant.contains("clock face ticks"));
+        assert!(!cue(&used).system.contains("Focus on the person"));
+    }
 
     #[test]
     fn chosen_events_follow_the_authored_ones_kept() {
