@@ -249,8 +249,6 @@ fn publish_line(
 }
 
 pub(super) const CHAT_LINES: usize = 6;
-/// And at most about this many characters (about 100 tokens), so a
-/// conversation prompt stays near #1537's 350 tokens.
 const CHAT_CHARS: usize = 400;
 
 /// Characters' and things' spoken lines use this shape. Places,
@@ -770,8 +768,9 @@ pub(super) fn strategy(fact: &str) -> bool {
 pub(super) const SAY_ALOUD: &str = "Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something.";
 const OPEN_TALK: &str = "Speak from what matters to you now. Leave settled questions closed.";
 const INITIATE_TALK: &str = "Speak first. Start from your own wish or a change you witnessed.";
-pub(super) const ANSWER_TALK: &str = "Answer the point. Leave room for a comeback.";
-const DIRECT: &str = "Dialogue only. One short line, usually under ten words. Let your tastes come through. Stick to what you know. No narration or recap.";
+pub(super) const ANSWER_TALK: &str =
+    "Answer the point with a choice or a twist of your own. Leave room for a comeback.";
+const DIRECT: &str = "Dialogue only. One short line, usually under ten words. Find a fresh angle on one detail you know. Dry wit welcome. No narration or recap.";
 const NANO_DELIVERY: &str = "Say your line. If delivery matters, you can start with (I whisper.), (I sigh.), or (I laugh.).";
 pub(super) const FOLLOW_UP: &str =
     "You wait a moment. What do you add to what you just said? One short sentence.";

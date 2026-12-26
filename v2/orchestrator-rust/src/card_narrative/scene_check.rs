@@ -49,7 +49,16 @@ pub(super) fn fault(context: &Context, private: bool) -> Option<&'static str> {
             context.events.len() <= 8 && context.events.iter().all(|text| bounded(text, 650))
         }),
         ("conversation", &|| {
-            context.conversation.len() <= conversation::CHAT_LINES
+            let limit = if context
+                .outcome
+                .as_ref()
+                .is_some_and(|o| o.card.kind == "talk")
+            {
+                16
+            } else {
+                conversation::CHAT_LINES
+            };
+            context.conversation.len() <= limit
                 && context.conversation.iter().all(|line| {
                     kind(&line.actor_id, "avatar")
                         && bounded(&line.text, 400)
