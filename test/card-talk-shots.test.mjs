@@ -143,7 +143,6 @@ it.each(views)("keeps each face in frame, on its own side, and inside one line a
 
 it("chooses a shot from plain facts alone", () => {
   expect(talkShot({ now: 0, opened: 0, first: "ash", second: "birch" })).toEqual({ kind: "both", subject: "birch", partner: "ash" });
-  expect(talkShot({ now: 5000, opened: 0, first: "ash", second: "birch", speaker: "ash", began: 4000, walking: true }).kind).toBe("both");
 });
 
 it("gives a plain line a reaction shot only when the feeling is strong", () => {

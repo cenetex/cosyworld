@@ -3,7 +3,7 @@ import { ismeneOpening } from "../v2/shore/ismene.mjs";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { conversationTarget, sites, paths, roadDepth, roadHeight } from "../v2/card-game/shore-escort.mjs";
-import { advanceCompany, companyCast, meeting, releaseMeeting } from "../v2/card-game/shore-company.mjs";
+import { advanceCompany, companyCast, meeting } from "../v2/card-game/shore-company.mjs";
 import { cardActions } from "../v2/card-game/cards.mjs";
 import { visibleGift, visibleTrade } from "../v2/card-game/stage-gestures.mjs";
 import { decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
@@ -121,8 +121,8 @@ it("moves both participants, holds the exchange and walks them back", () => {
   const guard = "greek-guard";
   const { state, frame } = castAt("greek-gate", ["vale", maiden, "greek-antigone", guard]);
   const initial = frame(0);
-  expect(meeting(state.actors, "vale", "absent", "talk", 0)).toBeUndefined();
-  const cue = state.meeting = meeting(state.actors, "vale", guard, "talk", 0);
+  expect(meeting(state.actors, "vale", "absent", "give", 0)).toBeUndefined();
+  const cue = state.meeting = meeting(state.actors, "vale", guard, "give", 0);
   const middle = frame(cue.duration / 2);
   const close = frame(cue.duration + 100);
   expect(middle[0].point.x).toBeGreaterThan(initial[0].point.x);
@@ -131,10 +131,9 @@ it("moves both participants, holds the exchange and walks them back", () => {
     expect(middle[i].stride).toBeGreaterThan(.5);
     expect(close[i].walking).toBe(false);
   }
-  expect(close[3].point.x - close[0].point.x).toBeCloseTo(1.02);
+  expect(close[3].point.x - close[0].point.x).toBeCloseTo(.94);
   expect(close[0].restTurn).toBeGreaterThan(0);
   expect(close[3].restTurn).toBeLessThan(0);
-  releaseMeeting(cue, 0, 1750);
   expect(frame(cue.back + cue.duration / 2)[3].walking).toBe(true);
   expect(frame(cue.back + cue.duration).map(a => a.point)).toEqual(initial.map(a => a.point));
 });

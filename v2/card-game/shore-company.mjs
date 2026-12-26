@@ -129,8 +129,6 @@ function foeSide(beat, points, actors) {
   if (point) return Math.sign(point.x - (points[0].x + points[1].x) / 2) || 1;
 }
 
-export const talkReach = 2.6;
-
 export function meeting(actors, first, second, kind, start, speed = 1, beat = null) {
   const pair = [first, second].map((id) =>
     actors.find((a) => a.id === id && !a.leaving),
@@ -143,7 +141,7 @@ export function meeting(actors, first, second, kind, start, speed = 1, beat = nu
     return;
   const points = pair.map((a) => placement.get(a.figure)?.point);
   if (points.some((p) => !p)) return;
-  const duration =
+  const duration = kind === "talk" ? 760 :
     Math.max(760, Math.min(1650, 540 + 255 * distance(...points))) / speed;
   const from = new Map(
     actors.map((a) => [a.id, placement.get(a.figure)?.point]),
@@ -158,7 +156,6 @@ export function meeting(actors, first, second, kind, start, speed = 1, beat = nu
     kind,
     ...(beat ? { gap: fightRange(actors, beat), weapon: beat.weapon, guarded: beat.outcome === "guarded",
       toward: foeSide(beat, points, actors) } : {}),
-    still: kind === "talk" && distance(...points) <= talkReach,
     back: end + { talk: Infinity, give: 2250, trade: 3090, fight: Infinity }[kind],
   };
 }
@@ -264,7 +261,7 @@ function gather(actors, homes, cue, now, close) {
   const a = homes.get(cue.first),
     b = homes.get(cue.second);
   if (!a || !b || now >= cue.back + cue.duration) return;
-  if (cue.still) return new Map(actors.filter(({ id }) => homes.has(id)).map(({ id }) => {
+  if (cue.kind === "talk") return new Map(actors.filter(({ id }) => homes.has(id)).map(({ id }) => {
     const home = homes.get(id), side = Math.sign(home.x - (a.x + b.x) / 2) || (id === cue.first ? -1 : 1);
     const partner = id === cue.first || id === cue.second;
     return [id, { point: home, ...(partner && { restTurn: -side * 1.18 - .34 }) }];
@@ -278,7 +275,7 @@ function gather(actors, homes, cue, now, close) {
   const middle = at(a, b, 0.5);
   const gift = cue.kind === "give";
   const trading = cue.kind === "trade";
-  const gap = trading ? .76 : gift ? .94 : combat ? cue.gap ?? 1.06 : Math.min(Math.abs(a.x - b.x) * .79, 1.02);
+  const gap = trading ? .76 : gift ? .94 : cue.gap ?? 1.06;
   const marks = combat && fightMarks(homes, cue);
   const poses = new Map();
   for (const { id } of actors) {
