@@ -476,10 +476,10 @@ try {
       assert.equal(await tarot.getAttribute("aria-pressed"), "true");
       await t.ready();
       await readyActionButton(page, "accept").waitFor();
-      assert.equal(await t.oneButton(), 1, "the face-down card has one Turn over button");
+      assert.equal(await t.oneButton(), 1, "the face-down card has one Reveal button");
       assert.equal(await heading(), "The Listener dealt you a card");
       assert.equal(await page.locator("[data-drop-quest]").count(), 0);
-      assert.equal(await tarot.getAttribute("aria-label"), "Turn over the face-down card");
+      assert.equal(await tarot.getAttribute("aria-label"), "Reveal");
       assert.match(await back.getAttribute("src"), /tarot-back-locked\.webp/u);
       assert.notEqual(await back.evaluate((el) => getComputedStyle(el).display), "none");
       assert.doesNotMatch(await surfaces(page), /arcanum-0|The Fool/iu);
@@ -492,7 +492,7 @@ try {
       if ((await tarot.getAttribute("aria-pressed")) !== "true") await tapCard(tarot);
       const beforeTurn = await t.state();
       const turn = readyActionButton(page, "accept");
-      assert.equal(await turn.textContent(), "Turn over");
+      assert.equal(await turn.textContent(), "Reveal");
       await page.emulateMedia({ reducedMotion: "no-preference" });
       await Promise.all([
         page.waitForFunction(() =>
@@ -501,7 +501,7 @@ try {
         turn.click(),
       ]);
       await t.ready();
-      assert.equal((await t.state()).turn, beforeTurn.turn, "Turn over passes no world turn");
+      assert.equal((await t.state()).turn, beforeTurn.turn, "Reveal passes no world turn");
       assert.deepEqual(
         recordOf(await t.state(), "vale").spread.map((slot) => [slot.card, slot.face]),
         [["arcanum-0", "reward"]],

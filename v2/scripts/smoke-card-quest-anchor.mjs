@@ -50,6 +50,15 @@ try {
           const expected = Math.min(20, Math.max(10, owner.offsetHeight * .08));
           // Remove the quest's own tilt and slide to check its attachment to the owner.
           const pose = new DOMMatrix(getComputedStyle(fold ? el : frame).transform);
+          if (frame.dataset.fanCount) {
+            const center = new DOMPoint(0, -el.offsetHeight / 2).matrixTransform(pose);
+            const gap = (q.left + q.right) / 2 - center.x - o.left;
+            const inset = (q.top + q.bottom) / 2 - center.y - el.offsetHeight - o.top;
+            const drift = Math.max(Math.abs(inset - expected),
+              Math.abs(gap - (frame.offsetLeft + el.offsetWidth / 2 - owner.parentElement.offsetLeft)));
+            if (drift > tracked.worst) Object.assign(tracked, { worst: drift, state, gap, inset, expected });
+            continue;
+          }
           const inset = fold ? el.offsetTop : q.top - o.top - pose.m42;
           const gap = fold ? pose.m41 : o.left - q.right + pose.m41 + pose.m21 * el.offsetHeight;
           const rim = el.dataset.owner ? 8 : 18;
@@ -86,20 +95,21 @@ try {
       const small = page.locator(`#hand .want-card[data-quest-id="${quest}"]`);
       await small.waitFor();
       await page.waitForTimeout(460);
-      assert.equal(await page.locator("#hand .want-frame:not([hidden])").count(), 1);
-      assert(await small.evaluate(el => {
-        const rect = el.getBoundingClientRect();
-        const box = document.querySelector("#hand").getBoundingClientRect();
-        const owner = document.querySelector(`#hand [data-card="${el.parentElement.dataset.holder}"]`);
-        const o = owner.getBoundingClientRect();
-        const layer = el.parentElement.querySelector(".level-base");
-        const pose = new DOMMatrix(getComputedStyle(el.parentElement).transform);
-        const hit = x => document.elementFromPoint(x, rect.top + rect.height / 2);
-        return rect.left >= box.left && o.right <= box.right + 1 && rect.right > o.left &&
-          pose.m12 < -.1 && (!layer || Math.abs(pose.m41 - el.offsetWidth * .4) < 1) &&
-          hit(o.left - 42)?.closest(".want-frame") === el.parentElement &&
-          hit(o.left - 22)?.closest(".card") === el && hit(o.left + 8)?.closest(".card") === owner;
-      }), id + " covers part of the tilted stack and leaves a tappable back");
+      const shown = page.locator("#hand .want-frame:not([hidden]) > .want-card");
+      const checkFan = async () => {
+        assert.equal(await shown.count(), id === "moth" ? 2 : 1);
+        assert(await shown.evaluateAll(cards => cards.every(el => {
+          const rect = el.getBoundingClientRect();
+          const box = document.querySelector("#hand").getBoundingClientRect();
+          const owner = document.querySelector(`#hand [data-card="${el.parentElement.dataset.holder}"]`);
+          const o = owner.getBoundingClientRect();
+          const hit = x => document.elementFromPoint(x, rect.top + rect.height / 2)?.closest(".card");
+          return rect.left >= box.left - 1 && o.right <= box.right + 1 && rect.right <= o.left + 1 &&
+            el.offsetWidth >= 44 && hit(rect.left + rect.width / 2) === el && hit(o.left + 8) === owner;
+        })), id + " and each quest have distinct touch targets");
+      };
+      await checkFan();
+      assert.ok(await small.locator(".quest-head").isVisible());
       const name = page.locator(`#hand [data-card="${id}"] > .name`);
       const namePosition = () => name.evaluate(el => [el.offsetLeft, el.offsetTop, el.offsetHeight, getComputedStyle(el).paddingLeft]);
       const before = await namePosition();
@@ -107,7 +117,8 @@ try {
       await tapCard(small, { touch });
       await page.waitForTimeout(360);
       assert.deepEqual(await namePosition(), before, "the name stays in place when its quest opens");
-      assert(await small.evaluate(el => {
+      if (id === "moth") await checkFan();
+      else assert(await small.evaluate(el => {
         const owner = document.querySelector(`#hand [data-card="${el.parentElement.dataset.holder}"]`);
         const q = el.getBoundingClientRect();
         const o = owner.getBoundingClientRect();
@@ -125,6 +136,8 @@ try {
           q.top > text.getBoundingClientRect().bottom;
       }), "the upright quest owns the overlap and leaves the owner's name and tap target clear");
       await tapCard(small, { touch });
+      assert.equal(await small.getAttribute("aria-pressed"), "false");
+      assert.equal(await page.locator('#hand .want-card[aria-pressed="true"]').count(), 0);
       await clearSelection(page);
       await page.waitForTimeout(420);
     }

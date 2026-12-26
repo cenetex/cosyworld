@@ -86,7 +86,7 @@ async function turnAndCollect(page, touch = false) {
     return touch ? button.tap() : button.click();
   };
   await button.waitFor();
-  assert.equal(await actionLabel(button), "Turn over");
+  assert.equal(await actionLabel(button), "Reveal");
   await press();
   const reward = tarotCard(page, "reward");
   await reward.waitFor();
