@@ -85,7 +85,7 @@ function roadside(view, middle, next, yaw, pixels, rise) {
     eye[2] + .4 * (point.z - middle.z), yaw, 1, eye[5]];
 }
 
-export function directWalk({ length, visit = 0, kind, gate, cuts, stops = roadStops(cuts), figures = [], place, rests, view, own, painted, climb, vistas = [], sight = { blocks: () => false, tears: () => false } }) {
+export function directWalk({ length, visit = 0, kind, gate, cuts, stops = roadStops(cuts), figures = [], place, rests, view, own, painted, climb, tight, vistas = [], sight = { blocks: () => false, tears: () => false } }) {
   const during = (shot, k) => shotAt({ shots: [{ ...shot, start: 0 }], length }, k * shot.ms);
   function look(shot, camera) {
     const at = k => place(during(shot, k).s);
@@ -160,7 +160,7 @@ export function directWalk({ length, visit = 0, kind, gate, cuts, stops = roadSt
     const leaving = first && [...leave ? pushes.map(far => ending(leave, far)) : [], ...cutaways(first, 0)];
     const grand = vistas.map(({ camera, cost }, i) => ({ cost: cost - vistas[0].cost - 6 + 4 * (i < visit), cut: true, vista: true,
       ...look(arrive, () => [...camera]) }));
-    const arriving = [...grand, ...pushes.map(far => ending(arrive, far)), ...cutaways(arrive, 1)];
+    const arriving = tight ? [ending(arrive, 1)] : [...grand, ...pushes.map(far => ending(arrive, far)), ...cutaways(arrive, 1)];
     let before = first ? choose(leaving, ({ cost }) => cost) : still[0];
     let after = choose(arriving, option => option.cost + (road ? 0 : jars(before, option)));
     if (first && !road && jars(before, after)) before = choose(leaving, option => option.cost + jars(option, after));
@@ -197,7 +197,7 @@ export function directWalk({ length, visit = 0, kind, gate, cuts, stops = roadSt
     Object.assign(road, { center: chosenRoad.shot.center, camera: chosenRoad.camera, cut: true });
     return plan;
   }
-  return direct(walkPlan(length, visit, kind, gate, cuts, climb));
+  return direct(walkPlan(length, visit, kind, gate, cuts, climb, tight ? 1500 : undefined));
 }
 
 export function loweredEye(camera, point, s, view) {

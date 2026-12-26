@@ -43,8 +43,8 @@ function throughGate(length, [near, far]) {
   return [leave, { name: "arrive", ms: rest * metres + pullUp * (1 - 2 / Math.PI) }];
 }
 
-export function walkPlan(length, visit = 0, kind, gate, cuts, climb) {
-  if (climb) return finish([...[climb, climb.filter(shot => shot.key), []][visit], { name: "arrive", ms: visits[visit].at(-1)[1] }]
+export function walkPlan(length, visit = 0, kind, gate, cuts, climb, last = visits[visit].at(-1)[1]) {
+  if (climb) return finish([...[climb, climb.filter(shot => shot.key), []][visit], { name: "arrive", ms: last }]
     .map(shot => ({ ...shot, pace: PACE })), length);
   if (cuts) return finish(visits[visit].filter(([name]) => name !== "road" || cuts.length > 1)
     .map(([name, ms]) => ({ name, ms, pace: PACE })), length);
