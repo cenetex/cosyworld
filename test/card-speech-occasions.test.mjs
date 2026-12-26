@@ -119,6 +119,34 @@ describe("speech occasions", () => {
     });
   });
 
+  it("continues a legal return Talk when the two speakers heard the earlier reply here", () => {
+    const first = act(meeting(), "talk", "moth");
+    const spoken = applyGeneratedText(first, narrativeContext(first), {
+      revision: first.revision,
+      model: "fixture-model",
+      entries: [
+        { id: "vale", text: "What do you need?" },
+        { id: "moth", text: "Have you seen the lamp?" },
+      ],
+    });
+    earnTalk(spoken, "moth", "vale");
+    const again = act(spoken, "talk", "moth");
+    expect(occasions(again)).toMatchObject({ occasion: "talk", speakers: ["vale", "moth"] });
+    expect(narrativeContext(again).conversation.at(-1)?.text).toBe("Have you seen the lamp?");
+    for (const change of [
+      { silent: true }, { witnesses: ["keeper"] }, { actorId: "keeper" },
+      { locationId: "pond" }, { turn: first.turn - 1 },
+    ]) {
+      const other = structuredClone(again);
+      const reply = other.log.findLast(e => e.generated && e.actorId === "moth");
+      Object.assign(reply, change);
+      expect(occasions(other).speakers, JSON.stringify(change)).toEqual([]);
+    }
+    const earlier = again.log.find(e => e.turn === first.turn && e.verb === "talk" && e.actorId === "vale");
+    earlier.targetId = "keeper";
+    expect(occasions(again).speakers).toEqual([]);
+  });
+
   it("speaks once per visit through other actions, reload and a short log", () => {
     let s = act(createWorld({ opening: true }), "wait");
     expect(occasions(s).speakers).toEqual(["vale"]);
