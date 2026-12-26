@@ -248,6 +248,15 @@ describe("fast check smoke packing", () => {
       .toBeLessThanOrEqual(Math.max(...Object.values(packing.seconds)));
   });
 
+  it("checks both pond crossings independently when the journey changes", () => {
+    const smoke = "smoke-card-pond-crossings";
+    const selected = selectSmokes([`v2/scripts/${smoke}.mjs`], config, shards.checks);
+    const packs = packSmokes(selected, config);
+    const widths = [1440, 390].map(width => `${smoke}@${width}`);
+    expect(split(packs).sort()).toEqual([...config.core, ...widths].sort());
+    expect(packs.filter(pack => pack.includes(smoke))).toHaveLength(2);
+  });
+
   it("runs every WebGL section once when the shore journey changes", () => {
     const packs = packSmokes(pick("v2/scripts/smoke-card-shore.mjs"), config);
     const sections = ["mirrorTap", "station", "figureTap", "moves", "crossings", "coastWalk", "escortWalk", "pairPreview", "meetings", "trades", "standoff"];
