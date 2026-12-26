@@ -10,6 +10,7 @@ import { TAP_GUARD_MS } from "./card-travel.mjs";
 import {
   TOO_MANY_ITEMS,
   asleepReason,
+  availableCards,
   cardActions,
   playLabel,
   playText,
@@ -23,6 +24,7 @@ import {
   letterSpans,
   splitLetters,
 } from "./dialogue.mjs";
+import { hiddenFor } from "./unlock-view.mjs";
 import { inspectClosedCards, lampInvitation } from "./locked-box.mjs";
 import { PACK_REVEAL_ONE } from "./pack-opening.mjs";
 import {
@@ -128,6 +130,12 @@ export function createActionPanel({
     heldAt = -Infinity;
 
   const masked = (id) => id && sightKind(id);
+  function tradeReveal(world, quest) {
+    if (quest?.step?.verb !== "trade") return null;
+    const cards = availableCards(world);
+    return [quest.target, quest.step.for].find(id => cards.includes(id) && cardIsCovered(id) &&
+      !masked(id) && !sealedReason(world, id) && !pack.has(id) && hiddenFor(world, quest.actor)?.id !== id);
+  }
   function blindScene() {
     const world = getWorld();
     return fateTraits(world, currentActor(world)).senses?.includes("blind");
@@ -473,15 +481,16 @@ export function createActionPanel({
     const lockShown = sealed
       ? inspectClosedCards(world, chosen, coveredPick, cardIsCovered, known)
       : null;
-    const openingBox = lockShown?.reveal;
     const questShown = !packAsk && !selected.length && !rested && !coveredPick ? pickedQuest() : null;
+    const item = tradeReveal(world, questShown);
+    const openingBox = lockShown?.reveal ?? item;
     const loaf = questShown?.ritual === "first-loaf";
     const questLegal = questShown ? legalActions(world) : [];
     const guide = questGuidance(world, questShown, questLegal, visible);
-    const questAction = loaf ? null : pickedQuestAction(questShown, questLegal, world.revision, abandonQuest, guide);
-    const requestTalk = questShown?.unheard && questAction?.action.kind === "talk";
+    const questAction = loaf || item ? null : pickedQuestAction(questShown, questLegal, world.revision, abandonQuest, guide);
+    const requestReveal = questShown?.unheard && questAction;
     const only = loaf ? firstLoafAction(world, questShown, visible, questLegal)
-      : requestTalk ? questAction.action : lockShown?.accept ?? (rested || closed ? null : ready[0]);
+      : requestReveal ? questAction.action : lockShown?.accept ?? (rested || closed ? null : ready[0]);
     const clientText = packAsk
       ? packAsk.text
       : !rested &&
@@ -630,8 +639,8 @@ export function createActionPanel({
         talkReward,
         tier: talkTier,
         disabled: !refused && selectionBlocked(),
-        label: shownLabel(only, world),
-        title: shownText(refused || lockShown?.acceptText || playText(only)),
+        label: requestReveal ? questAction.label : shownLabel(only, world),
+        title: shownText(refused || lockShown?.acceptText || (requestReveal ? sentence : playText(only))),
       },
       sentence,
       (action, renderedAt) => (playCommit(), commitAction(action, revision, renderedAt)),
@@ -709,7 +718,7 @@ export function createActionPanel({
       look.onclick = () => showItemView(viewed);
       row.append(look);
     }
-    if (sealed && !lockShown.accept && !row.childElementCount) {
+    if ((sealed || item) && !lockShown?.accept && !row.childElementCount) {
       const why = node(
         "button",
         openingBox ? PACK_REVEAL_ONE : "",
@@ -717,14 +726,15 @@ export function createActionPanel({
       );
       why.type = "button";
       why.disabled = Boolean(openingBox) && selectionBlocked();
-      why.setAttribute("aria-description", shownText(lockShown.text));
+      why.setAttribute("aria-description", sentence);
       if (openingBox) {
         why.dataset.openBox = openingBox;
         why.onclick = () => {
           if (
             !selectionBlocked() &&
             (getSelected().includes(openingBox) ||
-              getQuestOpen() === openingBox) &&
+              getQuestOpen() === openingBox ||
+              (item && getQuestOpen() === questOpen && tradeReveal(getWorld(), pickedQuest()) === item)) &&
             cardIsCovered(openingBox)
           ) {
             // The replacement action must not catch a second tap on Open.
@@ -795,7 +805,7 @@ export function createActionPanel({
             ? shownText(packAsk.label)
             : button.dataset.stow
               ? "Stow"
-              : requestTalk ? questAction.tap : actionTapVerb(only, label),
+              : requestReveal ? questAction.tap : actionTapVerb(only, label),
         only?.label === "Wake" ? sentence : label,
       );
     } else if (lockShown?.accept) {
@@ -805,7 +815,7 @@ export function createActionPanel({
         label,
         lockShown.curse ? label : shownText(`${label}. ${lockShown.acceptText}`),
       );
-    } else if (questShown && !requestTalk && row.childElementCount === 1) {
+    } else if (questShown && !requestReveal && row.childElementCount === 1) {
       cardTapHint(row.firstElementChild, shownText(questAction?.tap));
     } else if (
       sentence &&
