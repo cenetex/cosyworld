@@ -7,7 +7,7 @@ import { availableCards } from "../card-game/cards.mjs";
 import { nameOf, wildernessSpread, woodlandClue } from "../card-game/rules.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
-import { readyActionButton, selectCard, settleHand } from "./card-browser-helpers.mjs";
+import { clearSelection, readyActionButton, selectCard, revealOpening } from "./card-browser-helpers.mjs";
 
 const server = createServer();
 server.listen(0, "127.0.0.1");
@@ -61,7 +61,8 @@ try {
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("cosyworld.reflected-shore.v1.woodland")));
     assert.equal(saved.wilderness.active.vale.spread.prize, expected.prize);
     assert.equal(saved.wilderness.active.vale.spread.unlocked, false);
-    await settleHand(page);
+    await revealOpening(page);
+    await clearSelection(page);
     await selectCard(page, expected.room, { touch });
     await readyActionButton(page, "wait").waitFor();
     const clue = woodlandClue(saved, "vale");
