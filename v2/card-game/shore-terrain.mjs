@@ -1,6 +1,7 @@
 import { effects, theban } from "./shore-materials.mjs";
 import { shoreFocals } from "./realms/stage-meta.mjs";
 const white = [1, 1, 1];
+const batchFloats = 54 * 32768;
 
 export function rgb(hex) {
   if (!/^#[0-9a-f]{6}$/iu.test(hex)) throw Error("Invalid scene color " + hex);
@@ -314,11 +315,13 @@ function terrainKit(state) {
     }
   }
   const kit = { quad, box, beam, cylinder, grid, rock, phase(value) { phase = value; } };
-  const finish = () => Array.from(batches, ([material, { data, used }]) => {
-    const vertices = data.subarray(0, used);
+  const finish = () => Array.from(batches).flatMap(([material, { data, used }]) => {
+    const parts = [];
     for (let i = 0; i < used; i++)
-      if (!Number.isFinite(vertices[i])) throw Error("Invalid terrain batch " + material);
-    return { material, vertices };
+      if (!Number.isFinite(data[i])) throw Error("Invalid terrain batch " + material);
+    for (let start = 0; start < used; start += batchFloats)
+      parts.push({ material, vertices: used > batchFloats ? data.slice(start, Math.min(used, start + batchFloats)) : data.subarray(0, used) });
+    return parts;
   });
   return { kit, finish };
 }
