@@ -25,6 +25,8 @@ def cut(trim, recipe, tint, rng):
             sides(do, lift=0.1)
         else:
             dress(do, recipe, tint, 0.45 if covered else 1.0)
+    elif style == "bald":
+        return
     elif style == "tonsure":
         receding(do)
         if any(d.endswith("beard") for d in recipe["details"]):

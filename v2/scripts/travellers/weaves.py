@@ -157,7 +157,7 @@ def _shoulder(trim, tags, weave, palette, side, pivot, cloth, greek, build):
 
 def decorate(body, trim, recipe, tags):
     """Add opt-in embroidery after tailor and before the body panel is packed."""
-    weave = recipe.get("weave")
+    weave = recipe.get("weave") if recipe.get("cut") != "chassis" else None
     if weave is None:
         return
     if weave not in _PALETTES:

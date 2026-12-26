@@ -1,4 +1,4 @@
-const surfaces = { cloth: 1, linen: 2, skin: 32, leather: 64, brass: 96, bronze: 97 };
+const surfaces = { cloth: 1, linen: 2, skin: 32, leather: 64, brass: 96, bronze: 97, plate: 98 };
 const reach = 0.127, cell = 0.04;
 const rays = [[1, .35, 0], [-1, .35, 0], [0, .35, 1], [0, .35, -1], [.6, 1, .5], [-.6, 1, .5], [.6, 1, -.5], [-.6, 1, -.5]]
   .map(([x, y, z]) => { const n = Math.sqrt(x * x + y * y + z * z); return [x / n, y / n, z / n]; });
@@ -83,13 +83,14 @@ export function* garmentWear(mesh, parts, lanes, first) {
       for (let c = 0; c < 3; c++) mean[c] += colors[size * i + c] / length;
     return mean.map(v => 255 * Math.max(0, v) ** .455);
   };
-  const neck = parts.find(part => part.start >= first && part.size === 389);
-  const tone = neck ? average(neck) : [215, 139, 93];
+  const neck = parts.find(part => part.start >= first && part.size === 389 && mesh.fibers?.[4 * part.start + 2] !== -127);
+  const tone = neck ? average(neck) : /^[0-9a-f]{6}$/i.test(mesh.skin) ? [0, 2, 4].map(i => parseInt(mesh.skin.slice(i, i + 2), 16)) : [215, 139, 93];
   for (const part of parts) {
     const { start, size: length, material } = part;
     if (start < first || material > 0) continue;
-    if (!material && mesh.fibers?.[4 * start + 2] === 127) {
-      kind.fill(surfaces.bronze, start, start + length);
+    const metal = !material && { 127: surfaces.bronze, [-127]: surfaces.plate }[mesh.fibers?.[4 * start + 2]];
+    if (metal) {
+      kind.fill(metal, start, start + length);
       continue;
     }
     if (!material && p[3 * start + 1] > 1.55 && part !== neck) continue;
