@@ -282,7 +282,9 @@ fn assumes_flame(text: &str, heard: Option<&str>) -> bool {
             words.iter().enumerate().any(|(index, state)| {
                 let before = &words[..index];
                 let after = &words[index + 1..];
-                let burning = matches!(*state, "lit" | "alight" | "burning" | "glowing" | "aflame");
+                let burning = matches!(*state, "lit" | "alight" | "burning" | "glowing" | "aflame")
+                    || matches!(*state, "bright" | "shining")
+                        && matches!(before.last(), Some(&("lamp" | "flame" | "it")));
                 let heat = !sentence.contains("in here")
                     && matches!(*state, "warm" | "hot" | "heated" | "scalding");
                 let glow = matches!(*state, "glow" | "light") && before.ends_with(&["lamp", "s"]);
@@ -877,6 +879,8 @@ mod tests {
         for line in [
             "Thanks, Pip. Just mind the glass—it's hot.",
             "I'll mind the glass. I know it's hot from the oil.",
+            "Lead on, but keep that lamp bright.",
+            "Stay close, Vale—I’ll keep the lamp bright.",
             "The lamp is warm.",
             "The black cloth is warm.",
             "I hold it up and it warms, but I don't know what else it does.",
@@ -897,6 +901,8 @@ mod tests {
             "It's hot in here.",
             "When the lamp burns, its glass might get hot.",
             "Once the lamp is burning, can you keep it lit?",
+            "Once it lights, keep the lamp bright.",
+            "Keep that lamp. Bright idea.",
             "The glass isn't hot.",
             "Let's check the wick.",
             "Could we find a spare wick?",

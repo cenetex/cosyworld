@@ -576,6 +576,28 @@ async fn write_memories<'a>(
     None
 }
 
+fn dialogue_evidence(evidence: &str) -> String {
+    let mut deeds: Vec<_> = evidence.lines().collect();
+    for index in 0..deeds.len() {
+        let Some((request, giver)) = deeds[index]
+            .strip_suffix(" keeps it for now.")
+            .and_then(|text| text.rsplit_once(". "))
+        else {
+            continue;
+        };
+        let Some((asker, item)) = request.split_once(&format!(" asks {giver} for ")) else {
+            continue;
+        };
+        if ["gives", "hands", "lends"].iter().any(|verb| {
+            let transfer = format!("{giver} {verb} {item} to {asker}.");
+            deeds[index + 1..].contains(&transfer.as_str())
+        }) {
+            deeds[index] = &deeds[index][..request.len() + 1];
+        }
+    }
+    deeds.join("\n")
+}
+
 pub(super) async fn for_dialogue(
     config: &AiConfig,
     model: Option<&str>,
@@ -604,12 +626,15 @@ pub(super) async fn for_dialogue(
     if !request.valid() {
         return None;
     }
-    let request = tokio::task::spawn_blocking(move || request.screen(None))
+    let mut request = tokio::task::spawn_blocking(move || request.screen(None))
         .await
         .ok()?
         .ok()?;
     if request.places.is_empty() {
         return None;
+    }
+    for place in &mut request.places {
+        place.evidence = dialogue_evidence(&place.evidence);
     }
     write_memories(
         config,
@@ -630,6 +655,20 @@ mod tests {
     use super::*;
     use axum::body::{to_bytes, Body};
     use tower::ServiceExt;
+
+    #[test]
+    fn dialogue_drops_only_a_superseded_refusal_for_the_same_request() {
+        let ask = "Pip asks Vale for the Lamp. Vale keeps it for now.";
+        let give = "Vale gives the Lamp to Pip.";
+        let earlier = format!(
+            "{give}\n{ask}\nVale gives the Black cloth to Pip.\nVale gives the Lamp to The keeper."
+        );
+        assert_eq!(dialogue_evidence(&earlier), earlier);
+        assert_eq!(
+            dialogue_evidence(&format!("{ask}\n{give}")),
+            format!("Pip asks Vale for the Lamp.\n{give}")
+        );
+    }
 
     #[tokio::test]
     async fn recalls_the_last_witnessed_handling_in_the_hollow() {

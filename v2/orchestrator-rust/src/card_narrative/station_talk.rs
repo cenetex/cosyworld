@@ -125,6 +125,20 @@ enum Plan {
     Declined,
 }
 
+fn walk_invitation(clause: &str) -> bool {
+    let invitation = clause.strip_prefix("still ").unwrap_or(clause);
+    clause.ends_with('?')
+        && (clause.ends_with("walk with me?")
+            || [
+                "fancy a walk",
+                "want to take a walk",
+                "shall we walk",
+                "want to walk together",
+            ]
+            .iter()
+            .any(|phrase| invitation.starts_with(phrase)))
+}
+
 fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
     let mut state = Plan::Open;
     let mut proposal = None;
@@ -144,7 +158,7 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
             || (answer.is_some() && matches!(clause, "no" | "no thanks" | "i changed my mind"))
         {
             state = Plan::Declined;
-        } else if topic == Decision::Company && clause.ends_with("walk with me?") {
+        } else if topic == Decision::Company && walk_invitation(clause) {
             state = Plan::Proposed { mine };
             proposal = Some((mine, false));
         } else if clause.contains('?') || ["if", "unless", "maybe", "might"].iter().any(|w| has(w))
@@ -161,7 +175,13 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
                 Plan::Proposed { mine }
             };
             proposal = Some((mine, my_role));
-        } else if answer.is_some() && super::super::framing::agrees(clause) {
+        } else if answer.is_some()
+            && (super::super::framing::agrees(clause)
+                || matches!(
+                    clause,
+                    "i'll take you up on that" | "i'd love to" | "count me in"
+                ))
+        {
             state = Plan::Agreed;
         } else if relevant {
             state = Plan::Open;
@@ -308,6 +328,10 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
                 continue;
             }
             let cue = match plan(context, entity, topic) {
+                Plan::Agreed if topic == Decision::Company => {
+                    direction.push_str("You've agreed to walk together. No need to ask again. ");
+                    continue;
+                }
                 Plan::Agreed => "Keep your agreement about",
                 Plan::Declined => "Respect the refusal about",
                 Plan::Proposed { mine: false } => "Consider their offer about",
@@ -408,6 +432,28 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
                 .outcome
                 .as_ref()
                 .and_then(|o| o.card.target.as_deref());
+    if owns
+        && lower.split_inclusive(['.', '?', '!', ';']).any(|sentence| {
+            let Some(question) = sentence.trim().strip_suffix('?') else {
+                return false;
+            };
+            ["the lamp", "my lamp"].iter().any(|item| {
+                question.strip_suffix(item).is_some_and(|prefix| {
+                    matches!(
+                        prefix.trim(),
+                        "still got"
+                            | "you got"
+                            | "have you got"
+                            | "do you have"
+                            | "do you still have"
+                            | "have you still got"
+                    )
+                })
+            })
+        })
+    {
+        return true;
+    }
     if lower.split(['.', '?', '!', ';']).any(|part| {
         if (owns && asks_for_lamp(part))
             || (partner_has
@@ -808,6 +854,29 @@ mod tests {
         next.conversation.last_mut().unwrap().text =
             "It's heavy, and I’d like your help carrying the lamp.".into();
         assert!(pending_request(&next, &next.entities[0]));
+    }
+
+    #[test]
+    fn an_accepted_walk_stays_settled_through_a_talk_with_the_keeper() {
+        let c = lamp_talk();
+        assert!(unsupported(&c, &c.entities[0], "Still got my Lamp?"));
+        assert!(!unsupported(&c, &c.entities[3], "Still got the lamp?"));
+        let offered =
+            super::super::with_line(&c, "vale", "Still fancy a walk behind the station, Pip?")
+                .unwrap();
+        for reply in [
+            "Only if you know the way.",
+            "I might.",
+            "I'll take you up on that if it's lit.",
+        ] {
+            let next = super::super::with_line(&offered, "moth", reply).unwrap();
+            assert!(plan(&next, &next.entities[0], Decision::Company) != Plan::Agreed);
+        }
+        let yes = super::super::with_line(&offered, "moth", "I'll take you up on that.").unwrap();
+        let next = super::super::with_line(&yes, "keeper", "I trust Pip's hands more than yours.")
+            .unwrap();
+        assert!(focus(&next, &next.entities[0], "moth").contains("agreed to walk together"));
+        assert!(!walk_invitation("who took a walk?"));
     }
 
     #[test]
