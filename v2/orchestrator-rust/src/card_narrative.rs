@@ -1080,7 +1080,7 @@ async fn speak_with_delivery(
                     feature: "card_voice",
                     prompt_version: "card-voice-v8",
                     capability: link.capability,
-                    system: &prompt.system,
+                    system: &check.system_for_attempt(&prompt.system, attempt),
                     user: &prompt.user,
                     temperature: check.temperature(attempt),
                     max_tokens: plan.max_tokens(link, part, attempt),

@@ -38,6 +38,29 @@ pub(super) struct Check<'a> {
 }
 
 impl<'a> Check<'a> {
+    pub(super) fn system_for_attempt<'s>(
+        &self,
+        system: &'s str,
+        attempt: u8,
+    ) -> std::borrow::Cow<'s, str> {
+        if attempt == 0
+            || self.part != Part::Line
+            || self.context.location != "station"
+            || self.context.channel
+            || !self.context.outcome.as_ref().is_some_and(|o| {
+                o.card.kind == "talk" && o.observations.iter().any(|v| v.id == "lamp-flame")
+            })
+        {
+            return system.into();
+        }
+        let cue = if conversation::station_talk::needs_contribution(self.context, self.entity) {
+            "Give one specific reason for your choice or ask for help you personally want. Omit words of agreement and the other speaker's suggestion."
+        } else {
+            "Keep it personal. Ask one open question about the other person's hopes or answer with a preference of your own. Skip descriptions of the scene and equipment."
+        };
+        format!("{system} {cue}").into()
+    }
+
     pub(super) fn temperature(&self, attempt: u8) -> f64 {
         let normal = super::route_policy::RoutePlan::temperature(self.part, attempt);
         if self.part == Part::Line
@@ -513,6 +536,8 @@ impl<'a> Check<'a> {
                 && self.answered.as_deref().is_some_and(|heard| {
                     let from = name(grounding::acting_avatar(self.context));
                     framing::echoes_reply(heard, &kept, &from, &name(target))
+                        || conversation::station_talk::needs_contribution(self.context, self.entity)
+                            && !framing::adds_to(heard, &kept, &from, &name(target))
                 })
             {
                 return Err("repeat");
