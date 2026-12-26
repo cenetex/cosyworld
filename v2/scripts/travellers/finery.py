@@ -11,7 +11,7 @@ def tiers(*groups):
 CATALOGUE = {
     "hair": tiers(
         "crop short coils bob tonsure",
-        "tousled wave loose",
+        "tousled wave loose spiky",
         "knot queue plait",
         "ringlets pond",
     ),
@@ -46,6 +46,7 @@ LABELS = {
     "hair": {
         "pond": "Midnight sweep",
         "crop": "Close crop",
+        "spiky": "Windblown spikes",
         "queue": "Low ponytail",
         "tonsure": "Receding curls",
         "wave": "Soft waves",
