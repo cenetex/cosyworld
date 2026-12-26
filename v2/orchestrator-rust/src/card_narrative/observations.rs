@@ -288,8 +288,8 @@ fn assumes_flame(text: &str, heard: Option<&str>) -> bool {
                 let heat = !sentence.contains("in here")
                     && matches!(*state, "warm" | "hot" | "heated" | "scalding");
                 let glow = matches!(*state, "glow" | "light") && before.ends_with(&["lamp", "s"]);
-                let illuminates =
-                    matches!(*state, "lights" | "illuminates") && !after.starts_with(&["itself"]);
+                let illuminates = matches!(*state, "lights" | "illuminates" | "glows" | "shines")
+                    && !after.starts_with(&["itself"]);
                 let appears = before.last() == Some(&"flame")
                     && matches!(
                         *state,
@@ -906,6 +906,7 @@ mod tests {
             "I strike the flint.",
             "A steady flame rises.",
             "The flame flickers.",
+            "Cloth stays, lamp glows—let’s go.",
         ] {
             assert_eq!(check.verdict(line, true), Err("observable_state"), "{line}");
         }
@@ -926,6 +927,7 @@ mod tests {
             "Could we find some flint?",
             "Once the flame rises, let's go.",
             "What if the flame flickers?",
+            "Once the lamp glows, we'll see.",
             "I'm carrying the lamp.",
         ] {
             assert!(check.verdict(line, true).is_ok(), "{line}");
