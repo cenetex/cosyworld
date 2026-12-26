@@ -187,19 +187,21 @@ describe("want data", () => {
         target: "hoppycat-red-thread-spool",
       },
       "ruby-high-lyra": { kind: "item", target: "ruby-high-flashcards" },
-      "ruby-high-sami": { kind: "item", target: "ruby-high-lunch-tray" },
       "ruby-high-ravi": { kind: "item", target: "ruby-high-lab-flask" },
       "ruby-high-indra": { kind: "item", target: "ruby-high-library-card" },
       "ruby-high-mika": { kind: "item", target: "ruby-high-hall-pass" },
       "ruby-high-noor": { kind: "item", target: "ruby-high-notebook" },
-      "ruby-high-ruby": { kind: "item", target: "ruby-high-notebook" },
       "ruby-high-sally-science": { kind: "item", target: "ruby-high-lab-flask" },
       "wilderness-briar-boar": { kind: "item", target: "wilderness-moss-locket" },
       "wilderness-brook-serpent": { kind: "item", target: "wilderness-amber-fragment" },
       "wilderness-scree-harpy": { kind: "item", target: "wilderness-tarn-compass" },
       "wilderness-frost-stalker": { kind: "item", target: "wilderness-opal-fragment" },
       "wilderness-moss-guardian": { kind: "item", target: "wilderness-cairn-idol" },
-      "ruby-high-professor-edward": { kind: "item", target: "ruby-high-library-card" },
+      "ruby-high-professor-edward": {
+        kind: "place",
+        target: "ruby-high-library",
+        step: { verb: "lay", items: ["ruby-high-library-card"] },
+      },
       boardyai: { kind: "connect", target: "humans" },
       ...(packPeople["ratiradio-rati"]
         ? {
@@ -261,6 +263,40 @@ describe("things that wait for a traveler", () => {
       s.crossings["station-ruby-high-courtyard"].discovered = true;
       s.actors.vale.place = thing.holder;
       expect(act(s, { kind: "take", item: id }).items[id].holder).toBe("vale");
+    }
+  });
+});
+
+describe("school wants that lead on", () => {
+  const school = (place) => {
+    const s = createWorld({ seed: 23, opening: false });
+    s.crossings["station-ruby-high-courtyard"].discovered = true;
+    s.actors.vale.place = place;
+    return s;
+  };
+
+  it("meets a want about a place when the thing is put down there", () => {
+    const [id, person] = Object.entries(packPeople).find(([who, a]) =>
+      who.startsWith("ruby-high-") && a.want?.kind === "place" && a.want.step?.verb === "lay");
+    const [item] = person.want.step.items;
+    let s = school(packThings[item].holder);
+    s = act(s, { kind: "take", item });
+    s.actors.vale.place = person.want.target;
+    s = act(s, { kind: "drop", item });
+    expect(s.log.some((e) => e.actorId === id && e.wantMet?.target === person.want.target)).toBe(true);
+  });
+
+  it("turns to a person once the thing is in the resident's hands", () => {
+    const followed = Object.entries(packPeople).filter(([id, a]) =>
+      id.startsWith("ruby-high-") && a.wants?.some((w) => w.want.kind === "person"));
+    expect(followed.length).toBeGreaterThan(0);
+    for (const [id, person] of followed) {
+      const item = person.wants[0].want.target;
+      let s = school(packThings[item].holder);
+      s = act(s, { kind: "take", item });
+      s.actors.vale.place = s.actors[id].place;
+      s = act(s, { kind: "give", item, target: id });
+      expect(s.actors[id].want?.kind, id).toBe("person");
     }
   });
 });
