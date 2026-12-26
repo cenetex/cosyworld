@@ -248,6 +248,22 @@ describe("fast check smoke packing", () => {
       .toBeLessThanOrEqual(Math.max(...Object.values(packing.seconds)));
   });
 
+  it("shares checkout and Chromium setup while keeping each width and section independent", () => {
+    const smokes = selectSmokes(["scripts/fast-smokes.json"], config, shards.checks);
+    const packs = packSmokes(smokes, config);
+    expect(packs.length).toBeLessThan(smokes.length);
+    expect(split(packs).sort()).toEqual([...smokes].sort());
+    for (const paths of [
+      ["v2/card-game/world.mjs", "v2/card-game/app.mjs", "scripts/fast-smokes.json"],
+      ["v2/scripts/smoke-card-stage-fill.mjs"],
+    ]) {
+      for (const pack of packSmokes(selectSmokes(paths, config, shards.checks), config)) {
+        const journeys = pack.split(" ").map((name) => name.split(/[@:]/)[0]);
+        expect(new Set(journeys).size, pack).toBe(journeys.length);
+      }
+    }
+  });
+
   it("checks both pond crossings independently when the journey changes", () => {
     const smoke = "smoke-card-pond-crossings";
     const selected = selectSmokes([`v2/scripts/${smoke}.mjs`], config, shards.checks);
@@ -269,7 +285,7 @@ describe("fast check smoke packing", () => {
   it("uses fewer jobs for fewer smokes, longest first", () => {
     const packs = packSmokes(config.core, config);
     expect(packs.length).toBeLessThan(packing.jobs);
-    expect(packs).toContain("smoke-card-boot");
+    expect(packs).toEqual(["check-card-awakening smoke-card-boot"]);
     expect(split(packs).sort()).toEqual([...config.core].sort());
     const [first] = packs[0].split(" ");
     expect(first).toBe("check-card-awakening");
