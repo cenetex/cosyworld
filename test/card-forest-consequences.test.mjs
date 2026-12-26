@@ -74,11 +74,20 @@ for (const shared of [false, true])
         return world;
       };
       const talkTo = (world, id) => step(reach(world, id), "talk", id);
+      const clearDrain = (world) => {
+        const ready = () =>
+          world.actors.whiskerwind.place === oak &&
+          view(world).some((a) => a.kind === "talk" && a.target === "oak");
+        for (let i = 0; i < 96 && !pack(world).flags["forest-path-cleared"]; i++)
+          world = ready() ? step(world, "talk", "oak") : step(world, "wait");
+        expect(pack(world).flags["forest-path-cleared"]).toBe(true);
+        return world;
+      };
       let world = shared
         ? dispatchShared({ op: "create", seed: 17, save: encodeSave(fresh()) }).world
         : fresh();
       world = talkTo(talkTo(world, "rati"), "rati");
-      world = step(goPlace(world, garden), "wait");
+      world = goPlace(clearDrain(goPlace(world, oak)), garden);
       world = talkTo(world, "skull");
       world = step(goPlace(world, trail), "take", charm);
       world = talkTo(goPlace(world, oak), "oak");

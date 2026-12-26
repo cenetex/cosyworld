@@ -299,3 +299,19 @@ it("frames the cottage window from the garden and the slate cap from Willowbrook
     }
   }
 });
+
+it("rebuilds the garden when its drain starts to run", () => {
+  const style = (flags) => valley.describe(
+    { id: "forest-garden", world: { packs: { "lonely-forest": { flags } } } },
+    () => false,
+  );
+  const blocked = style({}), running = style({ "forest-path-cleared": true });
+  expect([blocked.drained, running.drained]).toEqual([false, true]);
+});
+
+it("lights the trail at night", () => {
+  const trail = valleySites.find((s) => s.id === "forest-trail");
+  const { lights } = valley.describe({ id: trail.id, night: true }, () => false);
+  expect(lights.some(([x, , z, power]) =>
+    Math.hypot(x - trail.x, z - trail.z) < 4 && power > 1)).toBe(true);
+});

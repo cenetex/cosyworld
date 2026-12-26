@@ -120,7 +120,16 @@
       }
     ],
     "acts": [],
-    "wants": [],
+    "wants": [
+      {
+        "avatar": "badger",
+        "kind": "place",
+        "target": "clearing",
+        "items": [
+          "cloth"
+        ]
+      }
+    ],
     "flags": {},
     "items": [],
     "needs": {
@@ -129,6 +138,11 @@
       ],
       "crossing:pond-clearing": [
         "item:bell"
+      ],
+      "want:badger": [
+        "item:cloth",
+        "place:clearing",
+        "resident:badger"
       ]
     }
   },
