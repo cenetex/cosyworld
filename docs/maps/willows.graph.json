@@ -275,7 +275,7 @@
                 },
                 {
                   "op": "atom",
-                  "atom": "daylight(phase=night)"
+                  "atom": "clock(from=20,to=0)"
                 }
               ]
             },
@@ -299,12 +299,12 @@
             }
           ]
         },
-        "words": "(The Vodník holds The Swede's Pipe or it is night) and (The Vodník holds The Swede's Pipe or not (The Vodník was beaten since nightfall))",
-        "ids": "(willows-vodnik holds willows-pipe or it is night) and (willows-vodnik holds willows-pipe or not (willows-vodnik was beaten since nightfall))",
+        "words": "(The Vodník holds The Swede's Pipe or the clock is between 20 and 0) and (The Vodník holds The Swede's Pipe or not (The Vodník was beaten since nightfall))",
+        "ids": "(willows-vodnik holds willows-pipe or the clock is between 20 and 0) and (willows-vodnik holds willows-pipe or not (willows-vodnik was beaten since nightfall))",
         "latch": [],
         "live": [
           "beaten(actor=willows-vodnik)",
-          "daylight(phase=night)",
+          "clock(from=20,to=0)",
           "holding(actor=willows-vodnik,item=willows-pipe)"
         ],
         "prerequisites": {
@@ -509,6 +509,11 @@
       "class": "live",
       "words": "willows-vodnik was beaten since nightfall"
     },
+    "clock(from=20,to=0)": {
+      "kind": "clock",
+      "class": "live",
+      "words": "the clock is between 20 and 0"
+    },
     "daylight(phase=night)": {
       "kind": "daylight",
       "class": "live",
@@ -547,6 +552,7 @@
   },
   "conditionKinds": [
     "beaten",
+    "clock",
     "daylight",
     "holding",
     "item_at",

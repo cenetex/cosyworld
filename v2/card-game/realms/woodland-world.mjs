@@ -50,8 +50,6 @@ export function woodlandWorld(g, { id, seed, painting = "", oak, night }) {
     return [-5.4 + i * .45 + (trace(n, 51) - .5) * .25, .6508,
       j ? Math.min(5, rim + j * .45 + (trace(n, 52) - .5) * .25) : rim];
   };
-  // The night light of each open Willows stage is painted onto what it falls
-  // on: the shader's own set lights are all one firelight orange.
   const glow = night && {
     "willows-landing": [.3, -2.8, 5.4, "#a8d0ff", .56],
     "willows-thicket": [1.4, -1.2, 4.6, "#55f0a0", .56],
@@ -518,7 +516,6 @@ export function woodlandWorld(g, { id, seed, painting = "", oak, night }) {
   if (id.endsWith("pass") || id.endsWith("monolith"))
     for (let j = 0; j < 7; j++)
       stone(-1.6, 0.53 + j * 0.24, -1.59, 0.82 - j * 0.094, 0.467, 0.56 - j * 0.05, rock);
-  // The camp's fire sits back from the walk that comes in along its front.
   const [fireX, fireZ] = camp ? [1.9, -2.25] : [1.47, -1.24];
   if (/glade|monolith|tarn|camp/.test(id)) {
     for (let i = 0; i < 15; i++) {
@@ -588,23 +585,17 @@ export function woodlandWorld(g, { id, seed, painting = "", oak, night }) {
       9,
     );
   }
-  // The camp fire is the one warm light in the pack: it reaches the tent and
-  // whoever sits beside it.
   if (night && camp) {
     g.light?.(fireX - .2, 2.05, fireZ + .9, 2.4);
     light(fireX - .4, 1.3, fireZ + .9, 1.5);
   }
   if (glow) willowNight();
-  // Each night stage keeps one light of its own: the water-man's cups in the
-  // thicket, pale water off the landing and the bank. A low lamp beside the
-  // walk keeps faces readable.
   function willowNight() {
     const disc = (x, y, z, rx, rz, k) => {
       const at = i => [x + Math.cos(i * tau / 10) * rx, y, z + Math.sin(i * tau / 10) * rz];
       for (let i = 0; i < 10; i++) triangle([x, y, z], at(i), at(i + 1), k, 4);
     };
     if (id === "willows-thicket") {
-      // Lidded clay cups, lit from under the lid.
       for (const [x, z, r] of [[.55, -.75, .23], [1.15, -.55, .18], [1.4, -1.15, .27], [.8, -1.5, .19], [2.15, -.7, .21]]) {
         disc(x, .657, z, r * 2.1, r * 1.5, "#3f9c6a");
         disc(x, .659, z, r * 1.4, r, "#6fd99a");
@@ -615,7 +606,6 @@ export function woodlandWorld(g, { id, seed, painting = "", oak, night }) {
       light(.1, 1.55, .9, 1.1);
       return;
     }
-    // Laid just over the far ground, which covers the low river from this eye.
     for (let i = 0; i < 260; i++) {
       const spread = trace(i, 71), x = (trace(i, 72) - .5) * (4 + spread * 7) + .9,
         z = rim - .5 - spread * 2.6, w = .12 + trace(i, 73) * .36;

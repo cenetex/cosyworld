@@ -369,6 +369,19 @@ describe("knowing a lane is personal", () => {
     expect(laneTalkFacts(s, "vale")).toEqual([]);
   });
 
+  it("keeps Myrto's inland directions at the harbor and behind the Ajax opening", () => {
+    const s = setup("greek-harbor");
+    const myrto = "greek-shipmaster";
+    const advice = expect.stringMatching(/inland road toward Thebes on foot/u);
+    s.actors[myrto].place = "greek-harbor";
+    s.packs["greek-drama"].flags["greek-ajax-open"] = false;
+    expect(laneTalkFacts(s, myrto)).not.toContainEqual(advice);
+    s.packs["greek-drama"].flags["greek-ajax-open"] = true;
+    expect(laneTalkFacts(s, myrto)).toContainEqual(advice);
+    s.actors[myrto].place = "pond";
+    expect(laneTalkFacts(s, myrto)).not.toContainEqual(advice);
+  });
+
   it("a saved lane must be a real lane", () => {
     const s = setup("pond");
     s.routeKnowledge.vale = [["sea:pond", "sea:greek-piraeus"]];

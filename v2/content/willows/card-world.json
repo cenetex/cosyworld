@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "willows",
   "packId": "cosyworld.willows",
-  "revision": 14,
+  "revision": 13,
   "name": "The Willows",
   "description": "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
   "tone": "Quiet river horror in the work of getting home. Give the island a voice through wet canvas, bare roots and the current. The residents have their own reasons to keep the map and the pipe.",
@@ -346,7 +346,7 @@
       "id": "willows-light-pipe",
       "subject": "willows-swede",
       "at": "willows-camp",
-      "text": "The Swede knocks the sand from his pipe, fills it and lights it from the embers. “The wind has dropped,” he says, “and still they hum.” “Something in the thicket wants this pipe,” he adds. After that he keeps me close.",
+      "text": "The Swede knocks the sand from his pipe, fills it and lights it from the embers. “The wind has dropped,” he says, “and still they hum. Something in the thicket wants this pipe,” he adds. After that he keeps me close.",
       "summary": "With his lost pipe back, the Swede smoked at his fire and spoke of the humming; he trusts the one who brought it.",
       "requires": [
         {
