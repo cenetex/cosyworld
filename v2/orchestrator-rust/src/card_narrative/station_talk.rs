@@ -1,5 +1,55 @@
 use super::super::{channel, custody, grounding, mentions, name, observations, Context, Entity};
 
+pub(in super::super) fn authored_goal(
+    entity: &Entity,
+    covered: &[String],
+    concealed: &[String],
+) -> Option<super::Goal> {
+    use super::{Goal, GoalKind};
+    let goal = entity.goal.as_ref()?;
+    let desire = entity.desire.as_ref()?;
+    if goal.kind != GoalKind::Want || desire.lit.is_some() || !entity.senses.is_empty() {
+        return None;
+    }
+    let hidden = |id: &str| covered.iter().chain(concealed).any(|i| i == id);
+    if hidden("lamp") {
+        return None;
+    }
+    let want = &channel::forest_data()["people"][&entity.id]["want"];
+    let pond = name("pond");
+    let lamp = name("lamp");
+    let place = match desire.location.as_deref() {
+        Some("pond") if !hidden("pond") => pond.as_str(),
+        None => "a place I haven't found yet",
+        _ => return None,
+    };
+    let (expected, text) = match entity.id.as_str() {
+        "moth"
+            if want["then"]["target"] == "pond"
+                && want["then"]["step"]["verb"] == "lay"
+                && want["then"]["step"]["items"][0] == "lamp" =>
+        {
+            (
+                format!("the {lamp} laid in {place}"),
+                format!("the {lamp} laid in {place}"),
+            )
+        }
+        "keeper"
+            if want["target"] == "pond" && want["step"]["verb"] == "call" && !hidden("cloth") =>
+        {
+            let cloth = name("cloth");
+            (format!("for you to call the ship: hold {cloth} at {place} while {lamp} burns on the ground there"),
+             format!("I want to call the ship. That takes the {cloth} held at {place} and the {lamp} burning on the ground there."))
+        }
+        _ => return None,
+    };
+    (expected == goal.text).then_some(Goal {
+        kind: GoalKind::Want,
+        text,
+        after: None,
+    })
+}
+
 pub(in super::super) fn paths(context: &Context, entity: &Entity) -> Option<Vec<String>> {
     if context.location != "station"
         || context.channel
