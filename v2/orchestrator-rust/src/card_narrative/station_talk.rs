@@ -392,6 +392,19 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
     if pending_request(context, entity) {
         direction.push_str("Answer their request directly. You can decline. ");
     } else {
+        let asked = context
+            .conversation
+            .iter()
+            .rev()
+            .take(super::CHAT_LINES)
+            .find(|line| line.actor_id == entity.id && super::witnessed(entity, line))
+            .is_some_and(|line| line.text.trim_end().ends_with('?'));
+        if asked && grounding::acting_avatar(context) == entity.id {
+            direction.push_str(
+                "Try a thought or a dry aside this time. Skip the name and the question. ",
+            );
+        }
+        let mut settled = false;
         for (topic, subject) in [
             (Decision::Darkness, "looking for a dark place"),
             (Decision::Lead, "walking order"),
@@ -408,9 +421,7 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
                     } else {
                         "You both chose to look for darkness. "
                     });
-                    direction.push_str(
-                        "No need to ask or confirm again. Respond to what changed or add a personal thought. ",
-                    );
+                    settled = true;
                     continue;
                 }
                 _ if context.no_fresh_opener => continue,
@@ -421,6 +432,9 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
                 Plan::Open => continue,
             };
             direction.push_str(&format!("{cue} {subject}. "));
+        }
+        if settled {
+            direction.push_str("The plan stands. Say what changes for you. ");
         }
     }
     direction
@@ -462,6 +476,11 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
     {
         return true;
     }
+    let detail = (entity.perception.is_some() && !context.concealed.contains(&context.location))
+        .then(|| super::super::perception::anchor(&context.location))
+        .flatten()
+        .unwrap_or_default()
+        .to_lowercase();
     let known = |noun: &str| {
         routes
             .iter()
@@ -485,6 +504,7 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
                     | "across"
             ) && w[1] == "the"
                 && !known(w[2])
+                && !(w[0] == "at" && mentions(&detail, w[2]))
                 && !matches!(
                     w[2],
                     "dark"
@@ -827,6 +847,9 @@ mod tests {
             .system_for_attempt("Talk.", Some("repeat"))
             .contains("own answer"));
         assert_eq!(pip.system_for_attempt("Talk.", None), "Talk.");
+        assert!(pip
+            .system_for_attempt("Talk.", Some("observable_state"))
+            .contains("own reaction"));
         next.no_fresh_opener = true;
         let pip = Check::new(&next, &next.entities[3], Part::Line);
         assert!(super::super::super::answered(&next, &next.entities[3]).is_none());
@@ -966,6 +989,8 @@ mod tests {
         .unwrap();
         assert!(plan(&repeated, &repeated.entities[3], Decision::Company) == Plan::Agreed);
         assert!(!walk_invitation("who took a walk?"));
+        assert!(focus(&yes, &yes.entities[0], "moth").contains("Skip the name"));
+        assert!(!focus(&yes, &yes.entities[3], "vale").contains("Skip the name"));
     }
 
     #[test]
@@ -1224,6 +1249,9 @@ mod tests {
             vale,
             "Could you carry the lamp to the pond?"
         ));
+        c.entities[0].perception = Some(Default::default());
+        assert!(!unsupported(&c, &c.entities[0], "Look at the clock."));
+        assert!(unsupported(&c, &c.entities[0], "Look at the lighthouse."));
         c.concealed.push("pond".into());
         assert_eq!(paths(&c, &c.entities[0]).unwrap(), ["Behind the Station"]);
         c.entities[0].senses.push("blind".into());
