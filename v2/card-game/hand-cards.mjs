@@ -97,6 +97,10 @@ import { renderWeather } from "./weather-view.mjs";
 
 export const CARD_BACK = "./assets/card-back.webp";
 const UNKNOWN_SIGHT = { path: "Unknown path", person: "Unknown person", item: "Unknown item" };
+const questBack = quest =>
+  (quest.instruction && !quest.holderCard) || quest.talk === "locked"
+    ? TAROT_LOCKED_BACK
+    : quest.turnable ? TAROT_BACK : tarotBack(quest.face, quest.dream);
 const levelLabel = quest => `Level ${romanLevel(quest.level)}`;
 const cardBackImage = (src = CARD_BACK) => `url("${imageUrl(src, "card")}")`;
 
@@ -107,25 +111,18 @@ export function handCardBack(world, id) {
 }
 
 export function stackEdges(frame, count, back = CARD_BACK, locked = false) {
-  const quest = frame.dataset.want && !frame.dataset.pack;
-  const depth = (quest && Number(frame.dataset.depth ?? frame.dataset.layers)) || Math.min(count, 3);
+  const depth = Math.min(count, 3);
   const edges = frame.querySelectorAll(":scope > .place-edge");
-  const image = depth && cardBackImage(quest ? TAROT_BACK : back);
+  const image = depth && cardBackImage(back);
   const outer = locked ? cardBackImage(LOCKED_BACK) : image;
   if (edges.length === depth && (!depth || edges[depth - 1].style.getPropertyValue("--card-back") === outer)) return;
   for (const edge of edges) edge.remove();
-  if (quest) frame.style.setProperty("--quest-depth", String(depth));
   for (let i = depth; i > 0; i--) {
     const edge = document.createElement("span");
     edge.className = "place-edge";
-    edge.style.setProperty("--i", String(quest ? depth + 1 - i : i));
+    edge.style.setProperty("--i", String(i));
     edge.style.setProperty("--card-back", i === depth ? outer : image);
     if (locked && i === depth) edge.classList.add("locked-edge");
-    if (i === 1 && frame.dataset.levelBase) {
-      edge.classList.add("level-base");
-      edge.textContent = frame.dataset.levelBase;
-      edge.setAttribute("aria-hidden", "true");
-    }
     frame.prepend(edge);
   }
 }
@@ -198,7 +195,7 @@ export function createHandCards({
   render,
 }) {
   const questsInView = createQuestEntries();
-  let unheardRequest = null, heardRequest = null;
+  let unheardRequests = new Set();
   // Quests turned face up at least once: only these show their parts' tier
   // while folded.
   const revealedQuests = new Set();
@@ -361,16 +358,14 @@ export function createHandCards({
   // later. Once turned it stays face up while it stays in the hand, folded or
   // shown. A tap still plays it at once.
   function showQuests(opening) {
-    const offer = hand.querySelector('.want-frame:not([hidden]) > .want-card[data-quest-id^="offer:"]');
-    const id = offer?.dataset.questId;
-    const heard = offer?.dataset.unrevealed === "false" && !opening && !getReviewing();
-    const flip = heard && id === unheardRequest;
-    unheardRequest = offer?.dataset.questEntry.startsWith("locked:") ? id : null;
-    if (flip) heardRequest = { id, turn: getWorld().turn };
-    if (!heard || heardRequest?.id !== id || heardRequest.turn !== getWorld().turn || getQuestOpen())
-      heardRequest = null;
-    if (heardRequest) offer.parentElement.dataset.raised = "true";
-    if (flip) void turnCard(offer);
+    const pending = new Set();
+    for (const offer of hand.querySelectorAll('.want-frame:not([hidden]) > .want-card[data-quest-id^="offer:"]')) {
+      const id = offer.dataset.questId;
+      if (offer.dataset.questEntry.startsWith("locked:")) pending.add(id);
+      else if (unheardRequests.has(id) && offer.dataset.unrevealed === "false" &&
+        offer.dataset.locked !== "true" && !opening && !getReviewing()) void turnCard(offer);
+    }
+    unheardRequests = pending;
     const card = hand.querySelector(
       `.want-frame[data-quest-id="${questId()}"] > .want-card`,
     );
@@ -410,9 +405,7 @@ export function createHandCards({
 
   function describeQuest(card, quest) {
     const minor = card.dataset.unrevealed === "false" && revealedMinor(quest, known);
-    const next = avatarStack(card.dataset.questId)?.next;
-    const description = [minor?.title, next && "Tap again to see the next card in this stack."].filter(Boolean).join(". ");
-    if (description) card.setAttribute("aria-description", description);
+    if (minor?.title) card.setAttribute("aria-description", minor.title);
     else card.removeAttribute("aria-description");
   }
 
@@ -745,7 +738,7 @@ export function createHandCards({
     sightText(questCardLabel(quest, near, shownQuestCaption(quest, false), known));
   function questFace(quest, verb) {
     const screen = questScreen(questCardView(quest, questView, known), questArt);
-    if (quest.instruction || quest.face === "down" || (quest.choice && quest.dream)) return [screen];
+    if ((quest.instruction && !quest.holderCard) || quest.face === "down" || (quest.choice && quest.dream)) return [screen];
     const head = node("span", undefined, "quest-head");
     if (quest.seals !== undefined && !quest.assisting) {
       head.dataset.levelQuest = "true";
@@ -809,17 +802,18 @@ export function createHandCards({
     );
     el.append(
       Object.assign(node("img", undefined, "card-back"), {
-        src: imageUrl(tarotBack(quest.instruction || quest.talk === "locked" ? "locked" : quest.face, quest.dream), "card"),
+        src: imageUrl(questBack(quest), "card"),
         ...(quest.dream && quest.choice ? { decoding: "sync", fetchPriority: "high" } : {}),
         alt: "",
         draggable: false,
       }),
       ...(quest.talk === "locked" ? [node("span", quest.lock, "name")]
         : quest.offer && quest.needsTrust ? [node("span", "Locked", "name")]
-        : covered || quest.layers ? [] : questFace(quest, verb)),
+        : covered ? [] : questFace(quest, verb)),
     );
     el.addEventListener("click", () => {
-      if (finishCardReveal(id) || selectionBlocked()) return;
+      if (selectionBlocked()) return;
+      finishCardReveal(el.dataset.questKey);
       if (dreamChoice) {
         if (!el.isConnected || !dreamReady()) return;
         const currentWorld = getWorld();
@@ -848,25 +842,20 @@ export function createHandCards({
             ? skipPack()
             : undefined;
       if (getQuestOpen() === id && getShownPhase() === "choosing") {
-        const next = avatarStack(id)?.next;
-        if (next && questEntry(next)) return openQuest(next);
         setQuestOpen(false);
+        setSelected([frame.dataset.holder]);
         render();
       } else openQuest(id);
     });
     const frame = node("div", undefined, "card-frame want-frame");
     frame.dataset.want = quest.kind;
-    if (sideQuest(frame)) frame.addEventListener("click", event => {
-      if (event.target.classList.contains("place-edge")) el.click();
-    });
-    const { layers, depth, seals } = questFan(quest);
+    const { seals } = questFan(quest);
     if (quest.phase) frame.dataset.phase = quest.phase;
     if (seals) frame.dataset.seals = seals;
-    if (depth) {
-      if (layers) frame.dataset.layers = String(layers);
-      frame.dataset.depth = String(depth);
-      frame.dataset.levelBase = levelLabel(quest);
-      if (quest.layers) frame.dataset.request = "true";
+    if (quest.seals !== undefined && !quest.maxLevel && (quest.layers || quest.assisting || quest.phase === "personal")) {
+      const level = node("span", levelLabel(quest), "quest-level level-base");
+      level.setAttribute("aria-hidden", "true");
+      el.append(level);
     }
     frame.dataset.questId = id;
     frame.dataset.raised = String(picked);
@@ -911,7 +900,9 @@ export function createHandCards({
     const { owner } = fold.dataset;
     if (owner) {
       const entry = tableQuest(owner);
-      return syncTableFold(fold, world, entry, known, entry && avatarStack(entry.id)?.shown);
+      syncTableFold(fold, world, entry, known, entry && avatarStack(entry.id)?.shown);
+      fold.style.setProperty("--card-back", cardBackImage(fold.dataset.face === "locked" ? TAROT_LOCKED_BACK : TAROT_BACK));
+      return;
     }
     const quest = foldQuest();
     fold.hidden = !quest || questShown(quest);
@@ -921,7 +912,7 @@ export function createHandCards({
     if (!quest) return;
     fold.style.setProperty(
       "--card-back",
-      cardBackImage(tarotBack(quest.face, quest.dream)),
+      cardBackImage(questBack(quest)),
     );
     fold.style.setProperty(
       "--tier-color",

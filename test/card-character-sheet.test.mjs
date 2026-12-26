@@ -36,12 +36,12 @@ describe("character sheet", () => {
     expect(read()).toEqual(cards);
   });
 
-  it("shows a tarot back for an unfinished journey even at a familiar destination", () => {
+  it("shows the traveler for a level request instead of another card back", () => {
     const s = createWorld({ opening: false, seed: 17 }), vale = s.actors.vale;
     vale.arcana = { proved: [], did: [], questCount: 12, readings: 0 };
     vale.levelQuest = { level: 5, since: 0, target: vale.place, earned: [] };
     const card = characterSheet(s).quests.find(q => q.key === "level:vale:5:root");
-    expect(card.picture.art).toBe("./assets/arcana/tarot-back.png");
+    expect(card.picture).toMatchObject({ actor: "vale", solo: true });
     expect(card.heading).toBe("Request");
     expect(card.words).toContain("Earn trust");
   });
@@ -54,7 +54,7 @@ describe("character sheet", () => {
     expect(characterSheet(s).slots[0]).toEqual({ state: "unknown" });
     const accept = legalActions(s).find((a) => a.kind === "accept" && a.tarot === "offer");
     s = play(s, accept, s.revision).state;
-    expect(characterSheet(s).slots[0]).toEqual({ state: "locked", art: "./assets/arcana/tarot-back-locked.png" });
+    expect(characterSheet(s).slots[0]).toEqual({ state: "unlocked", art: "./assets/arcana/tarot-back.png" });
     expect(characterSheet(s).slots.slice(1)).toEqual(Array(21).fill({ state: "unknown" }));
     const turn = legalActions(s).find((a) => a.label === "Turn over");
     s = play(s, turn, s.revision).state;

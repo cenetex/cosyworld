@@ -611,7 +611,7 @@ try {
     assert.deepEqual(await chosen(), ["moth"]);
     await choosePersonCard(page, "moth");
     await readyActionButton(page, "talk").waitFor();
-    assert.deepEqual(await labels(), ["Talk"]);
+    assert.deepEqual(await labels(), ["Reveal"]);
     await page.keyboard.press("Tab");
     assert.equal(
       await page.evaluate(() => document.activeElement.dataset.action),
@@ -656,7 +656,7 @@ try {
     await load(story);
     await choosePersonCard(page, "greek-guard");
     await readyActionButton(page, "talk").waitFor();
-    assert.deepEqual(await labels(), ["Talk"]);
+    assert.deepEqual(await labels(), ["Reveal"]);
     await shot("story");
     await readyActionButton(page, "talk").click();
     await ready();

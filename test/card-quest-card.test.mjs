@@ -484,9 +484,9 @@ describe("the quest card", () => {
     const s = dealtFool();
     const fool = () => levelCards(s, "vale")[0];
     expect(fool()).toMatchObject({ face: "down", target: null, turnable: true, conditions: [],
-      art: "./assets/arcana/tarot-back-locked.png" });
+      art: "./assets/arcana/tarot-back.png" });
     expect(questCaption(fool())).toBe("The Listener dealt you a card");
-    expect(questLabel(fool(), false)).toBe("Turn over the face-down card");
+    expect(questLabel(fool(), false)).toBe("Reveal");
     expect(JSON.stringify(fool())).not.toMatch(/arcanum-0|[Ll]istener/u);
     expect(discardable(fool())).toBe(false);
     s.actors.vale.arcana.spread[0].face = "up";
@@ -497,7 +497,7 @@ describe("the quest card", () => {
     const turn = legalActions(s, "vale").find((a) => a.label === "Turn over");
     const quest = levelCards(s, "vale")[0];
     expect(pickedQuestAction(quest, [turn], s.revision, null))
-      .toMatchObject({ action: turn, confirmKey: null, label: "Turn over", tap: "Turn over" });
+      .toMatchObject({ action: turn, confirmKey: null, label: "Reveal", tap: "Reveal" });
     return play(s, turn, s.revision, "vale").state;
   };
 

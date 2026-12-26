@@ -72,6 +72,11 @@ async function walkToGivenLamp(browser, base) {
   await travel("pond", "Black pond");
   await choose("moth");
   await page.locator('#hand [data-quest-id="offer:moth"] > .want-card[data-unrevealed="false"]').click();
+  if (await page.locator('#hand [data-card="cloth"]').getAttribute("data-unrevealed") === "true") {
+    const reveal = page.locator('#card-actions [data-open-box="cloth"]:not([data-revealing="true"])');
+    assert.equal(await reveal.textContent(), "Reveal");
+    await reveal.click();
+  }
   await page.waitForFunction(() => document.querySelector(".action-beat-text")?.textContent === "Trade Lamp for Black cloth", null, { timeout: 8000 });
   await readyActionButton(page, "trade").waitFor();
   assert.equal(await button.count(), 1, "Pip's price can be paid directly");

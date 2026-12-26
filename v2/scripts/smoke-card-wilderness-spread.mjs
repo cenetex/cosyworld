@@ -14,7 +14,7 @@ server.listen(0, "127.0.0.1");
 await once(server, "listening");
 const browser = await launchCardBrowser();
 try {
-  for (const [seed, width] of [[4, 1440], [2, 390], [2, 320]]) {
+  for (const [seed, width] of [[116, 1440], [116, 390], [2, 320]]) {
     const world = createWorld({ seed });
     world.actors.vale.place = "forest-trail";
     const orb = "wilderness-earth-orb";
@@ -41,14 +41,15 @@ try {
     const spread = page.locator("#action-beat").getByRole("group", { name: "Wilderness expedition" });
     await spread.waitFor();
     assert.equal(await page.locator("dialog[open]").count(), 0);
-    assert.deepEqual(await spread.locator("figure small").allTextContents(), ["Opening room", "Lock", "Prize"]);
-    assert.deepEqual(await spread.locator("figure strong").allTextContents(),
-      [nameOf(expected.room), "Earth Door", nameOf(expected.prize)]);
+    assert.deepEqual(await spread.locator("figure small").allTextContents(), ["Level 1"]);
+    assert.deepEqual(await spread.locator("figure strong").allTextContents(), [`Find the ${nameOf(expected.prize)}`]);
+    assert.equal(await page.locator("#action-beat .action-beat-heading").isVisible(), false);
+    assert.equal(await page.locator("#action-beat .action-beat-note").isVisible(), false);
     await spread.locator("figure img").evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
     const output = process.env.COSYWORLD_SPREAD_FRAMES;
     if (output) {
       await mkdir(output, { recursive: true });
-      await page.screenshot({ path: join(output, `woodland-spread-${touch ? "phone" : "desktop"}.png`) });
+      await page.screenshot({ path: join(output, `woodland-spread-${width}.png`) });
     }
     assert.ok(await spread.evaluate(el => el.getBoundingClientRect().top >= 0 && el.scrollWidth <= el.clientWidth));
     await page.keyboard.press("Escape");
