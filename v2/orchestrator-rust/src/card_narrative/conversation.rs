@@ -649,6 +649,18 @@ fn goal(context: &Context, entity: &Entity, part: Part) -> Option<String> {
             .find(|o| o.id == "lamp-flame")
             .map(|o| o.value);
         if !holding || flame != Some(lit) {
+            if lit
+                && flame == Some(false)
+                && station_talk::paths(context, entity).is_some()
+                && super::observations::fuel_satisfied(context, &entity.id)
+            {
+                let aim = if holding {
+                    "I can lead the way now. The lamp will light itself in the dark."
+                } else {
+                    "If I carry it, I can see my way in the dark."
+                };
+                return Some(format!("What matters to me: {aim}"));
+            }
             let state = if lit { "lit" } else { "unlit" };
             let need = if holding {
                 format!("I have the lamp. I want it {state}.")

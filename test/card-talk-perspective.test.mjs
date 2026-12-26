@@ -63,3 +63,21 @@ it("keeps Pip's light requirement private to a revealed lamp even after a handof
   expect(speaker(narrativeContext(world), "moth").desire).toMatchObject({ items: ["lamp"], lit: true });
   expect(speaker(narrativeContext(world, null, id => id === "lamp"), "moth").desire).not.toHaveProperty("lit");
 });
+
+it("resumes Vale and Pip's exchange even when Pip heard Vale talk to the keeper", () => {
+  const pip = (s) => act(s, { kind: "talk", target: "moth" });
+  const say = (world, text) => addLog(world, "Vale", text, {
+    actorId: "vale", locationId: "station", kind: "dialogue", generated: true,
+    witnesses: ["vale", "keeper", "moth"],
+  });
+  let world = station();
+  say(world, "Who else is here?");
+  world = pip(world);
+  say(world, "Would you carry the lamp?");
+  world = talk(world);
+  const keeper = speaker(narrativeContext(world), "keeper");
+  expect(keeper.between[0].said.map(l => l.text)).toEqual(["Who else is here?"]);
+  say(world, "Keeper, where are you headed?");
+  const c = narrativeContext(pip(world));
+  expect(c.conversation.map(l => l.text)).toEqual(["Who else is here?", "Would you carry the lamp?"]);
+});

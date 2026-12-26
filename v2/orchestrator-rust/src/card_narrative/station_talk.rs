@@ -41,19 +41,31 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
     let id = entity.id.as_str();
     let ready = observations::fuel_satisfied(context, id)
         && observations::light_plan(context, id).is_some();
-    let routes = paths(context, entity);
-    let mut direction = match &routes {
-        Some(ways) if !ways.is_empty() => format!(
-            "The only visible paths lead to {}. ",
-            super::person::list(ways)
-        ),
-        Some(_) => "No route is in sight. ".into(),
+    let mut direction = match paths(context, entity) {
+        Some(ways) if !ways.is_empty() => {
+            let directions: Vec<_> = ways
+                .iter()
+                .map(|path| {
+                    let path = path.to_lowercase();
+                    if path.starts_with("behind ") {
+                        path
+                    } else {
+                        format!("toward {path}")
+                    }
+                })
+                .collect();
+            format!(
+                "You're already at the station. You can walk {}. ",
+                super::person::list(&directions)
+            )
+        }
+        Some(_) => "You're at the station. No route is in sight. ".into(),
         None => String::new(),
     };
     if !ready {
         return direction;
     }
-    direction.push_str("The lamp is off. It has all it needs and lights itself in darkness if held in hand. Nobody needs to light or refuel it. Use this silently. Skip greetings and recaps. ");
+    direction.push_str("The lamp is off and ready for darkness. Trust current possessions over earlier offers. Skip greetings, rules and recaps. ");
     let owns = super::already_have(context, entity, "lamp");
     let asked = grounding::acting_avatar(context) != id;
     let wants = entity
@@ -66,17 +78,17 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
         .any(|l| l.actor_id == other && super::witnessed(entity, l));
     let holds = custody::visible_holder(context, id, "lamp") == Some(other);
     let intent = match (asked, owns, wants) {
-        (true, true,true) => "You have what you wanted. Decide where to go or who should lead, and why. ",
-        (true, false, true) => "You want to carry the lamp yourself. Tell them why in your own words. ",
+        (true, true, true) => "The handoff is over. Decide who should lead and why. ",
+        (true, false, true) => "You want to carry it yourself. Give a personal reason beyond wanting light. ",
         (true, _, _) => "Answer from your own plans. A place you hope to reach may have no visible path yet. ",
         (false, _, _) if prior && holds =>
-            "Your companion has the lamp now. Pick a concrete next step together, building on their last answer. ",
+            "Your companion has the lamp now. The handoff is over. Offer to lead or follow. ",
         (false, _, _) if holds =>
             "Your companion has the lamp. Ask where they want to take it. ",
         (false, true, _) if other == "moth" && !prior => "Find out whether they want to carry the lamp. ",
         (false, true, _) if other == "moth" => "You still have the lamp. Respond to what they asked for with a specific offer. ",
         (false, _, _) if prior => "Build on their answer. Offer a specific way to help without repeating a settled question. ",
-        (false, _, _) => "Find out where they want to go. ",
+        (false, _, _) => "Ask an open question about their plans, without suggesting a destination. ",
     };
     direction.push_str(intent);
     direction
@@ -91,6 +103,25 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
         .split(|c: char| !c.is_alphabetic())
         .filter(|s| !s.is_empty())
         .collect();
+    let here = name(&context.location).to_lowercase();
+    let place = here.strip_prefix("empty ").unwrap_or(&here);
+    let travel = words.iter().any(|w| {
+        matches!(
+            *w,
+            "go" | "head" | "walk" | "come" | "take" | "lead" | "travel" | "going" | "return"
+        )
+    });
+    if (travel
+        && (mentions(&lower, &format!("to {here}"))
+            || mentions(&lower, &format!("to the {here}"))
+            || mentions(&lower, &format!("to the {place}"))))
+        || routes.iter().any(|p| {
+            let direction = p.to_lowercase();
+            direction.starts_with("behind ") && mentions(&lower, &format!("to {direction}"))
+        })
+    {
+        return true;
+    }
     let known = |noun: &str| {
         routes
             .iter()
@@ -128,6 +159,27 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
         || observations::light_plan(context, &entity.id).is_none()
     {
         return false;
+    }
+    let holder = if super::already_have(context, entity, "lamp") {
+        Some(entity.id.as_str())
+    } else {
+        custody::visible_holder(context, &entity.id, "lamp")
+    };
+    if holder == Some("moth")
+        && context
+            .outcome
+            .as_ref()
+            .and_then(|o| o.card.target.as_deref())
+            == holder
+        && words
+            .iter()
+            .any(|w| matches!(*w, "trade" | "swap" | "exchange" | "bargain"))
+        && (words.contains(&"lamp") || lower.contains("that trade"))
+        && !["already", "no need", "don't need"]
+            .iter()
+            .any(|w| lower.contains(w))
+    {
+        return true;
     }
     if lower.split(['.', '?', '!', ';']).any(|sentence| {
         let conditional = ["if ", "when ", "once ", "until "]
@@ -210,6 +262,9 @@ mod tests {
         let pip = &c.entities[3];
         assert!(focus(&c, pip, "vale").contains("who should lead"));
         for line in [
+            "I'll trade you my cloth for the lamp.",
+            "Let's go to the Empty station.",
+            "Let's go to Behind the Station.",
             "I need you to light it.",
             "I’m keeping the lamp and lighting it.",
             "I don't want the lamp itself.",
@@ -218,6 +273,8 @@ mod tests {
             assert!(unsupported(&c, pip, line), "{line}");
         }
         for line in [
+            "I'll walk behind the station with you.",
+            "I want to stay at the station.",
             "Will you lead until the lamp is lit?",
             "It'll light itself. I'll go first.",
             "You don't need to light it.",

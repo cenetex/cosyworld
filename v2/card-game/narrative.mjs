@@ -547,6 +547,10 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
   // The server still verifies a saved introduction as proof of learning the name.
   // Other scripted replies have no place in recent conversation.
   const pair = played?.verb === "talk" ? [played.actorId, played.targetId] : null;
+  const otherTalks = pair && new Set(world.log
+    .filter(e => e.kind === "action" && e.verb === "talk" &&
+      !(pair.includes(e.actorId) && pair.includes(e.targetId)))
+    .map(e => e.turn));
   const conversation = beforeFirstLight
     ? []
     : world.log
@@ -555,6 +559,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
             entry.generated &&
             entry.kind === "dialogue" &&
             !entry.silent &&
+            !otherTalks?.has(entry.turn) &&
             (!pair || pair.every(id => id === entry.actorId || (entry.witnesses ?? entry.cast)?.includes(id))) &&
             (!isLegacyElysiumLine(entry) || legacyElysiumName(entry.text)) &&
             profiles[entry.actorId]?.kind === "avatar" &&
@@ -622,7 +627,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
       const glimpsed = dreamCard ? `In a dream, a glimpse: ${nameOf(dreamCard)}.` : null;
       const between = beforeFirstLight
         ? { entries: [], retold: [] }
-        : betweenUs(world, id, speakers, nameOf);
+        : betweenUs(world, id, speakers, nameOf, otherTalks);
       const temperament = coordinateTemperament(world, id);
       const bearer = id === shade && world.actors[id]?.fate && soulBearer(world, id);
       const facts = [
