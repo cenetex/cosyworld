@@ -128,7 +128,105 @@ pub(super) fn consistent(text: &str, context: &Context) -> bool {
     })
 }
 
+#[derive(Clone, Copy)]
+pub(super) enum Oil {
+    Empty,
+    Low,
+    Present,
+}
+
+pub(super) fn lamp_oil(context: &Context, speaker: &str) -> Option<Oil> {
+    if !super::custody::visible_item(context, speaker, "lamp") {
+        return None;
+    }
+    let facts = |id: &str| {
+        context
+            .entities
+            .iter()
+            .find(|e| e.id == id)
+            .into_iter()
+            .flat_map(|e| &e.facts)
+    };
+    facts("lamp")
+        .map(String::as_str)
+        .chain(facts(speaker).filter_map(|f| f.strip_prefix("Lamp: ")))
+        .find_map(|fact| match fact {
+            "Has oil; lit." | "Has oil; unlit." => Some(Oil::Present),
+            "Running low on oil; lit." | "Running low on oil; unlit." => Some(Oil::Low),
+            "Empty; lit." | "Empty; unlit." => Some(Oil::Empty),
+            _ => None,
+        })
+}
+
+impl Oil {
+    pub(super) fn fact(self) -> &'static str {
+        match self {
+            Self::Empty => "The lamp is out of oil.",
+            Self::Low => "There's a little oil left in the lamp.",
+            Self::Present => "The lamp already has oil in it.",
+        }
+    }
+
+    fn matches(self, text: &str, holds: bool, lighting: bool) -> bool {
+        let text = text.to_lowercase().replace('’', "'");
+        text.split_inclusive(['.', '!', '?', ';', '\n'])
+            .all(|sentence| {
+                if sentence.ends_with('?') || !sentence.contains("oil") {
+                    return true;
+                }
+                const QUALIFIED: &str =
+                    "if when maybe perhaps later extra spare more backup reserve wish hope thought said";
+                if sentence.split(|c: char| !c.is_alphabetic())
+                    .any(|word| QUALIFIED.split_whitespace().any(|w| word == w)) {
+                    return true;
+                }
+                sentence
+                    .split([',', ':', '—'])
+                    .flat_map(|s| s.split(" but "))
+                    .all(|s| {
+                        let s = s.trim().replace(" still ", " ").replace(" already ", " ").replace("'s out of oil", " is out of oil");
+                        let lamp = ["the lamp ", "my lamp ", "your lamp ", "lamp "]
+                            .iter()
+                            .find_map(|lead| s.strip_prefix(lead))
+                            .or_else(|| s.strip_prefix("it ").filter(|_| holds));
+                        let has = lamp.is_some_and(|s| {
+                            s.starts_with("has oil") || s.starts_with("has enough oil")
+                        });
+                        let dry = lamp.is_some_and(|s| {
+                            s.starts_with("is out of oil")
+                                || s.starts_with("has no oil")
+                                || s.starts_with("doesn't have oil")
+                        });
+                        let need = s.strip_prefix("i need oil").or_else(|| s.strip_prefix("we need oil"));
+                        let needs = lamp.is_some_and(|s| s.starts_with("needs oil")) ||
+                            need.is_some_and(|tail| tail.contains("lamp") ||
+                                lighting && matches!(tail.trim_end_matches(['.', '!']), "" | " first"));
+                        match self {
+                            Self::Empty => !has,
+                            Self::Low => !dry,
+                            Self::Present => !dry && !needs,
+                        }
+                    })
+            })
+    }
+}
+
 pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool {
+    if let Some(oil) = lamp_oil(context, speaker) {
+        let holds = super::custody::hand_item(context, speaker) == Some("lamp");
+        let lighting = context
+            .entities
+            .iter()
+            .find(|e| e.id == speaker)
+            .and_then(|e| super::answered(context, e))
+            .is_some_and(|line| {
+                let question = line.text.to_lowercase();
+                question.contains("lamp") && question.contains("light ")
+            });
+        if !oil.matches(text, holds, lighting) {
+            return false;
+        }
+    }
     definitions().iter().all(|d| {
         if super::kind(&d.entity, "item")
             && !super::custody::visible_item(context, speaker, &d.entity)
@@ -327,6 +425,53 @@ mod tests {
         scene.outcome.as_mut().unwrap().observations[0].value = false;
         assert!(talk_matches("Light the lamp.", &scene, "vale"));
         assert!(!talk_matches("The lamp is burning.", &scene, "moth"));
+    }
+
+    #[test]
+    fn a_visible_unlit_lamp_can_have_oil_after_a_handoff() {
+        use super::super::{tests, transcript, untrusted, Part};
+        let mut c = tests::context();
+        for e in &mut c.entities {
+            e.memories.clear();
+        }
+        let mut outcome = tests::solo_departure();
+        outcome.card.kind = "talk".into();
+        outcome.card.target = Some("moth".into());
+        outcome.avatars[1].location = "station".into();
+        outcome.avatars[1].held_item = Some("lamp".into());
+        outcome.avatars[1].travel = None;
+        outcome.items[0].location = "station".into();
+        c.outcome = Some(outcome);
+        c.entities[2].facts = vec!["Has oil; unlit.".into()];
+        c.entities[3].perception = Some(Default::default());
+        let mut c = untrusted::trusted(c).unwrap();
+        let prompt = transcript(&c, &c.entities[3], Part::Line);
+        assert!(prompt.contains(Oil::Present.fact()), "{prompt}");
+        assert!(prompt.to_lowercase().contains("lamp is unlit"), "{prompt}");
+        for line in [
+            "You did, Vale. It’s mine now, but it still needs oil and a light.",
+            "I still need oil and a light before I can use the Lamp.",
+            "The lamp's out of oil.",
+        ] {
+            assert!(!talk_matches(line, &c, "moth"), "{line}");
+        }
+        for line in [
+            "Does the lamp need oil?",
+            "I need spare oil for the lamp.",
+            "The lamp has oil.",
+        ] {
+            assert!(talk_matches(line, &c, "moth"), "{line}");
+        }
+        assert!(talk_matches("I need oil first.", &c, "moth"));
+        let question = "Fine, I'll keep it. Are you going to light that Lamp or not?";
+        let next = super::super::conversation::with_line(&c, "vale", question).unwrap();
+        assert!(!talk_matches("Not yet, I need oil first.", &next, "moth"));
+        assert!(talk_matches("I need oil for the journey.", &next, "moth"));
+        c.entities[2].facts = vec!["Empty; unlit.".into()];
+        assert!(!talk_matches("The lamp has oil.", &c, "vale"));
+        assert!(talk_matches("The lamp needs oil.", &c, "moth"));
+        c.covered.push("lamp".into());
+        assert!(lamp_oil(&c, "moth").is_none());
     }
 
     #[test]
