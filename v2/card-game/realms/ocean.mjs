@@ -39,7 +39,6 @@ export function afloat({ matrix: m }, [x,y,z]) {
   return [0,1,2].map(i => m[i]*x + m[i+4]*y + m[i+8]*z + m[i+12]);
 }
 
-// The ship's own lanterns travel with her; lights ashore stay where they are.
 export function carried(deck, lights) {
   const { offset: [x,,z] } = deck;
   return lights.map(light => Math.abs(light[0]-x) < 5.2 && Math.abs(light[2]-z) < 1.9 ?

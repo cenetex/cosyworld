@@ -10,7 +10,6 @@ export function voyageFor({ id, sea, terrain }, now, reduced) {
   return { kind: mooring(terrain) ? "out" : "sea", dock: now.dock };
 }
 
-// While she casts off the scene still shows the harbour she is leaving.
 export function atBerth(input, { kind, dock }) {
   if (kind !== "out") return input;
   const { id, world } = input;

@@ -3,8 +3,7 @@
 // dock's standing frame to the ship's: the ship's centre sits that far away,
 // with its deck a little below the quay. quay lists the turns a traveller
 // takes from where they stand to the plank's foot; deck is where the plank
-// lands, from where they stand aboard. fairway is the open water a ship crosses
-// between the berth and the sea: out along it, and back in the same way.
+// lands, from where they stand aboard; fairway is the ship's open water.
 const astern = [0, 1.66];
 const berths = new Map([
   ["greek-piraeus", { fairway: [-9, -0.8], offset: [0, -0.15, -5.56], quay: [[0, -2.55]], deck: astern }],
