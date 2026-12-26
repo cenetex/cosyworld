@@ -207,15 +207,18 @@ try {
     await load(fixture("pond", true));
     await signal();
     // A genuine cross-tab save update invalidates the selected boarding offer.
+    await clearSelection(page);
     await selectCard(page, "greek-ship");
+    await readyActionButton(page, "move").waitFor();
     s = await state();
     s.transports["greek-ship"].dock = "greek-harbor";
     s.revision++;
     await page.evaluate(
       ({ key, value }) => {
+        const oldValue = localStorage.getItem(key);
         localStorage.setItem(key, value);
         window.dispatchEvent(
-          new StorageEvent("storage", { key, newValue: value }),
+          new StorageEvent("storage", { key, oldValue, newValue: value }),
         );
       },
       { key, value: encodeSave(s) },
@@ -230,7 +233,7 @@ try {
     await use("greek-ship");
     assert.equal((await state()).actors.vale.place, "greek-ship");
     assert.equal(await card("greek-harbor").count(), 1);
-    assert.equal(await card("pond").count(), 0);
+    assert.equal(await card("pond").count(), 1);
     assert.match(
       new URL(await page.locator("#backdrop").getAttribute("src")).pathname,
       /ship-deck\.webp$/,
@@ -239,9 +242,12 @@ try {
     await page.reload();
     await ready();
     assert.equal((await state()).actors.vale.place, "greek-ship");
+    assert.equal(await card("pond").count(), 1);
+    assert.equal(await card("greek-harbor").count(), 1);
     // The harbor card sets the course; a round at sea, then Disembark.
     await use("greek-harbor");
     assert.equal((await state()).transports["greek-ship"].phase, "sea");
+    assert.equal(await card("pond").count(), 0);
     assert.equal(await card("greek-harbor").count(), 0);
     await shot("at-sea");
     await use("vale");
