@@ -437,6 +437,43 @@ mod tests {
     use super::*;
 
     #[test]
+    fn agreement_and_tone_do_not_supply_a_line_to_recite() {
+        use super::super::conversation::{messages, with_line};
+        let mut c = context();
+        c.focus = None;
+        c.scenery = false;
+        let mut scene = super::super::tests::solo_departure();
+        scene.card.kind = "talk".into();
+        scene.card.target = Some("moth".into());
+        scene.avatars[1].location = "station".into();
+        scene.avatars[1].travel = None;
+        c.outcome = Some(scene);
+        for i in [0, 3] {
+            c.entities[i].perception = Some(Default::default());
+        }
+        let offer = with_line(&c, "vale", "Pip, shall we walk behind the station?").unwrap();
+        for answer in [
+            "I’d love to, Vale—let’s walk behind the station.",
+            "Sounds good, Vale.",
+        ] {
+            let yes = with_line(&offer, "moth", answer).unwrap();
+            for i in [0, 3] {
+                let prompt = messages(&yes, &yes.entities[i]);
+                assert_eq!(prompt.system.matches("agreed to walk together").count(), 1);
+                let input = format!("{} {}", prompt.system, prompt.assistant);
+                for label in [
+                    "Drawn to",
+                    "interesting routes",
+                    "decent bargain",
+                    "The plan stands",
+                ] {
+                    assert!(!input.contains(label), "{label}");
+                }
+            }
+        }
+    }
+
+    #[test]
     fn a_place_detail_can_return_for_a_question_after_the_speaker_has_used_it() {
         use super::super::conversation::{messages, with_line};
         let mut c = context();
