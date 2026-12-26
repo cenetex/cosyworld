@@ -2,7 +2,7 @@ import { clearSelection, holdItem, readyActionButton, selectCard, setLampFuel } 
 // Actual card UI, deterministic speech fixture, and saved crossing conditions.
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
-import { chromium } from "playwright";
+import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave, addLog } from "../card-game/world.mjs";
 import { profiles } from "../card-game/memory.mjs";
@@ -46,7 +46,7 @@ await mkdir(output, { recursive: true });
 const results = [];
 let browser;
 try {
-  browser = await chromium.launch({ headless: true });
+  browser = await launchCardBrowser();
   for (const width of [1440, 390]) {
     const page = await browser.newPage({
       viewport: { width, height: width === 1440 ? 900 : 844 },
