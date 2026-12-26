@@ -1,5 +1,5 @@
 import { wideFrame } from "./realms/pond-camera.mjs";
-import { climbShots, roadCamera } from "./landscape/road-sets.mjs";
+import { climbShots, roadCamera, roadSets } from "./landscape/road-sets.mjs";
 import { groupClose } from "./shore-route.mjs";
 import { PACE, shotAt, wholePlan } from "./walk-plan.mjs";
 import { directWalk, loweredEye, roadStops, turningMs, viewfinder } from "./walk-shots.mjs";
@@ -91,11 +91,11 @@ export function planTrip(walk, region, { w, h, floor, slots, figures }, scenery,
       const u = cuts[0] + (cuts[1] - cuts[0]) * i / 400;
       if (gap(u) < gap(best)) best = u;
     }
-    return { ...shot, center: steps.vale.spent(reverse ? 1 - best : best) };
+    return { ...shot, center: steps ? steps.vale.spent(reverse ? 1 - best : best) : reverse ? 1 - best : best };
   }).sort((a, b) => a.center - b.center);
   const sight = scenery && walkSight(scenery, [...[0, 1, ...stops, ...gate?.map(at => at / length) ?? []].map(place),
     ...own ? [own.eye, own.aim].map(([x, , z]) => ({ x, z })) : []]);
-  let plan = directWalk({ length, visit, kind: walk.route?.kind, gate, cuts, stops, figures, place, rests: [follow(0), follow(1)], view, own, painted, climb, sight,
+  let plan = directWalk({ length, visit, kind: walk.route?.kind, gate, cuts, stops, figures, place, rests: [follow(0), follow(1)], view, own, painted, climb, tight: road && roadSets[road.set].tight, sight,
     vistas: scenery?.vistas?.w === w && scenery.vistas.h === h ? scenery.vistas.shots : [] });
   plan.steps = steps;
   if (plan.shots[0].name !== "whole") return plan;

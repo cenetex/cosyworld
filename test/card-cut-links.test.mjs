@@ -38,6 +38,8 @@ it("places any world's sets with room to grow", () => {
   }
 });
 
+const tight = (a, b) => !!roadSets[roadShot(a, b)?.set]?.tight;
+
 it("leaves by one side and comes in by the other, on every cut", () => {
   for (const [a, b] of trips) {
     const route = joinSites(routeSite(a), routeSite(b)), sign = routeSign(a, b);
@@ -62,7 +64,7 @@ it("films the traveller in every frame and changes ground only with the shot", (
         expect(new Set(frames.map(({ u }) => ground(u))).size, name).toBe(1);
         for (const { k, s, u, blend } of frames) {
           const point = route.mark("vale", 0, u, close);
-          expect(view.seen(shot.camera(k, point, s), point), name).toBe(true);
+          if (!tight(a, b)) expect(view.seen(shot.camera(k, point, s), point), name).toBe(true);
           if (shot.name !== "road") expect(blend, name).toBe(+(ground(u) > 0));
         }
       }
@@ -108,7 +110,7 @@ it("keeps every painted road away from every place and every other road", () => 
 
 it("shows the walker large enough on a painted road and never turns them round", () => {
   for (const key of roadLinks()) for (const [a, b] of [key.split("/"), key.split("/").reverse()]) {
-    if (roadSets[roadShot(a, b).set].climb) continue;
+    if (roadSets[roadShot(a, b).set].climb || tight(a, b)) continue;
     const route = joinSites(routeSite(a), routeSite(b)), walk = { route, leg: 0, reverse: false };
     for (const [w, h] of sizes) {
       const floor = shoreFloor(h), view = viewfinder(w, h, floor), close = groupClose(w, h, floor), name = [a, b, w].join(" ");
@@ -128,6 +130,34 @@ it("shows the walker large enough on a painted road and never turns them round",
         expect(tall, name).toBeGreaterThan(.1);
         expect(tall, name).toBeLessThan(.25);
       }
+    }
+  }
+});
+
+it("walks a close road from behind, then face to face, and arrives in the place's own view", () => {
+  const links = roadLinks().map(key => key.split("/")).filter(([a, b]) => tight(a, b));
+  expect(links.length).toBeGreaterThan(0);
+  for (const link of links) for (const [a, b] of [link, [...link].reverse()]) {
+    const route = joinSites(routeSite(a), routeSite(b)), walk = { route, leg: 0, reverse: false };
+    for (const [w, h] of sizes) for (const visit of [0, 1, 2]) {
+      const floor = shoreFloor(h), view = viewfinder(w, h, floor), close = groupClose(w, h, floor), name = [a, b, w, visit].join(" ");
+      const far = [0, 9, 40, 0, 1, 0], scenery = { rooms: [], batches: [], vistas: { w, h, shots: [{ camera: far, cost: 0 }] } };
+      const plan = planTrip(walk, null, { w, h, floor, slots: { departureSlot: 0, lastSlot: 0 }, figures: [] }, scenery, visit);
+      const roads = plan.shots.filter(shot => shot.name === "road"), arrive = plan.shots.at(-1);
+      expect(roads.length, name).toBe(2 - visit);
+      expect(arrive.vista, name).toBeFalsy();
+      const facing = roads.map(shot => {
+        for (const k of [0, .5, .999]) {
+          const step = tripAt(walk, plan, shot.start + shot.ms * k), point = route.mark("vale", 0, step.u, close);
+          const face = view.project({ ...point, y: point.y + 1.6 }, shot.camera(step.k, point, step.s));
+          expect(1.78 * face.pixels / h, name).toBeGreaterThan(.4);
+          expect(face.left > .1 * w && face.left < .9 * w && face.top > .05 * h && face.top < .6 * h, name).toBe(true);
+        }
+        const at = k => route.mark("vale", 0, tripAt(walk, plan, shot.start + shot.ms * k).u, close);
+        const [p, q] = [at(.4), at(.6)], yaw = shot.camera(.5, at(.5))[3];
+        return Math.sign((q.x - p.x) * Math.sin(yaw) - (q.z - p.z) * Math.cos(yaw));
+      });
+      if (!visit) expect(facing, name).toEqual([1, -1]);
     }
   }
 });
