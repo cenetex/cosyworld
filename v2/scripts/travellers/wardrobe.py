@@ -4,6 +4,7 @@ import numpy as np
 from cloth import fit, settle
 from geometry import Trim, rgb, unit
 from greek_wardrobe import panel, sandals
+from plating import chassis
 
 gold = "e0a64e"
 hide = "6c3829"
@@ -32,6 +33,15 @@ def flare(panel, slot, start, end, spread, trail):
 
 
 def tailor(body, brass, trim, recipe):
+    if recipe["cut"] == "chassis":
+        tags = chassis(body, brass)
+        sandals(trim, recipe["skin"], hide, False)
+        if "hood" in recipe["details"]:
+            tags["fabric"][len(trim.parts)] = 0.78
+            spare = Trim()
+            scarf(spare, recipe["cloth"], recipe["lining"], lambda *a, **k: None)
+            trim.parts.append(spare.parts[0])
+        return tags
     if recipe.get("greek"):
         from greek_wardrobe import dress
 

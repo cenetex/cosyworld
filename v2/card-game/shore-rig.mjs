@@ -4,7 +4,7 @@ import { secondaryMotion } from "./render/secondary.mjs";
 import { bendJoint } from "./shore-combat.mjs";
 import { foldSkirt, restPose } from "./shore-rest.mjs";
 import { faceWear, noseRows, portraitEnd, portraitView, shapePortrait } from "./render/face-view.mjs";
-import { panelEnds, portraitInk } from "./render/portrait-ink.mjs";
+import { panelEnds, portraitInk, plateHead } from "./render/portrait-ink.mjs";
 import { beardSpans, laneCoordinates, panels } from "./render/fiber-paths.mjs";
 import { garmentWear } from "./render/garment-wear.mjs";
 import { wrapKit } from "./shore-wraps.mjs";
@@ -538,9 +538,9 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       await breathe();
       if (part.material === 0) wear = faceWear(positions, panels(mesh, 3));
       if (part.material === 0 && a.COLOR_0 !== undefined && a.NORMAL !== undefined)
-        for (const _ of garmentWear({ ...mesh, limb: armPoints(accessors[a.JOINTS_0] && bytes(accessors[a.JOINTS_0]), joints.map(i => nodes[i].name)), normals: floats(a.NORMAL), colors: floats(a.COLOR_0) }, spans, lanes, portraitEnd)) await breathe();
+        for (const _ of garmentWear({ ...mesh, skin: appearance?.skin, limb: armPoints(accessors[a.JOINTS_0] && bytes(accessors[a.JOINTS_0]), joints.map(i => nodes[i].name)), normals: floats(a.NORMAL), colors: floats(a.COLOR_0) }, spans, lanes, portraitEnd)) await breathe();
       await breathe();
-      const ink = portraitInk(positions, appearance?.hair);
+      const ink = portraitInk(positions, appearance?.hair, plateHead(appearance));
       await breathe();
       details = new Uint8Array(ink.length / 3 * 4);
       for (let i = 0, j = 0; i < ink.length; i += 3, j += 4) {

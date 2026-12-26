@@ -10,7 +10,7 @@ def tiers(*groups):
 # IDs are local to a slot. A tide border and sea-glass drops are separate pieces.
 CATALOGUE = {
     "hair": tiers(
-        "crop short coils bob tonsure",
+        "crop short coils bob tonsure bald",
         "tousled wave loose spiky",
         "knot queue plait",
         "ringlets pond",
@@ -19,7 +19,7 @@ CATALOGUE = {
         "short vest chiton himation seated",
         "overalls uniform chlamys",
         "tails apron peplos",
-        "coat",
+        "coat chassis",
     ),
     "locks": tiers("wisps", "ringlets", "twists"),
     "weave": tiers("reed", "tide", "vine", "sun"),
@@ -49,6 +49,7 @@ LABELS = {
         "spiky": "Windblown spikes",
         "queue": "Low ponytail",
         "tonsure": "Receding curls",
+        "bald": "Bare head",
         "wave": "Soft waves",
     },
     "locks": {
@@ -58,6 +59,7 @@ LABELS = {
     },
     "cut": {
         "coat": "Pond greatcoat",
+        "chassis": "Bare chassis",
         "seated": "Cropped jacket",
         "short": "Short jacket",
         "tails": "Tailcoat",
@@ -121,7 +123,7 @@ def finish(pack, actor, recipe):
         return choose(pack, actor, slot, {k: CATALOGUE[slot][k] for k in allowed})
 
     hair = recipe["hair"]
-    if hair != "tonsure":
+    if hair not in ("tonsure", "bald"):
         locks = ["wisps"]
         if hair in ("wave", "loose", "tousled", "coils", "ringlets"):
             locks.append("ringlets")

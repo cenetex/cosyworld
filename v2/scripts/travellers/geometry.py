@@ -46,6 +46,8 @@ class Trim:
         self.hair = set()
         # Headgear: metal parts, and woven parts with their strength.
         self.metal, self.cloth = set(), {}
+        # Metal parts of the body itself.
+        self.plate = set()
 
     def add(self, p, normal, faces, color, bone):
         p = p.reshape(-1, 3)
