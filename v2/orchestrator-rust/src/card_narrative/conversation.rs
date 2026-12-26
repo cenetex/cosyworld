@@ -266,14 +266,16 @@ pub(super) fn heard<'a>(context: &'a Context, entity: &Entity) -> Option<&'a Spo
         })
         .and_then(|o| o.card.target.as_deref())
     {
-        return context
+        let mut recent = context
             .conversation
             .iter()
             .rev()
-            .find(|line| {
-                witnessed(entity, line) && (line.actor_id == partner || line.actor_id == entity.id)
-            })
-            .filter(|line| line.actor_id == partner);
+            .filter(|line| witnessed(entity, line))
+            .peekable();
+        if recent.peek()?.actor_id == entity.id {
+            return None;
+        }
+        return recent.find(|line| line.actor_id == partner);
     }
     answered(context, entity).or_else(|| {
         context
@@ -415,11 +417,26 @@ pub(super) fn user(context: &Context, entity: &Entity) -> String {
         return FOLLOW_UP.into();
     }
     match heard(context, entity) {
-        Some(line) => format!(
-            "{} says, \u{201c}{}\u{201d}",
-            name(&line.actor_id),
-            line.text
-        ),
+        Some(line) => {
+            let who = name(&line.actor_id);
+            let latest = context
+                .conversation
+                .iter()
+                .rev()
+                .find(|l| witnessed(entity, l));
+            let revisiting = !context.channel
+                && entity.id == super::grounding::acting_avatar(context)
+                && context
+                    .outcome
+                    .as_ref()
+                    .is_some_and(|o| o.card.kind == "talk")
+                && latest.is_some_and(|last| !std::ptr::eq(last, line));
+            if revisiting {
+                format!("Earlier, {who} said, “{}”", line.text)
+            } else {
+                format!("{who} says, “{}”", line.text)
+            }
+        }
         None if lone(context, entity) => alone(context, entity),
         None => facing(context, entity).map_or_else(
             || crate::ai_gateway::SILENCE.into(),
@@ -517,7 +534,27 @@ pub(super) fn frame(
     let (known, mut out): (Vec<_>, Vec<_>) = lines
         .into_iter()
         .partition(|(section, _)| matches!(section, Section::Facts | Section::Inner));
-    let known: Vec<_> = known.into_iter().filter_map(once).collect();
+    let partner = context
+        .outcome
+        .as_ref()
+        .filter(|o| part == Part::Line && o.card.kind == "talk" && !context.channel)
+        .and_then(|_| listener(context, &entity.id))
+        .map(|id| name(&id));
+    let mut offers = std::collections::BTreeSet::new();
+    let known: Vec<_> = known
+        .into_iter()
+        .filter_map(once)
+        .filter_map(|(section, text)| {
+            let offer = partner
+                .as_deref()
+                .filter(|_| section == Section::Facts)
+                .and_then(|who| person::talk_fact(&text, who));
+            match offer {
+                Some(fact) => offers.insert(fact.clone()).then_some((section, fact)),
+                None => Some((section, text)),
+            }
+        })
+        .collect();
     // A reserved fact I already witnessed is not said twice.
     let fresh: Vec<_> = mentions
         .into_iter()
@@ -644,8 +681,8 @@ pub(super) fn strategy(fact: &str) -> bool {
 /// 20 lines, with no assistant voice or echo. It must stay a command: "What
 /// you write is what you say aloud." did not work.
 pub(super) const SAY_ALOUD: &str = "Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something.";
-pub(super) const OPEN_TALK: &str = "Reply with only what you say aloud. Ask one short question about their needs or an item you know about. Leave actions and scenery out.";
-pub(super) const ANSWER_TALK: &str = "Reply with only what you say aloud. Answer in your own words. Say what you need or why. If you cannot identify something, ask instead of guessing. Leave actions and scenery out. Two short sentences at most.";
+pub(super) const OPEN_TALK: &str = "Reply with only what you say aloud. Address them as “you”. Ask a specific question or make an offer that fits what you see now. Use everyday English with articles and contractions.";
+pub(super) const ANSWER_TALK: &str = "Reply with only what you say aloud. Address them as “you”. Answer their last point in one or two short sentences. Take account of what changed. Use everyday English with articles and contractions. If unsure, ask.";
 const NANO_DELIVERY: &str = "Say your line. If delivery matters, you can start with (I whisper.), (I sigh.), or (I laugh.).";
 pub(super) const FOLLOW_UP: &str =
     "You wait a moment. What do you add to what you just said? One short sentence.";
@@ -815,6 +852,61 @@ mod tests {
         let follow_up = messages(&c, &c.entities[0]);
         assert!(follow_up.system.ends_with(ANSWER_TALK));
         assert!(follow_up.user.contains("Can I borrow yours?"));
+    }
+
+    #[test]
+    fn returning_to_pip_after_a_side_conversation_revisits_their_words() {
+        let mut c = talk();
+        c.entities[0].perception = Some(Default::default());
+        let c = with_line(&c, "moth", "Can I borrow yours?").unwrap();
+        let c = with_line(&c, "vale", "Do you have oil?").unwrap();
+        assert!(heard(&c, &c.entities[0]).is_none());
+        let mut c = with_line(&c, "keeper", "There's some left.").unwrap();
+        let p = messages(&c, &c.entities[0]);
+        assert_eq!(p.user, "Earlier, Pip said, “Can I borrow yours?”");
+        assert!(p.assistant.contains("There's some left."));
+        assert!(!p.assistant.contains("Can I borrow yours?"));
+        c.conversation[0].witnesses = Some(vec!["moth".into()]);
+        assert!(heard(&c, &c.entities[0]).is_none());
+    }
+
+    #[test]
+    fn talk_describes_a_trade_once_without_losing_the_gift_decision() {
+        let mut c = talk();
+        let out = c.outcome.as_mut().unwrap();
+        out.items
+            .iter_mut()
+            .find(|i| i.id == "lamp")
+            .unwrap()
+            .holder = "vale".into();
+        out.avatars[1].holding.retain(|id| id != "lamp");
+        out.avatars[0].holding.push("lamp".into());
+        c.entities[3].perception = Some(Default::default());
+        c.entities[3].facts = vec![
+            "If Vale asked me for Black cloth, I would refuse to give it.".into(),
+            "I would trade my Black cloth for Lamp.".into(),
+            "I would accept Lamp from Vale in trade for my Black cloth now.".into(),
+            "If Vale offered me Lamp, I would take it.".into(),
+        ];
+        let c = with_line(&c, "vale", "Would you like my lamp?").unwrap();
+        let pip = messages(&c, &c.entities[3]);
+        assert_eq!(
+            pip.assistant
+                .matches("I'd trade my Black cloth for the Lamp.")
+                .count(),
+            1
+        );
+        assert!(pip.assistant.contains("I won't give the Black cloth away."));
+        assert!(pip
+            .assistant
+            .contains("I'd take the Lamp if Vale offered it."));
+        assert!(!pip.assistant.contains("for Lamp"));
+        assert!(!messages(&c, &c.entities[0]).assistant.contains("I'd trade"));
+        assert!(!super::super::promise::kept(
+            "I will give you the Black cloth.",
+            &c,
+            "moth"
+        ));
     }
 
     #[test]

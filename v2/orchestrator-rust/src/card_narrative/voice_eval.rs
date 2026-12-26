@@ -407,9 +407,10 @@ fn false_claim_detector_reads_the_resolved_frame() {
     assert!(!vale_check
         .flags("I have the lamp right here.")
         .contains(&"false_claim"));
-    assert!(vale_check
-        .flags("I have the black cloth, so stay close.")
-        .contains(&"false_claim"));
+    assert_eq!(
+        vale_check.verdict("I have the black cloth, so stay close.", true),
+        Err("custody")
+    );
     let moth_check = Check::new(&c, entity(&c, "moth"), Part::Line);
     assert!(moth_check
         .flags("I gave you the lamp.")

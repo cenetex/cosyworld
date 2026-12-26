@@ -423,6 +423,9 @@ impl<'a> Check<'a> {
             }
             self.trim_talk_echoes(target, &mut kept_said)?;
             kept = kept_said.join(" ");
+            if !observations::talk_matches(&kept, self.context, &self.entity.id) {
+                return Err("observable_state");
+            }
             if !promise::kept(&kept, self.context, &self.entity.id) {
                 return Err("refused gift");
             }
