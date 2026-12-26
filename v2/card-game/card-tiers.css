@@ -216,6 +216,28 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
   --quest-peek: none;
   --tucked: 0px;
 }
+#hand > .want-frame[data-expanded="false"] {
+  --quest-peek: none;
+  --tucked: 0px;
+  --edge-step: 7px;
+  --depth: 1;
+  margin-right: calc(var(--quest-gap) + var(--depth) * var(--edge-step));
+  isolation: isolate;
+}
+#hand > .want-frame:has(> .place-edge + .place-edge) {
+  --depth: 2;
+}
+#hand > .want-frame:has(> .place-edge + .place-edge + .place-edge) {
+  --depth: 3;
+}
+#hand > .want-frame[data-expanded="false"] > .place-edge {
+  translate: calc(var(--i) * var(--edge-step)) calc(var(--i) * -3px);
+  rotate: none;
+  z-index: calc(-1 * var(--i));
+  border-radius: 7px;
+  border-color: #d9bb86bf;
+  box-shadow: 0 2px 4px #0009;
+}
 /* Bring the open quest over its owner's left edge as it turns upright. */
 #hand > .want-frame:not([data-fan-count])[data-raised="true"]:has(~ [data-quest-owner]:not([hidden])) {
   --frame-width: max(64px, var(--quest-width));
