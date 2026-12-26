@@ -46,10 +46,12 @@ export function beardSpans(mesh, actor) {
   return panels(mesh).filter((p) => isBeard(p, actor, mesh.positions));
 }
 
+const outward = [0, 1, 5];
+
 function lockLines(mesh, panel, beard, add) {
   const { start, stride, rings } = panel;
   const lanes = [];
-  for (let i = 0; i < stride; i++) {
+  for (const i of beard ? outward : Array(stride).keys()) {
     const points = Array.from(
       { length: rings },
       (_, k) => start + i + k * stride,

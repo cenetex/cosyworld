@@ -238,6 +238,7 @@ def sculpt(body, recipe):
 def hair(body, trim, recipe, rng):
     style = recipe["hair"]
     trim.lip = greek_hair.Lip(body)
+    trim.jaw = greek_hair.Jaw(body) if bearded(recipe) else None
     tint = rgb(recipe["hairColor"])
     w, h = recipe["face"][:2]
     start, end = body.sections["hair"]
