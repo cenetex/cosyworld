@@ -6,7 +6,6 @@ import { measureCast } from "./shore-pixels.mjs";
 import { chromium } from "playwright";
 import { createServer } from "../card-game/serve.mjs";
 import { scenes } from "../card-game/shore-scenes.mjs";
-import { cardCamera } from "../card-game/card-camera.mjs";
 import { TAP_GUARD_MS } from "../card-game/card-travel.mjs";
 import { wideFrame } from "../card-game/realms/pond-camera.mjs";
 import { actorHeight, groupClose, projectFoot, shoreFloor } from "../card-game/shore-route.mjs";
@@ -314,7 +313,7 @@ const framing = {
     await tab.waitForFunction(({ frames, stillMs }) => {
       const sample = () => {
         const dock = document.querySelector(".play-dock");
-        if (!dock || document.body.dataset.handAway === "true" || dock.dataset.covered === "true")
+        if (!dock || document.querySelector("#stage[data-shot-queued]") || document.body.dataset.handAway === "true" || dock.dataset.covered === "true")
           return null;
         const { top, bottom, height } = dock.getBoundingClientRect();
         if (!height || bottom > innerHeight + 1 || top >= innerHeight) return null;
@@ -348,7 +347,7 @@ async function crossings() {
   await revealOpening(walk);
   await clearSelection(walk);
   await walk.locator('[data-shore-model="vale"]').waitFor();
-  async function pondMarks(width, height, zoom = 1, where = "pond", ids = ["vale", "moth"]) {
+  async function pondMarks(width, height, where = "pond", ids = ["vale", "moth"]) {
     await walk.waitForFunction(() => !document.querySelector(".play-dock").getAnimations({ subtree: true })
       .some(a => a.transitionProperty === "height" && a.playState === "running"));
     const top = await walk.locator(".play-dock").evaluate(el => el.getBoundingClientRect().top);
@@ -357,11 +356,7 @@ async function crossings() {
     const base = wideFrame(site.region.camera(site, width, height, floor),
       site.region.mark("vale", site.leg, site.u).y, width, height);
     const mark = id => site.region.mark(id, site.leg, site.u, groupClose(width, height, floor));
-    const speaker = where === "station" && await walk.evaluate(() =>
-      document.querySelector("#cast .active[data-shore-model]")?.dataset.shoreModel);
-    const camera = speaker
-      ? cardCamera(base, { kind: "line", subject: speaker }, mark(speaker), null, width, height, floor)
-      : [...base.slice(0, 4), zoom === 1 ? base[4] ?? 1 : zoom];
+    const camera = [...base.slice(0, 4), base[4] ?? 1];
     const expected = ids.map(id => {
       const foot = projectFoot(mark(id), camera, width, height, floor);
       return { id, x: foot.left, y: foot.top, h: foot.pixels * actorHeight(id) / .815 };
@@ -377,22 +372,22 @@ async function crossings() {
     await walk.setViewportSize({width,height});
     await walk.waitForFunction(canvasFitsViewport);
     await settleHand(walk);
-    const before = await pondMarks(width, height, 1);
+    const before = await pondMarks(width, height);
     assert.equal(before.length,2);
     await selectCard(walk,"station");
     await readyActionButton(walk,"move").waitFor();
     await settleHand(walk);
     await walk.waitForSelector('#stage[data-card-shot="vista"]');
-    const wide = await pondMarks(width, height, .89);
-    assert.equal(wide.length, before.length);
-    for (const [i, [id,,,,h]] of wide.entries()) {
-      assert.equal(id, before[i][0]);
-      assert(h < before[i][4], "The route widens the lens");
+    const held = await framing.settledMarks(walk);
+    assert.equal(held.length, before.length);
+    for (const [i, mark] of held.entries()) {
+      assert.equal(mark[0], before[i][0]);
+      assert(mark.slice(1).every((n, j) => Math.abs(n - before[i][j + 1]) <= 4), "Choosing a route holds the shot");
     }
     assert.equal(await walk.locator("[data-traversing]").count(), 0);
     if (width===1280) {
       await clearSelection(walk);
-      const folded = await pondMarks(width, height, 1);
+      const folded = await pondMarks(width, height);
       assert.deepEqual(folded.map(a => a[0]), before.map(a => a[0]));
       for (const [i, mark] of folded.entries())
         assert(mark.slice(1).every((n, j) => Math.abs(n - before[i][j + 1]) <= 4),
@@ -426,7 +421,7 @@ async function crossings() {
   const landed = await framing.marks(walk);
   await settleHand(walk);
   await framing.settledMarks(walk);
-  const returned = await pondMarks(390, 844, 1, "station", ["vale", "moth", "keeper"]);
+  const returned = await pondMarks(390, 844, "station", ["vale", "moth", "keeper"]);
   assert.deepEqual(returned.map(a => a[0]), landed.map(a => a[0]));
   await walk.waitForSelector("body[data-hand-away]",{state:"detached"});
   await walk.locator(".dialogue").waitFor();
@@ -542,8 +537,8 @@ async function escortWalk() {
         !el.isConnected || !el.dataset.shoreModel || el.classList.contains("entering") ||
         getComputedStyle(el).visibility !== "visible")) continuity.gaps++;
       const resident = document.querySelector('[data-shore-leaving][data-shore-model="greek-creon"]');
-      if (resident && resident.getBoundingClientRect().right < 0) continuity.stayed = true;
-      if (resident && getComputedStyle(resident).opacity !== "1") continuity.gaps++;
+      if (resident && document.querySelector("#stage[data-shore-walking]") && resident.dataset.grounded === "greek-creon") continuity.stayed = true;
+      if (resident && (getComputedStyle(resident).opacity !== "1" || resident.hasAttribute("data-traversing"))) continuity.gaps++;
       requestAnimationFrame(sample);
     }
     sample();

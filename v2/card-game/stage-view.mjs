@@ -134,7 +134,7 @@ export function createStageView({
   function frameCard(ids, play = false) {
     const world = getWorld(), viewer = currentActor(world);
     const focus = frameShot(world, viewer, ids, play, cardIsClosed);
-    shot = focus && { ...focus, viewer, place: placeHere(), seed: world.run?.seed };
+    shot = focus && { ...focus, play, viewer, place: placeHere(), seed: world.run?.seed };
   }
   function setPerformance(perf) {
     latestPerformance = perf ?? null;
