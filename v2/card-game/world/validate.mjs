@@ -49,6 +49,7 @@ import forest from "../forest.json" with { type: "json" };
 import { validHome } from "../resident-home.mjs";
 import { validSleep } from "../resident-sleep.mjs";
 import { validDwell } from "./dwell.mjs";
+import { validDrawn } from "./drawn.mjs";
 import { validGuard } from "../resident-guard.mjs";
 import { places, sanctuaries, things } from "./catalog.mjs";
 import { validFateCards, validShears } from "./fate-cards.mjs";
@@ -291,7 +292,7 @@ export function validateWorld(s) {
     motives: () => validMotives(s) && validResponses(s),
     life: () => validLife(s, Object.keys(places)),
     home: () => validHome(s),
-    dwell: () => validDwell(s),
+    dwell: () => validDwell(s) && validDrawn(s),
     sleep: () => validSleep(s, places),
     guard: () => validGuard(s, places),
   };

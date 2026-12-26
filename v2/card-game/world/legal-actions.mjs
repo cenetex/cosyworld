@@ -34,7 +34,7 @@ import {
 } from "../pack-transport.mjs";
 import forest from "../forest.json" with { type: "json" };
 import { residentAsleep } from "../resident-sleep.mjs";
-import { staysByRole } from "../resident-guard.mjs";
+import { staysFor } from "./drawn.mjs";
 import { nameOf, ownName, sanctuaries, theName, things } from "./catalog.mjs";
 import {
   isPackRoomLocked,
@@ -229,7 +229,7 @@ function readLegalActions(s, actor) {
           !crossing?.transport ||
           canDisembark(s, crossing.transport, id)) &&
         !controlledByHuman(s, id) &&
-        !staysByRole(s, id) &&
+        !staysFor(s, id, actor) &&
         !departureWaits(s, id, to),
     )) {
       const request = offer(
@@ -530,7 +530,7 @@ function readLegalActions(s, actor) {
         offer,
         canReach,
         company: company.filter((id) => !controlledByHuman(s, id)),
-        stays: (id) => staysByRole(s, id),
+        stays: (id) => staysFor(s, id, actor),
       }),
     );
   }

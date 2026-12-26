@@ -134,6 +134,8 @@ const RULES = [
   "world/shared-walk.mjs",
   "world/first-loaf.mjs",
   "world/quest-plan.mjs",
+  "world/desire.mjs",
+  "world/drawn.mjs",
   "world/social.mjs",
   "world/social-schema.mjs",
   "world/social-prior.mjs",
