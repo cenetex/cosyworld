@@ -1,0 +1,76 @@
+import { expect, it } from "vitest";
+import { packDefinitions, transports } from "../v2/card-game/pack-registry.mjs";
+import { berth } from "../v2/card-game/landscape/gangplank.mjs";
+import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
+import { realmSite, realmWindow } from "../v2/card-game/realm-scenes.mjs";
+import { backdrop } from "../v2/card-game/scene.mjs";
+import { effects, theban } from "../v2/card-game/shore-materials.mjs";
+import { filmVoyage, voyageFor } from "../v2/card-game/voyage-shots.mjs";
+import { createWorld } from "../v2/card-game/world.mjs";
+
+const packScopes = Object.fromEntries(packDefinitions.filter(p => p.release).map(p => [p.id, "full"]));
+const berths = ["greek-ship", "greek-scylla"].flatMap(ship => transports[ship].docks.map(dock => [ship, dock]));
+const no = () => false;
+const inHull = (x, z) => Math.abs(x) < 5.12 && Math.abs(z) < 1.97 * Math.sqrt(1 - Math.abs(x / 5.12) ** 2.8);
+
+async function scenery(ship, dock, seed) {
+  const world = createWorld({ seed, packScopes });
+  world.actors.vale.place = ship;
+  Object.assign(world.transports[ship], { dock, phase: "arrived", riders: ["vale"] });
+  const input = { id: ship, world, painting: backdrop(ship, world), traveler: "vale" };
+  const site = realmSite(input);
+  const plan = realmWindow(input, site, null, no, no);
+  const { batches, rooms } = await prepareRealm(site, site.region.describe(input, no, no), null, undefined, plan.neighbors, plan.roads);
+  const points = [];
+  const face = corners => {
+    if (Math.max(...corners.map(c => c[1])) < .62) return;
+    const [a, b, c] = corners;
+    const longest = Math.max(...[[a, b], [b, c], [c, a]].map(([p, q]) => Math.hypot(p[0] - q[0], p[2] - q[2])));
+    if (longest > 60) return;
+    const n = Math.min(40, Math.max(1, Math.ceil(longest / .5)));
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) {
+      const [x, y, z] = [0, 1, 2].map(k => a[k] + i / n * (b[k] - a[k]) + j / n * (c[k] - a[k]));
+      if (y > .62 && y < 6 && !inHull(x, z)) points.push([x, z]);
+    }
+  };
+  const faces = (v, stride, skip = no) => {
+    for (let i = 0; i < v.length; i += 3 * stride)
+      if (!skip(v[i + 8])) face([0, 1, 2].map(k => v.slice(i + k * stride, i + k * stride + 3)));
+  };
+  for (const room of rooms) if (room.id !== ship) faces(room.part.vertices, 7);
+  for (const batch of batches) faces(batch.vertices, 9, effect =>
+    effect >= 100 && effect < 192 || [effects.sky, theban.hills.effect].includes(effect % 64));
+  return points;
+}
+
+it.each(berths)("keeps open water between the %s's berth at %s and the sea", async (ship, dock) => {
+  const [east, south] = berth(ship, dock).fairway;
+  for (const seed of [31, 2, 4, 6]) {
+    const points = await scenery(ship, dock, seed);
+    for (let s = 0; s <= 1; s += .125)
+      expect(points.filter(([x, z]) => inHull(x - east * s, z - south * s)).length, `world ${seed} at ${s}`).toBeLessThan(12);
+  }
+}, 60000);
+
+it("sails out when a course is set and in when she arrives, once each", () => {
+  const at = (id, sea) => ({ id, sea, dock: "pond", terrain: { neighbors: [{ route: { link: { form: "gangway" } } }] } });
+  expect(voyageFor(at("greek-ship", false), at("greek-ship", true))?.kind).toBe("out");
+  expect(voyageFor(at("greek-ship", true), at("greek-ship", false))?.kind).toBe("in");
+  expect(voyageFor(at("greek-ship", true), at("greek-ship", true))).toBeFalsy();
+  expect(voyageFor(at("greek-ship", false), at("greek-ship", true), true)).toBeFalsy();
+});
+
+it.each(berths)("moors the %s at %s with her plank down and draws it in before she moves", (ship, dock) => {
+  const film = (kind, at, skip) => filmVoyage({ kind, dock, start: 0, skip }, ship, at);
+  const still = [1, 2, 3, 0, 0];
+  for (const shot of [film("out", 0), film("in", 1e5), film("in", 0, true)]) {
+    expect(Math.hypot(...shot.drift)).toBe(0);
+    expect(shot.plank).toBe(1);
+    shot.camera(still).forEach((n, i) => expect(n).toBeCloseTo(still[i]));
+  }
+  for (const kind of ["out", "in"]) for (let at = 0; at < 6000; at += 100) {
+    const { drift, plank } = film(kind, at);
+    if (plank > .05) expect(Math.hypot(...drift)).toBeLessThan(.05);
+  }
+  expect(film("out", 1e5).done && film("in", 1e5).done && film("sea", 1e5).done).toBe(true);
+});

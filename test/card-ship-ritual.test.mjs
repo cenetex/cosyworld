@@ -242,9 +242,9 @@ test("boarding and disembarking move the ship between shores", () => {
     availableCards(s).filter((id) =>
       ["pond", "greek-harbor", "greek-ship"].includes(id),
     ),
-    ["greek-ship", "greek-harbor"],
+    ["greek-ship", "pond", "greek-harbor"],
   );
-  // The far shore is a course card; the ship waits at its harbour.
+  // The far shore is a course card; the near one is the way back ashore.
   assert.equal(playLabel(cardPlay(s, ["greek-harbor"]).action), "Set course");
   s = act(s, "wait");
   assert.equal(s.actors.vale.place, "greek-ship");
@@ -271,7 +271,7 @@ test("boarding and disembarking move the ship between shores", () => {
     availableCards(s).filter((id) =>
       ["pond", "greek-harbor", "greek-ship"].includes(id),
     ),
-    ["greek-ship", "pond"],
+    ["greek-ship", "greek-harbor", "pond"],
   );
   s = act(act(s, { kind: "course", target: "pond" }), "wait");
   s = act(s, { kind: "move", target: "pond" });

@@ -27,7 +27,7 @@ import {
 } from "../pack-rules.mjs";
 import { canBorrowPondLamp, returnsPondLamp } from "../pond-lamp-loan.mjs";
 import {
-  canDisembark,
+  canLandWith,
   isCourse,
   transportPlace,
   transportWait,
@@ -227,7 +227,7 @@ function readLegalActions(s, actor) {
         (crossing?.travelers !== "player" || human) &&
         (!transportPlace(here) ||
           !crossing?.transport ||
-          canDisembark(s, crossing.transport, id)) &&
+          canLandWith(s, crossing.transport, actor, id)) &&
         !controlledByHuman(s, id) &&
         !staysFor(s, id, actor) &&
         !departureWaits(s, id, to),

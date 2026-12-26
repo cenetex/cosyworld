@@ -266,7 +266,7 @@ describe("the Theban release and its ship", () => {
     expect(exits(s, pack.entry, "vale")).toContain("greek-ship");
     s.actors.vale.place = pack.entry;
     const aboard = act(s, "move", { target: "greek-ship" });
-    expect(exits(aboard, "greek-ship", "vale")).toEqual(["pond"]);
+    expect(exits(aboard, "greek-ship", "vale").sort()).toEqual(["greek-harbor", "pond"]);
   });
   it("rejects unknown release modes and changes to withheld residents", () => {
     const s = createWorld();
