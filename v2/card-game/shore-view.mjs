@@ -353,7 +353,7 @@ export function createShoreView({
   const landscapeKey = ({ region }, local, { trip, neighbors, roads, views }) => region.id + JSON.stringify([
     local, views, trip?.source, trip?.route?.a.id, trip?.route?.b.id, trip?.route?.link?.form,
     trip?.entering, trip?.leaving,
-    roads.map(({ site, route, phase }) => [site.id, route.b.id, phase || 0]),
+    roads.map(({ site, route, phase, unseen }) => [site.id, route.b.id, phase || 0, !!unseen]),
     neighbors.map(({ site, route, style, scenery }) => [site.id, route.b.id, style, scenery || 0]),
   ]);
   async function buildLandscape(device, site, local, terrain, fresh, ahead = {}) {

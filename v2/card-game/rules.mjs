@@ -62,7 +62,9 @@ export { pondLampLoanOpen } from "./pond-lamp-loan.mjs";
 export { alwaysDaylit, mistLightVisible, nightTrailDarkness, placeLightSource, unlitPath } from "./world/trail-light.mjs";
 export { lampLockedWays, resolveLegalAction } from "./world/legal-actions.mjs";
 export { travelLightRoutes, visibleExits } from "./world/geography.mjs";
-export { carriesTravelLamp, hasTravelLight } from "./world/items.mjs";
+export { carriesTravelLamp, hasSpace, hasTravelLight } from "./world/items.mjs";
+export { ownsGuardShield } from "./guard-shields.mjs";
+export { isDoomCard } from "./world/prophecy.mjs";
 export { shieldOfGuard, wearsShield } from "./guard-shields.mjs";
 export { placeCraftOutput } from "./pack-items.mjs";
 export { rumourWords } from "./world/rumours.mjs";
@@ -214,6 +216,7 @@ export {
 } from "./resident-guard.mjs";
 export { drawnTo, staysFor } from "./world/drawn.mjs";
 export { sceneOf } from "./world/desire.mjs";
+export { woodlandClue } from "./world/wilderness-spread.mjs";
 export { dialogueCast, sceneChanges, speechMemories } from "./scene-cast.mjs";
 export {
   SPEECH_OCCASIONS,
