@@ -140,6 +140,23 @@ pub(super) fn visible_holder<'a>(
     .then_some(owner.id.as_str())
 }
 
+pub(super) fn already_found(context: &Context, entity: &Entity, text: &str) -> bool {
+    let Some((_, label)) = text
+        .strip_prefix("I can ask ")
+        .and_then(|s| s.strip_suffix('.'))
+        .and_then(|s| s.split_once(" where to find "))
+    else {
+        return false;
+    };
+    entity.senses.is_empty()
+        && context.outcome.as_ref().is_some_and(|scene| {
+            scene
+                .items
+                .iter()
+                .any(|i| name(&i.id) == label && visible_item(context, &entity.id, &i.id))
+        })
+}
+
 pub(super) fn visible_item(context: &Context, speaker: &str, item: &str) -> bool {
     if context
         .concealed

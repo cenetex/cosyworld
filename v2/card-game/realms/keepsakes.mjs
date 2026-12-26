@@ -118,8 +118,8 @@ export function keepsakeModel(id, variant = "") {
   else if (kind === "mask" || kind === "cairn-idol" || kind === "raven-figurine") grip = figurine(form, kind);
   else if (kind === "red-beanie" || kind === "frostpine-crown") grip = headwear(form, kind);
   else if (kind === "portable-radio" || kind === "lunch-tray") grip = boxed(form, kind);
+  else if (kind === "tarp") grip = foldedTarp(form);
   else if (kind === "shears") grip = shears(form);
-  else if (kind === "tarp") grip = folded(form);
   return { triangles, paths, grip: grip ?? [0, 0.5, 0] };
 }
 
@@ -900,11 +900,20 @@ function ring({ mark, turn, hoop, circle, bead, star, loop }, kind) {
   return [0, rope ? 0.699 : 0.874, 0];
 }
 
-function folded({ box, mark }) {
-  for (let i = 0; i < 3; i++) box(0, 0.1 + i * 0.11, 0, 0.45 - i * 0.02, 0.1, 0.2, jade);
-  for (const d of sides)
-    mark([[0.22 * d, 0.1, 0.206], [0.22 * d, 0.43, 0.206], [0.22 * d, 0.43, -0.206]], flax, 8);
-  return [0, 0.43, 0];
+function foldedTarp({ box, mark, ribbon, sheet, bead }) {
+  const waxed = ["#45432f", "#565339", "#6b6646"], thread = "#b98f55";
+  for (const [i, color] of waxed.entries()) {
+    const y = i * .118, w = .46 - i * .012, d = .31 - i * .01;
+    box(.008 * (i % 2 ? 1 : -1), y, 0, w, .104, d, color);
+    ribbon([[-w + .02, y + .083, d + .004], [0, y + .078, d + .006], [w - .02, y + .083, d + .004]], thread, .007);
+    mark([[-w, y + .104, d], [w, y + .104, d]], gleam, 2.6);
+  }
+  const flap = sheet((u, v) => [
+    .06 + .34 * u, .345 + .035 * v + .08 * Math.sin(Math.PI * u) * v, .29 - (.36 - .1 * u) * v,
+  ], "#8a8259", .024, 8, 4);
+  mark(series(9, i => flap(i / 8, .1)), thread, 3);
+  for (const u of [.12, .88]) bead(...flap(u, .16, .012), .02, gold);
+  return [0, .3, 0];
 }
 
 function pipe({ mark, turn }) {

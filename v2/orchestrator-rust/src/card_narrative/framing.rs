@@ -142,7 +142,25 @@ pub(super) fn reports_listener(text: &str, listener: &str) -> bool {
 const LIGHT: &str = "i me my mine i'm i'll i've i'd you your yours you're you'll you've you'd \
         we us our we're we'll the an a it it's is am are do and hey oh thanks thank just please sure know";
 
+pub(super) fn agrees(clause: &str) -> bool {
+    matches!(
+        clause,
+        "yes"
+            | "yeah"
+            | "okay"
+            | "sure"
+            | "agreed"
+            | "please"
+            | "of course"
+            | "all right"
+            | "sounds good"
+    )
+}
+
 pub(super) fn adds_to(heard: &str, reply: &str, from: &str, to: &str) -> bool {
+    if heard.ends_with('?') && agrees(&reply.trim_end_matches(['.', '!']).to_lowercase()) {
+        return true;
+    }
     let known: Vec<_> = [heard, from, to].into_iter().flat_map(words).collect();
     let carried = known
         .iter()

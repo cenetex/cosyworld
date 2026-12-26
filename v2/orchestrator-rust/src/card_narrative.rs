@@ -1066,7 +1066,7 @@ async fn speak_with_delivery(
         settings,
         deadline,
         plan.links.len(),
-        |n: usize, attempt: u8, timeout: Duration| {
+        |n: usize, attempt: u8, timeout: Duration, rejection| {
             let link = &plan.links[n];
             let (prompt, view) = (&prompt, view.as_str());
             let images = context.images.as_slice();
@@ -1080,7 +1080,7 @@ async fn speak_with_delivery(
                     feature: "card_voice",
                     prompt_version: "card-voice-v8",
                     capability: link.capability,
-                    system: &check.system_for_attempt(&prompt.system, attempt),
+                    system: &check.system_for_attempt(&prompt.system, rejection),
                     user: &prompt.user,
                     temperature: check.temperature(attempt),
                     max_tokens: plan.max_tokens(link, part, attempt),

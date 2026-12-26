@@ -1,5 +1,55 @@
 use super::super::{channel, custody, grounding, mentions, name, observations, Context, Entity};
 
+pub(in super::super) fn authored_goal(
+    entity: &Entity,
+    covered: &[String],
+    concealed: &[String],
+) -> Option<super::Goal> {
+    use super::{Goal, GoalKind};
+    let goal = entity.goal.as_ref()?;
+    let desire = entity.desire.as_ref()?;
+    if goal.kind != GoalKind::Want || desire.lit.is_some() || !entity.senses.is_empty() {
+        return None;
+    }
+    let hidden = |id: &str| covered.iter().chain(concealed).any(|i| i == id);
+    if hidden("lamp") {
+        return None;
+    }
+    let want = &channel::forest_data()["people"][&entity.id]["want"];
+    let pond = name("pond");
+    let lamp = name("lamp");
+    let place = match desire.location.as_deref() {
+        Some("pond") if !hidden("pond") => pond.as_str(),
+        None => "a place I haven't found yet",
+        _ => return None,
+    };
+    let (expected, text) = match entity.id.as_str() {
+        "moth"
+            if want["then"]["target"] == "pond"
+                && want["then"]["step"]["verb"] == "lay"
+                && want["then"]["step"]["items"][0] == "lamp" =>
+        {
+            (
+                format!("the {lamp} laid in {place}"),
+                format!("the {lamp} laid in {place}"),
+            )
+        }
+        "keeper"
+            if want["target"] == "pond" && want["step"]["verb"] == "call" && !hidden("cloth") =>
+        {
+            let cloth = name("cloth");
+            (format!("for you to call the ship: hold {cloth} at {place} while {lamp} burns on the ground there"),
+             format!("I want to call the ship. That takes the {cloth} held at {place} and the {lamp} burning on the ground there."))
+        }
+        _ => return None,
+    };
+    (expected == goal.text).then_some(Goal {
+        kind: GoalKind::Want,
+        text,
+        after: None,
+    })
+}
+
 pub(in super::super) fn paths(context: &Context, entity: &Entity) -> Option<Vec<String>> {
     if context.location != "station"
         || context.channel
@@ -37,10 +87,11 @@ pub(in super::super) fn paths(context: &Context, entity: &Entity) -> Option<Vec<
     )
 }
 
-#[derive(PartialEq)]
+#[derive(Clone, Copy, PartialEq)]
 enum Decision {
     Carry,
     Lead,
+    Company,
 }
 
 fn decision(line: &str) -> Option<Decision> {
@@ -50,6 +101,11 @@ fn decision(line: &str) -> Option<Decision> {
         .any(|term| mentions(&lower, term))
     {
         Some(Decision::Lead)
+    } else if ["walk with me", "walk with you", "walk together"]
+        .iter()
+        .any(|p| mentions(&lower, p))
+    {
+        Some(Decision::Company)
     } else if mentions(&lower, "lamp")
         && ["carry", "hold", "take"]
             .iter()
@@ -61,33 +117,57 @@ fn decision(line: &str) -> Option<Decision> {
     }
 }
 
-fn settled(context: &Context, entity: &Entity, topic: Decision) -> bool {
-    context.conversation.iter().any(|line| {
-        context.speakers.contains(&line.actor_id)
-            && super::witnessed(entity, line)
-            && line
-                .text
-                .split_inclusive(['.', '?', '!', ';'])
-                .any(|clause| {
-                    let lower = clause.to_lowercase().replace('’', "'");
-                    !clause.ends_with('?')
-                        && decision(clause).as_ref() == Some(&topic)
-                        && [
-                            "i'll",
-                            "i will",
-                            "i want to",
-                            "i'd like to",
-                            "i'm going to",
-                            "you go first",
-                            "you lead",
-                        ]
-                        .iter()
-                        .any(|term| mentions(&lower, term))
-                        && !["if", "unless", "maybe", "might"]
-                            .iter()
-                            .any(|term| mentions(&lower, term))
-                })
-    })
+#[derive(PartialEq)]
+enum Plan {
+    Open,
+    Proposed { mine: bool },
+    Agreed,
+    Declined,
+}
+
+fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
+    let mut state = Plan::Open;
+    let mut proposal = None;
+    let recent = context.conversation.iter().rev().take(super::CHAT_LINES);
+    for line in recent.rev() {
+        if !super::witnessed(entity, line) || !context.speakers.contains(&line.actor_id) {
+            proposal = None;
+            continue;
+        }
+        let mine = line.actor_id == entity.id;
+        let answer = proposal.take().filter(|(author, _)| *author != mine);
+        let text = line.text.to_lowercase().replace('’', "'");
+        let clause = text.split(['.', '!', ';']).next().unwrap_or("").trim();
+        let has = |term| mentions(clause, term);
+        let relevant = decision(clause) == Some(topic);
+        if (relevant && (has("won't") || has("changed my mind")))
+            || (answer.is_some() && matches!(clause, "no" | "no thanks" | "i changed my mind"))
+        {
+            state = Plan::Declined;
+        } else if topic == Decision::Company && clause.ends_with("walk with me?") {
+            state = Plan::Proposed { mine };
+            proposal = Some((mine, false));
+        } else if clause.contains('?') || ["if", "unless", "maybe", "might"].iter().any(|w| has(w))
+        {
+            continue;
+        } else if relevant
+            && (has("i'll") || has("i will") || has("you lead") || has("you go first"))
+        {
+            let my_role = topic != Decision::Company
+                && mine != (has("follow") || has("you lead") || has("you go first"));
+            state = if answer.is_some_and(|(_, prior)| my_role == prior) {
+                Plan::Agreed
+            } else {
+                Plan::Proposed { mine }
+            };
+            proposal = Some((mine, my_role));
+        } else if answer.is_some() && super::super::framing::agrees(clause) {
+            state = Plan::Agreed;
+        } else if relevant {
+            state = Plan::Open;
+        }
+    }
+    state
 }
 
 pub(in super::super) fn needs_contribution(context: &Context, entity: &Entity) -> bool {
@@ -152,7 +232,8 @@ pub(in super::super) fn pending_request(context: &Context, entity: &Entity) -> b
         .split_inclusive(['.', '!', '?', ';'])
         .any(|part| {
             let part = part.trim();
-            if asks_for_lamp(part)
+            if (asks_for_lamp(part) || mentions(part, "let me carry the lamp"))
+                && entity.senses.is_empty()
                 && custody::visible_holder(context, &entity.id, "lamp") == Some(&last.actor_id)
             {
                 return false;
@@ -169,9 +250,11 @@ pub(in super::super) fn pending_request(context: &Context, entity: &Entity) -> b
 }
 
 pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
+    if context.location != "station" || context.channel {
+        return String::new();
+    }
     let id = entity.id.as_str();
-    let ready = observations::fuel_satisfied(context, id)
-        && observations::light_plan(context, id).is_some();
+    let visible = custody::visible_item(context, id, "lamp");
     let mut direction = match paths(context, entity) {
         Some(ways) if !ways.is_empty() => {
             let directions: Vec<_> = ways
@@ -193,56 +276,47 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
         Some(_) => "You're at the station. No route is in sight. ".into(),
         None => String::new(),
     };
-    let owns = super::already_have(context, entity, "lamp");
-    let holds = custody::visible_holder(context, id, "lamp") == Some(other);
+    let holds =
+        entity.senses.is_empty() && custody::visible_holder(context, id, "lamp") == Some(other);
+    let in_hand = custody::hand_item(context, id) == Some("lamp");
     if holds {
-        direction.push_str("Your companion has the lamp in hand. The transfer is complete. ");
-    } else if owns && ready && custody::hand_item(context, id) != Some("lamp") {
+        direction.push_str("Your companion has the lamp in hand. ");
+    } else if !in_hand && visible && super::already_have(context, entity, "lamp") {
         direction.push_str("Your lamp is packed away. ");
     }
+    if entity.senses.is_empty()
+        && super::heard(context, entity).is_some_and(|line| {
+            line.text.contains('?') && mentions(&line.text.to_lowercase(), "lamp")
+        })
+    {
+        if !visible {
+            direction.push_str("You can't see the lamp. Don't guess its condition. ");
+        } else if let Some(oil) = observations::lamp_oil(context, id) {
+            direction.push_str(oil.fact());
+            direction.push(' ');
+        }
+    }
     if pending_request(context, entity) {
-        direction.push_str("Answer their request directly. Say what you can do, or explain why you decline. Add a practical detail of your own. ");
-        return direction;
+        direction.push_str("Answer their request directly. You can decline. ");
+    } else if !context.no_fresh_opener {
+        for (topic, subject) in [
+            (Decision::Lead, "walking order"),
+            (Decision::Company, "walking together"),
+            (Decision::Carry, "carrying the lamp"),
+        ] {
+            if topic == Decision::Carry && (holds || in_hand) {
+                continue;
+            }
+            let cue = match plan(context, entity, topic) {
+                Plan::Agreed => "Keep your agreement about",
+                Plan::Declined => "Respect the refusal about",
+                Plan::Proposed { mine: false } => "Consider their offer about",
+                Plan::Proposed { mine: true } => "They haven't agreed to your proposal about",
+                Plan::Open => continue,
+            };
+            direction.push_str(&format!("{cue} {subject}. "));
+        }
     }
-    let stowed = observations::stowed_lamp(context, id);
-    if stowed {
-        direction
-            .push_str("You cannot inspect other people's belongings. Keep to your own plans. ");
-    } else if ready {
-        direction.push_str("The lamp is unlit here. Leave the equipment details unspoken. ");
-    } else {
-        return direction;
-    }
-    let asked = grounding::acting_avatar(context) != id;
-    let wants = entity
-        .desire
-        .as_ref()
-        .is_some_and(|d| d.lit == Some(true) && d.items.iter().any(|item| item == "lamp"));
-    let prior = context
-        .conversation
-        .iter()
-        .any(|l| l.actor_id == other && super::witnessed(entity, l));
-    let intent = match (asked, owns, wants) {
-        (true, true, true) if settled(context, entity, Decision::Lead) =>
-            "Respect any agreement about who goes first. Answer with one personal reason or concern. ",
-        (true, true, true) => "You already have the lamp. Speak about a personal concern or an open choice such as who should lead. Leave the equipment and your companion's plans out of your reply. ",
-        (true, false, true) => "You want to carry the lamp. Say what that would let you do, or ask your companion for something specific on the walk. ",
-        (true, _, _) => "Use your own plans. If the place you want is out of sight, say what you are trying to find out. ",
-        (false, _, _) if holds && settled(context, entity, Decision::Lead) =>
-            "Leave the walking order settled. Offer one way to help with what they wanted. ",
-        (false, _, _) if prior && holds =>
-            "Use what they already told you. Offer one specific way to help, without asking them to explain again. ",
-        (false, _, _) if holds =>
-            "Ask where they want to take it. ",
-        (false, true, _) if other == "moth" && !prior => "Ask what they would do with the lamp. Let them choose for themselves. ",
-        (false, true, _) if other == "moth" => "You still have the lamp. Make a direct offer to hand it over, without another question. ",
-        (false, _, _) if prior => "Build on their answer. Offer a specific way to help without repeating a settled question. ",
-        (false, _, _) => "Ask what matters to them here. Give them room to choose. ",
-    };
-    if needs_contribution(context, entity) {
-        direction.push_str("Begin with your own reason, worry, or request. Skip the yes or no. Stop after one new thought. ");
-    }
-    direction.push_str(intent);
     direction
 }
 
@@ -476,20 +550,12 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
             .next()
             .is_some_and(|s| s.ends_with('?'));
     }
-    if opener
+    opener
         && text.split_inclusive(['.', '!', '?']).any(|sentence| {
             sentence.ends_with('?')
-                && decision(sentence).is_some_and(|topic| settled(context, entity, topic))
+                && decision(sentence) == Some(Decision::Lead)
+                && plan(context, entity, Decision::Lead) == Plan::Agreed
         })
-    {
-        return true;
-    }
-    opener
-        && !text.contains('?')
-        && !lower.contains("let's")
-        && !lower.contains("i'll ")
-        && !lower.contains("i can ")
-        && !lower.contains("i could ")
 }
 
 #[cfg(test)]
@@ -614,6 +680,37 @@ mod tests {
     }
 
     #[test]
+    fn a_short_answer_can_settle_a_request() {
+        use super::super::super::{Check, Part};
+        let c = lamp_talk();
+        let mut next = super::super::with_line(&c, "vale", "Will you walk with me?").unwrap();
+        let pip = Check::new(&next, &next.entities[3], Part::Line);
+        for word in ["Yes.", "No.", "Of course.", "All right."] {
+            assert!(pip.for_publication(word, true).is_ok(), "{word}");
+            let end = super::super::with_line(&next, "moth", word).unwrap();
+            let expected = if word == "No." {
+                Plan::Declined
+            } else {
+                Plan::Agreed
+            };
+            assert!(plan(&end, &end.entities[0], Decision::Company) == expected);
+        }
+        assert!(pip
+            .system_for_attempt("Talk.", Some("repeat"))
+            .contains("own answer"));
+        assert_eq!(pip.system_for_attempt("Talk.", None), "Talk.");
+        next.no_fresh_opener = true;
+        let pip = Check::new(&next, &next.entities[3], Part::Line);
+        assert!(super::super::super::answered(&next, &next.entities[3]).is_none());
+        assert!(pip
+            .system_for_attempt("Talk.", Some("repeat"))
+            .contains("Speak first"));
+        assert!(!pip
+            .system_for_attempt("Talk.", Some("observable_state"))
+            .contains("oil"));
+    }
+
+    #[test]
     fn answer_a_request_after_the_handoff_instead_of_asking_it_back() {
         use super::super::super::{Check, Part};
         let c = lamp_talk();
@@ -675,7 +772,8 @@ mod tests {
         scene.items[0].holder = "moth".into();
         let vale = &next.entities[0];
         assert!(!pending_request(&next, vale));
-        assert!(focus(&next, vale, "moth").contains("transfer is complete"));
+        assert!(!focus(&next, vale, "moth").contains("transfer"));
+        assert!(!unsupported(&next, vale, "Right beside you."));
         assert!(unsupported(
             &next,
             vale,
@@ -702,6 +800,11 @@ mod tests {
             &next,
             "vale"
         ));
+        next.conversation.last_mut().unwrap().text = "Would you walk with me?".into();
+        assert!(pending_request(&next, &next.entities[0]));
+        assert!(!unsupported(&next, &next.entities[0], "Of course."));
+        let yes = super::super::with_line(&next, "vale", "Of course.").unwrap();
+        assert!(plan(&yes, &yes.entities[3], Decision::Company) == Plan::Agreed);
         next.conversation.last_mut().unwrap().text =
             "It's heavy, and I’d like your help carrying the lamp.".into();
         assert!(pending_request(&next, &next.entities[0]));
@@ -710,12 +813,61 @@ mod tests {
     #[test]
     fn a_question_is_not_a_decision() {
         let c = lamp_talk();
+        assert!(!focus(&c, &c.entities[0], "moth").contains("Ask"));
+        let next = super::super::with_line(&c, "vale", "I'd like to lead.").unwrap();
+        assert!(plan(&next, &next.entities[3], Decision::Lead) == Plan::Open);
         let next = super::super::with_line(&c, "vale", "Would you like to lead?").unwrap();
-        assert!(!settled(&next, &next.entities[3], Decision::Lead));
+        assert!(plan(&next, &next.entities[3], Decision::Lead) == Plan::Open);
         let next = super::super::with_line(&next, "moth", "I'll lead if you want me to.").unwrap();
-        assert!(!settled(&next, &next.entities[0], Decision::Lead));
+        assert!(plan(&next, &next.entities[0], Decision::Lead) == Plan::Open);
         let next = super::super::with_line(&next, "moth", "I'll lead. Stay close.").unwrap();
-        assert!(settled(&next, &next.entities[0], Decision::Lead));
+        assert!(focus(&next, &next.entities[0], "moth").contains("their offer"));
+        let next = super::super::with_line(&next, "vale", "I'll follow.").unwrap();
+        assert!(plan(&next, &next.entities[0], Decision::Lead) == Plan::Agreed);
+        let next = super::super::with_line(&next, "moth", "I won't lead.").unwrap();
+        assert!(plan(&next, &next.entities[0], Decision::Lead) == Plan::Declined);
+        let next = super::super::with_line(&next, "vale", "I'll lead.").unwrap();
+        assert!(focus(&next, &next.entities[0], "moth").contains("your proposal"));
+    }
+
+    #[test]
+    fn a_question_about_the_lamp_establishes_the_subject_without_disclosing_fuel() {
+        let mut c = super::super::with_line(
+            &lamp_talk(),
+            "vale",
+            "Can you tell whether the lamp needs anything?",
+        )
+        .unwrap();
+        for visible in [false, true] {
+            c.outcome.as_mut().unwrap().avatars[0].held_item = visible.then(|| "lamp".into());
+            assert_eq!(
+                custody::already_found(&c, &c.entities[3], "I can ask Vale where to find Lamp."),
+                visible
+            );
+            for (fact, needs) in [("Has oil; unlit.", false), ("Empty; unlit.", true)] {
+                c.entities[2].facts = vec![fact.into()];
+                for answer in [
+                    "It needs oil, obviously.",
+                    "Needs oil.",
+                    "Yes, it needs a little oil.",
+                    "Needs more oil.",
+                ] {
+                    assert_eq!(
+                        observations::talk_matches(answer, &c, "moth"),
+                        visible && needs,
+                        "{answer}"
+                    );
+                }
+                let prompt = focus(&c, &c.entities[3], "vale");
+                assert_eq!(prompt.contains("can't see the lamp"), !visible);
+                assert_eq!(prompt.contains("oil"), visible);
+                assert_eq!(
+                    observations::talk_matches("It has oil.", &c, "moth"),
+                    visible && !needs
+                );
+                assert!(observations::talk_matches("I can't tell.", &c, "moth"));
+            }
+        }
     }
 
     #[test]
@@ -782,7 +934,7 @@ mod tests {
         });
         c.outcome = Some(o);
         let pip = &c.entities[3];
-        assert!(focus(&c, pip, "vale").contains("who should lead"));
+        assert!(!focus(&c, pip, "vale").contains("lead"));
         for line in [
             "I'll trade you my cloth for the lamp.",
             "Let's go to the Empty station.",
@@ -823,9 +975,10 @@ mod tests {
             vale,
             "I'll lead, or you can follow. Which do you want?"
         ));
-        let next = super::super::with_line(&c, "moth", "I'll follow with the lamp.").unwrap();
+        let offer = super::super::with_line(&c, "vale", "I'll lead.").unwrap();
+        let next = super::super::with_line(&offer, "moth", "I'll follow with the lamp.").unwrap();
         let vale = &next.entities[0];
-        assert!(focus(&next, vale, "moth").contains("walking order settled"));
+        assert!(focus(&next, vale, "moth").contains("agreement about walking order"));
         assert!(unsupported(
             &next,
             vale,

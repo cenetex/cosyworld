@@ -460,7 +460,7 @@ async fn slow_attempts_leave_time_for_escalation_inside_the_scene() {
     let started = tokio::time::Instant::now();
     let deadline = started + settings.scene_timeout;
     let mut seen = Vec::new();
-    let request = |link, attempt, budget| {
+    let request = |link, attempt, budget, _| {
         seen.push((
             link == 1,
             attempt,
@@ -494,7 +494,7 @@ async fn queued_voice_shares_the_original_scene_deadline() {
     let deadline = started + settings.scene_timeout;
     tokio::time::sleep(Duration::from_secs(14)).await;
     let mut seen = Vec::new();
-    let request = |link, _, budget| {
+    let request = |link, _, budget, _| {
         seen.push((link == 1, tokio::time::Instant::now() - started, budget));
         async move {
             if link == 1 {
@@ -519,7 +519,7 @@ async fn exhausted_scene_cancels_escalation_and_starts_no_later_calls() {
     let settings = VoiceSettings::hosted();
     let deadline = tokio::time::Instant::now() + settings.scene_timeout;
     let mut seen = 0;
-    let request = |_, _, _| {
+    let request = |_, _, _, _| {
         seen += 1;
         std::future::pending::<Result<(), fallback::Miss>>()
     };
@@ -527,7 +527,7 @@ async fn exhausted_scene_cancels_escalation_and_starts_no_later_calls() {
     assert_eq!(result, Err(()));
     assert_eq!(seen, 2);
     assert!(tokio::time::Instant::now() >= deadline);
-    let request = |_, _, _| {
+    let request = |_, _, _, _| {
         panic!("expired scenes have no request budget");
         #[allow(unreachable_code)]
         std::future::ready(Ok::<(), fallback::Miss>(()))
