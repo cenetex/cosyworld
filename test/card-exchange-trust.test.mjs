@@ -6,7 +6,7 @@ import { knowsLane, summonTransport } from "../v2/card-game/pack-transport.mjs";
 import { levelOf, newWant } from "../v2/card-game/want.mjs";
 import { dialogueCast } from "../v2/card-game/scene-cast.mjs";
 import { groupBeats } from "../v2/card-game/beats.mjs";
-import { narrativeContext, ownFacts } from "../v2/card-game/narrative.mjs";
+import { narrativeContext, ownFacts, silentLines } from "../v2/card-game/narrative.mjs";
 import { isSceneText } from "../v2/card-game/scene.mjs";
 import { playedEntry, speechOccasions } from "../v2/card-game/speech-occasions.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
@@ -62,11 +62,12 @@ it("commits bidirectional exchanges, lanes and strict generated-only scene text"
   expect(after.log.filter(e => e.kind === "dialogue" && !e.generated)).toEqual([]);
   expect(levelOf(after, "vale")).toBe(levelOf(after, "keeper"));
   expect(speechOccasions(after, dialogueCast(after))).toMatchObject({ occasion: null, speakers: [] });
-  const beats = groupBeats([entry], { viewer: "vale", here: "station", world: after });
+  const options = { viewer: "vale", here: "station", world: after };
+  expect(groupBeats([entry], options)).toEqual([]);
+  const beats = groupBeats([entry, ...silentLines(after, ["keeper"])], options);
   expect(beats).toHaveLength(1);
-  expect(beats[0].line).toBeNull();
+  expect(beats[0]).toMatchObject({ speakerId: "keeper", silent: true, actions: [] });
   expect(beats[0].cards.map(c => c.id)).toEqual(["pond", "cloth", "wittgenstein", "bell"]);
-  expect(beats[0].actions[0].text).toBe("Vale chats with the keeper.");
 
   const g = greek(), pilot = "greek-pagasae-pilot", from = "greek-pagasae", to = "greek-lemnos";
   g.actors.vale.place = from; g.actors[pilot].trust.vale = 1;

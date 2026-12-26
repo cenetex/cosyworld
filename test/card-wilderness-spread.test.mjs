@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { cardActions } from "../v2/card-game/cards.mjs";
+import { cardActions, playLabel } from "../v2/card-game/cards.mjs";
+import { wildernessClue } from "../v2/card-game/wilderness-spread-view.mjs";
 import { currentExpeditionLayer, nameOf, theName, wildernessSpread } from "../v2/card-game/rules.mjs";
 import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
 import { FAR_BANK } from "../v2/card-game/world/aether.mjs";
@@ -47,6 +48,12 @@ it.each([[2, false], [4, true]])("travels from the preview to the real reward on
   expect(woodlandClue(s, "vale")).toBe(`The Earth Door bears the outline of ${theName(deal.key)}.`);
   expect(s.log.some(entry => entry.actorId === "vale" && entry.text.includes(woodlandClue(s, "vale")))).toBe(true);
   expect(wildernessScenery(s, deal.room, "vale")).toContain(woodlandClue(s, "vale"));
+  const wait = cardActions(s, [deal.room]).actions[0];
+  expect(playLabel(wait, s)).toBe("Wait");
+  expect(wildernessClue(s, "vale", deal.room, playLabel(wait, s))).toEqual({ heading: woodlandClue(s, "vale") });
+  expect(wildernessClue(s, "vale", deal.room, "Wake")).toEqual({ note: woodlandClue(s, "vale") });
+  expect(wildernessClue(s, "vale", deal.room, undefined)).toEqual({ note: woodlandClue(s, "vale") });
+  expect(wildernessClue(s, "vale", orb, "Stow")).toBeNull();
   expect(wildernessSpread(s, "vale")).toEqual({ ...deal, atDoor: false });
   expect(s.actors.vale.place).toBe(deal.room);
   expect(s.usedUp).toContain(deal.prize);
@@ -76,7 +83,9 @@ it.each([[2, false], [4, true]])("travels from the preview to the real reward on
   }
   expect(s.items[deal.key].holder).toBe(deal.otherRoom);
   expect(woodlandClue(s, "vale")).toBe(`The ${nameOf(deal.key)} lies here.`);
+  expect(wildernessClue(s, "vale", deal.key, "Take")).toEqual({ note: woodlandClue(s, "vale") });
   s = step(s, { kind: "take", item: deal.key });
+  expect(wildernessClue(s, "vale", deal.key, "Stow")).toEqual({ heading: woodlandClue(s, "vale") });
   expect(woodlandClue(s, "vale")).toBe(`The ${nameOf(deal.key)} opens the Earth Door in ${nameOf(deal.room)}.`);
   expect(s.usedUp).toContain(deal.prize);
   s = step(s, { phase: "backtrack", target: deal.room });
