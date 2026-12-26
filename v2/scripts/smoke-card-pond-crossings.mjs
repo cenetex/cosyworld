@@ -1,4 +1,4 @@
-import { clearSelection, holdItem, readyActionButton, selectCard, setLampFuel } from "./card-browser-helpers.mjs";
+import { clearSelection, holdItem, readyActionButton, selectCard, setLampFuel, smokeWidths } from "./card-browser-helpers.mjs";
 // Actual card UI, deterministic speech fixture, and saved crossing conditions.
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -47,7 +47,8 @@ const results = [];
 let browser;
 try {
   browser = await launchCardBrowser();
-  for (const width of [1440, 390]) {
+  const widths = smokeWidths([1440, 390]);
+  for (const width of widths) {
     const page = await browser.newPage({
       viewport: { width, height: width === 1440 ? 900 : 844 },
       reducedMotion: "reduce",
@@ -281,7 +282,7 @@ try {
     await page.close();
   }
   await writeFile(
-    `${output}/results.json`,
+    `${output}/results${widths.length === 1 ? `-${widths[0]}` : ""}.json`,
     JSON.stringify(results, null, 2) + "\n",
   );
   console.log("Pond crossing browser checks passed", results);
