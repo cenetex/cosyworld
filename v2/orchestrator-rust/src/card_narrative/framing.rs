@@ -140,9 +140,6 @@ pub(super) fn reports_listener(text: &str, listener: &str) -> bool {
 }
 
 pub(super) fn echoes_reply(heard: &str, reply: &str, from: &str, to: &str) -> bool {
-    if reply.contains('?') {
-        return false;
-    }
     const LIGHT: &str = "i me my mine i'm i'll i've i'd you your yours you're you'll you've you'd \
         we us our we're we'll the an a it it's is am are do and hey oh thanks thank just please sure know";
     const QUALIFIED: &str =
@@ -162,6 +159,13 @@ pub(super) fn echoes_reply(heard: &str, reply: &str, from: &str, to: &str) -> bo
         tokens
     };
     let said = content(words(heard));
+    if let Some((question, _)) = reply.split_once('?') {
+        let asked = content(words(question));
+        return heard.contains('?')
+            && asked.len() >= 4
+            && listed("would could can will want", asked.first())
+            && said.starts_with(&asked);
+    }
     if reply
         .split(['.', '!', '…'])
         .map(|part| content(words(part)))
@@ -310,6 +314,12 @@ mod tests {
             "I wouldn't risk it. What do you want to hide?"
         ));
         assert!(!echo(question, "Yes, if we leave a gap."));
+        let offer = "Pip, would you like me to light the lamp for you?";
+        assert!(echo(
+            offer,
+            "Would you like me to light it, Vale? It’s unlit and has oil."
+        ));
+        assert!(!echo(offer, "Could you shield the wick while I try?"));
         let warning = "Thanks, Pip. Just mind the glass—it's hot.";
         assert!(echo(
             warning,

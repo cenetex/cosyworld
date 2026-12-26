@@ -953,6 +953,27 @@ fn speech_prompts_carry_the_recent_talk_and_answer_one_line() {
 }
 
 #[test]
+fn talk_retries_flagged_drafts_before_the_other_speaker_hears_them() {
+    let mut c = context();
+    let mut scene = solo_departure();
+    scene.card.kind = "talk".into();
+    scene.card.target = Some("moth".into());
+    c.outcome = Some(scene);
+    let check = Check::new(&c, &c.entities[0], Part::Line);
+    for text in [
+        "Vale asks Pip what they want.",
+        "Vale smiles and lifts the lamp.",
+        "Grumpy Badger would hate this noise.",
+        "Right then,” Vale says, and I’m still not sure what you’ve settled.",
+        "Do you want me to look for the Rust again?",
+        "Pip, what's your take on that Clock Watcher?",
+    ] {
+        assert!(check.for_publication(text, true).is_err(), "{text}");
+    }
+    assert!(check.for_publication("Can I light the Lamp?", true).is_ok());
+}
+
+#[test]
 fn talk_is_speech_and_respects_the_hands_in_the_scene() {
     let mut c = context();
     let mut scene = solo_departure();
