@@ -794,7 +794,7 @@ export function createShoreView({
           if (lead) pose.keyLight = line ? .52 : .87;
           if (partner) pose.keyLight = .42;
           if (lead && !line && !state.talk && !framing.frame.partner && !state.meeting) {
-            pose.restTurn = (id === state.traveler ? -.21 : -.31) - camera[3];
+            pose.restTurn = id === state.traveler ? -.045 : -.485;
             pose.anchored = false;
           }
         }
