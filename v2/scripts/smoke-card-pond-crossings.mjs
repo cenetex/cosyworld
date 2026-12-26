@@ -207,15 +207,18 @@ try {
     await load(fixture("pond", true));
     await signal();
     // A genuine cross-tab save update invalidates the selected boarding offer.
+    await clearSelection(page);
     await selectCard(page, "greek-ship");
+    await readyActionButton(page, "move").waitFor();
     s = await state();
     s.transports["greek-ship"].dock = "greek-harbor";
     s.revision++;
     await page.evaluate(
       ({ key, value }) => {
+        const oldValue = localStorage.getItem(key);
         localStorage.setItem(key, value);
         window.dispatchEvent(
-          new StorageEvent("storage", { key, newValue: value }),
+          new StorageEvent("storage", { key, oldValue, newValue: value }),
         );
       },
       { key, value: encodeSave(s) },
