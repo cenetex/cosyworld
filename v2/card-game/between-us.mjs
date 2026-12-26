@@ -75,7 +75,7 @@ const lastSaid = (world, from, to) =>
         e.actorId === from &&
         e.turn < world.turn &&
         e.text.length <= 400 &&
-        [...(e.witnesses || []), ...(e.cast || [])].includes(to),
+        (e.witnesses ?? e.cast ?? []).includes(to),
     )
     .map(({ actorId, text, turn }) => ({ actorId, text, turn }))
     .at(-1);

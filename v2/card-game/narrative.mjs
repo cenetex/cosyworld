@@ -446,31 +446,27 @@ function placeDesireFact(world, id, viewer, location, isCovered) {
 
 function talkGoal(world, id, heard) {
   const want = world.actors[id]?.want;
-  const whereIs = (person) => {
-    const place = world.actors[person]?.place;
-    return place && place !== world.actors[id].place ? `, at ${nameOf(place)}` : "";
-  };
-  if (want?.from?.startsWith("quest:")) {
-    const to = want.kind === "person" && want.step?.verb === "bring" && !want.step.at
-      ? want.step.to : null;
-    return { kind: "taken", text: wantWords(want) + (to ? whereIs(to) : "") };
-  }
-  const said = heard && wantFact(world, id, nameOf);
+  if (!heard) return null;
+  if (want?.from?.startsWith("quest:")) return { kind: "taken", text: wantWords(want) };
+  const said = wantFact(world, id, nameOf);
   if (typeof said !== "string" || !said.startsWith("I want ")) return null;
   const text = said.slice("I want ".length).replace(/\.$/u, "").replace(/^you to /u, "for you to ");
-  const mine = wantOf(world, id);
-  const goal = mine && stepGoal(world, mine, id);
-  const person = goal?.kind === "person" && world.actors[goal.target] ? goal.target : null;
   const later = asideWant(world, id);
   const after = later && wantFact({ ...world, actors: { ...world.actors,
     [id]: { ...world.actors[id], want: later } } }, id, nameOf);
-  return { kind: "want", text: text + (person ? whereIs(person) : ""),
+  return { kind: "want", text,
     ...(typeof after === "string" && after.startsWith("I want ") && { after: after.replace(/\.$/u, "") }) };
 }
 
-function goalField(world, id, heard) {
-  const goal = talkGoal(world, id, heard);
-  return goal ? { goal } : {};
+function talkQuestion(world, id, listener, desire, noticed, rumour, isCovered) {
+  const target = desire.avatars[0] ?? desire.items[0];
+  if (!target || isCovered?.(target) || !found(world, id, target) || noticed.pull) return null;
+  const here = world.actors[id].place;
+  if (world.actors[target] ? world.actors[target].place === here : visibleItem(world, id, target, here)) return null;
+  const report = rumour?.subject === target && rumour;
+  if (report?.teller === listener || report?.kind === "gone") return null;
+  if (noticed.seen || report) return `I can ask ${nameOf(listener)} for more recent news of ${nameOf(target)}.`;
+  return `I can ask ${nameOf(listener)} where to find ${nameOf(target)}.`;
 }
 
 const LISTENER_READING = "The Listener gives a short reading and offers a face-down card. Its face stays hidden.";
@@ -542,6 +538,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
     wayLines.filter(({ to }) => waySaid(world, id, to)).map(({ line }) => line);
   // The server still verifies a saved introduction as proof of learning the name.
   // Other scripted replies have no place in recent conversation.
+  const pair = played?.verb === "talk" ? [played.actorId, played.targetId] : null;
   const conversation = beforeFirstLight
     ? []
     : world.log
@@ -549,6 +546,8 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
           (entry) =>
             entry.generated &&
             entry.kind === "dialogue" &&
+            !entry.silent &&
+            (!pair || pair.every(id => id === entry.actorId || (entry.witnesses ?? entry.cast)?.includes(id))) &&
             (!isLegacyElysiumLine(entry) || legacyElysiumName(entry.text)) &&
             profiles[entry.actorId]?.kind === "avatar" &&
             entry.locationId === location &&
@@ -560,7 +559,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
           text,
           ...(elysiumName !== undefined && { elysiumName }),
           witnesses: [
-            ...new Set([actorId, ...(witnesses || []), ...(cast || [])]),
+            ...new Set([actorId, ...(witnesses ?? cast ?? [])]),
           ],
         }));
   const elysiumCoordinate = coordinateNarrative(world, location);
@@ -604,8 +603,11 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
         (kind === "location" || id === currentActor(world))
           ? packSceneFacts(world, location, knownChoice)
           : [];
-      const want = kind === "avatar" && wantHeard(world, played, id, currentActor(world))
-        ? wantOf(world, id) : null;
+      const listener = listenerOf(speakers, id, currentActor(world));
+      const partner = pair?.includes(id) ? pair.find(other => other !== id) : null;
+      const heard = kind === "avatar" && wantHeard(world, played, id, currentActor(world));
+      const want = heard ? wantOf(world, id) : null;
+      const intent = partner && speakers.includes(id) && talkGoal(world, id, heard);
       const cause = want && world.actors[id]?.rumours?.find((r) => r.subject === want.target);
       const dreamCard = cast.dream === "glimpse" && id === resting
         ? dreamAt(world, id, cast.dreamTurn)?.card ?? world.actors[id]?.glimpse?.id
@@ -729,7 +731,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
                 ", ",
               )}${conflict.item ? ` over ${nameOf(conflict.item)}` : ""}: ${conflict.guarding[id] ? "braced" : "open stance"}. Guard, strike or wait are available.`,
           );
-        const goal = want && stepGoal(world, want, currentActor(world));
+        const goal = want && stepGoal(world, want, id);
         desire = {
           items: goal?.kind === "item" ? [goal.target] : [],
           location: goal?.kind === "place" ? goal.target : null,
@@ -739,7 +741,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
               : [],
         };
         if (hasMotives(world)) {
-          const personal = motiveFacts(world, id, 2);
+          const personal = motiveFacts(world, id, 2, partner);
           facts.push(
             ...(world.opening && !world.opening.crossed
               ? personal.slice(0, 1)
@@ -784,7 +786,13 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
         `At the dialogue scene: ${present.map(nameOf).join(", ")}. Items here: ${localItems.filter((item) => visibleItem(world, id, item, location)).map(nameOf).join(", ") || "none"}.`,
       );
       const scene = [location, ...present, ...localItems];
-      const listener = listenerOf(speakers, id, currentActor(world));
+      const noticed = kind === "avatar" && speakers.includes(id) && perception(world, id, {
+        speakers, entries: eventEntries, actor: currentActor(world), present, desire, location, isCovered,
+      });
+      if (intent && !beforeFirstLight) {
+        const question = talkQuestion(world, id, partner, desire, noticed, cause, isCovered);
+        if (question) facts.unshift(question);
+      }
       const relevant = played && listener && !resting
         ? relevantToDialogue(world, listener, played, desire) : null;
       const knowledgeIndex = facts.indexOf(null);
@@ -814,28 +822,17 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
             }
           : {}),
         ...(between.entries.length ? { between: between.entries } : {}),
-        ...(kind === "avatar" && speakers.includes(id)
+        ...(intent && { goal: intent }),
+        ...(noticed
           ? {
               placeEvidence: isCovered?.(location) ? [] :
                 placeEvidence(world, id, location, { talking: played?.verb === "talk" ? played.seq : null }),
-              perception: perception(world, id, {
-                speakers,
-                entries: eventEntries,
-                actor: currentActor(world),
-                present,
-                desire,
-                location,
-              }),
+              perception: noticed,
             }
           : {}),
       };
     }),
   };
-  if (played?.verb === "talk")
-    for (const entity of context.entities)
-      if (profiles[entity.id].kind === "avatar" && speakers.includes(entity.id))
-        Object.assign(entity, goalField(world, entity.id,
-          wantHeard(world, played, entity.id, currentActor(world))));
   if (remaining) {
     // Published lines are immutable: ask only voices that have not spoken.
     // Current-turn conversation above lets a Talk answer the original words.
