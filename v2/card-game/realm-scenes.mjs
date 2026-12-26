@@ -118,7 +118,7 @@ frame("elysium-void-007 elysium-void-021", 4.07, 1.38, -.16, -.04);
 frame("attic loft glasshouse", 3.42, 1.29, -.11, -.1);
 frame("clearing willows-camp willows-thicket", 3.57, 1.27, .18, -.09);
 frame("willows-landing willows-bank", 4.13, 1.42, -.14, .16);
-frame("ruby-high-cafeteria", 2.62, 1.24, -.14, -.14);
+frame("ruby-high-cafeteria", 3.55, 1.3, -.14, -.14);
 frame("ruby-high-library", 3.85, 1.39, .12, .08);
 frame("ruby-high-homeroom ruby-high-greenhouse", 3.47, 1.26, .10, -.06);
 frame("hoppycat-halfway-tea-garden hoppycat-prism-foundry hoppycat-meraki-atelier", 3.36, 1.24, -.15, -.09);

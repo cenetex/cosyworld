@@ -30118,12 +30118,22 @@
           "portrait": "assets/ruby-high/sami.webp",
           "tastes": {
             "likes": "One question worth dropping the bored act for",
-            "reason": "Sami suspects that paying attention is more useful than pretending not to care. A lunch tray is an ordinary excuse to sit where the interesting talk is."
+            "reason": "Sami suspects that paying attention is more useful than pretending not to care. A lunch tray, or just a seat in the cafeteria, is an ordinary excuse to be where the interesting talk is."
           },
-          "want": {
-            "kind": "item",
-            "target": "ruby-high-lunch-tray"
-          }
+          "wants": [
+            {
+              "want": {
+                "kind": "item",
+                "target": "ruby-high-lunch-tray"
+              }
+            },
+            {
+              "want": {
+                "kind": "place",
+                "target": "ruby-high-cafeteria"
+              }
+            }
+          ]
         },
         "ruby-high-ravi": {
           "name": "Ravi",
@@ -30198,12 +30208,29 @@
           "portrait": "assets/ruby-high/ruby.webp",
           "tastes": {
             "likes": "The question under the easy one, work that survives a real question, praise that counts",
-            "reason": "Ruby wants every student to build one honest thing. The notebook would keep unfinished questions in sight until the next step is clear."
+            "reason": "Ruby wants every student to build one honest thing. The notebook would keep unfinished questions in sight until the next step is clear, and Sami is the student she means to start with."
           },
-          "want": {
-            "kind": "item",
-            "target": "ruby-high-notebook"
-          }
+          "wants": [
+            {
+              "want": {
+                "kind": "item",
+                "target": "ruby-high-notebook"
+              }
+            },
+            {
+              "want": {
+                "kind": "person",
+                "target": "ruby-high-sami"
+              },
+              "when": [
+                {
+                  "kind": "holding",
+                  "item": "ruby-high-notebook",
+                  "actor": "ruby-high-ruby"
+                }
+              ]
+            }
+          ]
         },
         "ruby-high-sally-science": {
           "name": "Sally Science",
@@ -30230,11 +30257,17 @@
           "portrait": "assets/ruby-high/professor-edward.webp",
           "tastes": {
             "likes": "The true half of a wrong answer, a reading that answers to the words",
-            "reason": "Edward believes a reading turns serious when it answers to the words and to another reader. The library card would set one student's reading beside a source that answers it."
+            "reason": "Edward believes a reading turns serious when it answers to the words and to another reader. He wants the library card left in the library, where any student can set a reading beside a source that answers it."
           },
           "want": {
-            "kind": "item",
-            "target": "ruby-high-library-card"
+            "kind": "place",
+            "target": "ruby-high-library",
+            "step": {
+              "verb": "lay",
+              "items": [
+                "ruby-high-library-card"
+              ]
+            }
           }
         }
       },
@@ -30267,12 +30300,32 @@
         "ruby-high-library-card": {
           "name": "Library Card",
           "text": "A green Ruby High library card. A better source may still be on the next shelf.",
+          "reservedUntil": [
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "item_at",
+                "item": "ruby-high-library-card",
+                "place": "ruby-high-courtyard"
+              }
+            }
+          ],
           "holder": "ruby-high-courtyard",
           "art": "assets/ruby-high/library-card.webp"
         },
         "ruby-high-lab-flask": {
           "name": "Lab Flask",
           "text": "A clean glass flask, marked for observations first and guesses second.",
+          "reservedUntil": [
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "item_at",
+                "item": "ruby-high-lab-flask",
+                "place": "ruby-high-greenhouse"
+              }
+            }
+          ],
           "holder": "ruby-high-greenhouse",
           "art": "assets/ruby-high/lab-flask.webp"
         },
@@ -30288,6 +30341,16 @@
             "written"
           ],
           "text": "An open school notebook of lists, diagrams and questions. Unfinished thoughts still count.",
+          "reservedUntil": [
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "item_at",
+                "item": "ruby-high-notebook",
+                "place": "ruby-high-science-lab"
+              }
+            }
+          ],
           "holder": "ruby-high-science-lab",
           "art": "assets/ruby-high/notebook.webp"
         }

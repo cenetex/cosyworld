@@ -93,3 +93,14 @@ describe("Ruby High campus", () => {
     },
   );
 });
+it("stands no flat upright disc among the greenhouse pots", () => {
+  const { vertices } = draw("ruby-high-greenhouse");
+  const fans = new Map();
+  for (let i = 0; i < vertices.length; i += 21) {
+    const at = (n) => vertices.subarray(i + n * 7, i + n * 7 + 3);
+    if (at(0)[0] !== at(1)[0] || at(0)[0] !== at(2)[0]) continue;
+    const centre = at(0).join();
+    fans.set(centre, (fans.get(centre) ?? 0) + 1);
+  }
+  expect(Math.max(0, ...fans.values())).toBeLessThan(12);
+});
