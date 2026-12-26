@@ -262,3 +262,16 @@ it("keeps dry ground out of the band the night sea stains red", () => {
     expect(dryGround(h, 1)).toBe(h);
   }
 });
+
+it("splits a crowded scene into batches the renderer accepts without losing a triangle", () => {
+  const quads = 40000;
+  const parts = buildTerrain(({ quad }) => {
+    for (let i = 0; i < quads; i++) quad("#ffffff", [[i, 1, 0], [i + 1, 1, 0], [i + 1, 0, 0], [i, 0, 0]]);
+  });
+  expect(parts.length).toBeGreaterThan(1);
+  for (const { vertices } of parts) {
+    expect(vertices.length / 9).toBeLessThanOrEqual(200000);
+    expect(vertices.length / 9 % 6).toBe(0);
+  }
+  expect(parts.reduce((sum, { vertices }) => sum + vertices.length, 0)).toBe(quads * 54);
+});
