@@ -39,7 +39,7 @@ mod check;
 use check::{mentions, named_spans, Check};
 #[path = "card_narrative/conversation.rs"]
 mod conversation;
-use conversation::{listener, Goal, SpokenLine};
+use conversation::{listener, Desire, Goal, SpokenLine};
 #[path = "card_narrative/custody.rs"]
 mod custody;
 #[path = "card_narrative/dialogue_memory.rs"]
@@ -313,15 +313,6 @@ fn router_with_models<S: Clone + Send + Sync + 'static>(
         })
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-struct Desire {
-    items: Vec<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    lit: Option<bool>,
-    location: Option<String>,
-    avatars: Vec<String>,
-}
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Memory {

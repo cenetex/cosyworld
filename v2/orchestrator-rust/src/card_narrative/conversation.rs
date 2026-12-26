@@ -18,6 +18,16 @@ use std::collections::BTreeMap;
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
+pub(super) struct Desire {
+    pub(super) items: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) lit: Option<bool>,
+    pub(super) location: Option<String>,
+    pub(super) avatars: Vec<String>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub(super) struct Goal {
     kind: GoalKind,
     text: String,

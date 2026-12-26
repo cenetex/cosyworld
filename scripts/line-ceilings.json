@@ -9,7 +9,7 @@
     "v2/orchestrator-rust/src/account_auth.rs": 1752,
     "v2/orchestrator-rust/src/ai_gateway.rs": 1284,
     "v2/orchestrator-rust/src/ai_registry.rs": 1891,
-    "v2/orchestrator-rust/src/card_narrative.rs": 1155,
+    "v2/orchestrator-rust/src/card_narrative.rs": 1148,
     "v2/orchestrator-rust/src/card_narrative/channel.rs": 1252,
     "v2/orchestrator-rust/src/card_shared/full.rs": 1504,
     "v2/orchestrator-rust/src/card_shared/full_tests.rs": 1597
