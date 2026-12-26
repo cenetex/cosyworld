@@ -172,8 +172,11 @@ try {
       world.actors.vale.place = "attic";
       world.items.cloth.holder = "vale";
       Object.assign(world.items.lamp, { holder: "attic", lit: true, fuel: 12 });
-      for (const [kind, target] of [["move", "forest-cottage"], ["talk", "rati"], ["move", "forest-garden"], ["wait"], ["move", "forest-trail"]])
+      for (const [kind, target] of [["move", "forest-cottage"], ["talk", "rati"], ["move", "forest-garden"], ["move", "forest-oak"], ["talk", "oak"], ["move", "forest-garden"], ["move", "forest-trail"]]) {
+        if (target === "oak") world.actors.whiskerwind.place = "forest-oak";
         world = play(world, legalActions(world).find((a) => a.kind === kind && (!target || a.target === target))).state;
+      }
+      world.actors.skull.place = "forest-trail";
       addLog(world, "Vale", "I have arrived.", { generated: true, kind: "dialogue", actorId: "vale", entityId: "vale", locationId: "forest-trail" });
       const local = await browser.newPage({ ...options, reducedMotion: "no-preference" }), errors = [];
       local.on("pageerror", (error) => errors.push(error.message));
