@@ -223,9 +223,7 @@ impl<'a> Check<'a> {
                 }
             }
             let cue = conversation::user(self.context, self.entity);
-            if conversation::station_talk::reopens(self.context, self.entity, &result.0)
-                || cue.starts_with("You face ")
-                    && result.0.to_lowercase().contains(&cue.to_lowercase())
+            if cue.starts_with("You face ") && result.0.to_lowercase().contains(&cue.to_lowercase())
             {
                 return Err("repeat");
             }
@@ -769,6 +767,11 @@ impl<'a> Check<'a> {
                 .as_deref()
                 .is_some_and(|line| line.contains('?'));
         sentences.retain(|s| {
+            if !self.context.channel
+                && conversation::station_talk::reopens(self.context, self.entity, s)
+            {
+                return false;
+            }
             let body = s
                 .split_once(',')
                 .filter(|(who, _)| who.trim().eq_ignore_ascii_case(&listener))

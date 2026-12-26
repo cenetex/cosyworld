@@ -132,35 +132,9 @@ fn conditional(text: &str) -> bool {
         .any(|w| mentions(text, w))
 }
 
-fn walk_invitation(clause: &str) -> bool {
-    let mut act = clause.trim_end_matches('?');
-    for prefix in [
-        "then ",
-        "still ",
-        "are you ",
-        "do you ",
-        "would you ",
-        "will you ",
-        "shall we ",
-        "let's ",
-        "still ",
-        "like to ",
-        "want to ",
-        "ready to ",
-    ] {
-        act = act.strip_prefix(prefix).unwrap_or(act);
-    }
-    let directed = mentions(act, "behind the station");
-    let act = act.replace(" behind the station", "");
-    let action = act
-        .trim_end_matches(" together")
-        .trim_end_matches(" with me");
-    matches!(
-        action,
-        "fancy a walk" | "ready for a walk" | "take a walk" | "walk"
-    ) || (action != act || directed) && matches!(action, "go" | "come" | "head")
-        || directed && action.starts_with("take ") && action.ends_with(" path")
-}
+#[path = "walk_plan.rs"]
+mod walk_plan;
+use walk_plan::invitation as walk_invitation;
 
 fn invites(clause: &str, topic: Decision) -> bool {
     match topic {
@@ -285,6 +259,11 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
                 && matches!(clause, "i changed my mind" | "i've changed my mind"))
         {
             state = Plan::Declined;
+        } else if topic == Decision::Company
+            && answer.is_some()
+            && walk_plan::accepts(clause, &text)
+        {
+            state = Plan::Agreed;
         } else if invites(clause, topic) {
             if state != Plan::Agreed {
                 state = Plan::Proposed { mine };
@@ -332,16 +311,22 @@ pub(in super::super) fn reopens(context: &Context, entity: &Entity, text: &str) 
     let who = name(&listener).to_lowercase();
     let who = who.strip_prefix("the ").unwrap_or(&who);
     let lower = text.to_lowercase().replace('’', "'");
-    lower.split_inclusive(['.', '!', '?', ';']).any(|sentence| {
-        if conditional(sentence) || mentions(sentence, "alone") {
-            return false;
-        }
-        let part = sentence.trim().trim_end_matches(['.', '!', ';', '?']);
-        let part = part.strip_prefix(&format!("{who}, ")).unwrap_or(part);
-        let part = part.strip_suffix(&format!(", {who}")).unwrap_or(part);
-        let settled = |topic| invites(part, topic) && plan(context, entity, topic) == Plan::Agreed;
-        settled(Decision::Company) || context.location == "station" && settled(Decision::Darkness)
-    })
+    lower
+        .split_inclusive(['.', '!', '?', ';', '—', '–'])
+        .any(|sentence| {
+            if conditional(sentence) || mentions(sentence, "alone") {
+                return false;
+            }
+            let part = sentence
+                .trim()
+                .trim_end_matches(['.', '!', ';', '?', '—', '–']);
+            let part = part.strip_prefix(&format!("{who}, ")).unwrap_or(part);
+            let part = part.strip_suffix(&format!(", {who}")).unwrap_or(part);
+            let settled =
+                |topic| invites(part, topic) && plan(context, entity, topic) == Plan::Agreed;
+            (walk_plan::departure(part) && plan(context, entity, Decision::Company) == Plan::Agreed)
+                || context.location == "station" && settled(Decision::Darkness)
+        })
 }
 
 pub(in super::super) fn needs_contribution(context: &Context, entity: &Entity) -> bool {
@@ -433,7 +418,9 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
     }
     let id = entity.id.as_str();
     let visible = custody::visible_item(context, id, "lamp");
+    let together = plan(context, entity, Decision::Company) == Plan::Agreed;
     let mut direction = match paths(context, entity) {
+        Some(_) if together => "You're still at the station. ".into(),
         Some(ways) if !ways.is_empty() => {
             let directions: Vec<_> = ways
                 .iter()
@@ -474,6 +461,9 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
             direction.push(' ');
         }
     }
+    if together {
+        direction.push_str("You've agreed to walk together. Leave the route settled. ");
+    }
     if pending_request(context, entity) {
         direction.push_str("Answer their request directly. You can decline. ");
     } else {
@@ -487,23 +477,21 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
         if asked && grounding::acting_avatar(context) == entity.id {
             direction.push_str("Skip the name and the question this time. ");
         }
-        let mut settled = false;
+        let mut settled = together;
         for (topic, subject) in [
             (Decision::Darkness, "looking for a dark place"),
             (Decision::Lead, "walking order"),
             (Decision::Company, "walking together"),
             (Decision::Carry, "carrying the lamp"),
         ] {
-            if topic == Decision::Carry && (holds || in_hand) {
+            if topic == Decision::Company && together
+                || topic == Decision::Carry && (holds || in_hand)
+            {
                 continue;
             }
             let cue = match plan(context, entity, topic) {
-                Plan::Agreed if matches!(topic, Decision::Company | Decision::Darkness) => {
-                    direction.push_str(if topic == Decision::Company {
-                        "You've agreed to walk together. "
-                    } else {
-                        "You both chose to look for darkness. "
-                    });
+                Plan::Agreed if topic == Decision::Darkness => {
+                    direction.push_str("You both chose to look for darkness. ");
                     settled = true;
                     continue;
                 }
@@ -794,7 +782,7 @@ mod tests {
     use super::super::super::tests::{context, solo_departure};
     use super::*;
 
-    fn lamp_talk() -> Context {
+    pub(super) fn lamp_talk() -> Context {
         let mut c = context();
         c.entities[0].desire.as_mut().unwrap().items.clear();
         c.entities[1].facts = vec!["Paths visible now: Behind the Station.".into()];
