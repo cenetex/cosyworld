@@ -185,15 +185,86 @@ pub(super) fn adds_to(heard: &str, reply: &str, from: &str, to: &str) -> bool {
     })
 }
 
-pub(super) fn echoes_reply(heard: &str, reply: &str, from: &str, to: &str) -> bool {
+fn addressed<'a>(sentence: &'a str, name: &str) -> &'a str {
+    let sentence = sentence.trim().trim_end_matches(['.', '!', '?', '…']);
+    if let Some((who, rest)) = sentence.split_once(',') {
+        if who.trim().eq_ignore_ascii_case(name) {
+            return rest.trim();
+        }
+    }
+    if let Some((rest, who)) = sentence.rsplit_once(',') {
+        if who.trim().eq_ignore_ascii_case(name) {
+            return rest.trim();
+        }
+    }
+    sentence
+}
+
+fn qualified(part: &[String]) -> bool {
     const QUALIFIED: &str =
         "no not never cannot neither but except unless if instead wrong actually";
-    let answer = words(reply);
-    if answer
-        .iter()
+    part.iter()
         .any(|w| w.ends_with("n't") || listed(QUALIFIED, Some(w)))
-    {
+}
+
+pub(super) fn recycles(recent: &[String], sentence: &str, listener: &str) -> bool {
+    let first = match sentence.split_once(';') {
+        Some((_, tail)) if qualified(&words(tail)) || tail.ends_with('?') => return false,
+        Some((first, _)) => first,
+        None => sentence,
+    };
+    let draft = words(addressed(first, listener));
+    if draft.len() < 4 {
         return false;
+    }
+    recent
+        .iter()
+        .flat_map(|s| s.split_inclusive(['.', '!', '?', '…', ';']))
+        .any(|prior| {
+            if prior.ends_with('?') != first.ends_with('?') {
+                return false;
+            }
+            let earlier = words(addressed(prior, listener));
+            if earlier == draft {
+                return true;
+            }
+            if draft.len() < 6 || earlier.len() <= draft.len() || earlier.len() > draft.len() + 3 {
+                return false;
+            }
+            let shared = earlier
+                .iter()
+                .zip(&draft)
+                .take_while(|(a, b)| a == b)
+                .count();
+            let extra = earlier.len() - draft.len();
+            shared >= 2
+                && draft.len() - shared >= 3
+                && earlier[shared..shared + extra]
+                    .last()
+                    .is_some_and(|s| s == "and")
+                && earlier[shared + extra..] == draft[shared..]
+        })
+}
+
+pub(super) fn echoes_reply(heard: &str, reply: &str, from: &str, to: &str) -> bool {
+    let answer = words(reply);
+    if qualified(&answer) {
+        return false;
+    }
+    if !heard.contains('?') && !reply.contains('?') {
+        let opening = |line: &str, name: &str| {
+            let prefix = line.split(['—', '–', ';', '.', '!']).next().unwrap_or(line);
+            words(addressed(prefix, name))
+        };
+        let cue = opening(heard, to);
+        if cue.len() >= 2
+            && cue.iter().any(|w| !listed(LIGHT, Some(w)))
+            && cue == opening(reply, from)
+            && (cue.iter().any(|w| w == "you")
+                || cue.len() >= 3 && cue == words(addressed(reply, from)))
+        {
+            return true;
+        }
     }
     let names = words(from).into_iter().chain(words(to)).collect::<Vec<_>>();
     let content = |mut tokens: Vec<String>| {
@@ -348,8 +419,62 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     #[test]
+    fn a_new_tail_does_not_rescue_a_recycled_promise() {
+        let own = vec![
+            "Good. I’ll keep pace—and my hands off the Lamp.".into(),
+            "I’ll wait by the clock, Pip.".into(),
+        ];
+        let stale = |s| super::recycles(&own, s, "Pip");
+        assert!(stale(
+            "I’ll keep my hands off the Lamp; I do like a good route."
+        ));
+        assert!(stale("Pip, I'll wait by the clock!"));
+        let mut c = context();
+        let mut scene = solo_departure();
+        scene.card.kind = "talk".into();
+        scene.card.target = Some("moth".into());
+        c.outcome = Some(scene);
+        c.entities[0].previous = Some(own[0].clone());
+        let check = Check::new(&c, &c.entities[0], Part::Line);
+        assert!(matches!(
+            check.for_publication(
+                "I’ll keep my hands off the Lamp; I do like a good route.",
+                true
+            ),
+            Err("repeat")
+        ));
+        for fresh in [
+            "I won't wait by the clock.",
+            "I’ll wait by the bell.",
+            "I’ll wait by the clock if it rains.",
+            "I’ll wait by the clock; unless the bell rings.",
+            "I’ll keep my hands off the bell.",
+            "You’ll wait by the clock?",
+        ] {
+            assert!(!stale(fresh), "{fresh}");
+        }
+    }
+
+    #[test]
     fn talk_echoes_leave_room_for_answers_and_changes_of_mind() {
         let echo = |a, b| super::echoes_reply(a, b, "Vale", "Pip");
+        let offer = "After you, Pip—mind the overgrown path.";
+        assert!(echo(
+            offer,
+            "After you, Vale—overgrown paths are best by moonlight."
+        ));
+        assert!(!echo(offer, "No, after you, Vale."));
+        assert!(!echo(offer, "You go first. My wings snag."));
+        assert!(!echo("Will you lead?", "I will."));
+        assert!(!echo("Thank you, Pip.", "Thank you, Vale. That helps."));
+        assert!(echo(
+            "The station feels empty, Pip.",
+            "The station feels empty, Vale."
+        ));
+        assert!(!echo(
+            "The station feels empty, Pip.",
+            "The station feels empty, Vale. I miss the crowds."
+        ));
         let question = "Can the Black cloth cover the lamp without smothering it?";
         assert!(echo(
             question,

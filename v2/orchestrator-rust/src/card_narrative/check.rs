@@ -61,8 +61,8 @@ impl<'a> Check<'a> {
             Some("refused gift") => "Keep what you are unwilling to give.",
             Some("talk narration") => "Say only your own spoken words.",
             Some("repeat") if self.context.no_fresh_opener => "Speak first about your own wish.",
-            Some("repeat") if self.answered.is_some() || conversation::station_talk::pending_request(self.context,self.entity) => "Give your own answer without repeating the question.",
-            Some("repeat") => "Leave settled matters closed. Say what you want now.",
+            Some("repeat") if self.answered.is_some() || conversation::station_talk::pending_request(self.context,self.entity) => "Give your own answer. Add a fresh thought in a few words.",
+            Some("repeat") => "Leave settled matters closed. Try a dry aside about something you see.",
             _ => return system.into(),
         };
         format!("{system} {cue}").into()
@@ -223,7 +223,9 @@ impl<'a> Check<'a> {
                 }
             }
             let cue = conversation::user(self.context, self.entity);
-            if cue.starts_with("You face ") && result.0.to_lowercase().contains(&cue.to_lowercase())
+            if conversation::station_talk::reopens(self.context, self.entity, &result.0)
+                || cue.starts_with("You face ")
+                    && result.0.to_lowercase().contains(&cue.to_lowercase())
             {
                 return Err("repeat");
             }
@@ -767,7 +769,9 @@ impl<'a> Check<'a> {
                 .filter(|(who, _)| who.trim().eq_ignore_ascii_case(&listener))
                 .map_or(*s, |(_, body)| body);
             let words = key(body);
-            words.1.len() < 3 || seen.insert(words)
+            words.1.len() < 3
+                || seen.insert(words)
+                    && (self.context.channel || !framing::recycles(&self.recent, s, &listener))
         });
         if sentences.is_empty() {
             return Err("repeat");
