@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "willows",
   "packId": "cosyworld.willows",
-  "revision": 13,
+  "revision": 14,
   "name": "The Willows",
   "description": "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
   "tone": "Quiet river horror in the work of getting home. Give the island a voice through wet canvas, bare roots and the current. The residents have their own reasons to keep the map and the pipe.",
@@ -85,7 +85,7 @@
     },
     "willows-thicket": {
       "name": "Willow Thicket",
-      "text": "The track narrows between wet willow stems. This is where the water-man comes at night to bargain for what the river takes. The track beyond him leads to the Crumbling Bank.",
+      "text": "The track narrows between wet willow stems. From dusk, the water-man comes here to bargain for what the river takes. The track beyond him leads to the Crumbling Bank.",
       "persona": "We are the low willows along the track from the tent to the bank. Our roots leave hollows in the wet sand. The Vodník keeps this stretch of river.",
       "exits": ["willows-camp"],
       "backdrop": "assets/willows/thicket.webp",
