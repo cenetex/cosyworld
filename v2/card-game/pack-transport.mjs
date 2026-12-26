@@ -305,6 +305,10 @@ export function canDisembark(s, id, actor) {
   return state.riders.includes(actor) || controlledByHuman(s, actor);
 }
 
+export const canLandWith = (s, id, actor, other) =>
+  canDisembark(s, id, other) ||
+  (packPeople[other]?.place !== transports[id].place && canDisembark(s, id, actor));
+
 // The dock's open lanes give course cards, and residents defer to humans aboard.
 export function courseOptions(s, id, actor = null) {
   const t = transports[id],
