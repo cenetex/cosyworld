@@ -564,7 +564,7 @@ function academy(a, id, exit, garden) {
   }
   if (id.endsWith("greenhouse")) {
     planks(true, true);
-    glasshouse(a, exit);
+    glasshouse(a);
     for (let i = -3; i <= 3; i++) glazing(i * 1.43, 0.79, 1.43, 3.4, -4.3);
     for (const d of sides) {
       tree(d * 4.2, 0.65, -6.4, 1.6);
