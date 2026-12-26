@@ -268,7 +268,7 @@
           "kind": "any",
           "conditions": [
             { "kind": "holding", "item": "willows-pipe", "actor": "willows-vodnik" },
-            { "kind": "daylight", "phase": "night" }
+            { "kind": "clock", "from": 20, "to": 0 }
           ]
         },
         {
