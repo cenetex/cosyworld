@@ -74,7 +74,7 @@ const lastSaid = (world, from, to, otherTalks) =>
         !isLegacyElysiumLine(e) &&
         e.actorId === from &&
         e.turn < world.turn &&
-        !otherTalks?.has(e.turn) &&
+        !otherTalks?.has(`${e.turn}:${from}`) &&
         e.text.length <= 400 &&
         (e.witnesses ?? e.cast ?? []).includes(to),
     )

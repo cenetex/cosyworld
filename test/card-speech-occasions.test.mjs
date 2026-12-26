@@ -132,7 +132,12 @@ describe("speech occasions", () => {
     earnTalk(spoken, "moth", "vale");
     const again = act(spoken, "talk", "moth");
     expect(occasions(again)).toMatchObject({ occasion: "talk", speakers: ["vale", "moth"] });
-    expect(narrativeContext(again).conversation.at(-1)?.text).toBe("Have you seen the lamp?");
+    const context = narrativeContext(again);
+    expect(context.conversation.at(-1)?.text).toBe("Have you seen the lamp?");
+    const vale = context.entities.find(e => e.id === "vale");
+    expect(vale.between.find(e => e.with === "moth").said).toContainEqual(
+      expect.objectContaining({ actorId: "moth", text: "Have you seen the lamp?" }),
+    );
     for (const change of [
       { silent: true }, { witnesses: ["keeper"] }, { actorId: "keeper" },
       { locationId: "pond" }, { turn: first.turn - 1 },
