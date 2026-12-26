@@ -904,7 +904,7 @@ export function createShoreView({
       else gpu.settled = here;
       const leaving = walk ? walk.leaving : here;
       stage.toggleAttribute("data-shore-dry", !!walk && t < .5 && here.wet && !leaving.wet);
-      gpu.grade = cityGrade(state.id, leaving.id, t);
+      gpu.grade = cityGrade(state.id, leaving.id, t, state.night);
       gpu.fog = fogView({
         ...fogBetween(leaving, here, t), time, camera, projection: floorMark.projection, air: palette.air,
         lights: [shadows.subarray(12, 16), ...lamps], beacons: gpu.beacons?.(walk ? t : 1),

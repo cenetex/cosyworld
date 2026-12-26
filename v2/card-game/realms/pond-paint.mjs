@@ -530,8 +530,8 @@ void main(){
  float x=atan(p.x)+eye.w;
  if(realm!=0){
    vec2 view=vec2(x,p.y*cos(atan(p.x)));
-   vec3 sky=realm==3?nightSky(heavens(view),view,1.):realm>=4?highlands(view):aegean(view);
-   pixel=vec4(mix(sky,air,max(0.,haze-.78)),skyCover);
+   vec3 sky=realm==3?nightSky(heavens(view),view,1.):realm==6?sallow(view):realm>=4?highlands(view):aegean(view);
+   pixel=vec4(mix(sky,air,realm==6?0.:max(0.,haze-.78)),skyCover);
    return;
  }
  float h=abs(p.y);
