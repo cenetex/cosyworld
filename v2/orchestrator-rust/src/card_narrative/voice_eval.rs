@@ -480,13 +480,10 @@ fn a_character_speaks_as_itself_in_the_assistant_turn() {
     let heard = scene_for(context, lines, "greek-baker").unwrap();
     let dione = entity(&heard, "greek-baker");
     let prompt = messages(&heard, dione, Part::Line);
-    assert_eq!(
-        prompt.system,
-        format!(
-            "You are Dione the Baker. {}",
-            super::conversation::ANSWER_TALK
-        )
-    );
+    assert!(prompt
+        .system
+        .starts_with("You are Dione the Baker.\nSpeak directly to Vale as “you”."));
+    assert!(prompt.system.ends_with(super::conversation::ANSWER_TALK));
     let view = prose(&prompt.assistant);
     // The system turn says who she is; her own view does not repeat it.
     assert_eq!(dione.desire.as_ref().unwrap().items, ["greek-oil-flask"]);

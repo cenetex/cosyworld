@@ -70,6 +70,7 @@ pub(super) fn append_blocks(
     };
     let directions = custody::facts(context, id)
         .into_iter()
+        .chain(observations::lamp_oil(context, id).map(|oil| oil.fact().to_string()))
         .chain(super::dialogue_memory::observations(context, entity))
         .map(|line| (Section::Directions, line));
     let present: Vec<_> = custody::carrying(context, entity)
