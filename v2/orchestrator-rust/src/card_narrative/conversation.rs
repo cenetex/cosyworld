@@ -635,7 +635,7 @@ fn goal(context: &Context, entity: &Entity, part: Part) -> Option<String> {
             } else {
                 ""
             };
-            return Some(format!("{need}{rule}"));
+            return Some(format!("What I want from this talk: {need}{rule}"));
         }
     }
     match &entity.goal {

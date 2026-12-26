@@ -430,9 +430,7 @@ impl<'a> Check<'a> {
             {
                 return Err("repeat");
             }
-            if !observations::talk_matches(&kept, self.context, &self.entity.id)
-                || grounding::unsupported_object(self.context, &self.entity.id, &kept)
-            {
+            if !observations::talk_matches(&kept, self.context, &self.entity.id) {
                 return Err("observable_state");
             }
             if !promise::kept(&kept, self.context, &self.entity.id) {
@@ -445,6 +443,9 @@ impl<'a> Check<'a> {
                 && plain_words(&kept) == plain_words(&name(target));
             if unfinished || kept_said.iter().any(|s| framing::narrates_talk(s)) {
                 return Err("talk narration");
+            }
+            if grounding::unsupported_object(self.context, &self.entity.id, &kept) {
+                return Err("observable_state");
             }
         }
         flag(

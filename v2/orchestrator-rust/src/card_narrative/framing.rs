@@ -160,7 +160,6 @@ pub(super) fn echoes_reply(heard: &str, reply: &str, from: &str, to: &str) -> bo
     if said.len() < 3 || answer.len() < 3 {
         return false;
     }
-    // Count shared words in order, allowing insertions without counting a word twice.
     let mut common = vec![0; answer.len() + 1];
     for word in &said {
         let mut prev = 0;

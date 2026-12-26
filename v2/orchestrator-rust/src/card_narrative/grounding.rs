@@ -187,7 +187,7 @@ pub(super) fn unsupported_object(context: &Context, speaker: &str, text: &str) -
                 prior.last(),
                 Some(&"the" | &"my" | &"your" | &"this" | &"that")
             );
-            const TRADE: &[&str] = &["hand", "give", "offer", "have", "got", "carry", "trade"];
+            const TRADE: &[&str] = &["hand", "give", "offer", "have", "got", "trade"];
             let offering = !sentence.ends_with('?')
                 && prior
                     .iter()
@@ -279,7 +279,7 @@ pub(super) fn false_claims(context: &Context, speaker: &str, text: &str) -> Vec<
         let s = format!(" {}", sentence.to_lowercase().replace('\u{2019}', "'"));
         if ["if", "when", "wish", "thought", "said", "unless"]
             .iter()
-            .any(|word| mentions(&s, word))
+            .any(|word| mentions(s.split(',').next().unwrap_or(&s), word))
         {
             continue;
         }
