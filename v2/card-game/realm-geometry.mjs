@@ -131,9 +131,37 @@ function ends(site, style, walk) {
 
 const partitionX = depth => -10.145 - 1.42 * smoothStep((depth - 8.52) / 3.8);
 
-function stationHall({ box, quad }, { offset: [x, y, z], style: { doors } }) {
+function framed(data, stride, planes) {
+  const segment = stride === 11, size = segment ? stride : 3 * stride, out = [];
+  for (let i = 0; i < data.length; i += size) {
+    let points = segment ? [data.slice(i, i + 3), data.slice(i + 3, i + 6)] :
+      [0, 1, 2].map(k => data.slice(i + k * stride, i + (k + 1) * stride));
+    for (const [axis, sign, limit] of planes) {
+      const next = [], depth = p => sign * p[axis] - limit;
+      for (let k = 0; k < points.length; k++) {
+        const a = points[k], b = points[(k + 1) % points.length], da = depth(a), db = depth(b);
+        if (da <= 0) next.push(a);
+        if (da <= 0 !== db <= 0 && !(segment && k)) next.push(a.map((n, j) => n + (b[j] - n) * da / (da - db)));
+      }
+      points = next;
+      if (points.length < (segment ? 2 : 3)) break;
+    }
+    if (segment) {
+      if (points.length < 2) continue;
+      for (const value of points[0]) out.push(value);
+      for (const value of points[1]) out.push(value);
+      for (let j = i + 6; j < i + size; j++) out.push(data[j]);
+    } else for (let k = 2; k < points.length; k++)
+      for (const point of [points[0], points[k - 1], points[k]])
+        for (const value of point) out.push(value);
+  }
+  return Float32Array.from(out);
+}
+
+function stationHall({ box, quad }, { offset: [x, y, z], framing, style: { doors } }) {
   for (const [open, u] of [[doors.parlour, -10.94], [doors.kitchen, -9.35]]) {
     if (!open) {
+      if (framing) continue;
       const side = u < -10 ? -1 : 1;
       const edge = x + partitionX(8.52);
       const middle = edge + side * 2.5;
@@ -153,7 +181,7 @@ function stationHall({ box, quad }, { offset: [x, y, z], style: { doors } }) {
   const at = (depth, h) => [x + partitionX(depth), y + h, z - depth];
   for (let i = 0; i < 14; i++) {
     const d = 8.52 + i * .45;
-    for (const [a, b, color] of [[.38, 1.3, "#743c33"], [1.3, 1.37, "#c17e48"], [1.37, 3.76, "#39505a"]])
+    for (const [a, b, color] of [[.38, 1.3, "#743c33"], [1.3, 1.37, "#c17e48"], [1.37, framing ? 3.2 : 3.76, "#39505a"]])
       quad(color, [at(d, a), at(d + .45, a), at(d + .45, b), at(d, b)], undefined, .9 + .08 * (i % 2));
   }
 }
@@ -364,11 +392,14 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   if (!route || overland(route) || route.kind === "cliff" || route.kind === "door") attachRooms(cells);
   const station = cells.find(c => c.site.id === "behind-station");
   if (station?.style.doors?.kitchen || station?.style.doors?.parlour) {
-    const [x, , z] = station.offset;
-    station.back = z - 8.5;
+    const [x, y, z] = station.offset;
+    const entering = route?.kind === "door";
+    if (entering) station.back = z - 8.5;
+    else station.framing = [[0, -1, 12.98 - x], [0, 1, x - 8.2], [1, 1, y + 3.2], [2, 1, z - 7.69]];
     for (const cell of cells) {
       const direction = cell.site.id === "boardyai-parlour" ? 1 : cell.site.id === "ratiradio-staff-kitchen" ? -1 : 0;
       if (direction) cell.partition = { x, z, direction };
+      if (direction && cell.preview && station.framing) cell.framing = station.framing;
     }
   }
   const radio = cells.find(c => c.site.id.startsWith("ratiradio-") && !c.preview);
@@ -432,12 +463,13 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       const hidden = cell.mask && mesh.trees?.filter(({ x, y, z, r, h }) =>
         cell.mask(a + (x-r)*scale, a + (x+r)*scale, b + y, b + y + h, c + (z-r)*scale, c + (z+r)*scale));
       const solids = cell.mask && trimmed(mesh.solids, cell);
-      const part = cell.partition || roomScale(set.id) !== 1 || cell.facade || cell.mask || cell.ledge || cell.plaza || cell.side || cell.preview || cell.offset !== origin ? {
+      let part = cell.partition || roomScale(set.id) !== 1 || cell.facade || cell.mask || cell.ledge || cell.plaza || cell.side || cell.preview || cell.offset !== origin ? {
         ...mesh,
         vertices: translate(mesh.vertices.slice(), 7, cell, hidden, solids),
         strokes: translate(mesh.strokes.slice(), 11, cell, hidden, solids),
         lights: translate(mesh.lights.slice(), 4, cell),
       } : mesh;
+      if (cell.framing) part = { ...part, vertices: framed(part.vertices, 7, cell.framing), strokes: framed(part.strokes, 11, cell.framing) };
       for (let i = 0; i < part.lights.length; i += 4) lamps.push([...part.lights.subarray(i, i + 4), cell.phase]);
       if (mesh.stone) {
         const { build, lights } = mesh.stone, { night } = set;
@@ -459,7 +491,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
       const preview = cells.some((c) => c.preview);
       cell.horizon = route?.continuous ? 0 : region === site.region ? (route ? 2 : 0) : region === route?.a.region ? 1 : -1;
       const terrain = walk?.route?.link?.form === "mirror" ? { ...set, mirrorWalk: true } :
-        station && (door || preview) ? { ...set, doors: { ...set.doors, through: preview ? "both" : through } } : set;
+        station && (door || preview) ? { ...set, doors: { ...set.doors, through: preview ? "both" : through, ...(door && { entering: true }) } } : set;
       const campus = region.id === "reflected-shore" && cells.some(c => c.site.id === "ruby-high-courtyard");
       const build = await region.load();
       const berth = region.id === "reflected-shore" && cells.some(c => c.site.id === "greek-ship");

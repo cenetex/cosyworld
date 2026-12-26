@@ -357,7 +357,7 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
       (lead || id === trip.companion || (trip.from.has(id) && pose === "walk"));
     const leg = walking ? trip.leg : at.leg;
     const u = walking ? step.u : at.u;
-    const point = state.region.mark(lane, leg, u, close, walking && !lead);
+    const point = ((walking && lead && trip.course) || state.region).mark(lane, leg, u, close, walking && !lead);
     if (seat >= lanes.length) {
       extra ??= backRow(state.region, at, rect, floor, close);
       const [dx, dz] = extra();
@@ -373,7 +373,7 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
     const metres = actorHeight(id);
     const scale = (target.pixels * metres) / (height * 0.52 * 0.815);
     const reverse = walking && trip.reverse;
-    const distance = point.length * (reverse ? 1 - u : u);
+    const distance = point.gone == null ? point.length * (reverse ? 1 - u : u) : reverse ? point.whole - point.gone : point.gone;
     const duration = playable(id) ? 28 / 24 : 1;
     const tread = id === "moth" ? 0.76 : playable(id) ? 0.9 : 0.86;
     const presence = 1;

@@ -18,7 +18,7 @@ import { strikeStep } from "./shore-combat.mjs";
 import { exposureOf } from "./rules.mjs";
 import { findVistas, surveyScene } from "./vista.mjs";
 import { viewfinder } from "./walk-shots.mjs";
-import { hurryTrip, planTrip, tripAt, tripSteps } from "./walk-trip.mjs";
+import { hurryTrip, planTrip, tripAt, tripCourse, tripSteps } from "./walk-trip.mjs";
 import { stageLight } from "./stage-light-view.mjs";
 import { previewSign, realmPlaces, worldOrigin } from "./realm-routes.mjs";
 import { seesLastStone } from "./landscape/last-stone.mjs";
@@ -42,7 +42,8 @@ import { wideFrame } from "./realms/pond-camera.mjs";
 import { createTalk, facing, talkAxis, talkCamera, talkPair } from "./talk-shots.mjs";
 import { cameraMove, closeUpPush, faceCamera } from "./card-camera.mjs";
 import { conversationTarget } from "./shore-escort.mjs";
-import { advanceCompany, advanceResidents, bodyOf, bystanders, companyCast, residentCast, meeting, fightMarks, fightRange, holdsConversation, releaseMeeting, sceneryFigure } from "./shore-company.mjs";
+import { noticePassersby } from "./bystander-notice.mjs";
+import { advanceCompany, advanceResidents, bodyOf, bystanders, companionEnds, companyCast, residentCast, meeting, fightMarks, fightRange, holdsConversation, releaseMeeting, sceneryFigure } from "./shore-company.mjs";
 const key = "cosyworld.shore3d";
 export { shorePlace };
 export { shoreCamera };
@@ -690,9 +691,12 @@ export function createShoreView({
     const slots = { departureSlot: walk?.departureSlot,
       lastSlot: state.actors.reduce((last, actor) => actor.leaving ? last : Math.max(last, actor.slot ?? 0), 0) };
     if (walk && (walk.plan?.w !== width || walk.plan.h !== height)) {
-      const footed = walk.footed;
-      walk.footed = { width, height, goal, steps: footed?.width === width && footed.height === height && footed.goal === goal
-        ? footed.steps : tripSteps(walk, region, { w: width, h: height, floor: goal }, gpu.scenery) };
+      const footed = walk.footed, frame = { w: width, h: height, floor: goal };
+      if (footed?.width !== width || footed.height !== height || footed.goal !== goal) {
+        walk.course = tripCourse(walk, region, frame, gpu.scenery,
+          bystanders(state, walk, groupClose(width, height, goal)), companionEnds(state, walk, groupClose(width, height, goal)));
+        walk.footed = { width, height, goal, steps: tripSteps(walk, region, frame, gpu.scenery) };
+      }
       if (!footed && !reduced && !start) return schedule();
       setOut(width, height, goal, slots, walk.footed.steps);
     }
@@ -703,7 +707,7 @@ export function createShoreView({
     }
     const step = walk && (walk.step = tripAt(walk, walk.plan, reduced ? Infinity : now - start));
     const t = step ? step.blend : 1;
-    const path = walk?.route ?? region;
+    const path = walk?.course ?? walk?.route ?? region;
     const shot = { leg: view.leg, u: step ? step.u : view.u, ...slots };
     const base = step
       ? step.shot.camera(step.k, path.mark("vale", shot.leg, shot.u, groupClose(width, height, level)), step.s)
@@ -771,6 +775,7 @@ export function createShoreView({
         stage.style.setProperty("--shore-ground", top.toFixed(2) + "px");
       }
       advanceResidents(state, camera, level, t, rect);
+      noticePassersby(state);
       posed = state;
       state.width = width;
       state.height = height;
@@ -954,9 +959,9 @@ export function createShoreView({
         walk.tint = state.tint;
         walk.pool = state.pool;
       }
+      if (walk) walk.origins = new Map(state.actors.map(a => [a.id, placement.get(a.figure)?.point]));
       if (walk?.route) {
         move.shift(walk.route.shift);
-        walk.origins = new Map(state.actors.map(a => [a.id, placement.get(a.figure)?.point]));
         walk.palette = state.palette;
         walk.haze = state.haze;
         walk.paint = state.paint;
