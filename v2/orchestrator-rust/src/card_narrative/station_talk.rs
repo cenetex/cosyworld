@@ -133,10 +133,10 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
 pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &str) -> bool {
     if context.location != "station"
         || context.channel
-        || !context
+        || context
             .outcome
             .as_ref()
-            .is_some_and(|o| o.card.kind == "talk")
+            .is_none_or(|o| o.card.kind != "talk")
     {
         return false;
     }
