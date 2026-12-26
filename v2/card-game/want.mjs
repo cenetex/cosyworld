@@ -39,6 +39,7 @@ import { settleCurses } from "./world/fate-cards.mjs";
 import { crownWant, heldCrown, learnHeirs, rivalCurse, rivalries } from "./world/office.mjs";
 import { rootHolder } from "./world/items.mjs";
 import { heirloomTable, heirloomWant } from "./world/heirloom.mjs";
+import { sceneMet } from "./world/desire.mjs";
 import { advanceWalks, nextStop, validWalk, walkFood } from "./world/shared-walk.mjs";
 import { settleLastWalk } from "./world/last-walk.mjs";
 import { homeOf, hops } from "./resident-home.mjs";
@@ -742,6 +743,7 @@ export const staleWants = (s, ids, actor, api) => ({
 });
 export function questMet(s, actor, want, talk, action) {
   if (!want) return false;
+  if (want === s.actors[actor]?.want && sceneMet(s, actor, action)) return true;
   const conversation = want.step?.verb === "talk";
   if (want.step && !conversation) return stepMet(s, actor, want, action);
   if (want.kind === "connect") return introduced(s, actor, talk);
@@ -960,8 +962,8 @@ export function completeCall(s, owner, by, api) {
   }
   return true;
 }
-const handedOver = (action, card) =>
-  card.kind !== "item" || Boolean(card.step) || matchesWantedItem(card, action.item);
+const handedOver = (s, helper, action, card) =>
+  card.kind !== "item" || Boolean(card.step) || (action.kind === "accompany" && s.items[card.target]?.holder === helper) || matchesWantedItem(card, action.item);
 // A refused gift or trade meets nothing, and a handover under pressure is no
 // help. A plain Give earns trust in `trustGiver`.
 function helped(s, owner, api, action, met, card, beforeXp = s.actors[owner]?.xp ?? 0) {
@@ -973,7 +975,7 @@ function helped(s, owner, api, action, met, card, beforeXp = s.actors[owner]?.xp
     api.player(owner)
   )
     return;
-  if (api.player(helper) && handedOver(action, card)) credit(s, owner, helper, api, met, card);
+  if (api.player(helper) && handedOver(s, helper, action, card)) credit(s, owner, helper, api, met, card);
   if (!own && api.player(helper) && !humanAvatarIds.includes(helper) && !h.fate) {
     grantTieredLevels(s, helper, questTierOf(s, card, owner));
   }

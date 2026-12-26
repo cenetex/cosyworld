@@ -99,13 +99,12 @@ describe("playing the world through cards", () => {
     expect(s.log.some((e) => e.verb === "talk" && e.targetId === "moth")).toBe(
       true,
     );
+    const xp = s.actors.moth.xp;
     s = cards(s, "moth", "pond");
     expect(s.actors.moth.place).toBe("pond");
-    const xp = s.actors.moth.xp;
+    expect(s.actors.moth.xp).toBeGreaterThan(xp);
     s = cards(s, "lamp", "moth");
     expect(s.items.lamp.holder).toBe("moth");
-    // The lamp is Pip's want: Pip meets it and trusts the giver.
-    expect(s.actors.moth.xp).toBeGreaterThan(xp);
     expect(s.actors.moth.trust.vale).toBe(1);
     s = cards(s, "pond");
     // Pip rests where his want was met.

@@ -520,7 +520,7 @@ function settleGuardService(s, before, actor) {
       `${nameOf(shieldlessGuardId)} takes up ${theName(shield)} at ${nameOf(place)} and stands as ${nameOf(guard)}.`,
       { kind: "narration", actorId: guard, itemId: shield, locationId: place, witnesses: witnessesAt(s, place) }),
   });
-  settleGuards(s);
+  settleGuards(s); settleDrawn(s);
 }
 function travelParty(s, actors, destination) {
   const from = s.actors[actors[0]].place;
@@ -586,6 +586,7 @@ import {
   witnessesAt,
 } from "./world/resident-life.mjs";
 import { outcomeObserver } from "./world/outcome-telemetry.mjs";
+import { followersOf, settleDrawn } from "./world/drawn.mjs";
 export { LONG_SLEEP_TURNS };
 // A battle ends after one full round without a Strike: every combatant has
 // played since the last Strike and none of those plays was one. A Strike
@@ -701,7 +702,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   let requestAccepted = false, chosen = false;
   let sharedWith = [];
   let refusal = null;
-  let affected = null, arrival = null, combat = null, invitation = null, led = [];
+  let followed = [], affected = null, arrival = null, combat = null, invitation = null, led = [], lit = s.items.lamp?.lit && "lamp";
   let elysiumModel, portraitModel;
   switch (a.kind) {
     case "course":
@@ -778,8 +779,10 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         text += ` ${nameOf(guard)} lets ${who} through.`;
         affected = guard;
       }
-      if (travel(s, a.actor, a.target) && firstCrossing)
+      followed = followersOf(s, a.actor, a.target);
+      if (travelParty(s, [a.actor, ...followed], a.target) && firstCrossing)
         text += " Something on the far shore turns its head.";
+      for (const id of followed) text += ` ${nameOf(id)} follows.`;
       break;
     }
     case "take":
@@ -1005,7 +1008,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
           ...(chosen ? { chosen: true } : {}),
           ...(sharedWith.length ? { sharedWith } : {}),
         }
-      : { ...a, led },
+      : { ...a, led, lit },
     stale, hands,
   );
   recordPublicKnowledge(s, event, settled, hands);
@@ -1029,7 +1032,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       itemId: held.item,
       witnesses: [held.actor],
     });
-  for (const traveler of [a.actor, ...led, arrival?.actorId])
+  for (const traveler of [a.actor, ...led, ...followed, arrival?.actorId])
     if (traveler && s.actors[traveler].place !== here) scatterElysiumToken(s, traveler);
   recordFirstLoaf(s, event);
   return decision ? settleGiftChoice(s, a, settled, wantAPI(s), addLog) : invitation ? a.target : null;

@@ -25,6 +25,7 @@ import { takes } from "./arcana.mjs";
 import { nameOf, things } from "./catalog.mjs";
 import { keepsServing, declinesServing, learnsOffering, walkTogether, wantsSupper } from "./first-loaf.mjs";
 import { nextStop } from "./shared-walk.mjs";
+import { tableOf } from "./desire.mjs";
 import { ACCOMPANY_TRUST, gainTrust, hostileByNature, trustedExample } from "./company.mjs";
 import { hostile } from "./factions.mjs";
 import { canSacrifice } from "./for-good.mjs";
@@ -208,6 +209,7 @@ function readyToEat(s, actor, companion, item) {
     !inStandoff(s, companion) &&
     s.peaceUntil[companion] <= s.turn &&
     ((s.actors[companion].trust?.[actor] || 0) > 0 || wantsSupper(s, actor, companion, item) ||
+      tableOf(s, companion, item).length ||
       (want?.step?.verb === "eat" && want.step.with === actor &&
         (want.walk === undefined || (!nextStop(companion, want) &&
           want.step.at === s.actors[companion].place && matchesMeal(want, item)))))
@@ -238,7 +240,8 @@ export function mealDecision(s, a, witnesses, text) {
   const refusal = a.target && !requestAccepted ? refusalReason(s, a) : null;
   if (refusal) text = `${text.replace(/\.$/u, "")}? ${nameOf(a.target)} declines.`;
   const sharedWith = !a.target && controlledByHuman(s, a.actor)
-    ? mealGuests(s, a.actor, a.item).filter(id => witnesses.includes(id)) : [];
+    ? mealGuests(s, a.actor, a.item).filter(id => witnesses.includes(id))
+    : requestAccepted ? tableOf(s, a.target, a.item).filter(id => id !== a.actor && id !== a.target && witnesses.includes(id)) : [];
   const names = sharedWith.map(nameOf);
   if (names.length) {
     const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];

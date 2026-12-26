@@ -567,6 +567,8 @@ const files = [
   "world/grievance-response.mjs",
   "world/personal-want.mjs",
   "world/quest-plan.mjs",
+  "world/desire.mjs",
+  "world/drawn.mjs",
   "world/quest-dependencies.mjs",
   "world/assist-offers.mjs",
   "world/talk-cards.mjs",

@@ -66,6 +66,24 @@ describe("the guard's Wine", () => {
     }));
 });
 
+describe("the Wine in someone else's hand", () => {
+  it("draws the guard from the gate to the harbor, where one cup for three meets his want", () =>
+    living(() => {
+      const t = traveler(greekStart());
+      t.take("wine-skin").move("gate");
+      t.act("move", { target: "greek-courtyard" });
+      expect(t.s.actors[GUARD].place).toBe("greek-courtyard");
+      t.act("accompany", { target: GUARD, destination: "greek-road-thebes" });
+      t.act("move", { target: "greek-harbor" });
+      expect([t.s.actors[GUARD].place, t.s.items[WINE].holder]).toEqual(["greek-harbor", "vale"]);
+      t.act("eat", { item: WINE, target: null });
+      expect(t.s.log.some((e) => e.verb === "want_met" && e.actorId === GUARD)).toBe(true);
+      expect(t.s.log.some((e) => /Myrto the Shipmaster share it/u.test(e.text ?? ""))).toBe(true);
+      for (let i = 0; i < 12 && t.s.actors[GUARD].place !== "greek-gate"; i++) t.act("wait");
+      expect(t.s.actors[GUARD].place).toBe("greek-gate");
+    }));
+});
+
 describe("Creon's Writ for Ismene", () => {
   const withToken = () => {
     const t = traveler(greekStart());

@@ -1,5 +1,5 @@
 import { solarForm } from "./solar-forms.mjs";
-import { houseOf, houses, soulBearer, spiritRequest, askPrice, firstLoafFacts, AJAX, firstTrust, aetherShade, ajaxOfferingReceipts, dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, expects, hasSpace, isDoomCard, ownsGuardShield, packGiveChoice, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, canonicalFate, voiced, foresight, itemDesireOf, placeDesireOf, itemRoleKey, placeRoleKey, oathNarrativeFacts, wrathNarrativeFacts, odysseyNarrativeFacts, labyrinthNarrativeFacts, wantWords, asideWant, withReads } from "./rules.mjs";
+import { houseOf, houses, soulBearer, spiritRequest, askPrice, firstLoafFacts, AJAX, firstTrust, aetherShade, ajaxOfferingReceipts, dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, expects, hasSpace, isDoomCard, ownsGuardShield, packGiveChoice, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, canonicalFate, voiced, foresight, itemDesireOf, placeDesireOf, itemRoleKey, placeRoleKey, oathNarrativeFacts, wrathNarrativeFacts, odysseyNarrativeFacts, labyrinthNarrativeFacts, wantWords, sceneOf, drawnTo, asideWant, withReads } from "./rules.mjs";
 import { locationDaylight, nightLightDescription } from "./daylight.mjs";
 import { waySaid } from "./branch-ways.mjs";
 import {
@@ -448,9 +448,12 @@ function talkGoal(world, id, heard) {
   const want = world.actors[id]?.want;
   if (!heard) return null;
   if (want?.from?.startsWith("quest:")) return { kind: "taken", text: wantWords(want) };
-  const said = wantFact(world, id, nameOf);
+  const scene = sceneOf(world, id), drawn = drawnTo(world, id);
+  const said = wantFact({ ...world, actors: { ...world.actors, [id]: { ...world.actors[id], want: scene } } }, id, nameOf);
   if (typeof said !== "string" || !said.startsWith("I want ")) return null;
-  const text = said.slice("I want ".length).replace(/\.$/u, "").replace(/^you to /u, "for you to ");
+  const text = said.slice("I want ".length).replace(/\.$/u, "").replace(/^you to /u, "for you to ") +
+    (scene?.step?.verb === "eat" && scene.step.with ? ` with ${nameOf(scene.step.with)}` : "") +
+    (drawn ? `; ${nameOf(drawn)} has it in hand, and I go where it goes` : "");
   const later = asideWant(world, id);
   const after = later && wantFact({ ...world, actors: { ...world.actors,
     [id]: { ...world.actors[id], want: later } } }, id, nameOf);
