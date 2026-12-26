@@ -238,7 +238,9 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
         };
         if conditional(scope)
             || (asking && text.matches('?').count() > 1)
-            || ((ready || super::super::framing::agrees(head) || head == "gladly")
+            || ((ready
+                || super::super::framing::agrees(head)
+                || matches!(head, "gladly" | "lovely"))
                 && answer.is_some()
                 && ["won't", "not", "no", "rather", "alone", "changed my mind"]
                     .iter()
@@ -294,6 +296,7 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
                         | "count me in"
                         | "i like that"
                         | "gladly"
+                        | "lovely"
                 ))
         {
             state = Plan::Agreed;

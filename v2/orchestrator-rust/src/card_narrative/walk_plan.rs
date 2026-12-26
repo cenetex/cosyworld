@@ -45,6 +45,11 @@ pub(super) fn invitation(clause: &str) -> bool {
         act = act.strip_prefix(prefix).unwrap_or(act);
     }
     route(act)
+        || act
+            .strip_prefix("i'll ")
+            .or_else(|| act.strip_prefix("i will "))
+            .and_then(|line| line.strip_suffix(" with you"))
+            .is_some_and(route)
 }
 
 pub(super) fn departure(clause: &str) -> bool {
@@ -102,6 +107,10 @@ mod tests {
             ),
             ("Ready for a walk?", "Lead on, Vale."),
             (
+                "I’ll walk behind the station with you, Pip.",
+                "Lovely, Vale—let’s ask the keeper how to light my lamp.",
+            ),
+            (
                 "Shall we follow the keeper behind the station?",
                 "Yes, let’s follow them behind the station.",
             ),
@@ -119,6 +128,7 @@ mod tests {
             for repeat in [
                 "I’d love that too, Pip—let’s walk behind the station.",
                 "The lamp’s ready; let’s see what’s behind the station.",
+                "Want to walk behind the station together, Pip?",
             ] {
                 assert_eq!(
                     check.for_publication(repeat, true),
