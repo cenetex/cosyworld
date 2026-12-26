@@ -119,6 +119,18 @@ function firstArrival(world, location) {
   );
 }
 
+function continuesTalk(world, actor, target, location) {
+  const previous = world.log.findLast(e => !e.generated && e.kind === "action" &&
+    e.turn < world.turn && e.locationId === location && e.verb === "talk" &&
+    e.actorId === actor && e.targetId === target);
+  if (!previous) return false;
+  return world.log.filter(e => e.generated && !e.silent && e.kind === "dialogue" &&
+    e.locationId === location && e.turn < world.turn &&
+    [actor, target].every(id => e.actorId === id || (e.witnesses ?? e.cast)?.includes(id)))
+    .slice(-6)
+    .some(e => e.turn === previous.turn && e.seq > previous.seq && e.actorId === target);
+}
+
 export function speechOccasions(world, cast) {
   const actor = currentActor(world);
   const played = playedEntry(world);
@@ -153,6 +165,7 @@ export function speechOccasions(world, cast) {
       talkWantReveal(world, actor, target) !== null ||
       resentment(world, target, actor) > 0 ||
       talkDisclosure ||
+      continuesTalk(world, actor, target, cast.location) ||
       humanAvatarIds.includes(target) ||
       Boolean(listenerDeal(world, actor)) ||
       Boolean(recitalContext(world, packDefinitions, target)) ||

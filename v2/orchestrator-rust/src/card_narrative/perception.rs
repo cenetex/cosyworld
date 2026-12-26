@@ -70,6 +70,7 @@ pub(super) fn append_blocks(
     };
     let directions = custody::facts(context, id)
         .into_iter()
+        .chain(observations::lamp_oil(context, id).map(|oil| oil.fact().to_string()))
         .chain(super::dialogue_memory::observations(context, entity))
         .map(|line| (Section::Directions, line));
     let present: Vec<_> = custody::carrying(context, entity)
@@ -164,11 +165,14 @@ fn states(context: &Context, id: &str, listener: Option<&str>) -> Vec<String> {
         let Some(item) = outcome.items.iter().find(|i| i.id == entity) else {
             continue;
         };
-        let whose = if item.holder == id {
+        if !custody::visible_item(context, id, entity) {
+            continue;
+        }
+        let whose = if item.holder == context.location {
+            "The".to_string()
+        } else if item.holder == id {
             "My".to_string()
-        } else if Some(item.holder.as_str()) == listener
-            && custody::visible_holder(context, id, entity).is_some()
-        {
+        } else if Some(item.holder.as_str()) == listener {
             format!("{}'s", name(&item.holder))
         } else {
             continue;

@@ -894,7 +894,8 @@ fn speech_prompts_carry_the_recent_talk_and_answer_one_line() {
     }
     let chat = conversation::chat(&c, &c.entities[0], Part::Line);
     assert_eq!(chat.len(), conversation::CHAT_LINES);
-    assert_eq!(chat[0], "Pip said: \"Somewhere with better light.\"");
+    assert_eq!(chat[0], "I said: \"Will you show me the far shore?\"");
+    assert_eq!(chat[1], "Pip said: \"Only if you bring the lamp.\"");
     c.conversation.truncate(4);
     // Repeats are still caught from what the speaker said before.
     let check = Check::new(&c, &c.entities[0], Part::Line);
