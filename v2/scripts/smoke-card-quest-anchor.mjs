@@ -37,6 +37,7 @@ try {
     await page.waitForTimeout(900);
     await page.evaluate(() => {
       const tracked = window.tracked = { worst: 0, samples: 0, states: {} };
+      const reachByOwner = new Map();
       const sample = () => {
         for (const el of document.querySelectorAll("#hand .quest-fold:not([hidden]), #hand .want-frame:not([hidden], [data-want=arcanum]) > .want-card")) {
           const fold = el.classList.contains("quest-fold");
@@ -50,6 +51,8 @@ try {
           const expected = Math.min(20, Math.max(10, owner.offsetHeight * .08));
           // Remove the quest's own tilt and slide to check its attachment to the owner.
           const pose = new DOMMatrix(getComputedStyle(fold ? el : frame).transform);
+          // The last visible quest in hand order sits closest to its owner.
+          if (!fold) reachByOwner.set(owner.dataset.card, frame.offsetWidth + 4 - pose.m41);
           if (frame.dataset.fanCount) {
             const center = new DOMPoint(0, -el.offsetHeight / 2).matrixTransform(pose);
             const gap = (q.left + q.right) / 2 - center.x - o.left;
@@ -62,9 +65,7 @@ try {
           const inset = fold ? el.offsetTop : q.top - o.top - pose.m42;
           const gap = fold ? pose.m41 : o.left - q.right + pose.m41 + pose.m21 * el.offsetHeight;
           const rim = el.dataset.owner ? 8 : 18;
-          // A returning face must never jump back out to its full width.
-          const pickedWidth = tracked.states[owner.dataset.card + "-picked"];
-          const reach = pickedWidth ? pickedWidth / 2 : el.offsetWidth + 4;
+          const reach = reachByOwner.get(owner.dataset.card) ?? rim;
           const horizontal = !fold ? Math.abs(gap - 4) : el.getAnimations().length
             ? Math.max(0, -reach - gap, gap + rim) : Math.abs(gap + rim);
           const drift = Math.max(horizontal, Math.abs(inset - expected));
@@ -138,6 +139,9 @@ try {
       await tapCard(small, { touch });
       assert.equal(await small.getAttribute("aria-pressed"), "false");
       assert.equal(await page.locator('#hand .want-card[aria-pressed="true"]').count(), 0);
+      await tapCard(small, { touch });
+      assert.equal(await small.getAttribute("aria-pressed"), "true");
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       await clearSelection(page);
       await page.waitForTimeout(420);
     }
