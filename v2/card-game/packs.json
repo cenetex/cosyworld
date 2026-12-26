@@ -22204,7 +22204,7 @@
         },
         "willows-thicket": {
           "name": "Willow Thicket",
-          "text": "The track narrows between wet willow stems. This is where the water-man comes at night to bargain for what the river takes. The track beyond him leads to the Crumbling Bank.",
+          "text": "The track narrows between wet willow stems. From dusk, the water-man comes here to bargain for what the river takes. The track beyond him leads to the Crumbling Bank.",
           "persona": "We are the low willows along the track from the tent to the bank. Our roots leave hollows in the wet sand. The Vodník keeps this stretch of river.",
           "exits": [
             "willows-camp"
@@ -24810,6 +24810,7 @@
       "crossings": [
         {
           "id": "station-ratiradio",
+          "sealed": {},
           "from": "behind-station",
           "to": "ratiradio-staff-kitchen",
           "travelers": "any",
@@ -30362,6 +30363,7 @@
       "crossings": [
         {
           "id": "station-ruby-high-courtyard",
+          "sealed": {},
           "from": "behind-station",
           "to": "ruby-high-courtyard",
           "travelers": "player",

@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import forest from "../v2/card-game/forest.json" with { type: "json" };
 import { cardPlay } from "../v2/card-game/cards.mjs";
 import { knowsFact } from "../v2/card-game/knowledge.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
@@ -189,6 +190,27 @@ function checkReturn(t, method, consequence) {
     );
   } else expect(aftermath).toBe(beat);
 }
+
+it("gives Pip the authored follow-on, which waits for a player at the pond", () => {
+  const then = forest.people.moth.want.then;
+  const [item] = then.step.items;
+  const t = table();
+  enterPond(t);
+  t.hold(item);
+  give(t, item);
+  expect(t.world.actors.moth.want).toMatchObject(then);
+  for (let i = 0; i < 12; i++) t.act(vale, { kind: "wait" });
+  expect(t.world.actors.moth.want).toMatchObject(then);
+  expect(t.world.items[item].holder).toBe("moth");
+  t.reload();
+  ask(t, item);
+  drop(t, vale, item, then.target);
+  expect(t.signal.discovered).toBe(true);
+  expect(t.world.actors.moth.want).toBeFalsy();
+  take(t, vale, item);
+  give(t, item);
+  expect(t.world.items[item].holder).toBe("moth");
+});
 
 it("borrows Pip's Lamp and calls the ship by the original signal", () => {
   const t = table();

@@ -365,6 +365,14 @@ const heldWant = (s, authored) => {
   };
 };
 
+function followOn(s, id, met) {
+  const first = forest.people[id]?.want;
+  if (!first?.then || questTerms(heldWant(s, first)) !== questTerms(met)) return null;
+  const want = heldWant(s, first.then);
+  return validTarget(s, want.kind, want.target) && !lostOf(s, want) &&
+    !questMet(s, id, want, null, null) ? want : null;
+}
+
 // A resident's staged wants (rules 133): of the entries of its `wants` list
 // that can be taken now, the one with the lowest seeded hash of (resident,
 // entry, day); the authored order only breaks a tie. Eligible means `when`
@@ -1026,7 +1034,7 @@ function commitMet(s, id, api, met, held = null, { openedBox = false } = {}) {
   if (api.player(id) || a.under) releaseQuest(a, want);
   else a.want = null;
   if (!api.player(id) && !a.want) {
-    const staged = a.doom && !a.fate ? null : stagedNext(s, id, want);
+    const staged = a.doom && !a.fate ? null : stagedNext(s, id, want) ?? followOn(s, id, want);
     if (staged) setWant(a, staged);
     else a.content = true;
   }

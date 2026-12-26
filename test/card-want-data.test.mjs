@@ -48,7 +48,13 @@ describe("want data", () => {
       Object.fromEntries(hub.map((id) => [id, forest.people[id].want])),
     ).toEqual({
       vale: undefined,
-      moth: { kind: "item", target: "lamp", lit: true, tradeFor: "cloth" },
+      moth: {
+        kind: "item",
+        target: "lamp",
+        lit: true,
+        tradeFor: "cloth",
+        then: { kind: "place", target: "pond", step: { verb: "lay", items: ["lamp"] } },
+      },
       keeper: {
         kind: "place",
         target: "pond",
@@ -213,6 +219,7 @@ describe("want data", () => {
 
   it("validates a pack resident's want", () => {
     const pack = structuredClone(packDefinitions[0]);
+    delete pack.avatars.badger.wants;
     const ok = [
       { kind: "item", target: hubIds.items[0] },
       { kind: "place", target: pack.avatars.badger.place },
