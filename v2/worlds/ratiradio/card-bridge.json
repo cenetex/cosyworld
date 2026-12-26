@@ -14,6 +14,7 @@
   "crossings": [
     {
       "id": "station-ratiradio",
+      "sealed": {},
       "from": "behind-station",
       "to": "ratiradio-staff-kitchen",
       "travelers": "any",

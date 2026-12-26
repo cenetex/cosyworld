@@ -14,6 +14,7 @@
   "crossings": [
     {
       "id": "station-ruby-high-courtyard",
+      "sealed": {},
       "from": "behind-station",
       "to": "ruby-high-courtyard",
       "travelers": "player",

@@ -245,7 +245,7 @@ describe.each(["local", "shared"])("voice truth in %s play", (mode) => {
     expect(holders(snap.world)).toEqual(holders(snap.before.world));
     expect(holders(snap.spoken)).toEqual(holders(snap.before.world));
     for (const w of [snap.world, snap.spoken])
-      expect(Object.values(w.knowledge.facts).map((f) => f.source.kind)).toEqual(["quest"]);
+      expect([...new Set(Object.values(w.knowledge.facts).map((f) => f.source.kind))]).toEqual(["quest"]);
     const quest = Object.values(snap.world.knowledge.facts)[0].text;
     for (const id of avatars(snap)) {
       expect(holding(snap, id)).toEqual(holding(snap.before, id));

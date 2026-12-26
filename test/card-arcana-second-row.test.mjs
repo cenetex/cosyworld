@@ -238,7 +238,7 @@ describe("the second row, played in a created world", () => {
         (a) => a.kind === verb && (a.item === target || a.target === target),
       );
     }
-    expect(Object.keys(s.opened).length).toBe(3);
+    expect(Object.keys(s.opened).length).toBe(4);
     expect(proved(s)).toEqual([]);
     expect(reward(s)).toBe(false);
     s = act(s, { kind: "drop", item: id("raven-figurine") });

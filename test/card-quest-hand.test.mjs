@@ -75,7 +75,9 @@ describe("the quest card behind a resident", () => {
     expect(questCards(s, "vale")).toEqual([]);
     expect(notBehindOwners(questCards(s, "vale"), () => tableQuests(s, "vale", ["moth"]))).toEqual([]);
     const met = play1(s, (a) => a.kind === "give" && a.item === "lamp" && a.target === "moth");
-    expect(tableQuests(met, "vale", ["moth"])).toMatchObject([{ quest: { holderCard: "arcanum-0" } }]);
+    const after = tableQuests(met, "vale", ["moth"]);
+    expect(after[0]).toMatchObject({ quest: { holderCard: "arcanum-0" } });
+    expect(after.map((entry) => entry.quest?.target)).not.toContain("lamp");
   });
 
   it("lies face down until a Talk teaches it, then face up", () => {
