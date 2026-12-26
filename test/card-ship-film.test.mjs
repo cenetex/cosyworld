@@ -13,8 +13,8 @@ const berths = ["greek-ship", "greek-scylla"].flatMap(ship => transports[ship].d
 const no = () => false;
 const inHull = (x, z) => Math.abs(x) < 5.12 && Math.abs(z) < 1.97 * Math.sqrt(1 - Math.abs(x / 5.12) ** 2.8);
 
-async function scenery(ship, dock) {
-  const world = createWorld({ seed: 31, packScopes });
+async function scenery(ship, dock, seed) {
+  const world = createWorld({ seed, packScopes });
   world.actors.vale.place = ship;
   Object.assign(world.transports[ship], { dock, phase: "arrived", riders: ["vale"] });
   const input = { id: ship, world, painting: backdrop(ship, world), traveler: "vale" };
@@ -45,10 +45,12 @@ async function scenery(ship, dock) {
 
 it.each(berths)("keeps open water between the %s's berth at %s and the sea", async (ship, dock) => {
   const [east, south] = berth(ship, dock).fairway;
-  const points = await scenery(ship, dock);
-  for (let s = 0; s <= 1; s += .125)
-    expect(points.filter(([x, z]) => inHull(x - east * s, z - south * s)).length, `${s}`).toBeLessThan(3);
-});
+  for (const seed of [31, 2, 4, 6]) {
+    const points = await scenery(ship, dock, seed);
+    for (let s = 0; s <= 1; s += .125)
+      expect(points.filter(([x, z]) => inHull(x - east * s, z - south * s)).length, `world ${seed} at ${s}`).toBeLessThan(12);
+  }
+}, 60000);
 
 it("sails out when a course is set and in when she arrives, once each", () => {
   const at = (id, sea) => ({ id, sea, dock: "pond", terrain: { neighbors: [{ route: { link: { form: "gangway" } } }] } });

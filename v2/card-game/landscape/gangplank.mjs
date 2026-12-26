@@ -9,7 +9,7 @@ const berths = new Map([
   ["greek-piraeus", { fairway: [-9, -0.8], offset: [0, -0.15, -5.56], quay: [[0, -2.55]], deck: astern }],
   ["greek-harbor", { fairway: [10, 0.9], offset: [2, -0.28, 1.25], quay: [[0, -1.35], [1.1, -1.65], [1.1, -2.35]], deck: astern }],
   // The Scylla's docks: each berth is clear of the dock's own rocks, sheds and boats.
-  ["greek-pagasae", { fairway: [-8.2, -4.7], offset: [-4, -0.15, -6], quay: [[-4, -1], [-4, -2.55]], deck: astern }],
+  ["greek-pagasae", { fairway: [-7.4, -4.2], offset: [-4, -0.15, -6], quay: [[-4, -1], [-4, -2.55]], deck: astern }],
   ["greek-thrace", { fairway: [7.6, -4.4], offset: [4, -0.15, -6], quay: [[4, -1], [4, -2.55]], deck: astern }],
   ["greek-tauris", { fairway: [-3.7, -8], offset: [-4.5, -0.15, -8.8], quay: [[-3.9, -1], [-3.9, -2.55]], deck: astern }],
   ["greek-ajax-landing", { fairway: [4.4, 0], offset: [4, -0.15, -6], quay: [[4, -1], [4, -2.55]], deck: astern }],
@@ -21,7 +21,7 @@ const berths = new Map([
   // beside the jetty's end, bow or stern to it, the plank over her end.
   // The jetty turns at its end to meet the plank square, so the plank's posts
   // stand clear of the walk out along it.
-  ["greek-lemnos", { fairway: [11.5, 1], offset: [5.5, -0.15, 6.4], quay: [[0, 3.4], [0, 6.4], [0.9, 6.4]], deck: [-3.4, 0], pier: true }],
+  ["greek-lemnos", { fairway: [10, 0.9], offset: [5.5, -0.15, 6.4], quay: [[0, 3.4], [0, 6.4], [0.9, 6.4]], deck: [-3.4, 0], pier: true }],
   ["greek-sicily", { fairway: [-9.9, 2.6], offset: [-7.3, -0.15, 6.4], quay: [[0, 3.4], [0, 6.4], [-0.9, 6.4]], deck: [5.2, 0], pier: true }],
   ["greek-egypt-tomb", { fairway: [-7.3, -4.2], offset: [-7.3, -0.15, 6.4], quay: [[0, 3.4], [0, 6.4], [-0.9, 6.4]], deck: [5.2, 0], pier: true }],
   // Black Pond: the ship lies in the open water just off the bank.
@@ -42,6 +42,17 @@ export function berth(a, b) {
   const [ship, dock] = ships.has(a) ? [a, b] : [b, a];
   const moor = ships.has(ship) && berths.get(dock);
   return moor ? { ship, dock, ...moor } : null;
+}
+
+export function onFairway(originOf, u, v) {
+  for (const [dock, { offset, fairway }] of berths) {
+    const [x, , z] = originOf(dock);
+    for (let s = 0; s <= 1; s += .25) {
+      const east = u - x - offset[0] - fairway[0] * s, south = v - z - offset[2] - fairway[1] * s;
+      if (Math.abs(east) < 10.5 && south > -6 && south < 12) return true;
+    }
+  }
+  return false;
 }
 
 // Where the departing scene sits in the destination's frame.

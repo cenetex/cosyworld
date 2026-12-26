@@ -1,5 +1,5 @@
 import { cypress } from "./coast.mjs";
-import { berth } from "./gangplank.mjs";
+import { berth, onFairway } from "./gangplank.mjs";
 import { isVault } from "./portals.mjs";
 import { gateway, standing as standsAt } from "./gateways.mjs";
 import { wayside } from "./waysides.mjs";
@@ -844,7 +844,7 @@ export function countryside(joins, origin, seed, approaches = [], aloftView = fa
       if (++count % 64 === 0) yield;
       const { u, v, a, b, region, sand } = cell;
       if (cell.sky > .02 || cell.slope > 1.25) continue;
-      if (sand && cell.wet && cell.form === "coast" && cell.dist>63 && roll(a,b+21)>.968 && !reserved(u-3,u+4,-1,5,v-3,v+3)) {
+      if (sand && cell.wet && cell.form === "coast" && cell.dist>63 && roll(a,b+21)>.968 && !reserved(u-3,u+4,-1,5,v-3,v+3) && !onFairway(id => worldOrigin(routeSite(id)), u, v)) {
         kit.phase?.(cell.phase);
         const height=1.41+2.69*roll(b,a);
         kit.rock("#536a80",[u,-.19,v],[4.22,height*1.82,3.16],undefined,1,a);
