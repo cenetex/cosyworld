@@ -458,6 +458,11 @@ function talkGoal(world, id, heard) {
     ...(typeof after === "string" && after.startsWith("I want ") && { after: after.replace(/\.$/u, "") }) };
 }
 
+function goalField(world, id, heard) {
+  const goal = talkGoal(world, id, heard);
+  return goal ? { goal } : {};
+}
+
 function talkQuestion(world, id, listener, desire, noticed, rumour, isCovered) {
   const target = desire.avatars[0] ?? desire.items[0];
   if (!target || isCovered?.(target) || !found(world, id, target) || noticed.pull) return null;
@@ -607,7 +612,6 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
       const partner = pair?.includes(id) ? pair.find(other => other !== id) : null;
       const heard = kind === "avatar" && wantHeard(world, played, id, currentActor(world));
       const want = heard ? wantOf(world, id) : null;
-      const intent = partner && speakers.includes(id) && talkGoal(world, id, heard);
       const cause = want && world.actors[id]?.rumours?.find((r) => r.subject === want.target);
       const dreamCard = cast.dream === "glimpse" && id === resting
         ? dreamAt(world, id, cast.dreamTurn)?.card ?? world.actors[id]?.glimpse?.id
@@ -789,7 +793,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
       const noticed = kind === "avatar" && speakers.includes(id) && perception(world, id, {
         speakers, entries: eventEntries, actor: currentActor(world), present, desire, location, isCovered,
       });
-      if (intent && !beforeFirstLight) {
+      if (partner && noticed && want && !beforeFirstLight) {
         const question = talkQuestion(world, id, partner, desire, noticed, cause, isCovered);
         if (question) facts.unshift(question);
       }
@@ -822,7 +826,6 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
             }
           : {}),
         ...(between.entries.length ? { between: between.entries } : {}),
-        ...(intent && { goal: intent }),
         ...(noticed
           ? {
               placeEvidence: isCovered?.(location) ? [] :
@@ -833,6 +836,11 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
       };
     }),
   };
+  if (played?.verb === "talk")
+    for (const entity of context.entities)
+      if (profiles[entity.id].kind === "avatar" && speakers.includes(entity.id))
+        Object.assign(entity, goalField(world, entity.id,
+          wantHeard(world, played, entity.id, currentActor(world))));
   if (remaining) {
     // Published lines are immutable: ask only voices that have not spoken.
     // Current-turn conversation above lets a Talk answer the original words.
