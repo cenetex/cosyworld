@@ -499,6 +499,15 @@ describe("The Willows", () => {
     expect(canoe(world)).toBe(false);
   });
 
+  it("meets the vodník before nightfall, without waiting out the whole day", () => {
+    const world = createWorld({ seed: 7 });
+    world.actors.vale.place = "willows-thicket";
+    world.turn = world.revision = 20;
+    expect(isNight(world)).toBe(false);
+    const dusk = act(world, { kind: "wait" });
+    expect(entityActive(dusk, VODNIK)).toBe(true);
+  });
+
   it("locks the Crumbling Bank day and night, with the vodník on the road by night only", () => {
     const vodnik = pack.avatars[VODNIK];
     expect(vodnik.place).toBe("willows-thicket");
