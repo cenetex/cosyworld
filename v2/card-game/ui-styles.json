@@ -43,7 +43,7 @@
     "#hand .quest-fold:not(:empty) { background: linear-gradient(to right,#141724 var(--quest-rim),transparent var(--quest-rim)),var(--card-back) center / cover no-repeat,#181612; transform: translateX(calc(-1 * var(--quest-rim))) }",
     "#hand .want-card>.quest-level.level-base { color: #f4db9d; font: bold 9px/1 Georgia,serif; left: 50%; translate: -50%; white-space: nowrap }",
     "#hand .want-card>.quest-level.level-base,#hand .want-frame[data-seals]::after { background: #141724; border-radius: 5px; border: 1px solid #d9bb8699; bottom: 2px; color: #f4db9d; font-variant-numeric: tabular-nums; font: 600 10px/1 system-ui,sans-serif; padding: 2px 4px; pointer-events: none; position: absolute; z-index: 3 }",
-    "#hand .want-frame:has(.level-base) .quest-head { margin-bottom: 6px }",
+    "#hand .want-frame:has(.quest-level.level-base) .quest-head { margin-bottom: 6px }",
     "#hand .want-frame:not([data-want=\"arcanum\"]) .quest-head { flex: none; font-size: clamp(10px,calc(var(--card-height) * 0.052),12px); gap: 0; justify-content: center; letter-spacing: 0; line-height: 1.1; padding: 6px 1px 14px; position: relative; text-align: center }",
     "#hand .want-frame:not([data-want=\"arcanum\"]) .quest-screen { top: 32% }",
     "#hand .want-frame:not([data-want=\"arcanum\"])>.card,#hand .quest-fold { border-radius: 7px }",
