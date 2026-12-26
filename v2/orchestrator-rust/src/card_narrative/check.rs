@@ -38,6 +38,17 @@ pub(super) struct Check<'a> {
 }
 
 impl<'a> Check<'a> {
+    pub(super) fn temperature(&self, attempt: u8) -> f64 {
+        let normal = super::route_policy::RoutePlan::temperature(self.part, attempt);
+        if self.part == Part::Line
+            && conversation::station_talk::paths(self.context, self.entity).is_some()
+        {
+            normal * 0.55
+        } else {
+            normal
+        }
+    }
+
     pub(super) fn new(context: &'a Context, entity: &'a Entity, part: Part) -> Self {
         let (limit, sentences) = part.limits();
         let own = name(&entity.id);

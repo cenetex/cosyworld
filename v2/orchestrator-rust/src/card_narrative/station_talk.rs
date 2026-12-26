@@ -42,9 +42,6 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
     let ready = observations::fuel_satisfied(context, id)
         && observations::light_plan(context, id).is_some();
     let routes = paths(context, entity);
-    if !ready && routes.is_none() {
-        return String::new();
-    }
     let mut direction = match &routes {
         Some(ways) if !ways.is_empty() => format!(
             "The only visible paths lead to {}. ",
@@ -53,20 +50,33 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
         Some(_) => "No route is in sight. ".into(),
         None => String::new(),
     };
+    if !ready {
+        return direction;
+    }
+    direction.push_str("The lamp is off. It has all it needs and lights itself in darkness if held in hand. Nobody needs to light or refuel it. Use this silently. Skip greetings and recaps. ");
     let owns = super::already_have(context, entity, "lamp");
     let asked = grounding::acting_avatar(context) != id;
-    let wants = entity.desire.as_ref().is_some_and(|d| d.lit == Some(true));
-    let prior = context.conversation.iter().any(|l| l.actor_id == id);
-    let intent = match (asked,owns,wants) {
-        (true,true,true) => "Decide what you want to do now that you have the lamp. ",
-        (true,false,true) => "Keep your wish for light in mind. Say what you need from this person. ",
-        (true,_,_) => "Answer from your own plans. ",
-        (false,_,_) if custody::visible_holder(context,id,"lamp")==Some(other) =>
-            "Your companion has the lamp now. Ask how you can help or what they plan to do with it. ",
-        (false,true,_) if !prior => "Find out whether your companion wants to carry the lamp or needs your company. ",
-        (false,true,_) if custody::hand_item(context,id)!=Some("lamp") =>
-            "The lamp is put away. Ask who should carry it. ",
-        (false,_,_) => "Take the last decision forward. Ask about the next step or offer your help. ",
+    let wants = entity
+        .desire
+        .as_ref()
+        .is_some_and(|d| d.lit == Some(true) && d.items.iter().any(|item| item == "lamp"));
+    let prior = context
+        .conversation
+        .iter()
+        .any(|l| l.actor_id == other && super::witnessed(entity, l));
+    let holds = custody::visible_holder(context, id, "lamp") == Some(other);
+    let intent = match (asked, owns, wants) {
+        (true, true,true) => "You have what you wanted. Decide where to go or who should lead, and why. ",
+        (true, false, true) => "You want to carry the lamp yourself. Tell them why in your own words. ",
+        (true, _, _) => "Answer from your own plans. A place you hope to reach may have no visible path yet. ",
+        (false, _, _) if prior && holds =>
+            "Your companion has the lamp now. Pick a concrete next step together, building on their last answer. ",
+        (false, _, _) if holds =>
+            "Your companion has the lamp. Ask where they want to take it. ",
+        (false, true, _) if other == "moth" && !prior => "Find out whether they want to carry the lamp. ",
+        (false, true, _) if other == "moth" => "You still have the lamp. Respond to what they asked for with a specific offer. ",
+        (false, _, _) if prior => "Build on their answer. Offer a specific way to help without repeating a settled question. ",
+        (false, _, _) => "Find out where they want to go. ",
     };
     direction.push_str(intent);
     direction
@@ -119,6 +129,52 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
     {
         return false;
     }
+    if lower.split(['.', '?', '!', ';']).any(|sentence| {
+        let conditional = ["if ", "when ", "once ", "until "]
+            .iter()
+            .any(|w| sentence.contains(w));
+        (!conditional
+            && [
+                "lamp's lit",
+                "lamp is lit",
+                "lamp's burning",
+                "lamp is burning",
+            ]
+            .iter()
+            .any(|w| sentence.contains(w)))
+            || [
+                "light it",
+                "light the lamp",
+                "lighting it",
+                "lighting the lamp",
+                "open the oil",
+                "oil's still sealed",
+            ]
+            .iter()
+            .any(|w| mentions(sentence, w))
+                && ![
+                    "no need",
+                    "don't need",
+                    "don't have to",
+                    "doesn't need",
+                    "no one needs",
+                ]
+                .iter()
+                .any(|w| sentence.contains(w))
+            || entity
+                .desire
+                .as_ref()
+                .is_some_and(|d| d.items.iter().any(|item| item == "lamp"))
+                && [
+                    "don't want the lamp",
+                    "don't want to carry the lamp",
+                    "won't carry the lamp",
+                ]
+                .iter()
+                .any(|w| sentence.contains(w))
+    }) {
+        return true;
+    }
     let opener = grounding::acting_avatar(context) == entity.id;
     opener
         && !text.contains('?')
@@ -132,6 +188,46 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
 mod tests {
     use super::super::super::tests::{context, solo_departure};
     use super::*;
+
+    #[test]
+    fn fueled_lamp_needs_a_carrier_not_a_firestarter() {
+        let mut c = context();
+        c.entities[0].desire.as_mut().unwrap().items.clear();
+        c.entities[1].facts = vec!["Paths visible now: Behind the Station.".into()];
+        c.entities[2].facts = vec!["Has oil; unlit.".into()];
+        c.entities[3].desire.as_mut().unwrap().lit = Some(true);
+        let mut o = solo_departure();
+        o.card.kind = "talk".into();
+        o.card.target = Some("moth".into());
+        o.avatars[1].location = "station".into();
+        o.avatars[1].held_item = Some("lamp".into());
+        o.items[0].location = "station".into();
+        o.observations.push(observations::Observation {
+            id: "lamp-flame".into(),
+            value: false,
+        });
+        c.outcome = Some(o);
+        let pip = &c.entities[3];
+        assert!(focus(&c, pip, "vale").contains("who should lead"));
+        for line in [
+            "I need you to light it.",
+            "I’m keeping the lamp and lighting it.",
+            "I don't want the lamp itself.",
+            "You said the lamp’s lit.",
+        ] {
+            assert!(unsupported(&c, pip, line), "{line}");
+        }
+        for line in [
+            "Will you lead until the lamp is lit?",
+            "It'll light itself. I'll go first.",
+            "You don't need to light it.",
+            "I’ll carry it if you lead.",
+        ] {
+            assert!(!unsupported(&c, pip, line), "{line}");
+        }
+        c.entities[2].facts = vec!["Empty; unlit.".into()];
+        assert!(!focus(&c, &c.entities[3], "vale").contains("lights itself"));
+    }
 
     #[test]
     fn travel_stays_on_visible_exits() {
