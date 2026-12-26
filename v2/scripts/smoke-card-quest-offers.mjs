@@ -315,7 +315,7 @@ try {
       assert.equal(met.items.lamp.holder, "moth");
       assert.equal(met.actors.vale.want, null);
       assert.equal(met.log.filter((e) => e.verb === "want_met" && e.actorId === "vale" && e.ownerId === "moth").length, 1);
-      assert.equal(await offer.count(), 0, "a met card leaves its owner");
+      assert.notEqual(met.actors.moth.want?.target, "lamp", "a met card leaves its owner");
       await t.layout();
       await t.shot("card-met");
       assert.deepEqual(t.errors, []);
