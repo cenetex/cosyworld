@@ -66,7 +66,7 @@ def finish(trim, recipe):
     glasses = "spectacles" in details
 
     # One soft lock and a finer one ahead of each ear, rooted below hat rims.
-    short = recipe["hair"] in ("short", "crop", "coils")
+    short = recipe["hair"] in ("short", "crop", "coils", "spiky")
     curl, turns = {"wisps": (0.25, 0.8), "ringlets": (0.75, 1.7), "twists": (0.5, 1.2)}[kind]
     curl *= 0.5 if short else 1
     # Glasses push the roots back under the swept hair, clear of the arms.
