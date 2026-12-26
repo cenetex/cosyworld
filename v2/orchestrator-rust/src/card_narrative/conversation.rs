@@ -645,28 +645,32 @@ pub(super) fn strategy(fact: &str) -> bool {
 /// you write is what you say aloud." did not work.
 pub(super) const SAY_ALOUD: &str = "Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something.";
 pub(super) const OPEN_TALK: &str = "Speak directly to them. Ask one specific question or make an offer based on what you know. Leave their answer to them. One short sentence.";
-pub(super) const ANSWER_TALK: &str = "Reply aloud to the person who spoke. Answer in your own words and add one concrete detail from your own needs or experience. If unsure, ask. One or two short sentences.";
+pub(super) const ANSWER_TALK: &str = "Reply aloud to the person who spoke. Answer in your own words. Bring up your own need or condition, even if you disagree. If unsure, ask. One or two short sentences.";
 const NANO_DELIVERY: &str = "Say your line. If delivery matters, you can start with (I whisper.), (I sigh.), or (I laugh.).";
 pub(super) const FOLLOW_UP: &str =
     "You wait a moment. What do you add to what you just said? One short sentence.";
 
-fn direction(context: &Context, entity: &Entity) -> &'static str {
-    let Some(card) = context.outcome.as_ref().map(|o| &o.card) else {
-        return SAY_ALOUD;
-    };
-    if context.channel || card.kind != "talk" || context.elysium_introducer.is_some() {
-        return SAY_ALOUD;
+/// Who I am, then the one command, for a speaking voice. A body-language or
+/// emoji voice keeps its own reply shape.
+fn system(context: &Context, entity: &Entity) -> String {
+    let voice = super::system_voice(entity, Part::Line);
+    if voice.starts_with("You are ") {
+        let actor = super::grounding::acting_avatar(context);
+        let talk = context.outcome.as_ref().filter(|o| {
+            !context.channel
+                && context.elysium_introducer.is_none()
+                && o.card.kind == "talk"
+                && (actor == entity.id || o.card.target.as_deref() == Some(&entity.id))
+        });
+        let cue = match talk {
+            Some(_) if heard(context, entity).is_some() => ANSWER_TALK,
+            Some(_) if actor == entity.id => OPEN_TALK,
+            _ => SAY_ALOUD,
+        };
+        format!("{voice} {cue}")
+    } else {
+        voice
     }
-    let actor = super::grounding::acting_avatar(context);
-    if entity.id == actor && heard(context, entity).is_none() {
-        return OPEN_TALK;
-    }
-    if (entity.id == actor || card.target.as_deref() == Some(&entity.id))
-        && heard(context, entity).is_some()
-    {
-        return ANSWER_TALK;
-    }
-    SAY_ALOUD
 }
 
 pub(super) fn messages(context: &Context, entity: &Entity) -> super::Prompt {
@@ -676,19 +680,22 @@ pub(super) fn messages(context: &Context, entity: &Entity) -> super::Prompt {
     ]
     .join("\n\n");
     let lone = lone(context, entity);
-    let mut system = super::system_voice(entity, Part::Line);
-    if !lone && system.starts_with("You are ") {
-        let cue = direction(context, entity);
-        let delivery =
-            context.shared_voice_delivery && entity.id != super::grounding::acting_avatar(context);
-        if !delivery || cue != SAY_ALOUD {
+    let mut system = if lone {
+        super::system_voice(entity, Part::Line)
+    } else {
+        system(context, entity)
+    };
+    if context.shared_voice_delivery
+        && entity.id != super::grounding::acting_avatar(context)
+        && kind(&entity.id, "avatar")
+        && super::expression::of(entity) == super::expression::Mode::Speech
+    {
+        if let Some(voice) = system.strip_suffix(SAY_ALOUD) {
+            system.truncate(voice.len());
+        } else {
             system.push(' ');
-            system.push_str(cue);
         }
-        if delivery {
-            system.push(' ');
-            system.push_str(NANO_DELIVERY);
-        }
+        system.push_str(NANO_DELIVERY);
     }
     if context.elysium_introducer.as_deref() == Some(entity.id.as_str()) {
         system.push(' ');

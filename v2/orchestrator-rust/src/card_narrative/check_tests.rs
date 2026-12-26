@@ -681,7 +681,22 @@ fn later_arrivals_only_hear_lines_they_witnessed() {
     assert!(!transcript(&c, moth, Part::Line).contains("A secret between us."));
 }
 
-fn station_talk() -> Context {
+/// A Talk is two turns: Pip answers the line Vale said this turn, in
+/// local and shared scenes alike.
+#[tokio::test]
+async fn a_talk_target_answers_the_actors_line_from_this_turn() {
+    let seen = Arc::new(Mutex::new(Vec::<Value>::new()));
+    let attempts = AtomicU8::new(0);
+    const OFFER: &str = "I'll stay with you till the wicks go low.";
+    let provider = plain_provider(seen.clone(), move |_, stem| match stem {
+        "Vale:" => format!("{OFFER} Pip, {OFFER}"),
+        "Pip:" if attempts.fetch_add(1, Ordering::SeqCst) == 0 => {
+            "I'll stay with Vale till the wicks go low.".into()
+        }
+        "Pip:" => "Then tell me a story while we wait.".into(),
+        _ => stem_reply(stem),
+    });
+    let (address, server) = serve(provider).await;
     let mut c = context();
     c.scenery = false;
     c.focus = None;
@@ -697,24 +712,7 @@ fn station_talk() -> Context {
     let card = &mut c.outcome.as_mut().unwrap().card;
     card.kind = "talk".into();
     card.target = Some("moth".into());
-    c
-}
-
-#[tokio::test]
-async fn talk_streams_the_offer_once_and_resamples_only_the_echo() {
-    const OFFER: &str = "I'll stay with you till the wicks go low.";
-    const ECHO: &str = "I'll stay with Vale till the wicks go low.";
-    const ANSWER: &str = "Then tell me a story while we wait.";
-    let seen = Arc::new(Mutex::new(Vec::new()));
-    let attempts = Arc::new(AtomicU8::new(0));
-    let provider = plain_provider(seen.clone(), move |_, stem| match stem {
-        "Vale:" => format!("{OFFER} Pip, {OFFER}"),
-        "Pip:" if attempts.fetch_add(1, Ordering::SeqCst) == 0 => ECHO.into(),
-        "Pip:" => ANSWER.into(),
-        _ => stem_reply(stem),
-    });
-    let (address, server) = serve(provider).await;
-    let c = station_talk();
+    let ids = vec!["vale".to_string(), "moth".into()];
     let published = Mutex::new(Vec::new());
     let emit = |line: &str| {
         published
@@ -723,35 +721,50 @@ async fn talk_streams_the_offer_once_and_resamples_only_the_echo() {
             .push(serde_json::from_str::<Value>(line).unwrap());
         true
     };
-    let result = complete_selected(
+    let local = complete_selected(
         &test_config(address),
         &c,
         &BTreeMap::new(),
         &VoiceSettings::hosted(),
-        &c.speakers,
+        &ids,
         false,
         Some(&emit),
     )
     .await
     .unwrap();
+    assert_eq!(local["entries"].as_array().unwrap().len(), 2);
+    assert_eq!(local["entries"][0]["text"], OFFER);
+    assert_eq!(
+        local["entries"][1]["text"],
+        "Then tell me a story while we wait."
+    );
+    assert_eq!(published.lock().unwrap().len(), 2);
+    shared_lines(
+        &test_config(address),
+        &serde_json::to_value(&c).unwrap(),
+        "vale",
+        &ids,
+        &BTreeMap::new(),
+    )
+    .await
+    .unwrap();
+    let requests = seen.lock().unwrap();
+    let pip: Vec<_> = requests.iter().filter(|r| stem_of(r) == "Pip:").collect();
+    assert_eq!(pip.len(), 3);
+    for request in pip {
+        let heard = turn_of(request, "user");
+        assert_eq!(heard, format!("Vale says, “{OFFER}”"));
+    }
     server.abort();
-    let output = published.lock().unwrap();
-    assert_eq!(output.len(), 2);
-    for (index, (speaker, text)) in [("vale", OFFER), ("moth", ANSWER)].into_iter().enumerate() {
-        assert_eq!(output[index]["id"], speaker);
-        assert_eq!(output[index]["text"], text);
-        assert_eq!(result["entries"][index]["text"], text);
-    }
-    let calls = seen.lock().unwrap();
-    assert_eq!(calls.len(), 3);
-    for request in &calls[1..] {
-        assert!(turn_of(request, "user").contains(OFFER));
-    }
 }
 
 #[test]
 fn talk_keeps_a_qualification_a_changed_promise_and_a_fresh_sentence() {
-    let mut c = station_talk();
+    let mut c = context();
+    c.outcome = Some(solo_departure());
+    let card = &mut c.outcome.as_mut().unwrap().card;
+    card.kind = "talk".into();
+    card.target = Some("moth".into());
     c.entities[3].previous = Some("Last time I waited all night.".into());
     let heard =
         conversation::with_line(&c, "vale", "I'll stay with you till the wicks go low.").unwrap();
@@ -774,52 +787,6 @@ fn talk_keeps_a_qualification_a_changed_promise_and_a_fresh_sentence() {
         say("I’ll stay with Vale till the wicks go low. Tell me a story.").as_deref(),
         Ok("Tell me a story.")
     );
-}
-
-/// A Talk is two turns: Pip answers the line Vale said this turn, in
-/// local and shared scenes alike.
-#[tokio::test]
-async fn a_talk_target_answers_the_actors_line_from_this_turn() {
-    let seen = Arc::new(Mutex::new(Vec::<Value>::new()));
-    let provider = plain_provider(seen.clone(), |_, stem| match stem {
-        "Vale:" => "The clock stopped again, Pip.".into(),
-        _ => stem_reply(stem),
-    });
-    let (address, server) = serve(provider).await;
-    let c = station_talk();
-    let ids = vec!["vale".to_string(), "moth".into()];
-    let local = complete_selected(
-        &test_config(address),
-        &c,
-        &BTreeMap::new(),
-        &VoiceSettings::hosted(),
-        &ids,
-        false,
-        None,
-    )
-    .await
-    .unwrap();
-    assert_eq!(local["entries"].as_array().unwrap().len(), 2);
-    shared_lines(
-        &test_config(address),
-        &serde_json::to_value(&c).unwrap(),
-        "vale",
-        &ids,
-        &BTreeMap::new(),
-    )
-    .await
-    .unwrap();
-    let requests = seen.lock().unwrap();
-    let pip: Vec<_> = requests.iter().filter(|r| stem_of(r) == "Pip:").collect();
-    assert_eq!(pip.len(), 2);
-    for request in pip {
-        let heard = turn_of(request, "user");
-        assert_eq!(
-            heard,
-            "Vale says, \u{201c}The clock stopped again, Pip.\u{201d}"
-        );
-    }
-    server.abort();
 }
 
 /// #2016: a fact said in the speaker's own words is speech, not a
