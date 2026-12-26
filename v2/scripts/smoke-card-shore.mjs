@@ -719,8 +719,10 @@ async function meetings() {
             a.x+a.width/2 < innerWidth*.48 && b.x+b.width/2 > innerWidth*.52) shots.talk = true;
       }
       const kind = stage.dataset.shoreMeeting;
+      const [mover, host] = pair.map(el => !!el.dataset.traversing);
+      if (kind === "talk" && traversing() || kind === "give" && host) results.gaps++;
       if (kind && !results.walking.includes(kind) && gap() < apart * .8 &&
-          pair.every(el => el.dataset.traversing)) results.walking.push(kind);
+          mover && host === (kind === "fight")) results.walking.push(kind);
       if (kind === "give") {
         const wine = document.querySelectorAll('#cast .portrait-held-item[data-item="greek-wine-skin"]');
         if (wine.length !== 1 || !wine[0].checkVisibility({ opacityProperty: true, visibilityProperty: true }))
@@ -729,7 +731,7 @@ async function meetings() {
           const center = el => { const r = el.getBoundingClientRect(); return r.x + r.width/2; };
           const [a,b] = pair.map(center);
           const fraction = (center(wine[0]) - a) / (b - a);
-          const walking = pair.every(el => el.dataset.traversing);
+          const walking = mover;
           const held = walking && fraction < .3 ? "vale" : walking && fraction > .7 ? "guard" :
             !walking && Math.abs(fraction - .5) < .04 ? "contact" : null;
           if (held && results.wine.at(-1) !== held) results.wine.push(held);
@@ -770,8 +772,7 @@ async function meetings() {
     }
     assert.equal(await gate.locator("[data-shore-meeting]").count(), 0);
     if (kind === "talk") {
-      await playMeeting(gate, kind, () =>
-        window.meetingShots.talk && window.exchangeTest.walking.includes("talk"));
+      await playMeeting(gate, kind, () => window.meetingShots.talk);
     } else if (kind === "attack") {
       await gate.evaluate(() => { delete window.meetingShots.fight; });
       await playMeeting(gate, kind, () =>
@@ -803,7 +804,7 @@ async function meetings() {
       assert.equal(await gate.locator('[data-shore-model="greek-guard"] .portrait-held-item').getAttribute("data-item"), wine);
   }
   const { strikes, ...exchange } = await gate.evaluate(() => window.exchangeTest);
-  assert.deepEqual(exchange, { gaps: 0, walking: ["talk", "give", "fight"], wine: ["vale", "contact", "guard"] });
+  assert.deepEqual(exchange, { gaps: 0, walking: ["give", "fight"], wine: ["vale", "contact", "guard"] });
   assert.deepEqual(strikes.map(s => s.phase), ["strike", "impact", "strike", "impact"]);
   for (const i of [0, 2]) {
     const strike = strikes[i], impact = strikes[i + 1];
@@ -817,7 +818,7 @@ async function meetings() {
   }
   await gate.locator('[data-shore-shot]').waitFor({state:'detached'});
   await gate.close();
-  console.log("Both actors approached for Talk, Give and Fight. The Wine changed hands once at contact.");
+  console.log("Talk stayed put, only the giver walked over, and both closed in to fight. The Wine changed hands once at contact.");
 }
 async function trades() {
   const trade = await scene(decodeSave(gateSave), undefined, softwareGpu);
@@ -847,7 +848,7 @@ async function trades() {
         else {
           const [a,b] = pair.map(center), gap = separation();
           const [x,y] = items.map(([item]) => (center(item)-a)/(b-a));
-          const walking = pair.every(el => el.dataset.traversing);
+          const walking = !!pair[0].dataset.traversing && !pair[1].dataset.traversing;
           const phase = walking && gap < apart*.9 && gap > apart*.55
             ? x < .4 && y > .6 ? "approach" : x > .6 && y < .4 ? "return" : null
             : !walking && gap < apart*.4 && x > .55 && y < .45 ? "exchange" : null;
