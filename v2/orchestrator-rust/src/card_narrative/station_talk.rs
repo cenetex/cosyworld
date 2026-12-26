@@ -239,6 +239,7 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
             clause
         };
         if conditional(scope)
+            || (topic == Decision::Company && answer.is_some() && walk_plan::redirects(scope))
             || (asking && text.matches('?').count() > 1)
             || ((ready
                 || super::super::framing::agrees(head)

@@ -1,10 +1,28 @@
 use super::{conditional, mentions};
 
+const DESTINATION: &str = " behind the station";
+
 fn route(action: &str) -> bool {
-    let direction = " behind the station";
-    if let Some((movement, tail)) = action.split_once(direction) {
+    if let Some((movement, tail)) = action.split_once(DESTINATION) {
         if (tail.is_empty() || tail.starts_with(" for "))
             && (movement.starts_with("follow ")
+                || ["try ", "find ", "seek ", "look for ", "explore ", "check "]
+                    .iter()
+                    .any(|verb| {
+                        movement.strip_prefix(verb).is_some_and(|place| {
+                            matches!(
+                                place,
+                                "the dark"
+                                    | "the darkness"
+                                    | "somewhere dark"
+                                    | "the trail"
+                                    | "the path"
+                                    | "the tunnel"
+                                    | "the quiet"
+                                    | "the shadows"
+                            )
+                        })
+                    })
                 || matches!(
                     movement,
                     "walk" | "check" | "look" | "explore" | "see what's" | "see what lies"
@@ -13,8 +31,8 @@ fn route(action: &str) -> bool {
             return true;
         }
     }
-    let directed = action.contains(direction);
-    let act = action.replace(direction, "");
+    let directed = action.contains(DESTINATION);
+    let act = action.replace(DESTINATION, "");
     let verb = act
         .trim_end_matches(" together")
         .trim_end_matches(" with me");
@@ -94,19 +112,50 @@ pub(super) fn follow_on(line: &str, listener: &str) -> bool {
         })
 }
 
+pub(super) fn redirects(line: &str) -> bool {
+    [
+        "lead the way",
+        "let's go",
+        "let's walk",
+        "let's head",
+        "let's wander",
+    ]
+    .iter()
+    .any(|verb| {
+        line.split_once(verb).is_some_and(|(_, tail)| {
+            [" to ", " toward ", " towards ", " into "]
+                .iter()
+                .any(|preposition| tail.starts_with(preposition))
+        })
+    })
+}
+
 pub(super) fn accepts(clause: &str, line: &str, listener: &str) -> bool {
-    if follow_on(line, listener) {
-        return true;
-    }
     if !unqualified(line) {
         return false;
     }
-    let act = clause.strip_prefix("then ").unwrap_or(clause);
-    act.starts_with("let's ") && departure(act)
-        || matches!(
-            act,
-            "lead on" | "i'll follow" | "i'll follow you" | "after you" | "i'm with you"
-        )
+    let commits = |part: &str| {
+        let act = part.strip_prefix("then ").unwrap_or(part);
+        let movement = act.strip_suffix(DESTINATION).unwrap_or(act);
+        act.starts_with("let's ") && departure(act)
+            || matches!(
+                movement,
+                "lead on"
+                    | "lead the way"
+                    | "you lead"
+                    | "you go first"
+                    | "i'll follow"
+                    | "i'll follow you"
+                    | "after you"
+                    | "i'm with you"
+            )
+    };
+    commits(clause)
+        || follow_on(line, listener)
+        || line.split(['.', '!', ';', '—', '–']).skip(1).any(|part| {
+            let part = part.trim();
+            commits(part.strip_suffix(&format!(", {listener}")).unwrap_or(part))
+        })
 }
 
 #[cfg(test)]
@@ -225,6 +274,48 @@ mod tests {
     }
 
     #[test]
+    fn a_joint_destination_and_walking_order_settle_the_walk() {
+        let c = lamp_talk();
+        for (offer, reply) in [
+            (
+                "Then let’s try the dark behind the station, Pip.",
+                "A sensible test, Vale; lead the way behind the station.",
+            ),
+            (
+                "Let’s explore the tunnel behind the station.",
+                "Right. I'll follow you.",
+            ),
+            (
+                "Shall we seek the darkness behind the station?",
+                "You go first, Vale.",
+            ),
+        ] {
+            let proposed = with_line(&c, "vale", offer).unwrap();
+            let agreed = with_line(&proposed, "moth", reply).unwrap();
+            assert!(focus(&agreed, &agreed.entities[0], "moth").contains("agreed to walk together"));
+            let check = Check::new(&agreed, &agreed.entities[0], Part::Line);
+            assert_eq!(
+                check.for_publication(
+                    "The lamp’s packed away, Pip; shall we walk behind the station?",
+                    true
+                ),
+                Err("repeat")
+            );
+            assert!(!reopens(
+                &agreed,
+                &agreed.entities[0],
+                "Let’s try the dark at the pond."
+            ));
+            let changed = with_line(&agreed, "moth", "I've changed my mind.").unwrap();
+            assert!(!reopens(
+                &changed,
+                &changed.entities[0],
+                "Shall we walk together?"
+            ));
+        }
+    }
+
+    #[test]
     fn a_counteroffer_is_not_an_agreement() {
         let c = lamp_talk();
         let offer = with_line(&c, "vale", "Shall we walk behind the station?").unwrap();
@@ -234,6 +325,11 @@ mod tests {
             "Let's go, if the lamp lights.",
             "Let's go?",
             "Let's go, Keeper.",
+            "No, Vale. You go first.",
+            "Fine, but only if you lead the way.",
+            "All right. Lead the way to the pond.",
+            "Yes. Let's walk toward the harbour instead.",
+            "Good idea. Lead the way, Keeper.",
         ] {
             let next = with_line(&offer, "moth", answer).unwrap();
             assert!(
