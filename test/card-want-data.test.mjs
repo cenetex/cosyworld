@@ -53,7 +53,7 @@ describe("want data", () => {
         target: "lamp",
         lit: true,
         tradeFor: "cloth",
-        then: { kind: "place", target: "pond", step: { verb: "lay", items: ["lamp"] } },
+        then: { kind: "place", target: "pond", step: { verb: "lay", items: ["lamp"] }, before: "pond-greek-harbor" },
       },
       keeper: {
         kind: "place",
