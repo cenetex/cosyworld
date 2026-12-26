@@ -409,7 +409,7 @@ fn unsupported_item_condition(text: &str, context: &Context, speaker: &str) -> b
         let condition = ["warm", "hot", "warms", "heats", "scalding", "damp", "wet"]
             .into_iter()
             .find(|w| super::mentions(line, w));
-        let Some(condition) = heat else { return false };
+        let Some(condition) = condition else { return false };
         let claim = ["is ", "'s ", "feels ", "still ", "gets ", "it "]
             .iter()
             .any(|lead| line.contains(&format!("{lead}{condition}")));
