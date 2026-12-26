@@ -942,8 +942,21 @@ fn talk_is_speech_and_respects_the_hands_in_the_scene() {
         "I light my lamp and ask—",
         "I steady it in my palm and ask: what do you remember?",
         "I talk: Empty station.",
+        "Pip—",
+        "I look at Vale with my head tilting, then chirp. What do you want, Vale?",
+        "We need light. They gesture at the darkness ahead.",
     ] {
         assert_eq!(check.verdict(line, true), Err("talk narration"), "{line}");
+    }
+    for line in [
+        "I empty the Oil flask into the Lamp and light it. It burns. I hand the Lamp to Vale.",
+        "I hand the Lamp to Vale.",
+    ] {
+        assert!(super::super::framing::narrates_talk(line));
+        assert!(
+            matches!(check.verdict(line, true), Err("custody" | "talk narration")),
+            "{line}"
+        );
     }
     for line in [
         "The oil's right there, in Pip's hands.",
@@ -955,6 +968,8 @@ fn talk_is_speech_and_respects_the_hands_in_the_scene() {
         "The Lamp is in Pip’s hands.",
         "Is the oil in Pip’s hands?",
         "Can I ask you something?",
+        "Can I light the Lamp?",
+        "I handed it back yesterday.",
         "I'll carry it if you like.",
     ] {
         assert!(check.verdict(line, true).is_ok(), "{line}");
