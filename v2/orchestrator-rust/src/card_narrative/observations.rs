@@ -139,6 +139,37 @@ pub(super) fn lamp_oil(context: &Context, speaker: &str) -> Option<Oil> {
     if !super::custody::visible_item(context, speaker, "lamp") {
         return None;
     }
+    oil_fact(context, speaker)
+}
+
+pub(super) fn stowed_lamp(context: &Context, speaker: &str) -> bool {
+    let Some(scene) = context.outcome.as_ref() else {
+        return false;
+    };
+    if context.channel
+        || scene.card.kind != "talk"
+        || context.location != "station"
+        || context
+            .concealed
+            .iter()
+            .chain(&context.covered)
+            .any(|id| id == "lamp")
+    {
+        return false;
+    }
+    scene.items.iter().any(|item| {
+        item.id == "lamp"
+            && item.holder != speaker
+            && item.location == context.location
+            && scene.avatars.iter().any(|a| {
+                a.id == item.holder
+                    && a.location == context.location
+                    && a.held_item.as_deref() != Some("lamp")
+            })
+    })
+}
+
+fn oil_fact(context: &Context, speaker: &str) -> Option<Oil> {
     let facts = |id: &str| {
         context
             .entities
@@ -322,12 +353,16 @@ fn oil_requested(context: &Context, speaker: &str) -> bool {
 }
 
 pub(super) fn fuel_satisfied(context: &Context, speaker: &str) -> bool {
+    lamp_oil(context, speaker).is_some_and(|oil| enough_for_talk(context, speaker, oil))
+}
+
+fn enough_for_talk(context: &Context, speaker: &str, oil: Oil) -> bool {
     !context.channel
         && context
             .outcome
             .as_ref()
             .is_some_and(|o| o.card.kind == "talk")
-        && matches!(lamp_oil(context, speaker), Some(Oil::Present))
+        && matches!(oil, Oil::Present)
         && !oil_requested(context, speaker)
 }
 
@@ -468,7 +503,13 @@ pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool
     if unsupported_temperature(text, context, speaker) {
         return false;
     }
-    if let Some(oil) = lamp_oil(context, speaker) {
+    let stowed = stowed_lamp(context, speaker);
+    let fuel = if stowed {
+        oil_fact(context, speaker)
+    } else {
+        lamp_oil(context, speaker)
+    };
+    if let Some(oil) = fuel {
         let holds = super::custody::hand_item(context, speaker) == Some("lamp");
         let lighting = context
             .entities
@@ -482,10 +523,18 @@ pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool
         let lower = text.to_lowercase();
         if !matches!(oil, Oil::Empty)
             && (lower.contains("empty lamp")
+                || lower.contains("once it's filled")
+                || lower.contains("once it’s filled")
                 || lower.contains("lamp is empty")
                 || lower.contains("lamp's empty"))
             && ![
-                "if ", "when ", "once ", "until ", "was ", "isn't ", "is not ",
+                "if ",
+                "when ",
+                "once it's empty",
+                "until ",
+                "was ",
+                "isn't ",
+                "is not ",
             ]
             .iter()
             .any(|cue| lower.contains(cue))
@@ -494,15 +543,15 @@ pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool
         }
         if !oil.matches(text, holds, lighting)
             || !matches!(oil, Oil::Empty) && premature_refill(text, context, speaker)
-            || fuel_satisfied(context, speaker) && redundant_fuel_plan(text, context, speaker)
+            || enough_for_talk(context, speaker, oil) && redundant_fuel_plan(text, context, speaker)
         {
             return false;
         }
     }
     definitions().iter().all(|d| {
-        if super::kind(&d.entity, "item")
-            && !super::custody::visible_item(context, speaker, &d.entity)
-        {
+        let check_item = (stowed && d.id == "lamp-flame")
+            || super::custody::visible_item(context, speaker, &d.entity);
+        if super::kind(&d.entity, "item") && !check_item {
             return true;
         }
         d.current(context).is_none_or(|value| {

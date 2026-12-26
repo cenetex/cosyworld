@@ -94,6 +94,10 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
         Some(_) => "You're at the station. No route is in sight. ".into(),
         None => String::new(),
     };
+    if observations::stowed_lamp(context, id) {
+        direction.push_str("Answer from your own plans and preferences. You cannot inspect other people's belongings. Leave equipment, fuel and bargains out of your answer. ");
+        return direction;
+    }
     if !ready {
         return direction;
     }
@@ -208,8 +212,10 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
     {
         return true;
     }
-    if !observations::fuel_satisfied(context, &entity.id)
-        || observations::light_plan(context, &entity.id).is_none()
+    let stowed = observations::stowed_lamp(context, &entity.id);
+    if !stowed
+        && (!observations::fuel_satisfied(context, &entity.id)
+            || observations::light_plan(context, &entity.id).is_none())
     {
         return false;
     }
@@ -218,7 +224,7 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
     } else {
         custody::visible_holder(context, &entity.id, "lamp")
     };
-    if holder.is_some_and(|who| who != entity.id)
+    if (stowed || holder.is_some_and(|who| who != entity.id))
         && lower.split(['.', '!', '?', ';']).any(|part| {
             let held = part
                 .trim()
@@ -323,6 +329,51 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
 mod tests {
     use super::super::super::tests::{context, solo_departure};
     use super::*;
+
+    #[test]
+    fn a_stowed_lamp_constrains_plans_without_disclosing_its_fuel() {
+        let mut c = context();
+        c.entities[0].desire.as_mut().unwrap().items.clear();
+        c.entities[2].facts = vec!["Has oil; unlit.".into()];
+        c.entities[3].desire.as_mut().unwrap().lit = Some(true);
+        let mut scene = solo_departure();
+        scene.card.kind = "talk".into();
+        scene.card.target = Some("moth".into());
+        scene.avatars[0].holding = vec!["lamp".into(), "cloth".into()];
+        scene.avatars[1].holding.clear();
+        scene.avatars[1].location = "station".into();
+        scene.avatars[1].travel = None;
+        for item in &mut scene.items[..2] {
+            item.location = "station".into();
+            item.holder = "vale".into();
+        }
+        scene.observations.push(observations::Observation {
+            id: "lamp-flame".into(),
+            value: false,
+        });
+        c.outcome = Some(scene);
+        for hand in [None, Some("cloth".into())] {
+            c.outcome.as_mut().unwrap().avatars[0].held_item = hand;
+            let pip = &c.entities[3];
+            assert!(observations::lamp_oil(&c, "moth").is_none());
+            assert!(observations::light_plan(&c, "moth").is_none());
+            let check = super::super::super::Check::new(&c, pip, super::super::super::Part::Line);
+            for line in ["Yes, Vale—I’d love to carry the lamp, though I still need to find oil to light it.", "Can you fill the lamp with oil now?", "I'll carry it if you light it first.", "I want to see what the Lamp does once it's filled."] {
+                assert!(check.for_publication(line,true).is_err(),"{line}");
+            }
+            assert!(check
+                .for_publication("I'll carry it if you stay close.", true)
+                .is_ok());
+        }
+        let before = focus(&c, &c.entities[3], "vale");
+        c.entities[2].facts = vec!["Empty; unlit.".into()];
+        assert_eq!(before, focus(&c, &c.entities[3], "vale"));
+        assert!(observations::talk_matches(
+            "Could you find oil for the lamp?",
+            &c,
+            "moth"
+        ));
+    }
 
     #[test]
     fn fueled_lamp_needs_a_carrier_not_a_firestarter() {
