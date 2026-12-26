@@ -118,9 +118,10 @@ describe("boxes the Greek and RatiRadio content credits", () => {
     }
     expect(withKeepsakes).toEqual(without);
     expect(without).toEqual({
-      total: 4,
+      total: 5,
       paid: 0,
       gains: {
+        "take ratiradio-station-key": 1,
         "take ratiradio-red-beanie": 1,
         "drop ratiradio-thermos": 1,
         "talk ratiradio-rati": 1,

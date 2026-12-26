@@ -24809,6 +24809,7 @@
       "crossings": [
         {
           "id": "station-ratiradio",
+          "sealed": {},
           "from": "behind-station",
           "to": "ratiradio-staff-kitchen",
           "travelers": "any",
@@ -30298,6 +30299,7 @@
       "crossings": [
         {
           "id": "station-ruby-high-courtyard",
+          "sealed": {},
           "from": "behind-station",
           "to": "ruby-high-courtyard",
           "travelers": "player",

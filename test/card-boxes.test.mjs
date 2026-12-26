@@ -364,7 +364,7 @@ describe("credit for opening a box", () => {
         ["take", id("station-key")],
         ["move", "station"],
         ["move", "behind-station"],
-        ["move", id("staff-kitchen")],
+        ["move", id("staff-kitchen"), id("staff-kitchen")],
         ["drop", id("station-key")],
         ["take", id("red-beanie"), id("dispatch-window")],
         ["take", id("thermos")],
@@ -401,6 +401,7 @@ describe("credit for opening a box", () => {
           id("dispatch-window"),
           id("listening-room"),
           id("raven"),
+          id("staff-kitchen"),
         ].sort(),
       );
     } finally {
@@ -530,4 +531,39 @@ describe("the saved record of opened boxes", () => {
     ).toBe(true);
     expect(flagsOf(world, "greek-drama")).toBeDefined();
   });
+});
+
+describe("shut doors behind the station", () => {
+  const doors = packDefinitions.flatMap((pack) =>
+    pack.crossings.filter((c) => c.from === "behind-station" && c.sealed),
+  );
+  const keyOf = (conditions) => {
+    for (const c of conditions) {
+      if (c.kind === "holding") return c.item;
+      const found = c.conditions && keyOf(c.conditions);
+      if (found) return found;
+    }
+  };
+  it.each(doors.map((door) => [door.id, door]))(
+    "%s shows locked, names its key, and opens with it from either side",
+    (id, door) => {
+      const key = keyOf(door.requires);
+      for (const seed of [1, 23, 77]) {
+        const world = createWorld({ seed });
+        world.actors.vale.place = door.from;
+        const box = () =>
+          boxesAt(world, door.from).find((b) => b.id === door.to);
+        expect(box()).toMatchObject({ open: false, want: { target: key } });
+        world.items[key].holder = "vale";
+        expect(box().open).toBe(true);
+        world.items[key].holder = door.to;
+        expect(box().open).toBe(true);
+        const back = packDefinitions
+          .flatMap((pack) => pack.crossings)
+          .find((c) => c.from === door.to && c.to === door.from);
+        expect(back.requires).toEqual([]);
+      }
+    },
+  );
+  it("covers both doors", () => expect(doors).toHaveLength(2));
 });
