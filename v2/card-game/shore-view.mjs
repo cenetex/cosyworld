@@ -511,9 +511,10 @@ export function createShoreView({
   let axis = 0, cutFrom = null, landed = false, reactTimer;
   function converse(now) {
     const cue = state.meeting;
-    const here = state.actors.filter(a => !a.leaving && a.pose !== "sleep" && placement.get(a.figure)?.point).map(a => a.id);
+    const here = state.actors.filter(a => !a.leaving && placement.get(a.figure)?.point).map(a => a.id);
+    const asleep = state.actors.filter(a => a.pose === "sleep").map(a => a.id);
     const wasTalking = state.talk;
-    state.talk = talks.update({ perf: live, pair: talkPair(live, state.frame, here), now, reduced: state.reduced,
+    state.talk = talks.update({ perf: live, pair: talkPair(live, state.frame, here, asleep), asleep, now, reduced: state.reduced,
       blocked: !!walk || !state.company || stage.hasAttribute("data-combat") || (cue && cue.kind !== "talk") });
     clearTimeout(reactTimer);
     if (state.talk?.due != null) reactTimer = setTimeout(schedule, state.talk.due + 20);
