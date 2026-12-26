@@ -97,6 +97,10 @@ import { renderWeather } from "./weather-view.mjs";
 
 export const CARD_BACK = "./assets/card-back.webp";
 const UNKNOWN_SIGHT = { path: "Unknown path", person: "Unknown person", item: "Unknown item" };
+const questBack = quest =>
+  (quest.instruction && !quest.holderCard) || quest.talk === "locked"
+    ? TAROT_LOCKED_BACK
+    : quest.turnable ? TAROT_BACK : tarotBack(quest.face, quest.dream);
 const levelLabel = quest => `Level ${romanLevel(quest.level)}`;
 const cardBackImage = (src = CARD_BACK) => `url("${imageUrl(src, "card")}")`;
 
@@ -744,7 +748,7 @@ export function createHandCards({
     head.append(
       setCardLabel(
         node("span", undefined, "quest-verb"),
-        quest.holderCard ? verb : questHeading(quest) ?? verb,
+        questHeading(quest) ?? verb,
       ),
       node(
         "span",
@@ -798,7 +802,7 @@ export function createHandCards({
     );
     el.append(
       Object.assign(node("img", undefined, "card-back"), {
-        src: imageUrl(tarotBack((quest.instruction && !quest.holderCard) || quest.talk === "locked" ? "locked" : quest.face, quest.dream), "card"),
+        src: imageUrl(questBack(quest), "card"),
         ...(quest.dream && quest.choice ? { decoding: "sync", fetchPriority: "high" } : {}),
         alt: "",
         draggable: false,
@@ -908,7 +912,7 @@ export function createHandCards({
     if (!quest) return;
     fold.style.setProperty(
       "--card-back",
-      cardBackImage(tarotBack(quest.face, quest.dream)),
+      cardBackImage(questBack(quest)),
     );
     fold.style.setProperty(
       "--tier-color",
