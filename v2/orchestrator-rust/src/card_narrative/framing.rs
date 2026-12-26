@@ -126,8 +126,21 @@ fn listed(list: &str, word: Option<&String>) -> bool {
     word.is_some_and(|word| list.split_whitespace().any(|w| w == word))
 }
 
+pub(super) fn reports_listener(text: &str, listener: &str) -> bool {
+    let listener = listener.to_lowercase();
+    text.to_lowercase()
+        .split(['.', '!', '?', ';'])
+        .any(|sentence| {
+            sentence.trim().strip_prefix(&listener).is_some_and(|tail| {
+                [" says ", " tells me ", " asks me "]
+                    .iter()
+                    .any(|verb| tail.starts_with(verb))
+            })
+        })
+}
+
 pub(super) fn echoes_reply(heard: &str, reply: &str, from: &str, to: &str) -> bool {
-    if heard.contains('?') || reply.contains('?') {
+    if reply.contains('?') {
         return false;
     }
     const LIGHT: &str = "i me my mine i'm i'll i've i'd you your yours you're you'll you've you'd \
@@ -173,6 +186,18 @@ pub(super) fn echoes_reply(heard: &str, reply: &str, from: &str, to: &str) -> bo
         }
     }
     let same = common[answer.len()];
+    if heard.contains('?') {
+        return said.len() >= 5
+            && answer.len() >= 5
+            && answer.iter().filter(|w| !said.contains(w)).count() <= 1
+            && same >= 3
+            && !answer.iter().any(|w| {
+                matches!(
+                    w.as_str(),
+                    "because" | "first" | "later" | "tomorrow" | "after" | "before"
+                )
+            });
+    }
     same >= 3
         && same * 2 >= said.len()
         && answer.len() <= same + 2
@@ -278,6 +303,16 @@ mod tests {
     #[test]
     fn talk_echoes_leave_room_for_answers_and_changes_of_mind() {
         let echo = |a, b| super::echoes_reply(a, b, "Vale", "Pip");
+        let question = "Can the Black cloth cover the lamp without smothering it?";
+        assert!(echo(
+            question,
+            "I can cover the lamp with the Black cloth without smothering it, Vale."
+        ));
+        assert!(!echo(
+            question,
+            "I wouldn't risk it. What do you want to hide?"
+        ));
+        assert!(!echo(question, "Yes, if we leave a gap."));
         let warning = "Thanks, Pip. Just mind the glass—it's hot.";
         assert!(echo(
             warning,

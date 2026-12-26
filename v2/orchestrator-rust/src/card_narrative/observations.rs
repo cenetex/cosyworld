@@ -211,7 +211,7 @@ impl Oil {
     }
 }
 
-fn lamp_heat(text: &str) -> bool {
+fn assumes_flame(text: &str) -> bool {
     let lower = text.to_lowercase().replace('’', "'");
     let mut part = false;
     lower
@@ -225,15 +225,27 @@ fn lamp_heat(text: &str) -> bool {
             let subject = any("lamp glass wick oil");
             let refers = part && words.contains(&"it");
             part = subject;
-            (subject || refers)
-                && !sentence.ends_with('?')
-                && !any("if when once might could may maybe was said not isn never will")
-                && words.windows(2).any(|pair| {
-                    matches!(pair[0], "is" | "s" | "feels" | "too" | "still" | "getting")
-                        && "hot warm scalding heated heating burning glowing"
-                            .split_whitespace()
-                            .any(|word| word == pair[1])
-                })
+            if any("when once might could may maybe was said not isn never will")
+                || (any("if") && !sentence.contains("see if"))
+            {
+                return false;
+            }
+            let ongoing = words.windows(2).any(|pair| {
+                matches!(
+                    pair,
+                    ["stays" | "stay" | "keep" | "still", "lit"]
+                        | ["stays" | "keep" | "still", "burning"]
+                )
+            });
+            (ongoing && (subject || refers || any("flame wick")))
+                || (subject || refers)
+                    && !sentence.ends_with('?')
+                    && words.windows(2).any(|pair| {
+                        matches!(pair[0], "is" | "s" | "feels" | "too" | "still" | "getting")
+                            && "hot warm scalding heated heating burning glowing"
+                                .split_whitespace()
+                                .any(|word| word == pair[1])
+                    })
         })
 }
 
@@ -265,7 +277,7 @@ pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool
                     && if value {
                         asks_to_light(text)
                     } else {
-                        lamp_heat(text)
+                        assumes_flame(text)
                     })
         })
     })
@@ -468,6 +480,7 @@ mod tests {
             "Thanks, Pip. Just mind the glass—it's hot.",
             "I'll mind the glass. I know it's hot from the oil.",
             "The lamp is warm.",
+            "I'll cover it and we'll see if the flame stays lit.",
             "I'll hand you a spare wick from my pocket. Want it?",
             "Where's the key to the box?",
             "I have a spare match.",
@@ -480,6 +493,7 @@ mod tests {
             "I want a warm lamp.",
             "It's hot in here.",
             "When the lamp burns, its glass might get hot.",
+            "Once the lamp is burning, can you keep it lit?",
             "The glass isn't hot.",
             "Let's check the wick.",
             "Could we find a spare wick?",
