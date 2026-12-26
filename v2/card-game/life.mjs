@@ -63,7 +63,7 @@ export function stayingWith(s, actor) {
   );
 }
 // First-person awareness for speech: keepsakes and present company.
-export function lifeFacts(s, actor) {
+export function lifeFacts(s, actor, listener = null) {
   const life = lifeOf(s, actor);
   if (!life) return [];
   const company = stayingWith(s, actor);
@@ -74,7 +74,7 @@ export function lifeFacts(s, actor) {
         (item) =>
           `${capital(inline(s, life.attachments[item].from))} gave me this ${nameIn(s, item)}. I'm keeping it.`,
       ),
-    ...(company ? [`I'm staying with ${inline(s, company)} for a while.`] : []),
+    ...(company && company !== listener ? [`I'm staying with ${inline(s, company)} for a while.`] : []),
   ];
 }
 

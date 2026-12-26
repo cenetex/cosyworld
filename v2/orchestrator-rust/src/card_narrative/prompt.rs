@@ -170,7 +170,12 @@ fn scene_messages(context: &Context, entity: &Entity, part: Part) -> Prompt {
     ];
     let mut assistant = view.join("\n\n").trim().to_string();
     if matches!(part, Part::Thought | Part::Persona) {
-        assistant = [assistant.as_str(), cue(part)].join("\n\n");
+        let question = if part == Part::Thought {
+            "What did I learn from what happened? What am I still unsure of?"
+        } else {
+            "What does that change about how I see myself? Which part of me still holds true?"
+        };
+        assistant = [assistant.as_str(), question, cue(part)].join("\n\n");
     }
     Prompt {
         system: own.map(|_| system_voice(entity, part)).unwrap_or_default(),
