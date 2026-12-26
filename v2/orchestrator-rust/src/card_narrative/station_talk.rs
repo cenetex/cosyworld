@@ -105,6 +105,14 @@ pub(in super::super) fn needs_contribution(context: &Context, entity: &Entity) -
             .is_some_and(|wish| wish.lit == Some(true))
 }
 
+fn asks_for_lamp(part: &str) -> bool {
+    ["hand", "give", "pass", "lend"].iter().any(|verb| {
+        ["me the lamp", "the lamp to me", "it to me", "me it"]
+            .iter()
+            .any(|object| mentions(part, &format!("{verb} {object}")))
+    })
+}
+
 pub(in super::super) fn pending_request(context: &Context, entity: &Entity) -> bool {
     if context.location != "station"
         || context.channel
@@ -144,9 +152,15 @@ pub(in super::super) fn pending_request(context: &Context, entity: &Entity) -> b
         .split_inclusive(['.', '!', '?', ';'])
         .any(|part| {
             let part = part.trim();
+            if asks_for_lamp(part)
+                && custody::visible_holder(context, &entity.id, "lamp") == Some(&last.actor_id)
+            {
+                return false;
+            }
             part.starts_with("please ")
-                || part.starts_with("i'd like you to ")
-                || part.starts_with("i need you to ")
+                || part.contains("i'd like you to ")
+                || part.contains("i'd like your help ")
+                || part.contains("i need you to ")
                 || (part.ends_with('?')
                     && ["will you", "can you", "could you", "would you"]
                         .iter()
@@ -179,6 +193,13 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
         Some(_) => "You're at the station. No route is in sight. ".into(),
         None => String::new(),
     };
+    let owns = super::already_have(context, entity, "lamp");
+    let holds = custody::visible_holder(context, id, "lamp") == Some(other);
+    if holds {
+        direction.push_str("Your companion has the lamp in hand. The transfer is complete. ");
+    } else if owns && ready && custody::hand_item(context, id) != Some("lamp") {
+        direction.push_str("Your lamp is packed away. ");
+    }
     if pending_request(context, entity) {
         direction.push_str("Answer their request directly. Say what you can do, or explain why you decline. Add a practical detail of your own. ");
         return direction;
@@ -192,7 +213,6 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
     } else {
         return direction;
     }
-    let owns = super::already_have(context, entity, "lamp");
     let asked = grounding::acting_avatar(context) != id;
     let wants = entity
         .desire
@@ -202,26 +222,25 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
         .conversation
         .iter()
         .any(|l| l.actor_id == other && super::witnessed(entity, l));
-    let holds = custody::visible_holder(context, id, "lamp") == Some(other);
     let intent = match (asked, owns, wants) {
         (true, true, true) if settled(context, entity, Decision::Lead) =>
             "Respect any agreement about who goes first. Answer with one personal reason or concern. ",
-        (true, true, true) => "You have the lamp. Decide who should lead and explain what you hope to do along the way. ",
+        (true, true, true) => "You already have the lamp. Speak about a personal concern or an open choice such as who should lead. Leave the equipment and your companion's plans out of your reply. ",
         (true, false, true) => "You want to carry the lamp. Say what that would let you do, or ask your companion for something specific on the walk. ",
         (true, _, _) => "Use your own plans. If the place you want is out of sight, say what you are trying to find out. ",
         (false, _, _) if holds && settled(context, entity, Decision::Lead) =>
-            "Your companion has the lamp now. Leave the walking order settled. Ask what they hope to find or what worries them. ",
+            "Leave the walking order settled. Offer one way to help with what they wanted. ",
         (false, _, _) if prior && holds =>
-            "Your companion has the lamp now. Ask what they need from you on the walk. ",
+            "Use what they already told you. Offer one specific way to help, without asking them to explain again. ",
         (false, _, _) if holds =>
-            "Your companion has the lamp. Ask where they want to take it. ",
+            "Ask where they want to take it. ",
         (false, true, _) if other == "moth" && !prior => "Ask what they would do with the lamp. Let them choose for themselves. ",
         (false, true, _) if other == "moth" => "You still have the lamp. Make a direct offer to hand it over, without another question. ",
         (false, _, _) if prior => "Build on their answer. Offer a specific way to help without repeating a settled question. ",
         (false, _, _) => "Ask what matters to them here. Give them room to choose. ",
     };
     if needs_contribution(context, entity) {
-        direction.push_str("Begin with your own reason, worry, or request. Skip the yes or no. ");
+        direction.push_str("Begin with your own reason, worry, or request. Skip the yes or no. Stop after one new thought. ");
     }
     direction.push_str(intent);
     direction
@@ -306,17 +325,65 @@ pub(in super::super) fn unsupported(context: &Context, entity: &Entity, text: &s
         return true;
     }
     let stowed = observations::stowed_lamp(context, &entity.id);
+    let hand = custody::hand_item(context, &entity.id);
+    let owns = super::already_have(context, entity, "lamp");
+    let visible = custody::visible_holder(context, &entity.id, "lamp");
+    let partner_has = visible.is_some()
+        && visible
+            == context
+                .outcome
+                .as_ref()
+                .and_then(|o| o.card.target.as_deref());
+    if lower.split(['.', '?', '!', ';']).any(|part| {
+        if (owns && asks_for_lamp(part))
+            || (partner_has
+                && [
+                    "here, take the lamp",
+                    "hand you the lamp",
+                    "give you the lamp",
+                    "pass you the lamp",
+                    "here, take it",
+                    "hand it to you",
+                    "give it to you",
+                ]
+                .iter()
+                .any(|s| mentions(part, s))
+                && !["already", "did", "can't", "won't", "not"]
+                    .iter()
+                    .any(|w| mentions(part, w)))
+        {
+            return true;
+        }
+        if !mentions(part, "lamp") {
+            return false;
+        }
+        let hypothetical = [
+            "when", "if", "once", "will", "could", "not", "was", "isn't", "don't",
+        ]
+        .iter()
+        .any(|term| mentions(part, term));
+        !hypothetical
+            && hand != Some("lamp")
+            && (part.contains("lamp in my hand")
+                || part.contains("lamp's in my hand")
+                || part.contains("lamp is in my hand"))
+    }) {
+        return true;
+    }
     if !stowed
         && (!observations::fuel_satisfied(context, &entity.id)
             || observations::light_plan(context, &entity.id).is_none())
     {
         return false;
     }
-    let holder = if super::already_have(context, entity, "lamp") {
+    let holder = if owns {
         Some(entity.id.as_str())
     } else {
-        custody::visible_holder(context, &entity.id, "lamp")
+        visible
     };
+    if lower.contains("lights itself when you hold") && !lower.contains("dark") {
+        return true;
+    }
     if (stowed || holder.is_some_and(|who| who != entity.id))
         && lower.split(['.', '!', '?', ';']).any(|part| {
             let held = part
@@ -584,6 +651,60 @@ mod tests {
         assert!(!super::super::system(&past, &past.entities[0]).contains("Answer their request"));
         next.turn += 1;
         assert!(!super::super::system(&next, &next.entities[0]).contains("Answer their request"));
+    }
+
+    #[test]
+    fn a_completed_handoff_resolves_the_transfer_but_not_a_request_for_support() {
+        let mut c = lamp_talk();
+        c.outcome.as_mut().unwrap().avatars[0].held_item = None;
+        let vale = &c.entities[0];
+        assert!(unsupported(
+            &c,
+            vale,
+            "I'm standing here with the lamp in my hand. What would you do with it?"
+        ));
+        assert!(focus(&c, vale, "moth").contains("packed away"));
+        let c = super::super::with_line(&c, "vale", "What would you do with the lamp?").unwrap();
+        let mut next =
+            super::super::with_line(&c, "moth", "Would you hand it to me for the walk?").unwrap();
+        assert!(pending_request(&next, &next.entities[0]));
+        let scene = next.outcome.as_mut().unwrap();
+        scene.avatars[0].holding.clear();
+        scene.avatars[1].holding = vec!["lamp".into()];
+        scene.avatars[1].held_item = Some("lamp".into());
+        scene.items[0].holder = "moth".into();
+        let vale = &next.entities[0];
+        assert!(!pending_request(&next, vale));
+        assert!(focus(&next, vale, "moth").contains("transfer is complete"));
+        assert!(unsupported(
+            &next,
+            vale,
+            "Here, take the lamp. I'll follow."
+        ));
+        assert!(!unsupported(&next, vale, "Where will you take the lamp?"));
+        assert!(unsupported(
+            &next,
+            vale,
+            "It lights itself when you hold it. Ready?"
+        ));
+        assert!(!unsupported(
+            &next,
+            vale,
+            "It lights itself when you hold it in the dark. Ready?"
+        ));
+        assert!(!observations::talk_matches(
+            "I’d like to check if the lamp’s unlit because it’s out of oil.",
+            &next,
+            "vale"
+        ));
+        assert!(observations::talk_matches(
+            "What if the lamp runs out of oil later?",
+            &next,
+            "vale"
+        ));
+        next.conversation.last_mut().unwrap().text =
+            "It's heavy, and I’d like your help carrying the lamp.".into();
+        assert!(pending_request(&next, &next.entities[0]));
     }
 
     #[test]
