@@ -354,6 +354,30 @@ try {
     await page.screenshot({ path: new URL(`pip-${width}.png`, output).pathname });
     const offer = page.locator('#hand .want-card[data-quest-id="offer:moth"]');
     assert.match(await offer.locator(".card-back").getAttribute("src"), /tarot-back\.(?:avif|webp)/u);
+    if (width === 320) {
+      assert.equal(await offer.getAttribute("aria-pressed"), "false");
+      const title = offer.locator(".quest-verb");
+      const previous = await title.evaluate(verb => {
+        document.documentElement.style.fontSize = "125%";
+        const text = verb.textContent;
+        verb.textContent = "Find a guide to the Clockmaker’s Tower";
+        return text;
+      });
+      await page.screenshot({ path: new URL("pip-title-320.png", output).pathname });
+      assert(await title.evaluate(verb => {
+        const card = verb.closest(".card").getBoundingClientRect();
+        const text = document.createRange();
+        text.selectNodeContents(verb);
+        const lines = [...text.getClientRects()];
+        return verb.checkVisibility({ visibilityProperty: true }) && lines.length > 1 &&
+          verb.scrollWidth <= verb.clientWidth + 1 && verb.scrollHeight <= verb.clientHeight + 1 &&
+          lines.every(r => r.left >= card.left && r.right <= card.right && r.top >= card.top && r.bottom <= card.bottom);
+      }), "all lines of the unselected request fit on the 320px card at 125% type");
+      await title.evaluate((verb, text) => {
+        verb.textContent = text;
+        document.documentElement.style.removeProperty("font-size");
+      }, previous);
+    }
     const target = offer;
     if (motion === "no-preference") await page.evaluate(() => {
       const observer = new MutationObserver(() => {

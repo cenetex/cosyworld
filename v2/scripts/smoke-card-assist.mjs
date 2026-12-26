@@ -60,7 +60,7 @@ try {
       const owner = await page.locator(`#hand [data-card="${id}"]`).boundingBox();
       const quest = await face.boundingBox();
       const overlap = quest.x + quest.width - owner.x;
-      assert(Math.abs(overlap - request.width / 2) < 1, id + " quest overlaps its owner by half the card width");
+      assert(Math.abs(overlap - quest.width / 2) < 1, id + " quest overlaps its owner by half the card width");
       const nameBottom = await page.locator(`#hand [data-card="${id}"] .name`).evaluate(el => {
         const text = document.createRange();
         text.selectNodeContents(el);
