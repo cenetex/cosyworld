@@ -170,7 +170,12 @@ fn scene_messages(context: &Context, entity: &Entity, part: Part) -> Prompt {
     ];
     let mut assistant = view.join("\n\n").trim().to_string();
     if matches!(part, Part::Thought | Part::Persona) {
-        assistant = [assistant.as_str(), cue(part)].join("\n\n");
+        let question = if part == Part::Thought {
+            "What did I learn from what happened? What am I still unsure of?"
+        } else {
+            "What does that change about how I see myself? Which part of me still holds true?"
+        };
+        assistant = [assistant.as_str(), question, cue(part)].join("\n\n");
     }
     Prompt {
         system: own.map(|_| system_voice(entity, part)).unwrap_or_default(),
@@ -184,5 +189,42 @@ fn scene_messages(context: &Context, entity: &Entity, part: Part) -> Prompt {
             true => waking::asked(),
             false => crate::ai_gateway::SILENCE.into(),
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::{tests::context, InnerLife, InnerMoment, Memory};
+    use super::*;
+    #[test]
+    fn reflection_separates_new_evidence_from_earlier_belief() {
+        let mut c = context();
+        let vale = &mut c.entities[0];
+        vale.inner_life = Some(InnerLife {
+            thoughts: vec![InnerMoment {
+                turn: 2,
+                text: "I thought I was alone.".into(),
+                signed: None,
+            }],
+            ..Default::default()
+        });
+        for (turn, text) in [(2, "Vale waited."), (3, "Pip arrived.")] {
+            vale.memories.push(Memory {
+                turn,
+                kind: "event".into(),
+                text: text.into(),
+                seq: None,
+                signed: None,
+            });
+        }
+        let thought = messages(&c, &c.entities[0], Part::Thought).assistant;
+        assert_eq!(thought.matches("Since my last reflection:").count(), 1);
+        assert!(thought.contains("Since my last reflection: Pip arrived."));
+        assert!(thought.contains("I thought I was alone."));
+        assert!(thought.contains("still unsure"));
+        let persona = messages(&c, &c.entities[0], Part::Persona).assistant;
+        assert!(persona.contains("how I see myself"));
+        let pip = messages(&c, &c.entities[3], Part::Line).assistant;
+        assert!(!pip.contains("still unsure") && !pip.contains("I thought I was alone."));
     }
 }

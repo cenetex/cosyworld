@@ -1085,7 +1085,7 @@ async fn speak_with_delivery(
             async move {
                 let request = ChatCompletionRequest {
                     feature: "card_voice",
-                    prompt_version: "card-voice-v7",
+                    prompt_version: "card-voice-v8",
                     capability: link.capability,
                     system: &prompt.system,
                     user: &prompt.user,

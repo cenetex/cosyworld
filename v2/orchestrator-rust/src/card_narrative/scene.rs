@@ -347,6 +347,18 @@ pub(super) fn transcript_sections(
             _ if part == Part::Line && !(context.channel && memory.kind == "event") => continue,
             "expression" => (Section::Earlier, conversation::said(text, &own)),
             _ if lines.iter().any(|(_, line)| *line == event) => continue,
+            _ if part == Part::Thought
+                && entity
+                    .inner_life
+                    .as_ref()
+                    .and_then(|life| life.thoughts.last())
+                    .is_some_and(|last| memory.turn > last.turn) =>
+            {
+                (
+                    Section::Memories,
+                    format!("Since my last reflection: {event}"),
+                )
+            }
             _ => (Section::Memories, format!("I remember: {event}")),
         });
     }
