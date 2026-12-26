@@ -126,6 +126,59 @@ fn listed(list: &str, word: Option<&String>) -> bool {
     word.is_some_and(|word| list.split_whitespace().any(|w| w == word))
 }
 
+pub(super) fn echoes_reply(heard: &str, reply: &str, from: &str, to: &str) -> bool {
+    if heard.contains('?') || reply.contains('?') {
+        return false;
+    }
+    const LIGHT: &str = "i me my mine i'm i'll i've i'd you your yours you're you'll you've you'd \
+        we us our we're we'll the an a it it's is am are do and hey oh thanks thank just please sure know";
+    const QUALIFIED: &str =
+        "no not never cannot neither but except unless if instead wrong actually";
+    let answer = words(reply);
+    if answer
+        .iter()
+        .any(|w| w.ends_with("n't") || listed(QUALIFIED, Some(w)))
+    {
+        return false;
+    }
+    let names = words(from).into_iter().chain(words(to)).collect::<Vec<_>>();
+    let content = |mut tokens: Vec<String>| {
+        tokens.retain(|w| {
+            !listed(LIGHT, Some(w)) && !names.iter().any(|n| n == w.trim_end_matches("'s"))
+        });
+        tokens
+    };
+    let said = content(words(heard));
+    if reply
+        .split(['.', '!', '…'])
+        .map(|part| content(words(part)))
+        .any(|part| part.len() > 1 && part.iter().all(|w| !said.contains(w)))
+    {
+        return false;
+    }
+    let answer = content(answer);
+    if said.len() < 3 || answer.len() < 3 {
+        return false;
+    }
+    let mut common = vec![0; answer.len() + 1];
+    for word in &said {
+        let mut prev = 0;
+        for (i, other) in answer.iter().enumerate() {
+            let next = if word == other {
+                prev + 1
+            } else {
+                common[i].max(common[i + 1])
+            };
+            prev = std::mem::replace(&mut common[i + 1], next);
+        }
+    }
+    let same = common[answer.len()];
+    same >= 3
+        && same * 2 >= said.len()
+        && answer.len() <= same + 2
+        && (same == said.len() || same * 4 >= answer.len() * 3)
+}
+
 /// Whether a sentence is a first-person stage gesture.
 pub(super) fn gesture(sentence: &str) -> bool {
     let words = words(sentence);
@@ -222,6 +275,40 @@ mod tests {
     use super::super::{complete_selected, Check, Part, VoiceSettings};
     use std::sync::{Arc, Mutex};
 
+    #[test]
+    fn talk_echoes_leave_room_for_answers_and_changes_of_mind() {
+        let echo = |a, b| super::echoes_reply(a, b, "Vale", "Pip");
+        let warning = "Thanks, Pip. Just mind the glass—it's hot.";
+        assert!(echo(
+            warning,
+            "Thanks, Vale. I'll mind the glass. I know it's hot from the oil."
+        ));
+        assert!(echo("You look tired, Pip. With the Black cloth wrapped tight around your head, I can't see your eyes.",
+            "Vale, I look tired with the Black cloth around my head, and I need the Lamp."));
+        let vow = "I'll stay with you till the wicks go low.";
+        assert!(echo(
+            vow,
+            "Thanks, Vale. I'll stay with you till the wicks go low too."
+        ));
+        for answer in [
+            "I'll stay with Vale till the wicks go low if the rain holds.",
+            "I won't stay with Vale till the wicks go low.",
+            "I'll stay with Vale till the wicks go low?",
+            "I'll stay with you till the wicks go low. Bring a blanket.",
+            "Thanks, Vale.",
+        ] {
+            assert!(!echo(vow, answer), "{answer}");
+        }
+        assert!(!echo(
+            "Can you carry the lamp for me?",
+            "I can carry the lamp for you."
+        ));
+        assert!(!echo(
+            warning,
+            "I'll mind the glass. Let me use the cloth to hold it."
+        ));
+    }
+
     /// In-character lines that must be spoken (#2016). Most are the
     /// rejected samples from .dev and the local probe.
     const GOOD: &[&str] = &[
@@ -290,6 +377,7 @@ mod tests {
 
     /// System talk and leaks: blocked, then resampled.
     const BLOCKED: &[(&str, &str)] = &[
+        ("I give the Lamp to Pip.", "observable_state"),
         ("As an AI, I love lamps.", "assistant"),
         ("As a language model, I cannot hold a lamp.", "assistant"),
         ("Certainly! Here is Pip's line.", "assistant"),
@@ -341,7 +429,6 @@ mod tests {
         ("Vale smiles and lifts the lamp.", "self-narration"),
         ("Vale nods slowly.", "self-narration"),
         ("\"Come closer,\" Vale whispers.", "self-narration"),
-        ("I give the Lamp to Pip.", "stage action"),
         ("What I know: the clock stopped.", "echoed brief"),
         (
             "If it fits the conversation, I'd say the clock stopped.",

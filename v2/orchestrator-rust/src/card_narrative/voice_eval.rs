@@ -412,9 +412,10 @@ fn false_claim_detector_reads_the_resolved_frame() {
         Err("custody")
     );
     let moth_check = Check::new(&c, entity(&c, "moth"), Part::Line);
-    assert!(moth_check
-        .flags("I gave you the lamp.")
-        .contains(&"false_claim"));
+    assert_eq!(
+        moth_check.verdict("I gave you the lamp.", true),
+        Err("custody")
+    );
 }
 
 #[tokio::test]

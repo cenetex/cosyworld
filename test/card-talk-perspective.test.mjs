@@ -55,3 +55,11 @@ it("keeps the pair’s last exchange ahead of private lines, silent turns and un
   expect(context.conversation.map(l => l.text)).toEqual(["Shared words."]);
   expect(speaker(context, "keeper").between[0].said.map(l => l.text)).toEqual(["Shared words."]);
 });
+
+it("keeps Pip's light requirement private to a revealed lamp even after a handoff", () => {
+  let world = act(station(), { kind: "talk", target: "moth" });
+  world = act(world, { kind: "give", item: "lamp", target: "moth" });
+  world = act(world, { kind: "talk", target: "moth" });
+  expect(speaker(narrativeContext(world), "moth").desire).toMatchObject({ items: ["lamp"], lit: true });
+  expect(speaker(narrativeContext(world, null, id => id === "lamp"), "moth").desire).not.toHaveProperty("lit");
+});
