@@ -128,8 +128,12 @@ enum Plan {
 
 fn walk_invitation(clause: &str) -> bool {
     let invitation = clause.strip_prefix("still ").unwrap_or(clause);
+    let readiness = invitation.strip_prefix("are you ").unwrap_or(invitation);
     clause.ends_with('?')
-        && (clause.ends_with("walk with me?")
+        && (matches!(
+            readiness,
+            "ready to walk?" | "ready for a walk?" | "ready to walk together?"
+        ) || clause.ends_with("walk with me?")
             || [
                 "fancy a walk",
                 "want to take a walk",
@@ -189,6 +193,11 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
         let answer = proposal.take().filter(|(author, _)| *author != mine);
         let text = line.text.to_lowercase().replace('’', "'");
         let clause = text.split(['.', '!', ';']).next().unwrap_or("").trim();
+        let clause = if topic == Decision::Company {
+            clause.split_inclusive('?').next().unwrap_or("")
+        } else {
+            clause
+        };
         if scene.avatars.iter().any(|a| {
             if a.id == listener {
                 return false;
@@ -204,8 +213,29 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
         let who = who.strip_prefix("the ").unwrap_or(&who);
         let clause = clause.strip_prefix(&format!("{who}, ")).unwrap_or(clause);
         let clause = clause.strip_suffix(&format!(", {who}")).unwrap_or(clause);
+        let question = clause
+            .strip_suffix(&format!(", {who}?"))
+            .filter(|_| topic == Decision::Company)
+            .map(|s| format!("{s}?"));
+        let clause = question.as_deref().unwrap_or(clause);
         let has = |term| mentions(clause, term);
-        if ["if", "unless", "maybe", "might"].iter().any(|w| has(w)) {
+        let ready =
+            topic == Decision::Company && matches!(clause, "ready" | "i'm ready" | "i am ready");
+        let asking = topic == Decision::Company && clause.ends_with('?');
+        let scope = if ready || asking {
+            text.as_str()
+        } else {
+            clause
+        };
+        if ["if", "unless", "maybe", "might"]
+            .iter()
+            .any(|w| mentions(scope, w))
+            || (asking && text.matches('?').count() > 1)
+            || (ready
+                && ["but", "not", "no", "won't", "changed my mind"]
+                    .iter()
+                    .any(|w| mentions(scope, w)))
+        {
             continue;
         }
         let relevant = if topic == Decision::Darkness {
@@ -245,7 +275,8 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
             };
             proposal = Some((mine, my_role));
         } else if answer.is_some()
-            && (super::super::framing::agrees(clause)
+            && (ready
+                || super::super::framing::agrees(clause)
                 || matches!(
                     clause,
                     "i'll take you up on that"
@@ -991,6 +1022,58 @@ mod tests {
         assert!(!walk_invitation("who took a walk?"));
         assert!(focus(&yes, &yes.entities[0], "moth").contains("Skip the name"));
         assert!(!focus(&yes, &yes.entities[3], "vale").contains("Skip the name"));
+    }
+
+    #[test]
+    fn a_walk_can_be_settled_before_the_end_of_the_line() {
+        use super::super::with_line;
+        let c = lamp_talk();
+        let offer = with_line(&c, "vale", "Ready to walk? Let's see what's out there.").unwrap();
+        let yes = with_line(
+            &offer,
+            "moth",
+            "Ready, Vale. Let’s walk behind the station.",
+        )
+        .unwrap();
+        let next = with_line(&yes, "vale", "After you, Pip—mind the overgrown path.").unwrap();
+        let next = with_line(
+            &next,
+            "moth",
+            "After you, Vale—overgrown paths are best by moonlight.",
+        )
+        .unwrap();
+        for (i, other) in [(0, "moth"), (3, "vale")] {
+            assert!(focus(&next, &next.entities[i], other).contains("agreed to walk together"));
+        }
+        let walk = |ctx: &Context| plan(ctx, &ctx.entities[0], Decision::Company);
+        let variant = with_line(&c, "vale", "Are you ready for a walk, Pip?").unwrap();
+        assert!(walk(&with_line(&variant, "moth", "I'm ready.").unwrap()) == Plan::Agreed);
+        assert!(walk(&with_line(&offer, "moth", "No, thanks.").unwrap()) == Plan::Declined);
+        for reply in [
+            "Ready?",
+            "Ready if you lead.",
+            "Ready. But only if you lead.",
+            "Not ready.",
+            "Ready, Keeper.",
+        ] {
+            assert!(
+                walk(&with_line(&offer, "moth", reply).unwrap()) != Plan::Agreed,
+                "{reply}"
+            );
+        }
+        for question in [
+            "Ready to walk alone?",
+            "Ready to walk? Or would you rather stay?",
+            "Ready to walk, Keeper? Let's go.",
+            "Ready to walk if it clears?",
+            "Ready to lead?",
+        ] {
+            let offered = with_line(&c, "vale", question).unwrap();
+            assert!(
+                walk(&with_line(&offered, "moth", "Ready.").unwrap()) == Plan::Open,
+                "{question}"
+            );
+        }
     }
 
     #[test]
