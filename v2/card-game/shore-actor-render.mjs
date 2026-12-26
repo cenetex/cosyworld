@@ -2,6 +2,7 @@ import { amber, castPalette } from "./stage-palette.mjs";
 import { portraitCenter } from "./render/seated.mjs";
 import { actorHeight, placement, playable } from "./shore-route.mjs";
 import { expressionTrack } from "./live-expression.mjs";
+import { gaitOf, gaitPose, idleTime, strideStretch } from "./shore-gait.mjs";
 import { shoreRig } from "./shore-rig.mjs";
 import { accessoryKit, wornAccessories } from "./shore-accessories.mjs";
 import { propKit, propMount } from "./shore-props.mjs";
@@ -386,6 +387,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     shaders.set(gl, uniforms(gl));
   const u = shaders.get(gl);
   const roll = model.clips.get("Roll");
+  const gait = gaitOf(id);
   const expressionAt = expressionTrack(id);
   const ink = u.bind(parts);
   const kit = accessoryKit(gl, u.bind, onReady);
@@ -400,7 +402,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     lastLap,
     lastTime,
     resetSecondary = true,
-    glance = 0, light = 0, speech = 0, still = 0, paused = 0, lastYaw = null, posture = {},
+    glance = 0, light = 0, speech = 0, still = 0, paused = 0, lastYaw = null, posture = {}, poise = 0,
     faceNow = null, faceMix = 0, sideNow = null, headNow = [0, 0, 0];
   function renderActor(
     {
@@ -463,7 +465,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
     const planted = steps ? steps.weight * route.stride : 0;
     const walking = 1 - (climb?.weight ?? 0);
     const strength = resting ? 0 : (route?.stride ?? 0) * walking;
-    const stretch = strength * (1 - planted);
+    const stretch = strength * (1 - planted) * (route?.steps ? 1 : strideStretch(id));
     const rawDt = lastTime == null ? 0 : (now - lastTime) / 1000;
     const seconds = Math.min(0.12, Math.max(0, rawDt));
     const snap = reduced || lastTime == null;
@@ -591,13 +593,19 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       model.holding.empty += (lap - model.holding.empty) * (lastLap == null ? 1 : settle(.2));
       lastLap = lap;
     }
-    const grip = model.pose(time, name, prior, mix, resting ? null : acting, reach, {
+    poise += (+!(resting || combat || bust) - poise) * settle(.2);
+    const manner = gaitPose(gait, {
+      poise: poise * walking, time, walk: route ? strength : /^Walk/.test(name) ? prior ? mix : 1 : 0,
+      left: +!(roll || carrying || lamp || model.holding.L), right: +!(roll || model.holding.R),
+    });
+    if (gait && prior) prior = { ...prior, time: idleTime(gait, prior.name, prior.time, reduced) };
+    const grip = model.pose(idleTime(gait, name, time, reduced), name, prior, mix, resting ? null : acting, reach, {
       turn, ray: route?.ray, portraitWeights: faceWeights, faceMix, eyeWeights: eyes,
     }, climb, planted ? { weight: planted, grade: steps.grade, feet: steps.feet.map(foot => {
       const angle = turn - route.yaw, dx = foot.x - route.point.x, dz = foot.z - route.point.z;
       return { pitch: foot.pitch, yaw: foot.heading - angle,
         at: [dx * Math.cos(angle) - dz * Math.sin(angle), foot.y - route.point.y, dz * Math.cos(angle) + dx * Math.sin(angle)] };
-    }) } : null);
+    }) } : null, manner);
     if (resting) {
       resetSecondary = true;
     } else {

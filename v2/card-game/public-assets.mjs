@@ -685,7 +685,7 @@ const files = [
   "shore-actors.mjs", "shore-focus.mjs",
   "shore-route.mjs",
   "shore-combat.mjs", "combat-shots.mjs", "beast-combat.mjs",
-  "shore-rig.mjs", "shore-rest.mjs",
+  "shore-rig.mjs", "shore-gait.mjs", "shore-rest.mjs",
   "shore-actor-render.mjs",
   "shore-accessories.mjs", "shore-wraps.mjs", "shore-hands.mjs",
   "shore-props.mjs",

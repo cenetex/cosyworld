@@ -701,7 +701,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
 
   const hands = handMotion(nodes), arms = armRest(nodes, !!wheels), holding = { L: false, R: false, empty: 0, palm: 0 };
   const mixes = { rotation: new Float64Array(4), translation: new Float64Array(3), scale: new Float64Array(3) };
-  function pose(seconds, name = "Idle", prior = null, mix = 1, combat, reach, camera, climb, steps) {
+  function pose(seconds, name = "Idle", prior = null, mix = 1, combat, reach, camera, climb, steps, gait) {
     if (!joints.length) return null;
     const rest = name === "Sleep" || name === "Repose"
       ? restPose(name, seconds, clips, meshes[0], scale, apron || robe) : null;
@@ -731,6 +731,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       const eased = arms.angles(i), angles = jointsPose?.[nodes[i].name];
       if (eased) bendJoint(world[i], eased);
       if (angles && !(wheels && /^(Hips|Thigh|Shin|Foot)/.test(nodes[i].name))) bendJoint(world[i], angles);
+      if (gait?.[nodes[i].name]) bendJoint(world[i], gait[nodes[i].name]);
       for (const child of nodes[i].children ?? []) visit(child, world[i]);
     }
     for (const root of data.scenes[data.scene ?? 0].nodes) visit(root, rootScale);
