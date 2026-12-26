@@ -307,7 +307,6 @@ export {
 export { rollDepthLoot } from "./world/loot.mjs";
 export { restPlace } from "./world/wild-sanctuaries.mjs";
 export { scatterWildernessLoot } from "./world/wilderness.mjs";
-export { woodlandClue } from "./world/wilderness-spread.mjs";
 export { hasResidentTrust } from "./world/assist-offers.mjs";
 export { assistOffers, assistOffer, levelQuest } from "./world/level-quest.mjs";
 export { accomplishments, arcMemories } from "./world/arc-memory.mjs";
