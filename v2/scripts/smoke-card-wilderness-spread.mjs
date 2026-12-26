@@ -4,10 +4,10 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { launchCardBrowser } from "./card-interaction-browser.mjs";
 import { availableCards } from "../card-game/cards.mjs";
-import { nameOf, wildernessSpread } from "../card-game/rules.mjs";
+import { nameOf, wildernessSpread, woodlandClue } from "../card-game/rules.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createWorld, encodeSave } from "../card-game/world.mjs";
-import { readyActionButton, selectCard } from "./card-browser-helpers.mjs";
+import { readyActionButton, selectCard, settleHand } from "./card-browser-helpers.mjs";
 
 const server = createServer();
 server.listen(0, "127.0.0.1");
@@ -61,6 +61,14 @@ try {
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("cosyworld.reflected-shore.v1.woodland")));
     assert.equal(saved.wilderness.active.vale.spread.prize, expected.prize);
     assert.equal(saved.wilderness.active.vale.spread.unlocked, false);
+    await settleHand(page);
+    await selectCard(page, expected.room, { touch });
+    await readyActionButton(page, "wait").waitFor();
+    const clue = woodlandClue(saved, "vale");
+    assert.ok(clue.includes(nameOf(expected.key)));
+    assert.equal((await page.locator("#action-beat .action-beat-heading").textContent()).trim(), clue);
+    assert.equal(await page.locator("#action-beat .action-beat-note").isVisible(), false);
+    assert.doesNotMatch(await page.locator("#action-beat").innerText(), /waits one turn/i);
     assert.deepEqual(errors, []);
     await page.close();
   }
