@@ -239,6 +239,8 @@ def hair(body, trim, recipe, rng):
     style = recipe["hair"]
     trim.lip = greek_hair.Lip(body)
     trim.jaw = greek_hair.Jaw(body) if bearded(recipe) else None
+    skin = body.faces[(body.faces < body.sections["complexion"][1]).all(1)]
+    trim.skin = local(body.p)[skin].transpose(1, 0, 2)
     tint = rgb(recipe["hairColor"])
     w, h = recipe["face"][:2]
     start, end = body.sections["hair"]

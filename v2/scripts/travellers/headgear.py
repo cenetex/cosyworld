@@ -5,6 +5,7 @@ from math import pi
 import numpy as np
 from clumps import CENTRE, SKULL, ease, outward
 from geometry import local, rgb, rings, unit, world
+from neck import hits
 
 BRONZE, GOLD, RIM = "b07d3c", "e2ae52", "d6a24c"
 
@@ -196,9 +197,9 @@ def helmet(trim, recipe, hair):
         plume(trim, shell, kind)
 
 
-def jowl(recipe):
-    """How far out a strap or cheek guard lies at a height and depth."""
-    w = recipe["face"][0]
+def jowl(trim, recipe, sink=0, clear=0.2):
+    """How far out a strap or cheek guard lies, always clear of the finished cheek."""
+    w, h = recipe["face"][:2]
     rows = np.linspace(-11, 4, 61)
     # Widths at the ear, the cheekbone and beside the mouth, down the face.
     at = [np.interp(rows, [-11, -9, -7, -5, -3, -1, 2, 4], v) for v in (
@@ -209,10 +210,28 @@ def jowl(recipe):
     for _ in range(2):
         at = [np.convolve(np.pad(v, 4, "edge"), np.ones(9) / 9, "valid") for v in at]
 
-    def x(y, z):
+    def usual(y, z):
         ear, bone, lip = (np.interp(y, rows, v) for v in at)
         f = np.clip(z / 3, -1, 2.4)
-        return w * (ear + f * (2 * bone - 1.5 * ear - 0.5 * lip) + f * f * (0.5 * ear - bone + 0.5 * lip))
+        return w * (ear - sink + f * (2 * bone - 1.5 * ear - 0.5 * lip) + f * f * (0.5 * ear - bone + 0.5 * lip))
+
+    high, deep = np.linspace(-11, 4, 31), np.linspace(-0.5, 7, 16)
+    y, z = (v.ravel() for v in np.meshgrid(high, deep, indexing="ij"))
+    skin, *_ = hits(np.stack([0 * y, h * y, z], 1), np.tile([1.0, 0, 0], (len(y), 1)), *trim.skin)
+    push = np.where(skin > 0, np.maximum(0, skin + clear - usual(y, z)), 0).reshape(31, 16)
+    # Widen the lift and then ease it off, so that the plate stays smooth.
+    for blend in (np.max, np.mean):
+        wide = np.pad(push, 1, mode="edge")
+        push = blend([wide[i : i + 31, j : j + 16] for i in range(3) for j in range(3)], 0)
+
+    def x(y, z):
+        a = np.clip((y - high[0]) / (high[1] - high[0]), 0, 29.999)
+        b = np.clip((z - deep[0]) / (deep[1] - deep[0]), 0, 14.999)
+        i, j = a.astype(int), b.astype(int)
+        a, b = a - i, b - j
+        lift = (1 - a) * ((1 - b) * push[i, j] + b * push[i, j + 1]) + a * (
+            (1 - b) * push[i + 1, j] + b * push[i + 1, j + 1])
+        return usual(y, z) + lift
 
     return x
 
@@ -234,7 +253,7 @@ def tuck(parts, w, h, inside, x):
 
 def cheeks(trim, recipe, hair, tone, edge):
     w, h = recipe["face"][:2]
-    x = jowl(recipe)
+    x = jowl(trim, recipe)
     v = np.linspace(0, 1, 10)
     y = 2.4 - 11.0 * v
     front = 5.7 - 0.8 * np.sin(pi * np.clip(v / 0.7, 0, 1)) + 0.5 * ease(0.6, 0.85, v) - 0.6 * ease(0.85, 1, v)
@@ -406,14 +425,14 @@ def hat(trim, recipe, hair):
     band = Shell((w, h), shell.radii - SKULL, ([0, 1.3, pi], [1.03, 1.15, 1.3]), shell.swell)
     trim.cloth[ribbon(trim, band, 0.75, "5a3a26", rise=0.22)] = 0.6
     # The chin cord drops in front of the ears and ties under the jaw.
-    x = jowl(recipe)
+    x, near = jowl(trim, recipe), jowl(trim, recipe, 0.42, 0.1)
     t = np.linspace(0, 1, 16)
     y = 3.4 - 12.6 * t
     z = 3.4 - 1.0 * np.sin(pi * t) - 0.6 * t**2
     inside = lambda yy, zz: 0.8 * np.exp(-(((zz - np.interp(-yy, -y, z)) / 0.6) ** 2)) * ease(-9, -7, yy)
     tuck(hair + beards(trim), w, h, inside, x)
     for sign in (-1, 1):
-        reach = (x(y, z) - 0.42 * w) * np.sqrt(np.maximum(0, 1 - ease(0.78, 1.0, t) ** 1.5))
+        reach = near(y, z) * np.sqrt(np.maximum(0, 1 - ease(0.78, 1.0, t) ** 1.5))
         trim.cord(np.stack([sign * reach, h * y, z], -1), 0.2, "5a3a26", n=5)
 
 

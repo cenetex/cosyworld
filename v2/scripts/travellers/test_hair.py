@@ -13,6 +13,7 @@ from glb import Pattern
 from greek_cast import greek_cast
 from greek_hair import Jaw
 from hair_flow import hair_loose, paint_hair, spiky
+from headgear import jowl
 from neck import hits
 from portrait import accessories, hair, sculpt
 from residents import HEADWEAR, STYLES, resident
@@ -196,6 +197,25 @@ class Hair(unittest.TestCase):
                 front = (skin > 0) & (level < -8.8) & (level > trim.jaw.low + 0.6)
                 self.assertGreater(front.sum(), 10)
                 self.assertGreater((beard - skin)[front].min(), 0.1)
+
+    def test_straps_and_cheek_guards_clear_every_cheek(self):
+        worn = greek_cast([
+            "greek-argive-guard", "greek-attic-guard", "greek-guard", "greek-piraeus-pilot",
+            "greek-story-sophocles-women-of-trachis-second",
+        ])
+        for actor, row in worn.items():
+            with self.subTest(actor=actor):
+                recipe = dict(row, stageSculpt=True)
+                body = Pattern(POND / "vale.glb").panel(0)
+                sculpt(body, recipe)
+                trim = Trim()
+                hair(body, trim, recipe, np.random.default_rng(0))
+                hat = "brim" in recipe["details"]
+                fit = jowl(trim, recipe, 0.42, 0.1) if hat else jowl(trim, recipe)
+                y, z = (v.ravel() for v in np.meshgrid(np.linspace(-8, 1, 25), np.linspace(1, 5, 17)))
+                start = np.stack([0 * y, recipe["face"][1] * y, z], 1)
+                skin, *_ = hits(start, np.tile([1.0, 0, 0], (len(y), 1)), *trim.skin)
+                self.assertGreater((fit(y, z) - skin)[skin > 0].min(), 0.02)
 
     def test_previous_recipes(self):
         # Fingerprint of the four original haircuts and their old slot choices.
