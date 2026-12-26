@@ -566,7 +566,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
             entry.locationId === location &&
             (entry.turn < world.turn || (remaining && entry.turn === world.turn)),
         )
-        .slice(-6)
+        .slice(pair ? -16 : -6)
         .map(({ actorId, text, cast, witnesses, elysiumName }) => ({
           actorId,
           text,
