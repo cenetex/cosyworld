@@ -186,7 +186,6 @@ describe("want data", () => {
       "greek-story-euripides-rhesus-first": { kind: "item", target: "greek-water-jar" },
       "greek-quay-host": { kind: "person", target: "greek-household-witness" },
       "greek-household-witness": { kind: "place", target: "greek-piraeus" },
-      "willows-swede": { kind: "item", target: "willows-map" },
       "willows-vodnik": { kind: "item", target: "willows-pipe", minTrust: 1 },
       "hoppycat-hoppy-cat": {
         kind: "item",
