@@ -149,7 +149,7 @@ describe("shared ship boarding", () => {
       ask(s, "vale").actions.some(
         (a) => a.kind === "move" && a.target === "greek-harbor",
       ),
-    ).toBe(false);
+    ).toBe(true);
     s = course(s, "vale", "pond");
     expect(ask(s, "mara", "play", { action: oldDisembark }).ok).toBe(false);
     s = wait(s, "vale");

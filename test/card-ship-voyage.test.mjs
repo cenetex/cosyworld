@@ -147,10 +147,11 @@ describe("a real voyage", () => {
     let s = setup("pond");
     s = act(s, "vale", "move", "greek-ship");
     expect(state(s)).toMatchObject({ phase: "docked", dock: "pond" });
-    expect(targets(s, "vale", "move")).toEqual([]);
+    expect(targets(s, "vale", "move")).toEqual(["pond"]);
     expect(targets(s, "vale", "course")).toEqual(["greek-harbor"]);
-    expect(availableCards(ask(s, "vale").world)).toContain("greek-harbor");
-    expect(availableCards(ask(s, "vale").world)).not.toContain("pond");
+    expect(availableCards(ask(s, "vale").world)).toEqual(
+      expect.arrayContaining(["greek-harbor", "pond"]),
+    );
     const play = cardPlay(ask(s, "vale").world, ["greek-harbor"]).action;
     expect(play.kind).toBe("course");
     expect(playLabel(play)).toBe("Set course");
@@ -194,7 +195,7 @@ describe("a real voyage", () => {
     });
   });
 
-  it("a rider can stay aboard for the next course; a new boarder cannot step back", () => {
+  it("a rider can stay aboard for the next course; a new boarder can step back ashore", () => {
     let s = setup("pond", true);
     s = act(s, "vale", "move", "greek-ship");
     s = act(s, "vale", "course", "greek-harbor");
@@ -207,7 +208,7 @@ describe("a real voyage", () => {
     s = act(s, "ash", "take", undefined);
     expect(s.items["greek-provisions"].holder).toBe("ash");
     s = act(s, "ash", "move", "greek-ship");
-    expect(targets(s, "ash", "move")).toEqual([]);
+    expect(targets(s, "ash", "move")).toContain("greek-harbor");
     expect(targets(s, "vale", "move")).toEqual(["greek-harbor"]);
     expect(targets(s, "ash", "course")).toEqual(["pond"]);
     expect(targets(s, "vale", "course")).toEqual(["pond"]);
@@ -281,11 +282,13 @@ describe("a real voyage", () => {
     let s = setup("pond", true);
     s = act(s, "vale", "move", "greek-ship");
     expect(transportExits(s, "greek-ship", null, "vale")).toEqual([
+      "pond",
       "greek-harbor",
     ]);
     // Vale knows the Black Pond lane. Piraeus requires provisions aboard.
     expect(transportExits(s, "greek-ship", "@voyage", "vale").sort()).toEqual([
       "greek-harbor",
+      "pond",
     ]);
     // Aboard, they open Piraeus; the jetty's spool opens the jetty beyond.
     // The Far Shores belong to the Scylla, whose docks do not appear aboard the Charybdis.
@@ -293,13 +296,34 @@ describe("a real voyage", () => {
     expect(transportExits(s, "greek-ship", "@voyage", "vale").sort()).toEqual([
       "greek-harbor",
       "greek-piraeus",
+      "pond",
     ]);
     s.items["hoppycat-red-thread-spool"].holder = "greek-ship";
     expect(transportExits(s, "greek-ship", "@voyage", "vale").sort()).toEqual([
       "greek-harbor",
       "greek-piraeus",
       "hoppycat-signal-jetty",
+      "pond",
     ]);
+  });
+});
+
+describe("changing your mind at the dock", () => {
+  it("lets a boarder and an invited companion go back ashore until a course is set", () => {
+    let s = setup("pond");
+    s = act(s, "vale", "move", "greek-ship");
+    s.actors.moth.place = "greek-ship";
+    s = reload(s);
+    expect(targets(s, "vale", "course")).toEqual(["greek-harbor"]);
+    expect(
+      ask(s, "vale").actions.some(
+        (a) => a.kind === "accompany" && a.target === "moth" && a.destination === "pond",
+      ),
+    ).toBe(true);
+    const ashore = act(s, "vale", "move", "pond");
+    expect(ashore.actors.vale.place).toBe("pond");
+    s = act(s, "vale", "course", "greek-harbor");
+    expect(targets(s, "vale", "move")).toEqual([]);
   });
 });
 
@@ -460,7 +484,7 @@ describe("calling the empty ship", () => {
     s = act(s, "vale", "move", deck);
     s = act(s, "mara", "move", deck);
     expect(targets(s, "vale", "course")).toEqual([jetty]);
-    expect(targets(s, "vale", "move")).toEqual([]);
+    expect(targets(s, "vale", "move")).toEqual([piraeus]);
     s = act(s, "mara", "course", jetty);
     expect(state(s).phase).toBe("sea");
     expect(targets(s, "vale", "move")).toEqual([]);

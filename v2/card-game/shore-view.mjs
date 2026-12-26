@@ -19,6 +19,8 @@ import { exposureOf } from "./rules.mjs";
 import { findVistas, surveyScene } from "./vista.mjs";
 import { viewfinder } from "./walk-shots.mjs";
 import { hurryTrip, planTrip, tripAt, tripCourse, tripSteps } from "./walk-trip.mjs";
+import { atBerth, filmVoyage, landfall, voyageFor } from "./voyage-shots.mjs";
+import { carried } from "./realms/ocean.mjs";
 import { stageLight } from "./stage-light-view.mjs";
 import { previewSign, realmPlaces, worldOrigin } from "./realm-routes.mjs";
 import { seesLastStone } from "./landscape/last-stone.mjs";
@@ -164,7 +166,8 @@ export function createShoreView({
     cost = 0,
     time = 0,
     start = 0,
-    walk = false;
+    walk = false,
+    voyage = null;
   const getPalette = () => stageLight(stage).outside;
   const data = new Float32Array(704);
   const shadows = data.subarray(16, 56);
@@ -224,7 +227,13 @@ export function createShoreView({
       if (!stage.hasAttribute("data-combat") && !walk) delete body.handAway;
     }
   }
+  function endVoyage() {
+    if (voyage) delete document.body.dataset.handAway;
+    voyage = null;
+    delete stage.dataset.shoreVoyage;
+  }
   function stop() {
+    endVoyage();
     revealOpening();
     releaseResidents();
     if (gpu) {
@@ -638,7 +647,7 @@ export function createShoreView({
     stage.dispatchEvent(new CustomEvent("shore-set-out", { detail: { ms: walk.plan.ms } }));
   }
   function frameScene(base, now, w, h, floor) {
-    if (walk || (!state.company && stage.hasAttribute("data-combat"))) {
+    if (walk || voyage || (!state.company && stage.hasAttribute("data-combat"))) {
       framing = null;
       state.cut = false;
       state.airFrame = state.frame;
@@ -668,6 +677,23 @@ export function createShoreView({
     const places = fightMarks(homes, state.meeting);
     for (const [id, place] of places ?? []) place.body = bodyOf(id);
     return places && fight.film(state.meeting, now, { places, points, w, h, floor, set: gpu.scenery }) || base;
+  }
+  function sail(now) {
+    if (stage.hasAttribute("data-combat")) voyage.skip = true;
+    if (voyage.start == null) {
+      voyage.start = now;
+      if (voyage.kind === "out") prepareAhead(gpu, state.site, state.site.region.describe(input, cardIsCovered, cardIsClosed), settled());
+    }
+    if (!voyage.skip) document.body.dataset.handAway = "true";
+    stage.dataset.shoreVoyage = voyage.kind;
+    const film = filmVoyage(voyage, state.id, now);
+    if (!film.done) return film;
+    const { kind, dock, skip } = voyage;
+    endVoyage();
+    posed = null;
+    if (kind !== "out") return null;
+    voyage = { kind: "sea", dock, skip };
+    refresh();
   }
   function present() {
     const { width: w, height: h } = canvas;
@@ -708,7 +734,10 @@ export function createShoreView({
     const w = Math.round(width * density),
       h = Math.round(height * density);
     const { region, style, site } = state;
-    state.deck = gpu.rooms?.motion?.(time);
+    const film = voyage && sail(now);
+    if (film === undefined) return;
+    state.voyage = !!film;
+    state.deck = gpu.rooms?.motion?.(time, film?.drift);
     const view = walk || site;
     const dock = document.querySelector(".play-dock");
     const clear = dock && dockTop !== undefined && document.body.dataset.handAway !== "true" && dock.dataset.covered !== "true"
@@ -738,9 +767,10 @@ export function createShoreView({
     const t = step ? step.blend : 1;
     const path = walk?.course ?? walk?.route ?? region;
     const shot = { leg: view.leg, u: step ? step.u : view.u, ...slots };
-    const base = step
+    const still = step
       ? step.shot.camera(step.k, path.mark("vale", shot.leg, shot.u, groupClose(width, height, level)), step.s)
       : wideFrame(path.camera(shot, width, height, level), path.mark("vale", shot.leg, shot.u).y, width, height);
+    const base = film ? film.camera(still) : still;
     if (!walk && framing?.subject && (framing.w !== width || framing.h !== height)) {
       if (state.company) advanceCompany(state, null, base, level, t, rect, cast, now);
       else advance(state, null, base, level, t, rect, cast);
@@ -749,10 +779,11 @@ export function createShoreView({
     converse(now);
     const viewCamera = frameScene(base, now, width, height, level);
     const mark = path.mark("vale", shot.leg, shot.u);
-    const idle = !walk && (!state.meeting || state.meeting.kind === "talk") && !!director.air?.wide && !state.inkShot && !stage.hasAttribute("data-combat");
-    const gaze = tilt(idle && state.night && openSky(state.id, stage.dataset.exposure), now, reduced || state.cut);
+    const idle = !walk && (!state.meeting || state.meeting.kind === "talk") && (!!film || !!director.air?.wide && !state.inkShot) && !stage.hasAttribute("data-combat");
+    const gaze = tilt(idle && state.night && openSky(state.id, stage.dataset.exposure), now, reduced || state.cut) * (film?.rest ?? 1);
     const camera = skyCamera(viewCamera, mark, width, height, level, gaze, walk?.departure?.id ?? state.id);
     if (gaze > 0 && gaze < 1) state.movingLens = true;
+    if (film) state.movingLens = true;
     if (moving && !state.movingLens) posed = null;
     const talking = state.talk || (state.meeting?.kind === "talk" && state.frame?.kind === "pair");
     const approach = state.performance?.phase === "approach" && !!state.frame?.subject;
@@ -814,7 +845,8 @@ export function createShoreView({
       const light = stageLight(stage);
       const palette = state.palette = light.outside;
       state.colorAt(palette, light.hour);
-      const lights = gpu.sampleLights?.(camera, walk ? t : 1, light.hour, time) ?? style.lights;
+      const lamplight = gpu.sampleLights?.(camera, walk ? t : 1, light.hour, time) ?? style.lights;
+      const lights = film && state.deck ? carried(state.deck, lamplight) : lamplight;
       const atmosphere = path.link?.form === "mirror" && path.a.id === "pond" ? walk.source : style;
       water.set(atmosphere.water ?? palette.water);
       air.set(atmosphere.air ?? palette.air);
@@ -862,7 +894,7 @@ export function createShoreView({
       writeShoreLights(data, lamps, state);
       data[135] = Number(state.company && !state.staged && state.night);
       data.set(state.astro, 140);
-      data[139] = walk ? t : 1;
+      data[139] = walk ? t : film ? film.plank : 1;
       gpu.presented = state;
       gpu.darkness = input.trailDarkness;
       const here = { id: state.id, hour: light.hour, mist: dayMist[stage.dataset.exposure] ?? 0,
@@ -923,6 +955,7 @@ export function createShoreView({
     stage.removeAttribute("data-shore-walking");
   }
   stage.addEventListener("click", () => {
+    if (voyage) voyage.skip = true;
     if (walk && !reducedMotion.matches) hurryTrip(walk, start ? performance.now() - start : 0);
   });
   stage.addEventListener("shore-land", () => {
@@ -996,12 +1029,20 @@ export function createShoreView({
         walk.paint = state.paint;
       }
     }
+    const ship = world.transports?.[id];
+    const berthed = ship && { id, sea: ship.phase === "sea", dock: ship.dock };
+    const still = reducedMotion.matches || stage.hasAttribute("data-combat");
+    if (moved || still) endVoyage();
+    const setting = !moved && state && berthed && voyageFor(state, berthed, still);
+    if (setting) voyage = setting;
     const staged = !!state?.staged && !moved && !walk;
     const company = isCompany(site) || !!walk?.route || staged;
     if (!walk && (!company || moved || reducedMotion.matches)) releaseResidents();
     stage.toggleAttribute("data-shore-company", company);
-    const style = region.describe(input, cardIsCovered, cardIsClosed);
-    const terrain = realmWindow(input, site, walk, cardIsCovered, cardIsClosed, weak ? 2 : 4);
+    const shown = voyage ? atBerth(input, voyage) : input;
+    const style = region.describe(shown, cardIsCovered, cardIsClosed);
+    const terrain = realmWindow(shown, site, walk, cardIsCovered, cardIsClosed, weak ? 2 : 4);
+    if (!landfall(voyage, terrain)) endVoyage();
     const fighters = new Set((world.standoffs ?? []).filter(s => s.location === id).flatMap(s => Object.keys(s.resolve ?? {})));
     const visible = staged
       ? [...homesOf(actors(), a => state.actors.find(b => b.figure === a.figure)?.home), ...state.actors.filter(a => a.scenery)] : company
@@ -1028,6 +1069,7 @@ export function createShoreView({
       turn: world.turn,
       astro: input.astro ?? starField(world, traveler),
       seed: world.run?.seed,
+      sea: berthed?.sea,
       company, staged,
       meeting: encounter,
       beat: !moved && previous?.beat,
@@ -1214,7 +1256,7 @@ export function createShoreView({
   });
   return {
     active,
-    pickFrame: () => !walk && state?.camera && !input.blocked ? state : null,
+    pickFrame: () => !walk && !voyage && state?.camera && !input.blocked ? state : null,
     owns(id, place) {
       return enabled && realmPlaces.has(place) &&
         !!sceneRig(id, isCompany(scenes.get(place)));

@@ -371,7 +371,7 @@ for (const { from, to, kind } of realmPaths.values()) {
 export async function prepareRealm(site, style, walk, cache = (_, __, build) => build(), neighbors = [], roads = neighbors, views = [], breathe = () => {}) {
   if (!walk) {
     const mooring = neighbors.find(n => n.route.link?.form === "gangway" && n.route.b.id === site.id);
-    if (mooring) walk = { route: mooring.route, source: mooring.style, leaving: 0, entering: 0 };
+    if (mooring) walk = { route: mooring.route, source: mooring.style, leaving: 0, entering: 0, settled: true };
   }
   const cells = ends(site, style, walk);
   const temporary = walk?.entering != null && !walk.route?.continuous ? 3 : 0;
@@ -528,7 +528,7 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
     addPlan(batch, roomScale(radio.site.id), 0, court);
   if (station?.style.doors?.kitchen || station?.style.doors?.parlour) batches.push(...buildTerrain(stationHall, station));
   if (route && !overland(route) && route.kind !== "cliff")
-    for (const batch of buildTerrain(kit => bridge(kit, cells, route))) addPlan(batch, route.link?.scale, temporary);
+    for (const batch of buildTerrain(kit => bridge(kit, cells, route))) addPlan(batch, route.link?.scale, walk.settled ? 2 : temporary);
   for (const { link, offset, phase, unseen } of cliffs) {
     if (unseen) continue;
     await breathe();
@@ -692,9 +692,9 @@ export function sharedRooms(gl) {
         if (vessel) ship = { body, vessel };
       }
     },
-    motion(time) {
+    motion(time, drift) {
       if (!ship) return null;
-      const deck = floatHull(ship.vessel, time);
+      const deck = floatHull(ship.vessel, time, drift);
       ship.body.matrix = deck.matrix;
       return deck;
     },
@@ -724,7 +724,7 @@ export function sharedRooms(gl) {
         if (deck) for (let i = 24-slots; i < 24; i += 4)
           contacts.set(afloat(deck, contacts.subarray(i,i+3)), i);
       }
-      const t = data[139] ?? 1;
+      const t = state.voyage ? 1 : data[139] ?? 1;
       const skyMix = smoothStep(t);
       state.haze = distanceHaze(state.id, stage.dataset);
       const startHaze = state.departureHaze ?? state.haze;

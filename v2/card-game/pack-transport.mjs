@@ -297,15 +297,12 @@ const humanAboard = (s, t) =>
 const playerAvatar = (s, who) =>
   controlledByHuman(s, who) || Boolean(humanAvatar(who));
 
-// Arrived riders can disembark, as can players with no available course.
+// Arrived riders can disembark, as can players until they set a course.
 export function canDisembark(s, id, actor) {
   const state = read(s, id);
   if (!atBerth(state) || s.actors[actor]?.place !== transports[id].place)
     return false;
-  return (
-    state.riders.includes(actor) ||
-    (controlledByHuman(s, actor) && !courseOptions(s, id, actor).length)
-  );
+  return state.riders.includes(actor) || controlledByHuman(s, actor);
 }
 
 // The dock's open lanes give course cards, and residents defer to humans aboard.

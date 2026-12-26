@@ -150,13 +150,13 @@ describe("Greek ports and fixed roads", () => {
       w.items.lamp.holder = "vale";
       w = move(w, "vale", "greek-ship");
       w = move(w, "mara", "greek-ship");
-      // Course cards are the boarding port's lanes, never the port itself.
+      // The boarding port stays open until a course is set, beside its lanes.
       // The cargo on deck opens every leg beyond the harbor, on to
       // Piraeus and the Signal Jetty.
-      expect(deckExits(w, "vale")).toEqual(
-        lanesFrom(transports["greek-ship"], from).filter((d) =>
-          entityActive(w, d),
-        ),
+      expect(deckExits(w, "vale").sort()).toEqual(
+        [from, ...lanesFrom(transports["greek-ship"], from)]
+          .filter((d) => entityActive(w, d))
+          .sort(),
       );
       const path = lanePath(w, "greek-ship", from, to);
       for (const lane of path.slice(1)) {
@@ -191,7 +191,7 @@ describe("Greek ports and fixed roads", () => {
     const before = atticOpening();
     before.actors.vale.place = "greek-ship";
     before.transports["greek-ship"].destination = "pond";
-    expect(exits(before, "greek-ship", "vale")).toEqual(["pond"]);
+    expect(exits(before, "greek-ship", "vale").sort()).toEqual(["greek-harbor", "pond"]);
     const after = openDoorStart();
     // Athens Harbor has joined Piraeus, whose Long Walls lead to the city.
     expect(entityActive(after, "greek-athens-harbor")).toBe(false);

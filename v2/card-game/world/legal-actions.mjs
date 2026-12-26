@@ -227,7 +227,7 @@ function readLegalActions(s, actor) {
         (crossing?.travelers !== "player" || human) &&
         (!transportPlace(here) ||
           !crossing?.transport ||
-          canDisembark(s, crossing.transport, id)) &&
+          [id, actor].some((who) => canDisembark(s, crossing.transport, who))) &&
         !controlledByHuman(s, id) &&
         !staysFor(s, id, actor) &&
         !departureWaits(s, id, to),
