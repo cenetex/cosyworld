@@ -126,22 +126,51 @@ enum Plan {
     Declined,
 }
 
+fn conditional(text: &str) -> bool {
+    ["if", "unless", "maybe", "might", "provided"]
+        .iter()
+        .any(|w| mentions(text, w))
+}
+
 fn walk_invitation(clause: &str) -> bool {
-    let invitation = clause.strip_prefix("still ").unwrap_or(clause);
-    let readiness = invitation.strip_prefix("are you ").unwrap_or(invitation);
-    clause.ends_with('?')
-        && (matches!(
-            readiness,
-            "ready to walk?" | "ready for a walk?" | "ready to walk together?"
-        ) || clause.ends_with("walk with me?")
-            || [
-                "fancy a walk",
-                "want to take a walk",
-                "shall we walk",
-                "want to walk together",
-            ]
-            .iter()
-            .any(|phrase| invitation.starts_with(phrase)))
+    let mut act = clause.trim_end_matches('?');
+    for prefix in [
+        "then ",
+        "still ",
+        "are you ",
+        "do you ",
+        "would you ",
+        "will you ",
+        "shall we ",
+        "let's ",
+        "want to ",
+        "ready to ",
+    ] {
+        act = act.strip_prefix(prefix).unwrap_or(act);
+    }
+    let directed = mentions(act, "behind the station");
+    let act = act.replace(" behind the station", "");
+    let action = act
+        .trim_end_matches(" together")
+        .trim_end_matches(" with me");
+    matches!(
+        action,
+        "fancy a walk" | "ready for a walk" | "take a walk" | "walk"
+    ) || (action != act || directed) && matches!(action, "go" | "come" | "head")
+        || directed && action.starts_with("take ") && action.ends_with(" path")
+}
+
+fn invites(clause: &str, topic: Decision) -> bool {
+    match topic {
+        Decision::Company => walk_invitation(clause),
+        Decision::Darkness => {
+            seek_dark(clause)
+                && ["let's ", "shall we ", "want to ", "do you want to "]
+                    .iter()
+                    .any(|prefix| clause.starts_with(prefix))
+        }
+        _ => false,
+    }
 }
 
 fn seek_dark(clause: &str) -> bool {
@@ -172,8 +201,7 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
     }
     let mut state = Plan::Open;
     let mut proposal = None;
-    let recent = context.conversation.iter().rev().take(super::CHAT_LINES);
-    for line in recent.rev() {
+    for line in &context.conversation {
         let listener = if line.actor_id == actor {
             target
         } else {
@@ -192,7 +220,11 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
         let mine = line.actor_id == entity.id;
         let answer = proposal.take().filter(|(author, _)| *author != mine);
         let text = line.text.to_lowercase().replace('’', "'");
-        let clause = text.split(['.', '!', ';']).next().unwrap_or("").trim();
+        let clause = text
+            .split(['.', '!', ';', '—', '–'])
+            .next()
+            .unwrap_or("")
+            .trim();
         let clause = if topic == Decision::Company {
             clause.split_inclusive('?').next().unwrap_or("")
         } else {
@@ -219,20 +251,20 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
             .map(|s| format!("{s}?"));
         let clause = question.as_deref().unwrap_or(clause);
         let has = |term| mentions(clause, term);
+        let head = clause.split(',').next().unwrap_or("").trim();
         let ready =
-            topic == Decision::Company && matches!(clause, "ready" | "i'm ready" | "i am ready");
+            topic == Decision::Company && matches!(head, "ready" | "i'm ready" | "i am ready");
         let asking = topic == Decision::Company && clause.ends_with('?');
-        let scope = if ready || asking {
+        let scope = if answer.is_some() || asking || invites(clause, topic) {
             text.as_str()
         } else {
             clause
         };
-        if ["if", "unless", "maybe", "might"]
-            .iter()
-            .any(|w| mentions(scope, w))
+        if conditional(scope)
             || (asking && text.matches('?').count() > 1)
-            || (ready
-                && ["but", "not", "no", "won't", "changed my mind"]
+            || ((ready || super::super::framing::agrees(head) || head == "gladly")
+                && answer.is_some()
+                && ["won't", "not", "no", "rather", "alone", "changed my mind"]
                     .iter()
                     .any(|w| mentions(scope, w)))
         {
@@ -244,18 +276,14 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
             decision(clause) == Some(topic)
         };
         if (relevant && (has("won't") || has("changed my mind") || has("don't want to")))
-            || (answer.is_some() && matches!(clause, "no" | "no thanks" | "no, thanks" | "not now"))
+            || (answer.is_some() && matches!(head, "no" | "no thanks" | "not now"))
+            || (topic == Decision::Company
+                && (has("i'll walk alone") || has("rather walk alone") || has("won't walk")))
             || ((answer.is_some() || state == Plan::Agreed)
                 && matches!(clause, "i changed my mind" | "i've changed my mind"))
         {
             state = Plan::Declined;
-        } else if (topic == Decision::Company && walk_invitation(clause))
-            || (topic == Decision::Darkness
-                && relevant
-                && ["let's ", "shall we ", "want to ", "do you want to "]
-                    .iter()
-                    .any(|prefix| clause.starts_with(prefix)))
-        {
+        } else if invites(clause, topic) {
             if state != Plan::Agreed {
                 state = Plan::Proposed { mine };
             }
@@ -263,6 +291,7 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
         } else if clause.contains('?') {
             continue;
         } else if relevant
+            && !(topic == Decision::Company && state == Plan::Agreed)
             && topic != Decision::Darkness
             && (has("i'll") || has("i will") || has("you lead") || has("you go first"))
         {
@@ -276,9 +305,9 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
             proposal = Some((mine, my_role));
         } else if answer.is_some()
             && (ready
-                || super::super::framing::agrees(clause)
+                || super::super::framing::agrees(head)
                 || matches!(
-                    clause,
+                    head,
                     "i'll take you up on that"
                         | "i'd love to"
                         | "count me in"
@@ -292,6 +321,25 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
         }
     }
     state
+}
+
+pub(in super::super) fn reopens(context: &Context, entity: &Entity, text: &str) -> bool {
+    let Some(listener) = super::listener(context, &entity.id) else {
+        return false;
+    };
+    let who = name(&listener).to_lowercase();
+    let who = who.strip_prefix("the ").unwrap_or(&who);
+    let lower = text.to_lowercase().replace('’', "'");
+    lower.split_inclusive(['.', '!', '?', ';']).any(|sentence| {
+        if conditional(sentence) || mentions(sentence, "alone") {
+            return false;
+        }
+        let part = sentence.trim().trim_end_matches(['.', '!', ';', '?']);
+        let part = part.strip_prefix(&format!("{who}, ")).unwrap_or(part);
+        let part = part.strip_suffix(&format!(", {who}")).unwrap_or(part);
+        let settled = |topic| invites(part, topic) && plan(context, entity, topic) == Plan::Agreed;
+        settled(Decision::Company) || context.location == "station" && settled(Decision::Darkness)
+    })
 }
 
 pub(in super::super) fn needs_contribution(context: &Context, entity: &Entity) -> bool {
@@ -375,7 +423,11 @@ pub(in super::super) fn pending_request(context: &Context, entity: &Entity) -> b
 
 pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
     if context.location != "station" || context.channel {
-        return String::new();
+        return if !context.channel && plan(context, entity, Decision::Company) == Plan::Agreed {
+            "You've agreed to walk together. Skip invitations. ".into()
+        } else {
+            String::new()
+        };
     }
     let id = entity.id.as_str();
     let visible = custody::visible_item(context, id, "lamp");
@@ -465,7 +517,7 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
             direction.push_str(&format!("{cue} {subject}. "));
         }
         if settled {
-            direction.push_str("The plan stands. Say what changes for you. ");
+            direction.push_str("The plan stands. Skip invitations. React to something new. ");
         }
     }
     direction
@@ -1073,6 +1125,63 @@ mod tests {
                 walk(&with_line(&offered, "moth", "Ready.").unwrap()) == Plan::Open,
                 "{question}"
             );
+        }
+    }
+
+    #[test]
+    fn walking_is_agreed_even_if_the_answer_also_mentions_the_lamp() {
+        use super::super::super::{Check, Part};
+        use super::super::with_line;
+        let c = lamp_talk();
+        let offer = with_line(&c, "vale", "Shall we walk behind the station, Pip?").unwrap();
+        let again = "Pip, shall we walk behind the station together?";
+        for reply in [
+            "Gladly, Vale—though I’m keeping the Lamp in hand.",
+            "Yes, I'll take the lamp.",
+            "Gladly, Vale—lead on, but let’s keep near the lamplight.",
+        ] {
+            let yes = with_line(&offer, "moth", reply).unwrap();
+            let next = with_line(
+                &yes,
+                "vale",
+                "Good. I’ll keep pace—and my hands off the Lamp.",
+            )
+            .unwrap();
+            let next = with_line(
+                &next,
+                "moth",
+                "Perfect, Vale. Keep me company, and I’ll mind the Lamp.",
+            )
+            .unwrap();
+            let next: Context =
+                serde_json::from_value(serde_json::to_value(next).unwrap()).unwrap();
+            assert!(reopens(&next, &next.entities[0], again));
+            let check = Check::new(&next, &next.entities[0], Part::Line);
+            assert_eq!(check.for_publication(again, true), Err("repeat"));
+            let reply = with_line(&next, "vale", "I'll lead.").unwrap();
+            assert!(reopens(
+                &reply,
+                &reply.entities[3],
+                "Then walk with me behind the station, Vale."
+            ));
+            for line in [
+                "Will you lead?",
+                "Shall we walk to the pond?",
+                "Walk with me if you like.",
+                "Where shall we walk?",
+            ] {
+                assert!(!reopens(&next, &next.entities[0], line), "{line}");
+            }
+            let no = with_line(&next, "moth", "I changed my mind.").unwrap();
+            assert!(!reopens(&no, &no.entities[0], again));
+        }
+        for line in [
+            "Gladly, Keeper—lead on.",
+            "Yes—if the lamp lights.",
+            "Sure, but not with you.",
+        ] {
+            let next = with_line(&offer, "moth", line).unwrap();
+            assert!(!reopens(&next, &next.entities[0], again), "{line}");
         }
     }
 
