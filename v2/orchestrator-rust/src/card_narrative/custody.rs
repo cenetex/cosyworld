@@ -390,6 +390,9 @@ fn claimed_item(statement: &str) -> Option<(bool, &str)> {
     let (who, rest) = statement.split_once(' ')?;
     let own = matches!(who, "i" | "i've" | "i'll");
     let verbs: &[&str] = match who {
+        "i" | "you" if statement.contains(" in your hand") || statement.contains(" in my hand") => {
+            &["got ", "have ", "hold ", "carry "]
+        }
         "i" | "you" => &["have ", "hold ", "carry "],
         "i've" | "you've" => &["got "],
         "i'll" => &["trade ", "give you ", "offer "],
@@ -401,6 +404,8 @@ fn claimed_item(statement: &str) -> Option<(bool, &str)> {
         own,
         thing
             .strip_prefix("the ")
+            .or_else(|| thing.strip_prefix("that "))
+            .or_else(|| thing.strip_prefix("this "))
             .or_else(|| thing.strip_prefix(if own { "my " } else { "your " }))
             .unwrap_or(thing),
     ))
@@ -723,6 +728,7 @@ mod tests {
         for line in [
             "You gave me this Lamp; I’ll take it from you and try to light it.",
             "I will take the Lamp from you.",
+            "You got that Lamp in your hand.",
             "You need a lit route before you can have the Black cloth.",
         ] {
             assert!(!consistent(line, &c, "moth"), "{line}");

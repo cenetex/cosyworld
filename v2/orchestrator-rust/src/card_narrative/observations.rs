@@ -249,7 +249,73 @@ fn assumes_flame(text: &str) -> bool {
         })
 }
 
+fn unsupported_temperature(text: &str, context: &Context, speaker: &str) -> bool {
+    let Some(outcome) = &context.outcome else {
+        return false;
+    };
+    let lower = text.to_lowercase().replace('’', "'");
+    let lit = outcome
+        .observations
+        .iter()
+        .any(|o| o.id == "lamp-flame" && o.value);
+    lower.split_inclusive(['.', '!', '?', ';']).any(|line| {
+        if line.ends_with('?')
+            || [
+                "if", "when", "might", "could", "wish", "once", "said", "not", "isn't",
+            ]
+            .iter()
+            .any(|w| super::mentions(line, w))
+        {
+            return false;
+        }
+        let heat = ["warm", "hot", "warms", "heats", "scalding"]
+            .into_iter()
+            .find(|w| super::mentions(line, w));
+        let Some(heat) = heat else { return false };
+        let claim = ["is ", "'s ", "feels ", "still ", "gets ", "it "]
+            .iter()
+            .any(|lead| line.contains(&format!("{lead}{heat}")));
+        if !claim || line.contains("in here") {
+            return false;
+        }
+        let mut named = false;
+        for item in &outcome.items {
+            let name = super::name(&item.id).to_lowercase();
+            let Some(noun) = name.split_whitespace().last() else {
+                continue;
+            };
+            if !super::mentions(line, noun)
+                || !super::custody::visible_item(context, speaker, &item.id)
+            {
+                continue;
+            }
+            named = true;
+            if item.id == "lamp" && lit {
+                continue;
+            }
+            let supported = context
+                .entities
+                .iter()
+                .filter(|e| e.id == item.id)
+                .flat_map(|e| &e.facts)
+                .any(|f| super::mentions(&f.to_lowercase(), heat));
+            if !supported {
+                return true;
+            }
+        }
+        !named
+            && !lit
+            && (line.contains("it warms")
+                || line.contains("it heats")
+                || ((line.contains("it's ") || line.contains("it is "))
+                    && line.contains("in my hands")))
+    })
+}
+
 pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool {
+    if unsupported_temperature(text, context, speaker) {
+        return false;
+    }
     if let Some(oil) = lamp_oil(context, speaker) {
         let holds = super::custody::hand_item(context, speaker) == Some("lamp");
         let lighting = context
@@ -480,6 +546,9 @@ mod tests {
             "Thanks, Pip. Just mind the glass—it's hot.",
             "I'll mind the glass. I know it's hot from the oil.",
             "The lamp is warm.",
+            "The black cloth is warm.",
+            "I hold it up and it warms, but I don't know what else it does.",
+            "Yeah, it's warm in my hands.",
             "I'll cover it and we'll see if the flame stays lit.",
             "I'll hand you a spare wick from my pocket. Want it?",
             "Where's the key to the box?",
@@ -489,6 +558,8 @@ mod tests {
         }
         for line in [
             "Is the glass hot?",
+            "Is the black cloth warm?",
+            "I like warm light.",
             "I have a warm place for the lamp.",
             "I want a warm lamp.",
             "It's hot in here.",
