@@ -172,6 +172,27 @@ pub(super) fn scenery(sentence: &str, first: bool) -> bool {
     gesture(sentence) || (opens && !spoken(sentence, first))
 }
 
+pub(super) fn narrates_talk(sentence: &str) -> bool {
+    let s = sentence.trim().to_lowercase().replace('’', "'");
+    let tag = s.split_once([':', '—']).is_some_and(|(lead, _)| {
+        let lead = lead.trim_end();
+        [
+            "i ask", "i say", "i reply", "i talk", "i answer", "and ask", "and say",
+        ]
+        .iter()
+        .any(|tag| lead == *tag || lead.ends_with(&format!(" {tag}")))
+    });
+    tag || gesture(sentence)
+        || [
+            "i am handing you ",
+            "i'm handing you ",
+            "i am giving you ",
+            "i'm giving you ",
+        ]
+        .iter()
+        .any(|prefix| s.starts_with(prefix))
+}
+
 /// Narration instead of speech: a gesture, or two or more sentences that
 /// talk to no one ("The air is still. Damp.").
 pub(super) fn narrates_scene(sentences: &[&str]) -> bool {

@@ -432,6 +432,29 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
                 tail.strip_prefix(word)
                     .is_some_and(|rest| rest.chars().next().is_none_or(|c| !c.is_alphanumeric()))
             };
+            if outcome.card.kind == "talk" && statement.contains(" in ") {
+                let subject = statement.strip_prefix("the ").unwrap_or(statement);
+                let at_hand = [label, item.id.as_str()]
+                    .into_iter()
+                    .filter(|word| starts_word(label, word))
+                    .find_map(|word| {
+                        subject.strip_prefix(word).and_then(|tail| {
+                            tail.strip_prefix(" is ")
+                                .or_else(|| tail.strip_prefix("'s "))
+                        })
+                    });
+                if let Some(place) = at_hand {
+                    let place = place.split_once(", ").map_or(place, |(_, tail)| tail);
+                    for avatar in &outcome.avatars {
+                        let who = name(&avatar.id).to_lowercase().replace('’', "'");
+                        if starts_word(place, &format!("in {who}'s hands"))
+                            && holder(outcome, &item.id).is_some_and(|id| id != avatar.id)
+                        {
+                            return false;
+                        }
+                    }
+                }
+            }
             let claimed = if possession.is_some_and(|tail| starts_word(tail, "mine"))
                 || [
                     format!("i am holding the {label}"),

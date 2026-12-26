@@ -928,3 +928,35 @@ fn speech_prompts_carry_the_recent_talk_and_answer_one_line() {
         Err("repeat")
     );
 }
+
+#[test]
+fn talk_is_speech_and_respects_the_hands_in_the_scene() {
+    let mut c = context();
+    let mut scene = solo_departure();
+    scene.card.kind = "talk".into();
+    scene.card.target = Some("moth".into());
+    c.outcome = Some(scene);
+    let check = Check::new(&c, &c.entities[0], Part::Line);
+    for line in [
+        "I am handing you the Lamp, Pip.",
+        "I light my lamp and ask—",
+        "I steady it in my palm and ask: what do you remember?",
+        "I talk: Empty station.",
+    ] {
+        assert_eq!(check.verdict(line, true), Err("talk narration"), "{line}");
+    }
+    for line in [
+        "The oil's right there, in Pip's hands.",
+        "The Oil flask is in Pip’s hands.",
+    ] {
+        assert_eq!(check.verdict(line, true), Err("talk custody"), "{line}");
+    }
+    for line in [
+        "The Lamp is in Pip’s hands.",
+        "Is the oil in Pip’s hands?",
+        "Can I ask you something?",
+        "I'll carry it if you like.",
+    ] {
+        assert!(check.verdict(line, true).is_ok(), "{line}");
+    }
+}

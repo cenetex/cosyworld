@@ -426,6 +426,12 @@ impl<'a> Check<'a> {
             if !promise::kept(&kept, self.context, &self.entity.id) {
                 return Err("refused gift");
             }
+            if !custody::consistent(&kept, self.context, &self.entity.id) {
+                return Err("talk custody");
+            }
+            if (broken && kept == text) || kept_said.iter().any(|s| framing::narrates_talk(s)) {
+                return Err("talk narration");
+            }
         }
         flag(
             !observations::consistent(&kept, self.context),
