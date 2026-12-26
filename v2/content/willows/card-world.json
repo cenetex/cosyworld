@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "willows",
   "packId": "cosyworld.willows",
-  "revision": 13,
+  "revision": 14,
   "name": "The Willows",
   "description": "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
   "tone": "Quiet river horror in the work of getting home. Give the island a voice through wet canvas, bare roots and the current. The residents have their own reasons to keep the map and the pipe.",
@@ -56,7 +56,7 @@
     },
     "willows-camp": {
       "name": "River Camp",
-      "text": "A canvas tent stands beside a low fire. Beyond the embers one path goes down to the landing. The other runs through the willows to the bank.",
+      "text": "Tent poles stand beside a low fire. Beyond the embers one path goes down to the landing. The other runs through the willows to the bank.",
       "persona": "I am the camp on the sandy rise. The Swede sleeps here. An iron stew pot and a long wooden spoon sit by the embers.",
       "exits": ["willows-landing", "willows-thicket"],
       "backdrop": "assets/willows/camp.webp",
@@ -138,7 +138,13 @@
       "place": "willows-camp",
       "anchored": {
         "until": [
-          { "kind": "item_at", "item": "willows-paddle", "place": "willows-landing" },
+          {
+            "kind": "any",
+            "conditions": [
+              { "kind": "item_at", "item": "willows-paddle", "place": "willows-landing" },
+              { "kind": "holding", "item": "willows-paddle", "actor": "willows-swede" }
+            ]
+          },
           { "kind": "holding", "item": "willows-map", "actor": "willows-swede" },
           { "kind": "holding", "item": "willows-pipe", "actor": "willows-swede" }
         ]
@@ -191,12 +197,48 @@
       "values": {
         "willows-pipe": 8,
         "willows-rope": 10,
+        "willows-tarp": 10,
+        "willows-paddle": 10,
         "willows-map": 10
       },
-      "want": {
-        "kind": "item",
-        "target": "willows-map"
-      }
+      "wantsInOrder": true,
+      "wants": [
+        {
+          "id": "rope",
+          "want": { "kind": "place", "target": "willows-camp", "step": { "verb": "lay", "items": ["willows-rope"] } },
+          "when": [
+            { "kind": "holding", "item": "willows-rope", "actor": "willows-swede" }
+          ]
+        },
+        {
+          "id": "paddle",
+          "want": { "kind": "place", "target": "willows-landing", "step": { "verb": "lay", "items": ["willows-paddle"] } },
+          "when": [
+            { "kind": "holding", "item": "willows-paddle", "actor": "willows-swede" }
+          ]
+        },
+        {
+          "id": "tent",
+          "want": { "kind": "place", "target": "willows-camp", "step": { "verb": "lay", "items": ["willows-tarp"] } }
+        },
+        {
+          "id": "pipe",
+          "want": { "kind": "item", "target": "willows-pipe" }
+        },
+        {
+          "id": "map",
+          "want": { "kind": "item", "target": "willows-map" }
+        },
+        {
+          "id": "river",
+          "want": { "kind": "place", "target": "pond" },
+          "when": [
+            { "kind": "item_at", "item": "willows-paddle", "place": "willows-landing" },
+            { "kind": "holding", "item": "willows-map", "actor": "willows-swede" },
+            { "kind": "holding", "item": "willows-pipe", "actor": "willows-swede" }
+          ]
+        }
+      ]
     },
     "willows-vodnik": {
       "name": "The Vodník",
@@ -303,6 +345,16 @@
       "holder": "willows-camp",
       "locked": { "by": "greek-loom", "consumes": ["greek-wool-fillets"] },
       "art": "assets/willows/rope.png"
+    },
+    "willows-tarp": {
+      "name": "Tarp",
+      "tags": ["old"],
+      "startLevel": 6,
+      "text": "A folded dark tarp, waxed against the river and big enough to make a tent.",
+      "persona": "A folded waxed tarp. Laid down at River Camp, it goes up as a tent.",
+      "holder": "willows-thicket",
+      "builds": "willows-camp",
+      "art": "assets/willows/sheet.png"
     },
     "willows-map": {
       "name": "The Swede's Map",

@@ -5,7 +5,7 @@ import { berth } from "./landscape/gangplank.mjs";
 import { groupClose, projectFoot } from "./shore-route.mjs";
 import { scenes, sceneLink, shorePlace, valleyJourney } from "./shore-scenes.mjs";
 import { backdrop } from "./scene.mjs";
-import { places, frontierLayout, voidNumber, visibleExits, placeLightSource } from "./rules.mjs";
+import { places, frontierLayout, voidNumber, visibleExits, placeLightSource, packThings } from "./rules.mjs";
 
 const rooms = {
   id: "realm",
@@ -26,6 +26,7 @@ const rooms = {
       night,
       lit: lamp,
       oak,
+      tent: Object.entries(packThings).some(([item, thing]) => thing.builds === id && world?.items?.[item]?.holder === id),
       ...(world?.transports?.[id]?.phase === "sea" && { atSea: true }),
       scenery: world?.elysiumCoordinates?.[id]?.scenery,
       lights: [],

@@ -50,6 +50,7 @@ it("grades the Thetis branch at the Pherae approach in either walking direction"
 it("keeps the Swede's tent and pot standing by day beside the open walks", async () => {
   const day = createWorld({ seed: 31 });
   day.actors.vale.place = "willows-camp";
+  day.items["willows-tarp"].holder = "willows-camp";
   const view = id => ({ id, world: day, painting: backdrop(id, day), traveler: "vale" });
   const camp = realmSite(view("willows-camp"));
   const local = camp.region.describe(view("willows-camp"), () => false, () => false);
@@ -74,6 +75,20 @@ it("lights every open Willows stage at night with a source of its own", async ()
       expect(sampleLights([0, 2, 6], 1, 0, 0).length > 0, `${id} ${night}`).toBe(night);
     }
   }
+});
+
+it("puts the camp's canvas up only while the Tarp lies there", async () => {
+  const bare = createWorld({ seed: 31 });
+  const site = realmSite({ id: "willows-camp", world: bare, painting: backdrop("willows-camp", bare), traveler: "vale" });
+  const sizes = [];
+  for (const holder of ["willows-thicket", "willows-camp"]) {
+    bare.items["willows-tarp"].holder = holder;
+    const local = site.region.describe({ id: site.id, world: bare, painting: "" }, () => false);
+    expect(local.tent).toBe(holder === "willows-camp");
+    const { rooms } = await prepareRealm(site, local);
+    sizes.push(rooms[0].part.vertices.length);
+  }
+  expect(sizes[1]).not.toBe(sizes[0]);
 });
 
 it("lights the camp's own walls from the fire after dark", async () => {
