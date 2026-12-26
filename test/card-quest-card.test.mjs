@@ -484,7 +484,7 @@ describe("the quest card", () => {
     const s = dealtFool();
     const fool = () => levelCards(s, "vale")[0];
     expect(fool()).toMatchObject({ face: "down", target: null, turnable: true, conditions: [],
-      art: "./assets/arcana/tarot-back-locked.png" });
+      art: "./assets/arcana/tarot-back.png" });
     expect(questCaption(fool())).toBe("The Listener dealt you a card");
     expect(questLabel(fool(), false)).toBe("Reveal");
     expect(JSON.stringify(fool())).not.toMatch(/arcanum-0|[Ll]istener/u);

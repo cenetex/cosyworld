@@ -313,7 +313,7 @@ export function levelCards(world, actor = currentActor(world), readInstruction =
     ...(story !== undefined && face !== "reward" ? { instruction: readInstruction(tarotInstruction(world, actor, arcanaCards[card].number, story)) } : {}),
     left: 1,
     step: null,
-    art: story !== undefined && face !== "reward" ? tarotBack("locked") : ["up", "reward"].includes(face) ? arcanumArt(card) : tarotBack(face, dream),
+    art: turnable ? TAROT_BACK : story !== undefined && face !== "reward" ? tarotBack("locked") : ["up", "reward"].includes(face) ? arcanumArt(card) : tarotBack(face, dream),
     conditions: face === "reward" ? [] : arcanumTerms(world, actor, index),
     home: homeOf(actor, world) ?? null,
   }));

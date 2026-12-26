@@ -61,7 +61,7 @@ import {
 } from "./card-entry.mjs";
 import {
   LOCKED_BACK,
-  TAROT_LOCKED_BACK,
+  TAROT_BACK,
   createLockedBoxes,
   isLockedBox,
 } from "./locked-box.mjs";
@@ -2296,7 +2296,7 @@ function renderTable(finish = renderScene) {
     );
     showQuests(opening || Boolean(handed));
     if (newOffer) $("discovery-announcement").textContent = `${newOffer.quest.caption}.`;
-    if (turned) void turnCard(handCard(entryIdOf(turned)), { lid: imageUrl(TAROT_LOCKED_BACK, "card"), tier: "rare" });
+    if (turned) void turnCard(handCard(entryIdOf(turned)), { lid: imageUrl(TAROT_BACK, "card"), tier: "rare" });
     // Measure all destinations before moving any cards so the browser lays out the row once.
     const moves = [];
     if (animate)
