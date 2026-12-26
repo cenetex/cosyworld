@@ -5,6 +5,7 @@ import { roomScale } from "./landscape/terraces.mjs";
 import { rainCourt } from "./landscape/rain-court.mjs";
 import { mapOrigin, realmPaths, routeSign, worldOrigin } from "./realm-routes.mjs";
 import { buildAttica, byCliff } from "./landscape/attica.mjs";
+import { overland } from "./realm-scenes.mjs";
 import { homeWorld } from "./realms/home-world.mjs";
 import { roomsWorld } from "./realms/rooms-world.mjs";
 import { atticWater } from "./landscape/looking-glass.mjs";
@@ -299,7 +300,6 @@ function translate(data, stride, cell, hidden, solids) {
   }
   return data.subarray(0, end);
 }
-const overland = route => route && (route.link?.form === "path" || (!route.link && route.kind === "path"));
 
 function bridge(kit, [a, b], { kind, link }) {
   if (link?.form === "gangway") return drawGangplank(kit, link);
@@ -384,8 +384,8 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
     const mount = neighbors.includes(next) && !cells.some(cell => cell.site.id === next.site.id);
     const offset = next.offset.map((n, i) => n - next.route.shift[i]);
     if (next.route.link?.form === "cliff") {
-      cliffs.push({ link: next.route.link, offset, phase: next.phase });
-    } else if (overland(next.route)) joins.push({ route: next.route, offset, phase: next.phase, half: next.route.link.cut && next.route.b.id });
+      cliffs.push({ link: next.route.link, offset, phase: next.phase, unseen: next.unseen });
+    } else if (overland(next.route)) joins.push({ route: next.route, offset, phase: next.phase, half: next.route.link.cut && next.route.b.id, unseen: next.unseen });
     else continue;
     if (mount) cells.push({ site: next.site, style: next.style, offset: next.offset, phase: next.scenery });
   }
@@ -431,8 +431,9 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   if (joins.length || cliffs.length || offshore) await surveyLand(breathe);
   await breathe();
   const country = (joins.length || cliffs.length || offshore) && countryside(joins, fixed, style.seed, approaches, aloft);
+  const quiet = !route && [...joins, ...cliffs].every(road => road.unseen);
   if (country) for (const cell of cells) {
-    cell.mask = authoredSites.has(cell.site.id) ? undefined : country.clearance(cell.site);
+    cell.mask = quiet || authoredSites.has(cell.site.id) ? undefined : country.clearance(cell.site);
     cell.ledge = byCliff(cell.site.id) && !cell.style.berthed;
     // Solar terraces float: nothing at or under their floor can block a view.
     cell.aloft = cell.site.id.startsWith("solar-") && country.walkway;
@@ -528,7 +529,8 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   if (station?.style.doors?.kitchen || station?.style.doors?.parlour) batches.push(...buildTerrain(stationHall, station));
   if (route && !overland(route) && route.kind !== "cliff")
     for (const batch of buildTerrain(kit => bridge(kit, cells, route))) addPlan(batch, route.link?.scale, temporary);
-  for (const { link, offset, phase } of cliffs) {
+  for (const { link, offset, phase, unseen } of cliffs) {
+    if (unseen) continue;
     await breathe();
     const mask = !(link.giant || link.via?.giant || link.authored) && country.setback(link, offset);
     const open = points => {
