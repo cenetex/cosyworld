@@ -46,6 +46,8 @@ const shortActions = {
 };
 // The message already names the target. Keep the verb and any authored detail.
 export function actionTapVerb(action, label = "") {
+  if (action?.phase === "engage-carrier") return "Fight";
+  if (action?.phase === "unlock-carving") return "Open";
   if (action?.label) return /^Ring the /u.test(label) ? "Ring" : label;
   if (action?.kind === "move" && action.item) return "Carry";
   if (action?.kind === "eat")
