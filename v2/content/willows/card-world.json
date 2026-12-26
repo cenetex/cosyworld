@@ -268,7 +268,7 @@
           "kind": "any",
           "conditions": [
             { "kind": "holding", "item": "willows-pipe", "actor": "willows-vodnik" },
-            { "kind": "daylight", "phase": "night" }
+            { "kind": "clock", "from": 20, "to": 0 }
           ]
         },
         {
@@ -346,7 +346,7 @@
       "id": "willows-light-pipe",
       "subject": "willows-swede",
       "at": "willows-camp",
-      "text": "The Swede knocks the sand from his pipe, fills it and lights it from the embers. “The wind has dropped,” he says, “and still they hum.” After that he keeps me close.",
+      "text": "The Swede knocks the sand from his pipe, fills it and lights it from the embers. “The wind has dropped,” he says, “and still they hum. Something in the thicket wants this pipe,” he adds. After that he keeps me close.",
       "summary": "With his lost pipe back, the Swede smoked at his fire and spoke of the humming; he trusts the one who brought it.",
       "requires": [
         {

@@ -204,6 +204,7 @@ describe("The Willows", () => {
     expect(world.packs.willows.flags["willows-pipe-lit"]).toBe(true);
     expect(world.actors["willows-swede"].trust.vale).toBe(2);
     expect(world.log.some((e) => e.text.includes("still they hum"))).toBe(true);
+    expect(world.log.some((e) => /thicket/i.test(e.text) && /pipe/i.test(e.text) && e.text.includes("hum"))).toBe(true);
   });
 
   it("loads a revision 4 save without the sheet and the food sack, and gives the vodník the map", () => {
@@ -497,6 +498,15 @@ describe("The Willows", () => {
     world.items[MAP].holder = VODNIK;
     expect(words()).toBe("Give the Swede's Map to the Swede");
     expect(canoe(world)).toBe(false);
+  });
+
+  it("meets the vodník before nightfall, without waiting out the whole day", () => {
+    const world = createWorld({ seed: 7 });
+    world.actors.vale.place = "willows-thicket";
+    world.turn = world.revision = 20;
+    expect(isNight(world)).toBe(false);
+    const dusk = act(world, { kind: "wait" });
+    expect(entityActive(dusk, VODNIK)).toBe(true);
   });
 
   it("locks the Crumbling Bank day and night, with the vodník on the road by night only", () => {
