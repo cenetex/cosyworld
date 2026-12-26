@@ -312,17 +312,59 @@ fn unsupported_temperature(text: &str, context: &Context, speaker: &str) -> bool
     })
 }
 
-fn redundant_fuel_plan(text: &str, context: &Context, speaker: &str) -> bool {
-    let lower = text.to_lowercase().replace('’', "'");
-    let listener = super::conversation::listener(context, speaker);
-    if context.entities.iter().any(|e| {
-        (e.id == speaker || Some(&e.id) == listener.as_ref())
+fn oil_requested(context: &Context, speaker: &str) -> bool {
+    context.entities.iter().any(|e| {
+        e.id == speaker
             && e.desire
                 .as_ref()
                 .is_some_and(|d| d.items.iter().any(|i| i == "oil"))
-    }) {
-        return false;
+    })
+}
+
+pub(super) fn fuel_satisfied(context: &Context, speaker: &str) -> bool {
+    !context.channel
+        && context
+            .outcome
+            .as_ref()
+            .is_some_and(|o| o.card.kind == "talk")
+        && matches!(lamp_oil(context, speaker), Some(Oil::Present))
+        && !oil_requested(context, speaker)
+}
+
+pub(super) fn light_plan(context: &Context, speaker: &str) -> Option<&'static str> {
+    let scene = context.outcome.as_ref()?;
+    let wants_light = context
+        .entities
+        .iter()
+        .any(|e| e.id == speaker && e.desire.as_ref().is_some_and(|d| d.lit == Some(true)));
+    let station = context.location == "station"
+        && context
+            .speakers
+            .iter()
+            .any(|id| matches!(id.as_str(), "moth" | "keeper"));
+    if context.channel
+        || !(wants_light || station)
+        || scene.card.kind != "talk"
+        || !scene
+            .observations
+            .iter()
+            .any(|o| o.id == "lamp-flame" && !o.value)
+    {
+        return None;
     }
+    match lamp_oil(context, speaker)? {
+        Oil::Empty => {
+            Some("The lamp is dry. Whoever carries it needs a full oil flask to refill it.")
+        }
+        Oil::Low => Some("The lamp is low. It can only be refilled when empty."),
+        Oil::Present => Some(
+            "The lamp already has oil in it. It lights itself in a dark room when carried in hand.",
+        ),
+    }
+}
+
+fn redundant_fuel_plan(text: &str, context: &Context, speaker: &str) -> bool {
+    let lower = text.to_lowercase().replace('’', "'");
     let flask = super::custody::visible_item(context, speaker, "oil");
     lower.split(['.', '!', '?', ';', '\n']).any(|sentence| {
         let mut mentioned = false;
@@ -368,7 +410,7 @@ pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool
                 question.contains("lamp") && question.contains("light ")
             });
         if !oil.matches(text, holds, lighting)
-            || matches!(oil, Oil::Present) && redundant_fuel_plan(text, context, speaker)
+            || fuel_satisfied(context, speaker) && redundant_fuel_plan(text, context, speaker)
         {
             return false;
         }
@@ -658,11 +700,18 @@ mod tests {
         assert!(talk_matches("I need oil for the journey.", &next, "moth"));
         let trade = "Would you like me to trade the black cloth to the keeper for the oil flask?";
         assert!(talk_matches(trade, &c, "vale"));
+        assert!(!talk_matches(trade, &c, "moth"));
         c.entities[0].desire.as_mut().unwrap().items.clear();
+        let outcome = c.outcome.as_mut().unwrap();
+        outcome.avatars[2].location = "station".into();
+        outcome.avatars[2].held_item = Some("oil".into());
+        outcome.items[2].location = "station".into();
         for line in [
             trade,
             "You know the lamp's unlit, right? Can I get you the oil flask or would you rather I light it for you?",
             "I’d love the oil flask, please.",
+            "Will you trade me your oil flask for this black cloth?",
+            "Should I just take the flask and do it myself?",
             "Then trade me the Black cloth, and the Oil flask is yours; I’m not sure what bargain you had in mind, so I won’t hand it over without one.",
             "Yes, please—the oil flask is with the keeper, and the black cloth should get it. I’d still need the lamp lit afterward.",
         ] {
