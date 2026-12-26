@@ -203,8 +203,12 @@ impl Oil {
         }
     }
 
-    fn matches(self, text: &str, holds: bool, lighting: bool) -> bool {
-        let text = text.to_lowercase().replace('’', "'");
+    fn matches(self, text: &str, lamp_topic: bool, lighting: bool) -> bool {
+        let text = text
+            .to_lowercase()
+            .replace('’', "'")
+            .replace("needs more oil", "needs oil")
+            .replace("'s low on oil", " is low on oil");
         text.split_inclusive(['.', '!', '?', ';', '\n'])
             .all(|sentence| {
                 if sentence.ends_with('?') || !sentence.contains("oil") {
@@ -224,7 +228,8 @@ impl Oil {
                         let lamp = ["the lamp ", "my lamp ", "your lamp ", "lamp "]
                             .iter()
                             .find_map(|lead| s.strip_prefix(lead))
-                            .or_else(|| s.strip_prefix("it ").filter(|_| holds));
+                            .or_else(|| s.strip_prefix("it ").filter(|_| lamp_topic))
+                            .or_else(|| (lamp_topic && s.starts_with("needs ")).then_some(s.as_str()));
                         let has = lamp.is_some_and(|s| {
                             s.starts_with("has oil") || s.starts_with("has enough oil")
                         });
@@ -233,14 +238,20 @@ impl Oil {
                                 || s.starts_with("has no oil")
                                 || s.starts_with("doesn't have oil")
                         });
+                        let low = lamp.is_some_and(|s| s.starts_with("is low on oil"));
                         let need = s.strip_prefix("i need oil").or_else(|| s.strip_prefix("we need oil"));
-                        let needs = lamp.is_some_and(|s| s.starts_with("needs oil")) ||
+                        let needs = lamp.is_some_and(|s| {
+                            s.strip_prefix("needs ").is_some_and(|item| {
+                                ["oil", "a little oil", "a bit of oil", "a drop of oil", "a full oil flask"]
+                                    .iter().any(|fuel| item.starts_with(fuel))
+                            })
+                        }) ||
                             need.is_some_and(|tail| tail.contains("lamp") ||
                                 lighting && matches!(tail.trim_end_matches(['.', '!']), "" | " first"));
                         match self {
-                            Self::Empty => !has,
+                            Self::Empty => !has && !low,
                             Self::Low => !dry,
-                            Self::Present => !dry && !needs,
+                            Self::Present => !dry && !needs && !low,
                         }
                     })
             })
@@ -636,7 +647,14 @@ pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool
         {
             return false;
         }
-        if !oil.matches(text, holds, lighting)
+        let lamp_topic = holds || heard.is_some_and(|s| super::mentions(&s.to_lowercase(), "lamp"));
+        if stowed
+            && (!Oil::Present.matches(text, lamp_topic, lighting)
+                || !Oil::Empty.matches(text, lamp_topic, lighting))
+        {
+            return false;
+        }
+        if !oil.matches(text, lamp_topic, lighting)
             || !matches!(oil, Oil::Empty) && premature_refill(text, context, speaker)
             || enough_for_talk(context, speaker, oil) && redundant_fuel_plan(text, context, speaker)
         {

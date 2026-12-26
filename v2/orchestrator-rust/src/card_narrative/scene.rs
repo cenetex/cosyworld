@@ -429,6 +429,9 @@ pub(super) fn witnessed(entity: &Entity, line: &SpokenLine) -> bool {
 /// it heard, when this turn's Talk is aimed at it.
 pub(super) fn answered<'a>(context: &'a Context, entity: &Entity) -> Option<&'a SpokenLine> {
     let actor = grounding::acting_avatar(context);
+    if context.no_fresh_opener {
+        return None;
+    }
     let card = &context.outcome.as_ref()?.card;
     if card.kind != "talk" || card.target.as_deref() != Some(&entity.id) || entity.id == actor {
         return None;
