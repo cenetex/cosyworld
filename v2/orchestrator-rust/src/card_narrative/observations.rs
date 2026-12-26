@@ -258,7 +258,7 @@ impl Oil {
     }
 }
 
-fn assumes_flame(text: &str, heard: Option<&str>) -> bool {
+fn assumes_flame(text: &str, heard: Option<&str>, in_hand: bool) -> bool {
     let lamp = |word: &str| matches!(word, "lamp" | "glass" | "wick" | "flame");
     let mut topic = heard.is_some_and(|line| {
         line.to_lowercase()
@@ -274,7 +274,11 @@ fn assumes_flame(text: &str, heard: Option<&str>) -> bool {
                 .filter(|s| !s.is_empty())
                 .collect();
             let named = words.iter().any(|w| lamp(w));
-            let refers = topic && words.contains(&"it");
+            let refers = topic && words.contains(&"it")
+                || in_hand
+                    && words.windows(2).any(|pair| {
+                        pair[0] == "it" && matches!(pair[1], "lit" | "alight" | "burning")
+                    });
             topic = named || refers;
             if !topic {
                 return false;
@@ -689,7 +693,13 @@ pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool
                     && if value {
                         asks_to_light(text)
                     } else {
-                        assumes_flame(text, heard)
+                        let in_hand = super::custody::hand_item(context, speaker) == Some("lamp")
+                            || super::custody::visible_holder(context, speaker, "lamp")
+                                .is_some_and(|owner| {
+                                    super::conversation::listener(context, speaker).as_deref()
+                                        == Some(owner)
+                                });
+                        assumes_flame(text, heard, in_hand)
                     })
         })
     })
@@ -881,6 +891,29 @@ mod tests {
         scene.outcome.as_mut().unwrap().observations[0].value = false;
         assert!(talk_matches("Light the lamp.", &scene, "vale"));
         assert!(!talk_matches("The lamp is burning.", &scene, "moth"));
+        scene.speakers = vec!["vale".into(), "moth".into()];
+        let keep = "Good. Keep it lit.";
+        assert!(!talk_matches(keep, &scene, "vale"));
+        let reply = super::super::conversation::with_line(&scene, "vale", keep).unwrap();
+        assert!(!talk_matches(
+            "I’ll keep it lit, Vale—warm light suits me.",
+            &reply,
+            "moth"
+        ));
+        for line in [
+            "Is it lit?",
+            "Once it lights, keep it lit.",
+            "Keep it steady.",
+            "Keep the room lit.",
+        ] {
+            assert!(talk_matches(line, &scene, "vale"), "{line}");
+        }
+        let mut hidden = scene.clone();
+        hidden.covered.push("lamp".into());
+        assert!(talk_matches(keep, &hidden, "vale"));
+        let mut lit = scene.clone();
+        lit.outcome.as_mut().unwrap().observations[0].value = true;
+        assert!(talk_matches(keep, &lit, "vale"));
         let c = super::super::conversation::with_line(
             &scene,
             "vale",

@@ -69,11 +69,8 @@ pub(super) fn append_blocks(
             .collect(),
     };
     let plan = observations::light_plan(context, id);
-    let satisfied = plan.is_some() && observations::fuel_satisfied(context, id);
-    let relevant = |line: &str| !satisfied || !line.contains(&name("oil"));
     let directions = custody::facts(context, id)
         .into_iter()
-        .filter(|line| relevant(line))
         .chain(
             plan.or_else(|| observations::lamp_oil(context, id).map(|oil| oil.fact()))
                 .map(str::to_owned),
