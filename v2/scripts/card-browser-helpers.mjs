@@ -449,7 +449,7 @@ export async function playReadyAction(page, kind) {
 }
 export async function fanQuests(page, holder, { touch = false } = {}) {
   const top = page.locator(
-    `#hand .want-frame[data-holder="${holder}"]:not([hidden]) > .want-card[aria-expanded="false"]`,
+    `#hand .want-frame[data-holder="${holder}"][data-expanded="false"]:not([hidden]) > .want-card`,
   );
   if (await top.isVisible()) await tapCard(top, { touch });
 }

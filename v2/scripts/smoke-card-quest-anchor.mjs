@@ -39,7 +39,7 @@ try {
       const tracked = window.tracked = { worst: 0, samples: 0, states: {} };
       const reachByOwner = new Map();
       const sample = () => {
-        for (const el of document.querySelectorAll("#hand .quest-fold:not([hidden]), #hand .want-frame:not([hidden], [data-want=arcanum]) > .want-card")) {
+        for (const el of document.querySelectorAll("#hand .quest-fold:not([hidden]), #hand .want-frame:not([hidden]) > .want-card")) {
           const fold = el.classList.contains("quest-fold");
           const frame = el.parentElement;
           const owner = fold ? frame.querySelector(":scope > .card") : document.querySelector(`#hand [data-card="${frame.dataset.holder}"]`);
@@ -63,7 +63,8 @@ try {
             continue;
           }
           const inset = fold ? el.offsetTop : q.top - o.top - pose.m42;
-          const gap = fold ? pose.m41 : o.left - q.right + pose.m41 + pose.m21 * el.offsetHeight;
+          const right = fold ? q.right : Math.max(q.right, ...Array.from(frame.querySelectorAll(".place-edge"), e => e.getBoundingClientRect().right));
+          const gap = fold ? pose.m41 : o.left - right + pose.m41 + pose.m21 * el.offsetHeight;
           const rim = el.dataset.owner ? 8 : 18;
           const reach = reachByOwner.get(owner.dataset.card) ?? rim;
           const horizontal = !fold ? Math.abs(gap - 4) : el.getAnimations().length
@@ -162,6 +163,12 @@ try {
       if (id === "moth") {
         await selectCard(page, id, { touch });
         await checkStack();
+        const edge = small.locator("..").locator(".place-edge").first();
+        const box = await edge.boundingBox();
+        if (touch) await edge.tap({ position: { x: box.width - 3, y: 18 } });
+        else await small.press("Enter");
+        assert.equal(await shown.count(), 2);
+        assert.equal(await small.getAttribute("aria-pressed"), "false");
       }
     }
     const result = await page.evaluate(() => window.tracked);

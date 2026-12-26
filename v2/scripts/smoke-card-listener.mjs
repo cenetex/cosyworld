@@ -326,9 +326,12 @@ try {
     response.resolve();
     await read(page, words.vale);
     await waitingForReading(page);
-    const advance = page.locator("#dialogue-advance");
-    const continueReading = () =>
-      width === 390 ? advance.tap() : advance.click();
+    const advance = page.locator('#dialogue-advance[aria-label="Continue to the next beat"]');
+    const continueReading = async () => {
+      await advance.waitFor();
+      await page.waitForTimeout(TAP_GUARD_MS);
+      return width === 390 ? advance.tap() : advance.click();
+    };
     await continueReading();
     await read(page, words.listener);
     assert.equal(
