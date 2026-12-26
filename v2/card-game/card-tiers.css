@@ -188,7 +188,8 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
 /* Requests fan left of their owner. Readings keep their full-size art. */
 #hand > .want-frame:not([data-want="arcanum"]) {
   --frame-width: var(--quest-width);
-  height: calc(var(--card-height) / 2);
+  --quest-height: calc(var(--card-height) / 2);
+  height: auto;
   align-self: flex-start;
   top: var(--quest-inset);
   margin-right: var(--quest-gap);
@@ -218,7 +219,7 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
 /* Bring the open quest over its owner's left edge as it turns upright. */
 #hand > .want-frame:not([data-want="arcanum"], [data-fan-count])[data-raised="true"]:has(~ [data-quest-owner]:not([hidden])) {
   --frame-width: max(64px, var(--quest-width));
-  height: clamp(var(--card-height) / 2, 96px, var(--card-height) - var(--quest-top, 29px));
+  --quest-height: clamp(var(--card-height) / 2, 96px, var(--card-height) - var(--quest-top, 29px));
   --tucked: calc(var(--quest-gap) + var(--frame-width) / 2);
   --quest-pose: translate(var(--tucked), calc(var(--quest-top, 29px) - var(--quest-inset)));
   z-index: 4;
@@ -231,12 +232,11 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
   --frame-width: clamp(56px, (100vw - var(--card-width) - 60px) / var(--fan-count), var(--quest-width));
   --tucked: 0px;
   --quest-peek: rotate(clamp(-2deg, var(--fan-position) * 3deg, 2deg));
-  height: calc(var(--card-height) / 2);
   margin-inline: 2px 5px;
   transform-origin: center bottom;
 }
 #hand > .want-frame[data-fan-count]:not([data-want="arcanum"])[data-raised="true"] {
-  height: max(96px, var(--card-height) / 2);
+  --quest-height: max(96px, var(--card-height) / 2);
   --quest-pose: translateY(-8px);
 }
 #hand:has(> [data-quest-owner]) {
@@ -295,7 +295,15 @@ body .play-dock .hand-wrap #hand.hand > .card-frame:is([data-quest-owner], .want
 #hand .quest-fold {
   border-radius: 7px;
 }
+#hand .want-frame:not([data-want="arcanum"]) > .want-card {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-height: var(--quest-height);
+}
 #hand .want-frame:not([data-want="arcanum"]) .quest-head {
+  position: relative;
+  flex: none;
   justify-content: center;
   text-align: center;
   padding: 6px 1px 14px;
@@ -303,6 +311,12 @@ body .play-dock .hand-wrap #hand.hand > .card-frame:is([data-quest-owner], .want
   line-height: 1.1;
   letter-spacing: 0;
   gap: 0;
+}
+#hand .want-frame:has(.level-base) .quest-head {
+  margin-bottom: 6px;
+}
+#hand .want-frame[data-seals] .quest-head {
+  margin-bottom: 23px;
 }
 #hand .want-frame:not([data-want="arcanum"]) .quest-screen {
   top: 32%;
