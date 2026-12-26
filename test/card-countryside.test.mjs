@@ -64,3 +64,14 @@ it("keeps the Swede's tent and pot standing by day beside the open walks", async
     expect(near).toBeLessThan(.05);
   }
 });
+
+it("lights every open Willows stage at night with a source of its own", async () => {
+  for (const id of ["willows-landing", "willows-thicket", "willows-bank"]) {
+    const site = realmSite({ id, world, painting: backdrop(id, world), traveler: "vale" });
+    for (const night of [false, true]) {
+      const local = { ...site.region.describe(input(id), () => false), night };
+      const { sampleLights } = await prepareRealm(site, local);
+      expect(sampleLights([0, 2, 6], 1, 0, 0).length > 0, `${id} ${night}`).toBe(night);
+    }
+  }
+});
