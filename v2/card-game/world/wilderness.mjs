@@ -1123,7 +1123,7 @@ export function applyWildernessAction(s, a, { transfer }) {
       return `${nameOf(layer.monster)} is already fighting in another clearing.`;
     }
     if (!s.standoffs.some((c) => c.location === layer.room)) openWildStandoff(s, actor, monster, layer.room);
-    return `${who} steps forward to fight ${nameOf(layer.monster)}!`;
+    return `${who} steps forward to fight ${nameOf(monster)}!`;
   }
 
   if (a.phase === "backtrack") {

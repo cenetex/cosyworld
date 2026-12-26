@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { cardActions } from "../v2/card-game/cards.mjs";
-import { currentExpeditionLayer, wildernessSpread } from "../v2/card-game/rules.mjs";
+import { currentExpeditionLayer, nameOf, wildernessSpread } from "../v2/card-game/rules.mjs";
 import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
 import { FAR_BANK } from "../v2/card-game/world/aether.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
@@ -59,6 +59,7 @@ it.each([[2, false], [4, true]])("travels from the preview to the real reward on
     expect(patrol).toEqual(new Set([deal.room, deal.otherRoom]));
     expect(s.actors[deal.monster].place).toBe(deal.otherRoom);
     s = step(s, { phase: "engage-carrier", target: deal.monster });
+    expect(s.log.findLast((e) => e.verb === "expedition" && e.actorId === "vale")?.text).toContain(nameOf(deal.monster));
     expect(s.standoffs.some((c) => c.location === deal.otherRoom && Object.hasOwn(c.resolve, deal.monster))).toBe(true);
     s = reload(s);
     for (let hits = 0; hits < 8 && s.items[deal.key].holder === deal.monster; hits++) {
