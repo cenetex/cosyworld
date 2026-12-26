@@ -20,8 +20,8 @@ const mix = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(
   parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t,
 ).toString(16).padStart(2, "0")).join("");
 
-export function woodlandWorld(g, { id, seed, painting = "", oak }) {
-  const { block, triangle, quad, turn, stroke, stone, roll, tree } = atelier(
+export function woodlandWorld(g, { id, seed, painting = "", oak, night }) {
+  const { block, triangle, quad, turn, stroke, stone, roll, tree, light } = atelier(
     g,
     samples(seed, id)("woodland"),
   );
@@ -570,6 +570,32 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
       "#c88247",
       9,
     );
+  }
+  if (night && willow && !camp) willowNight();
+  // Each night stage keeps one light of its own: the water-man's cups in the
+  // thicket, pale water off the landing and the bank. A low lamp beside the
+  // walk keeps faces readable.
+  function willowNight() {
+    const disc = (x, y, z, rx, rz, k) => {
+      const at = i => [x + Math.cos(i * tau / 10) * rx, y, z + Math.sin(i * tau / 10) * rz];
+      for (let i = 0; i < 10; i++) triangle([x, y, z], at(i), at(i + 1), k, 4);
+    };
+    if (id === "willows-thicket") {
+      for (const [x, z, r] of [[1.25, -.95, .14], [1.75, -.7, .11], [2.05, -1.25, .16], [1.5, -1.55, .12], [2.55, -.8, .13]]) {
+        disc(x, .656, z, r * 1.8, r * 1.3, "#2f6b4c");
+        turn(x, .66, z, [[0, r * .55], [r * .5, r], [r * 1.5, r * .85]], ["#3f9a6c", "#4fb57e"], 10, 4);
+        turn(x, .66 + r * 1.5, z, [[0, r], [r * .35, r * .5], [r * .5, .01]], ["#b9ffd2", "#86e6ae"], 10, 4);
+      }
+      light(.1, 1.55, .9, 1.1);
+      return;
+    }
+    // Laid just over the far ground, which covers the low river from this eye.
+    for (let i = 0; i < 260; i++) {
+      const spread = trace(i, 71), x = (trace(i, 72) - .5) * (4 + spread * 7) + .9,
+        z = rim - .5 - spread * 2.6, w = .12 + trace(i, 73) * .36;
+      disc(x, .665 + .09 * trace(i, 74), z, w, .05 + .05 * trace(i, 75), ["#8fc4c6", "#cfeee4", "#5f97b4"][i % 3]);
+    }
+    light(-.15, 1.6, 1, 1.15);
   }
   if (tarn || id === "willows-landing") {
     if (painting.includes("boatman")) {
