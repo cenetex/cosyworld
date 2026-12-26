@@ -37,7 +37,7 @@ pub(in super::super) fn paths(context: &Context, entity: &Entity) -> Option<Vec<
     )
 }
 
-#[derive(PartialEq)]
+#[derive(Clone, Copy, PartialEq)]
 enum Decision {
     Carry,
     Lead,
