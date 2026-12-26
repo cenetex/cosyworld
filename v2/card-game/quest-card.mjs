@@ -255,6 +255,7 @@ export function talkWords(quest, known = () => true) {
 }
 export function offerWords(quest, known = () => true) {
   if (quest.talk) return talkWords(quest, known);
+  if (quest.holderCard) return quest.instruction;
   const who = nameOf(quest.offer),
     from = quest.heardFrom,
     source = from ? `${who} via ${nameOf(from)}` : who,
@@ -312,7 +313,7 @@ export function levelCards(world, actor = currentActor(world), readInstruction =
     ...(story !== undefined && face !== "reward" ? { instruction: readInstruction(tarotInstruction(world, actor, arcanaCards[card].number, story)) } : {}),
     left: 1,
     step: null,
-    art: story !== undefined && face !== "reward" ? tarotBack("locked") : ["up", "reward"].includes(face) ? arcanumArt(card) : tarotBack(face, dream),
+    art: turnable ? TAROT_BACK : story !== undefined && face !== "reward" ? tarotBack("locked") : ["up", "reward"].includes(face) ? arcanumArt(card) : tarotBack(face, dream),
     conditions: face === "reward" ? [] : arcanumTerms(world, actor, index),
     home: homeOf(actor, world) ?? null,
   }));
@@ -465,6 +466,7 @@ export function questCaption(
 }
 
 export const questHeading = (quest) =>
+  quest.holderCard ? "Help" :
   quest.ritual === "first-loaf" ? "First Loaf" :
   quest.ritual === "grave" ? `Grave · Level ${romanLevel(quest.level)}` :
   quest.phase === "personal" ? "Personal" :
@@ -496,7 +498,7 @@ export function questLabel(quest, near, caption, known = () => true) {
   if (quest.choice && quest.dream)
     return quest.face === "up" ? `Dream ${nameOf(quest.target)}` : `Dream the ${quest.face === "locked" ? "locked" : "hidden"} card`;
   if (quest.choice) return `Choose 1 of ${quest.choices ?? 3}: ${caption}`;
-  if (quest.turnable) return "Turn over the face-down card";
+  if (quest.turnable) return "Reveal";
   if (quest.face === "down") return "A face-down card";
   if (quest.face === "reward") return `Collect ${nameOf(quest.target)}`;
   if (quest.offer) return offerWords(quest, known);
@@ -569,7 +571,8 @@ const STEP_LABELS = {
 };
 export function questVerb(world, quest, covered = false) {
   if (quest.talk) return quest.lock;
-  if (quest.unheard) return quest.kind === "place" ? "Wait" : "Reveal";
+  if (quest.unheard) return "Reveal";
+  if (quest.holderCard) return "Help";
   if (quest.ritual === "walk" && quest.kind === "person") return "Walk";
   if (quest.maxLevel) return "Complete";
   if (quest.pendingRest || quest.pendingTarot) return "Sleep";

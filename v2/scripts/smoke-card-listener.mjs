@@ -8,7 +8,6 @@ import { createWorld, encodeSave } from "../card-game/world.mjs";
 import {
   actionLabel,
   choosePersonCard,
-  raiseFromPile,
   readyActionButton,
   selectCard,
   tapCard,
@@ -47,7 +46,7 @@ async function waitingForReading(page) {
 
 async function turnAndCollect(page, touch = false) {
   const offer = listenerCard(page);
-  await raiseFromPile(page, "listener", offer);
+  await offer.waitFor();
   assert.equal(await offer.locator("..").getAttribute("data-holder"), "listener");
   assert.equal(await offer.getAttribute("aria-label"), "Accept card from the Listener");
   assert.equal(await tarotCard(page, "down").count(), 0);
@@ -70,16 +69,14 @@ async function turnAndCollect(page, touch = false) {
   await selectCard(page, "vale", { touch });
   if (await questFold(page).isVisible()) await tapCard(questFold(page), { touch });
   const front = page.locator('#hand .want-card[data-quest-id="quest:0"]');
-  for (let i = 0; i < 2 && !(await held.isVisible()); i++)
-    await tapCard(front, { touch });
-  assert.equal(await front.isVisible(), false, "only the dealt card shows");
+  assert.equal(await front.isVisible(), true, "the level card stays beside the dealt card");
   await held.waitFor();
   if ((await held.getAttribute("aria-pressed")) !== "true") await tapCard(held, { touch });
   assert.equal(await held.locator("..").getAttribute("data-holder"), "vale");
   const preview = page.locator('#action-beat [data-kind="arcanum"] > img');
   await preview.waitFor();
   const back = await held.locator(".card-back").getAttribute("src");
-  assert.match(back, /tarot-back-locked/u);
+  assert.match(back, /tarot-back\.(?:avif|webp)/u);
   assert.equal(await preview.getAttribute("src"), back);
   await preview.evaluate((img) => img.decode());
 
@@ -89,7 +86,7 @@ async function turnAndCollect(page, touch = false) {
     return touch ? button.tap() : button.click();
   };
   await button.waitFor();
-  assert.equal(await actionLabel(button), "Turn over");
+  assert.equal(await actionLabel(button), "Reveal");
   await press();
   const reward = tarotCard(page, "reward");
   await reward.waitFor();
@@ -230,7 +227,7 @@ async function checkPaidSpread(browser, origin) {
   await selectCard(page, "listener", { touch: true, exposedTop: true });
   await readyActionButton(page, "give").tap();
   const ready = page.locator('#hand .want-card[aria-label="Accept spread from the Listener"]');
-  await raiseFromPile(page, "listener", ready);
+  await ready.waitFor();
   const sale = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
   assert.ok(sale.actors.vale.arcana.paid);
   assert.equal(sale.actors.vale.arcana.spread?.length ?? 0, 0);

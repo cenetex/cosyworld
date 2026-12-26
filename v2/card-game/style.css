@@ -1469,8 +1469,7 @@ body .card-frame[hidden] {
   z-index: 1;
 }
 /* Layers in a holder's stack. The carried thing shows its face (the card
-   back while it is covered); the ways on, the folded quest and the quest's
-   steps to come lie face down, showing the carved card back (--card-back). */
+   back while it is covered); the ways on and the folded quest lie face down, showing the carved card back (--card-back). */
 :is(.held-preview, .place-edge, .quest-edge, .quest-fold) {
   position: absolute;
   inset: 0;
@@ -1535,17 +1534,7 @@ body .card.want-card[data-near="true"] {
   align-items: baseline;
   gap: 6px;
 }
-#hand .want-frame:not([data-want="arcanum"]):is([data-raised="false"],[data-request]) .card-back { display: block; }
-.want-frame:not([data-want="arcanum"]) > .place-edge {
-  rotate: calc(var(--i) * -1 * var(--quest-angle));
-  translate: calc(var(--i) * -2px) calc(var(--i) * 0.5px);
-  border-color: #d9bb86;
-}
-#hand .want-frame > .place-edge.level-base {
-  translate: calc(-18px - var(--i) * 2px) 1px;
-  background: #141724;
-}
-#hand :is(.want-frame > .place-edge.level-base, .quest-fold:not(:empty)) {
+#hand .quest-fold:not(:empty) {
   color: #f4db9d;
   writing-mode: vertical-rl;
   text-align: center;
