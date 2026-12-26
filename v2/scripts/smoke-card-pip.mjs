@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { launchCardBrowser } from "./card-interaction-browser.mjs";
+import { TAP_GUARD_MS } from "../card-game/card-travel.mjs";
 import { createServer } from "../card-game/serve.mjs";
 import { createLandingWorld } from "../card-game/pack-landing.mjs";
 import { decodeSave, encodeSave } from "../card-game/world.mjs";
@@ -10,6 +11,7 @@ import { choosePersonCard, openPack, pinSeed, readyActionButton, revealPersonCar
 async function continueFromPip(page) {
   const next = page.locator('#dialogue-advance[aria-label="Continue to the next beat"]');
   await next.waitFor();
+  await page.waitForTimeout(TAP_GUARD_MS + 16);
   assert.equal(await page.locator(".page-fade").count(), 0);
   await next.click();
 }
@@ -189,6 +191,7 @@ try {
     await page.locator('#speech-row[data-beat="silent"]').waitFor();
     assert.equal(await page.locator("#dialogue-knowledge").textContent(), "Want card: Lamp");
     assert.equal(await page.locator("#beat-captions").textContent(), "");
+    await page.locator('#cast [data-avatar="moth"] img').evaluate((img) => img.decode());
     await page.screenshot({ path: new URL(`pip-resumed-${width}.png`, output).pathname });
     await continueFromPip(page);
     await page.locator('.title-intro[data-phase="ack"]').waitFor();
