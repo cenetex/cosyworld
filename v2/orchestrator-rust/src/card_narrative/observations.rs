@@ -211,6 +211,32 @@ impl Oil {
     }
 }
 
+fn lamp_heat(text: &str) -> bool {
+    let lower = text.to_lowercase().replace('’', "'");
+    let mut part = false;
+    lower
+        .split_inclusive(['.', '!', '?', ';', '\n'])
+        .any(|sentence| {
+            let words: Vec<_> = sentence
+                .split(|c: char| !c.is_alphabetic())
+                .filter(|w| !w.is_empty())
+                .collect();
+            let any = |list: &str| list.split_whitespace().any(|w| words.contains(&w));
+            let subject = any("lamp glass wick oil");
+            let refers = part && words.contains(&"it");
+            part = subject;
+            (subject || refers)
+                && !sentence.ends_with('?')
+                && !any("if when once might could may maybe was said not isn never will")
+                && words.windows(2).any(|pair| {
+                    matches!(pair[0], "is" | "s" | "feels" | "too" | "still" | "getting")
+                        && "hot warm scalding heated heating burning glowing"
+                            .split_whitespace()
+                            .any(|word| word == pair[1])
+                })
+        })
+}
+
 pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool {
     if let Some(oil) = lamp_oil(context, speaker) {
         let holds = super::custody::hand_item(context, speaker) == Some("lamp");
@@ -234,7 +260,13 @@ pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool
             return true;
         }
         d.current(context).is_none_or(|value| {
-            matches_state(text, d, value) && !(d.id == "lamp-flame" && value && asks_to_light(text))
+            matches_state(text, d, value)
+                && !(d.id == "lamp-flame"
+                    && if value {
+                        asks_to_light(text)
+                    } else {
+                        lamp_heat(text)
+                    })
         })
     })
 }
@@ -425,6 +457,36 @@ mod tests {
         scene.outcome.as_mut().unwrap().observations[0].value = false;
         assert!(talk_matches("Light the lamp.", &scene, "vale"));
         assert!(!talk_matches("The lamp is burning.", &scene, "moth"));
+        let c = super::super::conversation::with_line(
+            &scene,
+            "vale",
+            "The glass is hot. Take the key.",
+        )
+        .unwrap();
+        let check = Check::new(&c, &c.entities[3], Part::Line);
+        for line in [
+            "Thanks, Pip. Just mind the glass—it's hot.",
+            "I'll mind the glass. I know it's hot from the oil.",
+            "The lamp is warm.",
+            "I'll hand you a spare wick from my pocket. Want it?",
+            "Where's the key to the box?",
+            "I have a spare match.",
+        ] {
+            assert_eq!(check.verdict(line, true), Err("observable_state"), "{line}");
+        }
+        for line in [
+            "Is the glass hot?",
+            "I have a warm place for the lamp.",
+            "I want a warm lamp.",
+            "It's hot in here.",
+            "When the lamp burns, its glass might get hot.",
+            "The glass isn't hot.",
+            "Let's check the wick.",
+            "Could we find a spare wick?",
+            "I'm carrying the lamp.",
+        ] {
+            assert!(check.verdict(line, true).is_ok(), "{line}");
+        }
     }
 
     #[test]
