@@ -149,6 +149,11 @@ pub(super) fn stowed_lamp(context: &Context, speaker: &str) -> bool {
     if context.channel
         || scene.card.kind != "talk"
         || context.location != "station"
+        || oil_fact(context, speaker).is_none()
+        || !scene
+            .observations
+            .iter()
+            .any(|o| o.id == "lamp-flame" && !o.value)
         || context
             .concealed
             .iter()
