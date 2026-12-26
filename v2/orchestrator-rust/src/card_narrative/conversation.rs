@@ -562,10 +562,10 @@ pub(super) fn frame(
         && super::observations::light_plan(context, &entity.id).is_some()
         && super::observations::fuel_satisfied(context, &entity.id);
     if partner.is_some() && entity.perception.is_some() {
-        if let Some(likes) =
-            super::channel::forest_data()["people"][&entity.id]["tastes"]["likes"].as_str()
-        {
-            out.push((Section::Inner, format!("I like {}.", likes.to_lowercase())));
+        let traits = &super::channel::forest_data()["people"][&entity.id]["tastes"];
+        if let Some(likes) = traits["likes"].as_str() {
+            let likes = likes.to_lowercase();
+            out.push((Section::Inner, format!("Drawn to {likes}.")));
         }
     }
     let stowed = super::observations::stowed_lamp(context, &entity.id);
@@ -1071,8 +1071,9 @@ mod tests {
         );
         assert!(vale
             .assistant
-            .contains("I like interesting routes and a decent bargain."));
+            .contains("Drawn to interesting routes and a decent bargain."));
         assert!(vale.system.contains("Your companion has the lamp"));
+        assert!(vale.assistant.contains("A clock face ticks"));
         c.entities[1]
             .facts
             .push("Paths visible now: Black pond.".into());
@@ -1080,14 +1081,14 @@ mod tests {
         let pip = messages(&c, &c.entities[3]);
         assert!(pip.user.contains("it's hot"));
         assert!(!pip.assistant.contains("it's hot"));
-        assert!(pip.assistant.contains("I like warm light"));
+        assert!(pip.assistant.contains("Drawn to warm light"));
         assert!(pip.assistant.contains("I have the lamp. I want it lit."));
         assert!(pip.assistant.contains("in a dark room"));
         assert!(!pip.assistant.contains("lead the way"));
         assert!(!pip.assistant.contains("bargain"));
         assert!(!messages(&c, &c.entities[0])
             .assistant
-            .contains("I like warm light"));
+            .contains("Drawn to warm light"));
         c.outcome.as_mut().unwrap().observations[0].value = true;
         assert!(!messages(&c, &c.entities[3])
             .assistant
