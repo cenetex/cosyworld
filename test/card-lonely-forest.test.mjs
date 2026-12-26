@@ -82,6 +82,13 @@ const find = (world, id) => {
   return world;
 };
 const talk = (world, target) => act(find(world, target), { kind: "talk", target });
+// The drain is Whiskerwind's: she goes to Oak about it, or is brought there.
+function clearDrain(world) {
+  if (world.actors.whiskerwind.place !== OAK)
+    world = act(world, { kind: "accompany", target: "whiskerwind", destination: OAK });
+  else if (world.actors.vale.place !== OAK) world = move(world, OAK);
+  return move(act(world, { kind: "talk", target: "oak" }), GARDEN);
+}
 function attic() {
   const world = enableMotives(createWorld());
   world.actors.vale.place = "attic";
@@ -98,16 +105,14 @@ function welcome() {
   return talk(move(attic(), COTTAGE), "rati");
 }
 function charmAtOak() {
-  let world = move(welcome(), GARDEN);
-  world = wait(world);
+  let world = clearDrain(move(welcome(), GARDEN));
   world = talk(world, "skull");
   world = take(go(world, TRAIL), CHARM);
   return talk(go(world, OAK), "oak");
 }
 // Carry the charm past Oak and home to RATi's hearth.
 function homeWithCharm() {
-  let world = move(welcome(), GARDEN);
-  world = wait(world);
+  let world = clearDrain(move(welcome(), GARDEN));
   world = talk(world, "skull");
   world = take(go(world, TRAIL), CHARM);
   world = talk(go(world, OAK), "oak");
@@ -166,8 +171,7 @@ describe("Tea beneath the oak", () => {
     expect(availableCards(world)).toContain(TRAIL);
     expect(isLockedBox(world, TRAIL)).toBe(true);
     expect(lockText(world, TRAIL)).toMatch(/Wolfprint Charm here/u);
-    world = move(world, GARDEN);
-    world = wait(world);
+    world = clearDrain(move(world, GARDEN));
     world = move(world, TRAIL);
     world = take(world, CHARM);
     world = move(world, OAK);
@@ -468,7 +472,10 @@ describe("Tea beneath the oak", () => {
     expect(exits(world, GARDEN, "vale")).not.toContain(TRAIL);
     expect(isLockedBox(world, TRAIL)).toBe(true);
     expect(lockText(world, TRAIL)).not.toBe("A locked box.");
+    // Waiting does not clear it: it is a resident's want, met by a play.
     world = wait(world);
+    expect(state(world).flags["forest-path-cleared"]).toBeUndefined();
+    world = clearDrain(world);
     expect(exits(world, GARDEN, "vale")).toContain(TRAIL);
     expect(isLockedBox(world, TRAIL)).toBe(false);
     expect(state(world).flags["forest-watch-shared"]).toBeUndefined();
@@ -478,6 +485,23 @@ describe("Tea beneath the oak", () => {
     world = talk(go(world, OAK), "oak");
     expect(state(world).flags["forest-oak-heard"]).toBeUndefined();
     expect(legalActions(world).some((a) => a.kind === "choose")).toBe(false);
+  });
+
+  it("clears the drain only as a resident's want met with her there", () => {
+    const [{ want, when }] = packDefinition(PACK).avatars.whiskerwind.wants;
+    expect(when).toEqual([
+      { kind: "flag", key: "forest-path-cleared", value: false },
+    ]);
+    let world = move(welcome(), GARDEN);
+    expect(want).toEqual({ kind: "person", target: "oak" });
+    world = go(world, OAK);
+    world.actors.whiskerwind.place = GARDEN;
+    const alone = legalActions(world).find((a) => a.kind === "talk" && a.target === "oak");
+    if (alone) world = act(world, { kind: "talk", target: "oak" });
+    expect(state(world).flags["forest-path-cleared"]).toBeUndefined();
+    world.actors.whiskerwind.place = OAK;
+    world = act(world, { kind: "talk", target: "oak" });
+    expect(state(world).flags["forest-path-cleared"]).toBe(true);
   });
 
   it("saves the chapter's deeds and gives the charm to the hearth", () => {
@@ -538,35 +562,22 @@ describe("Tea beneath the oak", () => {
   });
 
   it("keeps a second human's deed author through reload", () => {
-    let world = dispatchShared({
-      op: "create",
-      save: encodeSave(welcome()),
-    }).world;
-    world.actors.vale.place = GARDEN;
-    world.actors.mara.place = GARDEN;
-    const people = {
-      actor: "mara",
-      claimed: ["vale", "mara"],
-      present: ["vale", "mara"],
-    };
-    let response = dispatchShared({ op: "view", world, ...people });
-    const action = response.actions.find(
-      (a) => a.kind === "wait" && a.actor === "mara",
+    const start = move(welcome(), GARDEN);
+    start.actors.whiskerwind.place = OAK;
+    let world = dispatchShared({ op: "create", save: encodeSave(start) }).world;
+    world.actors.mara.place = OAK;
+    const people = { actor: "mara", claimed: ["vale", "mara"], present: ["vale", "mara"] };
+    const view = dispatchShared({ op: "view", world, ...people });
+    const action = view.actions.find(
+      (a) => a.kind === "talk" && a.actor === "mara" && a.target === "oak",
     );
     expect(action).toBeTruthy();
-    response = dispatchShared({
-      op: "play",
-      world: response.world,
-      ...people,
-      action,
-    });
-    expect(response.ok, response.error).toBe(true);
-    world = reload(response.world);
+    const done = dispatchShared({ op: "play", world: view.world, ...people, action });
+    expect(done.ok, done.error).toBe(true);
+    world = reload(done.world);
     expect(state(world).flags["forest-path-cleared"]).toBe(true);
-    expect(world.log.findLast((e) => e.verb === "wait")).toMatchObject({
-      actorId: "mara",
-      text: "Mara cleared the garden drain.",
-    });
+    expect(world.log.findLast((e) => e.actorId === "mara" && e.verb === "talk").text)
+      .toContain("Mara");
   });
 });
 

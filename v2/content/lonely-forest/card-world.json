@@ -85,7 +85,13 @@
       },
       "bonds": {
         "oak": 2
-      }
+      },
+      "wants": [
+        {
+          "want": { "kind": "person", "target": "oak" },
+          "when": [{ "kind": "flag", "key": "forest-path-cleared", "value": false }]
+        }
+      ]
     },
     "oak": {
       "name": "Oak",
@@ -478,25 +484,16 @@
   "choices": [
     {
       "id": "forest-clear-drain",
-      "subject": "forest-garden",
-      "at": "forest-garden",
-      "text": "Vale cleared the garden drain.",
-      "textTemplate": "{actor} cleared the garden drain.",
+      "subject": "oak",
+      "at": "forest-oak",
+      "text": "Root eased off the garden drain for Whiskerwind.",
+      "textTemplate": "{actor} brought Whiskerwind to Oak, and Root eased off the garden drain.",
       "requires": [
-        {
-          "kind": "flag",
-          "key": "forest-welcomed",
-          "value": true
-        }
+        { "kind": "flag", "key": "forest-welcomed", "value": true },
+        { "kind": "actor_at", "actors": ["whiskerwind"], "place": "forest-oak" }
       ],
-      "effects": [
-        {
-          "kind": "set_flag",
-          "key": "forest-path-cleared",
-          "value": true
-        }
-      ],
-      "on": "wait"
+      "effects": [{ "kind": "set_flag", "key": "forest-path-cleared", "value": true }],
+      "on": "talk"
     },
     {
       "id": "forest-mark-pawprints",
