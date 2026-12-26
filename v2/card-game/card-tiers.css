@@ -312,7 +312,7 @@ body .play-dock .hand-wrap #hand.hand > .card-frame:is([data-quest-owner], .want
   letter-spacing: 0;
   gap: 0;
 }
-#hand .want-frame:has(.level-base) .quest-head {
+#hand .want-frame:has(.quest-level.level-base) .quest-head {
   margin-bottom: 6px;
 }
 #hand .want-frame[data-seals] .quest-head {
