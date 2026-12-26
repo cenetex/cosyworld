@@ -1137,7 +1137,7 @@ export function applyWildernessAction(s, a, { transfer }) {
   }
   if (a.phase === "unlock-carving") {
     openWoodland(s, exp);
-    return `${who} opens the carving with ${theName(exp.spread.key)}. ${theName(exp.spread.prize)} lies in the clearing.`;
+    return `${who} opens the carving with ${theName(exp.spread.key)}. ${woodlandClue(s, actor)}`;
   }
   if (a.phase === "descend") {
     const nextDepth = layer.depth + 1;

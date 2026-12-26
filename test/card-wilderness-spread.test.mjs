@@ -44,7 +44,7 @@ it.each([[2, false], [4, true]])("travels from the preview to the real reward on
   expect(deal.atDoor).toBe(true);
   expect(woodlandClue(s, "vale")).toBe("");
   s = step(s, { phase: "enter" });
-  expect(woodlandClue(s, "vale")).toBe(`The Earth Door needs ${theName(deal.key)}.`);
+  expect(woodlandClue(s, "vale")).toBe(`The Earth Door bears the outline of ${theName(deal.key)}.`);
   expect(s.log.some(entry => entry.actorId === "vale" && entry.text.includes(woodlandClue(s, "vale")))).toBe(true);
   expect(wildernessScenery(s, deal.room, "vale")).toContain(woodlandClue(s, "vale"));
   expect(wildernessSpread(s, "vale")).toEqual({ ...deal, atDoor: false });
@@ -75,16 +75,16 @@ it.each([[2, false], [4, true]])("travels from the preview to the real reward on
     }
   }
   expect(s.items[deal.key].holder).toBe(deal.otherRoom);
-  expect(woodlandClue(s, "vale")).toBe(`${nameOf(deal.key)} lies here.`);
+  expect(woodlandClue(s, "vale")).toBe(`The ${nameOf(deal.key)} lies here.`);
   s = step(s, { kind: "take", item: deal.key });
-  expect(woodlandClue(s, "vale")).toBe(`${nameOf(deal.key)} opens the Earth Door in ${nameOf(deal.room)}.`);
+  expect(woodlandClue(s, "vale")).toBe(`The ${nameOf(deal.key)} opens the Earth Door in ${nameOf(deal.room)}.`);
   expect(s.usedUp).toContain(deal.prize);
   s = step(s, { phase: "backtrack", target: deal.room });
   s = reload(s);
   expect(cardActions(s, [deal.key, deal.room]).actions[0]?.phase).toBe("unlock-carving");
   s = step(s, { phase: "unlock-carving", item: deal.key });
   expect(s.items[deal.prize].holder).toBe(deal.room);
-  expect(woodlandClue(s, "vale")).toBe(`${nameOf(deal.prize)} lies here.`);
+  expect(woodlandClue(s, "vale")).toBe(`The ${nameOf(deal.prize)} lies here.`);
   s = step(s, { kind: "take", item: deal.prize });
   expect(woodlandClue(s, "vale")).toBe("");
   expect(wildernessSpread(s, "vale")).toMatchObject({ unlocked: true, claimed: true });

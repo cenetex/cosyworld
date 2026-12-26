@@ -26,6 +26,8 @@ export function isWoodlandCarrier(s, actor) {
   return journeys(s).some((journey) => journey.spread?.monster === actor && carrierAtWork(s, journey));
 }
 
+const subject = (id) => theName(id).replace(/^the /u, "The ");
+
 export function woodlandClue(s, actor) {
   const journey = s.wilderness?.active?.[actor];
   const spread = journey?.spread;
@@ -36,18 +38,19 @@ export function woodlandClue(s, actor) {
   const { key, monster, prize } = spread;
   if (spread.unlocked) {
     if (s.items[prize].holder !== first || usedUp(s, prize)) return "";
-    return `${nameOf(prize)} lies ${here === first ? "here" : "in " + nameOf(first)}.`;
+    return `${subject(prize)} lies ${here === first ? "here" : "in " + nameOf(first)}.`;
   }
-  const door = crossings.find((c) => c.from === journey.from && woodlandDoor(c)).scenery.cardName;
+  const door = crossings.find((c) => c.from === journey.from && woodlandDoor(c))?.scenery.cardName;
+  if (!door) return "";
   if (!usedUp(s, key) && rootHolder(s, key) === actor) {
-    return `${nameOf(key)} opens the ${door} in ${nameOf(first)}.`;
+    return `${subject(key)} opens the ${door} in ${nameOf(first)}.`;
   }
-  if (here === first) return `The ${door} needs ${theName(key)}.`;
+  if (here === first) return `The ${door} bears the outline of ${theName(key)}.`;
   if (here !== journey.stops[1].room || usedUp(s, key)) return "";
   if (carrierAtWork(s, journey) && s.actors[monster].place === here) {
     return `${nameOf(monster)} carries ${theName(key)}.`;
   }
-  return s.items[key].holder === here ? `${nameOf(key)} lies here.` : "";
+  return s.items[key].holder === here ? `${subject(key)} lies here.` : "";
 }
 
 export function dealWoodland(s, actor, journey, door, monsters) {
