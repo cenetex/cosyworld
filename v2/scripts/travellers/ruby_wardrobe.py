@@ -236,8 +236,12 @@ def dress(body, metal, trim, recipe, tags):
         low = np.maximum(0, 1.11 - coat[:, 1])
         coat[:, 1] += low*.53
         coat[:, [0, 2]] *= 1 - .79*low[:, None]
-        trim.lathe([(129, 9, 11.8, 0), (143, 10, 10, 0), (146, 7, 8, 0),
-                    (153, 5.8, 5.8, 0)], recipe["shirt"], "Chest", 20, [-6, 0, 0])
+        # One shirt, tucked inside the belt, replaces the pattern's open layers.
+        body.remove("shirt", "waistcoat")
+        metal.remove("shirt")
+        trim.lathe([(111, 7.8, 7.8, 0), (117, 9.2, 9.4, 0), (123, 10.8, 10.8, 0), (129, 12.6, 11.8, 0),
+                    (138, 12.4, 11, 0), (143, 10, 10, 0), (146, 7, 8, 0),
+                    (153, 5.8, 5.8, 0)], recipe["shirt"], "Chest", 24, [-6, 0, 0])
     if role in ("ruby", "sally-science"):
         coat = body.p[body.section("coat")]
         coat[:, 1] += .29*np.maximum(0, 1.04-coat[:, 1])
