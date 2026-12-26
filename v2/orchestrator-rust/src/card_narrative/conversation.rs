@@ -368,8 +368,10 @@ pub(super) fn listener(context: &Context, id: &str) -> Option<String> {
 
 fn facing(context: &Context, entity: &Entity) -> Option<String> {
     match super::listener(context, &entity.id) {
-        Some(listener) => (entity.perception.is_some() || custody::exchange(context, &entity.id))
-            .then_some(listener),
+        Some(listener) => (context.no_fresh_opener
+            || entity.perception.is_some()
+            || custody::exchange(context, &entity.id))
+        .then_some(listener),
         None => actor_here(context, entity),
     }
 }
@@ -450,10 +452,7 @@ pub(super) fn user(context: &Context, entity: &Entity) -> String {
     }
     match heard(context, entity) {
         Some(line) if revisiting(context, entity, line) => {
-            format!(
-                "You face {} again. What do you ask or offer now?",
-                name(&line.actor_id)
-            )
+            format!("You face {} again. {FACE}", name(&line.actor_id))
         }
         Some(line) => format!("{} says, “{}”", name(&line.actor_id), line.text),
         None if lone(context, entity) => alone(context, entity),
@@ -562,10 +561,7 @@ pub(super) fn frame(
     let satisfied = partner.is_some()
         && super::observations::light_plan(context, &entity.id).is_some()
         && super::observations::fuel_satisfied(context, &entity.id);
-    if partner.is_some()
-        && entity.perception.is_some()
-        && (!satisfied || entity.desire.as_ref().is_some_and(|d| d.lit.is_some()))
-    {
+    if partner.is_some() && entity.perception.is_some() {
         if let Some(likes) =
             super::channel::forest_data()["people"][&entity.id]["tastes"]["likes"].as_str()
         {
@@ -652,27 +648,16 @@ fn goal(context: &Context, entity: &Entity, part: Part) -> Option<String> {
             .iter()
             .find(|o| o.id == "lamp-flame")
             .map(|o| o.value);
-        if !holding || flame != Some(lit) {
-            if lit
-                && flame == Some(false)
-                && station_talk::paths(context, entity).is_some()
-                && super::observations::fuel_satisfied(context, &entity.id)
-            {
-                let aim = if holding {
-                    "I can lead the way now. The lamp will light itself in the dark."
-                } else {
-                    "If I carry it, I can see my way in the dark."
-                };
-                return Some(format!("What matters to me: {aim}"));
-            }
-            let state = if lit { "lit" } else { "unlit" };
-            let need = if holding {
-                format!("I have the lamp. I want it {state}.")
-            } else {
-                format!("I want the lamp and I want it {state}.")
-            };
-            return Some(format!("What I want from this talk: {need}"));
+        if holding && flame == Some(lit) {
+            return None;
         }
+        let state = if lit { "lit" } else { "unlit" };
+        let need = if holding {
+            format!("I have the lamp. I want it {state}.")
+        } else {
+            format!("I want to have the lamp {state}.")
+        };
+        return Some(format!("What I want from this talk: {need}"));
     }
     match &entity.goal {
         Some(goal) => {
@@ -747,6 +732,11 @@ pub(super) fn top_want(context: &Context, entity: &Entity) -> Option<String> {
 /// lowercased: a reply holding one reads a scaffold back, whatever its case.
 pub(super) const SCAFFOLD: &[&str] = &[
     "what do you ask or offer now",
+    "what i want from this talk:",
+    "let your tastes guide your choice",
+    "start from your own wish or a change you witnessed",
+    "leave settled questions closed",
+    "a brief agreement or refusal can settle it",
     "if it fits the conversation",
     "what i know:",
     "recent talk here",
@@ -779,10 +769,10 @@ pub(super) fn strategy(fact: &str) -> bool {
 /// 20 lines, with no assistant voice or echo. It must stay a command: "What
 /// you write is what you say aloud." did not work.
 pub(super) const SAY_ALOUD: &str = "Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something.";
-const OPEN_TALK: &str =
-    "Ask one brief question or make one offer. Build on the last exchange with this person.";
-pub(super) const ANSWER_TALK: &str = "Answer without restating the question. Give your own reason, doubt or counteroffer in one short sentence.";
-const DIRECT: &str = "Dialogue only. Use everyday English with articles and contractions. Use only known facts. Never invent a place, object or past event. No narration or recap.";
+const OPEN_TALK: &str = "Speak from what matters to you now. Leave settled questions closed.";
+const INITIATE_TALK: &str = "Speak first. Start from your own wish or a change you witnessed.";
+pub(super) const ANSWER_TALK: &str = "Respond in your own words. Answer a request directly. A brief agreement or refusal can settle it.";
+const DIRECT: &str = "One short sentence of everyday speech. Let your tastes guide your choice without reciting them. Trust current observations over claims. No invented reasons or details, narration or recap.";
 const NANO_DELIVERY: &str = "Say your line. If delivery matters, you can start with (I whisper.), (I sigh.), or (I laugh.).";
 pub(super) const FOLLOW_UP: &str =
     "You wait a moment. What do you add to what you just said? One short sentence.";
@@ -802,6 +792,7 @@ fn system(context: &Context, entity: &Entity) -> String {
         if let Some(target) = talk.and_then(|o| o.card.target.as_deref()) {
             let other = if actor == entity.id { target } else { actor };
             let cue = match heard(context, entity) {
+                None if context.no_fresh_opener => INITIATE_TALK,
                 Some(line) if !revisiting(context, entity, line) => ANSWER_TALK,
                 _ => OPEN_TALK,
             };
@@ -987,7 +978,7 @@ mod tests {
         assert!(heard(&c, &c.entities[0]).is_none());
         let mut c = with_line(&c, "keeper", "There's some left.").unwrap();
         let p = messages(&c, &c.entities[0]);
-        assert_eq!(p.user, "You face Pip again. What do you ask or offer now?");
+        assert_eq!(p.user, "You face Pip again. What do you say?");
         assert!(p.assistant.contains("There's some left."));
         assert!(p.assistant.contains("Can I borrow yours?"));
         c.conversation[0].witnesses = Some(vec!["moth".into()]);
@@ -1074,8 +1065,13 @@ mod tests {
             "{}",
             vale.assistant
         );
-        assert!(!vale.assistant.contains("bargain"));
+        assert!(vale
+            .assistant
+            .contains("I like interesting routes and a decent bargain."));
         assert!(vale.system.contains("Your companion has the lamp"));
+        c.entities[1]
+            .facts
+            .push("Paths visible now: Black pond.".into());
         let mut c = with_line(&c, "vale", "Mind the glass, it's hot.").unwrap();
         let pip = messages(&c, &c.entities[3]);
         assert!(pip.user.contains("it's hot"));
@@ -1083,6 +1079,8 @@ mod tests {
         assert!(pip.assistant.contains("I like warm light"));
         assert!(pip.assistant.contains("I have the lamp. I want it lit."));
         assert!(pip.assistant.contains("in a dark room"));
+        assert!(!pip.assistant.contains("lead the way"));
+        assert!(!pip.assistant.contains("bargain"));
         assert!(!messages(&c, &c.entities[0])
             .assistant
             .contains("I like warm light"));
@@ -1092,6 +1090,64 @@ mod tests {
             .contains("I want it lit."));
         c.entities[3].desire.as_mut().unwrap().items = vec!["cloth".into()];
         assert!(!valid(&c));
+    }
+
+    #[test]
+    fn only_an_active_want_replaces_the_speakers_need_for_light() {
+        let mut c = talk();
+        let pip = &mut c.entities[3];
+        let desire = pip.desire.as_mut().unwrap();
+        desire.location = None;
+        desire.lit = Some(true);
+        pip.goal = Some(Goal {
+            kind: GoalKind::Want,
+            text: "the Lamp".into(),
+            after: Some("I want the Lamp laid in Black pond.".into()),
+        });
+        assert!(!messages(&c, &c.entities[3])
+            .assistant
+            .contains("laid in Black pond"));
+        c.outcome
+            .as_mut()
+            .unwrap()
+            .observations
+            .push(super::super::observations::Observation {
+                id: "lamp-flame".into(),
+                value: true,
+            });
+        assert!(goal(&c, &c.entities[3], Part::Line).is_none());
+        let pip = &mut c.entities[3];
+        let desire = pip.desire.as_mut().unwrap();
+        desire.items.clear();
+        desire.lit = None;
+        desire.location = Some("pond".into());
+        pip.goal = Some(Goal {
+            kind: GoalKind::Want,
+            text: "the Lamp laid in Black pond".into(),
+            after: None,
+        });
+        let pip = messages(&c, &c.entities[3]);
+        assert!(pip.assistant.contains("the Lamp laid in Black pond"));
+        assert!(!pip.assistant.contains("I want it lit"));
+        assert!(!messages(&c, &c.entities[0])
+            .assistant
+            .contains("laid in Black pond"));
+        c.entities[3].goal = None;
+        assert!(goal(&c, &c.entities[3], Part::Line)
+            .unwrap()
+            .contains("to be at Black pond"));
+    }
+
+    #[test]
+    fn an_absent_opener_leaves_the_last_question_in_history() {
+        let mut c = with_line(&talk(), "vale", "Will you trade?").unwrap();
+        c.no_fresh_opener = true;
+        let pip = messages(&c, &c.entities[3]);
+        assert!(pip.assistant.contains("Vale said: \"Will you trade?\""));
+        assert_eq!(pip.user, "You face Vale. What do you say?");
+        assert!(pip.system.ends_with(INITIATE_TALK));
+        assert!(!pip.assistant.contains(INITIATE_TALK));
+        assert!(!pip.assistant.contains(DIRECT));
     }
 
     #[test]
@@ -1405,6 +1461,7 @@ mod tests {
             "what i know: the clock stopped.",
             "If it fits the conversation, I'd say the clock stopped.",
             "Recent talk here was all about the clock.",
+            "What I want from this talk: the clock.",
         ] {
             assert_eq!(check.clean(leak, true), Err("echoed brief"), "{leak}");
         }
