@@ -747,8 +747,12 @@ function wantPlan(s, actor, acts = plannedActions(s, actor), want = wantOf(s, ac
       ? { action: step.action }
       : { ...idle(), ...(step.callShip ? { callShip: true } : {}) };
   };
-  if (want.kind === "place")
-    return here === want.target ? idle() : go(want.target);
+  if (want.kind === "place") {
+    if (here !== want.target) return go(want.target);
+    const laid = want.step?.verb === "lay" && !want.step.finish && find("drop", (a) =>
+      missingLayItems(s, want).some((item) => layItemCopies(want, item).includes(a.item)));
+    return laid ? { action: laid } : idle();
+  }
   // A connector Talks once two connected humans share the room, and
   // otherwise visits one who is elsewhere.
   if (want.kind === "connect") {

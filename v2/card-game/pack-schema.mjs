@@ -654,7 +654,7 @@ export function packProblems(
         "values",
         "bonds",
         "want",
-        "wants",
+        "wants", "wantsInOrder",
         "requires",
         "canonicalPerson", "burialPlace", "sealed", "heirloom", "heirloomKin", "exile",
       ]),
@@ -701,8 +701,8 @@ export function packProblems(
       `avatar ${id} tastes need likes`,
     );
     check(
-      a.want === undefined || a.wants === undefined,
-      `avatar ${id} sets want or wants, not both`,
+      (a.want === undefined || a.wants === undefined) && (a.wantsInOrder === undefined || (a.wantsInOrder === true && a.wants !== undefined && !a.watchItem)),
+      `avatar ${id} sets want or wants, not both; wantsInOrder is true, on staged wants with no watch`,
     );
     check(
       a.want === undefined || wantOk(a.want, id),
@@ -710,8 +710,8 @@ export function packProblems(
     );
     if (a.wants !== undefined) {
       check(
-        Array.isArray(a.wants) && a.wants.length >= 1 && a.wants.length <= (a.watchItem ? 5 : 3),
-        `avatar ${id} wants needs one to three staged wants, or five for a watch`,
+        Array.isArray(a.wants) && a.wants.length >= 1 && a.wants.length <= (a.wantsInOrder ? 6 : a.watchItem ? 5 : 3),
+        `avatar ${id} wants needs one to three staged wants, five for a watch, or six for wants kept in order`,
       );
       const stages = Array.isArray(a.wants) ? a.wants : [];
       check(distinctQuestStages(stages), `avatar ${id} wants need distinct ids and terms for stages sharing a target`);
@@ -1251,10 +1251,10 @@ export function packProblems(
         "sealed",
         "reservedUntil",
         "recoverTo", "returnsTo",
-        "scatterOutside",
+        "scatterOutside", "builds",
         "legend", "refuels", "combatProfile", "wielders", "office", "scattersAboard", ...LOOT_ITEM_FIELDS,
       ]) &&
-        [undefined, "spear", "bow"].includes(i.combatProfile) && (i.wielders === undefined || (i.combatProfile && idListOk(i.wielders, 12, (a) => owns(avatars, a)))) &&
+        [undefined, "spear", "bow"].includes(i.combatProfile) && (i.builds === undefined || owns(places, i.builds)) && (i.wielders === undefined || (i.combatProfile && idListOk(i.wielders, 12, (a) => owns(avatars, a)))) &&
         (i.legend === undefined || textOk(i.legend, 120)) &&
         (i.tags === undefined || tagListOk(i.tags, 4)) &&
         textOk(i.name, 120) &&
