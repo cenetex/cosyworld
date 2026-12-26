@@ -238,6 +238,7 @@ const valley = {
       seed: world?.run?.seed ?? 143,
       night,
       seen,
+      drained: Boolean(world?.packs?.["lonely-forest"]?.flags?.["forest-path-cleared"]),
       materials: {
         ridge: "./assets/wilderness/frostpine-ridge.webp",
         earth: "./assets/wilderness/mirror-tarn.webp",

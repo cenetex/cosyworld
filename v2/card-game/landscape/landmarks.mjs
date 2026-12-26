@@ -1,6 +1,7 @@
 import { spiral } from "./spiral.mjs";
 import { theban } from "../shore-materials.mjs";
 import { birch } from "./groves.mjs";
+import { trailDistance } from "./valley.mjs";
 
 const oak = "#684331",
   iron = "#393940",
@@ -198,7 +199,69 @@ function teaTable({ box, cylinder }, x, z) {
   }
 }
 
-export function landmarks(kit, { field }, { seen, lights, night }) {
+// The cottage walk crosses the drain, so everything underfoot lies flat.
+function gardenDrain({ quad, rock, cylinder }, field, running) {
+  const course = (t) => [-21.6 + 8.4 * t, 26.35 + 0.34 * Math.sin(t * 7.1)];
+  const on = (x, z, up) => [x, field.surface(x, z).y + up, z];
+  const strip = (a, b, color, up, left, right, light) => {
+    const [ax, az] = course(a), [bx, bz] = course(b);
+    quad(color, [
+      on(ax, az - left, up), on(bx, bz - right, up),
+      on(bx, bz + right, up), on(ax, az + left, up),
+    ], undefined, light);
+  };
+  const jam = 0.67;
+  const half = (t) => !running && t > 0.2 && t < jam
+    ? 0.36 + 0.66 * Math.sin((Math.PI / 2) * ((t - 0.2) / (jam - 0.2)))
+    : 0.36;
+  for (let i = 0; i < 28; i++) {
+    const a = i / 28, b = (i + 1) / 28, wet = running || a < jam;
+    // Standing water is murky; running water is bright.
+    const water = running ? ["#4fb7cf", "#7ad3dc"] : ["#4d7a6c", "#618a74"];
+    strip(a, b, wet ? water[Number(i % 3 === 0)] : "#4a3426", 0.004, half(a), half(b), wet ? 1.05 : 0.9);
+    for (const side of [-1, 1]) {
+      const [x, z] = course(a), [u, v] = course(b);
+      quad("#4b3b2a", [
+        on(x, z + side * half(a), 0.0045), on(u, v + side * half(b), 0.0045),
+        on(u, v + side * (half(b) + 0.13), 0.0045), on(x, z + side * (half(a) + 0.13), 0.0045),
+      ]);
+    }
+    if (wet && (running ? i % 2 : i % 5 === 1))
+      strip(a, a + 0.022, "#e2fbff", 0.0055, 0.05, 0.05, 1.3);
+    for (const side of [-1, 1]) {
+      const [x, z] = course((a + b) / 2);
+      const edge = z + side * 0.44;
+      if (trailDistance(x, edge) > 1.4)
+        rock(i % 2 ? granite : shale, on(x, edge, 0.05), [0.29, 0.2, 0.2], undefined, 0.9 + 0.16 * Math.sin(i * 2.3 + side), i);
+    }
+  }
+  // Leaves and fallen twigs: packed across the channel, or raked onto the bank.
+  const [jx, jz] = course(jam);
+  const [hx, hz] = running ? [jx + 0.8, jz - 0.95] : [jx, jz];
+  for (let i = 0; i < 46; i++) {
+    const [u, v] = spiral(i / 46);
+    rock(
+      ["#a9672b", "#7a5a24", "#c48a32", "#5d4a22"][i % 4],
+      on(hx + 0.55 * u, hz + 0.6 * v, 0.09 + 0.46 * (1 - Math.hypot(u, v)) + 0.02 * (i % 3)),
+      [0.31, 0.13, 0.23],
+      undefined,
+      1.1,
+      i * 2.4,
+    );
+  }
+  for (const [u, v, w] of [[-0.5, 0.4, 0.3], [-0.3, -0.45, -0.2], [0.1, 0.5, -0.4]]) {
+    const a = on(hx + u, hz + v, 0.22), b = on(hx - u * 0.4, hz - v + w, 0.4);
+    quad(oak, [a, b, [b[0] + 0.08, b[1], b[2]], [a[0] + 0.08, a[1], a[2]]]);
+  }
+  // Stepping stones carry the cottage path over the drain.
+  [[-17.95, 27.85], [-18.55, 27.35], [-19.05, 26.8], [-19.35, 26.2], [-19.85, 25.65], [-20.45, 25.2]].forEach(([x, z], i) =>
+    cylinder(i % 2 ? "#bcb7a8" : "#a39e93", on(x, z, 0), 0.0065, 0.36, 0.33, undefined, 1, 7));
+  if (!running)
+    for (const [x, z] of [[-19.05, 26.8], [-19.35, 26.2]])
+      quad("#8ad6de", [on(x - 0.45, z - 0.1, 0.0068), on(x + 0.4, z - 0.22, 0.0068), on(x + 0.45, z + 0.12, 0.0068), on(x - 0.3, z + 0.22, 0.0068)], undefined, 1.1);
+}
+
+export function landmarks(kit, { field }, { seen, lights, night, drained }) {
   const known = (key) => seen.includes("wilderness-" + key);
   for (const light of lights) lantern(kit, light, night);
   if (known("mossy-crossroads")) {
@@ -224,6 +287,7 @@ export function landmarks(kit, { field }, { seen, lights, night }) {
   if (known("sunken-archway")) arch(kit, field);
   if (known("mirror-tarn")) boat(kit);
   if (seen.includes("forest-garden")) {
+    gardenDrain(kit, field, drained);
     teaTable(kit, -17.92, 23.32);
     flowerBed(kit, field, -14.9, 22.8, 1.56, ["#ff9658", "#ffe582", "#ff7963"]);
   }

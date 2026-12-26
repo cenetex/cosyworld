@@ -299,3 +299,12 @@ it("frames the cottage window from the garden and the slate cap from Willowbrook
     }
   }
 });
+
+it("rebuilds the garden when its drain starts to run", () => {
+  const style = (flags) => valley.describe(
+    { id: "forest-garden", world: { packs: { "lonely-forest": { flags } } } },
+    () => false,
+  );
+  const blocked = style({}), running = style({ "forest-path-cleared": true });
+  expect([blocked.drained, running.drained]).toEqual([false, true]);
+});
