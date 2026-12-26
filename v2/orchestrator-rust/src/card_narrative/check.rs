@@ -62,7 +62,7 @@ impl<'a> Check<'a> {
             Some("talk narration") => "Say only your own spoken words.",
             Some("repeat") if self.context.no_fresh_opener => "Speak first about your own wish.",
             Some("repeat") if self.answered.is_some() || conversation::station_talk::pending_request(self.context,self.entity) => "Give your own answer. Add a fresh thought in a few words.",
-            Some("repeat") => "Leave settled matters closed. Try a dry aside about something you see.",
+            Some("repeat") => "React to them or what changed. Leave settled matters closed.",
             _ => return system.into(),
         };
         format!("{system} {cue}").into()
@@ -763,6 +763,11 @@ impl<'a> Check<'a> {
                 seen.insert((false, words));
             }
         }
+        let answering = target == self.entity.id
+            && self
+                .answered
+                .as_deref()
+                .is_some_and(|line| line.contains('?'));
         sentences.retain(|s| {
             let body = s
                 .split_once(',')
@@ -771,7 +776,8 @@ impl<'a> Check<'a> {
             let words = key(body);
             words.1.len() < 3
                 || seen.insert(words)
-                    && (self.context.channel || !framing::recycles(&self.recent, s, &listener))
+                    && (self.context.channel
+                        || !framing::recycles(&self.recent, s, &listener, answering))
         });
         if sentences.is_empty() {
             return Err("repeat");

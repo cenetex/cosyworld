@@ -207,7 +207,61 @@ fn qualified(part: &[String]) -> bool {
         .any(|w| w.ends_with("n't") || listed(QUALIFIED, Some(w)))
 }
 
-pub(super) fn recycles(recent: &[String], sentence: &str, listener: &str) -> bool {
+fn anchors(tokens: &[String]) -> Vec<&str> {
+    tokens
+        .iter()
+        .filter(|word| {
+            listed("my your our", Some(word))
+                || !listed(LIGHT, Some(word))
+                    && !listed("this that then still let's with than", Some(word))
+        })
+        .map(|word| {
+            let bare = word.strip_suffix("'s").unwrap_or(word);
+            if bare.len() > 5 && bare.ends_with("ing") {
+                bare.strip_suffix("ing").unwrap_or(bare)
+            } else if bare.len() > 4 && !bare.ends_with("ss") {
+                bare.strip_suffix('s').unwrap_or(bare)
+            } else {
+                bare
+            }
+        })
+        .collect()
+}
+
+fn same_point(previous: &[String], next: &[String], lead: &[String]) -> bool {
+    let owner = |tokens: &[String]| {
+        tokens
+            .iter()
+            .find(|word| listed("my your our", Some(word)))
+            .cloned()
+    };
+    if qualified(previous) || qualified(next) || owner(previous) != owner(next) {
+        return false;
+    }
+    let prior = anchors(previous);
+    let repeats = |draft: &[&str], opening: bool| {
+        if draft.len() < 4 || prior.get(..2) != draft.get(..2) {
+            return false;
+        }
+        let mut rest = &prior[2..];
+        let mut skipped = 0;
+        for &word in &draft[2..] {
+            if let Some(at) = rest.iter().position(|&w| w == word) {
+                rest = &rest[at + 1..];
+            } else {
+                skipped += 1;
+            }
+        }
+        if opening {
+            skipped == 0 && rest.len() + draft.len() + 1 >= prior.len()
+        } else {
+            draft.last() == prior.last() && skipped <= draft.len() / 5 && rest.is_empty()
+        }
+    };
+    repeats(&anchors(next), false) || (lead.len() < next.len() && repeats(&anchors(lead), true))
+}
+
+pub(super) fn recycles(recent: &[String], sentence: &str, listener: &str, answering: bool) -> bool {
     let first = match sentence.split_once(';') {
         Some((_, tail)) if qualified(&words(tail)) || tail.ends_with('?') => return false,
         Some((first, _)) => first,
@@ -216,6 +270,18 @@ pub(super) fn recycles(recent: &[String], sentence: &str, listener: &str) -> boo
     let draft = words(addressed(first, listener));
     if draft.len() < 4 {
         return false;
+    }
+    if !answering && !sentence.ends_with('?') {
+        let whole = words(addressed(sentence, listener));
+        if recent
+            .iter()
+            .flat_map(|s| s.split_inclusive(['.', '!', '?', '…']))
+            .any(|old| {
+                !old.ends_with('?') && same_point(&words(addressed(old, listener)), &whole, &draft)
+            })
+        {
+            return true;
+        }
     }
     recent
         .iter()
@@ -419,12 +485,41 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     #[test]
+    fn repeated_banter_is_detected_across_contractions_and_punctuation() {
+        let vale = "That clock keeps better time than the station keeps promises, Pip.";
+        let pip = "Then let’s trust the clock—and light my lamp before it gets smug.";
+        let again = "That clock’s still keeping time; the station’s still making promises.";
+        let reply = "Then I’ll trust the clock with my lamp; stations are poor accountants, Vale.";
+        let stale = |old: &str, s, to| super::recycles(&[old.to_owned()], s, to, false);
+        assert!(stale(vale, again, "Pip"));
+        assert!(stale(pip, reply, "Vale"));
+        assert!(!super::recycles(&[pip.into()], reply, "Vale", true));
+        for next in [
+            "That clock’s not keeping time; the station’s still making promises.",
+            "That clock’s keeping time; the station’s closed.",
+            "That clock’s keeping time. Why have we stopped?",
+            "Is the clock keeping better time than the station keeps promises?",
+            "If the clock keeps better time, the station keeps promises.",
+        ] {
+            assert!(!stale(vale, next, "Pip"), "{next}");
+        }
+        for next in [
+            "Then I’ll trust the clock with my bell; the lamp stays here.",
+            "Then I’ll trust the clock with your lamp; mine stays here.",
+            "Then I’ll trust the clock if my lamp goes out.",
+            "Then I’ll trust the clock. Are you coming?",
+        ] {
+            assert!(!stale(pip, next, "Vale"), "{next}");
+        }
+    }
+
+    #[test]
     fn a_new_tail_does_not_rescue_a_recycled_promise() {
         let own = vec![
             "Good. I’ll keep pace—and my hands off the Lamp.".into(),
             "I’ll wait by the clock, Pip.".into(),
         ];
-        let stale = |s| super::recycles(&own, s, "Pip");
+        let stale = |s| super::recycles(&own, s, "Pip", false);
         assert!(stale(
             "I’ll keep my hands off the Lamp; I do like a good route."
         ));

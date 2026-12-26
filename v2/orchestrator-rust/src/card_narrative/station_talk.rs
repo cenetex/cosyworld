@@ -485,9 +485,7 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
             .find(|line| line.actor_id == entity.id && super::witnessed(entity, line))
             .is_some_and(|line| line.text.trim_end().ends_with('?'));
         if asked && grounding::acting_avatar(context) == entity.id {
-            direction.push_str(
-                "Try a thought or a dry aside this time. Skip the name and the question. ",
-            );
+            direction.push_str("Skip the name and the question this time. ");
         }
         let mut settled = false;
         for (topic, subject) in [
@@ -519,7 +517,7 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
             direction.push_str(&format!("{cue} {subject}. "));
         }
         if settled {
-            direction.push_str("The plan stands. Skip invitations. React to something new. ");
+            direction.push_str("The plan stands. Skip invitations. ");
         }
     }
     direction
