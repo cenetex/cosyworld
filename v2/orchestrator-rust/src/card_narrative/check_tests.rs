@@ -943,6 +943,7 @@ fn talk_is_speech_and_respects_the_hands_in_the_scene() {
     c.outcome = Some(scene);
     let check = Check::new(&c, &c.entities[0], Part::Line);
     for line in [
+        "Pip says I need a lit route first.",
         "I am handing you the Lamp, Pip.",
         "I light my lamp and ask—",
         "I steady it in my palm and ask: what do you remember?",

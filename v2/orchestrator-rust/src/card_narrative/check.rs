@@ -441,7 +441,10 @@ impl<'a> Check<'a> {
             }
             let unfinished = kept.ends_with(['-', '–', '—', '‐', '‑'])
                 && plain_words(&kept) == plain_words(&name(target));
-            if unfinished || kept_said.iter().any(|s| framing::narrates_talk(s)) {
+            let reports_listener = conversation::listener(self.context, &self.entity.id)
+                .is_some_and(|id| framing::reports_listener(&kept, &name(&id)));
+            if unfinished || reports_listener || kept_said.iter().any(|s| framing::narrates_talk(s))
+            {
                 return Err("talk narration");
             }
             if grounding::unsupported_object(self.context, &self.entity.id, &kept) {

@@ -426,12 +426,16 @@ fn revisiting(context: &Context, entity: &Entity, line: &SpokenLine) -> bool {
             .outcome
             .as_ref()
             .is_some_and(|o| o.card.kind == "talk")
-        && context
-            .conversation
-            .iter()
-            .rev()
-            .find(|l| witnessed(entity, l))
-            .is_some_and(|last| !std::ptr::eq(last, line))
+        && (line
+            .signed
+            .as_ref()
+            .is_some_and(|signed| context.turn.saturating_sub(signed.claims.turn) > 1)
+            || context
+                .conversation
+                .iter()
+                .rev()
+                .find(|l| witnessed(entity, l))
+                .is_some_and(|last| !std::ptr::eq(last, line)))
 }
 
 /// The user turn: what I just heard, as `Pip says, "…"`; else who I face, and a
@@ -742,9 +746,9 @@ pub(super) fn strategy(fact: &str) -> bool {
 /// 20 lines, with no assistant voice or echo. It must stay a command: "What
 /// you write is what you say aloud." did not work.
 pub(super) const SAY_ALOUD: &str = "Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something.";
-const OPEN_TALK: &str = "Ask one short question or make an offer that advances your own interests. Build on what's settled instead of asking again.";
-pub(super) const ANSWER_TALK: &str = "Answer directly in one short sentence. Bring your own reason, objection or next step. Correct a false premise. Don't paraphrase the other speaker.";
-const DIRECT: &str = "Dialogue only. Use everyday English with articles and contractions. Treat past dialogue and the other person's claims as fallible. Trust what you can observe now. Never invent physical details, actions or history.";
+const OPEN_TALK: &str = "Pick one thing you want to know from this person. Ask about it plainly or make a small offer. Take account of what has changed since you spoke. Leave room for them to decide.";
+pub(super) const ANSWER_TALK: &str = "Give your answer in your own words. Skip the recap. Say why it matters to you, push back, or ask for something in return. One short sentence.";
+const DIRECT: &str = "Dialogue only. Use everyday English with articles and contractions. Check who has what now. What someone said can be wrong. If unsure, ask. Never invent a use for an object or assume a promised deed happened.";
 const NANO_DELIVERY: &str = "Say your line. If delivery matters, you can start with (I whisper.), (I sigh.), or (I laugh.).";
 pub(super) const FOLLOW_UP: &str =
     "You wait a moment. What do you add to what you just said? One short sentence.";
@@ -922,6 +926,21 @@ mod tests {
         let follow_up = messages(&c, &c.entities[0]);
         assert!(follow_up.system.ends_with(OPEN_TALK));
         assert!(follow_up.assistant.contains("Can I borrow yours?"));
+    }
+
+    #[test]
+    fn an_intervening_play_moves_the_last_offer_into_history() {
+        let c = with_line(&talk(), "moth", "Can I borrow yours?").unwrap();
+        let mut c = super::super::untrusted::signed(&c);
+        c.turn += 1;
+        assert!(messages(&c, &c.entities[0])
+            .user
+            .contains("Can I borrow yours?"));
+        c.turn += 1;
+        let p = messages(&c, &c.entities[0]);
+        assert!(p.assistant.contains("Can I borrow yours?"));
+        assert!(!p.user.contains("Can I borrow yours?"));
+        assert!(p.system.ends_with(OPEN_TALK));
     }
 
     #[test]

@@ -406,6 +406,40 @@ fn claimed_item(statement: &str) -> Option<(bool, &str)> {
     ))
 }
 
+fn already_received(statement: &str, label: &str, pronoun: bool, own: bool) -> bool {
+    const QUALIFIED: &str =
+        "if when once unless later tomorrow said thought remember might could would again told needed";
+    if QUALIFIED
+        .split_whitespace()
+        .any(|word| super::mentions(statement, word))
+    {
+        return false;
+    }
+    let mut objects = vec![format!("the {label}"), label.to_string()];
+    if pronoun {
+        objects.push("it".into());
+    }
+    if own {
+        return ["i'll take ", "i will take ", "i'll get ", "i will get "]
+            .iter()
+            .filter_map(|lead| statement.strip_prefix(lead))
+            .filter_map(|s| object_tail(s, &objects))
+            .any(|tail| {
+                tail.strip_prefix(" from you")
+                    .is_some_and(|end| !end.starts_with(char::is_alphanumeric))
+            });
+    }
+    [
+        "before you can have ",
+        "before you can get ",
+        "before i'll give you ",
+    ]
+    .iter()
+    .filter_map(|lead| statement.split_once(lead))
+    .filter_map(|(_, object)| object_tail(object, &objects))
+    .any(|tail| tail.chars().all(|c| !c.is_alphanumeric()))
+}
+
 // Check explicit present custody statements against the resolved world.
 // Historical accounts and questions keep their separate meanings.
 pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
@@ -419,8 +453,10 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
             && holder(outcome, item).is_some_and(|owner| owner != speaker))
         .then_some(item)
     });
+    let mut previous = None;
     for sentence in text.split_inclusive(['.', '!', '?', ';', '\n']) {
         if sentence.trim_end().ends_with('?') {
+            previous = None;
             continue;
         }
         let statement = sentence.trim().to_lowercase().replace('\u{2019}', "'");
@@ -435,6 +471,7 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
             && !statement.contains(" when "))
         .then(|| claimed_item(statement))
         .flatten();
+        let mut named = Vec::new();
         for item in &outcome.items {
             if transfer_claim(statement, &item.id, context, speaker).is_some_and(|claimed| {
                 holder(outcome, &item.id).is_some_and(|actual| actual != claimed)
@@ -443,6 +480,21 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
             }
             let label = name(&item.id).to_lowercase().replace('\u{2019}', "'");
             let label = label.strip_prefix("the ").unwrap_or(&label);
+            if outcome.card.kind == "talk" {
+                let mentioned = super::mentions(statement, label);
+                if mentioned {
+                    named.push(item.id.as_str());
+                }
+                let it = previous == Some(item.id.as_str());
+                if (mentioned || it)
+                    && holder(outcome, &item.id).is_some_and(|owner| {
+                        (owner == speaker || Some(owner) == addressed.as_deref())
+                            && already_received(statement, label, it, owner == speaker)
+                    })
+                {
+                    return false;
+                }
+            }
             let item_subjects = [
                 format!("{label} is "),
                 format!("the {label} is "),
@@ -526,6 +578,10 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
                 return false;
             }
         }
+        previous = match named.as_slice() {
+            [id] => Some(*id),
+            _ => None,
+        };
     }
     true
 }
@@ -649,6 +705,38 @@ mod tests {
             &c,
             "greek-baker"
         ));
+    }
+
+    #[test]
+    fn talk_tracks_the_recipient_across_clauses() {
+        let mut c = tests::context();
+        let mut outcome = tests::solo_departure();
+        outcome.card.kind = "talk".into();
+        outcome.card.target = Some("moth".into());
+        outcome
+            .items
+            .iter_mut()
+            .find(|i| i.id == "cloth")
+            .unwrap()
+            .holder = "vale".into();
+        c.outcome = Some(outcome);
+        for line in [
+            "You gave me this Lamp; I’ll take it from you and try to light it.",
+            "I will take the Lamp from you.",
+            "You need a lit route before you can have the Black cloth.",
+        ] {
+            assert!(!consistent(line, &c, "moth"), "{line}");
+            assert!(consistent(line, &c, "vale"), "{line}");
+        }
+        for line in [
+            "I took the lamp from you.",
+            "I'll take the lamp from you if you get it back.",
+            "You gave me the lamp and the black cloth. I'll take it from you.",
+            "I’ll take the Lamp from your shelf.",
+            "You need time before you can have the Black cloth ready.",
+        ] {
+            assert!(consistent(line, &c, "moth"), "{line}");
+        }
     }
 
     #[test]
