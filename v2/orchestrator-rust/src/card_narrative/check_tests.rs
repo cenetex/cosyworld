@@ -965,6 +965,9 @@ fn talk_retries_flagged_drafts_before_the_other_speaker_hears_them() {
     c.outcome = Some(scene);
     let check = Check::new(&c, &c.entities[0], Part::Line);
     for text in [
+        "You face Pip again. What do you ask or offer now?",
+        "The black cloth’s in my hand. I ask, do you want the lamp?",
+        "I ask if you want to lead the way.",
         "Vale asks Pip what they want.",
         "Vale smiles and lifts the lamp.",
         "Grumpy Badger would hate this noise.",

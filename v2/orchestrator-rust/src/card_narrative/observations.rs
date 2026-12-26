@@ -479,6 +479,19 @@ pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool
                 let question = line.text.to_lowercase();
                 question.contains("lamp") && question.contains("light ")
             });
+        let lower = text.to_lowercase();
+        if !matches!(oil, Oil::Empty)
+            && (lower.contains("empty lamp")
+                || lower.contains("lamp is empty")
+                || lower.contains("lamp's empty"))
+            && ![
+                "if ", "when ", "once ", "until ", "was ", "isn't ", "is not ",
+            ]
+            .iter()
+            .any(|cue| lower.contains(cue))
+        {
+            return false;
+        }
         if !oil.matches(text, holds, lighting)
             || !matches!(oil, Oil::Empty) && premature_refill(text, context, speaker)
             || fuel_satisfied(context, speaker) && redundant_fuel_plan(text, context, speaker)
@@ -780,6 +793,7 @@ mod tests {
         for line in [
             trade,
             "Can you fill the lamp with oil now so it's ready when it gets dark?",
+            "I am holding the Empty lamp. It does not light without oil.",
             "I can fill the lamp when I need it.",
             "Will you top up the lamp?",
             "Pour some oil into the lamp.",

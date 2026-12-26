@@ -181,7 +181,7 @@ impl<'a> Check<'a> {
         {
             for reason in &result.1 {
                 match *reason {
-                    "repeat" => return Err("repeat"),
+                    "repeat" | "echoed brief" => return Err("repeat"),
                     "false_claim" | "custody" => return Err("custody"),
                     "unknown entity" | "observable_state" | "story_outcome" => {
                         return Err("observable_state")
@@ -191,6 +191,11 @@ impl<'a> Check<'a> {
                     }
                     _ => {}
                 }
+            }
+            let cue = conversation::user(self.context, self.entity);
+            if cue.starts_with("You face ") && result.0.to_lowercase().contains(&cue.to_lowercase())
+            {
+                return Err("repeat");
             }
             if self.unfamiliar_name(&result.0)
                 || conversation::station_talk::unsupported(self.context, self.entity, &result.0)
