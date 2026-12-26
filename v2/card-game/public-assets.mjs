@@ -62,7 +62,7 @@ const files = [
   ...Object.keys(greekCast.sizes).map((name) => `assets/greek-stage/${name}.bin`),
   "render/drapery.mjs", "render/secondary.mjs",
   "render/portrait-ink.mjs", "render/hair-paint.mjs", "render/head-wraps.mjs", "render/curse-wear.mjs",
-  "render/face-view.mjs", "render/paint.mjs",
+  "render/face-view.mjs", "render/jaw.mjs", "render/paint.mjs",
   "assets/black-pond/cast/lamp.glb",
   "assets/black-pond/cast/walking-staff.glb",
   "assets/black-pond/cast/pip.glb",

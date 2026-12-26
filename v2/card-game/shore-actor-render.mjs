@@ -295,7 +295,7 @@ function uniforms(gl) {
       "isLamp",
       "brushMap",
       "human", "harbor",
-      "dusk", "closeup", "keySide", "noseEdge",
+      "dusk", "closeup", "keySide", "noseEdge", "gape",
     ].map((name) => [name, gl.getUniformLocation(program, name)]),
   );
   const tile = brush(gl, locations);
@@ -494,7 +494,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       ? expressionAt(time, talk?.role ?? expression, facing, fates, talk?.mood ?? mood, speechLevel, look, talk?.strength) : null;
     const goal = face?.weights;
     if (goal) faceNow = faceNow && faceMix > 0
-      ? faceNow.map((w, i) => w + (goal[i] - w) * settle(0.12)) : goal.slice();
+      ? faceNow.map((w, i) => w + ((goal[i] ?? 0) - w) * settle(i === 2 || i === 9 ? 0.03 : 0.12)) : goal.slice();
     faceMix += ((goal ? 1 : 0) - faceMix) * settle(0.2);
     const faceWeights = faceMix > 0.005 ? faceNow : undefined;
     const eyes = (!face || faceMix < 0.995) && !reduced && !resting && !sleepBust && framing !== "portrait"
@@ -689,6 +689,7 @@ export async function createPortrait(gl, id, bytes, onReady, target) {
       gl.uniform1f(u.closeup, nearness);
       gl.uniform1f(u.keySide, sideNow);
       gl.uniform2fv(u.noseEdge, model.noseEdge);
+      gl.uniform1f(u.gape, model.gape);
       gl.uniform1f(u.stride, roll ? 0 : stretch);
       gl.uniform3f(u.ray, rayX, rayY, rayZ);
       gl.uniform4f(u.view, scale, ratio, center, soles);
