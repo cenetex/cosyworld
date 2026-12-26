@@ -266,14 +266,16 @@ pub(super) fn heard<'a>(context: &'a Context, entity: &Entity) -> Option<&'a Spo
         })
         .and_then(|o| o.card.target.as_deref())
     {
-        return context
+        let mut recent = context
             .conversation
             .iter()
             .rev()
-            .find(|line| {
-                witnessed(entity, line) && (line.actor_id == partner || line.actor_id == entity.id)
-            })
-            .filter(|line| line.actor_id == partner);
+            .filter(|line| witnessed(entity, line))
+            .peekable();
+        if recent.peek()?.actor_id == entity.id {
+            return None;
+        }
+        return recent.find(|line| line.actor_id == partner);
     }
     answered(context, entity).or_else(|| {
         context
@@ -415,11 +417,26 @@ pub(super) fn user(context: &Context, entity: &Entity) -> String {
         return FOLLOW_UP.into();
     }
     match heard(context, entity) {
-        Some(line) => format!(
-            "{} says, \u{201c}{}\u{201d}",
-            name(&line.actor_id),
-            line.text
-        ),
+        Some(line) => {
+            let who = name(&line.actor_id);
+            let latest = context
+                .conversation
+                .iter()
+                .rev()
+                .find(|l| witnessed(entity, l));
+            let revisiting = !context.channel
+                && entity.id == super::grounding::acting_avatar(context)
+                && context
+                    .outcome
+                    .as_ref()
+                    .is_some_and(|o| o.card.kind == "talk")
+                && latest.is_some_and(|last| !std::ptr::eq(last, line));
+            if revisiting {
+                format!("Earlier, {who} said, “{}”", line.text)
+            } else {
+                format!("{who} says, “{}”", line.text)
+            }
+        }
         None if lone(context, entity) => alone(context, entity),
         None => facing(context, entity).map_or_else(
             || crate::ai_gateway::SILENCE.into(),
@@ -835,6 +852,22 @@ mod tests {
         let follow_up = messages(&c, &c.entities[0]);
         assert!(follow_up.system.ends_with(ANSWER_TALK));
         assert!(follow_up.user.contains("Can I borrow yours?"));
+    }
+
+    #[test]
+    fn returning_to_pip_after_a_side_conversation_revisits_their_words() {
+        let mut c = talk();
+        c.entities[0].perception = Some(Default::default());
+        let c = with_line(&c, "moth", "Can I borrow yours?").unwrap();
+        let c = with_line(&c, "vale", "Do you have oil?").unwrap();
+        assert!(heard(&c, &c.entities[0]).is_none());
+        let mut c = with_line(&c, "keeper", "There's some left.").unwrap();
+        let p = messages(&c, &c.entities[0]);
+        assert_eq!(p.user, "Earlier, Pip said, “Can I borrow yours?”");
+        assert!(p.assistant.contains("There's some left."));
+        assert!(!p.assistant.contains("Can I borrow yours?"));
+        c.conversation[0].witnesses = Some(vec!["moth".into()]);
+        assert!(heard(&c, &c.entities[0]).is_none());
     }
 
     #[test]
