@@ -298,17 +298,16 @@ pub(super) fn trusted(context: Context) -> Result<Context, ScreeningFailure> {
             entity.previous = keep(previous, verdict)?;
         }
         entity.previous_signed = None;
-        entity.goal = context
-            .speakers
-            .contains(&entity.id)
-            .then(|| {
-                conversation::station_talk::authored_goal(
-                    entity,
-                    &context.covered,
-                    &context.concealed,
-                )
-            })
-            .flatten();
+        entity.goal = if context.speakers.contains(&entity.id)
+            && context
+                .outcome
+                .as_ref()
+                .is_some_and(|o| o.card.kind == "talk")
+        {
+            conversation::station_talk::authored_goal(entity, &context.covered, &context.concealed)
+        } else {
+            None
+        };
         let mut memories = Vec::new();
         for memory in std::mem::take(&mut entity.memories) {
             if memory.kind == "expression" {
