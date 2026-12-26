@@ -1,4 +1,12 @@
 .beat-stack { --cue-height: 24px; }
+.beat-stack:not([data-action="true"]):has(> #speech-row[hidden]) > #beat-behind {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  transform: scale(var(--beat-behind-scale));
+}
 body .beat-stack:not([data-action="true"]) > #speech-row:has(#speech-hint:not([hidden])):not(:has(#reply-status:not([hidden]))),
 body .beat-stack > #action-beat[data-card-tap]:has(button[data-tap-verb]:enabled) {
   --cue: #ffdfa2;

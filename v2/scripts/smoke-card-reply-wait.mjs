@@ -73,17 +73,19 @@ async function seed(page, key, world) {
     },
   );
 }
-async function waitingFor(page, id) {
+async function waitingFor(page) {
   await page.waitForFunction(
-    (name) =>
-      document.querySelector("#speaker").textContent === name &&
+    () =>
+      document.querySelector("#speaker").textContent === "" &&
       document.querySelector("#story-status").hidden &&
       document.querySelector("#speech-hint").textContent === "" &&
       document.querySelector("#speech-row").getAttribute("aria-busy") !==
         "true",
-    nameOf(id),
   );
   assert.equal(await page.locator("#dialogue-text").innerText(), "");
+  assert.equal(await page.locator("#speech-row").isVisible(), false);
+  const previous = await page.locator("#beat-behind").boundingBox();
+  assert(previous?.height >= 44, "history stays tappable until the first reply");
   await page.locator("#reply-status[data-pending]").waitFor({ state: "attached" });
   assert.equal(await page.locator("#reply-status").isVisible(), false);
   assert.doesNotMatch(await page.locator("#speech-row").innerText(), /Thinking|Stop waiting/);
@@ -95,7 +97,10 @@ async function reviewsEarlierLine(page, id) {
     (await page.locator("#dialogue-text").innerText()) !== "An earlier line.";
     step++
   ) {
-    await page.locator("#beat-behind").click({ position: { x: 80, y: 6 } });
+    const previous = page.locator("#beat-behind");
+    const position = { x: 80, y: 6 };
+    if (page.viewportSize().width < 500) await previous.tap({ position });
+    else await previous.click({ position });
     if (await page.locator('#dialogue-advance[data-revealing="true"]').count())
       await page.locator("#dialogue-advance").click();
   }
@@ -106,7 +111,7 @@ async function reviewsEarlierLine(page, id) {
   );
   assert.equal(await page.locator("#reply-status").isVisible(), false);
   await page.getByRole("button", { name: /^Return to live dialogue/ }).click();
-  await waitingFor(page, id);
+  await waitingFor(page);
 }
 const reports = [];
 const output = new URL("../../output/card-reply-wait/", import.meta.url);
@@ -226,7 +231,9 @@ async function localCheck(width, actor, kind, mode) {
       },
       { speakers, from },
     );
-  await waitingFor(page, actor);
+  await waitingFor(page);
+  await page.locator(".beat-ghost").first().waitFor({ state: "detached" });
+  await page.screenshot({ path: new URL(`waiting-${actor}-${width}.png`, output).pathname });
   await reviewsEarlierLine(page, actor);
   if (mode === "streamed") {
     await page.evaluate(
