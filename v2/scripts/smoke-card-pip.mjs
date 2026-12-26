@@ -186,6 +186,10 @@ try {
     await page.waitForTimeout(2500);
     assert.equal(await page.locator(".page-fade, .title-intro").count(), 0);
     await page.reload();
+    await page.locator('#speech-row[data-beat="silent"]').waitFor();
+    assert.equal(await page.locator("#dialogue-knowledge").textContent(), "Want card: Lamp");
+    assert.equal(await page.locator("#beat-captions").textContent(), "");
+    await page.screenshot({ path: new URL(`pip-resumed-${width}.png`, output).pathname });
     await continueFromPip(page);
     await page.locator('.title-intro[data-phase="ack"]').waitFor();
     await page.keyboard.press("Escape");
