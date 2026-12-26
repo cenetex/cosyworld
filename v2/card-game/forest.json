@@ -85,7 +85,7 @@
         "target": "lamp",
         "lit": true,
         "tradeFor": "cloth",
-        "then": { "kind": "place", "target": "pond", "step": { "verb": "lay", "items": ["lamp"] } }
+        "then": { "kind": "place", "target": "pond", "step": { "verb": "lay", "items": ["lamp"] }, "before": "pond-greek-harbor" }
       },
       "grievances": [
         { "kind": "light", "on": [{ "kind": "snuff" }], "reason": "{actor} spoiled Pip's light." }

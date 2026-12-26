@@ -367,7 +367,8 @@ const heldWant = (s, authored) => {
 
 function followOn(s, id, met) {
   const first = forest.people[id]?.want;
-  if (!first?.then || questTerms(heldWant(s, first)) !== questTerms(met)) return null;
+  if (!first?.then || questTerms(heldWant(s, first)) !== questTerms(met) ||
+    s.crossings[first.then.before]?.discovered) return null;
   const want = heldWant(s, first.then);
   return validTarget(s, want.kind, want.target) && !lostOf(s, want) &&
     !questMet(s, id, want, null, null) ? want : null;

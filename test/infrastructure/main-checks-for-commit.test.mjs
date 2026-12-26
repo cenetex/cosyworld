@@ -6,6 +6,7 @@ import {
   RUST_JOBS,
   commitVerdict,
   trainVerdict,
+  scheduledProof,
 } from "../../scripts/main-checks-for-commit.mjs";
 
 const done = (name, conclusion = "success") => ({
@@ -66,5 +67,34 @@ describe("main checks for a production commit", () => {
     expect(commitVerdict([bad, open]).verdict).toBe("pending");
     expect(commitVerdict([bad]).verdict).toBe("failed");
     expect(commitVerdict([]).verdict).toBe("missing");
+  });
+});
+
+describe("scheduled checks", () => {
+  const sha = "a".repeat(40);
+  const train = (jobs, fields = {}) => ({
+    run: { ...run(), conclusion: "success", head_branch: "main", head_sha: sha, event: "push", ...fields },
+    jobs,
+  });
+  const browser = "Check main / Browser smokes (smoke-card-boot)";
+  const all = "Check main / All checks";
+  const passed = train([...green(), done(browser), done(all)]);
+
+  it("uses the same main commit even after another scheduled no-op", () => {
+    const noop = train([], { event: "schedule" });
+    expect(scheduledProof([noop, passed], sha)).toBe(passed.run);
+    expect(scheduledProof([passed], "b".repeat(40))).toBeNull();
+    expect(scheduledProof([train(passed.jobs, { head_branch: "other" })], sha)).toBeNull();
+  });
+
+  it("requires complete evidence and never masks a newer failure", () => {
+    for (const bad of [
+      train([done(all)]),
+      train([...green(), done(all)]),
+      train([...green(), done(browser), done(all, "failure")]),
+      train(passed.jobs, { status: "in_progress" }),
+      train(passed.jobs, { conclusion: "failure" }),
+    ]) expect(scheduledProof([bad, passed], sha)).toBeNull();
+    expect(scheduledProof([], sha)).toBeNull();
   });
 });
