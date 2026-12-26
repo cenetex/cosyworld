@@ -143,6 +143,8 @@ fn walk_invitation(clause: &str) -> bool {
         "will you ",
         "shall we ",
         "let's ",
+        "still ",
+        "like to ",
         "want to ",
         "ready to ",
     ] {
@@ -1168,6 +1170,12 @@ mod tests {
             assert!(!chat.join(" ").contains("Shall we walk"));
             assert!(focus(&next, &next.entities[0], "moth").contains("agreed to walk"));
             assert!(focus(&next, &next.entities[3], "vale").contains("agreed to walk"));
+            for invite in [
+                "Do you still want to walk with me?",
+                "Would you like to walk together?",
+            ] {
+                assert!(reopens(&next, &next.entities[0], invite));
+            }
             let check = Check::new(&next, &next.entities[0], Part::Line);
             assert_eq!(check.for_publication(again, true), Err("repeat"));
             let reply = with_line(&next, "vale", "I'll lead.").unwrap();
