@@ -45,17 +45,17 @@ export function createLandingWorld(pack = null, seed = newRunSeed()) {
   for (const [id, t] of Object.entries(transports)) {
     if (!t.docks.includes(pack.entry)) continue;
     world.transports[id].dock = pack.entry;
-    for (const [item, thing] of Object.entries(pack.items || {}))
-      if (thing.scatterOutside && thing.holder === pack.entry)
-        world.items[item] = {
-          ...world.items[item],
-          holder: pack.entry,
-          history: ["Turn 0: Waiting on the quay."],
-        };
     for (const c of crossings)
       if (c.transport === id && c.unlockWhen)
         world.crossings[c.id].discovered = true;
   }
+  for (const [item, thing] of Object.entries(pack.items || {}))
+    if (thing.scatterOutside && thing.holder === pack.entry)
+      world.items[item] = {
+        ...world.items[item],
+        holder: pack.entry,
+        history: ["Turn 0: Waiting on the quay."],
+      };
   // A retired crossing stays closed in a new game.
   for (const crossing of pack.crossings)
     if (!crossing.retired) world.crossings[crossing.id].discovered = true;
