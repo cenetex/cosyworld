@@ -211,6 +211,7 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
   --tucked: var(--quest-shift);
 }
 #hand > .want-frame:not([data-want="arcanum"], [data-fan-count])[data-raised="false"]:has(> [data-unrevealed="false"]) {
+  --frame-width: max(56px, var(--quest-width));
   --quest-peek: none;
   --tucked: 0px;
 }
@@ -227,14 +228,15 @@ body[data-hand-expanded="false"] .play-dock:not([data-selected="true"]) #hand .c
   padding-right: 10px;
 }
 #hand > .want-frame[data-fan-count]:not([data-want="arcanum"])[data-raised] {
-  --frame-width: clamp(48px, (100vw - var(--card-width) - 60px) / var(--fan-count), var(--quest-width));
+  --frame-width: clamp(56px, (100vw - var(--card-width) - 60px) / var(--fan-count), var(--quest-width));
   --tucked: 0px;
-  --quest-peek: rotate(clamp(-5deg, var(--fan-position) * 3deg, 5deg));
+  --quest-peek: rotate(clamp(-2deg, var(--fan-position) * 3deg, 2deg));
   height: calc(var(--card-height) / 2);
-  margin-inline: 2px;
+  margin-inline: 2px 5px;
   transform-origin: center bottom;
 }
-#hand > .want-frame[data-fan-count][data-raised="true"] {
+#hand > .want-frame[data-fan-count]:not([data-want="arcanum"])[data-raised="true"] {
+  height: max(96px, var(--card-height) / 2);
   --quest-pose: translateY(-8px);
 }
 #hand:has(> [data-quest-owner]) {
@@ -298,6 +300,7 @@ body .play-dock .hand-wrap #hand.hand > .card-frame:is([data-quest-owner], .want
   text-align: center;
   padding: 6px 1px 14px;
   font-size: clamp(10px, calc(var(--card-height) * 0.052), 12px);
+  line-height: 1.1;
   letter-spacing: 0;
   gap: 0;
 }
