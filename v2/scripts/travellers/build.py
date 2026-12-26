@@ -16,6 +16,7 @@ from lock_finish import finish
 from locomotion import clear_hip, prepare
 from portrait import accessories, hair, refit, sculpt
 from regalia import adorn
+from sides import dress_sides
 from surfaces import materials
 from wardrobe import tailor
 from weaves import decorate
@@ -41,12 +42,13 @@ def compile_model(source, file, name, recipe, *, embellish=None, stage_sculpt=Fa
     adorn(trim, recipe)
     tags = tailor(body, metal, trim, recipe)
     decorate(body, trim, recipe, tags)
+    dress_sides(body, metal, trim, recipe, tags)
     # Fit cast-specific pieces before binding, packing and checking the mesh budget.
     if embellish is not None:
         embellish(body, metal, trim, recipe, tags)
     tags["fabric"].update(trim.cloth)
-    tags["metal"] = trim.metal
-    held = trim.hair.union(trim.metal, (i for i, _ in tags["loose"]), tags.get("strand", ()), tags["fabric"] if recipe.get("greek") else ())
+    tags["metal"], tags["plate"] = trim.metal, trim.plate
+    held = trim.hair.union(trim.metal, trim.plate, (i for i, _ in tags["loose"]), tags.get("strand", ()), tags["fabric"] if recipe.get("greek") else ())
     for i in set(range(hair_count, len(trim.parts))) - held:
         trim.parts[i] = crisp(trim.parts[i])
     count = body.build(trim.parts) + metal.build()

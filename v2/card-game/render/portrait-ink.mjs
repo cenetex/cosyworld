@@ -31,9 +31,15 @@ export const fields = [
 const names = [...new Set(fields.map(([name]) => name))];
 export const inks = Object.fromEntries(names.map((name, i) => [name, i + 1]));
 
-export const scalpInk = names.length + 1;
+export const scalpInk = names.length + 1, plateInk = scalpInk + 1, glassInk = plateInk + 1;
 
-export function portraitInk(positions, hair) {
+export function plateHead(appearance) {
+  const metal = appearance?.metal ?? (appearance?.cut === "chassis" ? "robot" : []);
+  const parts = typeof metal === "string" ? [metal] : Array.isArray(metal) ? metal : Object.keys(metal);
+  return parts.includes("head") || parts.includes("robot");
+}
+
+export function portraitInk(positions, hair, plate) {
   const bytes = new Uint8Array(positions.length);
   function height(index) {
     const i = 3 * index;
@@ -47,7 +53,8 @@ export function portraitInk(positions, hair) {
     if (i === panelEnds.skin) i = panelEnds.eyes;
     bytes[3 * i] = nose;
     bytes[3 * i + 1] = lip;
-    if (hair === "tonsure" && i < panelEnds.skin) bytes[3 * i + 2] = scalpInk;
+    if (plate) bytes[3 * i + 2] = plateInk;
+    else if ((hair === "tonsure" || hair === "bald") && i < panelEnds.skin) bytes[3 * i + 2] = scalpInk;
   }
   for (const [name, start, end] of fields) {
     let left = Infinity,
@@ -75,7 +82,7 @@ export function portraitInk(positions, hair) {
       bytes[3 * i + 1] = Math.round(
         (255 * (points[j + 1] - bottom)) / Math.max(1e-7, top - bottom),
       );
-      bytes[3 * i + 2] = inks[name];
+      bytes[3 * i + 2] = plate && name === "white" ? glassInk : inks[name];
     }
   }
   return bytes;

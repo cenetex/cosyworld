@@ -125,6 +125,7 @@ class Panel:
             pattern.array(a, *typ).copy() for a, typ in zip(self.attrs, self.types)
         ]
         self.keep = np.ones(len(self.p), bool)
+        self.plate = np.zeros(len(self.p), bool)
         self.indices = pattern.access[self.part["indices"]]
         self.faces = pattern.array(self.indices, "<H").copy()
         # Vale also supplies the base pattern. Discard his appended finish

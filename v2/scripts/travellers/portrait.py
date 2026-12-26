@@ -223,7 +223,7 @@ def sculpt(body, recipe):
     for slot in ["neck", "hands", "complexion", "eyelids", "linerL", "linerR"]:
         c[body.section(slot)] *= tone
     c[body.section("lips")] *= tone**0.65
-    if recipe["hair"] == "tonsure":
+    if recipe["hair"] in ("tonsure", "bald"):
         skin = body.section("complexion")
         height = local(body.p[skin])[:, 1:2]
         # Fade out the pattern's baked fringe shadow above the eyebrows.
@@ -243,6 +243,7 @@ def hair(body, trim, recipe, rng):
     start, end = body.sections["hair"]
     if not recipe.get("greek") and style not in (
         "tonsure",
+        "bald",
         "crop",
         "spiky",
         "coils",
@@ -274,7 +275,7 @@ def hair(body, trim, recipe, rng):
     variant = recipe.get("hairVariant", 0)
     if variant >= 2:
         rng = np.random.default_rng(rng.integers(2**32))
-    if style == "tonsure":
+    if style in ("tonsure", "bald"):
         body.remove("hair")
     hair_shapes.cut(trim, recipe, tint, rng)
     # The braid always hangs over the same shoulder, so only its parting swaps.
