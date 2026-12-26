@@ -233,6 +233,7 @@ fn plan(context: &Context, entity: &Entity, topic: Decision) -> Plan {
         let asking = topic == Decision::Company && clause.ends_with('?');
         let proposal_in_line = invites(clause, topic)
             || (topic == Decision::Company
+                && answer.is_none()
                 && !text.contains('?')
                 && text
                     .split(['.', '!', ';', '—', '–'])
