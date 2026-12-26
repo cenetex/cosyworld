@@ -1105,7 +1105,7 @@ async fn speak_with_delivery(
                     return Err(fallback::Miss::Failed);
                 }
                 let finished = matches!(completion.finish_reason.as_str(), "stop" | "end_turn");
-                let said = check.verdict_with_delivery(&completion.text, finished);
+                let said = check.for_publication(&completion.text, finished);
                 said.map(|(text, flags, delivery)| {
                     for &reason in &flags {
                         call.flag(reason);

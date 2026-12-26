@@ -152,6 +152,71 @@ impl<'a> Check<'a> {
             .map(|(text, flags, _)| (text, flags))
     }
 
+    pub(super) fn for_publication(
+        &self,
+        raw: &str,
+        finished: bool,
+    ) -> Result<DeliveryVerdict, &'static str> {
+        let result = self.verdict_with_delivery(raw, finished)?;
+        if self.part == Part::Line
+            && !self.context.channel
+            && self
+                .context
+                .outcome
+                .as_ref()
+                .is_some_and(|o| o.card.kind == "talk")
+            && kind(&self.entity.id, "avatar")
+            && self.expression == expression::Mode::Speech
+        {
+            for reason in &result.1 {
+                match *reason {
+                    "repeat" => return Err("repeat"),
+                    "false_claim" | "custody" => return Err("custody"),
+                    "unknown entity" | "observable_state" | "story_outcome" => {
+                        return Err("observable_state")
+                    }
+                    "narration tag" | "stage action" | "self-narration" | "other speaker" => {
+                        return Err("talk narration")
+                    }
+                    _ => {}
+                }
+            }
+            if self.unfamiliar_name(&result.0) {
+                return Err("observable_state");
+            }
+        }
+        Ok(result)
+    }
+
+    fn unfamiliar_name(&self, text: &str) -> bool {
+        let mut article = false;
+        for word in text.split_whitespace() {
+            let token = word.trim_matches(|c: char| !c.is_alphabetic());
+            if article
+                && token.chars().next().is_some_and(char::is_uppercase)
+                && token.chars().count() >= 3
+            {
+                let noun = token.to_lowercase();
+                let known = self
+                    .known
+                    .iter()
+                    .any(|id| mentions(&name(id).to_lowercase(), &noun))
+                    || self
+                        .brief
+                        .iter()
+                        .any(|line| mentions(&line.to_lowercase(), &noun))
+                    || knowledge::reserved_names(self.context, &self.entity.id, self.part)
+                        .iter()
+                        .any(|id| mentions(&name(id).to_lowercase(), &noun));
+                if !known {
+                    return true;
+                }
+            }
+            article = matches!(word.to_lowercase().as_str(), "the" | "that" | "this");
+        }
+        false
+    }
+
     pub(super) fn verdict_with_delivery(
         &self,
         raw: &str,
