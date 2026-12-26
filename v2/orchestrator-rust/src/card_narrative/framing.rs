@@ -278,6 +278,13 @@ fn repeats_phrases(prior: &[String], draft: &[String], names: &[String]) -> bool
     {
         return false;
     }
+    if let [.., article, _] = draft {
+        if listed("the my your our", Some(article))
+            && next.last().is_some_and(|w| !before.contains(w))
+        {
+            return false;
+        }
+    }
     let same = next.iter().filter(|w| before.contains(w)).count();
     let fresh = next.len() - same;
     fresh == 0
