@@ -212,7 +212,8 @@ export {
   isGuardable,
   staysByRole,
 } from "./resident-guard.mjs";
-export { staysFor } from "./world/drawn.mjs";
+export { drawnTo, staysFor } from "./world/drawn.mjs";
+export { sceneOf } from "./world/desire.mjs";
 export { dialogueCast, sceneChanges, speechMemories } from "./scene-cast.mjs";
 export {
   SPEECH_OCCASIONS,
