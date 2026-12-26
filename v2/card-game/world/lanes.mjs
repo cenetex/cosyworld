@@ -15,6 +15,7 @@ import {
   learnLane,
 } from "../pack-transport.mjs";
 import { nameOf } from "./catalog.mjs";
+import { harborAdvice } from "./sea-story.mjs";
 import { knowsFact } from "../knowledge.mjs";
 
 export const atPort = (s, actor) =>
@@ -96,10 +97,7 @@ export function laneTalkFacts(s, actor) {
   const facts = known.length
     ? [`I know ships sail from ${nameOf(near)} to ${known.join(" and ")}.`]
     : [`I know of no ship lane from ${nameOf(near)}.`];
-  if (actor === transports["greek-ship"]?.shipmaster && here === "greek-harbor" &&
-      s.packs?.["greek-drama"]?.flags?.["greek-ajax-open"]) {
-    facts.push("For Pagasae, take the inland road toward Thebes on foot. The Scylla sails from Pagasae to Lemnos. No ship sails from this harbor to Pagasae.");
-  }
+  facts.push(...harborAdvice(s, actor));
   return facts;
 }
 // A gated lane is told with its condition; telling it never opens it. A

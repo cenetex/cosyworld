@@ -53,7 +53,9 @@ impl<'a> Check<'a> {
         {
             return system.into();
         }
-        let cue = if conversation::station_talk::needs_contribution(self.context, self.entity) {
+        let cue = if conversation::station_talk::pending_request(self.context, self.entity) {
+            "Start by accepting or declining in a statement. Leave out questions."
+        } else if conversation::station_talk::needs_contribution(self.context, self.entity) {
             "Give one specific reason for your choice or ask for help you personally want. Omit words of agreement and the other speaker's suggestion."
         } else {
             "Keep it personal. Ask one open question about the other person's hopes or answer with a preference of your own. Skip descriptions of the scene and equipment."

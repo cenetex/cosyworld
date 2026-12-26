@@ -1,5 +1,5 @@
 import sea from "../sea-story.json" with { type: "json" };
-import { entityActive, isFood, itemCopies, itemTypeMatches } from "../pack-registry.mjs";
+import { entityActive, isFood, itemCopies, itemTypeMatches, transports } from "../pack-registry.mjs";
 import { rootHolder } from "./items.mjs";
 
 const state = s => s.packs?.[sea.pack];
@@ -7,6 +7,12 @@ const at = (s, item, where) => itemCopies(item).some(id => s.items[id] &&
   !s.usedUp.includes(id) && entityActive(s, id) && rootHolder(s, id) === where);
 const foodAt = (s, where) => Object.keys(s.items).find(id =>
   s.items[id].holder === where && isFood(id) && !s.usedUp.includes(id) && entityActive(s, id));
+
+export function harborAdvice(s, actor) {
+  if (actor !== transports[sea.ship]?.shipmaster || s.actors[actor].place !== sea.harbor ||
+      !state(s)?.flags?.[sea.ajaxOpen]) return [];
+  return ["For Pagasae, take the inland road toward Thebes on foot. The Scylla sails from Pagasae to Lemnos. No ship sails from this harbor to Pagasae."];
+}
 
 export function seaFocus(s, traveler, number, step) {
   const held = item => at(s, item, traveler);
