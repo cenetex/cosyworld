@@ -1111,7 +1111,8 @@ export function applyWildernessAction(s, a, { transfer }) {
     markCrossed(s, from, a.target);
     const layer = journey.stops[0];
     moveActor(s, actor, layer.room);
-    return `${who} enters ${nameOf(layer.room)} (Depth 1).${arriveAtStop(s, actor, layer)}`;
+    const arrival = `${who} enters ${nameOf(layer.room)} (Depth 1).${arriveAtStop(s, actor, layer)}`;
+    return [arrival, woodlandClue(s, actor)].filter(Boolean).join(" ");
   }
 
   const leader = rescue?.owner ?? actor;

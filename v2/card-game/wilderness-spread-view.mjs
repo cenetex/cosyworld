@@ -1,5 +1,12 @@
+import { woodlandClue } from "./world/wilderness-spread.mjs";
 import { imageUrl } from "./images.mjs";
 import { FARE, FAR_BANK, currentActor, nameOf, packMedia, theName, wildernessSpread } from "./rules.mjs";
+
+export function wildernessNote(world, actor, card) {
+  const spread = world.wilderness?.active?.[actor]?.spread;
+  if (!spread || !card || ![world.actors[actor].place, spread.key, spread.monster].includes(card)) return "";
+  return woodlandClue(world, actor);
+}
 
 function expedition(deal) {
   return {

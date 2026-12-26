@@ -1,9 +1,8 @@
 import { expect, it } from "vitest";
 import { cardActions } from "../v2/card-game/cards.mjs";
-import { currentExpeditionLayer, nameOf, wildernessSpread } from "../v2/card-game/rules.mjs";
+import { currentExpeditionLayer, nameOf, theName, wildernessSpread } from "../v2/card-game/rules.mjs";
 import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
 import { FAR_BANK } from "../v2/card-game/world/aether.mjs";
-import { nameOf, theName } from "../v2/card-game/world/catalog.mjs";
 import { wildernessScenery } from "../v2/card-game/world/wilderness.mjs";
 import { woodlandClue } from "../v2/card-game/world/wilderness-spread.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
@@ -46,6 +45,7 @@ it.each([[2, false], [4, true]])("travels from the preview to the real reward on
   expect(woodlandClue(s, "vale")).toBe("");
   s = step(s, { phase: "enter" });
   expect(woodlandClue(s, "vale")).toBe(`The Earth Door needs ${theName(deal.key)}.`);
+  expect(s.log.some(entry => entry.actorId === "vale" && entry.text.includes(woodlandClue(s, "vale")))).toBe(true);
   expect(wildernessScenery(s, deal.room, "vale")).toContain(woodlandClue(s, "vale"));
   expect(wildernessSpread(s, "vale")).toEqual({ ...deal, atDoor: false });
   expect(s.actors.vale.place).toBe(deal.room);

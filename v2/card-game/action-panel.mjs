@@ -1,4 +1,4 @@
-import { travelPreview } from "./wilderness-spread-view.mjs";
+import { travelPreview, wildernessNote } from "./wilderness-spread-view.mjs";
 import { AJAX, AJAX_GRAVE, ajaxBuriedAtGrave, ajaxCrossing, POLYNICES_GRAVE, polynicesRitual } from "./rules.mjs";
 import { showActionBeatNote } from "./action-beat-note.mjs";
 import {
@@ -821,7 +821,7 @@ export function createActionPanel({
     const travel = travelPreview(world, questAction?.action ?? play, heading, shownText);
     let noteText = travel?.note ?? guide?.note ?? context?.note ?? "";
     if (!travel && !noteText && !closed && !rested && !price && chosen.length === 1)
-      noteText = questReminder(world, actor, chosen[0], visible);
+      noteText = wildernessNote(world, actor, viewed) || questReminder(world, actor, chosen[0], visible);
     if (!closed && (viewed === AJAX_GRAVE || viewed === AJAX) && !masked(viewed) &&
         world.actors[actor].place === AJAX_GRAVE && world.actors[AJAX]?.fate?.state === "shade")
       noteText = "Bring Linen and the Camp’s Grave Tools here, then choose Bury on Ajax.";
