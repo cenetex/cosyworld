@@ -150,7 +150,7 @@ export function createActionPanel({
     const label = playLabel(action, world);
     if (action?.kind === "take" && masked(action.item))
       return "Take an unknown item";
-    if (action?.kind === "move" && masked(action.target) && label === "Travel")
+    if (action?.kind === "move" && masked(action.target) && ["Travel", "Board", "Go ashore"].includes(label))
       return "Walk";
     return shownText(label);
   }
@@ -548,7 +548,7 @@ export function createActionPanel({
             : shownQuestCaption(questShown, false))
           : (
               // A blocked play's reason is the card's own words.
-              refused || reason || (only && playText(only)) ||
+              refused || reason || (only && playText(only, world)) ||
               (!packAsk && (asleep || crowded)) ||
               clientText ||
               noPlay ||
@@ -639,7 +639,7 @@ export function createActionPanel({
         tier: talkTier,
         disabled: !refused && selectionBlocked(),
         label: requestReveal ? questAction.label : shownLabel(only, world),
-        title: shownText(refused || lockShown?.acceptText || (requestReveal ? sentence : playText(only))),
+        title: shownText(refused || lockShown?.acceptText || (requestReveal ? sentence : playText(only, world))),
       },
       sentence,
       (action, renderedAt) => (playCommit(), commitAction(action, revision, renderedAt)),
