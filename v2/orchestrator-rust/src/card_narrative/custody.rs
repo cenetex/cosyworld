@@ -436,11 +436,12 @@ fn transfer_claim<'a>(
     None
 }
 
-fn claimed_item(statement: &str) -> Option<(bool, &str)> {
+fn claimed_item(statement: &str) -> Option<(bool, &str, &str)> {
     let clause = statement
         .trim()
         .trim_start_matches("and ")
-        .trim_start_matches("but ");
+        .trim_start_matches("but ")
+        .trim_start_matches("then ");
     let (who, rest) = clause.split_once(' ')?;
     let own = matches!(who, "i" | "i've" | "i'll" | "i'm");
     let rest = rest.trim_start_matches("still ");
@@ -469,6 +470,7 @@ fn claimed_item(statement: &str) -> Option<(bool, &str)> {
     }
     Some((
         own,
+        *verb,
         thing
             .strip_prefix("the ")
             .or_else(|| thing.strip_prefix("that "))
@@ -595,6 +597,30 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
         } else {
             Vec::new()
         };
+        for &(mine, verb, thing) in &direct {
+            if !matches!(verb, "have " | "got " | "carry " | "hold ")
+                || thing.trim_end_matches(['.', '!', ';']) != "oil"
+                || !visible_item(context, speaker, "oil")
+            {
+                continue;
+            }
+            let Some(who) = (if mine {
+                Some(speaker)
+            } else {
+                addressed.as_deref()
+            }) else {
+                continue;
+            };
+            if holder(outcome, "oil").is_some_and(|owner| owner != who)
+                && !(holder(outcome, "lamp") == Some(who)
+                    && matches!(
+                        super::observations::lamp_oil(context, who),
+                        Some(super::observations::Oil::Present | super::observations::Oil::Low)
+                    ))
+            {
+                return false;
+            }
+        }
         let mut named = Vec::new();
         for item in &outcome.items {
             if transfer_claim(statement, &item.id, context, speaker).is_some_and(|claimed| {
@@ -657,7 +683,7 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
                 }
             }
             let claims = |own| {
-                direct.iter().any(|&(mine, thing)| {
+                direct.iter().any(|&(mine, _, thing)| {
                     mine == own
                         && thing.strip_prefix(label).is_some_and(|tail| {
                             tail.chars().all(|c| !c.is_alphanumeric())
@@ -996,6 +1022,79 @@ mod tests {
                 )
                 .is_ok());
         }
+    }
+
+    #[test]
+    fn oil_in_pips_lamp_is_not_vales_flask() {
+        let mut c = tests::context();
+        let mut scene = tests::solo_departure();
+        scene.card.kind = "talk".into();
+        scene.card.target = Some("keeper".into());
+        for avatar in &mut scene.avatars {
+            avatar.location = "station".into();
+            avatar.travel = None;
+        }
+        for item in &mut scene.items {
+            item.location = "station".into();
+        }
+        scene.avatars[1].held_item = Some("lamp".into());
+        scene.avatars[2].held_item = Some("oil".into());
+        scene.observations =
+            serde_json::from_value(serde_json::json!([{"id":"lamp-flame","value":false}])).unwrap();
+        c.outcome = Some(scene);
+        c.speakers = vec!["vale".into(), "keeper".into()];
+        let mut keeper = c.entities[3].clone();
+        keeper.id = "keeper".into();
+        keeper.facts = vec!["Holding: Oil flask.".into()];
+        keeper.memories.clear();
+        c.entities.push(keeper);
+        c.entities[0].facts = vec![
+            "Holding: empty hands.".into(),
+            "If The keeper offered me Oil flask, I would take it.".into(),
+        ];
+        c.entities[0].desire.as_mut().unwrap().items.clear();
+        c.entities[0].perception = Some(Default::default());
+        c.entities[2].facts = vec!["Has oil; unlit.".into()];
+        let visible = "The keeper is holding the Oil flask.";
+        let prompt = |c: &Context| messages(c, entity(c, "vale"), Part::Line).assistant;
+        assert!(prompt(&c).contains(visible));
+        assert!(!prompt(&c).contains("offered me Oil flask"));
+        assert!(!consistent(
+            "The lamp's unlit, but I've got oil.",
+            &c,
+            "vale"
+        ));
+        assert!(!consistent(
+            "Then you’ve got the oil, Vale. I’d ask Pip for the lamp.",
+            &c,
+            "keeper"
+        ));
+        assert!(consistent("I've got oil.", &c, "keeper"));
+        assert!(consistent("You've got the oil.", &c, "vale"));
+        assert!(consistent("I've got oil.", &c, "moth"));
+        c.speakers[1] = "moth".into();
+        assert!(consistent("You’ve got oil.", &c, "vale"));
+        c.speakers[1] = "keeper".into();
+        assert!(!consistent("I have the Oil flask.", &c, "moth"));
+        for line in [
+            "The lamp's got oil.",
+            "I have oil in the lamp.",
+            "Have you got oil?",
+            "If I have oil, I'll share.",
+            "I had oil.",
+            "I haven't got oil.",
+            "I've got olive oil.",
+        ] {
+            assert!(consistent(line, &c, "vale"), "{line}");
+        }
+        c.entities[2].facts = vec!["Empty; unlit.".into()];
+        assert!(!consistent("I've got oil.", &c, "moth"));
+        c.concealed.push("oil".into());
+        assert!(!prompt(&c).contains(visible));
+        assert!(consistent("I've got oil.", &c, "vale"));
+        c.concealed.clear();
+        c.outcome.as_mut().unwrap().items.retain(|i| i.id != "oil");
+        assert!(consistent("I've got oil.", &c, "vale"));
     }
 
     #[test]
