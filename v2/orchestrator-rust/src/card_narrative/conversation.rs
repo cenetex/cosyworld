@@ -409,6 +409,21 @@ fn alone(context: &Context, entity: &Entity) -> String {
     }
 }
 
+fn revisiting(context: &Context, entity: &Entity, line: &SpokenLine) -> bool {
+    !context.channel
+        && entity.id == super::grounding::acting_avatar(context)
+        && context
+            .outcome
+            .as_ref()
+            .is_some_and(|o| o.card.kind == "talk")
+        && context
+            .conversation
+            .iter()
+            .rev()
+            .find(|l| witnessed(entity, l))
+            .is_some_and(|last| !std::ptr::eq(last, line))
+}
+
 /// The user turn: what I just heard, as `Pip says, "…"`; else who I face, and a
 /// speaking voice is asked what it says ("Pip is here." drew "He is.", 2026-11-25);
 /// a lone voice's question; or silence for a gesture or emoji voice alone.
@@ -417,26 +432,13 @@ pub(super) fn user(context: &Context, entity: &Entity) -> String {
         return FOLLOW_UP.into();
     }
     match heard(context, entity) {
-        Some(line) => {
-            let who = name(&line.actor_id);
-            let latest = context
-                .conversation
-                .iter()
-                .rev()
-                .find(|l| witnessed(entity, l));
-            let revisiting = !context.channel
-                && entity.id == super::grounding::acting_avatar(context)
-                && context
-                    .outcome
-                    .as_ref()
-                    .is_some_and(|o| o.card.kind == "talk")
-                && latest.is_some_and(|last| !std::ptr::eq(last, line));
-            if revisiting {
-                format!("Earlier, {who} said, “{}”", line.text)
-            } else {
-                format!("{who} says, “{}”", line.text)
-            }
+        Some(line) if revisiting(context, entity, line) => {
+            format!(
+                "You face {} again. What do you ask or offer now?",
+                name(&line.actor_id)
+            )
         }
+        Some(line) => format!("{} says, “{}”", name(&line.actor_id), line.text),
         None if lone(context, entity) => alone(context, entity),
         None => facing(context, entity).map_or_else(
             || crate::ai_gateway::SILENCE.into(),
@@ -472,7 +474,7 @@ pub(super) fn said(text: &str, own: &str) -> String {
 /// repeated here. Reflection remembers the whole talk.
 pub(super) fn chat(context: &Context, entity: &Entity, part: Part) -> Vec<String> {
     let answer = part == Part::Line && !adding(context, entity);
-    let skip = heard(context, entity).filter(|_| answer);
+    let skip = heard(context, entity).filter(|line| answer && !revisiting(context, entity, line));
     let own = name(&entity.id);
     let mut lines: Vec<String> = context
         .conversation
@@ -598,6 +600,11 @@ fn goal(context: &Context, entity: &Entity, part: Part) -> Option<String> {
                 .after
                 .as_deref()
                 .map(|a| a.trim().trim_end_matches('.').trim());
+            if matches!(goal.kind, GoalKind::Want) && already_have(context, entity, text) {
+                return after
+                    .filter(|a| !a.is_empty())
+                    .map(|a| format!("Still to do after this: {a}."));
+            }
             let after = match after.filter(|a| !a.is_empty()) {
                 Some(a) => format!(" Still to do after this: {a}."),
                 None => String::new(),
@@ -613,6 +620,15 @@ fn goal(context: &Context, entity: &Entity, part: Part) -> Option<String> {
     }
 }
 
+fn already_have(context: &Context, entity: &Entity, text: &str) -> bool {
+    context.outcome.as_ref().is_some_and(|o| {
+        o.items.iter().filter(|i| i.holder == entity.id).any(|i| {
+            let label = name(&i.id);
+            text.eq_ignore_ascii_case(&label) || text.eq_ignore_ascii_case(&person::the(&label))
+        })
+    })
+}
+
 pub(super) fn top_want(context: &Context, entity: &Entity) -> Option<String> {
     let said = entity
         .facts
@@ -622,7 +638,7 @@ pub(super) fn top_want(context: &Context, entity: &Entity) -> Option<String> {
             let want = want.replace(" I would be glad of your help.", "");
             want.trim().trim_end_matches('.').trim().to_string()
         })
-        .filter(|want| !want.is_empty());
+        .filter(|want| !want.is_empty() && !already_have(context, entity, want));
     said.or_else(|| {
         let desire = entity.desire.as_ref()?;
         let holding = |item: &String| {
@@ -681,8 +697,9 @@ pub(super) fn strategy(fact: &str) -> bool {
 /// 20 lines, with no assistant voice or echo. It must stay a command: "What
 /// you write is what you say aloud." did not work.
 pub(super) const SAY_ALOUD: &str = "Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something.";
-pub(super) const OPEN_TALK: &str = "Reply with only what you say aloud. Address them as “you”. Ask a specific question or make an offer that fits what you see now. Use everyday English with articles and contractions.";
-pub(super) const ANSWER_TALK: &str = "Reply with only what you say aloud. Address them as “you”. Answer their last point in one or two short sentences. Take account of what changed. Use everyday English with articles and contractions. If unsure, ask.";
+const OPEN_TALK: &str = "Ask one short question or make an offer about something you know is here. Don't guess about appearances or feelings.";
+pub(super) const ANSWER_TALK: &str = "Answer in one short sentence of your own. Add a reason or ask a question if it helps. Don't repeat or summarize.";
+const DIRECT: &str = "Use everyday English with articles and contractions. Dialogue only. Trust current facts over old claims.";
 const NANO_DELIVERY: &str = "Say your line. If delivery matters, you can start with (I whisper.), (I sigh.), or (I laugh.).";
 pub(super) const FOLLOW_UP: &str =
     "You wait a moment. What do you add to what you just said? One short sentence.";
@@ -699,12 +716,18 @@ fn system(context: &Context, entity: &Entity) -> String {
                 && o.card.kind == "talk"
                 && (actor == entity.id || o.card.target.as_deref() == Some(&entity.id))
         });
-        let cue = match talk {
-            Some(_) if heard(context, entity).is_some() => ANSWER_TALK,
-            Some(_) if actor == entity.id => OPEN_TALK,
-            _ => SAY_ALOUD,
-        };
-        format!("{voice} {cue}")
+        if let Some(target) = talk.and_then(|o| o.card.target.as_deref()) {
+            let other = if actor == entity.id { target } else { actor };
+            let cue = match heard(context, entity) {
+                Some(line) if !revisiting(context, entity, line) => ANSWER_TALK,
+                _ => OPEN_TALK,
+            };
+            return format!(
+                "{voice}\nSpeak directly to {} as “you”. {DIRECT} {cue}",
+                name(other)
+            );
+        }
+        format!("{voice} {SAY_ALOUD}")
     } else {
         voice
     }
@@ -840,18 +863,20 @@ mod tests {
         let c = with_line(&c, "keeper", "Did the boat leave?").unwrap();
         let opener = messages(&c, &c.entities[0]);
         assert!(opener.system.ends_with(OPEN_TALK));
+        assert!(opener.system.contains("Speak directly to Pip as “you”"));
         assert!(opener.assistant.contains("Did the boat leave?"));
         assert!(!opener.user.contains("Did the boat leave?"));
         let c = with_line(&c, "vale", "Do you need a light?").unwrap();
         let reply = messages(&c, &c.entities[3]);
         assert!(reply.system.ends_with(ANSWER_TALK));
+        assert!(reply.system.contains("Speak directly to Vale as “you”"));
         assert!(reply.user.contains("Do you need a light?"));
         assert!(!reply.assistant.contains("Do you need a light?"));
         let c = with_line(&c, "moth", "Can I borrow yours?").unwrap();
         let c = with_line(&c, "keeper", "Time to go.").unwrap();
         let follow_up = messages(&c, &c.entities[0]);
-        assert!(follow_up.system.ends_with(ANSWER_TALK));
-        assert!(follow_up.user.contains("Can I borrow yours?"));
+        assert!(follow_up.system.ends_with(OPEN_TALK));
+        assert!(follow_up.assistant.contains("Can I borrow yours?"));
     }
 
     #[test]
@@ -863,9 +888,9 @@ mod tests {
         assert!(heard(&c, &c.entities[0]).is_none());
         let mut c = with_line(&c, "keeper", "There's some left.").unwrap();
         let p = messages(&c, &c.entities[0]);
-        assert_eq!(p.user, "Earlier, Pip said, “Can I borrow yours?”");
+        assert_eq!(p.user, "You face Pip again. What do you ask or offer now?");
         assert!(p.assistant.contains("There's some left."));
-        assert!(!p.assistant.contains("Can I borrow yours?"));
+        assert!(p.assistant.contains("Can I borrow yours?"));
         c.conversation[0].witnesses = Some(vec!["moth".into()]);
         assert!(heard(&c, &c.entities[0]).is_none());
     }
@@ -907,6 +932,23 @@ mod tests {
             &c,
             "moth"
         ));
+    }
+
+    #[test]
+    fn receiving_a_lamp_resolves_the_want_but_not_the_next_step() {
+        let mut c = talk();
+        c.entities[3].goal = Some(Goal {
+            kind: GoalKind::Want,
+            text: "the Lamp".into(),
+            after: None,
+        });
+        assert!(goal(&c, &c.entities[3], Part::Line).is_none());
+        c.entities[3].goal.as_mut().unwrap().text = "the Lamp lit".into();
+        assert!(goal(&c, &c.entities[3], Part::Line)
+            .unwrap()
+            .contains("the Lamp lit"));
+        c.entities[3].facts.push("I want the Lamp.".into());
+        assert_ne!(top_want(&c, &c.entities[3]).as_deref(), Some("the Lamp"));
     }
 
     #[test]
