@@ -383,7 +383,7 @@ jobs:
         rust-lint,
         rust-smokes,
       ]
-    runs-on: ${{ vars.FAST_CHECK_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ vars.FAST_CHECK_RUNNER || 'ubuntu-slim' }}
     steps:
       - name: Verify all fast-check jobs passed
         env:
