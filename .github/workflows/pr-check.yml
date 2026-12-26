@@ -135,7 +135,7 @@ jobs:
     name: PR checks
     if: ${{ !cancelled() }}
     needs: [guards, unit, dev]
-    runs-on: ${{ vars.FAST_CHECK_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ vars.FAST_CHECK_RUNNER || 'ubuntu-slim' }}
     timeout-minutes: 5
     steps:
       - name: Require PR guards and unit tests
