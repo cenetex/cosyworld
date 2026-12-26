@@ -1,10 +1,12 @@
 import { imageUrl } from "./images.mjs";
 import { FARE, FAR_BANK, currentActor, nameOf, packMedia, theName, wildernessSpread, woodlandClue } from "./rules.mjs";
 
-export function wildernessNote(world, actor, card) {
+export function wildernessClue(world, actor, card, verb) {
   const spread = world.wilderness?.active?.[actor]?.spread;
-  if (!spread || !card || ![world.actors[actor].place, spread.key, spread.monster].includes(card)) return "";
-  return woodlandClue(world, actor);
+  if (!spread || !card || ![world.actors[actor].place, spread.key, spread.monster].includes(card)) return null;
+  const clue = woodlandClue(world, actor);
+  if (!clue) return null;
+  return verb === "Wait" || verb === "Stow" ? { heading: clue } : { note: clue };
 }
 
 function expedition(deal) {
