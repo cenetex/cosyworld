@@ -249,8 +249,6 @@ fn publish_line(
 }
 
 pub(super) const CHAT_LINES: usize = 6;
-/// And at most about this many characters (about 100 tokens), so a
-/// conversation prompt stays near #1537's 350 tokens.
 const CHAT_CHARS: usize = 400;
 
 /// Characters' and things' spoken lines use this shape. Places,
