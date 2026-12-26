@@ -571,13 +571,14 @@ pub(super) fn frame(
             out.push((Section::Inner, format!("I like {}.", likes.to_lowercase())));
         }
     }
-    let handoff = satisfied && station_talk::paths(context, entity).is_some();
+    let handoff = satisfied && station_talk::paths(context, entity).is_some()
+        || super::observations::stowed_lamp(context, &entity.id);
     let mut offers = std::collections::BTreeSet::new();
     let known: Vec<_> = known
         .into_iter()
         .filter_map(once)
         .filter(|(section, text)| {
-            if !satisfied || *section != Section::Facts {
+            if !(satisfied || handoff) || *section != Section::Facts {
                 return true;
             }
             !text.contains("Touches:")
