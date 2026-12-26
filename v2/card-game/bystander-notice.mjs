@@ -27,13 +27,13 @@ export function noticePassing(point, turn, walkers) {
 }
 
 export function noticePassersby({ actors, residents = [], meeting, talk }) {
-  if (meeting || talk) return;
+  if (talk || meeting && !["give", "trade"].includes(meeting.kind)) return;
   const standing = [], walkers = [];
   for (const actor of new Set([...actors, ...residents])) {
     const pose = placement.get(actor.figure);
     if (!pose?.point || pose.offscreen) continue;
     if (pose.walking) walkers.push({ ...pose.point, gait: pose.stride });
-    else if (actor.pose !== "sleep" && !actor.rest && actor.stance !== "away" && Number.isFinite(pose.restTurn)) standing.push(pose);
+    else if (actor.pose !== "sleep" && !actor.rest && actor.stance !== "away" && !pose.reach && !pose.transfer && !pose.trading && Number.isFinite(pose.restTurn)) standing.push(pose);
   }
   if (walkers.length) for (const pose of standing) {
     pose.notice = noticePassing(pose.point, pose.restTurn - pose.yaw, walkers);

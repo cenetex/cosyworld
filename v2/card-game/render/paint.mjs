@@ -1,5 +1,5 @@
 import { hairPaint } from "./hair-paint.mjs";
-import { inks, panelEnds, scalpInk } from "./portrait-ink.mjs";
+import { glassInk, inks, panelEnds, scalpInk, plateInk } from "./portrait-ink.mjs";
 const tileSize = 256;
 export function brushTile() {
   const tile = new Uint8Array(tileSize * tileSize);
@@ -92,7 +92,7 @@ flat in int panel;
 in vec3 shellDir;
 vec3 hairShell=vec3(0.);
 uniform sampler2D brushMap;
-uniform float dusk, closeup, keySide;
+uniform float dusk, closeup, keySide, gape;
 uniform vec2 noseEdge[10];
 in vec4 lane;
 
@@ -113,6 +113,21 @@ float neckShade(vec3 p){
 }
 vec3 skinTone(vec3 a){return a*mix(vec3(1.),vec3(1.04,1.16,1.16),deepSkin(a));}
 
+vec3 platePaint(vec3 N,vec3 a,float lit,float sunken,float nick,float mirror){
+  float warm=smoothstep(.08,.25,a.r-a.b);
+  vec3 low=mix(mix(vec3(.4,.43,.56),vec3(.5,.35,.35),warm),vec3(.27,.31,.47),dusk);
+  vec3 high=mix(vec3(1.02,1.01,.99),vec3(.77,.87,1.06),dusk);
+  float sky=smoothstep(.3,.38,N.y+.22*keySide*N.x);
+  float ground=smoothstep(-.52,-.44,N.y)*(1.-smoothstep(-.2,-.12,N.y));
+  vec3 c=a*mix(low,high,lit)*(1.-.3*sunken);
+  c*=1.+.17*sky*lit;
+  c*=1.-.27*mirror*ground;
+  c+=a*mix(vec3(.17,.1,.06),vec3(.03,.12,.2),dusk)*(1.-smoothstep(-.72,-.55,N.y));
+  float shine=dot(N,normalize(vec3(.5*keySide,.5,.75)));
+  c=mix(c,mix(mix(vec3(.97,.98,1.),vec3(1.,.92,.7),warm),vec3(.7,.86,1.),dusk),(.35+.5*max(a.g,.2))*smoothstep(.955,.972,shine));
+  return mix(c,(c+a)*.72+.06,.5*nick);
+}
+
 vec3 features(vec3 a){
   vec2 q=mark*2.-1.;
   float x=abs(q.x);
@@ -124,6 +139,7 @@ vec3 features(vec3 a){
     c*=mix(vec3(1.),vec3(.46,.4,.5),smoothstep(-.1,.65,q.y));
     return mix(c,mix(plum,a*.4,.45),smoothstep(.8,.95,r));
   }
+  if(field==${glassInk}) return vec3(.075,.092,.135)+.05*max(0.,q.y);
   if(field==${inks.pupil}) return vec3(.07,.035,.06);
   if(field==${inks.spark}) return vec3(1.,.985,.94);
   if(field==${inks.white}){
@@ -136,7 +152,7 @@ vec3 features(vec3 a){
   if(field==${inks.crease})return a*vec3(.98,.9,.87);
   if(field==${inks.brow})return a*vec3(.8,.74,.76)+.02;
   if(field==${inks.mouth})return mix(vec3(.174,.076,.107),vec3(.5,.153,.19),smoothstep(.44,.93,-q.y)*(1.-x));
-  if(field==${inks.teeth})return mix(a,vec3(.58,.255,.205),.19+.55*x);
+  if(field==${inks.teeth})return mix(mix(a,vec3(.58,.255,.205),.19+.55*x),vec3(.93,.89,.83)*(1.-.45*x*x),smoothstep(.03,.2,gape));
   if(field==${inks.upperLip})return a*vec3(1.12,1.22,1.28);
   if(field==${inks.lowerLip})return a*vec3(1.08,1.09,1.13)+vec3(.082,.032,.031)*(1.-x);
   return vec3(1.,.747,.577);
@@ -176,7 +192,7 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     linen=surface==2. ? smoothstep(.3,.4,pale)*smoothstep(.55,.65,pale/max(.05,max(albedo.r,albedo.g)))*
           (1.-smoothstep(.03,.12,albedo.b-albedo.g)) : 0.;
     float flesh=surface==32. ? 1. : 0.;
-    float crumple=flesh>0. || surface==97. ? .52 : texture(brushMap,vec2(weave.x+.4*weave.y,weave.y)*vec2(.0019,.0008)+.21).r;
+    float crumple=flesh>0. || surface>96.5 ? .52 : texture(brushMap,vec2(weave.x+.4*weave.y,weave.y)*vec2(.0019,.0008)+.21).r;
     lit=smoothstep(-.06*flesh,.15+.08*flesh,ndl-.3*fold-.5*shelter+.17*(1.-linen)*(crumple-.52));
     deep=max(smoothstep(.12,.55,fold),smoothstep(.45,.95,shelter));
     float low=1.-smoothstep(-95.,-45.,paper.y);
@@ -186,7 +202,23 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     edge*=.4;
     rake=0.;
   }
-  if(panel==1||panel==4){
+  if((panel==1||panel==4) && field==${plateInk}){
+    vec2 q=vec2(abs(paper.x),paper.y);
+    float width=.5*length(fwidth(paper.xy))+.045;
+    float baseY=q.y+10.*mark.x+.78-.13*q.x*q.x;
+    float nose=smoothstep(.3,.62,spot(vec2((paper.x+.2*keySide)/.98,(baseY+.08)/.18)));
+    // Plates meet down the brow, across the forehead and from cheek to jaw.
+    float brow=(1.-smoothstep(.02,width,q.x))*smoothstep(4.6,4.75,q.y);
+    float crown=1.-smoothstep(.02,width,abs(q.y-4.7+.035*q.x*q.x));
+    float cheek=(1.-smoothstep(.02,width,abs(q.x-4.7-.24*(q.y+4.))))*(1.-smoothstep(-2.7,-2.5,q.y));
+    float seam=step(1.,paper.z)*max(max(brow,crown),cheek);
+    float sunk=max(seam,.55*nose);
+    float ndl=dot(N,normalize(vec3(.6*keySide,.42,.72)));
+    c=platePaint(N,albedo,smoothstep(-.02,.06,ndl),0.,0.,.35)*(1.-.55*sunk);
+    edge=.33*(1.-smoothstep(.02,.15,facing));
+    rake=0.;
+    dry=0.;
+  }else if(panel==1||panel==4){
     vec3 egg=dot(hairShell,hairShell)>.01 ? normalize(hairShell*vec3(1.,.72,1.)) : N;
     vec3 F=normalize(mix(N,egg,.94)+vec3(0.,0.,.001));
     ndl=dot(F,normalize(vec3(.6*keySide,.42,.72)));
@@ -314,6 +346,11 @@ vec3 painted(vec3 N,vec3 albedo,vec3 L,float falloff){
     c=albedo*mix(mix(vec3(.44,.33,.32),vec3(.3,.3,.42),dusk),key*.9,lit)*(1.-.22*ground);
     c*=1.+.24*smoothstep(.7,.93,shine);
     c+=.2*smoothstep(.94,.99,shine)*mix(vec3(1.,.88,.62),vec3(.7,.82,1.),dusk);
+  }else if(garment && surface==98.){
+    float scratch=smoothstep(.71,.76,texture(brushMap,vec2(weave.x+.35*weave.y,weave.y-.2*weave.x)*vec2(.0045,.045)+.13).r)*step(.5,grain);
+    float rub=1.-smoothstep(.08,.22+pitch,hem);
+    c=platePaint(N,albedo,smoothstep(-.02,.07,ndl-.25*fold-.4*(1.-lane.z)),max(.5*deep,0.),fine*max(.7*scratch,rub),1.);
+    c*=1.-.1*fine*smoothstep(.55,.75,1.-lane.z)*speck;
   }else if(part==0){
     float jaw=smoothstep(-15.2,-14.5,neckShade(paper));
     float skin=smoothstep(.09,.2,albedo.r-albedo.b)*smoothstep(.36,.42,albedo.b/max(.05,albedo.r))*(1.-smoothstep(-2.,2.,paper.y));

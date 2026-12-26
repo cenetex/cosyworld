@@ -48,7 +48,7 @@ def _vale(trim, dye):
 
 def finish(trim, recipe):
     """Add static hair before the moving tail or braid, preserving its bindings."""
-    if not recipe or recipe.get("locks") is None or recipe["hair"] == "tonsure":
+    if not recipe or recipe.get("locks") is None or recipe["hair"] in ("tonsure", "bald"):
         return
     kind = recipe["locks"]
     if kind not in STEPS:

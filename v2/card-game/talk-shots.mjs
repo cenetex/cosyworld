@@ -8,6 +8,7 @@ export const OPEN_MS = 650;
 export const REACT_MS = 320;
 export const STILL_MS = 1100;
 export const AWAY_MS = 750;
+const SEEN = { speaker: .42, reaction: .34 };
 const GAIN = { slight: .9, clear: 1, strong: 1.14 };
 
 const metOn = (world, id) => world.opening?.met?.[id] ??
@@ -32,24 +33,25 @@ export function lineFacts(world, line, shared = null) {
 }
 
 export function talkShot({ now, opened, first, second, speaker = null, listener = null, began = null, shown = null,
-  silent = false, notable = null, strength = "clear", walking = false, reduced = false, last = null }) {
+  silent = false, notable = null, strength = "clear", reduced = false, last = null, asleep = [] }) {
   const both = last?.kind === "both" ? last : { kind: "both", subject: second, partner: first };
-  if (!speaker || walking) return speaker || !last ? both : last;
+  if (!speaker) return last ?? both;
   if (silent) return last ?? both;
   const quick = reduced || began - opened < 120;
   if (!quick && last?.kind === "both" && now < opened + OPEN_MS) return last;
-  const reacting = (notable || strength === "strong") && listener && shown != null && now >= shown + (reduced ? STILL_MS : REACT_MS);
+  const reacting = (notable || strength === "strong") && listener && !asleep.includes(listener) && shown != null && now >= shown + (reduced ? STILL_MS : REACT_MS);
   const next = reacting ? { kind: "reaction", subject: listener, partner: speaker, strength }
-    : { kind: "speaker", subject: speaker, partner: listener, strength };
+    : { kind: "speaker", ...(asleep.includes(speaker) && listener ? { subject: listener, partner: speaker } : { subject: speaker, partner: listener }), strength };
   if (!last || last.kind === "both" || last.subject !== next.subject) return next;
   return reduced || last.strength === strength ? last : { ...last, strength, eased: true };
 }
 
-export function talkPair(perf, frame, present) {
+export function talkPair(perf, frame, present, asleep = []) {
   const both = [perf?.speaker, perf?.listener];
   const pair = perf?.line && both.every(id => present.includes(id)) ? both
     : frame?.kind === "pair" && !frame.preview ? [frame.partner, frame.subject] : null;
-  return pair && pair[0] !== pair[1] && pair.every(id => present.includes(id)) ? pair : null;
+  return pair && pair[0] !== pair[1] && pair.every(id => present.includes(id)) &&
+    !pair.every(id => asleep.includes(id)) ? pair : null;
 }
 
 const PLAIN = ["calm", "guarded"];
@@ -74,7 +76,7 @@ export function createTalk() {
   return {
     get faced() { return faced; },
     forget() { talk = faced = null; },
-    update({ perf, pair, now, reduced = false, blocked = false, walking = false }) {
+    update({ perf, pair, now, reduced = false, blocked = false, asleep = [] }) {
       const { phase, silent, line } = perf ?? {};
       const running = phase === "approach" || phase === "speaking" || (phase === "hold" && (!silent || line?.busy));
       if (blocked || !pair || !running) return (talk = null);
@@ -99,7 +101,7 @@ export function createTalk() {
         if (!talk.silent && !PLAIN.includes(talk.reaction))
           talk.poses = { ...talk.poses, [talk.listener]: pose(talk.listener, talk.line, talk.reaction) };
       }
-      const shot = talk.last = talkShot({ ...talk, now, walking, reduced });
+      const shot = talk.last = talkShot({ ...talk, now, reduced, asleep });
       return { ...talk, shot, due: reduced && (talk.notable || talk.strength === "strong") && talk.shown != null && shot.kind === "speaker" ? talk.shown + STILL_MS - now : null,
         away: talk.speaker && !reduced && talk.shown == null && now < talk.began + AWAY_MS ? talk.speaker : null };
     },
@@ -127,7 +129,8 @@ export function talkCamera(base, shot, a, b, w, h, floor, human = true) {
   const axis = talkAxis(base, a, b);
   const side = Math.sign((b.x - a.x) * Math.cos(axis) + (b.z - a.z) * Math.sin(axis)) || 1;
   const close = shot.kind === "reaction";
-  const yaw = axis - side * (close ? .82 : .72);
+  const look = facing(a, b, axis);
+  const yaw = axis - side * clamp(side * (look.body + look.head + axis) - SEEN[shot.kind], .72, 1.1);
   const tall = w < h * .75, low = h < 480;
   const scale = human ? close ? 1.5 : 1.18 : close ? .96 : .8;
   const near = GAIN[shot.strength] ?? 1;

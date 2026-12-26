@@ -4,7 +4,8 @@ import { secondaryMotion } from "./render/secondary.mjs";
 import { bendJoint } from "./shore-combat.mjs";
 import { foldSkirt, restPose } from "./shore-rest.mjs";
 import { faceWear, noseRows, portraitEnd, portraitView, shapePortrait } from "./render/face-view.mjs";
-import { panelEnds, portraitInk } from "./render/portrait-ink.mjs";
+import { panelEnds, portraitInk, plateHead } from "./render/portrait-ink.mjs";
+import { jawHinge } from "./render/jaw.mjs";
 import { beardSpans, laneCoordinates, panels } from "./render/fiber-paths.mjs";
 import { garmentWear } from "./render/garment-wear.mjs";
 import { wrapKit } from "./shore-wraps.mjs";
@@ -345,7 +346,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   }
   const morphs = [], portrait = {}, worn = [];
   const looks = meshes[0].extras?.appearance;
-  let lastWeights, lastView, fold, frame, hidden = null, wrapped = null, redress = false;
+  let lastWeights, lastView, lastJaw = 0, fold, frame, hinge = null, hidden = null, wrapped = null, redress = false;
   const buffers = [], anchorArrays = [];
   function allocate() {
     const buffer = gl.createBuffer();
@@ -446,7 +447,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   }
 
   const blink = [0, 0], noseEdge = new Float32Array(2 * noseRows);
-  function morph(weights, camera) {
+  function morph(weights, camera, jaw = 0) {
     blink[0] = weights.length >= 9 ? weights[7] : 0;
     blink[1] = weights.length >= 9 ? weights[8] : 0;
     const view = camera && portrait.POSITION && portraitView(skin, camera.turn, camera.ray);
@@ -454,11 +455,11 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     const sameHand = Math.abs((lastWeights ? lastWeights[grip] : 0) - weights[grip]) < 5e-4;
     const sameView = (!view && !lastView) ||
       (Boolean(view && lastView) && Math.abs(view.yaw - lastView.yaw) < 1e-3 && Math.abs(view.pitch - lastView.pitch) < 1e-3);
-    const sameFace = Boolean(lastWeights) && !redress && sameView &&
+    const sameFace = Boolean(lastWeights) && !redress && sameView && Math.abs(jaw - lastJaw) < 5e-4 &&
       weights.every((w, i) => i === grip || Math.abs(w - lastWeights[i]) < 5e-4);
     for (const region of morphs)
       if (!(region.hand ? sameHand : sameFace)) region.blendRegion(weights);
-    const shifted = fold || frame;
+    const shifted = fold || frame || hinge;
     if (!sameFace) {
       if (!view || !lastView || Math.abs(view.yaw - lastView.yaw) > 0.15) hidden = null;
       const shape = view && shapePortrait(portrait.POSITION, portrait.NORMAL, view, looks?.face, looks?.details?.some(d => d.endsWith("beard")), hidden);
@@ -467,16 +468,20 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       hidden = shape?.folded ?? null;
       if (shape) noseEdge.set(shape.nose);
       else noseEdge.fill(0);
+      hinge = portrait.POSITION ? jawHinge(portrait.POSITION, jaw) : null;
+      hinge?.face();
+      lastJaw = jaw;
       if (portrait.POSITION) wrapped?.fit(portrait.POSITION);
     }
     for (const region of morphs)
       if (!(region.hand ? sameHand : sameFace)) region.upload();
-    if ((fold || frame || shifted || redress) && !(sameFace && sameHand))
+    if ((fold || frame || hinge || shifted || redress) && !(sameFace && sameHand))
       for (const item of worn) {
-        const { slot, start, rest, level, front, ear, side, framed } = item;
+        const { slot, start, rest, level, front, ear, side, framed, beard } = item;
         const points = item.spare ??= rest.slice(), seen = item.points ?? rest;
         points.set(rest);
-        if (!ear && wrapped?.bare) points.forEach((_, i) => (points[i] = points[i % 3]));
+        if (beard) hinge?.beard(points);
+        else if (!ear && wrapped?.bare) points.forEach((_, i) => (points[i] = points[i % 3]));
         else {
           if (framed) frame?.(points, side, front);
           fold?.(points, level, front, ear);
@@ -519,10 +524,11 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     if (embroidery) await breathe();
     // Beards are built from body panels; hand the GPU a copy that marks them
     // as hair growing downwards, so they get the hair shader, not skin brush.
-    let gpuFibers = fibers;
+    let gpuFibers = fibers, whiskers = [];
     if (fibers && part.material === 0) {
       const beards = beardSpans({ indices: rawIndices, fibers, positions }, appearance);
       if (beards.length) gpuFibers = fibers.slice();
+      whiskers = beards;
       for (const { start, size } of beards)
         for (let i = start; i < start + size; i++) gpuFibers.set([0, -127, 0, 1], 4 * i);
       if (a.COLOR_0 !== undefined) {
@@ -538,9 +544,9 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       await breathe();
       if (part.material === 0) wear = faceWear(positions, panels(mesh, 3));
       if (part.material === 0 && a.COLOR_0 !== undefined && a.NORMAL !== undefined)
-        for (const _ of garmentWear({ ...mesh, limb: armPoints(accessors[a.JOINTS_0] && bytes(accessors[a.JOINTS_0]), joints.map(i => nodes[i].name)), normals: floats(a.NORMAL), colors: floats(a.COLOR_0) }, spans, lanes, portraitEnd)) await breathe();
+        for (const _ of garmentWear({ ...mesh, skin: appearance?.skin, limb: armPoints(accessors[a.JOINTS_0] && bytes(accessors[a.JOINTS_0]), joints.map(i => nodes[i].name)), normals: floats(a.NORMAL), colors: floats(a.COLOR_0) }, spans, lanes, portraitEnd)) await breathe();
       await breathe();
-      const ink = portraitInk(positions, appearance?.hair);
+      const ink = portraitInk(positions, appearance?.hair, plateHead(appearance));
       await breathe();
       details = new Uint8Array(ink.length / 3 * 4);
       for (let i = 0, j = 0; i < ink.length; i += 3, j += 4) {
@@ -628,7 +634,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       : [buildVao(0, vertexCount, rawIndices, bytes(indices))];
     const faceSlots = built[0].slots, bodySlots = built[split ? 1 : 0].slots;
     if (part.targets) {
-      for (const item of wear)
+      for (const item of [...wear, ...whiskers.map(({ start, size }) => ({ start, size, beard: true }))])
         worn.push({ ...item, slot: bodySlots[0], rest: positions.slice(3 * item.start, 3 * (item.start + item.size)) });
       for (const location of [0, 1]) {
         const index = part.attributes[attributes[location]];
@@ -794,7 +800,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     if (morphs.length) {
       let weights = rest?.weights ?? value(mesh, "weights", meshes[0].weights);
       if (!rest && (holding.empty || holding.palm)) weights = weights.with(-1, clasp);
-      const face = camera?.portraitWeights?.length === 9 ? camera.portraitWeights : null;
+      const face = camera?.portraitWeights?.length >= 9 ? camera.portraitWeights : null;
       const blend = face ? camera.faceMix ?? 1 : 0;
       if (!rest && weights.length === 10 && (face || camera?.eyeWeights)) {
         if (weights === meshes[0].weights) weights = weights.slice();
@@ -808,7 +814,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
         }
         for (let i = 0; face && i < 9; i++) weights[i] += (face[i] - weights[i]) * blend;
       }
-      morph(weights, camera);
+      morph(weights, camera, face && !rest ? (face[9] ?? 0) * blend : 0);
     }
     for (const [gpu, data] of dirty) {
       gl.bindBuffer(gl.ARRAY_BUFFER, gpu);
@@ -878,6 +884,6 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     m[13] -= rig.ground;
     return m;
   }
-  const rig = { holding, skin, clips, pose, secondary, draw, dress, soles, dispose, bone, blink, noseEdge, ground: 0, stride: gait?.stride };
+  const rig = { holding, skin, clips, pose, secondary, draw, dress, soles, dispose, bone, blink, noseEdge, get gape() { return lastJaw; }, ground: 0, stride: gait?.stride };
   return rig;
 }

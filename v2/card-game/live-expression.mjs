@@ -42,12 +42,12 @@ function fixation(t, hold, span, salt) {
 
 const FACES = {
   warm: { smile: [.82, .78], cheek: .95, brow: [.55, .55], lid: .2 },
-  amused: { smile: [1.15, .45], cheek: .6, brow: [1, .1], lid: .06 },
-  guarded: { smile: [-.2, -.05], cheek: .3, brow: [-.55, .3], lid: .46, side: .26 },
-  angry: { smile: [-.4, -.4], cheek: .35, brow: [-1, -1], lid: .16, lips: .95 },
-  afraid: { smile: [-.55, -.55], cheek: 0, brow: [.95, .95], lid: -.2, lips: .1, side: .16 },
-  sad: { smile: [-1, -1], cheek: 0, brow: [1.15, 1.15], lid: .34 },
-  shocked: { smile: [.05, .05], cheek: 0, brow: [1.45, 1.45], lid: -.5, lips: -3 },
+  amused: { smile: [1.15, .45], cheek: .6, brow: [1, .1], lid: .06, say: .9 },
+  guarded: { smile: [-.2, -.05], cheek: .3, brow: [-.55, .3], lid: .46, side: .26, say: .55 },
+  angry: { smile: [-.4, -.4], cheek: .35, brow: [-1, -1], lid: .16, lips: .95, say: 1 },
+  afraid: { smile: [-.55, -.55], cheek: 0, brow: [.95, .95], lid: -.2, lips: .1, side: .16, gape: .16, say: .85 },
+  sad: { smile: [-1, -1], cheek: 0, brow: [1.15, 1.15], lid: .34, say: .6 },
+  shocked: { smile: [-.4, -.4], cheek: 0, brow: [1.45, 1.45], lid: -.5, lips: -.4, gape: 1.05, say: 1 },
 };
 const FULL = { slight: .7, clear: 1, strong: 1.15 };
 
@@ -57,7 +57,7 @@ export function expressionTrack(id) {
   const offset = (seed % 977) / 977;
   const pace = 0.9 + 0.19 * offset;
   const period = 3.32 + 1.37 * offset;
-  const weights = new Float32Array(9);
+  const weights = new Float32Array(10);
   const face = { weights, nod: 0, tilt: 0, gaze: 0 };
   const eyesOut = { eye: 0, lid: 0, blink: 0 };
   let lastOpening = 0, lastTime = 0;
@@ -116,6 +116,7 @@ export function expressionTrack(id) {
     weights[5] = brow * (0.89 + 0.11 * direction) - 0.08 * blink;
     weights[6] = -eye;
     weights[7] = weights[8] = lid;
+    weights[9] = 0.75 * opening;
     if (felt) {
       const k = FULL[strength] ?? 1, lift = speaking ? .12 * (stress - .5) : 0;
       weights[0] = felt.smile[0] * k + lift;
@@ -124,7 +125,11 @@ export function expressionTrack(id) {
       weights[3] = felt.cheek * k + .07 * blink;
       weights[4] = felt.brow[0] * k + lift - .08 * blink;
       weights[5] = felt.brow[1] * k + lift - .08 * blink;
-      if (fates?.mute) weights[2] = .79;
+      weights[9] = Math.max((felt.gape ?? 0) * k * (speaking ? .3 : 1), Math.min(1, (felt.say ?? .75) * k) * opening);
+      if (fates?.mute) {
+        weights[2] = .79;
+        weights[9] = 0;
+      }
       if (!fates?.blind) weights[7] = weights[8] = Math.max(blink, felt.lid * k);
     }
     if (look != null) {

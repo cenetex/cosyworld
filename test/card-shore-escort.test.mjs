@@ -3,7 +3,7 @@ import { ismeneOpening } from "../v2/shore/ismene.mjs";
 import { createLandingWorld } from "../v2/card-game/pack-landing.mjs";
 import { packDefinition } from "../v2/card-game/pack-registry.mjs";
 import { conversationTarget, sites, paths, roadDepth, roadHeight } from "../v2/card-game/shore-escort.mjs";
-import { advanceCompany, companyCast, meeting, releaseMeeting } from "../v2/card-game/shore-company.mjs";
+import { advanceCompany, companyCast, meeting } from "../v2/card-game/shore-company.mjs";
 import { cardActions } from "../v2/card-game/cards.mjs";
 import { visibleGift, visibleTrade } from "../v2/card-game/stage-gestures.mjs";
 import { decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
@@ -117,26 +117,32 @@ it("brings a revealed resident into view even when the mesh falls back to a port
   expect(resident.arrival).toBeNull();
 });
 
-it("moves both participants, holds the exchange and walks them back", () => {
-  const guard = "greek-guard";
-  const { state, frame } = castAt("greek-gate", ["vale", maiden, "greek-antigone", guard]);
-  const initial = frame(0);
-  expect(meeting(state.actors, "vale", "absent", "talk", 0)).toBeUndefined();
-  const cue = state.meeting = meeting(state.actors, "vale", guard, "talk", 0);
-  const middle = frame(cue.duration / 2);
-  const close = frame(cue.duration + 100);
-  expect(middle[0].point.x).toBeGreaterThan(initial[0].point.x);
-  expect(middle[3].point.x).toBeLessThan(initial[3].point.x);
-  for (const i of [0,3]) {
-    expect(middle[i].stride).toBeGreaterThan(.5);
-    expect(close[i].walking).toBe(false);
+it.each([
+  ["give", .94, "vale", "greek-guard"], ["trade", .76, "vale", "greek-guard"], ["give", .94, "greek-guard", "vale"],
+  ["give", .94, "vale", "greek-guard", 390, 844], ["trade", .76, "vale", "greek-guard", 390, 844],
+])("walks only the one who starts a %s over, around everyone else, and back", (kind, gap, first, second, ...size) => {
+  const ids = ["vale", maiden, "greek-antigone", "greek-guard"];
+  const { state, frame } = castAt("greek-gate", ids, ...size);
+  const initial = frame(0).map(a => a.point);
+  const mover = ids.indexOf(first), host = ids.indexOf(second);
+  expect(meeting(state.actors, first, "absent", kind, 0)).toBeUndefined();
+  const cue = state.meeting = { ...meeting(state.actors, first, second, kind, 0), itemId: "greek-wine-skin",
+    to: state.actors[host].figure, receiveId: "greek-guards-spear", fromFigure: state.actors[mover].figure };
+  const apart = (p, q) => Math.hypot(p.x - q.x, p.z - q.z);
+  const end = cue.back + cue.duration;
+  for (let now = 0; now < end; now += end / 200) {
+    const poses = frame(now);
+    for (const [i, pose] of poses.entries()) if (i !== mover) {
+      expect(pose.point).toEqual(initial[i]);
+      expect(pose.walking).toBe(false);
+      expect(apart(pose.point, poses[mover].point)).toBeGreaterThan(.6);
+    }
   }
-  expect(close[3].point.x - close[0].point.x).toBeCloseTo(1.02);
-  expect(close[0].restTurn).toBeGreaterThan(0);
-  expect(close[3].restTurn).toBeLessThan(0);
-  releaseMeeting(cue, 0, 1750);
-  expect(frame(cue.back + cue.duration / 2)[3].walking).toBe(true);
-  expect(frame(cue.back + cue.duration).map(a => a.point)).toEqual(initial.map(a => a.point));
+  expect(frame(cue.duration / 2)[mover]).toMatchObject({ walking: true });
+  const close = frame(cue.duration + 100);
+  expect(close[mover].walking).toBe(false);
+  expect(apart(close[mover].point, close[host].point)).toBeCloseTo(gap);
+  expect(frame(end).map(a => a.point)).toEqual(initial);
 });
 
 it("hands the Wine over at contact, then releases the grip before walking back", () => {
@@ -150,7 +156,7 @@ it("hands the Wine over at contact, then releases the grip before walking back",
   const approaching = frame(cue.duration / 2);
   expect(approaching[0].transfer).toMatchObject({ giver: true, item: cue.itemId, to: cue.to });
   expect(approaching[3].transfer.giver).toBe(false);
-  for (const i of [0,3]) expect(approaching[i].walking).toBe(true);
+  expect([0,3].map(i => approaching[i].walking)).toEqual([true, false]);
   for (const time of [1050, 1250]) {
     const pose = frame(cue.duration + time);
     const { x,y,z } = pose[0].reach;
@@ -163,7 +169,7 @@ it("hands the Wine over at contact, then releases the grip before walking back",
   }
   const back = frame(cue.back + cue.duration / 2);
   for (const i of [0,3]) {
-    expect(back[i].walking).toBe(true);
+    expect(back[i].walking).toBe(i === 0);
     expect(back[i].reach).toBeUndefined();
     expect(back[i].transfer).toBeUndefined();
   }
@@ -250,7 +256,7 @@ it("keeps the two Trade items in separate hands and switches carriers only at co
     }
   }
   const back = frame(cue.back + cue.duration / 2);
-  for (const i of [0,3]) expect(back[i]).toMatchObject({ walking: true, transfer: undefined });
+  for (const i of [0,3]) expect(back[i]).toMatchObject({ walking: i === 0, transfer: undefined });
   expect(frame(cue.back + cue.duration).map(a => a.point)).toEqual(original.map(a => a.point));
 });
 

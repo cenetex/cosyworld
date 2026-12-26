@@ -17,10 +17,8 @@ export function questReminder(world, viewer, id, known) {
 }
 
 export function questFan(quest) {
-  const layers = quest.assisting ? quest.required - quest.seals : quest.layers;
-  if (quest.phase === "personal") return { depth: 1 };
-  if (quest.phase !== "helping" || !layers) return { layers, depth: layers };
-  return { layers, depth: Math.min(4, layers), seals: `${quest.seals}/${quest.required}` };
+  return quest.phase === "helping" && quest.required > quest.seals
+    ? { seals: `${quest.seals}/${quest.required}` } : {};
 }
 
 export function tableQuest(world, viewer, owner, offer = assistOffer(world, viewer, owner)) {
@@ -88,10 +86,16 @@ export function createQuestTable(readInstruction) {
       const requests = tableQuests(world, viewer, ids, { memories: false, readInstruction });
       const reveals = revealCards(world, viewer, ids, requests);
       const faceDown = new Set(reveals.map((r) => r.owner));
-      last = { world, key, table: talksOnly ? reveals : [
-        ...requests.filter((r) => r.quest || !people[r.owner] || !faceDown.has(r.owner) && !ids.includes(r.owner)),
-        ...reveals,
-      ] };
+      const fresh = [], rest = [];
+      for (const entry of requests) {
+        const { owner, quest } = entry;
+        if (!quest && people[owner] && (faceDown.has(owner) || ids.includes(owner))) continue;
+        const want = quest && !quest.holderCard && ownerWant(world, owner);
+        const learned = want && world.knowledge?.known?.[viewer]?.[questFactId(owner, want)];
+        if (learned?.learnedTurn === world.turn && learned.teller === owner) fresh.push(entry);
+        else rest.push(entry);
+      }
+      last = { world, key, table: talksOnly ? reveals : [...fresh, ...rest, ...reveals] };
     }
     return last.table;
   };
@@ -169,7 +173,7 @@ export function syncTableFold(fold, world, table, known, fanned) {
   const quest = table?.quest;
   fold.hidden = !table || fanned;
   if (!table) return;
-  fold.dataset.face = quest?.face === "locked" ? "locked" : quest ? "up" : "down";
+  fold.dataset.face = quest?.talk === "locked" || quest?.face === "locked" ? "locked" : quest ? "up" : "down";
   if (quest)
     fold.style.setProperty(
       "--tier-color",
@@ -190,15 +194,12 @@ export function questPile({ actor, own, table, picked, selected, listener, dream
   const chosen = [...groups.keys()].find(owner => groups.get(owner).includes(picked));
   const visible = selected.findLast(owner => groups.has(owner));
   const holder = chosen ?? visible ?? automatic?.beside ?? automatic?.owner;
-  const ids = groups.get(holder) ?? [];
-  const front = chosen ? picked : !visible && automatic ? automatic.id : ids[0];
+  const ids = dreams.length ? dreams : groups.get(holder) ?? [];
   return (id) => {
-    const dream = dreams.includes(id);
-    const shown = dreams.length ? dream : id === front;
+    const index = ids.indexOf(id), shown = index >= 0;
     return {
-      kind: "quest", chosen: id === picked, open: dream, top: shown, shown,
-      under: shown && !dream ? ids.length - 1 : 0,
-      next: shown && !dream && ids.length > 1 ? ids[(ids.indexOf(id) + 1) % ids.length] : null,
+      kind: "quest", chosen: id === picked, open: shown && Boolean(dreams.length), top: index === 0, shown,
+      index, count: shown ? ids.length : 0, under: 0, next: null,
     };
   };
 }

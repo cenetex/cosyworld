@@ -1,8 +1,10 @@
 import { expect, it } from "vitest";
 import { cardActions } from "../v2/card-game/cards.mjs";
-import { currentExpeditionLayer, wildernessSpread } from "../v2/card-game/rules.mjs";
+import { currentExpeditionLayer, nameOf, theName, wildernessSpread } from "../v2/card-game/rules.mjs";
 import { createWorld, decodeSave, encodeSave, legalActions, play } from "../v2/card-game/world.mjs";
 import { FAR_BANK } from "../v2/card-game/world/aether.mjs";
+import { wildernessScenery } from "../v2/card-game/world/wilderness.mjs";
+import { woodlandClue } from "../v2/card-game/world/wilderness-spread.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
 
 const door = "forest-trail", orb = "wilderness-earth-orb";
@@ -40,7 +42,11 @@ it.each([[2, false], [4, true]])("travels from the preview to the real reward on
   expect(wildernessSpread(s, "vale")).toEqual(deal);
   expect(encodeSave(s)).toEqual(original);
   expect(deal.atDoor).toBe(true);
+  expect(woodlandClue(s, "vale")).toBe("");
   s = step(s, { phase: "enter" });
+  expect(woodlandClue(s, "vale")).toBe(`The Earth Door bears the outline of ${theName(deal.key)}.`);
+  expect(s.log.some(entry => entry.actorId === "vale" && entry.text.includes(woodlandClue(s, "vale")))).toBe(true);
+  expect(wildernessScenery(s, deal.room, "vale")).toContain(woodlandClue(s, "vale"));
   expect(wildernessSpread(s, "vale")).toEqual({ ...deal, atDoor: false });
   expect(s.actors.vale.place).toBe(deal.room);
   expect(s.usedUp).toContain(deal.prize);
@@ -53,12 +59,15 @@ it.each([[2, false], [4, true]])("travels from the preview to the real reward on
   if (hunts) {
     const patrol = new Set([s.actors[deal.monster].place]);
     for (let i = 0; i < 8 && !legalActions(s, "vale").some(matches({ phase: "engage-carrier" })); i++) {
+      expect(woodlandClue(s, "vale")).toBe("");
       s = step(s, { kind: "wait" });
       patrol.add(s.actors[deal.monster].place);
     }
     expect(patrol).toEqual(new Set([deal.room, deal.otherRoom]));
     expect(s.actors[deal.monster].place).toBe(deal.otherRoom);
+    expect(woodlandClue(s, "vale")).toBe(`${nameOf(deal.monster)} carries ${theName(deal.key)}.`);
     s = step(s, { phase: "engage-carrier", target: deal.monster });
+    expect(s.log.findLast((e) => e.verb === "expedition" && e.actorId === "vale")?.text).toContain(nameOf(deal.monster));
     expect(s.standoffs.some((c) => c.location === deal.otherRoom && Object.hasOwn(c.resolve, deal.monster))).toBe(true);
     s = reload(s);
     for (let hits = 0; hits < 8 && s.items[deal.key].holder === deal.monster; hits++) {
@@ -66,14 +75,18 @@ it.each([[2, false], [4, true]])("travels from the preview to the real reward on
     }
   }
   expect(s.items[deal.key].holder).toBe(deal.otherRoom);
+  expect(woodlandClue(s, "vale")).toBe(`The ${nameOf(deal.key)} lies here.`);
   s = step(s, { kind: "take", item: deal.key });
+  expect(woodlandClue(s, "vale")).toBe(`The ${nameOf(deal.key)} opens the Earth Door in ${nameOf(deal.room)}.`);
   expect(s.usedUp).toContain(deal.prize);
   s = step(s, { phase: "backtrack", target: deal.room });
   s = reload(s);
   expect(cardActions(s, [deal.key, deal.room]).actions[0]?.phase).toBe("unlock-carving");
   s = step(s, { phase: "unlock-carving", item: deal.key });
   expect(s.items[deal.prize].holder).toBe(deal.room);
+  expect(woodlandClue(s, "vale")).toBe(`The ${nameOf(deal.prize)} lies here.`);
   s = step(s, { kind: "take", item: deal.prize });
+  expect(woodlandClue(s, "vale")).toBe("");
   expect(wildernessSpread(s, "vale")).toMatchObject({ unlocked: true, claimed: true });
   s = step(s, { phase: "descend" });
   s = step(s, { phase: "backtrack" });
@@ -114,6 +127,7 @@ it("opens older expeditions and Aether voyages with their original stops", () =>
   delete old.wilderness.active.vale.spread;
   const saved = reload(old);
   expect(wildernessSpread(saved, "vale")).toBeNull();
+  expect(woodlandClue(saved, "vale")).toBe("");
   expect(saved.wilderness.active.vale.stops).toEqual(old.wilderness.active.vale.stops);
 
   const aether = createWorld({ seed: 2 });

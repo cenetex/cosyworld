@@ -133,7 +133,8 @@ it.each(views)("keeps each face in frame, on its own side, and inside one line a
         expect(head.left).toBeLessThan(w * .75);
         const look = facing(lead, other, axis), seen = look.body + look.head + camera[3];
         expect(Math.sign(seen)).toBe(side);
-        expect(Math.abs(seen)).toBeLessThan(1);
+        expect(Math.abs(seen)).toBeGreaterThan(.2);
+        expect(Math.abs(seen)).toBeLessThan(.6);
         return Math.sign((camera[0] - a.x) * (b.z - a.z) - (camera[2] - a.z) * (b.x - a.x));
       });
       expect(shots[0]).toBe(shots[1]);
@@ -143,7 +144,6 @@ it.each(views)("keeps each face in frame, on its own side, and inside one line a
 
 it("chooses a shot from plain facts alone", () => {
   expect(talkShot({ now: 0, opened: 0, first: "ash", second: "birch" })).toEqual({ kind: "both", subject: "birch", partner: "ash" });
-  expect(talkShot({ now: 5000, opened: 0, first: "ash", second: "birch", speaker: "ash", began: 4000, walking: true }).kind).toBe("both");
 });
 
 it("gives a plain line a reaction shot only when the feeling is strong", () => {
@@ -181,4 +181,14 @@ it("takes a pick from the line, or from the shared scene, over the facts", () =>
   const threat = { log: [{ ...world.log[0], verb: "threaten", accepted: undefined }] };
   expect(lineFacts(threat, { ...said, actorId: "ash" })).toMatchObject({ mood: "angry", reaction: "afraid", strength: "strong" });
   expect(lineFacts(threat, said)).toMatchObject({ mood: "guarded", reaction: "angry" });
+});
+
+it("films whoever is awake when the other has dozed off", () => {
+  const present = pair, asleep = ["birch"];
+  const said = speaker => ({ speaker, listener: pair.find(id => id !== speaker), line: {} });
+  expect(talkPair(said("ash"), null, present, asleep)).toEqual(["ash", "birch"]);
+  expect(talkPair(said("ash"), null, present, pair)).toBeNull();
+  const shot = extra => talkShot({ now: 5000, opened: 0, first: "ash", second: "birch", began: 1000, asleep, ...extra });
+  expect(shot({ speaker: "ash", listener: "birch", notable: "question", shown: 2000 })).toMatchObject({ kind: "speaker", subject: "ash" });
+  expect(shot({ speaker: "birch", listener: "ash" })).toMatchObject({ kind: "speaker", subject: "ash", partner: "birch" });
 });
