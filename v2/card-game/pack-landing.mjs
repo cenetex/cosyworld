@@ -22,6 +22,10 @@ function pinnedSeed() {
 export const newRunSeed = () =>
   pinnedSeed() ?? globalThis.crypto.getRandomValues(new Uint32Array(1))[0];
 
+function waitAtEntry(world, pack, item) {
+  world.items[item] = { ...world.items[item], holder: pack.entry, history: ["Turn 0: Waiting on the quay."] };
+}
+
 export function createLandingWorld(pack = null, seed = newRunSeed()) {
   const world = createWorld({ opening: !pack, seed });
   if (!pack) return world;
@@ -47,15 +51,13 @@ export function createLandingWorld(pack = null, seed = newRunSeed()) {
     world.transports[id].dock = pack.entry;
     for (const [item, thing] of Object.entries(pack.items || {}))
       if (thing.scatterOutside && thing.holder === pack.entry)
-        world.items[item] = {
-          ...world.items[item],
-          holder: pack.entry,
-          history: ["Turn 0: Waiting on the quay."],
-        };
+        waitAtEntry(world, pack, item);
     for (const c of crossings)
       if (c.transport === id && c.unlockWhen)
         world.crossings[c.id].discovered = true;
   }
+  for (const item of (pack.routes || []).map((r) => r.sealed?.quest).filter((q) => q?.to).map((q) => q.target))
+    if (pack.items?.[item]?.holder === pack.entry) waitAtEntry(world, pack, item);
   // A retired crossing stays closed in a new game.
   for (const crossing of pack.crossings)
     if (!crossing.retired) world.crossings[crossing.id].discovered = true;
