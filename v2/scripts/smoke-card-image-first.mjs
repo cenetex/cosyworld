@@ -468,12 +468,23 @@ try {
       await page.waitForTimeout(TAP_GUARD_MS + 16);
       await readyActionButton(page).click();
       await ready();
-      assert.equal((await state()).actors.vale.place, "greek-ship");
-      assert.equal(await card("pond").count(), 0);
-      // The harbor card sets the course; a round at sea, then Disembark.
+      const aboard = await state();
+      assert.equal(aboard.actors.vale.place, "greek-ship");
+      assert.equal(aboard.transports["greek-ship"].phase, "docked");
+      assert.equal(aboard.transports["greek-ship"].dock, "pond");
+      assert.equal(await card("pond").count(), 1);
+      assert.equal(await card("greek-harbor").count(), 1);
+      await selectCard(page, "pond");
+      await readyActionButton(page, "move").waitFor();
+      await page.screenshot({ path: new URL(`aboard-${width}.png`, output).pathname });
       await cards("greek-harbor");
-      assert.equal((await state()).transports["greek-ship"].phase, "sea");
+      const sailing = (await state()).transports["greek-ship"];
+      assert.equal(sailing.phase, "sea");
+      assert.equal(sailing.destination, "greek-harbor");
+      assert.equal(await card("pond").count(), 0);
+      assert.equal(await card("greek-harbor").count(), 0);
       await cards("vale");
+      assert.equal((await state()).transports["greek-ship"].phase, "arrived");
       await cards("greek-harbor");
       assert.equal((await state()).actors.vale.place, "greek-harbor");
       assert.equal((await state()).items.lamp.holder, "vale");
