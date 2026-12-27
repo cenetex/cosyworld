@@ -383,7 +383,8 @@ fn assumes_flame(text: &str, heard: Option<&str>, in_hand: bool) -> bool {
                             | "burns"
                             | "springs"
                     );
-                if !burning && !heat && !illuminates && !appears {
+                let extinguish = matches!(*state, "go" | "going") && after.first() == Some(&"out");
+                if !burning && !heat && !illuminates && !appears && !extinguish {
                     return false;
                 }
                 let Some(subject) = before
@@ -415,6 +416,14 @@ fn assumes_flame(text: &str, heard: Option<&str>, in_hand: bool) -> bool {
                     && !before.windows(2).any(|w| w == ["see", "if"]));
                 if qualified {
                     return false;
+                }
+                if extinguish {
+                    return (predicate.is_empty()
+                        && matches!(
+                            prefix,
+                            [.., "let"] | [.., "let", "the" | "that" | "your" | "my"]
+                        ))
+                        || (predicate == ["from"] && prefix.contains(&"keep"));
                 }
                 let ongoing = prefix
                     .iter()
@@ -1018,6 +1027,9 @@ mod tests {
             "Who’s dancing in the lamp’s beam?",
             "What do you see by the glow of the lamp?",
             "The lamp’s glow spills across the tracks.",
+            "Still unlit. It's a good lamp, Pip. Don't let it go out.",
+            "Keep the flame from going out.",
+            "Don't let that lamp go out.",
         ] {
             assert!(!talk_matches(line, &scene, "vale"), "{line}");
             assert!(talk_matches(line, &lit, "vale"), "{line}");
@@ -1031,6 +1043,9 @@ mod tests {
             "See the moon’s beam on the tracks?",
             "The moonlit path suits you.",
             "A lamplighter would be handy.",
+            "Once we light the lamp, don't let it go out.",
+            "Did the flame go out?",
+            "Leave the lamp here. Let Pip go out.",
         ] {
             assert!(talk_matches(line, &scene, "vale"), "{line}");
         }
