@@ -527,7 +527,10 @@ async function escortWalk() {
   const maiden = "greek-ismene", palace = "greek-oedipus-court";
   await escort.waitForSelector('[data-shore-model="greek-ismene"]');
   await escort.waitForSelector('[data-shore-model="vale"]');
-  await escort.evaluate(() => {
+  await escort.waitForSelector('[data-shore-model="greek-creon"][data-grounded]');
+  await escort.evaluate(async () => {
+    const { placement } = await import("/card-game/shore-route.mjs");
+    const post = { ...placement.get(document.querySelector('[data-shore-model="greek-creon"]')).point };
     const pair = ["vale", "greek-ismene"].map(id =>
       document.querySelector('[data-shore-model="' + id + '"]'));
     const continuity = window.continuity = { gaps: 0, stayed: false };
@@ -538,7 +541,8 @@ async function escortWalk() {
         getComputedStyle(el).visibility !== "visible")) continuity.gaps++;
       const resident = document.querySelector('[data-shore-leaving][data-shore-model="greek-creon"]');
       if (resident && document.querySelector("#stage[data-shore-walking]") && resident.dataset.grounded === "greek-creon") continuity.stayed = true;
-      if (resident && (getComputedStyle(resident).opacity !== "1" || resident.hasAttribute("data-traversing"))) continuity.gaps++;
+      if (resident && (getComputedStyle(resident).opacity !== "1" || resident.hasAttribute("data-traversing") ||
+        ["x", "y", "z"].some(axis => placement.get(resident).point[axis] !== post[axis]))) continuity.gaps++;
       requestAnimationFrame(sample);
     }
     sample();
@@ -640,6 +644,7 @@ async function stepUntil(page, kind, observed, step = (clock) => clock.fastForwa
   let seen;
   for (let i = 0; i < 110 && !seen; i++) {
     await step(page.clock);
+    await page.locator("#travel").evaluate(veil => Promise.allSettled(veil.getAnimations().map(a => a.finished)));
     seen = await page.evaluate(observed);
   }
   assert(seen, kind + " is seen on the way");
