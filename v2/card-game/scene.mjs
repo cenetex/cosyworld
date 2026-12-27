@@ -1,4 +1,4 @@
-import { aetherShade, wildernessDoorOpen } from "./rules.mjs";
+import { aetherShade, things, wildernessDoorOpen } from "./rules.mjs";
 import { solarForm } from "./solar-forms.mjs";
 import { heldItem, standoffFor, currentActor, people, places, nameOf, carried, rootHolder, itemPlace, senses, entityActive, crossings, transports, conditionsMet, levelOf, knownActors, packPlaces, packPeople, variantOf, crossingOpen, conditionMet, locationWeather, LISTENER, sceneChanges, corpseAt, shadeUnseen, residentForm, listenerDeal, listenerOffer, isLegacyElysiumLine, isForm, packOf, artBack, artShape, packThings } from "./rules.mjs";
 
@@ -979,6 +979,6 @@ export function isSceneText(entry, shared = false) {
     entry?.generated === true && !isLegacyElysiumLine(entry) &&
       (entry.kind === "dialogue" ||
         (entry.kind === "narration" &&
-          (shared || Boolean(people[entry.actorId])))),
+          (shared || people[entry.actorId] || things[entry.entityId] || places[entry.entityId]))),
   );
 }

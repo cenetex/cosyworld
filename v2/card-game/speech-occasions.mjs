@@ -13,7 +13,7 @@ import { levelOf } from "./want.mjs";
 import { levelTier, tiers } from "./level-tiers.mjs";
 import { resentment } from "./motives.mjs";
 import { ownerWant } from "./quest-call.mjs";
-import { questFactId } from "./knowledge.mjs";
+import { placeFactId, questFactId } from "./knowledge.mjs";
 import { questFor, toldWant } from "./talk-quest.mjs";
 import { revealed } from "./want-talk.mjs";
 import { listenerDeal } from "./world/arcana.mjs";
@@ -158,13 +158,18 @@ export function speechOccasions(world, cast) {
       ((p.speaker === target && p.listener === actor) ||
         (p.speaker === actor && p.listener === target)),
   );
+  const revealed = played?.exchanged?.find(pair => pair.to === actor && pair.from === target)
+    ?.cards.filter(card => card.fresh) || [];
+  const placeItem = world.placeCard?.[cast.location];
+  const placeReveal = verb === "wait" && !played.sleep && placeItem &&
+    world.knowledge?.known?.[actor]?.[placeFactId(cast.location, placeItem)]?.learnedTurn === world.turn;
   const talked =
     verb === "talk" &&
     Boolean(target) &&
     (aetherShade(world, actor) === target ||
       talkWantReveal(world, actor, target) !== null ||
       resentment(world, target, actor) > 0 ||
-      talkDisclosure ||
+      revealed.length > 0 || talkDisclosure ||
       continuesTalk(world, actor, target, cast.location) ||
       humanAvatarIds.includes(target) ||
       Boolean(listenerDeal(world, actor)) ||
@@ -229,14 +234,22 @@ export function speechOccasions(world, cast) {
   ].filter(
     (id) => id && cast.ids.includes(id) && profiles[id]?.kind === "avatar",
   );
+  const scenery = named.includes("place") || Boolean(placeReveal && !meets.defeat);
+  const item = placeReveal ? placeItem :
+    verb === "talk" ? revealed.find(card => card.kind === "want")?.id :
+    verb === "take" ? played.itemId : null;
+  const focus = !meets.defeat && !conflict && played?.accepted !== false && item &&
+    cast.ids.includes(item) && cast.localItems.includes(item) &&
+    [actor, cast.location].includes(world.items[item]?.holder) ? item : null;
   return {
-    occasion: occasions[0] || null,
+    occasion: occasions[0] || (focus || scenery ? "action" : null),
     ...(hailed && meets.talk && !meets.defeat && { talkFrom: hailed }),
     // The player's avatar speaks first, so a waiting avatar can reflect.
     speakers: [
       ...voices.filter((id) => id === actor),
       ...voices.filter((id) => id !== actor),
-    ].slice(0, 3),
-    scenery: named.includes("place"),
+    ].slice(0, focus && scenery ? 2 : 3),
+    ...(focus && { focus }),
+    scenery,
   };
 }

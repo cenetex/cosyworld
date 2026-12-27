@@ -15,7 +15,7 @@ export function pickedQuestAction(quest, legal, revision, confirmation, guide) {
     const action = quest.kind === "place"
       ? legal.find(a => a.actor === quest.actor && a.kind === "wait" && !a.sleep && !a.guards && !a.waitingForShip)
       : quest.kind === "person" && legal.find((a) =>
-        a.kind === "talk" && a.actor === quest.actor && a.target === quest.offer && playLabel(a) === "Talk");
+        a.kind === "talk" && a.actor === quest.actor && a.target === quest.offer && !a.label);
     if (!action) return null;
     const reveal = action.kind === "talk" && quest.key === `offer:${quest.offer}` ? { ...action, requestOwner: quest.offer } : action;
     return revealAction(reveal);

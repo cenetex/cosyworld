@@ -69,7 +69,7 @@ export function revealCards(world, viewer, ids, requests) {
   });
   return ids.filter((id) => people[id] && id !== viewer && world.actors[id]?.place === here && entityActive(world, id))
     .flatMap((owner) => {
-      const { state, lock } = talkCard(world, viewer, owner);
+      const { state, lock } = talkCard(world, viewer, owner, true);
       if (state === "none") return [];
       const request = requests.find((r) => r.owner === owner && !r.quest);
       if (request) return lock ? [{ ...request, quest: lockedFace(request.id, owner, lock) }] : [request];

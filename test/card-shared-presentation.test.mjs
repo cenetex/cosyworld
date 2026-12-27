@@ -445,7 +445,7 @@ describe("shared room detail lines", () => {
           .map((entry) => entry.seq),
       ).toEqual([100, 101]);
     }
-    expect(isSceneText(lines[1], false)).toBe(false);
+    expect(isSceneText(lines[1], false)).toBe(true);
     expect(isSceneText({ ...lines[1], generated: false }, true)).toBe(false);
   });
 });

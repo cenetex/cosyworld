@@ -409,7 +409,7 @@ export function questCaption(
     }
     if (quest.needsTrust) return "Earn trust by bringing someone what they need";
     if (quest.phase === "helping" && quest.hintSource === null)
-      return "Talk to someone about a request or look in another place";
+      return "Reveal a request or look in another place";
     if (quest.hintSource === null) return "Look for a request somewhere new";
     return quest.hintSource && known(quest.hintSource)
       ? `Select ${inSentence(quest.hintSource)}, then tap the small card` : "Select a card with a tarot back tucked behind it";
@@ -588,7 +588,7 @@ export function questVerb(world, quest, covered = false) {
     return consumable(quest.target) === "drink" ? "Drink" : "Eat";
   if (STEP_LABELS[quest.step?.verb]) return STEP_LABELS[quest.step.verb];
   if (quest.kind === "item") return "Hold";
-  if (quest.kind === "person") return "Talk";
+  if (quest.kind === "person") return "Meet";
   if (quest.kind === "connect") return "Introduce";
   if (
     quest.step?.verb === "rest" &&

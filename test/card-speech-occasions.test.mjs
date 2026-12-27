@@ -68,7 +68,7 @@ describe("speech occasions", () => {
     expect(playedEntry(sameTalk).exchanged).toContainEqual({
       from: "moth", to: "vale", cards: [expect.objectContaining({ kind: "want", id: "lamp", fresh: true })],
     });
-    expect(occasions(sameTalk)).toMatchObject({ occasion: null, speakers: [] });
+    expect(occasions(sameTalk)).toMatchObject({ occasion: "talk", speakers: ["vale", "moth"] });
     earnTalk(sameTalk, "moth", "vale");
     expect(occasions(act(sameTalk, "talk", "moth"))).toMatchObject({ occasion: null, speakers: [] });
     const higher = meeting();

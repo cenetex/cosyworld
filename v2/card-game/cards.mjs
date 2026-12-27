@@ -533,7 +533,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
     const other = rootHolder(world, heldByOther);
     // Trade is offered whenever both sides have room, so only space is missing.
     if (give) return result(null, "Make room for both sides of the exchange.");
-    return result(null, `Talk with ${nameOf(other)} to learn their quest.`);
+    return result(null, lookLine(world, currentActor(world), other, nameOf(other)));
   }
   return result(null, "");
 }
@@ -695,7 +695,7 @@ export function playLabel(action, world = null) {
     expedition: "Explore",
     cover: "Cover",
     move: "Travel",
-    talk: "Talk",
+    talk: "Reveal",
     wait: "Wait",
   }[action?.kind];
 }

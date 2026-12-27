@@ -23,6 +23,12 @@ pub(super) fn prepared(actor: usize, work: &Value) -> Result<(Value, Vec<String>
     if scene["scenery"].as_bool().unwrap_or(true) && !ids.iter().any(|id| id == room) {
         ids.push(room.to_string());
     }
+    if let Some(item) = scene["focus"]
+        .as_str()
+        .filter(|item| !ids.iter().any(|id| id == item))
+    {
+        ids.push(item.to_owned());
+    }
     let profiles = work["profiles"]
         .as_object()
         .ok_or("The scene needs its character profiles.")?;
