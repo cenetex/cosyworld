@@ -57,12 +57,42 @@ it("marks painted sky so that a shot can keep its edge out", async () => {
 });
 
 it.each(sizes)("never shows where a painted sky stops at %i by %i", async (...[w, h]) => {
-  const panel = wall(0, -40, 9, 20), vertices = Float32Array.from(panel.flatMap(p => [...p, 0, 0, 1, 1, 1, effects.sky]));
+  const panel = wall(-30, -40, 9, 20), vertices = Float32Array.from(panel.flatMap(p => [...p, 0, 0, 1, 1, 1, effects.sky]));
   const { view, shots } = await film({ rooms: [room(ground)], batches: [{ vertices }] }, "a", [w, h]);
   expect(shots.length).toBeGreaterThan(0);
   for (const { camera } of shots) for (const y of [4, 8, 12]) {
-    const { left, top, depth } = view.project({ x: 0, y, z: -40 }, camera);
+    const { left, top, depth } = view.project({ x: -30, y, z: -40 }, camera);
     expect(depth > 0 && left > .1 * w && left < .9 * w && top > .1 * h && top < .6 * h).toBe(false);
+  }
+});
+
+it.each(sizes)("keeps the far end of a wide backdrop out of the open at %i by %i", async (...[w, h]) => {
+  const vertices = Float32Array.from(wall(0, -186, 702, 495).flatMap(p => [...p, 0, 0, 1, 1, 1, effects.sky]));
+  for (const id of ["a", "b", "c", "d"]) {
+    const { view, shots } = await film({ rooms: [room([...ground, ...wall(-8, -12, 14, 60)])], batches: [{ vertices }] }, id, [w, h]);
+    expect(shots.length).toBeGreaterThan(0);
+    for (const { camera } of shots) {
+      const { left, depth } = view.project({ x: 702, y: 60, z: -186 }, camera);
+      expect(depth > 0 && left > .03 * w && left < .97 * w).toBe(false);
+    }
+  }
+});
+
+it.each(sizes)("never shows the foreground dropping off the edge of a set at %i by %i", async (...[w, h]) => {
+  const flat = (y, x, back, front) => face([-x, y, front], [x, y, front], [x, y, back], [-x, y, back]);
+  const { view, shots } = await film({ rooms: [room([...flat(0, 40, -40, 2.5), ...flat(-.4, 60, -60, 60), ...wall(-3, -8, 5, 7)])] }, "a", [w, h]);
+  expect(shots.length).toBeGreaterThan(0);
+  for (const { camera, range } of shots) {
+    const [x, y, z, yaw] = camera, seen = view.project(point, camera), focal = seen.pixels * seen.depth;
+    const skyline = view.project({ x: 0, y, z: 0 }, camera).top;
+    let ground = 0, off = 0;
+    for (let top = .56 * h; top < h; top += h / 40) for (let left = 0; left < w; left += w / 40) {
+      const depth = y * focal / (top - skyline), side = (left - w / 2) * depth / focal;
+      if (depth <= 0 || depth > 2 * range) continue;
+      ground++;
+      if (z - depth * Math.cos(yaw) + side * Math.sin(yaw) > 2.5) off++;
+    }
+    expect(off / ground, `${x} ${z} ${yaw}`).toBeLessThan(.2);
   }
 });
 
