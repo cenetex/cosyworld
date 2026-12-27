@@ -1,5 +1,4 @@
-use crate::ai_gateway::ModelCapability;
-use crate::ai_gateway::{request_voice_completion, AiConfig, ChatCompletionRequest};
+use crate::ai_gateway::{request_voice_completion, AiConfig, ChatCompletionRequest, ModelCapability};
 use crate::rate_limit::{RateLimit, RateLimiter};
 use crate::routes::signed_envelope::Envelope;
 use axum::{
@@ -51,8 +50,7 @@ mod elysium;
 #[path = "card_narrative/entity_profiles.rs"]
 mod entity_profiles;
 #[cfg(test)]
-use entity_profiles::i_am;
-use entity_profiles::{base_profiles, kind, name, names, own_i_am, profiles, seed_sentence};
+use entity_profiles::{base_profiles, i_am, kind, name, names, own_i_am, profiles, seed_sentence};
 pub(crate) use entity_profiles::{check_profiles, known_card, profiles as shared_profiles};
 #[path = "card_narrative/expression.rs"]
 mod expression;
