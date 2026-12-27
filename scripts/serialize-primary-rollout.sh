@@ -12,7 +12,8 @@ set -euo pipefail
 #               is past its `dev` wait, that is, rolling out or verifying.
 #
 # Production never waits on a .dev run that is itself waiting, so the two
-# cannot deadlock. An unreadable run list continues, as before this guard.
+# cannot deadlock. The limit is per run, oldest first, so releases back to back
+# each get it in full. An unreadable run list continues, as before this guard.
 mode="${1:?Use dev or production}"
 interval="${COSYWORLD_ROLLOUT_WAIT_INTERVAL:-20}"
 limit="${COSYWORLD_ROLLOUT_WAIT_SECS:-1800}"
@@ -63,10 +64,14 @@ else
   list=production_runs what="production deploy"
 fi
 
-deadline=$((SECONDS + limit))
+held=""
 while found="$("$list" 2>/dev/null)" && [ -n "$found" ]; do
+  oldest="$(sort -n <<< "$found" | sed -n 1p)"
+  if [ "$oldest" != "$held" ]; then
+    held="$oldest" deadline=$((SECONDS + limit))
+  fi
   if [ "$SECONDS" -ge "$deadline" ]; then
-    echo "::error::A ${what} is still running after ${limit} seconds: ${found//$'\n'/, }" >&2
+    echo "::error::A ${what} is still running after ${limit} seconds: ${held}" >&2
     exit 1
   fi
   echo "Waiting for ${what} run(s): ${found//$'\n'/, }"
