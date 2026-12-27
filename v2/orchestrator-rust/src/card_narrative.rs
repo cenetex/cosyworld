@@ -106,6 +106,7 @@ mod reflections;
 mod route_policy;
 #[path = "card_narrative/scene.rs"]
 mod scene;
+#[path = "card_narrative/shared_answers.rs"]
 mod shared_answers;
 use scene::{
     answered, entity, known, leaving, recent_own_lines, reflection_due, transcript_sections,
