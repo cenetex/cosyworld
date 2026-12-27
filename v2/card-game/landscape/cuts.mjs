@@ -14,9 +14,9 @@ const roadShots = new Map([
   ["greek-cithaeron-shrine/greek-road-cithaeron-eleusis", { set: "pine-pass" }],
   ["greek-road-scythia/greek-scythian-crag", { set: "crag-face", top: "greek-scythian-crag" }],
   ["greek-athens/greek-road-potters-lane", { set: "olive-lane", view: "other" }],
-  ["willows-camp/willows-landing", { set: "willow-tunnel" }],
-  ["willows-camp/willows-thicket", { set: "willow-tunnel" }],
-  ["willows-bank/willows-thicket", { set: "willow-tunnel" }],
+  ["willows-camp/willows-landing", { set: "willows-lane" }],
+  ["willows-camp/willows-thicket", { set: "willows-lane" }],
+  ["willows-bank/willows-thicket", { set: "willows-lane" }],
 ]);
 const pair = (a, b) => [a, b].sort().join("/");
 
