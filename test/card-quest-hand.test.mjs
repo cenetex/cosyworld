@@ -209,3 +209,13 @@ it("keeps the Vodník's lock alone until his pipe request can turn over", () => 
   world = play(world, picked.action).state;
   expect(cards()).toEqual([expect.objectContaining({ target: "willows-pipe" })]);
 });
+
+it("only offers a meeting from a matching personal card", () => {
+  const action = { key: "meet", actor: "vale", kind: "talk", target: "moth" };
+  const card = { actor: "vale", target: "moth", phase: "personal" };
+  const pick = quest => pickedQuestAction(quest, [action], 0, null, { action });
+  expect(pick(card)).toBeNull();
+  const personal = { want: { step: { verb: "meet" } } };
+  expect(pick({ ...card, personal })).toMatchObject({ action, tap: "Meet" });
+  expect(pick({ ...card, personal, target: "keeper" })).toBeNull();
+});

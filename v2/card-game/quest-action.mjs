@@ -42,7 +42,11 @@ export function pickedQuestAction(quest, legal, revision, confirmation, guide) {
   if (quest.locked && !quest.assisting) return null;
   if (guide?.action && !quest.blocked && ["personal", "rest"].includes(quest.phase)) {
     const action = legal.find(a => a.actor === quest.actor && a.key === guide.action.key);
-    if (!action || action.kind === "talk") return null;
+    if (!action) return null;
+    if (action.kind === "talk") {
+      if (quest.personal?.want?.step?.verb !== "meet" || quest.target !== action.target) return null;
+      return { action, confirmKey: null, label: "Meet", tap: "Meet", title: "Meet" };
+    }
     const label = playLabel(action);
     return { action, confirmKey: null, label, tap: label, title: guide.title || label };
   }
