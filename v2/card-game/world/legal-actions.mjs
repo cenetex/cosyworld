@@ -1,5 +1,5 @@
 import { keepsElysiumToken } from "../elysium-models.mjs";
-import { wantWords } from "./want-words.mjs";
+import { questWords } from "./want-words.mjs";
 import { assistOffers, levelQuest } from "./level-quest.mjs";
 import { helpOffers } from "./help-cards.mjs";
 import { markGiftChoices } from "./quest-dependencies.mjs";
@@ -510,10 +510,7 @@ function readLegalActions(s, actor) {
       out.push({ ...help, key: `${help.key}:${card}`, holder, label: `Help ${nameOf(holder)}` });
     }
     questsOf(s, actor).forEach((w, quest) => {
-      const goal =
-        w.kind === "person" && !w.step
-          ? `meet ${nameOf(w.target)}`
-          : wantWords(stepGoal(s, w, actor));
+      const goal = questWords(stepGoal(s, w, actor));
       const drop = offer(
         "drop",
         actor,

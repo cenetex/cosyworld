@@ -1178,7 +1178,7 @@ mod tests {
         let mut c = untrusted::trusted(c).unwrap();
         let prompt = transcript(&c, &c.entities[3], Part::Line);
         assert!(prompt.contains(Oil::Present.fact()), "{prompt}");
-        assert!(prompt.to_lowercase().contains("Lamp is unlit"), "{prompt}");
+        assert!(prompt.to_lowercase().contains("lamp is unlit"), "{prompt}");
         for line in [
             "You did, Vale. It’s mine now, but it still needs oil and a light.",
             "I still need oil and a light before I can use the Lamp.",

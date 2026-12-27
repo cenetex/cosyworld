@@ -1,5 +1,5 @@
 // Quest cards and earned tarot rewards read their presentation from the rules.
-import { LEVEL_CAP, assistOffers, hasResidentTrust, levelQuest, CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, questIdeaId, tarotCardLevel } from "./rules.mjs";
+import { LEVEL_CAP, assistOffers, hasResidentTrust, levelQuest, CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, questWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, questIdeaId, tarotCardLevel } from "./rules.mjs";
 import { mealConflict, firstLoafCue, quotedPayment, sharedWalkCards, toldWant, crossings, groupOn, transports, transportScenery } from "./rules.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
@@ -394,7 +394,7 @@ export function questCaption(
       const shown = id => !(covered && id === quest.target) && known(id);
       if (quest.kind === "place") return shown(quest.target)
         ? `Return to ${inSentence(quest.target)}` : "Return to a familiar place";
-      const words = wantWords(quest.personal.want, shown, { cards: SPOKEN });
+      const words = questWords(quest.personal.want, shown, { cards: SPOKEN });
       return words[0].toUpperCase() + words.slice(1);
     }
     if (!quest.required) return "Fulfill a request or open a locked box";
@@ -449,13 +449,11 @@ export function questCaption(
         ...(quest.story ? { story: true } : {}),
       });
   const words =
-    want.kind === "person" && (!want.step || want.step.verb === "talk")
-      ? `Meet ${shown(want.target) ? nameOf(want.target) : "someone"}`
-    : quest.kind === "arcanum"
+    quest.kind === "arcanum"
       ? (conditionWords(quest.conditions, known, { home: quest.home, cards: SPOKEN }) ?? "…")
       : want.step?.verb === "call"
         ? `Hold ${shown("cloth") ? inSentence("cloth") : "something"} at ${shown(want.target) ? inSentence(want.target) : "an unknown place"}; keep ${shown("lamp") ? theName("lamp") : "a light"} burning on the ground`
-        : bankRopeClue(want, shown) ?? wantWords(want, shown, {
+        : bankRopeClue(want, shown) ?? questWords(want, shown, {
           cards: SPOKEN,
           here: quest.here,
           // The accessible goal names the same verb as the place card, including

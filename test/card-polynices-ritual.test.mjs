@@ -27,7 +27,7 @@ function acceptTier(s) {
   while (aetherShade(s, "vale") !== POLYNICES) s = voyage(s, "descend");
   expect(availableCards(s)).toContain(POLYNICES);
   const { action } = cardPlay(s, [POLYNICES]);
-  expect(action).toMatchObject({ kind: "accept", ritual: "polynices", label: "Talk with Polynices' Shade" });
+  expect(action).toMatchObject({ kind: "accept", ritual: "polynices", label: "Help Polynices' Shade" });
   expect(legalActions(s).filter((a) => a.target === POLYNICES).map((a) => a.kind)).toEqual(["accept"]);
   s = act(s, { key: action.key });
   expect(cardPlay(s, [POLYNICES]).action?.ritual).toBeUndefined();
