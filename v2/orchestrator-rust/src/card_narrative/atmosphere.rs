@@ -28,7 +28,8 @@ pub(super) fn transcript(context: &Context, entity: &Entity) -> String {
         .to_string();
     if let Some(target) = card_exchange::subject(context, &entity.id) {
         let item = name(target);
-        return format!("{own}. {setting}\n{item} is missing. Write one atmospheric line about its absence. Include “{item}”. Five to eight words. Only the line.");
+        let object = super::person::the(&item);
+        return format!("{own}. {setting}\n{item} is missing. Begin “Without {object},” and give one sound or texture of the place. Five to eight words. Only the line.");
     }
     let mut lines = vec!["Current scene:".into(), format!("{own}.")];
     if !setting.is_empty() {
@@ -54,6 +55,30 @@ pub(super) fn transcript(context: &Context, entity: &Entity) -> String {
 
 fn short(text: &str) -> bool {
     text.split_whitespace().nth(12).is_none()
+}
+
+pub(super) fn on_subject(text: &str, item_name: &str) -> bool {
+    let line = text.to_lowercase().replace('’', "'");
+    let item = item_name.to_lowercase().replace('’', "'");
+    let noun = item.strip_prefix("the ").unwrap_or(&item);
+    let Some((before, after)) = line.trim_end_matches(['.', '!', '…']).split_once(noun) else {
+        return false;
+    };
+    if mentions(after, noun) {
+        return false;
+    }
+    let before = before.strip_suffix("the ").unwrap_or(before);
+    match before {
+        "without " => after.starts_with(", "),
+        "" => [" is missing", " is gone", " is absent"]
+            .iter()
+            .any(|relation| {
+                after.strip_prefix(relation).is_some_and(|rest| {
+                    rest.is_empty() || rest.starts_with(", ") || rest.starts_with(" from ")
+                })
+            }),
+        _ => after.is_empty() && (before.ends_with(" without ") || before.ends_with(" waits for ")),
+    }
 }
 
 pub(super) fn consistent(text: &str, id: &str) -> bool {
@@ -120,7 +145,7 @@ mod tests {
         use serde_json::json;
         let mut c = tests::context();
         c.location = "ratiradio-dispatch-window".into();
-        c.speakers = vec!["vale".into()];
+        c.speakers.clear();
         c.focus = None;
         c.entities[1].id = c.location.clone();
         c.entities[1].previous = Some("The clock ticks behind wired glass.".into());
@@ -135,10 +160,40 @@ mod tests {
         let place = &c.entities[1];
         let prompt = messages(&c, place, Part::Line);
         assert!(prompt.user.contains("Thermos is missing."));
+        assert!(prompt.user.contains("Without the Thermos,"));
         assert!(!prompt.user.contains("Earlier atmosphere"));
         let check = Check::new(&c, place, Part::Line);
         let line = "An empty shelf waits for the Thermos.";
         assert_eq!(check.for_publication(line, true).unwrap().0, line);
+        for finished in [true, false] {
+            for text in [
+                "Thermos left alone on an empty shelf.",
+                "The missing Thermos sits on the counter.",
+                "The Thermos is missing its lid.",
+                "Without the mug, the Thermos rattles.",
+                "Without the Thermos, the Thermos rattles.",
+            ] {
+                assert_eq!(
+                    check.for_publication(text, finished),
+                    Err("card subject"),
+                    "{text}"
+                );
+            }
+            let text = "Without the Thermos, the counter feels cold.";
+            assert_eq!(check.for_publication(text, finished).unwrap().0, text);
+        }
+        assert!(on_subject(
+            "Red Beanie is gone, a quiet loss.",
+            "Red Beanie"
+        ));
+        assert!(on_subject(
+            "Thermos is missing from the cold wooden counter.",
+            "Thermos"
+        ));
+        assert!(on_subject(
+            "The reeds sigh without the Swede’s Pipe.",
+            "The Swede's Pipe"
+        ));
     }
 
     #[test]
