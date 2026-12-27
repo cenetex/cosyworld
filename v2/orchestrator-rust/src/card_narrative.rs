@@ -106,6 +106,8 @@ mod reflections;
 mod route_policy;
 #[path = "card_narrative/scene.rs"]
 mod scene;
+#[path = "card_narrative/shared_answers.rs"]
+mod shared_answers;
 use scene::{
     answered, entity, known, leaving, recent_own_lines, reflection_due, transcript_sections,
     voiced, witnessed,
@@ -158,12 +160,8 @@ const PER_HOUR: RateLimit = RateLimit {
     max_hits: 1200,
     window: Duration::from_secs(3600),
 };
-/// Model requests in flight across all clients. Scenes wait on the provider,
-/// not the CPU, and the hourly budgets above bound spend, so four slots on
-/// the one Fly machine cost no more than two did while turning fewer
-/// simultaneous players away (#2016).
+/// Four concurrent requests keep scenes moving within the hourly budget (#2016).
 const TOTAL_CONCURRENCY: usize = 4;
-/// Reflections keep their own two slots: they never delay a line.
 const REFLECTION_CONCURRENCY: usize = 2;
 /// A full server or this client's own unfinished scene clears in seconds, so
 /// the client may retry once its short Retry-After passes. The minute and
