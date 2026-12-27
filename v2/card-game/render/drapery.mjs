@@ -118,33 +118,34 @@ function mantle(mesh, panel) {
   surface(mesh, panel, false);
 }
 
-function tails(x, y, z) {
+function tails(x, y, z, full) {
   const loose = clamp((.94-y)/.525) ** 1.65 * clamp((.188-z)/.095);
   const a = Math.atan2(x+.014, z);
   const phase = 12*a + 1.2*sin(7*y+.7) + .84*sin(3*a);
   const trough = cos(phase) - .22*cos(2*phase);
-  const relief = .027 * loose * (trough + .36);
+  const relief = .027 * full * loose * (trough + .36);
   return [
     x + sin(a)*relief + .026*loose*sin(9*y),
-    y + .03 * loose ** 2 * (sin(5*a)-.62*trough),
+    y + .03 * full * loose ** 2 * (sin(5*a)-.62*trough),
     z + cos(a)*relief - .011*loose,
     trough * Math.sqrt(loose),
   ];
 }
 
-function coat({ positions: p, normals: n, colors }, { start, size }) {
+function coat({ positions: p, normals: n, colors, appearance }, { start, size }) {
+  const full = Math.min(1, appearance?.line?.wide ?? 1);
   for (let i = start; i < start + size; i++) {
     const k = i*3;
     const x = p[k], y = p[k+1], z = p[k+2];
     if (y >= .94 || z >= .188) continue;
-    const [a,b,c,fold] = tails(x,y,z);
+    const [a,b,c,fold] = tails(x,y,z,full);
     const nx = n[k], ny = n[k+1], nz = n[k+2];
     const tx = Math.abs(nx) > .8 ? -ny : 0;
     const ty = Math.abs(nx) > .8 ? nx : -nz;
     const tz = Math.abs(nx) > .8 ? 0 : ny;
     const d = .0001;
-    const [ax,ay,az] = tails(x+d*tx,y+d*ty,z+d*tz);
-    const [bx,by,bz] = tails(x+d*(ny*tz-nz*ty),y+d*(nz*tx-nx*tz),z+d*(nx*ty-ny*tx));
+    const [ax,ay,az] = tails(x+d*tx,y+d*ty,z+d*tz,full);
+    const [bx,by,bz] = tails(x+d*(ny*tz-nz*ty),y+d*(nz*tx-nx*tz),z+d*(nx*ty-ny*tx),full);
     const u = (ay-b)*(bz-c) - (az-c)*(by-b);
     const v = (az-c)*(bx-a) - (ax-a)*(bz-c);
     const w = (ax-a)*(by-b) - (ay-b)*(bx-a);
@@ -158,6 +159,15 @@ function coat({ positions: p, normals: n, colors }, { start, size }) {
     p[k+1] = b;
     p[k+2] = c;
     shade(colors, k, fold);
+  }
+}
+
+function hemline(p, { start, size }, { front, back }) {
+  for (let k = 3 * start; k < 3 * (start + size); k += 3) {
+    const [x, y, z] = [p[k] - .015, p[k+1], p[k+2]];
+    if (y >= 1.04) continue;
+    const behind = smooth(clamp((.35 - z / Math.max(1e-5, Math.hypot(x, z))) / 1.1));
+    p[k+1] = 1.04 - (1.04 - y) / (front + (back - front) * behind);
   }
 }
 
@@ -179,6 +189,7 @@ export function sculptDrapery(mesh) {
                (stride === 35 && rings === 14)) mantle(mesh, panel);
     } else if (!rings && panel.size > 1000 && fibers[panel.start * 4 + 2] === 127) {
       embroidery ??= positions.slice();
+      if (appearance?.line) hemline(embroidery, panel, appearance.line);
       coat(mesh, panel);
     }
   }
