@@ -96,20 +96,29 @@ pub(super) fn opener(context: &Context, id: &str) -> bool {
     id == acting_avatar(context) && request(context, id).is_some()
 }
 
+pub(super) fn question(context: &Context, entity: &Entity) -> String {
+    let Some(item) = subject(context, &entity.id) else {
+        return "Their request is unnamed. What do you ask?".into();
+    };
+    format!("They seek {}. What do you ask about it?", name(item))
+}
+
 pub(super) fn direct(context: &Context, entity: &Entity, voice: &str) -> Option<String> {
     let id = &entity.id;
     let card = request(context, id)?;
     let topic = subject(context, id).map(name);
-    let lead = if card.from == context.location {
-        "Notice what is missing here. Name it briefly."
-    } else if topic.is_none() {
-        "The request is still unnamed. Speak about the need without guessing its identity."
-    } else if card.to == *id {
-        "Name the subject of their request in a short, curious reaction. Leave the decision open."
-    } else if super::conversation::heard(context, entity).is_some() {
-        super::conversation::ANSWER_TALK
-    } else {
-        "Name what you seek in a brief request."
+    let lead = match topic {
+        None if card.to == *id => "Ask what they need. Leave the missing object unnamed.".into(),
+        None => "Ask for help finding something missing. Keep its identity secret.".into(),
+        Some(item) if card.from == context.location => format!("Notice the absence of {item}."),
+        Some(item) if card.to == *id => format!(
+            "Ask one short question about {item}. Use its name. You haven't agreed to help."
+        ),
+        Some(item) if super::conversation::heard(context, entity).is_some() => format!(
+            "Your request concerns {item}. Stay in this moment. {}",
+            super::conversation::ANSWER_TALK
+        ),
+        Some(item) => format!("Briefly ask for {item} by name."),
     };
     let other = if card.from == *id {
         &card.to
@@ -117,7 +126,7 @@ pub(super) fn direct(context: &Context, entity: &Entity, voice: &str) -> Option<
         &card.from
     };
     Some(format!(
-        "{voice}\nSpeak directly to {}. Dialogue only. One short line about this request, usually under ten words. {lead}",
+        "{voice}\nSpeak directly to {}. Dialogue only. One sentence, at most ten words. No invented events or directions. {lead}",
         name(other)
     ))
 }
@@ -165,6 +174,9 @@ pub(super) fn on_topic(context: &Context, entity: &Entity, text: &str) -> bool {
     let Some(card) = request(context, &entity.id) else {
         return true;
     };
+    if text.split_whitespace().nth(12).is_some() {
+        return false;
+    }
     let line = text.to_lowercase().replace('’', "'");
     let item = name(&card.id).to_lowercase().replace('’', "'");
     let named = names(&line, &item);
@@ -300,6 +312,11 @@ mod tests {
             reply.for_publication("The Swede's Map won't speak for itself.", true),
             Err("card subject")
         );
+        assert!(!on_topic(
+            &next,
+            entity(&next, "willows-vodnik"),
+            "The Pipe is far away, but I remember the stone on the riverbank where I last saw it."
+        ));
         c.concealed.push("willows-pipe".into());
         let vale = entity(&c, "vale");
         assert!(!format!("{:?}", messages(&c, vale, Part::Line)).contains("Pipe"));

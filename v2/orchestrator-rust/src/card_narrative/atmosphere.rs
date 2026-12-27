@@ -26,6 +26,10 @@ pub(super) fn transcript(context: &Context, entity: &Entity) -> String {
         .next()
         .unwrap_or_default()
         .to_string();
+    if let Some(target) = card_exchange::subject(context, &entity.id) {
+        let item = name(target);
+        return format!("{own}. {setting}\n{item} is missing. Write one atmospheric line about its absence. Include “{item}”. Five to eight words. Only the line.");
+    }
     let mut lines = vec!["Current scene:".into(), format!("{own}.")];
     if !setting.is_empty() {
         lines.push(format!("Setting: {setting}"));
@@ -41,12 +45,7 @@ pub(super) fn transcript(context: &Context, entity: &Entity) -> String {
             lines.push(text.into());
         }
     }
-    if let Some(target) = card_exchange::subject(context, &entity.id) {
-        lines.push(format!(
-            "The card asks for {}. The image names the missing object and shows the space waiting for it.",
-            name(target)
-        ));
-    } else if let Some(previous) = entity.previous.as_deref().filter(|text| short(text)) {
+    if let Some(previous) = entity.previous.as_deref().filter(|text| short(text)) {
         lines.push(format!("Earlier atmosphere: {previous}"));
     }
     lines.push(format!("{own}:"));
@@ -135,7 +134,7 @@ mod tests {
         .unwrap();
         let place = &c.entities[1];
         let prompt = messages(&c, place, Part::Line);
-        assert!(prompt.user.contains("The card asks for Thermos."));
+        assert!(prompt.user.contains("Thermos is missing."));
         assert!(!prompt.user.contains("Earlier atmosphere"));
         let check = Check::new(&c, place, Part::Line);
         let line = "An empty shelf waits for the Thermos.";
