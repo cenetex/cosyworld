@@ -32,6 +32,7 @@ import {
   places,
   people,
   carried,
+  itemPlace,
   seedRun,
   fillSeatWants,
   applyTalkDisclosure,
@@ -59,6 +60,11 @@ import { settleStrandedWayfinder } from "./world/elysium-travel.mjs";
 import { dialogueCast } from "./scene-cast.mjs";
 import { speechOccasions } from "./speech-occasions.mjs";
 import { elysiumTalk, resetImportedElysiumEncounters } from "./elysium-models.mjs";
+
+function plannedVoices(world) {
+  const { speakers, focus } = speechOccasions(world, dialogueCast(world));
+  return focus ? [...speakers, focus] : speakers;
+}
 
 function validateTransition(world) {
   settleStrandedWayfinder(world);
@@ -183,6 +189,7 @@ function importClientSave(save) {
     "placeDialogue",
     "offstageSchedule",
     "sharedMigration",
+    "speechVoices",
     "playerActorId",
     "controlledActors",
     "presentActors",
@@ -336,8 +343,7 @@ export function dispatchShared(request) {
     // speech must not change who may answer (a defeat's host, for one).
     result.state.speechVoices = {
       ...result.state.speechVoices,
-      [actor]: speechOccasions(result.state, dialogueCast(result.state))
-        .speakers,
+      [actor]: plannedVoices(result.state),
     };
     return response(result.state, {
       scores: {
@@ -362,13 +368,16 @@ export function dispatchShared(request) {
     const shade = aetherShade(world, actor);
     if (!places[room]) throw new Error("Choose a real room.");
     const voices = [
-      ...(world.speechVoices?.[actor] ??
-        speechOccasions(world, dialogueCast(world)).speakers),
-      room,
+      ...(world.speechVoices?.[actor] ?? plannedVoices(world)),
+      here,
     ];
     const voice = (l) => l?.actorId ?? l?.entityId;
     if (
-      request.lines.some((l) => !voices.includes(voice(l))) ||
+      request.lines.some((line) =>
+        !voices.includes(voice(line)) ||
+        (line.actorId != null && !people[line.actorId]) ||
+        (line.entityId != null && line.entityId !== voice(line)),
+      ) ||
       new Set(request.lines.map(voice)).size !== request.lines.length
     )
       throw new Error("Each voice the play named speaks once.");
@@ -382,14 +391,12 @@ export function dispatchShared(request) {
     const cast = shade && room === here ? dialogueCast(world).present : null;
     const lines = [];
     for (const line of request.lines) {
-      const scenic = line.actorId == null && line.entityId === room;
-      const speaker = scenic
-        ? null
-        : line.actorId ||
-          (people[line.entityId] ? line.entityId : null) ||
-          Object.keys(people).find((id) => people[id].name === line.speaker) ||
-          (people[line.speaker] ? line.speaker : null);
+      const id = voice(line);
+      const item = profiles[id]?.kind === "item";
+      const scenic = item || id === here;
+      const speaker = scenic ? null : id;
       if (
+        (scenic && (room !== here || (item && itemPlace(world, id) !== room))) ||
         (!scenic &&
           (!speaker ||
             (speaker === shade ? here : world.actors[speaker].place) !== room ||
@@ -409,11 +416,11 @@ export function dispatchShared(request) {
       const typed = Object.hasOwn(line, "elysiumName");
       if (typed && line.elysiumName !== null && !elysiumTalk(world, actor, speaker, room, world.turn))
         throw new Error("An Elysium name needs its committed Talk.");
-      addLog(world, scenic ? nameOf(room) : nameOf(speaker), line.text.trim(), {
+      addLog(world, nameOf(id), line.text.trim(), {
         generated: true,
         kind: scenic ? "narration" : expressionKind(voiced(world, speaker, profiles[speaker])),
         actorId: speaker,
-        entityId: scenic ? room : speaker,
+        entityId: id,
         locationId: room,
         ...(cast && { cast }),
         ...(typed && { elysiumName: line.elysiumName }),
