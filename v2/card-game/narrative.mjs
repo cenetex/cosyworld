@@ -484,6 +484,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
   const original = typeof remaining === "object" ? remaining : null;
   if (original) cast.ids = [...new Set([cast.location,
     ...original.speakers.filter((id) => cast.audience.includes(id)),
+    ...(cast.localItems.includes(original.focus) ? [original.focus] : []),
     ...cast.ids])].slice(0, 8);
   const {
     location,
@@ -495,7 +496,6 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
     played,
     ids,
   } = cast;
-  // Talk and Ask speak; any other play speaks only on a rules occasion.
   const shade = aetherShade(world, currentActor(world));
   const occasionState = speechOccasions(world, cast);
   const { occasion } = occasionState;
@@ -504,7 +504,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
     : quietAlone(world, cast, occasionState)
       ? []
       : occasionState.speakers;
-  const scenery = original ? original.scenery : occasionState.scenery;
+  const { scenery, focus } = original || occasionState;
   const battle = battleEvents(world, played);
   const resting =
     played?.verb !== "claim" &&
@@ -582,7 +582,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
     outcome: turnOutcome(world, occasionState.talkFrom),
     location,
     scenery,
-    focus: null,
+    focus: ids.includes(focus) ? focus : null,
     speakers,
     ...(occasion ? { occasion } : {}),
     resting,

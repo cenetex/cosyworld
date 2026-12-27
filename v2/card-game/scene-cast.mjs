@@ -174,13 +174,14 @@ export function dialogueCast(world, action = null) {
       world.opening?.met[id] === world.turn,
   );
   const audience = [...new Set([...present, ...departing])];
-  const focus = localItems.includes(action?.item) ? action.item : null;
   const played = world.log.findLast(
     (entry) =>
       entry.turn === world.turn &&
       entry.kind === "action" &&
       entry.actorId === currentActor(world),
   );
+  const item = played?.itemId ?? action?.item;
+  const focus = localItems.includes(item) ? item : null;
   const target = action?.target || played?.targetId;
   const directPartner =
     audience.includes(target) &&

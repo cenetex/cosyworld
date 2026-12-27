@@ -61,7 +61,7 @@ it("commits bidirectional exchanges, lanes and strict generated-only scene text"
   expect(after.actors.vale.rumours).toContainEqual({ ...rumour("bell", 1), teller: "keeper" });
   expect(after.log.filter(e => e.kind === "dialogue" && !e.generated)).toEqual([]);
   expect(levelOf(after, "vale")).toBe(levelOf(after, "keeper"));
-  expect(speechOccasions(after, dialogueCast(after))).toMatchObject({ occasion: null, speakers: [] });
+  expect(speechOccasions(after, dialogueCast(after))).toMatchObject({ occasion: "talk", speakers: ["vale", "keeper"] });
   const options = { viewer: "vale", here: "station", world: after };
   expect(groupBeats([entry], options)).toEqual([]);
   const beats = groupBeats([entry, ...silentLines(after, ["keeper"])], options);

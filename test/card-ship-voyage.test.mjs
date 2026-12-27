@@ -578,7 +578,7 @@ describe("a ship at a dock nobody showed you", () => {
     const s = setup(DOCK);
     s.actors["greek-rhapsode"].place = DOCK;
     expect(lockWords(ask(s, "vale").world, SHIP, () => true)).toMatch(
-      /^Talk with /u,
+      /^Meet /u,
     );
   });
 

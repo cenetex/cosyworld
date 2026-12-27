@@ -15,7 +15,7 @@ export function pickedQuestAction(quest, legal, revision, confirmation, guide) {
     const action = quest.kind === "place"
       ? legal.find(a => a.actor === quest.actor && a.kind === "wait" && !a.sleep && !a.guards && !a.waitingForShip)
       : quest.kind === "person" && legal.find((a) =>
-        a.kind === "talk" && a.actor === quest.actor && a.target === quest.offer && playLabel(a) === "Talk");
+        a.kind === "talk" && a.actor === quest.actor && a.target === quest.offer && !a.label);
     if (!action) return null;
     const reveal = action.kind === "talk" && quest.key === `offer:${quest.offer}` ? { ...action, requestOwner: quest.offer } : action;
     return revealAction(reveal);
@@ -43,6 +43,10 @@ export function pickedQuestAction(quest, legal, revision, confirmation, guide) {
   if (guide?.action && !quest.blocked && ["personal", "rest"].includes(quest.phase)) {
     const action = legal.find(a => a.actor === quest.actor && a.key === guide.action.key);
     if (!action) return null;
+    if (action.kind === "talk") {
+      if (quest.personal?.want?.step?.verb !== "meet" || quest.target !== action.target) return null;
+      return { action, confirmKey: null, label: "Meet", tap: "Meet", title: "Meet" };
+    }
     const label = playLabel(action);
     return { action, confirmKey: null, label, tap: label, title: guide.title || label };
   }

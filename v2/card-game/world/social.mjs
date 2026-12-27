@@ -468,11 +468,11 @@ function freshPackTalk(world, actor, target, entry) {
   return Boolean(choice?.effects?.length);
 }
 
-function talkOpen(world, actor, target, here, entry) {
+function talkOpen(world, actor, target, here, entry, stackOnly = false) {
   if (
-    humanAvatar(target) ||
+    (!stackOnly && humanAvatar(target)) ||
     target === "listener" ||
-    residentAsleep(world, target) ||
+    (!stackOnly && residentAsleep(world, target)) ||
     (hasTemperament(target) && !world.actors[target]?.awake) ||
     (world.actors[target]?.fate?.state === "shade" && !world.actors[target].fate.heard) ||
     (isElysiumModel(target) && !elysiumModelTalked(world, target)) ||
@@ -549,12 +549,12 @@ const lastTalk = (world, actor, target) => (world.log || []).findLast(
 );
 
 // News since actor last talked with target; a place or day alone isn't news.
-export function somethingToSay(world, actor, target) {
+export function somethingToSay(world, actor, target, stackOnly = false) {
   const entry = lastTalk(world, actor, target) ?? lastPlayerTalk(world, actor, target);
   if (!entry && !controlledByHuman(world, actor)) return true;
   const here = world.actors[actor]?.place;
-  if (talkOpen(world, actor, target, here, entry)) return true;
-  return Boolean(entry && (world.log || []).some((e) =>
+  if (talkOpen(world, actor, target, here, entry, stackOnly)) return true;
+  return Boolean(!stackOnly && entry && (world.log || []).some((e) =>
     !e.generated && e.seq > entry.seq && e.actorId === target && e.fromLocationId &&
     e.fromLocationId !== e.locationId && e.locationId === here && here !== entry.locationId));
 }

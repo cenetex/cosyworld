@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { isNight } from "../v2/card-game/level-tiers.mjs";
 import { questing } from "./helpers/first-quest.mjs";
 import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
@@ -38,7 +39,7 @@ describe("the quest card behind a resident", () => {
   it("previews how to learn a request without learning or accepting it", () => {
     const entry = { id: "offer:greek-sanctuary", owner: "greek-sanctuary", quest: null };
     const { quest } = previewRequest(entry, "vale");
-    expect(offerWords(quest)).toBe("Wait here to learn what’s missing");
+    expect(offerWords(quest)).toBe("Reveal what’s missing");
     expect(quest.target).toBe(entry.owner);
     expect(entry.quest).toBeNull();
     const wait = { actor: "vale", kind: "wait" };
@@ -190,4 +191,31 @@ describe("the player's quest cards in the hand", () => {
     expect(tableQuests(s, "vale", ["vale"]).filter(t => t.beside === "vale")).toHaveLength(3);
     expect(createQuestTable()(s, "vale", ["vale"])).toEqual([]);
   });
+});
+
+it("keeps the Vodník's lock alone until his pipe request can turn over", () => {
+  const id = "willows-vodnik", table = createQuestTable();
+  let world = createWorld({ seed: 7 });
+  world.actors.vale.place = "willows-thicket";
+  while (!isNight(world)) world.turn++;
+  world.revision = world.turn;
+  world = play(world, legalActions(world).find(a => a.kind === "wait" && !a.sleep)).state;
+  const cards = () => table(world, "vale", [id]).map(entry => previewRequest(entry, "vale").quest);
+  expect(cards()).toEqual([expect.objectContaining({ needsTrust: true })]);
+  world = structuredClone(world);
+  world.actors[id].trust.vale = 1;
+  const picked = pickedQuestAction(cards()[0], legalActions(world));
+  expect(picked).toMatchObject({ tap: "Reveal", action: { requestOwner: id } });
+  world = play(world, picked.action).state;
+  expect(cards()).toEqual([expect.objectContaining({ target: "willows-pipe" })]);
+});
+
+it("only offers a meeting from a matching personal card", () => {
+  const action = { key: "meet", actor: "vale", kind: "talk", target: "moth" };
+  const card = { actor: "vale", target: "moth", phase: "personal" };
+  const pick = quest => pickedQuestAction(quest, [action], 0, null, { action });
+  expect(pick(card)).toBeNull();
+  const personal = { want: { step: { verb: "meet" } } };
+  expect(pick({ ...card, personal })).toMatchObject({ action, tap: "Meet" });
+  expect(pick({ ...card, personal, target: "keeper" })).toBeNull();
 });

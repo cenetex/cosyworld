@@ -162,6 +162,29 @@ describe("shared speech from an occasion's own voices", () => {
       );
   });
 
+  it("records a selected item as narration alongside the room", () => {
+    const world = scene((w) => (w.items.lamp.holder = "station"));
+    const play = dispatchShared({
+      op: "play", world, ...seat("rue"), action: "take:rue:lamp:",
+    });
+    expect(play.ok).toBe(true);
+    const lamp = { entityId: "lamp", text: "Glass rattles softly." };
+    const room = { entityId: "station", text: "The echo fades." };
+    expect(play.world.speechVoices.rue).toContain("lamp");
+    const spoken = dispatchShared(request(play.world, [lamp, room]));
+    expect(spoken.lines.map(l => [l.kind, l.actorId, l.entityId])).toEqual([
+      ["narration", null, "lamp"], ["narration", null, "station"],
+    ]);
+    for (const lines of [
+      [lamp, lamp],
+      [{ ...lamp, actorId: "lamp" }],
+      [{ ...lamp, entityId: "bell" }],
+    ]) expect(() => dispatchShared(request(play.world, lines))).toThrow("speaks once");
+    expect(() => dispatchShared({
+      ...request(play.world, [{ ...room, entityId: "pond" }]), room: "pond",
+    })).toThrow("speaks once");
+  });
+
   it("keeps a defeat's host after a human enters before its speech", () => {
     const world = dispatchShared({ op: "create", absent: ["mara"] }).world;
     // Behind the station: the station is a sanctuary, where no one attacks.

@@ -374,7 +374,7 @@ export function questCaption(
   if (quest.instruction) return quest.instruction;
   if (quest.talk) return talkWords(quest, known);
   if (quest.needsTrust && quest.offer) return offerWords(quest, known);
-  if (quest.unheard) return quest.kind === "place" ? "Wait here to learn what’s missing" :
+  if (quest.unheard) return quest.kind === "place" ? "Reveal what’s missing" :
     `Reveal ${known(quest.offer) ? `${nameOf(quest.offer)}'s` : "their"} card`;
   if (quest.returnTrip) {
     const place = covered || !known(quest.target) ? UNKNOWN.place : nameOf(quest.target);
@@ -409,7 +409,7 @@ export function questCaption(
     }
     if (quest.needsTrust) return "Earn trust by bringing someone what they need";
     if (quest.phase === "helping" && quest.hintSource === null)
-      return "Talk to someone about a request or look in another place";
+      return "Reveal a request or look in another place";
     if (quest.hintSource === null) return "Look for a request somewhere new";
     return quest.hintSource && known(quest.hintSource)
       ? `Select ${inSentence(quest.hintSource)}, then tap the small card` : "Select a card with a tarot back tucked behind it";
@@ -449,7 +449,9 @@ export function questCaption(
         ...(quest.story ? { story: true } : {}),
       });
   const words =
-    quest.kind === "arcanum"
+    want.kind === "person" && (!want.step || want.step.verb === "talk")
+      ? `Meet ${shown(want.target) ? nameOf(want.target) : "someone"}`
+    : quest.kind === "arcanum"
       ? (conditionWords(quest.conditions, known, { home: quest.home, cards: SPOKEN }) ?? "…")
       : want.step?.verb === "call"
         ? `Hold ${shown("cloth") ? inSentence("cloth") : "something"} at ${shown(want.target) ? inSentence(want.target) : "an unknown place"}; keep ${shown("lamp") ? theName("lamp") : "a light"} burning on the ground`
@@ -588,7 +590,7 @@ export function questVerb(world, quest, covered = false) {
     return consumable(quest.target) === "drink" ? "Drink" : "Eat";
   if (STEP_LABELS[quest.step?.verb]) return STEP_LABELS[quest.step.verb];
   if (quest.kind === "item") return "Hold";
-  if (quest.kind === "person") return "Talk";
+  if (quest.kind === "person") return "Meet";
   if (quest.kind === "connect") return "Introduce";
   if (
     quest.step?.verb === "rest" &&

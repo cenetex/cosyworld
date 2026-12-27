@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import "./helpers/still-cast.mjs";
+import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { createWorld } from "../v2/card-game/world.mjs";
 import { createSleepSequence, dreamFallback, sleepPlan, sleepWake } from "../v2/card-game/sleep-presentation.mjs";
 import { rest } from "./fixtures/card-rest.mjs";
@@ -114,9 +115,12 @@ describe("the personal card", () => {
     s.actors.moth.trust.vale = 1;
     s.items.lamp.holder = "vale";
     s.actors.vale.heldItem = "lamp";
-    const carried = act(act(s, { kind: "assist", target: "oil" }), walk("station"));
+    const help = act(s, { kind: "assist", target: "oil" });
+    expect(narrativeContext(help).focus).toBe("oil");
+    const carried = act(help, walk("station"));
     const away = act(carried, walk("behind-station"));
     const route = act(away, { kind: "assist", target: "behind-station" });
+    expect(narrativeContext(route).scenery).toBe(true);
     const pond = act(act(route, walk("station")), walk("pond"));
     const open = reload(act(act(pond, walk("station")), walk("behind-station")));
     const { personal, receipts } = levelQuest(open);

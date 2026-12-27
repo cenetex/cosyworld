@@ -781,6 +781,7 @@ impl<'a> Check<'a> {
                 .answered
                 .as_deref()
                 .is_some_and(|line| line.contains('?'));
+        let mut spoken = Vec::<Vec<String>>::new();
         sentences.retain(|s| {
             if !self.context.channel
                 && (conversation::station_talk::reopens(self.context, self.entity, s)
@@ -793,6 +794,17 @@ impl<'a> Check<'a> {
                 .filter(|(who, _)| who.trim().eq_ignore_ascii_case(&listener))
                 .map_or(*s, |(_, body)| body);
             let words = key(body);
+            if !self.context.channel && !words.0 && words.1.len() >= 5 {
+                if spoken.iter().any(|old| {
+                    words.1.starts_with(old)
+                        || old
+                            .windows(6)
+                            .any(|phrase| words.1.windows(6).any(|w| w == phrase))
+                }) {
+                    return false;
+                }
+                spoken.push(words.1.clone());
+            }
             words.1.len() < 3
                 || seen.insert(words)
                     && (self.context.channel

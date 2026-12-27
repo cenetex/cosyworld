@@ -68,7 +68,7 @@ describe("speech occasions", () => {
     expect(playedEntry(sameTalk).exchanged).toContainEqual({
       from: "moth", to: "vale", cards: [expect.objectContaining({ kind: "want", id: "lamp", fresh: true })],
     });
-    expect(occasions(sameTalk)).toMatchObject({ occasion: null, speakers: [] });
+    expect(occasions(sameTalk)).toMatchObject({ occasion: "talk", speakers: ["vale", "moth"] });
     earnTalk(sameTalk, "moth", "vale");
     expect(occasions(act(sameTalk, "talk", "moth"))).toMatchObject({ occasion: null, speakers: [] });
     const higher = meeting();
@@ -189,7 +189,10 @@ describe("speech occasions", () => {
       });
       expect(result.ok).toBe(true);
       world = result.world;
-      expect(world.speechVoices.vale).toEqual(speakers);
+      const focus = kind === "take" ? "lamp" : null;
+      expect(world.speechVoices.vale).toEqual(focus ? [...speakers, focus] : speakers);
+      expect(narrativeContext(world).focus).toBe(focus);
+      expect(narrativeContext(world, action, id => id === "lamp").focus).toBeNull();
       expect(occasions(world).speakers).toEqual(speakers);
     }
   });

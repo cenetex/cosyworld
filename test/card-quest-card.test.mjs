@@ -199,7 +199,7 @@ describe("the quest card", () => {
       target: "moth",
     };
     expect(questCaption(quest, true)).toBe("Meet someone");
-    expect(questCaption(quest)).toBe("Talk with Pip");
+    expect(questCaption(quest)).toBe("Meet Pip");
   });
 
   it("keeps the homecoming action and home when its belonging is covered", () => {
@@ -301,7 +301,7 @@ describe("the quest card", () => {
     const quest = questCard(s);
     expect(questVerb(s, quest)).toBe("Hold");
     expect(questVerb(s, { ...quest, kind: "person", target: "moth" })).toBe(
-      "Talk",
+      "Meet",
     );
     const here = { ...quest, kind: "place", target: s.actors.vale.place };
     expect(questVerb(s, here)).toBe("Go to");
