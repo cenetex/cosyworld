@@ -517,7 +517,17 @@ export async function prepareRealm(site, style, walk, cache = (_, __, build) => 
   }
   if (route?.road) {
     const { set, offset } = route.road;
-    for (const batch of buildTerrain(kit => roadSets[set].build(kit, style.night))) {
+    const { scene, build } = roadSets[set];
+    if (scene) {
+      const walked = { site: { id: scene }, offset, preview: true }, builder = sceneBuilder(scene);
+      const mesh = roomMesh(builder, { id: scene, seed: style.seed, night: style.night }, 0, cache);
+      rooms.push({ id: scene, offset, phase: 3, realm: skyFor(builder, style.night, scene), part: {
+        ...mesh,
+        vertices: translate(mesh.vertices.slice(), 7, walked),
+        strokes: translate(mesh.strokes.slice(), 11, walked),
+        lights: translate(mesh.lights.slice(), 4, walked),
+      } });
+    } else for (const batch of buildTerrain(kit => build(kit, style.night))) {
       if (style.night) for (let i = 0; i < batch.vertices.length; i += 9)
         for (const k of [5, 6, 7]) batch.vertices[i + k] *= moonlight;
       addPlan(batch, 1, 3, offset);

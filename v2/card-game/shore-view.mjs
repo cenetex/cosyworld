@@ -1016,6 +1016,7 @@ export function createShoreView({
       const journey = moved && canWalk && state.traveler === traveler && world.turn === state.turn + 1 &&
         travelEvent(world, traveler, state.id, id);
       walk = crossing(state, site, journey, reducedMotion.matches || stage.hasAttribute("data-combat"));
+      stage.toggleAttribute("data-shore-dry", !!walk && gpu?.settled?.wet === false);
       if (walk) {
         walk.visit = visitTo(id);
         walk.tint = state.tint;

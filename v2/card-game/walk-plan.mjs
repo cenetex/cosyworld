@@ -67,5 +67,7 @@ export function shotAt({ shots, length }, ms) {
     : stroll(now, starting(shot), pace);
   const gait = (first ? smooth(clamp(now / turning)) : 1) * (last ? smooth(clamp(left / turning)) : 1);
   const s = clamp(distance / length);
-  return { shot, k, s, gait, blend: { leave: 0, gate: shot.blend ?? 0, arrive: 1, whole: s }[name] ?? mix(.46, .54, k) };
+  const roads = name === "road" ? shots.filter(other => other.name === name) : [shot];
+  const along = clamp((shot.start + now - roads[0].start) / (roads.at(-1).start + roads.at(-1).ms - roads[0].start));
+  return { shot, k, s, gait, blend: { leave: 0, gate: shot.blend ?? 0, arrive: 1, whole: s }[name] ?? mix(.46, .54, along) };
 }

@@ -7,6 +7,7 @@ import { walkPlan } from "../v2/card-game/walk-plan.mjs";
 import { drift, viewfinder } from "../v2/card-game/walk-shots.mjs";
 import { roadLinks, roadShot } from "../v2/card-game/landscape/cuts.mjs";
 import { roadSets } from "../v2/card-game/landscape/road-sets.mjs";
+import { sceneBuilder } from "../v2/card-game/realms/stage-meta.mjs";
 import { gather, placeSets } from "../v2/card-game/landscape/sets.mjs";
 
 const links = [...realmPaths.values()].filter(p => cutLink(p.from, p.to) && !p.voyage);
@@ -158,8 +159,18 @@ it("walks a close road from behind, then face to face, and arrives in the place'
         return Math.sign((q.x - p.x) * Math.sin(yaw) - (q.z - p.z) * Math.cos(yaw));
       });
       if (!visit) expect(facing, name).toEqual([1, -1]);
+      const blends = Array.from({ length: 200 }, (_, i) => tripAt(walk, plan, plan.ms * i / 199).blend);
+      expect(blends, name).toEqual([...blends].sort((a, b) => a - b));
     }
   }
+});
+
+it("builds a walk through the wood from the same trees as the places it joins", () => {
+  for (const key of roadLinks()) {
+    const { scene } = roadSets[roadShot(...key.split("/")).set];
+    if (scene) expect(key.split("/").map(sceneBuilder), key).toEqual([sceneBuilder(scene), sceneBuilder(scene)]);
+  }
+  expect(roadLinks().some(key => roadSets[roadShot(...key.split("/")).set].scene)).toBe(true);
 });
 
 const climbs = roadLinks().map(key => key.split("/")).filter(([a, b]) => roadSets[roadShot(a, b).set].climb);
