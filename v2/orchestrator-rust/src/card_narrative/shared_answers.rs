@@ -217,6 +217,11 @@ mod tests {
             check.verdict(looped, true).unwrap().0,
             "I'll let Pip walk beside me."
         );
+        let looped = "I will ask Pip about the lamp tomorrow. I can ask Pip about the lamp tomorrow, then I can ask you.";
+        assert_eq!(
+            check.verdict(looped, true).unwrap().0,
+            "I will ask Pip about the lamp tomorrow."
+        );
         for fresh in [
             "Why are you guarding that oil?",
             "Do you have the bell?",

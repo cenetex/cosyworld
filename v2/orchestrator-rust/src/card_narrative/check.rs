@@ -795,7 +795,12 @@ impl<'a> Check<'a> {
                 .map_or(*s, |(_, body)| body);
             let words = key(body);
             if !self.context.channel && !words.0 && words.1.len() >= 5 {
-                if spoken.iter().any(|old| words.1.starts_with(old)) {
+                if spoken.iter().any(|old| {
+                    words.1.starts_with(old)
+                        || old
+                            .windows(6)
+                            .any(|phrase| words.1.windows(6).any(|w| w == phrase))
+                }) {
                     return false;
                 }
                 spoken.push(words.1.clone());
