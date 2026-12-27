@@ -159,7 +159,7 @@ export function speechOccasions(world, cast) {
       ((p.speaker === target && p.listener === actor) ||
         (p.speaker === actor && p.listener === target)),
   );
-  const revealed = played?.exchanged?.find(pair => pair.to === actor && pair.from === target)
+  const received = played?.exchanged?.find(pair => pair.to === actor && pair.from === target)
     ?.cards.filter(card => card.fresh) || [];
   const placeItem = world.placeCard?.[cast.location];
   const placeReveal = verb === "wait" && !played.sleep && placeItem &&
@@ -170,7 +170,7 @@ export function speechOccasions(world, cast) {
     (aetherShade(world, actor) === target ||
       talkWantReveal(world, actor, target) !== null ||
       resentment(world, target, actor) > 0 ||
-      revealed.length > 0 || talkDisclosure ||
+      received.length > 0 || talkDisclosure ||
       continuesTalk(world, actor, target, cast.location) ||
       humanAvatarIds.includes(target) ||
       Boolean(listenerDeal(world, actor)) ||
@@ -187,9 +187,10 @@ export function speechOccasions(world, cast) {
     : closedNow(actor)
       ? Object.keys(world.actors).filter(closedNow)
       : [];
-  const item = placeReveal ? placeItem :
-    verb === "talk" ? revealed.find(card => card.kind === "want")?.id :
-    verb === "take" ? played.itemId : null;
+  const helping = verb === "assist" && world.actors[actor].levelQuest?.assist?.source;
+  const item = helping || (placeReveal ? placeItem :
+    verb === "talk" ? received.find(card => card.kind === "want")?.id :
+    verb === "take" ? played.itemId : null);
   const focus = !conflict && played?.accepted !== false && item &&
     cast.ids.includes(item) && cast.localItems.includes(item) &&
     [actor, cast.location].includes(world.items[item]?.holder) ? item : null;
@@ -212,7 +213,7 @@ export function speechOccasions(world, cast) {
         ),
     ),
     place: [cast.location],
-    source: [focus, placeReveal && cast.location],
+    source: [focus, (placeReveal || helping === cast.location) && cast.location],
   };
   const meets = {
     opening: world.turn === (world.began ?? 0),
@@ -231,7 +232,7 @@ export function speechOccasions(world, cast) {
       !played.guards &&
       visitSpeech(world, actor).turn === world.turn,
     new_place: firstArrival(world, cast.location),
-    reveal: Boolean(focus || placeReveal),
+    reveal: Boolean(focus || placeReveal || helping === cast.location),
   };
   // A defeat has exactly one voice.
   const occasions = meets.defeat

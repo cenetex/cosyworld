@@ -39,7 +39,7 @@ describe("the quest card behind a resident", () => {
   it("previews how to learn a request without learning or accepting it", () => {
     const entry = { id: "offer:greek-sanctuary", owner: "greek-sanctuary", quest: null };
     const { quest } = previewRequest(entry, "vale");
-    expect(offerWords(quest)).toBe("Wait here to learn what’s missing");
+    expect(offerWords(quest)).toBe("Reveal what’s missing");
     expect(quest.target).toBe(entry.owner);
     expect(entry.quest).toBeNull();
     const wait = { actor: "vale", kind: "wait" };
