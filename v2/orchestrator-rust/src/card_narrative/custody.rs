@@ -532,14 +532,18 @@ fn claims_in_hand(clause: &str, label: &str) -> bool {
     if holding.contains(&lead) && tail.chars().all(|c| !c.is_alphanumeric()) {
         return true;
     }
+    in_hand_of(tail, " in my hand")
+}
+
+fn in_hand_of(tail: &str, phrase: &str) -> bool {
     let place = tail
         .strip_prefix(" is")
         .or_else(|| tail.strip_prefix("'s"))
         .unwrap_or(tail);
-    [" in my hand", " in my hands"].iter().any(|word| {
-        place
-            .strip_prefix(word)
-            .is_some_and(|end| !end.starts_with(char::is_alphanumeric))
+    place.strip_prefix(phrase).is_some_and(|end| {
+        !end.strip_prefix('s')
+            .unwrap_or(end)
+            .starts_with(char::is_alphanumeric)
     })
 }
 
@@ -577,6 +581,36 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
             .iter()
             .any(|word| super::mentions(statement, word))
         {
+            let clauses = statement
+                .split([',', '—'])
+                .flat_map(|clause| clause.split(" and "))
+                .flat_map(|clause| clause.split(" but "));
+            if statement.contains(" in your hand")
+                && ![
+                    "was", "were", "would", "could", "might", "will", "before", "after",
+                ]
+                .iter()
+                .any(|w| super::mentions(statement, w))
+                && addressed.as_deref().is_some_and(|to| {
+                    let held = hand_item(context, to);
+                    outcome.items.iter().any(|item| {
+                        if held == Some(item.id.as_str())
+                            || !visible_item(context, speaker, &item.id)
+                        {
+                            return false;
+                        }
+                        let label = name(&item.id).to_lowercase().replace('’', "'");
+                        clauses.clone().any(|clause| {
+                            let object = clause.trim().trim_start_matches("the ");
+                            object
+                                .strip_prefix(label.strip_prefix("the ").unwrap_or(&label))
+                                .is_some_and(|tail| in_hand_of(tail, " in your hand"))
+                        })
+                    })
+                })
+            {
+                return false;
+            }
             if !stowed.is_empty()
                 && !["was", "were", "would", "could", "might"]
                     .iter()
@@ -588,12 +622,7 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
             {
                 return false;
             }
-            statement
-                .split([',', '—'])
-                .flat_map(|clause| clause.split(" and "))
-                .flat_map(|clause| clause.split(" but "))
-                .filter_map(claimed_item)
-                .collect()
+            clauses.filter_map(claimed_item).collect()
         } else {
             Vec::new()
         };
@@ -1069,10 +1098,23 @@ mod tests {
             &c,
             "keeper"
         ));
+        let line = "Oil's in the flask, lamp's in your hand. Curious?";
+        let check = Check::new(&c, entity(&c, "vale"), Part::Line);
+        assert_eq!(check.for_publication(line, true), Err("custody"));
+        assert!(!consistent("The lamp is in your hands.", &c, "vale"));
+        for ok in [
+            "If the lamp's in your hand, wave it.",
+            "Is the lamp in your hand?",
+            "The lamp’s in your handbag.",
+            "The oil flask’s in your hand.",
+        ] {
+            assert!(consistent(ok, &c, "vale"), "{ok}");
+        }
         assert!(consistent("I've got oil.", &c, "keeper"));
         assert!(consistent("You've got the oil.", &c, "vale"));
         assert!(consistent("I've got oil.", &c, "moth"));
         c.speakers[1] = "moth".into();
+        assert!(consistent(line, &c, "vale"));
         assert!(consistent("You’ve got oil.", &c, "vale"));
         c.speakers[1] = "keeper".into();
         assert!(!consistent("I have the Oil flask.", &c, "moth"));
