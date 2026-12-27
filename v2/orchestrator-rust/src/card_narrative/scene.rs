@@ -411,8 +411,7 @@ pub(super) fn transcript_sections(
     let mut view = conversation::frame(context, entity, part, lines, mentions);
     if let Some(p) = perceived {
         perception::append_blocks(&mut view, context, entity, p);
-    }
-    if avatar && part == Part::Line {
+    } else if avatar && part == Part::Line {
         card_exchange::focus(context, entity, &mut view);
     }
     senses::unseen(context, entity, view)

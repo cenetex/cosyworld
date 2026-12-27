@@ -88,6 +88,10 @@ pub(super) fn subject<'a>(context: &'a Context, speaker: &str) -> Option<&'a str
     .then_some(&card.id)
 }
 
+pub(super) fn revealing(context: &Context, speaker: &str) -> bool {
+    request(context, speaker).is_some()
+}
+
 pub(super) fn opener(context: &Context, id: &str) -> bool {
     id == acting_avatar(context) && request(context, id).is_some()
 }
@@ -103,7 +107,7 @@ pub(super) fn direct(context: &Context, entity: &Entity, voice: &str) -> Option<
     } else if card.to == *id {
         "Name the subject of their request in a short, curious reaction. Leave the decision open."
     } else if super::conversation::heard(context, entity).is_some() {
-        "Answer their words about your request. Give one small personal reason. No recap."
+        super::conversation::ANSWER_TALK
     } else {
         "Name what you seek in a brief request."
     };
@@ -113,7 +117,7 @@ pub(super) fn direct(context: &Context, entity: &Entity, voice: &str) -> Option<
         &card.from
     };
     Some(format!(
-        "{voice}\nSpeak to {} in one short line, usually under ten words. {lead} Dialogue only.",
+        "{voice}\nSpeak directly to {}. Dialogue only. One short line about this request, usually under ten words. {lead}",
         name(other)
     ))
 }
@@ -132,7 +136,10 @@ pub(super) fn focus(context: &Context, entity: &Entity, view: &mut Vec<(Section,
         format!("{} has just asked me about {label}.", name(&card.from))
     };
     let others = other_items(context, card);
-    view.retain(|(_, line)| {
+    view.retain(|(section, line)| {
+        if !matches!(section, Section::Directions | Section::Now) {
+            return true;
+        }
         let text = line.to_lowercase();
         !others.iter().any(|item| mentions(&text, item))
     });

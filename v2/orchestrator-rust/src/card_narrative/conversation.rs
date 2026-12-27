@@ -255,8 +255,6 @@ pub(super) fn applies(context: &Context, entity: &Entity, part: Part) -> bool {
 
 /// The line this speaker answers: in a Talk, the actor's; otherwise the latest heard here, if not mine.
 pub(super) fn heard<'a>(context: &'a Context, entity: &Entity) -> Option<&'a SpokenLine> {
-    // Exchange contexts contain prior-turn speech only; fresh line chaining
-    // belongs to Talk. Keep old promises in chat(), not as this play's result.
     if context.no_fresh_opener
         || custody::exchange(context, &entity.id)
         || super::card_exchange::opener(context, &entity.id)
@@ -587,6 +585,7 @@ pub(super) fn frame(
                 .filter(|_| section == Section::Facts)
                 .and_then(|who| person::talk_fact(&text, who));
             match offer {
+                Some(_) if super::card_exchange::revealing(context, &entity.id) => None,
                 Some(fact) if stowed && fact.contains(&name("lamp")) => None,
                 Some(fact) => offers.insert(fact.clone()).then_some((section, fact)),
                 None => Some((section, text)),
