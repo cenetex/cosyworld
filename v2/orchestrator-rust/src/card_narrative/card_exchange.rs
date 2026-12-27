@@ -120,14 +120,11 @@ pub(super) fn direct(context: &Context, entity: &Entity, voice: &str) -> Option<
         Some(item) if kind(&card.id, "item") && card.to == *id => format!(
             "Ask if {item} is the object they want. Name it once. No promises."
         ),
-        Some(item) if kind(&card.id, "item") && super::conversation::heard(context, entity).is_some() => format!(
-            "You want {item}. Answer in five to eight words. Give it a personal touch. You can call it ‘it’."
-        ),
         Some(item) if card.to == *id => format!(
             "Ask one short question about {item}. Use its name. You haven't agreed to help."
         ),
         Some(item) if super::conversation::heard(context, entity).is_some() => format!(
-            "Your request concerns {item}. Stay in this moment. {}",
+            "Your request concerns {item}. Aim for five to eight words. {}",
             super::conversation::ANSWER_TALK
         ),
         Some(item) => format!("Briefly ask for {item} by name."),
