@@ -273,18 +273,14 @@ impl<'a> Check<'a> {
                 && token.chars().next().is_some_and(char::is_uppercase)
                 && token.chars().count() >= 3
             {
-                let noun = token.to_lowercase();
-                let known = self
-                    .known
-                    .iter()
-                    .any(|id| mentions(&name(id).to_lowercase(), &noun))
-                    || self
-                        .brief
-                        .iter()
-                        .any(|line| mentions(&line.to_lowercase(), &noun))
+                let noun = token.to_lowercase().replace('’', "'");
+                let matches =
+                    |known: &str| mentions(&known.to_lowercase().replace('’', "'"), &noun);
+                let known = self.known.iter().any(|id| matches(&name(id)))
+                    || self.brief.iter().any(|line| matches(line))
                     || knowledge::reserved_names(self.context, &self.entity.id, self.part)
                         .iter()
-                        .any(|id| mentions(&name(id).to_lowercase(), &noun));
+                        .any(|id| matches(&name(id)));
                 if !known {
                     return true;
                 }

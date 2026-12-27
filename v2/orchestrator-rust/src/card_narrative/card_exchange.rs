@@ -100,6 +100,12 @@ pub(super) fn question(context: &Context, entity: &Entity) -> String {
     let Some(item) = subject(context, &entity.id) else {
         return "Their request is unnamed. What do you ask?".into();
     };
+    if kind(item, "item") {
+        return format!(
+            "They want {}. Check that you heard the request right.",
+            name(item)
+        );
+    }
     format!("They seek {}. What do you ask about it?", name(item))
 }
 
@@ -111,11 +117,14 @@ pub(super) fn direct(context: &Context, entity: &Entity, voice: &str) -> Option<
         None if card.to == *id => "Ask what they need. Leave the missing object unnamed.".into(),
         None => "Ask for help finding something missing. Keep its identity secret.".into(),
         Some(item) if card.from == context.location => format!("Notice the absence of {item}."),
+        Some(item) if kind(&card.id, "item") && card.to == *id => {
+            format!("Ask if {item} is the object they want. Name it once. No promises.")
+        }
         Some(item) if card.to == *id => format!(
             "Ask one short question about {item}. Use its name. You haven't agreed to help."
         ),
         Some(item) if super::conversation::heard(context, entity).is_some() => format!(
-            "Your request concerns {item}. Stay in this moment. {}",
+            "Your request concerns {item}. Aim for five to eight words. {}",
             super::conversation::ANSWER_TALK
         ),
         Some(item) => format!("Briefly ask for {item} by name."),
@@ -149,9 +158,23 @@ pub(super) fn focus(context: &Context, entity: &Entity, view: &mut Vec<(Section,
         if !matches!(section, Section::Directions | Section::Now) {
             return true;
         }
-        let text = line.to_lowercase();
+        let text = line.to_lowercase().replace('’', "'");
         !others.iter().any(|item| mentions(&text, item))
     });
+    if topic.is_some() && kind(&card.id, "item") {
+        if let Some(description) = profiles()[&card.id]["text"]
+            .as_str()
+            .and_then(|text| text.split([',', '.']).next())
+            .map(|line| {
+                line.rsplit_once("'s ")
+                    .or_else(|| line.rsplit_once("’s "))
+                    .map_or(line, |(_, noun)| noun)
+            })
+            .filter(|line| bounded(line, 100) && super::named_spans(line).is_empty())
+        {
+            view.push((Section::Now, format!("Object description: {description}.")));
+        }
+    }
     view.push((Section::Now, detail));
 }
 
@@ -161,7 +184,7 @@ fn other_items(context: &Context, card: &CardExchangeItem) -> Vec<String> {
         .iter()
         .flat_map(|o| &o.items)
         .filter(|item| item.id != card.id && item.location == context.location)
-        .map(|item| name(&item.id).to_lowercase())
+        .map(|item| name(&item.id).to_lowercase().replace('’', "'"))
         .collect()
 }
 
@@ -181,21 +204,74 @@ pub(super) fn on_topic(context: &Context, entity: &Entity, text: &str) -> bool {
     let item = name(&card.id).to_lowercase().replace('’', "'");
     let named = names(&line, &item);
     let visible = subject(context, &entity.id).is_some();
-    if named {
-        return visible;
+    if visible && card.from == context.location {
+        return super::atmosphere::on_subject(&line, &item);
     }
     if other_items(context, card)
         .iter()
-        .any(|other| names(&line, other))
+        .any(|other| !names(&item, other) && names(&line, other))
     {
         return false;
+    }
+    if named {
+        return visible;
     }
     !kind(&card.id, "item")
         || !visible
         || (card.from != context.location
             && card.from == entity.id
             && super::conversation::heard(context, entity)
-                .is_some_and(|heard| names(&heard.text.to_lowercase(), &item)))
+                .is_some_and(|heard| names(&heard.text.to_lowercase().replace('’', "'"), &item)))
+}
+
+pub(super) fn recover(
+    context: &Context,
+    id: &str,
+    limit: usize,
+) -> Option<super::conversation::Entry> {
+    use super::{conversation, elysium, entity, expression, person, Check, Part};
+    let card = request(context, id)?;
+    let subject = subject(context, id)?;
+    let speaker = entity(context, id);
+    if !kind(subject, "item")
+        || context.waking
+        || speaker.poem.is_some()
+        || elysium::bound_model(context, id).is_some()
+        || expression::of(speaker) != expression::Mode::Speech
+    {
+        return None;
+    }
+    let object = person::the(&name(subject));
+    let choices = if card.from == context.location {
+        if id != context.location {
+            return None;
+        }
+        [
+            format!("{} waits for {object}.", name(id)),
+            format!("{} is missing.", name(subject)),
+        ]
+    } else if card.to == id {
+        [
+            format!("You want {object}?"),
+            format!("Is it {object} you're after?"),
+        ]
+    } else if conversation::heard(context, speaker).is_some() {
+        [
+            "Will you bring it to me?".into(),
+            format!("Keep an eye out for {object}?"),
+        ]
+    } else {
+        [
+            format!("Will you bring me {object}?"),
+            format!("Have you seen {object}?"),
+        ]
+    };
+    let mut check = Check::new(context, speaker, Part::Line);
+    check.limit = check.limit.min(limit);
+    let (text, _, _) = choices
+        .iter()
+        .find_map(|line| check.for_publication(line, true).ok())?;
+    Some(conversation::Entry::spoken(id, text, "card-request".into()))
 }
 
 pub(super) fn reserved_names(context: &Context, speaker: &str) -> Vec<&'static String> {
@@ -268,11 +344,9 @@ mod tests {
         assert!(!validate(&crowded));
     }
 
-    #[test]
-    fn both_voices_follow_the_revealed_request_instead_of_a_held_item() {
-        use super::super::{conversation, entity, messages, Check, Part};
-        let mut c: Context = serde_json::from_value(json!({
-            "revision":26,"turn":26,"location":"willows-thicket","focus":null,
+    fn pipe_request() -> Context {
+        serde_json::from_value(json!({
+            "revision":26,"turn":26,"location":"willows-thicket","focus":null,"scenery":false,
             "speakers":["vale","willows-vodnik"],"action":"Vale has a conversation with The Vodník.",
             "entities":[
                 {"id":"vale","facts":[],"memories":[],"perception":{"changes":[]}},
@@ -287,17 +361,33 @@ mod tests {
                 {"from":"willows-vodnik","to":"vale","kind":"rumour","id":"willows-map"},
                 {"from":"willows-vodnik","to":"vale","kind":"want","owner":"willows-vodnik","id":"willows-pipe","targetKind":"item"}
             ]
-        })).unwrap();
+        })).unwrap()
+    }
+
+    #[test]
+    fn both_voices_follow_the_revealed_request_instead_of_a_held_item() {
+        use super::super::{conversation, entity, messages, Check, Part};
+        let mut c = pipe_request();
         for id in ["vale", "willows-vodnik"] {
             let prompt = messages(&c, entity(&c, id), Part::Line);
             assert!(prompt.assistant.contains("The Swede's Pipe"), "{prompt:?}");
+            assert!(
+                prompt
+                    .assistant
+                    .contains("Object description: worn briar pipe."),
+                "{prompt:?}"
+            );
             assert!(!prompt.assistant.contains("Map"), "{prompt:?}");
         }
         let vale = entity(&c, "vale");
         let check = Check::new(&c, vale, Part::Line);
         let question = "What do you need the pipe for?";
         assert!(check.for_publication(question, true).is_ok());
+        for line in ["You want The Swede’s Pipe?", "You want The Swede's Pipe?"] {
+            assert!(check.for_publication(line, true).is_ok(), "{line}");
+        }
         for line in [
+            "Does the Map lead to the Pipe?",
             "That map won’t open the willow-choked road, Vodník.",
             "Rivers keep talking, but the news is poor.",
         ] {
@@ -318,11 +408,54 @@ mod tests {
             "The Pipe is far away, but I remember the stone on the riverbank where I last saw it."
         ));
         c.concealed.push("willows-pipe".into());
+        assert!(recover(&c, "vale", 240).is_none());
         let vale = entity(&c, "vale");
         assert!(!format!("{:?}", messages(&c, vale, Part::Line)).contains("Pipe"));
         assert!(!on_topic(&c, vale, question));
         c.concealed.clear();
         c.card_exchange[1].owner = Some("keeper".into());
         assert_eq!(subject(&c, "vale"), None);
+    }
+
+    #[tokio::test]
+    async fn a_rejected_opener_still_reaches_the_partner_and_the_stream() {
+        use super::super::{complete, tests::*, VoiceSettings};
+        use std::sync::{Arc, Mutex};
+        let requests = Arc::new(Mutex::new(Vec::new()));
+        let provider = plain_provider(requests.clone(), |_, _| {
+            "The map won't speak for itself.".into()
+        });
+        let (address, server) = serve(provider).await;
+        let streamed = Mutex::new(Vec::new());
+        let emit = |text: &str| {
+            streamed
+                .lock()
+                .unwrap()
+                .push(serde_json::from_str::<serde_json::Value>(text).unwrap());
+            true
+        };
+        let result = complete(
+            &test_config(address),
+            &pipe_request(),
+            &Default::default(),
+            &VoiceSettings::hosted(),
+            Some(&emit),
+        )
+        .await
+        .unwrap();
+        server.abort();
+        let entries = result["entries"].as_array().unwrap();
+        assert_eq!(entries.len(), 2, "{result}");
+        assert_eq!(entries, &*streamed.lock().unwrap());
+        assert_eq!(entries[0]["id"], "vale");
+        assert_eq!(entries[1]["id"], "willows-vodnik");
+        assert!(entries.iter().all(|e| e["model"] == "card-request"));
+        let opener = entries[0]["text"].as_str().unwrap();
+        assert!(opener.contains("Pipe"));
+        assert!(requests
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|req| turn_of(req, "user").contains(opener)));
     }
 }
