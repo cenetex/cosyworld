@@ -51,8 +51,7 @@ mod elysium;
 #[path = "card_narrative/entity_profiles.rs"]
 mod entity_profiles;
 #[cfg(test)]
-use entity_profiles::i_am;
-use entity_profiles::{base_profiles, kind, name, names, own_i_am, profiles, seed_sentence};
+use entity_profiles::{base_profiles, i_am, kind, name, names, own_i_am, profiles, seed_sentence};
 pub(crate) use entity_profiles::{check_profiles, known_card, profiles as shared_profiles};
 #[path = "card_narrative/expression.rs"]
 mod expression;
@@ -106,6 +105,8 @@ mod reflections;
 mod route_policy;
 #[path = "card_narrative/scene.rs"]
 mod scene;
+#[path = "card_narrative/shared_answers.rs"]
+mod shared_answers;
 use scene::{
     answered, entity, known, leaving, recent_own_lines, reflection_due, transcript_sections,
     voiced, witnessed,
@@ -158,10 +159,7 @@ const PER_HOUR: RateLimit = RateLimit {
     max_hits: 1200,
     window: Duration::from_secs(3600),
 };
-/// Model requests in flight across all clients. Scenes wait on the provider,
-/// not the CPU, and the hourly budgets above bound spend, so four slots on
-/// the one Fly machine cost no more than two did while turning fewer
-/// simultaneous players away (#2016).
+/// Four concurrent requests keep scenes moving within the hourly budget (#2016).
 const TOTAL_CONCURRENCY: usize = 4;
 /// Reflections keep their own two slots: they never delay a line.
 const REFLECTION_CONCURRENCY: usize = 2;

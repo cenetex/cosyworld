@@ -258,6 +258,18 @@ impl Oil {
     }
 }
 
+fn lamplight(sentence: &str) -> bool {
+    sentence
+        .split(|c: char| !c.is_alphabetic() && !matches!(c, '-' | '‐' | '‑' | '–'))
+        .filter_map(|w| w.strip_prefix("lamp"))
+        .any(|w| {
+            matches!(
+                w.trim_start_matches(['-', '‐', '‑', '–']),
+                "lit" | "light" | "glow" | "beam"
+            )
+        })
+}
+
 fn assumes_flame(text: &str, heard: Option<&str>, in_hand: bool) -> bool {
     let lamp = |word: &str| matches!(word, "lamp" | "glass" | "wick" | "flame");
     let mut topic = heard.is_some_and(|line| {
@@ -279,9 +291,39 @@ fn assumes_flame(text: &str, heard: Option<&str>, in_hand: bool) -> bool {
                     && words.windows(2).any(|pair| {
                         pair[0] == "it" && matches!(pair[1], "lit" | "alight" | "burning")
                     });
-            let beam = topic || named || in_hand;
+            let beam = (topic || named || in_hand)
+                && words
+                    .windows(2)
+                    .any(|pair| matches!(pair, ["its" | "the", "beam"]))
+                && !words.windows(2).any(|pair| pair == ["beam", "of"]);
             topic = named || refers;
-            if beam
+            let sourced = words.windows(3).any(|triple| {
+                matches!(
+                    triple,
+                    ["lamp", "s", "beam" | "glow" | "light"]
+                        | ["beam" | "glow" | "light", "from", "it"]
+                )
+            }) && topic
+                || words.windows(4).any(|w| {
+                    matches!(
+                        w,
+                        [
+                            "light" | "beam" | "glow",
+                            "from" | "of",
+                            "the" | "that" | "my" | "your",
+                            "lamp"
+                        ]
+                    )
+                });
+            if (beam
+                || sourced
+                || lamplight(sentence)
+                || words.windows(2).any(|w| {
+                    matches!(
+                        w,
+                        ["lamp", "showing" | "reveals" | "illuminating" | "casting"]
+                    )
+                }))
                 && !words.iter().any(|w| {
                     matches!(
                         *w,
@@ -292,6 +334,13 @@ fn assumes_flame(text: &str, heard: Option<&str>, in_hand: bool) -> bool {
                             | "no"
                             | "not"
                             | "without"
+                            | "hope"
+                            | "want"
+                            | "wish"
+                            | "need"
+                            | "miss"
+                            | "remember"
+                            | "imagine"
                             | "until"
                             | "might"
                             | "could"
@@ -301,15 +350,6 @@ fn assumes_flame(text: &str, heard: Option<&str>, in_hand: bool) -> bool {
                             | "isn"
                     )
                 })
-                && (words
-                    .windows(2)
-                    .any(|w| matches!(w, ["the" | "its" | "s", "beam"]))
-                    || words.windows(2).any(|w| {
-                        matches!(
-                            w,
-                            ["lamp", "showing" | "reveals" | "illuminating" | "casting"]
-                        )
-                    }))
             {
                 return true;
             }
@@ -330,7 +370,6 @@ fn assumes_flame(text: &str, heard: Option<&str>, in_hand: bool) -> bool {
                                 after.first(),
                                 Some(&("is" | "feels" | "remains" | "seems"))
                             ));
-                let glow = matches!(*state, "glow" | "light") && before.ends_with(&["lamp", "s"]);
                 let illuminates = matches!(*state, "lights" | "illuminates" | "glows" | "shines")
                     && !after.starts_with(&["itself"]);
                 let appears = before.last() == Some(&"flame")
@@ -344,7 +383,7 @@ fn assumes_flame(text: &str, heard: Option<&str>, in_hand: bool) -> bool {
                             | "burns"
                             | "springs"
                     );
-                if !burning && !heat && !glow && !illuminates && !appears {
+                if !burning && !heat && !illuminates && !appears {
                     return false;
                 }
                 let Some(subject) = before
@@ -388,7 +427,7 @@ fn assumes_flame(text: &str, heard: Option<&str>, in_hand: bool) -> bool {
                             "stay" | "stays" | "still" | "remain" | "remains" | "already"
                         )
                     });
-                if ongoing && burning || glow {
+                if ongoing && burning {
                     return true;
                 }
                 if sentence.ends_with('?')
@@ -971,6 +1010,30 @@ mod tests {
         let mut lit = scene.clone();
         lit.outcome.as_mut().unwrap().observations[0].value = true;
         assert!(talk_matches(keep, &lit, "vale"));
+        for line in [
+            "What do you see in the lamp-lit dark, Pip?",
+            "Shall we follow that lamp‑lit path?",
+            "Is anyone else in this lamplit room?",
+            "The lamplight suits you.",
+            "Who’s dancing in the lamp’s beam?",
+            "What do you see by the glow of the lamp?",
+            "The lamp’s glow spills across the tracks.",
+        ] {
+            assert!(!talk_matches(line, &scene, "vale"), "{line}");
+            assert!(talk_matches(line, &lit, "vale"), "{line}");
+        }
+        for line in [
+            "Is the lamp lit, Pip?",
+            "Does the lamp glow?",
+            "I wish we had lamplight.",
+            "No lamp-lit path tonight.",
+            "Once it lights, follow the lamp’s glow.",
+            "See the moon’s beam on the tracks?",
+            "The moonlit path suits you.",
+            "A lamplighter would be handy.",
+        ] {
+            assert!(talk_matches(line, &scene, "vale"), "{line}");
+        }
         let c = super::super::conversation::with_line(
             &scene,
             "vale",

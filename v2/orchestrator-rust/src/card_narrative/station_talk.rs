@@ -461,6 +461,20 @@ pub(super) fn focus(context: &Context, entity: &Entity, other: &str) -> String {
     } else if !in_hand && visible && super::already_have(context, entity, "lamp") {
         direction.push_str("Your lamp is packed away. ");
     }
+    if visible
+        && entity.senses.is_empty()
+        && context.outcome.as_ref().is_some_and(|scene| {
+            scene
+                .observations
+                .iter()
+                .any(|o| o.id == "lamp-flame" && !o.value)
+        })
+    {
+        direction.push_str("Unlit lamp. No light or heat from it. ");
+    }
+    if super::super::shared_answers::answered(context, entity, other).is_some() {
+        direction.push_str("Who holds what is already answered. Move on to a different subject. ");
+    }
     if entity.senses.is_empty()
         && super::heard(context, entity).is_some_and(|line| {
             line.text.contains('?') && mentions(&line.text.to_lowercase(), "lamp")
