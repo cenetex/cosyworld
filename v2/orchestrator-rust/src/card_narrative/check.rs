@@ -783,7 +783,8 @@ impl<'a> Check<'a> {
                 .is_some_and(|line| line.contains('?'));
         sentences.retain(|s| {
             if !self.context.channel
-                && conversation::station_talk::reopens(self.context, self.entity, s)
+                && (conversation::station_talk::reopens(self.context, self.entity, s)
+                    || super::shared_answers::asks_again(self.context, self.entity, target, s))
             {
                 return false;
             }
