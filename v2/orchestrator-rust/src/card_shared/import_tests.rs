@@ -450,7 +450,7 @@ fn only_minor_cards_keep_their_discovery_turns() {
     );
 }
 
-/// Every key of an honest save stays.
+/// Preserve progress and discard the previous host's permission to speak.
 #[test]
 fn an_honest_save_keeps_every_key() {
     fn keys(value: &Value, path: String, out: &mut Vec<String>) {
@@ -467,9 +467,11 @@ fn an_honest_save_keeps_every_key() {
             _ => {}
         }
     }
-    let save = honest_save().to_string();
-    let kept: Value = serde_json::from_str(&trusted_save(&save, &[]).unwrap()).unwrap();
-    let raw: Value = serde_json::from_str(&save).unwrap();
+    let mut raw = honest_save();
+    let kept: Value = serde_json::from_str(&trusted_save(&raw.to_string(), &[]).unwrap()).unwrap();
+    assert!(raw["speechVoices"]["vale"].is_array());
+    assert!(kept.get("speechVoices").is_none());
+    raw.as_object_mut().unwrap().remove("speechVoices");
     let (mut before, mut after) = (Vec::new(), Vec::new());
     keys(&raw, String::new(), &mut before);
     keys(&kept, String::new(), &mut after);
