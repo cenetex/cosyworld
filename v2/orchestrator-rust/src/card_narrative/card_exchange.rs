@@ -1,4 +1,6 @@
-use super::{bounded, kind, profiles, Context};
+use super::{
+    bounded, grounding::acting_avatar, kind, mentions, name, profiles, Context, Entity, Section,
+};
 use serde::{Deserialize, Serialize};
 
 const KINDS: [&str; 8] = [
@@ -43,9 +45,145 @@ pub(super) fn validate(context: &Context) -> bool {
 }
 
 pub(super) fn known(card: &CardExchangeItem) -> bool {
-    kind(&card.from, "avatar")
+    (kind(&card.from, "avatar")
+        || (kind(&card.from, "location")
+            && card.kind == "want"
+            && card.owner.as_ref() == Some(&card.from)
+            && card.holder.is_none()
+            && card.at.is_none()
+            && kind(&card.id, "item")))
         && kind(&card.to, "avatar")
         && card.ids().all(|id| profiles().get(id).is_some())
+}
+
+fn request<'a>(context: &'a Context, speaker: &str) -> Option<&'a CardExchangeItem> {
+    let play = &context.outcome.as_ref()?.card;
+    if context.channel || play.accepted == Some(false) || context.elysium_introducer.is_some() {
+        return None;
+    }
+    let owner = match play.kind.as_str() {
+        "talk" => play.target.as_deref()?,
+        "wait" if context.scenery => &context.location,
+        _ => return None,
+    };
+    let actor = acting_avatar(context);
+    if speaker != actor && speaker != owner {
+        return None;
+    }
+    context.card_exchange.iter().find(|card| {
+        card.kind == "want"
+            && card.from == owner
+            && card.to == actor
+            && card.owner.as_deref() == Some(owner)
+            && known(card)
+    })
+}
+
+pub(super) fn subject<'a>(context: &'a Context, speaker: &str) -> Option<&'a str> {
+    let card = request(context, speaker)?;
+    let entity = context.entities.iter().find(|e| e.id == speaker)?;
+    (!context.concealed.contains(&card.id)
+        && !context.covered.contains(&card.id)
+        && !super::senses::hidden(context, entity, &card.id))
+    .then_some(&card.id)
+}
+
+pub(super) fn revealing(context: &Context, speaker: &str) -> bool {
+    request(context, speaker).is_some()
+}
+
+pub(super) fn opener(context: &Context, id: &str) -> bool {
+    id == acting_avatar(context) && request(context, id).is_some()
+}
+
+pub(super) fn direct(context: &Context, entity: &Entity, voice: &str) -> Option<String> {
+    let id = &entity.id;
+    let card = request(context, id)?;
+    let topic = subject(context, id).map(name);
+    let lead = if card.from == context.location {
+        "Notice what is missing here. Name it briefly."
+    } else if topic.is_none() {
+        "The request is still unnamed. Speak about the need without guessing its identity."
+    } else if card.to == *id {
+        "Name the subject of their request in a short, curious reaction. Leave the decision open."
+    } else if super::conversation::heard(context, entity).is_some() {
+        super::conversation::ANSWER_TALK
+    } else {
+        "Name what you seek in a brief request."
+    };
+    let other = if card.from == *id {
+        &card.to
+    } else {
+        &card.from
+    };
+    Some(format!(
+        "{voice}\nSpeak directly to {}. Dialogue only. One short line about this request, usually under ten words. {lead}",
+        name(other)
+    ))
+}
+
+pub(super) fn focus(context: &Context, entity: &Entity, view: &mut Vec<(Section, String)>) {
+    let Some(card) = request(context, &entity.id) else {
+        return;
+    };
+    let topic = subject(context, &entity.id).map(name);
+    let label = topic.as_deref().unwrap_or("something still unknown");
+    let detail = if card.from == context.location {
+        format!("{label} is missing from here.")
+    } else if card.from == entity.id {
+        format!("My request to {} concerns {label}.", name(&card.to))
+    } else {
+        format!("{} has just asked me about {label}.", name(&card.from))
+    };
+    let others = other_items(context, card);
+    view.retain(|(section, line)| {
+        if !matches!(section, Section::Directions | Section::Now) {
+            return true;
+        }
+        let text = line.to_lowercase();
+        !others.iter().any(|item| mentions(&text, item))
+    });
+    view.push((Section::Now, detail));
+}
+
+fn other_items(context: &Context, card: &CardExchangeItem) -> Vec<String> {
+    context
+        .outcome
+        .iter()
+        .flat_map(|o| &o.items)
+        .filter(|item| item.id != card.id && item.location == context.location)
+        .map(|item| name(&item.id).to_lowercase())
+        .collect()
+}
+
+fn names(text: &str, label: &str) -> bool {
+    let word = label.split_whitespace().next_back().unwrap_or(label);
+    mentions(text, label) || (word.len() >= 3 && mentions(text, word))
+}
+
+pub(super) fn on_topic(context: &Context, entity: &Entity, text: &str) -> bool {
+    let Some(card) = request(context, &entity.id) else {
+        return true;
+    };
+    let line = text.to_lowercase().replace('’', "'");
+    let item = name(&card.id).to_lowercase().replace('’', "'");
+    let named = names(&line, &item);
+    let visible = subject(context, &entity.id).is_some();
+    if named {
+        return visible;
+    }
+    if other_items(context, card)
+        .iter()
+        .any(|other| names(&line, other))
+    {
+        return false;
+    }
+    !kind(&card.id, "item")
+        || !visible
+        || (card.from != context.location
+            && card.from == entity.id
+            && super::conversation::heard(context, entity)
+                .is_some_and(|heard| names(&heard.text.to_lowercase(), &item)))
 }
 
 pub(super) fn reserved_names(context: &Context, speaker: &str) -> Vec<&'static String> {
@@ -54,7 +192,9 @@ pub(super) fn reserved_names(context: &Context, speaker: &str) -> Vec<&'static S
         .card_exchange
         .iter()
         .filter(|card| card.from == speaker || card.to == speaker)
+        .filter(|card| kind(&card.from, "avatar") || subject(context, speaker) == Some(&card.id))
         .flat_map(CardExchangeItem::ids)
+        .filter(|id| !context.covered.contains(id) && !context.concealed.contains(id))
         .filter_map(|id| map.get_key_value(id).map(|(key, _)| key))
         .collect()
 }
@@ -114,5 +254,58 @@ mod tests {
             {"from":"vale","to":"moth","kind":"topic","id":"station"}
         ]));
         assert!(!validate(&crowded));
+    }
+
+    #[test]
+    fn both_voices_follow_the_revealed_request_instead_of_a_held_item() {
+        use super::super::{conversation, entity, messages, Check, Part};
+        let mut c: Context = serde_json::from_value(json!({
+            "revision":26,"turn":26,"location":"willows-thicket","focus":null,
+            "speakers":["vale","willows-vodnik"],"action":"Vale has a conversation with The Vodník.",
+            "entities":[
+                {"id":"vale","facts":[],"memories":[],"perception":{"changes":[]}},
+                {"id":"willows-vodnik","facts":["Holding: The Swede's Map."],"memories":[],"perception":{"changes":[]}},
+                {"id":"willows-thicket","facts":[],"memories":[]}
+            ],
+            "outcome":{"card":{"kind":"talk","target":"willows-vodnik"},
+                "avatars":[{"id":"vale","location":"willows-thicket","holding":[]},
+                {"id":"willows-vodnik","location":"willows-thicket","holding":["willows-map"],"heldItem":"willows-map"}],
+                "items":[{"id":"willows-map","holder":"willows-vodnik","location":"willows-thicket"}]},
+            "cardExchange":[
+                {"from":"willows-vodnik","to":"vale","kind":"rumour","id":"willows-map"},
+                {"from":"willows-vodnik","to":"vale","kind":"want","owner":"willows-vodnik","id":"willows-pipe","targetKind":"item"}
+            ]
+        })).unwrap();
+        for id in ["vale", "willows-vodnik"] {
+            let prompt = messages(&c, entity(&c, id), Part::Line);
+            assert!(prompt.assistant.contains("The Swede's Pipe"), "{prompt:?}");
+            assert!(!prompt.assistant.contains("Map"), "{prompt:?}");
+        }
+        let vale = entity(&c, "vale");
+        let check = Check::new(&c, vale, Part::Line);
+        let question = "What do you need the pipe for?";
+        assert!(check.for_publication(question, true).is_ok());
+        for line in [
+            "That map won’t open the willow-choked road, Vodník.",
+            "Rivers keep talking, but the news is poor.",
+        ] {
+            assert_eq!(check.for_publication(line, true), Err("card subject"));
+        }
+        let next = conversation::with_line(&c, "vale", question).unwrap();
+        let reply = Check::new(&next, entity(&next, "willows-vodnik"), Part::Line);
+        assert!(reply
+            .for_publication("It reminds me of home.", true)
+            .is_ok());
+        assert_eq!(
+            reply.for_publication("The Swede's Map won't speak for itself.", true),
+            Err("card subject")
+        );
+        c.concealed.push("willows-pipe".into());
+        let vale = entity(&c, "vale");
+        assert!(!format!("{:?}", messages(&c, vale, Part::Line)).contains("Pipe"));
+        assert!(!on_topic(&c, vale, question));
+        c.concealed.clear();
+        c.card_exchange[1].owner = Some("keeper".into());
+        assert_eq!(subject(&c, "vale"), None);
     }
 }

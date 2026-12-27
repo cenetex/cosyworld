@@ -82,14 +82,15 @@ pub(super) fn append_blocks(
         .map(|line| (Section::Directions, line))
         .chain(custody::hand(context, id).map(|line| (Section::Now, line)))
         .chain(directions)
-        .chain(lines(context, entity, p))
         .collect();
-    for block in [memory, present] {
-        if !block.is_empty() {
-            view.push((Section::Now, String::new()));
-            view.extend(block);
-        }
+    if !memory.is_empty() {
+        view.push((Section::Now, String::new()));
+        view.extend(memory);
     }
+    view.push((Section::Now, String::new()));
+    view.extend(present);
+    super::card_exchange::focus(context, entity, view);
+    view.extend(lines(context, entity, p));
 }
 
 pub(super) fn valid(context: &Context, p: &Perception) -> bool {

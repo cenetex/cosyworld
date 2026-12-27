@@ -100,9 +100,8 @@ impl Miss {
     pub(super) fn of(reason: &'static str) -> Self {
         match reason {
             "empty" => Self::Failed,
-            "repeat" | "refused gift" | "custody" | "talk narration" | "observable_state" => {
-                Self::RetryableResponse(Some(reason))
-            }
+            "repeat" | "refused gift" | "custody" | "talk narration" | "observable_state"
+            | "card subject" | "atmosphere" => Self::RetryableResponse(Some(reason)),
             _ => Self::Blocked,
         }
     }

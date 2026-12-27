@@ -251,6 +251,7 @@ export function speechOccasions(world, cast) {
       ...voices.filter((id) => id !== actor),
     ].slice(0, focus && scenery ? 2 : 3),
     ...(focus && queue.has(focus) && { focus }),
+    ...(placeReveal && scenery && { placeRequest: placeItem }),
     scenery,
   };
 }
