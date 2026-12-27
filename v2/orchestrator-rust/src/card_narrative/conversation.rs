@@ -1,10 +1,4 @@
-//! A spoken line is a moment in a conversation (owner, 2026-11-02). My own
-//! first-person view is my assistant turn, with no instructions: who I am,
-//! where I am, what I hold and know, and the talk I remember (2026-11-03: a
-//! view in the system or user turn read as someone else's "I"). The user
-//! turn is only the line I answer. No cue ("Vale:") and no scene scaffold
-//! reach it, so a chat-tuned model answers a person, the view stays out of
-//! the reply, and the words are stable across attempts.
+//! A speaker’s view and the words they answer are separate chat turns.
 #[path = "station_talk.rs"]
 pub(super) mod station_talk;
 use super::{
@@ -263,7 +257,10 @@ pub(super) fn applies(context: &Context, entity: &Entity, part: Part) -> bool {
 pub(super) fn heard<'a>(context: &'a Context, entity: &Entity) -> Option<&'a SpokenLine> {
     // Exchange contexts contain prior-turn speech only; fresh line chaining
     // belongs to Talk. Keep old promises in chat(), not as this play's result.
-    if context.no_fresh_opener || custody::exchange(context, &entity.id) {
+    if context.no_fresh_opener
+        || custody::exchange(context, &entity.id)
+        || super::card_exchange::opener(context, &entity.id)
+    {
         return None;
     }
     if let Some(partner) = context
@@ -780,6 +777,9 @@ pub(super) const FOLLOW_UP: &str =
 fn system(context: &Context, entity: &Entity) -> String {
     let voice = super::system_voice(entity, Part::Line);
     if voice.starts_with("You are ") {
+        if let Some(direction) = super::card_exchange::direct(context, entity, &voice) {
+            return direction;
+        }
         let actor = super::grounding::acting_avatar(context);
         let talk = context.outcome.as_ref().filter(|o| {
             !context.channel
@@ -814,7 +814,7 @@ pub(super) fn messages(context: &Context, entity: &Entity) -> super::Prompt {
     ]
     .join("\n\n");
     let lone = lone(context, entity);
-    let mut system = if lone {
+    let mut system = if lone && !super::card_exchange::opener(context, &entity.id) {
         super::system_voice(entity, Part::Line)
     } else {
         system(context, entity)
@@ -837,9 +837,10 @@ pub(super) fn messages(context: &Context, entity: &Entity) -> super::Prompt {
     }
     super::Prompt {
         system,
-        lead: match lone {
-            true => place(context, &assistant),
-            false => String::new(),
+        lead: if lone {
+            place(context, &assistant)
+        } else {
+            String::new()
         },
         assistant,
         user: user(context, entity),

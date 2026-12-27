@@ -1038,11 +1038,7 @@ async fn speak_with_delivery(
         part,
     );
     if part == Part::Line {
-        check.limit = settings.line_limit;
-        if kind(id, "location") {
-            check.limit = check.limit.min(180);
-            check.sentences = if atmosphere::narrator(id) { 3 } else { 1 };
-        }
+        check.limit = check.limit.min(settings.line_limit);
     }
     let call = voice_metrics::Call::new(
         id,

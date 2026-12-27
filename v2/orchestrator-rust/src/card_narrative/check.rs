@@ -43,6 +43,10 @@ impl<'a> Check<'a> {
         system: &'s str,
         rejection: Option<&'static str>,
     ) -> std::borrow::Cow<'s, str> {
+        if rejection == Some("card subject") {
+            return format!("{system} Stay with the current request. Leave other belongings out.")
+                .into();
+        }
         if self.part != Part::Line
             || self.context.channel
             || self
@@ -80,7 +84,11 @@ impl<'a> Check<'a> {
     }
 
     pub(super) fn new(context: &'a Context, entity: &'a Entity, part: Part) -> Self {
-        let (limit, sentences) = part.limits();
+        let (limit, sentences) = if part == Part::Line && kind(&entity.id, "location") {
+            (180, 1)
+        } else {
+            part.limits()
+        };
         let own = name(&entity.id);
         let prompt: Vec<String> = transcript(context, entity, part)
             .lines()
@@ -199,6 +207,13 @@ impl<'a> Check<'a> {
         finished: bool,
     ) -> Result<DeliveryVerdict, &'static str> {
         let result = self.verdict_with_delivery(raw, finished)?;
+        if self.part == Part::Line
+            && self.entity.poem.is_none()
+            && self.expression == expression::Mode::Speech
+            && !super::card_exchange::on_topic(self.context, self.entity, &result.0)
+        {
+            return Err("card subject");
+        }
         if self.part == Part::Line
             && !self.context.channel
             && !kind(&self.entity.id, "avatar")
@@ -532,12 +547,14 @@ impl<'a> Check<'a> {
             );
             kept = text.trim_matches(quotes).to_string();
         }
-        flag(
-            kind(&self.entity.id, "location") && !atmosphere::consistent(&kept, &self.entity.id),
-            "atmosphere",
-        );
         if !bounded(&kept, self.limit) {
             return Err("shape");
+        }
+        if self.part == Part::Line
+            && kind(&self.entity.id, "location")
+            && ((broken && kept_said.is_empty()) || !atmosphere::consistent(&kept, &self.entity.id))
+        {
+            return Err("atmosphere");
         }
         let talk = self
             .context

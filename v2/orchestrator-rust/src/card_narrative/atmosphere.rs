@@ -1,20 +1,20 @@
 //! Occasional place captions share scene facts while characters keep dialogue.
-use super::{mentions, name, observations, profiles, Context, Entity};
+use super::{card_exchange, mentions, name, observations, profiles, Context, Entity};
 
 pub(super) fn legacy_scenery() -> bool {
     true
 }
 
 /// A place whose pack gives it a `voice` narrates in its own first person.
-pub(super) fn narrator(id: &str) -> bool {
+fn narrator(id: &str) -> bool {
     profiles()[id]["voice"].is_string()
 }
 
 pub(super) fn voice(id: &str) -> String {
-    profiles()[id]["voice"]
+    let voice = profiles()[id]["voice"]
         .as_str()
-        .unwrap_or("An atmospheric caption: one sentence.")
-        .into()
+        .unwrap_or("An atmospheric caption in the third person.");
+    format!("{voice} One sensory detail from this scene in a single sentence of 5 to 10 words.")
 }
 
 pub(super) fn transcript(context: &Context, entity: &Entity) -> String {
@@ -41,14 +41,26 @@ pub(super) fn transcript(context: &Context, entity: &Entity) -> String {
             lines.push(text.into());
         }
     }
-    if let Some(previous) = &entity.previous {
+    if let Some(target) = card_exchange::subject(context, &entity.id) {
+        lines.push(format!(
+            "The card asks for {}. The image names the missing object and shows the space waiting for it.",
+            name(target)
+        ));
+    } else if let Some(previous) = entity.previous.as_deref().filter(|text| short(text)) {
         lines.push(format!("Earlier atmosphere: {previous}"));
     }
     lines.push(format!("{own}:"));
     super::person::moments(&lines.join("\n"))
 }
 
+fn short(text: &str) -> bool {
+    text.split_whitespace().nth(12).is_none()
+}
+
 pub(super) fn consistent(text: &str, id: &str) -> bool {
+    if !short(text) {
+        return false;
+    }
     let banned: &[&str] = if narrator(id) {
         &["you", "your", "yours"]
     } else {
@@ -76,6 +88,59 @@ pub(super) fn consistent(text: &str, id: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn places_publish_only_one_short_image() {
+        use super::super::{messages, tests, Check, Part};
+        for (place, line) in [
+            (
+                "ratiradio-dispatch-window",
+                "The clock ticks behind wired glass.",
+            ),
+            ("willows-thicket", "Our roots drink the rain."),
+        ] {
+            let mut c = tests::context();
+            c.location = place.into();
+            c.entities[1].id = c.location.clone();
+            let place = &c.entities[1];
+            let prompt = messages(&c, place, Part::Line);
+            assert!(prompt.system.contains("5 to 10 words"));
+            let check = Check::new(&c, place, Part::Line);
+            for finished in [true, false] {
+                let two = format!("{line} The wind rises.");
+                assert_eq!(check.for_publication(&two, finished).unwrap().0, line);
+                let long = "The clock without numbers keeps its own hours over the wired glass, and the empty desk beyond the hatch holds the night shift alone.";
+                assert_eq!(check.for_publication(long, finished), Err("atmosphere"));
+            }
+        }
+    }
+
+    #[test]
+    fn a_place_reveal_evicts_the_previous_caption() {
+        use super::super::{messages, tests, Check, Part};
+        use serde_json::json;
+        let mut c = tests::context();
+        c.location = "ratiradio-dispatch-window".into();
+        c.speakers = vec!["vale".into()];
+        c.focus = None;
+        c.entities[1].id = c.location.clone();
+        c.entities[1].previous = Some("The clock ticks behind wired glass.".into());
+        let mut outcome = tests::solo_departure();
+        outcome.avatars[0].location = c.location.clone();
+        c.outcome = Some(outcome);
+        c.card_exchange = serde_json::from_value(json!([{
+            "from": c.location, "to": "vale", "kind": "want",
+            "owner": c.location, "id": "ratiradio-thermos", "targetKind": "item"
+        }]))
+        .unwrap();
+        let place = &c.entities[1];
+        let prompt = messages(&c, place, Part::Line);
+        assert!(prompt.user.contains("The card asks for Thermos."));
+        assert!(!prompt.user.contains("Earlier atmosphere"));
+        let check = Check::new(&c, place, Part::Line);
+        let line = "An empty shelf waits for the Thermos.";
+        assert_eq!(check.for_publication(line, true).unwrap().0, line);
+    }
 
     #[test]
     fn captions_stay_with_physical_details() {

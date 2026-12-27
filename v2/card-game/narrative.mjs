@@ -875,6 +875,12 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
   const talk = actionEntry?.verb === "talk" ? actionEntry :
     eventEntries.find(e => e.verb === "talk" && e.targetId === currentActor(world));
   const cardExchange = cardExchangeOf(talk);
+  const item = occasionState.placeRequest;
+  if (item && visible.scenery && !visible.covered?.includes(item) && !visible.concealed?.includes(item)) {
+    cardExchange.unshift({ from: location, to: currentActor(world), kind: "want", id: item,
+      owner: location, targetKind: "item" });
+    cardExchange.length = Math.min(cardExchange.length, 6);
+  }
   return cardExchange.length ? { ...visible, cardExchange } : visible;
 }
 

@@ -182,7 +182,12 @@ it("teaches its card to a player who plays while standing in it, not on arrival"
   const s = scarfAway();
   expect(knowsFact(s, "vale", id)).toBe(false);
   const stood = act(s, "wait");
-  expect(narrativeContext(stood)).toMatchObject({ location: STATION, scenery: true, focus: null });
+  expect(narrativeContext(stood)).toMatchObject({
+    location: STATION, scenery: true, focus: null,
+    cardExchange: [{ from: STATION, to: "vale", owner: STATION, kind: "want", id: SCARF, targetKind: "item" }],
+  });
+  expect(narrativeContext(stood, null, id => id === STATION).cardExchange).toBeUndefined();
+  expect(narrativeContext(act(stood, "wait")).cardExchange).toBeUndefined();
   expect(narrativeContext(stood, null, id => id === STATION).scenery).toBe(false);
   expect(narrativeContext(act(stood, "wait")).scenery).toBe(false);
   expect(stood.knowledge.facts[id]).toMatchObject({
