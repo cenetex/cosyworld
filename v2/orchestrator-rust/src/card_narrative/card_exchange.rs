@@ -121,7 +121,7 @@ pub(super) fn direct(context: &Context, entity: &Entity, voice: &str) -> Option<
             "Ask one short question about {item}. Use its name. You haven't agreed to help."
         ),
         Some(_) if answering_item(context, entity, card) => format!(
-            "Refer to it by pronoun. Give one small desire in your own voice. Five to eight words. {}",
+            "Use I, me or my. Tell them what you personally long for. Leave other people out. Five to eight words. {}",
             super::conversation::ANSWER_TALK
         ),
         Some(item) if super::conversation::heard(context, entity).is_some() => format!(
@@ -169,6 +169,17 @@ pub(super) fn focus(context: &Context, entity: &Entity, view: &mut Vec<(Section,
         !others.iter().any(|item| mentions(&text, item))
     });
     if topic.is_some() && kind(&card.id, "item") {
+        if answering_item(context, entity, card) {
+            if let Some(likes) = profiles()[&entity.id]["likes"]
+                .as_str()
+                .filter(|text| bounded(text, 140) && super::named_spans(text).is_empty())
+            {
+                view.push((
+                    Section::Inner,
+                    format!("I'm drawn to {}.", likes.to_lowercase()),
+                ));
+            }
+        }
         if let Some(description) = profiles()[&card.id]["text"]
             .as_str()
             .and_then(|text| text.split([',', '.']).next())
@@ -256,7 +267,7 @@ pub(super) fn on_topic(context: &Context, entity: &Entity, text: &str) -> bool {
         };
     }
     if answering_item(context, entity, card) {
-        return !mentions(&line, &item);
+        return !mentions(&line, &item) && super::grounding::first_person(&line);
     }
     named
 }
@@ -306,7 +317,7 @@ pub(super) fn recover(
     } else if answering_item(context, speaker, card) {
         [
             "Will you bring it to me?".into(),
-            "Keep an eye out for it?".into(),
+            "Could you find it for me?".into(),
         ]
     } else {
         let object = object?;
@@ -444,7 +455,19 @@ mod tests {
             assert_eq!(check.for_publication(line, true), Err("card subject"));
         }
         let next = conversation::with_line(&c, "vale", question).unwrap();
+        let prompt = messages(&next, entity(&next, "willows-vodnik"), Part::Line);
+        assert!(prompt.assistant.contains("tobacco"), "{prompt:?}");
         let reply = Check::new(&next, entity(&next, "willows-vodnik"), Part::Line);
+        assert_eq!(
+            reply.for_publication(
+                "Because a drowned man still puffs it, and it soothes him.",
+                true
+            ),
+            Err("card subject")
+        );
+        assert!(reply
+            .for_publication("I miss the smell of tobacco.", true)
+            .is_ok());
         assert!(reply
             .for_publication("It reminds me of home.", true)
             .is_ok());
