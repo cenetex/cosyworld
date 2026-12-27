@@ -448,6 +448,9 @@ pub(super) fn user(context: &Context, entity: &Entity) -> String {
             format!("You face {} again. {FACE}", name(&line.actor_id))
         }
         Some(line) => format!("{} says, “{}”", name(&line.actor_id), line.text),
+        None if super::card_exchange::opener(context, &entity.id) => {
+            super::card_exchange::question(context, entity)
+        }
         None if lone(context, entity) => alone(context, entity),
         None => facing(context, entity).map_or_else(
             || crate::ai_gateway::SILENCE.into(),
@@ -771,8 +774,6 @@ const NANO_DELIVERY: &str = "Say your line. If delivery matters, you can start w
 pub(super) const FOLLOW_UP: &str =
     "You wait a moment. What do you add to what you just said? One short sentence.";
 
-/// Who I am, then the one command, for a speaking voice. A body-language or
-/// emoji voice keeps its own reply shape.
 fn system(context: &Context, entity: &Entity) -> String {
     let voice = super::system_voice(entity, Part::Line);
     if voice.starts_with("You are ") {

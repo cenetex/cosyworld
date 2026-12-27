@@ -183,7 +183,7 @@ it("teaches its card to a player who plays while standing in it, not on arrival"
   expect(knowsFact(s, "vale", id)).toBe(false);
   const stood = act(s, "wait");
   expect(narrativeContext(stood)).toMatchObject({
-    location: STATION, scenery: true, focus: null,
+    location: STATION, scenery: true, focus: null, speakers: [],
     cardExchange: [{ from: STATION, to: "vale", owner: STATION, kind: "want", id: SCARF, targetKind: "item" }],
   });
   expect(narrativeContext(stood, null, id => id === STATION).cardExchange).toBeUndefined();

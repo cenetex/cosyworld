@@ -43,6 +43,9 @@ impl<'a> Check<'a> {
         system: &'s str,
         rejection: Option<&'static str>,
     ) -> std::borrow::Cow<'s, str> {
+        if rejection.is_some() && kind(&self.entity.id, "location") {
+            return format!("{system} Use six words. One concrete image. No characters.").into();
+        }
         if rejection == Some("card subject") {
             return format!("{system} Stay with the current request. Leave other belongings out.")
                 .into();

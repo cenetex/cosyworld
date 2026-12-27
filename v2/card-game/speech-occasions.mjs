@@ -225,7 +225,7 @@ export function speechOccasions(world, cast) {
     want_met: roles.met.length > 0,
     long_rest: waited && cast.rest === "long",
     first_wait:
-      verb === "wait" &&
+      !placeReveal && verb === "wait" &&
       !played.sleep &&
       !played.guards &&
       visitSpeech(world, actor).turn === world.turn,
