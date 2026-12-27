@@ -39,6 +39,16 @@ describe("shared speech from an occasion's own voices", () => {
   });
   const pip = { actorId: "moth", entityId: "moth", text: "Keep your threats." };
 
+  it("discards imported speaker permissions and plans the next play afresh", () => {
+    const save = scene();
+    save.speechVoices = { rue: ["rue"], vale: ["moth"] };
+    const { world } = dispatchShared({ op: "create", save });
+    expect(world).not.toHaveProperty("speechVoices");
+    const next = played(world, "threaten", "moth");
+    expect(next.speechVoices).toEqual({ rue: ["moth"] });
+    expect(dispatchShared(request(next, [pip])).lines).toHaveLength(1);
+  });
+
   it("publishes Pip's lone reply when Rue squares up to him", () => {
     expect(speech.threatened).toEqual(["target"]);
     const result = dispatchShared(
