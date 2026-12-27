@@ -189,7 +189,10 @@ describe("speech occasions", () => {
       });
       expect(result.ok).toBe(true);
       world = result.world;
-      expect(world.speechVoices.vale).toEqual(speakers);
+      const focus = kind === "take" ? "lamp" : null;
+      expect(world.speechVoices.vale).toEqual(focus ? [...speakers, focus] : speakers);
+      expect(narrativeContext(world).focus).toBe(focus);
+      expect(narrativeContext(world, action, id => id === "lamp").focus).toBeNull();
       expect(occasions(world).speakers).toEqual(speakers);
     }
   });

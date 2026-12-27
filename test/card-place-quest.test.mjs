@@ -1,5 +1,6 @@
 import { expect, it, vi } from "vitest";
 import "./helpers/still-cast.mjs";
+import { narrativeContext } from "../v2/card-game/narrative.mjs";
 vi.mock("../v2/card-game/packs.json", async (original) => {
   const compiled = structuredClone((await original()).default);
   const { sampleSource } = await import("../v2/card-game/authoring-sample.mjs");
@@ -181,6 +182,9 @@ it("teaches its card to a player who plays while standing in it, not on arrival"
   const s = scarfAway();
   expect(knowsFact(s, "vale", id)).toBe(false);
   const stood = act(s, "wait");
+  expect(narrativeContext(stood)).toMatchObject({ location: STATION, scenery: true, focus: null });
+  expect(narrativeContext(stood, null, id => id === STATION).scenery).toBe(false);
+  expect(narrativeContext(act(stood, "wait")).scenery).toBe(false);
   expect(stood.knowledge.facts[id]).toMatchObject({
     text: "The Keeper's Station wants Blue scarf back.",
     source: { kind: "quest", actorId: STATION, locationId: STATION, witnesses: ["vale"] },

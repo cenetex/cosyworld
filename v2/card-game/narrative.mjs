@@ -504,7 +504,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
     : quietAlone(world, cast, occasionState)
       ? []
       : occasionState.speakers;
-  const scenery = original ? original.scenery : occasionState.scenery;
+  const { scenery, focus } = original || occasionState;
   const battle = battleEvents(world, played);
   const resting =
     played?.verb !== "claim" &&
@@ -582,7 +582,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
     outcome: turnOutcome(world, occasionState.talkFrom),
     location,
     scenery,
-    focus: ids.includes(original ? original.focus : occasionState.focus) ? (original || occasionState).focus : null,
+    focus: ids.includes(focus) ? focus : null,
     speakers,
     ...(occasion ? { occasion } : {}),
     resting,

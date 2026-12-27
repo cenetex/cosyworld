@@ -99,6 +99,7 @@ export const SPEECH_OCCASIONS = [
   "long_rest",
   "first_wait",
   "new_place",
+  "reveal",
 ];
 
 function firstArrival(world, location) {
@@ -186,6 +187,12 @@ export function speechOccasions(world, cast) {
     : closedNow(actor)
       ? Object.keys(world.actors).filter(closedNow)
       : [];
+  const item = placeReveal ? placeItem :
+    verb === "talk" ? revealed.find(card => card.kind === "want")?.id :
+    verb === "take" ? played.itemId : null;
+  const focus = !conflict && played?.accepted !== false && item &&
+    cast.ids.includes(item) && cast.localItems.includes(item) &&
+    [actor, cast.location].includes(world.items[item]?.holder) ? item : null;
   const roles = {
     actor: [actor],
     target: [target],
@@ -204,7 +211,8 @@ export function speechOccasions(world, cast) {
           (e) => e.verb === "want_met" && e.actorId === actor && e.ownerId === id,
         ),
     ),
-    place: [],
+    place: [cast.location],
+    source: [focus, placeReveal && cast.location],
   };
   const meets = {
     opening: world.turn === (world.began ?? 0),
@@ -223,33 +231,27 @@ export function speechOccasions(world, cast) {
       !played.guards &&
       visitSpeech(world, actor).turn === world.turn,
     new_place: firstArrival(world, cast.location),
+    reveal: Boolean(focus || placeReveal),
   };
   // A defeat has exactly one voice.
   const occasions = meets.defeat
     ? ["defeat"]
     : SPEECH_OCCASIONS.filter((name) => meets[name]);
   const named = occasions.flatMap((name) => speech[name] || []);
-  const voices = [
-    ...new Set(named.flatMap((role) => roles[role] || [])),
-  ].filter(
+  const queue = new Set(named.flatMap((role) => roles[role] || []));
+  const scenery = queue.has(cast.location);
+  const voices = [...queue].filter(
     (id) => id && cast.ids.includes(id) && profiles[id]?.kind === "avatar",
   );
-  const scenery = named.includes("place") || Boolean(placeReveal && !meets.defeat);
-  const item = placeReveal ? placeItem :
-    verb === "talk" ? revealed.find(card => card.kind === "want")?.id :
-    verb === "take" ? played.itemId : null;
-  const focus = !meets.defeat && !conflict && played?.accepted !== false && item &&
-    cast.ids.includes(item) && cast.localItems.includes(item) &&
-    [actor, cast.location].includes(world.items[item]?.holder) ? item : null;
   return {
-    occasion: occasions[0] || (focus || scenery ? "action" : null),
+    occasion: occasions[0] || null,
     ...(hailed && meets.talk && !meets.defeat && { talkFrom: hailed }),
     // The player's avatar speaks first, so a waiting avatar can reflect.
     speakers: [
       ...voices.filter((id) => id === actor),
       ...voices.filter((id) => id !== actor),
     ].slice(0, focus && scenery ? 2 : 3),
-    ...(focus && { focus }),
+    ...(focus && queue.has(focus) && { focus }),
     scenery,
   };
 }

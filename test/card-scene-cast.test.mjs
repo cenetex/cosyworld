@@ -106,7 +106,10 @@ it("selects the same cast, speakers and remembered events as the narrative", () 
     expect(cast.location).toBe(told.location);
     // The narrative voices only the play's speech occasions, from this cast.
     for (const id of told.speakers) expect(cast.ids).toContain(id);
-    expect(told.focus).toBeNull();
+    if (told.focus) {
+      expect(cast.localItems).toContain(told.focus);
+      expect(cast.ids).toContain(told.focus);
+    }
     expect([null, cast.resting]).toContain(told.resting);
     expect(cast.ids).toEqual(told.entities.map((e) => e.id));
     expect(sceneChanges(world)).toEqual(stagedChanges(world));

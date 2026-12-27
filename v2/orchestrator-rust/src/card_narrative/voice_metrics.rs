@@ -161,7 +161,7 @@ const PLAYS: [&str; 21] = [
 ];
 
 /// The narrator's fixed speech occasions (narrative.mjs `SPEECH_OCCASIONS`).
-const OCCASIONS: [&str; 14] = [
+const OCCASIONS: [&str; 15] = [
     "talk",
     "refused",
     "want_met",
@@ -175,6 +175,7 @@ const OCCASIONS: [&str; 14] = [
     "first_wait",
     "action",
     "new_place",
+    "reveal",
     "opening",
 ];
 
