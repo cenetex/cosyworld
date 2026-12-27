@@ -60,7 +60,7 @@ describe("locked boxes", () => {
       world.packs["greek-drama"].scope = "full";
       world.actors.vale.place = "greek-battlefield";
       expect(lockedQuest(world, "greek-polynices-hollow", () => true)).toEqual({
-        text: "Talk with Polynices' Shade",
+        text: "Meet Polynices' Shade",
         cards: [],
       });
       // The Shade is not yet met: the lock does not name him.
@@ -175,7 +175,7 @@ describe("locked boxes", () => {
       ];
       const saved = JSON.stringify(world);
       expect(lockedQuest(world, "greek-polynices-hollow", () => true)).toEqual({
-        text: "Talk with Polynices' Shade",
+        text: "Meet Polynices' Shade",
         cards: [],
       });
       expect(questsOf(world, "mara")).toEqual([]);
