@@ -212,6 +212,11 @@ mod tests {
                 .0,
             "The tide sounds close."
         );
+        let looped = "I'll let Pip walk beside me. I'll let Pip walk beside me, then. I'll let Pip walk beside me, and I'll keep the lamp.";
+        assert_eq!(
+            check.verdict(looped, true).unwrap().0,
+            "I'll let Pip walk beside me."
+        );
         for fresh in [
             "Why are you guarding that oil?",
             "Do you have the bell?",
