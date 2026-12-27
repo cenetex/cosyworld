@@ -1,4 +1,5 @@
-use crate::ai_gateway::{request_voice_completion, AiConfig, ChatCompletionRequest, ModelCapability};
+use crate::ai_gateway::ModelCapability;
+use crate::ai_gateway::{request_voice_completion, AiConfig, ChatCompletionRequest};
 use crate::rate_limit::{RateLimit, RateLimiter};
 use crate::routes::signed_envelope::Envelope;
 use axum::{
@@ -158,10 +159,7 @@ const PER_HOUR: RateLimit = RateLimit {
     max_hits: 1200,
     window: Duration::from_secs(3600),
 };
-/// Model requests in flight across all clients. Scenes wait on the provider,
-/// not the CPU, and the hourly budgets above bound spend, so four slots on
-/// the one Fly machine cost no more than two did while turning fewer
-/// simultaneous players away (#2016).
+/// Four concurrent requests keep scenes moving within the hourly budget (#2016).
 const TOTAL_CONCURRENCY: usize = 4;
 /// Reflections keep their own two slots: they never delay a line.
 const REFLECTION_CONCURRENCY: usize = 2;
