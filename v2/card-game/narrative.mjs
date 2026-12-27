@@ -508,7 +508,7 @@ export function narrativeContext(world, action = null, isCovered = null, remaini
   const battle = battleEvents(world, played);
   const resting =
     played?.verb !== "claim" &&
-    (!speakers.length || speakers[0] === cast.resting)
+    ((!speakers.length && !scenery && !focus) || speakers[0] === cast.resting)
       ? cast.resting
       : null;
   const rest = resting ? cast.rest : null;
