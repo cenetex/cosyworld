@@ -64,12 +64,18 @@ pub(super) fn on_subject(text: &str, item_name: &str) -> bool {
     let Some((before, after)) = line.trim_end_matches(['.', '!', '…']).split_once(noun) else {
         return false;
     };
-    if mentions(after, noun) {
+    let head = noun.split_whitespace().next_back().unwrap_or(noun);
+    if [head, "it", "its"]
+        .iter()
+        .any(|word| mentions(after, word) || mentions(before, word))
+    {
         return false;
     }
     let before = before.strip_suffix("the ").unwrap_or(before);
     match before {
-        "without " => after.starts_with(", "),
+        "without " => after
+            .strip_prefix(", ")
+            .is_some_and(|tail| tail.split_whitespace().count() >= 2),
         "" => [" is missing", " is gone", " is absent"]
             .iter()
             .any(|relation| {
@@ -165,6 +171,8 @@ mod tests {
         let check = Check::new(&c, place, Part::Line);
         let line = "An empty shelf waits for the Thermos.";
         assert_eq!(check.for_publication(line, true).unwrap().0, line);
+        let recovered = card_exchange::recover(&c, &c.location, 240).unwrap();
+        assert!(on_subject(&recovered.text, "Thermos"));
         for finished in [true, false] {
             for text in [
                 "Thermos left alone on an empty shelf.",
@@ -172,6 +180,8 @@ mod tests {
                 "The Thermos is missing its lid.",
                 "Without the mug, the Thermos rattles.",
                 "Without the Thermos, the Thermos rattles.",
+                "Without the Thermos, it sits on a shelf.",
+                "The Thermos is gone, but it's right here.",
             ] {
                 assert_eq!(
                     check.for_publication(text, finished),
