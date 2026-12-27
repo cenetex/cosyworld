@@ -51,7 +51,8 @@ mod elysium;
 #[path = "card_narrative/entity_profiles.rs"]
 mod entity_profiles;
 #[cfg(test)]
-use entity_profiles::{base_profiles, i_am, kind, name, names, own_i_am, profiles, seed_sentence};
+use entity_profiles::i_am;
+use entity_profiles::{base_profiles, kind, name, names, own_i_am, profiles, seed_sentence};
 pub(crate) use entity_profiles::{check_profiles, known_card, profiles as shared_profiles};
 #[path = "card_narrative/expression.rs"]
 mod expression;
@@ -161,7 +162,6 @@ const PER_HOUR: RateLimit = RateLimit {
 };
 /// Four concurrent requests keep scenes moving within the hourly budget (#2016).
 const TOTAL_CONCURRENCY: usize = 4;
-/// Reflections keep their own two slots: they never delay a line.
 const REFLECTION_CONCURRENCY: usize = 2;
 /// A full server or this client's own unfinished scene clears in seconds, so
 /// the client may retry once its short Retry-After passes. The minute and
