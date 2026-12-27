@@ -201,6 +201,14 @@ impl<'a> Check<'a> {
         let result = self.verdict_with_delivery(raw, finished)?;
         if self.part == Part::Line
             && !self.context.channel
+            && !kind(&self.entity.id, "avatar")
+            && (result.1.contains(&"observable_state")
+                || !observations::talk_matches(&result.0, self.context, &self.entity.id))
+        {
+            return Err("observable_state");
+        }
+        if self.part == Part::Line
+            && !self.context.channel
             && self
                 .context
                 .outcome

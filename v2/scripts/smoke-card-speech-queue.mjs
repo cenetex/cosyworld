@@ -233,7 +233,7 @@ try {
         localStorage.removeItem("cosyworld.reflected-shore.v1.local-queue.reading");
       }, encodeSave(legacy));
       await open(local, `${origin}/?table=local-queue`);
-      assert.equal(await front(local), text.skull, "An older save resumes the latest visible reply.");
+      assert.equal(await front(local), "Moonlight falls across the pawprints.", "An older save resumes the latest visible place voice.");
       await settleHand(local);
       assert.equal(await local.evaluate(() => window.speechQueueRequests), 0, "Completed movement-only words are reused on reload.");
       await local.screenshot({ path: new URL(`local-${stream}-${width}.png`, output).pathname });

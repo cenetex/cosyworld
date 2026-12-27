@@ -1323,7 +1323,7 @@ const {
     render();
   },
 });
-const packPrompt = () => sleepView.reading || document.body.dataset.cardSpread ? null : pendingPackPrompt();
+const packPrompt = () => exchange.active || sleepView.reading || document.body.dataset.cardSpread ? null : pendingPackPrompt();
 function choose(id) {
   if (finishCardReveal(id) || selectionBlocked()) return;
   questFan = null;

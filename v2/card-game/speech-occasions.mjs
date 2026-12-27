@@ -188,9 +188,7 @@ export function speechOccasions(world, cast) {
       ? Object.keys(world.actors).filter(closedNow)
       : [];
   const helping = verb === "assist" && world.actors[actor].levelQuest?.assist?.source;
-  const item = helping || (placeReveal ? placeItem :
-    verb === "talk" ? received.find(card => card.kind === "want")?.id :
-    verb === "take" ? played.itemId : null);
+  const item = helping || (verb === "take" ? played.itemId : null);
   const focus = !conflict && played?.accepted !== false && item &&
     cast.ids.includes(item) && cast.localItems.includes(item) &&
     [actor, cast.location].includes(world.items[item]?.holder) ? item : null;

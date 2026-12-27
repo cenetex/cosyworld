@@ -36,6 +36,12 @@ export const joinWants = (wants, say) =>
     })
     .join(" and ");
 
+export function questWords(want, known = () => true, options) {
+  if (want?.kind === "person" && (!want.step || want.step.verb === "talk"))
+    return want.target && known(want.target) ? `meet ${nameOf(want.target)}` : SEEK.person;
+  return wantWords(want, known, options);
+}
+
 export function wantWords(
   want,
   known = () => true,

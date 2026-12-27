@@ -335,6 +335,9 @@ pub(super) fn transcript_sections(
             lines.push((Section::Directions, text));
         }
     }
+    if part == Part::Line && context.focus.as_deref() == Some(id) && kind(id, "item") {
+        lines.push((Section::Directions, "I answer the last play in one short line, as the object I am. I stay in my present state. I invent no events or surroundings.".into()));
+    }
     // Spoken lines are not replayed to a speaker (#1537): the voice comes
     // from the authored idiolect, and `repeat` reads the
     // speaker's own recent lines server-side. Reflection still sees them.

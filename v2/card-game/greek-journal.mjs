@@ -106,7 +106,7 @@ function localLeads(world, actor, known) {
     let choice, text;
     if (act.kind === "talk") {
       choice = packTalkChoice(world, act);
-      text = `Talk to ${nameOf(act.target)}`;
+      text = `Meet ${nameOf(act.target)}`;
     } else if (act.kind === "give" && known(act.item)) {
       choice = packGiveChoice(world, act);
       text = `Give ${nameOf(act.item)} to ${nameOf(act.target)}`;
@@ -138,7 +138,7 @@ function followsAtKnownPlace(world, actor, c, { observed, events }, visited, kno
     !conditionsMet(world, PACK, c.requires, actor)) return "";
   const item = heldSlots(c.requires).flat().find((id) => world.items[id]?.holder === actor && known(id));
   if (c.on === "give" && !item) return "";
-  return `${item ? `Give ${nameOf(item)} to` : "Talk to"} ${nameOf(c.subject)} at ${nameOf(c.at)}`;
+  return `${item ? `Give ${nameOf(item)} to` : "Meet"} ${nameOf(c.subject)} at ${nameOf(c.at)}`;
 }
 
 export function greekJournal(world, actor, known) {

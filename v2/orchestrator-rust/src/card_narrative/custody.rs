@@ -199,6 +199,9 @@ pub(super) fn visible_item(context: &Context, speaker: &str, item: &str) -> bool
     {
         return false;
     }
+    if speaker == item && context.focus.as_deref() == Some(item) {
+        return true;
+    }
     context.outcome.as_ref().is_none_or(|outcome| {
         holder(outcome, item) == Some(speaker)
             || visible_holder(context, speaker, item).is_some()

@@ -88,6 +88,7 @@ export {
   conditionWords,
   joinWants,
   kindOf,
+  questWords,
   wantWords,
 } from "./world/want-words.mjs";
 export { BOARDY, boardyFacts } from "./boardyai.mjs";

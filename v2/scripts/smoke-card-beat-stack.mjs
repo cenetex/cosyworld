@@ -258,7 +258,7 @@ try {
             entries: input.entities.map(({ id }) => ({
               id,
               text:
-                (id === "vale" && itemReply) ||
+                ((id === "vale" || id === input.focus) && itemReply) ||
                 lines[id] ||
                 `${id} speaks on turn ${input.turn}.`,
             })),
@@ -280,13 +280,13 @@ try {
         [words, target],
       );
       const writing = motion !== "reduce" && !itemReplies;
-      const readItemReply = async (action) => {
+      const readItemReply = async (action, speaker = "Vale") => {
         await page.waitForFunction(
           (text) =>
             document.querySelector("#dialogue-text").textContent === text,
           itemReply,
         );
-        assert.equal(await front(), "Vale");
+        assert.equal(await front(), speaker);
         if (
           await page.locator('#dialogue-advance[data-revealing="true"]').count()
         )
@@ -588,7 +588,7 @@ try {
       );
       if (itemReplies) await page.locator("#live-line").click();
       // The front target finishes a new result in place; rereading keeps it whole.
-      itemReply = "I pick the bell up again and look at Pip.";
+      itemReply = "Pick me up and I might ring.";
       await clearSelection(page);
       await selectCard(page, "pond");
       await page.locator('#hand [data-card="bell"]').waitFor();
@@ -600,7 +600,7 @@ try {
         )
         .click();
       await page.keyboard.press("Escape");
-      if (itemReplies) await readItemReply(/took/u);
+      await readItemReply(/took/u, "Bell");
       await page.waitForFunction(() =>
         /took/u.test(document.querySelector("#beat-captions").textContent),
       );

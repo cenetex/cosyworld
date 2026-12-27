@@ -904,7 +904,7 @@ function journeyPlays(s, actor, offer, towardLight) {
         options.push({
           ...offer("talk", actor, null, shade,
             `${nameOf(actor)} talks with ${nameOf(shade)}.${request ? ` “${request}”` : ""}`, [shade]),
-          phase: "hear-shade", label: `Talk with ${nameOf(shade)}`,
+          phase: "hear-shade", label: `Meet ${nameOf(shade)}`,
         });
       }
       if (oblivionRoom(s, actor) === here) add("oblivion", here, "Step through the portal to oblivion");

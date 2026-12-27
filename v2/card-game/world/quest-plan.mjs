@@ -42,7 +42,7 @@ export function questPlan(s, actor, actions) {
   };
   const speak = target => {
     const talk = pick("talk", a => (!target || a.target === target) && !priorRefusal(s, actor, a));
-    return talk && advice(`Talk to ${nameOf(talk.target)}.`, talk);
+    return talk && advice(`Meet ${nameOf(talk.target)}.`, talk);
   };
   if (level.blocked) return roadClosed();
   if (level.locked && !level.assist) {

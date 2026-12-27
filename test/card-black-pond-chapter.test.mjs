@@ -96,14 +96,15 @@ function table(shared = false) {
           })
         : narrativeContext(world, action);
       expect(context.disclosures?.some(d => d.factId === fact)).toBeFalsy();
-      expect(context.speakers).toEqual([]);
+      expect(context.speakers).toEqual([vale, "moth"]);
+      expect(context.focus).toBeNull();
       expect(context.cardExchange).toEqual([{
         from: "moth", to: vale, kind: "want", owner: "keeper", id: "pond", targetKind: "place",
       }]);
       if (shared) {
         expect(() => request(vale, "speech", {
           room: context.location,
-          lines: [{ actorId: "moth", text: "The air has turned cool." }],
+          lines: [{ actorId: "keeper", text: "The air has turned cool." }],
         })).toThrow("Each voice the play named speaks once.");
       }
     },

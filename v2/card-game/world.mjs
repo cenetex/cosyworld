@@ -1,5 +1,5 @@
 import { recordElysiumEncounter, withElysiumPortraits } from "./elysium-models.mjs";
-import { wantWords } from "./world/want-words.mjs";
+import { questWords } from "./world/want-words.mjs";
 import { validLampRoomFuel } from "./lamp-room-fuel.mjs";
 import { recordFirstLoaf } from "./world/first-loaf.mjs";
 import { beginWalk } from "./world/shared-walk.mjs";
@@ -269,7 +269,7 @@ function meetCast(s) {
     )
       s.opening.met[id] = s.turn;
 }
-export const wantText = (want) => wantWords(want);
+export const wantText = (want) => questWords(want);
 import {
   REFUSAL_REASONS, REFUSED_VERBS, accompanyDecision as accompanyDecisionIn,
   acquaintOnTalk, expects, nearbyWantedItem, needed, priorRefusal, refusalReason, saidWant, mealDecision, mendPlayers, shareTrust,
