@@ -22,7 +22,7 @@ export async function surveyScene({ rooms = [], batches = [] }, at, breathe = ()
     const bc = (cx - bx) ** 2 + (cy - by) ** 2 + (cz - bz) ** 2;
     const ca = (ax - cx) ** 2 + (ay - cy) ** 2 + (az - cz) ** 2;
     const long = Math.sqrt(Math.max(ab, bc, ca));
-    if (away - long > farthest) return;
+    if (away - long > farthest && !painted) return;
     const step = spacing(Math.max(0, away - .6 * long));
     if (long > 1.3 * step) {
       if (ab >= bc && ab >= ca) {
@@ -71,11 +71,11 @@ const styles = {
   up: { base: -.25, eye: .42, horizon: .72, near: .06, mid: .46, far: .08, sky: .26, cut: .8 },
   through: { base: .4, eye: 1.35, horizon: .6, near: .26, mid: .3, far: .16, sky: .2, cut: .15 },
   across: { base: 0, eye: .95, horizon: .66, near: .04, mid: .24, far: .24, sky: .42, cut: 1.2 },
-  over: { base: -.25, eye: 4.6, horizon: .2, near: .06, mid: .5, far: .3, sky: .12, cut: 1 },
+  over: { base: .15, eye: 4.6, horizon: .2, near: .06, mid: .5, far: .3, sky: .12, cut: 1 },
 };
 const names = Object.keys(styles);
-const sizes = [.1, .15, .21, .28];
-const looks = [0, .3, -.3, .6, -.6, .9, -.9, 1.2, -1.2, 1.55, -1.55, 1.95, -1.95];
+const sizes = [.15, .18, .21, .28];
+const looks = [0, .3, -.3, .6, -.6, .9, -.9];
 
 export function tasteOf(id) {
   const order = names.map((name, i) => [seeded(id, i + 1), name]).sort((a, b) => a[0] - b[0]).map(([, name]) => name);
@@ -88,6 +88,7 @@ export async function findVistas(splats, { id, point, before, rest, view }, brea
   const depths = new Float32Array(columns * rows), levels = new Float32Array(columns * rows);
   const favoured = sizes[Math.floor(4 * seeded(id, 5))], leaning = seeded(id, 6) < .5 ? -1 : 1;
   const taste = tasteOf(id), restSize = view.project(point, rest).pixels;
+  const ends = [0, 0];
   function shoot(name, size, yaw) {
     const style = styles[name], c = Math.cos(yaw), s = Math.sin(yaw);
     const probe = view.project({ x: point.x, y: point.y, z: point.z }, [point.x - 8 * s, point.y + style.eye, point.z + 8 * c, yaw, 1, 0]);
@@ -104,10 +105,19 @@ export async function findVistas(splats, { id, point, before, rest, view }, brea
     const { camera: [ex, ey, ez, yaw], range, name, size } = shot, style = styles[name];
     const c = Math.cos(yaw), s = Math.sin(yaw), focal = size * h / person * range, skyline = style.horizon * h;
     depths.fill(Infinity);
+    ends[0] = Infinity;
+    ends[1] = -Infinity;
     for (let i = 0; i < splats.length; i += 4) {
       const dx = splats[i] - ex, dz = splats[i + 2] - ez, depth = dx * s - dz * c;
+      if (Math.hypot(dx, dz) < .7 && Math.abs(splats[i + 1] - ey) < .8 && splats[i + 1] > point.y + .3) return false;
+      const side = dx * c + dz * s;
+      if (splats[i + 3] < 0) {
+        const edge = depth < .35 ? Math.sign(side) * Infinity : w / 2 + side * focal / depth;
+        ends[0] = Math.min(ends[0], edge);
+        ends[1] = Math.max(ends[1], edge);
+      }
       if (depth < .35) continue;
-      const scale = focal / depth, left = w / 2 + (dx * c + dz * s) * scale, reach = .55 * Math.abs(splats[i + 3]) * scale;
+      const scale = focal / depth, left = w / 2 + side * scale, reach = .55 * Math.abs(splats[i + 3]) * scale;
       if (left + reach < 0 || left - reach > w) continue;
       const top = skyline - (splats[i + 1] - ey) * scale;
       if (top + reach < 0 || top - reach > h) continue;
@@ -118,11 +128,20 @@ export async function findVistas(splats, { id, point, before, rest, view }, brea
         if (depth < depths[cell]) { depths[cell] = depth; levels[cell] = splats[i + 3] < 0 ? NaN : splats[i + 1]; }
       }
     }
-    return depths;
+    return true;
   }
+  const torn = horizon => ends.some(edge => {
+    if (!(edge > 0 && edge < w)) return false;
+    const column = Math.floor(edge / cw);
+    for (let b = 0; b < horizon; b++) for (let a = Math.max(0, column - 1); a <= Math.min(columns - 1, column + 1); a++) {
+      const cell = b * columns + a;
+      if (depths[cell] === Infinity || Number.isNaN(levels[cell])) return true;
+    }
+    return false;
+  });
   function judge(shot) {
     const { name, size, range, yaw, camera } = shot, style = styles[name];
-    look(shot);
+    if (!look(shot)) return Infinity;
     const foot = view.project(point, camera), figure = foot.left / cw, tall = person * foot.pixels;
     const f0 = Math.max(0, Math.floor((foot.top - tall) / ch)), f1 = Math.min(rows - 1, Math.floor((foot.top - .35 * tall) / ch));
     if (foot.top > .93 * h || foot.top - tall < .05 * h) return Infinity;
@@ -137,7 +156,7 @@ export async function findVistas(splats, { id, point, before, rest, view }, brea
     }
     if (hidden) return Infinity;
     const share = { near: 0, mid: 0, far: 0, sky: 0 }, horizon = Math.ceil(style.horizon * rows) + 1;
-    let empty = 0, sunk = 0, cut = 0, middle = 0, painted = 0;
+    let empty = 0, sunk = 0, ground = 0, off = 0, cut = 0, middle = 0, painted = 0;
     const crest = [];
     for (let a = 0; a < columns; a++) {
       let top = rows;
@@ -159,10 +178,14 @@ export async function findVistas(splats, { id, point, before, rest, view }, brea
         if (kind === "near" && level > point.y + .3 && Math.abs(a - columns / 2) < columns / 5) middle++;
         if (b >= horizon && depth < 1.5 * range && level < point.y - .35) sunk++;
         if (!b && kind === "mid") cut++;
+        if (b >= .55 * rows && depth < 2 * range) {
+          ground++;
+          if (level < point.y - .18) off++;
+        }
       }
       crest.push(top / rows);
     }
-    if (painted > 1 && painted < share.sky) return Infinity;
+    if (painted > 1 && painted < share.sky || torn(horizon) || off > .1 * ground) return Infinity;
     const all = columns * rows, mean = crest.reduce((sum, n) => sum + n) / columns;
     const relief = Math.sqrt(crest.reduce((sum, n) => sum + (n - mean) ** 2, 0) / columns);
     const mix = ["near", "mid", "far", "sky"].reduce((sum, kind) => sum + Math.abs(share[kind] / all - style[kind]), 0);
