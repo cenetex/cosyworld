@@ -29,7 +29,7 @@ pub(super) fn transcript(context: &Context, entity: &Entity) -> String {
     if let Some(target) = card_exchange::subject(context, &entity.id) {
         let item = name(target);
         let object = super::person::the(&item);
-        return format!("{own}. {setting}\n{item} is missing. Begin “Without {object},” and give one sound or texture of the place. Five to eight words. Only the line.");
+        return format!("{own}. {setting}\n{item} is missing. Give one sound or texture from this setting. End with “without {object}” or “waits for {object}”. Five to eight words. Only the line.");
     }
     let mut lines = vec!["Current scene:".into(), format!("{own}.")];
     if !setting.is_empty() {
@@ -166,7 +166,7 @@ mod tests {
         let place = &c.entities[1];
         let prompt = messages(&c, place, Part::Line);
         assert!(prompt.user.contains("Thermos is missing."));
-        assert!(prompt.user.contains("Without the Thermos,"));
+        assert!(prompt.user.contains("without the Thermos"));
         assert!(!prompt.user.contains("Earlier atmosphere"));
         let check = Check::new(&c, place, Part::Line);
         let line = "An empty shelf waits for the Thermos.";
