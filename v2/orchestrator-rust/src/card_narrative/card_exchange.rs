@@ -101,10 +101,7 @@ pub(super) fn question(context: &Context, entity: &Entity) -> String {
         return "Their request is unnamed. What do you ask?".into();
     };
     if kind(item, "item") {
-        return format!(
-            "They want {}. Check that you heard the request right.",
-            name(item)
-        );
+        return format!("What draws them to {}? Ask them.", name(item));
     }
     format!("They seek {}. What do you ask about it?", name(item))
 }
@@ -115,13 +112,17 @@ pub(super) fn direct(context: &Context, entity: &Entity, voice: &str) -> Option<
     let topic = subject(context, id).map(name);
     let lead = match topic {
         None if card.to == *id => "Ask what they need. Leave the missing object unnamed.".into(),
-        None => "Ask for help finding something missing. Keep its identity secret.".into(),
+        None => "Ask for help looking. The object is unknown. Refer to it only as something. Five words.".into(),
         Some(item) if card.from == context.location => format!("Notice the absence of {item}."),
         Some(item) if kind(&card.id, "item") && card.to == *id => {
-            format!("Ask if {item} is the object they want. Name it once. No promises.")
+            format!("Ask why they want {item}. Name it once. No promises.")
         }
         Some(item) if card.to == *id => format!(
             "Ask one short question about {item}. Use its name. You haven't agreed to help."
+        ),
+        Some(_) if answering_item(context, entity, card) => format!(
+            "Refer to it by pronoun. Give one small desire in your own voice. Five to eight words. {}",
+            super::conversation::ANSWER_TALK
         ),
         Some(item) if super::conversation::heard(context, entity).is_some() => format!(
             "Your request concerns {item}. Aim for five to eight words. {}",
@@ -155,6 +156,12 @@ pub(super) fn focus(context: &Context, entity: &Entity, view: &mut Vec<(Section,
     };
     let others = other_items(context, card);
     view.retain(|(section, line)| {
+        if *section == Section::Facts
+            && kind(&card.id, "item")
+            && line.starts_with("The way to a place I haven't found yet is ")
+        {
+            return false;
+        }
         if !matches!(section, Section::Directions | Section::Now) {
             return true;
         }
@@ -193,6 +200,18 @@ fn names(text: &str, label: &str) -> bool {
     mentions(text, label) || (word.len() >= 3 && mentions(text, word))
 }
 
+fn answering_item(context: &Context, entity: &Entity, card: &CardExchangeItem) -> bool {
+    card.from == entity.id
+        && card.from != context.location
+        && kind(&card.id, "item")
+        && super::conversation::heard(context, entity).is_some_and(|heard| {
+            names(
+                &heard.text.to_lowercase().replace('’', "'"),
+                &name(&card.id).to_lowercase().replace('’', "'"),
+            )
+        })
+}
+
 pub(super) fn on_topic(context: &Context, entity: &Entity, text: &str) -> bool {
     let Some(card) = request(context, &entity.id) else {
         return true;
@@ -205,7 +224,7 @@ pub(super) fn on_topic(context: &Context, entity: &Entity, text: &str) -> bool {
     let named = names(&line, &item);
     let visible = subject(context, &entity.id).is_some();
     if visible && card.from == context.location {
-        return super::atmosphere::on_subject(&line, &item);
+        return line.split_whitespace().count() <= 9 && super::atmosphere::on_subject(&line, &item);
     }
     if other_items(context, card)
         .iter()
@@ -213,15 +232,33 @@ pub(super) fn on_topic(context: &Context, entity: &Entity, text: &str) -> bool {
     {
         return false;
     }
-    if named {
-        return visible;
+    if !kind(&card.id, "item") {
+        return visible || !named;
     }
-    !kind(&card.id, "item")
-        || !visible
-        || (card.from != context.location
-            && card.from == entity.id
-            && super::conversation::heard(context, entity)
-                .is_some_and(|heard| names(&heard.text.to_lowercase().replace('’', "'"), &item)))
+    if !visible {
+        let guesses = profiles()
+            .as_object()
+            .expect("profiles")
+            .iter()
+            .any(|(id, profile)| {
+                profile["kind"] == "item"
+                    && names(&line, &name(id).to_lowercase().replace('’', "'"))
+            });
+        if guesses || line.split_whitespace().count() > 7 {
+            return false;
+        }
+        return if card.to == entity.id {
+            line.ends_with('?') && mentions(&line, "what")
+        } else {
+            line.trim_end_matches(['?', '.', '!'])
+                .ends_with("something")
+                || (line.ends_with('?') && mentions(&line, "help"))
+        };
+    }
+    if answering_item(context, entity, card) {
+        return !mentions(&line, &item);
+    }
+    named
 }
 
 pub(super) fn recover(
@@ -231,9 +268,8 @@ pub(super) fn recover(
 ) -> Option<super::conversation::Entry> {
     use super::{conversation, elysium, entity, expression, person, Check, Part};
     let card = request(context, id)?;
-    let subject = subject(context, id)?;
     let speaker = entity(context, id);
-    if !kind(subject, "item")
+    if !kind(&card.id, "item")
         || context.waking
         || speaker.poem.is_some()
         || elysium::bound_model(context, id).is_some()
@@ -241,26 +277,39 @@ pub(super) fn recover(
     {
         return None;
     }
-    let object = person::the(&name(subject));
+    let visible = subject(context, id);
+    let object = visible.map(|subject| person::the(&name(subject)));
     let choices = if card.from == context.location {
         if id != context.location {
             return None;
         }
+        let object = object?;
         [
             format!("{} waits for {object}.", name(id)),
-            format!("{} is missing.", name(subject)),
+            format!("{} is missing.", name(&card.id)),
         ]
+    } else if object.is_none() {
+        if card.to == id {
+            ["What's missing?".into(), "What do you need?".into()]
+        } else {
+            [
+                "Will you help me look?".into(),
+                "I'm looking for something.".into(),
+            ]
+        }
     } else if card.to == id {
+        let object = object?;
         [
             format!("You want {object}?"),
             format!("Is it {object} you're after?"),
         ]
-    } else if conversation::heard(context, speaker).is_some() {
+    } else if answering_item(context, speaker, card) {
         [
             "Will you bring it to me?".into(),
-            format!("Keep an eye out for {object}?"),
+            "Keep an eye out for it?".into(),
         ]
     } else {
+        let object = object?;
         [
             format!("Will you bring me {object}?"),
             format!("Have you seen {object}?"),
@@ -349,7 +398,7 @@ mod tests {
             "revision":26,"turn":26,"location":"willows-thicket","focus":null,"scenery":false,
             "speakers":["vale","willows-vodnik"],"action":"Vale has a conversation with The Vodník.",
             "entities":[
-                {"id":"vale","facts":[],"memories":[],"perception":{"changes":[]}},
+                {"id":"vale","facts":["The way to a place I haven't found yet is shut."],"memories":[],"perception":{"changes":[]}},
                 {"id":"willows-vodnik","facts":["Holding: The Swede's Map."],"memories":[],"perception":{"changes":[]}},
                 {"id":"willows-thicket","facts":[],"memories":[]}
             ],
@@ -378,6 +427,7 @@ mod tests {
                 "{prompt:?}"
             );
             assert!(!prompt.assistant.contains("Map"), "{prompt:?}");
+            assert!(!prompt.assistant.contains("is shut"), "{prompt:?}");
         }
         let vale = entity(&c, "vale");
         let check = Check::new(&c, vale, Part::Line);
@@ -398,6 +448,11 @@ mod tests {
         assert!(reply
             .for_publication("It reminds me of home.", true)
             .is_ok());
+        assert!(!on_topic(
+            &next,
+            entity(&next, "willows-vodnik"),
+            "Yes, I want The Swede’s Pipe."
+        ));
         assert_eq!(
             reply.for_publication("The Swede's Map won't speak for itself.", true),
             Err("card subject")
@@ -408,7 +463,11 @@ mod tests {
             "The Pipe is far away, but I remember the stone on the riverbank where I last saw it."
         ));
         c.concealed.push("willows-pipe".into());
-        assert!(recover(&c, "vale", 240).is_none());
+        assert!(!recover(&c, "vale", 240).unwrap().text.contains("Pipe"));
+        let owner = entity(&c, "willows-vodnik");
+        assert!(!on_topic(&c, owner, "Help me find my missing key, please."));
+        assert!(!on_topic(&c, owner, "Help me find my key?"));
+        assert!(on_topic(&c, owner, "Will you help me look?"));
         let vale = entity(&c, "vale");
         assert!(!format!("{:?}", messages(&c, vale, Part::Line)).contains("Pipe"));
         assert!(!on_topic(&c, vale, question));
