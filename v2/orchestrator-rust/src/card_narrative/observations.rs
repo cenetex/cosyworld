@@ -270,8 +270,9 @@ fn lamplight(sentence: &str) -> bool {
         })
 }
 
-fn assumes_flame(text: &str, heard: Option<&str>, in_hand: bool) -> bool {
-    let lamp = |word: &str| matches!(word, "lamp" | "glass" | "wick" | "flame");
+fn assumes_flame(text: &str, heard: Option<&str>, in_hand: bool, own: bool) -> bool {
+    let lamp =
+        |word: &str| matches!(word, "lamp" | "glass" | "wick" | "flame") || (own && word == "i");
     let mut topic = heard.is_some_and(|line| {
         line.to_lowercase()
             .split(|c: char| !c.is_alphabetic())
@@ -460,9 +461,9 @@ fn assumes_flame(text: &str, heard: Option<&str>, in_hand: bool) -> bool {
                 }
                 appears
                     || (illuminates && predicate.is_empty())
-                    || predicate
-                        .iter()
-                        .any(|w| matches!(*w, "is" | "s" | "feels" | "too" | "getting"))
+                    || predicate.iter().any(|w| {
+                        matches!(*w, "is" | "s" | "am" | "m" | "feels" | "too" | "getting")
+                    })
                     || (predicate.is_empty() && after.first() == Some(&"now"))
             })
         })
@@ -764,7 +765,9 @@ pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool
         {
             return false;
         }
-        let lamp_topic = holds || heard.is_some_and(|s| super::mentions(&s.to_lowercase(), "lamp"));
+        let lamp_topic = speaker == "lamp"
+            || holds
+            || heard.is_some_and(|s| super::mentions(&s.to_lowercase(), "lamp"));
         if stowed
             && (!Oil::Present.matches(text, lamp_topic, lighting)
                 || !Oil::Empty.matches(text, lamp_topic, lighting))
@@ -798,7 +801,7 @@ pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool
                                     super::conversation::listener(context, speaker).as_deref()
                                         == Some(owner)
                                 });
-                        assumes_flame(text, heard, in_hand)
+                        assumes_flame(text, heard, in_hand, speaker == "lamp")
                     })
         })
     })
@@ -946,6 +949,46 @@ fn matches_state(text: &str, definition: &Definition, current: bool) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_pickup_keeps_the_item_and_scene_in_their_observed_state() {
+        use super::super::{messages, tests, Check, Part};
+        let mut scene = tests::context();
+        let mut outcome = tests::solo_departure();
+        outcome.card.kind = "take".into();
+        outcome.card.item = Some("lamp".into());
+        outcome.items[0].location = "station".into();
+        outcome.items[0].holder = "vale".into();
+        outcome.observations.push(Observation {
+            id: "lamp-flame".into(),
+            value: false,
+        });
+        scene.outcome = Some(outcome);
+        scene.speakers.clear();
+        scene.entities[2].facts = vec!["Has oil; unlit.".into()];
+        let lamp = &scene.entities[2];
+        let prompt = messages(&scene, lamp, Part::Line);
+        assert!(prompt.assistant.contains("Lamp is unlit"), "{prompt:?}");
+        let check = Check::new(&scene, lamp, Part::Line);
+        for line in [
+            "The flame catches, and the glass begins to glow amber in the dimness. I incline the spout toward them.",
+            "I'm burning brightly.",
+            "My flame flickers.",
+        ] {
+            assert_eq!(check.for_publication(line, true), Err("observable_state"), "{line}");
+        }
+        assert!(check
+            .for_publication("My wick is still cold.", true)
+            .is_ok());
+        let place = Check::new(&scene, &scene.entities[1], Part::Line);
+        assert_eq!(
+            place.for_publication("The lamp-lit tiles gleam.", true),
+            Err("observable_state")
+        );
+        scene.outcome.as_mut().unwrap().observations[0].value = true;
+        let lit = Check::new(&scene, &scene.entities[2], Part::Line);
+        assert!(lit.for_publication("My flame flickers.", true).is_ok());
+    }
 
     #[test]
     fn talk_follows_the_visible_flame_and_current_inventory() {
@@ -1135,7 +1178,7 @@ mod tests {
         let mut c = untrusted::trusted(c).unwrap();
         let prompt = transcript(&c, &c.entities[3], Part::Line);
         assert!(prompt.contains(Oil::Present.fact()), "{prompt}");
-        assert!(prompt.to_lowercase().contains("lamp is unlit"), "{prompt}");
+        assert!(prompt.to_lowercase().contains("Lamp is unlit"), "{prompt}");
         for line in [
             "You did, Vale. It’s mine now, but it still needs oil and a light.",
             "I still need oil and a light before I can use the Lamp.",

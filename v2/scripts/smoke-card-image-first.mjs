@@ -402,8 +402,7 @@ try {
         await page.locator("#backdrop").getAttribute("alt"),
         /flash|signal|twice|cover/i,
       );
-      // Item reactions, when the rules call for them, belong to Vale. The
-      // cast's face-down cards remain private throughout both cloth plays.
+      // Only Vale and the picked-up item may answer.
       assert(
         requests.length <= 4,
         "Each item play requests words at most once",
@@ -412,12 +411,14 @@ try {
         new Set(requests.map(({ turn }) => turn)).size,
         requests.length,
       );
-      for (const request of requests)
-        assert.deepEqual(
-          request.speakers,
-          ["vale"],
-          "Only Vale reacts to the cloth",
-        );
+      for (const request of requests) {
+        if (request.focus) {
+          assert.equal(request.outcome.card.kind, "take");
+          assert.equal(request.focus, request.outcome.card.item);
+          assert.ok(["cloth", "lamp"].includes(request.focus));
+        }
+        assert.deepEqual(request.speakers, request.focus ? [] : ["vale"]);
+      }
       await page.reload();
       await card("cloth").waitFor({ state: "attached" });
       await assertHeldItem("lamp");
