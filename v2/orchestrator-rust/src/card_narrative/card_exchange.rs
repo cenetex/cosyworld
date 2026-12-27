@@ -117,9 +117,9 @@ pub(super) fn direct(context: &Context, entity: &Entity, voice: &str) -> Option<
         None if card.to == *id => "Ask what they need. Leave the missing object unnamed.".into(),
         None => "Ask for help finding something missing. Keep its identity secret.".into(),
         Some(item) if card.from == context.location => format!("Notice the absence of {item}."),
-        Some(item) if kind(&card.id, "item") && card.to == *id => format!(
-            "Ask if {item} is the object they want. Name it once. No promises."
-        ),
+        Some(item) if kind(&card.id, "item") && card.to == *id => {
+            format!("Ask if {item} is the object they want. Name it once. No promises.")
+        }
         Some(item) if card.to == *id => format!(
             "Ask one short question about {item}. Use its name. You haven't agreed to help."
         ),
