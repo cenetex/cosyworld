@@ -6,6 +6,10 @@ import { publicAssets } from "../card-game/public-assets.mjs";
 
 const files = new Set(publicAssets.map(({file}) => file));
 const game = new URL("../card-game/", import.meta.url);
+const lampBytes = await readFile(new URL("assets/black-pond/cast/lamp.glb", game));
+const lampModel = JSON.parse(lampBytes.subarray(20, 20 + lampBytes.readUInt32LE(12)));
+const lampDraws = lampModel.meshes.flatMap(({ primitives }) =>
+  primitives.map(({ indices }) => lampModel.accessors[indices].count));
 const html = `<style>
   body { background:#476470 }
   .portrait-body { position:relative; width:360px; height:540px }
@@ -50,12 +54,12 @@ try {
       lamp: true,
       lit: true,
     };
-    window.draws = 0;
+    window.draws = [];
     window.strokes = 0;
     const api = WebGL2RenderingContext.prototype;
     const draw = api.drawElements;
     api.drawElements = function (...args) {
-      if (args[0] === this.TRIANGLES) window.draws++;
+      if (args[0] === this.TRIANGLES) window.draws.push(args[1]);
       if (args[0] === this.TRIANGLE_STRIP) window.strokes++;
       return draw.apply(this, args);
     };
@@ -85,23 +89,30 @@ try {
   await visible.waitFor({ timeout: 6000 });
   assert.equal(await visible.getAttribute("aria-hidden"), "true");
   const lit = await page.screenshot();
-  const count = () => page.evaluate(() => window.draws);
-  const still = await count();
+  const drawn = () => page.evaluate(() => window.draws.splice(0));
+  const frame = await drawn();
+  const body = frame.slice(0, -lampDraws.length);
+  assert(body.length > 0, "the portrait draws a body");
+  assert.deepEqual(frame, [...body, ...lampDraws], "a lit Lamp is drawn once, after the body");
+  assert(!body.some((size) => lampDraws.includes(size)), "body draws differ from the Lamp");
   assert(await page.evaluate(() => window.strokes > 0), "the portrait draws surface ink");
   await page.waitForTimeout(160);
-  assert.equal(await count(), still, "reduced motion holds a frame");
+  assert.deepEqual(await drawn(), [], "reduced motion holds a frame");
   await show({ lit: false });
-  assert.equal(await count(), still + 3, "a doused Lamp remains in the hand");
+  assert.deepEqual(await drawn(), frame, "a doused Lamp remains in the hand");
   assert(!lit.equals(await page.screenshot()), "dousing changes the light");
   await show({ lamp: false });
-  assert.equal(await count(), still + 5, "empty hands omit the Lamp draw");
+  assert.deepEqual(await drawn(), body, "empty hands omit the Lamp draw");
   const idle = await page.screenshot();
   await show({ lamp: false, selected: true });
   assert(!idle.equals(await page.screenshot()), "selection lights the silhouette");
   await show({ lamp: false, selected: false });
   assert(idle.equals(await page.screenshot()), "clearing selection restores it");
+  await drawn();
   await show({ facing: "left", walking: true, reduced: false });
-  await page.waitForFunction((n) => window.draws >= n + 12, still + 9);
+  await page.waitForFunction((n) => window.draws.length >= n, 4 * frame.length);
+  assert.deepEqual((await drawn()).slice(0, 4 * frame.length), Array(4).fill(frame).flat(),
+    "walking redraws the body and Lamp");
   await show({ pose: "sleep", rest: "Sleep", lamp: false });
   assert.equal(await visible.count(), 1);
   assert(!idle.equals(await page.screenshot()), "a sleeping actor leaves the idle stance");
@@ -153,9 +164,11 @@ try {
   });
   assert.equal(await page.locator("canvas,[data-shore-model]").count(), 0);
   assert.equal(requests, 2, "no asset fetch without WebGL 2");
-  const failure = page.waitForEvent("requestfailed", (request) => request.url().endsWith("/cast/lamp.glb"));
+  const lampUrl = /\/cast\/lamp\.glb(?:\?|$)/;
+  const failure = page.waitForEvent("requestfailed", (request) => lampUrl.test(request.url()));
+  failure.catch(() => {});
   const blockLamp = (route) => route.abort();
-  await page.route("**/cast/lamp.glb", blockLamp);
+  await page.route(lampUrl, blockLamp);
   await page.evaluate(async () => {
     const { createShoreActors } = await import("./shore-actors.mjs");
     const { placement } = await import("./shore-route.mjs");
@@ -180,7 +193,7 @@ try {
       reduced: true,
     };
     const route = {
-      point: { x: 0, y: 0, z: 0 }, ray: [0, 0, 0.25], yaw: 0,
+      point: { x: 0, y: 0, z: 0 }, ray: [0, 0, 0.25], projection: [4, 2.7, 0.5], yaw: 0,
       presence: 1, time: 0, stride: 1, pivot: 1, walking: true,
     };
     placement.set(pip, { ...route, turn: Math.PI });
@@ -203,7 +216,7 @@ try {
   assert.equal(await opacity(), "0", "Pip's body hides the cloth on the outward walk");
   await page.evaluate(() => { window.turnBack(); window.step(); });
   assert.equal(await opacity(), "1", "the cloth returns when Pip faces the camera");
-  await page.unroute("**/cast/lamp.glb", blockLamp);
+  await page.unroute(lampUrl, blockLamp);
   await page.evaluate(() => window.recover());
   await page.waitForFunction(() => window.step() === 2);
   assert.equal(await page.locator('[data-shore-model="vale"]').count(), 1);
