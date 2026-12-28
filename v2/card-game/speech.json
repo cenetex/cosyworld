@@ -4,6 +4,7 @@
   "talk": ["actor", "target"],
   "refused": ["target"],
   "threatened": ["target"],
+  "wake": ["target"],
   "battle_wait": ["actor", "opponent"],
   "companion": ["target"],
   "first_meeting": ["newcomer"],

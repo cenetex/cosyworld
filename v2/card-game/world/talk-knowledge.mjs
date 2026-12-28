@@ -126,8 +126,9 @@ export function restoreRelayedTopics(world) {
     if (hearing) restoreTopic(world, topic, hearing.actorId, hearing);
   }
 }
-export function relayTalkOpen(world, actor, target) {
-  if ([[actor, target], [target, actor]].some(([from, to]) =>
+export function relayTalkOpen(world, actor, target, incomingOnly = false) {
+  const directions = incomingOnly ? [[target, actor]] : [[actor, target], [target, actor]];
+  if (directions.some(([from, to]) =>
     trustCardBudget(world, from, to) && (nextRequest(world, from, to) ||
       (controlledByHuman(world, actor) && hasRumour(world, from, to))))) return true;
   if (controlledByHuman(world, actor) && shipmasterDirections(world, target, actor) &&
@@ -135,7 +136,7 @@ export function relayTalkOpen(world, actor, target) {
   return controlledByHuman(world, actor) && relayedTopics.some((topic) =>
     ((canHearSource(world, target, actor, topic) || canRetell(world, target, actor, topic)) &&
       canSpeak(world, target)) ||
-    (canRetell(world, actor, target, topic) && canSpeak(world, actor)));
+    (!incomingOnly && canRetell(world, actor, target, topic) && canSpeak(world, actor)));
 }
 
 function tellAuthored(world, marker) {

@@ -419,7 +419,7 @@ describe("rest and sanctuary", () => {
     });
   });
 
-  it("never offers an attack at a sanctuary and wakes every sleeper through a long run", () => {
+  it("keeps sanctuary fights limited to explicit Station disputes and wakes every sleeper", () => {
     let s = createWorld();
     let longRests = 0,
       seen = 0;
@@ -431,8 +431,15 @@ describe("rest and sanctuary", () => {
       }
       const actions = legalActions(s);
       const here = s.actors.vale.place;
-      if (sanctuaries.includes(here))
-        expect(actions.some((a) => a.kind === "attack")).toBe(false);
+      if (sanctuaries.includes(here)) {
+        const fight = standoffFor(s, "vale");
+        const targets = actions.filter(a => a.kind === "attack").map(a => a.target);
+        if (fight?.duel) {
+          expect(here).toBe("station");
+          expect(fight.item).toBeTruthy();
+          expect(targets).toEqual([fight.defender]);
+        } else expect(targets).toEqual([]);
+      }
       if (standoffFor(s, "vale") && !sanctuaries.includes(here))
         expect(actions.some((a) => a.kind === "attack")).toBe(true);
       s = play(s, actions[(step * 7919) % actions.length]).state;

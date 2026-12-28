@@ -181,7 +181,12 @@ export function wakeSleepers(s, before, voyages, deps) {
   }
 }
 // --- Rules 100: world life (resident-home, -sleep, -guard) ---------------
-// Talk, threats, a bell in the room, and movement wake a resident until its next bedtime.
+export function wakeSleeper(s, id, deps) {
+  const window = bedtime(s, id);
+  if (window) s.actors[id].slept = window.start;
+  if (s.actors[id].sleeping && !wakeResident(s, id))
+    wakeUp(s, id, "voice", `${nameOf(id)} wakes.`, deps);
+}
 export function logResidentDream(s, seen, event, addLog) {
   if (event.kind === "dream" && s.memories?.[event.id])
     storeDream(s, event.id, s.turn, { card: event.taken.picked, text: null });

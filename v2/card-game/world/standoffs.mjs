@@ -103,7 +103,7 @@ const isBeaten = (s, id) =>
 const sharedBystanderJoins = (s, c, id) =>
   humanPresent(s, id) && (!sharedEnabled(s) || [c.challenger, c.defender].includes(id));
 const fightsHere = (s, c, id) =>
-  [c.challenger, c.defender].includes(id) || (!avoidsStandoffs(id) && !safeAtHome(s, id));
+  [c.challenger, c.defender].includes(id) || (!c.duel && !avoidsStandoffs(id) && !safeAtHome(s, id));
 // Consecutive defeats per avatar. A win or a rest at a sanctuary clears it;
 // the third defeat sends the loser home with empty hands.
 export const DEFEATS_TO_SEND_HOME = 3;
