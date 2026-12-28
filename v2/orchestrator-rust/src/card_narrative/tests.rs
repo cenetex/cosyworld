@@ -357,6 +357,11 @@ pub(crate) fn stem_of(body: &Value) -> String {
                     || i_am(id).replacen("I am ", "You are ", 1)
                         == identity
                             .strip_suffix(conversation::SAY_ALOUD)
+                            .or_else(|| {
+                                identity
+                                    .split_once("\nSpeak directly to ")
+                                    .map(|(who, _)| who)
+                            })
                             .unwrap_or(identity)
                             .trim_end()))
                 || p["idiolect"]

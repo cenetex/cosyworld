@@ -1,6 +1,7 @@
 import { woodlandFigure } from "../render/woodland-figures.mjs";
 import { figureMesh } from "../render/figure-mesh.mjs";
 import { samples } from "../landscape/relief.mjs";
+import { willowLane } from "../landscape/road-sets.mjs";
 import { atelier } from "./aegean-art.mjs";
 
 const tau = 2 * Math.PI;
@@ -20,8 +21,8 @@ const mix = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(
   parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t,
 ).toString(16).padStart(2, "0")).join("");
 
-export function woodlandWorld(g, { id, seed, painting = "", oak }) {
-  const { block, triangle, quad, turn, stroke, stone, roll, tree } = atelier(
+export function woodlandWorld(g, { id, seed, painting = "", oak, night, tent }) {
+  const { block, triangle, quad, turn, stroke, stone, roll, tree, light } = atelier(
     g,
     samples(seed, id)("woodland"),
   );
@@ -36,29 +37,47 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
   const hollow = /oak|hollow/.test(id),
     river = willow || tarn || bridge || id.endsWith("archway");
   const bank = id === "willows-bank",
-    camp = id === "willows-camp";
+    camp = id === "willows-camp",
+    lane = id === "willows-lane";
+  const drear = willow && !night;
   const trail = /forest-(trail|garden)/.test(id);
-  const land = snow ? "#e4eced" : willow ? "#daa56b" : alpine ? "#ab724b" : "#869843";
+  const land = snow ? "#e4eced" : drear ? "#8d7a62" : willow ? "#daa56b" : alpine ? "#ab724b" : "#869843";
   const rock = snow ? ice : alpine ? granite : moss;
-  const rim = bank ? -2 : river ? -2.8 : hill ? -3.5 : -23;
-  const water = bank ? 0.09 : 0.37;
-  block(0, 0, rim / 2 + 2.5, 37, 0.65, 5 - rim, "#6e4f3b", land, "#6e4f3b", soft);
+  const rim = lane ? -4.2 : bank ? -2 : river ? -2.8 : hill ? -3.5 : -23;
+  const water = (bank ? 0.09 : 0.37) + (willow ? .04 : 0);
+  const [west, columns, front] = lane ? [-17.1, 76, 4.2] : [-5.4, 24, 5];
+  block(0, 0, (rim + front) / 2, 37, 0.65, front - rim, "#6e4f3b", land, "#6e4f3b", soft);
   const [moss1, grass, earth] = snow ? ["#d3e0e6", "#e9eeee", "#bdbfc2"]
-    : alpine ? ["#706c42", "#8a7c48", "#9c7254"] : ["#506238", "#737f3e", "#94724c"];
+    : drear ? ["#445246", "#626953", "#766957"] : alpine ? ["#706c42", "#8a7c48", "#9c7254"] : ["#506238", "#737f3e", "#94724c"];
   const corner = (i, j) => {
     const n = i * 41 + j;
-    return [-5.4 + i * .45 + (trace(n, 51) - .5) * .25, .6508,
-      j ? Math.min(5, rim + j * .45 + (trace(n, 52) - .5) * .25) : rim];
+    return [west + i * .45 + (trace(n, 51) - .5) * .25, .6508,
+      j ? Math.min(front, rim + j * .45 + (trace(n, 52) - .5) * .25) : rim];
   };
+  const glow = night && {
+    "willows-landing": [.3, -2.8, 5.4, "#a8d0ff", .56],
+    "willows-thicket": [1.4, -1.2, 4.6, "#55f0a0", .56],
+    "willows-bank": [1, -2.2, 4.8, "#9fe0d6", .42],
+  }[id];
+  function face(a, b, c, k, tag) {
+    const near = glow ? Math.max(0, 1 - Math.hypot((a[0] + b[0] + c[0]) / 3 - glow[0],
+      (a[2] + b[2] + c[2]) / 3 - glow[1]) / glow[2]) : 0;
+    if (near < .04) return triangle(a, b, c, k, tag);
+    triangle(a, b, c, mix("#171a2e", mix(k, glow[3], glow[4]), Math.min(.85, near * 1.1)), 4);
+  }
+  function panel(a, b, c, d, k, tag) {
+    face(a, b, c, k, tag);
+    face(a, c, d, k, tag);
+  }
   const ground = (a, b, c, n) => {
     const x = (a[0] + b[0] + c[0]) / 3, z = (a[2] + b[2] + c[2]) / 3;
     const patch = .5 + .3 * Math.sin(x * 1.7 + 2 * Math.sin(z * .9)) + .2 * Math.sin(z * 2.3 - x * .8);
-    const worn = Math.max(0, Math.min(1, (1.75 + .4 * Math.sin(z * 2.1 + x) - Math.abs(x - .79 * Math.sin(z * .72))) * .9));
+    const worn = Math.max(0, Math.min(1, (1.75 + .4 * Math.sin(z * 2.1 + x) - (lane ? 1.2 * Math.abs(z - willowLane(x)) : Math.abs(x - .79 * Math.sin(z * .72)))) * .9));
     const tone = mix(mix(moss1, grass, patch), earth, worn);
-    triangle(a, b, c, mix(tone, trace(n, 53) > .5 ? "#000000" : "#ffffff", trace(n, 54) * .045), soft);
+    face(a, b, c, mix(tone, trace(n, 53) > .5 ? "#000000" : "#ffffff", trace(n, 54) * .045), soft);
   };
-  for (let i = 0; i < 24 && !hill; i++)
-    for (let j = 0; rim + j * .45 < 5 && j < 19; j++) {
+  for (let i = 0; i < columns && !hill; i++)
+    for (let j = 0; rim + j * .45 < front && j < 19; j++) {
       const a = corner(i, j), b = corner(i + 1, j), c = corner(i + 1, j + 1), d = corner(i, j + 1);
       ground(a, b, c, i * 41 + j);
       ground(a, c, d, i * 41 + j + 997);
@@ -74,6 +93,7 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
       triangle(hip[i], hip[i + 1], top, snow ? ice[1] : mix(pebbles[k % 3], "#c9c0a4", .45), soft);
     }
   }
+  if (lane) return willowRow();
   if (river) {
     const far = water - .02;
     const lip = (i) => [
@@ -101,7 +121,10 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
         if (i === 4 && c % 3 === 0) stroke([mid, [mid[0] + bend * .3, mid[1] + .2, z]], "#6d4430", 5);
       }
     }
-    block(0, 0, -13, 42, water, 26, "#418c91", bank ? "#39637b" : "#4ba397", "#418c91", water6);
+    const [deep, face2, glint, foam, spark, trough] = drear
+      ? ["#24404c", bank ? "#1f3844" : "#2b4a54", "#567682", "#d8d6c0", "#e4ead8", "#0f252e"]
+      : ["#418c91", bank ? "#39637b" : "#4ba397", "#78b8b0", "#ffdfa3", "#aff3cd", "#216077"];
+    block(0, 0, -13, 42, water, 26, deep, face2, deep, water6);
     for (let i = 0; i < 16 && !snow; i++) {
       const x = trace(i, 21) * 9 - 4.5, z = rim - .65 - trace(i, 22) * 1.3, r = .09 + trace(i, 23) * .13;
       if (boat && x > -3 && x < 2.8) continue;
@@ -116,7 +139,7 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
         [x, water + 0.002, z],
         [x + k, water + 0.002, z + 0.05],
         [x - 0.2, water + 0.002, z + 0.06],
-        i % 4 ? "#78b8b0" : "#ffdfa3",
+        i % 4 ? glint : foam,
         water6,
       );
       stroke(
@@ -124,7 +147,7 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
           [x, water + 0.01, z],
           [x + k, water + 0.01, z - 0.025],
         ],
-        i % 3 ? "#aff3cd" : "#216077",
+        i % 3 ? spark : trough,
         1.56,
       );
     }
@@ -170,7 +193,8 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
       z = -15 + roll() * 4;
     const h = (alpine ? 5 : 2) + roll() * 3.4;
     if (!willow) stone(x, 0.03, z - 6, 5, h, 5, alpine ? ice : moss,0,true);
-    if (alpine || river) pine(x, z, h * 0.9);
+    if (willow) osiers(x, z, h * (id === "willows-landing" && i === 14 ? .46 : .24), i);
+    else if (alpine || river) pine(x, z, h * 0.9);
     else if (i % 2) tree(x, 0.52, z, h * 0.51);
     else stone(x, 0.36, z, 2, h * 0.55, 1.8, leaf, 2);
   }
@@ -207,6 +231,46 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
       stroke(line, gold, 1.3);
     }
   }
+  function osiers(x, z, r, n) {
+    const toward = x > 0 ? -1 : 1, top = water + r * 2.4, head = x + toward * r * .8;
+    limb([[x, water, z, r * .16], [x + toward * r * .2, water + r * 1.2, z, r * .12], [head, top, z, r * .06]], 5);
+    clump(head, top, z, r, n);
+    clump(head - toward * r * .7, top - r * .55, z - .2, r * .62, n + 1);
+    for (let i = 0; i < 13; i++) {
+      const u = head + r * (i / 6 - 1), v = top - r * .15, end = v - r * (1.1 + .09 * (i % 5));
+      stroke([[u, v, z + r * .7], [u + toward * r * .25, (v + end) / 2, z + r * .75], [u + toward * r * .55, end, z + r * .7]],
+        (drear ? ["#5c6b50", "#3f4d3c"] : ["#54733a", "#426038"])[i % 2], 2.4);
+    }
+  }
+  function tuft(x, z, h, verge) {
+    for (let j = 0; j < 9; j++) {
+      const a = x + (roll() - .5) * .34, b = z + roll() * .18, lift = .08 + h * (.5 + .7 * roll());
+      const lean = (j - 4) * .032 * verge + (roll() - .5) * .08, tone = ["#4e6b36", "#66803a", "#829043"][j % 3];
+      const mid = [a + lean * .4, .65 + lift * .7, b - .02], tip = [a + lean * 1.5, .65 + lift, b - .08];
+      quad([a - .02, .65, b], [a + .02, .65, b], [mid[0] + .017, mid[1], mid[2]], [mid[0] - .017, mid[1], mid[2]], tone, 2);
+      triangle([mid[0] - .017, mid[1], mid[2]], [mid[0] + .017, mid[1], mid[2]], tip, mix(tone, "#b9ac5c", .3), 5);
+    }
+  }
+  function willowRow() {
+    block(0, 0, 0, 44, water, 34, ...(drear ? ["#24404c", "#2b4a54", "#24404c"] : ["#418c91", "#4ba397", "#418c91"]), water6);
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 9; i++) {
+        const x = (i - 4) * 3.5 + side * .85 + roll() * .5;
+        willowTree(x, willowLane(x) + side * (1.95 + .3 * roll()), 3.7 + .7 * roll());
+      }
+      for (let i = 0; i < 15; i++) if ((i + side) % 3) {
+        const x = (i - 7) * 2.1 + side * .5, y = 3.75 + .4 * roll(), z = willowLane(x) + side * (.45 + .4 * roll()), r = 1 + .25 * roll();
+        clump(x, y, z, r, i);
+        for (let j = 0; j < 7; j++) tress([x + (roll() - .5) * 2 * r, y - r * .3, z + side * roll() * r], .5 + .7 * roll(), side * .1, j);
+      }
+      for (let i = 0; i < 10; i++) osiers((i - 4.5) * 3.4 + roll(), side * (4.4 + 1.2 * roll()), .85 + .3 * roll(), i);
+      for (let i = 0; i < 9; i++) osiers((i - 4) * 3.6 + roll(), side * (8.5 + 4 * roll()), .95 + .3 * roll(), i + 3);
+      for (let i = 0; i < 56; i++) {
+        const x = roll() * 30 - 15, off = 1.1 + 2.6 * roll() ** 1.5;
+        tuft(x, willowLane(x) + side * off, .2 + .5 * roll(), Math.min(1, off - .5));
+      }
+    }
+  }
   function clump(cx, cy, cz, r, n) {
     const rows = [[-.36, .68], [-.02, 1], [.36, .72]].map(([up, out], j) => {
       const ring = Array.from({ length: 8 }, (_, i) => {
@@ -215,7 +279,7 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
       });
       return [...ring, ring[0]];
     });
-    const tones = n % 2 ? ["#29453a", "#3c5d38", "#587837", "#80933c"] : ["#304c38", "#486a39", "#6b8739", "#97a646"];
+    const tones = drear ? n % 2 ? ["#35453f", "#4b5d50", "#68766a", "#89937f"] : ["#3b4a42", "#56665a", "#76816e", "#9ba28a"] : n % 2 ? ["#29453a", "#3c5d38", "#587837", "#80933c"] : ["#304c38", "#486a39", "#6b8739", "#97a646"];
     const [low, hip, high] = rows;
     for (let i = 0; i < 8; i++) {
       triangle([cx, cy - r * .5, cz], low[i + 1], low[i], tones[0], 2);
@@ -230,11 +294,22 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
     const rings = spine.map(([x, y, z, r]) => curve(sides, (t) => [x + Math.sin(t * tau) * r, y, z + Math.cos(t * tau) * r]));
     for (let j = 1; j < rings.length; j++)
       for (let i = 0; i < sides; i++)
-        quad(rings[j - 1][i], rings[j - 1][i + 1], rings[j][i + 1], rings[j][i], bark[(i + 2) % 5], 1);
+        panel(rings[j - 1][i], rings[j - 1][i + 1], rings[j][i + 1], rings[j][i], bark[(i + 2) % 5], 1);
     for (const i of [0, 1, sides - 1]) stroke(rings.map((ring) => ring[i]), i ? shade : "#c88450", 1.5);
   }
+  function tress([u, v, w], length, out, n) {
+    const path = curve(7, (t) => [u + out * Math.sin(t * 1.7) + .05 * Math.sin(t * 6 + n), v - length * t, w]);
+    const tone = (drear ? ["#5f6e58", "#798468", "#99a085", "#4c5c4e"] : ["#54733a", "#728c38", "#97a042", "#426038"])[n % 4];
+    stroke(path, tone, 1.5);
+    for (let j = 1; j < path.length; j++) {
+      const [a2, b2, c2] = path[j], side = j % 2 ? .052 : -.052;
+      triangle(path[j - 1], [a2 + side, b2 - .03, c2 + .03], path[j], tone, 2);
+      triangle(path[j - 1], [a2 - side * .5, b2 + .05, c2 - .02], path[j], mix(tone, drear ? "#c3c6b0" : "#c0bc5a", .25), 2);
+    }
+  }
   function willowTree(x, z, h) {
-    const s = h / 4.36, at = (a, b, c) => [x + a * s, .43 + b * s, z + c * s];
+    const toward = x > 0 ? -1 : 1, shear = willow ? toward * .17 : 0;
+    const s = h / 4.36, at = (a, b, c) => [x + (a + shear * Math.max(0, b - .5)) * s, .43 + b * s, z + c * s];
     const lean = (roll() - .5) * .36;
     const finish = g.plant?.(x, .43, z, .65 * s, 5 * s);
     const node = (a, b, c, r) => [...at(a, b, c), r * s];
@@ -245,8 +320,8 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
       const top = at(dx * .24, 1.08, dz * .24), ridge = at(dx * .6, .52, dz * .54), tip = at(dx * r, .24 / s, dz * r * .8);
       for (const side of [-.14, .14]) {
         const foot = at(dx * .52 - dz * side * 1.3, .23 / s, dz * .48 + dx * side * 1.3);
-        triangle(top, foot, ridge, bark[side < 0 ? 3 : 1], 1);
-        triangle(ridge, foot, tip, bark[side < 0 ? 0 : 4], 1);
+        face(top, foot, ridge, bark[side < 0 ? 3 : 1], 1);
+        face(ridge, foot, tip, bark[side < 0 ? 0 : 4], 1);
       }
       stroke([top, ridge, tip], shade, 1.4);
     }
@@ -261,16 +336,9 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
     for (let i = 0; i < 84; i++) {
       const [a, b, c, r] = crown[(i * 3) % 8], turnBy = roll() * tau;
       const [u, v, w] = at(a + Math.cos(turnBy) * r * .95, b - r * .18, c + Math.sin(turnBy) * r * .72);
-      const len = Math.min(v - 1.62, (.45 + roll() * 1.35) * s), out = Math.sign(u - x) * .16;
+      const len = Math.min(v - 1.62, (.45 + roll() * 1.35) * s), out = willow ? toward * .34 : Math.sign(u - x) * .16;
       if (len < .2) continue;
-      const path = curve(7, (t) => [u + out * Math.sin(t * 1.7) + .05 * Math.sin(t * 6 + i), v - len * t, w]);
-      const tone = ["#54733a", "#728c38", "#97a042", "#426038"][i % 4];
-      stroke(path, tone, 1.5);
-      for (let j = 1; j < path.length; j++) {
-        const [a2, b2, c2] = path[j], side = j % 2 ? .052 : -.052;
-        triangle(path[j - 1], [a2 + side, b2 - .03, c2 + .03], path[j], tone, 2);
-        triangle(path[j - 1], [a2 - side * .5, b2 + .05, c2 - .02], path[j], mix(tone, "#c0bc5a", .25), 2);
-      }
+      tress([u, v, w], len, out, i);
     }
   }
   if (willow || tarn || id.endsWith("bridge")) {
@@ -278,6 +346,12 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
     if (id === "willows-thicket") {
       for (let i = 0; i < 5; i++) willowTree(1.95 + i * 0.86, -2.1 - i * 0.84, 3 + roll());
     } else if (!bank) willowTree(5.6, -3.8, 5);
+    for (const [x, z, h] of (willow && {
+      "willows-landing": [[-5.3, -4.3, 3.7], [4.1, -5, 3.4], [-2.4, -6.2, 2.9]],
+      "willows-camp": [[-5.3, -4, 3.8], [-.9, -5.9, 2.9], [3.5, -5.2, 3.4]],
+      "willows-thicket": [[-5, -3.6, 3.6], [-1.2, -5.8, 3.1]],
+      "willows-bank": [[-4.4, -3.9, 3.8], [-1.3, -5.8, 3], [4.9, -4.1, 3.6]],
+    }[id]) || []) willowTree(x, z, h);
   }
   if (hill || meadow) {
     tree(-1.86, 0.65, -2.29, 1.53, meadow);
@@ -501,21 +575,37 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
   if (id.endsWith("pass") || id.endsWith("monolith"))
     for (let j = 0; j < 7; j++)
       stone(-1.6, 0.53 + j * 0.24, -1.59, 0.82 - j * 0.094, 0.467, 0.56 - j * 0.05, rock);
+  const [fireX, fireZ] = camp ? [1.9, -2.25] : [1.47, -1.24];
   if (/glade|monolith|tarn|camp/.test(id)) {
     for (let i = 0; i < 15; i++) {
       const a = (tau * i) / 15;
-      stone(1.47 + Math.cos(a) * 0.58, 0.6, -1.24 + Math.sin(a) * 0.46, 0.17, 0.25, 0.17, granite);
+      stone(fireX + Math.cos(a) * 0.58, 0.6, fireZ + Math.sin(a) * 0.46, 0.17, 0.25, 0.17, granite);
       if (camp)
         triangle(
-          [1.34, 0.68, -1.18],
-          [1.67, 0.68, -1.23],
-          [1.36 + roll() * 0.38, 0.95 + roll() * 0.36, -1.2 + roll() * 0.4],
+          [fireX - .13, 0.68, fireZ + .06],
+          [fireX + .2, 0.68, fireZ + .01],
+          [fireX - .11 + roll() * 0.38, 0.95 + roll() * 0.36, fireZ + .04 + roll() * 0.4],
           i % 2 ? "#ff5728" : "#ffcd5e",
           4,
         );
     }
   }
-  if (camp) {
+  if (camp && !tent) {
+    const pole = (from, to) => stroke([from, to], "#b98a54", 11);
+    pole([-.65, 3.18, -1.8], [-.65, 3.18, -4.7]);
+    for (const z of [-1.8, -4.7])
+      for (const s of [-1, 1]) pole([-.65 + .95 * s, .6, z], [-.65 - .14 * s, 3.42, z]);
+    const bedroll = (x, w, r, k) => {
+      const at = (end, i) => [x + end * w / 2, .65 + r + Math.sin(i * tau / 9) * r, -1.55 + Math.cos(i * tau / 9) * r];
+      for (let i = 0; i < 9; i++) {
+        quad(at(-1, i), at(1, i), at(1, i + 1), at(-1, i + 1), k);
+        for (const end of [-1, 1]) triangle([x + end * w / 2, .65 + r, -1.55], at(end, i), at(end, i + 1), i % 2 ? "#4c5c40" : "#8f9c70");
+      }
+    };
+    bedroll(.3, 1.3, .21, "#76905f");
+    for (const x of [-.05, .65]) bedroll(x, .13, .23, "#d9a560");
+  }
+  if (camp && tent) {
     for (const s of [-1, 1]) {
       quad(
         [-0.65, 3.18, -1.8],
@@ -533,7 +623,7 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
       stroke(
         [
           [-0.65, 3.18, -1.8],
-          [-0.65 + 2.23 * s, 0.65, -1.32],
+          [-0.65 + 2.23 * s, 0.65, -1.68],
         ],
         shade,
         2,
@@ -545,10 +635,12 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
       [1, 0.65, -1.9],
       painting.includes("pressure") ? "#6b2f32" : "#3c2531",
     );
+  }
+  if (camp) {
     turn(
-      1.47,
+      fireX,
       1,
-      -1.24,
+      fireZ,
       [
         [0, 0.03],
         [0.02, 0.22],
@@ -559,15 +651,82 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
       ],
       ["#34313c", "#494049", "#27243b"],
     );
-    block(1.47, 1.42, -1.24, 0.43, 0.04, 0.35, "#bf5029");
+    block(fireX, 1.42, fireZ, 0.43, 0.04, 0.35, "#bf5029");
     stroke(
       [
-        [1.35, 1.43, -1.24],
-        [0.87, 2.01, -1.24],
+        [fireX - .12, 1.43, fireZ],
+        [fireX - .6, 2.01, fireZ],
       ],
       "#c88247",
       9,
     );
+  }
+  if (night && camp) {
+    g.light?.(fireX - .2, 2.05, fireZ + .9, 2.4);
+    light(fireX - .4, 1.3, fireZ + .9, 1.5);
+  }
+  const cups = [[.55, -.75, .23], [1.15, -.55, .18], [1.4, -1.15, .27], [.8, -1.5, .19], [2.15, -.7, .21]];
+  if (glow) willowNight();
+  if (willow) unease();
+  function unease() {
+    const mark = (x, z, rx, rz, k, y = .657) => {
+      const at = i => [x + Math.cos(i * tau / 9) * rx, y, z + Math.sin(i * tau / 9) * rz];
+      for (let i = 0; i < 9; i++) face([x, y, z], at(i), at(i + 1), k, soft);
+    };
+    if (id === "willows-landing")
+      for (let i = 0; i < 9; i++) mark(3.1 - i * .12 + (i % 2 ? .14 : -.14), -2.55 + i * .2, .085, .135, "#36322a");
+    if (id === "willows-thicket")
+      for (const [x, z, r] of cups) {
+        mark(x, z, r * 1.1, r * .8, "#aa9a80", .654);
+        mark(x, z + r * .08, r * .8, r * .56, "#5d5244", .655);
+        mark(x, z + r * .14, r * .34, r * .24, "#27231f", .656);
+      }
+    const withy = (path, w, k) => {
+      for (let n = 1; n < path.length; n++) {
+        const [a, b, c] = path[n - 1], [u, v, t] = path[n], thin = w * (1 - .7 * n / path.length);
+        quad([a - w, b, c], [a + w, b, c], [u + thin, v, t], [u - thin, v, t], k, soft);
+        w = thin;
+      }
+    };
+    if (id === "willows-camp")
+      for (let i = 0; i < 17; i++) {
+        const a = i * tau / 17, x = .45 + Math.cos(a) * 1.05, z = -1.45 + Math.sin(a) * .55;
+        const h = .15 + .17 * trace(i, 81), tip = [x - Math.cos(a) * .09, .65 + h, z];
+        withy([[x, .65, z], [x, .65 + h * .7, z], tip], .016, "#35402c");
+        for (const side of [-.08, .08])
+          triangle([x, .65 + h * .55, z], [x + side, .65 + h, z], [x + side * .3, .65 + h * .6, z], "#aab88c", soft);
+      }
+    if (id === "willows-bank")
+      for (const [x, z, dx, dz, lift, n] of [[-.2, .5, .34, .5, .34, 0], [.12, .35, -.18, .62, .2, 1], [.38, .6, .6, .28, .46, 0],
+        [.8, .42, .1, .55, .17, 1]]) {
+        const at = (t, y) => [x + dx * t + .07 * Math.sin(t * 9 + lift * 20), .65 + y * lift, rim + z + dz * t];
+        const tone = n ? "#8f836c" : "#bfb59a";
+        withy([at(0, 0), at(.22, .8), at(.45, 1), at(.7, .45), at(1, 0)], .05, tone);
+        withy([at(.45, 1), [at(.3, 0)[0] - .16, .65 + lift * 1.45, rim + z + .1]], .022, tone);
+      }
+  }
+  function willowNight() {
+    const disc = (x, y, z, rx, rz, k) => {
+      const at = i => [x + Math.cos(i * tau / 10) * rx, y, z + Math.sin(i * tau / 10) * rz];
+      for (let i = 0; i < 10; i++) triangle([x, y, z], at(i), at(i + 1), k, 4);
+    };
+    if (id === "willows-thicket") {
+      for (const [x, z, r] of cups) {
+        disc(x, .657, z, r * 2.1, r * 1.5, "#3f9c6a");
+        disc(x, .659, z, r * 1.4, r, "#6fd99a");
+        turn(x, .66, z, [[0, r * .55], [r * .45, r], [r * 1.1, r * .95]], ["#3fae74", "#5ad694"], 10, 4);
+        turn(x, .66 + r * 1.1, z, [[0, r * 1.02], [r * .3, r * 1.02]], ["#8dffc0", "#b9ffd2"], 10, 4);
+        turn(x, .66 + r * 1.4, z, [[0, r * 1.18], [r * .3, r * .7], [r * .45, r * .2], [r * .7, r * .16]], ["#304539", "#415a4a"], 10);
+      }
+      light(.1, 1.55, .9, 1.1);
+      return;
+    }
+    for (let i = 0; i < 260; i++) {
+      const spread = trace(i, 71), x = (trace(i, 72) - .5) * (4 + spread * 7) + .9,
+        z = rim - .5 - spread * 2.6, w = .12 + trace(i, 73) * .36;
+      disc(x, .665 + .09 * trace(i, 74), z, w, .05 + .05 * trace(i, 75), ["#8fc4c6", "#cfeee4", "#5f97b4"][i % 3]);
+    }
+    light(-.15, 1.6, 1, 1.15);
   }
   if (tarn || id === "willows-landing") {
     if (painting.includes("boatman")) {
@@ -656,12 +815,13 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
       for (const s of [-1, 1]) {
         const a = j / 24,
           b = (j + 1) / 24;
-        quad(
+        panel(
           keel(a, s, 0),
           keel(b, s, 0),
           keel(b, s, 1),
           keel(a, s, 1),
           mended || tarn ? "#83432f" : "#a87243",
+          0,
         );
         if (s === 1 && j % 3 === 0) stroke([keel(a, s, 0), keel(a, s, 1)], shade, 1.6);
         if (j % 5 === 2)
@@ -740,13 +900,7 @@ export function woodlandWorld(g, { id, seed, painting = "", oak }) {
       continue;
     }
     if (willow || hill) {
-      for (let j = 0; j < 9 && i % 3; j++) {
-        const a = x + (roll() - .5) * .34, b = z + roll() * .18, lift = .08 + h * (.5 + .7 * roll());
-        const lean = (j - 4) * .032 * verge + (roll() - .5) * .08, tone = ["#4e6b36", "#66803a", "#829043"][j % 3];
-        const mid = [a + lean * .4, .65 + lift * .7, b - .02], tip = [a + lean * 1.5, .65 + lift, b - .08];
-        quad([a - .02, .65, b], [a + .02, .65, b], [mid[0] + .017, mid[1], mid[2]], [mid[0] - .017, mid[1], mid[2]], tone, 2);
-        triangle([mid[0] - .017, mid[1], mid[2]], [mid[0] + .017, mid[1], mid[2]], tip, mix(tone, "#b9ac5c", .3), 5);
-      }
+      if (i % 3) tuft(x, z, h, verge);
       continue;
     }
     for (let j = 0; j < 6; j++) {

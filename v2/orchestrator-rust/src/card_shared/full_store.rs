@@ -376,10 +376,11 @@ pub(super) fn trim_narrative(scene: &Value, room: &str, failed: bool) -> String 
         if scene["opening"] == true {
             kept.insert("opening".into(), json!(true));
         }
-        let mini: serde_json::Map<String, Value> = ["resting", "speakers", "scenery", "residents"]
-            .into_iter()
-            .filter_map(|k| scene["context"].get(k).map(|v| (k.into(), v.clone())))
-            .collect();
+        let mini: serde_json::Map<String, Value> =
+            ["resting", "speakers", "scenery", "focus", "residents"]
+                .into_iter()
+                .filter_map(|k| scene["context"].get(k).map(|v| (k.into(), v.clone())))
+                .collect();
         if !mini.is_empty() {
             kept.insert("context".into(), Value::Object(mini));
         }

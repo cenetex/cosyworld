@@ -73,6 +73,14 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, 
       8,
     );
   }
+  function kettle(x, y, z) {
+    const copper = ["#8fa3ad", "#7b909c", "#b7c7cb", "#667b89"];
+    turn(x, y, z, [[0, 0.12], [0.04, 0.17], [0.12, 0.18], [0.19, 0.14], [0.23, 0.07]], copper, 12);
+    turn(x, y + 0.23, z, [[0, 0.075], [0.025, 0.06], [0.03, 0.02], [0.07, 0.035], [0.09, 0]], [ink, "#4a2c30"], 8);
+    rib([x - 0.13, y + 0.08, z + 0.1], [x - 0.27, y + 0.18, z + 0.1], 0.04, "#7b909c");
+    rib([x - 0.26, y + 0.17, z + 0.1], [x - 0.31, y + 0.25, z + 0.1], 0.026, "#b7c7cb");
+    stroke(arc(14, (t) => [x + 0.14 * Math.cos(t * Math.PI), y + 0.18 + 0.19 * Math.sin(t * Math.PI), z]), ink, 3);
+  }
   function rib(a, b, radius, color, tag = 0) {
     const [x, y, z] = a,
       [u, v, w] = b;
@@ -688,24 +696,7 @@ export function homeWorld(g, { id, seed, painting = "", night, doors, exitSide, 
         ],
         ["#e2e7d6", "#f9cb86", "#b1d2d6"],
       );
-    turn(
-      -2.32,
-      1.27,
-      -1.21,
-      [
-        [0, 0.23],
-        [0.18, 0.36],
-        [0.35, 0.3],
-        [0.47, 0.11],
-        [0.52, 0.01],
-      ],
-      steel,
-    );
-    stroke(
-      arc(21, (t) => [-2.32 + 0.31 * Math.cos(t * Math.PI), 1.48 + 0.64 * Math.sin(t * Math.PI), -1.21]),
-      ink,
-      4,
-    );
+    kettle(-2.2, 1.27, -1.14);
     turn(
       0.17,
       0.65,

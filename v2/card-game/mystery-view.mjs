@@ -59,7 +59,7 @@ export function syncStackFrame(frame, part) {
   frame.hidden = !part.shown;
   if (part.kind !== "quest") frame.dataset.stack = part.kind;
   const button = frame.querySelector(".card");
-  if (part.kind !== "quest" && part.top && (part.open || part.under)) {
+  if (part.expandable || (part.kind !== "quest" && part.top && (part.open || part.under))) {
     frame.dataset.expanded = String(part.open);
     button.setAttribute("aria-expanded", String(part.open));
   } else {

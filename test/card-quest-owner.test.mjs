@@ -61,7 +61,8 @@ describe("a resident's card completed by a player", () => {
     );
     expect(next.actors.moth.place).toBe("pond");
     expect(next.items.lamp).toMatchObject({ holder: "moth", lit: true });
-    expect(met(next).map((e) => [e.actorId, e.ownerId])).toEqual([["moth", "moth"]]);
+    expect(met(next).filter((e) => e.ownerId === "moth").map((e) => e.actorId)).toEqual(["moth"]);
+    expect(met(next).some((e) => e.actorId === "vale")).toBe(false);
     expect(recordOf(next, "vale").questCount ?? 0).toBe(0);
     expect(next.actors.vale.closed?.["quest:from:moth"]).toBeUndefined();
   });

@@ -44,11 +44,14 @@ describe("card exchange context", () => {
       exchanged: [{ from: "moth", to: "vale", cards: [{ kind: "want", id: "lamp", owner: "moth" }] }] };
     const reply = { seq: 2, turn: 1, kind: "dialogue", generated: true, actorId: "moth", entityId: "moth", speaker: "Pip", text: "I need light.", locationId: "pond" };
     const world = { turn: 1, log: [talk, reply], knowledge: { known: { vale: { "quest:moth:lamp": { teller: "moth", learnedTurn: 1 } } }, facts: { "quest:moth:lamp": { text: "Pip wants to see the Lamp." } } } };
-    const [beat] = groupBeats(world.log, { viewer: "vale", here: "pond", world, players: ["vale"] });
+    const options = { viewer: "vale", here: "pond", world, players: ["vale"] };
+    expect(groupBeats([talk], options)).toEqual([]);
+    expect(groupBeats(world.log, { ...options, hiddenSpeech: () => true })).toEqual([]);
+    const beats = groupBeats(world.log, options);
+    expect(beats).toHaveLength(1);
+    const [beat] = beats;
+    expect(beat).toMatchObject({ line: reply, actions: [] });
     expect(beat.cards).toEqual([{ kind: "want", id: "lamp", owner: "moth", dir: "receive" }]);
     expect(JSON.stringify(beat)).not.toContain("wants to see");
-    const [alone] = groupBeats([talk], { viewer: "vale", here: "pond", world, players: ["vale"] });
-    expect(alone.cards).toHaveLength(1);
-    expect(alone.actions[0].text).toBe("Vale chats with Pip.");
   });
 });

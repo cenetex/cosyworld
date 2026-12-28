@@ -138,6 +138,8 @@ try {
         report.pendingMs = Math.round(performance.now() - start);
         assert.equal(await page.locator("#story-status").isVisible(), false);
         assert.equal(await page.locator("#dialogue-text").textContent(), "");
+        if (kind === "talk")
+          assert.equal(report.pendingSpeaker, "", "Talk clears the previous speaker while waiting");
         assert.equal(request.input.speakers[0], expectedId);
         assert.equal(await card("vale").isDisabled(), false);
         await page.screenshot({

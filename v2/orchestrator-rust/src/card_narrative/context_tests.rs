@@ -716,3 +716,22 @@ fn browser_scenes_pass_the_scene_check() {
         assert_eq!(fault(scene, false), None, "{play}");
     }
 }
+
+#[test]
+fn reflection_distinguishes_new_evidence_from_belief() {
+    let mut c = context();
+    super::dream_due(&mut c);
+    c.entities[0].memories.push(
+        serde_json::from_value(json!({
+            "turn": 12, "kind": "event", "text": "Pip arrived."
+        }))
+        .unwrap(),
+    );
+    let thought = messages(&c, &c.entities[0], Part::Thought).assistant;
+    assert!(thought.contains("Since my last reflection: Pip arrived."));
+    assert!(thought.contains("Someone kept a light on.") && thought.contains("still unsure"));
+    let persona = messages(&c, &c.entities[0], Part::Persona).assistant;
+    assert!(persona.contains("how I see myself"));
+    let pip = messages(&c, &c.entities[3], Part::Line).assistant;
+    assert!(!pip.contains("still unsure") && !pip.contains("Someone kept a light on."));
+}

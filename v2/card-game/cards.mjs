@@ -1,6 +1,6 @@
 import { lockView, withCardLocks } from "./lock-view.mjs";
 import { itemPrice, mealConflict, SUPPER_WAIT, FAR_BANK, FARE, LANDING, aetherShade, reservedFerry } from "./rules.mjs";
-import { lampLockedWays, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysByRole, gateHeld, gatePost } from "./rules.mjs";
+import { lampLockedWays, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysFor, gateHeld, gatePost } from "./rules.mjs";
 import { questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
@@ -297,7 +297,7 @@ function invitationReason(world, selected) {
     return null;
   if (controlledByHuman(world, who))
     return `${nameOf(who)} chooses their own route`;
-  return staysByRole(world, who) ? staysLabel(nameOf(who)) : null;
+  return staysFor(world, who, currentActor(world)) ? staysLabel(nameOf(who)) : null;
 }
 
 // Resolve one play for the context row and drag gestures.
@@ -365,6 +365,7 @@ function playFromHand(world, cards, available) {
   ];
   for (const id of order.filter(Boolean)) {
     const alone = selectionPlay(world, [id], available);
+    if (alone.action?.kind === "wake") return own;
     if (order[0] && alone.action?.kind === "wait")
       return selectionPlay(world, [order[0]], available);
     if (alone.action) return alone;
@@ -376,7 +377,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
   const cards = [...new Set(selected)];
   const result = (found, hint) => {
     const action = shownPlay(world, found);
-    return { action, hint: playText(action) || hint };
+    return { action, hint: playText(action, world) || hint };
   };
   if (!cards.length || cards.some((id) => !available.includes(id)))
     return result(null, "Choose a card from this hand.");
@@ -420,7 +421,8 @@ function selectionPlay(world, selected, available = availableCards(world)) {
         actions.find((a) => a.ritual === "polynices" && a.kind === "accept" && a.target === id) ||
           find("bury", null, id) ||
           find("intercept", null, id) ||
-          find("attack", null, id),
+          find("attack", null, id) ||
+          find("wake", null, id),
         sealedReason(world, id) ||
           (world.actors[id]?.place === here ? lookLine(world, currentActor(world), id, nameOf(id)) : `${nameOf(id)} is not here.`),
       );
@@ -533,7 +535,7 @@ function selectionPlay(world, selected, available = availableCards(world)) {
     const other = rootHolder(world, heldByOther);
     // Trade is offered whenever both sides have room, so only space is missing.
     if (give) return result(null, "Make room for both sides of the exchange.");
-    return result(null, `Talk with ${nameOf(other)} to learn their quest.`);
+    return result(null, lookLine(world, currentActor(world), other, nameOf(other)));
   }
   return result(null, "");
 }
@@ -635,9 +637,15 @@ function shownPlay(world, action) {
 
 // The combat verbs read Strike and Guard at the table. The rules keep their
 // own kinds (attack, guard) and journal text, so only the words change here.
-export function playText(action) {
+function sailing(action, world) {
+  return action?.kind === "wait" && !action.label && !action.sleep && !action.guards && !action.waitingForShip &&
+    world?.transports?.[world.actors[action.actor]?.place]?.phase === "sea";
+}
+
+export function playText(action, world = null) {
   const who = nameOf(action?.actor),
     other = inSentence(action?.target);
+  if (sailing(action, world)) return `${who} sails on.`;
   if (action?.kind === "attack") return action.label === "Pierce" ? action.text : `${who} strikes ${other}.`;
   if (action?.kind === "guard") return `${who} stands guard.`;
   if (action?.kind === "intercept") return `${who} guards ${other}.`;
@@ -651,6 +659,11 @@ export function playLabel(action, world = null) {
   if (action?.waitingForShip && action.label === "Wait") return "Wait for ship";
   // A fixture, a quest or tarot card, or a rest names its own play.
   if (action?.label) return action.label;
+  if (sailing(action, world)) return "Sail on";
+  if (action?.kind === "move" && !action.item && world?.actors) {
+    if (transportPlace(action.target)) return "Board";
+    if (transportPlace(world.actors[action.actor]?.place)) return "Go ashore";
+  }
   if (action?.kind === "trade")
     return `Trade ${inSentence(action.item)} for ${inSentence(action.receive)}`;
   if (action?.kind === "threaten")
@@ -684,7 +697,7 @@ export function playLabel(action, world = null) {
     expedition: "Explore",
     cover: "Cover",
     move: "Travel",
-    talk: "Talk",
+    talk: "Reveal",
     wait: "Wait",
   }[action?.kind];
 }

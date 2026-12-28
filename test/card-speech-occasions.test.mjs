@@ -68,7 +68,7 @@ describe("speech occasions", () => {
     expect(playedEntry(sameTalk).exchanged).toContainEqual({
       from: "moth", to: "vale", cards: [expect.objectContaining({ kind: "want", id: "lamp", fresh: true })],
     });
-    expect(occasions(sameTalk)).toMatchObject({ occasion: null, speakers: [] });
+    expect(occasions(sameTalk)).toMatchObject({ occasion: "talk", speakers: ["vale", "moth"] });
     earnTalk(sameTalk, "moth", "vale");
     expect(occasions(act(sameTalk, "talk", "moth"))).toMatchObject({ occasion: null, speakers: [] });
     const higher = meeting();
@@ -119,6 +119,39 @@ describe("speech occasions", () => {
     });
   });
 
+  it("continues a legal return Talk when the two speakers heard the earlier reply here", () => {
+    const first = act(meeting(), "talk", "moth");
+    const spoken = applyGeneratedText(first, narrativeContext(first), {
+      revision: first.revision,
+      model: "fixture-model",
+      entries: [
+        { id: "vale", text: "What do you need?" },
+        { id: "moth", text: "Have you seen the lamp?" },
+      ],
+    });
+    earnTalk(spoken, "moth", "vale");
+    const again = act(spoken, "talk", "moth");
+    expect(occasions(again)).toMatchObject({ occasion: "talk", speakers: ["vale", "moth"] });
+    const context = narrativeContext(again);
+    expect(context.conversation.at(-1)?.text).toBe("Have you seen the lamp?");
+    const vale = context.entities.find(e => e.id === "vale");
+    expect(vale.between.find(e => e.with === "moth").said).toContainEqual(
+      expect.objectContaining({ actorId: "moth", text: "Have you seen the lamp?" }),
+    );
+    for (const change of [
+      { silent: true }, { witnesses: ["keeper"] }, { actorId: "keeper" },
+      { locationId: "pond" }, { turn: first.turn - 1 },
+    ]) {
+      const other = structuredClone(again);
+      const reply = other.log.findLast(e => e.generated && e.actorId === "moth");
+      Object.assign(reply, change);
+      expect(occasions(other).speakers, JSON.stringify(change)).toEqual([]);
+    }
+    const earlier = again.log.find(e => e.turn === first.turn && e.verb === "talk" && e.actorId === "vale");
+    earlier.targetId = "keeper";
+    expect(occasions(again).speakers).toEqual([]);
+  });
+
   it("speaks once per visit through other actions, reload and a short log", () => {
     let s = act(createWorld({ opening: true }), "wait");
     expect(occasions(s).speakers).toEqual(["vale"]);
@@ -156,7 +189,10 @@ describe("speech occasions", () => {
       });
       expect(result.ok).toBe(true);
       world = result.world;
-      expect(world.speechVoices.vale).toEqual(speakers);
+      const focus = kind === "take" ? "lamp" : null;
+      expect(world.speechVoices.vale).toEqual(focus ? [...speakers, focus] : speakers);
+      expect(narrativeContext(world).focus).toBe(focus);
+      expect(narrativeContext(world, action, id => id === "lamp").focus).toBeNull();
       expect(occasions(world).speakers).toEqual(speakers);
     }
   });

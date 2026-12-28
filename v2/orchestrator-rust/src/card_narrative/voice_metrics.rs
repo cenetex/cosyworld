@@ -136,9 +136,10 @@ impl Outcome {
 }
 
 /// The play kinds a scene can name; anything else counts as "other".
-const PLAYS: [&str; 21] = [
+const PLAYS: [&str; 22] = [
     "arrive",
     "wait",
+    "wake",
     "move",
     "course",
     "accompany",
@@ -161,12 +162,13 @@ const PLAYS: [&str; 21] = [
 ];
 
 /// The narrator's fixed speech occasions (narrative.mjs `SPEECH_OCCASIONS`).
-const OCCASIONS: [&str; 14] = [
+const OCCASIONS: [&str; 16] = [
     "talk",
     "refused",
     "want_met",
     "first_meeting",
     "threatened",
+    "wake",
     "defeat",
     "companion",
     "battle_wait",
@@ -175,6 +177,7 @@ const OCCASIONS: [&str; 14] = [
     "first_wait",
     "action",
     "new_place",
+    "reveal",
     "opening",
 ];
 
@@ -824,6 +827,15 @@ impl Drop for Call<'_> {
 mod tests {
     use super::*;
     use std::{io, sync::Arc};
+
+    #[test]
+    fn every_game_speech_occasion_has_a_server_label() {
+        let speech: serde_json::Value =
+            serde_json::from_str(include_str!("../../../card-game/speech.json")).unwrap();
+        for name in speech.as_object().unwrap().keys() {
+            assert_eq!(occasion_label(name), Some(name.as_str()));
+        }
+    }
 
     struct LogWriter(Arc<Mutex<Vec<u8>>>);
 

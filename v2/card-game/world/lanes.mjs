@@ -15,6 +15,8 @@ import {
   learnLane,
 } from "../pack-transport.mjs";
 import { nameOf } from "./catalog.mjs";
+import { harborAdvice } from "./sea-story.mjs";
+import { knowsFact } from "../knowledge.mjs";
 
 export const atPort = (s, actor) =>
   Object.values(transports).some(
@@ -45,6 +47,17 @@ export function scyllaDirections(world, speaker, listener) {
     !knowsLane(world, listener, from, to) &&
     conditionsMet(world, ship.packId, laneBetween(ship, from, to).opensWith),
   );
+  return to ? laneFact(from, to) : null;
+}
+
+export function shipmasterDirections(world, speaker, listener) {
+  const from = world.actors[speaker]?.place;
+  if (!from || scyllaGuide(speaker) || world.actors[listener]?.place !== from) return null;
+  const ship = Object.values(transports).find(t => t.shipmaster === speaker && t.docks.includes(from));
+  if (!ship || !entityActive(world, from)) return null;
+  const to = lanesFrom(ship, from).find(id => entityActive(world, id) &&
+    knowsLane(world, speaker, from, id) && !knowsLane(world, listener, from, id) &&
+    !knowsFact(world, listener, `lane:${from}>${id}`));
   return to ? laneFact(from, to) : null;
 }
 
@@ -81,9 +94,11 @@ export function laneTalkFacts(s, actor) {
         from === near && entityActive(s, to) && knowsLane(s, actor, from, to),
     )
     .map(([, to]) => nameOf(to));
-  return known.length
+  const facts = known.length
     ? [`I know ships sail from ${nameOf(near)} to ${known.join(" and ")}.`]
     : [`I know of no ship lane from ${nameOf(near)}.`];
+  facts.push(...harborAdvice(s, actor));
+  return facts;
 }
 // A gated lane is told with its condition; telling it never opens it. A
 // named thing is told by name; a world's things as "something from there",

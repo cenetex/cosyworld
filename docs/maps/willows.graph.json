@@ -1,7 +1,7 @@
 {
   "pack": "willows",
   "name": "The Willows",
-  "revision": 13,
+  "revision": 15,
   "entry": "willows-landing",
   "entries": [
     {
@@ -275,7 +275,7 @@
                 },
                 {
                   "op": "atom",
-                  "atom": "daylight(phase=night)"
+                  "atom": "clock(from=20,to=0)"
                 }
               ]
             },
@@ -299,12 +299,12 @@
             }
           ]
         },
-        "words": "(The Vodník holds The Swede's Pipe or it is night) and (The Vodník holds The Swede's Pipe or not (The Vodník was beaten since nightfall))",
-        "ids": "(willows-vodnik holds willows-pipe or it is night) and (willows-vodnik holds willows-pipe or not (willows-vodnik was beaten since nightfall))",
+        "words": "(The Vodník holds The Swede's Pipe or the clock is between 20 and 0) and (The Vodník holds The Swede's Pipe or not (The Vodník was beaten since nightfall))",
+        "ids": "(willows-vodnik holds willows-pipe or the clock is between 20 and 0) and (willows-vodnik holds willows-pipe or not (willows-vodnik was beaten since nightfall))",
         "latch": [],
         "live": [
           "beaten(actor=willows-vodnik)",
-          "daylight(phase=night)",
+          "clock(from=20,to=0)",
           "holding(actor=willows-vodnik,item=willows-pipe)"
         ],
         "prerequisites": {
@@ -402,8 +402,44 @@
     "wants": [
       {
         "avatar": "willows-swede",
+        "kind": "place",
+        "target": "willows-camp",
+        "items": [
+          "willows-rope"
+        ]
+      },
+      {
+        "avatar": "willows-swede",
+        "kind": "place",
+        "target": "willows-landing",
+        "items": [
+          "willows-paddle"
+        ]
+      },
+      {
+        "avatar": "willows-swede",
+        "kind": "place",
+        "target": "willows-camp",
+        "items": [
+          "willows-tarp"
+        ]
+      },
+      {
+        "avatar": "willows-swede",
+        "kind": "item",
+        "target": "willows-pipe",
+        "items": []
+      },
+      {
+        "avatar": "willows-swede",
         "kind": "item",
         "target": "willows-map",
+        "items": []
+      },
+      {
+        "avatar": "willows-swede",
+        "kind": "place",
+        "target": "pond",
         "items": []
       },
       {
@@ -440,6 +476,13 @@
         "id": "willows-rope",
         "name": "Rope",
         "holder": "willows-camp",
+        "consumedBy": [],
+        "readBy": []
+      },
+      {
+        "id": "willows-tarp",
+        "name": "Tarp",
+        "holder": "willows-thicket",
         "consumedBy": [],
         "readBy": []
       },
@@ -496,6 +539,12 @@
         "resident:willows-vodnik"
       ],
       "want:willows-swede": [
+        "item:willows-paddle",
+        "item:willows-rope",
+        "item:willows-tarp",
+        "place:pond",
+        "place:willows-camp",
+        "place:willows-landing",
         "resident:willows-swede"
       ],
       "want:willows-vodnik": [
@@ -508,6 +557,11 @@
       "kind": "beaten",
       "class": "live",
       "words": "willows-vodnik was beaten since nightfall"
+    },
+    "clock(from=20,to=0)": {
+      "kind": "clock",
+      "class": "live",
+      "words": "the clock is between 20 and 0"
     },
     "daylight(phase=night)": {
       "kind": "daylight",
@@ -547,6 +601,7 @@
   },
   "conditionKinds": [
     "beaten",
+    "clock",
     "daylight",
     "holding",
     "item_at",

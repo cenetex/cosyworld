@@ -277,6 +277,7 @@ export function forgetCovered(world, context, isCovered) {
         }),
         desire: entity.desire && {
           items: entity.desire.items.filter(kept),
+          ...(entity.desire.lit !== undefined && kept("lamp") && { lit: entity.desire.lit }),
           avatars: entity.desire.avatars.filter(kept),
           location: kept(entity.desire.location)
             ? entity.desire.location
@@ -309,8 +310,10 @@ function revealedOutcome(world, outcome, actor, kept) {
       kept(id) && kept(holder) && kept(location) && kept(rootHolder(world, id)),
   );
   const itemIds = new Set(items.map(({ id }) => id));
+  const { refusedAsk } = outcome;
   return {
     card,
+    ...(refusedAsk && avatarIds.has(refusedAsk.holder) && itemIds.has(refusedAsk.item) && { refusedAsk }),
     avatars: avatars.map((avatar) => ({
       ...avatar,
       holding: avatar.holding.filter(kept),
@@ -384,6 +387,7 @@ export function forgetUnfound(world, context, isCovered = () => false) {
       }),
       desire: {
         items: entity.desire.items.filter(kept),
+        ...(entity.desire.lit !== undefined && kept("lamp") && { lit: entity.desire.lit }),
         location: kept(entity.desire.location) ? entity.desire.location : null,
         avatars: entity.desire.avatars.filter(kept),
       },

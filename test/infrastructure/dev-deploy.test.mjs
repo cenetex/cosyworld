@@ -210,11 +210,19 @@ const serializeScript = fileURLToPath(
 // A fake gh answers run and job lists from JSON fixtures through jq, so the
 // script's real filters run. A fixture named in `once` is served once.
 const runSerialize = (mode, options = {}) => {
-  const { fixtures = {}, once = [] } = options;
+  const { fixtures = {}, once = [], turns = {} } = options;
   const directory = mkdtempSync(join(tmpdir(), "cosyworld-serialize-"));
   const log = join(directory, "gh.log");
   for (const [name, value] of Object.entries(fixtures)) {
     writeFileSync(join(directory, `${name}.json`), JSON.stringify(value));
+  }
+  for (const [name, values] of Object.entries(turns)) {
+    for (const [turn, value] of values.entries()) {
+      writeFileSync(
+        join(directory, `${name}.json.${turn}`),
+        JSON.stringify(value),
+      );
+    }
   }
   writeFileSync(
     join(directory, "gh"),
@@ -227,7 +235,9 @@ case "$path" in
   */deploy.yml/runs*) name="runs-\${path##*status=}"; name="\${name%%&*}" ;;
   */jobs"?per_page=100") name="jobs-$(basename "$(dirname "$path")")" ;;
 esac
-file="${directory}/$name.json"; [ -e "$file" ] || echo '{"workflow_runs":[],"jobs":[]}' > "$file"
+file="${directory}/$name.json"
+for turn in "$file".*; do [ ! -e "$turn" ] || mv "$turn" "$file"; break; done
+[ -e "$file" ] || echo '{"workflow_runs":[],"jobs":[]}' > "$file"
 jq -r "$filter" < "$file"
 case " ${once.join(" ")} " in *" $name "*) rm "$file" ;; esac
 `,
@@ -364,6 +374,19 @@ describe("a .dev deploy and a production deploy never roll out together", () => 
     expect(stuck.status).toBe(1);
     expect(runSerialize("production", { apiFails: true }).status).toBe(0);
   });
+
+  it("gives each release behind another its own full wait", () => {
+    const first = runs([5, "push", "v1.2.3"]);
+    const both = runs([6, "push", "v1.2.4"], [5, "push", "v1.2.3"]);
+    const second = runs([6, "push", "v1.2.4"]);
+    const result = runSerialize("dev", {
+      limit: "3",
+      turns: { "runs-in_progress": [first, both, second, second, runs()] },
+    });
+    expect(result.stderr).toBe("");
+    expect(result.stdout).toContain("No production deploy overlaps this run.");
+    expect(result.status).toBe(0);
+  }, 20_000);
 });
 
 const summaryScript = fileURLToPath(

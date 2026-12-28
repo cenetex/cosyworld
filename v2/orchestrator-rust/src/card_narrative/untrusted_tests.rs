@@ -81,7 +81,11 @@ async fn a_saved_recital_without_an_author_can_still_talk() {
     stanza.author_id = None;
     stanza.author_name = "an earlier traveler".into();
     let seen = Arc::new(Mutex::new(Vec::new()));
-    let (address, server) = serve(plain_provider(seen.clone(), |_, stem| stem_reply(stem))).await;
+    let (address, server) = serve(plain_provider(seen.clone(), |_, stem| match stem {
+        "Vale:" => "Who wrote that verse?".into(),
+        _ => stem_reply(stem),
+    }))
+    .await;
     let app = router_with_models::<()>(
         Arc::new(Some(test_config(address))),
         Ok(BTreeMap::new()),
@@ -820,4 +824,44 @@ fn a_browser_goal_stays_out_of_the_prompt() {
     }
     let kept = trusted(c).unwrap();
     assert!(kept.entities.iter().all(|e| e.goal.is_none()));
+}
+
+#[test]
+fn station_goals_are_rebuilt_for_the_current_speaker_without_browser_prose() {
+    let sample = |id: &str, text: &str, place: Option<&str>| {
+        let mut c = context();
+        let mut scene = super::super::tests::solo_departure();
+        scene.card.kind = "talk".into();
+        scene.card.target = Some(id.into());
+        c.outcome = Some(scene);
+        c.speakers[1] = id.into();
+        let e = &mut c.entities[3];
+        e.id = id.into();
+        e.memories.clear();
+        let desire = e.desire.as_mut().unwrap();
+        desire.items.clear();
+        desire.location = place.map(str::to_owned);
+        e.goal = Some(
+            serde_json::from_value(json!({"kind":"want","text":text,"after":INJECTION})).unwrap(),
+        );
+        c
+    };
+    let request = "for you to call the ship: hold Black cloth at a place I haven't found yet while Lamp burns on the ground there";
+    let keeper = sample("keeper", request, None);
+    let kept = trusted(keeper.clone()).unwrap();
+    let goal = serde_json::to_string(&kept.entities[3].goal).unwrap();
+    assert!(goal.contains("call the ship"), "{goal}");
+    assert!(!goal.contains("pond") && !goal.contains(INJECTION));
+    let mut hidden = keeper;
+    hidden.covered.push("cloth".into());
+    assert!(trusted(hidden).unwrap().entities[3].goal.is_none());
+    let pip = sample("moth", "the Lamp laid in Black pond", Some("pond"));
+    assert!(trusted(pip.clone()).unwrap().entities[3].goal.is_some());
+    let mut before = pip;
+    before.entities[3].desire.as_mut().unwrap().lit = Some(true);
+    assert!(trusted(before).unwrap().entities[3].goal.is_none());
+    for id in ["keeper", "moth"] {
+        let c = sample(id, &format!("{request} {INJECTION}"), None);
+        assert!(trusted(c).unwrap().entities[3].goal.is_none());
+    }
 }

@@ -85,21 +85,23 @@ pub(super) fn chain(
 pub(super) enum Miss {
     Blocked,
     Failed,
-    RetryableResponse,
+    RetryableResponse(Option<&'static str>),
 }
 
 impl Miss {
     pub(super) fn provider(error: &AiGatewayError, bound_line: bool) -> Self {
         if bound_line && error.retryable_chat_response() {
-            Self::RetryableResponse
+            Self::RetryableResponse(None)
         } else {
             Self::Failed
         }
     }
 
-    pub(super) fn of(reason: &str) -> Self {
+    pub(super) fn of(reason: &'static str) -> Self {
         match reason {
             "empty" => Self::Failed,
+            "repeat" | "refused gift" | "custody" | "talk narration" | "observable_state"
+            | "card subject" | "atmosphere" => Self::RetryableResponse(Some(reason)),
             _ => Self::Blocked,
         }
     }
@@ -115,9 +117,10 @@ pub(super) async fn run<T, F, Fut>(
     timed_out: impl Fn(usize, u8),
 ) -> Result<T, ()>
 where
-    F: FnMut(usize, u8, Duration) -> Fut,
+    F: FnMut(usize, u8, Duration, Option<&'static str>) -> Fut,
     Fut: std::future::Future<Output = Result<T, Miss>>,
 {
+    let mut rejection = None;
     for link in 0..links {
         for retry in 0..=1 {
             let now = tokio::time::Instant::now();
@@ -127,9 +130,19 @@ where
                 return Err(());
             }
             let attempt = link as u8 + retry;
-            match tokio::time::timeout_at(now + budget, request(link, attempt, budget)).await {
+            match tokio::time::timeout_at(
+                now + budget,
+                request(link, attempt, budget, rejection.take()),
+            )
+            .await
+            {
                 Ok(Ok(spoken)) => return Ok(spoken),
-                Ok(Err(Miss::RetryableResponse)) if links == 1 && retry == 0 => continue,
+                Ok(Err(Miss::RetryableResponse(reason))) => {
+                    rejection = reason;
+                    if links == 1 && retry == 0 {
+                        continue;
+                    }
+                }
                 Ok(Err(_)) => {}
                 Err(_) => timed_out(link, attempt),
             }
@@ -592,7 +605,7 @@ mod tests {
         let deadline = tokio::time::Instant::now() + settings.scene_timeout;
         let mut seen = Vec::new();
         let late = Mutex::new(Vec::new());
-        let request = |link, attempt, _| {
+        let request = |link, attempt, _, _| {
             seen.push((link, attempt));
             async move {
                 match link {

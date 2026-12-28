@@ -9,6 +9,7 @@ const ramp = (from, to, x) => {
   const t = Math.max(0, Math.min(1, (x - from) / (to - from)));
   return t * t * (3 - 2 * t);
 };
+export const willowLane = x => .3 * Math.sin(x / 3);
 const lane = x => .35 * Math.sin(x / 4.6 + .7);
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
 const patch = (x, z) => .5 + .26 * Math.sin(x * .53 + 1.7 * Math.sin(z * .31)) + .24 * Math.sin(z * .71 - x * .23 + 2);
@@ -441,6 +442,18 @@ roadSets["crag-face"] = {
   ],
 };
 roadSets["crag-face"].views = { main: roadSets["crag-face"].shots[0] };
+
+roadSets["willows-lane"] = {
+  scene: "willows-lane",
+  tight: true,
+  lights: [[-8.5, 1.6, .9, 1], [8.5, 1.6, -.9, 1]],
+  extent: [[-24, 0, -16], [24, 0, 16]],
+  path: Array.from({ length: 29 }, (_, i) => [i / 2 - reach, feet, willowLane(i / 2 - reach)]),
+  shots: [-1, 1].map(end => ({ ms: 1900, key: end > 0, at: [end * 3.2, feet, willowLane(end * 3.2)], follow: .8,
+    wide: { eye: [end * 6.4, 1.6, end * .5], aim: [end * 3.2, 1.75, end * -.3], lens: 1.42 },
+    tall: { eye: [end * 6.1, 1.7, end * .4], aim: [end * 3.2, 1.45, 0], lens: 1.4 } })),
+};
+roadSets["willows-lane"].views = { main: roadSets["willows-lane"].shots[0] };
 
 export function onWall({ set: name, offset }, point) {
   const { foot, pitch, rungs, lean } = roadSets[name].climb;

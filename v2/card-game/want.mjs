@@ -39,6 +39,7 @@ import { settleCurses } from "./world/fate-cards.mjs";
 import { crownWant, heldCrown, learnHeirs, rivalCurse, rivalries } from "./world/office.mjs";
 import { rootHolder } from "./world/items.mjs";
 import { heirloomTable, heirloomWant } from "./world/heirloom.mjs";
+import { sceneMet } from "./world/desire.mjs";
 import { advanceWalks, nextStop, validWalk, walkFood } from "./world/shared-walk.mjs";
 import { settleLastWalk } from "./world/last-walk.mjs";
 import { homeOf, hops } from "./resident-home.mjs";
@@ -64,6 +65,7 @@ import { recalled, validRecall } from "./quest-recall.mjs";
 import { isContestedTarget } from "./world/mythic-oaths.mjs";
 import { ransomOf, vengeanceOf } from "./world/mythic-wrath.mjs";
 import { homeAnchorOf } from "./world/mythic-odyssey.mjs";
+import { shapeBeat } from "./world/story-shapes.mjs";
 
 export const WANT_KINDS = ["item", "place", "person", "connect"];
 // A want may name a verb beyond the kind's own (hold, be at, talk). State
@@ -364,6 +366,15 @@ const heldWant = (s, authored) => {
   };
 };
 
+function followOn(s, id, met) {
+  const first = forest.people[id]?.want;
+  if (!first?.then || questTerms(heldWant(s, first)) !== questTerms(met) ||
+    s.crossings[first.then.before]?.discovered) return null;
+  const want = heldWant(s, first.then);
+  return validTarget(s, want.kind, want.target) && !lostOf(s, want) &&
+    !questMet(s, id, want, null, null) ? want : null;
+}
+
 // A resident's staged wants (rules 133): of the entries of its `wants` list
 // that can be taken now, the one with the lowest seeded hash of (resident,
 // entry, day); the authored order only breaks a tie. Eligible means `when`
@@ -414,7 +425,7 @@ function readStagedNext(s, id, previous) {
     )
     .map((entry) => ({
       ...entry,
-      rank: mixed(runHash(s, `staged:${id}:${entry.index}:${day}`)),
+      rank: packPeople[id]?.wantsInOrder ? entry.index : mixed(runHash(s, `staged:${id}:${entry.index}:${day}`)),
     }))
     .sort(stagedOrder);
   return entries.length ? heldWant(s, entries[0].want) : fallback;
@@ -742,6 +753,7 @@ export const staleWants = (s, ids, actor, api) => ({
 });
 export function questMet(s, actor, want, talk, action) {
   if (!want) return false;
+  if (want === s.actors[actor]?.want && sceneMet(s, actor, action)) return true;
   const conversation = want.step?.verb === "talk";
   if (want.step && !conversation) return stepMet(s, actor, want, action);
   if (want.kind === "connect") return introduced(s, actor, talk);
@@ -960,8 +972,8 @@ export function completeCall(s, owner, by, api) {
   }
   return true;
 }
-const handedOver = (action, card) =>
-  card.kind !== "item" || Boolean(card.step) || matchesWantedItem(card, action.item);
+const handedOver = (s, helper, action, card) =>
+  card.kind !== "item" || Boolean(card.step) || (action.kind === "accompany" && s.items[card.target]?.holder === helper) || matchesWantedItem(card, action.item);
 // A refused gift or trade meets nothing, and a handover under pressure is no
 // help. A plain Give earns trust in `trustGiver`.
 function helped(s, owner, api, action, met, card, beforeXp = s.actors[owner]?.xp ?? 0) {
@@ -973,7 +985,7 @@ function helped(s, owner, api, action, met, card, beforeXp = s.actors[owner]?.xp
     api.player(owner)
   )
     return;
-  if (api.player(helper) && handedOver(action, card)) credit(s, owner, helper, api, met, card);
+  if (api.player(helper) && handedOver(s, helper, action, card)) credit(s, owner, helper, api, met, card);
   if (!own && api.player(helper) && !humanAvatarIds.includes(helper) && !h.fate) {
     grantTieredLevels(s, helper, questTierOf(s, card, owner));
   }
@@ -1008,6 +1020,7 @@ function commitMet(s, id, api, met, held = null, { openedBox = false } = {}) {
     grantTieredLevels(s, id, questTierOf(s, want, owner === id ? null : owner));
   }
   a.metTurn = s.turn;
+  if (!traveler) shapeBeat(s, id);
   tickDoom(s, id);
   if (want.step?.verb === "give" && s.actors[want.step.to]) a.gift = want.step.to;
   rivalCurse(s, id, want);
@@ -1024,7 +1037,7 @@ function commitMet(s, id, api, met, held = null, { openedBox = false } = {}) {
   if (api.player(id) || a.under) releaseQuest(a, want);
   else a.want = null;
   if (!api.player(id) && !a.want) {
-    const staged = a.doom && !a.fate ? null : stagedNext(s, id, want);
+    const staged = a.doom && !a.fate ? null : stagedNext(s, id, want) ?? followOn(s, id, want);
     if (staged) setWant(a, staged);
     else a.content = true;
   }
@@ -1053,6 +1066,7 @@ function giveUp(s, actor, api) {
   const a = s.actors[actor],
     want = a.want;
   a.gaveUp = { target: want.target, turn: s.turn };
+  shapeBeat(s, actor);
   setWant(a, nextWant(s, actor, api, want));
 }
 const asleep = (s, id, want, api) =>

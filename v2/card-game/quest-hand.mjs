@@ -17,10 +17,8 @@ export function questReminder(world, viewer, id, known) {
 }
 
 export function questFan(quest) {
-  const layers = quest.assisting ? quest.required - quest.seals : quest.layers;
-  if (quest.phase === "personal") return { depth: 1 };
-  if (quest.phase !== "helping" || !layers) return { layers, depth: layers };
-  return { layers, depth: Math.min(4, layers), seals: `${quest.seals}/${quest.required}` };
+  return quest.phase === "helping" && quest.required > quest.seals
+    ? { seals: `${quest.seals}/${quest.required}` } : {};
 }
 
 export function tableQuest(world, viewer, owner, offer = assistOffer(world, viewer, owner)) {
@@ -71,7 +69,7 @@ export function revealCards(world, viewer, ids, requests) {
   });
   return ids.filter((id) => people[id] && id !== viewer && world.actors[id]?.place === here && entityActive(world, id))
     .flatMap((owner) => {
-      const { state, lock } = talkCard(world, viewer, owner);
+      const { state, lock } = talkCard(world, viewer, owner, true);
       if (state === "none") return [];
       const request = requests.find((r) => r.owner === owner && !r.quest);
       if (request) return lock ? [{ ...request, quest: lockedFace(request.id, owner, lock) }] : [request];
@@ -88,10 +86,16 @@ export function createQuestTable(readInstruction) {
       const requests = tableQuests(world, viewer, ids, { memories: false, readInstruction });
       const reveals = revealCards(world, viewer, ids, requests);
       const faceDown = new Set(reveals.map((r) => r.owner));
-      last = { world, key, table: talksOnly ? reveals : [
-        ...requests.filter((r) => r.quest || !people[r.owner] || !faceDown.has(r.owner) && !ids.includes(r.owner)),
-        ...reveals,
-      ] };
+      const fresh = [], rest = [];
+      for (const entry of requests) {
+        const { owner, quest } = entry;
+        if (!quest && people[owner] && (faceDown.has(owner) || ids.includes(owner))) continue;
+        const want = quest && !quest.holderCard && ownerWant(world, owner);
+        const learned = want && world.knowledge?.known?.[viewer]?.[questFactId(owner, want)];
+        if (learned?.learnedTurn === world.turn && learned.teller === owner) fresh.push(entry);
+        else rest.push(entry);
+      }
+      last = { world, key, table: talksOnly ? reveals : [...fresh, ...rest, ...reveals] };
     }
     return last.table;
   };
@@ -169,7 +173,7 @@ export function syncTableFold(fold, world, table, known, fanned) {
   const quest = table?.quest;
   fold.hidden = !table || fanned;
   if (!table) return;
-  fold.dataset.face = quest?.face === "locked" ? "locked" : quest ? "up" : "down";
+  fold.dataset.face = quest?.talk === "locked" || quest?.face === "locked" ? "locked" : quest ? "up" : "down";
   if (quest)
     fold.style.setProperty(
       "--tier-color",
@@ -178,29 +182,32 @@ export function syncTableFold(fold, world, table, known, fanned) {
   else fold.style.removeProperty("--tier-color");
 }
 
-export function questPile({ actor, own, table, picked, selected, listener, dreams = [] }) {
+export function questPile({ actor, own, table, picked, selected, listener, dreams = [], fan = null }) {
   const groups = new Map();
   if (own.length) groups.set(actor, [...own]);
   for (const { id, beside, owner } of table) {
     const holder = beside ?? owner;
     if (!groups.has(holder)) groups.set(holder, []);
-    groups.get(holder).push(id);
+    if (id === listener) groups.get(holder).unshift(id);
+    else groups.get(holder).push(id);
   }
   const automatic = table.find(t => t.id === listener);
   const chosen = [...groups.keys()].find(owner => groups.get(owner).includes(picked));
   const visible = selected.findLast(owner => groups.has(owner));
   const holder = chosen ?? visible ?? automatic?.beside ?? automatic?.owner;
-  const ids = groups.get(holder) ?? [];
-  const front = chosen ? picked : !visible && automatic ? automatic.id : ids[0];
-  return (id) => {
-    const dream = dreams.includes(id);
-    const shown = dreams.length ? dream : id === front;
+  const ids = dreams.length ? dreams : groups.get(holder) ?? [];
+  const group = !dreams.length && ids.length > 1 ? JSON.stringify([holder, ...ids]) : null;
+  const fanned = group && (chosen || fan === group) ? group : null;
+  const at = (id) => {
+    const index = ids.indexOf(id), top = index === 0;
+    const open = index >= 0 && Boolean(dreams.length || fanned);
     return {
-      kind: "quest", chosen: id === picked, open: dream, top: shown, shown,
-      under: shown && !dream ? ids.length - 1 : 0,
-      next: shown && !dream && ids.length > 1 ? ids[(ids.indexOf(id) + 1) % ids.length] : null,
+      kind: "quest", chosen: id === picked, open, top, shown: top || open,
+      index, count: index >= 0 ? ids.length : 0, under: top && !open ? ids.length - 1 : 0,
+      expandable: top && Boolean(group),
     };
   };
+  return Object.assign(at, { group, fanned });
 }
 export function rememberedQuests(world, viewer) {
   return recalled(world, viewer).flatMap((id) => {

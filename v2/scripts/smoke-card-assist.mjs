@@ -43,25 +43,24 @@ try {
       await selectCard(page, id);
       assert.equal(await page.locator('#card-actions [data-action="assist"]').count(), 0);
       const face = page.locator(`#hand .want-card[data-quest-id="offer:${id}"]`);
-      const folded = await face.evaluate((el, id) => {
+      const request = await face.evaluate((el, id) => {
         const owner = document.querySelector(`#hand [data-card="${id}"]`).getBoundingClientRect();
-        const back = el.getBoundingClientRect();
-        const x = owner.left - 22, y = back.top + back.height / 2;
+        const rect = el.getBoundingClientRect();
+        const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
         return {
           x, y, width: el.offsetWidth,
-          tilted: back.left >= 0 && back.left <= owner.left - 42 && back.right > owner.left &&
-            new DOMMatrix(getComputedStyle(el.parentElement).transform).m12 < -.1,
+          shown: rect.left >= 0 && rect.right <= owner.left && el.querySelector(".quest-head").checkVisibility(),
           exposed: document.elementFromPoint(x, y)?.closest(".card") === el,
         };
       }, id);
-      assert(folded.tilted && folded.width >= 44 && folded.exposed, id + " has a tappable tilted request behind it");
-      if (touch) await page.touchscreen.tap(folded.x, folded.y);
-      else await page.mouse.click(folded.x, folded.y);
+      assert(request.shown && request.width >= 44 && request.exposed, id + " has a tappable face-up request");
+      if (touch) await page.touchscreen.tap(request.x, request.y);
+      else await page.mouse.click(request.x, request.y);
       await assist.waitFor();
       const owner = await page.locator(`#hand [data-card="${id}"]`).boundingBox();
       const quest = await face.boundingBox();
       const overlap = quest.x + quest.width - owner.x;
-      assert(Math.abs(overlap - folded.width / 2) < 1, id + " quest overlaps its owner by half the folded width");
+      assert(Math.abs(overlap - quest.width / 2) < 1, id + " quest overlaps its owner by half the card width");
       const nameBottom = await page.locator(`#hand [data-card="${id}"] .name`).evaluate(el => {
         const text = document.createRange();
         text.selectNodeContents(el);

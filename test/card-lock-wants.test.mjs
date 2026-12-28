@@ -605,7 +605,7 @@ describe("a lock in a real world shows only what the traveler knows", () => {
     const def = boxDefs().find((d) => d.id === "greek-polynices-hollow");
     s.actors.vale.place = def.at;
     expect(lockWords(s, def.id)).toBe("Meet someone");
-    expect(lockWords(s, def.id, () => true)).toBe("Talk with Polynices' Shade");
+    expect(lockWords(s, def.id, () => true)).toBe("Meet Polynices' Shade");
   });
 
   it("words a quest a fresh traveler knows without its undiscovered names", () => {
@@ -681,7 +681,7 @@ describe("a lock's want is the play of the choice it traces to", () => {
       ]),
     );
     expect([...traced.values()].map(({ choice }) => choice.on)).toEqual(
-      expect.arrayContaining(["give", "meet", "talk", "wait"]),
+      expect.arrayContaining(["give", "meet", "talk"]),
     );
   });
 

@@ -162,7 +162,7 @@ fn pack(pack_id: &str) -> Option<&'static Value> {
         .find(|p| p["id"] == pack_id)
 }
 
-fn forest_data() -> &'static Value {
+pub(super) fn forest_data() -> &'static Value {
     static FOREST: OnceLock<Value> = OnceLock::new();
     FOREST.get_or_init(|| {
         serde_json::from_str(card_assets::text("card-game/forest.json")).expect("embedded forest")

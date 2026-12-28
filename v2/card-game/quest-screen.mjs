@@ -37,8 +37,8 @@ export function actionScene(event, visible) {
 }
 
 export function questSceneView(world, quest, known, covered = !quest.target || !known(quest.target)) {
-  if (quest.instruction) return { kind: "arcanum", art: tarotBack("locked") };
-  if (quest.layers) return { kind: "arcanum", art: tarotBack() };
+  if (quest.instruction && !quest.holderCard) return { kind: "arcanum", art: tarotBack("locked") };
+  if (quest.layers) return { kind: "person", actor: quest.actor, solo: true };
   if (quest.kind === "arcanum")
     return { kind: quest.kind, art: quest.art ?? tarotBack(quest.face, quest.dream) };
   if (quest.ritual === "first-loaf" && !covered) {
@@ -130,9 +130,9 @@ export function questScreen(view, art, asScene = false) {
   // A place with no one in it is the painting alone (Settings' pack cards).
   if (actor)
     screen.append(
-      figure(actor, ownPose, "right", kind === "place" ? "alone" : "left"),
+      figure(actor, ownPose, "right", kind === "place" || view.solo ? "alone" : "left"),
     );
-  if (kind === "place") return screen;
+  if (kind === "place" || view.solo) return screen;
   if (!target || covered)
     screen.append(picture(back(target), "quest-back quest-right", art.url));
   else if (kind === "item")

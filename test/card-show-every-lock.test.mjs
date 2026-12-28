@@ -185,7 +185,7 @@ describe("Lonely Forest ways are drawn locked", () => {
       source("lonely-forest").routes.find((r) => r.from === from);
 
     let s = at(world(), "forest-garden");
-    lockedBox(s, trail, /^Talk with RATi$/u);
+    lockedBox(s, trail, /^Meet RATi$/u);
     forest(s)["forest-path-cleared"] = true;
     openBox(s, trail);
 

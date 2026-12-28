@@ -134,7 +134,7 @@ export function createStageView({
   function frameCard(ids, play = false) {
     const world = getWorld(), viewer = currentActor(world);
     const focus = frameShot(world, viewer, ids, play, cardIsClosed);
-    shot = focus && { ...focus, viewer, place: placeHere(), seed: world.run?.seed };
+    shot = focus && { ...focus, play, viewer, place: placeHere(), seed: world.run?.seed };
   }
   function setPerformance(perf) {
     latestPerformance = perf ?? null;
@@ -653,11 +653,14 @@ export function createStageView({
       }),
     });
     const travel = shore.active();
+    const funeral = world.packs?.["greek-drama"]?.flags ?? {};
+    const performed = funeral["greek-burial-performed"] ? "buried" : funeral["greek-polynices-veiled"] ? "cloth" :
+      funeral["greek-polynices-anointed"] ? "oil" : "body";
     const rite = burial(painting, currentActor(world), world.run?.seed, roles,
-      travel || id !== "greek-polynices-hollow" || stage.hasAttribute("data-shore-walking") || reviewing || blind || dreamReader || sleepLight.hold ||
+      id !== "greek-polynices-hollow" || stage.hasAttribute("data-shore-walking") || reviewing || blind || dreamReader || sleepLight.hold ||
       cardIsCovered(id) || cardIsCovered(currentActor(world)) || trailDarkness >= 1 ||
       stage.matches('[data-combat="true"], [data-sleep]') ||
-      roles.some(a => cardIsCovered(a.id) || a.pose === "sleep" || drawnPortrait(a.id, false)), night);
+      roles.some(a => cardIsCovered(a.id) || a.pose === "sleep" || drawnPortrait(a.id, false)), night, travel && performed);
     const obscured = blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
       trailDarkness >= 1 || stage.dataset.combat === "true";
     castPortraits(models, rite || reviewing || obscured, id);

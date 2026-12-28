@@ -52,7 +52,8 @@ jobs:
       image: ${{ steps.path.outputs.image }}
       server: ${{ steps.path.outputs.server }}
       deploy: ${{ steps.impact.outputs.deploy }}
-      base: ${{ steps.impact.outputs.base }}
+      checks-base: ${{ steps.checked.outputs.base || steps.impact.outputs.base }}
+      reuse: ${{ steps.scheduled.outputs.reuse }}
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -89,6 +90,18 @@ jobs:
           base="$(sed -n 's/^commit=//p' <<< "$serving")"
           bash scripts/plan-dev-deploy.sh "${base:-$(node scripts/last-dev-rollout.mjs)}" >> "$GITHUB_OUTPUT"
 
+      - name: Check for a passing main run before repeating scheduled checks
+        id: scheduled
+        if: github.event_name == 'schedule' && github.run_attempt == '1' && steps.impact.outputs.deploy == 'false'
+        run: node scripts/main-checks-for-commit.mjs --scheduled | tee -a "$GITHUB_OUTPUT" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Find the commit main's checks last passed
+        id: checked
+        if: steps.scheduled.outputs.reuse != 'true'
+        env:
+          FLY_API_TOKEN: ""
+        run: echo "base=$(node scripts/last-dev-rollout.mjs --checked)" >> "$GITHUB_OUTPUT"
+
       # COSYWORLD_DEV_RELEASES=off builds an image for every change.
       - name: Choose between a new image and a release on the volume
         id: path
@@ -122,35 +135,10 @@ jobs:
   # Lint, tests and smokes for main, beside the build. They never hold .dev;
   # a failure turns main red, and the tag's gates keep it out of production.
   # Active checks finish and cover any skipped intermediate commits.
-  dev-checks-base:
-    name: Find where main's checks last passed
-    needs: dev-plan
-    if: needs.dev-plan.result == 'success'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      actions: read
-    outputs:
-      base: ${{ steps.checked.outputs.base || needs.dev-plan.outputs.base }}
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-    steps:
-      - name: Checkout deploy scripts
-        uses: actions/checkout@v7
-        with:
-          filter: blob:none
-          sparse-checkout: scripts
-
-      - name: Find the commit main's checks last passed
-        id: checked
-        run: echo "base=$(node scripts/last-dev-rollout.mjs --checked)" >> "$GITHUB_OUTPUT"
-
   dev-checks:
     name: Check main
-    needs: [dev-plan, dev-checks-base]
-    if: needs.dev-plan.result == 'success'
+    needs: dev-plan
+    if: needs.dev-plan.result == 'success' && needs.dev-plan.outputs.reuse != 'true'
     concurrency:
       group: deploy-${{ github.repository }}-dev-checks
       cancel-in-progress: false
@@ -159,7 +147,7 @@ jobs:
       actions: read
     uses: ./.github/workflows/fast-check.yml
     with:
-      base: ${{ needs.dev-checks-base.outputs.base }}
+      base: ${{ needs.dev-plan.outputs.checks-base }}
 
   # Latest wins: a newer main push cancels this build. Only a run that will
   # deploy joins the group, so a no-op run never cancels a real build.
@@ -248,7 +236,7 @@ jobs:
       group: deploy-${{ github.repository }}-dev
       cancel-in-progress: false
     runs-on: ${{ vars.DEV_DEPLOY_RUNNER == 'fly' && fromJSON('["self-hosted","fly","cosyworld"]') || 'ubuntu-latest' }}
-    timeout-minutes: 45
+    timeout-minutes: 90
     permissions:
       contents: read
       actions: read

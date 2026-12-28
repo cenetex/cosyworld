@@ -64,7 +64,7 @@ const keepsake = (world, id, other) => {
 };
 
 // The last line one said where the other heard it, before this turn.
-const lastSaid = (world, from, to) =>
+const lastSaid = (world, from, to, otherTalks) =>
   world.log
     .filter(
       (e) =>
@@ -74,8 +74,9 @@ const lastSaid = (world, from, to) =>
         !isLegacyElysiumLine(e) &&
         e.actorId === from &&
         e.turn < world.turn &&
+        !otherTalks?.has(`${e.turn}:${from}`) &&
         e.text.length <= 400 &&
-        [...(e.witnesses || []), ...(e.cast || [])].includes(to),
+        (e.witnesses ?? e.cast ?? []).includes(to),
     )
     .map(({ actorId, text, turn }) => ({ actorId, text, turn }))
     .at(-1);
@@ -85,7 +86,7 @@ const lastSaid = (world, from, to) =>
  * incidents retell (the threat and its repair), which "What I know" then
  * leaves out.
  */
-export function betweenUs(world, id, speakers, nameOf) {
+export function betweenUs(world, id, speakers, nameOf, otherTalks) {
   if (!speakers.includes(id)) return { entries: [], retold: [] };
   const covers = [];
   const entries = speakers
@@ -98,7 +99,7 @@ export function betweenUs(world, id, speakers, nameOf) {
         facts: [...told.map((t) => t.text), keepsake(world, id, other)]
           .filter(Boolean)
           .map((text) => text.slice(0, 240)),
-        said: [lastSaid(world, other, id), lastSaid(world, id, other)].filter(
+        said: [lastSaid(world, other, id, otherTalks), lastSaid(world, id, other, otherTalks)].filter(
           Boolean,
         ),
       };

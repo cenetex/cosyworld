@@ -35,10 +35,20 @@ fn boardy_follows_authenticated_presence_in_the_c_host() {
         .apply(&json!({"op":"play", "actor":"vale", "action":boardy_talk(&together).unwrap()}))
         .unwrap();
     assert_eq!(world.game["actors"]["mara"]["place"], before);
+    let can_give = |view: &Value| {
+        view["actions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a["kind"] == "give" && a["target"] == "boardyai")
+    };
+    assert!(can_give(&world.project(0).unwrap()));
     world.apply(&json!({"op":"leave", "actor":"mara"})).unwrap();
-    assert!(boardy_talk(&world.project(0).unwrap()).is_none());
+    assert!(!can_give(&world.project(0).unwrap()));
     world.apply(&json!({"op":"enter", "actor":"mara"})).unwrap();
-    assert!(boardy_talk(&world.project(0).unwrap()).is_some());
+    let back = world.project(0).unwrap();
+    assert!(can_give(&back));
+    assert!(boardy_talk(&back).is_none());
 }
 
 #[test]

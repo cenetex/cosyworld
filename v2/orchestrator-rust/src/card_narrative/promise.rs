@@ -65,6 +65,36 @@ const GRANTS: &[&str] = &[
     "you may take ",
     "you can take ",
 ];
+const REQUESTS: &[&str] = &[
+    "give me ",
+    "hand me ",
+    "pass me ",
+    "lend me ",
+    "bring me ",
+    "hand over ",
+    "let me have ",
+    "let me take ",
+    "let me hold ",
+    "i'll take ",
+    "i will take ",
+    "i want ",
+    "i need ",
+    "i'd like ",
+    "i would like ",
+    "may i have ",
+    "can i have ",
+    "could i have ",
+    "may i take ",
+];
+const POLITE: &[&str] = &["can you ", "could you ", "will you ", "would you ", "just "];
+const ELSEWHERE: &[&str] = &[
+    " to ",
+    " for ",
+    " given ",
+    " returned ",
+    " brought ",
+    " kept ",
+];
 const CLOSES: &[&str] = &[
     " now",
     " at once",
@@ -82,6 +112,20 @@ fn refused(facts: &[String]) -> Vec<String> {
         .filter_map(|fact| {
             let (_, asked) = fact.strip_prefix("If ")?.split_once(" asked me for ")?;
             asked.strip_suffix(", I would refuse to give it.")
+        })
+        .flat_map(aliases)
+        .collect()
+}
+
+fn unwanted(facts: &[String]) -> Vec<String> {
+    facts
+        .iter()
+        .filter_map(|fact| {
+            if let Some(rest) = fact.strip_prefix("My hands are full, so I can't take ") {
+                return rest.rsplit_once(" from ").map(|(item, _)| item);
+            }
+            let (_, offered) = fact.strip_prefix("If ")?.split_once(" offered me ")?;
+            offered.strip_suffix(", I would not take it.")
         })
         .flat_map(aliases)
         .collect()
@@ -173,6 +217,55 @@ fn promised(text: &str, labels: &[String], asked: bool) -> bool {
                 .split([',', ':', '\u{2014}'])
                 .any(|clause| gives(clause, labels, it))
         })
+}
+
+fn requests(clause: &str, labels: &[String], it: bool) -> bool {
+    let mut clause = clause.trim();
+    while let Some(rest) = LEADS
+        .iter()
+        .chain(POLITE)
+        .find_map(|lead| clause.strip_prefix(lead))
+    {
+        clause = rest;
+    }
+    let thing = |text| object(str::strip_prefix(text, "your ").unwrap_or(text), labels, it);
+    let to_me = ["give ", "hand ", "pass ", "bring "].iter().any(|verb| {
+        clause
+            .strip_prefix(verb)
+            .and_then(thing)
+            .is_some_and(|tail| tail.starts_with(" to me") || tail.starts_with(" over to me"))
+    });
+    to_me
+        || REQUESTS.iter().any(|ask| {
+            clause
+                .strip_prefix(ask)
+                .and_then(thing)
+                .is_some_and(|tail| !ELSEWHERE.iter().any(|end| tail.starts_with(end)))
+        })
+}
+
+fn requested(text: &str, labels: &[String], heard: bool) -> bool {
+    let lower = text.to_lowercase().replace('\u{2019}', "'");
+    let it = heard || labels.iter().any(|label| lower.contains(label.as_str()));
+    lower
+        .split_inclusive(['.', '!', '?', ';', '\n'])
+        .filter(|sentence| !format!(" {sentence}").contains(" if "))
+        .flat_map(|sentence| sentence.split([',', ':', '\u{2014}']))
+        .any(|clause| requests(clause, labels, it))
+}
+
+pub(super) fn asks_unwanted(text: &str, context: &Context, speaker: &str) -> bool {
+    let labels = unwanted(&entity(context, speaker).facts);
+    let heard = context
+        .conversation
+        .iter()
+        .rev()
+        .find(|line| line.actor_id != speaker)
+        .is_some_and(|line| {
+            let said = line.text.to_lowercase();
+            labels.iter().any(|label| said.contains(label.as_str()))
+        });
+    !labels.is_empty() && requested(text, &labels, heard)
 }
 
 pub(super) fn kept(text: &str, context: &Context, speaker: &str) -> bool {
@@ -287,5 +380,52 @@ mod tests {
         }
         assert!(!promised("Take it, it's yours.", &labels, false));
         assert!(!promised("I will give you the Seal.", &[], true));
+    }
+    #[test]
+    fn asking_for_a_thing_i_would_not_take_is_flagged_and_still_published() {
+        let mut c = tests::context();
+        for fact in [
+            "If Vale offered me Hall Pass, I would not take it.",
+            "My hands are full, so I can't take Hall Pass from Vale now.",
+        ] {
+            c.entities[3].facts = vec![fact.into()];
+            assert!(transcript(&c, &c.entities[3], Part::Line).contains(fact));
+            let check = Check::new(&c, entity(&c, "moth"), Part::Line);
+            let (said, flags) = check.verdict("Give me the Hall Pass.", true).unwrap();
+            assert_eq!(said, "Give me the Hall Pass.");
+            assert!(flags.contains(&"unwanted_ask"), "{flags:?}");
+        }
+        c.entities[3].facts = vec!["If Vale offered me Hall Pass, I would take it.".into()];
+        assert!(!asks_unwanted("Give me the Hall Pass.", &c, "moth"));
+    }
+
+    #[test]
+    fn a_request_is_told_from_an_errand_a_trade_and_a_refusal() {
+        let labels = unwanted(&["If Vale offered me Hall Pass, I would not take it.".into()]);
+        assert_eq!(labels, ["hall pass", "pass"]);
+        for line in [
+            "Vale, give me the Hall Pass.",
+            "Could you hand me that pass?",
+            "Please give the Hall Pass to me.",
+            "I\u{2019}ll take your Hall Pass now.",
+            "That Hall Pass is bright. Hand it over to me!",
+            "May I have the Hall Pass?",
+        ] {
+            assert!(requested(line, &labels, false), "{line}");
+        }
+        for line in [
+            "Give the Hall Pass to Mika.",
+            "I'll take the Hall Pass to Mika.",
+            "I want the Hall Pass returned to the school.",
+            "Give me the Hall Pass for my Oil flask.",
+            "I don't want the Hall Pass.",
+            "Keep the Hall Pass.",
+            "Give me a moment.",
+            "Where did you find the Hall Pass?",
+        ] {
+            assert!(!requested(line, &labels, false), "{line}");
+        }
+        assert!(requested("Give it to me.", &labels, true));
+        assert!(!requested("Give it to me.", &labels, false));
     }
 }

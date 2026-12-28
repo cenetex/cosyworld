@@ -220,3 +220,11 @@ it("retains complete terrain quads at the boundary between a room and the coast"
     expect(batches.every((x) => x.vertices.length > 0 && x.vertices.length % 54 === 0)).toBe(true);
   }
 });
+
+it.each([[1280,800], [390,844]])("views the school cafeteria from as far as its homeroom at %i x %i", (w,h) => {
+  const reach = (id) => {
+    const lens = site(id).region.camera({lastSlot:1},w,h,shoreFloor(h));
+    return Math.hypot(lens[0], lens[2]);
+  };
+  expect(reach("ruby-high-cafeteria")).toBeGreaterThan(reach("ruby-high-homeroom") * .97);
+});

@@ -1,5 +1,5 @@
 // Quest cards and earned tarot rewards read their presentation from the rules.
-import { LEVEL_CAP, assistOffers, hasResidentTrust, levelQuest, CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, wantWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, questIdeaId, tarotCardLevel } from "./rules.mjs";
+import { LEVEL_CAP, assistOffers, hasResidentTrust, levelQuest, CONNECT_TARGET, layMet, questsOf, wantedItems, wantKey, conditionsMet, consumable, entityActive, spentByChoice, questFor, revealed, ownerWant, UNKNOWN, conditionWords, kindOf, questWords, arcanaLevel, arcanumTerms, isArcanum, spreadOf, firstFoolSlot, homeOf, stepGoal, boxOffer, currentActor, itemPlace, movesTo, nameOf, placeOffer, places, residentOffer, rootHolder, placeWant, legacyQuestFactId, questFactId, questIdeaId, tarotCardLevel } from "./rules.mjs";
 import { mealConflict, firstLoafCue, quotedPayment, sharedWalkCards, toldWant, crossings, groupOn, transports, transportScenery } from "./rules.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { arcanumArt } from "./glimpse-card.mjs";
@@ -255,6 +255,7 @@ export function talkWords(quest, known = () => true) {
 }
 export function offerWords(quest, known = () => true) {
   if (quest.talk) return talkWords(quest, known);
+  if (quest.holderCard) return quest.instruction;
   const who = nameOf(quest.offer),
     from = quest.heardFrom,
     source = from ? `${who} via ${nameOf(from)}` : who,
@@ -312,7 +313,7 @@ export function levelCards(world, actor = currentActor(world), readInstruction =
     ...(story !== undefined && face !== "reward" ? { instruction: readInstruction(tarotInstruction(world, actor, arcanaCards[card].number, story)) } : {}),
     left: 1,
     step: null,
-    art: story !== undefined && face !== "reward" ? tarotBack("locked") : ["up", "reward"].includes(face) ? arcanumArt(card) : tarotBack(face, dream),
+    art: turnable ? TAROT_BACK : story !== undefined && face !== "reward" ? tarotBack("locked") : ["up", "reward"].includes(face) ? arcanumArt(card) : tarotBack(face, dream),
     conditions: face === "reward" ? [] : arcanumTerms(world, actor, index),
     home: homeOf(actor, world) ?? null,
   }));
@@ -373,7 +374,7 @@ export function questCaption(
   if (quest.instruction) return quest.instruction;
   if (quest.talk) return talkWords(quest, known);
   if (quest.needsTrust && quest.offer) return offerWords(quest, known);
-  if (quest.unheard) return quest.kind === "place" ? "Wait here to learn what’s missing" :
+  if (quest.unheard) return quest.kind === "place" ? "Reveal what’s missing" :
     `Reveal ${known(quest.offer) ? `${nameOf(quest.offer)}'s` : "their"} card`;
   if (quest.returnTrip) {
     const place = covered || !known(quest.target) ? UNKNOWN.place : nameOf(quest.target);
@@ -393,7 +394,7 @@ export function questCaption(
       const shown = id => !(covered && id === quest.target) && known(id);
       if (quest.kind === "place") return shown(quest.target)
         ? `Return to ${inSentence(quest.target)}` : "Return to a familiar place";
-      const words = wantWords(quest.personal.want, shown, { cards: SPOKEN });
+      const words = questWords(quest.personal.want, shown, { cards: SPOKEN });
       return words[0].toUpperCase() + words.slice(1);
     }
     if (!quest.required) return "Fulfill a request or open a locked box";
@@ -408,7 +409,7 @@ export function questCaption(
     }
     if (quest.needsTrust) return "Earn trust by bringing someone what they need";
     if (quest.phase === "helping" && quest.hintSource === null)
-      return "Talk to someone about a request or look in another place";
+      return "Reveal a request or look in another place";
     if (quest.hintSource === null) return "Look for a request somewhere new";
     return quest.hintSource && known(quest.hintSource)
       ? `Select ${inSentence(quest.hintSource)}, then tap the small card` : "Select a card with a tarot back tucked behind it";
@@ -452,7 +453,7 @@ export function questCaption(
       ? (conditionWords(quest.conditions, known, { home: quest.home, cards: SPOKEN }) ?? "…")
       : want.step?.verb === "call"
         ? `Hold ${shown("cloth") ? inSentence("cloth") : "something"} at ${shown(want.target) ? inSentence(want.target) : "an unknown place"}; keep ${shown("lamp") ? theName("lamp") : "a light"} burning on the ground`
-        : bankRopeClue(want, shown) ?? wantWords(want, shown, {
+        : bankRopeClue(want, shown) ?? questWords(want, shown, {
           cards: SPOKEN,
           here: quest.here,
           // The accessible goal names the same verb as the place card, including
@@ -465,6 +466,7 @@ export function questCaption(
 }
 
 export const questHeading = (quest) =>
+  quest.holderCard ? "Help" :
   quest.ritual === "first-loaf" ? "First Loaf" :
   quest.ritual === "grave" ? `Grave · Level ${romanLevel(quest.level)}` :
   quest.phase === "personal" ? "Personal" :
@@ -496,7 +498,7 @@ export function questLabel(quest, near, caption, known = () => true) {
   if (quest.choice && quest.dream)
     return quest.face === "up" ? `Dream ${nameOf(quest.target)}` : `Dream the ${quest.face === "locked" ? "locked" : "hidden"} card`;
   if (quest.choice) return `Choose 1 of ${quest.choices ?? 3}: ${caption}`;
-  if (quest.turnable) return "Turn over the face-down card";
+  if (quest.turnable) return "Reveal";
   if (quest.face === "down") return "A face-down card";
   if (quest.face === "reward") return `Collect ${nameOf(quest.target)}`;
   if (quest.offer) return offerWords(quest, known);
@@ -569,7 +571,8 @@ const STEP_LABELS = {
 };
 export function questVerb(world, quest, covered = false) {
   if (quest.talk) return quest.lock;
-  if (quest.unheard) return quest.kind === "place" ? "Wait" : "Reveal";
+  if (quest.unheard) return "Reveal";
+  if (quest.holderCard) return "Help";
   if (quest.ritual === "walk" && quest.kind === "person") return "Walk";
   if (quest.maxLevel) return "Complete";
   if (quest.pendingRest || quest.pendingTarot) return "Sleep";
@@ -585,7 +588,7 @@ export function questVerb(world, quest, covered = false) {
     return consumable(quest.target) === "drink" ? "Drink" : "Eat";
   if (STEP_LABELS[quest.step?.verb]) return STEP_LABELS[quest.step.verb];
   if (quest.kind === "item") return "Hold";
-  if (quest.kind === "person") return "Talk";
+  if (quest.kind === "person") return "Meet";
   if (quest.kind === "connect") return "Introduce";
   if (
     quest.step?.verb === "rest" &&

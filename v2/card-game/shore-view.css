@@ -98,7 +98,7 @@
 .stage[data-shore-walking] .portrait-held-item,
 .stage[data-shore-walking] .floor-items,
 .stage[data-shore-shot] .floor-items,
-.stage[data-shore]:is([data-card-shot="face"], [data-card-shot="pair"], [data-card-shot="hands"], [data-card-shot="reaction"]) .floor-items {
+.stage[data-shore]:is([data-air-shot="face"], [data-air-shot="pair"], [data-air-shot="hands"], [data-air-shot="reaction"]) .floor-items {
   opacity: 0;
 }
 .stage[data-shore]:not([data-blind], [data-place-covered="true"], [data-sleep]:not([data-sleep="dim"], [data-sleep="lift"]))

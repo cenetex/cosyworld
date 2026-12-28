@@ -39,7 +39,7 @@ mod check;
 use check::{mentions, named_spans, Check};
 #[path = "card_narrative/conversation.rs"]
 mod conversation;
-use conversation::{listener, Goal, SpokenLine};
+use conversation::{listener, Desire, Goal, SpokenLine};
 #[path = "card_narrative/custody.rs"]
 mod custody;
 #[path = "card_narrative/dialogue_memory.rs"]
@@ -106,6 +106,8 @@ mod reflections;
 mod route_policy;
 #[path = "card_narrative/scene.rs"]
 mod scene;
+#[path = "card_narrative/shared_answers.rs"]
+mod shared_answers;
 use scene::{
     answered, entity, known, leaving, recent_own_lines, reflection_due, transcript_sections,
     voiced, witnessed,
@@ -158,12 +160,8 @@ const PER_HOUR: RateLimit = RateLimit {
     max_hits: 1200,
     window: Duration::from_secs(3600),
 };
-/// Model requests in flight across all clients. Scenes wait on the provider,
-/// not the CPU, and the hourly budgets above bound spend, so four slots on
-/// the one Fly machine cost no more than two did while turning fewer
-/// simultaneous players away (#2016).
+/// Four concurrent requests keep scenes moving within the hourly budget (#2016).
 const TOTAL_CONCURRENCY: usize = 4;
-/// Reflections keep their own two slots: they never delay a line.
 const REFLECTION_CONCURRENCY: usize = 2;
 /// A full server or this client's own unfinished scene clears in seconds, so
 /// the client may retry once its short Retry-After passes. The minute and
@@ -313,13 +311,6 @@ fn router_with_models<S: Clone + Send + Sync + 'static>(
         })
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-struct Desire {
-    items: Vec<String>,
-    location: Option<String>,
-    avatars: Vec<String>,
-}
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Memory {
@@ -1047,11 +1038,7 @@ async fn speak_with_delivery(
         part,
     );
     if part == Part::Line {
-        check.limit = settings.line_limit;
-        if kind(id, "location") {
-            check.limit = check.limit.min(180);
-            check.sentences = if atmosphere::narrator(id) { 3 } else { 1 };
-        }
+        check.limit = check.limit.min(settings.line_limit);
     }
     let call = voice_metrics::Call::new(
         id,
@@ -1073,7 +1060,7 @@ async fn speak_with_delivery(
         settings,
         deadline,
         plan.links.len(),
-        |n: usize, attempt: u8, timeout: Duration| {
+        |n: usize, attempt: u8, timeout: Duration, rejection| {
             let link = &plan.links[n];
             let (prompt, view) = (&prompt, view.as_str());
             let images = context.images.as_slice();
@@ -1085,11 +1072,11 @@ async fn speak_with_delivery(
             async move {
                 let request = ChatCompletionRequest {
                     feature: "card_voice",
-                    prompt_version: "card-voice-v7",
+                    prompt_version: "card-voice-v8",
                     capability: link.capability,
-                    system: &prompt.system,
+                    system: &check.system_for_attempt(&prompt.system, rejection),
                     user: &prompt.user,
-                    temperature: route_policy::RoutePlan::temperature(part, attempt),
+                    temperature: check.temperature(attempt),
                     max_tokens: plan.max_tokens(link, part, attempt),
                     timeout,
                     max_attempts: 1,
@@ -1112,7 +1099,7 @@ async fn speak_with_delivery(
                     return Err(fallback::Miss::Failed);
                 }
                 let finished = matches!(completion.finish_reason.as_str(), "stop" | "end_turn");
-                let said = check.verdict_with_delivery(&completion.text, finished);
+                let said = check.for_publication(&completion.text, finished);
                 said.map(|(text, flags, delivery)| {
                     for &reason in &flags {
                         call.flag(reason);

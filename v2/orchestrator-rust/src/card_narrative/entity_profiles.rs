@@ -45,6 +45,9 @@ fn build_profiles(
                 if kind == "item" {
                     profile["text"] = entity["text"].clone();
                 }
+                if let Some(likes) = entity["tastes"]["likes"].as_str() {
+                    profile["likes"] = likes.into();
+                }
                 for field in PROFILE_FIELDS {
                     if let Some(value) = entity.get(field) {
                         profile[field] = value.clone();

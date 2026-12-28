@@ -42,6 +42,7 @@ try {
       viewport: { width, height: 900 },
       reducedMotion: "reduce",
     });
+    const dialogue = page.getByRole("region", { name: "What is happening now" });
     const errors = [],
       requests = [],
       abandoned = [];
@@ -134,11 +135,13 @@ try {
     const silentBeat = async () => {
       await page.waitForFunction(
         () =>
-          document.querySelector("#speech-row")?.dataset.beat === "silent" &&
+          !document.querySelector("#reply-status[data-pending]") &&
+          document.querySelector("#speech-row:not([hidden])")?.dataset.beat === "silent" &&
           document.querySelector("#dialogue-text").textContent.trim() === "…",
         null,
         { timeout: 6000 },
       );
+      assert.equal(requests.at(-1)?.turn, (await state()).turn);
       await noFailureUi();
     };
     await page.goto(
@@ -154,7 +157,7 @@ try {
       { timeout: 6000 },
     );
     assert.equal(requests.length, 1, "one request, no second try");
-    assert.equal(await page.locator(".dialogue").isVisible(), true);
+    assert.equal(await dialogue.isVisible(), true);
     assert.equal(await page.locator("#story-status").isVisible(), false);
     // The status appears on the beat of the expected speaker.
     assert.notEqual((await page.locator("#speaker").innerText()).trim(), "");
@@ -178,7 +181,7 @@ try {
     await silentBeat();
     assert.equal(await page.locator("#story-status").isVisible(), false);
     assert.doesNotMatch(
-      await page.locator(".dialogue").innerText(),
+      await dialogue.innerText(),
       /incomplete|Retry this scene/,
     );
     const failed = await state();

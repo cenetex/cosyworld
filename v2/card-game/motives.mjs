@@ -6,6 +6,7 @@ import {
   packPeople,
   packThings,
 } from "./pack-registry.mjs";
+import { loseSupport } from "./world/aftermath.mjs";
 import { grievanceActive } from "./knowledge.mjs";
 import { matchesWantedItem, wantOf } from "./want.mjs";
 import { intrinsicItemValue } from "./world/gems.mjs";
@@ -200,7 +201,7 @@ const grievanceRules = [
 ];
 // A grievance names the play it was taken from by its event fact id. A
 // repeat wakes a dormant or repaired grievance and adds to its strength.
-export function recordReaction(s, a, witnesses, accepted, entry) {
+export function recordReaction(s, a, witnesses, accepted, entry, woke = false) {
   if (!hasMotives(s)) return;
   markSeen(s, a, witnesses);
   // A rivalry ends once its holder no longer wants the thing.
@@ -272,7 +273,8 @@ export function recordReaction(s, a, witnesses, accepted, entry) {
     ])
       for (const g of s.motives.grievances[holder] || [])
         if (g.other === other && grievanceActive(s, g)) g.lastTouched = s.turn;
-  // Grievances a resident takes from a witnessed play are profile data.
+  if (woke && !loseSupport(s, a.target, a.actor))
+    add(a.target, `${names[a.actor]} woke me up.`, "noise");
   for (const [id, rules] of grievanceRules)
     for (const rule of rules)
       if (rule.on.some((p) => Object.entries(p).every(([k, v]) => a[k] === v)))
@@ -360,9 +362,9 @@ export function closeRepaired(s, fact) {
 }
 // Tastes steer valuations only; a liking stated in the prompt became the
 // avatar's whole voice (#1665), so speech hears what happened instead.
-export function motiveFacts(s, actor, limit = 6) {
+export function motiveFacts(s, actor, limit = 6, listener = null) {
   return [
-    ...(lifeOf(s, actor) ? [lifeFacts(s, actor).join(" ").slice(0, 240)] : []),
+    ...(lifeOf(s, actor) ? [lifeFacts(s, actor, listener).join(" ").slice(0, 240)] : []),
     ...activeGrievances(s, actor)
       .slice(-limit)
       .reverse()

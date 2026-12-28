@@ -92,7 +92,7 @@ flat in int panel;
 in vec3 shellDir;
 vec3 hairShell=vec3(0.);
 uniform sampler2D brushMap;
-uniform float dusk, closeup, keySide;
+uniform float dusk, closeup, keySide, gape;
 uniform vec2 noseEdge[10];
 in vec4 lane;
 
@@ -152,7 +152,7 @@ vec3 features(vec3 a){
   if(field==${inks.crease})return a*vec3(.98,.9,.87);
   if(field==${inks.brow})return a*vec3(.8,.74,.76)+.02;
   if(field==${inks.mouth})return mix(vec3(.174,.076,.107),vec3(.5,.153,.19),smoothstep(.44,.93,-q.y)*(1.-x));
-  if(field==${inks.teeth})return mix(a,vec3(.58,.255,.205),.19+.55*x);
+  if(field==${inks.teeth})return mix(mix(a,vec3(.58,.255,.205),.19+.55*x),vec3(.93,.89,.83)*(1.-.45*x*x),smoothstep(.03,.2,gape));
   if(field==${inks.upperLip})return a*vec3(1.12,1.22,1.28);
   if(field==${inks.lowerLip})return a*vec3(1.08,1.09,1.13)+vec3(.082,.032,.031)*(1.-x);
   return vec3(1.,.747,.577);

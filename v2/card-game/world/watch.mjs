@@ -8,6 +8,7 @@ import { sameQuest, setWant, shieldlessWant, stagedNext } from "../want.mjs";
 import { shieldRecord, shieldlessGuardId, unclaimedShields } from "../guard-shields.mjs";
 import { hops } from "../resident-home.mjs";
 import { itemPlace } from "./items.mjs";
+import { controlledByHuman } from "../human-cast.mjs";
 
 const held = (person, conditions) => (conditions || [])
   .filter((c) => c.kind === "holding" && c.actor === person).map((c) => c.item);
@@ -186,6 +187,20 @@ export function settleWatchWants(s, hands) {
       continue;
     const next = stagedNext(s, id);
     setWant(a, next);
+  }
+  settleHeldStages(s);
+}
+
+function settleHeldStages(s) {
+  for (const id of Object.keys(s.actors)) {
+    const person = packPeople[id], a = s.actors[id];
+    if (!person?.wantsInOrder) continue;
+    if (a.fate || a.doom || !entityActive(s, id) || controlledByHuman(s, id)) continue;
+    const next = stagedNext(s, id);
+    if (next) {
+      if (!a.want || !sameQuest(a.want, next)) setWant(a, next);
+    } else if (a.want && stagedChoices(s, id).some((entry) => !entry.open && sameQuest(a.want, entry.want)))
+      setWant(a, null);
   }
 }
 

@@ -27,7 +27,7 @@ it("keeps the world result separate from each traveler's own evidence", () => {
       title: "Prometheus Bound",
       personal: "You heard an account.",
       settled: false,
-      next: "Talk to Io or Talk to Oceanid",
+      next: "Meet Io or Meet Oceanid",
     }),
   ]);
   t.act("talk", { target: `${prometheus}-second` });

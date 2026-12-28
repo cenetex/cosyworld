@@ -68,8 +68,13 @@ pub(super) fn append_blocks(
             .map(|text| (Section::Memories, text))
             .collect(),
     };
+    let plan = observations::light_plan(context, id);
     let directions = custody::facts(context, id)
         .into_iter()
+        .chain(
+            plan.or_else(|| observations::lamp_oil(context, id).map(|oil| oil.fact()))
+                .map(str::to_owned),
+        )
         .chain(super::dialogue_memory::observations(context, entity))
         .map(|line| (Section::Directions, line));
     let present: Vec<_> = custody::carrying(context, entity)
@@ -77,14 +82,15 @@ pub(super) fn append_blocks(
         .map(|line| (Section::Directions, line))
         .chain(custody::hand(context, id).map(|line| (Section::Now, line)))
         .chain(directions)
-        .chain(lines(context, entity, p))
         .collect();
-    for block in [memory, present] {
-        if !block.is_empty() {
-            view.push((Section::Now, String::new()));
-            view.extend(block);
-        }
+    if !memory.is_empty() {
+        view.push((Section::Now, String::new()));
+        view.extend(memory);
     }
+    view.push((Section::Now, String::new()));
+    view.extend(present);
+    super::card_exchange::focus(context, entity, view);
+    view.extend(lines(context, entity, p));
 }
 
 pub(super) fn valid(context: &Context, p: &Perception) -> bool {
@@ -131,6 +137,63 @@ pub(super) fn anchor(place: &str) -> Option<String> {
         .then(|| first.to_string())
 }
 
+fn used_detail(context: &Context, entity: &Entity, detail: &str) -> bool {
+    if context.channel
+        || context
+            .outcome
+            .as_ref()
+            .is_none_or(|o| o.card.kind != "talk")
+    {
+        return false;
+    }
+    let detail = detail.to_lowercase();
+    let overlaps = |line: &str| {
+        let text = line.to_lowercase();
+        detail
+            .split(|c: char| !c.is_alphabetic())
+            .filter(|w| w.chars().count() >= 5)
+            .any(|w| super::mentions(&text, w))
+    };
+    if super::conversation::heard(context, entity)
+        .is_some_and(|line| line.text.contains('?') && overlaps(&line.text))
+    {
+        return false;
+    }
+    context
+        .conversation
+        .iter()
+        .rev()
+        .filter(|line| super::witnessed(entity, line))
+        .take(super::conversation::CHAT_LINES)
+        .any(|line| line.actor_id == entity.id && overlaps(&line.text))
+}
+
+pub(super) fn talk_focus(context: &Context, entity: &Entity) -> &'static str {
+    let mut seen = context
+        .conversation
+        .iter()
+        .rev()
+        .filter(|line| super::witnessed(entity, line))
+        .take(super::conversation::CHAT_LINES);
+    if !seen.any(|line| line.actor_id == entity.id) {
+        return "";
+    }
+    if entity
+        .perception
+        .as_ref()
+        .is_some_and(|p| !p.changes.is_empty())
+    {
+        return "React to the change you just noticed. ";
+    }
+    if !context.concealed.contains(&context.location)
+        && entity.senses.is_empty()
+        && anchor(&context.location).is_some_and(|detail| used_detail(context, entity, &detail))
+    {
+        return "You've mentioned the setting. Focus on the person this time. ";
+    }
+    "Revisit an earlier thought only to add something. "
+}
+
 /// "Pip, a moth" from the seed "Pip, a moth.", articles lowered.
 fn who(context: &Context, id: &str) -> String {
     let seed = context
@@ -164,11 +227,14 @@ fn states(context: &Context, id: &str, listener: Option<&str>) -> Vec<String> {
         let Some(item) = outcome.items.iter().find(|i| i.id == entity) else {
             continue;
         };
-        let whose = if item.holder == id {
+        if !custody::visible_item(context, id, entity) {
+            continue;
+        }
+        let whose = if item.holder == context.location {
+            "The".to_string()
+        } else if item.holder == id {
             "My".to_string()
-        } else if Some(item.holder.as_str()) == listener
-            && custody::visible_holder(context, id, entity).is_some()
-        {
+        } else if Some(item.holder.as_str()) == listener {
             format!("{}'s", name(&item.holder))
         } else {
             continue;
@@ -253,7 +319,24 @@ pub(super) fn lines(context: &Context, entity: &Entity, p: &Perception) -> Vec<(
             }),
     );
     if !context.concealed.contains(&context.location) {
-        pinned.extend(anchor(&context.location));
+        if observations::light_plan(context, id).is_some() {
+            let detail = (context.location == "station" && entity.senses.is_empty())
+                .then(|| anchor(&context.location))
+                .flatten()
+                .and_then(|line| {
+                    line.rsplit_once("; ")
+                        .map(|(_, detail)| sentence(detail.into()))
+                });
+            pinned.push(
+                detail
+                    .filter(|detail| !used_detail(context, entity, detail))
+                    .unwrap_or_else(|| format!("We're at {}.", name(&context.location))),
+            );
+        } else {
+            pinned.extend(
+                anchor(&context.location).filter(|detail| !used_detail(context, entity, detail)),
+            );
+        }
     }
     // "Between us" may already tell a deed ("Pip threatened me…").
     let between = super::between::lines(context, entity);
@@ -309,6 +392,9 @@ pub(super) fn lines(context: &Context, entity: &Entity, p: &Perception) -> Vec<(
             .map(|to| (0, format!("The way to {} starts here.", name(to)))),
     );
     let last = match &listener {
+        Some(l) if observations::light_plan(context, id).is_some() => {
+            format!("I'm talking with {}.", name(l))
+        }
         Some(l) => match profiles()[l.as_str()]["pronouns"].as_str() {
             Some(p) => format!(
                 "{} is right here; I'm talking with {}.",
@@ -350,6 +436,79 @@ pub(super) fn lines(context: &Context, entity: &Entity, p: &Perception) -> Vec<(
 mod tests {
     use super::super::{tests::context, valid, Part};
     use super::*;
+
+    #[test]
+    fn agreement_and_tone_do_not_supply_a_line_to_recite() {
+        use super::super::conversation::{messages, with_line};
+        let mut c = context();
+        c.focus = None;
+        c.scenery = false;
+        let mut scene = super::super::tests::solo_departure();
+        scene.card.kind = "talk".into();
+        scene.card.target = Some("moth".into());
+        scene.avatars[1].location = "station".into();
+        scene.avatars[1].travel = None;
+        c.outcome = Some(scene);
+        for i in [0, 3] {
+            c.entities[i].perception = Some(Default::default());
+        }
+        let offer = with_line(&c, "vale", "Pip, shall we walk behind the station?").unwrap();
+        for answer in [
+            "I’d love to, Vale—let’s walk behind the station.",
+            "Sounds good, Vale.",
+        ] {
+            let yes = with_line(&offer, "moth", answer).unwrap();
+            for i in [0, 3] {
+                let prompt = messages(&yes, &yes.entities[i]);
+                assert_eq!(prompt.system.matches("agreed to walk together").count(), 1);
+                let input = format!("{} {}", prompt.system, prompt.assistant);
+                for label in [
+                    "Drawn to",
+                    "interesting routes",
+                    "decent bargain",
+                    "The plan stands",
+                ] {
+                    assert!(!input.contains(label), "{label}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_place_detail_can_return_for_a_question_after_the_speaker_has_used_it() {
+        use super::super::conversation::{messages, with_line};
+        let mut c = context();
+        c.focus = None;
+        c.scenery = false;
+        c.outcome = Some(super::super::tests::solo_departure());
+        let o = c.outcome.as_mut().unwrap();
+        o.card.kind = "talk".into();
+        o.card.target = Some("moth".into());
+        o.avatars[1].location = "station".into();
+        o.avatars[1].travel = None;
+        for item in &mut o.items {
+            if item.holder == "moth" {
+                item.location = "station".into();
+            }
+        }
+        c.entities[0].perception = Some(Default::default());
+        let cue = |c: &Context| messages(c, &c.entities[0]);
+        assert!(cue(&c).assistant.contains("clock face ticks"));
+        let mut used = with_line(&c, "vale", "The timetable keeps secrets.").unwrap();
+        let view = cue(&used);
+        assert!(view.assistant.contains("The timetable keeps secrets."));
+        assert!(!view.assistant.contains("clock face ticks"));
+        assert!(view.system.contains("Focus on the person"));
+        let question = with_line(&used, "moth", "Where is the clock?").unwrap();
+        assert!(cue(&question).assistant.contains("clock face ticks"));
+        let mut changed = used.clone();
+        changed.events = vec!["Pip takes the Lamp.".into()];
+        changed.entities[0].perception.as_mut().unwrap().changes = vec![0];
+        assert!(cue(&changed).system.contains("React to the change"));
+        used.conversation[0].witnesses = Some(vec!["moth".into()]);
+        assert!(cue(&used).assistant.contains("clock face ticks"));
+        assert!(!cue(&used).system.contains("Focus on the person"));
+    }
 
     #[test]
     fn chosen_events_follow_the_authored_ones_kept() {

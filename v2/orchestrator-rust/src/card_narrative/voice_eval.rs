@@ -94,12 +94,22 @@ pub(super) fn report() -> Value {
     let mut talk: Vec<u64> = Vec::new();
     let mut talk_sections: BTreeMap<&str, u64> = BTreeMap::new();
     let mut per_case = Vec::new();
+    let export = std::env::var_os("COSYWORLD_VOICE_PROMPTS_OUT");
+    let mut prompts = Vec::new();
     for (name, context, lines) in &cases {
         let mut voices = Map::new();
         for id in voiced(context) {
             let heard = scene_for(context, lines, &id);
             let context = heard.as_ref().unwrap_or(context);
             let entity = entity(context, &id);
+            if export.is_some() && kind(&id, "avatar") {
+                let p = messages(context, entity, Part::Line);
+                let view = crate::ai_gateway::led(&p.lead, &prose(&p.assistant));
+                let turns =
+                    crate::ai_gateway::chat_messages(&p.system, &view, json!(p.user), false);
+                prompts.push(json!({"case":name,"speaker":id,"messages":turns,
+                  "temperature":Check::new(context,entity,Part::Line).temperature(0)}));
+            }
             let budget =
                 Budget::measure(&idiolect(entity, Part::Line), context, entity, Part::Line);
             all.push(budget.total());
@@ -121,6 +131,9 @@ pub(super) fn report() -> Value {
             voices.insert(id, json!(budget.total()));
         }
         per_case.push(json!({"case": name, "tokens": voices}));
+    }
+    if let Some(file) = export {
+        std::fs::write(file, serde_json::to_vec_pretty(&prompts).unwrap()).unwrap();
     }
     let mean = |sums: &BTreeMap<&str, u64>, n: usize| -> Value {
         sums.iter()
@@ -407,13 +420,15 @@ fn false_claim_detector_reads_the_resolved_frame() {
     assert!(!vale_check
         .flags("I have the lamp right here.")
         .contains(&"false_claim"));
-    assert!(vale_check
-        .flags("I have the black cloth, so stay close.")
-        .contains(&"false_claim"));
+    assert_eq!(
+        vale_check.verdict("I have the black cloth, so stay close.", true),
+        Err("custody")
+    );
     let moth_check = Check::new(&c, entity(&c, "moth"), Part::Line);
-    assert!(moth_check
-        .flags("I gave you the lamp.")
-        .contains(&"false_claim"));
+    assert_eq!(
+        moth_check.verdict("I gave you the lamp.", true),
+        Err("custody")
+    );
 }
 
 #[tokio::test]
@@ -479,10 +494,10 @@ fn a_character_speaks_as_itself_in_the_assistant_turn() {
     let heard = scene_for(context, lines, "greek-baker").unwrap();
     let dione = entity(&heard, "greek-baker");
     let prompt = messages(&heard, dione, Part::Line);
-    assert_eq!(
-        prompt.system,
-        "You are Dione the Baker. Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something."
-    );
+    assert!(prompt
+        .system
+        .starts_with("You are Dione the Baker.\nSpeak directly to Vale."));
+    assert!(prompt.system.ends_with(super::conversation::ANSWER_TALK));
     let view = prose(&prompt.assistant);
     // The system turn says who she is; her own view does not repeat it.
     assert_eq!(dione.desire.as_ref().unwrap().items, ["greek-oil-flask"]);
@@ -496,7 +511,11 @@ fn a_character_speaks_as_itself_in_the_assistant_turn() {
         ),
         "{view}"
     );
-    assert!(view.contains("I'm carrying the Grain."));
+    assert!(
+        view.contains("My request to Vale concerns Olive Oil."),
+        "{view}"
+    );
+    assert!(!view.contains("I'm carrying the Grain."));
     // A fact she witnessed is not told again as the fact she may share.
     assert_eq!(view.matches("Ships for Piraeus Quays leave").count(), 1);
     assert!(!prompt.assistant.contains("I want the Olive Oil."));
@@ -506,13 +525,9 @@ fn a_character_speaks_as_itself_in_the_assistant_turn() {
         prompt.user,
         "Vale says, \u{201c}Good evening, Dione. What are you baking?\u{201d}"
     );
-    // A wrong custody claim about Vale's oil is flagged and published; the
-    // view read back across its facts is an echo.
     let check = Check::new(&heard, dione, Part::Line);
     for claim in ["I'm holding the Olive Oil.", "The Olive Oil is mine."] {
-        let (text, flags) = check.verdict(claim, true).unwrap();
-        assert_eq!(text, claim);
-        assert!(flags.contains(&"custody"), "{claim}");
+        assert_eq!(check.verdict(claim, true), Err("custody"), "{claim}");
     }
     let echo = "I smell bread cooling under a cloth; one place at the table is empty. \
                 I ask Vale for the Olive Oil.";

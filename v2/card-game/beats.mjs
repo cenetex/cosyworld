@@ -191,6 +191,8 @@ export function actionCaption(
             : `${a} staggered in from ${nameOf(entry.fromLocationId)}.`,
         );
       return null;
+    case "wake":
+      return caption("☀", entry.text);
     case "threaten":
       return caption(
         "⚔",
@@ -268,8 +270,7 @@ export function actionCaption(
       const gesture = actorGestures && targetGestures ? `${a} and ${t} exchange gestures.`
         : actorGestures ? `${a} gestures to ${t}.`
         : targetGestures ? `${t} gestures to ${a}.` : null;
-      if (gesture) return caption("✋", gesture);
-      return caption("💬", `${a} chats with ${t}.`);
+      return gesture ? caption("✋", gesture) : null;
     }
     case "take":
       return caption("✋", `${a} took ${the(entry.itemId)}.`);

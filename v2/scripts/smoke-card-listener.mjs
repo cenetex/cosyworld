@@ -8,8 +8,8 @@ import { createWorld, encodeSave } from "../card-game/world.mjs";
 import {
   actionLabel,
   choosePersonCard,
-  raiseFromPile,
   readyActionButton,
+  fanQuests,
   selectCard,
   tapCard,
 } from "./card-browser-helpers.mjs";
@@ -46,8 +46,12 @@ async function waitingForReading(page) {
 }
 
 async function turnAndCollect(page, touch = false) {
+  const size = (card) => card.evaluate((el) => [el.offsetWidth, el.offsetHeight]);
+  const shot = (face) => page.screenshot({
+    path: `output/card-listener/${face}-${page.viewportSize().width}.png`,
+  });
   const offer = listenerCard(page);
-  await raiseFromPile(page, "listener", offer);
+  await offer.waitFor();
   assert.equal(await offer.locator("..").getAttribute("data-holder"), "listener");
   assert.equal(await offer.getAttribute("aria-label"), "Accept card from the Listener");
   assert.equal(await tarotCard(page, "down").count(), 0);
@@ -55,6 +59,9 @@ async function turnAndCollect(page, touch = false) {
   assert.match(await offeredBack.getAttribute("src"), /tarot-back-locked/u);
   await offeredBack.evaluate((img) => img.decode());
   await page.locator('#cast [data-avatar="listener"] img[data-source*="listener-offering"]').waitFor();
+  await fanQuests(page, "listener", { touch });
+  const talk = page.locator('#hand .want-card[data-quest-id="offer:listener:talk"]');
+  assert.deepEqual(await size(offer), await size(talk), "the Listener offers a small quest card");
   if ((await offer.getAttribute("aria-pressed")) !== "true") await tapCard(offer, { touch });
   const accept = readyActionButton(page, "accept");
   await accept.waitFor();
@@ -69,17 +76,23 @@ async function turnAndCollect(page, touch = false) {
   assert.equal(await held.getAttribute("aria-pressed"), "false", "the dealt card waits for a tap");
   await selectCard(page, "vale", { touch });
   if (await questFold(page).isVisible()) await tapCard(questFold(page), { touch });
+  await fanQuests(page, "vale", { touch });
   const front = page.locator('#hand .want-card[data-quest-id="quest:0"]');
-  for (let i = 0; i < 2 && !(await held.isVisible()); i++)
-    await tapCard(front, { touch });
-  assert.equal(await front.isVisible(), false, "only the dealt card shows");
+  assert.equal(await front.isVisible(), true, "the level card stays beside the dealt card");
   await held.waitFor();
+  await shot("dealt");
+  assert.deepEqual(await size(held), await size(front), "the dealt Major matches the level quest");
+  await tapCard(front, { touch });
+  assert.equal(await front.getAttribute("aria-pressed"), "true");
+  const raisedSize = await size(front);
   if ((await held.getAttribute("aria-pressed")) !== "true") await tapCard(held, { touch });
   assert.equal(await held.locator("..").getAttribute("data-holder"), "vale");
   const preview = page.locator('#action-beat [data-kind="arcanum"] > img');
   await preview.waitFor();
+  assert.equal(await held.getAttribute("aria-pressed"), "true");
+  assert.deepEqual(await size(held), raisedSize, "the selected Major matches the selected level quest");
   const back = await held.locator(".card-back").getAttribute("src");
-  assert.match(back, /tarot-back-locked/u);
+  assert.match(back, /tarot-back\.(?:avif|webp)/u);
   assert.equal(await preview.getAttribute("src"), back);
   await preview.evaluate((img) => img.decode());
 
@@ -89,7 +102,7 @@ async function turnAndCollect(page, touch = false) {
     return touch ? button.tap() : button.click();
   };
   await button.waitFor();
-  assert.equal(await actionLabel(button), "Turn over");
+  assert.equal(await actionLabel(button), "Reveal");
   await press();
   const reward = tarotCard(page, "reward");
   await reward.waitFor();
@@ -97,6 +110,9 @@ async function turnAndCollect(page, touch = false) {
   assert.match(await art.getAttribute("src"), /arcanum-0/u);
   await art.evaluate((img) => img.decode());
   await button.waitFor();
+  await page.locator("#hand [data-revealing]").first().waitFor({ state: "detached" });
+  await shot("reward");
+  assert.deepEqual(await size(reward), raisedSize, "the revealed Major stays quest-sized");
   assert.equal(await actionLabel(button), "Collect");
   await press();
   await reward.waitFor({ state: "detached" });
@@ -222,6 +238,8 @@ async function checkPaidSpread(browser, origin) {
   }));
   await page.goto(`${origin}/?table=listener-sale`);
   const offer = listenerCard(page);
+  await offer.waitFor();
+  await fanQuests(page, "listener", { touch: true });
   await tapCard(offer, { touch: true });
   await page.locator("#action-beat").getByText("Give the Listener something to keep for good", { exact: true }).waitFor();
   assert.equal(await offer.getAttribute("data-ready"), "false");
@@ -230,11 +248,12 @@ async function checkPaidSpread(browser, origin) {
   await selectCard(page, "listener", { touch: true, exposedTop: true });
   await readyActionButton(page, "give").tap();
   const ready = page.locator('#hand .want-card[aria-label="Accept spread from the Listener"]');
-  await raiseFromPile(page, "listener", ready);
+  await ready.waitFor();
   const sale = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
   assert.ok(sale.actors.vale.arcana.paid);
   assert.equal(sale.actors.vale.arcana.spread?.length ?? 0, 0);
   assert.equal(await ready.locator("..").getAttribute("data-holder"), "listener");
+  await fanQuests(page, "listener", { touch: true });
   if ((await ready.getAttribute("aria-pressed")) !== "true") await tapCard(ready, { touch: true });
   const accept = readyActionButton(page, "accept");
   await accept.waitFor();
@@ -307,9 +326,12 @@ try {
     response.resolve();
     await read(page, words.vale);
     await waitingForReading(page);
-    const advance = page.locator("#dialogue-advance");
-    const continueReading = () =>
-      width === 390 ? advance.tap() : advance.click();
+    const advance = page.locator('#dialogue-advance[aria-label="Continue to the next beat"]');
+    const continueReading = async () => {
+      await advance.waitFor();
+      await page.waitForTimeout(TAP_GUARD_MS);
+      return width === 390 ? advance.tap() : advance.click();
+    };
     await continueReading();
     await read(page, words.listener);
     assert.equal(

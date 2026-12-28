@@ -2,19 +2,27 @@ import { discardable } from "./quest-card.mjs";
 import { playLabel, playText } from "./cards.mjs";
 import { questAction } from "./presentation.mjs";
 
+const revealAction = action => ({ action, confirmKey: null, label: "Reveal", tap: "Reveal", title: "Reveal" });
+
 export function pickedQuestAction(quest, legal, revision, confirmation, guide) {
   if (!quest) return null;
   if (quest.holderCard) {
     const action = legal.find(a => a.actor === quest.actor && a.kind === "accept" && a.holder === quest.offer);
     return action ? { action, confirmKey: null, label: action.label, tap: action.label, title: quest.instruction } : null;
   }
+  if (quest.kind === "person" && (quest.talk || quest.unheard)) {
+    const action = legal.find(a => a.kind === "wake" && a.actor === quest.actor && a.target === quest.offer);
+    if (action) return { action, confirmKey: null, label: action.label, tap: action.label, title: playText(action) };
+  }
   if (quest.talk) return null;
   if (quest.unheard) {
-    const action = quest.kind === "person" && legal.find((a) =>
-      a.kind === "talk" && a.actor === quest.actor && a.target === quest.offer && playLabel(a) === "Talk");
+    const action = quest.kind === "place"
+      ? legal.find(a => a.actor === quest.actor && a.kind === "wait" && !a.sleep && !a.guards && !a.waitingForShip)
+      : quest.kind === "person" && legal.find((a) =>
+        a.kind === "talk" && a.actor === quest.actor && a.target === quest.offer && !a.label);
     if (!action) return null;
-    const reveal = quest.key === `offer:${quest.offer}` ? { ...action, requestOwner: quest.offer } : action;
-    return { action: reveal, confirmKey: null, label: "Reveal", tap: "Reveal", title: "Reveal" };
+    const reveal = action.kind === "talk" && quest.key === `offer:${quest.offer}` ? { ...action, requestOwner: quest.offer } : action;
+    return revealAction(reveal);
   }
   if (quest.face === "offered") {
     const action = quest.ready && legal.find((a) =>
@@ -39,6 +47,10 @@ export function pickedQuestAction(quest, legal, revision, confirmation, guide) {
   if (guide?.action && !quest.blocked && ["personal", "rest"].includes(quest.phase)) {
     const action = legal.find(a => a.actor === quest.actor && a.key === guide.action.key);
     if (!action) return null;
+    if (action.kind === "talk") {
+      if (quest.personal?.want?.step?.verb !== "meet" || quest.target !== action.target) return null;
+      return { action, confirmKey: null, label: "Meet", tap: "Meet", title: "Meet" };
+    }
     const label = playLabel(action);
     return { action, confirmKey: null, label, tap: label, title: guide.title || label };
   }
@@ -59,6 +71,7 @@ export function pickedQuestAction(quest, legal, revision, confirmation, guide) {
     discardable(quest),
   );
   if (!action) return null;
+  if (quest.turnable) return revealAction(action);
   const accept = action.kind === "accept" ? action.label : null;
   const confirmKey = accept ? null : `${revision}:${quest.key}`;
   const confirming = confirmKey !== null && confirmation === confirmKey;

@@ -14,6 +14,7 @@ import {
   tradeDecision,
   valueOf,
 } from "../v2/card-game/motives.mjs";
+import { act } from "./helpers/play.mjs";
 
 const hub = ["vale", "moth", "keeper"];
 const keepsPlayObject = (id) =>
@@ -47,7 +48,13 @@ describe("want data", () => {
       Object.fromEntries(hub.map((id) => [id, forest.people[id].want])),
     ).toEqual({
       vale: undefined,
-      moth: { kind: "item", target: "lamp", lit: true, tradeFor: "cloth" },
+      moth: {
+        kind: "item",
+        target: "lamp",
+        lit: true,
+        tradeFor: "cloth",
+        then: { kind: "place", target: "pond", step: { verb: "lay", items: ["lamp"] }, before: "pond-greek-harbor" },
+      },
       keeper: {
         kind: "place",
         target: "pond",
@@ -179,26 +186,27 @@ describe("want data", () => {
       "greek-story-euripides-rhesus-first": { kind: "item", target: "greek-water-jar" },
       "greek-quay-host": { kind: "person", target: "greek-household-witness" },
       "greek-household-witness": { kind: "place", target: "greek-piraeus" },
-      "willows-swede": { kind: "item", target: "willows-map" },
       "willows-vodnik": { kind: "item", target: "willows-pipe", minTrust: 1 },
       "hoppycat-hoppy-cat": {
         kind: "item",
         target: "hoppycat-red-thread-spool",
       },
       "ruby-high-lyra": { kind: "item", target: "ruby-high-flashcards" },
-      "ruby-high-sami": { kind: "item", target: "ruby-high-lunch-tray" },
       "ruby-high-ravi": { kind: "item", target: "ruby-high-lab-flask" },
       "ruby-high-indra": { kind: "item", target: "ruby-high-library-card" },
       "ruby-high-mika": { kind: "item", target: "ruby-high-hall-pass" },
       "ruby-high-noor": { kind: "item", target: "ruby-high-notebook" },
-      "ruby-high-ruby": { kind: "item", target: "ruby-high-notebook" },
       "ruby-high-sally-science": { kind: "item", target: "ruby-high-lab-flask" },
       "wilderness-briar-boar": { kind: "item", target: "wilderness-moss-locket" },
       "wilderness-brook-serpent": { kind: "item", target: "wilderness-amber-fragment" },
       "wilderness-scree-harpy": { kind: "item", target: "wilderness-tarn-compass" },
       "wilderness-frost-stalker": { kind: "item", target: "wilderness-opal-fragment" },
       "wilderness-moss-guardian": { kind: "item", target: "wilderness-cairn-idol" },
-      "ruby-high-professor-edward": { kind: "item", target: "ruby-high-library-card" },
+      "ruby-high-professor-edward": {
+        kind: "place",
+        target: "ruby-high-library",
+        step: { verb: "lay", items: ["ruby-high-library-card"] },
+      },
       boardyai: { kind: "connect", target: "humans" },
       ...(packPeople["ratiradio-rati"]
         ? {
@@ -210,6 +218,7 @@ describe("want data", () => {
 
   it("validates a pack resident's want", () => {
     const pack = structuredClone(packDefinitions[0]);
+    delete pack.avatars.badger.wants;
     const ok = [
       { kind: "item", target: hubIds.items[0] },
       { kind: "place", target: pack.avatars.badger.place },
@@ -239,5 +248,61 @@ describe("want data", () => {
     ).toMatchSnapshot();
     expect(Object.keys(tastes).slice(0, 3)).toEqual(hub);
     expect(decisions()).toMatchSnapshot();
+  });
+});
+
+describe("things that wait for a traveler", () => {
+  const waiting = Object.entries(packThings).filter(([id, thing]) =>
+    id.startsWith("ruby-high-") && thing.reservedUntil);
+
+  it.each([1, 23, 77])("stay where they start while the traveler only waits, seed %i", (seed) => {
+    let s = createWorld({ seed, opening: false });
+    s.crossings["station-ruby-high-courtyard"].discovered = true;
+    for (let turn = 0; turn < 30; turn++) s = act(s, { kind: "wait" });
+    expect(waiting.length).toBeGreaterThanOrEqual(3);
+    for (const [id, thing] of waiting) expect(s.items[id].holder, id).toBe(thing.holder);
+  });
+
+  it("can each be taken where they lie", () => {
+    for (const [id, thing] of waiting) {
+      const s = createWorld({ seed: 23, opening: false });
+      s.crossings["station-ruby-high-courtyard"].discovered = true;
+      s.actors.vale.place = thing.holder;
+      expect(act(s, { kind: "take", item: id }).items[id].holder).toBe("vale");
+    }
+  });
+});
+
+describe("school wants that lead on", () => {
+  const school = (place) => {
+    const s = createWorld({ seed: 23, opening: false });
+    s.crossings["station-ruby-high-courtyard"].discovered = true;
+    s.actors.vale.place = place;
+    return s;
+  };
+
+  it("meets a want about a place when the thing is put down there", () => {
+    const [id, person] = Object.entries(packPeople).find(([who, a]) =>
+      who.startsWith("ruby-high-") && a.want?.kind === "place" && a.want.step?.verb === "lay");
+    const [item] = person.want.step.items;
+    let s = school(packThings[item].holder);
+    s = act(s, { kind: "take", item });
+    s.actors.vale.place = person.want.target;
+    s = act(s, { kind: "drop", item });
+    expect(s.log.some((e) => e.actorId === id && e.wantMet?.target === person.want.target)).toBe(true);
+  });
+
+  it("turns to a person once the thing is in the resident's hands", () => {
+    const followed = Object.entries(packPeople).filter(([id, a]) =>
+      id.startsWith("ruby-high-") && a.wants?.some((w) => w.want.kind === "person"));
+    expect(followed.length).toBeGreaterThan(0);
+    for (const [id, person] of followed) {
+      const item = person.wants[0].want.target;
+      let s = school(packThings[item].holder);
+      s = act(s, { kind: "take", item });
+      s.actors.vale.place = s.actors[id].place;
+      s = act(s, { kind: "give", item, target: id });
+      expect(s.actors[id].want?.kind, id).toBe("person");
+    }
   });
 });

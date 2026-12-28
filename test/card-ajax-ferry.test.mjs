@@ -61,8 +61,9 @@ describe("Ajax’s crossing and reunion", () => {
     world = act(world, { key: talkWith(world, AJAX).key });
     const event = world.log.findLast(e => e.verb === "talk" && e.targetId === AJAX);
     expect(event.text).toBe("Vale talks with Ajax.");
-    expect(actionCaption(event, { viewer: "vale", here: ASPHODEL, world }).text)
-      .toBe(waterBy ? "Vale chats with Ajax." : "Ajax gestures to Vale.");
+    const caption = actionCaption(event, { viewer: "vale", here: ASPHODEL, world });
+    if (waterBy) expect(caption).toBeNull();
+    else expect(caption.text).toBe("Ajax gestures to Vale.");
     expect(world.log.some(e => e.generated && e.turn === world.turn && e.entityId === AJAX)).toBe(false);
     const context = narrativeContext(world);
     expect(context.speakers).toContain(AJAX);

@@ -98,6 +98,51 @@ float tendril(vec2 way,float t){
   float wisp=1.-abs(2.*noise(q*4.6+vec2(t,-2.*t))-1.);
   return smoothstep(.42,1.,strand*.86+.2*wisp+.1*(noise(q*17.)-.5));
 }
+float glints(vec2 p,float t){
+  vec2 uv=p*vec2(26.,24.),cell=floor(uv),r=fract(uv)-vec2(.2+.6*hash(cell),.2+.6*hash(cell+41.));
+  float rare=hash(cell+7.),d=length(r);
+  float cross=exp(-46.*min(abs(r.x),abs(r.y))-9.*d);
+  return step(.8,rare)*(.55+.45*sin(t*(24.+30.*rare)+rare*90.))*(exp(-260.*d*d)+.5*exp(-15.*d)+.7*cross)*smoothstep(.8,1.,rare+.06);
+}
+vec3 stars(vec2 at,float t){
+  vec3 lit=vec3(0.);
+  for(int i=0;i<2;i++){
+    vec2 p=at*(1.+1.15*float(i))+7.3*float(i);
+    lit+=mix(vec3(.72,.84,1.),vec3(1.,.86,.62),hash(floor(p*vec2(26.,24.))+3.))*glints(p,t)*(1.-.45*float(i));
+  }
+  return lit;
+}
+vec3 curtained(vec3 heaven,vec2 at,vec2 stood,float t){
+  float risen=fog.x*fog.x;
+  vec3 deep=vec3(.02,.014,.038);
+  vec3 seen=vec3(0.);
+  float clear=1.;
+  int count=steps>4?7:5;
+  for(int i=count-1;i>=0&&clear>.05;i--){
+    float f=float(i),near=f/float(count-1);
+    float way=mod(f,2.)*2.-1.;
+    float x=at.x*(1.+.12*f)+dot(stood,vec2(.02,.014))*(1.+2.2*near)+way*t*(.05+.09*near)+f*3.71;
+    vec2 q=vec2(x*mix(3.6,1.9,near),at.y*1.5-t*(.5+.5*near));
+    float sway=roll(q*vec2(1.,.9)+f*5.)-.5;
+    float hang=x*mix(3.2,1.7,near)+.34*sway;
+    float drawn=noise(vec2(hang,f*7.+.4*t));
+    float billow=roll(q*vec2(2.4,3.1)+vec2(1.3*sway,f));
+    float puff=1.-abs(2.*noise(q*vec2(5.3,6.7)+sway)-1.);
+    float top=risen*(mix(.42,.05,near)+mix(1.15,.58,near)*smoothstep(.36,.8,drawn)+.24*billow+.07*puff-.15);
+    float into=top-at.y,cover=smoothstep(0.,mix(.16,.028,sqrt(near)),into);
+    if(cover<=0.)continue;
+    float pleat=x*mix(27.,13.,near)+3.6*sway+1.7*billow+at.y*way*1.1;
+    float fold=pow(.5+.5*sin(pleat+.8*sin(pleat*.53+f)),1.6);
+    float here=smoothstep(0.,.6,near+.12);
+    vec3 cloth=mix(vec3(.105,.077,.185),vec3(.036,.026,.063),near)*(.42+1.05*fold*(.5+.5*billow));
+    cloth+=(exp(-into*mix(20.,52.,near))+.4*exp(-into*9.))*(.35+.65*puff)*mix(vec3(.2,.165,.38),vec3(.16,.125,.32),near);
+    cloth=mix(deep*1.3,cloth,here);
+    cover*=mix(.7,1.,near);
+    seen+=clear*cover*cloth;
+    clear*=1.-cover*(1.-mix(.3,.1,near));
+  }
+  return seen+clear*mix(heaven,deep+heaven*.3,risen)+stars(at,t)*risen*smoothstep(.02,.18,at.y);
+}
 vec2 roil(vec3 from,vec3 ray,float d,float t){
   float clear=1.,sheen=0.;
   for(int i=0;i<steps;i++){
@@ -190,7 +235,7 @@ vec3 blackened(vec3 seen,vec2 spot,float m,bool sky,float figure,float held){
   vec2 way=ahead+side*ray.x;
   float d=min(m,160.);
   vec3 p=placeOf(spot,m);
-  float glow=dot(seen,vec3(.3,.56,.14)),cap=mix(1.,.2,fog.x);
+  float glow=dot(seen,vec3(.3,.56,.14)),cap=mix(mix(1.,.2,fog.x),1.,smoothstep(.85,1.,fog.x));
   if(sky&&glow>cap)seen*=mix(vec3(1.),cap/glow*vec3(1.08,.88,1.12),.85*smoothstep(0.,.3,fog.x));
 
   vec2 mass=roil(vec3(eye.x,eye.y,eye.z),vec3(way.x,ray.y,way.y),d,1.6*t);
@@ -205,12 +250,13 @@ vec3 blackened(vec3 seen,vec2 spot,float m,bool sky,float figure,float held){
   float edge=mix(130.,mix(17.,30.,tide.z),fog.x)*(.7+.75*roll(bearing*vec2(5.,2.4)+vec2(0.,-t)));
   float wall=fog.x*smoothstep(edge*.45,edge*1.7,d)*(sky?0.:1.);
   float reach=.33*fog.x+1.15*sqrt(fog.x)*strand;
+  if(sky)seen=mix(seen,curtained(seen,vec2(eye.w+atan(ray.x),ray.y),vec2(eye.x+origin.x,eye.z+origin.y),t),fog.z);
   float climb=fog.z*smoothstep(0.,.2,reach-max(0.,ray.y));
   wall*=mix(.62,1.,max(climb,1.-fog.z));
   float crest=tide.y+1.6*(roll(bearing*vec2(9.,3.)+vec2(0.,-t))-.5);
   wall*=1.-.72*tide.z*smoothstep(crest-.4,crest+2.6,p.y)*(1.-.65*smoothstep(95.,150.,d));
   wall=max(wall,sky?0.:.96*tide.z*fog.x*smoothstep(crest+.5,crest-.9,p.y)*smoothstep(7.,16.,d));
-  float dark=max(sky?climb*.97:wall*.93,max(sea.x*.95*(1.-figure*smoothstep(20.,8.,m)),low*mix(.94,.8*smoothstep(1.,.15,p.y-tide.x),figure)));
+  float dark=max(sky?0.:wall*.93,max(sea.x*.95*(1.-figure*smoothstep(20.,8.,m)),low*mix(.94,.8*smoothstep(1.,.15,p.y-tide.x),figure)));
 
   vec2 near=p.xz-star.xz;
   dark*=1.-.5*star.w*exp(-dot(near,near)/16.);

@@ -34,5 +34,5 @@ it("keeps Pip's trade past the stall limit and completes it with the ordinary pa
   expect(s.items.cloth.holder).toBe("vale");
   expect(s.items.lamp.holder).toBe("moth");
   expect(s.actors.vale.arcana.questCount).toBe(1);
-  expect(pip()).toBeNull();
+  expect(pip()?.target).not.toBe("lamp");
 });

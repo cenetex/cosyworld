@@ -49,6 +49,7 @@ import forest from "../forest.json" with { type: "json" };
 import { validHome } from "../resident-home.mjs";
 import { validSleep } from "../resident-sleep.mjs";
 import { validDwell } from "./dwell.mjs";
+import { validDrawn } from "./drawn.mjs";
 import { validGuard } from "../resident-guard.mjs";
 import { places, sanctuaries, things } from "./catalog.mjs";
 import { validFateCards, validShears } from "./fate-cards.mjs";
@@ -59,6 +60,7 @@ import { validAjaxGrave } from "./ajax-grave.mjs";
 import { itemCapacity, rootHolder } from "./items.mjs";
 import { sensesFor } from "./senses.mjs";
 import { validOpened } from "./boxes.mjs";
+import { validShapes } from "./story-shapes.mjs";
 import { validArcana, validListenerEvent } from "./arcana.mjs";
 import { validPlaceMet } from "./offers.mjs";
 import { validPlaceCard } from "../quest-deck.mjs";
@@ -95,6 +97,7 @@ export const LAMP_FUEL = 12;
 export const GENERATED_LOG_LIMIT = 100;
 export const WAKE_REASONS = [
   "chose",
+  "voice",
   "moved",
   "lamp",
   "dry",
@@ -272,6 +275,7 @@ export function validateWorld(s) {
     conversations: () => validConversations(s, places),
     "held-items": () => validHeldItems(s),
     opened: () => validOpened(s),
+    shapes: () => validShapes(s),
     "place-met": () => validPlaceMet(s) && validPlaceCard(s),
     ecosystem: () => validEcosystem(s),
     mythic: () => s.mythic === undefined || (Boolean(s.mythic) && typeof s.mythic === "object" && !Array.isArray(s.mythic) &&
@@ -291,7 +295,7 @@ export function validateWorld(s) {
     motives: () => validMotives(s) && validResponses(s),
     life: () => validLife(s, Object.keys(places)),
     home: () => validHome(s),
-    dwell: () => validDwell(s),
+    dwell: () => validDwell(s) && validDrawn(s),
     sleep: () => validSleep(s, places),
     guard: () => validGuard(s, places),
   };
@@ -339,6 +343,7 @@ export function validateWorld(s) {
       !Number.isSafeInteger(c.opened) ||
       c.opened < 1 ||
       c.opened > s.turn ||
+      (c.duel !== undefined && (c.duel !== true || c.location !== "station" || !c.item || Object.keys(c.resolve ?? {}).length !== 2)) ||
       !validThreatSource(s, c)
     )
       fail("standoff");
@@ -549,6 +554,7 @@ export function validateWorld(s) {
     "eat",
     "cover",
     "talk",
+    "wake",
     "wait",
     "trade",
     "accept",

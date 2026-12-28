@@ -1,5 +1,8 @@
 {
   "pack": "greek-drama",
+  "ship": "greek-ship",
+  "harbor": "greek-harbor",
+  "ajaxOpen": "greek-ajax-open",
   "guard": "greek-guard",
   "gate": "greek-gate",
   "field": "greek-battlefield",

@@ -402,8 +402,7 @@ try {
         await page.locator("#backdrop").getAttribute("alt"),
         /flash|signal|twice|cover/i,
       );
-      // Item reactions, when the rules call for them, belong to Vale. The
-      // cast's face-down cards remain private throughout both cloth plays.
+      // Only Vale and the picked-up item may answer.
       assert(
         requests.length <= 4,
         "Each item play requests words at most once",
@@ -412,12 +411,14 @@ try {
         new Set(requests.map(({ turn }) => turn)).size,
         requests.length,
       );
-      for (const request of requests)
-        assert.deepEqual(
-          request.speakers,
-          ["vale"],
-          "Only Vale reacts to the cloth",
-        );
+      for (const request of requests) {
+        if (request.focus) {
+          assert.equal(request.outcome.card.kind, "take");
+          assert.equal(request.focus, request.outcome.card.item);
+          assert.ok(["cloth", "lamp"].includes(request.focus));
+        }
+        assert.deepEqual(request.speakers, request.focus ? [] : ["vale"]);
+      }
       await page.reload();
       await card("cloth").waitFor({ state: "attached" });
       await assertHeldItem("lamp");
@@ -468,12 +469,23 @@ try {
       await page.waitForTimeout(TAP_GUARD_MS + 16);
       await readyActionButton(page).click();
       await ready();
-      assert.equal((await state()).actors.vale.place, "greek-ship");
-      assert.equal(await card("pond").count(), 0);
-      // The harbor card sets the course; a round at sea, then Disembark.
+      const aboard = await state();
+      assert.equal(aboard.actors.vale.place, "greek-ship");
+      assert.equal(aboard.transports["greek-ship"].phase, "docked");
+      assert.equal(aboard.transports["greek-ship"].dock, "pond");
+      assert.equal(await card("pond").count(), 1);
+      assert.equal(await card("greek-harbor").count(), 1);
+      await selectCard(page, "pond");
+      await readyActionButton(page, "move").waitFor();
+      await page.screenshot({ path: new URL(`aboard-${width}.png`, output).pathname });
       await cards("greek-harbor");
-      assert.equal((await state()).transports["greek-ship"].phase, "sea");
+      const sailing = (await state()).transports["greek-ship"];
+      assert.equal(sailing.phase, "sea");
+      assert.equal(sailing.destination, "greek-harbor");
+      assert.equal(await card("pond").count(), 0);
+      assert.equal(await card("greek-harbor").count(), 0);
       await cards("vale");
+      assert.equal((await state()).transports["greek-ship"].phase, "arrived");
       await cards("greek-harbor");
       assert.equal((await state()).actors.vale.place, "greek-harbor");
       assert.equal((await state()).items.lamp.holder, "vale");

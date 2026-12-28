@@ -1,5 +1,5 @@
 import { recordElysiumEncounter, withElysiumPortraits } from "./elysium-models.mjs";
-import { wantWords } from "./world/want-words.mjs";
+import { questWords } from "./world/want-words.mjs";
 import { validLampRoomFuel } from "./lamp-room-fuel.mjs";
 import { recordFirstLoaf } from "./world/first-loaf.mjs";
 import { beginWalk } from "./world/shared-walk.mjs";
@@ -269,7 +269,7 @@ function meetCast(s) {
     )
       s.opening.met[id] = s.turn;
 }
-export const wantText = (want) => wantWords(want);
+export const wantText = (want) => questWords(want);
 import {
   REFUSAL_REASONS, REFUSED_VERBS, accompanyDecision as accompanyDecisionIn,
   acquaintOnTalk, expects, nearbyWantedItem, needed, priorRefusal, refusalReason, saidWant, mealDecision, mendPlayers, shareTrust,
@@ -520,7 +520,7 @@ function settleGuardService(s, before, actor) {
       `${nameOf(shieldlessGuardId)} takes up ${theName(shield)} at ${nameOf(place)} and stands as ${nameOf(guard)}.`,
       { kind: "narration", actorId: guard, itemId: shield, locationId: place, witnesses: witnessesAt(s, place) }),
   });
-  settleGuards(s);
+  settleGuards(s); settleDrawn(s);
 }
 function travelParty(s, actors, destination) {
   const from = s.actors[actors[0]].place;
@@ -580,12 +580,13 @@ import {
   residentRound,
   rest,
   wakeResident,
-  wakeSleepers,
+  wakeSleeper, wakeSleepers,
   wakeUp,
   wantPlace,
   witnessesAt,
 } from "./world/resident-life.mjs";
 import { outcomeObserver } from "./world/outcome-telemetry.mjs";
+import { followersOf, settleDrawn } from "./world/drawn.mjs";
 export { LONG_SLEEP_TURNS };
 // A battle ends after one full round without a Strike: every combatant has
 // played since the last Strike and none of those plays was one. A Strike
@@ -655,12 +656,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   if (a.kind === "drop" && !a.item) {
     if (a.tarot !== undefined) discardTarot(s, a.actor, a.tarot);
     else dropQuest(s, a.actor, a.quest ?? 0);
-    addLog(s, "World", a.text, {
-      kind: "action",
-      actorId: a.actor,
-      verb: a.kind,
-      witnesses,
-    });
+    addLog(s, "World", a.text, { kind: "action", actorId: a.actor, verb: a.kind, witnesses });
     return;
   }
   if (a.kind === "talk" && a.phase === "hear-shade") return hearShade(s, a, here, witnesses, addLog);
@@ -677,7 +673,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     const text = sign
       ? choiceText(applyPackChoice(s, sign, { mode: "wait" }), a.actor)
       : a.text;
-    // The player's wait is a committed play like any other.
     if (learningStart || sign || a.actor === currentActor(s)) {
       addLog(s, "World", text, {
         kind: "action",
@@ -696,12 +691,12 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   const usefulGift =
     a.kind === "give" && !returningLamp &&
     (valueOf(s, a.target, a.item) >= 5 || needed(s, a.target, a.item));
-  let text = a.text;
+  let text = a.text, woke = false;
   let topicChoice = null;
   let requestAccepted = false, chosen = false;
   let sharedWith = [];
   let refusal = null;
-  let affected = null, arrival = null, combat = null, invitation = null, led = [];
+  let followed = [], affected = null, arrival = null, combat = null, invitation = null, led = [], lit = s.items.lamp?.lit && "lamp";
   let elysiumModel, portraitModel;
   switch (a.kind) {
     case "course":
@@ -740,8 +735,8 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         defender: a.target,
         location: here,
         item: a.item,
-        opened: s.turn,
-        answered: false,
+        opened: s.turn, answered: false,
+        ...(a.duel ? { duel: true } : {}),
         resolve: { [a.actor]: 4, [a.target]: 4 },
         guarding: { [a.actor]: false, [a.target]: false },
         struck: { [a.actor]: false, [a.target]: false },
@@ -778,8 +773,10 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         text += ` ${nameOf(guard)} lets ${who} through.`;
         affected = guard;
       }
-      if (travel(s, a.actor, a.target) && firstCrossing)
+      followed = followersOf(s, a.actor, a.target);
+      if (travelParty(s, [a.actor, ...followed], a.target) && firstCrossing)
         text += " Something on the far shore turns its head.";
+      for (const id of followed) text += ` ${nameOf(id)} follows.`;
       break;
     }
     case "take":
@@ -833,6 +830,11 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
           text += ` ${nameOf(id)} wakes.`;
       soundFixture(s, a.fixture);
       break;
+    case "wake":
+      wakeSleeper(s, a.target, { addLog, wantAPI });
+      wakeByVoice(s, a.target);
+      woke = true;
+      break;
     case "talk": {
       const turn = s.turn - 1, told = packTalkChoice(s, a, { turn });
       if (told?.topicId) topicChoice = told;
@@ -846,6 +848,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       }
       elysiumModel = elysiumTalkTarget(s, a.actor, a.target);
       const woken = wakeByVoice(s, a.target), roused = wakeResident(s, a.target);
+      woke = Boolean(woken || roused);
       if (woken) text += ` ${woken}`;
       else if (roused) text += ` ${nameOf(a.target)} wakes.`;
       hearShades(s, a.actor, a.target);
@@ -944,7 +947,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       meetsItemWant(s, a.target, a.item, { ...a, accepted: true }),
     handover,
   );
-  recordReaction(s, a, witnesses, requestAccepted, s.log.at(-1));
+  recordReaction(s, a, witnesses, requestAccepted, event, woke);
   wrongedBy(s, a, s.log.at(-1));
   const repair =
     answer &&
@@ -1005,7 +1008,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
           ...(chosen ? { chosen: true } : {}),
           ...(sharedWith.length ? { sharedWith } : {}),
         }
-      : { ...a, led },
+      : { ...a, led, lit },
     stale, hands,
   );
   recordPublicKnowledge(s, event, settled, hands);
@@ -1029,10 +1032,10 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       itemId: held.item,
       witnesses: [held.actor],
     });
-  for (const traveler of [a.actor, ...led, arrival?.actorId])
+  for (const traveler of [a.actor, ...led, ...followed, arrival?.actorId])
     if (traveler && s.actors[traveler].place !== here) scatterElysiumToken(s, traveler);
   recordFirstLoaf(s, event);
-  return decision ? settleGiftChoice(s, a, settled, wantAPI(s), addLog) : invitation ? a.target : null;
+  return decision ? settleGiftChoice(s, a, settled, wantAPI(s), addLog) : invitation || woke ? a.target : null;
 }
 let sleepTicking = false;
 export function play(
@@ -1148,7 +1151,7 @@ export function play(
   if (
     dwellRule.on &&
     controlledByHuman(next, actor) &&
-    ["talk", "ask", "give", "trade", "accompany"].includes(exact.kind) &&
+    ["wake", "talk", "ask", "give", "trade", "accompany"].includes(exact.kind) &&
     exact.target &&
     exact.target !== actor &&
     !controlledByHuman(next, exact.target) &&

@@ -335,6 +335,9 @@ pub(super) fn transcript_sections(
             lines.push((Section::Directions, text));
         }
     }
+    if part == Part::Line && context.focus.as_deref() == Some(id) && kind(id, "item") {
+        lines.push((Section::Directions, "I answer the last play in one short line, as the object I am. I stay in my present state. I invent no events or surroundings.".into()));
+    }
     // Spoken lines are not replayed to a speaker (#1537): the voice comes
     // from the authored idiolect, and `repeat` reads the
     // speaker's own recent lines server-side. Reflection still sees them.
@@ -347,6 +350,18 @@ pub(super) fn transcript_sections(
             _ if part == Part::Line && !(context.channel && memory.kind == "event") => continue,
             "expression" => (Section::Earlier, conversation::said(text, &own)),
             _ if lines.iter().any(|(_, line)| *line == event) => continue,
+            _ if part == Part::Thought
+                && entity
+                    .inner_life
+                    .as_ref()
+                    .and_then(|life| life.thoughts.last())
+                    .is_some_and(|last| memory.turn > last.turn) =>
+            {
+                (
+                    Section::Memories,
+                    format!("Since my last reflection: {event}"),
+                )
+            }
             _ => (Section::Memories, format!("I remember: {event}")),
         });
     }
@@ -396,6 +411,8 @@ pub(super) fn transcript_sections(
     let mut view = conversation::frame(context, entity, part, lines, mentions);
     if let Some(p) = perceived {
         perception::append_blocks(&mut view, context, entity, p);
+    } else if avatar && part == Part::Line {
+        card_exchange::focus(context, entity, &mut view);
     }
     senses::unseen(context, entity, view)
 }
@@ -417,6 +434,9 @@ pub(super) fn witnessed(entity: &Entity, line: &SpokenLine) -> bool {
 /// it heard, when this turn's Talk is aimed at it.
 pub(super) fn answered<'a>(context: &'a Context, entity: &Entity) -> Option<&'a SpokenLine> {
     let actor = grounding::acting_avatar(context);
+    if context.no_fresh_opener {
+        return None;
+    }
     let card = &context.outcome.as_ref()?.card;
     if card.kind != "talk" || card.target.as_deref() != Some(&entity.id) || entity.id == actor {
         return None;

@@ -153,6 +153,7 @@ export function createTableAudio({
       place = world.actors[currentActor(world)].place;
     sfx.watch(world.log, place, placeExits(world, place));
     sfx.stars(world, currentActor(world));
+    sfx.journey(world, currentActor(world), musicWorldId(), titleHolding || combatCue || lossCue);
   }
   function humRoom() {
     const world = getWorld(),

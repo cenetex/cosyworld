@@ -49,6 +49,16 @@
       "home": "clearing",
       "anchored": true,
       "standoffs": false,
+      "wants": [
+        {
+          "want": {
+            "kind": "place",
+            "target": "clearing",
+            "step": { "verb": "lay", "items": ["cloth"] }
+          },
+          "when": [{ "kind": "not", "condition": { "kind": "item_at", "item": "cloth", "place": "clearing" } }]
+        }
+      ],
       "seed": "Grumpy Badger, a badger of the clearing.",
       "tastes": {
         "likes": "Warm moss and an uninterrupted nap",

@@ -38,8 +38,60 @@ pub(super) struct Check<'a> {
 }
 
 impl<'a> Check<'a> {
+    pub(super) fn system_for_attempt<'s>(
+        &self,
+        system: &'s str,
+        rejection: Option<&'static str>,
+    ) -> std::borrow::Cow<'s, str> {
+        if rejection.is_some() && kind(&self.entity.id, "location") {
+            return format!("{system} Use six words. One concrete image. No characters.").into();
+        }
+        if rejection == Some("card subject") {
+            return format!("{system} Stay with the current request. Leave other belongings out.")
+                .into();
+        }
+        if self.part != Part::Line
+            || self.context.channel
+            || self
+                .context
+                .outcome
+                .as_ref()
+                .is_none_or(|o| o.card.kind != "talk" && rejection != Some("custody"))
+        {
+            return system.into();
+        }
+        let cue = match rejection {
+            Some("observable_state") if !self.context.no_fresh_opener && self.answered.is_some() =>
+                "Answer in a few words with your own reaction. Leave out new objects and actions.",
+            Some("observable_state") => "Use only your current observations. Leave unverified claims out.",
+            Some("custody") => "Only describe what you can see. Possession alone says nothing about how it changed hands.",
+            Some("refused gift") => "Keep what you are unwilling to give.",
+            Some("talk narration") => "Say only your own spoken words.",
+            Some("repeat") if self.context.no_fresh_opener => "Speak first about your own wish.",
+            Some("repeat") if self.answered.is_some() || conversation::station_talk::pending_request(self.context,self.entity) => "Give your own answer. Add a fresh thought in a few words.",
+            Some("repeat") => "React to them or what changed. Leave settled matters closed.",
+            _ => return system.into(),
+        };
+        format!("{system} {cue}").into()
+    }
+
+    pub(super) fn temperature(&self, attempt: u8) -> f64 {
+        let normal = super::route_policy::RoutePlan::temperature(self.part, attempt);
+        if self.part == Part::Line
+            && conversation::station_talk::paths(self.context, self.entity).is_some()
+        {
+            normal * 0.55
+        } else {
+            normal
+        }
+    }
+
     pub(super) fn new(context: &'a Context, entity: &'a Entity, part: Part) -> Self {
-        let (limit, sentences) = part.limits();
+        let (limit, sentences) = if part == Part::Line && kind(&entity.id, "location") {
+            (180, 1)
+        } else {
+            part.limits()
+        };
         let own = name(&entity.id);
         let prompt: Vec<String> = transcript(context, entity, part)
             .lines()
@@ -142,7 +194,6 @@ impl<'a> Check<'a> {
         published.map_or_else(|_| Vec::new(), |(_, flags)| flags)
     }
 
-    /// Flag by default; only system talk, leaks, and empty or oversize replies block.
     #[cfg(test)]
     pub(super) fn verdict(
         &self,
@@ -151,6 +202,95 @@ impl<'a> Check<'a> {
     ) -> Result<(String, Vec<&'static str>), &'static str> {
         self.verdict_with_delivery(raw, finished)
             .map(|(text, flags, _)| (text, flags))
+    }
+
+    pub(super) fn for_publication(
+        &self,
+        raw: &str,
+        finished: bool,
+    ) -> Result<DeliveryVerdict, &'static str> {
+        let result = self.verdict_with_delivery(raw, finished)?;
+        if self.part == Part::Line && !self.context.channel && result.1.contains(&"custody") {
+            return Err("custody");
+        }
+        if self.part == Part::Line
+            && self.entity.poem.is_none()
+            && self.expression == expression::Mode::Speech
+            && !super::card_exchange::on_topic(self.context, self.entity, &result.0)
+        {
+            return Err("card subject");
+        }
+        if self.part == Part::Line
+            && !self.context.channel
+            && !kind(&self.entity.id, "avatar")
+            && (result.1.contains(&"observable_state")
+                || !observations::talk_matches(&result.0, self.context, &self.entity.id))
+        {
+            return Err("observable_state");
+        }
+        if self.part == Part::Line
+            && !self.context.channel
+            && self
+                .context
+                .outcome
+                .as_ref()
+                .is_some_and(|o| o.card.kind == "talk")
+            && kind(&self.entity.id, "avatar")
+            && self.expression == expression::Mode::Speech
+        {
+            if self.entity.poem.is_none() && result.0.trim_end().ends_with(',') {
+                return Err("talk narration");
+            }
+            for reason in &result.1 {
+                match *reason {
+                    "repeat" | "echoed brief" => return Err("repeat"),
+                    "false_claim" => return Err("custody"),
+                    "unknown entity" | "observable_state" | "story_outcome" => {
+                        return Err("observable_state")
+                    }
+                    "narration tag" | "stage action" | "self-narration" | "other speaker" => {
+                        return Err("talk narration")
+                    }
+                    _ => {}
+                }
+            }
+            let cue = conversation::user(self.context, self.entity);
+            if cue.starts_with("You face ") && result.0.to_lowercase().contains(&cue.to_lowercase())
+            {
+                return Err("repeat");
+            }
+            if self.unfamiliar_name(&result.0)
+                || conversation::station_talk::unsupported(self.context, self.entity, &result.0)
+            {
+                return Err("observable_state");
+            }
+        }
+        Ok(result)
+    }
+
+    fn unfamiliar_name(&self, text: &str) -> bool {
+        let mut article = false;
+        for word in text.split_whitespace() {
+            let token = word.trim_matches(|c: char| !c.is_alphabetic());
+            if article
+                && token.chars().next().is_some_and(char::is_uppercase)
+                && token.chars().count() >= 3
+            {
+                let noun = token.to_lowercase().replace('’', "'");
+                let matches =
+                    |known: &str| mentions(&known.to_lowercase().replace('’', "'"), &noun);
+                let known = self.known.iter().any(|id| matches(&name(id)))
+                    || self.brief.iter().any(|line| matches(line))
+                    || knowledge::reserved_names(self.context, &self.entity.id, self.part)
+                        .iter()
+                        .any(|id| matches(&name(id)));
+                if !known {
+                    return true;
+                }
+            }
+            article = matches!(word.to_lowercase().as_str(), "the" | "that" | "this");
+        }
+        false
     }
 
     pub(super) fn verdict_with_delivery(
@@ -205,6 +345,10 @@ impl<'a> Check<'a> {
                 !custody::consistent(&text, self.context, &self.entity.id)
                     || !promise::kept(&text, self.context, &self.entity.id),
                 "custody",
+            );
+            flag(
+                promise::asks_unwanted(&text, self.context, &self.entity.id),
+                "unwanted_ask",
             );
             flag(
                 self.entity.previous.as_deref() == Some(text.as_str()),
@@ -329,7 +473,11 @@ impl<'a> Check<'a> {
         while let Some((i, c)) = chars.next() {
             if matches!(c, '.' | '!' | '?' | '\u{2026}') {
                 let next = chars.peek().map(|(_, n)| *n);
-                if next.is_none_or(|n| n.is_whitespace() || quotes.contains(&n)) {
+                if next.is_none_or(|n| {
+                    n.is_whitespace()
+                        || quotes.contains(&n)
+                        || (matches!(c, '?' | '!') && n.is_uppercase())
+                }) {
                     let end = i + c.len_utf8();
                     let sentence = text[start..end].trim().trim_matches(quotes);
                     if !sentence.is_empty() {
@@ -401,12 +549,68 @@ impl<'a> Check<'a> {
             );
             kept = text.trim_matches(quotes).to_string();
         }
-        flag(
-            kind(&self.entity.id, "location") && !atmosphere::consistent(&kept, &self.entity.id),
-            "atmosphere",
-        );
         if !bounded(&kept, self.limit) {
             return Err("shape");
+        }
+        if self.part == Part::Line
+            && kind(&self.entity.id, "location")
+            && ((broken && kept_said.is_empty()) || !atmosphere::consistent(&kept, &self.entity.id))
+        {
+            return Err("atmosphere");
+        }
+        let talk = self
+            .context
+            .outcome
+            .as_ref()
+            .filter(|o| avatar && self.part == Part::Line && o.card.kind == "talk");
+        if let Some(target) = talk.and_then(|o| o.card.target.as_deref()) {
+            if kept_said.is_empty() {
+                kept_said.push(text);
+            }
+            self.trim_talk_echoes(target, &mut kept_said)?;
+            kept = kept_said.join(" ");
+            if target == self.entity.id && !self.context.channel {
+                if let Some(answer) = self.answered.as_deref().and_then(|line| {
+                    framing::short_assent(
+                        line,
+                        &kept,
+                        &name(grounding::acting_avatar(self.context)),
+                        &name(target),
+                    )
+                }) {
+                    kept = answer;
+                }
+            }
+            if target == self.entity.id
+                && self.answered.as_deref().is_some_and(|heard| {
+                    let from = name(grounding::acting_avatar(self.context));
+                    framing::echoes_reply(heard, &kept, &from, &name(target))
+                        || conversation::station_talk::needs_contribution(self.context, self.entity)
+                            && !framing::adds_to(heard, &kept, &from, &name(target))
+                })
+            {
+                return Err("repeat");
+            }
+            if !observations::talk_matches(&kept, self.context, &self.entity.id) {
+                return Err("observable_state");
+            }
+            if !promise::kept(&kept, self.context, &self.entity.id) {
+                return Err("refused gift");
+            }
+            if !custody::consistent(&kept, self.context, &self.entity.id) {
+                return Err("custody");
+            }
+            let unfinished = kept.ends_with(['-', '–', '—', '‐', '‑'])
+                && plain_words(&kept) == plain_words(&name(target));
+            let reports_listener = conversation::listener(self.context, &self.entity.id)
+                .is_some_and(|id| framing::reports_listener(&kept, &name(&id)));
+            if unfinished || reports_listener || kept_said.iter().any(|s| framing::narrates_talk(s))
+            {
+                return Err("talk narration");
+            }
+            if grounding::unsupported_object(self.context, &self.entity.id, &kept) {
+                return Err("observable_state");
+            }
         }
         flag(
             !observations::consistent(&kept, self.context),
@@ -421,13 +625,18 @@ impl<'a> Check<'a> {
             "custody",
         );
         flag(
+            promise::asks_unwanted(&kept, self.context, &self.entity.id),
+            "unwanted_ask",
+        );
+        flag(
             !recital::consistent(&kept, &self.entity.id, self.entity.poem.as_ref()),
             "story_outcome",
         );
-        flag(
-            !grounding::false_claims(self.context, &self.entity.id, &kept).is_empty(),
-            "false_claim",
-        );
+        let false_claim = !grounding::false_claims(self.context, &self.entity.id, &kept).is_empty();
+        if false_claim && talk.is_some() {
+            return Err("custody");
+        }
+        flag(false_claim, "false_claim");
         let lower = kept.to_lowercase();
         if framing::assistant(&kept) {
             return Err("assistant");
@@ -540,6 +749,98 @@ impl<'a> Check<'a> {
         flag(inner && !first_person(&kept), "third person");
         flag(inner && invents_item(&kept, &self.known), "unknown item");
         Ok((kept, flags, delivery))
+    }
+
+    fn trim_talk_echoes(
+        &self,
+        target: &str,
+        sentences: &mut Vec<&str>,
+    ) -> Result<(), &'static str> {
+        let actor = grounding::acting_avatar(self.context);
+        let listener = name(if actor == self.entity.id {
+            target
+        } else {
+            actor
+        });
+        let mut seen = BTreeSet::new();
+        let key = |line: &str| {
+            let mut words = plain_words(line);
+            if words.len() >= 5 && line.ends_with('?') && words.last().is_some_and(|w| w == "now") {
+                words.pop();
+            }
+            (line.ends_with('?'), words)
+        };
+        for line in &self.recent {
+            for sentence in line.split_inclusive(['.', '!', '?', '…']) {
+                seen.insert(key(sentence));
+            }
+        }
+        if let Some(heard) = self
+            .answered
+            .as_deref()
+            .filter(|_| target == self.entity.id)
+        {
+            // The same statement with the speaker's name in place of "you" is still an echo.
+            let speaker = plain_words(&listener);
+            for line in heard.split_inclusive(['.', '!', '?', '…']) {
+                let words = plain_words(line);
+                if line.ends_with('?') {
+                    seen.insert((true, words));
+                    continue;
+                }
+                let named = words
+                    .iter()
+                    .flat_map(|w| {
+                        if w == "you" {
+                            speaker.as_slice()
+                        } else {
+                            std::slice::from_ref(w)
+                        }
+                    })
+                    .cloned()
+                    .collect::<Vec<_>>();
+                seen.insert((false, named));
+                seen.insert((false, words));
+            }
+        }
+        let answering = target == self.entity.id
+            && self
+                .answered
+                .as_deref()
+                .is_some_and(|line| line.contains('?'));
+        let mut spoken = Vec::<Vec<String>>::new();
+        sentences.retain(|s| {
+            if !self.context.channel
+                && (conversation::station_talk::reopens(self.context, self.entity, s)
+                    || super::shared_answers::asks_again(self.context, self.entity, target, s))
+            {
+                return false;
+            }
+            let body = s
+                .split_once(',')
+                .filter(|(who, _)| who.trim().eq_ignore_ascii_case(&listener))
+                .map_or(*s, |(_, body)| body);
+            let words = key(body);
+            if !self.context.channel && !words.0 && words.1.len() >= 5 {
+                if spoken.iter().any(|old| {
+                    words.1.starts_with(old)
+                        || old
+                            .windows(6)
+                            .any(|phrase| words.1.windows(6).any(|w| w == phrase))
+                }) {
+                    return false;
+                }
+                spoken.push(words.1.clone());
+            }
+            words.1.len() < 3
+                || seen.insert(words)
+                    && (self.context.channel
+                        || !framing::recycles(&self.recent, s, &listener, answering))
+        });
+        if sentences.is_empty() {
+            return Err("repeat");
+        }
+        Ok(())
     }
 
     /// Whether a sentence is about someone else: "he", "her", "they" or

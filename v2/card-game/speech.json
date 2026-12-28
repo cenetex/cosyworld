@@ -4,11 +4,13 @@
   "talk": ["actor", "target"],
   "refused": ["target"],
   "threatened": ["target"],
+  "wake": ["target"],
   "battle_wait": ["actor", "opponent"],
   "companion": ["target"],
   "first_meeting": ["newcomer"],
   "want_met": ["met", "giver"],
   "long_rest": ["actor"],
   "first_wait": ["actor"],
-  "new_place": ["place"]
+  "new_place": ["place"],
+  "reveal": ["source"]
 }

@@ -61,7 +61,7 @@ import {
 } from "./card-entry.mjs";
 import {
   LOCKED_BACK,
-  TAROT_LOCKED_BACK,
+  TAROT_BACK,
   createLockedBoxes,
   isLockedBox,
 } from "./locked-box.mjs";
@@ -132,12 +132,7 @@ import { createPagedReveal } from "./speech-pages.mjs";
 import { createSpeechText } from "./speech-text.mjs";
 import { hiddenFor } from "./unlock-view.mjs";
 import {
-  currentScene,
-  isSceneText,
-  nextSpeaker,
-  selectedHandItem,
-  packBack,
-  lampLitHere,
+  currentScene, isSceneText, nextSpeaker, selectedHandItem, packBack, lampLitHere,
 } from "./scene.mjs";
 import {
   availableCards, gateBoxLabel, settledChoice, invitationPartner, shutBoxes,
@@ -145,8 +140,7 @@ import {
 } from "./cards.mjs";
 const $ = (id) => document.getElementById(id);
 const {
-  tableName,
-  startingPack,
+  tableName, startingPack,
   startingPip, embedded,
   sharedWorldId,
   sharedSession,
@@ -392,6 +386,7 @@ let openingHeld = false;
 let shownQuests = [],
   seenEventSeq = null,
   questOpen = false,
+  questFan = null,
   questFresh = false,
   avatarFan = null,
   roomFan = null,
@@ -1225,6 +1220,7 @@ function syncHandStack(frame, id) {
   const part = roomStack(id) ?? avatarStack(id);
   if (!part) return;
   syncStackFrame(frame, part);
+  if (part.kind === "quest") return stackEdges(frame, part.under, TAROT_BACK);
   stackEdges(frame, part.under, sightKind(id) ? CARD_BACK : part.kind === "locks" ? LOCKED_BACK : packBack(id, CARD_BACK));
 }
 // A chosen item moves to the front of the inventory, behind any landed curses.
@@ -1327,9 +1323,10 @@ const {
     render();
   },
 });
-const packPrompt = () => sleepView.reading || document.body.dataset.cardSpread ? null : pendingPackPrompt();
+const packPrompt = () => exchange.active || sleepView.reading || document.body.dataset.cardSpread ? null : pendingPackPrompt();
 function choose(id) {
   if (finishCardReveal(id) || selectionBlocked()) return;
+  questFan = null;
   if (reviewing) dialogueStack.returnToLive();
   const fated = fateCardOf(world, id);
   if (fated) {
@@ -1404,9 +1401,10 @@ function commitAction(action, revision, renderedAt = -Infinity) {
   if (selectionBlocked()) return;
   if (renderedAt >= lastPlayAt && performance.now() - lastPlayAt < SETTLE_MS) return;
   if (playQueue.pending?.action.key === action.key) return;
-  if (questOpen && action.kind === "talk") {
+  if (questOpen && (["talk", "wake"].includes(action.kind) || (action.kind === "wait" && pickedQuest()?.unheard))) {
     questOpen = false;
-    selectCards([action.target]);
+    questFan = null;
+    selectCards([action.target ?? placeHere()]);
   }
   restedChoice = dialogueStack.choiceKey();
   restedRevision = world.revision;
@@ -1553,7 +1551,7 @@ const drawSteps = createDrawSteps({
   walks: () => $("travel").hasAttribute("data-shore-walk") && !reducedMotion.matches,
   walking: () => $("stage").hasAttribute("data-shore-walking"),
   sign: () => JSON.stringify([world.revision, [...encountered], [...coveredCards], featuredRoomItem, listenerCardHeld, selected,
-    rowCollapsed, questOpen, restedChoice, packPrompt()?.kind, document.body.dataset.handExpanded]),
+    rowCollapsed, questOpen, questFan, restedChoice, packPrompt()?.kind, document.body.dataset.handExpanded]),
 });
 const {
   combatHeld,
@@ -1722,6 +1720,7 @@ const {
   questEntry,
   entryIdOf,
   avatarStack,
+  fanQuests: () => { questFan = questStack.group; },
   syncHandStack,
   packTell,
   packTucked,
@@ -2108,9 +2107,6 @@ function renderTable(finish = renderScene) {
   if (roomFan === "locks" && roomLocks.length < 2) roomFan = null;
   if (seenAt?.place === placeHere()) for (const id of metSince(world, seenAt.turn)) encountered.delete(id);
   seenAt = { place: placeHere(), turn: world.turn };
-  const payment = pickedQuest()?.step?.for;
-  if (payment && dealt.includes(payment) && !sightKind(payment) && hiddenFor(world, currentActor(world))?.id !== payment)
-    uncover(payment, { batch: true });
   packSync([...dealt, ...tarotKeys()], shut, roomLocks);
   if (packPlace !== placeHere() && packPrompt()?.kind === "reveal") restedChoice = null;
   packPlace = placeHere();
@@ -2119,8 +2115,9 @@ function renderTable(finish = renderScene) {
   const quests = questEntries().map((entry) => entry.id).filter((id) => !isResidentOffer(id));
   questStack = questPile({
     actor: currentActor(world), own: quests.filter(id => !pack.has(id)), table: tableHand(),
-    picked: questOpen, selected: rowCollapsed ? [] : selected, listener: LISTENER_CARD, dreams: dreamHand,
+    picked: questOpen, selected: rowCollapsed ? [] : selected, listener: LISTENER_CARD, dreams: dreamHand, fan: questFan,
   });
+  questFan = questStack.fanned;
   if (questShown(foldQuest())) questFresh = false;
   const handCards = dreaming ? dreamHand : besideOwners(
     packHand(chosenFirst(handWithQuest(roomCards, world, quests))), tableHand(),
@@ -2144,8 +2141,7 @@ function renderTable(finish = renderScene) {
     saveBlocked,
     rowCollapsed,
     shownQuests.map((q) => q.key),
-    questOpen,
-    questFresh,
+    questOpen, questFan, questFresh,
     avatarFan,
     roomFan,
   ]);
@@ -2299,7 +2295,7 @@ function renderTable(finish = renderScene) {
     );
     showQuests(opening || Boolean(handed));
     if (newOffer) $("discovery-announcement").textContent = `${newOffer.quest.caption}.`;
-    if (turned) void turnCard(handCard(entryIdOf(turned)), { lid: imageUrl(TAROT_LOCKED_BACK, "card"), tier: "rare" });
+    if (turned) void turnCard(handCard(entryIdOf(turned)), { lid: imageUrl(TAROT_BACK, "card"), tier: "rare" });
     // Measure all destinations before moving any cards so the browser lays out the row once.
     const moves = [];
     if (animate)
@@ -2352,7 +2348,7 @@ function renderTable(finish = renderScene) {
     if (animate) followQuests($("hand"));
   }
   // Deal after a blackout. A shore crossing returns the existing hand itself.
-  if (document.body.dataset.handAway && !covering && !$("stage").dataset.shoreMeeting &&
+  if (document.body.dataset.handAway && !covering && !$("stage").dataset.shoreMeeting && !$("stage").dataset.shoreVoyage &&
       !$("travel").matches(".travelling[data-shore-walk]")) {
     delete document.body.dataset.handAway;
     dealHand();
@@ -2419,6 +2415,7 @@ document.addEventListener("click", (e) => {
   if (!within(".play-dock, .card-frame, dialog, .topbar, .dialogue, .world-menu")) foldHand();
 });
 function foldHand() {
+  questFan = null;
   stageView.frameCard(null);
   dropQueuedPlay();
   const next = transitionFoldHand(shownHeld());
@@ -2564,10 +2561,7 @@ function openingWordsDue() {
 // first words, the silent beat "…" shows, and stays "…" after a reload.
 function showOpeningSilence() {
   if (!openingWordsDue()) return;
-  silence = {
-    turn: world.turn,
-    lines: silentLines(world, [currentActor(world)]),
-  };
+  silence = { turn: world.turn, lines: silentLines(world, [currentActor(world)]) };
   lineSeq = null;
   exchange.begin();
   render();
@@ -2630,7 +2624,10 @@ function resumeScene({ otherTab = false } = {}) {
     exchange.begin();
     render();
     exchange.load(remaining.length ? remaining : line ? [line] : []);
-  } else render();
+  } else {
+    if (!saveBlocked && pipPrelude() && pipHeard(world)) silence = { turn: world.turn, lines: silentLines(world, ["moth"]) };
+    render();
+  }
 }
 function ownPlayInFlight() {
   if (playQueue.pending) return true;

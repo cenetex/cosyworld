@@ -26,13 +26,14 @@ function table(phase, here = court) {
   return s;
 }
 
-it("keeps the cue and level quest in one fan, and leaves a pending reward in front", () => {
+it("stacks the cue over the level quest, and leaves a pending reward in front", () => {
   const s = table();
   const own = liveQuestCards(s, []).map(questId);
   expect(own).toEqual(["quest:first-loaf", "quest:0"]);
   expect(own.every(isQuestId)).toBe(true);
   const stack = questPile({ actor: "vale", own, table: [], selected: ["vale"] });
-  expect(stack(own[0])).toMatchObject({ shown: true, next: own[1] });
+  expect(stack(own[0])).toMatchObject({ shown: true, under: 1 });
+  expect(stack(own[1]).shown).toBe(false);
   const reward = { face: "reward", index: 0 };
   expect(liveQuestCards(s, [reward])).toMatchObject([{ seals: 0 }, reward, { ritual: "first-loaf" }]);
   expect(characterSheet(s).quests.find(q => q.key === cue(s).key)?.heading).toBe("First Loaf");

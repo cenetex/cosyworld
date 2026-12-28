@@ -301,6 +301,30 @@
           "home": "clearing",
           "anchored": true,
           "standoffs": false,
+          "wants": [
+            {
+              "want": {
+                "kind": "place",
+                "target": "clearing",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "cloth"
+                  ]
+                }
+              },
+              "when": [
+                {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "item_at",
+                    "item": "cloth",
+                    "place": "clearing"
+                  }
+                }
+              ]
+            }
+          ],
           "seed": "Grumpy Badger, a badger of the clearing.",
           "tastes": {
             "likes": "Warm moss and an uninterrupted nap",
@@ -22110,7 +22134,7 @@
       "schemaVersion": 1,
       "id": "willows",
       "packId": "cosyworld.willows",
-      "revision": 13,
+      "revision": 15,
       "name": "The Willows",
       "description": "A small island in the flooded Danube. The Swede keeps camp while the river and the willows gather around him.",
       "tone": "Quiet river horror in the work of getting home. Give the island a voice through wet canvas, bare roots and the current. The residents have their own reasons to keep the map and the pipe.",
@@ -22169,7 +22193,7 @@
         },
         "willows-camp": {
           "name": "River Camp",
-          "text": "A canvas tent stands beside a low fire. Beyond the embers one path goes down to the landing. The other runs through the willows to the bank.",
+          "text": "Tent poles stand beside a low fire. Beyond the embers one path goes down to the landing. The other runs through the willows to the bank.",
           "persona": "I am the camp on the sandy rise. The Swede sleeps here. An iron stew pot and a long wooden spoon sit by the embers.",
           "exits": [
             "willows-landing",
@@ -22204,7 +22228,7 @@
         },
         "willows-thicket": {
           "name": "Willow Thicket",
-          "text": "The track narrows between wet willow stems. This is where the water-man comes at night to bargain for what the river takes. The track beyond him leads to the Crumbling Bank.",
+          "text": "The track narrows between wet willow stems. From dusk, the water-man comes here to bargain for what the river takes. The track beyond him leads to the Crumbling Bank.",
           "persona": "We are the low willows along the track from the tent to the bank. Our roots leave hollows in the wet sand. The Vodník keeps this stretch of river.",
           "exits": [
             "willows-camp"
@@ -22270,9 +22294,19 @@
           "anchored": {
             "until": [
               {
-                "kind": "item_at",
-                "item": "willows-paddle",
-                "place": "willows-landing"
+                "kind": "any",
+                "conditions": [
+                  {
+                    "kind": "item_at",
+                    "item": "willows-paddle",
+                    "place": "willows-landing"
+                  },
+                  {
+                    "kind": "holding",
+                    "item": "willows-paddle",
+                    "actor": "willows-swede"
+                  }
+                ]
               },
               {
                 "kind": "holding",
@@ -22338,12 +22372,104 @@
           "values": {
             "willows-pipe": 8,
             "willows-rope": 10,
+            "willows-tarp": 10,
+            "willows-paddle": 10,
             "willows-map": 10
           },
-          "want": {
-            "kind": "item",
-            "target": "willows-map"
-          }
+          "wantsInOrder": true,
+          "wants": [
+            {
+              "id": "rope",
+              "want": {
+                "kind": "place",
+                "target": "willows-camp",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "willows-rope"
+                  ]
+                }
+              },
+              "when": [
+                {
+                  "kind": "holding",
+                  "item": "willows-rope",
+                  "actor": "willows-swede"
+                }
+              ]
+            },
+            {
+              "id": "paddle",
+              "want": {
+                "kind": "place",
+                "target": "willows-landing",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "willows-paddle"
+                  ]
+                }
+              },
+              "when": [
+                {
+                  "kind": "holding",
+                  "item": "willows-paddle",
+                  "actor": "willows-swede"
+                }
+              ]
+            },
+            {
+              "id": "tent",
+              "want": {
+                "kind": "place",
+                "target": "willows-camp",
+                "step": {
+                  "verb": "lay",
+                  "items": [
+                    "willows-tarp"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "pipe",
+              "want": {
+                "kind": "item",
+                "target": "willows-pipe"
+              }
+            },
+            {
+              "id": "map",
+              "want": {
+                "kind": "item",
+                "target": "willows-map"
+              }
+            },
+            {
+              "id": "river",
+              "want": {
+                "kind": "place",
+                "target": "pond"
+              },
+              "when": [
+                {
+                  "kind": "item_at",
+                  "item": "willows-paddle",
+                  "place": "willows-landing"
+                },
+                {
+                  "kind": "holding",
+                  "item": "willows-map",
+                  "actor": "willows-swede"
+                },
+                {
+                  "kind": "holding",
+                  "item": "willows-pipe",
+                  "actor": "willows-swede"
+                }
+              ]
+            }
+          ]
         },
         "willows-vodnik": {
           "name": "The Vodník",
@@ -22424,8 +22550,9 @@
                   "actor": "willows-vodnik"
                 },
                 {
-                  "kind": "daylight",
-                  "phase": "night"
+                  "kind": "clock",
+                  "from": 20,
+                  "to": 0
                 }
               ]
             },
@@ -22488,6 +22615,18 @@
           },
           "art": "assets/willows/rope.png"
         },
+        "willows-tarp": {
+          "name": "Tarp",
+          "tags": [
+            "old"
+          ],
+          "startLevel": 6,
+          "text": "A folded dark tarp, waxed against the river and big enough to make a tent.",
+          "persona": "A folded waxed tarp. Laid down at River Camp, it goes up as a tent.",
+          "holder": "willows-thicket",
+          "builds": "willows-camp",
+          "art": "assets/willows/sheet.png"
+        },
         "willows-map": {
           "name": "The Swede's Map",
           "tags": [
@@ -22508,8 +22647,12 @@
           ],
           "startLevel": 19,
           "text": "The Swede's worn briar pipe, cold, with sand in the bowl.",
-          "persona": "The Swede's well-used briar pipe. He let it fall somewhere on the island and misses it. Given back at his fire, it wins his trust.",
+          "persona": "The Swede's well-used briar pipe. The river carried it off the island, and he misses it. Given back at his fire, it wins his trust.",
           "holder": "willows-landing",
+          "scatterOutside": [
+            "clearing",
+            "greek-harbor"
+          ],
           "art": "assets/willows/pipe.png"
         }
       },
@@ -22547,7 +22690,7 @@
           "id": "willows-light-pipe",
           "subject": "willows-swede",
           "at": "willows-camp",
-          "text": "The Swede knocks the sand from his pipe, fills it and lights it from the embers. “The wind has dropped,” he says, “and still they hum.” After that he keeps me close.",
+          "text": "The Swede knocks the sand from his pipe, fills it and lights it from the embers. “The wind has dropped,” he says, “and still they hum. Something in the thicket wants this pipe,” he adds. After that he keeps me close.",
           "summary": "With his lost pipe back, the Swede smoked at his fire and spoke of the humming; he trusts the one who brought it.",
           "requires": [
             {
@@ -22805,7 +22948,22 @@
           },
           "bonds": {
             "oak": 2
-          }
+          },
+          "wants": [
+            {
+              "want": {
+                "kind": "person",
+                "target": "oak"
+              },
+              "when": [
+                {
+                  "kind": "flag",
+                  "key": "forest-path-cleared",
+                  "value": false
+                }
+              ]
+            }
+          ]
         },
         "oak": {
           "name": "Oak",
@@ -23232,15 +23390,22 @@
       "choices": [
         {
           "id": "forest-clear-drain",
-          "subject": "forest-garden",
-          "at": "forest-garden",
-          "text": "Vale cleared the garden drain.",
-          "textTemplate": "{actor} cleared the garden drain.",
+          "subject": "oak",
+          "at": "forest-oak",
+          "text": "Root eased off the garden drain for Whiskerwind.",
+          "textTemplate": "{actor} brought Whiskerwind to Oak, and Root eased off the garden drain.",
           "requires": [
             {
               "kind": "flag",
               "key": "forest-welcomed",
               "value": true
+            },
+            {
+              "kind": "actor_at",
+              "actors": [
+                "whiskerwind"
+              ],
+              "place": "forest-oak"
             }
           ],
           "effects": [
@@ -23250,7 +23415,7 @@
               "value": true
             }
           ],
-          "on": "wait"
+          "on": "talk"
         },
         {
           "id": "forest-mark-pawprints",
@@ -24809,6 +24974,7 @@
       "crossings": [
         {
           "id": "station-ratiradio",
+          "sealed": {},
           "from": "behind-station",
           "to": "ratiradio-staff-kitchen",
           "travelers": "any",
@@ -30117,12 +30283,22 @@
           "portrait": "assets/ruby-high/sami.webp",
           "tastes": {
             "likes": "One question worth dropping the bored act for",
-            "reason": "Sami suspects that paying attention is more useful than pretending not to care. A lunch tray is an ordinary excuse to sit where the interesting talk is."
+            "reason": "Sami suspects that paying attention is more useful than pretending not to care. A lunch tray, or just a seat in the cafeteria, is an ordinary excuse to be where the interesting talk is."
           },
-          "want": {
-            "kind": "item",
-            "target": "ruby-high-lunch-tray"
-          }
+          "wants": [
+            {
+              "want": {
+                "kind": "item",
+                "target": "ruby-high-lunch-tray"
+              }
+            },
+            {
+              "want": {
+                "kind": "place",
+                "target": "ruby-high-cafeteria"
+              }
+            }
+          ]
         },
         "ruby-high-ravi": {
           "name": "Ravi",
@@ -30197,12 +30373,29 @@
           "portrait": "assets/ruby-high/ruby.webp",
           "tastes": {
             "likes": "The question under the easy one, work that survives a real question, praise that counts",
-            "reason": "Ruby wants every student to build one honest thing. The notebook would keep unfinished questions in sight until the next step is clear."
+            "reason": "Ruby wants every student to build one honest thing. The notebook would keep unfinished questions in sight until the next step is clear, and Sami is the student she means to start with."
           },
-          "want": {
-            "kind": "item",
-            "target": "ruby-high-notebook"
-          }
+          "wants": [
+            {
+              "want": {
+                "kind": "item",
+                "target": "ruby-high-notebook"
+              }
+            },
+            {
+              "want": {
+                "kind": "person",
+                "target": "ruby-high-sami"
+              },
+              "when": [
+                {
+                  "kind": "holding",
+                  "item": "ruby-high-notebook",
+                  "actor": "ruby-high-ruby"
+                }
+              ]
+            }
+          ]
         },
         "ruby-high-sally-science": {
           "name": "Sally Science",
@@ -30229,11 +30422,17 @@
           "portrait": "assets/ruby-high/professor-edward.webp",
           "tastes": {
             "likes": "The true half of a wrong answer, a reading that answers to the words",
-            "reason": "Edward believes a reading turns serious when it answers to the words and to another reader. The library card would set one student's reading beside a source that answers it."
+            "reason": "Edward believes a reading turns serious when it answers to the words and to another reader. He wants the library card left in the library, where any student can set a reading beside a source that answers it."
           },
           "want": {
-            "kind": "item",
-            "target": "ruby-high-library-card"
+            "kind": "place",
+            "target": "ruby-high-library",
+            "step": {
+              "verb": "lay",
+              "items": [
+                "ruby-high-library-card"
+              ]
+            }
           }
         }
       },
@@ -30266,12 +30465,32 @@
         "ruby-high-library-card": {
           "name": "Library Card",
           "text": "A green Ruby High library card. A better source may still be on the next shelf.",
+          "reservedUntil": [
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "item_at",
+                "item": "ruby-high-library-card",
+                "place": "ruby-high-courtyard"
+              }
+            }
+          ],
           "holder": "ruby-high-courtyard",
           "art": "assets/ruby-high/library-card.webp"
         },
         "ruby-high-lab-flask": {
           "name": "Lab Flask",
           "text": "A clean glass flask, marked for observations first and guesses second.",
+          "reservedUntil": [
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "item_at",
+                "item": "ruby-high-lab-flask",
+                "place": "ruby-high-greenhouse"
+              }
+            }
+          ],
           "holder": "ruby-high-greenhouse",
           "art": "assets/ruby-high/lab-flask.webp"
         },
@@ -30287,6 +30506,16 @@
             "written"
           ],
           "text": "An open school notebook of lists, diagrams and questions. Unfinished thoughts still count.",
+          "reservedUntil": [
+            {
+              "kind": "not",
+              "condition": {
+                "kind": "item_at",
+                "item": "ruby-high-notebook",
+                "place": "ruby-high-science-lab"
+              }
+            }
+          ],
           "holder": "ruby-high-science-lab",
           "art": "assets/ruby-high/notebook.webp"
         }
@@ -30298,6 +30527,7 @@
       "crossings": [
         {
           "id": "station-ruby-high-courtyard",
+          "sealed": {},
           "from": "behind-station",
           "to": "ruby-high-courtyard",
           "travelers": "player",

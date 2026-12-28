@@ -1,5 +1,22 @@
 import { atticOpening, selectLamp } from "./fixtures/card-attic-opening.mjs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("../v2/card-game/packs.json", async (importOriginal) => {
+  const original = (await importOriginal()).default;
+  const { readFileSync } = await import("node:fs");
+  const read = (name) =>
+    JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8"));
+  const source = read("../v2/content/badger-forest/card-world.json");
+  const joined = read("../v2/worlds/badger-forest/card-bridge.json");
+  const { schemaVersion, pack, id, description, entries, ...bridge } = joined;
+  return {
+    default: {
+      ...original,
+      packs: original.packs.map((p) =>
+        p.id === source.id ? { ...source, bridge: { id, description }, ...bridge } : p),
+    },
+  };
+});
 import { play, legalActions, exits } from "../v2/card-game/world.mjs";
 import { act, reload } from "./helpers/play.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
@@ -80,5 +97,21 @@ describe("the Bell opens the path to Forest Clearing", () => {
           a.destination === "clearing",
       ),
     ).toBeDefined();
+  });
+});
+
+describe("the badger's want", () => {
+  it("is met by laying a thing that already exists, and returns when it is taken", () => {
+    let s = act(pond(), { kind: "move", target: "clearing" });
+    const { want } = s.actors.badger;
+    expect(want.step.verb).toBe("lay");
+    const [item] = want.step.items;
+    s.items[item].holder = "vale";
+    s = act(s, { kind: "talk", target: "badger" });
+    const trust = s.actors.badger.trust.vale;
+    s = act(s, { kind: "drop", item });
+    expect(s.actors.badger.want?.step?.items).not.toEqual([item]);
+    expect(s.actors.badger.trust.vale).toBeGreaterThan(trust);
+    expect(reload(s).items[item].holder).toBe("clearing");
   });
 });

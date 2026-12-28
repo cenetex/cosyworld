@@ -177,10 +177,9 @@ describe("entity memories and model text", () => {
     start.actors.baudrillard.want = null;
     const world = act(start, { kind: "take", item: "lamp" });
     const context = narrativeContext(world, { item: "lamp" });
-    // Taking the lamp is silent except that it met Vale's want.
     expect(context.occasion).toBe("want_met");
     expect(context.speakers).toEqual(["vale"]);
-    expect(context.focus).toBeNull();
+    expect(context.focus).toBe("lamp");
     expect(context.action).toBe("Vale takes the Lamp.");
     // Taking the lamp met Vale's want; the card carries that outcome.
     expect(context.outcome.card.wantMet).toEqual({ kind: "item", target: "lamp" });
@@ -207,7 +206,7 @@ describe("entity memories and model text", () => {
     expect(next.revision).toBe(world.revision);
     for (const id of ["station", "lamp", "vale", "moth"])
       expect(next.memories[id].text).toContain("remembers");
-    for (const id of ["station", "vale"])
+    for (const id of ["station", "lamp", "vale"])
       expect(next.log.some((e) => e.entityId === id && e.generated)).toBe(true);
     expect(currentScene(next).line.generated).toBe(true);
     expect(sceneScript(next).memories).toEqual(next.memories);
@@ -804,7 +803,8 @@ describe("witnessed departures and conversation continuity", () => {
         } else if (context.occasion)
           expect(SPEECH_OCCASIONS, action.kind).toContain(context.occasion);
         else expect(voicesNobody(context), action.kind).toBe(true);
-        expect(context.focus).toBeNull();
+        if (action.kind === "take") expect(context.focus).toBe(action.item);
+        else if (action.kind !== "talk") expect(context.focus).toBeNull();
         seen.add(action.kind);
       }
     }

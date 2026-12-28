@@ -56,13 +56,18 @@ export function packSmokes(smokes, { packing }) {
     const [name, section] = smoke.split(":");
     return sections[name]?.[section] ?? packing.seconds[smoke] ?? packing.defaultSeconds;
   };
+  const journey = (smoke) => smoke.split(/[@:]/)[0];
+  const groups = Map.groupBy(smokes, journey);
   const total = smokes.reduce((sum, smoke) => sum + time(smoke), 0);
   const count = Math.max(
     1,
     Math.min(
       packing.jobs,
       smokes.length,
-      Math.ceil(total / (packing.lanes * packing.targetSeconds)),
+      Math.max(
+        Math.ceil(total / (packing.lanes * packing.targetSeconds)),
+        ...Array.from(groups.values(), (group) => group.length),
+      ),
     ),
   );
   const packs = Array.from({ length: count }, () => ({
@@ -73,7 +78,12 @@ export function packSmokes(smokes, { packing }) {
     (a, b) => time(b) - time(a) || (a < b ? -1 : 1),
   );
   for (const smoke of longest) {
-    const least = packs.reduce((a, b) => (b.seconds < a.seconds ? b : a));
+    const available = packs.filter((pack) =>
+      !pack.smokes.some((other) => journey(other) === journey(smoke)),
+    );
+    const least = (available.length ? available : packs).reduce(
+      (a, b) => (b.seconds < a.seconds ? b : a),
+    );
     least.smokes.push(smoke);
     least.seconds += time(smoke);
   }

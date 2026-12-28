@@ -39,6 +39,16 @@ describe("shared speech from an occasion's own voices", () => {
   });
   const pip = { actorId: "moth", entityId: "moth", text: "Keep your threats." };
 
+  it("discards imported speaker permissions and plans the next play afresh", () => {
+    const save = scene();
+    save.speechVoices = { rue: ["rue"], vale: ["moth"] };
+    const { world } = dispatchShared({ op: "create", save });
+    expect(world).not.toHaveProperty("speechVoices");
+    const next = played(world, "threaten", "moth");
+    expect(next.speechVoices).toEqual({ rue: ["moth"] });
+    expect(dispatchShared(request(next, [pip])).lines).toHaveLength(1);
+  });
+
   it("publishes Pip's lone reply when Rue squares up to him", () => {
     expect(speech.threatened).toEqual(["target"]);
     const result = dispatchShared(
@@ -160,6 +170,29 @@ describe("shared speech from an occasion's own voices", () => {
       expect(() => dispatchShared(request(threatened, lines))).toThrow(
         "Each voice the play named speaks once.",
       );
+  });
+
+  it("records a selected item as narration alongside the room", () => {
+    const world = scene((w) => (w.items.lamp.holder = "station"));
+    const play = dispatchShared({
+      op: "play", world, ...seat("rue"), action: "take:rue:lamp:",
+    });
+    expect(play.ok).toBe(true);
+    const lamp = { entityId: "lamp", text: "Glass rattles softly." };
+    const room = { entityId: "station", text: "The echo fades." };
+    expect(play.world.speechVoices.rue).toContain("lamp");
+    const spoken = dispatchShared(request(play.world, [lamp, room]));
+    expect(spoken.lines.map(l => [l.kind, l.actorId, l.entityId])).toEqual([
+      ["narration", null, "lamp"], ["narration", null, "station"],
+    ]);
+    for (const lines of [
+      [lamp, lamp],
+      [{ ...lamp, actorId: "lamp" }],
+      [{ ...lamp, entityId: "bell" }],
+    ]) expect(() => dispatchShared(request(play.world, lines))).toThrow("speaks once");
+    expect(() => dispatchShared({
+      ...request(play.world, [{ ...room, entityId: "pond" }]), room: "pond",
+    })).toThrow("speaks once");
   });
 
   it("keeps a defeat's host after a human enters before its speech", () => {

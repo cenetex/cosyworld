@@ -138,6 +138,11 @@ export function homeOf(id, world) {
     const friend = world.actors[next.withActor]?.place;
     return watchDrink(world, id)?.step.at ?? world.actors[id].want?.step?.at ?? (friend && friend !== resident.home ? friend : next.place);
   }
+  const want = world?.actors[id]?.want;
+  if (want?.kind === "item" && want.step?.verb === "eat" && world.items[want.target]?.holder === id && anchored(id, world)) {
+    const there = want.step.at ?? world.actors[want.step.with]?.place;
+    if (there && entityActive(world, there)) return there;
+  }
   const court = world && rivalries().find((r) => r.guard === id && !kingOf(world, r))?.place;
   if (court) return court;
   const seeking = world && watchDestination(world, id);
@@ -214,10 +219,16 @@ export function onDuty(s, id) {
   const post = factionPost(s, id);
   return Boolean(post) && homeOf(id, s) === post.from && s.actors[id].place !== post.from;
 }
+export const DRAWN_TURNS = 12;
+export const drawnAway = (s, id) => {
+  const since = s.actors[id]?.drawnAt;
+  return since !== undefined && s.turn - since < DRAWN_TURNS;
+};
 // Walking home: displaced, or marked so by a retreat or bedtime.
 export const walksHome = (s, id) =>
   worldLife.on &&
   s.actors[id].place !== homeOf(id, s) &&
+  !drawnAway(s, id) &&
   (Boolean(s.actors[id].homeward) || !scheduledVisit(s, id)) &&
   (onDuty(s, id) ||
     (rangeOf(s, id) !== null &&

@@ -49,7 +49,16 @@ pub(super) fn fault(context: &Context, private: bool) -> Option<&'static str> {
             context.events.len() <= 8 && context.events.iter().all(|text| bounded(text, 650))
         }),
         ("conversation", &|| {
-            context.conversation.len() <= conversation::CHAT_LINES
+            let limit = if context
+                .outcome
+                .as_ref()
+                .is_some_and(|o| o.card.kind == "talk")
+            {
+                16
+            } else {
+                conversation::CHAT_LINES
+            };
+            context.conversation.len() <= limit
                 && context.conversation.iter().all(|line| {
                     kind(&line.actor_id, "avatar")
                         && bounded(&line.text, 400)
@@ -161,6 +170,10 @@ fn entity_fault(context: &Context, e: &Entity) -> Option<&'static str> {
             if kind(&e.id, "avatar") {
                 e.desire.as_ref().is_some_and(|d| {
                     d.items.len() <= 3
+                        && (d.lit.is_none()
+                            || (d.items == ["lamp"]
+                                && !context.concealed.contains(&d.items[0])
+                                && !context.covered.contains(&d.items[0])))
                         && d.avatars.len() <= 2
                         && d.items.iter().all(|id| kind(id, "item"))
                         && d.avatars.iter().all(|id| kind(id, "avatar") && id != &e.id)

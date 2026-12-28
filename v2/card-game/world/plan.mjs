@@ -43,6 +43,7 @@ import {
   entityActive,
   makerChoice,
   packActorIds,
+  packPeople,
 } from "../pack-registry.mjs";
 import { stagedWants } from "../want-talk.mjs";
 import { pipWaitsForLamp, stationLampErrand } from "../pond-lamp-loan.mjs";
@@ -56,6 +57,7 @@ import { reservedItem } from "../pack-items.mjs";
 import forest from "../forest.json" with { type: "json" };
 import { connectedHumans } from "../boardyai.mjs";
 import {
+  drawnAway,
   escortBlocksMove,
   inRange,
   keepsHome,
@@ -313,7 +315,7 @@ function readPlan(s, actor, canExecute) {
         }
       }
       if (a.kind === "move") {
-        if (escortBlocksMove(s, actor, a.target)) return false;
+        if (escortBlocksMove(s, actor, a.target) || (!canRoam && drawnAway(s, actor))) return false;
         if (a.target !== actorHome) {
           if (!canRoam) return false;
           if (roams && !inRange(s, actor, a.target)) return false;
@@ -566,7 +568,12 @@ export function plannedActions(s, actor) {
 // One legal step toward a place; a roamer never steps where its way home ends.
 export function stepToward(s, actor, target, reads = planningReadsFor(s)) {
   const known = s.routeKnowledge?.[actor];
-  if (wanders(s, actor)) return { action: wayHome(s, actor, toward(s, actor, target, reads), homeRoute) };
+  if (wanders(s, actor)) {
+    const step = toward(s, actor, target, reads);
+    const departs = packPeople[actor]?.wantsInOrder && stagedWants(s, actor).some((e) =>
+      e.open && e.when.length && e.want.kind === "place" && e.want.target === target);
+    return { action: departs ? step || null : wayHome(s, actor, step, homeRoute) };
+  }
   if (!known) return { action: toward(s, actor, target, reads) || null };
   const here = s.actors[actor].place;
   const open = (from, to, previous) =>
@@ -664,7 +671,9 @@ function wantPlan(s, actor, acts = plannedActions(s, actor), want = wantOf(s, ac
   );
   if (watchMeal) return { action: watchMeal };
   const met = (want?.kind === "person" && want.step?.verb !== "attack" && s.actors[want.target]?.place === here && !s.actors[want.target].sleeping && s.turn - s.actors[actor].lastTalk >= 1 && find("talk", (a) => a.target === want.target)) ||
-    (want?.kind === "item" && want.step?.verb === "give" && rootHolder(s, nearbyWantedItem(s, actor, want)) === actor && s.actors[want.step.to]?.place === here && find("give", (a) => matchesWantedItem(want, a.item) && a.target === want.step.to && expects(s, a)));
+    (want?.kind === "item" && want.step?.verb === "give" && rootHolder(s, nearbyWantedItem(s, actor, want)) === actor && s.actors[want.step.to]?.place === here && find("give", (a) => matchesWantedItem(want, a.item) && a.target === want.step.to && expects(s, a))) ||
+    (want?.kind === "item" && want.step?.verb === "eat" && want.step.with && want.walk === undefined && (!want.step.at || want.step.at === here) &&
+      find("eat", (a) => matchesWantedItem(want, a.item) && a.target === want.step.with && shareDecision(s, actor, a.target, a.item)));
   if (met) return { action: met };
   const visit = scheduledVisit(s, actor);
   const levelHome = levelReturnHome(s, actor);
@@ -687,7 +696,7 @@ function wantPlan(s, actor, acts = plannedActions(s, actor), want = wantOf(s, ac
   // A resident neither drifts home nor pursues a want during arrival dwell (rules 133).
   const settled = dwelling(s, actor);
   const drift = () =>
-    ranged && worldLife.on && !settled ? homeStep() : idle();
+    ranged && worldLife.on && !settled && !drawnAway(s, actor) ? homeStep() : idle();
   if (walksHome(s, actor)) return settled ? idle() : homeStep();
   const mealWant = watchDrink(s, actor) || want;
   const meal = acts.find((a) =>
@@ -744,8 +753,12 @@ function wantPlan(s, actor, acts = plannedActions(s, actor), want = wantOf(s, ac
       ? { action: step.action }
       : { ...idle(), ...(step.callShip ? { callShip: true } : {}) };
   };
-  if (want.kind === "place")
-    return here === want.target ? idle() : go(want.target);
+  if (want.kind === "place") {
+    if (here !== want.target) return go(want.target);
+    const laid = packPeople[actor]?.wantsInOrder && want.step?.verb === "lay" && !want.step.finish && find("drop", (a) =>
+      missingLayItems(s, want).some((item) => layItemCopies(want, item).includes(a.item)));
+    return laid ? { action: laid } : idle();
+  }
   // A connector Talks once two connected humans share the room, and
   // otherwise visits one who is elsewhere.
   if (want.kind === "connect") {

@@ -1,7 +1,6 @@
 import { expect, it } from "vitest";
-import { cardCamera, cardShot, cameraMove, faceCamera } from "../v2/card-game/card-camera.mjs";
+import { cardCamera, cardShot, cameraMove } from "../v2/card-game/card-camera.mjs";
 import { projectFoot, shoreFloor } from "../v2/card-game/shore-route.mjs";
-import { hides } from "../v2/card-game/walk-shots.mjs";
 
 const world = { actors: { vale: {place: "well"}, elder: {place: "well"} } };
 const shot = (id, holder, play) => cardShot(world, "vale", id, holder, play);
@@ -80,11 +79,8 @@ it.each([[390,844], [1280,800], [844,390]])("balances staggered speakers at %i x
   }
 });
 
-it("pans slightly toward the voice and takes the short path around the yaw seam", () => {
+it("takes the short path around the yaw seam", () => {
   const base = [0,1.5,5,0,1];
-  const frame = cardCamera(base, {kind:"line"}, {x:1,y:1.8,z:0}, null, 800,640,shoreFloor(640));
-  expect(frame[0]).toBeGreaterThan(0);
-  expect(frame[4]).toBeLessThan(1.1);
   const move = cameraMove();
   move("a",[0,1,0,3.1,1],0);
   const end = [0,1,0,-3.1,4];
@@ -93,15 +89,4 @@ it("pans slightly toward the voice and takes the short path around the yaw seam"
   expect(mid[3]).toBeCloseTo(Math.PI);
   expect(mid[4]).toBe(2);
   expect(move(null,base,310,true)).toBe(base);
-});
-
-it("moves a close-up so nobody stands in front of the face", () => {
-  const w = 390, h = 844, floor = shoreFloor(h), base = [0, 1.22, 8, 0, 1];
-  const face = { x: .26, y: 1.7, z: 0 }, shot = { kind: "face", subject: "elder", side: 1 };
-  const plain = cardCamera(base, shot, face, null, w, h, floor);
-  expect(faceCamera(base, shot, face, null, w, h, floor, [{ x: 3, y: 0, z: 0 }])).toEqual(plain);
-  for (const x of [-.3, 0, .2]) {
-    const near = { x, y: 1.7, z: 1.6 };
-    expect(hides(near, faceCamera(base, shot, face, null, w, h, floor, [near]), face)).toBe(false);
-  }
 });

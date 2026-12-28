@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { addLog } from "../v2/card-game/world.mjs";
+import { addLog, encodeSave, decodeSave } from "../v2/card-game/world.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { profiles } from "../v2/card-game/memory.mjs";
 import {
-  pondWithBell,
+  pondWithBell, playCard,
   narrativeContractCases,
 } from "./fixtures/card-narrative-contexts.mjs";
 
@@ -45,6 +45,21 @@ describe("browser dialogue history contract", () => {
       receive: "oil",
       accepted: false,
     });
+  });
+
+  it("retains a witnessed agreement across eight exchanges and a reload", () => {
+    const world = narrativeContractCases().find(c => c.name === "accepted give").world;
+    const lines = ["Earlier.", "Shall we walk?", "Gladly, Vale—though I’m keeping the lamp."];
+    for (let i = 0; i < 14; ++i) lines.push(`Later remark ${i}.`);
+    for (const [i, text] of [...lines, "Private."].entries()) {
+      const actorId = i % 2 ? "vale" : "moth";
+      addLog(world, actorId === "vale" ? "Vale" : "Pip", text, {
+        kind: "dialogue", generated: true, actorId, locationId: world.actors.vale.place,
+        witnesses: text === "Private." ? [actorId] : ["vale", "moth"],
+      });
+    }
+    const next = playCard(decodeSave(encodeSave(world)), "talk", null, "moth");
+    expect(narrativeContext(next).conversation.map(l => l.text)).toEqual(lines.slice(1));
   });
 
   it("selects the last six actual avatar lines before applying the history limit", () => {

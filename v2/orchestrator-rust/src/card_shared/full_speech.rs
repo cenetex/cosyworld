@@ -23,6 +23,12 @@ pub(super) fn prepared(actor: usize, work: &Value) -> Result<(Value, Vec<String>
     if scene["scenery"].as_bool().unwrap_or(true) && !ids.iter().any(|id| id == room) {
         ids.push(room.to_string());
     }
+    if let Some(item) = scene["focus"]
+        .as_str()
+        .filter(|item| !ids.iter().any(|id| id == item))
+    {
+        ids.push(item.to_owned());
+    }
     let profiles = work["profiles"]
         .as_object()
         .ok_or("The scene needs its character profiles.")?;
@@ -337,5 +343,13 @@ mod tests {
         assert!(parse("not json", &work, &scenic).is_err());
         work["context"].as_object_mut().unwrap().remove("scenery");
         assert_eq!(prepared(0, &work).unwrap().1, scenic);
+        work["context"]["focus"] = json!("lamp");
+        work["profiles"]["lamp"] = json!({"kind":"item","name":"Lamp"});
+        let (_, ids) = prepared(0, &work).unwrap();
+        assert_eq!(ids, vec!["vale", "station", "lamp"]);
+        let item = r#"{"entries":[{"id":"lamp","text":"My wick is cold."}]}"#;
+        let line = parse(item, &work, &ids).unwrap();
+        assert_eq!(line[0]["entityId"], "lamp");
+        assert!(line[0]["actorId"].is_null());
     }
 }

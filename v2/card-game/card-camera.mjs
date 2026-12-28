@@ -1,6 +1,5 @@
 import { clamp } from "./math.mjs";
 import { projectFoot } from "./shore-route.mjs";
-import { hides } from "./walk-shots.mjs";
 import { smoothStep } from "./landscape/surfaces.mjs";
 
 export function cardShot(world, viewer, id, holder, play) {
@@ -63,33 +62,9 @@ export function twoShot(base, a, b, w, h, floor, bias = 0, tight = false) {
 
 export function cardCamera(base, shot, a, b, w, h, floor) {
   if (!shot) return base;
-  if (shot.kind === "vista") return [...base.slice(0, 4), .89];
-  if (shot.kind === "detail") {
-    const [x, y, z, yaw] = base;
-    const s = Math.sin(yaw), c = Math.cos(yaw);
-    const mark = a ?? { x: x + s * stageRange, y, z: z - c * stageRange };
-    const camera = [x, y, z, yaw, .96];
-    const before = projectFoot(mark, camera, w, h, floor);
-    const depth = 1 / before.ray[2];
-    if (!Number.isFinite(depth) || depth <= 0) return camera;
-    const detailLens = 1.08;
-    const retreat = depth * (detailLens - 1);
-    camera[0] -= retreat * s;
-    camera[2] += retreat * c;
-    camera[4] *= detailLens;
-    camera[1] += (before.top - projectFoot(mark, camera, w, h, floor).top) / before.pixels;
-    return camera;
-  }
   if (!a) return base;
-  if (shot.kind === "line") {
-    const head = projectFoot(a, base, w, h, floor);
-    if (head.pixels <= 0) return base;
-    const drift = .115 * (head.left - .5 * w) / head.pixels;
-    return [base[0] + Math.cos(base[3]) * drift, base[1] + .029,
-      base[2] + Math.sin(base[3]) * drift, base[3], 1.058];
-  }
-  if (shot.kind === "pair")
-    return b ? twoShot(base, a, b, w, h, floor, shot.bias ?? 0, Boolean(shot.tight)) : base;
+  if (shot.kind === "pair" || shot.kind === "both")
+    return b ? twoShot(base, a, b, w, h, floor, shot.bias ?? 0, Boolean(shot.tight) || shot.kind === "both") : base;
   if (shot.kind === "reaction" && b) {
     const frame = twoShot(base, a, b, w, h, floor, .14, true);
     const listener = projectFoot(b, frame, w, h, floor);
@@ -112,19 +87,6 @@ export function cardCamera(base, shot, a, b, w, h, floor) {
   camera[1] += (top - lens.top) / pixels;
   camera[4] = pixels / lens.pixels;
   return camera;
-}
-
-export function faceCamera(base, shot, a, b, w, h, floor, others) {
-  const side = shot.side ?? 1;
-  const first = cardCamera(base, shot, a, b, w, h, floor);
-  if (shot.kind !== "face" || !a) return first;
-  const open = camera => !others.some(p => hides(p, camera, a));
-  if (open(first)) return first;
-  for (const swing of [.165, .5]) for (const way of [side, -side]) {
-    const camera = cardCamera(base, { ...shot, side: way, swing }, a, b, w, h, floor);
-    if (open(camera)) return camera;
-  }
-  return first;
 }
 
 export const closeUpPush = (elapsed, seconds = 4.5) => 1 + .04 * (1 - (1 - clamp(elapsed / seconds, 0, 1)) ** 2);
