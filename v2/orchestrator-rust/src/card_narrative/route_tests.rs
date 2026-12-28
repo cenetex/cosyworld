@@ -182,16 +182,23 @@ async fn repeated_talk_accepts_fresh_bard_words_locally_and_shared() {
 }
 
 #[tokio::test]
-async fn reversed_gift_perspective_is_flagged_and_published_locally_and_shared() {
+async fn reversed_gift_perspective_is_corrected_before_local_and_shared_publication() {
     let seen = Arc::new(Mutex::new(Vec::<Value>::new()));
     let tries = Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let count = tries.clone();
-    let provider = plain_provider(seen.clone(), move |_, stem| {
-        if stem == "The keeper:" {
-            count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-            "The bell is yours to keep now, Vale.".into()
+    let reversed = "The bell is yours to keep now, Vale.";
+    let corrected = "I'll keep the bell safe, Vale.";
+    let own_custody = "I'm carrying the Oil flask and the Bell.";
+    let provider = plain_provider(seen.clone(), move |body, _| {
+        let prompt = prompt_of(body);
+        if !prompt.contains(own_custody) {
+            return "I am glad you have it.".into();
+        }
+        count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        if prompt.contains("Possession alone") {
+            corrected.into()
         } else {
-            "I am glad you have it.".into()
+            reversed.into()
         }
     });
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -217,9 +224,10 @@ async fn reversed_gift_perspective_is_flagged_and_published_locally_and_shared()
     )
     .await
     .unwrap();
-    let reversed = "The bell is yours to keep now, Vale.";
-    assert_eq!(local["entries"][1]["text"], reversed);
-    assert!(published.lock().unwrap().join(" ").contains(reversed));
+    assert_eq!(local["entries"][1]["text"], corrected);
+    let streamed = published.lock().unwrap().join(" ");
+    assert!(!streamed.contains(reversed));
+    assert!(streamed.contains(corrected));
     let shared = shared_lines(
         &test_config(address),
         &serde_json::to_value(&c).unwrap(),
@@ -229,9 +237,8 @@ async fn reversed_gift_perspective_is_flagged_and_published_locally_and_shared()
     )
     .await
     .unwrap();
-    assert_eq!(shared["entries"][1]["text"], reversed);
-    assert_eq!(tries.load(std::sync::atomic::Ordering::SeqCst), 2);
-    let own_custody = "I'm carrying the Oil flask and the Bell.";
+    assert_eq!(shared["entries"][1]["text"], corrected);
+    assert_eq!(tries.load(std::sync::atomic::Ordering::SeqCst), 4);
     let requests = seen.lock().unwrap();
     assert!(requests.iter().any(|r| prompt_of(r).contains(own_custody)));
     server.abort();

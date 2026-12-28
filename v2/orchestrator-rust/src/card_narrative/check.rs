@@ -56,7 +56,7 @@ impl<'a> Check<'a> {
                 .context
                 .outcome
                 .as_ref()
-                .is_none_or(|o| o.card.kind != "talk")
+                .is_none_or(|o| o.card.kind != "talk" && rejection != Some("custody"))
         {
             return system.into();
         }
@@ -210,6 +210,9 @@ impl<'a> Check<'a> {
         finished: bool,
     ) -> Result<DeliveryVerdict, &'static str> {
         let result = self.verdict_with_delivery(raw, finished)?;
+        if self.part == Part::Line && !self.context.channel && result.1.contains(&"custody") {
+            return Err("custody");
+        }
         if self.part == Part::Line
             && self.entity.poem.is_none()
             && self.expression == expression::Mode::Speech
@@ -241,7 +244,7 @@ impl<'a> Check<'a> {
             for reason in &result.1 {
                 match *reason {
                     "repeat" | "echoed brief" => return Err("repeat"),
-                    "false_claim" | "custody" => return Err("custody"),
+                    "false_claim" => return Err("custody"),
                     "unknown entity" | "observable_state" | "story_outcome" => {
                         return Err("observable_state")
                     }

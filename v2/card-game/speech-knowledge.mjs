@@ -310,8 +310,10 @@ function revealedOutcome(world, outcome, actor, kept) {
       kept(id) && kept(holder) && kept(location) && kept(rootHolder(world, id)),
   );
   const itemIds = new Set(items.map(({ id }) => id));
+  const { refusedAsk } = outcome;
   return {
     card,
+    ...(refusedAsk && avatarIds.has(refusedAsk.holder) && itemIds.has(refusedAsk.item) && { refusedAsk }),
     avatars: avatars.map((avatar) => ({
       ...avatar,
       holding: avatar.holding.filter(kept),

@@ -47,8 +47,21 @@ pub(super) struct ItemOutcome {
 }
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
+pub(super) struct RefusedAsk {
+    pub(super) requester: String,
+    pub(super) holder: String,
+    pub(super) item: String,
+}
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub(super) struct TurnOutcome {
     pub(super) card: CardOutcome,
+    #[serde(
+        default,
+        rename = "refusedAsk",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub(super) refused_ask: Option<RefusedAsk>,
     #[serde(default, rename = "talkFrom", skip_serializing_if = "Option::is_none")]
     pub(super) talk_from: Option<String>,
     pub(super) avatars: Vec<AvatarOutcome>,
@@ -125,6 +138,24 @@ pub(super) fn outcome_fault(outcome: &TurnOutcome) -> Option<&'static str> {
                 })
                 && avatars.len() == outcome.avatars.len()
                 && avatars.iter().all(|id| kind(id, "avatar"))
+        }),
+        ("outcome_refused_ask", &|| {
+            outcome.refused_ask.as_ref().is_none_or(|ask| {
+                card.kind == "wait"
+                    && ask.holder != ask.requester
+                    && outcome.avatars.first().is_some_and(|actor| {
+                        actor.id == ask.requester
+                            && outcome
+                                .avatars
+                                .iter()
+                                .any(|a| a.id == ask.holder && a.location == actor.location)
+                            && outcome.items.iter().any(|i| {
+                                i.id == ask.item
+                                    && i.holder == ask.holder
+                                    && i.location == actor.location
+                            })
+                    })
+            })
         }),
         ("outcome_items", &|| {
             outcome.items.len() <= 24

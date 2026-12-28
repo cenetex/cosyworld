@@ -92,10 +92,18 @@ export function turnOutcome(world, talkFrom = null) {
   ]
     .filter((id) => world.items[id] && entityActive(world, id))
     .slice(0, 24);
+  const last = played?.verb === "wait" && !played.sleep && world.log.findLast(e =>
+    !e.generated && e.kind === "action" && e.actorId === played.actorId && e.turn < world.turn);
+  const refusedAsk = last?.verb === "ask" && last.accepted === false &&
+    last.turn === world.turn - 1 && last.locationId === here &&
+    actorIds.includes(last.targetId) && world.actors[last.targetId].place === here &&
+    relevantItems.includes(last.itemId) && world.items[last.itemId].holder === last.targetId &&
+    { requester: last.actorId, holder: last.targetId, item: last.itemId };
   const blindTalk = actorIds.includes(talkFrom) &&
     [currentActor(world), talkFrom].some(id => sensesOf(world, id).includes("blind"));
   return {
     ...(blindTalk && { talkFrom }),
+    ...(refusedAsk && { refusedAsk }),
     card: {
       kind: played?.verb || (world.turn ? "wait" : "arrive"),
       target: played?.targetId || null,

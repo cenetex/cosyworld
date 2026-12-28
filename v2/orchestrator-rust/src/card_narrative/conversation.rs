@@ -760,11 +760,8 @@ pub(super) fn strategy(fact: &str) -> bool {
             && (fact.contains(" to agree. ") || fact.contains(" to decline. ")))
 }
 
-/// The one command a spoken line's system turn carries (owner, 2026-11-04).
-/// Without it a chat model continues my first-person view as narration
-/// ("I tilt the Lamp…"); with it Luna's clean speech rose from 5 to 14 of
-/// 20 lines, with no assistant voice or echo. It must stay a command: "What
-/// you write is what you say aloud." did not work.
+/// A command keeps the model from continuing its first-person view as narration.
+/// Luna's clean speech rose from 5 to 14 of 20 lines with this cue.
 pub(super) const SAY_ALOUD: &str = "Reply with only what you say aloud, in one or two sentences that ask, answer, offer or refuse something.";
 const OPEN_TALK: &str = "Share a thought of your own. Skip inventory checks.";
 const INITIATE_TALK: &str = "Speak first. Start from your own wish or a change you witnessed.";
@@ -815,7 +812,10 @@ pub(super) fn messages(context: &Context, entity: &Entity) -> super::Prompt {
     ]
     .join("\n\n");
     let lone = lone(context, entity);
-    let mut system = if lone && !super::card_exchange::opener(context, &entity.id) {
+    let mut system = if let Some(cue) = super::prompt::refusal(context, entity) {
+        let voice = super::system_voice(entity, Part::Line);
+        format!("{voice}\n{cue} {DIRECT}")
+    } else if lone && !super::card_exchange::opener(context, &entity.id) {
         super::system_voice(entity, Part::Line)
     } else {
         system(context, entity)
