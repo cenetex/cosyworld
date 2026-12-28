@@ -57,14 +57,14 @@ export function tarotStep(before, s, traveler, number, step, fresh) {
   return event ? advance[story.arc](before, s, traveler, number, step, event) : step;
 }
 
-export function tarotFocusOn(s, traveler, other) {
+export function tarotFocusOn(s, traveler, other, advancing = false) {
   return (s.actors[traveler]?.arcana?.spread ?? []).some((slot) => {
     const number = Number(String(slot?.card).split("-")[1]), story = tarotStories[number];
     const step = slot.story ?? 0, here = s.actors[traveler].place;
     const talk = { kind: "action", verb: "talk", actorId: traveler, targetId: other, locationId: here,
       witnesses: [traveler, other], turn: s.turn, seq: (s.eventSeq ?? 0) + 1 };
     return slot.face === "up" && story && step < story.stages &&
-      (focus[story.arc](s, traveler, number, step).includes(other) ||
+      ((!advancing && focus[story.arc](s, traveler, number, step).includes(other)) ||
         advance[story.arc](s, s, traveler, number, step, talk) > step);
   });
 }

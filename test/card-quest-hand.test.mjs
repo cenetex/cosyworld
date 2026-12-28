@@ -211,7 +211,7 @@ describe("the player's quest cards in the hand", () => {
   });
 });
 
-it("reveals the Gate Guard’s earned Help once and offers only incoming news after it", () => {
+it("reveals the Gate Guard’s earned Help once and shows no card for a rumour", () => {
   const guard = "greek-guard", wine = "greek-wine-skin", table = createQuestTable();
   let world = enableMotives(createWorld({ seed: 13 }));
   world.crossings["pond-greek-harbor"].discovered = true;
@@ -242,11 +242,27 @@ it("reveals the Gate Guard’s earned Help once and offers only incoming news af
   world = structuredClone(world);
   world.actors.vale.rumours = [];
   world.actors[guard].rumours = [news];
-  expect(cards()).toMatchObject([help, { owner: guard, quest: null }]);
-  reveal();
-  expect(world.log.findLast(e => e.actorId === "vale" && e.verb === "talk").exchanged)
-    .toContainEqual(expect.objectContaining({ from: guard, to: "vale", cards: [expect.objectContaining({ id: "bell" })] }));
   expect(cards()).toMatchObject([help]);
+});
+
+it("does not hand back Myrto’s face-down card once there is nothing new behind it", () => {
+  const myrto = "greek-shipmaster", table = createQuestTable();
+  let world = enableMotives(createWorld({ seed: 7, opening: false }));
+  world.crossings["pond-greek-harbor"].discovered = true;
+  for (const id of ["vale", myrto, "greek-guard"]) world.actors[id].place = "greek-harbor";
+  world.actors[myrto].trust.vale = 1;
+  world.items["greek-wine-skin"].holder = "greek-guard";
+  const back = () => table(world, "vale", [myrto]).find(c => c.owner === myrto && !c.quest);
+  const lines = [];
+  while (back() && lines.length < 6) {
+    world = play(world, pickedQuestAction(previewRequest(back(), "vale").quest, legalActions(world)).action).state;
+    lines.push(world.log.findLast(e => e.actorId === "vale" && e.verb === "talk").text);
+  }
+  expect(table(world, "vale", [myrto])).toContainEqual(expect.objectContaining({ owner: myrto, quest: expect.objectContaining({ target: "greek-ship" }) }));
+  expect(back()).toBeUndefined();
+  expect(new Set(lines).size).toBe(lines.length);
+  world = decodeSave(encodeSave(world));
+  expect(back()).toBeUndefined();
 });
 
 it("keeps the Vodník's lock alone until his pipe request can turn over", () => {

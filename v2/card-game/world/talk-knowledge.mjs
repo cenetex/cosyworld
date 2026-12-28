@@ -130,7 +130,7 @@ export function relayTalkOpen(world, actor, target, incomingOnly = false) {
   const directions = incomingOnly ? [[target, actor]] : [[actor, target], [target, actor]];
   if (directions.some(([from, to]) =>
     trustCardBudget(world, from, to) && (nextRequest(world, from, to) ||
-      (controlledByHuman(world, actor) && hasRumour(world, from, to))))) return true;
+      (!incomingOnly && controlledByHuman(world, actor) && hasRumour(world, from, to))))) return true;
   if (controlledByHuman(world, actor) && shipmasterDirections(world, target, actor) &&
       canSpeak(world, target) && trustCardBudget(world, target, actor)) return true;
   return controlledByHuman(world, actor) && relayedTopics.some((topic) =>
