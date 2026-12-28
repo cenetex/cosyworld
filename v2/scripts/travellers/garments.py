@@ -23,6 +23,79 @@ def drape(joints, p):
     return np.where(weights > 0, ids, 0), weights
 
 
+def smooth(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+KNEES = {"L": [0.14, 0.59, -0.003], "R": [-0.086, 0.59, 0.045]}
+SOLES = {"L": [0.178, 0, -0.024], "R": [-0.09, 0, 0.024]}
+
+
+def hang(pattern, bones, weights, points, recipe, skirts, capes):
+    """Drop the cloth from the knees and hips instead of swinging it stiffly."""
+    fitted = recipe["cut"] == "apron"
+    if "school" in recipe or not (fitted or recipe.get("greek")):
+        return
+    index, hips = pattern.joints.index, pattern.joints.index("Hips")
+    legs = [("Apron." if fitted else "") + "Thigh." + side for side in "LR"]
+    thighs = [index(name) for name in legs]
+    knees = [_child(pattern, "Hang." + side, hips, KNEES[side]) for side in "LR"]
+    extra = {
+        "hips": hips,
+        "knees": [[j, t, *KNEES[side]] for j, t, side in zip(knees, thighs, "LR")],
+        "soles": [[index("Foot." + side), *SOLES[side]] for side in "LR"],
+    }
+    if not fitted:
+        extra["long"] = recipe["cut"] == "peplos" or bool(recipe.get("gown"))
+        back = _child(pattern, "Hang.Back", hips, [-0.01, 1, 0])
+        extra["back"] = [[back, -0.01, 1, 0]]
+    if capes:
+        cloak = _child(pattern, "Hang.Cape", hips, [-0.01, 1, 0])
+        extra["back"].append([cloak, -0.01, 1, 0])
+    count = len(pattern.joints)
+
+    def settle(where, change):
+        full = np.zeros((len(points[where]), count))
+        rows = np.arange(len(full))[:, None]
+        np.add.at(full, (rows, bones[where]), weights[where])
+        change(full, *points[where].T)
+        ids = np.sort(np.argsort(-full, axis=1, kind="stable")[:, :4], axis=1)
+        for slot, thigh in enumerate(thighs):
+            row, at = np.nonzero(ids == thigh)
+            ids[row, at], ids[row, slot] = ids[row, slot], thigh
+        best = np.take_along_axis(full, ids, 1)
+        best /= best.sum(1, keepdims=True)
+        bones[where] = np.where(best > 0, ids, 0)
+        weights[where] = best
+
+    def skirt(full, x, y, z):
+        low = smooth(0.76, 0.5, y)
+        if fitted:
+            low = low * smooth(0.02, 0.1, z)
+        else:
+            left, legs = np.clip((x + 0.076) / 0.146, 0, 1), np.clip((1.065 - y) / 0.19, 0, 1)
+            front = legs * smooth(-0.16, 0.08, z)
+            full[:] = 0
+            full[:, hips] = 1 - legs
+            full[:, back] = legs - front
+            full[:, thighs[0]], full[:, thighs[1]] = front * left, front * (1 - left)
+        for knee, thigh in zip(knees, thighs):
+            full[:, knee] = full[:, thigh] * low
+            full[:, thigh] *= 1 - low
+
+    def cape(full, x, y, z):
+        fall = smooth(1.22, 0.92, y)
+        full[:] = 0
+        full[:, index("Chest")], full[:, cloak] = 1 - fall, fall
+
+    for where in skirts:
+        settle(where, skirt)
+    for where in capes:
+        settle(where, cape)
+    pattern.doc["skins"][0].setdefault("extras", {})["hang"] = extra
+
+
 def _child(pattern, name, parent, anchor):
     """An identity child in skin space stays fitted in ordinary glTF viewers."""
     doc = pattern.doc
@@ -203,7 +276,18 @@ def bind_loose(pattern, parts, hair_loose, recipe, garment_loose):
                 "hips": index("Hips"),
                 "controls": controls,
             }
-    if motions or garment_loose["apron"]:
+    points = pattern.array(pattern.access[attrs["POSITION"]], "<f", 3)
+    span = [slice(o, o + len(part[0])) for o, part in zip(offsets, parts)]
+    hang(
+        pattern,
+        bones,
+        weights,
+        points,
+        recipe,
+        [span[i] for i, part in enumerate(parts) if part[4] == "Drape"],
+        [span[i] for i in garment_loose.get("cape", ())],
+    )
+    if motions or garment_loose["apron"] or "hang" in pattern.doc["skins"][0].get("extras", {}):
         pattern.replace(pattern.access[attrs["JOINTS_0"]], bones)
         pattern.replace(pattern.access[attrs["WEIGHTS_0"]], weights)
         pattern.doc["skins"][0].setdefault("extras", {})["secondary"] = motions
