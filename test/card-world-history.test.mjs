@@ -104,6 +104,14 @@ describe("a new world begins with history", () => {
     expect(refusal(start, lived(start, (s) => (s.actors[RESIDENT].xp = 6)), new Set())).toBe(null);
   });
 
+  it("carries a resident's story phase into the opening", () => {
+    const start = startWorld(5);
+    const end = lived(start, s => { s.shapes = { badger: { phase: 1, base: 3, beats: 0 } }; });
+    expect(refusal(start, end, new Set())).toBe(null);
+    const restored = beginHistory(structuredClone(start), changes(start, end, new Set()));
+    expect(restored.shapes).toEqual(end.shapes);
+  });
+
   it("gives an asked-for world its history and leaves the player's start as it was", () => {
     const fresh = dispatchShared({ op: "create", seed: 4242 }).world;
     const world = dispatchShared({ op: "create", seed: 4242, history: true }).world;
