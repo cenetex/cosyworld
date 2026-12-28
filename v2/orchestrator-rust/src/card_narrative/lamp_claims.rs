@@ -1,5 +1,47 @@
 use super::{lamp_full, oil_requested, Context};
 
+pub(super) fn empty_flask(text: &str) -> bool {
+    let text = text
+        .to_lowercase()
+        .replace('’', "'")
+        .replace("oil flask", "flask");
+    text.split_inclusive(['.', '?', '!', ';', '\n'])
+        .any(|line| {
+            if line.ends_with('?') || !line.contains("flask") {
+                return false;
+            }
+            line.split([',', '—'])
+                .flat_map(|s| s.split(" but "))
+                .any(|clause| {
+                    let word = |w| {
+                        clause
+                            .split(|c: char| !c.is_alphabetic() && c != '\'')
+                            .any(|s| s == w)
+                    };
+                    if [
+                        "not", "isn't", "never", "if", "when", "once", "was", "were", "until",
+                    ]
+                    .into_iter()
+                    .any(word)
+                    {
+                        return false;
+                    }
+                    [
+                        "empty flask",
+                        "dry flask",
+                        "flask is empty",
+                        "flask's empty",
+                        "flask is dry",
+                        "flask's dry",
+                        "flask has no oil",
+                        "flask is drained",
+                    ]
+                    .iter()
+                    .any(|claim| clause.contains(claim))
+                })
+        })
+}
+
 pub(super) fn unsupported(text: &str, context: &Context, speaker: &str, mut topic: bool) -> bool {
     let full = lamp_full(context, speaker);
     let refused = context.outcome.as_ref().is_some_and(|turn| {
@@ -160,6 +202,47 @@ mod tests {
         assert!(!lamp_full(&c, "vale"));
         c.covered.push("lamp".into());
         assert!(!lamp_full(&c, "moth"));
+    }
+
+    #[test]
+    fn the_lamp_and_the_refused_flask_have_independent_contents() {
+        let mut c = refusal();
+        c.entities.push(serde_json::from_value(json!({"id":"oil","facts":["Full. Held with an empty Lamp, it fills it."],"memories":[]})).unwrap());
+        c.speakers = vec!["keeper".into()];
+        let keeper = entity(&c, "keeper");
+        let check = Check::new(&c, keeper, Part::Line);
+        assert!(messages(&c, keeper, Part::Line)
+            .system
+            .contains("full Oil flask"));
+        for line in [
+            "The lamp is full. Keep your empty flask.",
+            "The flask's empty.",
+            "Keep your flask.",
+            "Keep it.",
+        ] {
+            assert!(check.for_publication(line, true).is_err(), "{line}");
+        }
+        for line in [
+            "I'm keeping it.",
+            "The flask isn't empty.",
+            "When the flask is empty, ask again.",
+        ] {
+            assert!(check.for_publication(line, true).is_ok(), "{line}");
+        }
+        assert!(Check::new(&c, entity(&c, "vale"), Part::Line)
+            .for_publication("Keep it.", true)
+            .is_ok());
+        c.outcome
+            .as_mut()
+            .unwrap()
+            .lamp_fuel
+            .as_mut()
+            .unwrap()
+            .charges = 0;
+        assert!(!fuel_matches("The flask is empty.", &c, "keeper"));
+        assert!(fuel_matches("The lamp is empty.", &c, "keeper"));
+        c.covered.push("oil".into());
+        assert!(!super::super::flask_full(&c, "keeper"));
     }
 
     #[test]

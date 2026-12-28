@@ -225,7 +225,11 @@ pub(super) fn refusal(context: &Context, entity: &Entity) -> Option<String> {
     if !kept || [requester, holder, item].into_iter().any(hidden) {
         return None;
     }
-    let thing = super::person::the(&name(item));
+    let thing = if item == "oil" && super::observations::flask_full(context, &entity.id) {
+        format!("the full {}", name(item))
+    } else {
+        super::person::the(&name(item))
+    };
     let effect = if item == "oil" && super::observations::lamp_full(context, &entity.id) {
         " The lamp is full. The flask is unnecessary for light. Answer the person and leave the lamp out of it."
     } else {

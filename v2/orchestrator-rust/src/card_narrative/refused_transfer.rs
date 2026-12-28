@@ -27,6 +27,19 @@ pub(super) fn claimed(text: &str, context: &Context, speaker: &str, outcome: &Tu
             if line.ends_with('?') || conditional.split_whitespace().any(|w| mentions(&line, w)) {
                 continue;
             }
+            if speaker == from
+                && unambiguous
+                && line.strip_prefix("keep ").is_some_and(|rest| {
+                    let object = rest.trim_end_matches(['.', '!', ';']);
+                    let object = object
+                        .strip_prefix("your ")
+                        .or_else(|| object.strip_prefix("the "))
+                        .unwrap_or(object);
+                    (pronoun && object == "it") || object == label || object == noun
+                })
+            {
+                return true;
+            }
             let named = mentions(&line, &label) || mentions(&line, &format!("the {noun}"));
             if named {
                 pronoun = true;

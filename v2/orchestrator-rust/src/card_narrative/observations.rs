@@ -142,14 +142,27 @@ pub(super) fn lamp_full(context: &Context, speaker: &str) -> bool {
     fuel.is_some_and(|f| f.charges == f.capacity) && lamp_oil(context, speaker).is_some()
 }
 
+fn visible(context: &Context, speaker: &str, item: &str) -> bool {
+    super::custody::visible_item(context, speaker, item)
+        && !context
+            .entities
+            .iter()
+            .any(|e| e.id == speaker && super::senses::hidden(context, e, item))
+}
+
 pub(super) fn lamp_oil(context: &Context, speaker: &str) -> Option<Oil> {
-    let hidden = |e: &super::Entity| e.id == speaker && super::senses::hidden(context, e, "lamp");
-    if !super::custody::visible_item(context, speaker, "lamp")
-        || context.entities.iter().any(hidden)
-    {
+    if !visible(context, speaker, "lamp") {
         return None;
     }
     oil_fact(context, speaker)
+}
+
+pub(super) fn flask_full(context: &Context, speaker: &str) -> bool {
+    visible(context, speaker, "oil")
+        && context
+            .entities
+            .iter()
+            .any(|e| e.id == "oil" && e.facts.iter().any(|fact| fact.starts_with("Full.")))
 }
 
 pub(super) fn stowed_lamp(context: &Context, speaker: &str) -> bool {
@@ -718,6 +731,9 @@ fn redundant_fuel_plan(text: &str, context: &Context, speaker: &str) -> bool {
 }
 
 pub(super) fn fuel_matches(text: &str, context: &Context, speaker: &str) -> bool {
+    if flask_full(context, speaker) && lamp_claims::empty_flask(text) {
+        return false;
+    }
     let stowed = stowed_lamp(context, speaker);
     let fuel = if stowed {
         oil_fact(context, speaker)
