@@ -204,6 +204,7 @@ const RULES = [
   "world/senses.mjs",
   "world/station.mjs",
   "world/stops.mjs",
+  "world/story-shapes.mjs",
   "world/talk-knowledge.mjs",
   "world/want-words.mjs",
   "world/watch.mjs",
