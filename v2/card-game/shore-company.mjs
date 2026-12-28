@@ -13,6 +13,7 @@ import { combatRange, strikeStep } from "./shore-combat.mjs";
 import { beastBody } from "./beast-combat.mjs";
 import { sculpted } from "./render/figure-views.mjs";
 import { mix } from "./math.mjs";
+import { strideReach } from "./shore-gait.mjs";
 import { stepAround } from "./walk-around.mjs";
 import { isWithdrawn, isHeldAtPlace, beastLairOf } from "./rules.mjs";
 
@@ -635,7 +636,7 @@ export function advanceCompany(state, trip, camera, floor, t, rect, cast, now) {
       stride: pose?.stride ?? 0,
       pivot: pose?.pivot ?? 0,
       distance: pose?.distance,
-      time: (28 / 24) * (pose?.steps ? pose.steps.phase / 2 + .27 : (pose?.distance ?? 0) / (stride * 1.26)),
+      time: (28 / 24) * (pose?.steps ? pose.steps.phase / 2 + .27 : (pose?.distance ?? 0) / (stride * 1.26 * strideReach(id))),
       turn: (pose?.turn ?? 0) + foot.yaw,
       nod: pose?.nod ?? (watching ? 1.95 : 0),
       keyLight: resting && actor.slot !== 1 ? (actor.slot < 3 ? -.45 : -.85) : 0,

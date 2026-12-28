@@ -4,6 +4,7 @@ import { sculpted } from "./render/figure-views.mjs";
 import cast from "./shared-cast.json" with { type: "json" };
 import { forestHeight, smoothStep as smooth } from "./landscape/surfaces.mjs";
 import { mix } from "./math.mjs";
+import { strideReach } from "./shore-gait.mjs";
 
 const playableIds = new Set(cast.avatars.map(a => a.id));
 export const playable = id => playableIds.has(id);
@@ -380,7 +381,7 @@ export function advance(state, trip, camera, floor, t, rect, cast) {
     placement.set(figure, {
       presence,
       distance,
-      time: (duration * distance) / (tread * 1.26),
+      time: (duration * distance) / (tread * 1.26 * strideReach(id)),
       turn: point.heading + target.yaw + (reverse ? Math.PI : 0),
       ray: target.ray,
       projection: target.projection,
