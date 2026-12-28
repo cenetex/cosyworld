@@ -82,7 +82,6 @@
   .stage[data-shore-shot="talk"]:not([data-shore-meeting]) ~ .dialogue { --dock-height: 4px; }
   .stage[data-shore-shot="talk"]:not([data-shore-meeting]) ~ .play-dock { translate: 0 100%; }
 }
-/* A cutscene: the hand leaves, the line is large, and Next ends the scene. */
 .stage[data-cutscene] ~ .play-dock:not(:has(:focus-visible)) {
   translate: 0 100%;
   visibility: hidden;
