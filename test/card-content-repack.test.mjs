@@ -85,6 +85,15 @@ describe("a shared world saved on main loads on this branch", () => {
     );
   });
 
+  it("upgrades worlds whose content predates story shapes", () => {
+    const content = JSON.parse(here("content.json"));
+    delete content.files["v2/card-game/world/story-shapes.json"];
+    const { world } = engine(here("engine.js"), content)({ op: "create", seed: 7 });
+    const result = load(world, "before-shapes");
+    expect(result.error).toBeUndefined();
+    expect(current({ op: "validate", world: result.world }).error).toBeUndefined();
+  });
+
   // The authoring rule: a new resident goes in a
   // new pack, or ships with its pack's save upgrade.
   it("refuses a resident added to a mounted pack", () => {

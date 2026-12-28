@@ -3,8 +3,9 @@ import { packPlaces } from "../pack-registry.mjs";
 import { earnedTrust, hostileByNature } from "./company.mjs";
 import { entityTierOf } from "./ecosystem.mjs";
 import { rootHolder } from "./items.mjs";
-import table from "./story-shapes.json" with { type: "json" };
+import storyShapes from "./story-shapes.json" with { type: "json" };
 
+const table = storyShapes ?? { shapes: {}, holders: {} };
 export const SHAPES = table.shapes;
 export const SHAPE_BUDGET = 3;
 const SWING = 2, BAND = 512, DAY = 48;
