@@ -196,7 +196,8 @@ void main(){
   float halo=character ? 0. : rim;
   if(quay) rgb=quayPaint(rgb,albedo,N,rim);
   else if(character){
-    float outer=smoothstep(.55,.85,rim)*smoothstep(.08,.5,-keySide*N.x)*smoothstep(-.35,.05,N.y);
+    float outer=smoothstep(.55,.85,rim)*smoothstep(.08,.5,-keySide*N.x)*smoothstep(-.35,.05,N.y)
+      *smoothstep(.86,1.06,p.y);
     rgb+=outer*mix(vec3(.45,.33,.21),vec3(.2,.32,.5),night);
   }else{
     rgb+=rim*(vec3(.19,.28,.40)*max(0.,-N.x)+vec3(.48,.27,.13)*max(0.,N.x))

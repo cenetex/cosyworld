@@ -55,6 +55,7 @@ function evenSkin(colors, size) {
 
 const attributes = ["POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0", "TEXCOORD_0"];
 const identity = [0, 0, 0, 1];
+const coatSwing = .4;
 const zero = [0, 0, 0];
 const unit = [1, 1, 1];
 
@@ -687,7 +688,12 @@ export async function shoreRig(gl, buffer, visitPart, height) {
     if (wheels && !clips.has(name)) name = name.startsWith("Walk") ? "Roll" : "Idle";
     const { tracks, loop, duration } = clips.get(name);
     const t = Math.max(0, loop ? time % duration : Math.min(time, duration));
-    return (i, path, fallback) => tracks[i][path]?.(t) ?? nodes[i][path] ?? fallback;
+    const striding = name.startsWith("Walk");
+    return (i, path, fallback) => {
+      const v = tracks[i][path]?.(t) ?? nodes[i][path] ?? fallback;
+      return striding && path === "rotation" && /^(Coat|Tails)\./.test(nodes[i].name)
+        ? blend(nodes[i].rotation ?? identity, v, coatSwing, true) : v;
+    };
   }
 
   function socket() {
