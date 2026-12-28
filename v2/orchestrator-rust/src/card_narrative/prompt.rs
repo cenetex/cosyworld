@@ -198,7 +198,7 @@ pub(super) fn refusal(context: &Context, entity: &Entity) -> Option<String> {
     }
     let turn = context.outcome.as_ref()?;
     let card = &turn.card;
-    let (requester, holder, item) = match card.kind.as_str() {
+    let (requester, holder, item): (&str, &str, &str) = match card.kind.as_str() {
         "ask" if card.accepted == Some(false) => (
             super::grounding::acting_avatar(context),
             card.target.as_deref()?,
@@ -206,27 +206,23 @@ pub(super) fn refusal(context: &Context, entity: &Entity) -> Option<String> {
         ),
         "wait" => {
             let ask = turn.refused_ask.as_ref()?;
-            (
-                ask.requester.as_str(),
-                ask.holder.as_str(),
-                ask.item.as_str(),
-            )
+            (&ask.requester, &ask.holder, &ask.item)
         }
         _ => return None,
     };
-    if !turn
+    let hidden = |id: &str| {
+        context
+            .covered
+            .iter()
+            .chain(&context.concealed)
+            .any(|h| h == id)
+            || senses::hidden(context, entity, id)
+    };
+    let kept = turn
         .items
         .iter()
-        .any(|i| i.id == item && i.holder == holder)
-        || [requester, holder, item].into_iter().any(|id| {
-            context
-                .covered
-                .iter()
-                .chain(&context.concealed)
-                .any(|hidden| hidden == id)
-                || senses::hidden(context, entity, id)
-        })
-    {
+        .any(|i| i.id == item && i.holder == holder);
+    if !kept || [requester, holder, item].into_iter().any(hidden) {
         return None;
     }
     let thing = super::person::the(&name(item));
@@ -281,6 +277,7 @@ mod tests {
             holder: "moth".into(),
             item: "lamp".into(),
         });
+        assert!(super::super::outcome::valid_outcome(turn));
         let prompt = messages(&c, entity(&c, "vale"), Part::Line);
         assert!(prompt
             .system
@@ -289,7 +286,9 @@ mod tests {
         c.covered.push("lamp".into());
         assert!(refusal(&c, entity(&c, "vale")).is_none());
         c.covered.clear();
-        c.outcome.as_mut().unwrap().items[0].holder = "vale".into();
+        let changed = c.outcome.as_mut().unwrap();
+        changed.items[0].holder = "vale".into();
+        assert!(!super::super::outcome::valid_outcome(changed));
         assert!(refusal(&c, entity(&c, "vale")).is_none());
     }
 }

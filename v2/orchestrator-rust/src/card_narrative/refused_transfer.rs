@@ -23,20 +23,8 @@ pub(super) fn claimed(text: &str, context: &Context, speaker: &str, outcome: &Tu
         let mut pronoun = unambiguous;
         for sentence in text.split_inclusive(['.', '!', '?', ';', '\n']) {
             let line = sentence.trim().to_lowercase().replace('’', "'");
-            if line.ends_with('?')
-                || [
-                    "if",
-                    "when",
-                    "unless",
-                    "once",
-                    "remember",
-                    "yesterday",
-                    "before",
-                    "earlier",
-                ]
-                .iter()
-                .any(|word| mentions(&line, word))
-            {
+            let conditional = "if when unless once remember yesterday before earlier";
+            if line.ends_with('?') || conditional.split_whitespace().any(|w| mentions(&line, w)) {
                 continue;
             }
             let named = mentions(&line, &label) || mentions(&line, &format!("the {noun}"));

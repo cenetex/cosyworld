@@ -50,38 +50,25 @@ impl<'a> Check<'a> {
             return format!("{system} Stay with the current request. Leave other belongings out.")
                 .into();
         }
-        if self.part != Part::Line || self.context.channel {
-            return system.into();
-        }
-        if rejection == Some("custody") {
-            return format!("{system} Only describe what you can see. Possession alone says nothing about how it changed hands.").into();
-        }
-        if self
-            .context
-            .outcome
-            .as_ref()
-            .is_none_or(|o| o.card.kind != "talk")
+        if self.part != Part::Line
+            || self.context.channel
+            || self
+                .context
+                .outcome
+                .as_ref()
+                .is_none_or(|o| o.card.kind != "talk" && rejection != Some("custody"))
         {
             return system.into();
         }
         let cue = match rejection {
-            Some("observable_state")
-                if !self.context.no_fresh_opener && self.answered.is_some() =>
-            {
-                "Answer in a few words with your own reaction. Leave out new objects and actions."
-            }
-            Some("observable_state") => {
-                "Use only your current observations. Leave unverified claims out."
-            }
+            Some("observable_state") if !self.context.no_fresh_opener && self.answered.is_some() =>
+                "Answer in a few words with your own reaction. Leave out new objects and actions.",
+            Some("observable_state") => "Use only your current observations. Leave unverified claims out.",
+            Some("custody") => "Only describe what you can see. Possession alone says nothing about how it changed hands.",
             Some("refused gift") => "Keep what you are unwilling to give.",
             Some("talk narration") => "Say only your own spoken words.",
             Some("repeat") if self.context.no_fresh_opener => "Speak first about your own wish.",
-            Some("repeat")
-                if self.answered.is_some()
-                    || conversation::station_talk::pending_request(self.context, self.entity) =>
-            {
-                "Give your own answer. Add a fresh thought in a few words."
-            }
+            Some("repeat") if self.answered.is_some() || conversation::station_talk::pending_request(self.context,self.entity) => "Give your own answer. Add a fresh thought in a few words.",
             Some("repeat") => "React to them or what changed. Leave settled matters closed.",
             _ => return system.into(),
         };

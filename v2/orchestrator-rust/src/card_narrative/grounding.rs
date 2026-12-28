@@ -322,6 +322,7 @@ mod tests {
         let mut c = super::super::tests::context();
         c.acting_avatar = None;
         c.outcome = Some(TurnOutcome {
+            refused_ask: None,
             talk_from: None,
             card: CardOutcome {
                 kind: "talk".into(),

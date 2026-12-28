@@ -10,6 +10,7 @@ import {
   playText,
   restPlays,
 } from "../v2/card-game/cards.mjs";
+import { narrativeContext, turnOutcome } from "../v2/card-game/narrative.mjs";
 import { theName } from "../v2/card-game/combat-beats.mjs";
 import { packDefinitions } from "../v2/card-game/pack-registry.mjs";
 import { isArcanum } from "../v2/card-game/world/arcana.mjs";
@@ -80,6 +81,13 @@ describe("named card actions", () => {
     const refused = play(s, primary(s, ["keeper", "oil"])).state;
     expect(refused.standoffs).toEqual([]);
     const next = play(refused, legalActions(refused).find(a => a.kind === "wait")).state;
+    const kept = { requester: "vale", holder: "keeper", item: "oil" };
+    const restored = decodeSave(encodeSave(next));
+    expect(turnOutcome(restored).refusedAsk).toEqual(kept);
+    expect(narrativeContext(restored, null, id => id === "moth").outcome.refusedAsk).toEqual(kept);
+    expect(narrativeContext(restored, null, id => id === "oil").outcome.refusedAsk).toBeUndefined();
+    restored.items.oil.holder = "vale";
+    expect(turnOutcome(restored).refusedAsk).toBeUndefined();
     const challenge = primary(next, ["keeper", "oil"]);
     expect(challenge).toMatchObject({ kind: "threaten", target: "keeper", item: "oil" });
     const fighting = decodeSave(encodeSave(play(next, challenge).state));
