@@ -12,8 +12,7 @@ set -euo pipefail
 #               is past its `dev` wait, that is, rolling out or verifying.
 #
 # Production never waits on a .dev run that is itself waiting, so the two
-# cannot deadlock. The limit is per run, oldest first, so releases back to back
-# each get it in full. An unreadable run list continues, as before this guard.
+# cannot deadlock. Each run waited on gets the full limit; an unreadable list continues.
 mode="${1:?Use dev or production}"
 interval="${COSYWORLD_ROLLOUT_WAIT_INTERVAL:-20}"
 limit="${COSYWORLD_ROLLOUT_WAIT_SECS:-1800}"
