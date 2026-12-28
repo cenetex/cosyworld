@@ -111,6 +111,32 @@ it("moves a line from approach to speaking, a held beat, then idle", () => {
   expect(apply.mock.calls.map(([perf]) => perf.phase)).toEqual(["approach", "speaking", "hold", "idle", "hold"]);
 });
 
+it("holds a cutscene line until the player asks for the next one", () => {
+  let now = 0;
+  const timers = [];
+  const state = { busy: false, beat: { key: "s:1", speaker: "greek-antigone", listener: "vale", text: "Help me.", silent: false }, revealing: true };
+  const sync = createPerformanceSync({
+    read: () => state, apply: vi.fn(), clock: () => now,
+    later: (fn, ms) => timers.push({ fn, at: now + ms }), scene: (s) => s.beat?.speaker === "greek-antigone",
+  });
+  expect(sync()).toMatchObject({ phase: "speaking" });
+  now = 400;
+  state.revealing = false;
+  expect(sync()).toMatchObject({ phase: "hold", holdUntil: Infinity });
+  expect(timers).toHaveLength(0);
+  now = 60_000;
+  expect(sync()).toMatchObject({ phase: "hold" });
+  sync.release();
+  expect(sync()).toMatchObject({ phase: "idle" });
+  state.beat = { key: "s:2", speaker: "greek-antigone", listener: "vale", text: "Now.", silent: false };
+  state.revealing = true;
+  sync();
+  state.revealing = false;
+  expect(sync()).toMatchObject({ phase: "hold", holdUntil: Infinity });
+  state.beat = { key: "w:3", speaker: null, text: "Vale waits.", silent: false };
+  expect(sync()).toMatchObject({ holdUntil: 60_900 });
+});
+
 it("keeps a playing voice speaking after the letters finish", () => {
   const beat = { key: "s:1", speaker: "moth", listener: "vale", silent: false };
   expect(fallbackDerivePerformance({ beat, voice: true })).toMatchObject({ phase: "speaking", typing: false });

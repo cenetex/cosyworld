@@ -68,15 +68,20 @@ export function fallbackDerivePerformance({ busy, beat, revealing, voice, holdUn
   };
 }
 
-export function createPerformanceSync({ read, apply, clock = () => performance.now(), later = setTimeout }) {
-  let holdUntil = 0, wasRevealing = false, timer = null, applied = null;
-  return function sync() {
-    const state = read(), now = clock();
-    if (wasRevealing && !state.revealing) {
-      holdUntil = now + 900;
-      clearTimeout(timer);
-      timer = later(sync, 920);
-    }
+// A cutscene line holds its shot until the player asks for the next one.
+export function createPerformanceSync({ read, apply, clock = () => performance.now(), later = setTimeout, scene = () => false }) {
+  let holdUntil = 0, wasRevealing = false, timer = null, applied = null, spoke = null, released = null;
+  const settle = (now) => {
+    holdUntil = now + 900;
+    clearTimeout(timer);
+    timer = later(sync, 920);
+  };
+  function sync() {
+    const state = read(), now = clock(), line = state.beat?.key ?? null;
+    if (state.revealing && line !== null) spoke = line;
+    const holding = !state.revealing && line !== null && line === spoke && line !== released && scene(state);
+    if (holding) { holdUntil = Infinity; clearTimeout(timer); }
+    else if (holdUntil === Infinity || (wasRevealing && !state.revealing)) settle(now);
     wasRevealing = Boolean(state.revealing);
     const args = { ...state, holdUntil, now };
     const perf = liveExpression.derivePerformance ? liveExpression.derivePerformance(args) : fallbackDerivePerformance(args);
@@ -84,7 +89,14 @@ export function createPerformanceSync({ read, apply, clock = () => performance.n
     if (key !== applied) apply(perf);
     applied = key;
     return perf;
+  }
+  sync.release = () => {
+    if (holdUntil !== Infinity) return;
+    released = spoke;
+    holdUntil = 0;
+    sync();
   };
+  return sync;
 }
 
 export function createStageView({
@@ -136,12 +148,24 @@ export function createStageView({
     const focus = frameShot(world, viewer, ids, play, cardIsClosed);
     shot = focus && { ...focus, play, viewer, place: placeHere(), seed: world.run?.seed };
   }
+  const scenePair = (beat) => Boolean(beat?.speaker && !beat.silent && stage.dataset.shoreShot === "talk" &&
+    !stage.hasAttribute("data-combat") && [beat.speaker, beat.listener].includes(currentActor(getWorld())));
   function setPerformance(perf) {
     latestPerformance = perf ?? null;
     stage.dataset.performancePhase = latestPerformance?.phase || "idle";
+    const cutscene = ["speaking", "hold"].includes(perf?.phase) && (perf.holdUntil === Infinity || scenePair(perf));
+    if (stage.hasAttribute("data-cutscene") !== cutscene) {
+      stage.toggleAttribute("data-cutscene", cutscene);
+      document.dispatchEvent(new Event("cosy:scene-change"));
+    }
     shore.setPerformance?.(latestPerformance);
   }
-  const syncPerformance = createPerformanceSync({ read: getPerformance, apply: setPerformance });
+  const syncPerformance = createPerformanceSync({ read: getPerformance, apply: setPerformance,
+    scene: (state) => scenePair(state.beat) });
+  document.addEventListener("cosy:scene-next", () => syncPerformance.release());
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") syncPerformance.release();
+  });
   let renderedCast = "";
   const shownStageLevels = new Map();
   const showPreferredLocations = createPreferredLocationsView(
