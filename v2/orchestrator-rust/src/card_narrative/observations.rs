@@ -139,11 +139,10 @@ pub(super) enum Oil {
 
 fn sees_lamp(context: &Context, speaker: &str) -> bool {
     super::custody::visible_item(context, speaker, "lamp")
-        && (super::custody::hand_item(context, speaker) == Some("lamp")
-            || !context
-                .entities
-                .iter()
-                .any(|e| e.id == speaker && !e.senses.is_empty()))
+        && !context
+            .entities
+            .iter()
+            .any(|e| e.id == speaker && super::senses::hidden(context, e, "lamp"))
 }
 
 pub(super) fn lamp_full(context: &Context, speaker: &str) -> bool {

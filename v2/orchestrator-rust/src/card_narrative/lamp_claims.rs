@@ -25,43 +25,38 @@ pub(super) fn unsupported(text: &str, context: &Context, speaker: &str, mut topi
                 .filter(|w| !w.is_empty()).collect();
             let any = |terms: &str| terms.split_whitespace().any(|w| words.contains(&w));
             let lamp = any("lamp lamp's wick flame")
-                    || topic && any("it it's it'll its")
-                    || speaker == "lamp" && any("i my i'm");
+                || topic && any("it it's it'll its") && !any("flask")
+                || speaker == "lamp" && any("i my i'm");
             topic |= lamp;
             if any("was were yesterday earlier said thought") {
                 return false;
             }
             let fuel = any("oil fuel");
             let denied = any("not never") || words.iter().any(|w| w.ends_with("n't"));
-            let spare = any("spare extra backup reserve later");
             if lamp && refused && (!any("until unless") || fuel || any("flask")) {
-                let future = any("will shall won't cannot can't wouldn't it'll then so without");
-                if future && (any("dark unlit lightless") && !denied
-                    || any("won't cannot can't wouldn't") && any("light burn shine glow")) {
+                let future = any("will shall won't cannot can't wouldn't it'll without")
+                    || any("then so") && any("stay stays remain remains");
+                let no_light = any("won't cannot can't wouldn't") && any("light burn shine glow")
+                    && !any("dry out");
+                if future && (any("dark unlit lightless") && !denied || no_light) {
                     return true;
                 }
             }
-            if denied || spare || any("when once until") {
+            if denied || any("spare extra backup reserve later when once until") {
                 return false;
             }
-            if lamp && (any("dry empty drained starved") || clause.contains("run out")
-                || clause.contains("runs out") || clause.contains("running out")) {
+            let shortage = ["out of oil", "no oil left", "out of fuel", "no fuel left", "running low", "running out"]
+                .iter().any(|s| clause.contains(s));
+            if (lamp || any("we we're we've") && (refused || fuel)) && shortage {
                 return true;
             }
-            if !full {
-                return false;
+            if lamp && !any("flask") && (any("dry empty drained starved") || clause.contains("run out") || clause.contains("runs out")) {
+                return true;
             }
             let for_lamp = lamp || !oil_requested(context, speaker)
-                && !any("for") && (refused || topic || any("we i"));
-            if lamp && fuel && any("lacks needs") && !any("no enough") {
-                return true;
-            }
-            if for_lamp && (fuel || any("refill refueling refilling") || lamp && any("flask"))
-                && !any("enough plenty no") && any("need needs require requires short low worry worried find fetch buy trade borrow get") {
-                return true;
-            }
-            fuel && (lamp || refused) && (clause.contains("running low")
-                || clause.contains("running out") || clause.contains("no oil left"))
+                && !any("for keep keeping hold holding") && (refused || topic || any("we i"));
+            full && for_lamp && (fuel || any("refill refueling refilling") || lamp && any("flask"))
+                && !any("enough plenty no") && any("need needs lacks require requires short low worry worried find fetch buy trade borrow get")
         })
     })
 }
@@ -124,18 +119,24 @@ mod tests {
                     for finished in [false, true] {
                         assert_eq!(
                             check.for_publication(bad, finished),
-                            Err("observable_state"),
+                            Err("lamp fuel"),
                             "{speaker}: {bad}"
                         );
                     }
                 }
                 assert_ne!(
+                    check.system_for_attempt("Scene.", Some("lamp fuel")),
+                    "Scene."
+                );
+                assert_eq!(
                     check.system_for_attempt("Scene.", Some("observable_state")),
                     "Scene."
                 );
                 for good in [
                     "The lamp is unlit.",
+                    "Then the lamp is unlit.",
                     "The lamp won't run dry.",
+                    "The lamp won't burn dry.",
                     "We don't need more oil.",
                     "When the lamp runs dry, ask again.",
                 ] {
@@ -172,6 +173,8 @@ mod tests {
         let mut c = refusal();
         for bad in [
             "Do we need oil?",
+            "We’re out of oil.",
+            "We've got no oil left.",
             "Find more oil for the lamp.",
             "Will the lamp run dry?",
             "Can we top up the lamp?",
@@ -186,6 +189,10 @@ mod tests {
             "No need to refill the lamp.",
             "The lamp is full.",
             "I need oil for my boots.",
+            "We're not out of oil.",
+            "I need to keep the oil.",
+            "An empty flask won't stop the lamp.",
+            "The lamp is full. The flask is empty.",
         ] {
             assert!(super::super::fuel_matches(good, &c, "vale"), "{good}");
         }

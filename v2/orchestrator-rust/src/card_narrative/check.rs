@@ -50,15 +50,7 @@ impl<'a> Check<'a> {
             return format!("{system} Stay with the current request. Leave other belongings out.")
                 .into();
         }
-        if self.part == Part::Line
-            && !self.context.channel
-            && rejection == Some("observable_state")
-            && self
-                .context
-                .outcome
-                .as_ref()
-                .is_some_and(|o| o.card.kind != "talk")
-        {
+        if self.part == Part::Line && !self.context.channel && rejection == Some("lamp fuel") {
             let cue = if observations::lamp_full(self.context, &self.entity.id) {
                 "The lamp is full. React to the exchange without inventing a fuel problem."
             } else {
@@ -247,7 +239,7 @@ impl<'a> Check<'a> {
                 .is_some_and(|o| o.card.kind != "talk")
             && !observations::fuel_matches(&result.0, self.context, &self.entity.id)
         {
-            return Err("observable_state");
+            return Err("lamp fuel");
         }
         if self.part == Part::Line
             && !self.context.channel
