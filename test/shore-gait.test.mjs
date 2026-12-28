@@ -5,11 +5,7 @@ import { gaitOf, gaitPose, idleTime, strideReach, strideStretch } from "../v2/ca
 import { jointPoints, overlap, silhouette } from "./helpers/figure-outline.mjs";
 
 const walkers = ["vale", "ash", "mara", "nell", "orin", "rue", "tavi"], cycle = 28 / 24;
-const ceiling = .85, spare = .01;
-const alike = {
-  "vale mara": .904, "vale orin": .894, "vale rue": .948,
-  "mara orin": .886, "mara rue": .91, "orin rue": .875,
-};
+const ceiling = .85;
 const models = {};
 
 beforeAll(async () => {
@@ -93,15 +89,13 @@ describe("the cast in black", () => {
     return silhouette(file, rig.skin, turn);
   };
 
-  it("lets no two travellers share an outline, and known likenesses only shrink", () => {
+  it("lets no two travellers share an outline", () => {
     const ids = [...walkers, "ada"], drawn = Object.fromEntries(ids.map(id => [id, [0, Math.PI / 4, Math.PI / 2].map(turn => outline(id, turn))]));
-    const found = {}, wrong = [];
+    const wrong = [];
     for (const [i, a] of ids.entries()) for (const b of ids.slice(i + 1)) {
-      const pair = `${a} ${b}`, most = Math.max(...drawn[a].map((mask, k) => overlap(mask, drawn[b][k])));
-      if (most > ceiling) found[pair] = +most.toFixed(3);
-      if (most > (alike[pair] ?? ceiling) + (alike[pair] ? spare : 0)) wrong.push(`${pair} overlap ${most.toFixed(3)}`);
-      if (alike[pair] && most < alike[pair] - 2 * spare) wrong.push(`${pair} now overlap ${most.toFixed(3)}: lower the recorded ${alike[pair]}`);
+      const most = Math.max(...drawn[a].map((mask, k) => overlap(mask, drawn[b][k])));
+      if (most > ceiling) wrong.push(`${a} ${b} overlap ${most.toFixed(3)}`);
     }
-    expect(wrong, JSON.stringify(found)).toEqual([]);
+    expect(wrong).toEqual([]);
   });
 });

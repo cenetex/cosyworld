@@ -124,12 +124,43 @@ def drape_master(body, brass):
 
 def fit(body, recipe):
     """Cut the trousers and cuffs to the outfit: full, wide, heavy or slim."""
-    full = FITS.get(recipe["cut"], 1) - 1
+    full = recipe.get("line", {}).get("legs", FITS.get(recipe["cut"], 1)) - 1
     hem = 48 if recipe["cut"] == "short" else 42
     bend(body, "trousers", legs(lambda y, a, r: full * r * ease(98, 72, y) * ease(hem - 5, hem + 8, y)))
     if recipe["cut"] == "tails":
         for side in "LR":
             bend(body, "cuff" + side, arm(side, lambda d, a, r: 0.16 * r))
+
+
+def skirt(line):
+    """Recut a coat below the waist: trim its points, then keep part of its length and flare."""
+    waist = 104
+
+    def warp(q):
+        x, y, z = q.T
+        y = y + 0.95 * np.maximum(0, line["trim"] - y)
+        fall = np.maximum(0, waist - y)
+        axis = np.interp(y, [36, 98], [4.4, -1.5])
+        back = ease(0.35, -0.75, z / np.maximum(np.hypot(x - axis, z), 1e-3))
+        long = line["front"] + (line["back"] - line["front"]) * back
+        slim = ease(0, line.get("ease", 45), fall)
+        wide = 1 - (1 - line["wide"]) * slim
+        deep = 1 - (1 - line["deep"]) * slim
+        return np.column_stack([axis + (x - axis) * wide, y + fall * (1 - long), z * deep])
+
+    return warp
+
+
+def recut(body, brass, recipe):
+    """Give one traveller a coat outline of their own on the shared pattern."""
+    line = recipe.get("line")
+    if line:
+        for panel, slots in ((body, ("coat", "lapels", "pocket")), (brass, ("pocket", "lapels"))):
+            for slot in slots:
+                bend(panel, slot, skirt(line))
+        lining = body.section("lining")
+        gap = 0.012 * ease(1.0, 0.8, body.p[lining, 1:2])
+        body.p[lining] += gap * body.normal[lining]
 
 
 def settle(x, z, cloth):

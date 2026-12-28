@@ -1,7 +1,7 @@
 from math import cos, pi, sin
 
 import numpy as np
-from cloth import fit, settle
+from cloth import fit, recut, settle
 from geometry import Trim, rgb, unit
 from greek_wardrobe import panel, sandals
 from plating import chassis
@@ -130,6 +130,7 @@ def tailor(body, brass, trim, recipe):
         x += (x + 0.035) * f * (width - 1)
         z += z * f * (width - 1)
     fit(body, recipe)
+    recut(body, brass, recipe)
     if recipe.get("stageSculpt") and cut in ("short", "tails", "vest", "uniform"):
         for panel in (body, brass):
             flare(panel, "lapels", 1.39, 1.56, .17, .014)
