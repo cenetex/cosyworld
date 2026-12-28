@@ -30,6 +30,28 @@ it("hides company at the near plane and restores it just beyond", () => {
   }
 });
 
+it("fades someone past the edge of a two-person shot and keeps everyone else", () => {
+  const rect = { left: 0, top: 0, width: 1000, height: 672 };
+  const camera = [0, 1, 4, 0];
+  const standing = Object.entries({ vale: -9, noor: -.5, edward: .5, birch: -1 }).map(([id, x]) => ({
+    id, figure: { dataset: {}, style: { setProperty() {} } }, home: { x, y: 0, z: 0 },
+  }));
+  const seen = extra => {
+    advanceCompany({ site: {}, actors: standing, traveler: "vale", ...extra }, null, camera, 1, 1, rect,
+      { getBoundingClientRect: () => rect }, 0);
+    return Object.fromEntries(standing.map(a => [a.id, placement.get(a.figure).presence]));
+  };
+  const pair = { kind: "pair", subject: "noor", partner: "edward" };
+  const whole = { vale: 1, noor: 1, edward: 1, birch: 1 };
+  expect(seen({})).toEqual(whole);
+  expect(seen({ frame: pair })).toEqual({ ...whole, vale: 0 });
+  expect(seen({ talk: { shot: { ...pair, kind: "both" } } })).toEqual({ ...whole, vale: 0 });
+  expect(seen({ frame: { ...pair, partner: "vale" } })).toEqual(whole);
+  const foot = projectFoot({ x: 0, y: 0, z: 0 }, camera, 1000, 672, 1);
+  standing[0].home.x = -(500 / foot.pixels + .02);
+  expect(seen({ frame: pair }).vale).toBe(0);
+});
+
 it("bounds portrait parallax on both sides of the camera", () => {
   const skin = new Float32Array(128);
   for (let i = 112; i < 128; i += 5) skin[i] = 1;
