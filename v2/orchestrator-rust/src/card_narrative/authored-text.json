@@ -3797,6 +3797,7 @@
 ["Wait here, then sleep to level up",31],
 ["Wait with me on this ledge. You can hear the thunder change without feeling a drop of rain.",31],
 ["Waiting beyond its home world.",31],
+["Wake",31],
 ["Walk",31],
 ["Walk back together",31],
 ["Walk home together",31],
@@ -6249,6 +6250,7 @@
 ["wait",31],
 ["wait here",31],
 ["waiting",31],
+["wake",31],
 ["wakes as a way here closes",31],
 ["wakes as a way opens here",31],
 ["wakes at dawn",31],
@@ -6385,7 +6387,8 @@
 ["“Have you seen Jophiel? There’s a current just below his practice court that could lift him clear over the wall. If you speak with him, come tell me.”",31],
 ["“So you’ve spoken with Chamuel.” Jophiel hands you the loose end of the rope. “At the Divine Heights, hold on to this. I’ll take you up nice and slow.”",31],
 ["“You’ve spoken with the Keeper too.” Samael turns his purple wing aside. “Come with me from Divine Heights. I’ll show you the way home.”",31],
-["…",31]
+["…",31],
+["−1 trust.",31]
 ],
 "templates": [
 [[" "," agrees. ",""],31,"na"],
@@ -6923,6 +6926,8 @@
 [[""," waits here with a song of ","'s journey."],31,"nn"],
 [[""," waits no longer and goes on alone."],31,"n"],
 [[""," waits one turn."],31,"n"],
+[[""," wakes ",". "," holds a grudge."],31,"nan"],
+[[""," wakes ",". −1 trust."],31,"na"],
 [[""," wakes."],31,"n"],
 [[""," wanted ",", and "," lost it for good."],31,"nnn"],
 [[""," wanted ",", and it is gone for good."],31,"nn"],
@@ -6964,6 +6969,7 @@
 [[""," was"],4,"n"],
 [[""," weaves "," on ","."],31,"naa"],
 [[""," with no light"],31,"a"],
+[[""," woke me up."],31,"a"],
 [[""," wrote that ","; it was wrong."],20,"na"],
 [[""," wrote truly: ",""],20,"na"],
 [[""," yields ","."],31,"nn"],

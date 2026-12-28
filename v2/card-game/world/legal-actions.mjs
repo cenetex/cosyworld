@@ -4,7 +4,7 @@ import { assistOffers, levelQuest } from "./level-quest.mjs";
 import { helpOffers } from "./help-cards.mjs";
 import { markGiftChoices } from "./quest-dependencies.mjs";
 import { stepGoal } from "./lock-goals.mjs";
-import { controlledByHuman, currentActor, sharedEnabled } from "../human-cast.mjs";
+import { controlledByHuman, currentActor, humanPresent, sharedEnabled } from "../human-cast.mjs";
 import { keptByOffice } from "./watch.mjs";
 import { canLiftGuardShield, ownsGuardShield } from "../guard-shields.mjs";
 import { activeWeapon } from "../held-item.mjs";
@@ -273,7 +273,15 @@ function readLegalActions(s, actor) {
     }
   }
   for (const other of company) {
-    // Talk is a card on the person: open, covered or locked (talk-cards.mjs).
+    const sleeper = s.actors[other];
+    if (!lockedByFight && humanPresent(s, actor) && !standoffFor(s, other) &&
+        (sleeper.sleeping || sleeper.awake === false) && !sleeper.fate &&
+        (!controlledByHuman(s, other) || humanPresent(s, other))) {
+      const target = nameOf(other).replace(/^The /u, "the ");
+      const cost = sleeper.trust[actor] > 0 ? "−1 trust." : `${nameOf(other)} holds a grudge.`;
+      out.push({ ...offer("wake", actor, null, other,
+        `${nameOf(actor)} wakes ${target}. ${cost}`, [other]), label: "Wake" });
+    }
     const talks = !lockedByFight && talkOpen(s, actor, other);
     // A resident with a temperament is greeted (or woken) rather than asked
     // what it wants, and one that avoids standoffs cannot be threatened.
@@ -299,8 +307,7 @@ function readLegalActions(s, actor) {
             [other],
           ),
         );
-      // A sanctuary allows a threat but never an attack.
-      else if (!sanctuaries.includes(here)) {
+      else if (!sanctuaries.includes(here) || (facing && conflict.duel)) {
         const { text, label } = strikeWords(activeWeapon(s, actor), nameOf(actor), nameOf(other));
         const attack = offer("attack", actor, null, other, text, [other]);
         if (label) attack.label = label;
@@ -545,12 +552,16 @@ function readLegalActions(s, actor) {
       (!["ask", "trade", "accompany"].includes(a.kind) ||
       !residentAsleep(s, a.target)) && (a.ritual === "polynices" || shadeOnly(s, actor, a)),
   );
-  // A refused request lends its cards to the follow-up, only while both plays are legal.
-  if (lastPlay?.verb === "ask" && lastPlay.accepted === false) {
-    const ask = open.find((a) => a.kind === "ask" && a.item === lastPlay.itemId && a.target === lastPlay.targetId);
-    const threat = open.findIndex((a) => a.kind === "threaten" && a.target === lastPlay.targetId);
-    if (ask && threat >= 0 && priorRefusal(s, actor, ask)) {
-      open[threat] = threatOffer(actor, ask.target, ask.item, ask.cards);
+  // The refusal and its follow-up expire together, even after another turn.
+  if (controlledByHuman(s, actor) && !lockedByFight) {
+    for (const ask of open.filter(a => a.kind === "ask")) {
+      if (!priorRefusal(s, actor, ask)) continue;
+      const index = open.findIndex(a => a.kind === "threaten" && a.target === ask.target);
+      if (index < 0) continue;
+      const follow = threatOffer(actor, ask.target, ask.item, ask.cards);
+      if (here === "station") follow.duel = true;
+      if (open[index].cards.length) open.push(follow);
+      else open[index] = follow;
       ask.cards = [];
     }
   }

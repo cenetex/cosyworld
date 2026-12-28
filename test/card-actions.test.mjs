@@ -15,6 +15,7 @@ import { packDefinitions } from "../v2/card-game/pack-registry.mjs";
 import { isArcanum } from "../v2/card-game/world/arcana.mjs";
 import {
   createWorld,
+  decodeSave,
   encodeSave,
   legalActions,
   matchingActions,
@@ -72,7 +73,23 @@ describe("named card actions", () => {
     expect(kinds(world, [here])).toEqual(["wait"]);
     expect(playLabel(primary(world, ["vale"]))).toBe("Guard");
   });
-  it("does not escalate a successful Ask, old refusal, or protected encounter", () => {
+  it("keeps a refused flask contestable across turns without pulling in the Station crowd", () => {
+    const s = meeting();
+    s.actors.keeper.place = "station";
+    s.items.oil.holder = "keeper";
+    const refused = play(s, primary(s, ["keeper", "oil"])).state;
+    expect(refused.standoffs).toEqual([]);
+    const next = play(refused, legalActions(refused).find(a => a.kind === "wait")).state;
+    const challenge = primary(next, ["keeper", "oil"]);
+    expect(challenge).toMatchObject({ kind: "threaten", target: "keeper", item: "oil" });
+    const fighting = decodeSave(encodeSave(play(next, challenge).state));
+    expect(Object.keys(fighting.standoffs[0].resolve).sort()).toEqual(["keeper", "vale"]);
+    const attack = primary(fighting, ["keeper"]);
+    expect(attack.kind).toBe("attack");
+    expect(play(fighting, attack).ok).toBe(true);
+    expect(kinds(fighting, ["moth"])).not.toContain("attack");
+  });
+  it("does not escalate a successful Ask, resolved refusal, or protected encounter", () => {
     const world = meeting();
     world.items.bell.holder = "moth";
     const accepted = play(world, primary(world, ["bell"])).state;
@@ -82,7 +99,6 @@ describe("named card actions", () => {
     for (const change of [
       (s) => { s.actors.moth.trust.vale = 2; },
       (s) => { s.peaceUntil.moth = s.turn + 1; },
-      (s) => { s.log.push({ kind: "action", actorId: "vale", verb: "wait" }); },
       (s) => { s.log.findLast((e) => e.actorId === "vale" && e.verb === "ask").generated = true; },
       (s) => { s.log.findLast((e) => e.actorId === "vale" && e.verb === "ask").verb = "trade"; },
     ]) {

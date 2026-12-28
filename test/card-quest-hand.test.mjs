@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { isNight } from "../v2/card-game/level-tiers.mjs";
 import { questing } from "./helpers/first-quest.mjs";
-import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
+import { createWorld, legalActions, play, decodeSave, encodeSave } from "../v2/card-game/world.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
 import { besideOwners, previewRequest, notBehindOwners, questPile, createQuestTable, tableQuests } from "../v2/card-game/quest-hand.mjs";
+import { cardActions, playText } from "../v2/card-game/cards.mjs";
 import { pickedQuestAction } from "../v2/card-game/quest-action.mjs";
 import { learnTold } from "../v2/card-game/quest-learn.mjs";
 import { levelCards, questCards, offerWords, tarotBack } from "../v2/card-game/quest-card.mjs";
@@ -46,6 +47,23 @@ describe("the quest card behind a resident", () => {
     const other = [{ ...wait, sleep: true }, { ...wait, guards: true }, { ...wait, actor: "moth" }];
     expect(pickedQuestAction(quest, other)).toBeNull();
     expect(pickedQuestAction(quest, [...other, wait])).toMatchObject({ action: wait, tap: "Reveal" });
+  });
+
+  it("offers the same wake on the sleeper and the locked request, without playing either", () => {
+    const world = gathered();
+    const pip = world.actors.moth;
+    pip.sleeping = { place: pip.place, since: world.turn, until: world.turn + 5 };
+    pip.trust.vale = 2;
+    const entry = createQuestTable()(world, "vale", ["moth"]).find(e => e.quest?.talk);
+    expect(entry?.quest.lock).toBe("Asleep");
+    const { actions } = cardActions(world, ["moth"]);
+    expect(actions).toMatchObject([{ kind: "wake", target: "moth", label: "Wake" }]);
+    const pick = pickedQuestAction(entry.quest, legalActions(world));
+    expect(pick).toMatchObject({ action: actions[0], label: "Wake", title: playText(actions[0]) });
+    expect(pick.title).toMatch(/trust/i);
+    expect(pickedQuestAction(entry.quest, [])).toBeNull();
+    expect(pip.trust.vale).toBe(2);
+    expect(pip.sleeping).toBeDefined();
   });
 
   it("offers Talk only for the unheard resident and their legal conversation", () => {
@@ -191,6 +209,44 @@ describe("the player's quest cards in the hand", () => {
     expect(tableQuests(s, "vale", ["vale"]).filter(t => t.beside === "vale")).toHaveLength(3);
     expect(createQuestTable()(s, "vale", ["vale"])).toEqual([]);
   });
+});
+
+it("reveals the Gate Guard’s earned Help once and offers only incoming news after it", () => {
+  const guard = "greek-guard", wine = "greek-wine-skin", table = createQuestTable();
+  let world = enableMotives(createWorld({ seed: 13 }));
+  world.crossings["pond-greek-harbor"].discovered = true;
+  world.packs["greek-drama"].met[guard] = 0;
+  for (const id of ["vale", "moth", "keeper", guard]) world.actors[id].place = "station";
+  world.turn = world.revision = 25;
+  world.items[wine].holder = "vale";
+  world = play1(world, a => a.kind === "give" && a.item === wine && a.target === guard);
+  const cards = () => table(world, "vale", [guard]);
+  const reveal = () => {
+    const back = cards().find(c => !c.quest);
+    const pick = pickedQuestAction(previewRequest(back, "vale").quest, legalActions(world));
+    expect(pick.tap).toBe("Reveal");
+    world = play(world, pick.action).state;
+  };
+  expect(isNight(world)).toBe(true);
+  expect(world.actors[guard].want.step.with).toBe("greek-shipmaster");
+  reveal();
+  const help = { owner: guard, quest: { holderCard: "arcanum-4" } };
+  expect(cards()).toMatchObject([help]);
+  world = decodeSave(encodeSave(world));
+  expect(cards()).toMatchObject([help]);
+  const news = { kind: "item", subject: "bell", at: "pond", holder: null, teller: null, hops: 0, day: 0 };
+  world = structuredClone(world);
+  world.actors.vale.rumours = [news];
+  world.actors[guard].rumours = [];
+  expect(cards()).toMatchObject([help]);
+  world = structuredClone(world);
+  world.actors.vale.rumours = [];
+  world.actors[guard].rumours = [news];
+  expect(cards()).toMatchObject([help, { owner: guard, quest: null }]);
+  reveal();
+  expect(world.log.findLast(e => e.actorId === "vale" && e.verb === "talk").exchanged)
+    .toContainEqual(expect.objectContaining({ from: guard, to: "vale", cards: [expect.objectContaining({ id: "bell" })] }));
+  expect(cards()).toMatchObject([help]);
 });
 
 it("keeps the Vodník's lock alone until his pipe request can turn over", () => {

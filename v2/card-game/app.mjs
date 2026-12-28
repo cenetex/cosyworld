@@ -1401,7 +1401,7 @@ function commitAction(action, revision, renderedAt = -Infinity) {
   if (selectionBlocked()) return;
   if (renderedAt >= lastPlayAt && performance.now() - lastPlayAt < SETTLE_MS) return;
   if (playQueue.pending?.action.key === action.key) return;
-  if (questOpen && (action.kind === "talk" || (action.kind === "wait" && pickedQuest()?.unheard))) {
+  if (questOpen && !action.requestOwner && (["talk", "wake"].includes(action.kind) || (action.kind === "wait" && pickedQuest()?.unheard))) {
     questOpen = false;
     questFan = null;
     selectCards([action.target ?? placeHere()]);
