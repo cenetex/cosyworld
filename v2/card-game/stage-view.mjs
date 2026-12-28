@@ -653,11 +653,16 @@ export function createStageView({
       }),
     });
     const travel = shore.active();
+    // A rite plays over the 3D Hollow only once the play lands, not while a
+    // selected pairing previews the next painting.
+    const funeral = world.packs?.["greek-drama"]?.flags ?? {};
+    const performed = funeral["greek-burial-performed"] ? "buried" : funeral["greek-polynices-veiled"] ? "cloth" :
+      funeral["greek-polynices-anointed"] ? "oil" : "body";
     const rite = burial(painting, currentActor(world), world.run?.seed, roles,
-      travel || id !== "greek-polynices-hollow" || stage.hasAttribute("data-shore-walking") || reviewing || blind || dreamReader || sleepLight.hold ||
+      id !== "greek-polynices-hollow" || stage.hasAttribute("data-shore-walking") || reviewing || blind || dreamReader || sleepLight.hold ||
       cardIsCovered(id) || cardIsCovered(currentActor(world)) || trailDarkness >= 1 ||
       stage.matches('[data-combat="true"], [data-sleep]') ||
-      roles.some(a => cardIsCovered(a.id) || a.pose === "sleep" || drawnPortrait(a.id, false)), night);
+      roles.some(a => cardIsCovered(a.id) || a.pose === "sleep" || drawnPortrait(a.id, false)), night, travel && performed);
     const obscured = blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
       trailDarkness >= 1 || stage.dataset.combat === "true";
     castPortraits(models, rite || reviewing || obscured, id);
