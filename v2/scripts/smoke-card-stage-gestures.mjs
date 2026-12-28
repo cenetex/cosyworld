@@ -14,6 +14,7 @@ const browser = await chromium.launch({
     : ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
 });
 const world = createWorld({ opening: false, seed: 17 });
+world.crossings["pond-greek-harbor"].discovered = true;
 world.actors.vale.place = "pond";
 world.actors.vale.visited.push("pond");
 world.items.lamp.holder = "vale";
