@@ -570,7 +570,7 @@ pub(super) fn frame(
     let known: Vec<_> = known
         .into_iter()
         .filter_map(once)
-        .filter(|(_, text)| !custody::already_found(context, entity, text))
+        .filter(|(_, text)| !custody::irrelevant_hint(context, entity, text))
         .filter(|(section, text)| {
             if !(satisfied || stowed) || *section != Section::Facts {
                 return true;

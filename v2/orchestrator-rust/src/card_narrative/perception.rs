@@ -68,7 +68,20 @@ pub(super) fn append_blocks(
             .map(|text| (Section::Memories, text))
             .collect(),
     };
-    let plan = observations::light_plan(context, id);
+    let plan = if observations::lamp_full(context, id) {
+        let lit = context
+            .outcome
+            .as_ref()
+            .and_then(|o| o.observations.iter().find(|v| v.id == "lamp-flame"))
+            .is_some_and(|v| v.value);
+        Some(if lit {
+            "The lamp is lit and full."
+        } else {
+            "The lamp is full and unlit. It lights itself in dark rooms when carried in hand."
+        })
+    } else {
+        observations::light_plan(context, id)
+    };
     let directions = custody::facts(context, id)
         .into_iter()
         .chain(

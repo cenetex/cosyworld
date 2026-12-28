@@ -176,7 +176,10 @@ pub(super) fn visible_holder<'a>(
     .then_some(owner.id.as_str())
 }
 
-pub(super) fn already_found(context: &Context, entity: &Entity, text: &str) -> bool {
+pub(super) fn irrelevant_hint(context: &Context, entity: &Entity, text: &str) -> bool {
+    if text.starts_with("Oil flask: Full. Held with an empty ") {
+        return super::observations::lamp_full(context, &entity.id);
+    }
     let Some((_, label)) = text
         .strip_prefix("I can ask ")
         .and_then(|s| s.strip_suffix('.'))

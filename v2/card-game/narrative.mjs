@@ -1,4 +1,5 @@
 import { solarForm } from "./solar-forms.mjs";
+import { LAMP_ROOM_LIMIT } from "./lamp-room-fuel.mjs";
 import { houseOf, houses, soulBearer, spiritRequest, askPrice, firstLoafFacts, AJAX, firstTrust, aetherShade, ajaxOfferingReceipts, dreamAt, learningFacts, listenerDeal, knowledgeDisclosures, knowledgeFacts, nativeDisclosure, elysiumTalk, isElysiumModel, isLegacyElysiumLine, isLegacyElysiumSpeech, legacyElysiumName, validElysiumName, coordinateNarrative, coordinateTemperament, isCoordinateResident, expressionKind, validExpression, wantFact, wantHeard, BOARDY, boardyFacts, recitalContext, recitalFacts, hasMotives, motiveFacts, tastes, dialogueCast, sceneChanges, speechMemories, validReflection, saveReflection, locationWeather, profiles, entityActive, packEntity, packDefinitions, packFacts, packNarration, packPeople, packSceneFacts, observableStates, packOf, packThings, rumourWords, currentActor, addLog, carried, itemPlace, rootHolder, exits, nameOf, validateWorld, standoffFor, fightersOf, placeText, places, things, laneTalkFacts, sealedWays, REFUSED_VERBS, willingToGive, expects, hasSpace, isDoomCard, ownsGuardShield, packGiveChoice, canTrade, applyTalkDisclosure, controlledByHuman, residentAvatar, knownActors, wantOf, stepGoal, guardedFrom, hasTemperament, variantOf, reflectionDue, playedEntry, speechOccasions, heldItem, residentForm, fateTraits, canonicalFate, voiced, foresight, itemDesireOf, placeDesireOf, itemRoleKey, placeRoleKey, oathNarrativeFacts, wrathNarrativeFacts, odysseyNarrativeFacts, labyrinthNarrativeFacts, wantWords, sceneOf, drawnTo, asideWant, withReads } from "./rules.mjs";
 import { locationDaylight, nightLightDescription } from "./daylight.mjs";
 import { waySaid } from "./branch-ways.mjs";
@@ -99,6 +100,11 @@ export function turnOutcome(world, talkFrom = null) {
     actorIds.includes(last.targetId) && world.actors[last.targetId].place === here &&
     relevantItems.includes(last.itemId) && world.items[last.itemId].holder === last.targetId &&
     { requester: last.actorId, holder: last.targetId, item: last.itemId };
+  const observations = observableStates(world, [...actorIds, ...relevantItems]);
+  const lampFuel = observations.some(o => o.id === "lamp-flame") &&
+    Number.isInteger(world.items.lamp.fuelRooms) &&
+    visibleItem(world, currentActor(world), "lamp", here) &&
+    { charges: world.items.lamp.fuelRooms, capacity: LAMP_ROOM_LIMIT };
   const blindTalk = actorIds.includes(talkFrom) &&
     [currentActor(world), talkFrom].some(id => sensesOf(world, id).includes("blind"));
   return {
@@ -149,7 +155,8 @@ export function turnOutcome(world, talkFrom = null) {
       holder: world.items[id].holder,
       location: itemPlace(world, id),
     })),
-    observations: observableStates(world, [...actorIds, ...relevantItems]),
+    observations,
+    ...(lampFuel && { lampFuel }),
   };
 }
 

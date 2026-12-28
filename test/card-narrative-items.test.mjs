@@ -1,7 +1,9 @@
 import { expect, it } from "vitest";
+import { decodeSave } from "../v2/card-game/world.mjs";
 import { narrativeContext } from "../v2/card-game/narrative.mjs";
 import { createWorld, itemDesireOf, nameOf, registerContested, registerMaze } from "../v2/card-game/rules.mjs";
-import { act } from "./helpers/play.mjs";
+import { sharedContext } from "../v2/card-game/shared-narrator.mjs";
+import { act, reload } from "./helpers/play.mjs";
 
 function carryingLamp() {
   const world = createWorld({ opening: false, seed: 7 });
@@ -69,4 +71,54 @@ it("keeps a witnessed handoff once without replaying its item history", () => {
   expect(recipient).toHaveLength(1);
   expect(recipient[0]).toMatch(/^I witnessed /);
   expect(facts(next)).not.toContain(receipt);
+});
+
+it("keeps the lamp's charges distinct from its flame when a flask is refused", () => {
+  const w = carryingLamp();
+  w.actors.keeper.place = w.actors.moth.place = "station";
+  w.items.oil.holder = "keeper";
+  const ask = act(w, { kind: "ask", item: "oil", target: "keeper" });
+  const wait = reload(act(ask, "wait"));
+  expect(narrativeContext(wait).outcome.refusedAsk).toEqual({
+    requester: "vale", holder: "keeper", item: "oil",
+  });
+  for (const world of [ask, wait]) {
+    const shown = ["vale", "station", "keeper", "oil", "lamp", "moth"];
+    const local = narrativeContext(world, null, id => !shown.includes(id));
+    const shared = sharedContext({ world, revealed: shown });
+    for (const { outcome } of [local, shared]) {
+      expect(outcome.lampFuel).toEqual({ charges: 3, capacity: 3 });
+      expect(outcome.observations).toContainEqual({ id: "lamp-flame", value: false });
+    }
+  }
+});
+
+it("shares the visible charge count without revealing covered or stowed lamps", () => {
+  const w = carryingLamp();
+  w.items.lamp.holder = "moth";
+  w.actors.vale.heldItem = null;
+  w.actors.moth.place = "station";
+  w.actors.moth.heldItem = "lamp";
+  for (const charges of [0, 1, 2, 3]) {
+    Object.assign(w.items.lamp, { fuel: charges * 4, fuelRooms: charges, lit: false });
+    expect(narrativeContext(w).outcome.lampFuel).toEqual({ charges, capacity: 3 });
+  }
+  for (const covered of ["lamp", "moth", "station"])
+    expect(narrativeContext(w, null, id => id === covered).outcome.lampFuel).toBeUndefined();
+  w.actors.moth.heldItem = null;
+  expect(narrativeContext(w).outcome.lampFuel).toBeUndefined();
+  w.actors.moth.heldItem = "lamp";
+  w.actors.moth.place = "pond";
+  expect(narrativeContext(w).outcome.lampFuel).toBeUndefined();
+});
+
+it("waits for save migration before reporting legacy lamp charges", () => {
+  const w = carryingLamp();
+  const lamp = w.items.lamp;
+  delete lamp.fuelRooms;
+  delete lamp.fuelVisit;
+  delete lamp.fuelPlace;
+  lamp.fuel = 5;
+  expect(narrativeContext(w).outcome.lampFuel).toBeUndefined();
+  expect(narrativeContext(decodeSave(w)).outcome.lampFuel).toEqual({ charges: 2, capacity: 3 });
 });
