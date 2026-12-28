@@ -1,0 +1,14 @@
+{
+  "shapes": {
+    "rags-to-riches": ["rise", "rise", "rise"],
+    "tragedy": ["fall", "fall", "fall"],
+    "man-in-a-hole": ["hold", "fall", "rise"],
+    "icarus": ["rise", "overreach", "fall"],
+    "kishotenketsu": ["introduce", "develop", "twist", "reconcile"]
+  },
+  "holders": {
+    "badger": "rags-to-riches",
+    "greek-odysseus": "man-in-a-hole",
+    "ruby-high-indra": "icarus"
+  }
+}

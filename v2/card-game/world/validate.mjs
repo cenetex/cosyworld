@@ -60,6 +60,7 @@ import { validAjaxGrave } from "./ajax-grave.mjs";
 import { itemCapacity, rootHolder } from "./items.mjs";
 import { sensesFor } from "./senses.mjs";
 import { validOpened } from "./boxes.mjs";
+import { validShapes } from "./story-shapes.mjs";
 import { validArcana, validListenerEvent } from "./arcana.mjs";
 import { validPlaceMet } from "./offers.mjs";
 import { validPlaceCard } from "../quest-deck.mjs";
@@ -274,6 +275,7 @@ export function validateWorld(s) {
     conversations: () => validConversations(s, places),
     "held-items": () => validHeldItems(s),
     opened: () => validOpened(s),
+    shapes: () => validShapes(s),
     "place-met": () => validPlaceMet(s) && validPlaceCard(s),
     ecosystem: () => validEcosystem(s),
     mythic: () => s.mythic === undefined || (Boolean(s.mythic) && typeof s.mythic === "object" && !Array.isArray(s.mythic) &&
