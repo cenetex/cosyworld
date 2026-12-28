@@ -508,7 +508,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
 
   const skirts = [];
   const apron = nodes.some(node => node.name === "Apron.Thigh.L");
-  const robe = meshes[0].extras?.appearance?.cut === "peplos";
+  const robe = meshes[0].extras?.appearance?.cut === "peplos" || !!data.skins?.[0]?.extras?.hang?.long;
   const parts = [], breathe = breather();
   for (const part of meshes[0].primitives) {
     await breathe();

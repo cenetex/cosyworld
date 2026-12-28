@@ -136,6 +136,14 @@ export function hangingCloth(doc, skin) {
     }
     for (const [joint, thigh, ...at] of knees) hang([joint, ...at], thigh);
     for (const anchor of back) hang(anchor, hips, sweep);
+    if (resting && back.length && !rig.long) {
+      const [[left, a], [right, b]] = knees;
+      for (let k = 0; k < 16; k++) {
+        skin[16 * left + k] = skin[16 * a + k];
+        skin[16 * right + k] = skin[16 * b + k];
+        skin[16 * back[0][0] + k] = (skin[16 * a + k] + skin[16 * b + k]) / 2;
+      }
+    }
   };
 }
 

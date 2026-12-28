@@ -47,6 +47,7 @@ def hang(pattern, bones, weights, points, recipe, skirts, capes):
         "soles": [[index("Foot." + side), *SOLES[side]] for side in "LR"],
     }
     if not fitted:
+        extra["long"] = recipe["cut"] == "peplos" or bool(recipe.get("gown"))
         back = _child(pattern, "Hang.Back", hips, [-0.01, 1, 0])
         extra["back"] = [[back, -0.01, 1, 0]]
     if capes:
@@ -60,6 +61,9 @@ def hang(pattern, bones, weights, points, recipe, skirts, capes):
         np.add.at(full, (rows, bones[where]), weights[where])
         change(full, *points[where].T)
         ids = np.sort(np.argsort(-full, axis=1, kind="stable")[:, :4], axis=1)
+        for slot, thigh in enumerate(thighs):
+            row, at = np.nonzero(ids == thigh)
+            ids[row, at], ids[row, slot] = ids[row, slot], thigh
         best = np.take_along_axis(full, ids, 1)
         best /= best.sum(1, keepdims=True)
         bones[where] = np.where(best > 0, ids, 0)
