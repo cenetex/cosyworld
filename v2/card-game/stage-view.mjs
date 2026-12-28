@@ -68,7 +68,6 @@ export function fallbackDerivePerformance({ busy, beat, revealing, voice, holdUn
   };
 }
 
-// A cutscene line holds its shot until the player asks for the next one.
 export function createPerformanceSync({ read, apply, clock = () => performance.now(), later = setTimeout, scene = () => false }) {
   let holdUntil = 0, wasRevealing = false, timer = null, applied = null, spoke = null, released = null;
   const settle = (now) => {
