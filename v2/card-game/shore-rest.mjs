@@ -55,9 +55,11 @@ export function foldSkirt(apron, names, positions, joints) {
   const bone = apron ? "Apron.Thigh." : "Thigh.";
   const left = names.indexOf(bone + "L"), right = names.indexOf(bone + "R");
   const root = names.indexOf("Root");
+  const hung = new Set(names.flatMap((name, i) => /^Hang\.[LRB]/.test(name) ? i : []));
   const rows = [];
   for (let i = 0; i < positions.length / 3; i++) {
-    if (joints[4*i] === left || joints[4*i+1] === right) rows.push(i);
+    if (joints[4*i] === left || joints[4*i+1] === right ||
+      hung.size && joints.subarray(4*i, 4*i+4).some(id => hung.has(id))) rows.push(i);
   }
   if (!rows.length) return;
   const hem = rows.reduce((min, i) => Math.min(min, positions[3*i+1]), 1);

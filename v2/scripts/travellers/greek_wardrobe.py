@@ -551,6 +551,8 @@ def dress(body, metal, trim, recipe):
     if wrapped:
         hem[start + 2] = 0.95
     tags = {"fabric": woven, "loose": [], "apron": [], "wheels": {}, "hem": hem}
+    if wrapped:
+        tags["cape"] = [start + 2]
     if recipe.get("weave"):
         tags["borders"] = borders
     return tags

@@ -1,6 +1,6 @@
 import { breather } from "./shore-terrain.mjs";
 import { sculptDrapery } from "./render/drapery.mjs";
-import { secondaryMotion } from "./render/secondary.mjs";
+import { hangingCloth, secondaryMotion } from "./render/secondary.mjs";
 import { bendJoint } from "./shore-combat.mjs";
 import { foldSkirt, restPose } from "./shore-rest.mjs";
 import { faceWear, noseRows, portraitEnd, portraitView, shapePortrait } from "./render/face-view.mjs";
@@ -295,7 +295,8 @@ export async function shoreRig(gl, buffer, visitPart, height) {
   const { joints = [], inverseBindMatrices } = data.skins?.[0] ?? {};
   const bind = joints.length ? floats(inverseBindMatrices) : null;
   const skin = new Float32Array(joints.length * 16);
-  const secondary = data.skins?.[0] ? secondaryMotion(data, skin) : () => {};
+  const hang = hangingCloth(data, skin);
+  const secondary = data.skins?.[0] ? secondaryMotion(data, skin, hang) : () => {};
   const gait = data.skins?.[0]?.extras?.motion;
   const wheels = gait?.wheelContacts;
   const handle = gait?.grip ?? (wheels && { socket: "LampSocket", handleHeight: 0.273 });
@@ -804,6 +805,7 @@ export async function shoreRig(gl, buffer, visitPart, height) {
       }
     }
     joints.forEach((id, i) => product(world[id], bind.subarray(i*16, i*16+16), skin, i*16));
+    hang(0, !!rest || !!wheels);
     if (morphs.length) {
       let weights = rest?.weights ?? value(mesh, "weights", meshes[0].weights);
       if (!rest && (holding.empty || holding.palm)) weights = weights.with(-1, clasp);

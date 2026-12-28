@@ -42,7 +42,7 @@ def drop(trim, tags, gone):
 
     for name in ("hair", "metal", "plate", "cloth"):
         setattr(trim, name, moved(getattr(trim, name)))
-    for name in ("fabric", "hem", "apron", "strand"):
+    for name in ("fabric", "hem", "apron", "strand", "cape"):
         if name in tags:
             tags[name] = moved(tags[name])
     tags["loose"] = [(place[i], tag) for i, tag in tags["loose"] if i in place]

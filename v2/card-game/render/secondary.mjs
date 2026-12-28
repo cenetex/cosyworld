@@ -101,7 +101,45 @@ function drapePlait(skin, s, bend) {
   skin[16 * s.joint + 14] += 0.123 * bend;
 }
 
-export function secondaryMotion(doc, skin) {
+export function hangingCloth(doc, skin) {
+  const rig = doc.skins?.[0]?.extras?.hang;
+  if (!rig) return () => {};
+  const { hips, knees, soles, back = [] } = rig;
+  return (fold = 0, resting = false) => {
+    const h = 16 * hips;
+    let basis;
+    if (resting) basis = [0, 4, 8].map((k) => [...skin.subarray(h + k, h + k + 3)]);
+    else {
+      const [x, , z] = unit([skin[h + 8], 0, skin[h + 10]], [0, 0, 1]);
+      const size = length(skin.subarray(h + 4, h + 7));
+      basis = [[z * size, 0, -x * size], [0, size, 0], [x * size, 0, z * size]];
+    }
+    const feet = soles.map(([joint, ...at]) => point(skin, joint, at));
+    const floor = Math.min(...feet.map((foot) => foot[1]));
+    const middle = point(skin, hips, zero);
+    const trail = Math.max(...feet.map((foot) => dot(sub(middle, foot), basis[2]) / dot(basis[2], basis[2])));
+    const sweep = resting ? 0 : Math.min(.4, Math.max(0, trail - .12));
+    function hang([joint, x, y, z], held, shear = 0) {
+      const at = point(skin, held, [x, y, z]);
+      const [a, b, c] = basis;
+      const drop = resting ? 1 : Math.max(.2, Math.min(1, (at[1] - floor) / (y * b[1])));
+      for (let k = 0; k < 3; k++) {
+        const i = 16 * joint + k;
+        skin[i] = a[k];
+        skin[i + 4] = b[k] * drop + c[k] * shear;
+        skin[i + 8] = c[k];
+        skin[i + 12] = at[k] - x * a[k] - y * (b[k] * drop + c[k] * shear) - z * c[k];
+      }
+      if (fold)
+        for (let k = 0; k < 16; k++)
+          skin[16 * joint + k] += fold * (skin[16 * held + k] - skin[16 * joint + k]);
+    }
+    for (const [joint, thigh, ...at] of knees) hang([joint, ...at], thigh);
+    for (const anchor of back) hang(anchor, hips, sweep);
+  };
+}
+
+export function secondaryMotion(doc, skin, hang = () => {}) {
   const apron = doc.skins[0].extras?.apronFit;
   const springs = (doc.skins[0].extras?.secondary ?? []).map((def) => ({
     ...def,
@@ -111,6 +149,7 @@ export function secondaryMotion(doc, skin) {
   }));
   return (dt, enabled, reset) => {
     const bend = apron ? fitApron(skin, apron) : 0;
+    if (apron) hang(Math.min(1, 4 * bend));
     const restart = reset || !enabled || !(dt >= 0 && dt <= 0.1);
     const steps = restart ? 0 : Math.ceil(dt * 120);
     const h = steps ? dt / steps : 0;
