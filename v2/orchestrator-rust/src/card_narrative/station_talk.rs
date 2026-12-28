@@ -1289,7 +1289,7 @@ mod tests {
         for visible in [false, true] {
             c.outcome.as_mut().unwrap().avatars[0].held_item = visible.then(|| "lamp".into());
             assert_eq!(
-                custody::already_found(&c, &c.entities[3], "I can ask Vale where to find Lamp."),
+                custody::irrelevant_hint(&c, &c.entities[3], "I can ask Vale where to find Lamp."),
                 visible
             );
             for (fact, needs) in [("Has oil; unlit.", false), ("Empty; unlit.", true)] {
