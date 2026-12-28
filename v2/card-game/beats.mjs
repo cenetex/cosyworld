@@ -191,6 +191,8 @@ export function actionCaption(
             : `${a} staggered in from ${nameOf(entry.fromLocationId)}.`,
         );
       return null;
+    case "wake":
+      return caption("☀", entry.text);
     case "threaten":
       return caption(
         "⚔",

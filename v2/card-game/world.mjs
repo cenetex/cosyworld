@@ -580,7 +580,7 @@ import {
   residentRound,
   rest,
   wakeResident,
-  wakeSleepers,
+  wakeSleeper, wakeSleepers,
   wakeUp,
   wantPlace,
   witnessesAt,
@@ -656,12 +656,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   if (a.kind === "drop" && !a.item) {
     if (a.tarot !== undefined) discardTarot(s, a.actor, a.tarot);
     else dropQuest(s, a.actor, a.quest ?? 0);
-    addLog(s, "World", a.text, {
-      kind: "action",
-      actorId: a.actor,
-      verb: a.kind,
-      witnesses,
-    });
+    addLog(s, "World", a.text, { kind: "action", actorId: a.actor, verb: a.kind, witnesses });
     return;
   }
   if (a.kind === "talk" && a.phase === "hear-shade") return hearShade(s, a, here, witnesses, addLog);
@@ -678,7 +673,6 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
     const text = sign
       ? choiceText(applyPackChoice(s, sign, { mode: "wait" }), a.actor)
       : a.text;
-    // The player's wait is a committed play like any other.
     if (learningStart || sign || a.actor === currentActor(s)) {
       addLog(s, "World", text, {
         kind: "action",
@@ -697,7 +691,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   const usefulGift =
     a.kind === "give" && !returningLamp &&
     (valueOf(s, a.target, a.item) >= 5 || needed(s, a.target, a.item));
-  let text = a.text;
+  let text = a.text, woke = false;
   let topicChoice = null;
   let requestAccepted = false, chosen = false;
   let sharedWith = [];
@@ -741,8 +735,8 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
         defender: a.target,
         location: here,
         item: a.item,
-        opened: s.turn,
-        answered: false,
+        opened: s.turn, answered: false,
+        ...(a.duel ? { duel: true } : {}),
         resolve: { [a.actor]: 4, [a.target]: 4 },
         guarding: { [a.actor]: false, [a.target]: false },
         struck: { [a.actor]: false, [a.target]: false },
@@ -836,6 +830,11 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
           text += ` ${nameOf(id)} wakes.`;
       soundFixture(s, a.fixture);
       break;
+    case "wake":
+      wakeSleeper(s, a.target, { addLog, wantAPI });
+      wakeByVoice(s, a.target);
+      woke = true;
+      break;
     case "talk": {
       const turn = s.turn - 1, told = packTalkChoice(s, a, { turn });
       if (told?.topicId) topicChoice = told;
@@ -849,6 +848,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       }
       elysiumModel = elysiumTalkTarget(s, a.actor, a.target);
       const woken = wakeByVoice(s, a.target), roused = wakeResident(s, a.target);
+      woke = Boolean(woken || roused);
       if (woken) text += ` ${woken}`;
       else if (roused) text += ` ${nameOf(a.target)} wakes.`;
       hearShades(s, a.actor, a.target);
@@ -947,7 +947,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
       meetsItemWant(s, a.target, a.item, { ...a, accepted: true }),
     handover,
   );
-  recordReaction(s, a, witnesses, requestAccepted, s.log.at(-1));
+  recordReaction(s, a, witnesses, requestAccepted, event, woke);
   wrongedBy(s, a, s.log.at(-1));
   const repair =
     answer &&
@@ -1035,7 +1035,7 @@ function performPlay(s, a, round = null, settle = [], hands = handSnapshot(s), s
   for (const traveler of [a.actor, ...led, ...followed, arrival?.actorId])
     if (traveler && s.actors[traveler].place !== here) scatterElysiumToken(s, traveler);
   recordFirstLoaf(s, event);
-  return decision ? settleGiftChoice(s, a, settled, wantAPI(s), addLog) : invitation ? a.target : null;
+  return decision ? settleGiftChoice(s, a, settled, wantAPI(s), addLog) : invitation || woke ? a.target : null;
 }
 let sleepTicking = false;
 export function play(
@@ -1151,7 +1151,7 @@ export function play(
   if (
     dwellRule.on &&
     controlledByHuman(next, actor) &&
-    ["talk", "ask", "give", "trade", "accompany"].includes(exact.kind) &&
+    ["wake", "talk", "ask", "give", "trade", "accompany"].includes(exact.kind) &&
     exact.target &&
     exact.target !== actor &&
     !controlledByHuman(next, exact.target) &&

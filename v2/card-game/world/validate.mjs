@@ -96,6 +96,7 @@ export const LAMP_FUEL = 12;
 export const GENERATED_LOG_LIMIT = 100;
 export const WAKE_REASONS = [
   "chose",
+  "voice",
   "moved",
   "lamp",
   "dry",
@@ -340,6 +341,7 @@ export function validateWorld(s) {
       !Number.isSafeInteger(c.opened) ||
       c.opened < 1 ||
       c.opened > s.turn ||
+      (c.duel !== undefined && (c.duel !== true || c.location !== "station" || !c.item || Object.keys(c.resolve ?? {}).length !== 2)) ||
       !validThreatSource(s, c)
     )
       fail("standoff");
@@ -550,6 +552,7 @@ export function validateWorld(s) {
     "eat",
     "cover",
     "talk",
+    "wake",
     "wait",
     "trade",
     "accept",

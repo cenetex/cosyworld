@@ -6,9 +6,7 @@ import { POLYNICES } from "./polynices-ritual.mjs";
 import { LISTENER } from "./arcana-record.mjs";
 import { knowsFact, questFactId } from "../knowledge.mjs";
 import { packPlaces, packTalkChoice } from "../pack-registry.mjs";
-import { hasTemperament } from "../pack-rules.mjs";
 import { ownerWant } from "../quest-call.mjs";
-import { residentAsleep } from "../resident-sleep.mjs";
 import { questsOf } from "../want.mjs";
 import { revealed } from "../want-talk.mjs";
 import { earnedTalk, talkedDirectly } from "../conversation.mjs";
@@ -36,8 +34,7 @@ function storyBeat(s, actor, other) {
 }
 
 export function talkLock(s, actor, other) {
-  // A resident with a temperament is greeted, or woken, by voice.
-  if (residentAsleep(s, other) && !hasTemperament(other)) return "Asleep";
+  if (s.actors[other]?.sleeping) return "Asleep";
   const here = s.actors[actor]?.place;
   const shade = [actor, other].some((id) => s.actors[id]?.fate || id === POLYNICES || id === LISTENER);
   if (isNight(s) && !packPlaces[here] && controlledByHuman(s, actor) && !shade && !pathIsLit(s, here))
