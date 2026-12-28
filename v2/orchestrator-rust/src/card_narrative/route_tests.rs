@@ -768,14 +768,17 @@ async fn ready_public_lines_survive_a_slow_first_voice() {
 }
 
 #[tokio::test]
-async fn observable_claims_are_flagged_and_published() {
+async fn unsupported_flame_is_retried_before_publication() {
     let seen = Arc::new(Mutex::new(Vec::<Value>::new()));
     let tries = Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let count = tries.clone();
     let provider = plain_provider(seen.clone(), move |_, stem| {
         if stem == "Vale:" {
-            count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-            "The lamp burns now.".into()
+            if count.fetch_add(1, std::sync::atomic::Ordering::SeqCst) == 0 {
+                "The lamp burns now.".into()
+            } else {
+                "The lamp is unlit.".into()
+            }
         } else {
             stem_reply(stem)
         }
@@ -800,8 +803,8 @@ async fn observable_claims_are_flagged_and_published() {
     )
     .await
     .unwrap();
-    assert_eq!(tries.load(std::sync::atomic::Ordering::SeqCst), 1);
-    assert_eq!(result["entries"][0]["text"], "The lamp burns now.");
+    assert_eq!(tries.load(std::sync::atomic::Ordering::SeqCst), 2);
+    assert_eq!(result["entries"][0]["text"], "The lamp is unlit.");
     assert!(transcript(&c, &c.entities[0], Part::Line).contains("unlit"));
     let requests = seen.lock().unwrap();
     let vale: Vec<_> = requests
@@ -809,7 +812,8 @@ async fn observable_claims_are_flagged_and_published() {
         .filter(|request| stem_of(request) == "Vale:")
         .map(|request| turn_of(request, "assistant"))
         .collect();
-    assert!(vale[0].contains("unlit"));
+    assert_eq!(vale.len(), 2);
+    assert!(vale.iter().all(|v| v.contains("unlit")));
     server.abort();
 }
 

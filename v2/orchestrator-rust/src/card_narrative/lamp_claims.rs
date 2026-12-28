@@ -161,6 +161,9 @@ mod tests {
                 let check = Check::new(&c, entity, Part::Line);
                 assert_eq!(lamp_full(&c, speaker), !legacy);
                 for bad in [
+                    "The keeper keeps it. The lamp stays alight. I will wait elsewhere.",
+                    "The lamp burns.",
+                    "The glass is hot.",
                     "Then the lamp shall remain dark.",
                     "Then the lamp shall burn dry.",
                     "Without that flask, the lamp stays dark.",
@@ -169,12 +172,11 @@ mod tests {
                 ] {
                     for finished in [false, true] {
                         let reply = check.for_publication(bad, finished);
-                        assert_eq!(reply, Err("lamp fuel"), "{speaker}: {bad}");
+                        assert_eq!(reply, Err("observable_state"), "{speaker}: {bad}");
                     }
                 }
                 let retry = |reason| check.system_for_attempt("Scene.", Some(reason));
-                assert_ne!(retry("lamp fuel"), "Scene.");
-                assert_eq!(retry("observable_state"), "Scene.");
+                assert_ne!(retry("observable_state"), "Scene.");
                 for good in [
                     "The lamp is unlit.",
                     "The lamp won't burn dry.",
@@ -187,6 +189,18 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn the_same_charges_support_a_lit_lamp_when_the_flame_is_observed() {
+        let mut c = refusal();
+        c.outcome.as_mut().unwrap().observations[0].value = true;
+        c.entities[2].facts = vec!["Has oil; lit.".into()];
+        let check = Check::new(&c, entity(&c, "keeper"), Part::Line);
+        assert!(check
+            .for_publication("The lamp stays alight.", true)
+            .is_ok());
+        assert!(check.for_publication("The lamp burns.", true).is_ok());
     }
 
     #[test]

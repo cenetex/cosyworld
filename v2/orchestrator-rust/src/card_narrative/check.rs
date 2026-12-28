@@ -50,17 +50,11 @@ impl<'a> Check<'a> {
             return format!("{system} Stay with the current request. Leave other belongings out.")
                 .into();
         }
-        if self.part == Part::Line && !self.context.channel && rejection == Some("lamp fuel") {
-            return format!("{system} React to the decision. Leave fuel and future events out.")
-                .into();
-        }
         if self.part != Part::Line
             || self.context.channel
-            || self
-                .context
-                .outcome
-                .as_ref()
-                .is_none_or(|o| o.card.kind != "talk" && rejection != Some("custody"))
+            || self.context.outcome.as_ref().is_none_or(|o| {
+                o.card.kind != "talk" && !matches!(rejection, Some("custody" | "observable_state"))
+            })
         {
             return system.into();
         }
@@ -224,36 +218,23 @@ impl<'a> Check<'a> {
         {
             return Err("card subject");
         }
-        if self.part == Part::Line
+        let avatar = kind(&self.entity.id, "avatar");
+        let spoken = self.part == Part::Line
             && !self.context.channel
-            && kind(&self.entity.id, "avatar")
-            && self.expression == expression::Mode::Speech
-            && self
-                .context
-                .outcome
-                .as_ref()
-                .is_some_and(|o| o.card.kind != "talk")
-            && !observations::fuel_matches(&result.0, self.context, &self.entity.id)
-        {
-            return Err("lamp fuel");
-        }
-        if self.part == Part::Line
-            && !self.context.channel
-            && !kind(&self.entity.id, "avatar")
+            && (!avatar || self.expression == expression::Mode::Speech);
+        if spoken
             && (result.1.contains(&"observable_state")
-                || !observations::talk_matches(&result.0, self.context, &self.entity.id))
+                || !observations::speech_matches(&result.0, self.context, &self.entity.id))
         {
             return Err("observable_state");
         }
-        if self.part == Part::Line
-            && !self.context.channel
+        if spoken
+            && avatar
             && self
                 .context
                 .outcome
                 .as_ref()
                 .is_some_and(|o| o.card.kind == "talk")
-            && kind(&self.entity.id, "avatar")
-            && self.expression == expression::Mode::Speech
         {
             if self.entity.poem.is_none() && result.0.trim_end().ends_with(',') {
                 return Err("talk narration");
@@ -608,7 +589,7 @@ impl<'a> Check<'a> {
             {
                 return Err("repeat");
             }
-            if !observations::talk_matches(&kept, self.context, &self.entity.id) {
+            if !observations::speech_matches(&kept, self.context, &self.entity.id) {
                 return Err("observable_state");
             }
             if !promise::kept(&kept, self.context, &self.entity.id) {

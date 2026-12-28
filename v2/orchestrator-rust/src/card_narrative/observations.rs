@@ -401,8 +401,10 @@ fn assumes_flame(text: &str, heard: Option<&str>, in_hand: bool, own: bool) -> b
                                 after.first(),
                                 Some(&("is" | "feels" | "remains" | "seems"))
                             ));
-                let illuminates = matches!(*state, "lights" | "illuminates" | "glows" | "shines")
-                    && !after.starts_with(&["itself"]);
+                let illuminates = matches!(
+                    *state,
+                    "lights" | "illuminates" | "glows" | "shines" | "burns"
+                ) && !after.starts_with(&["itself"]);
                 let appears = before.last() == Some(&"flame")
                     && matches!(
                         *state,
@@ -730,7 +732,7 @@ fn redundant_fuel_plan(text: &str, context: &Context, speaker: &str) -> bool {
     })
 }
 
-pub(super) fn fuel_matches(text: &str, context: &Context, speaker: &str) -> bool {
+fn fuel_matches(text: &str, context: &Context, speaker: &str) -> bool {
     if flask_full(context, speaker) && lamp_claims::empty_flask(text) {
         return false;
     }
@@ -819,7 +821,7 @@ fn heard<'a>(context: &'a Context, speaker: &str) -> Option<&'a str> {
         .map(|line| line.text.as_str())
 }
 
-pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool {
+pub(super) fn speech_matches(text: &str, context: &Context, speaker: &str) -> bool {
     if unsupported_item_condition(text, context, speaker) || !fuel_matches(text, context, speaker) {
         return false;
     }
@@ -1071,16 +1073,16 @@ mod tests {
             assert!(check.verdict(line, true).is_ok(), "{line}");
         }
         scene.covered.push("lamp".into());
-        assert!(talk_matches("Light the lamp.", &scene, "vale"));
+        assert!(speech_matches("Light the lamp.", &scene, "vale"));
         scene.covered.clear();
         scene.outcome.as_mut().unwrap().observations[0].value = false;
-        assert!(talk_matches("Light the lamp.", &scene, "vale"));
-        assert!(!talk_matches("The lamp is burning.", &scene, "moth"));
+        assert!(speech_matches("Light the lamp.", &scene, "vale"));
+        assert!(!speech_matches("The lamp is burning.", &scene, "moth"));
         scene.speakers = vec!["vale".into(), "moth".into()];
         let keep = "Good. Keep it lit.";
-        assert!(!talk_matches(keep, &scene, "vale"));
+        assert!(!speech_matches(keep, &scene, "vale"));
         let reply = super::super::conversation::with_line(&scene, "vale", keep).unwrap();
-        assert!(!talk_matches(
+        assert!(!speech_matches(
             "I’ll keep it lit, Vale—warm light suits me.",
             &reply,
             "moth"
@@ -1091,20 +1093,20 @@ mod tests {
             "Keep it steady.",
             "Keep the room lit.",
         ] {
-            assert!(talk_matches(line, &scene, "vale"), "{line}");
+            assert!(speech_matches(line, &scene, "vale"), "{line}");
         }
         let mut hidden = scene.clone();
         hidden.covered.push("lamp".into());
-        assert!(talk_matches(keep, &hidden, "vale"));
+        assert!(speech_matches(keep, &hidden, "vale"));
         hidden.covered.push("cloth".into());
-        assert!(!talk_matches(
+        assert!(!speech_matches(
             "The Black cloth is damp, Pip.",
             &hidden,
             "vale"
         ));
         let mut lit = scene.clone();
         lit.outcome.as_mut().unwrap().observations[0].value = true;
-        assert!(talk_matches(keep, &lit, "vale"));
+        assert!(speech_matches(keep, &lit, "vale"));
         for line in [
             "What do you see in the lamp-lit dark, Pip?",
             "Shall we follow that lamp‑lit path?",
@@ -1117,8 +1119,8 @@ mod tests {
             "Keep the flame from going out.",
             "Don't let that lamp go out.",
         ] {
-            assert!(!talk_matches(line, &scene, "vale"), "{line}");
-            assert!(talk_matches(line, &lit, "vale"), "{line}");
+            assert!(!speech_matches(line, &scene, "vale"), "{line}");
+            assert!(speech_matches(line, &lit, "vale"), "{line}");
         }
         for line in [
             "Is the lamp lit, Pip?",
@@ -1133,7 +1135,7 @@ mod tests {
             "Did the flame go out?",
             "Leave the lamp here. Let Pip go out.",
         ] {
-            assert!(talk_matches(line, &scene, "vale"), "{line}");
+            assert!(speech_matches(line, &scene, "vale"), "{line}");
         }
         let c = super::super::conversation::with_line(
             &scene,
@@ -1227,23 +1229,23 @@ mod tests {
             "I still need oil and a light before I can use the Lamp.",
             "The lamp's out of oil.",
         ] {
-            assert!(!talk_matches(line, &c, "moth"), "{line}");
+            assert!(!speech_matches(line, &c, "moth"), "{line}");
         }
         for line in [
             "Does the lamp need oil?",
             "I need spare oil for the lamp.",
             "The lamp has oil.",
         ] {
-            assert!(talk_matches(line, &c, "moth"), "{line}");
+            assert!(speech_matches(line, &c, "moth"), "{line}");
         }
-        assert!(talk_matches("I need oil first.", &c, "moth"));
+        assert!(speech_matches("I need oil first.", &c, "moth"));
         let question = "Fine, I'll keep it. Are you going to light that Lamp or not?";
         let next = super::super::conversation::with_line(&c, "vale", question).unwrap();
-        assert!(!talk_matches("Not yet, I need oil first.", &next, "moth"));
-        assert!(talk_matches("I need oil for the journey.", &next, "moth"));
+        assert!(!speech_matches("Not yet, I need oil first.", &next, "moth"));
+        assert!(speech_matches("I need oil for the journey.", &next, "moth"));
         let trade = "Would you like me to trade the black cloth to the keeper for the oil flask?";
-        assert!(talk_matches(trade, &c, "vale"));
-        assert!(!talk_matches(trade, &c, "moth"));
+        assert!(speech_matches(trade, &c, "vale"));
+        assert!(!speech_matches(trade, &c, "moth"));
         c.entities[0].desire.as_mut().unwrap().items.clear();
         let outcome = c.outcome.as_mut().unwrap();
         outcome.avatars[2].location = "station".into();
@@ -1264,7 +1266,7 @@ mod tests {
             "Yes, please—the oil flask is with the keeper, and the black cloth should get it. I’d still need the lamp lit afterward.",
         ] {
             for speaker in ["moth", "vale"] {
-                assert!(!talk_matches(line, &c, speaker), "{line}");
+                assert!(!speech_matches(line, &c, speaker), "{line}");
             }
         }
         for line in [
@@ -1279,27 +1281,31 @@ mod tests {
             "Would you trade the lamp for my cloth?",
             "Could you get some spare oil for later?",
         ] {
-            assert!(talk_matches(line, &c, "vale"), "{line}");
+            assert!(speech_matches(line, &c, "vale"), "{line}");
         }
         let next =
             super::super::conversation::with_line(&c, "vale", "Will you fill the lamp?").unwrap();
-        assert!(!talk_matches(
+        assert!(!speech_matches(
             "I'll fill it once it's dark, not now.",
             &next,
             "moth"
         ));
         c.entities[2].facts.clear();
-        assert!(talk_matches(trade, &c, "vale"));
+        assert!(speech_matches(trade, &c, "vale"));
         c.entities[2].facts = vec!["Running low on oil; unlit.".into()];
-        assert!(talk_matches(trade, &c, "vale"));
+        assert!(speech_matches(trade, &c, "vale"));
         c.entities[2].facts = vec!["Empty; unlit.".into()];
-        assert!(talk_matches(trade, &c, "vale"));
-        assert!(!talk_matches("The lamp has oil.", &c, "vale"));
-        assert!(talk_matches("The lamp needs oil.", &c, "moth"));
-        assert!(talk_matches("Will you fill the lamp with oil?", &c, "moth"));
+        assert!(speech_matches(trade, &c, "vale"));
+        assert!(!speech_matches("The lamp has oil.", &c, "vale"));
+        assert!(speech_matches("The lamp needs oil.", &c, "moth"));
+        assert!(speech_matches(
+            "Will you fill the lamp with oil?",
+            &c,
+            "moth"
+        ));
         c.entities[2].facts = vec!["Has oil; unlit.".into()];
         c.covered.push("lamp".into());
-        assert!(talk_matches(trade, &c, "vale"));
+        assert!(speech_matches(trade, &c, "vale"));
         assert!(lamp_oil(&c, "moth").is_none());
     }
 

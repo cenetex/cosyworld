@@ -101,7 +101,7 @@ impl Miss {
         match reason {
             "empty" => Self::Failed,
             "repeat" | "refused gift" | "custody" | "talk narration" | "observable_state"
-            | "lamp fuel" | "card subject" | "atmosphere" => Self::RetryableResponse(Some(reason)),
+            | "card subject" | "atmosphere" => Self::RetryableResponse(Some(reason)),
             _ => Self::Blocked,
         }
     }
