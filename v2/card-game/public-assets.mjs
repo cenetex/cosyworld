@@ -555,6 +555,8 @@ const files = [
   "world/ranker-weights.json",
   "world/live-neural.mjs",
   "world/ecosystem.mjs",
+  "world/story-shapes.mjs",
+  "world/story-shapes.json",
   "world/home.mjs",
   "world/offers.mjs",
   "world/level-quest.mjs",
