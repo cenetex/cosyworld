@@ -1033,12 +1033,12 @@ mod tests {
             vale,
             "It lights itself when you hold it in the dark. Ready?"
         ));
-        assert!(!observations::talk_matches(
+        assert!(!observations::speech_matches(
             "I’d like to check if the lamp’s unlit because it’s out of oil.",
             &next,
             "vale"
         ));
-        assert!(observations::talk_matches(
+        assert!(observations::speech_matches(
             "What if the lamp runs out of oil later?",
             &next,
             "vale"
@@ -1301,7 +1301,7 @@ mod tests {
                     "Needs more oil.",
                 ] {
                     assert_eq!(
-                        observations::talk_matches(answer, &c, "moth"),
+                        observations::speech_matches(answer, &c, "moth"),
                         visible && needs,
                         "{answer}"
                     );
@@ -1310,10 +1310,10 @@ mod tests {
                 assert_eq!(prompt.contains("can't see the lamp"), !visible);
                 assert_eq!(prompt.contains("oil"), visible);
                 assert_eq!(
-                    observations::talk_matches("It has oil.", &c, "moth"),
+                    observations::speech_matches("It has oil.", &c, "moth"),
                     visible && !needs
                 );
-                assert!(observations::talk_matches("I can't tell.", &c, "moth"));
+                assert!(observations::speech_matches("I can't tell.", &c, "moth"));
             }
         }
     }
@@ -1356,7 +1356,7 @@ mod tests {
         let before = focus(&c, &c.entities[3], "vale");
         c.entities[2].facts = vec!["Empty; unlit.".into()];
         assert_eq!(before, focus(&c, &c.entities[3], "vale"));
-        assert!(observations::talk_matches(
+        assert!(observations::speech_matches(
             "Could you find oil for the lamp?",
             &c,
             "moth"
