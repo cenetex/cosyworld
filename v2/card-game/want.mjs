@@ -65,6 +65,7 @@ import { recalled, validRecall } from "./quest-recall.mjs";
 import { isContestedTarget } from "./world/mythic-oaths.mjs";
 import { ransomOf, vengeanceOf } from "./world/mythic-wrath.mjs";
 import { homeAnchorOf } from "./world/mythic-odyssey.mjs";
+import { shapeBeat } from "./world/story-shapes.mjs";
 
 export const WANT_KINDS = ["item", "place", "person", "connect"];
 // A want may name a verb beyond the kind's own (hold, be at, talk). State
@@ -1019,6 +1020,7 @@ function commitMet(s, id, api, met, held = null, { openedBox = false } = {}) {
     grantTieredLevels(s, id, questTierOf(s, want, owner === id ? null : owner));
   }
   a.metTurn = s.turn;
+  if (!traveler) shapeBeat(s, id);
   tickDoom(s, id);
   if (want.step?.verb === "give" && s.actors[want.step.to]) a.gift = want.step.to;
   rivalCurse(s, id, want);
@@ -1064,6 +1066,7 @@ function giveUp(s, actor, api) {
   const a = s.actors[actor],
     want = a.want;
   a.gaveUp = { target: want.target, turn: s.turn };
+  shapeBeat(s, actor);
   setWant(a, nextWant(s, actor, api, want));
 }
 const asleep = (s, id, want, api) =>

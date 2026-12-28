@@ -7,6 +7,7 @@ import { packOf, packPeople, packPlaces, packThings } from "../pack-registry.mjs
 import { arcanaLevel } from "./arcana-record.mjs";
 import { hostile } from "./factions.mjs";
 import { rootHolder } from "./items.mjs";
+import { shapeOrder } from "./story-shapes.mjs";
 import { kingOf, rivalries } from "./office-authority.mjs";
 import { FACTION_BRAIN_IDS, defaultDesireRankerSlot, registerDefaultDesireRanker } from "./social-schema.mjs";
 
@@ -196,6 +197,7 @@ export function rankDesire(s, entityKind, entityId, candidates, hook = getDesire
     scored[i] = { c, score, tie };
   }
   scored.sort((a, b) => b.score - a.score || a.tie - b.tie);
+  if (entityKind === "avatar") shapeOrder(s, entityId, scored, selfTier);
   let pick = scored[0];
   if (entityKind === "avatar" && scored.length > 1) {
     const k = Math.min(3, scored.length);

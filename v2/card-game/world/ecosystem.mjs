@@ -12,6 +12,7 @@ import { filterOathCandidates, settleMythicOaths } from "./mythic-oaths.mjs";
 import { settleMythicWrath } from "./mythic-wrath.mjs";
 import { filterOdysseyCandidates, settleMythicOdyssey } from "./mythic-odyssey.mjs";
 import { settleMythicLabyrinth, threadDesireForItem, tributeDesireForPlace } from "./mythic-labyrinth.mjs";
+import { shapeLean } from "./story-shapes.mjs";
 
 const DONE_LIMIT = 12;
 const TREASURE_LIMIT = 512;
@@ -595,7 +596,7 @@ export function pickWeightedWant(s, actor, pool, roll) {
   if (hook) { const chosen = rankDesire(s, "avatar", actor, active, hook, roll); if (chosen) return chosen.entry; }
 
   let total = 0;
-  const weights = new Array(active.length);
+  const weights = new Array(active.length), leanOf = shapeLean(s, actor, actorTier);
   for (let i = 0; i < active.length; i++) {
     const c = active[i];
     let w = 1 << Math.min(5, c.tier);
@@ -603,6 +604,7 @@ export function pickWeightedWant(s, actor, pool, roll) {
     if (c.worldNovel) w *= 2;
     if (!atTier.length && c.nearTierUp) w *= 3;
     if (c.kind === "item" && packThings[c.target]?.startLevel >= 6) w *= 2;
+    if (leanOf?.(c) > 0) w *= 2;
     weights[i] = w;
     total += w;
   }
