@@ -1,4 +1,6 @@
 use super::Context;
+#[path = "lamp_claims.rs"]
+mod lamp_claims;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{collections::BTreeSet, sync::OnceLock};
@@ -135,11 +137,28 @@ pub(super) enum Oil {
     Present,
 }
 
+fn sees_lamp(context: &Context, speaker: &str) -> bool {
+    super::custody::visible_item(context, speaker, "lamp")
+        && (super::custody::hand_item(context, speaker) == Some("lamp")
+            || !context
+                .entities
+                .iter()
+                .any(|e| e.id == speaker && !e.senses.is_empty()))
+}
+
+pub(super) fn lamp_full(context: &Context, speaker: &str) -> bool {
+    context
+        .outcome
+        .as_ref()
+        .and_then(|o| o.lamp_fuel)
+        .is_some_and(|f| f.charges > 0 && f.charges == f.capacity)
+        && sees_lamp(context, speaker)
+}
+
 pub(super) fn lamp_oil(context: &Context, speaker: &str) -> Option<Oil> {
-    if !super::custody::visible_item(context, speaker, "lamp") {
-        return None;
-    }
-    oil_fact(context, speaker)
+    sees_lamp(context, speaker)
+        .then(|| oil_fact(context, speaker))
+        .flatten()
 }
 
 pub(super) fn stowed_lamp(context: &Context, speaker: &str) -> bool {
@@ -175,6 +194,13 @@ pub(super) fn stowed_lamp(context: &Context, speaker: &str) -> bool {
 }
 
 fn oil_fact(context: &Context, speaker: &str) -> Option<Oil> {
+    if let Some(fuel) = context.outcome.as_ref().and_then(|o| o.lamp_fuel) {
+        return Some(match fuel.charges {
+            0 => Oil::Empty,
+            1 => Oil::Low,
+            _ => Oil::Present,
+        });
+    }
     let facts = |id: &str| {
         context
             .entities
@@ -700,16 +726,7 @@ fn redundant_fuel_plan(text: &str, context: &Context, speaker: &str) -> bool {
     })
 }
 
-pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool {
-    if unsupported_item_condition(text, context, speaker) {
-        return false;
-    }
-    let heard = context
-        .entities
-        .iter()
-        .find(|e| e.id == speaker)
-        .and_then(|e| super::conversation::heard(context, e))
-        .map(|line| line.text.as_str());
+pub(super) fn fuel_matches(text: &str, context: &Context, speaker: &str) -> bool {
     let stowed = stowed_lamp(context, speaker);
     let fuel = if stowed {
         oil_fact(context, speaker)
@@ -767,7 +784,7 @@ pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool
         }
         let lamp_topic = speaker == "lamp"
             || holds
-            || heard.is_some_and(|s| super::mentions(&s.to_lowercase(), "lamp"));
+            || heard(context, speaker).is_some_and(|s| super::mentions(&s.to_lowercase(), "lamp"));
         if stowed
             && (!Oil::Present.matches(text, lamp_topic, lighting)
                 || !Oil::Empty.matches(text, lamp_topic, lighting))
@@ -775,12 +792,31 @@ pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool
             return false;
         }
         if !oil.matches(text, lamp_topic, lighting)
+            || matches!(oil, Oil::Present)
+                && lamp_claims::unsupported(text, context, speaker, lamp_topic)
             || !matches!(oil, Oil::Empty) && premature_refill(text, context, speaker)
             || enough_for_talk(context, speaker, oil) && redundant_fuel_plan(text, context, speaker)
         {
             return false;
         }
     }
+    true
+}
+
+fn heard<'a>(context: &'a Context, speaker: &str) -> Option<&'a str> {
+    context
+        .entities
+        .iter()
+        .find(|e| e.id == speaker)
+        .and_then(|e| super::conversation::heard(context, e))
+        .map(|line| line.text.as_str())
+}
+
+pub(super) fn talk_matches(text: &str, context: &Context, speaker: &str) -> bool {
+    if unsupported_item_condition(text, context, speaker) || !fuel_matches(text, context, speaker) {
+        return false;
+    }
+    let heard = heard(context, speaker);
     definitions().iter().all(|d| {
         let check_item = (d.id == "lamp-flame"
             && !context.covered.contains(&d.entity)

@@ -50,6 +50,22 @@ impl<'a> Check<'a> {
             return format!("{system} Stay with the current request. Leave other belongings out.")
                 .into();
         }
+        if self.part == Part::Line
+            && !self.context.channel
+            && rejection == Some("observable_state")
+            && self
+                .context
+                .outcome
+                .as_ref()
+                .is_some_and(|o| o.card.kind != "talk")
+        {
+            let cue = if observations::lamp_full(self.context, &self.entity.id) {
+                "The lamp is full. React to the exchange without inventing a fuel problem."
+            } else {
+                "React in a few words to what happened. Leave out predictions."
+            };
+            return format!("{system} {cue}").into();
+        }
         if self.part != Part::Line
             || self.context.channel
             || self
@@ -219,6 +235,19 @@ impl<'a> Check<'a> {
             && !super::card_exchange::on_topic(self.context, self.entity, &result.0)
         {
             return Err("card subject");
+        }
+        if self.part == Part::Line
+            && !self.context.channel
+            && kind(&self.entity.id, "avatar")
+            && self.expression == expression::Mode::Speech
+            && self
+                .context
+                .outcome
+                .as_ref()
+                .is_some_and(|o| o.card.kind != "talk")
+            && !observations::fuel_matches(&result.0, self.context, &self.entity.id)
+        {
+            return Err("observable_state");
         }
         if self.part == Part::Line
             && !self.context.channel
