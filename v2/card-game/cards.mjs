@@ -365,6 +365,7 @@ function playFromHand(world, cards, available) {
   ];
   for (const id of order.filter(Boolean)) {
     const alone = selectionPlay(world, [id], available);
+    if (alone.action?.kind === "wake") return own;
     if (order[0] && alone.action?.kind === "wait")
       return selectionPlay(world, [order[0]], available);
     if (alone.action) return alone;
@@ -420,7 +421,8 @@ function selectionPlay(world, selected, available = availableCards(world)) {
         actions.find((a) => a.ritual === "polynices" && a.kind === "accept" && a.target === id) ||
           find("bury", null, id) ||
           find("intercept", null, id) ||
-          find("attack", null, id),
+          find("attack", null, id) ||
+          find("wake", null, id),
         sealedReason(world, id) ||
           (world.actors[id]?.place === here ? lookLine(world, currentActor(world), id, nameOf(id)) : `${nameOf(id)} is not here.`),
       );

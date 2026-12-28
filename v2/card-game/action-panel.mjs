@@ -488,9 +488,9 @@ export function createActionPanel({
     const questLegal = questShown ? legalActions(world) : [];
     const guide = questGuidance(world, questShown, questLegal, visible);
     const questAction = loaf || item ? null : pickedQuestAction(questShown, questLegal, world.revision, abandonQuest, guide);
-    const requestReveal = questShown?.unheard && questAction;
+    const requestPlay = (questShown?.unheard || questShown?.talk) && questAction;
     const only = loaf ? firstLoafAction(world, questShown, visible, questLegal)
-      : requestReveal ? questAction.action : lockShown?.accept ?? (rested || closed ? null : ready[0]);
+      : requestPlay ? questAction.action : lockShown?.accept ?? (rested || closed ? null : ready[0]);
     const clientText = packAsk
       ? packAsk.text
       : !rested &&
@@ -542,7 +542,7 @@ export function createActionPanel({
       sentence = shownText(lockShown
         ? lockShown.text
         : price && !only ? hint
-        : questShown
+        : questShown && only?.kind !== "wake"
           ? refused || (questShown.offer
             ? offerWords(questShown, known)
             : shownQuestCaption(questShown, false))
@@ -638,8 +638,8 @@ export function createActionPanel({
         talkReward,
         tier: talkTier,
         disabled: !refused && selectionBlocked(),
-        label: requestReveal ? questAction.label : shownLabel(only, world),
-        title: shownText(refused || lockShown?.acceptText || (requestReveal ? sentence : playText(only, world))),
+        label: requestPlay ? questAction.label : shownLabel(only, world),
+        title: shownText(refused || lockShown?.acceptText || (requestPlay ? sentence : playText(only, world))),
       },
       sentence,
       (action, renderedAt) => (playCommit(), commitAction(action, revision, renderedAt)),
@@ -804,7 +804,7 @@ export function createActionPanel({
             ? shownText(packAsk.label)
             : button.dataset.stow
               ? "Stow"
-              : requestReveal ? questAction.tap : actionTapVerb(only, label),
+              : requestPlay ? questAction.tap : actionTapVerb(only, label),
         only?.label === "Wake" ? sentence : label,
       );
     } else if (lockShown?.accept) {
@@ -814,7 +814,7 @@ export function createActionPanel({
         label,
         lockShown.curse ? label : shownText(`${label}. ${lockShown.acceptText}`),
       );
-    } else if (questShown && !requestReveal && row.childElementCount === 1) {
+    } else if (questShown && !requestPlay && row.childElementCount === 1) {
       cardTapHint(row.firstElementChild, shownText(questAction?.tap));
     } else if (
       sentence &&

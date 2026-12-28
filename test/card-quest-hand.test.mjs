@@ -4,6 +4,7 @@ import { questing } from "./helpers/first-quest.mjs";
 import { createWorld, legalActions, play } from "../v2/card-game/world.mjs";
 import { enableMotives } from "../v2/card-game/motives.mjs";
 import { besideOwners, previewRequest, notBehindOwners, questPile, createQuestTable, tableQuests } from "../v2/card-game/quest-hand.mjs";
+import { cardActions, playText } from "../v2/card-game/cards.mjs";
 import { pickedQuestAction } from "../v2/card-game/quest-action.mjs";
 import { learnTold } from "../v2/card-game/quest-learn.mjs";
 import { levelCards, questCards, offerWords, tarotBack } from "../v2/card-game/quest-card.mjs";
@@ -46,6 +47,23 @@ describe("the quest card behind a resident", () => {
     const other = [{ ...wait, sleep: true }, { ...wait, guards: true }, { ...wait, actor: "moth" }];
     expect(pickedQuestAction(quest, other)).toBeNull();
     expect(pickedQuestAction(quest, [...other, wait])).toMatchObject({ action: wait, tap: "Reveal" });
+  });
+
+  it("offers the same wake on the sleeper and the locked request, without playing either", () => {
+    const world = gathered();
+    const pip = world.actors.moth;
+    pip.sleeping = { place: pip.place, since: world.turn, until: world.turn + 5 };
+    pip.trust.vale = 2;
+    const entry = createQuestTable()(world, "vale", ["moth"]).find(e => e.quest?.talk);
+    expect(entry?.quest.lock).toBe("Asleep");
+    const { actions } = cardActions(world, ["moth"]);
+    expect(actions).toMatchObject([{ kind: "wake", target: "moth", label: "Wake" }]);
+    const pick = pickedQuestAction(entry.quest, legalActions(world));
+    expect(pick).toMatchObject({ action: actions[0], label: "Wake", title: playText(actions[0]) });
+    expect(pick.title).toMatch(/trust/i);
+    expect(pickedQuestAction(entry.quest, [])).toBeNull();
+    expect(pip.trust.vale).toBe(2);
+    expect(pip.sleeping).toBeDefined();
   });
 
   it("offers Talk only for the unheard resident and their legal conversation", () => {
