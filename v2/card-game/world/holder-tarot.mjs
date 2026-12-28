@@ -50,11 +50,12 @@ export function shareWithHolder(s, action, met) {
   }
 }
 
-export function tarotOffer(s, traveler, owner) {
+export function tarotOffer(s, traveler, owner, pending = false) {
   const a = s.actors[traveler], r = a?.arcana;
-  if (!a || !humanPresent(s, traveler) || maddened(a) || choosing(a) || slotsUsed(a) >= MAX_HELD ||
-    !r?.invitations || !s.actors[owner]) return null;
-  return data.cards.find(({ id, number }) => r.invitations.includes(id) &&
+  const available = pending ? r?.favors : r?.invitations;
+  if (!available?.length || !s.actors[owner] || !humanPresent(s, traveler) ||
+    maddened(a) || choosing(a) || slotsUsed(a) >= MAX_HELD) return null;
+  return data.cards.find(({ id, number }) => available.includes(id) && (!pending || !r.invitations?.includes(id)) &&
     holderOf(s, number) === owner && invitationAllowed(s, traveler, number, owner) && !tarotCardLevel(s, traveler, id) &&
     !r.spread?.some(slot => slot.card === id))?.id ?? null;
 }

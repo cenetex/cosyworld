@@ -481,7 +481,7 @@ function talkOpen(world, actor, target, here, entry, stackOnly = false) {
       !(world.gateOpen?.[here] || []).includes(actor) &&
       kingTrusts(world, target, actor)) ||
     freshPackTalk(world, actor, target, entry) ||
-    relayTalkOpen(world, actor, target) ||
+    relayTalkOpen(world, actor, target, stackOnly) ||
     Boolean(entry &&
       recitalContext(world, packDefinitions, target)?.stanzas?.some(
         (s) => s.turn > entry.turn,

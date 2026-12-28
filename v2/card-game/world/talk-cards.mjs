@@ -8,6 +8,8 @@ import { knowsFact, questFactId } from "../knowledge.mjs";
 import { packPlaces, packTalkChoice } from "../pack-registry.mjs";
 import { ownerWant } from "../quest-call.mjs";
 import { questsOf } from "../want.mjs";
+import { tarotOffer } from "./holder-tarot.mjs";
+import { questFor } from "../talk-quest.mjs";
 import { revealed } from "../want-talk.mjs";
 import { earnedTalk, talkedDirectly } from "../conversation.mjs";
 import { somethingToSay } from "./social.mjs";
@@ -21,7 +23,8 @@ const wantsToTalk = (s, actor, other) =>
 export function unheardRequest(s, actor, other) {
   const want = ownerWant(s, other);
   return Boolean(want && !s.actors[other]?.completedQuest &&
-    !knowsFact(s, actor, questFactId(other, want)) && revealed(s, other, want, actor));
+    !knowsFact(s, actor, questFactId(other, want)) && revealed(s, other, want, actor) &&
+    (!controlledByHuman(s, actor) || questFor(s, other, want, actor)));
 }
 
 // A story beat (not a recap) waits on this Talk.
@@ -30,7 +33,7 @@ function storyBeat(s, actor, other) {
   const told = packTalkChoice(s, { kind: "talk", actor, target: other });
   const loaf = firstLoafCue(s, actor);
   return Boolean(told?.packId) || (loaf?.step?.verb === "talk" && loaf.target === other) ||
-    Boolean(talkContext(s, actor, other)) || tarotFocusOn(s, actor, other);
+    Boolean(talkContext(s, actor, other)) || tarotFocusOn(s, actor, other) || Boolean(tarotOffer(s, actor, other, true));
 }
 
 export function talkLock(s, actor, other) {
