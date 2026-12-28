@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
 import { legalActions, play } from "../v2/card-game/world.mjs";
 import { dispatchShared } from "../v2/card-game/shared-world.mjs";
+import { speechOccasions } from "../v2/card-game/speech-occasions.mjs";
+import { dialogueCast } from "../v2/card-game/scene-cast.mjs";
 import { resentment } from "../v2/card-game/motives.mjs";
 import { lifeWorld, reload, wait } from "./helpers/world-life.mjs";
 
@@ -19,6 +21,9 @@ it("costs the sleeper one trust once, survives reload and leaves them awake", ()
   expect(choice.text).toContain("−1 trust");
   const result = play(s, choice);
   expect(result.ok).toBe(true);
+  expect(speechOccasions(result.state, dialogueCast(result.state))).toMatchObject({
+    occasion: "wake", speakers: expect.arrayContaining(["keeper"]),
+  });
   const next = reload(result.state);
   expect(next.turn).toBe(s.turn + 1);
   expect(next.actors.keeper.trust.vale).toBe(1);

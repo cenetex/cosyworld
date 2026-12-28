@@ -179,7 +179,8 @@ try {
     "false",
   );
   await choosePersonCard(page, "badger");
-  await readyActionButton(page, "talk").waitFor();
+  await readyActionButton(page, "wake").waitFor();
+  assert.match(await page.locator(".action-beat-text").textContent(), /grudge|trust/i);
   await page.keyboard.press("Tab");
   assert.equal(
     await page.evaluate(() => document.activeElement.className),
