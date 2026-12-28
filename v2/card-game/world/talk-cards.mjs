@@ -12,7 +12,7 @@ import { tarotOffer } from "./holder-tarot.mjs";
 import { questFor } from "../talk-quest.mjs";
 import { revealed } from "../want-talk.mjs";
 import { earnedTalk, talkedDirectly } from "../conversation.mjs";
-import { somethingToSay } from "./social.mjs";
+import { heardLine, somethingToSay } from "./social.mjs";
 import { firstLoafCue } from "./first-loaf.mjs";
 import { talkContext } from "./aftermath.mjs";
 import { tarotFocusOn } from "./tarot-stories.mjs";
@@ -28,12 +28,13 @@ export function unheardRequest(s, actor, other) {
 }
 
 // A story beat (not a recap) waits on this Talk.
-function storyBeat(s, actor, other) {
+function storyBeat(s, actor, other, stackOnly) {
   if (!controlledByHuman(s, actor)) return false;
   const told = packTalkChoice(s, { kind: "talk", actor, target: other });
+  const context = talkContext(s, actor, other);
   const loaf = firstLoafCue(s, actor);
-  return Boolean(told?.packId) || (loaf?.step?.verb === "talk" && loaf.target === other) ||
-    Boolean(talkContext(s, actor, other)) || tarotFocusOn(s, actor, other) || Boolean(tarotOffer(s, actor, other, true));
+  return Boolean(told?.packId && !(stackOnly && heardLine(s, actor, other, told))) || (loaf?.step?.verb === "talk" && loaf.target === other) ||
+    Boolean(context && !(stackOnly && context.heard)) || tarotFocusOn(s, actor, other, stackOnly) || Boolean(tarotOffer(s, actor, other, true));
 }
 
 export function talkLock(s, actor, other) {
@@ -48,7 +49,7 @@ export function talkLock(s, actor, other) {
 export function talkCard(s, actor, other, stackOnly = false) {
   const card = (!stackOnly && (!talkedDirectly(s, actor, other) || earnedTalk(s, actor, other))) ||
     unheardRequest(s, actor, other) ||
-    storyBeat(s, actor, other) || wantsToTalk(s, actor, other) || somethingToSay(s, actor, other, stackOnly);
+    storyBeat(s, actor, other, stackOnly) || wantsToTalk(s, actor, other) || somethingToSay(s, actor, other, stackOnly);
   if (!card) return { state: "none" };
   const lock = talkLock(s, actor, other);
   return lock ? { state: "locked", lock } : { state: "open" };

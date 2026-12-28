@@ -1081,7 +1081,7 @@ export function packTalkChoice(world, action, { turn = world.turn, topicId } = {
   const text = recap && encounterRecap(atTurn, recap.pack, recap.choice, action.actor);
   const heard = () => (world.log || []).some((e) => e.verb === "talk" &&
     e.actorId === action.actor && e.targetId === action.target && e.text === text);
-  if (text && !fullHands && !(response && heard())) return { replyText: text };
+  if (text && !fullHands && !(response && heard())) return { replyText: text, recap: true };
   return response ?? fullHands;
 }
 function relayDeliveryReply(world, { actor, target }) {

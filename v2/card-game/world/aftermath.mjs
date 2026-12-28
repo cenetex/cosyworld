@@ -55,7 +55,7 @@ export function talkContext(s, actor, target, visible = () => true) {
           note: `${who} heard only the last refusal. ${other} knows the rest.` };
     }
     if (target === speaker) return heard(s, speaker, g)
-      ? { minor: minorCard("Bell", "Nine"), note: "You’ve heard the objection. You can walk away alone." }
+      ? { minor: minorCard("Bell", "Nine"), note: "You’ve heard the objection. You can walk away alone.", heard: true }
       : { minor: minorCard("Scarf", "Eight"), note: "You can hear them out and give them space." };
   }
   return null;

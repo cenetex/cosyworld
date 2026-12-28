@@ -13,7 +13,7 @@ import { keepReason } from "../life.mjs";
 import { activeGrievances, giftDecision, resentment, socialTravel, tradeDecision, valueOf } from "../motives.mjs";
 import { reservedItem, wantsWeavingSupply } from "../pack-items.mjs";
 import { recitalContext } from "../pack-recital.mjs";
-import { anchored, entityActive, packActorIds, packDefinitions, packGiveChoice, packTalkChoice } from "../pack-registry.mjs";
+import { anchored, choiceText, entityActive, packActorIds, packDefinitions, packGiveChoice, packTalkChoice } from "../pack-registry.mjs";
 import { hasTemperament } from "../pack-rules.mjs";
 import { isNight } from "../level-tiers.mjs";
 import { DAY_TURNS, needsEscort } from "../resident-home.mjs";
@@ -440,9 +440,17 @@ function currentRefusal(world, actor, action) {
   return { reason, ...saidWant(world, play, reason) };
 }
 
-function freshPackTalk(world, actor, target, entry) {
+export function heardLine(world, actor, target, told) {
+  const choice = packDefinitions.find((p) => p.id === told.packId)?.choices?.find((c) => c.id === told.choiceId);
+  if (!choice || choice.effects?.length || told.topicId) return false;
+  const line = choiceText(choice, actor);
+  return (world.log || []).some((e) => !e.generated && e.verb === "talk" &&
+    e.actorId === actor && e.targetId === target && e.text?.startsWith(line));
+}
+
+function freshPackTalk(world, actor, target, entry, stackOnly) {
   const told = packTalkChoice(world, { actor, target }, { turn: world.turn });
-  if (!told) return false;
+  if (!told || (stackOnly && told.recap)) return false;
   if (told.replyText)
     return !(world.log || []).some(
       (e) =>
@@ -480,7 +488,7 @@ function talkOpen(world, actor, target, here, entry, stackOnly = false) {
       gateGuardIds().includes(target) &&
       !(world.gateOpen?.[here] || []).includes(actor) &&
       kingTrusts(world, target, actor)) ||
-    freshPackTalk(world, actor, target, entry) ||
+    freshPackTalk(world, actor, target, entry, stackOnly) ||
     relayTalkOpen(world, actor, target, stackOnly) ||
     Boolean(entry &&
       recitalContext(world, packDefinitions, target)?.stanzas?.some(
