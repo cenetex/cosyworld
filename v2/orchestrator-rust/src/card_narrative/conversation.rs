@@ -567,9 +567,13 @@ pub(super) fn frame(
     }
     let stowed = super::observations::stowed_lamp(context, &entity.id);
     let mut offers = std::collections::BTreeSet::new();
+    let full = part == Part::Line && super::observations::lamp_full(context, &entity.id);
     let known: Vec<_> = known
         .into_iter()
         .filter_map(once)
+        .filter(|(section, text)| {
+            !(full && *section == Section::Facts && text.starts_with("Oil flask:"))
+        })
         .filter(|(_, text)| !custody::already_found(context, entity, text))
         .filter(|(section, text)| {
             if !(satisfied || stowed) || *section != Section::Facts {

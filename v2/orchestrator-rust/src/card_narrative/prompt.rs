@@ -226,14 +226,19 @@ pub(super) fn refusal(context: &Context, entity: &Entity) -> Option<String> {
         return None;
     }
     let thing = super::person::the(&name(item));
+    let effect = if item == "oil" && super::observations::lamp_full(context, &entity.id) {
+        " The lamp is full. The flask is unnecessary for light. Answer the person and leave the lamp out of it."
+    } else {
+        ""
+    };
     if entity.id == holder {
         let who = name(requester);
         Some(format!(
-            "{who} asked for {thing}. You kept it. Refuse {who} directly."
+            "{who} asked for {thing}. You kept it. Refuse {who} directly.{effect}"
         ))
     } else if entity.id == requester {
         let who = name(holder);
-        Some(format!("{who} refused your request and still has {thing}. Nothing changed hands. React to the refusal without asking again."))
+        Some(format!("{who} refused your request and still has {thing}. Nothing changed hands. React to the refusal without asking again.{effect}"))
     } else {
         None
     }

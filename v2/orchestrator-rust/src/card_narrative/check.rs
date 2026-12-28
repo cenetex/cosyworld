@@ -51,12 +51,8 @@ impl<'a> Check<'a> {
                 .into();
         }
         if self.part == Part::Line && !self.context.channel && rejection == Some("lamp fuel") {
-            let cue = if observations::lamp_full(self.context, &self.entity.id) {
-                "The lamp is full. React to the exchange without inventing a fuel problem."
-            } else {
-                "React in a few words to what happened. Leave out predictions."
-            };
-            return format!("{system} {cue}").into();
+            return format!("{system} React to the decision. Leave fuel and future events out.")
+                .into();
         }
         if self.part != Part::Line
             || self.context.channel

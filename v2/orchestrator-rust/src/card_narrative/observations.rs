@@ -137,27 +137,19 @@ pub(super) enum Oil {
     Present,
 }
 
-fn sees_lamp(context: &Context, speaker: &str) -> bool {
-    super::custody::visible_item(context, speaker, "lamp")
-        && !context
-            .entities
-            .iter()
-            .any(|e| e.id == speaker && super::senses::hidden(context, e, "lamp"))
-}
-
 pub(super) fn lamp_full(context: &Context, speaker: &str) -> bool {
-    context
-        .outcome
-        .as_ref()
-        .and_then(|o| o.lamp_fuel)
-        .is_some_and(|f| f.charges > 0 && f.charges == f.capacity)
-        && sees_lamp(context, speaker)
+    let fuel = context.outcome.as_ref().and_then(|o| o.lamp_fuel);
+    fuel.is_some_and(|f| f.charges == f.capacity) && lamp_oil(context, speaker).is_some()
 }
 
 pub(super) fn lamp_oil(context: &Context, speaker: &str) -> Option<Oil> {
-    sees_lamp(context, speaker)
-        .then(|| oil_fact(context, speaker))
-        .flatten()
+    let hidden = |e: &super::Entity| e.id == speaker && super::senses::hidden(context, e, "lamp");
+    if !super::custody::visible_item(context, speaker, "lamp")
+        || context.entities.iter().any(hidden)
+    {
+        return None;
+    }
+    oil_fact(context, speaker)
 }
 
 pub(super) fn stowed_lamp(context: &Context, speaker: &str) -> bool {

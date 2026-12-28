@@ -52,9 +52,17 @@ pub(super) struct RefusedAsk {
     pub(super) holder: String,
     pub(super) item: String,
 }
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct LampFuel {
+    pub(super) charges: u8,
+    pub(super) capacity: u8,
+}
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct TurnOutcome {
+    #[serde(default, rename = "lampFuel", skip_serializing_if = "Option::is_none")]
+    pub(super) lamp_fuel: Option<LampFuel>,
     pub(super) card: CardOutcome,
     #[serde(
         default,
@@ -155,6 +163,17 @@ pub(super) fn outcome_fault(outcome: &TurnOutcome) -> Option<&'static str> {
                                     && i.location == actor.location
                             })
                     })
+            })
+        }),
+        ("lamp_fuel", &|| {
+            outcome.lamp_fuel.is_none_or(|fuel| {
+                fuel.capacity == 3
+                    && fuel.charges <= fuel.capacity
+                    && items.contains("lamp")
+                    && outcome
+                        .observations
+                        .iter()
+                        .any(|o| o.id == "lamp-flame" && (!o.value || fuel.charges > 0))
             })
         }),
         ("outcome_items", &|| {
