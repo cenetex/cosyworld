@@ -7,7 +7,7 @@
     "palette": "poppy", "locks": "ringlets", "weave": "sun",
     "hair": "ringlets", "hairColor": "432424", "skin": "d78b5d", "eyes": "8d4921",
     "face": [0.97, 0.95, 0.94, 1.15, 0.20], "lid": 0.91, "build": 0.94,
-    "line": {"front": 0.2, "back": 0.68, "trim": 46, "wide": 1.06, "deep": 1.15, "ease": 28, "legs": 1.55},
+    "line": {"front": 0.3, "back": 0.72, "trim": 46, "wide": 0.94, "deep": 1.12, "ease": 24, "legs": 1.2},
     "cut": "tails", "cloth": "ca302b", "lining": "831c34", "trousers": "a72e35", "shirt": "ffe8c1",
     "details": ["rosette", "hoops", "sash"]
   },
