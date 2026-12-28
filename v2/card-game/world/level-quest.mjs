@@ -13,6 +13,7 @@ import { places, sanctuaries, things } from "./catalog.mjs";
 import { nearestRoute } from "./routing.mjs";
 import { offerId } from "./offers.mjs";
 import { completedHolder } from "./holder-tarot.mjs";
+import { offerPull } from "./story-shapes.mjs";
 import { personalWant, personalMet, personalInvalid, validPersonal } from "./personal-want.mjs";
 
 function restTarget(s, actor) {
@@ -71,12 +72,11 @@ export function assistOffers(s, actor = currentActor(s)) {
     return true;
   });
   const requests = offers.filter(o => o.kind !== "route" && !o.neural);
-  if (quest.receipts?.length) {
-    const seenSource = new Set(quest.receipts.map(r => r.source));
-    const seenKind = new Set(quest.receipts.map(r => r.kind));
-    const rank = o => 2 * Number(seenSource.has(o.source)) + Number(seenKind.has(o.kind));
-    requests.sort((a, b) => rank(a) - rank(b));
-  }
+  const seenSource = new Set(quest.receipts?.map(r => r.source));
+  const seenKind = new Set(quest.receipts?.map(r => r.kind));
+  const rank = o => 2 * Number(seenSource.has(o.source)) + Number(seenKind.has(o.kind));
+  const pull = o => (o.kind === "avatar" ? offerPull(s, o.source) : 0);
+  requests.sort((a, b) => pull(a) - pull(b) || rank(a) - rank(b));
   const local = requests.some(o => o.kind !== "avatar" || s.actors[o.source].place === a.place);
   return (local ? requests : offers).map(({ kind, source, want }) => ({ kind, source, want }));
 }

@@ -20,6 +20,9 @@ export function shapePhase(s, id) {
   return shape ? (shape[s.shapes?.[id]?.phase ?? 0] ?? null) : null;
 }
 
+const OFFER_PULL = { rise: -1, overreach: -1, develop: -1, fall: 1 };
+export const offerPull = (s, id) => OFFER_PULL[shapePhase(s, id)] ?? 0;
+
 export function fortune(s, id) {
   const a = s.actors?.[id];
   if (!a) return 0;
