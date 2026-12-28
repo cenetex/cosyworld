@@ -191,3 +191,105 @@ fn scene_messages(context: &Context, entity: &Entity, part: Part) -> Prompt {
         },
     }
 }
+
+pub(super) fn refusal(context: &Context, entity: &Entity) -> Option<String> {
+    if context.channel || expression::of(entity) != expression::Mode::Speech {
+        return None;
+    }
+    let turn = context.outcome.as_ref()?;
+    let card = &turn.card;
+    let (requester, holder, item) = match card.kind.as_str() {
+        "ask" if card.accepted == Some(false) => (
+            super::grounding::acting_avatar(context),
+            card.target.as_deref()?,
+            card.item.as_deref()?,
+        ),
+        "wait" => {
+            let ask = turn.refused_ask.as_ref()?;
+            (
+                ask.requester.as_str(),
+                ask.holder.as_str(),
+                ask.item.as_str(),
+            )
+        }
+        _ => return None,
+    };
+    if !turn
+        .items
+        .iter()
+        .any(|i| i.id == item && i.holder == holder)
+        || [requester, holder, item].into_iter().any(|id| {
+            context
+                .covered
+                .iter()
+                .chain(&context.concealed)
+                .any(|hidden| hidden == id)
+                || senses::hidden(context, entity, id)
+        })
+    {
+        return None;
+    }
+    let thing = super::person::the(&name(item));
+    if entity.id == holder {
+        let who = name(requester);
+        Some(format!(
+            "{who} asked for {thing}. You kept it. Refuse {who} directly."
+        ))
+    } else if entity.id == requester {
+        let who = name(holder);
+        Some(format!("{who} refused your request and still has {thing}. Nothing changed hands. React to the refusal without asking again."))
+    } else {
+        None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::{
+        entity,
+        tests::{context, solo_departure},
+    };
+    use super::*;
+
+    #[test]
+    fn refusal_guides_each_side_even_after_a_contradictory_line() {
+        let mut c = context();
+        c.focus = None;
+        let mut turn = solo_departure();
+        turn.avatars[1].location = c.location.clone();
+        turn.avatars[1].travel = None;
+        for i in turn.items.iter_mut().filter(|i| i.holder == "moth") {
+            i.location = c.location.clone();
+        }
+        turn.card.kind = "ask".into();
+        turn.card.item = Some("lamp".into());
+        turn.card.target = Some("moth".into());
+        turn.card.accepted = Some(false);
+        c.outcome = Some(turn);
+        let prompt = messages(&c, entity(&c, "moth"), Part::Line);
+        assert!(prompt
+            .system
+            .contains("Vale asked for the Lamp. You kept it."));
+        c.outcome.as_mut().unwrap().card.accepted = Some(true);
+        assert!(refusal(&c, entity(&c, "moth")).is_none());
+
+        let mut c = conversation::with_line(&c, "moth", "I handed it over.").unwrap();
+        let turn = c.outcome.as_mut().unwrap();
+        turn.card = solo_departure().card;
+        turn.refused_ask = Some(super::super::outcome::RefusedAsk {
+            requester: "vale".into(),
+            holder: "moth".into(),
+            item: "lamp".into(),
+        });
+        let prompt = messages(&c, entity(&c, "vale"), Part::Line);
+        assert!(prompt
+            .system
+            .contains("Pip refused your request and still has the Lamp."));
+        assert!(prompt.user.contains("Pip says"));
+        c.covered.push("lamp".into());
+        assert!(refusal(&c, entity(&c, "vale")).is_none());
+        c.covered.clear();
+        c.outcome.as_mut().unwrap().items[0].holder = "vale".into();
+        assert!(refusal(&c, entity(&c, "vale")).is_none());
+    }
+}
