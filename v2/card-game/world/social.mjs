@@ -347,10 +347,12 @@ export function accompanyDecision(s, actor, companion, destination, _routeApprov
   const here = s.actors[companion].place;
   if (inStandoff(s, actor) || inStandoff(s, companion) || hostile(s, actor, companion))
     return { accepted: false, reason: "wants-something-else" };
-  if (s.peaceUntil[companion] > s.turn)
-    return { accepted: false, reason: "wants-something-else" };
   if (resentment(s, companion, actor))
     return socialTravel(s, actor, companion, destination);
+  const want = wantOf(s, companion);
+  const requestedPlace = want?.kind === "place" && !want.step && want.target === destination;
+  if (s.peaceUntil[companion] > s.turn && !requestedPlace)
+    return { accepted: false, reason: "wants-something-else" };
   if (walkTogether(s, actor, companion, destination)) return { accepted: true };
   if (
     needsEscort(companion) &&
@@ -360,7 +362,6 @@ export function accompanyDecision(s, actor, companion, destination, _routeApprov
   )
     return { accepted: true };
   // A companion goes along when the trip brings its own want closer.
-  const want = wantOf(s, companion);
   // A companion stays near its wanted item when the requester carries it.
   const stock = wantedItems(want).filter((id) => entityActive(s, id) || id === want.target);
   if (stock.some((id) => rootHolder(s, id) === actor)) return { accepted: true };
@@ -632,5 +633,5 @@ export function priorRefusal(world, actor, action) {
   );
   if (changed) return "";
   const now = currentRefusal(world, actor, action);
-  return refusalWhy({ ...entry, ...now }, nameOf);
+  return refusalWhy({ actorId: actor, targetId: action.target, ...now }, nameOf);
 }

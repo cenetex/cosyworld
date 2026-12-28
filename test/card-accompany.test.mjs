@@ -3,6 +3,7 @@ import {
   createWorld,
   play,
   legalActions,
+  priorRefusal,
   matchingActions,
   accompanyDecision,
   encodeSave,
@@ -15,6 +16,7 @@ import {
   cardActions,
   cardPlay,
   invitationPartner,
+  pairVerb,
   playLabel,
   settledChoice,
 } from "../v2/card-game/cards.mjs";
@@ -26,6 +28,8 @@ import { sceneScript } from "../v2/card-game/scene.mjs";
 import { profiles } from "../v2/card-game/memory.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
 import { talkCard } from "../v2/card-game/rules.mjs";
+import { learnTold } from "../v2/card-game/quest-learn.mjs";
+import { recordReaction } from "../v2/card-game/motives.mjs";
 // Pip is at the station with Vale and wants to be at the pond.
 function together() {
   const world = createWorld();
@@ -62,6 +66,38 @@ const reply = (world) => world.log.findLast((e) => e.verb === "accompany");
 const wait = (world) => play(world, legalActions(world)[0]).state;
 
 describe("accompany card requests", () => {
+  it("forgets the disclosed destination on an old refusal when Pip changes his mind", () => {
+    const start = together();
+    start.actors.moth.want.target = "behind-station";
+    learnTold(start, "moth", "vale");
+    const world = request(start, "moth", "pond");
+    const invite = cardPlay(world, ["moth", "pond"]).action;
+    expect(reply(world).wantId).toBe("behind-station");
+    expect(priorRefusal(world, "vale", invite)).toBe("Pip wants to be at Behind the Station.");
+    world.actors.moth.want.target = "attic";
+    expect(priorRefusal(world, "vale", invite)).toBe("Pip wants something else.");
+  });
+  it("reopens a refused invitation to Pip's requested place during a truce", () => {
+    const start = together(), to = "behind-station";
+    start.peaceUntil.moth = start.turn + 3;
+    const refused = request(start, "moth", to);
+    expect(reply(refused).accepted).toBe(false);
+    refused.actors.moth.want.target = to;
+    learnTold(refused, "moth", "vale");
+    const world = decodeSave(encodeSave(refused));
+    const invite = cardPlay(world, [to, "moth"]).action;
+    expect(priorRefusal(world, "vale", invite)).toBe("");
+    expect(pairVerb(world, ["moth"], to, () => true)).toBe("Invite");
+    const arrived = request(world, "moth", to);
+    expect(reply(arrived).accepted).toBe(true);
+    expect(arrived.actors.vale.place).toBe(to);
+    expect(arrived.actors.moth.place).toBe(to);
+    expect(arrived.peaceUntil.moth).toBe(start.peaceUntil.moth);
+
+    recordReaction(world, { kind: "snuff", actor: "vale", item: "lamp" }, ["moth"], false, reply(world));
+    expect(priorRefusal(world, "vale", invite)).toBe("Pip holds a grudge.");
+    expect(reply(request(world, "moth", to))).toMatchObject({ accepted: false, reason: "grudge" });
+  });
   it("previews either card order freely and keeps each destination distinct", () => {
     const world = together(),
       before = encodeSave(world);
