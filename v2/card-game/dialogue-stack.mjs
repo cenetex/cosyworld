@@ -229,7 +229,8 @@ export function createDialogueStack({
       ? "Step forward to a later beat"
       : "Continue to the next beat";
     const dreamTap = sleepView.dreamTap;
-    const ready = Boolean(forward);
+    const held = !forward && complete && document.getElementById("stage")?.hasAttribute("data-cutscene");
+    const ready = Boolean(forward) || held;
     const cue =
       dreamTap !== null
         ? tapPrompt(
@@ -238,9 +239,9 @@ export function createDialogueStack({
             dreamTap === "Continue" ? "Continue the dream" : dreamTap || "Dream",
           )
         : tapPrompt(
-            ready ? "Continue" : "",
+            held ? "Next" : ready ? "Continue" : "",
             complete,
-            ready ? label : "The latest beat",
+            held ? "End the scene" : ready ? label : "The latest beat",
           );
     const button = dialogueAdvance,
       hint = speechHint;
@@ -252,7 +253,7 @@ export function createDialogueStack({
       dreamTap === "" || (dreamTap === null && complete && !ready),
     );
     button.setAttribute("aria-label", cue.label);
-    hint.toggleAttribute("data-advance", cue.hint === "Continue" || cue.hint === "Finish");
+    hint.toggleAttribute("data-advance", ["Continue", "Finish", "Next"].includes(cue.hint));
     hint.textContent = cue.hint;
     hint.hidden = button.hidden || !hint.textContent;
   }
@@ -867,6 +868,7 @@ export function createDialogueStack({
   }
 
   liveLine.onclick = showLiveChoice;
+  document.addEventListener("cosy:scene-change", () => updateSpeechControls(reveal.pageComplete));
   const tapGuard = createTapGuard();
   document.addEventListener("click", (event) => {
     if (!dialogue.contains(event.target)) tapGuard.clear();
@@ -902,6 +904,7 @@ export function createDialogueStack({
         return finishInscribing();
       }
       if (event.target.closest("#voice-retry")) return;
+      if (reveal.pageComplete) document.dispatchEvent(new Event("cosy:scene-next"));
       advanceFront();
     },
     true,

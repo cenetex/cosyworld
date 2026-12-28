@@ -82,6 +82,18 @@
   .stage[data-shore-shot="talk"]:not([data-shore-meeting]) ~ .dialogue { --dock-height: 4px; }
   .stage[data-shore-shot="talk"]:not([data-shore-meeting]) ~ .play-dock { translate: 0 100%; }
 }
+/* A cutscene: the hand leaves, the line is large, and Next ends the scene. */
+.stage[data-cutscene] ~ .play-dock:not(:has(:focus-visible)) {
+  translate: 0 100%;
+  visibility: hidden;
+}
+.stage[data-cutscene] ~ .dialogue {
+  --dock-height: 4px;
+  width: min(980px, calc(100% - 28px));
+  & #speaker { font-size: clamp(17px, 2.6vmin, 24px); }
+  & #dialogue-text { font-size: clamp(19px, 3.1vmin, 30px); line-height: 1.32; }
+  & #speech-hint[data-advance] { font-size: 14px; letter-spacing: .08em; gap: 6px; }
+}
 .stage[data-shore-shot="fight"][data-combat] #cast[data-battle] {
   & .portrait:not([data-battle-row="front"]) { visibility: hidden; }
   & .combat-word { top: 44%; }
