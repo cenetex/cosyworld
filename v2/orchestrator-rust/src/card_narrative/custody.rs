@@ -1,5 +1,8 @@
 use super::{kind, listener, name, person, Context, Entity, TurnOutcome};
 
+#[path = "refused_transfer.rs"]
+mod refused_transfer;
+
 fn holder<'a>(outcome: &'a TurnOutcome, item: &str) -> Option<&'a str> {
     let mut current = item;
     for _ in 0..=outcome.items.len() {
@@ -563,6 +566,9 @@ pub(super) fn consistent(text: &str, context: &Context, speaker: &str) -> bool {
             && holder(outcome, item).is_some_and(|owner| owner != speaker))
         .then_some(item)
     });
+    if refused_transfer::claimed(text, context, speaker, outcome) {
+        return false;
+    }
     let stowed = packed(context, speaker);
     let mut previous = None;
     for sentence in text.split_inclusive(['.', '!', '?', ';', '\n']) {
@@ -833,6 +839,70 @@ mod tests {
         }
         assert!(super::super::valid(&c));
         c
+    }
+
+    #[test]
+    fn refused_handoffs_are_not_published_on_either_voice_or_the_next_wait() {
+        let json = serde_json::to_string(&exchange_context("ask", false))
+            .unwrap()
+            .replace("greek-ismene", "keeper")
+            .replace("greek-household-token", "oil");
+        let mut c: Context = serde_json::from_str(&json).unwrap();
+        c.focus = None;
+        for speaker in ["keeper", "vale"] {
+            c.speakers = vec![speaker.into()];
+            if speaker == "vale" {
+                c.outcome.as_mut().unwrap().card =
+                    serde_json::from_value(serde_json::json!({"kind":"wait"})).unwrap();
+                c.outcome.as_mut().unwrap().refused_ask = Some(
+                    serde_json::from_value(
+                        serde_json::json!({"item":"oil","holder":"keeper","requester":"vale"}),
+                    )
+                    .unwrap(),
+                );
+            }
+            let check = Check::new(&c, entity(&c, speaker), Part::Line);
+            for line in [
+                "I hand over the flask. The keeper tucks it away.",
+                "I hold the Oil flask and ask Vale for it back. They hand it to me. I put it away.",
+                "I handed you the Oil flask.",
+                "The keeper gave it to me.",
+                "Vale passes the flask back.",
+                "I received it from Vale.",
+            ] {
+                assert!(!consistent(line, &c, speaker), "{speaker}: {line}");
+                for finished in [true, false] {
+                    assert!(
+                        check.for_publication(line, finished).is_err(),
+                        "{speaker}: {line}"
+                    );
+                }
+            }
+            for line in [
+                "I didn't give you the flask.",
+                "You never handed it to me.",
+                "If I hand over the flask, what happens?",
+                "Would you pass me the flask?",
+                "Hand it over, please.",
+                "I give it some thought.",
+                "I gave it to you yesterday.",
+                "I hand over the Lamp.",
+            ] {
+                assert!(consistent(line, &c, speaker), "{speaker}: {line}");
+            }
+            assert_ne!(
+                check.system_for_attempt("Scene.", Some("custody")),
+                "Scene."
+            );
+        }
+        let original = exchange_context("ask", false);
+        assert!(!consistent("I handed over the token.", &original, "vale"));
+        let accepted = exchange_context("ask", true);
+        assert!(consistent(
+            "I handed over the token.",
+            &accepted,
+            "greek-ismene"
+        ));
     }
 
     #[test]

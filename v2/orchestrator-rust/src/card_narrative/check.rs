@@ -50,25 +50,38 @@ impl<'a> Check<'a> {
             return format!("{system} Stay with the current request. Leave other belongings out.")
                 .into();
         }
-        if self.part != Part::Line
-            || self.context.channel
-            || self
-                .context
-                .outcome
-                .as_ref()
-                .is_none_or(|o| o.card.kind != "talk")
+        if self.part != Part::Line || self.context.channel {
+            return system.into();
+        }
+        if rejection == Some("custody") {
+            return format!("{system} Only describe what you can see. Possession alone says nothing about how it changed hands.").into();
+        }
+        if self
+            .context
+            .outcome
+            .as_ref()
+            .is_none_or(|o| o.card.kind != "talk")
         {
             return system.into();
         }
         let cue = match rejection {
-            Some("observable_state") if !self.context.no_fresh_opener && self.answered.is_some() =>
-                "Answer in a few words with your own reaction. Leave out new objects and actions.",
-            Some("observable_state") => "Use only your current observations. Leave unverified claims out.",
-            Some("custody") => "Only describe what you can see. Possession alone says nothing about how it changed hands.",
+            Some("observable_state")
+                if !self.context.no_fresh_opener && self.answered.is_some() =>
+            {
+                "Answer in a few words with your own reaction. Leave out new objects and actions."
+            }
+            Some("observable_state") => {
+                "Use only your current observations. Leave unverified claims out."
+            }
             Some("refused gift") => "Keep what you are unwilling to give.",
             Some("talk narration") => "Say only your own spoken words.",
             Some("repeat") if self.context.no_fresh_opener => "Speak first about your own wish.",
-            Some("repeat") if self.answered.is_some() || conversation::station_talk::pending_request(self.context,self.entity) => "Give your own answer. Add a fresh thought in a few words.",
+            Some("repeat")
+                if self.answered.is_some()
+                    || conversation::station_talk::pending_request(self.context, self.entity) =>
+            {
+                "Give your own answer. Add a fresh thought in a few words."
+            }
             Some("repeat") => "React to them or what changed. Leave settled matters closed.",
             _ => return system.into(),
         };
@@ -210,6 +223,9 @@ impl<'a> Check<'a> {
         finished: bool,
     ) -> Result<DeliveryVerdict, &'static str> {
         let result = self.verdict_with_delivery(raw, finished)?;
+        if self.part == Part::Line && !self.context.channel && result.1.contains(&"custody") {
+            return Err("custody");
+        }
         if self.part == Part::Line
             && self.entity.poem.is_none()
             && self.expression == expression::Mode::Speech
@@ -241,7 +257,7 @@ impl<'a> Check<'a> {
             for reason in &result.1 {
                 match *reason {
                     "repeat" | "echoed brief" => return Err("repeat"),
-                    "false_claim" | "custody" => return Err("custody"),
+                    "false_claim" => return Err("custody"),
                     "unknown entity" | "observable_state" | "story_outcome" => {
                         return Err("observable_state")
                     }
