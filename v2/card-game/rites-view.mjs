@@ -56,8 +56,6 @@ export function createBurial(stage, reduced, refresh) {
         }, step, t), night ? .94 : .12);
         const first = !stage.dataset.rite;
         if (stage.dataset.rite !== step) stage.dataset.rite = step;
-        // Over the 3D Hollow the rite is a cutscene: it holds its last pose a
-        // moment, then the realm shows the rite done in place again.
         const holding = session.inPlace && t >= 1 && now - (session.done ??= now) < HOLD_MS;
         stage.toggleAttribute("data-rite-acting", t < 1 || holding);
         if (first) refresh();
@@ -90,8 +88,6 @@ export function createBurial(stage, reduced, refresh) {
       }).catch(fail);
   }
 
-  // The step last seen while the 3D realm drew the Hollow, so only a rite
-  // that lands while the player watches plays as a cutscene.
   let seenInPlace = null;
   function cutscene(step, viewer, seed, present, night) {
     const key = `${viewer}:${seed}`, sequence = Object.values(steps);

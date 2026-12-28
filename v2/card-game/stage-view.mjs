@@ -653,8 +653,6 @@ export function createStageView({
       }),
     });
     const travel = shore.active();
-    // A rite plays over the 3D Hollow only once the play lands, not while a
-    // selected pairing previews the next painting.
     const funeral = world.packs?.["greek-drama"]?.flags ?? {};
     const performed = funeral["greek-burial-performed"] ? "buried" : funeral["greek-polynices-veiled"] ? "cloth" :
       funeral["greek-polynices-anointed"] ? "oil" : "body";
