@@ -1,5 +1,8 @@
+import forest from "../forest.json" with { type: "json" };
+import { packPlaces } from "../pack-registry.mjs";
 import { earnedTrust, hostileByNature } from "./company.mjs";
 import { entityTierOf } from "./ecosystem.mjs";
+import { rootHolder } from "./items.mjs";
 import table from "./story-shapes.json" with { type: "json" };
 
 export const SHAPES = table.shapes;
@@ -9,6 +12,7 @@ const DIR = { rise: 1, fall: -1 };
 const resentment = (s, holder, other) => Math.min(3, (s.motives?.grievances?.[holder] ?? [])
   .filter((g) => g.other === other && !g.repaired && !g.space && s.turn - (g.lastTouched ?? g.turn) < 24)
   .reduce((n, g) => n + g.weight, 0));
+const exitsOf = (id) => (packPlaces[id] ?? forest.places[id])?.exits ?? [];
 export const shapeOf = (id) => SHAPES[table.holders[id]] ?? null;
 
 export function shapePhase(s, id) {
@@ -19,15 +23,18 @@ export function shapePhase(s, id) {
 export function fortune(s, id) {
   const a = s.actors?.[id];
   if (!a) return 0;
-  let up = 0, down = 0;
-  for (const other of Object.keys(s.actors)) {
+  let up = 0, down = 0, sought = 0, held = 0;
+  for (const [other, x] of Object.entries(s.actors)) {
     if (other === id) continue;
     up += earnedTrust(s, other, id);
     down += resentment(s, other, id);
+    if (x.want?.target === id) sought++;
   }
-  const met = s.turn - (a.metTurn ?? -DAY) < DAY ? 1 : 0;
+  for (const item of Object.keys(s.items ?? {})) if (rootHolder(s, item) === id) held++;
+  const recent = (turn) => (s.turn - (turn ?? -DAY) < DAY ? 1 : 0);
   const cursed = 2 * Object.keys(a.curses ?? {}).length + (a.doom ? 2 : 0);
-  return Math.min(6, up) - Math.min(6, down) + entityTierOf(s, id) + met - cursed - (s.defeats?.[id] ?? 0);
+  return Math.min(6, up) - Math.min(6, down) + Math.min(3, sought) + Math.min(3, held) + entityTierOf(s, id) +
+    recent(a.metTurn) - recent(a.gaveUp?.turn) - cursed - (s.defeats?.[id] ?? 0);
 }
 
 export function shapeBeat(s, id) {
@@ -43,18 +50,21 @@ export function shapeBeat(s, id) {
 
 function lean(s, id, c, selfTier, phase) {
   const a = s.actors[id], t = c.target, person = c.kind === "person", up = c.tier - selfTier;
+  const root = c.kind === "item" ? rootHolder(s, t) : null, owner = root && s.actors[root] ? root : null;
+  const where = c.kind === "place" ? t : person ? s.actors[t]?.place : owner ? s.actors[owner].place : root;
+  const near = Boolean(where) && (where === a.place || exitsOf(a.place).includes(where));
   const trusted = person && Math.max(a.trust?.[t] ?? 0, s.actors[t]?.trust?.[id] ?? 0) >= 2;
   const mutual = person && s.actors[t]?.want?.target === id;
   const sought = Object.entries(s.actors).some(([o, x]) => o !== id && x.want?.target === t);
-  const sore = person && resentment(s, t, id) > 0, danger = person && hostileByNature(t);
-  const gain = (up >= 1) + trusted + mutual + (person && sought && !danger);
-  const risk = (c.kind === "item" && sought) + (up >= 2) + sore + danger;
-  if (phase === "rise") return gain - risk;
-  if (phase === "fall") return risk;
-  if (phase === "overreach") return gain + risk;
-  if (phase === "develop") return gain;
-  if (phase === "twist") return Number(Boolean(c.selfNovel && c.worldNovel));
-  return Number(!c.selfNovel);
+  const taken = Boolean(owner) && owner !== id, sore = person && resentment(s, t, id) > 0, danger = person && hostileByNature(t);
+  const gain = (up >= 1) + trusted + mutual, easy = near + !sought + !taken;
+  const hard = !near + sought + taken + sore + danger + (up >= 2);
+  if (phase === "rise") return gain + easy - hard;
+  if (phase === "fall") return hard;
+  if (phase === "overreach") return gain + hard;
+  if (phase === "develop") return gain + easy;
+  if (phase === "twist") return Number(Boolean(c.selfNovel && c.worldNovel)) + !near;
+  return !c.selfNovel + near;
 }
 
 export function shapeLean(s, id, selfTier) {

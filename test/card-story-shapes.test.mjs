@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createWorld, decodeSave, encodeSave } from "../v2/card-game/world.mjs";
 import { SHAPE_BUDGET, shapeBeat, shapeOrder, shapePhase, validShapes } from "../v2/card-game/world/story-shapes.mjs";
 
-const scored = (...rows) => rows.map(([target, score, tier = 0]) => ({ c: { kind: "item", target, tier, selfNovel: true }, score, tie: 0 }));
+const scored = (...rows) => rows.map(([target, score, tier = 0]) => ({ c: { kind: "place", target: "clearing", tier, selfNovel: true, label: target }, score, tie: 0 }));
 
 describe("story shapes", () => {
   it("moves Odysseus through his phases one beat at a time", () => {
@@ -20,17 +20,17 @@ describe("story shapes", () => {
     expect(s.shapes).toBeUndefined();
     const rows = scored(["a", 900], ["b", 880, 2]);
     shapeOrder(s, "moth", rows, 0);
-    expect(rows.map((r) => r.c.target)).toEqual(["a", "b"]);
+    expect(rows.map((r) => r.c.label)).toEqual(["a", "b"]);
   });
 
   it("reorders only choices close to the top score", () => {
     const s = createWorld({ seed: 7 });
     const near = scored(["a", 3000], ["b", 2900, 1]);
     shapeOrder(s, "badger", near, 0);
-    expect(near[0].c.target).toBe("b");
+    expect(near[0].c.label).toBe("b");
     const far = scored(["a", 3000], ["b", 1000, 1]);
     shapeOrder(s, "badger", far, 0);
-    expect(far[0].c.target).toBe("a");
+    expect(far[0].c.label).toBe("a");
   });
 
   it("refuses a malformed shape record", () => {
