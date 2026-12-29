@@ -1,7 +1,7 @@
 import { accountStorage } from "./account-reset-storage.mjs";
 import { DAYLIGHT_TURNS } from "./daylight.mjs";
 import { createHum } from "./hum.mjs";
-import { HUSH, battleMusicDue, createMusicCues, funeralMusicDue, locationMusicCue } from "./music-cues.mjs";
+import { HUSH, battleMusicDue, courtHushDue, createMusicCues, funeralMusicDue, locationMusicCue } from "./music-cues.mjs";
 import { createRoomMusic } from "./music.mjs";
 import { createQuestMusic } from "./quest-music.mjs";
 import { isTarotArtKey } from "./quest-card.mjs";
@@ -89,7 +89,7 @@ export function createTableAudio({
       music.cue(
         battleMusicDue(world, actor)
           ? "battle"
-          : reading.sounding
+          : reading.sounding || courtHushDue(world, actor)
             ? HUSH
             : funeralMusicDue(world, actor)
             ? "funeral"

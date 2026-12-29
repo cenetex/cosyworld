@@ -8,7 +8,7 @@ import { decodeSave, encodeSave, legalActions, play } from "../v2/card-game/worl
 import { entityActive } from "../v2/card-game/pack-registry.mjs";
 import { worldLife } from "../v2/card-game/resident-home.mjs";
 const pack = "greek-drama";
-const buried = funeralJourney().buried;
+const journey = funeralJourney(), buried = journey.buried;
 const flags = (world) => world.packs[pack].flags;
 const said = (world) => world.log.slice(-4).map((entry) => entry.text || "").join(" ");
 const secret = () => {
@@ -52,6 +52,42 @@ describe("the burial's aftermath", () => {
       expect(w.world.actors["greek-creon"].trust.vale).toBeGreaterThanOrEqual(1);
       expect(flags(w.world)["greek-antigone-taken"]).toBeFalsy();
       expect(entityActive(w.world, "greek-antigone")).toBe(true);
+      w.act("talk", { target: "greek-creon" });
+      expect(said(w.world)).toMatch(/under my writ, and the city watched/);
+      w.move("greek-sanctuary");
+      w.act("talk", { target: "greek-ismene" });
+      expect(said(w.world)).toMatch(/kneel to him for our own brother/);
+    } finally {
+      worldLife.on = life;
+    }
+  });
+
+  it("has Ismene name both ways out before the burial, once", () => {
+    const life = worldLife.on;
+    worldLife.on = false;
+    try {
+      const w = walker(decodeSave(encodeSave(journey.supplied)));
+      w.move("greek-sanctuary");
+      w.act("talk", { target: "greek-ismene" });
+      expect(said(w.world)).toMatch(/two ways out to the field/);
+      expect(flags(w.world)["greek-gate-warned"]).toBe(true);
+    } finally {
+      worldLife.on = life;
+    }
+  });
+
+  it("lets the player watch Creon judge Antigone at the palace", () => {
+    const life = worldLife.on;
+    worldLife.on = false;
+    try {
+      const w = walker(secret());
+      w.move("greek-gate");
+      w.act("talk", { target: "greek-guard" });
+      w.move("greek-palace");
+      w.act("talk", { target: "greek-creon" });
+      expect(flags(w.world)["greek-antigone-taken"]).toBe(true);
+      expect(w.world.log.some((e) => /You knew my order.*Take her to the rock/.test(e.text || ""))).toBe(true);
+      expect(entityActive(w.world, "greek-antigone")).toBe(false);
     } finally {
       worldLife.on = life;
     }
@@ -68,7 +104,6 @@ describe("the burial's aftermath", () => {
       w.move("greek-palace");
       w.act("talk", { target: "greek-creon" });
       expect(flags(w.world)["greek-antigone-taken"]).toBe(true);
-      expect(entityActive(w.world, "greek-antigone")).toBe(false);
       w.move("greek-sanctuary");
       w.act("talk", { target: "greek-ismene" });
       expect(said(w.world)).toMatch(/Some say the king sent her north.*nobody will tell me if she is alive/);

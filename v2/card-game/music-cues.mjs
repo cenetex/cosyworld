@@ -111,11 +111,15 @@ export function battleMusicDue(world, actor) {
 }
 
 export function funeralMusicDue(world, actor) {
+  const flags = world?.packs?.["greek-drama"]?.flags;
   return (
     world?.actors?.[actor]?.place === "greek-polynices-hollow" &&
-    world.packs?.["greek-drama"]?.flags?.["greek-burial-performed"] === true
+    (flags?.["greek-burial-performed"] === true || flags?.["greek-polynices-anointed"] === true)
   );
 }
+export const courtHushDue = (world, actor) =>
+  world?.actors?.[actor]?.place === "greek-palace" &&
+  world.packs?.["greek-drama"]?.flags?.["greek-burial-seen"] === true;
 
 // A location cue belongs to the listener's current room, regardless of avatar.
 export function locationMusicCue(world, actor, tracks = CUE_TRACKS) {
