@@ -1194,7 +1194,7 @@ export function applyPackChoice(
     }
     // A meeting raises the subject's trust in the traveler, never lowers it.
     if (e.kind === "trust") {
-      const trust = world.actors[choice.subject]?.trust;
+      const trust = world.actors[e.of ?? choice.subject]?.trust;
       if (trust)
         trust[action.actor] = Math.max(
           trust[action.actor] || 0,

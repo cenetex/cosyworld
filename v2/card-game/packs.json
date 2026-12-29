@@ -2816,6 +2816,13 @@
           "home": "greek-polynices-hollow",
           "seed": "Antigone, daughter of Oedipus.",
           "portrait": "assets/greek-drama/chthonic-antigone.png",
+          "appearsWhen": [
+            {
+              "kind": "flag",
+              "key": "greek-antigone-taken",
+              "value": false
+            }
+          ],
           "wants": [
             {
               "want": {
@@ -8358,6 +8365,43 @@
           "archived": true
         },
         {
+          "id": "greek-guard-sees-the-earth",
+          "subject": "greek-guard",
+          "at": "greek-gate",
+          "text": "The guard steps into your way and looks at the fresh earth on your boots. “Nobody goes out to the dead.” He calls a boy down from the wall and sends him running to the palace. “You'll answer to the king.” He stands aside to let you in.",
+          "humanOnly": true,
+          "requires": [
+            {
+              "kind": "flag",
+              "key": "greek-burial-performed",
+              "value": true
+            },
+            {
+              "kind": "flag",
+              "key": "greek-writ-carried",
+              "value": false
+            },
+            {
+              "kind": "flag",
+              "key": "greek-burial-seen",
+              "value": false
+            }
+          ],
+          "effects": [
+            {
+              "kind": "set_flag",
+              "key": "greek-burial-seen",
+              "value": true
+            },
+            {
+              "kind": "trust",
+              "of": "greek-creon",
+              "level": 1
+            }
+          ],
+          "on": "talk"
+        },
+        {
           "id": "greek-guard-asks-for-wine",
           "subject": "greek-guard",
           "at": "greek-gate",
@@ -8414,15 +8458,49 @@
               "kind": "item_near",
               "item": "greek-household-token",
               "place": "greek-palace"
+            },
+            {
+              "kind": "flag",
+              "key": "greek-burial-performed",
+              "value": false
             }
           ],
           "effects": [
             {
               "kind": "give_item",
               "item": "greek-creon-writ"
+            },
+            {
+              "kind": "trust",
+              "level": 1
             }
           ],
           "on": "talk"
+        },
+        {
+          "id": "greek-writ-carried",
+          "subject": "greek-creon-writ",
+          "at": "greek-gate",
+          "on": "meet",
+          "requires": [
+            {
+              "kind": "holding",
+              "item": "greek-creon-writ",
+              "role": "actor"
+            },
+            {
+              "kind": "flag",
+              "key": "greek-writ-carried",
+              "value": false
+            }
+          ],
+          "effects": [
+            {
+              "kind": "set_flag",
+              "key": "greek-writ-carried",
+              "value": true
+            }
+          ]
         },
         {
           "id": "greek-myrto-pours-for-guard",
@@ -10262,6 +10340,122 @@
             }
           ],
           "on": "give"
+        },
+        {
+          "id": "greek-creon-honours-the-burial",
+          "subject": "greek-creon",
+          "at": "greek-palace",
+          "text": "Creon hears that the brother is buried. “It was done in the open, as I allowed. Let no one say the king of Thebes denied the dead.” The court murmurs its approval, and Creon turns back to his petitions.",
+          "humanOnly": true,
+          "requires": [
+            {
+              "kind": "flag",
+              "key": "greek-burial-performed",
+              "value": true
+            },
+            {
+              "kind": "flag",
+              "key": "greek-writ-carried",
+              "value": true
+            },
+            {
+              "kind": "flag",
+              "key": "greek-burial-sanctioned",
+              "value": false
+            }
+          ],
+          "effects": [
+            {
+              "kind": "set_flag",
+              "key": "greek-burial-sanctioned",
+              "value": true
+            },
+            {
+              "kind": "trust",
+              "level": 2
+            }
+          ],
+          "on": "talk"
+        },
+        {
+          "id": "greek-creon-sends-for-antigone",
+          "subject": "greek-creon",
+          "at": "greek-palace",
+          "text": "Creon has heard from the gate. “Someone of that house went out to him without my leave.” He does not ask who. “Bring me Antigone, and take her to the rock.” His guards go out, and the doors close behind them.",
+          "humanOnly": true,
+          "requires": [
+            {
+              "kind": "flag",
+              "key": "greek-burial-seen",
+              "value": true
+            },
+            {
+              "kind": "flag",
+              "key": "greek-antigone-taken",
+              "value": false
+            }
+          ],
+          "effects": [
+            {
+              "kind": "set_flag",
+              "key": "greek-antigone-taken",
+              "value": true
+            }
+          ],
+          "on": "talk"
+        },
+        {
+          "id": "greek-elder-hears-of-the-grave",
+          "subject": "greek-elder",
+          "at": "greek-well",
+          "text": "The Elder leans on the well. “Someone covered the brother outside the gate in the night. No spade marks, no tracks. Some in the city say the gods did it.” He looks at you a moment longer than he needs to.",
+          "humanOnly": true,
+          "requires": [
+            {
+              "kind": "flag",
+              "key": "greek-burial-performed",
+              "value": true
+            },
+            {
+              "kind": "flag",
+              "key": "greek-writ-carried",
+              "value": false
+            },
+            {
+              "kind": "flag",
+              "key": "greek-burial-seen",
+              "value": false
+            },
+            {
+              "kind": "flag",
+              "key": "greek-burial-rumoured",
+              "value": false
+            }
+          ],
+          "effects": [
+            {
+              "kind": "set_flag",
+              "key": "greek-burial-rumoured",
+              "value": true
+            }
+          ],
+          "on": "talk"
+        },
+        {
+          "id": "greek-ismene-on-the-rock",
+          "subject": "greek-ismene",
+          "at": "greek-sanctuary",
+          "text": "Ismene holds the token tight. “Some say the king sent her north before dawn. Some say they sealed the rock. They won't let me see her, and nobody will tell me if she is alive.”",
+          "humanOnly": true,
+          "requires": [
+            {
+              "kind": "flag",
+              "key": "greek-antigone-taken",
+              "value": true
+            }
+          ],
+          "effects": [],
+          "on": "talk"
         },
         {
           "id": "greek-hear-polynices",
@@ -18404,6 +18598,12 @@
           "greek-anoint-polynices",
           "greek-shroud-polynices",
           "greek-bury-polynices",
+          "greek-writ-carried",
+          "greek-guard-sees-the-earth",
+          "greek-creon-honours-the-burial",
+          "greek-creon-sends-for-antigone",
+          "greek-elder-hears-of-the-grave",
+          "greek-ismene-on-the-rock",
           "greek-hear-polynices",
           "greek-anoint-jocasta",
           "greek-shroud-jocasta",
