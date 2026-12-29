@@ -9,7 +9,7 @@ void main() { gl_Position = vec4(a_position, 0.0, 1.0); }
 `;
 
 const fragment = `
-precision mediump float;
+precision highp float;
 uniform vec2 u_resolution;
 uniform float u_time;
 uniform float u_rain;
@@ -33,7 +33,6 @@ uniform float u_stars;
 uniform vec4 u_starBox;
 uniform vec3 u_moon;
 
-float hash(float n) { return fract(sin(n) * 43758.5453123); }
 float hash2(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
@@ -61,22 +60,17 @@ float fbm(vec2 p) {
   return v;
 }
 
-// One sheet of falling streaks. Columns get their own speed and phase, and
-// each cell may hold one drop whose bright head trails a fading tail.
-float rainSheet(vec2 q, float density, float stretch, float speed, float seed) {
-  float pixel = density / u_resolution.y;
-  vec2 p = q * density;
-  float column = floor(p.x);
-  float r = hash(column * 7.13 + seed);
-  float y = p.y / stretch + u_time * speed * (0.75 + 0.5 * r) + r * 31.0;
-  float cell = floor(y);
-  float r2 = hash(column * 13.7 + cell * 1.31 + seed);
-  float f = fract(y);
-  float x = fract(p.x) - 0.5 + (r2 - 0.5) * 0.7;
-  float soft = pixel * 0.7;
-  float body = 1.0 - smoothstep(0.045 - soft, 0.045 + soft, abs(x));
-  float tail = smoothstep(0.0, 0.03, f) * (1.0 - smoothstep(0.25, 0.75, f));
-  return body * tail * step(r2, 0.5);
+// In wind-aligned space each depth falls at its own speed, in heights per second.
+float rainSheet(vec2 q, float density, float spacing, float speed) {
+  float x = (q.x + u_time * 0.018 * speed) * density;
+  float phase = hash2(vec2(floor(x), density));
+  float y = (q.y + u_time * speed * (0.92 + 0.16 * phase)) / spacing + phase;
+  float seed = hash2(vec2(floor(x), floor(y)));
+  float d = abs(fract(x) - 0.5 + (seed - 0.5) * 0.58);
+  float width = max(0.09, density / u_resolution.y);
+  float body = (1.0 - smoothstep(0.0, width, d)) * (0.09 / width);
+  float tail = smoothstep(0.0, 0.06, fract(y)) * (1.0 - smoothstep(0.14, 0.89, fract(y)));
+  return body * tail * (0.4 + 0.6 * phase);
 }
 
 float splash(vec2 st, float scale) {
@@ -124,26 +118,31 @@ void main() {
     alpha = shade + alpha * (1.0 - shade);
   }
 
-  // Rain falls in three parallax sheets, thickened by passing gusts.
+  // A falling front breaks into narrower folds and kicks up spray at the ground.
   float wet = clamp(u_rain * 1.6, 0.0, 1.0);
+  float drop = 0.0;
   float ground = 1.0 - smoothstep(0.34, 0.52, uv.y);
   if (u_rain > 0.0) {
-    float s = sin(u_slant + 0.1);
-    float co = cos(u_slant + 0.1);
-    vec2 q = mat2(co, s, -s, co) * st;
-    float gust = noise(vec2(q.x * 1.6 + u_time * 0.5, q.y * 0.4 + u_time * 0.15));
-    float strength = mix(0.55, 1.0, wet) * mix(0.8, 1.1, gust) * mix(0.6, 1.0, u_hard);
-    float far = rainSheet(q, 62.0, 2.4, 6.5, 3.1) * 0.4;
-    float mid = rainSheet(q + 0.37, 36.0, 2.8, 4.8, 7.9) * 0.62;
-    float near = rainSheet(q + 0.71, 17.0, 3.2, 3.6, 1.7) * 0.85;
+    vec2 q = vec2(st.x - st.y * (u_slant + 0.075), st.y);
+    vec2 wind = q + u_time * vec2(0.086, 0.54);
+    q.x += 0.012 * sin(wind.y * 3.2);
+    wind.x += 0.075 * (noise(wind * vec2(3.0, 1.8)) - 0.5);
+    float front = noise(wind * vec2(5.5, 1.6));
+    float folds = noise(wind * vec2(21.0, 3.1));
+    float rush = smoothstep(0.29, 0.78, mix(front, folds, 0.36));
+    float strength = sqrt(u_rain) * mix(0.6, 1.0, u_hard);
+    float veil = rush * (0.045 + 0.12 * folds) * smoothstep(0.18, 0.47, st.y);
+    float far = rainSheet(q, 215.0, 0.078, 0.78) * 0.39 * smoothstep(0.32, 0.52, st.y);
+    float mid = rainSheet(q, 116.0, 0.142, 1.32) * 0.53 * smoothstep(0.12, 0.35, st.y);
+    float near = rainSheet(q, 54.0, 0.235, 2.12) * 0.65;
     float sheen = smoothstep(0.62, 0.9, noise(vec2(st.x * 9.0, uv.y * 46.0 + noise(st * 7.0 + u_time * 0.4))));
     sheen *= ground * wet * 0.14 * u_hard;
     color = mix(color, mix(vec3(0.82, 0.83, 0.88), vec3(0.45, 0.52, 0.7), u_dark), sheen);
     alpha = sheen + alpha * (1.0 - sheen);
     float rings = ground * max(splash(st, 17.0) * (1.0 - smoothstep(0.2, 0.36, uv.y)),
       splash(st + 3.1, 31.0) * smoothstep(0.2, 0.36, uv.y) * 0.8);
-    float streaks = max(max(far, mid), max(near, rings * 0.75));
-    float drop = clamp(streaks * strength, 0.0, 0.9);
+    float streaks = (far + mid + near) * mix(0.44, 1.22, rush);
+    drop = min(0.78, strength * (veil + streaks + rings * mix(0.19, 0.49, rush)));
     vec3 dropTone = mix(vec3(0.9, 0.95, 1.0), vec3(0.72, 0.82, 1.0), u_dark);
     color = dropTone * drop + color * (1.0 - drop);
     alpha = drop + alpha * (1.0 - drop);
@@ -210,6 +209,8 @@ void main() {
   }
   grade *= mix(vec3(1.0), vec3(0.88, 0.9, 0.99), wet);
   grade *= mix(vec3(1.0), vec3(0.83, 0.82, 0.9), wet * ground);
+  // Leave a glint on falling water even when the backdrop is in deep shade.
+  grade += max(vec3(0.94) - grade, vec3(0.0)) * smoothstep(0.0, 0.14, drop);
   const float mid = 0.42;
   vec3 target = mid * grade * (1.0 - alpha) + color;
   vec3 layer = mix(target / (2.0 * mid),
