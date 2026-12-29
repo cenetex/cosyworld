@@ -15,6 +15,60 @@ import { hourOf } from "../card-game/stage-light.mjs";
 import { selectCard, readyActionButton } from "./card-browser-helpers.mjs";
 import { enableMotives } from "../card-game/motives.mjs";
 
+async function checkRainPerspective(page) {
+  const result = await page.evaluate(async () => {
+    const { createShoreRain } = await import("/card-game/shore-rain.mjs");
+    const canvas = document.createElement("canvas");
+    const w = canvas.width = 384, h = canvas.height = 256;
+    const gl = canvas.getContext("webgl2", { antialias: false });
+    const rain = createShoreRain(gl, false);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.enable(gl.BLEND);
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
+    const view = { rain: [1, .32, 0, 0], lens: [h/w, 1, .5], fog: [0, 17, 1, 0] };
+    function frame(x, distance, origin = 0) {
+      const z = new Float32Array(w*h).fill(1 - .1/distance);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, w, h, 0, gl.RED, gl.FLOAT, z);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      rain.draw({ ...view, eye: [x, 2, 0, 0], origin: [origin, 0, 0] }, w, h, 2);
+      const pixels = new Uint8Array(w*h*4);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      return pixels.filter((_, i) => i%4 === 2);
+    }
+    // Isolate a band of drops between two depth planes. A 1/8 m camera
+    // move at a focal length of 256 px shifts each drop by 32 / depth px.
+    function shift(front, back) {
+      function band(x) {
+        const a = frame(x, front), b = frame(x, back);
+        return b.map((v, i) => Math.max(0, v - a[i]));
+      }
+      const before = band(0), after = band(.125);
+      const score = Array.from({ length: 18 }, (_, dx) => {
+        let sum = 0;
+        for (let y = 0; y < h; y++) for (let x = 18; x < w; x++)
+          sum += before[y*w+x] * after[y*w+x-dx];
+        return sum;
+      });
+      return score.indexOf(Math.max(...score));
+    }
+    const sky = frame(0, 15), rebased = frame(-5, 15, 5);
+    const result = {
+      stable: sky.every((v, i) => v === rebased[i]),
+      blocked: frame(0, .2).every(v => !v),
+      near: shift(2.5, 3.5), far: shift(6, 9), error: gl.getError(),
+    };
+    rain.dispose();
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return result;
+  });
+  assert(result.stable && result.blocked && !result.error, JSON.stringify(result));
+  assert(result.near >= 9 && result.near <= 13, JSON.stringify(result));
+  assert(result.far >= 3 && result.far <= 6, JSON.stringify(result));
+}
+
 const output = new URL("../../output/card-weather/", import.meta.url);
 await mkdir(output, { recursive: true });
 const server = createServer();
@@ -66,6 +120,7 @@ try {
       );
     });
     await page.goto(`${origin}/?table=${table}`);
+    if (width === 1440 && !process.env.LAMP_ONLY) await checkRainPerspective(page);
     async function load(place, turn, shipAtHarbor = false, lamp = "off") {
       const world = createWorld({ packScopes: { "greek-drama": "full" } });
       world.actors.vale.place = place;
