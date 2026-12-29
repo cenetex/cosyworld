@@ -136,7 +136,7 @@ import {
 } from "./scene.mjs";
 import {
   availableCards, gateBoxLabel, settledChoice, invitationPartner, shutBoxes,
-  withCardLocks, sealedReason, LAMP_LOCK, unmet, metSince,
+  withCardLocks, sealedReason, LAMP_LOCK, unmet, metAway, metSince,
 } from "./cards.mjs";
 const $ = (id) => document.getElementById(id);
 const {
@@ -429,7 +429,7 @@ const pipPrelude = () => startingPip && !world.opening;
 // Pip and the Lamp, so both are known cards from the first look.
 const PIP_KNOWN = ["moth", "lamp"];
 const cardIsCovered = (id) => {
-  if (fateCardOf(world, id) || riteCardOf(world, id) || gateBoxLabel(world, id) || cursedHere(world, currentActor(world)).has(id)) return false;
+  if (fateCardOf(world, id) || riteCardOf(world, id) || gateBoxLabel(world, id) || cursedHere(world, currentActor(world)).has(id) || metAway(world, id)) return false;
   const artSeen = isTarotKey(id) ? tarotArtSeen(world, id, encountered) : null;
   if (artSeen !== null) return !artSeen;
   return unmet(world, id) || (pipPrelude()

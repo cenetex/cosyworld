@@ -66,7 +66,8 @@ function blurrer(unknown, shown = [], short = new Map()) {
       const hidden = unknown.get(name.toLowerCase()) ||
         ((word !== name || !opensSentence(whole, at)) && short.get(name));
       const revealed = hidden && clue && new RegExp(`\\b${escape(name)}\\b`, "iu").test(clue);
-      return hidden && !revealed ? hidden : word;
+      const said = hidden && !revealed ? hidden : word;
+      return said !== word && /^[A-Z]/.test(word) && opensSentence(whole, at) ? said[0].toUpperCase() + said.slice(1) : said;
     }) ?? text;
 }
 
