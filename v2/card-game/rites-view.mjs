@@ -13,12 +13,17 @@ export function burialStep(painting) {
 // World state remains authoritative. Loading a save settles directly on the completed rite.
 export function createBurial(stage, reduced, refresh) {
   let current;
+  function acting(on) {
+    if (stage.hasAttribute("data-rite-acting") === on) return;
+    stage.toggleAttribute("data-rite-acting", on);
+    document.dispatchEvent(new Event("cosy:scene-change"));
+  }
   function stop() {
     if (!current) return;
     const old = current;
     current = null;
     delete stage.dataset.rite;
-    stage.removeAttribute("data-rite-acting");
+    acting(false);
     old.controller.abort();
     old.resize.disconnect();
     cancelAnimationFrame(old.frame);
@@ -57,7 +62,7 @@ export function createBurial(stage, reduced, refresh) {
         const first = !stage.dataset.rite;
         if (stage.dataset.rite !== step) stage.dataset.rite = step;
         const holding = session.inPlace && t >= 1 && now - (session.done ??= now) < HOLD_MS;
-        stage.toggleAttribute("data-rite-acting", t < 1 || holding);
+        acting(t < 1 || holding);
         if (first) refresh();
         if (session.inPlace && t >= 1 && !holding) {
           stop();

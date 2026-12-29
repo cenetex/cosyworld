@@ -103,7 +103,7 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
   dialog.append(ground, canvas, caption, skip);
   document.body.append(dialog);
   const loading = new AbortController();
-  let frame, timeout, began;
+  let frame, began;
   const stills = [...scene.paintings];
   if (scene.gift) stills.push("./assets/greek-drama/household-token.png");
   let art;
@@ -116,7 +116,7 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
     if (dialog.dataset.phase === phase) return;
     dialog.dataset.phase = phase;
     const end = phase === "seer";
-    skip.textContent = end ? "Continue" : "Skip";
+    skip.textContent = "Next";
     heading.textContent = end ? "Tiresias" : phase === "thread" ? "Seven lives" : "Ismene";
     line.textContent = end ? "“I remember being Ismene.”" : phase === "thread"
       ? "A single thread runs through them all."
@@ -125,14 +125,13 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
   };
   const paint = now => {
     began ??= now;
-    const t = reduced.matches ? 7 : (now - began) / 1000;
+    const t = reduced.matches ? 7 : Math.min(8.2, (now - began) / 1000);
     if (theatre) {
       const progress = reduced.matches ? 1 : t / 8.2;
-      if (progress > 1) return dialog.close();
       try {
         theatre.draw(progress);
         title(progress < .36 ? "maiden" : progress < .74 ? "thread" : "seer");
-        if (!reduced.matches) frame = requestAnimationFrame(paint);
+        if (progress < 1) frame = requestAnimationFrame(paint);
         return;
       } catch {
         theatre.dispose();
@@ -145,7 +144,7 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
     ctx ??= canvas.getContext("2d");
     const w = canvas.clientWidth, h = canvas.clientHeight;
     const size = Math.min(h * .91, w * 1.3), density = Math.min(2, 1620 / Math.max(w, h));
-    if (!size || t > 8.2) return dialog.close();
+    if (!size) return dialog.close();
     if (canvas.width !== Math.round(w * density) || canvas.height !== Math.round(h * density)) {
       canvas.width = Math.round(w * density);
       canvas.height = Math.round(h * density);
@@ -174,18 +173,23 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
       ctx.scale(.18 + .82 * Math.abs(Math.cos((t - 3.8) * 2)), 1);
       ctx.drawImage(art[2], -113, -113, 226, 226);
     }
-    if (!reduced.matches) frame = requestAnimationFrame(paint);
+    if (!reduced.matches && t < 8.2) frame = requestAnimationFrame(paint);
     else if (!picture.complete) picture.onload = () => { if (dialog.open) paint(now); };
   };
   const finish = () => dialog.close();
+  const next = () => {
+    if (dialog.dataset.phase === "seer") return finish();
+    began = performance.now() - 8200;
+    cancelAnimationFrame(frame);
+    paint(performance.now());
+  };
   if (signal.aborted) { dialog.remove(); return; }
   try {
     const done = new Promise(resolve => { dialog.onclose = resolve; });
-    skip.onclick = finish;
+    skip.onclick = next;
     title(reduced.matches ? "seer" : "maiden");
     dialog.showModal();
     signal.addEventListener("abort", finish, { once: true });
-    timeout = setTimeout(finish, 12000);
     const prepare = async () => {
       const [{ createStage }, { court }] = await Promise.all([
         import("./rites-stage.mjs"), import("./rites-court.mjs"),
@@ -214,7 +218,6 @@ export async function showChange(scene, backdrop, reduced, sfx, signal) {
     paint(performance.now());
     await done;
   } finally {
-    clearTimeout(timeout);
     signal.removeEventListener("abort", finish);
     cancelAnimationFrame(frame);
     loading.abort();

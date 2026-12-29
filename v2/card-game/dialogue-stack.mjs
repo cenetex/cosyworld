@@ -185,6 +185,7 @@ export function createDialogueStack({
   let shownCaptions = { key: null, count: 0 };
   let shownPhase = null;
   let announcedBeat = null;
+  let readingNote = null;
   let frontCaptions = [];
   let stackView = { beats: [], frontIndex: -1, liveIndex: -1 };
   let stackRendered = { key: null, speaker: null, place: null };
@@ -229,7 +230,7 @@ export function createDialogueStack({
       ? "Step forward to a later beat"
       : "Continue to the next beat";
     const dreamTap = sleepView.dreamTap;
-    const held = !forward && complete && inCutscene();
+    const held = !forward && complete && Boolean(document.getElementById("stage")?.hasAttribute("data-cutscene"));
     const ready = Boolean(forward) || held;
     const cue =
       dreamTap !== null
@@ -365,8 +366,12 @@ export function createDialogueStack({
     if (frontIndex < 0)
       frontIndex = dreamt.front >= 0 ? dreamt.front : liveIndex;
     let front = beats[frontIndex] || null;
-    if (!reviewing && !pipPrelude())
-      front = pondSignalBeat(world, firstFoolBeat(world, front, known), known);
+    if (!reviewing && !pipPrelude()) {
+      const told = firstFoolBeat(world, front, known);
+      if (readingNote?.run !== world.run?.seed) readingNote = { run: world.run?.seed, key: null };
+      if (told !== front && (readingNote.key ??= front.key) === front.key) front = told;
+      front = pondSignalBeat(world, front, known);
+    }
     const behind = frontIndex > 0 ? beats[frontIndex - 1] : null;
     const behindLive = reviewing && (frontIndex < liveIndex || choiceInStack());
     stackView = { beats, frontIndex, liveIndex };
@@ -713,7 +718,7 @@ export function createDialogueStack({
 
   // A held cutscene line has the screen alone, with no choice beat over it.
   function inCutscene() {
-    return Boolean(document.getElementById("stage")?.hasAttribute("data-cutscene"));
+    return Boolean(document.getElementById("stage")?.matches("[data-cutscene], [data-rite-acting]"));
   }
   function choiceInStack() {
     return (
