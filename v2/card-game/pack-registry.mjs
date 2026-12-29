@@ -30,7 +30,7 @@ import {
   residentAvatar,
 } from "./human-cast.mjs";
 import { packProblems } from "./pack-schema.mjs";
-import { conditionMet as evaluateCondition, runHash } from "./pack-rules.mjs";
+import { conditionMet as evaluateCondition, runHash } from "./pack-rules.mjs"; import { judgedIn } from "./world/law-state.mjs";
 import { coordinateEntityActive, coordinateRouteState } from "./world/elysium-coordinates.mjs";
 const owns = (o, key) =>
   typeof key === "string" && !!o && Object.hasOwn(o, key);
@@ -496,7 +496,7 @@ function readEntityLive(world, id, lockView, ignoreGuardReadiness) {
   }
   if (humanAvatar(id) && !humanPresent(world, id) && !residentAvatar(world, id))
     return false;
-  if (Object.hasOwn(world.burialLaw?.judged || {}, id) && !humanAvatar(id)) return false;
+  if (judgedIn(world, id).length && !humanAvatar(id)) return false;
   return entityEnabled(world, id, false, lockView, ignoreGuardReadiness);
 }
 export const entityActive = (world, id) => entityLive(world, id, false);

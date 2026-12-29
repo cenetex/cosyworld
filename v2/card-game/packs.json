@@ -19379,7 +19379,11 @@
           "want": "greek-olive-branch",
           "forbids": "greek-shovel",
           "shield": "greek-theban-shield",
-          "shieldHome": "greek-seven-gates"
+          "shieldHome": "greek-seven-gates",
+          "lands": [
+            "greek-seven-gates",
+            "greek-cadmea-street"
+          ]
         },
         "greek-argives": {
           "name": "the Argives",
@@ -19406,7 +19410,13 @@
           "want": "greek-shovel",
           "forbids": "greek-creon-writ",
           "shield": "greek-argive-shield",
-          "shieldHome": "greek-argos-sanctuary"
+          "shieldHome": "greek-argos-sanctuary",
+          "lands": [
+            "greek-argos-sanctuary",
+            "greek-argos-palace",
+            "greek-argos-tomb",
+            "greek-argive-farm"
+          ]
         },
         "greek-athenians": {
           "name": "the Athenians",
@@ -19437,7 +19447,18 @@
           "want": "greek-oil-flask",
           "forbids": "greek-creon-writ",
           "shield": "greek-attic-shield",
-          "shieldHome": "greek-academy-court"
+          "shieldHome": "greek-academy-court",
+          "lands": [
+            "greek-athens",
+            "greek-acropolis",
+            "greek-assembly",
+            "greek-areopagus",
+            "greek-academy",
+            "greek-academy-court",
+            "greek-attic-farm",
+            "greek-athens-harbor",
+            "greek-piraeus"
+          ]
         },
         "greek-spartans": {
           "name": "the Spartans",
@@ -19453,7 +19474,10 @@
           "want": "greek-provisions",
           "forbids": "greek-oil-flask",
           "shield": "greek-spartan-shield",
-          "shieldHome": "greek-cithaeron-shrine"
+          "shieldHome": "greek-cithaeron-shrine",
+          "lands": [
+            "greek-cithaeron-shrine"
+          ]
         },
         "greek-creons-thebes": {
           "name": "Creon’s Thebes",
@@ -19485,7 +19509,19 @@
           "want": "greek-creon-writ",
           "forbids": "greek-shovel",
           "shield": "greek-royal-shield",
-          "shieldHome": "greek-palace"
+          "shieldHome": "greek-palace",
+          "lands": [
+            "greek-gate",
+            "greek-battlefield",
+            "greek-polynices-hollow",
+            "greek-courtyard",
+            "greek-well",
+            "greek-palace",
+            "greek-sanctuary",
+            "greek-road-thebes",
+            "greek-road-theban-stair",
+            "greek-jocasta-rooms"
+          ]
         },
         "greek-house-of-oedipus": {
           "name": "the House of Oedipus",
@@ -19509,7 +19545,11 @@
           "want": "greek-household-token",
           "forbids": "greek-creon-writ",
           "shield": "greek-oedipus-shield",
-          "shieldHome": "greek-oedipus-court"
+          "shieldHome": "greek-oedipus-court",
+          "lands": [
+            "greek-oedipus-court",
+            "greek-colonus"
+          ]
         }
       },
       "wars": [

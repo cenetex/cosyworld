@@ -90,7 +90,7 @@ export function warProblems(pack) {
   check(
     record(factions) && sides.length >= 2 && sides.length <= 16 &&
       Object.entries(factions).every(([id, f]) =>
-        idOk(id) && only(f, ["name", "leader", "members", "rivals", "shield", "shieldHome", ...FACTION_GUARD_KEYS]) && textOk(f.name, 40) &&
+        idOk(id) && only(f, ["name", "leader", "members", "rivals", "shield", "shieldHome", "lands", ...FACTION_GUARD_KEYS]) && textOk(f.name, 40) &&
         Array.isArray(f.members) && f.members.length >= 1 && f.members.length <= 24 &&
         f.members.every((m) => owns(pack.avatars, m)) && f.members.includes(f.leader)) &&
       new Set(members).size === members.length,
@@ -101,6 +101,12 @@ export function warProblems(pack) {
       f.rivals.flat().length && f.rivals.every((line) => [line].flat().length && [line].flat().every((id) => owns(pack.avatars, id))) &&
       new Set(f.rivals.flat()).size === f.rivals.flat().length)),
     "faction rivals are two lines of the pack's avatars, each named once",
+  );
+  const lands = sides.flatMap((f) => (Array.isArray(f?.lands) ? f.lands : []));
+  check(
+    sides.every((f) => f?.lands === undefined || (Array.isArray(f.lands) && f.lands.length >= 1 && f.lands.length <= 48 &&
+      f.lands.every((place) => owns(pack.places, place)))) && new Set(lands).size === lands.length,
+    "faction lands are the pack's own places, each ruled by one faction",
   );
   const wars = Array.isArray(pack.wars) ? pack.wars : [];
   check(

@@ -2,7 +2,9 @@ import { humanPresent } from "./human-cast.mjs";
 import { renewTrust } from "./world/company.mjs";
 import life from "./world-life.json" with { type: "json" };
 import { packDefinitions, packPeople, entityActive } from "./pack-registry.mjs";
-import { guardAuthority, shieldlessGuardId } from "./guard-shields.mjs";
+import { guardAuthority, guardShields, shieldlessGuardId } from "./guard-shields.mjs";
+import { judgedIn } from "./world/law-state.mjs";
+const guardFaction = (id) => guardShields().find((f) => f.guard === id)?.id ?? null;
 
 export const gateGuardIds = () => [...new Set([
   shieldlessGuardId,
@@ -84,7 +86,9 @@ export function gateGuard(s, from, to, traveller = null) {
   if (!gate) return null;
   const guards = gateGuardIds();
   if (guards.includes(traveller) || packPeople[traveller]?.prophesies) return null;
-  if (Object.hasOwn(s.burialLaw?.judged || {}, traveller)) return guards.find((id) => guardAt(s, id, gate.from)) ?? null;
+  const barred = judgedIn(s, traveller);
+  const holder = barred.length && guards.find((id) => guardAt(s, id, gate.from) && barred.includes(guardFaction(id)));
+  if (holder) return holder;
   if (gateOpenBy(s, gate.from)) return null;
   return guards.find((id) => guardAt(s, id, gate.from)) ?? null;
 }
