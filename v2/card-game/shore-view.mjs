@@ -22,6 +22,7 @@ import { hurryTrip, planTrip, tripAt, tripCourse, tripSteps } from "./walk-trip.
 import { atBerth, filmVoyage, landfall, voyageFor } from "./voyage-shots.mjs";
 import { carried } from "./realms/ocean.mjs";
 import { stageLight } from "./stage-light-view.mjs";
+import { stageWeather } from "./weather-view.mjs";
 import { previewSign, realmPlaces, worldOrigin } from "./realm-routes.mjs";
 import { seesLastStone } from "./landscape/last-stone.mjs";
 import { stageInk } from "./stage-ink.mjs";
@@ -897,19 +898,26 @@ export function createShoreView({
       data[139] = walk ? t : film ? film.plank : 1;
       gpu.presented = state;
       gpu.darkness = input.trailDarkness;
+      const weather = stageWeather(stage);
       const here = { id: state.id, hour: light.hour, mist: dayMist[stage.dataset.exposure] ?? 0,
         sky: stage.dataset.exposure !== "underground", tidal: /^greek-/.test(state.id),
-        wet: stage.dataset.weather === "rain" };
+        rain: stage.hasAttribute("data-indoors") ? 0 : weather.rain, slant: weather.slant };
       if (walk) walk.leaving ??= gpu.settled ?? here;
       else gpu.settled = here;
       const leaving = walk ? walk.leaving : here;
-      stage.toggleAttribute("data-shore-dry", !!walk && t < .5 && here.wet && !leaving.wet);
+      stage.toggleAttribute("data-shore-dry", !!walk && t < .5 && here.rain > 0 && !leaving.rain);
       gpu.grade = cityGrade(state.id, leaving.id, t, state.night);
       gpu.fog = fogView({
         ...fogBetween(leaving, here, t), time, camera, projection: floorMark.projection, air: palette.air,
         lights: [shadows.subarray(12, 16), ...lamps], beacons: gpu.beacons?.(walk ? t : 1),
         star: footing(state.traveler), origin: data.subarray(136, 139),
       });
+      const blend = !leaving.rain ? Math.max(0, 2 * t - 1) : !here.rain ? Math.min(1, 2 * t) : t;
+      gpu.fog.rain = [
+        leaving.rain + (here.rain - leaving.rain) * blend,
+        leaving.slant + (here.slant - leaving.slant) * blend,
+        data[137], Number(data[59] >= 0),
+      ];
       if (!present()) return;
       state.camera = camera;
       if (canvas.dataset.terrain !== region.id)
@@ -1016,7 +1024,7 @@ export function createShoreView({
       const journey = moved && canWalk && state.traveler === traveler && world.turn === state.turn + 1 &&
         travelEvent(world, traveler, state.id, id);
       walk = crossing(state, site, journey, reducedMotion.matches || stage.hasAttribute("data-combat"));
-      stage.toggleAttribute("data-shore-dry", !!walk && gpu?.settled?.wet === false);
+      stage.toggleAttribute("data-shore-dry", !!walk && gpu?.settled?.rain === 0);
       if (walk) {
         walk.visit = visitTo(id);
         walk.tint = state.tint;

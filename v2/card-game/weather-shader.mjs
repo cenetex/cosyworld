@@ -13,6 +13,7 @@ precision highp float;
 uniform vec2 u_resolution;
 uniform float u_time;
 uniform float u_rain;
+uniform bool u_shore;
 uniform float u_slant;
 uniform float u_cloud;
 uniform float u_mist;
@@ -122,7 +123,7 @@ void main() {
   float wet = clamp(u_rain * 1.6, 0.0, 1.0);
   float drop = 0.0;
   float ground = 1.0 - smoothstep(0.34, 0.52, uv.y);
-  if (u_rain > 0.0) {
+  if (u_rain > 0.0 && !u_shore) {
     vec2 q = vec2(st.x - st.y * (u_slant + 0.075), st.y);
     vec2 wind = q + u_time * vec2(0.086, 0.54);
     q.x += 0.012 * sin(wind.y * 3.2);
@@ -316,6 +317,7 @@ export function createWeatherRenderer(canvas, { preserveDrawingBuffer = false } 
         "resolution",
         "time",
         "rain",
+        "shore",
         "slant",
         "cloud",
         "mist",
@@ -340,12 +342,13 @@ export function createWeatherRenderer(canvas, { preserveDrawingBuffer = false } 
       release() {
         gl.getExtension("WEBGL_lose_context")?.loseContext();
       },
-      draw(uniforms, time, hard = false) {
+      draw(uniforms, time, hard = false, shore = false) {
         if (gl.isContextLost()) return false;
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.uniform2f(u.resolution, canvas.width, canvas.height);
         gl.uniform1f(u.time, time);
         gl.uniform1f(u.rain, uniforms.rain);
+        gl.uniform1i(u.shore, Number(shore));
         gl.uniform1f(u.slant, uniforms.slant);
         gl.uniform1f(u.cloud, uniforms.cloud);
         gl.uniform1f(u.mist, uniforms.mist);

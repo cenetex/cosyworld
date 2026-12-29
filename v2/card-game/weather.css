@@ -50,7 +50,7 @@ img[data-depth-hidden] {
 [data-weather="cloud"] > .weather-layer:not([data-shader]) {
   background: linear-gradient(#8895ad30, transparent 68%);
 }
-[data-weather="rain"]:not(:where([data-indoors], [data-shore-dry], [data-exposure="underground"]))
+[data-weather="rain"]:not(:where([data-indoors], [data-shore], [data-shore-dry], [data-exposure="underground"]))
   > .weather-layer:not([data-shader])::after {
   content: "";
   position: absolute;
