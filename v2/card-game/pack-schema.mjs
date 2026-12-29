@@ -1424,7 +1424,7 @@ export function packProblems(
       // bond is made when two people meet, not only by gifts.
       if (e.kind === "trust")
         valid =
-          keysOk(e, ["kind", "level"]) &&
+          keysOk(e, ["kind", "level", "of"]) && (e.of === undefined || (e.of !== c.subject && Boolean(avatars[e.of]))) &&
           intOk(e.level, 1, 3) &&
           (c.on === "meet" || c.on === "talk" || (c.on === "give" && c.humanOnly)) &&
           (Boolean(avatars[c.subject]) || mountedAvatars.includes(c.subject));
