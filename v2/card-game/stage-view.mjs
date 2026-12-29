@@ -148,7 +148,7 @@ export function createStageView({
     shot = focus && { ...focus, play, viewer, place: placeHere(), seed: world.run?.seed };
   }
   const scenePair = (beat) => Boolean(beat?.speaker && !beat.silent && stage.dataset.shoreShot === "talk" &&
-    !stage.hasAttribute("data-combat") && [beat.speaker, beat.listener].includes(currentActor(getWorld())));
+    !stage.hasAttribute("data-combat"));
   function setPerformance(perf) {
     latestPerformance = perf ?? null;
     stage.dataset.performancePhase = latestPerformance?.phase || "idle";

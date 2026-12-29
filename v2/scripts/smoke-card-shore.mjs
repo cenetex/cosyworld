@@ -611,9 +611,10 @@ async function escortWalk() {
     if (target === palace) {
       const change = escort.locator(".ismene-scene");
       await change.waitFor();
-      await change.locator("button").press("Enter", { timeout: 5000 }).catch(async (error) => {
-        if (await change.count()) throw error;
-      });
+      for (let press = 0; press < 2; press++)
+        await change.locator("button").press("Enter", { timeout: 5000 }).catch(async (error) => {
+          if (await change.count()) throw error;
+        });
       await escort.locator(".ismene-scene").waitFor({state:"detached"});
       await escort.waitForSelector('[data-shore-model="greek-tiresias"]');
       assert.equal(await escort.locator('[data-traversing="greek-tiresias"]').count(), 0);
