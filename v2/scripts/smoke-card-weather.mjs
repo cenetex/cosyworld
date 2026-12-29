@@ -74,9 +74,10 @@ await mkdir(output, { recursive: true });
 const server = createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
+const softwareGpu = process.platform !== "darwin" || Boolean(process.env.SHORE_SOFTWARE_GPU);
 const browser = await chromium.launch({
   headless: true,
-  args: process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu"] : ["--enable-unsafe-swiftshader"],
+  args: softwareGpu ? ["--enable-unsafe-swiftshader"] : ["--use-angle=metal", "--enable-gpu"],
 });
 const report = [];
 try {
@@ -86,7 +87,7 @@ try {
       reducedMotion: width === 390 ? "reduce" : "no-preference",
       hasTouch: width === 390,
     });
-    page.setDefaultTimeout(15000);
+    page.setDefaultTimeout(softwareGpu ? 90000 : 15000);
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("response", (response) => {
