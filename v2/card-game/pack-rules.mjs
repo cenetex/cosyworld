@@ -21,6 +21,7 @@ import { gone, usedUp } from "./item-use.mjs";
 import { calledTravelers, selling } from "./world/arcana-record.mjs";
 import { restForGood } from "./world/for-good.mjs";
 import { gateGuard, isGate } from "./gate-presence.mjs";
+import { lawJudged, lawSeen } from "./world/law-state.mjs";
 import { academyOpen } from "./world/academy-layout.mjs";
 import { atWar, newPeace, peaceKeys } from "./world/factions.mjs";
 import { guardReady } from "./guard-shields.mjs";
@@ -219,6 +220,8 @@ export function conditionMet(s, c, senses, packId = null, actor = null) {
           (g) => g.other === actor && grievanceActive(s, g),
         )
       );
+    case "law":
+      return c.stage === "seen" ? lawSeen(s) : lawJudged(s, c.actor);
     case "traveler_is":
       return c.actors ? c.actors.some((id) => actor === (s.became?.[id] ?? id)) : actor === c.actor;
     case "watch_claim":

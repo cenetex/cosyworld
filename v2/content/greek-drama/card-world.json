@@ -6403,7 +6403,8 @@
           "level": 1
         }
       ],
-      "on": "talk"
+      "on": "talk",
+      "archived": true
     },
     {
       "id": "greek-guard-asks-for-wine",
@@ -8244,7 +8245,8 @@
           "value": true
         }
       ],
-      "on": "talk"
+      "on": "talk",
+      "archived": true
     },
     {
       "id": "greek-elder-hears-of-the-grave",
@@ -8264,9 +8266,11 @@
           "value": false
         },
         {
-          "kind": "flag",
-          "key": "greek-burial-seen",
-          "value": false
+          "kind": "not",
+          "condition": {
+            "kind": "law",
+            "stage": "seen"
+          }
         },
         {
           "kind": "flag",
@@ -8291,9 +8295,9 @@
       "humanOnly": true,
       "requires": [
         {
-          "kind": "flag",
-          "key": "greek-antigone-taken",
-          "value": true
+          "kind": "law",
+          "stage": "judged",
+          "actor": "greek-antigone"
         }
       ],
       "effects": [],
@@ -8303,7 +8307,7 @@
       "id": "greek-ismene-warns-of-the-gate",
       "subject": "greek-ismene",
       "at": "greek-sanctuary",
-      "text": "Ismene keeps her voice low. “If you mean to bury him, there are two ways out to the field. Ask the king for his writ, and the city will watch it done. Or go while nobody stands at the gate, and pray the guard doesn't see you come back.”",
+      "text": "Ismene keeps her voice low. “If anyone means to bury him, there are two ways out to the field. Ask the king for his writ, and the city will watch it done. Or go while nobody stands at the gate, and pray the guard doesn't see you come back.”",
       "humanOnly": true,
       "requires": [
         {
@@ -8328,6 +8332,16 @@
               "kind": "holding",
               "item": "greek-shovel",
               "role": "actor"
+            },
+            {
+              "kind": "holding",
+              "item": "greek-oil-flask",
+              "actor": "greek-antigone"
+            },
+            {
+              "kind": "holding",
+              "item": "greek-shovel",
+              "actor": "greek-antigone"
             }
           ]
         }

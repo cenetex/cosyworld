@@ -9529,8 +9529,13 @@
               "atom": "flag(key=greek-writ-carried,value=false)"
             },
             {
-              "op": "atom",
-              "atom": "flag(key=greek-burial-seen,value=false)"
+              "op": "not",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "law(stage=seen)"
+                }
+              ]
             },
             {
               "op": "atom",
@@ -9538,13 +9543,13 @@
             }
           ]
         },
-        "words": "greek-burial-performed is set and greek-writ-carried is not set and greek-burial-seen is not set and greek-burial-rumoured is not set",
-        "ids": "greek-burial-performed is set and greek-writ-carried is not set and greek-burial-seen is not set and greek-burial-rumoured is not set",
+        "words": "greek-burial-performed is set and greek-writ-carried is not set and not (someone was seen coming back from a burial) and greek-burial-rumoured is not set",
+        "ids": "greek-burial-performed is set and greek-writ-carried is not set and not (someone was seen coming back from a burial) and greek-burial-rumoured is not set",
         "latch": [
           "flag(key=greek-burial-performed,value=true)",
           "flag(key=greek-burial-rumoured,value=false)",
-          "flag(key=greek-burial-seen,value=false)",
-          "flag(key=greek-writ-carried,value=false)"
+          "flag(key=greek-writ-carried,value=false)",
+          "law(stage=seen)"
         ],
         "live": [],
         "prerequisites": {
@@ -9595,48 +9600,19 @@
           "of": [
             {
               "op": "atom",
-              "atom": "flag(key=greek-antigone-taken,value=true)"
+              "atom": "law(actor=greek-antigone,stage=judged)"
             }
           ]
         },
-        "words": "greek-antigone-taken is set",
-        "ids": "greek-antigone-taken is set",
+        "words": "Antigone was judged for a burial",
+        "ids": "greek-antigone was judged for a burial",
         "latch": [
-          "flag(key=greek-antigone-taken,value=true)"
+          "law(actor=greek-antigone,stage=judged)"
         ],
         "live": [],
         "prerequisites": {
-          "act": [
-            "greek-anoint-polynices",
-            "greek-bury-polynices",
-            "greek-creon-sends-for-antigone",
-            "greek-guard-sees-the-earth",
-            "greek-shroud-polynices",
-            "greek-shroud-polynices-woven"
-          ],
-          "flag": [
-            "greek-antigone-taken",
-            "greek-burial-performed",
-            "greek-burial-seen",
-            "greek-polynices-anointed",
-            "greek-polynices-veiled"
-          ],
-          "item": [
-            "cloth",
-            "greek-agora-olives",
-            "greek-oil-flask",
-            "greek-shelter-blanket",
-            "greek-shovel",
-            "greek-wool-fillets"
-          ],
           "resident": [
-            "greek-antigone",
-            "greek-guard",
-            "greek-polynices-shade"
-          ],
-          "want": [
-            "greek-antigone",
-            "greek-polynices-shade"
+            "greek-antigone"
           ]
         },
         "at": "greek-sanctuary",
@@ -9672,18 +9648,28 @@
                 {
                   "op": "atom",
                   "atom": "holding(item=greek-shovel,role=actor)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "holding(actor=greek-antigone,item=greek-oil-flask)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "holding(actor=greek-antigone,item=greek-shovel)"
                 }
               ]
             }
           ]
         },
-        "words": "greek-burial-performed is not set and greek-gate-warned is not set and (the traveler holds Olive Oil or the traveler holds Burial Shovel)",
-        "ids": "greek-burial-performed is not set and greek-gate-warned is not set and (the traveler holds greek-oil-flask or the traveler holds greek-shovel)",
+        "words": "greek-burial-performed is not set and greek-gate-warned is not set and (the traveler holds Olive Oil or the traveler holds Burial Shovel or Antigone holds Olive Oil or Antigone holds Burial Shovel)",
+        "ids": "greek-burial-performed is not set and greek-gate-warned is not set and (the traveler holds greek-oil-flask or the traveler holds greek-shovel or greek-antigone holds greek-oil-flask or greek-antigone holds greek-shovel)",
         "latch": [
           "flag(key=greek-burial-performed,value=false)",
           "flag(key=greek-gate-warned,value=false)"
         ],
         "live": [
+          "holding(actor=greek-antigone,item=greek-oil-flask)",
+          "holding(actor=greek-antigone,item=greek-shovel)",
           "holding(item=greek-oil-flask,role=actor)",
           "holding(item=greek-shovel,role=actor)"
         ],
@@ -9692,6 +9678,9 @@
             "greek-agora-olives",
             "greek-oil-flask",
             "greek-shovel"
+          ],
+          "resident": [
+            "greek-antigone"
           ]
         },
         "at": "greek-sanctuary",
@@ -22850,13 +22839,10 @@
         "clearedBy": [],
         "readBy": [
           "act:greek-creon-sends-for-antigone",
-          "act:greek-ismene-on-the-rock",
           "resident:greek-antigone"
         ],
         "gates": [],
-        "acts": [
-          "act:greek-ismene-on-the-rock"
-        ]
+        "acts": []
       },
       "greek-areopagus-cilissa-agreed": {
         "kind": "latch",
@@ -23110,7 +23096,6 @@
           "act:greek-creon-recalls-the-writ",
           "act:greek-creon-sends-for-antigone",
           "act:greek-elder-hears-of-the-grave",
-          "act:greek-ismene-on-the-rock",
           "act:greek-ismene-after-the-writ",
           "act:greek-meet-patroclus",
           "act:greek-areopagus-file-atreid-evidence",
@@ -23156,13 +23141,11 @@
         "clearedBy": [],
         "readBy": [
           "act:greek-creon-sends-for-antigone",
-          "act:greek-elder-hears-of-the-grave",
           "act:greek-guard-sees-the-earth"
         ],
         "gates": [],
         "acts": [
-          "act:greek-creon-sends-for-antigone",
-          "act:greek-ismene-on-the-rock"
+          "act:greek-creon-sends-for-antigone"
         ]
       },
       "greek-colonus-household-welcome": {
@@ -23917,7 +23900,6 @@
           "act:greek-creon-recalls-the-writ",
           "act:greek-creon-sends-for-antigone",
           "act:greek-elder-hears-of-the-grave",
-          "act:greek-ismene-on-the-rock",
           "act:greek-ismene-after-the-writ",
           "act:greek-meet-patroclus",
           "act:greek-areopagus-file-atreid-evidence",
@@ -24002,7 +23984,6 @@
           "act:greek-creon-recalls-the-writ",
           "act:greek-creon-sends-for-antigone",
           "act:greek-elder-hears-of-the-grave",
-          "act:greek-ismene-on-the-rock",
           "act:greek-ismene-after-the-writ",
           "act:greek-meet-patroclus",
           "act:greek-areopagus-file-atreid-evidence",
@@ -26337,8 +26318,8 @@
         "resident:greek-ismene"
       ],
       "act:greek-ismene-on-the-rock": [
-        "flag:greek-antigone-taken",
         "place:greek-sanctuary",
+        "resident:greek-antigone",
         "resident:greek-ismene"
       ],
       "act:greek-ismene-point-to-argos-evidence": [
@@ -26349,6 +26330,7 @@
         "item:greek-oil-flask",
         "item:greek-shovel",
         "place:greek-sanctuary",
+        "resident:greek-antigone",
         "resident:greek-ismene"
       ],
       "act:greek-jocasta-lodge-refugees": [
@@ -29201,11 +29183,6 @@
       "class": "latch",
       "words": "greek-antigone-taken is not set"
     },
-    "flag(key=greek-antigone-taken,value=true)": {
-      "kind": "flag",
-      "class": "latch",
-      "words": "greek-antigone-taken is set"
-    },
     "flag(key=greek-areopagus-cilissa-agreed,value=true)": {
       "kind": "flag",
       "class": "latch",
@@ -29766,6 +29743,16 @@
       "class": "live",
       "words": "greek-theban-guard is available for duty"
     },
+    "holding(actor=greek-antigone,item=greek-oil-flask)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "greek-antigone holds greek-oil-flask"
+    },
+    "holding(actor=greek-antigone,item=greek-shovel)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "greek-antigone holds greek-shovel"
+    },
     "holding(actor=greek-argive-mother,item=greek-ash-urn)": {
       "kind": "holding",
       "class": "live",
@@ -30106,6 +30093,16 @@
       "class": "latch",
       "words": "the traveler knows greek-ajax-shield-teucer or greek-ajax-shield-odysseus or greek-ajax-shield-tecmessa"
     },
+    "law(actor=greek-antigone,stage=judged)": {
+      "kind": "law",
+      "class": "latch",
+      "words": "greek-antigone was judged for a burial"
+    },
+    "law(stage=seen)": {
+      "kind": "law",
+      "class": "latch",
+      "words": "someone was seen coming back from a burial"
+    },
     "level(actor=greek-tiresias,tier=uncommon)": {
       "kind": "level",
       "class": "live",
@@ -30374,6 +30371,7 @@
     "item_present",
     "item_used_up",
     "knows",
+    "law",
     "level",
     "light",
     "met",

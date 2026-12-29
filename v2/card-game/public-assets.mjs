@@ -592,6 +592,8 @@ const files = [
   "world/offstage.mjs",
   "world/lanes.mjs",
   "world/talk-knowledge.mjs",
+  "world/burial-law.mjs",
+  "world/law-state.mjs",
   "world/senses.mjs",
   "world/fate-cards.mjs",
   "world/fates.mjs",

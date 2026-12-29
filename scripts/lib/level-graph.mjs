@@ -29,7 +29,7 @@ export const LATCH_KINDS = [
   "drawn",
   "home_door",
   "academy_open",
-  "token_returned",
+  "token_returned", "law",
 ];
 export const LIVE_KINDS = [
   "watch_claim", "traveler_is", "guard_ready",
@@ -126,6 +126,7 @@ const WORDS = {
   beaten: (c, L) => `${L.who(c.actor)} was beaten since nightfall`,
   level: (c, L) => `${L.who(c.actor)} has reached ${c.tier ?? `level ${c.min}`}`,
   fate: (c, L) => `${L.who(c.actor)} is ${c.state === "alive" ? "alive" : `a ${c.state}`}`,
+  law: (c, L) => c.stage === "seen" ? "someone was seen coming back from a burial" : `${c.actor ? L.who(c.actor) : "someone"} was judged for a burial`,
   met: (c, L) => `${L.who(c.actor)} has been met`,
   knows: (c, L) =>
     `the traveler knows ${factIds(c)
@@ -174,6 +175,7 @@ const NEEDS = {
   beaten: (c) => [`resident:${c.actor}`],
   level: (c) => [`resident:${c.actor}`],
   fate: (c) => [`resident:${c.actor}`],
+  law: (c) => (c.actor ? [`resident:${c.actor}`] : []),
   talked: (c) => [`resident:${c.person}`],
   knows: (c) => factIds(c).map((t) => `topic:${t}`),
   gate_open: (c) => [`route:${c.from}>${c.to}`],
