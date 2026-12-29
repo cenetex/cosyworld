@@ -1,10 +1,10 @@
 import { lockView, withCardLocks } from "./lock-view.mjs";
 import { itemPrice, mealConflict, SUPPER_WAIT, FAR_BANK, FARE, LANDING, aetherShade, reservedFerry } from "./rules.mjs";
 import { lampLockedWays, visibleExits, journeyWays, rescueGuard, lampRoomFlame, RADIO_ITEM, consumable, entityActive, packPlaces, packDefinitions, packThings, packPeople, joinWants, currentActor, places, people, things, nameOf, legalActions, itemPlace, rootHolder, sealedWays, shutBoxesAt, worldKnownActors as knownActors, controlledByHuman, staysLabel, staysFor, gateHeld, gatePost } from "./rules.mjs";
-import { questCaption, questVerb } from "./quest-card.mjs";
+import { ownerCard, questCaption, questVerb } from "./quest-card.mjs";
 import { inSentence, theName } from "./combat-beats.mjs";
 import { matchingPairAction } from "./presentation.mjs";
-import { academyQuestText, lookLine, priorRefusal } from "./rules.mjs";
+import { academyQuestText, lookLine, priorRefusal, talkCard, toldWant } from "./rules.mjs";
 import { riteCardIds, riteCardOf, riteCardText } from "./rules.mjs";
 import { corpseAt, fateCardIds, fateCardOf, fateName, landedFateCard, shadeUnseen } from "./rules.mjs";
 import { curseOffer, placeCraftOutput, placeLightSource, travelLightRoutes } from "./rules.mjs";
@@ -590,6 +590,16 @@ export function cardActions(world, selected, visible = null) {
   }
   const actions = primary.action ? [primary.action] : [];
   let hint = actions.length ? "" : primary.hint;
+  if (visible && !actions.length && cards.length === 2) {
+    const actor = currentActor(world), here = world.actors[actor].place;
+    const who = cards.includes(here) && cards.find(id => people[id] && id !== actor);
+    if (who && visible(who) && toldWant(world, actor, who) && talkCard(world, actor, who, true).state === "none") {
+      const quest = ownerCard(world, actor, who);
+      const to = quest?.step?.verb === "bring" && quest.step.at;
+      if (to && quest.target === who && pairVerb(world, [who], to, visible) === "Invite")
+        hint = questCaption(quest, false, null, visible);
+    }
+  }
   if (cards.length === 1) {
     const id = cards[0];
     if (id === currentActor(world)) {
