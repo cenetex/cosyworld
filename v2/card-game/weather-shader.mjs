@@ -1,7 +1,4 @@
-// The stage shader: one WebGL fragment shader draws location weather and, on
-// the stage, the time-of-day grade (stage-light.mjs). The stage animates it;
-// place cards reuse cached still frames so the hand never holds a context per
-// card. Callers fall back to weather.css when WebGL is unavailable.
+// The stage draws light and weather here except for 3D rain. Cards reuse still frames.
 
 const vertex = `
 attribute vec2 a_position;
