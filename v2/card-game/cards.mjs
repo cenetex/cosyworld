@@ -156,6 +156,9 @@ export function unmet(world, id) {
     world.actors[id]?.place === world.actors[player]?.place &&
     entityActive(world, id) && !knownActors(world).includes(id);
 }
+export const metAway = (world, id) => Boolean(people[id]) &&
+  (!entityActive(world, id) || world.actors[id]?.place !== world.actors[currentActor(world)]?.place) &&
+  [world.opening?.met, world.packs?.[packPeople[id]?.packId]?.met].some((met) => met?.[id] !== undefined);
 // The people here whom the rules met after `turn`.
 export const metSince = (world, turn) =>
   availableCards(world).filter((id) => people[id] && id !== currentActor(world) && [
