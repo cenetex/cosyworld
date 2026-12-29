@@ -9376,6 +9376,79 @@
         "retires": []
       },
       {
+        "id": "act:greek-creon-recalls-the-writ",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-burial-performed,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-writ-carried,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-writ-recalled,value=false)"
+            }
+          ]
+        },
+        "words": "greek-burial-performed is set and greek-writ-carried is set and greek-writ-recalled is not set",
+        "ids": "greek-burial-performed is set and greek-writ-carried is set and greek-writ-recalled is not set",
+        "latch": [
+          "flag(key=greek-burial-performed,value=true)",
+          "flag(key=greek-writ-carried,value=true)",
+          "flag(key=greek-writ-recalled,value=false)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-anoint-polynices",
+            "greek-bury-polynices",
+            "greek-creon-grants-writ",
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
+            "greek-writ-carried"
+          ],
+          "flag": [
+            "greek-burial-performed",
+            "greek-polynices-anointed",
+            "greek-polynices-veiled",
+            "greek-writ-carried"
+          ],
+          "item": [
+            "cloth",
+            "greek-agora-olives",
+            "greek-creon-writ",
+            "greek-household-token",
+            "greek-oil-flask",
+            "greek-shelter-blanket",
+            "greek-shovel",
+            "greek-wool-fillets"
+          ],
+          "resident": [
+            "greek-antigone",
+            "greek-polynices-shade"
+          ],
+          "want": [
+            "greek-antigone",
+            "greek-polynices-shade"
+          ]
+        },
+        "at": "greek-palace",
+        "subject": "greek-creon",
+        "on": "talk",
+        "sets": [
+          "greek-writ-recalled"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
         "id": "act:greek-creon-sends-for-antigone",
         "kind": "act",
         "cond": {
@@ -9570,6 +9643,136 @@
         "subject": "greek-ismene",
         "on": "talk",
         "sets": [],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-ismene-warns-of-the-gate",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-burial-performed,value=false)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-gate-warned,value=false)"
+            },
+            {
+              "op": "or",
+              "of": [
+                {
+                  "op": "atom",
+                  "atom": "holding(item=greek-oil-flask,role=actor)"
+                },
+                {
+                  "op": "atom",
+                  "atom": "holding(item=greek-shovel,role=actor)"
+                }
+              ]
+            }
+          ]
+        },
+        "words": "greek-burial-performed is not set and greek-gate-warned is not set and (the traveler holds Olive Oil or the traveler holds Burial Shovel)",
+        "ids": "greek-burial-performed is not set and greek-gate-warned is not set and (the traveler holds greek-oil-flask or the traveler holds greek-shovel)",
+        "latch": [
+          "flag(key=greek-burial-performed,value=false)",
+          "flag(key=greek-gate-warned,value=false)"
+        ],
+        "live": [
+          "holding(item=greek-oil-flask,role=actor)",
+          "holding(item=greek-shovel,role=actor)"
+        ],
+        "prerequisites": {
+          "item": [
+            "greek-agora-olives",
+            "greek-oil-flask",
+            "greek-shovel"
+          ]
+        },
+        "at": "greek-sanctuary",
+        "subject": "greek-ismene",
+        "on": "talk",
+        "sets": [
+          "greek-gate-warned"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-ismene-after-the-writ",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-burial-performed,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-writ-carried,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-writ-mourned,value=false)"
+            }
+          ]
+        },
+        "words": "greek-burial-performed is set and greek-writ-carried is set and greek-writ-mourned is not set",
+        "ids": "greek-burial-performed is set and greek-writ-carried is set and greek-writ-mourned is not set",
+        "latch": [
+          "flag(key=greek-burial-performed,value=true)",
+          "flag(key=greek-writ-carried,value=true)",
+          "flag(key=greek-writ-mourned,value=false)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-anoint-polynices",
+            "greek-bury-polynices",
+            "greek-creon-grants-writ",
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven",
+            "greek-writ-carried"
+          ],
+          "flag": [
+            "greek-burial-performed",
+            "greek-polynices-anointed",
+            "greek-polynices-veiled",
+            "greek-writ-carried"
+          ],
+          "item": [
+            "cloth",
+            "greek-agora-olives",
+            "greek-creon-writ",
+            "greek-household-token",
+            "greek-oil-flask",
+            "greek-shelter-blanket",
+            "greek-shovel",
+            "greek-wool-fillets"
+          ],
+          "resident": [
+            "greek-antigone",
+            "greek-polynices-shade"
+          ],
+          "want": [
+            "greek-antigone",
+            "greek-polynices-shade"
+          ]
+        },
+        "at": "greek-sanctuary",
+        "subject": "greek-ismene",
+        "on": "talk",
+        "sets": [
+          "greek-writ-mourned"
+        ],
         "clears": [],
         "chooses": [],
         "gives": [],
@@ -22881,8 +23084,11 @@
           "act:greek-anoint-polynices",
           "act:greek-bury-polynices",
           "act:greek-creon-grants-writ",
+          "act:greek-creon-recalls-the-writ",
           "act:greek-elder-hears-of-the-grave",
           "act:greek-guard-sees-the-earth",
+          "act:greek-ismene-after-the-writ",
+          "act:greek-ismene-warns-of-the-gate",
           "act:greek-polynices-grave-offering",
           "act:greek-sanctuary-burial-honey-supply",
           "item:greek-antigone-grave-honey",
@@ -22901,9 +23107,11 @@
           "act:greek-atreid-aeschylus-hearing",
           "act:greek-atreid-aeschylus-electra",
           "act:greek-atreid-aeschylus-refusal",
+          "act:greek-creon-recalls-the-writ",
           "act:greek-creon-sends-for-antigone",
           "act:greek-elder-hears-of-the-grave",
           "act:greek-ismene-on-the-rock",
+          "act:greek-ismene-after-the-writ",
           "act:greek-meet-patroclus",
           "act:greek-areopagus-file-atreid-evidence",
           "act:greek-story-aeschylus-agamemnon-first-answer",
@@ -22986,6 +23194,18 @@
         "acts": [
           "act:greek-gather-witness"
         ]
+      },
+      "greek-gate-warned": {
+        "kind": "latch",
+        "setBy": [
+          "act:greek-ismene-warns-of-the-gate"
+        ],
+        "clearedBy": [],
+        "readBy": [
+          "act:greek-ismene-warns-of-the-gate"
+        ],
+        "gates": [],
+        "acts": []
       },
       "greek-helen-egypt-pagasae-reported": {
         "kind": "latch",
@@ -23694,9 +23914,11 @@
           "act:greek-atreid-aeschylus-refusal",
           "act:greek-shroud-polynices",
           "act:greek-bury-polynices",
+          "act:greek-creon-recalls-the-writ",
           "act:greek-creon-sends-for-antigone",
           "act:greek-elder-hears-of-the-grave",
           "act:greek-ismene-on-the-rock",
+          "act:greek-ismene-after-the-writ",
           "act:greek-meet-patroclus",
           "act:greek-areopagus-file-atreid-evidence",
           "act:greek-story-aeschylus-agamemnon-first-answer",
@@ -23777,9 +23999,11 @@
           "act:greek-atreid-aeschylus-electra",
           "act:greek-atreid-aeschylus-refusal",
           "act:greek-bury-polynices",
+          "act:greek-creon-recalls-the-writ",
           "act:greek-creon-sends-for-antigone",
           "act:greek-elder-hears-of-the-grave",
           "act:greek-ismene-on-the-rock",
+          "act:greek-ismene-after-the-writ",
           "act:greek-meet-patroclus",
           "act:greek-areopagus-file-atreid-evidence",
           "act:greek-story-aeschylus-agamemnon-first-answer",
@@ -24654,9 +24878,38 @@
         ],
         "clearedBy": [],
         "readBy": [
+          "act:greek-creon-recalls-the-writ",
           "act:greek-elder-hears-of-the-grave",
           "act:greek-guard-sees-the-earth",
+          "act:greek-ismene-after-the-writ",
           "act:greek-writ-carried"
+        ],
+        "gates": [],
+        "acts": [
+          "act:greek-creon-recalls-the-writ",
+          "act:greek-ismene-after-the-writ"
+        ]
+      },
+      "greek-writ-mourned": {
+        "kind": "latch",
+        "setBy": [
+          "act:greek-ismene-after-the-writ"
+        ],
+        "clearedBy": [],
+        "readBy": [
+          "act:greek-ismene-after-the-writ"
+        ],
+        "gates": [],
+        "acts": []
+      },
+      "greek-writ-recalled": {
+        "kind": "latch",
+        "setBy": [
+          "act:greek-creon-recalls-the-writ"
+        ],
+        "clearedBy": [],
+        "readBy": [
+          "act:greek-creon-recalls-the-writ"
         ],
         "gates": [],
         "acts": []
@@ -24753,6 +25006,7 @@
           "act:greek-anoint-jocasta",
           "act:greek-anoint-polynices",
           "act:greek-colonus-household-shelter",
+          "act:greek-ismene-warns-of-the-gate",
           "act:greek-open-door-colonus-water",
           "resident:greek-aethra"
         ]
@@ -24776,6 +25030,7 @@
           "act:greek-anoint-polynices",
           "act:greek-bury-jocasta",
           "act:greek-bury-polynices",
+          "act:greek-ismene-warns-of-the-gate",
           "act:greek-shroud-polynices",
           "act:greek-shroud-polynices-woven"
         ]
@@ -25850,6 +26105,12 @@
         "resident:greek-creon",
         "resident:greek-ismene"
       ],
+      "act:greek-creon-recalls-the-writ": [
+        "flag:greek-burial-performed",
+        "flag:greek-writ-carried",
+        "place:greek-palace",
+        "resident:greek-creon"
+      ],
       "act:greek-creon-sends-for-antigone": [
         "flag:greek-burial-seen",
         "place:greek-palace",
@@ -26069,12 +26330,24 @@
         "place:greek-scythian-crag",
         "resident:greek-scythian-crag"
       ],
+      "act:greek-ismene-after-the-writ": [
+        "flag:greek-burial-performed",
+        "flag:greek-writ-carried",
+        "place:greek-sanctuary",
+        "resident:greek-ismene"
+      ],
       "act:greek-ismene-on-the-rock": [
         "flag:greek-antigone-taken",
         "place:greek-sanctuary",
         "resident:greek-ismene"
       ],
       "act:greek-ismene-point-to-argos-evidence": [
+        "place:greek-sanctuary",
+        "resident:greek-ismene"
+      ],
+      "act:greek-ismene-warns-of-the-gate": [
+        "item:greek-oil-flask",
+        "item:greek-shovel",
         "place:greek-sanctuary",
         "resident:greek-ismene"
       ],
@@ -27378,6 +27651,9 @@
         "act:greek-guard-asks-for-wine",
         "act:greek-hear-decree"
       ],
+      "flag:greek-gate-warned": [
+        "act:greek-ismene-warns-of-the-gate"
+      ],
       "flag:greek-helen-egypt-pagasae-reported": [
         "act:greek-helen-egypt-report-pagasae"
       ],
@@ -27650,6 +27926,12 @@
       ],
       "flag:greek-writ-carried": [
         "act:greek-writ-carried"
+      ],
+      "flag:greek-writ-mourned": [
+        "act:greek-ismene-after-the-writ"
+      ],
+      "flag:greek-writ-recalled": [
+        "act:greek-creon-recalls-the-writ"
       ],
       "item:greek-ajax-shield": [
         "flag:greek-ajax-open"
@@ -28999,6 +29281,11 @@
       "class": "latch",
       "words": "greek-decree-known is set"
     },
+    "flag(key=greek-gate-warned,value=false)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-gate-warned is not set"
+    },
     "flag(key=greek-helen-egypt-pagasae-reported,value=false)": {
       "kind": "flag",
       "class": "latch",
@@ -29418,6 +29705,21 @@
       "kind": "flag",
       "class": "latch",
       "words": "greek-writ-carried is not set"
+    },
+    "flag(key=greek-writ-carried,value=true)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-writ-carried is set"
+    },
+    "flag(key=greek-writ-mourned,value=false)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-writ-mourned is not set"
+    },
+    "flag(key=greek-writ-recalled,value=false)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-writ-recalled is not set"
     },
     "gate_open(from=greek-gate,to=greek-battlefield)": {
       "kind": "gate_open",

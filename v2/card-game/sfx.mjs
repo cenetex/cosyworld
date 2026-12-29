@@ -1,5 +1,6 @@
 import { isNight, starReading } from "./rules.mjs";
 import { journeyTracker, playJourney } from "./journey-sfx.mjs";
+import { playRite, riteTracker } from "./rite-sfx.mjs";
 import { wakeContext } from "./audio-wake.mjs";
 import { COMBAT_SOUNDS, shapeCombatSound } from "./combat-sfx.mjs";
 import { CHIME_FILES, shapeCardSound, shapeTurnSound, shareCardSounds } from "./card-sfx.mjs";
@@ -88,7 +89,15 @@ export function createSfx({
     travelBus?.disconnect();
     travelBus = null;
   }
+  const riteDone = riteTracker();
   function journey(world, actor, scope, quiet = false) {
+    const rite = riteDone(world);
+    if (rite && !quiet && audible() && build() && context.state === "running") {
+      const bus = context.createGain();
+      bus.gain.value = volume * TRAVEL_PEAK;
+      bus.connect(context.destination);
+      playRite(context, bus, rite, seeded(world.eventSeq));
+    }
     const cue = track(world, actor, scope);
     if (!cue) return false;
     quietTravel();

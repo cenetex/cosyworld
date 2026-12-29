@@ -296,7 +296,7 @@ describe("the chains are plain pack data", () => {
 
   it("stays inside the pack's budgets", () => {
     const active = pack.choices.filter((c) => !c.archived).length;
-    expect(active).toBeLessThanOrEqual(272);
+    expect(active).toBeLessThanOrEqual(288);
     expect(Object.keys(pack.items).length).toBeLessThanOrEqual(256);
   });
 });

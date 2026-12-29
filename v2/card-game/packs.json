@@ -10342,10 +10342,42 @@
           "on": "give"
         },
         {
+          "id": "greek-creon-recalls-the-writ",
+          "subject": "greek-creon",
+          "at": "greek-palace",
+          "text": "Creon hears that the brother is buried. “His household did it in the open, under my writ, and the city watched. Let no one say the king of Thebes denied the dead.” He turns back to his petitions.",
+          "humanOnly": true,
+          "requires": [
+            {
+              "kind": "flag",
+              "key": "greek-burial-performed",
+              "value": true
+            },
+            {
+              "kind": "flag",
+              "key": "greek-writ-carried",
+              "value": true
+            },
+            {
+              "kind": "flag",
+              "key": "greek-writ-recalled",
+              "value": false
+            }
+          ],
+          "effects": [
+            {
+              "kind": "set_flag",
+              "key": "greek-writ-recalled",
+              "value": true
+            }
+          ],
+          "on": "talk"
+        },
+        {
           "id": "greek-creon-sends-for-antigone",
           "subject": "greek-creon",
           "at": "greek-palace",
-          "text": "Creon has heard from the gate. “Someone of that house went out to him without my leave.” He does not ask who. “Bring me Antigone, and take her to the rock.” His guards go out, and the doors close behind them.",
+          "text": "Creon has heard from the gate, and his guards bring Antigone before him. “You knew my order.” “Everyone in Thebes knew it,” she says. “It was yours, not the gods'.” Creon looks at her a long time, and the court is silent. “Take her to the rock.” The guards lead her out, and she does not look back.",
           "humanOnly": true,
           "requires": [
             {
@@ -10419,6 +10451,80 @@
             }
           ],
           "effects": [],
+          "on": "talk"
+        },
+        {
+          "id": "greek-ismene-warns-of-the-gate",
+          "subject": "greek-ismene",
+          "at": "greek-sanctuary",
+          "text": "Ismene keeps her voice low. “If you mean to bury him, there are two ways out to the field. Ask the king for his writ, and the city will watch it done. Or go while nobody stands at the gate, and pray the guard doesn't see you come back.”",
+          "humanOnly": true,
+          "requires": [
+            {
+              "kind": "flag",
+              "key": "greek-burial-performed",
+              "value": false
+            },
+            {
+              "kind": "flag",
+              "key": "greek-gate-warned",
+              "value": false
+            },
+            {
+              "kind": "any",
+              "conditions": [
+                {
+                  "kind": "holding",
+                  "item": "greek-oil-flask",
+                  "role": "actor"
+                },
+                {
+                  "kind": "holding",
+                  "item": "greek-shovel",
+                  "role": "actor"
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "kind": "set_flag",
+              "key": "greek-gate-warned",
+              "value": true
+            }
+          ],
+          "on": "talk"
+        },
+        {
+          "id": "greek-ismene-after-the-writ",
+          "subject": "greek-ismene",
+          "at": "greek-sanctuary",
+          "text": "Ismene turns the token over in her hands. “It's done, and nobody can touch her for it.” She sets it down. “I only wish we hadn't had to kneel to him for our own brother.”",
+          "humanOnly": true,
+          "requires": [
+            {
+              "kind": "flag",
+              "key": "greek-burial-performed",
+              "value": true
+            },
+            {
+              "kind": "flag",
+              "key": "greek-writ-carried",
+              "value": true
+            },
+            {
+              "kind": "flag",
+              "key": "greek-writ-mourned",
+              "value": false
+            }
+          ],
+          "effects": [
+            {
+              "kind": "set_flag",
+              "key": "greek-writ-mourned",
+              "value": true
+            }
+          ],
           "on": "talk"
         },
         {
@@ -18563,6 +18669,9 @@
           "greek-shroud-polynices",
           "greek-bury-polynices",
           "greek-writ-carried",
+          "greek-ismene-warns-of-the-gate",
+          "greek-creon-recalls-the-writ",
+          "greek-ismene-after-the-writ",
           "greek-guard-sees-the-earth",
           "greek-creon-sends-for-antigone",
           "greek-elder-hears-of-the-grave",

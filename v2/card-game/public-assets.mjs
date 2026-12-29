@@ -789,6 +789,7 @@ const files = [
   "hum.mjs",
   "sfx.mjs",
   "journey-sfx.mjs",
+  "rite-sfx.mjs",
   "table-audio.mjs",
   "combat-sfx.mjs",
   "entity-profiles.json",
