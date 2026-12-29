@@ -40,7 +40,7 @@ function walker(start) {
 }
 
 describe("the burial's aftermath", () => {
-  it("lets Creon honour a burial done under his writ, and nobody is taken", () => {
+  it("lets the writ's bearer back in after the burial, and nobody is taken", () => {
     const life = worldLife.on;
     worldLife.on = false;
     try {
@@ -49,10 +49,9 @@ describe("the burial's aftermath", () => {
       w.act("talk", { target: "greek-guard" });
       expect(flags(w.world)["greek-burial-seen"]).toBeFalsy();
       w.move("greek-palace");
-      w.act("talk", { target: "greek-creon" });
-      expect(flags(w.world)["greek-burial-sanctioned"]).toBe(true);
-      expect(w.world.actors["greek-creon"].trust.vale).toBeGreaterThanOrEqual(2);
+      expect(w.world.actors["greek-creon"].trust.vale).toBeGreaterThanOrEqual(1);
       expect(flags(w.world)["greek-antigone-taken"]).toBeFalsy();
+      expect(entityActive(w.world, "greek-antigone")).toBe(true);
     } finally {
       worldLife.on = life;
     }
@@ -69,7 +68,6 @@ describe("the burial's aftermath", () => {
       w.move("greek-palace");
       w.act("talk", { target: "greek-creon" });
       expect(flags(w.world)["greek-antigone-taken"]).toBe(true);
-      expect(flags(w.world)["greek-burial-sanctioned"]).toBeFalsy();
       expect(entityActive(w.world, "greek-antigone")).toBe(false);
       w.move("greek-sanctuary");
       w.act("talk", { target: "greek-ismene" });

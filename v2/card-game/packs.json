@@ -10342,42 +10342,6 @@
           "on": "give"
         },
         {
-          "id": "greek-creon-honours-the-burial",
-          "subject": "greek-creon",
-          "at": "greek-palace",
-          "text": "Creon hears that the brother is buried. “It was done in the open, as I allowed. Let no one say the king of Thebes denied the dead.” The court murmurs its approval, and Creon turns back to his petitions.",
-          "humanOnly": true,
-          "requires": [
-            {
-              "kind": "flag",
-              "key": "greek-burial-performed",
-              "value": true
-            },
-            {
-              "kind": "flag",
-              "key": "greek-writ-carried",
-              "value": true
-            },
-            {
-              "kind": "flag",
-              "key": "greek-burial-sanctioned",
-              "value": false
-            }
-          ],
-          "effects": [
-            {
-              "kind": "set_flag",
-              "key": "greek-burial-sanctioned",
-              "value": true
-            },
-            {
-              "kind": "trust",
-              "level": 2
-            }
-          ],
-          "on": "talk"
-        },
-        {
           "id": "greek-creon-sends-for-antigone",
           "subject": "greek-creon",
           "at": "greek-palace",
@@ -18600,7 +18564,6 @@
           "greek-bury-polynices",
           "greek-writ-carried",
           "greek-guard-sees-the-earth",
-          "greek-creon-honours-the-burial",
           "greek-creon-sends-for-antigone",
           "greek-elder-hears-of-the-grave",
           "greek-ismene-on-the-rock",
