@@ -66,6 +66,20 @@ const reply = (world) => world.log.findLast((e) => e.verb === "accompany");
 const wait = (world) => play(world, legalActions(world)[0]).state;
 
 describe("accompany card requests", () => {
+  it("reminds the player of a disclosed trip when pairing Pip with the current station", () => {
+    const world = together(), to = "behind-station";
+    world.actors.moth.want.target = to;
+    const cards = ["moth", "station"], visible = () => true;
+    expect(cardActions(world, cards, visible).hint).toBe("Pip has a card for you.");
+    learnTold(world, "moth", "vale");
+    const reminder = { actions: [], hint: "Bring Pip to Behind the Station" };
+    expect(cardActions(world, cards, visible)).toEqual(reminder);
+    expect(cardActions(world, ["station", "moth"], visible)).toEqual(reminder);
+    expect(cardActions(world, cards, id => id !== to).hint).not.toContain("Behind the Station");
+    expect(cardActions(world, ["moth", to], visible).actions[0]).toMatchObject({ kind: "accompany", destination: to });
+    world.actors.moth.sleeping = { since: 0, place: "station", until: 4 };
+    expect(cardActions(world, cards, visible)).toEqual({ actions: [], hint: "Pip is asleep" });
+  });
   it("forgets the disclosed destination on an old refusal when Pip changes his mind", () => {
     const start = together();
     start.actors.moth.want.target = "behind-station";
@@ -96,6 +110,7 @@ describe("accompany card requests", () => {
 
     recordReaction(world, { kind: "snuff", actor: "vale", item: "lamp" }, ["moth"], false, reply(world));
     expect(priorRefusal(world, "vale", invite)).toBe("Pip holds a grudge.");
+    expect(cardActions(world, ["station", "moth"], () => true).hint).not.toContain("Bring Pip");
     expect(reply(request(world, "moth", to))).toMatchObject({ accepted: false, reason: "grudge" });
   });
   it("previews either card order freely and keeps each destination distinct", () => {
