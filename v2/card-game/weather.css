@@ -2,7 +2,7 @@
    weather-shader.mjs paints the layer; the gradients below are its fallback. */
 [data-weather] {
   --weather-light: brightness(1) saturate(1);
-  --rain-angle: 105deg;
+  --rain-angle: -15deg;
   --rain-opacity: 0.24;
 }
 [data-weather="cloud"] {
@@ -50,29 +50,25 @@ img[data-depth-hidden] {
 [data-weather="cloud"] > .weather-layer:not([data-shader]) {
   background: linear-gradient(#8895ad30, transparent 68%);
 }
-[data-weather="rain"] > .weather-layer:not([data-shader]) {
-  background: linear-gradient(#61738d38, #c0ccd90a 65%, #aabccc26);
-}
-[data-weather="rain"] > .weather-layer:not([data-shader])::after {
+[data-weather="rain"]:not(:where([data-indoors], [data-shore-dry], [data-exposure="underground"]))
+  > .weather-layer:not([data-shader])::after {
   content: "";
   position: absolute;
-  inset: -40px;
+  inset: -240px calc(-25vh - 60px) 0;
   opacity: var(--rain-opacity);
-  background: repeating-linear-gradient(
-    var(--rain-angle),
-    transparent 0 22px,
-    #dde9f3 23px,
-    transparent 24px 47px
-  );
-  mask-image: repeating-linear-gradient(
-    0deg,
-    #000 0 11px,
-    transparent 13px 39px
-  );
-  animation: scene-rain 700ms linear infinite;
+  transform: skewX(var(--rain-angle));
+  background:
+    repeating-linear-gradient(90deg, transparent 0 5px, #e5f1ff 6px, transparent 7px 17px),
+    repeating-linear-gradient(90deg, transparent 0 3px, #d3e7ff99 4px, transparent 5px 11px),
+    repeating-linear-gradient(90deg, #bddeff12, #bddcff73 24px, #bddeff12 83px);
+  mask-image:
+    repeating-linear-gradient(90deg, #0002, #000 63px, #0005 137px, #000d 158px, #0002 227px),
+    repeating-linear-gradient(150deg, transparent, #000 41px, #0002 93px, #000c 124px, transparent calc(240px * cos(30deg)));
+  mask-composite: intersect;
+  animation: scene-rain 360ms linear infinite;
 }
 [data-exposure="coast"] {
-  --rain-angle: 115deg;
+  --rain-angle: -25deg;
   --rain-opacity: 0.32;
 }
 [data-exposure="grove"] {
@@ -104,7 +100,6 @@ img[data-depth-hidden] {
 }
 .art[data-weather="rain"] > .weather-layer:not([data-shader])::after {
   animation: none;
-  background-size: 50% 50%;
 }
 [data-time-of-day="night"][data-weather] {
   --weather-light: brightness(1) saturate(1);
@@ -199,7 +194,7 @@ body:not([data-dream-reading]) .stage:not([data-place-covered="true"]) > .stage-
 }
 @keyframes scene-rain {
   to {
-    transform: translate(-10px, 39px);
+    transform: skewX(var(--rain-angle)) translateY(240px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
