@@ -486,7 +486,7 @@ const files = [
   "stage-view.mjs",
   "stage-pick.mjs",
   "stage-ink.mjs",
-  "ink-painter.mjs",
+  "ink-painter.mjs", "shore-rain.mjs",
   "black-fog.mjs",
   "city-grades.mjs",
   "ink-shots.mjs",

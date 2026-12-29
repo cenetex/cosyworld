@@ -10,7 +10,7 @@ import { imageUrl } from "./images.mjs";
 
 const live = new Map();
 const ambient = new WeakMap();
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const reducedMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
 function wake() {
   for (const state of live.values()) {
     cancelAnimationFrame(state.frame);
@@ -18,10 +18,10 @@ function wake() {
   }
   wakeAmbience();
 }
-document.addEventListener("visibilitychange", wake);
-reducedMotion.addEventListener("change", wake);
-document.addEventListener(SCARES_CHANGE, wakeAmbience);
-window.addEventListener("storage", ({ key }) => {
+globalThis.document?.addEventListener?.("visibilitychange", wake);
+reducedMotion?.addEventListener?.("change", wake);
+globalThis.document?.addEventListener?.(SCARES_CHANGE, wakeAmbience);
+globalThis.window?.addEventListener?.("storage", ({ key }) => {
   if (key === "cosyworld.scares" || key === null) wakeAmbience();
 });
 
@@ -143,9 +143,15 @@ function onPainting(stage, light) {
 }
 // The time of day eases on its own clock; each eased frame redraws.
 onStageLight((stage) => {
-  const state = live.get(stage.querySelector(":scope > .weather-layer"));
+  const state = live.get(stage);
   if (state && !state.frame) state.draw();
 });
+
+export function stageWeather(stage) {
+  const state = live.get(stage);
+  if (state) return state.from && state.shown ? state.shown : state.uniforms;
+  return weatherUniforms({ condition: stage.dataset.weather, exposure: stage.dataset.exposure }, 0);
+}
 
 // The stage keeps one canvas, present with clear skies too, for weather and
 // the hour's grade. It animates only while weather falls or a change eases
@@ -154,7 +160,7 @@ onStageLight((stage) => {
 // holds a single frame.
 function animate(layer, weather, ease) {
   const stage = layer.parentElement;
-  let state = live.get(layer);
+  let state = live.get(stage);
   if (!state) {
     const canvas = document.createElement("canvas");
     const renderer = createWeatherRenderer(canvas);
@@ -162,7 +168,7 @@ function animate(layer, weather, ease) {
     state = { renderer, frame: 0, start: performance.now(), since: 0 };
     const resize = () => {
       const scale = state.weather
-        ? Math.min(devicePixelRatio || 1, state.weather.condition === "rain" ? 1.5 : 1)
+        ? Math.min(devicePixelRatio || 1, state.mode !== "shore" && state.weather.condition === "rain" ? 1.5 : 1)
         : 0.5;
       canvas.width = Math.max(1, Math.round(layer.clientWidth * scale));
       canvas.height = Math.max(1, Math.round(layer.clientHeight * scale));
@@ -205,14 +211,15 @@ function animate(layer, weather, ease) {
             : 0,
       };
       state.shown = uniforms;
-      const dry = stage.hasAttribute("data-shore-dry");
-      if (!renderer.draw(dry ? { ...uniforms, rain: 0, cloud: 0, mist: 0 } : uniforms, time, true)) return lost();
-      const { rain, cloud, mist } = uniforms;
-      if (
-        !reducedMotion.matches &&
-        (progress < 1 || rain + cloud + mist > 0 || flashing)
-      ) {
-        state.pace = progress < 1 || rain > 0 || flashing ? 14 : 31;
+      const shore = state.mode === "shore";
+      const shown = state.dry ? { ...uniforms, rain: 0, cloud: 0, mist: 0 } : uniforms;
+      if (!renderer.draw(shown, time, true, shore)) return lost();
+      const { rain, cloud, mist } = shown;
+      const falling = !shore && rain > 0;
+      const moving = falling || mist > 0 || (rain < 1 / 3 && cloud > 0);
+      const easing = state.from && progress < 1;
+      if (!reducedMotion.matches && (easing || moving || flashing)) {
+        state.pace = easing || falling || flashing ? 14 : 31;
         state.frame = requestAnimationFrame(draw);
       }
     };
@@ -220,13 +227,17 @@ function animate(layer, weather, ease) {
     const mode = () => stage.hasAttribute("data-shore") ? "shore"
       : stage.querySelector(":scope > [data-ink-place]") ? "fixed" : null;
     state.mode = mode();
+    state.dry = stage.hasAttribute("data-shore-dry");
     state.camera = new MutationObserver(() => {
-      const next = mode();
-      if (state.mode === next) return;
+      const next = mode(), dry = stage.hasAttribute("data-shore-dry");
+      if (state.mode === next && state.dry === dry) return;
       state.mode = next;
-      if (!state.frame) draw();
+      state.dry = dry;
+      cancelAnimationFrame(state.frame);
+      resize();
+      draw();
     });
-    state.camera.observe(stage, { childList: true, attributeFilter: ["data-shore"] });
+    state.camera.observe(stage, { childList: true, attributeFilter: ["data-shore", "data-shore-dry"] });
     state.resize = new ResizeObserver(() => {
       forgetFrame(stage);
       resize();
@@ -239,14 +250,14 @@ function animate(layer, weather, ease) {
       state.frame = 0;
       state.resize?.disconnect();
       state.camera.disconnect();
-      live.delete(layer);
+      live.delete(stage);
       canvas.remove();
       delete layer.dataset.shader;
       delete stage.dataset.stageShader;
     };
     canvas.addEventListener("webglcontextlost", lost);
     layer.append(canvas);
-    live.set(layer, state);
+    live.set(stage, state);
   }
   // A change of weather eases from what is on screen now.
   const uniforms = weatherUniforms(weather, 0);
@@ -266,7 +277,7 @@ function animate(layer, weather, ease) {
 // A combat hit brightens the whole stage once (never red) after delay ms.
 // Returns false without the stage shader, so the caller can fall back.
 export function flashStage(stage, strength, ms, delay = 0) {
-  const state = live.get(stage.querySelector(":scope > .weather-layer"));
+  const state = live.get(stage);
   if (!state || !stage.dataset.stageShader || reducedMotion.matches)
     return false;
   state.flash = { at: performance.now() + delay, ms, strength };

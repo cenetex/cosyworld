@@ -1,4 +1,5 @@
 import { link, prelink } from "./render/tracing.mjs";
+import { createShoreRain, rainImpacts } from "./shore-rain.mjs";
 import { stageInk } from "./stage-ink.mjs";
 import { cityGrade } from "./city-grades.mjs";
 import { blackFog, fogUniforms, setFog } from "./black-fog.mjs";
@@ -53,6 +54,7 @@ float noise(vec2 p){
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
 }
 ${blackFog}
+${rainImpacts}
 vec3 toLinear(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));}
 vec3 toDisplay(vec3 c){c=clamp(c,0.,1.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
 vec3 oklab(vec3 c){
@@ -153,6 +155,7 @@ void main(){
   painted=staged(painted,placeOf(spot,m),m,figure,m>230.);
   painted=hazed(painted,placeOf(spot,m),m,ground,figure);
   painted=blackened(mix(seen,painted,fade),spot,m,m>230.,figure,held);
+  if(rain.x>0.)painted=mix(painted,vec3(.72,.84,1.),splashes(spot,m,id));
   if(lines)painted=vec3(line);
   color=vec4(painted,1.);
 }`;
@@ -204,7 +207,7 @@ export function inkPainter(gl, weak) {
     for (const [key, pair] of pairs) if (pair.color === value || pair.depth === value) pairs.delete(key);
   });
 
-  let proven = null;
+  let proven = null, rain;
   let program, copy, copyFrame, sampler, uniforms, width = 0, height = 0, failed = false;
   // window.cosyworldInk says what the painter is doing, for checking on .dev.
   const status = globalThis.cosyworldInk = { on: true, state: "waiting for the scene", reason: "" };
@@ -238,7 +241,7 @@ export function inkPainter(gl, weak) {
       gl.colorMask(true, true, true, true);
       if (!program) {
         program = link(gl, screen, paint);
-        uniforms = Object.fromEntries(["frame", "scene", "depth", "lines", "fade", "size", "tint", "tone", ...fogUniforms]
+        uniforms = Object.fromEntries(["frame", "scene", "depth", "lines", "fade", "size", "tint", "tone", "rain", ...fogUniforms]
           .map(name => [name, gl.getUniformLocation(program, name)]));
         copy = gl.createTexture();
         copyFrame = gl.createFramebuffer();
@@ -276,9 +279,14 @@ export function inkPainter(gl, weak) {
       gl.uniform4f(uniforms.tint, grade[0], grade[1], grade[2], grade[3]);
       gl.uniform3f(uniforms.tone, grade[4], grade[5], grade[6]);
       setFog(gl, uniforms, fog, weak);
+      gl.uniform4fv(uniforms.rain, fog?.rain ?? [0, 0, 0, 0]);
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!linesOnly && fog?.rain?.[0] > 0) {
+        rain ??= createShoreRain(gl, weak);
+        rain.draw(fog, x, y, 2);
+      }
       const error = fresh ? gl.getError() : gl.NO_ERROR;
       proven = target.color;
       if (error !== gl.NO_ERROR) throw Error(`WebGL error ${error} while painting`);
@@ -301,6 +309,7 @@ export function inkPainter(gl, weak) {
   }
   draw.dispose = () => {
     fallback.dispose();
+    rain?.dispose();
     if (copy) gl.deleteTexture(copy);
     if (copyFrame) gl.deleteFramebuffer(copyFrame);
     if (sampler) gl.deleteSampler(sampler);
