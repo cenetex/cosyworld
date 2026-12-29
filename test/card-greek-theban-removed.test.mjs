@@ -51,7 +51,8 @@ describe("the removed Theban-response branch", () => {
         .every((c) =>
           /greek-(open-door|homecoming)-|^greek-(hear-decree|gather-witness|ajax-prepare-grave|ajax-lay-cloth)$/.test(c.id) ||
           /^greek-atreid-(aeschylus|euripides|sophocles)-(hearing|refusal)$/.test(c.id) ||
-          /^greek-story-(aeschylus-seven-thebes|euripides-heracles|aristophanes-assemblywomen)-hear$/.test(c.id),
+          /^greek-story-(aeschylus-seven-thebes|euripides-heracles|aristophanes-assemblywomen)-hear$/.test(c.id) ||
+          /^greek-(guard-sees-the-earth|creon-sends-for-antigone)$/.test(c.id),
         ),
     ).toBe(true);
   });

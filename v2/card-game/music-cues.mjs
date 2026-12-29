@@ -1,3 +1,4 @@
+import { lawSeen } from "./world/law-state.mjs";
 import { accountStorage as localStorage } from "./account-reset-storage.mjs";
 import { mediaUrl } from "./media.mjs";
 import streams from "./music-streams.json" with { type: "json" };
@@ -119,7 +120,7 @@ export function funeralMusicDue(world, actor) {
 }
 export const courtHushDue = (world, actor) =>
   world?.actors?.[actor]?.place === "greek-palace" &&
-  world.packs?.["greek-drama"]?.flags?.["greek-burial-seen"] === true;
+  lawSeen(world);
 
 // A location cue belongs to the listener's current room, regardless of avatar.
 export function locationMusicCue(world, actor, tracks = CUE_TRACKS) {

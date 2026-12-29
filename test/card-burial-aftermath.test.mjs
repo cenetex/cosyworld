@@ -11,12 +11,16 @@ const pack = "greek-drama";
 const journey = funeralJourney(), buried = journey.buried;
 const flags = (world) => world.packs[pack].flags;
 const said = (world) => world.log.slice(-4).map((entry) => entry.text || "").join(" ");
-const secret = () => {
-  const world = decodeSave(encodeSave(buried));
+const unlawful = (world) => {
   delete world.packs[pack].receipts["greek-creon-grants-writ"];
   delete world.packs[pack].flags["greek-writ-carried"];
   delete world.packs[pack].receipts["greek-writ-carried"];
   return world;
+};
+const secret = () => {
+  const w = walker(unlawful(decodeSave(encodeSave(journey.beforeAnoint))));
+  for (const item of ["greek-oil-flask", "cloth", "greek-shovel"]) w.act("give", { item, target: "greek-antigone" });
+  return w.world;
 };
 function walker(start) {
   let world = start;
@@ -27,7 +31,7 @@ function walker(start) {
       Object.entries(fields).every(([key, value]) => a[key] === value));
     if (!action) throw new Error(`Missing ${kind} ${JSON.stringify(fields)} at ${world.actors.vale.place}, turn ${world.turn}`);
     const result = play(world, action);
-    if (!result.ok) throw new Error(result.error);
+    if (!result.ok) throw new Error(result.error + (result.check ?? ""));
     world = result.state;
   };
   const move = (place) => {
@@ -76,34 +80,46 @@ describe("the burial's aftermath", () => {
     }
   });
 
-  it("lets the player watch Creon judge Antigone at the palace", () => {
+  it("names everyone at a burial without the writ, and the guard sees whoever comes back", () => {
     const life = worldLife.on;
     worldLife.on = false;
     try {
       const w = walker(secret());
+      expect(w.world.burialLaw.by).toEqual(["vale", "greek-antigone"]);
       w.move("greek-gate");
-      w.act("talk", { target: "greek-guard" });
+      expect(Object.keys(w.world.burialLaw.seen)).toEqual(["vale"]);
+      expect(said(w.world)).toMatch(/sees fresh earth on Vale's hands/);
+      expect(w.world.knowledge.known["greek-creon"]).toBeDefined();
+      w.world.actors["greek-creon"].place = "greek-palace";
       w.move("greek-palace");
-      w.act("talk", { target: "greek-creon" });
-      expect(flags(w.world)["greek-antigone-taken"]).toBe(true);
-      expect(w.world.log.some((e) => /You knew my order.*Take her to the rock/.test(e.text || ""))).toBe(true);
-      expect(entityActive(w.world, "greek-antigone")).toBe(false);
+      expect(Object.keys(w.world.burialLaw.judged)).toEqual(["vale"]);
+      expect(said(w.world)).toMatch(/You will not pass my gate again/);
+      w.move("greek-gate");
+      expect(legalActions(w.world).some((a) => a.kind === "move" && a.target === "greek-battlefield")).toBe(false);
     } finally {
       worldLife.on = life;
     }
   });
 
-  it("sends Antigone to the rock when the guard sees someone come back from a secret burial", () => {
+  it("sends Antigone to the rock once the king knows she buried him, and Ismene has only rumours", () => {
     const life = worldLife.on;
     worldLife.on = false;
     try {
       const w = walker(secret());
-      w.move("greek-gate");
-      w.act("talk", { target: "greek-guard" });
-      expect(flags(w.world)["greek-burial-seen"]).toBe(true);
-      w.move("greek-palace");
-      w.act("talk", { target: "greek-creon" });
-      expect(flags(w.world)["greek-antigone-taken"]).toBe(true);
+      const antigone = w.world.actors["greek-antigone"];
+      Object.assign(antigone, { place: "greek-gate", cameFrom: "greek-battlefield" });
+      w.act("wait");
+      expect(Object.keys(w.world.burialLaw.seen)).toContain("greek-antigone");
+      w.world.actors["greek-creon"].place = "greek-palace";
+      w.world.actors["greek-antigone"].place = "greek-palace";
+      delete w.world.actors["greek-antigone"].cameFrom;
+      w.act("wait");
+      expect(Object.keys(w.world.burialLaw.judged)).toContain("greek-antigone");
+      expect(entityActive(w.world, "greek-antigone")).toBe(false);
+      const verdict = w.world.log.findLast((e) => /Take Antigone to the rock/.test(e.text));
+      expect(verdict.cast).not.toContain("vale");
+      const told = Object.keys(w.world.knowledge.known["greek-creon"]).map((id) => w.world.knowledge.facts[id]?.text);
+      expect(told).toContain("Creon judged Antigone for the burial and sent Antigone to the rock.");
       w.move("greek-sanctuary");
       w.act("talk", { target: "greek-ismene" });
       expect(said(w.world)).toMatch(/Some say the king sent her north.*nobody will tell me if she is alive/);
@@ -120,14 +136,13 @@ describe("the burial's aftermath", () => {
       w.world.items["greek-wine-skin"].holder = "greek-guard";
       w.world.actors["greek-guard"].place = "greek-harbor";
       w.move("greek-gate");
-      expect(flags(w.world)["greek-burial-seen"]).toBeFalsy();
+      expect(w.world.burialLaw.seen).toBeUndefined();
       w.move("greek-well");
       w.act("talk", { target: "greek-elder" });
       expect(flags(w.world)["greek-burial-rumoured"]).toBe(true);
+      w.world.actors["greek-creon"].place = "greek-palace";
       w.move("greek-palace");
-      expect(legalActions(w.world).some((a) => a.kind === "talk" && a.target === "greek-creon" &&
-        flags(w.world)["greek-antigone-taken"])).toBe(false);
-      expect(flags(w.world)["greek-antigone-taken"]).toBeFalsy();
+      expect(w.world.burialLaw.judged).toBeUndefined();
       expect(entityActive(w.world, "greek-antigone")).toBe(true);
     } finally {
       worldLife.on = life;

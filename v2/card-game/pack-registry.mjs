@@ -496,6 +496,7 @@ function readEntityLive(world, id, lockView, ignoreGuardReadiness) {
   }
   if (humanAvatar(id) && !humanPresent(world, id) && !residentAvatar(world, id))
     return false;
+  if (Object.hasOwn(world.burialLaw?.judged || {}, id) && !humanAvatar(id)) return false;
   return entityEnabled(world, id, false, lockView, ignoreGuardReadiness);
 }
 export const entityActive = (world, id) => entityLive(world, id, false);

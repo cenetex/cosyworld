@@ -84,6 +84,7 @@ export function gateGuard(s, from, to, traveller = null) {
   if (!gate) return null;
   const guards = gateGuardIds();
   if (guards.includes(traveller) || packPeople[traveller]?.prophesies) return null;
+  if (Object.hasOwn(s.burialLaw?.judged || {}, traveller)) return guards.find((id) => guardAt(s, id, gate.from)) ?? null;
   if (gateOpenBy(s, gate.from)) return null;
   return guards.find((id) => guardAt(s, id, gate.from)) ?? null;
 }

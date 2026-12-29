@@ -96,6 +96,8 @@ const RULES = [
   "world/ajax-grave.mjs",
   "world/journey-rooms.mjs",
   "world/polynices-ritual.mjs",
+  "world/burial-law.mjs",
+  "world/law-state.mjs",
   "world/mythic-oaths.mjs",
   "world/mythic-wrath.mjs",
   "world/mythic-odyssey.mjs",

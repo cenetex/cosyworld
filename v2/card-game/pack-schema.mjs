@@ -57,9 +57,7 @@ export const CONDITION_KINDS = [
   "not",
   "any",
   "choice",
-  "choice_unset",
-  "flag",
-  "receipt",
+  "choice_unset", "flag", "receipt", "law",
   "holding", "watch_claim", "traveler_is",
   "trusted",
   "item_at",
@@ -1049,6 +1047,10 @@ export function packProblems(
             intOk(c.odds, 2, 1000) &&
             intOk(c.lasts, 1, 24);
           break;
+        case "law":
+          ok = keysOk(c, ["kind", "stage", "actor"]) && ["seen", "judged"].includes(c.stage) &&
+            (c.actor === undefined || (c.stage === "judged" && owns(avatars, c.actor)));
+          break;
         case "ship_at":
           ok =
             keysOk(c, ["kind", "transport", "dock"]) &&
@@ -1090,9 +1092,7 @@ export function packProblems(
           ((scope === "traveler" || scope === "humanChoice") && c?.kind === "trusted") ||
           [
             "clock", "actor_at", "traveler_is", "choice",
-            "choice_unset",
-            "flag",
-            "receipt",
+            "choice_unset", "flag", "receipt", "law",
             "holding", "watch_claim", "guard_ready",
             "item_at",
             "item_used_up",
