@@ -229,7 +229,7 @@ export function createDialogueStack({
       ? "Step forward to a later beat"
       : "Continue to the next beat";
     const dreamTap = sleepView.dreamTap;
-    const held = !forward && complete && document.getElementById("stage")?.hasAttribute("data-cutscene");
+    const held = !forward && complete && inCutscene();
     const ready = Boolean(forward) || held;
     const cue =
       dreamTap !== null
@@ -711,8 +711,13 @@ export function createDialogueStack({
     syncLayering();
   }
 
+  // A held cutscene line has the screen alone, with no choice beat over it.
+  function inCutscene() {
+    return Boolean(document.getElementById("stage")?.hasAttribute("data-cutscene"));
+  }
   function choiceInStack() {
     return (
+      !inCutscene() &&
       !getActionPanel()?.getBorrowedBeat() &&
       shownPhase === "choosing" &&
       (cardActions.childElementCount > 0 || !actionBeatHeading.hidden)
@@ -868,7 +873,10 @@ export function createDialogueStack({
   }
 
   liveLine.onclick = showLiveChoice;
-  document.addEventListener("cosy:scene-change", () => updateSpeechControls(reveal.pageComplete));
+  document.addEventListener("cosy:scene-change", () => {
+    syncActionBeat();
+    updateSpeechControls(reveal.pageComplete);
+  });
   const tapGuard = createTapGuard();
   document.addEventListener("click", (event) => {
     if (!dialogue.contains(event.target)) tapGuard.clear();

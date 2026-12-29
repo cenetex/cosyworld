@@ -600,21 +600,7 @@ export function cardActions(world, selected, visible = null) {
         hint = questCaption(quest, false, null, visible);
     }
   }
-  if (cards.length === 1) {
-    const id = cards[0];
-    if (id === currentActor(world)) {
-      hint = "Select another card to make a pair.";
-    } else if (people[id]) {
-      const offers = handActions(world).filter((a) => a.target === id);
-      const offered = (kind) => offers.some((a) => a.kind === kind && a.cards.length);
-      // Each hint names only a play the rules offer for this person now.
-      hint = offered("ask")
-        ? "Select a carried item to ask for it."
-        : offered("accompany")
-          ? `Pair with a place to invite ${nameOf(id)} along.`
-          : "";
-    }
-  }
+  if (cards.length === 1 && (cards[0] === currentActor(world) || people[cards[0]])) hint = "";
   return { actions, hint };
 }
 

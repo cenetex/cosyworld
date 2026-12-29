@@ -254,15 +254,11 @@ describe("named card actions", () => {
     }
     expect(kinds(world, ["oil", "moth"])).toEqual(["give"]);
   });
-  it("hints at Ask only when an Ask for that person is legal", () => {
-    const ask = /ask for it/u;
+  it("gives a lone person or traveller card no how-to tip", () => {
     const world = meeting();
     expect(legalActions(world).some((a) => a.kind === "ask")).toBe(true);
-    expect(cardActions(world, ["moth"]).hint).toMatch(ask);
-    // Pip carries nothing, so nothing can be asked for.
-    world.items.cloth.holder = "station";
-    expect(legalActions(world).some((a) => a.kind === "ask")).toBe(false);
-    expect(cardActions(world, ["moth"]).hint).not.toMatch(ask);
+    expect(cardActions(world, ["moth"])).toEqual({ actions: [], hint: "" });
+    expect(cardActions(world, ["vale"]).hint).toBe("");
     // A present resident not yet met has no plays, so no hint names one.
     const unmet = createWorld({ opening: true });
     unmet.actors.moth.place = unmet.actors.vale.place;
