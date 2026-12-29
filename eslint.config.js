@@ -25,7 +25,6 @@ export default [
       'tmp/**',
       'v2/card-game/assets/**',
       'v2/card-game/shore-gpu.mjs',
-      'v2/media/**',
       'v2/content/**',
       'v2/orchestrator-rust/**',
       'v2/world-check-rust/**',
