@@ -69,6 +69,9 @@ async function checkRainPerspective(page) {
   assert(result.far >= 3 && result.far <= 6, JSON.stringify(result));
 }
 
+const section = process.argv[2];
+const sections = { desktopSky: 1440, desktopPlaces: 1440, phoneSky: 390, desktopLamp: 1440, phoneLamp: 390 };
+if (section) assert(Object.hasOwn(sections, section), section);
 const output = new URL("../../output/card-weather/", import.meta.url);
 await mkdir(output, { recursive: true });
 const server = createServer();
@@ -81,7 +84,10 @@ const browser = await chromium.launch({
 });
 const report = [];
 try {
-  for (const width of [1440, 390]) {
+  for (const width of section ? [sections[section]] : [1440, 390]) {
+    const weather = section ? !section.endsWith("Lamp") : !process.env.LAMP_ONLY;
+    const lamps = !section || section.endsWith("Lamp");
+    const sky = weather && section !== "desktopPlaces";
     const page = await browser.newPage({
       viewport: { width, height: width === 390 ? 844 : 900 },
       reducedMotion: width === 390 ? "reduce" : "no-preference",
@@ -121,7 +127,7 @@ try {
       );
     });
     await page.goto(`${origin}/?table=${table}`);
-    if (width === 1440 && !process.env.LAMP_ONLY) await checkRainPerspective(page);
+    if (width === 1440 && sky) await checkRainPerspective(page);
     async function load(place, turn, shipAtHarbor = false, lamp = "off") {
       const world = createWorld({ packScopes: { "greek-drama": "full" } });
       world.actors.vale.place = place;
@@ -289,7 +295,7 @@ try {
       });
       report.push({ width, place, turn, weather, daylight, passed: true });
     }
-    if (!process.env.LAMP_ONLY) {
+    if (sky) {
     await load("greek-courtyard", 11);
     await check("greek-courtyard", 11, "clear-courtyard");
     await selectCard(page, "vale", { touch: width === 390 });
@@ -325,6 +331,8 @@ try {
         origin,
       ).pathname.endsWith("harbor-ship-at-berth-night.webp"),
     );
+    }
+    if (weather && section !== "desktopSky") {
     // Desktop checks every place's art; the phone checks the played turns
     // and one scene for each kind of sky. test/card-weather.test.mjs and
     // test/card-daylight.test.mjs check each place's weather and daylight.
@@ -380,6 +388,8 @@ try {
         locationWeather({ turn }, place).condition,
       );
     }
+    }
+    if (sky) {
     await load("pond", 24);
     await check("pond", 24, "shore");
     // Midnight: a place without night paintings takes the full grade, a
@@ -431,11 +441,11 @@ try {
           (p) => p.portable,
         );
       });
-      await page.waitForTimeout(100);
-      const aligned = () => page.evaluate(async (kind) => {
+      const waitForAlignment = () => page.waitForFunction(async (kind) => {
         const { stageLight } = await import("/card-game/stage-light-view.mjs");
         const stage = document.querySelector("#stage");
         const pool = stageLight(stage).pools.find((p) => p.portable);
+        if (!pool) return false;
         const art = stage
           .querySelector(".stage-figures")
           .getBoundingClientRect();
@@ -460,29 +470,39 @@ try {
         return lit && getComputedStyle(lit, "::after").maskImage.includes("url(") &&
           getComputedStyle(stage.querySelector(".scene-shade"), "::after").backgroundImage.includes("image/svg");
       });
-      await page.locator("#stage").evaluate(stage => stage.toggleAttribute("data-blind", true));
-      await page.waitForFunction(() => !document.querySelector("#stage [data-lit-edge]"));
-      await page.locator("#stage").evaluate(stage => stage.removeAttribute("data-blind"));
-      await page.waitForSelector("#stage [data-lit-edge]");
-      let matched = await aligned();
-      for (let i = 0; i < 30 && !matched; i++) {
-        await page.waitForTimeout(100);
-        matched = await aligned();
+      const world = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
+      const sighted = world.actors.vale;
+      for (const blind of [true, false]) {
+        world.actors.vale = blind ? {
+          ...sighted,
+          curses: { blind: { by: "greek-tiresias", turn: world.turn } },
+          fateCards: { blind: world.turn },
+        } : sighted;
+        world.revision++;
+        await page.evaluate(({ key, newValue }) => {
+          const oldValue = localStorage.getItem(key);
+          localStorage.setItem(key, newValue);
+          window.dispatchEvent(new StorageEvent("storage", { key, oldValue, newValue }));
+        }, { key, newValue: encodeSave(world) });
+        await page.waitForFunction(({ revision, blind }) => {
+          const stage = document.querySelector("#stage");
+          return stage.dataset.presentedRevision === String(revision) &&
+            stage.hasAttribute("data-blind") === blind &&
+            document.querySelector("#cast").getAttribute("aria-hidden") === String(blind) &&
+            stage.dataset.portableLight === String(!blind) &&
+            Boolean(stage.querySelector("[data-lit-edge]")) === !blind;
+        }, { revision: world.revision, blind });
       }
-      assert(
-        matched,
-        `${width} ${kind} ${suffix}: lamp pool must match rendered prop`,
-      );
+      await waitForAlignment();
       report.push({ width, lamp: kind, renderer: suffix, passed: true });
       await page.waitForTimeout(1200); // Let the entrance fade settle for visual evidence.
       await page.screenshot({
         path: new URL(`lamp-${width}-${kind}-${suffix}.png`, output).pathname,
       });
       await page.setViewportSize({ width: width - 20, height: width === 390 ? 844 : 900 });
-      await page.waitForTimeout(150);
-      assert(await aligned(), "lamp follows viewport resize");
+      await waitForAlignment();
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
-      await page.waitForTimeout(150);
+      await waitForAlignment();
       if (kind === "held") await page.evaluate(async () => {
         const { stageLight, renderStageLight, portableLampPool } = await import("/card-game/stage-light-view.mjs");
         const stage = document.querySelector("#stage"), figure = stage.querySelector('[data-avatar="vale"]');
@@ -530,6 +550,7 @@ try {
       assert.equal(light.cssVignette, "0");
       assert.equal(light.trail, "0");
     }
+    if (lamps) {
     await checkStation();
     await checkLamp("held", "shader");
     await checkLamp("placed", "shader");
@@ -557,6 +578,7 @@ try {
       await checkStation();
       await checkLamp("held", "fallback");
       await checkLamp("placed", "fallback");
+    }
     }
     assert.deepEqual(errors, []);
     await page.close();

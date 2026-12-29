@@ -241,9 +241,15 @@ describe("fast check smoke packing", () => {
     const smokes = [...new Set(every)];
     const packs = packSmokes(smokes, config);
     expect(packs).toHaveLength(packing.jobs);
-    expect(split(packs).sort()).toEqual([...smokes].sort());
+    const runs = smokes.flatMap(name => packing.sections[name]
+      ? Object.keys(packing.sections[name]).map(section => name + ":" + section)
+      : [name]);
+    expect(split(packs).sort()).toEqual(runs.sort());
     const times = packs.map((pack) =>
-      pack.split(" ").reduce((sum, smoke) => sum + packing.seconds[smoke], 0));
+      pack.split(" ").reduce((sum, smoke) => {
+        const [name, section] = smoke.split(":");
+        return sum + (section ? packing.sections[name][section] : packing.seconds[name]);
+      }, 0));
     expect(Math.max(...times) - Math.min(...times))
       .toBeLessThanOrEqual(Math.max(...Object.values(packing.seconds)));
   });
