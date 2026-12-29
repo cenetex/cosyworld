@@ -1,3 +1,11 @@
+export function completedInvitation(before, after, actor, selected) {
+  const from = before.actors[actor].place, to = after.actors[actor].place;
+  if (from === to || selected.length !== 2 || !selected.includes(to)) return false;
+  return after.log.some(e => e.seq > before.eventSeq && e.kind === "action" && e.verb === "accompany" &&
+    e.accepted && e.actorId === actor && selected.includes(e.targetId) &&
+    e.fromLocationId === from && e.destinationId === to && e.locationId === to);
+}
+
 export function resolveEscape({
   hasModal = false,
   abandonQuest = false,

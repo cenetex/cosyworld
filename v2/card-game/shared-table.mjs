@@ -1,4 +1,5 @@
 import { availableCards, playLabel } from "./cards.mjs";
+import { completedInvitation } from "./hand-state.mjs";
 import { combatBeats, deathAt, lastSeq } from "./combat-beats.mjs";
 import { count } from "./metrics.mjs";
 import { leavePage } from "./page-fade.mjs";
@@ -338,6 +339,8 @@ export function createSharedTable({
         alreadyOpen && unlockedSince(next, value.actor, lastSeq(prevWorld));
       const change = alreadyOpen && changeAtTable(prevWorld, next);
       const previousHeld = heldItem(prevWorld, previousActor);
+      if (!playQueue.pending && previousActor === currentActor(next) &&
+          completedInvitation(prevWorld, next, previousActor, getSelected())) selectCards([]);
       setWorld(next);
       const nextHeld = heldItem(next, currentActor(next));
       if (previousHeld !== nextHeld || previousActor !== currentActor(next)) {

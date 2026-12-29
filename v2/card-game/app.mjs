@@ -5,7 +5,7 @@ import { lastTap } from "./early-tap.mjs"; import { loadedShore, loadShore, when
 import { solarForm } from "./solar-forms.mjs";
 import { accountStorage as localStorage, accountStorageKey } from "./account-reset-storage.mjs";
 import { lockedStack, roomItemLead, syncStackFrame, tableHolder } from "./mystery-view.mjs";
-import { resolveEscape, transitionFoldHand, transitionHandTap } from "./hand-state.mjs";
+import { completedInvitation, resolveEscape, transitionFoldHand, transitionHandTap } from "./hand-state.mjs";
 import { createHandDock, followQuests, setStyle, sideQuest } from "./hand-dock.mjs";
 import { createPackTable } from "./pack-table.mjs";
 import { createStageView } from "./stage-view.mjs";
@@ -1142,7 +1142,6 @@ function keepHeldSelection(before, action = null) {
   if (swapped) selected.push(...held.filter((id) => !selected.includes(id)));
   // The avatar's open stacks stay open after a deed, including a last gift.
   for (const id of expandedHolders) if (!hand.includes(id)) expandedHolders.delete(id);
-  // The completed play's beat rests until its reply is tapped away.
   if (restedChoice !== null) restedChoice = dialogueStack.choiceKey();
 }
 const placeHere = () => world.actors[currentActor(world)].place;
@@ -1482,6 +1481,7 @@ function performAction(action, revision) {
   const change = changeAtTable(world, result.state);
   if (beats.length || death || change) renderScene();
   cancelTravel();
+  if (completedInvitation(world, result.state, currentActor(world), selected)) selectCards([]);
   world = result.state;
   reviewing = false;
   withCardLocks(world, () => settlePlay(action, from, heldBefore, { beats, death, change }));

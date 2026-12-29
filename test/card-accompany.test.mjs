@@ -25,6 +25,7 @@ import {
   applyGeneratedText,
 } from "../v2/card-game/narrative.mjs";
 import { sceneScript } from "../v2/card-game/scene.mjs";
+import { completedInvitation } from "../v2/card-game/hand-state.mjs";
 import { profiles } from "../v2/card-game/memory.mjs";
 import { DAYLIGHT_TURNS } from "../v2/card-game/pack-rules.mjs";
 import { talkCard } from "../v2/card-game/rules.mjs";
@@ -66,6 +67,24 @@ const reply = (world) => world.log.findLast((e) => e.verb === "accompany");
 const wait = (world) => play(world, legalActions(world)[0]).state;
 
 describe("accompany card requests", () => {
+  it("retires only the played pair on arrival, never a new choice or a dialogue refresh", () => {
+    const world = together(), to = "behind-station", pair = ["moth", to];
+    const refused = request(world, ...pair);
+    expect(completedInvitation(world, refused, "vale", pair)).toBe(false);
+    world.actors.moth.want.target = to;
+    const arrived = request(world, ...pair);
+    expect(completedInvitation(world, arrived, "vale", pair)).toBe(true);
+    expect(completedInvitation(world, arrived, "vale", [to, "moth"])).toBe(true);
+    for (const choice of [[to], ["moth"], ["lamp", to], ["keeper", to], ["moth", "station"]])
+      expect(completedInvitation(world, arrived, "vale", choice)).toBe(false);
+    expect(completedInvitation(world, arrived, "moth", pair)).toBe(false);
+    const spoken = structuredClone(arrived);
+    spoken.log.push({ seq: ++spoken.eventSeq, kind: "dialogue", actorId: "moth", generated: true });
+    expect(completedInvitation(world, spoken, "vale", pair)).toBe(true);
+    expect(completedInvitation(arrived, spoken, "vale", pair)).toBe(false);
+    const solo = play(world, cardPlay(world, [to]).action).state;
+    expect(completedInvitation(world, solo, "vale", pair)).toBe(false);
+  });
   it("reminds the player of a disclosed trip when pairing Pip with the current station", () => {
     const world = together(), to = "behind-station";
     world.actors.moth.want.target = to;
