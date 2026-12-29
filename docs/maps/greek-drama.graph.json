@@ -2971,6 +2971,27 @@
         "prerequisites": {}
       },
       {
+        "id": "resident:greek-antigone",
+        "kind": "resident",
+        "title": "Antigone appears",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-antigone-taken,value=false)"
+            }
+          ]
+        },
+        "words": "greek-antigone-taken is not set",
+        "ids": "greek-antigone-taken is not set",
+        "latch": [
+          "flag(key=greek-antigone-taken,value=false)"
+        ],
+        "live": [],
+        "prerequisites": {}
+      },
+      {
         "id": "resident:greek-theban-guard",
         "kind": "resident",
         "title": "Theban Guard appears",
@@ -3182,6 +3203,7 @@
           ],
           "resident": [
             "greek-aethra",
+            "greek-antigone",
             "greek-polynices-shade",
             "greek-story-aeschylus-agamemnon-second"
           ],
@@ -3635,6 +3657,7 @@
             "greek-wool-fillets"
           ],
           "resident": [
+            "greek-antigone",
             "greek-polynices-shade"
           ],
           "want": [
@@ -4876,6 +4899,7 @@
           ],
           "resident": [
             "greek-aethra",
+            "greek-antigone",
             "greek-polynices-shade"
           ],
           "want": [
@@ -5606,6 +5630,7 @@
             "greek-wool-fillets"
           ],
           "resident": [
+            "greek-antigone",
             "greek-polynices-shade"
           ],
           "want": [
@@ -5775,6 +5800,75 @@
         "retires": []
       },
       {
+        "id": "act:greek-guard-sees-the-earth",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-burial-performed,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-writ-carried,value=false)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-burial-seen,value=false)"
+            }
+          ]
+        },
+        "words": "greek-burial-performed is set and greek-writ-carried is not set and greek-burial-seen is not set",
+        "ids": "greek-burial-performed is set and greek-writ-carried is not set and greek-burial-seen is not set",
+        "latch": [
+          "flag(key=greek-burial-performed,value=true)",
+          "flag(key=greek-burial-seen,value=false)",
+          "flag(key=greek-writ-carried,value=false)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-anoint-polynices",
+            "greek-bury-polynices",
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven"
+          ],
+          "flag": [
+            "greek-burial-performed",
+            "greek-polynices-anointed",
+            "greek-polynices-veiled"
+          ],
+          "item": [
+            "cloth",
+            "greek-agora-olives",
+            "greek-oil-flask",
+            "greek-shelter-blanket",
+            "greek-shovel",
+            "greek-wool-fillets"
+          ],
+          "resident": [
+            "greek-antigone",
+            "greek-guard",
+            "greek-polynices-shade"
+          ],
+          "want": [
+            "greek-antigone",
+            "greek-polynices-shade"
+          ]
+        },
+        "at": "greek-gate",
+        "subject": "greek-guard",
+        "on": "talk",
+        "sets": [
+          "greek-burial-seen"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
         "id": "act:greek-guard-asks-for-wine",
         "kind": "act",
         "cond": {
@@ -5848,12 +5942,18 @@
             {
               "op": "atom",
               "atom": "item_near(item=greek-household-token,place=greek-palace)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-burial-performed,value=false)"
             }
           ]
         },
-        "words": "Creon holds Creon's Writ and Ismene holds Household Token and Household Token is in Theban Palace Forecourt",
-        "ids": "greek-creon holds greek-creon-writ and greek-ismene holds greek-household-token and greek-household-token is in greek-palace",
-        "latch": [],
+        "words": "Creon holds Creon's Writ and Ismene holds Household Token and Household Token is in Theban Palace Forecourt and greek-burial-performed is not set",
+        "ids": "greek-creon holds greek-creon-writ and greek-ismene holds greek-household-token and greek-household-token is in greek-palace and greek-burial-performed is not set",
+        "latch": [
+          "flag(key=greek-burial-performed,value=false)"
+        ],
         "live": [
           "holding(actor=greek-creon,item=greek-creon-writ)",
           "holding(actor=greek-ismene,item=greek-household-token)",
@@ -5874,6 +5974,50 @@
         "gives": [
           "greek-creon-writ"
         ],
+        "retires": []
+      },
+      {
+        "id": "act:greek-writ-carried",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "holding(item=greek-creon-writ,role=actor)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-writ-carried,value=false)"
+            }
+          ]
+        },
+        "words": "the traveler holds Creon's Writ and greek-writ-carried is not set",
+        "ids": "the traveler holds greek-creon-writ and greek-writ-carried is not set",
+        "latch": [
+          "flag(key=greek-writ-carried,value=false)"
+        ],
+        "live": [
+          "holding(item=greek-creon-writ,role=actor)"
+        ],
+        "prerequisites": {
+          "act": [
+            "greek-creon-grants-writ"
+          ],
+          "item": [
+            "greek-creon-writ",
+            "greek-household-token"
+          ]
+        },
+        "at": "greek-gate",
+        "subject": "greek-creon-writ",
+        "on": "meet",
+        "sets": [
+          "greek-writ-carried"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
         "retires": []
       },
       {
@@ -6558,6 +6702,7 @@
             "greek-wool-fillets"
           ],
           "resident": [
+            "greek-antigone",
             "greek-polynices-shade"
           ],
           "want": [
@@ -6644,6 +6789,7 @@
             "greek-wool-fillets"
           ],
           "resident": [
+            "greek-antigone",
             "greek-polynices-shade"
           ],
           "want": [
@@ -6732,6 +6878,7 @@
             "greek-wool-fillets"
           ],
           "resident": [
+            "greek-antigone",
             "greek-polynices-shade"
           ],
           "want": [
@@ -6817,6 +6964,7 @@
             "greek-wool-fillets"
           ],
           "resident": [
+            "greek-antigone",
             "greek-polynices-shade"
           ],
           "want": [
@@ -9081,6 +9229,9 @@
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-wool-fillets"
+          ],
+          "resident": [
+            "greek-antigone"
           ]
         },
         "at": "greek-polynices-hollow",
@@ -9144,6 +9295,9 @@
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-wool-fillets"
+          ],
+          "resident": [
+            "greek-antigone"
           ]
         },
         "at": "greek-polynices-hollow",
@@ -9205,6 +9359,9 @@
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-wool-fillets"
+          ],
+          "resident": [
+            "greek-antigone"
           ]
         },
         "at": "greek-polynices-hollow",
@@ -9213,6 +9370,206 @@
         "sets": [
           "greek-burial-performed"
         ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-creon-sends-for-antigone",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-burial-seen,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-antigone-taken,value=false)"
+            }
+          ]
+        },
+        "words": "greek-burial-seen is set and greek-antigone-taken is not set",
+        "ids": "greek-burial-seen is set and greek-antigone-taken is not set",
+        "latch": [
+          "flag(key=greek-antigone-taken,value=false)",
+          "flag(key=greek-burial-seen,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-anoint-polynices",
+            "greek-bury-polynices",
+            "greek-guard-sees-the-earth",
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven"
+          ],
+          "flag": [
+            "greek-burial-performed",
+            "greek-burial-seen",
+            "greek-polynices-anointed",
+            "greek-polynices-veiled"
+          ],
+          "item": [
+            "cloth",
+            "greek-agora-olives",
+            "greek-oil-flask",
+            "greek-shelter-blanket",
+            "greek-shovel",
+            "greek-wool-fillets"
+          ],
+          "resident": [
+            "greek-antigone",
+            "greek-guard",
+            "greek-polynices-shade"
+          ],
+          "want": [
+            "greek-antigone",
+            "greek-polynices-shade"
+          ]
+        },
+        "at": "greek-palace",
+        "subject": "greek-creon",
+        "on": "talk",
+        "sets": [
+          "greek-antigone-taken"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-elder-hears-of-the-grave",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-burial-performed,value=true)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-writ-carried,value=false)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-burial-seen,value=false)"
+            },
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-burial-rumoured,value=false)"
+            }
+          ]
+        },
+        "words": "greek-burial-performed is set and greek-writ-carried is not set and greek-burial-seen is not set and greek-burial-rumoured is not set",
+        "ids": "greek-burial-performed is set and greek-writ-carried is not set and greek-burial-seen is not set and greek-burial-rumoured is not set",
+        "latch": [
+          "flag(key=greek-burial-performed,value=true)",
+          "flag(key=greek-burial-rumoured,value=false)",
+          "flag(key=greek-burial-seen,value=false)",
+          "flag(key=greek-writ-carried,value=false)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-anoint-polynices",
+            "greek-bury-polynices",
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven"
+          ],
+          "flag": [
+            "greek-burial-performed",
+            "greek-polynices-anointed",
+            "greek-polynices-veiled"
+          ],
+          "item": [
+            "cloth",
+            "greek-agora-olives",
+            "greek-oil-flask",
+            "greek-shelter-blanket",
+            "greek-shovel",
+            "greek-wool-fillets"
+          ],
+          "resident": [
+            "greek-antigone",
+            "greek-polynices-shade"
+          ],
+          "want": [
+            "greek-antigone",
+            "greek-polynices-shade"
+          ]
+        },
+        "at": "greek-well",
+        "subject": "greek-elder",
+        "on": "talk",
+        "sets": [
+          "greek-burial-rumoured"
+        ],
+        "clears": [],
+        "chooses": [],
+        "gives": [],
+        "retires": []
+      },
+      {
+        "id": "act:greek-ismene-on-the-rock",
+        "kind": "act",
+        "cond": {
+          "op": "and",
+          "of": [
+            {
+              "op": "atom",
+              "atom": "flag(key=greek-antigone-taken,value=true)"
+            }
+          ]
+        },
+        "words": "greek-antigone-taken is set",
+        "ids": "greek-antigone-taken is set",
+        "latch": [
+          "flag(key=greek-antigone-taken,value=true)"
+        ],
+        "live": [],
+        "prerequisites": {
+          "act": [
+            "greek-anoint-polynices",
+            "greek-bury-polynices",
+            "greek-creon-sends-for-antigone",
+            "greek-guard-sees-the-earth",
+            "greek-shroud-polynices",
+            "greek-shroud-polynices-woven"
+          ],
+          "flag": [
+            "greek-antigone-taken",
+            "greek-burial-performed",
+            "greek-burial-seen",
+            "greek-polynices-anointed",
+            "greek-polynices-veiled"
+          ],
+          "item": [
+            "cloth",
+            "greek-agora-olives",
+            "greek-oil-flask",
+            "greek-shelter-blanket",
+            "greek-shovel",
+            "greek-wool-fillets"
+          ],
+          "resident": [
+            "greek-antigone",
+            "greek-guard",
+            "greek-polynices-shade"
+          ],
+          "want": [
+            "greek-antigone",
+            "greek-polynices-shade"
+          ]
+        },
+        "at": "greek-sanctuary",
+        "subject": "greek-ismene",
+        "on": "talk",
+        "sets": [],
         "clears": [],
         "chooses": [],
         "gives": [],
@@ -9456,6 +9813,7 @@
             "greek-wool-fillets"
           ],
           "resident": [
+            "greek-antigone",
             "greek-patroclus",
             "greek-polynices-shade"
           ],
@@ -11096,6 +11454,7 @@
           ],
           "resident": [
             "greek-aethra",
+            "greek-antigone",
             "greek-polynices-shade",
             "greek-story-aeschylus-agamemnon-second"
           ],
@@ -11393,6 +11752,7 @@
           ],
           "resident": [
             "greek-aethra",
+            "greek-antigone",
             "greek-polynices-shade"
           ],
           "want": [
@@ -11501,6 +11861,7 @@
           ],
           "resident": [
             "greek-aethra",
+            "greek-antigone",
             "greek-polynices-shade",
             "greek-story-aeschylus-agamemnon-second"
           ],
@@ -15453,6 +15814,7 @@
           ],
           "resident": [
             "greek-aethra",
+            "greek-antigone",
             "greek-cilissa",
             "greek-polynices-shade",
             "greek-story-aeschylus-agamemnon-second"
@@ -15560,6 +15922,7 @@
           ],
           "resident": [
             "greek-aethra",
+            "greek-antigone",
             "greek-cilissa",
             "greek-polynices-shade",
             "greek-story-aeschylus-agamemnon-second"
@@ -15668,6 +16031,7 @@
           ],
           "resident": [
             "greek-aethra",
+            "greek-antigone",
             "greek-cilissa",
             "greek-polynices-shade",
             "greek-story-aeschylus-agamemnon-second"
@@ -15775,6 +16139,7 @@
           ],
           "resident": [
             "greek-aethra",
+            "greek-antigone",
             "greek-cilissa",
             "greek-polynices-shade",
             "greek-story-aeschylus-agamemnon-second"
@@ -17574,6 +17939,9 @@
           ],
           "flag": [
             "greek-story-euripides-phoenician-women-heard"
+          ],
+          "resident": [
+            "greek-antigone"
           ]
         },
         "at": "greek-jocasta-rooms",
@@ -17678,6 +18046,7 @@
           ],
           "resident": [
             "greek-aethra",
+            "greek-antigone",
             "greek-polynices-shade"
           ],
           "want": [
@@ -17780,6 +18149,7 @@
           ],
           "resident": [
             "greek-aethra",
+            "greek-antigone",
             "greek-polynices-shade",
             "greek-story-aeschylus-agamemnon-second"
           ],
@@ -18029,6 +18399,9 @@
             "greek-shelter-blanket",
             "greek-shovel",
             "greek-wool-fillets"
+          ],
+          "resident": [
+            "greek-antigone"
           ]
         },
         "at": "greek-polynices-hollow",
@@ -18521,6 +18894,7 @@
             "greek-wool-fillets"
           ],
           "resident": [
+            "greek-antigone",
             "greek-polynices-shade"
           ],
           "want": [
@@ -18599,6 +18973,7 @@
             "greek-wool-fillets"
           ],
           "resident": [
+            "greek-antigone",
             "greek-polynices-shade"
           ],
           "want": [
@@ -18668,6 +19043,7 @@
             "greek-wool-fillets"
           ],
           "resident": [
+            "greek-antigone",
             "greek-polynices-shade"
           ],
           "want": [
@@ -18734,6 +19110,7 @@
             "greek-wool-fillets"
           ],
           "resident": [
+            "greek-antigone",
             "greek-polynices-shade"
           ],
           "want": [
@@ -18877,6 +19254,7 @@
           ],
           "resident": [
             "greek-aethra",
+            "greek-antigone",
             "greek-polynices-shade",
             "greek-story-aeschylus-agamemnon-second"
           ],
@@ -19019,6 +19397,7 @@
           ],
           "resident": [
             "greek-aethra",
+            "greek-antigone",
             "greek-polynices-shade",
             "greek-story-aeschylus-agamemnon-second"
           ],
@@ -19146,6 +19525,7 @@
           ],
           "resident": [
             "greek-aethra",
+            "greek-antigone",
             "greek-polynices-shade",
             "greek-story-aeschylus-agamemnon-second"
           ],
@@ -20048,6 +20428,9 @@
           ],
           "flag": [
             "greek-story-euripides-phoenician-women-heard"
+          ],
+          "resident": [
+            "greek-antigone"
           ]
         },
         "at": "greek-jocasta-rooms",
@@ -20795,6 +21178,7 @@
           ],
           "resident": [
             "greek-aethra",
+            "greek-antigone",
             "greek-polynices-shade"
           ],
           "want": [
@@ -21104,6 +21488,7 @@
           ],
           "resident": [
             "greek-aethra",
+            "greek-antigone",
             "greek-polynices-shade"
           ],
           "want": [
@@ -21159,6 +21544,7 @@
             "greek-wool-fillets"
           ],
           "resident": [
+            "greek-antigone",
             "greek-polynices-shade"
           ],
           "want": [
@@ -21227,6 +21613,7 @@
             "greek-wool-fillets"
           ],
           "resident": [
+            "greek-antigone",
             "greek-polynices-shade"
           ],
           "want": [
@@ -21304,6 +21691,7 @@
             "greek-wool-fillets"
           ],
           "resident": [
+            "greek-antigone",
             "greek-polynices-shade"
           ],
           "want": [
@@ -22251,6 +22639,22 @@
         "gates": [],
         "acts": []
       },
+      "greek-antigone-taken": {
+        "kind": "latch",
+        "setBy": [
+          "act:greek-creon-sends-for-antigone"
+        ],
+        "clearedBy": [],
+        "readBy": [
+          "act:greek-creon-sends-for-antigone",
+          "act:greek-ismene-on-the-rock",
+          "resident:greek-antigone"
+        ],
+        "gates": [],
+        "acts": [
+          "act:greek-ismene-on-the-rock"
+        ]
+      },
       "greek-areopagus-cilissa-agreed": {
         "kind": "latch",
         "setBy": [
@@ -22476,6 +22880,9 @@
         "readBy": [
           "act:greek-anoint-polynices",
           "act:greek-bury-polynices",
+          "act:greek-creon-grants-writ",
+          "act:greek-elder-hears-of-the-grave",
+          "act:greek-guard-sees-the-earth",
           "act:greek-polynices-grave-offering",
           "act:greek-sanctuary-burial-honey-supply",
           "item:greek-antigone-grave-honey",
@@ -22489,10 +22896,14 @@
           "item:greek-antigone-grave-honey"
         ],
         "acts": [
+          "act:greek-guard-sees-the-earth",
           "act:greek-atreid-aeschylus-orestes",
           "act:greek-atreid-aeschylus-hearing",
           "act:greek-atreid-aeschylus-electra",
           "act:greek-atreid-aeschylus-refusal",
+          "act:greek-creon-sends-for-antigone",
+          "act:greek-elder-hears-of-the-grave",
+          "act:greek-ismene-on-the-rock",
           "act:greek-meet-patroclus",
           "act:greek-areopagus-file-atreid-evidence",
           "act:greek-story-aeschylus-agamemnon-first-answer",
@@ -22515,6 +22926,35 @@
           "act:greek-sanctuary-burial-honey-supply",
           "act:greek-antigone-grave-honey-supply",
           "act:greek-aeschylean-electra-offering-supply"
+        ]
+      },
+      "greek-burial-rumoured": {
+        "kind": "latch",
+        "setBy": [
+          "act:greek-elder-hears-of-the-grave"
+        ],
+        "clearedBy": [],
+        "readBy": [
+          "act:greek-elder-hears-of-the-grave"
+        ],
+        "gates": [],
+        "acts": []
+      },
+      "greek-burial-seen": {
+        "kind": "latch",
+        "setBy": [
+          "act:greek-guard-sees-the-earth"
+        ],
+        "clearedBy": [],
+        "readBy": [
+          "act:greek-creon-sends-for-antigone",
+          "act:greek-elder-hears-of-the-grave",
+          "act:greek-guard-sees-the-earth"
+        ],
+        "gates": [],
+        "acts": [
+          "act:greek-creon-sends-for-antigone",
+          "act:greek-ismene-on-the-rock"
         ]
       },
       "greek-colonus-household-welcome": {
@@ -23247,12 +23687,16 @@
           "item:greek-antigone-grave-honey"
         ],
         "acts": [
+          "act:greek-guard-sees-the-earth",
           "act:greek-atreid-aeschylus-orestes",
           "act:greek-atreid-aeschylus-hearing",
           "act:greek-atreid-aeschylus-electra",
           "act:greek-atreid-aeschylus-refusal",
           "act:greek-shroud-polynices",
           "act:greek-bury-polynices",
+          "act:greek-creon-sends-for-antigone",
+          "act:greek-elder-hears-of-the-grave",
+          "act:greek-ismene-on-the-rock",
           "act:greek-meet-patroclus",
           "act:greek-areopagus-file-atreid-evidence",
           "act:greek-story-aeschylus-agamemnon-first-answer",
@@ -23327,11 +23771,15 @@
           "item:greek-antigone-grave-honey"
         ],
         "acts": [
+          "act:greek-guard-sees-the-earth",
           "act:greek-atreid-aeschylus-orestes",
           "act:greek-atreid-aeschylus-hearing",
           "act:greek-atreid-aeschylus-electra",
           "act:greek-atreid-aeschylus-refusal",
           "act:greek-bury-polynices",
+          "act:greek-creon-sends-for-antigone",
+          "act:greek-elder-hears-of-the-grave",
+          "act:greek-ismene-on-the-rock",
           "act:greek-meet-patroclus",
           "act:greek-areopagus-file-atreid-evidence",
           "act:greek-story-aeschylus-agamemnon-first-answer",
@@ -24198,6 +24646,20 @@
         "readBy": [],
         "gates": [],
         "acts": []
+      },
+      "greek-writ-carried": {
+        "kind": "latch",
+        "setBy": [
+          "act:greek-writ-carried"
+        ],
+        "clearedBy": [],
+        "readBy": [
+          "act:greek-elder-hears-of-the-grave",
+          "act:greek-guard-sees-the-earth",
+          "act:greek-writ-carried"
+        ],
+        "gates": [],
+        "acts": []
       }
     },
     "items": [
@@ -24471,7 +24933,8 @@
         "consumedBy": [],
         "readBy": [
           "act:greek-creon-grants-writ",
-          "act:greek-guard-asks-for-wine"
+          "act:greek-guard-asks-for-wine",
+          "act:greek-writ-carried"
         ]
       },
       {
@@ -25387,6 +25850,11 @@
         "resident:greek-creon",
         "resident:greek-ismene"
       ],
+      "act:greek-creon-sends-for-antigone": [
+        "flag:greek-burial-seen",
+        "place:greek-palace",
+        "resident:greek-creon"
+      ],
       "act:greek-danaids-altar-bread-supply": [
         "choice:greek-story-aeschylus-suppliant-women-outcome=second",
         "place:greek-argos-sanctuary",
@@ -25417,6 +25885,11 @@
         "place:greek-courtyard",
         "place:greek-piraeus",
         "resident:greek-baker"
+      ],
+      "act:greek-elder-hears-of-the-grave": [
+        "flag:greek-burial-performed",
+        "place:greek-well",
+        "resident:greek-elder"
       ],
       "act:greek-electra-point-to-athenas-court": [
         "place:greek-argos-tomb",
@@ -25475,6 +25948,11 @@
         "item:greek-guards-spear",
         "place:greek-gate",
         "resident:greek-creon",
+        "resident:greek-guard"
+      ],
+      "act:greek-guard-sees-the-earth": [
+        "flag:greek-burial-performed",
+        "place:greek-gate",
         "resident:greek-guard"
       ],
       "act:greek-hear-decree": [
@@ -25590,6 +26068,11 @@
         "choice:greek-story-aeschylus-prometheus-bound-outcome=first",
         "place:greek-scythian-crag",
         "resident:greek-scythian-crag"
+      ],
+      "act:greek-ismene-on-the-rock": [
+        "flag:greek-antigone-taken",
+        "place:greek-sanctuary",
+        "resident:greek-ismene"
       ],
       "act:greek-ismene-point-to-argos-evidence": [
         "place:greek-sanctuary",
@@ -26499,6 +26982,11 @@
         "place:greek-eleusis",
         "resident:greek-adrastus"
       ],
+      "act:greek-writ-carried": [
+        "item:greek-creon-writ",
+        "place:greek-gate",
+        "resident:greek-creon-writ"
+      ],
       "choice:greek-acharnae-quay-order=private": [
         "act:greek-acharnae-accept-private-order"
       ],
@@ -26838,6 +27326,9 @@
         "act:greek-ajax-learn-shield-tecmessa",
         "act:greek-ajax-learn-shield-teucer"
       ],
+      "flag:greek-antigone-taken": [
+        "act:greek-creon-sends-for-antigone"
+      ],
       "flag:greek-areopagus-cilissa-agreed": [
         "act:greek-cilissa-agrees-to-testify"
       ],
@@ -26873,6 +27364,12 @@
         "act:greek-bury-polynices",
         "want:greek-antigone",
         "want:greek-polynices-shade"
+      ],
+      "flag:greek-burial-rumoured": [
+        "act:greek-elder-hears-of-the-grave"
+      ],
+      "flag:greek-burial-seen": [
+        "act:greek-guard-sees-the-earth"
       ],
       "flag:greek-colonus-household-welcome": [
         "act:greek-colonus-household-shelter"
@@ -27150,6 +27647,9 @@
       ],
       "flag:greek-witness-support": [
         "act:greek-gather-witness"
+      ],
+      "flag:greek-writ-carried": [
+        "act:greek-writ-carried"
       ],
       "item:greek-ajax-shield": [
         "flag:greek-ajax-open"
@@ -28414,6 +28914,16 @@
       "class": "latch",
       "words": "greek-ajax-shield-keeper-heard is not set"
     },
+    "flag(key=greek-antigone-taken,value=false)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-antigone-taken is not set"
+    },
+    "flag(key=greek-antigone-taken,value=true)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-antigone-taken is set"
+    },
     "flag(key=greek-areopagus-cilissa-agreed,value=true)": {
       "kind": "flag",
       "class": "latch",
@@ -28458,6 +28968,21 @@
       "kind": "flag",
       "class": "latch",
       "words": "greek-burial-performed is set"
+    },
+    "flag(key=greek-burial-rumoured,value=false)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-burial-rumoured is not set"
+    },
+    "flag(key=greek-burial-seen,value=false)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-burial-seen is not set"
+    },
+    "flag(key=greek-burial-seen,value=true)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-burial-seen is set"
     },
     "flag(key=greek-colonus-household-welcome,value=false)": {
       "kind": "flag",
@@ -28889,6 +29414,11 @@
       "class": "latch",
       "words": "greek-story-sophocles-women-of-trachis-heard is set"
     },
+    "flag(key=greek-writ-carried,value=false)": {
+      "kind": "flag",
+      "class": "latch",
+      "words": "greek-writ-carried is not set"
+    },
     "gate_open(from=greek-gate,to=greek-battlefield)": {
       "kind": "gate_open",
       "class": "latch",
@@ -29008,6 +29538,11 @@
       "kind": "holding",
       "class": "live",
       "words": "the traveler holds greek-bread"
+    },
+    "holding(item=greek-creon-writ,role=actor)": {
+      "kind": "holding",
+      "class": "live",
+      "words": "the traveler holds greek-creon-writ"
     },
     "holding(item=greek-doom-card,role=actor)": {
       "kind": "holding",
