@@ -73,14 +73,14 @@
   translate: -50% 0;
   width: min(26em, calc(100% - 32px));
   margin: 0;
-  padding: 7px 14px;
-  border: 1px solid #a38b64;
-  border-radius: 6px;
-  background: #181925e6;
+  padding: 10px 16px;
+  border: 1px solid #b09a6a55;
+  border-radius: 8px;
+  background: #10151ded;
+  box-shadow: 0 10px 35px #08091470;
+  backdrop-filter: blur(12px);
   color: var(--ink);
-  font:
-    15px/1.4 Georgia,
-    serif;
+  font: var(--action-font);
   text-align: center;
 }
 
