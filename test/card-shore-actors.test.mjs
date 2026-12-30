@@ -111,3 +111,12 @@ it("places sculpted procedural creatures across both terrain and room casts", as
   expect(Number.isFinite(placement.get(actors[1].figure).point.y)).toBe(true);
   expect(Number.isFinite(companyHome(site, { id: "wilderness-briar-boar", slot: 1 }, 0).x)).toBe(true);
 });
+
+it("keeps everyone with a 3D model in 3D when their card has a drawing", async () => {
+  const { flatOnStage } = await import("../v2/card-game/shore-route.mjs");
+  const { packPeople, people } = await import("../v2/card-game/rules.mjs");
+  for (const id of new Set([...Object.keys(people), ...Object.keys(packPeople)]))
+    expect(flatOnStage(id, "/card-game/art/drawn"), id).toBe(false);
+  expect(flatOnStage("someone-without-a-model", "/card-game/art/drawn")).toBe(true);
+  expect(flatOnStage("someone-without-a-model", null)).toBe(false);
+});

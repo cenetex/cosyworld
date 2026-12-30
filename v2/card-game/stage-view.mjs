@@ -42,6 +42,7 @@ import { tableHolder } from "./mystery-view.mjs";
 import { createBurial } from "./rites-view.mjs";
 import { actorFates } from "./shore-wear.mjs";
 import { actorProps, stageProps } from "./shore-gear.mjs";
+import { flatOnStage } from "./shore-route.mjs";
 import { createLateShore } from "./shore-late.mjs";
 import { renderWeather } from "./weather-view.mjs";
 
@@ -165,6 +166,7 @@ export function createStageView({
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") syncPerformance.release();
   });
+  const flatArt = (id, sleeping) => flatOnStage(id, drawnPortrait(id, sleeping));
   let renderedCast = "";
   const shownStageLevels = new Map();
   const showPreferredLocations = createPreferredLocationsView(
@@ -656,7 +658,7 @@ export function createStageView({
           seats: world.controlledActors ? 5 : 2, homeOnFloor: () => true,
         }).actors.flatMap(raw => {
           const actor = stageRole(raw, world, locationId);
-          if (storyPortrait(actor) || drawnPortrait(actor.id, actor.pose === "sleep")) return [];
+          if (storyPortrait(actor) || flatArt(actor.id, actor.pose === "sleep")) return [];
           const held = heldItem(world, actor.id);
           return { ...actor, held, fates: actorFates(world, actor.id),
             props: actorProps(world, actor.id, held).filter(p => !cardIsCovered(p.item)) };
@@ -664,7 +666,7 @@ export function createStageView({
       },
       actors: () => roles.flatMap((actor, index) => {
         const { id, pose, facing } = actor;
-        if (actor.body || drawnPortrait(id, pose === "sleep") || cardIsCovered(id)) return [];
+        if (actor.body || flatArt(id, pose === "sleep") || cardIsCovered(id)) return [];
         const figure = cast.children[index];
         const lamp = figure.querySelector('.portrait-held-item[data-item="lamp"]');
         const held = heldItem(view, id);
@@ -683,7 +685,7 @@ export function createStageView({
       id !== "greek-polynices-hollow" || stage.hasAttribute("data-shore-walking") || reviewing || blind || dreamReader || sleepLight.hold ||
       cardIsCovered(id) || cardIsCovered(currentActor(world)) || trailDarkness >= 1 ||
       stage.matches('[data-combat="true"], [data-sleep]') ||
-      roles.some(a => cardIsCovered(a.id) || a.pose === "sleep" || drawnPortrait(a.id, false)), night, travel && performed);
+      roles.some(a => cardIsCovered(a.id) || a.pose === "sleep" || flatArt(a.id, false)), night, travel && performed);
     const obscured = blind || dreamReader || sleepLight.hold || cardIsCovered(scene.locationId) ||
       trailDarkness >= 1 || stage.dataset.combat === "true";
     castPortraits(models, rite || reviewing || obscured, id);
