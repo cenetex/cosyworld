@@ -248,18 +248,15 @@ try {
     const label = name.getBoundingClientRect();
     return {
       dialogHeight: dialog.height,
-      dialogBottom: dialog.bottom,
       cardTop: card.top,
       cardBottom: card.bottom,
       labelBottom: label.bottom,
-      dialogTop: dialog.top,
       height: innerHeight,
       actionsHidden: document.querySelector(".action-panel").hidden,
     };
   });
-  assert(compact.dialogHeight <= 100, "A short reply keeps the compact box");
-  assert(compact.dialogBottom <= compact.height && compact.dialogBottom >= compact.height - 16, "The speech box sits at the foot of the screen");
-  assert(compact.cardBottom <= compact.dialogTop + 2, "The resting hand sits clear above the speech box");
+  assert.equal(compact.dialogHeight, 0, "A silent arrival leaves no speech box");
+  assert(compact.cardBottom <= compact.height, "The resting hand sits whole at the foot of the screen");
   assert(
     compact.labelBottom <= compact.height + 1,
     "Resting card names stay visible on screen",
@@ -267,19 +264,15 @@ try {
   assert(compact.actionsHidden, "The idle hand uses only the cards");
   console.log("Phone space:", compact);
 
-  // Badger stays whole on the one stage and stands above the speech box. On
-  // a phone the resting cards' tops show above that box (#1897), so like
-  // every figure there they may pass in front of his feet; at rest, with no
-  // beat, smoke-card-stage-fill keeps his feet above the hand.
+  // Badger stays whole on the one stage and stands above the resting hand.
   const bounds = await sprite.boundingBox();
   assert.ok(
     bounds.x >= -1 && bounds.x + bounds.width <= 391,
     "Badger is whole",
   );
   assert.ok(
-    bounds.y + bounds.height * 0.92 <= compact.cardTop + 2 &&
-      bounds.y + bounds.height * 0.75 <= compact.dialogTop,
-    "Badger stands above the resting hand and speech box",
+    bounds.y + bounds.height * 0.92 <= compact.cardTop + 2,
+    "Badger stands above the resting hand",
   );
   const dockTop = (await page.locator(".play-dock").boundingBox()).y;
   assert.ok(
