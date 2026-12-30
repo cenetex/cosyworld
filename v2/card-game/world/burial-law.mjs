@@ -9,7 +9,7 @@ import { nameOf } from "./catalog.mjs";
 import { LEGACY_CASE, lawCases } from "./law-state.mjs";
 export { judgedIn, lawJudged, lawSeen } from "./law-state.mjs";
 
-const THEBES = "greek-creons-thebes", SHOVEL = "greek-shovel", CASE_LIMIT = 32;
+const THEBES = rite.law.realm, SHOVEL = rite.law.tool, CASE_LIMIT = 32;
 let table;
 export const realms = () => (table ??= packDefinitions.flatMap((pack) =>
   Object.entries(pack.factions || {}).filter(([, f]) => f.lands?.length).map(([id, f]) => ({ id, ...f }))));
@@ -46,7 +46,7 @@ export function validBurialLaw(s) {
 function hasLeave(s, f, id) {
   const ruler = rulerOf(s, f);
   return f.members.includes(id) || s.items?.[f.want]?.holder === id ||
-    (f.want === sea.writ && flags(s)["greek-writ-carried"] === true) ||
+    (f.want === sea.writ && flags(s)[rite.law.lawful] === true) ||
     (Boolean(ruler) && (s.actors[ruler]?.trust?.[id] ?? 0) >= 2);
 }
 
@@ -109,7 +109,7 @@ function judgement(s, log, c, f, id, ruler, seat) {
     for (const item of Object.values(s.items)) if (item.holder === id) item.holder = seat;
     delete s.actors[id].heldItem;
   }
-  const thebes = f.id === THEBES && ruler === "greek-creon";
+  const thebes = f.id === THEBES && ruler === rite.law.judge;
   const end = player
     ? `“You will not pass ${thebes ? "my gate" : "our gates"} again.” The guards walk ${name} out.`
     : thebes ? `“Take ${name} to the rock.” The guards lead ${name} out, and the doors close behind them.`

@@ -1,5 +1,6 @@
 {
   "pack": "greek-drama",
+  "law": { "realm": "greek-creons-thebes", "judge": "greek-creon", "accused": "greek-antigone", "tool": "greek-shovel", "lawful": "greek-writ-carried", "seen": "greek-burial-seen", "taken": "greek-antigone-taken" },
   "shade": "greek-polynices-shade",
   "grave": "greek-polynices-hollow",
   "buried": "greek-burial-performed",
