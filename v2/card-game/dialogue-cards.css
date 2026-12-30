@@ -71,3 +71,12 @@ body .beat-stack > #action-beat[data-card-tap]:has(button[data-blocked]) {
 }
 #speech-row:active #speech-hint,
 #action-beat[data-card-tap] button:enabled:active { opacity: .7; }
+
+/* A choice has the box alone: the line it follows waits out of sight until
+   the choice is played or dropped. */
+body .dialogue.beat-stack[data-action="true"] {
+  --beat-peek: 0px;
+  & > :is(#speech-row, #beat-behind) {
+    display: none;
+  }
+}

@@ -3489,12 +3489,3 @@ body .beat-stack > .action-panel[data-card-tap]:not([hidden]) {
     grid-column: var(--tree-column) / span var(--tree-span);
   }
 }
-
-/* A choice has the box alone: the line it follows waits out of sight until
-   the choice is played or dropped. */
-body .dialogue.beat-stack[data-action="true"] {
-  --beat-peek: 0px;
-  & > :is(#speech-row, #beat-behind) {
-    display: none;
-  }
-}
