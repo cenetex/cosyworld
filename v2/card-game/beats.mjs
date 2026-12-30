@@ -137,17 +137,14 @@ export function actionCaption(
       if (leaving)
         return caption("➜", `${a} left for ${nameOf(entry.locationId)}.`);
       if (arriving) {
-        // The viewer's own journey opens the new visit's stream; a crossing
-        // says how it was made ("Vale boards the Ship.").
+        // The scene shows the viewer's own walk; only a crossing says how it
+        // was made ("Vale boards the Ship.").
         if (entry.actorId === viewer)
-          return caption(
-            "➜",
-            / boards /u.test(entry.text || "")
-              ? `${a} boarded ${nameOf(entry.locationId)}.`
-              : / disembarks at /u.test(entry.text || "")
-                ? `${a} came ashore at ${nameOf(entry.locationId)}.`
-                : `${a} arrived from ${nameOf(entry.fromLocationId)}.`,
-          );
+          return / boards /u.test(entry.text || "")
+            ? caption("➜", `${a} boarded ${nameOf(entry.locationId)}.`)
+            : / disembarks at /u.test(entry.text || "")
+              ? caption("➜", `${a} came ashore at ${nameOf(entry.locationId)}.`)
+              : null;
         // Someone who came the same way on the viewer's arrival followed.
         const followed =
           arrival?.turn === entry.turn &&

@@ -148,12 +148,12 @@ export function createStageView({
     const focus = frameShot(world, viewer, ids, play, cardIsClosed);
     shot = focus && { ...focus, play, viewer, place: placeHere(), seed: world.run?.seed };
   }
-  const scenePair = (beat) => Boolean(beat?.speaker && !beat.silent && stage.dataset.shoreShot === "talk" &&
-    !stage.hasAttribute("data-combat"));
+  const lineShown = () => !stage.hasAttribute("data-combat") && !document.querySelector(".dialogue:is([hidden], [data-dropped=\"true\"])");
+  const scenePair = (beat) => Boolean(beat?.text && !beat.silent && lineShown());
   function setPerformance(perf) {
     latestPerformance = perf ?? null;
     stage.dataset.performancePhase = latestPerformance?.phase || "idle";
-    const cutscene = ["speaking", "hold"].includes(perf?.phase) && (perf.holdUntil === Infinity || scenePair(perf));
+    const cutscene = ["speaking", "hold"].includes(perf?.phase) && (perf.holdUntil === Infinity || !perf.silent) && lineShown();
     if (stage.hasAttribute("data-cutscene") !== cutscene) {
       stage.toggleAttribute("data-cutscene", cutscene);
       document.dispatchEvent(new Event("cosy:scene-change"));
