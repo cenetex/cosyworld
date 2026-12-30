@@ -181,13 +181,9 @@ describe("beat grouping", () => {
     ];
     const beats = sceneBeats(worldOf(log));
     // Earlier visits, other places and unwitnessed acts stay out of the stack.
-    // The viewer's own arrival opens the visit's stream.
-    expect(beats.map((b) => b.key)).toEqual(["a:4", "s:8"]);
-    expect(beats[0].actions.map((a) => a.text)).toEqual([
-      "Vale arrived from Mirror attic.",
-      "Pip lit the Lamp.",
-    ]);
-    expect(beats[1].actions).toEqual([]);
+    // The scene shows the viewer's own walk, so it gets no caption.
+    expect(beats.map((b) => b.key)).toEqual(["s:8"]);
+    expect(beats[0].actions.map((a) => a.text)).toEqual(["Pip lit the Lamp."]);
     // Memory keeps every visit, newest first.
     const visits = memoryVisits(worldOf(log));
     expect(visits.map((v) => v.placeId)).toEqual(["pond", "attic", "pond"]);
@@ -207,7 +203,6 @@ describe("beat grouping", () => {
     ];
     const beats = sceneBeats(worldOf(log));
     expect(beats.flatMap((b) => b.actions.map((a) => a.text))).toEqual([
-      "Vale arrived from Mirror attic.",
       "Pip followed from Mirror attic.",
       "Mara arrived from Forest Clearing.",
     ]);
