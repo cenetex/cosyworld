@@ -78,21 +78,6 @@ export function createBeatMotion({
       );
     });
   }).observe(dialogue);
-  function foldGhost(ghost) {
-    if (front.hidden)
-      return fadeGhost(ghost, { transform: STACK_NEARER }, STACK_LEAVE_MS);
-    const from = ghost.getBoundingClientRect(),
-      to = front.getBoundingClientRect();
-    if (!from.width || !from.height) return releaseGhost(ghost);
-    ghost.style.transformOrigin = "0 0";
-    fadeGhost(
-      ghost,
-      {
-        transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width}, ${to.height / from.height})`,
-      },
-      STACK_MS,
-    );
-  }
   function animate(direction, ghost) {
     if (!direction || front.hidden) {
       releaseGhost(ghost.front);
@@ -140,7 +125,6 @@ export function createBeatMotion({
   }
   return {
     animate,
-    foldGhost,
     frontGhost,
     placePreviousBeat,
     playMotion,

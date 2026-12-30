@@ -50,7 +50,8 @@ export function frontBeatOf(front, viewer, shown = true, facts = null) {
   const line = front.line || null;
   if (!line && !front.silent) return null;
   const text = line?.text ?? "";
-  const speaker = front.speakerId ?? line?.actorId ?? null;
+  const narrated = line?.kind === "narration" && Boolean(line.actorId) && !line.entityId;
+  const speaker = narrated ? null : front.speakerId ?? line?.actorId ?? null;
   const partner = line?.targetId ?? facts?.listener ?? null;
   return {
     ...(facts && { ...(facts.notable && { notable: facts.notable }),
@@ -166,7 +167,6 @@ export function createDialogueStack({
   const frontBeat = createBeatTracker(onBeatChange);
   const {
     animate: animateStack,
-    foldGhost,
     frontGhost,
     placePreviousBeat,
     playMotion,
@@ -421,7 +421,9 @@ export function createDialogueStack({
         : null,
     );
     const text = front?.silent && !reviewing ? SILENT_TEXT : line?.text || "";
-    speaker.textContent =
+    // Narration tells the scene: no one is named as saying it.
+    const narrated = line?.kind === "narration" && !line.speaker && Boolean(people[front?.speakerId]);
+    speaker.textContent = narrated ? "" :
       voidSpeaker(front?.speakerId) ||
       visibleText(
         front
@@ -452,7 +454,7 @@ export function createDialogueStack({
         (id) => id !== hiddenActor && !cardIsCovered(id),
       );
     const portraitId =
-      (ownAction ? actionView?.actor : front?.speakerId) || null;
+      (ownAction ? actionView?.actor : narrated ? scene.locationId : front?.speakerId) || null;
     const portraitBox = speakerPortrait;
     const portraitSource = beatPortrait(portraitId);
     const portraitKey = JSON.stringify([
@@ -777,9 +779,12 @@ export function createDialogueStack({
       return;
     }
     const still = reducedMotion.matches,
-      moves = panel.parentElement.dataset.dropped !== "true";
+      moves = panel.parentElement.dataset.dropped !== "true",
+      played = !show && getRestedChoice() !== null;
+    // A play hands over to its beat at once: a copy of the box folding onto
+    // a front card still waiting for words read as a second, empty box.
     const ghost =
-      moves && (show ? still && !front.hidden && front : panel)
+      moves && !played && (show ? still && !front.hidden && front : panel)
         ? pinGhost(show ? front : panel, "4")
         : null;
     if (ghost && !show) {
@@ -797,12 +802,7 @@ export function createDialogueStack({
     if (still) return fadeGhost(ghost, {}, STACK_FADE_MS);
     playMotion(panel, show ? "arrive" : null);
     if (!front.hidden) playMotion(front, show ? "settle" : "return");
-    // A play folds into the stream: once this render has drawn the beat it
-    // became, the box eases down onto that front card as it fades. A cancelled
-    // play just leaves.
-    if (!show && getRestedChoice() !== null)
-      queueMicrotask(() => foldGhost(ghost));
-    else fadeGhost(ghost, { transform: STACK_NEARER }, STACK_LEAVE_MS);
+    fadeGhost(ghost, { transform: STACK_NEARER }, STACK_LEAVE_MS);
   }
 
   function stepBack() {
