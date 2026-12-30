@@ -12,10 +12,10 @@ const berths = new Map([
   ["greek-pagasae", { fairway: [-7.4, -4.2], offset: [-4, -0.15, -6], quay: [[-4, -1], [-4, -2.55]], deck: astern }],
   ["greek-thrace", { fairway: [7.6, -4.4], offset: [4, -0.15, -6], quay: [[4, -1], [4, -2.55]], deck: astern }],
   ["greek-tauris", { fairway: [-3.7, -8], offset: [-4.5, -0.15, -8.8], quay: [[-3.9, -1], [-3.9, -2.55]], deck: astern }],
-  ["greek-ajax-landing", { fairway: [4.4, 0], offset: [4, -0.15, -6], quay: [[4, -1], [4, -2.55]], deck: astern }],
+  ["greek-ajax-landing", { fairway: [4.4, 0], beside: 0, offset: [4, -0.15, -6], quay: [[4, -1], [4, -2.55]], deck: astern }],
   ["greek-troy-beach", { fairway: [12, 1], offset: [-4.2, -0.15, -6], quay: [[-4.2, -1], [-4.2, -2.55]], deck: astern }],
   // Aulis: the ship lies behind the waiting tents' quay, clear of their pennant posts.
-  ["greek-aulis", { fairway: [-6, -1.6], offset: [2, -0.15, -5.35], quay: [[2, -1], [2, -2.55]], deck: astern }],
+  ["greek-aulis", { fairway: [-6, -1.6], beside: 0, offset: [2, -0.15, -5.35], quay: [[2, -1], [2, -2.55]], deck: astern }],
   // An island cave or a shore tomb opens onto the water with no quay of its
   // own: a timber jetty runs straight out of its mouth, and the ship lies
   // beside the jetty's end, bow or stern to it, the plank over her end.
@@ -28,10 +28,10 @@ const berths = new Map([
   ["pond", { fairway: [13, 0], beside: .85, offset: [3.65, -0.39, 2.48], quay: [[0.6, -0.4]], deck: astern }],
   // Willow Landing: out of the river mist the ship lies in the backwater
   // behind the canoe, its stern to the sandy island.
-  ["willows-landing", { fairway: [9, 0], offset: [1.8, 0.2, -10.5], quay: [[1.4, -1.5]], deck: astern }],
+  ["willows-landing", { fairway: [9, 0], beside: 0, offset: [1.8, 0.2, -10.5], quay: [[1.4, -1.5]], deck: astern }],
   // Sail loft: its deck runs out over the water at the back, and the ship lies
   // off the deck's far edge, so the loft is boarded over the stern like a quay.
-  ["loft", { fairway: [9, 0], offset: [0.9, 0.2, -11.3], quay: [[0.9, -1.4], [0.9, -7.35]], deck: astern }],
+  ["loft", { fairway: [9, 0], beside: 0, offset: [0.9, 0.2, -11.3], quay: [[0.9, -1.4], [0.9, -7.35]], deck: astern }],
   // Out along the Signal Jetty's pier, then across to the bow of the ship lying off it.
   ["hoppycat-signal-jetty", { fairway: [-13, 0], offset: [-6.3, -0.15, -9.7], quay: [[0.9, -2.5], [0.9, -9.7], [0.3, -9.7]], deck: [5.2, 0] }],
 ]);

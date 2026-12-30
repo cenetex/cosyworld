@@ -4,23 +4,32 @@ import { berth } from "../v2/card-game/landscape/gangplank.mjs";
 import { prepareRealm } from "../v2/card-game/realm-geometry.mjs";
 import { realmSite, realmWindow } from "../v2/card-game/realm-scenes.mjs";
 import { backdrop } from "../v2/card-game/scene.mjs";
+import { wideFrame } from "../v2/card-game/realms/pond-camera.mjs";
 import { effects, theban } from "../v2/card-game/shore-materials.mjs";
+import { shoreFloor } from "../v2/card-game/shore-route.mjs";
 import { filmVoyage, voyageFor } from "../v2/card-game/voyage-shots.mjs";
+import { walkSight } from "../v2/card-game/walk-sight.mjs";
 import { createWorld } from "../v2/card-game/world.mjs";
 
 const packScopes = Object.fromEntries(packDefinitions.filter(p => p.release).map(p => [p.id, "full"]));
 const berths = ["greek-ship", "greek-scylla"].flatMap(ship => transports[ship].docks.map(dock => [ship, dock]));
+const boarded = [...berths, ["greek-ship", "willows-landing"], ["greek-ship", "loft"]];
 const no = () => false;
 const inHull = (x, z) => Math.abs(x) < 5.12 && Math.abs(z) < 1.97 * Math.sqrt(1 - Math.abs(x / 5.12) ** 2.8);
 
-async function scenery(ship, dock, seed) {
+async function moor(ship, dock, seed) {
   const world = createWorld({ seed, packScopes });
   world.actors.vale.place = ship;
   Object.assign(world.transports[ship], { dock, phase: "arrived", riders: ["vale"] });
   const input = { id: ship, world, painting: backdrop(ship, world), traveler: "vale" };
   const site = realmSite(input);
   const plan = realmWindow(input, site, null, no, no);
-  const { batches, rooms } = await prepareRealm(site, site.region.describe(input, no, no), null, undefined, plan.neighbors, plan.roads);
+  const set = await prepareRealm(site, site.region.describe(input, no, no), null, undefined, plan.neighbors, plan.roads);
+  return { site, ...set };
+}
+
+async function scenery(ship, dock, seed) {
+  const { batches, rooms } = await moor(ship, dock, seed);
   const points = [];
   const face = corners => {
     if (Math.max(...corners.map(c => c[1])) < .62) return;
@@ -49,6 +58,21 @@ it.each(berths)("keeps open water between the %s's berth at %s and the sea", asy
     const points = await scenery(ship, dock, seed);
     for (let s = 0; s <= 1; s += .125)
       expect(points.filter(([x, z]) => inHull(x - east * s, z - south * s)).length, `world ${seed} at ${s}`).toBeLessThan(12);
+  }
+}, 60000);
+
+it.each(boarded)("keeps the traveller in sight as the %s sails from %s", async (ship, dock) => {
+  for (const seed of [31, 4]) {
+    const { site, batches, rooms } = await moor(ship, dock, seed), { x, y, z } = site.region.mark("vale", site.leg, site.u);
+    const sight = walkSight({ batches, rooms: rooms.filter(room => room.id !== ship) }, [{ x, z }], 24);
+    for (const [w, h] of [[1280, 800], [390, 844]]) {
+      const still = wideFrame(site.region.camera({ leg: site.leg, u: site.u }, w, h, shoreFloor(h)), y, w, h);
+      for (let at = 0; at <= 4600; at += 230) {
+        const { drift, camera } = filmVoyage({ kind: "out", dock, start: 0 }, ship, at);
+        const hidden = [.3, 1, 1.6].filter(up => sight.blocks(camera(still), [x + drift[0], y + up, z + drift[2]], 0));
+        expect(hidden, `world ${seed}, ${w} wide, ${at} ms`).toEqual([]);
+      }
+    }
   }
 }, 60000);
 
