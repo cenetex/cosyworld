@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { places } from "../v2/card-game/world.mjs";
+import { createWorld, places } from "../v2/card-game/world.mjs";
 import { crossings } from "../v2/card-game/pack-registry.mjs";
+import { sceneStaging } from "../v2/card-game/scene.mjs";
 
 const dir = new URL("../v2/card-game/", import.meta.url);
 
@@ -32,5 +33,13 @@ describe("one card stage", () => {
     expect(
       crossings.find(({ id }) => id === "attic-forest-cottage").scenery.focus,
     ).toEqual({ x: 0, y: 50 });
+  });
+
+  it("stands the traveller and Badger on the Clearing's floor in 3D", () => {
+    const world = createWorld(), cast = ["vale", "badger"];
+    world.actors.vale.place = "clearing";
+    const standing = (homeOnFloor) => sceneStaging(world, { cast, homeOnFloor }).actors.map(({ id }) => id).sort();
+    expect(standing(() => false)).toEqual([]);
+    expect(standing(() => true)).toEqual(["badger", "vale"]);
   });
 });

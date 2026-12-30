@@ -61,12 +61,12 @@ export function createStageScenery({
       if (sprite) view.style.setProperty(name, fraction(value, 0));
       else view.style.removeProperty(name);
   }
-  function renderResident(world, locationId) {
+  function renderResident(world, locationId, onFloor = () => false) {
     const stage = stageOf(world, locationId);
     const { resident, sprite } = stage;
     let figure = figures.querySelector(".stage-figure");
     let figureHeld = figures.querySelector(".portrait-held-item");
-    if (!resident || cardIsCovered(resident)) {
+    if (!resident || onFloor(resident) || cardIsCovered(resident)) {
       figure?.remove();
       figureHeld?.remove();
       return;

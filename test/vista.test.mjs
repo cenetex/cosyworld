@@ -34,6 +34,19 @@ it.each(sizes)("never films from behind a wall at %i by %i", async (...size) => 
   for (const { camera: [x, , z] } of shots) expect(z < 3 || Math.abs(x) > 30).toBe(true);
 });
 
+it.each(sizes)("keeps near walls out of most of the frame at %i by %i", async (w, h) => {
+  const slabs = [[-10.2, 3, 9], [10.2, 3, 9]];
+  const { view, shots } = await film({ rooms: [room([...ground, ...wall(-3, -8, 5, 7), ...slabs.flatMap(([x, z, wide]) => wall(x, z, wide, 9))])] }, "a", [w, h]);
+  for (const { camera } of shots) {
+    const cells = new Set();
+    for (const [x, z, wide] of slabs) for (let a = -wide; a <= wide; a += .1) for (let y = .4; y <= 9; y += .1) {
+      const { left, top, depth } = view.project({ x: x + a, y, z }, camera);
+      if (depth > .35 && depth < .5 * view.project(point, camera).depth && left >= 0 && left < w && top >= 0 && top < h) cells.add(`${Math.floor(20 * left / w)},${Math.floor(20 * top / h)}`);
+    }
+    expect(cells.size / 400).toBeLessThan(.2);
+  }
+});
+
 it("gives places in one landscape different shots, the same way every time", async () => {
   const best = async id => (await film(ruin, id, sizes[0])).shots[0];
   const looks = await Promise.all(["a", "b", "c", "d", "e", "f"].map(best));
