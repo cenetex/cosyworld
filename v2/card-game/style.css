@@ -2574,9 +2574,6 @@ body .beat-live {
 .beat-stack[data-dropped="true"] > .action-panel {
   display: none;
 }
-/* The spoken beat in the slot behind reads as the card behind does: one
-   dimmed line of portrait, name, speech and first action. A tap on its line
-   still moves the lines on. */
 .beat-stack[data-action="true"]:not([data-dropped="true"]) > #speech-row {
   position: absolute;
   z-index: 1;
@@ -3490,5 +3487,14 @@ body .beat-stack > .action-panel[data-card-tap]:not([hidden]) {
   #settings-screen[data-layout="tree"][data-maker-hand="true"] .card-frame {
     grid-row: var(--tree-row);
     grid-column: var(--tree-column) / span var(--tree-span);
+  }
+}
+
+/* A choice has the box alone: the line it follows waits out of sight until
+   the choice is played or dropped. */
+body .dialogue.beat-stack[data-action="true"] {
+  --beat-peek: 0px;
+  & > :is(#speech-row, #beat-behind) {
+    display: none;
   }
 }
