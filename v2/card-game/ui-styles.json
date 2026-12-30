@@ -472,6 +472,8 @@
     "body .dialogue { transition: translate 280ms ease-in-out,opacity 280ms ease-in-out }",
     "body .dialogue-heading { align-self: center; gap: 4px; grid-area: heading; min-height: 28px; min-width: 0 }",
     "body .dialogue.beat-stack { backdrop-filter: none; background: transparent; border: 0; box-shadow: none; overflow: visible; padding: 0 }",
+    "body .dialogue.beat-stack[data-action=\"true\"] { &>: is(#speech-row,#beat-behind) { display: none; --beat-peek: 0px; } }",
+    "body .dialogue.beat-stack[data-action=\"true\"] | &>:is(#speech-row,#beat-behind) { display: none }",
     "body .dialogue[data-dropped=\"true\"] { opacity: 0 }",
     "body .hand>.card-frame { --fan-at: 0; rotate: calc(clamp(-4,var(--fan-at),4) * 1.2deg); top: calc(min(var(--fan-at) * var(--fan-at),16) * 0.5px); transform-origin: 50% 120% }",
     "body .hand>.card-frame:has(>.card[data-hovered=\"true\"]),body .hand>.card-frame:has(>.card:focus-visible) { z-index: 2 }",
