@@ -131,6 +131,8 @@ try {
     await read(page);
     await page.waitForFunction((text) => document.querySelector("#dialogue-text").textContent === text, final.text);
     assert.equal(await page.locator("#dialogue-advance").getAttribute("data-revealing"), "true");
+    assert.equal(await page.locator("#hand").isVisible(), false, "The hand steps aside for a line.");
+    await read(page);
     await selectCard(page, "station");
     await page.locator('#card-actions [data-action="wait"]').waitFor();
     assert.equal(await page.locator("#action-beat").getAttribute("data-card-tap"), "");
@@ -198,8 +200,8 @@ try {
       await local.waitForFunction((text) => document.querySelector("#dialogue-text").textContent === text, text.vale);
       if (stream) await local.evaluate(() => window.finishReply());
       await local.waitForTimeout(500);
-      await selectCard(local, "forest-trail");
-      await local.locator("#action-beat").waitFor();
+      assert.equal(await local.locator("#hand").isVisible(), false, "The hand steps aside for a reply.");
+      assert.equal(await local.locator("#action-beat").isVisible(), false);
       assert(text.vale.startsWith(await front(local)), "The movement reply waits for a tap.");
       await open(local, `${origin}/?table=local-queue`);
       assert.equal(await front(local), text.vale, "Local reload keeps the partly read line.");
