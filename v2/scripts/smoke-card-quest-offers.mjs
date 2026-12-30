@@ -26,6 +26,7 @@ import {
   fanQuests,
   selectCard,
   smokeWidths,
+  tapAdvance,
   tapCard,
 } from "./card-browser-helpers.mjs";
 
@@ -110,7 +111,7 @@ try {
           if ((await page.locator("#hand").getAttribute("data-cooling")) === "false")
             return;
           if (await page.locator("#dialogue-advance").isVisible())
-            await page.locator("#dialogue-advance").click();
+            await tapAdvance(page);
           await page.waitForTimeout(40);
         }
         throw new Error("The hand stayed busy.");

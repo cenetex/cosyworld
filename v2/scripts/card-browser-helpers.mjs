@@ -666,7 +666,6 @@ export async function splitNameWords(page) {
 // reads each beat. Read them until the hand is ready.
 export async function settleHand(page) {
   const hand = page.locator("#hand");
-  const advance = page.locator("#dialogue-advance");
   for (let beats = 0; beats < 20; beats++) {
     await page.waitForFunction(
       () =>
@@ -674,8 +673,17 @@ export async function settleHand(page) {
         document.querySelector("#dialogue-advance")?.offsetParent,
     );
     if ((await hand.getAttribute("data-cooling")) === "false") return;
-    await advance.click();
+    await tapAdvance(page);
     await page.waitForTimeout(TAP_GUARD_MS + 16);
   }
   throw new Error("The hand stayed busy after twenty beats.");
+}
+
+// A walk can end with no line, so Next may leave before the tap lands.
+export async function tapAdvance(page) {
+  const advance = page.locator("#dialogue-advance");
+  await advance.click({ timeout: 2000 }).catch(async (error) => {
+    if (error.name !== "TimeoutError") throw error;
+    if (await advance.isVisible()) await advance.click();
+  });
 }

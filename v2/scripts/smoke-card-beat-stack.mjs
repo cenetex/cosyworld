@@ -162,7 +162,12 @@ fixture = play(
   fixture,
   legalActions(fixture).find((a) => a.kind === "move" && a.target === "pond"),
 ).state;
-fixture.items.bell.holder = "vale";
+// A walk leaves no line, so taking the bell opens this visit's beats.
+fixture.items.bell.holder = "pond";
+fixture = play(
+  fixture,
+  legalActions(fixture).find((a) => a.kind === "take" && a.item === "bell"),
+).state;
 holdQuest(
   fixture,
   "vale",
@@ -425,13 +430,10 @@ try {
       await page.waitForTimeout(400);
       await page.screenshot({ path: `${output}/live-${width}-${motion}.png` });
       // Tap behind: back in time. Vale comes forward; the live count shows.
-      // Vale's arrival at the pond opens this visit, as one action line
-      // behind Vale's speech.
       const back = await watchStep(page, stepBack, `back-${width}-${motion}`, {
         front: true,
         behind: true,
       });
-      // The arrival card behind shows its latest inscribed effect.
       assert.match(await behind.textContent(), /^\s*Vale\S/u);
       assert.equal(await front(), "Vale");
       assert.equal(await words(), lines.vale);
@@ -442,12 +444,12 @@ try {
       );
       await page.waitForTimeout(400);
       await page.screenshot({ path: `${output}/back-${width}-${motion}.png` });
-      // ↑ steps back to the arrival line, then stays put at the visit's
+      // ↑ steps back to the bell's line, then stays put at the visit's
       // first beat while the stack has focus.
       await page.locator("#dialogue-advance").focus();
       await page.keyboard.press("ArrowUp");
       await page.waitForFunction(() =>
-        /arrived from/u.test(
+        /Vale took the Bell/u.test(
           document.querySelector("#beat-captions").textContent,
         ),
       );

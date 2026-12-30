@@ -164,6 +164,7 @@ try {
     await page.locator("#action-beat").getByText(/could not save the world/).waitFor();
     await page.keyboard.press("Escape");
     assert.equal(await page.locator("#place-title").textContent(), "…");
+    await settleHand(page);
     await revealCard(page, "vale");
     await revealCard(page, "attic");
     await page.locator("#speech-row:not([hidden])").waitFor();
