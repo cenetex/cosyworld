@@ -1,6 +1,6 @@
 export { bearers, houseOf, houses, soulBearer, starReading } from "./world/astrology.mjs";
 export { graveLevel, spiritOfferingCount, spiritRequest, spiritWant } from "./world/spirit-offerings.mjs";
-export { riteCardIds, riteCardOf, riteCardText } from "./world/burial.mjs";
+export { riteCardIds, riteCardOf, riteCardText } from "./world/burial.mjs"; export { lawSeen } from "./world/law-state.mjs";
 export { AJAX_GRAVE, ajaxBuriedAtGrave, ajaxCrossing, ajaxOfferingReceipts, isAjaxOfferingReceipt } from "./world/ajax-grave.mjs";
 export { POLYNICES, POLYNICES_GRAVE, polynicesRitual, adoptPolynicesRitual } from "./world/polynices-ritual.mjs";
 export { AJAX } from "./world/ajax-grave.mjs";
