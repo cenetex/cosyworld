@@ -21,6 +21,8 @@ export function sceneRig(id, company) {
   const visitor = company || id === "boardyai" || sculpted(id);
   return pondRig(id) ?? (visitor && companyRig(id) ? id : null);
 }
+// Card art never replaces a 3D model on stage; only someone without one shows it.
+export const flatOnStage = (id, drawn) => Boolean(drawn) && !sceneRig(id, true);
 
 const landing = [-5.42, -1.98];
 
