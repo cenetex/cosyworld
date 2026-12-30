@@ -45,11 +45,13 @@ it("can put every default role to sleep, including the gate guard", () => {
     expect(storyPortrait(actor), id).toBe(false);
   }
 });
-it("preserves story art and resolves exile forms", () => {
+it("rests story art in 3D and resolves exile forms", () => {
   const world = baseWorld();
   for (const id of ["greek-guard", "fate-blind", "vale", "solar-chamuel"]) {
     const sketch = { id, pose: "sleep", cutout: "./artwork.png" };
-    expect(storyPortrait(stageRole(sketch, world, world.actors[id].place)), id).toBe(true);
+    const actor = stageRole(sketch, world, world.actors[id].place);
+    expect([actor.rest, storyPortrait(actor)], id).toEqual(["Sleep", false]);
+    expect(storyPortrait(stageRole({ id, pose: "listen", cutout: "./artwork.png" }, world)), id).toBe(false);
   }
   world.actors["greek-colonus-keeper"].curses = { blind: { by: "greek-tiresias", turn: 0 } };
   const blind = sleeping(world, "greek-colonus-keeper");

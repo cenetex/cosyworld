@@ -1,6 +1,4 @@
-import travellers from "./shared-cast.json" with { type: "json" };
 import { corpseAt, people } from "./rules.mjs";
-import { sleepingPortrait } from "./sleep-portraits.mjs";
 import { solarForm } from "./solar-forms.mjs";
 
 export function inkRegion(id, pack) {
@@ -14,8 +12,6 @@ export function inkRegion(id, pack) {
   return pack ? "world" : null;
 }
 
-const originals = new Map(travellers.avatars.map((a) => [a.id, a.image]));
-originals.set("moth", "assets/moth.png");
 const forms = [
   ["greek-colonus-keeper", "-exile", /oedipus-(blind|exile)/],
   ["greek-antigone", "-epic", /greek-story-|antigone-epic|-epic[.-]/],
@@ -42,26 +38,12 @@ export function stageRole(actor, world, place) {
   if (id === "badger" && cutout === "./" + people.badger.variants.asleep.portrait)
     return { ...result, rest: "Sleep" };
   if (actor.pose !== "sleep") return result;
-  const source = sleepingPortrait(world, id, true);
-  if (solar ? cutout !== "./" + solar.art + "-sleep.webp" : source && cutout !== "./" + source) return result;
-  const guard = id === "greek-guard" && cutout === "./assets/greek-drama/guard-royal-spear.webp";
-  if (!source && cutout !== "./" + portraitFor(result) && !guard) return result;
   result.rest = actor.body || corpseAt(world, id, place) ? "Repose" : "Sleep";
   return result;
 }
 
-function portraitFor(actor) {
-  if (actor.id === "badger") return people.badger.variants.awake.portrait;
-  if (actor.id.startsWith("solar-")) return "assets/solar-temple/midsummer/" + actor.role.slice(6) + ".webp";
-  if (actor.id === "keeper")
-    return actor.facing === "right" ? "assets/keeper-right.png" : "assets/keeper.png";
-  return originals.get(actor.id) ?? people[actor.id]?.portrait;
-}
-
 export function storyPortrait(actor) {
-  if (actor.pose === "sleep") return !actor.rest;
-  if (actor.id.startsWith("fate-")) return actor.cutout !== "./" + portraitFor(actor);
-  return false;
+  return actor.pose === "sleep" && !actor.rest;
 }
 
 export function liveCue(perf, id, selected, gaze) {
