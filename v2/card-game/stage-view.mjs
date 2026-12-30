@@ -354,6 +354,7 @@ export function createStageView({
       blind || dreamReader || reviewing || sleepLight.hold || stage.dataset.combat === "true",
       resolvedBeat,
     );
+    const onFloor = (who) => shore.owns(who, id);
     const staging = sceneStaging(view, {
       dream: Boolean(dreamReader),
       through: view.log.length - 1,
@@ -367,14 +368,14 @@ export function createStageView({
       floorLead: getFeaturedRoomItem(),
       listenerOffering: !getListenerCardHeld(),
       sharedPlays: sharedSession?.state.history,
-      homeOnFloor: (who) => shore.owns(who, id),
+      homeOnFloor: onFloor,
       preferredCatalog: {
         ...coreLocations.places,
         ...greekLocations.places,
         ...worldLocations.places,
       },
     });
-    const anchored = renderResident(view, id);
+    const anchored = renderResident(view, id, onFloor);
     renderFloorItems(staging.floorItems);
     cast.dataset.layout = staging.layout;
     cast.dataset.count = String(staging.actors.length);

@@ -470,8 +470,8 @@ export function sceneStaging(
         people[id] &&
         showsOnStage(world, id, locationId) &&
         (dream || (packPeople[id]?.presentation !== "backdrop" &&
-        id !== stage.resident && id !== painted &&
-        !(stage.player === false && id === currentActor(world)))),
+        id !== painted && (homeOnFloor(id) || id !== stage.resident &&
+        !(stage.player === false && id === currentActor(world))))),
     )
     .slice(0, seats);
   const ids = cast.filter(

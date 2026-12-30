@@ -84,6 +84,17 @@ it("sails out when a course is set and in when she arrives, once each", () => {
   expect(voyageFor(at("greek-ship", false), at("greek-ship", true), true)).toBeFalsy();
 });
 
+it("beaches the boat clear of the gangplank at Ajax's landing", async () => {
+  const { offset } = berth("greek-scylla", "greek-ajax-landing"), { site, rooms } = await moor("greek-scylla", "greek-ajax-landing", 31);
+  const { x, y, z } = site.region.mark("vale", site.leg, site.u), sight = [];
+  for (const { part: { vertices } } of rooms) for (let i = 0; i < vertices.length; i += 7) {
+    const [u, v, w] = [vertices[i] - x, vertices[i + 1] - y, vertices[i + 2] - z];
+    if (Math.abs(u - 1.2) < .6 && v > .3 && v < 2.2 && w > 3.2 && w < 4.6) sight.push([u, v, w]);
+  }
+  expect(offset[0]).toBe(4);
+  expect(sight).toEqual([]);
+});
+
 it.each(berths)("moors the %s at %s with her plank down and draws it in before she moves", (ship, dock) => {
   const film = (kind, at, skip) => filmVoyage({ kind, dock, start: 0, skip }, ship, at);
   const still = [1, 2, 3, 0, 0];

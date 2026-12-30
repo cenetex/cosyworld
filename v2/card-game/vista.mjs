@@ -156,7 +156,7 @@ export async function findVistas(splats, { id, point, before, rest, view }, brea
     }
     if (hidden) return Infinity;
     const share = { near: 0, mid: 0, far: 0, sky: 0 }, horizon = Math.ceil(style.horizon * rows) + 1;
-    let empty = 0, sunk = 0, ground = 0, off = 0, cut = 0, middle = 0, painted = 0;
+    let bulk = 0, empty = 0, sunk = 0, ground = 0, off = 0, cut = 0, middle = 0, painted = 0;
     const crest = [];
     for (let a = 0; a < columns; a++) {
       let top = rows;
@@ -175,7 +175,10 @@ export async function findVistas(splats, { id, point, before, rest, view }, brea
         if (top === rows) top = b;
         const kind = depth < .55 * range ? "near" : depth > Math.max(24, 2.6 * range) ? "far" : "mid";
         share[kind]++;
-        if (kind === "near" && level > point.y + .3 && Math.abs(a - columns / 2) < columns / 5) middle++;
+        if (kind === "near" && level > point.y + .3) {
+          bulk++;
+          if (Math.abs(a - columns / 2) < columns / 5) middle++;
+        }
         if (b >= horizon && depth < 1.5 * range && level < point.y - .35) sunk++;
         if (!b && kind === "mid") cut++;
         if (b >= .55 * rows && depth < 2 * range) {
@@ -185,14 +188,14 @@ export async function findVistas(splats, { id, point, before, rest, view }, brea
       }
       crest.push(top / rows);
     }
-    if (painted > 1 && painted < share.sky || torn(horizon) || off > .1 * ground) return Infinity;
+    if (painted > 1 && painted < share.sky || torn(horizon) || off > .1 * ground || bulk > .3 * columns * rows) return Infinity;
     const all = columns * rows, mean = crest.reduce((sum, n) => sum + n) / columns;
     const relief = Math.sqrt(crest.reduce((sum, n) => sum + (n - mean) ** 2, 0) / columns);
     const mix = ["near", "mid", "far", "sky"].reduce((sum, kind) => sum + Math.abs(share[kind] / all - style[kind]), 0);
     const turn = Math.abs(Math.atan2(Math.sin(yaw - rest[3]), Math.cos(yaw - rest[3])));
     const jump = turn < .52 && Math.max(restSize / foot.pixels, foot.pixels / restSize) < 1.4;
     return mix + style.base + style.cut * cut / columns - 1.6 * relief + .5 * crowd / around + 4 * empty / all + 1.2 * sunk / all +
-      2.5 * middle / all + jump + .3 * taste(name) + 1.5 * Math.abs(size - favoured) +
+      2.5 * middle / all + 6 * Math.max(0, bulk / all - .15) + jump + .3 * taste(name) + 1.5 * Math.abs(size - favoured) +
       .25 * (Math.sin(yaw - rest[3]) * leaning < 0) +
       2 * Math.max(0, share.sky / all - .42) + .4 * (1 - Math.cos(turn));
   }
