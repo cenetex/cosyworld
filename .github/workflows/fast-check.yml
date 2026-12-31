@@ -55,6 +55,9 @@ jobs:
         run: |
           COSYWORLD_PR_BODY="$(jq -r '.[0].body // ""' "$RUNNER_TEMP/pulls.json")" \
             node scripts/check-change-budget.mjs --base "$GITHUB_SHA~1" --head "$GITHUB_SHA"
+      - name: Report purpose and decisions since the last release
+        continue-on-error: true
+        run: npm run check:purpose -- --head "$GITHUB_SHA"
       - name: Check comment ratchet
         run: npm run check:comments -- --base "$GITHUB_SHA~1"
       - name: Check docs sprawl
