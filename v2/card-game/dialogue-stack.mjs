@@ -22,6 +22,7 @@ import {
 } from "./dialogue.mjs";
 import { describeBeatCards } from "./dialogue-cards.mjs";
 import { DREAM_TIER, withDream } from "./dream-card.mjs";
+import { createEventStrip, splitTold, toldItems } from "./event-strip.mjs";
 import { firstFoolBeat } from "./first-fool-view.mjs";
 import { setStyle } from "./hand-dock.mjs";
 import { imageUrl } from "./images.mjs";
@@ -186,6 +187,7 @@ export function createDialogueStack({
   let shownPhase = null;
   let announcedBeat = null;
   let readingNote = null;
+  const eventStrip = createEventStrip();
   let frontCaptions = [];
   let stackView = { beats: [], frontIndex: -1, liveIndex: -1 };
   let stackRendered = { key: null, speaker: null, place: null };
@@ -348,7 +350,8 @@ export function createDialogueStack({
       hiddenAction,
     });
     const dreaming = sleepView.dream();
-    const dreamt = withDream(scened, dreaming?.beat, {
+    const { read, told } = splitTold(scened);
+    const dreamt = withDream(read, dreaming?.beat, {
       front: dreaming?.front,
     });
     const beats = dreamt.beats.map((beat) => revealedBeat(beat, visibleText));
@@ -365,14 +368,19 @@ export function createDialogueStack({
     }
     if (frontIndex < 0)
       frontIndex = dreamt.front >= 0 ? dreamt.front : liveIndex;
-    let front = beats[frontIndex] || null;
+    const latestTold = told.at(-1)?.anchor ?? -Infinity;
+    const passed = !reviewing && dreamt.front < 0 && (beats[frontIndex]?.anchor ?? Infinity) < latestTold;
+    let front = passed ? null : beats[frontIndex] || null;
     if (!reviewing && !pipPrelude()) {
       const told = firstFoolBeat(world, front, known);
       if (readingNote?.run !== world.run?.seed) readingNote = { run: world.run?.seed, key: null };
       if (told !== front && (readingNote.key ??= front.key) === front.key) front = told;
       front = pondSignalBeat(world, front, known);
     }
-    const behind = frontIndex > 0 ? beats[frontIndex - 1] : null;
+    if (!reviewing && !sleepView.reading)
+      eventStrip.show(world.run?.seed, toldItems([...told, front]));
+    if (front?.actions?.length) front = { ...front, actions: [] };
+    const behind = !passed && frontIndex > 0 ? beats[frontIndex - 1] : null;
     const behindLive = reviewing && (frontIndex < liveIndex || choiceInStack());
     stackView = { beats, frontIndex, liveIndex };
     // Measure the direction of the move before the cards change.
@@ -570,7 +578,6 @@ export function createDialogueStack({
       setSpeechKey(null);
       speechText.forget();
       dialogueText.replaceChildren();
-      // An action beat is announced when it arrives live.
       const announce =
         front && !front.pending && front.actions.length
           ? `${visibleText(nameOf(front.speakerId))}: ${frontCaptions.join(" ")}`

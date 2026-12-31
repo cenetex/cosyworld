@@ -502,6 +502,7 @@ const files = [
   "rites-hollow.mjs",
   "stage-gestures.mjs",
   "action-beat-note.mjs",
+  "event-strip.mjs",
   "first-fool-view.mjs",
   "listener-offer-view.mjs",
   "pack-landing.mjs",

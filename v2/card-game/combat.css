@@ -408,3 +408,13 @@ body .stage:is([data-combat="true"], [data-fight="true"]) ~ .dialogue.beat-stack
 .combat-effect[data-effect^="jab-left"] {
   translate: -75% -50%;
 }
+
+#event-strip {
+  transition: opacity 400ms ease-in-out;
+}
+#event-strip[data-shown="false"] {
+  opacity: 0;
+}
+.stage[data-combat] > #event-strip {
+  display: none;
+}
