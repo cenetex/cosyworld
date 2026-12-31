@@ -25,9 +25,6 @@
 }
 dialog.ismene-scene[data-renderer="3d"] {
   &::after { background: linear-gradient(transparent 61%, #070b19c7); }
-  & div { bottom: max(3%, env(safe-area-inset-bottom)); }
-  & h2 { font-size: clamp(24px, 4.6vmin, 46px); }
-  & p { margin-top: .24em; font-size: clamp(16px, 2.35vmin, 26px); }
 }
 dialog.ismene-scene {
   width: 100vw;
@@ -55,29 +52,34 @@ dialog.ismene-scene {
   }
   &[data-phase="seer"]::before { background: radial-gradient(ellipse at 50% 40%, #155677aa, #0a1527ca 60%, #060818f7); }
   &::after { content: ""; background: linear-gradient(#0509167a, transparent 22%, transparent 53%, #070b19e8 83%, #060917); }
-  & button {
-    position: absolute;
-    z-index: 2;
-    top: max(14px, env(safe-area-inset-top));
-    right: max(18px, env(safe-area-inset-right));
-    padding: 7px 19px;
-    border: 1px solid #f4d8a762;
-    border-radius: 24px;
-    background: #080d1bc7;
-    color: #ffe5b6;
-  }
   & div {
     position: absolute;
     z-index: 1;
-    width: 100%;
-    padding: 0 18px;
-    bottom: max(9%, env(safe-area-inset-bottom));
-    text-align: center;
-    text-shadow: 0 2px 12px #050815;
+    left: 50%;
+    translate: -50% 0;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: min(980px, calc(100% - 28px));
+    padding: 10px 96px 12px 16px;
+    border: 1px solid #b09a6a55;
+    border-radius: 8px;
+    background: #10151ded;
+    backdrop-filter: blur(12px);
+    text-align: left;
   }
-  & h2 { font: 400 clamp(30px, 6.6vmin, 68px)/1.1 Georgia, serif; color: #ffdc9a; }
-  & h2::before, & h2::after { content: "✦"; display: inline-block; font: 35% Georgia; vertical-align: middle; margin: 0 1.2em; }
-  & p { font: italic clamp(17px, 2.8vmin, 30px)/1.35 Georgia, serif; margin: .5em auto 0; color: #fff2dc; }
+  & h2 { font: 400 clamp(17px, 2.6vmin, 24px)/1.2 Georgia, serif; color: var(--gold); margin: 0; }
+  & p { font: clamp(19px, 3.1vmin, 30px)/1.32 Georgia, serif; margin: 2px 0 0; color: var(--ink); }
+  & button {
+    position: absolute;
+    z-index: 2;
+    right: max(32px, calc((100% - 980px) / 2 + 16px));
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 12px);
+    padding: 4px 10px;
+    border: 0;
+    background: none;
+    color: var(--gold);
+    font: 14px Georgia, serif;
+    letter-spacing: .08em;
+  }
 }
 
 #stage[data-shore]:not([data-combat], [data-sleep], [data-blind]) {
