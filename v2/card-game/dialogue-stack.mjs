@@ -371,6 +371,7 @@ export function createDialogueStack({
     const latestTold = told.at(-1)?.anchor ?? -Infinity;
     const passed = !reviewing && dreamt.front < 0 && (beats[frontIndex]?.anchor ?? Infinity) < latestTold;
     let front = passed ? null : beats[frontIndex] || null;
+    dialogue.dataset.cleared = String(passed);
     if (!reviewing && !pipPrelude()) {
       const told = firstFoolBeat(world, front, known);
       if (readingNote?.run !== world.run?.seed) readingNote = { run: world.run?.seed, key: null };

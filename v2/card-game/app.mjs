@@ -707,7 +707,7 @@ const wideLayout = matchMedia(
 // leaves no dialogue-shaped hole: its cards show whole.
 function syncLayering() {
   document.body.dataset.dialogueOver = String(
-    !document.querySelector(".dialogue").hidden &&
+    !document.querySelector(".dialogue[hidden]:not([data-dropped='true'], [data-cleared='true'])") &&
       (!wideLayout.matches || document.body.dataset.handExpanded === "true"),
   );
 }
