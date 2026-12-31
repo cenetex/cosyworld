@@ -6,7 +6,7 @@ import {
   STACK_NEARER,
   createBeatMotion,
 } from "./beat-motion.mjs";
-import { beatSummary, sceneBeats } from "./beats.mjs";
+import { sceneBeats } from "./beats.mjs";
 import {
   fadeGhost,
   fixedGhost,
@@ -380,7 +380,7 @@ export function createDialogueStack({
     if (!reviewing && !sleepView.reading)
       eventStrip.show(world.run?.seed, toldItems([...told, front]));
     if (front?.actions?.length) front = { ...front, actions: [] };
-    const behind = !passed && frontIndex > 0 ? beats[frontIndex - 1] : null;
+    const behind = null;
     const behindLive = reviewing && (frontIndex < liveIndex || choiceInStack());
     stackView = { beats, frontIndex, liveIndex };
     // Measure the direction of the move before the cards change.
@@ -588,52 +588,8 @@ export function createDialogueStack({
       } else if (!announce) speechAnnouncement.textContent = "";
     }
     updateSpeechControls(reveal.pageComplete);
-    const behindButton = beatBehind;
-    behindButton.hidden = !behind;
-    // A hidden card runs no animation, so its motion would never end.
-    if (!behind) delete behindButton.dataset.motion;
-    if (behind) {
-      const summary = beatSummary(behind);
-      summary.speaker =
-        voidSpeaker(behind.speakerId) || visibleText(summary.speaker);
-      const behindKey = JSON.stringify([
-        behind.key,
-        summary.text,
-        summary.speaker,
-        behind.speakerId,
-        beatPortraitKey(behind.speakerId),
-      ]);
-      if (behindButton.dataset.key !== behindKey) {
-        behindButton.dataset.key = behindKey;
-        fillPortrait(
-          behindButton.querySelector(".beat-behind-portrait"),
-          behind.speakerId,
-        );
-        const words = behindButton.querySelector(".beat-behind-text");
-        const first = behind.actions.at(-1);
-        const caption = node("span", undefined, "beat-behind-caption");
-        if (first) caption.append(beatIcon(first.icon), namedSpan(first.text));
-        if (first && behindButton.dataset.beatKey === behind.key)
-          inscribe(caption, first.text);
-        behindButton.dataset.beatKey = behind.key;
-        words.replaceChildren(
-          node("strong", summary.speaker),
-          ...(summary.speech
-            ? [
-                Object.assign(namedSpan(summary.speech), {
-                  className: "beat-behind-speech",
-                }),
-              ]
-            : []),
-          ...(first ? [caption] : []),
-        );
-        behindButton.dataset.beat = behind.line ? "speech" : "action";
-      }
-      behindButton.setAttribute(
-        "aria-label",
-        `Step back to ${summary.speaker}: ${summary.speech || behind.actions.at(-1)?.text || ""}`,
-      );
-    }
+    beatBehind.hidden = true;
+    delete beatBehind.dataset.motion;
     if (sharedSession) renderRoomStatus(sharedSession);
     frontBeat.update(frontBeatOf(front, viewer, showFront, lineFacts(world, front?.line, sharedSession?.state)));
     animateStack(direction, ghost);
@@ -682,22 +638,6 @@ export function createDialogueStack({
     if (!root) return;
     for (const image of root.querySelectorAll("img"))
       image.removeAttribute("src");
-  }
-
-  function fillPortrait(face, id) {
-    releaseImages(face);
-    face.replaceChildren();
-    const source = beatPortrait(id);
-    if (!source) return;
-    const image = node("img");
-    image.alt = "";
-    image.decoding = "async";
-    image.src = source;
-    if (!sightKind(id)) showShade(image, getWorld(), id);
-    face.dataset.kind =
-      people[id] && !playerGraveArt(getWorld(), id) ? "avatar" : "scene";
-    if (face.dataset.kind === "avatar") frameFigure(image);
-    face.append(image);
   }
 
   function beatPortrait(id) {
