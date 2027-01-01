@@ -23,8 +23,10 @@ else, keep a secret, refuse a bargain or change the course of a friendship.
 
 ## At the card table
 
-- Hide the contents of a face-down card. Make the available actions clear.
-  A clue should reward attention without giving away the discovery.
+- **What have we hidden?** Name the secret, the clue and the play that
+  reveals it. For example, a moth stamped on a locked box might match
+  the back of a face-down card. Show how to turn the card without
+  revealing what lies beneath.
 - Let different hands, companions and discoveries change what each player
   can offer. Preserve a solo path. Give players a reason to ask for help
   while leaving the answer up to the other person.
