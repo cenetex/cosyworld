@@ -6,7 +6,7 @@ import { beginWalk } from "./world/shared-walk.mjs";
 import { settleLamp } from "./lamp-state.mjs";
 import { refuelCarried, settleCarriedFuel } from "./lamp-refuel.mjs";
 import { hearShade, recordConversation, settleCompany } from "./conversation.mjs";
-import { recordPublicKnowledge, talkKnowledge } from "./world/talk-knowledge.mjs"; import { settleBurialLaw } from "./world/burial-law.mjs";
+import { recordPublicKnowledge, talkKnowledge } from "./world/talk-knowledge.mjs"; import { settleBurialLaw } from "./world/burial-law.mjs"; import { settleFateNews } from "./world/fate-news.mjs";
 export { applyTalkDisclosure } from "./world/talk-knowledge.mjs";
 import { pressureBeforeGive } from "./handover.mjs";
 import { upgradeLoaded } from "./loaded-world.mjs";
@@ -1285,7 +1285,7 @@ export function play(
     dailyRumours(next, wantAPI(next));
   }
   settleGuardService(next, s, actor);
-  ensurePolynicesRitual(next, s); settleBurialLaw(next, s, addLog);
+  ensurePolynicesRitual(next, s); settleFateNews(next, s, addLog); settleBurialLaw(next, s, addLog);
   scatterTheDead(next, s);
   settleAjaxBurial(next, s);
   if (!sleepTicking) validateWorld(next);

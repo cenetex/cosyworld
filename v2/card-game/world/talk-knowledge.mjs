@@ -14,6 +14,7 @@ import { awayAvatar, carriesCurse, controlledByHuman, humanAvatar, humanPresent 
 import { witnessedQuestIdeas } from "../quest-ideas.mjs";
 import {
   commitDisclosure,
+  fateNews,
   knowsFact,
   protectedFact,
   recentOutcome,
@@ -310,7 +311,8 @@ function offerReport(world, action, event, choice, ordinary = false) {
       return true;
     const marker = reserveKnowledge(world, speaker, listener, event, topics);
     if (marker) {
-      if (recentOutcome(world, world.knowledge.facts[marker.factId]))
+      const fact = world.knowledge.facts[marker.factId];
+      if (recentOutcome(world, fact) || fateNews(world, fact))
         tellAuthored(world, marker);
       return true;
     }
@@ -349,7 +351,7 @@ function settleDisclosure(world, marker, speaker, location) {
       const item = factId.split(":")[2];
       recordRequest(event, speaker, listener, source.actorId, { kind: "item", target: item }, factId);
       recallQuest(world, listener, factId);
-    } else if (event) recordReport(event, heard, source, subject);
+    } else if (event) recordReport(event, heard, source, subject ?? source.fate?.subject);
   }
   if (kind === "lane")
     learnLane(world, listener, ...factId.slice(5).split(">"));

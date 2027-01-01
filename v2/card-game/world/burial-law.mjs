@@ -81,12 +81,6 @@ function scene(s, log, place, actorId, text, fact, also = []) {
   witnessKnowledge(s, { ...s.log.at(-1), text: fact });
 }
 
-const known = (s, ruler, c, id) => Object.hasOwn(c.seen || {}, id) ||
-  Object.keys(s.knowledge?.known?.[ruler] || {}).some((fact) => {
-    const source = s.knowledge.facts[fact]?.source;
-    return source?.actorId === id && source.locationId === c.place;
-  });
-
 function sighting(s, log, c, f, id, guard, post, ruler) {
   const name = nameOf(id), trust = ruler && (s.actors[ruler].trust ??= {});
   (c.seen ??= {})[id] = s.turn;
@@ -135,8 +129,8 @@ export function settleBurialLaw(s, before, log) {
       const post = !Object.hasOwn(c.seen || {}, id) && f.guard && at(s, f.guard, who?.place) &&
         (f.posts || []).find((p) => p.from === who.place && who.cameFrom === p.to);
       if (post) sighting(s, log, c, f, id, f.guard, post.from, ruler);
-      if (!Object.hasOwn(c.judged || {}, id) && ruler && seat && who?.place === seat && at(s, ruler, seat) &&
-          known(s, ruler, c, id))
+      if (!Object.hasOwn(c.judged || {}, id) && Object.hasOwn(c.seen || {}, id) && ruler && seat &&
+          who?.place === seat && at(s, ruler, seat))
         judgement(s, log, c, f, id, ruler, seat);
     }
   }

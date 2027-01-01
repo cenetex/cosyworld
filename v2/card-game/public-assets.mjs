@@ -594,6 +594,7 @@ const files = [
   "world/lanes.mjs",
   "world/talk-knowledge.mjs",
   "world/burial-law.mjs",
+  "world/fate-news.mjs",
   "world/law-state.mjs",
   "world/senses.mjs",
   "world/fate-cards.mjs",
