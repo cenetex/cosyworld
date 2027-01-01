@@ -56,6 +56,30 @@ fn rules_sentences_are_authored_and_instructions_are_not() {
             Field::Facts,
             "I read this just now in Household Token: Ismene wants the Household Token.",
         ),
+        (
+            Field::Facts,
+            "I foresaw this just now at Empty station: The Death Curse fell on the Bard.",
+        ),
+        (
+            Field::Facts,
+            "I witnessed this just now at Empty station: The Death Curse fell on Dione the Baker.",
+        ),
+        (
+            Field::Facts,
+            "Dione the Baker told me this some time ago at Theban Market Well: The Chorus Elder died of the Death Curse laid by Tiresias.",
+        ),
+        (
+            Field::Facts,
+            "I witnessed this just now at Theban Market Well: The Bard died and became a shade.",
+        ),
+        (
+            Field::Facts,
+            "I witnessed this just now at Theban Market Well: Vale buried the Bard.",
+        ),
+        (
+            Field::Facts,
+            "I witnessed this just now at Polynices' Hollow: Vale and Antigone buried Polynices' Shade.",
+        ),
     ] {
         assert!(ok(text, 650, field), "{field:?}: {text}");
     }
