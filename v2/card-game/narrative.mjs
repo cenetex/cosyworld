@@ -169,7 +169,7 @@ function relevantToDialogue(world, listener, played, desire) {
       return [source.about, source.book, source.author].some((id) => subjects.has(id));
     const event = source.kind === "event" || source.kind === "repair"
       ? events.get(source.eventSeq) : null;
-    return [source.actorId, event?.targetId, event?.itemId, event?.receiveId]
+    return [source.actorId, source.fate?.subject, event?.targetId, event?.itemId, event?.receiveId]
       .some((id) => subjects.has(id));
   };
 }

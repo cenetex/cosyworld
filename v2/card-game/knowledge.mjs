@@ -283,6 +283,43 @@ export function witnessRepair(world, entry, answers, text, witnesses) {
   return fact;
 }
 
+const FATE_KEYS = ["kind", "subject", "seer", "cause"];
+const FATE_KINDS = ["doomed", "died", "buried"];
+const fateFacts = (world, subject) => Object.values(world.knowledge?.facts ?? {})
+  .filter(({ source }) => source.kind === "fate" && source.fate.subject === subject)
+  .sort(compareFacts);
+
+export function recordFate(world, entry, { text, fate, witnesses, told = null }) {
+  installKnowledge(world);
+  if (!validFactText(text) || !entry?.seq || !witnesses.length) return null;
+  const fact = retainFact(world, {
+    id: `fate:${entry.seq}`,
+    text,
+    source: {
+      kind: "fate",
+      eventSeq: entry.seq,
+      turn: entry.turn,
+      actorId: entry.actorId,
+      locationId: entry.locationId,
+      witnesses,
+      topic: null,
+      fate: { ...fate, cause: fateFacts(world, fate.subject)[0]?.id ?? null },
+    },
+  });
+  if (!fact) return null;
+  for (const actor of witnesses)
+    remember(world, actor, fact, "witnessed", null, entry.seq, entry.turn);
+  if (told && told !== fate.subject && world.actors[told])
+    remember(world, told, fact, "heard", fate.subject, entry.seq, entry.turn);
+  return fact;
+}
+
+export const fateNews = (world, fact) => {
+  if (fact?.source.kind !== "fate") return false;
+  const { kind, subject } = fact.source.fate, actor = world.actors[subject];
+  return Boolean(actor) && (kind !== "doomed" || Boolean(actor.doom && !actor.fate));
+};
+
 export function installKnowledge(world, eligible = () => true, topics = []) {
   if (world.knowledge !== undefined) return world.knowledge;
   world.knowledge = newKnowledge();
@@ -424,6 +461,7 @@ export function reserveKnowledge(world, speaker, listener, entry, topics = [], a
     (fact.source.kind !== "topic" || topics.some((t) => t.id === fact.id)) &&
     (fact.source.kind !== "quest" ||
       (fact.source.actorId !== listener && protectedFact(fact, world) && (!allowQuest || allowQuest(fact)))) &&
+    (fact.source.kind !== "fate" || fateNews(world, fact)) &&
     !knowsFact(world, listener, fact.id) &&
     (known[fact.id]?.kind === "witnessed" ||
       known[fact.id]?.learnedTurn < world.turn);
@@ -432,7 +470,7 @@ export function reserveKnowledge(world, speaker, listener, entry, topics = [], a
     if (topic >= 0) return topic;
     if (fact.source.kind === "quest") return topics.length;
     if (fact.source.kind === "claim") return topics.length + 1;
-    return topics.length + (recentOutcome(world, fact) ? 2 : 3);
+    return topics.length + (recentOutcome(world, fact) || fateNews(world, fact) ? 2 : 3);
   };
   const selected = authored.find(
     ({ fact, commitChoice }) => fact && (commitChoice || fresh(fact)),
@@ -676,8 +714,8 @@ export function knowledgeFacts(
         : "";
     if (memory.kind === "read")
       return `I read this ${ageText(age)} in ${nameOf(memory.book)}: ${fact.text}${stale}`.slice(0, FACT_LINE_LIMIT);
-    const origin = memory.kind === "witnessed"
-      ? "I witnessed" : `${nameOf(memory.teller)} told me`;
+    const origin = memory.kind !== "witnessed" ? `${nameOf(memory.teller)} told me`
+      : fact.source.fate?.seer === actor ? "I foresaw" : "I witnessed";
     const place = fact.source.kind === "topic" ? null : fact.source.locationId;
     const where =
       place && !fact.text.includes(nameOf(place)) ? ` at ${nameOf(place)}` : "";
@@ -760,6 +798,7 @@ export function validKnowledge(
         "topic",
         ...(s.kind === "repair" ? ["answers"] : []),
         ...(s.kind === "claim" ? CLAIM_KEYS : []),
+        ...(s.kind === "fate" ? ["fate"] : []),
       ]) ||
       ![
         "event",
@@ -769,6 +808,7 @@ export function validKnowledge(
         "repair",
         "claim",
         "quest",
+        "fate",
       ].includes(s.kind) ||
       !whole(s.eventSeq, world.eventSeq) ||
       s.eventSeq < 1 ||
@@ -793,6 +833,15 @@ export function validKnowledge(
         !actors.includes(a.recipient) ||
         !/^event:[1-9]\d*$/u.test(a.incident) ||
         Number(a.incident.slice(6)) >= s.eventSeq
+      )
+        return false;
+    } else if (s.kind === "fate") {
+      const f = s.fate;
+      if (
+        id !== `fate:${s.eventSeq}` || s.topic !== null ||
+        !fields(f, FATE_KEYS) || !FATE_KINDS.includes(f.kind) || !actors.includes(f.subject) ||
+        (f.seer !== null && (f.kind !== "doomed" || !actors.includes(f.seer))) ||
+        (f.cause !== null && !(/^fate:[1-9]\d*$/u.test(f.cause) && Number(f.cause.slice(5)) < s.eventSeq))
       )
         return false;
     } else if (s.kind === "lane") {
