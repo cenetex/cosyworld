@@ -714,11 +714,13 @@ export function knowledgeFacts(
         : "";
     if (memory.kind === "read")
       return `I read this ${ageText(age)} in ${nameOf(memory.book)}: ${fact.text}${stale}`.slice(0, FACT_LINE_LIMIT);
-    const origin = memory.kind !== "witnessed" ? `${nameOf(memory.teller)} told me`
-      : fact.source.fate?.seer === actor ? "I foresaw" : "I witnessed";
+    const origin = memory.kind === "witnessed"
+      ? "I witnessed" : `${nameOf(memory.teller)} told me`;
     const place = fact.source.kind === "topic" ? null : fact.source.locationId;
     const where =
       place && !fact.text.includes(nameOf(place)) ? ` at ${nameOf(place)}` : "";
+    if (memory.kind === "witnessed" && fact.source.fate?.seer === actor)
+      return `I foresaw this ${ageText(age)}${where}: ${fact.text}`.slice(0, FACT_LINE_LIMIT);
     const retold = fact.source.kind === "quest" && memory.kind === "heard" && memory.teller !== fact.source.actorId;
     const heardAt = retold && world.log?.find((e) => e.seq === memory.eventSeq)?.locationId;
     const heardWhere = retold ? (heardAt ? ` at ${nameOf(heardAt)}` : "") : where;
